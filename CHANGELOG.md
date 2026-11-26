@@ -441,6 +441,41 @@ como deveria funcionar"*.
 
 ---
 
+## [0.82.2] — 2026-11-26
+
+**O vão das abas, a data do site e a hora que se digita** — dois achados do Victor no site, em 26/11/2026: a fila de abas
+encostada no cartão de baixo, e o exemplo de data e hora que abria o calendário do navegador. Aprovado na bancada viva, com a
+página da referência ao lado, nas 13 marcas e nos dois temas, web e nativo (*"Aprovo as quatro"*, 26/11/2026).
+
+### Mudado
+
+- **As abas ficam a 8 do painel** (`--space-2`), como nas duas referências (a da web e a do celular põem `gap-2` na raiz das
+  abas). Na web, deitada: o cartão, que é o painel padrão, encostava na fila (0) e ganha o vão; o painel sem caixa
+  (`panel="plain"`) passa de 12 a 8. Em pé, de 16 a 8. No nativo, o painel (cartão e sem caixa) passa de 12 a 8. Vale para
+  todas as marcas, a Ember junto.
+- **O campo de hora só se digita**: `Input type="time"` não mostra mais o botão do relógio do navegador (só o Chromium o
+  desenhava), e nenhuma janela do navegador abre; as setas sobem e descem cada parte, como na referência. A peça de hora
+  da Aurea continua para depois da 1.0 (decisão de 24/11/2026).
+
+### Fora dos pacotes
+
+- **O site deixa de abrir o calendário do navegador**: a data do exemplo "Date and time" do `Input`, do padrão do período
+  (agora "Date range in one field", um `DatePicker range`) e do padrão da data única do `Calendar` (agora "One date in a
+  field") é o `DatePicker`. Os textos que mandavam preferir o calendário do navegador mudam, e o padrão do `Calendar`
+  deixa de dizer que a Aurea não tem `DatePicker` (ela tem desde a 0.32.0). A ficha do `Input` (a prop `type`) diz o mesmo.
+- **A montagem do site apaga o `.md` de uma página que não existe mais**: ela apagava só o `.html`, e sobravam o texto dos
+  dois padrões renomeados e o de uma página da 0.52.1 que nunca existiu.
+
+### Quem cobra
+
+- `tests/unit/lote-109-abas-data-hora.test.tsx` — as regras do vão na web, o vão do painel no nativo, nenhum exemplo do site
+  com `type="date"`, nenhum texto mandando preferir o do navegador, nenhum `.md` órfão e a regra do relógio. Provado contra o
+  defeito: com o código de antes, 8 dos 9 primeiros reprovam.
+- `tests/visual/abas-vao.spec.ts` — o vão MEDIDO nas páginas do site (o cartão e o sem caixa, em pé, o celular), no claro
+  com a Gold e no escuro com a Ember; e a imagem do campo de hora igual à do mesmo campo com o relógio escondido à força.
+  Provado contra o defeito: com o site de antes, as sete reprovam (0, 12, 16, 12 e o relógio desenhado).
+- `tests/unit/lote-i-web.test.tsx` e `tests/unit/native-c9-painel.test.tsx` guardavam o 12; passam a cobrar o 8.
+
 ## [0.81.1] — 2026-11-25
 
 **As promessas públicas dizem a verdade** — o UDS-A1, as contradições que o relatório "a Aurea como UDS completo" achou
