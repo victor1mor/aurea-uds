@@ -158,7 +158,7 @@ Besides tight, normal and loose, gap takes any step of the spacing scale that al
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `ReactNode` | — | Vertical flow: a column with --space-4 between items. gap changes the space, by name or by a step of the spacing scale. |
-| `gap` | `"tight" \| "normal" \| "loose" \| "05" \| "1" \| "2" \| "3" \| "4" \| "5" \| "6" \| "7" \| "8" \| "10" \| "12" \| "16" \| "20" \| "24"` | "normal" | tight is --space-2, normal is --space-4, loose is --space-6. Since the AUD-1 audit (27/11/2026) gap also takes any step of the spacing scale that already exists, from "05" (--space-05, 2) to "24" (--space-24, 96) — the name of the step is the name of the token, so no new measure enters. |
+| `gap` | `"tight" \| "normal" \| "loose" \| "05" \| "1" \| "2" \| "3" \| "4" \| "5" \| "6" \| "7" \| "8" \| "10" \| "12" \| "16" \| "20" \| "24"` | "normal" | tight is --space-2, normal is --space-4, loose is --space-6. It also takes any step of the spacing scale, from "05" (--space-05, 2) to "24" (--space-24, 96): the name of the step is the name of the token, so no new measure enters. |
 | `align` | `"start" \| "center" \| "end" \| "stretch"` | "stretch" | The cross axis. The default stretches children to the column width, as always; `start` keeps each child at its own width. |
 | `justify` | `"start" \| "center" \| "end" \| "between"` | "start" | The main axis: where the column puts the height left over — at the top (start), in the middle, at the bottom, or between the items. It only shows when the stack is taller than its content. The same names as Cluster's justify. |
 | `className` | `string` | — | For alignment or width that this one job needs. Every other div attribute passes through. |
