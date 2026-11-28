@@ -1,4 +1,5 @@
 import {test, expect, type Page} from "@playwright/test";
+import {readdirSync} from "node:fs";
 
 // O lote 089 (0.75.0) — o Victor, 19/11/2026: *"Aprovo as três"*.
 //   • O achado 2 do 2-D: o traço do escolhido começava a 15 (escrito à mão) e o texto a 16. Na cápsula, ele começa a 16,
@@ -149,6 +150,59 @@ test("site · a lateral de Patterns acompanha a página do padrão", async ({pag
   // A busca do meio acha pelo nome do componente: o grupo do Alert inteiro.
   await p.locator('.pat-b input').first().fill("alert");
   await expect.poll(() => p.locator("#pat-alert [data-g1-item]").evaluateAll((els) => els.filter((e) => e.getClientRects().length).length)).toBe(6);
+});
+
+// LOTE 118, A LATERAL NÃO ROLA DE LADO (o Victor, 28/11/2026, no ar: "proíbo total essa barra de baixo"). Na página de um
+// padrão com nome comprido, a lista aberta embaixo do componente esticava até o nome inteiro: a cápsula do escolhido passava
+// da borda da coluna e a lateral ganhava a barra de rolar de lado. O nome comprido fica dentro da coluna, com reticências.
+// Toda página de padrão, na coluna mais estreita (248, de 1024 a 1279) e na largura do print dele (850); e uma página de cada
+// área do site, nas larguras em que a lateral é coluna. Provado contra o defeito: com o site do main de 28/11 (7c3085af),
+// reprova.
+const semRolarDeLado = (p: Page) => p.evaluate(() => {
+  const sb = document.querySelector<HTMLElement>(".site-shell > .sidebar")!;
+  const dentro = sb.getBoundingClientRect().right - parseFloat(getComputedStyle(sb).paddingInlineEnd);
+  const atual = sb.querySelector<HTMLElement>(".sidebar-sub .sidebar-item[aria-current]");
+  // A caixa do padrão escolhido é a do item de um grupo de Components (o Victor, 28/11/2026: "não está como a sidebar das
+  // outras páginas"): começa 30 (--space-7 + --space-05, o recuo da lista do grupo) depois do "All patterns" e termina
+  // onde ele termina.
+  const a = atual?.getBoundingClientRect();
+  const todos = a ? sb.querySelector<HTMLElement>('a[href$="#filtro/all"]')!.getBoundingClientRect() : null;
+  const prova = document.body.appendChild(document.createElement("div"));
+  prova.style.inlineSize = "calc(var(--space-7) + var(--space-05))";
+  const recuo = prova.getBoundingClientRect().width;
+  prova.remove();
+  return {rola: sb.scrollWidth > sb.clientWidth, passa: a ? a.right > dentro + 0.5 : false,
+    outroTamanho: a && todos ? Math.abs(a.left - (todos.left + recuo)) > 0.5 || Math.abs(a.right - todos.right) > 0.5 : false};
+});
+test("site · nenhuma página de padrão faz a lateral rolar de lado", async ({page: p, baseURL}) => {
+  test.setTimeout(10 * 60 * 1000);
+  const paginas = readdirSync("apps/catalog").filter((f) => /^pattern-.+\.html$/.test(f));
+  expect(paginas.length).toBeGreaterThan(200);
+  const ruins: string[] = [];
+  await p.setViewportSize({width: 1100, height: 700});
+  for (const pagina of paginas) {
+    await p.goto(`${baseURL}/apps/catalog/${pagina}`);
+    const r = await semRolarDeLado(p);
+    if (r.rola || r.passa || r.outroTamanho) ruins.push(`${pagina} ${JSON.stringify(r)}`);
+  }
+  await p.setViewportSize({width: 850, height: 700});
+  await p.goto(`${baseURL}/apps/catalog/pattern-accordion-advanced-options-folded-away.html`);
+  const r = await semRolarDeLado(p);
+  if (r.rola || r.passa || r.outroTamanho) ruins.push(`850 ${JSON.stringify(r)}`);
+  expect(ruins, ruins.join("\n")).toEqual([]);
+});
+test("site · a lateral de nenhuma área rola de lado", async ({page: p, baseURL}) => {
+  const paginas = ["button.html", "getting-started.html", "docs-theming.html", "releases.html", "patterns.html", "blocks.html", "hooks.html", "recipes.html", "tokens.html"];
+  const ruins: string[] = [];
+  for (const w of [768, 850, 1100, 1280, 1600]) {
+    await p.setViewportSize({width: w, height: 700});
+    for (const pagina of paginas) {
+      await p.goto(`${baseURL}/apps/catalog/${pagina}`);
+      const r = await semRolarDeLado(p);
+      if (r.rola) ruins.push(`${w} ${pagina}`);
+    }
+  }
+  expect(ruins, ruins.join("\n")).toEqual([]);
 });
 
 test("site · em 320 o seletor de densidade vira um Select e nada sai cortado; em 1280 continuam os três botões", async ({page: p, baseURL}) => {

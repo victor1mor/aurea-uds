@@ -2544,8 +2544,11 @@ a.related-card:hover { border-color:transparent; }
    lista de um grupo de Components; e o componente marcado (a letra do texto, forte), sem a cápsula, que é do padrão atual. */
 .site-shell .site-grupo-tile.site-item-tile { inline-size:var(--space-6); block-size:var(--space-6); margin-inline-end:calc(var(--space-2) + var(--space-05)); }
 .site-shell .site-item-tile .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
-/* O recuo dos padrões abertos é a bolinha (24) e o vão dela (10): o texto deles começa onde começa o nome do componente. */
-.site-shell > .sidebar .sidebar-sub { display:grid; gap:var(--space-05); padding-inline-start:calc(var(--space-6) + var(--space-2) + var(--space-05)); }
+/* Os padrões abertos são a lista de um grupo de Components: o mesmo recuo (30), e a cápsula e o texto dos itens os de lá
+   (o Victor, 28/11/2026: "não está como a sidebar das outras páginas"). A coluna da lista é minmax(0, 1fr): sem isso, a
+   coluna da grade esticava até o nome inteiro do padrão, a cápsula do escolhido passava da borda e a lateral rolava de lado
+   (o Victor, no ar: "proíbo total essa barra de baixo"). Com ela, o nome comprido fica na coluna, com reticências. */
+.site-shell > .sidebar .sidebar-sub { display:grid; grid-template-columns:minmax(0, 1fr); gap:var(--space-05); padding-inline-start:calc(var(--space-7) + var(--space-05)); }
 .site-shell > .sidebar li:has(> .sidebar-sub .sidebar-item[aria-current]) > .sidebar-item { color:var(--foreground); font-weight:var(--weight-semibold); }
 
 /* O índice: 16 em cima e 12 nos lados e embaixo; a cabeça a 6 dos lados e 8 acima dos itens; os itens de 40, 2 entre eles. */
