@@ -30,6 +30,11 @@ em inglês e ficam como estão: são registro.
 - **A lateral de Patterns acompanha a página**: um "All patterns" só no alto; o campo de filtro da lateral sai (a busca do
   meio da lista acha também pelo nome do componente); cada componente com o ícone da ficha na bolinha da cor da família; na
   página de um padrão, o componente aberto com os padrões dele e o atual marcado; a trilha "Patterns / Alert" leva de volta.
+- **A lateral de Patterns não rola de lado** (28/11/2026, *"proíbo total essa barra de baixo"*): a coluna dos padrões
+  abertos esticava até o nome inteiro do padrão, e a cápsula do escolhido passava da borda (de 188 a 204 das 239 páginas
+  de padrão, conforme a largura). Agora a coluna é `minmax(0, 1fr)`, o nome comprido termina em reticências, e a lista é a de um grupo de
+  Components: o mesmo recuo, a cápsula do mesmo tamanho (*"não está como a sidebar das outras páginas"*). Nenhuma outra
+  área tinha o defeito (varridas as 645 páginas em cinco larguras). Aprovado na bancada (*"Pode, aprovado"*).
 - Provas: `tests/visual/site-navegacao.spec.ts` e `tests/visual/lote-089.spec.ts`, cada uma reprovada com o site de antes.
 
 ### O registro da 0.83.0 (27/11/2026)
