@@ -474,6 +474,64 @@ como deveria funcionar"*.
 
 ---
 
+## [0.85.0] — 2026-11-28
+
+**O lote 119: os nove itens da AUD-1 que o Victor aprovou em 27/11/2026**, olhando as bancadas dos grupos 2 a 7 (*"Aprovo
+as quatro"*, *"Aprovo o esperando"*, *"Aprovo as duas"*, *"Aprovo"* e *"Aprovo"*). Cada um pela conta das referências,
+nas tabelas da auditoria.
+
+### Adicionado
+
+- **`justify` na `Stack`** (web e nativo): onde a coluna põe a altura que sobra — `start` (o padrão de sempre), `center`,
+  `end` ou `between`. Os mesmos nomes do `justify` do `Cluster`. Exemplo novo nas duas páginas.
+- **O `gap` da `Stack`, do `Cluster` e da `Grid` aceita os passos da escala de espaço** (só web): além de `tight`,
+  `normal` e `loose`, `"05"`, `"1"` a `"8"`, `"10"`, `"12"`, `"16"`, `"20"` e `"24"` — o nome do passo é o do token
+  (`"4"` é o `--space-4`). Nenhuma medida nova. Exemplos novos nas três páginas.
+- **`brand` no `AureaProvider` da web**: o mesmo nome e os mesmos doze valores do `brand` do nativo (sem marca, a Gold).
+  O provedor escreve o `data-brand` no `<html>` e, ao sair ou trocar, devolve o que havia; sem `brand`, não toca no
+  documento, e o `data-brand` escrito à mão continua valendo. Tipo novo: `AureaBrand`. Exemplo novo na página da peça.
+- **O passo `pending` no `InvocationPanel`** (só web): o passo que ainda não começou, com a letra apagada
+  (`--muted-foreground`). O padrão continua `done`. Exemplo novo na página da peça.
+- **`disabled` no item da `TreeView`** (só web): apagado, com o cursor de proibido e sem fundo ao passar o mouse; não se
+  escolhe nem abre ou fecha. As setas continuam chegando nele (`aria-disabled`), como na linha indisponível da `NavList`.
+  Exemplo novo na página da peça.
+- **`layout` na `DataList` da web** (`auto`, `stacked`, `inline`), os valores do `DataList` do nativo: `auto` é o de
+  sempre (lado a lado, empilha abaixo de 40em); `stacked` empilha sempre; `inline` fica lado a lado sempre. Tipo novo:
+  `DataListLayout`. Exemplo novo na página da peça.
+- **`visible` e `onVisibleChange` no `PasswordField`** (web e nativo, o mesmo nome): mostrar a senha controlado de fora —
+  uma caixa "mostrar as duas" abre a senha e a confirmação juntas, e o olho de cada uma avisa. O `defaultVisible`
+  continua. Exemplo novo nas duas páginas.
+- **`disabled` na etapa do `Stepper`** (web e nativo): apagada, com o cursor de proibido (web), e o toque não age. Na
+  web, a etapa com toque ou destino vira `<button aria-disabled>` e continua no Tab; no nativo, o leitor de tela a ouve
+  indisponível. Exemplo novo nas duas páginas.
+
+### Consertado
+
+- **O item `disabled` do `BottomNav`** (web e nativo): o tipo sempre aceitou, e a barra o ignorava. Na web o item ficava
+  igual aos outros e navegava; agora é `<button aria-disabled>` (link desabilitado não existe em HTML), apagado, com o
+  cursor de proibido, sem o toque, e continua no Tab, como a linha indisponível da `NavList`. No nativo o toque já não
+  agia; agora ele fica apagado também. O disco do `circle-bold` (E15, na 0.84.0) não muda. Exemplo novo nas duas páginas.
+
+### Mudado
+
+Os dois que o Victor achou na bancada do lote (28/11/2026: *"item selecionado sem ser em capsula"* e *"sem as linhas"*),
+aprovados olhando, ao lado do site de hoje (*"Pode, aprovado"*):
+
+- **O passo `running` e o passo `error` do `InvocationPanel` são cápsula** (só web): o fundo do passo destacado tinha o
+  canto de superfície e virava um retângulo numa linha só, como os itens de lista antes da 0.84.0. Agora é cápsula, com
+  o recheio dentro do próprio passo (a margem negativa desconta), e as outras linhas não andam. Com os detalhes abertos
+  (duas linhas ou mais), volta ao canto de superfície.
+- **O `Stepper` deitado do nativo tem a linha entre as etapas**, como o da web: de cada etapa à seguinte, por trás das
+  bolinhas, no meio delas, com 2 de espessura; no amarelo da marca até a etapa atual, no cinza depois; a linha que chega a
+  uma etapa `disabled` se apaga com ela. Só o `Stepper` em pé tinha linha. Em pé, nada muda.
+
+### Provas
+
+- `tests/unit/lote119-web.test.tsx` (os nove e a cápsula, na web) e `tests/unit/native-lote119.test.tsx` (a barra de
+  baixo, a `Stack`, o `PasswordField`, o `Stepper` e a linha deitada do nativo) — com o código de antes, cada bloco
+  reprova, menos o que guarda o que já era certo (sem `brand`, o provedor não toca no documento; em pé, a linha deitada
+  não entra).
+
 ## [0.84.0] — 2026-11-27
 
 **Dois lotes numa versão só** (o Victor, 27/11/2026: *"Sim, num pedido"*): o 117 e o 115, cada um aprovado por ele na

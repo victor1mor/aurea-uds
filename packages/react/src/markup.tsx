@@ -131,18 +131,36 @@ Card.Header=CardHeader;Card.Title=CardTitle;Card.Description=CardDescription;Car
 // ⚠ **Não aceitam `Responsive` ainda.** A camada responsiva gera uma regra por degrau × ponto da
 // escala, e três eixos novos nos três primitivos a multiplicariam sem nenhum caso medido pedindo.
 // Valor simples cobre os casos da ficha; o responsivo entra quando houver tela que peça.
-export type LayoutGap="tight"|"normal"|"loose";
+export type LayoutGap="tight"|"normal"|"loose"|SpaceStep;
+// O AUD-1, grupo 2 (27/11/2026, o Victor: *"Aprovo as quatro"*): os três nomes continuam, e o `gap` aceita também os
+// passos da escala de espaço que JÁ EXISTE (`--space-05` a `--space-24`: 2 a 96) — 4 de 5 referências dão mais que três
+// tamanhos. Nenhuma medida nova: o nome do passo é o do token (`"4"` é o `--space-4`, `"05"` o `--space-05`).
+export type SpaceStep="05"|"1"|"2"|"3"|"4"|"5"|"6"|"7"|"8"|"10"|"12"|"16"|"20"|"24";
+const PASSOS_DE_ESPACO=new Set<string>(["05","1","2","3","4","5","6","7","8","10","12","16","20","24"]);
+/**
+ * O fim da classe do espaço entre os itens: o nome (`tight`, `loose`) ou o passo da escala (`s4`); `normal`, nada. Cada peça
+ * escreve o começo dela por extenso (`` `stack-gap-${g}` ``) — é assim que a fronteira do core vê que a classe tem dono.
+ */
+const fimDoGap=(gap:LayoutGap|undefined)=>gap==null||gap==="normal"?undefined
+  :PASSOS_DE_ESPACO.has(gap)?`s${gap}`:gap==="tight"||gap==="loose"?gap:undefined;
 export type StackAlign="start"|"center"|"end"|"stretch";
+/** O eixo principal (o vertical) da `Stack` — o AUD-1, grupo 2 (27/11/2026). Os mesmos nomes do `justify` do `Cluster`. */
+export type StackJustify="start"|"center"|"end"|"between";
 export type ClusterAlign="start"|"center"|"end"|"baseline";
 export type ClusterJustify="start"|"center"|"end"|"between";
 type DivProps=HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>;
 export interface StackProps extends DivProps{
-  /** `tight` (--space-2), `normal` (o de sempre, --space-4) ou `loose` (--space-6). */
+  /** `tight` (--space-2), `normal` (o de sempre, --space-4) ou `loose` (--space-6); ou um passo da escala (`"1"` a `"24"`). */
   gap?:LayoutGap;
   /** Eixo cruzado. Padrão `stretch`: os filhos ocupam a largura, como sempre. */
   align?:StackAlign;
+  /**
+   * Eixo principal (o vertical): onde a coluna põe o que sobra de altura — no começo (`start`, o padrão de sempre), no
+   * meio, no fim, ou espalhado entre os itens (`between`). Só se vê quando a coluna é mais alta que o conteúdo.
+   */
+  justify?:StackJustify;
 }
-export function Stack({gap,align,className,...props}:StackProps){return <div className={cx("stack",gap&&gap!=="normal"&&`stack-gap-${gap}`,align&&align!=="stretch"&&`stack-align-${align}`,className)} {...props}/>}
+export function Stack({gap,align,justify,className,...props}:StackProps){const g=fimDoGap(gap);return <div className={cx("stack",g&&`stack-gap-${g}`,align&&align!=="stretch"&&`stack-align-${align}`,justify&&justify!=="start"&&`stack-justify-${justify}`,className)} {...props}/>}
 // SEPARATOR — a régua entre coisas. Faltava: a Aurea só tinha `.prose hr` (preso à prosa) e o
 // `ToolbarSeparator` (preso ao Toolbar). Uma das referências precisa dela para a variante de seções da
 // lateral, e ela serve em todo lugar.
@@ -171,7 +189,7 @@ export function Stack({gap,align,className,...props}:StackProps){return <div cla
 // de hook é de cliente, e é isso que a ADR-0026 manda — ela separa quem PRECISA do cliente de
 // quem só caiu num módulo com a diretiva. Mora no `layout-client.tsx`.
 export interface ClusterProps extends DivProps{
-  /** `tight` (--space-2), `normal` (o de sempre, --space-3) ou `loose` (--space-6). */
+  /** `tight` (--space-2), `normal` (o de sempre, --space-3) ou `loose` (--space-6); ou um passo da escala (`"1"` a `"24"`). */
   gap?:LayoutGap;
   /** Eixo cruzado (o vertical). Padrão `center`, como sempre. */
   align?:ClusterAlign;
@@ -180,7 +198,7 @@ export interface ClusterProps extends DivProps{
   /** Padrão `true`: a fila quebra linha. `false` mantém tudo numa linha só. */
   wrap?:boolean;
 }
-export function Cluster({gap,align,justify,wrap,className,...props}:ClusterProps){return <div className={cx("cluster",gap&&gap!=="normal"&&`cluster-gap-${gap}`,align&&align!=="center"&&`cluster-align-${align}`,justify&&justify!=="start"&&`cluster-justify-${justify}`,wrap===false&&"cluster-nowrap",className)} {...props}/>}
+export function Cluster({gap,align,justify,wrap,className,...props}:ClusterProps){const g=fimDoGap(gap);return <div className={cx("cluster",g&&`cluster-gap-${g}`,align&&align!=="center"&&`cluster-align-${align}`,justify&&justify!=="start"&&`cluster-justify-${justify}`,wrap===false&&"cluster-nowrap",className)} {...props}/>}
 /**
  * A largura mínima da coluna, por nome — AN-08 (03/10/2026). A referência não tem `Grid`, e nenhum dos
  * quatro números é novo: cada um já mede uma grade ou uma caixa da Aurea (ver `.grid-min-*` no CSS).
@@ -189,7 +207,7 @@ export function Cluster({gap,align,justify,wrap,className,...props}:ClusterProps
 export type GridMin="xs"|"sm"|"md"|"lg";
 const GRID_MIN=new Set<string>(["xs","sm","md","lg"]);
 export interface GridProps extends DivProps{
-  /** `tight` (--space-2), `normal` (o de sempre, --space-4) ou `loose` (--space-6). */
+  /** `tight` (--space-2), `normal` (o de sempre, --space-4) ou `loose` (--space-6); ou um passo da escala (`"1"` a `"24"`). */
   gap?:LayoutGap;
   /**
    * Largura mínima de cada coluna. Por nome (AN-08): `xs` 8rem, `sm` 12rem, `md` 15rem (o padrão)
@@ -206,7 +224,8 @@ export function Grid({gap,min,columns,className,style,...props}:GridProps){
   const vars=medida!=null||columns!=null
     ?{...(medida!=null?{"--grid-min":medida}:{}),...(columns!=null?{"--grid-cols":String(columns)}:{}),...style} as React.CSSProperties
     :style;
-  return <div className={cx("grid",gap&&gap!=="normal"&&`grid-gap-${gap}`,nome&&min!=="md"&&`grid-min-${min}`,columns!=null&&"grid-fixed",className)} style={vars} {...props}/>}
+  const g=fimDoGap(gap);
+  return <div className={cx("grid",g&&`grid-gap-${g}`,nome&&min!=="md"&&`grid-min-${min}`,columns!=null&&"grid-fixed",className)} style={vars} {...props}/>}
 /**
  * Quantas colunas da grade o item ocupa — GAR-03 (06/10/2026). Texto, e não número, porque é o
  * valor de um eixo responsivo, como `size` e `orientation`.
@@ -428,7 +447,11 @@ export function KPI({label,value,trend,direction,tone,directionLabel,variant="ca
   return variant==="plain"?<div className={cx("kpi",className)} {...props}>{miolo}{barras}</div>
     :<Card className={cx("kpi",variant==="brand"&&"kpi-brand",className)} {...props}>{miolo}{barras}</Card>;
 }
-export function DataList({items}:{items:Array<{term:ReactNode;value:ReactNode}>}){return <dl className="data-list">{items.map((i,n)=><React.Fragment key={n}><dt>{i.term}</dt><dd>{i.value}</dd></React.Fragment>)}</dl>}
+// `layout` (o AUD-1, grupo 4 — 27/11/2026, o Victor: *"Aprovo as duas"*): o mesmo nome e os mesmos valores do `DataList` do
+// nativo. `auto` é o de sempre (lado a lado; empilha no estreito, abaixo de 40em); `stacked` empilha sempre (o termo em
+// cima do valor); `inline` fica lado a lado sempre — para o par curto que cabe até no telefone.
+export type DataListLayout="auto"|"stacked"|"inline";
+export function DataList({items,layout="auto"}:{items:Array<{term:ReactNode;value:ReactNode}>;layout?:DataListLayout}){return <dl className={cx("data-list",layout!=="auto"&&`data-list-${layout}`)}>{items.map((i,n)=><React.Fragment key={n}><dt>{i.term}</dt><dd>{i.value}</dd></React.Fragment>)}</dl>}
 // `variant` (ADR-0084, 27/10/2026): cinco estilos aprovados pelo Victor em 26/10/2026, todos sobre o conserto da ADR-0083 —
 // `default` (o ponto amarelo cheio, o padrão), `ring` (o ponto vazado), `latest` (só o último em destaque), `time` (a hora
 // numa coluna à esquerda) e `contrast` (os pontos na cor do texto). Vai como `data-timeline-style`.

@@ -104,7 +104,9 @@ export function AgentInspector({title,sections,children,className,...props}:HTML
 // a fila de tarefas de outra (os seis estados de
 // tarefa e a prioridade em três degraus).
 
-export interface InvocationStep{id:string;label:string;detail?:string;state?:"running"|"done"|"error";content?:ReactNode}
+// `pending` (o AUD-1, grupo 3 — 27/11/2026, o Victor: *"Aprovo o esperando"*): o passo que ainda não começou, com a letra
+// apagada. Valor NOVO: o padrão continua `done`, e quem não passa estado não vê diferença.
+export interface InvocationStep{id:string;label:string;detail?:string;state?:"pending"|"running"|"done"|"error";content?:ReactNode}
 
 // InvocationPanel — UMA execução: o que foi pedido, os passos, o que saiu.
 //

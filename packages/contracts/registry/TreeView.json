@@ -16,7 +16,8 @@
     "expanded",
     "selected",
     "focus",
-    "loading"
+    "loading",
+    "disabled"
   ],
   "tokens": [
     "--control-h-md",
@@ -30,7 +31,8 @@
     "--space-1",
     "--space-2",
     "--space-3",
-    "--surface-3"
+    "--surface-3",
+    "--opacity-disabled"
   ],
   "a11y": {
     "role": "tree",
@@ -67,7 +69,7 @@
       "name": "items",
       "type": "TreeNode[]",
       "default": "—",
-      "description": "The tree: {id, label, icon?, children?, hasChildren?}. Nesting is by containment — the group lives inside its treeitem, with no aria-owns to keep in sync. `hasChildren: true` makes a node openable before its children exist (one of the references calls it hasChildItems); the children arrive later through `items`."
+      "description": "The tree: {id, label, icon?, children?, hasChildren?}. Nesting is by containment — the group lives inside its treeitem, with no aria-owns to keep in sync. `hasChildren: true` makes a node openable before its children exist (one of the references calls it hasChildItems); the children arrive later through `items`. A node with disabled is dimmed, shows the not-allowed cursor and stays grey under the mouse; it cannot be selected, opened or closed. The arrows still reach it (aria-disabled on the treeitem)."
     },
     {
       "name": "defaultExpandedIds",

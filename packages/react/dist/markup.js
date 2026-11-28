@@ -62,8 +62,15 @@ Card.Title = CardTitle;
 Card.Description = CardDescription;
 Card.Content = CardContent;
 Card.Footer = CardFooter;
-export function Stack({ gap, align, className, ...props }) { return _jsx("div", { className: cx("stack", gap && gap !== "normal" && `stack-gap-${gap}`, align && align !== "stretch" && `stack-align-${align}`, className), ...props }); }
-export function Cluster({ gap, align, justify, wrap, className, ...props }) { return _jsx("div", { className: cx("cluster", gap && gap !== "normal" && `cluster-gap-${gap}`, align && align !== "center" && `cluster-align-${align}`, justify && justify !== "start" && `cluster-justify-${justify}`, wrap === false && "cluster-nowrap", className), ...props }); }
+const PASSOS_DE_ESPACO = new Set(["05", "1", "2", "3", "4", "5", "6", "7", "8", "10", "12", "16", "20", "24"]);
+/**
+ * O fim da classe do espaço entre os itens: o nome (`tight`, `loose`) ou o passo da escala (`s4`); `normal`, nada. Cada peça
+ * escreve o começo dela por extenso (`` `stack-gap-${g}` ``) — é assim que a fronteira do core vê que a classe tem dono.
+ */
+const fimDoGap = (gap) => gap == null || gap === "normal" ? undefined
+    : PASSOS_DE_ESPACO.has(gap) ? `s${gap}` : gap === "tight" || gap === "loose" ? gap : undefined;
+export function Stack({ gap, align, justify, className, ...props }) { const g = fimDoGap(gap); return _jsx("div", { className: cx("stack", g && `stack-gap-${g}`, align && align !== "stretch" && `stack-align-${align}`, justify && justify !== "start" && `stack-justify-${justify}`, className), ...props }); }
+export function Cluster({ gap, align, justify, wrap, className, ...props }) { const g = fimDoGap(gap); return _jsx("div", { className: cx("cluster", g && `cluster-gap-${g}`, align && align !== "center" && `cluster-align-${align}`, justify && justify !== "start" && `cluster-justify-${justify}`, wrap === false && "cluster-nowrap", className), ...props }); }
 const GRID_MIN = new Set(["xs", "sm", "md", "lg"]);
 export function Grid({ gap, min, columns, className, style, ...props }) {
     const nome = min != null && GRID_MIN.has(min);
@@ -71,7 +78,8 @@ export function Grid({ gap, min, columns, className, style, ...props }) {
     const vars = medida != null || columns != null
         ? { ...(medida != null ? { "--grid-min": medida } : {}), ...(columns != null ? { "--grid-cols": String(columns) } : {}), ...style }
         : style;
-    return _jsx("div", { className: cx("grid", gap && gap !== "normal" && `grid-gap-${gap}`, nome && min !== "md" && `grid-min-${min}`, columns != null && "grid-fixed", className), style: vars, ...props });
+    const g = fimDoGap(gap);
+    return _jsx("div", { className: cx("grid", g && `grid-gap-${g}`, nome && min !== "md" && `grid-min-${min}`, columns != null && "grid-fixed", className), style: vars, ...props });
 }
 /** O item da grade que sabe quantas colunas ocupa (GAR-03). Mora em `Grid.Item`, como `Card.Media`. */
 function GridItem({ span, className, ...props }) {
@@ -143,7 +151,7 @@ export function KPI({ label, value, trend, direction, tone, directionLabel, vari
     return variant === "plain" ? _jsxs("div", { className: cx("kpi", className), ...props, children: [miolo, barras] })
         : _jsxs(Card, { className: cx("kpi", variant === "brand" && "kpi-brand", className), ...props, children: [miolo, barras] });
 }
-export function DataList({ items }) { return _jsx("dl", { className: "data-list", children: items.map((i, n) => _jsxs(React.Fragment, { children: [_jsx("dt", { children: i.term }), _jsx("dd", { children: i.value })] }, n)) }); }
+export function DataList({ items, layout = "auto" }) { return _jsx("dl", { className: cx("data-list", layout !== "auto" && `data-list-${layout}`), children: items.map((i, n) => _jsxs(React.Fragment, { children: [_jsx("dt", { children: i.term }), _jsx("dd", { children: i.value })] }, n)) }); }
 export function Timeline({ items, variant }) {
     const comMoldura = items.some(i => i.icon != null);
     return _jsx("ol", { className: cx("timeline", comMoldura && "timeline-has-icons"), "data-timeline-style": variant, children: items.map((i, n) => _jsxs("li", { children: [i.icon != null ? _jsx("span", { className: "timeline-icon", "data-tone": i.tone && i.tone !== "neutral" ? i.tone : undefined, "aria-hidden": "true", children: i.icon }) : _jsx("span", { className: "timeline-dot" }), _jsxs("div", { children: [i.trailing != null ? _jsxs("span", { className: "timeline-title-row", children: [_jsx("strong", { children: i.title }), _jsx("span", { className: "timeline-trailing", children: i.trailing })] }) : _jsx("strong", { children: i.title }), i.description && _jsx("p", { children: i.description }), i.time && _jsx("small", { className: "muted", children: i.time }), i.between != null && n < items.length - 1 && _jsx("small", { className: "timeline-between", children: i.between })] })] }, n)) });

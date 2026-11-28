@@ -19,7 +19,8 @@
     "idle",
     "running",
     "step-running",
-    "step-error"
+    "step-error",
+    "step-pending"
   ],
   "tokens": [
     "--border",
@@ -30,7 +31,8 @@
     "--space-4",
     "--subtle-foreground",
     "--text-xs",
-    "--tracking-wider"
+    "--tracking-wider",
+    "--muted-foreground"
   ],
   "a11y": {
     "role": "region",
@@ -69,7 +71,7 @@
       "name": "steps",
       "type": "InvocationStep[]",
       "default": "—",
-      "description": "What happened in between. A step with `content` becomes a native <details>: folding is platform behaviour, with keyboard and ARIA already in it, where the reference spends a library Collapsible to arrive at the same place."
+      "description": "What happened in between. A step with `content` becomes a native <details>: folding is platform behaviour, with keyboard and ARIA already in it, where the reference spends a library Collapsible to arrive at the same place. A step's state is pending, running, done (the default) or error; pending is a step that has not started, with its text dimmed (--muted-foreground)."
     },
     {
       "name": "output",

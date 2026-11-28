@@ -78,6 +78,14 @@ A brand is a second palette. It is set with `data-brand`, next to `data-theme`.
 <html data-brand="cobalt" data-theme="light">
 ```
 
+In React, the provider can write it for you, with the same names:
+
+```tsx
+<AureaProvider brand="cobalt">
+  <App />
+</AureaProvider>
+```
+
 - **A brand changes color only.** Type, radius, density, space and icons stay Aurea's in every brand.
 - **A brand has a light and a dark palette.** The theme still works inside it.
 - **Without `data-brand`, nothing changes.** You get Aurea as it is.

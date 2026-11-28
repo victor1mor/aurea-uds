@@ -341,6 +341,15 @@ const folha = criarFolha((t: AureaTokens) => ({
   linhaEmPe: {
     position: "absolute", top: BOLINHA, bottom: 0, start: BOLINHA / 2 - t.size.borderWidth, width: t.size.borderWidth * 2,
   },
+  // DEITADA (PROPOSTA do lote 119 — o Victor, 28/11/2026, na bancada: *"sem as linhas"*): a linha da web (`.step:before`) —
+  // 2 de espessura (duas bordas), no meio da bolinha (32 / 2 − uma borda = 15). Na web ela entra em cada passo vindo do
+  // anterior e a bolinha sobe por cima (`z-index`); no aparelho a ordem de pintura só vale entre irmãos, e a bolinha de outro
+  // passo não cobriria a linha. Então ela SAI de cada passo para o próximo (do meio desta bolinha ao meio da seguinte): a
+  // própria bolinha vem depois dela no mesmo passo, e a seguinte vem depois no passo seguinte — as duas a cobrem. O
+  // desenho é o mesmo da web. Até o penúltimo passo.
+  linhaDeitada: {
+    position: "absolute", top: BOLINHA / 2 - t.size.borderWidth, start: "50%", width: "100%", height: t.size.borderWidth * 2,
+  },
 }));
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -653,6 +662,9 @@ export function BottomNav({
                 && {backgroundColor: comOpacidade(t.color.primary, 0.12)},
               disco && s.aba_disco,
               capsula && justa && s.aba_capsula_content,
+              // O item indisponível (o AUD-1, grupo 2 — 27/11/2026): o `disabled` já tirava o toque, e a aparência era a de
+              // todos. Agora apagado, como a linha da `NavList` e a aba (`opacityDisabled`); é a `.bottom-nav-item[aria-disabled]`.
+              it.disabled && {opacity: t.size.opacityDisabled},
               // 🔴 Larguras por EXTENSO, e não `flex: 0` — defeito visto pelo Victor no app rodando
               // no navegador (02/10/2026): o `react-native-web` 0.21.3 passa `flex: 0` cru para o
               // CSS, onde ele vale `0 1 0%`, e a peça encolhia até o recheio. No Yoga `flex: 0` é
@@ -891,6 +903,11 @@ export interface AureaStepItem {
   state?: AureaStepState;
   optional?: React.ReactNode;
   onPress?: () => void;
+  /**
+   * A etapa que ainda não se pode abrir (o AUD-1, grupos 7 e 8 — 27/11/2026): apagada (`opacityDisabled`) e o toque não
+   * age; o leitor de tela a ouve como indisponível e continua chegando nela, como a linha da `NavList`. O mesmo nome da web.
+   */
+  disabled?: boolean;
 }
 
 export interface StepperProps extends ViewProps {
@@ -971,20 +988,33 @@ export function Stepper({
           </>
         );
         const passoEmPe = emPe ? [s.passoEmPe, ultimo && s.passoEmPeUltimo] : null;
+        // A linha deitada sai deste passo para o próximo: amarela quando o próximo já foi feito ou é o atual, como a da web; e
+        // apagada quando o próximo está desativado (na web ela é do passo desativado e se apaga com ele).
+        const linhaDeitada = !emPe && !ultimo ? (
+          <View pointerEvents="none" style={[s.linhaDeitada, {
+            backgroundColor: proximo === "done" || proximo === "active" ? t.color.primary : t.color.border,
+          }, items[n + 1]?.disabled ? {opacity: t.size.opacityDisabled} : null]}/>
+        ) : null;
+        const apagada = it.disabled ? {opacity: t.size.opacityDisabled} : null;
         // O item da lista é o passo; o tocável fica DENTRO dele (o papel de item não pode ir no botão). Na web, o passo
         // atual é `aria-current="step"` (bloco 1, 24/10/2026).
         return it.onPress ? (
-          <View key={n} role="listitem" style={emPe ? null : s.passoItem}>
+          <View key={n} role="listitem" style={[emPe ? null : s.passoItem, apagada]}>
+            {linhaDeitada}
             <Pressable
-              onPress={it.onPress}
+              onPress={it.disabled ? undefined : it.onPress}
+              disabled={it.disabled}
               accessibilityRole="button"
-              {...estadoAcessivel({selected: st === "active"}, "step")}
+              {...estadoAcessivel({selected: st === "active", disabled: it.disabled || undefined}, "step")}
               style={emPe ? passoEmPe : s.passoDentro}>
               {miolo}
             </Pressable>
           </View>
         ) : (
-          <View key={n} role="listitem" accessible {...estadoAcessivel({selected: st === "active"}, "step")} style={emPe ? passoEmPe : s.passo}>
+          // Sem toque, nada a desativar: só apagada, como na web (o `aria-disabled` num item de lista o axe recusa).
+          <View key={n} role="listitem" accessible {...estadoAcessivel({selected: st === "active"}, "step")}
+                style={[emPe ? passoEmPe : s.passo, apagada]}>
+            {linhaDeitada}
             {miolo}
           </View>
         );

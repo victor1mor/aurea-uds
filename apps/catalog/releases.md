@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.85.0
+
+November 28, 2026
+
+Disabled items in BottomNav, TreeView and Stepper; Stack justify; layout gaps from the spacing scale; brand on the web AureaProvider; a pending step in InvocationPanel; DataList layout on the web; PasswordField visible from outside; the native horizontal Stepper gets its line.
+
+[Read full release notes →](https://aureauds.dev/release-v0-85-0.md)
+
 ## v0.84.0
 
 November 27, 2026

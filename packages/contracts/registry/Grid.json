@@ -13,7 +13,20 @@
   "sizes": [],
   "states": [],
   "tokens": [
-    "--space-4"
+    "--space-4",
+    "--space-05",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-5",
+    "--space-6",
+    "--space-7",
+    "--space-8",
+    "--space-10",
+    "--space-12",
+    "--space-16",
+    "--space-20",
+    "--space-24"
   ],
   "a11y": {
     "role": null,
@@ -43,9 +56,9 @@
     },
     {
       "name": "gap",
-      "type": "\"tight\" | \"normal\" | \"loose\"",
+      "type": "\"tight\" | \"normal\" | \"loose\" | \"05\" | \"1\" | \"2\" | \"3\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"10\" | \"12\" | \"16\" | \"20\" | \"24\"",
       "default": "\"normal\"",
-      "description": "Three steps and no others: tight is --space-2, normal is --space-4, loose is --space-6. The old rule still holds against ANY spacing; these two extra steps exist for the two measured cases — a note under its value, and a grid of filters."
+      "description": "tight is --space-2, normal is --space-4, loose is --space-6. It also takes any step of the spacing scale, from \"05\" (--space-05, 2) to \"24\" (--space-24, 96): the name of the step is the name of the token, so no new measure enters."
     },
     {
       "name": "min",
@@ -74,6 +87,20 @@
   ],
   "axes": {
     "gap": [
+      "05",
+      "1",
+      "10",
+      "12",
+      "16",
+      "2",
+      "20",
+      "24",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
       "loose",
       "normal",
       "tight"

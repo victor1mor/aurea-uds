@@ -45,20 +45,28 @@ declare function CardTitle({ className, ...props }: HTMLAttributes<HTMLHeadingEl
 declare function CardDescription({ className, ...props }: HTMLAttributes<HTMLParagraphElement> & RefAttributes<HTMLParagraphElement>): React.JSX.Element;
 declare function CardContent({ className, ...props }: HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement>): React.JSX.Element;
 declare function CardFooter({ className, ...props }: HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement>): React.JSX.Element;
-export type LayoutGap = "tight" | "normal" | "loose";
+export type LayoutGap = "tight" | "normal" | "loose" | SpaceStep;
+export type SpaceStep = "05" | "1" | "2" | "3" | "4" | "5" | "6" | "7" | "8" | "10" | "12" | "16" | "20" | "24";
 export type StackAlign = "start" | "center" | "end" | "stretch";
+/** O eixo principal (o vertical) da `Stack` — o AUD-1, grupo 2 (27/11/2026). Os mesmos nomes do `justify` do `Cluster`. */
+export type StackJustify = "start" | "center" | "end" | "between";
 export type ClusterAlign = "start" | "center" | "end" | "baseline";
 export type ClusterJustify = "start" | "center" | "end" | "between";
 type DivProps = HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement>;
 export interface StackProps extends DivProps {
-    /** `tight` (--space-2), `normal` (o de sempre, --space-4) ou `loose` (--space-6). */
+    /** `tight` (--space-2), `normal` (o de sempre, --space-4) ou `loose` (--space-6); ou um passo da escala (`"1"` a `"24"`). */
     gap?: LayoutGap;
     /** Eixo cruzado. Padrão `stretch`: os filhos ocupam a largura, como sempre. */
     align?: StackAlign;
+    /**
+     * Eixo principal (o vertical): onde a coluna põe o que sobra de altura — no começo (`start`, o padrão de sempre), no
+     * meio, no fim, ou espalhado entre os itens (`between`). Só se vê quando a coluna é mais alta que o conteúdo.
+     */
+    justify?: StackJustify;
 }
-export declare function Stack({ gap, align, className, ...props }: StackProps): React.JSX.Element;
+export declare function Stack({ gap, align, justify, className, ...props }: StackProps): React.JSX.Element;
 export interface ClusterProps extends DivProps {
-    /** `tight` (--space-2), `normal` (o de sempre, --space-3) ou `loose` (--space-6). */
+    /** `tight` (--space-2), `normal` (o de sempre, --space-3) ou `loose` (--space-6); ou um passo da escala (`"1"` a `"24"`). */
     gap?: LayoutGap;
     /** Eixo cruzado (o vertical). Padrão `center`, como sempre. */
     align?: ClusterAlign;
@@ -75,7 +83,7 @@ export declare function Cluster({ gap, align, justify, wrap, className, ...props
  */
 export type GridMin = "xs" | "sm" | "md" | "lg";
 export interface GridProps extends DivProps {
-    /** `tight` (--space-2), `normal` (o de sempre, --space-4) ou `loose` (--space-6). */
+    /** `tight` (--space-2), `normal` (o de sempre, --space-4) ou `loose` (--space-6); ou um passo da escala (`"1"` a `"24"`). */
     gap?: LayoutGap;
     /**
      * Largura mínima de cada coluna. Por nome (AN-08): `xs` 8rem, `sm` 12rem, `md` 15rem (o padrão)
@@ -208,11 +216,13 @@ export interface KPIProps extends HTMLAttributes<HTMLDivElement>, RefAttributes<
     defaultBar?: number;
 }
 export declare function KPI({ label, value, trend, direction, tone, directionLabel, variant, bars, defaultBar, className, ...props }: KPIProps): React.JSX.Element;
-export declare function DataList({ items }: {
+export type DataListLayout = "auto" | "stacked" | "inline";
+export declare function DataList({ items, layout }: {
     items: Array<{
         term: ReactNode;
         value: ReactNode;
     }>;
+    layout?: DataListLayout;
 }): React.JSX.Element;
 export type TimelineVariant = "default" | "ring" | "latest" | "time" | "contrast";
 export type TimelineTone = "neutral" | "primary" | "info" | "success" | "warning" | "danger";

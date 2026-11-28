@@ -6,8 +6,8 @@
     "modulos": 36,
     "componentes": 92,
     "hooks": 20,
-    "aliasesLiterais": 69,
-    "propsDistintas": 219
+    "aliasesLiterais": 70,
+    "propsDistintas": 221
   },
   "aliases": {
     "AureaButtonAppearance": {
@@ -1896,6 +1896,16 @@
         "center",
         "end",
         "stretch"
+      ]
+    },
+    "AureaStackJustify": {
+      "module": "layout",
+      "raw": "\"start\" | \"center\" | \"end\" | \"between\"",
+      "union": [
+        "start",
+        "center",
+        "end",
+        "between"
       ]
     },
     "AureaClusterAlign": {
@@ -5195,6 +5205,18 @@
               "values": null
             },
             {
+              "name": "visible",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "onVisibleChange",
+              "optional": true,
+              "type": "(visible: boolean) => void",
+              "values": null
+            },
+            {
               "name": "leading",
               "optional": true,
               "type": "React.ReactNode",
@@ -5873,6 +5895,17 @@
                 "center",
                 "end",
                 "stretch"
+              ]
+            },
+            {
+              "name": "justify",
+              "optional": true,
+              "type": "AureaStackJustify",
+              "values": [
+                "start",
+                "center",
+                "end",
+                "between"
               ]
             }
           ]

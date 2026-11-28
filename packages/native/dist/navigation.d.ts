@@ -212,6 +212,11 @@ export interface AureaStepItem {
     state?: AureaStepState;
     optional?: React.ReactNode;
     onPress?: () => void;
+    /**
+     * A etapa que ainda não se pode abrir (o AUD-1, grupos 7 e 8 — 27/11/2026): apagada (`opacityDisabled`) e o toque não
+     * age; o leitor de tela a ouve como indisponível e continua chegando nela, como a linha da `NavList`. O mesmo nome da web.
+     */
+    disabled?: boolean;
 }
 export interface StepperProps extends ViewProps {
     items: AureaStepItem[];

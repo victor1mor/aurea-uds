@@ -13,7 +13,20 @@
   "sizes": [],
   "states": [],
   "tokens": [
-    "--space-4"
+    "--space-4",
+    "--space-05",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-5",
+    "--space-6",
+    "--space-7",
+    "--space-8",
+    "--space-10",
+    "--space-12",
+    "--space-16",
+    "--space-20",
+    "--space-24"
   ],
   "a11y": {
     "role": null,
@@ -39,19 +52,25 @@
       "name": "children",
       "type": "ReactNode",
       "default": "—",
-      "description": "Vertical flow: a column with --space-4 between items. The gap has three steps and no others — a layout primitive that takes any spacing is how a system stops having spacing."
+      "description": "Vertical flow: a column with --space-4 between items. gap changes the space, by name or by a step of the spacing scale."
     },
     {
       "name": "gap",
-      "type": "\"tight\" | \"normal\" | \"loose\"",
+      "type": "\"tight\" | \"normal\" | \"loose\" | \"05\" | \"1\" | \"2\" | \"3\" | \"4\" | \"5\" | \"6\" | \"7\" | \"8\" | \"10\" | \"12\" | \"16\" | \"20\" | \"24\"",
       "default": "\"normal\"",
-      "description": "Three steps and no others: tight is --space-2, normal is --space-4, loose is --space-6. The old rule still holds against ANY spacing; these two extra steps exist for the two measured cases — a note under its value, and a grid of filters."
+      "description": "tight is --space-2, normal is --space-4, loose is --space-6. It also takes any step of the spacing scale, from \"05\" (--space-05, 2) to \"24\" (--space-24, 96): the name of the step is the name of the token, so no new measure enters."
     },
     {
       "name": "align",
       "type": "\"start\" | \"center\" | \"end\" | \"stretch\"",
       "default": "\"stretch\"",
       "description": "The cross axis. The default stretches children to the column width, as always; `start` keeps each child at its own width."
+    },
+    {
+      "name": "justify",
+      "type": "\"start\" | \"center\" | \"end\" | \"between\"",
+      "default": "\"start\"",
+      "description": "The main axis: where the column puts the height left over — at the top (start), in the middle, at the bottom, or between the items. It only shows when the stack is taller than its content. The same names as Cluster's justify."
     },
     {
       "name": "className",
@@ -68,9 +87,29 @@
       "stretch"
     ],
     "gap": [
+      "05",
+      "1",
+      "10",
+      "12",
+      "16",
+      "2",
+      "20",
+      "24",
+      "3",
+      "4",
+      "5",
+      "6",
+      "7",
+      "8",
       "loose",
       "normal",
       "tight"
+    ],
+    "justify": [
+      "between",
+      "center",
+      "end",
+      "start"
     ]
   }
 }

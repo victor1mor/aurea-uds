@@ -19,6 +19,19 @@ import {Stepper} from "@aurea-uds/react";
 
 ## Examples
 
+### Disabled step
+
+disabled on a step dims it and shows the not-allowed cursor; a click does nothing. A step with onPress or href becomes a <button aria-disabled> — a disabled link does not exist in HTML — and stays in the Tab order, like the disabled tab and the unavailable row of NavList.
+
+```tsx
+<Stepper label="Publishing" items={[
+  {label: "Configure", state: "done", onPress: () => go(0)},
+  {label: "Permissions", state: "active", onPress: () => go(1)},
+  {label: "Review", onPress: () => go(2)},
+  {label: "Publish", onPress: () => go(3), disabled: true},
+]} />
+```
+
 ### Path
 
 variant="path" is a path you choose on: big numbered dots on one thick rail, the chosen one inverted and larger, and two ends that do not click. On a narrow container, four per row and no rail.
@@ -55,6 +68,7 @@ variant="bar" is progress in parts: each part is the link to its step and turns 
 | `items[].onPress` | `() => void` | none | Makes the step a real button, for a flow the user may enter at any point. Without it (or onClick) the step is not interactive. The same name as on native. |
 | `items[].onClick` | `() => void` | none | An alias of items[].onPress, kept for compatibility; with both, both run, onPress first. |
 | `items[].href` | `string` | — | Makes the step a link (in the bar, each part leads to its step). |
+| `items[].disabled` | `boolean` | false | A step that cannot be opened yet: dimmed, with the not-allowed cursor, and a click does nothing. A step with onPress or href becomes a <button aria-disabled> (a disabled link does not exist in HTML) and stays in the Tab order. The same name on native. |
 | `label` | `string` | the provider's "Steps" | Accessible name of the whole list. |
 | `variant` | `"default" \| "path" \| "bar"` | "default" | path: a path you choose on — 50 dots (--control-h-xl) on the card with the small shadow, numbers in the code font, one 8 rail (--fill-2) end to end, the chosen step inverted and 56; the labels stay for screen readers; under a 30rem container, four per row and no rail. bar: progress in parts — each step is a 12 part of the bar, 6 apart, the link or button of its step, green when done; the label stays for screen readers. |
 | `orientation` | `"horizontal" \| "vertical"` | "horizontal" | vertical: one step under the other, for a narrow column — the dot on the start side, the label beside it (--space-3), the optional note under the label, --space-6 between steps, and the connecting line running down between the dots (yellow when the next step is done or current). Only with variant="default"; path and bar keep their own layout. The horizontal default does not change. |

@@ -88,10 +88,12 @@ const folha = criarFolha((t) => ({
     acaoDaMarca: { marginTop: t.size.space3 },
 }));
 const ALINHAR_COLUNA = { start: "flex-start", center: "center", end: "flex-end", stretch: "stretch" };
+const JUSTIFICAR_COLUNA = { start: "flex-start", center: "center", end: "flex-end", between: "space-between" };
 /** Coluna com `--space-4` entre os filhos. **Sem prop de espaçamento, de propósito.** */
-export function Stack({ align, style, ...rest }) {
+export function Stack({ align, justify, style, ...rest }) {
     const s = folha(useAureaTokens());
-    return _jsx(View, { style: [s.stack, align != null && { alignItems: ALINHAR_COLUNA[align] }, style], ...rest });
+    return _jsx(View, { style: [s.stack, align != null && { alignItems: ALINHAR_COLUNA[align] },
+            justify != null && { justifyContent: JUSTIFICAR_COLUNA[justify] }, style], ...rest });
 }
 const ALINHAR = { start: "flex-start", center: "center", end: "flex-end", baseline: "baseline" };
 const JUSTIFICAR = { start: "flex-start", center: "center", end: "flex-end", between: "space-between" };

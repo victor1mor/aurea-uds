@@ -117,6 +117,17 @@ function DensidadeDoSite() {
   return h(A.SegmentedControl, {label: "Density", value: density ?? "comfortable", onChange: setDensity,
     items: [{value: "compact", label: "Compact"}, {value: "comfortable", label: "Comfortable"}, {value: "spacious", label: "Spacious"}]});
 }
+// A marca pelo provedor (o lote 119, 27/11/2026): um provedor de dentro com `brand` escreve o `data-brand` da página — a
+// página inteira troca de cor, ao vivo, como a densidade acima. Na Gold (sem marca), o provedor não escreve nada.
+const MARCAS = ["ember", "sun", "honey", "orange", "magenta", "violet", "indigo", "cobalt", "cyan", "turquoise", "emerald", "lime"];
+function MarcaDoSite() {
+  const [marca, setMarca] = useState("gold");
+  return h(A.AureaProvider, {brand: marca === "gold" ? undefined : marca},
+    h("div", {style: row},
+      h(A.Select, {"aria-label": "Brand", value: marca, onValueChange: setMarca,
+        items: [{value: "gold", label: "Aurea Gold (no brand)"}, ...MARCAS.map(m => ({value: m, label: m}))]}),
+      h(A.Button, {variant: "primary"}, "Primary")));
+}
 function MostraUmAviso() {
   const toast = A.useToast();
   return h(A.Button, {variant: "secondary", onClick: () => toast.add({title: "Saved", description: "A toast, where this site puts them."})},
@@ -139,6 +150,16 @@ function AbrePaleta() {
       {id: "button", label: "Button", icon: "squares-four", group: "Components", run: fecha},
       {id: "close", label: "CloseButton", icon: "squares-four", group: "Components", run: fecha},
       {id: "theme", label: "Toggle theme", icon: "moon", kbd: "⌘T", group: "Actions", run: fecha}]}));
+}
+// O `PasswordField` controlado (o lote 119, 27/11/2026): uma caixa de marcar mostra as duas senhas juntas.
+function SenhasJuntas() {
+  const [ver, setVer] = useState(false);
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", width: "min(320px, 100%)"}},
+    h(A.Field, {label: "New password"}, h(A.PasswordField, {autoComplete: "new-password", defaultValue: "correct-horse",
+      visible: ver, onVisibleChange: setVer})),
+    h(A.Field, {label: "Confirm password"}, h(A.PasswordField, {autoComplete: "new-password", defaultValue: "correct-horse",
+      visible: ver, onVisibleChange: setVer})),
+    h(A.Checkbox, {label: "Show both passwords", checked: ver, onChange: (e) => setVer(e.target.checked)}));
 }
 // O item desativado (o lote 117, 27/11/2026): fica à vista, apagado, e nem o clique nem o Enter o executam.
 function AbrePaletaDesativada() {
@@ -364,6 +385,15 @@ export default {
 <AureaProvider theme="dark" onThemePreferenceChange={setTheme}>…</AureaProvider>
 <AureaProvider theme="system" onThemePreferenceChange={setTheme}>…</AureaProvider>`,
         render: () => h(A.ThemeToggle, {mode: "light-dark-system"}),
+      },
+      {
+        title: "Brand",
+        description: "brand sets the palette — one of the twelve brands, the same names as the native provider and as "
+          + "data-brand. The provider writes data-brand on <html>; without brand it leaves the document alone, so a "
+          + "data-brand written by hand still works. A brand changes color only. The control below sets this page's brand, "
+          + "live, through a provider.",
+        code: MARCAS.map(m => `<AureaProvider brand="${m}">…</AureaProvider>`).join("\n"),
+        render: () => h(MarcaDoSite),
       },
       {
         title: "Density",
@@ -834,6 +864,10 @@ export function Actions() {
     examples: [
       eixo({titulo: "Gap", descricao: "The space between the items, from the density scale: tight, normal or loose.",
         Comp: A.Cluster, nome: "Cluster", prop: "gap", valores: ["tight", "normal", "loose"], coluna: true, filho: () => GRUPO_DE_TRES}),
+      eixo({titulo: "Gap from the spacing scale", descricao: "gap also takes any step of the spacing scale that already exists, " +
+          "from \"05\" (2) to \"24\" (96) — the name of the step is the name of the token.",
+        Comp: A.Cluster, nome: "Cluster", prop: "gap", valores: ["05", "1", "2", "3", "4", "5", "6", "7", "8", "10", "12", "16", "20", "24"],
+        coluna: true, filho: () => GRUPO_DE_TRES}),
       eixo({titulo: "Justify", descricao: "Where the row sits along the line. between pushes the first and the last item to the ends.",
         Comp: A.Cluster, nome: "Cluster", prop: "justify", valores: ["start", "center", "end", "between"],
         estilo: {display: "grid", gap: "var(--space-3)", width: "100%"}, filho: () => GRUPO_DE_TRES}),
@@ -922,6 +956,15 @@ export function Actions() {
 ]} />`,
     render: () => h("div", {style: ate}, h(A.DataList, {items: [{term: "Plan", value: "Pro"},
       {term: "Seats", value: "12"}]})),
+    examples: [
+      eixo({titulo: "Layout", descricao: "auto (the default) puts the term beside the value and stacks them on a narrow screen, " +
+          "below 40em. stacked always puts the term above the value; inline always keeps them side by side — for short pairs " +
+          "that fit even on a phone. The same names as on the native DataList.",
+        Comp: A.DataList, nome: "DataList", prop: "layout", valores: ["auto", "stacked", "inline"],
+        base: {items: [{term: "Plan", value: "Pro"}, {term: "Seats", value: "12"}]},
+        baseCodigo: `items={[{term: "Plan", value: "Pro"}, {term: "Seats", value: "12"}]}`,
+        estilo: {display: "grid", gap: "var(--space-6)", ...ate}}),
+    ],
   },
   DataState: {
     description: "The same screen has four faces, and the one everyone gets wrong is the fourth: "
@@ -1167,6 +1210,15 @@ export function Actions() {
     examples: [
       eixo({titulo: "Gap", descricao: "The space between the cells, from the density scale: tight, normal or loose.",
         Comp: A.Grid, nome: "Grid", prop: "gap", valores: ["tight", "normal", "loose"], estilo: {display: "grid", gap: "var(--space-6)", width: "100%"},
+        filho: () => ({codigo: `
+  <Card>One</Card>
+  <Card>Two</Card>
+  <Card>Three</Card>
+`, elemento: ["One", "Two", "Three"].map(n => h(A.Card, {key: n}, n))})}),
+      eixo({titulo: "Gap from the spacing scale", descricao: "gap also takes any step of the spacing scale that already exists, " +
+          "from \"05\" (2) to \"24\" (96) — the name of the step is the name of the token.",
+        Comp: A.Grid, nome: "Grid", prop: "gap", valores: ["05", "1", "2", "3", "4", "5", "6", "7", "8", "10", "12", "16", "20", "24"],
+        base: {min: "xs"}, estilo: {display: "grid", gap: "var(--space-6)", width: "100%"},
         filho: () => ({codigo: `
   <Card>One</Card>
   <Card>Two</Card>
@@ -1526,6 +1578,28 @@ export function Actions() {
       steps: [{id: "1", label: "read", detail: "20 entries", state: "done"},
               {id: "2", label: "cluster", state: "running", content: h("p", null, "Grouping by theme.")}],
       output: "Three themes: performance, a11y, packaging.", running: true}),
+    examples: [
+      {
+        title: "Steps not started yet",
+        description: "state=\"pending\" is a step that has not started: its text is dimmed. A step without a state is " +
+          "still done, as always — pass pending for the ones still waiting.",
+        code: `<InvocationPanel
+  title="Draft the release note"
+  running
+  steps={[
+    {id: "1", label: "read", detail: "20 entries", state: "done"},
+    {id: "2", label: "cluster", state: "running"},
+    {id: "3", label: "write the summary", state: "pending"},
+    {id: "4", label: "check the links", state: "pending"},
+  ]}
+/>`,
+        render: () => h(A.InvocationPanel, {title: "Draft the release note", running: true, steps: [
+          {id: "1", label: "read", detail: "20 entries", state: "done"},
+          {id: "2", label: "cluster", state: "running"},
+          {id: "3", label: "write the summary", state: "pending"},
+          {id: "4", label: "check the links", state: "pending"}]}),
+      },
+    ],
   },
   TaskQueue: {
     install: 'import {TaskQueue} from "@aurea-uds/react";',
@@ -1739,6 +1813,27 @@ export function Actions() {
   <Button>Save</Button>
   <Button variant="secondary">Cancel</Button>
 `, elemento: [h(A.Button, {key: 1}, "Save"), h(A.Button, {key: 2, variant: "secondary"}, "Cancel")]})}),
+      {
+        title: "Justify",
+        description: "Where the column puts the height left over: start keeps the items at the top (the default), center " +
+          "and end move them, between spreads them — the title at the top, the button at the bottom. It only shows when the " +
+          "stack is taller than its content.",
+        code: ["start", "center", "end", "between"].map(v => `<Card variant="inset">
+  <Stack justify="${v}" style={{blockSize: "12rem"}}>
+    <strong>Invite people</strong>
+    <Button>Send</Button>
+  </Stack>
+</Card>`).join("\n"),
+        render: () => h("div", {style: {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(11rem, 1fr))", gap: "var(--space-4)", ...wide}},
+          ...["start", "center", "end", "between"].map(v => h(A.Card, {key: v, variant: "inset"},
+            h(A.Stack, {justify: v, style: {blockSize: "12rem"}}, h("strong", null, "Invite people"), h(A.Button, null, "Send"))))),
+      },
+      eixo({titulo: "Gap from the spacing scale", descricao: "Besides tight, normal and loose, gap takes any step of the spacing " +
+          "scale that already exists — \"05\" is --space-05 (2), \"1\" is --space-1 (4), up to \"24\" (96). No new measure: the " +
+          "name of the step is the name of the token. The same on Cluster and Grid.",
+        Comp: A.Stack, nome: "Stack", prop: "gap", valores: ["05", "1", "2", "3", "4", "5", "6", "7", "8", "10", "12", "16", "20", "24"],
+        estilo: {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(9rem, 1fr))", gap: "var(--space-6)", ...wide},
+        filho: () => DOIS_CARTOES}),
     ],
   },
   Table: {
@@ -1876,6 +1971,24 @@ export function Actions() {
       {label: "Publish", optional: "Optional"},
     ]})),
     examples: [
+      {
+        title: "Disabled step",
+        description: "disabled on a step dims it and shows the not-allowed cursor; a click does nothing. A step with " +
+          "onPress or href becomes a <button aria-disabled> — a disabled link does not exist in HTML — and stays in the Tab " +
+          "order, like the disabled tab and the unavailable row of NavList.",
+        code: `<Stepper label="Publishing" items={[
+  {label: "Configure", state: "done", onPress: () => go(0)},
+  {label: "Permissions", state: "active", onPress: () => go(1)},
+  {label: "Review", onPress: () => go(2)},
+  {label: "Publish", onPress: () => go(3), disabled: true},
+]} />`,
+        render: () => h("div", {style: wide}, h(A.Stepper, {label: "Publishing", items: [
+          {label: "Configure", state: "done", onPress: () => {}},
+          {label: "Permissions", state: "active", onPress: () => {}},
+          {label: "Review", onPress: () => {}},
+          {label: "Publish", onPress: () => {}, disabled: true},
+        ]})),
+      },
       {
         title: "Path",
         description: "variant=\"path\" is a path you choose on: big numbered dots on one thick rail, the chosen one " +
@@ -2179,6 +2292,22 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
       eixo({titulo: "Sizes", descricao: "The control sizes; the show/hide button keeps a 44 target on touch at every size.",
         Comp: A.PasswordField, nome: "PasswordField", prop: "size", valores: ["sm", "md", "lg"], base: {"aria-label": "Password"},
         estilo: {display: "grid", gap: "var(--space-3)", width: "min(320px, 100%)"}}),
+      {
+        title: "Shown from outside",
+        description: "visible and onVisibleChange let the app decide: one \"show both passwords\" box opens the password and " +
+          "its confirmation together, and the eye of either field still works — it calls onVisibleChange. Without visible, " +
+          "defaultVisible seeds it as always.",
+        code: `const [visible, setVisible] = useState(false);
+
+<Field label="New password">
+  <PasswordField autoComplete="new-password" visible={visible} onVisibleChange={setVisible} />
+</Field>
+<Field label="Confirm password">
+  <PasswordField autoComplete="new-password" visible={visible} onVisibleChange={setVisible} />
+</Field>
+<Checkbox label="Show both passwords" checked={visible} onChange={(e) => setVisible(e.target.checked)} />`,
+        render: () => h(SenhasJuntas),
+      },
     ],
   },
 
@@ -2441,5 +2570,31 @@ ${["neutral", "primary", "info", "success", "warning", "danger"].map((v) => `  {
           {id: "tokens", label: "tokens.css"}]},
         {id: "readme", label: "README.md"},
       ]})),
+    examples: [
+      {
+        title: "Disabled item",
+        description: "disabled on a node dims it, shows the not-allowed cursor and leaves it grey under the mouse; it cannot " +
+          "be selected, opened or closed. The arrows still reach it (aria-disabled), like the unavailable row of NavList and " +
+          "the disabled tab, so keyboard users know it is there.",
+        code: `<TreeView
+  label="Project files"
+  defaultExpandedIds={["src"]}
+  items={[
+    {id: "src", label: "src", children: [
+      {id: "index", label: "index.tsx"},
+      {id: "secrets", label: "secrets.env", disabled: true},
+    ]},
+    {id: "build", label: "build", disabled: true, children: [{id: "out", label: "out.js"}]},
+    {id: "readme", label: "README.md"},
+  ]}
+/>`,
+        render: () => h("div", {style: ate}, h(A.TreeView, {label: "Project files", defaultExpandedIds: ["src"], items: [
+          {id: "src", label: "src", children: [{id: "index", label: "index.tsx"},
+            {id: "secrets", label: "secrets.env", disabled: true}]},
+          {id: "build", label: "build", disabled: true, children: [{id: "out", label: "out.js"}]},
+          {id: "readme", label: "README.md"},
+        ]})),
+      },
+    ],
   },
 };

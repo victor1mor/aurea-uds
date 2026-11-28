@@ -22,7 +22,8 @@
     "default",
     "item-focus",
     "item-current",
-    "item-badge"
+    "item-badge",
+    "item-disabled"
   ],
   "tokens": [
     "--border",
@@ -49,7 +50,8 @@
     "--space-4",
     "--text-xs",
     "--weight-medium",
-    "--z-sticky"
+    "--z-sticky",
+    "--opacity-disabled"
   ],
   "a11y": {
     "role": "navigation",
@@ -83,7 +85,7 @@
       "name": "items",
       "type": "SidebarItem[]",
       "default": "—",
-      "description": "The navigation, as data — the SAME type Sidebar takes, on purpose: one list feeds the sidebar on desktop and the bar on the phone, and two lists of one menu drift apart. Each item is {id, label, href?, icon?, badge?, onPress?, onClick?}. onClick is an alias of onPress. A nested `items` is ignored here: a bottom bar is flat. `badge` hangs off the icon's top corner and is sized against it (16px on a 24px icon, the ratio measured in shipping apps); pass an EMPTY badge (`badge: \"\"`) to get the plain dot that means \"something new\". An item may carry render (a ReactElement, your router's link) instead of href — it receives the item's skin, the current-page state and the item's content."
+      "description": "The navigation, as data — the SAME type Sidebar takes, on purpose: one list feeds the sidebar on desktop and the bar on the phone, and two lists of one menu drift apart. Each item is {id, label, href?, icon?, badge?, onPress?, onClick?}. onClick is an alias of onPress. A nested `items` is ignored here: a bottom bar is flat. `badge` hangs off the icon's top corner and is sized against it (16px on a 24px icon, the ratio measured in shipping apps); pass an EMPTY badge (`badge: \"\"`) to get the plain dot that means \"something new\". An item may carry render (a ReactElement, your router's link) instead of href — it receives the item's skin, the current-page state and the item's content. An item with disabled is dimmed, shows the not-allowed cursor and does nothing when tapped; it becomes a <button aria-disabled> (a disabled link does not exist in HTML) and stays in the Tab order, like the unavailable row of NavList."
     },
     {
       "name": "current",

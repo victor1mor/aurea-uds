@@ -42,6 +42,19 @@
       "type": "Array<{term: ReactNode; value: ReactNode}>",
       "default": "—",
       "description": "Term and value pairs, rendered as a real <dl>. The pairing is in the markup, so it survives with the stylesheet off and reads correctly to a screen reader."
+    },
+    {
+      "name": "layout",
+      "type": "\"auto\" | \"stacked\" | \"inline\"",
+      "default": "\"auto\"",
+      "description": "auto puts the term beside the value and stacks them below 40em (as always); stacked always puts the term above the value; inline always keeps them side by side. The same names as the native DataList."
     }
-  ]
+  ],
+  "axes": {
+    "layout": [
+      "auto",
+      "inline",
+      "stacked"
+    ]
+  }
 }

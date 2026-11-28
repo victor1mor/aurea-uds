@@ -31,7 +31,9 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
                 const st = it.state ?? "default";
                 const marca = st === "done" && variant !== "path" ? _jsx(Icon, { name: "check" }) : st === "error" ? _jsx(Icon, { name: "x-circle" }) : n + 1;
                 const miolo = variant === "bar" ? _jsx("span", { className: "sr-only", children: it.label }) : _jsxs(_Fragment, { children: [_jsx("span", { className: "step-dot", children: marca }), _jsx("strong", { children: it.label }), it.optional && _jsx("small", { className: "step-optional", children: it.optional })] });
-                return _jsx("div", { role: "listitem", className: cx("step", st !== "default" && `step-${st}`), "aria-current": st === "active" ? "step" : undefined, children: it.href ? _jsx("a", { className: "step-trigger", href: it.href, onClick: juntarToque(it.onPress, it.onClick), children: miolo }) : juntarToque(it.onPress, it.onClick) || variant === "bar" ? _jsx("button", { type: "button", className: "step-trigger", onClick: juntarToque(it.onPress, it.onClick), children: miolo }) : miolo }, n);
+                const toque = juntarToque(it.onPress, it.onClick);
+                return _jsx("div", { role: "listitem", className: cx("step", st !== "default" && `step-${st}`, it.disabled && "step-disabled"), "aria-current": st === "active" ? "step" : undefined, children: it.disabled ? (it.href || toque || variant === "bar" ? _jsx("button", { type: "button", className: "step-trigger", "aria-disabled": "true", children: miolo }) : miolo)
+                        : it.href ? _jsx("a", { className: "step-trigger", href: it.href, onClick: toque, children: miolo }) : toque || variant === "bar" ? _jsx("button", { type: "button", className: "step-trigger", onClick: toque, children: miolo }) : miolo }, n);
             }), comPontas && endContent != null && _jsx("div", { role: "listitem", className: "step-end", children: endContent })] });
     if (variant === "path")
         return _jsx("div", { className: cx("stepper-path", className), children: lista });
@@ -203,7 +205,7 @@ export function TreeView({ items, defaultExpandedIds, onSelect, onExpand, select
         const idx = visible.findIndex(v => v.node.id === effectiveActive);
         if (idx < 0)
             return;
-        const cur = visible[idx], hasChildren = temFilhos(cur.node), isOpen = expanded.has(cur.node.id);
+        const cur = visible[idx], hasChildren = temFilhos(cur.node), isOpen = expanded.has(cur.node.id), inerte = !!cur.node.disabled;
         const rtlDom = getComputedStyle(e.currentTarget).direction === "rtl";
         const expandKey = rtlDom ? "ArrowLeft" : "ArrowRight", collapseKey = rtlDom ? "ArrowRight" : "ArrowLeft";
         switch (e.key) {
@@ -219,14 +221,16 @@ export function TreeView({ items, defaultExpandedIds, onSelect, onExpand, select
                 break;
             case expandKey:
                 e.preventDefault();
-                if (hasChildren && !isOpen)
-                    toggle(cur.node, true);
+                if (hasChildren && !isOpen) {
+                    if (!inerte)
+                        toggle(cur.node, true);
+                }
                 else if (isOpen && cur.node.children?.length)
                     focusId(cur.node.children[0].id);
                 break;
             case collapseKey:
                 e.preventDefault();
-                if (hasChildren && isOpen)
+                if (hasChildren && isOpen && !inerte)
                     toggle(cur.node, false);
                 else if (cur.parentId)
                     focusId(cur.parentId);
@@ -242,6 +246,8 @@ export function TreeView({ items, defaultExpandedIds, onSelect, onExpand, select
             case "Enter":
             case " ":
                 e.preventDefault();
+                if (inerte)
+                    break;
                 select(cur.node);
                 if (hasChildren)
                     toggle(cur.node, !isOpen);
@@ -250,7 +256,8 @@ export function TreeView({ items, defaultExpandedIds, onSelect, onExpand, select
     };
     const renderNodes = (nodes, level) => (_jsx("ul", { ref: level === 1 ? rootRef : undefined, className: cx(level === 1 ? "tree" : "tree-group", level === 1 && className), role: level === 1 ? "tree" : "group", "aria-label": level === 1 ? (label ?? s.treeLabel) : undefined, onKeyDown: level === 1 ? onKeyDown : undefined, children: nodes.map(node => {
             const hasChildren = temFilhos(node), isOpen = expanded.has(node.id), isSelected = selected === node.id, isLoading = isOpen && carregando.has(node.id), labelId = baseId + node.id;
-            return _jsxs("li", { className: "tree-item", role: "treeitem", "data-tree-id": node.id, "aria-level": level, "aria-expanded": hasChildren ? isOpen : undefined, "aria-selected": isSelected, "aria-busy": isLoading || undefined, "aria-labelledby": labelId, tabIndex: node.id === effectiveActive ? 0 : -1, children: [_jsxs("span", { className: "tree-node", "data-selected": isSelected || undefined, style: { paddingInlineStart: `calc(var(--space-3) + ${level - 1} * var(--space-4))` }, onClick: () => { focusId(node.id); select(node); if (hasChildren)
+            return _jsxs("li", { className: "tree-item", role: "treeitem", "data-tree-id": node.id, "aria-level": level, "aria-expanded": hasChildren ? isOpen : undefined, "aria-selected": isSelected, "aria-busy": isLoading || undefined, "aria-disabled": node.disabled || undefined, "aria-labelledby": labelId, tabIndex: node.id === effectiveActive ? 0 : -1, children: [_jsxs("span", { className: "tree-node", "data-selected": isSelected || undefined, style: { paddingInlineStart: `calc(var(--space-3) + ${level - 1} * var(--space-4))` }, onClick: () => { focusId(node.id); if (node.disabled)
+                            return; select(node); if (hasChildren)
                             toggle(node, !isOpen); }, children: [isLoading ? _jsx(Spinner, { decorative: true, className: "tree-twist" }) : hasChildren ? _jsx(Icon, { name: "caret-right", size: "sm", className: cx("tree-twist", rtl && "tree-twist-rtl") }) : _jsx("span", { className: "tree-indent", "aria-hidden": "true" }), node.icon && _jsx(Icon, { name: node.icon, size: "sm" }), _jsx("span", { id: labelId, className: "tree-label", children: node.label })] }), isOpen && !!node.children?.length && renderNodes(node.children, level + 1)] }, node.id);
         }) }));
     return renderNodes(items, 1);
@@ -493,11 +500,17 @@ export function BottomNav({ items, current, variant = "floating", indicator = "n
             // No `expand` o nome dos não escolhidos sai da TELA e fica para o leitor de tela: a `.sr-only`.
             const corpo = _jsxs(_Fragment, { children: [marca, _jsx("span", { className: cx("bottom-nav-label", ind === "expand" && !ativo && "sr-only"), children: it.label })] });
             const miolo = ind === "circle-bold" ? _jsx("span", { className: "bottom-nav-disc", children: corpo }) : corpo;
-            return it.render
-                ? _jsx(React.Fragment, { children: fundirRender(it.render, { className: "bottom-nav-item", "aria-current": ativo ? "page" : undefined, onClick: juntarToque(it.onPress, it.onClick), children: miolo }, "a") }, it.id)
-                : it.href
-                    ? _jsx("a", { href: it.href, className: "bottom-nav-item", "aria-current": ativo ? "page" : undefined, onClick: juntarToque(it.onPress, it.onClick), children: miolo }, it.id)
-                    : _jsx("button", { type: "button", className: "bottom-nav-item", "aria-current": ativo ? "page" : undefined, onClick: juntarToque(it.onPress, it.onClick), children: miolo }, it.id);
+            // O ITEM INDISPONÍVEL (o AUD-1, grupo 2 — 27/11/2026, o Victor: *"Aprovo as quatro"*): o tipo sempre aceitou `disabled` e
+            // a barra o ignorava — o item ficava igual aos outros e navegava. Agora ele é a linha indisponível da `NavList` e da
+            // `Sidebar`: `<button aria-disabled>` (link desabilitado não existe em HTML), sem o toque, e continua no Tab, para quem usa
+            // teclado saber que ele existe. Apagado e com o cursor de proibido pelo CSS (`.bottom-nav-item[aria-disabled]`).
+            return it.disabled
+                ? _jsx("button", { type: "button", className: "bottom-nav-item", "aria-current": ativo ? "page" : undefined, "aria-disabled": "true", children: miolo }, it.id)
+                : it.render
+                    ? _jsx(React.Fragment, { children: fundirRender(it.render, { className: "bottom-nav-item", "aria-current": ativo ? "page" : undefined, onClick: juntarToque(it.onPress, it.onClick), children: miolo }, "a") }, it.id)
+                    : it.href
+                        ? _jsx("a", { href: it.href, className: "bottom-nav-item", "aria-current": ativo ? "page" : undefined, onClick: juntarToque(it.onPress, it.onClick), children: miolo }, it.id)
+                        : _jsx("button", { type: "button", className: "bottom-nav-item", "aria-current": ativo ? "page" : undefined, onClick: juntarToque(it.onPress, it.onClick), children: miolo }, it.id);
         }) });
 }
 // `size="lg"` (o site B — o menu do celular, aprovado pela bancada em 01/11/2026, o item 10): a linha de 56 em cápsula (o

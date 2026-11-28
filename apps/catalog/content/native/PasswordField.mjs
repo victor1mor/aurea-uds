@@ -1,7 +1,7 @@
 // O PasswordField do nativo no site (bloco 1, o 5-A — 23/10/2026). Todo valor das props do tipo em exemplo. O campo leva o
 // nome do `Field` em volta (no React Native não há `<label for>`: o nome chega por contexto).
 import {createElement as h, useState} from "react";
-import {Field, Icon, PasswordField, criarRegistroDeIcones} from "../../../../packages/native/dist/index.js";
+import {Field, Icon, PasswordField, Switch, criarRegistroDeIcones} from "../../../../packages/native/dist/index.js";
 import Olho from "../../../../packages/native/icons/eye.js";
 import OlhoRiscado from "../../../../packages/native/icons/eye-slash.js";
 import {cada} from "../_eixos.mjs";
@@ -9,6 +9,15 @@ import {cada} from "../_eixos.mjs";
 const coluna = {display: "grid", gap: "var(--space-4)", width: "min(24rem, 100%)"};
 // Os dois glifos do botão de mostrar, num registro só deste campo — o caminho do exemplo "Visible at first".
 const OLHOS = criarRegistroDeIcones({eye: Olho, "eye-slash": OlhoRiscado});
+
+// O controlado de fora (o lote 119, 27/11/2026): uma chave mostra as duas senhas juntas, e o olho de cada uma ainda avisa.
+function SenhasJuntas() {
+  const [ver, setVer] = useState(false);
+  return h("div", {style: coluna},
+    h(Senha, {label: "New password", visible: ver, onVisibleChange: setVer, icons: OLHOS}),
+    h(Senha, {label: "Confirm password", visible: ver, onVisibleChange: setVer, icons: OLHOS}),
+    h(Switch, {label: "Show both passwords", checked: ver, onCheckedChange: setVer}));
+}
 
 function Senha({label = "Password", ...props}) {
   const [senha, setSenha] = useState("");
@@ -31,6 +40,9 @@ export default {
     style: "Added to the text input's style.",
     testID: "Test id of the group; the field gets -campo and the eye -olho.",
     leading: "A drawing in front of the field — the lock, almost always.",
+    defaultVisible: "Starts with the password showing, uncontrolled; from there the field keeps the state.",
+    visible: "Controlled: the password showing (true) or hidden. When present it rules, and the eye only calls onVisibleChange. The same name as on the web.",
+    onVisibleChange: "Called with the new value when the person taps the eye — in both modes.",
     icons: "A registry for the eye's two glyphs, eye and eye-slash, when the provider's lacks them. Without them the show/hide button is invisible.",
   },
   examples: [
@@ -73,6 +85,20 @@ const EYES = criarRegistroDeIcones({eye: Eye, "eye-slash": EyeSlash});
 </Field>`,
       render: () => h("div", {style: {width: "min(24rem, 100%)"}},
         h(Field, {label: "Wi-Fi password"}, h(PasswordField, {defaultVisible: true, icons: OLHOS, defaultValue: "orange-river-42"}))),
+    },
+    {
+      title: "Shown from outside",
+      description: "visible and onVisibleChange let the app decide: one switch opens the password and its confirmation together, and the eye of either field still works — it calls onVisibleChange. Without visible, defaultVisible seeds it as always.",
+      code: `const [visible, setVisible] = useState(false);
+
+<Field label="New password">
+  <PasswordField visible={visible} onVisibleChange={setVisible} value={password} onChangeText={setPassword} />
+</Field>
+<Field label="Confirm password">
+  <PasswordField visible={visible} onVisibleChange={setVisible} value={confirm} onChangeText={setConfirm} />
+</Field>
+<Switch label="Show both passwords" checked={visible} onCheckedChange={setVisible} />`,
+      render: () => h(SenhasJuntas),
     },
     {
       title: "Disabled",

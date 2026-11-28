@@ -233,6 +233,14 @@ export interface PasswordFieldProps extends Omit<InputProps, "secureTextEntry" |
     /** Começa visível. Padrão: escondida. */
     defaultVisible?: boolean;
     /**
+     * Controlado: a senha à vista (`true`) ou escondida. Quando presente, manda, e o olho só chama `onVisibleChange` — o
+     * "mostrar as duas" que abre a senha e a confirmação juntas. O mesmo nome e o mesmo jeito da web (o AUD-1, grupo 6 —
+     * 27/11/2026). Sem ele, o `defaultVisible` semeia como sempre.
+     */
+    visible?: boolean;
+    /** Chamado com o novo valor quando a pessoa toca no olho — nos dois modos. */
+    onVisibleChange?: (visible: boolean) => void;
+    /**
      * Um desenho na FRENTE do campo — o cadeado, quase sempre.
      *
      * ⚠ **Faltava na `0.8.2`, e a falta era de desenho meu:** o `PasswordField` monta o grupo por
@@ -258,7 +266,7 @@ export interface PasswordFieldProps extends Omit<InputProps, "secureTextEntry" |
      */
     icons?: AureaIconRegistry;
 }
-export declare function PasswordField({ defaultVisible, size, disabled, autoCapitalize, leading, icons, testID, style, ...rest }: PasswordFieldProps): React.JSX.Element;
+export declare function PasswordField({ defaultVisible, visible, onVisibleChange, size, disabled, autoCapitalize, leading, icons, testID, style, ...rest }: PasswordFieldProps): React.JSX.Element;
 export type CheckboxProps = ControleProps;
 export type RadioProps = ControleProps;
 /** A caixa que marca. `accessibilityRole="checkbox"` + `state.checked`. */

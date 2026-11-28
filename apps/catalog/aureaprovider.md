@@ -29,6 +29,25 @@ defaultTheme seeds the theme and lets the user change it; theme controls it from
 <AureaProvider theme="system" onThemePreferenceChange={setTheme}>…</AureaProvider>
 ```
 
+### Brand
+
+brand sets the palette — one of the twelve brands, the same names as the native provider and as data-brand. The provider writes data-brand on <html>; without brand it leaves the document alone, so a data-brand written by hand still works. A brand changes color only. The control below sets this page's brand, live, through a provider.
+
+```tsx
+<AureaProvider brand="ember">…</AureaProvider>
+<AureaProvider brand="sun">…</AureaProvider>
+<AureaProvider brand="honey">…</AureaProvider>
+<AureaProvider brand="orange">…</AureaProvider>
+<AureaProvider brand="magenta">…</AureaProvider>
+<AureaProvider brand="violet">…</AureaProvider>
+<AureaProvider brand="indigo">…</AureaProvider>
+<AureaProvider brand="cobalt">…</AureaProvider>
+<AureaProvider brand="cyan">…</AureaProvider>
+<AureaProvider brand="turquoise">…</AureaProvider>
+<AureaProvider brand="emerald">…</AureaProvider>
+<AureaProvider brand="lime">…</AureaProvider>
+```
+
 ### Density
 
 The same two forms for the density: defaultDensity seeds it, density controls it. The control below changes this site's density, live — every control on the page follows.
@@ -84,3 +103,4 @@ toastPlacement picks one of six places for the messages of useToast(). bottom, t
 | `defaultDensity` | `AureaDensity` | — | Seeds the density without controlling it. |
 | `onDensityChange` | `(density: AureaDensity) => void` | — | Fires with the new density. |
 | `toastPlacement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end"` | "bottom" | Where the toasts of useToast() appear. bottom (the middle of the bottom edge) is the reference library's default. 460 wide from 640 up; the screen minus 16 on each side on a phone. A provider inside another one has no toast region of its own: its toasts go to the outer provider's stack, at the outer placement. |
+| `brand` | `"ember" \| "sun" \| "honey" \| "orange" \| "magenta" \| "violet" \| "indigo" \| "cobalt" \| "cyan" \| "turquoise" \| "emerald" \| "lime"` | — | The brand palette — the same names as the native provider's brand and as data-brand. The provider writes data-brand on <html>, and puts back what was there when it leaves; without brand it leaves the document alone, so a data-brand written by hand still works. A brand changes color only. |

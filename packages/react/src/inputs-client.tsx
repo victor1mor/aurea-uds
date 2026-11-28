@@ -1490,10 +1490,19 @@ export function BlockEditor({blocks,onReorder,onRemove,label,className,...props}
 // vezes a mesma coisa ("Mostrar senha, não pressionado"), e nenhuma das duas referências faz isso.
 //
 // O `type` é do componente e não passa: um campo de senha que aceitasse `type` deixaria de ser um.
-export interface PasswordFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>,"size"|"type">,RefAttributes<HTMLInputElement>{size?:Responsive<FieldSize>;defaultVisible?:boolean}
-export function PasswordField({className,size,defaultVisible=false,id,...props}:PasswordFieldProps){
+// `visible` + `onVisibleChange` (o AUD-1, grupo 6 — 27/11/2026, o Victor: *"Aprovo"*): mostrar a senha controlado DE FORA —
+// um "mostrar as duas" que abre a senha e a confirmação juntas. O idioma da casa (o `Toggle`): com `visible`, ele manda, e o
+// olho só avisa; sem ele, o `defaultVisible` semeia como sempre. O mesmo nome e o mesmo jeito no nativo.
+export interface PasswordFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>,"size"|"type">,RefAttributes<HTMLInputElement>{size?:Responsive<FieldSize>;defaultVisible?:boolean;
+  /** Controlado: a senha à vista (`true`) ou escondida. Quando presente, manda, e o olho só chama `onVisibleChange`. */
+  visible?:boolean;
+  /** Chamado com o novo valor quando a pessoa toca no olho — nos dois modos. */
+  onVisibleChange?:(visible:boolean)=>void}
+export function PasswordField({className,size,defaultVisible=false,visible,onVisibleChange,id,...props}:PasswordFieldProps){
   const s=useAureaStrings();
-  const [visivel,setVisivel]=React.useState(defaultVisible);
+  const [interno,setInterno]=React.useState(defaultVisible);
+  const visivel=visible??interno;
+  const trocar=()=>{const novo=!visivel;if(visible===undefined)setInterno(novo);onVisibleChange?.(novo)};
   const auto=React.useId();
   const campoId=id??auto;
   return <InputGroup className={className}>
@@ -1505,7 +1514,7 @@ export function PasswordField({className,size,defaultVisible=false,id,...props}:
     <InputGroupAddon side="end" layout="inline">
       <IconButton variant="ghost" size={valorBase(size)==="lg"?"md":"sm"}
         icon={visivel?"eye-slash":"eye"} label={visivel?s.passwordHide:s.passwordShow}
-        aria-controls={campoId} onClick={()=>setVisivel(v=>!v)}/>
+        aria-controls={campoId} onClick={trocar}/>
     </InputGroupAddon>
   </InputGroup>;
 }

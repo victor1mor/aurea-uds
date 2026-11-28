@@ -28,9 +28,9 @@ const ITENS_CODIGO = `const items: AureaNavItem[] = [
 ];`;
 
 // Uma tela de 120 com a barra no pé; o toque troca a aba, como o navegador do app faria.
-function Tela({nome = "Main menu", ...props}) {
+function Tela({nome = "Main menu", desativado, ...props}) {
   const [aba, setAba] = useState("home");
-  const items = ITENS.map((it) => ({...it, onPress: () => setAba(it.id)}));
+  const items = ITENS.map((it) => ({...it, onPress: () => setAba(it.id), disabled: it.id === desativado || undefined}));
   return h("div", {style: {width: "min(26rem, 100%)"}},
     h(SafeAreaInsetsContext.Provider, {value: SEM_FOLGA}, h("div", {style: {display: "flex", flexDirection: "column", position: "relative", height: 120, justifyContent: "flex-end"}},
       h(BottomNav, {label: nome, current: aba, items, ...props}))));
@@ -52,6 +52,17 @@ export default {
       description: "Pass it as the tabBar of your navigator. It needs the SafeAreaProvider that expo-router and react-navigation already render at the root.",
       code: `${ITENS_CODIGO}\n\n<BottomNav label="Main menu" current={tab} items={items} />`,
       render: () => h(Tela),
+    },
+    {
+      title: "Disabled tab",
+      description: "disabled on a tab dims it and the tap does nothing; the screen reader still reaches it and hears it as unavailable, like the unavailable row of NavList and the disabled tab.",
+      code: `<BottomNav label="Main menu" current={tab} items={[
+  {id: "home", label: "Home", icon: "house", onPress: () => go("home")},
+  {id: "alerts", label: "Alerts", icon: "bell", badge: 3, onPress: () => go("alerts")},
+  {id: "saved", label: "Saved", icon: "heart", disabled: true},
+  {id: "profile", label: "Profile", icon: "user", onPress: () => go("profile")},
+]} />`,
+      render: () => h(Tela, {desativado: "saved", nome: "Main menu, disabled tab"}),
     },
     cada({titulo: "Variants", descricao: "floating flies over the screen as a pill; edge lies against the bottom edge, in the flow.",
       valores: ["floating", "edge"], estilo: coluna,

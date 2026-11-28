@@ -90,6 +90,11 @@ export type AureaTheme="dark"|"light";
  *  O tema na tela continua sendo `AureaTheme`; a preferência é o que a chave de três posições guarda. */
 export type AureaThemePreference=AureaTheme|"system";
 export type AureaDensity="compact"|"comfortable"|"spacious";
+/**
+ * As marcas (passo C das cores, ADR-0085): a Aurea Ember e as 11 da paleta da 1.0. Sem marca, é a Aurea Gold, a padrão. Os
+ * mesmos nomes do `data-brand` e do `brand` do `AureaProvider` do nativo (o AUD-1, grupo 2 — 27/11/2026).
+ */
+export type AureaBrand="ember"|"sun"|"honey"|"orange"|"magenta"|"violet"|"indigo"|"cobalt"|"cyan"|"turquoise"|"emerald"|"lime";
 // ── J1: os estados universais, nomeados UMA vez ─────────────────────────────
 // PLANO-1.0 Parte J. O contrato descreve estes estados em TRÊS listas que não concordam
 // entre si — `applicationPatterns.states` (16 nomes), `operationalPatterns.states` (9) e
