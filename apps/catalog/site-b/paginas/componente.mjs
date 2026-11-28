@@ -18,6 +18,22 @@ const MAX_FORMAS = 256;
 const MAX_VARIACOES = 8;
 // A caixa de exemplo: a classe `demo` (com ou sem o `demo-stacked` da ADR-0089).
 const ehCaixa = e => String(e?.props?.className ?? "").split(" ").includes("demo");
+// AS SEÇÕES DE ORIENTAÇÃO da página de peça (o UDS-A5; o Victor, 24/11/2026: *"Sim, os 5"*). Sete seções, na ordem das
+// páginas modelo das referências. O TEXTO delas entra depois da 1.0, depois do guia de escrita; até lá a página mostra as
+// sete juntas numa caixa só, "Guidance", logo depois do Usage, cada uma com o que vai trazer — a forma escolhida pelo
+// Victor na bancada de 28/11/2026 (*"deixa uma caixa so então"*), contra a de cada seção no seu lugar (quatro seções vazias
+// antes dos exemplos). `slot` guarda onde cada seção mora quando tiver texto: "antes" (antes dos exemplos), "meio" (depois
+// deles), "depois" (depois da API) e "fim" (depois das peças relacionadas). Quem cobra: `tests/unit/site-orientacao.test.tsx`.
+export const GUIAS = [
+  {id: "anatomy", label: "Anatomy", slot: "antes", about: "The parts, and what each one is called."},
+  {id: "when-to-use", label: "When to Use", slot: "antes", about: "The situations it is made for."},
+  {id: "when-not-to-use", label: "When Not to Use", slot: "antes", about: "The situations where it is the wrong choice."},
+  {id: "alternatives", label: "What to Use Instead", slot: "antes", about: "The component to choose in each of those situations."},
+  {id: "content", label: "Content", slot: "meio", about: "The words: labels, help text and error messages."},
+  {id: "accessibility", label: "Accessibility", slot: "depois", about: "What a keyboard, a screen reader and high contrast get."},
+  {id: "changes", label: "Changes", slot: "fim", about: "What changed, with the date of each version."},
+];
+const PENDENTE = "planned for after version 1.0";
 
 export default function componente(site, f, i) {
   const base = site.componentPage(f, i);
@@ -76,7 +92,14 @@ export default function componente(site, f, i) {
     h("div", {className: "comp-uso"}, codigoDoImport, frase ? h("p", {className: "comp-frase"}, descricaoPrincipal) : null, caixa,
       pontos ? h("ul", {className: "comp-pontos"}, ...filhos(pontos)) : null))});
 
-  // 02 · Examples: um `Accordion` por exemplo, numerado, com a frase que corta fechada e abre inteira (o B16); dentro, a
+  // 02 · Guidance: as sete seções de orientação, ainda sem texto, numa caixa só (ver `GUIAS`, acima).
+  secoes.push({id: "guidance", label: "Guidance", node: secao(site, "guidance", num(), "Guidance",
+    "How to choose it, and how to write for it.",
+    h("p", {className: "comp-nota"}, `The sections are in place. The text is ${PENDENTE}.`),
+    h("ul", {className: "comp-guia-caixa"}, ...GUIAS.map(g => h(A.Card, {key: g.id, id: g.id, className: "comp-guia-item", render: h("li")},
+      h("h3", null, g.label), h("p", null, g.about)))))});
+
+  // 03 · Examples: um `Accordion` por exemplo, numerado, com a frase que corta fechada e abre inteira (o B16); dentro, a
   // caixa de hoje, viva. O primeiro abre.
   if (exemplos.length) secoes.push({id: "examples", label: "Examples", node: secao(site, "examples", num(), "Examples",
     `${porExtenso(exemplos.length)} way${exemplos.length > 1 ? "s" : ""} to use it.`,
@@ -87,16 +110,16 @@ export default function componente(site, f, i) {
         h("span", {className: "comp-ex-texto"}, h("b", null, ex.titulo), ex.descricao ? h("span", {className: "comp-ex-frase"}, ex.descricao) : null)),
       content: h(Fragment, null, h("h3", {className: "sr-only"}, ex.titulo), ex.caixa)}]}))))});
 
-  // 03 · Styling Reference: os nomes que a peça aceita, em chips que copiam (o `data-copiar` do site).
+  // 04 · Styling Reference: os nomes que a peça aceita, em chips que copiam (o `data-copiar` do site).
   secoes.push({id: "styling", label: "Styling Reference", node: secao(site, "styling", num(), "Styling Reference", "Every name it answers to.",
     h("p", {className: "comp-nota"}, "Press a chip to copy it."),
     referencia(site, f))});
 
-  // 04 · API Reference: um cartão por prop, com o filtro.
+  // 05 · API Reference: um cartão por prop, com o filtro.
   if (f.props?.length) secoes.push({id: "api", label: "API Reference", node: secao(site, "api", num(), "API Reference", "Props, one card each.",
     api(site, f))});
 
-  // 05 · Related Components: os cartões que sobem, com a peça de verdade, parada.
+  // 06 · Related Components: os cartões que sobem, com a peça de verdade, parada.
   const rel = [...new Set(f.related?.components || [])].map(nome => site.fichas.find(x => x.name === nome)).filter(Boolean);
   if (rel.length) secoes.push({id: "related", label: "Related Components", node: secao(site, "related", num(), "Related Components", "Close relatives.",
     h("div", {className: "comp-relacionados"}, ...rel.map(r => cartaoRelacionado(site, r))))});
