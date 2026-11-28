@@ -479,7 +479,48 @@ como deveria funcionar"*.
 
 ---
 
+## [0.86.0] — 2026-11-28
+
+**O lote 120: quatro defeitos de CSS da separação de 24/11/2026** (o item "Os 28 defeitos de CSS", *"Sim, antes da 1.0"*),
+cada um conferido no código antes de mexer, e aprovado pelo Victor na bancada viva, com as peças de verdade (o `AppShell`, a
+`Dialog` que abre a `Drawer`, a densidade e o texto grande trocados ao vivo; Gold e Ember, claro e escuro): *"Aprovo a
+bancada"*. O resto da lista fica para os lotes seguintes (abaixo).
+
+### Consertado
+
+- **D1 — no celular, a densidade muda o recheio do cartão.** Abaixo de 40em, o core punha `--card-pad` e `--section-gap`
+  no `:root`, com a mesma força da densidade escrita na raiz, e vinha depois: a compacta e a espaçosa saíam iguais (16). Agora
+  a regra do celular vale só sem `data-density` na raiz, pelos tokens (`--space-4`): compacta 12, normal 16, espaçosa 20.
+  Densidade num contêiner já funcionava e não muda.
+- **D14 — as letras pequenas seguem a escala.** O nome pequeno da marca (`.brand small`), o título de grupo da lateral da
+  documentação (`.doc-nav`), o nome do ícone (`.icon-tile`) e o tempo do vídeo no celular (`.media-time`) tinham 11 escritos
+  à mão; o rótulo de cima (`.eyebrow`), o `CodeBlock` e o `LogStream` tinham 12. Todos passam ao `--text-xs` (12): os de
+  11 crescem 1, e todos crescem com o texto grande (`data-text="lg"`, 14).
+- **D27 — o esqueleto da tela mede a altura que se vê.** O `AppShell`, a `Sidebar` (as alturas presas ao topo) e o
+  `TableOfContents` usavam `100vh`, que no celular é a tela sem a barra do navegador: o fim da lateral ficava escondido atrás
+  dela. Agora `100dvh`, como a janela e a gaveta já faziam. No computador nada muda.
+- **A gaveta aberta de dentro de uma janela fica na frente dela.** O `--z-drawer` era 60, abaixo do `--z-modal` (80): a
+  gaveta aberta de dentro de um `Dialog` ficava escondida atrás dele. O token passa a 80, a camada das janelas, e quem abre
+  depois fica na frente (a ordem do documento), como já era com o menu e o popover.
+
+### Conferido e já feito
+
+- **D8 — o círculo sem fim com menos movimento** saiu na 0.81.0 (gira a um terço da velocidade); nada a mudar.
+
+### Fica para os lotes seguintes
+
+- **D5** (113 regras de `:hover` sem a guarda do toque) e **D2** (as frestas entre os pontos de quebra) — o lote 120b.
+- **D13** (os números escritos à mão), **D19** (o tema dentro do tema) e as fotos sobrepostas do `AvatarGroup` — depois.
+
+### Provas
+
+- `tests/visual/lote120-estilo.spec.ts` (D1, D14 e a gaveta, no navegador) e `tests/unit/lote120-estilo.test.tsx` (D27,
+  na folha) — com o CSS de antes, cada caso de defeito reprova.
+
 ## [0.85.0] — 2026-11-28
+
+✅ **Publicada em 28/11/2026, entre 17:13 e 17:14 (Brasília, medido no npm: `native`, `react`, `contracts`, `core`,
+`icons` e `tokens` às 17:13, depois `fonts` às 17:14), pela publicação em etapa, da junção do pedido #177** (`b48c3fd1`).
 
 **O lote 119: os nove itens da AUD-1 que o Victor aprovou em 27/11/2026**, olhando as bancadas dos grupos 2 a 7 (*"Aprovo
 as quatro"*, *"Aprovo o esperando"*, *"Aprovo as duas"*, *"Aprovo"* e *"Aprovo"*). Cada um pela conta das referências,
@@ -538,6 +579,9 @@ aprovados olhando, ao lado do site de hoje (*"Pode, aprovado"*):
   não entra).
 
 ## [0.84.0] — 2026-11-27
+
+✅ **Publicada em 28/11/2026, entre 12:15 e 12:16 (Brasília, medido no npm: `native`, `react`, `contracts`, `core` e
+`fonts` às 12:15, depois `icons` e `tokens` às 12:16), pela publicação em etapa, da junção do pedido #175** (`dcb9179a`).
 
 **Dois lotes numa versão só** (o Victor, 27/11/2026: *"Sim, num pedido"*): o 117 e o 115, cada um aprovado por ele na
 bancada viva.
@@ -632,6 +676,9 @@ props novas, cada peça sai igual a antes.
 (`consumidores-lote1`) passa a cobrar a cápsula na linha de uma linha e a conta na linha alta.
 
 ## [0.83.1] — 2026-11-27
+
+✅ **Publicada em 27/11/2026, entre 16:59 e 17:00 (Brasília, medido no npm: `native` às 16:59, depois `react`,
+`contracts`, `core`, `fonts`, `icons` e `tokens` às 17:00), pela publicação em etapa, da junção do pedido #173** (`c4429989`).
 
 **A distribuição** — o lote 112, três dos quatro itens que o Victor aprovou no bloco de decisões de 24/11/2026 ("A
 distribuição" e o SOCK-03). Nenhuma peça muda na tela. O quarto, o CSS compactado, ficou para o lote seguinte (abaixo).

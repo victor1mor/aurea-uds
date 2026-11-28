@@ -37,9 +37,9 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 | Pattern | 239 |
 | Block | 15 |
 | Recipe | 23 |
-| Documentação | 129 |
+| Documentação | 130 |
 | Índice de área | 11 |
-| **Total** | **646** |
+| **Total** | **647** |
 
 ## Cobertura das fichas
 
@@ -70,9 +70,9 @@ starter têm o mínimo do modelo e ainda não têm `features` nem `examples`. O 
 
 | Métrica | Valor |
 |---|---|
-| Chamadas de `test()` nos testes unitários | 2694 |
+| Chamadas de `test()` nos testes unitários | 2695 |
 | Componentes citados nos testes unitários | 160 de 138 |
-| Specs de navegador (Playwright) | 113 |
+| Specs de navegador (Playwright) | 114 |
 | Baselines de screenshot no repositório | 48 |
 | Baselines `-linux.png` (o que a CI compara) | 24 |
 

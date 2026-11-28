@@ -243,6 +243,9 @@ Victor a versão mais nova no começo da sessão**: ela é atualizada pela sess�
 | `0.81.1` | As promessas públicas dizem a verdade (o UDS-A1): o contrato publicado e as descrições dos sete pacotes em inglês, a promessa de acessibilidade que diz o que se mede hoje (`measuredToday` e `knownGaps`) e o `no-gradients` fora do arquivo de tokens; nenhuma peça muda — pedido #164. **Publicada em 25/11/2026** (entre 19:21 e 19:22, Brasília, medido no npm), pela publicação em etapa |
 | `0.82.0` | O lote 106: o canto contínuo na web (onde o navegador desenha o `corner-shape`), o botão de recolher do `AppShell` na barra de cima (a troca da ADR-0056), o `AppShell` sem itens não desenha a lateral (SYL-01), o nome do comando do bash em destaque no `CodeBlock` e a ficha do `KPI` com o espaço que não quebra — pedido #170. **Publicada em 26/11/2026** (entre 18:15 e 18:16, Brasília, medido no npm), pela publicação em etapa |
 | `0.83.0` | Os lotes 108 a 111 numa versão só: a marca e a pessoa no centro da trilha da `Sidebar` com `panel`, as abas a 8 do painel (web e nativo), o `Input type="time"` que só se digita, nada some no alto contraste do Windows, a `DataGrid` na TanStack Table 9 (pode quebrar a compilação) e o Shift+clique na caixinha, no rádio e na chave — pedido #171. **Publicada em 27/11/2026** (entre 08:15 e 08:16, Brasília, medido no npm), pela publicação em etapa |
+| `0.83.1` | A distribuição (o lote 112): o `Collapsible` desativado volta a ficar no Tab, as provas na Base UI 1.9.0 (o `@aurea-uds/react` pede `^1.9.0`), o site sai comprimido e o tipo de módulo declarado no `core`, nos `tokens` e nas `fonts` (SOCK-03); nenhuma peça muda na tela — pedido #173. **Publicada em 27/11/2026** (entre 16:59 e 17:00, Brasília, medido no npm), pela publicação em etapa |
+| `0.84.0` | Os lotes 117 e 115: o item de uma linha das listas volta à cápsula, o disco do `BottomNav` `circle-bold` que alarga com o nome (E15), a `BottomSheet` do nativo que sobe com o teclado, o "ir para a última" da `MessageList`, o item desativado da `CommandPalette`, as regras da direita para a esquerda com qualquer idioma (D-01) e a paridade web × nativo do `Alert`, do `Combobox` e da `Timeline` — pedido #175. **Publicada em 28/11/2026** (entre 12:15 e 12:16, Brasília, medido no npm), pela publicação em etapa |
+| `0.85.0` | O lote 119, os nove itens da AUD-1: `justify` na `Stack`, o `gap` com os passos da escala, `brand` no `AureaProvider` da web, o passo `pending` e a cápsula do `InvocationPanel`, o `disabled` no item da `TreeView`, na etapa do `Stepper` e no `BottomNav`, `layout` na `DataList`, `visible` no `PasswordField` e a linha do `Stepper` deitado do nativo — pedido #177. **Publicada em 28/11/2026** (entre 17:13 e 17:14, Brasília, medido no npm), pela publicação em etapa |
 O detalhe de cada versão está no [`CHANGELOG.md`](CHANGELOG.md).
 
 **A fila inteira, com a pesquisa de como as referências fazem cada item, está fora do
@@ -1162,6 +1165,25 @@ referências). Peça ao Victor o documento de achados mais novo para conferir se
    `released-surface.json` foi regravado do commit da 0.82.0, que cobre também a 0.81.1, que tinha ficado sem registro.
    **Publicada em 27/11/2026** (entre 08:15 e 08:16, Brasília, medido no npm), pela publicação em etapa, da junção do
    pedido #171. O registro entrou no lote seguinte (o 112, a distribuição).
+82. **`0.83.1`, a distribuição, feita em 27/11/2026** (o lote 112, três dos quatro itens de "A distribuição" e o SOCK-03,
+   do bloco de 24/11/2026) — nenhuma peça muda na tela: o `Collapsible` desativado de volta ao Tab (a Base UI 1.9.0, a que os
+   apps já recebiam pelo `^1.6.0`, punha o `disabled` nativo no botão), as provas na 1.9.0, o site comprimido e o tipo de
+   módulo declarado. O CSS compactado, o quarto item, ficou para depois. ⚠ **A lição:** a versão que o `^` deixa o app
+   receber é a que se prova — a 1.6.0 das provas escondia a mudança do motor. **Publicada em 27/11/2026** (entre 16:59 e
+   17:00, Brasília, medido no npm), pela publicação em etapa, da junção do pedido #173. O registro entrou no lote 120.
+83. **`0.84.0`, os lotes 117 e 115, feita em 27/11/2026** (*"Sim, num pedido"*; cada lote aprovado na bancada viva, Gold e
+   Ember, claro e escuro) — os onze itens das medições do lote 113 e da AUD-1, grupo 1 (a cápsula das listas, o E15, a folha
+   que sobe com o teclado, a `Menubar`, o `FileInput`, o `Carousel`, o D-01) e a primeira parte da paridade web × nativo
+   (o `Alert` `soft` e `action` no nativo, a opção com explicação do `Combobox` e a `Timeline` com ícone na web).
+   ⚠ **A lição:** o canto contínuo da 0.82.0 lia o raio das linhas de lista como canto de superfície — o conversor passa a
+   deixar em paz a regra que já escreve `corner-shape`. **Publicada em 28/11/2026** (entre 12:15 e 12:16, Brasília, medido no
+   npm), pela publicação em etapa, da junção do pedido #175. O registro entrou no lote 120.
+84. **`0.85.0`, o lote 119, feita em 27 e 28/11/2026** (os nove itens da AUD-1 aprovados nas bancadas dos grupos 2 a 7, e os
+   dois que o Victor achou na bancada do lote: *"Pode, aprovado"*) — `justify` na `Stack`, o `gap` pelos passos da escala,
+   `brand` no `AureaProvider` da web, os itens indisponíveis da `TreeView`, do `Stepper` e do `BottomNav`, `layout` na
+   `DataList`, `visible` no `PasswordField`, a cápsula do `InvocationPanel` e a linha do `Stepper` deitado do nativo.
+   **Publicada em 28/11/2026** (entre 17:13 e 17:14, Brasília, medido no npm), pela publicação em etapa, da junção do pedido
+   #177. O registro entrou no lote 120 (a 0.86.0).
 
 **Juntar (06/10/2026):** o Victor autorizou a sessão a juntar os pedidos #45, #43 e #44 quando a CI
 de cada um ficasse verde, nessa ordem. Autorização daquela noite, para aqueles pedidos; publicar
