@@ -62,6 +62,13 @@ test("o BottomNav vivo troca de item sem perder o ícone — a forma cheia está
     const n = await itens.count();
     expect(n, `${f}: itens`).toBeGreaterThan(1);
     for (let i = 0; i < n; i++) {
+      // O item indisponível (`disabled`, a 0.85.0: `aria-disabled`, segue no Tab) não vira o escolhido: o clique
+      // forçado (o Playwright não clica no que se diz desativado) não muda nada.
+      if ((await itens.nth(i).getAttribute("aria-disabled")) === "true") {
+        await itens.nth(i).click({force: true});
+        await expect(itens.nth(i), `${f}: o item ${i + 1}, indisponível, não vira o escolhido`).not.toHaveAttribute("aria-current", "page");
+        continue;
+      }
       await itens.nth(i).click();
       await expect(itens.nth(i), `${f}: o item ${i + 1} vira o escolhido`).toHaveAttribute("aria-current", "page");
       expect(await page.evaluate(semDesenho), `${f}, item ${i + 1}: ícone sem desenho`).toEqual([]);
