@@ -1330,7 +1330,7 @@ export function Example() {
   steps={[{id: "1", label: "read", detail: "20 entries", state: "done"}]}
   output="Three themes: performance, a11y, packaging."
 />`,render:()=>(0,p.createElement)(c_,{title:`Summarise the changelog`,input:`Summarise the last 20 entries.`,steps:[{id:`1`,label:`read`,detail:`20 entries`,state:`done`},{id:`2`,label:`cluster`,state:`running`,content:(0,p.createElement)(`p`,null,`Grouping by theme.`)}],output:`Three themes: performance, a11y, packaging.`,running:!0}),examples:[{title:`Steps not started yet`,description:`state="pending" is a step that has not started: its text is dimmed. A step without a state is still done, as always — pass pending for the ones still waiting.`,code:`<InvocationPanel
-  title="Summarise the changelog"
+  title="Draft the release note"
   running
   steps={[
     {id: "1", label: "read", detail: "20 entries", state: "done"},
@@ -1338,7 +1338,7 @@ export function Example() {
     {id: "3", label: "write the summary", state: "pending"},
     {id: "4", label: "check the links", state: "pending"},
   ]}
-/>`,render:()=>(0,p.createElement)(c_,{title:`Summarise the changelog`,running:!0,steps:[{id:`1`,label:`read`,detail:`20 entries`,state:`done`},{id:`2`,label:`cluster`,state:`running`},{id:`3`,label:`write the summary`,state:`pending`},{id:`4`,label:`check the links`,state:`pending`}]})}]},TaskQueue:{install:`import {TaskQueue} from "@aurea-uds/react";`,code:`<TaskQueue tasks={[
+/>`,render:()=>(0,p.createElement)(c_,{title:`Draft the release note`,running:!0,steps:[{id:`1`,label:`read`,detail:`20 entries`,state:`done`},{id:`2`,label:`cluster`,state:`running`},{id:`3`,label:`write the summary`,state:`pending`},{id:`4`,label:`check the links`,state:`pending`}]})}]},TaskQueue:{install:`import {TaskQueue} from "@aurea-uds/react";`,code:`<TaskQueue tasks={[
   {id: "1", title: "Index the archive", state: "running", progress: 0.4},
   {id: "2", title: "Rebuild the sitemap", state: "queued", priority: "high"},
 ]} />`,render:()=>(0,p.createElement)(l_,{tasks:[{id:`1`,title:`Index the archive`,state:`running`,progress:.4,description:`12 of 30 folders`},{id:`2`,title:`Rebuild the sitemap`,state:`queued`,priority:`high`},{id:`3`,title:`Purge the cache`,state:`failed`}]})},HumanApproval:{install:`import {HumanApproval} from "@aurea-uds/react";`,code:`<HumanApproval

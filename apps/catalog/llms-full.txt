@@ -7894,7 +7894,7 @@ state="pending" is a step that has not started: its text is dimmed. A step witho
 
 ```tsx
 <InvocationPanel
-  title="Summarise the changelog"
+  title="Draft the release note"
   running
   steps={[
     {id: "1", label: "read", detail: "20 entries", state: "done"},

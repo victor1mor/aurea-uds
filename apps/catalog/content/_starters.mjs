@@ -1584,7 +1584,7 @@ export function Actions() {
         description: "state=\"pending\" is a step that has not started: its text is dimmed. A step without a state is " +
           "still done, as always — pass pending for the ones still waiting.",
         code: `<InvocationPanel
-  title="Summarise the changelog"
+  title="Draft the release note"
   running
   steps={[
     {id: "1", label: "read", detail: "20 entries", state: "done"},
@@ -1593,7 +1593,7 @@ export function Actions() {
     {id: "4", label: "check the links", state: "pending"},
   ]}
 />`,
-        render: () => h(A.InvocationPanel, {title: "Summarise the changelog", running: true, steps: [
+        render: () => h(A.InvocationPanel, {title: "Draft the release note", running: true, steps: [
           {id: "1", label: "read", detail: "20 entries", state: "done"},
           {id: "2", label: "cluster", state: "running"},
           {id: "3", label: "write the summary", state: "pending"},
