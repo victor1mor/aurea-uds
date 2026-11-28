@@ -1064,6 +1064,14 @@ A brand is a second palette. It is set with `data-brand`, next to `data-theme`.
 <html data-brand="cobalt" data-theme="light">
 ```
 
+In React, the provider can write it for you, with the same names:
+
+```tsx
+<AureaProvider brand="cobalt">
+  <App />
+</AureaProvider>
+```
+
 - **A brand changes color only.** Type, radius, density, space and icons stay Aurea's in every brand.
 - **A brand has a light and a dark palette.** The theme still works inside it.
 - **Without `data-brand`, nothing changes.** You get Aurea as it is.
@@ -2974,6 +2982,25 @@ defaultTheme seeds the theme and lets the user change it; theme controls it from
 <AureaProvider theme="system" onThemePreferenceChange={setTheme}>…</AureaProvider>
 ```
 
+### Brand
+
+brand sets the palette — one of the twelve brands, the same names as the native provider and as data-brand. The provider writes data-brand on <html>; without brand it leaves the document alone, so a data-brand written by hand still works. A brand changes color only. The control below sets this page's brand, live, through a provider.
+
+```tsx
+<AureaProvider brand="ember">…</AureaProvider>
+<AureaProvider brand="sun">…</AureaProvider>
+<AureaProvider brand="honey">…</AureaProvider>
+<AureaProvider brand="orange">…</AureaProvider>
+<AureaProvider brand="magenta">…</AureaProvider>
+<AureaProvider brand="violet">…</AureaProvider>
+<AureaProvider brand="indigo">…</AureaProvider>
+<AureaProvider brand="cobalt">…</AureaProvider>
+<AureaProvider brand="cyan">…</AureaProvider>
+<AureaProvider brand="turquoise">…</AureaProvider>
+<AureaProvider brand="emerald">…</AureaProvider>
+<AureaProvider brand="lime">…</AureaProvider>
+```
+
 ### Density
 
 The same two forms for the density: defaultDensity seeds it, density controls it. The control below changes this site's density, live — every control on the page follows.
@@ -3029,6 +3056,7 @@ toastPlacement picks one of six places for the messages of useToast(). bottom, t
 | `defaultDensity` | `AureaDensity` | — | Seeds the density without controlling it. |
 | `onDensityChange` | `(density: AureaDensity) => void` | — | Fires with the new density. |
 | `toastPlacement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end"` | "bottom" | Where the toasts of useToast() appear. bottom (the middle of the bottom edge) is the reference library's default. 460 wide from 640 up; the screen minus 16 on each side on a phone. A provider inside another one has no toast region of its own: its toasts go to the outer provider's stack, at the outer placement. |
+| `brand` | `"ember" \| "sun" \| "honey" \| "orange" \| "magenta" \| "violet" \| "indigo" \| "cobalt" \| "cyan" \| "turquoise" \| "emerald" \| "lime"` | — | The brand palette — the same names as the native provider's brand and as data-brand. The provider writes data-brand on <html>, and puts back what was there when it leaves; without brand it leaves the document alone, so a data-brand written by hand still works. A brand changes color only. |
 </page>
 
 <page url="https://aureauds.dev/automationcard.html">
@@ -3618,6 +3646,23 @@ An item without href is a <button>. Same skin, same aria-current — what change
 />
 ```
 
+### Disabled item
+
+disabled on an item dims it and shows the not-allowed cursor; a tap does nothing. Like the unavailable row of NavList and the disabled tab, it becomes a <button aria-disabled> — a disabled link does not exist in HTML — and stays in the Tab order, so keyboard users know it is there.
+
+```tsx
+<BottomNav
+  label="Garage disabled"
+  current={route}
+  items={[
+    {id: "garage", label: "Garage", icon: "car", href: "/"},
+    {id: "fuel", label: "Fuel", icon: "gas-pump", href: "/fuel"},
+    {id: "service", label: "Service", icon: "wrench", href: "/service", disabled: true},
+    {id: "me", label: "Profile", icon: "user", href: "/me"},
+  ]}
+/>
+```
+
 ### Content width — the pill as wide as its items
 
 width="content" sizes the floating pill to its items and centres it, instead of spanning the screen. It only applies while the bar floats; the edge bar stays as wide as the screen.
@@ -3675,7 +3720,7 @@ Every icon and label in ink; the current item marked by bar-ink, bar-ring, bar-p
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` | `SidebarItem[]` | — | The navigation, as data — the SAME type Sidebar takes, on purpose: one list feeds the sidebar on desktop and the bar on the phone, and two lists of one menu drift apart. Each item is {id, label, href?, icon?, badge?, onPress?, onClick?}. onClick is an alias of onPress. A nested `items` is ignored here: a bottom bar is flat. `badge` hangs off the icon's top corner and is sized against it (16px on a 24px icon, the ratio measured in shipping apps); pass an EMPTY badge (`badge: ""`) to get the plain dot that means "something new". An item may carry render (a ReactElement, your router's link) instead of href — it receives the item's skin, the current-page state and the item's content. |
+| `items` | `SidebarItem[]` | — | The navigation, as data — the SAME type Sidebar takes, on purpose: one list feeds the sidebar on desktop and the bar on the phone, and two lists of one menu drift apart. Each item is {id, label, href?, icon?, badge?, onPress?, onClick?}. onClick is an alias of onPress. A nested `items` is ignored here: a bottom bar is flat. `badge` hangs off the icon's top corner and is sized against it (16px on a 24px icon, the ratio measured in shipping apps); pass an EMPTY badge (`badge: ""`) to get the plain dot that means "something new". An item may carry render (a ReactElement, your router's link) instead of href — it receives the item's skin, the current-page state and the item's content. An item with disabled is dimmed, shows the not-allowed cursor and does nothing when tapped; it becomes a <button aria-disabled> (a disabled link does not exist in HTML) and stays in the Tab order, like the unavailable row of NavList. |
 | `current` | `string` | — | The id of the item you are on. It gets aria-current="page", which is also what the skin paints — one source for both, so they cannot drift apart. |
 | `variant` | `"floating" \| "edge"` | "floating" | Where the BAR sits: floating as a loose pill, or edge against the screen with a hairline above it. It says nothing about how the current item is marked — that is `indicator`, and keeping the two apart is the point. The older names (flat, surface, pill, dock) are still accepted and map onto the pair; they are deprecated, not removed. |
 | `indicator` | `"none" \| "subtle" \| "pill" \| "circle" \| "circle-raised" \| "circle-bold" \| "circle-outline" \| "capsule" \| "expand"` | "none" | The SHAPE that marks the current item. The meaning never changes with the shape: current is always the brand gold. `none` marks by colour alone; `subtle` and `pill` wrap icon and label in a tinted container and differ only in radius; `circle`, `circle-raised` and `circle-outline` wrap only the icon, by fill, by elevation or by a ring; `circle-bold` is a solid disc around icon and label, the only one that flips the whole foreground; `capsule` is a 56 × 28 capsule behind the icon (the active indicator of the design reference, kept at the bar's height), behind the icon; `expand` draws only icons and grows the current item into a gold capsule with its label — the others keep theirs for the screen reader. Every other indicator keeps every label visible. No measure depends on which item is current, so the bar never moves. |
@@ -4618,6 +4663,83 @@ The space between the items, from the density scale: tight, normal or loose.
 </Cluster>
 ```
 
+### Gap from the spacing scale
+
+gap also takes any step of the spacing scale that already exists, from "05" (2) to "24" (96) — the name of the step is the name of the token.
+
+```tsx
+<Cluster gap="05">
+  <Badge>one</Badge>
+  <Badge>two</Badge>
+  <Badge>three</Badge>
+</Cluster>
+<Cluster gap="1">
+  <Badge>one</Badge>
+  <Badge>two</Badge>
+  <Badge>three</Badge>
+</Cluster>
+<Cluster gap="2">
+  <Badge>one</Badge>
+  <Badge>two</Badge>
+  <Badge>three</Badge>
+</Cluster>
+<Cluster gap="3">
+  <Badge>one</Badge>
+  <Badge>two</Badge>
+  <Badge>three</Badge>
+</Cluster>
+<Cluster gap="4">
+  <Badge>one</Badge>
+  <Badge>two</Badge>
+  <Badge>three</Badge>
+</Cluster>
+<Cluster gap="5">
+  <Badge>one</Badge>
+  <Badge>two</Badge>
+  <Badge>three</Badge>
+</Cluster>
+<Cluster gap="6">
+  <Badge>one</Badge>
+  <Badge>two</Badge>
+  <Badge>three</Badge>
+</Cluster>
+<Cluster gap="7">
+  <Badge>one</Badge>
+  <Badge>two</Badge>
+  <Badge>three</Badge>
+</Cluster>
+<Cluster gap="8">
+  <Badge>one</Badge>
+  <Badge>two</Badge>
+  <Badge>three</Badge>
+</Cluster>
+<Cluster gap="10">
+  <Badge>one</Badge>
+  <Badge>two</Badge>
+  <Badge>three</Badge>
+</Cluster>
+<Cluster gap="12">
+  <Badge>one</Badge>
+  <Badge>two</Badge>
+  <Badge>three</Badge>
+</Cluster>
+<Cluster gap="16">
+  <Badge>one</Badge>
+  <Badge>two</Badge>
+  <Badge>three</Badge>
+</Cluster>
+<Cluster gap="20">
+  <Badge>one</Badge>
+  <Badge>two</Badge>
+  <Badge>three</Badge>
+</Cluster>
+<Cluster gap="24">
+  <Badge>one</Badge>
+  <Badge>two</Badge>
+  <Badge>three</Badge>
+</Cluster>
+```
+
 ### Justify
 
 Where the row sits along the line. between pushes the first and the last item to the ends.
@@ -4673,7 +4795,7 @@ How items of different heights line up across the row. baseline lines up the tex
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `ReactNode` | — | Horizontal flow that wraps: centred on the cross axis, --space-3 between items. It is the row of chips, buttons or tags — the one layout that must never cause sideways scrolling, which is why wrapping is not optional. |
-| `gap` | `"tight" \| "normal" \| "loose"` | "normal" | Three steps and no others: tight is --space-2, normal is --space-3, loose is --space-6. The old rule still holds against ANY spacing; these two extra steps exist for the two measured cases — a note under its value, and a grid of filters. |
+| `gap` | `"tight" \| "normal" \| "loose" \| "05" \| "1" \| "2" \| "3" \| "4" \| "5" \| "6" \| "7" \| "8" \| "10" \| "12" \| "16" \| "20" \| "24"` | "normal" | tight is --space-2, normal is --space-3, loose is --space-6. Since the AUD-1 audit (27/11/2026) gap also takes any step of the spacing scale that already exists, from "05" (--space-05, 2) to "24" (--space-24, 96) — the name of the step is the name of the token, so no new measure enters. |
 | `align` | `"start" \| "center" \| "end" \| "baseline"` | "center" | The cross axis (vertical). Same names as the native Cluster. |
 | `justify` | `"start" \| "center" \| "end" \| "between"` | "start" | The main axis. `between` spreads the free space: a name on the left, a button on the right. |
 | `wrap` | `boolean` | true | The row wraps by default. `false` keeps everything on one line. |
@@ -5984,11 +6106,24 @@ import {DataList} from "@aurea-uds/react";
 ]} />
 ```
 
+## Examples
+
+### Layout
+
+auto (the default) puts the term beside the value and stacks them on a narrow screen, below 40em. stacked always puts the term above the value; inline always keeps them side by side — for short pairs that fit even on a phone. The same names as on the native DataList.
+
+```tsx
+<DataList items={[{term: "Plan", value: "Pro"}, {term: "Seats", value: "12"}]} layout="auto" />
+<DataList items={[{term: "Plan", value: "Pro"}, {term: "Seats", value: "12"}]} layout="stacked" />
+<DataList items={[{term: "Plan", value: "Pro"}, {term: "Seats", value: "12"}]} layout="inline" />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `items` | `Array<{term: ReactNode; value: ReactNode}>` | — | Term and value pairs, rendered as a real <dl>. The pairing is in the markup, so it survives with the stylesheet off and reads correctly to a screen reader. |
+| `layout` | `"auto" \| "stacked" \| "inline"` | "auto" | auto puts the term beside the value and stacks them below 40em (as always); stacked always puts the term above the value; inline always keeps them side by side. The same names as the native DataList. |
 </page>
 
 <page url="https://aureauds.dev/datastate.html">
@@ -6865,12 +7000,89 @@ The space between the cells, from the density scale: tight, normal or loose.
 </Grid>
 ```
 
+### Gap from the spacing scale
+
+gap also takes any step of the spacing scale that already exists, from "05" (2) to "24" (96) — the name of the step is the name of the token.
+
+```tsx
+<Grid min="xs" gap="05">
+  <Card>One</Card>
+  <Card>Two</Card>
+  <Card>Three</Card>
+</Grid>
+<Grid min="xs" gap="1">
+  <Card>One</Card>
+  <Card>Two</Card>
+  <Card>Three</Card>
+</Grid>
+<Grid min="xs" gap="2">
+  <Card>One</Card>
+  <Card>Two</Card>
+  <Card>Three</Card>
+</Grid>
+<Grid min="xs" gap="3">
+  <Card>One</Card>
+  <Card>Two</Card>
+  <Card>Three</Card>
+</Grid>
+<Grid min="xs" gap="4">
+  <Card>One</Card>
+  <Card>Two</Card>
+  <Card>Three</Card>
+</Grid>
+<Grid min="xs" gap="5">
+  <Card>One</Card>
+  <Card>Two</Card>
+  <Card>Three</Card>
+</Grid>
+<Grid min="xs" gap="6">
+  <Card>One</Card>
+  <Card>Two</Card>
+  <Card>Three</Card>
+</Grid>
+<Grid min="xs" gap="7">
+  <Card>One</Card>
+  <Card>Two</Card>
+  <Card>Three</Card>
+</Grid>
+<Grid min="xs" gap="8">
+  <Card>One</Card>
+  <Card>Two</Card>
+  <Card>Three</Card>
+</Grid>
+<Grid min="xs" gap="10">
+  <Card>One</Card>
+  <Card>Two</Card>
+  <Card>Three</Card>
+</Grid>
+<Grid min="xs" gap="12">
+  <Card>One</Card>
+  <Card>Two</Card>
+  <Card>Three</Card>
+</Grid>
+<Grid min="xs" gap="16">
+  <Card>One</Card>
+  <Card>Two</Card>
+  <Card>Three</Card>
+</Grid>
+<Grid min="xs" gap="20">
+  <Card>One</Card>
+  <Card>Two</Card>
+  <Card>Three</Card>
+</Grid>
+<Grid min="xs" gap="24">
+  <Card>One</Card>
+  <Card>Two</Card>
+  <Card>Three</Card>
+</Grid>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `ReactNode` | — | Responsive columns with no breakpoints: each one is at least --grid-min wide (15rem by default) and they fill the row, with --space-4 between them. |
-| `gap` | `"tight" \| "normal" \| "loose"` | "normal" | Three steps and no others: tight is --space-2, normal is --space-4, loose is --space-6. The old rule still holds against ANY spacing; these two extra steps exist for the two measured cases — a note under its value, and a grid of filters. |
+| `gap` | `"tight" \| "normal" \| "loose" \| "05" \| "1" \| "2" \| "3" \| "4" \| "5" \| "6" \| "7" \| "8" \| "10" \| "12" \| "16" \| "20" \| "24"` | "normal" | tight is --space-2, normal is --space-4, loose is --space-6. Since the AUD-1 audit (27/11/2026) gap also takes any step of the spacing scale that already exists, from "05" (--space-05, 2) to "24" (--space-24, 96) — the name of the step is the name of the token, so no new measure enters. |
 | `min` | `"xs" \| "sm" \| "md" \| "lg" \| string` | "md" | The minimum column width. By name: xs 8rem, sm 12rem, md 15rem (the default) or lg 20rem — each a number the system already uses (the Gallery tile, the health matrix cell, the Grid default, the xs dialog). Or as a CSS length ("10rem", "155px"), the --grid-min the CSS reads. |
 | `columns` | `number` | — | A fixed number of equal columns. With it, `min` stops applying. With 12, Grid.Item's `span` gives the 7-of-12 layout of a website page. |
 | `Grid.Item span` | `Responsive<"1" \| … \| "12">` | — | Grid.Item is a grid child that knows how many columns it takes. Responsive and mobile-first: span={{base: "12", viewport: {md: "7"}}} takes the whole row on a narrow screen and 7 of 12 from md up. By container too ({base, container: {sm: …}}). Without span, one column, like any grid child. |
@@ -7674,13 +7886,32 @@ import {InvocationPanel} from "@aurea-uds/react";
 />
 ```
 
+## Examples
+
+### Steps not started yet
+
+state="pending" is a step that has not started: its text is dimmed. A step without a state is still done, as always — pass pending for the ones still waiting.
+
+```tsx
+<InvocationPanel
+  title="Summarise the changelog"
+  running
+  steps={[
+    {id: "1", label: "read", detail: "20 entries", state: "done"},
+    {id: "2", label: "cluster", state: "running"},
+    {id: "3", label: "write the summary", state: "pending"},
+    {id: "4", label: "check the links", state: "pending"},
+  ]}
+/>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `title` | `ReactNode` | — | Names the panel, and names the region for a screen reader when it is a string. |
 | `input` | `ReactNode` | — | What was asked. Yours to format — a prompt, a form, a payload. |
-| `steps` | `InvocationStep[]` | — | What happened in between. A step with `content` becomes a native <details>: folding is platform behaviour, with keyboard and ARIA already in it, where the reference spends a library Collapsible to arrive at the same place. |
+| `steps` | `InvocationStep[]` | — | What happened in between. A step with `content` becomes a native <details>: folding is platform behaviour, with keyboard and ARIA already in it, where the reference spends a library Collapsible to arrive at the same place. A step's state is pending, running, done (the default) or error; pending is a step that has not started, with its text dimmed (--muted-foreground). |
 | `output` | `ReactNode` | — | What came out. |
 | `running` | `boolean` | false | Marks `aria-busy` on the whole region. The reference animates the label with a shimmer instead — decoration a screen reader cannot reach and that reduced-motion would have to undo. |
 | `className` | `string` | — | On the panel. |
@@ -8798,12 +9029,30 @@ The control sizes; the show/hide button keeps a 44 target on touch at every size
 <PasswordField aria-label="Password" size="lg" />
 ```
 
+### Shown from outside
+
+visible and onVisibleChange let the app decide: one "show both passwords" box opens the password and its confirmation together, and the eye of either field still works — it calls onVisibleChange. Without visible, defaultVisible seeds it as always.
+
+```tsx
+const [visible, setVisible] = useState(false);
+
+<Field label="New password">
+  <PasswordField autoComplete="new-password" visible={visible} onVisibleChange={setVisible} />
+</Field>
+<Field label="Confirm password">
+  <PasswordField autoComplete="new-password" visible={visible} onVisibleChange={setVisible} />
+</Field>
+<Checkbox label="Show both passwords" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `size` | `Responsive<FieldSize>` | md | The system's size step. It also picks the size of the show/hide button, so the two never disagree. |
 | `defaultVisible` | `boolean` | false | Starts with the password showing. Uncontrolled — the component owns the state from there, because the toggle is a gesture, not application state. |
+| `visible` | `boolean` | — | Controlled: the password showing (true) or hidden. When present it rules, and the eye only calls onVisibleChange — one "show both" control can open a password and its confirmation together. The same name on native. |
+| `onVisibleChange` | `(visible: boolean) => void` | — | Called with the new value when the person presses the eye — in both modes. |
 </page>
 
 <page url="https://aureauds.dev/popover.html">
@@ -10429,13 +10678,108 @@ Where each item sits across the column. stretch, the default, makes every item a
 </Stack>
 ```
 
+### Justify
+
+Where the column puts the height left over: start keeps the items at the top (the default), center and end move them, between spreads them — the title at the top, the button at the bottom. It only shows when the stack is taller than its content.
+
+```tsx
+<Card variant="inset">
+  <Stack justify="start" style={{blockSize: "12rem"}}>
+    <strong>Invite people</strong>
+    <Button>Send</Button>
+  </Stack>
+</Card>
+<Card variant="inset">
+  <Stack justify="center" style={{blockSize: "12rem"}}>
+    <strong>Invite people</strong>
+    <Button>Send</Button>
+  </Stack>
+</Card>
+<Card variant="inset">
+  <Stack justify="end" style={{blockSize: "12rem"}}>
+    <strong>Invite people</strong>
+    <Button>Send</Button>
+  </Stack>
+</Card>
+<Card variant="inset">
+  <Stack justify="between" style={{blockSize: "12rem"}}>
+    <strong>Invite people</strong>
+    <Button>Send</Button>
+  </Stack>
+</Card>
+```
+
+### Gap from the spacing scale
+
+Besides tight, normal and loose, gap takes any step of the spacing scale that already exists — "05" is --space-05 (2), "1" is --space-1 (4), up to "24" (96). No new measure: the name of the step is the name of the token. The same on Cluster and Grid.
+
+```tsx
+<Stack gap="05">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="1">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="2">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="3">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="4">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="5">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="6">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="7">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="8">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="10">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="12">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="16">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="20">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="24">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` | `ReactNode` | — | Vertical flow: a column with --space-4 between items. The gap has three steps and no others — a layout primitive that takes any spacing is how a system stops having spacing. |
-| `gap` | `"tight" \| "normal" \| "loose"` | "normal" | Three steps and no others: tight is --space-2, normal is --space-4, loose is --space-6. The old rule still holds against ANY spacing; these two extra steps exist for the two measured cases — a note under its value, and a grid of filters. |
+| `children` | `ReactNode` | — | Vertical flow: a column with --space-4 between items. gap changes the space, by name or by a step of the spacing scale. |
+| `gap` | `"tight" \| "normal" \| "loose" \| "05" \| "1" \| "2" \| "3" \| "4" \| "5" \| "6" \| "7" \| "8" \| "10" \| "12" \| "16" \| "20" \| "24"` | "normal" | tight is --space-2, normal is --space-4, loose is --space-6. Since the AUD-1 audit (27/11/2026) gap also takes any step of the spacing scale that already exists, from "05" (--space-05, 2) to "24" (--space-24, 96) — the name of the step is the name of the token, so no new measure enters. |
 | `align` | `"start" \| "center" \| "end" \| "stretch"` | "stretch" | The cross axis. The default stretches children to the column width, as always; `start` keeps each child at its own width. |
+| `justify` | `"start" \| "center" \| "end" \| "between"` | "start" | The main axis: where the column puts the height left over — at the top (start), in the middle, at the bottom, or between the items. It only shows when the stack is taller than its content. The same names as Cluster's justify. |
 | `className` | `string` | — | For alignment or width that this one job needs. Every other div attribute passes through. |
 </page>
 
@@ -10532,6 +10876,19 @@ import {Stepper} from "@aurea-uds/react";
 
 ## Examples
 
+### Disabled step
+
+disabled on a step dims it and shows the not-allowed cursor; a click does nothing. A step with onPress or href becomes a <button aria-disabled> — a disabled link does not exist in HTML — and stays in the Tab order, like the disabled tab and the unavailable row of NavList.
+
+```tsx
+<Stepper label="Publishing" items={[
+  {label: "Configure", state: "done", onPress: () => go(0)},
+  {label: "Permissions", state: "active", onPress: () => go(1)},
+  {label: "Review", onPress: () => go(2)},
+  {label: "Publish", onPress: () => go(3), disabled: true},
+]} />
+```
+
 ### Path
 
 variant="path" is a path you choose on: big numbered dots on one thick rail, the chosen one inverted and larger, and two ends that do not click. On a narrow container, four per row and no rail.
@@ -10568,6 +10925,7 @@ variant="bar" is progress in parts: each part is the link to its step and turns 
 | `items[].onPress` | `() => void` | none | Makes the step a real button, for a flow the user may enter at any point. Without it (or onClick) the step is not interactive. The same name as on native. |
 | `items[].onClick` | `() => void` | none | An alias of items[].onPress, kept for compatibility; with both, both run, onPress first. |
 | `items[].href` | `string` | — | Makes the step a link (in the bar, each part leads to its step). |
+| `items[].disabled` | `boolean` | false | A step that cannot be opened yet: dimmed, with the not-allowed cursor, and a click does nothing. A step with onPress or href becomes a <button aria-disabled> (a disabled link does not exist in HTML) and stays in the Tab order. The same name on native. |
 | `label` | `string` | the provider's "Steps" | Accessible name of the whole list. |
 | `variant` | `"default" \| "path" \| "bar"` | "default" | path: a path you choose on — 50 dots (--control-h-xl) on the card with the small shadow, numbers in the code font, one 8 rail (--fill-2) end to end, the chosen step inverted and 56; the labels stay for screen readers; under a 30rem container, four per row and no rail. bar: progress in parts — each step is a 12 part of the bar, 6 apart, the link or button of its step, green when done; the label stays for screen readers. |
 | `orientation` | `"horizontal" \| "vertical"` | "horizontal" | vertical: one step under the other, for a narrow column — the dot on the start side, the label beside it (--space-3), the optional note under the label, --space-6 between steps, and the connecting line running down between the dots (yellow when the next step is done or current). Only with variant="default"; path and bar keep their own layout. The horizontal default does not change. |
@@ -11993,11 +12351,32 @@ import {TreeView} from "@aurea-uds/react";
 />
 ```
 
+## Examples
+
+### Disabled item
+
+disabled on a node dims it, shows the not-allowed cursor and leaves it grey under the mouse; it cannot be selected, opened or closed. The arrows still reach it (aria-disabled), like the unavailable row of NavList and the disabled tab, so keyboard users know it is there.
+
+```tsx
+<TreeView
+  label="Project files"
+  defaultExpandedIds={["src"]}
+  items={[
+    {id: "src", label: "src", children: [
+      {id: "index", label: "index.tsx"},
+      {id: "secrets", label: "secrets.env", disabled: true},
+    ]},
+    {id: "build", label: "build", disabled: true, children: [{id: "out", label: "out.js"}]},
+    {id: "readme", label: "README.md"},
+  ]}
+/>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` | `TreeNode[]` | — | The tree: {id, label, icon?, children?, hasChildren?}. Nesting is by containment — the group lives inside its treeitem, with no aria-owns to keep in sync. `hasChildren: true` makes a node openable before its children exist (one of the references calls it hasChildItems); the children arrive later through `items`. |
+| `items` | `TreeNode[]` | — | The tree: {id, label, icon?, children?, hasChildren?}. Nesting is by containment — the group lives inside its treeitem, with no aria-owns to keep in sync. `hasChildren: true` makes a node openable before its children exist (one of the references calls it hasChildItems); the children arrive later through `items`. A node with disabled is dimmed, shows the not-allowed cursor and stays grey under the mouse; it cannot be selected, opened or closed. The arrows still reach it (aria-disabled on the treeitem). |
 | `defaultExpandedIds` | `string[]` | — | Which nodes start open. Only the initial value: after that the tree owns its own expansion. |
 | `onSelect` | `(node: TreeNode) => void` | — | The whole node, not just the id — you rarely want only the id. |
 | `onExpand` | `(node: TreeNode) => void \| Promise<unknown>` | — | Called every time a node opens (never when it closes). If it returns a promise and the node has no children yet, the node shows the spinner where the caret was and is aria-busy until the promise settles. A rejected promise closes the node again, so opening it retries. |
@@ -19193,6 +19572,46 @@ export function OnCall({incident, services, latency, events: initialEvents, tail
     </Card>
   );
 }
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-85-0.html">
+# v0.85.0
+
+Disabled items in BottomNav, TreeView and Stepper; Stack justify; layout gaps from the spacing scale; brand on the web AureaProvider; a pending step in InvocationPanel; DataList layout on the web; PasswordField visible from outside; the native horizontal Stepper gets its line.
+
+## Added
+
+- **`justify` on `Stack`** (web and native): where the column puts the leftover height — `start` (the default), `center`, `end` or `between`. The same names as `Cluster` `justify`.
+- **`gap` on `Stack`, `Cluster` and `Grid` takes the spacing scale steps** (web): besides `tight`, `normal` and `loose`, `"05"`, `"1"` to `"8"`, `"10"`, `"12"`, `"16"`, `"20"` and `"24"`. The step name is the token name (`"4"` is `--space-4`). No new measure.
+- **`brand` on the web `AureaProvider`**: the same name and the same twelve values as the native `brand` (no brand means Gold). The provider writes `data-brand` on `<html>` and restores what was there when it unmounts or changes. Without `brand` it leaves the document alone, and a hand-written `data-brand` keeps working. New type: `AureaBrand`.
+- **A `pending` step in `InvocationPanel`** (web): a step that has not started yet, in the muted text colour. The default is still `done`.
+- **`disabled` on a `TreeView` item** (web): dimmed, with the not-allowed cursor and no hover background. It cannot be selected, expanded or collapsed. The arrow keys still reach it (`aria-disabled`), as with a disabled `NavList` row.
+- **`layout` on the web `DataList`** (`auto`, `stacked`, `inline`), the values of the native `DataList`: `auto` is the usual (side by side, stacked below 40em); `stacked` always stacks; `inline` always stays side by side. New type: `DataListLayout`.
+- **`visible` and `onVisibleChange` on `PasswordField`** (web and native, the same names): show the password from outside, for example one "show both" box for a password and its confirmation. `defaultVisible` stays.
+- **`disabled` on a `Stepper` step** (web and native): dimmed, with the not-allowed cursor on the web, and tapping does nothing. On the web, a step with a press handler or a link becomes `<button aria-disabled>` and stays in the Tab order; on native, the screen reader hears it as unavailable.
+
+## Changed
+
+- **The `running` and `error` steps of `InvocationPanel` are capsules** (web), like other one-line items. The padding sits inside the step, so the other rows do not move. With the details open, the step goes back to the surface corner.
+- **The native horizontal `Stepper` has a line between steps**, as on the web: behind the dots, in the brand colour up to the current step and grey after it. A line that reaches a disabled step is dimmed with it. The vertical `Stepper` is unchanged.
+
+## Fixed
+
+- **`disabled` on a `BottomNav` item** (web and native): the type always accepted it, and the bar ignored it. On the web the item looked like the others and still navigated; now it is `<button aria-disabled>`, dimmed, with the not-allowed cursor, does nothing when pressed and stays in the Tab order, as a disabled `NavList` row. On native, tapping already did nothing; now it is dimmed too.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.85.0 @aurea-uds/core@0.85.0 @aurea-uds/fonts@0.85.0 @aurea-uds/icons@0.85.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.85.0
 ```
 </page>
 

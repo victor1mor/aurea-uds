@@ -61,7 +61,7 @@ export type {ScreenProps, AureaScreenBackground, AureaScreenEdge} from "./screen
 
 export {Stack, Cluster, Grid, Card, Separator} from "./layout.js";
 export type {
-  StackProps, ClusterProps, AureaStackAlign, AureaClusterAlign, AureaClusterJustify,
+  StackProps, ClusterProps, AureaStackAlign, AureaStackJustify, AureaClusterAlign, AureaClusterJustify,
   GridProps, CardProps, SeparatorProps, AureaCardVariant, AureaCardAccent, AureaGridMin,
 } from "./layout.js";
 

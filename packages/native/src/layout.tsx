@@ -100,20 +100,31 @@ export interface StackProps extends ViewProps {
    * na web), é aqui que se diz "botão do tamanho do texto" (`start`) ou "no meio" (`center`).
    */
   align?: AureaStackAlign;
+  /**
+   * Eixo principal (o vertical): onde a coluna põe o que sobra de altura — `start` (o padrão de sempre), `center`, `end` ou
+   * `between` (espalhado entre os itens). O mesmo nome e os mesmos valores da web e do `Cluster` — o AUD-1, grupo 2
+   * (27/11/2026). Só se vê quando a coluna é mais alta que o conteúdo.
+   */
+  justify?: AureaStackJustify;
 }
 
+/** O eixo principal da `Stack` — os mesmos nomes do `justify` do `Cluster` e da `Stack` da web. */
+export type AureaStackJustify = "start" | "center" | "end" | "between";
+
 const ALINHAR_COLUNA = {start: "flex-start", center: "center", end: "flex-end", stretch: "stretch"} as const;
+const JUSTIFICAR_COLUNA = {start: "flex-start", center: "center", end: "flex-end", between: "space-between"} as const;
 
 /** Coluna com `--space-4` entre os filhos. **Sem prop de espaçamento, de propósito.** */
-export function Stack({align, style, ...rest}: StackProps) {
+export function Stack({align, justify, style, ...rest}: StackProps) {
   const s = folha(useAureaTokens());
-  return <View style={[s.stack, align != null && {alignItems: ALINHAR_COLUNA[align]}, style]} {...rest} />;
+  return <View style={[s.stack, align != null && {alignItems: ALINHAR_COLUNA[align]},
+    justify != null && {justifyContent: JUSTIFICAR_COLUNA[justify]}, style]} {...rest} />;
 }
 
 export type AureaClusterAlign = "start" | "center" | "end" | "baseline";
 export type AureaClusterJustify = "start" | "center" | "end" | "between";
 
-export interface ClusterProps extends Omit<StackProps, "align"> {
+export interface ClusterProps extends Omit<StackProps, "align" | "justify"> {
   /** Eixo cruzado (o vertical). Padrão `center`, o `align-items:center` do `.cluster`. */
   align?: AureaClusterAlign;
   /** Eixo principal (o horizontal). Padrão `start`. `between` espalha o que sobrar entre os itens. */

@@ -206,6 +206,26 @@ export default {
       render: () => demo({label: "Garage router", inicial: "fuel", items: ITENS.slice(0, 3)}),
     },
     {
+      title: "Disabled item",
+      description:
+        "disabled on an item dims it and shows the not-allowed cursor; a tap does nothing. Like the unavailable row of "
+        + "NavList and the disabled tab, it becomes a <button aria-disabled> — a disabled link does not exist in HTML — and "
+        + "stays in the Tab order, so keyboard users know it is there.",
+      code: `<BottomNav
+  label="Garage disabled"
+  current={route}
+  items={[
+    {id: "garage", label: "Garage", icon: "car", href: "/"},
+    {id: "fuel", label: "Fuel", icon: "gas-pump", href: "/fuel"},
+    {id: "service", label: "Service", icon: "wrench", href: "/service", disabled: true},
+    {id: "me", label: "Profile", icon: "user", href: "/me"},
+  ]}
+/>`,
+      embed: true,
+      render: () => demo({label: "Garage disabled", inicial: "garage", items: [
+        ITENS[0], {...ITENS[1], badge: undefined}, {...ITENS[2], disabled: true}, ITENS[3]]}),
+    },
+    {
       title: "Content width — the pill as wide as its items",
       description: "width=\"content\" sizes the floating pill to its items and centres it, instead of spanning the "
         + "screen. It only applies while the bar floats; the edge bar stays as wide as the screen.",

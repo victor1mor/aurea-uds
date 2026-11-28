@@ -91,6 +91,24 @@ img,svg { display:block; }
 .cluster-align-start { align-items:flex-start; } .cluster-align-end { align-items:flex-end; } .cluster-align-baseline { align-items:baseline; }
 .cluster-justify-center { justify-content:center; } .cluster-justify-end { justify-content:flex-end; } .cluster-justify-between { justify-content:space-between; }
 .cluster-nowrap { flex-wrap:nowrap; }
+/* O AUD-1, grupo 2 (27/11/2026, o Victor: *"Aprovo as quatro"*): o `justify` da `Stack` (os nomes do `Cluster`; o padrão,
+   `start`, não escreve classe) e o espaço entre os itens pela escala que JÁ EXISTE (`--space-05` a `--space-24`), além dos
+   três nomes. Uma regra por passo, com o token do mesmo nome: nenhuma medida nova. */
+.stack-justify-center { justify-content:center; } .stack-justify-end { justify-content:flex-end; } .stack-justify-between { justify-content:space-between; }
+.stack-gap-s05,.cluster-gap-s05,.grid-gap-s05 { gap:var(--space-05); }
+.stack-gap-s1,.cluster-gap-s1,.grid-gap-s1 { gap:var(--space-1); }
+.stack-gap-s2,.cluster-gap-s2,.grid-gap-s2 { gap:var(--space-2); }
+.stack-gap-s3,.cluster-gap-s3,.grid-gap-s3 { gap:var(--space-3); }
+.stack-gap-s4,.cluster-gap-s4,.grid-gap-s4 { gap:var(--space-4); }
+.stack-gap-s5,.cluster-gap-s5,.grid-gap-s5 { gap:var(--space-5); }
+.stack-gap-s6,.cluster-gap-s6,.grid-gap-s6 { gap:var(--space-6); }
+.stack-gap-s7,.cluster-gap-s7,.grid-gap-s7 { gap:var(--space-7); }
+.stack-gap-s8,.cluster-gap-s8,.grid-gap-s8 { gap:var(--space-8); }
+.stack-gap-s10,.cluster-gap-s10,.grid-gap-s10 { gap:var(--space-10); }
+.stack-gap-s12,.cluster-gap-s12,.grid-gap-s12 { gap:var(--space-12); }
+.stack-gap-s16,.cluster-gap-s16,.grid-gap-s16 { gap:var(--space-16); }
+.stack-gap-s20,.cluster-gap-s20,.grid-gap-s20 { gap:var(--space-20); }
+.stack-gap-s24,.cluster-gap-s24,.grid-gap-s24 { gap:var(--space-24); }
 .grid-fixed { grid-template-columns:repeat(var(--grid-cols,1),minmax(0,1fr)); }
 /* AN-08 (03/10/2026): a largura mínima da coluna, por nome — a trava de um consumidor reprova medida
    escrita, e `min="sm"` virava UMA coluna sem aviso (o `--grid-min` inválido derruba a regra inteira).
@@ -967,6 +985,9 @@ img,svg { display:block; }
    regras de cor do item escrevem). O escolhido tem as regras dele. O desenho de um passar do mouse PRÓPRIO da barra não
    existe e não é inventado aqui: a ficha deixou de prometer o estado até ele ser desenhado. */
 a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
+/* O item indisponível (o AUD-1, grupo 2 — 27/11/2026, *"Aprovo as quatro"*): apagado como a aba, o segmento e a lateral
+   (`--opacity-disabled`), com o cursor de proibido. É `<button aria-disabled>`, como a linha do `NavList`: continua no Tab. */
+.bottom-nav-item[aria-disabled="true"] { opacity:var(--opacity-disabled); cursor:not-allowed; }
 .bottom-nav-item .icon { flex:none; opacity:.8; }
 .bottom-nav-label { max-width:100%; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 /* O CONTADOR PENDURA NO ÍCONE — canto superior da ponta, encostando na borda dele.
@@ -2811,6 +2832,13 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
    rótulo já herda `text-align:center` do `.step`. Único `display:contents` do core — a pergunta
    "quem mais tem esse problema?" foi feita e a resposta é ninguém. */
 .step-trigger { display:block; width:100%; border:0; padding:0; background:none; color:inherit; font:inherit; text-align:inherit; cursor:pointer; }
+/* A etapa desativada (o AUD-1, grupos 7 e 8 — 27/11/2026, *"Aprovo"*): apagada como a aba e a lateral, com o cursor de
+   proibido; o toque não age (o React não o passa, e o gatilho é `<button aria-disabled>`). No caminho e na barra, o passar o
+   mouse não acende. */
+.step-disabled { opacity:var(--opacity-disabled); cursor:not-allowed; }
+.step-disabled .step-trigger { cursor:not-allowed; }
+.stepper-path > .stepper > .step-disabled .step-trigger:hover .step-dot { box-shadow:var(--shadow-sm); }
+.stepper-bar > .stepper > .step-disabled > .step-trigger:hover { background:var(--fill-2); }
 .step:before { content:""; position:absolute; top:15px; inset-inline-start:-50%; width:100%; height:2px; background:var(--border); } .step:first-child:before { display:none; }
 /* 16/10/2026: o `Stepper` do React escreve `step-done` e `step-active`, e estas regras só liam `.step.done` e
    `.step.active` (a marcação à mão) — o passo concluído nunca ficava amarelo na web. As duas formas valem. */
@@ -3161,6 +3189,10 @@ button.tag-main { cursor:pointer; }
    exatamente o que aconteceu na primeira tentativa, e é a armadilha que o comentário do
    `.banner` lá em cima já registrava. */
 @media (max-width:40em) { .data-list { grid-template-columns:minmax(0,1fr); } }
+/* `layout` (o AUD-1, grupo 4 — 27/11/2026): `stacked` empilha em toda largura; `inline` fica lado a lado em toda largura. Os
+   dois moram DEPOIS da regra do estreito e com duas classes, para ganhar dela (a mídia não soma força). */
+.data-list.data-list-stacked { grid-template-columns:minmax(0,1fr); }
+.data-list.data-list-inline { grid-template-columns:minmax(0,max-content) minmax(0,1fr); }
 /* Timeline: o trilho existia e o PONTO não — `.timeline-dot` media 0×0 (achado A13), então a
    linha do tempo saía com a régua e sem as marcas, e o <ol> ainda mostrava a numeração do
    navegador. Agora os dois derivam do MESMO token: o trilho fica a meio diâmetro do ponto, e
@@ -4438,6 +4470,10 @@ button.tag-main { cursor:pointer; }
 .tree-item { outline:none; }
 .tree-node { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center; column-gap:0; min-height:var(--control-h-md); padding-block:var(--space-1); padding-inline-end:var(--space-3); border-radius:var(--radius-control); color:var(--foreground); cursor:pointer; user-select:none; }
 .tree-node:hover { background:var(--surface-3); }
+/* O item indisponível (o AUD-1, grupo 4 — 27/11/2026, *"Aprovo as duas"*): apagado, com o cursor de proibido, e o mouse não
+   o acende. Continua no caminho das setas (`aria-disabled` no `treeitem`), como a linha do `NavList`. */
+.tree-item[aria-disabled="true"] > .tree-node { opacity:var(--opacity-disabled); cursor:not-allowed; }
+.tree-item[aria-disabled="true"] > .tree-node:not([data-selected]):hover { background:transparent; }
 .tree-item:focus-visible > .tree-node { outline:var(--focus-width) solid var(--focus-strong); outline-offset:calc(-1 * var(--focus-width)); }
 .tree-node[data-selected] { background:color-mix(in srgb,var(--primary) 14%,transparent); }
 /* A seta gira pela propriedade `rotate`, e não por `transform`: assim a rodinha que ocupa o lugar
@@ -4626,6 +4662,14 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .invocation-step { padding-inline-start:var(--space-3); border-inline-start:2px solid transparent; }
 .invocation-step[data-state="running"] { border-inline-start-color:transparent; background:color-mix(in oklab,var(--primary) 8%,transparent); }
 .invocation-step[data-state="error"] { border-inline-start-color:transparent; background:var(--danger-bg); }
+/* O passo esperando (o AUD-1, grupo 3 — 27/11/2026, *"Aprovo o esperando"*): ainda não começou, a letra apagada. */
+.invocation-step[data-state="pending"] { color:var(--muted-foreground); }
+/* PROPOSTA do lote 119 (o Victor, 28/11/2026, na bancada: *"item selecionado sem ser em capsula"*): o passo pintado (rodando,
+   com erro) é uma cápsula, como o item de uma linha das listas (a 0.84.0). O fundo passa `--space-1` para cima e para baixo
+   sem empurrar nada (a margem negativa devolve o que o recheio toma) e ganha `--space-3` no fim, como no começo. Aberto (o
+   corpo do passo à vista), é uma linha alta: o canto da conta das listas (18), não a cápsula. */
+.invocation-step:is([data-state="running"],[data-state="error"]) { padding-block:var(--space-1); margin-block:calc(-1 * var(--space-1)); padding-inline-end:var(--space-3); border-radius:var(--radius-control); }
+.invocation-step:is([data-state="running"],[data-state="error"]):has(details[open]) { border-radius:calc(var(--radius-card) - var(--space-1)); }
 .invocation-step-body { padding-block-start:var(--space-2); }
 
 .task-queue { display:grid; gap:var(--space-3); margin:0; padding:0; list-style:none; }

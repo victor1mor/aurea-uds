@@ -12,6 +12,20 @@
   "variants": [],
   "sizes": [],
   "axes": {
+    "brand": [
+      "cobalt",
+      "cyan",
+      "ember",
+      "emerald",
+      "honey",
+      "indigo",
+      "lime",
+      "magenta",
+      "orange",
+      "sun",
+      "turquoise",
+      "violet"
+    ],
     "defaultDensity": [
       "comfortable",
       "compact",
@@ -170,6 +184,12 @@
       "type": "\"top\" | \"top-start\" | \"top-end\" | \"bottom\" | \"bottom-start\" | \"bottom-end\"",
       "default": "\"bottom\"",
       "description": "Where the toasts of useToast() appear. bottom (the middle of the bottom edge) is the reference library's default. 460 wide from 640 up; the screen minus 16 on each side on a phone. A provider inside another one has no toast region of its own: its toasts go to the outer provider's stack, at the outer placement."
+    },
+    {
+      "name": "brand",
+      "type": "\"ember\" | \"sun\" | \"honey\" | \"orange\" | \"magenta\" | \"violet\" | \"indigo\" | \"cobalt\" | \"cyan\" | \"turquoise\" | \"emerald\" | \"lime\"",
+      "default": "—",
+      "description": "The brand palette — the same names as the native provider's brand and as data-brand. The provider writes data-brand on <html>, and puts back what was there when it leaves; without brand it leaves the document alone, so a data-brand written by hand still works. A brand changes color only."
     }
   ]
 }

@@ -39,7 +39,11 @@ import {Avatar} from "./identity-client.js";
 // na etapa atual, que é o que aquela quinta referência também faz.
 export type StepState="default"|"active"|"done"|"error";
 // `href` (o site B, 02/11/2026): a etapa é um LINK — na barra em partes, cada parte leva à seção do passo.
-export interface StepItem{label:ReactNode;state?:StepState;optional?:ReactNode;/** O toque (DOC-11): o mesmo nome do nativo. O `onClick` continua valendo, como apelido; com os dois, rodam os dois. */onPress?:()=>void;onClick?:()=>void;href?:string}
+export interface StepItem{label:ReactNode;state?:StepState;optional?:ReactNode;/** O toque (DOC-11): o mesmo nome do nativo. O `onClick` continua valendo, como apelido; com os dois, rodam os dois. */onPress?:()=>void;onClick?:()=>void;href?:string;
+  /** A etapa que ainda não se pode abrir (o AUD-1, grupos 7 e 8 — 27/11/2026, o Victor: *"Aprovo"*): apagada, com o cursor de
+   *  proibido, e o toque não age. A que tem toque ou destino vira `<button aria-disabled>` (link desabilitado não existe em
+   *  HTML) e continua no Tab, como a linha indisponível da `NavList` e a aba. O mesmo nome no nativo. */
+  disabled?:boolean}
 // `variant` (o site B, aprovado pela bancada em 01/11/2026): `path` é o caminho que escolhe (o Roadmap, o item 5) e `bar` a
 // barra em partes (o "Your setup" do Quick Start, o D-1). `startContent` e `endContent`: no `path`, as pontas que não
 // clicam ("0.x", "1.0"); no `bar`, o nome antes da barra e a contagem depois. Sem `variant`, o `Stepper` de sempre.
@@ -55,8 +59,10 @@ const lista=<div role="list" aria-label={label??s.stepperLabel} className={cx("s
 {items.map((it,n)=>{const st=it.state??"default";
 const marca=st==="done"&&variant!=="path"?<Icon name="check"/>:st==="error"?<Icon name="x-circle"/>:n+1;
 const miolo=variant==="bar"?<span className="sr-only">{it.label}</span>:<><span className="step-dot">{marca}</span><strong>{it.label}</strong>{it.optional&&<small className="step-optional">{it.optional}</small>}</>;
-return <div key={n} role="listitem" className={cx("step",st!=="default"&&`step-${st}`)} aria-current={st==="active"?"step":undefined}>
-{it.href?<a className="step-trigger" href={it.href} onClick={juntarToque(it.onPress,it.onClick)}>{miolo}</a>:juntarToque(it.onPress,it.onClick)||variant==="bar"?<button type="button" className="step-trigger" onClick={juntarToque(it.onPress,it.onClick)}>{miolo}</button>:miolo}
+const toque=juntarToque(it.onPress,it.onClick);
+return <div key={n} role="listitem" className={cx("step",st!=="default"&&`step-${st}`,it.disabled&&"step-disabled")} aria-current={st==="active"?"step":undefined}>
+{it.disabled?(it.href||toque||variant==="bar"?<button type="button" className="step-trigger" aria-disabled="true">{miolo}</button>:miolo)
+:it.href?<a className="step-trigger" href={it.href} onClick={toque}>{miolo}</a>:toque||variant==="bar"?<button type="button" className="step-trigger" onClick={toque}>{miolo}</button>:miolo}
 </div>})}
 {comPontas&&endContent!=null&&<div role="listitem" className="step-end">{endContent}</div>}
 </div>;
@@ -271,7 +277,11 @@ function useSecaoEmVista(items:TocItem[],ligado:boolean,nav:React.RefObject<HTML
 // mostra a rodinha no lugar da seta e fica `aria-busy` até ela terminar. Os filhos chegam pelo
 // próprio `items` (o dado é do consumidor). Promessa recusada FECHA o nó: abrir de novo tenta de
 // novo. `selectedId` controla o escolhido, como no `DependencyGraph`; sem ele, nada muda.
-export interface TreeNode{id:string;label:ReactNode;icon?:IconName;children?:TreeNode[];hasChildren?:boolean}
+export interface TreeNode{id:string;label:ReactNode;icon?:IconName;children?:TreeNode[];hasChildren?:boolean;
+  /** O item indisponível (o AUD-1, grupo 4 — 27/11/2026, o Victor: *"Aprovo as duas"*): apagado, com o cursor de proibido e
+   *  sem fundo ao passar o mouse; não se escolhe nem abre ou fecha. Continua no caminho das setas (`aria-disabled`), como a
+   *  linha indisponível da `NavList` e a aba — quem usa teclado sabe que ele existe. */
+  disabled?:boolean}
 type FlatNode={node:TreeNode;level:number;parentId?:string};
 const temFilhos=(node:TreeNode)=>!!node.children?.length||!!node.hasChildren;
 function flattenVisible(nodes:TreeNode[],expanded:Set<string>,level=1,parentId?:string,acc:FlatNode[]=[]):FlatNode[]{
@@ -311,26 +321,26 @@ export function TreeView({items,defaultExpandedIds,onSelect,onExpand,selectedId,
   const onKeyDown=(e:React.KeyboardEvent<HTMLUListElement>)=>{
     const idx=visible.findIndex(v=>v.node.id===effectiveActive);
     if(idx<0)return;
-    const cur=visible[idx],hasChildren=temFilhos(cur.node),isOpen=expanded.has(cur.node.id);
+    const cur=visible[idx],hasChildren=temFilhos(cur.node),isOpen=expanded.has(cur.node.id),inerte=!!cur.node.disabled;
     const rtlDom=getComputedStyle(e.currentTarget).direction==="rtl";
     const expandKey=rtlDom?"ArrowLeft":"ArrowRight",collapseKey=rtlDom?"ArrowRight":"ArrowLeft";
     switch(e.key){
       case "ArrowDown":e.preventDefault();if(idx<visible.length-1)focusId(visible[idx+1].node.id);break;
       case "ArrowUp":e.preventDefault();if(idx>0)focusId(visible[idx-1].node.id);break;
-      case expandKey:e.preventDefault();if(hasChildren&&!isOpen)toggle(cur.node,true);else if(isOpen&&cur.node.children?.length)focusId(cur.node.children[0].id);break;
-      case collapseKey:e.preventDefault();if(hasChildren&&isOpen)toggle(cur.node,false);else if(cur.parentId)focusId(cur.parentId);break;
+      case expandKey:e.preventDefault();if(hasChildren&&!isOpen){if(!inerte)toggle(cur.node,true)}else if(isOpen&&cur.node.children?.length)focusId(cur.node.children[0].id);break;
+      case collapseKey:e.preventDefault();if(hasChildren&&isOpen&&!inerte)toggle(cur.node,false);else if(cur.parentId)focusId(cur.parentId);break;
       case "Home":e.preventDefault();focusId(visible[0].node.id);break;
       case "End":e.preventDefault();focusId(visible[visible.length-1].node.id);break;
-      case "Enter":case " ":e.preventDefault();select(cur.node);if(hasChildren)toggle(cur.node,!isOpen);break;
+      case "Enter":case " ":e.preventDefault();if(inerte)break;select(cur.node);if(hasChildren)toggle(cur.node,!isOpen);break;
     }
   };
   const renderNodes=(nodes:TreeNode[],level:number):ReactElement=>(
     <ul ref={level===1?rootRef:undefined} className={cx(level===1?"tree":"tree-group",level===1&&className)} role={level===1?"tree":"group"} aria-label={level===1?(label??s.treeLabel):undefined} onKeyDown={level===1?onKeyDown:undefined}>
       {nodes.map(node=>{
         const hasChildren=temFilhos(node),isOpen=expanded.has(node.id),isSelected=selected===node.id,isLoading=isOpen&&carregando.has(node.id),labelId=baseId+node.id;
-        return <li key={node.id} className="tree-item" role="treeitem" data-tree-id={node.id} aria-level={level} aria-expanded={hasChildren?isOpen:undefined} aria-selected={isSelected} aria-busy={isLoading||undefined} aria-labelledby={labelId} tabIndex={node.id===effectiveActive?0:-1}>
+        return <li key={node.id} className="tree-item" role="treeitem" data-tree-id={node.id} aria-level={level} aria-expanded={hasChildren?isOpen:undefined} aria-selected={isSelected} aria-busy={isLoading||undefined} aria-disabled={node.disabled||undefined} aria-labelledby={labelId} tabIndex={node.id===effectiveActive?0:-1}>
           <span className="tree-node" data-selected={isSelected||undefined} style={{paddingInlineStart:`calc(var(--space-3) + ${level-1} * var(--space-4))`}}
-            onClick={()=>{focusId(node.id);select(node);if(hasChildren)toggle(node,!isOpen)}}>
+            onClick={()=>{focusId(node.id);if(node.disabled)return;select(node);if(hasChildren)toggle(node,!isOpen)}}>
             {/* Carregando, a rodinha ocupa o lugar da seta, do mesmo tamanho (`--icon-sm`): a linha
                 não anda quando os filhos chegam. Ela é decorativa — quem anuncia é o `aria-busy`
                 do nó, e o leitor de tela já está nele. */}
@@ -766,7 +776,13 @@ const marca=<span className="bottom-nav-mark">
 // No `expand` o nome dos não escolhidos sai da TELA e fica para o leitor de tela: a `.sr-only`.
 const corpo=<>{marca}<span className={cx("bottom-nav-label",ind==="expand"&&!ativo&&"sr-only")}>{it.label}</span></>;
 const miolo=ind==="circle-bold"?<span className="bottom-nav-disc">{corpo}</span>:corpo;
-return it.render
+// O ITEM INDISPONÍVEL (o AUD-1, grupo 2 — 27/11/2026, o Victor: *"Aprovo as quatro"*): o tipo sempre aceitou `disabled` e
+// a barra o ignorava — o item ficava igual aos outros e navegava. Agora ele é a linha indisponível da `NavList` e da
+// `Sidebar`: `<button aria-disabled>` (link desabilitado não existe em HTML), sem o toque, e continua no Tab, para quem usa
+// teclado saber que ele existe. Apagado e com o cursor de proibido pelo CSS (`.bottom-nav-item[aria-disabled]`).
+return it.disabled
+?<button key={it.id} type="button" className="bottom-nav-item" aria-current={ativo?"page":undefined} aria-disabled="true">{miolo}</button>
+:it.render
 ?<React.Fragment key={it.id}>{fundirRender(it.render,{className:"bottom-nav-item","aria-current":ativo?"page":undefined,onClick:juntarToque(it.onPress,it.onClick),children:miolo},"a")}</React.Fragment>
 :it.href
 ?<a key={it.id} href={it.href} className="bottom-nav-item" aria-current={ativo?"page":undefined} onClick={juntarToque(it.onPress,it.onClick)}>{miolo}</a>

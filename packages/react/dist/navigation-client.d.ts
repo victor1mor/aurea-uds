@@ -10,6 +10,10 @@ export interface StepItem {
     onPress?: () => void;
     onClick?: () => void;
     href?: string;
+    /** A etapa que ainda não se pode abrir (o AUD-1, grupos 7 e 8 — 27/11/2026, o Victor: *"Aprovo"*): apagada, com o cursor de
+     *  proibido, e o toque não age. A que tem toque ou destino vira `<button aria-disabled>` (link desabilitado não existe em
+     *  HTML) e continua no Tab, como a linha indisponível da `NavList` e a aba. O mesmo nome no nativo. */
+    disabled?: boolean;
 }
 export type StepperVariant = "default" | "path" | "bar";
 export declare function Stepper({ items, label, variant, orientation, startContent, endContent, className }: {
@@ -89,6 +93,10 @@ export interface TreeNode {
     icon?: IconName;
     children?: TreeNode[];
     hasChildren?: boolean;
+    /** O item indisponível (o AUD-1, grupo 4 — 27/11/2026, o Victor: *"Aprovo as duas"*): apagado, com o cursor de proibido e
+     *  sem fundo ao passar o mouse; não se escolhe nem abre ou fecha. Continua no caminho das setas (`aria-disabled`), como a
+     *  linha indisponível da `NavList` e a aba — quem usa teclado sabe que ele existe. */
+    disabled?: boolean;
 }
 export declare function TreeView({ items, defaultExpandedIds, onSelect, onExpand, selectedId, label, className }: {
     items: TreeNode[];

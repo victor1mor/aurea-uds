@@ -19,7 +19,8 @@
     "default",
     "active",
     "done",
-    "error"
+    "error",
+    "disabled"
   ],
   "tokens": [
     "--border",
@@ -42,7 +43,8 @@
     "--space-2",
     "--space-3",
     "--card",
-    "--space-6"
+    "--space-6",
+    "--opacity-disabled"
   ],
   "a11y": {
     "role": "list",
@@ -108,6 +110,12 @@
       "type": "string",
       "default": "—",
       "description": "Makes the step a link (in the bar, each part leads to its step)."
+    },
+    {
+      "name": "items[].disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "A step that cannot be opened yet: dimmed, with the not-allowed cursor, and a click does nothing. A step with onPress or href becomes a <button aria-disabled> (a disabled link does not exist in HTML) and stays in the Tab order. The same name on native."
     },
     {
       "name": "label",

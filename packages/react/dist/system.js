@@ -22,8 +22,9 @@ import { cx, StringsContext, SpriteContext, PortalContext, ThemeContext, Density
 // Sem ela nada muda: o Base UI monta no `document.body`, que é o que permite empilhar e
 // posicionar sem herdar `overflow` nem `transform`. Com ela, o consumidor aponta para um nó
 // dentro do landmark dele e o conteúdo do popup deixa de ficar fora de qualquer marco.
-export function AureaProvider({ children, strings, direction = "ltr", spriteUrl = defaultSpriteUrl, portalContainer, theme, defaultTheme, onThemeChange, onThemePreferenceChange, density, defaultDensity, onDensityChange, toastPlacement = "bottom" }) {
+export function AureaProvider({ children, strings, direction = "ltr", spriteUrl = defaultSpriteUrl, portalContainer, theme, defaultTheme, onThemeChange, onThemePreferenceChange, density, defaultDensity, onDensityChange, toastPlacement = "bottom", brand }) {
     const value = React.useMemo(() => strings ? { ...defaultStrings, ...strings } : defaultStrings, [strings]);
+    useMarcaDoDocumento(brand);
     // "SYSTEM" (15/10/2026, a chave de três posições da referência): a PREFERÊNCIA pode ser `"system"`, e aí o tema na
     // tela é o do sistema (`prefers-color-scheme`), e muda junto com ele. O documento recebe sempre o tema RESOLVIDO —
     // o CSS só conhece `dark` e `light`. Sem preferência, o provider continua adotando o que o documento trouxer.
@@ -68,6 +69,22 @@ export function AureaProvider({ children, strings, direction = "ltr", spriteUrl 
     // dentro não vale).
     const miolo = _jsxs(BaseTooltip.Provider, { children: [children, deFora && _jsx(AureaToastViewport, { placement: toastPlacement }), deFora && _jsx(BaseToast.Provider, { toastManager: avisosAncorados, children: _jsx(AvisosAncorados, {}) })] });
     return _jsx(DentroDoProviderContext.Provider, { value: true, children: _jsx(StringsContext.Provider, { value: value, children: _jsx(SpriteContext.Provider, { value: spriteUrl, children: _jsx(PortalContext.Provider, { value: portalContainer, children: _jsx(ThemeContext.Provider, { value: tema, children: _jsx(DensityContext.Provider, { value: dens, children: _jsx(DirectionProvider, { direction: direction, children: deFora ? _jsx(BaseToast.Provider, { timeout: TEMPO_DO_AVISO, children: miolo }) : miolo }) }) }) }) }) }) });
+}
+// A MARCA NO DOCUMENTO (o AUD-1, grupo 2): com `brand`, o `<html>` recebe o `data-brand`; ao trocar ou sair, volta o que o
+// documento tinha antes (o `data-brand` escrito à mão, ou nenhum). Sem `brand`, nada se toca. Efeito, e não leitura no
+// desenho: no servidor não existe `document` (a regra do `useEixoDoDocumento`, logo abaixo).
+function useMarcaDoDocumento(brand) {
+    React.useEffect(() => {
+        if (brand === undefined)
+            return;
+        const raiz = document.documentElement;
+        const antes = raiz.getAttribute("data-brand");
+        raiz.setAttribute("data-brand", brand);
+        return () => { if (antes == null)
+            raiz.removeAttribute("data-brand");
+        else
+            raiz.setAttribute("data-brand", antes); };
+    }, [brand]);
 }
 // O esquema do sistema, para a preferência `"system"`. Sem `matchMedia` (servidor, jsdom), claro.
 const ESQUEMA_ESCURO = "(prefers-color-scheme: dark)";

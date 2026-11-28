@@ -1,7 +1,8 @@
 import React, { type ReactNode } from "react";
 import { type Responsive } from "./pure.js";
 import { type AureaStrings, type AureaTheme, type AureaThemePreference, type AureaDensity } from "./internal.js";
-export declare function AureaProvider({ children, strings, direction, spriteUrl, portalContainer, theme, defaultTheme, onThemeChange, onThemePreferenceChange, density, defaultDensity, onDensityChange, toastPlacement }: {
+import type { AureaBrand } from "./pure.js";
+export declare function AureaProvider({ children, strings, direction, spriteUrl, portalContainer, theme, defaultTheme, onThemeChange, onThemePreferenceChange, density, defaultDensity, onDensityChange, toastPlacement, brand }: {
     children: ReactNode;
     strings?: Partial<AureaStrings>;
     direction?: "ltr" | "rtl";
@@ -15,6 +16,14 @@ export declare function AureaProvider({ children, strings, direction, spriteUrl,
     defaultDensity?: AureaDensity;
     onDensityChange?: (density: AureaDensity) => void;
     toastPlacement?: ToastPlacement;
+    /**
+     * A marca (o AUD-1, grupo 2 — 27/11/2026, o Victor: *"Aprovo as quatro"*): `"ember"` ou uma das 11 da paleta da 1.0. O
+     * mesmo nome e os mesmos valores do `brand` do `AureaProvider` do nativo. O provedor escreve o `data-brand` no `<html>`;
+     * ausente, ele não toca no documento — e o `data-brand` escrito à mão continua valendo, como sempre. A marca muda só cor.
+     *
+     *     <AureaProvider brand="cobalt">
+     */
+    brand?: AureaBrand;
 }): React.JSX.Element;
 export type AureaToastType = "info" | "success" | "warning" | "danger";
 export declare const useToast: () => import("@base-ui/react").UseToastManagerReturnValue<any>;

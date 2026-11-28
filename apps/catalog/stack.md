@@ -59,11 +59,106 @@ Where each item sits across the column. stretch, the default, makes every item a
 </Stack>
 ```
 
+### Justify
+
+Where the column puts the height left over: start keeps the items at the top (the default), center and end move them, between spreads them — the title at the top, the button at the bottom. It only shows when the stack is taller than its content.
+
+```tsx
+<Card variant="inset">
+  <Stack justify="start" style={{blockSize: "12rem"}}>
+    <strong>Invite people</strong>
+    <Button>Send</Button>
+  </Stack>
+</Card>
+<Card variant="inset">
+  <Stack justify="center" style={{blockSize: "12rem"}}>
+    <strong>Invite people</strong>
+    <Button>Send</Button>
+  </Stack>
+</Card>
+<Card variant="inset">
+  <Stack justify="end" style={{blockSize: "12rem"}}>
+    <strong>Invite people</strong>
+    <Button>Send</Button>
+  </Stack>
+</Card>
+<Card variant="inset">
+  <Stack justify="between" style={{blockSize: "12rem"}}>
+    <strong>Invite people</strong>
+    <Button>Send</Button>
+  </Stack>
+</Card>
+```
+
+### Gap from the spacing scale
+
+Besides tight, normal and loose, gap takes any step of the spacing scale that already exists — "05" is --space-05 (2), "1" is --space-1 (4), up to "24" (96). No new measure: the name of the step is the name of the token. The same on Cluster and Grid.
+
+```tsx
+<Stack gap="05">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="1">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="2">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="3">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="4">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="5">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="6">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="7">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="8">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="10">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="12">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="16">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="20">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+<Stack gap="24">
+  <Card>First</Card>
+  <Card>Second</Card>
+</Stack>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` | `ReactNode` | — | Vertical flow: a column with --space-4 between items. The gap has three steps and no others — a layout primitive that takes any spacing is how a system stops having spacing. |
-| `gap` | `"tight" \| "normal" \| "loose"` | "normal" | Three steps and no others: tight is --space-2, normal is --space-4, loose is --space-6. The old rule still holds against ANY spacing; these two extra steps exist for the two measured cases — a note under its value, and a grid of filters. |
+| `children` | `ReactNode` | — | Vertical flow: a column with --space-4 between items. gap changes the space, by name or by a step of the spacing scale. |
+| `gap` | `"tight" \| "normal" \| "loose" \| "05" \| "1" \| "2" \| "3" \| "4" \| "5" \| "6" \| "7" \| "8" \| "10" \| "12" \| "16" \| "20" \| "24"` | "normal" | tight is --space-2, normal is --space-4, loose is --space-6. Since the AUD-1 audit (27/11/2026) gap also takes any step of the spacing scale that already exists, from "05" (--space-05, 2) to "24" (--space-24, 96) — the name of the step is the name of the token, so no new measure enters. |
 | `align` | `"start" \| "center" \| "end" \| "stretch"` | "stretch" | The cross axis. The default stretches children to the column width, as always; `start` keeps each child at its own width. |
+| `justify` | `"start" \| "center" \| "end" \| "between"` | "start" | The main axis: where the column puts the height left over — at the top (start), in the middle, at the bottom, or between the items. It only shows when the stack is taller than its content. The same names as Cluster's justify. |
 | `className` | `string` | — | For alignment or width that this one job needs. Every other div attribute passes through. |

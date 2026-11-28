@@ -21,7 +21,7 @@ function Andando() {
 export default {
   install: 'import {Stepper} from "@aurea-uds/native";',
   api: {
-    items: "One entry per step: {label, state?, optional?, onPress?}. state is default, active, done or error; the number comes from the position. With onPress the step is a button.",
+    items: "One entry per step: {label, state?, optional?, onPress?, disabled?}. state is default, active, done or error; the number comes from the position. With onPress the step is a button; disabled dims it and the tap does nothing.",
     label: "Accessible name of the whole list. Without it, the provider's stepperLabel sentence.",
     doneIcon: "The glyph of a done step, check by default. Register it, or pass false to show the number.",
     errorIcon: "The glyph of a step with an error, x-circle by default. Register it, or pass false to show the number.",
@@ -67,6 +67,19 @@ export default {
   <Button tone="brand" disabled={current === steps.length - 1} onPress={() => setCurrent(n => n + 1)}>Next</Button>
 </Cluster>`,
       render: () => h("div", {style: largo}, h(Andando)),
+    },
+    {
+      title: "Disabled step",
+      description: "disabled dims a step and the tap does nothing; the screen reader still reaches it and hears it as unavailable, like the disabled tab and the unavailable row of NavList.",
+      code: `<Stepper label="Publishing" items={[
+  {label: "Configure", state: "done", onPress: () => go(0)},
+  {label: "Permissions", state: "active", onPress: () => go(1)},
+  {label: "Review", onPress: () => go(2)},
+  {label: "Publish", onPress: () => go(3), disabled: true},
+]} />`,
+      render: () => h("div", {style: largo}, h(Stepper, {label: "Publishing", items: [
+        {label: "Configure", state: "done", onPress: () => {}}, {label: "Permissions", state: "active", onPress: () => {}},
+        {label: "Review", onPress: () => {}}, {label: "Publish", onPress: () => {}, disabled: true}]})),
     },
     {
       title: "Glyphs and notes",

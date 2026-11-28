@@ -8,6 +8,7 @@ import {Tooltip as BaseTooltip} from "@base-ui/react/tooltip";
 import {DirectionProvider} from "@base-ui/react/direction-provider";
 import {peleDoEixo, proprio, type Responsive} from "./pure.js";
 import {cx, StringsContext, SpriteContext, PortalContext, ThemeContext, DensityContext, DentroDoProviderContext, avisosAncorados, usePortalContainer, defaultStrings, defaultSpriteUrl, useSpriteUrl, useAureaStrings, type AureaStrings, type AureaTheme, type AureaThemePreference, type AureaDensity} from "./internal.js";
+import type {AureaBrand} from "./pure.js";
 
 // `theme` e `density` seguem a convenção controlado/não-controlado do resto da biblioteca
 // (`Toggle`, `ToggleGroup`): passe `theme` para mandar, `defaultTheme` para semear, e ouça por
@@ -23,8 +24,17 @@ import {cx, StringsContext, SpriteContext, PortalContext, ThemeContext, DensityC
 // posicionar sem herdar `overflow` nem `transform`. Com ela, o consumidor aponta para um nó
 // dentro do landmark dele e o conteúdo do popup deixa de ficar fora de qualquer marco.
 export function AureaProvider({children,strings,direction="ltr",spriteUrl=defaultSpriteUrl,portalContainer,
-  theme,defaultTheme,onThemeChange,onThemePreferenceChange,density,defaultDensity,onDensityChange,toastPlacement="bottom"}:{children:ReactNode;strings?:Partial<AureaStrings>;direction?:"ltr"|"rtl";spriteUrl?:string;portalContainer?:HTMLElement|null;theme?:AureaThemePreference;defaultTheme?:AureaThemePreference;onThemeChange?:(theme:AureaTheme)=>void;onThemePreferenceChange?:(preference:AureaThemePreference)=>void;density?:AureaDensity;defaultDensity?:AureaDensity;onDensityChange?:(density:AureaDensity)=>void;toastPlacement?:ToastPlacement}){
+  theme,defaultTheme,onThemeChange,onThemePreferenceChange,density,defaultDensity,onDensityChange,toastPlacement="bottom",brand}:{children:ReactNode;strings?:Partial<AureaStrings>;direction?:"ltr"|"rtl";spriteUrl?:string;portalContainer?:HTMLElement|null;theme?:AureaThemePreference;defaultTheme?:AureaThemePreference;onThemeChange?:(theme:AureaTheme)=>void;onThemePreferenceChange?:(preference:AureaThemePreference)=>void;density?:AureaDensity;defaultDensity?:AureaDensity;onDensityChange?:(density:AureaDensity)=>void;toastPlacement?:ToastPlacement;
+  /**
+   * A marca (o AUD-1, grupo 2 — 27/11/2026, o Victor: *"Aprovo as quatro"*): `"ember"` ou uma das 11 da paleta da 1.0. O
+   * mesmo nome e os mesmos valores do `brand` do `AureaProvider` do nativo. O provedor escreve o `data-brand` no `<html>`;
+   * ausente, ele não toca no documento — e o `data-brand` escrito à mão continua valendo, como sempre. A marca muda só cor.
+   *
+   *     <AureaProvider brand="cobalt">
+   */
+  brand?:AureaBrand}){
   const value=React.useMemo(()=>strings?{...defaultStrings,...strings}:defaultStrings,[strings]);
+  useMarcaDoDocumento(brand);
   // "SYSTEM" (15/10/2026, a chave de três posições da referência): a PREFERÊNCIA pode ser `"system"`, e aí o tema na
   // tela é o do sistema (`prefers-color-scheme`), e muda junto com ele. O documento recebe sempre o tema RESOLVIDO —
   // o CSS só conhece `dark` e `light`. Sem preferência, o provider continua adotando o que o documento trouxer.
@@ -68,6 +78,19 @@ export function AureaProvider({children,strings,direction="ltr",spriteUrl=defaul
   // dentro não vale).
   const miolo=<BaseTooltip.Provider>{children}{deFora&&<AureaToastViewport placement={toastPlacement}/>}{deFora&&<BaseToast.Provider toastManager={avisosAncorados}><AvisosAncorados/></BaseToast.Provider>}</BaseTooltip.Provider>;
   return <DentroDoProviderContext.Provider value={true}><StringsContext.Provider value={value}><SpriteContext.Provider value={spriteUrl}><PortalContext.Provider value={portalContainer}><ThemeContext.Provider value={tema}><DensityContext.Provider value={dens}><DirectionProvider direction={direction}>{deFora?<BaseToast.Provider timeout={TEMPO_DO_AVISO}>{miolo}</BaseToast.Provider>:miolo}</DirectionProvider></DensityContext.Provider></ThemeContext.Provider></PortalContext.Provider></SpriteContext.Provider></StringsContext.Provider></DentroDoProviderContext.Provider>;
+}
+
+// A MARCA NO DOCUMENTO (o AUD-1, grupo 2): com `brand`, o `<html>` recebe o `data-brand`; ao trocar ou sair, volta o que o
+// documento tinha antes (o `data-brand` escrito à mão, ou nenhum). Sem `brand`, nada se toca. Efeito, e não leitura no
+// desenho: no servidor não existe `document` (a regra do `useEixoDoDocumento`, logo abaixo).
+function useMarcaDoDocumento(brand:AureaBrand|undefined){
+  React.useEffect(()=>{
+    if(brand===undefined)return;
+    const raiz=document.documentElement;
+    const antes=raiz.getAttribute("data-brand");
+    raiz.setAttribute("data-brand",brand);
+    return ()=>{if(antes==null)raiz.removeAttribute("data-brand");else raiz.setAttribute("data-brand",antes)};
+  },[brand]);
 }
 
 // O esquema do sistema, para a preferência `"system"`. Sem `matchMedia` (servidor, jsdom), claro.

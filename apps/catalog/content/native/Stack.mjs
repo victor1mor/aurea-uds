@@ -11,6 +11,7 @@ export default {
   api: {
     children: "The items, in a column with 16 between them. There is no spacing prop, on purpose: a layout primitive that takes any gap is how a system stops having spacing.",
     align: "The cross axis. stretch (the default) gives every child the column's width; start, center and end keep each child at its own width — a button as wide as its text.",
+    justify: "The main axis: where the column puts the height left over — start (the default), center, end, or between the items. It only shows when the column is taller than its content. The same names as on Cluster and on the web.",
   },
   examples: [
     {
@@ -29,5 +30,13 @@ export default {
       codigo: v => `<Stack align="${v}">\n  <Button>Save</Button>\n  <Button appearance="outline">Cancel</Button>\n</Stack>`,
       peca: v => h(Card, {variant: "inset"}, h(Stack, {align: v},
         h(Button, null, "Save"), h(Button, {appearance: "outline"}, "Cancel")))}),
+    cada({titulo: "Justify", descricao: "In a column taller than its content: start keeps the items at the top (the default), center and end move them, between spreads them — the title at the top, the button at the bottom.",
+      valores: ["start", "center", "end", "between"], estilo: grade,
+      codigo: v => `<Stack justify="${v}" style={{height: 200}}>
+  <Text weight={600}>Invite people</Text>
+  <Button>Send</Button>
+</Stack>`,
+      peca: v => h(Card, {variant: "inset"}, h(Stack, {justify: v, style: {height: 200}},
+        h(Text, {weight: 600}, "Invite people"), h(Button, null, "Send")))}),
   ],
 };

@@ -453,5 +453,9 @@ export declare function BlockEditor({ blocks, onReorder, onRemove, label, classN
 export interface PasswordFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "type">, RefAttributes<HTMLInputElement> {
     size?: Responsive<FieldSize>;
     defaultVisible?: boolean;
+    /** Controlado: a senha à vista (`true`) ou escondida. Quando presente, manda, e o olho só chama `onVisibleChange`. */
+    visible?: boolean;
+    /** Chamado com o novo valor quando a pessoa toca no olho — nos dois modos. */
+    onVisibleChange?: (visible: boolean) => void;
 }
-export declare function PasswordField({ className, size, defaultVisible, id, ...props }: PasswordFieldProps): React.JSX.Element;
+export declare function PasswordField({ className, size, defaultVisible, visible, onVisibleChange, id, ...props }: PasswordFieldProps): React.JSX.Element;

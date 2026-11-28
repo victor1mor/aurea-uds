@@ -33,7 +33,7 @@ export interface InvocationStep {
     id: string;
     label: string;
     detail?: string;
-    state?: "running" | "done" | "error";
+    state?: "pending" | "running" | "done" | "error";
     content?: ReactNode;
 }
 export declare function InvocationPanel({ title, input, steps, output, running, className, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
