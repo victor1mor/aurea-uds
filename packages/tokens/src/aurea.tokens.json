@@ -660,7 +660,8 @@
     },
     "z-drawer": {
       "$type": "number",
-      "$value": 60
+      "$description": "The drawer shares the dialog layer (z-modal): a drawer opened from inside a dialog, or a dialog opened from inside a drawer, stacks by the order it opened in (the portal order in the DOM). Below the dialog layer, a drawer opened from a dialog stayed hidden behind it.",
+      "$value": 80
     },
     "z-modal": {
       "$type": "number",
