@@ -483,7 +483,7 @@ como deveria funcionar"*.
 
 **O lote 121: as lacunas do nativo que são defeito pela regra do projeto**, aprovado pelo Victor na bancada funcional
 (28/11/2026, *"Aprovado"*): hoje e a proposta lado a lado, a peça de verdade dos dois lados, na Gold e na Ember, nos dois
-temas. Só o nativo; a web não muda.
+temas. Só o nativo; a web não muda. **Leva a 0.86.0 junto** (decisão do Victor, 28/11/2026: ela não sai sozinha).
 
 Os cinco itens da linha "Lacunas do nativo" foram conferidos no código antes: a folha e o teclado saíram na 0.84.0; o
 `Select` só em folha é jeito a mais (depois da 1.0); o peso da fonte fechou em 24/11; a caixa recebe o erro desde a
