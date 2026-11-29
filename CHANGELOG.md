@@ -479,6 +479,36 @@ como deveria funcionar"*.
 
 ---
 
+## [0.87.0] — 2026-11-28
+
+**O lote 121: as lacunas do nativo que são defeito pela regra do projeto**, aprovado pelo Victor na bancada funcional
+(28/11/2026, *"Aprovado"*): hoje e a proposta lado a lado, a peça de verdade dos dois lados, na Gold e na Ember, nos dois
+temas. Só o nativo; a web não muda.
+
+Os cinco itens da linha "Lacunas do nativo" foram conferidos no código antes: a folha e o teclado saíram na 0.84.0; o
+`Select` só em folha é jeito a mais (depois da 1.0); o peso da fonte fechou em 24/11; a caixa recebe o erro desde a
+0.66.0, e a chave fica sem ele (ADR-0094). A borda que soma 1 é igual na web (o campo dá 13 nos dois, o menu 21) e vira
+um lote próprio, web e nativo juntos.
+
+### Consertado
+
+- **As abas do `Tabs` (a cápsula) têm 44 de toque** (nativo): o toque era só a cápsula, com 36, e a fila tinha 44 — o
+  recheio de 4 em cima e embaixo era do trilho, fora da aba. Agora o recheio fica dentro do que se toca, e a cápsula
+  pintada é um `View` de dentro: o desenho é o mesmo, e o dedo e o leitor de tela ganham a altura inteira. Não é
+  `hitSlop` (o TalkBack não o enxerga). O indicador que desliza desconta o recheio (`useFilaQueDesliza(ativo,
+  recuoVertical)`, interno); no alto contraste do Windows, o destaque vai na cápsula. As `Tabs` `secondary` não mudam.
+- **A bolinha do `Switch` anda no tempo e na curva dos tokens** (nativo): era `duration: 160` escrito à mão, com a curva
+  padrão do `Animated`; agora `durationBase` (180) e `easeStandard`, os mesmos da chave da web.
+
+### Mudado
+
+- **Doze números escritos à mão no nativo viraram o token de mesmo valor** — nada muda na tela: o recheio e o título da
+  janela (20, 16, 16), a alça da folha de baixo e da busca (40 × 4, o canto 999), o lugar do ícone da barra de baixo
+  (32 × 32), o ponto de estado (8 × 8), o vão do rótulo do campo (12) e a altura da barra de progresso (8).
+
+Prova: `tests/unit/native-lote-121.test.tsx`, reprovada com o código de antes (3 de 4; a quarta é a secundária, que não
+muda). O `native-aba-escolhida.test.tsx` passou a ler o amarelo na cápsula de dentro.
+
 ## [0.85.0] — 2026-11-28
 
 **O lote 119: os nove itens da AUD-1 que o Victor aprovou em 27/11/2026**, olhando as bancadas dos grupos 2 a 7 (*"Aprovo

@@ -159,7 +159,7 @@ const folha = criarFolha((t) => ({
     // Victor viu o contador cobrir o nome em 17/08/2026, e a pesquisa (uma referência de mercado e os
     // guias de barra de abas do iOS) diz o mesmo: canto superior do ÍCONE, nunca sobre o texto.
     marca: { position: "relative", alignItems: "center", justifyContent: "center",
-        width: 32, height: 32, ...canto(t.size.radiusControl) },
+        width: t.size.space8, height: t.size.space8, ...canto(t.size.radiusControl) },
     // A BARRA NA MESMA ALTURA EM TODOS OS FORMATOS (27/10/2026, o Victor: *"B: o círculo e a cápsula com 28, e todas as
     // barras na altura de 54"* — ADR-0084): o círculo tinha 32 em volta do ícone de 24, e a barra ficava mais alta. Agora tem
     // 28 (`iconLg` + `space1`) e passa 2 por fora da caixa em cima e embaixo (a margem negativa), como na web.
@@ -253,8 +253,11 @@ const folha = criarFolha((t) => ({
     // componente. É o mesmo 4 do `.tabs` da web desta versão. O vão entre as abas é 4, o dela.
     // A altura sai da aba (6 + a linha de 24 + 6 = 36) mais o trilho: 44. A altura mínima de controle
     // (`controlHMd`) saiu, como na referência.
+    // O LOTE 121 (o toque de 44): o recheio de cima e de baixo do trilho (`space1`) passou para DENTRO da aba que se toca
+    // (`toqueDaAba`, abaixo). O desenho não muda — a fila continua com 4 + 36 + 4 = 44 —, e o dedo e o leitor de tela
+    // passam a ter os 44 inteiros, em vez dos 36 da cápsula. Não é `hitSlop`: o TalkBack não o enxerga (`actions.tsx`).
     abas: {
-        flexDirection: "row", gap: t.size.space1, padding: t.size.space1,
+        flexDirection: "row", gap: t.size.space1, paddingHorizontal: t.size.space1,
         ...canto(t.size.radiusControl),
         backgroundColor: t.color.muted,
     },
@@ -265,6 +268,8 @@ const folha = criarFolha((t) => ({
     // ⚠ O nome é `abaDeTab` porque `aba` JÁ EXISTE neste arquivo — é o item do `BottomNav`
     // (linha 78), que tem `flex: 1` e cresce. Reusar o nome teria sobrescrito um dos dois em
     // silêncio, e o `tsc` só pegou porque são chaves do mesmo objeto.
+    // O que se toca: a cápsula com o recheio do trilho em cima e embaixo, transparente (o lote 121).
+    toqueDaAba: { paddingVertical: t.size.space1, justifyContent: "center" },
     abaDeTab: {
         flexDirection: "row", alignItems: "center", justifyContent: "center",
         gap: t.size.space1 + t.size.space05,
@@ -732,19 +737,22 @@ export function Tabs({ tabs, value, onChange, label, justify, variant = "primary
     const secundaria = variant === "secondary";
     const comFio = secundaria;
     // S-04 (05/11/2026): a aba escolhida DESLIZA (`deslize.tsx`) — a cápsula amarela, e na secundária o fio de baixo.
-    const fila = useFilaQueDesliza(value);
+    // Na cápsula, o item que se toca tem o recheio do trilho em cima e embaixo; o indicador o desconta (o lote 121).
+    const fila = useFilaQueDesliza(value, secundaria ? 0 : t.size.space1);
+    // Na cápsula, o que se pinta é um `View` dentro do que se toca (o lote 121), e o destaque do alto contraste vai nele; na
+    // secundária, o próprio item, como antes.
+    const embrulharNaCapsula = (conteudo, ativa) => secundaria ? conteudo.props.children : (_jsx(View, { ...marcaHC(ativa ? "escolhida" : "desligada"), style: [s.abaDeTab, ativa && !fila.pronto && s.abaDeTabAtiva], children: conteudo }));
     return (_jsxs(View, { style: style, ...rest, children: [_jsx(FilaRolante, { justify: justify, fill: secundaria || undefined, style: comFio ? s.filaSecundariaComFio : undefined, marca: comFio ? { dataSet: { aureaLine: "tabs" } } : undefined, children: _jsxs(View, { accessibilityRole: "tablist", accessibilityLabel: label ?? strings.tabsLabel, style: secundaria ? [s.abasSecundarias, { flexGrow: 1 }, comFio && s.abasSecundariasSemBorda] : s.abas, children: [_jsx(IndicadorQueDesliza, { alvo: fila.alvo, aoFicarPronto: fila.aoFicarPronto, style: secundaria ? undefined : [canto(t.size.radiusControl), s.abaDeTabAtiva], children: secundaria ? _jsx(View, { style: s.fioDaAba }) : null }), tabs.map((it) => {
                             const ativa = it.id === value;
-                            return (_jsxs(Pressable, { ...marcaHC(ativa ? "escolhida" : "desligada"), onLayout: fila.medir(it.id), onPress: it.disabled ? undefined : () => onChange?.(it.id), disabled: it.disabled, accessibilityRole: "tab", ...estadoAcessivel({ selected: ativa, disabled: !!it.disabled }), accessibilityLabel: typeof it.label === "string" ? it.label : undefined, style: [
-                                    secundaria ? s.abaSecundaria : s.abaDeTab,
-                                    ativa && !secundaria && !fila.pronto && s.abaDeTabAtiva,
+                            return (_jsxs(Pressable, { ...(secundaria ? marcaHC(ativa ? "escolhida" : "desligada") : null), onLayout: fila.medir(it.id), onPress: it.disabled ? undefined : () => onChange?.(it.id), disabled: it.disabled, accessibilityRole: "tab", ...estadoAcessivel({ selected: ativa, disabled: !!it.disabled }), accessibilityLabel: typeof it.label === "string" ? it.label : undefined, style: [
+                                    secundaria ? s.abaSecundaria : s.toqueDaAba,
                                     it.disabled && { opacity: t.size.opacityDisabled },
-                                ], children: [typeof it.label === "string"
-                                        ? _jsx(Text, { size: "sm", weight: secundaria ? (ativa ? 600 : 400) : 500, 
-                                            // Na cápsula escolhida (amarela, 24/10/2026), o nome vai na tinta do botão; na secundária, a
-                                            // cor do texto de sempre, sobre o fio amarelo.
-                                            style: { color: !ativa ? t.color.mutedForeground
-                                                    : secundaria ? t.color.foreground : t.color.primaryForeground }, children: it.label })
-                                        : it.label, ativa && secundaria && !fila.pronto && _jsx(View, { style: s.fioDaAba })] }, it.id));
+                                ], children: [embrulharNaCapsula(_jsx(_Fragment, { children: typeof it.label === "string"
+                                            ? _jsx(Text, { size: "sm", weight: secundaria ? (ativa ? 600 : 400) : 500, 
+                                                // Na cápsula escolhida (amarela, 24/10/2026), o nome vai na tinta do botão; na secundária, a
+                                                // cor do texto de sempre, sobre o fio amarelo.
+                                                style: { color: !ativa ? t.color.mutedForeground
+                                                        : secundaria ? t.color.foreground : t.color.primaryForeground }, children: it.label })
+                                            : it.label }), ativa), ativa && secundaria && !fila.pronto && _jsx(View, { style: s.fioDaAba })] }, it.id));
                         })] }) }), aberta && panel === "plain" ? (_jsx(View, { accessibilityLabel: typeof aberta.label === "string" ? aberta.label : undefined, style: s.painel, children: aberta.content })) : aberta ? (_jsx(Card, { variant: "inset", accessibilityLabel: typeof aberta.label === "string" ? aberta.label : undefined, style: s.painel, children: aberta.content })) : null] }));
 }

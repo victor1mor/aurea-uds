@@ -40,7 +40,7 @@ const folha = criarFolha((t) => ({
     // ele faria o nativo e a web desenharem cantos diferentes para a mesma peça.
     esqueleto: { ...canto(7), backgroundColor: t.color.surface3 },
     // ── Progress ───────────────────────────────────────────────────────────────────────────────
-    trilho: { height: 8, ...canto(t.size.radiusFull), backgroundColor: t.color.surface3, overflow: "hidden" },
+    trilho: { height: t.size.space2, ...canto(t.size.radiusFull), backgroundColor: t.color.surface3, overflow: "hidden" },
     preenchimento: { height: "100%", ...canto(t.size.radiusFull), backgroundColor: t.color.primary },
     // AN-07: a caixa com o texto de apoio em cima — a grade da referência, o vão `space1` até o trilho, a saída
     // à direita em algarismos de largura igual.

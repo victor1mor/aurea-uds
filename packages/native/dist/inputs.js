@@ -43,7 +43,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 // nativo da referência: `touchControlH*`, 40 · 48 · 56 no confortável. As medidas de cada peça
 // estão ao lado dela. O `SegmentedControl` fica na escala da web — não é desta frente.
 import * as React from "react";
-import { Animated, KeyboardAvoidingView as KeyboardAvoidingViewRN, Modal, Platform, Pressable, ScrollView, TextInput, View, } from "react-native";
+import { Animated, Easing, KeyboardAvoidingView as KeyboardAvoidingViewRN, Modal, Platform, Pressable, ScrollView, TextInput, View, } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro } from "./estilos.js";
 import { useNaSuperficie } from "./superficie.js";
@@ -72,7 +72,7 @@ export const respiroDoTamanho = (t, s) => s === "lg" ? t.size.space4 : t.size.sp
 export const respiroDoGatilho = (t, s) => s === "sm" ? respiroDoTamanho(t, s) : t.size.space4;
 const folha = criarFolha((t) => ({
     campo: { gap: 7 },
-    rotulo: { flexDirection: "row", justifyContent: "space-between", gap: 12 },
+    rotulo: { flexDirection: "row", justifyContent: "space-between", gap: t.size.space3 },
     caixa: {
         width: "100%", minWidth: 0,
         borderWidth: t.size.borderWidth, borderColor: "transparent",
@@ -573,10 +573,13 @@ export function Switch({ label, description, checked, onChange, onCheckedChange,
         }
         if (reduzir === null)
             return;
-        const a = Animated.timing(pos, { toValue: destino, duration: 160, useNativeDriver: driverNativo() });
+        // O lote 121: o tempo e a curva dos tokens, os mesmos da bolinha da web (`.switch-track:after`, `--duration-base` e
+        // `--ease-standard`). Era `duration: 160` escrito à mão, com a curva padrão do `Animated`.
+        const a = Animated.timing(pos, { toValue: destino, duration: t.size.durationBase,
+            easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo() });
         a.start();
         return () => a.stop();
-    }, [checked, pos, reduzir]);
+    }, [checked, pos, reduzir, t.size.durationBase, t.easing.easeStandard]);
     return (_jsxs(Pressable, { testID: testID, onPress: inativo ? undefined : () => { onCheckedChange?.(!checked); onChange?.(!checked); }, disabled: inativo, accessibilityRole: "switch", ...estadoAcessivel({ checked: !!checked, disabled: !!inativo }), 
         // O `accessibilityLabel` de fora vence o `label` escrito — ver a prop, em `ControleProps`.
         accessibilityLabel: accessibilityLabel ?? (typeof label === "string" ? label : campo?.label), 

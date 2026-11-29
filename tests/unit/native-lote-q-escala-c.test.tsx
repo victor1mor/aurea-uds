@@ -110,14 +110,21 @@ describe("Tabs · a lista com cápsula da referência", () => {
   const ABAS = [{id: "a", label: "Resumo", content: null}, {id: "b", label: "Detalhes", content: null}];
   const lista = () => plano(__instancias("View").find((p) => p.accessibilityRole === "tablist")!.style);
   const abas = () => __instancias("Pressable").filter((p) => p.accessibilityRole === "tab").map((p) => plano(p.style));
+  // O lote 121 (28/11/2026): na cápsula, a aba que se TOCA leva os 4 de cima e de baixo do trilho (44 de toque), e a
+  // cápsula PINTADA é um `View` de dentro, com as medidas de sempre.
+  const capsulas = () => __instancias("View").map((p) => plano(p.style))
+    .filter((e) => e.flexDirection === "row" && e.paddingHorizontal === t.size.space3 && e.borderRadius === t.size.radiusControl);
   it("o trilho: 4 de recheio (a referência usa 3; o token mais perto é o space1) e 4 de vão (eram 3 e 3)", () => {
     montar(<Tabs tabs={ABAS} value="a" />);
-    expect([lista().padding, lista().gap]).toEqual([t.size.space1, t.size.space1]);
+    // Dos lados, o trilho; em cima e embaixo, os 4 moram na aba que se toca (lote 121).
+    expect([lista().paddingHorizontal, lista().gap]).toEqual([t.size.space1, t.size.space1]);
+    for (const e of abas()) expect(e.paddingVertical).toBe(t.size.space1);
     expect(t.size.space1).toBe(4);
   });
   it("a aba: 12 dos lados, 6 em cima e embaixo, 6 de vão (era 14 dos lados, sem recheio vertical)", () => {
     montar(<Tabs tabs={ABAS} value="a" />);
-    for (const e of abas()) {
+    expect(capsulas()).toHaveLength(ABAS.length);
+    for (const e of capsulas()) {
       expect([e.paddingHorizontal, e.paddingVertical, e.gap, e.flexDirection])
         .toEqual([t.size.space3, t.size.space1 + t.size.space05, t.size.space1 + t.size.space05, "row"]);
     }
@@ -128,12 +135,14 @@ describe("Tabs · a lista com cápsula da referência", () => {
     expect([texto("Resumo").e.fontSize, texto("Resumo").e.fontFamily]).toEqual([16, "Ui500"]);
     expect([texto("Detalhes").e.fontSize, texto("Detalhes").e.fontFamily]).toEqual([16, "Ui500"]);
   });
-  it("a aba tem 36 de altura (6 + a linha de 24 + 6), e o trilho, 44", () => {
+  it("a cápsula tem 36 de altura (6 + a linha de 24 + 6), e a aba que se toca e o trilho, 44", () => {
     montar(<Tabs tabs={ABAS} value="a" />);
-    const e = abas()[0]!;
+    const e = capsulas()[0]!;
     const altura = 2 * (e.paddingVertical as number) + (texto("Resumo").e.lineHeight as number);
     expect(altura).toBe(36);
-    expect(altura + 2 * (lista().padding as number)).toBe(44);
+    const toque = altura + 2 * (abas()[0]!.paddingVertical as number);
+    expect(toque, "o toque da aba (lote 121)").toBe(44);
+    expect(toque + 2 * ((lista().paddingVertical as number | undefined) ?? 0), "o trilho não soma mais nada").toBe(44);
   });
   it("a secundária NÃO muda: rótulo 600/400, 12 dos lados e 6 em cima e embaixo", () => {
     montar(<Tabs tabs={ABAS} value="a" variant="secondary" />);

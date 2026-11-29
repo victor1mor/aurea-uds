@@ -43,7 +43,7 @@
 // estão ao lado dela. O `SegmentedControl` fica na escala da web — não é desta frente.
 import * as React from "react";
 import {
-  Animated, KeyboardAvoidingView as KeyboardAvoidingViewRN, Modal, Platform, Pressable,
+  Animated, Easing, KeyboardAvoidingView as KeyboardAvoidingViewRN, Modal, Platform, Pressable,
   ScrollView, TextInput, View,
   type KeyboardTypeOptions, type PressableProps, type StyleProp, type TextInputProps, type TextStyle,
   type ViewProps, type ViewStyle,
@@ -85,7 +85,7 @@ export const respiroDoGatilho = (t: AureaTokens, s: AureaFieldSize) =>
 
 const folha = criarFolha((t: AureaTokens) => ({
   campo: {gap: 7},
-  rotulo: {flexDirection: "row", justifyContent: "space-between", gap: 12},
+  rotulo: {flexDirection: "row", justifyContent: "space-between", gap: t.size.space3},
   caixa: {
     width: "100%", minWidth: 0,
     borderWidth: t.size.borderWidth, borderColor: "transparent",
@@ -1163,10 +1163,13 @@ export function Switch({
     const destino = checked ? 1 : 0;
     if (reduzir === true) { pos.setValue(destino); return; }
     if (reduzir === null) return;
-    const a = Animated.timing(pos, {toValue: destino, duration: 160, useNativeDriver: driverNativo()});
+    // O lote 121: o tempo e a curva dos tokens, os mesmos da bolinha da web (`.switch-track:after`, `--duration-base` e
+    // `--ease-standard`). Era `duration: 160` escrito à mão, com a curva padrão do `Animated`.
+    const a = Animated.timing(pos, {toValue: destino, duration: t.size.durationBase,
+      easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo()});
     a.start();
     return () => a.stop();
-  }, [checked, pos, reduzir]);
+  }, [checked, pos, reduzir, t.size.durationBase, t.easing.easeStandard]);
 
   return (
     <Pressable
