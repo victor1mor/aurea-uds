@@ -27,7 +27,10 @@ export const CORE = ["title", "usage", "preview", "code", "prevnext"];
 export const EXTRAS = {
   // A "Reference" virou "Styling Reference" e a "API", "API Reference" (ADR-0067); a "Features" deixou de
   // ser seção — os pontos entram como texto do Usage.
-  component: {required: ["styling"], optional: ["api", "examples", "related"]},
+  // A "Guidance" (o UDS-A5, 28/11/2026): as sete seções de orientação, numa caixa só, em toda página de peça da web;
+  // opcional aqui porque as páginas dos hooks (tipo "component" pelo nome do arquivo) não a têm. Quem cobra que toda
+  // página de peça a tem é o `tests/unit/site-orientacao.test.tsx`.
+  component: {required: ["styling"], optional: ["guidance", "api", "examples", "related"]},
   pattern: {required: [], optional: ["related"]},
   block: {required: [], optional: ["related"]},
   recipe: {required: ["composition", "capabilities", "invariants", "states"], optional: ["related"]},
@@ -47,6 +50,7 @@ export const SELECTOR = {
   related: "#related",
   prevnext: ".prevnext",
   styling: "#styling",
+  guidance: "#guidance",
   api: "#api",
   examples: "#examples",
   composition: "#composition",
@@ -67,6 +71,7 @@ export const MARKER = {
   related: 'id="related"',
   prevnext: 'class="prevnext"',
   styling: 'id="styling"',
+  guidance: 'id="guidance"',
   api: 'id="api"',
   examples: 'id="examples"',
   composition: 'id="composition"',

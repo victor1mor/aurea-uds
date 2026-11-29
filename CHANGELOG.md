@@ -17,6 +17,19 @@ em inglês e ficam como estão: são registro.
 
 ## [Unreleased]
 
+### O site: o modelo da página de peça (o lote 122, 28/11/2026)
+
+- Só o site; nenhum pacote muda. O UDS-A5 (*"Sim, os 5"*, 24/11/2026): a página de peça ganha as sete seções de
+  orientação — Anatomy, When to Use, When Not to Use, What to Use Instead, Content, Accessibility e Changes —, na ordem das
+  páginas modelo das referências, ainda SEM o texto, que entra depois da 1.0, depois do guia de escrita.
+- Até lá, as sete ficam juntas numa seção só, "02 · Guidance", logo depois do "Usage": um cartão por seção, com o que ela
+  vai trazer, e o aviso de que o texto chega depois da 1.0. Os números das seções seguintes sobem um. Escolhida pelo Victor
+  na bancada, contra a de cada seção no seu lugar, que punha quatro seções vazias antes dos exemplos (*"deixa uma caixa so
+  então"*); a página final vista funcionando, ao lado da de hoje, na Gold e na Ember, nos dois temas (*"Pode"*).
+- As páginas dos hooks e as do nativo não mudam; o texto que se copia ("Copy Markdown") não leva a seção.
+- Prova: `tests/unit/site-orientacao.test.tsx` (toda página de peça tem a seção, no lugar, com as sete na ordem),
+  reprovada com o site de antes.
+
 ### O site: a lateral (o lote 118, 27/11/2026)
 
 - Só o site; nenhum pacote muda. Cada conserto visto funcionando e aprovado pelo Victor na página de verdade.

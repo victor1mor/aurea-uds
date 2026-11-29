@@ -9875,6 +9875,12 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
   .comp-prop, .comp-chips, .comp-relacionados { grid-template-columns:minmax(0, 1fr); }
   .comp-chips dt { padding-block-start:0; } }
 
+/* 02 · Guidance (UDS-A5): as sete seções de orientação, ainda sem texto, numa caixa só — um cartão por seção. */
+.comp-guia-caixa { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:calc(var(--space-3) + var(--space-05)); margin:var(--space-5) 0 0; padding:0; list-style:none; }
+.comp-guia-item h3 { margin:0 0 var(--space-1); font-size:var(--text-base); }
+.comp-guia-item p { margin:0; font-size:var(--text-sm); line-height:var(--leading-relaxed); color:var(--muted-foreground); }
+@container g1 (max-width:39.99rem) { .comp-guia-caixa { grid-template-columns:minmax(0, 1fr); } }
+
 /* site-b/css/composition.css */
 /* COMPOSITION no desenho B (site-b/paginas/composition.mjs). */
 
