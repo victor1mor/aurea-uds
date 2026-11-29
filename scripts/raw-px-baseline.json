@@ -7,12 +7,12 @@
     "scripts/build-catalog.mjs": 0,
     "apps/catalog/content/**/*.mjs": 0,
     "core: raio cru": 3,
-    "core: tamanho de fonte cru": 5,
+    "core: tamanho de fonte cru": 1,
     "core: peso de fonte cru": 0,
     "core: entrelinha cru": 0
   },
   "_eixos_sem_catraca": {
     "z-index": "1/2/3 locais dentro de um componente sao empilhamento LOCAL, nao a escala --z-* de overlay; gatear isso confundiria os dois.",
-    "font-size 10px e 11px": "abaixo do menor degrau da escala (--text-xs = 12px). Precisa de decisao de design: criar degrau ou arredondar. Ficou na catraca (nao sobe) sem ser resolvido."
+    "font-size 10px e 11px": "abaixo do menor degrau da escala (--text-xs = 12px). Resolvido no lote 120 (28/11/2026, o D14, aprovado pelo Victor na bancada): arredondado para o --text-xs; a catraca de tamanho de fonte cru caiu de 5 para 1."
   }
 }

@@ -136,7 +136,7 @@ export const base = {
   "zBase": 0,
   "zSticky": 20,
   "zDropdown": 40,
-  "zDrawer": 60,
+  "zDrawer": 80,
   "zModal": 80,
   "zToast": 100,
   "sidebarWidth": 264,

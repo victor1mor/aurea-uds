@@ -21,7 +21,7 @@
   "colors": {
     "css:--primary*": "1119b90bb2fb317b",
     "css:--secondary*": "4338264ad91206f0",
-    "css:--card*": "4b280a29e05ad27a",
+    "css:--card*": "5f27fc6694df9192",
     "css:--fill-*": "a2658d78c94cba5c",
     "css:--foreground": "4aa3f1562d5947c4",
     "css:--muted-foreground": "9ae53f3d9891de3c",
@@ -47,8 +47,8 @@
     "css:--control-h-*": "e164de7e0b1b74be",
     "css:--touch-control-h-*": "d9503f8a8c4e4b2b",
     "css:--row-h": "79710a12ea62da2a",
-    "css:--card-pad": "fc740b0b096b684b",
-    "css:--section-gap": "85db11a2fedd634b",
+    "css:--card-pad": "60d3c2b845f595c2",
+    "css:--section-gap": "21214e6f0b80f258",
     "ts:useDensity": "6ebee4b4ef6290a1"
   },
   "design-principles": {
@@ -95,7 +95,7 @@
   },
   "theming": {
     "css:--primary*": "1119b90bb2fb317b",
-    "css:--card*": "4b280a29e05ad27a",
+    "css:--card*": "5f27fc6694df9192",
     "css:--success*": "f07ef43f82cc2564",
     "css:--fill-2-solid": "61c7a75d0c5263b7",
     "pkg:tokens": "68e6f15e59bde3d7",

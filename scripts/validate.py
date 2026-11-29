@@ -2561,6 +2561,9 @@ TRADUZ_ESTADO = {
 # Atributo que não é ESTADO de componente, e por isso não se cobra em `states`:
 NAO_E_ESTADO = {
     "theme": "é o tema do documento, não estado de componente",
+    # A densidade (o lote 120, 28/11/2026): o core lê `[data-density]` só para a regra do celular NÃO passar por cima da
+    # densidade escrita na raiz (o D1). É o outro eixo do documento, como o tema; as regras dela moram nos tokens.
+    "density": "é a densidade do documento (`data-density`, compact/comfortable/spacious), eixo como o tema, não estado",
     # O site B (0.54.0): o tom (`tone`) é EIXO da peça ou do item (o "feito" da cápsula, a cor do círculo do ícone), em
     # `axes`/props; e o `data-contained` é o MODO de um contêiner (as janelas presas), escolhido pelo app.
     "tone": "é EIXO (`tone` do Checkbox pill, do item da CommandPalette e da NavList), não estado",

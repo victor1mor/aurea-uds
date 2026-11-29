@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.86.0
+
+November 28, 2026
+
+On phones, the density changes the card padding; small text follows the type scale and grows with large text; the app shell measures the visible height; a drawer opened from a dialog sits in front of it.
+
+[Read full release notes →](https://aureauds.dev/release-v0-86-0.md)
+
 ## v0.85.0
 
 November 28, 2026
