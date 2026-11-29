@@ -29,14 +29,17 @@ const mesma = (a: CaixaDoItem | null, b: CaixaDoItem | null) =>
  * `pronto` diz quando o indicador já está no lugar, e só então o item deixa de se pintar (antes, ele se pinta, como
  * sempre — nenhum quadro fica sem o escolhido).
  */
-export function useFilaQueDesliza(ativo: string | undefined) {
+export function useFilaQueDesliza(ativo: string | undefined, recuoVertical = 0) {
   const [caixas, setCaixas] = React.useState<Record<string, CaixaDoItem>>({});
   const [pronto, setPronto] = React.useState(false);
+  // `recuoVertical` (o lote 121): o item que se toca é MAIS ALTO que o que se pinta — a aba do `Tabs` tem 44 de toque e
+  // 36 de cápsula, com o recheio transparente em cima e embaixo. O indicador desconta o recheio dos dois lados, para
+  // pintar só a cápsula.
   const medir = React.useCallback((chave: string) => (e: LayoutChangeEvent) => {
     const {x, y, width, height} = e.nativeEvent.layout;
-    const nova = {x, y, width, height};
+    const nova = {x, y: y + recuoVertical, width, height: Math.max(0, height - 2 * recuoVertical)};
     setCaixas((c) => (mesma(c[chave] ?? null, nova) ? c : {...c, [chave]: nova}));
-  }, []);
+  }, [recuoVertical]);
   const alvo = ativo != null ? caixas[ativo] ?? null : null;
   return {medir, alvo, pronto: pronto && alvo != null, aoFicarPronto: setPronto};
 }

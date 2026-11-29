@@ -156,7 +156,7 @@ const folha = criarFolha((t) => ({
     },
     // O puxador, copiado do `BottomSheet` (`overlays.tsx:111-112`) — mesma medida, mesmo token.
     puxadorArea: { alignItems: "center", paddingVertical: t.size.space2 },
-    puxador: { width: 40, height: 4, ...canto(t.size.radiusFull),
+    puxador: { width: t.size.space10, height: t.size.space1, ...canto(t.size.radiusFull),
         backgroundColor: t.color.borderStrong },
     // O campo de digitar, no topo da folha. É o `.input-group` da web (`aurea.css:741`): a borda
     // mora no GRUPO e o campo dentro dele é transparente e sem borda.

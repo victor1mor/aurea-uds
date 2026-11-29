@@ -165,7 +165,7 @@ const folha = criarFolha((t: AureaTokens) => ({
   // Victor viu o contador cobrir o nome em 17/08/2026, e a pesquisa (uma referência de mercado e os
   // guias de barra de abas do iOS) diz o mesmo: canto superior do ÍCONE, nunca sobre o texto.
   marca: {position: "relative", alignItems: "center", justifyContent: "center",
-          width: 32, height: 32, ...canto(t.size.radiusControl)},
+          width: t.size.space8, height: t.size.space8, ...canto(t.size.radiusControl)},
   // A BARRA NA MESMA ALTURA EM TODOS OS FORMATOS (27/10/2026, o Victor: *"B: o círculo e a cápsula com 28, e todas as
   // barras na altura de 54"* — ADR-0084): o círculo tinha 32 em volta do ícone de 24, e a barra ficava mais alta. Agora tem
   // 28 (`iconLg` + `space1`) e passa 2 por fora da caixa em cima e embaixo (a margem negativa), como na web.
@@ -262,8 +262,11 @@ const folha = criarFolha((t: AureaTokens) => ({
   // componente. É o mesmo 4 do `.tabs` da web desta versão. O vão entre as abas é 4, o dela.
   // A altura sai da aba (6 + a linha de 24 + 6 = 36) mais o trilho: 44. A altura mínima de controle
   // (`controlHMd`) saiu, como na referência.
+  // O LOTE 121 (o toque de 44): o recheio de cima e de baixo do trilho (`space1`) passou para DENTRO da aba que se toca
+  // (`toqueDaAba`, abaixo). O desenho não muda — a fila continua com 4 + 36 + 4 = 44 —, e o dedo e o leitor de tela
+  // passam a ter os 44 inteiros, em vez dos 36 da cápsula. Não é `hitSlop`: o TalkBack não o enxerga (`actions.tsx`).
   abas: {
-    flexDirection: "row", gap: t.size.space1, padding: t.size.space1,
+    flexDirection: "row", gap: t.size.space1, paddingHorizontal: t.size.space1,
     ...canto(t.size.radiusControl),
     backgroundColor: t.color.muted,
   },
@@ -274,6 +277,8 @@ const folha = criarFolha((t: AureaTokens) => ({
   // ⚠ O nome é `abaDeTab` porque `aba` JÁ EXISTE neste arquivo — é o item do `BottomNav`
   // (linha 78), que tem `flex: 1` e cresce. Reusar o nome teria sobrescrito um dos dois em
   // silêncio, e o `tsc` só pegou porque são chaves do mesmo objeto.
+  // O que se toca: a cápsula com o recheio do trilho em cima e embaixo, transparente (o lote 121).
+  toqueDaAba: {paddingVertical: t.size.space1, justifyContent: "center"},
   abaDeTab: {
     flexDirection: "row", alignItems: "center", justifyContent: "center",
     gap: t.size.space1 + t.size.space05,
@@ -1109,7 +1114,16 @@ export function Tabs({
   const secundaria = variant === "secondary";
   const comFio = secundaria;
   // S-04 (05/11/2026): a aba escolhida DESLIZA (`deslize.tsx`) — a cápsula amarela, e na secundária o fio de baixo.
-  const fila = useFilaQueDesliza(value);
+  // Na cápsula, o item que se toca tem o recheio do trilho em cima e embaixo; o indicador o desconta (o lote 121).
+  const fila = useFilaQueDesliza(value, secundaria ? 0 : t.size.space1);
+  // Na cápsula, o que se pinta é um `View` dentro do que se toca (o lote 121), e o destaque do alto contraste vai nele; na
+  // secundária, o próprio item, como antes.
+  const embrulharNaCapsula = (conteudo: React.ReactElement<{children?: React.ReactNode}>, ativa: boolean) =>
+    secundaria ? conteudo.props.children : (
+    <View {...marcaHC(ativa ? "escolhida" : "desligada")} style={[s.abaDeTab, ativa && !fila.pronto && s.abaDeTabAtiva]}>
+      {conteudo}
+    </View>
+  );
 
   return (
     <View style={style} {...rest}>
@@ -1134,7 +1148,8 @@ export function Tabs({
             return (
               <Pressable
                 key={it.id}
-                {...marcaHC(ativa ? "escolhida" : "desligada")}
+                // No alto contraste do Windows, o destaque vai em quem se PINTA: na cápsula, o `View` de dentro (o lote 121).
+                {...(secundaria ? marcaHC(ativa ? "escolhida" : "desligada") : null)}
                 onLayout={fila.medir(it.id)}
                 onPress={it.disabled ? undefined : () => onChange?.(it.id)}
                 disabled={it.disabled}
@@ -1142,10 +1157,10 @@ export function Tabs({
                 {...estadoAcessivel({selected: ativa, disabled: !!it.disabled})}
                 accessibilityLabel={typeof it.label === "string" ? it.label : undefined}
                 style={[
-                  secundaria ? s.abaSecundaria : s.abaDeTab,
-                  ativa && !secundaria && !fila.pronto && s.abaDeTabAtiva,
+                  secundaria ? s.abaSecundaria : s.toqueDaAba,
                   it.disabled && {opacity: t.size.opacityDisabled},
                 ]}>
+                {embrulharNaCapsula(<>
                 {/* Na cápsula, o rótulo é 16 em peso médio, escolhido ou não — o da referência, e o
                     peso do `.tab` da web (era 600 no escolhido e 400 nos outros). A escolha fica na
                     cor e na cápsula. A secundária fica como estava. */}
@@ -1158,6 +1173,7 @@ export function Tabs({
                       {it.label}
                     </Text>
                   : it.label}
+                </>, ativa)}
                 {ativa && secundaria && !fila.pronto && <View style={s.fioDaAba} />}
               </Pressable>
             );

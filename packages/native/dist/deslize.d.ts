@@ -12,7 +12,7 @@ export type CaixaDoItem = {
  * `pronto` diz quando o indicador já está no lugar, e só então o item deixa de se pintar (antes, ele se pinta, como
  * sempre — nenhum quadro fica sem o escolhido).
  */
-export declare function useFilaQueDesliza(ativo: string | undefined): {
+export declare function useFilaQueDesliza(ativo: string | undefined, recuoVertical?: number): {
     medir: (chave: string) => (e: LayoutChangeEvent) => void;
     alvo: CaixaDoItem | null;
     pronto: boolean;

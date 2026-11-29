@@ -76,7 +76,7 @@ const folha = criarFolha((t) => ({
     // `naoAtravessa` abaixo. Absoluto e transparente: a cor continua no `fundo`, que é o
     // contêiner; este só recebe o toque de fora do painel.
     fundoDeToque: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
-    centro: { flex: 1, alignItems: "center", justifyContent: "center", padding: 20 },
+    centro: { flex: 1, alignItems: "center", justifyContent: "center", padding: t.size.space5 },
     // 0.32.0 (ADR-0066): a janela do pacote NATIVO da referência — recheio de 20 (era 24, o da web),
     // título 18 em peso médio e descrição 16 (no componente).
     superficie: {
@@ -89,7 +89,7 @@ const folha = criarFolha((t) => ({
     confirmar: { maxWidth: 420 },
     cabecalho: {
         flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between",
-        gap: 16, marginBottom: 16,
+        gap: t.size.space4, marginBottom: t.size.space4,
     },
     titulo: { flex: 1 },
     // O título do `Dialog` e do `ConfirmDialog` (0.32.0): sozinho no alto, e não mais em linha com o
@@ -138,7 +138,7 @@ const folha = criarFolha((t) => ({
     },
     folhaSemPuxador: { paddingTop: t.size.space5 },
     puxadorArea: { alignItems: "center", paddingVertical: t.size.space2 },
-    puxador: { width: 40, height: 4, ...canto(999), backgroundColor: t.color.borderStrong },
+    puxador: { width: t.size.space10, height: t.size.space1, ...canto(t.size.radiusFull), backgroundColor: t.color.borderStrong },
 }));
 /** Duração da entrada de painel, em ms. A mesma `.28s` do `.toast` do CSS (aurea.css:1586). */
 const DURACAO = 280;

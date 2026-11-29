@@ -52,7 +52,11 @@ describe("R-12 · Tabs: o jeito sublinhado da referência, com o fio da casa", (
     expect(e.borderRadius).toBe(t.size.radiusControl);
     // ADR-0059 (08/10/2026): era `secondary`, a mesma cor do trilho no tema claro — não se via. Depois `segment`; desde
     // 24/10/2026, o amarelo do botão (decisão do Victor: "as abas do Tabs deixe como a aba escolhida amarelo tudo").
-    expect(plano(tabs()[0]).backgroundColor).toBe(t.color.primary);
+    // O lote 121 (28/11/2026): a aba que se toca tem 44 e não se pinta; o amarelo é a cápsula de dentro (não o indicador,
+    // que é absoluto).
+    expect(plano(tabs()[0]).backgroundColor).toBeUndefined();
+    expect(__instancias("View").map(plano).some((e) => e.backgroundColor === t.color.primary && e.position !== "absolute"))
+      .toBe(true);
     for (const x of tabs()) expect(fiosDentroDe(x)).toHaveLength(0);
   });
   it("secondary: a fila perde a cápsula, e o fio de baixo sai dela (desde a 0.70.0 ele mora na fila rolante, claro)", () => {

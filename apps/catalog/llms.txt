@@ -465,6 +465,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Observability · ops](https://aureauds.dev/recipe-observability-ops.md)
 
 ## Releases
+- [v0.87.0](https://aureauds.dev/release-v0-87-0.md): Native Tabs get the full 44 touch height, the native Switch thumb moves on the motion tokens, and twelve hand-written native numbers become tokens of the same value. Also ships v0.86.0, with phone density, small text on the type scale, the visible app height and the drawer over a dialog.
 - [v0.86.0](https://aureauds.dev/release-v0-86-0.md): On phones, the density changes the card padding; small text follows the type scale and grows with large text; the app shell measures the visible height; a drawer opened from a dialog sits in front of it.
 - [v0.85.0](https://aureauds.dev/release-v0-85-0.md): Disabled items in BottomNav, TreeView and Stepper; Stack justify; layout gaps from the spacing scale; brand on the web AureaProvider; a pending step in InvocationPanel; DataList layout on the web; PasswordField visible from outside; the native horizontal Stepper gets its line.
 - [v0.84.0](https://aureauds.dev/release-v0-84-0.md): One-line list items are capsules again; native Alert gets soft and action; Combobox options take a description and can be disabled; Timeline items take an icon and a tone; disabled command palette items; a jump-to-latest button in MessageList; carousel arrows beside the slide; the bottom nav disc fits its label; right-to-left rules work with any language.

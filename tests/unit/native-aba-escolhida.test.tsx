@@ -55,7 +55,10 @@ describe("ADR-0059 · a cápsula escolhida tem cor própria no nativo", () => {
       __limpar();
       render(<AureaProvider theme={tema}><Tabs tabs={ABAS} value="a" /></AureaProvider>);
       const abas = __instancias("Pressable").filter((p) => p.accessibilityRole === "tab");
-      const escolhida = estilo(abas.find((p) => (p.accessibilityState as {selected?: boolean})?.selected)!);
+      // O lote 121 (28/11/2026): a aba que se TOCA tem 44 e não se pinta; quem pinta é a cápsula de dentro (o filho dela).
+      expect(abas.find((p) => (p.accessibilityState as {selected?: boolean})?.selected), "há uma aba escolhida").toBeDefined();
+      const escolhida = __instancias("View").map(estilo)
+        .find((e) => e.backgroundColor === t.color.primary && e.position !== "absolute")!;
       const trilho = estilo(__instancias("View").find((p) => p.accessibilityRole === "tablist")!);
       expect(escolhida.backgroundColor).toBe(t.color.primary);
       expect(escolhida.boxShadow).toBeUndefined();

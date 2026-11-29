@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.87.0
+
+November 28, 2026
+
+Native Tabs get the full 44 touch height, the native Switch thumb moves on the motion tokens, and twelve hand-written native numbers become tokens of the same value. Also ships v0.86.0, with phone density, small text on the type scale, the visible app height and the drawer over a dialog.
+
+[Read full release notes →](https://aureauds.dev/release-v0-87-0.md)
+
 ## v0.86.0
 
 November 28, 2026

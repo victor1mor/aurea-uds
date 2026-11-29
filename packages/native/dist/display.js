@@ -72,7 +72,7 @@ const folha = criarFolha((t) => ({
     estado: { flexDirection: "row", alignItems: "center", gap: t.size.space2 },
     // O halo é `box-shadow 0 0 0 3px` da cor corrente a 14% (aurea.css:1055). Sem `color-mix` no
     // RN, o mesmo efeito sai com opacidade no próprio anel.
-    pontoDeEstado: { width: 8, height: 8, ...canto(t.size.radiusFull) },
+    pontoDeEstado: { width: t.size.space2, height: t.size.space2, ...canto(t.size.radiusFull) },
     // ── Avatar ─────────────────────────────────────────────────────────────────────────────────
     // 0.32.0 (ADR-0066): as medidas do avatar NATIVO da referência, lidas no pacote dela — 40 · 48 · 64,
     // com as iniciais em 12 · 14 · 16 e peso médio. O lado sai no componente (`LADO_DO_AVATAR`).
