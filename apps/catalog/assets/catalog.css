@@ -2580,7 +2580,7 @@ button { color:inherit; }
    É a ADR-0016 outra vez: `--primary` é invariável entre temas por ser IDENTIDADE, e por isso
    não pode ser também o papel semântico de link, que precisa mudar com o tema. */
 a { color:var(--link); text-underline-offset:3px; }
-a:hover { color:var(--link-hover); }
+@media (hover:hover) { a:hover { color:var(--link-hover); } }
 img,svg { display:block; }
 /* O `display:none` que o browser dá pro atributo `hidden` vem da folha do UA e PERDE de
    qualquer `display:` de classe nossa — o painel some do fluxo de acessibilidade mas
@@ -2737,7 +2737,7 @@ img,svg { display:block; }
 .section-footer-title { margin:0 0 var(--space-3); font-size:var(--text-sm); font-weight:var(--weight-semibold); line-height:var(--leading-tight); color:var(--foreground); }
 .section-footer-links { display:grid; gap:var(--space-2); margin:0; padding:0; list-style:none; }
 .section-footer-link { color:var(--muted-foreground); font-size:var(--text-sm); text-decoration:none; }
-.section-footer-link:hover { color:var(--foreground); }
+@media (hover:hover) { .section-footer-link:hover { color:var(--foreground); } }
 .section-footer-legal { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--space-2) var(--space-6); margin-block-start:var(--space-8); padding-block-start:var(--space-6); border-block-start:var(--border-width) solid transparent; color:var(--muted-foreground); font-size:var(--text-sm); }
 /* A divisão de dentro volta (ADR-0072, o Victor, 19/11/2026, *"Aprovo as três"*): a linha clara, o texto a 10%. */
 .section-footer-legal { border-block-start-color:color-mix(in oklab,var(--foreground) 10%,transparent); }
@@ -2748,7 +2748,7 @@ img,svg { display:block; }
 .section-footer-inline-legal { margin:0; }
 .section-footer-inline-links { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); margin:0; padding:0; list-style:none; }
 .section-footer-line .section-footer-link { display:inline-flex; align-items:center; }
-.section-footer-line .section-footer-link:hover { color:var(--foreground); }
+@media (hover:hover) { .section-footer-line .section-footer-link:hover { color:var(--foreground); } }
 @media (min-width:48em) {
   .section-footer-top { flex-direction:row; justify-content:space-between; }
   .section-footer-brand { flex:1 1 0; min-inline-size:0; }
@@ -2832,7 +2832,7 @@ img,svg { display:block; }
 .topbar-site > .topbar-nav { order:0; flex-basis:auto; }
 .topbar-links { display:flex; align-items:center; gap:var(--space-4); margin:0; padding:0; list-style:none; }
 .topbar-link { display:inline-flex; align-items:center; min-block-size:var(--control-h-md); color:var(--muted-foreground); font-size:var(--text-sm); text-decoration:none; }
-.topbar-link:hover { color:var(--foreground); }
+@media (hover:hover) { .topbar-link:hover { color:var(--foreground); } }
 .topbar-link[aria-current] { color:var(--primary-emphasis); font-weight:var(--weight-medium); }
 .topbar-actions { display:flex; align-items:center; gap:var(--space-2); margin-inline-start:auto; }
 .topbar-site .topbar-actions { margin-inline-start:0; }
@@ -2872,12 +2872,13 @@ img,svg { display:block; }
 .topbar-tabs-row { flex-basis:100%; display:flex; align-items:center; gap:var(--space-4); min-inline-size:0; }
 .topbar-tabs-row > .topbar-tabs { flex:1 1 auto; min-inline-size:0; }
 .topbar-tabs-end { flex:none; }
-@media (max-width:47.9375em) { .topbar-tabs-end { display:none; } }
+@media (width < 48em) { .topbar-tabs-end { display:none; } }
 .topbar-tab { position:relative; flex-shrink:0; display:inline-flex; align-items:center; gap:var(--space-2);
   padding:0 var(--space-1) calc(var(--space-2) + var(--focus-width)); color:var(--muted-foreground); font-size:var(--text-sm);
   font-weight:var(--weight-medium); white-space:nowrap; text-decoration:none; }
 .topbar-tab:focus-visible { outline-offset:calc(-1 * var(--focus-width)); }
-.topbar-tab:hover, .topbar-tab[aria-current] { color:var(--foreground); }
+.topbar-tab[aria-current] { color:var(--foreground); }
+@media (hover:hover) { .topbar-tab:hover { color:var(--foreground); } }
 .topbar-tab[aria-current]::after { content:""; position:absolute; z-index:1; inset-inline:0; inset-block-end:0; block-size:var(--focus-width);
   background:var(--primary); }
 .topbar-tab-icon { display:inline-flex; font-size:var(--text-sm); }
@@ -2922,7 +2923,7 @@ img,svg { display:block; }
   .topbar-menu-panel:popover-open { position-anchor:--aurea-header; inset-block-start:calc(anchor(bottom) - var(--border-width)); inset-inline-start:anchor(start); inset-inline-end:anchor(end); }
 }
 @supports selector(:popover-open) {
-@media (max-width:47.9375em) { .topbar-site .topbar-nav { display:none; } .topbar-site .topbar-actions { margin-inline-start:auto; } .topbar-site .btn.topbar-menu-toggle { display:inline-flex; } .topbar-menu-panel:popover-open { display:block; } }
+@media (width < 48em) { .topbar-site .topbar-nav { display:none; } .topbar-site .topbar-actions { margin-inline-start:auto; } .topbar-site .btn.topbar-menu-toggle { display:inline-flex; } .topbar-menu-panel:popover-open { display:block; } }
 }
 /* altura fixa = janela menos topo e as 3 folgas; assim a caixa parece cheia mesmo com
    poucos itens (é o que as referências mostram) e sobra o que rolar por dentro. */
@@ -2981,7 +2982,7 @@ img,svg { display:block; }
    (`.app-shell-collapsible > .sidebar`, mais abaixo na folha) prende TODA lateral na coluna 1, e com
    a mesma força ganharia por vir depois. */
 .app-shell-with-aside > .sidebar.app-shell-aside { grid-column:-2 / -1; grid-row:auto; }
-@media (max-width:79.9375em) { .app-shell-with-aside > .sidebar.app-shell-aside { position:static; height:auto; max-height:none; } }
+@media (width < 80em) { .app-shell-with-aside > .sidebar.app-shell-aside { position:static; height:auto; max-height:none; } }
 @media (min-width:80em) {
   .app-shell-with-aside { grid-template-columns:var(--sidebar-track) minmax(0,1fr) var(--aside-track); }
   .app-shell-with-aside > .content.content { grid-column:2; grid-row:2; margin-inline-end:0; }
@@ -3026,8 +3027,8 @@ img,svg { display:block; }
   .app-shell-docs.app-shell-pill > .sidebar:not(.app-shell-aside, .sidebar-plain) { block-size:auto; max-block-size:calc(100dvh - var(--shell-top) - var(--space-4)); } }
 /* O conteúdo começa a 18 da pílula, como a lateral (78 + 18 = 96); de 768 a 1279, sem o índice, ele vai até a borda do
    bloco, a 28 da lateral; no celular, o bloco fica a 16 das bordas. */
-@media (min-width:48em) and (max-width:79.9375em) { .app-shell-docs.app-shell-pill > .content.content { padding:calc(var(--space-4) + var(--space-05)) 0 0 var(--space-7); } }
-@media (max-width:47.9375em) { .app-shell-docs.app-shell-pill > .content.content { padding:calc(var(--space-4) + var(--space-05)) var(--space-4) 0; } }
+@media (min-width:48em) and (width < 80em) { .app-shell-docs.app-shell-pill > .content.content { padding:calc(var(--space-4) + var(--space-05)) 0 0 var(--space-7); } }
+@media (width < 48em) { .app-shell-docs.app-shell-pill > .content.content { padding:calc(var(--space-4) + var(--space-05)) var(--space-4) 0; } }
 .app-shell-docs > .content > * { max-inline-size:var(--docs-text-width); }
 /* O texto a 24 da borda também no celular (o da página da referência a 375 e a 768; com o recheio de sempre do
    `AppShell`, ele encostava a 16 — a bancada do lote T pegou). */
@@ -3127,7 +3128,7 @@ img,svg { display:block; }
 /* Abaixo de lg o topo QUEBRA em duas linhas em vez de esconder a navegação: perder o acesso
    a uma área inteira não é colapso responsivo, é bug. A nav vai pra segunda linha, centrada
    e na largura toda; badge e selo (secundários) seguem escondidos pelos utilitários. */
-@media (max-width:63.9375em) { .app-shell { grid-template-columns:minmax(0,1fr); } .app-shell > .sidebar[popover] { position:static; height:auto; } .content { margin-inline-start:var(--space-4); }
+@media (width < 64em) { .app-shell { grid-template-columns:minmax(0,1fr); } .app-shell > .sidebar[popover] { position:static; height:auto; } .content { margin-inline-start:var(--space-4); }
   .topbar { flex-wrap:wrap; row-gap:var(--space-2); }
   .topbar > nav { order:3; flex-basis:100%; justify-content:center; }
   /* e a nav quebra entre os PRÓPRIOS itens: mandar a barra pra segunda linha não bastava,
@@ -3156,7 +3157,7 @@ img,svg { display:block; }
    O @supports é a rede: em navegador sem popover a regra inteira não aplica, a lateral volta a
    empilhar (o comportamento de antes, feio e usável) em vez de sumir sem botão que a abra. */
 @supports selector(:popover-open) {
-@media (max-width:63.9375em) {
+@media (width < 64em) {
   .sidebar[popover]:not(:popover-open) { display:none; }
   .btn.nav-toggle { display:inline-flex; }
   /* altura EXPLÍCITA, não `auto`: medido em 30/07/2026, com `top` e `bottom` postos e
@@ -3178,7 +3179,7 @@ img,svg { display:block; }
      referência desenha um círculo de progresso; aqui é o ícone de lista, e nenhuma linha (ADR-0072).
    Estas regras vêm DEPOIS das da gaveta de sempre e levam a classe do arranjo — com a mesma força, a ordem decide. */
 .docs-toc-bar { display:none; }
-@media (min-width:48em) and (max-width:63.9375em) {
+@media (min-width:48em) and (width < 64em) {
   .app-shell.app-shell-docs { grid-template-columns:var(--docs-sidebar-width) minmax(0,1fr); }
   .app-shell-docs .btn.nav-toggle { display:none; }
   .app-shell-docs > .sidebar[popover]:not(.app-shell-aside):not(:popover-open) { display:flex; }
@@ -3191,22 +3192,22 @@ img,svg { display:block; }
   .app-shell-docs > .docs-toc-bar { grid-column:2; grid-row:2; }
   .app-shell-docs > .content.content { grid-column:2; grid-row:3; }
 }
-@media (min-width:64em) and (max-width:79.9375em) {
+@media (min-width:64em) and (width < 80em) {
   .app-shell-docs > .sidebar:not(.app-shell-aside):not(.sidebar-flush) { grid-row:2 / span 2; }
   .app-shell-docs > .docs-toc-bar { grid-column:3; grid-row:2; }
   .app-shell-docs > .content.content { grid-row:3; }
 }
-@media (max-width:79.9375em) {
+@media (width < 80em) {
   .app-shell-docs > .docs-toc-bar { display:block; position:sticky; inset-block-start:var(--docs-top); z-index:var(--z-sticky); background:var(--background); }
   .docs-toc-toggle { display:flex; align-items:center; gap:var(--space-2); inline-size:100%; min-block-size:var(--space-10); padding:0 var(--space-6);
     border:0; background:transparent; color:var(--muted-foreground); font:inherit; font-size:var(--text-sm); text-align:start; cursor:pointer; }
-  .docs-toc-toggle:hover { color:var(--foreground); }
+  @media (hover:hover) { .docs-toc-toggle:hover { color:var(--foreground); } }
   .docs-toc-toggle:focus-visible { outline:var(--focus-width) solid var(--focus-strong); outline-offset:calc(-1 * var(--focus-width)); }
   .docs-toc-current { flex:1; min-inline-size:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
   .app-shell-docs:has(> .app-shell-aside:popover-open) .docs-toc-toggle > .icon:last-child { rotate:180deg; }
 }
 @supports selector(:popover-open) {
-@media (max-width:79.9375em) {
+@media (width < 80em) {
   .app-shell-docs > .sidebar.app-shell-aside[popover]:not(:popover-open) { display:none; }
   /* Aberto, ele desce da barra: preso logo abaixo dela, na largura da coluna do texto, uma superfície que flutua por cima
      do texto (o fundo opaco do popover, o canto do cartão). Sem véu: a lista é um atalho, não uma janela. */
@@ -3216,10 +3217,10 @@ img,svg { display:block; }
     overflow:auto; border-radius:var(--radius-card); background:var(--popover); color:var(--popover-foreground); box-shadow:var(--shadow-lg); }@supports (corner-shape: superellipse(2)){.app-shell-docs > .sidebar.app-shell-aside[popover]:popover-open{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
   .app-shell-docs > .sidebar.app-shell-aside[popover]::backdrop { background:transparent; }
 }
-@media (min-width:48em) and (max-width:79.9375em) {
+@media (min-width:48em) and (width < 80em) {
   .app-shell-docs > .sidebar.app-shell-aside[popover]:popover-open { inset-inline-start:calc(var(--docs-sidebar-width) + var(--space-4)); }
 }
-@media (max-width:47.9375em) {
+@media (width < 48em) {
   /* A gaveta ABERTA é uma superfície, mesmo com a lateral sem caixa (`sidebarVariant="plain"`) do desktop: sem o fundo,
      a lista se misturava ao texto da página por baixo (medido a 375). O fundo e o canto do popover, como o do índice. */
   .app-shell-docs > .sidebar[popover]:not(.app-shell-aside):popover-open { inset-inline-start:auto; inset-inline-end:var(--space-4);
@@ -3234,7 +3235,7 @@ img,svg { display:block; }
   .app-shell-docs > .sidebar.app-shell-aside[popover] { inline-size:var(--docs-toc-width); }
 }
 /* No celular o título fica a 32 da barra do índice, como o da referência a 375 (de 768 para cima, 16 nas duas). */
-@media (max-width:47.9375em) {
+@media (width < 48em) {
   .app-shell-docs > .content.content { padding-block-start:var(--space-8); }
 }
 
@@ -3459,7 +3460,7 @@ img,svg { display:block; }
    *"Na barra de cima"*), o botão é o `Sidebar.Toggle`, na barra de cima, antes da marca; a bolinha da junção saiu. */
 .app-shell-collapsible > .sidebar { grid-column:1; grid-row:2; }
 .app-shell-collapsible > .content { grid-column:2; grid-row:2; }
-@media (max-width:63.9375em) {
+@media (width < 64em) {
   .app-shell-collapsible > .sidebar, .app-shell-collapsible > .content { grid-column:auto; grid-row:auto; } }
 /* SEM ITENS, SEM LATERAL (SYL-01, lote 106, 26/11/2026): o app que não passa menu fica sem a coluna da lateral; o conteúdo
    ocupa a largura, com a mesma margem dos dois lados. */
@@ -3486,10 +3487,10 @@ img,svg { display:block; }
    título — na barra do conteúdo, o primeiro dela. A bolinha da junção (ADR-0056) fica só no arranjo de sempre. Abaixo de
    1024 ele some: a lateral é gaveta, e quem abre é o botão da gaveta. */
 .app-shell-lateral > .app-shell-column > .topbar { gap:var(--space-3); justify-content:flex-start; }
-@media (max-width:63.9375em) { .btn.sidebar-collapse-trigger { display:none; } }
+@media (width < 64em) { .btn.sidebar-collapse-trigger { display:none; } }
 /* Sem barra, abaixo de 1024, uma faixa com o botão da gaveta e a marca (a altura da barra pequena, 56). */
 .app-shell-narrow-bar { display:none; }
-@media (max-width:63.9375em) {
+@media (width < 64em) {
   .app-shell-lateral > .app-shell-column { grid-column:1; }
   .app-shell-narrow-bar { display:flex; align-items:center; gap:var(--space-3); min-height:calc(var(--space-12) + var(--space-2)); padding-inline:var(--space-4); }
 }
@@ -3519,7 +3520,7 @@ img,svg { display:block; }
    por acidente — o item que é botão não mudava. Agora o link mantém a cor que o item já tem (`--bn-item-fg`, que as
    regras de cor do item escrevem). O escolhido tem as regras dele. O desenho de um passar do mouse PRÓPRIO da barra não
    existe e não é inventado aqui: a ficha deixou de prometer o estado até ele ser desenhado. */
-a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
+@media (hover:hover) { a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); } }
 /* O item indisponível (o AUD-1, grupo 2 — 27/11/2026, *"Aprovo as quatro"*): apagado como a aba, o segmento e a lateral
    (`--opacity-disabled`), com o cursor de proibido. É `<button aria-disabled>`, como a linha do `NavList`: continua no Tab. */
 .bottom-nav-item[aria-disabled="true"] { opacity:var(--opacity-disabled); cursor:not-allowed; }
@@ -3828,8 +3829,8 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
    Regra do projeto (enraizada): todo layout horizontal que aperta esconde o secundário
    por breakpoint da escala, nunca rola de lado. Estas 4 classes são esse mecanismo; o
    gate (check 4b) trava os breakpoints. Mobile-first: `below` some acima do ponto. */
-@media (max-width:63.9375em) { .hide-below-lg { display:none !important; } }
-@media (max-width:47.9375em)  { .hide-below-md { display:none !important; } }
+@media (width < 64em) { .hide-below-lg { display:none !important; } }
+@media (width < 48em)  { .hide-below-md { display:none !important; } }
 .brand { min-height:var(--topbar-height); display:flex; align-items:center; gap:12px; padding:2px 4px 16px; margin:0 0 16px; border:0; border-bottom:1px solid transparent; border-radius:0; background:transparent; box-shadow:none; }
 .brand strong { display:block; letter-spacing:var(--tracking-tight); } .brand small { display:block; color:var(--muted-foreground); font-size:var(--text-xs); }
 /* minmax(0,1fr): a trilha `auto` do grid crescia até o nome mais longo e os itens
@@ -3841,7 +3842,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
 .doc-nav h4,.doc-nav .nav-group-label { margin:16px 8px 8px; color:color-mix(in oklab, var(--sidebar-foreground) 70%, transparent); font-size:var(--text-xs); letter-spacing:var(--tracking-widest); text-transform:uppercase; }
 .doc-nav .nav-group { display:grid; gap:var(--space-1); }
 .doc-nav a { display:flex; align-items:center; gap:10px; min-height:40px; margin:0; padding:9px 12px; border:1px solid transparent; border-radius:var(--radius-lg); background:transparent; color:color-mix(in oklab, var(--sidebar-foreground) 72%, transparent); text-decoration:none; box-shadow:none; }@supports (corner-shape: superellipse(2)){.doc-nav a{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-lg) * 1.5)}}
-.doc-nav a:hover { color:var(--sidebar-accent-foreground); background:var(--sidebar-accent); border-color:transparent; }
+@media (hover:hover) { .doc-nav a:hover { color:var(--sidebar-accent-foreground); background:var(--sidebar-accent); border-color:transparent; } }
 .doc-nav a.active { border-color:transparent; }
 /* o glifo da família fica na frente do rótulo e nunca encolhe o texto */
 .doc-nav a .icon { flex:none; opacity:.8; }
@@ -3884,7 +3885,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
 .btn :where(.icon:not(.icon-sm,.icon-lg,.icon-xl)) { --step-icon:var(--icon-md); }
 @media (min-width:40em) { .btn :where(.icon:not(.icon-sm,.icon-lg,.icon-xl)) { --step-icon:var(--icon-sm); } }
 .btn-sm :where(.icon:not(.icon-lg,.icon-xl)),.btn-xs :where(.icon:not(.icon-lg,.icon-xl)) { --step-icon:var(--icon-sm); }
-.btn:hover:not(:disabled):not([aria-disabled="true"]) { transform:none; } .btn:active:not(:disabled) { transform:scale(.97); opacity:.9; }
+@media (hover:hover) { .btn:hover:not(:disabled):not([aria-disabled="true"]) { transform:none; } } .btn:active:not(:disabled) { transform:scale(.97); opacity:.9; }
 /* Duas formas de "não dá para fazer isto", e a diferença é QUEM alcança a explicação.
    `:disabled` tira o controle da ordem de foco — medido em 13/08/2026: quem usa teclado nunca
    chega nele, então uma dica pendurada ali não é lida por ninguém. O embrulho de <span> que uma
@@ -3928,21 +3929,21 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
 .skip-link { position:fixed; inset-block-start:var(--space-2); inset-inline-start:var(--space-2); z-index:calc(var(--z-toast) + 1); display:inline-flex; align-items:center; height:var(--control-h-md); padding:0 var(--space-4); border-radius:var(--radius-control); background:var(--primary); color:var(--primary-foreground); font-size:var(--text-sm); font-weight:var(--weight-semibold); line-height:var(--leading-none); text-decoration:none; transform:translateY(-160%); transition:transform var(--duration-fast) var(--ease-standard); }@supports (corner-shape: superellipse(2)){.skip-link{corner-shape:round}}
 .skip-link:focus-visible { transform:translateY(0); outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); }
 .btn-primary { --btn-bg:var(--primary); --btn-fg:var(--primary-foreground); --btn-border:transparent; }
-.btn-primary:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--primary-hover); --btn-border:transparent; }
+@media (hover:hover) { .btn-primary:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--primary-hover); --btn-border:transparent; } }
 /* 0.32.0 — os dois botões de fundo neutro da referência (decisão do Victor, 11/10/2026, "A"):
    o `secondary` com a LETRA DA MARCA (o `--primary-emphasis`, que segue a marca) e o `tertiary` com a
    letra normal — o `secondary` de até a 0.31.0, e o padrão do `Button` sem `variant`. A regra dela
    para escolher: salvar é o primário, editar o secundário, cancelar o terciário. */
 .btn-secondary { --btn-bg:var(--secondary); --btn-fg:var(--primary-emphasis); --btn-border:transparent; }
-.btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--secondary-hover); --btn-border:transparent; }
+@media (hover:hover) { .btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--secondary-hover); --btn-border:transparent; } }
 .btn-tertiary { --btn-bg:var(--secondary); --btn-fg:var(--secondary-foreground); --btn-border:transparent; }
-.btn-tertiary:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--secondary-hover); --btn-border:transparent; }
+@media (hover:hover) { .btn-tertiary:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--secondary-hover); --btn-border:transparent; } }
 .btn-outline { --btn-bg:transparent; --btn-fg:var(--foreground); --btn-border:var(--border-strong); }
-.btn-outline:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--accent); }
+@media (hover:hover) { .btn-outline:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--accent); } }
 .btn-ghost { --btn-bg:transparent; --btn-fg:var(--foreground); --btn-border:transparent; }
-.btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--accent); --btn-fg:var(--accent-foreground); }
+@media (hover:hover) { .btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--accent); --btn-fg:var(--accent-foreground); } }
 .btn-danger { --btn-bg:var(--destructive); --btn-fg:var(--destructive-foreground); --btn-border:transparent; }
-.btn-danger:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--danger-400); }
+@media (hover:hover) { .btn-danger:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--danger-400); } }
 /* Destrutivo em OUTRAS hierarquias: apagar não é sempre a ação principal da tela. O tom é o
    mesmo (--destructive); o que muda é o peso. No claro o vermelho puro como texto não chega
    a 4.5:1, então aprofunda com --foreground — mesmo tratamento do amarelo. */
@@ -3953,13 +3954,13 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
    Nada de novo aqui: mesma receita do par `danger-*` logo abaixo, com o token do outro tom, e o
    texto em `--primary` já era precedente do `.btn-link-primary`. */
 .btn-primary-outline { --btn-bg:transparent; --btn-fg:var(--primary-emphasis); --btn-border:var(--primary-emphasis); }
-.btn-primary-outline:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--primary) 14%, transparent); }
+@media (hover:hover) { .btn-primary-outline:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--primary) 14%, transparent); } }
 .btn-primary-ghost { --btn-bg:transparent; --btn-fg:var(--primary-emphasis); --btn-border:transparent; }
-.btn-primary-ghost:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--primary) 14%, transparent); }
+@media (hover:hover) { .btn-primary-ghost:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--primary) 14%, transparent); } }
 .btn-danger-outline { --btn-bg:transparent; --btn-fg:var(--danger-400); --btn-border:var(--danger-400); }
-.btn-danger-outline:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--destructive) 14%, transparent); }
+@media (hover:hover) { .btn-danger-outline:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--destructive) 14%, transparent); } }
 .btn-danger-ghost { --btn-bg:transparent; --btn-fg:var(--danger-400); --btn-border:transparent; }
-.btn-danger-ghost:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--destructive) 14%, transparent); }
+@media (hover:hover) { .btn-danger-ghost:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--destructive) 14%, transparent); } }
 [data-theme="light"] .btn-danger-outline:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *),[data-theme="light"] .btn-danger-ghost:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *),[data-theme="light"] .btn-link-danger:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:var(--danger-400); }
 @media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-danger-outline:where(:not([data-theme] *)),:where(:root):not([data-theme]) .btn-danger-ghost:where(:not([data-theme] *)),:where(:root):not([data-theme]) .btn-link-danger:where(:not([data-theme] *)){ --btn-fg:var(--danger-400); }}
 /* A LETRA DA MARCA nos botões sem caixa é a de DESTAQUE (ADR-0081, 24/10/2026 — a ADR-0076 aplicada a eles): o azul no
@@ -3973,7 +3974,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
    medido no catálogo, o "Learn more" é ação isolada dentro de um flex, não link no meio de
    prosa, e media 67×13px. O texto continua onde está — a caixa cresce centrada nele. */
 .btn-link { height:auto; min-height:24px; padding:0; gap:6px; border:0; border-radius:var(--radius-sm); --btn-bg:transparent; --btn-fg:var(--foreground); text-decoration:underline; text-underline-offset:3px; text-decoration-thickness:1px; }@supports (corner-shape: superellipse(2)){.btn-link{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-sm) * 1.5)}}
-.btn-link:hover:not(:disabled):not([aria-disabled="true"]) { text-decoration-thickness:2px; }
+@media (hover:hover) { .btn-link:hover:not(:disabled):not([aria-disabled="true"]) { text-decoration-thickness:2px; } }
 .btn-link-primary { --btn-fg:var(--primary-emphasis); }
 .btn-link-danger { --btn-fg:var(--danger-400); }
 /* pressed entra na linguagem única de "selecionado" acima; só-ícone não leva o fio. */
@@ -4003,7 +4004,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
    "ativa", porque ele também anuncia "página atual" pro leitor de tela. O traço é
    ::after, pill, alinhado ao padding do texto; posição pelo eixo bloco (não espelha RTL). */
 .btn-nav { --btn-bg:transparent; --btn-fg:var(--muted-foreground); --btn-border:transparent; }
-.btn-nav:hover:not(:disabled) { --btn-fg:var(--foreground); }
+@media (hover:hover) { .btn-nav:hover:not(:disabled) { --btn-fg:var(--foreground); } }
 /* O bloco do TOM mora aqui, e o lugar é a correção de um defeito medido no navegador em
    21/08/2026: escrito logo abaixo das variantes de `link`, ele perdia por ORDEM DE ORIGEM
    para `.btn-nav`, que vem depois e tem a mesma especificidade — `nav`+success saía cinza.
@@ -4025,40 +4026,47 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
    para `var(--brand-yellow)` no escuro — a MESMA cor de `--primary`, dE=0.001. O token ganhou
    identidade própria em âmbar, escolhida por otimização (G-TOKEN-02). */
 .btn-solid.btn-tone-success { --btn-bg:var(--success); --btn-fg:var(--success-foreground); --btn-border:transparent; }
-.btn-solid.btn-tone-success:hover:not(:disabled) { --btn-bg:var(--success-hover); --btn-fg:var(--success-foreground); }
+@media (hover:hover) { .btn-solid.btn-tone-success:hover:not(:disabled) { --btn-bg:var(--success-hover); --btn-fg:var(--success-foreground); } }
 .btn-solid.btn-tone-info { --btn-bg:var(--info); --btn-fg:var(--info-foreground); --btn-border:transparent; }
-.btn-solid.btn-tone-info:hover:not(:disabled) { --btn-bg:var(--info-hover); --btn-fg:var(--info-foreground); }
+@media (hover:hover) { .btn-solid.btn-tone-info:hover:not(:disabled) { --btn-bg:var(--info-hover); --btn-fg:var(--info-foreground); } }
 .btn-solid.btn-tone-warning { --btn-bg:var(--warning); --btn-fg:var(--warning-foreground); --btn-border:transparent; }
-.btn-solid.btn-tone-warning:hover:not(:disabled) { --btn-bg:var(--warning-hover); --btn-fg:var(--warning-foreground); }
+@media (hover:hover) { .btn-solid.btn-tone-warning:hover:not(:disabled) { --btn-bg:var(--warning-hover); --btn-fg:var(--warning-foreground); } }
 /* e o mesmo tom SEM caixa: contorno, fantasma, link e navegação. ⚠ Desde a 0.27.0 (ADR-0061) o
    token de tom (`--success`) é o FUNDO cheio — a mesma cor funda nos dois temas —, e não serve
    de letra no escuro. Letra, ícone, borda e barra sobre a superfície usam o par de letra
    (`--success-400`, `--info-400`, `--warning-400`, `--danger-400`), que cada tema ajusta. */
-.btn-tone-brand,.btn-tone-brand:hover:not(:disabled) { --btn-fg:var(--primary-emphasis); }
+.btn-tone-brand { --btn-fg:var(--primary-emphasis); }
+@media (hover:hover) { .btn-tone-brand:hover:not(:disabled) { --btn-fg:var(--primary-emphasis); } }
 .btn-outline.btn-tone-brand { --btn-border:var(--primary-emphasis); }
-.btn-tone-brand:not(.btn-link):hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--primary) 14%, transparent); }
-.btn-tone-danger,.btn-tone-danger:hover:not(:disabled) { --btn-fg:var(--danger-400); }
-[data-theme="light"] .btn-tone-danger:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *),[data-theme="light"] .btn-tone-danger:hover:not(:disabled):where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:var(--danger-400); }
-@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-tone-danger:where(:not([data-theme] *)),:where(:root):not([data-theme]) .btn-tone-danger:hover:not(:disabled):where(:not([data-theme] *)){ --btn-fg:var(--danger-400); }}
+@media (hover:hover) { .btn-tone-brand:not(.btn-link):hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--primary) 14%, transparent); } }
+.btn-tone-danger { --btn-fg:var(--danger-400); }
+@media (hover:hover) { .btn-tone-danger:hover:not(:disabled) { --btn-fg:var(--danger-400); } }
+[data-theme="light"] .btn-tone-danger:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:var(--danger-400); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-tone-danger:where(:not([data-theme] *)){ --btn-fg:var(--danger-400); }}
+@media (hover:hover) { [data-theme="light"] .btn-tone-danger:hover:not(:disabled):where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:var(--danger-400); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-tone-danger:hover:not(:disabled):where(:not([data-theme] *)){ --btn-fg:var(--danger-400); }} }
 .btn-outline.btn-tone-danger { --btn-border:var(--danger-400); }
-.btn-tone-danger:not(.btn-link):hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--destructive) 14%, transparent); }
-.btn-tone-success,.btn-tone-success:hover:not(:disabled) { --btn-fg:var(--success-400); }
+@media (hover:hover) { .btn-tone-danger:not(.btn-link):hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--destructive) 14%, transparent); } }
+.btn-tone-success { --btn-fg:var(--success-400); }
+@media (hover:hover) { .btn-tone-success:hover:not(:disabled) { --btn-fg:var(--success-400); } }
 .btn-outline.btn-tone-success { --btn-border:var(--success-400); }
-.btn-tone-success:not(.btn-link):not(.btn-solid):not(.btn-soft):not(.btn-outline):hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--success) 14%, transparent); }
-.btn-tone-info,.btn-tone-info:hover:not(:disabled) { --btn-fg:var(--info-400); }
+@media (hover:hover) { .btn-tone-success:not(.btn-link):not(.btn-solid):not(.btn-soft):not(.btn-outline):hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--success) 14%, transparent); } }
+.btn-tone-info { --btn-fg:var(--info-400); }
+@media (hover:hover) { .btn-tone-info:hover:not(:disabled) { --btn-fg:var(--info-400); } }
 .btn-outline.btn-tone-info { --btn-border:var(--info-400); }
-.btn-tone-info:not(.btn-link):not(.btn-solid):not(.btn-soft):not(.btn-outline):hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--info) 14%, transparent); }
-.btn-tone-warning,.btn-tone-warning:hover:not(:disabled) { --btn-fg:var(--warning-400); }
+@media (hover:hover) { .btn-tone-info:not(.btn-link):not(.btn-solid):not(.btn-soft):not(.btn-outline):hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--info) 14%, transparent); } }
+.btn-tone-warning { --btn-fg:var(--warning-400); }
+@media (hover:hover) { .btn-tone-warning:hover:not(:disabled) { --btn-fg:var(--warning-400); } }
 .btn-outline.btn-tone-warning { --btn-border:var(--warning-400); }
-.btn-tone-warning:not(.btn-link):not(.btn-solid):not(.btn-soft):not(.btn-outline):hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--warning) 14%, transparent); }
+@media (hover:hover) { .btn-tone-warning:not(.btn-link):not(.btn-solid):not(.btn-soft):not(.btn-outline):hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--warning) 14%, transparent); } }
 /* appearance="soft" (15/10/2026, o "danger-soft" da referência): o fundo clarinho do tom e a letra do tom (a letra é a
    do tom, das regras acima). Em repouso, a tinta que os botões sem caixa usam no hover (14%); no hover, 22%. O neutro
    é o fundo --muted com a letra normal. */
 .btn-soft { --btn-border:transparent; }
 .btn-soft.btn-tone-neutral { --btn-bg:var(--muted); --btn-fg:var(--foreground); }
-.btn-soft.btn-tone-neutral:hover:not(:disabled) { --btn-bg:var(--secondary-hover); }
+@media (hover:hover) { .btn-soft.btn-tone-neutral:hover:not(:disabled) { --btn-bg:var(--secondary-hover); } }
 .btn-soft.btn-tone-brand { --btn-bg:color-mix(in oklab, var(--primary) 14%, transparent); }
-.btn-soft.btn-tone-brand:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--primary) 22%, transparent); }
+@media (hover:hover) { .btn-soft.btn-tone-brand:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--primary) 22%, transparent); } }
 /* Os quatro tons de estado no fundo clarinho do próprio tom (`--{tom}-bg`, o dos avisos), e 8% do tom com o mouse em
    cima (15/10/2026): com o tom a 14% e 22% por cima da página, o rótulo `info` caía a 4,10:1 parado e 3,69:1 com o
    mouse no claro, e o vermelho e o verde a 4,42 e 4,23 com o mouse. Medido: assim o pior é o `info` do claro, 5,08
@@ -4066,14 +4074,14 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
 /* E o suave fica FORA das regras gerais de mouse dos tons (`:not(.btn-soft)` nelas): sendo mais fortes, elas pintavam o
    suave com o tom a 14% por cima da página, e a regra de mouse dele nunca valia — o teste do mouse em cima pegou. */
 .btn-soft.btn-tone-danger { --btn-bg:var(--danger-bg); }
-.btn-soft.btn-tone-danger:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--destructive) 8%, var(--danger-bg)); }
+@media (hover:hover) { .btn-soft.btn-tone-danger:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--destructive) 8%, var(--danger-bg)); } }
 .btn-soft.btn-tone-success { --btn-bg:var(--success-bg); }
-.btn-soft.btn-tone-success:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--success) 8%, var(--success-bg)); }
+@media (hover:hover) { .btn-soft.btn-tone-success:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--success) 8%, var(--success-bg)); } }
 .btn-soft.btn-tone-warning { --btn-bg:var(--warning-bg); }
-.btn-soft.btn-tone-warning:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--warning) 8%, var(--warning-bg)); }
+@media (hover:hover) { .btn-soft.btn-tone-warning:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--warning) 8%, var(--warning-bg)); } }
 .btn-soft.btn-tone-info { --btn-bg:var(--info-bg); }
-.btn-soft.btn-tone-info:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--info) 8%, var(--info-bg)); }
-.btn-nav:hover:not(:disabled):not([aria-disabled="true"]) { --btn-fg:var(--foreground); }
+@media (hover:hover) { .btn-soft.btn-tone-info:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--info) 8%, var(--info-bg)); } }
+@media (hover:hover) { .btn-nav:hover:not(:disabled):not([aria-disabled="true"]) { --btn-fg:var(--foreground); } }
 /* O botão só de ícone é REDONDO, em todos os tamanhos — decisão do Victor, 25/09/2026
    (ADR-0052). Era um quadrado de canto 10px (6px nos dois menores). A referência faz o
    botão só de ícone redondo, e os botões de texto da Aurea já são cápsula: o de ícone era o único quadrado. */
@@ -4114,7 +4122,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
    medido: 1,91:1 no branco. A escolha continua dita pelo fundo branco da escolhida e pelo nome da opção. */
 .theme-switch-option:has(:checked) { background:var(--white); color:var(--black); }
 .theme-switch-option:has(:checked[value="light"]) { color:var(--brand-yellow); }
-.theme-switch-option:hover:not(:has(:checked,:disabled)) { color:var(--foreground); }
+@media (hover:hover) { .theme-switch-option:hover:not(:has(:checked,:disabled)) { color:var(--foreground); } }
 .theme-switch-option:has(:focus-visible) { outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); }
 .theme-switch-option:has(:disabled) { opacity:var(--opacity-disabled); cursor:not-allowed; }
 .theme-switch-input { position:absolute; inset:0; z-index:1; margin:0; opacity:0; cursor:inherit; }
@@ -4173,7 +4181,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
 .toolbar.toolbar-brand { justify-content:space-between; min-block-size:calc(var(--control-h-xl) + var(--space-05)); padding:0 var(--space-1) 0 var(--space-4);
   background:var(--primary); color:var(--primary-foreground); font-weight:var(--weight-semibold); }
 .toolbar-brand .btn { --btn-bg:var(--control-thumb); --btn-fg:var(--primary-foreground); background:var(--btn-bg); color:var(--btn-fg); }
-.toolbar-brand .btn:hover:not(:disabled) { --btn-bg:color-mix(in oklab,var(--control-thumb) 88%,var(--primary-foreground)); }
+@media (hover:hover) { .toolbar-brand .btn:hover:not(:disabled) { --btn-bg:color-mix(in oklab,var(--control-thumb) 88%,var(--primary-foreground)); } }
 .toolbar-group { display:flex; align-items:center; gap:var(--space-1); }
 /* O separador da barra (o Victor, 14/11/2026, *"Pode (Recomendado)"*): era da altura do botão (36), com 4 a mais de cada
    lado (12 com o vão da barra). Agora é o da referência: metade da altura do botão, no meio, e só o vão da barra (8) de
@@ -4225,12 +4233,12 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
 .hint { color:var(--muted-foreground); font-size:var(--text-xs); font-weight:var(--weight-regular); line-height:var(--space-4); }
 .label-required { margin-inline-start:var(--space-05); color:var(--danger-400); }
 .input,.textarea,.select { width:100%; min-width:0; block-size:var(--step-h,var(--control-h-md)); padding-block:0; padding-inline:var(--step-field-px,var(--space-3)); color:var(--foreground); background:var(--field-bg); border:1px solid transparent; border-radius:var(--radius-control); transition:border-color var(--duration-fast),background-color var(--duration-fast),box-shadow var(--duration-fast); }@supports (corner-shape: superellipse(2)){.input,.textarea,.select{corner-shape:round}}
-.input:hover,.textarea:hover,.select:hover { border-color:transparent; }
+@media (hover:hover) { .input:hover,.textarea:hover,.select:hover { border-color:transparent; } }
 /* `variant="secondary"` (0.32.0), o da referência: o campo de fundo NEUTRO e sem borda à vista, para
    dentro de um cartão, onde o fundo de campo some contra o do cartão. A borda fica (transparente),
    para o foco continuar sendo a borda que muda de cor (ADR-0059). */
 .input-secondary,.textarea-secondary { background:var(--secondary); border-color:transparent; }
-.input-secondary:hover,.textarea-secondary:hover { background:var(--secondary-hover); border-color:transparent; }
+@media (hover:hover) { .input-secondary:hover,.textarea-secondary:hover { background:var(--secondary-hover); border-color:transparent; } }
 .input::placeholder,.textarea::placeholder { color:var(--subtle-foreground); }
 .input:disabled,.textarea:disabled,.select:disabled { opacity:var(--opacity-disabled); cursor:not-allowed; }
 /* O `padding-inline` daqui tem de LER a variável também, e com o próprio padrão: a base do
@@ -4252,7 +4260,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
 /* ESCALA DA REFERÊNCIA (ADR-0050, 24/09/2026): no computador o texto digitado é 14, como toda peça;
    no telefone ele sobe para 16. É a regra dela (a troca é em 640px), e a razão
    é do Safari do iPhone: campo com letra menor que 16 faz a página AMPLIAR sozinha ao ganhar foco. */
-@media (max-width:39.99875em) { .input,.textarea,.number-field-input,.select-value { font-size:var(--text-base); } }
+@media (width < 40em) { .input,.textarea,.number-field-input,.select-value { font-size:var(--text-base); } }
 [data-theme="light"] .input:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *),[data-theme="light"] .textarea:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *),[data-theme="light"] .select:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { color-scheme:light; }
 @media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .input:where(:not([data-theme] *)),:where(:root):not([data-theme]) .textarea:where(:not([data-theme] *)),:where(:root):not([data-theme]) .select:where(:not([data-theme] *)){ color-scheme:light; }}
 /* NumberField (Lote 1): menos · campo · mais numa peça só, que é onde as referências convergem.
@@ -4265,17 +4273,18 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
    botões soltos subiam. */
 .number-field { display:inline-flex; }
 .number-field-group { display:inline-flex; align-items:stretch; block-size:var(--control-h-md); border:var(--border-width) solid transparent; border-radius:var(--radius-full); background:var(--field-bg); overflow:hidden; transition:border-color var(--duration-fast),box-shadow var(--duration-fast); }@supports (corner-shape: superellipse(2)){.number-field-group{corner-shape:round}}
-.number-field-group:hover { border-color:transparent; }
+@media (hover:hover) { .number-field-group:hover { border-color:transparent; } }
 .number-field-group:focus-within { outline:var(--focus-width) solid var(--focus-strong); outline-offset:0; border-color:transparent; }
 .number-field-input { width:var(--space-16); text-align:center; font-variant-numeric:tabular-nums; }
 .number-field-group > .number-field-input { block-size:auto; border:0; border-radius:0; background:transparent; }
 .number-field-group > .number-field-input:focus-visible { outline:none; }
 .number-field-button { flex:none; display:inline-flex; align-items:center; justify-content:center; inline-size:var(--space-10); padding:0; border:0; background:transparent; color:var(--foreground); cursor:pointer; transition:background var(--duration-fast); }
 .number-field-button .icon { --step-icon:var(--icon-sm); }
-.number-field-button:hover:not(:disabled) { background:var(--surface-hover); }
+@media (hover:hover) { .number-field-button:hover:not(:disabled) { background:var(--surface-hover); } }
 /* 2-B: no somente leitura os +/− não fazem nada — e acendiam ao passar o mouse e ao apertar. Agora ficam parados, sem a
    mãozinha (a referência também não desenha o somente leitura). */
-:is(.number-field[data-readonly] .number-field-button,.number-field-button[data-readonly]):is(:hover,:active) { background:transparent; }
+:is(.number-field[data-readonly] .number-field-button,.number-field-button[data-readonly]):active { background:transparent; }
+@media (hover:hover) { :is(.number-field[data-readonly] .number-field-button,.number-field-button[data-readonly]):hover { background:transparent; } }
 :is(.number-field[data-readonly] .number-field-button,.number-field-button[data-readonly]) { cursor:default; }
 .number-field-button:active:not(:disabled) { background:color-mix(in oklab, var(--foreground) 10%, transparent); }
 .number-field-button:disabled { opacity:var(--opacity-disabled); cursor:not-allowed; }
@@ -4296,7 +4305,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
    sobre o gesto, que é o defeito de classe do `.tabs-vertical` pego pelo G-GATE-02 — a pele
    descrevendo um comportamento que não é o que acontece. */
 .number-field-scrub-vertical { cursor:ns-resize; }
-.number-field-scrub:hover { background:var(--surface-hover); color:var(--foreground); }
+@media (hover:hover) { .number-field-scrub:hover { background:var(--surface-hover); color:var(--foreground); } }
 .number-field-scrub[data-disabled] { opacity:var(--opacity-disabled); cursor:not-allowed; }
 /* O cursor virtual é PORTALADO para o <body> — o ponteiro do sistema fica escondido pelo Pointer
    Lock durante o arraste, e este elemento é o que a pessoa vê no lugar dele. Portalado, ele sai
@@ -4323,12 +4332,12 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
    O foco é do CONTROLE e aparece na MOLDURA: `:focus-within` põe o anel no grupo, porque o
    contorno do input de dentro ficaria escondido atrás da borda do grupo. */
 .input-group { display:flex; flex-wrap:wrap; align-items:center; inline-size:100%; min-inline-size:0; min-block-size:var(--control-h-md); background:var(--field-bg); border:1px solid transparent; border-radius:var(--radius-control); transition:border-color var(--duration-fast),box-shadow var(--duration-fast); }@supports (corner-shape: superellipse(2)){.input-group{corner-shape:round}}
-.input-group:hover { border-color:transparent; }
+@media (hover:hover) { .input-group:hover { border-color:transparent; } }
 /* A pele `secondary` do campo vale para o GRUPO, como o tamanho (abaixo): quem desenha a caixa é o grupo, e o
    `ColorField variant="secondary"` (e todo `InputGroup` com um `Input variant="secondary"` dentro) saía igual ao
    `primary` (medido na bancada em 14/10/2026). Antes do foco, para a borda do foco valer. */
 .input-group:has(>.input-secondary) { background:var(--secondary); border-color:transparent; }
-.input-group:has(>.input-secondary):hover { background:var(--secondary-hover); }
+@media (hover:hover) { .input-group:has(>.input-secondary):hover { background:var(--secondary-hover); } }
 .input-group:focus-within { outline:var(--focus-width) solid var(--focus-strong); outline-offset:0; border-color:transparent; }
 .input-group:has(.input-sm) { min-block-size:var(--control-h-sm); }
 .input-group:has(.input-lg) { min-block-size:var(--control-h-lg); }
@@ -4454,7 +4463,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
    de virar a seta seriam dois idiomas para "isto está aberto". */
 .collapsible { display:grid; }
 .collapsible-trigger { display:flex; align-items:center; gap:var(--space-2); inline-size:100%; min-block-size:var(--control-h-sm); padding:0; border:0; background:transparent; color:var(--foreground); font:inherit; font-weight:var(--weight-medium); text-align:start; cursor:pointer; }
-.collapsible-trigger:hover:not([data-disabled]) { color:var(--primary); }
+@media (hover:hover) { .collapsible-trigger:hover:not([data-disabled]) { color:var(--primary); } }
 /* Desativado (lote 1, 20/10/2026): o motor marca o gatilho com `data-disabled`; ele recua e não acende no hover. */
 .collapsible-trigger[data-disabled] { opacity:var(--opacity-disabled); cursor:not-allowed; }
 .collapsible-chevron { flex:none; transition:transform var(--duration-fast) var(--ease-standard); }
@@ -4510,7 +4519,8 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
 /* O atalho do item (15/10/2026), como o da referência: o `Kbd` na ponta da linha. */
 .list-box-item-kbd { flex:none; margin-inline-start:auto; }
 .list-box-item:has(.list-box-item-indicator) { padding-inline-end:calc(var(--space-4) + var(--icon-sm) + var(--space-1)); }
-.list-box-item:hover:not([aria-disabled="true"]),.list-box-item:focus-visible { background:var(--secondary); }
+.list-box-item:focus-visible { background:var(--secondary); }
+@media (hover:hover) { .list-box-item:hover:not([aria-disabled="true"]) { background:var(--secondary); } }
 .list-box-item:focus-visible { outline-offset:calc(-1 * var(--focus-width)); }
 .list-box-item:active:not([aria-disabled="true"]) { transform:scale(.98); }
 .list-box-item[aria-disabled="true"] { opacity:var(--opacity-disabled); cursor:not-allowed; }
@@ -4812,8 +4822,9 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
   border-radius:calc(var(--radius-card) - var(--space-05)); background:var(--area-bg); color:inherit; text-align:start; font:inherit; white-space:normal;
   transition:background-color var(--duration-fast); }@supports (corner-shape: superellipse(2)){.btn.toggle.toggle-area{corner-shape:superellipse(1.65);border-radius:calc(calc(var(--radius-card) - var(--space-05)) * 1.5)}}
 .btn.toggle.toggle-area.btn-tertiary { --area-bg:var(--fill-2); --area-hover:var(--fill-3); --area-on:var(--primary); --area-on-fg:var(--primary-foreground); }
-.btn.toggle.toggle-area:hover:not(:disabled) { background:var(--area-hover); }
-.btn.toggle.toggle-area[aria-pressed="true"],.btn.toggle.toggle-area[aria-pressed="true"]:hover:not(:disabled) { --btn-bg:var(--area-on); background:var(--area-on); color:var(--area-on-fg); }
+@media (hover:hover) { .btn.toggle.toggle-area:hover:not(:disabled) { background:var(--area-hover); } }
+.btn.toggle.toggle-area[aria-pressed="true"] { --btn-bg:var(--area-on); background:var(--area-on); color:var(--area-on-fg); }
+@media (hover:hover) { .btn.toggle.toggle-area[aria-pressed="true"]:hover:not(:disabled) { --btn-bg:var(--area-on); background:var(--area-on); color:var(--area-on-fg); } }
 .btn.toggle.toggle-area[aria-pressed="true"]::after { content:none; }
 .btn.toggle.toggle-area-pill { inline-size:auto; align-self:flex-start; border-radius:var(--radius-full); }@supports (corner-shape: superellipse(2)){.btn.toggle.toggle-area-pill{corner-shape:round}}
 /* ── SELECIONADO: uma linguagem só ────────────────────────────────────────────────────
@@ -4839,7 +4850,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
    escolheu para a página atual da paginação), aqui sobre o cinza, para o grupo colado continuar uma
    cápsula só. A letra da marca e o fio continuam os do "selecionado". */
 .btn.toggle[data-pressed]:where([data-brand="ember"],[data-brand="ember"] *) { --btn-bg:color-mix(in oklab, var(--primary) 10%, var(--secondary)); background:var(--btn-bg); }
-.btn.toggle[data-pressed]:hover:not(:disabled):not([aria-disabled="true"]):where([data-brand="ember"],[data-brand="ember"] *) { --btn-bg:color-mix(in oklab, var(--primary) 10%, var(--secondary-hover)); }
+@media (hover:hover) { .btn.toggle[data-pressed]:hover:not(:disabled):not([aria-disabled="true"]):where([data-brand="ember"],[data-brand="ember"] *) { --btn-bg:color-mix(in oklab, var(--primary) 10%, var(--secondary-hover)); } }
 /* O ATIVO DA NAV DA LATERAL sai da escala DELA, e não da página (20/08/2026, o Victor viu sob a
    marca `ember`). Ele dividia esta regra com o `.segmented`, que vive no conteúdo — e `--secondary`
    é quase branco no tema claro. Numa lateral escura isso desenhava uma pílula branca com texto
@@ -4929,7 +4940,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
 .badge-dot { flex:none; width:var(--space-2); height:var(--space-2); border-radius:var(--radius-full); background:currentColor; }@supports (corner-shape: superellipse(2)){.badge-dot{corner-shape:round}}
 .badge-image { flex:none; width:var(--space-4); height:var(--space-4); border-radius:var(--radius-full); object-fit:cover; }@supports (corner-shape: superellipse(2)){.badge-image{corner-shape:round}}
 .badge-dismiss { display:inline-flex; align-items:center; justify-content:center; flex:none; width:var(--space-4); height:var(--space-4); margin-inline-end:calc(var(--space-1)*-1); padding:0; border:0; border-radius:var(--radius-full); background:transparent; color:inherit; cursor:pointer; }@supports (corner-shape: superellipse(2)){.badge-dismiss{corner-shape:round}}
-.badge-dismiss:hover { background:color-mix(in srgb,currentColor 16%,transparent); }
+@media (hover:hover) { .badge-dismiss:hover { background:color-mix(in srgb,currentColor 16%,transparent); } }
 .badge-dismiss .icon { width:var(--space-3); height:var(--space-3); }
 
 /* As quatro variantes de propósito vivem no bloco das ÊNFASES, mais abaixo, porque é de lá que
@@ -5081,13 +5092,13 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
    viram link (`.btn`, `.sidebar-item`, `.nav-list-row`…) já tiravam; o cartão e o item de menu
    não. Quem cobra é o `link-sem-sublinhado.spec.ts`. */
 .card-interactive { cursor:pointer; inline-size:100%; text-decoration:none; font:inherit; text-align:inherit; color:inherit; transition:transform var(--duration-fast),border-color var(--duration-fast),background var(--duration-fast); }
-.card-interactive:hover { transform:translateY(-2px); border-color:transparent; background:var(--surface-2); }
+@media (hover:hover) { .card-interactive:hover { transform:translateY(-2px); border-color:transparent; background:var(--surface-2); } }
 /* O LEVANTAR (`lift`, o site B — aprovado pela bancada em 01/11/2026): o cartão clicável que SOBE com sombra, em vez de
    trocar o fundo. Sobe 4 (`--space-1`), fica na cor do cartão e ganha a `--shadow-md`; parado para quem pede menos
    movimento. Variação: sem `lift`, o cartão clicável continua o de sempre (sobe 2 e troca o fundo). */
 .card-interactive.card-lift { transition:transform var(--duration-base),box-shadow var(--duration-base),background var(--duration-fast); }
-.card-interactive.card-lift:hover { transform:translateY(calc(-1 * var(--space-1))); background:var(--card); box-shadow:var(--shadow-md); }
-@media (prefers-reduced-motion:reduce) { .card-interactive.card-lift:hover { transform:none; } }
+@media (hover:hover) { .card-interactive.card-lift:hover { transform:translateY(calc(-1 * var(--space-1))); background:var(--card); box-shadow:var(--shadow-md); } }
+@media (prefers-reduced-motion:reduce) { @media (hover:hover) { .card-interactive.card-lift:hover { transform:none; } } }
 .card-selected { border-color:transparent; background:color-mix(in oklab,var(--primary) 12%,var(--card)); }
 .card-danger { border-color:transparent; background:var(--danger-bg); }
 /* MT-01 (10/10/2026, ADR-0063): o cartão `contrast` traz `data-theme="dark"` no próprio elemento —
@@ -5133,7 +5144,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
    para baixo do texto, na mesma coluna — a referência repete o botão no celular; aqui ele só muda de lugar. */
 .alert-has-action { grid-template-columns:auto minmax(0,1fr) auto auto; }
 .alert-action { display:flex; align-items:center; align-self:center; gap:var(--space-2); }
-@media (max-width:39.9375em) { .alert-has-action { grid-template-columns:auto minmax(0,1fr) auto; } .alert-has-action > .alert-action { grid-column:2; grid-row:2; justify-self:start; align-self:start; } }
+@media (width < 40em) { .alert-has-action { grid-template-columns:auto minmax(0,1fr) auto; } .alert-has-action > .alert-action { grid-column:2; grid-row:2; justify-self:start; align-self:start; } }
 /* Banner: aviso de largura de página. Base ANTES das variantes — mesma
    especificidade, então a última regra vence e a base apagaria as cores. */
 .banner { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:12px; padding:14px 18px; border:1px solid transparent; border-radius:var(--radius-card); background:var(--secondary); }@supports (corner-shape: superellipse(2)){.banner{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
@@ -5175,7 +5186,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
 .banner-consent-required { display:grid; gap:var(--space-1); }
 .banner-consent-required-head { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
 .banner-consent-required p { margin:0; color:var(--muted-foreground); font-size:var(--text-xs); line-height:var(--space-4); }
-@media (max-width:40em) { .banner:not(.banner-consent) { grid-template-columns:auto minmax(0,1fr); } .banner:not(.banner-consent)>:last-child { grid-column:2; justify-self:start; } }
+@media (width < 40em) { .banner:not(.banner-consent) { grid-template-columns:auto minmax(0,1fr); } .banner:not(.banner-consent)>:last-child { grid-column:2; justify-self:start; } }
 .progress { height:8px; overflow:hidden; border-radius:999px; background:var(--surface-3); }@supports (corner-shape: superellipse(2)){.progress{corner-shape:round}}
 .progress>span { display:block; height:100%; border-radius:inherit; background:var(--primary); }@supports (corner-shape: superellipse(2)){.progress>span{corner-shape:inherit}}
 /* AN-07 (03/10/2026): a caixa de fora, o texto de apoio e o tom. A anatomia é a da barra de progresso da
@@ -5282,7 +5293,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
 /* 0.32.0 — a trilha da referência: vão 6, link 14 PESO MÉDIO esmaecido (sublinhado com o mouse, como o
    dela), a página atual na cor do texto e em peso médio (era negrito), e o separador de 12 (era 16). */
 .breadcrumb { display:flex; align-items:center; flex-wrap:wrap; gap:calc(var(--space-1) + var(--space-05)); color:var(--muted-foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); }
-.breadcrumb a { color:inherit; text-decoration:none; } .breadcrumb a:hover { color:var(--foreground); text-decoration:underline; text-underline-offset:var(--space-05); }
+.breadcrumb a { color:inherit; text-decoration:none; } @media (hover:hover) { .breadcrumb a:hover { color:var(--foreground); text-decoration:underline; text-underline-offset:var(--space-05); } }
 .breadcrumb > .icon { --step-icon:var(--space-3); }
 .breadcrumb [aria-current="page"] { color:var(--foreground); font-weight:inherit; }
 /* PAGINATION (0.32.0) — a da referência: o resumo à esquerda (14 esmaecido) e os itens à direita,
@@ -5295,7 +5306,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
 .pagination-summary { margin-inline-end:auto; color:var(--muted-foreground); font-size:var(--text-sm); }
 .pagination-content { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-1); margin:0; padding:0; list-style:none; }
 .pagination-link { display:inline-flex; align-items:center; justify-content:center; gap:calc(var(--space-1) + var(--space-05)); min-inline-size:var(--control-h-sm); block-size:var(--control-h-sm); padding-inline:var(--space-1); border:var(--border-width) solid transparent; border-radius:var(--radius-full); background:transparent; color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); font-variant-numeric:tabular-nums; text-decoration:none; cursor:pointer; transition:background var(--duration-fast),transform var(--duration-fast) var(--ease-standard); }@supports (corner-shape: superellipse(2)){.pagination-link{corner-shape:round}}
-.pagination-link:hover:not(:disabled):not([aria-disabled="true"]) { background:var(--secondary); }
+@media (hover:hover) { .pagination-link:hover:not(:disabled):not([aria-disabled="true"]) { background:var(--secondary); } }
 .pagination-link:active:not(:disabled):not([aria-disabled="true"]) { transform:scale(.97); }
 .pagination-link:disabled,.pagination-link[aria-disabled="true"] { opacity:var(--opacity-disabled); cursor:not-allowed; }
 .pagination-link.active { border-color:transparent; background:color-mix(in srgb, var(--primary) 10%, transparent); color:var(--primary-emphasis); }
@@ -5347,12 +5358,12 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
 .stepper-path > .stepper > .step .step-dot { inline-size:var(--dot); block-size:var(--dot); margin:0; background:var(--card); color:var(--foreground); box-shadow:var(--shadow-sm);
   font-family:var(--font-code); font-weight:var(--weight-semibold); font-size:var(--text-base);
   transition:inline-size var(--duration-fast),block-size var(--duration-fast),background-color var(--duration-fast),color var(--duration-fast),box-shadow var(--duration-fast); }
-.stepper-path > .stepper > .step .step-trigger:hover .step-dot { box-shadow:var(--shadow-md); }
+@media (hover:hover) { .stepper-path > .stepper > .step .step-trigger:hover .step-dot { box-shadow:var(--shadow-md); } }
 .stepper-path > .stepper > .step-active .step-dot { inline-size:var(--dot-on); block-size:var(--dot-on); background:var(--foreground); color:var(--background); box-shadow:var(--shadow-sm); }
 .stepper-path > .stepper > .step-end { position:relative; z-index:1; justify-self:center; display:grid; place-items:center; block-size:var(--dot); min-inline-size:var(--dot);
   padding-inline:var(--space-3); border-radius:var(--radius-full); background:var(--fill-3-solid); color:var(--foreground); font-family:var(--font-code); font-size:var(--text-sm); }@supports (corner-shape: superellipse(2)){.stepper-path > .stepper > .step-end{corner-shape:round}}
 .stepper-path > .stepper > .step-end-start { background:var(--primary); color:var(--primary-foreground); }
-@container (max-width:30rem) {
+@container (width <= 30rem) {
   .stepper-path > .stepper { grid-template-columns:repeat(4,minmax(0,1fr)); }
   .stepper-path > .stepper:before { content:none; }
 }
@@ -5366,7 +5377,7 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
 .stepper-bar > .stepper > .step { flex:1; display:flex; }
 .stepper-bar > .stepper > .step:before { content:none; }
 .stepper-bar > .stepper > .step > .step-trigger { inline-size:100%; block-size:var(--space-3); border-radius:var(--radius-full); background:var(--fill-2); transition:background-color var(--duration-base); }@supports (corner-shape: superellipse(2)){.stepper-bar > .stepper > .step > .step-trigger{corner-shape:round}}
-.stepper-bar > .stepper > .step > .step-trigger:hover { background:var(--fill-3); }
+@media (hover:hover) { .stepper-bar > .stepper > .step > .step-trigger:hover { background:var(--fill-3); } }
 .stepper-bar > .stepper > .step-done > .step-trigger { background:var(--success-400); }
 .stepper-bar-count { flex:none; font-family:var(--font-code); font-weight:var(--weight-semibold); font-size:var(--text-sm); white-space:nowrap; }
 /* Etapa clicável (fluxo não-linear): o alvo é um botão de verdade, com o foco do sistema.
@@ -5384,8 +5395,8 @@ a.bottom-nav-item:not([aria-current]):hover { color:var(--bn-item-fg); }
    mouse não acende. */
 .step-disabled { opacity:var(--opacity-disabled); cursor:not-allowed; }
 .step-disabled .step-trigger { cursor:not-allowed; }
-.stepper-path > .stepper > .step-disabled .step-trigger:hover .step-dot { box-shadow:var(--shadow-sm); }
-.stepper-bar > .stepper > .step-disabled > .step-trigger:hover { background:var(--fill-2); }
+@media (hover:hover) { .stepper-path > .stepper > .step-disabled .step-trigger:hover .step-dot { box-shadow:var(--shadow-sm); } }
+@media (hover:hover) { .stepper-bar > .stepper > .step-disabled > .step-trigger:hover { background:var(--fill-2); } }
 .step:before { content:""; position:absolute; top:15px; inset-inline-start:-50%; width:100%; height:2px; background:var(--border); } .step:first-child:before { display:none; }
 /* 16/10/2026: o `Stepper` do React escreve `step-done` e `step-active`, e estas regras só liam `.step.done` e
    `.step.active` (a marcação à mão) — o passo concluído nunca ficava amarelo na web. As duas formas valem. */
@@ -5646,7 +5657,7 @@ button.tag-main { cursor:pointer; }
 .tag:has(> .tag-main:focus-visible) { outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); }
 .tag-remove { position:relative; display:inline-flex; align-items:center; justify-content:center; flex:none; inline-size:var(--space-3); block-size:var(--space-3); padding:0; border:0; border-radius:var(--radius-full); background:none; color:inherit; opacity:.7; cursor:pointer; }@supports (corner-shape: superellipse(2)){.tag-remove{corner-shape:round}}
 .tag-remove > .icon { --step-icon:var(--space-3); }
-.tag-remove:hover:not(:disabled) { opacity:1; }
+@media (hover:hover) { .tag-remove:hover:not(:disabled) { opacity:1; } }
 .tag-remove:disabled { cursor:not-allowed; }
 @media (pointer:coarse) { .tag-remove::before { content:""; position:absolute; inset:calc((var(--space-3) - var(--target-min)) / 2); border-radius:var(--radius-full); }@supports (corner-shape: superellipse(2)){.tag-remove::before{corner-shape:round}} }
 /* O container do grupo NUNCA teve regra: a sobreposição abaixo existia e os avatares empilhavam
@@ -5702,12 +5713,16 @@ button.tag-main { cursor:pointer; }
   background:var(--fill-3); transition:background-color var(--duration-base); }@supports (corner-shape: superellipse(2)){.kpi-bar-fill{corner-shape:round}}
 .kpi-bar-reading { position:absolute; inset-block-start:0; inset-inline-start:0; visibility:hidden; white-space:nowrap;
   font-family:var(--font-code); font-size:var(--text-sm); font-weight:var(--weight-semibold); }
-.kpi-bar:has(> input:checked) .kpi-bar-fill,.kpi-bar:hover .kpi-bar-fill { background:var(--foreground); }
-.kpi-bar:has(> input:checked) .kpi-bar-reading,.kpi-bar:hover .kpi-bar-reading { visibility:visible; }
-.kpi-bars:has(.kpi-bar:hover) .kpi-bar:has(> input:checked):not(:hover) .kpi-bar-reading { visibility:hidden; }
-.kpi-bars:has(.kpi-bar:hover) .kpi-bar:has(> input:checked):not(:hover) .kpi-bar-fill { background:var(--fill-3); }
-.kpi-brand .kpi-bar-fill,.kpi-brand .kpi-bars:has(.kpi-bar:hover) .kpi-bar:has(> input:checked):not(:hover) .kpi-bar-fill { background:var(--primary-foreground); }
-.kpi-brand .kpi-bar:has(> input:checked) .kpi-bar-fill,.kpi-brand .kpi-bar:hover .kpi-bar-fill { background:var(--control-thumb); }
+.kpi-bar:has(> input:checked) .kpi-bar-fill { background:var(--foreground); }
+@media (hover:hover) { .kpi-bar:hover .kpi-bar-fill { background:var(--foreground); } }
+.kpi-bar:has(> input:checked) .kpi-bar-reading { visibility:visible; }
+@media (hover:hover) { .kpi-bar:hover .kpi-bar-reading { visibility:visible; } }
+@media (hover:hover) { .kpi-bars:has(.kpi-bar:hover) .kpi-bar:has(> input:checked):not(:hover) .kpi-bar-reading { visibility:hidden; } }
+@media (hover:hover) { .kpi-bars:has(.kpi-bar:hover) .kpi-bar:has(> input:checked):not(:hover) .kpi-bar-fill { background:var(--fill-3); } }
+.kpi-brand .kpi-bar-fill { background:var(--primary-foreground); }
+@media (hover:hover) { .kpi-brand .kpi-bars:has(.kpi-bar:hover) .kpi-bar:has(> input:checked):not(:hover) .kpi-bar-fill { background:var(--primary-foreground); } }
+.kpi-brand .kpi-bar:has(> input:checked) .kpi-bar-fill { background:var(--control-thumb); }
+@media (hover:hover) { .kpi-brand .kpi-bar:hover .kpi-bar-fill { background:var(--control-thumb); } }
 .kpi-brand { --focus-strong:var(--primary-foreground); }
 .kpi-bars-x { display:grid; grid-template-columns:repeat(var(--kpi-bars,6),minmax(0,1fr)); gap:var(--space-2); text-align:center; font-family:var(--font-code); font-size:var(--text-xs); }
 /* DataList: chave/valor em duas colunas. O termo é secundário — mesmo idioma do cabeçalho de
@@ -5735,7 +5750,7 @@ button.tag-main { cursor:pointer; }
    valia nada — mídia não soma especificidade, então a base vencia por vir por último. Foi
    exatamente o que aconteceu na primeira tentativa, e é a armadilha que o comentário do
    `.banner` lá em cima já registrava. */
-@media (max-width:40em) { .data-list { grid-template-columns:minmax(0,1fr); } }
+@media (width < 40em) { .data-list { grid-template-columns:minmax(0,1fr); } }
 /* `layout` (o AUD-1, grupo 4 — 27/11/2026): `stacked` empilha em toda largura; `inline` fica lado a lado em toda largura. Os
    dois moram DEPOIS da regra do estreito e com duas classes, para ganhar dela (a mídia não soma força). */
 .data-list.data-list-stacked { grid-template-columns:minmax(0,1fr); }
@@ -5797,7 +5812,7 @@ button.tag-main { cursor:pointer; }
 .accordion-item > summary { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); padding:var(--space-4); border-radius:var(--radius-full); color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); line-height:var(--leading-normal); list-style:none; cursor:pointer; transition:background var(--duration-fast); }@supports (corner-shape: superellipse(2)){.accordion-item > summary{corner-shape:round}}
 .accordion-item > summary::-webkit-details-marker { display:none; }
 .accordion-title { min-inline-size:0; }
-.accordion-item:not([open]) > summary:hover:not([aria-disabled="true"]) { background:color-mix(in oklab, var(--foreground) 3%, transparent); }
+@media (hover:hover) { .accordion-item:not([open]) > summary:hover:not([aria-disabled="true"]) { background:color-mix(in oklab, var(--foreground) 3%, transparent); } }
 .accordion-item > summary[aria-disabled="true"] { opacity:var(--opacity-disabled); cursor:not-allowed; }
 /* A seta é desenho do CSS por máscara, como a do `KPI` e a do aviso preso ao botão (12/10/2026). No
    passo 4 ela entrou como `<Icon>`, que busca o arquivo de ícones: quem usava só o `Accordion` — que
@@ -5832,21 +5847,21 @@ button.tag-main { cursor:pointer; }
   transition:flex-grow calc(2 * var(--duration-slow)) var(--ease-emphasized),flex-basis calc(2 * var(--duration-slow)) var(--ease-emphasized),box-shadow var(--duration-base); }@supports (corner-shape: superellipse(2)){.accordion-horizontal > .accordion-item{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
 .accordion-horizontal > .accordion-item::after { content:none; }
 .accordion-horizontal > .accordion-item[open] { flex:1 1 0; }
-.accordion-horizontal > .accordion-item:not([open]):hover { box-shadow:var(--shadow-md); }
+@media (hover:hover) { .accordion-horizontal > .accordion-item:not([open]):hover { box-shadow:var(--shadow-md); } }
 .accordion-horizontal > .accordion-item > summary { flex:1; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:var(--space-3);
   padding:var(--space-5); border-radius:var(--radius-card); font-size:var(--text-base); }@supports (corner-shape: superellipse(2)){.accordion-horizontal > .accordion-item > summary{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
-.accordion-horizontal > .accordion-item:not([open]) > summary:hover:not([aria-disabled="true"]) { background:transparent; }
+@media (hover:hover) { .accordion-horizontal > .accordion-item:not([open]) > summary:hover:not([aria-disabled="true"]) { background:transparent; } }
 .accordion-horizontal > .accordion-item[open] > summary { flex:none; flex-direction:row; align-items:center; gap:var(--space-4); padding-block-end:var(--space-2); cursor:default; }
 .accordion-horizontal .accordion-chevron { display:none; }
 .accordion-horizontal > .accordion-item > .accordion-content { flex:1; min-block-size:0; overflow:auto; padding:var(--space-3) var(--space-6) var(--space-6); color:var(--foreground); font-size:var(--text-base); }
-@container (max-width:47.5rem) {
+@container (width <= 47.5rem) {
   .accordion.accordion-horizontal { flex-direction:column; block-size:auto; }
   .accordion-horizontal > .accordion-item,.accordion-horizontal > .accordion-item[open] { flex:none; }
   .accordion-horizontal > .accordion-item > summary { flex-direction:row; align-items:center; justify-content:flex-start; }
   .accordion-horizontal > .accordion-item > .accordion-content { padding:var(--space-3); }
 }
 @media (prefers-reduced-motion:reduce) { .accordion-horizontal > .accordion-item { transition:none; } }
-.accordion-surface > .accordion-item:not([open]) > summary:hover:not([aria-disabled="true"]) { background:var(--secondary); }
+@media (hover:hover) { .accordion-surface > .accordion-item:not([open]) > summary:hover:not([aria-disabled="true"]) { background:var(--secondary); } }
 @media (prefers-reduced-motion:reduce) { .accordion-chevron { transition:none; } }
 /* Mockup do kit de origem (apps/docs) — não é o Accordion do sistema, que é <details> nativo. */
 
@@ -5880,7 +5895,8 @@ button.tag-main { cursor:pointer; }
 .code-tabs-list { display:flex; gap:calc(var(--space-3) + var(--space-05)); padding:0 var(--space-4); overflow-x:auto; }
 .code-tab { position:relative; flex:none; padding:var(--space-2) 0; border:0; background:transparent; color:var(--muted-foreground);
   font-size:var(--text-sm); font-weight:var(--weight-medium); line-height:var(--leading-normal); cursor:pointer; }
-.code-tab:hover, .code-tab.active { color:var(--foreground); }
+.code-tab.active { color:var(--foreground); }
+@media (hover:hover) { .code-tab:hover { color:var(--foreground); } }
 .code-tab.active::after { content:""; position:absolute; inset-inline:0; inset-block-end:0; block-size:var(--focus-width); background:var(--primary); }
 .code-tab:focus-visible { outline-offset:calc(-1 * var(--focus-width)); }
 .code-tabs .code-block { border-radius:0; }
@@ -5991,7 +6007,7 @@ button.tag-main { cursor:pointer; }
 .toc-label { display:flex; align-items:center; gap:var(--space-2); margin:0 0 var(--space-1); padding-inline:var(--space-3); color:var(--muted-foreground); font-size:var(--text-sm); }
 .toc-label-icon { --toc-glifo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M32,64a8,8,0,0,1,8-8H216a8,8,0,0,1,0,16H40A8,8,0,0,1,32,64Zm8,48H168a8,8,0,0,0,0-16H40a8,8,0,0,0,0,16Zm176,24H40a8,8,0,0,0,0,16H216a8,8,0,0,0,0-16Zm-48,40H40a8,8,0,0,0,0,16H168a8,8,0,0,0,0-16Z'/%3E%3C/svg%3E"); flex:none; inline-size:var(--icon-sm); block-size:var(--icon-sm); background:currentColor; -webkit-mask:var(--toc-glifo) center/contain no-repeat; mask:var(--toc-glifo) center/contain no-repeat; }
 .toc a { padding:var(--space-1) var(--space-3); border-inline-start:2px solid transparent; color:var(--muted-foreground); font-size:var(--text-sm); text-decoration:none; }
-.toc a:hover { color:var(--foreground); }
+@media (hover:hover) { .toc a:hover { color:var(--foreground); } }
 .toc a[aria-current] { border-inline-start-color:transparent; color:var(--foreground); }
 /* O marcador do item ATUAL não é contorno: é o indicador, como o das abas (ADR-0072, item 5). Era a borda de um lado,
    que saiu junto com as linhas, e o item atual ficou só com a cor do texto. Volta como desenho cheio, no lugar da
@@ -6006,7 +6022,7 @@ button.tag-main { cursor:pointer; }
 .toc-progress .progress-circle-track { stroke:var(--fill-3); }
 .toc-progress-value { margin-inline-start:auto; font-family:var(--font-code); font-size:var(--text-xs); font-weight:var(--weight-medium); color:var(--muted-foreground); }
 .toc-segment a { display:flex; align-items:center; min-block-size:var(--space-10); padding-inline:var(--space-3); border-radius:var(--radius-control); }@supports (corner-shape: superellipse(2)){.toc-segment a{corner-shape:round}}
-.toc-segment a:hover { background:var(--fill-1); }
+@media (hover:hover) { .toc-segment a:hover { background:var(--fill-1); } }
 .toc-segment a[aria-current] { background:var(--segment); box-shadow:var(--shadow-sm); font-weight:var(--weight-semibold); }
 .toc-segment a[aria-current]::before { content:none; }
 /* `--log-h` é a QUINTA válvula de altura do core, no idioma de `--chart-h` (I4), `--qr-size` (B6),
@@ -6074,7 +6090,7 @@ button.tag-main { cursor:pointer; }
    dela), o escolhido no amarelo cheio, o de fora do mês esmaecido a meia força, o desligado riscado. */
 .calendar nav { position:absolute; inset-block-start:0; inset-inline-end:0; display:flex; }
 .calendar nav button { display:inline-flex; align-items:center; justify-content:center; width:var(--space-6); height:var(--space-6); padding:0; border:0; border-radius:var(--radius-full); background:transparent; color:var(--primary-emphasis); cursor:pointer; }@supports (corner-shape: superellipse(2)){.calendar nav button{corner-shape:round}}
-.calendar nav button:hover:not(:disabled):not([aria-disabled="true"]) { background:var(--secondary); }
+@media (hover:hover) { .calendar nav button:hover:not(:disabled):not([aria-disabled="true"]) { background:var(--secondary); } }
 .calendar nav button:active:not(:disabled):not([aria-disabled="true"]) { transform:scale(.95); }
 .calendar nav button:disabled { opacity:var(--opacity-disabled); cursor:not-allowed; }
 .calendar nav svg { width:var(--icon-sm); height:var(--icon-sm); fill:currentColor; }
@@ -6088,7 +6104,7 @@ button.tag-main { cursor:pointer; }
 .calendar th { padding:0 0 var(--space-2); text-align:center; color:var(--muted-foreground); font-size:var(--text-xs); font-weight:var(--weight-medium); }
 .calendar td { padding:0; text-align:center; }
 .calendar td button { display:flex; align-items:center; justify-content:center; width:var(--control-h-md); height:var(--control-h-md); border:0; border-radius:var(--radius-full); background:transparent; color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); font-variant-numeric:tabular-nums; cursor:pointer; }@supports (corner-shape: superellipse(2)){.calendar td button{corner-shape:round}}
-.calendar td button:hover:not(:disabled):not([aria-disabled="true"]) { background:var(--secondary); }
+@media (hover:hover) { .calendar td button:hover:not(:disabled):not([aria-disabled="true"]) { background:var(--secondary); } }
 .calendar td button:active:not(:disabled):not([aria-disabled="true"]) { transform:scale(.95); }
 .calendar td[data-today] button { background:color-mix(in oklab,var(--primary) 10%,var(--secondary)); color:var(--primary-emphasis); }
 .calendar td[data-selected] button { background:var(--primary); color:var(--primary-foreground); }
@@ -6182,7 +6198,8 @@ button.tag-main { cursor:pointer; }
 .media-control-row,.media-control-group { display:flex; align-items:center; gap:4px; }
 .media-control-row { min-width:0; justify-content:space-between; }
 .media-control { min-width:36px; height:36px; display:inline-grid; place-items:center; padding:0; border:1px solid transparent; border-radius:var(--radius-full); background:transparent; color:var(--media-foreground); cursor:pointer; }@supports (corner-shape: superellipse(2)){.media-control{corner-shape:round}}
-.media-control:hover,.media-control.active { background:var(--media-track); color:var(--primary); }
+.media-control.active { background:var(--media-track); color:var(--primary); }
+@media (hover:hover) { .media-control:hover { background:var(--media-track); color:var(--primary); } }
 .media-time { padding:0 7px; color:var(--media-muted); font:var(--text-xs) var(--font-code); white-space:nowrap; }
 .media-volume { width:82px; accent-color:var(--primary); }
 
@@ -6238,9 +6255,9 @@ button.tag-main { cursor:pointer; }
 .media-embed-facade[data-portrait]>img:not(.media-embed-backdrop) { object-fit:contain; }
 .media-embed-facade>.media-embed-backdrop { inset:calc(var(--space-8) * -1); inline-size:calc(100% + var(--space-8) * 2); block-size:calc(100% + var(--space-8) * 2); object-fit:cover; filter:blur(var(--space-4)); opacity:.6; }
 .media-embed-play { position:relative; display:grid; place-items:center; inline-size:var(--control-h-lg); block-size:var(--control-h-lg); border-radius:var(--radius-full); background:var(--primary); color:var(--primary-mark); box-shadow:var(--shadow-lg); }@supports (corner-shape: superellipse(2)){.media-embed-play{corner-shape:round}}
-.media-embed-facade:hover .media-embed-play { transform:scale(1.06); }
+@media (hover:hover) { .media-embed-facade:hover .media-embed-play { transform:scale(1.06); } }
 .media-embed-link { display:inline-flex; align-items:center; gap:var(--space-1); justify-self:start; color:var(--muted-foreground); font-size:var(--text-sm); }
-.media-embed-link:hover { color:var(--foreground); }
+@media (hover:hover) { .media-embed-link:hover { color:var(--foreground); } }
 .media-embed-link .icon { --step-icon:var(--icon-sm); }
 
 /* GALERIA (PLANO-1.0, item L2). A grade se adapta sozinha — `auto-fill` com um mínimo, e não um
@@ -6507,7 +6524,7 @@ button.tag-main { cursor:pointer; }
    640 para cima. Sem o atributo (a marcação pura), a janela fica no meio, como sempre ficou. */
 .dialog[data-placement="top"] { top:var(--dialog-margin); translate:none; }
 .dialog[data-placement="bottom"] { top:auto; bottom:var(--dialog-margin); translate:none; }
-@media (max-width:39.99875em) { .dialog[data-placement="auto"] { top:auto; bottom:var(--dialog-margin); translate:none; } }
+@media (width < 40em) { .dialog[data-placement="auto"] { top:auto; bottom:var(--dialog-margin); translate:none; } }
 /* size (B-03), decisão do Victor em 24/09/2026: as quatro larguras da referência — as do
    pacote de estilos dela, 20/24/28/32rem = 320/384/448/512 — mais 1024
    (o token --breakpoint-lg) e a tela cheia. O padrão passou a ser o `md` da referência, 448; até a 0.8.14
@@ -6599,7 +6616,7 @@ button.tag-main { cursor:pointer; }
 .toast-description { margin:0; color:var(--muted-foreground); font-size:var(--text-sm); line-height:var(--space-5); }
 .toast-action { flex:none; align-self:center; }
 /* No celular a ação desce para baixo do texto, alinhada com ele — como a dela. */
-@media (max-width:39.99875em) { .toast-content { flex-wrap:wrap; } .toast-text { flex-basis:calc(100% - var(--space-6) - var(--space-1) - var(--space-05)); } .toast-action { margin-inline-start:calc(var(--space-6) + var(--space-1) + var(--space-05)); } }
+@media (width < 40em) { .toast-content { flex-wrap:wrap; } .toast-text { flex-basis:calc(100% - var(--space-6) - var(--space-1) - var(--space-05)); } .toast-action { margin-inline-start:calc(var(--space-6) + var(--space-1) + var(--space-05)); } }
 /* As faces do tipo (desde 16/08/2026 elas pintam; o check 18 não enxerga classe por template). Em
    0.32.0 o tipo deixou de tingir o fundo e a borda: pinta o ícone e o título, no par `-400` da
    ADR-0061, como o aviso da referência. */
@@ -6611,7 +6628,8 @@ button.tag-main { cursor:pointer; }
    foco no aviso da frente (ou na pilha aberta); no toque, fica sempre à vista. */
 .toast-close.close-button { position:absolute; inset-block-start:calc(-1 * var(--space-1)); inset-inline-end:calc(-1 * var(--space-1)); inline-size:var(--space-5); block-size:var(--space-5); border:var(--border-width) solid transparent; background:var(--popover); opacity:0; pointer-events:none; transition:opacity var(--duration-fast) var(--ease-standard); }
 .toast-close.close-button .icon { --step-icon:var(--space-3); }
-:is(.toast[data-expanded],.toast:has(> .toast-content:not([data-behind]))):is(:hover,:focus-within) > .toast-close { opacity:1; pointer-events:auto; }
+:is(.toast[data-expanded],.toast:has(> .toast-content:not([data-behind]))):focus-within > .toast-close { opacity:1; pointer-events:auto; }
+@media (hover:hover) { :is(.toast[data-expanded],.toast:has(> .toast-content:not([data-behind]))):hover > .toast-close { opacity:1; pointer-events:auto; } }
 @media (hover:none) { :is(.toast[data-expanded],.toast:has(> .toast-content:not([data-behind]))) > .toast-close { opacity:1; pointer-events:auto; } }
 @media (pointer:coarse) { .toast-close.close-button::before { inset:calc((var(--space-5) - var(--target-min)) / 2); } }
 /* GAR-14 (0.28.0): o aviso do `Button share`, preso ao botão — "Link copiado", ou o erro com o link à
@@ -6714,7 +6732,8 @@ button.tag-main { cursor:pointer; }
 .menu-item-description { font-size:var(--text-xs); line-height:var(--leading-normal); font-weight:var(--weight-regular); color:var(--muted-foreground);
   overflow-wrap:break-word; }
 .menu-item > .menu-item-trailing { margin-inline-start:auto; color:var(--muted-foreground); }
-.menu-item[data-highlighted],.menu-item:hover:not([data-disabled]) { background:var(--surface-3); }
+.menu-item[data-highlighted] { background:var(--surface-3); }
+@media (hover:hover) { .menu-item:hover:not([data-disabled]) { background:var(--surface-3); } }
 /* Foco de TECLADO no item: a linha de foco, por dentro, porque a lista recorta o que passa da borda
    (B-09 e a ordem de 25/09/2026, "a referência sempre primeiro": o item de menu dela
    leva a linha de foco no foco de teclado). Até aqui a regra de cima apagava a linha com
@@ -6728,7 +6747,8 @@ button.tag-main { cursor:pointer; }
    erro (`--danger-400`, que passa de 4,5:1 nos dois temas) e, em destaque, o fundo suave do perigo — o mesmo do toque no
    nativo (`dangerBg`). 7 de 15 referências da web têm o item, e as duas primeiras pintam o texto e o ícone. */
 .menu-item-destructive,.menu-item-destructive > .menu-item-trailing { color:var(--danger-400); }
-.menu-item-destructive[data-highlighted],.menu-item-destructive:hover:not([data-disabled]) { background:var(--danger-bg); }
+.menu-item-destructive[data-highlighted] { background:var(--danger-bg); }
+@media (hover:hover) { .menu-item-destructive:hover:not([data-disabled]) { background:var(--danger-bg); } }
 /* CommandPalette (M6): a lista dentro da paleta. Reusa `.menu` e `.menu-item` — a paleta nao
    inventa uma segunda pele de lista, que e o defeito que a `.table-region` cobrou caro. O que se
    acrescenta e o teto de altura (a lista rola, a caixa nao cresce sem fim) e a linha do item,
@@ -6792,7 +6812,7 @@ button.tag-main { cursor:pointer; }
   border-radius:var(--radius-card); background:var(--fill-1); }@supports (corner-shape: superellipse(2)){.command-preview{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
 .command-foot { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-4); }
 .command-foot > .command-shortcuts { padding:0; }
-@media (max-width:80em) { .command-body { grid-template-columns:minmax(0,1fr); } .command-preview { display:none; } }
+@media (width <= 80em) { .command-body { grid-template-columns:minmax(0,1fr); } .command-preview { display:none; } }
 
 .menu-sep { height:1px; margin:6px 4px; background:var(--border); border:0; }
 /* G-API-02 — a anatomia que o menu ganhou quando o dado deixou de ter uma forma só.
@@ -6833,7 +6853,7 @@ button.tag-main { cursor:pointer; }
    fica com o fundo do passar o mouse e a letra na cor do texto: era o `--secondary` com a letra `--primary`, que pintava
    o amarelo (Gold) e o laranja (Ember) como LETRA no claro, contra a ADR-0083. Desativado, ele aparecia igual aos outros:
    agora apagado, com o cursor de proibido, e sem fundo ao passar o mouse. */
-.menubar-trigger:hover:not([data-disabled]) { background:var(--surface-hover); }
+@media (hover:hover) { .menubar-trigger:hover:not([data-disabled]) { background:var(--surface-hover); } }
 .menubar-trigger[data-popup-open] { background:var(--surface-hover); color:var(--foreground); }
 .menubar-trigger[data-disabled] { opacity:var(--opacity-disabled); cursor:not-allowed; }
 .menubar-trigger:focus-visible { outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); }
@@ -6882,7 +6902,7 @@ button.tag-main { cursor:pointer; }
 .menu-item > .menu-mark { order:2; margin-inline-start:auto; color:var(--muted-foreground); }
 /* MultiCombobox (Fase 4) — chips de multi-seleção + grupos. Espaçamento novo tokenizado. */
 .combobox-multi { display:flex; align-items:center; gap:var(--space-2); width:100%; min-width:0; min-height:var(--control-h-md); padding:var(--space-1) var(--space-2); background:var(--field-bg); border:1px solid transparent; border-radius:var(--radius-control); transition:border-color var(--duration-fast); }@supports (corner-shape: superellipse(2)){.combobox-multi{corner-shape:round}}
-.combobox-multi:hover { border-color:transparent; }
+@media (hover:hover) { .combobox-multi:hover { border-color:transparent; } }
 .combobox-multi:focus-within { outline:var(--focus-width) solid var(--focus-strong); outline-offset:0; border-color:transparent; }
 .combobox-multi>.combobox-actions { position:static; inset-inline-end:auto; }
 /* o campo de chips não é `.input`, então a regra de :disabled dos campos não o alcança. Quem
@@ -6892,7 +6912,7 @@ button.tag-main { cursor:pointer; }
 .combobox-chips { display:flex; flex:1; flex-wrap:wrap; align-items:center; gap:var(--space-2); min-width:0; }
 .combobox-chip { display:inline-flex; align-items:center; gap:var(--space-1); padding-block:var(--space-1); padding-inline:var(--space-3) var(--space-1); background:var(--secondary); color:var(--foreground); border-radius:var(--radius-control); font-size:var(--text-sm); }@supports (corner-shape: superellipse(2)){.combobox-chip{corner-shape:round}}
 .combobox-chip-remove { display:inline-flex; padding:0; border:0; background:transparent; color:var(--muted-foreground); border-radius:var(--radius-full); cursor:pointer; }@supports (corner-shape: superellipse(2)){.combobox-chip-remove{corner-shape:round}}
-.combobox-chip-remove:hover { color:var(--foreground); }
+@media (hover:hover) { .combobox-chip-remove:hover { color:var(--foreground); } }
 .combobox-chip-input { flex:1; min-width:6ch; height:var(--control-h-sm); border:0; background:transparent; padding:0 var(--space-1); color:var(--foreground); }
 .combobox-chip-input::placeholder { color:var(--subtle-foreground); }
 .combobox-chip-input:focus-visible { outline:none; }
@@ -6910,7 +6930,7 @@ button.tag-main { cursor:pointer; }
    A zona é um <label> em volta do <input> nativo: clique/foco/teclado de graça,
    o arrastar-soltar é reforço. Espaçamento novo tokenizado; superfície = card. */
 .dropzone { display:flex; flex-direction:column; align-items:center; gap:var(--space-2); padding:var(--space-8) var(--space-6); text-align:center; color:var(--muted-foreground); background:var(--surface-inset); border:1px dashed transparent; border-radius:var(--radius-card); cursor:pointer; transition:border-color var(--duration-fast),background-color var(--duration-fast); }@supports (corner-shape: superellipse(2)){.dropzone{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
-.dropzone:hover { border-color:transparent; }
+@media (hover:hover) { .dropzone:hover { border-color:transparent; } }
 .dropzone:focus-within { outline:var(--focus-width) solid var(--focus-strong); outline-offset:0; border-color:transparent; }
 /* A ÁREA DE SOLTAR (o lote 117, 27/11/2026 — o Victor: "Aprovo a área"; 5 de 6 referências marcam a área ao arrastar):
    parada, o ícone apagado (era o `--primary`); arrastando um arquivo por cima, o fundo na cor da marca a 16%, sem traço,
@@ -7018,11 +7038,11 @@ button.tag-main { cursor:pointer; }
 .tree, .tree-group { margin:0; padding:0; list-style:none; }
 .tree-item { outline:none; }
 .tree-node { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center; column-gap:0; min-height:var(--control-h-md); padding-block:var(--space-1); padding-inline-end:var(--space-3); border-radius:var(--radius-control); color:var(--foreground); cursor:pointer; user-select:none; }@supports (corner-shape: superellipse(2)){.tree-node{corner-shape:round}}
-.tree-node:hover { background:var(--surface-3); }
+@media (hover:hover) { .tree-node:hover { background:var(--surface-3); } }
 /* O item indisponível (o AUD-1, grupo 4 — 27/11/2026, *"Aprovo as duas"*): apagado, com o cursor de proibido, e o mouse não
    o acende. Continua no caminho das setas (`aria-disabled` no `treeitem`), como a linha do `NavList`. */
 .tree-item[aria-disabled="true"] > .tree-node { opacity:var(--opacity-disabled); cursor:not-allowed; }
-.tree-item[aria-disabled="true"] > .tree-node:not([data-selected]):hover { background:transparent; }
+@media (hover:hover) { .tree-item[aria-disabled="true"] > .tree-node:not([data-selected]):hover { background:transparent; } }
 .tree-item:focus-visible > .tree-node { outline:var(--focus-width) solid var(--focus-strong); outline-offset:calc(-1 * var(--focus-width)); }
 .tree-node[data-selected] { background:color-mix(in srgb,var(--primary) 14%,transparent); }
 /* A seta gira pela propriedade `rotate`, e não por `transform`: assim a rodinha que ocupa o lugar
@@ -7062,7 +7082,7 @@ button.tag-main { cursor:pointer; }
 .notification-group-label { margin:0; padding:var(--space-2) var(--space-3) var(--space-1); color:var(--muted-foreground); font-size:var(--text-xs); font-weight:var(--weight-semibold); letter-spacing:var(--tracking-wide); text-transform:uppercase; }
 .notification-item { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:baseline; column-gap:var(--space-3); row-gap:var(--space-1); width:100%; padding:var(--space-3); border:0; border-radius:var(--radius-sm); background:none; color:var(--foreground); font:inherit; text-align:start; }@supports (corner-shape: superellipse(2)){.notification-item{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-sm) * 1.5)}}
 button.notification-item { cursor:pointer; }
-button.notification-item:hover { background:var(--surface-3); }
+@media (hover:hover) { button.notification-item:hover { background:var(--surface-3); } }
 .notification-item:focus-visible { outline:var(--focus-width) solid var(--focus-strong); outline-offset:calc(-1 * var(--focus-width)); }
 .notification-dot { grid-row:1/-1; align-self:center; width:8px; height:8px; border-radius:50%; background:var(--primary); }@supports (corner-shape: superellipse(2)){.notification-dot{corner-shape:round}}
 .notification-item[data-read] .notification-dot { visibility:hidden; }
@@ -7143,7 +7163,8 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 /* A alça de largura toma o lugar do fio entre as colunas, como na referência. */
 .table-wrap thead th:has(> .datagrid-resizer)::after { content:none; }
 .datagrid-resizer { position:absolute; inset-block:0; inset-inline-end:0; inline-size:var(--space-1); padding:0; border:0; background:none; cursor:col-resize; touch-action:none; }
-.datagrid-resizer:hover, .datagrid-resizer:focus-visible { background:var(--primary); }
+.datagrid-resizer:focus-visible { background:var(--primary); }
+@media (hover:hover) { .datagrid-resizer:hover { background:var(--primary); } }
 .datagrid-resizer:focus-visible { outline:var(--focus-width) solid var(--focus-strong); outline-offset:calc(-1 * var(--focus-width)); }
 
 /* F8: o esqueleto dentro da célula. Sem altura própria ele mede zero — a `.skeleton`
@@ -7524,7 +7545,7 @@ button.graph-node-body { cursor:pointer; }
 .graph-group-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-weight:var(--weight-medium); }
 /* Os dois botões de fechar e abrir têm 24 de lado (`--space-6`): o alvo mínimo de toque (WCAG 2.5.8). */
 .graph-group-toggle { display:inline-grid; place-items:center; flex:none; inline-size:var(--space-6); block-size:var(--space-6); padding:0; border:0; border-radius:var(--radius-full); background:none; color:var(--muted-foreground); cursor:pointer; }@supports (corner-shape: superellipse(2)){.graph-group-toggle{corner-shape:round}}
-.graph-group-toggle:hover { background:var(--secondary); color:var(--foreground); }
+@media (hover:hover) { .graph-group-toggle:hover { background:var(--secondary); color:var(--foreground); } }
 /* O de NÓ senta no CANTO de baixo, à direita, como a quantidade no de cima: fechado, mostra QUANTOS
    guarda ("+12"). No canto, e não na borda: na borda ele cobria a alça da última porta (medido na
    bancada, a "porta 3" do núcleo saía por baixo dele). O selo de estado, embaixo à esquerda, encolhe. */
@@ -7561,7 +7582,7 @@ button.graph-node-body { cursor:pointer; }
    Agora vale SÓ para o shell que não tem gaveta — o `apps/docs/index.html`, que traz a
    própria `.doc-sidebar` e o próprio JS de abrir. O shell do sistema segue em grid de uma
    coluna com a gaveta acima. Sai junto com aquela página (achado M13). */
-@media (max-width:40em) { :root:not([data-density]) { --card-pad:var(--space-4); --section-gap:var(--space-4); } .doc-actions .select { flex:1; width:auto!important; min-width:0; } .doc-actions>.btn-primary { width:var(--control-h-md); padding:0; font-size:0; } .doc-actions>.btn-primary .mono { display:none; } .tabs,.pagination,.segmented { max-width:100%; overflow-x:auto; } .step:nth-child(3):before { display:none; } .alert { grid-template-columns:auto minmax(0,1fr); } .alert>:last-child { grid-column:2; justify-self:start; } .log-line { grid-template-columns:70px 58px minmax(0,1fr); gap:6px; } .queue-item>.badge { grid-column:2; justify-self:start; } .event-row>.badge { grid-column:3; justify-self:start; } .message { grid-template-columns:1fr; } .media-player { min-height:330px; aspect-ratio:auto; } .media-overlay-title { top:12px; left:12px; right:12px; } .media-controls { padding:10px; } .media-control-row { align-items:flex-start; flex-direction:column; gap:8px; } .media-control-row>.media-control-group { width:100%; justify-content:space-between; } .media-optional,.media-volume { display:none; } .media-time { padding:0 4px; font-size:var(--text-xs); } .toast-stack { inset-inline:12px; bottom:12px; } .toast { width:100%; min-width:0; grid-template-columns:minmax(0,1fr) auto; } .drawer { width:100%; padding:20px; } .dialog { padding:20px; } }
+@media (width < 40em) { :root:not([data-density]) { --card-pad:var(--space-4); --section-gap:var(--space-4); } .doc-actions .select { flex:1; width:auto!important; min-width:0; } .doc-actions>.btn-primary { width:var(--control-h-md); padding:0; font-size:0; } .doc-actions>.btn-primary .mono { display:none; } .tabs,.pagination,.segmented { max-width:100%; overflow-x:auto; } .step:nth-child(3):before { display:none; } .alert { grid-template-columns:auto minmax(0,1fr); } .alert>:last-child { grid-column:2; justify-self:start; } .log-line { grid-template-columns:70px 58px minmax(0,1fr); gap:6px; } .queue-item>.badge { grid-column:2; justify-self:start; } .event-row>.badge { grid-column:3; justify-self:start; } .message { grid-template-columns:1fr; } .media-player { min-height:330px; aspect-ratio:auto; } .media-overlay-title { top:12px; left:12px; right:12px; } .media-controls { padding:10px; } .media-control-row { align-items:flex-start; flex-direction:column; gap:8px; } .media-control-row>.media-control-group { width:100%; justify-content:space-between; } .media-optional,.media-volume { display:none; } .media-time { padding:0 4px; font-size:var(--text-xs); } .toast-stack { inset-inline:12px; bottom:12px; } .toast { width:100%; min-width:0; grid-template-columns:minmax(0,1fr) auto; } .drawer { width:100%; padding:20px; } .dialog { padding:20px; } }
 @media (prefers-reduced-motion:reduce) { *,*:before,*:after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
 /* Os LAÇOS continuam, mais devagar (0.81.0; a regra de movimento do CLAUDE.md: "os laços mantêm o tempo próprio"). A
    regra de cima parava a rodinha (`.spinner`) e o círculo sem fim (`ProgressCircle` sem `value`): parados, eles liam
@@ -7571,7 +7592,7 @@ button.graph-node-body { cursor:pointer; }
 @media (prefers-reduced-motion:reduce) { .spinner { animation-duration:2.1s!important; animation-iteration-count:infinite!important; } .progress-circle-indeterminate > svg { animation-duration:3s!important; animation-iteration-count:infinite!important; } }
 
 /* Padrões compostos Aurea 1.7: blocos de operação, não widgets de domínio. */
-.operational-grid .demo{min-height:0}@media(max-width:40em){.operational-grid .demo{grid-column:span 12}}
+.operational-grid .demo{min-height:0}@media(width < 40em){.operational-grid .demo{grid-column:span 12}}
 .universal-grid .demo { min-height:0; }
 .pattern-toolbar .input-group { flex:1 1 180px; }
 .media-library-row.active { border-color:transparent; background:color-mix(in oklab,var(--primary) 10%,transparent); }
@@ -7628,8 +7649,9 @@ button.graph-node-body { cursor:pointer; }
      a do mouse, no destaque — a mesma lógica das regras de cima, que mudam a cor da barra e não a forma. O `!important` é
      porque as regras do escolhido e do mouse, lá em cima, combinam até seis seletores; aqui a ordem é só esta. */
   .kpi-bar-fill { forced-color-adjust:none; background:CanvasText!important; }
-  .kpi-bar:is(:has(> input:checked),:hover) .kpi-bar-fill { background:Highlight!important; }
-  .kpi-bars:has(.kpi-bar:hover) .kpi-bar:not(:hover) .kpi-bar-fill { background:CanvasText!important; }
+  .kpi-bar:has(> input:checked) .kpi-bar-fill { background:Highlight!important; }
+  @media (hover:hover) { .kpi-bar:hover .kpi-bar-fill { background:Highlight!important; } }
+  @media (hover:hover) { .kpi-bars:has(.kpi-bar:hover) .kpi-bar:not(:hover) .kpi-bar-fill { background:CanvasText!important; } }
   /* O FOCO QUE A CAIXA CORTAVA (lote 110, o grupo 3 — *"Sim, siga a regra"*): a regra do foco, no começo deste bloco, põe o
      anel FORA da peça; nestas três, a caixa em volta corta o que passa da borda (`overflow:hidden`) e o anel sumia. Aqui o
      anel vai para DENTRO, como o da tabela (`.table-region`). E o botão de tocar da capa, que no modo normal mostra o
@@ -7666,7 +7688,7 @@ button.graph-node-body { cursor:pointer; }
    `.media-player` já era `position:relative` + `overflow:hidden`, então a contenção não muda o
    posicionamento do que está dentro — medido antes de escrever. */
 .media-player { container-type:inline-size; }
-@container (max-width:400px) {
+@container (width <= 400px) {
   .media-controls { flex-wrap:wrap; overflow:visible!important; gap:8px; }
   .media-control { min-width:var(--target-min); min-height:var(--target-min); }
 }
@@ -7720,8 +7742,10 @@ button.graph-node-body { cursor:pointer; }
 .sidebar, .sidebar-body { scrollbar-color:transparent transparent; }
 .sidebar::-webkit-scrollbar-thumb, .sidebar-body::-webkit-scrollbar-thumb { background:transparent; }
 /* 4-C: com o topo e o pé fixos, quem rola é o meio (`.sidebar-body`) — a mesma barra, acesa pela lateral inteira. */
-.sidebar:is(:hover,:focus-within), .sidebar:is(:hover,:focus-within) > .sidebar-body { scrollbar-color:color-mix(in oklab, var(--sidebar-foreground) 45%, transparent) transparent; }
-.sidebar:is(:hover,:focus-within)::-webkit-scrollbar-thumb, .sidebar:is(:hover,:focus-within) > .sidebar-body::-webkit-scrollbar-thumb { background:color-mix(in oklab, var(--sidebar-foreground) 45%, transparent); }
+.sidebar:focus-within, .sidebar:focus-within > .sidebar-body { scrollbar-color:color-mix(in oklab, var(--sidebar-foreground) 45%, transparent) transparent; }
+@media (hover:hover) { .sidebar:hover, .sidebar:hover > .sidebar-body { scrollbar-color:color-mix(in oklab, var(--sidebar-foreground) 45%, transparent) transparent; } }
+.sidebar:focus-within::-webkit-scrollbar-thumb, .sidebar:focus-within > .sidebar-body::-webkit-scrollbar-thumb { background:color-mix(in oklab, var(--sidebar-foreground) 45%, transparent); }
+@media (hover:hover) { .sidebar:hover::-webkit-scrollbar-thumb, .sidebar:hover > .sidebar-body::-webkit-scrollbar-thumb { background:color-mix(in oklab, var(--sidebar-foreground) 45%, transparent); } }
 @media (hover: none) {
   .sidebar, .sidebar-body { scrollbar-color:color-mix(in oklab, var(--sidebar-foreground) 45%, transparent) transparent; }
   .sidebar::-webkit-scrollbar-thumb, .sidebar-body::-webkit-scrollbar-thumb { background:color-mix(in oklab, var(--sidebar-foreground) 45%, transparent); }
@@ -7809,18 +7833,26 @@ button.graph-node-body { cursor:pointer; }
 .btn-outline.btn-tone-success { --btn-bg:color-mix(in oklab,var(--success) 16%,transparent); }
 .btn-outline.btn-tone-info { --btn-bg:color-mix(in oklab,var(--info) 16%,transparent); }
 .btn-outline.btn-tone-warning { --btn-bg:color-mix(in oklab,var(--warning) 16%,transparent); }
-.btn-outline.btn-tone-danger:hover:not(:disabled):not([aria-disabled="true"]),.btn-danger-outline:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:color-mix(in oklab,var(--destructive) 22%,transparent); }
-.btn-outline.btn-tone-success:hover:not(:disabled) { --btn-bg:color-mix(in oklab,var(--success) 22%,transparent); }
-.btn-outline.btn-tone-info:hover:not(:disabled) { --btn-bg:color-mix(in oklab,var(--info) 22%,transparent); }
-.btn-outline.btn-tone-warning:hover:not(:disabled) { --btn-bg:color-mix(in oklab,var(--warning) 22%,transparent); }
-[data-theme="light"] .btn-outline.btn-tone-danger:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *),[data-theme="light"] .btn-outline.btn-tone-danger:hover:not(:disabled):where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *),[data-theme="light"] .btn-danger-outline:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *),[data-theme="light"] .btn-danger-outline:hover:not(:disabled):where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:color-mix(in oklab,var(--danger-400) 80%,var(--foreground)); }
-@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-danger:where(:not([data-theme] *)),:where(:root):not([data-theme]) .btn-outline.btn-tone-danger:hover:not(:disabled):where(:not([data-theme] *)),:where(:root):not([data-theme]) .btn-danger-outline:where(:not([data-theme] *)),:where(:root):not([data-theme]) .btn-danger-outline:hover:not(:disabled):where(:not([data-theme] *)){ --btn-fg:color-mix(in oklab,var(--danger-400) 80%,var(--foreground)); }}
-[data-theme="light"] .btn-outline.btn-tone-success:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *),[data-theme="light"] .btn-outline.btn-tone-success:hover:not(:disabled):where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:color-mix(in oklab,var(--success-400) 80%,var(--foreground)); }
-@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-success:where(:not([data-theme] *)),:where(:root):not([data-theme]) .btn-outline.btn-tone-success:hover:not(:disabled):where(:not([data-theme] *)){ --btn-fg:color-mix(in oklab,var(--success-400) 80%,var(--foreground)); }}
-[data-theme="light"] .btn-outline.btn-tone-info:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *),[data-theme="light"] .btn-outline.btn-tone-info:hover:not(:disabled):where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:color-mix(in oklab,var(--info-400) 80%,var(--foreground)); }
-@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-info:where(:not([data-theme] *)),:where(:root):not([data-theme]) .btn-outline.btn-tone-info:hover:not(:disabled):where(:not([data-theme] *)){ --btn-fg:color-mix(in oklab,var(--info-400) 80%,var(--foreground)); }}
-[data-theme="light"] .btn-outline.btn-tone-warning:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *),[data-theme="light"] .btn-outline.btn-tone-warning:hover:not(:disabled):where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:color-mix(in oklab,var(--warning-400) 80%,var(--foreground)); }
-@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-warning:where(:not([data-theme] *)),:where(:root):not([data-theme]) .btn-outline.btn-tone-warning:hover:not(:disabled):where(:not([data-theme] *)){ --btn-fg:color-mix(in oklab,var(--warning-400) 80%,var(--foreground)); }}
+@media (hover:hover) { .btn-outline.btn-tone-danger:hover:not(:disabled):not([aria-disabled="true"]),.btn-danger-outline:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:color-mix(in oklab,var(--destructive) 22%,transparent); } }
+@media (hover:hover) { .btn-outline.btn-tone-success:hover:not(:disabled) { --btn-bg:color-mix(in oklab,var(--success) 22%,transparent); } }
+@media (hover:hover) { .btn-outline.btn-tone-info:hover:not(:disabled) { --btn-bg:color-mix(in oklab,var(--info) 22%,transparent); } }
+@media (hover:hover) { .btn-outline.btn-tone-warning:hover:not(:disabled) { --btn-bg:color-mix(in oklab,var(--warning) 22%,transparent); } }
+[data-theme="light"] .btn-outline.btn-tone-danger:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *),[data-theme="light"] .btn-danger-outline:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:color-mix(in oklab,var(--danger-400) 80%,var(--foreground)); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-danger:where(:not([data-theme] *)),:where(:root):not([data-theme]) .btn-danger-outline:where(:not([data-theme] *)){ --btn-fg:color-mix(in oklab,var(--danger-400) 80%,var(--foreground)); }}
+@media (hover:hover) { [data-theme="light"] .btn-outline.btn-tone-danger:hover:not(:disabled):where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *),[data-theme="light"] .btn-danger-outline:hover:not(:disabled):where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:color-mix(in oklab,var(--danger-400) 80%,var(--foreground)); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-danger:hover:not(:disabled):where(:not([data-theme] *)),:where(:root):not([data-theme]) .btn-danger-outline:hover:not(:disabled):where(:not([data-theme] *)){ --btn-fg:color-mix(in oklab,var(--danger-400) 80%,var(--foreground)); }} }
+[data-theme="light"] .btn-outline.btn-tone-success:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:color-mix(in oklab,var(--success-400) 80%,var(--foreground)); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-success:where(:not([data-theme] *)){ --btn-fg:color-mix(in oklab,var(--success-400) 80%,var(--foreground)); }}
+@media (hover:hover) { [data-theme="light"] .btn-outline.btn-tone-success:hover:not(:disabled):where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:color-mix(in oklab,var(--success-400) 80%,var(--foreground)); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-success:hover:not(:disabled):where(:not([data-theme] *)){ --btn-fg:color-mix(in oklab,var(--success-400) 80%,var(--foreground)); }} }
+[data-theme="light"] .btn-outline.btn-tone-info:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:color-mix(in oklab,var(--info-400) 80%,var(--foreground)); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-info:where(:not([data-theme] *)){ --btn-fg:color-mix(in oklab,var(--info-400) 80%,var(--foreground)); }}
+@media (hover:hover) { [data-theme="light"] .btn-outline.btn-tone-info:hover:not(:disabled):where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:color-mix(in oklab,var(--info-400) 80%,var(--foreground)); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-info:hover:not(:disabled):where(:not([data-theme] *)){ --btn-fg:color-mix(in oklab,var(--info-400) 80%,var(--foreground)); }} }
+[data-theme="light"] .btn-outline.btn-tone-warning:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:color-mix(in oklab,var(--warning-400) 80%,var(--foreground)); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-warning:where(:not([data-theme] *)){ --btn-fg:color-mix(in oklab,var(--warning-400) 80%,var(--foreground)); }}
+@media (hover:hover) { [data-theme="light"] .btn-outline.btn-tone-warning:hover:not(:disabled):where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { --btn-fg:color-mix(in oklab,var(--warning-400) 80%,var(--foreground)); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-warning:hover:not(:disabled):where(:not([data-theme] *)){ --btn-fg:color-mix(in oklab,var(--warning-400) 80%,var(--foreground)); }} }
 .code-block,.log-stream,.dropzone,.toolbar,.file-item,.agent-cap { background-color:var(--fill-2); }
 /* O selo de CONTORNO, sem a linha, ganha o acento a 16%, e a letra vai 20% para a cor do texto, nos dois temas (a regra
    da "C" dos botões): com a letra de sempre, o verde caía a 3,79:1 no claro e o `success` a 4,15:1 no escuro, dentro do
@@ -7877,8 +7909,8 @@ button.graph-node-body { cursor:pointer; }
 :is(.btn[aria-pressed="true"],.btn.toggle[data-pressed]):where(:not([data-brand="ember"],[data-brand="ember"] *)) {
   --pressed-bg:var(--primary); --pressed-bg-hover:var(--primary-hover); --pressed-fg:var(--primary-foreground);
   --btn-bg:var(--pressed-bg); --btn-fg:var(--pressed-fg); background:var(--pressed-bg); color:var(--pressed-fg); }
-:is(.btn[aria-pressed="true"],.btn.toggle[data-pressed]):hover:not(:disabled):not([aria-disabled="true"]):where(:not([data-brand="ember"],[data-brand="ember"] *)) {
-  --btn-bg:var(--pressed-bg-hover); background:var(--pressed-bg-hover); }
+@media (hover:hover) { :is(.btn[aria-pressed="true"],.btn.toggle[data-pressed]):hover:not(:disabled):not([aria-disabled="true"]):where(:not([data-brand="ember"],[data-brand="ember"] *)) {
+  --btn-bg:var(--pressed-bg-hover); background:var(--pressed-bg-hover); } }
 
 /* O LINK separa-se do texto por mais que a cor (WCAG 1.4.1): no claro a letra é o grafite e no escuro o amarelo — a
    mesma cor do texto em volta, ou quase (1,91:1 no escuro). Vale para o link sem classe, para o componente `Link` e
@@ -7901,10 +7933,10 @@ button.graph-node-body { cursor:pointer; }
 @media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) :is(a:not([class]),.link,.typography-tone-link):not(.breadcrumb a,nav a,.segmented a):not([data-link="underline"],[data-link="underline"] *):where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme] *)){
   text-decoration-color:var(--link-mark); text-decoration-thickness:.5em; text-underline-offset:-.32em; text-decoration-skip-ink:none;
   transition:text-decoration-thickness var(--duration-fast) var(--ease-standard),text-underline-offset var(--duration-fast) var(--ease-standard); }}
-[data-theme="light"] :is(a:not([class]),.link,.typography-tone-link):not(.breadcrumb a,nav a,.segmented a):not([data-link="underline"],[data-link="underline"] *):hover:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) {
+@media (hover:hover) { [data-theme="light"] :is(a:not([class]),.link,.typography-tone-link):not(.breadcrumb a,nav a,.segmented a):not([data-link="underline"],[data-link="underline"] *):hover:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) {
   text-decoration-thickness:1.25em; text-underline-offset:-1.02em; }
 @media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) :is(a:not([class]),.link,.typography-tone-link):not(.breadcrumb a,nav a,.segmented a):not([data-link="underline"],[data-link="underline"] *):hover:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme] *)){
-  text-decoration-thickness:1.25em; text-underline-offset:-1.02em; }}
+  text-decoration-thickness:1.25em; text-underline-offset:-1.02em; }} }
 @media (prefers-reduced-motion:reduce) {
   [data-theme="light"] :is(a:not([class]),.link,.typography-tone-link):where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *) { transition:none; }
 @media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) :is(a:not([class]),.link,.typography-tone-link):where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme] *)){ transition:none; }}
@@ -7986,8 +8018,8 @@ button.graph-node-body { cursor:pointer; }
    ligado dela de sempre. Sem estilo escolhido, o ligado da Ember continua o de antes. */
 :is([data-pressed-style] :is(.btn[aria-pressed="true"],.btn.toggle[data-pressed]):not([data-pressed-style]),:is(.btn[aria-pressed="true"],.btn.toggle[data-pressed])[data-pressed-style]):where([data-brand="ember"],[data-brand="ember"] *) {
   --btn-bg:var(--pressed-bg); --btn-fg:var(--pressed-fg); background:var(--pressed-bg); color:var(--pressed-fg); }
-:is([data-pressed-style] :is(.btn[aria-pressed="true"],.btn.toggle[data-pressed]):not([data-pressed-style]),:is(.btn[aria-pressed="true"],.btn.toggle[data-pressed])[data-pressed-style]):hover:not(:disabled):not([aria-disabled="true"]):where([data-brand="ember"],[data-brand="ember"] *) {
-  --btn-bg:var(--pressed-bg-hover); background:var(--pressed-bg-hover); }
+@media (hover:hover) { :is([data-pressed-style] :is(.btn[aria-pressed="true"],.btn.toggle[data-pressed]):not([data-pressed-style]),:is(.btn[aria-pressed="true"],.btn.toggle[data-pressed])[data-pressed-style]):hover:not(:disabled):not([aria-disabled="true"]):where([data-brand="ember"],[data-brand="ember"] *) {
+  --btn-bg:var(--pressed-bg-hover); background:var(--pressed-bg-hover); } }
 :is([data-pressed-style] :is(.btn[aria-pressed="true"],.btn.toggle[data-pressed]):not([data-pressed-style]),:is(.btn[aria-pressed="true"],.btn.toggle[data-pressed])[data-pressed-style]):where([data-brand="ember"],[data-brand="ember"] *)::after { content:none; }
 /* O cinza é o mais discreto — o ligado fica perto do desligado. Quem pede mais contraste ganha o contorno de 3:1 (a mesma
    exceção dos campos, ADR-0083: a linha que só o "aumentar contraste" acende). */
@@ -8307,7 +8339,7 @@ button.graph-node-body { cursor:pointer; }
    (Sem backtick neste comentário: ele vive DENTRO de um template literal.) */
 .chip { display:inline-flex; align-items:center; min-height:var(--space-6); padding:0 var(--space-2); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--secondary); color:var(--secondary-foreground); font:var(--text-xs)/1 var(--font-code); white-space:nowrap; max-width:100%; text-decoration:none; }
 .chip-text { min-width:0; overflow:hidden; text-overflow:ellipsis; }
-a.chip-link:hover { color:var(--primary); border-color:transparent; }
+@media (hover:hover) { a.chip-link:hover { color:var(--primary); border-color:transparent; } }
 /* a bala da lista entra na caixa: o recuo dela soma ao padding da superfície. */
 .features { display:grid; gap:var(--space-2); padding-inline-start:calc(var(--space-6) + var(--space-5)); color:var(--muted-foreground); line-height:1.6; }
 /* .grid saiu daqui na Fase 11 (achado A13) e passou a vir do CORE. Esta redefinicao era o
@@ -8315,7 +8347,7 @@ a.chip-link:hover { color:var(--primary); border-color:transparent; }
    no consumidor: funcionava na nossa documentacao e em lugar nenhum. O teste real da regra do
    core e' esta pagina continuar identica ao pixel — 15rem == 240px. */
 .tile { display:block; padding:var(--space-4); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:inherit; text-decoration:none; }
-.tile:hover { border-color:transparent; }
+@media (hover:hover) { .tile:hover { border-color:transparent; } }
 .tile p { margin:var(--space-2) 0 0; color:var(--muted-foreground); font-size:var(--text-sm); }
 /* amostra de token: cor num quadrado de raio de controle, dimensão numa régua da largura
    do próprio valor — a prova visual vem do token, não de um número copiado à mão. */
@@ -8327,7 +8359,7 @@ a.chip-link:hover { color:var(--primary); border-color:transparent; }
    (512 - 16) / 2 = 248). Quando só existe um, ele ocupa a linha (o "próximo" à direita), como lá. */
 .prevnext { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, calc((var(--space-16) * 8 - var(--space-4)) / 2)), 1fr)); gap:var(--space-4); margin-block:var(--space-8); }
 .pn { display:grid; gap:var(--space-2); min-inline-size:0; padding:var(--space-4); border-radius:var(--radius-card); color:inherit; font-size:var(--text-sm); text-decoration:none; }
-.pn:hover { background:var(--secondary); }
+@media (hover:hover) { .pn:hover { background:var(--secondary); } }
 .pn-next { text-align:end; }
 .pn-nome { display:flex; align-items:center; gap:calc(var(--space-1) + var(--space-05)); min-inline-size:0; font-weight:var(--weight-medium); }
 .pn-next .pn-nome { justify-content:flex-end; }
@@ -8349,7 +8381,7 @@ a.chip-link:hover { color:var(--primary); border-color:transparent; }
 .related-grid, .cat-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap:var(--space-4); }
 .cat-grid { gap:var(--space-10) var(--space-4); }
 .related-card { display:grid; gap:var(--space-1); padding:var(--space-4); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:inherit; text-decoration:none; }
-a.related-card:hover { border-color:transparent; }
+@media (hover:hover) { a.related-card:hover { border-color:transparent; } }
 .related-card span { color:var(--muted-foreground); font-size:var(--text-sm); }
 .cat-card { position:relative; display:grid; gap:var(--space-2); }
 /* O componente de verdade, parado (elemento nosso): inerte, recortado na caixa e um pouco menor. */
@@ -8359,7 +8391,7 @@ a.related-card:hover { border-color:transparent; }
 .cat-card-name { color:var(--foreground); font-weight:var(--weight-medium); text-decoration:none; }
 /* O link cobre o cartão inteiro: a prévia não mora DENTRO dele (botão dentro de <a> é HTML inválido). */
 .cat-card-name::after { content:""; position:absolute; inset:0; border-radius:var(--radius-card); }
-.cat-card:hover .cat-card-preview { border-color:transparent; }
+@media (hover:hover) { .cat-card:hover .cat-card-preview { border-color:transparent; } }
 .cat-card-name:focus-visible { outline:none; }
 .cat-card-name:focus-visible::after { outline:var(--focus-width) solid var(--focus); outline-offset:var(--focus-offset); }
 /* A "ALL COMPONENTS" NO SITE B (aprovada pela bancada em 01/11/2026). O palco é o da Introduction ("intro-palco"), com a
@@ -8424,7 +8456,7 @@ a.related-card:hover { border-color:transparent; }
 .cat-previa { position:relative; contain:paint; grid-column:1 / -1; display:grid; place-items:center; block-size:8.5rem; overflow:hidden; border-radius:var(--radius-lg); background:var(--background); }
 /* O "TORTO" (o item 7, efeito do site): a prévia inclinada; com o mouse no cartão, endireita, cresce e sobe. */
 .cat-previa-torta { display:flex; align-items:center; justify-content:center; zoom:.8; transform:rotate(-3deg) scale(.96); transition:transform var(--duration-slow) var(--ease-emphasized); }
-.cat-cartao:hover .cat-previa-torta { transform:translateY(calc(-1 * var(--space-05))) scale(1.06); }
+@media (hover:hover) { .cat-cartao:hover .cat-previa-torta { transform:translateY(calc(-1 * var(--space-05))) scale(1.06); } }
 @media (prefers-reduced-motion:reduce) { .cat-previa-torta { transition:none; } }
 .cat-previa-icone { color:var(--muted-foreground); }
 .cat-ini, .cat-da-familia { display:none; }
@@ -8433,7 +8465,7 @@ a.related-card:hover { border-color:transparent; }
 .cat-nome:focus-visible { outline:none; }
 .cat-nome:focus-visible::after { outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); }
 .cat-seta { color:var(--muted-foreground); opacity:0; transition:opacity var(--duration-fast), translate var(--duration-fast); margin-inline-end:var(--space-2); }
-.cat-cartao:hover .cat-seta { opacity:1; translate:var(--space-05) 0; }
+@media (hover:hover) { .cat-cartao:hover .cat-seta { opacity:1; translate:var(--space-05) 0; } }
 .cat-mais { display:flex; justify-content:center; margin-block-start:var(--space-3); }
 .cat-mais[hidden] { display:none; }
 .cat-mais [aria-expanded="true"] .icon { rotate:180deg; }
@@ -8441,7 +8473,7 @@ a.related-card:hover { border-color:transparent; }
    seta; a prévia some. */
 [data-vista="list"] .cat-cartoes { grid-template-columns:minmax(0,1fr); gap:var(--space-2); }
 [data-vista="list"] .cat-cartao { grid-template-columns:auto auto minmax(0,1fr) auto auto; min-block-size:calc(var(--space-12) + var(--space-2)); padding:0 var(--space-4) 0 var(--space-2); border-radius:var(--radius-full); }
-[data-vista="list"] .cat-cartao.card-lift:hover { transform:translateX(var(--space-1)); }
+@media (hover:hover) { [data-vista="list"] .cat-cartao.card-lift:hover { transform:translateX(var(--space-1)); } }
 [data-vista="list"] .cat-previa { display:none; }
 [data-vista="list"] .cat-ini { display:grid; place-items:center; inline-size:var(--space-10); block-size:var(--space-10); border-radius:var(--radius-full); font-weight:var(--weight-semibold); }
 [data-vista="list"] .cat-nome { grid-column:auto; padding:0; }
@@ -8459,8 +8491,8 @@ a.related-card:hover { border-color:transparent; }
 .cat-vazio[hidden] { display:none; }
 .cat-vazio .empty-title { font-family:var(--font-heading); font-size:var(--text-2xl); font-weight:var(--weight-bold); }
 .cat-vazio .empty-state p { font-size:var(--text-base); }
-@media (max-width:77.5em) { .cat-cartoes { grid-template-columns:repeat(3, minmax(0,1fr)); } }
-@media (max-width:56.25em) {
+@media (width <= 77.5em) { .cat-cartoes { grid-template-columns:repeat(3, minmax(0,1fr)); } }
+@media (width < 56.25em) {
   .cat-cartoes { grid-template-columns:repeat(2, minmax(0,1fr)); }
   .cat-palco-texto { inline-size:auto; }
   /* No celular, como o desenho: as peças que flutuam saem (e a página não rola de lado). */
@@ -8479,7 +8511,7 @@ a.related-card:hover { border-color:transparent; }
 .home-hero > .container { padding-inline:0; }
 .home-hero .section-hero-title span { color:var(--muted-foreground); }
 .home-nota { display:inline-flex; align-items:center; gap:var(--space-2); color:var(--muted-foreground); font-size:var(--text-xs); line-height:var(--space-4); text-decoration:none; }
-.home-nota:hover { color:var(--foreground); }
+@media (hover:hover) { .home-nota:hover { color:var(--foreground); } }
 .home-selo { display:inline-flex; border-radius:var(--radius-control); text-decoration:none; }
 /* O conteúdo da vitrine centrado na caixa, com os 32 de respiro da referência em cima e embaixo (16 do cartão + 16). */
 .home-painel-miolo { display:flex; justify-content:center; padding-block:var(--space-4); }
@@ -8498,11 +8530,11 @@ a.related-card:hover { border-color:transparent; }
    gaveta, que é onde a referência a põe. */
 .site-so-celular { display:none !important; }
 .site-gaveta-topo { display:none; }
-@media (max-width:47.9375em) { .site-so-celular { display:inline-flex !important; }
+@media (width < 48em) { .site-so-celular { display:inline-flex !important; }
   /* Sem a busca larga no meio, as ações vão para a ponta, junto do botão da gaveta, como na referência. */
   .site-shell .site-actions { margin-inline-start:auto; }
   .site-gaveta-topo { display:flex; justify-content:flex-end; padding:var(--space-2) var(--space-2) var(--space-4); } }
-@media (max-width:63.9375em) { .site-so-estreito { display:inline-flex !important; } }
+@media (width < 64em) { .site-so-estreito { display:inline-flex !important; } }
 /* O TOPO DO SITE B (30/10/2026): as áreas no meio da pílula, entre a marca e a busca, como no desenho aprovado. A chave
    Web | Native no alto da lateral, na largura dela. As oito áreas só cabem na pílula de 1280 para cima (medido: na tela de
    1280 sobram 5); abaixo disso elas saem da pílula e sobem para o alto da lateral (de 1024 a 1279) ou da gaveta (abaixo
@@ -8519,7 +8551,7 @@ a.related-card:hover { border-color:transparent; }
 /* AS ÁREAS NUNCA ENTRAM NA LATERAL (o Victor, 27/11/2026, o lote 118: "os itens do topo devem continuar no topo e não ir pra
    baixo"): quando não cabem na pílula (abaixo de 1121), elas vão para o botão Menu do topo, como no Início e no celular
    (celular.css). A lista .site-gaveta-areas fica sempre escondida. */
-@media (max-width:79.9375em) { .site-areas { display:none; } }
+@media (width < 80em) { .site-areas { display:none; } }
 /* A LATERAL DO SITE B: o nome do grupo numerado, com o ícone numa bolinha na cor da categoria (o desenho aprovado). */
 .site-grupo-num { display:inline-block; inline-size:var(--space-5); margin-inline-end:var(--space-2); text-align:end; vertical-align:middle;
   font-family:var(--font-code); font-size:var(--text-xs); font-weight:var(--weight-medium); color:var(--muted-foreground); }
@@ -8541,7 +8573,7 @@ a.related-card:hover { border-color:transparent; }
 /* O "Back to top" no pé do índice. */
 .site-toc-topo { display:flex; align-items:center; gap:var(--space-2); min-block-size:var(--space-10); margin-block-start:var(--space-2);
   padding-inline:var(--space-3); border-radius:var(--radius-full); color:var(--muted-foreground); font-size:var(--text-sm); text-decoration:none; }
-.site-toc-topo:hover { background:var(--fill-1); color:var(--foreground); }
+@media (hover:hover) { .site-toc-topo:hover { background:var(--fill-1); color:var(--foreground); } }
 /* O RODAPÉ DO SITE B: o texto à esquerda, os links à direita, na largura do bloco. */
 .site-rodape { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-4); max-inline-size:var(--docs-width);
   margin-inline:auto; padding:calc(var(--space-12) + var(--space-2)) var(--space-4) var(--space-10); color:var(--muted-foreground); font-size:var(--text-sm); }
@@ -8549,7 +8581,7 @@ a.related-card:hover { border-color:transparent; }
 .site-rodape-links { display:flex; gap:var(--space-1); }
 .site-rodape-links a { display:inline-flex; align-items:center; min-block-size:calc(var(--space-10) + var(--space-1)); padding-inline:var(--space-3);
   border-radius:var(--radius-full); color:inherit; text-decoration:none; }
-.site-rodape-links a:hover { background:var(--fill-2); color:var(--foreground); }
+@media (hover:hover) { .site-rodape-links a:hover { background:var(--fill-2); color:var(--foreground); } }
 /* A INTRODUCTION DO SITE B: a abertura num palco (a cor do cartão, canto 22), com quatro peças que flutuam. */
 .intro-palco { position:relative; overflow:hidden; min-block-size:calc(var(--space-12) * 8); padding:var(--space-10) calc(var(--space-10) + var(--space-1));
   border-radius:var(--radius-card); background:var(--site-palco); color:var(--card-foreground); }
@@ -8563,7 +8595,7 @@ a.related-card:hover { border-color:transparent; }
 .intro-trilha b { color:var(--foreground); font-weight:var(--weight-semibold); }
 /* A trilha que leva de volta (a página de um padrão, o lote 118): o link na cor da trilha, sublinhado com o mouse em cima. */
 .intro-trilha .intro-trilha-link { color:inherit; background:none; text-decoration:none; }
-.intro-trilha .intro-trilha-link:hover { text-decoration:underline; }
+@media (hover:hover) { .intro-trilha .intro-trilha-link:hover { text-decoration:underline; } }
 .intro-h1 { margin:var(--space-5) 0 0; font-family:var(--font-heading); font-weight:var(--weight-extrabold); font-size:clamp(var(--text-4xl), 4vw, var(--text-6xl));
   line-height:var(--leading-none); letter-spacing:calc(var(--tracking-tight) * 3); }
 .intro-lede { margin:var(--space-4) 0 0; font-size:var(--text-lg); line-height:var(--leading-relaxed); color:var(--muted-foreground); }
@@ -8604,7 +8636,7 @@ a.related-card:hover { border-color:transparent; }
 .intro-grade-3, .intro-grade-2 { display:grid; gap:var(--space-3); margin-block-start:var(--space-6); }
 .intro-grade-3 { grid-template-columns:repeat(3, minmax(0, 1fr)); } .intro-grade-2 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
 .intro-motivo, .intro-ajuda { display:flex; flex-direction:column; gap:var(--space-2); padding:var(--space-5); transition:translate var(--duration-base), box-shadow var(--duration-base); }
-.intro-motivo:hover, .intro-ajuda:hover { translate:0 calc(-1 * var(--space-1)); box-shadow:var(--shadow-md); }
+@media (hover:hover) { .intro-motivo:hover, .intro-ajuda:hover { translate:0 calc(-1 * var(--space-1)); box-shadow:var(--shadow-md); } }
 .intro-motivo-topo { display:flex; align-items:center; gap:var(--space-3); }
 .intro-tile { inline-size:calc(var(--space-10) + var(--space-1)); block-size:calc(var(--space-10) + var(--space-1)); }
 .intro-tile-sm { inline-size:calc(var(--space-8) + var(--space-1)); block-size:calc(var(--space-8) + var(--space-1)); }
@@ -8644,14 +8676,14 @@ a.related-card:hover { border-color:transparent; }
 .intro-ajuda b { display:flex; align-items:center; gap:var(--space-2); font-family:var(--font-heading); font-size:var(--text-lg); font-weight:var(--weight-bold); }
 .intro-proxima { display:flex; align-items:center; gap:var(--space-4); margin-block-start:calc(var(--space-12) + var(--space-2)); padding:var(--space-5) var(--space-6);
   border-radius:var(--radius-card); background:var(--site-palco); color:var(--card-foreground); text-decoration:none; transition:translate var(--duration-base); }
-.intro-proxima:hover { translate:var(--space-1) 0; }
+@media (hover:hover) { .intro-proxima:hover { translate:var(--space-1) 0; } }
 .intro-proxima-k { font-family:var(--font-code); font-size:var(--text-xs); letter-spacing:var(--tracking-wider); text-transform:uppercase; color:var(--muted-foreground); }
 .intro-proxima b { display:block; font-family:var(--font-heading); font-size:var(--text-2xl); font-weight:var(--weight-bold); }
 .intro-proxima p { margin:var(--space-1) 0 0; font-size:var(--text-base); color:var(--muted-foreground); }
 .intro-proxima-seta { flex:none; display:grid; place-items:center; margin-inline-start:auto; inline-size:calc(var(--space-12) + var(--space-2));
   block-size:calc(var(--space-12) + var(--space-2)); border-radius:var(--radius-full); background:var(--primary); color:var(--primary-foreground); }
 @media (prefers-reduced-motion:reduce) { .intro-motivo, .intro-ajuda, .intro-proxima { transition:none; } }
-@media (max-width:47.9375em) {
+@media (width < 48em) {
   .intro-palco { padding:var(--space-6) var(--space-5); }
   .intro-palco-texto { inline-size:auto; }
   .intro-pecas { position:relative; inset:auto; display:flex; flex-wrap:wrap; gap:var(--space-3); margin-block-start:var(--space-6); }
@@ -8703,7 +8735,7 @@ a.related-card:hover { border-color:transparent; }
 .site-shell > .sidebar .sidebar-group-toggle { inline-size:100%; min-block-size:var(--space-12); gap:calc(var(--space-2) + var(--space-05)); margin:0;
   padding-inline:calc(var(--space-1) + var(--space-05)) calc(var(--space-2) + var(--space-05)); border-radius:var(--radius-full); color:var(--foreground); }
 .site-shell > .sidebar .sidebar-group-toggle > span { display:flex; align-items:center; gap:calc(var(--space-2) + var(--space-05)); }
-.site-shell > .sidebar .sidebar-group-toggle:hover { background:var(--fill-1); }
+@media (hover:hover) { .site-shell > .sidebar .sidebar-group-toggle:hover { background:var(--fill-1); } }
 .site-shell > .sidebar .sidebar-group-caret { color:var(--muted-foreground); opacity:1; }
 .site-shell .site-grupo-num { inline-size:var(--space-5); margin:0; line-height:normal; }
 .site-shell .site-grupo-tile { margin:0; }
@@ -8804,26 +8836,28 @@ a.related-card:hover { border-color:transparent; }
 /* AS LARGURAS. A pílula cheia precisa de 1302 (medido); com as margens de 16, cabe de 1335 para cima. Abaixo disso, o topo
    APERTADO do desenho (o dele abaixo de 1240): a busca só com a lupa e as áreas mais juntas — precisa de 1089 e cabe de
    1121 para cima. Abaixo de 1121 as áreas saem da pílula e vão para o alto da lateral, e abaixo de 1024 para a gaveta. */
-@media (max-width:83.375em) {
+@media (width <= 83.375em) {
   .site-shell .site-search > span:not([class]), .site-shell .site-search > .btn-kbds { display:none; }
   /* Só a lupa, e o recheio do campo largo ficava (13 de um lado, 7 do outro): 38 × 44, oval, a lupa fora do centro. O
      círculo de 44 dos vizinhos (a paleta, o GitHub), a lupa no meio — o desenho do FigCraft aprovado pelo Victor, 06/11/2026. */
   .site-shell .site-search { inline-size:var(--target-min); padding-inline:0; justify-content:center; gap:0; }
   .site-shell .site-areas .segmented a { padding-inline:calc(var(--space-2) + var(--space-05) / 2); }
 }
-@media (min-width:70.0625em) and (max-width:79.9375em) { .site-areas { display:block; } }
-@media (max-width:70em) { .site-areas { display:none; } }
+@media (width > 70em) and (width < 80em) { .site-areas { display:block; } }
+@media (width <= 70em) { .site-areas { display:none; } }
 /* De 1024 a 1279, sem o índice: a lateral de 248 do desenho e o conteúdo até a borda do bloco. */
-@media (min-width:64em) and (max-width:79.9375em) {
+@media (min-width:64em) and (width < 80em) {
   .site-shell { --docs-sidebar-width:calc(var(--docs-toc-width) + var(--space-2)); }
   .app-shell-docs.app-shell-pill > .content.content { padding:calc(var(--space-4) + var(--space-05)) 0 0 var(--space-7); }
 }
-/* O celular do desenho: o bloco a 16 das bordas; os botões do topo com 44, 6 entre eles (a lupa na cápsula de 38). */
-@media (max-width:47.9375em) {
+/* O celular do desenho: o bloco a 16 das bordas; os botões do topo com 44, 6 entre eles. A lupa é o círculo de 44, com o
+   ícone no meio (o Victor, 29/11/2026, "Pode, junto"): a cápsula de 38 do desenho tinha 13 de um lado e 7 do outro, e o
+   ícone ficava 3 para a direita — mais alta que larga com o mouse, e fora do meio também no toque, que alarga para 44. */
+@media (width < 48em) {
   .site-shell > .topbar-pill > .topbar-inner { gap:calc(var(--space-1) + var(--space-05)); }
   .app-shell-docs.app-shell-pill > .content.content { padding:calc(var(--space-4) + var(--space-05)) var(--space-4) 0; }
-  .site-shell .site-so-celular { --step-h:var(--target-min); inline-size:auto; border-radius:var(--radius-full); background:var(--fill-2);
-    padding-inline:calc(var(--space-3) + var(--space-05) - var(--border-width)) calc(var(--space-2) - var(--border-width)); }
+  .site-shell .site-so-celular { --step-h:var(--target-min); inline-size:var(--target-min); border-radius:var(--radius-full);
+    background:var(--fill-2); padding-inline:0; }
   .site-shell .site-so-celular .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
   .site-shell .nav-toggle { --step-h:var(--target-min); inline-size:var(--target-min); }
   .intro-palco { padding:calc(var(--space-6) + var(--space-1)) var(--space-5); }
@@ -8961,13 +8995,13 @@ a.related-card:hover { border-color:transparent; }
 .docb-bolinha { flex:none; display:grid; place-items:center; inline-size:var(--space-8); block-size:var(--space-8); border-radius:var(--radius-full);
   background:var(--primary); color:var(--primary-foreground); font-family:var(--font-code); font-size:var(--text-sm); font-weight:var(--weight-semibold); }
 
-@media (max-width:56.25em) {
+@media (width < 56.25em) {
   /* No celular, o código do meio do texto quebra, como o desenho (ele quebra de 900 para baixo). */
   .docb-corpo :is(.docb-p, .docb-lista, .docb-aviso, .docb-h3) code { white-space:normal; overflow-wrap:anywhere; }
   .docb-links, .docb-grade-2, .docb-grade-3 { grid-template-columns:minmax(0, 1fr); }
   .docb-grade-4 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
 }
-@media (max-width:29.9375em) {
+@media (width < 30em) {
   .docb-grade-4 { grid-template-columns:minmax(0, 1fr); }
   /* No celular estreito, o nome longo da primeira coluna e a etiqueta do palco quebram, para a página não rolar de lado. */
   .docb-corpo .docb-tabela td:nth-child(n) code { white-space:normal; overflow-wrap:anywhere; }
@@ -9054,7 +9088,7 @@ a.related-card:hover { border-color:transparent; }
 .gs-cartao p { margin:var(--space-1) 0 0; color:var(--muted-foreground); font-size:var(--text-base); line-height:var(--leading-normal); }
 .gs-cartao code { font-family:var(--font-code); font-size:var(--text-sm); }
 
-@media (max-width:56.1875em) {
+@media (width < 56.25em) {
   .gs-links, .gs-grade-2 { grid-template-columns:minmax(0, 1fr); }
 }
 
@@ -9134,7 +9168,7 @@ a.related-card:hover { border-color:transparent; }
 .g1-b .prevnext { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:calc(var(--space-3) + var(--space-05)); margin:var(--space-12) 0 0; }
 .g1-pn { display:flex; align-items:center; gap:calc(var(--space-3) + var(--space-05)); min-inline-size:0; padding:calc(var(--space-4) + var(--space-05)) var(--space-5);
   border-radius:var(--radius-card); background:var(--site-palco); color:var(--card-foreground); text-decoration:none; transition:translate var(--duration-base); }
-.g1-pn:hover { translate:0 calc(-1 * var(--space-1)); }
+@media (hover:hover) { .g1-pn:hover { translate:0 calc(-1 * var(--space-1)); } }
 .g1-pn-prox { justify-content:flex-end; text-align:end; }
 .g1-pn-texto { display:grid; min-inline-size:0; }
 .g1-pn-k { font-family:var(--font-code); font-size:var(--text-xs); letter-spacing:var(--tracking-wider); text-transform:uppercase; color:var(--muted-foreground); }
@@ -9144,7 +9178,7 @@ a.related-card:hover { border-color:transparent; }
 @media (prefers-reduced-motion:reduce) { .g1-pn { transition:none; } }
 
 /* No celular: o palco com menos recheio, as peças que flutuam somem, o anterior e o próximo um embaixo do outro. */
-@media (max-width:47.9375em) {
+@media (width < 48em) {
   .page-head.g1-palco { padding:var(--space-6) var(--space-5); }
   .g1-palco[data-palco] .g1-palco-texto { inline-size:auto; }
   .g1-pecas { display:none; }
@@ -9298,7 +9332,7 @@ a.related-card:hover { border-color:transparent; }
 .acc-reflow-cartao p { margin:var(--space-2) 0 0; line-height:var(--leading-normal); }
 .acc-reflow-botoes { display:flex; flex-wrap:wrap; gap:var(--space-2); margin-block-start:var(--space-3); }
 
-@media (max-width:56.25em) {
+@media (width < 56.25em) {
   .acc-relance, .acc-fontes, .acc-razoes { grid-template-columns:minmax(0, 1fr); }
 }
 
@@ -9353,7 +9387,7 @@ a.related-card:hover { border-color:transparent; }
 .skills-arvore > p a { font-weight:var(--weight-semibold); }
 .skills-comeco pre { max-block-size:calc(var(--space-12) * 6 - var(--space-2)); overflow:auto; color:var(--muted-foreground); }
 
-@media (max-width:56.25em) {
+@media (width < 56.25em) {
   .skills-onde .radio-group-cards { grid-auto-flow:row; grid-auto-columns:auto; }
   .skills-pasta { grid-template-columns:minmax(0, 1fr); }
 }
@@ -9388,7 +9422,7 @@ a.related-card:hover { border-color:transparent; }
 .agents-comeco pre { max-block-size:calc(var(--space-12) * 5 + var(--space-5)); overflow:auto; color:var(--muted-foreground); }
 .agents-quando { align-self:flex-start; }
 
-@media (max-width:56.25em) {
+@media (width < 56.25em) {
   .agents-pasta { grid-template-columns:minmax(0, 1fr); }
 }
 
@@ -9403,7 +9437,7 @@ a.related-card:hover { border-color:transparent; }
 .animation-galeria { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:var(--space-3); margin-block-start:calc(var(--space-4) + var(--space-05)); }
 .animation-galeria > * { grid-column:span 2; }
 .animation-galeria > .animation-movimento-meio { grid-column:span 3; }
-@container docb (max-width:519px) { .animation-galeria > * { grid-column:span 3; } }
+@container docb (width < 520px) { .animation-galeria > * { grid-column:span 3; } }
 .docb-corpo:has(.animation-galeria) { container:docb / inline-size; }
 .animation-movimento { gap:var(--space-3); padding:var(--space-3); }
 /* A faixa "Simulate reduce motion": a cápsula no fundo da página, o rótulo mono, a chave e a frase na ponta. */
@@ -9467,7 +9501,7 @@ a.related-card:hover { border-color:transparent; }
 .animation-regra > b { font-family:var(--font-heading); font-size:var(--text-lg); font-weight:var(--weight-bold); }
 .animation-regra > p { margin:0; color:var(--muted-foreground); font-size:var(--text-sm); line-height:var(--leading-relaxed); }
 
-@media (max-width:56.25em) {
+@media (width < 56.25em) {
   .animation-galeria { grid-template-columns:minmax(0, 1fr); }
   .animation-palco-baixo { flex-direction:column; gap:var(--space-4); padding-block:var(--space-6); }
   .animation-raia { grid-template-columns:minmax(0, 1fr); gap:var(--space-1); }
@@ -9483,8 +9517,8 @@ a.related-card:hover { border-color:transparent; }
 .blk-frase { margin:var(--space-2) 0 0; font-size:var(--text-sm); color:var(--muted-foreground); }
 /* Os cartões: quatro por linha (dois, um). O aberto ocupa a linha inteira, logo abaixo da linha do cartão (`dense`). */
 .blk-cartoes { display:grid; grid-template-columns:repeat(4, minmax(0, 1fr)); grid-auto-flow:row dense; gap:var(--space-3); margin-block-start:var(--space-4); }
-@container g1 (max-width:51.99rem) { .blk-cartoes { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-@container g1 (max-width:29.99rem) { .blk-cartoes { grid-template-columns:minmax(0, 1fr); } }
+@container g1 (width < 52rem) { .blk-cartoes { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@container g1 (width < 30rem) { .blk-cartoes { grid-template-columns:minmax(0, 1fr); } }
 .blk-cartao { display:flex; flex-direction:column; gap:var(--space-2); min-inline-size:0; padding:var(--space-2) var(--space-2) var(--space-3); }
 .blk-cartao[hidden] { display:none; }
 .blk-cartao[data-aberto] { background:var(--segment); box-shadow:var(--shadow-md); }
@@ -9508,7 +9542,7 @@ a.related-card:hover { border-color:transparent; }
 .blk-aberto { grid-column:1 / -1; display:grid; grid-template-columns:minmax(0, 7fr) minmax(0, 5fr); gap:var(--space-4); padding:calc(var(--space-3) + var(--space-05));
   border-radius:var(--radius-card); background:var(--segment); box-shadow:var(--shadow-lg); }
 .blk-aberto[hidden] { display:none; }
-@container g1 (max-width:47.99rem) { .blk-aberto { grid-template-columns:minmax(0, 1fr); } }
+@container g1 (width < 48rem) { .blk-aberto { grid-template-columns:minmax(0, 1fr); } }
 .blk-palco { position:relative; display:grid; place-items:center; min-inline-size:0; min-block-size:calc(var(--space-24) * 4 + var(--space-16));
   padding:calc(var(--space-12) + var(--space-2)) var(--space-6) var(--space-6); overflow:auto; border-radius:var(--radius-lg); background:var(--background); }
 .blk-ao-vivo { position:absolute; inset-block-start:var(--space-3); inset-inline-start:var(--space-3); }
@@ -9521,7 +9555,7 @@ a.related-card:hover { border-color:transparent; }
 .blk-usa-lista { display:flex; flex-wrap:wrap; gap:calc(var(--space-1) + var(--space-05)); }
 .blk-chip { display:inline-flex; align-items:center; min-block-size:var(--space-8); padding-inline:var(--space-3); border-radius:var(--radius-full); background:var(--fill-2);
   color:var(--foreground); font-family:var(--font-code); font-size:var(--text-sm); text-decoration:none; }
-a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
+@media (hover:hover) { a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); } }
 
 /* OS ESBOÇOS (o desenho B, 02/11/2026): a miniatura de cada bloco é o desenho do desenho aprovado — a caixa de 176 no fundo da
    página, canto 16, e dentro as peças pequenas (barra de 8, campo de 20, botão de 20, pílula de 16), com os tokens da Aurea. */
@@ -9625,7 +9659,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 /* O MENU: o botão "Menu" (vivo, no `site.tsx`) no lugar do botão da gaveta do `AppShell`, com os 44 dos botões do topo.
    A gaveta do lado só sai quando o botão vivo existe (`data-site-menu` no <html>): sem JavaScript, ela continua. */
 .site-menu-lugar { display:none; }
-@media (max-width:47.9375em) {
+@media (width < 48em) {
   .site-menu-lugar { display:inline-flex; }
   html[data-site-menu] .site-shell .nav-toggle { display:none; }
 }
@@ -9633,7 +9667,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
    menu é quem leva às áreas quando elas saem da pílula, abaixo de 1121 — como já era no Início (S-09). As áreas não descem
    mais para a lateral, e a gaveta do lado sai na mesma largura (o Menu leva a lista da área quando a lateral não está à
    vista). */
-@media (max-width:70em) {
+@media (width <= 70em) {
   .site-menu-lugar { display:inline-flex; }
   html[data-site-menu] .site-shell .nav-toggle { display:none; }
 }
@@ -9660,7 +9694,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
    tem 52) sem o "Esc", com o "Cancel" ao lado; os filtros numa linha só que rola de lado; a lista rola, o campo fica; o pé
    (as teclas, as sugestões e a chave Web | Native) sai, como no desenho. */
 .site-busca-cancelar { display:none; }
-@media (max-width:47.9375em) {
+@media (width < 48em) {
   .command-overlay:has(.command-palette-lg) { padding:var(--space-4) 0 0; place-items:stretch; grid-template-columns:minmax(0,1fr); }
   .command-palette-lg { position:relative; align-self:stretch; inline-size:100%; min-inline-size:0; max-block-size:none; overflow:hidden;
     grid-template-columns:minmax(0,1fr); grid-template-rows:auto auto minmax(0,1fr) auto; padding:var(--space-4) var(--space-3) 0;
@@ -9699,13 +9733,13 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
   align-items:center; gap:calc(var(--space-2) + var(--space-05)); min-block-size:var(--space-12);
   padding:calc(var(--space-1) + var(--space-05)) calc(var(--space-2) + var(--space-05)) calc(var(--space-1) + var(--space-05)) calc(var(--space-3) + var(--space-05));
   border:0; border-radius:var(--radius-full); background:transparent; color:var(--foreground); font:inherit; text-align:start; cursor:pointer; }
-.co-papel:hover { background:var(--fill-1); }
+@media (hover:hover) { .co-papel:hover { background:var(--fill-1); } }
 .co-papel[aria-pressed="true"] { background:var(--fill-2); }
 .co-papel:focus-visible { outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); }
 .co-papel code { font-family:var(--font-code); font-size:var(--text-sm); font-weight:var(--weight-medium); overflow-wrap:normal; hyphens:manual; }
 .co-papel-cabeca { min-block-size:calc(var(--space-8) + var(--space-05)); cursor:default; font-family:var(--font-code); font-size:var(--text-xs);
   font-weight:var(--weight-medium); letter-spacing:var(--tracking-wider); text-transform:uppercase; color:var(--muted-foreground); }
-.co-papel-cabeca:hover { background:transparent; }
+@media (hover:hover) { .co-papel-cabeca:hover { background:transparent; } }
 .co-amostra { display:flex; align-items:center; gap:var(--space-2); min-inline-size:0; font-family:var(--font-code); font-size:var(--text-xs);
   font-weight:var(--weight-medium); color:var(--muted-foreground); overflow-wrap:anywhere; }
 .co-amostra i { flex:none; inline-size:var(--space-6); block-size:var(--space-6); border-radius:var(--radius-full); box-shadow:var(--shadow-sm); }
@@ -9745,19 +9779,19 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 
 /* LADO A LADO ATÉ 1024, como o desenho a 1280 (02/11/2026 — o Victor mostrou o desenho com a lista e o quadro lado a lado; o
    nome longo do token desce uma linha, como lá). Abaixo de 1024, o escolhido sobe para cima da lista. */
-@media (max-width:63.9375em) {
+@media (width < 64em) {
   .co-explorar { grid-template-columns:minmax(0, 1fr); }
   .co-grande { position:static; order:-1; display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .co-grande > .gs-k, .co-grande h3 { grid-column:1 / -1; }
   .co-grande-tema { block-size:calc(var(--space-16) + var(--space-4)); }
 }
-@media (max-width:56.1875em) {
+@media (width < 56.25em) {
   .co-explorar, .co-par { grid-template-columns:minmax(0, 1fr); }
   .co-estados { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .co-papel { grid-template-columns:minmax(0, 1fr) repeat(2, calc(var(--space-24))); }
   .co-grande { position:static; }
 }
-@media (max-width:29.9375em) {
+@media (width < 30em) {
   .co-papel { grid-template-columns:minmax(0, 1fr); gap:var(--space-1); border-radius:var(--radius-card); padding-block:var(--space-2); }
   .co-papel-cabeca { display:none; }
   .co-fundos span { block-size:var(--space-12); }
@@ -9813,7 +9847,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 /* A caixa do exemplo, dentro do acordeão, com o recheio do desenho (16), e 8 na coluna estreita: a caixa de exemplo já tem
    o recheio dela, e com os dois somados a peça larga rolava dentro da caixa a 390. */
 .comp-exemplo .accordion-content { padding-inline:var(--space-4); padding-block-end:var(--space-4); }
-@container comp (max-width:39.99rem) { .comp-exemplo .accordion-content { padding-inline:var(--space-2); padding-block-end:var(--space-2); } }
+@container comp (width < 40rem) { .comp-exemplo .accordion-content { padding-inline:var(--space-2); padding-block-end:var(--space-2); } }
 .comp-ex-cabeca { display:flex; align-items:center; gap:var(--space-4); min-inline-size:0; }
 .comp-ex-num { flex:none; inline-size:calc(var(--space-7) + var(--space-05)); font-family:var(--font-code); font-size:var(--text-xl);
   font-weight:var(--weight-semibold); letter-spacing:calc(var(--tracking-tight) * 2); color:var(--muted-foreground); }
@@ -9833,7 +9867,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .comp-chip { display:inline-flex; align-items:center; min-block-size:calc(var(--space-7) + var(--space-05)); max-inline-size:100%; padding-inline:var(--space-3);
   border:0; border-radius:var(--radius-full); background:var(--fill-2); color:var(--foreground); font-family:var(--font-code); font-size:var(--text-sm);
   font-weight:var(--weight-medium); overflow-wrap:anywhere; text-align:start; cursor:pointer; transition:background-color var(--duration-fast), color var(--duration-fast); }
-.comp-chip:hover { background:var(--primary); color:var(--primary-foreground); }
+@media (hover:hover) { .comp-chip:hover { background:var(--primary); color:var(--primary-foreground); } }
 .comp-chip[hidden] { display:none; }
 @media (prefers-reduced-motion:reduce) { .comp-chip { transition:none; } }
 
@@ -9871,7 +9905,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .comp-rel-resumo { padding-inline:calc(var(--space-2) + var(--space-05)); font-size:var(--text-sm); line-height:var(--leading-relaxed); color:var(--muted-foreground); }
 
 /* A coluna estreita (o celular): uma coluna em tudo, o nome da prop em cima dos tipos. */
-@container g1 (max-width:39.99rem) {
+@container g1 (width < 40rem) {
   .comp-prop, .comp-chips, .comp-relacionados { grid-template-columns:minmax(0, 1fr); }
   .comp-chips dt { padding-block-start:0; } }
 
@@ -9879,7 +9913,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .comp-guia-caixa { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:calc(var(--space-3) + var(--space-05)); margin:var(--space-5) 0 0; padding:0; list-style:none; }
 .comp-guia-item h3 { margin:0 0 var(--space-1); font-size:var(--text-base); }
 .comp-guia-item p { margin:0; font-size:var(--text-sm); line-height:var(--leading-relaxed); color:var(--muted-foreground); }
-@container g1 (max-width:39.99rem) { .comp-guia-caixa { grid-template-columns:minmax(0, 1fr); } }
+@container g1 (width < 40rem) { .comp-guia-caixa { grid-template-columns:minmax(0, 1fr); } }
 
 /* site-b/css/composition.css */
 /* COMPOSITION no desenho B (site-b/paginas/composition.mjs). */
@@ -9940,7 +9974,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .composition-categorias .toggle-group { flex-wrap:wrap; }
 .composition-pesados { display:flex; flex-wrap:wrap; gap:var(--space-2); margin-block-start:calc(var(--space-3) + var(--space-05)); }
 
-@media (max-width:56.25em) {
+@media (width < 56.25em) {
   .composition-montador, .composition-casca { grid-template-columns:minmax(0, 1fr); }
   .composition-moldura { grid-template-columns:calc(var(--space-16) + var(--space-6) + var(--space-1)) minmax(0, 1fr) calc(var(--space-16) + var(--space-1) + var(--space-05)); }
 }
@@ -10019,7 +10053,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .density-parte { gap:var(--space-2); }
 .density-barra { block-size:var(--control-h-md); border-radius:var(--radius-full); }
 
-@media (max-width:56.25em) {
+@media (width < 56.25em) {
   .density-lab { grid-template-columns:minmax(0, 1fr); }
   .density-medidas { position:static; }
 }
@@ -10143,12 +10177,12 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .dp-nomes > span { display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); min-block-size:var(--target-min); padding-inline:var(--space-4);
   border-radius:var(--radius-full); background:var(--fill-2); font-family:var(--font-code); font-size:var(--text-sm); font-weight:var(--weight-semibold); }
 
-@media (max-width:56.1875em) {
+@media (width < 56.25em) {
   .dp-mapa { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .dp-regra { grid-template-columns:minmax(0, 1fr); }
   .dp-painel { position:static; }
 }
-@media (max-width:68.75em) and (min-width:56.25em) {
+@media (width <= 68.75em) and (min-width:56.25em) {
   .dp-mapa { grid-template-columns:repeat(3, minmax(0, 1fr)); }
   .dp-regra { grid-template-columns:minmax(0, 1fr); }
   .dp-painel { position:static; }
@@ -10201,7 +10235,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .fw-lado .gs-lista { margin:0; }
 .fw-lado .gs-lista > li { font-size:var(--text-base); }
 
-@media (max-width:56.1875em) {
+@media (width < 56.25em) {
   .fw-escolha > .radio-group-cards { grid-auto-flow:row; grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .fw-prova { flex-wrap:wrap; }
 }
@@ -10276,7 +10310,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .g5-mono-longo { max-inline-size:calc(var(--space-12) * 4); }
 .g5-mono-longo > span { font-family:var(--font-code); font-size:var(--text-sm); line-height:var(--leading-normal); }
 
-@media (max-width:56.25em) {
+@media (width < 56.25em) {
   /* No estreito, o código do texto quebra (o desenho): um `prefers-reduced-motion: reduce` inteiro passava da tela a 320. */
   .g5 :is(.g5-p, .g5-ul, .g5-ol, .g5-h3, .g5-cartao p, .alert) code { white-space:normal; overflow-wrap:anywhere; }
   .g5-grade-2, .g5-links { grid-template-columns:minmax(0, 1fr); }
@@ -10346,9 +10380,9 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .hk-abrir { display:inline-flex; align-items:center; gap:var(--space-1); margin-block-start:auto; color:var(--foreground); font-weight:var(--weight-semibold);
   font-size:var(--text-sm); }
 
-@container (max-width:820px) { .hk-grade { grid-template-columns:minmax(0,1fr); } .hk-notas { grid-template-columns:repeat(2, minmax(0,1fr)); } }
-@container (max-width:640px) { .hk-notas { grid-template-columns:minmax(0,1fr); } .hk-lateral-demo { grid-template-columns:minmax(0,1fr); } }
-@media (max-width:56.25em) {
+@container (width <= 820px) { .hk-grade { grid-template-columns:minmax(0,1fr); } .hk-notas { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+@container (width <= 640px) { .hk-notas { grid-template-columns:minmax(0,1fr); } .hk-lateral-demo { grid-template-columns:minmax(0,1fr); } }
+@media (width < 56.25em) {
   .hk-palco .cat-pecas { display:none; }
   .hk-palco .intro-palco-texto { inline-size:auto; }
   .hk-pagina { margin-inline-start:0; }
@@ -10390,7 +10424,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .icons-veredito > .badge { margin-inline-start:auto; }
 .icons-roteador { margin-block-start:calc(var(--space-4) + var(--space-05)); }
 
-@media (max-width:47.9375em) { .icons-grade { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
+@media (width < 48em) { .icons-grade { grid-template-columns:repeat(3, minmax(0, 1fr)); } }
 
 /* Texto a 200%: a chave das abas rola dentro dela, em vez de empurrar a página. */
 .icons-abas { max-inline-size:100%; overflow-x:auto; }
@@ -10425,7 +10459,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .inicio-novo { display:inline-flex; align-items:center; gap:calc(var(--space-2) + var(--space-05)); min-block-size:var(--control-h-md);
   padding-inline:calc(var(--space-1) + var(--space-05)) calc(var(--space-3) + var(--space-05)); border-radius:var(--radius-full);
   background:var(--segment); color:var(--foreground); box-shadow:var(--shadow-sm); font-size:var(--text-sm); font-weight:var(--weight-medium); text-decoration:none; }
-.inicio-novo:hover { color:var(--foreground); }
+@media (hover:hover) { .inicio-novo:hover { color:var(--foreground); } }
 .inicio-versao { font-family:var(--font-code); }
 /* O título: Sora 800, de 36 a 60 com a largura da tela (o desenho, de 40 a 62); a segunda linha no cinza de apoio. */
 .inicio-h1 { margin:var(--space-6) 0 0; font-family:var(--font-heading); font-weight:var(--weight-extrabold);
@@ -10435,7 +10469,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .inicio-acoes { --secondary:var(--segment); display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-3); margin-block-start:var(--space-7); }
 .inicio-gh { display:inline-flex; align-items:center; gap:var(--space-2); min-block-size:var(--target-min); padding-inline:var(--space-2);
   color:var(--muted-foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); text-decoration:none; }
-.inicio-gh:hover { color:var(--foreground); }
+@media (hover:hover) { .inicio-gh:hover { color:var(--foreground); } }
 
 /* AS PEÇAS QUE FLUTUAM, nos lugares do desenho (em % da metade da direita), cada uma levemente torta. */
 .inicio-pecas { position:absolute; inset-block:0; inset-inline-end:0; inset-inline-start:50%; }
@@ -10482,7 +10516,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
    (o contêiner até 47.5rem, a regra da peça), a altura é a do conteúdo. */
 .inicio-familias-lugar { container-type:inline-size; }
 .inicio-familias { block-size:calc(var(--space-24) * 6 + var(--space-6)); }
-@container (max-width:47.5rem) { .inicio-familias { block-size:auto; } }
+@container (width <= 47.5rem) { .inicio-familias { block-size:auto; } }
 /* O nome de cada família (o `title` do item): o número, o ladrilho e o nome em pé; aberta, deitado e com a lista ao lado. */
 .inicio-familias .accordion-title { display:contents; }
 .inicio-fam-n { font-family:var(--font-code); font-weight:var(--weight-semibold); font-size:var(--text-4xl); line-height:var(--leading-none);
@@ -10496,7 +10530,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
   color:var(--muted-foreground); text-align:end; }
 .inicio-familias .accordion-item[open] .inicio-fam-lista { display:block; }
 .inicio-fam-corpo { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:min-content; align-content:start; align-items:start; gap:var(--space-3); }
-@container (max-width:47.5rem) {
+@container (width <= 47.5rem) {
   .inicio-fam-nome, .inicio-familias .accordion-item[open] .inicio-fam-nome { writing-mode:horizontal-tb; rotate:none; font-size:var(--text-2xl); }
   .inicio-familias .accordion-item[open] .inicio-fam-lista { display:none; }
   .inicio-fam-n { font-size:var(--text-3xl); }
@@ -10513,7 +10547,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .inicio-fila-fim { justify-content:flex-end; }
 .inicio-fila-meio { justify-content:center; }
 .inicio-grupos { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--space-3); }
-@container (max-width:47.5rem) { .inicio-grupos { grid-template-columns:minmax(0, 1fr); } }
+@container (width <= 47.5rem) { .inicio-grupos { grid-template-columns:minmax(0, 1fr); } }
 .inicio-dm .card .inicio-fila { flex-wrap:nowrap; }
 
 /* ── O BARALHO: a lista à esquerda (5 partes), as cartas à direita (7). O embaralhar é efeito do site (D-7.2): as de trás
@@ -10547,7 +10581,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .inicio-membros caption { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .inicio-membros-topo { min-block-size:calc(var(--control-h-xl) + var(--space-05)); }
 /* Na carta estreita (até 30rem), a coluna de ações sai, como no desenho do celular. */
-@container (max-width:30rem) { .inicio-col-acoes { display:none; } }
+@container (width <= 30rem) { .inicio-col-acoes { display:none; } }
 @media (prefers-reduced-motion:reduce) { .inicio-carta { transition:none; } }
 
 /* ── O FECHO: o texto (7 partes) e o "Try it here" (5), num palco com 56 de recheio ───────────────────────────────── */
@@ -10571,7 +10605,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 [aria-pressed="true"] .inicio-visto { visibility:visible; }
 
 /* ── ABAIXO DE 1024 (o desenho: 1100): as peças descem para baixo do texto, em fluxo; o baralho e o fecho em coluna ── */
-@media (max-width:63.9375em) {
+@media (width < 64em) {
   .inicio-palco { min-block-size:0; padding:var(--space-10) var(--space-8) var(--space-8); }
   .inicio-palco-texto { position:static; inline-size:auto; }
   .inicio-pecas { position:relative; inset:auto; display:flex; flex-wrap:wrap; align-items:flex-start; gap:var(--space-5); margin-block-start:var(--space-10); }
@@ -10580,7 +10614,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
   .inicio-baralho, .inicio-fim { grid-template-columns:minmax(0, 1fr); }
 }
 /* ABAIXO DE 768 (o desenho: 760): menos recheio. */
-@media (max-width:47.9375em) {
+@media (width < 48em) {
   .inicio-palco { padding:var(--space-7) var(--space-4); }
   .inicio-fim { padding:var(--space-7) var(--space-5); }
   .inicio-carta { inset-inline:0 var(--space-6); padding:var(--space-4); }
@@ -10635,7 +10669,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .llms-endereco > code { flex:1; min-inline-size:0; font-family:var(--font-code); font-size:var(--text-sm); font-weight:var(--weight-semibold); overflow-wrap:break-word; }
 .llms-issue { margin-block-start:calc(var(--space-3) + var(--space-05)); }
 
-@media (max-width:56.25em) {
+@media (width < 56.25em) {
   .llms-cartoes .radio-group-cards { grid-auto-flow:row; grid-auto-columns:auto; }
   .llms-qual, .llms-conversao { grid-template-columns:minmax(0, 1fr); }
   .llms-conversao-seta { rotate:90deg; justify-self:center; }
@@ -10678,9 +10712,9 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
   font-family:var(--font-code); font-size:.86em; font-weight:var(--weight-medium); }
 /* O nome de código não quebra no hífen; só numa tela estreita ele volta a quebrar onde couber. */
 .mg-item code { white-space:nowrap; }
-@media (max-width:30em) { .mg-item code { white-space:normal; overflow-wrap:anywhere; } }
+@media (width <= 30em) { .mg-item code { white-space:normal; overflow-wrap:anywhere; } }
 
-@media (max-width:56.1875em) {
+@media (width < 56.25em) {
   .mg-passos { grid-template-columns:minmax(0, 1fr); }
 }
 
@@ -10704,9 +10738,9 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .pat-inicial { display:inline-flex; }
 /* Os cartões de padrão: três por linha (dois, um), o selo, o título, o texto e o "Open pattern", que cobre o cartão. */
 .pat-cartoes { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--space-3); margin-block-start:var(--space-4); }
-@container g1 (max-width:49.99rem) { .pat-cartoes { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-@container g1 (max-width:29.99rem) { .pat-cartoes { grid-template-columns:minmax(0, 1fr); } }
-@container g1 (max-width:39.99rem) { .pat-pagina { display:none; } }
+@container g1 (width < 50rem) { .pat-cartoes { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@container g1 (width < 30rem) { .pat-cartoes { grid-template-columns:minmax(0, 1fr); } }
+@container g1 (width < 40rem) { .pat-pagina { display:none; } }
 .pat-cartao { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-2); padding:var(--space-4) var(--space-4) var(--space-3); }
 .pat-cartao[hidden] { display:none; }
 .pat-cartao h3 { margin:var(--space-1) 0 0; font-family:var(--font-heading); font-size:var(--text-lg); font-weight:var(--weight-bold); line-height:var(--leading-tight); }
@@ -10765,7 +10799,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .qs-valores { display:flex; flex-wrap:wrap; gap:calc(var(--space-1) + var(--space-05)); margin-block-start:var(--space-3); }
 .qs-valor { font-family:var(--font-code); }
 
-@media (max-width:56.1875em) {
+@media (width < 56.25em) {
   .qs-trilho { flex-direction:column; align-items:stretch; }
   .qs-alvos { flex-basis:auto; }
   .qs-alvos > .radio-group-cards { grid-auto-flow:row; }
@@ -10816,7 +10850,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .rcp-estado-nome { justify-self:start; font-family:var(--font-code); }
 .rcp-estado-texto { line-height:var(--leading-relaxed); }
 
-@container g1 (max-width: 40rem) {
+@container g1 (width <= 40rem) {
   .rcp-padroes { grid-template-columns:minmax(0, 1fr); }
   .rcp-estado { grid-template-columns:minmax(0, 1fr); gap:var(--space-2); }
 }
@@ -10831,7 +10865,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
    da tela — achado pela medição de 05/11/2026). */
 .rcp-tela-principal, .rcp-tela-lado { display:grid; grid-template-columns:minmax(0, 1fr); gap:var(--space-4); min-inline-size:0; }
 .rcp-tela-divisao { align-self:stretch; background:var(--border); }
-@container rcp-tela (max-width: 46rem) {
+@container rcp-tela (width <= 46rem) {
   .rcp-tela-corpo:has(> .rcp-tela-lado) { grid-template-columns:minmax(0, 1fr); }
   .rcp-tela-divisao { block-size:var(--border-width); }
 }
@@ -10869,7 +10903,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .rel-palco-nota .rel-selos { margin-block-start:var(--space-3); }
 .rel-palco-nota .rel-atualizar { background:var(--segment); box-shadow:var(--shadow-md); }
 .rel-nota { margin-block-start:var(--space-8); padding:var(--space-8); }
-@container g1 (max-width:39.99rem) { .rel-nota { padding:var(--space-5); } }
+@container g1 (width < 40rem) { .rel-nota { padding:var(--space-5); } }
 
 /* site-b/css/releases.css */
 /* "ALL RELEASES" NO SITE B (o desenho `releases-*`, 02/11/2026). */
@@ -10913,7 +10947,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .rel-seta { color:var(--muted-foreground); justify-self:end; }
 
 /* No celular: a linha em duas — a pílula e a data em cima, o resumo embaixo, sem a seta. */
-@container g1 (max-width:39.99rem) {
+@container g1 (width < 40rem) {
   .rel-linha { grid-template-columns:auto minmax(0, 1fr); row-gap:var(--space-2); padding:var(--space-3) var(--space-4); }
   .rel-resumo { grid-column:1 / -1; }
   .rel-seta { display:none; } }
@@ -10974,7 +11008,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
   padding:var(--space-7); }
 .rm-pedido .gs-p { margin:0; }
 
-@media (max-width:56.1875em) {
+@media (width < 56.25em) {
   .rm-naos, .rm-pedido { grid-template-columns:minmax(0, 1fr); }
   .rm-pedido { justify-items:start; }
 }
@@ -11014,7 +11048,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 
 .rtl-tabela { margin-block-start:calc(var(--space-4) + var(--space-05)); }
 
-@media (max-width:56.25em) {
+@media (width < 56.25em) {
   .rtl-espelho-ui { grid-template-columns:minmax(0, 1fr); }
 }
 
@@ -11079,7 +11113,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .sc-seu-p { margin:0; }
 .sc-seu-nota { margin:calc(var(--space-2) + var(--space-05)) 0 0; color:var(--muted-foreground); font-size:var(--text-base); line-height:var(--leading-relaxed); }
 
-@media (max-width:56.1875em) {
+@media (width < 56.25em) {
   .sc-inspetor, .sc-seu { grid-template-columns:minmax(0, 1fr); }
   .sc-mini-grade { grid-template-columns:minmax(0, 1fr); }
   .sc-mini-lateral, .sc-mini-indice { min-block-size:0; }
@@ -11152,7 +11186,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .styling-saida { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-4); min-block-size:var(--space-16); padding-inline:var(--space-4); }
 .styling-explica { color:var(--muted-foreground); font-family:var(--font-code); font-size:var(--text-sm); }
 
-@media (max-width:56.25em) {
+@media (width < 56.25em) {
   .styling-escada { grid-template-columns:repeat(2, minmax(0, 1fr)); }
   .styling-camadas { grid-template-columns:minmax(0, 1fr); }
   .styling-degraus { grid-template-columns:repeat(4, minmax(0, 1fr)); }
@@ -11224,10 +11258,10 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .th-faixa-linha { display:flex; gap:calc(var(--space-2) + var(--space-05)); margin-block-start:var(--space-3); }
 .th-faixa-linha span { flex:1; block-size:var(--target-min); border-radius:calc(var(--radius-lg) - var(--space-05)); box-shadow:var(--shadow-sm); }
 
-@media (max-width:77.5em) {
+@media (width <= 77.5em) {
   .th-marcas > .radio-group-cards { grid-template-columns:repeat(3, minmax(0, 1fr)); }
 }
-@media (max-width:56.1875em) {
+@media (width < 56.25em) {
   .th-lab, .th-sufixos { grid-template-columns:minmax(0, 1fr); }
   .th-previa { position:static; }
   .th-marcas > .radio-group-cards { grid-template-columns:repeat(2, minmax(0, 1fr)); }
@@ -11264,7 +11298,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .tk-sec { container-type:inline-size; }
 .tk-densidade-select { display:none; }
 .tk-densidade-select > .select, .tk-densidade-gatilho { inline-size:100%; }
-@container (max-width:20em) {
+@container (width <= 20em) {
   .tk-densidade-seg { display:none; }
   .tk-densidade-select { display:block; }
 }
@@ -11300,7 +11334,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .tk-linha { display:grid; grid-template-columns:calc(var(--space-12) * 3) minmax(0,1fr) calc(var(--space-20) + var(--space-2)); align-items:center; gap:var(--space-3);
   min-block-size:var(--control-h-lg); padding:var(--space-1) var(--space-3); border:0; border-radius:var(--radius-full); background:transparent;
   color:inherit; font:inherit; text-align:start; cursor:pointer; }
-.tk-linha:hover { background:var(--fill-1); }
+@media (hover:hover) { .tk-linha:hover { background:var(--fill-1); } }
 .tk-linha .tk-valor { text-align:end; }
 .tk-linha-letra { border-radius:var(--radius-lg); }
 .tk-barra-trilho { display:block; min-inline-size:0; }
@@ -11312,7 +11346,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .tk-mov { display:grid; grid-template-columns:calc(var(--space-12) * 3) minmax(0,1fr) auto; align-items:center; gap:var(--space-3); padding:var(--space-1) 0; }
 .tk-mov-nome { display:grid; gap:var(--space-05); padding:var(--space-1) var(--space-3); border:0; border-radius:var(--radius-lg); background:none; color:inherit; font:inherit;
   text-align:start; cursor:pointer; }
-.tk-mov-nome:hover { background:var(--fill-1); }
+@media (hover:hover) { .tk-mov-nome:hover { background:var(--fill-1); } }
 /* O trilho: 40 (--control-h-lg) no --fill-1, a bolinha de 24 (--space-6) no amarelo. */
 .tk-trilho { position:relative; display:block; block-size:var(--control-h-lg); border-radius:var(--radius-full); background:var(--fill-1); }
 .tk-bola { position:absolute; inset-block-start:var(--space-2); inset-inline-start:var(--space-2); inline-size:var(--space-6); block-size:var(--space-6);
@@ -11336,20 +11370,20 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 .tk-vazio[hidden] { display:none; }
 .tk-vazio .empty-title { font-family:var(--font-heading); font-size:var(--text-2xl); font-weight:var(--weight-bold); }
 
-@container (max-width:860px) { .tk-marcas, .tk-raios { grid-template-columns:repeat(4, minmax(0,1fr)); } }
-@container (max-width:760px) {
+@container (width <= 860px) { .tk-marcas, .tk-raios { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+@container (width <= 760px) {
   .tk-grade-4 { grid-template-columns:repeat(2, minmax(0,1fr)); }
   .tk-dois, .tk-sombras.card { grid-template-columns:minmax(0,1fr); }
   .tk-marcas, .tk-raios { grid-template-columns:repeat(3, minmax(0,1fr)); }
   .tk-pesos { grid-template-columns:repeat(3, minmax(0,1fr)); }
 }
-@container (max-width:480px) {
+@container (width <= 480px) {
   .tk-linha { grid-template-columns:calc(var(--space-12) * 2 + var(--space-6)) minmax(0,1fr); }
   .tk-linha .tk-valor { display:none; }
   .tk-mov { grid-template-columns:minmax(0,1fr) auto; }
   .tk-mov .tk-trilho { grid-column:1 / -1; grid-row:2; }
 }
-@media (max-width:56.25em) {
+@media (width < 56.25em) {
   .tk-palco .cat-pecas { display:none; }
   .tk-ferramentas { position:static; border-radius:var(--radius-card); }
   .tk-amostras { padding:var(--space-2); }
@@ -11395,7 +11429,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
 /* O nome de pacote não quebra no hífen ("@aurea-" e "uds/…" pareciam duas palavras). Só numa tela estreita, onde
    inteiro ele não cabe no cartão, ele volta a quebrar onde couber. */
 .vs-item code { white-space:nowrap; }
-@media (max-width:30em) { .vs-item code { white-space:normal; overflow-wrap:anywhere; } }
+@media (width <= 30em) { .vs-item code { white-space:normal; overflow-wrap:anywhere; } }
 
 /* Os dois passos: o número grande (48, código) e o texto, como o quadro da etapa da Roadmap. */
 .vs-passos { margin-block-start:calc(var(--space-4) + var(--space-05)); }
@@ -11404,7 +11438,7 @@ a.blk-chip:hover { background:var(--primary); color:var(--primary-foreground); }
   letter-spacing:calc(var(--tracking-tight) * 2); }
 .vs-passo p { margin:0; font-size:var(--text-base); line-height:var(--leading-relaxed); }
 
-@media (max-width:56.1875em) {
+@media (width < 56.25em) {
   .vs-numeros { grid-template-columns:minmax(0, 1fr); }
 }
 }

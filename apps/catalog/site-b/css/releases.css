@@ -39,7 +39,7 @@
 .rel-seta { color:var(--muted-foreground); justify-self:end; }
 
 /* No celular: a linha em duas — a pílula e a data em cima, o resumo embaixo, sem a seta. */
-@container g1 (max-width:39.99rem) {
+@container g1 (width < 40rem) {
   .rel-linha { grid-template-columns:auto minmax(0, 1fr); row-gap:var(--space-2); padding:var(--space-3) var(--space-4); }
   .rel-resumo { grid-column:1 / -1; }
   .rel-seta { display:none; } }

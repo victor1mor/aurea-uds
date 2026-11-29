@@ -31,7 +31,7 @@
 /* O nome de pacote não quebra no hífen ("@aurea-" e "uds/…" pareciam duas palavras). Só numa tela estreita, onde
    inteiro ele não cabe no cartão, ele volta a quebrar onde couber. */
 .vs-item code { white-space:nowrap; }
-@media (max-width:30em) { .vs-item code { white-space:normal; overflow-wrap:anywhere; } }
+@media (width <= 30em) { .vs-item code { white-space:normal; overflow-wrap:anywhere; } }
 
 /* Os dois passos: o número grande (48, código) e o texto, como o quadro da etapa da Roadmap. */
 .vs-passos { margin-block-start:calc(var(--space-4) + var(--space-05)); }
@@ -40,6 +40,6 @@
   letter-spacing:calc(var(--tracking-tight) * 2); }
 .vs-passo p { margin:0; font-size:var(--text-base); line-height:var(--leading-relaxed); }
 
-@media (max-width:56.1875em) {
+@media (width < 56.25em) {
   .vs-numeros { grid-template-columns:minmax(0, 1fr); }
 }

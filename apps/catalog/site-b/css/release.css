@@ -4,4 +4,4 @@
 .rel-palco-nota .rel-selos { margin-block-start:var(--space-3); }
 .rel-palco-nota .rel-atualizar { background:var(--segment); box-shadow:var(--shadow-md); }
 .rel-nota { margin-block-start:var(--space-8); padding:var(--space-8); }
-@container g1 (max-width:39.99rem) { .rel-nota { padding:var(--space-5); } }
+@container g1 (width < 40rem) { .rel-nota { padding:var(--space-5); } }

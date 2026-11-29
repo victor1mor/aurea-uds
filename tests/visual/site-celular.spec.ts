@@ -39,6 +39,33 @@ test("375: o topo numa linha só, a lupa no lugar da busca larga e o botão da g
   expect(pagina[0], "a página não rola de lado").toBeLessThanOrEqual(pagina[1]);
 });
 
+// A LUPA DO CELULAR (29/11/2026, o Victor na bancada do lote 120b: "o buscar fica oval ... e icone não centralizado"): era a
+// cápsula de 38 × 44, com 13 de um lado e 7 do outro — o ícone 3 para a direita, também no toque, que alarga para 44. Agora é
+// o círculo de 44 dos vizinhos, com o ícone no meio, com o mouse e com o dedo. Como a busca larga (`site-full-width.spec.ts`).
+// Provado contra o defeito: com o site de antes, reprova nos dois (38 de largura; a lupa 3 para a direita).
+const lupaDoCelular = (page: Page) => page.locator(".site-so-celular").first().evaluate((e) => {
+  const q = e.getBoundingClientRect(), i = e.querySelector(".icon")!.getBoundingClientRect();
+  const alvo = document.createElement("div"); alvo.style.cssText = "position:absolute;inline-size:var(--target-min)"; document.body.append(alvo);
+  const t = alvo.getBoundingClientRect().width; alvo.remove();
+  return {w: q.width, h: q.height, esq: i.left - q.left, dir: q.right - i.right, alvo: t};
+});
+test("375: a lupa do celular é um círculo de 44, com o ícone no meio", async ({page}) => {
+  await abrir(page, 375);
+  const m = await lupaDoCelular(page);
+  expect([m.w, m.h]).toEqual([m.alvo, m.alvo]);
+  expect(m.esq, "o ícone no meio").toBeCloseTo(m.dir, 0);
+});
+test("375 com toque: a lupa do celular continua com o ícone no meio", async ({browser, browserName}) => {
+  test.skip(browserName !== "chromium", "só o Chromium simula o toque");
+  const ctx = await browser.newContext({viewport: {width: 375, height: 760}, isMobile: true, hasTouch: true});
+  const page = await ctx.newPage();
+  await page.goto(`${base}/apps/catalog/button.html`);
+  const m = await lupaDoCelular(page);
+  expect([m.w, m.h]).toEqual([44, 44]);
+  expect(m.esq, "o ícone no meio").toBeCloseTo(m.dir, 0);
+  await ctx.close();
+});
+
 // Com o DEDO (ponteiro grosso), os botões sobem para os 44 de toque da Aurea e continuam numa linha, sem rolar de lado. Só
 // no Chromium: é o único dos três que o Playwright faz se passar por celular com toque.
 test("375 com toque: os botões com 44, numa linha, e a página não rola de lado", async ({browser, browserName}) => {

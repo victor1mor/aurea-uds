@@ -26,7 +26,7 @@ describe("a bancada do bloco 1", () => {
     for (const cls of ["btn-primary-outline", "btn-primary-ghost", "btn-link-primary"]) {
       expect(regra(new RegExp(`^\\.${cls}$`)).some((r) => r.c.includes("--btn-fg:var(--primary-emphasis)")), cls).toBe(true);
     }
-    expect(regra(/^\.btn-tone-brand,/).some((r) => r.c.includes("--btn-fg:var(--primary-emphasis)"))).toBe(true);
+    expect(regra(/^\.btn-tone-brand$/).some((r) => r.c.includes("--btn-fg:var(--primary-emphasis)"))).toBe(true);
     const marrom = regra(/\.(btn-primary-outline|btn-primary-ghost|btn-link-primary|btn-tone-brand)\b/)
       .filter((r) => r.c.includes("var(--primary) 45%, var(--foreground)"));
     expect(marrom.map((r) => r.s.slice(0, 80))).toEqual([]);

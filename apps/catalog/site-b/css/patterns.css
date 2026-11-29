@@ -10,9 +10,9 @@
 .pat-inicial { display:inline-flex; }
 /* Os cartões de padrão: três por linha (dois, um), o selo, o título, o texto e o "Open pattern", que cobre o cartão. */
 .pat-cartoes { display:grid; grid-template-columns:repeat(3, minmax(0, 1fr)); gap:var(--space-3); margin-block-start:var(--space-4); }
-@container g1 (max-width:49.99rem) { .pat-cartoes { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
-@container g1 (max-width:29.99rem) { .pat-cartoes { grid-template-columns:minmax(0, 1fr); } }
-@container g1 (max-width:39.99rem) { .pat-pagina { display:none; } }
+@container g1 (width < 50rem) { .pat-cartoes { grid-template-columns:repeat(2, minmax(0, 1fr)); } }
+@container g1 (width < 30rem) { .pat-cartoes { grid-template-columns:minmax(0, 1fr); } }
+@container g1 (width < 40rem) { .pat-pagina { display:none; } }
 .pat-cartao { position:relative; display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-2); padding:var(--space-4) var(--space-4) var(--space-3); }
 .pat-cartao[hidden] { display:none; }
 .pat-cartao h3 { margin:var(--space-1) 0 0; font-family:var(--font-heading); font-size:var(--text-lg); font-weight:var(--weight-bold); line-height:var(--leading-tight); }

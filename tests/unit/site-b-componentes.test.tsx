@@ -33,7 +33,7 @@ describe("Card lift: o cartão clicável que sobe com sombra", () => {
     expect(regra).toContain("translateY(calc(-1 * var(--space-1)))");
     expect(regra).toContain("background:var(--card)");
     expect(regra).toContain("box-shadow:var(--shadow-md)");
-    expect(core).toMatch(/prefers-reduced-motion:reduce\) \{ \.card-interactive\.card-lift:hover \{ transform:none; \}/);
+    expect(core).toMatch(/prefers-reduced-motion:reduce\) \{ @media \(hover:hover\) \{ \.card-interactive\.card-lift:hover \{ transform:none; \}/);
   });
 });
 

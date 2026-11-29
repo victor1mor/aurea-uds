@@ -2119,7 +2119,7 @@ const chrome = `
    (Sem backtick neste comentário: ele vive DENTRO de um template literal.) */
 .chip { display:inline-flex; align-items:center; min-height:var(--space-6); padding:0 var(--space-2); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--secondary); color:var(--secondary-foreground); font:var(--text-xs)/1 var(--font-code); white-space:nowrap; max-width:100%; text-decoration:none; }
 .chip-text { min-width:0; overflow:hidden; text-overflow:ellipsis; }
-a.chip-link:hover { color:var(--primary); border-color:transparent; }
+@media (hover:hover) { a.chip-link:hover { color:var(--primary); border-color:transparent; } }
 /* a bala da lista entra na caixa: o recuo dela soma ao padding da superfície. */
 .features { display:grid; gap:var(--space-2); padding-inline-start:calc(var(--space-6) + var(--space-5)); color:var(--muted-foreground); line-height:1.6; }
 /* .grid saiu daqui na Fase 11 (achado A13) e passou a vir do CORE. Esta redefinicao era o
@@ -2127,7 +2127,7 @@ a.chip-link:hover { color:var(--primary); border-color:transparent; }
    no consumidor: funcionava na nossa documentacao e em lugar nenhum. O teste real da regra do
    core e' esta pagina continuar identica ao pixel — 15rem == 240px. */
 .tile { display:block; padding:var(--space-4); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:inherit; text-decoration:none; }
-.tile:hover { border-color:transparent; }
+@media (hover:hover) { .tile:hover { border-color:transparent; } }
 .tile p { margin:var(--space-2) 0 0; color:var(--muted-foreground); font-size:var(--text-sm); }
 /* amostra de token: cor num quadrado de raio de controle, dimensão numa régua da largura
    do próprio valor — a prova visual vem do token, não de um número copiado à mão. */
@@ -2139,7 +2139,7 @@ a.chip-link:hover { color:var(--primary); border-color:transparent; }
    (512 - 16) / 2 = 248). Quando só existe um, ele ocupa a linha (o "próximo" à direita), como lá. */
 .prevnext { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, calc((var(--space-16) * 8 - var(--space-4)) / 2)), 1fr)); gap:var(--space-4); margin-block:var(--space-8); }
 .pn { display:grid; gap:var(--space-2); min-inline-size:0; padding:var(--space-4); border-radius:var(--radius-card); color:inherit; font-size:var(--text-sm); text-decoration:none; }
-.pn:hover { background:var(--secondary); }
+@media (hover:hover) { .pn:hover { background:var(--secondary); } }
 .pn-next { text-align:end; }
 .pn-nome { display:flex; align-items:center; gap:calc(var(--space-1) + var(--space-05)); min-inline-size:0; font-weight:var(--weight-medium); }
 .pn-next .pn-nome { justify-content:flex-end; }
@@ -2161,7 +2161,7 @@ a.chip-link:hover { color:var(--primary); border-color:transparent; }
 .related-grid, .cat-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap:var(--space-4); }
 .cat-grid { gap:var(--space-10) var(--space-4); }
 .related-card { display:grid; gap:var(--space-1); padding:var(--space-4); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:inherit; text-decoration:none; }
-a.related-card:hover { border-color:transparent; }
+@media (hover:hover) { a.related-card:hover { border-color:transparent; } }
 .related-card span { color:var(--muted-foreground); font-size:var(--text-sm); }
 .cat-card { position:relative; display:grid; gap:var(--space-2); }
 /* O componente de verdade, parado (elemento nosso): inerte, recortado na caixa e um pouco menor. */
@@ -2171,7 +2171,7 @@ a.related-card:hover { border-color:transparent; }
 .cat-card-name { color:var(--foreground); font-weight:var(--weight-medium); text-decoration:none; }
 /* O link cobre o cartão inteiro: a prévia não mora DENTRO dele (botão dentro de <a> é HTML inválido). */
 .cat-card-name::after { content:""; position:absolute; inset:0; border-radius:var(--radius-card); }
-.cat-card:hover .cat-card-preview { border-color:transparent; }
+@media (hover:hover) { .cat-card:hover .cat-card-preview { border-color:transparent; } }
 .cat-card-name:focus-visible { outline:none; }
 .cat-card-name:focus-visible::after { outline:var(--focus-width) solid var(--focus); outline-offset:var(--focus-offset); }
 /* A "ALL COMPONENTS" NO SITE B (aprovada pela bancada em 01/11/2026). O palco é o da Introduction ("intro-palco"), com a
@@ -2236,7 +2236,7 @@ a.related-card:hover { border-color:transparent; }
 .cat-previa { position:relative; contain:paint; grid-column:1 / -1; display:grid; place-items:center; block-size:8.5rem; overflow:hidden; border-radius:var(--radius-lg); background:var(--background); }
 /* O "TORTO" (o item 7, efeito do site): a prévia inclinada; com o mouse no cartão, endireita, cresce e sobe. */
 .cat-previa-torta { display:flex; align-items:center; justify-content:center; zoom:.8; transform:rotate(-3deg) scale(.96); transition:transform var(--duration-slow) var(--ease-emphasized); }
-.cat-cartao:hover .cat-previa-torta { transform:translateY(calc(-1 * var(--space-05))) scale(1.06); }
+@media (hover:hover) { .cat-cartao:hover .cat-previa-torta { transform:translateY(calc(-1 * var(--space-05))) scale(1.06); } }
 @media (prefers-reduced-motion:reduce) { .cat-previa-torta { transition:none; } }
 .cat-previa-icone { color:var(--muted-foreground); }
 .cat-ini, .cat-da-familia { display:none; }
@@ -2245,7 +2245,7 @@ a.related-card:hover { border-color:transparent; }
 .cat-nome:focus-visible { outline:none; }
 .cat-nome:focus-visible::after { outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); }
 .cat-seta { color:var(--muted-foreground); opacity:0; transition:opacity var(--duration-fast), translate var(--duration-fast); margin-inline-end:var(--space-2); }
-.cat-cartao:hover .cat-seta { opacity:1; translate:var(--space-05) 0; }
+@media (hover:hover) { .cat-cartao:hover .cat-seta { opacity:1; translate:var(--space-05) 0; } }
 .cat-mais { display:flex; justify-content:center; margin-block-start:var(--space-3); }
 .cat-mais[hidden] { display:none; }
 .cat-mais [aria-expanded="true"] .icon { rotate:180deg; }
@@ -2253,7 +2253,7 @@ a.related-card:hover { border-color:transparent; }
    seta; a prévia some. */
 [data-vista="list"] .cat-cartoes { grid-template-columns:minmax(0,1fr); gap:var(--space-2); }
 [data-vista="list"] .cat-cartao { grid-template-columns:auto auto minmax(0,1fr) auto auto; min-block-size:calc(var(--space-12) + var(--space-2)); padding:0 var(--space-4) 0 var(--space-2); border-radius:var(--radius-full); }
-[data-vista="list"] .cat-cartao.card-lift:hover { transform:translateX(var(--space-1)); }
+@media (hover:hover) { [data-vista="list"] .cat-cartao.card-lift:hover { transform:translateX(var(--space-1)); } }
 [data-vista="list"] .cat-previa { display:none; }
 [data-vista="list"] .cat-ini { display:grid; place-items:center; inline-size:var(--space-10); block-size:var(--space-10); border-radius:var(--radius-full); font-weight:var(--weight-semibold); }
 [data-vista="list"] .cat-nome { grid-column:auto; padding:0; }
@@ -2271,8 +2271,8 @@ a.related-card:hover { border-color:transparent; }
 .cat-vazio[hidden] { display:none; }
 .cat-vazio .empty-title { font-family:var(--font-heading); font-size:var(--text-2xl); font-weight:var(--weight-bold); }
 .cat-vazio .empty-state p { font-size:var(--text-base); }
-@media (max-width:77.5em) { .cat-cartoes { grid-template-columns:repeat(3, minmax(0,1fr)); } }
-@media (max-width:56.25em) {
+@media (width <= 77.5em) { .cat-cartoes { grid-template-columns:repeat(3, minmax(0,1fr)); } }
+@media (width < 56.25em) {
   .cat-cartoes { grid-template-columns:repeat(2, minmax(0,1fr)); }
   .cat-palco-texto { inline-size:auto; }
   /* No celular, como o desenho: as peças que flutuam saem (e a página não rola de lado). */
@@ -2291,7 +2291,7 @@ a.related-card:hover { border-color:transparent; }
 .home-hero > .container { padding-inline:0; }
 .home-hero .section-hero-title span { color:var(--muted-foreground); }
 .home-nota { display:inline-flex; align-items:center; gap:var(--space-2); color:var(--muted-foreground); font-size:var(--text-xs); line-height:var(--space-4); text-decoration:none; }
-.home-nota:hover { color:var(--foreground); }
+@media (hover:hover) { .home-nota:hover { color:var(--foreground); } }
 .home-selo { display:inline-flex; border-radius:var(--radius-control); text-decoration:none; }
 /* O conteúdo da vitrine centrado na caixa, com os 32 de respiro da referência em cima e embaixo (16 do cartão + 16). */
 .home-painel-miolo { display:flex; justify-content:center; padding-block:var(--space-4); }
@@ -2310,11 +2310,11 @@ a.related-card:hover { border-color:transparent; }
    gaveta, que é onde a referência a põe. */
 .site-so-celular { display:none !important; }
 .site-gaveta-topo { display:none; }
-@media (max-width:47.9375em) { .site-so-celular { display:inline-flex !important; }
+@media (width < 48em) { .site-so-celular { display:inline-flex !important; }
   /* Sem a busca larga no meio, as ações vão para a ponta, junto do botão da gaveta, como na referência. */
   .site-shell .site-actions { margin-inline-start:auto; }
   .site-gaveta-topo { display:flex; justify-content:flex-end; padding:var(--space-2) var(--space-2) var(--space-4); } }
-@media (max-width:63.9375em) { .site-so-estreito { display:inline-flex !important; } }
+@media (width < 64em) { .site-so-estreito { display:inline-flex !important; } }
 /* O TOPO DO SITE B (30/10/2026): as áreas no meio da pílula, entre a marca e a busca, como no desenho aprovado. A chave
    Web | Native no alto da lateral, na largura dela. As oito áreas só cabem na pílula de 1280 para cima (medido: na tela de
    1280 sobram 5); abaixo disso elas saem da pílula e sobem para o alto da lateral (de 1024 a 1279) ou da gaveta (abaixo
@@ -2331,7 +2331,7 @@ a.related-card:hover { border-color:transparent; }
 /* AS ÁREAS NUNCA ENTRAM NA LATERAL (o Victor, 27/11/2026, o lote 118: "os itens do topo devem continuar no topo e não ir pra
    baixo"): quando não cabem na pílula (abaixo de 1121), elas vão para o botão Menu do topo, como no Início e no celular
    (celular.css). A lista .site-gaveta-areas fica sempre escondida. */
-@media (max-width:79.9375em) { .site-areas { display:none; } }
+@media (width < 80em) { .site-areas { display:none; } }
 /* A LATERAL DO SITE B: o nome do grupo numerado, com o ícone numa bolinha na cor da categoria (o desenho aprovado). */
 .site-grupo-num { display:inline-block; inline-size:var(--space-5); margin-inline-end:var(--space-2); text-align:end; vertical-align:middle;
   font-family:var(--font-code); font-size:var(--text-xs); font-weight:var(--weight-medium); color:var(--muted-foreground); }
@@ -2353,7 +2353,7 @@ a.related-card:hover { border-color:transparent; }
 /* O "Back to top" no pé do índice. */
 .site-toc-topo { display:flex; align-items:center; gap:var(--space-2); min-block-size:var(--space-10); margin-block-start:var(--space-2);
   padding-inline:var(--space-3); border-radius:var(--radius-full); color:var(--muted-foreground); font-size:var(--text-sm); text-decoration:none; }
-.site-toc-topo:hover { background:var(--fill-1); color:var(--foreground); }
+@media (hover:hover) { .site-toc-topo:hover { background:var(--fill-1); color:var(--foreground); } }
 /* O RODAPÉ DO SITE B: o texto à esquerda, os links à direita, na largura do bloco. */
 .site-rodape { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-4); max-inline-size:var(--docs-width);
   margin-inline:auto; padding:calc(var(--space-12) + var(--space-2)) var(--space-4) var(--space-10); color:var(--muted-foreground); font-size:var(--text-sm); }
@@ -2361,7 +2361,7 @@ a.related-card:hover { border-color:transparent; }
 .site-rodape-links { display:flex; gap:var(--space-1); }
 .site-rodape-links a { display:inline-flex; align-items:center; min-block-size:calc(var(--space-10) + var(--space-1)); padding-inline:var(--space-3);
   border-radius:var(--radius-full); color:inherit; text-decoration:none; }
-.site-rodape-links a:hover { background:var(--fill-2); color:var(--foreground); }
+@media (hover:hover) { .site-rodape-links a:hover { background:var(--fill-2); color:var(--foreground); } }
 /* A INTRODUCTION DO SITE B: a abertura num palco (a cor do cartão, canto 22), com quatro peças que flutuam. */
 .intro-palco { position:relative; overflow:hidden; min-block-size:calc(var(--space-12) * 8); padding:var(--space-10) calc(var(--space-10) + var(--space-1));
   border-radius:var(--radius-card); background:var(--site-palco); color:var(--card-foreground); }
@@ -2375,7 +2375,7 @@ a.related-card:hover { border-color:transparent; }
 .intro-trilha b { color:var(--foreground); font-weight:var(--weight-semibold); }
 /* A trilha que leva de volta (a página de um padrão, o lote 118): o link na cor da trilha, sublinhado com o mouse em cima. */
 .intro-trilha .intro-trilha-link { color:inherit; background:none; text-decoration:none; }
-.intro-trilha .intro-trilha-link:hover { text-decoration:underline; }
+@media (hover:hover) { .intro-trilha .intro-trilha-link:hover { text-decoration:underline; } }
 .intro-h1 { margin:var(--space-5) 0 0; font-family:var(--font-heading); font-weight:var(--weight-extrabold); font-size:clamp(var(--text-4xl), 4vw, var(--text-6xl));
   line-height:var(--leading-none); letter-spacing:calc(var(--tracking-tight) * 3); }
 .intro-lede { margin:var(--space-4) 0 0; font-size:var(--text-lg); line-height:var(--leading-relaxed); color:var(--muted-foreground); }
@@ -2416,7 +2416,7 @@ a.related-card:hover { border-color:transparent; }
 .intro-grade-3, .intro-grade-2 { display:grid; gap:var(--space-3); margin-block-start:var(--space-6); }
 .intro-grade-3 { grid-template-columns:repeat(3, minmax(0, 1fr)); } .intro-grade-2 { grid-template-columns:repeat(2, minmax(0, 1fr)); }
 .intro-motivo, .intro-ajuda { display:flex; flex-direction:column; gap:var(--space-2); padding:var(--space-5); transition:translate var(--duration-base), box-shadow var(--duration-base); }
-.intro-motivo:hover, .intro-ajuda:hover { translate:0 calc(-1 * var(--space-1)); box-shadow:var(--shadow-md); }
+@media (hover:hover) { .intro-motivo:hover, .intro-ajuda:hover { translate:0 calc(-1 * var(--space-1)); box-shadow:var(--shadow-md); } }
 .intro-motivo-topo { display:flex; align-items:center; gap:var(--space-3); }
 .intro-tile { inline-size:calc(var(--space-10) + var(--space-1)); block-size:calc(var(--space-10) + var(--space-1)); }
 .intro-tile-sm { inline-size:calc(var(--space-8) + var(--space-1)); block-size:calc(var(--space-8) + var(--space-1)); }
@@ -2456,14 +2456,14 @@ a.related-card:hover { border-color:transparent; }
 .intro-ajuda b { display:flex; align-items:center; gap:var(--space-2); font-family:var(--font-heading); font-size:var(--text-lg); font-weight:var(--weight-bold); }
 .intro-proxima { display:flex; align-items:center; gap:var(--space-4); margin-block-start:calc(var(--space-12) + var(--space-2)); padding:var(--space-5) var(--space-6);
   border-radius:var(--radius-card); background:var(--site-palco); color:var(--card-foreground); text-decoration:none; transition:translate var(--duration-base); }
-.intro-proxima:hover { translate:var(--space-1) 0; }
+@media (hover:hover) { .intro-proxima:hover { translate:var(--space-1) 0; } }
 .intro-proxima-k { font-family:var(--font-code); font-size:var(--text-xs); letter-spacing:var(--tracking-wider); text-transform:uppercase; color:var(--muted-foreground); }
 .intro-proxima b { display:block; font-family:var(--font-heading); font-size:var(--text-2xl); font-weight:var(--weight-bold); }
 .intro-proxima p { margin:var(--space-1) 0 0; font-size:var(--text-base); color:var(--muted-foreground); }
 .intro-proxima-seta { flex:none; display:grid; place-items:center; margin-inline-start:auto; inline-size:calc(var(--space-12) + var(--space-2));
   block-size:calc(var(--space-12) + var(--space-2)); border-radius:var(--radius-full); background:var(--primary); color:var(--primary-foreground); }
 @media (prefers-reduced-motion:reduce) { .intro-motivo, .intro-ajuda, .intro-proxima { transition:none; } }
-@media (max-width:47.9375em) {
+@media (width < 48em) {
   .intro-palco { padding:var(--space-6) var(--space-5); }
   .intro-palco-texto { inline-size:auto; }
   .intro-pecas { position:relative; inset:auto; display:flex; flex-wrap:wrap; gap:var(--space-3); margin-block-start:var(--space-6); }
@@ -2515,7 +2515,7 @@ a.related-card:hover { border-color:transparent; }
 .site-shell > .sidebar .sidebar-group-toggle { inline-size:100%; min-block-size:var(--space-12); gap:calc(var(--space-2) + var(--space-05)); margin:0;
   padding-inline:calc(var(--space-1) + var(--space-05)) calc(var(--space-2) + var(--space-05)); border-radius:var(--radius-full); color:var(--foreground); }
 .site-shell > .sidebar .sidebar-group-toggle > span { display:flex; align-items:center; gap:calc(var(--space-2) + var(--space-05)); }
-.site-shell > .sidebar .sidebar-group-toggle:hover { background:var(--fill-1); }
+@media (hover:hover) { .site-shell > .sidebar .sidebar-group-toggle:hover { background:var(--fill-1); } }
 .site-shell > .sidebar .sidebar-group-caret { color:var(--muted-foreground); opacity:1; }
 .site-shell .site-grupo-num { inline-size:var(--space-5); margin:0; line-height:normal; }
 .site-shell .site-grupo-tile { margin:0; }
@@ -2616,26 +2616,28 @@ a.related-card:hover { border-color:transparent; }
 /* AS LARGURAS. A pílula cheia precisa de 1302 (medido); com as margens de 16, cabe de 1335 para cima. Abaixo disso, o topo
    APERTADO do desenho (o dele abaixo de 1240): a busca só com a lupa e as áreas mais juntas — precisa de 1089 e cabe de
    1121 para cima. Abaixo de 1121 as áreas saem da pílula e vão para o alto da lateral, e abaixo de 1024 para a gaveta. */
-@media (max-width:83.375em) {
+@media (width <= 83.375em) {
   .site-shell .site-search > span:not([class]), .site-shell .site-search > .btn-kbds { display:none; }
   /* Só a lupa, e o recheio do campo largo ficava (13 de um lado, 7 do outro): 38 × 44, oval, a lupa fora do centro. O
      círculo de 44 dos vizinhos (a paleta, o GitHub), a lupa no meio — o desenho do FigCraft aprovado pelo Victor, 06/11/2026. */
   .site-shell .site-search { inline-size:var(--target-min); padding-inline:0; justify-content:center; gap:0; }
   .site-shell .site-areas .segmented a { padding-inline:calc(var(--space-2) + var(--space-05) / 2); }
 }
-@media (min-width:70.0625em) and (max-width:79.9375em) { .site-areas { display:block; } }
-@media (max-width:70em) { .site-areas { display:none; } }
+@media (width > 70em) and (width < 80em) { .site-areas { display:block; } }
+@media (width <= 70em) { .site-areas { display:none; } }
 /* De 1024 a 1279, sem o índice: a lateral de 248 do desenho e o conteúdo até a borda do bloco. */
-@media (min-width:64em) and (max-width:79.9375em) {
+@media (min-width:64em) and (width < 80em) {
   .site-shell { --docs-sidebar-width:calc(var(--docs-toc-width) + var(--space-2)); }
   .app-shell-docs.app-shell-pill > .content.content { padding:calc(var(--space-4) + var(--space-05)) 0 0 var(--space-7); }
 }
-/* O celular do desenho: o bloco a 16 das bordas; os botões do topo com 44, 6 entre eles (a lupa na cápsula de 38). */
-@media (max-width:47.9375em) {
+/* O celular do desenho: o bloco a 16 das bordas; os botões do topo com 44, 6 entre eles. A lupa é o círculo de 44, com o
+   ícone no meio (o Victor, 29/11/2026, "Pode, junto"): a cápsula de 38 do desenho tinha 13 de um lado e 7 do outro, e o
+   ícone ficava 3 para a direita — mais alta que larga com o mouse, e fora do meio também no toque, que alarga para 44. */
+@media (width < 48em) {
   .site-shell > .topbar-pill > .topbar-inner { gap:calc(var(--space-1) + var(--space-05)); }
   .app-shell-docs.app-shell-pill > .content.content { padding:calc(var(--space-4) + var(--space-05)) var(--space-4) 0; }
-  .site-shell .site-so-celular { --step-h:var(--target-min); inline-size:auto; border-radius:var(--radius-full); background:var(--fill-2);
-    padding-inline:calc(var(--space-3) + var(--space-05) - var(--border-width)) calc(var(--space-2) - var(--border-width)); }
+  .site-shell .site-so-celular { --step-h:var(--target-min); inline-size:var(--target-min); border-radius:var(--radius-full);
+    background:var(--fill-2); padding-inline:0; }
   .site-shell .site-so-celular .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
   .site-shell .nav-toggle { --step-h:var(--target-min); inline-size:var(--target-min); }
   .intro-palco { padding:calc(var(--space-6) + var(--space-1)) var(--space-5); }

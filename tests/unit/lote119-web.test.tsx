@@ -191,7 +191,7 @@ describe("7 · DataList com `layout`", () => {
     expect(c.className).toBe("data-list data-list-inline");
   });
   it("as duas regras moram DEPOIS da do estreito e com duas classes, para ganhar dela", () => {
-    const estreito = core.indexOf("@media (max-width:40em) { .data-list { grid-template-columns:minmax(0,1fr); } }");
+    const estreito = core.indexOf("@media (width < 40em) { .data-list { grid-template-columns:minmax(0,1fr); } }");
     expect(estreito).toBeGreaterThan(0);
     expect(core.indexOf(".data-list.data-list-stacked {")).toBeGreaterThan(estreito);
     expect(regra(".data-list.data-list-stacked")).toContain("grid-template-columns:minmax(0,1fr)");

@@ -27,7 +27,7 @@
 .inicio-novo { display:inline-flex; align-items:center; gap:calc(var(--space-2) + var(--space-05)); min-block-size:var(--control-h-md);
   padding-inline:calc(var(--space-1) + var(--space-05)) calc(var(--space-3) + var(--space-05)); border-radius:var(--radius-full);
   background:var(--segment); color:var(--foreground); box-shadow:var(--shadow-sm); font-size:var(--text-sm); font-weight:var(--weight-medium); text-decoration:none; }
-.inicio-novo:hover { color:var(--foreground); }
+@media (hover:hover) { .inicio-novo:hover { color:var(--foreground); } }
 .inicio-versao { font-family:var(--font-code); }
 /* O título: Sora 800, de 36 a 60 com a largura da tela (o desenho, de 40 a 62); a segunda linha no cinza de apoio. */
 .inicio-h1 { margin:var(--space-6) 0 0; font-family:var(--font-heading); font-weight:var(--weight-extrabold);
@@ -37,7 +37,7 @@
 .inicio-acoes { --secondary:var(--segment); display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-3); margin-block-start:var(--space-7); }
 .inicio-gh { display:inline-flex; align-items:center; gap:var(--space-2); min-block-size:var(--target-min); padding-inline:var(--space-2);
   color:var(--muted-foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); text-decoration:none; }
-.inicio-gh:hover { color:var(--foreground); }
+@media (hover:hover) { .inicio-gh:hover { color:var(--foreground); } }
 
 /* AS PEÇAS QUE FLUTUAM, nos lugares do desenho (em % da metade da direita), cada uma levemente torta. */
 .inicio-pecas { position:absolute; inset-block:0; inset-inline-end:0; inset-inline-start:50%; }
@@ -84,7 +84,7 @@
    (o contêiner até 47.5rem, a regra da peça), a altura é a do conteúdo. */
 .inicio-familias-lugar { container-type:inline-size; }
 .inicio-familias { block-size:calc(var(--space-24) * 6 + var(--space-6)); }
-@container (max-width:47.5rem) { .inicio-familias { block-size:auto; } }
+@container (width <= 47.5rem) { .inicio-familias { block-size:auto; } }
 /* O nome de cada família (o `title` do item): o número, o ladrilho e o nome em pé; aberta, deitado e com a lista ao lado. */
 .inicio-familias .accordion-title { display:contents; }
 .inicio-fam-n { font-family:var(--font-code); font-weight:var(--weight-semibold); font-size:var(--text-4xl); line-height:var(--leading-none);
@@ -98,7 +98,7 @@
   color:var(--muted-foreground); text-align:end; }
 .inicio-familias .accordion-item[open] .inicio-fam-lista { display:block; }
 .inicio-fam-corpo { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); grid-auto-rows:min-content; align-content:start; align-items:start; gap:var(--space-3); }
-@container (max-width:47.5rem) {
+@container (width <= 47.5rem) {
   .inicio-fam-nome, .inicio-familias .accordion-item[open] .inicio-fam-nome { writing-mode:horizontal-tb; rotate:none; font-size:var(--text-2xl); }
   .inicio-familias .accordion-item[open] .inicio-fam-lista { display:none; }
   .inicio-fam-n { font-size:var(--text-3xl); }
@@ -115,7 +115,7 @@
 .inicio-fila-fim { justify-content:flex-end; }
 .inicio-fila-meio { justify-content:center; }
 .inicio-grupos { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--space-3); }
-@container (max-width:47.5rem) { .inicio-grupos { grid-template-columns:minmax(0, 1fr); } }
+@container (width <= 47.5rem) { .inicio-grupos { grid-template-columns:minmax(0, 1fr); } }
 .inicio-dm .card .inicio-fila { flex-wrap:nowrap; }
 
 /* ── O BARALHO: a lista à esquerda (5 partes), as cartas à direita (7). O embaralhar é efeito do site (D-7.2): as de trás
@@ -149,7 +149,7 @@
 .inicio-membros caption { position:absolute; inline-size:1px; block-size:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap; }
 .inicio-membros-topo { min-block-size:calc(var(--control-h-xl) + var(--space-05)); }
 /* Na carta estreita (até 30rem), a coluna de ações sai, como no desenho do celular. */
-@container (max-width:30rem) { .inicio-col-acoes { display:none; } }
+@container (width <= 30rem) { .inicio-col-acoes { display:none; } }
 @media (prefers-reduced-motion:reduce) { .inicio-carta { transition:none; } }
 
 /* ── O FECHO: o texto (7 partes) e o "Try it here" (5), num palco com 56 de recheio ───────────────────────────────── */
@@ -173,7 +173,7 @@
 [aria-pressed="true"] .inicio-visto { visibility:visible; }
 
 /* ── ABAIXO DE 1024 (o desenho: 1100): as peças descem para baixo do texto, em fluxo; o baralho e o fecho em coluna ── */
-@media (max-width:63.9375em) {
+@media (width < 64em) {
   .inicio-palco { min-block-size:0; padding:var(--space-10) var(--space-8) var(--space-8); }
   .inicio-palco-texto { position:static; inline-size:auto; }
   .inicio-pecas { position:relative; inset:auto; display:flex; flex-wrap:wrap; align-items:flex-start; gap:var(--space-5); margin-block-start:var(--space-10); }
@@ -182,7 +182,7 @@
   .inicio-baralho, .inicio-fim { grid-template-columns:minmax(0, 1fr); }
 }
 /* ABAIXO DE 768 (o desenho: 760): menos recheio. */
-@media (max-width:47.9375em) {
+@media (width < 48em) {
   .inicio-palco { padding:var(--space-7) var(--space-4); }
   .inicio-fim { padding:var(--space-7) var(--space-5); }
   .inicio-carta { inset-inline:0 var(--space-6); padding:var(--space-4); }
