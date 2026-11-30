@@ -30,24 +30,6 @@ export default {
   },
   examples: [
     {
-      title: "A label that changes",
-      description: "Only the letters that change rise in, and the width follows on a spring. The phone has no text blur, so the letters rise without it.",
-      code: `<Button loading={busy} leadingIcon={done ? "check" : undefined}
-  trailingIcon={idle ? "arrow-right" : undefined} onPress={publish}>
-  {idle ? "Publish" : busy ? "Publishing" : "Published"}
-</Button>`,
-      render: () => h(Publicar),
-    },
-    {
-      title: "Hold to confirm",
-      description: "onHoldConfirm: the red fills while the finger holds; at the end it runs and vibrates.",
-      code: `<Button appearance="outline" tone="danger" leadingIcon={deleted ? "check" : "trash"}
-  holdConfirmed={deleted} onHoldConfirm={() => setDeleted(true)}>
-  {deleted ? "Deleted" : "Hold to delete"}
-</Button>`,
-      render: () => h(Segurar),
-    },
-    {
       title: "Usage",
       code: `<Button tone="brand" onPress={save}>Save</Button>
 <Button appearance="outline" onPress={edit}>Edit</Button>
@@ -104,6 +86,24 @@ export default {
       code: ["sm", "md", "lg"].map(v => `<Button size="${v}" tone="brand" fullWidth onPress={signIn}>Sign in</Button>`).join("\n"),
       render: () => h(View, {style: {width: "100%", maxWidth: 320, gap: 12}},
         ...["sm", "md", "lg"].map(v => h(Button, {key: v, size: v, tone: "brand", fullWidth: true}, "Sign in"))),
+    },
+    {
+      title: "A label that changes",
+      description: "Only the letters that change rise in, and the width follows on a spring. The phone has no text blur, so the letters rise without it.",
+      code: `<Button loading={busy} leadingIcon={done ? "check" : undefined}
+  trailingIcon={idle ? "arrow-right" : undefined} onPress={publish}>
+  {idle ? "Publish" : busy ? "Publishing" : "Published"}
+</Button>`,
+      render: () => h(Publicar),
+    },
+    {
+      title: "Hold to confirm",
+      description: "onHoldConfirm: the red fills while the finger holds; at the end it runs and vibrates.",
+      code: `<Button appearance="outline" tone="danger" leadingIcon={deleted ? "check" : "trash"}
+  holdConfirmed={deleted} onHoldConfirm={() => setDeleted(true)}>
+  {deleted ? "Deleted" : "Hold to delete"}
+</Button>`,
+      render: () => h(Segurar),
     },
   ],
 };

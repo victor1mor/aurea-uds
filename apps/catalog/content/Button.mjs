@@ -55,36 +55,6 @@ export default {
 
   examples: [
     {
-      title: "A label that changes",
-      description: "When the label changes, only the letters that change rise in from a blur, the width follows on a spring, the arrow leaves forward, the spinner grows in and the check draws itself. Nothing to switch on: change the children and the icons. With reduced motion, it all changes at once.",
-      code: `const [state, setState] = useState("idle");
-
-<Button
-  loading={state === "busy"}
-  leadingIcon={state === "done" ? "check" : undefined}
-  trailingIcon={state === "idle" ? "arrow-right" : undefined}
-  onPress={publish}
->
-  {state === "idle" ? "Publish" : state === "busy" ? "Publishing" : "Published"}
-</Button>`,
-      render: () => h(Publicar),
-    },
-    {
-      title: "Hold to confirm",
-      description: "With onHoldConfirm the button acts only after it is held for holdDuration (1200 ms by default) — mouse, finger, Space or Enter. It fills while held; let go early and it springs back with a shake. A plain click does nothing, and the screen reader hears how to use it.",
-      code: `const [deleted, setDeleted] = useState(false);
-
-<Button
-  variant="danger-soft"
-  leadingIcon={deleted ? "check" : "trash"}
-  holdConfirmed={deleted}
-  onHoldConfirm={() => setDeleted(true)}
->
-  {deleted ? "Deleted" : "Hold to delete"}
-</Button>`,
-      render: () => h(Segurar),
-    },
-    {
       title: "Variants",
       description: "One primary action; the rest step back so hierarchy reads at a glance. Save is primary, edit is secondary, cancel is tertiary — the tertiary is also what a Button with no variant draws.",
       code: [
@@ -300,6 +270,36 @@ export default {
       render: () => h("div", {style: row},
         h(Button, {variant: "nav"}, "Overview"),
         h(Button, {appearance: "nav"}, "Reports")),
+    },
+    {
+      title: "A label that changes",
+      description: "When the label changes, only the letters that change rise in from a blur, the width follows on a spring, the arrow leaves forward, the spinner grows in and the check draws itself. Nothing to switch on: change the children and the icons. With reduced motion, it all changes at once.",
+      code: `const [state, setState] = useState("idle");
+
+<Button
+  loading={state === "busy"}
+  leadingIcon={state === "done" ? "check" : undefined}
+  trailingIcon={state === "idle" ? "arrow-right" : undefined}
+  onPress={publish}
+>
+  {state === "idle" ? "Publish" : state === "busy" ? "Publishing" : "Published"}
+</Button>`,
+      render: () => h(Publicar),
+    },
+    {
+      title: "Hold to confirm",
+      description: "With onHoldConfirm the button acts only after it is held for holdDuration (1200 ms by default) — mouse, finger, Space or Enter. It fills while held; let go early and it springs back with a shake. A plain click does nothing, and the screen reader hears how to use it.",
+      code: `const [deleted, setDeleted] = useState(false);
+
+<Button
+  variant="danger-soft"
+  leadingIcon={deleted ? "check" : "trash"}
+  holdConfirmed={deleted}
+  onHoldConfirm={() => setDeleted(true)}
+>
+  {deleted ? "Deleted" : "Hold to delete"}
+</Button>`,
+      render: () => h(Segurar),
     },
   ],
 };

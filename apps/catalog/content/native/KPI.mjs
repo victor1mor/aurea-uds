@@ -25,12 +25,6 @@ export default {
   },
   examples: [
     {
-      title: "Numbers that roll",
-      description: "A text or number value rolls when it changes: each digit turns the way the number moved, and the digits stop from left to right.",
-      code: `<KPI label="Revenue" value={"$" + revenue.toLocaleString("en-US")} trend="+12% vs last month" direction="up" />`,
-      render: () => h(QueRola),
-    },
-    {
       title: "Usage",
       code: `<KPI label="Revenue" value="$48.2k" trend="+12% vs last month" direction="up" />`,
       render: () => h("div", {style: largura}, h(KPI, {label: "Revenue", value: "$48.2k", trend: "+12% vs last month", direction: "up"})),
@@ -63,6 +57,12 @@ export default {
       description: "directionLabel is the word the screen reader hears before the trend; English by default.",
       code: `<KPI label="Receita" value="R$ 48,2 mil" trend="+12% sobre o mês passado" direction="up" directionLabel="Subiu" />`,
       render: () => h("div", {style: largura}, h(KPI, {label: "Receita", value: "R$ 48,2 mil", trend: "+12% sobre o mês passado", direction: "up", directionLabel: "Subiu"})),
+    },
+    {
+      title: "Numbers that roll",
+      description: "A text or number value rolls when it changes: each digit turns the way the number moved, and the digits stop from left to right.",
+      code: `<KPI label="Revenue" value={"$" + revenue.toLocaleString("en-US")} trend="+12% vs last month" direction="up" />`,
+      render: () => h(QueRola),
     },
   ],
 };

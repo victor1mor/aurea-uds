@@ -9,16 +9,12 @@ import {Button} from "@aurea-uds/react";
 ```
 
 ```tsx
-const [state, setState] = useState("idle");
-
-<Button
-  loading={state === "busy"}
-  leadingIcon={state === "done" ? "check" : undefined}
-  trailingIcon={state === "idle" ? "arrow-right" : undefined}
-  onPress={publish}
->
-  {state === "idle" ? "Publish" : state === "busy" ? "Publishing" : "Published"}
-</Button>
+<Button variant="primary">Publish</Button>
+<Button variant="secondary">Edit</Button>
+<Button variant="tertiary">Cancel</Button>
+<Button variant="outline">Preview</Button>
+<Button variant="ghost">Skip</Button>
+<Button variant="danger">Delete</Button>
 ```
 
 - Variants over two axes — appearance (solid, outline, ghost, link) and tone (neutral, brand, destructive) — plus secondary, the neutral fill with the emphasis label (the brand colour in the dark theme, the text colour in the light one).
@@ -38,36 +34,6 @@ const [state, setState] = useState("idle");
 - A label that changes morphs: only the changed letters rise in, and the width follows on a spring. onHoldConfirm turns it into hold to confirm.
 
 ## Examples
-
-### Hold to confirm
-
-With onHoldConfirm the button acts only after it is held for holdDuration (1200 ms by default) — mouse, finger, Space or Enter. It fills while held; let go early and it springs back with a shake. A plain click does nothing, and the screen reader hears how to use it.
-
-```tsx
-const [deleted, setDeleted] = useState(false);
-
-<Button
-  variant="danger-soft"
-  leadingIcon={deleted ? "check" : "trash"}
-  holdConfirmed={deleted}
-  onHoldConfirm={() => setDeleted(true)}
->
-  {deleted ? "Deleted" : "Hold to delete"}
-</Button>
-```
-
-### Variants
-
-One primary action; the rest step back so hierarchy reads at a glance. Save is primary, edit is secondary, cancel is tertiary — the tertiary is also what a Button with no variant draws.
-
-```tsx
-<Button variant="primary">Publish</Button>
-<Button variant="secondary">Edit</Button>
-<Button variant="tertiary">Cancel</Button>
-<Button variant="outline">Preview</Button>
-<Button variant="ghost">Skip</Button>
-<Button variant="danger">Delete</Button>
-```
 
 ### Sizes
 
@@ -223,6 +189,40 @@ nav is an appearance of its own, not a tone: a navigation item, muted at rest. v
 ```tsx
 <Button variant="nav">Overview</Button>
 <Button appearance="nav">Reports</Button>
+```
+
+### A label that changes
+
+When the label changes, only the letters that change rise in from a blur, the width follows on a spring, the arrow leaves forward, the spinner grows in and the check draws itself. Nothing to switch on: change the children and the icons. With reduced motion, it all changes at once.
+
+```tsx
+const [state, setState] = useState("idle");
+
+<Button
+  loading={state === "busy"}
+  leadingIcon={state === "done" ? "check" : undefined}
+  trailingIcon={state === "idle" ? "arrow-right" : undefined}
+  onPress={publish}
+>
+  {state === "idle" ? "Publish" : state === "busy" ? "Publishing" : "Published"}
+</Button>
+```
+
+### Hold to confirm
+
+With onHoldConfirm the button acts only after it is held for holdDuration (1200 ms by default) — mouse, finger, Space or Enter. It fills while held; let go early and it springs back with a shake. A plain click does nothing, and the screen reader hears how to use it.
+
+```tsx
+const [deleted, setDeleted] = useState(false);
+
+<Button
+  variant="danger-soft"
+  leadingIcon={deleted ? "check" : "trash"}
+  holdConfirmed={deleted}
+  onHoldConfirm={() => setDeleted(true)}
+>
+  {deleted ? "Deleted" : "Hold to delete"}
+</Button>
 ```
 
 ## API Reference

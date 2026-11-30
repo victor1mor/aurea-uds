@@ -14,14 +14,6 @@ import {KPI} from "@aurea-uds/react";
 
 ## Examples
 
-### Numbers that roll
-
-A text or number value rolls when it changes: each digit turns the way the number moved, and the digits stop from left to right. From 9,999 to 10,000 a new column opens. At rest it is the same text, and the screen reader hears the value, never the reels.
-
-```tsx
-<KPI label="Revenue" value={"$" + revenue.toLocaleString("en-US")} trend="+12% vs last month" direction="up" />
-```
-
 ### Tones
 
 What the change means, apart from its direction: a cost going up is bad news, so the tone is set by you, not guessed.
@@ -42,6 +34,14 @@ variant="brand" is the yellow card; bars puts a bar per period under the number.
   {label: "Mar", value: "$33k", amount: 33}, {label: "Apr", value: "$40k", amount: 40},
   {label: "May", value: "$44k", amount: 44}, {label: "Jun", value: "$48.2k", amount: 48.2},
 ]} />
+```
+
+### Numbers that roll
+
+A text or number value rolls when it changes: each digit turns the way the number moved, and the digits stop from left to right. From 9,999 to 10,000 a new column opens. At rest it is the same text, and the screen reader hears the value, never the reels.
+
+```tsx
+<KPI label="Revenue" value={"$" + revenue.toLocaleString("en-US")} trend="+12% vs last month" direction="up" />
 ```
 
 ## API Reference
