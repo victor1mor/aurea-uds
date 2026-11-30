@@ -1529,15 +1529,21 @@ em três larguras, no banco `apps/keyboard-probe/independentes.html`. Peça de l
 
 **Movimento: toda animação nova, web ou nativa** (pedido do Victor, 13/11/2026):
 
-- **Tempo e curva só dos tokens.** Web: `--duration-*` e `--ease-*`.
-  Nativo: `useAureaTokens()`. Nunca `200ms`, `ease` ou `ease-in-out`
+- **Tempo e curva só dos tokens.** Web: `--duration-*` e `--ease-*`, e as molas `--spring-*` (a duração e a curva juntas:
+  `transition: transform var(--spring-firm)`; por código, o `MOLAS` do `molas.ts` gerado).
+  Nativo: `useAureaTokens()` (as molas em `t.spring`). Nunca `200ms`, `ease` ou `ease-in-out`
   escritos à mão. Qual token usar em cada caso está na tabela de
   `apps/catalog/content/docs/animation.md`.
 - **Reduzir movimento.** O CSS já é cortado pela regra global.
   Animação feita em JavaScript consulta
   `matchMedia("(prefers-reduced-motion: reduce)")`. No nativo,
   `useReduceMotion()`, esperando a resposta (`null` = ainda não respondeu).
-- **Só `transform`, `opacity` e cor.** Nunca `width`, `height`, `top` ou `left`.
+- ~~**Só `transform`, `opacity` e cor.** Nunca `width`, `height`, `top` ou `left`.~~ → **`transform`, `opacity` e cor, e os
+  sete da [ADR-0096](decisions/0096-as-molas-e-a-regra-de-movimento-nova.md)** (o Victor, 29/11/2026, na bancada do lote 124:
+  *"Aprovo os 7, e o item 8 tambem"*): a largura ou a altura (quando o tamanho novo é a informação, sempre com mola), o
+  desfoque curto da entrada, o traço que se desenha, o recorte, o canto que muda, o desenho a cada quadro e a perspectiva
+  3D. Nunca `top` nem `left`. Em repouso o HTML é o de antes (o texto só se parte durante a troca). Com menos movimento,
+  nada se move — menos o que é relógio (o cheio do "segurar").
 - **Sai mais rápido do que entra** (o padrão da casa: entra com
   `base` ou `slow`, sai com `fast`).
 - **Só se move para explicar uma mudança.** Na dúvida, não anima.

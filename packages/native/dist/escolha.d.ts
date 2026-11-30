@@ -27,6 +27,10 @@ export interface SliderProps<V extends number | readonly number[] = number | rea
     showValue?: boolean;
     /** Com dois valores, o nome de cada alça, na ordem ("Mínimo", "Máximo"). */
     thumbLabels?: readonly string[];
+    /** O SLIDER ELÁSTICO (o lote 124), o mesmo da web: puxar além da ponta estica o trilho como borracha, e ele volta com
+     *  a força do dedo; a alça incha na mão; a etiqueta do valor sobe sobre a alça e balança com a velocidade. Um valor só,
+     *  deitado. Com menos movimento, nada estica nem balança. */
+    elastic?: boolean;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
@@ -43,7 +47,7 @@ export interface SliderProps<V extends number | readonly number[] = number | rea
  * referência. Cada alça é um elemento `adjustable`: o leitor de tela anuncia o valor formatado e
  * desliza um passo para cima ou para baixo (`increment`/`decrement`).
  */
-export declare function Slider<V extends number | readonly number[]>({ label, labelHidden, value, defaultValue, onValueChange, onValueCommitted, min, max, step, orientation, disabled, format, locale, showValue, thumbLabels, style, testID, }: SliderProps<V>): React.JSX.Element;
+export declare function Slider<V extends number | readonly number[]>({ label, labelHidden, value, defaultValue, onValueChange, onValueCommitted, min, max, step, orientation, disabled, format, locale, showValue, thumbLabels, elastic, style, testID, }: SliderProps<V>): React.JSX.Element;
 export interface OTPFieldProps {
     /** Quantas casas. Obrigatório, como na web: sem ele o campo não sabe quando está completo. */
     length: number;

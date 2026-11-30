@@ -1,6 +1,6 @@
 // O Button do nativo no site (bloco 1, o 5-A — 23/10/2026): a mesma página da web, com a peça do `@aurea-uds/native`
 // rodando pelo `react-native-web`. Os exemplos mostram todo valor das props do tipo (`api-surface-native.json`).
-import {createElement as h} from "react";
+import {createElement as h, useState} from "react";
 import {View} from "react-native";
 import {Button} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
@@ -8,8 +8,26 @@ import {cada} from "../_eixos.mjs";
 const linha = {flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12};
 const emLinha = (filhos) => h(View, {style: linha}, ...filhos);
 
+// O lote 124: o botão que se transforma e o segurar para confirmar, iguais aos da web.
+function Publicar() {
+  const [e, setE] = useState("idle");
+  const tocar = () => { if (e !== "idle") return; setE("busy"); setTimeout(() => { setE("done"); setTimeout(() => setE("idle"), 2400); }, 1700); };
+  return h(Button, {loading: e === "busy", leadingIcon: e === "done" ? "check" : undefined, trailingIcon: e === "idle" ? "arrow-right" : undefined, onPress: tocar},
+    e === "idle" ? "Publish" : e === "busy" ? "Publishing" : "Published");
+}
+function Segurar() {
+  const [feito, setFeito] = useState(false);
+  return h(Button, {appearance: "outline", tone: "danger", leadingIcon: feito ? "check" : "trash", holdConfirmed: feito,
+    onHoldConfirm: () => { setFeito(true); setTimeout(() => setFeito(false), 2600); }}, feito ? "Deleted" : "Hold to delete");
+}
+
 export default {
   install: 'import {Button} from "@aurea-uds/native";',
+  api: {
+    onHoldConfirm: "Hold to confirm: the button acts only after it is held for holdDuration. It fills while held; let go early and it springs back with a shake. When the hold completes, this runs and the phone vibrates. A plain press does nothing.",
+    holdDuration: "How long to hold, in milliseconds. 1200 by default.",
+    holdConfirmed: "The confirmed state, controlled: false empties the button again. Without it, the button confirms once.",
+  },
   examples: [
     {
       title: "Usage",
@@ -68,6 +86,24 @@ export default {
       code: ["sm", "md", "lg"].map(v => `<Button size="${v}" tone="brand" fullWidth onPress={signIn}>Sign in</Button>`).join("\n"),
       render: () => h(View, {style: {width: "100%", maxWidth: 320, gap: 12}},
         ...["sm", "md", "lg"].map(v => h(Button, {key: v, size: v, tone: "brand", fullWidth: true}, "Sign in"))),
+    },
+    {
+      title: "A label that changes",
+      description: "Only the letters that change rise in, and the width follows on a spring. The phone has no text blur, so the letters rise without it.",
+      code: `<Button loading={busy} leadingIcon={done ? "check" : undefined}
+  trailingIcon={idle ? "arrow-right" : undefined} onPress={publish}>
+  {idle ? "Publish" : busy ? "Publishing" : "Published"}
+</Button>`,
+      render: () => h(Publicar),
+    },
+    {
+      title: "Hold to confirm",
+      description: "onHoldConfirm: the red fills while the finger holds; at the end it runs and vibrates.",
+      code: `<Button appearance="outline" tone="danger" leadingIcon={deleted ? "check" : "trash"}
+  holdConfirmed={deleted} onHoldConfirm={() => setDeleted(true)}>
+  {deleted ? "Deleted" : "Hold to delete"}
+</Button>`,
+      render: () => h(Segurar),
     },
   ],
 };

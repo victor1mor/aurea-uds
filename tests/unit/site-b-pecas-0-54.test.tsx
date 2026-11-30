@@ -359,10 +359,12 @@ describe("CodeBlock previewLayout=\"stacked\"", () => {
     });
     expect(seletores.some(s => s.startsWith(".demo.demo-stacked[data-collapsed] > .demo-code .code-block-wrap"))).toBe(true);
     const S12 = ":is(.app-shell:has(> .topbar-flush) > .content";
+    // O lote 124 (ADR-0096, sobre a ADR-0091 — o degradê é permitido): a borda que se apaga nos rolos dos números.
+    const VIDA = [".roll-number-reel"];
     // E, desde a 0.90.0 (o lote 125), os dois do `CodeBlock`: o traço da linha destacada (desenhado pelo fundo, ADR-0072) e
     // o código recolhido pelo `maxLines`, que some no mesmo degradê da caixa empilhada.
     const CODIGO = ['.code-block-marked .code-line[data-line="highlighted"]', ".code-block-fold > .code-block.code-block-collapsed"];
     for (const s of seletores) expect(s.includes('data-current-style="brand-gradient"') || s.startsWith(".demo.demo-stacked[data-collapsed]") || (s.startsWith(S12) && s.endsWith("::before"))
-      || CODIGO.includes(s)).toBe(true);
+      || VIDA.includes(s) || CODIGO.includes(s)).toBe(true);
   });
 });

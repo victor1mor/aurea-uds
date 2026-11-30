@@ -10,6 +10,14 @@ CodeBlock gets three options most code blocks have — wrap long lines, highligh
 
 [Read full release notes →](https://aureauds.dev/release-v0-90-0.md)
 
+## v0.89.0
+
+November 29, 2026
+
+Motion with life. Springs become tokens; buttons morph their label and width, hold to confirm, KPI numbers roll, the slider stretches, the theme crosses the page and the selected item slides on a spring — on the web and on native.
+
+[Read full release notes →](https://aureauds.dev/release-v0-89-0.md)
+
 ## v0.88.0
 
 November 29, 2026

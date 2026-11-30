@@ -201,6 +201,10 @@ export interface SliderProps<V extends number | readonly number[] = number | rea
     locale?: string;
     /** Com dois valores, o nome de cada alça, na ordem ("Mínimo", "Máximo"). */
     thumbLabels?: readonly string[];
+    /** O SLIDER ELÁSTICO (o lote 124): puxar além da ponta estica o trilho como borracha, e ele volta com a força da mão;
+     *  a alça incha na mão; a etiqueta do valor sobe sobre a alça e balança com a velocidade. Um valor só, deitado. Com
+     *  menos movimento, nada estica nem balança. */
+    elastic?: boolean;
     channel?: undefined;
 }
 /** A TRILHA DE COR (0.32.0, ADR-0069), variação deste mesmo Slider: com `channel`, ele anda num canal da cor — e o

@@ -19,7 +19,8 @@ type Gravada = {el: Element; quadros: Keyframe[]; opcoes: KeyframeAnimationOptio
 let gravadas: Gravada[] = [];
 let reduzir = false;
 const folha = document.createElement("style");
-folha.textContent = ".segmented,.tabs,.sortable-list{--duration-slow:280ms;--duration-base:180ms;--ease-emphasized:cubic-bezier(0.2,0.8,0.2,1)}";
+// Desde o lote 124 (ADR-0096) o escolhido anda com a mola firme (`--spring-firm`: a duração e a curva juntas).
+folha.textContent = ".segmented,.tabs,.sortable-list{--duration-slow:280ms;--duration-base:180ms;--ease-emphasized:cubic-bezier(0.2,0.8,0.2,1);--spring-firm:350ms linear(0,1.015 30%,1)}";
 
 const posicao = (el: Element) => [...(el.parentElement?.children ?? [])].filter((c) => !c.classList.contains("selection-indicator") && c.tagName !== "INPUT").indexOf(el);
 
@@ -63,10 +64,10 @@ function Segmentos() {
 }
 
 describe("S-04 · o escolhido desliza (web)", () => {
-  it("o tempo e a curva saem dos tokens da folha", () => {
+  it("o tempo e a curva saem dos tokens da folha (a mola firme, desde o lote 124)", () => {
     render(<Segmentos />);
     const fila = document.querySelector(".segmented")!;
-    expect(getComputedStyle(fila).getPropertyValue("--duration-slow").trim()).toBe("280ms");
+    expect(getComputedStyle(fila).getPropertyValue("--spring-firm").trim()).toBe("350ms linear(0,1.015 30%,1)");
   });
 
   it("SegmentedControl: na troca, uma peça de passagem anda do escolhido de antes ao novo, com o tempo do token", () => {
@@ -78,8 +79,8 @@ describe("S-04 · o escolhido desliza (web)", () => {
     expect(passagem!.getAttribute("aria-hidden")).toBe("true");
     const a = gravadas.find((g) => g.el === passagem)!;
     expect(a, "a peça anda").toBeDefined();
-    expect(a.opcoes.duration).toBe(280);
-    expect(a.opcoes.easing).toBe("cubic-bezier(0.2,0.8,0.2,1)");
+    expect(a.opcoes.duration).toBe(350);
+    expect(a.opcoes.easing).toBe("linear(0,1.015 30%,1)");
     // de "Week" (4 + 83) até "Month" (4 + 166), descontada a borda da fila (0 no jsdom).
     expect(a.quadros[0].transform).toBe("translate(87px,4px)");
     expect(a.quadros[1].transform).toBe("translate(170px,4px)");

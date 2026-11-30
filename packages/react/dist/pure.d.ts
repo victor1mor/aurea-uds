@@ -256,6 +256,7 @@ export interface AureaStrings {
     themeDark: string;
     themeSystem: string;
     themeToLight: string;
+    holdToConfirm: string;
     datePlaceholder: string;
     dateRangePlaceholder: string;
     colorPicker: string;
@@ -398,3 +399,4 @@ export declare function screenStateFromParams(params: URLSearchParams, filters?:
     column: string;
     facet?: boolean;
 }>): ScreenState;
+export declare const reduzMovimento: () => boolean;

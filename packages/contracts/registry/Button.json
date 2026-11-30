@@ -3,7 +3,7 @@
   "category": "Buttons",
   "layer": "Component",
   "maturity": "Stable",
-  "summary": "Trigger for an action or navigation. The primary interactive control.",
+  "summary": "Trigger for an action or navigation. The primary interactive control. A one-word label that changes morphs: only the letters that change rise in (from a blur, on the web), and the width follows on a spring.",
   "icon": "plus",
   "platforms": {
     "web": "stable",
@@ -275,6 +275,24 @@
       "type": "boolean",
       "default": "—",
       "description": "A finish the app chooses: around a soft-filled button (soft and outline appearances), its tone at 30%, inside the edge. It is a line — the named exception to \"no line\", only when chosen. Writes data-ring, with the same container rule as glow. On native, the outline appearance (the tone at 16%). On any other button it draws nothing."
+    },
+    {
+      "name": "onHoldConfirm",
+      "type": "() => void",
+      "default": "—",
+      "description": "Hold to confirm: the button acts only after it is held — mouse, finger, Space or Enter. It fills while held; releasing early springs back and shakes. When the hold completes, this is called (a plain click does nothing). The label after confirming is the app's: change the children, and the leadingIcon to `check`, which draws itself. On native, it vibrates."
+    },
+    {
+      "name": "holdDuration",
+      "type": "number",
+      "default": "1200",
+      "description": "How long to hold, in milliseconds."
+    },
+    {
+      "name": "holdConfirmed",
+      "type": "boolean",
+      "default": "—",
+      "description": "The confirmed state, controlled: `false` empties the button again. Without it, the button confirms once."
     }
   ]
 }

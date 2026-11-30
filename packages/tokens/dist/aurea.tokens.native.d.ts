@@ -11,3 +11,5 @@ export declare const themeShadowLayers: Record<"dark" | "light", Record<string, 
 export declare const densities: Record<"compact" | "comfortable" | "spacious", Record<string, number>>;
 export type AureaBrandName = "ember" | "sun" | "honey" | "orange" | "magenta" | "violet" | "indigo" | "cobalt" | "cyan" | "turquoise" | "emerald" | "lime";
 export declare const brands: Record<AureaBrandName, Record<"dark" | "light", Record<string, AureaColor>>>;
+export type AureaSpring = {stiffness: number; damping: number; mass: number};
+export declare const springs: Record<string, AureaSpring>;

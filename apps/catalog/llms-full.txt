@@ -1586,7 +1586,7 @@ These components move on their own:
 
 | What | How it moves |
 |---|---|
-| `Button` and `IconButton` | colors change smoothly; the button shrinks a little while pressed |
+| `Button` and `IconButton` | colors change smoothly; the button sinks a little while pressed, on the firm spring; a new label rises in letter by letter (only the letters that change), the width follows on the smooth spring, the leaving icon goes out and the check draws itself |
 | `Dialog` | the backdrop fades in; the window fades in from slightly larger, and leaves slightly smaller |
 | `Drawer` | slides in from its side |
 | `Popover` and `Tooltip` | fade and grow in, fade and shrink out |
@@ -1595,6 +1595,14 @@ These components move on their own:
 | `Spinner`, `Skeleton`, `Progress`, `ProgressCircle` | loop while the wait has no end |
 
 A tooltip opened from the keyboard, or moved to a neighbor, appears at once, without the entry animation.
+
+These move too:
+
+- **`Button` with `onHoldConfirm`** fills while held, at the pace of the clock; let go early and it springs back with a shake.
+- **`KPI`** rolls a changed value, digit by digit, the way the number moved.
+- **`Slider` with `elastic`** stretches past either end and springs back with the release speed; the thumb swells and the value tag sways.
+- **`ThemeToggle`** swaps the sun and the moon with a turn; on the web the new theme opens from the button in a circle (`transition="eclipse"` crosses the page).
+- **`SegmentedControl` and `Tabs`** slide the selected background to the new choice on the firm spring.
 
 ```tsx
 <Popover trigger={<Button>Open popover</Button>} title="Popover">
@@ -1624,7 +1632,43 @@ Every transition in the core reads its timing from a token. Use the same tokens 
 }
 ```
 
-The loops (the spinner, the skeleton pulse and the indeterminate progress) keep their own timing, because they repeat.
+The loops (the spinner, the skeleton pulse, and the indeterminate progress) keep their own timing, because they repeat.
+
+### Springs
+
+Some motion follows a spring instead of a curve: it starts fast, slows down on its own, and can be interrupted midway without a jump. Each spring token holds the duration and the curve together, so it goes right after the property:
+
+| Token | Settles in | Used for |
+|---|---|---|
+| `--spring-smooth` | 753ms | a size that follows new content, a value that changes; it never overshoots |
+| `--spring-roll` | 932ms | the digits that roll; it never overshoots |
+| `--spring-firm` | 350ms | presses, the selected item that slides, an icon that swaps; it overshoots by 1.5% and settles |
+| `--spring-elastic` | 987ms | rubber that springs back, a tag that sways |
+
+```css
+.chip {
+  transition: transform var(--spring-firm);
+}
+```
+
+The curve is a CSS `linear()` easing, which every current browser supports. On React Native the same springs are in `useAureaTokens().spring` (`springSmooth`, `springRoll`, `springFirm`, `springElastic`), with the names `Animated.spring` takes:
+
+```tsx
+import * as React from "react";
+import {Animated} from "react-native";
+import {useAureaTokens} from "@aurea-uds/native";
+
+export function useSpringIn(): Animated.Value {
+  const t = useAureaTokens();
+  const value = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    Animated.spring(value, {toValue: 1, ...t.spring.springFirm, useNativeDriver: true}).start();
+  }, [value, t.spring.springFirm]);
+  return value;
+}
+```
+
+At rest nothing changes: a label or a number is only split into pieces while it changes, and it is whole text again when the motion ends.
 
 ## Entering and leaving
 
@@ -3790,6 +3834,8 @@ import {Button} from "@aurea-uds/react";
 
 - Stretch with fullWidth, announce a shortcut with kbd. For a button that stays on, use Toggle.
 
+- A label that changes morphs: only the changed letters rise in, and the width follows on a spring. onHoldConfirm turns it into hold to confirm.
+
 ## Examples
 
 ### Sizes
@@ -3948,6 +3994,40 @@ nav is an appearance of its own, not a tone: a navigation item, muted at rest. v
 <Button appearance="nav">Reports</Button>
 ```
 
+### A label that changes
+
+When the label changes, only the letters that change rise in from a blur, the width follows on a spring, the arrow leaves forward, the spinner grows in and the check draws itself. Nothing to switch on: change the children and the icons. With reduced motion, it all changes at once.
+
+```tsx
+const [state, setState] = useState("idle");
+
+<Button
+  loading={state === "busy"}
+  leadingIcon={state === "done" ? "check" : undefined}
+  trailingIcon={state === "idle" ? "arrow-right" : undefined}
+  onPress={publish}
+>
+  {state === "idle" ? "Publish" : state === "busy" ? "Publishing" : "Published"}
+</Button>
+```
+
+### Hold to confirm
+
+With onHoldConfirm the button acts only after it is held for holdDuration (1200 ms by default) — mouse, finger, Space or Enter. It fills while held; let go early and it springs back with a shake. A plain click does nothing, and the screen reader hears how to use it.
+
+```tsx
+const [deleted, setDeleted] = useState(false);
+
+<Button
+  variant="danger-soft"
+  leadingIcon={deleted ? "check" : "trash"}
+  holdConfirmed={deleted}
+  onHoldConfirm={() => setDeleted(true)}
+>
+  {deleted ? "Deleted" : "Hold to delete"}
+</Button>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -3975,6 +4055,9 @@ nav is an appearance of its own, not a tone: a navigation item, muted at rest. v
 | `share` | `{ url?: string; title?: string; text?: string }` | — | The button shares. It asks the browser whether it can share this link (navigator.canShare) — detecting the capability, not guessing the device. If it can (phones; Chrome, Edge and Safari on desktop), the device's share sheet opens, and cancelling is not an error. If it cannot, it copies the link and shows "Link copied" anchored to the button, at the button's size. If the copy fails, it says so and shows the link selected. The notice speaks to the screen reader. Without url, it is the page's address. Needs the AureaProvider (or aurea.js on the page) to give the notice; it emits [data-aurea-share], which aurea.js also reads. Only on a <button> (ignored with href or render). On native, the same name opens the system share sheet. |
 | `glow` | `boolean` | — | A finish the app chooses: under the primary button, a soft glow in its own colour at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web and native. |
 | `ring` | `boolean` | — | A finish the app chooses: around a soft-filled button (soft and outline appearances), its tone at 30%, inside the edge. It is a line — the named exception to "no line", only when chosen. Writes data-ring, with the same container rule as glow. On native, the outline appearance (the tone at 16%). On any other button it draws nothing. |
+| `onHoldConfirm` | `() => void` | — | Hold to confirm: the button acts only after it is held — mouse, finger, Space or Enter. It fills while held; releasing early springs back and shakes. When the hold completes, this is called (a plain click does nothing). The label after confirming is the app's: change the children, and the leadingIcon to `check`, which draws itself. On native, it vibrates. |
+| `holdDuration` | `number` | 1200 | How long to hold, in milliseconds. |
+| `holdConfirmed` | `boolean` | — | The confirmed state, controlled: `false` empties the button again. Without it, the button confirms once. |
 </page>
 
 <page url="https://aureauds.dev/buttongroup.html">
@@ -8016,12 +8099,20 @@ variant="brand" is the yellow card; bars puts a bar per period under the number.
 ]} />
 ```
 
+### Numbers that roll
+
+A text or number value rolls when it changes: each digit turns the way the number moved, and the digits stop from left to right. From 9,999 to 10,000 a new column opens. At rest it is the same text, and the screen reader hears the value, never the reels.
+
+```tsx
+<KPI label="Revenue" value={"$" + revenue.toLocaleString("en-US")} trend="+12% vs last month" direction="up" />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `ReactNode` | — | What is being measured. Sits above the number, in muted text. |
-| `value` | `ReactNode` | — | The number itself, already formatted — the component does not format. To keep a currency symbol on the same line as the number in a narrow column, join them with a no-break space (U+00A0): `value={"R$\u00a012,400"}`. `Intl.NumberFormat` with `style: "currency"` already puts one there. |
+| `value` | `ReactNode` | — | The number itself, already formatted — the component does not format. To keep a currency symbol on the same line as the number in a narrow column, join them with a no-break space (U+00A0): `value={"R$\u00a012,400"}`. `Intl.NumberFormat` with `style: "currency"` already puts one there. A text or number value rolls when it changes: each digit turns the way the number moved, and the columns stop from left to right. At rest it is the same text. |
 | `trend` | `ReactNode` | — | The change, as a node and not a number: the sign, the unit and the wording belong to the domain, not to a card. |
 | `direction` | `up \| down \| flat` | — | Where the number went. Draws the arrow (trend-up, trend-down, minus), colours the trend and puts a word in front of it for screen readers — so the direction never depends on colour alone. |
 | `tone` | `success \| danger \| neutral` | from direction | The colour of the trend. By default up is success, down is danger and flat is neutral; set it when going up is bad (cost, errors). Without direction it paints nothing: colour never travels alone. |
@@ -10532,6 +10623,14 @@ const [colour, setColour] = useState("rgb(240, 194, 0)");
 <Slider label="Blue" channel="blue" value={colour} onValueChange={setColour} />
 ```
 
+### Elastic
+
+elastic: pull past either end and the track stretches like rubber, then springs back with your release speed; the thumb swells under the finger and a value tag sways with the speed. Home and End at an end give a pull that comes back. One value, horizontal.
+
+```tsx
+<Slider label="Volume" defaultValue={40} elastic />
+```
+
 ### Disabled
 
 Unavailable, not hidden.
@@ -10575,6 +10674,7 @@ const [colour, setColour] = useState("rgb(4, 133, 247)");
 | `colorSpace` | `"hsb" \| "hsl" \| "rgb"` | "hsb" | With channel: the space of hue and saturation. The other channels already say theirs (red, green and blue are rgb), so one colorSpace serves every track of a picker; with hue or saturation, rgb reads as hsb. |
 | `className` | `string` | — | Merged onto the outermost element, after the Aurea skin. |
 | `id` | `string` | — | The id of the slider root. |
+| `elastic` | `boolean` | false | The elastic slider: pulling past either end stretches the track like rubber, and it springs back with the release speed; the thumb swells under the finger; a value tag rises over the thumb and sways with the speed. One value, horizontal. With reduced motion, nothing stretches or sways. |
 </page>
 
 <page url="https://aureauds.dev/sortablelist.html">
@@ -11583,6 +11683,16 @@ mode="light-dark-system" is the switch at the top of this site: three choices in
 <ThemeToggle mode="light-dark-system" />
 ```
 
+### How the new theme arrives
+
+transition="reveal" (the default) grows the new theme from the button in a circle across the page; "eclipse" crosses it from left to right; "none" switches at once. The sun and the moon swap with a turn. It uses the browser's view transition; without it, or with reduced motion, the switch is immediate.
+
+```tsx
+<ThemeToggle transition="reveal" />
+<ThemeToggle transition="eclipse" />
+<ThemeToggle transition="none" />
+```
+
 ### Sizes
 
 The control sizes, from xs to xl; on a touch screen every size floors at 44.
@@ -11604,6 +11714,7 @@ The control sizes, from xs to xl; on a touch screen every size floors at 44.
 | `disabled` | `boolean` | false | Blocks the switch. |
 | `className` | `string` | — | Added to the button. |
 | `grow` | `boolean` | false | Inherited from Button: the button takes the free space of its row. |
+| `transition` | `reveal \| eclipse \| none` | reveal | Web only. How the new theme arrives: `reveal` grows from the button in a circle across the page; `eclipse` crosses the page from left to right; `none` switches at once. Uses the browser's view transition; without it, or with reduced motion, the switch is immediate. Only the toggle button (mode `light-dark`). On both platforms the sun and moon swap with a turn on the firm spring. |
 </page>
 
 <page url="https://aureauds.dev/timeline.html">
@@ -19640,6 +19751,46 @@ On React Native:
 
 ```bash
 pnpm add @aurea-uds/native@0.90.0
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-89-0.html">
+# v0.89.0
+
+Motion with life. Springs become tokens; buttons morph their label and width, hold to confirm, KPI numbers roll, the slider stretches, the theme crosses the page and the selected item slides on a spring — on the web and on native.
+
+## Added
+
+- **Spring tokens.** `--spring-smooth` (753 ms, never overshoots), `--spring-roll` (932 ms, for rolling digits), `--spring-firm` (350 ms, overshoots by 1.5% and settles) and `--spring-elastic` (987 ms, rubber that springs back). Each holds the duration and the curve together, so it goes right after the property: `transition: transform var(--spring-firm)`. On native they are in `useAureaTokens().spring` (`springSmooth`, `springRoll`, `springFirm`, `springElastic`), with the names `Animated.spring` takes; the settle time is in `size`.
+- **Hold to confirm on `Button`** (web and native): `onHoldConfirm`, `holdDuration` (1200 ms by default) and `holdConfirmed`. The button fills while held — mouse, finger, Space or Enter — at the pace of the clock; let go early and it springs back with a shake; when the hold completes, the function runs (and the phone vibrates). A plain click does nothing, and the screen reader hears how to use it.
+- **`Slider elastic`** (web and native): pull past either end and the track stretches like rubber, then springs back with the release speed; the thumb swells under the finger; a value tag rises over the thumb and sways with the speed.
+- **`ThemeToggle transition`** (web): `"reveal"` (the default) grows the new theme from the button in a circle across the page; `"eclipse"` crosses it from left to right; `"none"` switches at once. It uses the browser's view transition.
+
+## Changed
+
+- **A button label that changes morphs** (web and native): only the letters that change rise in (from a blur on the web), the width follows on a spring, the leaving icon goes out, the new one grows in, and a `check` draws itself. The press sinks on the firm spring.
+- **`KPI` numbers roll** (web and native): when a text or number value changes, each digit turns the way the number moved, and the digits stop from left to right.
+- **The `ThemeToggle` sun and moon swap with a turn** (web and native).
+- **The selected item of `SegmentedControl` and `Tabs` slides on the firm spring** (web and native): it arrives sooner, passes by a hair and settles.
+- At rest nothing changes: a label or a number is split into pieces only while it changes. With reduced motion nothing moves, except the hold-to-confirm fill, which is a clock. Without the Aurea stylesheet on the page, there is no motion.
+
+## May break compilation
+
+- **The new `holdToConfirm` phrase** in the web `AureaStrings`. If you build the whole strings object yourself, add it.
+- **`AureaTokens.spring`** on native. If you build an `AureaTokens` object by hand (in a test, for example), add the field.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.89.0 @aurea-uds/core@0.89.0 @aurea-uds/fonts@0.89.0 @aurea-uds/icons@0.89.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.89.0
 ```
 </page>
 
