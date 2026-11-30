@@ -239,6 +239,8 @@ export interface AureaStrings {
     codeBlockCode: string;
     codeBlockExpand: string;
     codeBlockCollapse: string;
+    codeBlockLineAdded: string;
+    codeBlockLineRemoved: string;
     copied: string;
     linkCopied: string;
     linkCopyFailed: string;

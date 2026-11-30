@@ -1,6 +1,6 @@
 {
   "name": "@aurea-uds/react",
-  "version": "0.89.0",
+  "version": "0.90.0",
   "description": "The Aurea UDS React components. Import @aurea-uds/fonts/css and @aurea-uds/core/css with them.",
   "keywords": [
     "aurea",

@@ -13,7 +13,9 @@
   "sizes": [],
   "states": [
     "default",
-    "copied"
+    "copied",
+    "collapsed",
+    "expanded"
   ],
   "tokens": [
     "--border",
@@ -34,7 +36,15 @@
     "--control-h-md",
     "--space-5",
     "--text-xs",
-    "--text-sm"
+    "--text-sm",
+    "--primary",
+    "--focus-width",
+    "--space-1",
+    "--space-2",
+    "--space-3",
+    "--space-12",
+    "--shadow-sm",
+    "--weight-medium"
   ],
   "a11y": {
     "role": null,
@@ -105,6 +115,30 @@
       "type": "ReactNode",
       "default": "—",
       "description": "A head on the block, 52 tall: the file name (code font, 12, muted) on the left and, with copyable, Copy written out — the secondary button of 36, the icon before the word; once copied, both turn to the check and Copied. The block becomes a card (radius 22, the card fill), the code at 14 in the text color, and a long line wraps instead of scrolling."
+    },
+    {
+      "name": "wrap",
+      "type": "boolean",
+      "default": "—",
+      "description": "Long lines wrap instead of scrolling sideways. With lineNumbers, the rest of a wrapped line starts under the code, not under the number. Left out, a block with filename wraps and any other block scrolls; wrap={false} makes a block with filename scroll."
+    },
+    {
+      "name": "highlightedLines",
+      "type": "number[]",
+      "default": "—",
+      "description": "The lines to call out, counting from 1: each one becomes a band across the block, a light fill in the brand color (8% in light, 12% in dark) with a 2px bar at the start, and its number in the text color."
+    },
+    {
+      "name": "diff",
+      "type": "{added?: number[]; removed?: number[]}",
+      "default": "—",
+      "description": "The lines that were added and removed, counting from 1: a light green fill with + and a light red fill with −, in a 12px channel before the code. The sign is drawing: it is not in the copied text, and screen readers hear Added line and Removed line (codeBlockLineAdded and codeBlockLineRemoved in AureaStrings)."
+    },
+    {
+      "name": "maxLines",
+      "type": "number",
+      "default": "—",
+      "description": "Past this many lines the code starts collapsed at that height, fading out, with Expand code at the bottom (Collapse code once open) — the button and fade of the stacked example box. The button says its state with aria-expanded and points at the code with aria-controls. Shorter code shows in full, without the button."
     },
     {
       "name": "className",

@@ -15,10 +15,26 @@ export type CodeLine = CodeToken[];
 /** Quem colore: recebe o código e a língua e devolve as linhas, ou `null` quando não conhece a língua. O da Aurea é o
  *  `highlightCode` de `@aurea-uds/react/code-highlight`. */
 export type CodeHighlighter = (code: string, language: string) => CodeLine[] | null;
-export declare function CodeBlock({ children, language, copyable, preview, previewLayout, lineNumbers, highlight, tabs, filename, className }: {
+/** As linhas da diferença: as que entraram (`added`, o fundo verde e o "+") e as que saíram (`removed`, o vermelho e o
+ *  "−"). Os números contam de 1, como os da coluna `lineNumbers`. */
+export interface CodeBlockDiff {
+    added?: number[];
+    removed?: number[];
+}
+export declare function CodeBlock({ children, language, copyable, preview, previewLayout, lineNumbers, highlight, tabs, filename, wrap, highlightedLines, diff, maxLines, className }: {
     children?: string;
     language?: string;
     copyable?: boolean;
+    /** A linha longa desce em vez de rolar para o lado. Com `lineNumbers`, a continuação começa embaixo do código. Sem ela,
+     *  o bloco com `filename` desce e o outro rola; `wrap={false}` faz o bloco com `filename` rolar. */
+    wrap?: boolean;
+    /** As linhas destacadas (contam de 1): o fundo leve na cor da marca e o traço no começo. */
+    highlightedLines?: number[];
+    /** As linhas que entraram e as que saíram: o fundo verde com "+" e o vermelho com "−". O sinal não entra no texto
+     *  copiado; o leitor de tela ouve "Added line" e "Removed line". */
+    diff?: CodeBlockDiff;
+    /** Com mais linhas do que isso, o código vem recolhido nessas linhas, com o "Expand code" no pé. */
+    maxLines?: number;
     /** O nome do arquivo na cabeça do bloco; com ele, o "Copy" é escrito e a linha longa desce. */
     filename?: React.ReactNode;
     /** A prévia viva do código: com ela, o bloco vira a caixa de exemplo, com as abas Prévia | Código. */

@@ -862,6 +862,44 @@ export function Actions() {
             preview: h(A.Button, {variant: "primary"}, "Save")},
             `import {Button} from "@aurea-uds/react";\n\nexport function Example() {\n  return (\n    <Button variant="primary">Save</Button>\n  );\n}`))),
       },
+      // As três variações do lote 125 (30/11/2026 — a bancada, o Victor: "Aprovo as três").
+      {
+        title: "Wrap long lines",
+        description: "wrap makes a long line wrap instead of scrolling sideways. With lineNumbers, the rest of the line starts " +
+          "under the code, not under the number. A block with filename wraps by default; wrap={false} makes it scroll.",
+        code: `<CodeBlock language="tsx" copyable lineNumbers highlight={highlightCode} wrap>
+  {code}
+</CodeBlock>`,
+        render: () => h("div", {style: wide}, h(A.CodeBlock, {language: "tsx", copyable: true, lineNumbers: true, highlight: highlightCode, wrap: true},
+          `import {Button} from "@aurea-uds/react";\n\nexport function Save({onSave, disabled}: {onSave: () => void; disabled?: boolean}) {\n  return <Button tone="primary" onPress={onSave} disabled={disabled} aria-describedby="save-help">Save changes</Button>;\n}`)),
+      },
+      {
+        title: "Highlighted lines and diff",
+        description: "highlightedLines calls out lines with a light fill in the brand color and a bar at the start. diff marks " +
+          "the lines that were removed (red, −) and added (green, +). Lines count from 1. The sign is not copied, and screen " +
+          "readers hear Removed line and Added line.",
+        code: `<CodeBlock language="tsx" lineNumbers highlight={highlightCode} highlightedLines={[4]}>
+  {code}
+</CodeBlock>
+<CodeBlock language="tsx" lineNumbers highlight={highlightCode} diff={{removed: [5], added: [6]}}>
+  {code}
+</CodeBlock>`,
+        render: () => h("div", {style: {...wide, display: "grid", gap: "var(--space-4)"}},
+          h(A.CodeBlock, {language: "tsx", lineNumbers: true, highlight: highlightCode, highlightedLines: [4]},
+            `import {KPI} from "@aurea-uds/react";\n\nexport function Total({items}: {items: Item[]}) {\n  const sum = items.reduce((t, i) => t + i.price, 0);\n  return <KPI label="Total" value={sum} />;\n}`),
+          h(A.CodeBlock, {language: "tsx", lineNumbers: true, highlight: highlightCode, diff: {removed: [5], added: [6]}},
+            `import {KPI} from "@aurea-uds/react";\n\nexport function Total({items}: {items: Item[]}) {\n  const sum = items.reduce((t, i) => t + i.price, 0);\n  return <KPI label="Total" value={sum} />;\n  return <KPI label="Total" value={sum} format="currency" />;\n}`)),
+      },
+      {
+        title: "Collapse long code",
+        description: "maxLines shows only that many lines, fading out, with Expand code at the bottom (Collapse code once open). " +
+          "Shorter code shows in full, without the button.",
+        code: `<CodeBlock language="tsx" copyable lineNumbers highlight={highlightCode} maxLines={8}>
+  {code}
+</CodeBlock>`,
+        render: () => h("div", {style: wide}, h(A.CodeBlock, {language: "tsx", copyable: true, lineNumbers: true, highlight: highlightCode, maxLines: 8},
+          `import {Card, KPI, Stack} from "@aurea-uds/react";\n\nconst items = [\n  {label: "Sales", value: 128400},\n  {label: "Orders", value: 1204},\n  {label: "Customers", value: 342},\n  {label: "Returns", value: 12},\n];\n\nexport function Overview() {\n  return (\n    <Stack gap="lg">\n      {items.map((i) => (\n        <Card key={i.label}>\n          <KPI label={i.label} value={i.value} />\n        </Card>\n      ))}\n    </Stack>\n  );\n}`)),
+      },
     ],
   },
   Chip: {

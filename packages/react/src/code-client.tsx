@@ -54,7 +54,7 @@ export interface CodeBlockTab{label:string;code:string;language?:string}
 // em npm, pnpm, yarn e bun, como na documentação da referência (a fileira em cima, dentro da caixa do código). O estado é
 // do React; os painéis levam `data-aurea-tabpanel` para o `aurea.js` do core trocar também na página que não acende (o
 // site estático). A tecla para aqui (`stopPropagation`): com os dois na página, a seta andaria duas abas.
-function CodigoEmAbas({tabs,language,copyable,highlight,className}:{tabs:CodeBlockTab[];language:string;copyable?:boolean;highlight?:CodeHighlighter;className?:string}){
+function CodigoEmAbas({tabs,language,copyable,highlight,wrap,className}:{tabs:CodeBlockTab[];language:string;copyable?:boolean;highlight?:CodeHighlighter;wrap?:boolean;className?:string}){
   const s=useAureaStrings();
   const id=React.useId();
   const [aba,setAba]=React.useState(0);
@@ -71,7 +71,7 @@ function CodigoEmAbas({tabs,language,copyable,highlight,className}:{tabs:CodeBlo
       id={`${id}-${i}`} ref={el=>{refs.current[i]=el}} className={cx("code-tab",aba===i&&"active")} aria-selected={aba===i}
       aria-controls={`${id}-${i}-panel`} tabIndex={aba===i?0:-1} onClick={()=>setAba(i)} onKeyDown={tecla}>{t.label}</button>)}</div>
     {tabs.map((t,i)=><div key={t.label} role="tabpanel" id={`${id}-${i}-panel`} aria-labelledby={`${id}-${i}`} data-aurea-tabpanel=""
-      hidden={aba!==i}><CodeBlock language={t.language??language} copyable={copyable} highlight={highlight}>{t.code}</CodeBlock></div>)}
+      hidden={aba!==i}><CodeBlock language={t.language??language} copyable={copyable} highlight={highlight} wrap={wrap}>{t.code}</CodeBlock></div>)}
   </div>;
 }
 /** Um pedaço de uma linha de código, com a classe da cor (`tok-keyword`, `tok-string`…) quando tem cor. */
@@ -92,7 +92,31 @@ function linhasDoCodigo(codigo:string,language:string,highlight?:CodeHighlighter
 // `filename` (o site B, aprovado pela bancada em 01/11/2026, o item 6 — "Ícone + nome"): a CABEÇA do arquivo — o nome do
 // arquivo à esquerda e, com `copyable`, o "Copy" ESCRITO (o botão secundário, com o ícone antes do nome; vira "Copied").
 // O bloco vira o cartão (canto 22, a cor do cartão) e a linha longa DESCE em vez de rolar. Sem `filename`, o de sempre.
-export function CodeBlock({children,language="text",copyable,preview,previewLayout="tabs",lineNumbers,highlight,tabs,filename,className}:{children?:string;language?:string;copyable?:boolean;
+/** As linhas da diferença: as que entraram (`added`, o fundo verde e o "+") e as que saíram (`removed`, o vermelho e o
+ *  "−"). Os números contam de 1, como os da coluna `lineNumbers`. */
+export interface CodeBlockDiff{added?:number[];removed?:number[]}
+// AS TRÊS VARIAÇÕES (o lote 125, 30/11/2026 — a AUD-1, grupo 1; a bancada, o Victor: "Aprovo as três"), pelos nomes da
+// maioria das referências, lidos no código publicado delas:
+// - `wrap`: a linha longa DESCE em vez de rolar (4 de 5 deixam escolher). Com o número, a continuação começa embaixo do
+//   código, não embaixo do número. Sem `wrap`, o de sempre: o bloco com `filename` desce, o outro rola; `wrap={false}` faz
+//   o bloco com `filename` rolar.
+// - `highlightedLines` e `diff`: a linha marcada é uma faixa da largura do bloco (3 de 5). O destaque é o fundo leve na cor
+//   da marca e o traço de 2 no começo; a diferença, o fundo verde ou vermelho e o sinal + ou −, que é desenho (não entra
+//   no texto copiado) com o nome para o leitor de tela ("Added line"/"Removed line", no `AureaStrings`).
+// - `maxLines`: com mais linhas do que isso, o código vem recolhido, sumindo num degradê, com o "Expand code" no pé (5 de
+//   5) — o mesmo botão e o mesmo degradê da caixa empilhada (ADR-0089).
+// Sem nenhuma das quatro, a marcação é a de antes, sem mudar nada.
+export function CodeBlock({children,language="text",copyable,preview,previewLayout="tabs",lineNumbers,highlight,tabs,filename,wrap,highlightedLines,diff,maxLines,className}:{children?:string;language?:string;copyable?:boolean;
+  /** A linha longa desce em vez de rolar para o lado. Com `lineNumbers`, a continuação começa embaixo do código. Sem ela,
+   *  o bloco com `filename` desce e o outro rola; `wrap={false}` faz o bloco com `filename` rolar. */
+  wrap?:boolean;
+  /** As linhas destacadas (contam de 1): o fundo leve na cor da marca e o traço no começo. */
+  highlightedLines?:number[];
+  /** As linhas que entraram e as que saíram: o fundo verde com "+" e o vermelho com "−". O sinal não entra no texto
+   *  copiado; o leitor de tela ouve "Added line" e "Removed line". */
+  diff?:CodeBlockDiff;
+  /** Com mais linhas do que isso, o código vem recolhido nessas linhas, com o "Expand code" no pé. */
+  maxLines?:number;
   /** O nome do arquivo na cabeça do bloco; com ele, o "Copy" é escrito e a linha longa desce. */
   filename?:React.ReactNode;
   /** A prévia viva do código: com ela, o bloco vira a caixa de exemplo, com as abas Prévia | Código. */
@@ -112,12 +136,14 @@ export function CodeBlock({children,language="text",copyable,preview,previewLayo
 // bloco sem cópia, e trocar `copyable` entre renderizações mudava a ordem dos hooks — o React avisava e o "copiado" se
 // perdia. Regra dos hooks do React: mesma ordem, em toda renderização.
 const s=useAureaStrings();
+const id=React.useId();
 const [copiado,setCopiado]=React.useState(false);
-if(tabs&&tabs.length>0)return <CodigoEmAbas tabs={tabs} language={language} copyable={copyable} highlight={highlight} className={className}/>;
+const [aberto,setAberto]=React.useState(false);
+if(tabs&&tabs.length>0)return <CodigoEmAbas tabs={tabs} language={language} copyable={copyable} highlight={highlight} wrap={wrap} className={className}/>;
 if(preview!==undefined&&previewLayout==="stacked")return <CaixaEmpilhada preview={preview} className={className} linhas={(children??"").split("\n").length}
-  codigo={<CodeBlock language={language} copyable={copyable} lineNumbers={lineNumbers} highlight={highlight}>{children}</CodeBlock>}/>;
+  codigo={<CodeBlock language={language} copyable={copyable} lineNumbers={lineNumbers} highlight={highlight} wrap={wrap} highlightedLines={highlightedLines} diff={diff}>{children}</CodeBlock>}/>;
 if(preview!==undefined)return <CaixaDeExemplo preview={preview} className={className}
-  codigo={<CodeBlock language={language} copyable={copyable} lineNumbers={lineNumbers} highlight={highlight}>{children}</CodeBlock>}/>;
+  codigo={<CodeBlock language={language} copyable={copyable} lineNumbers={lineNumbers} highlight={highlight} wrap={wrap} highlightedLines={highlightedLines} diff={diff} maxLines={maxLines}>{children}</CodeBlock>}/>;
 // tabIndex no <pre>: `.code-block` é `overflow:auto` por construção, então é REGIÃO ROLÁVEL
 // e não tem nada focável dentro — quem navega por teclado não alcança o código que passa da
 // largura. É a regra `scrollable-region-focusable` do axe, e o mesmo defeito que o painel de
@@ -125,15 +151,26 @@ if(preview!==undefined)return <CaixaDeExemplo preview={preview} className={class
 // seguia aberto e só não aparecia porque nenhuma linha era comprida o bastante. Quem o achou
 // foi o `catalog-sweep` em 10/08/2026, quando o bloco do I1 fez a linha de import crescer.
 children??="";
-const linhas=lineNumbers||highlight?linhasDoCodigo(children,language,highlight):null;
+const added=new Set(diff?.added??[]),removed=new Set(diff?.removed??[]),destacadas=new Set(highlightedLines??[]);
+const temDiff=added.size+removed.size>0;
+const marcadas=temDiff||destacadas.size>0;
+const linhas=lineNumbers||highlight||marcadas?linhasDoCodigo(children,language,highlight):null;
 const colorido=linhas!=null&&highlight!=null&&linhas.some(l=>l.some(p=>p.className));
+// Recolhe só quando passa do número: com menos linhas, nada muda (nem o botão aparece).
+const dobra=maxLines!=null&&maxLines>0&&linhasDoCodigo(children,language).length>maxLines;
 // Os algarismos da última linha: a coluna do número tem a largura deles (99 → 2, 100 → 3).
-const digitos=lineNumbers&&linhas?{"--code-line-digits":String(linhas.length).length} as React.CSSProperties:undefined;
-const pre=<pre className={cx("code-block",lineNumbers&&"code-block-numbered",colorido&&"code-block-highlighted",!copyable&&filename==null&&className)} style={digitos} data-language={language} tabIndex={0}><code>{linhas
-  ?<>{linhas.map((l,i)=><React.Fragment key={i}><span className="code-line">{l.map((p,j)=>p.className?<span key={j} className={p.className}>{p.text}</span>:p.text)}</span>{i<linhas.length-1?"\n":null}</React.Fragment>)}{children.endsWith("\n")?"\n":null}</>
+const estilo=lineNumbers&&linhas||dobra?{...(lineNumbers&&linhas?{"--code-line-digits":String(linhas.length).length}:{}),...(dobra?{"--code-max-lines":maxLines}:{})} as React.CSSProperties:undefined;
+const estado=(n:number)=>added.has(n)?"added":removed.has(n)?"removed":destacadas.has(n)?"highlighted":undefined;
+const pre=<pre id={dobra?`${id}-code`:undefined} className={cx("code-block",lineNumbers&&"code-block-numbered",colorido&&"code-block-highlighted",marcadas&&"code-block-marked",
+  temDiff&&"code-block-diff",wrap===true&&"code-block-wrapped",wrap===false&&filename!=null&&"code-block-nowrap",dobra&&(aberto?"code-block-expanded":"code-block-collapsed"),
+  !copyable&&filename==null&&!dobra&&className)} style={estilo} data-language={language} tabIndex={0}><code>{linhas
+  ?<>{linhas.map((l,i)=>{const st=estado(i+1);return <React.Fragment key={i}><span className="code-line" data-line={st}
+    data-label={st==="added"?s.codeBlockLineAdded:st==="removed"?s.codeBlockLineRemoved:undefined}>{l.map((p,j)=>p.className?<span key={j} className={p.className}>{p.text}</span>:p.text)}</span>{i<linhas.length-1?"\n":null}</React.Fragment>})}{children.endsWith("\n")?"\n":null}</>
   :children}</code></pre>;
-if(!copyable&&filename==null)return pre;
-if(!copyable)return <div className={cx("code-block-wrap","code-block-file",className)}><div className="code-block-head"><span className="code-block-title">{filename}</span></div>{pre}</div>;
+const botaoDobra=dobra?<button type="button" className="btn btn-tertiary btn-sm code-block-toggle" aria-expanded={aberto} aria-controls={`${id}-code`}
+  onClick={()=>setAberto(!aberto)}>{aberto?s.codeBlockCollapse:s.codeBlockExpand}</button>:null;
+if(!copyable&&filename==null)return dobra?<div className={cx("code-block-fold",className)}>{pre}{botaoDobra}</div>:pre;
+if(!copyable)return <div className={cx("code-block-wrap","code-block-file",dobra&&"code-block-fold",className)}><div className="code-block-head"><span className="code-block-title">{filename}</span></div>{pre}{botaoDobra}</div>;
 // 0.28.0: o "copiado" é dito ao leitor de tela. Com o `aurea.js` na página, é ele quem diz (pelo
 // texto do `data-aurea-copy-done`, na língua do app); sem ele, a região de status daqui.
 const onCopy=(e:React.MouseEvent<HTMLButtonElement>)=>{e.stopPropagation();const vanilla=(window as any).Aurea;
@@ -142,17 +179,17 @@ const onCopy=(e:React.MouseEvent<HTMLButtonElement>)=>{e.stopPropagation();const
   const copia=navigator.clipboard?.writeText(children);if(typeof copia?.then!=="function")return;
   // O "copiado" fica 2 s (o lote 117, 27/11/2026 — o Victor: "Aprovo 2 segundos"; 3 de 4 referências). Era 1,5 s. O mesmo no `aurea.js`.
   void copia.then(()=>{setCopiado(true);setTimeout(()=>setCopiado(false),2000)},()=>{})};
-if(filename!=null)return <div className={cx("code-block-wrap","code-block-file",className)} data-aurea-copy-scope>
+if(filename!=null)return <div className={cx("code-block-wrap","code-block-file",dobra&&"code-block-fold",className)} data-aurea-copy-scope>
 <span className="sr-only" role="status" aria-live="polite">{copiado?s.copied:""}</span>
 <div className="code-block-head"><span className="code-block-title">{filename}</span>
 <button type="button" className={cx("btn btn-secondary copy-code-text",copiado&&"is-done")} data-aurea-copy data-aurea-copy-done={s.copied} onClick={onCopy}>
 <Icon name="copy" size="sm" className="c-copy"/><Icon name="check" size="sm" className="c-done"/><span className="c-copy">{s.copy}</span><span className="c-done">{s.copied}</span></button></div>
-{pre}</div>;
-return <div className={cx("code-block-wrap",className)} data-aurea-copy-scope>
+{pre}{botaoDobra}</div>;
+return <div className={cx("code-block-wrap",dobra&&"code-block-fold",className)} data-aurea-copy-scope>
 <span className="sr-only" role="status" aria-live="polite">{copiado?s.copied:""}</span>
 <button type="button" className={cx("btn btn-icon btn-ghost copy-code",copiado&&"is-done")} data-aurea-copy data-aurea-copy-done={s.copied} aria-label={s.copyCode} onClick={onCopy}>
 <Icon name="copy" size="sm" className="c-copy"/><Icon name="check" size="sm" className="c-done"/></button>
-{pre}</div>
+{pre}{botaoDobra}</div>
 }
 
 // A pele do log é de TRÊS colunas — hora, nível, texto — e o componente emitia DUAS. Medido no

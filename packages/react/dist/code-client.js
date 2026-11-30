@@ -42,7 +42,7 @@ function CaixaDeExemplo({ preview, codigo, className }) {
 // em npm, pnpm, yarn e bun, como na documentação da referência (a fileira em cima, dentro da caixa do código). O estado é
 // do React; os painéis levam `data-aurea-tabpanel` para o `aurea.js` do core trocar também na página que não acende (o
 // site estático). A tecla para aqui (`stopPropagation`): com os dois na página, a seta andaria duas abas.
-function CodigoEmAbas({ tabs, language, copyable, highlight, className }) {
+function CodigoEmAbas({ tabs, language, copyable, highlight, wrap, className }) {
     const s = useAureaStrings();
     const id = React.useId();
     const [aba, setAba] = React.useState(0);
@@ -56,7 +56,7 @@ function CodigoEmAbas({ tabs, language, copyable, highlight, className }) {
         e.stopPropagation();
         ir(e.key === "Home" ? 0 : e.key === "End" ? n - 1 : e.key === "ArrowRight" ? (aba + 1) % n : (aba - 1 + n) % n);
     };
-    return _jsxs("div", { className: cx("code-tabs", className), children: [_jsx("div", { className: "code-tabs-list", role: "tablist", "aria-label": s.tabsLabel, children: tabs.map((t, i) => _jsx("button", { type: "button", role: "tab", id: `${id}-${i}`, ref: el => { refs.current[i] = el; }, className: cx("code-tab", aba === i && "active"), "aria-selected": aba === i, "aria-controls": `${id}-${i}-panel`, tabIndex: aba === i ? 0 : -1, onClick: () => setAba(i), onKeyDown: tecla, children: t.label }, t.label)) }), tabs.map((t, i) => _jsx("div", { role: "tabpanel", id: `${id}-${i}-panel`, "aria-labelledby": `${id}-${i}`, "data-aurea-tabpanel": "", hidden: aba !== i, children: _jsx(CodeBlock, { language: t.language ?? language, copyable: copyable, highlight: highlight, children: t.code }) }, t.label))] });
+    return _jsxs("div", { className: cx("code-tabs", className), children: [_jsx("div", { className: "code-tabs-list", role: "tablist", "aria-label": s.tabsLabel, children: tabs.map((t, i) => _jsx("button", { type: "button", role: "tab", id: `${id}-${i}`, ref: el => { refs.current[i] = el; }, className: cx("code-tab", aba === i && "active"), "aria-selected": aba === i, "aria-controls": `${id}-${i}-panel`, tabIndex: aba === i ? 0 : -1, onClick: () => setAba(i), onKeyDown: tecla, children: t.label }, t.label)) }), tabs.map((t, i) => _jsx("div", { role: "tabpanel", id: `${id}-${i}-panel`, "aria-labelledby": `${id}-${i}`, "data-aurea-tabpanel": "", hidden: aba !== i, children: _jsx(CodeBlock, { language: t.language ?? language, copyable: copyable, highlight: highlight, wrap: wrap, children: t.code }) }, t.label))] });
 }
 // lineNumbers e highlight (lote V, 20/10/2026): as linhas viram um <span class="code-line"> cada, com o "\n" entre
 // elas — o texto do bloco continua IGUAL ao código (copiar com o mouse traz o mesmo texto), e o número é desenhado pelo
@@ -66,21 +66,31 @@ function linhasDoCodigo(codigo, language, highlight) {
     const linhas = highlight?.(codigo, language) ?? codigo.split("\n").map(l => l === "" ? [] : [{ text: l }]);
     return codigo.endsWith("\n") && linhas.length > 1 && linhas[linhas.length - 1].length === 0 ? linhas.slice(0, -1) : linhas;
 }
-// `filename` (o site B, aprovado pela bancada em 01/11/2026, o item 6 — "Ícone + nome"): a CABEÇA do arquivo — o nome do
-// arquivo à esquerda e, com `copyable`, o "Copy" ESCRITO (o botão secundário, com o ícone antes do nome; vira "Copied").
-// O bloco vira o cartão (canto 22, a cor do cartão) e a linha longa DESCE em vez de rolar. Sem `filename`, o de sempre.
-export function CodeBlock({ children, language = "text", copyable, preview, previewLayout = "tabs", lineNumbers, highlight, tabs, filename, className }) {
+// AS TRÊS VARIAÇÕES (o lote 125, 30/11/2026 — a AUD-1, grupo 1; a bancada, o Victor: "Aprovo as três"), pelos nomes da
+// maioria das referências, lidos no código publicado delas:
+// - `wrap`: a linha longa DESCE em vez de rolar (4 de 5 deixam escolher). Com o número, a continuação começa embaixo do
+//   código, não embaixo do número. Sem `wrap`, o de sempre: o bloco com `filename` desce, o outro rola; `wrap={false}` faz
+//   o bloco com `filename` rolar.
+// - `highlightedLines` e `diff`: a linha marcada é uma faixa da largura do bloco (3 de 5). O destaque é o fundo leve na cor
+//   da marca e o traço de 2 no começo; a diferença, o fundo verde ou vermelho e o sinal + ou −, que é desenho (não entra
+//   no texto copiado) com o nome para o leitor de tela ("Added line"/"Removed line", no `AureaStrings`).
+// - `maxLines`: com mais linhas do que isso, o código vem recolhido, sumindo num degradê, com o "Expand code" no pé (5 de
+//   5) — o mesmo botão e o mesmo degradê da caixa empilhada (ADR-0089).
+// Sem nenhuma das quatro, a marcação é a de antes, sem mudar nada.
+export function CodeBlock({ children, language = "text", copyable, preview, previewLayout = "tabs", lineNumbers, highlight, tabs, filename, wrap, highlightedLines, diff, maxLines, className }) {
     // Os hooks ANTES de todo `return` (auditoria externa, 05/11/2026): moravam depois dos três retornos da caixa e dos dois do
     // bloco sem cópia, e trocar `copyable` entre renderizações mudava a ordem dos hooks — o React avisava e o "copiado" se
     // perdia. Regra dos hooks do React: mesma ordem, em toda renderização.
     const s = useAureaStrings();
+    const id = React.useId();
     const [copiado, setCopiado] = React.useState(false);
+    const [aberto, setAberto] = React.useState(false);
     if (tabs && tabs.length > 0)
-        return _jsx(CodigoEmAbas, { tabs: tabs, language: language, copyable: copyable, highlight: highlight, className: className });
+        return _jsx(CodigoEmAbas, { tabs: tabs, language: language, copyable: copyable, highlight: highlight, wrap: wrap, className: className });
     if (preview !== undefined && previewLayout === "stacked")
-        return _jsx(CaixaEmpilhada, { preview: preview, className: className, linhas: (children ?? "").split("\n").length, codigo: _jsx(CodeBlock, { language: language, copyable: copyable, lineNumbers: lineNumbers, highlight: highlight, children: children }) });
+        return _jsx(CaixaEmpilhada, { preview: preview, className: className, linhas: (children ?? "").split("\n").length, codigo: _jsx(CodeBlock, { language: language, copyable: copyable, lineNumbers: lineNumbers, highlight: highlight, wrap: wrap, highlightedLines: highlightedLines, diff: diff, children: children }) });
     if (preview !== undefined)
-        return _jsx(CaixaDeExemplo, { preview: preview, className: className, codigo: _jsx(CodeBlock, { language: language, copyable: copyable, lineNumbers: lineNumbers, highlight: highlight, children: children }) });
+        return _jsx(CaixaDeExemplo, { preview: preview, className: className, codigo: _jsx(CodeBlock, { language: language, copyable: copyable, lineNumbers: lineNumbers, highlight: highlight, wrap: wrap, highlightedLines: highlightedLines, diff: diff, maxLines: maxLines, children: children }) });
     // tabIndex no <pre>: `.code-block` é `overflow:auto` por construção, então é REGIÃO ROLÁVEL
     // e não tem nada focável dentro — quem navega por teclado não alcança o código que passa da
     // largura. É a regra `scrollable-region-focusable` do axe, e o mesmo defeito que o painel de
@@ -88,17 +98,27 @@ export function CodeBlock({ children, language = "text", copyable, preview, prev
     // seguia aberto e só não aparecia porque nenhuma linha era comprida o bastante. Quem o achou
     // foi o `catalog-sweep` em 10/08/2026, quando o bloco do I1 fez a linha de import crescer.
     children ??= "";
-    const linhas = lineNumbers || highlight ? linhasDoCodigo(children, language, highlight) : null;
+    const added = new Set(diff?.added ?? []), removed = new Set(diff?.removed ?? []), destacadas = new Set(highlightedLines ?? []);
+    const temDiff = added.size + removed.size > 0;
+    const marcadas = temDiff || destacadas.size > 0;
+    const linhas = lineNumbers || highlight || marcadas ? linhasDoCodigo(children, language, highlight) : null;
     const colorido = linhas != null && highlight != null && linhas.some(l => l.some(p => p.className));
+    // Recolhe só quando passa do número: com menos linhas, nada muda (nem o botão aparece).
+    const dobra = maxLines != null && maxLines > 0 && linhasDoCodigo(children, language).length > maxLines;
     // Os algarismos da última linha: a coluna do número tem a largura deles (99 → 2, 100 → 3).
-    const digitos = lineNumbers && linhas ? { "--code-line-digits": String(linhas.length).length } : undefined;
-    const pre = _jsx("pre", { className: cx("code-block", lineNumbers && "code-block-numbered", colorido && "code-block-highlighted", !copyable && filename == null && className), style: digitos, "data-language": language, tabIndex: 0, children: _jsx("code", { children: linhas
-                ? _jsxs(_Fragment, { children: [linhas.map((l, i) => _jsxs(React.Fragment, { children: [_jsx("span", { className: "code-line", children: l.map((p, j) => p.className ? _jsx("span", { className: p.className, children: p.text }, j) : p.text) }), i < linhas.length - 1 ? "\n" : null] }, i)), children.endsWith("\n") ? "\n" : null] })
+    const estilo = lineNumbers && linhas || dobra ? { ...(lineNumbers && linhas ? { "--code-line-digits": String(linhas.length).length } : {}), ...(dobra ? { "--code-max-lines": maxLines } : {}) } : undefined;
+    const estado = (n) => added.has(n) ? "added" : removed.has(n) ? "removed" : destacadas.has(n) ? "highlighted" : undefined;
+    const pre = _jsx("pre", { id: dobra ? `${id}-code` : undefined, className: cx("code-block", lineNumbers && "code-block-numbered", colorido && "code-block-highlighted", marcadas && "code-block-marked", temDiff && "code-block-diff", wrap === true && "code-block-wrapped", wrap === false && filename != null && "code-block-nowrap", dobra && (aberto ? "code-block-expanded" : "code-block-collapsed"), !copyable && filename == null && !dobra && className), style: estilo, "data-language": language, tabIndex: 0, children: _jsx("code", { children: linhas
+                ? _jsxs(_Fragment, { children: [linhas.map((l, i) => {
+                            const st = estado(i + 1);
+                            return _jsxs(React.Fragment, { children: [_jsx("span", { className: "code-line", "data-line": st, "data-label": st === "added" ? s.codeBlockLineAdded : st === "removed" ? s.codeBlockLineRemoved : undefined, children: l.map((p, j) => p.className ? _jsx("span", { className: p.className, children: p.text }, j) : p.text) }), i < linhas.length - 1 ? "\n" : null] }, i);
+                        }), children.endsWith("\n") ? "\n" : null] })
                 : children }) });
+    const botaoDobra = dobra ? _jsx("button", { type: "button", className: "btn btn-tertiary btn-sm code-block-toggle", "aria-expanded": aberto, "aria-controls": `${id}-code`, onClick: () => setAberto(!aberto), children: aberto ? s.codeBlockCollapse : s.codeBlockExpand }) : null;
     if (!copyable && filename == null)
-        return pre;
+        return dobra ? _jsxs("div", { className: cx("code-block-fold", className), children: [pre, botaoDobra] }) : pre;
     if (!copyable)
-        return _jsxs("div", { className: cx("code-block-wrap", "code-block-file", className), children: [_jsx("div", { className: "code-block-head", children: _jsx("span", { className: "code-block-title", children: filename }) }), pre] });
+        return _jsxs("div", { className: cx("code-block-wrap", "code-block-file", dobra && "code-block-fold", className), children: [_jsx("div", { className: "code-block-head", children: _jsx("span", { className: "code-block-title", children: filename }) }), pre, botaoDobra] });
     // 0.28.0: o "copiado" é dito ao leitor de tela. Com o `aurea.js` na página, é ele quem diz (pelo
     // texto do `data-aurea-copy-done`, na língua do app); sem ele, a região de status daqui.
     const onCopy = (e) => {
@@ -116,6 +136,6 @@ export function CodeBlock({ children, language = "text", copyable, preview, prev
         void copia.then(() => { setCopiado(true); setTimeout(() => setCopiado(false), 2000); }, () => { });
     };
     if (filename != null)
-        return _jsxs("div", { className: cx("code-block-wrap", "code-block-file", className), "data-aurea-copy-scope": true, children: [_jsx("span", { className: "sr-only", role: "status", "aria-live": "polite", children: copiado ? s.copied : "" }), _jsxs("div", { className: "code-block-head", children: [_jsx("span", { className: "code-block-title", children: filename }), _jsxs("button", { type: "button", className: cx("btn btn-secondary copy-code-text", copiado && "is-done"), "data-aurea-copy": true, "data-aurea-copy-done": s.copied, onClick: onCopy, children: [_jsx(Icon, { name: "copy", size: "sm", className: "c-copy" }), _jsx(Icon, { name: "check", size: "sm", className: "c-done" }), _jsx("span", { className: "c-copy", children: s.copy }), _jsx("span", { className: "c-done", children: s.copied })] })] }), pre] });
-    return _jsxs("div", { className: cx("code-block-wrap", className), "data-aurea-copy-scope": true, children: [_jsx("span", { className: "sr-only", role: "status", "aria-live": "polite", children: copiado ? s.copied : "" }), _jsxs("button", { type: "button", className: cx("btn btn-icon btn-ghost copy-code", copiado && "is-done"), "data-aurea-copy": true, "data-aurea-copy-done": s.copied, "aria-label": s.copyCode, onClick: onCopy, children: [_jsx(Icon, { name: "copy", size: "sm", className: "c-copy" }), _jsx(Icon, { name: "check", size: "sm", className: "c-done" })] }), pre] });
+        return _jsxs("div", { className: cx("code-block-wrap", "code-block-file", dobra && "code-block-fold", className), "data-aurea-copy-scope": true, children: [_jsx("span", { className: "sr-only", role: "status", "aria-live": "polite", children: copiado ? s.copied : "" }), _jsxs("div", { className: "code-block-head", children: [_jsx("span", { className: "code-block-title", children: filename }), _jsxs("button", { type: "button", className: cx("btn btn-secondary copy-code-text", copiado && "is-done"), "data-aurea-copy": true, "data-aurea-copy-done": s.copied, onClick: onCopy, children: [_jsx(Icon, { name: "copy", size: "sm", className: "c-copy" }), _jsx(Icon, { name: "check", size: "sm", className: "c-done" }), _jsx("span", { className: "c-copy", children: s.copy }), _jsx("span", { className: "c-done", children: s.copied })] })] }), pre, botaoDobra] });
+    return _jsxs("div", { className: cx("code-block-wrap", dobra && "code-block-fold", className), "data-aurea-copy-scope": true, children: [_jsx("span", { className: "sr-only", role: "status", "aria-live": "polite", children: copiado ? s.copied : "" }), _jsxs("button", { type: "button", className: cx("btn btn-icon btn-ghost copy-code", copiado && "is-done"), "data-aurea-copy": true, "data-aurea-copy-done": s.copied, "aria-label": s.copyCode, onClick: onCopy, children: [_jsx(Icon, { name: "copy", size: "sm", className: "c-copy" }), _jsx(Icon, { name: "check", size: "sm", className: "c-done" })] }), pre, botaoDobra] });
 }
