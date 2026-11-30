@@ -1,17 +1,11 @@
 // O Text do nativo no site (bloco 1, o grupo 1 — 23/10/2026). Todo valor das props do tipo em exemplo.
 // No nativo o peso é uma FAMÍLIA da fonte (ADR-0039), não o `fontWeight`: o site registra cada uma pelo nome.
-import {createElement as h, useState} from "react";
-import {Button, Text} from "../../../../packages/native/dist/index.js";
+import {createElement as h} from "react";
+import {Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 const coluna = {display: "grid", gap: "var(--space-3)", justifyItems: "start", width: "100%"};
 const largura = {display: "grid", gap: "var(--space-4)", width: "min(28rem, 100%)"};
-function Brilho() {
-  const [ativo, setAtivo] = useState(true);
-  return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start"}},
-    h(Text, {size: "xl", shimmer: ativo}, ativo ? "Generating summary" : "Summary ready"),
-    h(Button, {appearance: "outline", onPress: () => setAtivo(!ativo)}, ativo ? "Stop" : "Work again"));
-}
 const FRASE = "Reports close at midnight. Anything sent after that goes into the next day, and the summary is emailed in the morning.";
 
 export default {
@@ -26,16 +20,9 @@ export default {
     italic: "The italic of the font, drawn — not a slanted upright. Only the ui font has it; on the others it does nothing.",
     align: "auto, left, right or center. left and right are mirrored by React Native in right-to-left layouts.",
     tracking: "The letter spacing of the token: tight to widest, as a ratio of the size. Headings are tight by default.",
-    shimmer: "The working shimmer: a band of light sweeps across the words while something works, and the text is marked busy. One short line. The phone does not clip colour to the letters, so the same text is drawn twice: dimmed underneath and full inside the moving band.",
     numeric: "Figures of the same width, for numbers that line up or change, in the code font (IBM Plex Mono). A font passed explicitly still wins.",
   },
   examples: [
-    {
-      title: "Working shimmer",
-      description: "shimmer: a band of light sweeps across the words while something works. It stops with reduced motion.",
-      code: `<Text size="xl" shimmer={working}>{working ? "Generating summary" : "Summary ready"}</Text>`,
-      render: () => h(Brilho),
-    },
     {
       title: "Usage",
       code: `<Text type="h3">Weekly report</Text>

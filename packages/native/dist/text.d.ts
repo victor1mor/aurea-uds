@@ -38,11 +38,6 @@ export interface TextProps extends TextPropsRN {
      * na web. O `font` passado explicitamente continua mandando.
      */
     numeric?: boolean;
-    /**
-     * O BRILHO DE "TRABALHANDO" (o lote 124), o mesmo da web: uma faixa de luz passa pelas palavras enquanto algo trabalha
-     * ("Gerando o resumo"), e o leitor de tela ouve "ocupado". Para um texto curto, de uma linha. Com menos movimento, para.
-     */
-    shimmer?: boolean;
 }
 /**
  * Texto da Aurea. Sem provider acima, `useAureaTokens` levanta — de propósito: um padrão
@@ -54,7 +49,7 @@ export interface TextProps extends TextPropsRN {
  * próprias. Pedir peso 600 por `fontWeight` devolveria o Regular sintetizado — **em silêncio**.
  * Quem escolhe a fonte aqui é o `fontFamily`, com o nome PostScript que o provider já resolveu.
  */
-export declare function Text({ type, size, weight: pesoPedido, font: fontePedida, tone, leading, italic, align, tracking: trackingPedido, numeric, shimmer, style, ...rest }: TextProps): React.JSX.Element;
+export declare function Text({ type, size, weight: pesoPedido, font: fontePedida, tone, leading, italic, align, tracking: trackingPedido, numeric, style, ...rest }: TextProps): React.JSX.Element;
 export type AureaTypographyColor = "default" | "muted";
 export type AureaTypographyWeight = "normal" | "medium" | "semibold" | "bold";
 export type AureaTypographyAlign = "start" | "center" | "end" | "justify";

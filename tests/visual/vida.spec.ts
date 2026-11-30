@@ -1,6 +1,6 @@
 // AS PEÇAS COM VIDA (o lote 124, ADR-0096) — medidas no navegador, com MOUSE de verdade, no banco
 // `apps/keyboard-probe/vida.html`. Cada prova reprova com o pacote de antes (a 0.87.0: o botão pula de largura, não há
-// cheio nem rolos nem trilho que estica, o tema troca parado, o brilho não anima) e com o defeito que a bancada achou em
+// cheio nem rolos nem trilho que estica, o tema troca parado) e com o defeito que a bancada achou em
 // 29/11/2026: a classe do ícone que sai (`btn-ghost`) era a do botão fantasma, e todo botão fantasma ficava solto e sem
 // clique — o `click()` por código não via; o clique do mouse no meio do botão vê.
 import {expect, test, type Page} from "@playwright/test";
@@ -105,14 +105,6 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       expect(v.length).toBeGreaterThan(5);
       expect(Math.max(...v) - v[v.length - 1]).toBeGreaterThan(0.3);   // passou do ponto (a curva de antes não passava)
     });
-
-    test("o brilho de trabalhando anima e diz que está ocupado; parar tira", async ({page}) => {
-      await abrir(page, q);
-      const t = page.locator('[data-teste="brilho"]');
-      expect(await t.evaluate((el) => [getComputedStyle(el).animationName, el.getAttribute("aria-busy")])).toEqual(["text-shimmer", "true"]);
-      await page.locator('[data-teste="parar"]').click();
-      expect(await t.evaluate((el) => [getComputedStyle(el).animationName, el.getAttribute("aria-busy")])).toEqual(["none", null]);
-    });
   });
 }
 
@@ -130,7 +122,6 @@ test.describe("com menos movimento", () => {
     expect(Math.max(...rolos)).toBe(0);
     await page.locator('[data-teste="revelar"]').click();
     expect(await page.evaluate(() => document.documentElement.hasAttribute("data-aurea-theme-transition"))).toBe(false);
-    expect(await page.locator('[data-teste="brilho"]').evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
     const b = page.locator('[data-teste="segurar"]'); const r = (await b.boundingBox())!;
     await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.down(); await page.waitForTimeout(500);
     expect(Number(await b.evaluate((el) => el.style.getPropertyValue("--hold")))).toBeGreaterThan(0.25);

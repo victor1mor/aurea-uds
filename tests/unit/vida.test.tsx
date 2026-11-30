@@ -8,7 +8,7 @@ import * as React from "react";
 import {readFileSync} from "node:fs";
 import {resolve} from "node:path";
 import {renderToStaticMarkup} from "react-dom/server";
-import {Button, KPI, Slider, Text, ThemeToggle, AureaProvider} from "../../packages/react/src/index";
+import {Button, KPI, Slider, ThemeToggle, AureaProvider} from "../../packages/react/src/index";
 import {buttonSkin} from "../../packages/react/src/actions";
 import {MOLAS} from "../../packages/react/src/molas";
 import {base, springs} from "../../packages/tokens/dist/aurea.tokens.native.js";
@@ -75,13 +75,11 @@ describe("as peças novas", () => {
     expect(h.slice(h.indexOf("</button>"))).toContain(`id="${id}"`);
     expect(h).toContain("Press and hold to confirm");
   });
-  it("o slider elástico tem a etiqueta e a classe; o brilho tem a classe e o ocupado; o tema sem transição é o de antes", () => {
+  it("o slider elástico tem a etiqueta e a classe; o tema sem transição é o de antes", () => {
     const s = renderToStaticMarkup(<Slider label="Volume" defaultValue={40} elastic />);
     expect(s).toContain("slider-elastic");
     expect(s).toContain("slider-tag");
     expect(renderToStaticMarkup(<Slider label="Volume" defaultValue={40} />)).not.toContain("slider-tag");
-    const t = renderToStaticMarkup(<Text shimmer>Generating</Text>);
-    expect(t).toContain("text-shimmer"); expect(t).toContain('aria-busy="true"');
     expect(renderToStaticMarkup(<AureaProvider><ThemeToggle transition="none" /></AureaProvider>)).toContain("theme-toggle");
   });
 });
@@ -90,7 +88,7 @@ describe("nenhuma classe nova repete um nome que já existe", () => {
   it("as classes que as peças com vida criam não são pele de botão nem regra antiga do core", () => {
     const fonte = ler("packages/react/src/vida-client.tsx") + ler("packages/react/src/actions.tsx");
     const criadas = new Set([...fonte.matchAll(/className\s*=\s*"([a-z0-9-]+)"/g)].map((m) => m[1])
-      .filter((c) => /^(btn-leaving|btn-hold|text-swap|roll-number|slider-tag|text-shimmer)/.test(c)));
+      .filter((c) => /^(btn-leaving|btn-hold|text-swap|roll-number|slider-tag)/.test(c)));
     criadas.add(/f\.className="([a-z-]+)"/.exec(ler("packages/react/src/vida-client.tsx"))![1]);
     const VARIANTES = ["primary", "secondary", "tertiary", "outline", "ghost", "primary-outline", "primary-ghost", "danger",
       "danger-outline", "danger-ghost", "link", "link-primary", "link-danger", "nav", "danger-soft"] as const;

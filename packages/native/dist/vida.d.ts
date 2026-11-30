@@ -61,14 +61,3 @@ export declare function useSegurar({ ativo, duracao, aoConfirmar, confirmado }: 
     onPressOut: () => void;
 } | null;
 export type { StyleProp, TextStyle };
-/**
- * O BRILHO DE "TRABALHANDO", no nativo. O React Native não recorta cor pelo desenho da letra (o `background-clip: text` da
- * web), então o efeito é feito com o MESMO texto duas vezes: embaixo, apagado (a 42%); em cima, cheio, visto só por três
- * janelas que passam juntas da esquerda para a direita (a do meio mais estreita e mais forte — é o que deixa a borda da
- * faixa suave). Tudo anda por `transform`, no motor do aparelho. É um laço: o tempo é dele (2,2 s, como a web — a
- * exceção dos laços, CLAUDE.md §7). Com menos movimento, o texto inteiro, parado. As cópias ficam escondidas do leitor
- * de tela; quem ele lê é o texto de baixo, marcado como ocupado.
- */
-export declare function TextoBrilhando({ render }: {
-    render: (estilo: TextStyle | null) => React.ReactElement;
-}): React.JSX.Element;

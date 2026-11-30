@@ -359,9 +359,8 @@ describe("CodeBlock previewLayout=\"stacked\"", () => {
     });
     expect(seletores.some(s => s.startsWith(".demo.demo-stacked[data-collapsed] > .demo-code .code-block-wrap"))).toBe(true);
     const S12 = ":is(.app-shell:has(> .topbar-flush) > .content";
-    // O lote 124 (ADR-0096, sobre a ADR-0091 — o degradê é permitido): a borda que se apaga nos rolos dos números e a faixa
-    // do brilho de "trabalhando".
-    const VIDA = [".roll-number-reel", ".text-shimmer"];
+    // O lote 124 (ADR-0096, sobre a ADR-0091 — o degradê é permitido): a borda que se apaga nos rolos dos números.
+    const VIDA = [".roll-number-reel"];
     for (const s of seletores) expect(s.includes('data-current-style="brand-gradient"') || s.startsWith(".demo.demo-stacked[data-collapsed]") || (s.startsWith(S12) && s.endsWith("::before")) || VIDA.includes(s)).toBe(true);
   });
 });

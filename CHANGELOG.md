@@ -505,10 +505,13 @@ como deveria funcionar"*.
 
 **O lote 124: a base dos efeitos com vida** (o 1.0-G, a onda 2 — [ADR-0096](decisions/0096-as-molas-e-a-regra-de-movimento-nova.md)).
 Os cinco efeitos que o Victor viu em 23/11/2026 (*"sim, estão perfeitos"*) levados às peças da Aurea, a mola nova no escolhido
-que desliza e o brilho de "trabalhando", na web e no nativo. Aprovado na bancada funcional (29/11/2026) — a peça de verdade
+que desliza, na web e no nativo. Aprovado na bancada funcional (29/11/2026) — a peça de verdade
 dos dois lados, hoje e proposta, na web e no celular, na Gold e na Ember, nos dois temas e com "menos movimento" —, com as três
 exceções de movimento do item 8: *"Aprovo os 7, e o item 8 tambem"*. Na primeira olhada, ele achou o botão de tema da proposta
-solto em cima do texto e o brilho sem versão no celular; os dois foram consertados antes do "pode".
+solto em cima do texto e o brilho de "trabalhando" sem versão no celular; os dois foram consertados antes do "pode". **O brilho
+de "trabalhando" (`Text shimmer`) ficou FORA desta versão** (30/11/2026, com o Victor ausente): a varredura do axe da CI achou o
+texto apagado do nativo abaixo de 4,5:1, e o da web tem o mesmo apagado (o axe só não mede o texto recortado); consertar
+muda a aparência aprovada, então a pergunta vai a ele, com a bancada, e o brilho entra num lote seguinte.
 
 ### Adicionado
 
@@ -527,8 +530,6 @@ solto em cima do texto e o brilho sem versão no celular; os dois foram conserta
   puxão que volta.
 - **`ThemeToggle transition`** (só web): `"reveal"` (o padrão) — o tema novo nasce do botão e se abre em círculo pela página
   inteira; `"eclipse"` — atravessa a tela; `"none"` — de uma vez, como antes. Usa a transição de página do navegador.
-- **`Text shimmer`**, na web e no nativo: a faixa de luz que passa pelas palavras enquanto algo trabalha, com o `aria-busy`.
-  No nativo, que não recorta cor pela letra, o mesmo texto vai duas vezes — apagado embaixo e cheio dentro da faixa.
 
 ### Mudado
 

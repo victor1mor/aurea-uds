@@ -77,19 +77,20 @@ item 8 da bancada e aceitou. Cada efeito novo que use uma delas continua indo à
 - **Em repouso, o HTML é o de antes.** O texto e o número só se partem em pedaços DURANTE a troca, e voltam a ser um só
   no fim — o que o servidor desenha, e o que um teste de estrutura lê, não muda.
 - **Sem a folha da Aurea na página, não há animação**: os tempos saem dos tokens lidos no elemento, como no `useDeslize`.
-- **Os laços** (a rodinha, o esqueleto, o brilho de "trabalhando") mantêm o tempo próprio.
+- **Os laços** (a rodinha, o esqueleto e, quando entrar, o brilho de "trabalhando") mantêm o tempo próprio.
 
 ## O que o lote 124 entrega com ela
 
 - Na web e no nativo: o botão que se transforma (o `TextoQueTroca`, a largura com mola, os ícones que entram e saem, o
   visto que se desenha, o aperto na mola firme); segurar para confirmar (`onHoldConfirm`, `holdDuration`,
   `holdConfirmed`); os números que rolam no `KPI` (o `NumeroQueRola`); o slider elástico (`Slider elastic`); o sol e a
-  lua que trocam girando; o escolhido que desliza com a mola firme; o brilho de "trabalhando" (`Text shimmer`).
+  lua que trocam girando; o escolhido que desliza com a mola firme.
 - Só na web: o tema que atravessa a tela (`ThemeToggle transition`, `"reveal"` por padrão, `"eclipse"`, `"none"`), porque o
   celular não tem a transição de página.
 - **O que o aparelho não tem:** o desfoque de texto (o `filter: blur()` do React Native só existe no Android) — as letras
-  sobem sem o borrão, igual nos dois aparelhos; o recorte de cor pela letra — o brilho do nativo é o mesmo texto duas
-  vezes, apagado embaixo e cheio dentro da faixa que passa.
+  sobem sem o borrão, igual nos dois aparelhos.
+- **O brilho de "trabalhando" ficou para depois** (30/11/2026): aprovado na bancada, mas a varredura do axe achou o texto
+  apagado abaixo de 4,5:1; o conserto muda a aparência e volta ao Victor com a bancada.
 
 ## O que fica de fora
 

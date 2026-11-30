@@ -335,7 +335,8 @@ export const Animated = {
   loop: (_animacao: unknown) => criarLaco(),
   // O lote 124 (as peças com vida): a mola (`Animated.spring`, com a física dos tokens), o paralelo, a espera e os nós de
   // conta (`add`, `multiply`). Como o `timing`, o dublê guarda a configuração e não move nada.
-  spring: (_valor: unknown, cfg: Record<string, unknown>) => { configsDeAnimacao.push(cfg); return criarLaco(); },
+  // `__mola` marca a configuração como mola, a marca que o teste do `Accordion` (lote Q, 9b) já usava no dublê dele.
+  spring: (_valor: unknown, cfg: Record<string, unknown>) => { configsDeAnimacao.push({...cfg, __mola: true}); return criarLaco(); },
   parallel: () => criarLaco(),
   delay: () => criarLaco(),
   add: (a: unknown, b: unknown) => ({__soma: [a, b]}),

@@ -69,15 +69,22 @@ export function animarMola(de:number,para:number,nome:NomeDaMola,aoMudar:(x:numb
  */
 export function useLarguraComMola(ref:React.RefObject<HTMLElement|null>,chave:unknown,ativo=true){
   const antes=useRef<number|null>(null);
+  const ultimaChave=useRef(chave);
   const parar=useRef<(()=>void)|null>(null);
   const emCurso=useRef<number|null>(null);
+  // A LARGURA DE ANTES SE LÊ NA HORA DA TROCA, ainda no desenho (o HTML ainda é o velho), e não guardada desde a montagem:
+  // a guardada envelhece (a fonte que chega depois, a coluna que muda de largura) e a mola partia de um tamanho que o botão
+  // já não tinha — a prova do mapa (`rede-mnt31`) pegou o botão andando 7 sem o conteúdo mudar de largura. Lê-se só quando
+  // a chave muda, e nunca na montagem.
+  if(chave!==ultimaChave.current){ultimaChave.current=chave;const el=ref.current;antes.current=emCurso.current??(el?el.offsetWidth:null)}
   useLayoutEffect(()=>()=>parar.current?.(),[]);
   useLayoutEffect(()=>{
     const el=ref.current;if(!el)return;
-    const w0=emCurso.current??antes.current;
+    const w0=antes.current;antes.current=null;
+    if(w0==null)return;
     parar.current?.();parar.current=null;emCurso.current=null;
     el.style.removeProperty("width");el.style.removeProperty("overflow");
-    const w1=el.offsetWidth;antes.current=w1;
+    const w1=el.offsetWidth;
     if(!ativo||w0==null||Math.abs(w1-w0)<0.5||!podeAnimar(el))return;
     el.style.width=`${w0}px`;el.style.overflow="hidden";
     parar.current=animarMola(w0,w1,"smooth",(x)=>{emCurso.current=x;el.style.width=`${x}px`},{eps:0.2,aoFim:()=>{

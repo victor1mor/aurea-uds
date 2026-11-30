@@ -3917,13 +3917,6 @@ img,svg { display:block; }
 .roll-number-strip { display:flex; flex-direction:column; }
 .roll-number-strip > span { display:block; block-size:1lh; text-align:center; }
 .roll-number-sep { display:inline-block; overflow:hidden; }
-/* O brilho de "trabalhando" (`Text shimmer`): uma faixa da cor do texto passa por cima da mesma letra apagada, e para um
-   pouco entre uma passada e outra. É um laço: mantém o tempo próprio (a exceção dos laços, CLAUDE.md §7). A letra
-   continua texto de verdade; o `-webkit-text-fill-color` é o que deixa o `currentColor` desenhar a faixa. */
-.text-shimmer { background:linear-gradient(100deg,color-mix(in oklab,currentColor 42%,transparent) 0 38%,currentColor 50%,color-mix(in oklab,currentColor 42%,transparent) 62% 100%) 0 0 / 300% 100% no-repeat; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:text-shimmer 2.2s linear infinite; }
-@keyframes text-shimmer { 0% { background-position:100% 0; } 75%,100% { background-position:0 0; } }
-@media (prefers-reduced-motion:reduce) { .text-shimmer { animation:none; background:none; -webkit-text-fill-color:currentColor; } }
-@media (forced-colors:active) { .text-shimmer { animation:none; background:none; -webkit-text-fill-color:currentColor; } }
 /* A troca de tema que atravessa a tela (`ThemeToggle transition`): a página nova é recortada por um círculo (do botão,
    ou de fora da tela, no eclipse). Só durante a NOSSA troca (`data-aurea-theme-transition` na raiz) — a transição de
    página do app fica como ele a escreveu. */

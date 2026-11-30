@@ -1,6 +1,6 @@
 # v0.89.0
 
-Motion with life. Springs become tokens; buttons morph their label and width, hold to confirm, KPI numbers roll, the slider stretches, the theme crosses the page, the selected item slides on a spring and text can shimmer while work runs — on the web and on native.
+Motion with life. Springs become tokens; buttons morph their label and width, hold to confirm, KPI numbers roll, the slider stretches, the theme crosses the page and the selected item slides on a spring — on the web and on native.
 
 ## Added
 
@@ -8,7 +8,6 @@ Motion with life. Springs become tokens; buttons morph their label and width, ho
 - **Hold to confirm on `Button`** (web and native): `onHoldConfirm`, `holdDuration` (1200 ms by default) and `holdConfirmed`. The button fills while held — mouse, finger, Space or Enter — at the pace of the clock; let go early and it springs back with a shake; when the hold completes, the function runs (and the phone vibrates). A plain click does nothing, and the screen reader hears how to use it.
 - **`Slider elastic`** (web and native): pull past either end and the track stretches like rubber, then springs back with the release speed; the thumb swells under the finger; a value tag rises over the thumb and sways with the speed.
 - **`ThemeToggle transition`** (web): `"reveal"` (the default) grows the new theme from the button in a circle across the page; `"eclipse"` crosses it from left to right; `"none"` switches at once. It uses the browser's view transition.
-- **`Text shimmer`** (web and native): a band of light sweeps across the words while something works, and the text is marked busy.
 
 ## Changed
 

@@ -23,7 +23,6 @@ import {Text as TextRN, type TextProps as TextPropsRN} from "react-native";
 import {canto, criarFolha, letraDoAmarelo, letraDoToken} from "./estilos.js";
 import {useAltoContraste, useAureaTokens, useSobreAMarca} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
-import {TextoBrilhando} from "./vida.js";
 
 /** A escala dos tokens (`--text-xs` … `--text-5xl`). `md` é o corpo, como no `body` da web. */
 export type AureaTextSize =
@@ -68,11 +67,6 @@ export interface TextProps extends TextPropsRN {
    * na web. O `font` passado explicitamente continua mandando.
    */
   numeric?: boolean;
-  /**
-   * O BRILHO DE "TRABALHANDO" (o lote 124), o mesmo da web: uma faixa de luz passa pelas palavras enquanto algo trabalha
-   * ("Gerando o resumo"), e o leitor de tela ouve "ocupado". Para um texto curto, de uma linha. Com menos movimento, para.
-   */
-  shimmer?: boolean;
 }
 
 // 🔴 A ESCALA TEM CINCO DEGRAUS QUE SE ENXERGAM, E DEZ NOMES — ordem do Victor, 19/09/2026,
@@ -178,7 +172,7 @@ const folha = criarFolha((t: AureaTokens) => {
  */
 export function Text({
   type, size, weight: pesoPedido, font: fontePedida, tone = "default", leading,
-  italic = false, align, tracking: trackingPedido, numeric = false, shimmer = false, style, ...rest
+  italic = false, align, tracking: trackingPedido, numeric = false, style, ...rest
 }: TextProps) {
   const t = useAureaTokens();
   const s = folha(t);
@@ -251,11 +245,6 @@ export function Text({
       <TextRN style={[s[tone], proprio, {textDecorationLine: "underline", textDecorationColor: t.color.linkUnderline}, style]}
         {...resto}>{children}</TextRN>
     );
-  }
-  // O brilho (o lote 124): o mesmo texto, duas vezes — apagado embaixo e cheio na faixa que passa (`TextoBrilhando`).
-  if (shimmer) {
-    const {children, ...resto} = rest;
-    return <TextoBrilhando render={(cor) => <TextRN style={[s[tone], sobreAMarca && {color: sobreAMarca.tinta}, proprio, style, cor]} {...resto}>{children}</TextRN>} />;
   }
   return <TextRN style={[s[tone], sobreAMarca && {color: sobreAMarca.tinta}, proprio, style]} {...rest} />;
 }

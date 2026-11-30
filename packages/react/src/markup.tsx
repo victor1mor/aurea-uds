@@ -513,11 +513,8 @@ interface TypographyBase{align?:TypographyAlign;color?:TypographyColor;tone?:Typ
   numeric?:boolean}
 const tipografia=(tipo:TypographyType,{align,color,tone,weight,truncate,numeric}:TypographyBase,className?:string)=>
   cx("typography",`typography-${tipo}`,(tone??color)==="muted"&&"typography-muted",tone&&tone!=="default"&&tone!=="muted"&&`typography-tone-${tone}`,weight&&`typography-weight-${weight}`,align&&`typography-align-${align}`,truncate&&"typography-truncate",numeric&&"typography-numeric",className);
-export interface TextProps extends Omit<HTMLAttributes<HTMLSpanElement>,"color">,RefAttributes<HTMLSpanElement>,TypographyBase{type?:TypographyType;
-  /** O BRILHO DE "TRABALHANDO" (o lote 124): uma faixa de luz passa pelas palavras enquanto algo trabalha ("Gerando o
-   *  resumo"). Marca o texto como ocupado (`aria-busy`). Para um texto curto, de uma linha. Com menos movimento, para. */
-  shimmer?:boolean}
-export function Text({type="body",align,color,tone,weight,truncate,numeric,shimmer,className,...props}:TextProps){return <span className={tipografia(type,{align,color,tone,weight,truncate,numeric},cx(shimmer&&"text-shimmer",className))} aria-busy={shimmer||undefined} {...props}/>}
+export interface TextProps extends Omit<HTMLAttributes<HTMLSpanElement>,"color">,RefAttributes<HTMLSpanElement>,TypographyBase{type?:TypographyType}
+export function Text({type="body",align,color,tone,weight,truncate,numeric,className,...props}:TextProps){return <span className={tipografia(type,{align,color,tone,weight,truncate,numeric},className)} {...props}/>}
 export interface HeadingProps extends Omit<HTMLAttributes<HTMLHeadingElement>,"color">,RefAttributes<HTMLHeadingElement>,TypographyBase{level?:HeadingLevel}
 // O nível decide o elemento E o tamanho, como na referência: um `h2` tem a cara de título 2.
 export function Heading({level=1,align,color,tone,weight,truncate,numeric,className,...props}:HeadingProps){const Tag=`h${level}` as "h1";return <Tag className={tipografia(`h${level}`,{align,color,tone,weight,truncate,numeric},className)} {...props}/>}

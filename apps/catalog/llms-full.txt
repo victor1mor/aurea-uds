@@ -1603,7 +1603,6 @@ These move too:
 - **`Slider` with `elastic`** stretches past either end and springs back with the release speed; the thumb swells and the value tag sways.
 - **`ThemeToggle`** swaps the sun and the moon with a turn; on the web the new theme opens from the button in a circle (`transition="eclipse"` crosses the page).
 - **`SegmentedControl` and `Tabs`** slide the selected background to the new choice on the firm spring.
-- **`Text` with `shimmer`** sweeps a band of light across the words while something works.
 
 ```tsx
 <Popover trigger={<Button>Open popover</Button>} title="Popover">
@@ -1633,7 +1632,7 @@ Every transition in the core reads its timing from a token. Use the same tokens 
 }
 ```
 
-The loops (the spinner, the skeleton pulse, the indeterminate progress and the text shimmer) keep their own timing, because they repeat.
+The loops (the spinner, the skeleton pulse, and the indeterminate progress) keep their own timing, because they repeat.
 
 ### Springs
 
@@ -11466,16 +11465,6 @@ import {Text} from "@aurea-uds/react";
 
 ## Examples
 
-### Working shimmer
-
-shimmer sweeps a band of light across the words while something works, and marks the text busy. Keep it to one short line; turn it off when the work ends. It stops with reduced motion.
-
-```tsx
-<Text type="h4" shimmer={working}>
-  {working ? "Generating summary" : "Summary ready"}
-</Text>
-```
-
 ### Roles
 
 The closed list of roles. A role is a size, a weight and a line height together — there is no size between h3 and h4.
@@ -11544,7 +11533,6 @@ start and end follow the writing direction, so the same value mirrors in a right
 | `truncate` | `boolean` | false | One line, cut with an ellipsis. Turns the element into a block so the cut has a width to measure against. |
 | `children` | `ReactNode` | — | The text. |
 | `numeric` | `boolean` | false | Value figures: on the web, the code font (IBM Plex Mono) with tabular figures (font-variant-numeric: tabular-nums) — for values and identifiers that line up in a column (price, year, contract number) or change on screen. Off by default: in running text the narrow "1" is right. Native: the same prop sets fontVariant ["tabular-nums"]; the native font change comes with the native typeface files. |
-| `shimmer` | `boolean` | false | The working shimmer: a band of light sweeps across the words while something is working ("Generating summary"), and the text is marked busy (`aria-busy`). For one short line. It stops with reduced motion and in forced colors. On native, the same text is drawn twice: dimmed underneath and full inside the moving band. |
 </page>
 
 <page url="https://aureauds.dev/textarea.html">
@@ -19702,7 +19690,7 @@ export function OnCall({incident, services, latency, events: initialEvents, tail
 <page url="https://aureauds.dev/release-v0-89-0.html">
 # v0.89.0
 
-Motion with life. Springs become tokens; buttons morph their label and width, hold to confirm, KPI numbers roll, the slider stretches, the theme crosses the page, the selected item slides on a spring and text can shimmer while work runs — on the web and on native.
+Motion with life. Springs become tokens; buttons morph their label and width, hold to confirm, KPI numbers roll, the slider stretches, the theme crosses the page and the selected item slides on a spring — on the web and on native.
 
 ## Added
 
@@ -19710,7 +19698,6 @@ Motion with life. Springs become tokens; buttons morph their label and width, ho
 - **Hold to confirm on `Button`** (web and native): `onHoldConfirm`, `holdDuration` (1200 ms by default) and `holdConfirmed`. The button fills while held — mouse, finger, Space or Enter — at the pace of the clock; let go early and it springs back with a shake; when the hold completes, the function runs (and the phone vibrates). A plain click does nothing, and the screen reader hears how to use it.
 - **`Slider elastic`** (web and native): pull past either end and the track stretches like rubber, then springs back with the release speed; the thumb swells under the finger; a value tag rises over the thumb and sways with the speed.
 - **`ThemeToggle transition`** (web): `"reveal"` (the default) grows the new theme from the button in a circle across the page; `"eclipse"` crosses it from left to right; `"none"` switches at once. It uses the browser's view transition.
-- **`Text shimmer`** (web and native): a band of light sweeps across the words while something works, and the text is marked busy.
 
 ## Changed
 

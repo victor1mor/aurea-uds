@@ -337,7 +337,7 @@
     "props": 150,
     "variants": 35,
     "sizes": 39,
-    "states": 138,
+    "states": 137,
     "tokens_ficha": 139,
     "apg": 158,
     "maturidade": {
@@ -350,7 +350,7 @@
     "specs_visuais": 116,
     "baselines": 48,
     "baselines_linux": 24,
-    "classes_core": 1161,
+    "classes_core": 1160,
     "token_declaracoes": 1905,
     "token_nomes": 246,
     "token_usados": 197,

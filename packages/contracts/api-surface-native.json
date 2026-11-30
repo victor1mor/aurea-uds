@@ -4,10 +4,10 @@
   "schemaVersion": "1.0",
   "totals": {
     "modulos": 37,
-    "componentes": 95,
+    "componentes": 94,
     "hooks": 22,
     "aliasesLiterais": 70,
-    "propsDistintas": 227
+    "propsDistintas": 226
   },
   "aliases": {
     "AureaButtonAppearance": {
@@ -7601,12 +7601,6 @@
               "optional": true,
               "type": "boolean",
               "values": null
-            },
-            {
-              "name": "shimmer",
-              "optional": true,
-              "type": "boolean",
-              "values": null
             }
           ]
         }
@@ -7886,19 +7880,6 @@
               "name": "render",
               "optional": false,
               "type": "(texto: string) => React.ReactElement",
-              "values": null
-            }
-          ]
-        },
-        {
-          "name": "TextoBrilhando",
-          "kind": "function",
-          "propsType": null,
-          "props": [
-            {
-              "name": "render",
-              "optional": false,
-              "type": "(estilo: TextStyle | null) => React.ReactElement",
               "values": null
             }
           ]
