@@ -501,6 +501,47 @@ como deveria funcionar"*.
 
 ---
 
+## [0.90.0] — 2026-11-30
+
+**O lote 125: as três variações do `CodeBlock`** que a maioria das referências tem e a Aurea não tinha (a AUD-1, grupo 1,
+27/11/2026: *"aprovo todos"* — entram na fila, cada uma com a sua bancada antes de construir). Aprovadas pelo Victor na bancada
+funcional (30/11/2026, *"Aprovo as três"*): o bloco de hoje e a proposta lado a lado, rodando, na Gold e na Ember, nos dois
+temas, com a página viva da referência nº 1 ao lado. Os nomes são os da maioria, lidos no código publicado. Só web: o
+`CodeBlock` não existe no nativo.
+
+### Acrescentado
+
+- **`CodeBlock wrap`** — a linha longa desce em vez de rolar para o lado (4 de 5 referências deixam escolher). Com
+  `lineNumbers`, a continuação começa embaixo do código, não embaixo do número. Sem `wrap`, o de sempre: o bloco com
+  `filename` desce e o outro rola; `wrap={false}` faz o bloco com `filename` rolar. Passa também pela caixa de exemplo e
+  pelas abas.
+- **`CodeBlock highlightedLines` e `diff`** (`{added, removed}`, o tipo `CodeBlockDiff`) — a linha marcada vira uma faixa de
+  ponta a ponta do bloco (3 de 5). O destaque: o fundo leve na cor da marca e o traço de 2 no começo. A diferença: o fundo
+  verde com "+" e o vermelho com "−", num canal de 12 antes do código. O sinal é desenho: não entra no texto copiado, e o
+  leitor de tela ouve "Added line" e "Removed line". O tingido é 8% no claro e 12% no escuro (os números da referência que
+  tem o recurso), e o número da linha marcada fica na cor do texto: com o tingido de 14% do aviso suave e o número apagado,
+  a leitura caía a 3,7:1 (o número) e a 4,09:1 (a cor do código, no claro da Ember); agora o pior é 4,53:1.
+- **`CodeBlock maxLines`** — com mais linhas do que o número, o código vem recolhido nessas linhas, sumindo num degradê,
+  com o "Expand code" no pé ("Collapse code" aberto) — o mesmo botão e o mesmo degradê da caixa empilhada (ADR-0089); 5 de 5
+  referências recolhem. O botão diz o estado (`aria-expanded`) e aponta o código (`aria-controls`). Código mais curto
+  aparece inteiro, sem o botão.
+- A ficha do `CodeBlock` ganha as quatro props e os estados `collapsed` e `expanded`; a página da peça, três exemplos vivos.
+
+### ⚠ Pode quebrar a compilação
+
+- Duas frases novas no `AureaStrings`: **`codeBlockLineAdded`** e **`codeBlockLineRemoved`** (o nome da linha da
+  diferença para o leitor de tela). Quem monta o `AureaStrings` inteiro, à mão, precisa passar as duas.
+
+### Provas
+
+- `tests/unit/codeblock-variacoes.test.tsx` (sem as props, nada novo na marcação; a classe do `wrap`; a linha certa
+  marcada, com o nome da língua do app e o texto igual ao código; o recolher só quando passa do número, e o botão que abre e
+  fecha) — com o código da 0.88.0, reprovam 6 de 7.
+- `tests/visual/codigo-variacoes.spec.ts` (o bloco com `wrap` não rola, e a continuação começa no x do código; a linha marcada
+  de ponta a ponta, também com copiar, com o nome do arquivo e da direita para a esquerda; tudo o que se lê nela a 4,5:1 ou
+  mais nos dois temas, na Gold e na Ember; o sinal fora do texto selecionado; o recolhido na altura das linhas pedidas, com
+  o botão dentro) — com o CSS da 0.88.0, reprovam as 7; com o tingido de 14%, a da leitura reprova no claro.
+
 ## [0.88.0] — 2026-11-29
 
 **O lote 120b: a segunda parte dos defeitos de CSS da separação de 24/11/2026** (o item "Os 28 defeitos de CSS", *"Sim,

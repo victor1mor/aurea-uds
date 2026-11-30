@@ -2601,6 +2601,10 @@ NAO_E_ESTADO = {
     # A caixa de exemplo do `CodeBlock preview` (DOC-02): `data-panel` diz QUAL painel é (a prévia ou o
     # código) — é nome, e quem diz se ele está à mostra é o `hidden`.
     "panel": "é o NOME do painel da caixa de exemplo (prévia ou código), não estado",
+    # As linhas marcadas do `CodeBlock` (o lote 125, 30/11/2026): `data-line` diz QUAL marca a linha tem (destacada, que
+    # entrou, que saiu) — é DADO que o app passa (`highlightedLines`, `diff`), como a severidade do evento, não condição
+    # em que o bloco se encontra.
+    "line": "é a MARCA da linha do CodeBlock (`highlightedLines`/`diff`: dado do app), não estado",
     # O jeito do link (ADR-0083, 27/10/2026): `data-link="underline"` pede o sublinhado no lugar do marca-texto, no próprio
     # link, num contêiner ou no `<html>` — um MODO de leitura escolhido por quem escreve a página, como o tema.
     "link": "é o JEITO do link (`data-link=\"underline\"`, ADR-0083), modo escolhido pela página, não estado",

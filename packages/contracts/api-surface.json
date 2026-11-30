@@ -7,7 +7,7 @@
     "componentes": 145,
     "hooks": 12,
     "aliasesLiterais": 123,
-    "propsDistintas": 414
+    "propsDistintas": 417
   },
   "aliases": {
     "ButtonVariant": {
@@ -4531,6 +4531,30 @@
               "name": "copyable",
               "optional": true,
               "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "wrap",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "highlightedLines",
+              "optional": true,
+              "type": "number[]",
+              "values": null
+            },
+            {
+              "name": "diff",
+              "optional": true,
+              "type": "CodeBlockDiff",
+              "values": null
+            },
+            {
+              "name": "maxLines",
+              "optional": true,
+              "type": "number",
               "values": null
             },
             {

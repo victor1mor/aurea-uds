@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.90.0
+
+November 30, 2026
+
+CodeBlock gets three options most code blocks have — wrap long lines, highlighted lines and diff, and collapse long code.
+
+[Read full release notes →](https://aureauds.dev/release-v0-90-0.md)
+
 ## v0.88.0
 
 November 29, 2026
