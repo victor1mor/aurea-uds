@@ -1,0 +1,385 @@
+"use client";
+// AS PEÇAS COM VIDA — o lote 124 (o 1.0-G, a onda 2). O Victor viu cinco efeitos rodando na bancada de 23/11/2026 e
+// decidiu: *"sim, estão perfeitos. vamos adicionar isso como pre requisto para lançar a versão 1.0"*. Este arquivo é a
+// BASE que as peças usam (a onda 3 só USA o que mora aqui):
+//
+//   • `animarMola` — o motor de mola, quadro a quadro, com a física dos tokens (`molas.ts`, gerado do DTCG). Ele começa
+//     de onde a peça está e com a velocidade que ela tem: trocar no meio do caminho nunca pula;
+//   • `TextoQueTroca` — só as letras que mudam sobem do borrão (Salvar → Salvo: o "Salv" fica parado);
+//   • `NumeroQueRola` — cada algarismo é um rolo que gira para o lado em que o número andou, e os rolos param da esquerda
+//     para a direita;
+//   • `useLarguraComMola` — a largura acompanha o conteúdo novo, com a mola suave.
+//
+// ⚠ A REGRA DE MOVIMENTO (ADR-0096): os cinco aprovados animam a LARGURA e usam o DESFOQUE, que a regra de antes não
+// aceitava. A exceção é só deles e do que a ADR nomeia. E em REPOUSO nada muda: o texto e o número só se partem em
+// pedaços DURANTE a troca, e voltam ao texto inteiro no fim — o HTML parado é o de antes, letra por letra.
+//
+// Quem pediu menos movimento vê a troca de uma vez (`reduzMovimento`, a mesma pergunta do `useDeslize`). Sem a folha da
+// Aurea na página, também: os tempos saem dos tokens dela, e sem token não há animação.
+import React, {useLayoutEffect, useRef, useState} from "react";
+import {reduzMovimento} from "./pure.js";
+import {MOLAS, type NomeDaMola} from "./molas.js";
+
+// O tempo de um token em ms. ⚠ O empacotador do app reescreve a folha: `753ms` sai `.753s` (medido no banco do lote 124,
+// montado pelo Vite) — e um leitor que só aceitasse `ms` desligava todo o movimento sem avisar.
+const emMs=(v:string)=>{const m=/^(-?[\d.]+)(ms|s)$/.exec(v.trim());return m?parseFloat(m[1])*(m[2]==="s"?1000:1):NaN};
+/** A curva e o tempo de uma mola da folha (`--spring-*`: `753ms linear(…)`), ou `null` sem a folha. */
+export function molaDoToken(el:Element,nome:NomeDaMola):{duration:number;easing:string}|null{
+  const v=getComputedStyle(el).getPropertyValue(`--spring-${nome}`).trim();
+  const m=/^(\S+)\s+(.+)$/.exec(v);const duration=m?emMs(m[1]):NaN;
+  return m&&Number.isFinite(duration)&&duration>0?{duration,easing:m[2]}:null;
+}
+/** O tempo e a curva de um token comum (`--duration-*` com `--ease-*`), ou `null` sem a folha. */
+export function tempoDaFolha(el:Element,duracao:"fast"|"base"|"slow",curva:"standard"|"emphasized"){
+  const cs=getComputedStyle(el);
+  const d=emMs(cs.getPropertyValue(`--duration-${duracao}`)),easing=cs.getPropertyValue(`--ease-${curva}`).trim();
+  return Number.isFinite(d)&&d>0&&easing?{duration:d,easing}:null;
+}
+/** Pode animar este elemento? Não, quando a pessoa pediu menos movimento, sem a folha, ou sem `animate()` (o jsdom). */
+export const podeAnimar=(el:Element|null|undefined):el is HTMLElement=>
+  !!el&&typeof (el as HTMLElement).animate==="function"&&!reduzMovimento()&&!!molaDoToken(el,"smooth");
+
+/**
+ * Move um número de `de` até `para` com a mola `nome`, chamando `aoMudar(x, v)` a cada quadro. Devolve a função que para.
+ * `v` é a velocidade de partida (em unidades por segundo): é ela que faz o trilho elástico voltar com a força da mão.
+ */
+export function animarMola(de:number,para:number,nome:NomeDaMola,aoMudar:(x:number,v:number)=>void,
+  {v=0,eps=0.01,aoFim}:{v?:number;eps?:number;aoFim?:()=>void}={}):()=>void{
+  if(reduzMovimento()||typeof requestAnimationFrame!=="function"){aoMudar(para,0);aoFim?.();return ()=>{}}
+  const {stiffness:k,damping:c,mass:m}=MOLAS[nome];
+  let x=de,vel=v,ult:number|null=null,id=0,vivo=true;
+  const passo=(t:number)=>{
+    if(!vivo)return;
+    if(ult===null)ult=t;
+    const dt=Math.min(0.032,(t-ult)/1000)||1/60;ult=t;
+    // seis passos por quadro: a mola rígida (a firme) não perde energia nem explode num quadro lento
+    for(let i=0,h=dt/6;i<6;i++){const a=(-k*(x-para)-c*vel)/m;vel+=a*h;x+=vel*h}
+    if(Math.abs(vel)<eps*8&&Math.abs(x-para)<eps){aoMudar(para,0);aoFim?.();return}
+    aoMudar(x,vel);
+    id=requestAnimationFrame(passo);
+  };
+  id=requestAnimationFrame(passo);
+  return ()=>{vivo=false;cancelAnimationFrame(id)};
+}
+
+/**
+ * A LARGURA ACOMPANHA, COM MOLA (o botão que se transforma). Quando `chave` muda e a largura natural de `ref` muda junto,
+ * a largura vai da antiga à nova com a mola suave, e no fim volta a ser a do conteúdo (`width` sai do estilo). `ativo`
+ * desliga (o botão de largura inteira não tem largura própria para animar).
+ */
+export function useLarguraComMola(ref:React.RefObject<HTMLElement|null>,chave:unknown,ativo=true){
+  const antes=useRef<number|null>(null);
+  const ultimaChave=useRef(chave);
+  const parar=useRef<(()=>void)|null>(null);
+  const emCurso=useRef<number|null>(null);
+  // A LARGURA DE ANTES SE LÊ NA HORA DA TROCA, ainda no desenho (o HTML ainda é o velho), e não guardada desde a montagem:
+  // a guardada envelhece (a fonte que chega depois, a coluna que muda de largura) e a mola partia de um tamanho que o botão
+  // já não tinha — a prova do mapa (`rede-mnt31`) pegou o botão andando 7 sem o conteúdo mudar de largura. Lê-se só quando
+  // a chave muda, e nunca na montagem.
+  if(chave!==ultimaChave.current){ultimaChave.current=chave;const el=ref.current;antes.current=emCurso.current??(el?el.offsetWidth:null)}
+  useLayoutEffect(()=>()=>parar.current?.(),[]);
+  useLayoutEffect(()=>{
+    const el=ref.current;if(!el)return;
+    const w0=antes.current;antes.current=null;
+    if(w0==null)return;
+    parar.current?.();parar.current=null;emCurso.current=null;
+    el.style.removeProperty("width");el.style.removeProperty("overflow");
+    const w1=el.offsetWidth;
+    if(!ativo||w0==null||Math.abs(w1-w0)<0.5||!podeAnimar(el))return;
+    el.style.width=`${w0}px`;el.style.overflow="hidden";
+    parar.current=animarMola(w0,w1,"smooth",(x)=>{emCurso.current=x;el.style.width=`${x}px`},{eps:0.2,aoFim:()=>{
+      emCurso.current=null;parar.current=null;el.style.removeProperty("width");el.style.removeProperty("overflow")}});
+  },[chave]);
+}
+
+/**
+ * SÓ AS LETRAS QUE MUDAM SOBEM DO BORRÃO. Em repouso é o texto inteiro, como sempre. Na troca, por um instante, cada
+ * letra vira um pedaço; as que mudaram (comparadas na mesma posição) sobem 0,4 em do borrão, uma depois da outra, no
+ * tempo e na curva de quem abre (`--duration-slow`, `--ease-emphasized`). No fim, o texto volta a ser um só.
+ */
+export function TextoQueTroca({children}:{children:string}){
+  const ref=useRef<HTMLSpanElement|null>(null);
+  const anterior=useRef(children);
+  const [trocando,setTrocando]=useState<{de:string;para:string}|null>(null);
+  useLayoutEffect(()=>{
+    const de=anterior.current;anterior.current=children;
+    if(de===children)return;
+    const el=ref.current;
+    if(!podeAnimar(el))return;
+    setTrocando({de,para:children});
+  },[children]);
+  useLayoutEffect(()=>{
+    const el=ref.current;if(!trocando||!el)return;
+    const tempo=tempoDaFolha(el,"slow","emphasized");
+    if(!tempo){setTrocando(null);return}
+    const letras=[...el.querySelectorAll<HTMLElement>("[data-letra]")];
+    const velho=[...trocando.de];
+    let primeira=-1,animacoes:Animation[]=[];
+    letras.forEach((l,i)=>{
+      if(velho[i]===l.textContent)return;
+      if(primeira<0)primeira=i;
+      animacoes.push(l.animate([{opacity:0,transform:"translateY(.4em)",filter:"blur(5px)"},{opacity:1,transform:"none",filter:"blur(0)"}],
+        {...tempo,delay:(i-primeira)*18,fill:"backwards"}));
+    });
+    if(!animacoes.length){setTrocando(null);return}
+    let vivo=true;
+    Promise.all(animacoes.map(a=>a.finished)).then(()=>{if(vivo)setTrocando(null)},()=>{});
+    return ()=>{vivo=false;animacoes.forEach(a=>a.cancel())};
+  },[trocando]);
+  if(!trocando)return <span ref={ref}>{children}</span>;
+  return <span ref={ref}>{[...trocando.para].map((ch,i)=><span key={i} data-letra="" className="text-swap-letter">{ch}</span>)}</span>;
+}
+
+// ── OS NÚMEROS QUE ROLAM ─────────────────────────────────────────────────────────────────────────
+// Um rolo é uma fita de 0 a 9 repetida (VOLTAS vezes) atrás de uma janela de uma linha. A posição é contada em células: a
+// célula `MEIO + d` mostra o algarismo `d`. Subir gira para cima até o próximo `d` e mais uma volta; descer, para baixo.
+// No fim, a posição volta ao meio sem se mover (a mesma figura): a fita nunca acaba.
+const VOLTAS=5,MEIO=20;
+const ehAlgarismo=(c:string)=>c>="0"&&c<="9";
+/** O número que um texto formatado representa, para saber se ele SUBIU ou DESCEU. Só os algarismos e o sinal contam. */
+function valorDoTexto(t:string){const n=Number((/-/.test(t)?"-":"")+t.replace(/\D/g,""));return Number.isFinite(n)?n:0}
+type Coluna={chave:number;ch:string};
+
+/**
+ * OS NÚMEROS QUE ROLAM. `children` é o texto JÁ formatado (`"R$ 9.999"`). Em repouso é o texto inteiro. Na troca, cada
+ * algarismo que mudou gira, com a mola de rolo, para o lado em que o número andou; os da esquerda param primeiro (55 ms
+ * entre um e outro); as colunas que nascem abrem a largura, e as que somem a fecham. O leitor de tela ouve o texto, nunca
+ * os rolos.
+ */
+export function NumeroQueRola({children,className,as:Tag="span"}:{children:string;className?:string;as?:"span"|"strong"}){
+  const ref=useRef<HTMLElement|null>(null);
+  const anterior=useRef(children);
+  const [rolando,setRolando]=useState<{de:string;para:string;dir:1|-1}|null>(null);
+  useLayoutEffect(()=>{
+    const de=anterior.current;anterior.current=children;
+    if(de===children||!podeAnimar(ref.current))return;
+    setRolando({de,para:children,dir:valorDoTexto(children)>=valorDoTexto(de)?1:-1});
+  },[children]);
+  useLayoutEffect(()=>{
+    const el=ref.current;if(!rolando||!el)return;
+    const paradas:Array<()=>void>=[];let pendentes=0,vivo=true;
+    const fim=()=>{if(--pendentes<=0&&vivo)setRolando(null)};
+    const rolos=[...el.querySelectorAll<HTMLElement>("[data-rolo]")];
+    const mudam=rolos.filter(r=>r.dataset.de!==r.dataset.para);
+    mudam.forEach((r,ordem)=>{
+      const fita=r.firstElementChild as HTMLElement;
+      const de=MEIO+Number(r.dataset.de??0),d=Number(r.dataset.para);
+      let alvo=MEIO+d;
+      if(rolando.dir>0){while(alvo<=de)alvo+=10;alvo+=10}else{while(alvo>=de)alvo-=10;alvo-=10}
+      const pos=(p:number)=>{fita.style.transform=`translateY(${-p}lh)`};
+      pos(de);pendentes++;
+      const t=setTimeout(()=>{paradas.push(animarMola(de,alvo,"roll",pos,{eps:0.002,aoFim:()=>{pos(MEIO+d);fim()}}))},ordem*55);
+      paradas.push(()=>clearTimeout(t));
+    });
+    // as colunas que nascem abrem a largura; as que somem já saíram da marcação e não deixam buraco
+    const tempo=tempoDaFolha(el,"slow","emphasized");
+    el.querySelectorAll<HTMLElement>("[data-nasce]").forEach(c=>{
+      if(!tempo)return;
+      const w=c.getBoundingClientRect().width;pendentes++;
+      const a=c.animate([{width:"0px",opacity:0},{width:`${w}px`,opacity:1}],tempo);
+      a.finished.then(fim,fim);paradas.push(()=>a.cancel());
+    });
+    if(pendentes===0)setRolando(null);
+    return ()=>{vivo=false;paradas.forEach(p=>p())};
+  },[rolando]);
+  // Em repouso, o elemento de sempre, com o texto inteiro e sem classe nova: o HTML parado é o de antes.
+  if(!rolando)return <Tag ref={ref as React.Ref<HTMLElement&HTMLSpanElement>} className={className}>{children}</Tag>;
+  const cls=cx2("roll-number",className);
+  // As colunas se alinham PELA DIREITA (a casa das unidades com a das unidades), como na conta de cabeça.
+  const de=[...rolando.de].reverse(),para=[...rolando.para].reverse();
+  const colunas:Array<Coluna&{velho?:string}>=para.map((ch,i)=>({chave:i,ch,velho:de[i]}));
+  return <Tag ref={ref as React.Ref<HTMLElement&HTMLSpanElement>} className={cls}>
+    <span className="sr-only">{rolando.para}</span>
+    <span aria-hidden="true" className="roll-number-track">{colunas.slice().reverse().map(({chave,ch,velho})=>{
+      const nasce=velho===undefined;
+      if(!ehAlgarismo(ch))return <span key={chave} className="roll-number-sep" data-nasce={nasce||undefined}>{ch}</span>;
+      const daCasa=velho!==undefined&&ehAlgarismo(velho)?velho:ch;
+      return <span key={chave} className="roll-number-reel" data-rolo="" data-de={daCasa} data-para={ch} data-nasce={nasce||undefined}>
+        <span className="roll-number-strip">{Array.from({length:VOLTAS*10},(_,i)=><span key={i}>{i%10}</span>)}</span>
+      </span>;
+    })}</span>
+  </Tag>;
+}
+const cx2=(...c:Array<string|undefined|false>)=>c.filter(Boolean).join(" ");
+
+/**
+ * OS ÍCONES QUE TROCAM (o botão que se transforma). Quando `chave` muda, o ícone que ENTRA cresce de 0,5 e aparece; o
+ * visto (`check`) se DESENHA da esquerda para a direita (um recorte que abre); o que SAI vira um fantasma no lugar onde
+ * estava e some — a seta sai para a frente, o resto encolhe —, mais rápido do que o novo entra.
+ */
+export function useIconesQueTrocam(ref:React.RefObject<HTMLElement|null>,chave:unknown){
+  const antes=useRef<Array<{assinatura:string;html:string;x:number;y:number;w:number;h:number;seta:boolean}>>([]);
+  useLayoutEffect(()=>{
+    const el=ref.current;if(!el)return;
+    const caixa=el.getBoundingClientRect();
+    const escala=caixa.width/(el.offsetWidth||1)||1;
+    const icones=[...el.querySelectorAll<HTMLElement|SVGElement>(":scope > .icon, :scope > .spinner")];
+    const agora=icones.map(i=>{const r=i.getBoundingClientRect(),html=i.outerHTML;
+      return {el:i,assinatura:html,html,x:(r.left-caixa.left)/escala,y:(r.top-caixa.top)/escala,w:r.width/escala,h:r.height/escala,
+        seta:/arrow-right|caret-right/.test(html)}});
+    const velhos=antes.current;antes.current=agora.map(({el:_e,...r})=>r);
+    if(!velhos.length&&!agora.length)return;
+    if(!podeAnimar(el))return;
+    const entra=tempoDaFolha(el,"base","emphasized"),sai=tempoDaFolha(el,"fast","standard"),desenha=tempoDaFolha(el,"slow","emphasized");
+    if(!entra||!sai||!desenha)return;
+    const ficam=new Set(agora.map(a=>a.assinatura));
+    for(const v of velhos){
+      if(ficam.has(v.assinatura))continue;
+      const f=document.createElement("span");f.className="btn-leaving-icon";f.setAttribute("aria-hidden","true");f.innerHTML=v.html;
+      Object.assign(f.style,{left:`${v.x}px`,top:`${v.y}px`,width:`${v.w}px`,height:`${v.h}px`});
+      el.append(f);
+      const quadros=v.seta?[{transform:"translateX(0)",opacity:1},{transform:"translateX(14px)",opacity:0}]
+        :[{transform:"scale(1)",opacity:1},{transform:"scale(.4)",opacity:0}];
+      f.animate(quadros,{...sai,fill:"forwards"}).finished.then(()=>f.remove(),()=>f.remove());
+    }
+    const eram=new Set(velhos.map(v=>v.assinatura));
+    for(const a of agora){
+      if(eram.has(a.assinatura))continue;
+      if(/#check\b|"check"|icon-check/.test(a.html))a.el.animate([{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0 0 0 0)"}],{...desenha,duration:desenha.duration*1.4,delay:sai.duration,fill:"backwards"});
+      else a.el.animate([{opacity:0,transform:"scale(.5)"},{opacity:1,transform:"scale(1)"}],{...entra,fill:"backwards"});
+    }
+  },[chave]);
+}
+
+/**
+ * SEGURAR PARA CONFIRMAR. O botão enche enquanto a pessoa segura (mouse, dedo, Espaço ou Enter), no ritmo do TEMPO —
+ * linear de propósito: é um relógio. Soltou antes: o cheio volta com a mola firme e o botão balança ("ainda não"). Chegou
+ * ao fim: `aoConfirmar()`, um pulo pequeno e, no celular, uma vibração curta. O cheio fica até `confirmado` voltar a
+ * `false` (sem `confirmado`, o botão confirma uma vez só). `--hold` vai de 0 a 1 na própria peça.
+ */
+export function useSegurar(ref:React.RefObject<HTMLElement|null>,{ativo,duracao,aoConfirmar,confirmado,aoMudarSegurando}:{
+  ativo:boolean;duracao:number;aoConfirmar?:()=>void;confirmado?:boolean;aoMudarSegurando?:(segurando:boolean)=>void}){
+  const estado=useRef({p:0,t0:null as number|null,raf:0,segurando:false,feito:false,parar:null as null|(()=>void)});
+  const pintar=(p:number)=>{estado.current.p=p;ref.current?.style.setProperty("--hold",String(p))};
+  const aoConfirmarRef=useRef(aoConfirmar);aoConfirmarRef.current=aoConfirmar;
+  const aoMudarRef=useRef(aoMudarSegurando);aoMudarRef.current=aoMudarSegurando;
+  useLayoutEffect(()=>{
+    const s=estado.current;
+    if(confirmado===false&&s.feito){s.feito=false;s.parar?.();s.parar=animarMola(s.p,0,"smooth",x=>pintar(Math.max(0,x)),{eps:0.002})}
+    if(confirmado===true&&!s.feito){s.feito=true;pintar(1)}
+  },[confirmado]);
+  useLayoutEffect(()=>()=>{cancelAnimationFrame(estado.current.raf);estado.current.parar?.()},[]);
+  if(!ativo)return null;
+  const tique=(t:number)=>{
+    const s=estado.current;if(!s.segurando)return;
+    if(s.t0===null)s.t0=t-s.p*duracao;
+    const v=Math.min(1,(t-s.t0)/duracao);pintar(v);
+    if(v>=1){concluir();return}
+    s.raf=requestAnimationFrame(tique);
+  };
+  const comecar=()=>{
+    const s=estado.current;if(s.feito||s.segurando)return;
+    s.segurando=true;s.parar?.();s.t0=null;aoMudarRef.current?.(true);
+    if(reduzMovimento()){s.t0=performance.now()-s.p*duracao}
+    s.raf=requestAnimationFrame(tique);
+  };
+  const soltar=()=>{
+    const s=estado.current;if(!s.segurando)return;
+    s.segurando=false;cancelAnimationFrame(s.raf);aoMudarRef.current?.(false);
+    if(s.feito)return;
+    const el=ref.current;
+    if(!podeAnimar(el)){pintar(0);return}
+    s.parar=animarMola(s.p,0,"firm",x=>pintar(Math.max(0,x)),{eps:0.002});
+    const tempo=tempoDaFolha(el,"slow","standard");
+    if(tempo&&s.p>0.03)el.animate([{translate:"0"},{translate:"-5px"},{translate:"5px"},{translate:"-3px"},{translate:"2px"},{translate:"0"}],{...tempo,duration:tempo.duration*1.2});
+  };
+  const concluir=()=>{
+    const s=estado.current;s.segurando=false;s.feito=true;pintar(1);aoMudarRef.current?.(false);
+    try{navigator.vibrate?.(30)}catch{/* o navegador recusou: sem vibração */}
+    aoConfirmarRef.current?.();
+    const el=ref.current;const tempo=el&&tempoDaFolha(el,"slow","emphasized");
+    if(podeAnimar(el)&&tempo)el.animate([{scale:1},{scale:1.05},{scale:1}],{...tempo,duration:tempo.duration*1.3});
+  };
+  return {
+    onPointerDown:(e:React.PointerEvent<HTMLElement>)=>{if(e.button!==0)return;e.currentTarget.setPointerCapture?.(e.pointerId);comecar()},
+    onPointerUp:soltar,onPointerCancel:soltar,onLostPointerCapture:soltar,onBlur:soltar,
+    onKeyDown:(e:React.KeyboardEvent<HTMLElement>)=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();if(!e.repeat)comecar()}},
+    onKeyUp:(e:React.KeyboardEvent<HTMLElement>)=>{if(e.key===" "||e.key==="Enter"){e.preventDefault();soltar()}},
+    onContextMenu:(e:React.MouseEvent<HTMLElement>)=>e.preventDefault(),
+  };
+}
+
+/**
+ * O SLIDER ELÁSTICO (o lote 124). Por cima do `Slider` de sempre (o motor continua cuidando do valor, do teclado e do
+ * papel `slider`):
+ *   • puxar além da ponta ESTICA o trilho como borracha (quanto mais longe, menos estica) e, ao soltar, ele volta com a
+ *     força da mão (a mola elástica, com a velocidade do arrasto);
+ *   • a etiqueta do valor (`.slider-tag`) segue a alça numa mola e BALANÇA com a velocidade, como um pêndulo preso embaixo;
+ *   • Home e End já na ponta dão um puxão para aquele lado, que volta.
+ * O estiramento é escala (`scale` no trilho, e o inverso na alça, para ela não deformar): nada muda de tamanho de verdade.
+ */
+export function useSliderElastico(raiz:React.RefObject<HTMLElement|null>,ativo:boolean){
+  useLayoutEffect(()=>{
+    const el=raiz.current;if(!ativo||!el)return;
+    const trilho=el.querySelector<HTMLElement>(".slider-track"),alca=el.querySelector<HTMLElement>(".slider-thumb"),
+      etiqueta=el.querySelector<HTMLElement>(".slider-tag"),controle=el.querySelector<HTMLElement>(".slider-control");
+    if(!trilho||!alca||!controle)return;
+    const LIMITE=56;
+    const borracha=(d:number)=>(1-1/((d*0.55)/LIMITE+1))*LIMITE;
+    let arrastando=false,sobra=0,pararVolta:null|(()=>void)=null,amostras:Array<{x:number;t:number}>=[];
+    let ex=0,ev=0,rot=0,rv=0,laco=0,ult:number|null=null;
+    const centroDaAlca=()=>{const a=alca.getBoundingClientRect(),c=controle.getBoundingClientRect();return a.left+a.width/2-c.left};
+    const desenhar=()=>{
+      const W=trilho.offsetWidth||1;
+      if(sobra!==0){
+        const sx=(W+Math.abs(sobra))/W,sy=1-Math.min(0.4,(Math.abs(sobra)/LIMITE)*0.4);
+        trilho.style.transformOrigin=sobra<0?"right center":"left center";
+        trilho.style.scale=`${sx} ${sy}`;alca.style.scale=`${1/sx} ${1/sy}`;
+      }else{trilho.style.removeProperty("scale");alca.style.removeProperty("scale")}
+      if(etiqueta){etiqueta.style.translate=`${ex}px 0`;etiqueta.style.rotate=`${rot}deg`}
+    };
+    // a etiqueta: a mola firme na posição, e um pêndulo (a mola elástica) no ângulo, que pende para o lado contrário da
+    // velocidade
+    const firme=MOLAS.firm,elastica=MOLAS.elastic;
+    const passo=(t:number)=>{
+      if(ult===null)ult=t;
+      const dt=Math.min(0.032,(t-ult)/1000)||1/60;ult=t;
+      const alvo=centroDaAlca();
+      if(reduzMovimento()){ex=alvo;ev=0;rot=0;rv=0}
+      else for(let i=0,h=dt/6;i<6;i++){
+        const f=-firme.stiffness*(ex-alvo)-firme.damping*ev;ev+=f*h;ex+=ev*h;
+        const alvoRot=Math.max(-24,Math.min(24,-ev*0.035));
+        const fr=-elastica.stiffness*(rot-alvoRot)-elastica.damping*rv;rv+=fr*h;rot+=rv*h;
+      }
+      desenhar();
+      if(!arrastando&&Math.abs(ev)<0.5&&Math.abs(rv)<0.5&&Math.abs(rot)<0.05&&Math.abs(ex-alvo)<0.1){laco=0;ult=null;return}
+      laco=requestAnimationFrame(passo);
+    };
+    const acordar=()=>{if(!laco){ult=null;laco=requestAnimationFrame(passo)}};
+    ex=centroDaAlca();desenhar();
+    const mover=(e:PointerEvent)=>{
+      if(!arrastando)return;
+      const r=trilho.getBoundingClientRect();
+      sobra=reduzMovimento()?0:e.clientX<r.left?-borracha(r.left-e.clientX):e.clientX>r.right?borracha(e.clientX-r.right):0;
+      amostras.push({x:sobra,t:performance.now()});if(amostras.length>5)amostras.shift();
+      desenhar();acordar();
+    };
+    const descer=(e:PointerEvent)=>{if(e.button!==0)return;arrastando=true;amostras=[];pararVolta?.();el.setAttribute("data-elastic-dragging","");acordar();mover(e)};
+    const soltar=()=>{
+      if(!arrastando)return;arrastando=false;el.removeAttribute("data-elastic-dragging");
+      const a=amostras[0],b=amostras[amostras.length-1];
+      const vel=a&&b&&b.t>a.t?((b.x-a.x)/(b.t-a.t))*1000:0;amostras=[];
+      if(sobra!==0){pararVolta?.();pararVolta=animarMola(sobra,0,"elastic",(o)=>{sobra=o;desenhar();acordar()},{v:vel*0.25,eps:0.05})}
+      acordar();
+    };
+    const tecla=(e:KeyboardEvent)=>{
+      if(e.key!=="Home"&&e.key!=="End")return;
+      const input=alca.querySelector("input");const v=Number(input?.value),min=Number(input?.min),max=Number(input?.max);
+      const lado=e.key==="Home"&&v<=min?-1:e.key==="End"&&v>=max?1:0;
+      if(!lado||reduzMovimento())return;
+      pararVolta?.();pararVolta=animarMola(lado*22,0,"elastic",(o)=>{sobra=o;desenhar();acordar()},{v:lado*300,eps:0.05});
+    };
+    const mudou=()=>acordar();
+    controle.addEventListener("pointerdown",descer);
+    el.addEventListener("pointermove",mover);
+    el.addEventListener("pointerup",soltar);el.addEventListener("pointercancel",soltar);el.addEventListener("lostpointercapture",soltar,true);
+    el.addEventListener("keydown",tecla,true);el.addEventListener("input",mudou,true);el.addEventListener("keyup",mudou,true);
+    const vigia=new MutationObserver(mudou);vigia.observe(alca,{attributes:true,attributeFilter:["style"]});
+    return ()=>{
+      controle.removeEventListener("pointerdown",descer);el.removeEventListener("pointermove",mover);
+      el.removeEventListener("pointerup",soltar);el.removeEventListener("pointercancel",soltar);el.removeEventListener("lostpointercapture",soltar,true);
+      el.removeEventListener("keydown",tecla,true);el.removeEventListener("input",mudou,true);el.removeEventListener("keyup",mudou,true);
+      vigia.disconnect();cancelAnimationFrame(laco);pararVolta?.();
+    };
+  },[ativo]);
+}

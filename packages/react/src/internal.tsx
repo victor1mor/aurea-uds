@@ -15,8 +15,9 @@
 // Kbd mora aqui por dependência, não por categoria: o Button precisa dele e ele não precisa de
 // ninguém. A casa pública dele continua sendo `/data-display`, que o reexporta.
 import React, {createContext, useContext, useEffect, useLayoutEffect, useRef, useState, type HTMLAttributes, type RefAttributes} from "react";
+import {molaDoToken} from "./vida-client.js";
 import {Toast as BaseToast} from "@base-ui/react/toast";
-import {cx, fundirRender, defaultStrings, defaultSpriteUrl, type AureaStrings,
+import {cx, fundirRender, defaultStrings, defaultSpriteUrl, reduzMovimento, type AureaStrings,
   type AureaTheme, type AureaThemePreference, type AureaDensity} from "./pure.js";
 
 export {cx, fundirRender, defaultStrings, ptBR, defaultSpriteUrl, universalStates, stateSeverity,
@@ -94,7 +95,8 @@ export const usePortalContainer=()=>useContext(PortalContext);
 // tokens da folha (`--duration-*`, `--ease-*`), lidos no elemento — o mesmo número que o CSS usa. Sem a folha, não há
 // token, e não há animação: a troca acontece de uma vez, como antes. E quem pediu "reduzir movimento" também vê de
 // uma vez — a regra global do CSS não alcança a animação feita por código, então quem pergunta é este arquivo.
-export const reduzMovimento=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+// `reduzMovimento` mora no `pure.tsx` desde o lote 124: o número que rola do `KPI` (marcação de servidor) também pergunta.
+export {reduzMovimento};
 export function tempoDoToken(el:Element,duracao:string,curva:string):{duration:number;easing:string}|null{
   const cs=getComputedStyle(el);
   const d=cs.getPropertyValue(duracao).trim(),easing=cs.getPropertyValue(curva).trim();
@@ -123,7 +125,9 @@ export function useDeslize(ref:React.RefObject<HTMLElement|null>,seletor:string,
     const corrente=emCurso.current;emCurso.current=null;
     const de=corrente?corrente():velho&&velho!==novo&&velho.isConnected?velho.getBoundingClientRect():null;
     if(!novo||!de||!de.width||reduzMovimento()||typeof novo.animate!=="function")return;
-    const tempo=tempoDoToken(raiz,"--duration-slow","--ease-emphasized");if(!tempo)return;
+    // A MOLA (o lote 124): o escolhido anda com a mola firme — sai rápido, passa de leve (1,5% do caminho) e assenta.
+    // Era a curva de quem abre (`--duration-slow`, `--ease-emphasized`). A mola vem da folha, como o tempo vinha.
+    const tempo=molaDoToken(raiz,"firm");if(!tempo)return;
     const para=novo.getBoundingClientRect();if(!para.width)return;
     const cs=getComputedStyle(novo),fio=getComputedStyle(novo,"::after");
     const passagem=document.createElement("span");

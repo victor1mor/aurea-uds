@@ -3,11 +3,11 @@
   "_regra": "Quando isto e a ficha do registry discordam, isto ganha: veio do compilador. O check 26 do validate.py reprova a divergência.",
   "schemaVersion": "1.0",
   "totals": {
-    "modulos": 40,
-    "componentes": 145,
-    "hooks": 12,
+    "modulos": 42,
+    "componentes": 148,
+    "hooks": 16,
     "aliasesLiterais": 123,
-    "propsDistintas": 414
+    "propsDistintas": 420
   },
   "aliases": {
     "ButtonVariant": {
@@ -2522,6 +2522,11 @@
         "video"
       ]
     },
+    "NomeDaMola": {
+      "module": "molas",
+      "raw": "keyof typeof MOLAS",
+      "union": null
+    },
     "StepState": {
       "module": "navigation-client",
       "raw": "\"default\" | \"active\" | \"done\" | \"error\"",
@@ -3050,6 +3055,24 @@
               "optional": true,
               "type": "boolean",
               "values": null
+            },
+            {
+              "name": "onHoldConfirm",
+              "optional": true,
+              "type": "() => void",
+              "values": null
+            },
+            {
+              "name": "holdDuration",
+              "optional": true,
+              "type": "number",
+              "values": null
+            },
+            {
+              "name": "holdConfirmed",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             }
           ]
         },
@@ -3351,6 +3374,16 @@
               "values": [
                 "light-dark",
                 "light-dark-system"
+              ]
+            },
+            {
+              "name": "transition",
+              "optional": true,
+              "type": "\"reveal\" | \"eclipse\" | \"none\"",
+              "values": [
+                "reveal",
+                "eclipse",
+                "none"
               ]
             }
           ]
@@ -7692,6 +7725,12 @@
               "values": null
             },
             {
+              "name": "elastic",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "channel",
               "optional": false,
               "type": "undefined | ColorChannel",
@@ -10333,6 +10372,18 @@
       "hooks": [],
       "clientDirective": false
     },
+    "molas": {
+      "components": [
+        {
+          "name": "MOLAS",
+          "kind": "const",
+          "propsType": null,
+          "props": []
+        }
+      ],
+      "hooks": [],
+      "clientDirective": false
+    },
     "navigation-client": {
       "components": [
         {
@@ -11747,6 +11798,58 @@
       "hooks": [
         "useAureaTheme",
         "useToast"
+      ],
+      "clientDirective": false
+    },
+    "vida-client": {
+      "components": [
+        {
+          "name": "NumeroQueRola",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "children",
+              "optional": false,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "as",
+              "optional": true,
+              "type": "\"span\" | \"strong\"",
+              "values": [
+                "span",
+                "strong"
+              ]
+            }
+          ]
+        },
+        {
+          "name": "TextoQueTroca",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "children",
+              "optional": false,
+              "type": "string",
+              "values": null
+            }
+          ]
+        }
+      ],
+      "hooks": [
+        "useLarguraComMola",
+        "useIconesQueTrocam",
+        "useSegurar",
+        "useSliderElastico"
       ],
       "clientDirective": false
     }

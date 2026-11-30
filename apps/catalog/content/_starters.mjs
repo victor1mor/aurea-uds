@@ -33,6 +33,17 @@ const AppShellVivo = (p) => h(ComAtual, {componente: A.AppShell, valor: "current
 // O exemplo de cada valor de variação, com o código e a peça da mesma lista (bloco 1, o catálogo fiel — 23/10/2026).
 import {cada, eixo} from "./_eixos.mjs";
 
+// O lote 124 — os números que rolam no KPI.
+function KPIQueRola() {
+  const [v, setV] = useState(9998);
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", inlineSize: "100%", maxInlineSize: "19rem"}},
+    h(A.KPI, {label: "Revenue", value: "$" + v.toLocaleString("en-US"), trend: "+12% vs last month", direction: "up"}),
+    h("div", {style: {display: "flex", gap: "var(--space-2)"}},
+      h(A.Button, {variant: "secondary", onPress: () => setV(v + 1)}, "+1"),
+      h(A.Button, {variant: "secondary", onPress: () => setV(v + 1200)}, "Up"),
+      h(A.Button, {variant: "secondary", onPress: () => setV(Math.max(0, v - 1200))}, "Down")));
+}
+
 // A fileira que quebra centraliza cada linha, como a `linha` do `_eixos.mjs` (bloco 1, 23/10/2026).
 export const row = {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: "var(--space-3)"};
 const stack = {display: "grid", gap: "var(--space-3)"};
@@ -666,6 +677,17 @@ export default {
           + "the arrows move and choose.",
         code: `<ThemeToggle mode="light-dark-system" />`,
         render: () => h(A.ThemeToggle, {mode: "light-dark-system"}),
+      },
+      {
+        title: "How the new theme arrives",
+        description: "transition=\"reveal\" (the default) grows the new theme from the button in a circle across the page; "
+          + "\"eclipse\" crosses it from left to right; \"none\" switches at once. The sun and the moon swap with a turn. "
+          + "It uses the browser's view transition; without it, or with reduced motion, the switch is immediate.",
+        code: `<ThemeToggle transition="reveal" />
+<ThemeToggle transition="eclipse" />
+<ThemeToggle transition="none" />`,
+        render: () => h("div", {style: {display: "flex", gap: "var(--space-4)"}},
+          h(A.ThemeToggle, {transition: "reveal"}), h(A.ThemeToggle, {transition: "eclipse"}), h(A.ThemeToggle, {transition: "none"})),
       },
       eixo({titulo: "Sizes", descricao: "The control sizes, from xs to xl; on a touch screen every size floors at 44.",
         Comp: A.ThemeToggle, nome: "ThemeToggle", prop: "size", valores: ["xs", "sm", "md", "lg", "xl"]}),
@@ -1318,6 +1340,12 @@ export function Actions() {
             {label: "Jan", value: "$31k", amount: 31}, {label: "Feb", value: "$35k", amount: 35},
             {label: "Mar", value: "$33k", amount: 33}, {label: "Apr", value: "$40k", amount: 40},
             {label: "May", value: "$44k", amount: 44}, {label: "Jun", value: "$48.2k", amount: 48.2}]})),
+      },
+      {
+        title: "Numbers that roll",
+        description: "A text or number value rolls when it changes: each digit turns the way the number moved, and the digits stop from left to right. From 9,999 to 10,000 a new column opens. At rest it is the same text, and the screen reader hears the value, never the reels.",
+        code: `<KPI label="Revenue" value={"$" + revenue.toLocaleString("en-US")} trend="+12% vs last month" direction="up" />`,
+        render: () => h(KPIQueRola),
       },
     ],
   },

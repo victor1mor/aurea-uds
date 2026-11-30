@@ -138,6 +138,12 @@ export default {
       render: () => h(Canais, {inicio: "rgb(240, 194, 0)", canais: [["red", "Red"], ["green", "Green"], ["blue", "Blue"]]}),
     },
     {
+      title: "Elastic",
+      description: "elastic: pull past either end and the track stretches like rubber, then springs back with your release speed; the thumb swells under the finger and a value tag sways with the speed. Home and End at an end give a pull that comes back. One value, horizontal.",
+      code: `<Slider label="Volume" defaultValue={40} elastic />`,
+      render: () => h("div", {style: {inlineSize: "min(24rem, 100%)"}}, h(Slider, {label: "Volume", defaultValue: 40, elastic: true})),
+    },
+    {
       title: "Disabled",
       description: "Unavailable, not hidden.",
       code: '<Slider label="Brightness" defaultValue={70} disabled />',

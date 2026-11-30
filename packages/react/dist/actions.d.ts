@@ -64,6 +64,14 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Re
     /** O fio (ADR-0086): em volta do botão de fundo suave (`soft` e de contorno), o tom a 30%, por dentro. É linha — a
      *  exceção nomeada à ADR-0072, só quando o app escolhe. Escreve `data-ring`, com a mesma regra do contêiner. */
     ring?: boolean;
+    /** SEGURAR PARA CONFIRMAR (o lote 124): o botão só age depois de segurado — mouse, dedo, Espaço ou Enter. Ele enche
+     *  enquanto a pessoa segura; soltar antes volta e balança. No fim, chama esta função (o clique, sozinho, não faz nada).
+     *  O texto depois de confirmar é do app: troque o `children` (e o `leadingIcon` para `check`, que se desenha). */
+    onHoldConfirm?: () => void;
+    /** Quanto tempo segurar, em ms. Padrão: 1200. */
+    holdDuration?: number;
+    /** O estado confirmado, controlado: `false` esvazia o botão de novo. Sem ele, o botão confirma uma vez só. */
+    holdConfirmed?: boolean;
 }
 /** O que o `Button share` compartilha (GAR-14). Os nomes são os do `navigator.share` da web. */
 export interface ButtonShareData {
@@ -107,12 +115,12 @@ export type ToggleProps = ToggleBase & ({
     label: string;
 });
 export declare function Toggle({ pressed, defaultPressed, onPressedChange, value, icon, label, size: sizePedido, disabled, id, className, children, variant, pressedStyle, area }: ToggleProps): React.JSX.Element;
-export interface IconButtonProps extends Omit<ButtonProps, "children"> {
+export interface IconButtonProps extends Omit<ButtonProps, "children" | "onHoldConfirm" | "holdDuration" | "holdConfirmed"> {
     label: string;
     icon: AureaIcon;
 }
 export declare const IconButton: React.ForwardRefExoticComponent<Omit<IconButtonProps, "ref"> & RefAttributes<HTMLButtonElement>>;
-export interface CloseButtonProps extends Omit<ButtonProps, "quiet" | "variant" | "appearance" | "tone" | "size" | "loading" | "leadingIcon" | "trailingIcon" | "href" | "target" | "rel" | "download" | "render" | "kbd" | "fullWidth" | "grow" | "share" | "glow" | "ring"> {
+export interface CloseButtonProps extends Omit<ButtonProps, "onHoldConfirm" | "holdDuration" | "holdConfirmed" | "quiet" | "variant" | "appearance" | "tone" | "size" | "loading" | "leadingIcon" | "trailingIcon" | "href" | "target" | "rel" | "download" | "render" | "kbd" | "fullWidth" | "grow" | "share" | "glow" | "ring"> {
     /** O nome que o leitor de tela anuncia. Padrão: a frase `close` ("Close"/"Fechar"). */
     label?: string;
 }
@@ -121,6 +129,11 @@ export interface ThemeToggleProps extends Omit<IconButtonProps, "quiet" | "icon"
     /** `"light-dark"` (o padrão): o botão que alterna. `"light-dark-system"` (15/10/2026): a chave de três posições do
      *  topo da referência — claro, escuro e sistema (seguir o do computador, e mudar junto). */
     mode?: "light-dark" | "light-dark-system";
+    /** A TROCA QUE ATRAVESSA A TELA (o lote 124): `"reveal"` (o padrão) — o tema novo nasce do botão e se abre em círculo
+     *  pela página inteira; `"eclipse"` — ele atravessa a tela da esquerda para a direita, como a lua passando na frente do
+     *  sol; `"none"` — troca de uma vez, como antes. Usa a transição de página do navegador; onde ela não existe, ou com
+     *  menos movimento, a troca é de uma vez. Só no botão que alterna. */
+    transition?: "reveal" | "eclipse" | "none";
 }
 export declare const ThemeToggle: React.ForwardRefExoticComponent<Omit<ThemeToggleProps, "ref"> & RefAttributes<HTMLButtonElement>>;
 export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement>, RefAttributes<HTMLDivElement> {
@@ -149,7 +162,7 @@ export declare function ToolbarGroup({ label, className, ...props }: HTMLAttribu
     label?: string;
 }): React.JSX.Element;
 export declare function ToolbarSeparator({ className, ...props }: HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement>): React.JSX.Element;
-export interface ToolbarButtonProps extends Omit<ButtonProps, "share"> {
+export interface ToolbarButtonProps extends Omit<ButtonProps, "share" | "onHoldConfirm" | "holdDuration" | "holdConfirmed"> {
     /** Ligado ou desligado, anunciado como `aria-pressed`: o botão de uma barra de formatação (negrito, itálico). Era o
      *  `pressed` do `Button`, que saiu no 1.0-A (0.76.0); aqui ele continua, igual. */
     pressed?: boolean;

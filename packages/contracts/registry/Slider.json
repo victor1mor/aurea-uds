@@ -183,6 +183,12 @@
       "type": "string",
       "default": "—",
       "description": "The id of the slider root."
+    },
+    {
+      "name": "elastic",
+      "type": "boolean",
+      "default": "false",
+      "description": "The elastic slider: pulling past either end stretches the track like rubber, and it springs back with the release speed; the thumb swells under the finger; a value tag rises over the thumb and sways with the speed. One value, horizontal. With reduced motion, nothing stretches or sways."
     }
   ]
 }

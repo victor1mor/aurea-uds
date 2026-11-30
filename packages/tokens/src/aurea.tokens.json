@@ -646,6 +646,70 @@
         1
       ]
     },
+    "spring-smooth": {
+      "$type": "duration",
+      "$value": {
+        "value": 753,
+        "unit": "ms"
+      },
+      "$extensions": {
+        "ui.aurea": {
+          "spring": {
+            "stiffness": 300,
+            "damping": 35,
+            "mass": 1
+          }
+        }
+      }
+    },
+    "spring-roll": {
+      "$type": "duration",
+      "$value": {
+        "value": 932,
+        "unit": "ms"
+      },
+      "$extensions": {
+        "ui.aurea": {
+          "spring": {
+            "stiffness": 170,
+            "damping": 26,
+            "mass": 1
+          }
+        }
+      }
+    },
+    "spring-firm": {
+      "$type": "duration",
+      "$value": {
+        "value": 350,
+        "unit": "ms"
+      },
+      "$extensions": {
+        "ui.aurea": {
+          "spring": {
+            "stiffness": 900,
+            "damping": 48,
+            "mass": 1
+          }
+        }
+      }
+    },
+    "spring-elastic": {
+      "$type": "duration",
+      "$value": {
+        "value": 987,
+        "unit": "ms"
+      },
+      "$extensions": {
+        "ui.aurea": {
+          "spring": {
+            "stiffness": 420,
+            "damping": 16,
+            "mass": 1
+          }
+        }
+      }
+    },
     "z-base": {
       "$type": "number",
       "$value": 0

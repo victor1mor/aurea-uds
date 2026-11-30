@@ -29,6 +29,7 @@ import {Card} from "./layout.js";
 import {gravidadeDoEstado, type AureaUniversalState} from "./strings.js";
 import {Icon} from "./icon.js";
 import {Text} from "./text.js";
+import {NumeroQueRola} from "./vida.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
 
@@ -522,8 +523,11 @@ export function KPI({label, value, trend, direction, tone, directionLabel, varia
   return (
     <Caixa style={[s.kpi, style]} accessible accessibilityLabel={nome} {...rest}>
       {typeof label === "string" ? <Text size="sm" tone="muted">{label}</Text> : label}
+      {/* OS NÚMEROS QUE ROLAM (o lote 124): o valor de texto ou número rola quando muda. Em repouso, o texto de sempre. */}
       {typeof value === "string" || typeof value === "number"
-        ? <Text size="3xl" weight={700} numeric>{value}</Text> : value}
+        ? <NumeroQueRola linha={t.size.text3xl * t.size.leadingNormal}
+            render={(x) => <Text size="3xl" weight={700} numeric>{x}</Text>}>{String(value)}</NumeroQueRola>
+        : value}
       {direction
         ? <View style={s.tendencia}>
             <View style={s.seta}><Icon name={GLIFO_DA_DIRECAO[direction]} size="sm" color={cor} /></View>

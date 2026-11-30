@@ -15,9 +15,10 @@ import { jsx as _jsx } from "react/jsx-runtime";
 // Quem pediu menos movimento vê a troca de uma vez (`useReduceMotion`, `movimento.ts`) — e, enquanto o sistema não
 // respondeu, também: a primeira posição nunca anima.
 import * as React from "react";
-import { Easing, View } from "react-native";
+import { View } from "react-native";
 import { useReduceMotion } from "./movimento.js";
 import { useAureaTokens } from "./theme.js";
+import { animarMola } from "./vida.js";
 const mesma = (a, b) => !!a && !!b && a.x === b.x && a.y === b.y && a.width === b.width && a.height === b.height;
 /**
  * A medida de cada item da fila e a do escolhido — o par do indicador. `medir(chave)` vai no `onLayout` de cada item;
@@ -50,8 +51,7 @@ export function IndicadorQueDesliza({ alvo, aoFicarPronto, style, children }) {
     const [origem, setOrigem] = React.useState(null);
     const [caixa, setCaixa] = React.useState(null);
     const atual = React.useRef(null);
-    const { durationSlow } = t.size;
-    const curva = t.easing.easeEmphasized;
+    const mola = t.spring.springFirm;
     React.useEffect(() => {
         if (!alvo)
             return;
@@ -61,23 +61,18 @@ export function IndicadorQueDesliza({ alvo, aoFicarPronto, style, children }) {
             setCaixa(alvo);
             return;
         }
-        const ease = Easing.bezier(...curva);
-        const t0 = Date.now();
-        let quadro = 0;
-        const passo = () => {
-            const p = Math.min(1, (Date.now() - t0) / durationSlow);
-            const e = ease(p);
+        // A MOLA (o lote 124, ADR-0096): o indicador anda com a mola firme — sai rápido, passa de leve (1,5% do caminho) e
+        // assenta. Era a curva de quem abre (`durationSlow`, `easeEmphasized`). A mola leva o caminho de 0 a 1, e cada medida
+        // anda a mesma fração (passar de leve vale para a posição e para a largura).
+        const parar = animarMola(0, 1, mola, (e) => {
             const entre = (a, b) => a + (b - a) * e;
             const c = { x: entre(de.x, alvo.x), y: entre(de.y, alvo.y), width: entre(de.width, alvo.width), height: entre(de.height, alvo.height) };
             atual.current = c;
             setCaixa(c);
-            if (p < 1)
-                quadro = requestAnimationFrame(passo);
-        };
-        quadro = requestAnimationFrame(passo);
+        }, { eps: 0.001 });
         // Troca no meio do caminho: o próximo parte de onde a peça está (`atual`), e não do item de antes.
-        return () => cancelAnimationFrame(quadro);
-    }, [alvo?.x, alvo?.y, alvo?.width, alvo?.height, reduzir, durationSlow, curva]);
+        return parar;
+    }, [alvo?.x, alvo?.y, alvo?.width, alvo?.height, reduzir, mola]);
     const pronto = caixa != null && origem != null;
     React.useEffect(() => { aoFicarPronto(pronto); }, [pronto, aoFicarPronto]);
     return (_jsx(View, { collapsable: false, pointerEvents: "none", accessible: false, importantForAccessibility: "no-hide-descendants", accessibilityElementsHidden: true, onLayout: (e) => {

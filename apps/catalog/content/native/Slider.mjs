@@ -35,6 +35,7 @@ export default {
     locale: "The Intl locale. Without it, the device's.",
     style: "Style of the whole slider.",
     testID: "Test id of the slider.",
+    elastic: "The elastic slider: pull past either end and the track stretches like rubber, then springs back with your release speed; the thumb swells and a value tag sways with the speed. One value, horizontal.",
   },
   examples: [
     {
@@ -42,6 +43,12 @@ export default {
       description: "The label and the value on top, the track with the fill, a capsule thumb. Each thumb is adjustable: the screen reader reads the value and moves it a step per gesture.",
       code: `<Slider label="Volume" defaultValue={30} />`,
       render: () => h("div", {style: largo}, h(Slider, {label: "Volume", defaultValue: 30})),
+    },
+    {
+      title: "Elastic",
+      description: "elastic: pull past either end, and the track stretches and springs back; the thumb swells and the value tag sways.",
+      code: `<Slider label="Volume" defaultValue={40} elastic />`,
+      render: () => h("div", {style: largo}, h(Slider, {label: "Volume", defaultValue: 40, elastic: true})),
     },
     cada({titulo: "Orientation", descricao: "The vertical slider fills its parent's height — give the parent one.",
       valores: ["horizontal", "vertical"], estilo: {display: "flex", flexWrap: "wrap", gap: "var(--space-6)", alignItems: "center"},

@@ -3,6 +3,7 @@
 // do registry — a taxonomia já existia e é gateada. A ordem de import entre eles é um DAG:
 // internal → system → actions → feedback → inputs → navigation → layout → data-display → resto.
 import React, {useRef, forwardRef, cloneElement, type ButtonHTMLAttributes, type HTMLAttributes, type ReactElement, type RefAttributes} from "react";
+import {molaDoToken, podeAnimar, useIconesQueTrocam, useLarguraComMola, useSegurar, TextoQueTroca} from "./vida-client.js";
 import {classesResponsivas, ehResponsivo, juntarToque, peleDoEixo, soOValor, valorBase, type Orientation, type Responsive} from "./pure.js";
 import {useResponsiveValue} from "./responsivo-runtime.js";
 import {Toolbar as BaseToolbar} from "@base-ui/react/toolbar";
@@ -116,7 +117,15 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>,Ref
   glow?:boolean;
   /** O fio (ADR-0086): em volta do botão de fundo suave (`soft` e de contorno), o tom a 30%, por dentro. É linha — a
    *  exceção nomeada à ADR-0072, só quando o app escolhe. Escreve `data-ring`, com a mesma regra do contêiner. */
-  ring?:boolean}
+  ring?:boolean;
+  /** SEGURAR PARA CONFIRMAR (o lote 124): o botão só age depois de segurado — mouse, dedo, Espaço ou Enter. Ele enche
+   *  enquanto a pessoa segura; soltar antes volta e balança. No fim, chama esta função (o clique, sozinho, não faz nada).
+   *  O texto depois de confirmar é do app: troque o `children` (e o `leadingIcon` para `check`, que se desenha). */
+  onHoldConfirm?:()=>void;
+  /** Quanto tempo segurar, em ms. Padrão: 1200. */
+  holdDuration?:number;
+  /** O estado confirmado, controlado: `false` esvazia o botão de novo. Sem ele, o botão confirma uma vez só. */
+  holdConfirmed?:boolean}
 /** O que o `Button share` compartilha (GAR-14). Os nomes são os do `navigator.share` da web. */
 export interface ButtonShareData{url?:string;title?:string;text?:string}
 // GAR-14 (0.28.0) · o compartilhar do `Button`, a contraparte React do `share` do `aurea.js` — a mesma
@@ -164,7 +173,7 @@ const NOME_DA_TECLA:Record<string,string>={ctrl:"Control",control:"Control","⌃
   shift:"Shift","⇧":"Shift",alt:"Alt",option:"Alt","⌥":"Alt",enter:"Enter","↵":"Enter",esc:"Escape",escape:"Escape"};
 const atalhoAnunciado=(kbd:string|readonly string[]|undefined)=>typeof kbd==="string"?(kbd||undefined)
   :kbd&&kbd.length>0?kbd.map(k=>NOME_DA_TECLA[k.toLowerCase()]??k).join("+"):undefined;
-export const Button=forwardRef<HTMLButtonElement,ButtonProps>(function Button({variant:variantPedida,appearance,tone,size:sizePedido,quiet,loading,leadingIcon,trailingIcon,className,children,disabled:disabledPedido,type="button",href,fullWidth,grow,target,rel,download,kbd,onPress,onClick:onClickPedido,onClickCapture,"aria-disabled":ariaDisabled,render,share,glow,ring,...props},ref){
+export const Button=forwardRef<HTMLButtonElement,ButtonProps>(function Button({variant:variantPedida,appearance,tone,size:sizePedido,quiet,loading,leadingIcon,trailingIcon,className,children,disabled:disabledPedido,type="button",href,fullWidth,grow,target,rel,download,kbd,onPress,onClick:onClickPedido,onClickCapture,"aria-disabled":ariaDisabled,render,share,glow,ring,onHoldConfirm,holdDuration=1200,holdConfirmed,...props},ref){
 const grupo=React.useContext(GrupoDeBotoesContext);
 const onClick=juntarToque(onPress,onClickPedido);
 // O `pressed` saiu do Button no 1.0-A (0.76.0): o botão que fica ligado é o `Toggle`, que guarda o estado.
@@ -190,7 +199,20 @@ const cls=cx("btn",buttonSkin(variant,appearance,tone),
 // da frente; e sem conteúdo (o `IconButton` ocupado) o invólucro vazio some, senão o `gap` dele
 // empurraria a rodinha para fora do centro. Fora do estado ocupado o HTML é o mesmo de antes.
 const temConteudo=children!=null&&children!==false;
-const inner=<>{loading?<span className="spinner"/>:leadingIcon&&<Icon name={leadingIcon}/>}{(temConteudo||!loading)&&<span>{children}</span>}{typeof kbd==="string"?(kbd&&<Kbd className="btn-kbd">{kbd}</Kbd>):kbd&&kbd.length>0&&<span className="btn-kbds">{kbd.map((k,i)=><Kbd key={i} className="btn-kbd">{k}</Kbd>)}</span>}{trailingIcon&&<Icon name={trailingIcon}/>}</>;
+// O BOTÃO QUE SE TRANSFORMA (o lote 124, ADR-0096): o texto de uma palavra só (string ou número) troca pelo
+// `TextoQueTroca` — só as letras que mudam sobem do borrão —, a largura acompanha com a mola suave e os ícones entram e
+// saem (`useIconesQueTrocam`). Em repouso o HTML é o de antes: o `TextoQueTroca` É o `<span>` do texto.
+const texto=typeof children==="string"||typeof children==="number"?String(children):null;
+const raiz=useRef<HTMLElement|null>(null);
+const juntarRef=React.useCallback((n:HTMLElement|null)=>{raiz.current=n;if(typeof ref==="function")ref(n as HTMLButtonElement);else if(ref)(ref as React.RefObject<HTMLElement|null>).current=n},[ref]);
+const chaveDaForma=`${texto??""}|${loading?1:0}|${String(leadingIcon??"")}|${String(trailingIcon??"")}`;
+useLarguraComMola(raiz,chaveDaForma,!fullWidth&&!grow);
+useIconesQueTrocam(raiz,chaveDaForma);
+// SEGURAR PARA CONFIRMAR (o lote 124): com `onHoldConfirm`, o clique não age — a ação só vem depois de segurar
+// `holdDuration` ms. O cheio é uma cópia do conteúdo, na cor cheia, recortada até onde o tempo chegou (`--hold`).
+const segurar=useSegurar(raiz,{ativo:!!onHoldConfirm&&!disabled&&!loading,duracao:holdDuration,aoConfirmar:onHoldConfirm,confirmado:holdConfirmed});
+const idDaDica=React.useId();
+const inner=<>{loading?<span className="spinner"/>:leadingIcon&&<Icon name={leadingIcon}/>}{(temConteudo||!loading)&&(texto!==null?<TextoQueTroca>{texto}</TextoQueTroca>:<span>{children}</span>)}{typeof kbd==="string"?(kbd&&<Kbd className="btn-kbd">{kbd}</Kbd>):kbd&&kbd.length>0&&<span className="btn-kbds">{kbd.map((k,i)=><Kbd key={i} className="btn-kbd">{k}</Kbd>)}</span>}{trailingIcon&&<Icon name={trailingIcon}/>}</>;
 // INERTE ≠ DESABILITADO, e a diferença é medida (M4, 13/08/2026): `disabled` tira o botão da
 // ordem de foco, então quem navega por teclado nunca alcança a explicação de POR QUE não dá — e
 // "não dá porque você não tem permissão" é justamente o caso em que a explicação é tudo. O
@@ -224,9 +246,15 @@ const eventos=(off||inerte)?{onClick:bloqueia,onClickCapture:bloqueia}:{onClick:
 // M-01: com `render`, o elemento de quem chama é o botão. Os atributos dele vêm por cima dos nossos
 // (como no `fundirRender`), a classe soma, o conteúdo é o do botão — e, desativado ou carregando,
 // o bloqueio vem POR ÚLTIMO: nenhum `onClick` do elemento passa.
-if(render){const dele=(render.props??{}) as Record<string,unknown>;return cloneElement(render as ReactElement<Record<string,unknown>>,{ref,...shared,...props,...dele,className:cx(cls,dele.className as string|undefined),...((off||inerte)?{"aria-disabled":true,onClick:bloqueia,onClickCapture:bloqueia}:{onClick:dele.onClick??onClick,onClickCapture:dele.onClickCapture??onClickCapture}),children:inner})}
-if(href!==undefined)return <a ref={ref as unknown as React.Ref<HTMLAnchorElement>} className={cls} target={target} rel={rel} download={download} {...shared} {...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>&RefAttributes<HTMLAnchorElement>)} {...(off?{"aria-disabled":true}:{href})} {...eventos}>{inner}</a>;
-return <button ref={ref} type={type} className={cls} disabled={off} aria-disabled={inerte||undefined} {...shared} {...marcaDoShare} {...(inerte?{onClick:bloqueia as unknown as React.MouseEventHandler<HTMLButtonElement>,onClickCapture:bloqueia as unknown as React.MouseEventHandler<HTMLButtonElement>}:{onClick:aoClicarNoShare,onClickCapture})} {...props}>{inner}</button>});
+if(render){const dele=(render.props??{}) as Record<string,unknown>;return cloneElement(render as ReactElement<Record<string,unknown>>,{ref:juntarRef,...shared,...props,...dele,className:cx(cls,dele.className as string|undefined),...((off||inerte)?{"aria-disabled":true,onClick:bloqueia,onClickCapture:bloqueia}:{onClick:dele.onClick??onClick,onClickCapture:dele.onClickCapture??onClickCapture}),children:inner})}
+if(href!==undefined)return <a ref={juntarRef as unknown as React.Ref<HTMLAnchorElement>} className={cls} target={target} rel={rel} download={download} {...shared} {...(props as React.AnchorHTMLAttributes<HTMLAnchorElement>&RefAttributes<HTMLAnchorElement>)} {...(off?{"aria-disabled":true}:{href})} {...eventos}>{inner}</a>;
+// A dica ("pressione e segure") fica FORA do botão: dentro, ela entraria no nome dele.
+if(onHoldConfirm)return <><button ref={juntarRef} type={type} className={cx(cls,"btn-hold")} disabled={off} aria-disabled={inerte||undefined}
+  aria-describedby={cx(idDaDica,props["aria-describedby"])} {...shared} {...props} {...(inerte?{}:segurar)}
+  onClick={(e)=>e.preventDefault()}>{inner}
+  <span className="btn-hold-fill" aria-hidden="true">{inner}</span></button>
+  <span id={idDaDica} className="sr-only">{s.holdToConfirm}</span></>;
+return <button ref={juntarRef} type={type} className={cls} disabled={off} aria-disabled={inerte||undefined} {...shared} {...marcaDoShare} {...(inerte?{onClick:bloqueia as unknown as React.MouseEventHandler<HTMLButtonElement>,onClickCapture:bloqueia as unknown as React.MouseEventHandler<HTMLButtonElement>}:{onClick:aoClicarNoShare,onClickCapture})} {...props}>{inner}</button>});
 
 // Toggle (Lote 1 do BUILDING.md). NÃO era o `pressed` do Button (que saiu no 1.0-A, 0.76.0): aquele só ANUNCIAVA o estado e
 // quem controla é o consumidor; este é o controle de dois estados de verdade — o Base UI
@@ -308,7 +336,8 @@ return <BaseToggle id={id} value={value} disabled={disabled} pressed={pressed} d
 
 // O ícone do `IconButton` aceita também o DESENHO do app (15/10/2026), como o `Icon` (MNT-02, 0.30.0) e o
 // `IconButton` do nativo (R-11): a marca de um serviço, um glifo que o Phosphor não tem.
-export interface IconButtonProps extends Omit<ButtonProps,"children">{label:string;icon:AureaIcon}
+// O segurar (o lote 124) é do `Button` de texto: o botão só de ícone, e quem herda dele, não o tem.
+export interface IconButtonProps extends Omit<ButtonProps,"children"|"onHoldConfirm"|"holdDuration"|"holdConfirmed">{label:string;icon:AureaIcon}
 // default ghost (não secondary): um ícone-ação solto — hambúrguer, tema, fechar — é sem
 // caixa por convenção (pedido do Victor: hambúrguer sem borda). Quem quer a caixa passa
 // variant. Alinha o React ao HTML dos docs, onde .btn-icon já é transparente.
@@ -321,7 +350,7 @@ export const IconButton=forwardRef<HTMLButtonElement,IconButtonProps>(function I
 // dela). O nome acessível vem sozinho ("Close"/"Fechar"), e quem fecha outra coisa diz o quê
 // (`label="Fechar aviso"`). No toque, a área continua de 44 (`--target-min`) sem o círculo crescer.
 // Fechado como o dela: sem cor, tamanho nem ícone de fora — `children` troca o X, como lá.
-export interface CloseButtonProps extends Omit<ButtonProps,"quiet"|"variant"|"appearance"|"tone"|"size"|"loading"|"leadingIcon"|"trailingIcon"|"href"|"target"|"rel"|"download"|"render"|"kbd"|"fullWidth"|"grow"|"share"|"glow"|"ring">{
+export interface CloseButtonProps extends Omit<ButtonProps,"onHoldConfirm"|"holdDuration"|"holdConfirmed"|"quiet"|"variant"|"appearance"|"tone"|"size"|"loading"|"leadingIcon"|"trailingIcon"|"href"|"target"|"rel"|"download"|"render"|"kbd"|"fullWidth"|"grow"|"share"|"glow"|"ring">{
   /** O nome que o leitor de tela anuncia. Padrão: a frase `close` ("Close"/"Fechar"). */
   label?:string}
 export const CloseButton=forwardRef<HTMLButtonElement,CloseButtonProps>(function CloseButton({label,className,children,...props},ref){
@@ -338,9 +367,56 @@ export const CloseButton=forwardRef<HTMLButtonElement,CloseButtonProps>(function
 export interface ThemeToggleProps extends Omit<IconButtonProps,"quiet"|"icon"|"label"|"onClick"|"onPress"|"variant"|"appearance"|"tone"|"href"|"target"|"rel"|"download"|"render"|"kbd"|"loading"|"leadingIcon"|"trailingIcon"|"fullWidth"|"share"|"glow"|"ring">{
   /** `"light-dark"` (o padrão): o botão que alterna. `"light-dark-system"` (15/10/2026): a chave de três posições do
    *  topo da referência — claro, escuro e sistema (seguir o do computador, e mudar junto). */
-  mode?:"light-dark"|"light-dark-system"}
-export const ThemeToggle=forwardRef<HTMLButtonElement,ThemeToggleProps>(function ThemeToggle({className,mode="light-dark",...props},ref){
+  mode?:"light-dark"|"light-dark-system";
+  /** A TROCA QUE ATRAVESSA A TELA (o lote 124): `"reveal"` (o padrão) — o tema novo nasce do botão e se abre em círculo
+   *  pela página inteira; `"eclipse"` — ele atravessa a tela da esquerda para a direita, como a lua passando na frente do
+   *  sol; `"none"` — troca de uma vez, como antes. Usa a transição de página do navegador; onde ela não existe, ou com
+   *  menos movimento, a troca é de uma vez. Só no botão que alterna. */
+  transition?:"reveal"|"eclipse"|"none"}
+// O tema novo atravessa a tela pela TRANSIÇÃO DE PÁGINA do navegador (`document.startViewTransition`, Baseline desde
+// 10/2025: Chrome 111, Safari 18, Firefox 144). O navegador fotografa a página velha, a troca acontece por baixo, e a
+// página nova aparece recortada por um círculo que cresce. A troca do tema é do provedor (ou do `<html>`), e a foto nova
+// espera o `data-theme` mudar — ou 150 ms, se ele já estava certo.
+type ComTransicao=Document&{startViewTransition?:(cb:()=>Promise<void>|void)=>{ready:Promise<void>;finished:Promise<void>}};
+function trocarTemaAtravessando(botao:HTMLElement,modo:"reveal"|"eclipse",trocar:()=>void){
+  const doc=document as ComTransicao,html=document.documentElement;
+  const mola=molaDoToken(html,"smooth");
+  if(!doc.startViewTransition||reduzMovimentoDaPagina()||!mola){trocar();return}
+  const r=botao.getBoundingClientRect(),W=innerWidth,H=innerHeight,cx0=r.left+r.width/2,cy0=r.top+r.height/2;
+  html.setAttribute("data-aurea-theme-transition","");
+  const vt=doc.startViewTransition(()=>new Promise<void>(pronto=>{
+    const obs=new MutationObserver(()=>{obs.disconnect();pronto()});
+    obs.observe(html,{attributes:true,attributeFilter:["data-theme"]});
+    trocar();setTimeout(()=>{obs.disconnect();pronto()},150);
+  }));
+  // a revelação dura o dobro da mola suave até o círculo cobrir a tela; o eclipse, um pouco mais (ele anda mais)
+  const tempo={duration:mola.duration*1.1,easing:mola.easing};
+  vt.ready.then(()=>{
+    if(modo==="eclipse"){
+      const R=Math.hypot(W,H);
+      html.animate({clipPath:[`circle(${R}px at ${-R}px ${H/2}px)`,`circle(${R}px at ${W/2}px ${H/2}px)`]},{...tempo,duration:tempo.duration*1.25,pseudoElement:"::view-transition-new(root)"});
+      html.animate({filter:["brightness(1)","brightness(.55)"]},{...tempo,duration:tempo.duration*1.25,pseudoElement:"::view-transition-old(root)"});
+    }else{
+      const raio=Math.hypot(Math.max(cx0,W-cx0),Math.max(cy0,H-cy0));
+      html.animate({clipPath:[`circle(0px at ${cx0}px ${cy0}px)`,`circle(${raio}px at ${cx0}px ${cy0}px)`]},{...tempo,pseudoElement:"::view-transition-new(root)"});
+    }
+  },()=>{});
+  vt.finished.then(()=>html.removeAttribute("data-aurea-theme-transition"),()=>html.removeAttribute("data-aurea-theme-transition"));
+}
+const reduzMovimentoDaPagina=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const ThemeToggle=forwardRef<HTMLButtonElement,ThemeToggleProps>(function ThemeToggle({className,mode="light-dark",transition="reveal",...props},ref){
   const {theme,preference,toggleTheme,setTheme}=useAureaTheme();const s=useAureaStrings();const escuro=theme==="dark";
+  // O SOL E A LUA TROCAM GIRANDO (o lote 124): o ícone novo entra de um quarto de volta, pequeno e borrado, com a mola
+  // firme. A primeira pintura não gira (o tema que chega ao abrir a página não é uma troca).
+  const icone=useRef<HTMLButtonElement|null>(null);const temaDeAntes=useRef(theme);
+  const juntarRef=React.useCallback((n:HTMLButtonElement|null)=>{icone.current=n;if(typeof ref==="function")ref(n);else if(ref)ref.current=n},[ref]);
+  React.useLayoutEffect(()=>{
+    const antes=temaDeAntes.current;temaDeAntes.current=theme;
+    const el=icone.current?.querySelector("svg");
+    if(antes===undefined||antes===theme||!el||!podeAnimar(icone.current))return;
+    const mola=molaDoToken(el,"firm");if(!mola)return;
+    el.animate([{transform:"rotate(-90deg) scale(.5)",filter:"blur(4px)",opacity:0},{transform:"none",filter:"blur(0)",opacity:1}],mola);
+  },[theme]);
   const nome=React.useId();
   // A CHAVE DE TRÊS POSIÇÕES (15/10/2026, o Victor: "A, B, C, pode"): a do topo da referência, medida nela — a
   // cápsula de 34 com as três opções de 26 e o glifo de 16. São botões de opção NATIVOS, como as amostras do
@@ -358,8 +434,10 @@ export const ThemeToggle=forwardRef<HTMLButtonElement,ThemeToggleProps>(function
   // O corpo do `IconButton`, escrito aqui só para o glifo sair na forma CHEIA (ADR-0053: a lua e o
   // sol cheios, como os do conjunto de ícones anterior, aprovados pela imagem em 25/09/2026). O `IconButton` público não
   // tem peso de ícone.
-  return <Button ref={ref} variant="ghost" className={cx("btn-icon",escuro?"theme-toggle-sun":"theme-toggle-moon",className)}
-    aria-label={escuro?s.themeToLight:s.themeToDark} onClick={toggleTheme} {...props}><Icon name={escuro?"sun":"moon"} weight="fill"/></Button>});
+  return <Button ref={juntarRef} variant="ghost" className={cx("btn-icon",escuro?"theme-toggle-sun":"theme-toggle-moon",className)}
+    aria-label={escuro?s.themeToLight:s.themeToDark}
+    onClick={(e)=>{if(transition==="none")toggleTheme();else trocarTemaAtravessando(e.currentTarget,transition,toggleTheme)}} {...props}>
+    <Icon name={escuro?"sun":"moon"} weight="fill"/></Button>});
 // ButtonGroup: agrupamento semântico. Sem roving tabindex — cada botão continua tabulável (use Toolbar para roving).
 // `orientation` (G-AXIS-01) muda só o EIXO do layout, não a semântica: `role="group"` não tem
 // noção de direção, e por isso — ao contrário do `Toolbar` e do `ToggleGroup`, que navegam por
@@ -403,7 +481,7 @@ export function ToolbarGroup({label,className,...props}:HTMLAttributes<HTMLDivEl
 export function ToolbarSeparator({className,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>){return <BaseToolbar.Separator className={cx("toolbar-sep",className)} {...props}/>}
 // Sem `share` (GAR-14): o caminho pelo motor da barra não foi provado — entra quando for medido.
 // Interface com nome (e não o `Omit` solto no tipo): é o que o gerador da superfície da API lê.
-export interface ToolbarButtonProps extends Omit<ButtonProps,"share">{
+export interface ToolbarButtonProps extends Omit<ButtonProps,"share"|"onHoldConfirm"|"holdDuration"|"holdConfirmed">{
   /** Ligado ou desligado, anunciado como `aria-pressed`: o botão de uma barra de formatação (negrito, itálico). Era o
    *  `pressed` do `Button`, que saiu no 1.0-A (0.76.0); aqui ele continua, igual. */
   pressed?:boolean;

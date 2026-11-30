@@ -12,16 +12,30 @@ import {dirname, join} from "node:path";
 import {num, serialize} from "./token-value.mjs";
 import {corta, gama, linearSrgbParaHex, oklchParaLinearSrgb} from "./cor-oklch.mjs";
 import {temaImplicito} from "./tema-implicito.mjs";
+import {curvaLinear, duracao, fisica} from "./mola.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const SRC = join(root, "packages/tokens/src/aurea.tokens.json");
 const OUT = join(root, "packages/tokens/dist/aurea.tokens.css");
 
+// A MOLA (o lote 124, o 1.0-G): o token é a `duration` até ela parar, com a física no `$extensions`. No CSS ele sai como
+// a DURAÇÃO E A CURVA juntas (`753ms linear(…)`), que é o que a `transition` e a `animation` aceitam depois da
+// propriedade: `transition: transform var(--spring-smooth)`. O tempo escrito no `$value` tem de ser o que a física dá —
+// se alguém mudar um e esquecer o outro, a montagem para aqui.
+function valorCss(name, tok) {
+  const mola = fisica(tok);
+  if (!mola) return serialize(tok.$type, tok.$value);
+  const ms = duracao(mola);
+  if (tok.$type !== "duration" || tok.$value.unit !== "ms" || tok.$value.value !== ms)
+    throw new Error(`mola "${name}": o $value diz ${JSON.stringify(tok.$value)}, a física dá ${ms}ms — acerte o $value`);
+  return `${ms}ms ${curvaLinear(mola)}`;
+}
+
 function emitGroup(selector, group) {
   let out = `${selector}{\n`;
   for (const [name, tok] of Object.entries(group)) {
     if (name.startsWith("$")) continue;
-    out += `  --${name}:${serialize(tok.$type, tok.$value)};\n`;
+    out += `  --${name}:${valorCss(name, tok)};\n`;
   }
   return out + "}\n";
 }
@@ -222,6 +236,10 @@ function grupoNativo(grupo, base, {tolerante = false, extras = {}} = {}) {
 }
 
 const j = o => JSON.stringify(o, null, 2).replace(/\n/g, "\n");
+// AS MOLAS no nativo: a física de cada uma, pelo nome em camelCase do token (`springSmooth`). O tempo até parar continua no
+// `base`, como toda duração (`t.size.springSmooth`); a física sai à parte, porque não é número de `StyleSheet`.
+const molas = Object.fromEntries(Object.entries(dtcg.base).filter(([, tok]) => fisica(tok))
+  .map(([nome, tok]) => [camel(nome), {mass: 1, ...fisica(tok)}]));
 const b = grupoNativo(dtcg.base, dtcg.base, {tolerante: true});
 // Os adiados do `base` entram em CADA tema, resolvidos contra ele — ver DEPENDE_DE_TEMA.
 const adiados = Object.fromEntries(b.adiados.map(n => [n, dtcg.base[n]]));
@@ -280,6 +298,7 @@ export const themes = ${j(temas)};
 export const themeShadowLayers = ${j(sombrasDosTemas)};
 export const densities = ${j(dens)};
 export const brands = ${j(marcas)};
+export const springs = ${j(molas)};
 `;
 writeFileSync(P3_OUT, js);
 writeFileSync(P3_OUT.replace(/\.js$/, ".d.ts"),
@@ -296,6 +315,23 @@ export declare const themeShadowLayers: Record<"dark" | "light", Record<string, 
 export declare const densities: Record<"compact" | "comfortable" | "spacious", Record<string, number>>;
 export type AureaBrandName = ${Object.keys(marcas).map((n) => JSON.stringify(n)).join(" | ")};
 export declare const brands: Record<AureaBrandName, Record<"dark" | "light", Record<string, AureaColor>>>;
+export type AureaSpring = {stiffness: number; damping: number; mass: number};
+export declare const springs: Record<string, AureaSpring>;
+`);
+// A WEB LÊ A FÍSICA DAS MOLAS DAQUI (o lote 124). O CSS só guarda a curva (`linear()`), e a curva não sabe continuar
+// de onde a pessoa soltou: o trilho elástico do `Slider` volta com a velocidade da mão, e isso pede a física. O
+// `@aurea-uds/react` não depende do pacote de tokens, então a física entra nele como arquivo GERADO, com a curva junto
+// (para o `animate()` da web, que aceita a mesma `linear()`).
+const MOLAS_WEB = join(root, "packages/react/src/molas.ts");
+const molasWeb = Object.fromEntries(Object.entries(dtcg.base).filter(([, tok]) => fisica(tok)).map(([nome, tok]) => {
+  const f = {mass: 1, ...fisica(tok)};
+  return [camel(nome.replace(/^spring-/, "")), {...f, duration: duracao(f), easing: curvaLinear(f)}];
+}));
+writeFileSync(MOLAS_WEB, `// GERADO por scripts/build-tokens.mjs, de aurea.tokens.json. NÃO EDITAR À MÃO.
+// As molas da Aurea (o lote 124): a física (rigidez, amortecimento, massa), o tempo até parar, em ms, e a curva \`linear()\`
+// do CSS com a forma dela. Os mesmos números do \`--spring-*\` da folha e do \`t.spring\` do nativo.
+export const MOLAS = ${JSON.stringify(molasWeb, null, 2)} as const;
+export type NomeDaMola = keyof typeof MOLAS;
 `);
 console.log("build-tokens: wrote", P3_OUT.replace(root + "\\", "").replace(root + "/", ""),
   `(${Object.keys(b.fora).length} base, ${Object.keys(b.tracking).length} tracking, ${Object.keys(b.breakpoints).length} breakpoints)`);

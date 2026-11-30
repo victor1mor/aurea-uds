@@ -14,6 +14,7 @@ import {Slider as BaseSlider} from "@base-ui/react/slider";
 import {RadioGroup as BaseRadioGroup} from "@base-ui/react/radio-group";
 import {Radio as BaseRadio} from "@base-ui/react/radio";
 import {useDirection} from "@base-ui/react/direction-provider";
+import {useSliderElastico} from "./vida-client.js";
 import {cx, useAureaStrings, usePortalContainer, useReorder, useDeslize, controlesRotulaveis, controlesQueRecebemOErro} from "./internal.js";
 import {COLOR_CHANNELS, areaBackground, channelRange, colorName, corToHex, formatChannel, getChannel, hsbToRgb, parseColor, pureHue, setChannel, spaceOf, trackBackground, type ColorChannel, type ColorSpace, type Cor} from "./color.js";
 import {Popover as BasePopover} from "@base-ui/react/popover";
@@ -830,6 +831,10 @@ export interface SliderProps<V extends number|readonly number[]=number|readonly 
   format?:Intl.NumberFormatOptions;locale?:string;
   /** Com dois valores, o nome de cada alça, na ordem ("Mínimo", "Máximo"). */
   thumbLabels?:readonly string[];
+  /** O SLIDER ELÁSTICO (o lote 124): puxar além da ponta estica o trilho como borracha, e ele volta com a força da mão;
+   *  a alça incha na mão; a etiqueta do valor sobe sobre a alça e balança com a velocidade. Um valor só, deitado. Com
+   *  menos movimento, nada estica nem balança. */
+  elastic?:boolean;
   channel?:undefined}
 /** A TRILHA DE COR (0.32.0, ADR-0069), variação deste mesmo Slider: com `channel`, ele anda num canal da cor — e o
  *  valor passa a ser a COR (hex), como na referência, para várias trilhas repartirem a mesma. */
@@ -851,7 +856,7 @@ function SliderDeCor({value,defaultValue,onValueChange,onValueCommitted,...resto
   const [cor,mudar]=useCor(value,defaultValue,onValueChange,onValueCommitted);
   return <TrilhaDeCor {...resto} cor={cor} onCor={mudar}/>;
 }
-function SliderDeNumero<V extends number|readonly number[]>({label,labelHidden,value,defaultValue,onValueChange,onValueCommitted,min,max,step,largeStep,orientation="horizontal",disabled,name,format,locale,showValue=true,thumbLabels,className,id}:SliderProps<V>){
+function SliderDeNumero<V extends number|readonly number[]>({label,labelHidden,value,defaultValue,onValueChange,onValueCommitted,min,max,step,largeStep,orientation="horizontal",disabled,name,format,locale,showValue=true,thumbLabels,elastic,className,id}:SliderProps<V>){
   // Quantas alças: tantas quantos valores houver (a faixa é uma lista).
   const atual=value??defaultValue;
   const alcas=Array.isArray(atual)?atual.length:1;
@@ -861,10 +866,13 @@ function SliderDeNumero<V extends number|readonly number[]>({label,labelHidden,v
   // rótulo é um `<div>` nosso, com id, que nomeia o grupo e cada alça — o nome já vem no HTML. E o desligado vai também para o grupo (`aria-disabled`): o motor só marca o `<input>`, e a
   // letra esmaecida do rótulo e do valor era lida como texto de contraste baixo, e não como peça desligada.
   const idDoRotulo=React.useId();
-  return <BaseSlider.Root id={id} name={name} aria-labelledby={idDoRotulo} aria-disabled={disabled||undefined} value={value as number|readonly number[]|undefined} defaultValue={defaultValue as number|readonly number[]|undefined}
+  const elastico=!!elastic&&alcas===1&&orientation==="horizontal"&&!disabled;
+  const raiz=React.useRef<HTMLDivElement|null>(null);
+  useSliderElastico(raiz,elastico);
+  return <BaseSlider.Root ref={raiz} id={id} name={name} aria-labelledby={idDoRotulo} aria-disabled={disabled||undefined} value={value as number|readonly number[]|undefined} defaultValue={defaultValue as number|readonly number[]|undefined}
     onValueChange={onValueChange?(v:unknown)=>onValueChange(v as V):undefined} onValueCommitted={onValueCommitted?(v:unknown)=>onValueCommitted(v as V):undefined}
     min={min} max={max} step={step} largeStep={largeStep} orientation={orientation} disabled={disabled} format={format} locale={locale}
-    className={cx("slider",className)}>
+    className={cx("slider",elastico&&"slider-elastic",className)}>
     <div id={idDoRotulo} className={labelHidden?"sr-only":"slider-label"}>{label}</div>
     {showValue&&<BaseSlider.Value className="slider-output"/>}
     <BaseSlider.Control className="slider-control">
@@ -872,6 +880,7 @@ function SliderDeNumero<V extends number|readonly number[]>({label,labelHidden,v
         <BaseSlider.Indicator className="slider-fill"/>
         {Array.from({length:alcas},(_,i)=><BaseSlider.Thumb key={i} index={i} className="slider-thumb" getAriaLabel={thumbLabels?()=>thumbLabels[i]??"":undefined} aria-labelledby={thumbLabels?undefined:idDoRotulo}/>)}
       </BaseSlider.Track>
+      {elastico&&<BaseSlider.Value className="slider-tag" aria-hidden="true"/>}
     </BaseSlider.Control>
   </BaseSlider.Root>;
 }

@@ -133,6 +133,10 @@ export const base = {
     0.2,
     1
   ],
+  "springSmooth": 753,
+  "springRoll": 932,
+  "springFirm": 350,
+  "springElastic": 987,
   "zBase": 0,
   "zSticky": 20,
   "zDropdown": 40,
@@ -4478,5 +4482,27 @@ export const brands = {
         "oklch": null
       }
     }
+  }
+};
+export const springs = {
+  "springSmooth": {
+    "mass": 1,
+    "stiffness": 300,
+    "damping": 35
+  },
+  "springRoll": {
+    "mass": 1,
+    "stiffness": 170,
+    "damping": 26
+  },
+  "springFirm": {
+    "mass": 1,
+    "stiffness": 900,
+    "damping": 48
+  },
+  "springElastic": {
+    "mass": 1,
+    "stiffness": 420,
+    "damping": 16
   }
 };

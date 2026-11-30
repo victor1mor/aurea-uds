@@ -19,9 +19,11 @@
 //   `appearance:"nav"` — é a pele do item de navegação, e quem a consome é o `BottomNav`/`NavList`
 //                 do Lote 3. Aparência sem consumidor é a ADR-0034 ("ter a variante não é usar").
 import * as React from "react";
-import {AccessibilityInfo, Platform, Pressable, Share, View, type GestureResponderEvent, type PressableProps} from "react-native";
+import {AccessibilityInfo, Animated, Platform, Pressable, Share, View, type GestureResponderEvent, type LayoutChangeEvent, type PressableProps} from "react-native";
 import {aroDoEstilo, brilhoDoBotao, canto, comOpacidade, criarFolha, fioDoAcabamento, misturaOpaca, preenchimento, REACAO_AO_TOQUE, estadoAcessivel} from "./estilos.js";
 import {AnelQueGira} from "./giro.js";
+import {driverNativo, useReduceMotion} from "./movimento.js";
+import {TextoQueTroca, useLarguraQueAcompanha, useSegurar} from "./vida.js";
 import {Icon, type AureaIconRegistry, type AureaIcon, type IconWeight} from "./icon.js";
 import {Text} from "./text.js";
 import {AvisosContext, useAltoContraste, useAureaStrings, useAureaTheme, useAureaTokens, useSobreAMarca, type SobreAMarcaValor} from "./theme.js";
@@ -226,6 +228,13 @@ export interface ButtonProps extends Omit<PressableProps, "children" | "style"> 
   loading?: boolean;
   /** Estado de alternância, anunciado ao leitor de tela como `checked`. */
   pressed?: boolean;
+  /** SEGURAR PARA CONFIRMAR (o lote 124), o mesmo da web: o botão só age depois de segurado. Ele enche enquanto o dedo
+   *  segura; soltar antes volta e balança; no fim, chama esta função (o toque, sozinho, não faz nada) e vibra. */
+  onHoldConfirm?: () => void;
+  /** Quanto tempo segurar, em ms. Padrão: 1200. */
+  holdDuration?: number;
+  /** O estado confirmado, controlado: `false` esvazia o botão de novo. Sem ele, o botão confirma uma vez só. */
+  holdConfirmed?: boolean;
   /**
    * GAR-14 (0.28.0): o botão COMPARTILHA — os mesmos nomes da web. No aparelho, abre o compartilhar do
    * sistema (`Share` do React Native); o link vai DENTRO da mensagem no Android, que descarta o `url`.
@@ -334,7 +343,8 @@ function acabamentoDoBotao(t: AureaTokens, glow: boolean | undefined, ring: bool
 function CorpoDoBotao({
   children, appearance: aparenciaPedida, tone: tomPedido, size = "md",
   leadingIcon, trailingIcon, leading, trailing, icons, fullWidth = false, pressed,
-  disabled: desativadoPedido, loading = false, accessibilityLabel, semRecuo = false, share, glow, ring, onPress, ...rest
+  disabled: desativadoPedido, loading = false, accessibilityLabel, semRecuo = false, share, glow, ring, onPress,
+  onHoldConfirm, holdDuration = 1200, holdConfirmed, ...rest
 }: ButtonProps & {semRecuo?: boolean}) {
   // Ocupado trava o toque como desativado, igual à web (`off = disabled || loading`), e o leitor ouve os dois.
   const disabled = !!desativadoPedido || loading;
@@ -376,10 +386,46 @@ function CorpoDoBotao({
   const alto = useAltoContraste();
   const {acabamento, marcaDoAcabamento} = acabamentoDoBotao(t, glow, ring, appearance, tone, disabled, corDoTexto, alto && !semRecuo);
 
+  // O BOTÃO QUE SE TRANSFORMA (o lote 124, ADR-0096): o texto troca pelo `TextoQueTroca` (só as letras que mudam sobem)
+  // e a largura acompanha com a mola suave (`useLarguraQueAcompanha`). O conteúdo é uma função da cor, porque o cheio do
+  // "segurar" desenha o mesmo conteúdo em outra cor.
+  const textoDoBotao = (cor: string, letra: React.ReactNode) =>
+    <Text size={FONTE[size]} weight={500} leading="normal" style={{color: cor}}>{letra}</Text>;
+  const linha = (cor: string, vivo: boolean) => <>
+    {/* Ocupado, a rodinha toma o lugar do que vem na frente (o ícone, ou o desenho do app) — troca, não acrescenta,
+        como a web. Ela é decorativa: quem diz "ocupado" é o botão. */}
+    {loading
+      ? <AnelQueGira lado={LADO_DO_ICONE[ICONE[size]](t)} cor={cor}
+          acessibilidade={{accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants"}} />
+      : <>
+        {leading ?? null}
+        {leadingIcon ? <Icon name={leadingIcon} size={ICONE[size]} color={cor} icons={icons} /> : null}
+      </>}
+    {typeof children === "string"
+      // E1 (25/09/2026): entrelinha NORMAL (1,5), como o rótulo do botão da referência. A Inter pede 1,21, a Sora 1,26 e
+      // a IBM Plex Mono 1,3 (medido na `hhea`, 22/10/2026) — todas cabem nesta linha; no Android o RN corta o que passa
+      // da linha, e a perna do g, do p e do ç sumia.
+      ? (vivo ? <TextoQueTroca render={(x) => textoDoBotao(cor, x)}>{children}</TextoQueTroca> : textoDoBotao(cor, children))
+      : children}
+    {trailingIcon ? <Icon name={trailingIcon} size={ICONE[size]} color={cor} icons={icons} /> : null}
+    {trailing ?? null}
+  </>;
+  const chaveDaForma = `${typeof children === "string" ? children : ""}|${loading ? 1 : 0}|${String(leadingIcon ?? "")}|${String(trailingIcon ?? "")}`;
+  const largura = useLarguraQueAcompanha(chaveDaForma, !fullWidth && !semRecuo, linha(corDoTexto, false));
+  const [larguraDaCaixa, setLarguraDaCaixa] = React.useState(0);
+  // SEGURAR PARA CONFIRMAR: o cheio é uma cópia do conteúdo, na cor cheia do tom (o vermelho, no perigo; o principal,
+  // fora dele), com a largura do tempo que passou.
+  const segurar = useSegurar({ativo: !!onHoldConfirm && !disabled, duracao: holdDuration, aoConfirmar: onHoldConfirm, confirmado: holdConfirmed});
+  const CaixaDoBotao = (segurar ? Animated.View : View) as typeof View;
+  const corDoCheio = tone === "danger" ? {fundo: t.color.destructive, texto: t.color.destructiveForeground} : {fundo: t.color.primary, texto: t.color.primaryForeground};
+
   return (
     <Pressable
       disabled={disabled}
-      onPress={aoTocar}
+      onPress={segurar ? undefined : aoTocar}
+      onPressIn={segurar?.onPressIn}
+      onPressOut={segurar?.onPressOut}
+      delayLongPress={segurar ? holdDuration * 4 : undefined}
       accessibilityRole="button"
       accessibilityLabel={accessibilityLabel}
       {...estadoAcessivel({disabled: !!disabled, pressed, ...(loading ? {busy: true} : null)})}
@@ -388,32 +434,31 @@ function CorpoDoBotao({
         tocando && s.pressionado, disabled && s.inerte,
       ]}
       {...rest}>
-      <View style={[s.caixa, caixa, acabamento]} {...marcaDoAcabamento}>
-        {/* Ocupado, a rodinha toma o lugar do que vem na frente (o ícone, ou o desenho do app) — troca, não acrescenta,
-            como a web. Ela é decorativa: quem diz "ocupado" é o botão. */}
-        {loading
-          ? <AnelQueGira lado={LADO_DO_ICONE[ICONE[size]](t)} cor={corDoTexto}
-              acessibilidade={{accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants"}} />
-          : <>
-            {leading ?? null}
-            {leadingIcon ? <Icon name={leadingIcon} size={ICONE[size]} color={corDoTexto} icons={icons} /> : null}
-          </>}
-        {typeof children === "string"
-          // E1 (25/09/2026): entrelinha NORMAL (1,5), como o rótulo do botão da referência
-          // (a folha do botão dela usa a entrelinha de cada degrau da escala). Era `none` (1,0), e a letra
-          // precisa de 1,3 em para caber inteira — a IBM Plex subia 1,025 e descia 0,275; a
-          // Atkinson Hyperlegible (ADR-0053) sobe 0,984 e desce 0,316, o mesmo 1,3 (medido na
-          // tabela `hhea` dos dois arquivos, 01/10/2026). Desde a ADR-0077 (0.40.1): a Inter pede 1,21 (sobe
-          // 0,969, desce 0,241), a Sora 1,26 e a IBM Plex Mono os mesmos 1,3 (medido na `hhea`, 22/10/2026) —
-          // todas cabem nesta linha. No Android o RN
-          // corta o que passa da linha, e a perna do g, do p e do ç sumia. Cabe em todo tamanho e
-          // densidade (conta da 0.32.0): `xs`/`sm` têm linha de 21 e o menor botão mede 28 (`xs`
-          // no compacto); o `md` tem linha de 24 e mede 44 ou mais; `lg`/`xl`, 27 e 52 ou mais.
-          ? <Text size={FONTE[size]} weight={500} leading="normal" style={{color: corDoTexto}}>{children}</Text>
-          : children}
-        {trailingIcon ? <Icon name={trailingIcon} size={ICONE[size]} color={corDoTexto} icons={icons} /> : null}
-        {trailing ?? null}
-      </View>
+      {/* A caixa é a `View` de sempre; só o botão de segurar, que balança, usa a caixa animada. */}
+      <CaixaDoBotao
+        onLayout={(e: LayoutChangeEvent) => { largura.aoMedir(e); setLarguraDaCaixa(e.nativeEvent.layout.width); }}
+        style={[s.caixa, caixa, acabamento, largura.estilo, segurar && {overflow: "hidden", transform: [{translateX: segurar.balanco}]}]}
+        {...marcaDoAcabamento}>
+        {linha(corDoTexto, true)}
+        {segurar
+          // A janela do cheio tem a largura do botão e CORRE da esquerda (−largura) até o lugar (0); o conteúdo dentro
+          // dela anda ao contrário, e por isso fica parado na tela. Só `transform`: anda no motor do aparelho.
+          ? <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+              style={{position: "absolute", left: 0, top: 0, bottom: 0, width: larguraDaCaixa, overflow: "hidden", backgroundColor: corDoCheio.fundo,
+                transform: [{translateX: segurar.progresso.interpolate({inputRange: [0, 1], outputRange: [-larguraDaCaixa, 0]})}]}}>
+              <Animated.View style={[s.caixa, caixa, {width: larguraDaCaixa, backgroundColor: "transparent",
+                transform: [{translateX: segurar.progresso.interpolate({inputRange: [0, 1], outputRange: [larguraDaCaixa, 0]})}]}]}>
+                {linha(corDoCheio.texto, false)}
+              </Animated.View>
+            </Animated.View>
+          : null}
+        {largura.copia
+          ? <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+              style={{position: "absolute", left: 0, top: 0, width: 10000, opacity: 0, flexDirection: "row"}}>
+              <View onLayout={largura.aoMedirCopia} style={[s.caixa, caixa, {alignSelf: "flex-start"}]}>{largura.copia}</View>
+            </View>
+          : null}
+      </CaixaDoBotao>
     </Pressable>
   );
 }
@@ -477,8 +522,8 @@ export function folgaDoToque(t: AureaTokens, size: AureaButtonSize = "md"): numb
  *  `IconButton` público não tem cor solta, e dentro do cartão da marca ela não vale (a tinta vence). */
 function BotaoDeIcone({
   name, label, appearance = "ghost", tone = "neutral", size = "md",
-  icons, pressed, disabled, corDoIcone, pesoDoIcone, share, glow, ring, onPress, ...comSobras
-}: IconButtonBase & {name: AureaIcon; corDoIcone?: string; pesoDoIcone?: IconWeight}) {
+  icons, pressed, disabled, corDoIcone, pesoDoIcone, giroDoIcone, share, glow, ring, onPress, ...comSobras
+}: IconButtonBase & {name: AureaIcon; corDoIcone?: string; pesoDoIcone?: IconWeight; giroDoIcone?: boolean}) {
   // Quem chama de JavaScript, sem o tipo, ainda pode mandar `leading`/`trailing`: elas não descem ao `Pressable`.
   const {leading: _antes, trailing: _depois, ...rest} = comSobras as typeof comSobras & {leading?: unknown; trailing?: unknown};
   const t = useAureaTokens();
@@ -492,6 +537,19 @@ function BotaoDeIcone({
   const corDaLetraDoIcone = corDoIcone && !marca ? corDoIcone : appearance === "solid" ? cor.texto : corDaLetra(t, tone, appearance, marca, cor.sobre);
   const alto = useAltoContraste();
   const {acabamento, marcaDoAcabamento} = acabamentoDoBotao(t, glow, ring, appearance, tone, disabled, corDaLetraDoIcone, alto);
+  // O SOL E A LUA TROCAM GIRANDO (o lote 124, só o `ThemeToggle`): o glifo novo entra de um quarto de volta, pequeno, com
+  // a mola firme. O primeiro desenho não gira, e quem pediu menos movimento vê a troca de uma vez.
+  const reduzir = useReduceMotion();
+  const giro = React.useRef(new Animated.Value(1)).current;
+  const nomeDeAntes = React.useRef(name);
+  React.useEffect(() => {
+    const antes = nomeDeAntes.current; nomeDeAntes.current = name;
+    if (!giroDoIcone || antes === name || reduzir !== false) return;
+    giro.setValue(0);
+    const a = Animated.spring(giro, {toValue: 1, ...t.spring.springFirm, useNativeDriver: driverNativo()});
+    a.start();
+    return () => a.stop();
+  }, [name, giroDoIcone, reduzir, giro, t.spring.springFirm]);
 
   const caixa = React.useMemo(() => ({
     height: lado, width: lado, paddingHorizontal: 0,
@@ -519,8 +577,12 @@ function BotaoDeIcone({
       ]}
       {...rest}>
       <View style={[s.caixa, caixa, acabamento]} {...marcaDoAcabamento}>
-        <Icon name={name} size={ICONE[size]} icons={icons} weight={pesoDoIcone}
-              color={corDaLetraDoIcone} />
+        <Animated.View style={giroDoIcone ? {opacity: giro, transform: [
+          {rotate: giro.interpolate({inputRange: [0, 1], outputRange: ["-90deg", "0deg"]})},
+          {scale: giro.interpolate({inputRange: [0, 1], outputRange: [0.5, 1]})}]} : null}>
+          <Icon name={name} size={ICONE[size]} icons={icons} weight={pesoDoIcone}
+                color={corDaLetraDoIcone} />
+        </Animated.View>
       </View>
     </Pressable>
   );
@@ -541,7 +603,7 @@ export function ThemeToggle(props: ThemeToggleProps) {
   return (
     <BotaoDeIcone {...props} name={escuro ? "sun" : "moon"}
       label={escuro ? s.themeToLight : s.themeToDark}
-      corDoIcone={escuro ? t.color.primary : t.color.foreground} pesoDoIcone="fill"
+      corDoIcone={escuro ? t.color.primary : t.color.foreground} pesoDoIcone="fill" giroDoIcone
       onPress={toggleTheme} />
   );
 }

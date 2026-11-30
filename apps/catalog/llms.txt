@@ -45,7 +45,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [BlockEditor](https://aureauds.dev/blockeditor.md): The frame around content blocks — order, handle, removal, and the slot where your own editor goes. Aurea does not own the rich text.
 - [BottomNav](https://aureauds.dev/bottomnav.md): Floating bar pinned to the bottom that holds an application's top-level navigation.
 - [Breadcrumb](https://aureauds.dev/breadcrumb.md): Trail showing the current location in a hierarchy.
-- [Button](https://aureauds.dev/button.md): Trigger for an action or navigation. The primary interactive control.
+- [Button](https://aureauds.dev/button.md): Trigger for an action or navigation. The primary interactive control. A one-word label that changes morphs: only the letters that change rise in (from a blur, on the web), and the width follows on a spring.
 - [ButtonGroup](https://aureauds.dev/buttongroup.md): Buttons joined into one capsule — no gap, rounded only at the ends, a hairline between them — that share their variant, size and disabled state.
 - [Calendar](https://aureauds.dev/calendar.md): Month grid for picking a day, a range, or several days.
 - [Card](https://aureauds.dev/card.md): Floating surface that groups related content.
@@ -465,6 +465,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Observability · ops](https://aureauds.dev/recipe-observability-ops.md)
 
 ## Releases
+- [v0.89.0](https://aureauds.dev/release-v0-89-0.md): Motion with life. Springs become tokens; buttons morph their label and width, hold to confirm, KPI numbers roll, the slider stretches, the theme crosses the page and the selected item slides on a spring — on the web and on native.
 - [v0.88.0](https://aureauds.dev/release-v0-88-0.md): A tap on a phone no longer leaves a piece lit with the hover colour, and the breakpoints have no gap at fractional widths. On the site, the phone search button is a 44 circle with the icon centred.
 - [v0.87.0](https://aureauds.dev/release-v0-87-0.md): Native Tabs get the full 44 touch height, the native Switch thumb moves on the motion tokens, and twelve hand-written native numbers become tokens of the same value. Also ships v0.86.0, with phone density, small text on the type scale, the visible app height and the drawer over a dialog.
 - [v0.86.0](https://aureauds.dev/release-v0-86-0.md): On phones, the density changes the card padding; small text follows the type scale and grows with large text; the app shell measures the visible height; a drawer opened from a dialog sits in front of it.
