@@ -8,7 +8,7 @@
 .animation-galeria { display:grid; grid-template-columns:repeat(6, minmax(0, 1fr)); gap:var(--space-3); margin-block-start:calc(var(--space-4) + var(--space-05)); }
 .animation-galeria > * { grid-column:span 2; }
 .animation-galeria > .animation-movimento-meio { grid-column:span 3; }
-@container docb (max-width:519px) { .animation-galeria > * { grid-column:span 3; } }
+@container docb (width < 520px) { .animation-galeria > * { grid-column:span 3; } }
 .docb-corpo:has(.animation-galeria) { container:docb / inline-size; }
 .animation-movimento { gap:var(--space-3); padding:var(--space-3); }
 /* A faixa "Simulate reduce motion": a cápsula no fundo da página, o rótulo mono, a chave e a frase na ponta. */
@@ -72,7 +72,7 @@
 .animation-regra > b { font-family:var(--font-heading); font-size:var(--text-lg); font-weight:var(--weight-bold); }
 .animation-regra > p { margin:0; color:var(--muted-foreground); font-size:var(--text-sm); line-height:var(--leading-relaxed); }
 
-@media (max-width:56.25em) {
+@media (width < 56.25em) {
   .animation-galeria { grid-template-columns:minmax(0, 1fr); }
   .animation-palco-baixo { flex-direction:column; gap:var(--space-4); padding-block:var(--space-6); }
   .animation-raia { grid-template-columns:minmax(0, 1fr); gap:var(--space-1); }

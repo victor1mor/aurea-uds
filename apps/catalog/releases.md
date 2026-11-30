@@ -10,6 +10,14 @@ Motion with life. Springs become tokens; buttons morph their label and width, ho
 
 [Read full release notes →](https://aureauds.dev/release-v0-89-0.md)
 
+## v0.88.0
+
+November 29, 2026
+
+A tap on a phone no longer leaves a piece lit with the hover colour, and the breakpoints have no gap at fractional widths. On the site, the phone search button is a 44 circle with the icon centred.
+
+[Read full release notes →](https://aureauds.dev/release-v0-88-0.md)
+
 ## v0.87.0
 
 November 28, 2026

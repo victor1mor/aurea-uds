@@ -17,6 +17,15 @@ em inglês e ficam como estão: são registro.
 
 ## [Unreleased]
 
+### O registro da 0.87.0 (29/11/2026)
+
+- **A 0.87.0 publicada em 29/11/2026, entre 12:42 e 12:43** (Brasília, medido no npm), pela publicação em etapa, da
+  junção do pedido #181 (`5007b8b4`). Leva a 0.86.0, que não saiu sozinha. O `released-surface.json` regravado desse
+  commit: nenhum nome novo nem frase nova (162 componentes, como na 0.85.0); o mesmo arquivo ganhou a linha da regravação
+  da 0.85.0, que tinha ficado sem ela. O CHANGELOG ([0.86.0] e [0.87.0] publicadas) e o CLAUDE.md (as duas linhas da
+  tabela "O que já saiu" e os itens 85 e 86 do "O próximo passo"); a release `v0.87.0` no GitHub já existia.
+- Não muda nenhum pacote publicado.
+
 ### O site: o modelo da página de peça (o lote 122, 28/11/2026)
 
 - Só o site; nenhum pacote muda. O UDS-A5 (*"Sim, os 5"*, 24/11/2026): a página de peça ganha as sete seções de
@@ -550,7 +559,57 @@ solto em cima do texto e o brilho sem versão no celular; os dois foram conserta
   `tests/visual/vida.spec.ts`, no banco novo `apps/keyboard-probe/vida.html`, com o clique do MOUSE de verdade (o `click()`
   por código não via o botão fantasma sem clique). O `s04-s05-movimento.test.tsx` passou a dar ao gancho a mola firme.
 
+## [0.88.0] — 2026-11-29
+
+**O lote 120b: a segunda parte dos defeitos de CSS da separação de 24/11/2026** (o item "Os 28 defeitos de CSS", *"Sim,
+antes da 1.0"*): o D5 e o D2, que o lote 120 deixou para depois. Aprovado pelo Victor na bancada funcional (29/11/2026), hoje
+e a proposta lado a lado, com o site de verdade dos dois lados, o toque de celular ligado e a janela na largura quebrada; na
+Gold e na Ember, nos dois temas. Ele achou na bancada a lupa do celular fora do meio, que já estava assim no site do ar, e
+mandou levar junto (*"Pode, junto"*).
+
+### Consertado
+
+- **D5 — no celular, o toque não deixa a peça acesa.** Sem mouse, o navegador deixa a peça tocada em `:hover` até o próximo
+  toque, e as regras de "mouse em cima" pintavam o botão, o item e a linha como se o ponteiro estivesse lá. Agora toda regra
+  com `:hover` mora dentro de `@media (hover:hover)` — a guarda de mercado: 113
+  regras no core e 24 no site. Onde a regra misturava o mouse com outro estado (o foco pelo teclado, o item que o motor do
+  menu destaca, a aba ativa, o apertar, o foco de dentro), ela foi separada, e o outro estado continua valendo no toque (27
+  regras). As seis guardas `(hover:hover) and (pointer:fine)` que já existiam não mudam. Com o mouse, tudo acende como antes.
+- **D2 — nenhuma fresta entre os pontos de quebra.** O "abaixo de 768" era `max-width:47.9375em`, e o "de 768 em diante",
+  `min-width:48em`: numa largura quebrada (767,5, com zoom ou numa tela de alta densidade), os dois diziam "não", e o topo do
+  site misturava a chave de tema da tela larga com o menu do celular. Toda pergunta de "abaixo de" passa à faixa
+  (`width < 48em`), que não deixa buraco: 92 consultas de `@media` e de `@container` no core e no site, e as perguntas que o
+  JavaScript faz à tela (o `AppShell` da web e o tema do site). Em 640 (no core) e em 900 (no site), as duas regras valiam
+  ao mesmo tempo; agora vale só a da tela maior. A escrita de faixa existe no Chrome 104, no Firefox 63 e no Safari 16.4, e
+  a Aurea já pede mais que isso (o `popover`, Safari 17).
+
+### O site
+
+- **A lupa do celular é o círculo de 44**, do tamanho da paleta e do menu ao lado, com o ícone no meio. Era a cápsula de 38
+  do desenho do site B, com 13 de um lado e 7 do outro: mais alta que larga com o mouse, e com o ícone 3 para a direita
+  também no toque. Como a busca larga já era desde 06/11/2026.
+
+### Provas
+
+- `tests/unit/hover-e-faixas.test.tsx` (nenhuma regra de `:hover` sem a guarda e nenhuma consulta com `max-width`, no core,
+  no topo do site e nas páginas; os pares de 640, 768, 1024 e 1280 sem buraco) — com os arquivos de antes, reprova 48 casos.
+- `tests/visual/hover-e-faixas.spec.ts` (o toque de celular não pinta o botão sem fundo; com o mouse, pinta; nenhuma
+  consulta carregada com `max-width`; 767 no arranjo do celular e 768 no da tela larga) e, no `site-celular.spec.ts`, a lupa
+  de 44 com o ícone no meio, com o mouse e com o toque — com o site de antes, reprovam.
+- Dez provas antigas liam o texto velho das regras (a regra junta, o `max-width`); passaram a ler o novo, sem mudar o que
+  conferem.
+
+### Fica para os lotes seguintes
+
+- **D13** (os números escritos à mão), **D19** (o tema dentro do tema) e as fotos sobrepostas do `AvatarGroup`.
+- Achados no caminho, sem mudança agora: o `aurea.js` e o `AppShell` ainda perguntam a largura em px em três lugares (a
+  ADR-0092 pede `em`); a pasta antiga `apps/docs/`, que não é montada, ainda tem 5 regras de `:hover` sem guarda.
+
 ## [0.87.0] — 2026-11-28
+
+✅ **Publicada em 29/11/2026, entre 12:42 e 12:43 (Brasília, medido no npm: `native`, `react` e `contracts` às 12:42,
+depois `core`, `fonts`, `tokens` e `icons` às 12:43), pela publicação em etapa, da junção do pedido #181** (`5007b8b4`).
+Leva a 0.86.0 junto.
 
 **O lote 121: as lacunas do nativo que são defeito pela regra do projeto**, aprovado pelo Victor na bancada funcional
 (28/11/2026, *"Aprovado"*): hoje e a proposta lado a lado, a peça de verdade dos dois lados, na Gold e na Ember, nos dois
@@ -581,6 +640,8 @@ Prova: `tests/unit/native-lote-121.test.tsx`, reprovada com o código de antes (
 muda). O `native-aba-escolhida.test.tsx` passou a ler o amarelo na cápsula de dentro.
 
 ## [0.86.0] — 2026-11-28
+
+✅ **Não saiu sozinha: foi publicada dentro da 0.87.0**, em 29/11/2026, entre 12:42 e 12:43 (Brasília, medido no npm).
 
 **O lote 120: quatro defeitos de CSS da separação de 24/11/2026** (o item "Os 28 defeitos de CSS", *"Sim, antes da 1.0"*),
 cada um conferido no código antes de mexer, e aprovado pelo Victor na bancada viva, com as peças de verdade (o `AppShell`, a

@@ -246,6 +246,8 @@ Victor a versão mais nova no começo da sessão**: ela é atualizada pela sess�
 | `0.83.1` | A distribuição (o lote 112): o `Collapsible` desativado volta a ficar no Tab, as provas na Base UI 1.9.0 (o `@aurea-uds/react` pede `^1.9.0`), o site sai comprimido e o tipo de módulo declarado no `core`, nos `tokens` e nas `fonts` (SOCK-03); nenhuma peça muda na tela — pedido #173. **Publicada em 27/11/2026** (entre 16:59 e 17:00, Brasília, medido no npm), pela publicação em etapa |
 | `0.84.0` | Os lotes 117 e 115: o item de uma linha das listas volta à cápsula, o disco do `BottomNav` `circle-bold` que alarga com o nome (E15), a `BottomSheet` do nativo que sobe com o teclado, o "ir para a última" da `MessageList`, o item desativado da `CommandPalette`, as regras da direita para a esquerda com qualquer idioma (D-01) e a paridade web × nativo do `Alert`, do `Combobox` e da `Timeline` — pedido #175. **Publicada em 28/11/2026** (entre 12:15 e 12:16, Brasília, medido no npm), pela publicação em etapa |
 | `0.85.0` | O lote 119, os nove itens da AUD-1: `justify` na `Stack`, o `gap` com os passos da escala, `brand` no `AureaProvider` da web, o passo `pending` e a cápsula do `InvocationPanel`, o `disabled` no item da `TreeView`, na etapa do `Stepper` e no `BottomNav`, `layout` na `DataList`, `visible` no `PasswordField` e a linha do `Stepper` deitado do nativo — pedido #177. **Publicada em 28/11/2026** (entre 17:13 e 17:14, Brasília, medido no npm), pela publicação em etapa |
+| `0.86.0` | O lote 120, quatro defeitos de CSS: no celular a densidade volta a mudar o recheio do cartão (D1), as letras de 11 e 12 escritas à mão passam ao `--text-xs` (D14), o esqueleto da tela em `100dvh` (D27) e a gaveta aberta de dentro de uma janela fica na frente (`--z-drawer` 80) — pedido #179. **Não saiu sozinha**: foi publicada dentro da `0.87.0` |
+| `0.87.0` | O lote 121, as lacunas do nativo: as abas do `Tabs` (a cápsula) com 44 de toque, a bolinha do `Switch` no tempo e na curva dos tokens e doze números escritos à mão no nativo que viram o token de mesmo valor — pedido #181. **Publicada em 29/11/2026** (entre 12:42 e 12:43, Brasília, medido no npm), pela publicação em etapa. Leva a `0.86.0` junto |
 O detalhe de cada versão está no [`CHANGELOG.md`](CHANGELOG.md).
 
 **A fila inteira, com a pesquisa de como as referências fazem cada item, está fora do
@@ -1184,6 +1186,16 @@ referências). Peça ao Victor o documento de achados mais novo para conferir se
    `DataList`, `visible` no `PasswordField`, a cápsula do `InvocationPanel` e a linha do `Stepper` deitado do nativo.
    **Publicada em 28/11/2026** (entre 17:13 e 17:14, Brasília, medido no npm), pela publicação em etapa, da junção do pedido
    #177. O registro entrou no lote 120 (a 0.86.0).
+85. **`0.86.0`, o lote 120, feita em 28/11/2026** (quatro dos 28 defeitos de CSS da separação de 24/11/2026, *"Sim, antes da
+   1.0"*; a bancada viva, com o `AppShell`, a `Dialog` que abre a `Drawer`, a densidade e o texto grande trocados ao vivo,
+   *"Aprovo a bancada"*) — o D1 (a densidade da raiz no celular), o D14 (as letras pequenas na escala), o D27 (o `100dvh`) e
+   o `--z-drawer` na camada das janelas. O D5 e o D2 ficaram para o lote 120b. **Não saiu sozinha**: foi publicada dentro
+   da `0.87.0`, da junção do pedido #181 (o lote 120 foi juntado no pedido #179). O registro entrou no lote 120b (a 0.88.0).
+86. **`0.87.0`, o lote 121, feita em 28/11/2026** (as lacunas do nativo que são defeito pela regra do projeto; a bancada
+   funcional, *"Aprovado"*) — as abas do `Tabs` com 44 de toque (o recheio dentro do que se toca, sem `hitSlop`, que o
+   TalkBack não enxerga), a bolinha do `Switch` no `durationBase` e no `easeStandard` e doze números do nativo que viram
+   token. **Publicada em 29/11/2026** (entre 12:42 e 12:43, Brasília, medido no npm), pela publicação em etapa, da junção do
+   pedido #181. Leva a `0.86.0` junto. O registro entrou no lote 120b (a 0.88.0).
 
 **Juntar (06/10/2026):** o Victor autorizou a sessão a juntar os pedidos #45, #43 e #44 quando a CI
 de cada um ficasse verde, nessa ordem. Autorização daquela noite, para aqueles pedidos; publicar

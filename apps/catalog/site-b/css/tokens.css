@@ -24,7 +24,7 @@
 .tk-sec { container-type:inline-size; }
 .tk-densidade-select { display:none; }
 .tk-densidade-select > .select, .tk-densidade-gatilho { inline-size:100%; }
-@container (max-width:20em) {
+@container (width <= 20em) {
   .tk-densidade-seg { display:none; }
   .tk-densidade-select { display:block; }
 }
@@ -60,7 +60,7 @@
 .tk-linha { display:grid; grid-template-columns:calc(var(--space-12) * 3) minmax(0,1fr) calc(var(--space-20) + var(--space-2)); align-items:center; gap:var(--space-3);
   min-block-size:var(--control-h-lg); padding:var(--space-1) var(--space-3); border:0; border-radius:var(--radius-full); background:transparent;
   color:inherit; font:inherit; text-align:start; cursor:pointer; }
-.tk-linha:hover { background:var(--fill-1); }
+@media (hover:hover) { .tk-linha:hover { background:var(--fill-1); } }
 .tk-linha .tk-valor { text-align:end; }
 .tk-linha-letra { border-radius:var(--radius-lg); }
 .tk-barra-trilho { display:block; min-inline-size:0; }
@@ -72,7 +72,7 @@
 .tk-mov { display:grid; grid-template-columns:calc(var(--space-12) * 3) minmax(0,1fr) auto; align-items:center; gap:var(--space-3); padding:var(--space-1) 0; }
 .tk-mov-nome { display:grid; gap:var(--space-05); padding:var(--space-1) var(--space-3); border:0; border-radius:var(--radius-lg); background:none; color:inherit; font:inherit;
   text-align:start; cursor:pointer; }
-.tk-mov-nome:hover { background:var(--fill-1); }
+@media (hover:hover) { .tk-mov-nome:hover { background:var(--fill-1); } }
 /* O trilho: 40 (--control-h-lg) no --fill-1, a bolinha de 24 (--space-6) no amarelo. */
 .tk-trilho { position:relative; display:block; block-size:var(--control-h-lg); border-radius:var(--radius-full); background:var(--fill-1); }
 .tk-bola { position:absolute; inset-block-start:var(--space-2); inset-inline-start:var(--space-2); inline-size:var(--space-6); block-size:var(--space-6);
@@ -96,20 +96,20 @@
 .tk-vazio[hidden] { display:none; }
 .tk-vazio .empty-title { font-family:var(--font-heading); font-size:var(--text-2xl); font-weight:var(--weight-bold); }
 
-@container (max-width:860px) { .tk-marcas, .tk-raios { grid-template-columns:repeat(4, minmax(0,1fr)); } }
-@container (max-width:760px) {
+@container (width <= 860px) { .tk-marcas, .tk-raios { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+@container (width <= 760px) {
   .tk-grade-4 { grid-template-columns:repeat(2, minmax(0,1fr)); }
   .tk-dois, .tk-sombras.card { grid-template-columns:minmax(0,1fr); }
   .tk-marcas, .tk-raios { grid-template-columns:repeat(3, minmax(0,1fr)); }
   .tk-pesos { grid-template-columns:repeat(3, minmax(0,1fr)); }
 }
-@container (max-width:480px) {
+@container (width <= 480px) {
   .tk-linha { grid-template-columns:calc(var(--space-12) * 2 + var(--space-6)) minmax(0,1fr); }
   .tk-linha .tk-valor { display:none; }
   .tk-mov { grid-template-columns:minmax(0,1fr) auto; }
   .tk-mov .tk-trilho { grid-column:1 / -1; grid-row:2; }
 }
-@media (max-width:56.25em) {
+@media (width < 56.25em) {
   .tk-palco .cat-pecas { display:none; }
   .tk-ferramentas { position:static; border-radius:var(--radius-card); }
   .tk-amostras { padding:var(--space-2); }

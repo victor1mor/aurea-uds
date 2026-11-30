@@ -105,7 +105,7 @@ describe("Stepper variant=\"path\" e \"bar\": o caminho que escolhe (item 5) e a
   });
   it("a bolinha de 50, a escolhida invertida e maior; estreito, 4 por linha sem trilho", () => {
     expect(regra(".stepper-path > .stepper > .step-active .step-dot")).toContain("background:var(--foreground)");
-    expect(core).toMatch(/@container \(max-width:30rem\) \{\s*\.stepper-path > \.stepper \{ grid-template-columns:repeat\(4,minmax\(0,1fr\)\); \}/);
+    expect(core).toMatch(/@container \(width <= 30rem\) \{\s*\.stepper-path > \.stepper \{ grid-template-columns:repeat\(4,minmax\(0,1fr\)\); \}/);
   });
 });
 
@@ -239,7 +239,8 @@ describe("Accordion de lado, KPI amarelo com barras, Table em cápsulas, Toolbar
     expect(container.querySelector("fieldset.kpi-bars-wrap > legend")!.textContent).toBe("Revenue");
     (container.querySelectorAll(".kpi-bar")[0] as HTMLLabelElement).click();
     expect(radios.map((r) => r.checked)).toEqual([true, false]);
-    expect(regra(".kpi-brand .kpi-bar:has(> input:checked) .kpi-bar-fill,.kpi-brand .kpi-bar:hover .kpi-bar-fill")).toContain("var(--control-thumb)");
+    expect(regra(".kpi-brand .kpi-bar:has(> input:checked) .kpi-bar-fill")).toContain("var(--control-thumb)");
+    expect(regra(".kpi-brand .kpi-bar:hover .kpi-bar-fill")).toContain("var(--control-thumb)");
     expect(readFileSync(join(raiz, "packages/react/src/markup.tsx"), "utf8")).not.toMatch(/onClick=\{/);
   });
   it("a tabela em cápsulas e a barra amarela; sem as variações, as de sempre", () => {
