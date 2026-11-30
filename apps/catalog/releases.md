@@ -2,13 +2,13 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
-## v0.91.0
+## v0.90.0
 
 November 30, 2026
 
-The invisible border no longer pushes content in. Field text starts 12 from the edge and menu items 20, on the web and on native.
+CodeBlock gets three options most code blocks have — wrap long lines, highlighted lines and diff, and collapse long code.
 
-[Read full release notes →](https://aureauds.dev/release-v0-91-0.md)
+[Read full release notes →](https://aureauds.dev/release-v0-90-0.md)
 
 ## v0.89.0
 

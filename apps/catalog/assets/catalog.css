@@ -6039,6 +6039,58 @@ button.tag-main { cursor:pointer; }
 .copy-code-text.is-done .c-copy { display:none; } .copy-code-text.is-done .c-done { display:inline-block; }
 .code-block-wrap.code-block-file > .code-block { padding:calc(var(--space-1) + var(--space-05)) var(--space-5) var(--space-5); border-radius:0; background:transparent;
   color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); overflow:visible; white-space:pre-wrap; overflow-wrap:anywhere; }
+/* AS TRÊS VARIAÇÕES DO BLOCO DE CÓDIGO (o lote 125, 30/11/2026 — a AUD-1, grupo 1; a bancada, o Victor: "Aprovo as três").
+   Só classes novas: sem `wrap`, `highlightedLines`, `diff` e `maxLines`, nada aqui pega.
+   1. `wrap` — a linha longa desce, como o bloco com o nome do arquivo já fazia. Com o número da linha, a continuação começa
+   onde o código começa (o recuo pendurado: o recheio do tamanho da coluna do número e o recuo negativo da primeira linha).
+   `wrap={false}` no bloco com o nome do arquivo volta a rolar. */
+.code-block.code-block-wrapped { white-space:pre-wrap; overflow-wrap:anywhere; }
+.code-block-wrap.code-block-file > .code-block.code-block-nowrap { overflow:auto; white-space:pre; overflow-wrap:normal; }
+.code-block-wrapped.code-block-numbered .code-line { --code-gutter:calc(max(var(--space-4), calc(var(--code-line-digits, 2) * 1ch)) + var(--space-6));
+  display:inline-block; inline-size:100%; padding-inline-start:var(--code-gutter); text-indent:calc(-1 * var(--code-gutter)); }
+.code-block-wrapped.code-block-numbered .code-line::before { text-indent:0; }
+/* 2. `highlightedLines` e `diff` — cada linha vira uma faixa da largura do bloco, de ponta a ponta (passa por baixo do
+   recheio: `--code-pad-x` e `--code-pad-end` são o recheio do bloco em cada lugar onde ele mora). Sem linha (ADR-0072): a
+   marca é FUNDO, e o traço do destaque é indicador, desenhado pelo fundo. O tingido é 8% no claro e 12% no escuro (os
+   números da referência que tem o recurso): com 14% (o do aviso suave), as cores do código sobre a linha vermelha caíam a
+   4,09:1 no claro da Ember; com 8%, o pior é 4,53:1 (medido na bancada, 30/11/2026). E o número da linha marcada fica na
+   cor do texto: o apagado, sobre o fundo tingido, caía a 3,7:1. */
+.code-block-marked { --code-pad-x:var(--space-4); --code-pad-end:var(--space-4); --code-line-start:var(--code-pad-x); --code-line-tint:8%; }
+[data-theme="dark"] .code-block-marked:where(:not([data-theme="light"] *),[data-theme="light"] [data-theme="dark"] *) { --code-line-tint:12%; }
+@media (prefers-color-scheme: dark){:where(:root):not([data-theme]) .code-block-marked:where(:not([data-theme] *)){ --code-line-tint:12%; }}
+.code-block-wrap > .code-block-marked { --code-pad-end:calc(var(--space-3) + var(--control-h-md) + var(--space-2)); }
+[dir="rtl"] .code-block-wrap > .code-block-marked { --code-pad-x:calc(var(--space-3) + var(--control-h-md) + var(--space-2)); }
+.demo-code .code-block-marked { --code-pad-x:var(--space-6); }
+.demo.demo-stacked > .demo-code .code-block-marked { --code-pad-x:var(--space-3); --code-pad-end:var(--space-3); }
+.code-block-wrap.code-block-file > .code-block-marked { --code-pad-x:var(--space-5); --code-pad-end:var(--space-5); }
+.code-block-diff .code-line { --code-line-start:calc(var(--code-pad-x) + var(--space-3)); }
+.code-block-marked > code { display:inline-block; min-inline-size:100%; }
+.code-block-marked .code-line { position:relative; display:inline-block; min-block-size:1lh;
+  inline-size:calc(100% + var(--code-pad-x) + var(--code-pad-end)); margin-inline:calc(-1 * var(--code-pad-x)) calc(-1 * var(--code-pad-end));
+  padding-inline:var(--code-line-start) var(--code-pad-end); }
+.code-block-marked.code-block-wrapped.code-block-numbered .code-line { padding-inline-start:calc(var(--code-line-start) + var(--code-gutter)); }
+.code-block-marked.code-block-numbered .code-line[data-line]::before { color:var(--foreground); }
+.code-block-marked .code-line[data-line="highlighted"] { background:linear-gradient(var(--primary), var(--primary)) left / var(--focus-width) 100% no-repeat,
+  color-mix(in oklab, var(--primary) var(--code-line-tint), transparent); }
+.code-block-marked .code-line[data-line="added"] { background:color-mix(in oklab, var(--success-400) var(--code-line-tint), transparent); }
+.code-block-marked .code-line[data-line="removed"] { background:color-mix(in oklab, var(--danger-400) var(--code-line-tint), transparent); }
+/* O sinal é DESENHO: não entra no texto copiado (`user-select:none`), e o leitor de tela ouve o nome que o componente
+   escreve em `data-label` ("Added line"/"Removed line", na língua do app). Quem não entende a barra fica só com o sinal. */
+.code-block-marked .code-line:is([data-line="added"],[data-line="removed"])::after { position:absolute; inset-block-start:0;
+  inset-inline-start:calc(var(--code-pad-x) - var(--space-2)); text-indent:0; -webkit-user-select:none; user-select:none; font-weight:var(--weight-semibold); }
+.code-block-marked .code-line[data-line="added"]::after { content:"+"; content:"+" / attr(data-label); color:color-mix(in oklab, var(--success-400) 80%, var(--foreground)); }
+.code-block-marked .code-line[data-line="removed"]::after { content:"\2212"; content:"\2212" / attr(data-label); color:color-mix(in oklab, var(--danger-400) 80%, var(--foreground)); }
+/* 3. `maxLines` — com mais linhas do que o número, o bloco mostra só elas (a caixa conta só o código: `content-box` e sem
+   o recheio de baixo), sumindo num degradê, com o "Expand code" no pé — o mesmo botão e o mesmo degradê da caixa empilhada
+   (ADR-0089). Aberto, o código inteiro e o "Collapse code" embaixo da última linha. O componente escreve o
+   `--code-max-lines`; sem ele, `infinity`: nada se corta. */
+.code-block-fold { position:relative; min-inline-size:0; }
+.code-block-fold > .code-block.code-block-collapsed { box-sizing:content-box; max-block-size:calc(var(--code-max-lines, infinity) * 1lh); padding-block-end:0; overflow-y:hidden;
+  -webkit-mask-image:linear-gradient(to bottom, var(--foreground) 40%, transparent); mask-image:linear-gradient(to bottom, var(--foreground) 40%, transparent); }
+.code-block-fold > .code-block.code-block-expanded { padding-block-end:calc(var(--space-12) + var(--space-1)); }
+@media (forced-colors:active) { .code-block-fold > .code-block.code-block-collapsed { -webkit-mask-image:none; mask-image:none; } }
+.code-block-toggle { --step-fs:var(--text-xs); position:absolute; inset-block-end:var(--space-2); inset-inline-start:50%; translate:-50% 0; z-index:3;
+  font-weight:var(--weight-medium); box-shadow:var(--shadow-sm); }
 /* "On this page": índice da própria página, fixo na lateral. Navegação, não decoração —
    por isso é <nav> com rótulo, e o item atual se marca com aria-current. */
 /* PV-14 (16/11/2026, aprovado na bancada): `align-self:stretch` (era `start`). Com `start`, numa coluna (`Stack`) o índice

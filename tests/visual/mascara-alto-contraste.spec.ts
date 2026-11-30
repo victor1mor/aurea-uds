@@ -85,7 +85,10 @@ test("os glifos por máscara são todos conhecidos: máscara nova entra nesta li
   // no alto contraste ele sai (`@media (forced-colors:active)` logo abaixo da regra, no `aurea.css`).
   // A borda que se apaga nos rolos dos números (o lote 124, ADR-0096) é degradê de transparência, não desenho: no alto
   // contraste os algarismos continuam o texto do sistema.
-  const NAO_GLIFO = [".demo.demo-stacked[data-collapsed] > .demo-code .code-block-wrap", ".roll-number-reel"];
+  // O código recolhido pelo `CodeBlock maxLines` (o lote 125, 0.90.0) usa o mesmo degradê da caixa empilhada, e também sai
+  // no alto contraste (a regra de `forced-colors` logo abaixo da dele).
+  const NAO_GLIFO = [".demo.demo-stacked[data-collapsed] > .demo-code .code-block-wrap", ".roll-number-reel",
+    ".code-block-fold > .code-block.code-block-collapsed"];
   const desconhecidos = comMascara.filter((s) => !NAO_GLIFO.includes(s) && !Object.keys(GLIFOS).some((g) => s.endsWith(g)));
   expect(desconhecidos).toEqual([]);
   for (const g of Object.keys(GLIFOS)) expect(comMascara.some((s) => s.endsWith(g)), g).toBe(true);

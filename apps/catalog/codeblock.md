@@ -39,6 +39,39 @@ preview turns the block into an example box. previewLayout="tabs" (the default) 
 </CodeBlock>
 ```
 
+### Wrap long lines
+
+wrap makes a long line wrap instead of scrolling sideways. With lineNumbers, the rest of the line starts under the code, not under the number. A block with filename wraps by default; wrap={false} makes it scroll.
+
+```tsx
+<CodeBlock language="tsx" copyable lineNumbers highlight={highlightCode} wrap>
+  {code}
+</CodeBlock>
+```
+
+### Highlighted lines and diff
+
+highlightedLines calls out lines with a light fill in the brand color and a bar at the start. diff marks the lines that were removed (red, −) and added (green, +). Lines count from 1. The sign is not copied, and screen readers hear Removed line and Added line.
+
+```tsx
+<CodeBlock language="tsx" lineNumbers highlight={highlightCode} highlightedLines={[4]}>
+  {code}
+</CodeBlock>
+<CodeBlock language="tsx" lineNumbers highlight={highlightCode} diff={{removed: [5], added: [6]}}>
+  {code}
+</CodeBlock>
+```
+
+### Collapse long code
+
+maxLines shows only that many lines, fading out, with Expand code at the bottom (Collapse code once open). Shorter code shows in full, without the button.
+
+```tsx
+<CodeBlock language="tsx" copyable lineNumbers highlight={highlightCode} maxLines={8}>
+  {code}
+</CodeBlock>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -51,5 +84,9 @@ preview turns the block into an example box. previewLayout="tabs" (the default) 
 | `lineNumbers` | `boolean` | false | Shows the number of each line on the left, in a 16px column 24px from the code. The column grows with the digits of the last line, so it does not jump at line 100. The number is drawing: it is not in the copied text and not read by screen readers. |
 | `highlight` | `CodeHighlighter` | — | Colors the code. Pass `highlightCode` from `@aurea-uds/react/code-highlight`; its grammars are optional peers (@lezer/javascript, @lezer/css, @lezer/html, @lezer/json, @codemirror/legacy-modes). A language it does not know comes back plain. The colors are the same as the CodeEditor's, mixed 20% with the text so each one reads at 4.5:1 or more on the block. |
 | `filename` | `ReactNode` | — | A head on the block, 52 tall: the file name (code font, 12, muted) on the left and, with copyable, Copy written out — the secondary button of 36, the icon before the word; once copied, both turn to the check and Copied. The block becomes a card (radius 22, the card fill), the code at 14 in the text color, and a long line wraps instead of scrolling. |
+| `wrap` | `boolean` | — | Long lines wrap instead of scrolling sideways. With lineNumbers, the rest of a wrapped line starts under the code, not under the number. Left out, a block with filename wraps and any other block scrolls; wrap={false} makes a block with filename scroll. |
+| `highlightedLines` | `number[]` | — | The lines to call out, counting from 1: each one becomes a band across the block, a light fill in the brand color (8% in light, 12% in dark) with a 2px bar at the start, and its number in the text color. |
+| `diff` | `{added?: number[]; removed?: number[]}` | — | The lines that were added and removed, counting from 1: a light green fill with + and a light red fill with −, in a 12px channel before the code. The sign is drawing: it is not in the copied text, and screen readers hear Added line and Removed line (codeBlockLineAdded and codeBlockLineRemoved in AureaStrings). |
+| `maxLines` | `number` | — | Past this many lines the code starts collapsed at that height, fading out, with Expand code at the bottom (Collapse code once open) — the button and fade of the stacked example box. The button says its state with aria-expanded and points at the code with aria-controls. Shorter code shows in full, without the button. |
 | `className` | `string` | — | Lands on the outer element either way — on the <pre> when plain, on the wrapper when copyable. |
 | `tabs` | `Array<{label, code, language?}>` | — | The alternatives of the same step, in tabs — the install command in npm, pnpm, yarn and bun: the row on top, inside the box, and one code per tab. With tabs, children is not read. |
