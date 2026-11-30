@@ -501,7 +501,7 @@ como deveria funcionar"*.
 
 ---
 
-## [0.90.0] — 2026-11-30
+## [0.91.0] — 2026-11-30
 
 **O lote 126: a borda que soma 1, no campo e no menu, na web e no nativo** (a linha "Lacunas do nativo" do STATUS, a
 borda +1, *"Sim, antes da 1.0"*, 24/11/2026). Aprovado pelo Victor na bancada funcional (30/11/2026: *"Pode"*), hoje e a
