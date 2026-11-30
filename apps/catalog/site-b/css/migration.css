@@ -28,8 +28,8 @@
   font-family:var(--font-code); font-size:.86em; font-weight:var(--weight-medium); }
 /* O nome de código não quebra no hífen; só numa tela estreita ele volta a quebrar onde couber. */
 .mg-item code { white-space:nowrap; }
-@media (max-width:30em) { .mg-item code { white-space:normal; overflow-wrap:anywhere; } }
+@media (width <= 30em) { .mg-item code { white-space:normal; overflow-wrap:anywhere; } }
 
-@media (max-width:56.1875em) {
+@media (width < 56.25em) {
   .mg-passos { grid-template-columns:minmax(0, 1fr); }
 }

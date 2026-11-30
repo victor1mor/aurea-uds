@@ -124,10 +124,10 @@ describe("A-07 · a gaveta fecha ao subir para o desktop", () => {
   // O runtime sem React tem o mesmo número escrito à mão. Se o token mudar e ele não, a gaveta
   // volta a ficar presa numa faixa de largura — e só esta linha avisa. Em `em` (ADR-0092): o runtime em px, com o CSS
   // em `em`, discordava com a fonte do navegador aumentada.
-  test("o 64em do aurea.js é o lg da escala, e o 63.9375em do CSS é lg − 1", () => {
+  test("o 64em do aurea.js é o lg da escala, e o CSS fecha a faixa em `width < 64em`", () => {
     const js = readFileSync("packages/core/src/aurea.js", "utf8");
     expect(js).toContain(`matchMedia("(min-width: ${ESCALA.lg / 16}em)")`);
-    expect(css).toContain(`@media (max-width:${(ESCALA.lg - 1) / 16}em)`);
+    expect(css).toContain(`@media (width < ${ESCALA.lg / 16}em)`);
   });
 
   test("runtime sem React: escolher item e subir para o desktop fecham a gaveta", () => {

@@ -56,9 +56,9 @@
 .hk-abrir { display:inline-flex; align-items:center; gap:var(--space-1); margin-block-start:auto; color:var(--foreground); font-weight:var(--weight-semibold);
   font-size:var(--text-sm); }
 
-@container (max-width:820px) { .hk-grade { grid-template-columns:minmax(0,1fr); } .hk-notas { grid-template-columns:repeat(2, minmax(0,1fr)); } }
-@container (max-width:640px) { .hk-notas { grid-template-columns:minmax(0,1fr); } .hk-lateral-demo { grid-template-columns:minmax(0,1fr); } }
-@media (max-width:56.25em) {
+@container (width <= 820px) { .hk-grade { grid-template-columns:minmax(0,1fr); } .hk-notas { grid-template-columns:repeat(2, minmax(0,1fr)); } }
+@container (width <= 640px) { .hk-notas { grid-template-columns:minmax(0,1fr); } .hk-lateral-demo { grid-template-columns:minmax(0,1fr); } }
+@media (width < 56.25em) {
   .hk-palco .cat-pecas { display:none; }
   .hk-palco .intro-palco-texto { inline-size:auto; }
   .hk-pagina { margin-inline-start:0; }

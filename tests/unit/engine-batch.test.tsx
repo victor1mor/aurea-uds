@@ -450,13 +450,16 @@ test("a barra da lateral some parada e volta com o ponteiro, o foco e o toque; `
   const esc = (s: string) => s.replace(/[.*+?^${}()|[\]\\]/g, "\\$&");
   const regra = (seletores: string, corpo: string) => new RegExp(`${esc(seletores)} \\{ ${corpo} \\}`);
   expect(semComentario).toMatch(regra(".sidebar, .sidebar-body", "scrollbar-color:transparent transparent;"));
-  expect(semComentario).toMatch(regra(".sidebar:is(:hover,:focus-within), .sidebar:is(:hover,:focus-within) > .sidebar-body", `scrollbar-color:${visivel} transparent;`));
-  expect(semComentario).toMatch(regra(".sidebar:is(:hover,:focus-within)::-webkit-scrollbar-thumb, .sidebar:is(:hover,:focus-within) > .sidebar-body::-webkit-scrollbar-thumb", `background:${visivel};`));
+  // O D5 (0.88.0): o foco vale sempre; o ponteiro, só onde há mouse (`@media (hover:hover)`).
+  expect(semComentario).toMatch(regra(".sidebar:focus-within, .sidebar:focus-within > .sidebar-body", `scrollbar-color:${visivel} transparent;`));
+  expect(semComentario).toMatch(regra(".sidebar:focus-within::-webkit-scrollbar-thumb, .sidebar:focus-within > .sidebar-body::-webkit-scrollbar-thumb", `background:${visivel};`));
+  expect(semComentario).toMatch(new RegExp(esc("@media (hover:hover) { ") + regra(".sidebar:hover, .sidebar:hover > .sidebar-body", `scrollbar-color:${visivel} transparent;`).source));
+  expect(semComentario).toMatch(new RegExp(esc("@media (hover:hover) { ") + regra(".sidebar:hover::-webkit-scrollbar-thumb, .sidebar:hover > .sidebar-body::-webkit-scrollbar-thumb", `background:${visivel};`).source));
   const toque = semComentario.match(/@media \(hover: none\) \{([\s\S]*?)\n\}/)?.[1] ?? "";
   expect(toque).toMatch(regra(".sidebar, .sidebar-body", `scrollbar-color:${visivel} transparent;`));
   expect(toque).toMatch(regra(".sidebar::-webkit-scrollbar-thumb, .sidebar-body::-webkit-scrollbar-thumb", `background:${visivel};`));
   const iVisivel = semComentario.indexOf(".sidebar.sidebar-scrollbar-visible, .sidebar.sidebar-scrollbar-visible > .sidebar-body { scrollbar-color:var(--border-strong) transparent; }");
-  expect(iVisivel).toBeGreaterThan(semComentario.indexOf(".sidebar:is(:hover,:focus-within), "));
+  expect(iVisivel).toBeGreaterThan(semComentario.indexOf(".sidebar:hover, "));
   expect(iVisivel).toBeGreaterThan(semComentario.indexOf("@media (hover: none) {"));
   expect(semComentario).toMatch(regra(".sidebar.sidebar-scrollbar-visible::-webkit-scrollbar-thumb, .sidebar.sidebar-scrollbar-visible > .sidebar-body::-webkit-scrollbar-thumb", "background:var\\(--border-strong\\);"));
 });

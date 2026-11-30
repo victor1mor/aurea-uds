@@ -42,7 +42,7 @@
 .rcp-estado-nome { justify-self:start; font-family:var(--font-code); }
 .rcp-estado-texto { line-height:var(--leading-relaxed); }
 
-@container g1 (max-width: 40rem) {
+@container g1 (width <= 40rem) {
   .rcp-padroes { grid-template-columns:minmax(0, 1fr); }
   .rcp-estado { grid-template-columns:minmax(0, 1fr); gap:var(--space-2); }
 }
@@ -57,7 +57,7 @@
    da tela — achado pela medição de 05/11/2026). */
 .rcp-tela-principal, .rcp-tela-lado { display:grid; grid-template-columns:minmax(0, 1fr); gap:var(--space-4); min-inline-size:0; }
 .rcp-tela-divisao { align-self:stretch; background:var(--border); }
-@container rcp-tela (max-width: 46rem) {
+@container rcp-tela (width <= 46rem) {
   .rcp-tela-corpo:has(> .rcp-tela-lado) { grid-template-columns:minmax(0, 1fr); }
   .rcp-tela-divisao { block-size:var(--border-width); }
 }

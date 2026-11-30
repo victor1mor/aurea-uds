@@ -70,7 +70,7 @@
 .g1-b .prevnext { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:calc(var(--space-3) + var(--space-05)); margin:var(--space-12) 0 0; }
 .g1-pn { display:flex; align-items:center; gap:calc(var(--space-3) + var(--space-05)); min-inline-size:0; padding:calc(var(--space-4) + var(--space-05)) var(--space-5);
   border-radius:var(--radius-card); background:var(--site-palco); color:var(--card-foreground); text-decoration:none; transition:translate var(--duration-base); }
-.g1-pn:hover { translate:0 calc(-1 * var(--space-1)); }
+@media (hover:hover) { .g1-pn:hover { translate:0 calc(-1 * var(--space-1)); } }
 .g1-pn-prox { justify-content:flex-end; text-align:end; }
 .g1-pn-texto { display:grid; min-inline-size:0; }
 .g1-pn-k { font-family:var(--font-code); font-size:var(--text-xs); letter-spacing:var(--tracking-wider); text-transform:uppercase; color:var(--muted-foreground); }
@@ -80,7 +80,7 @@
 @media (prefers-reduced-motion:reduce) { .g1-pn { transition:none; } }
 
 /* No celular: o palco com menos recheio, as peças que flutuam somem, o anterior e o próximo um embaixo do outro. */
-@media (max-width:47.9375em) {
+@media (width < 48em) {
   .page-head.g1-palco { padding:var(--space-6) var(--space-5); }
   .g1-palco[data-palco] .g1-palco-texto { inline-size:auto; }
   .g1-pecas { display:none; }

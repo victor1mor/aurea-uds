@@ -15,7 +15,8 @@ function janela(largura: number) {
     // os pontos de quebra são em `em` (ADR-0092): com a fonte padrão, 1em = 16px
     const px = (m: RegExpExecArray | null) => m && +m[1] * (m[2] === "em" ? 16 : 1);
     const min = px(/min-width:\s*([\d.]+)(px|em)/.exec(q)), max = px(/max-width:\s*([\d.]+)(px|em)/.exec(q));
-    const casa = (min === null || largura >= min) && (max === null || largura <= max);
+    const abaixo = px(/width\s*<\s*([\d.]+)(px|em)/.exec(q));   // a faixa (o D2, 0.88.0): `width < N`
+    const casa = (min === null || largura >= min) && (max === null || largura <= max) && (abaixo === null || largura < abaixo);
     return {matches: casa, media: q, addEventListener: () => {}, removeEventListener: () => {}};
   });
 }

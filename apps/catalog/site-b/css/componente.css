@@ -41,7 +41,7 @@
 /* A caixa do exemplo, dentro do acordeão, com o recheio do desenho (16), e 8 na coluna estreita: a caixa de exemplo já tem
    o recheio dela, e com os dois somados a peça larga rolava dentro da caixa a 390. */
 .comp-exemplo .accordion-content { padding-inline:var(--space-4); padding-block-end:var(--space-4); }
-@container comp (max-width:39.99rem) { .comp-exemplo .accordion-content { padding-inline:var(--space-2); padding-block-end:var(--space-2); } }
+@container comp (width < 40rem) { .comp-exemplo .accordion-content { padding-inline:var(--space-2); padding-block-end:var(--space-2); } }
 .comp-ex-cabeca { display:flex; align-items:center; gap:var(--space-4); min-inline-size:0; }
 .comp-ex-num { flex:none; inline-size:calc(var(--space-7) + var(--space-05)); font-family:var(--font-code); font-size:var(--text-xl);
   font-weight:var(--weight-semibold); letter-spacing:calc(var(--tracking-tight) * 2); color:var(--muted-foreground); }
@@ -61,7 +61,7 @@
 .comp-chip { display:inline-flex; align-items:center; min-block-size:calc(var(--space-7) + var(--space-05)); max-inline-size:100%; padding-inline:var(--space-3);
   border:0; border-radius:var(--radius-full); background:var(--fill-2); color:var(--foreground); font-family:var(--font-code); font-size:var(--text-sm);
   font-weight:var(--weight-medium); overflow-wrap:anywhere; text-align:start; cursor:pointer; transition:background-color var(--duration-fast), color var(--duration-fast); }
-.comp-chip:hover { background:var(--primary); color:var(--primary-foreground); }
+@media (hover:hover) { .comp-chip:hover { background:var(--primary); color:var(--primary-foreground); } }
 .comp-chip[hidden] { display:none; }
 @media (prefers-reduced-motion:reduce) { .comp-chip { transition:none; } }
 
@@ -99,7 +99,7 @@
 .comp-rel-resumo { padding-inline:calc(var(--space-2) + var(--space-05)); font-size:var(--text-sm); line-height:var(--leading-relaxed); color:var(--muted-foreground); }
 
 /* A coluna estreita (o celular): uma coluna em tudo, o nome da prop em cima dos tipos. */
-@container g1 (max-width:39.99rem) {
+@container g1 (width < 40rem) {
   .comp-prop, .comp-chips, .comp-relacionados { grid-template-columns:minmax(0, 1fr); }
   .comp-chips dt { padding-block-start:0; } }
 
@@ -107,4 +107,4 @@
 .comp-guia-caixa { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:calc(var(--space-3) + var(--space-05)); margin:var(--space-5) 0 0; padding:0; list-style:none; }
 .comp-guia-item h3 { margin:0 0 var(--space-1); font-size:var(--text-base); }
 .comp-guia-item p { margin:0; font-size:var(--text-sm); line-height:var(--leading-relaxed); color:var(--muted-foreground); }
-@container g1 (max-width:39.99rem) { .comp-guia-caixa { grid-template-columns:minmax(0, 1fr); } }
+@container g1 (width < 40rem) { .comp-guia-caixa { grid-template-columns:minmax(0, 1fr); } }

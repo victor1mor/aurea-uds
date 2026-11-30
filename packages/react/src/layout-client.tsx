@@ -88,7 +88,7 @@ const SHELL_NAV_ID="aurea-shell-nav";
 // alargada a janela, ela ficava no top layer — que é estado do DOM, e nenhuma media query tira um
 // elemento de lá —, flutuando fora de posição, sem véu, e com o botão que a fecharia escondido pelo
 // CSS acima de lg. Girar um tablet ou encaixar a janela de lado no Windows bastava. O número é o
-// `ESCALA.lg`, gerado dos tokens pela mesma leitura que escreve o `@media (max-width:1023px)` do
+// `ESCALA.lg`, gerado dos tokens pela mesma leitura que escreve o `@media (width < 64em)` do
 // core: um número só, e o `consumidores-lote1.test` cobra que o do `aurea.js` é o mesmo.
 // No `layout="docs"` (lote U, 19/10/2026) a lateral é coluna desde 768 (`ESCALA.md`), como a da documentação da
 // referência, e o índice, que abaixo de 1280 é a gaveta da barra do índice, volta a ser coluna em 1280 (`ESCALA.xl`): cada
@@ -131,8 +131,10 @@ function useGavetaFechaNoDesktop(docs=false){
 // `sidebarCollapsed` com o próprio botão não ganha um segundo.
 // Em `em`, como o CSS (06/11/2026, o texto a 200%): `em` numa consulta de mídia é a fonte que a pessoa escolheu no
 // navegador — com a fonte em dobro, a tela "encolhe" para a metade, e o JS tem de concordar com o CSS.
-const MEDIA_MEDIA=`(min-width: ${ESCALA.lg/16}em) and (max-width: ${(ESCALA.xl-1)/16}em)`;
-const MEDIA_ESTREITA=`(max-width: ${ESCALA.lg-1}px)`;
+// A faixa (`width <`) e não `max-width` com "um a menos" (o D2, 0.88.0): numa largura quebrada (767,5, com zoom ou
+// tela de alta densidade) o "um a menos" deixava uma fresta em que nem a pergunta de baixo nem a de cima respondia sim.
+const MEDIA_MEDIA=`(min-width: ${ESCALA.lg/16}em) and (width < ${ESCALA.xl/16}em)`;
+const MEDIA_ESTREITA=`(width < ${ESCALA.lg}px)`;
 // A largura pela API do navegador, e não por `resize`: o `useSyncExternalStore` dá a resposta certa
 // já no primeiro desenho do lado do cliente, e no servidor (sem janela) diz "não" — a folha cuida da
 // tela estreita sozinha, então o HTML do servidor não mostra nada errado.
