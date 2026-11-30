@@ -11,10 +11,28 @@
 //
 // Button é o EXEMPLAR (AUREA.md, regra do exemplar): o rigor daqui é o piso dos outros —
 // API na ficha, um exemplo por recurso, nada prometido na Features que não tenha exemplo.
-import {createElement as h} from "react";
+import {createElement as h, useState} from "react";
 import {Button, IconButton} from "../../../packages/react/dist/index.js";
 
 const row = {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-2)"};
+
+// O botão que se transforma (o lote 124): Publish → Publishing → Published, com a seta, a rodinha e o visto.
+function Publicar() {
+  const [e, setE] = useState("idle");
+  const clicar = () => {
+    if (e !== "idle") return;
+    setE("busy"); setTimeout(() => { setE("done"); setTimeout(() => setE("idle"), 2400); }, 1700);
+  };
+  return h(Button, {loading: e === "busy", leadingIcon: e === "done" ? "check" : undefined,
+    trailingIcon: e === "idle" ? "arrow-right" : undefined, onPress: clicar},
+    e === "idle" ? "Publish" : e === "busy" ? "Publishing" : "Published");
+}
+// Segurar para confirmar (o lote 124): o vermelho enche; no fim, "Deleted", e volta sozinho para o exemplo.
+function Segurar() {
+  const [feito, setFeito] = useState(false);
+  return h(Button, {variant: "danger-soft", leadingIcon: feito ? "check" : "trash", holdConfirmed: feito,
+    onHoldConfirm: () => { setFeito(true); setTimeout(() => setFeito(false), 2600); }}, feito ? "Deleted" : "Hold to delete");
+}
 const loose = {...row, gap: "var(--space-5)"};
 
 export default {
@@ -32,6 +50,7 @@ export default {
     "With href it renders an anchor — same skin, link semantics. Disabled becomes aria-disabled.",
     "share opens the device's share sheet when the browser has one; otherwise it copies the link and says \"Link copied\" under the button, at the button's own size, and to the screen reader.",
     "Stretch with fullWidth, announce a shortcut with kbd. For a button that stays on, use Toggle.",
+    "A label that changes morphs: only the changed letters rise in, and the width follows on a spring. onHoldConfirm turns it into hold to confirm.",
   ],
 
   examples: [
@@ -251,6 +270,36 @@ export default {
       render: () => h("div", {style: row},
         h(Button, {variant: "nav"}, "Overview"),
         h(Button, {appearance: "nav"}, "Reports")),
+    },
+    {
+      title: "A label that changes",
+      description: "When the label changes, only the letters that change rise in from a blur, the width follows on a spring, the arrow leaves forward, the spinner grows in and the check draws itself. Nothing to switch on: change the children and the icons. With reduced motion, it all changes at once.",
+      code: `const [state, setState] = useState("idle");
+
+<Button
+  loading={state === "busy"}
+  leadingIcon={state === "done" ? "check" : undefined}
+  trailingIcon={state === "idle" ? "arrow-right" : undefined}
+  onPress={publish}
+>
+  {state === "idle" ? "Publish" : state === "busy" ? "Publishing" : "Published"}
+</Button>`,
+      render: () => h(Publicar),
+    },
+    {
+      title: "Hold to confirm",
+      description: "With onHoldConfirm the button acts only after it is held for holdDuration (1200 ms by default) — mouse, finger, Space or Enter. It fills while held; let go early and it springs back with a shake. A plain click does nothing, and the screen reader hears how to use it.",
+      code: `const [deleted, setDeleted] = useState(false);
+
+<Button
+  variant="danger-soft"
+  leadingIcon={deleted ? "check" : "trash"}
+  holdConfirmed={deleted}
+  onHoldConfirm={() => setDeleted(true)}
+>
+  {deleted ? "Deleted" : "Hold to delete"}
+</Button>`,
+      render: () => h(Segurar),
     },
   ],
 };

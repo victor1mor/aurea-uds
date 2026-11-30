@@ -20,6 +20,7 @@ import { Icon } from "./icon.js";
 import { Label, useCampo } from "./inputs.js";
 import { driverNativo, useReduceMotion } from "./movimento.js";
 import { formatarNumero } from "./numero.js";
+import { animarMola } from "./vida.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens, usePeleSobreAMarca } from "./theme.js";
 const folha = criarFolha((t) => ({
@@ -117,8 +118,9 @@ const ehLista = (v) => Array.isArray(v);
  * referência. Cada alça é um elemento `adjustable`: o leitor de tela anuncia o valor formatado e
  * desliza um passo para cima ou para baixo (`increment`/`decrement`).
  */
-export function Slider({ label, labelHidden, value, defaultValue, onValueChange, onValueCommitted, min = 0, max = 100, step = 1, orientation = "horizontal", disabled, format, locale, showValue = true, thumbLabels, style, testID, }) {
+export function Slider({ label, labelHidden, value, defaultValue, onValueChange, onValueCommitted, min = 0, max = 100, step = 1, orientation = "horizontal", disabled, format, locale, showValue = true, thumbLabels, elastic, style, testID, }) {
     const t = useAureaTokens();
+    const reduzirMovimento = useReduceMotion();
     const s = folha(t);
     const strings = useAureaStrings();
     const campo = useCampo();
@@ -131,6 +133,15 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
     const valores = value !== undefined ? paraLista(value) : proprio;
     const [trilho, setTrilho] = React.useState(0);
     const [arrastando, setArrastando] = React.useState(null);
+    // O ELÁSTICO (o lote 124): `sobra` é quanto o dedo passou da ponta, já com a resistência da borracha (em dp; negativo
+    // no começo do trilho); `inclinacao` é o ângulo da etiqueta, que pende para o lado contrário da velocidade.
+    const elastico = !!elastic && !faixa && !vertical;
+    const [sobra, setSobra] = React.useState(0);
+    const inclinacao = React.useRef(new Animated.Value(0)).current;
+    const pararVolta = React.useRef(null);
+    React.useEffect(() => () => pararVolta.current?.(), []);
+    const LIMITE = 56;
+    const borracha = (d) => (1 - 1 / ((d * 0.55) / LIMITE + 1)) * LIMITE;
     // A alça mede 28 no eixo do movimento; o curso dela é o trilho menos ela — a alça nunca sai do
     // trilho (a conta da referência).
     const alca = t.size.space7;
@@ -158,6 +169,8 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
         onValueChange?.(saida(lista));
     };
     const comprometer = () => onValueCommitted?.(saida(vivos.current));
+    const sobraViva = React.useRef(0);
+    sobraViva.current = sobra;
     const ctl = React.useRef(null);
     ctl.current = {
         inativo,
@@ -195,6 +208,12 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
             if (!ag || curso <= 0)
                 return;
             const delta = vertical ? -g.dy : g.dx;
+            if (elastico && reduzirMovimento === false) {
+                // onde o dedo está, em dp desde o começo do curso: além das pontas, a borracha
+                const px = fracao(ag.inicio) * curso + delta;
+                setSobra(px < 0 ? -borracha(-px) : px > curso ? borracha(px - curso) : 0);
+                Animated.spring(inclinacao, { toValue: Math.max(-24, Math.min(24, -g.vx * 18)), ...t.spring.springElastic, useNativeDriver: driverNativo() }).start();
+            }
             if (ag.decidir && delta !== 0) {
                 const iguais = vivos.current.flatMap((v, k) => (v === vivos.current[ag.i] ? [k] : []));
                 ag.i = delta < 0 ? iguais[0] : iguais[iguais.length - 1];
@@ -203,12 +222,19 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
             }
             mudar(ag.i, ag.inicio + (delta / curso) * (max - min));
         },
-        soltar: () => {
+        soltar: (vx = 0) => {
             if (!gesto.current)
                 return;
             gesto.current = null;
             setArrastando(null);
             comprometer();
+            if (elastico) {
+                Animated.spring(inclinacao, { toValue: 0, ...t.spring.springElastic, useNativeDriver: driverNativo() }).start();
+                if (sobraViva.current !== 0) {
+                    pararVolta.current?.();
+                    pararVolta.current = animarMola(sobraViva.current, 0, t.spring.springElastic, (o) => setSobra(o), { v: vx * 1000 * 0.25, eps: 0.05 });
+                }
+            }
         },
         passo: (i, sentido) => {
             if (inativo)
@@ -228,7 +254,7 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: (e) => ctl.current.pegarNoTrilho(e),
         onPanResponderMove: (_e, g) => ctl.current.mover(g),
-        onPanResponderRelease: () => ctl.current.soltar(),
+        onPanResponderRelease: (_e, g) => ctl.current.soltar(g.vx),
         onPanResponderTerminate: () => ctl.current.soltar(),
     }), []);
     const inicioF = valores.length > 1 ? fracao(valores[0]) : 0;
@@ -245,15 +271,21 @@ export function Slider({ label, labelHidden, value, defaultValue, onValueChange,
     // ADR-0077: o valor do `Slider` fica na fonte do texto, com algarismos de mesma largura (o `.slider-output` da
     // web); o `numeric` sozinho seria a IBM Plex Mono, que é do app e do `KPI`.
     const valorEscrito = showValue ? (_jsx(Text, { size: "xs", weight: 500, numeric: true, font: "ui", children: valores.map(texto).join(" – ") })) : null;
+    // O trilho esticado: escala no eixo (a ponta presa é a do outro lado), um pouco mais fino quanto mais estica. A alça
+    // recebe a escala inversa, para não deformar.
+    const sx = trilho > 0 ? (trilho + Math.abs(sobra)) / trilho : 1;
+    const sy = 1 - Math.min(0.4, (Math.abs(sobra) / LIMITE) * 0.4);
+    const esticado = sobra !== 0
+        ? { transformOrigin: sobra < 0 ? "right" : "left", transform: [{ scaleX: sx }, { scaleY: sy }] } : null;
     const trilhoDesenhado = (_jsxs(View, { ...gestoDoTrilho.panHandlers, onLayout: (e) => {
             const { width, height } = e.nativeEvent.layout;
             setTrilho(vertical ? height : width);
-        }, hitSlop: vertical ? { left: folga, right: folga } : { top: folga, bottom: folga }, testID: testID ? `${testID}-trilho` : undefined, style: [s.trilho, vertical && s.trilhoVertical], children: [_jsx(View, { pointerEvents: "none", style: [s.preenchimento, vertical ? s.preenchimentoEmPe : s.preenchimentoDeitado, preenchido] }), valores.map((v, i) => (_jsx(AlcaDoDeslizante, { indice: i, ctl: ctl, vertical: vertical, deslocamento: fracao(v) * curso, arrastando: arrastando === i, inativo: inativo, nome: thumbLabels?.[i] ?? nomeDoGrupo, valorEscrito: texto(v), porcento: Math.round(fracao(v) * 100), rotulosDasAcoes: [strings.increment, strings.decrement], testID: testID ? `${testID}-alca-${i}` : undefined }, i)))] }));
+        }, hitSlop: vertical ? { left: folga, right: folga } : { top: folga, bottom: folga }, testID: testID ? `${testID}-trilho` : undefined, style: [s.trilho, vertical && s.trilhoVertical, esticado], children: [_jsx(View, { pointerEvents: "none", style: [s.preenchimento, vertical ? s.preenchimentoEmPe : s.preenchimentoDeitado, preenchido] }), valores.map((v, i) => (_jsx(AlcaDoDeslizante, { indice: i, ctl: ctl, vertical: vertical, deslocamento: fracao(v) * curso, arrastando: arrastando === i, inativo: inativo, nome: thumbLabels?.[i] ?? nomeDoGrupo, valorEscrito: texto(v), porcento: Math.round(fracao(v) * 100), elastico: elastico, contraEscala: sobra !== 0 ? [1 / sx, 1 / sy] : null, inclinacao: inclinacao, rotulosDasAcoes: [strings.increment, strings.decrement], testID: testID ? `${testID}-alca-${i}` : undefined }, i)))] }));
     return (_jsx(View, { testID: testID, style: [s.deslizante, vertical && s.deslizanteVertical, inativo && s.desabilitado, style], children: vertical ? (_jsxs(_Fragment, { children: [valorEscrito, trilhoDesenhado, !labelHidden && (typeof label === "string" ? _jsx(Text, { size: "sm", weight: 500, children: label }) : label)] })) : (_jsxs(_Fragment, { children: [!labelHidden
                     ? _jsx(Label, { trailing: valorEscrito, style: s.cabeca, children: label })
                     : valorEscrito && _jsx(View, { style: s.soValor, children: valorEscrito }), trilhoDesenhado] })) }));
 }
-function AlcaDoDeslizante({ indice, ctl, vertical, deslocamento, arrastando, inativo, nome, valorEscrito, porcento, rotulosDasAcoes, testID, }) {
+function AlcaDoDeslizante({ indice, ctl, vertical, deslocamento, arrastando, inativo, nome, valorEscrito, porcento, rotulosDasAcoes, testID, elastico = false, contraEscala = null, inclinacao, }) {
     const t = useAureaTokens();
     const maisContraste = useMaisContraste();
     const s = folha(t);
@@ -262,28 +294,31 @@ function AlcaDoDeslizante({ indice, ctl, vertical, deslocamento, arrastando, ina
     // "menos movimento" ela salta, sem deslizar.
     const escala = React.useRef(new Animated.Value(1)).current;
     React.useEffect(() => {
-        const destino = arrastando ? 0.9 : 1;
+        // O elástico (o lote 124): a alça INCHA na mão (1,28, a mola firme), como a da web.
+        const destino = arrastando ? (elastico ? 1.28 : 0.9) : 1;
         if (reduzir !== false) {
             escala.setValue(destino);
             return;
         }
-        const a = Animated.timing(escala, { toValue: destino, duration: t.size.durationFast, useNativeDriver: driverNativo() });
+        const a = elastico
+            ? Animated.spring(escala, { toValue: destino, ...t.spring.springFirm, useNativeDriver: driverNativo() })
+            : Animated.timing(escala, { toValue: destino, duration: t.size.durationFast, useNativeDriver: driverNativo() });
         a.start();
         return () => a.stop();
-    }, [arrastando, reduzir, escala, t.size.durationFast]);
+    }, [arrastando, reduzir, escala, t.size.durationFast, elastico, t.spring.springFirm]);
     const gesto = React.useMemo(() => PanResponder.create({
         onStartShouldSetPanResponder: () => !ctl.current.inativo,
         onMoveShouldSetPanResponder: () => !ctl.current.inativo,
         onPanResponderTerminationRequest: () => false,
         onPanResponderGrant: () => ctl.current.pegar(indice),
         onPanResponderMove: (_e, g) => ctl.current.mover(g),
-        onPanResponderRelease: () => ctl.current.soltar(),
+        onPanResponderRelease: (_e, g) => ctl.current.soltar(g.vx),
         onPanResponderTerminate: () => ctl.current.soltar(),
     }), [ctl, indice]);
     // A área de toque da alça chega aos 44 nos dois eixos (ela tem 28 × 20).
     const noEixo = (t.size.targetMin - t.size.space7) / 2;
     const fora = (t.size.targetMin - t.size.space5) / 2;
-    return (_jsx(View, { ...gesto.panHandlers, testID: testID, hitSlop: vertical ? { top: noEixo, bottom: noEixo, left: fora, right: fora }
+    return (_jsxs(View, { ...gesto.panHandlers, testID: testID, hitSlop: vertical ? { top: noEixo, bottom: noEixo, left: fora, right: fora }
             : { top: fora, bottom: fora, left: noEixo, right: noEixo }, accessible: true, accessibilityRole: "adjustable", accessibilityLabel: nome, 
         // O motor do aparelho converte min, max e now para INTEIRO, e um valor fracionário (0,75)
         // derruba a ponte — por isso a escala de 0 a 100, como na referência; quem fala o valor é o
@@ -294,8 +329,14 @@ function AlcaDoDeslizante({ indice, ctl, vertical, deslocamento, arrastando, ina
                 ctl.current.passo(indice, 1);
             else if (nomeDaAcao === "decrement")
                 ctl.current.passo(indice, -1);
-        }, ...estadoAcessivel({ disabled: inativo }), style: [s.alca, vertical ? s.alcaEmPe : s.alcaDeitada, vertical ? { bottom: deslocamento } : { left: deslocamento }], children: _jsx(Animated.View, { style: [s.bolinha, maisContraste && { backgroundColor: marcaDoControle(t, t.color.controlThumb, true) },
-                { transform: [{ scale: escala }] }] }) }));
+        }, ...estadoAcessivel({ disabled: inativo }), style: [s.alca, vertical ? s.alcaEmPe : s.alcaDeitada, vertical ? { bottom: deslocamento } : { left: deslocamento },
+            contraEscala && { transform: [{ scaleX: contraEscala[0] }, { scaleY: contraEscala[1] }] }], children: [_jsx(Animated.View, { style: [s.bolinha, maisContraste && { backgroundColor: marcaDoControle(t, t.color.controlThumb, true) },
+                    { transform: [{ scale: escala }] }] }), elastico && arrastando && inclinacao
+                ? _jsx(Animated.View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: { position: "absolute", bottom: "100%", marginBottom: t.size.space3, alignSelf: "center", minWidth: t.size.space10,
+                        alignItems: "center", paddingHorizontal: t.size.space3, paddingVertical: t.size.space1, ...canto(t.size.radiusControl),
+                        backgroundColor: t.color.foreground, transformOrigin: "bottom",
+                        transform: [{ rotate: inclinacao.interpolate({ inputRange: [-24, 24], outputRange: ["-24deg", "24deg"] }) }] }, children: _jsx(Text, { size: "sm", weight: 600, numeric: true, style: { color: t.color.background }, children: valorEscrito }) })
+                : null] }));
 }
 const soDigitos = (s) => s.replace(/\D/g, "");
 /**

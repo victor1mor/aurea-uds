@@ -1,5 +1,5 @@
 import React from "react";
-import { type AureaStrings, type AureaTheme, type AureaThemePreference, type AureaDensity } from "./pure.js";
+import { reduzMovimento, type AureaStrings, type AureaTheme, type AureaThemePreference, type AureaDensity } from "./pure.js";
 export { cx, fundirRender, defaultStrings, ptBR, defaultSpriteUrl, universalStates, stateSeverity, type AureaStrings, type UniversalState, type AureaTheme, type AureaThemePreference, type AureaDensity } from "./pure.js";
 export declare const controlesRotulaveis: WeakSet<object>;
 export declare const controlesQueRecebemOErro: WeakSet<object>;
@@ -34,7 +34,7 @@ export declare const DentroDoProviderContext: React.Context<boolean>;
 export declare const avisosAncorados: import("@base-ui/react").ToastManager<any>;
 export declare const PortalContext: React.Context<HTMLElement | null | undefined>;
 export declare const usePortalContainer: () => HTMLElement | null | undefined;
-export declare const reduzMovimento: () => boolean;
+export { reduzMovimento };
 export declare function tempoDoToken(el: Element, duracao: string, curva: string): {
     duration: number;
     easing: string;

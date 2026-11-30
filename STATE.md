@@ -18,16 +18,16 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 | Hooks públicos com ficha | 12 |
 | Maturidade declarada nas fichas | Deprecated 2 · Ready 50 · Stable 110 |
 | Receitas de arquétipo (`patterns/*.md`) | 23 |
-| Classes declaradas no CSS do core | 1149 |
+| Classes declaradas no CSS do core | 1160 |
 
 ## Tokens
 
 | Métrica | Valor |
 |---|---|
-| Declarações emitidas | 1901 |
-| Nomes distintos | 242 |
-| Nomes referenciados pelo core | 196 |
-| Nomes nunca referenciados pelo core | 46 |
+| Declarações emitidas | 1905 |
+| Nomes distintos | 246 |
+| Nomes referenciados pelo core | 197 |
+| Nomes nunca referenciados pelo core | 49 |
 
 ## Catálogo gerado
 
@@ -70,7 +70,7 @@ starter têm o mínimo do modelo e ainda não têm `features` nem `examples`. O 
 
 | Métrica | Valor |
 |---|---|
-| Chamadas de `test()` nos testes unitários | 2718 |
+| Chamadas de `test()` nos testes unitários | 2721 |
 | Componentes citados nos testes unitários | 160 de 138 |
 | Specs de navegador (Playwright) | 116 |
 | Baselines de screenshot no repositório | 48 |

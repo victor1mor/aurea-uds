@@ -47,6 +47,13 @@ export interface ButtonProps extends Omit<PressableProps, "children" | "style"> 
     loading?: boolean;
     /** Estado de alternância, anunciado ao leitor de tela como `checked`. */
     pressed?: boolean;
+    /** SEGURAR PARA CONFIRMAR (o lote 124), o mesmo da web: o botão só age depois de segurado. Ele enche enquanto o dedo
+     *  segura; soltar antes volta e balança; no fim, chama esta função (o toque, sozinho, não faz nada) e vibra. */
+    onHoldConfirm?: () => void;
+    /** Quanto tempo segurar, em ms. Padrão: 1200. */
+    holdDuration?: number;
+    /** O estado confirmado, controlado: `false` esvazia o botão de novo. Sem ele, o botão confirma uma vez só. */
+    holdConfirmed?: boolean;
     /**
      * GAR-14 (0.28.0): o botão COMPARTILHA — os mesmos nomes da web. No aparelho, abre o compartilhar do
      * sistema (`Share` do React Native); o link vai DENTRO da mensagem no Android, que descarta o `url`.

@@ -36,6 +36,9 @@
 // tocar motor. Na dúvida, ele NÃO entra — cliente a mais é lento, servidor a mais é quebrado.
 import React, {forwardRef, type AnchorHTMLAttributes, type ChangeEvent, type HTMLAttributes, type InputHTMLAttributes, type ReactElement,
   type ReactNode, type RefAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes} from "react";
+// A única peça de cliente que este arquivo usa (o lote 124): o número que rola no `KPI`. Ela entra como peça de
+// cliente dentro da marcação de servidor — o `KPI` continua sendo desenhado no servidor, e só o número acende no navegador.
+import {NumeroQueRola} from "./vida-client.js";
 import {cx, fundirRender, juntarMarcado, juntarToque, peleDoEixo, type Responsive} from "./pure.js";
 // As contas de cor são funções puras, sem estado e sem navegador (ADR-0069): o `ColorSwatch` usa a do contraste.
 import {contrastingInk, hsbToRgb, parseColor} from "./color.js";
@@ -419,7 +422,8 @@ export interface KPIProps extends HTMLAttributes<HTMLDivElement>,RefAttributes<H
 }
 export function KPI({label,value,trend,direction,tone,directionLabel,variant="card",bars,defaultBar,className,...props}:KPIProps){
   const tom=direction?(tone??TOM_DA_DIRECAO[direction]):undefined;
-  const miolo=<><span className="muted">{label}</span><strong>{value}</strong>
+  // OS NÚMEROS QUE ROLAM (o lote 124): o valor de texto ou número rola quando muda. Em repouso é o `<strong>` de sempre.
+  const miolo=<><span className="muted">{label}</span>{typeof value==="string"||typeof value==="number"?<NumeroQueRola as="strong">{String(value)}</NumeroQueRola>:<strong>{value}</strong>}
     {(trend||trend===0||direction)&&<small className={direction?cx("kpi-trend",`kpi-trend-${direction}`,`kpi-tone-${tom}`):undefined}>
       {direction&&<span className="kpi-trend-icon" aria-hidden="true"/>}
       {direction&&<span className="sr-only">{directionLabel??PALAVRA_DA_DIRECAO[direction]}</span>}

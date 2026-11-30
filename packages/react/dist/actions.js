@@ -4,6 +4,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 // do registry — a taxonomia já existia e é gateada. A ordem de import entre eles é um DAG:
 // internal → system → actions → feedback → inputs → navigation → layout → data-display → resto.
 import React, { useRef, forwardRef, cloneElement } from "react";
+import { molaDoToken, podeAnimar, useIconesQueTrocam, useLarguraComMola, useSegurar, TextoQueTroca } from "./vida-client.js";
 import { classesResponsivas, ehResponsivo, juntarToque, peleDoEixo, soOValor, valorBase } from "./pure.js";
 import { useResponsiveValue } from "./responsivo-runtime.js";
 import { Toolbar as BaseToolbar } from "@base-ui/react/toolbar";
@@ -111,7 +112,7 @@ const NOME_DA_TECLA = { ctrl: "Control", control: "Control", "⌃": "Control", c
     shift: "Shift", "⇧": "Shift", alt: "Alt", option: "Alt", "⌥": "Alt", enter: "Enter", "↵": "Enter", esc: "Escape", escape: "Escape" };
 const atalhoAnunciado = (kbd) => typeof kbd === "string" ? (kbd || undefined)
     : kbd && kbd.length > 0 ? kbd.map(k => NOME_DA_TECLA[k.toLowerCase()] ?? k).join("+") : undefined;
-export const Button = forwardRef(function Button({ variant: variantPedida, appearance, tone, size: sizePedido, quiet, loading, leadingIcon, trailingIcon, className, children, disabled: disabledPedido, type = "button", href, fullWidth, grow, target, rel, download, kbd, onPress, onClick: onClickPedido, onClickCapture, "aria-disabled": ariaDisabled, render, share, glow, ring, ...props }, ref) {
+export const Button = forwardRef(function Button({ variant: variantPedida, appearance, tone, size: sizePedido, quiet, loading, leadingIcon, trailingIcon, className, children, disabled: disabledPedido, type = "button", href, fullWidth, grow, target, rel, download, kbd, onPress, onClick: onClickPedido, onClickCapture, "aria-disabled": ariaDisabled, render, share, glow, ring, onHoldConfirm, holdDuration = 1200, holdConfirmed, ...props }, ref) {
     const grupo = React.useContext(GrupoDeBotoesContext);
     const onClick = juntarToque(onPress, onClickPedido);
     // O `pressed` saiu do Button no 1.0-A (0.76.0): o botão que fica ligado é o `Toggle`, que guarda o estado.
@@ -135,7 +136,23 @@ export const Button = forwardRef(function Button({ variant: variantPedida, appea
     // da frente; e sem conteúdo (o `IconButton` ocupado) o invólucro vazio some, senão o `gap` dele
     // empurraria a rodinha para fora do centro. Fora do estado ocupado o HTML é o mesmo de antes.
     const temConteudo = children != null && children !== false;
-    const inner = _jsxs(_Fragment, { children: [loading ? _jsx("span", { className: "spinner" }) : leadingIcon && _jsx(Icon, { name: leadingIcon }), (temConteudo || !loading) && _jsx("span", { children: children }), typeof kbd === "string" ? (kbd && _jsx(Kbd, { className: "btn-kbd", children: kbd })) : kbd && kbd.length > 0 && _jsx("span", { className: "btn-kbds", children: kbd.map((k, i) => _jsx(Kbd, { className: "btn-kbd", children: k }, i)) }), trailingIcon && _jsx(Icon, { name: trailingIcon })] });
+    // O BOTÃO QUE SE TRANSFORMA (o lote 124, ADR-0096): o texto de uma palavra só (string ou número) troca pelo
+    // `TextoQueTroca` — só as letras que mudam sobem do borrão —, a largura acompanha com a mola suave e os ícones entram e
+    // saem (`useIconesQueTrocam`). Em repouso o HTML é o de antes: o `TextoQueTroca` É o `<span>` do texto.
+    const texto = typeof children === "string" || typeof children === "number" ? String(children) : null;
+    const raiz = useRef(null);
+    const juntarRef = React.useCallback((n) => { raiz.current = n; if (typeof ref === "function")
+        ref(n);
+    else if (ref)
+        ref.current = n; }, [ref]);
+    const chaveDaForma = `${texto ?? ""}|${loading ? 1 : 0}|${String(leadingIcon ?? "")}|${String(trailingIcon ?? "")}`;
+    useLarguraComMola(raiz, chaveDaForma, !fullWidth && !grow);
+    useIconesQueTrocam(raiz, chaveDaForma);
+    // SEGURAR PARA CONFIRMAR (o lote 124): com `onHoldConfirm`, o clique não age — a ação só vem depois de segurar
+    // `holdDuration` ms. O cheio é uma cópia do conteúdo, na cor cheia, recortada até onde o tempo chegou (`--hold`).
+    const segurar = useSegurar(raiz, { ativo: !!onHoldConfirm && !disabled && !loading, duracao: holdDuration, aoConfirmar: onHoldConfirm, confirmado: holdConfirmed });
+    const idDaDica = React.useId();
+    const inner = _jsxs(_Fragment, { children: [loading ? _jsx("span", { className: "spinner" }) : leadingIcon && _jsx(Icon, { name: leadingIcon }), (temConteudo || !loading) && (texto !== null ? _jsx(TextoQueTroca, { children: texto }) : _jsx("span", { children: children })), typeof kbd === "string" ? (kbd && _jsx(Kbd, { className: "btn-kbd", children: kbd })) : kbd && kbd.length > 0 && _jsx("span", { className: "btn-kbds", children: kbd.map((k, i) => _jsx(Kbd, { className: "btn-kbd", children: k }, i)) }), trailingIcon && _jsx(Icon, { name: trailingIcon })] });
     // INERTE ≠ DESABILITADO, e a diferença é medida (M4, 13/08/2026): `disabled` tira o botão da
     // ordem de foco, então quem navega por teclado nunca alcança a explicação de POR QUE não dá — e
     // "não dá porque você não tem permissão" é justamente o caso em que a explicação é tudo. O
@@ -176,11 +193,14 @@ export const Button = forwardRef(function Button({ variant: variantPedida, appea
     // o bloqueio vem POR ÚLTIMO: nenhum `onClick` do elemento passa.
     if (render) {
         const dele = (render.props ?? {});
-        return cloneElement(render, { ref, ...shared, ...props, ...dele, className: cx(cls, dele.className), ...((off || inerte) ? { "aria-disabled": true, onClick: bloqueia, onClickCapture: bloqueia } : { onClick: dele.onClick ?? onClick, onClickCapture: dele.onClickCapture ?? onClickCapture }), children: inner });
+        return cloneElement(render, { ref: juntarRef, ...shared, ...props, ...dele, className: cx(cls, dele.className), ...((off || inerte) ? { "aria-disabled": true, onClick: bloqueia, onClickCapture: bloqueia } : { onClick: dele.onClick ?? onClick, onClickCapture: dele.onClickCapture ?? onClickCapture }), children: inner });
     }
     if (href !== undefined)
-        return _jsx("a", { ref: ref, className: cls, target: target, rel: rel, download: download, ...shared, ...props, ...(off ? { "aria-disabled": true } : { href }), ...eventos, children: inner });
-    return _jsx("button", { ref: ref, type: type, className: cls, disabled: off, "aria-disabled": inerte || undefined, ...shared, ...marcaDoShare, ...(inerte ? { onClick: bloqueia, onClickCapture: bloqueia } : { onClick: aoClicarNoShare, onClickCapture }), ...props, children: inner });
+        return _jsx("a", { ref: juntarRef, className: cls, target: target, rel: rel, download: download, ...shared, ...props, ...(off ? { "aria-disabled": true } : { href }), ...eventos, children: inner });
+    // A dica ("pressione e segure") fica FORA do botão: dentro, ela entraria no nome dele.
+    if (onHoldConfirm)
+        return _jsxs(_Fragment, { children: [_jsxs("button", { ref: juntarRef, type: type, className: cx(cls, "btn-hold"), disabled: off, "aria-disabled": inerte || undefined, "aria-describedby": cx(idDaDica, props["aria-describedby"]), ...shared, ...props, ...(inerte ? {} : segurar), onClick: (e) => e.preventDefault(), children: [inner, _jsx("span", { className: "btn-hold-fill", "aria-hidden": "true", children: inner })] }), _jsx("span", { id: idDaDica, className: "sr-only", children: s.holdToConfirm })] });
+    return _jsx("button", { ref: juntarRef, type: type, className: cls, disabled: off, "aria-disabled": inerte || undefined, ...shared, ...marcaDoShare, ...(inerte ? { onClick: bloqueia, onClickCapture: bloqueia } : { onClick: aoClicarNoShare, onClickCapture }), ...props, children: inner });
 });
 function temConteudoVisivel(children) {
     const itens = React.Children.toArray(children);
@@ -239,10 +259,60 @@ export const CloseButton = forwardRef(function CloseButton({ label, className, c
     const s = useAureaStrings();
     return _jsx(Button, { ref: ref, variant: "tertiary", className: cx("close-button", className), "aria-label": label ?? s.close, ...props, children: children ?? _jsx(Icon, { name: "x", weight: "bold" }) });
 });
-export const ThemeToggle = forwardRef(function ThemeToggle({ className, mode = "light-dark", ...props }, ref) {
+function trocarTemaAtravessando(botao, modo, trocar) {
+    const doc = document, html = document.documentElement;
+    const mola = molaDoToken(html, "smooth");
+    if (!doc.startViewTransition || reduzMovimentoDaPagina() || !mola) {
+        trocar();
+        return;
+    }
+    const r = botao.getBoundingClientRect(), W = innerWidth, H = innerHeight, cx0 = r.left + r.width / 2, cy0 = r.top + r.height / 2;
+    html.setAttribute("data-aurea-theme-transition", "");
+    const vt = doc.startViewTransition(() => new Promise(pronto => {
+        const obs = new MutationObserver(() => { obs.disconnect(); pronto(); });
+        obs.observe(html, { attributes: true, attributeFilter: ["data-theme"] });
+        trocar();
+        setTimeout(() => { obs.disconnect(); pronto(); }, 150);
+    }));
+    // a revelação dura o dobro da mola suave até o círculo cobrir a tela; o eclipse, um pouco mais (ele anda mais)
+    const tempo = { duration: mola.duration * 1.1, easing: mola.easing };
+    vt.ready.then(() => {
+        if (modo === "eclipse") {
+            const R = Math.hypot(W, H);
+            html.animate({ clipPath: [`circle(${R}px at ${-R}px ${H / 2}px)`, `circle(${R}px at ${W / 2}px ${H / 2}px)`] }, { ...tempo, duration: tempo.duration * 1.25, pseudoElement: "::view-transition-new(root)" });
+            html.animate({ filter: ["brightness(1)", "brightness(.55)"] }, { ...tempo, duration: tempo.duration * 1.25, pseudoElement: "::view-transition-old(root)" });
+        }
+        else {
+            const raio = Math.hypot(Math.max(cx0, W - cx0), Math.max(cy0, H - cy0));
+            html.animate({ clipPath: [`circle(0px at ${cx0}px ${cy0}px)`, `circle(${raio}px at ${cx0}px ${cy0}px)`] }, { ...tempo, pseudoElement: "::view-transition-new(root)" });
+        }
+    }, () => { });
+    vt.finished.then(() => html.removeAttribute("data-aurea-theme-transition"), () => html.removeAttribute("data-aurea-theme-transition"));
+}
+const reduzMovimentoDaPagina = () => typeof matchMedia === "function" && matchMedia("(prefers-reduced-motion: reduce)").matches;
+export const ThemeToggle = forwardRef(function ThemeToggle({ className, mode = "light-dark", transition = "reveal", ...props }, ref) {
     const { theme, preference, toggleTheme, setTheme } = useAureaTheme();
     const s = useAureaStrings();
     const escuro = theme === "dark";
+    // O SOL E A LUA TROCAM GIRANDO (o lote 124): o ícone novo entra de um quarto de volta, pequeno e borrado, com a mola
+    // firme. A primeira pintura não gira (o tema que chega ao abrir a página não é uma troca).
+    const icone = useRef(null);
+    const temaDeAntes = useRef(theme);
+    const juntarRef = React.useCallback((n) => { icone.current = n; if (typeof ref === "function")
+        ref(n);
+    else if (ref)
+        ref.current = n; }, [ref]);
+    React.useLayoutEffect(() => {
+        const antes = temaDeAntes.current;
+        temaDeAntes.current = theme;
+        const el = icone.current?.querySelector("svg");
+        if (antes === undefined || antes === theme || !el || !podeAnimar(icone.current))
+            return;
+        const mola = molaDoToken(el, "firm");
+        if (!mola)
+            return;
+        el.animate([{ transform: "rotate(-90deg) scale(.5)", filter: "blur(4px)", opacity: 0 }, { transform: "none", filter: "blur(0)", opacity: 1 }], mola);
+    }, [theme]);
     const nome = React.useId();
     // A CHAVE DE TRÊS POSIÇÕES (15/10/2026, o Victor: "A, B, C, pode"): a do topo da referência, medida nela — a
     // cápsula de 34 com as três opções de 26 e o glifo de 16. São botões de opção NATIVOS, como as amostras do
@@ -258,7 +328,10 @@ export const ThemeToggle = forwardRef(function ThemeToggle({ className, mode = "
     // O corpo do `IconButton`, escrito aqui só para o glifo sair na forma CHEIA (ADR-0053: a lua e o
     // sol cheios, como os do conjunto de ícones anterior, aprovados pela imagem em 25/09/2026). O `IconButton` público não
     // tem peso de ícone.
-    return _jsx(Button, { ref: ref, variant: "ghost", className: cx("btn-icon", escuro ? "theme-toggle-sun" : "theme-toggle-moon", className), "aria-label": escuro ? s.themeToLight : s.themeToDark, onClick: toggleTheme, ...props, children: _jsx(Icon, { name: escuro ? "sun" : "moon", weight: "fill" }) });
+    return _jsx(Button, { ref: juntarRef, variant: "ghost", className: cx("btn-icon", escuro ? "theme-toggle-sun" : "theme-toggle-moon", className), "aria-label": escuro ? s.themeToLight : s.themeToDark, onClick: (e) => { if (transition === "none")
+            toggleTheme();
+        else
+            trocarTemaAtravessando(e.currentTarget, transition, toggleTheme); }, ...props, children: _jsx(Icon, { name: escuro ? "sun" : "moon", weight: "fill" }) });
 });
 export function ButtonGroup({ label, orientation, variant, size, fullWidth, disabled, detached, className, ...props }) {
     const s = useAureaStrings();

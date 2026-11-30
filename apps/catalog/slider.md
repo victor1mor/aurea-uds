@@ -123,6 +123,14 @@ const [colour, setColour] = useState("rgb(240, 194, 0)");
 <Slider label="Blue" channel="blue" value={colour} onValueChange={setColour} />
 ```
 
+### Elastic
+
+elastic: pull past either end and the track stretches like rubber, then springs back with your release speed; the thumb swells under the finger and a value tag sways with the speed. Home and End at an end give a pull that comes back. One value, horizontal.
+
+```tsx
+<Slider label="Volume" defaultValue={40} elastic />
+```
+
 ### Disabled
 
 Unavailable, not hidden.
@@ -166,3 +174,4 @@ const [colour, setColour] = useState("rgb(4, 133, 247)");
 | `colorSpace` | `"hsb" \| "hsl" \| "rgb"` | "hsb" | With channel: the space of hue and saturation. The other channels already say theirs (red, green and blue are rgb), so one colorSpace serves every track of a picker; with hue or saturation, rgb reads as hsb. |
 | `className` | `string` | — | Merged onto the outermost element, after the Aurea skin. |
 | `id` | `string` | — | The id of the slider root. |
+| `elastic` | `boolean` | false | The elastic slider: pulling past either end stretches the track like rubber, and it springs back with the release speed; the thumb swells under the finger; a value tag rises over the thumb and sways with the speed. One value, horizontal. With reduced motion, nothing stretches or sways. |

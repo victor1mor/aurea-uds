@@ -23,6 +23,7 @@ import {Icon, type AureaIcon, type AureaIconRegistry} from "./icon.js";
 import {Label, useCampo} from "./inputs.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
 import {formatarNumero} from "./numero.js";
+import {animarMola} from "./vida.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens, usePeleSobreAMarca} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
@@ -146,6 +147,10 @@ export interface SliderProps<V extends number | readonly number[] = number | rea
   showValue?: boolean;
   /** Com dois valores, o nome de cada alça, na ordem ("Mínimo", "Máximo"). */
   thumbLabels?: readonly string[];
+  /** O SLIDER ELÁSTICO (o lote 124), o mesmo da web: puxar além da ponta estica o trilho como borracha, e ele volta com
+   *  a força do dedo; a alça incha na mão; a etiqueta do valor sobe sobre a alça e balança com a velocidade. Um valor só,
+   *  deitado. Com menos movimento, nada estica nem balança. */
+  elastic?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -156,7 +161,7 @@ interface ControleDoDeslizante {
   pegar: (i: number) => void;
   pegarNoTrilho: (e: GestureResponderEvent) => void;
   mover: (g: PanResponderGestureState) => void;
-  soltar: () => void;
+  soltar: (vx?: number) => void;
   passo: (i: number, sentido: 1 | -1) => void;
 }
 
@@ -176,9 +181,10 @@ interface ControleDoDeslizante {
 export function Slider<V extends number | readonly number[]>({
   label, labelHidden, value, defaultValue, onValueChange, onValueCommitted,
   min = 0, max = 100, step = 1, orientation = "horizontal", disabled, format, locale,
-  showValue = true, thumbLabels, style, testID,
+  showValue = true, thumbLabels, elastic, style, testID,
 }: SliderProps<V>) {
   const t = useAureaTokens();
+  const reduzirMovimento = useReduceMotion();
   const s = folha(t);
   const strings = useAureaStrings();
   const campo = useCampo();
@@ -193,6 +199,15 @@ export function Slider<V extends number | readonly number[]>({
   const valores = value !== undefined ? paraLista(value) : proprio;
   const [trilho, setTrilho] = React.useState(0);
   const [arrastando, setArrastando] = React.useState<number | null>(null);
+  // O ELÁSTICO (o lote 124): `sobra` é quanto o dedo passou da ponta, já com a resistência da borracha (em dp; negativo
+  // no começo do trilho); `inclinacao` é o ângulo da etiqueta, que pende para o lado contrário da velocidade.
+  const elastico = !!elastic && !faixa && !vertical;
+  const [sobra, setSobra] = React.useState(0);
+  const inclinacao = React.useRef(new Animated.Value(0)).current;
+  const pararVolta = React.useRef<(() => void) | null>(null);
+  React.useEffect(() => () => pararVolta.current?.(), []);
+  const LIMITE = 56;
+  const borracha = (d: number) => (1 - 1 / ((d * 0.55) / LIMITE + 1)) * LIMITE;
 
   // A alça mede 28 no eixo do movimento; o curso dela é o trilho menos ela — a alça nunca sai do
   // trilho (a conta da referência).
@@ -222,6 +237,8 @@ export function Slider<V extends number | readonly number[]>({
   };
   const comprometer = () => onValueCommitted?.(saida(vivos.current));
 
+  const sobraViva = React.useRef(0);
+  sobraViva.current = sobra;
   const ctl = React.useRef<ControleDoDeslizante>(null as unknown as ControleDoDeslizante);
   ctl.current = {
     inativo,
@@ -254,6 +271,12 @@ export function Slider<V extends number | readonly number[]>({
       const ag = gesto.current;
       if (!ag || curso <= 0) return;
       const delta = vertical ? -g.dy : g.dx;
+      if (elastico && reduzirMovimento === false) {
+        // onde o dedo está, em dp desde o começo do curso: além das pontas, a borracha
+        const px = fracao(ag.inicio) * curso + delta;
+        setSobra(px < 0 ? -borracha(-px) : px > curso ? borracha(px - curso) : 0);
+        Animated.spring(inclinacao, {toValue: Math.max(-24, Math.min(24, -g.vx * 18)), ...t.spring.springElastic, useNativeDriver: driverNativo()}).start();
+      }
       if (ag.decidir && delta !== 0) {
         const iguais = vivos.current.flatMap((v, k) => (v === vivos.current[ag.i] ? [k] : []));
         ag.i = delta < 0 ? iguais[0] : iguais[iguais.length - 1];
@@ -262,11 +285,18 @@ export function Slider<V extends number | readonly number[]>({
       }
       mudar(ag.i, ag.inicio + (delta / curso) * (max - min));
     },
-    soltar: () => {
+    soltar: (vx = 0) => {
       if (!gesto.current) return;
       gesto.current = null;
       setArrastando(null);
       comprometer();
+      if (elastico) {
+        Animated.spring(inclinacao, {toValue: 0, ...t.spring.springElastic, useNativeDriver: driverNativo()}).start();
+        if (sobraViva.current !== 0) {
+          pararVolta.current?.();
+          pararVolta.current = animarMola(sobraViva.current, 0, t.spring.springElastic, (o) => setSobra(o), {v: vx * 1000 * 0.25, eps: 0.05});
+        }
+      }
     },
     passo: (i, sentido) => {
       if (inativo) return;
@@ -285,7 +315,7 @@ export function Slider<V extends number | readonly number[]>({
     onPanResponderTerminationRequest: () => false,
     onPanResponderGrant: (e) => ctl.current.pegarNoTrilho(e),
     onPanResponderMove: (_e, g) => ctl.current.mover(g),
-    onPanResponderRelease: () => ctl.current.soltar(),
+    onPanResponderRelease: (_e, g) => ctl.current.soltar(g.vx),
     onPanResponderTerminate: () => ctl.current.soltar(),
   }), []);
 
@@ -307,6 +337,12 @@ export function Slider<V extends number | readonly number[]>({
     <Text size="xs" weight={500} numeric font="ui">{valores.map(texto).join(" – ")}</Text>
   ) : null;
 
+  // O trilho esticado: escala no eixo (a ponta presa é a do outro lado), um pouco mais fino quanto mais estica. A alça
+  // recebe a escala inversa, para não deformar.
+  const sx = trilho > 0 ? (trilho + Math.abs(sobra)) / trilho : 1;
+  const sy = 1 - Math.min(0.4, (Math.abs(sobra) / LIMITE) * 0.4);
+  const esticado: ViewStyle | null = sobra !== 0
+    ? {transformOrigin: sobra < 0 ? "right" : "left", transform: [{scaleX: sx}, {scaleY: sy}]} : null;
   const trilhoDesenhado = (
     <View
       {...gestoDoTrilho.panHandlers}
@@ -316,7 +352,7 @@ export function Slider<V extends number | readonly number[]>({
       }}
       hitSlop={vertical ? {left: folga, right: folga} : {top: folga, bottom: folga}}
       testID={testID ? `${testID}-trilho` : undefined}
-      style={[s.trilho, vertical && s.trilhoVertical]}>
+      style={[s.trilho, vertical && s.trilhoVertical, esticado]}>
       <View pointerEvents="none" style={[s.preenchimento, vertical ? s.preenchimentoEmPe : s.preenchimentoDeitado, preenchido]} />
       {valores.map((v, i) => (
         <AlcaDoDeslizante
@@ -330,6 +366,9 @@ export function Slider<V extends number | readonly number[]>({
           nome={thumbLabels?.[i] ?? nomeDoGrupo}
           valorEscrito={texto(v)}
           porcento={Math.round(fracao(v) * 100)}
+          elastico={elastico}
+          contraEscala={sobra !== 0 ? [1 / sx, 1 / sy] : null}
+          inclinacao={inclinacao}
           rotulosDasAcoes={[strings.increment, strings.decrement]}
           testID={testID ? `${testID}-alca-${i}` : undefined}
         />
@@ -359,8 +398,11 @@ export function Slider<V extends number | readonly number[]>({
 
 function AlcaDoDeslizante({
   indice, ctl, vertical, deslocamento, arrastando, inativo, nome, valorEscrito, porcento,
-  rotulosDasAcoes, testID,
+  rotulosDasAcoes, testID, elastico = false, contraEscala = null, inclinacao,
 }: {
+  elastico?: boolean;
+  contraEscala?: [number, number] | null;
+  inclinacao?: Animated.Value;
   indice: number;
   ctl: React.RefObject<ControleDoDeslizante>;
   vertical: boolean;
@@ -381,12 +423,15 @@ function AlcaDoDeslizante({
   // "menos movimento" ela salta, sem deslizar.
   const escala = React.useRef(new Animated.Value(1)).current;
   React.useEffect(() => {
-    const destino = arrastando ? 0.9 : 1;
+    // O elástico (o lote 124): a alça INCHA na mão (1,28, a mola firme), como a da web.
+    const destino = arrastando ? (elastico ? 1.28 : 0.9) : 1;
     if (reduzir !== false) { escala.setValue(destino); return; }
-    const a = Animated.timing(escala, {toValue: destino, duration: t.size.durationFast, useNativeDriver: driverNativo()});
+    const a = elastico
+      ? Animated.spring(escala, {toValue: destino, ...t.spring.springFirm, useNativeDriver: driverNativo()})
+      : Animated.timing(escala, {toValue: destino, duration: t.size.durationFast, useNativeDriver: driverNativo()});
     a.start();
     return () => a.stop();
-  }, [arrastando, reduzir, escala, t.size.durationFast]);
+  }, [arrastando, reduzir, escala, t.size.durationFast, elastico, t.spring.springFirm]);
 
   const gesto = React.useMemo(() => PanResponder.create({
     onStartShouldSetPanResponder: () => !ctl.current.inativo,
@@ -394,7 +439,7 @@ function AlcaDoDeslizante({
     onPanResponderTerminationRequest: () => false,
     onPanResponderGrant: () => ctl.current.pegar(indice),
     onPanResponderMove: (_e, g) => ctl.current.mover(g),
-    onPanResponderRelease: () => ctl.current.soltar(),
+    onPanResponderRelease: (_e, g) => ctl.current.soltar(g.vx),
     onPanResponderTerminate: () => ctl.current.soltar(),
   }), [ctl, indice]);
 
@@ -425,9 +470,21 @@ function AlcaDoDeslizante({
         else if (nomeDaAcao === "decrement") ctl.current.passo(indice, -1);
       }}
       {...estadoAcessivel({disabled: inativo})}
-      style={[s.alca, vertical ? s.alcaEmPe : s.alcaDeitada, vertical ? {bottom: deslocamento} : {left: deslocamento}]}>
+      style={[s.alca, vertical ? s.alcaEmPe : s.alcaDeitada, vertical ? {bottom: deslocamento} : {left: deslocamento},
+        contraEscala && {transform: [{scaleX: contraEscala[0]}, {scaleY: contraEscala[1]}]}]}>
       <Animated.View style={[s.bolinha, maisContraste && {backgroundColor: marcaDoControle(t, t.color.controlThumb, true)},
         {transform: [{scale: escala}]}]} />
+      {/* A etiqueta do valor (o elástico, o lote 124): sobre a alça, presa embaixo, inclina com a velocidade. Desenho só:
+          quem diz o valor é a própria alça (`accessibilityValue`). */}
+      {elastico && arrastando && inclinacao
+        ? <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+            style={{position: "absolute", bottom: "100%", marginBottom: t.size.space3, alignSelf: "center", minWidth: t.size.space10,
+              alignItems: "center", paddingHorizontal: t.size.space3, paddingVertical: t.size.space1, ...canto(t.size.radiusControl),
+              backgroundColor: t.color.foreground, transformOrigin: "bottom",
+              transform: [{rotate: inclinacao.interpolate({inputRange: [-24, 24], outputRange: ["-24deg", "24deg"]})}]}}>
+            <Text size="sm" weight={600} numeric style={{color: t.color.background}}>{valorEscrito}</Text>
+          </Animated.View>
+        : null}
     </View>
   );
 }

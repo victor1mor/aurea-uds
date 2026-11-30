@@ -13,7 +13,7 @@ import {gradeDoSite} from "../comum/grade-montagem.mjs";
 
 
 export default function animation(site, doc) {
-  const g = docsB(site, doc, {arquivos: ["Example.tsx", "results.css", "app.css", "motion.ts", "FadeIn.tsx"]});
+  const g = docsB(site, doc, {arquivos: ["Example.tsx", "results.css", "chip.css", "Spring.tsx", "app.css", "motion.ts", "FadeIn.tsx"]});
   const {h, A} = g;
 
   const pecas = [

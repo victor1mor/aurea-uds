@@ -22,6 +22,16 @@ mode="light-dark-system" is the switch at the top of this site: three choices in
 <ThemeToggle mode="light-dark-system" />
 ```
 
+### How the new theme arrives
+
+transition="reveal" (the default) grows the new theme from the button in a circle across the page; "eclipse" crosses it from left to right; "none" switches at once. The sun and the moon swap with a turn. It uses the browser's view transition; without it, or with reduced motion, the switch is immediate.
+
+```tsx
+<ThemeToggle transition="reveal" />
+<ThemeToggle transition="eclipse" />
+<ThemeToggle transition="none" />
+```
+
 ### Sizes
 
 The control sizes, from xs to xl; on a touch screen every size floors at 44.
@@ -43,3 +53,4 @@ The control sizes, from xs to xl; on a touch screen every size floors at 44.
 | `disabled` | `boolean` | false | Blocks the switch. |
 | `className` | `string` | — | Added to the button. |
 | `grow` | `boolean` | false | Inherited from Button: the button takes the free space of its row. |
+| `transition` | `reveal \| eclipse \| none` | reveal | Web only. How the new theme arrives: `reveal` grows from the button in a circle across the page; `eclipse` crosses the page from left to right; `none` switches at once. Uses the browser's view transition; without it, or with reduced motion, the switch is immediate. Only the toggle button (mode `light-dark`). On both platforms the sun and moon swap with a turn on the firm spring. |

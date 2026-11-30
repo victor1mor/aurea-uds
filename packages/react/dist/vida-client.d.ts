@@ -1,0 +1,86 @@
+import React from "react";
+import { type NomeDaMola } from "./molas.js";
+/** A curva e o tempo de uma mola da folha (`--spring-*`: `753ms linear(…)`), ou `null` sem a folha. */
+export declare function molaDoToken(el: Element, nome: NomeDaMola): {
+    duration: number;
+    easing: string;
+} | null;
+/** O tempo e a curva de um token comum (`--duration-*` com `--ease-*`), ou `null` sem a folha. */
+export declare function tempoDaFolha(el: Element, duracao: "fast" | "base" | "slow", curva: "standard" | "emphasized"): {
+    duration: number;
+    easing: string;
+} | null;
+/** Pode animar este elemento? Não, quando a pessoa pediu menos movimento, sem a folha, ou sem `animate()` (o jsdom). */
+export declare const podeAnimar: (el: Element | null | undefined) => el is HTMLElement;
+/**
+ * Move um número de `de` até `para` com a mola `nome`, chamando `aoMudar(x, v)` a cada quadro. Devolve a função que para.
+ * `v` é a velocidade de partida (em unidades por segundo): é ela que faz o trilho elástico voltar com a força da mão.
+ */
+export declare function animarMola(de: number, para: number, nome: NomeDaMola, aoMudar: (x: number, v: number) => void, { v, eps, aoFim }?: {
+    v?: number;
+    eps?: number;
+    aoFim?: () => void;
+}): () => void;
+/**
+ * A LARGURA ACOMPANHA, COM MOLA (o botão que se transforma). Quando `chave` muda e a largura natural de `ref` muda junto,
+ * a largura vai da antiga à nova com a mola suave, e no fim volta a ser a do conteúdo (`width` sai do estilo). `ativo`
+ * desliga (o botão de largura inteira não tem largura própria para animar).
+ */
+export declare function useLarguraComMola(ref: React.RefObject<HTMLElement | null>, chave: unknown, ativo?: boolean): void;
+/**
+ * SÓ AS LETRAS QUE MUDAM SOBEM DO BORRÃO. Em repouso é o texto inteiro, como sempre. Na troca, por um instante, cada
+ * letra vira um pedaço; as que mudaram (comparadas na mesma posição) sobem 0,4 em do borrão, uma depois da outra, no
+ * tempo e na curva de quem abre (`--duration-slow`, `--ease-emphasized`). No fim, o texto volta a ser um só.
+ */
+export declare function TextoQueTroca({ children }: {
+    children: string;
+}): React.JSX.Element;
+/**
+ * OS NÚMEROS QUE ROLAM. `children` é o texto JÁ formatado (`"R$ 9.999"`). Em repouso é o texto inteiro. Na troca, cada
+ * algarismo que mudou gira, com a mola de rolo, para o lado em que o número andou; os da esquerda param primeiro (55 ms
+ * entre um e outro); as colunas que nascem abrem a largura, e as que somem a fecham. O leitor de tela ouve o texto, nunca
+ * os rolos.
+ */
+export declare function NumeroQueRola({ children, className, as: Tag }: {
+    children: string;
+    className?: string;
+    as?: "span" | "strong";
+}): React.JSX.Element;
+/**
+ * OS ÍCONES QUE TROCAM (o botão que se transforma). Quando `chave` muda, o ícone que ENTRA cresce de 0,5 e aparece; o
+ * visto (`check`) se DESENHA da esquerda para a direita (um recorte que abre); o que SAI vira um fantasma no lugar onde
+ * estava e some — a seta sai para a frente, o resto encolhe —, mais rápido do que o novo entra.
+ */
+export declare function useIconesQueTrocam(ref: React.RefObject<HTMLElement | null>, chave: unknown): void;
+/**
+ * SEGURAR PARA CONFIRMAR. O botão enche enquanto a pessoa segura (mouse, dedo, Espaço ou Enter), no ritmo do TEMPO —
+ * linear de propósito: é um relógio. Soltou antes: o cheio volta com a mola firme e o botão balança ("ainda não"). Chegou
+ * ao fim: `aoConfirmar()`, um pulo pequeno e, no celular, uma vibração curta. O cheio fica até `confirmado` voltar a
+ * `false` (sem `confirmado`, o botão confirma uma vez só). `--hold` vai de 0 a 1 na própria peça.
+ */
+export declare function useSegurar(ref: React.RefObject<HTMLElement | null>, { ativo, duracao, aoConfirmar, confirmado, aoMudarSegurando }: {
+    ativo: boolean;
+    duracao: number;
+    aoConfirmar?: () => void;
+    confirmado?: boolean;
+    aoMudarSegurando?: (segurando: boolean) => void;
+}): {
+    onPointerDown: (e: React.PointerEvent<HTMLElement>) => void;
+    onPointerUp: () => void;
+    onPointerCancel: () => void;
+    onLostPointerCapture: () => void;
+    onBlur: () => void;
+    onKeyDown: (e: React.KeyboardEvent<HTMLElement>) => void;
+    onKeyUp: (e: React.KeyboardEvent<HTMLElement>) => void;
+    onContextMenu: (e: React.MouseEvent<HTMLElement>) => void;
+} | null;
+/**
+ * O SLIDER ELÁSTICO (o lote 124). Por cima do `Slider` de sempre (o motor continua cuidando do valor, do teclado e do
+ * papel `slider`):
+ *   • puxar além da ponta ESTICA o trilho como borracha (quanto mais longe, menos estica) e, ao soltar, ele volta com a
+ *     força da mão (a mola elástica, com a velocidade do arrasto);
+ *   • a etiqueta do valor (`.slider-tag`) segue a alça numa mola e BALANÇA com a velocidade, como um pêndulo preso embaixo;
+ *   • Home e End já na ponta dão um puxão para aquele lado, que volta.
+ * O estiramento é escala (`scale` no trilho, e o inverso na alça, para ela não deformar): nada muda de tamanho de verdade.
+ */
+export declare function useSliderElastico(raiz: React.RefObject<HTMLElement | null>, ativo: boolean): void;
