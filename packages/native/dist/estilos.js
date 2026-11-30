@@ -101,8 +101,15 @@ maisContraste || t.brand === "ember" ? t.color.focusStrong : t.color.primary;
 export const bordaDeFoco = (t, maisContraste = false, respiro) => ({
     borderColor: focoDoCampo(t, maisContraste),
     borderWidth: t.size.focusWidth,
-    ...(respiro != null ? { paddingHorizontal: respiro - (t.size.focusWidth - t.size.borderWidth) } : null),
+    // O recheio desconta a borda de foco INTEIRA (lote 126): o texto fica no `respiro`, com foco e sem foco.
+    ...(respiro != null ? { paddingHorizontal: respiro - t.size.focusWidth } : null),
 });
+/**
+ * A BORDA NÃO EMPURRA (lote 126, 30/11/2026, o mesmo conserto da web): a borda transparente do "sem linha" (ADR-0072)
+ * fica — o foco e o erro pintam nela —, mas a espessura dela sai do recheio, e o que está dentro começa a `distancia` da
+ * beirada, como o token diz (o campo a 12, como a referência), e não 1 depois.
+ */
+export const dentroDaBorda = (t, distancia) => distancia - t.size.borderWidth;
 /**
  * No navegador (`react-native-web`), o campo de texto ganha também o anel de foco da web, por fora da borda — e o foco
  * sai com DUAS linhas (o Victor viu no site, 04/11/2026). No nativo o foco É a borda (`bordaDeFoco`): o anel sai. Só

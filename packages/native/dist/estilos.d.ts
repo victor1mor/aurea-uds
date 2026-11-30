@@ -71,6 +71,12 @@ export declare const focoDoCampo: (t: AureaTokens, maisContraste?: boolean) => s
  */
 export declare const bordaDeFoco: (t: AureaTokens, maisContraste?: boolean, respiro?: number) => ViewStyle;
 /**
+ * A BORDA NÃO EMPURRA (lote 126, 30/11/2026, o mesmo conserto da web): a borda transparente do "sem linha" (ADR-0072)
+ * fica — o foco e o erro pintam nela —, mas a espessura dela sai do recheio, e o que está dentro começa a `distancia` da
+ * beirada, como o token diz (o campo a 12, como a referência), e não 1 depois.
+ */
+export declare const dentroDaBorda: (t: AureaTokens, distancia: number) => number;
+/**
  * No navegador (`react-native-web`), o campo de texto ganha também o anel de foco da web, por fora da borda — e o foco
  * sai com DUAS linhas (o Victor viu no site, 04/11/2026). No nativo o foco É a borda (`bordaDeFoco`): o anel sai. Só
  * entra no `TextInput` de uma peça que pinta a borda de foco, e SÓ no navegador: no telefone a Nova Arquitetura também

@@ -89,7 +89,8 @@ describe("Field — a ligação que a web faz e o RN não tem", () => {
   // 0.32.0: o respiro passou ao da caixa alta da referência, 8 (`space2`); era o 12 da web.
   it("a caixa alta tem o respiro do CSS e alinha no topo", () => {
     render(<Envolve><Textarea /></Envolve>);
-    expect(estilo("TextInput").paddingVertical).toBe(tokens.size.space2);
+    // Lote 126: o recheio desconta a borda transparente; o texto começa a 8 da beirada, como no CSS.
+    expect(Number(estilo("TextInput").paddingVertical) + Number(estilo("TextInput").borderWidth)).toBe(tokens.size.space2);
     expect(estilo("TextInput").textAlignVertical).toBe("top");
   });
 

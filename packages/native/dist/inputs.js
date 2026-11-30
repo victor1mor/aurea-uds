@@ -45,7 +45,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 import * as React from "react";
 import { Animated, Easing, KeyboardAvoidingView as KeyboardAvoidingViewRN, Modal, Platform, Pressable, ScrollView, TextInput, View, } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro } from "./estilos.js";
+import { canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro } from "./estilos.js";
 import { useNaSuperficie } from "./superficie.js";
 import { useMaisContraste } from "./contraste.js";
 import { marcaHC, useRegraDoAltoContraste } from "./altocontraste.js";
@@ -82,7 +82,7 @@ const folha = criarFolha((t) => ({
     // O `.textarea` é o único da família com raio LG em vez do de controle: uma caixa alta em
     // pílula viraria uma cápsula, e o CSS já decidiu isso (`aurea.css:694`).
     // 0.32.0: a caixa alta da referência — 128 de altura (era 104) e 8 em cima e embaixo (era 12).
-    areaDeTexto: { minHeight: t.size.space24 + t.size.space8, paddingVertical: t.size.space2,
+    areaDeTexto: { minHeight: t.size.space24 + t.size.space8, paddingVertical: dentroDaBorda(t, t.size.space2),
         ...canto(t.size.radiusLg) },
     invalido: contornoDeErro(t),
     desabilitado: { opacity: t.size.opacityDisabled },
@@ -157,7 +157,7 @@ const folha = criarFolha((t) => ({
     fundoDaLista: { flex: 1, justifyContent: "flex-end", backgroundColor: "#00000080" },
     fundoDeToque: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
     lista: {
-        maxHeight: "60%", paddingVertical: t.size.space2,
+        maxHeight: "60%", paddingVertical: dentroDaBorda(t, t.size.space2),
         // HER-03 (ADR-0058): a folha que sobe de baixo tem 32, como a `BottomSheet`.
         ...cantosDeCima(t.size.radiusSheet),
         backgroundColor: t.color.popover, borderWidth: t.size.borderWidth, borderColor: "transparent",
@@ -281,7 +281,7 @@ export function Input({ value, defaultValue, onChangeText, placeholder, disabled
             !grupo && variant === "secondary" && { backgroundColor: t.color.secondary, boxShadow: [] },
             grupo
                 ? { fontSize: fonteDoTamanho(t, tam), fontFamily: t.font.ui[400], color: t.color.foreground }
-                : { height: alturaDoTamanho(t, tam), paddingHorizontal: respiroDoTamanho(t, tam),
+                : { height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam)),
                     fontSize: fonteDoTamanho(t, tam), fontFamily: t.font.ui[400], color: t.color.foreground,
                     // ⚠ AS DUAS LINHAS ABAIXO NÃO SÃO ENFEITE — sem elas o texto sobe e é CORTADO no
                     // Android, e foi assim que este campo chegou ao vidro em 09/09/2026.
@@ -364,7 +364,7 @@ export function InputGroup({ size, disabled, children, style, testID, ...rest })
     return (_jsx(View, { testID: testID, style: [
             s.grupo,
             fundoDeCampo(t, naSuperficie, maisContraste),
-            { height: alturaDoTamanho(t, tam), paddingHorizontal: respiroDoTamanho(t, tam) },
+            { height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam)) },
             campo?.invalido && s.invalido,
             // O foco vem do campo lá dentro, por contexto: no React Native não existe `:focus-within`,
             // e sem isto a única pista de qual campo o teclado alimenta sumiria ao entrar num grupo.
@@ -715,7 +715,7 @@ export function Select({ items, value, onChange, placeholder, disabled, size, ch
                     // Os 12 de cima e de baixo dela são a altura de toque: 48 menos a linha de 24 do valor.
                     { flexDirection: "row", alignItems: "center", justifyContent: "space-between",
                         gap: t.size.space3, height: alturaDoTamanho(t, tam),
-                        paddingHorizontal: respiroDoGatilho(t, tam) },
+                        paddingHorizontal: dentroDaBorda(t, respiroDoGatilho(t, tam)) },
                     campo?.invalido && s.invalido,
                     // Sobre a marca a tinta vence inválido — ver `usePeleSobreAMarca`.
                     peleDaMarca,

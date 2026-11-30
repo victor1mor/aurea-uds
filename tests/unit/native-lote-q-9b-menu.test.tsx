@@ -99,7 +99,8 @@ describe("Popover · a anatomia da referência na pele da Aurea", () => {
     expect([e.borderWidth, e.borderColor]).toEqual([ESCURO.size.borderWidth, "transparent"]);
     expect([e.borderRadius, e.borderCurve]).toEqual([ESCURO.size.radiusCard, "continuous"]);
     expect(e.boxShadow).toEqual([...ESCURO.shadowLayers.shadowLg]);
-    expect([e.paddingVertical, e.paddingHorizontal]).toEqual([ESCURO.size.space3, ESCURO.size.space4]);
+    // Lote 126: a borda transparente não empurra — o recheio MAIS a borda dá o 12 e o 16 da referência.
+    expect([Number(e.paddingVertical) + Number(e.borderWidth), Number(e.paddingHorizontal) + Number(e.borderWidth)]).toEqual([ESCURO.size.space3, ESCURO.size.space4]);
   });
 
   it("título 18 em peso médio, cabeçalho; o texto solto é a descrição — 16, esmaecido", async () => {
@@ -301,7 +302,7 @@ describe("DropdownMenu · o painel e o item da referência", () => {
     await abrir();
     expect([painel().accessibilityRole, painel().accessibilityLabel]).toEqual(["menu", "Ações"]);
     const e = estiloDoPainel();
-    expect([e.paddingVertical, e.paddingHorizontal]).toEqual([ESCURO.size.space3, ESCURO.size.space1]);
+    expect([Number(e.paddingVertical) + Number(e.borderWidth), Number(e.paddingHorizontal) + Number(e.borderWidth)]).toEqual([ESCURO.size.space3, ESCURO.size.space1]);
     expect([e.backgroundColor, e.borderRadius, e.borderCurve]).toEqual([ESCURO.color.popover, ESCURO.size.radiusCard, "continuous"]);
   });
 

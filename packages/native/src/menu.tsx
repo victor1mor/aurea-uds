@@ -29,7 +29,7 @@ import {
 } from "react-native";
 import Svg, {Path} from "react-native-svg";
 import {SafeAreaInsetsContext, initialWindowMetrics} from "react-native-safe-area-context";
-import {canto, criarFolha, estadoAcessivel, letraDoToken, type EstadoAcessivel} from "./estilos.js";
+import {canto, criarFolha, estadoAcessivel, dentroDaBorda, letraDoToken, type EstadoAcessivel} from "./estilos.js";
 import {NaSuperficie} from "./superficie.js";
 import {Icon, type AureaIcon} from "./icon.js";
 import {Text} from "./text.js";
@@ -57,10 +57,10 @@ const folha = criarFolha((t: AureaTokens) => ({
     boxShadow: [...t.shadowLayers.shadowLg],
   },
   // O `Popover` da referência: 12 em cima e embaixo, 16 dos lados.
-  painelPopover: {paddingVertical: t.size.space3, paddingHorizontal: t.size.space4},
+  painelPopover: {paddingVertical: dentroDaBorda(t, t.size.space3), paddingHorizontal: dentroDaBorda(t, t.size.space4)},
   // O `Menu` da referência: 12 em cima e embaixo; dos lados ela usa 6, que a escala não tem — vale
   // o `space1` (4), o recheio do `.menu` da web. O item começa a 20 da borda do painel (4 + 16), como na web.
-  painelMenu: {paddingVertical: t.size.space3, paddingHorizontal: t.size.space1},
+  painelMenu: {paddingVertical: dentroDaBorda(t, t.size.space3), paddingHorizontal: dentroDaBorda(t, t.size.space1)},
   // O título do `Popover`: 18 em peso médio (no componente), e 4 até o corpo — o `gap-1` do exemplo
   // da referência.
   titulo: {marginBottom: t.size.space1},

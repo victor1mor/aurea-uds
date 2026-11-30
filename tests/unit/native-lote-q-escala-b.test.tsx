@@ -40,6 +40,8 @@ const texto = (conteudo: string) => {
   return plano(p.style);
 };
 const views = () => __instancias("View").map((p) => plano(p.style));
+// Lote 126: a borda transparente não empurra — o que conta é onde o conteúdo começa, o recheio MAIS a borda.
+const ate = (e: Estilo, lado: "Horizontal" | "Vertical") => Number(e[`padding${lado}`]) + Number(e.borderWidth ?? 0);
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe("o campo de texto: 48 de altura, 12 dos lados, letra 16 regular", () => {
@@ -48,15 +50,15 @@ describe("o campo de texto: 48 de altura, 12 dos lados, letra 16 regular", () =>
     const e = campo();
     expect(e.height).toBe(t.size.touchControlHMd);
     expect(e.height).toBe(48);
-    expect(e.paddingHorizontal).toBe(t.size.space3);
+    expect(ate(e, "Horizontal")).toBe(t.size.space3);
     expect(e.fontSize).toBe(16);
     expect(e.fontFamily).toBe("Ui400");
   });
   it("sm 40 e lg 56 (eram 32 e 40); o respiro deles continua 12 e 16", () => {
     montar(<Input size="sm" />);
-    expect([campo().height, campo().paddingHorizontal]).toEqual([40, t.size.space3]);
+    expect([campo().height, ate(campo(), "Horizontal")]).toEqual([40, t.size.space3]);
     montar(<Input size="lg" />);
-    expect([campo().height, campo().paddingHorizontal]).toEqual([56, t.size.space4]);
+    expect([campo().height, ate(campo(), "Horizontal")]).toEqual([56, t.size.space4]);
   });
   it("anda com a densidade: o compacto é 44 (era 32)", () => {
     montar(<Input />, "compact");
@@ -66,12 +68,12 @@ describe("o campo de texto: 48 de altura, 12 dos lados, letra 16 regular", () =>
   it("o grupo (e com ele o `PasswordField`) tem a mesma caixa: 48 e 12 (era 36 e 13)", () => {
     montar(<InputGroup testID="g"><Input /></InputGroup>);
     const e = porId("View", "g");
-    expect([e.height, e.paddingHorizontal]).toEqual([48, t.size.space3]);
+    expect([e.height, ate(e, "Horizontal")]).toEqual([48, t.size.space3]);
   });
   it("SearchField: 48 e 12 (era 36 e 13)", () => {
     montar(<SearchField testID="sf" />);
     const e = porId("View", "sf");
-    expect([e.height, e.paddingHorizontal]).toEqual([48, t.size.space3]);
+    expect([e.height, ate(e, "Horizontal")]).toEqual([48, t.size.space3]);
   });
   it("NumberField: o campo tem 48 no md e 40 no sm (eram 36 e 32); o `display` sobe para o degrau acima do `lg` (64)", () => {
     montar(<NumberField testID="nf" value={1} />);
@@ -84,7 +86,7 @@ describe("o campo de texto: 48 de altura, 12 dos lados, letra 16 regular", () =>
   it("DatePicker: o gatilho é campo — 48 e 12 dos lados (era 36 e 13)", () => {
     montar(<DatePicker testID="dp" />);
     const e = porId("Pressable", "dp");
-    expect([e.height, e.paddingHorizontal]).toEqual([48, t.size.space3]);
+    expect([e.height, ate(e, "Horizontal")]).toEqual([48, t.size.space3]);
   });
 });
 
@@ -94,8 +96,8 @@ describe("Textarea: a caixa alta da referência", () => {
     const e = campo();
     expect(e.minHeight).toBe(t.size.space24 + t.size.space8);
     expect(e.minHeight).toBe(128);
-    expect(e.paddingVertical).toBe(t.size.space2);
-    expect(e.paddingHorizontal).toBe(t.size.space3);
+    expect(ate(e, "Vertical")).toBe(t.size.space2);
+    expect(ate(e, "Horizontal")).toBe(t.size.space3);
     expect(e.height).toBeUndefined();
   });
 });
@@ -172,7 +174,7 @@ describe("Select: o gatilho e a opção da referência", () => {
   it("gatilho: 48 de altura (era 36), 16 dos lados (era 13), 12 entre o valor e a seta (era nada)", () => {
     montar(<Select testID="s" items={ITENS} value="a" />);
     const e = porId("Pressable", "s");
-    expect([e.height, e.paddingHorizontal, e.gap]).toEqual([48, t.size.space4, t.size.space3]);
+    expect([e.height, ate(e, "Horizontal"), e.gap]).toEqual([48, t.size.space4, t.size.space3]);
     expect(texto("Alfa").fontSize).toBe(16);
   });
   it("opção: 12 em cima e embaixo, 8 dos lados, 8 de vão, 48 de toque (era controlHLg 40 e 16 dos lados)", () => {
@@ -203,7 +205,7 @@ describe("Combobox: o gatilho e a folha iguais aos do Select", () => {
   it("gatilho: 48 (era 36), 16 dos lados (era 13), 12 entre o texto e as ações (era nada)", () => {
     montar(<Combobox items={ITENS} value={ITENS[0]} />);
     const e = caixa();
-    expect([e.height, e.paddingHorizontal, e.gap]).toEqual([48, t.size.space4, t.size.space3]);
+    expect([e.height, ate(e, "Horizontal"), e.gap]).toEqual([48, t.size.space4, t.size.space3]);
   });
   it("o campo de busca da folha também tem 48 (era 36)", () => {
     montar(<Combobox items={ITENS} />);

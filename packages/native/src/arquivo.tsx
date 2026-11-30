@@ -32,7 +32,7 @@ import * as React from "react";
 import {Pressable, View, type StyleProp, type ViewStyle} from "react-native";
 import * as DocumentPicker from "expo-document-picker";
 import {IconButton} from "./actions.js";
-import {canto, criarFolha, estadoAcessivel, preenchimento, contornoDeErro} from "./estilos.js";
+import {canto, criarFolha, estadoAcessivel, preenchimento, dentroDaBorda, contornoDeErro} from "./estilos.js";
 import {Icon, type AureaIcon} from "./icon.js";
 import {alturaDoTamanho, respiroDoTamanho, useCampo} from "./inputs.js";
 import {Text} from "./text.js";
@@ -134,7 +134,7 @@ export function FileInput({
   const inativo = disabled ?? campo?.disabled;
   const [recusados, setRecusados] = React.useState<Recusado[]>([]);
   const cheio = value.length >= max;
-  const medida = {height: alturaDoTamanho(t, tam), paddingHorizontal: respiroDoTamanho(t, tam)};
+  const medida = {height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam))};
 
   const escolher = React.useCallback(async () => {
     const r = await DocumentPicker.getDocumentAsync({
