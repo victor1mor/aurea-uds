@@ -266,8 +266,11 @@ interface TypographyBase {
 }
 export interface TextProps extends Omit<HTMLAttributes<HTMLSpanElement>, "color">, RefAttributes<HTMLSpanElement>, TypographyBase {
     type?: TypographyType;
+    /** O BRILHO DE "TRABALHANDO" (o lote 124): uma faixa de luz passa pelas palavras enquanto algo trabalha ("Gerando o
+     *  resumo"). Marca o texto como ocupado (`aria-busy`). Para um texto curto, de uma linha. Com menos movimento, para. */
+    shimmer?: boolean;
 }
-export declare function Text({ type, align, color, tone, weight, truncate, numeric, className, ...props }: TextProps): React.JSX.Element;
+export declare function Text({ type, align, color, tone, weight, truncate, numeric, shimmer, className, ...props }: TextProps): React.JSX.Element;
 export interface HeadingProps extends Omit<HTMLAttributes<HTMLHeadingElement>, "color">, RefAttributes<HTMLHeadingElement>, TypographyBase {
     level?: HeadingLevel;
 }

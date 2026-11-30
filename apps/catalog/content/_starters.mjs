@@ -33,6 +33,23 @@ const AppShellVivo = (p) => h(ComAtual, {componente: A.AppShell, valor: "current
 // O exemplo de cada valor de variação, com o código e a peça da mesma lista (bloco 1, o catálogo fiel — 23/10/2026).
 import {cada, eixo} from "./_eixos.mjs";
 
+// O lote 124 — os números que rolam no KPI, e o brilho de "trabalhando" no Text, com o botão que liga e desliga.
+function KPIQueRola() {
+  const [v, setV] = useState(9998);
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", inlineSize: "100%", maxInlineSize: "19rem"}},
+    h(A.KPI, {label: "Revenue", value: "$" + v.toLocaleString("en-US"), trend: "+12% vs last month", direction: "up"}),
+    h("div", {style: {display: "flex", gap: "var(--space-2)"}},
+      h(A.Button, {variant: "secondary", onPress: () => setV(v + 1)}, "+1"),
+      h(A.Button, {variant: "secondary", onPress: () => setV(v + 1200)}, "Up"),
+      h(A.Button, {variant: "secondary", onPress: () => setV(Math.max(0, v - 1200))}, "Down")));
+}
+function TextoQueBrilha() {
+  const [ativo, setAtivo] = useState(true);
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start"}},
+    h(A.Text, {shimmer: ativo, type: "h4"}, ativo ? "Generating summary" : "Summary ready"),
+    h(A.Button, {variant: "secondary", onPress: () => setAtivo(!ativo)}, ativo ? "Stop" : "Work again"));
+}
+
 // A fileira que quebra centraliza cada linha, como a `linha` do `_eixos.mjs` (bloco 1, 23/10/2026).
 export const row = {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: "var(--space-3)"};
 const stack = {display: "grid", gap: "var(--space-3)"};
@@ -667,6 +684,17 @@ export default {
         code: `<ThemeToggle mode="light-dark-system" />`,
         render: () => h(A.ThemeToggle, {mode: "light-dark-system"}),
       },
+      {
+        title: "How the new theme arrives",
+        description: "transition=\"reveal\" (the default) grows the new theme from the button in a circle across the page; "
+          + "\"eclipse\" crosses it from left to right; \"none\" switches at once. The sun and the moon swap with a turn. "
+          + "It uses the browser's view transition; without it, or with reduced motion, the switch is immediate.",
+        code: `<ThemeToggle transition="reveal" />
+<ThemeToggle transition="eclipse" />
+<ThemeToggle transition="none" />`,
+        render: () => h("div", {style: {display: "flex", gap: "var(--space-4)"}},
+          h(A.ThemeToggle, {transition: "reveal"}), h(A.ThemeToggle, {transition: "eclipse"}), h(A.ThemeToggle, {transition: "none"})),
+      },
       eixo({titulo: "Sizes", descricao: "The control sizes, from xs to xl; on a touch screen every size floors at 44.",
         Comp: A.ThemeToggle, nome: "ThemeToggle", prop: "size", valores: ["xs", "sm", "md", "lg", "xl"]}),
     ],
@@ -693,6 +721,14 @@ export default {
       h(A.Text, {numeric: true}, "$ 41,118.00")),
 
     examples: [
+      {
+        title: "Working shimmer",
+        description: "shimmer sweeps a band of light across the words while something works, and marks the text busy. Keep it to one short line; turn it off when the work ends. It stops with reduced motion.",
+        code: `<Text type="h4" shimmer={working}>
+  {working ? "Generating summary" : "Summary ready"}
+</Text>`,
+        render: () => h(TextoQueBrilha),
+      },
       eixo({titulo: "Roles", descricao: "The closed list of roles. A role is a size, a weight and a line height together — there is no size between h3 and h4.",
         Comp: A.Text, nome: "Text", prop: "type", valores: ["h1", "h2", "h3", "h4", "h5", "h6", "body", "body-sm", "body-xs", "code"],
         filho: (v) => `Role ${v}`, coluna: true}),
@@ -1300,6 +1336,12 @@ export function Actions() {
     render: () => h("div", {style: wide}, h(A.KPI, {label: "Revenue", value: "$48.2k",
       trend: "+12% vs last month"})),
     examples: [
+      {
+        title: "Numbers that roll",
+        description: "A text or number value rolls when it changes: each digit turns the way the number moved, and the digits stop from left to right. From 9,999 to 10,000 a new column opens. At rest it is the same text, and the screen reader hears the value, never the reels.",
+        code: `<KPI label="Revenue" value={"$" + revenue.toLocaleString("en-US")} trend="+12% vs last month" direction="up" />`,
+        render: () => h(KPIQueRola),
+      },
       eixo({titulo: "Tones", descricao: "What the change means, apart from its direction: a cost going up is bad news, so the tone is set by you, not guessed.",
         Comp: A.KPI, nome: "KPI", prop: "tone", valores: ["neutral", "success", "danger"],
         base: {label: "Revenue", value: "$48.2k", trend: "+12% vs last month", direction: "up"},

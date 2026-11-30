@@ -62,6 +62,16 @@ export type AureaTokens = {
     shadowLayers: Record<string, readonly AureaShadow[]>;
     /** `cubicBezier` como os 4 números do DTCG. Não há curva de CSS no RN. */
     easing: Record<string, readonly [number, number, number, number]>;
+    /**
+     * AS MOLAS (o lote 124, ADR-0096): a física de cada uma — `springSmooth`, `springRoll`, `springFirm`, `springElastic` —
+     * nos nomes do `Animated.spring` (`stiffness`, `damping`, `mass`). O tempo até a mola parar está em `size` (o mesmo
+     * nome: `t.size.springSmooth`, em ms), como toda duração.
+     */
+    spring: Record<string, {
+        readonly stiffness: number;
+        readonly damping: number;
+        readonly mass: number;
+    }>;
     /** RAZÃO de `em`, não dp: `letterSpacing` no RN é absoluto, então multiplique pelo `fontSize`. */
     tracking: Record<string, number>;
     /** 1rem em dp. Medido no navegador (raiz sem `font-size` = 16px), não presumido. */

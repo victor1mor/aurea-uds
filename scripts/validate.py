@@ -855,13 +855,22 @@ NAO_COMPONENTE = {"StringsContext", "SpriteContext", "PortalContext", "ThemeCont
                   # Sentinela "estou dentro de um AureaProvider", 09/09/2026. Contexto interno,
                   # nao componente e nao publico: o `index.tsx` reexporta do `internal.js` por
                   # NOME (nao `export *`) e `./internal` nao esta no `exports` do package.json.
-                  "DentroDoProviderContext"}
+                  "DentroDoProviderContext",
+                  # O lote 124 (ADR-0096, 29/11/2026): as duas PRIMITIVAS das peças com vida, do `vida-client.tsx` — o
+                  # texto que troca (dentro do `Button`) e o número que rola (dentro do `KPI`). Base interna que as peças
+                  # usam; o `index.tsx` não as reexporta e o `vida-client` não está no `exports` do package.json. Quem as
+                  # vê é quem usa o `Button` e o `KPI`, e as fichas dessas peças dizem o que elas fazem.
+                  "TextoQueTroca", "NumeroQueRola"}
+# O mesmo para os ganchos INTERNOS das peças com vida (o lote 124): a largura com mola e os ícones que trocam (do `Button`),
+# o segurar (do `Button`) e o elástico (do `Slider`). Não saem pelo barril nem pelo `exports`; o que se publica é a prop
+# da peça (`onHoldConfirm`, `elastic`), declarada na ficha dela. Lista curta, e crescer exige justificar aqui.
+NAO_HOOK_PUBLICO = {"useLarguraComMola", "useIconesQueTrocam", "useSegurar", "useSliderElastico"}
 faltando = exported - fichas - NAO_COMPONENTE
 if faltando:
     errors.append(f"registry: {len(faltando)} componente(s) sem ficha: {', '.join(sorted(faltando))}")
 # O mesmo para hook: superfície pública sem ficha é superfície que ninguém descobre, e foi
 # exatamente o que aconteceu com o toast durante meses.
-faltando_hooks = exported_hooks - fichas
+faltando_hooks = exported_hooks - fichas - NAO_HOOK_PUBLICO
 if faltando_hooks:
     errors.append(f"registry: {len(faltando_hooks)} hook(s) público(s) sem ficha: "
                   f"{', '.join(sorted(faltando_hooks))}")
@@ -2557,6 +2566,7 @@ TRADUZ_ESTADO = {
     "ending-style": "closed",      # e o de saída, durante o fechado
     "active": "active",
     "read": "read",
+    "elastic-dragging": "dragging",   # o Slider elástico (o lote 124): o arrasto que estica, o mesmo `dragging` da ficha
 }
 # Atributo que não é ESTADO de componente, e por isso não se cobra em `states`:
 NAO_E_ESTADO = {

@@ -492,6 +492,64 @@ como deveria funcionar"*.
 
 ---
 
+## [0.89.0] — 2026-11-29
+
+**O lote 124: a base dos efeitos com vida** (o 1.0-G, a onda 2 — [ADR-0096](decisions/0096-as-molas-e-a-regra-de-movimento-nova.md)).
+Os cinco efeitos que o Victor viu em 23/11/2026 (*"sim, estão perfeitos"*) levados às peças da Aurea, a mola nova no escolhido
+que desliza e o brilho de "trabalhando", na web e no nativo. Aprovado na bancada funcional (29/11/2026) — a peça de verdade
+dos dois lados, hoje e proposta, na web e no celular, na Gold e na Ember, nos dois temas e com "menos movimento" —, com as três
+exceções de movimento do item 8: *"Aprovo os 7, e o item 8 tambem"*. Na primeira olhada, ele achou o botão de tema da proposta
+solto em cima do texto e o brilho sem versão no celular; os dois foram consertados antes do "pode".
+
+### Adicionado
+
+- **As molas são tokens** — `--spring-smooth` (753 ms, não passa do ponto), `--spring-roll` (932 ms, os rolos),
+  `--spring-firm` (350 ms, passa 1,5% e assenta) e `--spring-elastic` (987 ms, a borracha). No CSS, a duração e a curva
+  juntas (`transition: transform var(--spring-firm)`); no nativo, `t.spring.springSmooth` (nos nomes do `Animated.spring`) e
+  `t.size.springSmooth`. No DTCG, cada uma é uma `duration` com a física em `$extensions["ui.aurea"].spring`; a montagem
+  confere que o tempo escrito é o que a física dá (`scripts/mola.mjs`). A web lê a física do `molas.ts`, gerado da mesma
+  fonte.
+- **`Button`: segurar para confirmar** — `onHoldConfirm`, `holdDuration` (1200 por padrão) e `holdConfirmed`, na web e no
+  nativo. O botão enche enquanto a pessoa segura (mouse, dedo, Espaço ou Enter), no ritmo do tempo; soltar antes volta com a
+  mola firme e balança; no fim, chama a função (e o celular vibra). O clique sozinho não faz nada. A dica de uso fica fora do
+  botão, ligada por `aria-describedby`.
+- **`Slider elastic`**, na web e no nativo: puxar além da ponta estica o trilho como borracha, e ele volta com a força da mão;
+  a alça incha na mão (1,28); a etiqueta do valor sobe sobre a alça e balança com a velocidade; Home e End na ponta dão um
+  puxão que volta.
+- **`ThemeToggle transition`** (só web): `"reveal"` (o padrão) — o tema novo nasce do botão e se abre em círculo pela página
+  inteira; `"eclipse"` — atravessa a tela; `"none"` — de uma vez, como antes. Usa a transição de página do navegador.
+- **`Text shimmer`**, na web e no nativo: a faixa de luz que passa pelas palavras enquanto algo trabalha, com o `aria-busy`.
+  No nativo, que não recorta cor pela letra, o mesmo texto vai duas vezes — apagado embaixo e cheio dentro da faixa.
+
+### Mudado
+
+- **O botão que se transforma** (web e nativo): quando o texto de uma palavra muda, só as letras que mudam sobem (do borrão,
+  na web; o iPhone não tem borrão de texto), a largura acompanha com a mola suave, o ícone que sai vira um fantasma (a seta
+  sai para a frente) e o que entra cresce; o visto (`check`) se desenha. O aperto vai com a mola firme.
+- **Os números que rolam no `KPI`** (web e nativo): o valor de texto ou número rola quando muda — cada algarismo gira para o
+  lado em que o número andou, e os rolos param da esquerda para a direita; a coluna que nasce abre a largura.
+- **O sol e a lua do `ThemeToggle` trocam girando** (web e nativo), com a mola firme.
+- **O escolhido que desliza** (`SegmentedControl` e `Tabs`, web e nativo) anda com a mola firme, no lugar da curva de quem
+  abre: chega mais rápido, passa de leve e assenta.
+- Em repouso nada muda: o texto e o número só se partem em pedaços durante a troca. Com menos movimento, nada se move — menos
+  o cheio do "segurar", que é um relógio. Sem a folha da Aurea na página, não há animação.
+
+### ⚠ Pode quebrar a compilação
+
+- **A frase nova `holdToConfirm`** no `AureaStrings` da web ("Press and hold to confirm. With the keyboard, hold Space or
+  Enter."). Quem monta o objeto inteiro de frases precisa dela.
+- **`AureaTokens.spring`** no nativo: quem cria um `AureaTokens` à mão (em teste, por exemplo) precisa do campo.
+
+### O processo
+
+- A regra de movimento do `CLAUDE.md` §7 aceita, além de `transform`, `opacity` e cor, os sete da ADR-0096: a largura ou a
+  altura (com mola), o desfoque curto da entrada, o traço que se desenha, o recorte, o canto que muda, o desenho a cada quadro
+  e a perspectiva 3D.
+- Provas: `tests/unit/vida.test.tsx` (as molas nos três lugares, o HTML parado igual, a dica fora do botão e a trava de que
+  nenhuma classe nova repete uma pele de botão — ela reprova com o nome `btn-ghost` que a bancada achou) e
+  `tests/visual/vida.spec.ts`, no banco novo `apps/keyboard-probe/vida.html`, com o clique do MOUSE de verdade (o `click()`
+  por código não via o botão fantasma sem clique). O `s04-s05-movimento.test.tsx` passou a dar ao gancho a mola firme.
+
 ## [0.87.0] — 2026-11-28
 
 **O lote 121: as lacunas do nativo que são defeito pela regra do projeto**, aprovado pelo Victor na bancada funcional

@@ -23,6 +23,7 @@ import * as React from "react";
 import { Text as TextRN } from "react-native";
 import { canto, criarFolha, letraDoAmarelo, letraDoToken } from "./estilos.js";
 import { useAltoContraste, useAureaTokens, useSobreAMarca } from "./theme.js";
+import { TextoBrilhando } from "./vida.js";
 // 🔴 A ESCALA TEM CINCO DEGRAUS QUE SE ENXERGAM, E DEZ NOMES — ordem do Victor, 19/09/2026,
 // olhando o app no aparelho: *"o tamanho das fontes: existem variações demais, fica muito
 // estranho"*.
@@ -115,7 +116,7 @@ const folha = criarFolha((t) => {
  * próprias. Pedir peso 600 por `fontWeight` devolveria o Regular sintetizado — **em silêncio**.
  * Quem escolhe a fonte aqui é o `fontFamily`, com o nome PostScript que o provider já resolveu.
  */
-export function Text({ type, size, weight: pesoPedido, font: fontePedida, tone = "default", leading, italic = false, align, tracking: trackingPedido, numeric = false, style, ...rest }) {
+export function Text({ type, size, weight: pesoPedido, font: fontePedida, tone = "default", leading, italic = false, align, tracking: trackingPedido, numeric = false, shimmer = false, style, ...rest }) {
     const t = useAureaTokens();
     const s = folha(t);
     const sobreAMarca = useSobreAMarca();
@@ -177,6 +178,11 @@ export function Text({ type, size, weight: pesoPedido, font: fontePedida, tone =
             return (_jsx(TextRN, { style: [s[tone], proprio, sublinhadoDoAlto, style], ...resto, children: _jsx(TextRN, { style: { backgroundColor: t.color.linkMark }, children: children }) }));
         }
         return (_jsx(TextRN, { style: [s[tone], proprio, { textDecorationLine: "underline", textDecorationColor: t.color.linkUnderline }, style], ...resto, children: children }));
+    }
+    // O brilho (o lote 124): o mesmo texto, duas vezes — apagado embaixo e cheio na faixa que passa (`TextoBrilhando`).
+    if (shimmer) {
+        const { children, ...resto } = rest;
+        return _jsx(TextoBrilhando, { render: (cor) => _jsx(TextRN, { style: [s[tone], sobreAMarca && { color: sobreAMarca.tinta }, proprio, style, cor], ...resto, children: children }) });
     }
     return _jsx(TextRN, { style: [s[tone], sobreAMarca && { color: sobreAMarca.tinta }, proprio, style], ...rest });
 }

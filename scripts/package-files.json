@@ -133,6 +133,8 @@
       "dist/toast.js",
       "dist/tokens.d.ts",
       "dist/tokens.js",
+      "dist/vida.d.ts",
+      "dist/vida.js",
       "package.json",
       "icons/* (5738 arquivos gerados)"
     ],
@@ -205,6 +207,8 @@
       "dist/media-client.js",
       "dist/media.d.ts",
       "dist/media.js",
+      "dist/molas.d.ts",
+      "dist/molas.js",
       "dist/navigation-client.d.ts",
       "dist/navigation-client.js",
       "dist/navigation.d.ts",
@@ -219,6 +223,8 @@
       "dist/responsivo-runtime.js",
       "dist/system.d.ts",
       "dist/system.js",
+      "dist/vida-client.d.ts",
+      "dist/vida-client.js",
       "package.json"
     ],
     "@aurea-uds/tokens": [

@@ -15,7 +15,7 @@
 //   • 1 nome existe no `base` E no tema — `warning400`. No CSS o tema ganha.
 // Logo: base < tema < densidade. Inverter isso devolve o app inteiro numa densidade só, e em
 // silêncio — o teste `tokens.test.ts` prova a ordem contra esse defeito.
-import {base, themes, densities, brands, tracking, shadowLayers, themeShadowLayers, REM_EM_DP} from "@aurea-uds/tokens/native";
+import {base, themes, densities, brands, tracking, shadowLayers, themeShadowLayers, springs, REM_EM_DP} from "@aurea-uds/tokens/native";
 
 export type AureaThemeName = "dark" | "light";
 export type AureaDensity = "compact" | "comfortable" | "spacious";
@@ -78,6 +78,12 @@ export type AureaTokens = {
   shadowLayers: Record<string, readonly AureaShadow[]>;
   /** `cubicBezier` como os 4 números do DTCG. Não há curva de CSS no RN. */
   easing: Record<string, readonly [number, number, number, number]>;
+  /**
+   * AS MOLAS (o lote 124, ADR-0096): a física de cada uma — `springSmooth`, `springRoll`, `springFirm`, `springElastic` —
+   * nos nomes do `Animated.spring` (`stiffness`, `damping`, `mass`). O tempo até a mola parar está em `size` (o mesmo
+   * nome: `t.size.springSmooth`, em ms), como toda duração.
+   */
+  spring: Record<string, {readonly stiffness: number; readonly damping: number; readonly mass: number}>;
   /** RAZÃO de `em`, não dp: `letterSpacing` no RN é absoluto, então multiplique pelo `fontSize`. */
   tracking: Record<string, number>;
   /** 1rem em dp. Medido no navegador (raiz sem `font-size` = 16px), não presumido. */
@@ -180,5 +186,5 @@ export function resolverTokens(
     heading: normalizarEscala(fontFamilies?.heading ?? fontFamilies?.ui, texto.fontHeading ?? texto.fontUi ?? "System"),
   };
 
-  return {theme, density, brand: brand ?? null, color, size, font, shadow, shadowLayers: {...shadowLayers, ...themeShadowLayers[theme]}, easing, tracking: {...tracking}, remInDp: REM_EM_DP};
+  return {theme, density, brand: brand ?? null, color, size, font, shadow, shadowLayers: {...shadowLayers, ...themeShadowLayers[theme]}, easing, spring: springs, tracking: {...tracking}, remInDp: REM_EM_DP};
 }

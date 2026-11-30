@@ -13,7 +13,7 @@ These components move on their own:
 
 | What | How it moves |
 |---|---|
-| `Button` and `IconButton` | colors change smoothly; the button shrinks a little while pressed |
+| `Button` and `IconButton` | colors change smoothly; the button sinks a little while pressed, on the firm spring; a new label rises in letter by letter (only the letters that change), the width follows on the smooth spring, the leaving icon goes out and the check draws itself |
 | `Dialog` | the backdrop fades in; the window fades in from slightly larger, and leaves slightly smaller |
 | `Drawer` | slides in from its side |
 | `Popover` and `Tooltip` | fade and grow in, fade and shrink out |
@@ -22,6 +22,15 @@ These components move on their own:
 | `Spinner`, `Skeleton`, `Progress`, `ProgressCircle` | loop while the wait has no end |
 
 A tooltip opened from the keyboard, or moved to a neighbor, appears at once, without the entry animation.
+
+These move too:
+
+- **`Button` with `onHoldConfirm`** fills while held, at the pace of the clock; let go early and it springs back with a shake.
+- **`KPI`** rolls a changed value, digit by digit, the way the number moved.
+- **`Slider` with `elastic`** stretches past either end and springs back with the release speed; the thumb swells and the value tag sways.
+- **`ThemeToggle`** swaps the sun and the moon with a turn; on the web the new theme opens from the button in a circle (`transition="eclipse"` crosses the page).
+- **`SegmentedControl` and `Tabs`** slide the selected background to the new choice on the firm spring.
+- **`Text` with `shimmer`** sweeps a band of light across the words while something works.
 
 
 ```tsx
@@ -52,7 +61,43 @@ Every transition in the core reads its timing from a token. Use the same tokens 
 }
 ```
 
-The loops (the spinner, the skeleton pulse and the indeterminate progress) keep their own timing, because they repeat.
+The loops (the spinner, the skeleton pulse, the indeterminate progress and the text shimmer) keep their own timing, because they repeat.
+
+### Springs
+
+Some motion follows a spring instead of a curve: it starts fast, slows down on its own, and can be interrupted midway without a jump. Each spring token holds the duration and the curve together, so it goes right after the property:
+
+| Token | Settles in | Used for |
+|---|---|---|
+| `--spring-smooth` | 753ms | a size that follows new content, a value that changes; it never overshoots |
+| `--spring-roll` | 932ms | the digits that roll; it never overshoots |
+| `--spring-firm` | 350ms | presses, the selected item that slides, an icon that swaps; it overshoots by 1.5% and settles |
+| `--spring-elastic` | 987ms | rubber that springs back, a tag that sways |
+
+```css
+.chip {
+  transition: transform var(--spring-firm);
+}
+```
+
+The curve is a CSS `linear()` easing, which every current browser supports. On React Native the same springs are in `useAureaTokens().spring` (`springSmooth`, `springRoll`, `springFirm`, `springElastic`), with the names `Animated.spring` takes:
+
+```tsx
+import * as React from "react";
+import {Animated} from "react-native";
+import {useAureaTokens} from "@aurea-uds/native";
+
+export function useSpringIn(): Animated.Value {
+  const t = useAureaTokens();
+  const value = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    Animated.spring(value, {toValue: 1, ...t.spring.springFirm, useNativeDriver: true}).start();
+  }, [value, t.spring.springFirm]);
+  return value;
+}
+```
+
+At rest nothing changes: a label or a number is only split into pieces while it changes, and it is whole text again when the motion ends.
 
 ## Entering and leaving
 

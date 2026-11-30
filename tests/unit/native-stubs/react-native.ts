@@ -333,7 +333,17 @@ export const Animated = {
   timing: (_valor: unknown, cfg: Record<string, unknown>) => { configsDeAnimacao.push(cfg); return criarLaco(); },
   sequence: () => criarLaco(),
   loop: (_animacao: unknown) => criarLaco(),
+  // O lote 124 (as peças com vida): a mola (`Animated.spring`, com a física dos tokens), o paralelo, a espera e os nós de
+  // conta (`add`, `multiply`). Como o `timing`, o dublê guarda a configuração e não move nada.
+  spring: (_valor: unknown, cfg: Record<string, unknown>) => { configsDeAnimacao.push(cfg); return criarLaco(); },
+  parallel: () => criarLaco(),
+  delay: () => criarLaco(),
+  add: (a: unknown, b: unknown) => ({__soma: [a, b]}),
+  multiply: (a: unknown, b: unknown) => ({__produto: [a, b]}),
 };
+/** A vibração do aparelho (o "segurar" do lote 124). O dublê conta as chamadas. */
+export const __vibracoes: unknown[] = [];
+export const Vibration = {vibrate: (p: unknown) => { __vibracoes.push(p); }, cancel: () => {}};
 
 export const Easing = {
   linear: (t: number) => t,

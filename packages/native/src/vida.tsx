@@ -1,0 +1,273 @@
+// Aurea nativo — AS PEÇAS COM VIDA (o lote 124, o 1.0-G, a onda 2), o par do `vida-client.tsx` da web.
+//
+// A base que as peças usam: o motor de mola, o texto que troca, os números que rolam e a largura que acompanha. As molas
+// são as dos tokens (`t.spring`, gerado do DTCG — os mesmos números da web).
+//
+// ⚠ O QUE O APARELHO NÃO TEM, E POR ISSO MUDA AQUI:
+//   • DESFOQUE: o `filter: blur()` do React Native só existe no Android (0.76+); no iPhone não há. As letras que trocam
+//     SOBEM e APARECEM, sem o borrão — o mesmo nos dois aparelhos, em vez de um com e outro sem;
+//   • a LARGURA não anda pelo motor do aparelho (ele só move `transform` e `opacity`): a largura que acompanha anda pelo
+//     relógio da tela (`requestAnimationFrame`), como o indicador que desliza (`deslize.tsx`).
+//
+// Quem pediu menos movimento vê a troca de uma vez (`useReduceMotion`), e, enquanto o sistema não respondeu, também.
+import * as React from "react";
+import {Animated, Easing, Vibration, View, type LayoutChangeEvent, type StyleProp, type TextStyle, type ViewStyle} from "react-native";
+import {estadoAcessivel} from "./estilos.js";
+import {driverNativo, useReduceMotion} from "./movimento.js";
+import {useAureaTokens} from "./theme.js";
+
+type Fisica = {readonly stiffness: number; readonly damping: number; readonly mass: number};
+
+/** Move um número de `de` até `para` com a mola, quadro a quadro. Devolve a função que para. */
+export function animarMola(de: number, para: number, mola: Fisica, aoMudar: (x: number, v: number) => void,
+  {v = 0, eps = 0.01, aoFim}: {v?: number; eps?: number; aoFim?: () => void} = {}): () => void {
+  let x = de, vel = v, ult: number | null = null, id = 0, vivo = true;
+  const passo = (t: number) => {
+    if (!vivo) return;
+    if (ult === null) ult = t;
+    const dt = Math.min(0.032, (t - ult) / 1000) || 1 / 60; ult = t;
+    for (let i = 0, h = dt / 6; i < 6; i++) { const a = (-mola.stiffness * (x - para) - mola.damping * vel) / mola.mass; vel += a * h; x += vel * h; }
+    if (Math.abs(vel) < eps * 8 && Math.abs(x - para) < eps) { aoMudar(para, 0); aoFim?.(); return; }
+    aoMudar(x, vel);
+    id = requestAnimationFrame(passo);
+  };
+  id = requestAnimationFrame(passo);
+  return () => { vivo = false; cancelAnimationFrame(id); };
+}
+
+/**
+ * SÓ AS LETRAS QUE MUDAM SOBEM. Em repouso, `render(texto)` desenha o texto inteiro, como sempre. Na troca, cada letra
+ * vira um pedaço por um instante; as que mudaram (na mesma posição) sobem 0,4 da letra e aparecem, uma depois da outra,
+ * no tempo e na curva de quem abre (`durationSlow`, `easeEmphasized`). No fim, o texto volta a ser um só.
+ */
+export function TextoQueTroca({children, render}: {children: string; render: (texto: React.ReactNode, letra?: boolean) => React.ReactElement}) {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const anterior = React.useRef(children);
+  const [troca, setTroca] = React.useState<{de: string; para: string; n: number} | null>(null);
+  React.useLayoutEffect(() => {
+    const de = anterior.current; anterior.current = children;
+    if (de === children || reduzir !== false) return;
+    setTroca((x) => ({de, para: children, n: (x?.n ?? 0) + 1}));
+  }, [children, reduzir]);
+  const valores = React.useMemo(() => troca ? [...troca.para].map(() => new Animated.Value(0)) : [], [troca]);
+  React.useEffect(() => {
+    if (!troca) return;
+    const velho = [...troca.de];
+    let primeira = -1;
+    const anims = [...troca.para].flatMap((ch, i) => {
+      if (velho[i] === ch) { valores[i].setValue(1); return []; }
+      if (primeira < 0) primeira = i;
+      return [Animated.timing(valores[i], {toValue: 1, duration: t.size.durationSlow, delay: (i - primeira) * 18,
+        easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: driverNativo()})];
+    });
+    const a = Animated.parallel(anims);
+    a.start(({finished}) => { if (finished) setTroca(null); });
+    return () => a.stop();
+  }, [troca, valores, t.size.durationSlow, t.easing.easeEmphasized]);
+  if (!troca) return render(children);
+  return (
+    <View style={{flexDirection: "row"}}>
+      {[...troca.para].map((ch, i) => (
+        <Animated.View key={i} style={{opacity: valores[i], transform: [{translateY: valores[i].interpolate({inputRange: [0, 1], outputRange: [6, 0]})}]}}>
+          {render(ch, true)}
+        </Animated.View>
+      ))}
+    </View>
+  );
+}
+
+/**
+ * A LARGURA ACOMPANHA, COM MOLA. Quando `chave` muda, a caixa guarda a largura de antes, mede a nova numa cópia invisível
+ * do conteúdo e vai de uma à outra com a mola suave; no fim, volta a ser a do conteúdo. Devolve o estilo da caixa, o que
+ * a caixa mede (`onLayout`) e a cópia invisível (só existe durante a troca).
+ */
+export function useLarguraQueAcompanha(chave: string, ativo: boolean, conteudo: React.ReactNode): {
+  estilo: ViewStyle | null; aoMedir: (e: LayoutChangeEvent) => void; copia: React.ReactNode; aoMedirCopia: (e: LayoutChangeEvent) => void} {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const natural = React.useRef<number | null>(null);
+  const atual = React.useRef<number | null>(null);
+  const [fixa, setFixa] = React.useState<number | null>(null);
+  const [medindo, setMedindo] = React.useState(false);
+  const parar = React.useRef<(() => void) | null>(null);
+  const primeira = React.useRef(true);
+  React.useEffect(() => () => parar.current?.(), []);
+  React.useLayoutEffect(() => {
+    if (primeira.current) { primeira.current = false; return; }
+    if (!ativo || reduzir !== false || natural.current == null) return;
+    parar.current?.(); parar.current = null;
+    const de = atual.current ?? natural.current;
+    atual.current = de; setFixa(de); setMedindo(true);
+  }, [chave]);
+  const aoMedirCopia = (e: LayoutChangeEvent) => {
+    const para = e.nativeEvent.layout.width;
+    setMedindo(false);
+    const de = atual.current;
+    if (de == null || Math.abs(para - de) < 0.5) { atual.current = null; setFixa(null); return; }
+    parar.current = animarMola(de, para, t.spring.springSmooth, (x) => { atual.current = x; setFixa(x); },
+      {eps: 0.2, aoFim: () => { atual.current = null; parar.current = null; setFixa(null); }});
+  };
+  const estilo: ViewStyle | null = fixa != null ? {width: fixa, overflow: "hidden"} : null;
+  const aoMedir = (e: LayoutChangeEvent) => { if (fixa == null) natural.current = e.nativeEvent.layout.width; };
+  const copia = medindo ? conteudo : null;
+  return {estilo, aoMedir, copia, aoMedirCopia};
+}
+
+// ── OS NÚMEROS QUE ROLAM ─────────────────────────────────────────────────────────────────────────
+const VOLTAS = 5, MEIO = 20;
+const ehAlgarismo = (c: string) => c >= "0" && c <= "9";
+const valorDoTexto = (t: string) => { const n = Number((/-/.test(t) ? "-" : "") + t.replace(/\D/g, "")); return Number.isFinite(n) ? n : 0; };
+
+/**
+ * OS NÚMEROS QUE ROLAM. `children` é o texto JÁ formatado. Em repouso, `render(texto)` desenha o texto inteiro. Na troca,
+ * cada algarismo que mudou gira, com a mola de rolo, para o lado em que o número andou; os da esquerda param primeiro.
+ * `linha` é a altura da linha do texto, em dp: a janela de cada rolo. O leitor de tela ouve o texto (quem o diz é a peça
+ * de fora: os rolos ficam escondidos dele).
+ */
+export function NumeroQueRola({children, linha, render}: {children: string; linha: number; render: (texto: string) => React.ReactElement}) {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const anterior = React.useRef(children);
+  const [rolo, setRolo] = React.useState<{de: string; para: string; dir: 1 | -1} | null>(null);
+  React.useLayoutEffect(() => {
+    const de = anterior.current; anterior.current = children;
+    if (de === children || reduzir !== false) return;
+    setRolo({de, para: children, dir: valorDoTexto(children) >= valorDoTexto(de) ? 1 : -1});
+  }, [children, reduzir]);
+  const colunas = React.useMemo(() => {
+    if (!rolo) return [];
+    const de = [...rolo.de].reverse(), para = [...rolo.para].reverse();
+    return para.map((ch, i) => {
+      const velho = de[i];
+      const daCasa = velho !== undefined && ehAlgarismo(velho) ? velho : ch;
+      const inicio = MEIO + Number(ehAlgarismo(daCasa) ? daCasa : 0);
+      return {ch, chave: i, muda: ehAlgarismo(ch) && daCasa !== ch, inicio, pos: new Animated.Value(inicio)};
+    }).reverse();
+  }, [rolo]);
+  React.useEffect(() => {
+    if (!rolo) return;
+    const mudam = colunas.filter((c) => c.muda);
+    if (!mudam.length) { setRolo(null); return; }
+    const anims = mudam.map((c, ordem) => {
+      const d = Number(c.ch);
+      let alvo = MEIO + d;
+      if (rolo.dir > 0) { while (alvo <= c.inicio) alvo += 10; alvo += 10; } else { while (alvo >= c.inicio) alvo -= 10; alvo -= 10; }
+      return Animated.sequence([Animated.delay(ordem * 55),
+        Animated.spring(c.pos, {toValue: alvo, ...t.spring.springRoll, restDisplacementThreshold: 0.002, restSpeedThreshold: 0.02, useNativeDriver: driverNativo()})]);
+    });
+    const a = Animated.parallel(anims);
+    a.start(({finished}) => { if (finished) setRolo(null); });
+    return () => a.stop();
+  }, [rolo, colunas, t.spring.springRoll]);
+  if (!rolo) return render(children);
+  return (
+    <View style={{flexDirection: "row", alignItems: "flex-start"}} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+      {colunas.map((c) => ehAlgarismo(c.ch)
+        ? <View key={c.chave} style={{height: linha, overflow: "hidden"}}>
+            <Animated.View style={{transform: [{translateY: Animated.multiply(c.pos, -linha)}]}}>
+              {Array.from({length: VOLTAS * 10}, (_, i) => <View key={i} style={{height: linha, alignItems: "center"}}>{render(String(i % 10))}</View>)}
+            </Animated.View>
+          </View>
+        : <View key={c.chave}>{render(c.ch)}</View>)}
+    </View>
+  );
+}
+
+/**
+ * SEGURAR PARA CONFIRMAR, no nativo. O cheio (`progresso`, de 0 a 1) anda no ritmo do tempo enquanto o dedo segura;
+ * soltou antes, volta com a mola firme e o botão balança (`balanco`, em dp); no fim, `aoConfirmar()`, uma vibração curta
+ * e o cheio fica até `confirmado` voltar a `false`. Quanto já encheu se conta pelo RELÓGIO (o começo e o tempo), e não
+ * lendo o valor animado: com o motor do aparelho, o valor não volta para o JavaScript a cada quadro. Tudo anda por
+ * `transform` (quem desenha o cheio é uma janela que corre — ver o `Button`).
+ */
+export function useSegurar({ativo, duracao, aoConfirmar, confirmado}: {ativo: boolean; duracao: number; aoConfirmar?: () => void; confirmado?: boolean}):
+  {progresso: Animated.Value; balanco: Animated.Value; onPressIn: () => void; onPressOut: () => void} | null {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const progresso = React.useRef(new Animated.Value(0)).current;
+  const balanco = React.useRef(new Animated.Value(0)).current;
+  const estado = React.useRef({p: 0, t0: 0, segurando: false, feito: false});
+  const corrida = React.useRef<Animated.CompositeAnimation | null>(null);
+  const aoConfirmarRef = React.useRef(aoConfirmar); aoConfirmarRef.current = aoConfirmar;
+  React.useEffect(() => {
+    const e = estado.current;
+    if (confirmado === false && e.feito) {
+      e.feito = false; e.p = 0; corrida.current?.stop();
+      corrida.current = Animated.spring(progresso, {toValue: 0, ...t.spring.springSmooth, useNativeDriver: driverNativo()});
+      corrida.current.start();
+    }
+    if (confirmado === true && !e.feito) { e.feito = true; e.p = 1; progresso.setValue(1); }
+  }, [confirmado, progresso, t.spring.springSmooth]);
+  if (!ativo) return null;
+  const comecar = () => {
+    const e = estado.current;
+    if (e.feito || e.segurando) return;
+    e.segurando = true; e.t0 = Date.now();
+    corrida.current?.stop();
+    corrida.current = Animated.timing(progresso, {toValue: 1, duration: (1 - e.p) * duracao, easing: Easing.linear, useNativeDriver: driverNativo()});
+    corrida.current.start(({finished}) => {
+      if (!finished || !e.segurando) return;
+      e.segurando = false; e.feito = true; e.p = 1;
+      try { Vibration.vibrate(30); } catch { /* sem permissão de vibrar: sem vibração */ }
+      aoConfirmarRef.current?.();
+    });
+  };
+  const soltar = () => {
+    const e = estado.current;
+    if (!e.segurando) return;
+    e.segurando = false;
+    if (e.feito) return;
+    corrida.current?.stop();
+    const quanto = Math.min(1, e.p + (Date.now() - e.t0) / duracao);
+    e.p = 0;
+    if (reduzir !== false) { progresso.setValue(0); return; }
+    corrida.current = Animated.spring(progresso, {toValue: 0, ...t.spring.springFirm, useNativeDriver: driverNativo()});
+    corrida.current.start();
+    if (quanto > 0.03) Animated.sequence([-5, 5, -3, 2, 0].map((x) => Animated.timing(balanco, {toValue: x, duration: t.size.durationSlow * 1.2 / 5, useNativeDriver: driverNativo()}))).start();
+  };
+  return {progresso, balanco, onPressIn: comecar, onPressOut: soltar};
+}
+
+export type {StyleProp, TextStyle};
+
+/**
+ * O BRILHO DE "TRABALHANDO", no nativo. O React Native não recorta cor pelo desenho da letra (o `background-clip: text` da
+ * web), então o efeito é feito com o MESMO texto duas vezes: embaixo, apagado (a 42%); em cima, cheio, visto só por três
+ * janelas que passam juntas da esquerda para a direita (a do meio mais estreita e mais forte — é o que deixa a borda da
+ * faixa suave). Tudo anda por `transform`, no motor do aparelho. É um laço: o tempo é dele (2,2 s, como a web — a
+ * exceção dos laços, CLAUDE.md §7). Com menos movimento, o texto inteiro, parado. As cópias ficam escondidas do leitor
+ * de tela; quem ele lê é o texto de baixo, marcado como ocupado.
+ */
+export function TextoBrilhando({render}: {render: (estilo: TextStyle | null) => React.ReactElement}) {
+  const reduzir = useReduceMotion();
+  const [w, setW] = React.useState(0);
+  const pos = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    if (reduzir !== false || !w) return;
+    pos.setValue(0);
+    const laco = Animated.loop(Animated.sequence([
+      Animated.timing(pos, {toValue: 1, duration: 1650, easing: Easing.linear, useNativeDriver: driverNativo()}),
+      Animated.delay(550)]));
+    laco.start();
+    return () => laco.stop();
+  }, [reduzir, w, pos]);
+  if (reduzir !== false) return render(null);
+  const banda = Math.max(40, w * 0.35);
+  const x = pos.interpolate({inputRange: [0, 1], outputRange: [-banda, w]});
+  const janela = (largura: number, opacidade: number) => {
+    const onde = Animated.add(x, (banda - largura) / 2);
+    return (
+      <Animated.View key={largura} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+        style={{position: "absolute", top: 0, bottom: 0, left: 0, width: largura, overflow: "hidden", opacity: opacidade, transform: [{translateX: onde}]}}>
+        <Animated.View style={{width: w, transform: [{translateX: Animated.multiply(onde, -1)}]}}>{render(null)}</Animated.View>
+      </Animated.View>
+    );
+  };
+  return (
+    <View {...estadoAcessivel({busy: true})}>
+      <View onLayout={(e) => setW(e.nativeEvent.layout.width)} style={{opacity: 0.42}}>{render(null)}</View>
+      {w ? [janela(banda, 0.5), janela(banda * 0.6, 0.7), janela(banda * 0.3, 1)] : null}
+    </View>
+  );
+}

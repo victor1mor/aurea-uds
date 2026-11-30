@@ -3,11 +3,11 @@
   "_regra": "Quando isto e a ficha do registry discordam, isto ganha: veio do compilador. O check 26 do validate.py reprova a divergência.",
   "schemaVersion": "1.0",
   "totals": {
-    "modulos": 36,
-    "componentes": 92,
-    "hooks": 20,
+    "modulos": 37,
+    "componentes": 95,
+    "hooks": 22,
     "aliasesLiterais": 70,
-    "propsDistintas": 221
+    "propsDistintas": 227
   },
   "aliases": {
     "AureaButtonAppearance": {
@@ -2325,7 +2325,7 @@
     },
     "AureaTokens": {
       "module": "tokens",
-      "raw": "{ theme: AureaThemeName; density: AureaDensity; brand: AureaBrand | null; color: Record<string, string>; size: Record<string, number>; font: { ui: AureaFontScale; code: AureaFontScale; heading: AureaFontScale; }; shadow: Record<string, AureaShadow>; shadowLayers: Record<string, readonly AureaShadow[]>; easing: Record<string, readonly [number, number, number, number]>; tracking: Record<string, number>; remInDp: number; }",
+      "raw": "{ theme: AureaThemeName; density: AureaDensity; brand: AureaBrand | null; color: Record<string, string>; size: Record<string, number>; font: { ui: AureaFontScale; code: AureaFontScale; heading: AureaFontScale; }; shadow: Record<string, AureaShadow>; shadowLayers: Record<string, readonly AureaShadow[]>; easing: Record<string, readonly [number, number, number, number]>; spring: Record<string, { readonly stiffness: number; readonly damping: number; readonly mass: number; }>; tracking: Record<string, number>; remInDp: number; }",
       "union": null
     },
     "AureaFontFamilies": {
@@ -2427,6 +2427,24 @@
             },
             {
               "name": "pressed",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "onHoldConfirm",
+              "optional": true,
+              "type": "() => void",
+              "values": null
+            },
+            {
+              "name": "holdDuration",
+              "optional": true,
+              "type": "number",
+              "values": null
+            },
+            {
+              "name": "holdConfirmed",
               "optional": true,
               "type": "boolean",
               "values": null
@@ -2547,6 +2565,24 @@
               "values": null
             },
             {
+              "name": "onHoldConfirm",
+              "optional": true,
+              "type": "() => void",
+              "values": null
+            },
+            {
+              "name": "holdDuration",
+              "optional": true,
+              "type": "number",
+              "values": null
+            },
+            {
+              "name": "holdConfirmed",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "share",
               "optional": true,
               "type": "AureaShareData",
@@ -2657,6 +2693,24 @@
               "values": null
             },
             {
+              "name": "onHoldConfirm",
+              "optional": true,
+              "type": "() => void",
+              "values": null
+            },
+            {
+              "name": "holdDuration",
+              "optional": true,
+              "type": "number",
+              "values": null
+            },
+            {
+              "name": "holdConfirmed",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "share",
               "optional": true,
               "type": "AureaShareData",
@@ -2689,6 +2743,24 @@
             },
             {
               "name": "pressed",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "onHoldConfirm",
+              "optional": true,
+              "type": "() => void",
+              "values": null
+            },
+            {
+              "name": "holdDuration",
+              "optional": true,
+              "type": "number",
+              "values": null
+            },
+            {
+              "name": "holdConfirmed",
               "optional": true,
               "type": "boolean",
               "values": null
@@ -3905,6 +3977,12 @@
               "name": "thumbLabels",
               "optional": true,
               "type": "readonly string[]",
+              "values": null
+            },
+            {
+              "name": "elastic",
+              "optional": true,
+              "type": "boolean",
               "values": null
             },
             {
@@ -7523,6 +7601,12 @@
               "optional": true,
               "type": "boolean",
               "values": null
+            },
+            {
+              "name": "shimmer",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             }
           ]
         }
@@ -7777,6 +7861,72 @@
     "tokens": {
       "components": [],
       "hooks": [],
+      "clientDirective": false
+    },
+    "vida": {
+      "components": [
+        {
+          "name": "NumeroQueRola",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "children",
+              "optional": false,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "linha",
+              "optional": false,
+              "type": "number",
+              "values": null
+            },
+            {
+              "name": "render",
+              "optional": false,
+              "type": "(texto: string) => React.ReactElement",
+              "values": null
+            }
+          ]
+        },
+        {
+          "name": "TextoBrilhando",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "render",
+              "optional": false,
+              "type": "(estilo: TextStyle | null) => React.ReactElement",
+              "values": null
+            }
+          ]
+        },
+        {
+          "name": "TextoQueTroca",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "children",
+              "optional": false,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "render",
+              "optional": false,
+              "type": "(texto: React.ReactNode, letra?: boolean) => React.ReactElement",
+              "values": null
+            }
+          ]
+        }
+      ],
+      "hooks": [
+        "useLarguraQueAcompanha",
+        "useSegurar"
+      ],
       "clientDirective": false
     }
   }
