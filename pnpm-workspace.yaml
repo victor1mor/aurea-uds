@@ -88,7 +88,16 @@ overrides:
   # a 11 tiraram (`makeRe`, `Minimatch#regexp`, `walk()` devolvendo Set) ninguem daqui usa. Saem quando o Expo pedir as
   # versoes corrigidas sozinho.
   'glob@>=9.0.0 <14.0.2': '^14.0.2'
-  'minimatch@>=7.0.0 <11.0.1': '^11.0.1'
+  # 01/12/2026 (a CI do pedido #189 reprovou sem nenhuma dependencia nossa mudar): GHSA-cf2h-pxjq-68xw (alto, publicado
+  # no mesmo dia), minimatch >=11.0.0 <=11.0.6, tempo quadratico com curinga comprido. Corrigido na 11.0.7 (medido com
+  # `npm view`). O seletor sobe ate' a 11.0.7, e o mesmo caminho de ferramenta (expo > glob > minimatch) a recebe.
+  'minimatch@>=7.0.0 <11.0.7': '^11.0.7'
+  # 01/12/2026: GHSA-37g9-w4hg-h9qr (alto, publicado no mesmo dia), ws: as respostas automaticas de "pong" sem limite
+  # esgotam a memoria. Corrigido na 7.5.14 e na 8.23.0 (medido com `npm view`). Dois caminhos de FERRAMENTA das
+  # devDependencies do @aurea-uds/native: react-native > react-devtools-core > ws 7 e expo > @expo/cli > ws 8. Nenhum
+  # tarball os contem. Cada seletor pega so' a sua linha, sem salto de versao maior.
+  'ws@>=7.0.0 <7.5.14': '^7.5.14'
+  'ws@>=8.0.0 <8.23.0': '^8.23.0'
   # 01/12/2026: GHSA-ghv9-86vm-4v8m (critico, publicado em 01/12 as 02:58 UTC; reprovou a CI do pedido #186 sem
   # nenhuma dependencia nossa mudar): cross-spawn >=7.0.0 <7.1.0 deixa injetar comando no Windows ao chamar arquivo
   # `.bat`/`.cmd`. Lido na pagina do alerta (`gh api advisories/GHSA-ghv9-86vm-4v8m`). So' a linha 7 esta' na arvore
