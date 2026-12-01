@@ -97,9 +97,19 @@ export interface AvatarProps {
     /** O que aparece sem imagem, ou quando ela falha. Iniciais, em geral. */
     fallback?: React.ReactNode;
     size?: AureaAvatarSize;
+    /**
+     * A cor da letra de reserva: o que ela significa. Os MESMOS seis nomes da web (o lote 128,
+     * 01/12/2026, a paridade): a letra no par de letra do estado (`-400`; na marca, o destaque).
+     * O ícone que o app passa no `fallback` leva a cor dele — no nativo a cor não se herda.
+     */
+    tone?: AureaAvatarTone;
+    /** `soft`: o fundo clarinho do tom (o `-bg` do estado; na marca, o amarelo a 14%), como na web. */
+    emphasis?: "default" | "soft";
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
+/** O tom do avatar — os mesmos nomes da web (`identity-client.tsx`). */
+export type AureaAvatarTone = "neutral" | "brand" | "danger" | "success" | "warning" | "info";
 /**
  * O retrato redondo.
  *
@@ -107,7 +117,7 @@ export interface AvatarProps {
  * falhar em carregar, o componente troca para o conteúdo alternativo — e volta a tentar quando a
  * `source` muda. Sem isso, uma URL quebrada deixa um buraco cinza permanente na lista.
  */
-export declare function Avatar({ source, alt, fallback, size, style, testID }: AvatarProps): React.JSX.Element;
+export declare function Avatar({ source, alt, fallback, size, tone, emphasis, style, testID }: AvatarProps): React.JSX.Element;
 /** GAR-09 (ADR-0060, 09/10/2026): para onde a métrica foi. Os mesmos nomes da web. */
 export type AureaKPIDirection = "up" | "down" | "flat";
 export type AureaKPITone = "success" | "danger" | "neutral";

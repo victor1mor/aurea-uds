@@ -5283,6 +5283,18 @@
               "values": null
             },
             {
+              "name": "value",
+              "optional": true,
+              "type": "string[]",
+              "values": null
+            },
+            {
+              "name": "onValueChange",
+              "optional": true,
+              "type": "(value: string[]) => void",
+              "values": null
+            },
+            {
               "name": "className",
               "optional": true,
               "type": "string",
@@ -8173,6 +8185,12 @@
                 "normal",
                 "loose"
               ]
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "ReactNode",
+              "values": null
             }
           ]
         }

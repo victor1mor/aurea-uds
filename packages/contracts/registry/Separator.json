@@ -59,6 +59,12 @@
       "type": "\"none\" | \"tight\" | \"normal\" | \"loose\"",
       "default": "\"none\"",
       "description": "The space on both sides of the line, in the same three steps as the layout primitives' gap. On a vertical separator the space goes to the sides."
+    },
+    {
+      "name": "label",
+      "type": "ReactNode",
+      "default": "—",
+      "description": "A text in the middle of the line (\"or continue with\"). The two halves stretch and stay silent; the screen reader reads only the text. With a label the line is always horizontal. The same prop as the native package."
     }
   ],
   "notes": [

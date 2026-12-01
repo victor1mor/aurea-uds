@@ -86,8 +86,10 @@ export declare namespace AppShell {
     export { AppShellSidebarToggle as SidebarToggle };
 }
 export type SeparatorSpacing = "none" | "tight" | "normal" | "loose";
-export declare function Separator({ orientation, spacing, className, ...props }: HTMLAttributes<HTMLHRElement> & RefAttributes<HTMLHRElement> & {
+export declare function Separator({ orientation, spacing, label, className, ...props }: HTMLAttributes<HTMLHRElement> & RefAttributes<HTMLHRElement> & {
     orientation?: Responsive<Orientation>;
     spacing?: SeparatorSpacing;
+    /** Um texto no meio da linha ("ou entre com"). Com ele, a linha é sempre deitada. */
+    label?: ReactNode;
 }): React.JSX.Element;
 export {};

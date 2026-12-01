@@ -7,7 +7,7 @@ export interface AccordionItem {
     /** O item que não abre: anunciado como desligado e fora do Tab. */
     disabled?: boolean;
 }
-export declare function Accordion({ items, variant, multiple, defaultValue, indicator, size, orientation, className }: {
+export declare function Accordion({ items, variant, multiple, defaultValue, value, onValueChange, indicator, size, orientation, className }: {
     items: AccordionItem[];
     variant?: AccordionVariant;
     /** `horizontal`: o acordeão de lado — os itens em pé, o aberto toma o resto da linha. */
@@ -20,6 +20,10 @@ export declare function Accordion({ items, variant, multiple, defaultValue, indi
     multiple?: boolean;
     /** Os itens que começam abertos (o `id` de cada um). */
     defaultValue?: string[];
+    /** Os itens abertos, do lado de quem usa (o `id` de cada um). Com ele, quem abre e fecha é o `onValueChange`. */
+    value?: string[];
+    /** Chamado com a lista nova de abertos a cada clique. */
+    onValueChange?: (value: string[]) => void;
     className?: string;
 }): React.JSX.Element;
 export declare function Collapsible({ trigger, children, open, defaultOpen, onOpenChange, disabled, className }: {

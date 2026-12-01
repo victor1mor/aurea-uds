@@ -82,7 +82,7 @@ export {Badge, Chip, Status, Avatar, KPI, formatarContagem} from "./display.js";
 export type {
   BadgeProps, ChipProps, StatusProps, AvatarProps, KPIProps, AureaKPIDirection, AureaKPITone, AureaKPIVariant,
   AureaBadgeAnchor, AureaBadgeCategory, AureaBadgeEmphasis, AureaBadgeFit, AureaBadgeSize, AureaBadgeTone,
-  AureaStatusVariant, AureaAvatarSize,
+  AureaStatusVariant, AureaAvatarSize, AureaAvatarTone,
 } from "./display.js";
 
 // As frases visíveis, e o hook que as lê. A tabela é do tamanho do que o alvo nativo desenha —

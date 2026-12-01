@@ -2578,6 +2578,8 @@ import {Accordion} from "@aurea-uds/react";
 
 - indicator="plus" and size="lg" make the FAQ row: a plus that turns into ×, 60 tall.
 
+- value and onValueChange put the open items in your state, with the same names as the native package.
+
 ## Examples
 
 ### Surface
@@ -2594,6 +2596,16 @@ multiple keeps each item independent.
 
 ```tsx
 <Accordion multiple defaultValue={["ship", "native"]} items={items} />
+```
+
+### Controlled
+
+value and onValueChange put the open items in your state. A click does not open or close by itself: it calls onValueChange with the new list, and the accordion follows value. The same props as the native package.
+
+```tsx
+const [open, setOpen] = useState(["theme"]);
+
+<Accordion multiple items={items} value={open} onValueChange={setOpen} />
 ```
 
 ### Plus, large
@@ -2622,6 +2634,8 @@ orientation="horizontal" stands the items side by side, each a card; a closed on
 | `variant` | `default \| surface` | default | surface puts the items in a card, with the line at 94% and the neutral hover. |
 | `multiple` | `boolean` | false | Lets several items stay open. Without it, opening one closes the other, as in the reference. |
 | `defaultValue` | `string[]` | — | The ids of the items that start open. Without it, the vertical accordion starts all closed; the horizontal one opens its first enabled item, so there is always one in view. |
+| `value` | `string[]` | — | The open items, owned by you (the id of each). With it, a click does not open or close by itself: it calls onValueChange with the new list, and the accordion follows value. The same prop as the native package. |
+| `onValueChange` | `(value: string[]) => void` | — | Called with the new list of open ids on every click — with or without value. |
 | `indicator` | `chevron \| plus` | chevron | How opening is drawn: the arrow at the end, or a plus in a circle that turns 45° into a yellow × when the item opens (the FAQ of this site). |
 | `size` | `md \| lg` | md | lg is the 60-tall row with body-size (16) text, 22 from the edge, for questions that stand alone. |
 | `orientation` | `"vertical" \| "horizontal"` | "vertical" | horizontal is the accordion on its side: the items stand side by side, 12 apart, each a card (radius 22); a closed one is 104 wide and the open one takes the rest of the row. One open at a time, and the open one does not close on click. The height is the parent's. Under a 47.5rem container it becomes the upright accordion. |
@@ -10110,6 +10124,18 @@ The vertical rule stretches to the tallest sibling. Useful between counts, autho
 </Cluster>
 ```
 
+### With a label
+
+A text in the middle of the line — "or continue with" on a sign-in screen. The two halves stretch, and the screen reader reads only the text. With a label the line is always horizontal. The same prop as the native package.
+
+```tsx
+<Stack>
+  <Button>Sign in</Button>
+  <Separator label="or continue with" />
+  <Button appearance="outline">Email link</Button>
+</Stack>
+```
+
 ### Spacing
 
 The space on both sides of the line, in the three steps of the layout gap. none, the default, leaves the spacing to the parent; on a vertical separator the space goes to the sides.
@@ -10133,6 +10159,7 @@ The space on both sides of the line, in the three steps of the layout gap. none,
 | `orientation` | `Responsive<'horizontal' \| 'vertical'>` | horizontal | Horizontal is a full-width hairline; vertical is a 1px column that stretches to the tallest sibling, with a floor so it cannot measure zero inside a flex row. BEHAVIOURAL and not visual: the resolved value goes to the engine, which publishes data-orientation and, in the vertical case, aria-orientation — the horizontal one is role="separator"'s implicit default and announcing it would be noise. This is why the component is client-side: an attribute cannot come from a CSS class. |
 | `className` | `string` | — | Merged onto the separator element. |
 | `spacing` | `"none" \| "tight" \| "normal" \| "loose"` | "none" | The space on both sides of the line, in the same three steps as the layout primitives' gap. On a vertical separator the space goes to the sides. |
+| `label` | `ReactNode` | — | A text in the middle of the line ("or continue with"). The two halves stretch and stay silent; the screen reader reads only the text. With a label the line is always horizontal. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/sidebar.html">
@@ -19721,6 +19748,32 @@ export function OnCall({incident, services, latency, events: initialEvents, tail
     </Card>
   );
 }
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-93-0.html">
+# v0.93.0
+
+Web and native match a little more. Native Avatar gets tone and soft emphasis; web Accordion can be controlled with value and onValueChange; web Separator takes a label in the middle of the line.
+
+## Added
+
+- **Native `Avatar`: `tone` and `emphasis="soft"`**, as on the web, with the same six names (`neutral`, `brand`, `info`, `success`, `warning`, `danger`). The tone colours the initials; with a tone the circle takes the `surface3` colour, and `soft` gives it the tone's light background. `neutral` does not change. An icon passed as `fallback` keeps the colour you give it: on native, colour is not inherited. New type: `AureaAvatarTone`.
+- **Web `Accordion`: `value` and `onValueChange`**, as on native. With `value`, your state decides what is open: a click (or Enter) does not open or close the item by itself, it calls `onValueChange` with the new list, and the accordion follows `value`. Without `value`, the `<details>` keeps its own state and still opens without JavaScript, and `onValueChange`, if given, hears the new list on every click.
+- **Web `Separator`: `label`**, as on native: a text in the middle of the line, such as "or continue with" on a sign-in screen. The two halves stretch and stay silent for the screen reader, which reads only the text. With a label the line is always horizontal. In Windows high contrast the line takes the text colour.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.93.0 @aurea-uds/core@0.93.0 @aurea-uds/fonts@0.93.0 @aurea-uds/icons@0.93.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.93.0
 ```
 </page>
 

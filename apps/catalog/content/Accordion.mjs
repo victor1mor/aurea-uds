@@ -1,4 +1,4 @@
-import {createElement as h} from "react";
+import {createElement as h, useState} from "react";
 import {Accordion} from "../../../packages/react/dist/index.js";
 
 const wide = {width: "100%", maxWidth: "var(--demo-limite, 32rem)"};
@@ -7,6 +7,15 @@ const ITENS = [
   {id: "theme", title: "Can I change the colours?", content: "Every visual value is a token. A brand redefines the colours and nothing else."},
   {id: "native", title: "Does it work on a phone app?", content: "Yes: the native package draws the same pieces with React Native."},
 ];
+
+// O controlado (o lote 128, 01/12/2026, o do nativo): quem guarda os abertos é a tela, e a linha de baixo mostra a lista.
+function Controlado() {
+  const [abertos, setAbertos] = useState(["theme"]);
+  return h("div", {style: {...wide, display: "grid", gap: "var(--space-3)"}},
+    h(Accordion, {items: ITENS, multiple: true, value: abertos, onValueChange: setAbertos}),
+    h("p", {style: {margin: 0, color: "var(--muted-foreground)", fontSize: "var(--text-sm)"}},
+      `Open: ${abertos.length ? abertos.join(", ") : "none"}`));
+}
 
 export default {
   description:
@@ -23,6 +32,7 @@ export default {
     "multiple lets several stay open; defaultValue opens items from the start.",
     "variant=\"surface\" puts it in a card. A disabled item is announced and skipped by Tab.",
     "indicator=\"plus\" and size=\"lg\" make the FAQ row: a plus that turns into ×, 60 tall.",
+    "value and onValueChange put the open items in your state, with the same names as the native package.",
   ],
 
   examples: [
@@ -48,6 +58,15 @@ export default {
       description: "multiple keeps each item independent.",
       code: '<Accordion multiple defaultValue={["ship", "native"]} items={items} />',
       render: () => h("div", {style: wide}, h(Accordion, {multiple: true, defaultValue: ["ship", "native"], items: ITENS})),
+    },
+    {
+      title: "Controlled",
+      description: "value and onValueChange put the open items in your state. A click does not open or close by itself: it " +
+        "calls onValueChange with the new list, and the accordion follows value. The same props as the native package.",
+      code: `const [open, setOpen] = useState(["theme"]);
+
+<Accordion multiple items={items} value={open} onValueChange={setOpen} />`,
+      render: () => h(Controlado),
     },
     {
       title: "Plus, large",

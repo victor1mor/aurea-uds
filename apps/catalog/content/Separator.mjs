@@ -1,5 +1,5 @@
 import {createElement as h} from "react";
-import {Separator, Card, Stack, Cluster} from "../../../packages/react/dist/index.js";
+import {Separator, Card, Stack, Cluster, Button} from "../../../packages/react/dist/index.js";
 
 const box = {width: "min(22rem,100%)"};
 // O espaço dos dois lados da linha: um trecho de texto antes de cada separador, e o código e o desenho saem desta
@@ -60,6 +60,20 @@ export default {
         h("span", null, "4 closed"),
         h(Separator, {orientation: "vertical"}),
         h("span", null, "updated today")),
+    },
+    {
+      title: "With a label",
+      description: "A text in the middle of the line — \"or continue with\" on a sign-in screen. The two halves stretch, "
+        + "and the screen reader reads only the text. With a label the line is always horizontal. The same prop as the "
+        + "native package.",
+      code: `<Stack>
+  <Button>Sign in</Button>
+  <Separator label="or continue with" />
+  <Button appearance="outline">Email link</Button>
+</Stack>`,
+      render: () => h("div", {style: box}, h(Stack, null,
+        h(Button, null, "Sign in"), h(Separator, {label: "or continue with"}),
+        h(Button, {appearance: "outline"}, "Email link"))),
     },
     {
       title: "Spacing",
