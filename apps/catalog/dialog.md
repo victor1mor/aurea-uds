@@ -63,6 +63,17 @@ The colour of the circle behind the icon: the state colours, or brand.
 <Dialog open={open} onClose={close} title="Icon tone danger" icon="info" iconTone="danger">…</Dialog>
 ```
 
+### Content that scrolls on its own
+
+scroll, on by default, makes the body scroll with the title and the footer held in place. Turn it off when the content already scrolls by itself — a long list, a conversation: the body hands it the height that is left, and there is only one scrollbar. The same prop as the native package.
+
+```tsx
+<Dialog open={open} onClose={close} title="Activity">{lines}</Dialog>
+<Dialog open={open} onClose={close} title="Activity" scroll={false}>
+  <div role="region" aria-label="Activity" tabIndex={0} style={{overflowY: "auto"}}>{lines}</div>
+</Dialog>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -77,3 +88,4 @@ The colour of the circle behind the icon: the state colours, or brand.
 | `icon` | `IconName` | — | An icon in a 40 circle above the title, as in the reference library. Decorative: the title says what the dialog is. |
 | `iconTone` | `"neutral" \| "brand" \| "info" \| "success" \| "warning" \| "danger"` | "neutral" | The circle's colour: the state colours (the *-bg fill and the -400 glyph), or brand — the light yellow wash with the yellow-as-text glyph. |
 | `placement` | `"auto" \| "center" \| "top" \| "bottom"` | "auto" | Where the dialog sits. auto, the reference library's default: at the BOTTOM on a phone (below 640, where the thumb reaches) and in the middle from 640 up. |
+| `scroll` | `boolean` | true | The body scrolls, with the title and the footer held in place. Turn it off when the content already scrolls on its own (a long list, a conversation): the body stops scrolling and hands the remaining height to the content. The same prop as the native package. |

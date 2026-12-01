@@ -252,6 +252,8 @@ Victor a versão mais nova no começo da sessão**: ela é atualizada pela sess�
 | `0.89.0` | O lote 124, a base dos efeitos com vida (o 1.0-G, onda 2): as molas como tokens (`--spring-*`, `t.spring`), o `Button` cujo texto, ícone e largura mudam com mola e o segurar para confirmar (`onHoldConfirm`), o número do `KPI` que rola, o `Slider elastic`, o `ThemeToggle` que gira e o `transition` dele (só web), web e nativo — a regra de movimento nova ([ADR-0096](decisions/0096-as-molas-e-a-regra-de-movimento-nova.md)) — pedido #183. **Publicada em 30/11/2026** (entre 17:33 e 17:34, Brasília, medido no npm), pela publicação em etapa |
 | `0.90.0` | O lote 125, as três variações do `CodeBlock` (só web): `wrap` (a linha longa desce), `highlightedLines` e `diff` (a linha marcada, a acrescentada e a retirada) e `maxLines` (o código recolhido, com o botão de abrir) — pedido #184. **Publicada em 01/12/2026** (entre 04:58 e 04:59, Brasília, medido no npm), pela publicação em etapa |
 | `0.91.0` | O lote 126, a borda que soma 1: o recheio do campo e do menu desconta a espessura da borda transparente — o texto do campo a 12, o item do menu a 20 e a janelinha a 16, como os tokens mandam (eram 13, 21 e 17), web e nativo; a borda fica, para o foco, o erro e o alto contraste — pedido #185. **Publicada em 01/12/2026** (entre 05:54 e 05:55, Brasília, medido no npm), pela publicação em etapa |
+| `0.92.0` | O lote 127, três defeitos de CSS: o tema dentro do tema (o campo do escuro → claro → escuro e do `Card variant="contrast"` não some mais, D19), o recorte de 2 entre as fotos do `AvatarGroup` e 104 números escritos à mão que viram o token de mesmo valor (D13), sem mudar a tela — pedido #186. **Publicada em 01/12/2026** (entre 14:10 e 14:14, Brasília, medido no npm), pela publicação em etapa |
+| `0.93.0` | O lote 128, web e nativo iguais, a parte 2: o `Avatar` do nativo com `tone` e `emphasis="soft"`, o `Accordion` da web controlado (`value`, `onValueChange`) e o `Separator` da web com `label` — pedido #187. **Publicada em 01/12/2026** (entre 17:24 e 17:25, Brasília, medido no npm), pela publicação em etapa |
 O detalhe de cada versão está no [`CHANGELOG.md`](CHANGELOG.md).
 
 **A fila inteira, com a pesquisa de como as referências fazem cada item, está fora do
@@ -1238,6 +1240,16 @@ referências). Peça ao Victor o documento de achados mais novo para conferir se
    páginas achou o mesmo +1 em cerca de 35 outras peças (o botão, o cartão, a janela, as barras) — ficaram para um lote
    próprio, com bancada, a lista no documento de achados. **Publicada em 01/12/2026** (entre 05:54 e 05:55, Brasília, medido
    no npm), pela publicação em etapa, da junção do pedido #185. O registro entrou no lote 127.
+91. **`0.92.0`, o lote 127, feita em 01/12/2026** (os três defeitos de CSS que ficaram da separação de 24/11/2026, *"Sim,
+   antes da 1.0"*; a bancada funcional, *"Pode, aprovado"*) — o D19 (a guarda das regras de tema olha o tema mais perto, até
+   quatro temas um dentro do outro), o recorte do `AvatarGroup` (só web) e o D13 (104 números à mão viram o token de mesmo
+   valor; 1.300 de 1.304 fotos das 652 páginas iguais byte a byte). **Publicada em 01/12/2026** (entre 14:10 e 14:14,
+   Brasília, medido no npm), pela publicação em etapa, da junção do pedido #186. O registro entrou no lote 130.
+92. **`0.93.0`, o lote 128, feita em 01/12/2026** (a paridade web × nativo, parte 2, a regra de 24/11/2026; a bancada funcional,
+   hoje × proposta × o outro alvo, *"Pode, aprovo as três"*) — o `Avatar` do nativo com cor, o `Accordion` da web controlado e
+   o `Separator` da web com texto no meio. ⚠ **O achado de antes do lote, sem mexer:** o `Avatar` neutro do nativo sai
+   transparente na Ember (claro e escuro). **Publicada em 01/12/2026** (entre 17:24 e 17:25, Brasília, medido no npm), pela
+   publicação em etapa, da junção do pedido #187. O registro entrou no lote 130.
 
 **Juntar (06/10/2026):** o Victor autorizou a sessão a juntar os pedidos #45, #43 e #44 quando a CI
 de cada um ficasse verde, nessa ordem. Autorização daquela noite, para aqueles pedidos; publicar
@@ -1273,6 +1285,10 @@ continua só com ele (o npm pede o segundo fator).
 4. Verificar: `python scripts/validate.py` · `pnpm build` · `npx vitest run` ·
    `node scripts/check-pack.mjs` · `node scripts/publicar.mjs --dry-run` · e no navegador os
    testes do Playwright (Chromium em `/opt/pw-browsers/chromium` nas sessões de nuvem).
+   - **No notebook, só a bancada e os testes do que mudou** (ordem do Victor, 01/12/2026: *"vamos fazer mais nas sessoes vi
+     github usar CI deles, assim alivia mais meu notebook pq tenhos muitas sessoes simutaneas"*). A montagem que a bancada
+     precisa roda aqui; o validador puro, a montagem inteira, o `vitest` inteiro, o `check-pack`, os exemplos e as provas
+     ficam com a CI do pedido, que já roda tudo isso. A bancada e o "pode" continuam ANTES do git.
    - ⚠ **`--write-manifest` e `--write-state` regravam e ENCERRAM o script, sem conferir nada**
      — e juntos, só o primeiro roda. Rode cada um **sozinho**, e depois o `validate.py` **puro**:
      só a linha `Aurea validation: OK` prova a conferência. Em 01/10/2026 a `0.12.4` foi
@@ -1340,6 +1356,14 @@ no git.
   Actions: `build`, `test`, `visual` e `varredura` nos três navegadores. A `visual-update` não
   (só roda à mão). Não exige a branch atualizada com o `main`. Continuam as três proteções de
   antes: não apagar, não reescrever o histórico, entrar só por pedido de junção.
+  - **A CI acelerada** (o lote 129, pedido #188, 01/12/2026, *"sim, acelerar"*): a varredura do catálogo roda em partes ao
+    mesmo tempo (Chromium 3, Firefox 4, WebKit 6 — o plano gratuito deixa 20 jobs juntos), e o `varredura (navegador)` de
+    cada um continua como o job final que a regra `main` cobra. A rodada inteira caiu de ~67 para ~27 min. As fotos `index`
+    fixam o selo da versão em `v0.0.0`: a versão nova não reprova mais a `visual`.
+  - **A rodada semanal** (`.github/workflows/semanal.yml`, o lote 129): domingo às 03:00 de Brasília, TODAS as provas de
+    `tests/visual/` nos três navegadores, em 8 partes cada, no `main` (menos as do `tests/visual/fora-da-ci.ts`). Não
+    bloqueia pedido e não entra na regra `main`; se reprovar, o GitHub avisa e a falha fica em Actions → Rodada semanal.
+    À mão: `gh workflow run semanal.yml --ref main`.
   - **A junção automática do GitHub está permitida** no repositório. ~~Ligá-la num pedido continua
     exigindo o "pode" do Victor para AQUELE pedido.~~ → **A sessão liga a junção automática, sem perguntar, no
     pedido que ela abriu e cujo conteúdo o Victor JÁ APROVOU OLHANDO** (na bancada ou pela imagem) — ordem do
@@ -1689,12 +1713,17 @@ sessão não chega à outra; este arquivo chega. O que já estava nas seções a
   essa regra.
 
 **Como a fila anda**
-- ~~**Rodadas maiores** (ordem de 10/10/2026): juntar mais componentes em cada versão.~~ → **Lotes de até 3 horas**
+- ~~**Rodadas maiores** (ordem de 10/10/2026): juntar mais componentes em cada versão.~~ → ~~**Lotes de até 3 horas**
   (ordem do Victor, 21/10/2026: *"não ultrapassa 3hrs ... pelo menos 3 atualizações por dia"*): o ciclo inteiro —
   construir (até 1h15, com a versão, o CHANGELOG e a nota), a conferência rápida, a bancada (o Victor aprova olhando),
   a suíte do Chromium uma vez (39 min), a CI (34 min), juntar e publicar — cabe em ~2h50. Cada lote vira uma versão; o registro da
   publicada vai dentro do lote seguinte. Lote que passar de 1h15 de construção se divide ANTES de começar. A fila
-  dividida assim mora no documento de achados ("ORDEM NOVA"). O que encolhe é o lote, nunca a conferência.
+  dividida assim mora no documento de achados ("ORDEM NOVA"). O que encolhe é o lote, nunca a conferência.~~ →
+  **LOTES GRANDES POR ASSUNTO** (ordem do Victor, 01/12/2026: *"estou achando os lotes que voce ta fazendo muito pequeno
+  sessao so pra 3 itens, assim vamos levar meses pra terminar"*, e à proposta, *"Lotes grandes"*): um lote por assunto, de 10
+  a 15 itens, com UMA bancada só, tudo junto; duas sessões ao mesmo tempo, em assuntos que não mexem nos mesmos arquivos.
+  Cada lote continua virando uma versão, e o registro da publicada vai dentro do lote seguinte. A verificação, a bancada
+  funcional (Gold e Ember, claro e escuro) e o "pode" antes do git continuam.
 - **A suíte inteira roda UMA vez, no fim do lote** (ordem do Victor, 01/11/2026: *"precisa de todos esses suites? a toda
   hora?"* e *"pare de rodar tantas CI, deixe pra fazer depois que aprovo"*): durante o trabalho, só os testes do que mudou;
   nada de suíte antes de o Victor aprovar olhando; no fim, uma rodada da suíte do Chromium com o código final; o que
@@ -1711,6 +1740,8 @@ sessão não chega à outra; este arquivo chega. O que já estava nas seções a
   roda tudo de `tests/visual/` no Chromium; o repositório é público, e as máquinas padrão do GitHub Actions são grátis em
   repositório público. O motivo: com várias sessões ao mesmo tempo, a suíte local andou a ~2 testes por minuto (236 de 740
   em 1h50, o lote 112). Continua: os testes do que mudou rodam aqui, e a bancada e o "pode" vêm antes do git.
+  → **A CONFERÊNCIA PESADA É SEMPRE DA CI** (ordem do Victor, 01/12/2026, a mesma do §3, "Como cada lote anda", item 4): no
+  notebook, só a montagem que a bancada precisa e os testes do que mudou.
 - **Qualidade extrema, sem refazer** (06/10/2026): prazo curto encolhe o ESCOPO, nunca a verificação.
   Se não cabe tudo, dizer quanto cabe, com números, e ele escolhe.
 - **Muitas opções: o esboço vem antes da bancada** (decisão do Victor, 29/10/2026, *"Sim, para explorar"*): quando uma

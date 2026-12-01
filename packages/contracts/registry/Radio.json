@@ -98,6 +98,12 @@
       "type": "Responsive<FieldSize>",
       "default": "md",
       "description": "The system's size step."
+    },
+    {
+      "name": "align",
+      "type": "\"start\" | \"center\"",
+      "default": "\"start\"",
+      "description": "Where the dot sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package."
     }
   ]
 }

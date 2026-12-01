@@ -86,6 +86,15 @@ variant="pill" puts a capsule around the box and the label — the whole capsule
 <Checkbox variant="pill" size="md" label="Smaller" />
 ```
 
+### Where the box sits on a long label
+
+align: start, the default on the web, centres the box on the first line; center centres it on the whole block. It only changes when the text runs to more than one line. The same prop as the native package.
+
+```tsx
+<Checkbox label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+<Checkbox align="center" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -98,3 +107,4 @@ variant="pill" puts a capsule around the box and the label — the whole capsule
 | `size` | `Responsive<FieldSize>` | md | The system's size step. It is not the HTML size attribute, which does not exist on a checkbox anyway. |
 | `variant` | `"default" \| "pill"` | "default" | pill puts a capsule around the box and the label (the --fill-2 fill, weight 600): the whole capsule is the target, 44 tall (--target-min, box 24), or 36 with size="sm" or "md" (--control-h-md, box 20). The focus ring goes around the capsule. |
 | `tone` | `"success"` | — | With variant="pill", a checked capsule turns to done: the capsule green at 18%, the label and the box in --success-400. |
+| `align` | `"start" \| "center"` | "start" | Where the box sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. |

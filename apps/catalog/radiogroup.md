@@ -76,6 +76,17 @@ The error closes the group, and every option is marked invalid.
 </RadioGroup>
 ```
 
+### The dot at the end
+
+indicatorPlacement="end" puts the dot at the end of the row and the name at the start — in the list and on cards. The value of the native package.
+
+```tsx
+<RadioGroup label="Delivery" name="delivery" defaultValue="standard" indicatorPlacement="end">
+  <Radio value="standard" label="Standard" description="Three to five days" />
+  <Radio value="express" label="Express" description="Tomorrow" />
+</RadioGroup>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -92,5 +103,5 @@ The error closes the group, and every option is marked invalid.
 | `invalid` | `boolean` | false | Paints every option invalid, as the native invalid; error already does it. |
 | `required` | `boolean` | false | The asterisk on the label, and required on the options. |
 | `variant` | `"list" \| "card"` | "list" | card makes each option a whole card (the card skin: radius 22, the card padding and fill), 12 apart; the chosen card rises 4 with a large shadow and the selected-tab fill. The same name as the native RadioGroup. Still for people who ask for less motion; the focus ring goes around the whole card. |
-| `indicatorPlacement` | `"start" \| "none"` | "start" | On the web the dot sits at the start. none removes it, only with variant="card", where the card itself shows the choice; the option is still a native radio inside. |
+| `indicatorPlacement` | `"start" \| "end" \| "none"` | "start" | Where the dot sits: start (the default) or end, at the end of the row with the name at the start — the native package's value. none removes it, only with variant="card", where the card itself shows the choice; the option is still a native radio inside. |
 | `RadioGroup.Item` | `component` | — | The option: the Radio (value, label, description, disabled). |

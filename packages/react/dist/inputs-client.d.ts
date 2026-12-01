@@ -2,7 +2,7 @@ import React, { type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAt
 import { type Responsive } from "./pure.js";
 import { type ColorChannel, type ColorSpace } from "./color.js";
 import { Radio, type ColorSwatchOption, type FieldSize, type FieldVariant } from "./markup.js";
-import { type IconName } from "./system.js";
+import { type IconName, type AureaIcon } from "./system.js";
 export { FileInput, matchesAccept, type FileRejection, type UploadContext, type UploadFn } from "./file-input.js";
 export type FieldOrientation = "vertical" | "horizontal";
 export type FieldLabelWidth = "auto" | (string & {});
@@ -103,8 +103,9 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "d
     /** `card` faz de cada opção um cartão inteiro — o cartão de escolha, o mesmo nome do nativo (CHK-01). O escolhido sobe com
      *  sombra. O site B (aprovado pela bancada em 01/11/2026). */
     variant?: "list" | "card";
-    /** Na web a marca fica no início. `none` tira a bolinha — só no `card`, em que o cartão inteiro já mostra a escolha. */
-    indicatorPlacement?: "start" | "none";
+    /** Onde fica a bolinha: `start` (o padrão) ou `end`, no fim da linha (o lote 130, 01/12/2026 — o valor do nativo). `none`
+     *  tira a bolinha — só no `card`, em que o cartão inteiro já mostra a escolha. */
+    indicatorPlacement?: "start" | "end" | "none";
 }
 export declare function RadioGroup({ label, labelHidden, description, error, value, defaultValue, onValueChange, name, disabled, invalid, orientation, required, variant, indicatorPlacement, children, className, ...props }: RadioGroupProps): React.JSX.Element;
 export declare namespace RadioGroup {
@@ -332,7 +333,8 @@ export declare function OTPField({ length, value, defaultValue, onValueChange, m
     "aria-describedby"?: string;
 }): React.JSX.Element;
 export type SegmentedControlSelectedStyle = "current" | "neutral" | "contrast" | "brand" | "ring" | "dot" | "emphasis";
-export declare function SegmentedControl({ items, value, onChange, label, fullWidth, size, selectedStyle, wrap, orientation, className }: {
+export type SegmentedControlJustify = "start" | "center" | "end";
+export declare function SegmentedControl({ items, value, onChange, label, fullWidth, size, selectedStyle, wrap, orientation, justify, disabled, className }: {
     items: Array<{
         value: string;
         label: ReactNode;
@@ -350,6 +352,10 @@ export declare function SegmentedControl({ items, value, onChange, label, fullWi
     selectedStyle?: SegmentedControlSelectedStyle;
     wrap?: boolean;
     orientation?: "horizontal" | "vertical";
+    /** Onde o controle fica quando cabe na linha. O mesmo nome do nativo. */
+    justify?: SegmentedControlJustify;
+    /** Todos os segmentos indisponíveis: apagados e sem escolha. O mesmo nome do nativo. */
+    disabled?: boolean;
     className?: string;
 }): React.JSX.Element;
 export interface ComboboxOption {
@@ -440,6 +446,9 @@ export interface SelectProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement
     name?: string;
     required?: boolean;
     size?: Responsive<FieldSize>;
+    /** A seta do gatilho (o lote 130, 01/12/2026 — o mesmo nome do nativo): um nome do sprite ou o desenho do app no lugar da
+     *  seta de sempre, ou `false` para não ter seta. Sem ele, a seta de sempre. */
+    chevron?: AureaIcon | false;
 }
 export declare const Select: React.ForwardRefExoticComponent<Omit<SelectProps, "ref"> & RefAttributes<HTMLButtonElement>>;
 export interface EditorBlock {

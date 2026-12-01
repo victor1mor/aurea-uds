@@ -19,7 +19,7 @@
 // renderToStaticMarkup não renderiza portal (medido em 30/07/2026: Dialog aberto = 0 bytes). Desde
 // 21/10/2026 a parte viva acende toda caixa: o HTML pronto mostra o DISPARADOR, e o vivo abre a
 // janela (ver "OS EXEMPLOS QUE ABREM", abaixo). A nota ficou só onde diz algo além disso.
-import {createElement as h, Fragment, useState} from "react";
+import {createElement as h, Fragment, useEffect, useState} from "react";
 import * as A from "../../../packages/react/dist/index.js";
 // As cores do código, para o exemplo do `CodeBlock` (lote V, 20/10/2026).
 import {highlightCode} from "../../../packages/react/dist/code-highlight.js";
@@ -115,6 +115,20 @@ const janelas = ({titulo, descricao, Comp, prop, valores, props, codigo}) => ({
   code: valores.map(codigo).join("\n"),
   render: () => h(CadaJanela, {Comp, prop, valores, props}),
 });
+// O lote 130 (01/12/2026): o `isLoading` do `Skeleton` — a caixa e o conteúdo se revezam no mesmo lugar.
+// O lote 130: a imagem que não carrega. O endereço quebrado entra DEPOIS de a página acender — no HTML pronto o erro da
+// imagem acontece antes de a parte viva ouvir, e o substituto nunca apareceria.
+function ImagemQuebrada(props) {
+  const [src, setSrc] = useState(undefined);
+  useEffect(() => { setSrc(props.src); }, [props.src]);
+  return h(A.Image, {...props, src});
+}
+function EsqueletoQueCarrega() {
+  const [carregando, setCarregando] = useState(true);
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start", ...wide}},
+    h(A.Button, {variant: "secondary", size: "sm", onClick: () => setCarregando(c => !c)}, carregando ? "Load the content" : "Back to the box"),
+    h(A.Skeleton, {isLoading: carregando, width: "60%", height: 14}, h("p", {style: {margin: 0}}, "Twelve new messages since yesterday.")));
+}
 function GaleriaDeVarias() {
   const [escolhidas, setEscolhidas] = useState(["front"]);
   return h(A.Gallery, {label: "Photos to share", selectionMode: "multiple", selectedIds: escolhidas,
@@ -514,6 +528,18 @@ export default {
         estilo: {display: "grid", inlineSize: "min(100%, 16rem)"},
         codigo: (v) => `<Card fill="${v}">\n  <Card.Title>Props</Card.Title>\n  <Card.Description>appearance, tone, variant, size</Card.Description>\n</Card>`,
         peca: (v) => h(A.Card, {fill: v}, h(A.Card.Title, null, "Props"), h(A.Card.Description, null, "appearance, tone, variant, size"))}),
+      {
+        title: "A clickable card you cannot open yet",
+        description: "disabled on the interactive card dims it, the press does nothing and a link does not navigate; the "
+          + "screen reader hears it as unavailable, and it stays in the Tab order. The same prop as the native package.",
+        code: `<Card variant="interactive" disabled render={<a href="/reports" />}>
+  <strong>Reports</strong>
+  <p>Available on the Team plan.</p>
+</Card>`,
+        render: () => h("div", {style: {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(12rem, 1fr))", gap: "var(--space-4)", ...wide}},
+          h(A.Card, {variant: "interactive", render: h("a", {href: "#reports"})}, h("strong", null, "Projects"), h("p", {className: "muted", style: {margin: 0}}, "Open the list.")),
+          h(A.Card, {variant: "interactive", disabled: true, render: h("a", {href: "#reports"})}, h("strong", null, "Reports"), h("p", {className: "muted", style: {margin: 0}}, "Available on the Team plan."))),
+      },
     ],
   },
   // Image (L4). A foto é um SVG em data URI porque o catálogo é HTML gerado e COMMITADO: preview
@@ -535,6 +561,20 @@ export default {
       h(A.Image, {src: FOTO, alt: "The product, from the front", ratio: "16/9"}),
       h(A.Image, {src: FOTO, alt: "The same photo, uncropped", ratio: "1/1", fit: "contain"}),
       h(A.Image, {src: TELA_CLARA, srcDark: TELA_ESCURA, alt: "The app's home screen", frame: "phone"})),
+    examples: [
+      {
+        title: "When the picture does not load",
+        description: "fallback is what shows in place of an image that did not load; fallbackIcon changes the drawing of the "
+          + "usual stand-in, or false leaves the box empty. The box keeps the alt as its name. The same prop as the native package.",
+        code: `<Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon="users-three" />
+<Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallback={<span>No photo yet</span>} />
+<Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon={false} />`,
+        render: () => h("div", {style: {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(10rem, 1fr))", gap: "var(--space-4)", ...wide}},
+          h(ImagemQuebrada, {src: "data:image/png;base64,AA1=", alt: "Team photo, own drawing", ratio: "4/3", fallbackIcon: "users-three"}),
+          h(ImagemQuebrada, {src: "data:image/png;base64,AA2=", alt: "Team photo, own text", ratio: "4/3", fallback: h("span", null, "No photo yet")}),
+          h(ImagemQuebrada, {src: "data:image/png;base64,AA3=", alt: "Team photo, empty box", ratio: "4/3", fallbackIcon: false})),
+      },
+    ],
   },
   // Gallery (L2). O `zoom` fica LIGADO no exemplo e a nota diz por que o diálogo não aparece: é a
   // mesma concessão declarada dos outros componentes de portal. O selecionado entra para a prévia
@@ -1081,6 +1121,15 @@ export function Actions() {
         Comp: A.Dialog, prop: "iconTone", valores: ["neutral", "brand", "info", "success", "warning", "danger"],
         props: (v, fecha) => ({onClose: fecha, title: `Icon tone ${v}`, icon: "info", children: `This dialog uses iconTone="${v}".`}),
         codigo: v => `<Dialog open={open} onClose={close} title="Icon tone ${v}" icon="info" iconTone="${v}">…</Dialog>`}),
+      janelas({titulo: "Content that scrolls on its own", descricao: "scroll, on by default, makes the body scroll with the "
+        + "title and the footer held in place. Turn it off when the content already scrolls by itself — a long list, a "
+        + "conversation: the body hands it the height that is left, and there is only one scrollbar. The same prop as the native package.",
+        Comp: A.Dialog, prop: "scroll", valores: [true, false],
+        props: (v, fecha) => ({onClose: fecha, title: `scroll={${v}}`, children: v ? Array.from({length: 40}, (_, n) => h("p", {key: n, style: {margin: 0}}, `Event ${n + 1}: a line of the log.`))
+          : h("div", {role: "region", "aria-label": "Activity", tabIndex: 0, style: {overflowY: "auto"}},
+            ...Array.from({length: 40}, (_, n) => h("p", {key: n, style: {margin: "0 0 var(--space-2)"}}, `Event ${n + 1}: a line of the log.`)))}),
+        codigo: v => v ? `<Dialog open={open} onClose={close} title="Activity">{lines}</Dialog>`
+          : `<Dialog open={open} onClose={close} title="Activity" scroll={false}>\n  <div role="region" aria-label="Activity" tabIndex={0} style={{overflowY: "auto"}}>{lines}</div>\n</Dialog>`}),
     ],
   },
   AccessGate: {
@@ -1148,6 +1197,15 @@ export function Actions() {
         Comp: A.Drawer, prop: "side", valores: ["right", "left", "top", "bottom"],
         props: (v, fecha) => ({onClose: fecha, title: `Side ${v}`, children: `This panel uses side="${v}".`}),
         codigo: v => `<Drawer open={open} onClose={close} title="Side ${v}" side="${v}">…</Drawer>`}),
+      janelas({titulo: "Content that scrolls on its own", descricao: "scroll, on by default, makes the body scroll. Turn it off "
+        + "when the content already scrolls by itself: the body hands it the height that is left, and there is only one "
+        + "scrollbar. The same prop as the native package.",
+        Comp: A.Drawer, prop: "scroll", valores: [true, false],
+        props: (v, fecha) => ({onClose: fecha, side: "right", title: `scroll={${v}}`, children: v ? Array.from({length: 40}, (_, n) => h("p", {key: n, style: {margin: 0}}, `Event ${n + 1}: a line of the log.`))
+          : h("div", {role: "region", "aria-label": "Activity", tabIndex: 0, style: {overflowY: "auto"}},
+            ...Array.from({length: 40}, (_, n) => h("p", {key: n, style: {margin: "0 0 var(--space-2)"}}, `Event ${n + 1}: a line of the log.`)))}),
+        codigo: v => v ? `<Drawer open={open} onClose={close} side="right" title="Activity">{lines}</Drawer>`
+          : `<Drawer open={open} onClose={close} side="right" title="Activity" scroll={false}>\n  <div role="region" aria-label="Activity" tabIndex={0} style={{overflowY: "auto"}}>{lines}</div>\n</Drawer>`}),
     ],
   },
   DropdownMenu: {
@@ -1284,6 +1342,16 @@ export function Actions() {
   <Card>Two</Card>
   <Card>Three</Card>
 `, elemento: ["One", "Two", "Three"].map(n => h(A.Card, {key: n}, n))})}),
+      {
+        title: "The native name: minColumnWidth",
+        description: "minColumnWidth is the native package's name for min, and the same grid comes out: by name, as a CSS "
+          + "length, or as a number of pixels. min keeps working; with both, minColumnWidth wins.",
+        code: `<Grid minColumnWidth="sm">…</Grid>
+<Grid minColumnWidth={160}>…</Grid>`,
+        render: () => h("div", {style: {display: "grid", gap: "var(--space-6)", ...wide}},
+          h(A.Grid, {minColumnWidth: "sm"}, ...["One", "Two", "Three", "Four"].map(t => h(A.Card, {key: t, variant: "inset"}, t))),
+          h(A.Grid, {minColumnWidth: 160}, ...["One", "Two", "Three", "Four"].map(t => h(A.Card, {key: t, variant: "inset"}, t)))),
+      },
     ],
   },
   // GAR-02 a GAR-05 (06/10/2026): a página de site. A prévia mostra as três peças juntas, porque é
@@ -1353,6 +1421,17 @@ export function Actions() {
         Comp: A.Icon, nome: "Icon", prop: "weight", valores: ["regular", "bold", "fill"], base: {name: "star"}}),
       eixo({titulo: "Sizes", descricao: "From the icon scale; the icon follows the text size when no size is given.",
         Comp: A.Icon, nome: "Icon", prop: "size", valores: ["sm", "md", "lg", "xl"], base: {name: "star"}}),
+      {
+        title: "Colour and a name",
+        description: "color paints the drawing; without it, it takes the colour of the text around. label gives the icon a "
+          + "name for the screen reader — without it the icon is decorative and hidden, which is right when text beside it "
+          + "says the same thing. The same prop as the native package.",
+        code: `<Icon name="check-circle" color="var(--success-400)" label="Passed" />
+<Icon name="warning" color="var(--warning-400)" label="Needs attention" />`,
+        render: () => h("div", {style: row},
+          h(A.Icon, {name: "check-circle", size: "lg", color: "var(--success-400)", label: "Passed"}),
+          h(A.Icon, {name: "warning", size: "lg", color: "var(--warning-400)", label: "Needs attention"})),
+      },
     ],
   },
   KPI: {
@@ -1860,6 +1939,26 @@ export function Actions() {
         Comp: A.Skeleton, nome: "Skeleton", prop: "animation", valores: ["pulse", "none"],
         baseCodigo: 'style={{height: "0.875rem", width: "70%"}}', base: {style: {height: "0.875rem", width: "70%"}},
         estilo: {display: "grid", gap: "var(--space-3)", ...wide}}),
+      {
+        title: "Size and corner as props",
+        description: "width, height and radius size the box without writing style — the numbers are pixels, and the corner "
+          + "also takes the name of an Aurea corner (control, the capsule; card). The same prop as the native package.",
+        code: `<Skeleton width={48} height={48} radius="control" />
+<Skeleton width="60%" height={14} />
+<Skeleton height={96} radius="card" />`,
+        render: () => h("div", {style: {display: "grid", gap: "var(--space-3)", ...wide}},
+          h(A.Skeleton, {width: 48, height: 48, radius: "control"}),
+          h(A.Skeleton, {width: "60%", height: 14}),
+          h(A.Skeleton, {height: 96, radius: "card"})),
+      },
+      {
+        title: "The real content takes its place",
+        description: "isLoading={false} swaps the box for the children, in the same place. The same prop as the native package.",
+        code: `<Skeleton isLoading={loading} width="60%" height={14}>
+  <p>Twelve new messages since yesterday.</p>
+</Skeleton>`,
+        render: () => h(EsqueletoQueCarrega),
+      },
     ],
   },
   Stack: {
@@ -2088,6 +2187,22 @@ export function Actions() {
           {label: "Add the provider", href: "#provider"},
           {label: "Your first component", href: "#first"},
         ]})),
+      },
+      {
+        title: "Your own done and error marks",
+        description: "doneIcon and errorIcon change the drawing of a finished step and of a step with an error — a sprite "
+          + "name or the app's own drawing. false shows the number instead. The same prop as the native package.",
+        code: `<Stepper label="Release" doneIcon="seal-check" errorIcon="warning" items={[
+  {label: "Build", state: "done"},
+  {label: "Tests", state: "error"},
+  {label: "Publish"},
+]} />
+<Stepper label="Release" doneIcon={false} errorIcon={false} items={…} />`,
+        render: () => h("div", {style: {display: "grid", gap: "var(--space-6)", ...wide}},
+          h(A.Stepper, {label: "Release, own marks", doneIcon: "seal-check", errorIcon: "warning",
+            items: [{label: "Build", state: "done"}, {label: "Tests", state: "error"}, {label: "Publish"}]}),
+          h(A.Stepper, {label: "Release, numbers only", doneIcon: false, errorIcon: false,
+            items: [{label: "Build", state: "done"}, {label: "Tests", state: "error"}, {label: "Publish"}]})),
       },
     ],
   },
@@ -2346,6 +2461,17 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
     render: () => h("div", {style: {display: "grid", gap: "var(--space-2)", width: "min(320px, 100%)"}},
       h(A.Label, {htmlFor: "starter-label-workspace"}, "Workspace"),
       h(A.Input, {id: "starter-label-workspace", defaultValue: "acme"})),
+    examples: [
+      {
+        title: "Something at the other end",
+        description: "trailing puts something at the other end of the label — \"Optional\", a character count. The same prop as the native package.",
+        code: `<Label htmlFor="bio" trailing={<span className="muted">Optional</span>}>Bio</Label>
+<Input id="bio" />`,
+        render: () => h("div", {style: {display: "grid", gap: "var(--space-2)", width: "min(22rem, 100%)"}},
+          h(A.Label, {htmlFor: "lote130-bio", trailing: h("span", {className: "muted"}, "Optional")}, "Bio"),
+          h(A.Input, {id: "lote130-bio"})),
+      },
+    ],
   },
 
   PasswordField: {
@@ -2604,6 +2730,16 @@ ${["neutral", "primary", "info", "success", "warning", "danger"].map((v) => `  {
         render: () => h("div", {style: {width: "100%", position: "relative"}}, h(A.Header, {variant: "flush",
           brand: h("strong", null, "Acme"), items: [{id: "home", label: "Home", href: "#"}, {id: "docs", label: "Docs", href: "#"}],
           current: "home", itemsJustify: "start", navLabel: "Links at the start", menuId: "header-start-menu"})),
+      },
+      {
+        title: "The side space of the flush bar",
+        description: "inset sets the space on the sides of the flush bar: bar, the usual 20; page, the 16 of the page "
+          + "content, so the title lines up with the text below; none, for a bar already inside padded content. The same prop as the native package.",
+        code: ["bar", "page", "none"].map(v => `<Header variant="flush" inset="${v}" brand={<strong>Acme</strong>} />`).join("\n"),
+        render: () => h("div", {style: {display: "grid", gap: "var(--space-4)", ...wide}},
+          ...["bar", "page", "none"].map(v => h("div", {key: v, style: {display: "grid", gap: "var(--space-1)", background: "var(--fill-1)", borderRadius: "var(--radius-card)", overflow: "hidden"}},
+            h(A.Header, {variant: "flush", inset: v, brand: h("strong", null, `Acme — inset="${v}"`), "aria-label": `Header, inset ${v}`}),
+            h("p", {style: {margin: 0, paddingInline: "var(--space-4)", paddingBlockEnd: "var(--space-3)"}}, "The page content starts 16 from the edge.")))),
       },
     ],
   },

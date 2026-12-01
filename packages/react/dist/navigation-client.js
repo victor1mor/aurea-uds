@@ -24,12 +24,14 @@ import { Tooltip } from "./overlays.js";
 import { Avatar } from "./identity-client.js";
 // `orientation` (PV-08, 14/11/2026): `"vertical"` põe uma etapa embaixo da outra, para a coluna estreita. Só no `default`
 // (o `path` e o `bar` têm o desenho deles); o padrão, `"horizontal"`, não muda.
-export function Stepper({ items, label, variant = "default", orientation = "horizontal", startContent, endContent, className }) {
+// `doneIcon` e `errorIcon` (o lote 130, 01/12/2026 — a paridade com o nativo): o desenho da etapa feita e da etapa com erro —
+// um nome do sprite, o desenho do app, ou `false` para ficar o número. Os padrões são os de sempre (`check` e `x-circle`).
+export function Stepper({ items, label, variant = "default", orientation = "horizontal", startContent, endContent, doneIcon, errorIcon, className }) {
     const s = useAureaStrings();
     const comPontas = variant === "path";
     const lista = _jsxs("div", { role: "list", "aria-label": label ?? s.stepperLabel, className: cx("stepper", variant === "default" && orientation === "vertical" && "stepper-vertical", variant === "default" && className), style: comPontas ? { "--stepper-cols": items.length + (startContent != null ? 1 : 0) + (endContent != null ? 1 : 0) } : undefined, children: [comPontas && startContent != null && _jsx("div", { role: "listitem", className: "step-end step-end-start", children: startContent }), items.map((it, n) => {
                 const st = it.state ?? "default";
-                const marca = st === "done" && variant !== "path" ? _jsx(Icon, { name: "check" }) : st === "error" ? _jsx(Icon, { name: "x-circle" }) : n + 1;
+                const marca = st === "done" && variant !== "path" && doneIcon !== false ? _jsx(Icon, { name: doneIcon ?? "check" }) : st === "error" && errorIcon !== false ? _jsx(Icon, { name: errorIcon ?? "x-circle" }) : n + 1;
                 const miolo = variant === "bar" ? _jsx("span", { className: "sr-only", children: it.label }) : _jsxs(_Fragment, { children: [_jsx("span", { className: "step-dot", children: marca }), _jsx("strong", { children: it.label }), it.optional && _jsx("small", { className: "step-optional", children: it.optional })] });
                 const toque = juntarToque(it.onPress, it.onClick);
                 return _jsx("div", { role: "listitem", className: cx("step", st !== "default" && `step-${st}`, it.disabled && "step-disabled"), "aria-current": st === "active" ? "step" : undefined, children: it.disabled ? (it.href || toque || variant === "bar" ? _jsx("button", { type: "button", className: "step-trigger", "aria-disabled": "true", children: miolo }) : miolo)
@@ -45,7 +47,7 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
 // separador 180°): o ícone sai pela direção do provedor, como no grupo que dobra da `Sidebar` — e não por `:dir()`,
 // que o empacotador do app reescreve (13/11/2026).
 export function Breadcrumb({ items, label }) { const s = useAureaStrings(); const rtl = useDirection() === "rtl"; return _jsx("nav", { className: "breadcrumb", "aria-label": label ?? s.breadcrumbLabel, children: items.map((i, n) => _jsxs(React.Fragment, { children: [n > 0 && _jsx(Icon, { name: rtl ? "caret-left" : "caret-right", size: "sm" }), " ", i.render ? fundirRender(i.render, { children: i.label }, "a") : i.href ? _jsx("a", { href: i.href, children: i.label }) : _jsx("strong", { "aria-current": "page", children: i.label })] }, n)) }); }
-export function Tabs({ tabs, value, onChange, label, orientation, activateOnFocus = true, loopFocus, panel = "card", variant = "primary" }) { const s = useAureaStrings(); const ancora = useRef(null); const resolvida = useResponsiveValue(orientation, "horizontal", ancora); const lista = useRef(null); useDeslize(lista, ".tab[data-active]", value); return _jsxs(BaseTabs.Root, { ref: ancora, value: value, onValueChange: v => onChange(String(v)), orientation: resolvida, className: "tabs-root", children: [_jsx(BaseTabs.List, { ref: lista, className: cx("tabs", variant === "secondary" && "tabs-secondary"), "aria-label": label ?? s.tabsLabel, activateOnFocus: activateOnFocus, loopFocus: loopFocus, children: tabs.map(t => _jsx(BaseTabs.Tab, { value: t.id, className: "tab", disabled: t.disabled, children: t.label }, t.id)) }), tabs.map(t => _jsx(BaseTabs.Panel, { value: t.id, className: panel === "plain" ? "tabs-panel" : "card card-inset", tabIndex: 0, children: t.content }, t.id))] }); }
+export function Tabs({ tabs, value, onChange, label, orientation, activateOnFocus = true, loopFocus, panel = "card", variant = "primary", justify = "start" }) { const s = useAureaStrings(); const ancora = useRef(null); const resolvida = useResponsiveValue(orientation, "horizontal", ancora); const lista = useRef(null); useDeslize(lista, ".tab[data-active]", value); return _jsxs(BaseTabs.Root, { ref: ancora, value: value, onValueChange: v => onChange(String(v)), orientation: resolvida, className: "tabs-root", children: [_jsx(BaseTabs.List, { ref: lista, className: cx("tabs", variant === "secondary" && "tabs-secondary", variant !== "secondary" && resolvida !== "vertical" && justify !== "start" && `tabs-justify-${justify}`), "aria-label": label ?? s.tabsLabel, activateOnFocus: activateOnFocus, loopFocus: loopFocus, children: tabs.map(t => _jsx(BaseTabs.Tab, { value: t.id, className: "tab", disabled: t.disabled, children: t.label }, t.id)) }), tabs.map(t => _jsx(BaseTabs.Panel, { value: t.id, className: panel === "plain" ? "tabs-panel" : "card card-inset", tabIndex: 0, children: t.content }, t.id))] }); }
 function paginasVisiveis(page, total, siblings) {
     if (total <= 5 + siblings * 2)
         return Array.from({ length: total }, (_, i) => i + 1);
@@ -517,13 +519,16 @@ export function BottomNav({ items, current, variant = "floating", indicator = "n
 // ícone de 40 + 8 em cima e embaixo), o ícone num círculo de 40 tingido (`tone`), a letra 18 seminegrito. `current` marca a
 // linha atual (o fundo `--fill-2`), e `currentLabel` é o selo que ela leva no lugar da seta ("You are here"). Sem `lg`, a
 // lista de sempre; `current` vale nos dois tamanhos.
-export function NavList({ items, size = "md", currentLabel, className, ...props }) {
+// `chevron` (o lote 130, 01/12/2026 — a paridade com o nativo): o desenho de "isto abre", no fim da linha com destino — um nome
+// do sprite, o desenho do app, ou `false` para não ter seta. Sem ele, a seta de sempre, que vira na escrita da direita para a
+// esquerda; o desenho que o app passa fica como veio, como no nativo.
+export function NavList({ items, size = "md", currentLabel, chevron, className, ...props }) {
     const grande = size === "lg";
     const rtl = useDirection() === "rtl";
     return _jsx("ul", { className: cx("nav-list", grande && "nav-list-lg", className), ...props, children: items.map(it => {
             const icone = it.icon && (grande ? _jsx("span", { className: "nav-list-tile", "data-tone": it.tone, children: _jsx(Icon, { name: it.icon }) }) : _jsx(Icon, { name: it.icon }));
             const miolo = _jsxs(_Fragment, { children: [it.avatar ? _jsx(Avatar, { src: it.avatar.src, fallback: it.avatar.fallback }) : icone, _jsxs("span", { className: "nav-list-text", children: [_jsx("span", { className: "nav-list-label", children: it.label }), it.description != null && _jsx("span", { className: "nav-list-description", children: it.description })] }), it.indicators && it.indicators.length > 0 && _jsx("span", { className: "nav-list-indicators", children: it.indicators.map(x => _jsxs("span", { children: [_jsx(Icon, { name: x.icon, size: "sm" }), _jsx("span", { className: "sr-only", children: x.label })] }, x.label)) }), it.value != null && _jsx("span", { className: "nav-list-value", children: it.value }), it.current && currentLabel != null ? _jsx(Badge, { variant: "primary", emphasis: "solid", className: "nav-list-here", children: currentLabel })
-                        : (it.href || it.render) && _jsx(Icon, { name: rtl ? "caret-left" : "caret-right", size: "sm", className: "nav-list-chevron" })] });
+                        : (it.href || it.render) && chevron !== false && _jsx(Icon, { name: chevron ?? (rtl ? "caret-left" : "caret-right"), size: "sm", className: "nav-list-chevron" })] });
             const atual = it.current ? "page" : undefined;
             return _jsx("li", { children: it.render && !it.disabled
                     ? fundirRender(it.render, { className: "nav-list-row", onClick: juntarToque(it.onPress, it.onClick), "aria-current": atual, children: miolo }, "a")

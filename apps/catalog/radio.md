@@ -64,6 +64,15 @@ The system's size step — sm, md and lg, the same scale as the fields beside it
 <Radio name="size" label="Large" size="lg" />
 ```
 
+### Where the dot sits on a long label
+
+align: start, the default on the web, centres the dot on the first line; center centres it on the whole block. It only changes when the text runs to more than one line. The same prop as the native package.
+
+```tsx
+<Radio name="digest" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+<Radio name="digest" align="center" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -75,3 +84,4 @@ The system's size step — sm, md and lg, the same scale as the fields beside it
 | `checked / defaultChecked` | `boolean` | — | Controlled or uncontrolled. |
 | `disabled` | `boolean` | false | Native disabled; the option keeps its place in the list. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. |
+| `align` | `"start" \| "center"` | "start" | Where the dot sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. |

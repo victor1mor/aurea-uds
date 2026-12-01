@@ -52,6 +52,30 @@
       "type": "CSSProperties",
       "default": "—",
       "description": "The usual way to give it width and height for a one-off. Every other div attribute passes through as well."
+    },
+    {
+      "name": "width",
+      "type": "number | `${number}%`",
+      "default": "—",
+      "description": "The width of the box, in pixels or as a percentage. Without it, the available width. The same prop as the native package."
+    },
+    {
+      "name": "height",
+      "type": "number",
+      "default": "—",
+      "description": "The height of the box, in pixels. Without it, one line of text. The same prop as the native package."
+    },
+    {
+      "name": "radius",
+      "type": "number | \"control\" | \"card\"",
+      "default": "—",
+      "description": "The corner of the box: pixels, or the name of an Aurea corner — control (the capsule) or card. Without it, the small corner."
+    },
+    {
+      "name": "isLoading",
+      "type": "boolean",
+      "default": "true",
+      "description": "false swaps the box for the real content (children). The box and the content take turns in the same place. The same prop as the native package."
     }
   ],
   "axes": {

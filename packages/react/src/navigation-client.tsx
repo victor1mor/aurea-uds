@@ -12,7 +12,7 @@ import {useResponsiveValue} from "./responsivo-runtime.js";
 import {juntarToque, type Responsive} from "./pure.js";
 import {cx, fundirRender, useAureaStrings, usePortalContainer, useDeslize} from "./internal.js";
 import {Kbd, ProgressCircle} from "./markup.js";
-import {Icon, type IconName} from "./system.js";
+import {Icon, type IconName, type AureaIcon} from "./system.js";
 import {Button, IconButton, type IconButtonProps} from "./actions.js";
 import {Badge, Spinner} from "./feedback.js";
 import {SearchField} from "./inputs.js";
@@ -50,14 +50,20 @@ export interface StepItem{label:ReactNode;state?:StepState;optional?:ReactNode;/
 export type StepperVariant="default"|"path"|"bar";
 // `orientation` (PV-08, 14/11/2026): `"vertical"` põe uma etapa embaixo da outra, para a coluna estreita. Só no `default`
 // (o `path` e o `bar` têm o desenho deles); o padrão, `"horizontal"`, não muda.
-export function Stepper({items,label,variant="default",orientation="horizontal",startContent,endContent,className}:{items:StepItem[];label?:string;variant?:StepperVariant;orientation?:"horizontal"|"vertical";startContent?:ReactNode;endContent?:ReactNode;className?:string}){
+// `doneIcon` e `errorIcon` (o lote 130, 01/12/2026 — a paridade com o nativo): o desenho da etapa feita e da etapa com erro —
+// um nome do sprite, o desenho do app, ou `false` para ficar o número. Os padrões são os de sempre (`check` e `x-circle`).
+export function Stepper({items,label,variant="default",orientation="horizontal",startContent,endContent,doneIcon,errorIcon,className}:{items:StepItem[];label?:string;variant?:StepperVariant;orientation?:"horizontal"|"vertical";startContent?:ReactNode;endContent?:ReactNode;
+  /** O desenho da etapa feita. `false`: o número. O mesmo nome do nativo. */
+  doneIcon?:AureaIcon|false;
+  /** O desenho da etapa com erro. `false`: o número. O mesmo nome do nativo. */
+  errorIcon?:AureaIcon|false;className?:string}){
 const s=useAureaStrings();
 const comPontas=variant==="path";
 const lista=<div role="list" aria-label={label??s.stepperLabel} className={cx("stepper",variant==="default"&&orientation==="vertical"&&"stepper-vertical",variant==="default"&&className)}
   style={comPontas?{"--stepper-cols":items.length+(startContent!=null?1:0)+(endContent!=null?1:0)} as React.CSSProperties:undefined}>
 {comPontas&&startContent!=null&&<div role="listitem" className="step-end step-end-start">{startContent}</div>}
 {items.map((it,n)=>{const st=it.state??"default";
-const marca=st==="done"&&variant!=="path"?<Icon name="check"/>:st==="error"?<Icon name="x-circle"/>:n+1;
+const marca=st==="done"&&variant!=="path"&&doneIcon!==false?<Icon name={doneIcon??"check"}/>:st==="error"&&errorIcon!==false?<Icon name={errorIcon??"x-circle"}/>:n+1;
 const miolo=variant==="bar"?<span className="sr-only">{it.label}</span>:<><span className="step-dot">{marca}</span><strong>{it.label}</strong>{it.optional&&<small className="step-optional">{it.optional}</small>}</>;
 const toque=juntarToque(it.onPress,it.onClick);
 return <div key={n} role="listitem" className={cx("step",st!=="default"&&`step-${st}`,it.disabled&&"step-disabled")} aria-current={st==="active"?"step":undefined}>
@@ -103,10 +109,16 @@ export type TabsPanel="card"|"plain";
 // sem trilho, um fio embaixo da lista, e a escolhida marcada pelo fio da casa (o mesmo do item
 // escolhido e do `Tabs variant="secondary"` do nativo, R-12). Era a peça que o nativo tinha e a web não.
 export type TabsVariant="primary"|"secondary";
-export function Tabs({tabs,value,onChange,label,orientation,activateOnFocus=true,loopFocus,panel="card",variant="primary"}:{tabs:Array<{id:string;label:ReactNode;content:ReactNode;
+// `justify` (o lote 130, 01/12/2026 — a paridade com o nativo, E3): onde a fila de abas fica quando cabe na linha, `start` (o
+// padrão, como sempre), `center` ou `end`. Os mesmos nomes e valores do nativo (`AureaFilaJustify`). Só na fila deitada da
+// `primary`: a `secondary` enche a linha (o 2-C b) e, como no nativo, cheia ela não tem onde ficar.
+export type TabsJustify="start"|"center"|"end";
+export function Tabs({tabs,value,onChange,label,orientation,activateOnFocus=true,loopFocus,panel="card",variant="primary",justify="start"}:{tabs:Array<{id:string;label:ReactNode;content:ReactNode;
   /** A aba indisponível (o AUD-1, parte 4 — 22/11/2026): apagada, não escolhe, e continua alcançável pelas setas (o motor a
    *  mantém focável), como no nativo. O mesmo nome do `AureaTabItem` do nativo. */
-  disabled?:boolean}>;value:string;onChange:(id:string)=>void;label?:string;orientation?:Responsive<TabsOrientation>;activateOnFocus?:boolean;loopFocus?:boolean;panel?:TabsPanel;variant?:TabsVariant}){const s=useAureaStrings();const ancora=useRef<HTMLDivElement|null>(null);const resolvida=useResponsiveValue(orientation,"horizontal",ancora);const lista=useRef<HTMLDivElement|null>(null);useDeslize(lista,".tab[data-active]",value);return <BaseTabs.Root ref={ancora} value={value} onValueChange={v=>onChange(String(v))} orientation={resolvida} className="tabs-root"><BaseTabs.List ref={lista} className={cx("tabs",variant==="secondary"&&"tabs-secondary")} aria-label={label??s.tabsLabel} activateOnFocus={activateOnFocus} loopFocus={loopFocus}>{tabs.map(t=><BaseTabs.Tab key={t.id} value={t.id} className="tab" disabled={t.disabled}>{t.label}</BaseTabs.Tab>)}</BaseTabs.List>{tabs.map(t=><BaseTabs.Panel key={t.id} value={t.id} className={panel==="plain"?"tabs-panel":"card card-inset"} tabIndex={0}>{t.content}</BaseTabs.Panel>)}</BaseTabs.Root>}
+  disabled?:boolean}>;value:string;onChange:(id:string)=>void;label?:string;orientation?:Responsive<TabsOrientation>;activateOnFocus?:boolean;loopFocus?:boolean;panel?:TabsPanel;variant?:TabsVariant;
+  /** Onde a fila fica quando cabe: `start` (padrão), `center` ou `end`. O mesmo nome do nativo. */
+  justify?:TabsJustify}){const s=useAureaStrings();const ancora=useRef<HTMLDivElement|null>(null);const resolvida=useResponsiveValue(orientation,"horizontal",ancora);const lista=useRef<HTMLDivElement|null>(null);useDeslize(lista,".tab[data-active]",value);return <BaseTabs.Root ref={ancora} value={value} onValueChange={v=>onChange(String(v))} orientation={resolvida} className="tabs-root"><BaseTabs.List ref={lista} className={cx("tabs",variant==="secondary"&&"tabs-secondary",variant!=="secondary"&&resolvida!=="vertical"&&justify!=="start"&&`tabs-justify-${justify}`)} aria-label={label??s.tabsLabel} activateOnFocus={activateOnFocus} loopFocus={loopFocus}>{tabs.map(t=><BaseTabs.Tab key={t.id} value={t.id} className="tab" disabled={t.disabled}>{t.label}</BaseTabs.Tab>)}</BaseTabs.List>{tabs.map(t=><BaseTabs.Panel key={t.id} value={t.id} className={panel==="plain"?"tabs-panel":"card card-inset"} tabIndex={0}>{t.content}</BaseTabs.Panel>)}</BaseTabs.Root>}
 // PAGINATION (0.32.0) — a da referência: os NÚMEROS das páginas (32, em cápsula, peso médio), as
 // reticências quando são muitas, "anterior" e "próxima" com a seta, e o resumo opcional à esquerda
 // ("1 a 5 de 50"). A página atual leva o "clarinho" da Aurea — a receita do selo suave (decisão do
@@ -848,8 +860,13 @@ export interface NavListItem{id:string;label:ReactNode;description?:ReactNode;va
 // ícone de 40 + 8 em cima e embaixo), o ícone num círculo de 40 tingido (`tone`), a letra 18 seminegrito. `current` marca a
 // linha atual (o fundo `--fill-2`), e `currentLabel` é o selo que ela leva no lugar da seta ("You are here"). Sem `lg`, a
 // lista de sempre; `current` vale nos dois tamanhos.
-export function NavList({items,size="md",currentLabel,className,...props}:HTMLAttributes<HTMLUListElement>&RefAttributes<HTMLUListElement>&{items:NavListItem[];
+// `chevron` (o lote 130, 01/12/2026 — a paridade com o nativo): o desenho de "isto abre", no fim da linha com destino — um nome
+// do sprite, o desenho do app, ou `false` para não ter seta. Sem ele, a seta de sempre, que vira na escrita da direita para a
+// esquerda; o desenho que o app passa fica como veio, como no nativo.
+export function NavList({items,size="md",currentLabel,chevron,className,...props}:HTMLAttributes<HTMLUListElement>&RefAttributes<HTMLUListElement>&{items:NavListItem[];
   size?:"md"|"lg";
+  /** A seta da linha com destino. `false` tira. O mesmo nome do nativo. */
+  chevron?:AureaIcon|false;
   /** O texto do selo da linha atual (só aparece com `current` num item). */
   currentLabel?:ReactNode}){
 const grande=size==="lg";
@@ -867,7 +884,7 @@ const miolo=<>
   <span key={x.label}><Icon name={x.icon} size="sm"/><span className="sr-only">{x.label}</span></span>)}</span>}
 {it.value!=null&&<span className="nav-list-value">{it.value}</span>}
 {it.current&&currentLabel!=null?<Badge variant="primary" emphasis="solid" className="nav-list-here">{currentLabel}</Badge>
-  :(it.href||it.render)&&<Icon name={rtl?"caret-left":"caret-right"} size="sm" className="nav-list-chevron"/>}
+  :(it.href||it.render)&&chevron!==false&&<Icon name={chevron??(rtl?"caret-left":"caret-right")} size="sm" className="nav-list-chevron"/>}
 </>;
 const atual=it.current?"page" as const:undefined;
 return <li key={it.id}>{it.render&&!it.disabled

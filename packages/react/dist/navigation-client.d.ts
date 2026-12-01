@@ -1,6 +1,6 @@
 import React, { type HTMLAttributes, type RefAttributes, type ReactNode, type ReactElement } from "react";
 import { type Responsive } from "./pure.js";
-import { type IconName } from "./system.js";
+import { type IconName, type AureaIcon } from "./system.js";
 import { type IconButtonProps } from "./actions.js";
 export type StepState = "default" | "active" | "done" | "error";
 export interface StepItem {
@@ -16,13 +16,17 @@ export interface StepItem {
     disabled?: boolean;
 }
 export type StepperVariant = "default" | "path" | "bar";
-export declare function Stepper({ items, label, variant, orientation, startContent, endContent, className }: {
+export declare function Stepper({ items, label, variant, orientation, startContent, endContent, doneIcon, errorIcon, className }: {
     items: StepItem[];
     label?: string;
     variant?: StepperVariant;
     orientation?: "horizontal" | "vertical";
     startContent?: ReactNode;
     endContent?: ReactNode;
+    /** O desenho da etapa feita. `false`: o número. O mesmo nome do nativo. */
+    doneIcon?: AureaIcon | false;
+    /** O desenho da etapa com erro. `false`: o número. O mesmo nome do nativo. */
+    errorIcon?: AureaIcon | false;
     className?: string;
 }): React.JSX.Element;
 export interface BreadcrumbItem {
@@ -37,7 +41,8 @@ export declare function Breadcrumb({ items, label }: {
 export type TabsOrientation = "horizontal" | "vertical";
 export type TabsPanel = "card" | "plain";
 export type TabsVariant = "primary" | "secondary";
-export declare function Tabs({ tabs, value, onChange, label, orientation, activateOnFocus, loopFocus, panel, variant }: {
+export type TabsJustify = "start" | "center" | "end";
+export declare function Tabs({ tabs, value, onChange, label, orientation, activateOnFocus, loopFocus, panel, variant, justify }: {
     tabs: Array<{
         id: string;
         label: ReactNode;
@@ -54,6 +59,8 @@ export declare function Tabs({ tabs, value, onChange, label, orientation, activa
     loopFocus?: boolean;
     panel?: TabsPanel;
     variant?: TabsVariant;
+    /** Onde a fila fica quando cabe: `start` (padrão), `center` ou `end`. O mesmo nome do nativo. */
+    justify?: TabsJustify;
 }): React.JSX.Element;
 export type PaginationVariant = "numbers" | "simple" | "compact";
 export interface PaginationProps {
@@ -278,9 +285,11 @@ export interface NavListItem {
     /** A linha da página em que se está: `aria-current="page"`, o fundo, e o selo `currentLabel` no lugar da seta. */
     current?: boolean;
 }
-export declare function NavList({ items, size, currentLabel, className, ...props }: HTMLAttributes<HTMLUListElement> & RefAttributes<HTMLUListElement> & {
+export declare function NavList({ items, size, currentLabel, chevron, className, ...props }: HTMLAttributes<HTMLUListElement> & RefAttributes<HTMLUListElement> & {
     items: NavListItem[];
     size?: "md" | "lg";
+    /** A seta da linha com destino. `false` tira. O mesmo nome do nativo. */
+    chevron?: AureaIcon | false;
     /** O texto do selo da linha atual (só aparece com `current` num item). */
     currentLabel?: ReactNode;
 }): React.JSX.Element;

@@ -115,5 +115,15 @@ const all = selected.length === rows.length;
         h(Checkbox, {variant: "pill", tone: "success", label: "Done", defaultChecked: true}),
         h(Checkbox, {variant: "pill", size: "md", label: "Smaller"})),
     },
+    {
+      title: "Where the box sits on a long label",
+      description: "align: start, the default on the web, centres the box on the first line; center centres it on the whole "
+        + "block. It only changes when the text runs to more than one line. The same prop as the native package.",
+      code: `<Checkbox label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+<Checkbox align="center" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />`,
+      render: () => h("div", {style: {...stack, maxWidth: "min(20rem, 100%)"}},
+        h(Checkbox, {label: "Send me the weekly summary of what changed in every project I follow, including the ones I only read."}),
+        h(Checkbox, {align: "center", label: "Send me the weekly summary of what changed in every project I follow, including the ones I only read."})),
+    },
   ],
 };
