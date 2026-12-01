@@ -9,6 +9,7 @@
 // `card-contrast` sem regra e nenhum atributo), o CSS não tem as regras, o token não existe e o
 // seletor da marca é só o par — os testes reprovam.
 import {render} from "@testing-library/react";
+import {guarda} from "../../scripts/tema-implicito.mjs";
 import {readFileSync} from "node:fs";
 import {describe, expect, test} from "vitest";
 import {Card, Section} from "../../packages/react/src/index";
@@ -46,11 +47,11 @@ describe("MT-01 · Card contrast", () => {
 
   test("sem linha em volta nos dois temas (sem linha, ADR-0072); a regra do escuro continua com a guarda do GAR-05", () => {
     expect(regra(".card-contrast")).toMatch(/border-color:\s*transparent/);
-    const escuro = css.match(/\[data-theme="dark"\] \.card-contrast:where\(([^)]*\)[^)]*)\)\s*\{([^}]*)\}/);
-    expect(escuro?.[2]).toMatch(/border-color:\s*transparent/);
-    // A guarda: fora de uma faixa clara, ou numa faixa escura dentro de uma clara.
-    expect(escuro?.[1]).toContain(':not([data-theme="light"] *)');
-    expect(escuro?.[1]).toContain('[data-theme="light"] [data-theme="dark"] *');
+    // A guarda do escuro (a do D19, lote 127): o tema mais perto — o do elemento ou o do ancestral — é o escuro.
+    const inicio = `[data-theme="dark"] .card-contrast${guarda("light", "dark")}`;
+    const i = css.indexOf(inicio);
+    expect(i).toBeGreaterThanOrEqual(0);
+    expect(css.slice(i + inicio.length).match(/^\s*\{([^}]*)\}/)?.[1]).toMatch(/border-color:\s*transparent/);
   });
 });
 

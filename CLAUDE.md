@@ -248,6 +248,10 @@ Victor a versão mais nova no começo da sessão**: ela é atualizada pela sess�
 | `0.85.0` | O lote 119, os nove itens da AUD-1: `justify` na `Stack`, o `gap` com os passos da escala, `brand` no `AureaProvider` da web, o passo `pending` e a cápsula do `InvocationPanel`, o `disabled` no item da `TreeView`, na etapa do `Stepper` e no `BottomNav`, `layout` na `DataList`, `visible` no `PasswordField` e a linha do `Stepper` deitado do nativo — pedido #177. **Publicada em 28/11/2026** (entre 17:13 e 17:14, Brasília, medido no npm), pela publicação em etapa |
 | `0.86.0` | O lote 120, quatro defeitos de CSS: no celular a densidade volta a mudar o recheio do cartão (D1), as letras de 11 e 12 escritas à mão passam ao `--text-xs` (D14), o esqueleto da tela em `100dvh` (D27) e a gaveta aberta de dentro de uma janela fica na frente (`--z-drawer` 80) — pedido #179. **Não saiu sozinha**: foi publicada dentro da `0.87.0` |
 | `0.87.0` | O lote 121, as lacunas do nativo: as abas do `Tabs` (a cápsula) com 44 de toque, a bolinha do `Switch` no tempo e na curva dos tokens e doze números escritos à mão no nativo que viram o token de mesmo valor — pedido #181. **Publicada em 29/11/2026** (entre 12:42 e 12:43, Brasília, medido no npm), pela publicação em etapa. Leva a `0.86.0` junto |
+| `0.88.0` | O lote 120b, dois defeitos de CSS: no celular o toque não deixa a peça acesa (toda regra de mouse em cima dentro de `@media (hover:hover)`, o D5) e nenhuma fresta entre os pontos de quebra (a escrita de faixa, `width < 48em`, o D2); e, no site, a lupa do celular redonda — pedido #182. **Publicada em 30/11/2026** (entre 07:43 e 07:44, Brasília, medido no npm), pela publicação em etapa |
+| `0.89.0` | O lote 124, a base dos efeitos com vida (o 1.0-G, onda 2): as molas como tokens (`--spring-*`, `t.spring`), o `Button` cujo texto, ícone e largura mudam com mola e o segurar para confirmar (`onHoldConfirm`), o número do `KPI` que rola, o `Slider elastic`, o `ThemeToggle` que gira e o `transition` dele (só web), web e nativo — a regra de movimento nova ([ADR-0096](decisions/0096-as-molas-e-a-regra-de-movimento-nova.md)) — pedido #183. **Publicada em 30/11/2026** (entre 17:33 e 17:34, Brasília, medido no npm), pela publicação em etapa |
+| `0.90.0` | O lote 125, as três variações do `CodeBlock` (só web): `wrap` (a linha longa desce), `highlightedLines` e `diff` (a linha marcada, a acrescentada e a retirada) e `maxLines` (o código recolhido, com o botão de abrir) — pedido #184. **Publicada em 01/12/2026** (entre 04:58 e 04:59, Brasília, medido no npm), pela publicação em etapa |
+| `0.91.0` | O lote 126, a borda que soma 1: o recheio do campo e do menu desconta a espessura da borda transparente — o texto do campo a 12, o item do menu a 20 e a janelinha a 16, como os tokens mandam (eram 13, 21 e 17), web e nativo; a borda fica, para o foco, o erro e o alto contraste — pedido #185. **Publicada em 01/12/2026** (entre 05:54 e 05:55, Brasília, medido no npm), pela publicação em etapa |
 O detalhe de cada versão está no [`CHANGELOG.md`](CHANGELOG.md).
 
 **A fila inteira, com a pesquisa de como as referências fazem cada item, está fora do
@@ -1196,6 +1200,44 @@ referências). Peça ao Victor o documento de achados mais novo para conferir se
    TalkBack não enxerga), a bolinha do `Switch` no `durationBase` e no `easeStandard` e doze números do nativo que viram
    token. **Publicada em 29/11/2026** (entre 12:42 e 12:43, Brasília, medido no npm), pela publicação em etapa, da junção do
    pedido #181. Leva a `0.86.0` junto. O registro entrou no lote 120b (a 0.88.0).
+87. **`0.88.0`, o lote 120b, feita em 29/11/2026** (o D5 e o D2 da separação de 24/11/2026, *"Sim, antes da 1.0"*; a bancada
+   funcional com o toque de celular ligado e a janela na largura quebrada; a lupa, *"Pode, junto"*) — as 113 regras de mouse
+   em cima do core e 24 do site dentro de `@media (hover:hover)`, a guarda de mercado (27 separadas: o outro estado — o foco,
+   o item destacado, o apertar — continua valendo no toque); toda pergunta de "abaixo de" como faixa (`width < 48em`, 92
+   consultas no core e no site, e as do JavaScript); e a lupa do celular do site, o círculo de 44. ⚠ **As lições:** (1) o
+   `tar` no Git Bash com caminho `C:` falha ("Cannot connect to C:"), a cópia de segurança não existiu e os arquivos foram
+   sobrescritos — refeito pelos roteiros; cópia de segurança se faz com `cp`; (2) a bancada achou a lupa fora do meio, que já
+   estava assim no site do ar — defeito antigo achado na bancada vai ao Victor, que decide se entra; (3) a CI do pedido
+   reprovou só nas duas fotos `index` (o selo da versão), regeradas na CI e olhadas. **Publicada em 30/11/2026** (entre 07:43
+   e 07:44, Brasília, medido no npm), pela publicação em etapa, da junção do pedido #182. O registro entrou no lote 127.
+88. **`0.89.0`, o lote 124, feita em 29/11/2026** (o 1.0-G, a onda 2; a bancada funcional, web e celular, com "menos
+   movimento"; *"Aprovo os 7, e o item 8 tambem"*) — as molas como tokens e nas peças, web e nativo, e a regra de movimento
+   nova ([ADR-0096](decisions/0096-as-molas-e-a-regra-de-movimento-nova.md)). ⚠ **As lições:** (1) a classe nova do ícone
+   que sai (`btn-ghost`) era o nome do botão fantasma que já existe: o botão de tema saía solto e não recebia clique — classe
+   nova não repete uma do core (a trava no `vida.test`), e o clique se mede com o MOUSE (o `click()` por código não vê o
+   `pointer-events`); (2) o empacotador reescreve `753ms` como `.753s`, e o leitor das molas aceita os dois; (3) o validador
+   conta todo export como público — as peças internas entram nas listas `NAO_COMPONENTE` e `NAO_HOOK_PUBLICO`, com o
+   motivo; (4) o brilho de "trabalhando" (`Text shimmer`) saiu da versão: a varredura do axe da CI achou o texto apagado do
+   nativo abaixo de 4,5:1, e consertar muda a aparência aprovada — a pergunta volta ao Victor. **Publicada em 30/11/2026**
+   (entre 17:33 e 17:34, Brasília, medido no npm), pela publicação em etapa, da junção do pedido #183. O registro entrou no
+   lote 127.
+89. **`0.90.0`, o lote 125, feita em 30/11/2026** (a AUD-1, grupo 1; a bancada funcional, com a página viva da referência nº 1
+   ao lado; *"Aprovo as três"*) — o `CodeBlock` com `wrap`, `highlightedLines`, `diff` e `maxLines`, nos nomes da maioria das
+   referências, lidos no código publicado. ⚠ **As lições:** (1) a página viva da referência nº 1 tinha o "mostrar mais" que o
+   código baixado em 24/11 não tinha — a conta se faz com a página de hoje; (2) a CI reprovou a prova do alto contraste do
+   Windows: a máscara nova do código recolhido não estava na lista dela (`NAO_GLIFO`); (3) a porta 8123 dos testes estava com
+   o servidor de outra cópia — com outra sessão ao mesmo tempo, o Playwright roda com `AUREA_PORTA`; (4) a cor da linha marcada
+   a 14% derrubava o número a 3,7:1 — 8% no claro e 12% no escuro, medidos nas duas marcas. **Publicada em 01/12/2026** (entre
+   04:58 e 04:59, Brasília, medido no npm), pela publicação em etapa, da junção do pedido #184. O registro entrou no lote 127.
+90. **`0.91.0`, o lote 126, feita em 30/11/2026** (a borda que soma 1, da linha "Lacunas do nativo", *"Sim, antes da 1.0"*; a
+   bancada funcional, *"Pode"*) — o recheio do campo e do menu desconta a espessura da borda transparente (web
+   `calc(token - var(--border-width))`; nativo `dentroDaBorda()`, e o `bordaDeFoco` desconta a borda de foco inteira).
+   ⚠ **As lições:** (1) a primeira bancada se mexia sozinha e foi recusada (*"ta tudo se mexendo sozinho e rapido"*) — a
+   bancada carrega escondida e fica parada até o Victor mexer; (2) a ADR-0072 dizia que a borda transparente guardava as
+   medidas da referência, e na maioria das peças a referência NÃO tem borda: o +1 era da Aurea; (3) a varredura de 181
+   páginas achou o mesmo +1 em cerca de 35 outras peças (o botão, o cartão, a janela, as barras) — ficaram para um lote
+   próprio, com bancada, a lista no documento de achados. **Publicada em 01/12/2026** (entre 05:54 e 05:55, Brasília, medido
+   no npm), pela publicação em etapa, da junção do pedido #185. O registro entrou no lote 127.
 
 **Juntar (06/10/2026):** o Victor autorizou a sessão a juntar os pedidos #45, #43 e #44 quando a CI
 de cada um ficasse verde, nessa ordem. Autorização daquela noite, para aqueles pedidos; publicar
