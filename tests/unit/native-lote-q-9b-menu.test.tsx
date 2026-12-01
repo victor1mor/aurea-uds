@@ -108,7 +108,8 @@ describe("Popover · a anatomia da referência na pele da Aurea", () => {
     await abrir();
     const titulo = texto("Ajuda");
     expect([titulo.e.fontSize, titulo.e.fontFamily, titulo.accessibilityRole]).toEqual([18, "Ui500", "header"]);
-    expect(titulo.e.marginBottom).toBe(ESCURO.size.space1);
+    // lote 131 (01/12/2026): 8 do título ao corpo, como a web (era 4)
+    expect(titulo.e.marginBottom).toBe(ESCURO.size.space2);
     const corpo = texto("Texto do corpo");
     expect([corpo.e.fontSize, corpo.e.color]).toEqual([16, ESCURO.color.mutedForeground]);
   });

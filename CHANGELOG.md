@@ -512,6 +512,52 @@ como deveria funcionar"*.
 
 ---
 
+## [0.95.0] — 2026-12-01
+
+**O lote 131: as medidas, a primeira leva** (a linha "Lacunas do nativo" do STATUS: as 47 diferenças de MEDIDA, decididas
+pelo Victor em 24/11/2026 — *"Sim, antes da 1.0"*, pela maioria das referências, peça a peça). Catorze medidas de campos,
+menus e janelinhas, cada uma contada nas referências (a fila inteira e as grandes do mercado, lidas no código publicado) e
+escrita com os tokens que já existem. Aprovadas pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos
+dois temas (01/12/2026: *"Pode, aprovado"*). As outras 33 ficam para as próximas levas.
+
+### Mudado
+
+- **Do rótulo ao campo, 8** (era 7, um número sem token que nenhuma referência usa; 8 em 5 de 10, entre elas a nº 1) — o
+  `Field`, na web e no nativo.
+- **De um campo ao outro, 16** (era 20; 16 é o mais comum, 4 de 8) — o `Form`, na web e no nativo.
+- **O campo de número ocupa a largura**, como os outros campos, e o número continua no centro (era 64 fixos; nenhuma
+  referência fixa a largura, 8 de 9). Os 64 viram o mínimo. No nativo o padrão passa a esticar; o `fullWidth` continua
+  aceito e não muda nada. ⚠ Quem punha o `NumberField` numa linha esperando que ele abraçasse o conteúdo vê o campo crescer:
+  ponha-o numa caixa com a largura que quiser.
+- **A área de texto (`Textarea`) começa com 64 de altura** (era 104, maior que a de todas as referências; 64 é o mais comum, 3 de 10,
+  entre elas a nº 1). As duas linhas do navegador ficam (6 de 10 não mudam).
+- **O menu** (`DropdownMenu`, `ContextMenu`, `Menubar` e as listas que usam a pele dele): o ícone do item a 8 do texto (era 10; 8 em 6 de 12, e o do nativo); a largura do tamanho do conteúdo, com 128
+  de mínimo e a tela como limite (era de 200 a 320; só 2 de 13 têm máximo, e o mínimo mais comum é 128); o título de seção
+  em 14 e peso médio (era 12 em seminegrito; 14 em 5 de 9; o peso não tem maioria — o médio é o mais comum e é o do título de
+  grupo do menu do nativo). O recuo de 16 (o achado 1 do 2-D) fica.
+- **O "nada encontrado"** da lista do `Combobox` com 6 em cima e embaixo e 8 dos lados (era 12 e 10).
+- **O `Combobox` guarda o espaço de um botão** quando só a seta aparece (era sempre o de dois, 74; agora 40). O "x" de
+  limpar continua aparecendo só com texto ou valor, e aí o espaço é o de dois, como antes.
+- **A janelinha (`Popover`) tem o tamanho do que leva**, e a tela é o limite (era de 220 a 360; 5 de 10 não fixam largura).
+  Do título ao conteúdo, 8 (era 10; não há maioria, e 8 é o que mais se repete). No nativo, do título ao corpo também 8
+  (era 4).
+- **A dica (`Tooltip`) com seta fica a 10 da peça** (era 8; 9 de 11 referências ficam a 9 ou mais, a mediana é 10). Sem seta continua 4.
+- **No nativo, a dica do `Field` continua na tela com o erro** (era escondida), como na web, em 6 de 10 referências e na
+  referência do celular; o leitor de tela ouve as duas, o erro primeiro.
+
+### Não muda (a maioria já faz igual)
+
+- Na web, a dica (`description`) e o erro juntos (6 de 10); as duas linhas da área de texto; a janela de escolher cor com
+  240 (dentro da faixa de 4 de 7, 240 a 258); a dica sem seta a 4 (o mais comum, 3 de 8). A área de texto do nativo fica com
+  128: só a referência do celular tem o dado.
+
+### Provas
+
+- `tests/unit/lote-131-medidas.test.tsx`: as onze regras do CSS, a distância da dica e o `Field` e o `NumberField` do
+  nativo. Com o código de antes, os 13 reprovam. Sete testes antigos que guardavam as medidas velhas acompanham a mudança
+  (`native-lote4`, `native-lote7`, `native-lote-f`, `native-lote-q-9b-menu` e a largura do número no `skin.spec.ts`).
+- A trava dos números escritos à mão (`raw-px-baseline.json`) baixa de 30 para 25 no `aurea.css`.
+
 ## [0.93.0] — 2026-12-01
 
 **O lote 128: web e nativo iguais, a parte 2** (a regra do Victor de 24/11/2026, as linhas "As variações da 0.54.0 só na

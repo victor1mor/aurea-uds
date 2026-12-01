@@ -55,7 +55,8 @@ const folha = criarFolha((t) => ({
     painelMenu: { paddingVertical: dentroDaBorda(t, t.size.space3), paddingHorizontal: dentroDaBorda(t, t.size.space1) },
     // O título do `Popover`: 18 em peso médio (no componente), e 4 até o corpo — o `gap-1` do exemplo
     // da referência.
-    titulo: { marginBottom: t.size.space1 },
+    // Lote 131 (01/12/2026): 8, o mesmo da web (o mais comum entre as referências que têm título); era 4.
+    titulo: { marginBottom: t.size.space2 },
     // A lista rola quando passa da janela; sem crescer, para o painel ter o tamanho do conteúdo.
     rolagem: { flexGrow: 0, flexShrink: 1 },
     // O item: 8 em cima e embaixo, como o dela. Dos lados ela usa 10 e entre as peças 10, que a escala
