@@ -26,8 +26,12 @@ const NOUTRO_JOB = [
   "**/rtl.spec.ts",
 ];
 const PROVAS = !!process.env.AUREA_PROVAS;
+// A rodada SEMANAL (`.github/workflows/semanal.yml`, lote 129, 01/12/2026 — o Victor: *"fazendo ela pelo menos uma vez na
+// semana"*): com `AUREA_SEMANAL=1`, TUDO de `tests/visual/` nos três navegadores, menos as provas do `fora-da-ci.ts`.
+const SEMANAL = !!process.env.AUREA_SEMANAL;
 // E as que ficam fora com motivo (reprovam também na máquina do Victor e esperam decisão dele).
 const FORA = FORA_DA_CI.map((f) => f.titulo);
+const SEM_AS_DE_FORA = (PROVAS || SEMANAL) && FORA.length ? FORA : undefined;
 
 export default defineConfig({
   testDir: "tests/visual",
@@ -77,8 +81,8 @@ export default defineConfig({
   // Então: os sete specs de medição rodam nos três motores; os dois de captura, num só.
   // Se um dia a Aurea quiser pixel por motor, isso é decisão nova e cara — não é este item.
   projects: [
-    {name: "chromium", testIgnore: PROVAS ? NOUTRO_JOB : undefined, grepInvert: PROVAS && FORA.length ? FORA : undefined, use: {...devices["Desktop Chrome"]}},
-    {name: "firefox", testIgnore: PIXEL, use: {...devices["Desktop Firefox"]}},
-    {name: "webkit", testIgnore: PIXEL, use: {...devices["Desktop Safari"]}},
+    {name: "chromium", testIgnore: PROVAS ? NOUTRO_JOB : undefined, grepInvert: SEM_AS_DE_FORA, use: {...devices["Desktop Chrome"]}},
+    {name: "firefox", testIgnore: PIXEL, grepInvert: SEM_AS_DE_FORA, use: {...devices["Desktop Firefox"]}},
+    {name: "webkit", testIgnore: PIXEL, grepInvert: SEM_AS_DE_FORA, use: {...devices["Desktop Safari"]}},
   ],
 });

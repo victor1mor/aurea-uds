@@ -3,6 +3,7 @@ import {mkdirSync, readdirSync, writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {pageType} from "../../scripts/page-model.mjs";
 import {abrir} from "./abrir-pagina";
+import {BLOCOS, ancorasNoBloco, emBlocos} from "./blocos";
 import {CONHECIDAS_CORES_FORCADAS, CONHECIDAS_MOVIMENTO, INTERMITENTES} from "./cores-forcadas-e-movimento.conhecidas";
 
 // WEB-48 (lote 104, 25/11/2026 — aprovado pelo Victor em 24/11/2026: "Sim, conferência automática"): TODA peça do site, em
@@ -36,8 +37,14 @@ const TODAS = [...readdirSync(DIR).filter((f) => f.endsWith(".html")).sort(),
 // vírgula) restringe a varredura numa medição à mão; a CI roda tudo.
 const SO = process.env.AUREA_PAGINAS?.split(",").map((s) => s.trim()).filter(Boolean);
 const filtrar = (lista: string[]) => (SO ? lista.filter((f) => SO.includes(f)) : lista);
-const PECAS = filtrar(TODAS.filter((f) => pageType(f) === "component" || pageType(f) === "native"));
-const PAGINAS = filtrar(TODAS);
+const ehPeca = (f: string) => pageType(f) === "component" || pageType(f) === "native";
+const TODAS_AS_PECAS = filtrar(TODAS.filter(ehPeca));
+const TODAS_AS_PAGINAS = filtrar(TODAS);
+// EM BLOCOS (lote 129, 01/12/2026 — ver `blocos.ts`): cada teste roda uma vez por bloco de páginas, para o `--shard` da CI
+// espalhar a varredura por várias máquinas. Dentro do bloco, `PAGINAS` são as páginas do bloco e `PECAS` as de peça entre
+// elas; o corpo dos testes é o mesmo de antes. Com a `AUREA_PAGINAS` (uma medição à mão, poucas páginas), um bloco só.
+const N_BLOCOS = SO ? 1 : BLOCOS;
+const EM_BLOCOS = emBlocos(TODAS_AS_PAGINAS, N_BLOCOS).map((PAGINAS, k) => ({k, PAGINAS, PECAS: PAGINAS.filter(ehPeca)}));
 const url = (f: string) => `/apps/catalog/${f}`;
 const avisar = (texto: string) => {
   test.info().annotations.push({type: "queda-do-webkit", description: texto});
@@ -147,9 +154,10 @@ function conferir(medidas: Set<string>, conhecidas: readonly string[], titulo: s
 }
 
 // O orçamento sai da conta (a lição do `catalog-sweep`): por página de peça, as fotos do foco e dos estados.
-test.describe.configure({timeout: Math.max(10 * 60_000, PECAS.length * 6_000)});
+test.describe.configure({timeout: Math.max(10 * 60_000, TODAS_AS_PECAS.length * 6_000)});
 
-test.describe("cores forçadas (alto contraste do Windows)", () => {
+for (const {k, PECAS} of EM_BLOCOS)
+test.describe(`cores forçadas (alto contraste do Windows) · bloco ${k + 1}/${N_BLOCOS}`, () => {
   // SÓ NO CHROMIUM (a escolha do lote 104): o WebKit não tem o modo, e o Firefox repetiria a mesma troca de cores da
   // especificação dobrando o tempo da varredura (29 min no Chromium, medido em 25/11/2026). O alto contraste do Windows é o
   // do Edge, que é Chromium. O movimento, abaixo, roda nos três.
@@ -162,7 +170,7 @@ test.describe("cores forçadas (alto contraste do Windows)", () => {
     await abrir(p, url(PECAS[0]), avisar);
     expect(await trocaDeVerdade(p), "o Chromium deixou de trocar as cores — a varredura mediria nada").toBe(true);
     const medidas = new Set<string>();
-    let paradas = 0;
+    const paradas = new Map<string, number>();
     for (const f of PECAS) {
       await abrir(p, url(f), avisar);
       await p.addStyleTag({content: PARADO});
@@ -189,7 +197,7 @@ test.describe("cores forçadas (alto contraste do Windows)", () => {
           await el.evaluate((e) => e.scrollIntoView({block: "nearest", inline: "nearest"}));
           const r = await el.evaluate(regiao);
           if (!r) continue;
-          paradas++;
+          paradas.set(f, (paradas.get(f) ?? 0) + 1);
           const com = await foto(p, r);
           await el.evaluate((e) => (e as HTMLElement).blur());
           const sem = await foto(p, r);
@@ -209,7 +217,9 @@ test.describe("cores forçadas (alto contraste do Windows)", () => {
         }
       }
     }
-    expect(paradas, "poucas peças focadas — o Tab não entrou nas prévias").toBeGreaterThan(SO ? 0 : 300);
+    // Com a lista inteira, "mais de 300"; em blocos (lote 129), as páginas-âncora (`blocos.ts`).
+    if (!SO) for (const ancora of ancorasNoBloco(["button.html", "checkbox.html", "input.html", "tabs.html", "native-button.html", "native-checkbox.html"], PECAS))
+      expect(paradas.get(ancora) ?? 0, `nenhuma peça focada em ${ancora} — o Tab não entrou nas prévias`).toBeGreaterThan(0);
     conferir(medidas, CONHECIDAS_CORES_FORCADAS.filter((c) => c.includes(" · foco · ")), "foco invisível nas cores forçadas", PECAS);
   });
 
@@ -221,7 +231,7 @@ test.describe("cores forçadas (alto contraste do Windows)", () => {
     await abrir(p, url(PECAS[0]), avisar);
     expect(await trocaDeVerdade(p), "o Chromium deixou de trocar as cores — a varredura mediria nada").toBe(true);
     const medidas = new Set<string>();
-    let estados = 0;
+    const estados = new Map<string, number>();
     for (const f of PECAS) {
       await p.emulateMedia({forcedColors: "none"});
       await abrir(p, url(f), avisar);
@@ -288,7 +298,7 @@ test.describe("cores forçadas (alto contraste do Windows)", () => {
           }
           await p.emulateMedia({forcedColors: "none"});
           if (!fA) continue;
-          estados++;
+          estados.set(f, (estados.get(f) ?? 0) + 1);
           if (fA.equals(fD)) {
             const nome = `${f} · estado · ${await el.evaluate(nomeDaPeca)}`;
             medidas.add(nome);
@@ -297,12 +307,15 @@ test.describe("cores forçadas (alto contraste do Windows)", () => {
         }
       }
     }
-    expect(estados, "poucos estados medidos — o seletor deixou de casar").toBeGreaterThan(SO ? 0 : 100);
+    // Com a lista inteira, "mais de 100"; em blocos (lote 129), as páginas-âncora (`blocos.ts`).
+    if (!SO) for (const ancora of ancorasNoBloco(["checkbox.html", "switch.html", "tabs.html", "radiogroup.html"], PECAS))
+      expect(estados.get(ancora) ?? 0, `nenhum estado medido em ${ancora} — o seletor deixou de casar`).toBeGreaterThan(0);
     conferir(medidas, CONHECIDAS_CORES_FORCADAS.filter((c) => c.includes(" · estado · ")), "estado invisível nas cores forçadas", PECAS);
   });
 });
 
-test.describe("menos movimento", () => {
+for (const {k, PAGINAS, PECAS} of EM_BLOCOS)
+test.describe(`menos movimento · bloco ${k + 1}/${N_BLOCOS}`, () => {
   // Os dois laços aprovados (a 0.81.0): giram a um terço da velocidade, sem parar.
   const LACOS = ".spinner, .progress-circle-indeterminate > svg";
 
@@ -351,7 +364,7 @@ test.describe("menos movimento", () => {
     test.skip(browserName !== "chromium", "o deslizar é decidido pelo JavaScript do pacote, igual nos três navegadores");
     await p.emulateMedia({reducedMotion: "reduce"});
     const medidas = new Set<string>();
-    let trocas = 0;
+    const trocasPorPagina = new Map<string, number>();
     for (const f of PECAS) {
       await abrir(p, url(f), avisar);
       const prevs = await p.locator(".demo-panel[data-panel='preview']").count();
@@ -373,11 +386,15 @@ test.describe("menos movimento", () => {
           }
           return {n: alvos.length, out};
         }, i);
-        trocas += r.n;
+        trocasPorPagina.set(f, (trocasPorPagina.get(f) ?? 0) + r.n);
         for (const o of r.out) medidas.add(`${f} · desliza · ${o}`);
       }
     }
-    expect(trocas, "nenhuma aba ou segmento trocado — o seletor deixou de casar").toBeGreaterThan(SO ? -1 : 10);
+    // A guarda do seletor que deixou de casar. Com a lista inteira era "mais de 10"; em blocos (lote 129), as abas e os
+    // segmentos moram em poucas páginas, e um bloco pode não ter nenhum. Quem guarda são as páginas do `Tabs` e do
+    // `SegmentedControl`, cheias dos dois: no bloco em que caírem, cada uma tem de trocar.
+    if (!SO) for (const ancora of ["tabs.html", "segmentedcontrol.html"].filter((a) => PECAS.includes(a)))
+      expect(trocasPorPagina.get(ancora) ?? 0, `nenhuma aba ou segmento trocado em ${ancora} — o seletor deixou de casar`).toBeGreaterThan(0);
     conferir(medidas, CONHECIDAS_MOVIMENTO.filter((c) => c.includes(" · desliza · ")), "deslizar com \"menos movimento\" ligado", PECAS);
   });
 });

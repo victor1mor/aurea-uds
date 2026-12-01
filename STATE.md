@@ -70,7 +70,7 @@ starter têm o mínimo do modelo e ainda não têm `features` nem `examples`. O 
 
 | Métrica | Valor |
 |---|---|
-| Chamadas de `test()` nos testes unitários | 2750 |
+| Chamadas de `test()` nos testes unitários | 2753 |
 | Componentes citados nos testes unitários | 160 de 138 |
 | Specs de navegador (Playwright) | 119 |
 | Baselines de screenshot no repositório | 48 |

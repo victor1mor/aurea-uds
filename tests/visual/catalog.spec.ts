@@ -1,5 +1,6 @@
 import {test, expect} from "@playwright/test";
 import {esperarTransicoes} from "./esperar-transicoes";
+import {readFileSync} from "node:fs";
 
 // Gate visual do CATÁLOGO. Até aqui as 147 páginas não tinham baseline nenhuma: regressão de
 // pixel só era pega no olho do Victor, e o catálogo é a superfície que ele revisa. Cobre UMA
@@ -25,6 +26,8 @@ const PAGES = [
   {name: "topo", url: "/apps/catalog/button.html", clip: ".topbar"},
 ];
 
+const VERSAO: string = JSON.parse(readFileSync("packages/react/package.json", "utf8")).version;
+
 for (const theme of ["dark", "light"] as const) {
   test.describe(`catálogo · tema ${theme}`, () => {
     for (const page of PAGES) {
@@ -42,6 +45,16 @@ for (const theme of ["dark", "light"] as const) {
         // de diferença que não vêm de mudança nenhuma. Mascarar a barra torna a captura
         // determinística. No teste da própria barra, mascarar seria apagar o objeto do teste.
         const mask = page.name === "topo" ? [] : [p.locator(".topbar")];
+        // O NÚMERO DA VERSÃO FORA DA FOTO (lote 129, 01/12/2026). O selo do Início mostra a versão do pacote, e toda versão
+        // nova reprovava esta foto e pedia mais uma rodada inteira da CI só para trocar o número (as fotos `index` de
+        // 0.85.0 a 0.91.0, sete regerações). O texto do selo vira um número fixo antes da foto; o selo, a cor, a fonte e o
+        // resto da abertura continuam na comparação. Fixar, e não mascarar: a largura do selo muda com o número, e uma
+        // máscara deixaria o resto da linha andar. E antes de fixar, o selo tem de mostrar a versão do pacote.
+        if (page.name === "index") {
+          const selo = p.locator(".inicio-palco .inicio-versao");
+          await expect(selo).toHaveText(`v${VERSAO}`);
+          await selo.evaluate((el) => { el.textContent = "v0.0.0"; });
+        }
         // A FOTO MAIOR QUE A TELA (14/10/2026): a seção dos tokens passou de 16.198 para 19.595px com o site novo, e a
         // CI não conseguiu duas capturas iguais seguidas — uma saía cortada (as duas idênticas até a linha 18.857,
         // medido no relatório da rodada). E para caber, o elemento rolava para baixo do cabeçalho fixo, que entrava na
