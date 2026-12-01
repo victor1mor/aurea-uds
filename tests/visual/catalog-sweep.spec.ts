@@ -693,7 +693,8 @@ test.describe("catálogo · contratos do modelo de página", () => {
     await expect(janela.locator("td button:focus")).toHaveCount(1);
     // UMA superfície, como na referência: a janela com recheio 12, e o calendário de dentro sem moldura própria.
     // Visto em 13/10/2026: saía caixa dentro de caixa (as duas com borda e canto 22).
-    expect(await janela.evaluate((e) => getComputedStyle(e).paddingTop)).toBe("12px");
+    // Lote 126: o 12 conta da beirada — o recheio MAIS a borda transparente (o recheio desconta a borda).
+    expect(await janela.evaluate((e) => { const cs = getComputedStyle(e); return parseFloat(cs.paddingTop) + parseFloat(cs.borderTopWidth); })).toBe(12);
     const calendarioDentro = await janela.locator(".calendar").evaluate((e) => {
       const cs = getComputedStyle(e);
       return {borda: cs.borderTopWidth, fundo: cs.backgroundColor, recheio: cs.paddingTop};
@@ -960,12 +961,13 @@ test.describe("catálogo · contratos do modelo de página", () => {
   // é largo". Medido: borda 13, o glifo, e o texto a 24 (28 no lg) — o campo somava o recuo dele aos 12 do adorno. A
   // referência: 12, o glifo, 12 (o campo com prefixo) e 12, a lupa, 8 (a busca); no fim, texto a 12 da borda.
   // Provado contra o defeito: na peça velha, o de dentro é 24.
+  // Lote 126 (30/11/2026): contado da beirada de FORA do grupo — a borda transparente não empurra mais (era 12 depois da
+  // borda, 13 da beirada; a referência, sem borda no campo, põe a lupa a 12 da beirada).
   test("o campo com ícone: 12, o ícone, 12; a busca, 12, a lupa, 8; o texto do fim, 12 da borda", async ({page}) => {
     await page.setViewportSize({width: 1440, height: 900});
     const medir = () => page.evaluate(() => [...document.querySelectorAll(".input-group")].flatMap((g) => {
       const gr = g.getBoundingClientRect();
       if (!gr.width) return [];
-      const borda = parseFloat(getComputedStyle(g).borderLeftWidth);
       const inp = g.querySelector<HTMLInputElement>(":scope > .input")!;
       const cs = getComputedStyle(inp), ir = inp.getBoundingClientRect();
       const texto = ir.left + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft);
@@ -974,9 +976,9 @@ test.describe("catálogo · contratos do modelo de página", () => {
       let foraFim: number | null = null;
       if (fim && !fim.querySelector(".btn, .kbd")) {
         const rg = document.createRange(); rg.selectNodeContents(fim);
-        foraFim = gr.right - borda - rg.getBoundingClientRect().right;
+        foraFim = gr.right - rg.getBoundingClientRect().right;
       }
-      return [{busca: g.classList.contains("search-field"), fora: icone ? icone.left - gr.left - borda : null,
+      return [{busca: g.classList.contains("search-field"), fora: icone ? icone.left - gr.left : null,
         dentro: icone ? texto - icone.right : null, foraFim}];
     }));
     await page.goto("/apps/catalog/searchfield.html");

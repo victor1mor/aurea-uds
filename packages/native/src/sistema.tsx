@@ -34,7 +34,7 @@ import {Linking, Platform, Pressable, View, type StyleProp, type ViewStyle} from
 import RNDateTimePicker, {DateTimePickerAndroid} from "@react-native-community/datetimepicker";
 import * as ImagePicker from "expo-image-picker";
 import {IconButton} from "./actions.js";
-import {canto, criarFolha, estadoAcessivel, preenchimento, fundoDeCampo, contornoDeErro} from "./estilos.js";
+import {canto, criarFolha, estadoAcessivel, preenchimento, fundoDeCampo, dentroDaBorda, contornoDeErro} from "./estilos.js";
 import {useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {Alert} from "./feedback.js";
@@ -221,7 +221,7 @@ export function DatePicker({
   const pele = [
     s.gatilho,
     fundoDeCampo(t, naSuperficie, maisContraste),
-    {height: alturaDoTamanho(t, tam), paddingHorizontal: respiroDoTamanho(t, tam)},
+    {height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam))},
     campo?.invalido && s.invalido,
     inativo && s.desabilitado,
     style,

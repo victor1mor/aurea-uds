@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.91.0
+
+November 30, 2026
+
+The invisible border no longer pushes content in. Field text starts 12 from the edge and menu items 20, on the web and on native.
+
+[Read full release notes →](https://aureauds.dev/release-v0-91-0.md)
+
 ## v0.90.0
 
 November 30, 2026

@@ -501,6 +501,40 @@ como deveria funcionar"*.
 
 ---
 
+## [0.91.0] — 2026-11-30
+
+**O lote 126: a borda que soma 1, no campo e no menu, na web e no nativo** (a linha "Lacunas do nativo" do STATUS, a
+borda +1, *"Sim, antes da 1.0"*, 24/11/2026). Aprovado pelo Victor na bancada funcional (30/11/2026: *"Pode"*), hoje e a
+proposta com o site de verdade dos dois lados, a beirada de cada peça ampliada, na Gold e na Ember, nos dois temas.
+
+### Consertado
+
+- **A borda não empurra mais o conteúdo.** Desde o "sem linha" ([ADR-0072](decisions/0072-sem-linha.md)) a borda das peças
+  é transparente, mas a espessura dela continuava somando ao recheio: o texto do campo começava a 13 da beirada (o token
+  manda 12, e a referência, que não tem borda no campo, mede 12), o item do menu a 21 (o comentário prometia 20) e a
+  janelinha a 17 (16). A borda FICA — o foco ([ADR-0059](decisions/0059-uma-borda-so-no-foco-e-a-aba-escolhida-se-ve.md)) e o
+  erro ([ADR-0094](decisions/0094-o-invalido-e-o-da-referencia.md)) pintam nela, e o alto contraste do Windows a desenha —,
+  e o recheio desconta a espessura dela, a mesma conta que a `Toolbar`, o `SegmentedControl` e o `Badge` já faziam.
+- **Na web:** o `Input`, o `Textarea`, o `Select` (e os gatilhos que usam a mesma caixa: `Combobox`, `DatePicker`), o
+  `MultiCombobox`, o `InputGroup` (a `SearchField`, o `ColorField` — só o lado que encosta na borda do grupo; o texto
+  continua a 12 do ícone, e na busca a 8 da lupa), o menu (`DropdownMenu`, `ContextMenu`, `Menubar` e as listas do
+  `Select` e do `Combobox`), o `Popover`, a `CommandPalette` e as janelinhas da lateral solta, da cor e do calendário. O
+  tamanho de fora dos campos não muda; o menu e as janelinhas, que abraçam o conteúdo, ficam 2 menores (1 de cada lado).
+- **No nativo:** o `Input` e o `Textarea`, o grupo, o gatilho do `Select`, do `Combobox`, da `SearchField`, do
+  `DatePicker` e do `FileInput`, o campo de busca e a lista das folhas, e o painel do `Popover` e do `DropdownMenu`
+  (`dentroDaBorda`, no `estilos.ts`). Com foco, a borda de 2 desconta inteira (`bordaDeFoco`): o texto fica a 12 com e sem
+  foco (antes, 13 nos dois).
+- O `NumberField` não muda na tela: o número é centralizado.
+- As outras peças com a mesma borda (o botão, o cartão, a janela, o aviso, a dica, as barras) ficam para um lote próprio,
+  com bancada: a lista medida está no documento de achados.
+
+### Provas
+
+- `tests/unit/borda-nao-empurra.test.tsx` (o código: as regras da web descontam a borda; no nativo, recheio + borda = o
+  token, com e sem foco) e `tests/visual/borda-nao-empurra.spec.ts` (no navegador: o campo a 12, a lupa a 12 e o texto a 8
+  dela, o item do menu a 20, a janelinha a 16, o campo do nativo a 12 no site). As duas reprovam com a 0.88.0.
+- Os testes que guardavam a medida antiga passam a medir o recheio mais a borda.
+
 ## [0.90.0] — 2026-11-30
 
 **O lote 125: as três variações do `CodeBlock`** que a maioria das referências tem e a Aurea não tinha (a AUD-1, grupo 1,

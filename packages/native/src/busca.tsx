@@ -71,7 +71,7 @@ import {
   type StyleProp, type ViewStyle,
 } from "react-native";
 import {IconButton} from "./actions.js";
-import {canto, cantosDeCima, criarFolha, estadoAcessivel, preenchimento, fundoDeCampo, bordaDeFoco, semAnelDaWeb, contornoDeErro} from "./estilos.js";
+import {canto, cantosDeCima, criarFolha, estadoAcessivel, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, contornoDeErro} from "./estilos.js";
 import {useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {Spinner} from "./feedback.js";
@@ -175,7 +175,7 @@ const folha = criarFolha((t: AureaTokens) => ({
   grupo: {
     flexDirection: "row", alignItems: "center", gap: t.size.space1,
     margin: t.size.space3,
-    paddingHorizontal: t.size.space3,
+    paddingHorizontal: dentroDaBorda(t, t.size.space3),
     borderWidth: t.size.borderWidth, borderColor: "transparent",
     ...canto(t.size.radiusControl), backgroundColor: preenchimento(t, 2),
   },
@@ -402,7 +402,7 @@ export function Combobox({
           fundoDeCampo(t, naSuperficie, maisContraste),
           // 0.32.0: o gatilho do `Select` — altura de toque, 16 dos lados no `md` e 12 entre o
           // texto e as ações (era 13 e nada).
-          {height: alturaDoTamanho(t, tam), paddingHorizontal: respiroDoGatilho(t, tam), gap: t.size.space3},
+          {height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoGatilho(t, tam)), gap: t.size.space3},
           campo?.invalido && s.invalido,
           // Sobre a marca a tinta vence inválido — ver `usePeleSobreAMarca`.
           peleDaMarca,
@@ -690,7 +690,7 @@ export function SearchField({
       style={[
         s.caixa,
         fundoDeCampo(t, naSuperficie, maisContraste),
-        {height: alturaDoTamanho(t, tam), paddingHorizontal: respiroDoTamanho(t, tam),
+        {height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam)),
          gap: t.size.space1},
         campo?.invalido && s.invalido,
         // O foco é a única pista de campo ativo que sobra no telefone — mesma decisão do `Input`

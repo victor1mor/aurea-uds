@@ -295,7 +295,10 @@ describe("C-09 · a linha do menu segue a conta do painel", () => {
   test("a linha alta do menu segue a conta do painel; a de uma linha é cápsula", () => {
     const p = regra(".menu");
     const alta = /\.menu-item:has\(\.menu-item-description\)\s*\{([^}]*)\}/.exec(css)?.[1] ?? "";
-    expect(prop(alta, "border-radius")).toBe(`calc(${prop(p, "border-radius")} - ${prop(p, "padding")})`);
+    // Lote 126: a distância da beirada de fora até o item é o recheio MAIS a borda transparente — o `--space-1`; o
+    // recheio desconta a borda (a borda não empurra), e a conta do canto vale contra a distância inteira.
+    expect(prop(p, "padding")).toBe("calc(var(--space-1) - var(--border-width))");
+    expect(prop(alta, "border-radius")).toBe(`calc(${prop(p, "border-radius")} - var(--space-1))`);
     expect(prop(regra(".menu-item"), "border-radius")).toBe("var(--radius-control)");
     expect(prop(regra(".sidebar-item"), "border-radius")).toBe("var(--radius-control)");
   });

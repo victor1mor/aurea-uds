@@ -1490,8 +1490,11 @@ for (const theme of ["dark", "light"] as const) {
             // 0.32.0, os campos da referência
             campo: {rotuloPeso: est(".field .label").fontWeight, dicaPeso: est(".hint").fontWeight,
                     // um campo SOLTO: dentro de um grupo com adorno na frente, o recuo do início é do adorno (15/10/2026)
-                    inputLados: parseFloat(est(".input:not(.input-group > .input)").paddingLeft),
-                    textareaLados: parseFloat(est(".textarea").paddingLeft), textareaTopo: parseFloat(est(".textarea").paddingTop)},
+                    // lote 126: onde o texto começa num campo SOLTO (o do `Field`) — o recheio MAIS a borda transparente. O primeiro
+                    // `.input` da página é o do `NumberField`, sem borda própria e com o número centralizado.
+                    inputLados: parseFloat(est(".skin-field-ok .input").paddingLeft) + parseFloat(est(".skin-field-ok .input").borderLeftWidth),
+                    textareaLados: parseFloat(est(".textarea").paddingLeft) + parseFloat(est(".textarea").borderLeftWidth),
+                    textareaTopo: parseFloat(est(".textarea").paddingTop) + parseFloat(est(".textarea").borderTopWidth)},
             slider: {trilhoH: caixa(".slider-track").height, alcaW: caixa(".slider-thumb").width, alcaH: caixa(".slider-thumb").height,
                      miolo: getComputedStyle(document.querySelector(".slider-thumb")!, "::after").width,
                      alcaDentro: caixa(".slider-thumb").left >= caixa(".slider-track").left - 2,
