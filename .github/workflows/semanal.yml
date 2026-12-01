@@ -1,0 +1,75 @@
+name: Rodada semanal
+
+# A RODADA SEMANAL COMPLETA (lote 129, 01/12/2026 — o Victor: *"fazendo ela pelo menos uma vez na semana"*).
+#
+# A CI de todo pedido (`ci.yml`) roda as provas de navegador inteiras só no Chromium; no Firefox e no WebKit, só a
+# varredura do catálogo e mais quatro provas. Esta rodada roda TUDO de `tests/visual/` nos TRÊS navegadores, no `main`,
+# uma vez por semana — menos as provas do `tests/visual/fora-da-ci.ts`, pelo motivo escrito lá (`AUREA_SEMANAL=1` no
+# `playwright.config.ts`). As fotos (`catalog.spec.ts` e `matrix.spec.ts`) continuam só no Chromium (o porquê está no
+# `playwright.config.ts`).
+#
+# Ela não bloqueia pedido nenhum e não entra na regra `main`. Se reprovar, o GitHub avisa por e-mail, e a falha fica em
+# Actions → Rodada semanal, com o JSON e o relatório de cada parte.
+#
+# Quando: domingo às 06:00 UTC (03:00 de Brasília). À mão: Actions → Rodada semanal → Run workflow, ou
+#   gh workflow run semanal.yml --ref main
+on:
+  schedule:
+    - cron: "0 6 * * 0"
+  workflow_dispatch:
+
+permissions:
+  contents: read
+
+# Uma rodada de cada vez: a de domingo e uma à mão não disputam as máquinas.
+concurrency:
+  group: rodada-semanal
+  cancel-in-progress: false
+
+jobs:
+  provas:
+    name: semanal ${{ matrix.navegador }} · parte ${{ matrix.parte }}/8
+    runs-on: ubuntu-latest
+    # O limite de um job do GitHub é 6 h; as partes medem perto de 20 min cada. Este teto pega a rodada travada.
+    timeout-minutes: 90
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [chromium, firefox, webkit]
+        parte: [1, 2, 3, 4, 5, 6, 7, 8]
+    # A mesma imagem da CI de todo pedido (ver o porquê no job `visual` do `ci.yml`): ela já traz os três navegadores,
+    # e as fotos de base `-linux` só batem com ela.
+    container:
+      image: mcr.microsoft.com/playwright:v1.61.1-noble
+      options: --user 1001
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
+        with:
+          node-version: 24
+          cache: pnpm
+      # O servidor das páginas é o `python -m http.server` do `playwright.config.ts`.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version: "3.x"
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Build
+        run: pnpm build
+      # `AUREA_BLOCOS=48`: a varredura do catálogo e a das cores forçadas rodam em blocos de páginas
+      # (`tests/visual/blocos.ts`). Aqui elas dividem as partes com as outras cem provas, e com blocos pequenos nenhuma
+      # parte fica com a varredura inteira.
+      - name: Todas as provas de navegador (${{ matrix.navegador }}, parte ${{ matrix.parte }} de 8)
+        env:
+          AUREA_SEMANAL: "1"
+          AUREA_BLOCOS: "48"
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/semanal-${{ matrix.navegador }}-${{ matrix.parte }}.json
+        run: pnpm exec playwright test --project=${{ matrix.navegador }} --shard=${{ matrix.parte }}/8 --reporter=github,json
+      - name: Publicar o resultado
+        if: ${{ !cancelled() }}
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: semanal-${{ matrix.navegador }}-${{ matrix.parte }}
+          path: test-results/
+          retention-days: 14

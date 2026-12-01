@@ -7,6 +7,7 @@ import {join} from "node:path";
 import {allowed, required, SELECTOR, pageType} from "../../scripts/page-model.mjs";
 import {esperarTransicoes} from "./esperar-transicoes";
 import {abrir} from "./abrir-pagina";
+import {BLOCOS, emBlocos, pisoDoBloco} from "./blocos";
 
 // VARREDURA de TODAS as páginas do catálogo. O gate de screenshot cobre uma página por TIPO; a
 // auditoria de 26/07/2026 provou que isso não basta — rolagem lateral em 320px, violação de
@@ -19,14 +20,14 @@ const DIR = join(process.cwd(), "apps/catalog");
 // Os previews que moram em documento próprio (embeds/, hoje só o AppShell) são páginas de
 // verdade e passam pelos MESMOS gates — não ser item do catálogo não é desculpa para não ser
 // varrido. O que eles não têm é modelo de página: `pageType` devolve null para eles.
-const PAGES = [...readdirSync(DIR).filter(f => f.endsWith(".html")).sort(),
+const TODAS = [...readdirSync(DIR).filter(f => f.endsWith(".html")).sort(),
   ...readdirSync(join(DIR, "embeds")).filter(f => f.endsWith(".html")).sort().map(f => `embeds/${f}`)];
 const url = (f: string) => `/apps/catalog/${f}`;
 // O ORÇAMENTO DO AXE SAI DA CONTA, não de um número redondo (a lição do `teclado-motor.spec.ts`, 28/08/2026). Com 607
 // páginas, os 15 minutos fixos davam menos de 1,5 s por página, e o WebKit da CI estourou no tema claro no pedido #118
 // (05/11/2026) — as 23 receitas viraram telas inteiras, mais pesadas, sem nenhuma reprovação de verdade. 3 s por
 // página, com os 15 minutos como piso.
-const ORCAMENTO_AXE = Math.max(15 * 60 * 1000, PAGES.length * 3_000);
+const ORCAMENTO_AXE = Math.max(15 * 60 * 1000, TODAS.length * 3_000);
 // A queda do WebKit que `abrir` repete fica escrita no relatório e no log — para se medir.
 const avisar = (texto: string) => {
   test.info().annotations.push({type: "queda-do-webkit", description: texto});
@@ -37,7 +38,11 @@ const avisar = (texto: string) => {
 const WIDTHS = [320, 375, 640, 768, 1024, 1280, 1536];
 const AXE = join(process.cwd(), "node_modules/.pnpm/axe-core@4.10.2/node_modules/axe-core/axe.min.js");
 
-test.describe("catálogo · varredura de todas as páginas", () => {
+// EM BLOCOS (lote 129, 01/12/2026): cada teste abaixo roda uma vez por bloco de páginas (`blocos.ts`), para o `--shard`
+// da CI espalhar a varredura por várias máquinas. Dentro do bloco, `PAGES` é a lista do bloco — o corpo dos testes é o
+// mesmo de antes, e os blocos juntos são todas as páginas.
+for (const [k, PAGES] of emBlocos(TODAS).entries())
+test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${BLOCOS}`, () => {
   test.describe.configure({timeout: 15 * 60 * 1000});
 
   test("nenhuma página rola de lado, em nenhuma largura", async ({page}) => {
@@ -381,7 +386,7 @@ test.describe("catálogo · varredura de todas as páginas", () => {
     // SEM LINHA (ADR-0072, 16/10/2026): desde que as peças não têm borda, o foco é o anel e mais nada — nenhuma peça
     // focada (nem o irmão que desenha a marca, nem a moldura) mostra borda. Sem a contagem de paradas, o teste passaria
     // sem medir nada (um seletor que deixa de casar, um Tab que não entra).
-    expect(paradas, "poucas peças focadas — o Tab não entrou nas prévias").toBeGreaterThan(100);
+    expect(paradas, "poucas peças focadas — o Tab não entrou nas prévias").toBeGreaterThan(pisoDoBloco(100, PAGES, TODAS));
     expect([...comBorda], `peças focadas com borda visível (sem linha, ADR-0072):\n${[...comBorda].join("\n")}`).toEqual([]);
     expect([...falhas], `peças focadas com duas linhas (borda e anel separados):\n${[...falhas].join("\n")}`).toEqual([]);
   });
@@ -515,7 +520,7 @@ test.describe("catálogo · varredura de todas as páginas", () => {
       }
     }
     // Sem isto o teste passaria sem medir nada.
-    expect(medidos, "poucos elementos medidos").toBeGreaterThan(100000);
+    expect(medidos, "poucos elementos medidos").toBeGreaterThan(pisoDoBloco(100000, PAGES, TODAS));
     expect([...falhas].slice(0, 200), `peças com linha (${falhas.size}):\n${[...falhas].slice(0, 200).join("\n")}`).toEqual([]);
   });
 
@@ -528,7 +533,7 @@ test.describe("catálogo · varredura de todas as páginas", () => {
   // versão de antes dá 1,00 e 1,02 e reprova.
   test("a cápsula da aba e do segmento escolhidos se distingue do trilho — ADR-0059", async ({page}) => {
     const falhas: string[] = [];
-    let medidas = 0;
+    const porPagina = new Map<string, number>();
     for (const f of PAGES.filter(p => pageType(p) === "component")) {
       await abrir(page, url(f), avisar);
       for (const [tema, marca] of [["dark", ""], ["light", ""], ["dark", "ember"], ["light", "ember"]] as const) {
@@ -555,11 +560,15 @@ test.describe("catálogo · varredura de todas as páginas", () => {
           }
           return out;
         });
-        medidas += r.length;
+        porPagina.set(f, (porPagina.get(f) ?? 0) + r.length);
         for (const x of r) if (x.razao < 1.08) falhas.push(`${f} · ${tema}${marca ? " · " + marca : ""}: ${x.quem} ${x.razao.toFixed(2)}:1`);
       }
     }
-    expect(medidas, "nenhuma aba ou segmento escolhido foi medido").toBeGreaterThan(8);
+    // A guarda do seletor que deixou de casar. Com a lista inteira era "mais de 8"; em blocos (lote 129), a aba e o
+    // segmento escolhidos moram em poucas páginas, e um bloco pode não ter nenhuma. Quem guarda são as páginas do `Tabs`
+    // e do `SegmentedControl`, cheias dos dois: no bloco em que caírem, cada uma tem de medir.
+    for (const ancora of ["tabs.html", "segmentedcontrol.html"].filter(a => PAGES.includes(a)))
+      expect(porPagina.get(ancora) ?? 0, `nenhuma aba ou segmento escolhido foi medido em ${ancora}`).toBeGreaterThan(0);
     expect(falhas, `escolhido da mesma cor do trilho:\n${falhas.join("\n")}`).toEqual([]);
   });
 });
