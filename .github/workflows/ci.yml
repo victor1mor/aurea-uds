@@ -270,22 +270,28 @@ jobs:
   # pixel —, então é gate DURO. Existe porque a auditoria de 26/07/2026 achou defeito em página
   # que o gate de screenshot não amostrava (A1, A2, A3, A5).
   #
-  # UM JOB POR NAVEGADOR, ao mesmo tempo (03/10/2026). Dentro do `visual` os três rodavam um
-  # depois do outro e a varredura sozinha levava 45 a 47 min (medido nas rodadas #69 e #70:
-  # Chromium ≈10, Firefox ≈15, WebKit ≈20). Em paralelo, a CI espera o mais lento. Nada deixa de
-  # ser testado. `fail-fast: false`: a queda de um navegador não cancela os outros dois.
-  varredura:
-    name: varredura (${{ matrix.navegador }})
+  # UM JOB POR NAVEGADOR, ao mesmo tempo (03/10/2026), e cada navegador EM PARTES (`--shard`), ao mesmo tempo (lote 129,
+  # 01/12/2026 — o Victor: *"sim, acelerar"*). Numa fila só por navegador, a varredura era o caminho mais longo da CI:
+  # Chromium 44 min, Firefox 52, WebKit 67 (medido no pedido #185). Os testes rodam por BLOCO de páginas
+  # (`tests/visual/blocos.ts`: 12 blocos, os mesmos testes de antes, as páginas repartidas), e o `--shard` espalha os
+  # blocos. As partes de cada navegador saem da conta, com a meta de cada parte perto de 20 min: o Chromium em 3, o
+  # Firefox em 4 e o WebKit em 6. Nada deixa de ser testado. `fail-fast: false`: a queda de uma parte não cancela as outras.
+  #
+  # Os passos são os mesmos nos três (as âncoras `&varredura-*`); muda só a matriz.
+  varredura-chromium:
+    name: varredura chromium · parte ${{ matrix.parte }}/${{ matrix.partes }}
     runs-on: ubuntu-latest
     strategy:
       fail-fast: false
       matrix:
-        navegador: [chromium, firefox, webkit]
+        navegador: [chromium]
+        partes: [3]
+        parte: [1, 2, 3]
     # A mesma imagem do `visual` (ver o porquê lá): ela já traz os três navegadores.
-    container:
+    container: &varredura-conteiner
       image: mcr.microsoft.com/playwright:v1.61.1-noble
       options: --user 1001
-    steps:
+    steps: &varredura-passos
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
       - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
@@ -302,16 +308,78 @@ jobs:
         run: pnpm build
       # O axe confere a WCAG 2.2 AA desde o lote 104 (UDS-A3). E, no mesmo job, a WEB-48: o estado de toda peça com as cores
       # forçadas (o alto contraste do Windows; só no Chromium, os outros dois se declaram pulados) e "menos movimento" (nos
-      # três). O foco com as cores forçadas roda no job `visual`.
+      # três). O foco com as cores forçadas roda no job `visual`. O JSON tem o tempo de cada teste: é dele que sai a conta
+      # das partes, quando ela precisar mudar.
       - name: Varredura do catálogo (overflow, headings, console, axe × 2 temas, cores forçadas, menos movimento)
-        run: pnpm exec playwright test tests/visual/catalog-sweep.spec.ts tests/visual/cores-forcadas-e-movimento.spec.ts --project=${{ matrix.navegador }} --grep-invert "o foco de toda peça"
-      - name: Publicar relatório em caso de falha
-        if: failure()
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/varredura-${{ matrix.navegador }}-${{ matrix.parte }}.json
+        run: pnpm exec playwright test tests/visual/catalog-sweep.spec.ts tests/visual/cores-forcadas-e-movimento.spec.ts --project=${{ matrix.navegador }} --grep-invert "o foco de toda peça" --shard=${{ matrix.parte }}/${{ matrix.partes }} --reporter=github,json
+      # Na falha, as fotos e os rastros de `test-results/`; sempre, o JSON com os tempos.
+      - name: Publicar o resultado
+        if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
-          name: playwright-report-varredura-${{ matrix.navegador }}
+          name: varredura-${{ matrix.navegador }}-${{ matrix.parte }}
           path: test-results/
           retention-days: 7
+
+  varredura-firefox:
+    name: varredura firefox · parte ${{ matrix.parte }}/${{ matrix.partes }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [firefox]
+        partes: [4]
+        parte: [1, 2, 3, 4]
+    container: *varredura-conteiner
+    steps: *varredura-passos
+
+  varredura-webkit:
+    name: varredura webkit · parte ${{ matrix.parte }}/${{ matrix.partes }}
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [webkit]
+        partes: [6]
+        parte: [1, 2, 3, 4, 5, 6]
+    container: *varredura-conteiner
+    steps: *varredura-passos
+
+  # O resultado de cada navegador, com o NOME de sempre. A regra `main` do GitHub cobra as verificações pelo nome —
+  # `varredura (chromium)`, `varredura (firefox)` e `varredura (webkit)` —, e as partes têm outro. Este job espera as
+  # partes e reprova se alguma parte do SEU navegador não passou (o mesmo jeito do `test`, que espera o `provas`). O
+  # `!cancelled()` faz ele rodar MESMO com uma parte vermelha: um job pulado conta como aprovado na regra do `main`, e a
+  # trava sumiria calada.
+  varredura:
+    name: varredura (${{ matrix.navegador }})
+    runs-on: ubuntu-latest
+    needs: [varredura-chromium, varredura-firefox, varredura-webkit]
+    if: ${{ !cancelled() }}
+    strategy:
+      fail-fast: false
+      matrix:
+        navegador: [chromium, firefox, webkit]
+    steps:
+      - name: As partes da varredura deste navegador passaram
+        env:
+          NAVEGADOR: ${{ matrix.navegador }}
+          CHROMIUM: ${{ needs.varredura-chromium.result }}
+          FIREFOX: ${{ needs.varredura-firefox.result }}
+          WEBKIT: ${{ needs.varredura-webkit.result }}
+        run: |
+          case "$NAVEGADOR" in
+            chromium) RESULTADO="$CHROMIUM" ;;
+            firefox) RESULTADO="$FIREFOX" ;;
+            webkit) RESULTADO="$WEBKIT" ;;
+            *) RESULTADO="desconhecido" ;;
+          esac
+          if [ "$RESULTADO" != "success" ]; then
+            echo "::error::As partes da varredura do $NAVEGADOR terminaram com '$RESULTADO'. As falhas estão nos jobs 'varredura $NAVEGADOR · parte', logo acima."
+            exit 1
+          fi
+          echo "varredura $NAVEGADOR: $RESULTADO"
 
   # As provas de navegador que nenhum outro job roda (lote 105, 25/11/2026 — decisão do Victor, *"Sim, no Chrome
   # primeiro"*). Até aqui, 98 dos 106 arquivos de `tests/visual/` só rodavam na máquina dele. Com `AUREA_PROVAS=1`, o
