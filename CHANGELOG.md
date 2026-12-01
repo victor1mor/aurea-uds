@@ -554,6 +554,13 @@ lado, as peças de verdade dos dois lados, na Gold e na Ember, nos dois temas.
   lista dos degradês do core (o recorte do grupo de avatares é máscara radial); passaram a ler a guarda nova e a lista com
   ele, sem mudar o que conferem.
 
+### A CI
+
+- Um alerta crítico novo (GHSA-ghv9-86vm-4v8m, publicado em 01/12/2026) reprovou a auditoria sem nenhuma dependência
+  nossa mudar: o `cross-spawn` 7.0.6, só de ferramenta (sob o Expo e o React Native das dependências de desenvolvimento
+  do nativo), deixava injetar comando no Windows. `overrides` para a 7.1.2, a correção, que cabe no `^7` de quem usa.
+  Nenhum pacote publicado o contém.
+
 ## [0.91.0] — 2026-11-30
 
 ✅ **Publicada em 01/12/2026, entre 05:54 e 05:55 (Brasília, medido no npm: `native`, `react` e `contracts` às 05:54, depois `core`, `icons`, `fonts` e `tokens` às 05:55), pela publicação em etapa, da junção do
