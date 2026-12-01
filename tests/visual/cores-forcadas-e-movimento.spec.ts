@@ -3,7 +3,7 @@ import {mkdirSync, readdirSync, writeFileSync} from "node:fs";
 import {join} from "node:path";
 import {pageType} from "../../scripts/page-model.mjs";
 import {abrir} from "./abrir-pagina";
-import {BLOCOS, emBlocos, pisoDoBloco} from "./blocos";
+import {BLOCOS, ancorasNoBloco, emBlocos} from "./blocos";
 import {CONHECIDAS_CORES_FORCADAS, CONHECIDAS_MOVIMENTO, INTERMITENTES} from "./cores-forcadas-e-movimento.conhecidas";
 
 // WEB-48 (lote 104, 25/11/2026 — aprovado pelo Victor em 24/11/2026: "Sim, conferência automática"): TODA peça do site, em
@@ -170,7 +170,7 @@ test.describe(`cores forçadas (alto contraste do Windows) · bloco ${k + 1}/${N
     await abrir(p, url(PECAS[0]), avisar);
     expect(await trocaDeVerdade(p), "o Chromium deixou de trocar as cores — a varredura mediria nada").toBe(true);
     const medidas = new Set<string>();
-    let paradas = 0;
+    const paradas = new Map<string, number>();
     for (const f of PECAS) {
       await abrir(p, url(f), avisar);
       await p.addStyleTag({content: PARADO});
@@ -197,7 +197,7 @@ test.describe(`cores forçadas (alto contraste do Windows) · bloco ${k + 1}/${N
           await el.evaluate((e) => e.scrollIntoView({block: "nearest", inline: "nearest"}));
           const r = await el.evaluate(regiao);
           if (!r) continue;
-          paradas++;
+          paradas.set(f, (paradas.get(f) ?? 0) + 1);
           const com = await foto(p, r);
           await el.evaluate((e) => (e as HTMLElement).blur());
           const sem = await foto(p, r);
@@ -217,7 +217,9 @@ test.describe(`cores forçadas (alto contraste do Windows) · bloco ${k + 1}/${N
         }
       }
     }
-    expect(paradas, "poucas peças focadas — o Tab não entrou nas prévias").toBeGreaterThan(SO ? 0 : pisoDoBloco(300, PECAS, TODAS_AS_PECAS));
+    // Com a lista inteira, "mais de 300"; em blocos (lote 129), as páginas-âncora (`blocos.ts`).
+    if (!SO) for (const ancora of ancorasNoBloco(["button.html", "checkbox.html", "input.html", "tabs.html", "native-button.html", "native-checkbox.html"], PECAS))
+      expect(paradas.get(ancora) ?? 0, `nenhuma peça focada em ${ancora} — o Tab não entrou nas prévias`).toBeGreaterThan(0);
     conferir(medidas, CONHECIDAS_CORES_FORCADAS.filter((c) => c.includes(" · foco · ")), "foco invisível nas cores forçadas", PECAS);
   });
 
@@ -229,7 +231,7 @@ test.describe(`cores forçadas (alto contraste do Windows) · bloco ${k + 1}/${N
     await abrir(p, url(PECAS[0]), avisar);
     expect(await trocaDeVerdade(p), "o Chromium deixou de trocar as cores — a varredura mediria nada").toBe(true);
     const medidas = new Set<string>();
-    let estados = 0;
+    const estados = new Map<string, number>();
     for (const f of PECAS) {
       await p.emulateMedia({forcedColors: "none"});
       await abrir(p, url(f), avisar);
@@ -296,7 +298,7 @@ test.describe(`cores forçadas (alto contraste do Windows) · bloco ${k + 1}/${N
           }
           await p.emulateMedia({forcedColors: "none"});
           if (!fA) continue;
-          estados++;
+          estados.set(f, (estados.get(f) ?? 0) + 1);
           if (fA.equals(fD)) {
             const nome = `${f} · estado · ${await el.evaluate(nomeDaPeca)}`;
             medidas.add(nome);
@@ -305,7 +307,9 @@ test.describe(`cores forçadas (alto contraste do Windows) · bloco ${k + 1}/${N
         }
       }
     }
-    expect(estados, "poucos estados medidos — o seletor deixou de casar").toBeGreaterThan(SO ? 0 : pisoDoBloco(100, PECAS, TODAS_AS_PECAS));
+    // Com a lista inteira, "mais de 100"; em blocos (lote 129), as páginas-âncora (`blocos.ts`).
+    if (!SO) for (const ancora of ancorasNoBloco(["checkbox.html", "switch.html", "tabs.html", "radiogroup.html"], PECAS))
+      expect(estados.get(ancora) ?? 0, `nenhum estado medido em ${ancora} — o seletor deixou de casar`).toBeGreaterThan(0);
     conferir(medidas, CONHECIDAS_CORES_FORCADAS.filter((c) => c.includes(" · estado · ")), "estado invisível nas cores forçadas", PECAS);
   });
 });

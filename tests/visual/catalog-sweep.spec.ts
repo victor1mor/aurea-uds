@@ -7,7 +7,7 @@ import {join} from "node:path";
 import {allowed, required, SELECTOR, pageType} from "../../scripts/page-model.mjs";
 import {esperarTransicoes} from "./esperar-transicoes";
 import {abrir} from "./abrir-pagina";
-import {BLOCOS, emBlocos, pisoDoBloco} from "./blocos";
+import {BLOCOS, ancorasNoBloco, emBlocos, pisoDoBloco} from "./blocos";
 
 // VARREDURA de TODAS as páginas do catálogo. O gate de screenshot cobre uma página por TIPO; a
 // auditoria de 26/07/2026 provou que isso não basta — rolagem lateral em 320px, violação de
@@ -318,7 +318,7 @@ test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${B
   test("nenhuma peça focada desenha duas linhas — ADR-0059", async ({page}) => {
     const falhas = new Set<string>();
     const comBorda = new Set<string>();      // peças com borda visível no foco — desde a ADR-0072, nenhuma
-    let paradas = 0;                          // quantas peças o Tab focou de fato
+    const paradas = new Map<string, number>(); // quantas peças o Tab focou de fato, por página
     for (const f of PAGES.filter(p => pageType(p) === "component")) {
       await abrir(page, url(f), avisar);
       const prevs = await page.locator(".demo-panel[data-panel='preview']").count();
@@ -377,7 +377,7 @@ test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${B
             return {fora: false, defeitos, medidas};
           });
           if (r.fora) break;
-          paradas++;
+          paradas.set(f, (paradas.get(f) ?? 0) + 1);
           for (const d of r.defeitos) falhas.add(`${f}: ${d}`);
           for (const m of r.medidas) comBorda.add(`${f}: ${m}`);
         }
@@ -386,7 +386,9 @@ test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${B
     // SEM LINHA (ADR-0072, 16/10/2026): desde que as peças não têm borda, o foco é o anel e mais nada — nenhuma peça
     // focada (nem o irmão que desenha a marca, nem a moldura) mostra borda. Sem a contagem de paradas, o teste passaria
     // sem medir nada (um seletor que deixa de casar, um Tab que não entra).
-    expect(paradas, "poucas peças focadas — o Tab não entrou nas prévias").toBeGreaterThan(pisoDoBloco(100, PAGES, TODAS));
+    // Com a lista inteira, "mais de 100"; em blocos (lote 129), as páginas-âncora (`blocos.ts`).
+    for (const ancora of ancorasNoBloco(["button.html", "checkbox.html", "input.html", "tabs.html"], PAGES))
+      expect(paradas.get(ancora) ?? 0, `nenhuma peça focada em ${ancora} — o Tab não entrou nas prévias`).toBeGreaterThan(0);
     expect([...comBorda], `peças focadas com borda visível (sem linha, ADR-0072):\n${[...comBorda].join("\n")}`).toEqual([]);
     expect([...falhas], `peças focadas com duas linhas (borda e anel separados):\n${[...falhas].join("\n")}`).toEqual([]);
   });

@@ -24,6 +24,13 @@ export function emBlocos<T>(lista: readonly T[], n: number = BLOCOS): T[][] {
   return blocos;
 }
 
+/** As páginas-âncora que caíram neste bloco. A guarda do seletor que deixou de casar ("nada foi medido") se faz nelas:
+ *  uma página que sempre tem o que medir (o `Button` tem foco, a `Checkbox` tem estado) tem de medir alguma coisa no
+ *  bloco em que cair. O piso proporcional não serve para o foco e o estado: eles moram em poucas páginas, e um bloco
+ *  pode, de verdade, ter poucos ou nenhum (medido no lote 129: um bloco com 0 estados, outro com 8 focos contra um piso
+ *  de 8). Se o seletor quebrar, todas as âncoras medem zero, e todo bloco que tem âncora reprova. */
+export const ancorasNoBloco = (ancoras: readonly string[], bloco: readonly string[]) => ancoras.filter((a) => bloco.includes(a));
+
 /** O piso de uma guarda de contagem ("poucas peças medidas") num bloco: a fração do piso da lista inteira que cabe
  *  ao bloco. A guarda existe para pegar o seletor que deixou de casar — aí todo bloco mede zero e todo bloco reprova. */
 export const pisoDoBloco = (pisoDaLista: number, bloco: readonly unknown[], lista: readonly unknown[]) =>
