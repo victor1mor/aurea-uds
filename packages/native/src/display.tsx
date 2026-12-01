@@ -415,9 +415,37 @@ export interface AvatarProps {
   /** O que aparece sem imagem, ou quando ela falha. Iniciais, em geral. */
   fallback?: React.ReactNode;
   size?: AureaAvatarSize;
+  /**
+   * A cor da letra de reserva: o que ela significa. Os MESMOS seis nomes da web (o lote 128,
+   * 01/12/2026, a paridade): a letra no par de letra do estado (`-400`; na marca, o destaque).
+   * O ícone que o app passa no `fallback` leva a cor dele — no nativo a cor não se herda.
+   */
+  tone?: AureaAvatarTone;
+  /** `soft`: o fundo clarinho do tom (o `-bg` do estado; na marca, o amarelo a 14%), como na web. */
+  emphasis?: "default" | "soft";
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
+
+/** O tom do avatar — os mesmos nomes da web (`identity-client.tsx`). */
+export type AureaAvatarTone = "neutral" | "brand" | "danger" | "success" | "warning" | "info";
+const TOM_DO_AVATAR: Record<Exclude<AureaAvatarTone, "neutral">, TomDeCor> = {
+  brand: "primary", danger: "danger", success: "success", warning: "warning", info: "info",
+};
+
+/**
+ * O fundo e a letra do avatar com tom, a conta do `.avatar-tone-*` da web (`aurea.css`): o neutro
+ * fica como sempre; com tom, a letra no acento do tom e o fundo no `--surface-3` (`surface3`: na Ember escura ele não é o `secondary`);
+ * no `soft`, o fundo suave do tom — o `-bg` dos quatro estados, e a marca a 14% (a marca não tem
+ * `-bg`). O neutro `soft` fica no fundo do neutro: na web a regra do neutro vem depois e vence.
+ */
+const peleDoAvatar = (t: AureaTokens, tone: AureaAvatarTone, soft: boolean):
+  {fundo?: string; letra?: string} => {
+  if (tone === "neutral") return {};
+  const tom = TOM_DO_AVATAR[tone];
+  const fundo = soft ? fundoDoTom(t, tom) ?? comOpacidade(t.color.primary, 0.14) : t.color.surface3;
+  return {fundo, letra: acentoDoTom(t, tom)};
+};
 
 /**
  * O retrato redondo.
@@ -426,7 +454,7 @@ export interface AvatarProps {
  * falhar em carregar, o componente troca para o conteúdo alternativo — e volta a tentar quando a
  * `source` muda. Sem isso, uma URL quebrada deixa um buraco cinza permanente na lista.
  */
-export function Avatar({source, alt, fallback, size = "md", style, testID}: AvatarProps) {
+export function Avatar({source, alt, fallback, size = "md", tone = "neutral", emphasis = "default", style, testID}: AvatarProps) {
   const t = useAureaTokens();
   const s = folha(t);
   const [falhou, setFalhou] = React.useState(false);
@@ -435,6 +463,7 @@ export function Avatar({source, alt, fallback, size = "md", style, testID}: Avat
 
   const lado = LADO_DO_AVATAR(t, size);
   const fonte = typeof source === "string" ? {uri: source} : source;
+  const pele = peleDoAvatar(t, tone, emphasis === "soft");
 
   return (
     <View
@@ -442,14 +471,14 @@ export function Avatar({source, alt, fallback, size = "md", style, testID}: Avat
       accessible={!!alt}
       accessibilityRole={alt ? "image" : undefined}
       accessibilityLabel={alt || undefined}
-      style={[s.avatar, {width: lado, height: lado}, style]}>
+      style={[s.avatar, {width: lado, height: lado}, pele.fundo ? {backgroundColor: pele.fundo} : null, style]}>
       {fonte && !falhou
         ? <Image source={fonte} style={s.imagem} onError={() => setFalhou(true)} />
         : typeof fallback === "string"
           // As iniciais da referência: 12 · 14 · 16 em peso médio (eram 14 ou 16, em negrito), com
           // as linhas de 16 · 20 · 24 — a mesma escada da letra do selo, e pela mesma razão: o token
           // direto, porque o `size` do `Text` sobe um degrau no telefone (ADR-0050) e a referência não.
-          ? <Text weight={500} style={LETRA_DO_SELO(t, size)}>{fallback}</Text>
+          ? <Text weight={500} style={[LETRA_DO_SELO(t, size), pele.letra ? {color: pele.letra} : null]}>{fallback}</Text>
           : fallback}
     </View>
   );

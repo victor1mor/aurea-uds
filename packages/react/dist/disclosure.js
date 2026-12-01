@@ -14,17 +14,38 @@ import { Icon } from "./system.js";
 // Cada item é um cartão (canto 22) em pé, fechado com 104 de largura; o aberto toma o resto da linha. Um aberto de cada vez,
 // e o aberto não fecha pelo clique (sempre há um à vista). Num contêiner estreito (até 47.5rem) vira o de pé. A altura é
 // a do pai. Sem `horizontal`, o acordeão de sempre.
-export function Accordion({ items, variant = "default", multiple = false, defaultValue, indicator = "chevron", size = "md", orientation = "vertical", className }) {
+// CONTROLADO (o lote 128, 01/12/2026, a paridade com o nativo — `exibicao.tsx`): `value` e `onValueChange`, os mesmos nomes
+// e a mesma conta. Com `value`, quem abre e fecha é quem usa: o clique não mexe no `<details>` (`preventDefault`) e só avisa
+// a lista nova; o `open` sai do `value`. Sem `value`, o `<details>` continua dono do estado (abre sem JavaScript), e o
+// `onValueChange`, se vier, ouve a lista nova a cada clique, como no nativo.
+export function Accordion({ items, variant = "default", multiple = false, defaultValue, value, onValueChange, indicator = "chevron", size = "md", orientation = "vertical", className }) {
     const grupo = React.useId();
     const deLado = orientation === "horizontal";
+    const controlado = value !== undefined;
     // DE LADO, SEMPRE HÁ UM À VISTA também na abertura (06/11/2026, a D4 da auditoria externa — decisão do Victor, "Abrir o
     // primeiro"): sem `defaultValue`, o horizontal nascia com tudo fechado, só as tiras em pé e nenhuma área de conteúdo. Agora
     // nasce com o primeiro item que não está desligado. A referência não tem o horizontal; o de pé continua como o dela,
     // fechado.
-    const abertos = defaultValue ?? (deLado ? [items.find(i => !i.disabled)?.id].filter(Boolean) : undefined);
+    const abertos = controlado ? value : defaultValue ?? (deLado ? [items.find(i => !i.disabled)?.id].filter(Boolean) : undefined);
+    // A lista nova, a mesma conta do nativo: vários → tira ou põe; um só → só ele ou nenhum. Sem `value`, os abertos de agora
+    // se leem nos `<details>` (o estado é deles).
+    const alternar = (e, id) => {
+        const item = e.currentTarget.parentElement;
+        if (deLado && item.open) {
+            e.preventDefault();
+            return;
+        }
+        if (!controlado && !onValueChange)
+            return;
+        const agora = controlado ? value : items.filter((_, n) => item.parentElement?.children[n]?.open).map(i => i.id);
+        const aberto = agora.includes(id);
+        const novo = multiple && !deLado ? (aberto ? agora.filter(x => x !== id) : [...agora, id]) : (aberto ? [] : [id]);
+        if (controlado)
+            e.preventDefault();
+        onValueChange?.(novo);
+    };
     const lista = _jsx("div", { className: cx("accordion", variant === "surface" && "accordion-surface", indicator === "plus" && "accordion-plus", size === "lg" && "accordion-lg", deLado && "accordion-horizontal", !deLado && className), children: items.map(i => _jsxs("details", { className: "accordion-item", name: multiple && !deLado ? undefined : grupo, open: abertos?.includes(i.id) || undefined, children: [_jsxs("summary", { "aria-disabled": i.disabled || undefined, tabIndex: i.disabled ? -1 : undefined, onClick: i.disabled ? (e) => e.preventDefault()
-                        : deLado ? (e) => { if (e.currentTarget.parentElement.open)
-                            e.preventDefault(); } : undefined, children: [_jsx("span", { className: "accordion-title", children: i.title }), _jsx("span", { className: "accordion-chevron", "aria-hidden": "true" })] }), _jsx("div", { className: "accordion-content", children: i.content })] }, i.id)) });
+                        : deLado || controlado || onValueChange ? (e) => alternar(e, i.id) : undefined, children: [_jsx("span", { className: "accordion-title", children: i.title }), _jsx("span", { className: "accordion-chevron", "aria-hidden": "true" })] }), _jsx("div", { className: "accordion-content", children: i.content })] }, i.id)) });
     return deLado ? _jsx("div", { className: cx("accordion-horizontal-frame", className), children: lista }) : lista;
 }
 // COLLAPSIBLE — uma seção que abre e fecha, com o estado do lado de quem usa.

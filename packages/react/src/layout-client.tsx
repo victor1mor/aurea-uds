@@ -318,9 +318,19 @@ AppShell.SidebarToggle=AppShellSidebarToggle;
 // dos primitivos (ADR-0051) — um vocabulário só de espaçamento na casa. Padrão `none`: a linha não
 // tinha folga nenhuma, e continua sem. Na vertical a folga vai para os lados, não para cima e baixo.
 export type SeparatorSpacing="none"|"tight"|"normal"|"loose";
-export function Separator({orientation,spacing="none",className,...props}:HTMLAttributes<HTMLHRElement>&RefAttributes<HTMLHRElement>&{orientation?:Responsive<Orientation>;spacing?:SeparatorSpacing}){
+// `label` (o lote 128, 01/12/2026, a paridade com o nativo — `layout.tsx`): um texto NO MEIO da linha, "ou entre com", numa
+// tela de entrar. A mesma peça do nativo: duas linhas e o texto pequeno esmaecido entre elas, com o vão de `--space-3`; com
+// `label`, sempre deitada. Não é um `<hr>` (ele não tem filho): é uma caixa com as duas linhas escondidas do leitor de tela,
+// que lê só o texto — como no nativo, onde a linha é calada e o texto é texto.
+export function Separator({orientation,spacing="none",label,className,...props}:HTMLAttributes<HTMLHRElement>&RefAttributes<HTMLHRElement>&{orientation?:Responsive<Orientation>;spacing?:SeparatorSpacing;
+  /** Um texto no meio da linha ("ou entre com"). Com ele, a linha é sempre deitada. */
+  label?:ReactNode}){
 const ancora=useRef<HTMLHRElement|null>(null);
 const resolvida=useResponsiveValue(orientation,"horizontal",ancora);
+if(label!=null)return <div className={cx("separator-labeled",spacing!=="none"&&`separator-space-${spacing}`,className)}
+  {...(props as HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>)}>
+  <span className="separator-labeled-line" aria-hidden="true"/><span className="separator-labeled-text">{label}</span><span className="separator-labeled-line" aria-hidden="true"/>
+</div>;
 // O elenco existe porque o tipo do motor descreve os manipuladores sobre `HTMLDivElement` — ele
 // não sabe que o `render` troca o elemento. O tipo PÚBLICO desta função é o certo: quem passar um
 // `ref` recebe o <hr> que está de fato no DOM.

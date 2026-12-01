@@ -44,6 +44,18 @@ The vertical rule stretches to the tallest sibling. Useful between counts, autho
 </Cluster>
 ```
 
+### With a label
+
+A text in the middle of the line — "or continue with" on a sign-in screen. The two halves stretch, and the screen reader reads only the text. With a label the line is always horizontal. The same prop as the native package.
+
+```tsx
+<Stack>
+  <Button>Sign in</Button>
+  <Separator label="or continue with" />
+  <Button appearance="outline">Email link</Button>
+</Stack>
+```
+
 ### Spacing
 
 The space on both sides of the line, in the three steps of the layout gap. none, the default, leaves the spacing to the parent; on a vertical separator the space goes to the sides.
@@ -67,3 +79,4 @@ The space on both sides of the line, in the three steps of the layout gap. none,
 | `orientation` | `Responsive<'horizontal' \| 'vertical'>` | horizontal | Horizontal is a full-width hairline; vertical is a 1px column that stretches to the tallest sibling, with a floor so it cannot measure zero inside a flex row. BEHAVIOURAL and not visual: the resolved value goes to the engine, which publishes data-orientation and, in the vertical case, aria-orientation — the horizontal one is role="separator"'s implicit default and announcing it would be noise. This is why the component is client-side: an attribute cannot come from a CSS class. |
 | `className` | `string` | — | Merged onto the separator element. |
 | `spacing` | `"none" \| "tight" \| "normal" \| "loose"` | "none" | The space on both sides of the line, in the same three steps as the layout primitives' gap. On a vertical separator the space goes to the sides. |
+| `label` | `ReactNode` | — | A text in the middle of the line ("or continue with"). The two halves stretch and stay silent; the screen reader reads only the text. With a label the line is always horizontal. The same prop as the native package. |

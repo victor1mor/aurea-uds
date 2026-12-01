@@ -269,6 +269,22 @@ export function Status({ variant, state, children, style, ...rest }) {
  * da casa (a tela vazia, a miniatura do `PhotoInput`).
  */
 const LADO_DO_AVATAR = (t, size) => size === "sm" ? t.size.space10 : size === "lg" ? t.size.space16 : t.size.space12;
+const TOM_DO_AVATAR = {
+    brand: "primary", danger: "danger", success: "success", warning: "warning", info: "info",
+};
+/**
+ * O fundo e a letra do avatar com tom, a conta do `.avatar-tone-*` da web (`aurea.css`): o neutro
+ * fica como sempre; com tom, a letra no acento do tom e o fundo no `--surface-3` (`surface3`: na Ember escura ele não é o `secondary`);
+ * no `soft`, o fundo suave do tom — o `-bg` dos quatro estados, e a marca a 14% (a marca não tem
+ * `-bg`). O neutro `soft` fica no fundo do neutro: na web a regra do neutro vem depois e vence.
+ */
+const peleDoAvatar = (t, tone, soft) => {
+    if (tone === "neutral")
+        return {};
+    const tom = TOM_DO_AVATAR[tone];
+    const fundo = soft ? fundoDoTom(t, tom) ?? comOpacidade(t.color.primary, 0.14) : t.color.surface3;
+    return { fundo, letra: acentoDoTom(t, tom) };
+};
 /**
  * O retrato redondo.
  *
@@ -276,7 +292,7 @@ const LADO_DO_AVATAR = (t, size) => size === "sm" ? t.size.space10 : size === "l
  * falhar em carregar, o componente troca para o conteúdo alternativo — e volta a tentar quando a
  * `source` muda. Sem isso, uma URL quebrada deixa um buraco cinza permanente na lista.
  */
-export function Avatar({ source, alt, fallback, size = "md", style, testID }) {
+export function Avatar({ source, alt, fallback, size = "md", tone = "neutral", emphasis = "default", style, testID }) {
     const t = useAureaTokens();
     const s = folha(t);
     const [falhou, setFalhou] = React.useState(false);
@@ -284,13 +300,14 @@ export function Avatar({ source, alt, fallback, size = "md", style, testID }) {
     React.useEffect(() => { setFalhou(false); }, [source]);
     const lado = LADO_DO_AVATAR(t, size);
     const fonte = typeof source === "string" ? { uri: source } : source;
-    return (_jsx(View, { testID: testID, accessible: !!alt, accessibilityRole: alt ? "image" : undefined, accessibilityLabel: alt || undefined, style: [s.avatar, { width: lado, height: lado }, style], children: fonte && !falhou
+    const pele = peleDoAvatar(t, tone, emphasis === "soft");
+    return (_jsx(View, { testID: testID, accessible: !!alt, accessibilityRole: alt ? "image" : undefined, accessibilityLabel: alt || undefined, style: [s.avatar, { width: lado, height: lado }, pele.fundo ? { backgroundColor: pele.fundo } : null, style], children: fonte && !falhou
             ? _jsx(Image, { source: fonte, style: s.imagem, onError: () => setFalhou(true) })
             : typeof fallback === "string"
                 // As iniciais da referência: 12 · 14 · 16 em peso médio (eram 14 ou 16, em negrito), com
                 // as linhas de 16 · 20 · 24 — a mesma escada da letra do selo, e pela mesma razão: o token
                 // direto, porque o `size` do `Text` sobe um degrau no telefone (ADR-0050) e a referência não.
-                ? _jsx(Text, { weight: 500, style: LETRA_DO_SELO(t, size), children: fallback })
+                ? _jsx(Text, { weight: 500, style: [LETRA_DO_SELO(t, size), pele.letra ? { color: pele.letra } : null], children: fallback })
                 : fallback }));
 }
 const TOM_DA_DIRECAO = { up: "success", down: "danger", flat: "neutral" };

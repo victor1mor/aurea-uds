@@ -27,6 +27,8 @@ import {Accordion} from "@aurea-uds/react";
 
 - indicator="plus" and size="lg" make the FAQ row: a plus that turns into ×, 60 tall.
 
+- value and onValueChange put the open items in your state, with the same names as the native package.
+
 ## Examples
 
 ### Surface
@@ -43,6 +45,16 @@ multiple keeps each item independent.
 
 ```tsx
 <Accordion multiple defaultValue={["ship", "native"]} items={items} />
+```
+
+### Controlled
+
+value and onValueChange put the open items in your state. A click does not open or close by itself: it calls onValueChange with the new list, and the accordion follows value. The same props as the native package.
+
+```tsx
+const [open, setOpen] = useState(["theme"]);
+
+<Accordion multiple items={items} value={open} onValueChange={setOpen} />
 ```
 
 ### Plus, large
@@ -71,6 +83,8 @@ orientation="horizontal" stands the items side by side, each a card; a closed on
 | `variant` | `default \| surface` | default | surface puts the items in a card, with the line at 94% and the neutral hover. |
 | `multiple` | `boolean` | false | Lets several items stay open. Without it, opening one closes the other, as in the reference. |
 | `defaultValue` | `string[]` | — | The ids of the items that start open. Without it, the vertical accordion starts all closed; the horizontal one opens its first enabled item, so there is always one in view. |
+| `value` | `string[]` | — | The open items, owned by you (the id of each). With it, a click does not open or close by itself: it calls onValueChange with the new list, and the accordion follows value. The same prop as the native package. |
+| `onValueChange` | `(value: string[]) => void` | — | Called with the new list of open ids on every click — with or without value. |
 | `indicator` | `chevron \| plus` | chevron | How opening is drawn: the arrow at the end, or a plus in a circle that turns 45° into a yellow × when the item opens (the FAQ of this site). |
 | `size` | `md \| lg` | md | lg is the 60-tall row with body-size (16) text, 22 from the edge, for questions that stand alone. |
 | `orientation` | `"vertical" \| "horizontal"` | "vertical" | horizontal is the accordion on its side: the items stand side by side, 12 apart, each a card (radius 22); a closed one is 104 wide and the open one takes the rest of the row. One open at a time, and the open one does not close on click. The height is the parent's. Under a 47.5rem container it becomes the upright accordion. |

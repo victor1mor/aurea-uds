@@ -512,6 +512,38 @@ como deveria funcionar"*.
 
 ---
 
+## [0.93.0] — 2026-12-01
+
+**O lote 128: web e nativo iguais, a parte 2** (a regra do Victor de 24/11/2026, as linhas "As variações da 0.54.0 só na
+web" e "O que o nativo tem e a web não" do STATUS: o que só um alvo tem vai ao outro, com o nome do nativo, antes da 1.0).
+Três peças, aprovadas pelo Victor na bancada funcional, hoje × proposta × o outro alvo, na Gold e na Ember, nos dois temas
+(01/12/2026: *"Pode, aprovo as três"*). O resto do inventário fica para os próximos lotes.
+
+### Acrescentado
+
+- **`Avatar` do nativo: `tone` e `emphasis="soft"`**, os da web (desde a 0.33.0), com os mesmos seis nomes (`neutral`,
+  `brand`, `info`, `success`, `warning`, `danger`). O tom pinta as iniciais (o par `-400` do estado; na marca, o destaque);
+  com tom, o fundo é o `surface3` (o `--surface-3` da web); o `soft` dá o fundo clarinho do tom (o `-bg` do estado; a marca a
+  14%). O neutro não muda. O ícone que o app passa no `fallback` leva a cor que o app der — no nativo a cor não se herda.
+  Medido no site contra a web: as mesmas cores nos cinco tons e nas duas ênfases, nas duas marcas e nos dois temas. Tipo
+  novo: `AureaAvatarTone`.
+- **`Accordion` da web: `value` e `onValueChange`**, os do nativo. Com `value`, quem abre e fecha é o app: o clique (ou o
+  Enter) não mexe no item, só chama `onValueChange` com a lista nova, e o acordeão segue o `value`. Sem `value`, o
+  `<details>` continua dono do estado (abre sem JavaScript), e o `onValueChange`, se vier, ouve a lista nova a cada clique,
+  como no nativo. O item desligado não avisa; o de lado continua sem fechar o aberto.
+- **`Separator` da web: `label`**, o do nativo — um texto no meio da linha ("ou entre com"). As duas metades esticam e ficam
+  caladas para o leitor de tela, que lê só o texto; com `label`, a linha é sempre deitada. A mesma cor de texto, a mesma
+  linha e o mesmo vão (`--space-3`) do nativo; o texto é o `--text-sm` (14 — o nativo usa 16, a regra da ADR-0050). No alto
+  contraste do Windows a linha fica na cor do texto.
+
+### Provas
+
+- `tests/unit/native-lote128-avatar.test.tsx` (as cores do `Avatar` do nativo, na Gold e na Ember, nos dois temas) e
+  `tests/unit/lote128-paridade-web.test.tsx` (o `Accordion` controlado e sem `value`, o `Separator` com `label` e o CSS
+  dele). Com o código de antes, 18 dos 25 reprovam.
+- Os exemplos novos no site: "Tones" e "Emphasis" no `Avatar` do nativo, "Controlled" no `Accordion` e "With a label" no
+  `Separator` da web.
+
 ## [0.92.0] — 2026-12-01
 
 **O lote 127: os três defeitos de CSS que ficaram da separação de 24/11/2026** (o item "Os 28 defeitos de CSS", *"Sim,

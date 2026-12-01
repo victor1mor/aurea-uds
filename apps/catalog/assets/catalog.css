@@ -2614,6 +2614,12 @@ img,svg { display:block; }
 .separator-vertical.separator-space-tight { margin-block:0; margin-inline:var(--space-2); }
 .separator-vertical.separator-space-normal { margin-block:0; margin-inline:var(--space-4); }
 .separator-vertical.separator-space-loose { margin-block:0; margin-inline:var(--space-6); }
+/* O separador com texto no meio (`Separator label`, o lote 128, 01/12/2026 — a peça do nativo, `layout.tsx`): as duas linhas
+   (o mesmo fio do `.separator`) e o texto pequeno esmaecido entre elas, a `--space-3` de cada uma. Sempre deitado. */
+.separator-labeled { display:flex; align-items:center; gap:var(--space-3); inline-size:100%; color:var(--muted-foreground); font-size:var(--text-sm); line-height:var(--leading-normal); }
+.separator-labeled-line { flex:1; block-size:var(--border-width); background:var(--border); }
+.separator-labeled-text { flex:0 1 auto; min-inline-size:0; text-align:center; }
+@media (forced-colors:active) { .separator-labeled-line { forced-color-adjust:none; background:CanvasText; } }
 /* Grid: o terceiro primitivo de layout, com o mesmo gap do .stack. A pele nasceu na Fase 11
    (achado A13): o componente existia desde sempre e saía `display:block` — empilhava. Ninguém
    via porque o chrome do catálogo REDEFINIA .grid, então ele parecia pronto na nossa

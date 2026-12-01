@@ -6,7 +6,7 @@
     "modulos": 37,
     "componentes": 94,
     "hooks": 22,
-    "aliasesLiterais": 70,
+    "aliasesLiterais": 71,
     "propsDistintas": 226
   },
   "aliases": {
@@ -170,6 +170,18 @@
         "sm",
         "md",
         "lg"
+      ]
+    },
+    "AureaAvatarTone": {
+      "module": "display",
+      "raw": "\"neutral\" | \"brand\" | \"danger\" | \"success\" | \"warning\" | \"info\"",
+      "union": [
+        "neutral",
+        "brand",
+        "danger",
+        "success",
+        "warning",
+        "info"
       ]
     },
     "AureaKPIDirection": {
@@ -3437,6 +3449,28 @@
                 "sm",
                 "md",
                 "lg"
+              ]
+            },
+            {
+              "name": "tone",
+              "optional": true,
+              "type": "AureaAvatarTone",
+              "values": [
+                "neutral",
+                "brand",
+                "danger",
+                "success",
+                "warning",
+                "info"
+              ]
+            },
+            {
+              "name": "emphasis",
+              "optional": true,
+              "type": "\"default\" | \"soft\"",
+              "values": [
+                "default",
+                "soft"
               ]
             },
             {

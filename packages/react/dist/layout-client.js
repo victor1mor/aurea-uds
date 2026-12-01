@@ -251,9 +251,15 @@ export function AppShell({ brand, navigation, navItems, currentNavId, navLabel, 
                     : _jsx("main", { id: SHELL_MAIN_ID, tabIndex: -1, className: cx("content", contentVariant === "plain" && "content-plain"), children: children }), aside != null && _jsx(Sidebar, { placement: "right", variant: asideVariant ?? sidebarVariant, className: "app-shell-aside", "aria-label": asideLabel ?? s.tocLabel, ...(docs ? { id: SHELL_TOC_ID, popover: "auto", onToggle: focoDaGaveta } : {}), children: aside })] }) });
 }
 AppShell.SidebarToggle = AppShellSidebarToggle;
-export function Separator({ orientation, spacing = "none", className, ...props }) {
+// `label` (o lote 128, 01/12/2026, a paridade com o nativo — `layout.tsx`): um texto NO MEIO da linha, "ou entre com", numa
+// tela de entrar. A mesma peça do nativo: duas linhas e o texto pequeno esmaecido entre elas, com o vão de `--space-3`; com
+// `label`, sempre deitada. Não é um `<hr>` (ele não tem filho): é uma caixa com as duas linhas escondidas do leitor de tela,
+// que lê só o texto — como no nativo, onde a linha é calada e o texto é texto.
+export function Separator({ orientation, spacing = "none", label, className, ...props }) {
     const ancora = useRef(null);
     const resolvida = useResponsiveValue(orientation, "horizontal", ancora);
+    if (label != null)
+        return _jsxs("div", { className: cx("separator-labeled", spacing !== "none" && `separator-space-${spacing}`, className), ...props, children: [_jsx("span", { className: "separator-labeled-line", "aria-hidden": "true" }), _jsx("span", { className: "separator-labeled-text", children: label }), _jsx("span", { className: "separator-labeled-line", "aria-hidden": "true" })] });
     // O elenco existe porque o tipo do motor descreve os manipuladores sobre `HTMLDivElement` — ele
     // não sabe que o `render` troca o elemento. O tipo PÚBLICO desta função é o certo: quem passar um
     // `ref` recebe o <hr> que está de fato no DOM.
