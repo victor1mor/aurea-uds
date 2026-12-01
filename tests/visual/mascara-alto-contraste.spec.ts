@@ -87,8 +87,10 @@ test("os glifos por máscara são todos conhecidos: máscara nova entra nesta li
   // contraste os algarismos continuam o texto do sistema.
   // O código recolhido pelo `CodeBlock maxLines` (o lote 125, 0.90.0) usa o mesmo degradê da caixa empilhada, e também sai
   // no alto contraste (a regra de `forced-colors` logo abaixo da dele).
+  // O recorte do grupo de avatares (o lote 127, 0.92.0) é degradê de transparência que corta a foto de baixo, não desenho:
+  // no alto contraste a foto continua a foto.
   const NAO_GLIFO = [".demo.demo-stacked[data-collapsed] > .demo-code .code-block-wrap", ".roll-number-reel",
-    ".code-block-fold > .code-block.code-block-collapsed"];
+    ".code-block-fold > .code-block.code-block-collapsed", ".avatar-group .avatar:not(:last-child)"];
   const desconhecidos = comMascara.filter((s) => !NAO_GLIFO.includes(s) && !Object.keys(GLIFOS).some((g) => s.endsWith(g)));
   expect(desconhecidos).toEqual([]);
   for (const g of Object.keys(GLIFOS)) expect(comMascara.some((s) => s.endsWith(g)), g).toBe(true);
