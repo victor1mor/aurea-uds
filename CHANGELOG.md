@@ -17,6 +17,17 @@ em inglês e ficam como estão: são registro.
 
 ## [Unreleased]
 
+### O registro da 0.88.0, da 0.89.0, da 0.90.0 e da 0.91.0 (01/12/2026)
+
+- **As quatro publicadas, cada uma sozinha, pela publicação em etapa** (Brasília, medido no npm): a 0.88.0 em 30/11/2026,
+  entre 07:43 e 07:44, da junção do pedido #182 (`c974e086`); a 0.89.0 em 30/11, entre 17:33 e 17:34, do #183
+  (`e7efaa02`); a 0.90.0 em 01/12, entre 04:58 e 04:59, do #184 (`5fbbf38b`); a 0.91.0 em 01/12, entre 05:54 e 05:55, do
+  #185 (`1e010bf0`). O `released-surface.json` regravado do commit da 0.91.0: nenhum nome novo (162 componentes, como na
+  0.87.0) e três frases novas na web (`holdToConfirm`, da 0.89.0; `codeBlockLineAdded` e `codeBlockLineRemoved`, da
+  0.90.0); nenhuma no nativo. O CHANGELOG (as quatro seções marcadas como publicadas) e o CLAUDE.md (as quatro linhas da
+  tabela "O que já saiu" e os itens 87 a 90 do "O próximo passo"); as releases `v0.88.0` a `v0.91.0` no GitHub já existiam.
+- Não muda nenhum pacote publicado.
+
 ### O registro da 0.87.0 (29/11/2026)
 
 - **A 0.87.0 publicada em 29/11/2026, entre 12:42 e 12:43** (Brasília, medido no npm), pela publicação em etapa, da
@@ -501,7 +512,52 @@ como deveria funcionar"*.
 
 ---
 
+## [0.92.0] — 2026-12-01
+
+**O lote 127: os três defeitos de CSS que ficaram da separação de 24/11/2026** (o item "Os 28 defeitos de CSS", *"Sim,
+antes da 1.0"*), depois do lote 120b. Aprovado pelo Victor na bancada funcional (01/12/2026): hoje e a proposta lado a
+lado, as peças de verdade dos dois lados, na Gold e na Ember, nos dois temas.
+
+### Consertado
+
+- **D19 — o tema dentro do tema.** As regras de tema levavam uma guarda que via só dois níveis: num escuro → claro →
+  escuro, o de dentro pegava a regra do claro, e o campo dentro de um cartão saía com a cor do cartão (sumia nele). E o
+  `Card variant="contrast"`, que É o tema escuro, pegava a regra do claro da página: o campo dentro dele também sumia,
+  numa página clara comum. A guarda nova olha o tema mais perto — o do próprio elemento ou o do ancestral —, até quatro
+  temas um dentro do outro, nas 51 regras de tema do core; a cópia para a página sem tema (o D16) também não alcança mais
+  o elemento que tem tema próprio. O claro → escuro → claro, que já estava certo, não muda. A Ember não muda: ela fica
+  fora da regra do campo branco (ADR-0083). No nativo o defeito não existe: o tema vem do provedor mais perto, e o campo
+  do cartão de contraste já era o do escuro.
+- **As fotos sobrepostas do `AvatarGroup`.** Desde o "sem linha" ([ADR-0072](decisions/0072-sem-linha.md)) a borda entre
+  os avatares é transparente, e fotos da mesma cor (ou as letras, todas no mesmo cinza) viravam um bloco só. Cada avatar
+  que tem outro por cima ganha um recorte transparente de 2 em volta dele, por máscara — o padrão da referência —, que
+  separa em qualquer fundo sem pintar linha; também na escrita da direita para a esquerda. O tamanho e a sobreposição não
+  mudam. Só web: o `AvatarGroup` não existe no nativo.
+- **D13 — os números escritos à mão que têm token do mesmo valor** passam a ser o token, no core: 104 trocas (os
+  espaços de 2 a 20 viram `--space-*`, a borda e a linha de 1 viram `--border-width`, o raio de 999 vira
+  `--radius-control` e o de 6, `--radius-xs`), e o espaço do botão na camada responsiva. **Nada muda na tela** — provado
+  com a foto de cada uma das 652 páginas do site, de hoje e nova, na Gold escura e na Ember clara. Os números sem token do
+  mesmo valor (7, 9, 10, 14, as larguras do menu e da janelinha, o desfoque do véu) continuam: criar escala nova é decisão
+  à parte. Com a letra do navegador maior que o padrão, os espaços trocados acompanham a letra, como os outros tokens.
+
+### Provas
+
+- `tests/unit/tema-na-secao.test.tsx` (toda regra de tema, clara e escura, termina com a guarda nova, e a de dois níveis
+  não sobrou) e `tests/unit/tema-do-sistema.test.tsx` (a cópia para a página sem tema não alcança quem tem tema; a guarda
+  de antes reprova a montagem) — com o CSS de antes, reprovam.
+- `tests/visual/tema-dentro-de-tema.spec.ts` (no navegador: o campo no escuro → claro → escuro e no cartão de contraste,
+  na página clara, na de três níveis e na sem tema; o claro → escuro → claro de antes; e o fundo da página aparecendo entre
+  duas fotos da mesma cor, nos dois temas e nas duas direções) — com a folha da 0.91.0, seis de sete reprovam (a sétima
+  guarda o que já estava certo).
+- A catraca dos números crus (`scripts/raw-px-baseline.json`) desce com o D13: de 64 para 30 no core, e o raio cru de 3 para 0.
+- Quatro provas antigas liam o texto da guarda de dois níveis (a moldura de celular, o cartão e a lateral de contraste) ou a
+  lista dos degradês do core (o recorte do grupo de avatares é máscara radial); passaram a ler a guarda nova e a lista com
+  ele, sem mudar o que conferem.
+
 ## [0.91.0] — 2026-11-30
+
+✅ **Publicada em 01/12/2026, entre 05:54 e 05:55 (Brasília, medido no npm: `native`, `react` e `contracts` às 05:54, depois `core`, `icons`, `fonts` e `tokens` às 05:55), pela publicação em etapa, da junção do
+pedido #185** (`1e010bf0`).
 
 **O lote 126: a borda que soma 1, no campo e no menu, na web e no nativo** (a linha "Lacunas do nativo" do STATUS, a
 borda +1, *"Sim, antes da 1.0"*, 24/11/2026). Aprovado pelo Victor na bancada funcional (30/11/2026: *"Pode"*), hoje e a
@@ -536,6 +592,9 @@ proposta com o site de verdade dos dois lados, a beirada de cada peça ampliada,
 - Os testes que guardavam a medida antiga passam a medir o recheio mais a borda.
 
 ## [0.90.0] — 2026-11-30
+
+✅ **Publicada em 01/12/2026, entre 04:58 e 04:59 (Brasília, medido no npm: `native` e `react` às 04:58, depois `contracts`, `fonts`, `core`, `tokens` e `icons` às 04:59), pela publicação em etapa, da junção do
+pedido #184** (`5fbbf38b`).
 
 **O lote 125: as três variações do `CodeBlock`** que a maioria das referências tem e a Aurea não tinha (a AUD-1, grupo 1,
 27/11/2026: *"aprovo todos"* — entram na fila, cada uma com a sua bancada antes de construir). Aprovadas pelo Victor na bancada
@@ -577,6 +636,9 @@ temas, com a página viva da referência nº 1 ao lado. Os nomes são os da maio
   o botão dentro) — com o CSS da 0.88.0, reprovam as 7; com o tingido de 14%, a da leitura reprova no claro.
 
 ## [0.89.0] — 2026-11-29
+
+✅ **Publicada em 30/11/2026, entre 17:33 e 17:34 (Brasília, medido no npm: `native` e `react` às 17:33, depois `contracts`, `core`, `fonts`, `icons` e `tokens` às 17:34), pela publicação em etapa, da junção do
+pedido #183** (`e7efaa02`).
 
 **O lote 124: a base dos efeitos com vida** (o 1.0-G, a onda 2 — [ADR-0096](decisions/0096-as-molas-e-a-regra-de-movimento-nova.md)).
 Os cinco efeitos que o Victor viu em 23/11/2026 (*"sim, estão perfeitos"*) levados às peças da Aurea, a mola nova no escolhido
@@ -636,6 +698,9 @@ muda a aparência aprovada, então a pergunta vai a ele, com a bancada, e o bril
   por código não via o botão fantasma sem clique). O `s04-s05-movimento.test.tsx` passou a dar ao gancho a mola firme.
 
 ## [0.88.0] — 2026-11-29
+
+✅ **Publicada em 30/11/2026, entre 07:43 e 07:44 (Brasília, medido no npm: `native`, `react` e `contracts` às 07:43, depois `core`, `fonts`, `icons` e `tokens` às 07:44), pela publicação em etapa, da junção do
+pedido #182** (`c974e086`).
 
 **O lote 120b: a segunda parte dos defeitos de CSS da separação de 24/11/2026** (o item "Os 28 defeitos de CSS", *"Sim,
 antes da 1.0"*): o D5 e o D2, que o lote 120 deixou para depois. Aprovado pelo Victor na bancada funcional (29/11/2026), hoje

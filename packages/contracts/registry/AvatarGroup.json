@@ -27,7 +27,8 @@
     "--secondary",
     "--muted-foreground",
     "--text-xs",
-    "--weight-medium"
+    "--weight-medium",
+    "--space-05"
   ],
   "a11y": {
     "role": "group",

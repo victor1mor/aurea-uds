@@ -10,6 +10,7 @@
 // atributo solto e o clique não faz nada), o `Image` não tem moldura, a tipografia não tem
 // `numeric` nem `extrabold`, e o CSS não tem nenhuma das regras abaixo — os testes reprovam.
 import {act, fireEvent, render, waitFor} from "@testing-library/react";
+import {guarda} from "../../scripts/tema-implicito.mjs";
 import {readFileSync} from "node:fs";
 import {afterEach, beforeAll, beforeEach, describe, expect, test, vi} from "vitest";
 import {AureaProvider, Button, CodeBlock, Heading, IconButton, Image, Paragraph, Text, ptBR} from "../../packages/react/src/index";
@@ -270,10 +271,11 @@ describe("GAR-15 · a moldura de celular", () => {
     expect(regra(".image-frame-phone > .image")).toContain("border-radius:calc(var(--radius-sheet) - var(--space-2))");
   });
   test("a captura escura aparece no tema escuro, e a clara volta numa faixa clara dentro dele", () => {
-    const guarda = ':where(:not([data-theme="light"] *),[data-theme="light"] [data-theme="dark"] *)';
+    // A guarda do escuro (a do D19, lote 127: o tema mais perto, até quatro um dentro do outro).
+    const g = guarda("light", "dark");
     expect(regra(".image-theme-dark")).toContain("display:none");
-    expect(regra(`[data-theme="dark"] .image-theme-dark${guarda}`)).toContain("display:block");
-    expect(regra(`[data-theme="dark"] .image-theme-light${guarda}`)).toContain("display:none");
+    expect(regra(`[data-theme="dark"] .image-theme-dark${g}`)).toContain("display:block");
+    expect(regra(`[data-theme="dark"] .image-theme-light${g}`)).toContain("display:none");
   });
 });
 

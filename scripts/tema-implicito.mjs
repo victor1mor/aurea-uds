@@ -13,9 +13,9 @@
 //
 // • O PESO é o mesmo da original: `:where(:root)` não pesa e `:not([data-theme])` pesa um atributo, como
 //   `[data-theme="dark"]`. A cópia entra logo DEPOIS da regra dela, então a ordem das regras também não muda.
-// • A GUARDA de aninhamento da original (`:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *`) vira
-//   `:not([data-theme] *)`: dentro de uma região com tema próprio (uma `Section theme`, um `Card variant="contrast"`),
-//   quem manda é a regra dela, e a cópia não alcança.
+// • A GUARDA de aninhamento da original (a `guarda()`, abaixo) vira `:not([data-theme],[data-theme] *)`: dentro de uma
+//   região com tema próprio (uma `Section theme`, um `Card variant="contrast"`) — e nela mesma —, quem manda é a regra
+//   dela, e a cópia não alcança.
 // • O tema que aparece DEPOIS do primeiro pedaço do seletor (`[data-brand="x"] [data-theme="dark"]`) é um tema
 //   escrito no HTML: fica como está, sem cópia.
 // • "Quando o sistema não diz": `prefers-color-scheme` só responde `light` ou `dark`, e sem preferência o navegador
@@ -26,7 +26,7 @@ const MIDIA = {
   light: "@media not all and (prefers-color-scheme: dark)",
 };
 export const RAIZ_SEM_TEMA = ":where(:root):not([data-theme])";
-const GUARDA_SEM_TEMA = ":where(:not([data-theme] *))";
+const GUARDA_SEM_TEMA = ":where(:not([data-theme],[data-theme] *))";
 
 // Divide no nível de fora (fora de parênteses e de colchetes).
 function dividir(texto, separador) {
@@ -44,9 +44,16 @@ function dividir(texto, separador) {
   return partes;
 }
 
-// A guarda de aninhamento das regras de tema, com qualquer espaço: `:where(:not([data-theme="O"] *),[data-theme="O"]
-// [data-theme="T"] *)`.
-const GUARDA = /:where\(\s*:not\(\s*\[data-theme="(dark|light)"\]\s+\*\s*\)\s*,\s*\[data-theme="(dark|light)"\]\s+\[data-theme="(dark|light)"\]\s+\*\s*\)/g;
+// A guarda de aninhamento das regras de tema (o D19, lote 127, 01/12/2026): o tema mais perto do elemento — ele mesmo ou
+// um ancestral — é o da regra. `O` é o outro tema, `T` o da regra:
+//   :where(:not([O],[O] *),  [O] [T] :not([O],[O] [T] [O] *),  [O] [T] [O] [T] :not([O]))
+// A de antes (`:not([O] *),[O] [T] *`) só via dois níveis: num escuro → claro → escuro, o de dentro pegava a regra do
+// claro; e um elemento que É o outro tema (o `Card variant="contrast"`) pegava a regra do tema de fora.
+export function guarda(outro, tema) {
+  const O = `[data-theme="${outro}"]`, T = `[data-theme="${tema}"]`;
+  return `:where(:not(${O},${O} *),${O} ${T} :not(${O},${O} ${T} ${O} *),${O} ${T} ${O} ${T} :not(${O}))`;
+}
+const GUARDAS = {dark: guarda("light", "dark"), light: guarda("dark", "light")};
 
 // Um membro da lista de seletores → a cópia dele para a raiz sem tema, ou null se ele não for de um tema.
 export function copiaDoMembro(membro) {
@@ -67,12 +74,12 @@ export function copiaDoMembro(membro) {
   if (temas.length > 1) throw new Error(`tema-implicito: dois temas no mesmo pedaço: ${m}`);
   const tema = temas[0][1];
   let resto = m.slice(fim);
-  const guardas = [...resto.matchAll(GUARDA)];
   if (resto.trim() !== "") {
-    if (guardas.length !== 1) throw new Error(`tema-implicito: regra de tema sem a guarda de aninhamento (ou com mais de uma): ${m}`);
-    const [, fora, fora2, dentro] = guardas[0];
-    if (dentro !== tema || fora !== fora2 || fora === tema) throw new Error(`tema-implicito: guarda que não é a do tema ${tema}: ${m}`);
-    resto = resto.replace(GUARDA, GUARDA_SEM_TEMA);
+    const g = GUARDAS[tema], outra = GUARDAS[tema === "dark" ? "light" : "dark"];
+    const vezes = resto.split(g).length - 1;
+    if (resto.includes(outra)) throw new Error(`tema-implicito: guarda que não é a do tema ${tema}: ${m}`);
+    if (vezes !== 1) throw new Error(`tema-implicito: regra de tema sem a guarda de aninhamento (ou com mais de uma): ${m}`);
+    resto = resto.replace(g, GUARDA_SEM_TEMA);
   }
   return {tema, seletor: primeiro.replace(temas[0][0], RAIZ_SEM_TEMA) + resto};
 }
