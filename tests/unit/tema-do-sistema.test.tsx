@@ -12,19 +12,21 @@ import userEvent from "@testing-library/user-event";
 import {readFileSync} from "node:fs";
 import {join} from "node:path";
 import {afterEach, describe, expect, test} from "vitest";
-import {copiaDoMembro, temaImplicito, RAIZ_SEM_TEMA} from "../../scripts/tema-implicito.mjs";
+import {copiaDoMembro, guarda, temaImplicito, RAIZ_SEM_TEMA} from "../../scripts/tema-implicito.mjs";
 import {AureaProvider, useAureaTheme} from "../../packages/react/src/index";
 
-const GUARDA_CLARO = ':where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *)';
+const GUARDA_CLARO = guarda("dark", "light");
+// A cópia não alcança uma região com tema próprio, nem o elemento que É uma (o `Card variant="contrast"`) — o D19.
+const SEM_TEMA = ":where(:not([data-theme],[data-theme] *))";
 
 describe("D16 · a cópia de cada regra de tema", () => {
   test("a regra do escuro ganha a cópia dentro de `prefers-color-scheme: dark`, com a guarda de região", () => {
-    const saida = temaImplicito(`[data-theme="dark"] .x:where(:not([data-theme="light"] *),[data-theme="light"] [data-theme="dark"] *){color:red}`);
-    expect(saida).toContain(`@media (prefers-color-scheme: dark){${RAIZ_SEM_TEMA} .x:where(:not([data-theme] *)){color:red}}`);
+    const saida = temaImplicito(`[data-theme="dark"] .x${guarda("light", "dark")}{color:red}`);
+    expect(saida).toContain(`@media (prefers-color-scheme: dark){${RAIZ_SEM_TEMA} .x${SEM_TEMA}{color:red}}`);
   });
   test("a do claro, no \"não escuro\" — o claro quando o sistema não diz", () => {
     const saida = temaImplicito(`[data-theme="light"] .x${GUARDA_CLARO}{color:blue}`);
-    expect(saida).toContain(`@media not all and (prefers-color-scheme: dark){${RAIZ_SEM_TEMA} .x:where(:not([data-theme] *)){color:blue}}`);
+    expect(saida).toContain(`@media not all and (prefers-color-scheme: dark){${RAIZ_SEM_TEMA} .x${SEM_TEMA}{color:blue}}`);
   });
   test("o bloco do tema e o da marca com tema", () => {
     expect(copiaDoMembro('[data-theme="dark"]')).toEqual({tema: "dark", seletor: RAIZ_SEM_TEMA});
@@ -40,6 +42,10 @@ describe("D16 · a cópia de cada regra de tema", () => {
   });
   test("uma regra de tema sem a guarda de região reprova a montagem (ninguém esquece a guarda)", () => {
     expect(() => temaImplicito(`[data-theme="light"] .x{color:blue}`)).toThrow(/guarda/);
+    // A de dois níveis, de antes do D19, também reprova: ela não vê escuro → claro → escuro.
+    expect(() => temaImplicito(`[data-theme="light"] .x:where(:not([data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] *){color:blue}`)).toThrow(/guarda/);
+    // E a guarda do outro tema numa regra deste.
+    expect(() => temaImplicito(`[data-theme="light"] .x${guarda("light", "dark")}{color:blue}`)).toThrow(/guarda/);
   });
   test("a folha publicada tem as cópias: os dois temas e as doze marcas nos tokens, e as regras do core", () => {
     const tokens = readFileSync(join(process.cwd(), "packages/tokens/dist/aurea.tokens.css"), "utf8");

@@ -10,6 +10,14 @@ Web and native match a little more. Native Avatar gets tone and soft emphasis; w
 
 [Read full release notes →](https://aureauds.dev/release-v0-93-0.md)
 
+## v0.92.0
+
+December 1, 2026
+
+A theme inside a theme now picks the right colours, overlapping avatars stay apart, and hand-written measurements become tokens.
+
+[Read full release notes →](https://aureauds.dev/release-v0-92-0.md)
+
 ## v0.91.0
 
 November 30, 2026

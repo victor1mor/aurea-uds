@@ -359,7 +359,8 @@ test("InputGroup: a moldura é do grupo, e o controle de dentro abre mão da del
   const regra = (sel: string) =>
     [...semComentario.matchAll(new RegExp(`(?:^|[,}])[^{}]*\\${sel}[^{]*\\{([^}]*)\\}`, "gm"))]
       .map((m) => m[1]).join(" ");
-  expect(regra(".input-group"), "o grupo precisa de borda").toMatch(/border:1px solid/);
+  // Desde o lote 127 (D13), a espessura é o token `--border-width` (1), e não o 1 escrito à mão.
+  expect(regra(".input-group"), "o grupo precisa de borda").toMatch(/border:var\(--border-width\) solid/);
   expect(regra(".input-group>.input"), "o campo de dentro precisa perder a borda").toMatch(/border:0/);
 });
 

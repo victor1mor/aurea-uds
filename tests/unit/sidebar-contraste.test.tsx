@@ -9,6 +9,7 @@
 // Provado contra o defeito: na 0.49.1 a `Sidebar` não tem `contrast` (o atributo cai no `<aside>` como texto, sem classe e
 // sem tema), o `AppShell` não tem `sidebarContrast`, o CSS não tem as regras e os tokens da Ember não existem — reprovam.
 import {render} from "@testing-library/react";
+import {guarda} from "../../scripts/tema-implicito.mjs";
 import {readFileSync} from "node:fs";
 import {describe, expect, test} from "vitest";
 import {AppShell, Sidebar} from "../../packages/react/src/index";
@@ -78,7 +79,7 @@ describe("MNT-36 · o CSS da lateral de contraste", () => {
   });
 
   test("numa página escura (pelo ANCESTRAL, com a guarda do GAR-05), mais escura que a página", () => {
-    const r = regra('[data-theme="dark"] .sidebar.sidebar-contrast:where(:not([data-theme="light"] *),[data-theme="light"] [data-theme="dark"] *)');
+    const r = regra(`[data-theme="dark"] .sidebar.sidebar-contrast${guarda("light", "dark")}`);
     expect(r).toContain("--sidebar:var(--sidebar-contrast,color-mix(in oklch,var(--background) 55%,black))");
     expect(r).toContain("--sidebar-accent:var(--sidebar-contrast-accent,var(--card))");
   });
