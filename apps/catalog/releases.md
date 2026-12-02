@@ -2,13 +2,13 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
-## v0.99.0
+## v0.98.0
 
 December 2, 2026
 
-Text fields come alive. The help and error lines of Field open and close their height, NumberField digits roll, OTPField characters rise and the row shakes on error, and the PasswordField eye draws its slash. Web fields also get the native names disabled and size.
+Anchored badges take the size you ask for; SearchField draws its own clear button in every browser; key symbols get a name for screen readers; and a few measurements move to what most design systems do.
 
-[Read full release notes →](https://aureauds.dev/release-v0-99-0.md)
+[Read full release notes →](https://aureauds.dev/release-v0-98-0.md)
 
 ## v0.97.0
 

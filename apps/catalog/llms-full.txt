@@ -3446,7 +3446,7 @@ A finish the app chooses: the tone at 30% around a badge that is not solid, insi
 | `variant` | `neutral \| primary \| info \| success \| warning \| danger \| running \| paused \| offline \| review \| red \| orange \| green \| teal \| cyan \| blue \| violet \| pink` | neutral | Tone of the label. The four operational ones exist because the state of a job is metadata as often as it is a condition; when it is a condition standing on its own, use Status. The eight colour names (red, orange, green, teal, cyan, blue, violet, pink) are CATEGORIES, not states — they mark a group (a section, a type of item) and say nothing about health. They skip yellow, which belongs to the brand, and pass AA in both themes in all three emphases. Pair the colour with a word or a leading icon: colour alone is never the label. |
 | `tone` | `BadgeVariant` | — | The colour, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given. |
 | `emphasis` | `soft \| outline \| solid \| flat` | soft | How loud the tone is. `soft` is the tinted pill you already know; `outline` is contour only; `solid` fills with the accent and is what a notification counter wants. All 36 combinations of variant × emphasis × theme were measured for contrast — the lowest is 5.6:1, and the skin spec keeps it that way. flat is the soft tone without the line around it, as the reference's chip. |
-| `size` | `xs \| sm \| md \| lg` | md | `md` is the historical size and did not move, so nothing that already uses Badge changed. `xs` (16px, borderless) is the counter that rides on an icon — it is what BottomNav asks for; `sm` sits between them; `lg` is for a standalone label. Every size is its OWN class, never a contextual override: `geometry.spec` holds `.badge` to one height per page, and a rule that shrank it by context reproved — correctly. |
+| `size` | `xs \| sm \| md \| lg` | md | `md` is the historical size and did not move, so nothing that already uses Badge changed. `xs` (16px, borderless) is the counter that rides on an icon — it is what BottomNav asks for; `sm` sits between them; `lg` is for a standalone label. Every size is its OWN class, never a contextual override: `geometry.spec` holds `.badge` to one height per page, and a rule that shrank it by context reproved — correctly. ANCHORED (with `anchor`), the badge is the 16px counter until you choose a size: then `sm` is 16, `md` 28 and `lg` 32, as in the native package and the reference library, with a single digit drawn as a circle. |
 | `dot` | `boolean` | false | A status dot before the text, inheriting the current colour. With `anchor` and nothing to show, the dot IS the badge — the plain 8px mark that means "something new". |
 | `leading / trailing` | `ReactNode` | — | A glyph before or after the text. They take a NODE, not an icon name, and that is a boundary decision, not laziness: Icon reads the sprite through a hook, so importing it here would drag this module to the client and undo the 118.5 KB that keeping it on the server saved. |
 | `image / imageAlt` | `string` | — | A round picture at the start — an avatar or a flag. Empty alt when it is decorative, which is the usual case beside a name. |
@@ -4665,7 +4665,7 @@ import {Chip} from "@aurea-uds/react";
 | `variant` | `neutral \| primary \| info \| success \| warning \| danger \| running \| paused \| offline \| review \| red \| orange \| green \| teal \| cyan \| blue \| violet \| pink` | neutral | Tone of the label. The four operational ones exist because the state of a job is metadata as often as it is a condition; when it is a condition standing on its own, use Status. The eight colour names (red, orange, green, teal, cyan, blue, violet, pink) are CATEGORIES, not states — they mark a group (a section, a type of item) and say nothing about health. They skip yellow, which belongs to the brand, and pass AA in both themes in all three emphases. Pair the colour with a word or a leading icon: colour alone is never the label. |
 | `tone` | `BadgeVariant` | — | The colour, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given. |
 | `emphasis` | `soft \| outline \| solid \| flat` | soft | How loud the tone is. `soft` is the tinted pill you already know; `outline` is contour only; `solid` fills with the accent and is what a notification counter wants. All 36 combinations of variant × emphasis × theme were measured for contrast — the lowest is 5.6:1, and the skin spec keeps it that way. flat is the soft tone without the line around it, as the reference's chip. |
-| `size` | `xs \| sm \| md \| lg` | md | `md` is the historical size and did not move, so nothing that already uses Badge changed. `xs` (16px, borderless) is the counter that rides on an icon — it is what BottomNav asks for; `sm` sits between them; `lg` is for a standalone label. Every size is its OWN class, never a contextual override: `geometry.spec` holds `.badge` to one height per page, and a rule that shrank it by context reproved — correctly. |
+| `size` | `xs \| sm \| md \| lg` | md | `md` is the historical size and did not move, so nothing that already uses Badge changed. `xs` (16px, borderless) is the counter that rides on an icon — it is what BottomNav asks for; `sm` sits between them; `lg` is for a standalone label. Every size is its OWN class, never a contextual override: `geometry.spec` holds `.badge` to one height per page, and a rule that shrank it by context reproved — correctly. ANCHORED (with `anchor`), the badge is the 16px counter until you choose a size: then `sm` is 16, `md` 28 and `lg` 32, as in the native package and the reference library, with a single digit drawn as a circle. |
 | `dot` | `boolean` | false | A status dot before the text, inheriting the current colour. With `anchor` and nothing to show, the dot IS the badge — the plain 8px mark that means "something new". |
 | `leading / trailing` | `ReactNode` | — | A glyph before or after the text. They take a NODE, not an icon name, and that is a boundary decision, not laziness: Icon reads the sprite through a hook, so importing it here would drag this module to the client and undo the 118.5 KB that keeping it on the server saved. |
 | `image / imageAlt` | `string` | — | A round picture at the start — an avatar or a flag. Empty alt when it is decorative, which is the usual case beside a name. |
@@ -6923,15 +6923,6 @@ State belongs to the control, not to the wrapper: Field only shows what the cont
 <Field label="Plan"><Input defaultValue="Pro" disabled /></Field>
 ```
 
-### Size and disabled from the Field
-
-size and disabled on the Field reach the control inside, as on native — the control's own value wins. When the error appears or goes away, its line opens and closes with a spring; when the message changes, only the new words rise in. With reduced motion, nothing moves.
-
-```tsx
-<Field label="Coupon" size="sm"><Input defaultValue="SPRING" /></Field>
-<Field label="Plan" disabled><Input defaultValue="Pro" /></Field>
-```
-
 ### Label beside the control
 
 orientation="horizontal" puts the label to the left of the control — the settings-form row. The error still falls under the control, because it talks about the value.
@@ -6947,16 +6938,14 @@ orientation="horizontal" puts the label to the left of the control — the setti
 |---|---|---|---|
 | `label` | `string` | — | REQUIRED. This is the accessible NAME of the control, and nothing else is. Clicking it focuses the control — Field wires htmlFor to the id it gives the child, so there is no id to keep in sync. |
 | `hint` | `ReactNode` | — | Help text beside the label. Announced as DESCRIPTION via aria-describedby — it is deliberately outside the name, so a screen reader says "E-mail" and not "E-mail we use it to sign you in". |
-| `error` | `ReactNode` | — | Shown below the control when the value is rejected, and joined to hint in the description. Also sets aria-invalid on the control: a red border alone says nothing to a colour-blind or blind user. When it appears or goes away, its line opens or closes its height with a spring (an error already there on load does not move); when the message changes, only the new words rise in. With reduced motion, nothing moves. |
+| `error` | `ReactNode` | — | Shown below the control when the value is rejected, and joined to hint in the description. Also sets aria-invalid on the control: a red border alone says nothing to a colour-blind or blind user. |
 | `id` | `string` | auto | The id of the CONTROL, not of the wrapper — it is what htmlFor points at. Omit it and Field generates one. An id already declared on the child wins over this. |
 | `children` | `ReactNode` | — | The control. Field owns the name for a single child that does not name itself: Input, Select, Textarea, Range, Combobox, MultiCombobox. Pass a control that carries its own label, aria-label or aria-labelledby (including Switch, Checkbox and Radio), or several children, and Field becomes a named group instead — see a11y.apg. Controls with a label of their own and their own layout (NumberField, OTPField, SegmentedControl, Toggle) are not Field children. |
 | `name` | `string` | — | Ties this field to a key in the Form's errors. With it, the child becomes the form's control and receives aria-invalid plus the message id; without it, Field behaves exactly as it did before — the addition is deliberately additive, because this component's semantics were paid for with an audit (AUD-0001) and are not touched to add a feature. |
 | `orientation` | `Responsive<FieldOrientation>` | vertical | Label to the left of the control instead of above it — the settings-form row. It is a GRID and not a flex row on purpose: in a row the error message would become a third column beside the control, and it talks about the VALUE, so it has to fall under the control. |
 | `labelWidth` | `"auto" \| string` | — | Width of the label column when orientation is horizontal. "auto" sizes it to the label; any CSS length fixes it. Without it the column is the --field-label-width token (12rem), which on a 375px phone leaves a Combobox no room for its value. |
-| `description` | `ReactNode` | — | Help text that needs a sentence: it sits under the control and does not share the label's line. `hint` stays a short note beside the label. It is the reference library's Description and the `description` Checkbox already has. Joins aria-describedby in screen order: hint, description, error. It opens, closes and changes like error. |
+| `description` | `ReactNode` | — | Help text that needs a sentence: it sits under the control and does not share the label's line. `hint` stays a short note beside the label. It is the reference library's Description and the `description` Checkbox already has. Joins aria-describedby in screen order: hint, description, error. |
 | `required` | `boolean` | false | The red asterisk after the label (hidden from screen readers) and required on the control — which is what announces it. On native the asterisk is drawn only: React Native has no required state for the screen reader. |
-| `disabled` | `boolean` | false | Disables the control inside, as on native: it reaches the one control the Field names. The control's own disabled wins. |
-| `size` | `Responsive<FieldSize>` | — | The size step of the control inside, as on native: it reaches the one control the Field names (not Range). The control's own size wins. |
 </page>
 
 <page url="https://aureauds.dev/fileinput.html">
@@ -8027,21 +8016,6 @@ Inside a Field with error, the whole group turns red and the field in the middle
 </Field>
 ```
 
-### Size and disabled from the group
-
-size and disabled on the group reach the field and the buttons inside, as on native — what a field or a button says itself wins.
-
-```tsx
-<InputGroup size="lg">
-  <InputGroupAddon>https://</InputGroupAddon>
-  <Input placeholder="acme.dev" aria-label="Domain" />
-</InputGroup>
-<InputGroup disabled>
-  <Input defaultValue="you@acme.dev" aria-label="E-mail" />
-  <InputGroupAddon side="end" layout="inline"><Button variant="ghost" size="sm" onClick={copy}>Copy</Button></InputGroupAddon>
-</InputGroup>
-```
-
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -8050,8 +8024,6 @@ size and disabled on the group reach the field and the buttons inside, as on nat
 | `aria-invalid` | `boolean \| "true" \| "false"` | — | Goes to the field in the middle (not to the box): the group turns red like the other fields, and a screen reader hears "invalid". Inside a Field with error it arrives on its own; a field that says its own aria-invalid keeps it. Web only. |
 | `aria-labelledby` | `string` | — | Goes to the field in the middle (not to the box). Inside a Field it arrives on its own, pointing at the Field label; a field that sets its own aria-label or aria-labelledby keeps it. Web only. |
 | `aria-describedby` | `string` | — | Goes to the field in the middle (not to the box), added to the one it already has. Inside a Field it arrives on its own, pointing at the hint and the error message. Web only. |
-| `disabled` | `boolean` | false | Disables the field in the middle and the buttons in the addons (an element that is a <button> or has onClick, onPress or href), as on native. What a field or a button says itself wins. |
-| `size` | `Responsive<FieldSize>` | — | The size step of the field in the middle — the group's height follows it —, as on native. The field's own size wins. |
 </page>
 
 <page url="https://aureauds.dev/inputgroupaddon.html">
@@ -8190,7 +8162,7 @@ Press <Kbd>⌘</Kbd> <Kbd>K</Kbd> to search.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` | `ReactNode` | — | The key or combination, written the way the platform writes it (⌘K, Ctrl+K). |
+| `children` | `ReactNode` | — | The key or combination, written the way the platform writes it (⌘K, Ctrl+K). Key symbols (⌘ ⇧ ⌥ ⌃ ↵ ⌫ ⎋ ⇥ and the arrows) are named for screen readers: "⌘K" is read "Command K". What is drawn does not change — the visible text is hidden from assistive technology and the name goes in visually hidden text. |
 | `className` | `string` | — | Extra classes. Inside a Button it inherits the button's colour automatically. |
 </page>
 
@@ -9041,16 +9013,6 @@ import {NumberField} from "@aurea-uds/react";
 
 ## Examples
 
-### Sizes
-
-The field's step, as on native. The digits roll when the buttons, the arrow keys, the wheel or the drag change the number — never while typing.
-
-```tsx
-<NumberField defaultValue={8} min={0} max={99} label="Quantity" size="sm" />
-<NumberField defaultValue={8} min={0} max={99} label="Quantity" size="md" />
-<NumberField defaultValue={8} min={0} max={99} label="Quantity" size="lg" />
-```
-
 ### Drag to change
 
 scrubbable adds a handle you pull to change the value; scrubDirection says which way. The buttons and the keys keep working.
@@ -9075,7 +9037,7 @@ Inside a Field with error, the field turns red, is named by the label and reads 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `value / defaultValue` | `number \| null` | none | Controlled or uncontrolled. `null` means empty, which is not the same as zero. |
-| `onValueChange` | `(value: number \| null) => void` | none | Fires with the parsed number, or null when the field is cleared. When the buttons, the arrow keys, the wheel or the drag change the number, its digits roll toward the side the number moved; typing never rolls, and the screen reader hears the field, which does not change. With reduced motion, nothing rolls. |
+| `onValueChange` | `(value: number \| null) => void` | none | Fires with the parsed number, or null when the field is cleared. |
 | `min / max` | `number` | none | Bounds. The engine clamps and disables the control that would cross them. |
 | `step` | `number` | 1 | How much each press moves the value. |
 | `format` | `Intl.NumberFormatOptions` | — | Currency, percent or unit, formatted by the platform's Intl — {style: "currency", currency: "BRL"} replaces the money-formatting library a consumer would otherwise install for this alone. The engine formats when focus LEAVES the field, which is what accessibility guidance recommends and the opposite of a live mask. |
@@ -9087,7 +9049,6 @@ Inside a Field with error, the field turns red, is named by the label and reads 
 | `aria-invalid` | `boolean \| "true" \| "false"` | — | The group turns red like the other fields, and a screen reader hears "invalid". Inside a Field with error it arrives on its own. Goes to the text field in the middle. Web only. |
 | `aria-labelledby` | `string` | — | Goes to the text field in the middle. Inside a Field it arrives on its own, pointing at the Field label, so the field is named by it. Web only. |
 | `aria-describedby` | `string` | — | Goes to the text field in the middle. Inside a Field it arrives on its own, pointing at the hint and the error message. Web only. |
-| `size` | `Responsive<FieldSize>` | md | The field's step: the height and the letter of the field and of both buttons. The same name as on native; inside a Field with size, it arrives on its own. |
 | `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. |
 | `id` | `string` | — | Id of the focusable control, which is what a <label htmlFor> has to point at. Generated when you do not pass one. |
 </page>
@@ -9135,13 +9096,13 @@ Inside a Field with error, every box turns red, adds the label to its name and r
 |---|---|---|---|
 | `length` | `number` | — | REQUIRED. How many characters the code has. Without it the field cannot know when it is complete. |
 | `value / defaultValue` | `string` | — | Controlled or uncontrolled. The whole code as one string, not one value per box. |
-| `onValueChange` | `(value: string) => void` | — | Fires on every character, including when a full code is pasted at once. The typed character rises into its box; a pasted code rises in a wave, left to right. With mask, nothing rises. With reduced motion, nothing moves. |
+| `onValueChange` | `(value: string) => void` | — | Fires on every character, including when a full code is pasted at once. |
 | `mask` | `boolean` | false | Hides the characters, the way a password does. |
 | `groupSize` | `number` | — | The dash between groups: one every groupSize boxes (3 for a 6-digit code), as the reference's showcase. Drawing only — the screen reader goes box by box. |
 | `variant` | `"primary" \| "secondary"` | "primary" | secondary gives the boxes the neutral background of the secondary Input, for a field inside a card. |
 | `label` | `string` | — | Accessible name of the group — what the code is for. |
 | `disabled / required` | `boolean` | false | Standard form states, forwarded to every box. |
-| `aria-invalid` | `boolean \| "true" \| "false"` | — | Every box turns red like the other fields, and a screen reader hears "invalid" on each one. Inside a Field with error it arrives on its own. Web only. When the error appears, the row shakes once (not with reduced motion). |
+| `aria-invalid` | `boolean \| "true" \| "false"` | — | Every box turns red like the other fields, and a screen reader hears "invalid" on each one. Inside a Field with error it arrives on its own. Web only. |
 | `aria-labelledby` | `string` | — | Every box adds the label it points to before its own name ("Verification code Digit 1"). Inside a Field it arrives on its own, pointing at the Field label. Web only. |
 | `aria-describedby` | `string` | — | Goes to every box. Inside a Field it arrives on its own, pointing at the hint and the error message. Web only. |
 | `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. |
@@ -9341,26 +9302,14 @@ const [visible, setVisible] = useState(false);
 <Checkbox label="Show both passwords" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
 ```
 
-### A glyph in front, tidy on leaving
-
-leading puts a drawing before the field, inside the same box, as on native. formatOnBlur rewrites the text when the focus leaves — here it trims the spaces a paste brings along. When the password shows, a slash draws itself over the eye; hiding erases it, faster.
-
-```tsx
-<Field label="Password">
-  <PasswordField leading={<Icon name="lock" />} formatOnBlur={(text) => text.trim()} />
-</Field>
-```
-
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `size` | `Responsive<FieldSize>` | md | The system's size step. It also picks the size of the show/hide button, so the two never disagree. |
 | `defaultVisible` | `boolean` | false | Starts with the password showing. Uncontrolled — the component owns the state from there, because the toggle is a gesture, not application state. |
-| `visible` | `boolean` | — | Controlled: the password showing (true) or hidden. When present it rules, and the eye only calls onVisibleChange — one "show both" control can open a password and its confirmation together. The same name on native. The eye stays the same glyph: when the password shows, a slash draws itself over it with a spring, and hiding erases it, faster. With reduced motion it switches at once. |
+| `visible` | `boolean` | — | Controlled: the password showing (true) or hidden. When present it rules, and the eye only calls onVisibleChange — one "show both" control can open a password and its confirmation together. The same name on native. |
 | `onVisibleChange` | `(visible: boolean) => void` | — | Called with the new value when the person presses the eye — in both modes. |
-| `leading` | `ReactNode` | — | A drawing in front of the field, inside the same box — the lock, almost always. The same name as on native. |
-| `formatOnBlur` | `(value: string) => string` | — | Rewrites the text when the focus leaves — trimming the spaces a paste brings, for example. Rarely right for a password itself. The same name as on native. |
 </page>
 
 <page url="https://aureauds.dev/popover.html">
@@ -20036,43 +19985,83 @@ export function OnCall({incident, services, latency, events: initialEvents, tail
 ```
 </page>
 
-<page url="https://aureauds.dev/release-v0-99-0.html">
-# v0.99.0
+<page url="https://aureauds.dev/release-v0-98-0.html">
+# v0.98.0
 
-Text fields come alive. The help and error lines of Field open and close their height, NumberField digits roll, OTPField characters rise and the row shakes on error, and the PasswordField eye draws its slash. Web fields also get the native names disabled and size.
+Anchored badges take the size you ask for; SearchField draws its own clear button in every browser; key symbols get a name for screen readers; and a few measurements move to what most design systems do.
 
-Every movement uses the spring and duration tokens. With reduced motion turned on, nothing moves. At rest, the HTML is the same as before.
+## Breaking (types)
 
-## Changed
-
-- **`Field` help and error lines open and close their height** (web and native). An error that appears after the person has interacted opens its line with the smooth spring, and the field below moves down with it instead of jumping; a line that goes away closes its height before it leaves the page. An error already on the screen when the page loads does not move. When the message changes, only the new words rise in.
-- **`NumberField` digits roll** (web and native) toward the side the number moved, when the buttons, the arrow keys, the wheel or the drag change it. Typing never rolls, and the screen reader hears the field, which does not change.
-- **`OTPField`** (web and native): the typed character rises into its box; a pasted code rises in a wave, left to right; with `mask`, nothing rises. When the error appears, the row shakes once.
-- **The `PasswordField` eye is one drawing** (web and native). Showing the password draws a slash over the eye with the smooth spring; hiding it erases the slash quickly. On the web the slash cuts the eye; on native it lies on top. The `eye-slash` glyph is no longer used: on native, your `icons` only needs `eye`.
-
-## Added
-
-- **`Field` (web) accepts `disabled` and `size`**, the native names. They reach the control the `Field` names (`size` does not reach `Range`); what the control says itself wins.
-- **`InputGroup` (web) accepts `disabled` and `size`.** `disabled` turns off the field in the middle and the buttons in the addons (an element that is a `<button>` or has `onClick`, `onPress` or `href`); text and icons stay. `size` is the step of the field in the middle.
-- **`NumberField` (web) accepts `size`** (`sm`, `md`, `lg`): the height and the letter size of the field and both buttons. Inside a `Field` with `size`, it arrives on its own.
-- **`PasswordField` (web) accepts `leading` and `formatOnBlur`**, as on native. `formatOnBlur` already worked; it was missing from the type.
+- **`searchClear`**, a new phrase in the web `AureaStrings` ("Clear search"). If you build the whole `AureaStrings` object by hand, add it.
 
 ## Fixed
 
-- **The web `PasswordField` eye could still be pressed when the field was disabled.** It now turns off with the field.
+- **Anchored `Badge` (and `Chip`) honour `size`.** An anchored badge used to be 16px whatever size you asked for. Now, with `size` set, `sm` is 16, `md` 28 and `lg` 32 — the same as on native — and a single digit is a circle. Without `size`, it stays the 16px counter it always was.
+- **`SearchField` has its own clear button.** It used to be the browser's: Firefox drew none, and Chrome and Safari each drew their own. Now, with text in the field, an Aurea clear button ("Clear search") appears in every browser. It stays out of the Tab order; from the keyboard, Escape clears. Clearing goes through your `onChange`, so a controlled field empties too, and the focus returns to the field.
+- **Key symbols have a name for screen readers** (`Kbd`, and the shortcuts in `Button`, `ListBox` and `CommandPalette`): "⌘K" is read "Command K". Nothing changes on screen.
+
+## Changed
+
+- **Disabled buttons use the disabled token, 0.5** (was 0.45): web `Button` and the unavailable `NavList` row; on native, `Button`, `IconButton`, the pressable `Card` and `PressableFeedback`.
+- **`AvatarGroup`**: avatars overlap by 8 (was 9), and the "+N" uses the avatar's initials size (14 at medium, growing with the avatar; was 12).
+- **`ConfirmDialog` is as wide as `Dialog`**: 448 on the web (was 420), 560 on native (was 420).
+- **On phones, `Dialog` and `Drawer` keep their padding** (24; was 20 below 640), **and a side `Drawer` no longer fills the screen**: it keeps its `min(20rem, 85vw)`, with the page visible beside it.
+
+## Includes v0.97.0
+
+### Changed
+
+- **The native `DropdownMenu` item is a capsule**, like the one-line web menu item (it had a 16 corner). The label still sits 16 from the edge, as on the web. The submenu panel keeps its 16 corner.
+
+## Includes v0.96.0
+
+Every movement uses the spring and duration tokens. With reduced motion turned on, nothing moves. At rest, the HTML is the same as before.
+
+### Changed
+
+- **`Alert` and `Banner` open and close their height.** An alert that appears after the person has interacted with the page opens with the smooth spring; content already on the page when it loads does not "appear". Dismissed with the close button, it closes its height, its opacity and the gap in its stack with the firm spring, and only then calls `onDismiss`, so whatever is below moves up instead of jumping. If your app keeps the alert, it returns to how it was. When an alert changes tone (from "saving" to "saved"), the new icon grows out of a blur and the text rises. ⚠ `onDismiss` now arrives after the spring (about 350 ms); with reduced motion it is immediate, as before.
+- **The `Banner` close button is the `CloseButton`**, the same circle as the `Alert`. It was the small ghost `IconButton`.
+- **Native `Alert`:** dismissed, it closes its height with the firm spring before `onDismiss`; when it changes tone, the icon grows and the text rises (no blur: the device has none).
+- **Single-choice `ToggleGroup`:** the selected background slides from the previous button to the new one with the firm spring, like the `SegmentedControl`. With `multiple` or `detached`, nothing changes.
+- **`ButtonGroup`:** in a group without a background (ghost buttons), the hover background slides from button to button. In attached groups (`ButtonGroup` and `ToggleGroup`), pressing sinks the button's content (the group still does not shrink), and the divider next to the hovered button fades out.
+- **Toasts (`useToast`):** they rise from 0.96 with the smooth spring instead of entering from off-screen; the stack fans out with the same spring; they leave faster than they enter. The check of a success toast and of "Link copied" draws itself from left to right (right to left in right-to-left pages).
+- **Native `Toast`:** rises from 0.96 with the smooth spring; the success check is revealed by a sliding cover (position only, so it runs on the device's animation driver).
+- **"Link copied" from `Button share` stays 2 s** (was 1.5 s), on the web, in `aurea.js` and on native — the same as the `CodeBlock` "copied" message.
+- **`Accordion`:** the height opens with the smooth spring, without overshooting, and closes with the firm one, in browsers that can animate to the content height (`interpolate-size`: today Chrome and Edge); elsewhere it opens at once, as before. The answer of an item the person opens moves down 6 px out of a blur, in every browser. The horizontal accordion does not change.
+- **`Collapsible`:** the height opens with the smooth spring and closes with the firm one; the section moves down out of a blur.
+- **Native `Accordion`:** the answer opens and closes its height (it used to only fade in over 200 ms), moving down 6 and fading in. While closing, it leaves the screen reader at once and the screen when the spring ends.
+
+### Fixed
+
+- **The native `Toast` entrance never played.** While the device had not yet answered whether reduced motion was on, the toast was shown in full, and by the time the answer arrived there was nothing left to animate. It now waits for the answer.
+
+## Includes v0.95.0
+
+### Changed
+
+- **Label to control: 8** (was 7) in `Field`, on web and native.
+- **Field to field: 16** (was 20) in `Form`, on web and native.
+- **`NumberField` fills the available width**, like every other field, with the number still centred (it was a fixed 64). 64 is now the minimum. On native the field stretches by default; `fullWidth` is still accepted and changes nothing. If you placed a `NumberField` in a row expecting it to hug its content, give it a container with the width you want.
+- **`Textarea` starts 64 tall** (was 104). It still shows the browser's two rows.
+- **Menus**: the item icon sits 8 from the label (was 10); the menu is as wide as its content, at least 128 and never wider than the screen (it went from 200 to 320); section titles are 14 in medium weight (were 12 in semibold).
+- **The "nothing found" message** in the `Combobox` list has 6 above and below and 8 on the sides (was 12 and 10).
+- **`Combobox` keeps room for one button** when only the arrow is showing (it always kept room for two). The clear button still appears only when there is text or a value, and then there is room for both.
+- **`Popover` is as wide as its content**, never wider than the screen (it went from 220 to 360). Title to content: 8 (was 10). On native, title to body is 8 as well (was 4).
+- **A `Tooltip` with an arrow sits 10 from its trigger** (was 8). Without an arrow it stays at 4.
+- **Native `Field` keeps the hint on screen when there is an error** (it used to hide it), as on the web. The screen reader hears both, the error first.
 
 ## Update
 
 On the web:
 
 ```bash
-pnpm add @aurea-uds/react@0.99.0 @aurea-uds/core@0.99.0 @aurea-uds/fonts@0.99.0 @aurea-uds/icons@0.99.0
+pnpm add @aurea-uds/react@0.98.0 @aurea-uds/core@0.98.0 @aurea-uds/fonts@0.98.0 @aurea-uds/icons@0.98.0
 ```
 
 On React Native:
 
 ```bash
-pnpm add @aurea-uds/native@0.99.0
+pnpm add @aurea-uds/native@0.98.0
 ```
 </page>
 

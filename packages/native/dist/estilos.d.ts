@@ -277,7 +277,7 @@ export declare const fioDoEscolhido: (t: AureaTokens) => ViewStyle;
 /**
  * A reação ao TOQUE de tudo que é alvo inteiro — hoje o `Button`, o `IconButton` e o `Card` com
  * `onPress`. Os números são os do core: `.btn:active { transform:scale(.97); opacity:.9 }` e
- * `.btn:disabled { opacity:.45 }`.
+ * `.btn:disabled { opacity:var(--opacity-disabled) }` (0,5 desde o lote 134; era .45).
  *
  * ⚠ **Mora aqui desde 24/09/2026 (R-04)**, quando o `Card` passou a responder ao toque e a
  * decisão foi *"a mesma reação do `Button`"*. Copiar os três números para o `layout.tsx` faria
@@ -296,7 +296,7 @@ export declare const REACAO_AO_TOQUE: {
         }];
     };
     readonly inerte: {
-        readonly opacity: 0.45;
+        readonly opacity: number;
     };
 };
 /** O estado que o leitor de tela anuncia. Mesmas chaves do `accessibilityState` do React Native. */

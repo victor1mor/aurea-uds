@@ -131,10 +131,11 @@ describe("B-03 e C-07 · Dialog", () => {
   });
 
   // ⚠ A mudança que não é acréscimo: o padrão era 560 e passou a 448, por decisão do Victor.
-  test("o padrão é o md da referência, 448 — e o ConfirmDialog continua mais estreito", () => {
+  // ~~e o ConfirmDialog continua mais estreito (420)~~ → lote 134 (01/12/2026): a confirmação tem a largura da janela
+  // (7 de 8 referências; a principal, 448), e a `.dialog-confirm` não tem medida própria.
+  test("o padrão é o md da referência, 448 — e o ConfirmDialog tem a mesma largura", () => {
     expect(css).toMatch(/\.dialog \{[^}]*--dialog-w:28rem;[^}]*inline-size:min\(var\(--dialog-w\),/);
-    // 26.25rem = 420
-    expect(regra(".dialog-confirm")).toContain("--dialog-w:26.25rem");
+    expect(css).not.toMatch(/\.dialog-confirm \{[^}]*--dialog-w/);
   });
 
   test("dismissible={false}: Esc não fecha e o X fica desativado", async () => {

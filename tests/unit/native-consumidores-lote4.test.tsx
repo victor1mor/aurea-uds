@@ -89,7 +89,8 @@ describe("R-04 · o `Card` responde ao toque com `onPress`", () => {
     render(<Envolve><Card testID="c" onPress={() => {}} accessibilityLabel="x" disabled /></Envolve>);
     expect(cartao()?.disabled).toBe(true);
     expect(cartao()?.accessibilityState).toEqual({disabled: true});
-    expect(plano(cartao()?.style).opacity).toBe(0.45);
+    // Lote 134: o desligado no token de desligado, 0,5 (era 0,45), como o botão da web.
+    expect(plano(cartao()?.style).opacity).toBe(0.5);
   });
 
   // As regras que moram no TIPO. Elas NÃO se provam aqui dentro: nenhum `tsconfig` do

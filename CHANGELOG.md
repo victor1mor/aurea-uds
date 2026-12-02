@@ -564,6 +564,68 @@ movimento, nada se move; em repouso, o HTML é o de antes.
 
 ---
 
+## [0.98.0] — 2026-12-02
+
+**O lote 134: as lacunas da web de A a K** (a regra do Victor de 24/11/2026: os DEFEITOS antes da 1.0; e as 47 diferenças
+de medida, também antes da 1.0, pela maioria das referências, na revisão peça a peça). Aprovado pelo Victor na bancada
+funcional, hoje × proposta, na Gold e na Ember, nos dois temas, web e nativo (01/12/2026: *"Pode, aprovado"*).
+
+### ⚠ Pode quebrar a compilação
+
+- **`searchClear`**, frase nova no `AureaStrings` da web ("Clear search" / "Limpar busca", as do nativo): quem monta o
+  `AureaStrings` inteiro à mão precisa dela.
+
+### Corrigido
+
+- **O selo preso no tamanho pedido** (`Badge`/`Chip` com `anchor` e `size`). O selo preso saía com 16 em todo tamanho: a
+  regra do contador vinha depois de `.badge-sm`/`.badge-lg`, com a mesma força, e engolia os dois — contra a ficha. Agora,
+  com `size` escolhido, `sm` é 16, `md` 28 e `lg` 32, as medidas do nativo e da referência principal (R-24), com a largura
+  mínima igual à altura (um dígito é um círculo). Sem `size`, continua o contador de 16 de sempre: o React só escreve
+  `badge-md` quando o app pede o `md`.
+- **O "x" de limpar do `SearchField`** era o do navegador: o Firefox não desenhava nenhum, e o Chrome e o Safari cada um o
+  seu. Agora é o da Aurea, o mesmo `IconButton` fantasma pequeno do `Combobox`, só com texto no campo (como o `clearable`
+  do nativo). Fora do Tab, como na referência: pelo teclado, limpa o Esc. Limpar passa pelo `onChange` do app (o campo
+  controlado também esvazia) e devolve o foco ao campo. O do navegador some só quando o da Aurea está lá (`:has`): a busca
+  em HTML puro, sem o React, continua com o dele.
+- **O símbolo de tecla com nome para o leitor de tela** (`Kbd`): "⌘K" é lido "Command K" (e ⇧ ⌥ ⌃ ↵ ⌫ ⎋ ⇥ e as setas,
+  com os nomes da referência). O texto que se vê fica inteiro, escondido do leitor; o nome vai em texto escondido. Na tela
+  nada muda — medido: as caixas iguais até 0,01. O `Button kbd` e os atalhos da `ListBox` e da `CommandPalette` ganham o
+  mesmo.
+
+### Mudado (pela maioria das referências)
+
+A tabela, com a prova de cada célula, ficou com o Victor (fora do repositório): nove referências, lidas no código
+publicado de hoje.
+
+- **O botão desligado no token de desligado, 0,5** (era 0,45 escrito à mão; das que apagam pela transparência, 3 de 3
+  usam 0,5). Na web, o `.btn` e a linha indisponível da `NavList`; no nativo, a reação inerte do `Button`, do `IconButton`,
+  do `Card` tocável e do `PressableFeedback`.
+- **O `AvatarGroup`**: cada foto entra 8 na outra (`--space-2`, era 9 cru; 4 de 7), e a letra do "+N" é a das iniciais do
+  avatar (14 no médio, e cresce com ele; era 12 fixo; 3 de 3).
+- **A janela de confirmação com a largura da janela comum** (7 de 8): na web, 448 (era 420); no nativo, 560 (era 420).
+- **No celular, a janela e a gaveta guardam o recheio** (24; era 20 abaixo de 640 — 9 de 9 não mudam), **e a gaveta de lado
+  não enche a tela** (4 de 6): vale o `min(20rem, 85vw)` que ela já tinha, com a página à vista do lado.
+- Ficam como eram, pela mesma tabela: o selo preso sai 50% para fora (4 de 5), o ponto dele tem 8, a letra da trilha muda
+  com o mouse (5 de 8) e a trilha quebra a linha (5 de 7).
+
+### Interno (nada muda na tela)
+
+- **D10**: saíram três declarações que nunca valiam — o `transparent` do `.btn-outline`, o fundo e a letra do
+  `.badge-outline` e o xadrez, a sombra e o `content:none` do botão da trilha de cor —, todas sobrescritas mais abaixo, na
+  seção "sem linha". **D12**: a regra de toque do `.btn-icon` e do `.media-control` não se repete mais. Medido na bancada,
+  hoje × proposta: 15 peças iguais na Gold e na Ember, nos dois temas, e os mesmos 44 no toque.
+
+### Provas
+
+- `tests/unit/lote134-lacunas.test.tsx` (23): o selo preso no tamanho, o nome das teclas, o "x" da busca (vazio, com
+  texto, clique no campo controlado, Esc, desligado) e as regras da folha. As regras da folha reprovam todas contra a
+  folha da 0.93.0; o que o React desenha foi medido na bancada contra a montagem da 0.93.0.
+- Testes antigos acertados para a medida nova: `components`, `lote-r-pecas`, `stable` (o nome da tecla),
+  `consumidores-lote2` e `skin.spec` (a confirmação da largura da janela), `native-consumidores-lote4` e
+  `native-lote-q-9b-exibicao` (o 0,5).
+
+---
+
 ## [0.97.0] — 2026-12-02
 
 **O lote 133: o item do menu do nativo em cápsula** (o AUD-1, a pergunta à parte "a cápsula nas linhas que nunca foram

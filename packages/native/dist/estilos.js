@@ -17,6 +17,7 @@
 // `${tema}:${densidade}`, então ele tem **teto de seis entradas por componente**. Não é cache de
 // dados do usuário; é uma tabela de seis linhas.
 import { Platform, StyleSheet } from "react-native";
+import { base } from "@aurea-uds/tokens/native";
 export function criarFolha(descrever) {
     const cache = new Map();
     return (t) => {
@@ -360,7 +361,7 @@ export const fioDoEscolhido = (t) => ({
 /**
  * A reação ao TOQUE de tudo que é alvo inteiro — hoje o `Button`, o `IconButton` e o `Card` com
  * `onPress`. Os números são os do core: `.btn:active { transform:scale(.97); opacity:.9 }` e
- * `.btn:disabled { opacity:.45 }`.
+ * `.btn:disabled { opacity:var(--opacity-disabled) }` (0,5 desde o lote 134; era .45).
  *
  * ⚠ **Mora aqui desde 24/09/2026 (R-04)**, quando o `Card` passou a responder ao toque e a
  * decisão foi *"a mesma reação do `Button`"*. Copiar os três números para o `layout.tsx` faria
@@ -373,7 +374,10 @@ export const fioDoEscolhido = (t) => ({
  */
 export const REACAO_AO_TOQUE = {
     pressionado: { opacity: 0.9, transform: [{ scale: 0.97 }] },
-    inerte: { opacity: 0.45 },
+    // Lote 134 (01/12/2026): o desligado no token de desligado, 0,5 — era 0,45 escrito à mão, como o `.btn:disabled` da
+    // web, que mudou junto (pela maioria das referências que apagam pela transparência, 3 de 3). O token é o mesmo em
+    // todo tema e marca, então vem direto dos tokens de base.
+    inerte: { opacity: base.opacityDisabled },
 };
 export function estadoAcessivel(estado, papel) {
     if (!estado)
