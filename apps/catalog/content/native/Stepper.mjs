@@ -126,9 +126,14 @@ export default {
           {label: "Schedule"}, {label: "Review", optional: "Optional"}]}))),
     },
     {
-      title: "Path and bar",
-      description: "variant=\"path\" is a path you choose on: large dots, the chosen one inverted, the two ends that do not tap. variant=\"bar\" is progress in parts: each step is a part of the bar, green when done, with the name before it and the count after it. The labels stay for the screen reader.",
-      code: `<Stepper label="Plan" variant="path" startContent="Start" endContent="Goal" items={[
+      title: "Default, path and bar",
+      description: "variant=\"default\" is the row of numbered dots. variant=\"path\" is a path you choose on: large dots, the chosen one inverted, the two ends that do not tap. variant=\"bar\" is progress in parts: each step is a part of the bar, green when done, with the name before it and the count after it. The labels stay for the screen reader.",
+      code: `<Stepper label="Plan" variant="default" items={[
+  {label: "Basics", state: "done"},
+  {label: "Practice", state: "active"},
+  {label: "Review"},
+]} />
+<Stepper label="Plan" variant="path" startContent="Start" endContent="Goal" items={[
   {label: "Basics", state: "done", onPress: () => go(0)},
   {label: "Practice", state: "active", onPress: () => go(1)},
   {label: "Review", onPress: () => go(2)},
@@ -142,6 +147,8 @@ export default {
   {label: "Lesson 5"},
 ]} />`,
       render: () => h("div", {style: {...largo, display: "grid", gap: "var(--space-6)"}},
+        h(Stepper, {label: "Plan", variant: "default", items: [
+          {label: "Basics", state: "done"}, {label: "Practice", state: "active"}, {label: "Review"}]}),
         h(Stepper, {label: "Plan", variant: "path", startContent: "Start", endContent: "Goal", items: [
           {label: "Basics", state: "done", onPress: () => {}}, {label: "Practice", state: "active", onPress: () => {}},
           {label: "Review", onPress: () => {}}, {label: "Exam", onPress: () => {}}]}),

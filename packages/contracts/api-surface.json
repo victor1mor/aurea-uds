@@ -5,7 +5,7 @@
   "totals": {
     "modulos": 42,
     "componentes": 148,
-    "hooks": 16,
+    "hooks": 17,
     "aliasesLiterais": 128,
     "propsDistintas": 432
   },
@@ -12109,7 +12109,8 @@
         "useLarguraComMola",
         "useIconesQueTrocam",
         "useSegurar",
-        "useSliderElastico"
+        "useSliderElastico",
+        "useAlturaComMola"
       ],
       "clientDirective": false
     }

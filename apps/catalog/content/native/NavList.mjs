@@ -95,14 +95,20 @@ export default {
         h(NavList, {chevron: false, items: [{id: "help", label: "Help", icon: "info", onPress: nada}]})),
     },
     {
-      title: "Large list and current row",
-      description: "size=\"lg\" is the large list of a phone menu: each icon in a circle tinted by the item's tone. current marks the row of the screen you are on — the gray fill, announced as selected — and currentLabel puts its badge in place of the chevron.",
-      code: `<NavList size="lg" currentLabel="You are here" items={[
+      title: "Sizes and the current row",
+      description: "size=\"md\" is the list of a settings screen. size=\"lg\" is the large list of a phone menu: each icon in a circle tinted by the item's tone. current marks the row of the screen you are on — the gray fill, announced as selected — and currentLabel puts its badge in place of the chevron.",
+      code: `<NavList size="md" items={[
+  {id: "profile", label: "Profile", icon: "user", onPress: openProfile},
+]} />
+
+<NavList size="lg" currentLabel="You are here" items={[
   {id: "home", label: "Home", icon: "house", tone: "blue", current: true, onPress: openHome},
   {id: "reports", label: "Reports", icon: "chart-bar", tone: "green", onPress: openReports},
   {id: "alerts", label: "Alerts", icon: "bell", tone: "orange", onPress: openAlerts},
 ]} />`,
-      render: () => h("div", {style: largo}, h(NavList, {size: "lg", currentLabel: "You are here", items: [
+      render: () => h("div", {style: {...largo, display: "grid", gap: "var(--space-4)"}},
+        h(NavList, {size: "md", items: [{id: "profile", label: "Profile", icon: "user", onPress: nada}]}),
+        h(NavList, {size: "lg", currentLabel: "You are here", items: [
         {id: "home", label: "Home", icon: "house", tone: "blue", current: true, onPress: nada},
         {id: "reports", label: "Reports", icon: "chart-bar", tone: "green", onPress: nada},
         {id: "alerts", label: "Alerts", icon: "bell", tone: "orange", onPress: nada},

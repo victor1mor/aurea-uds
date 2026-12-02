@@ -12,7 +12,7 @@ What the library promises, measured. The site is rebuilt from the measurement, a
 | … as the default value, which every example without the prop shows | 108 |  |
 | … in a pattern of the same component | 33 |  |
 | Every piece the native package exports has a page | 79 of 79 | OK |
-| Every value of the native props is shown in an example | 497 of 497 | OK |
+| Every value of the native props is shown in an example | 502 of 502 | OK |
 
 ## The last 30 checks
 

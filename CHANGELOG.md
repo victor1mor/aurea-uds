@@ -524,6 +524,57 @@ como deveria funcionar"*.
 
 ---
 
+## [0.100.0] — 2026-12-02
+
+**O lote 136: a navegação com vida e a paridade do nativo** (o 1.0-G, a onda 3, no grupo Navegação). As peças de navegação
+que já existiam ganham o movimento dos tokens de mola (ADR-0096), na web e no nativo, e o nativo ganha o que a web já tinha
+nas etapas e na lista de destinos. Visto pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos dois
+temas, com e sem "menos movimento" (*"Pode, aprovado"*, 02/12/2026).
+
+### Mudado
+
+- **Web, o movimento** (só se move a troca; parado, o HTML é o de antes; com menos movimento, nada se move):
+  - `Tabs`: o painel novo entra um pouco do lado da aba escolhida, aparecendo, e a altura anda da antiga para a nova com a
+    mola suave. O motor mostra o painel velho junto do novo por um instante; a altura conta só o novo.
+  - `Pagination`: a marca da página atual anda até a nova (a mola firme), como o escolhido do `SegmentedControl`.
+  - `TableOfContents`: o traço (`indicator="line"`) e a cápsula (`indicator="segment"`) andam até o título novo.
+  - `Stepper`: quando uma etapa acende, a linha que chega a ela enche no sentido da leitura; se várias acendem, uma depois
+    da outra; a bolinha atual cresce um pouco (a mola firme) e o visto se desenha.
+  - `Breadcrumb`: a migalha nova entra um pouco de lado, saindo do borrão.
+  - `Sidebar`: ao recolher e ao abrir, a largura anda (a mola suave).
+  - `CommandPalette`: a altura da lista acompanha o que se digita, em vez de pular.
+- **Nativo, o movimento:** o `Tabs` (o painel novo entra de lado, e a altura acompanha) e o `Stepper` (a linha enche, a
+  bolinha atual cresce, o visto se desenha), com as molas de `t.spring`; com menos movimento, nada se move.
+- **A bolinha da etapa atual do `Stepper` do nativo é opaca:** o amarelo a 14% era transparente, e a linha que passa por
+  trás aparecia por baixo do número (o Victor achou na bancada; já era assim antes). A cor vista sobre a página é a mesma.
+
+### Acrescentado (nativo, a paridade com a web)
+
+- **`Stepper` com `variant="path"` e `variant="bar"`**, e `startContent` e `endContent`: o caminho que escolhe (a bolinha
+  grande sobre o cartão, a atual invertida, as pontas que não se tocam, quatro por fila na tela estreita) e a barra em
+  partes (a feita verde, o nome antes e a contagem depois, avisada quando muda). Os nomes ficam para o leitor de tela.
+  Sem `href`: no celular quem leva a outra tela é o toque (`onPress`), como no `LinkButton`.
+- **`NavList` com `size="lg"`** (o ícone num círculo de 40 com a cor da categoria do item, `tone`, e a letra maior) e a
+  **linha atual** (`current`, o fundo cinza, ouvida como escolhida; com `currentLabel`, o selo no lugar da seta).
+
+### Não muda
+
+- A barra de cima do nativo (`Header`) não ganha o embaçado (pede uma biblioteca nova no aparelho) nem a largura máxima (é
+  medida da página do site). O recheio da fila de abas do nativo continua 4 (a escala não tem 3; 14/10/2026).
+- O canto do anel de foco do `Link` continua 8: a pergunta (12, como a referência principal, num valor só do link) ficou
+  para o Victor responder à parte.
+
+### Provas
+
+- `tests/unit/native-lote136-navegacao.test.tsx`: as abas e as etapas do nativo pedem a mola (e não pedem com menos
+  movimento), a bolinha atual é opaca, o caminho, a barra e a lista grande com a linha atual. Com o código de antes,
+  reprova 6 de 9 (os três que passam são os "nada se move").
+- `tests/visual/lote136-navegacao.spec.ts`, no banco novo `apps/keyboard-probe/navegacao.html`, quadro a quadro, na Gold
+  clara e na Ember escura: as abas, as páginas, as etapas, a trilha, a busca e a lateral andam, e parados deixam o HTML
+  limpo; com menos movimento, nada anda. Com o pacote de antes, reprova 12 de 13.
+- `native-lote119.test.tsx` e `native-lote-080.test.tsx` passam a achar a linha das etapas também como `Animated.View`
+  (parada, é a mesma caixa).
+
 ## [0.97.0] — 2026-12-02
 
 **O lote 133: o item do menu do nativo em cápsula** (o AUD-1, a pergunta à parte "a cápsula nas linhas que nunca foram
