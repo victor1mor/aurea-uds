@@ -66,15 +66,26 @@ export function Accordion({items,variant="default",multiple=false,defaultValue,v
     onValueChange?.(novo);
   };
   const lista=<div className={cx("accordion",variant==="surface"&&"accordion-surface",indicator==="plus"&&"accordion-plus",size==="lg"&&"accordion-lg",deLado&&"accordion-horizontal",!deLado&&className)}>{items.map(i=>
-    <details key={i.id} className="accordion-item" name={multiple&&!deLado?undefined:grupo} open={abertos?.includes(i.id)||undefined}>
+    <details key={i.id} className="accordion-item" name={multiple&&!deLado?undefined:grupo} open={abertos?.includes(i.id)||undefined}
+      onAnimationEnd={e=>{if(e.animationName==="aurea-desce")e.currentTarget.removeAttribute("data-opening")}}>
       <summary aria-disabled={i.disabled||undefined} tabIndex={i.disabled?-1:undefined}
         onClick={i.disabled?(e:React.MouseEvent)=>e.preventDefault()
-          :deLado||controlado||onValueChange?(e:React.MouseEvent<HTMLElement>)=>alternar(e,i.id):undefined}>
+          :(e:React.MouseEvent<HTMLElement>)=>{marcarAbrindo(e.currentTarget.parentElement,deLado);if(deLado||controlado||onValueChange)alternar(e,i.id)}}>
         <span className="accordion-title">{i.title}</span><span className="accordion-chevron" aria-hidden="true"/>
       </summary>
       <div className="accordion-content">{i.content}</div>
     </details>)}</div>;
   return deLado?<div className={cx("accordion-horizontal-frame",className)}>{lista}</div>:lista;
+}
+
+// A RESPOSTA DESCE DO BORRÃO (o lote 132, o 1.0-G, a onda 3). O item que a PESSOA abre (o clique, ou Enter e Espaço no
+// título) ganha `data-opening` por um instante, e a resposta desce 6 saindo do borrão (a regra no `aurea.css`); no fim
+// da animação a marca sai. O item que já nasce aberto não "abre" — sem a marca, nada se move. A altura que abre com mola
+// é só do CSS (`::details-content`), onde o navegador sabe animar até a altura do conteúdo.
+function marcarAbrindo(item:HTMLElement|null,deLado:boolean){
+  if(deLado||!(item instanceof HTMLDetailsElement))return;
+  if(item.open){item.removeAttribute("data-opening");return}
+  item.setAttribute("data-opening","");
 }
 
 // COLLAPSIBLE — uma seção que abre e fecha, com o estado do lado de quem usa.

@@ -5,7 +5,7 @@
   "totals": {
     "modulos": 37,
     "componentes": 94,
-    "hooks": 22,
+    "hooks": 24,
     "aliasesLiterais": 71,
     "propsDistintas": 226
   },
@@ -7940,6 +7940,8 @@
       ],
       "hooks": [
         "useLarguraQueAcompanha",
+        "useAlturaQueAbre",
+        "useCaixaQueFecha",
         "useSegurar"
       ],
       "clientDirective": false

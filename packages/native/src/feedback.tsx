@@ -27,6 +27,7 @@ import {Icon, type IconName, type AureaIcon} from "./icon.js";
 import {IconeEmMoldura} from "./moldura.js";
 import {AnelQueGira} from "./giro.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
+import {useCaixaQueFecha} from "./vida.js";
 import {gravidadeDoEstado, type AureaUniversalState} from "./strings.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
@@ -438,6 +439,23 @@ export function Alert({
   // azul no claro media 4,07:1 no fundo do tom); o corpo na cor do texto, a 16. Fora da Ember.
   const suave = appearance === "soft" && t.brand !== "ember";
   const corDoTituloSuave = suave && v !== "neutral" ? misturaNoOklab(corDoIcone, t.color.foreground, 0.75) : undefined;
+  // O AVISO QUE SE MOVE (o lote 132, o par do da web): dispensado, a altura fecha com a mola firme e só então o
+  // `onDismiss` avisa o app; trocando de tom, o ícone novo cresce e aparece, e o texto sobe. Sem desfoque (o aparelho não
+  // tem). Com menos movimento, nada se move e o `onDismiss` é na hora.
+  const caixa = useCaixaQueFecha();
+  const reduzir = useReduceMotion();
+  const troca = React.useRef(new Animated.Value(1)).current;
+  const tomAntes = React.useRef(v);
+  React.useEffect(() => {
+    if (tomAntes.current === v) return;
+    tomAntes.current = v;
+    if (reduzir !== false) return;
+    troca.setValue(0);
+    const a = Animated.timing(troca, {toValue: 1, duration: t.size.durationSlow, easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: driverNativo()});
+    a.start();
+    return () => a.stop();
+  }, [v]);
+  const descida = t.size.space1 + t.size.space05;
 
   return (
     // 🔴 A MOLDURA NÃO É MAIS `accessible` — defeito achado em 17/09/2026 varrendo o pacote
@@ -459,8 +477,10 @@ export function Alert({
       // inteira de propósito — o que muda é o conteúdo, e o "X" some junto quando o aviso fecha.
       accessibilityLiveRegion={v === "danger" ? "assertive" : "polite"}
       style={[s.alerta, suave && [s.alertaSuave, {backgroundColor: comOpacidade(corDoIcone, 0.14)}],
-        action != null && s.alertaComAcao, style]}
-      {...rest}>
+        action != null && s.alertaComAcao, style, caixa.estilo,
+        caixa.fracao != null && {paddingVertical: t.size.space3 * caixa.fracao}]}
+      {...rest}
+      onLayout={(e) => { caixa.aoMedir(e); rest.onLayout?.(e); }}>
       <View
         accessible
         accessibilityLabel={accessibilityLabel}
@@ -482,8 +502,10 @@ export function Alert({
       // uma coisa errada, e aqui diria uma que quebra.
         {...(v === "danger" ? {accessibilityRole: "alert"} : null)}
         style={s.grupoDoAlerta}>
-        <Icon name={icon ?? ICONE_DA_VARIANTE[v]} size="md" color={corDoIcone} weight={icon ? undefined : "fill"} />
-        <View style={s.corpoDoAlerta}>
+        <Animated.View style={{opacity: troca, transform: [{scale: troca.interpolate({inputRange: [0, 1], outputRange: [0.5, 1]})}]}}>
+          <Icon name={icon ?? ICONE_DA_VARIANTE[v]} size="md" color={corDoIcone} weight={icon ? undefined : "fill"} />
+        </Animated.View>
+        <Animated.View style={[s.corpoDoAlerta, {opacity: troca, transform: [{translateY: troca.interpolate({inputRange: [0, 1], outputRange: [descida, 0]})}]}]}>
           {/* 0.32.0: o título é 16 em peso médio, na entrelinha do token (24), e na cor do estado
               (o mesmo par `-400` do ícone); a descrição é 14 (o `xs` do nativo). Era 16 em
               seminegrito, na cor do texto, e a descrição também 16. */}
@@ -493,12 +515,12 @@ export function Alert({
           {children != null
             ? (typeof children === "string" ? <Text size={suave ? "base" : "xs"} tone={suave ? undefined : "muted"}>{children}</Text> : children)
             : state ? <Text size={suave ? "base" : "xs"} tone={suave ? undefined : "muted"}>{strings.universalState[state]}</Text> : null}
-        </View>
+        </Animated.View>
       </View>
       {/* ⚠ Era `label="Close"` literal, e ficava em inglês num app em português — a tabela de
           frases não tinha `close` até o Lote 5 criá-la para o `Dialog`. Corrigido junto.
           0.32.0: o X é o `CloseButton` (o círculo neutro de 40), como no aviso da referência. */}
-      {onDismiss ? <CloseButton label={strings.close} onPress={onDismiss} /> : null}
+      {onDismiss ? <CloseButton label={strings.close} onPress={() => caixa.fechar(onDismiss)} /> : null}
       {action != null ? <View style={s.acaoDoAlerta}>{action}</View> : null}
     </View>
   );

@@ -150,7 +150,7 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement>, RefAtt
     /** Botões soltos (cápsulas com vão de 4), em vez de colados. */
     detached?: boolean;
 }
-export declare function ButtonGroup({ label, orientation, variant, size, fullWidth, disabled, detached, className, ...props }: ButtonGroupProps): React.JSX.Element;
+export declare function ButtonGroup({ label, orientation, variant, size, fullWidth, disabled, detached, className, ref: deFora, onPointerOver, onPointerLeave, ...props }: ButtonGroupProps): React.JSX.Element;
 export declare function Toolbar({ orientation, label, className, pressedStyle, tone, ...props }: HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement> & {
     orientation?: Responsive<Orientation>;
     label?: string;

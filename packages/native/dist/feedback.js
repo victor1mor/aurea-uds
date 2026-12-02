@@ -28,6 +28,7 @@ import { Icon } from "./icon.js";
 import { IconeEmMoldura } from "./moldura.js";
 import { AnelQueGira } from "./giro.js";
 import { useReduceMotion, driverNativo } from "./movimento.js";
+import { useCaixaQueFecha } from "./vida.js";
 import { gravidadeDoEstado } from "./strings.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
@@ -296,6 +297,25 @@ accessibilityLabel, accessibilityHint, ...rest }) {
     // azul no claro media 4,07:1 no fundo do tom); o corpo na cor do texto, a 16. Fora da Ember.
     const suave = appearance === "soft" && t.brand !== "ember";
     const corDoTituloSuave = suave && v !== "neutral" ? misturaNoOklab(corDoIcone, t.color.foreground, 0.75) : undefined;
+    // O AVISO QUE SE MOVE (o lote 132, o par do da web): dispensado, a altura fecha com a mola firme e só então o
+    // `onDismiss` avisa o app; trocando de tom, o ícone novo cresce e aparece, e o texto sobe. Sem desfoque (o aparelho não
+    // tem). Com menos movimento, nada se move e o `onDismiss` é na hora.
+    const caixa = useCaixaQueFecha();
+    const reduzir = useReduceMotion();
+    const troca = React.useRef(new Animated.Value(1)).current;
+    const tomAntes = React.useRef(v);
+    React.useEffect(() => {
+        if (tomAntes.current === v)
+            return;
+        tomAntes.current = v;
+        if (reduzir !== false)
+            return;
+        troca.setValue(0);
+        const a = Animated.timing(troca, { toValue: 1, duration: t.size.durationSlow, easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: driverNativo() });
+        a.start();
+        return () => a.stop();
+    }, [v]);
+    const descida = t.size.space1 + t.size.space05;
     return (_jsxs(View
     // Android: a região viva é o que faz o leitor falar sem foco, e ela cobre a moldura
     // inteira de propósito — o que muda é o conteúdo, e o "X" some junto quando o aviso fecha.
@@ -303,11 +323,12 @@ accessibilityLabel, accessibilityHint, ...rest }) {
         // Android: a região viva é o que faz o leitor falar sem foco, e ela cobre a moldura
         // inteira de propósito — o que muda é o conteúdo, e o "X" some junto quando o aviso fecha.
         accessibilityLiveRegion: v === "danger" ? "assertive" : "polite", style: [s.alerta, suave && [s.alertaSuave, { backgroundColor: comOpacidade(corDoIcone, 0.14) }],
-            action != null && s.alertaComAcao, style], ...rest, children: [_jsxs(View, { accessible: true, accessibilityLabel: accessibilityLabel, accessibilityHint: accessibilityHint, ...(v === "danger" ? { accessibilityRole: "alert" } : null), style: s.grupoDoAlerta, children: [_jsx(Icon, { name: icon ?? ICONE_DA_VARIANTE[v], size: "md", color: corDoIcone, weight: icon ? undefined : "fill" }), _jsxs(View, { style: s.corpoDoAlerta, children: [title != null && (suave
+            action != null && s.alertaComAcao, style, caixa.estilo,
+            caixa.fracao != null && { paddingVertical: t.size.space3 * caixa.fracao }], ...rest, onLayout: (e) => { caixa.aoMedir(e); rest.onLayout?.(e); }, children: [_jsxs(View, { accessible: true, accessibilityLabel: accessibilityLabel, accessibilityHint: accessibilityHint, ...(v === "danger" ? { accessibilityRole: "alert" } : null), style: s.grupoDoAlerta, children: [_jsx(Animated.View, { style: { opacity: troca, transform: [{ scale: troca.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] }, children: _jsx(Icon, { name: icon ?? ICONE_DA_VARIANTE[v], size: "md", color: corDoIcone, weight: icon ? undefined : "fill" }) }), _jsxs(Animated.View, { style: [s.corpoDoAlerta, { opacity: troca, transform: [{ translateY: troca.interpolate({ inputRange: [0, 1], outputRange: [descida, 0] }) }] }], children: [title != null && (suave
                                 ? _jsx(Text, { size: "base", weight: 700, style: corDoTituloSuave ? { color: corDoTituloSuave } : undefined, children: title })
                                 : _jsx(Text, { size: "base", weight: 500, tone: v === "neutral" ? undefined : v, children: title })), children != null
                                 ? (typeof children === "string" ? _jsx(Text, { size: suave ? "base" : "xs", tone: suave ? undefined : "muted", children: children }) : children)
-                                : state ? _jsx(Text, { size: suave ? "base" : "xs", tone: suave ? undefined : "muted", children: strings.universalState[state] }) : null] })] }), onDismiss ? _jsx(CloseButton, { label: strings.close, onPress: onDismiss }) : null, action != null ? _jsx(View, { style: s.acaoDoAlerta, children: action }) : null] }));
+                                : state ? _jsx(Text, { size: suave ? "base" : "xs", tone: suave ? undefined : "muted", children: strings.universalState[state] }) : null] })] }), onDismiss ? _jsx(CloseButton, { label: strings.close, onPress: () => caixa.fechar(onDismiss) }) : null, action != null ? _jsx(View, { style: s.acaoDoAlerta, children: action }) : null] }));
 }
 /**
  * O nada, dito com jeito.

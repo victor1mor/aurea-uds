@@ -198,7 +198,8 @@
       campo.focus();
       campo.select();
     } else {
-      estado.timer = setTimeout(estado.fechar, 1500);
+      // 2 s (o lote 132; era 1,5), como o "copiado" do bloco de código.
+      estado.timer = setTimeout(estado.fechar, 2000);
     }
     anunciar(texto);
   }
