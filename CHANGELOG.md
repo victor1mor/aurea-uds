@@ -562,6 +562,16 @@ temas, com e sem "menos movimento" (*"Pode, aprovado"*, 02/12/2026).
 - **`NavList` com `size="lg"`** (o ícone num círculo de 40 com a cor da categoria do item, `tone`, e a letra maior) e a
   **linha atual** (`current`, o fundo cinza, ouvida como escolhida; com `currentLabel`, o selo no lugar da seta).
 
+### Consertado
+
+- **Com "menos movimento", a altura do `Accordion` (web) abre e fecha na hora.** Desde a 0.96.0 ela andava com a mola no
+  Chrome e no Edge mesmo com a preferência ligada: a regra global de "menos movimento" (`*`, `::before`, `::after`) não
+  alcança a parte de dentro do `<details>` (`::details-content`), onde a altura anda. A regra nova mora no mesmo
+  `@supports` da mola (na lista da regra global, o navegador que não conhece essa parte jogaria fora a regra inteira). Sem
+  "menos movimento", nada muda. Foi esta mola que fazia a prova do alto contraste reprovar no Linux da CI no "Star" do
+  `iconbutton.html`: os exemplos do site moram numa sanfona, a altura dos de cima seguia crescendo durante as fotos, a página
+  descia e a foto pegava o "Expand code" de baixo.
+
 ### Não muda
 
 - A barra de cima do nativo (`Header`) não ganha o embaçado (pede uma biblioteca nova no aparelho) nem a largura máxima (é
@@ -579,6 +589,9 @@ temas, com e sem "menos movimento" (*"Pode, aprovado"*, 02/12/2026).
   limpo; com menos movimento, nada anda. Com o pacote de antes, reprova 12 de 13.
 - `native-lote119.test.tsx` e `native-lote-080.test.tsx` passam a achar a linha das etapas também como `Animated.View`
   (parada, é a mesma caixa).
+- `tests/visual/cores-forcadas-e-movimento.spec.ts`: a prova de "menos movimento" olha também o `::details-content` do
+  `<details>` (com o CSS de antes, reprova no `Accordion` e em toda página de peça, cujos exemplos moram numa sanfona), e a
+  folha que para tudo para as fotos inclui essa parte, numa regra à parte.
 
 ---
 

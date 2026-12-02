@@ -8459,6 +8459,13 @@ button.graph-node-body { cursor:pointer; }
   .accordion:not(.accordion-horizontal) { interpolate-size:allow-keywords; }
   .accordion:not(.accordion-horizontal) > .accordion-item::details-content { block-size:0; overflow:clip; overflow-clip-margin:calc(var(--focus-width) + var(--focus-offset)); transition:block-size var(--spring-firm),content-visibility var(--spring-firm) allow-discrete; }
   .accordion:not(.accordion-horizontal) > .accordion-item[open]::details-content { block-size:auto; transition:block-size var(--spring-smooth),content-visibility var(--spring-smooth) allow-discrete; }
+  /* Com menos movimento, a altura abre e fecha na hora (02/12/2026). A regra global (`*`, `::before`, `::after`) não alcança
+     esta parte do `<details>`, e ela fica AQUI, dentro do `@supports`: na lista da regra global, o navegador que não
+     conhece `::details-content` jogaria fora a regra inteira. */
+  @media (prefers-reduced-motion:reduce) {
+    .accordion:not(.accordion-horizontal) > .accordion-item::details-content,
+    .accordion:not(.accordion-horizontal) > .accordion-item[open]::details-content { transition:none; }
+  }
 }
 @keyframes aurea-desce { from { opacity:0; translate:0 calc(-1 * (var(--space-1) + var(--space-05))); filter:blur(var(--space-1)); } }
 .accordion:not(.accordion-horizontal) > .accordion-item[data-opening][open] > .accordion-content { animation:aurea-desce var(--spring-smooth) backwards; }
