@@ -39,7 +39,8 @@
   },
   "states": [
     "default",
-    "disabled"
+    "disabled",
+    "hover-follow"
   ],
   "tokens": [
     "--radius-control"

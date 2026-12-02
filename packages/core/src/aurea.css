@@ -5831,7 +5831,7 @@ button.graph-node-body { cursor:pointer; }
 }
 @keyframes aurea-desce { from { opacity:0; translate:0 calc(-1 * (var(--space-1) + var(--space-05))); filter:blur(var(--space-1)); } }
 .accordion:not(.accordion-horizontal) > .accordion-item[data-opening][open] > .accordion-content { animation:aurea-desce var(--spring-smooth) backwards; }
-.collapsible-panel { block-size:var(--collapsible-panel-height); transition:block-size var(--spring-smooth),opacity var(--duration-base) var(--ease-standard),translate var(--spring-smooth),filter var(--duration-base) var(--ease-standard); }
+.collapsible-panel { block-size:var(--collapsible-panel-height, auto); transition:block-size var(--spring-smooth),opacity var(--duration-base) var(--ease-standard),translate var(--spring-smooth),filter var(--duration-base) var(--ease-standard); }
 .collapsible-panel[data-starting-style] { block-size:0; opacity:0; translate:0 calc(-1 * (var(--space-1) + var(--space-05))); filter:blur(var(--space-1)); }
 .collapsible-panel[data-ending-style] { block-size:0; opacity:0; transition:block-size var(--spring-firm),opacity var(--duration-fast) var(--ease-standard); }
 

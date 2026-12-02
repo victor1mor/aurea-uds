@@ -358,10 +358,10 @@ function useDestaqueQueSegue(raiz) {
     return {
         sobre(e) {
             const g = raiz.current;
-            if (e.pointerType !== "mouse" || !g)
+            if (e.pointerType !== "mouse" || !g || coresForcadas())
                 return;
             const b = e.target?.closest?.(".btn");
-            if (!b || b.parentElement !== g || b.matches(":disabled,[aria-disabled='true']") || b.hasAttribute("data-hover-follow-at"))
+            if (!b || b.parentElement !== g || b.matches(":disabled,[aria-disabled=true]") || b.hasAttribute("data-hover-follow-at"))
                 return;
             if (!g.hasAttribute("data-hover-follow")) {
                 const outro = [...g.children].find(c => c !== b && c.classList.contains("btn"));
@@ -383,7 +383,11 @@ function useDestaqueQueSegue(raiz) {
         },
     };
 }
-const semFundo = (cor) => cor === "transparent" || /rgba?\([^)]*[,/]\s*0\s*\)$/.test(cor) || /oklch\([^)]*\/\s*0\s*\)$/.test(cor);
+// NO ALTO CONTRASTE DO WINDOWS NADA DESLIZA: o sistema troca a cor da peça de passagem pela do fundo, e o escolhido (que
+// fica sem fundo durante a passagem) sumia por um instante — a varredura das cores forçadas pegou, no pedido #191. Lá, o
+// escolhido troca na hora, como antes.
+const coresForcadas = () => typeof matchMedia === "function" && matchMedia("(forced-colors: active)").matches;
+const semFundo = (cor) => { const c = cor.split(" ").join(""); return c === "transparent" || c.endsWith(",0)") || c.endsWith("/0)"); };
 // Toolbar: roving tabindex (setas navegam, Tab entra/sai) via Base UI.
 // G-AXIS-06 — o valor responsivo RESOLVIDO é a única fonte de verdade: ele vai para o motor, o
 // motor publica `data-orientation`/`aria-orientation` e ajusta o teclado, e a pele reage ao
@@ -441,7 +445,7 @@ export function ToggleGroup({ value, defaultValue, onValueChange, multiple, orie
     const resolvida = useResponsiveValue(orientation, "horizontal", ancora);
     const grupo = React.useMemo(() => ({ size }), [size]);
     const [escolha, setEscolha] = React.useState(defaultValue);
-    const desliza = !multiple && !detached;
+    const desliza = !multiple && !detached && !coresForcadas();
     const chave = desliza ? (value ?? escolha)?.join(",") : undefined;
     useDeslize(ancora, desliza ? ":scope > .toggle[data-pressed]" : ":scope > [data-aurea-nunca]", chave);
     useTrilhoDoDeslize(ancora, chave);
