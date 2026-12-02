@@ -21,6 +21,7 @@
     ],
     "indicatorPlacement": [
       "start",
+      "end",
       "none"
     ]
   },
@@ -149,9 +150,9 @@
     },
     {
       "name": "indicatorPlacement",
-      "type": "\"start\" | \"none\"",
+      "type": "\"start\" | \"end\" | \"none\"",
       "default": "\"start\"",
-      "description": "On the web the dot sits at the start. none removes it, only with variant=\"card\", where the card itself shows the choice; the option is still a native radio inside."
+      "description": "Where the dot sits: start (the default) or end, at the end of the row with the name at the start — the native package's value. none removes it, only with variant=\"card\", where the card itself shows the choice; the option is still a native radio inside."
     },
     {
       "name": "RadioGroup.Item",

@@ -23,7 +23,7 @@ import {Popover as BasePopover} from "@base-ui/react/popover";
 // reexportados porque o `ehControle` do `Field` compara por IDENTIDADE de referência: dois
 // objetos diferentes com o mesmo nome quebrariam o rótulo do campo em silêncio.
 import {Textarea, Checkbox, Radio, Switch, Range, InputGroup, InputGroupAddon, ColorSwatch, Kbd, type ColorSwatchOption, type FieldSize, type FieldVariant} from "./markup.js";
-import {Icon, type IconName} from "./system.js";
+import {Icon, type IconName, type AureaIcon} from "./system.js";
 import {IconButton} from "./actions.js";
 // A FAMÍLIA DE COR (0.32.0, ADR-0069) — as peças INTERNAS moram aqui, no topo, antes do primeiro export (auxiliar
 // entre exports entra na fatia de outro componente — regra do check 22). As públicas (`ColorArea`, `Slider` com
@@ -592,8 +592,9 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>,"de
   /** `card` faz de cada opção um cartão inteiro — o cartão de escolha, o mesmo nome do nativo (CHK-01). O escolhido sobe com
    *  sombra. O site B (aprovado pela bancada em 01/11/2026). */
   variant?:"list"|"card";
-  /** Na web a marca fica no início. `none` tira a bolinha — só no `card`, em que o cartão inteiro já mostra a escolha. */
-  indicatorPlacement?:"start"|"none"}
+  /** Onde fica a bolinha: `start` (o padrão) ou `end`, no fim da linha (o lote 130, 01/12/2026 — o valor do nativo). `none`
+   *  tira a bolinha — só no `card`, em que o cartão inteiro já mostra a escolha. */
+  indicatorPlacement?:"start"|"end"|"none"}
 export function RadioGroup({label,labelHidden,description,error,value,defaultValue,onValueChange,name,disabled,invalid,orientation="vertical",required,variant="list",indicatorPlacement="start",children,className,...props}:RadioGroupProps){
   const auto=React.useId();
   const [proprio,setProprio]=React.useState<string|undefined>(defaultValue);
@@ -612,7 +613,7 @@ export function RadioGroup({label,labelHidden,description,error,value,defaultVal
   return <div role="radiogroup" aria-labelledby={idRotulo} aria-describedby={[idDescricao,idErro].filter(Boolean).join(" ")||undefined}
     aria-orientation={orientation} aria-required={required||undefined} aria-invalid={error||invalid?true:undefined}
     className={cx("radio-group",orientation==="horizontal"&&"radio-group-horizontal",labelHidden&&"radio-group-bare",
-      variant==="card"&&indicatorPlacement==="none"&&"radio-group-indicator-none",className)} {...props}>
+      variant==="card"&&indicatorPlacement==="none"&&"radio-group-indicator-none",indicatorPlacement==="end"&&"radio-group-indicator-end",className)} {...props}>
     <span className={cx("label",labelHidden&&"sr-only")} id={idRotulo}><span>{label}{required?<span className="label-required" aria-hidden="true">*</span>:null}</span></span>
     {description&&<span className="field-description" id={idDescricao}>{description}</span>}
     {variant==="card"?<div className="radio-group-cards">{opcoes}</div>:orientation==="horizontal"?<div className="radio-group-items">{opcoes}</div>:opcoes}
@@ -1167,20 +1168,28 @@ return <BaseOTPField.Root id={id} length={length} value={value} defaultValue={de
 export type SegmentedControlSelectedStyle="current"|"neutral"|"contrast"|"brand"|"ring"|"dot"|"emphasis";
 // O SITE B (aprovado pela bancada em 01/11/2026, os itens 3 e 8): `items[].icon` (o escolhido troca sozinho para a forma
 // cheia), `size="2xl"` (segmento de 48), `wrap` (quebra linha, o trilho com canto 22) e `orientation="vertical"` (em pé).
-export function SegmentedControl({items,value,onChange,label,fullWidth,size="md",selectedStyle,wrap,orientation="horizontal",className}:{items:Array<{value:string;label:ReactNode;href?:string;icon?:IconName;
+// `justify` e `disabled` (o lote 130, 01/12/2026 — a paridade com o nativo, E3): onde o controle fica quando cabe na linha
+// (`start`, o padrão; `center`; `end`) e o controle inteiro indisponível. Os mesmos nomes do nativo. Com `fullWidth` ele ocupa
+// a linha, e o `justify` não tem efeito — como lá.
+export type SegmentedControlJustify="start"|"center"|"end";
+export function SegmentedControl({items,value,onChange,label,fullWidth,size="md",selectedStyle,wrap,orientation="horizontal",justify="start",disabled,className}:{items:Array<{value:string;label:ReactNode;href?:string;icon?:IconName;
   /** O segmento indisponível (o AUD-1, parte 4 — 22/11/2026): apagado e sem escolha; as setas o pulam, como em todo grupo de
    *  rádio. Com `href`, vira `<button aria-disabled>`, como a linha indisponível do `NavList`. O mesmo nome do nativo. */
-  disabled?:boolean}>;value:string;onChange?:(v:string)=>void;label?:string;fullWidth?:boolean;size?:"sm"|"md"|"lg"|"xl"|"2xl";selectedStyle?:SegmentedControlSelectedStyle;wrap?:boolean;orientation?:"horizontal"|"vertical";className?:string}){
+  disabled?:boolean}>;value:string;onChange?:(v:string)=>void;label?:string;fullWidth?:boolean;size?:"sm"|"md"|"lg"|"xl"|"2xl";selectedStyle?:SegmentedControlSelectedStyle;wrap?:boolean;orientation?:"horizontal"|"vertical";
+  /** Onde o controle fica quando cabe na linha. O mesmo nome do nativo. */
+  justify?:SegmentedControlJustify;
+  /** Todos os segmentos indisponíveis: apagados e sem escolha. O mesmo nome do nativo. */
+  disabled?:boolean;className?:string}){
 const s=useAureaStrings();
 // S-04 (05/11/2026): o escolhido DESLIZA de um segmento ao outro, em vez de pular (`useDeslize`, no `internal`). Só na
 // escolha: com `href` a troca é de página, e a página nova já nasce com o escolhido no lugar.
 const fila=React.useRef<HTMLDivElement|null>(null);
 useDeslize(fila,".active",value);
 const classe=cx("segmented",fullWidth&&"segmented-full",size==="sm"&&"segmented-sm",size==="lg"&&"segmented-lg",size==="xl"&&"segmented-xl",size==="2xl"&&"segmented-2xl",
-  wrap&&orientation!=="vertical"&&"segmented-wrap",orientation==="vertical"&&"segmented-vertical",className);
+  wrap&&orientation!=="vertical"&&"segmented-wrap",orientation==="vertical"&&"segmented-vertical",!fullWidth&&justify!=="start"&&`segmented-justify-${justify}`,className);
 const miolo=(i:{value:string;label:ReactNode;icon?:IconName})=>i.icon?<><Icon name={i.icon} weight={i.value===value?"fill":"regular"}/>{i.label}</>:i.label;
-if(items.length>0&&items.every(i=>i.href!=null))return <nav className={classe} data-segment-style={selectedStyle} aria-label={label??s.optionsLabel}>{items.map(i=>i.disabled?<button key={i.value} type="button" aria-disabled="true">{miolo(i)}</button>:<a key={i.value} href={i.href} className={i.value===value?"active":undefined} aria-current={i.value===value?"page":undefined}>{miolo(i)}</a>)}</nav>;
-return <BaseRadioGroup ref={fila} className={classe} data-segment-style={selectedStyle} aria-label={label??s.optionsLabel} aria-orientation={orientation==="vertical"?"vertical":undefined} value={value} onValueChange={v=>onChange?.(String(v))}>
+if(items.length>0&&items.every(i=>i.href!=null))return <nav className={classe} data-segment-style={selectedStyle} aria-label={label??s.optionsLabel}>{items.map(i=>i.disabled||disabled?<button key={i.value} type="button" aria-disabled="true">{miolo(i)}</button>:<a key={i.value} href={i.href} className={i.value===value?"active":undefined} aria-current={i.value===value?"page":undefined}>{miolo(i)}</a>)}</nav>;
+return <BaseRadioGroup ref={fila} className={classe} data-segment-style={selectedStyle} aria-label={label??s.optionsLabel} aria-orientation={orientation==="vertical"?"vertical":undefined} value={value} disabled={disabled} onValueChange={v=>onChange?.(String(v))}>
 {items.map(i=><BaseRadio.Root key={i.value} value={i.value} className={i.value===value?"active":undefined} disabled={i.disabled} nativeButton render={<button type="button"/>}>{miolo(i)}</BaseRadio.Root>)}
 </BaseRadioGroup>}
 
@@ -1359,7 +1368,10 @@ export interface SelectOptGroup{label:ReactNode;items:SelectOption[]}
 type SelectChange={target:{value:string;name?:string};currentTarget:{value:string;name?:string}};
 export interface SelectProps extends Omit<ButtonHTMLAttributes<HTMLButtonElement>,"value"|"defaultValue"|"onChange"|"name">,RefAttributes<HTMLButtonElement>{
   items?:SelectOption[]|SelectOptGroup[];value?:string;defaultValue?:string;onChange?:(e:SelectChange)=>void;
-  onValueChange?:(value:string)=>void;placeholder?:ReactNode;name?:string;required?:boolean;size?:Responsive<FieldSize>}
+  onValueChange?:(value:string)=>void;placeholder?:ReactNode;name?:string;required?:boolean;size?:Responsive<FieldSize>;
+  /** A seta do gatilho (o lote 130, 01/12/2026 — o mesmo nome do nativo): um nome do sprite ou o desenho do app no lugar da
+   *  seta de sempre, ou `false` para não ter seta. Sem ele, a seta de sempre. */
+  chevron?:AureaIcon|false}
 const ehGrupoDoSelect=(i:SelectOption|SelectOptGroup):i is SelectOptGroup=>typeof i==="object"&&i!=null&&"items" in i;
 // Lê `<option>`/`<optgroup>` como o navegador lê: `value` ausente vale o TEXTO da opção.
 function opcoesDosFilhos(children:ReactNode):(SelectOption|SelectOptGroup)[]{
@@ -1377,7 +1389,7 @@ const itemDoSelect=(o:SelectOption)=><BaseSelect.Item key={o.value} value={o.val
   <span className="combobox-check" aria-hidden="true"><BaseSelect.ItemIndicator><Icon name="check" size="sm"/></BaseSelect.ItemIndicator></span>
   <BaseSelect.ItemText>{o.label}</BaseSelect.ItemText>
 </BaseSelect.Item>;
-export const Select=forwardRef<HTMLButtonElement,SelectProps>(function Select({items,children,value,defaultValue,onChange,onValueChange,placeholder,name,required,disabled,size,className,...props},ref){
+export const Select=forwardRef<HTMLButtonElement,SelectProps>(function Select({items,children,value,defaultValue,onChange,onValueChange,placeholder,name,required,disabled,size,chevron,className,...props},ref){
   const portal=usePortalContainer();
   const lista=items??opcoesDosFilhos(children);
   const planas=lista.flatMap(i=>ehGrupoDoSelect(i)?i.items:[i]);
@@ -1389,8 +1401,9 @@ export const Select=forwardRef<HTMLButtonElement,SelectProps>(function Select({i
   };
   return <BaseSelect.Root items={planas.map(o=>({value:o.value,label:o.label}))} {...(value!==undefined?{value}:{defaultValue:inicial})}
     onValueChange={v=>mudar(v as string|null)} name={name} required={required} disabled={disabled}>
-    <BaseSelect.Trigger ref={ref} className={cx("select","select-trigger",peleDoEixo("select",size),className)} {...props}>
+    <BaseSelect.Trigger ref={ref} className={cx("select","select-trigger",peleDoEixo("select",size),chevron!==undefined&&"select-chevron-own",className)} {...props}>
       <BaseSelect.Value placeholder={placeholder} className="select-value"/>
+      {chevron&&<Icon name={chevron} size="sm" className="select-chevron"/>}
     </BaseSelect.Trigger>
     <BaseSelect.Portal container={portal}><BaseSelect.Positioner className="positioner" sideOffset={6} alignItemWithTrigger={false}>
       <BaseSelect.Popup className="menu combobox-popup">

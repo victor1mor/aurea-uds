@@ -83,6 +83,15 @@ The system's size step — sm, md and lg, the same scale as the fields beside it
 <Switch label="Large text" defaultChecked size="lg" />
 ```
 
+### Where the switch sits on a long label
+
+align: center, the default, centres the switch on the whole block; start puts it at the top, beside the first line. It only changes when the text runs to more than one line. The same prop as the native package.
+
+```tsx
+<Switch label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+<Switch align="start" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -96,3 +105,4 @@ The system's size step — sm, md and lg, the same scale as the fields beside it
 | `disabled` | `boolean` | false | Native disabled. |
 | `className` | `string` | — | Extra classes. Switch applies immediately; a Checkbox waits for the form to be submitted. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. |
+| `align` | `"center" \| "start"` | "center" | Where the switch sits against the text: center on the whole block, start at the top of the first line. It only changes with text of more than one line. The same prop as the native package. |

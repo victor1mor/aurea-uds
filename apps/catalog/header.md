@@ -74,6 +74,16 @@ itemsJustify="start" puts the links right after the brand; end, the default, put
 />
 ```
 
+### The side space of the flush bar
+
+inset sets the space on the sides of the flush bar: bar, the usual 20; page, the 16 of the page content, so the title lines up with the text below; none, for a bar already inside padded content. The same prop as the native package.
+
+```tsx
+<Header variant="flush" inset="bar" brand={<strong>Acme</strong>} />
+<Header variant="flush" inset="page" brand={<strong>Acme</strong>} />
+<Header variant="flush" inset="none" brand={<strong>Acme</strong>} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -97,3 +107,4 @@ itemsJustify="start" puts the links right after the brand; end, the default, put
 | `currentTab` | `string` | — | The id of the current area in the second row. |
 | `tabsLabel` | `string` | "Sections" | The accessible name of the second row. |
 | `tabsEnd` | `ReactNode` | — | What sits at the END of the second row, opposite the areas: the Web \| Native switch of the reference's documentation. Hidden below 768, as there. Shown only with tabs. |
+| `inset` | `"bar" \| "page" \| "none"` | "bar" | Only on the flush bar: the space on its sides. bar is the usual 20; page is the 16 of the page content, so the title lines up with the text below; none is for a bar that already sits inside padded content. The same prop as the native package. |

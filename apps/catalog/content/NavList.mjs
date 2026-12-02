@@ -127,5 +127,17 @@ export default {
         {id: "patterns", label: "Patterns", icon: "puzzle-piece", tone: "orange", href: "#", current: true},
       ]})),
     },
+    {
+      title: "Your own arrow, or none",
+      description: "chevron changes the \"this opens\" arrow at the end of a row with a destination — a sprite name or "
+        + "the app's own drawing — and false removes it. The same prop as the native package.",
+      code: `<NavList chevron="arrow-up-right" items={[{id: "docs", label: "Documentation", icon: "book-open", href: "/docs"}]} />
+<NavList chevron={false} items={[{id: "docs", label: "Documentation", icon: "book-open", href: "/docs"}]} />`,
+      render: () => h("div", {style: {display: "grid", gap: "var(--space-4)", ...box}},
+        h(Card, null, h(NavList, {chevron: "arrow-up-right", items: [{id: "docs", label: "Documentation", icon: "book-open", href: "#docs"},
+          {id: "status", label: "Service status", icon: "pulse", href: "#status"}]})),
+        h(Card, null, h(NavList, {chevron: false, items: [{id: "docs2", label: "Documentation", icon: "book-open", href: "#docs"},
+          {id: "status2", label: "Service status", icon: "pulse", href: "#status"}]}))),
+    },
   ],
 };

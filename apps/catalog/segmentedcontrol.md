@@ -113,6 +113,28 @@ selectedStyle (ADR-0084): current — the raised capsule with the yellow line, t
 <SegmentedControl selectedStyle="emphasis" label="View" value={view} onChange={setView} items={views} />
 ```
 
+### Where the control sits
+
+justify places the control when it fits on the line: start (the default), center or end. With fullWidth it fills the line, and justify has no effect. The same prop as the native package.
+
+```tsx
+<SegmentedControl justify="start" label="View" value={view} onChange={setView}
+  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
+<SegmentedControl justify="center" label="View" value={view} onChange={setView}
+  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
+<SegmentedControl justify="end" label="View" value={view} onChange={setView}
+  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
+```
+
+### The whole control unavailable
+
+disabled on the control dims every segment, and none can be chosen; the screen reader hears them as unavailable. One segment alone uses disabled on its item. The same prop as the native package.
+
+```tsx
+<SegmentedControl disabled label="View" value="list"
+  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}, {value: "table", label: "Table"}]} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -128,3 +150,5 @@ selectedStyle (ADR-0084): current — the raised capsule with the yellow line, t
 | `wrap` | `boolean` | false | The track breaks onto more lines when the options do not fit, and takes the card radius (22). |
 | `orientation` | `"horizontal" \| "vertical"` | "horizontal" | vertical stands the control up: the control as wide as its widest segment and every segment that width, the track with the card radius (22). With fullWidth it takes the width of its container. |
 | `className` | `string` | — | Web only. Added to the track (the radio group, or the <nav> when every item has href). |
+| `justify` | `"start" \| "center" \| "end"` | "start" | Where the control sits when it fits on the line. With fullWidth it fills the line and justify has no effect. The same prop as the native package. |
+| `disabled` | `boolean` | false | Every segment unavailable: dimmed, nothing can be chosen, and the screen reader hears them as unavailable. A single segment uses items[].disabled. The same prop as the native package. |

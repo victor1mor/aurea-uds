@@ -6,7 +6,7 @@ import React, {type HTMLAttributes, type RefAttributes, type ReactNode} from "re
 import {useRender} from "@base-ui/react/use-render";
 import {cx, useAureaStrings} from "./internal.js";
 import {useDirection} from "@base-ui/react/direction-provider";
-import {Icon} from "./system.js";
+import {Icon, type AureaIcon} from "./system.js";
 import {IconButton} from "./actions.js";
 // A galeria AMPLIA num Dialog, e o Dialog já existe (trava do item L2). O import é para `overlays`,
 // que como este módulo mora no "resto" do DAG e não importa `media` — não há ciclo.
@@ -220,8 +220,13 @@ export interface ImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElemen
   frame?:"phone";
   /** GAR-15 (0.28.0): a captura do tema escuro. A página em `data-theme="dark"` mostra esta; no claro,
    *  a de `src`. A que não aparece fica `display:none`, fora da árvore de acessibilidade. */
-  srcDark?:string}
-export function Image({ratio,fit,alt,className,style,render,onError,frame,srcDark,...props}:ImageProps){
+  srcDark?:string;
+  /** O que aparece no lugar da imagem que não carregou (o lote 130, 01/12/2026 — o mesmo nome do nativo). Sem ele, o desenho
+   *  de imagem sobre a caixa reservada. */
+  fallback?:ReactNode;
+  /** O desenho do substituto: um nome do sprite, o desenho do app, ou `false` para a caixa vazia. Padrão: `image`. */
+  fallbackIcon?:AureaIcon|false}
+export function Image({ratio,fit,alt,className,style,render,onError,frame,srcDark,fallback,fallbackIcon,...props}:ImageProps){
   const [quebrou,setQuebrou]=React.useState(false);
   // A proporção vai INLINE e só quando existe. Declará-la no core com fallback `auto` custou uma
   // medição em 15/08/2026: `auto` vence o `aspect-ratio: auto <width>/<height>` que o navegador
@@ -248,7 +253,7 @@ export function Image({ratio,fit,alt,className,style,render,onError,frame,srcDar
   // `role="img"` com `aria-label={alt}`: a caixa de erro continua sendo a imagem para quem usa
   // leitor de tela, com o mesmo texto alternativo. Sem isso o `alt` some junto com o `<img>`.
   const conteudo=quebrou
-    ?<span className={cx("image","image-broken",fit==="contain"&&"image-contain",!frame&&className)} style={daImagem} role="img" aria-label={alt}><Icon name="image"/></span>
+    ?<span className={cx("image","image-broken",fit==="contain"&&"image-contain",!frame&&className)} style={daImagem} role="img" aria-label={alt}>{fallback??(fallbackIcon===false?null:<Icon name={fallbackIcon??"image"}/>)}</span>
     :srcDark?<>{elemento}{escuro}</>:elemento;
   if(!frame)return conteudo;
   return <span className={cx("image-frame",`image-frame-${frame}`,className)} style={style}>{conteudo}</span>;

@@ -33,6 +33,17 @@ Which edge the panel comes from. bottom is the sheet that rises on a phone, with
 <Drawer open={open} onClose={close} title="Side bottom" side="bottom">…</Drawer>
 ```
 
+### Content that scrolls on its own
+
+scroll, on by default, makes the body scroll. Turn it off when the content already scrolls by itself: the body hands it the height that is left, and there is only one scrollbar. The same prop as the native package.
+
+```tsx
+<Drawer open={open} onClose={close} side="right" title="Activity">{lines}</Drawer>
+<Drawer open={open} onClose={close} side="right" title="Activity" scroll={false}>
+  <div role="region" aria-label="Activity" tabIndex={0} style={{overflowY: "auto"}}>{lines}</div>
+</Drawer>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -43,3 +54,4 @@ Which edge the panel comes from. bottom is the sheet that rises on a phone, with
 | `footer` | `ReactNode` | — | The actions row, at the end, with 8 between the buttons. Left out, there is no footer. |
 | `onClose` | `() => void` | — | Escape, backdrop and close button all route here. |
 | `side` | `"left" \| "right" \| "top" \| "bottom"` | bottom | The edge it slides from — all four, as in the reference library; bottom is the panel that rises on a phone. left/right are PHYSICAL sides. The side ones are 320 wide on a phone and 384 from 640 up (never more than 85% of the screen), with the 22 corner on the inner side; top and bottom take the full width and up to 85% of the height, with the 32 sheet corner and the 36 × 4 handle. A swipe toward its edge closes it. The default is bottom, as in the reference library. On native the default stays right: the native drawer only slides sideways, and the panel that rises from the bottom is BottomSheet. |
+| `scroll` | `boolean` | true | The body scrolls, with the title and the footer held in place. Turn it off when the content already scrolls on its own: the body stops scrolling and hands the remaining height to the content. The same prop as the native package. |

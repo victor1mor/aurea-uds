@@ -6,8 +6,8 @@
     "modulos": 42,
     "componentes": 148,
     "hooks": 16,
-    "aliasesLiterais": 123,
-    "propsDistintas": 423
+    "aliasesLiterais": 128,
+    "propsDistintas": 432
   },
   "aliases": {
     "ButtonVariant": {
@@ -2052,6 +2052,15 @@
         "emphasis"
       ]
     },
+    "SegmentedControlJustify": {
+      "module": "inputs-client",
+      "raw": "\"start\" | \"center\" | \"end\"",
+      "union": [
+        "start",
+        "center",
+        "end"
+      ]
+    },
     "SeparatorSpacing": {
       "module": "layout-client",
       "raw": "\"none\" | \"tight\" | \"normal\" | \"loose\"",
@@ -2457,6 +2466,32 @@
         "none"
       ]
     },
+    "SkeletonRadius": {
+      "module": "markup",
+      "raw": "\"sm\" | \"control\" | \"card\"",
+      "union": [
+        "sm",
+        "control",
+        "card"
+      ]
+    },
+    "HeaderInset": {
+      "module": "markup",
+      "raw": "\"bar\" | \"page\" | \"none\"",
+      "union": [
+        "bar",
+        "page",
+        "none"
+      ]
+    },
+    "ControlAlign": {
+      "module": "markup",
+      "raw": "\"center\" | \"start\"",
+      "union": [
+        "center",
+        "start"
+      ]
+    },
     "RangeOrientation": {
       "module": "markup",
       "raw": "\"horizontal\" | \"vertical\"",
@@ -2568,6 +2603,15 @@
       "union": [
         "primary",
         "secondary"
+      ]
+    },
+    "TabsJustify": {
+      "module": "navigation-client",
+      "raw": "\"start\" | \"center\" | \"end\"",
+      "union": [
+        "start",
+        "center",
+        "end"
       ]
     },
     "PaginationVariant": {
@@ -7452,9 +7496,10 @@
             {
               "name": "indicatorPlacement",
               "optional": true,
-              "type": "\"start\" | \"none\"",
+              "type": "\"start\" | \"end\" | \"none\"",
               "values": [
                 "start",
+                "end",
                 "none"
               ]
             }
@@ -7566,6 +7611,22 @@
               ]
             },
             {
+              "name": "justify",
+              "optional": true,
+              "type": "SegmentedControlJustify",
+              "values": [
+                "start",
+                "center",
+                "end"
+              ]
+            },
+            {
+              "name": "disabled",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "className",
               "optional": true,
               "type": "string",
@@ -7635,6 +7696,12 @@
                 "md",
                 "lg"
               ]
+            },
+            {
+              "name": "chevron",
+              "optional": true,
+              "type": "AureaIcon | false",
+              "values": null
             }
           ]
         },
@@ -8518,6 +8585,15 @@
               ]
             },
             {
+              "name": "align",
+              "optional": true,
+              "type": "ControlAlign",
+              "values": [
+                "center",
+                "start"
+              ]
+            },
+            {
               "name": "indeterminate",
               "optional": true,
               "type": "boolean",
@@ -9005,6 +9081,12 @@
               "values": null
             },
             {
+              "name": "minColumnWidth",
+              "optional": true,
+              "type": "GridMin | number | (string & {})",
+              "values": null
+            },
+            {
               "name": "columns",
               "optional": true,
               "type": "number",
@@ -9038,6 +9120,16 @@
               "optional": true,
               "type": "boolean",
               "values": null
+            },
+            {
+              "name": "inset",
+              "optional": true,
+              "type": "HeaderInset",
+              "values": [
+                "bar",
+                "page",
+                "none"
+              ]
             },
             {
               "name": "items",
@@ -9345,6 +9437,12 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "trailing",
+              "optional": true,
+              "type": "ReactNode",
+              "values": null
             }
           ]
         },
@@ -9627,6 +9725,15 @@
                 "md",
                 "lg"
               ]
+            },
+            {
+              "name": "align",
+              "optional": true,
+              "type": "ControlAlign",
+              "values": [
+                "center",
+                "start"
+              ]
             }
           ]
         },
@@ -9789,7 +9896,7 @@
         {
           "name": "Skeleton",
           "kind": "function",
-          "propsType": null,
+          "propsType": "SkeletonProps",
           "props": [
             {
               "name": "animation",
@@ -9799,6 +9906,34 @@
                 "pulse",
                 "none"
               ]
+            },
+            {
+              "name": "width",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "height",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "radius",
+              "optional": true,
+              "type": "SkeletonRadius",
+              "values": [
+                "sm",
+                "control",
+                "card"
+              ]
+            },
+            {
+              "name": "isLoading",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             }
           ]
         },
@@ -9902,6 +10037,15 @@
               "optional": true,
               "type": "(checked: boolean) => void",
               "values": null
+            },
+            {
+              "name": "align",
+              "optional": true,
+              "type": "ControlAlign",
+              "values": [
+                "center",
+                "start"
+              ]
             }
           ]
         },
@@ -10066,6 +10210,16 @@
               "optional": true,
               "type": "boolean",
               "values": null
+            },
+            {
+              "name": "inset",
+              "optional": true,
+              "type": "HeaderInset",
+              "values": [
+                "bar",
+                "page",
+                "none"
+              ]
             },
             {
               "name": "items",
@@ -10330,6 +10484,18 @@
               "name": "srcDark",
               "optional": true,
               "type": "string",
+              "values": null
+            },
+            {
+              "name": "fallback",
+              "optional": true,
+              "type": "ReactNode",
+              "values": null
+            },
+            {
+              "name": "fallbackIcon",
+              "optional": true,
+              "type": "AureaIcon | false",
               "values": null
             }
           ]
@@ -10664,6 +10830,12 @@
               ]
             },
             {
+              "name": "chevron",
+              "optional": true,
+              "type": "AureaIcon | false",
+              "values": null
+            },
+            {
               "name": "currentLabel",
               "optional": true,
               "type": "ReactNode",
@@ -10893,6 +11065,18 @@
               "values": null
             },
             {
+              "name": "doneIcon",
+              "optional": true,
+              "type": "AureaIcon | false",
+              "values": null
+            },
+            {
+              "name": "errorIcon",
+              "optional": true,
+              "type": "AureaIcon | false",
+              "values": null
+            },
+            {
               "name": "className",
               "optional": true,
               "type": "string",
@@ -11006,6 +11190,16 @@
               "values": [
                 "primary",
                 "secondary"
+              ]
+            },
+            {
+              "name": "justify",
+              "optional": true,
+              "type": "TabsJustify",
+              "values": [
+                "start",
+                "center",
+                "end"
               ]
             }
           ]
@@ -11311,6 +11505,12 @@
                 "top",
                 "bottom"
               ]
+            },
+            {
+              "name": "scroll",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             }
           ]
         },
@@ -11359,6 +11559,12 @@
                 "top",
                 "bottom"
               ]
+            },
+            {
+              "name": "scroll",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             }
           ]
         },
@@ -11833,6 +12039,18 @@
                 "fill",
                 "bold"
               ]
+            },
+            {
+              "name": "color",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string",
+              "values": null
             }
           ]
         }

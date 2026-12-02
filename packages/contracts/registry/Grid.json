@@ -83,6 +83,12 @@
       "type": "string",
       "default": "—",
       "description": "Where you set --grid-min for a denser or a wider grid. That variable is the adjustment knob, the same idea as --qr-size on QRCode: a column count as a prop would freeze a number that the container is the one who knows."
+    },
+    {
+      "name": "minColumnWidth",
+      "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | number | string",
+      "default": "\"md\"",
+      "description": "The narrowest a column may be: by name, as a CSS length, or as a number of pixels. It is the native package's name for min, which keeps working; with both, this one wins."
     }
   ],
   "axes": {

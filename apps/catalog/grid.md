@@ -117,6 +117,15 @@ gap also takes any step of the spacing scale that already exists, from "05" (2) 
 </Grid>
 ```
 
+### The native name: minColumnWidth
+
+minColumnWidth is the native package's name for min, and the same grid comes out: by name, as a CSS length, or as a number of pixels. min keeps working; with both, minColumnWidth wins.
+
+```tsx
+<Grid minColumnWidth="sm">…</Grid>
+<Grid minColumnWidth={160}>…</Grid>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -127,3 +136,4 @@ gap also takes any step of the spacing scale that already exists, from "05" (2) 
 | `columns` | `number` | — | A fixed number of equal columns. With it, `min` stops applying. With 12, Grid.Item's `span` gives the 7-of-12 layout of a website page. |
 | `Grid.Item span` | `Responsive<"1" \| … \| "12">` | — | Grid.Item is a grid child that knows how many columns it takes. Responsive and mobile-first: span={{base: "12", viewport: {md: "7"}}} takes the whole row on a narrow screen and 7 of 12 from md up. By container too ({base, container: {sm: …}}). Without span, one column, like any grid child. |
 | `className` | `string` | — | Where you set --grid-min for a denser or a wider grid. That variable is the adjustment knob, the same idea as --qr-size on QRCode: a column count as a prop would freeze a number that the container is the one who knows. |
+| `minColumnWidth` | `"xs" \| "sm" \| "md" \| "lg" \| number \| string` | "md" | The narrowest a column may be: by name, as a CSS length, or as a number of pixels. It is the native package's name for min, which keeps working; with both, this one wins. |

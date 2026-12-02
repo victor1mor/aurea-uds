@@ -264,6 +264,9 @@ img,svg { display:block; }
    e sem superfície própria: ela se funde ao fundo e cola no conteúdo, que começa logo
    abaixo. É o topo do nosso catálogo. */
 .topbar-flush { top:0; padding:var(--space-2) var(--space-5); background:var(--background); }
+/* O lote 130 (01/12/2026 — a paridade com o nativo, a regra do Victor de 24/11/2026): `inset` da `flush`, o recuo dos lados — `page` é o 16 do
+   conteúdo (o título alinha com o texto embaixo) e `none` é a barra que já vai dentro de um recuo. Os valores do nativo (R-02). */
+.topbar-flush.topbar-inset-page { padding-inline:var(--space-4); } .topbar-flush.topbar-inset-none { padding-inline:0; }
 /* divider (B-07): a linha que separa a barra grudada do conteúdo que passa por baixo. */
 .topbar-divider { border-block-end:var(--border-width) solid transparent; }
 .topbar-pill { top:var(--space-4); width:max-content; max-width:calc(100% - var(--space-8)); margin:var(--space-4) auto 0; justify-content:flex-start; gap:var(--space-2); padding:var(--space-2); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--card); color:var(--card-foreground); }
@@ -2057,6 +2060,9 @@ img,svg { display:block; }
 .radio-group-cards > .radio:has(input:focus-visible) { outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); }
 .radio-group-cards > .radio input:focus-visible + .control-mark { outline:none; }
 .radio-group-indicator-none > .radio-group-cards > .radio > .control-mark { display:none; }
+/* O lote 130 (01/12/2026 — a paridade com o nativo, a regra do Victor de 24/11/2026): `indicatorPlacement="end"` — a bolinha no fim da linha,
+   o nome no começo, como no nativo. Na lista e no cartão. Muda só o desenho: o campo continua antes da bolinha. */
+.radio-group-indicator-end .radio { display:flex; } .radio-group-indicator-end > .radio { align-self:stretch; } .radio-group-indicator-end .radio > .control-mark { order:1; margin-inline-start:auto; }
 @media (prefers-reduced-motion:reduce) { .radio-group-cards > .radio:has(input:checked) { translate:none; } }
 .checkbox > span > .muted { font-size:var(--text-xs); font-weight:var(--weight-regular); line-height:var(--space-4); }
 /* O CLIQUE COM SHIFT (26/11/2026, aprovado pelo Victor na bancada: "Pode"). O campo de verdade é invisível e cobre o
@@ -2122,6 +2128,11 @@ img,svg { display:block; }
 .checkbox-pill[data-tone="success"]:has(input:checked) { background:color-mix(in oklab,var(--success-400) 18%,transparent); color:var(--success-400); }
 .checkbox-pill[data-tone="success"] input:is(:checked,:indeterminate) + .control-mark { background:var(--success-400); color:var(--background); }
 .switch { display:inline-flex; align-items:center; gap:var(--space-3); font-size:var(--text-sm); font-weight:var(--weight-medium); cursor:pointer; }
+/* O lote 130 (01/12/2026 — a paridade com o nativo, a regra do Victor de 24/11/2026): `align`, onde a marca fica na altura do texto, com os
+   valores do nativo (E5). Sem ele, cada peça fica como sempre foi: a caixa e o rádio no meio da primeira linha (`start`), a
+   chave no meio do bloco (`center`). Só muda com texto de mais de uma linha. */
+:is(.checkbox,.radio).control-align-center { align-items:center; } :is(.checkbox,.radio).control-align-center > .control-mark { margin-top:0; }
+.switch.control-align-start { align-items:flex-start; } .switch.control-align-start > .switch-track { margin-top:max(0%, calc((1lh - var(--switch-h)) / 2)); }
 /* O TRILHO DO SWITCH (0.32.0): o da referência, 40 × 20 (sm 32 × 16, lg 48 × 24) — a largura é o
    dobro da altura. Era 42 × 24. A altura é a de controle MENOS 16: dá exatamente os três dela
    (32 · 36 · 40 → 16 · 20 · 24), continua andando com a densidade e passa pela `--step-h`, que é o
@@ -2283,6 +2294,9 @@ img,svg { display:block; }
    nativo (`alignSelf: "flex-start"`). Antes, numa coluna (`Stack`) ele esticava até a borda — o item de uma coluna
    flexível estica quando não tem largura. Ocupar a linha continua sendo pedido explícito: `fullWidth`. */
 .segmented:not(.segmented-full) { inline-size:fit-content; max-inline-size:100%; }
+/* O lote 130 (01/12/2026 — a paridade com o nativo, a regra do Victor de 24/11/2026): `justify`, onde o controle fica quando cabe na linha — os
+   mesmos nomes do nativo. Bloco, para a margem automática mandar; com `fullWidth` a classe não entra. */
+.segmented-justify-center,.segmented-justify-end { display:flex; } .segmented-justify-center { margin-inline:auto; } .segmented-justify-end { margin-inline-start:auto; }
 /* A CÁPSULA QUE NAVEGA (bloco 1, o 5-A — 23/10/2026): com `href` nos itens, o `SegmentedControl` é um <nav> de links — a
    chave Web | Native do site, a peça "Tabs em pílula" da referência na ponta da linha das áreas. O link tem a pele do
    segmento; o atual leva `aria-current="page"` e a mesma marca do escolhido. */
@@ -2599,6 +2613,10 @@ img,svg { display:block; }
 .card-interactive.card-lift { transition:transform var(--duration-base),box-shadow var(--duration-base),background var(--duration-fast); }
 @media (hover:hover) { .card-interactive.card-lift:hover { transform:translateY(calc(-1 * var(--space-1))); background:var(--card); box-shadow:var(--shadow-md); } }
 @media (prefers-reduced-motion:reduce) { @media (hover:hover) { .card-interactive.card-lift:hover { transform:none; } } }
+/* O lote 130 (01/12/2026 — a paridade com o nativo, a regra do Victor de 24/11/2026): o cartão clicável indisponível (`disabled`) — apagado,
+   o cursor de proibido e nada muda com o mouse em cima, como o item indisponível da `NavList`. */
+.card-interactive.card-disabled { opacity:var(--opacity-disabled); cursor:not-allowed; }
+@media (hover:hover) { .card-interactive.card-disabled:hover { transform:none; background:var(--card); box-shadow:none; } }
 .card-selected { border-color:transparent; background:color-mix(in oklab,var(--primary) 12%,var(--card)); }
 .card-danger { border-color:transparent; background:var(--danger-bg); }
 /* MT-01 (10/10/2026, ADR-0063): o cartão `contrast` traz `data-theme="dark"` no próprio elemento —
@@ -2730,6 +2748,9 @@ img,svg { display:block; }
 /* Mesma regra da .segmented (0.32.0, as medidas da referência): 4 de recheio, sem vão, a aba de 32
    (`--control-h-sm`, que anda com a densidade), 16 dos lados, peso médio. */
 .tabs { display:inline-flex; gap:0; padding:var(--space-1); border:0; border-radius:var(--radius-control); background:var(--muted); }
+/* O lote 130 (01/12/2026 — a paridade com o nativo, a regra do Victor de 24/11/2026): `justify` na fila deitada da `primary` — onde ela fica
+   quando cabe na linha, como no nativo. A `secondary` enche a linha e não recebe a classe. */
+.tabs-justify-center,.tabs-justify-end { display:flex; inline-size:fit-content; max-inline-size:100%; } .tabs-justify-center { margin-inline:auto; } .tabs-justify-end { margin-inline-start:auto; }
 /* Abas VERTICAIS (a família da orientação, achada pela matriz do §13). A raiz vira GRADE e
    não linha: com `flex-direction:row` o painel herdaria a altura da lista, e uma aba com
    muito conteúdo esticaria a coluna de rótulos junto — medido no navegador em 22/08/2026.
@@ -4109,6 +4130,9 @@ button.tag-main { cursor:pointer; }
 .dialog-icon-danger { background:var(--danger-bg); color:var(--danger-400); }
 .dialog-body { --dialog-ring:calc(var(--focus-width) + var(--focus-offset)); display:grid; grid-template-columns:minmax(0, 1fr); gap:14px; flex:1 1 auto; min-block-size:0; overflow-y:auto; overscroll-behavior:contain; margin-inline:calc(-1 * var(--dialog-ring)); padding:var(--dialog-ring); color:var(--muted-foreground); font-size:var(--text-sm); line-height:var(--space-5); }
 .dialog-header + .dialog-body { margin-block-start:calc(var(--space-2) - var(--dialog-ring)); }
+/* O lote 130 (01/12/2026 — a paridade com o nativo, a regra do Victor de 24/11/2026): `scroll={false}` no `Dialog` e no `Drawer` — o corpo não
+   rola e dá a altura que sobra ao conteúdo, que rola por conta própria. */
+.dialog-body-static { overflow:hidden; grid-template-rows:minmax(0,1fr); }
 .dialog-footer { display:flex; flex-wrap:wrap; align-items:center; justify-content:flex-end; gap:var(--space-2); }
 .dialog-body + .dialog-footer { margin-block-start:calc(var(--space-5) - var(--dialog-ring)); }
 .dialog-header + .dialog-footer { margin-block-start:var(--space-5); }
@@ -4435,6 +4459,10 @@ button.tag-main { cursor:pointer; }
    calendário — visto pelo Victor em 13/10/2026. Empate de força: vale a que vem depois, que é esta. */
 .date-picker-trigger { gap:var(--space-2); padding-inline-end:var(--step-field-px,var(--space-3)); }
 .select.date-picker-trigger { background-image:none; }
+/* O lote 130 (01/12/2026 — a paridade com o nativo, a regra do Victor de 24/11/2026): `chevron` no `Select` — o desenho do app no lugar da seta
+   de sempre (um ícone de verdade, na cor apagada), ou nenhum. Sem seta desenhada, o recheio do fim volta a ser o do começo. */
+.select.select-chevron-own { background-image:none; padding-inline-end:calc(var(--step-field-px,var(--space-3)) - var(--border-width)); }
+.select-trigger > .select-chevron { flex:none; margin-inline-start:auto; padding-inline-start:var(--space-2); box-sizing:content-box; color:var(--muted-foreground); }
 .date-picker-trigger > .icon { flex:none; color:var(--muted-foreground); }
 /* A janela abraça o calendário (o `.popover` tem um piso de largura para texto, e aqui não há texto). E é UMA
    superfície só, como na referência: a janela tem o fundo, a sombra e o canto, com recheio 12 (o `p-3` dela); o
@@ -5141,7 +5169,7 @@ button.graph-node-body { cursor:pointer; }
    Agora vale SÓ para o shell que não tem gaveta — o `apps/docs/index.html`, que traz a
    própria `.doc-sidebar` e o próprio JS de abrir. O shell do sistema segue em grid de uma
    coluna com a gaveta acima. Sai junto com aquela página (achado M13). */
-@media (width < 40em) { :root:not([data-density]) { --card-pad:var(--space-4); --section-gap:var(--space-4); } .doc-actions .select { flex:1; width:auto!important; min-width:0; } .doc-actions>.btn-primary { width:var(--control-h-md); padding:0; font-size:0; } .doc-actions>.btn-primary .mono { display:none; } .tabs,.pagination,.segmented { max-width:100%; overflow-x:auto; } .step:nth-child(3):before { display:none; } .alert { grid-template-columns:auto minmax(0,1fr); } .alert>:last-child { grid-column:2; justify-self:start; } .log-line { grid-template-columns:70px 58px minmax(0,1fr); gap:6px; } .queue-item>.badge { grid-column:2; justify-self:start; } .event-row>.badge { grid-column:3; justify-self:start; } .message { grid-template-columns:1fr; } .media-player { min-height:330px; aspect-ratio:auto; } .media-overlay-title { top:var(--space-3); left:var(--space-3); right:var(--space-3); } .media-controls { padding:10px; } .media-control-row { align-items:flex-start; flex-direction:column; gap:var(--space-2); } .media-control-row>.media-control-group { width:100%; justify-content:space-between; } .media-optional,.media-volume { display:none; } .media-time { padding:0 var(--space-1); font-size:var(--text-xs); } .toast-stack { inset-inline:var(--space-3); bottom:var(--space-3); } .toast { width:100%; min-width:0; grid-template-columns:minmax(0,1fr) auto; } .drawer { width:100%; padding:var(--space-5); } .dialog { padding:var(--space-5); } }
+@media (width < 40em) { :root:not([data-density]) { --card-pad:var(--space-4); --section-gap:var(--space-4); } .doc-actions .select { flex:1; width:auto!important; min-width:0; } .doc-actions>.btn-primary { width:var(--control-h-md); padding:0; font-size:0; } .doc-actions>.btn-primary .mono { display:none; } .tabs,.pagination,.segmented { max-width:100%; overflow-x:auto; } .alert { grid-template-columns:auto minmax(0,1fr); } .alert>:last-child { grid-column:2; justify-self:start; } .log-line { grid-template-columns:70px 58px minmax(0,1fr); gap:6px; } .queue-item>.badge { grid-column:2; justify-self:start; } .event-row>.badge { grid-column:3; justify-self:start; } .message { grid-template-columns:1fr; } .media-player { min-height:330px; aspect-ratio:auto; } .media-overlay-title { top:var(--space-3); left:var(--space-3); right:var(--space-3); } .media-controls { padding:10px; } .media-control-row { align-items:flex-start; flex-direction:column; gap:var(--space-2); } .media-control-row>.media-control-group { width:100%; justify-content:space-between; } .media-optional,.media-volume { display:none; } .media-time { padding:0 var(--space-1); font-size:var(--text-xs); } .toast-stack { inset-inline:var(--space-3); bottom:var(--space-3); } .toast { width:100%; min-width:0; grid-template-columns:minmax(0,1fr) auto; } .drawer { width:100%; padding:var(--space-5); } .dialog { padding:var(--space-5); } }
 @media (prefers-reduced-motion:reduce) { *,*:before,*:after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
 /* Os LAÇOS continuam, mais devagar (0.81.0; a regra de movimento do CLAUDE.md: "os laços mantêm o tempo próprio"). A
    regra de cima parava a rodinha (`.spinner`) e o círculo sem fim (`ProgressCircle` sem `value`): parados, eles liam

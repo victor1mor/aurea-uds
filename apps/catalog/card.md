@@ -52,6 +52,17 @@ fill="brand" paints the whole card in the brand colour, with the ink on top — 
 </Card>
 ```
 
+### A clickable card you cannot open yet
+
+disabled on the interactive card dims it, the press does nothing and a link does not navigate; the screen reader hears it as unavailable, and it stays in the Tab order. The same prop as the native package.
+
+```tsx
+<Card variant="interactive" disabled render={<a href="/reports" />}>
+  <strong>Reports</strong>
+  <p>Available on the Team plan.</p>
+</Card>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -71,3 +82,4 @@ fill="brand" paints the whole card in the brand colour, with the ink on top — 
 | `Card.Description` | `component` | — | The line under the title, 14/20 muted. 12 between the parts. |
 | `Card.Content` | `component` | — | The body: a column with 4 between the items. 12 between the parts. |
 | `Card.Footer` | `component` | — | The footer: a row (the buttons), 8 between them. 12 between the parts. |
+| `disabled` | `boolean` | false | Only on the interactive card: dimmed, the press does nothing (a link does not navigate), and the screen reader hears it as unavailable. It stays in the Tab order, like an unavailable NavList row. The same prop as the native package. |
