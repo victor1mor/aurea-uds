@@ -524,7 +524,7 @@ como deveria funcionar"*.
 
 ---
 
-## [0.98.0] — 2026-12-01
+## [0.98.0] — 2026-12-02
 
 **O lote 134: as lacunas da web de A a K** (a regra do Victor de 24/11/2026: os DEFEITOS antes da 1.0; e as 47 diferenças
 de medida, também antes da 1.0, pela maioria das referências, na revisão peça a peça). Aprovado pelo Victor na bancada
@@ -585,6 +585,30 @@ publicado de hoje.
   `native-lote-q-9b-exibicao` (o 0,5).
 
 ---
+
+## [0.97.0] — 2026-12-02
+
+**O lote 133: o item do menu do nativo em cápsula** (o AUD-1, a pergunta à parte "a cápsula nas linhas que nunca foram
+cápsula"). As seis linhas que ficaram fora do "Aprovo a cápsula" de 27/11/2026 foram medidas e contadas nas referências, e
+vistas pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos dois temas (01/12/2026).
+
+### Mudado
+
+- **O item do `DropdownMenu` do nativo é uma cápsula**, como o item de uma linha do menu da web desde a 0.84.0 (era o canto
+  de 16). O Victor: *"Cápsula, como na web"*. O texto continua a 16 da borda, como o da web. Só o item muda: a caixa do
+  submenu continua com o canto de 16, porque é superfície.
+
+### Não muda (a maioria já faz igual)
+
+- As referências contadas (sete, no código publicado e nas páginas vivas) usam um canto FIXO no item, que não cresce com a
+  altura da linha; nenhuma vira cápsula na linha alta. Por isso ficam como estão: a linha alta (com descrição) da `ListBox`
+  e da `NavList`, a pessoa da lateral (`Sidebar.User`) e a linha da `NavList` do nativo, que já é igual à da web. O estilo
+  `subtle` da barra de baixo também fica: em cápsula, ele ficaria igual ao `pill`.
+
+### Provas
+
+- `tests/unit/native-lote-q-9b-menu.test.tsx`: o item do menu do nativo cobra a cápsula (`radiusControl`, contínua) e o
+  texto a 16. Com o canto de 16 de antes, reprova.
 
 ## [0.96.0] — 2026-12-01
 

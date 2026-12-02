@@ -132,7 +132,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Radio](https://aureauds.dev/radio.md): Single choice within a group.
 - [RadioGroup](https://aureauds.dev/radiogroup.md): A group of radio options with a label, a description and an error, that keeps the chosen value — vertical or horizontal. RadioGroup.Item is the Radio.
 - [Range](https://aureauds.dev/range.md): Slider for selecting a value from a range.
-- [SearchField](https://aureauds.dev/searchfield.md): Text field specialized for search, with clear affordance.
+- [SearchField](https://aureauds.dev/searchfield.md): Text field specialized for search, with clear affordance. With text in the field, an Aurea clear button (the same ghost icon button as Combobox, named "Clear search") replaces the browser's own, so it looks the same in every browser — Firefox draws none. It stays out of the Tab order, as in the reference library: from the keyboard, Escape clears. Clearing goes through the app's `onChange`, so a controlled field empties too, and the focus returns to the field.
 - [Section](https://aureauds.dev/section.md): An edge-to-edge band of a website page, with its own surface, site spacing and, optionally, its own theme. variant="footer" makes it the site's footer; variant="hero" makes it the page opening.
 - [SegmentedControl](https://aureauds.dev/segmentedcontrol.md): Choose one option from a compact inline set.
 - [Select](https://aureauds.dev/select.md): Choose a single value from a closed list, in the Aurea skin.
@@ -465,6 +465,8 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Observability · ops](https://aureauds.dev/recipe-observability-ops.md)
 
 ## Releases
+- [v0.98.0](https://aureauds.dev/release-v0-98-0.md): Anchored badges take the size you ask for; SearchField draws its own clear button in every browser; key symbols get a name for screen readers; and a few measurements move to what most design systems do.
+- [v0.97.0](https://aureauds.dev/release-v0-97-0.md): The native DropdownMenu item is now a capsule, like the web menu item.
 - [v0.96.0](https://aureauds.dev/release-v0-96-0.md): Components that already exist start to move. Alerts and banners open and close their height with a spring, the single-choice ToggleGroup slides its selection, toasts rise with a spring and draw their check, and Accordion and Collapsible open with a spring.
 - [v0.95.0](https://aureauds.dev/release-v0-95-0.md): Fourteen measurements of fields, menus and small popups now follow what most design systems do. Spacing comes from the existing tokens.
 - [v0.94.0](https://aureauds.dev/release-v0-94-0.md): Web and native match a little more. Fifteen props the native package already had now exist on the web, with the same names — justify on Tabs and SegmentedControl, your own arrows and marks, scroll on Dialog and Drawer, Skeleton sizes, image fallbacks, align on the controls, a disabled Card and more.
