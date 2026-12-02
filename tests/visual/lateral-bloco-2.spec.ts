@@ -56,6 +56,8 @@ test("4-A · a cápsula: recolhida, o canto é o do controle; aberta, o do cart�
   if (estaRecolhida) await p.locator(".sidebar-collapse-trigger").click();
   expect((await caixa(p, lateral)).raio).toBe(await cantoContinuo(p, 22));
   await p.locator(".sidebar-collapse-trigger").click();
+  // A largura anda com a mola desde o lote 136: mede-se quando ela chega.
+  await expect.poll(async () => (await caixa(p, lateral)).w).toBe(68);
   const recolhida = await caixa(p, lateral);
   expect(recolhida.raio).toBe("999px");
   expect(recolhida.w, "a trilha").toBe(68);

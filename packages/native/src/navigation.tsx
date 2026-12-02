@@ -1148,7 +1148,10 @@ export function Stepper({
             // O alvo do toque tem 44 de altura (`targetMin`), com a parte de `space3` no meio — o recheio fica DENTRO do que se
             // toca, sem `hitSlop` (que o leitor de tela do Android não enxerga), como as abas do lote 121.
             return (
-              <View key={n} role="listitem" style={[s.itemDaBarra, it.disabled && {opacity: t.size.opacityDisabled}]}>
+              // Sem toque, o nome e o estado ficam no ITEM da lista (que tem papel): um `div` sem papel não pode ter nome (o axe,
+              // `aria-prohibited-attr`, achou na CI do pedido #195).
+              <View key={n} role="listitem" style={[s.itemDaBarra, it.disabled && {opacity: t.size.opacityDisabled}]}
+                    {...(it.onPress ? {} : {accessible: true, accessibilityLabel: nome, ...estadoAcessivel({selected: st === "active"}, "step")})}>
                 {it.onPress ? (
                   <Pressable onPress={it.disabled ? undefined : it.onPress} disabled={it.disabled} accessibilityRole="button"
                     accessibilityLabel={nome} {...estadoAcessivel({selected: st === "active", disabled: it.disabled || undefined}, "step")}
@@ -1156,9 +1159,7 @@ export function Stepper({
                     {parte}
                   </Pressable>
                 ) : (
-                  <View accessible accessibilityLabel={nome} {...estadoAcessivel({selected: st === "active"}, "step")} style={s.toqueDaBarra}>
-                    {parte}
-                  </View>
+                  <View style={s.toqueDaBarra}>{parte}</View>
                 )}
               </View>
             );
