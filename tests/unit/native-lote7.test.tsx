@@ -235,15 +235,18 @@ describe("NumberField — ele ESTICAVA, e o nosso CSS diz que abraça", () => {
   // 🔴 Achado olhando a primeira imagem da vitrine. O `.number-field` da web é `inline-flex`
   // (`aurea.css:704`) e ABRAÇA; a primeira versão daqui punha `flex: 1` no campo e PREENCHIA,
   // deixando o `−` e o `+` jogados nas pontas de um campo enorme.
-  it("por padrão abraça o conteúdo, com a largura do `.number-field-input`", () => {
+  // ⚠ LOTE 131 (01/12/2026): o padrão passou a ESTICAR, como a web — nenhuma referência fixa a largura do
+  // número (8 de 9). Os 64 do `.number-field-input` viraram o mínimo.
+  it("por padrão estica, com 64 de mínimo (era abraçar, com 64 fixos)", () => {
     render(<Envolve><NumberField value={3} testID="nf" /></Envolve>);
     // ⚠ `porID`, e não "a última View": o `Icon` de cada botão também é uma `View`, então a
     // última do registro não é o grupo. Terceira vez neste arquivo que a pergunta imprecisa
     // reprova código certo — a lição já está escrita duas vezes acima.
-    expect(StyleSheet.flatten(porID("View", "nf").style).alignSelf).toBe("flex-start");
-    expect(StyleSheet.flatten(porID("TextInput", "nf-campo").style).width)
+    expect(StyleSheet.flatten(porID("View", "nf").style).alignSelf).toBe("stretch");
+    expect(StyleSheet.flatten(porID("TextInput", "nf-campo").style).width).toBeUndefined();
+    expect(StyleSheet.flatten(porID("TextInput", "nf-campo").style).flex).toBe(1);
+    expect(StyleSheet.flatten(porID("TextInput", "nf-campo").style).minWidth)
       .toBe(tokens.size.space16);
-    expect(StyleSheet.flatten(porID("TextInput", "nf-campo").style).flex).toBeUndefined();
   });
 
   // O eixo é o da referência (medido no inventário) — esticar é decisão de USO.

@@ -466,6 +466,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 
 ## Releases
 - [v0.96.0](https://aureauds.dev/release-v0-96-0.md): Components that already exist start to move. Alerts and banners open and close their height with a spring, the single-choice ToggleGroup slides its selection, toasts rise with a spring and draw their check, and Accordion and Collapsible open with a spring.
+- [v0.95.0](https://aureauds.dev/release-v0-95-0.md): Fourteen measurements of fields, menus and small popups now follow what most design systems do. Spacing comes from the existing tokens.
 - [v0.94.0](https://aureauds.dev/release-v0-94-0.md): Web and native match a little more. Fifteen props the native package already had now exist on the web, with the same names — justify on Tabs and SegmentedControl, your own arrows and marks, scroll on Dialog and Drawer, Skeleton sizes, image fallbacks, align on the controls, a disabled Card and more.
 - [v0.93.0](https://aureauds.dev/release-v0-93-0.md): Web and native match a little more. Native Avatar gets tone and soft emphasis; web Accordion can be controlled with value and onValueChange; web Separator takes a label in the middle of the line.
 - [v0.92.0](https://aureauds.dev/release-v0-92-0.md): A theme inside a theme now picks the right colours, overlapping avatars stay apart, and hand-written measurements become tokens.

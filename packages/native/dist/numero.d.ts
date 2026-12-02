@@ -67,15 +67,12 @@ export interface NumberFieldProps {
     readOnly?: boolean;
     /**
      * `sm` · `md` · `lg`, como os outros campos, e `display`: o número grande de destaque, com a
-     * letra do título 2 (30). Ver `AureaNumberFieldSize`. Moeda em `display` pede `fullWidth`.
+     * letra do título 2 (30). Ver `AureaNumberFieldSize`.
      */
     size?: AureaNumberFieldSize;
     /**
-     * Ocupa a largura disponível em vez de abraçar o conteúdo. Padrão **false**.
-     *
-     * O padrão segue o `.number-field` da web, que é `inline-flex` (`aurea.css:704`) — e o mesmo
-     * eixo existe na referência (medido no inventário). **Ligue para moeda:** o campo em
-     * repouso tem `--space-16` (64dp), que cabe um contador e não cabe `R$ 1.234,50`.
+     * Ocupa a largura disponível. Desde o lote 131 é o que o campo já faz sem ela (como a web e as
+     * referências: nenhuma fixa a largura do número); continua aceita, para quem já a passa.
      */
     fullWidth?: boolean;
     /** O nome para o leitor de tela quando não há `Field` em volta. */
