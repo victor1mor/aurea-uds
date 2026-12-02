@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.98.0
+
+December 1, 2026
+
+Anchored badges take the size you ask for; SearchField draws its own clear button in every browser; key symbols get a name for screen readers; and a few measurements move to what most design systems do.
+
+[Read full release notes →](https://aureauds.dev/release-v0-98-0.md)
+
 ## v0.93.0
 
 December 1, 2026

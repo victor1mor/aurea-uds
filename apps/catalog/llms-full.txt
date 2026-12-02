@@ -3446,7 +3446,7 @@ A finish the app chooses: the tone at 30% around a badge that is not solid, insi
 | `variant` | `neutral \| primary \| info \| success \| warning \| danger \| running \| paused \| offline \| review \| red \| orange \| green \| teal \| cyan \| blue \| violet \| pink` | neutral | Tone of the label. The four operational ones exist because the state of a job is metadata as often as it is a condition; when it is a condition standing on its own, use Status. The eight colour names (red, orange, green, teal, cyan, blue, violet, pink) are CATEGORIES, not states — they mark a group (a section, a type of item) and say nothing about health. They skip yellow, which belongs to the brand, and pass AA in both themes in all three emphases. Pair the colour with a word or a leading icon: colour alone is never the label. |
 | `tone` | `BadgeVariant` | — | The colour, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given. |
 | `emphasis` | `soft \| outline \| solid \| flat` | soft | How loud the tone is. `soft` is the tinted pill you already know; `outline` is contour only; `solid` fills with the accent and is what a notification counter wants. All 36 combinations of variant × emphasis × theme were measured for contrast — the lowest is 5.6:1, and the skin spec keeps it that way. flat is the soft tone without the line around it, as the reference's chip. |
-| `size` | `xs \| sm \| md \| lg` | md | `md` is the historical size and did not move, so nothing that already uses Badge changed. `xs` (16px, borderless) is the counter that rides on an icon — it is what BottomNav asks for; `sm` sits between them; `lg` is for a standalone label. Every size is its OWN class, never a contextual override: `geometry.spec` holds `.badge` to one height per page, and a rule that shrank it by context reproved — correctly. |
+| `size` | `xs \| sm \| md \| lg` | md | `md` is the historical size and did not move, so nothing that already uses Badge changed. `xs` (16px, borderless) is the counter that rides on an icon — it is what BottomNav asks for; `sm` sits between them; `lg` is for a standalone label. Every size is its OWN class, never a contextual override: `geometry.spec` holds `.badge` to one height per page, and a rule that shrank it by context reproved — correctly. ANCHORED (with `anchor`), the badge is the 16px counter until you choose a size: then `sm` is 16, `md` 28 and `lg` 32, as in the native package and the reference library, with a single digit drawn as a circle. |
 | `dot` | `boolean` | false | A status dot before the text, inheriting the current colour. With `anchor` and nothing to show, the dot IS the badge — the plain 8px mark that means "something new". |
 | `leading / trailing` | `ReactNode` | — | A glyph before or after the text. They take a NODE, not an icon name, and that is a boundary decision, not laziness: Icon reads the sprite through a hook, so importing it here would drag this module to the client and undo the 118.5 KB that keeping it on the server saved. |
 | `image / imageAlt` | `string` | — | A round picture at the start — an avatar or a flag. Empty alt when it is decorative, which is the usual case beside a name. |
@@ -4643,7 +4643,7 @@ import {Chip} from "@aurea-uds/react";
 | `variant` | `neutral \| primary \| info \| success \| warning \| danger \| running \| paused \| offline \| review \| red \| orange \| green \| teal \| cyan \| blue \| violet \| pink` | neutral | Tone of the label. The four operational ones exist because the state of a job is metadata as often as it is a condition; when it is a condition standing on its own, use Status. The eight colour names (red, orange, green, teal, cyan, blue, violet, pink) are CATEGORIES, not states — they mark a group (a section, a type of item) and say nothing about health. They skip yellow, which belongs to the brand, and pass AA in both themes in all three emphases. Pair the colour with a word or a leading icon: colour alone is never the label. |
 | `tone` | `BadgeVariant` | — | The colour, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given. |
 | `emphasis` | `soft \| outline \| solid \| flat` | soft | How loud the tone is. `soft` is the tinted pill you already know; `outline` is contour only; `solid` fills with the accent and is what a notification counter wants. All 36 combinations of variant × emphasis × theme were measured for contrast — the lowest is 5.6:1, and the skin spec keeps it that way. flat is the soft tone without the line around it, as the reference's chip. |
-| `size` | `xs \| sm \| md \| lg` | md | `md` is the historical size and did not move, so nothing that already uses Badge changed. `xs` (16px, borderless) is the counter that rides on an icon — it is what BottomNav asks for; `sm` sits between them; `lg` is for a standalone label. Every size is its OWN class, never a contextual override: `geometry.spec` holds `.badge` to one height per page, and a rule that shrank it by context reproved — correctly. |
+| `size` | `xs \| sm \| md \| lg` | md | `md` is the historical size and did not move, so nothing that already uses Badge changed. `xs` (16px, borderless) is the counter that rides on an icon — it is what BottomNav asks for; `sm` sits between them; `lg` is for a standalone label. Every size is its OWN class, never a contextual override: `geometry.spec` holds `.badge` to one height per page, and a rule that shrank it by context reproved — correctly. ANCHORED (with `anchor`), the badge is the 16px counter until you choose a size: then `sm` is 16, `md` 28 and `lg` 32, as in the native package and the reference library, with a single digit drawn as a circle. |
 | `dot` | `boolean` | false | A status dot before the text, inheriting the current colour. With `anchor` and nothing to show, the dot IS the badge — the plain 8px mark that means "something new". |
 | `leading / trailing` | `ReactNode` | — | A glyph before or after the text. They take a NODE, not an icon name, and that is a boundary decision, not laziness: Icon reads the sprite through a hook, so importing it here would drag this module to the client and undo the 118.5 KB that keeping it on the server saved. |
 | `image / imageAlt` | `string` | — | A round picture at the start — an avatar or a flag. Empty alt when it is decorative, which is the usual case beside a name. |
@@ -8070,7 +8070,7 @@ Press <Kbd>⌘</Kbd> <Kbd>K</Kbd> to search.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `children` | `ReactNode` | — | The key or combination, written the way the platform writes it (⌘K, Ctrl+K). |
+| `children` | `ReactNode` | — | The key or combination, written the way the platform writes it (⌘K, Ctrl+K). Key symbols (⌘ ⇧ ⌥ ⌃ ↵ ⌫ ⎋ ⇥ and the arrows) are named for screen readers: "⌘K" is read "Command K". What is drawn does not change — the visible text is hidden from assistive technology and the name goes in visually hidden text. |
 | `className` | `string` | — | Extra classes. Inside a Button it inherits the button's colour automatically. |
 </page>
 
@@ -19748,6 +19748,43 @@ export function OnCall({incident, services, latency, events: initialEvents, tail
     </Card>
   );
 }
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-98-0.html">
+# v0.98.0
+
+Anchored badges take the size you ask for; SearchField draws its own clear button in every browser; key symbols get a name for screen readers; and a few measurements move to what most design systems do.
+
+## Breaking (types)
+
+- **`searchClear`**, a new phrase in the web `AureaStrings` ("Clear search"). If you build the whole `AureaStrings` object by hand, add it.
+
+## Fixed
+
+- **Anchored `Badge` (and `Chip`) honour `size`.** An anchored badge used to be 16px whatever size you asked for. Now, with `size` set, `sm` is 16, `md` 28 and `lg` 32 — the same as on native — and a single digit is a circle. Without `size`, it stays the 16px counter it always was.
+- **`SearchField` has its own clear button.** It used to be the browser's: Firefox drew none, and Chrome and Safari each drew their own. Now, with text in the field, an Aurea clear button ("Clear search") appears in every browser. It stays out of the Tab order; from the keyboard, Escape clears. Clearing goes through your `onChange`, so a controlled field empties too, and the focus returns to the field.
+- **Key symbols have a name for screen readers** (`Kbd`, and the shortcuts in `Button`, `ListBox` and `CommandPalette`): "⌘K" is read "Command K". Nothing changes on screen.
+
+## Changed
+
+- **Disabled buttons use the disabled token, 0.5** (was 0.45): web `Button` and the unavailable `NavList` row; on native, `Button`, `IconButton`, the pressable `Card` and `PressableFeedback`.
+- **`AvatarGroup`**: avatars overlap by 8 (was 9), and the "+N" uses the avatar's initials size (14 at medium, growing with the avatar; was 12).
+- **`ConfirmDialog` is as wide as `Dialog`**: 448 on the web (was 420), 560 on native (was 420).
+- **On phones, `Dialog` and `Drawer` keep their padding** (24; was 20 below 640), **and a side `Drawer` no longer fills the screen**: it keeps its `min(20rem, 85vw)`, with the page visible beside it.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.98.0 @aurea-uds/core@0.98.0 @aurea-uds/fonts@0.98.0 @aurea-uds/icons@0.98.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.98.0
 ```
 </page>
 

@@ -433,11 +433,11 @@ describe("PressableFeedback · a escala, o realce e a onda da referência", () =
     expect(raiz().accessibilityRole).toBe("link");
   });
 
-  it("desligado: não toca, anunciado desligado, apagado na reação inerte da Aurea (0,45)", () => {
+  it("desligado: não toca, anunciado desligado, apagado na reação inerte da Aurea (0,5 desde o lote 134; era 0,45)", () => {
     montar(<PressableFeedback testID="toque" isDisabled accessibilityState={{selected: true}} />);
     expect(raiz().disabled).toBe(true);
     expect(raiz().accessibilityState).toEqual({selected: true, disabled: true});
-    expect(plano(raiz().style).opacity).toBe(0.45);
+    expect(plano(raiz().style).opacity).toBe(0.5);
   });
 
   it("0,985 numa peça de 300; proporcional à largura (150 → 0,97); solta, volta a 1", async () => {

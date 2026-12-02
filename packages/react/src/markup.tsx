@@ -589,15 +589,18 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement>,RefAttribute
    *  de dentro, e `ring={false}` tira um deles. No `solid`, não desenha nada. */
   ring?:boolean;
 }
-export function Badge({variant:variantProp="neutral",tone,emphasis="soft",size="md",dot,leading,trailing,image,imageAlt,count,max=99,showZero,fit="auto",anchor,anchorShape="square",invisible,badgeContent,ring,children,className,...props}:BadgeProps){
+export function Badge({variant:variantProp="neutral",tone,emphasis="soft",size:sizeProp,dot,leading,trailing,image,imageAlt,count,max=99,showZero,fit="auto",anchor,anchorShape="square",invisible,badgeContent,ring,children,className,...props}:BadgeProps){
   const variant=tone??variantProp;
+  // Preso a outra peça, o selo é o contador de 16 até o app ESCOLHER um tamanho — então o `md` escolhido também
+  // vira classe (`badge-md`), e a regra do contador deixa de valer (lote 134, o selo preso no tamanho pedido).
+  const size=sizeProp??"md";
   const numero=count!=null?formatBadgeCount(count,max):undefined;
   const miolo=anchor?(numero??badgeContent):(numero??children);
   // Ponto puro: `dot` sem nada para mostrar. Aí o badge não tem conteúdo, e ganha medida própria.
   const soPonto=!!dot&&miolo==null;
   const chip=<span
     className={cx("badge",variant!=="neutral"&&`badge-${variant}`,emphasis!=="soft"&&`badge-${emphasis}`,
-      size!=="md"&&`badge-${size}`,fit==="content"&&!anchor&&"badge-fit",
+      (size!=="md"||(anchor&&sizeProp))&&`badge-${size}`,fit==="content"&&!anchor&&"badge-fit",
       anchor&&`badge-overlay badge-at-${anchor}`,anchor&&anchorShape==="circle"&&"badge-on-circle",
       anchor&&soPonto&&"badge-is-dot",className)}
     data-ring={ring===undefined?undefined:String(ring)}
@@ -831,7 +834,22 @@ export function Topbar(props:HeaderProps){return <Header {...props}/>}
 // ("Esc", "Enter") em cápsula — o canto da Aurea sobre a medida da referência. Conta-se o que a
 // pessoa vê (`Array.from` não parte um emoji ao meio); conteúdo que não é texto fica em cápsula.
 const umCaractere=(c:React.ReactNode)=>(typeof c==="string"||typeof c==="number")&&Array.from(String(c).trim()).length===1;
-export function Kbd({children,className,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>){return <kbd className={cx("kbd",umCaractere(children)&&"kbd-single",className)} {...props}>{children}</kbd>}
+// Lote 134 (01/12/2026): o SÍMBOLO de tecla ganha nome para o leitor de tela. "⌘" sozinho era lido como "símbolo de
+// lugar de interesse" ou não era lido. O texto que se vê fica INTEIRO, num pedaço só, para os olhos (`aria-hidden`: o
+// desenho das letras não muda nem 0,1), e o que se ouve vai em texto escondido (`.sr-only`): "⌘K" é lido "Command K".
+// Tudo num `<span>` só, para a `.kbd` (flex, com `gap`) não ganhar vão. Os nomes são os da referência (em inglês, como
+// o que está escrito nas teclas: "Shift", "Tab").
+const NOME_DA_TECLA:Record<string,string>={"⌘":"Command","⇧":"Shift","⌃":"Control","⌥":"Option","↵":"Enter","⏎":"Enter",
+  "⌫":"Delete","⌦":"Forward Delete","⎋":"Escape","⇥":"Tab","⇪":"Caps Lock","↑":"Up","→":"Right","↓":"Down","←":"Left",
+  "⇞":"Page Up","⇟":"Page Down","↖":"Home","↘":"End","␣":"Space"};
+function teclasComNome(c:React.ReactNode):React.ReactNode{
+  if(typeof c!=="string")return c;
+  const letras=Array.from(c);
+  if(!letras.some(l=>l in NOME_DA_TECLA))return c;
+  const falado=letras.map(l=>NOME_DA_TECLA[l]?` ${NOME_DA_TECLA[l]} `:l).join("").replace(/\s+/g," ").trim();
+  return <span><span aria-hidden="true">{c}</span><span className="sr-only">{falado}</span></span>;
+}
+export function Kbd({children,className,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>){return <kbd className={cx("kbd",umCaractere(children)&&"kbd-single",className)} {...props}>{teclasComNome(children)}</kbd>}
 
 // ── Inputs ───────────────────────────────────────────────────────────────────────────────────
 // Os seis controles abaixo NÃO prendem manipulador nenhum: quem escuta `onChange` é o consumidor,

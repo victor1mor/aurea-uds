@@ -3015,8 +3015,8 @@ for (const theme of ["dark", "light"] as const) {
     expect([e.dialog.tituloFs, e.dialog.tituloPeso], "o título de 16, peso médio").toEqual([16, "500"]);
     expect([e.dialog.corpoFs, e.dialog.corpoLh], "o corpo de 14/20").toEqual([14, 20]);
     expect(e.dialog.corpoRola, "é o corpo que rola, e não a janela inteira").toBe("auto");
-    // ConfirmDialog: a regra é que ele NÃO é uma segunda superfície. Mesmo raio de card, e mais
-    // ESTREITO que o Dialog — uma frase e dois botões não pedem a largura dele. O rodapé alinha ao fim
+    // ConfirmDialog: a regra é que ele NÃO é uma segunda superfície. Mesmo raio de card, e ~~mais
+    // ESTREITO que o Dialog~~ (lote 134: a mesma largura, pela maioria das referências). O rodapé alinha ao fim
     // porque a ordem é cancelar → agir, e é onde as quatro referências batem.
     // M4: inerte tem de PARECER inerte, e igual ao desabilitado — são o mesmo "não dá".
     expect(e.paleta.colunas, "a linha da paleta tem icone, rotulo e atalho").toBe(3);
@@ -3177,8 +3177,9 @@ for (const theme of ["dark", "light"] as const) {
     expect(e.botaoInerte.cursor, "e o cursor diz que não dá").toBe("not-allowed");
     expect(e.confirmDialog.raio, "o ConfirmDialog usa a MESMA superfície flutuante do Dialog")
       .toBe(e.confirmDialog.radiusCard);
-    expect(e.confirmDialog.largura, "e é mais estreito que o Dialog")
-      .toBeLessThan(e.confirmDialog.larguraDoDialog);
+    // ~~e é mais estreito que o Dialog~~ → lote 134 (01/12/2026): a MESMA largura (7 de 8 referências; a principal, 448).
+    expect(e.confirmDialog.largura, "e tem a largura do Dialog")
+      .toBe(e.confirmDialog.larguraDoDialog);
     expect(e.confirmDialog.rodapeAlinha, "o rodapé alinha ao fim").toBe("flex-end");
     expect(e.confirmDialog.rodapeGap, "com respiro entre os dois botões").toBeGreaterThan(0);
     expect(e.drawer.pos, "o Drawer é fixed").toBe("fixed");
