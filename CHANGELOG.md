@@ -548,6 +548,61 @@ vistas pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, n
 - `tests/unit/native-lote-q-9b-menu.test.tsx`: o item do menu do nativo cobra a cápsula (`radiusControl`, contínua) e o
   texto a 16. Com o canto de 16 de antes, reprova.
 
+## [0.96.0] — 2026-12-01
+
+**O lote 132: os efeitos com vida nas peças que já existem, a primeira leva** (o 1.0-G, a onda 3; a regra de movimento da
+[ADR-0096](decisions/0096-as-molas-e-a-regra-de-movimento-nova.md), sem exceção nova). Oito peças da web e quatro do
+nativo, aprovadas pelo Victor na bancada funcional — hoje × proposta, rodando, na Gold e na Ember, nos dois temas e com
+"menos movimento" (01/12/2026: *"Pode, aprovado"*), depois de dois acertos pedidos por ele na mesma bancada. Tempo e curva
+só dos tokens (as molas `--spring-*` e `t.spring`); com menos movimento, nada se move; em repouso, o HTML é o de antes.
+
+### Mudado
+
+- **`Alert` e `Banner` (web) abrem e fecham a altura com mola.** O aviso que aparece depois de a pessoa mexer na página abre
+  a altura com a mola suave (o que já está na tela ao carregar não "aparece"); o dispensado no X fecha a altura, a
+  transparência e o vão da pilha com a mola firme, e só então o `onDismiss` avisa o app — o que vem embaixo sobe junto, em
+  vez de pular. Se o app não tirar o aviso, ele volta a ser como era. Ao trocar de tom (o "salvando" que vira "salvo"), o
+  ícone novo cresce do borrão e o texto sobe. ⚠ O `onDismiss` agora chega depois da mola (cerca de 350 ms); com menos
+  movimento, na hora, como antes.
+- **O X da `Banner` é o `CloseButton`**, o círculo do `Alert` (pedido do Victor na bancada: *"quero que o x do fechar desse
+  componente de baixo tenha borda como de cima"*). Era o `IconButton` fantasma pequeno.
+- **`Alert` do nativo:** dispensado, fecha a altura com a mola firme antes do `onDismiss`; ao trocar de tom, o ícone cresce e
+  o texto sobe (sem o borrão: o aparelho não tem desfoque).
+- **`ToggleGroup` de um só (web):** o fundo do escolhido desliza do botão de antes ao novo com a mola firme (o mesmo
+  `useDeslize` do `SegmentedControl`), também na Ember; durante a passagem, o cinza dos botões é um trilho do tamanho exato
+  deles (o primeiro desenho pintava o grupo inteiro, que numa coluna esticada crescia até a borda — o Victor viu na
+  bancada). Na escolha de vários, e com os botões soltos (`detached`), nada muda.
+- **`ButtonGroup` (web):** num grupo sem fundo (os botões fantasmas), o fundo do botão sob o mouse desliza de um botão ao
+  outro. Nos grupos colados (`ButtonGroup` e `ToggleGroup`), apertar afunda o conteúdo do botão (o grupo continua sem
+  encolher) e o fio entre dois botões some ao lado do botão sob o mouse.
+- **O aviso (`useToast`, web):** sobe de 0,96 com a mola suave, em vez de entrar de fora da tela; a pilha se abre em leque com
+  a mesma mola; sai mais rápido do que entra. O visto do aviso de sucesso e o do "Link copiado" se desenham, da esquerda
+  para a direita (da direita, na escrita da direita para a esquerda).
+- **O aviso do nativo (`Toast`):** sobe com a mola suave, de 0,96; o visto do sucesso se revela por uma cortina que corre
+  (só posição: roda no motor do aparelho).
+- **O "Link copiado" do `Button share` fica 2 s** (era 1,5), na web, no `aurea.js` e no nativo — a mesma conta do "copiado"
+  do `CodeBlock` (3 de 4 referências).
+- **`Accordion` (web):** a altura abre com a mola suave, sem passar do ponto, e fecha com a firme, onde o navegador sabe
+  animar até a altura do conteúdo (`interpolate-size`: hoje o Chrome e o Edge); nos outros, abre na hora, como antes. A
+  resposta do item que a pessoa abre desce 6 saindo do borrão, em todos. O de lado (`horizontal`) não muda.
+- **`Collapsible` (web):** a altura abre com a mola suave (a variável `--collapsible-panel-height` do motor) e fecha com a
+  firme; a seção desce do borrão.
+- **`Accordion` do nativo:** a resposta abre e fecha a altura (era só esmaecer em 200 ms), desce 6 e aparece; fechando, sai
+  do leitor de tela na hora e da tela no fim da mola.
+
+### Consertado
+
+- **A entrada do `Toast` do nativo nunca tocava.** Enquanto o aparelho não respondia se a pessoa pediu menos movimento
+  (`null`), o aviso aparecia inteiro e, quando a resposta chegava, não havia mais o que animar — medido no navegador: o
+  aviso nascia com a transparência 1. Agora ele espera a resposta.
+
+### Provas
+
+- `tests/unit/lote132-efeitos.test.tsx` (a regra do `aurea.css` só com tokens, o trilho, o X da `Banner`, o `Alert` que espera
+  a mola, a marca do item do `Accordion` e os 2 s) e `tests/unit/native-lote132-efeitos.test.tsx` (o `Alert` e o `Toast` do
+  nativo). Dois testes antigos seguem a mudança: `native-lote-q-9b-exibicao` (o esmaecer de 200 ms virou a altura) e
+  `native-lote5` (a moldura do aviso se acha pela região viva).
+
 ## [0.95.0] — 2026-12-01
 
 **O lote 131: as medidas, a primeira leva** (a linha "Lacunas do nativo" do STATUS: as 47 diferenças de MEDIDA, decididas

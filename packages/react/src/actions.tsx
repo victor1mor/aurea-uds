@@ -9,7 +9,7 @@ import {useResponsiveValue} from "./responsivo-runtime.js";
 import {Toolbar as BaseToolbar} from "@base-ui/react/toolbar";
 import {Toggle as BaseToggle} from "@base-ui/react/toggle";
 import {ToggleGroup as BaseToggleGroup} from "@base-ui/react/toggle-group";
-import {cx, useAureaStrings, DentroDoProviderContext, avisosAncorados, type AureaStrings} from "./internal.js";
+import {cx, useAureaStrings, useDeslize, DentroDoProviderContext, avisosAncorados, type AureaStrings} from "./internal.js";
 import {Kbd} from "./markup.js";
 import {Icon, useAureaTheme, type IconName, type AureaIcon} from "./system.js";
 
@@ -144,9 +144,10 @@ async function compartilhar(botao:HTMLElement,dados:ButtonShareData,s:AureaStrin
       if(!avisouSemProvider){avisouSemProvider=true;console.error("Aurea: o <Button share> copiou o link, mas não tem como avisar — ponha o <AureaProvider> em volta do app (ou carregue o aurea.js na página).")}
       return;
     }
-    // A distância do botão é a mesma do `Tooltip` e do `Popover` (8 = `--space-2`).
+    // A distância do botão é a mesma do `Tooltip` e do `Popover` (8 = `--space-2`). O "Link copiado" fica 2 s (o lote 132;
+    // era 1,5): a mesma conta do "copiado" do `CodeBlock` — 3 das 4 referências que dizem o número ficam 2 s.
     avisosAncorados.add({title:falhou?s.linkCopyFailed:s.linkCopied,type:falhou?"danger":"success",
-      timeout:falhou?0:1500,data:{url:falhou?url:undefined},
+      timeout:falhou?0:2000,data:{url:falhou?url:undefined},
       positionerProps:{anchor:botao,side:"bottom",align:"start",sideOffset:8}});
   };
   const sabeCompartilhar=typeof navigator.share==="function"&&(typeof navigator.canShare!=="function"||navigator.canShare(pacote));
@@ -458,9 +459,47 @@ export interface ButtonGroupProps extends HTMLAttributes<HTMLDivElement>,RefAttr
   disabled?:boolean;
   /** Botões soltos (cápsulas com vão de 4), em vez de colados. */
   detached?:boolean}
-export function ButtonGroup({label,orientation,variant,size,fullWidth,disabled,detached,className,...props}:ButtonGroupProps){const s=useAureaStrings();
+export function ButtonGroup({label,orientation,variant,size,fullWidth,disabled,detached,className,ref:deFora,onPointerOver,onPointerLeave,...props}:ButtonGroupProps){const s=useAureaStrings();
   const grupo=React.useMemo(()=>({variant,size,disabled}),[variant,size,disabled]);
-  return <GrupoDeBotoesContext.Provider value={grupo}><div role="group" aria-label={label??s.optionsLabel} className={cx("btn-group",peleDoEixo("btn-group",orientation,"horizontal","btn-group"),detached&&"btn-group-detached",fullWidth&&"btn-group-full",className)} {...props}/></GrupoDeBotoesContext.Provider>}
+  const raiz=useRef<HTMLDivElement|null>(null);
+  const juntarRef=React.useCallback((n:HTMLDivElement|null)=>{raiz.current=n;if(typeof deFora==="function")deFora(n);else if(deFora)(deFora as React.RefObject<HTMLDivElement|null>).current=n},[deFora]);
+  const segue=useDestaqueQueSegue(raiz);
+  return <GrupoDeBotoesContext.Provider value={grupo}><div ref={juntarRef} role="group" aria-label={label??s.optionsLabel} className={cx("btn-group",peleDoEixo("btn-group",orientation,"horizontal","btn-group"),detached&&"btn-group-detached",fullWidth&&"btn-group-full",className)}
+    onPointerOver={e=>{onPointerOver?.(e);segue.sobre(e)}} onPointerLeave={e=>{onPointerLeave?.(e);segue.sai()}} {...props}/></GrupoDeBotoesContext.Provider>}
+// O DESTAQUE QUE SEGUE O MOUSE (o lote 132, o 1.0-G, a onda 3). Num grupo de botões SEM FUNDO (os fantasmas), o fundo do
+// botão sob o mouse desliza de um botão ao outro com a mola firme, em vez de sumir num e acender no outro. É o mesmo
+// `useDeslize` do `SegmentedControl` e do `Tabs`: ele copia a pintura do botão novo e a leva da posição do de antes.
+// Num grupo de botões COM fundo, não: a peça de passagem anda atrás dos botões, e o fundo dos vizinhos a cobriria. Só o
+// mouse (o toque não tem "passar por cima"); pelo teclado, o foco aparece na hora. Em repouso nada muda: as duas marcas
+// (`data-hover-follow` no grupo, `data-hover-follow-at` no botão) só existem com o mouse dentro do grupo.
+function useDestaqueQueSegue(raiz:React.RefObject<HTMLDivElement|null>){
+  const [chave,setChave]=React.useState(0);
+  useDeslize(raiz,":scope > [data-hover-follow-at]",chave);
+  const marcado=()=>raiz.current?.querySelector<HTMLElement>(":scope > [data-hover-follow-at]")??null;
+  return {
+    sobre(e:React.PointerEvent<HTMLDivElement>){
+      const g=raiz.current;if(e.pointerType!=="mouse"||!g||coresForcadas())return;
+      const b=(e.target as Element|null)?.closest?.(".btn");
+      if(!b||b.parentElement!==g||b.matches(":disabled,[aria-disabled=true]")||b.hasAttribute("data-hover-follow-at"))return;
+      if(!g.hasAttribute("data-hover-follow")){
+        const outro=[...g.children].find(c=>c!==b&&c.classList.contains("btn"));
+        if(!outro||!semFundo(getComputedStyle(outro).backgroundColor))return;
+        g.setAttribute("data-hover-follow","");
+      }
+      marcado()?.removeAttribute("data-hover-follow-at");
+      b.setAttribute("data-hover-follow-at","");setChave(c=>c+1);
+    },
+    sai(){
+      const g=raiz.current;if(!g?.hasAttribute("data-hover-follow"))return;
+      marcado()?.removeAttribute("data-hover-follow-at");g.removeAttribute("data-hover-follow");setChave(c=>c+1);
+    },
+  };
+}
+// NO ALTO CONTRASTE DO WINDOWS NADA DESLIZA: o sistema troca a cor da peça de passagem pela do fundo, e o escolhido (que
+// fica sem fundo durante a passagem) sumia por um instante — a varredura das cores forçadas pegou, no pedido #191. Lá, o
+// escolhido troca na hora, como antes.
+const coresForcadas=()=>typeof matchMedia==="function"&&matchMedia("(forced-colors: active)").matches;
+const semFundo=(cor:string)=>{const c=cor.split(" ").join("");return c==="transparent"||c.endsWith(",0)")||c.endsWith("/0)")};
 // Toolbar: roving tabindex (setas navegam, Tab entra/sai) via Base UI.
 // G-AXIS-06 — o valor responsivo RESOLVIDO é a única fonte de verdade: ele vai para o motor, o
 // motor publica `data-orientation`/`aria-orientation` e ajusta o teclado, e a pele reage ao
@@ -511,9 +550,40 @@ export interface ToggleGroupProps{value?:string[];defaultValue?:string[];onValue
   /** A cor do ligado de todos os botões de dentro (ADR-0084): `brand` (o padrão), `neutral` ou `contrast`; cada um pode
    *  trocar a sua. */
   pressedStyle?:TogglePressedStyle}
+// O TRILHO CINZA DURANTE O DESLIZE (o lote 132). A peça que anda mora ATRÁS dos botões, e o cinza de cada vizinho a
+// esconderia: durante a passagem os botões ficam sem fundo (a regra no `aurea.css`) e o cinza é desenhado por esta peça, do
+// tamanho EXATO dos botões, do primeiro ao último. Não é o grupo que pinta: o grupo pode estar esticado pela coluna em volta
+// (o Victor viu o cinza crescer até a borda e sumir de uma vez, na bancada de 01/12/2026). A peça só existe enquanto a de
+// passagem existe — em repouso, nada muda.
+function useTrilhoDoDeslize(raiz:React.RefObject<HTMLElement|null>,chave:unknown){
+  React.useLayoutEffect(()=>{
+    const g=raiz.current;
+    if(!g||!g.querySelector(":scope > .selection-indicator")||!g.querySelector(":scope > .btn-tertiary"))return;
+    const botoes=[...g.querySelectorAll<HTMLElement>(":scope > .toggle")];if(!botoes.length)return;
+    g.querySelector(":scope > .toggle-group-track")?.remove();
+    const rr=g.getBoundingClientRect(),a=botoes[0].getBoundingClientRect(),z=botoes[botoes.length-1].getBoundingClientRect();
+    const x0=Math.min(a.left,z.left),y0=Math.min(a.top,z.top),x1=Math.max(a.right,z.right),y1=Math.max(a.bottom,z.bottom);
+    const trilho=document.createElement("span");trilho.className="toggle-group-track";trilho.setAttribute("aria-hidden","true");
+    Object.assign(trilho.style,{left:`${x0-rr.left-g.clientLeft}px`,top:`${y0-rr.top-g.clientTop}px`,width:`${x1-x0}px`,height:`${y1-y0}px`});
+    g.prepend(trilho);
+    // sai junto com a peça de passagem
+    const vigia=new MutationObserver(()=>{if(!g.querySelector(":scope > .selection-indicator")){trilho.remove();vigia.disconnect()}});
+    vigia.observe(g,{childList:true});
+    return ()=>{vigia.disconnect();trilho.remove()};
+  },[chave]);
+}
+// O ESCOLHIDO DESLIZA (o lote 132, o 1.0-G, a onda 3): na escolha de UM SÓ (sem `multiple`) e com os botões colados, o
+// fundo do ligado anda do botão de antes ao novo com a mola firme, como o `SegmentedControl` (o mesmo `useDeslize`). Na
+// escolha de vários, cada botão acende no lugar, como sempre. Durante a passagem o grupo pinta o fundo dos botões
+// (a regra no `aurea.css`), para a peça que anda por trás não sumir atrás dos vizinhos.
 export function ToggleGroup({value,defaultValue,onValueChange,multiple,orientation,disabled,label,className,children,size,fullWidth,detached,pressedStyle}:ToggleGroupProps){
   const ancora=useRef<HTMLDivElement|null>(null);
   const resolvida=useResponsiveValue(orientation,"horizontal",ancora);
   const grupo=React.useMemo(()=>({size}),[size]);
-  return <GrupoDeBotoesContext.Provider value={grupo}><BaseToggleGroup ref={ancora} value={value} defaultValue={defaultValue} onValueChange={soOValor(onValueChange)} multiple={multiple} orientation={resolvida} disabled={disabled} aria-label={label} data-pressed-style={pressedStyle} className={cx("toggle-group",detached&&"toggle-group-detached",fullWidth&&"toggle-group-full",className)}>{children}</BaseToggleGroup></GrupoDeBotoesContext.Provider>;
+  const [escolha,setEscolha]=React.useState(defaultValue);
+  const desliza=!multiple&&!detached&&!coresForcadas();
+  const chave=desliza?(value??escolha)?.join(","):undefined;
+  useDeslize(ancora,desliza?":scope > .toggle[data-pressed]":":scope > [data-aurea-nunca]",chave);
+  useTrilhoDoDeslize(ancora,chave);
+  return <GrupoDeBotoesContext.Provider value={grupo}><BaseToggleGroup ref={ancora} value={value} defaultValue={defaultValue} onValueChange={(v:string[])=>{setEscolha(v);onValueChange?.(v)}} multiple={multiple} orientation={resolvida} disabled={disabled} aria-label={label} data-pressed-style={pressedStyle} className={cx("toggle-group",detached&&"toggle-group-detached",fullWidth&&"toggle-group-full",className)}>{children}</BaseToggleGroup></GrupoDeBotoesContext.Provider>;
 }

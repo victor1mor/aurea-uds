@@ -72,11 +72,11 @@ describe("Accordion · as medidas do nativo da referência", () => {
 
   it("resposta: 12 dos lados e 16 embaixo; `surface` põe 20 dos lados no gatilho e na resposta", () => {
     const r = montar(<Accordion testID="acc" items={ITENS} defaultValue={["a"]} />);
-    const resp = plano(porId("Animated.View", "acc-a-content").style);
+    const resp = plano(porId("View", "acc-a-content").style);
     expect([resp.paddingHorizontal, resp.paddingBottom]).toEqual([t.size.space3, t.size.space4]);
     r.rerender(<Envolve><Accordion testID="acc" variant="surface" items={ITENS} defaultValue={["a"]} /></Envolve>);
     expect(plano(porId("Pressable", "acc-a").style).paddingHorizontal).toBe(20);
-    expect(plano(porId("Animated.View", "acc-a-content").style).paddingHorizontal).toBe(t.size.space5);
+    expect(plano(porId("View", "acc-a-content").style).paddingHorizontal).toBe(t.size.space5);
   });
 
   it("`surface` é o cartão: canto 22, fundo de cartão e a sombra de superfície", () => {
@@ -110,7 +110,10 @@ describe("Accordion · as medidas do nativo da referência", () => {
 });
 
 describe("Accordion · abrir e fechar", () => {
-  const aberto = (r: ReturnType<typeof montar>, id: string) => !!r.container.querySelector(`[data-testid="acc-${id}-content"]`);
+  // Aberto = a resposta está na tela E no leitor de tela. Fechando (o lote 132), ela fica na tela até a mola acabar, mas
+  // sai do leitor de tela na hora.
+  const aberto = (r: ReturnType<typeof montar>, id: string) => !!r.container.querySelector(`[data-testid="acc-${id}-content"]`)
+    && porId("View", `acc-${id}-content`).importantForAccessibility !== "no-hide-descendants";
 
   it("um de cada vez: abrir o B fecha o A; tocar no aberto fecha (o `isCollapsible` da referência)", () => {
     const visto: string[][] = [];
@@ -173,7 +176,7 @@ describe("Accordion · acessibilidade", () => {
 });
 
 describe("Accordion · movimento", () => {
-  it("a seta gira de 0 a −180°, na mola da referência; a resposta entra esmaecendo em 200 ms", async () => {
+  it("a seta gira de 0 a −180°, na mola da referência; a resposta abre a altura com a mola suave (o lote 132)", async () => {
     montar(<Accordion testID="acc" items={ITENS} />);
     await assentar();
     const giro = plano(ultimo("Animated.View", (p) => Array.isArray(plano(p.style).transform)).style).transform as P[];
@@ -181,16 +184,28 @@ describe("Accordion · movimento", () => {
     tocar("acc-a");
     const configs = __configsDeAnimacao();
     expect(configs.find((c) => c.__mola)).toMatchObject({toValue: 1, damping: 140, stiffness: 1000, mass: 4, useNativeDriver: true});
-    expect(configs.find((c) => c.duration === 200)).toMatchObject({toValue: 1, useNativeDriver: true});
-    // A resposta NASCE em 0 — zerada depois, um quadro cheio passaria antes do esmaecer.
-    expect(valor(plano(porId("Animated.View", "acc-a-content").style).opacity)).toBe(0);
+    // A resposta NASCE fechada e apagada: altura 0 e transparência 0, até a primeira medida dar a partida da mola.
+    expect(plano(porId("View", "acc-a-content").style).opacity).toBe(0);
+    const caixa = () => plano(ultimo("View", (p) => {const e = plano(p.style); return e.overflow === "hidden" && "height" in e;}).style);
+    expect(caixa().height).toBe(0);
+    act(() => { (porId("View", "acc-a-content").onLayout as (e: unknown) => void)({nativeEvent: {layout: {height: 80, width: 300}}}); });
+    // No meio da mola: mais que 0 e não mais que 80 — a suave não passa do ponto.
+    await act(async () => { await new Promise((r) => setTimeout(r, 120)); });
+    const meio = plano(porId("View", "acc-a-content").style);
+    expect(meio.opacity as number).toBeGreaterThan(0);
+    expect(meio.opacity as number).toBeLessThanOrEqual(1);
+    // No fim, a resposta é a de sempre: sem altura presa, sem transparência, sem descida.
+    await act(async () => { await new Promise((r) => setTimeout(r, t.size.springSmooth + 200)); });
+    const fim = plano(porId("View", "acc-a-content").style);
+    expect(fim.opacity).toBeUndefined();
+    expect(fim.transform).toBeUndefined();
   });
 
-  it("o item que começa aberto não esmaece nem gira ao montar", async () => {
+  it("o item que começa aberto não abre nem gira ao montar", async () => {
     montar(<Accordion testID="acc" items={ITENS} defaultValue={["a"]} />);
     await assentar();
     expect(__configsDeAnimacao()).toHaveLength(0);
-    expect(valor(plano(porId("Animated.View", "acc-a-content").style).opacity)).toBe(1);
+    expect(plano(porId("View", "acc-a-content").style).opacity).toBeUndefined();
   });
 
   it("com «menos movimento», abre sem mola e sem esmaecer", async () => {
@@ -200,7 +215,7 @@ describe("Accordion · movimento", () => {
     tocar("acc-a");
     expect(__animacoes()).toHaveLength(0);
     expect(__configsDeAnimacao()).toHaveLength(0);
-    expect(valor(plano(porId("Animated.View", "acc-a-content").style).opacity)).toBe(1);
+    expect(plano(porId("View", "acc-a-content").style).opacity).toBeUndefined();
   });
 });
 

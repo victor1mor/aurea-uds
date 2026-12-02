@@ -319,13 +319,13 @@
     "fichas": 138,
     "fichas_so_nativo": 12,
     "hooks": 12,
-    "paginas_total": 657,
+    "paginas_total": 658,
     "paginas": {
       "component": 229,
       "pattern": 239,
       "block": 15,
       "recipe": 23,
-      "doc": 140,
+      "doc": 141,
       "area": 11
     },
     "conteudo_rico": 44,
@@ -345,16 +345,16 @@
       "Ready": 50,
       "Stable": 110
     },
-    "testes_unit": 2800,
+    "testes_unit": 2819,
     "componentes_citados_no_teste": 160,
     "specs_visuais": 119,
     "baselines": 48,
     "baselines_linux": 24,
-    "classes_core": 1184,
+    "classes_core": 1185,
     "token_declaracoes": 1905,
     "token_nomes": 246,
-    "token_usados": 197,
-    "token_sem_uso": 49
+    "token_usados": 198,
+    "token_sem_uso": 48
   },
   "gates": {
     "validate": 47,

@@ -33,6 +33,7 @@ import { GrupoDeEsqueleto, Skeleton, usePulsoDoEsqueleto } from "./feedback.js";
 import { Icon } from "./icon.js";
 import { driverNativo, useReduceMotion } from "./movimento.js";
 import { Text } from "./text.js";
+import { useAlturaQueAbre } from "./vida.js";
 import { useAureaTokens } from "./theme.js";
 const folha = criarFolha((t) => ({
     // ── Accordion ──────────────────────────────────────────────────────────────────────────────
@@ -116,7 +117,6 @@ const SAIDA_SUAVE = Easing.bezier(0, 0, 0.58, 1);
 // A mola da seta, a da referência. Passa do amortecimento crítico (2·√(1000·4) ≈ 126), então não
 // balança: assenta em cerca de 0,4 s.
 const MOLA_DA_SETA = { damping: 140, stiffness: 1000, mass: 4 };
-const ESMAECER_DA_RESPOSTA = 200;
 /**
  * Seções que abrem e fecham — o accordion da referência, com a API da web (`items`, `variant`,
  * `multiple`, `defaultValue`).
@@ -154,24 +154,11 @@ function ItemDoAccordion({ item, aberto, surface, onAlternar, testID }) {
     const inativo = !!item.disabled;
     const giro = React.useRef(new Animated.Value(aberto ? 1 : 0)).current;
     useLevarA(giro, aberto ? 1 : 0, reduzir !== false, (destino) => Animated.spring(giro, { toValue: destino, ...MOLA_DA_SETA, useNativeDriver: driverNativo() }));
-    // A resposta esmaece ao ABRIR. Um valor novo a cada troca, que já nasce em 0 quando vai esmaecer:
-    // zerar depois, num efeito, deixaria passar um quadro com a resposta cheia. No primeiro desenho
-    // ela nasce em 1 — o item que começa aberto não "abre".
-    const montado = React.useRef(false);
-    const entrada = React.useMemo(() => {
-        const esmaecer = montado.current && aberto && reduzir === false;
-        return { valor: new Animated.Value(esmaecer ? 0 : 1), esmaecer };
-    }, [aberto]); // só a troca: a resposta do "menos movimento" chegando depois não esmaece de novo
-    React.useEffect(() => { montado.current = true; }, []);
-    React.useEffect(() => {
-        if (!entrada.esmaecer)
-            return;
-        const a = Animated.timing(entrada.valor, {
-            toValue: 1, duration: ESMAECER_DA_RESPOSTA, easing: SAIDA_SUAVE, useNativeDriver: driverNativo(),
-        });
-        a.start();
-        return () => a.stop();
-    }, [entrada]);
+    // A RESPOSTA ABRE A ALTURA (o lote 132, o 1.0-G, a onda 3; era só esmaecer em 200 ms): a altura abre com a mola suave,
+    // sem passar do ponto, e fecha com a firme; a resposta desce 6 e aparece junto (o da web desce do borrão — o aparelho
+    // não tem desfoque). Trocar no meio parte de onde está. O item que começa aberto não "abre"; com menos movimento, abre e
+    // fecha na hora.
+    const altura = useAlturaQueAbre(aberto);
     // O realce do dedo é o da web: 3% da cor do texto, ou o cinza neutro no `surface`; e só no
     // fechado, como lá (`:not([open])`).
     const realce = surface ? t.color.secondary : comOpacidade(t.color.foreground, 0.03);
@@ -186,9 +173,9 @@ function ItemDoAccordion({ item, aberto, surface, onAlternar, testID }) {
                         inativo && s.inativo,
                     ], children: [_jsx(View, { style: s.titulo, children: emTexto(item.title) ? _jsx(Text, { size: "sm", weight: 500, children: item.title }) : item.title }), _jsx(Animated.View, { style: [s.seta, { transform: [{ rotate: giro.interpolate({
                                                 inputRange: [0, 1], outputRange: ["0deg", "-180deg"],
-                                            }) }] }], children: _jsx(Icon, { name: "caret-down", size: "sm", color: t.color.foreground }) })] }) }), aberto ? (_jsx(Animated.View, { testID: testID ? `${testID}-content` : undefined, style: [s.resposta, surface && s.respostaSurface, { opacity: entrada.valor }], children: emTexto(item.content)
-                    ? _jsx(Text, { size: "sm", tone: "muted", leading: "relaxed", children: item.content })
-                    : item.content })) : null] }));
+                                            }) }] }], children: _jsx(Icon, { name: "caret-down", size: "sm", color: t.color.foreground }) })] }) }), altura.montado ? (_jsx(View, { style: altura.caixa, children: _jsx(View, { testID: testID ? `${testID}-content` : undefined, onLayout: altura.aoMedir, importantForAccessibility: aberto ? undefined : "no-hide-descendants", accessibilityElementsHidden: aberto ? undefined : true, style: [s.resposta, surface && s.respostaSurface, altura.conteudo], children: emTexto(item.content)
+                        ? _jsx(Text, { size: "sm", tone: "muted", leading: "relaxed", children: item.content })
+                        : item.content }) })) : null] }));
 }
 const ESMAECER_DO_FIO = 200;
 // O da referência: um aviso de rolagem por quadro.

@@ -10,6 +10,14 @@ The native DropdownMenu item is now a capsule, like the web menu item.
 
 [Read full release notes →](https://aureauds.dev/release-v0-97-0.md)
 
+## v0.96.0
+
+December 1, 2026
+
+Components that already exist start to move. Alerts and banners open and close their height with a spring, the single-choice ToggleGroup slides its selection, toasts rise with a spring and draw their check, and Accordion and Collapsible open with a spring.
+
+[Read full release notes →](https://aureauds.dev/release-v0-96-0.md)
+
 ## v0.95.0
 
 December 1, 2026

@@ -11,6 +11,7 @@ import { Icon } from "./system.js";
 import { Button, IconButton, CloseButton } from "./actions.js";
 // NotificationCenter aceita `side`: o tipo é do módulo que define overlay, não uma cópia.
 import { Dialog } from "./overlays.js";
+import { abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha } from "./vida-client.js";
 // `oracle` saiu daqui (achado M9, 26/07/2026): estava no tipo e no CSS, e NÃO estava na
 // ficha — ou seja, era superfície pública que o contrato não declarava. E é vocabulário do
 // app de origem (papel de agente), não do sistema, como as classes de domínio que o achado
@@ -57,7 +58,45 @@ const ICONE_DA_VARIANTE = { neutral: "info", info: "info",
 // para baixo do texto, na mesma coluna (a referência repete o botão; aqui ele só muda de lugar).
 // `appearance="soft"` (o site B, 02/11/2026, a "B" na imagem): o fundo da cor do estado a 14%, sem sombra, e o texto a 16
 // na cor do texto. Sem ele (`"card"`), o cartão de sempre.
-export function Alert({ variant, state, title, icon, onDismiss, action, appearance, children, className, ...props }) { const s = useAureaStrings(); const v = variant ?? (state ? stateSeverity(state) : "neutral"); return _jsxs("div", { className: cx("alert", `alert-${v}`, appearance === "soft" && "alert-soft", action != null && "alert-has-action", className), role: v === "danger" ? "alert" : "status", "data-state": state, ...props, children: [_jsx(Icon, { name: icon ?? proprio(ICONE_DA_VARIANTE, v) ?? "info", weight: icon ? undefined : "fill" }), _jsxs("div", { children: [title && _jsx("strong", { children: title }), children ?? (state ? proprio(s.universalState, state) : null)] }), action != null && _jsx("div", { className: "alert-action", children: action }), onDismiss ? _jsx(CloseButton, { onClick: onDismiss }) : _jsx("span", {})] }); }
+export function Alert({ variant, state, title, icon, onDismiss, action, appearance, children, className, ...props }) {
+    const s = useAureaStrings();
+    const v = variant ?? (state ? stateSeverity(state) : "neutral");
+    const { ref: deFora, ...resto } = props;
+    const mov = useAvisoQueSeMove(deFora, v);
+    return _jsxs("div", { ref: mov.ref, className: cx("alert", `alert-${v}`, appearance === "soft" && "alert-soft", action != null && "alert-has-action", className), role: v === "danger" ? "alert" : "status", "data-state": state, ...resto, children: [_jsx(Icon, { name: icon ?? proprio(ICONE_DA_VARIANTE, v) ?? "info", weight: icon ? undefined : "fill" }), _jsxs("div", { children: [title && _jsx("strong", { children: title }), children ?? (state ? proprio(s.universalState, state) : null)] }), action != null && _jsx("div", { className: "alert-action", children: action }), onDismiss ? _jsx(CloseButton, { onClick: mov.dispensar(onDismiss) }) : _jsx("span", {})] });
+}
+// O AVISO QUE SE MOVE (o lote 132, o 1.0-G, a onda 3). Três movimentos, cada um explicando uma mudança:
+//   • ao APARECER, a altura abre com a mola suave — só depois que a pessoa mexeu na página (o que já está na tela ao
+//     carregar não "aparece");
+//   • ao ser DISPENSADO (o X), a altura fecha com a mola firme, e só no fim o `onDismiss` avisa o app;
+//   • ao TROCAR DE TOM (o aviso que vira "salvo"), o ícone novo cresce do borrão e o texto sobe.
+// O `Banner` usa os dois primeiros. Com menos movimento, ou sem a folha da Aurea, nada se move e o `onDismiss` é na hora.
+function useAvisoQueSeMove(deFora, tom) {
+    const el = React.useRef(null);
+    const ref = React.useCallback((n) => {
+        el.current = n;
+        if (typeof deFora === "function")
+            deFora(n);
+        else if (deFora)
+            deFora.current = n;
+    }, [deFora]);
+    React.useLayoutEffect(() => jaMexeu() ? abrirAltura(el.current) : undefined, []);
+    const tomAntes = React.useRef(tom);
+    React.useLayoutEffect(() => {
+        if (tomAntes.current === tom)
+            return;
+        tomAntes.current = tom;
+        const a = el.current;
+        if (!podeAnimar(a))
+            return;
+        const tempo = tempoDaFolha(a, "slow", "emphasized");
+        if (!tempo)
+            return;
+        a.querySelector(":scope > .icon")?.animate([{ scale: .5, opacity: 0, filter: "blur(5px)" }, { scale: 1, opacity: 1, filter: "blur(0)" }], tempo);
+        a.querySelector(":scope > .icon + div")?.animate([{ translate: "0 .4em", opacity: 0 }, { translate: "0 0", opacity: 1 }], tempo);
+    }, [tom]);
+    return { ref, dispensar: (aoFim) => () => fecharAltura(el.current, aoFim) };
+}
 export function Banner(props) {
     // O hook ANTES do `return` do `consent` (auditoria externa, 05/11/2026): trocar a variante entre renderizações mudava a
     // ordem dos hooks.
@@ -66,7 +105,15 @@ export function Banner(props) {
         return _jsx(BannerConsent, { ...props });
     const { variant, state, title, icon, onDismiss, children, className, categories: _c, value: _v, onConsent: _o, ...rest } = props;
     const v = variant ?? (state ? stateSeverity(state) : "info");
-    return _jsxs("div", { className: cx("banner", `banner-${v}`, className), role: v === "danger" ? "alert" : "status", "data-state": state, ...rest, children: [icon ? _jsx(Icon, { name: icon }) : _jsx("span", {}), _jsxs("div", { children: [title && _jsx("strong", { children: title }), children ?? (state ? proprio(s.universalState, state) : null)] }), onDismiss ? _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.close, onClick: onDismiss }) : _jsx("span", {})] });
+    return _jsx(BannerSimples, { v: v, state: state, title: title, icon: icon, onDismiss: onDismiss, className: className, closeLabel: s.close, rest: rest, children: children ?? (state ? proprio(s.universalState, state) : null) });
+}
+// O hook do movimento mora aqui, e não no `Banner`: o `consent` sai antes, e a ordem dos hooks não pode mudar com a variante.
+// O X é o `CloseButton` (o lote 132, pedido do Victor na bancada de 01/12/2026: "quero que o x do fechar desse componente
+// tenha borda como de cima"): o mesmo círculo do `Alert`. Era o `IconButton` fantasma pequeno, sem o círculo.
+function BannerSimples({ v, state, title, icon, onDismiss, className, closeLabel, rest, children }) {
+    const { ref: deFora, ...outros } = rest;
+    const mov = useAvisoQueSeMove(deFora, v);
+    return _jsxs("div", { ref: mov.ref, className: cx("banner", `banner-${v}`, className), role: v === "danger" ? "alert" : "status", "data-state": state, ...outros, children: [icon ? _jsx(Icon, { name: icon }) : _jsx("span", {}), _jsxs("div", { children: [title && _jsx("strong", { children: title }), children] }), onDismiss ? _jsx(CloseButton, { label: closeLabel, onClick: mov.dispensar(onDismiss) }) : _jsx("span", {})] });
 }
 // GAR-19 (lote U, 19/10/2026): o aviso de cookies é uma VARIAÇÃO do Banner (decisão do Victor). Nenhuma referência da fila
 // tem a peça aberta; as regras vêm de duas fontes primárias, lidas em 19/10/2026:
