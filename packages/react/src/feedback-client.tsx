@@ -10,6 +10,7 @@ import {Icon, type IconName} from "./system.js";
 import {Button, IconButton, CloseButton} from "./actions.js";
 // NotificationCenter aceita `side`: o tipo é do módulo que define overlay, não uma cópia.
 import {Dialog, type OverlaySide} from "./overlays.js";
+import {abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha} from "./vida-client.js";
 
 // `oracle` saiu daqui (achado M9, 26/07/2026): estava no tipo e no CSS, e NÃO estava na
 // ficha — ou seja, era superfície pública que o contrato não declarava. E é vocabulário do
@@ -68,7 +69,30 @@ export function Alert({variant,state,title,icon,onDismiss,action,appearance,chil
   /** A pele: `card` (o cartão, o padrão) ou `soft` (o fundo da cor do estado, sem sombra, o texto maior). */
   appearance?:"card"|"soft";
   /** O botão do aviso ("Atualizar", "Desfazer"): depois do texto, antes do X. No celular, embaixo do texto. */
-  action?:ReactNode}){const s=useAureaStrings();const v=variant??(state?stateSeverity(state):"neutral");return <div className={cx("alert",`alert-${v}`,appearance==="soft"&&"alert-soft",action!=null&&"alert-has-action",className)} role={v==="danger"?"alert":"status"} data-state={state} {...props}><Icon name={icon??proprio(ICONE_DA_VARIANTE,v)??"info"} weight={icon?undefined:"fill"}/><div>{title&&<strong>{title}</strong>}{children??(state?proprio(s.universalState,state):null)}</div>{action!=null&&<div className="alert-action">{action}</div>}{onDismiss?<CloseButton onClick={onDismiss}/>:<span/>}</div>}
+  action?:ReactNode}){const s=useAureaStrings();const v=variant??(state?stateSeverity(state):"neutral");
+  const {ref:deFora,...resto}=props;const mov=useAvisoQueSeMove(deFora,v);
+  return <div ref={mov.ref} className={cx("alert",`alert-${v}`,appearance==="soft"&&"alert-soft",action!=null&&"alert-has-action",className)} role={v==="danger"?"alert":"status"} data-state={state} {...resto}><Icon name={icon??proprio(ICONE_DA_VARIANTE,v)??"info"} weight={icon?undefined:"fill"}/><div>{title&&<strong>{title}</strong>}{children??(state?proprio(s.universalState,state):null)}</div>{action!=null&&<div className="alert-action">{action}</div>}{onDismiss?<CloseButton onClick={mov.dispensar(onDismiss)}/>:<span/>}</div>}
+// O AVISO QUE SE MOVE (o lote 132, o 1.0-G, a onda 3). Três movimentos, cada um explicando uma mudança:
+//   • ao APARECER, a altura abre com a mola suave — só depois que a pessoa mexeu na página (o que já está na tela ao
+//     carregar não "aparece");
+//   • ao ser DISPENSADO (o X), a altura fecha com a mola firme, e só no fim o `onDismiss` avisa o app;
+//   • ao TROCAR DE TOM (o aviso que vira "salvo"), o ícone novo cresce do borrão e o texto sobe.
+// O `Banner` usa os dois primeiros. Com menos movimento, ou sem a folha da Aurea, nada se move e o `onDismiss` é na hora.
+function useAvisoQueSeMove(deFora:React.Ref<HTMLDivElement>|undefined,tom:string){
+  const el=React.useRef<HTMLDivElement|null>(null);
+  const ref=React.useCallback((n:HTMLDivElement|null)=>{el.current=n;
+    if(typeof deFora==="function")deFora(n);else if(deFora)(deFora as React.RefObject<HTMLDivElement|null>).current=n},[deFora]);
+  React.useLayoutEffect(()=>jaMexeu()?abrirAltura(el.current):undefined,[]);
+  const tomAntes=React.useRef(tom);
+  React.useLayoutEffect(()=>{
+    if(tomAntes.current===tom)return;tomAntes.current=tom;
+    const a=el.current;if(!podeAnimar(a))return;
+    const tempo=tempoDaFolha(a,"slow","emphasized");if(!tempo)return;
+    a.querySelector(":scope > .icon")?.animate([{scale:.5,opacity:0,filter:"blur(5px)"},{scale:1,opacity:1,filter:"blur(0)"}],tempo);
+    a.querySelector(":scope > .icon + div")?.animate([{translate:"0 .4em",opacity:0},{translate:"0 0",opacity:1}],tempo);
+  },[tom]);
+  return {ref,dispensar:(aoFim:()=>void)=>()=>fecharAltura(el.current,aoFim)};
+}
 // 0.32.0 (o Alert da referência): o X de dispensar é o `CloseButton` (HER-12), e a pele mudou no core —
 // fundo de cartão, sem borda, sombra, 12/16, o ícone de 16 numa caixa de 24 e o título na cor do estado.
 // Banner: aviso de largura de página, opcionalmente dispensável. Os <span/> vazios
@@ -109,7 +133,14 @@ export function Banner(props:BannerProps){
   const s=useAureaStrings();
   if(props.variant==="consent")return <BannerConsent {...props}/>;
   const {variant,state,title,icon,onDismiss,children,className,categories:_c,value:_v,onConsent:_o,...rest}=props;
-  const v=variant??(state?stateSeverity(state):"info");return <div className={cx("banner",`banner-${v}`,className)} role={v==="danger"?"alert":"status"} data-state={state} {...rest}>{icon?<Icon name={icon}/>:<span/>}<div>{title&&<strong>{title}</strong>}{children??(state?proprio(s.universalState,state):null)}</div>{onDismiss?<IconButton variant="ghost" size="sm" icon="x" label={s.close} onClick={onDismiss}/>:<span/>}</div>}
+  const v=variant??(state?stateSeverity(state):"info");return <BannerSimples v={v} state={state} title={title} icon={icon} onDismiss={onDismiss} className={className} closeLabel={s.close} rest={rest}>{children??(state?proprio(s.universalState,state):null)}</BannerSimples>}
+// O hook do movimento mora aqui, e não no `Banner`: o `consent` sai antes, e a ordem dos hooks não pode mudar com a variante.
+// O X é o `CloseButton` (o lote 132, pedido do Victor na bancada de 01/12/2026: "quero que o x do fechar desse componente
+// tenha borda como de cima"): o mesmo círculo do `Alert`. Era o `IconButton` fantasma pequeno, sem o círculo.
+function BannerSimples({v,state,title,icon,onDismiss,className,closeLabel,rest,children}:{v:string;state?:UniversalState;title?:ReactNode;icon?:IconName;
+  onDismiss?:()=>void;className?:string;closeLabel:string;rest:Omit<BannerProps,"variant"|"state"|"title"|"icon"|"onDismiss"|"children"|"className"|"categories"|"value"|"onConsent">;children?:ReactNode}){
+  const {ref:deFora,...outros}=rest;const mov=useAvisoQueSeMove(deFora,v);
+  return <div ref={mov.ref} className={cx("banner",`banner-${v}`,className)} role={v==="danger"?"alert":"status"} data-state={state} {...outros}>{icon?<Icon name={icon}/>:<span/>}<div>{title&&<strong>{title}</strong>}{children}</div>{onDismiss?<CloseButton label={closeLabel} onClick={mov.dispensar(onDismiss)}/>:<span/>}</div>}
 // GAR-19 (lote U, 19/10/2026): o aviso de cookies é uma VARIAÇÃO do Banner (decisão do Victor). Nenhuma referência da fila
 // tem a peça aberta; as regras vêm de duas fontes primárias, lidas em 19/10/2026:
 // - o guia de cookies da ANPD (págs. 30–33): no primeiro nível, o botão de rejeitar os não necessários, tão fácil de ver

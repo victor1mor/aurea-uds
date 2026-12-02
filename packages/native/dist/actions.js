@@ -190,7 +190,8 @@ async function compartilhar(dados, avisos, strings) {
     }
     const avisar = (falhou) => {
         const texto = falhou ? strings.linkCopyFailed : strings.linkCopied;
-        avisos?.add(falhou ? { title: texto, description: url, type: "danger", duration: 0 } : { title: texto, type: "success", duration: 1500 });
+        // O "Link copiado" fica 2 s (o lote 132; era 1,5), como na web e como o "copiado" do bloco de código.
+        avisos?.add(falhou ? { title: texto, description: url, type: "danger", duration: 0 } : { title: texto, type: "success", duration: 2000 });
         AccessibilityInfo.announceForAccessibility(texto);
     };
     try {

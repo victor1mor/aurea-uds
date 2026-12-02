@@ -21,6 +21,14 @@ export declare function animarMola(de: number, para: number, nome: NomeDaMola, a
     eps?: number;
     aoFim?: () => void;
 }): () => void;
+export declare const jaMexeu: () => boolean;
+/** A caixa que acabou de entrar na página ABRE a altura com a mola suave. Sem a folha, ou com menos movimento, nada se move. */
+export declare function abrirAltura(el: HTMLElement | null): () => void;
+/**
+ * A caixa dispensada FECHA a altura com a mola firme e, só no fim, `aoFim()` (o app tira a caixa). Se o app não a tirar,
+ * ela volta a ser como era dois quadros depois — quem decide se o aviso sai é o app, não o movimento.
+ */
+export declare function fecharAltura(el: HTMLElement | null, aoFim: () => void): void;
 /**
  * A LARGURA ACOMPANHA, COM MOLA (o botão que se transforma). Quando `chave` muda e a largura natural de `ref` muda junto,
  * a largura vai da antiga à nova com a mola suave, e no fim volta a ser a do conteúdo (`width` sai do estilo). `ativo`

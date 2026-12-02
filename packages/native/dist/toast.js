@@ -93,8 +93,6 @@ const folha = criarFolha((t) => ({
 }));
 /** Quanto um aviso fica na tela sem `duration`. */
 const DURACAO_PADRAO = 5000;
-/** A entrada, nos mesmos `.28s` do `.toast` do CSS. */
-const ENTRADA = 280;
 // O contexto mora no `theme.tsx` desde a 0.28.0 (GAR-14): o `Button share` também o lê, e ele não
 // pode importar este arquivo sem fechar um ciclo (este importa o `IconButton`).
 const Ctx = AvisosContext;
@@ -188,18 +186,30 @@ export function Toast({ toast, onClose }) {
     const reduzir = useReduceMotion();
     const entrada = React.useRef(new Animated.Value(0)).current;
     const tipo = toast.type ?? "info";
+    // O AVISO SOBE COM MOLA (o lote 132, o par do da web): de 0,96 e 12 abaixo, com a mola suave (era a curva de quem abre,
+    // em 280 ms); e o visto do sucesso SE DESENHA, da esquerda para a direita (do lado em que se lê), depois de o aviso
+    // começar a subir. Com menos movimento, o aviso e o visto aparecem inteiros.
+    const visto = React.useRef(new Animated.Value(0)).current;
+    const desenha = tipo === "success" && toast.icon == null;
     React.useEffect(() => {
-        if (reduzir !== false) {
+        // ⚠ Enquanto o aparelho não respondeu (`null`), ESPERA — o aviso fica invisível por esse instante. Antes, o `null`
+        // valia como "sem movimento": o aviso aparecia inteiro e, quando a resposta chegava, já não havia o que animar. A
+        // entrada do aviso nunca tocou (achado na bancada do lote 132, medido no navegador).
+        if (reduzir === null)
+            return;
+        if (reduzir) {
             entrada.setValue(1);
+            visto.setValue(1);
             return;
         }
-        const laco = Animated.timing(entrada, {
-            toValue: 1, duration: ENTRADA, useNativeDriver: driverNativo(),
-            easing: Easing.bezier(...t.easing.easeEmphasized),
-        });
+        const laco = Animated.parallel([
+            Animated.spring(entrada, { toValue: 1, ...t.spring.springSmooth, useNativeDriver: driverNativo() }),
+            Animated.timing(visto, { toValue: 1, duration: t.size.durationSlow, delay: t.size.durationFast,
+                easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: driverNativo() }),
+        ]);
         laco.start();
         return () => laco.stop();
-    }, [reduzir, entrada, t.easing.easeEmphasized]);
+    }, [reduzir, entrada, visto, t.spring.springSmooth, t.size.durationSlow, t.size.durationFast, t.easing.easeEmphasized]);
     const corDoIcone = tipo === "success" ? (t.color.success400 ?? t.color.success)
         : tipo === "warning" ? (t.color.warning400 ?? t.color.warning)
             : tipo === "danger" ? (t.color.danger400 ?? t.color.destructive)
@@ -208,10 +218,17 @@ export function Toast({ toast, onClose }) {
     return (_jsxs(Animated.View, { accessibilityLiveRegion: tipo === "danger" ? "assertive" : "polite", style: [
             s.aviso,
             // Os mesmos 12dp de baixo que o `.toast[data-starting-style]` da web usa.
-            { opacity: entrada, transform: [{ translateY: entrada.interpolate({
-                            inputRange: [0, 1], outputRange: [12, 0],
-                        }) }] },
-        ], testID: `toast-${toast.id}`, children: [_jsxs(View, { accessible: true, ...(tipo === "danger" ? { accessibilityRole: "alert" } : null), style: s.grupo, children: [glifo ? _jsx(Icon, { name: glifo, size: "md", color: corDoIcone, weight: toast.icon ? undefined : "fill" }) : null, _jsxs(View, { style: s.texto, children: [_jsx(Text, { size: "base", weight: 500, style: { color: corDoIcone }, children: toast.title }), toast.description != null
+            { opacity: entrada.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" }), transform: [
+                    { translateY: entrada.interpolate({ inputRange: [0, 1], outputRange: [t.size.space3, 0] }) },
+                    { scale: entrada.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) },
+                ] },
+        ], testID: `toast-${toast.id}`, children: [_jsxs(View, { accessible: true, ...(tipo === "danger" ? { accessibilityRole: "alert" } : null), style: s.grupo, children: [glifo ? (desenha
+                        // O desenho se revela por uma CORTINA da cor do aviso que corre para o lado (anda só por posição, então roda no
+                        // motor do aparelho, como toda animação da Aurea — a largura não rodaria). A caixa guarda o lugar do ícone
+                        // inteiro: o texto não anda.
+                        ? _jsxs(View, { style: { width: t.size.iconMd, height: t.size.iconMd, overflow: "hidden" }, children: [_jsx(Icon, { name: glifo, size: "md", color: corDoIcone, weight: "fill" }), _jsx(Animated.View, { pointerEvents: "none", style: { position: "absolute", top: 0, bottom: 0, left: 0, width: t.size.iconMd,
+                                        backgroundColor: t.color.popover, transform: [{ translateX: visto.interpolate({ inputRange: [0, 1], outputRange: [0, t.size.iconMd] }) }] } })] })
+                        : _jsx(Icon, { name: glifo, size: "md", color: corDoIcone, weight: toast.icon ? undefined : "fill" })) : null, _jsxs(View, { style: s.texto, children: [_jsx(Text, { size: "base", weight: 500, style: { color: corDoIcone }, children: toast.title }), toast.description != null
                                 ? (typeof toast.description === "string"
                                     // A descrição é 14 (`xs`, que no telefone é o `textSm`), igual à web — a Rodada 1 das decisões em bloco,
                                     // 23/11/2026 (o Victor: "Igual à web (14)"; 2 de 3 referências do celular). Era 16.

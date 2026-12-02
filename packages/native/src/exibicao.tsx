@@ -36,6 +36,7 @@ import {GrupoDeEsqueleto, Skeleton, usePulsoDoEsqueleto, type AureaSkeletonAnima
 import {Icon} from "./icon.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
 import {Text} from "./text.js";
+import {useAlturaQueAbre} from "./vida.js";
 import {useAureaTokens} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
 
@@ -157,7 +158,6 @@ export interface AccordionProps {
 // A mola da seta, a da referência. Passa do amortecimento crítico (2·√(1000·4) ≈ 126), então não
 // balança: assenta em cerca de 0,4 s.
 const MOLA_DA_SETA = {damping: 140, stiffness: 1000, mass: 4} as const;
-const ESMAECER_DA_RESPOSTA = 200;
 
 /**
  * Seções que abrem e fecham — o accordion da referência, com a API da web (`items`, `variant`,
@@ -217,23 +217,11 @@ function ItemDoAccordion({item, aberto, surface, onAlternar, testID}: {
   useLevarA(giro, aberto ? 1 : 0, reduzir !== false, (destino) =>
     Animated.spring(giro, {toValue: destino, ...MOLA_DA_SETA, useNativeDriver: driverNativo()}));
 
-  // A resposta esmaece ao ABRIR. Um valor novo a cada troca, que já nasce em 0 quando vai esmaecer:
-  // zerar depois, num efeito, deixaria passar um quadro com a resposta cheia. No primeiro desenho
-  // ela nasce em 1 — o item que começa aberto não "abre".
-  const montado = React.useRef(false);
-  const entrada = React.useMemo(() => {
-    const esmaecer = montado.current && aberto && reduzir === false;
-    return {valor: new Animated.Value(esmaecer ? 0 : 1), esmaecer};
-  }, [aberto]); // só a troca: a resposta do "menos movimento" chegando depois não esmaece de novo
-  React.useEffect(() => { montado.current = true; }, []);
-  React.useEffect(() => {
-    if (!entrada.esmaecer) return;
-    const a = Animated.timing(entrada.valor, {
-      toValue: 1, duration: ESMAECER_DA_RESPOSTA, easing: SAIDA_SUAVE, useNativeDriver: driverNativo(),
-    });
-    a.start();
-    return () => a.stop();
-  }, [entrada]);
+  // A RESPOSTA ABRE A ALTURA (o lote 132, o 1.0-G, a onda 3; era só esmaecer em 200 ms): a altura abre com a mola suave,
+  // sem passar do ponto, e fecha com a firme; a resposta desce 6 e aparece junto (o da web desce do borrão — o aparelho
+  // não tem desfoque). Trocar no meio parte de onde está. O item que começa aberto não "abre"; com menos movimento, abre e
+  // fecha na hora.
+  const altura = useAlturaQueAbre(aberto);
 
   // O realce do dedo é o da web: 3% da cor do texto, ou o cinza neutro no `surface`; e só no
   // fechado, como lá (`:not([open])`).
@@ -266,13 +254,17 @@ function ItemDoAccordion({item, aberto, surface, onAlternar, testID}: {
           </Animated.View>
         </Pressable>
       </View>
-      {aberto ? (
-        <Animated.View testID={testID ? `${testID}-content` : undefined}
-          style={[s.resposta, surface && s.respostaSurface, {opacity: entrada.valor}]}>
-          {emTexto(item.content)
-            ? <Text size="sm" tone="muted" leading="relaxed">{item.content}</Text>
-            : item.content}
-        </Animated.View>
+      {altura.montado ? (
+        <View style={altura.caixa}>
+          {/* Fechando, a resposta sai do leitor de tela na hora; da tela, no fim da mola. */}
+          <View testID={testID ? `${testID}-content` : undefined} onLayout={altura.aoMedir}
+            importantForAccessibility={aberto ? undefined : "no-hide-descendants"} accessibilityElementsHidden={aberto ? undefined : true}
+            style={[s.resposta, surface && s.respostaSurface, altura.conteudo]}>
+            {emTexto(item.content)
+              ? <Text size="sm" tone="muted" leading="relaxed">{item.content}</Text>
+              : item.content}
+          </View>
+        </View>
       ) : null}
     </View>
   );
