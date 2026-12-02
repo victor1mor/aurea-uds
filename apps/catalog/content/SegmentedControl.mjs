@@ -128,5 +128,24 @@ export default {
       codigo: v => `<SegmentedControl selectedStyle="${v}" label="View" value={view} onChange={setView} items={views} />`,
       peca: v => h(ComValor, {componente: SegmentedControl, valor: "value", aviso: "onChange", selectedStyle: v,
         label: `View, ${v}`, value: "list", items: [{value: "list", label: "List"}, {value: "grid", label: "Grid"}, {value: "map", label: "Map"}]})}),
+    {
+      title: "Where the control sits",
+      description: "justify places the control when it fits on the line: start (the default), center or end. With "
+        + "fullWidth it fills the line, and justify has no effect. The same prop as the native package.",
+      code: ["start", "center", "end"].map(v => `<SegmentedControl justify="${v}" label="View" value={view} onChange={setView}
+  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />`).join("\n"),
+      render: () => h("div", {style: {display: "grid", gap: "var(--space-4)", width: "min(28rem, 100%)"}},
+        ...["start", "center", "end"].map(v => h(ComValor, {key: v, componente: SegmentedControl, justify: v, label: `View, ${v}`, value: "list",
+          items: [{value: "list", label: "List"}, {value: "board", label: "Board"}]}))),
+    },
+    {
+      title: "The whole control unavailable",
+      description: "disabled on the control dims every segment, and none can be chosen; the screen reader hears them as "
+        + "unavailable. One segment alone uses disabled on its item. The same prop as the native package.",
+      code: `<SegmentedControl disabled label="View" value="list"
+  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}, {value: "table", label: "Table"}]} />`,
+      render: () => h("div", {style: stack}, h(SegmentedControl, {disabled: true, label: "View, unavailable", value: "list",
+        items: [{value: "list", label: "List"}, {value: "board", label: "Board"}, {value: "table", label: "Table"}]})),
+    },
   ],
 };

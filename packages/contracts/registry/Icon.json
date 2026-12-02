@@ -76,6 +76,18 @@
       "type": "\"regular\" | \"fill\" | \"bold\"",
       "default": "\"regular\"",
       "description": "fill draws the filled shape of the glyph — the one the selected item uses. bold draws the thick stroke, only for the glyphs drawn in it (today, x — the CloseButton's); the others stay regular. An app's own glyph stays regular."
+    },
+    {
+      "name": "color",
+      "type": "string",
+      "default": "currentColor",
+      "description": "The colour of the drawing. Without it, the colour of the text around it. The same prop as the native package."
+    },
+    {
+      "name": "label",
+      "type": "string",
+      "default": "—",
+      "description": "A name for the screen reader. Without it the icon is decorative and hidden from the accessibility tree, which is right when text beside it says the same thing. With it, the icon is an image with this name. The same prop as the native package."
     }
   ],
   "axes": {

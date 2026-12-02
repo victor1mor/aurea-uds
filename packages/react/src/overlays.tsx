@@ -43,7 +43,12 @@ export type DialogPlacement="auto"|"center"|"top"|"bottom";
 export type DialogIconTone="neutral"|"brand"|"info"|"success"|"warning"|"danger";
 function IconeDaJanela({icon,tone}:{icon:IconName;tone:DialogIconTone}){
   return <span className={cx("dialog-icon",`dialog-icon-${tone}`)} aria-hidden="true"><Icon name={icon}/></span>}
-export function Dialog({open,title,children,footer,onClose,size="md",dismissible=true,icon,iconTone="neutral",placement="auto"}:{open:boolean;title:ReactNode;children:ReactNode;footer?:ReactNode;onClose:()=>void;size?:DialogSize;dismissible?:boolean;icon?:IconName;iconTone?:DialogIconTone;placement?:DialogPlacement}){
+// `scroll` (o lote 130, 01/12/2026 — o mesmo nome do nativo, no `Dialog` e no `Drawer`): o corpo rola (`true`, o padrão, como
+// sempre). `false` é para o conteúdo que já rola por conta própria (uma lista longa, uma conversa): o corpo não rola e dá a
+// altura que sobra ao conteúdo, que rola dentro dela — sem duas barras de rolagem, uma dentro da outra.
+export function Dialog({open,title,children,footer,onClose,size="md",dismissible=true,icon,iconTone="neutral",placement="auto",scroll=true}:{open:boolean;title:ReactNode;children:ReactNode;footer?:ReactNode;onClose:()=>void;size?:DialogSize;dismissible?:boolean;icon?:IconName;iconTone?:DialogIconTone;placement?:DialogPlacement;
+  /** O corpo rola. Desligue quando o conteúdo já rola por conta própria. O mesmo nome do nativo. */
+  scroll?:boolean}){
   const portal=usePortalContainer();
   // O X vem PRIMEIRO na ordem do documento, como o gatilho de fechar da referência: o motor foca o
   // primeiro focável ao abrir, e era o X também quando ele morava no fim do cabeçalho (o título não é
@@ -53,7 +58,7 @@ export function Dialog({open,title,children,footer,onClose,size="md",dismissible
       <BaseDialog.Popup className={cx("dialog",size!=="md"&&`dialog-${size}`)} data-placement={placement}>
         <BaseDialog.Close render={<CloseButton className="dialog-close" disabled={!dismissible}/>}/>
         <header className="dialog-header">{icon&&<IconeDaJanela icon={icon} tone={iconTone}/>}<BaseDialog.Title render={<h2/>} className="dialog-heading">{title}</BaseDialog.Title></header>
-        <div className="dialog-body">{children}</div>{footer&&<footer className="dialog-footer">{footer}</footer>}
+        <div className={cx("dialog-body",!scroll&&"dialog-body-static")}>{children}</div>{footer&&<footer className="dialog-footer">{footer}</footer>}
       </BaseDialog.Popup>
     </BaseDialog.Portal>
   </BaseDialog.Root>}
@@ -119,7 +124,9 @@ export function ConfirmDialog({open,title,description,confirmLabel,cancelLabel,d
 // `left`/`right` prometem lado FÍSICO no nome (ver o comentário da `.drawer-left` no core).
 export type DrawerSide="left"|"right"|"top"|"bottom";
 const ARRASTO_DO_LADO:Record<DrawerSide,"left"|"right"|"up"|"down">={left:"left",right:"right",top:"up",bottom:"down"};
-export function Drawer({open,title,children,footer,onClose,side="bottom"}:{open:boolean;title:ReactNode;children:ReactNode;footer?:ReactNode;onClose:()=>void;side?:DrawerSide}){
+export function Drawer({open,title,children,footer,onClose,side="bottom",scroll=true}:{open:boolean;title:ReactNode;children:ReactNode;footer?:ReactNode;onClose:()=>void;side?:DrawerSide;
+  /** O corpo rola. Desligue quando o conteúdo já rola por conta própria. O mesmo nome do nativo. */
+  scroll?:boolean}){
   const portal=usePortalContainer();
   const alca=<div className="drawer-handle" aria-hidden="true"/>;
   return <BaseDrawer.Root open={open} onOpenChange={o=>{if(!o)onClose()}} swipeDirection={ARRASTO_DO_LADO[side]}>
@@ -129,7 +136,7 @@ export function Drawer({open,title,children,footer,onClose,side="bottom"}:{open:
           <BaseDrawer.Close render={<CloseButton className="dialog-close"/>}/>
           {side==="bottom"&&alca}
           <header className="dialog-header"><BaseDrawer.Title render={<h2/>} className="dialog-heading">{title}</BaseDrawer.Title></header>
-          <BaseDrawer.Content className="dialog-body">{children}</BaseDrawer.Content>
+          <BaseDrawer.Content className={cx("dialog-body",!scroll&&"dialog-body-static")}>{children}</BaseDrawer.Content>
           {footer&&<footer className="dialog-footer">{footer}</footer>}
           {side==="top"&&alca}
         </BaseDrawer.Popup>

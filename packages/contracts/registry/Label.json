@@ -44,6 +44,12 @@
       "type": "string",
       "default": "—",
       "description": "The id of the control this labels. Without it the label names nothing — use Field when you want that wiring done for you."
+    },
+    {
+      "name": "trailing",
+      "type": "ReactNode",
+      "default": "—",
+      "description": "What goes at the other end of the label: \"Optional\", a character count. The same prop as the native package."
     }
   ]
 }

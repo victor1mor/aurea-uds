@@ -82,5 +82,15 @@ export default {
       render: () => h("div", {style: stack}, ...TAMANHOS.map(([size, label]) =>
         h(Radio, {key: size, name: "size", label, ...(size === "md" ? {defaultChecked: true} : {size})}))),
     },
+    {
+      title: "Where the dot sits on a long label",
+      description: "align: start, the default on the web, centres the dot on the first line; center centres it on the whole "
+        + "block. It only changes when the text runs to more than one line. The same prop as the native package.",
+      code: `<Radio name="digest" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+<Radio name="digest" align="center" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />`,
+      render: () => h("div", {style: {...stack, maxWidth: "min(20rem, 100%)"}},
+        h(Radio, {name: "lote130-digest", label: "Send me the weekly summary of what changed in every project I follow, including the ones I only read."}),
+        h(Radio, {name: "lote130-digest", align: "center", label: "Send me the weekly summary of what changed in every project I follow, including the ones I only read."})),
+    },
   ],
 };

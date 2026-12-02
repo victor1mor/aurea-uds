@@ -34,9 +34,9 @@
   },
   "composition": {
     "ts:Card": "8db73ade7d093995",
-    "ts:Header": "646693ff53f98171",
+    "ts:Header": "8489886ec8972af4",
     "ts:AppShell": "1f56cfcb0ae08ff6",
-    "ts:RadioGroup": "bf52f6ea45e660f3"
+    "ts:RadioGroup": "3b77ff7f1a2dc80d"
   },
   "dark-mode": {
     "ts:AureaProvider": "2571b2f47dddd4a2",
@@ -62,7 +62,7 @@
     "pkg:native": "6d31dc8bbb4227f6"
   },
   "icons": {
-    "ts:Icon": "989ac5ff365d6ee0",
+    "ts:Icon": "e3b4cfdb6725d432",
     "pkg:icons": "d494420044625115"
   },
   "introduction": {

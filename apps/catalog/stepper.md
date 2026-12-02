@@ -58,6 +58,23 @@ variant="bar" is progress in parts: each part is the link to its step and turns 
 ]} />
 ```
 
+### Your own done and error marks
+
+doneIcon and errorIcon change the drawing of a finished step and of a step with an error — a sprite name or the app's own drawing. false shows the number instead. The same prop as the native package.
+
+```tsx
+<Stepper label="Release" doneIcon="seal-check" errorIcon="warning" items={[
+  {label: "Build", state: "done"},
+  {label: "Tests", state: "error"},
+  {label: "Publish"},
+]} />
+<Stepper label="Release" doneIcon={false} errorIcon={false} items={[
+  {label: "Build", state: "done"},
+  {label: "Tests", state: "error"},
+  {label: "Publish"},
+]} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -74,3 +91,5 @@ variant="bar" is progress in parts: each part is the link to its step and turns 
 | `orientation` | `"horizontal" \| "vertical"` | "horizontal" | vertical: one step under the other, for a narrow column — the dot on the start side, the label beside it (--space-3), the optional note under the label, --space-6 between steps, and the connecting line running down between the dots (yellow when the next step is done or current). Only with variant="default"; path and bar keep their own layout. The horizontal default does not change. |
 | `startContent / endContent` | `ReactNode` | — | path: the two ends that do not click (the start one in the brand yellow). bar: the name before the bar (600) and the count after it (code font, role=status, announced when it changes). |
 | `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. |
+| `doneIcon` | `AureaIcon \| false` | "check" | The drawing of a finished step: a sprite name or the app's own drawing. false shows the number. The path variant always shows the number. The same prop as the native package. |
+| `errorIcon` | `AureaIcon \| false` | "x-circle" | The drawing of a step with an error: a sprite name or the app's own drawing. false shows the number. The same prop as the native package. |

@@ -109,6 +109,12 @@
       "type": "string",
       "default": "—",
       "description": "Merged onto the <ul>. The list paints no surface of its own — wrap it in Card when the design calls for a grouped panel."
+    },
+    {
+      "name": "chevron",
+      "type": "AureaIcon | false",
+      "default": "\"caret-right\"",
+      "description": "The \"this opens\" arrow at the end of a row with a destination: a sprite name, the app's own drawing, or false for no arrow. The default arrow turns around in right-to-left writing; a drawing the app passes stays as it came. The same prop as the native package."
     }
   ],
   "notes": [

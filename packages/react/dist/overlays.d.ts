@@ -4,7 +4,7 @@ import { type IconName } from "./system.js";
 export type DialogSize = "xs" | "sm" | "md" | "lg" | "xl" | "full";
 export type DialogPlacement = "auto" | "center" | "top" | "bottom";
 export type DialogIconTone = "neutral" | "brand" | "info" | "success" | "warning" | "danger";
-export declare function Dialog({ open, title, children, footer, onClose, size, dismissible, icon, iconTone, placement }: {
+export declare function Dialog({ open, title, children, footer, onClose, size, dismissible, icon, iconTone, placement, scroll }: {
     open: boolean;
     title: ReactNode;
     children: ReactNode;
@@ -15,6 +15,8 @@ export declare function Dialog({ open, title, children, footer, onClose, size, d
     icon?: IconName;
     iconTone?: DialogIconTone;
     placement?: DialogPlacement;
+    /** O corpo rola. Desligue quando o conteúdo já rola por conta própria. O mesmo nome do nativo. */
+    scroll?: boolean;
 }): React.JSX.Element;
 export declare function ConfirmDialog({ open, title, description, confirmLabel, cancelLabel, destructive, onConfirm, onCancel, icon, iconTone, placement }: {
     open: boolean;
@@ -30,13 +32,15 @@ export declare function ConfirmDialog({ open, title, description, confirmLabel, 
     placement?: DialogPlacement;
 }): React.JSX.Element;
 export type DrawerSide = "left" | "right" | "top" | "bottom";
-export declare function Drawer({ open, title, children, footer, onClose, side }: {
+export declare function Drawer({ open, title, children, footer, onClose, side, scroll }: {
     open: boolean;
     title: ReactNode;
     children: ReactNode;
     footer?: ReactNode;
     onClose: () => void;
     side?: DrawerSide;
+    /** O corpo rola. Desligue quando o conteúdo já rola por conta própria. O mesmo nome do nativo. */
+    scroll?: boolean;
 }): React.JSX.Element;
 export type AccessGateProps = {
     allowed: boolean;

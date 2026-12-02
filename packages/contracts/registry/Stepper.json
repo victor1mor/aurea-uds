@@ -146,6 +146,18 @@
       "type": "string",
       "default": "—",
       "description": "Merged onto the outermost element, after the Aurea skin — your class wins on a tie."
+    },
+    {
+      "name": "doneIcon",
+      "type": "AureaIcon | false",
+      "default": "\"check\"",
+      "description": "The drawing of a finished step: a sprite name or the app's own drawing. false shows the number. The path variant always shows the number. The same prop as the native package."
+    },
+    {
+      "name": "errorIcon",
+      "type": "AureaIcon | false",
+      "default": "\"x-circle\"",
+      "description": "The drawing of a step with an error: a sprite name or the app's own drawing. false shows the number. The same prop as the native package."
     }
   ],
   "axes": {

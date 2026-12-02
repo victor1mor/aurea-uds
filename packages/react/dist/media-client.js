@@ -137,7 +137,7 @@ export function MediaEmbed({ src, title, poster, ratio = "16/9", href, autoplay 
                     ? _jsx("iframe", { ref: frameRef, src: endereco, title: title, loading: "lazy", referrerPolicy: "strict-origin-when-cross-origin", allow: "autoplay; encrypted-media; fullscreen; picture-in-picture", allowFullScreen: true, ...rest })
                     : _jsxs("button", { type: "button", className: "media-embed-facade", "data-portrait": emPe ? "" : undefined, "aria-label": `${s.mediaPlay}: ${title}`, onClick: () => { setAtivo(true); setClicou(true); }, children: [emPe && _jsx("img", { className: "media-embed-backdrop", src: poster, alt: "", decoding: "async" }), _jsx("img", { ref: capaRef, src: poster, alt: "", loading: "lazy", decoding: "async", onLoad: (e) => medirCapa(e.currentTarget) }), _jsx("span", { className: "media-embed-play", "aria-hidden": "true", children: _jsx(Icon, { name: "play-circle", weight: "fill" }) })] }) }), soHttps(href) && _jsxs("a", { className: "media-embed-link", href: href, target: "_blank", rel: "noopener", children: [_jsx(Icon, { name: "arrow-square-out" }), s.mediaEmbedOpen] })] });
 }
-export function Image({ ratio, fit, alt, className, style, render, onError, frame, srcDark, ...props }) {
+export function Image({ ratio, fit, alt, className, style, render, onError, frame, srcDark, fallback, fallbackIcon, ...props }) {
     const [quebrou, setQuebrou] = React.useState(false);
     // A proporção vai INLINE e só quando existe. Declará-la no core com fallback `auto` custou uma
     // medição em 15/08/2026: `auto` vence o `aspect-ratio: auto <width>/<height>` que o navegador
@@ -164,7 +164,7 @@ export function Image({ ratio, fit, alt, className, style, render, onError, fram
     // `role="img"` com `aria-label={alt}`: a caixa de erro continua sendo a imagem para quem usa
     // leitor de tela, com o mesmo texto alternativo. Sem isso o `alt` some junto com o `<img>`.
     const conteudo = quebrou
-        ? _jsx("span", { className: cx("image", "image-broken", fit === "contain" && "image-contain", !frame && className), style: daImagem, role: "img", "aria-label": alt, children: _jsx(Icon, { name: "image" }) })
+        ? _jsx("span", { className: cx("image", "image-broken", fit === "contain" && "image-contain", !frame && className), style: daImagem, role: "img", "aria-label": alt, children: fallback ?? (fallbackIcon === false ? null : _jsx(Icon, { name: fallbackIcon ?? "image" })) })
         : srcDark ? _jsxs(_Fragment, { children: [elemento, escuro] }) : elemento;
     if (!frame)
         return conteudo;

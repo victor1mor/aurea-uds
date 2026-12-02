@@ -58,5 +58,10 @@ export interface IconProps extends Omit<React.SVGAttributes<SVGSVGElement>, "nam
     /** `fill` desenha a forma cheia — a do item escolhido (ADR-0053). `bold`, o traço grosso, só nos
      *  nomes que o têm (hoje, o `x`); os outros, e o nome próprio do app, ficam no `regular`. */
     weight?: IconWeight;
+    /** A cor do desenho (o lote 130, 01/12/2026 — o mesmo nome do nativo). Sem ela, a cor do texto em volta (`currentColor`). */
+    color?: string;
+    /** O nome para o leitor de tela (o lote 130 — o mesmo nome do nativo). Sem ele o ícone é decorativo e some da árvore de
+     *  acessibilidade, que é o certo quando há texto ao lado dizendo a mesma coisa. Com ele, é uma imagem com esse nome. */
+    label?: string;
 }
-export declare function Icon({ name, spriteUrl, size, weight, className, ...props }: IconProps): React.JSX.Element;
+export declare function Icon({ name, spriteUrl, size, weight, color, label, className, style, ...props }: IconProps): React.JSX.Element;

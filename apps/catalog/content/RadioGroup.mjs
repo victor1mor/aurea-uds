@@ -94,5 +94,23 @@ export default {
       render: () => h(RadioGroup, {label: "Payment", required: true, error: "Choose how to pay"},
         h(Radio, {value: "card", label: "Card"}), h(Radio, {value: "pix", label: "Pix"})),
     },
+    {
+      title: "The dot at the end",
+      description: "indicatorPlacement=\"end\" puts the dot at the end of the row and the name at the start — in the list "
+        + "and on cards. The value of the native package.",
+      code: [
+        '<RadioGroup label="Delivery" name="delivery" defaultValue="standard" indicatorPlacement="end">',
+        '  <Radio value="standard" label="Standard" description="Three to five days" />',
+        '  <Radio value="express" label="Express" description="Tomorrow" />',
+        '</RadioGroup>',
+      ].join("\n"),
+      render: () => h("div", {style: {display: "grid", gap: "var(--space-8)", width: "min(24rem, 100%)"}},
+        h(RadioGroup, {label: "Delivery", name: "lote130-delivery", defaultValue: "standard", indicatorPlacement: "end"},
+          h(Radio, {value: "standard", label: "Standard", description: "Three to five days"}),
+          h(Radio, {value: "express", label: "Express", description: "Tomorrow"})),
+        h(RadioGroup, {label: "Delivery, on cards", name: "lote130-delivery-cards", defaultValue: "standard", variant: "card", indicatorPlacement: "end"},
+          h(Radio, {value: "standard", label: "Standard", description: "Three to five days"}),
+          h(Radio, {value: "express", label: "Express", description: "Tomorrow"}))),
+    },
   ],
 };

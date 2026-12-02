@@ -297,7 +297,12 @@ export type AureaIcon=IconName|AureaIconComponent;
 export interface IconProps extends Omit<React.SVGAttributes<SVGSVGElement>,"name">{name:AureaIcon;spriteUrl?:string;size?:Responsive<IconSize>;
   /** `fill` desenha a forma cheia — a do item escolhido (ADR-0053). `bold`, o traço grosso, só nos
    *  nomes que o têm (hoje, o `x`); os outros, e o nome próprio do app, ficam no `regular`. */
-  weight?:IconWeight}
+  weight?:IconWeight;
+  /** A cor do desenho (o lote 130, 01/12/2026 — o mesmo nome do nativo). Sem ela, a cor do texto em volta (`currentColor`). */
+  color?:string;
+  /** O nome para o leitor de tela (o lote 130 — o mesmo nome do nativo). Sem ele o ícone é decorativo e some da árvore de
+   *  acessibilidade, que é o certo quando há texto ao lado dizendo a mesma coisa. Com ele, é uma imagem com esse nome. */
+  label?:string}
 // spriteUrl aqui é OVERRIDE local (dois sprites na mesma página, por exemplo). O normal é
 // não passar nada e deixar o AureaProvider dizer de onde vêm os glifos.
 // A forma cheia é o símbolo `i-<nome>-fill` do sprite. Só os nomes do Phosphor a têm: um nome
@@ -305,9 +310,12 @@ export interface IconProps extends Omit<React.SVGAttributes<SVGSVGElement>,"name
 // segue a mesma regra, com a lista curta do `NOMES_BOLD`.
 const idDoIcone=(name:string,weight:IconWeight="regular")=>weight==="fill"&&NOMES_PHOSPHOR.has(name)?`i-${name}-fill`
   :weight==="bold"&&NOMES_BOLD.has(name)?`i-${name}-bold`:`i-${name}`;
-export function Icon({name,spriteUrl,size,weight,className,...props}:IconProps){const base=useSpriteUrl();
-  if(typeof name==="function"){const Desenho=name;return <Desenho aria-hidden="true" className={cx("icon",peleDoEixo("icon",size),className)} {...props}/>}
-  return <svg aria-hidden="true" className={cx("icon",peleDoEixo("icon",size),className)} {...props}><use href={`${spriteUrl??base}#${idDoIcone(name,weight)}`}/></svg>}
+// `color` vai no `style` (e não no atributo `color` do SVG, que qualquer regra de CSS vence): o desenho pinta com `currentColor`.
+export function Icon({name,spriteUrl,size,weight,color,label,className,style,...props}:IconProps){const base=useSpriteUrl();
+  const nome=label?{role:"img",["aria-label"]:label}:{["aria-hidden"]:true as const};
+  const pele={className:cx("icon",peleDoEixo("icon",size),className),style:color?{color,...style}:style};
+  if(typeof name==="function"){const Desenho=name;return <Desenho {...nome} {...pele} {...props}/>}
+  return <svg {...nome} {...pele} {...props}><use href={`${spriteUrl??base}#${idDoIcone(name,weight)}`}/></svg>}
 
 // "nav" = item de navegação; marque o atual com aria-current="page" (texto amarelo +
 // traço embaixo, e o leitor de tela anuncia a página atual). Ver .btn-nav no core.

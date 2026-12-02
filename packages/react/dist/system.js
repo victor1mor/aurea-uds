@@ -263,11 +263,14 @@ import { NOMES_PHOSPHOR, NOMES_BOLD } from "./icon-names.js";
 // segue a mesma regra, com a lista curta do `NOMES_BOLD`.
 const idDoIcone = (name, weight = "regular") => weight === "fill" && NOMES_PHOSPHOR.has(name) ? `i-${name}-fill`
     : weight === "bold" && NOMES_BOLD.has(name) ? `i-${name}-bold` : `i-${name}`;
-export function Icon({ name, spriteUrl, size, weight, className, ...props }) {
+// `color` vai no `style` (e não no atributo `color` do SVG, que qualquer regra de CSS vence): o desenho pinta com `currentColor`.
+export function Icon({ name, spriteUrl, size, weight, color, label, className, style, ...props }) {
     const base = useSpriteUrl();
+    const nome = label ? { role: "img", ["aria-label"]: label } : { ["aria-hidden"]: true };
+    const pele = { className: cx("icon", peleDoEixo("icon", size), className), style: color ? { color, ...style } : style };
     if (typeof name === "function") {
         const Desenho = name;
-        return _jsx(Desenho, { "aria-hidden": "true", className: cx("icon", peleDoEixo("icon", size), className), ...props });
+        return _jsx(Desenho, { ...nome, ...pele, ...props });
     }
-    return _jsx("svg", { "aria-hidden": "true", className: cx("icon", peleDoEixo("icon", size), className), ...props, children: _jsx("use", { href: `${spriteUrl ?? base}#${idDoIcone(name, weight)}` }) });
+    return _jsx("svg", { ...nome, ...pele, ...props, children: _jsx("use", { href: `${spriteUrl ?? base}#${idDoIcone(name, weight)}` }) });
 }
