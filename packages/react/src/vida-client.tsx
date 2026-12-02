@@ -62,6 +62,66 @@ export function animarMola(de:number,para:number,nome:NomeDaMola,aoMudar:(x:numb
   return ()=>{vivo=false;cancelAnimationFrame(id)};
 }
 
+// ── A ALTURA QUE ABRE E FECHA (o lote 132, a onda 3) ─────────────────────────────────────────
+// O aviso que aparece abre a altura com a mola suave; o que é dispensado fecha com a firme (sai mais rápido do que entra).
+// A altura é a informação (o espaço que o aviso passa a ocupar, ou deixa), o primeiro dos sete da ADR-0096. Junto com a
+// altura vão o recheio de cima e de baixo (sem eles a caixa não desce abaixo do próprio recheio), a transparência e o
+// vão do pai (a caixa de antes e a de depois se encostam aos poucos, em vez de pular no fim).
+
+/** A pessoa já mexeu na página? Antes disso, nada nasce se mexendo: o que já está na tela ao carregar não "aparece". */
+let pessoaMexeu=false;
+if(typeof document!=="undefined"){
+  const marcar=()=>{pessoaMexeu=true;document.removeEventListener("pointerdown",marcar,true);document.removeEventListener("keydown",marcar,true)};
+  document.addEventListener("pointerdown",marcar,true);document.addEventListener("keydown",marcar,true);
+}
+export const jaMexeu=()=>pessoaMexeu;
+
+/** O vão do pai que esta caixa ocupa (o `gap` de uma pilha ou grade), do lado em que há vizinho. */
+function vaoDoPai(el:HTMLElement):{lado:"marginBlockStart"|"marginBlockEnd";vao:number}|null{
+  const pai=el.parentElement;if(!pai)return null;
+  const cs=getComputedStyle(pai);
+  if(!/flex|grid/.test(cs.display)||(cs.display.includes("flex")&&!cs.flexDirection.startsWith("column")))return null;
+  const vao=parseFloat(cs.rowGap)||0;if(!vao)return null;
+  return {lado:el.previousElementSibling?"marginBlockStart":"marginBlockEnd",vao};
+}
+
+/** Desenha a fração `p` (0 = fechada, 1 = aberta) da caixa: a altura, o recheio de cima e de baixo, o vão e a transparência. */
+function pintarAltura(el:HTMLElement,m:{h:number;pt:number;pb:number;vao:ReturnType<typeof vaoDoPai>},p:number){
+  const f=Math.max(0,p);
+  el.style.boxSizing="content-box";el.style.height=`${m.h*f}px`;el.style.paddingBlockStart=`${m.pt*f}px`;el.style.paddingBlockEnd=`${m.pb*f}px`;
+  el.style.opacity=String(Math.min(1,f));
+  if(m.vao)el.style[m.vao.lado]=`${-m.vao.vao*(1-Math.min(1,f))}px`;
+}
+const limparAltura=(el:HTMLElement)=>{
+  for(const p of ["box-sizing","height","padding-block-start","padding-block-end","opacity","overflow","margin-block-start","margin-block-end"])el.style.removeProperty(p);
+  if(!el.getAttribute("style"))el.removeAttribute("style");
+};
+const medidas=(el:HTMLElement)=>{const cs=getComputedStyle(el);
+  return {h:el.offsetHeight-parseFloat(cs.paddingTop)-parseFloat(cs.paddingBottom)-parseFloat(cs.borderTopWidth)-parseFloat(cs.borderBottomWidth),pt:parseFloat(cs.paddingTop),pb:parseFloat(cs.paddingBottom),vao:vaoDoPai(el)}};
+
+/** A caixa que acabou de entrar na página ABRE a altura com a mola suave. Sem a folha, ou com menos movimento, nada se move. */
+export function abrirAltura(el:HTMLElement|null):()=>void{
+  if(!el||!podeAnimar(el))return ()=>{};
+  const m=medidas(el);el.style.overflow="hidden";pintarAltura(el,m,0);
+  const parar=animarMola(0,1,"smooth",(p)=>pintarAltura(el,m,p),{eps:0.002,aoFim:()=>limparAltura(el)});
+  // parar no meio (a peça saiu, ou o React desmontou para montar de novo) devolve a caixa ao que ela é
+  return ()=>{parar();limparAltura(el)};
+}
+
+/**
+ * A caixa dispensada FECHA a altura com a mola firme e, só no fim, `aoFim()` (o app tira a caixa). Se o app não a tirar,
+ * ela volta a ser como era dois quadros depois — quem decide se o aviso sai é o app, não o movimento.
+ */
+export function fecharAltura(el:HTMLElement|null,aoFim:()=>void){
+  if(!el||!podeAnimar(el)){aoFim();return}
+  if(el.hasAttribute("data-closing"))return;
+  const m=medidas(el);el.setAttribute("data-closing","");el.style.overflow="hidden";
+  animarMola(1,0,"firm",(p)=>pintarAltura(el,m,p),{eps:0.002,aoFim:()=>{
+    aoFim();
+    requestAnimationFrame(()=>requestAnimationFrame(()=>{el.removeAttribute("data-closing");if(el.isConnected)limparAltura(el)}));
+  }});
+}
+
 /**
  * A LARGURA ACOMPANHA, COM MOLA (o botão que se transforma). Quando `chave` muda e a largura natural de `ref` muda junto,
  * a largura vai da antiga à nova com a mola suave, e no fim volta a ser a do conteúdo (`width` sai do estilo). `ativo`

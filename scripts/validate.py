@@ -2578,6 +2578,9 @@ NAO_E_ESTADO = {
     # `axes`/props; e o `data-contained` é o MODO de um contêiner (as janelas presas), escolhido pelo app.
     "tone": "é EIXO (`tone` do Checkbox pill, do item da CommandPalette e da NavList), não estado",
     "contained": "é MODO do contêiner (as janelas presas, `data-contained`), não estado",
+    # O lote 132 (01/12/2026): o `ToggleGroup` de um só desliza o escolhido; o de vários (`multiple`, que o motor publica
+    # como `data-multiple`) não. É o MODO da escolha, prop do componente, não estado.
+    "multiple": "é MODO do `ToggleGroup` (`multiple`, publicado pelo motor como `data-multiple`), não estado",
     # A marca é o outro eixo do documento, ortogonal ao tema (ADR-0036). O core só a lê para NÃO aplicar uma regra feita
     # para a Aurea padrão (ADR-0073: a letra do selo primário de contorno, que na `ember` do claro cairia a 4,42:1).
     "brand": "é a marca do documento (ADR-0036), eixo como o tema, não estado de componente",
