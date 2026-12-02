@@ -5828,6 +5828,60 @@ button.graph-node-body { cursor:pointer; }
   .carousel-dot[aria-current="true"]::before { background:Highlight; }
 }
 
+/* ═══ OS EFEITOS NAS PEÇAS QUE JÁ EXISTEM — o 1.0-G, a onda 3, leva 1 (o lote 132, ADR-0096) ═══════════════════════════
+   Tempo e curva só dos tokens (as molas `--spring-*` e os `--duration-*`); com menos movimento, a regra global corta tudo
+   (e o JavaScript pergunta antes, no `vida-client.tsx`). Em repouso, nada muda: cada regra daqui só age DURANTE uma troca.
+   Esta seção é só deste lote, para a junção com os lotes 130 e 131 não cair nas mesmas linhas. */
+
+/* OS GRUPOS COLADOS (`ButtonGroup`, `ToggleGroup`). O grupo é uma peça só e não encolhe ao apertar (a regra dos grupos,
+   acima): agora é o CONTEÚDO do botão apertado que afunda, com a mola firme. E o fio entre dois botões some ao lado do
+   botão sob o mouse, para o fundo dele não aparecer cortado por um risco. */
+:is(.btn-group:not(.btn-group-detached),.toggle-group:not(.toggle-group-detached)) > .btn > * { transition:scale var(--spring-firm); }
+:is(.btn-group:not(.btn-group-detached),.toggle-group:not(.toggle-group-detached)) > .btn:active:not(:disabled):not([aria-disabled="true"]) > * { scale:.95; }
+:is(.btn-group:not(.btn-group-detached),.toggle-group:not(.toggle-group-detached)) > .btn ~ .btn::before { transition:opacity var(--duration-fast) var(--ease-standard); }
+@media (hover:hover) {
+  :is(.btn-group:not(.btn-group-detached),.toggle-group:not(.toggle-group-detached)) > .btn:hover:not(:disabled):not([aria-disabled="true"])::before,
+  :is(.btn-group:not(.btn-group-detached),.toggle-group:not(.toggle-group-detached)) > .btn:hover:not(:disabled):not([aria-disabled="true"]) + .btn::before { opacity:0; }
+}
+/* O destaque que segue o mouse (`ButtonGroup` sem fundo, com o mouse dentro) e o escolhido que desliza (`ToggleGroup` de
+   um só, colado): o fundo do botão troca sem transição — quem anda é a peça de passagem do `useDeslize`. */
+.btn-group[data-hover-follow] > .btn,
+.toggle-group:not(.toggle-group-detached):not([data-multiple]) > .toggle { transition:transform var(--spring-firm),border-color var(--duration-fast),color var(--duration-fast),opacity var(--duration-fast); }
+/* Durante a passagem do `ToggleGroup`, o fundo cinza dos botões é desenhado por um TRILHO do tamanho exato dos botões (o
+   `useTrilhoDoDeslize`), atrás da peça que anda, e os botões ficam sem fundo: a peça que anda mora atrás dos botões, e o
+   cinza de cada vizinho a esconderia. O grupo não pinta nada — ele pode estar esticado pela coluna em volta. */
+.toggle-group > .toggle-group-track { position:absolute; z-index:-2; border-radius:var(--radius-full); background:var(--secondary); pointer-events:none; }
+.toggle-group:not([data-multiple]):has(> .selection-indicator) > .btn-tertiary:not([data-sliding]) { background-color:transparent; }
+
+/* O AVISO (`useToast`): ele SOBE de 0,96 com a mola suave, em vez de entrar de fora da tela; a pilha se abre em leque com
+   a mesma mola; e sai mais rápido do que entra. O visto do aviso de sucesso e o do "Link copiado" SE DESENHAM, da
+   esquerda para a direita (da direita, na escrita da direita para a esquerda). */
+.toast { transition:transform var(--spring-smooth),opacity var(--duration-base) var(--ease-standard),block-size var(--duration-fast) var(--ease-standard); }
+.toast[data-starting-style] { opacity:0; transform:translateY(calc(-1 * var(--toast-dir) * var(--space-4))) scale(.96); }
+.toast[data-ending-style] { transition:transform var(--duration-fast) var(--ease-standard),opacity var(--duration-fast) var(--ease-standard),block-size var(--duration-fast) var(--ease-standard); }
+.toast-anchored { transform-origin:50% 0; transition:opacity var(--duration-fast) var(--ease-standard),scale var(--spring-smooth); }
+.toast-anchored[data-starting-style] { scale:.96; }
+.toast-anchored[data-ending-style] { transition:opacity var(--duration-fast) var(--ease-standard); }
+@keyframes aurea-visto { from { clip-path:inset(0 100% 0 0); } to { clip-path:inset(0); } }
+@keyframes aurea-visto-rtl { from { clip-path:inset(0 0 0 100%); } to { clip-path:inset(0); } }
+:is(.toast-success > .toast-content > .toast-indicator > .icon,.toast-anchored:not(.toast-anchored-danger) > .toast-anchored-icon) { animation:aurea-visto var(--duration-slow) var(--ease-emphasized) var(--duration-fast) backwards; }
+:where([dir="rtl"]) :is(.toast-success > .toast-content > .toast-indicator > .icon,.toast-anchored:not(.toast-anchored-danger) > .toast-anchored-icon) { animation-name:aurea-visto-rtl; }
+
+/* ABRIR E FECHAR (`Accordion`, `Collapsible`). A altura abre com a mola suave, sem passar do ponto, e fecha com a firme;
+   trocar no meio volta de onde está. No `Accordion` (sobre `<details>`), a altura anda só onde o navegador sabe animar até
+   a altura do conteúdo (`interpolate-size`); nos outros, abre na hora, como antes. A resposta desce 6 saindo do borrão
+   em todos — só no item que a PESSOA abriu (`data-opening`, posto pelo clique). */
+@supports (interpolate-size:allow-keywords) {
+  .accordion:not(.accordion-horizontal) { interpolate-size:allow-keywords; }
+  .accordion:not(.accordion-horizontal) > .accordion-item::details-content { block-size:0; overflow:clip; overflow-clip-margin:calc(var(--focus-width) + var(--focus-offset)); transition:block-size var(--spring-firm),content-visibility var(--spring-firm) allow-discrete; }
+  .accordion:not(.accordion-horizontal) > .accordion-item[open]::details-content { block-size:auto; transition:block-size var(--spring-smooth),content-visibility var(--spring-smooth) allow-discrete; }
+}
+@keyframes aurea-desce { from { opacity:0; translate:0 calc(-1 * (var(--space-1) + var(--space-05))); filter:blur(var(--space-1)); } }
+.accordion:not(.accordion-horizontal) > .accordion-item[data-opening][open] > .accordion-content { animation:aurea-desce var(--spring-smooth) backwards; }
+.collapsible-panel { block-size:var(--collapsible-panel-height, auto); transition:block-size var(--spring-smooth),opacity var(--duration-base) var(--ease-standard),translate var(--spring-smooth),filter var(--duration-base) var(--ease-standard); }
+.collapsible-panel[data-starting-style] { block-size:0; opacity:0; translate:0 calc(-1 * (var(--space-1) + var(--space-05))); filter:blur(var(--space-1)); }
+.collapsible-panel[data-ending-style] { block-size:0; opacity:0; transition:block-size var(--spring-firm),opacity var(--duration-fast) var(--ease-standard); }
+
 /* >>> camada responsiva — GERADA por scripts/build-responsive-layer.mjs <<< */
 /* As variáveis de passo NÃO HERDAM. Ver o comentário de VARIAVEIS no gerador: um ícone dentro
    de um botão responsivo herdaria o passo do botão e mudaria de tamanho sozinho. */

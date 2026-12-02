@@ -26,8 +26,8 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 |---|---|
 | Declarações emitidas | 1905 |
 | Nomes distintos | 246 |
-| Nomes referenciados pelo core | 197 |
-| Nomes nunca referenciados pelo core | 49 |
+| Nomes referenciados pelo core | 198 |
+| Nomes nunca referenciados pelo core | 48 |
 
 ## Catálogo gerado
 
@@ -70,7 +70,7 @@ starter têm o mínimo do modelo e ainda não têm `features` nem `examples`. O 
 
 | Métrica | Valor |
 |---|---|
-| Chamadas de `test()` nos testes unitários | 2812 |
+| Chamadas de `test()` nos testes unitários | 2819 |
 | Componentes citados nos testes unitários | 160 de 138 |
 | Specs de navegador (Playwright) | 119 |
 | Baselines de screenshot no repositório | 48 |
