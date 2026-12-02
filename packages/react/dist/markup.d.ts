@@ -510,8 +510,12 @@ export declare function Label({ htmlFor, trailing, className, children, ...props
 }): React.JSX.Element;
 export type AddonSide = "start" | "end";
 export type AddonLayout = "inline" | "block";
-export declare function InputGroup({ className, children, width, style, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor, ...props }: HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement> & {
+export declare function InputGroup({ className, children, width, style, disabled, size, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor, ...props }: HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement> & {
     width?: string;
+    /** O campo e os botões de dentro indisponíveis (o lote 135, o nome do nativo). */
+    disabled?: boolean;
+    /** O degrau do campo de dentro, `sm`, `md` ou `lg` (o lote 135, o nome do nativo). */
+    size?: Responsive<FieldSize>;
 }): React.JSX.Element;
 export declare function InputGroupAddon({ side, layout, className, children, ...props }: HTMLAttributes<HTMLSpanElement> & RefAttributes<HTMLSpanElement> & {
     side?: AddonSide;

@@ -7,7 +7,7 @@
     "componentes": 148,
     "hooks": 16,
     "aliasesLiterais": 128,
-    "propsDistintas": 432
+    "propsDistintas": 433
   },
   "aliases": {
     "ButtonVariant": {
@@ -6923,6 +6923,22 @@
               "optional": true,
               "type": "boolean",
               "values": null
+            },
+            {
+              "name": "disabled",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "size",
+              "optional": true,
+              "type": "Responsive<FieldSize>",
+              "values": [
+                "sm",
+                "md",
+                "lg"
+              ]
             }
           ]
         },
@@ -7266,6 +7282,16 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "size",
+              "optional": true,
+              "type": "Responsive<FieldSize>",
+              "values": [
+                "sm",
+                "md",
+                "lg"
+              ]
             }
           ]
         },
@@ -7388,6 +7414,18 @@
               "name": "defaultVisible",
               "optional": true,
               "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "leading",
+              "optional": true,
+              "type": "ReactNode",
+              "values": null
+            },
+            {
+              "name": "formatOnBlur",
+              "optional": true,
+              "type": "(value: string) => string",
               "values": null
             },
             {
@@ -9320,6 +9358,22 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "disabled",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "size",
+              "optional": true,
+              "type": "Responsive<FieldSize>",
+              "values": [
+                "sm",
+                "md",
+                "lg"
+              ]
             }
           ]
         },
@@ -12088,6 +12142,12 @@
                 "span",
                 "strong"
               ]
+            },
+            {
+              "name": "aoTerminar",
+              "optional": true,
+              "type": "() => void",
+              "values": null
             }
           ]
         },

@@ -30,6 +30,21 @@ Inside a Field with error, the whole group turns red and the field in the middle
 </Field>
 ```
 
+### Size and disabled from the group
+
+size and disabled on the group reach the field and the buttons inside, as on native — what a field or a button says itself wins.
+
+```tsx
+<InputGroup size="lg">
+  <InputGroupAddon>https://</InputGroupAddon>
+  <Input placeholder="acme.dev" aria-label="Domain" />
+</InputGroup>
+<InputGroup disabled>
+  <Input defaultValue="you@acme.dev" aria-label="E-mail" />
+  <InputGroupAddon side="end" layout="inline"><Button variant="ghost" size="sm" onClick={copy}>Copy</Button></InputGroupAddon>
+</InputGroup>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -38,3 +53,5 @@ Inside a Field with error, the whole group turns red and the field in the middle
 | `aria-invalid` | `boolean \| "true" \| "false"` | — | Goes to the field in the middle (not to the box): the group turns red like the other fields, and a screen reader hears "invalid". Inside a Field with error it arrives on its own; a field that says its own aria-invalid keeps it. Web only. |
 | `aria-labelledby` | `string` | — | Goes to the field in the middle (not to the box). Inside a Field it arrives on its own, pointing at the Field label; a field that sets its own aria-label or aria-labelledby keeps it. Web only. |
 | `aria-describedby` | `string` | — | Goes to the field in the middle (not to the box), added to the one it already has. Inside a Field it arrives on its own, pointing at the hint and the error message. Web only. |
+| `disabled` | `boolean` | false | Disables the field in the middle and the buttons in the addons (an element that is a <button> or has onClick, onPress or href), as on native. What a field or a button says itself wins. |
+| `size` | `Responsive<FieldSize>` | — | The size step of the field in the middle — the group's height follows it —, as on native. The field's own size wins. |

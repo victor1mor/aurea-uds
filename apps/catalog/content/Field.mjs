@@ -83,8 +83,7 @@ export default {
       code: [
         '<Field label="Coupon" size="sm"><Input defaultValue="SPRING" /></Field>',
         '<Field label="Plan" disabled><Input defaultValue="Pro" /></Field>',
-      ].join("
-"),
+      ].join("\n"),
       render: () => h("div", {style: stack},
         h(Field, {label: "Coupon", size: "sm"}, h(Input, {defaultValue: "SPRING"})),
         h(Field, {label: "Plan", disabled: true}, h(Input, {defaultValue: "Pro"}))),

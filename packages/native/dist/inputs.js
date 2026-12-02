@@ -53,6 +53,7 @@ import { FilaRolante } from "./rolagem.js";
 import { IconButton } from "./actions.js";
 import { Icon } from "./icon.js";
 import { useReduceMotion, driverNativo } from "./movimento.js";
+import { useAlturaQueAbre } from "./vida.js";
 import { IndicadorQueDesliza, useFilaQueDesliza } from "./deslize.js";
 import { RecuoDaFolha } from "./screen.js";
 import { Text } from "./text.js";
@@ -183,6 +184,69 @@ export function useGrupoDeCampo() {
     return React.useContext(GrupoDeCampo);
 }
 /**
+ * A FRASE QUE TROCA (o lote 135): quando a frase de ajuda ou de erro muda, só as PALAVRAS novas (comparadas na mesma
+ * posição) sobem 6 e aparecem, uma depois da outra (30 entre elas), no tempo e na curva de quem abre. As palavras quebram
+ * a linha como o texto quebraria. Em repouso, o `Text` de sempre.
+ */
+function FraseQueTroca({ children, tone }) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const anterior = React.useRef(children);
+    const [troca, setTroca] = React.useState(null);
+    React.useLayoutEffect(() => {
+        const de = anterior.current;
+        anterior.current = children;
+        if (de === children || !de || reduzir !== false) {
+            if (troca)
+                setTroca(null);
+            return;
+        }
+        setTroca((x) => ({ de, para: children, n: (x?.n ?? 0) + 1 }));
+    }, [children, reduzir]);
+    const palavras = troca ? troca.para.split(" ") : [];
+    const valores = React.useMemo(() => palavras.map(() => new Animated.Value(0)), [troca]);
+    React.useEffect(() => {
+        if (!troca)
+            return;
+        const velhas = troca.de.split(" ");
+        let ordem = 0;
+        const anims = palavras.flatMap((p, i) => {
+            if (velhas[i] === p) {
+                valores[i].setValue(1);
+                return [];
+            }
+            return [Animated.timing(valores[i], { toValue: 1, duration: t.size.durationSlow, delay: Math.min(ordem++, 8) * 30,
+                    easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: driverNativo() })];
+        });
+        const a = Animated.parallel(anims);
+        a.start(({ finished }) => { if (finished)
+            setTroca(null); });
+        return () => a.stop();
+    }, [troca]);
+    if (!troca)
+        return _jsx(Text, { size: "xs", tone: tone, children: children });
+    // o leitor de tela ouve a frase inteira, uma vez; os pedaços são só desenho
+    return (_jsx(View, { accessible: true, accessibilityLabel: children, style: { flexDirection: "row", flexWrap: "wrap" }, children: palavras.map((p, i) => (_jsx(Animated.View, { style: { opacity: valores[i], transform: [{ translateY: valores[i].interpolate({ inputRange: [0, 1], outputRange: [t.size.space1 + t.size.space05, 0] }) }] }, children: _jsx(Text, { size: "xs", tone: tone, children: i < palavras.length - 1 ? `${p} ` : p }) }, `${troca.n}-${i}`))) }));
+}
+/**
+ * A LINHA DE AJUDA OU DE ERRO DO `Field` (o lote 135). ABRE a altura com a mola suave quando aparece (o erro que já estava
+ * na primeira tela não "aparece"), FECHA com a firme quando some — o texto de antes fica desenhado durante o fechar,
+ * escondido do leitor de tela —, e o vão do `Field` acima dela abre e fecha junto. Com menos movimento, na hora.
+ */
+function LinhaDoCampo({ children, tone }) {
+    const t = useAureaTokens();
+    const tem = children != null && children !== false && children !== "";
+    const ultimo = React.useRef(children);
+    if (tem)
+        ultimo.current = children;
+    const a = useAlturaQueAbre(tem);
+    if (!a.montado)
+        return null;
+    const mostrar = tem ? children : ultimo.current;
+    const f = a.conteudo ? Number(a.conteudo.opacity ?? 1) : 1;
+    return (_jsx(View, { style: [a.caixa, f < 1 && { marginTop: -t.size.space2 * (1 - f) }], accessibilityElementsHidden: !tem, importantForAccessibility: tem ? "auto" : "no-hide-descendants", children: _jsx(View, { onLayout: a.aoMedir, style: a.conteudo, children: typeof mostrar === "string" ? _jsx(FraseQueTroca, { tone: tone, children: mostrar }) : mostrar }) }));
+}
+/**
  * Rótulo, controle, dica e erro — na ordem, com o respiro do CSS.
  *
  * ```tsx
@@ -213,9 +277,7 @@ export function Field({ label, hint, error, disabled, size = "md", required, chi
         invalido, disabled, size,
     }), [label, hint, error, invalido, disabled, size]);
     return (_jsx(CampoCtx.Provider, { value: ctx, children: _jsxs(View, { style: [s.campo, style], ...rest, children: [label != null && _jsx(Label, { trailing: required ? (_jsx(Text, { size: "sm", weight: 500, tone: "danger", style: { marginStart: t.size.space05 }, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", children: "*" })) : undefined, children: invalido && typeof label === "string" && !(React.isValidElement(children) && children.type === Switch)
-                        ? _jsx(Text, { size: "sm", weight: 500, tone: "danger", children: label }) : label }), children, hint != null && (typeof hint === "string"
-                    ? _jsx(Text, { size: "xs", tone: "muted", children: hint }) : hint), invalido && (typeof error === "string"
-                    ? _jsx(Text, { size: "xs", tone: "danger", children: error }) : error)] }) }));
+                        ? _jsx(Text, { size: "sm", weight: 500, tone: "danger", children: label }) : label }), children, _jsx(LinhaDoCampo, { tone: "muted", children: hint }), _jsx(LinhaDoCampo, { tone: "danger", children: invalido ? error : null })] }) }));
 }
 /**
  * O rótulo.
@@ -390,6 +452,46 @@ export function InputGroupAddon({ children, style, testID, ...rest }) {
     const s = folha(t);
     return _jsx(View, { testID: testID, style: [s.encaixe, style], ...rest, children: children });
 }
+/** O olho da senha e o estado dele, para o desenho abaixo (que o `IconButton` monta sem saber de nada). */
+const RiscoDoOlho = React.createContext({ riscado: false });
+/**
+ * O OLHO COM O RISCO (o lote 135): o MESMO olho nos dois estados, e um RISCO que se desenha por cima dele, da ponta de
+ * cima até a de baixo, quando a senha fica à vista — com a mola suave; ao esconder, ele se apaga mais rápido
+ * (`durationFast`). O risco é o do `eye-slash` do Phosphor (de 4,5 · 3,75 a 19,5 · 20,25, traço de 1,5, numa caixa de 24),
+ * e anda só por `transform`, no motor do aparelho. Com "menos movimento", troca na hora. Precisa só do `eye` no registro.
+ */
+function OlhoComRisco({ size = 24, color }) {
+    const t = useAureaTokens();
+    const { riscado, icons } = React.useContext(RiscoDoOlho);
+    const reduzir = useReduceMotion();
+    const v = React.useRef(new Animated.Value(riscado ? 1 : 0)).current;
+    const primeira = React.useRef(true);
+    React.useEffect(() => {
+        if (primeira.current) {
+            primeira.current = false;
+            return;
+        }
+        if (reduzir !== false) {
+            v.setValue(riscado ? 1 : 0);
+            return;
+        }
+        const a = riscado
+            ? Animated.spring(v, { toValue: 1, ...t.spring.springSmooth, restDisplacementThreshold: 0.002, restSpeedThreshold: 0.02, useNativeDriver: driverNativo() })
+            : Animated.timing(v, { toValue: 0, duration: t.size.durationFast, easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo() });
+        a.start();
+        return () => a.stop();
+    }, [riscado]);
+    const k = size / 24;
+    const comprimento = Math.hypot(15, 16.5) * k, traco = 1.5 * k;
+    const angulo = `${Math.atan2(16.5, 15) * 180 / Math.PI}deg`;
+    const cor = color ?? t.color.foreground;
+    return (_jsxs(View, { style: { width: size, height: size }, children: [_jsx(Icon, { name: "eye", size: size, color: cor, icons: icons }), _jsx(Animated.View, { pointerEvents: "none", style: {
+                    position: "absolute", left: 12 * k - comprimento / 2, top: 12 * k - traco / 2, width: comprimento, height: traco,
+                    borderRadius: traco / 2, backgroundColor: cor, opacity: v.interpolate({ inputRange: [0, 0.01, 1], outputRange: [0, 1, 1] }),
+                    // da ponta de cima: gira, e o traço cresce a partir da ponta da esquerda
+                    transform: [{ rotate: angulo }, { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-comprimento / 2, 0] }) }, { scaleX: v }],
+                } })] }));
+}
 export function PasswordField({ defaultVisible = false, visible, onVisibleChange, size, disabled, autoCapitalize = "none", leading, icons, testID, style, ...rest }) {
     const strings = useAureaStrings();
     const campo = useCampo();
@@ -403,7 +505,7 @@ export function PasswordField({ defaultVisible = false, visible, onVisibleChange
     };
     const tam = size ?? campo?.size ?? "md";
     const inativo = disabled ?? campo?.disabled;
-    return (_jsxs(InputGroup, { size: tam, disabled: inativo, testID: testID, children: [leading ? _jsx(InputGroupAddon, { children: leading }) : null, _jsx(Input, { ...rest, size: tam, disabled: inativo, autoCapitalize: autoCapitalize, secureTextEntry: !visivel, style: style, testID: testID ? `${testID}-campo` : undefined }), _jsx(InputGroupAddon, { children: _jsx(IconButton, { name: visivel ? "eye-slash" : "eye", label: visivel ? strings.passwordHide : strings.passwordShow, appearance: "ghost", size: tam === "lg" ? "md" : "sm", disabled: inativo, icons: icons, onPress: trocar, testID: testID ? `${testID}-olho` : undefined }) })] }));
+    return (_jsxs(InputGroup, { size: tam, disabled: inativo, testID: testID, children: [leading ? _jsx(InputGroupAddon, { children: leading }) : null, _jsx(Input, { ...rest, size: tam, disabled: inativo, autoCapitalize: autoCapitalize, secureTextEntry: !visivel, style: style, testID: testID ? `${testID}-campo` : undefined }), _jsx(InputGroupAddon, { children: _jsx(RiscoDoOlho.Provider, { value: { riscado: visivel, icons }, children: _jsx(IconButton, { name: OlhoComRisco, label: visivel ? strings.passwordHide : strings.passwordShow, appearance: "ghost", size: tam === "lg" ? "md" : "sm", disabled: inativo, icons: icons, onPress: trocar, testID: testID ? `${testID}-olho` : undefined }) }) })] }));
 }
 // O `hitSlop` padrão da caixa e do rádio do nativo da referência: 6, a soma de dois tokens (4 + 2).
 const FOLGA_DO_TOQUE = (t) => t.size.space1 + t.size.space05;

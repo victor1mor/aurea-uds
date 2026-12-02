@@ -22,8 +22,13 @@ export interface FieldProps extends HTMLAttributes<HTMLDivElement>, RefAttribute
     /** 0.32.0, como o `isRequired` da referência: o asterisco vermelho depois do rótulo (escondido do
      *  leitor de tela) e o `required` no controle — é ele que anuncia "obrigatório". */
     required?: boolean;
+    /** O lote 135 (a paridade com o nativo): o campo de dentro indisponível. Chega ao controle (e ao `InputGroup`, que o passa
+     *  ao campo e aos botões dele); o `disabled` que o controle já tem vence. */
+    disabled?: boolean;
+    /** O lote 135 (a paridade com o nativo): o degrau do campo de dentro (`sm`, `md`, `lg`). O `size` do controle vence. */
+    size?: Responsive<FieldSize>;
 }
-export declare function Field({ label, hint, description, error, children, className, id, name, orientation, labelWidth, style, required, ...props }: FieldProps): React.JSX.Element;
+export declare function Field({ label, hint, description, error, children, className, id, name, orientation, labelWidth, style, required, disabled, size, ...props }: FieldProps): React.JSX.Element;
 export declare function Form({ errors, onSubmit, children, className, ...props }: Omit<React.FormHTMLAttributes<HTMLFormElement>, "onSubmit"> & RefAttributes<HTMLFormElement> & {
     errors?: Record<string, string | string[]>;
     onSubmit?: (values: Record<string, unknown>) => void;
@@ -43,7 +48,7 @@ export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
     width?: string;
 }
 export declare function SearchField({ icon, className, size, width, ...props }: SearchFieldProps): React.JSX.Element;
-export declare function NumberField({ value, defaultValue, onValueChange, min, max, step, disabled, readOnly, required, label, id, name, format, locale, className, scrubbable, scrubDirection, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }: {
+export declare function NumberField({ value, defaultValue, onValueChange, min, max, step, disabled, readOnly, required, label, id, name, format, locale, className, scrubbable, scrubDirection, size, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }: {
     value?: number | null;
     defaultValue?: number;
     onValueChange?: (v: number | null) => void;
@@ -67,6 +72,9 @@ export declare function NumberField({ value, defaultValue, onValueChange, min, m
     /** A ligação ao rótulo e à frase de fora (0.68.0): dentro de um `Field`, chega sozinha. Vai para o campo de texto do meio. */
     "aria-labelledby"?: string;
     "aria-describedby"?: string;
+    /** O lote 135 (a paridade com o nativo): o degrau do campo — `sm`, `md` (o padrão) ou `lg`, a altura e a letra dos outros
+     *  campos. Dentro de um `Field` com `size`, chega sozinho. (O `display` do nativo, o número grande, não tem par na web.) */
+    size?: Responsive<FieldSize>;
 }): React.JSX.Element;
 export interface CheckboxGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange">, RefAttributes<HTMLDivElement> {
     label: ReactNode;
@@ -466,9 +474,13 @@ export declare function BlockEditor({ blocks, onReorder, onRemove, label, classN
 export interface PasswordFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "type">, RefAttributes<HTMLInputElement> {
     size?: Responsive<FieldSize>;
     defaultVisible?: boolean;
+    /** O lote 135 (a paridade com o nativo): o que vai no começo do campo — um ícone de cadeado, por exemplo. */
+    leading?: ReactNode;
+    /** O lote 135 (a paridade com o nativo): o texto arrumado quando o foco sai, como no `Input`. */
+    formatOnBlur?: (value: string) => string;
     /** Controlado: a senha à vista (`true`) ou escondida. Quando presente, manda, e o olho só chama `onVisibleChange`. */
     visible?: boolean;
     /** Chamado com o novo valor quando a pessoa toca no olho — nos dois modos. */
     onVisibleChange?: (visible: boolean) => void;
 }
-export declare function PasswordField({ className, size, defaultVisible, visible, onVisibleChange, id, ...props }: PasswordFieldProps): React.JSX.Element;
+export declare function PasswordField({ className, size, defaultVisible, visible, onVisibleChange, id, leading, disabled, ...props }: PasswordFieldProps): React.JSX.Element;
