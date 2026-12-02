@@ -71,7 +71,8 @@ export const respiroDoTamanho = (t, s) => s === "lg" ? t.size.space4 : t.size.sp
 // referência; o `sm` e o `lg` ficam com o do campo.
 export const respiroDoGatilho = (t, s) => s === "sm" ? respiroDoTamanho(t, s) : t.size.space4;
 const folha = criarFolha((t) => ({
-    campo: { gap: 7 },
+    // Lote 131 (01/12/2026): do rótulo ao campo, 8 — era 7, sem token; o mesmo da web.
+    campo: { gap: t.size.space2 },
     rotulo: { flexDirection: "row", justifyContent: "space-between", gap: t.size.space3 },
     caixa: {
         width: "100%", minWidth: 0,
@@ -151,7 +152,8 @@ const folha = criarFolha((t) => ({
     segmentoComPonto: { flexDirection: "row", alignItems: "center", gap: t.size.space2 },
     pontoDoSegmento: { width: t.size.space1 + t.size.space05, height: t.size.space1 + t.size.space05,
         ...canto(t.size.radiusFull), backgroundColor: "transparent" },
-    formulario: { gap: t.size.space5 },
+    // Lote 131 (01/12/2026): de um campo ao outro, 16 (era 20) — o mesmo da web.
+    formulario: { gap: t.size.space4 },
     // A folha do `Select`: no RN não existe `<select>`, então a lista é um `Modal` — que é
     // exatamente o "motor novo sobre `Modal`" que a §5.2.4 previu.
     fundoDaLista: { flex: 1, justifyContent: "flex-end", backgroundColor: "#00000080" },
@@ -205,11 +207,13 @@ export function Field({ label, hint, error, disabled, size = "md", required, chi
         label,
         // A dica que o leitor anuncia é o ERRO quando há erro — é a informação que importa naquele
         // momento, e é o que o `aria-describedby` da web acaba fazendo na prática.
-        hint: invalido && typeof error === "string" ? error : typeof hint === "string" ? hint : undefined,
+        // Lote 131: a dica continua na tela com o erro, e o leitor ouve as duas, o erro primeiro (a web lê as duas também).
+        hint: [invalido && typeof error === "string" ? error : undefined, typeof hint === "string" ? hint : undefined]
+            .filter(Boolean).join(". ") || undefined,
         invalido, disabled, size,
     }), [label, hint, error, invalido, disabled, size]);
     return (_jsx(CampoCtx.Provider, { value: ctx, children: _jsxs(View, { style: [s.campo, style], ...rest, children: [label != null && _jsx(Label, { trailing: required ? (_jsx(Text, { size: "sm", weight: 500, tone: "danger", style: { marginStart: t.size.space05 }, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", children: "*" })) : undefined, children: invalido && typeof label === "string" && !(React.isValidElement(children) && children.type === Switch)
-                        ? _jsx(Text, { size: "sm", weight: 500, tone: "danger", children: label }) : label }), children, hint != null && !invalido && (typeof hint === "string"
+                        ? _jsx(Text, { size: "sm", weight: 500, tone: "danger", children: label }) : label }), children, hint != null && (typeof hint === "string"
                     ? _jsx(Text, { size: "xs", tone: "muted", children: hint }) : hint), invalido && (typeof error === "string"
                     ? _jsx(Text, { size: "xs", tone: "danger", children: error }) : error)] }) }));
 }
