@@ -469,7 +469,26 @@ export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
 // merge das duas linhagens tinha trazido de volta a versão com `.input-wrap`, contra um core
 // que já não a pinta.
 // `search-field` (15/10/2026): a busca tem a medida própria da referência — 12, a lupa, 8 (ver o core).
-export function SearchField({icon="magnifying-glass",className,size,width,...props}:SearchFieldProps){return <InputGroup className={cx("search-field",className)} width={width}><InputGroupAddon><Icon name={icon} size={valorBase(size)==="sm"?"sm":undefined}/></InputGroupAddon><Input type="search" size={size} {...props}/></InputGroup>}
+// O "x" DE LIMPAR (lote 134, 01/12/2026): era o do navegador — no Firefox não existia, e no Chrome e no Safari cada um
+// desenhava o seu. Agora o "x" é o da Aurea, igual nos três: o mesmo `IconButton` fantasma pequeno do `Combobox`, só
+// com texto no campo (como o nativo, `clearable`, e a referência). O do navegador fica escondido no core. Fora do Tab,
+// como na referência: pelo teclado limpa o Esc. Limpar passa pelo `onChange` do app (o campo controlado também esvazia)
+// e devolve o foco ao campo.
+export function SearchField({icon="magnifying-glass",className,size,width,onChange,onKeyDown,ref,...props}:SearchFieldProps){
+  const s=useAureaStrings();
+  const campo=React.useRef<HTMLInputElement|null>(null);
+  const [temTexto,setTemTexto]=React.useState(()=>String(props.defaultValue??"")!=="");
+  const cheio=props.value!==undefined?String(props.value??"")!=="":temTexto;
+  const ligarRef=(el:HTMLInputElement|null)=>{campo.current=el;if(typeof ref==="function")ref(el);else if(ref)(ref as React.RefObject<HTMLInputElement|null>).current=el;};
+  const limpar=()=>{const el=campo.current;if(!el)return;
+    Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value")?.set?.call(el,"");
+    el.dispatchEvent(new Event("input",{bubbles:true}));el.focus();};
+  return <InputGroup className={cx("search-field",className)} width={width}><InputGroupAddon><Icon name={icon} size={valorBase(size)==="sm"?"sm":undefined}/></InputGroupAddon>
+    <Input type="search" size={size} ref={ligarRef} {...props}
+      onChange={e=>{setTemTexto(e.currentTarget.value!=="");onChange?.(e);}}
+      onKeyDown={e=>{onKeyDown?.(e);if(!e.defaultPrevented&&e.key==="Escape"&&e.currentTarget.value!==""){e.preventDefault();limpar();}}}/>
+    {cheio&&!props.disabled&&!props.readOnly&&<InputGroupAddon side="end"><IconButton variant="ghost" size="sm" icon="x" label={s.searchClear} tabIndex={-1} onClick={limpar}/></InputGroupAddon>}
+  </InputGroup>}
 // labelHidden: coluna de seleção de tabela precisa do rótulo POR LINHA para o leitor de
 // tela ("Select Analyst"), mas mostrá-lo engorda a coluna. O rótulo continua no DOM, só
 // sai da tela (.sr-only) — nunca trocar por aria-label solto num <label> visível vazio.

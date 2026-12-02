@@ -91,7 +91,9 @@ describe("ListBox com atalho", () => {
     const {container} = wrap(<ListBox label="Ações" selectionMode="none" items={[{id: "n", label: "Novo", kbd: "⌘N"}, {id: "e", label: "Editar"}]} />);
     const [novo, editar] = [...container.querySelectorAll(".list-box-item")];
     expect(novo.lastElementChild).toHaveClass("list-box-item-kbd");
-    expect(novo.querySelector("kbd")!.textContent).toBe("⌘N");
+    // Lote 134: o que se vê é "⌘N"; o leitor ouve "Command N" (texto escondido junto).
+    expect(novo.querySelector("kbd [aria-hidden='true']")!.textContent).toBe("⌘N");
+    expect(novo.querySelector("kbd .sr-only")!.textContent).toBe("Command N");
     expect(editar.querySelector("kbd")).toBeNull();
   });
 });

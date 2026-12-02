@@ -3808,7 +3808,7 @@ img,svg { display:block; }
 @media (hover:hover) and (pointer:fine) { .nav-list-row:hover { background:var(--secondary); } }
 /* `aria-disabled` e NÃO `:disabled` — a razão está escrita ao lado de `.btn:disabled`, medida em
    13/08/2026: `:disabled` tira da ordem de foco e quem usa teclado nunca acha a linha. */
-.nav-list-row[aria-disabled="true"] { opacity:.45; cursor:not-allowed; }
+.nav-list-row[aria-disabled="true"] { opacity:var(--opacity-disabled); cursor:not-allowed; }
 /* A LISTA GRANDE (`NavList size="lg"`, o site B — o menu do celular, aprovado pela bancada em 01/11/2026, o item 10): a linha
    em cápsula de 56 (o círculo de 40 + 8 em cima e embaixo), 16 entre o círculo e o nome, a letra 18 seminegrito; o ícone de
    20 num círculo de 40 tingido pela cor de categoria (sem ela, o neutro). A linha ATUAL (`aria-current="page"`, nos dois
@@ -3905,7 +3905,9 @@ img,svg { display:block; }
    das referências documenta resolve o ponteiro e NÃO resolve o teclado (o span nasce com
    tabIndex -1, medido). `[aria-disabled="true"]` mantém o controle focável e inerte — é ele
    que se usa quando existe um PORQUÊ a dizer. A pele é a mesma; o que muda é o alcance. */
-.btn:disabled,.btn[aria-disabled="true"] { opacity:.45; cursor:not-allowed; }
+/* Lote 134 (01/12/2026): o botão desligado no token de desligado, 0,5 — era 0,45 escrito à mão. Das referências que
+   apagam o botão desligado pela transparência, 3 de 3 usam 0,5; a `NavList` acompanha. */
+.btn:disabled,.btn[aria-disabled="true"] { opacity:var(--opacity-disabled); cursor:not-allowed; }
 /* ── AS PEÇAS COM VIDA (o lote 124, ADR-0096) ───────────────────────────────────────────────────────────────────────
    O botão que se transforma: o aperto vai com a mola firme (`--spring-firm`, a duração e a curva juntas); o texto troca
    pelo `TextoQueTroca` (as letras só viram pedaços DURANTE a troca); o ícone que sai vira um fantasma no lugar dele. */
@@ -3975,7 +3977,9 @@ img,svg { display:block; }
 @media (hover:hover) { .btn-secondary:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--secondary-hover); --btn-border:transparent; } }
 .btn-tertiary { --btn-bg:var(--secondary); --btn-fg:var(--secondary-foreground); --btn-border:transparent; }
 @media (hover:hover) { .btn-tertiary:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--secondary-hover); --btn-border:transparent; } }
-.btn-outline { --btn-bg:transparent; --btn-fg:var(--foreground); --btn-border:var(--border-strong); }
+/* D10 (lote 134): o fundo do contorno mora no fim do arquivo, na seção "sem linha" (`--btn-bg:var(--fill-2)`); o
+   `transparent` que ficava aqui nunca valia e saiu. */
+.btn-outline { --btn-fg:var(--foreground); --btn-border:var(--border-strong); }
 @media (hover:hover) { .btn-outline:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--accent); } }
 .btn-ghost { --btn-bg:transparent; --btn-fg:var(--foreground); --btn-border:transparent; }
 @media (hover:hover) { .btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--accent); --btn-fg:var(--accent-foreground); } }
@@ -4444,6 +4448,10 @@ img,svg { display:block; }
 .input-group-addon-inline.input-group-addon-start + :is(.input,.select,.textarea) { padding-inline-start:0; }
 /* A busca é 12, a lupa, 8 — a da referência (`ms-3` na lupa, `ps-2` no campo). */
 .search-field > .input-group-addon-inline.input-group-addon-start { padding-inline-end:var(--space-2); }
+/* Lote 134 (01/12/2026): o "x" de limpar do NAVEGADOR sai — o Chrome e o Safari desenhavam cada um o seu, e o Firefox
+   nenhum. O "x" é o da Aurea (o `IconButton` do `SearchField`, só com texto no campo), igual nos três. Só some quando
+   o da Aurea está lá (`:has`): a busca em HTML puro, sem o React, continua com o do navegador. */
+.search-field:has(> .input-group-addon-end .btn) > .input[type="search"]::-webkit-search-cancel-button { -webkit-appearance:none; appearance:none; display:none; }
 /* ADORNO EM BLOCO — a barra de ações ACIMA ou ABAIXO do campo, dentro da mesma moldura. É a
    forma da caixa de composição moderna: o texto em cima, os controles embaixo, tudo numa caixa
    só. Vem do `G-AXIS-01`; duas das referências têm as quatro posições e a Aurea tinha duas.
@@ -4789,8 +4797,10 @@ img,svg { display:block; }
 .slider-color { --slider-cap:var(--space-3); }
 .slider-color .slider-track { background:var(--slider-track-fill,var(--secondary)); background-origin:border-box; forced-color-adjust:none; }
 .slider-alpha .slider-track { background-image:var(--slider-track-fill,none),var(--color-checker); background-size:auto,var(--space-2) var(--space-2); }
-.slider-color .slider-thumb { box-sizing:border-box; inline-size:var(--space-4); block-size:var(--space-4); align-self:center; border:0; background:var(--color-checker) center/var(--space-2) var(--space-2); box-shadow:inset 0 0 0 var(--space-4) var(--slider-thumb-color,var(--primary)), var(--shadow-md); forced-color-adjust:none; }
-.slider-color .slider-thumb::after { content:none; }
+/* D10 (lote 134): o fundo, a sombra e o miolo (`::after`) do botão de cor moram no fim do arquivo (o botão branco com o
+   anel da cor dentro, junto do `.color-area-thumb`); o xadrez, a sombra e o `content:none` que ficavam aqui nunca
+   valiam e saíram. */
+.slider-color .slider-thumb { box-sizing:border-box; inline-size:var(--space-4); block-size:var(--space-4); align-self:center; border:0; forced-color-adjust:none; }
 .slider-color[data-orientation="vertical"] .slider-thumb { inline-size:var(--space-4); block-size:var(--space-4); }
 /* COLORAREA (0.32.0, ADR-0069) — a área de cor. A pintura (o gradiente) chega pela
    variável que o componente põe (`--color-area-fill`).
@@ -5031,7 +5041,14 @@ img,svg { display:block; }
    A superfície de trás NÃO é adivinhável em CSS — dentro de um card ela é `--card`, não
    `--background`. Por isso ela é uma propriedade: sobrescreva `--badge-ring` no contêiner. */
 .badge-anchor { position:relative; display:inline-flex; vertical-align:middle; flex-shrink:0; }
-.badge-overlay { --badge-ring:var(--background); --badge-inset:0%; position:absolute; z-index:1; min-height:var(--space-4); padding:0 var(--space-1); box-shadow:none; }
+/* Lote 134 (01/12/2026): o selo preso no TAMANHO PEDIDO. Antes o `min-height:16` daqui vinha depois de `.badge-sm` e
+   `.badge-lg`, com a mesma força, e engolia os dois: o selo preso saía com 16 em todo tamanho, contra a ficha ("Every
+   size is its OWN class"). Agora o tamanho escolhido dá a medida do contador — a do nativo e da referência principal
+   (R-24): 16 no `sm`, 28 no `md`, 32 no `lg`, e a largura mínima igual à altura, para um dígito ser um círculo. Sem
+   `size` escolhido, continua o contador de 16 de sempre (o React só escreve `badge-md` quando o app pede o `md`). */
+.badge-overlay { --badge-ring:var(--background); --badge-inset:0%; position:absolute; z-index:1; min-width:var(--badge-overlay-min,var(--space-4)); min-height:var(--badge-overlay-min,var(--space-4)); padding:0 var(--space-1); box-shadow:none; }
+.badge-overlay.badge-md { --badge-overlay-min:var(--space-7); }
+.badge-overlay.badge-lg { --badge-overlay-min:var(--space-8); }
 .badge-on-circle { --badge-inset:14%; }
 /* O ponto sozinho não tem conteúdo, então ele precisa de medida própria. */
 .badge-overlay.badge-is-dot { width:var(--space-2); min-width:var(--space-2); height:var(--space-2); min-height:var(--space-2); padding:0; }
@@ -5099,7 +5116,9 @@ img,svg { display:block; }
    (`--badge-fill`/`--badge-on`). Quem não declara o par (as categorias, o neutro) segue enchendo com o
    acento, como antes; a marca declara a letra (ADR-0073) e, na Aurea padrão, o fundo é o primário (ADR-0076). */
 .badge-solid { background:var(--badge-fill, var(--badge-accent)); color:var(--badge-on, var(--background)); border-color:transparent; }
-.badge-outline { background:transparent; color:var(--badge-accent); border-color:transparent; }
+/* D10 (lote 134): o fundo e a letra do contorno moram na seção "sem linha", no fim do arquivo (o tom a 16% e a letra
+   mais escura); o `transparent` e a letra que ficavam aqui nunca valiam e saíram. */
+.badge-outline { border-color:transparent; }
 /* flat (15/10/2026): o tom de sempre sem a linha em volta — o selo da referência não tem borda em forma nenhuma. A
    borda fica, transparente: a medida do selo não muda. */
 .badge.badge-flat { border-color:transparent; }
@@ -5741,22 +5760,23 @@ button.tag-main { cursor:pointer; }
 @media (pointer:coarse) { .tag-remove::before { content:""; position:absolute; inset:calc((var(--space-3) - var(--target-min)) / 2); border-radius:var(--radius-full); }@supports (corner-shape: superellipse(2)){.tag-remove::before{corner-shape:round}} }
 /* O container do grupo NUNCA teve regra: a sobreposição abaixo existia e os avatares empilhavam
    na vertical porque o pai saía `display:block`. Mesma falha do `.stepper` e do `.command`. */
-.avatar-group { display:inline-flex; align-items:center; }
-.avatar-group .avatar { margin-inline-start:-9px; border:2px solid transparent; } .avatar-group .avatar:first-child { margin-inline-start:0; }
+.avatar-group { --avatar-overlap:var(--space-2); display:inline-flex; align-items:center; }
+.avatar-group .avatar { margin-inline-start:calc(-1 * var(--avatar-overlap)); border:2px solid transparent; } .avatar-group .avatar:first-child { margin-inline-start:0; }
 /* O RECORTE (lote 127, 01/12/2026): desde o "sem linha" (ADR-0072) a borda de 2 entre os avatares é transparente, e duas
    fotos da mesma cor viravam um bloco só. Cada avatar que tem outro por cima ganha um recorte TRANSPARENTE de 2
    (`--space-05`) em volta do de cima, por máscara — o padrão da referência (`overlap="clip"`): separa em qualquer fundo
    (página, cartão, faixa de outro tema) sem pintar linha. O centro do recorte é o do avatar seguinte: a largura dele,
-   mais meia largura, menos a sobreposição de 9. Na escrita da direita para a esquerda, o seguinte está do outro lado. */
+   mais meia largura, menos a sobreposição (`--avatar-overlap`). Na escrita da direita para a esquerda, o seguinte está do outro lado. */
 .avatar-group .avatar:not(:last-child) {
-  --avatar-cut-x:calc(100% + var(--step-avatar,var(--space-10)) / 2 - 9px);
+  --avatar-cut-x:calc(100% + var(--step-avatar,var(--space-10)) / 2 - var(--avatar-overlap));
   --avatar-cut-r:calc(var(--step-avatar,var(--space-10)) / 2 + var(--space-05));
   -webkit-mask-image:radial-gradient(circle at var(--avatar-cut-x) 50%, transparent var(--avatar-cut-r), #000 var(--avatar-cut-r));
   mask-image:radial-gradient(circle at var(--avatar-cut-x) 50%, transparent var(--avatar-cut-r), #000 var(--avatar-cut-r)); }
-.avatar-group .avatar:not(:last-child):dir(rtl),[dir="rtl"] .avatar-group .avatar:not(:last-child) { --avatar-cut-x:calc(9px - var(--step-avatar,var(--space-10)) / 2); }
-/* O "+N" é um avatar como os outros — mesma caixa, mesma borda —, só que menor por dentro e sem
-   peso de nome próprio: ele conta, não identifica. */
-.avatar-count { background:var(--secondary); color:var(--muted-foreground); font-size:var(--text-xs); font-weight:var(--weight-medium); }
+.avatar-group .avatar:not(:last-child):dir(rtl),[dir="rtl"] .avatar-group .avatar:not(:last-child) { --avatar-cut-x:calc(var(--avatar-overlap) - var(--step-avatar,var(--space-10)) / 2); }
+/* O "+N" é um avatar como os outros — mesma caixa, mesma borda —, sem peso de nome próprio: ele conta, não identifica.
+   Lote 134 (01/12/2026, pela maioria das referências, 3 de 3): a letra do "+N" é a MESMA das iniciais do avatar
+   (`--step-avatar-fs`, 14 no médio) e cresce com ele; era 12 fixo. E a sobreposição é 8 (`--space-2`, 4 de 7); era 9 cru. */
+.avatar-count { background:var(--secondary); color:var(--muted-foreground); font-weight:var(--weight-medium); }
 .kpi { display:flex; flex-direction:column; gap:var(--space-1); }
 /* O NÚMERO do KPI (08/10/2026, pedido de um consumidor com baixa visão): a ficha sempre prometeu
    `--text-3xl`, e o CSS nunca aplicou — medido no navegador, o valor saía com 14, igual ao rótulo,
@@ -6699,10 +6719,13 @@ button.tag-main { cursor:pointer; }
 .dialog-body + .dialog-footer { margin-block-start:calc(var(--space-5) - var(--dialog-ring)); }
 .dialog-header + .dialog-footer { margin-block-start:var(--space-5); }
 /* O ConfirmDialog é o MESMO `.dialog` — não nasce uma segunda superfície flutuante, que seria a
-   pele divergindo como divergiu entre `.table-wrap` e `.table-region`. O que muda é a caixa mais
-   estreita (uma frase e dois botões não precisam da largura do Dialog), com o destrutivo por último no
-   rodapé: a ordem visual é cancelar → agir, e é onde as quatro referências batem. */
-.dialog-confirm { --dialog-w:26.25rem; }
+   pele divergindo como divergiu entre `.table-wrap` e `.table-region`. O destrutivo vai por último no
+   rodapé: a ordem visual é cancelar → agir, e é onde as quatro referências batem.
+   ~~A caixa mais estreita (420)~~ → lote 134 (01/12/2026): a MESMA largura do Dialog (28rem, 448). Em 7 de 8
+   referências a janela de confirmação tem a largura da janela comum; a principal também (448). O que fica só dela é a
+   ordem do rodapé, escrita aqui mesmo que o `.dialog-footer` já alinhe ao fim: a confirmação não pode perder isso se
+   o rodapé comum mudar. */
+.dialog-confirm > .dialog-footer { justify-content:flex-end; }
 .drawer-wrap { position:fixed; inset:0; z-index:var(--z-drawer); display:none; background:var(--overlay); } .drawer-wrap.open { display:block; }
 /* DRAWER (0.32.0): a gaveta da referência nos quatro lados, no motor de gaveta do Base UI, que arrasta
    para fechar. Laterais de 320 (384 de 640 para cima, nunca mais que 85% da tela); a de cima e a de
@@ -7743,7 +7766,10 @@ button.graph-node-body { cursor:pointer; }
    Agora vale SÓ para o shell que não tem gaveta — o `apps/docs/index.html`, que traz a
    própria `.doc-sidebar` e o próprio JS de abrir. O shell do sistema segue em grid de uma
    coluna com a gaveta acima. Sai junto com aquela página (achado M13). */
-@media (width < 40em) { :root:not([data-density]) { --card-pad:var(--space-4); --section-gap:var(--space-4); } .doc-actions .select { flex:1; width:auto!important; min-width:0; } .doc-actions>.btn-primary { width:var(--control-h-md); padding:0; font-size:0; } .doc-actions>.btn-primary .mono { display:none; } .tabs,.pagination,.segmented { max-width:100%; overflow-x:auto; } .alert { grid-template-columns:auto minmax(0,1fr); } .alert>:last-child { grid-column:2; justify-self:start; } .log-line { grid-template-columns:70px 58px minmax(0,1fr); gap:6px; } .queue-item>.badge { grid-column:2; justify-self:start; } .event-row>.badge { grid-column:3; justify-self:start; } .message { grid-template-columns:1fr; } .media-player { min-height:330px; aspect-ratio:auto; } .media-overlay-title { top:var(--space-3); left:var(--space-3); right:var(--space-3); } .media-controls { padding:10px; } .media-control-row { align-items:flex-start; flex-direction:column; gap:var(--space-2); } .media-control-row>.media-control-group { width:100%; justify-content:space-between; } .media-optional,.media-volume { display:none; } .media-time { padding:0 var(--space-1); font-size:var(--text-xs); } .toast-stack { inset-inline:var(--space-3); bottom:var(--space-3); } .toast { width:100%; min-width:0; grid-template-columns:minmax(0,1fr) auto; } .drawer { width:100%; padding:var(--space-5); } .dialog { padding:var(--space-5); } }
+/* Lote 134 (01/12/2026): saíram deste bloco `.drawer { width:100%; padding:20 }` e `.dialog { padding:20 }`. Pela maioria
+   das referências, no celular a janela e a gaveta guardam o recheio de sempre (9 de 9 não mudam), e a gaveta de lado
+   NÃO enche a tela (4 de 6): fica o `min(20rem, 85vw)` da `.drawer-left`/`.drawer-right`, com a página à vista do lado. */
+@media (width < 40em) { :root:not([data-density]) { --card-pad:var(--space-4); --section-gap:var(--space-4); } .doc-actions .select { flex:1; width:auto!important; min-width:0; } .doc-actions>.btn-primary { width:var(--control-h-md); padding:0; font-size:0; } .doc-actions>.btn-primary .mono { display:none; } .tabs,.pagination,.segmented { max-width:100%; overflow-x:auto; } .alert { grid-template-columns:auto minmax(0,1fr); } .alert>:last-child { grid-column:2; justify-self:start; } .log-line { grid-template-columns:70px 58px minmax(0,1fr); gap:6px; } .queue-item>.badge { grid-column:2; justify-self:start; } .event-row>.badge { grid-column:3; justify-self:start; } .message { grid-template-columns:1fr; } .media-player { min-height:330px; aspect-ratio:auto; } .media-overlay-title { top:var(--space-3); left:var(--space-3); right:var(--space-3); } .media-controls { padding:10px; } .media-control-row { align-items:flex-start; flex-direction:column; gap:var(--space-2); } .media-control-row>.media-control-group { width:100%; justify-content:space-between; } .media-optional,.media-volume { display:none; } .media-time { padding:0 var(--space-1); font-size:var(--text-xs); } .toast-stack { inset-inline:var(--space-3); bottom:var(--space-3); } .toast { width:100%; min-width:0; grid-template-columns:minmax(0,1fr) auto; } }
 @media (prefers-reduced-motion:reduce) { *,*:before,*:after { scroll-behavior:auto!important; animation-duration:.01ms!important; animation-iteration-count:1!important; transition-duration:.01ms!important; } }
 /* Os LAÇOS continuam, mais devagar (0.81.0; a regra de movimento do CLAUDE.md: "os laços mantêm o tempo próprio"). A
    regra de cima parava a rodinha (`.spinner`) e o círculo sem fim (`ProgressCircle` sem `value`): parados, eles liam
@@ -7760,7 +7786,9 @@ button.graph-node-body { cursor:pointer; }
 /* Alvo de toque. `.tabs`/`.segmented` no lugar de `.tab`/`.segmented button`: agora a altura
    mora na cápsula, então é ela que precisa crescer — o filho estica atrás. O `CloseButton` fica de
    fora (0.32.0): o alvo dele é o `::before` de 44, e o círculo continua de 24, como o da referência. */
-@media (pointer:coarse) { .btn:not(.btn-link):not(.close-button),.tabs,.segmented,.pagination button,.pagination-link,.schedule-grid button,.media-control,.nav-list-row { min-height:var(--target-min); } .btn-icon,.media-control,.pagination-link { min-width:var(--target-min); } }
+/* D12 (lote 134): o `.btn-icon` e o `.media-control` saíram daqui — a regra de toque deles (os 44 de largura E de
+   altura) mora na seção do player, mais abaixo, e vinha repetida aqui com o mesmo valor. */
+@media (pointer:coarse) { .btn:not(.btn-link):not(.close-button),.tabs,.segmented,.pagination button,.pagination-link,.schedule-grid button,.nav-list-row { min-height:var(--target-min); } .pagination-link { min-width:var(--target-min); } }
 @media (forced-colors:active) {
   :focus-visible { outline:var(--focus-width) solid CanvasText; outline-offset:var(--focus-offset); box-shadow:none; }
   .badge,.pattern-gallery button[aria-pressed="true"],.device-grid button[aria-pressed="true"] { border:var(--border-width) solid transparent; }

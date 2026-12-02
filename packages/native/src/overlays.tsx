@@ -90,7 +90,9 @@ const folha = criarFolha((t: AureaTokens) => ({
     backgroundColor: t.color.popover,
     ...(t.shadow.shadowLg ? {boxShadow: [t.shadow.shadowLg]} : null),
   },
-  confirmar: {maxWidth: 420},
+  // ~~420~~ → lote 134 (01/12/2026): a janela de confirmação tem a largura da janela comum, como na web (7 de 8
+  // referências). O `confirmar` fica, sem medida própria, para quem lê o estilo saber que não há diferença.
+  confirmar: {},
   cabecalho: {
     flexDirection: "row", alignItems: "flex-start", justifyContent: "space-between",
     gap: t.size.space4, marginBottom: t.size.space4,

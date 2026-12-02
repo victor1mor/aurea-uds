@@ -178,13 +178,16 @@ export function Code({ align, color, tone, weight, truncate, className, ...props
 // `max` com `+` é o idioma universal do contador (três das referências o usam). Exportada porque quem
 // escreve o nome acessível precisa do MESMO texto — "99+ unread" tem de bater com o que se vê.
 export function formatBadgeCount(count, max = 99) { return count > max ? `${max}+` : String(count); }
-export function Badge({ variant: variantProp = "neutral", tone, emphasis = "soft", size = "md", dot, leading, trailing, image, imageAlt, count, max = 99, showZero, fit = "auto", anchor, anchorShape = "square", invisible, badgeContent, ring, children, className, ...props }) {
+export function Badge({ variant: variantProp = "neutral", tone, emphasis = "soft", size: sizeProp, dot, leading, trailing, image, imageAlt, count, max = 99, showZero, fit = "auto", anchor, anchorShape = "square", invisible, badgeContent, ring, children, className, ...props }) {
     const variant = tone ?? variantProp;
+    // Preso a outra peça, o selo é o contador de 16 até o app ESCOLHER um tamanho — então o `md` escolhido também
+    // vira classe (`badge-md`), e a regra do contador deixa de valer (lote 134, o selo preso no tamanho pedido).
+    const size = sizeProp ?? "md";
     const numero = count != null ? formatBadgeCount(count, max) : undefined;
     const miolo = anchor ? (numero ?? badgeContent) : (numero ?? children);
     // Ponto puro: `dot` sem nada para mostrar. Aí o badge não tem conteúdo, e ganha medida própria.
     const soPonto = !!dot && miolo == null;
-    const chip = _jsxs("span", { className: cx("badge", variant !== "neutral" && `badge-${variant}`, emphasis !== "soft" && `badge-${emphasis}`, size !== "md" && `badge-${size}`, fit === "content" && !anchor && "badge-fit", anchor && `badge-overlay badge-at-${anchor}`, anchor && anchorShape === "circle" && "badge-on-circle", anchor && soPonto && "badge-is-dot", className), "data-ring": ring === undefined ? undefined : String(ring), ...props, children: [dot && !soPonto && _jsx("span", { className: "badge-dot" }), image && _jsx("img", { className: "badge-image", src: image, alt: imageAlt ?? "" }), leading, miolo, trailing] });
+    const chip = _jsxs("span", { className: cx("badge", variant !== "neutral" && `badge-${variant}`, emphasis !== "soft" && `badge-${emphasis}`, (size !== "md" || (anchor && sizeProp)) && `badge-${size}`, fit === "content" && !anchor && "badge-fit", anchor && `badge-overlay badge-at-${anchor}`, anchor && anchorShape === "circle" && "badge-on-circle", anchor && soPonto && "badge-is-dot", className), "data-ring": ring === undefined ? undefined : String(ring), ...props, children: [dot && !soPonto && _jsx("span", { className: "badge-dot" }), image && _jsx("img", { className: "badge-image", src: image, alt: imageAlt ?? "" }), leading, miolo, trailing] });
     if (!anchor)
         return chip;
     // Some em zero por padrão, como na referência: caixa de entrada zerada não merece um "0" no canto.
@@ -276,7 +279,24 @@ export function Topbar(props) { return _jsx(Header, { ...props }); }
 // ("Esc", "Enter") em cápsula — o canto da Aurea sobre a medida da referência. Conta-se o que a
 // pessoa vê (`Array.from` não parte um emoji ao meio); conteúdo que não é texto fica em cápsula.
 const umCaractere = (c) => (typeof c === "string" || typeof c === "number") && Array.from(String(c).trim()).length === 1;
-export function Kbd({ children, className, ...props }) { return _jsx("kbd", { className: cx("kbd", umCaractere(children) && "kbd-single", className), ...props, children: children }); }
+// Lote 134 (01/12/2026): o SÍMBOLO de tecla ganha nome para o leitor de tela. "⌘" sozinho era lido como "símbolo de
+// lugar de interesse" ou não era lido. O texto que se vê fica INTEIRO, num pedaço só, para os olhos (`aria-hidden`: o
+// desenho das letras não muda nem 0,1), e o que se ouve vai em texto escondido (`.sr-only`): "⌘K" é lido "Command K".
+// Tudo num `<span>` só, para a `.kbd` (flex, com `gap`) não ganhar vão. Os nomes são os da referência (em inglês, como
+// o que está escrito nas teclas: "Shift", "Tab").
+const NOME_DA_TECLA = { "⌘": "Command", "⇧": "Shift", "⌃": "Control", "⌥": "Option", "↵": "Enter", "⏎": "Enter",
+    "⌫": "Delete", "⌦": "Forward Delete", "⎋": "Escape", "⇥": "Tab", "⇪": "Caps Lock", "↑": "Up", "→": "Right", "↓": "Down", "←": "Left",
+    "⇞": "Page Up", "⇟": "Page Down", "↖": "Home", "↘": "End", "␣": "Space" };
+function teclasComNome(c) {
+    if (typeof c !== "string")
+        return c;
+    const letras = Array.from(c);
+    if (!letras.some(l => l in NOME_DA_TECLA))
+        return c;
+    const falado = letras.map(l => NOME_DA_TECLA[l] ? ` ${NOME_DA_TECLA[l]} ` : l).join("").replace(/\s+/g, " ").trim();
+    return _jsxs("span", { children: [_jsx("span", { "aria-hidden": "true", children: c }), _jsx("span", { className: "sr-only", children: falado })] });
+}
+export function Kbd({ children, className, ...props }) { return _jsx("kbd", { className: cx("kbd", umCaractere(children) && "kbd-single", className), ...props, children: teclasComNome(children) }); }
 export const Textarea = forwardRef(function Textarea({ className, size, variant, ...props }, ref) { return _jsx("textarea", { ref: ref, className: cx("textarea", peleDoEixo("textarea", size), variant === "secondary" && "textarea-secondary", className), ...props }); });
 // `size` nos três marcáveis pela mesma razão do campo: uma linha de formulário com um campo `sm`
 // e um checkbox de tamanho fixo ao lado desalinha. O degrau vai na MARCA, não no rótulo.
