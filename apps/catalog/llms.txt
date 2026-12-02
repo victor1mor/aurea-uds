@@ -465,7 +465,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Observability · ops](https://aureauds.dev/recipe-observability-ops.md)
 
 ## Releases
-- [v0.100.0](https://aureauds.dev/release-v0-100-0.md): Navigation pieces move with the spring tokens, and native gains the Stepper path and bar and the large NavList.
+- [v0.100.0](https://aureauds.dev/release-v0-100-0.md): Navigation pieces move with the spring tokens, the Link focus ring gets a 12 corner, and native gains the Stepper path and bar and the large NavList.
 - [v0.97.0](https://aureauds.dev/release-v0-97-0.md): The native DropdownMenu item is now a capsule, like the web menu item.
 - [v0.96.0](https://aureauds.dev/release-v0-96-0.md): Components that already exist start to move. Alerts and banners open and close their height with a spring, the single-choice ToggleGroup slides its selection, toasts rise with a spring and draw their check, and Accordion and Collapsible open with a spring.
 - [v0.95.0](https://aureauds.dev/release-v0-95-0.md): Fourteen measurements of fields, menus and small popups now follow what most design systems do. Spacing comes from the existing tokens.

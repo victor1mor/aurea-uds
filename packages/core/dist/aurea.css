@@ -53,6 +53,7 @@
   --radius-full:var(--radius-control);
   --border-width:1px;
   --tooltip-radius:12px;
+  --link-radius:12px;
   --accent-width:4px;
   --focus-width:2px;
   --focus-offset:2px;
@@ -5129,7 +5130,8 @@ img,svg { display:block; }
    `external` é o `arrow-up-right` do Phosphor por máscara, a 60% (inteira com o mouse). O desenho é
    em LINHA (`inline`), e não o bloco em linha dela: o link longo quebra dentro do parágrafo, que é o
    que a página ampliada a 200% precisa (baixa visão). */
-.link { border-radius:var(--radius-sm); color:var(--link); font-weight:var(--weight-medium); text-decoration-line:none; text-decoration-thickness:calc(var(--border-width) * 1.5); text-underline-offset:var(--space-1); text-decoration-color:color-mix(in oklab,var(--muted-foreground) 50%,transparent); cursor:pointer; }@supports (corner-shape: superellipse(2)){.link{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-sm) * 1.5)}}
+/* O canto do anel de foco do link é 12 (`--link-radius`, o lote 136, 02/12/2026), como o da referência principal; era o 8. */
+.link { border-radius:var(--link-radius); color:var(--link); font-weight:var(--weight-medium); text-decoration-line:none; text-decoration-thickness:calc(var(--border-width) * 1.5); text-underline-offset:var(--space-1); text-decoration-color:color-mix(in oklab,var(--muted-foreground) 50%,transparent); cursor:pointer; }@supports (corner-shape: superellipse(2)){.link{corner-shape:superellipse(1.65);border-radius:calc(var(--link-radius) * 1.5)}}
 @media (hover:hover) { .link:hover { color:var(--link-hover); text-decoration-line:underline; } .link:hover > .link-external { opacity:1; } }
 .link:active { text-decoration-line:underline; text-decoration-color:var(--muted-foreground); }
 .link[aria-disabled="true"] { opacity:var(--opacity-disabled); text-decoration-line:none; cursor:not-allowed; }

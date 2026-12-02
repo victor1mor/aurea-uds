@@ -19988,7 +19988,7 @@ export function OnCall({incident, services, latency, events: initialEvents, tail
 <page url="https://aureauds.dev/release-v0-100-0.html">
 # v0.100.0
 
-Navigation pieces move with the spring tokens, and native gains the Stepper path and bar and the large NavList.
+Navigation pieces move with the spring tokens, the Link focus ring gets a 12 corner, and native gains the Stepper path and bar and the large NavList.
 
 ## Changed
 
@@ -20003,6 +20003,7 @@ On the web, only the change moves: at rest the HTML is the same as before, and w
 - `CommandPalette`: the list height follows what you type instead of jumping.
 - **Native, motion:** `Tabs` (the new panel slides in and the height follows) and `Stepper` (the line fills, the current dot grows, the check is drawn), with the `t.spring` springs; with reduced motion nothing moves.
 - **The current dot of the native `Stepper` is opaque:** the line behind it no longer shows through the number. The color over the page is the same.
+- **The `Link` focus ring has a 12 corner** (it was 8). The new token **`--link-radius`** holds it; where the browser draws continuous corners it becomes 18, like the other corners.
 
 ## Added
 

@@ -548,6 +548,11 @@ temas, com e sem "menos movimento" (*"Pode, aprovado"*, 02/12/2026).
 - **A bolinha da etapa atual do `Stepper` do nativo é opaca:** o amarelo a 14% era transparente, e a linha que passa por
   trás aparecia por baixo do número (o Victor achou na bancada; já era assim antes). A cor vista sobre a página é a mesma.
 
+- **O canto do anel de foco do `Link` é 12** (era o 8, o `--radius-sm`), como o da referência principal. O Victor viu os
+  dois na bancada: *"ok, link com 12"*. A escala de cantos não tem 12, então é um token só do link, **`--link-radius`**,
+  como o da dica; onde o navegador desenha o canto contínuo, ele vai a 18, como os outros cantos. Só a web (o `Link` do
+  nativo ainda não existe).
+
 ### Acrescentado (nativo, a paridade com a web)
 
 - **`Stepper` com `variant="path"` e `variant="bar"`**, e `startContent` e `endContent`: o caminho que escolhe (a bolinha
@@ -561,11 +566,11 @@ temas, com e sem "menos movimento" (*"Pode, aprovado"*, 02/12/2026).
 
 - A barra de cima do nativo (`Header`) não ganha o embaçado (pede uma biblioteca nova no aparelho) nem a largura máxima (é
   medida da página do site). O recheio da fila de abas do nativo continua 4 (a escala não tem 3; 14/10/2026).
-- O canto do anel de foco do `Link` continua 8: a pergunta (12, como a referência principal, num valor só do link) ficou
-  para o Victor responder à parte.
 
 ### Provas
 
+- `tests/unit/lote136-navegacao.test.tsx`: o `--link-radius` com 12, a regra do `.link` com ele e a folha montada com o
+  canto contínuo. Com o CSS de antes, os três reprovam.
 - `tests/unit/native-lote136-navegacao.test.tsx`: as abas e as etapas do nativo pedem a mola (e não pedem com menos
   movimento), a bolinha atual é opaca, o caminho, a barra e a lista grande com a linha atual. Com o código de antes,
   reprova 6 de 9 (os três que passam são os "nada se move").

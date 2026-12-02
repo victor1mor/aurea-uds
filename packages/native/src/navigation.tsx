@@ -1012,7 +1012,7 @@ export interface StepperProps extends ViewProps {
 // ela ENCHE no sentido da leitura (de cima para baixo, em pé), com a mola suave; se várias acendem de uma vez, uma depois da
 // outra (`durationFast` entre elas); a bolinha da etapa atual cresce de 0,8 com a mola firme; e o visto da etapa feita se
 // DESENHA (a janela que abre, no tempo de quem abre, como o do botão). Na primeira vez, nada se move; com menos movimento,
-// nada se move. A linha e a bolinha andam pelo motor do aparelho (`transform`); o visto, pela largura da janela.
+// nada se move. A linha, a bolinha e a janela do visto andam pelo motor do aparelho (`transform`).
 type VidaDaEtapa = {linha: Animated.Value; bolinha: Animated.Value; visto: Animated.Value};
 const acesa = (st: AureaStepState | undefined) => st === "done" || st === "active";
 function useEtapasVivas(estados: AureaStepState[]): VidaDaEtapa[] {
@@ -1047,7 +1047,7 @@ function useEtapasVivas(estados: AureaStepState[]): VidaDaEtapa[] {
       if (st === "done") {
         v.visto.setValue(0);
         anims.push(Animated.sequence([espera, Animated.timing(v.visto, {toValue: 1, duration: t.size.durationSlow * 1.4,
-          easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: false})]));
+          easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: driverNativo()})]));
       }
     });
     if (!anims.length) return;
@@ -1147,20 +1147,23 @@ export function Stepper({
             const nome = typeof it.label === "string" ? it.label : undefined;
             // O alvo do toque tem 44 de altura (`targetMin`), com a parte de `space3` no meio — o recheio fica DENTRO do que se
             // toca, sem `hitSlop` (que o leitor de tela do Android não enxerga), como as abas do lote 121.
+            const estiloDoItem = [s.itemDaBarra, it.disabled && {opacity: t.size.opacityDisabled}];
+            // Sem toque, o nome e o estado ficam no ITEM da lista (que tem papel): um `div` sem papel não pode ter nome (o axe,
+            // `aria-prohibited-attr`, achou na CI do pedido #195). Os dois caminhos são dois `View` separados: o item marcado
+            // como elemento de acessibilidade nunca tem o `Pressable` dentro (no iPhone ele sumiria — o check 43).
+            if (!it.onPress) return (
+              <View key={n} role="listitem" style={estiloDoItem} accessible accessibilityLabel={nome}
+                    {...estadoAcessivel({selected: st === "active"}, "step")}>
+                <View style={s.toqueDaBarra}>{parte}</View>
+              </View>
+            );
             return (
-              // Sem toque, o nome e o estado ficam no ITEM da lista (que tem papel): um `div` sem papel não pode ter nome (o axe,
-              // `aria-prohibited-attr`, achou na CI do pedido #195).
-              <View key={n} role="listitem" style={[s.itemDaBarra, it.disabled && {opacity: t.size.opacityDisabled}]}
-                    {...(it.onPress ? {} : {accessible: true, accessibilityLabel: nome, ...estadoAcessivel({selected: st === "active"}, "step")})}>
-                {it.onPress ? (
-                  <Pressable onPress={it.disabled ? undefined : it.onPress} disabled={it.disabled} accessibilityRole="button"
-                    accessibilityLabel={nome} {...estadoAcessivel({selected: st === "active", disabled: it.disabled || undefined}, "step")}
-                    style={s.toqueDaBarra}>
-                    {parte}
-                  </Pressable>
-                ) : (
-                  <View style={s.toqueDaBarra}>{parte}</View>
-                )}
+              <View key={n} role="listitem" style={estiloDoItem}>
+                <Pressable onPress={it.disabled ? undefined : it.onPress} disabled={it.disabled} accessibilityRole="button"
+                  accessibilityLabel={nome} {...estadoAcessivel({selected: st === "active", disabled: it.disabled || undefined}, "step")}
+                  style={s.toqueDaBarra}>
+                  {parte}
+                </Pressable>
               </View>
             );
           })}
@@ -1198,11 +1201,18 @@ export function Stepper({
           }, encher("y")]}/>
         ) : null;
         const alinhar = emPe ? "auto" : "center";  // em pé, o nome segue a direção da escrita
+        // A janela que abre, por `transform` (a largura não anda no motor do aparelho — o E13): a janela desliza para fora do
+        // lugar e o visto, dentro dela, desliza o mesmo tanto ao contrário; ele fica parado e aparece no sentido da leitura.
+        const falta = (sinal: number) => vidas[n].visto.interpolate({inputRange: [0, 1], outputRange: [sinal * t.size.iconSm, 0]});
+        const sentido = rtl ? 1 : -1;
         const visto = (glifo: AureaIcon) => (
-          <Animated.View style={{width: vidas[n].visto.interpolate({inputRange: [0, 1], outputRange: [0, t.size.iconSm]}),
-            overflow: "hidden", alignItems: rtl ? "flex-end" : "flex-start"}}>
-            <Icon name={glifo} size="sm" color={cor} />
-          </Animated.View>
+          <View style={{width: t.size.iconSm, overflow: "hidden"}}>
+            <Animated.View style={{overflow: "hidden", transform: [{translateX: falta(sentido)}]}}>
+              <Animated.View style={{transform: [{translateX: falta(-sentido)}]}}>
+                <Icon name={glifo} size="sm" color={cor} />
+              </Animated.View>
+            </Animated.View>
+          </View>
         );
         const bolinha = (
             <Animated.View style={[

@@ -729,7 +729,7 @@ function useEtapasVivas(estados) {
             if (st === "done") {
                 v.visto.setValue(0);
                 anims.push(Animated.sequence([espera, Animated.timing(v.visto, { toValue: 1, duration: t.size.durationSlow * 1.4,
-                        easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: false })]));
+                        easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: driverNativo() })]));
             }
         });
         if (!anims.length)
@@ -793,7 +793,13 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
                         const nome = typeof it.label === "string" ? it.label : undefined;
                         // O alvo do toque tem 44 de altura (`targetMin`), com a parte de `space3` no meio — o recheio fica DENTRO do que se
                         // toca, sem `hitSlop` (que o leitor de tela do Android não enxerga), como as abas do lote 121.
-                        return (_jsx(View, { role: "listitem", style: [s.itemDaBarra, it.disabled && { opacity: t.size.opacityDisabled }], ...(it.onPress ? {} : { accessible: true, accessibilityLabel: nome, ...estadoAcessivel({ selected: st === "active" }, "step") }), children: it.onPress ? (_jsx(Pressable, { onPress: it.disabled ? undefined : it.onPress, disabled: it.disabled, accessibilityRole: "button", accessibilityLabel: nome, ...estadoAcessivel({ selected: st === "active", disabled: it.disabled || undefined }, "step"), style: s.toqueDaBarra, children: parte })) : (_jsx(View, { style: s.toqueDaBarra, children: parte })) }, n));
+                        const estiloDoItem = [s.itemDaBarra, it.disabled && { opacity: t.size.opacityDisabled }];
+                        // Sem toque, o nome e o estado ficam no ITEM da lista (que tem papel): um `div` sem papel não pode ter nome (o axe,
+                        // `aria-prohibited-attr`, achou na CI do pedido #195). Os dois caminhos são dois `View` separados: o item marcado
+                        // como elemento de acessibilidade nunca tem o `Pressable` dentro (no iPhone ele sumiria — o check 43).
+                        if (!it.onPress)
+                            return (_jsx(View, { role: "listitem", style: estiloDoItem, accessible: true, accessibilityLabel: nome, ...estadoAcessivel({ selected: st === "active" }, "step"), children: _jsx(View, { style: s.toqueDaBarra, children: parte }) }, n));
+                        return (_jsx(View, { role: "listitem", style: estiloDoItem, children: _jsx(Pressable, { onPress: it.disabled ? undefined : it.onPress, disabled: it.disabled, accessibilityRole: "button", accessibilityLabel: nome, ...estadoAcessivel({ selected: st === "active", disabled: it.disabled || undefined }, "step"), style: s.toqueDaBarra, children: parte }) }, n));
                     }) }), endContent != null && (_jsx(View, { accessibilityLiveRegion: "polite", children: typeof endContent === "string" || typeof endContent === "number"
                         ? _jsx(Text, { size: "xs", font: "code", weight: 600, numberOfLines: 1, children: endContent }) : endContent }))] }));
     }
@@ -816,8 +822,11 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
                         backgroundColor: proximo === "done" || proximo === "active" ? t.color.primary : t.color.border,
                     }, encher("y")] })) : null;
             const alinhar = emPe ? "auto" : "center"; // em pé, o nome segue a direção da escrita
-            const visto = (glifo) => (_jsx(Animated.View, { style: { width: vidas[n].visto.interpolate({ inputRange: [0, 1], outputRange: [0, t.size.iconSm] }),
-                    overflow: "hidden", alignItems: rtl ? "flex-end" : "flex-start" }, children: _jsx(Icon, { name: glifo, size: "sm", color: cor }) }));
+            // A janela que abre, por `transform` (a largura não anda no motor do aparelho — o E13): a janela desliza para fora do
+            // lugar e o visto, dentro dela, desliza o mesmo tanto ao contrário; ele fica parado e aparece no sentido da leitura.
+            const falta = (sinal) => vidas[n].visto.interpolate({ inputRange: [0, 1], outputRange: [sinal * t.size.iconSm, 0] });
+            const sentido = rtl ? 1 : -1;
+            const visto = (glifo) => (_jsx(View, { style: { width: t.size.iconSm, overflow: "hidden" }, children: _jsx(Animated.View, { style: { overflow: "hidden", transform: [{ translateX: falta(sentido) }] }, children: _jsx(Animated.View, { style: { transform: [{ translateX: falta(-sentido) }] }, children: _jsx(Icon, { name: glifo, size: "sm", color: cor }) }) }) }));
             const bolinha = (_jsx(Animated.View, { style: [
                     s.bolinha, emPe && s.bolinhaEmPe,
                     st === "error" && { borderColor: "transparent", backgroundColor: t.color.dangerBg },

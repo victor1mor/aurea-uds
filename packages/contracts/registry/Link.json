@@ -22,7 +22,8 @@
     "--muted-foreground",
     "--weight-medium",
     "--space-1",
-    "--opacity-disabled"
+    "--opacity-disabled",
+    "--link-radius"
   ],
   "a11y": {
     "role": "link",
