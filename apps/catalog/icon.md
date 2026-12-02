@@ -37,6 +37,15 @@ From the icon scale; the icon follows the text size when no size is given.
 <Icon name="star" size="xl" />
 ```
 
+### Colour and a name
+
+color paints the drawing; without it, it takes the colour of the text around. label gives the icon a name for the screen reader — without it the icon is decorative and hidden, which is right when text beside it says the same thing. The same prop as the native package.
+
+```tsx
+<Icon name="check-circle" color="var(--success-400)" label="Passed" />
+<Icon name="warning" color="var(--warning-400)" label="Needs attention" />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -45,3 +54,5 @@ From the icon scale; the icon follows the text size when no size is given.
 | `size` | `sm \| md \| lg \| xl` | md | Token scale. It follows the text it sits next to. |
 | `spriteUrl` | `string` | — | LOCAL override of where the glyphs come from. The normal way is to set it once on AureaProvider; this is for the rare page carrying two sprites. |
 | `weight` | `"regular" \| "fill" \| "bold"` | "regular" | fill draws the filled shape of the glyph — the one the selected item uses. bold draws the thick stroke, only for the glyphs drawn in it (today, x — the CloseButton's); the others stay regular. An app's own glyph stays regular. |
+| `color` | `string` | currentColor | The colour of the drawing. Without it, the colour of the text around it. The same prop as the native package. |
+| `label` | `string` | — | A name for the screen reader. Without it the icon is decorative and hidden from the accessibility tree, which is right when text beside it says the same thing. With it, the icon is an image with this name. The same prop as the native package. |

@@ -95,6 +95,18 @@
       "type": "string",
       "default": "—",
       "description": "The capture for the dark theme. A page under data-theme=\"dark\" shows this one; otherwise, src. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. On native the same prop is sourceDark (the native Image takes source)."
+    },
+    {
+      "name": "fallback",
+      "type": "ReactNode",
+      "default": "—",
+      "description": "What shows in place of an image that did not load. Without it, the image drawing over the reserved box. The box keeps the alt as its name for the screen reader. The same prop as the native package."
+    },
+    {
+      "name": "fallbackIcon",
+      "type": "AureaIcon | false",
+      "default": "\"image\"",
+      "description": "The drawing of the stand-in: a sprite name, the app's own drawing, or false for an empty box. The same prop as the native package."
     }
   ],
   "axes": {

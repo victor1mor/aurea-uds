@@ -14,6 +14,18 @@ import {Image} from "@aurea-uds/react";
 <Image src="/home.png" srcDark="/home-dark.png" alt="The app's home screen" frame="phone" />
 ```
 
+## Examples
+
+### When the picture does not load
+
+fallback is what shows in place of an image that did not load; fallbackIcon changes the drawing of the usual stand-in, or false leaves the box empty. The box keeps the alt as its name. The same prop as the native package.
+
+```tsx
+<Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon="users-three" />
+<Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallback={<span>No photo yet</span>} />
+<Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon={false} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -26,3 +38,5 @@ import {Image} from "@aurea-uds/react";
 | `loading` | `lazy \| eager` | lazy | Defaulted, not forced. An image above the fold should be eager — a lazy hero delays the largest paint. |
 | `frame` | `"phone"` | — | The capture inside a phone frame — GENERIC on purpose, with no island, notch or buttons: a manufacturer's marketing rules forbid simulating its device, and the Aurea carries no third-party marks. The frame follows the theme (card surface, border, medium shadow) and has the sheet's corner (--radius-sheet); the inner corner follows it. With a frame, className and style go to the FRAME (size and placement); ratio (default 9/19.5) goes to the capture. |
 | `srcDark` | `string` | — | The capture for the dark theme. A page under data-theme="dark" shows this one; otherwise, src. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. On native the same prop is sourceDark (the native Image takes source). |
+| `fallback` | `ReactNode` | — | What shows in place of an image that did not load. Without it, the image drawing over the reserved box. The box keeps the alt as its name for the screen reader. The same prop as the native package. |
+| `fallbackIcon` | `AureaIcon \| false` | "image" | The drawing of the stand-in: a sprite name, the app's own drawing, or false for an empty box. The same prop as the native package. |

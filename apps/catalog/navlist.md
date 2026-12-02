@@ -92,6 +92,15 @@ size="lg" is the phone menu: 56 capsule rows, the icon in a 40 circle tinted by 
 ]} />
 ```
 
+### Your own arrow, or none
+
+chevron changes the "this opens" arrow at the end of a row with a destination — a sprite name or the app's own drawing — and false removes it. The same prop as the native package.
+
+```tsx
+<NavList chevron="arrow-up-right" items={[{id: "docs", label: "Documentation", icon: "book-open", href: "/docs"}]} />
+<NavList chevron={false} items={[{id: "docs", label: "Documentation", icon: "book-open", href: "/docs"}]} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -102,3 +111,4 @@ size="lg" is the phone menu: 56 capsule rows, the icon in a 40 circle tinted by 
 | `items[].current` | `boolean` | false | The row of the page you are on: aria-current="page" and the --fill-2 fill; with currentLabel, its badge replaces the arrow. |
 | `currentLabel` | `ReactNode` | — | The text of the badge on the current row ("You are here"), the solid primary Badge. |
 | `className` | `string` | — | Merged onto the <ul>. The list paints no surface of its own — wrap it in Card when the design calls for a grouped panel. |
+| `chevron` | `AureaIcon \| false` | "caret-right" | The "this opens" arrow at the end of a row with a destination: a sprite name, the app's own drawing, or false for no arrow. The default arrow turns around in right-to-left writing; a drawing the app passes stays as it came. The same prop as the native package. |

@@ -38,6 +38,16 @@ disabled on a tab dims it and it does not open; the arrows still reach it, so it
 <Tabs label="Report" value={tab} onChange={setTab} tabs={[...tabs, {id: "archive", label: "Archive", content: "…", disabled: true}]} />
 ```
 
+### Where the row sits
+
+justify places the row of tabs when it fits on the line: start (the default), center or end. Only on the capsule row — the secondary row fills the line. The same prop as the native package.
+
+```tsx
+<Tabs justify="start" label="Report" value={tab} onChange={setTab} tabs={tabs} />
+<Tabs justify="center" label="Report" value={tab} onChange={setTab} tabs={tabs} />
+<Tabs justify="end" label="Report" value={tab} onChange={setTab} tabs={tabs} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -51,3 +61,4 @@ disabled on a tab dims it and it does not open; the arrows still reach it, so it
 | `loopFocus` | `boolean` | true | Whether the arrow wraps from the last tab back to the first. |
 | `panel` | `'card' \| 'plain'` | card | The panel. `card` is an inset card. `plain` drops the box, like the reference library's panel: the content starts on the same line as what is outside the Tabs, with only the space-2 gap above it. Both panels sit space-2 below the tabs, as in the reference. Use it when the content already has a frame (Table, DataGrid, a list of cards), which would otherwise be a box inside a box. The same prop on native. |
 | `variant` | `primary \| secondary` | primary | secondary is the reference's secondary tabs: no track, a hairline under the list, the chosen tab marked by the Aurea selected line. Laid flat, the tabs fill the row and share it equally (never narrower than their label; when they do not fit, the row scrolls), as in the reference library. |
+| `justify` | `"start" \| "center" \| "end"` | "start" | Where the row of tabs sits when it fits on the line. Only on the horizontal primary row: the secondary row fills the line, so it has nowhere to move. The same prop as the native package. |

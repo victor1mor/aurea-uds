@@ -17,6 +17,18 @@ em inglês e ficam como estão: são registro.
 
 ## [Unreleased]
 
+### O registro da 0.92.0 e da 0.93.0 (01/12/2026)
+
+- **As duas publicadas, cada uma sozinha, pela publicação em etapa** (Brasília, medido no npm): a 0.92.0 em 01/12/2026,
+  entre 14:10 e 14:14, da junção do pedido #186 (`a337e528`); a 0.93.0 no mesmo dia, entre 17:24 e 17:25, do #187
+  (`db736d5e`). O `released-surface.json` regravado do commit da 0.93.0: nenhum componente novo (162) e nenhuma frase nova,
+  na web e no nativo. O CHANGELOG (as duas seções marcadas como publicadas) e o CLAUDE.md (as duas linhas da tabela "O que já
+  saiu" e os itens 91 e 92 do "O próximo passo"); as releases `v0.92.0` e `v0.93.0` no GitHub já existiam.
+- **As regras novas no CLAUDE.md** (o Victor, 01/12/2026): os lotes grandes por assunto, de 10 a 15 itens com uma bancada só
+  (*"Lotes grandes"*), no lugar dos lotes de até 3 horas; a conferência pesada fica com a CI do pedido, e o notebook roda só a
+  bancada e os testes do que mudou; e, no §4, a CI acelerada do lote 129 (pedido #188) e a rodada semanal.
+- Não muda nenhum pacote publicado.
+
 ### O registro da 0.88.0, da 0.89.0, da 0.90.0 e da 0.91.0 (01/12/2026)
 
 - **As quatro publicadas, cada uma sozinha, pela publicação em etapa** (Brasília, medido no npm): a 0.88.0 em 30/11/2026,
@@ -558,7 +570,69 @@ dois temas (01/12/2026: *"Pode, aprovado"*). As outras 33 ficam para as próxima
   (`native-lote4`, `native-lote7`, `native-lote-f`, `native-lote-q-9b-menu` e a largura do número no `skin.spec.ts`).
 - A trava dos números escritos à mão (`raw-px-baseline.json`) baixa de 30 para 25 no `aurea.css`.
 
+## [0.94.0] — 2026-12-01
+
+**O lote 130: web e nativo iguais, a parte 3** (a regra do Victor de 24/11/2026, a linha "O que o nativo tem e a web não" do
+STATUS e a seção 3 do inventário: o que só o nativo tem vai à web, com o nome do nativo, e o nome antigo da web fica como
+apelido). Quinze itens num lote só, por assunto (a regra de 01/12/2026), numa bancada só. O nativo não muda: ele é o modelo.
+
+### Acrescentado
+
+- **`Tabs justify`** e **`SegmentedControl justify`** (`"start"`, o padrão; `"center"`; `"end"`): onde a fila fica quando cabe
+  na linha, como o E3 do nativo. No `Tabs`, só na fila deitada da `primary` (a `secondary` enche a linha); no
+  `SegmentedControl`, com `fullWidth` o `justify` não vale — como no nativo.
+- **`SegmentedControl disabled`**: o controle inteiro indisponível — os segmentos apagados, nenhum se escolhe e o leitor de
+  tela os ouve indisponíveis. Com `href`, todos viram `<button aria-disabled>`.
+- **`Stepper doneIcon` e `errorIcon`**: o desenho da etapa feita e da com erro (um nome do sprite ou o desenho do app), ou
+  `false` para o número. Os padrões continuam o `check` e o `x-circle`.
+- **`NavList chevron`** e **`Select chevron`**: a seta trocada pelo desenho do app, ou `false` para nenhuma. Sem a prop, a seta
+  de sempre (a da `NavList` continua virando na escrita da direita para a esquerda; a do app fica como veio, como no nativo).
+  A do `Select` é um ícone de verdade na cor apagada; sem seta, o recheio do fim do gatilho volta a ser o do começo.
+- **`Header inset`** (`"bar"`, o padrão, 20; `"page"`, 16, o recuo do conteúdo; `"none"`), só na `flush` — o R-02 do nativo.
+- **`Dialog scroll` e `Drawer scroll`** (padrão `true`, o corpo rola como sempre): `false` é para o conteúdo que já rola por
+  conta própria — o corpo não rola e dá a altura que sobra ao conteúdo, sem duas barras de rolagem.
+- **`Skeleton width`, `height`, `radius` e `isLoading`**: a medida sem escrever `style`, e `isLoading={false}` põe o
+  conteúdo (`children`) no lugar da caixa. Na web a medida é de CSS (`"60%"`, `"3rem"`, `"var(--space-12)"`) e o canto é
+  um dos da Aurea (`"sm"`, `"control"`, `"card"`), e não número: a regra do check 23, dimensão não é número cru (a CI
+  cobrou na primeira rodada do pedido). O nativo continua com número, o da plataforma. Tipo novo: `SkeletonProps`,
+  `SkeletonRadius`. Na web o conteúdo entra sem o esmaecer do nativo.
+- **`Image fallback` e `fallbackIcon`**: o que aparece no lugar da imagem que não carregou, ou o desenho do substituto
+  (`false`, a caixa vazia). A caixa continua com o `alt` como nome.
+- **`Icon color` e `label`**: a cor do desenho (sem ela, a do texto em volta) e o nome para o leitor de tela (sem ele, o
+  ícone é decorativo, como sempre; com ele, é uma imagem com esse nome).
+- **`Label trailing`**: o que vai na outra ponta do rótulo ("Opcional", a contagem de letras).
+- **`align` no `Checkbox`, no `Radio` e no `Switch`** (`"start"` e `"center"`, o E5 do nativo): onde a marca fica na altura
+  de um texto de várias linhas. Sem a prop, cada peça fica como sempre foi na web — a caixa e o rádio no `start`, a chave no
+  `center` (no nativo, as três começam no `center`). Tipo novo: `ControlAlign`.
+- **`Card disabled`**, só no `interactive`: apagado, o toque não age (o link não navega), o leitor de tela ouve
+  "indisponível" e o cartão continua no Tab, como a linha indisponível da `NavList`.
+- **`Grid minColumnWidth`**, o nome do nativo para o `min` (por nome, em unidade de CSS ou em número de pixels). O `min`
+  continua valendo, como apelido; com os dois, vale o `minColumnWidth`.
+- **`RadioGroup indicatorPlacement="end"`**, o valor do nativo: a bolinha no fim da linha e o nome no começo, na lista e no
+  cartão.
+
+### Consertado
+
+- **A linha do `Stepper` que sumia no celular.** Abaixo de 640 de largura, uma regra apagava a linha que chega à TERCEIRA
+  etapa de qualquer `Stepper` — sobra de quando as etapas quebravam em duas linhas. Hoje elas ficam sempre numa linha só, e
+  a regra só tirava a linha. Achado pelo Victor na bancada do lote (*"ta certo sem linha?"*), e o conserto aprovado junto.
+- **Dois alertas de segurança novos, só em ferramenta** (publicados em 01/12/2026, reprovaram a auditoria do `main` sem
+  nenhuma dependência nossa mudar), consertados por `overrides` no `pnpm-workspace.yaml`, lidos na página de cada alerta:
+  o `minimatch` de 11.0.0 a 11.0.6 (GHSA-cf2h-pxjq-68xw, o tempo quadrático com curingas longos; 11.0.4 → 11.0.10, pelo
+  `glob` 14 do Expo) e o `ws` antes da 7.5.14 e da 8.23.0 (GHSA-37g9-w4hg-h9qr, a memória que se esgota com pings; 7.5.13 →
+  7.5.14 e 8.21.3 → 8.23.1, pelo servidor de desenvolvimento do Expo e do React Native). Nenhum pacote publicado os contém;
+  `pnpm audit --audit-level=high` sem nenhum.
+
+### Provas
+
+- `tests/unit/lote130-paridade-web.test.tsx` (34). Com o código de antes, 28 reprovam; os 6 que passam são os "sem a prop,
+  como sempre".
+- Um exemplo novo de cada item no site, na página da peça.
+
 ## [0.93.0] — 2026-12-01
+
+✅ **Publicada em 01/12/2026, entre 17:24 e 17:25 (Brasília, medido no npm: `native` e `react` às 17:24, depois `contracts`, `core`, `fonts`, `icons` e `tokens` às 17:25), pela publicação em etapa, da junção do
+pedido #187** (`db736d5e`).
 
 **O lote 128: web e nativo iguais, a parte 2** (a regra do Victor de 24/11/2026, as linhas "As variações da 0.54.0 só na
 web" e "O que o nativo tem e a web não" do STATUS: o que só um alvo tem vai ao outro, com o nome do nativo, antes da 1.0).
@@ -591,6 +665,9 @@ Três peças, aprovadas pelo Victor na bancada funcional, hoje × proposta × o 
   `Separator` da web.
 
 ## [0.92.0] — 2026-12-01
+
+✅ **Publicada em 01/12/2026, entre 14:10 e 14:14 (Brasília, medido no npm: `native` e `react` às 14:10, `contracts` e `core` às 14:12, `icons`, `tokens` e `fonts` entre 14:13 e 14:14), pela publicação em etapa, da junção do
+pedido #186** (`a337e528`).
 
 **O lote 127: os três defeitos de CSS que ficaram da separação de 24/11/2026** (o item "Os 28 defeitos de CSS", *"Sim,
 antes da 1.0"*), depois do lote 120b. Aprovado pelo Victor na bancada funcional (01/12/2026): hoje e a proposta lado a

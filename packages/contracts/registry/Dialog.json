@@ -113,6 +113,12 @@
       "type": "\"auto\" | \"center\" | \"top\" | \"bottom\"",
       "default": "\"auto\"",
       "description": "Where the dialog sits. auto, the reference library's default: at the BOTTOM on a phone (below 640, where the thumb reaches) and in the middle from 640 up."
+    },
+    {
+      "name": "scroll",
+      "type": "boolean",
+      "default": "true",
+      "description": "The body scrolls, with the title and the footer held in place. Turn it off when the content already scrolls on its own (a long list, a conversation): the body stops scrolling and hands the remaining height to the content. The same prop as the native package."
     }
   ],
   "sizeProp": "size",

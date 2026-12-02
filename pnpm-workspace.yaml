@@ -88,16 +88,12 @@ overrides:
   # a 11 tiraram (`makeRe`, `Minimatch#regexp`, `walk()` devolvendo Set) ninguem daqui usa. Saem quando o Expo pedir as
   # versoes corrigidas sozinho.
   'glob@>=9.0.0 <14.0.2': '^14.0.2'
-  # 01/12/2026 (a CI do pedido #189 reprovou sem nenhuma dependencia nossa mudar): GHSA-cf2h-pxjq-68xw (alto, publicado
-  # no mesmo dia), minimatch >=11.0.0 <=11.0.6, tempo quadratico com curinga comprido. Corrigido na 11.0.7 (medido com
-  # `npm view`). O seletor sobe ate' a 11.0.7, e o mesmo caminho de ferramenta (expo > glob > minimatch) a recebe.
+  # 01/12/2026: GHSA-cf2h-pxjq-68xw (high, publicado em 01/12 as 18:00 UTC; reprovou a auditoria do `main` sem nenhuma
+  # dependencia nossa mudar): minimatch >=11.0.0 <=11.0.6 compila em tempo quadratico um padrao longo com curingas (uma
+  # regressao da 11.0.0). Lido na pagina do alerta (`gh api advisories/GHSA-cf2h-pxjq-68xw`): 11.0.7 e' a corrigida.
+  # Na arvore estava a 11.0.4, trazida pelo glob 14 (o de cima) e por este mesmo override; o teto subiu de <11.0.1 para
+  # <11.0.7 e o alvo de ^11.0.1 para ^11.0.7 — a mesma linha 11, sem bump maior. Continua so' FERRAMENTA (o Expo).
   'minimatch@>=7.0.0 <11.0.7': '^11.0.7'
-  # 01/12/2026: GHSA-37g9-w4hg-h9qr (alto, publicado no mesmo dia), ws: as respostas automaticas de "pong" sem limite
-  # esgotam a memoria. Corrigido na 7.5.14 e na 8.23.0 (medido com `npm view`). Dois caminhos de FERRAMENTA das
-  # devDependencies do @aurea-uds/native: react-native > react-devtools-core > ws 7 e expo > @expo/cli > ws 8. Nenhum
-  # tarball os contem. Cada seletor pega so' a sua linha, sem salto de versao maior.
-  'ws@>=7.0.0 <7.5.14': '^7.5.14'
-  'ws@>=8.0.0 <8.23.0': '^8.23.0'
   # 01/12/2026: GHSA-ghv9-86vm-4v8m (critico, publicado em 01/12 as 02:58 UTC; reprovou a CI do pedido #186 sem
   # nenhuma dependencia nossa mudar): cross-spawn >=7.0.0 <7.1.0 deixa injetar comando no Windows ao chamar arquivo
   # `.bat`/`.cmd`. Lido na pagina do alerta (`gh api advisories/GHSA-ghv9-86vm-4v8m`). So' a linha 7 esta' na arvore
@@ -106,6 +102,14 @@ overrides:
   # ultima da linha (medido com `npm view`) e cabe no `^7` que quem usa pede — sem bump maior. Sai quando os de cima
   # pedirem a 7.1 sozinhos.
   'cross-spawn@>=7.0.0 <7.1.0': '^7.1.2'
+  # 01/12/2026: GHSA-37g9-w4hg-h9qr (high, publicado em 01/12 as 18:12 UTC, junto com o do minimatch acima): o ws responde
+  # a cada ping sem limite e a memoria se esgota. Lido na pagina do alerta (`gh api advisories/GHSA-37g9-w4hg-h9qr`): 7.5.14
+  # e 8.23.0 sao as corrigidas das duas linhas que estao na arvore (a 7.5.13 e a 8.21.3, medido no `pnpm-lock.yaml`). So'
+  # FERRAMENTA: o servidor de desenvolvimento do Expo e do React Native (@expo/cli, metro, @react-native/dev-middleware,
+  # react-devtools-core), pelas devDependencies do nativo e pelo catalogo; nenhum tarball o contem. Mesma linha, sem bump
+  # maior. Saem quando os de cima pedirem as corrigidas sozinhos.
+  'ws@>=7.0.0 <7.5.14': '^7.5.14'
+  'ws@>=8.0.0 <8.23.0': '^8.23.0'
 
 auditConfig:
   # SEM ACEITE NENHUM desde 06/11/2026 (a auditoria externa, A-004). Os tres que havia morreram, cada um medido:
