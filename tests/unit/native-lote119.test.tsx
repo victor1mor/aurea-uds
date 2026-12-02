@@ -86,12 +86,13 @@ describe("Stepper · a etapa indisponível", () => {
 });
 
 describe("Stepper · a linha deitada entre as etapas", () => {
+  // A linha é um `Animated.View` desde o lote 136 (ela enche quando a etapa acende); parada, é a mesma caixa.
   it("de cada passo ao próximo (até o penúltimo), 2 de espessura no meio da bolinha; amarela quando o próximo foi feito ou é o atual", () => {
     // O Victor, 28/11/2026, na bancada: "sem as linhas". Só a etapa em pé tinha a linha; a deitada da web sempre teve.
     render(<AureaProvider><Stepper items={[
       {label: "A", state: "done"}, {label: "B", state: "done"}, {label: "C", state: "active"}, {label: "D"},
     ]} /></AureaProvider>);
-    const linhas = __instancias("View").map(plano).filter((e) => e.position === "absolute" && e.start === "50%" && e.width === "100%");
+    const linhas = [...__instancias("View"), ...__instancias("Animated.View")].map(plano).filter((e) => e.position === "absolute" && e.start === "50%" && e.width === "100%");
     expect(linhas).toHaveLength(3);
     for (const l of linhas) {
       expect(l.height).toBe(t.size.borderWidth * 2);
@@ -102,11 +103,11 @@ describe("Stepper · a linha deitada entre as etapas", () => {
   });
   it("a linha que chega a uma etapa desativada se apaga com ela, como na web", () => {
     render(<AureaProvider><Stepper items={[{label: "A", state: "done"}, {label: "B"}, {label: "C", disabled: true}]} /></AureaProvider>);
-    const linhas = __instancias("View").map(plano).filter((e) => e.position === "absolute" && e.start === "50%" && e.width === "100%");
+    const linhas = [...__instancias("View"), ...__instancias("Animated.View")].map(plano).filter((e) => e.position === "absolute" && e.start === "50%" && e.width === "100%");
     expect(linhas.map((l) => l.opacity)).toEqual([undefined, t.size.opacityDisabled]);
   });
   it("em pé, nada muda: a linha deitada não entra", () => {
     render(<AureaProvider><Stepper orientation="vertical" items={[{label: "A"}, {label: "B"}]} /></AureaProvider>);
-    expect(__instancias("View").map(plano).filter((e) => e.start === "50%" && e.width === "100%")).toHaveLength(0);
+    expect([...__instancias("View"), ...__instancias("Animated.View")].map(plano).filter((e) => e.start === "50%" && e.width === "100%")).toHaveLength(0);
   });
 });

@@ -60,4 +60,25 @@ export declare function useSegurar({ ativo, duracao, aoConfirmar, confirmado }: 
     onPressIn: () => void;
     onPressOut: () => void;
 } | null;
+/**
+ * A ALTURA QUE SEGUE, COM MOLA. Quando `chave` muda, a caixa de fora fica na altura de antes e a de dentro (que tem de
+ * nascer de novo com a chave: `key`) diz a nova pelo `aoMedir`; a de fora vai de uma à outra com a mola suave e, no fim,
+ * volta a ser a do conteúdo. Durante a troca a caixa recorta o que passa dela — com uma folga de `space4` dos lados, para
+ * o painel que entra de lado não ser cortado.
+ */
+export declare function useAlturaQueSegue(chave: unknown): {
+    estilo: ViewStyle | null;
+    aoMedir: (e: LayoutChangeEvent) => void;
+};
+/**
+ * ENTRA DE LADO, APARECENDO. Quando `chave` muda, o conteúdo começa `space2` deslocado para o `lado` (1: vem da direita;
+ * -1: da esquerda; 0: não se move) e transparente, e chega ao lugar com a mola suave. Pelo motor do aparelho (`transform`
+ * e `opacity`). Na primeira vez, nada se move.
+ */
+export declare function useEntradaDeLado(chave: unknown, lado: number): {
+    opacity: Animated.Value;
+    transform: {
+        translateX: Animated.Interpolation<number>;
+    }[];
+};
 export type { StyleProp, TextStyle };

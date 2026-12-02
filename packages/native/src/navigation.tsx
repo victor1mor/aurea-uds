@@ -30,11 +30,11 @@
 // deste módulo — a de acessibilidade, logo abaixo.
 import * as React from "react";
 import {
-  Pressable, View, type ImageSourcePropType, type StyleProp, type ViewProps, type ViewStyle} from "react-native";
+  Animated, Easing, Pressable, View, type ImageSourcePropType, type StyleProp, type ViewProps, type ViewStyle} from "react-native";
 import {SafeAreaInsetsContext, initialWindowMetrics} from "react-native-safe-area-context";
 
 import {useAnotarBottomNav} from "./barranav.js";
-import {Avatar, Badge} from "./display.js";
+import {Avatar, Badge, coresDaCategoria, type AureaBadgeCategory} from "./display.js";
 import {canto, comOpacidade, criarFolha, estadoAcessivel, fioDoEscolhido, misturaOpaca, aroDoEstilo, fundoDaPele, marcaDoEstilo, peleDoAtual, preenchimento, type PeleDoAtual} from "./estilos.js";
 import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
 import {NaSuperficie} from "./superficie.js";
@@ -42,9 +42,12 @@ import {Icon, type AureaIcon} from "./icon.js";
 import {Card} from "./layout.js";
 import {FilaRolante, type AureaFilaJustify} from "./rolagem.js";
 import {IndicadorQueDesliza, useFilaQueDesliza} from "./deslize.js";
+import {driverNativo, useReduceMotion} from "./movimento.js";
+import {useAlturaQueSegue, useEntradaDeLado} from "./vida.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens, useDirecaoRtl} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
+import {breakpoints} from "@aurea-uds/tokens/native";
 
 // Sem `SafeAreaProvider` nem medida da abertura: nenhum recuo.
 const SEM_RECUO = {top: 0, right: 0, bottom: 0, left: 0} as const;
@@ -254,6 +257,16 @@ const folha = criarFolha((t: AureaTokens) => ({
   linhaTexto: {flex: 1, minWidth: 0},
   // AN-04: os sinais, com o vão de dentro do texto (`space1`), como o `.nav-list-indicators` da web.
   sinais: {flexDirection: "row", alignItems: "center", gap: t.size.space1},
+  // A LISTA GRANDE (`size="lg"`, o lote 136 — o `.nav-list-lg` da web): `space1` entre as linhas; a linha em cápsula com
+  // `space2` de recheio e `space4` entre o círculo e o nome, e no mínimo 56 (o círculo de `space10` + `space2` em cima e
+  // embaixo); o círculo de `space10` no `--fill-2` (ou no fundo da categoria do `tone`).
+  listaGrande: {gap: t.size.space1},
+  linhaGrande: {paddingHorizontal: t.size.space2, gap: t.size.space4, ...canto(t.size.radiusControl)},
+  linhaMioloGrande: {paddingVertical: t.size.space2, gap: t.size.space4, minHeight: t.size.space10 + 2 * t.size.space2},
+  circuloDaLinha: {
+    width: t.size.space10, height: t.size.space10, alignItems: "center", justifyContent: "center",
+    ...canto(t.size.radiusFull), backgroundColor: preenchimento(t, 2),
+  },
 
   // ── Tabs ───────────────────────────────────────────────────────────────────────────────────
   // ~~A cápsula é a MESMA do `SegmentedControl` [...] `gap:3px; padding:3px`~~ — 0.32.0 (ADR-0066):
@@ -355,6 +368,39 @@ const folha = criarFolha((t: AureaTokens) => ({
   linhaDeitada: {
     position: "absolute", top: BOLINHA / 2 - t.size.borderWidth, start: "50%", width: "100%", height: t.size.borderWidth * 2,
   },
+  // O CAMINHO QUE ESCOLHE (`variant="path"`, o lote 136 — a paridade com a web, o `.stepper-path`): colunas iguais, a bolinha
+  // de `controlHXl` no cartão com a sombra pequena, a escolhida invertida e maior (`controlHXl` + `space1` + `space05`, a
+  // altura de cada linha), 8 (`space2`) entre as linhas e 4 (`space1`) entre as colunas; UM trilho de `space2` no `--fill-2`,
+  // do meio da primeira coluna ao meio da última; as pontas são cápsulas de código que não se tocam.
+  caminho: {flexDirection: "row", flexWrap: "wrap", rowGap: t.size.space2},
+  trilhoDoCaminho: {
+    position: "absolute", top: (t.size.controlHXl + t.size.space1 + t.size.space05 - t.size.space2) / 2,
+    height: t.size.space2, ...canto(t.size.radiusFull), backgroundColor: preenchimento(t, 2),
+  },
+  celulaDoCaminho: {
+    height: t.size.controlHXl + t.size.space1 + t.size.space05, paddingHorizontal: t.size.space05,
+    alignItems: "center", justifyContent: "center",
+  },
+  toqueDoCaminho: {...canto(t.size.radiusFull)},
+  bolinhaDoCaminho: {
+    width: t.size.controlHXl, height: t.size.controlHXl, alignItems: "center", justifyContent: "center",
+    ...canto(t.size.radiusFull), backgroundColor: t.color.card, boxShadow: [...t.shadowLayers.shadowSm],
+  },
+  bolinhaDoCaminhoAtual: {
+    width: t.size.controlHXl + t.size.space1 + t.size.space05, height: t.size.controlHXl + t.size.space1 + t.size.space05,
+    backgroundColor: t.color.foreground,
+  },
+  pontaDoCaminho: {
+    height: t.size.controlHXl, minWidth: t.size.controlHXl, paddingHorizontal: t.size.space3,
+    alignItems: "center", justifyContent: "center", ...canto(t.size.radiusFull),
+  },
+  // A BARRA EM PARTES (`variant="bar"`, o `.stepper-bar` da web): o nome, a barra e a contagem a `space4`; as partes de
+  // `space3` no `--fill-2`, 6 (`space1` + `space05`) entre elas, a feita no `success400`.
+  barraDeEtapas: {flexDirection: "row", alignItems: "center", gap: t.size.space4},
+  partesDaBarra: {flex: 1, flexDirection: "row", gap: t.size.space1 + t.size.space05},
+  itemDaBarra: {flex: 1},
+  toqueDaBarra: {minHeight: t.size.targetMin, justifyContent: "center"},
+  parteDaBarra: {height: t.size.space3, ...canto(t.size.radiusFull), backgroundColor: preenchimento(t, 2)},
 }));
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -787,27 +833,43 @@ export interface AureaNavListItem {
   avatar?: {source?: ImageSourcePropType | string; fallback?: React.ReactNode};
   /** Os sinais ao lado do `value` (AN-04): pequenos e apagados, cada um com nome. */
   indicators?: AureaNavListIndicator[];
+  /** A cor de categoria do círculo do ícone, no `size="lg"` (as cores do `Badge`). O mesmo nome da web. */
+  tone?: AureaBadgeCategory;
+  /**
+   * A linha da tela em que se está (o lote 136, a paridade com a web): o fundo `--fill-2`, o estado escolhido para o leitor de
+   * tela, e o selo `currentLabel` no lugar da seta.
+   */
+  current?: boolean;
 }
 
 export interface NavListProps extends ViewProps {
   items: AureaNavListItem[];
   /** O glifo de "isto abre", à direita. Registre-o, ou passe `false`. */
   chevron?: AureaIcon | false;
+  /**
+   * `lg` (o lote 136, a paridade com a web — o menu do celular do site B): a linha em cápsula de 56 (o círculo de 40 + 8 em
+   * cima e embaixo), 16 entre o círculo e o nome, a letra 18 seminegrito; o ícone num círculo de 40 tingido pelo `tone`.
+   */
+  size?: "md" | "lg";
+  /** O texto do selo da linha atual (só aparece com `current` num item). */
+  currentLabel?: React.ReactNode;
 }
 
 /**
  * A lista de destinos DENTRO da página — a tela de ajustes, não a moldura do app.
  *
- * ⚠ **A distinção com o `BottomNav` decidiu o desenho, e a ficha da web a escreve:** aquele é
+ * ~~⚠ **A distinção com o `BottomNav` decidiu o desenho, e a ficha da web a escreve:** aquele é
  * *chrome de aplicativo* e marca a seção corrente; este é *conteúdo*, e **não tem item corrente**
  * — não há o que estar "atual" numa lista em que se entra e da qual se volta. Por isso aqui não
- * existe `current`, e não é lacuna.
+ * existe `current`, e não é lacuna.~~ → a web ganhou `current` e `currentLabel` no site B (01/11/2026, o menu do celular, onde
+ * a lista É a navegação), e o nativo os recebe com o mesmo nome (o lote 136, a regra da paridade de 24/11/2026).
  *
  * ⚠ **Linha indisponível continua ALCANÇÁVEL pelo leitor de tela** (`accessibilityState.disabled`,
  * não sumir da árvore): quem usa leitor precisa descobrir que ela existe.
  */
-export function NavList({items, chevron = "caret-right", style, ...rest}: NavListProps) {
+export function NavList({items, chevron = "caret-right", size = "md", currentLabel, style, ...rest}: NavListProps) {
   const t = useAureaTokens();
+  const grande = size === "lg";
   // Na escrita da direita para a esquerda a seta PADRÃO se espelha e aponta para onde se lê, como na referência do
   // celular (que também só espelha a dela: o desenho que o app passa em `chevron` fica como veio) — 13/11/2026.
   const espelhar = useDirecaoRtl() && chevron === "caret-right";
@@ -815,7 +877,7 @@ export function NavList({items, chevron = "caret-right", style, ...rest}: NavLis
   return (
     // `list` existe no `accessibilityRole` do RN e é o mesmo papel da web. Aqui ele atravessa
     // inteiro, ao contrário de `navigation` e `banner`.
-    <View accessibilityRole="list" style={[s.lista, style]} {...rest}>
+    <View accessibilityRole="list" style={[s.lista, grande && s.listaGrande, style]} {...rest}>
       {items.map((it) => {
         // 🔴 DUAS COISAS QUE O CONSUMIDOR MEDIU EM 17/09/2026, e as duas moram nesta linha.
         //
@@ -840,12 +902,16 @@ export function NavList({items, chevron = "caret-right", style, ...rest}: NavLis
           <>
             {it.avatar
               ? <Avatar source={it.avatar.source} fallback={it.avatar.fallback} />
-              : it.icon && <Icon name={it.icon} size="md" color={t.color.foreground} />}
+              : it.icon && (grande ? (
+                <View style={[s.circuloDaLinha, it.tone && {backgroundColor: coresDaCategoria(t)[it.tone][1]}]}>
+                  <Icon name={it.icon} size="md" color={it.tone ? coresDaCategoria(t)[it.tone][0] : t.color.foreground} />
+                </View>
+              ) : <Icon name={it.icon} size="md" color={t.color.foreground} />)}
             <View style={s.linhaTexto}>
               {/* 16 em peso médio, o título da linha da referência (era 400). A descrição continua
                   14 (o `xs` do telefone, ADR-0050). */}
               {typeof it.label === "string"
-                ? <Text size="sm" weight={500} numberOfLines={1}>{it.label}</Text> : it.label}
+                ? <Text size={grande ? "lg" : "sm"} weight={grande ? 600 : 500} numberOfLines={1}>{it.label}</Text> : it.label}
               {it.description != null && (typeof it.description === "string"
                 ? <Text size="xs" tone="muted" numberOfLines={1}>{it.description}</Text>
                 : it.description)}
@@ -863,20 +929,23 @@ export function NavList({items, chevron = "caret-right", style, ...rest}: NavLis
             )}
             {valorEhTexto && <Text size="sm" tone="muted">{it.value}</Text>}
             {/* ⚠ A seta só aparece com ação. Seta em linha que não abre nada é promessa falsa. */}
-            {temAcao && chevron && (espelhar
+            {it.current && currentLabel != null
+              ? <Badge tone="primary" emphasis="solid">{currentLabel}</Badge>
+              : temAcao && chevron && (espelhar
               ? <View style={{transform: [{scaleX: -1}]}}><Icon name={chevron} size="sm" color={t.color.mutedForeground} /></View>
               : <Icon name={chevron} size="sm" color={t.color.mutedForeground} />)}
           </>
         );
         return (
-          <View key={it.id} role="listitem" style={[s.linha, it.disabled && {opacity: t.size.opacityDisabled}]}>
+          <View key={it.id} role="listitem" style={[s.linha, grande && s.linhaGrande, it.current && {backgroundColor: preenchimento(t, 2)},
+            it.disabled && {opacity: t.size.opacityDisabled}]}>
             {temAcao ? (
               <Pressable
                 onPress={it.onPress}
                 disabled={it.disabled}
                 accessibilityRole="link"
-                {...estadoAcessivel({disabled: !!it.disabled})}
-                style={s.linhaMiolo}>
+                {...estadoAcessivel({disabled: !!it.disabled, selected: it.current || undefined}, "link")}
+                style={[s.linhaMiolo, grande && s.linhaMioloGrande]}>
                 {miolo}
               </Pressable>
             ) : (
@@ -884,8 +953,8 @@ export function NavList({items, chevron = "caret-right", style, ...rest}: NavLis
               // como UMA leitura — sem ele, ícone, rótulo e descrição virariam três paradas.
               <View
                 accessible
-                {...estadoAcessivel({disabled: !!it.disabled})}
-                style={s.linhaMiolo}>
+                {...estadoAcessivel({disabled: !!it.disabled, selected: it.current || undefined}, "link")}
+                style={[s.linhaMiolo, grande && s.linhaMioloGrande]}>
                 {miolo}
               </View>
             )}
@@ -915,14 +984,81 @@ export interface AureaStepItem {
   disabled?: boolean;
 }
 
+/** Os jeitos do `Stepper`, com os nomes da web: o de sempre, o caminho que escolhe (`path`) e a barra em partes (`bar`). */
+export type AureaStepperVariant = "default" | "path" | "bar";
+
 export interface StepperProps extends ViewProps {
   items: AureaStepItem[];
   label?: string;
-  /** `"vertical"`: um passo embaixo do outro, para a coluna estreita (PV-08). O padrão, `"horizontal"`, não muda. */
+  /**
+   * O jeito (o lote 136 — a paridade com a web, o site B): `default`, o de sempre; `path`, o caminho que escolhe (a bolinha
+   * de `controlHXl` no cartão, com a sombra pequena e o número na fonte de código; a escolhida invertida e maior; um trilho de
+   * `space2` de ponta a ponta; estreito — até o `breakpointXs` —, 4 por linha e sem trilho); `bar`, a barra em partes (cada
+   * etapa uma parte de `space3`, a feita no verde). Nos dois, o nome da etapa fica para o leitor de tela.
+   */
+  variant?: AureaStepperVariant;
+  /** `"vertical"`: um passo embaixo do outro, para a coluna estreita (PV-08). O padrão, `"horizontal"`, não muda. Só no `default`. */
   orientation?: "horizontal" | "vertical";
+  /** No `path`, a ponta do começo, que não se toca (no amarelo); no `bar`, o nome antes da barra. */
+  startContent?: React.ReactNode;
+  /** No `path`, a ponta do fim, que não se toca; no `bar`, a contagem depois da barra (anunciada quando muda). */
+  endContent?: React.ReactNode;
   /** Glifos de `done` e `error`. Registre-os, ou o passo mostra o número. */
   doneIcon?: AureaIcon | false;
   errorIcon?: AureaIcon | false;
+}
+
+// AS ETAPAS COM VIDA (o lote 136, o 1.0-G — o par da web): quando uma etapa acende (vira a atual ou a feita), a linha que chega a
+// ela ENCHE no sentido da leitura (de cima para baixo, em pé), com a mola suave; se várias acendem de uma vez, uma depois da
+// outra (`durationFast` entre elas); a bolinha da etapa atual cresce de 0,8 com a mola firme; e o visto da etapa feita se
+// DESENHA (a janela que abre, no tempo de quem abre, como o do botão). Na primeira vez, nada se move; com menos movimento,
+// nada se move. A linha e a bolinha andam pelo motor do aparelho (`transform`); o visto, pela largura da janela.
+type VidaDaEtapa = {linha: Animated.Value; bolinha: Animated.Value; visto: Animated.Value};
+const acesa = (st: AureaStepState | undefined) => st === "done" || st === "active";
+function useEtapasVivas(estados: AureaStepState[]): VidaDaEtapa[] {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const vidas = React.useRef<VidaDaEtapa[]>([]);
+  while (vidas.current.length < estados.length) {
+    vidas.current.push({linha: new Animated.Value(1), bolinha: new Animated.Value(1), visto: new Animated.Value(1)});
+  }
+  const antes = React.useRef<AureaStepState[] | null>(null);
+  const chave = estados.join(",");
+  React.useLayoutEffect(() => {
+    const velhos = antes.current; antes.current = estados;
+    if (!velhos || reduzir !== false) return;
+    const anims: Animated.CompositeAnimation[] = [];
+    let k = 0;
+    estados.forEach((st, n) => {
+      const era = velhos[n];
+      if (era === st) return;
+      const acendeu = acesa(st) && !acesa(era);
+      const espera = Animated.delay(acendeu ? (k++) * t.size.durationFast : 0);
+      const v = vidas.current[n];
+      if (acendeu && n > 0) {
+        const linha = vidas.current[n - 1].linha;
+        linha.setValue(0);
+        anims.push(Animated.sequence([espera, Animated.spring(linha, {toValue: 1, ...t.spring.springSmooth, useNativeDriver: driverNativo()})]));
+      }
+      if (st === "active") {
+        v.bolinha.setValue(0.8);
+        anims.push(Animated.sequence([espera, Animated.spring(v.bolinha, {toValue: 1, ...t.spring.springFirm, useNativeDriver: driverNativo()})]));
+      }
+      if (st === "done") {
+        v.visto.setValue(0);
+        anims.push(Animated.sequence([espera, Animated.timing(v.visto, {toValue: 1, duration: t.size.durationSlow * 1.4,
+          easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: false})]));
+      }
+    });
+    if (!anims.length) return;
+    const a = Animated.parallel(anims);
+    a.start();
+    return () => {
+      a.stop();
+      for (const v of vidas.current) { v.linha.setValue(1); v.bolinha.setValue(1); v.visto.setValue(1); }
+    };
+  }, [chave]);
+  return vidas.current;
 }
 
 /**
@@ -931,13 +1067,112 @@ export interface StepperProps extends ViewProps {
  * ⚠ **`aria-current="step"` não tem par no RN.** A web marca o passo ativo com ele; aqui o mais
  * próximo é `accessibilityState={{selected}}`, que é o que os leitores anunciam. Não é o mesmo
  * vocabulário — é o vocabulário que existe, e dizer isso é melhor que fingir paridade.
+ *
+ * ⚠ **Sem `href` nas etapas, como o `LinkButton`:** não há navegação por documento no aparelho; quem leva a outro lugar é o
+ * `onPress`, do app.
  */
 export function Stepper({
-  items, label, orientation = "horizontal", doneIcon = "check", errorIcon = "x-circle", style, ...rest
+  items, label, variant = "default", orientation = "horizontal", startContent, endContent,
+  doneIcon = "check", errorIcon = "x-circle", style, ...rest
 }: StepperProps) {
   const t = useAureaTokens();
   const s = folha(t);
   const strings = useAureaStrings();
+  const rtl = useDirecaoRtl();
+  const vidas = useEtapasVivas(items.map((it) => it.state ?? "default"));
+  const [largura, setLargura] = React.useState(0);
+  if (variant === "path") {
+    const comPontas = (startContent != null ? 1 : 0) + (endContent != null ? 1 : 0);
+    const colunas = items.length + comPontas;
+    // O `@container (width <= 30rem)` da web: 30rem = 480 = o `breakpointXs` (os pontos de quebra moram fora do `t.size`).
+    const estreito = largura > 0 && largura <= breakpoints.breakpointXs;
+    const celula: ViewStyle = {width: `${100 / (estreito ? Math.min(4, colunas) : colunas)}%`};
+    const ponta = (conteudo: React.ReactNode, comeco: boolean) => (
+      <View role="listitem" style={[s.celulaDoCaminho, celula]}>
+        <View style={[s.pontaDoCaminho, {backgroundColor: comeco ? t.color.primary : misturaOpaca(t.color.foreground, t.color.background, 0.2)}]}>
+          {typeof conteudo === "string" || typeof conteudo === "number"
+            ? <Text size="xs" font="code" style={{color: comeco ? t.color.primaryForeground : t.color.foreground}}>{conteudo}</Text>
+            : conteudo}
+        </View>
+      </View>
+    );
+    return (
+      <View accessibilityRole="list" accessibilityLabel={label ?? strings.stepperLabel}
+            onLayout={(e) => setLargura(e.nativeEvent.layout.width)} style={[s.caminho, style]} {...rest}>
+        {!estreito && colunas > 1 && (
+          <View pointerEvents="none" style={[s.trilhoDoCaminho, {start: `${50 / colunas}%`, end: `${50 / colunas}%`}]} />
+        )}
+        {startContent != null && ponta(startContent, true)}
+        {items.map((it, n) => {
+          const st = it.state ?? "default";
+          const atual = st === "active";
+          const marca = st === "error" && errorIcon
+            ? <Icon name={errorIcon} size="sm" color={t.color.danger400 ?? t.color.destructive} />
+            : <Text size="sm" font="code" weight={600} style={{color: atual ? t.color.background : t.color.foreground}}>{n + 1}</Text>;
+          const bolinha = (
+            <Animated.View style={[s.bolinhaDoCaminho, atual && s.bolinhaDoCaminhoAtual, {transform: [{scale: vidas[n].bolinha}]}]}>
+              {marca}
+            </Animated.View>
+          );
+          const nome = typeof it.label === "string" ? it.label : undefined;
+          const apagada = it.disabled ? {opacity: t.size.opacityDisabled} : null;
+          return it.onPress ? (
+            <View key={n} role="listitem" style={[s.celulaDoCaminho, celula, apagada]}>
+              <Pressable onPress={it.disabled ? undefined : it.onPress} disabled={it.disabled} accessibilityRole="button"
+                accessibilityLabel={nome} {...estadoAcessivel({selected: atual, disabled: it.disabled || undefined}, "step")}
+                style={s.toqueDoCaminho}>
+                {bolinha}
+              </Pressable>
+            </View>
+          ) : (
+            <View key={n} role="listitem" accessible accessibilityLabel={nome} {...estadoAcessivel({selected: atual}, "step")}
+                  style={[s.celulaDoCaminho, celula, apagada]}>
+              {bolinha}
+            </View>
+          );
+        })}
+        {endContent != null && ponta(endContent, false)}
+      </View>
+    );
+  }
+  if (variant === "bar") {
+    return (
+      <View style={[s.barraDeEtapas, style]} {...rest}>
+        {startContent != null && (typeof startContent === "string"
+          ? <Text size="sm" weight={600} numberOfLines={1}>{startContent}</Text> : startContent)}
+        <View accessibilityRole="list" accessibilityLabel={label ?? strings.stepperLabel} style={s.partesDaBarra}>
+          {items.map((it, n) => {
+            const st = it.state ?? "default";
+            const parte = <View style={[s.parteDaBarra, st === "done" && {backgroundColor: t.color.success400}]} />;
+            const nome = typeof it.label === "string" ? it.label : undefined;
+            // O alvo do toque tem 44 de altura (`targetMin`), com a parte de `space3` no meio — o recheio fica DENTRO do que se
+            // toca, sem `hitSlop` (que o leitor de tela do Android não enxerga), como as abas do lote 121.
+            return (
+              <View key={n} role="listitem" style={[s.itemDaBarra, it.disabled && {opacity: t.size.opacityDisabled}]}>
+                {it.onPress ? (
+                  <Pressable onPress={it.disabled ? undefined : it.onPress} disabled={it.disabled} accessibilityRole="button"
+                    accessibilityLabel={nome} {...estadoAcessivel({selected: st === "active", disabled: it.disabled || undefined}, "step")}
+                    style={s.toqueDaBarra}>
+                    {parte}
+                  </Pressable>
+                ) : (
+                  <View accessible accessibilityLabel={nome} {...estadoAcessivel({selected: st === "active"}, "step")} style={s.toqueDaBarra}>
+                    {parte}
+                  </View>
+                )}
+              </View>
+            );
+          })}
+        </View>
+        {endContent != null && (
+          <View accessibilityLiveRegion="polite">
+            {typeof endContent === "string" || typeof endContent === "number"
+              ? <Text size="xs" font="code" weight={600} numberOfLines={1}>{endContent}</Text> : endContent}
+          </View>
+        )}
+      </View>
+    );
+  }
   const emPe = orientation === "vertical";
   return (
     <View accessibilityRole="list" accessibilityLabel={label ?? strings.stepperLabel}
@@ -951,24 +1186,38 @@ export function Stepper({
         const ultimo = n === items.length - 1;
         // a linha que desce até o próximo: amarela quando o próximo já foi feito ou é o atual, como a deitada da web
         const proximo = items[n + 1]?.state;
+        // O lote 136: a linha que sai deste passo é a que CHEGA ao próximo — ela enche quando o próximo acende.
+        const encher = (eixo: "x" | "y"): ViewStyle => ({
+          transformOrigin: eixo === "y" ? "top" : rtl ? "right" : "left",
+          transform: [eixo === "y" ? {scaleY: vidas[n].linha} : {scaleX: vidas[n].linha}],
+        } as unknown as ViewStyle);
         const linha = emPe && !ultimo ? (
-          <View pointerEvents="none" style={[s.linhaEmPe, {
+          <Animated.View pointerEvents="none" style={[s.linhaEmPe, {
             backgroundColor: proximo === "done" || proximo === "active" ? t.color.primary : t.color.border,
-          }]}/>
+          }, encher("y")]}/>
         ) : null;
         const alinhar = emPe ? "auto" : "center";  // em pé, o nome segue a direção da escrita
+        const visto = (glifo: AureaIcon) => (
+          <Animated.View style={{width: vidas[n].visto.interpolate({inputRange: [0, 1], outputRange: [0, t.size.iconSm]}),
+            overflow: "hidden", alignItems: rtl ? "flex-end" : "flex-start"}}>
+            <Icon name={glifo} size="sm" color={cor} />
+          </Animated.View>
+        );
         const bolinha = (
-            <View style={[
+            <Animated.View style={[
               s.bolinha, emPe && s.bolinhaEmPe,
               st === "error" && {borderColor: "transparent", backgroundColor: t.color.dangerBg},
-              st === "active" && {borderColor: "transparent", backgroundColor: comOpacidade(t.color.primary, 0.14)},
+              // OPACA (o lote 136; o Victor achou na bancada a linha aparecendo embaixo do "2"): a mesma cor do amarelo a 14%
+              // sobre a página, sem deixar ver a linha que passa por trás (a regra do `misturaOpaca`).
+              st === "active" && {borderColor: "transparent", backgroundColor: misturaOpaca(t.color.primary, t.color.background, 0.14)},
+              {transform: [{scale: vidas[n].bolinha}]},
             ]}>
               {st === "done" && doneIcon
-                ? <Icon name={doneIcon} size="sm" color={cor} />
+                ? visto(doneIcon)
                 : st === "error" && errorIcon
                   ? <Icon name={errorIcon} size="sm" color={cor} />
                   : <Text size="sm" weight={600} style={{color: cor}}>{n + 1}</Text>}
-            </View>
+            </Animated.View>
         );
         const nome = typeof it.label === "string"
           ? <Text size="sm" weight={600} align={alinhar} style={{color: cor}}>{it.label}</Text>
@@ -996,9 +1245,9 @@ export function Stepper({
         // A linha deitada sai deste passo para o próximo: amarela quando o próximo já foi feito ou é o atual, como a da web; e
         // apagada quando o próximo está desativado (na web ela é do passo desativado e se apaga com ele).
         const linhaDeitada = !emPe && !ultimo ? (
-          <View pointerEvents="none" style={[s.linhaDeitada, {
+          <Animated.View pointerEvents="none" style={[s.linhaDeitada, {
             backgroundColor: proximo === "done" || proximo === "active" ? t.color.primary : t.color.border,
-          }, items[n + 1]?.disabled ? {opacity: t.size.opacityDisabled} : null]}/>
+          }, items[n + 1]?.disabled ? {opacity: t.size.opacityDisabled} : null, encher("x")]}/>
         ) : null;
         const apagada = it.disabled ? {opacity: t.size.opacityDisabled} : null;
         // O item da lista é o passo; o tocável fica DENTRO dele (o papel de item não pode ir no botão). Na web, o passo
@@ -1111,6 +1360,19 @@ export function Tabs({
   const s = folha(t);
   const strings = useAureaStrings();
   const aberta = tabs.find((it) => it.id === value);
+  // O PAINEL COM VIDA (o lote 136, o 1.0-G): o painel novo entra `space2` do lado da aba escolhida (a da direita vem da
+  // direita; na escrita da direita para a esquerda, ao contrário) e a altura anda da do painel de antes à do novo, com a mola
+  // suave — como na web. Em repouso, a caixa é a do conteúdo; com menos movimento, a troca é de uma vez.
+  const rtl = useDirecaoRtl();
+  const indice = tabs.findIndex((it) => it.id === value);
+  const indiceAntes = React.useRef(indice);
+  const lado = React.useRef(0);
+  if (indiceAntes.current !== indice) {
+    lado.current = indiceAntes.current < 0 || indice < 0 ? 0 : (indice > indiceAntes.current ? 1 : -1) * (rtl ? -1 : 1);
+    indiceAntes.current = indice;
+  }
+  const entrada = useEntradaDeLado(value, lado.current);
+  const altura = useAlturaQueSegue(value);
   const secundaria = variant === "secondary";
   const comFio = secundaria;
   // S-04 (05/11/2026): a aba escolhida DESLIZA (`deslize.tsx`) — a cápsula amarela, e na secundária o fio de baixo.
@@ -1202,19 +1464,23 @@ export function Tabs({
       {/* C9 (06/10/2026): o app mediu o conteúdo 21 pontos para dentro (o recheio de 20 do
           cartão + a borda de 1), e o `variant="secondary"` não mudava isso — o painel era cartão
           nas DUAS variantes. Com `panel="plain"` ele é só o espaço de cima, sem caixa. */}
-      {aberta && panel === "plain" ? (
-        <View
-          accessibilityLabel={typeof aberta.label === "string" ? aberta.label : undefined}
-          style={s.painel}>
-          {aberta.content}
+      {/* O lote 136: a caixa de fora segura a altura durante a troca; a de dentro nasce de novo com a aba (`key`), entra de
+          lado e diz a altura nova. Nenhuma das duas tem papel nem nome: o leitor de tela passa por elas. */}
+      {aberta ? (
+        <View style={altura.estilo}>
+          <Animated.View key={aberta.id} onLayout={altura.aoMedir} style={entrada}>
+            {panel === "plain" ? (
+              <View accessibilityLabel={typeof aberta.label === "string" ? aberta.label : undefined} style={s.painel}>
+                {aberta.content}
+              </View>
+            ) : (
+              <Card variant="inset" accessibilityLabel={typeof aberta.label === "string" ? aberta.label : undefined}
+                style={s.painel}>
+                {aberta.content}
+              </Card>
+            )}
+          </Animated.View>
         </View>
-      ) : aberta ? (
-        <Card
-          variant="inset"
-          accessibilityLabel={typeof aberta.label === "string" ? aberta.label : undefined}
-          style={s.painel}>
-          {aberta.content}
-        </Card>
       ) : null}
     </View>
   );

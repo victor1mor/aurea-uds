@@ -17,6 +17,7 @@ import { Icon } from "./system.js";
 import { Button, IconButton } from "./actions.js";
 import { Badge, Spinner } from "./feedback.js";
 import { SearchField } from "./inputs.js";
+import { useAlturaComMola, entrarDeLado, entrarDoBorrao, molaDoToken, tempoDaFolha, podeAnimar } from "./vida-client.js";
 // `overlays` PASSOU A VIR ANTES de `navigation` no DAG (18/08/2026, MAP.md §DAG). Ele só
 // importa `internal`, `system` e `actions` — todos anteriores —, então não há ciclo: o que
 // mudou foi a ORDEM documentada, que colocava overlays no "resto" sem motivo medido.
@@ -26,10 +27,54 @@ import { Avatar } from "./identity-client.js";
 // (o `path` e o `bar` têm o desenho deles); o padrão, `"horizontal"`, não muda.
 // `doneIcon` e `errorIcon` (o lote 130, 01/12/2026 — a paridade com o nativo): o desenho da etapa feita e da etapa com erro —
 // um nome do sprite, o desenho do app, ou `false` para ficar o número. Os padrões são os de sempre (`check` e `x-circle`).
+// AS ETAPAS COM VIDA (o lote 136, o 1.0-G): quando uma etapa acende (vira a atual ou a feita), a linha que chega a ela ENCHE no
+// sentido da leitura (de cima para baixo, em pé), com a mola suave; se várias acendem de uma vez, uma depois da outra; a
+// bolinha da etapa atual cresce de 0,8 com a mola firme (o anel cresce com ela); e o visto da etapa feita se DESENHA (o recorte
+// que abre, o mesmo do botão). Na primeira vez, nada se move; com menos movimento, nada se move; o HTML parado é o de antes.
+const acesa = (st) => st === "done" || st === "active";
+function useEtapasVivas(lista, estados, emPe, linhas, rtl) {
+    const antes = useRef(null);
+    const chave = estados.join(",");
+    React.useLayoutEffect(() => {
+        const velhos = antes.current;
+        antes.current = estados;
+        const raiz = lista.current;
+        if (!velhos || !raiz || !podeAnimar(raiz))
+            return;
+        const encher = molaDoToken(raiz, "smooth"), firme = molaDoToken(raiz, "firm"), desenha = tempoDaFolha(raiz, "slow", "emphasized"), vez = tempoDaFolha(raiz, "fast", "standard");
+        if (!encher || !firme || !desenha || !vez)
+            return;
+        const passos = [...raiz.querySelectorAll(":scope > .step")];
+        const origem = emPe ? "top" : rtl ? "right" : "left";
+        let k = 0;
+        estados.forEach((st, n) => {
+            const era = velhos[n];
+            if (era === st)
+                return;
+            const el = passos[n];
+            if (!el)
+                return;
+            const atraso = acesa(st) && !acesa(era) ? (k++) * vez.duration : 0;
+            if (linhas && acesa(st) && !acesa(era) && n > 0) {
+                const dono = emPe ? passos[n - 1] : el;
+                dono?.animate([{ transform: emPe ? "scaleY(0)" : "scaleX(0)", transformOrigin: origem }, { transform: "none", transformOrigin: origem }], { ...encher, delay: atraso, fill: "backwards", pseudoElement: emPe ? "::after" : "::before" });
+            }
+            const bolinha = el.querySelector(".step-dot");
+            if (st === "active" && bolinha)
+                bolinha.animate([{ transform: "scale(.8)" }, { transform: "none" }], { ...firme, delay: atraso, fill: "backwards" });
+            const visto = st === "done" ? bolinha?.querySelector(".icon") : null;
+            if (visto)
+                visto.animate([{ clipPath: rtl ? "inset(0 0 0 100%)" : "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], { ...desenha, duration: desenha.duration * 1.4, delay: atraso, fill: "backwards" });
+        });
+    }, [chave]);
+}
 export function Stepper({ items, label, variant = "default", orientation = "horizontal", startContent, endContent, doneIcon, errorIcon, className }) {
     const s = useAureaStrings();
     const comPontas = variant === "path";
-    const lista = _jsxs("div", { role: "list", "aria-label": label ?? s.stepperLabel, className: cx("stepper", variant === "default" && orientation === "vertical" && "stepper-vertical", variant === "default" && className), style: comPontas ? { "--stepper-cols": items.length + (startContent != null ? 1 : 0) + (endContent != null ? 1 : 0) } : undefined, children: [comPontas && startContent != null && _jsx("div", { role: "listitem", className: "step-end step-end-start", children: startContent }), items.map((it, n) => {
+    const raizDaLista = useRef(null);
+    const emPe = variant === "default" && orientation === "vertical";
+    useEtapasVivas(raizDaLista, items.map(it => it.state ?? "default"), emPe, variant === "default", useDirection() === "rtl");
+    const lista = _jsxs("div", { ref: raizDaLista, role: "list", "aria-label": label ?? s.stepperLabel, className: cx("stepper", variant === "default" && orientation === "vertical" && "stepper-vertical", variant === "default" && className), style: comPontas ? { "--stepper-cols": items.length + (startContent != null ? 1 : 0) + (endContent != null ? 1 : 0) } : undefined, children: [comPontas && startContent != null && _jsx("div", { role: "listitem", className: "step-end step-end-start", children: startContent }), items.map((it, n) => {
                 const st = it.state ?? "default";
                 const marca = st === "done" && variant !== "path" && doneIcon !== false ? _jsx(Icon, { name: doneIcon ?? "check" }) : st === "error" && errorIcon !== false ? _jsx(Icon, { name: errorIcon ?? "x-circle" }) : n + 1;
                 const miolo = variant === "bar" ? _jsx("span", { className: "sr-only", children: it.label }) : _jsxs(_Fragment, { children: [_jsx("span", { className: "step-dot", children: marca }), _jsx("strong", { children: it.label }), it.optional && _jsx("small", { className: "step-optional", children: it.optional })] });
@@ -46,8 +91,77 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
 // Na escrita da direita para a esquerda a seta aponta para a esquerda, para onde se lê (como a referência, que gira o
 // separador 180°): o ícone sai pela direção do provedor, como no grupo que dobra da `Sidebar` — e não por `:dir()`,
 // que o empacotador do app reescreve (13/11/2026).
-export function Breadcrumb({ items, label }) { const s = useAureaStrings(); const rtl = useDirection() === "rtl"; return _jsx("nav", { className: "breadcrumb", "aria-label": label ?? s.breadcrumbLabel, children: items.map((i, n) => _jsxs(React.Fragment, { children: [n > 0 && _jsx(Icon, { name: rtl ? "caret-left" : "caret-right", size: "sm" }), " ", i.render ? fundirRender(i.render, { children: i.label }, "a") : i.href ? _jsx("a", { href: i.href, children: i.label }) : _jsx("strong", { "aria-current": "page", children: i.label })] }, n)) }); }
-export function Tabs({ tabs, value, onChange, label, orientation, activateOnFocus = true, loopFocus, panel = "card", variant = "primary", justify = "start" }) { const s = useAureaStrings(); const ancora = useRef(null); const resolvida = useResponsiveValue(orientation, "horizontal", ancora); const lista = useRef(null); useDeslize(lista, ".tab[data-active]", value); return _jsxs(BaseTabs.Root, { ref: ancora, value: value, onValueChange: v => onChange(String(v)), orientation: resolvida, className: "tabs-root", children: [_jsx(BaseTabs.List, { ref: lista, className: cx("tabs", variant === "secondary" && "tabs-secondary", variant !== "secondary" && resolvida !== "vertical" && justify !== "start" && `tabs-justify-${justify}`), "aria-label": label ?? s.tabsLabel, activateOnFocus: activateOnFocus, loopFocus: loopFocus, children: tabs.map(t => _jsx(BaseTabs.Tab, { value: t.id, className: "tab", disabled: t.disabled, children: t.label }, t.id)) }), tabs.map(t => _jsx(BaseTabs.Panel, { value: t.id, className: panel === "plain" ? "tabs-panel" : "card card-inset", tabIndex: 0, children: t.content }, t.id))] }); }
+// A MIGALHA NOVA ENTRA (o lote 136, o 1.0-G): quando a trilha muda (o app andou para outra página), cada migalha que não estava
+// ali — e a seta antes dela — entra 8 do lado de onde se vem, saindo do borrão, com a mola suave. As que ficaram não se
+// mexem; na primeira vez que a trilha aparece, nada se move. A migalha se reconhece pelo texto e pelo endereço, na posição.
+const assinaturaDaMigalha = (i) => `${typeof i.label === "string" || typeof i.label === "number" ? i.label : "·"}|${i.href ?? ""}`;
+function useMigalhasNovas(nav, items, rtl) {
+    const antes = useRef(null);
+    const agora = items.map(assinaturaDaMigalha);
+    const chave = agora.join("\u0000");
+    React.useLayoutEffect(() => {
+        const velhas = antes.current;
+        antes.current = agora;
+        const el = nav.current;
+        if (!velhas || !el)
+            return;
+        // os filhos do <nav>: a migalha 0, e depois, para cada uma, a seta e a migalha (o espaço entre elas é texto)
+        const filhos = [...el.children];
+        for (let n = 0; n < agora.length; n++) {
+            if (velhas[n] === agora[n])
+                continue;
+            const alvos = n === 0 ? [filhos[0]] : [filhos[2 * n - 1], filhos[2 * n]];
+            for (const a of alvos)
+                entrarDoBorrao(a, rtl ? 1 : -1);
+        }
+    }, [chave]);
+}
+export function Breadcrumb({ items, label }) { const s = useAureaStrings(); const rtl = useDirection() === "rtl"; const nav = useRef(null); useMigalhasNovas(nav, items, rtl); return _jsx("nav", { ref: nav, className: "breadcrumb", "aria-label": label ?? s.breadcrumbLabel, children: items.map((i, n) => _jsxs(React.Fragment, { children: [n > 0 && _jsx(Icon, { name: rtl ? "caret-left" : "caret-right", size: "sm" }), " ", i.render ? fundirRender(i.render, { children: i.label }, "a") : i.href ? _jsx("a", { href: i.href, children: i.label }) : _jsx("strong", { "aria-current": "page", children: i.label })] }, n)) }); }
+// O painel da aba escolhida: o que ela controla (`aria-controls`). No primeiro quadro da troca, o velho ainda está na tela.
+function painelAberto(raiz) {
+    const id = raiz.querySelector(':scope > [role=tablist] [role=tab][aria-selected="true"]')?.getAttribute("aria-controls");
+    const porId = id ? raiz.ownerDocument.getElementById(id) : null;
+    if (porId && porId.parentElement === raiz)
+        return porId;
+    const visiveis = raiz.querySelectorAll(":scope > [role=tabpanel]:not([hidden])");
+    return visiveis[visiveis.length - 1] ?? null;
+}
+export function Tabs({ tabs, value, onChange, label, orientation, activateOnFocus = true, loopFocus, panel = "card", variant = "primary", justify = "start" }) {
+    const s = useAureaStrings();
+    const ancora = useRef(null);
+    const resolvida = useResponsiveValue(orientation, "horizontal", ancora);
+    const lista = useRef(null);
+    useDeslize(lista, ".tab[data-active]", value);
+    // O PAINEL QUE CHEGA E A ALTURA QUE ACOMPANHA (o lote 136, o 1.0-G): o painel novo entra 8 do lado da aba escolhida (de
+    // baixo ou de cima, em pé; virado na escrita da direita para a esquerda) e a altura vai da do painel de antes à do novo,
+    // com a mola suave. Em repouso, o HTML é o de sempre; com menos movimento, a troca é de uma vez.
+    const rtl = useDirection() === "rtl";
+    useAlturaComMola(ancora, value, true, (raiz) => {
+        // No primeiro quadro, o motor ainda mostra o painel velho junto do novo: a altura nova é a de agora menos ele (com o vão).
+        const aberto = painelAberto(raiz), vao = parseFloat(getComputedStyle(raiz).rowGap) || 0;
+        return [...raiz.querySelectorAll(":scope > [role=tabpanel]:not([hidden])")].filter(p => p !== aberto)
+            .reduce((h, p) => { const e = getComputedStyle(p); return h - p.getBoundingClientRect().height - vao - (parseFloat(e.marginBlockStart) || 0) - (parseFloat(e.marginBlockEnd) || 0); }, raiz.getBoundingClientRect().height);
+    });
+    const abaAntes = useRef(value);
+    React.useLayoutEffect(() => {
+        const de = abaAntes.current;
+        abaAntes.current = value;
+        if (de === value)
+            return;
+        const i0 = tabs.findIndex(t => t.id === de), i1 = tabs.findIndex(t => t.id === value);
+        if (i0 < 0 || i1 < 0)
+            return;
+        const painel = ancora.current ? painelAberto(ancora.current) : null;
+        if (!painel)
+            return;
+        const lado = i1 > i0 ? 1 : -1;
+        if (resolvida === "vertical")
+            entrarDeLado(painel, 0, lado);
+        else
+            entrarDeLado(painel, rtl ? -lado : lado, 0);
+    }, [value]);
+    return _jsxs(BaseTabs.Root, { ref: ancora, value: value, onValueChange: v => onChange(String(v)), orientation: resolvida, className: "tabs-root", children: [_jsx(BaseTabs.List, { ref: lista, className: cx("tabs", variant === "secondary" && "tabs-secondary", variant !== "secondary" && resolvida !== "vertical" && justify !== "start" && `tabs-justify-${justify}`), "aria-label": label ?? s.tabsLabel, activateOnFocus: activateOnFocus, loopFocus: loopFocus, children: tabs.map(t => _jsx(BaseTabs.Tab, { value: t.id, className: "tab", disabled: t.disabled, children: t.label }, t.id)) }), tabs.map(t => _jsx(BaseTabs.Panel, { value: t.id, className: panel === "plain" ? "tabs-panel" : "card card-inset", tabIndex: 0, children: t.content }, t.id))] });
+}
 function paginasVisiveis(page, total, siblings) {
     if (total <= 5 + siblings * 2)
         return Array.from({ length: total }, (_, i) => i + 1);
@@ -55,8 +169,15 @@ function paginasVisiveis(page, total, siblings) {
     const meio = Array.from({ length: fim - ini + 1 }, (_, i) => ini + i);
     return [1, ...(ini > 2 ? ["..."] : []), ...meio, ...(fim < total - 1 ? ["..."] : []), total];
 }
+// A MARCA QUE ANDA (o lote 136, o 1.0-G): a página atual não troca de lugar de uma vez — a marca dela (o "clarinho") anda até a
+// nova com a mola firme, pelo mesmo `useDeslize` das abas e do segmento, sem mudar nada nele. No alto contraste do Windows
+// nada desliza (a peça de passagem copiaria a cor do sistema e a atual sumiria durante a troca), como no grupo de botões.
+const coresForcadas = () => typeof matchMedia === "function" && matchMedia("(forced-colors: active)").matches;
+const SEM_RAIZ = { current: null };
 export function Pagination({ page, total, onPageChange, variant = "numbers", summary, href, siblings = 1, label, className }) {
     const s = useAureaStrings();
+    const numeros = useRef(null);
+    useDeslize(coresForcadas() ? SEM_RAIZ : numeros, ".pagination-link.active", page);
     if (variant === "compact")
         return _jsxs("nav", { className: cx("pagination", className), "aria-label": label ?? s.paginationLabel, children: [_jsx(Button, { variant: "ghost", size: "sm", disabled: page <= 1, onClick: () => onPageChange?.(page - 1), children: s.previous }), _jsxs(Badge, { variant: "primary", children: [page, " / ", total] }), _jsx(Button, { variant: "ghost", size: "sm", disabled: page >= total, onClick: () => onPageChange?.(page + 1), children: s.next })] });
     // Um item: link (com `href`) ou botão. Desligado (a primeira página no "anterior"), sem endereço.
@@ -77,7 +198,7 @@ export function Pagination({ page, total, onPageChange, variant = "numbers", sum
     const rtl = useDirection() === "rtl";
     const anterior = item(page - 1, _jsxs(_Fragment, { children: [_jsx(Icon, { name: rtl ? "caret-right" : "caret-left", className: "pagination-nav-icon" }), _jsx("span", { children: s.previous })] }), { nav: "prev" });
     const proxima = item(page + 1, _jsxs(_Fragment, { children: [_jsx("span", { children: s.next }), _jsx(Icon, { name: rtl ? "caret-left" : "caret-right", className: "pagination-nav-icon" })] }), { nav: "next" });
-    return _jsxs("nav", { className: cx("pagination", className), "aria-label": label ?? s.paginationLabel, children: [summary != null && _jsx("span", { className: "pagination-summary", children: summary }), _jsxs("ul", { className: "pagination-content", children: [_jsx("li", { children: anterior }), variant === "numbers" && paginasVisiveis(page, total, siblings).map((p, i) => p === "..."
+    return _jsxs("nav", { className: cx("pagination", className), "aria-label": label ?? s.paginationLabel, children: [summary != null && _jsx("span", { className: "pagination-summary", children: summary }), _jsxs("ul", { ref: numeros, className: "pagination-content", children: [_jsx("li", { children: anterior }), variant === "numbers" && paginasVisiveis(page, total, siblings).map((p, i) => p === "..."
                         ? _jsx("li", { children: _jsx("span", { className: "pagination-ellipsis", "aria-hidden": "true", children: "\u2026" }) }, `e${i}`)
                         : _jsx("li", { children: item(p, p, { atual: p === page, rotulo: `${s.paginationPage} ${p}` }) }, p)), _jsx("li", { children: proxima })] })] });
 }
@@ -90,6 +211,11 @@ export function TableOfContents({ items, current, label, progress, indicator = "
     const meu = React.useRef(null);
     const observado = useSecaoEmVista(items, current === undefined, meu);
     const atual = current ?? observado;
+    // O ATUAL ANDA (o lote 136, o 1.0-G): quando a seção em vista muda, a marca do item atual anda até o novo com a mola firme —
+    // a cápsula do `segment` pelo `useDeslize` (como está), e o traço do `line` pelo próprio traço (o `::before`), que sai de
+    // onde estava e assenta no novo. No alto contraste do Windows, nada desliza. Na primeira marcação, nada se move.
+    useDeslize(indicator === "segment" && !coresForcadas() ? meu : SEM_RAIZ, "a[aria-current]", atual);
+    useTracoQueAnda(meu, indicator === "line" ? atual : undefined);
     const [lido, setLido] = React.useState(0);
     const Rotulo = progress ? "div" : "p";
     React.useEffect(() => {
@@ -114,6 +240,28 @@ export function TableOfContents({ items, current, label, progress, indicator = "
             refDele.current = n; }, className: cx("toc", indicator === "segment" && "toc-segment", className), "aria-label": label ?? s.tocLabel, ...resto, children: [_jsxs(Rotulo, { className: cx("toc-label", progress && "toc-label-progress"), children: [progress
                         ? _jsx("span", { className: "toc-progress", "aria-hidden": "true", children: _jsx(ProgressCircle, { value: lido, size: "lg", label: label ?? s.tocLabel }) })
                         : _jsx("span", { className: "toc-label-icon", "aria-hidden": "true" }), label ?? s.tocLabel, progress && _jsxs("span", { className: "toc-progress-value", "aria-hidden": "true", children: [lido, "%"] })] }), items.map(i => _jsx("a", { href: `#${i.id}`, className: cx(i.sub && "toc-sub"), ...(i.id === atual ? { "aria-current": "true" } : {}), children: i.label }, i.id))] });
+}
+/** O traço do item atual (o `::before` do `line`) sai da altura e do lugar do traço de antes e assenta no novo. */
+function useTracoQueAnda(nav, atual) {
+    const antes = useRef(null);
+    React.useLayoutEffect(() => {
+        const raiz = nav.current;
+        if (!raiz)
+            return;
+        const novo = atual === undefined ? null : raiz.querySelector("a[aria-current]");
+        const velho = antes.current;
+        antes.current = novo ? { el: novo, topo: novo.offsetTop, alto: novo.offsetHeight } : null;
+        if (!novo || !velho || velho.el === novo || coresForcadas() || !podeAnimar(novo))
+            return;
+        const t = molaDoToken(novo, "firm");
+        if (!t || !antes.current)
+            return;
+        const { topo, alto } = antes.current;
+        if (!alto)
+            return;
+        novo.animate([{ transform: `translateY(${velho.topo - topo}px) scaleY(${velho.alto / alto})`, transformOrigin: "top" },
+            { transform: "none", transformOrigin: "top" }], { ...t, pseudoElement: "::before" });
+    }, [atual]);
 }
 /** Qual dos `items` está na faixa de leitura, observando o documento. Devolve `undefined` até o
  *  primeiro cálculo — e em SSR, onde não há documento para observar.
@@ -417,6 +565,42 @@ function SidebarSectionFlyout({ sec, ctx }) {
     const tituloId = ctx.baseId + sec.id + "-titulo";
     return _jsxs(BasePopover.Root, { children: [_jsx(Tooltip, { content: sec.label, side: "right", children: _jsxs(BasePopover.Trigger, { render: _jsx("button", { type: "button", className: "sidebar-item", "aria-current": atual ? "true" : undefined }), children: [sec.avatar ? _jsx(Avatar, { src: sec.avatar.src, fallback: sec.avatar.fallback, className: "sidebar-avatar" }) : sec.icon && _jsx(Icon, { name: sec.icon, weight: atual ? "fill" : undefined }), _jsx("span", { className: "sidebar-label sr-only", children: sec.label })] }) }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: "right", align: "start", sideOffset: 8, children: _jsxs(BasePopover.Popup, { className: "popover sidebar-flyout", "aria-labelledby": tituloId, children: [_jsx("p", { id: tituloId, className: "sidebar-panel-title", children: sec.label }), _jsx("nav", { className: "sidebar-nav", "aria-labelledby": tituloId, children: sidebarList(sec.items ?? [], { ...ctx, collapsed: false }) })] }) }) })] });
 }
+// A LATERAL DOBRA COM MOLA (o lote 136, o 1.0-G): recolher e abrir não pulam — a largura anda da de antes à nova com a mola
+// suave. Dentro do `AppShell` quem anda é a coluna da grade (o conteúdo ao lado acompanha); solta, a própria lateral. Durante
+// a troca, o que passa da borda da lateral fica escondido (o recorte do lado de dentro), e a sombra continua. A forma
+// `offcanvas` sai da tela de uma vez (ela some, não dobra). Na primeira vez, e com menos movimento, nada se move.
+function useLateralQueDobra(aside, recolhida, ativo, direita) {
+    const antes = useRef(null);
+    const ultima = useRef(recolhida);
+    if (recolhida !== ultima.current) {
+        ultima.current = recolhida;
+        const el = aside.current;
+        const pai = el?.parentElement?.classList.contains("app-shell") ? el.parentElement : null;
+        antes.current = el ? { w: el.getBoundingClientRect().width, grade: pai ? getComputedStyle(pai).gridTemplateColumns : null } : null;
+    }
+    React.useLayoutEffect(() => {
+        const velho = antes.current;
+        antes.current = null;
+        const el = aside.current;
+        if (!velho || !el || !ativo || !velho.w || !podeAnimar(el))
+            return;
+        const t = molaDoToken(el, "smooth");
+        if (!t)
+            return;
+        const w = el.getBoundingClientRect().width;
+        if (!w || Math.abs(w - velho.w) < 0.5)
+            return;
+        const pai = el.parentElement?.classList.contains("app-shell") ? el.parentElement : null;
+        const folga = "calc(var(--space-4) * -1)";
+        el.style.clipPath = direita ? `inset(${folga} ${folga} ${folga} 0)` : `inset(${folga} 0 ${folga} ${folga})`;
+        const a = pai && velho.grade ? pai.animate([{ gridTemplateColumns: velho.grade }, { gridTemplateColumns: getComputedStyle(pai).gridTemplateColumns }], t)
+            : el.animate([{ inlineSize: `${velho.w}px` }, { inlineSize: `${w}px` }], t);
+        const fim = () => { el.style.removeProperty("clip-path"); if (!el.getAttribute("style"))
+            el.removeAttribute("style"); };
+        a.finished.then(fim, fim);
+        return () => a.cancel();
+    }, [recolhida]);
+}
 export function Sidebar({ items, current, collapsed, collapsible, indicator = "brand", panel, contrast = false, variant = "floating", placement = "left", scrollbar = "hover", label, header, footer, children, className, onClick, id, ...props }) {
     const s = useAureaStrings();
     const baseId = React.useId();
@@ -424,6 +608,15 @@ export function Sidebar({ items, current, collapsed, collapsible, indicator = "b
     const estado = React.useContext(SidebarStateContext);
     const recolhida = collapsed ?? estado?.collapsed ?? false;
     const forma = collapsible ?? estado?.collapsible ?? "icon";
+    const meu = useRef(null);
+    useLateralQueDobra(meu, recolhida, forma !== "offcanvas", placement === "right");
+    // O `ref` do app continua chegando (em React 19 ele é prop comum, e o `...props` o traria por cima do nosso): os dois são
+    // atendidos aqui, como no `TableOfContents`.
+    const refDele = props.ref;
+    const juntarRef = (n) => { meu.current = n; if (typeof refDele === "function")
+        refDele(n);
+    else if (refDele)
+        refDele.current = n; };
     const lista = items && items.length > 0 && _jsx("nav", { className: "sidebar-nav", "aria-label": label ?? s.sidebarLabel, children: sidebarList(items, { baseId, current, collapsed: recolhida }) });
     const partes = header != null || footer != null;
     const contexto = React.useMemo(() => ({ collapsed: recolhida, current }), [recolhida, current]);
@@ -438,9 +631,9 @@ export function Sidebar({ items, current, collapsed, collapsible, indicator = "b
                         ? _jsx(SidebarSectionFlyout, { sec: sec, ctx: ctxTrilha })
                         : _jsx(SidebarSectionButton, { sec: sec, ctx: ctxTrilha, aberta: sec.id === secao?.id, painelId: painelId, recolhida: recolhida, onEscolher: () => { setEscolhida(sec.id); if (recolhida)
                                 estado?.setCollapsed(false); } }) }, sec.id)) }) });
-        return _jsxs("aside", { id: id ?? estado?.id, className: cx("sidebar", variant !== "floating" && `sidebar-${variant}`, `sidebar-panel-${panel}`, contrast && "sidebar-contrast", recolhida && "sidebar-collapsed", indicator !== "brand" && `sidebar-indicator-${indicator}`, placement === "right" && "sidebar-right", scrollbar === "visible" && "sidebar-scrollbar-visible", className), "data-placement": placement, ...(contrast ? { "data-theme": "dark" } : null), onClick: e => { onClick?.(e); fecharGavetaAoEscolher(e); }, ...props, children: [_jsx("div", { className: "sidebar-rail-box", children: _jsxs(SidebarContext.Provider, { value: naTrilha, children: [header != null && _jsx("div", { className: "sidebar-header", children: header }), _jsxs("div", { className: "sidebar-body", children: [trilha, children] }), footer != null && _jsx("div", { className: "sidebar-footer", children: footer })] }) }), panel === "docked" && secao && _jsxs("div", { className: "sidebar-panel", id: painelId, hidden: recolhida, children: [_jsx("p", { className: "sidebar-panel-title", id: painelId + "-titulo", children: secao.label }), _jsx("nav", { className: "sidebar-nav", "aria-labelledby": painelId + "-titulo", children: sidebarList(secao.items ?? [], { baseId, current, collapsed: false }) })] })] });
+        return _jsxs("aside", { id: id ?? estado?.id, className: cx("sidebar", variant !== "floating" && `sidebar-${variant}`, `sidebar-panel-${panel}`, contrast && "sidebar-contrast", recolhida && "sidebar-collapsed", indicator !== "brand" && `sidebar-indicator-${indicator}`, placement === "right" && "sidebar-right", scrollbar === "visible" && "sidebar-scrollbar-visible", className), "data-placement": placement, ...(contrast ? { "data-theme": "dark" } : null), onClick: e => { onClick?.(e); fecharGavetaAoEscolher(e); }, ...props, ref: juntarRef, children: [_jsx("div", { className: "sidebar-rail-box", children: _jsxs(SidebarContext.Provider, { value: naTrilha, children: [header != null && _jsx("div", { className: "sidebar-header", children: header }), _jsxs("div", { className: "sidebar-body", children: [trilha, children] }), footer != null && _jsx("div", { className: "sidebar-footer", children: footer })] }) }), panel === "docked" && secao && _jsxs("div", { className: "sidebar-panel", id: painelId, hidden: recolhida, children: [_jsx("p", { className: "sidebar-panel-title", id: painelId + "-titulo", children: secao.label }), _jsx("nav", { className: "sidebar-nav", "aria-labelledby": painelId + "-titulo", children: sidebarList(secao.items ?? [], { baseId, current, collapsed: false }) })] })] });
     }
-    return _jsx("aside", { id: id ?? estado?.id, className: cx("sidebar", variant !== "floating" && `sidebar-${variant}`, contrast && "sidebar-contrast", recolhida && "sidebar-collapsed", forma !== "icon" && `sidebar-collapse-${forma}`, indicator !== "brand" && `sidebar-indicator-${indicator}`, placement === "right" && "sidebar-right", scrollbar === "visible" && "sidebar-scrollbar-visible", partes && "sidebar-with-parts", className), "data-placement": placement, ...(contrast ? { "data-theme": "dark" } : null), onClick: e => { onClick?.(e); fecharGavetaAoEscolher(e); }, ...props, children: _jsx(SidebarContext.Provider, { value: contexto, children: partes
+    return _jsx("aside", { id: id ?? estado?.id, className: cx("sidebar", variant !== "floating" && `sidebar-${variant}`, contrast && "sidebar-contrast", recolhida && "sidebar-collapsed", forma !== "icon" && `sidebar-collapse-${forma}`, indicator !== "brand" && `sidebar-indicator-${indicator}`, placement === "right" && "sidebar-right", scrollbar === "visible" && "sidebar-scrollbar-visible", partes && "sidebar-with-parts", className), "data-placement": placement, ...(contrast ? { "data-theme": "dark" } : null), onClick: e => { onClick?.(e); fecharGavetaAoEscolher(e); }, ...props, ref: juntarRef, children: _jsx(SidebarContext.Provider, { value: contexto, children: partes
                 ? _jsxs(_Fragment, { children: [header != null && _jsx("div", { className: "sidebar-header", children: header }), _jsxs("div", { className: "sidebar-body", children: [lista, children] }), footer != null && _jsx("div", { className: "sidebar-footer", children: footer })] })
                 : _jsxs(_Fragment, { children: [lista, children] }) }) });
 }
@@ -545,6 +738,14 @@ export function NavList({ items, size = "md", currentLabel, chevron, className, 
 export function CommandPalette({ open, onClose, items, placeholder, label, shortcuts = true, size = "md", filters, preview, footer }) {
     const grande = size === "lg";
     const [ativo, setAtivo] = React.useState(undefined);
+    // A LISTA ACOMPANHA O FILTRO (o lote 136, o 1.0-G): a cada letra, a altura da lista vai da de antes à nova com a mola suave,
+    // em vez de pular. Quem diz que o filtro mudou é o próprio motor (`onValueChange`); o texto continua com ele.
+    const [consulta, setConsulta] = React.useState("");
+    const caixaDaLista = useRef(null);
+    useAlturaComMola(caixaDaLista, consulta);
+    // ao abrir de novo, o campo volta vazio: o filtro também (senão a primeira letra igual à de antes não mexeria a lista)
+    React.useEffect(() => { if (open)
+        setConsulta(""); }, [open]);
     const s = useAureaStrings();
     const idAtalhos = React.useId();
     // GRUPOS (0.32.0, DOC-06). Em 13/08/2026 a Aurea ficou SEM grupo, e a medição decidiu: dar a cada
@@ -585,9 +786,9 @@ export function CommandPalette({ open, onClose, items, placeholder, label, short
     // ficaram: a moldura (`Viewport`) é a `.command-overlay`, a caixa (`Popup`) é a `.command-palette`.
     return _jsx(BaseDialog.Root, { open: open, onOpenChange: o => { if (!o)
             onClose(); }, children: _jsx(BaseDialog.Portal, { container: portal, children: _jsx(BaseDialog.Viewport, { className: "command-overlay", children: _jsxs(BaseDialog.Popup, { className: cx("command-palette", grande && "command-palette-lg"), "aria-label": label ?? s.commandLabel, initialFocus: campo, children: [_jsxs(BaseAutocomplete.Root, { items: (grupos ?? items), itemToStringValue: (i) => i.label, mode: "list", open: true, inline: true, autoHighlight: "always", keepHighlight: true, onItemHighlighted: grande && preview ? (v) => { if (v)
-                                setAtivo(v); } : undefined, children: [grande
+                                setAtivo(v); } : undefined, onValueChange: setConsulta, children: [grande
                                     ? _jsxs("div", { className: "command-field", children: [_jsx(Icon, { name: "magnifying-glass" }), _jsx(BaseAutocomplete.Input, { ref: campo, className: "command-input", "aria-label": placeholder ?? s.commandPlaceholder, placeholder: placeholder ?? s.commandPlaceholder, "aria-expanded": true, "aria-describedby": shortcuts ? idAtalhos : undefined }), _jsx(Kbd, { children: "Esc" })] })
-                                    : _jsx(BaseAutocomplete.Input, { ref: campo, className: "input", "aria-label": placeholder ?? s.commandPlaceholder, placeholder: placeholder ?? s.commandPlaceholder, "aria-expanded": true, "aria-describedby": shortcuts ? idAtalhos : undefined }), grande && filters != null && _jsx("div", { className: "command-filters", children: filters }), _jsxs("div", { className: grande && preview ? "command-body" : "command-body-plain", children: [_jsxs("div", { className: "menu command-list", children: [_jsx(BaseAutocomplete.Empty, { className: "combobox-empty", children: s.comboboxEmpty }), _jsx(BaseAutocomplete.List, { children: grupos
+                                    : _jsx(BaseAutocomplete.Input, { ref: campo, className: "input", "aria-label": placeholder ?? s.commandPlaceholder, placeholder: placeholder ?? s.commandPlaceholder, "aria-expanded": true, "aria-describedby": shortcuts ? idAtalhos : undefined }), grande && filters != null && _jsx("div", { className: "command-filters", children: filters }), _jsxs("div", { className: grande && preview ? "command-body" : "command-body-plain", children: [_jsxs("div", { ref: caixaDaLista, className: "menu command-list", children: [_jsx(BaseAutocomplete.Empty, { className: "combobox-empty", children: s.comboboxEmpty }), _jsx(BaseAutocomplete.List, { children: grupos
                                                         ? (g) => _jsxs(BaseAutocomplete.Group, { items: g.items, className: "command-group", children: [g.value && _jsxs(BaseAutocomplete.GroupLabel, { className: "command-group-label", children: [g.value, grande && _jsx("span", { className: "command-group-count", children: g.items.length })] }), _jsx(BaseAutocomplete.Collection, { children: linha })] }, g.value)
                                                         : _jsx(BaseAutocomplete.Collection, { children: linha }) })] }), grande && preview && ativo && _jsx("div", { className: "command-preview", children: preview(ativo) })] })] }), (shortcuts || (grande && footer != null)) && _jsxs("div", { className: grande ? "command-foot" : "command-foot-plain", children: [shortcuts && _jsxs("p", { className: "command-shortcuts", id: idAtalhos, children: [_jsxs("span", { children: [_jsx(Kbd, { children: "\u2191" }), _jsx(Kbd, { children: "\u2193" }), " ", s.commandHintMove] }), _jsxs("span", { children: [_jsx(Kbd, { children: "Enter" }), " ", s.commandHintSelect] }), _jsxs("span", { children: [_jsx(Kbd, { children: "Esc" }), " ", s.commandHintClose] })] }), grande && footer] })] }) }) }) });
 }

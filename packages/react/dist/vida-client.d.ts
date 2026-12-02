@@ -84,3 +84,14 @@ export declare function useSegurar(ref: React.RefObject<HTMLElement | null>, { a
  * O estiramento é escala (`scale` no trilho, e o inverso na alça, para ela não deformar): nada muda de tamanho de verdade.
  */
 export declare function useSliderElastico(raiz: React.RefObject<HTMLElement | null>, ativo: boolean): void;
+/**
+ * A ALTURA ACOMPANHA, COM MOLA — o par vertical do `useLarguraComMola`. Quando `chave` muda e a altura natural de `ref` muda
+ * junto, ela vai da antiga à nova com a mola suave e, no fim, volta a ser a do conteúdo (`height` sai do estilo). Durante a
+ * troca a caixa recorta SÓ EMBAIXO (`clip-path`), e não dos lados nem em cima: o anel de foco e a sombra continuam à vista.
+ * A altura de antes se lê na hora da troca, ainda no desenho velho (a mesma lição do `useLarguraComMola`).
+ */
+export declare function useAlturaComMola(ref: React.RefObject<HTMLElement | null>, chave: unknown, ativo?: boolean, alvo?: (el: HTMLElement) => number): void;
+/** O QUE CHEGA DE LADO (o painel novo das abas): do lado `sx`/`sy` até o lugar, aparecendo, com a mola suave. */
+export declare function entrarDeLado(el: HTMLElement | null | undefined, sx: number, sy: number): void;
+/** O QUE SAI DO BORRÃO (a migalha nova da trilha): do lado `sx` até o lugar, saindo do desfoque, com a mola suave. */
+export declare function entrarDoBorrao(el: Element | null | undefined, sx: number): void;

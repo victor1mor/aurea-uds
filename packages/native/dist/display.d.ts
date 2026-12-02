@@ -2,6 +2,7 @@ import * as React from "react";
 import { type ImageSourcePropType, type StyleProp, type ViewProps, type ViewStyle } from "react-native";
 import { type TomDeCor } from "./estilos.js";
 import { type AureaUniversalState } from "./strings.js";
+import type { AureaTokens } from "./tokens.js";
 /**
  * GAR-07 (ADR-0060, 09/10/2026): as oito cores de CATEGORIA — marcam grupo, não estado ("Motos",
  * "Carros"). As mesmas da web, com os mesmos nomes; o amarelo fica de fora porque é da marca.
@@ -73,6 +74,13 @@ export declare function Badge({ tone, emphasis, size, dot, count, max, showZero,
 export type ChipProps = BadgeProps;
 /** `Chip` é outro nome do `Badge` (GAR-20, 19/10/2026): o nome que a referência dá à mesma peça. Igual em tudo. */
 export declare function Chip(props: BadgeProps): React.JSX.Element;
+/**
+ * O acento e o fundo suave de cada categoria — os tokens `--category-*` e `--category-*-bg`, os
+ * mesmos da web. Ficam AQUI, e não no `acentoDoTom`, de propósito: a moldura do ícone (R-15, R-18)
+ * usa aquele mapa, e as categorias são do selo; levá-las para lá abriria a `Timeline` a cores que
+ * a da web não tem.
+ */
+export declare const coresDaCategoria: (t: AureaTokens) => Record<AureaBadgeCategory, [string, string]>;
 export type AureaStatusVariant = "neutral" | "online" | "offline" | "busy" | "away" | "success" | "warning" | "danger" | "info";
 export interface StatusProps extends ViewProps {
     variant?: AureaStatusVariant;
