@@ -24,7 +24,7 @@ date: 2026-12-01
 - **`navlist` and `select`: `chevron`** — your own arrow, or `false` for none. without it, the usual arrow; the `navlist` arrow still turns around in right-to-left writing, while a drawing you pass stays as it came.
 - **`header`: `inset`** on the flush bar (`&quot;bar&quot;`, the usual 20; `&quot;page&quot;`, the 16 of the page content; `&quot;none&quot;`).
 - **`dialog` and `drawer`: `scroll`** (default `true`). `false` is for content that already scrolls on its own: the body stops scrolling and hands it the remaining height, so there is only one scrollbar.
-- **`skeleton`: `width`, `height`, `radius` and `isloading`.** size the box without `style` (pixels; the corner also takes `&quot;control&quot;` or `&quot;card&quot;`), and `isloading={false}` shows the `children` in its place. new types: `skeletonprops`, `skeletonradius`.
+- **`skeleton`: `width`, `height`, `radius` and `isloading`.** size the box without `style` — on the web as a css length (`&quot;60%&quot;`, `&quot;3rem&quot;`, `&quot;var(--space-12)&quot;`), with the corner as `&quot;sm&quot;`, `&quot;control&quot;` or `&quot;card&quot;`; native takes numbers — and `isloading={false}` shows the `children` in its place. new types: `skeletonprops`, `skeletonradius`.
 - **`image`: `fallback` and `fallbackicon`** — what shows when the picture does not load, or the drawing of the stand-in (`false` for an empty box). the box keeps the `alt` as its name.
 - **`icon`: `color` and `label`.** `color` paints the drawing; `label` gives it a name for the screen reader. without a label the icon stays decorative.
 - **`label`: `trailing`** — something at the other end of the label, such as &quot;optional&quot;.

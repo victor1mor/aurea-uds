@@ -55,21 +55,21 @@
     },
     {
       "name": "width",
-      "type": "number | `${number}%`",
+      "type": "string",
       "default": "—",
-      "description": "The width of the box, in pixels or as a percentage. Without it, the available width. The same prop as the native package."
+      "description": "The width of the box, as a CSS length — a token, rem or a percentage (\"60%\"). Without it, the available width. The native package takes a number of points."
     },
     {
       "name": "height",
-      "type": "number",
+      "type": "string",
       "default": "—",
-      "description": "The height of the box, in pixels. Without it, one line of text. The same prop as the native package."
+      "description": "The height of the box, as a CSS length (\"0.875rem\", \"var(--space-12)\"). Without it, one line of text. The native package takes a number of points."
     },
     {
       "name": "radius",
-      "type": "number | \"control\" | \"card\"",
-      "default": "—",
-      "description": "The corner of the box: pixels, or the name of an Aurea corner — control (the capsule) or card. Without it, the small corner."
+      "type": "\"sm\" | \"control\" | \"card\"",
+      "default": "\"sm\"",
+      "description": "The corner of the box: sm (the usual one), control (the capsule) or card. The native package takes a number."
     },
     {
       "name": "isLoading",
@@ -82,6 +82,11 @@
     "animation": [
       "none",
       "pulse"
+    ],
+    "radius": [
+      "sm",
+      "control",
+      "card"
     ]
   }
 }

@@ -2035,7 +2035,7 @@ The default is `/aurea-icons.svg`, which only works when the app is served from 
 
 ## The Icon component
 
-`Icon` draws one glyph. Its size follows the icon scale (`sm`, `md`, `lg`, `xl`), which stays the same in every density. It takes the color of the text around it.
+`Icon` draws one glyph. Its size follows the icon scale (`sm`, `md`, `lg`, `xl`), which stays the same in every density. It takes the color of the text around it, unless you pass `color` (`<Icon name="check-circle" color="var(--success-400)" />`).
 
 ```tsx
 <Cluster>
@@ -2046,7 +2046,7 @@ The default is `/aurea-icons.svg`, which only works when the app is served from 
 </Cluster>
 ```
 
-An `Icon` is always decorative: it renders with `aria-hidden="true"`. The meaning goes in text next to it, or in the `label` of an `IconButton`:
+An `Icon` is decorative by default: it renders with `aria-hidden="true"`. The meaning goes in text next to it, or in the `label` of an `IconButton`. When the icon stands alone and carries meaning, give it a `label`: it becomes an image with that name (`<Icon name="warning" label="Needs attention" />`).
 
 ```tsx
 <IconButton icon="gear" label="Settings" />
@@ -10686,12 +10686,12 @@ pulse breathes while loading; none stays still — and with reduced motion, puls
 
 ### Size and corner as props
 
-width, height and radius size the box without writing style — the numbers are pixels, and the corner also takes the name of an Aurea corner (control, the capsule; card). The same prop as the native package.
+width, height and radius size the box without writing style. On the web the size is a CSS length (a token, rem or a percentage) and the corner is an Aurea corner — control, the capsule; card. The native package takes numbers. The same prop as the native package.
 
 ```tsx
-<Skeleton width={48} height={48} radius="control" />
-<Skeleton width="60%" height={14} />
-<Skeleton height={96} radius="card" />
+<Skeleton width="var(--space-12)" height="var(--space-12)" radius="control" />
+<Skeleton width="60%" height="0.875rem" />
+<Skeleton height="var(--space-24)" radius="card" />
 ```
 
 ### The real content takes its place
@@ -10699,7 +10699,7 @@ width, height and radius size the box without writing style — the numbers are 
 isLoading={false} swaps the box for the children, in the same place. The same prop as the native package.
 
 ```tsx
-<Skeleton isLoading={loading} width="60%" height={14}>
+<Skeleton isLoading={loading} width="60%" height="0.875rem">
   <p>Twelve new messages since yesterday.</p>
 </Skeleton>
 ```
@@ -10711,9 +10711,9 @@ isLoading={false} swaps the box for the children, in the same place. The same pr
 | `animation` | `"pulse" \| "none"` | "pulse" | the reference library's pulse, or none. Its shimmer is a gradient, which Aurea does not have. With reduced motion requested by the system, it never pulses. |
 | `className` | `string` | — | Where the shape comes from. There is no size prop on purpose: a skeleton stands in for one specific piece of content, and only the page knows how big that is. |
 | `style` | `CSSProperties` | — | The usual way to give it width and height for a one-off. Every other div attribute passes through as well. |
-| `width` | `number \| `${number}%`` | — | The width of the box, in pixels or as a percentage. Without it, the available width. The same prop as the native package. |
-| `height` | `number` | — | The height of the box, in pixels. Without it, one line of text. The same prop as the native package. |
-| `radius` | `number \| "control" \| "card"` | — | The corner of the box: pixels, or the name of an Aurea corner — control (the capsule) or card. Without it, the small corner. |
+| `width` | `string` | — | The width of the box, as a CSS length — a token, rem or a percentage ("60%"). Without it, the available width. The native package takes a number of points. |
+| `height` | `string` | — | The height of the box, as a CSS length ("0.875rem", "var(--space-12)"). Without it, one line of text. The native package takes a number of points. |
+| `radius` | `"sm" \| "control" \| "card"` | "sm" | The corner of the box: sm (the usual one), control (the capsule) or card. The native package takes a number. |
 | `isLoading` | `boolean` | true | false swaps the box for the real content (children). The box and the content take turns in the same place. The same prop as the native package. |
 </page>
 
@@ -12701,6 +12701,7 @@ import {Topbar} from "@aurea-uds/react";
 | `currentTab` | `string` | — | The id of the current area in the second row. |
 | `tabsLabel` | `string` | "Sections" | The accessible name of the second row. |
 | `tabsEnd` | `ReactNode` | — | What sits at the END of the second row, opposite the areas: the Web \| Native switch of the reference's documentation. Hidden below 768, as there. Shown only with tabs. |
+| `inset` | `"bar" \| "page" \| "none"` | "bar" | Only on the flush bar: the space on its sides. bar is the usual 20; page is the 16 of the page content, so the title lines up with the text below; none is for a bar that already sits inside padded content. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/tracetimeline.html">
@@ -19993,7 +19994,7 @@ Web and native match a little more. Fifteen props the native package already had
 - **`NavList` and `Select`: `chevron`** — your own arrow, or `false` for none. Without it, the usual arrow; the `NavList` arrow still turns around in right-to-left writing, while a drawing you pass stays as it came.
 - **`Header`: `inset`** on the flush bar (`"bar"`, the usual 20; `"page"`, the 16 of the page content; `"none"`).
 - **`Dialog` and `Drawer`: `scroll`** (default `true`). `false` is for content that already scrolls on its own: the body stops scrolling and hands it the remaining height, so there is only one scrollbar.
-- **`Skeleton`: `width`, `height`, `radius` and `isLoading`.** Size the box without `style` (pixels; the corner also takes `"control"` or `"card"`), and `isLoading={false}` shows the `children` in its place. New types: `SkeletonProps`, `SkeletonRadius`.
+- **`Skeleton`: `width`, `height`, `radius` and `isLoading`.** Size the box without `style` — on the web as a CSS length (`"60%"`, `"3rem"`, `"var(--space-12)"`), with the corner as `"sm"`, `"control"` or `"card"`; native takes numbers — and `isLoading={false}` shows the `children` in its place. New types: `SkeletonProps`, `SkeletonRadius`.
 - **`Image`: `fallback` and `fallbackIcon`** — what shows when the picture does not load, or the drawing of the stand-in (`false` for an empty box). The box keeps the `alt` as its name.
 - **`Icon`: `color` and `label`.** `color` paints the drawing; `label` gives it a name for the screen reader. Without a label the icon stays decorative.
 - **`Label`: `trailing`** — something at the other end of the label, such as "Optional".

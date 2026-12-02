@@ -679,25 +679,26 @@ export function Progress({value,label,detail,tone="brand",showLabel,showValue,si
 // (o brilho que corre) é DEGRADÊ, e degradê a Aurea não tem (CLAUDE.md §5) — não entra.
 export type SkeletonAnimation="pulse"|"none";
 // `width`, `height`, `radius` e `isLoading` (o lote 130, 01/12/2026 — a paridade com o nativo, os mesmos nomes): a medida da
-// caixa sem escrever `style`, e o conteúdo de verdade no lugar dela quando `isLoading` é `false`. Os números são do app (em
-// pixels, como os dp do nativo); o canto também aceita o nome do canto da Aurea (`control`, a cápsula; `card`, o 22). Sem as
-// props novas, a caixa de sempre.
-export type SkeletonRadius=number|"control"|"card";
+// caixa sem escrever `style`, e o conteúdo de verdade no lugar dela quando `isLoading` é `false`. Na web a medida é de CSS
+// (`"60%"`, `"3rem"`, `"var(--space-12)"`) e não número: a regra do check 23 (dimensão não é número cru — a densidade e o
+// texto grande não alcançariam o pixel). O nativo continua com número, o da plataforma. O canto é um dos da Aurea: `sm`
+// (o de sempre), `control` (a cápsula) ou `card`. Sem as props novas, a caixa de sempre.
+export type SkeletonRadius="sm"|"control"|"card";
 export interface SkeletonProps extends HTMLAttributes<HTMLDivElement>,RefAttributes<HTMLDivElement>{animation?:SkeletonAnimation;
-  /** A largura: pixels ou porcentagem (`"60%"`). Padrão: a largura disponível. */
-  width?:number|`${number}%`;
-  /** A altura, em pixels. Padrão: a do CSS (uma linha de texto). */
-  height?:number;
-  /** O canto: pixels, ou `control` (a cápsula) ou `card` (o canto do cartão). */
+  /** A largura, numa medida de CSS (`"60%"`, `"3rem"`). Padrão: a largura disponível. */
+  width?:string;
+  /** A altura, numa medida de CSS (`"0.875rem"`, `"var(--space-12)"`). Padrão: a do CSS (uma linha de texto). */
+  height?:string;
+  /** O canto: `sm` (o de sempre), `control` (a cápsula) ou `card` (o canto do cartão). */
   radius?:SkeletonRadius;
   /** `false` troca a caixa pelo conteúdo de verdade (`children`). Padrão: `true`, a caixa. */
   isLoading?:boolean}
-const CANTO_DO_ESQUELETO={control:"var(--radius-control)",card:"var(--radius-card)"} as const;
+const CANTO_DO_ESQUELETO={sm:"var(--radius-sm)",control:"var(--radius-control)",card:"var(--radius-card)"} as const;
 export function Skeleton({animation="pulse",width,height,radius,isLoading,className,style,children,...props}:SkeletonProps){
   if(isLoading===false)return <>{children}</>;
   const medida=width!=null||height!=null||radius!=null
-    ?{...(width!=null?{inlineSize:typeof width==="number"?`${width}px`:width}:null),...(height!=null?{blockSize:`${height}px`}:null),
-      ...(radius!=null?{borderRadius:typeof radius==="number"?`${radius}px`:CANTO_DO_ESQUELETO[radius]}:null),...style}
+    ?{...(width!=null?{inlineSize:width}:null),...(height!=null?{blockSize:height}:null),
+      ...(radius!=null?{borderRadius:CANTO_DO_ESQUELETO[radius]}:null),...style}
     :style;
   return <div className={cx("skeleton",animation==="none"&&"skeleton-static",className)} aria-hidden="true" style={medida} {...props}>{isLoading===true?null:children}</div>}
 

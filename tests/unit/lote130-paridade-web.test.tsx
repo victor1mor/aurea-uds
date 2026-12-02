@@ -153,17 +153,17 @@ describe("Dialog e Drawer · scroll", () => {
 
 describe("Skeleton · width, height, radius e isLoading", () => {
   it("a medida vai para a caixa", () => {
-    const {container} = render(<Skeleton width={48} height={20} radius="control" />);
+    const {container} = render(<Skeleton width="var(--space-12)" height="1.25rem" radius="control" />);
     const caixa = container.querySelector(".skeleton") as HTMLElement;
-    expect(caixa.style.inlineSize).toBe("48px");
-    expect(caixa.style.blockSize).toBe("20px");
+    expect(caixa.style.inlineSize).toBe("var(--space-12)");
+    expect(caixa.style.blockSize).toBe("1.25rem");
     expect(caixa.style.borderRadius).toBe("var(--radius-control)");
   });
-  it("a porcentagem e o canto em número", () => {
-    const {container} = render(<Skeleton width="60%" radius={6} />);
+  it("a porcentagem e o canto do cartão", () => {
+    const {container} = render(<Skeleton width="60%" radius="card" />);
     const caixa = container.querySelector(".skeleton") as HTMLElement;
     expect(caixa.style.inlineSize).toBe("60%");
-    expect(caixa.style.borderRadius).toBe("6px");
+    expect(caixa.style.borderRadius).toBe("var(--radius-card)");
   });
   it("isLoading={false} troca a caixa pelo conteúdo", () => {
     const {container, rerender} = render(<Skeleton isLoading><p>pronto</p></Skeleton>);

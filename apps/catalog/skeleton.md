@@ -26,12 +26,12 @@ pulse breathes while loading; none stays still — and with reduced motion, puls
 
 ### Size and corner as props
 
-width, height and radius size the box without writing style — the numbers are pixels, and the corner also takes the name of an Aurea corner (control, the capsule; card). The same prop as the native package.
+width, height and radius size the box without writing style. On the web the size is a CSS length (a token, rem or a percentage) and the corner is an Aurea corner — control, the capsule; card. The native package takes numbers. The same prop as the native package.
 
 ```tsx
-<Skeleton width={48} height={48} radius="control" />
-<Skeleton width="60%" height={14} />
-<Skeleton height={96} radius="card" />
+<Skeleton width="var(--space-12)" height="var(--space-12)" radius="control" />
+<Skeleton width="60%" height="0.875rem" />
+<Skeleton height="var(--space-24)" radius="card" />
 ```
 
 ### The real content takes its place
@@ -39,7 +39,7 @@ width, height and radius size the box without writing style — the numbers are 
 isLoading={false} swaps the box for the children, in the same place. The same prop as the native package.
 
 ```tsx
-<Skeleton isLoading={loading} width="60%" height={14}>
+<Skeleton isLoading={loading} width="60%" height="0.875rem">
   <p>Twelve new messages since yesterday.</p>
 </Skeleton>
 ```
@@ -51,7 +51,7 @@ isLoading={false} swaps the box for the children, in the same place. The same pr
 | `animation` | `"pulse" \| "none"` | "pulse" | the reference library's pulse, or none. Its shimmer is a gradient, which Aurea does not have. With reduced motion requested by the system, it never pulses. |
 | `className` | `string` | — | Where the shape comes from. There is no size prop on purpose: a skeleton stands in for one specific piece of content, and only the page knows how big that is. |
 | `style` | `CSSProperties` | — | The usual way to give it width and height for a one-off. Every other div attribute passes through as well. |
-| `width` | `number \| `${number}%`` | — | The width of the box, in pixels or as a percentage. Without it, the available width. The same prop as the native package. |
-| `height` | `number` | — | The height of the box, in pixels. Without it, one line of text. The same prop as the native package. |
-| `radius` | `number \| "control" \| "card"` | — | The corner of the box: pixels, or the name of an Aurea corner — control (the capsule) or card. Without it, the small corner. |
+| `width` | `string` | — | The width of the box, as a CSS length — a token, rem or a percentage ("60%"). Without it, the available width. The native package takes a number of points. |
+| `height` | `string` | — | The height of the box, as a CSS length ("0.875rem", "var(--space-12)"). Without it, one line of text. The native package takes a number of points. |
+| `radius` | `"sm" \| "control" \| "card"` | "sm" | The corner of the box: sm (the usual one), control (the capsule) or card. The native package takes a number. |
 | `isLoading` | `boolean` | true | false swaps the box for the real content (children). The box and the content take turns in the same place. The same prop as the native package. |

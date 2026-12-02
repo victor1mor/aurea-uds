@@ -157,6 +157,11 @@
     "orientation": [
       "horizontal",
       "vertical"
+    ],
+    "justify": [
+      "start",
+      "center",
+      "end"
     ]
   }
 }

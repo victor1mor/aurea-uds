@@ -355,14 +355,14 @@ export interface ProgressProps {
 export type ProgressSize = "sm" | "md" | "lg";
 export declare function Progress({ value, label, detail, tone, showLabel, showValue, size, className }: ProgressProps): React.JSX.Element;
 export type SkeletonAnimation = "pulse" | "none";
-export type SkeletonRadius = number | "control" | "card";
+export type SkeletonRadius = "sm" | "control" | "card";
 export interface SkeletonProps extends HTMLAttributes<HTMLDivElement>, RefAttributes<HTMLDivElement> {
     animation?: SkeletonAnimation;
-    /** A largura: pixels ou porcentagem (`"60%"`). Padrão: a largura disponível. */
-    width?: number | `${number}%`;
-    /** A altura, em pixels. Padrão: a do CSS (uma linha de texto). */
-    height?: number;
-    /** O canto: pixels, ou `control` (a cápsula) ou `card` (o canto do cartão). */
+    /** A largura, numa medida de CSS (`"60%"`, `"3rem"`). Padrão: a largura disponível. */
+    width?: string;
+    /** A altura, numa medida de CSS (`"0.875rem"`, `"var(--space-12)"`). Padrão: a do CSS (uma linha de texto). */
+    height?: string;
+    /** O canto: `sm` (o de sempre), `control` (a cápsula) ou `card` (o canto do cartão). */
     radius?: SkeletonRadius;
     /** `false` troca a caixa pelo conteúdo de verdade (`children`). Padrão: `true`, a caixa. */
     isLoading?: boolean;

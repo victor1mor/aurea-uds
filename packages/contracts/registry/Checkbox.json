@@ -124,6 +124,10 @@
   "axes": {
     "tone": [
       "success"
+    ],
+    "align": [
+      "start",
+      "center"
     ]
   }
 }

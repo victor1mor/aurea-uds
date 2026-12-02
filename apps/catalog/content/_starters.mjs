@@ -125,9 +125,9 @@ function ImagemQuebrada(props) {
 }
 function EsqueletoQueCarrega() {
   const [carregando, setCarregando] = useState(true);
-  return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start", ...wide}},
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "center", ...wide}},
     h(A.Button, {variant: "secondary", size: "sm", onClick: () => setCarregando(c => !c)}, carregando ? "Load the content" : "Back to the box"),
-    h(A.Skeleton, {isLoading: carregando, width: "60%", height: 14}, h("p", {style: {margin: 0}}, "Twelve new messages since yesterday.")));
+    h(A.Skeleton, {isLoading: carregando, width: "60%", height: "0.875rem"}, h("p", {style: {margin: 0}}, "Twelve new messages since yesterday.")));
 }
 function GaleriaDeVarias() {
   const [escolhidas, setEscolhidas] = useState(["front"]);
@@ -1941,20 +1941,20 @@ export function Actions() {
         estilo: {display: "grid", gap: "var(--space-3)", ...wide}}),
       {
         title: "Size and corner as props",
-        description: "width, height and radius size the box without writing style — the numbers are pixels, and the corner "
-          + "also takes the name of an Aurea corner (control, the capsule; card). The same prop as the native package.",
-        code: `<Skeleton width={48} height={48} radius="control" />
-<Skeleton width="60%" height={14} />
-<Skeleton height={96} radius="card" />`,
+        description: "width, height and radius size the box without writing style. On the web the size is a CSS length "
+          + "(a token, rem or a percentage) and the corner is an Aurea corner — control, the capsule; card. The native package takes numbers. The same prop as the native package.",
+        code: `<Skeleton width="var(--space-12)" height="var(--space-12)" radius="control" />
+<Skeleton width="60%" height="0.875rem" />
+<Skeleton height="var(--space-24)" radius="card" />`,
         render: () => h("div", {style: {display: "grid", gap: "var(--space-3)", ...wide}},
-          h(A.Skeleton, {width: 48, height: 48, radius: "control"}),
-          h(A.Skeleton, {width: "60%", height: 14}),
-          h(A.Skeleton, {height: 96, radius: "card"})),
+          h(A.Skeleton, {width: "var(--space-12)", height: "var(--space-12)", radius: "control"}),
+          h(A.Skeleton, {width: "60%", height: "0.875rem"}),
+          h(A.Skeleton, {height: "var(--space-24)", radius: "card"})),
       },
       {
         title: "The real content takes its place",
         description: "isLoading={false} swaps the box for the children, in the same place. The same prop as the native package.",
-        code: `<Skeleton isLoading={loading} width="60%" height={14}>
+        code: `<Skeleton isLoading={loading} width="60%" height="0.875rem">
   <p>Twelve new messages since yesterday.</p>
 </Skeleton>`,
         render: () => h(EsqueletoQueCarrega),

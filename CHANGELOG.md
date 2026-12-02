@@ -545,10 +545,11 @@ apelido). Quinze itens num lote só, por assunto (a regra de 01/12/2026), numa b
 - **`Header inset`** (`"bar"`, o padrão, 20; `"page"`, 16, o recuo do conteúdo; `"none"`), só na `flush` — o R-02 do nativo.
 - **`Dialog scroll` e `Drawer scroll`** (padrão `true`, o corpo rola como sempre): `false` é para o conteúdo que já rola por
   conta própria — o corpo não rola e dá a altura que sobra ao conteúdo, sem duas barras de rolagem.
-- **`Skeleton width`, `height`, `radius` e `isLoading`**: a medida sem escrever `style` (os números em pixels, como os dp do
-  nativo; o canto aceita também `"control"` e `"card"`, os cantos da Aurea), e `isLoading={false}` põe o conteúdo
-  (`children`) no lugar da caixa. Tipo novo: `SkeletonProps`, `SkeletonRadius`. Na web o conteúdo entra sem o esmaecer do
-  nativo.
+- **`Skeleton width`, `height`, `radius` e `isLoading`**: a medida sem escrever `style`, e `isLoading={false}` põe o
+  conteúdo (`children`) no lugar da caixa. Na web a medida é de CSS (`"60%"`, `"3rem"`, `"var(--space-12)"`) e o canto é
+  um dos da Aurea (`"sm"`, `"control"`, `"card"`), e não número: a regra do check 23, dimensão não é número cru (a CI
+  cobrou na primeira rodada do pedido). O nativo continua com número, o da plataforma. Tipo novo: `SkeletonProps`,
+  `SkeletonRadius`. Na web o conteúdo entra sem o esmaecer do nativo.
 - **`Image fallback` e `fallbackIcon`**: o que aparece no lugar da imagem que não carregou, ou o desenho do substituto
   (`false`, a caixa vazia). A caixa continua com o `alt` como nome.
 - **`Icon color` e `label`**: a cor do desenho (sem ela, a do texto em volta) e o nome para o leitor de tela (sem ele, o

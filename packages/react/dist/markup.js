@@ -214,13 +214,13 @@ export function Progress({ value, label, detail, tone = "brand", showLabel, show
     const valor = !temApoio && showValue && pct != null ? `${Math.round(pct)}%` : undefined;
     return _jsxs("div", { className: cx("progress-field", className), children: [rotuloVisivel && _jsx("span", { className: "progress-label", "aria-hidden": "true", children: label }), temApoio && _jsx("div", { className: "progress-detail", "aria-hidden": emTexto != null || undefined, children: detail }), valor && _jsx("div", { className: "progress-detail", "aria-hidden": "true", children: valor }), _jsx("div", { className: cx("progress", semTotal && "progress-indeterminate", tone !== "brand" && `progress-tone-${tone}`, size !== "md" && `progress-${size}`), role: "progressbar", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": pct, "aria-valuetext": valuetext, children: _jsx("span", { style: pct == null ? undefined : { width: `${pct}%` } }) })] });
 }
-const CANTO_DO_ESQUELETO = { control: "var(--radius-control)", card: "var(--radius-card)" };
+const CANTO_DO_ESQUELETO = { sm: "var(--radius-sm)", control: "var(--radius-control)", card: "var(--radius-card)" };
 export function Skeleton({ animation = "pulse", width, height, radius, isLoading, className, style, children, ...props }) {
     if (isLoading === false)
         return _jsx(_Fragment, { children: children });
     const medida = width != null || height != null || radius != null
-        ? { ...(width != null ? { inlineSize: typeof width === "number" ? `${width}px` : width } : null), ...(height != null ? { blockSize: `${height}px` } : null),
-            ...(radius != null ? { borderRadius: typeof radius === "number" ? `${radius}px` : CANTO_DO_ESQUELETO[radius] } : null), ...style }
+        ? { ...(width != null ? { inlineSize: width } : null), ...(height != null ? { blockSize: height } : null),
+            ...(radius != null ? { borderRadius: CANTO_DO_ESQUELETO[radius] } : null), ...style }
         : style;
     return _jsx("div", { className: cx("skeleton", animation === "none" && "skeleton-static", className), "aria-hidden": "true", style: medida, ...props, children: isLoading === true ? null : children });
 }

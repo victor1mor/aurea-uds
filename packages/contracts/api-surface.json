@@ -6,7 +6,7 @@
     "modulos": 42,
     "componentes": 148,
     "hooks": 16,
-    "aliasesLiterais": 127,
+    "aliasesLiterais": 128,
     "propsDistintas": 432
   },
   "aliases": {
@@ -2468,8 +2468,12 @@
     },
     "SkeletonRadius": {
       "module": "markup",
-      "raw": "number | \"control\" | \"card\"",
-      "union": null
+      "raw": "\"sm\" | \"control\" | \"card\"",
+      "union": [
+        "sm",
+        "control",
+        "card"
+      ]
     },
     "HeaderInset": {
       "module": "markup",
@@ -9906,20 +9910,24 @@
             {
               "name": "width",
               "optional": true,
-              "type": "number | `${number}%`",
+              "type": "string",
               "values": null
             },
             {
               "name": "height",
               "optional": true,
-              "type": "number",
+              "type": "string",
               "values": null
             },
             {
               "name": "radius",
               "optional": true,
               "type": "SkeletonRadius",
-              "values": null
+              "values": [
+                "sm",
+                "control",
+                "card"
+              ]
             },
             {
               "name": "isLoading",

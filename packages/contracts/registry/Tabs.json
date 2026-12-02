@@ -124,6 +124,11 @@
     "panel": [
       "card",
       "plain"
+    ],
+    "justify": [
+      "start",
+      "center",
+      "end"
     ]
   },
   "responsive": {

@@ -122,6 +122,10 @@
     "indicatorPlacement": [
       "start",
       "end"
+    ],
+    "align": [
+      "center",
+      "start"
     ]
   }
 }

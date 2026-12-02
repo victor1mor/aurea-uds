@@ -4678,7 +4678,7 @@ img,svg { display:block; }
    valores do nativo (E5). Sem ele, cada peça fica como sempre foi: a caixa e o rádio no meio da primeira linha (`start`), a
    chave no meio do bloco (`center`). Só muda com texto de mais de uma linha. */
 :is(.checkbox,.radio).control-align-center { align-items:center; } :is(.checkbox,.radio).control-align-center > .control-mark { margin-top:0; }
-.switch.control-align-start { align-items:flex-start; } .switch.control-align-start > .switch-track { margin-top:max(0px, calc((1lh - var(--switch-h)) / 2)); }
+.switch.control-align-start { align-items:flex-start; } .switch.control-align-start > .switch-track { margin-top:max(0%, calc((1lh - var(--switch-h)) / 2)); }
 /* O TRILHO DO SWITCH (0.32.0): o da referência, 40 × 20 (sm 32 × 16, lg 48 × 24) — a largura é o
    dobro da altura. Era 42 × 24. A altura é a de controle MENOS 16: dá exatamente os três dela
    (32 · 36 · 40 → 16 · 20 · 24), continua andando com a densidade e passa pela `--step-h`, que é o

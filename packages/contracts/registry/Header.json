@@ -209,6 +209,11 @@
       "md",
       "sm",
       "xl"
+    ],
+    "inset": [
+      "bar",
+      "page",
+      "none"
     ]
   }
 }
