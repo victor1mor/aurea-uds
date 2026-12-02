@@ -10,9 +10,14 @@
     "native": "stable"
   },
   "variants": [],
-  "sizes": [],
+  "sizes": [
+    "lg",
+    "md",
+    "sm"
+  ],
   "responsive": {
-    "orientation": "visual"
+    "orientation": "visual",
+    "size": "visual"
   },
   "states": [
     "default",

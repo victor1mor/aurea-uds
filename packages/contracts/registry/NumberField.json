@@ -22,7 +22,8 @@
     "invalid",
     "readonly",
     "at-min",
-    "at-max"
+    "at-max",
+    "rolling"
   ],
   "tokens": [
     "--space-1",

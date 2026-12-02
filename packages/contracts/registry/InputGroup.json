@@ -10,7 +10,14 @@
     "native": "stable"
   },
   "variants": [],
-  "sizes": [],
+  "sizes": [
+    "lg",
+    "md",
+    "sm"
+  ],
+  "responsive": {
+    "size": "visual"
+  },
   "states": [
     "default",
     "hover",

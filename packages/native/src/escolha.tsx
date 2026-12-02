@@ -623,10 +623,12 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
       accessible={false}
       testID={testID}
       style={[s.codigo, inativo && s.desabilitado, style]}>
-      <Animated.View
+      {/* o balanço do erro vai numa caixa por fora: a fila continua a `View` de sempre */}
+      <Animated.View style={vida.balanco}>
+      <View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={[s.casas, vida.balanco]}>
+        style={s.casas}>
         {Array.from({length}, (_, i) => {
           const digito = valor[i];
           // A da vez é a primeira vazia, só com o campo em foco; cheio, nenhuma (a referência).
@@ -656,6 +658,7 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
             </View>
           );
         })}
+      </View>
       </Animated.View>
       <TextInput
         ref={campoRef}

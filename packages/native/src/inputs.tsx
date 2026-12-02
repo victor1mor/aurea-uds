@@ -45,7 +45,7 @@ import * as React from "react";
 import {
   Animated, Easing, KeyboardAvoidingView as KeyboardAvoidingViewRN, Modal, Platform, Pressable,
   ScrollView, TextInput, View,
-  type KeyboardTypeOptions, type PressableProps, type StyleProp, type TextInputProps, type TextStyle,
+  type KeyboardTypeOptions, type LayoutChangeEvent, type PressableProps, type StyleProp, type TextInputProps, type TextStyle,
   type ViewProps, type ViewStyle,
 } from "react-native";
 import Svg, {Path} from "react-native-svg";
@@ -271,7 +271,7 @@ export interface FieldProps extends ViewProps {
  * posição) sobem 6 e aparecem, uma depois da outra (30 entre elas), no tempo e na curva de quem abre. As palavras quebram
  * a linha como o texto quebraria. Em repouso, o `Text` de sempre.
  */
-function FraseQueTroca({children, tone}: {children: string; tone: "muted" | "danger"}) {
+function FraseQueTroca({children, tone, onLayout}: {children: string; tone: "muted" | "danger"; onLayout?: (e: LayoutChangeEvent) => void}) {
   const t = useAureaTokens();
   const reduzir = useReduceMotion();
   const anterior = React.useRef(children);
@@ -296,10 +296,10 @@ function FraseQueTroca({children, tone}: {children: string; tone: "muted" | "dan
     a.start(({finished}) => { if (finished) setTroca(null); });
     return () => a.stop();
   }, [troca]);
-  if (!troca) return <Text size="xs" tone={tone}>{children}</Text>;
+  if (!troca) return <Text size="xs" tone={tone} onLayout={onLayout}>{children}</Text>;
   // o leitor de tela ouve a frase inteira, uma vez; os pedaços são só desenho
   return (
-    <View accessible accessibilityLabel={children} style={{flexDirection: "row", flexWrap: "wrap"}}>
+    <View accessible accessibilityLabel={children} onLayout={onLayout} style={{flexDirection: "row", flexWrap: "wrap"}}>
       {palavras.map((p, i) => (
         <Animated.View key={`${troca.n}-${i}`} style={{opacity: valores[i], transform: [{translateY: valores[i].interpolate({inputRange: [0, 1], outputRange: [t.size.space1 + t.size.space05, 0]})}]}}>
           <Text size="xs" tone={tone}>{i < palavras.length - 1 ? `${p} ` : p}</Text>
@@ -323,6 +323,8 @@ function LinhaDoCampo({children, tone}: {children: React.ReactNode; tone: "muted
   if (!a.montado) return null;
   const mostrar = tem ? children : ultimo.current;
   const f = a.conteudo ? Number(a.conteudo.opacity ?? 1) : 1;
+  // Parada, a linha é o texto de antes, sem caixa em volta (o desenho de antes do lote 135); a medida vem do próprio texto
+  if (!a.caixa && !a.conteudo && typeof mostrar === "string") return <FraseQueTroca tone={tone} onLayout={a.aoMedir}>{mostrar}</FraseQueTroca>;
   return (
     <View style={[a.caixa, f < 1 && {marginTop: -t.size.space2 * (1 - f)}]}
           accessibilityElementsHidden={!tem} importantForAccessibility={tem ? "auto" : "no-hide-descendants"}>
@@ -849,7 +851,7 @@ function OlhoComRisco({size = 24, color}: {size?: number; color?: string}) {
       <Icon name="eye" size={size} color={cor} icons={icons} />
       <Animated.View pointerEvents="none" style={{
         position: "absolute", left: 12 * k - comprimento / 2, top: 12 * k - traco / 2, width: comprimento, height: traco,
-        borderRadius: traco / 2, backgroundColor: cor, opacity: v.interpolate({inputRange: [0, 0.01, 1], outputRange: [0, 1, 1]}),
+        ...canto(traco / 2), backgroundColor: cor, opacity: v.interpolate({inputRange: [0, 0.01, 1], outputRange: [0, 1, 1]}),
         // da ponta de cima: gira, e o traço cresce a partir da ponta da esquerda
         transform: [{rotate: angulo}, {translateX: v.interpolate({inputRange: [0, 1], outputRange: [-comprimento / 2, 0]})}, {scaleX: v}],
       }} />

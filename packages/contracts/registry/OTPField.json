@@ -20,7 +20,8 @@
     "filled",
     "complete",
     "disabled",
-    "invalid"
+    "invalid",
+    "rising"
   ],
   "tokens": [
     "--space-2",
