@@ -480,7 +480,8 @@ describe("CommandPalette — a paleta com motor", () => {
       <CommandPalette open onClose={() => {}} items={COMANDOS([])} />
     </main></AureaProvider>);
     await u.type(screen.getByRole("combobox"), "the");
-    expect(screen.getAllByRole("option").map(o => o.textContent)).toEqual(["Toggle theme⌘T"]);
+    // Lote 134: o "⌘" do atalho ganhou nome para o leitor de tela ("Command T"), em texto escondido junto do que se vê.
+    expect(screen.getAllByRole("option").map(o => o.textContent)).toEqual(["Toggle theme⌘TCommand T"]);
   });
 
   // A regra que separa este componente de uma lista: escolher EXECUTA e FECHA, nessa ordem. Se

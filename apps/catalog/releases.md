@@ -10,6 +10,14 @@ Navigation pieces move with the spring tokens, the Link focus ring gets a 12 cor
 
 [Read full release notes →](https://aureauds.dev/release-v0-100-0.md)
 
+## v0.98.0
+
+December 2, 2026
+
+Anchored badges take the size you ask for; SearchField draws its own clear button in every browser; key symbols get a name for screen readers; and a few measurements move to what most design systems do.
+
+[Read full release notes →](https://aureauds.dev/release-v0-98-0.md)
+
 ## v0.97.0
 
 December 2, 2026

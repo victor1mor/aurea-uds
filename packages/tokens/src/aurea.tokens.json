@@ -461,7 +461,7 @@
     "opacity-disabled": {
       "$type": "number",
       "$value": 0.5,
-      "$description": "A opacidade do que está desativado — R-07, 24/09/2026. É o único token de opacidade da referência (0.5 no pacote web dela, usado 51 vezes) e o 0,5 que os campos, o menu e o Combobox da Aurea já usavam. O 0,45 do botão desativado (`.btn:disabled`) continua fora, de propósito: mudar é mudar a aparência publicada."
+      "$description": "A opacidade do que está desativado — R-07, 24/09/2026. É o único token de opacidade da referência (0.5 no pacote web dela, usado 51 vezes) e o 0,5 que os campos, o menu e o Combobox da Aurea já usavam. ~~O 0,45 do botão desativado (`.btn:disabled`) continua fora, de propósito: mudar é mudar a aparência publicada.~~ Lote 134 (01/12/2026): o botão desativado e a `NavList` também usam este token, na web e no nativo (pela maioria das referências que apagam pela transparência, 3 de 3)."
     },
     "shadow-sm": {
       "$type": "shadow",

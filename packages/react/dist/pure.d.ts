@@ -56,6 +56,7 @@ export interface AureaStrings {
     decrement: string;
     comboboxEmpty: string;
     comboboxClear: string;
+    searchClear: string;
     comboboxOpen: string;
     comboboxRemove: string;
     comboboxLoading: string;

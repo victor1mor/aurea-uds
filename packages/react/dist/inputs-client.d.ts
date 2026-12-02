@@ -42,7 +42,7 @@ export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
      *  sempre. O `size` muda altura e letra, nunca largura. */
     width?: string;
 }
-export declare function SearchField({ icon, className, size, width, ...props }: SearchFieldProps): React.JSX.Element;
+export declare function SearchField({ icon, className, size, width, onChange, onKeyDown, ref, ...props }: SearchFieldProps): React.JSX.Element;
 export declare function NumberField({ value, defaultValue, onValueChange, min, max, step, disabled, readOnly, required, label, id, name, format, locale, className, scrubbable, scrubDirection, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }: {
     value?: number | null;
     defaultValue?: number;

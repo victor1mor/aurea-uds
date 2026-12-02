@@ -80,10 +80,13 @@ describe("Button — API do exemplar", () => {
     wrap(<Button kbd="⌘K">Command</Button>);
     const el = screen.getByRole("button", {name: /Command/});
     expect(el).toHaveAttribute("aria-keyshortcuts", "⌘K");
-    expect(within(el).getByText("⌘K").tagName).toBe("KBD");
+    // Lote 134: o que se vê ("⌘K") mora num pedaço escondido do leitor DENTRO do `<kbd>`, e o leitor ouve "Command K".
+    const tecla = within(el).getByText("⌘K").closest("kbd")!;
+    expect(tecla.tagName).toBe("KBD");
+    expect(el).toHaveAccessibleName(/Command K$/);
     // O tamanho de dentro do botão é declarado por CLASSE (`btn-kbd`), e não pelo contexto: com o botão de busca
     // do site em toda página, o `.kbd` de 24 e o de 20 dividiam a página, e a trava de geometria reprovou (14/10/2026).
-    expect(within(el).getByText("⌘K")).toHaveClass("kbd", "btn-kbd");
+    expect(tecla).toHaveClass("kbd", "btn-kbd");
   });
 
   test("fullWidth só acrescenta a classe de largura — não troca a forma", () => {
