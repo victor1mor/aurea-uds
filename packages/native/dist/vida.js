@@ -129,6 +129,115 @@ export function useLarguraQueAcompanha(chave, ativo, conteudo) {
     const copia = medindo ? conteudo : null;
     return { estilo, aoMedir, copia, aoMedirCopia };
 }
+// ── A ALTURA QUE ABRE E FECHA (o lote 132, o 1.0-G, a onda 3) ─────────────────────────────────────────
+// O par do `abrirAltura`/`fecharAltura` da web. A altura não anda pelo motor do aparelho (ele só move `transform` e
+// `opacity`): anda pelo relógio da tela, como a largura que acompanha. Abre com a mola suave, fecha com a firme (sai mais
+// rápido do que entra); trocar no meio parte de onde está. Sem desfoque (o aparelho não tem): o conteúdo desce 6 e aparece.
+/**
+ * O CONTEÚDO QUE ABRE (o `Accordion`). `aberto` manda. Devolve se o conteúdo fica montado (fica, durante o fechar), o estilo
+ * da caixa de fora (só durante a troca; em repouso, `null`), o estilo do conteúdo (a descida e a transparência) e o
+ * `aoMedir`, que vai no conteúdo de DENTRO (ele mede a altura natural, que a caixa de fora não limita).
+ */
+export function useAlturaQueAbre(aberto) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const [p, setP] = React.useState(null);
+    const [montado, setMontado] = React.useState(aberto);
+    const altura = React.useRef(null);
+    const atual = React.useRef(aberto ? 1 : 0);
+    const parar = React.useRef(null);
+    const esperando = React.useRef(false);
+    const primeira = React.useRef(true);
+    React.useEffect(() => () => parar.current?.(), []);
+    const andar = React.useCallback((para) => {
+        parar.current?.();
+        const mola = para === 1 ? t.spring.springSmooth : t.spring.springFirm;
+        parar.current = animarMola(atual.current, para, mola, (x) => { atual.current = x; setP(x); }, { eps: 0.002, aoFim: () => {
+                atual.current = para;
+                parar.current = null;
+                setP(null);
+                if (para === 0)
+                    setMontado(false);
+            } });
+    }, [t.spring.springSmooth, t.spring.springFirm]);
+    React.useLayoutEffect(() => {
+        if (primeira.current) {
+            primeira.current = false;
+            return;
+        }
+        if (reduzir !== false) {
+            parar.current?.();
+            atual.current = aberto ? 1 : 0;
+            setP(null);
+            setMontado(aberto);
+            return;
+        }
+        if (aberto) {
+            setMontado(true);
+            // A altura do conteúdo só existe depois de ele montar: a primeira medida dá a partida.
+            if (altura.current == null || !montado) {
+                atual.current = Math.min(atual.current, 1);
+                setP(atual.current);
+                esperando.current = true;
+                return;
+            }
+            andar(1);
+        }
+        else
+            andar(0);
+    }, [aberto]);
+    // A medida só vale parada (ou a primeira, que dá a partida): no meio da mola, o conteúdo pode vir apertado pela caixa.
+    const aoMedir = (e) => {
+        if (p != null && !esperando.current)
+            return;
+        altura.current = e.nativeEvent.layout.height;
+        if (esperando.current) {
+            esperando.current = false;
+            andar(1);
+        }
+    };
+    const f = p == null ? null : Math.max(0, p);
+    return {
+        montado,
+        caixa: f == null || altura.current == null ? (f == null ? null : { height: 0, overflow: "hidden" }) : { height: altura.current * f, overflow: "hidden" },
+        conteudo: f == null ? null : { flexShrink: 0, opacity: Math.min(1, f), transform: [{ translateY: -(t.size.space1 + t.size.space05) * (1 - Math.min(1, f)) }] },
+        aoMedir,
+    };
+}
+/**
+ * A CAIXA QUE FECHA (o `Alert` dispensado). `aoMedir` vai na própria caixa; `fechar(aoFim)` fecha a altura e a
+ * transparência com a mola firme e só então chama `aoFim` (o app tira a caixa). Se o app não tirar, dois quadros depois
+ * ela volta a ser como era. Com menos movimento, `aoFim` na hora.
+ */
+export function useCaixaQueFecha() {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const [p, setP] = React.useState(null);
+    const altura = React.useRef(null);
+    const vivo = React.useRef(true);
+    const parar = React.useRef(null);
+    React.useEffect(() => () => { vivo.current = false; parar.current?.(); }, []);
+    const aoMedir = (e) => { if (p == null)
+        altura.current = e.nativeEvent.layout.height; };
+    const fechar = (aoFim) => {
+        if (reduzir !== false || altura.current == null) {
+            aoFim();
+            return;
+        }
+        if (parar.current)
+            return;
+        parar.current = animarMola(1, 0, t.spring.springFirm, (x) => setP(Math.max(0, x)), { eps: 0.002, aoFim: () => {
+                aoFim();
+                requestAnimationFrame(() => requestAnimationFrame(() => { parar.current = null; if (vivo.current)
+                    setP(null); }));
+            } });
+    };
+    const estilo = p == null || altura.current == null ? null
+        : { height: altura.current * p, opacity: Math.min(1, p), overflow: "hidden" };
+    // `fracao` (0 a 1, ou `null` em repouso): quem tem recheio o encolhe junto — a altura do aparelho inclui o recheio, e
+    // sem isso a caixa pararia na altura dele.
+    return { estilo, fracao: p, aoMedir, fechar };
+}
 // ── OS NÚMEROS QUE ROLAM ─────────────────────────────────────────────────────────────────────────
 const VOLTAS = 5, MEIO = 20;
 const ehAlgarismo = (c) => c >= "0" && c <= "9";

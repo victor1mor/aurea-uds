@@ -32,6 +32,28 @@ export declare function useLarguraQueAcompanha(chave: string, ativo: boolean, co
     aoMedirCopia: (e: LayoutChangeEvent) => void;
 };
 /**
+ * O CONTEÚDO QUE ABRE (o `Accordion`). `aberto` manda. Devolve se o conteúdo fica montado (fica, durante o fechar), o estilo
+ * da caixa de fora (só durante a troca; em repouso, `null`), o estilo do conteúdo (a descida e a transparência) e o
+ * `aoMedir`, que vai no conteúdo de DENTRO (ele mede a altura natural, que a caixa de fora não limita).
+ */
+export declare function useAlturaQueAbre(aberto: boolean): {
+    montado: boolean;
+    caixa: ViewStyle | null;
+    conteudo: ViewStyle | null;
+    aoMedir: (e: LayoutChangeEvent) => void;
+};
+/**
+ * A CAIXA QUE FECHA (o `Alert` dispensado). `aoMedir` vai na própria caixa; `fechar(aoFim)` fecha a altura e a
+ * transparência com a mola firme e só então chama `aoFim` (o app tira a caixa). Se o app não tirar, dois quadros depois
+ * ela volta a ser como era. Com menos movimento, `aoFim` na hora.
+ */
+export declare function useCaixaQueFecha(): {
+    estilo: ViewStyle | null;
+    fracao: number | null;
+    aoMedir: (e: LayoutChangeEvent) => void;
+    fechar: (aoFim: () => void) => void;
+};
+/**
  * OS NÚMEROS QUE ROLAM. `children` é o texto JÁ formatado. Em repouso, `render(texto)` desenha o texto inteiro. Na troca,
  * cada algarismo que mudou gira, com a mola de rolo, para o lado em que o número andou; os da esquerda param primeiro.
  * `linha` é a altura da linha do texto, em dp: a janela de cada rolo. O leitor de tela ouve o texto (quem o diz é a peça
