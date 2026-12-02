@@ -74,7 +74,7 @@
       "name": "onValueChange",
       "type": "(value: string) => void",
       "default": "—",
-      "description": "Fires on every character, including when a full code is pasted at once."
+      "description": "Fires on every character, including when a full code is pasted at once. The typed character rises into its box; a pasted code rises in a wave, left to right. With mask, nothing rises. With reduced motion, nothing moves."
     },
     {
       "name": "mask",
@@ -110,7 +110,7 @@
       "name": "aria-invalid",
       "type": "boolean | \"true\" | \"false\"",
       "default": "—",
-      "description": "Every box turns red like the other fields, and a screen reader hears \"invalid\" on each one. Inside a Field with error it arrives on its own. Web only."
+      "description": "Every box turns red like the other fields, and a screen reader hears \"invalid\" on each one. Inside a Field with error it arrives on its own. Web only. When the error appears, the row shakes once (not with reduced motion)."
     },
     {
       "name": "aria-labelledby",

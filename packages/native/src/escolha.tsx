@@ -11,7 +11,7 @@
 // do `BottomSheet` (`overlays.tsx`).
 import * as React from "react";
 import {
-  Animated, PanResponder, Platform, Pressable, TextInput, View,
+  Animated, Easing, PanResponder, Platform, Pressable, TextInput, View,
   type AccessibilityActionEvent, type GestureResponderEvent, type LayoutChangeEvent,
   type PanResponderGestureState, type StyleProp, type TextStyle, type ViewStyle,
 } from "react-native";
@@ -525,6 +525,62 @@ function proximoCodigo(anterior: string, texto: string, tamanho: number): string
 }
 
 /**
+ * O dígito que acabou de entrar SOBE na casa dele (o lote 135): de 6 abaixo e apagado até o lugar, no tempo e na curva de
+ * quem abre (`durationSlow`, `easeEmphasized`); vários de uma vez (colar, o código do SMS) sobem em onda, 40 entre um e o
+ * outro. Sem desfoque (o aparelho não desenha borrão barato). A caixa só existe durante a subida: em repouso, a casa é a
+ * de sempre.
+ */
+function DigitoQueSobe({ordem, aoFim, children}: {ordem: number; aoFim: () => void; children: React.ReactNode}) {
+  const t = useAureaTokens();
+  const v = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    const a = Animated.timing(v, {toValue: 1, duration: t.size.durationSlow, delay: Math.min(ordem, 8) * 40,
+      easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: driverNativo()});
+    a.start(() => aoFim());
+    return () => a.stop();
+  }, []);
+  return <Animated.View style={{opacity: v, transform: [{translateY: v.interpolate({inputRange: [0, 1], outputRange: [t.size.space1 + t.size.space05, 0]})}]}}>{children}</Animated.View>;
+}
+
+/**
+ * Os dígitos que mudaram desde a última vez e o balanço quando o erro APARECE (o lote 135). Com "menos movimento" — ou
+ * enquanto o sistema não respondeu —, nada sobe e nada balança.
+ */
+function useCasasComVida(valor: string, mask: boolean | undefined, invalido: boolean) {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const antes = React.useRef(valor);
+  const [subindo, setSubindo] = React.useState<Record<number, {ordem: number; vez: number}>>({});
+  const vez = React.useRef(0);
+  React.useEffect(() => {
+    const de = antes.current; antes.current = valor;
+    if (mask || de === valor || reduzir !== false) return;
+    const novos: Record<number, {ordem: number; vez: number}> = {};
+    let ordem = 0;
+    for (let i = 0; i < valor.length; i++) if (valor[i] !== de[i]) novos[i] = {ordem: ordem++, vez: ++vez.current};
+    if (ordem) setSubindo((s) => ({...s, ...novos}));
+  }, [valor]);
+  const terminou = (i: number, n: number) => setSubindo((s) => {
+    if (s[i]?.vez !== n) return s;
+    const {[i]: _, ...resto} = s; return resto;
+  });
+  const balanco = React.useRef(new Animated.Value(0)).current;
+  const [balancando, setBalancando] = React.useState(false);
+  const eraInvalido = React.useRef(invalido);
+  React.useEffect(() => {
+    const era = eraInvalido.current; eraInvalido.current = invalido;
+    if (!invalido || era || reduzir !== false) return;
+    // um balanço só, de 6 que diminui, no tempo de quem abre; o fim é o lugar de sempre
+    setBalancando(true);
+    const a = Animated.sequence([-6, 5, -3, 2, 0].map((x) => Animated.timing(balanco, {toValue: x, duration: t.size.durationSlow / 5,
+      easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo()})));
+    a.start(() => setBalancando(false));
+    return () => a.stop();
+  }, [invalido]);
+  return {subindo, terminou, balanco: balancando ? {transform: [{translateX: balanco}]} : null};
+}
+
+/**
  * O campo de código de uso único — a anatomia da referência: UM campo de texto invisível por cima
  * das casas, que só desenham. É ele que recebe o teclado, o colar e o código do SMS
  * (`textContentType="oneTimeCode"` no iPhone, `autoComplete="sms-otp"` no Android).
@@ -550,6 +606,7 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
   const valor = value !== undefined ? soDigitos(value).slice(0, length) : proprio;
   const [focado, setFocado] = React.useState(false);
   const campoRef = React.useRef<React.ComponentRef<typeof TextInput>>(null);
+  const vida = useCasasComVida(valor, mask, invalido);
 
   const aoDigitar = (texto: string) => {
     const novo = proximoCodigo(valor, texto, length);
@@ -566,10 +623,10 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
       accessible={false}
       testID={testID}
       style={[s.codigo, inativo && s.desabilitado, style]}>
-      <View
+      <Animated.View
         accessibilityElementsHidden
         importantForAccessibility="no-hide-descendants"
-        style={s.casas}>
+        style={[s.casas, vida.balanco]}>
         {Array.from({length}, (_, i) => {
           const digito = valor[i];
           // A da vez é a primeira vazia, só com o campo em foco; cheio, nenhuma (a referência).
@@ -590,12 +647,16 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
               {digito != null
                 ? (mask
                   ? <View style={[s.ponto, pele && {backgroundColor: pele.color}]} />
-                  : <Text style={[s.digito, pele && {color: pele.color}]}>{digito}</Text>)
+                  : vida.subindo[i]
+                    ? <DigitoQueSobe key={vida.subindo[i].vez} ordem={vida.subindo[i].ordem} aoFim={() => vida.terminou(i, vida.subindo[i]!.vez)}>
+                        <Text style={[s.digito, pele && {color: pele.color}]}>{digito}</Text>
+                      </DigitoQueSobe>
+                    : <Text style={[s.digito, pele && {color: pele.color}]}>{digito}</Text>)
                 : ativa ? <CursorDoCodigo cor={pele?.color} /> : null}
             </View>
           );
         })}
-      </View>
+      </Animated.View>
       <TextInput
         ref={campoRef}
         testID={testID ? `${testID}-campo` : undefined}

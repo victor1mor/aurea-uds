@@ -2433,6 +2433,22 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
           h(A.Field, {label: "Website", error: "Enter a full address"},
             h(A.InputGroup, null, h(A.InputGroupAddon, null, "https://"), h(A.Input, {defaultValue: "example"})))),
       },
+      {
+        title: "Size and disabled from the group",
+        description: "size and disabled on the group reach the field and the buttons inside, as on native — what a field or a button says itself wins.",
+        code: `<InputGroup size="lg">
+  <InputGroupAddon>https://</InputGroupAddon>
+  <Input placeholder="acme.dev" aria-label="Domain" />
+</InputGroup>
+<InputGroup disabled>
+  <Input defaultValue="you@acme.dev" aria-label="E-mail" />
+  <InputGroupAddon side="end" layout="inline"><Button variant="ghost" size="sm" onClick={copy}>Copy</Button></InputGroupAddon>
+</InputGroup>`,
+        render: () => h("div", {style: {display: "grid", gap: "var(--space-3)", width: "min(360px, 100%)"}},
+          h(A.InputGroup, {size: "lg"}, h(A.InputGroupAddon, null, "https://"), h(A.Input, {placeholder: "acme.dev", "aria-label": "Domain"})),
+          h(A.InputGroup, {disabled: true}, h(A.Input, {defaultValue: "you@acme.dev", "aria-label": "E-mail"}),
+            h(A.InputGroupAddon, {side: "end", layout: "inline"}, h(A.Button, {variant: "ghost", size: "sm", onClick: () => {}}, "Copy")))),
+      },
     ],
   },
 
@@ -2504,6 +2520,15 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
 <Checkbox label="Show both passwords" checked={visible} onChange={(e) => setVisible(e.target.checked)} />`,
         render: () => h(SenhasJuntas),
       },
+      {
+        title: "A glyph in front, tidy on leaving",
+        description: "leading puts a drawing before the field, inside the same box, as on native. formatOnBlur rewrites the text when the focus leaves — here it trims the spaces a paste brings along. When the password shows, a slash draws itself over the eye; hiding erases it, faster.",
+        code: `<Field label="Password">
+  <PasswordField leading={<Icon name="lock" />} formatOnBlur={(text) => text.trim()} />
+</Field>`,
+        render: () => h("div", {style: {width: "min(320px, 100%)"}},
+          h(A.Field, {label: "Password"}, h(A.PasswordField, {leading: h(A.Icon, {name: "lock"}), formatOnBlur: (t) => t.trim(), defaultValue: "  correct-horse  "}))),
+      },
     ],
   },
 
@@ -2571,6 +2596,9 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
       h(A.NumberField, {label: "Price", name: "price", defaultValue: 1234.5,
         format: {style: "currency", currency: "BRL"}, locale: "pt-BR"})),
     examples: [
+      eixo({titulo: "Sizes", descricao: "The field's step, as on native. The digits roll when the buttons, the arrow keys, the wheel or the drag change the number — never while typing.",
+        Comp: A.NumberField, nome: "NumberField", prop: "size", valores: ["sm", "md", "lg"],
+        base: {defaultValue: 8, min: 0, max: 99, label: "Quantity"}, coluna: true}),
       eixo({titulo: "Drag to change", descricao: "scrubbable adds a handle you pull to change the value; scrubDirection says which way. The buttons and the keys keep working.",
         Comp: A.NumberField, nome: "NumberField", prop: "scrubDirection", valores: ["horizontal", "vertical"],
         base: {scrubbable: true, defaultValue: 50, min: 0, max: 100, label: "Opacity"}, coluna: true}),

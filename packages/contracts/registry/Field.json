@@ -63,7 +63,7 @@
       "name": "error",
       "type": "ReactNode",
       "default": "—",
-      "description": "Shown below the control when the value is rejected, and joined to hint in the description. Also sets aria-invalid on the control: a red border alone says nothing to a colour-blind or blind user."
+      "description": "Shown below the control when the value is rejected, and joined to hint in the description. Also sets aria-invalid on the control: a red border alone says nothing to a colour-blind or blind user. When it appears or goes away, its line opens or closes its height with a spring (an error already there on load does not move); when the message changes, only the new words rise in. With reduced motion, nothing moves."
     },
     {
       "name": "id",
@@ -99,13 +99,25 @@
       "name": "description",
       "type": "ReactNode",
       "default": "—",
-      "description": "Help text that needs a sentence: it sits under the control and does not share the label's line. `hint` stays a short note beside the label. It is the reference library's Description and the `description` Checkbox already has. Joins aria-describedby in screen order: hint, description, error."
+      "description": "Help text that needs a sentence: it sits under the control and does not share the label's line. `hint` stays a short note beside the label. It is the reference library's Description and the `description` Checkbox already has. Joins aria-describedby in screen order: hint, description, error. It opens, closes and changes like error."
     },
     {
       "name": "required",
       "type": "boolean",
       "default": "false",
       "description": "The red asterisk after the label (hidden from screen readers) and required on the control — which is what announces it. On native the asterisk is drawn only: React Native has no required state for the screen reader."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "Disables the control inside, as on native: it reaches the one control the Field names. The control's own disabled wins."
+    },
+    {
+      "name": "size",
+      "type": "Responsive<FieldSize>",
+      "default": "—",
+      "description": "The size step of the control inside, as on native: it reaches the one control the Field names (not Range). The control's own size wins."
     }
   ],
   "axes": {

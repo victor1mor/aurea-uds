@@ -10,7 +10,11 @@
     "native": "supported"
   },
   "variants": [],
-  "sizes": [],
+  "sizes": [
+    "lg",
+    "md",
+    "sm"
+  ],
   "states": [
     "default",
     "focus",
@@ -71,7 +75,7 @@
       "name": "onValueChange",
       "type": "(value: number | null) => void",
       "default": "none",
-      "description": "Fires with the parsed number, or null when the field is cleared."
+      "description": "Fires with the parsed number, or null when the field is cleared. When the buttons, the arrow keys, the wheel or the drag change the number, its digits roll toward the side the number moved; typing never rolls, and the screen reader hears the field, which does not change. With reduced motion, nothing rolls."
     },
     {
       "name": "min / max",
@@ -140,6 +144,12 @@
       "description": "Goes to the text field in the middle. Inside a Field it arrives on its own, pointing at the hint and the error message. Web only."
     },
     {
+      "name": "size",
+      "type": "Responsive<FieldSize>",
+      "default": "md",
+      "description": "The field's step: the height and the letter of the field and of both buttons. The same name as on native; inside a Field with size, it arrives on its own."
+    },
+    {
       "name": "className",
       "type": "string",
       "default": "—",
@@ -157,5 +167,8 @@
       "horizontal",
       "vertical"
     ]
+  },
+  "responsive": {
+    "size": "visual"
   }
 }

@@ -76,6 +76,20 @@ export default {
         h(Field, {label: "Plan"}, h(Input, {defaultValue: "Pro", disabled: true}))),
     },
     {
+      title: "Size and disabled from the Field",
+      description: "size and disabled on the Field reach the control inside, as on native — the control's own value wins. "
+        + "When the error appears or goes away, its line opens and closes with a spring; when the message changes, only the "
+        + "new words rise in. With reduced motion, nothing moves.",
+      code: [
+        '<Field label="Coupon" size="sm"><Input defaultValue="SPRING" /></Field>',
+        '<Field label="Plan" disabled><Input defaultValue="Pro" /></Field>',
+      ].join("
+"),
+      render: () => h("div", {style: stack},
+        h(Field, {label: "Coupon", size: "sm"}, h(Input, {defaultValue: "SPRING"})),
+        h(Field, {label: "Plan", disabled: true}, h(Input, {defaultValue: "Pro"}))),
+    },
+    {
       title: "Label beside the control",
       description: "orientation=\"horizontal\" puts the label to the left of the control — the settings-form row. "
         + "The error still falls under the control, because it talks about the value.",

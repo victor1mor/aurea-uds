@@ -57,6 +57,7 @@ import {FilaRolante, type AureaFilaJustify} from "./rolagem.js";
 import {IconButton} from "./actions.js";
 import {Icon, type AureaIconRegistry, type AureaIcon} from "./icon.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
+import {useAlturaQueAbre} from "./vida.js";
 import {IndicadorQueDesliza, useFilaQueDesliza} from "./deslize.js";
 import {RecuoDaFolha} from "./screen.js";
 import {Text} from "./text.js";
@@ -266,6 +267,73 @@ export interface FieldProps extends ViewProps {
 }
 
 /**
+ * A FRASE QUE TROCA (o lote 135): quando a frase de ajuda ou de erro muda, só as PALAVRAS novas (comparadas na mesma
+ * posição) sobem 6 e aparecem, uma depois da outra (30 entre elas), no tempo e na curva de quem abre. As palavras quebram
+ * a linha como o texto quebraria. Em repouso, o `Text` de sempre.
+ */
+function FraseQueTroca({children, tone}: {children: string; tone: "muted" | "danger"}) {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const anterior = React.useRef(children);
+  const [troca, setTroca] = React.useState<{de: string; para: string; n: number} | null>(null);
+  React.useLayoutEffect(() => {
+    const de = anterior.current; anterior.current = children;
+    if (de === children || !de || reduzir !== false) { if (troca) setTroca(null); return; }
+    setTroca((x) => ({de, para: children, n: (x?.n ?? 0) + 1}));
+  }, [children, reduzir]);
+  const palavras = troca ? troca.para.split(" ") : [];
+  const valores = React.useMemo(() => palavras.map(() => new Animated.Value(0)), [troca]);
+  React.useEffect(() => {
+    if (!troca) return;
+    const velhas = troca.de.split(" ");
+    let ordem = 0;
+    const anims = palavras.flatMap((p, i) => {
+      if (velhas[i] === p) { valores[i].setValue(1); return []; }
+      return [Animated.timing(valores[i], {toValue: 1, duration: t.size.durationSlow, delay: Math.min(ordem++, 8) * 30,
+        easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: driverNativo()})];
+    });
+    const a = Animated.parallel(anims);
+    a.start(({finished}) => { if (finished) setTroca(null); });
+    return () => a.stop();
+  }, [troca]);
+  if (!troca) return <Text size="xs" tone={tone}>{children}</Text>;
+  // o leitor de tela ouve a frase inteira, uma vez; os pedaços são só desenho
+  return (
+    <View accessible accessibilityLabel={children} style={{flexDirection: "row", flexWrap: "wrap"}}>
+      {palavras.map((p, i) => (
+        <Animated.View key={`${troca.n}-${i}`} style={{opacity: valores[i], transform: [{translateY: valores[i].interpolate({inputRange: [0, 1], outputRange: [t.size.space1 + t.size.space05, 0]})}]}}>
+          <Text size="xs" tone={tone}>{i < palavras.length - 1 ? `${p} ` : p}</Text>
+        </Animated.View>
+      ))}
+    </View>
+  );
+}
+
+/**
+ * A LINHA DE AJUDA OU DE ERRO DO `Field` (o lote 135). ABRE a altura com a mola suave quando aparece (o erro que já estava
+ * na primeira tela não "aparece"), FECHA com a firme quando some — o texto de antes fica desenhado durante o fechar,
+ * escondido do leitor de tela —, e o vão do `Field` acima dela abre e fecha junto. Com menos movimento, na hora.
+ */
+function LinhaDoCampo({children, tone}: {children: React.ReactNode; tone: "muted" | "danger"}) {
+  const t = useAureaTokens();
+  const tem = children != null && children !== false && children !== "";
+  const ultimo = React.useRef<React.ReactNode>(children);
+  if (tem) ultimo.current = children;
+  const a = useAlturaQueAbre(tem);
+  if (!a.montado) return null;
+  const mostrar = tem ? children : ultimo.current;
+  const f = a.conteudo ? Number(a.conteudo.opacity ?? 1) : 1;
+  return (
+    <View style={[a.caixa, f < 1 && {marginTop: -t.size.space2 * (1 - f)}]}
+          accessibilityElementsHidden={!tem} importantForAccessibility={tem ? "auto" : "no-hide-descendants"}>
+      <View onLayout={a.aoMedir} style={a.conteudo}>
+        {typeof mostrar === "string" ? <FraseQueTroca tone={tone}>{mostrar}</FraseQueTroca> : mostrar}
+      </View>
+    </View>
+  );
+}
+
+/**
  * Rótulo, controle, dica e erro — na ordem, com o respiro do CSS.
  *
  * ```tsx
@@ -312,10 +380,9 @@ export function Field({
         {children}
         {/* Lote 131 (01/12/2026): com erro, a dica CONTINUA (era escondida) — como na web e em 6 de 10 referências,
             e na referência do celular. */}
-        {hint != null && (typeof hint === "string"
-          ? <Text size="xs" tone="muted">{hint}</Text> : hint)}
-        {invalido && (typeof error === "string"
-          ? <Text size="xs" tone="danger">{error}</Text> : error)}
+        {/* Lote 135: as duas linhas abrem e fecham a altura, e a frase que muda troca só as palavras novas. */}
+        <LinhaDoCampo tone="muted">{hint}</LinhaDoCampo>
+        <LinhaDoCampo tone="danger">{invalido ? error : null}</LinhaDoCampo>
       </View>
     </CampoCtx.Provider>
   );
@@ -735,20 +802,61 @@ export interface PasswordFieldProps extends Omit<InputProps, "secureTextEntry" |
    */
   leading?: React.ReactNode;
   /**
-   * O registro de glifos, quando o do `AureaProvider` não tem os dois que este componente usa.
+   * O registro de glifos, quando o do `AureaProvider` não tem o que este componente usa.
    *
-   * 🔴 **ELE PRECISA DE DOIS ÍCONES, e isto não estava escrito em lugar nenhum — defeito da
-   * `0.8.2`:** o olho é `eye` e `eye-slash`. Se faltarem no registro, **o botão fica invisível**
-   * e o aviso sai só em desenvolvimento: em produção a pessoa simplesmente não consegue ver a
-   * senha que digitou, sem nada na tela explicando.
+   * 🔴 **ELE PRECISA DO ÍCONE `eye`, e isto não estava escrito em lugar nenhum — defeito da
+   * `0.8.2`:** se faltar no registro, **o botão fica invisível** e o aviso sai só em
+   * desenvolvimento: em produção a pessoa simplesmente não consegue ver a senha que digitou, sem
+   * nada na tela explicando. Desde a 0.99.0 (o lote 135) o risco do "esconder" é desenhado pela
+   * Aurea por cima do olho; o `eye-slash` não é mais usado.
    *
    *     import Olho from "@aurea-uds/native/icons/eye";
-   *     import OlhoOff from "@aurea-uds/native/icons/eye-slash";
-   *     const ICONES = criarRegistroDeIcones({eye: Olho, "eye-slash": OlhoOff});
+   *     const ICONES = criarRegistroDeIcones({eye: Olho});
    *     // no provider, junto dos outros — ou aqui: <PasswordField icons={ICONES} />
    */
   icons?: AureaIconRegistry;
 }
+/** O olho da senha e o estado dele, para o desenho abaixo (que o `IconButton` monta sem saber de nada). */
+const RiscoDoOlho = React.createContext<{riscado: boolean; icons?: AureaIconRegistry}>({riscado: false});
+
+/**
+ * O OLHO COM O RISCO (o lote 135): o MESMO olho nos dois estados, e um RISCO que se desenha por cima dele, da ponta de
+ * cima até a de baixo, quando a senha fica à vista — com a mola suave; ao esconder, ele se apaga mais rápido
+ * (`durationFast`). O risco é o do `eye-slash` do Phosphor (de 4,5 · 3,75 a 19,5 · 20,25, traço de 1,5, numa caixa de 24),
+ * e anda só por `transform`, no motor do aparelho. Com "menos movimento", troca na hora. Precisa só do `eye` no registro.
+ */
+function OlhoComRisco({size = 24, color}: {size?: number; color?: string}) {
+  const t = useAureaTokens();
+  const {riscado, icons} = React.useContext(RiscoDoOlho);
+  const reduzir = useReduceMotion();
+  const v = React.useRef(new Animated.Value(riscado ? 1 : 0)).current;
+  const primeira = React.useRef(true);
+  React.useEffect(() => {
+    if (primeira.current) { primeira.current = false; return; }
+    if (reduzir !== false) { v.setValue(riscado ? 1 : 0); return; }
+    const a = riscado
+      ? Animated.spring(v, {toValue: 1, ...t.spring.springSmooth, restDisplacementThreshold: 0.002, restSpeedThreshold: 0.02, useNativeDriver: driverNativo()})
+      : Animated.timing(v, {toValue: 0, duration: t.size.durationFast, easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo()});
+    a.start();
+    return () => a.stop();
+  }, [riscado]);
+  const k = size / 24;
+  const comprimento = Math.hypot(15, 16.5) * k, traco = 1.5 * k;
+  const angulo = `${Math.atan2(16.5, 15) * 180 / Math.PI}deg`;
+  const cor = color ?? t.color.foreground;
+  return (
+    <View style={{width: size, height: size}}>
+      <Icon name="eye" size={size} color={cor} icons={icons} />
+      <Animated.View pointerEvents="none" style={{
+        position: "absolute", left: 12 * k - comprimento / 2, top: 12 * k - traco / 2, width: comprimento, height: traco,
+        borderRadius: traco / 2, backgroundColor: cor, opacity: v.interpolate({inputRange: [0, 0.01, 1], outputRange: [0, 1, 1]}),
+        // da ponta de cima: gira, e o traço cresce a partir da ponta da esquerda
+        transform: [{rotate: angulo}, {translateX: v.interpolate({inputRange: [0, 1], outputRange: [-comprimento / 2, 0]})}, {scaleX: v}],
+      }} />
+    </View>
+  );
+}
+
 export function PasswordField({
   defaultVisible = false, visible, onVisibleChange, size, disabled, autoCapitalize = "none", leading, icons, testID, style,
   ...rest
@@ -778,8 +886,10 @@ export function PasswordField({
         testID={testID ? `${testID}-campo` : undefined}
       />
       <InputGroupAddon>
+        {/* Lote 135: o mesmo olho, e o risco que se desenha por cima (era trocar o ícone pelo `eye-slash`). */}
+        <RiscoDoOlho.Provider value={{riscado: visivel, icons}}>
         <IconButton
-          name={visivel ? "eye-slash" : "eye"}
+          name={OlhoComRisco}
           label={visivel ? strings.passwordHide : strings.passwordShow}
           appearance="ghost"
           size={tam === "lg" ? "md" : "sm"}
@@ -788,6 +898,7 @@ export function PasswordField({
           onPress={trocar}
           testID={testID ? `${testID}-olho` : undefined}
         />
+        </RiscoDoOlho.Provider>
       </InputGroupAddon>
     </InputGroup>
   );

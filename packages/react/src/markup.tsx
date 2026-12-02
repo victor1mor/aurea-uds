@@ -998,10 +998,23 @@ function ladoDoAdorno(no:ReactNode):"start"|"end"|null{
 // 0.67.0 (ADR-0094): `aria-invalid` não fica na caixa — vai para o campo do meio (o que não é adorno), que é quem o leitor
 // de tela ouve e quem a regra do inválido lê (`.input-group:has(>[aria-invalid="true"])`). O `Field` com `error` o manda
 // sozinho. O campo que já diz o seu `aria-invalid` vence.
-export function InputGroup({className,children,width,style,"aria-invalid":invalido,"aria-labelledby":rotuladoPor,"aria-describedby":descritoPor,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{width?:string}){
+// O lote 135 (a paridade com o nativo): `disabled` e `size`, como no nativo. O `size` vai ao campo do meio (a altura do
+// grupo já segue a dele); o `disabled` vai ao campo do meio e aos BOTÕES dos adornos (o que tem `onClick`, `onPress` ou
+// `href`, ou é um `<button>`) — o ícone e o texto ficam como estão. O que o filho já diz de si vence.
+export function InputGroup({className,children,width,style,disabled,size,"aria-invalid":invalido,"aria-labelledby":rotuladoPor,"aria-describedby":descritoPor,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{width?:string;
+  /** O campo e os botões de dentro indisponíveis (o lote 135, o nome do nativo). */
+  disabled?:boolean;
+  /** O degrau do campo de dentro, `sm`, `md` ou `lg` (o lote 135, o nome do nativo). */
+  size?:Responsive<FieldSize>}){
 const filhos=React.Children.toArray(children);
-const inicio=filhos.filter(f=>ladoDoAdorno(f)==="start");
-const fim=filhos.filter(f=>ladoDoAdorno(f)==="end");
+const ehApertavel=(f:React.ReactElement<Record<string,unknown>>)=>f.type==="button"||["onClick","onPress","href"].some(k=>f.props[k]!==undefined);
+const adorno=(f:React.ReactNode)=>{
+  if(!disabled||!React.isValidElement<Record<string,unknown>>(f))return f;
+  return React.cloneElement(f,{},React.Children.map(f.props.children as React.ReactNode,b=>
+    React.isValidElement<Record<string,unknown>>(b)&&ehApertavel(b)&&b.props.disabled===undefined?React.cloneElement(b,{disabled:true}):b));
+};
+const inicio=filhos.filter(f=>ladoDoAdorno(f)==="start").map(adorno);
+const fim=filhos.filter(f=>ladoDoAdorno(f)==="end").map(adorno);
 // O inválido (0.67.0) e a ligação ao rótulo e à frase do `Field` (0.68.0) vão para o campo do MEIO, e não para a caixa:
 // é ele que recebe o foco. O que o campo já diz de si vence — o `aria-invalid` e o nome dele; a frase SOMA à dele.
 const meio=filhos.filter(f=>ladoDoAdorno(f)===null).map(f=>{
@@ -1010,6 +1023,8 @@ const meio=filhos.filter(f=>ladoDoAdorno(f)===null).map(f=>{
   if(invalido!==undefined&&p["aria-invalid"]===undefined)extra["aria-invalid"]=invalido;
   if(rotuladoPor&&p["aria-label"]===undefined&&p["aria-labelledby"]===undefined)extra["aria-labelledby"]=rotuladoPor;
   if(descritoPor)extra["aria-describedby"]=[p["aria-describedby"],descritoPor].filter(Boolean).join(" ");
+  if(disabled&&p.disabled===undefined)extra.disabled=true;
+  if(size!==undefined&&p.size===undefined&&typeof f.type!=="string")extra.size=size;
   return Object.keys(extra).length?React.cloneElement(f,extra):f;});
 return <div className={cx("input-group",className)} style={width!=null?{inlineSize:width,flex:"none",...style}:style} {...props}>{[...inicio,...meio,...fim]}</div>}
 
