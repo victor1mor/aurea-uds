@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.97.0
+
+December 2, 2026
+
+The native DropdownMenu item is now a capsule, like the web menu item.
+
+[Read full release notes →](https://aureauds.dev/release-v0-97-0.md)
+
 ## v0.96.0
 
 December 1, 2026

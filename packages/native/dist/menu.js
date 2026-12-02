@@ -65,10 +65,13 @@ const folha = criarFolha((t) => ({
     // mediu que o TalkBack não enxerga o `hitSlop`.
     // ONDE O ITEM COMEÇA (o achado 1 do 2-D, o Victor, 19/11/2026: *"Aprovo as três"*): o 12 deixava o conteúdo dentro da
     // curva de 16 do item. Agora 16 (`space4`), no fim da curva — o mesmo da web desde a 0.74.0 e da `NavList` do nativo.
+    // O CANTO É A CÁPSULA, como o item de uma linha da web desde a 0.84.0 (o Victor, 01/12/2026, na bancada do lote 133:
+    // *"Cápsula, como na web"*). Era 16. O texto continua a 16 da borda, dentro da curva de 22 — como o da web, que fica a
+    // 16 dentro da cápsula também. O item é um `Pressable`, que existe sempre: a regra do `collapsable` do Android não pega.
     item: {
         minHeight: t.size.targetMin, flexDirection: "row", alignItems: "center",
         gap: t.size.space2, paddingVertical: t.size.space2, paddingHorizontal: t.size.space4,
-        ...canto(t.size.radiusLg),
+        ...canto(t.size.radiusControl),
     },
     // O toque: o fundo de destaque do `.menu-item` da web (`surface-3`) e o 0,98 da referência; no item
     // que destrói, o fundo suave do perigo, como o dela.
