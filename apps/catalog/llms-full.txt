@@ -2035,7 +2035,7 @@ The default is `/aurea-icons.svg`, which only works when the app is served from 
 
 ## The Icon component
 
-`Icon` draws one glyph. Its size follows the icon scale (`sm`, `md`, `lg`, `xl`), which stays the same in every density. It takes the color of the text around it.
+`Icon` draws one glyph. Its size follows the icon scale (`sm`, `md`, `lg`, `xl`), which stays the same in every density. It takes the color of the text around it, unless you pass `color` (`<Icon name="check-circle" color="var(--success-400)" />`).
 
 ```tsx
 <Cluster>
@@ -2046,7 +2046,7 @@ The default is `/aurea-icons.svg`, which only works when the app is served from 
 </Cluster>
 ```
 
-An `Icon` is always decorative: it renders with `aria-hidden="true"`. The meaning goes in text next to it, or in the `label` of an `IconButton`:
+An `Icon` is decorative by default: it renders with `aria-hidden="true"`. The meaning goes in text next to it, or in the `label` of an `IconButton`. When the icon stands alone and carries meaning, give it a `label`: it becomes an image with that name (`<Icon name="warning" label="Needs attention" />`).
 
 ```tsx
 <IconButton icon="gear" label="Settings" />
@@ -4317,6 +4317,17 @@ fill="brand" paints the whole card in the brand colour, with the ink on top — 
 </Card>
 ```
 
+### A clickable card you cannot open yet
+
+disabled on the interactive card dims it, the press does nothing and a link does not navigate; the screen reader hears it as unavailable, and it stays in the Tab order. The same prop as the native package.
+
+```tsx
+<Card variant="interactive" disabled render={<a href="/reports" />}>
+  <strong>Reports</strong>
+  <p>Available on the Team plan.</p>
+</Card>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -4336,6 +4347,7 @@ fill="brand" paints the whole card in the brand colour, with the ink on top — 
 | `Card.Description` | `component` | — | The line under the title, 14/20 muted. 12 between the parts. |
 | `Card.Content` | `component` | — | The body: a column with 4 between the items. 12 between the parts. |
 | `Card.Footer` | `component` | — | The footer: a row (the buttons), 8 between them. 12 between the parts. |
+| `disabled` | `boolean` | false | Only on the interactive card: dimmed, the press does nothing (a link does not navigate), and the screen reader hears it as unavailable. It stays in the Tab order, like an unavailable NavList row. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/carousel.html">
@@ -4549,6 +4561,15 @@ variant="pill" puts a capsule around the box and the label — the whole capsule
 <Checkbox variant="pill" size="md" label="Smaller" />
 ```
 
+### Where the box sits on a long label
+
+align: start, the default on the web, centres the box on the first line; center centres it on the whole block. It only changes when the text runs to more than one line. The same prop as the native package.
+
+```tsx
+<Checkbox label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+<Checkbox align="center" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -4561,6 +4582,7 @@ variant="pill" puts a capsule around the box and the label — the whole capsule
 | `size` | `Responsive<FieldSize>` | md | The system's size step. It is not the HTML size attribute, which does not exist on a checkbox anyway. |
 | `variant` | `"default" \| "pill"` | "default" | pill puts a capsule around the box and the label (the --fill-2 fill, weight 600): the whole capsule is the target, 44 tall (--target-min, box 24), or 36 with size="sm" or "md" (--control-h-md, box 20). The focus ring goes around the capsule. |
 | `tone` | `"success"` | — | With variant="pill", a checked capsule turns to done: the capsule green at 18%, the label and the box in --success-400. |
+| `align` | `"start" \| "center"` | "start" | Where the box sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/checkboxgroup.html">
@@ -6565,6 +6587,17 @@ The colour of the circle behind the icon: the state colours, or brand.
 <Dialog open={open} onClose={close} title="Icon tone danger" icon="info" iconTone="danger">…</Dialog>
 ```
 
+### Content that scrolls on its own
+
+scroll, on by default, makes the body scroll with the title and the footer held in place. Turn it off when the content already scrolls by itself — a long list, a conversation: the body hands it the height that is left, and there is only one scrollbar. The same prop as the native package.
+
+```tsx
+<Dialog open={open} onClose={close} title="Activity">{lines}</Dialog>
+<Dialog open={open} onClose={close} title="Activity" scroll={false}>
+  <div role="region" aria-label="Activity" tabIndex={0} style={{overflowY: "auto"}}>{lines}</div>
+</Dialog>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -6579,6 +6612,7 @@ The colour of the circle behind the icon: the state colours, or brand.
 | `icon` | `IconName` | — | An icon in a 40 circle above the title, as in the reference library. Decorative: the title says what the dialog is. |
 | `iconTone` | `"neutral" \| "brand" \| "info" \| "success" \| "warning" \| "danger"` | "neutral" | The circle's colour: the state colours (the *-bg fill and the -400 glyph), or brand — the light yellow wash with the yellow-as-text glyph. |
 | `placement` | `"auto" \| "center" \| "top" \| "bottom"` | "auto" | Where the dialog sits. auto, the reference library's default: at the BOTTOM on a phone (below 640, where the thumb reaches) and in the middle from 640 up. |
+| `scroll` | `boolean` | true | The body scrolls, with the title and the footer held in place. Turn it off when the content already scrolls on its own (a long list, a conversation): the body stops scrolling and hands the remaining height to the content. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/drawer.html">
@@ -6617,6 +6651,17 @@ Which edge the panel comes from. bottom is the sheet that rises on a phone, with
 <Drawer open={open} onClose={close} title="Side bottom" side="bottom">…</Drawer>
 ```
 
+### Content that scrolls on its own
+
+scroll, on by default, makes the body scroll. Turn it off when the content already scrolls by itself: the body hands it the height that is left, and there is only one scrollbar. The same prop as the native package.
+
+```tsx
+<Drawer open={open} onClose={close} side="right" title="Activity">{lines}</Drawer>
+<Drawer open={open} onClose={close} side="right" title="Activity" scroll={false}>
+  <div role="region" aria-label="Activity" tabIndex={0} style={{overflowY: "auto"}}>{lines}</div>
+</Drawer>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -6627,6 +6672,7 @@ Which edge the panel comes from. bottom is the sheet that rises on a phone, with
 | `footer` | `ReactNode` | — | The actions row, at the end, with 8 between the buttons. Left out, there is no footer. |
 | `onClose` | `() => void` | — | Escape, backdrop and close button all route here. |
 | `side` | `"left" \| "right" \| "top" \| "bottom"` | bottom | The edge it slides from — all four, as in the reference library; bottom is the panel that rises on a phone. left/right are PHYSICAL sides. The side ones are 320 wide on a phone and 384 from 640 up (never more than 85% of the screen), with the 22 corner on the inner side; top and bottom take the full width and up to 85% of the height, with the 32 sheet corner and the 36 × 4 handle. A swipe toward its edge closes it. The default is bottom, as in the reference library. On native the default stays right: the native drawer only slides sideways, and the panel that rises from the bottom is BottomSheet. |
+| `scroll` | `boolean` | true | The body scrolls, with the title and the footer held in place. Turn it off when the content already scrolls on its own: the body stops scrolling and hands the remaining height to the content. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/dropdownmenu.html">
@@ -7211,6 +7257,15 @@ gap also takes any step of the spacing scale that already exists, from "05" (2) 
 </Grid>
 ```
 
+### The native name: minColumnWidth
+
+minColumnWidth is the native package's name for min, and the same grid comes out: by name, as a CSS length, or as a number of pixels. min keeps working; with both, minColumnWidth wins.
+
+```tsx
+<Grid minColumnWidth="sm">…</Grid>
+<Grid minColumnWidth={160}>…</Grid>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -7221,6 +7276,7 @@ gap also takes any step of the spacing scale that already exists, from "05" (2) 
 | `columns` | `number` | — | A fixed number of equal columns. With it, `min` stops applying. With 12, Grid.Item's `span` gives the 7-of-12 layout of a website page. |
 | `Grid.Item span` | `Responsive<"1" \| … \| "12">` | — | Grid.Item is a grid child that knows how many columns it takes. Responsive and mobile-first: span={{base: "12", viewport: {md: "7"}}} takes the whole row on a narrow screen and 7 of 12 from md up. By container too ({base, container: {sm: …}}). Without span, one column, like any grid child. |
 | `className` | `string` | — | Where you set --grid-min for a denser or a wider grid. That variable is the adjustment knob, the same idea as --qr-size on QRCode: a column count as a prop would freeze a number that the container is the one who knows. |
+| `minColumnWidth` | `"xs" \| "sm" \| "md" \| "lg" \| number \| string` | "md" | The narrowest a column may be: by name, as a CSS length, or as a number of pixels. It is the native package's name for min, which keeps working; with both, this one wins. |
 </page>
 
 <page url="https://aureauds.dev/header.html">
@@ -7300,6 +7356,16 @@ itemsJustify="start" puts the links right after the brand; end, the default, put
 />
 ```
 
+### The side space of the flush bar
+
+inset sets the space on the sides of the flush bar: bar, the usual 20; page, the 16 of the page content, so the title lines up with the text below; none, for a bar already inside padded content. The same prop as the native package.
+
+```tsx
+<Header variant="flush" inset="bar" brand={<strong>Acme</strong>} />
+<Header variant="flush" inset="page" brand={<strong>Acme</strong>} />
+<Header variant="flush" inset="none" brand={<strong>Acme</strong>} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -7323,6 +7389,7 @@ itemsJustify="start" puts the links right after the brand; end, the default, put
 | `currentTab` | `string` | — | The id of the current area in the second row. |
 | `tabsLabel` | `string` | "Sections" | The accessible name of the second row. |
 | `tabsEnd` | `ReactNode` | — | What sits at the END of the second row, opposite the areas: the Web \| Native switch of the reference's documentation. Hidden below 768, as there. Shown only with tabs. |
+| `inset` | `"bar" \| "page" \| "none"` | "bar" | Only on the flush bar: the space on its sides. bar is the usual 20; page is the 16 of the page content, so the title lines up with the text below; none is for a bar that already sits inside padded content. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/heading.html">
@@ -7564,6 +7631,15 @@ From the icon scale; the icon follows the text size when no size is given.
 <Icon name="star" size="xl" />
 ```
 
+### Colour and a name
+
+color paints the drawing; without it, it takes the colour of the text around. label gives the icon a name for the screen reader — without it the icon is decorative and hidden, which is right when text beside it says the same thing. The same prop as the native package.
+
+```tsx
+<Icon name="check-circle" color="var(--success-400)" label="Passed" />
+<Icon name="warning" color="var(--warning-400)" label="Needs attention" />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -7572,6 +7648,8 @@ From the icon scale; the icon follows the text size when no size is given.
 | `size` | `sm \| md \| lg \| xl` | md | Token scale. It follows the text it sits next to. |
 | `spriteUrl` | `string` | — | LOCAL override of where the glyphs come from. The normal way is to set it once on AureaProvider; this is for the rare page carrying two sprites. |
 | `weight` | `"regular" \| "fill" \| "bold"` | "regular" | fill draws the filled shape of the glyph — the one the selected item uses. bold draws the thick stroke, only for the glyphs drawn in it (today, x — the CloseButton's); the others stay regular. An app's own glyph stays regular. |
+| `color` | `string` | currentColor | The colour of the drawing. Without it, the colour of the text around it. The same prop as the native package. |
+| `label` | `string` | — | A name for the screen reader. Without it the icon is decorative and hidden from the accessibility tree, which is right when text beside it says the same thing. With it, the icon is an image with this name. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/iconbutton.html">
@@ -7770,6 +7848,18 @@ import {Image} from "@aurea-uds/react";
 <Image src="/home.png" srcDark="/home-dark.png" alt="The app's home screen" frame="phone" />
 ```
 
+## Examples
+
+### When the picture does not load
+
+fallback is what shows in place of an image that did not load; fallbackIcon changes the drawing of the usual stand-in, or false leaves the box empty. The box keeps the alt as its name. The same prop as the native package.
+
+```tsx
+<Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon="users-three" />
+<Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallback={<span>No photo yet</span>} />
+<Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon={false} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -7782,6 +7872,8 @@ import {Image} from "@aurea-uds/react";
 | `loading` | `lazy \| eager` | lazy | Defaulted, not forced. An image above the fold should be eager — a lazy hero delays the largest paint. |
 | `frame` | `"phone"` | — | The capture inside a phone frame — GENERIC on purpose, with no island, notch or buttons: a manufacturer's marketing rules forbid simulating its device, and the Aurea carries no third-party marks. The frame follows the theme (card surface, border, medium shadow) and has the sheet's corner (--radius-sheet); the inner corner follows it. With a frame, className and style go to the FRAME (size and placement); ratio (default 9/19.5) goes to the capture. |
 | `srcDark` | `string` | — | The capture for the dark theme. A page under data-theme="dark" shows this one; otherwise, src. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. On native the same prop is sourceDark (the native Image takes source). |
+| `fallback` | `ReactNode` | — | What shows in place of an image that did not load. Without it, the image drawing over the reserved box. The box keeps the alt as its name for the screen reader. The same prop as the native package. |
+| `fallbackIcon` | `AureaIcon \| false` | "image" | The drawing of the stand-in: a sprite name, the app's own drawing, or false for an empty box. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/input.html">
@@ -8152,11 +8244,23 @@ import {Label} from "@aurea-uds/react";
 <Input id="workspace" defaultValue="acme" />
 ```
 
+## Examples
+
+### Something at the other end
+
+trailing puts something at the other end of the label — "Optional", a character count. The same prop as the native package.
+
+```tsx
+<Label htmlFor="bio" trailing={<span className="muted">Optional</span>}>Bio</Label>
+<Input id="bio" />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `htmlFor` | `string` | — | The id of the control this labels. Without it the label names nothing — use Field when you want that wiring done for you. |
+| `trailing` | `ReactNode` | — | What goes at the other end of the label: "Optional", a character count. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/link.html">
@@ -8816,6 +8920,15 @@ size="lg" is the phone menu: 56 capsule rows, the icon in a 40 circle tinted by 
 ]} />
 ```
 
+### Your own arrow, or none
+
+chevron changes the "this opens" arrow at the end of a row with a destination — a sprite name or the app's own drawing — and false removes it. The same prop as the native package.
+
+```tsx
+<NavList chevron="arrow-up-right" items={[{id: "docs", label: "Documentation", icon: "book-open", href: "/docs"}]} />
+<NavList chevron={false} items={[{id: "docs", label: "Documentation", icon: "book-open", href: "/docs"}]} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -8826,6 +8939,7 @@ size="lg" is the phone menu: 56 capsule rows, the icon in a 40 circle tinted by 
 | `items[].current` | `boolean` | false | The row of the page you are on: aria-current="page" and the --fill-2 fill; with currentLabel, its badge replaces the arrow. |
 | `currentLabel` | `ReactNode` | — | The text of the badge on the current row ("You are here"), the solid primary Badge. |
 | `className` | `string` | — | Merged onto the <ul>. The list paints no surface of its own — wrap it in Card when the design calls for a grouped panel. |
+| `chevron` | `AureaIcon \| false` | "caret-right" | The "this opens" arrow at the end of a row with a destination: a sprite name, the app's own drawing, or false for no arrow. The default arrow turns around in right-to-left writing; a drawing the app passes stays as it came. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/notificationcenter.html">
@@ -9509,6 +9623,15 @@ The system's size step — sm, md and lg, the same scale as the fields beside it
 <Radio name="size" label="Large" size="lg" />
 ```
 
+### Where the dot sits on a long label
+
+align: start, the default on the web, centres the dot on the first line; center centres it on the whole block. It only changes when the text runs to more than one line. The same prop as the native package.
+
+```tsx
+<Radio name="digest" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+<Radio name="digest" align="center" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -9520,6 +9643,7 @@ The system's size step — sm, md and lg, the same scale as the fields beside it
 | `checked / defaultChecked` | `boolean` | — | Controlled or uncontrolled. |
 | `disabled` | `boolean` | false | Native disabled; the option keeps its place in the list. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. |
+| `align` | `"start" \| "center"` | "start" | Where the dot sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/radiogroup.html">
@@ -9601,6 +9725,17 @@ The error closes the group, and every option is marked invalid.
 </RadioGroup>
 ```
 
+### The dot at the end
+
+indicatorPlacement="end" puts the dot at the end of the row and the name at the start — in the list and on cards. The value of the native package.
+
+```tsx
+<RadioGroup label="Delivery" name="delivery" defaultValue="standard" indicatorPlacement="end">
+  <Radio value="standard" label="Standard" description="Three to five days" />
+  <Radio value="express" label="Express" description="Tomorrow" />
+</RadioGroup>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -9617,7 +9752,7 @@ The error closes the group, and every option is marked invalid.
 | `invalid` | `boolean` | false | Paints every option invalid, as the native invalid; error already does it. |
 | `required` | `boolean` | false | The asterisk on the label, and required on the options. |
 | `variant` | `"list" \| "card"` | "list" | card makes each option a whole card (the card skin: radius 22, the card padding and fill), 12 apart; the chosen card rises 4 with a large shadow and the selected-tab fill. The same name as the native RadioGroup. Still for people who ask for less motion; the focus ring goes around the whole card. |
-| `indicatorPlacement` | `"start" \| "none"` | "start" | On the web the dot sits at the start. none removes it, only with variant="card", where the card itself shows the choice; the option is still a native radio inside. |
+| `indicatorPlacement` | `"start" \| "end" \| "none"` | "start" | Where the dot sits: start (the default) or end, at the end of the row with the name at the start — the native package's value. none removes it, only with variant="card", where the card itself shows the choice; the option is still a native radio inside. |
 | `RadioGroup.Item` | `component` | — | The option: the Radio (value, label, description, disabled). |
 </page>
 
@@ -9980,6 +10115,28 @@ selectedStyle (ADR-0084): current — the raised capsule with the yellow line, t
 <SegmentedControl selectedStyle="emphasis" label="View" value={view} onChange={setView} items={views} />
 ```
 
+### Where the control sits
+
+justify places the control when it fits on the line: start (the default), center or end. With fullWidth it fills the line, and justify has no effect. The same prop as the native package.
+
+```tsx
+<SegmentedControl justify="start" label="View" value={view} onChange={setView}
+  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
+<SegmentedControl justify="center" label="View" value={view} onChange={setView}
+  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
+<SegmentedControl justify="end" label="View" value={view} onChange={setView}
+  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
+```
+
+### The whole control unavailable
+
+disabled on the control dims every segment, and none can be chosen; the screen reader hears them as unavailable. One segment alone uses disabled on its item. The same prop as the native package.
+
+```tsx
+<SegmentedControl disabled label="View" value="list"
+  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}, {value: "table", label: "Table"}]} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -9995,6 +10152,8 @@ selectedStyle (ADR-0084): current — the raised capsule with the yellow line, t
 | `wrap` | `boolean` | false | The track breaks onto more lines when the options do not fit, and takes the card radius (22). |
 | `orientation` | `"horizontal" \| "vertical"` | "horizontal" | vertical stands the control up: the control as wide as its widest segment and every segment that width, the track with the card radius (22). With fullWidth it takes the width of its container. |
 | `className` | `string` | — | Web only. Added to the track (the radio group, or the <nav> when every item has href). |
+| `justify` | `"start" \| "center" \| "end"` | "start" | Where the control sits when it fits on the line. With fullWidth it fills the line and justify has no effect. The same prop as the native package. |
+| `disabled` | `boolean` | false | Every segment unavailable: dimmed, nothing can be chosen, and the screen reader hears them as unavailable. A single segment uses items[].disabled. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/select.html">
@@ -10060,6 +10219,15 @@ The whole field, or a single option that exists but cannot be picked yet.
 <option value="lifetime" disabled>Lifetime (soon)</option>
 ```
 
+### Your own arrow, or none
+
+chevron puts a sprite name or the app's own drawing in place of the usual arrow, in the muted colour; false leaves the trigger with no arrow. The same prop as the native package.
+
+```tsx
+<Field label="Sort by"><Select chevron="sort-ascending">…</Select></Field>
+<Field label="Sort by"><Select chevron={false}>…</Select></Field>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -10075,6 +10243,7 @@ The whole field, or a single option that exists but cannot be picked yet.
 | `disabled` | `boolean` | false | Native disabled. |
 | `className` | `string` | — | Extra classes. Choosing a VALUE is Select; executing an ACTION is a Menu. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step, NOT the HTML size attribute — that one is how many options show at once, and it is deliberately shadowed here. |
+| `chevron` | `AureaIcon \| false` | — | The arrow of the trigger: a sprite name or the app's own drawing in place of the usual arrow, in the muted colour, or false for no arrow. Without it, the usual arrow. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/separator.html">
@@ -10515,6 +10684,26 @@ pulse breathes while loading; none stays still — and with reduced motion, puls
 <Skeleton style={{height: "0.875rem", width: "70%"}} animation="none" />
 ```
 
+### Size and corner as props
+
+width, height and radius size the box without writing style. On the web the size is a CSS length (a token, rem or a percentage) and the corner is an Aurea corner — control, the capsule; card. The native package takes numbers. The same prop as the native package.
+
+```tsx
+<Skeleton width="var(--space-12)" height="var(--space-12)" radius="control" />
+<Skeleton width="60%" height="0.875rem" />
+<Skeleton height="var(--space-24)" radius="card" />
+```
+
+### The real content takes its place
+
+isLoading={false} swaps the box for the children, in the same place. The same prop as the native package.
+
+```tsx
+<Skeleton isLoading={loading} width="60%" height="0.875rem">
+  <p>Twelve new messages since yesterday.</p>
+</Skeleton>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -10522,6 +10711,10 @@ pulse breathes while loading; none stays still — and with reduced motion, puls
 | `animation` | `"pulse" \| "none"` | "pulse" | the reference library's pulse, or none. Its shimmer is a gradient, which Aurea does not have. With reduced motion requested by the system, it never pulses. |
 | `className` | `string` | — | Where the shape comes from. There is no size prop on purpose: a skeleton stands in for one specific piece of content, and only the page knows how big that is. |
 | `style` | `CSSProperties` | — | The usual way to give it width and height for a one-off. Every other div attribute passes through as well. |
+| `width` | `string` | — | The width of the box, as a CSS length — a token, rem or a percentage ("60%"). Without it, the available width. The native package takes a number of points. |
+| `height` | `string` | — | The height of the box, as a CSS length ("0.875rem", "var(--space-12)"). Without it, one line of text. The native package takes a number of points. |
+| `radius` | `"sm" \| "control" \| "card"` | "sm" | The corner of the box: sm (the usual one), control (the capsule) or card. The native package takes a number. |
+| `isLoading` | `boolean` | true | false swaps the box for the real content (children). The box and the content take turns in the same place. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/slider.html">
@@ -11080,6 +11273,23 @@ variant="bar" is progress in parts: each part is the link to its step and turns 
 ]} />
 ```
 
+### Your own done and error marks
+
+doneIcon and errorIcon change the drawing of a finished step and of a step with an error — a sprite name or the app's own drawing. false shows the number instead. The same prop as the native package.
+
+```tsx
+<Stepper label="Release" doneIcon="seal-check" errorIcon="warning" items={[
+  {label: "Build", state: "done"},
+  {label: "Tests", state: "error"},
+  {label: "Publish"},
+]} />
+<Stepper label="Release" doneIcon={false} errorIcon={false} items={[
+  {label: "Build", state: "done"},
+  {label: "Tests", state: "error"},
+  {label: "Publish"},
+]} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -11096,6 +11306,8 @@ variant="bar" is progress in parts: each part is the link to its step and turns 
 | `orientation` | `"horizontal" \| "vertical"` | "horizontal" | vertical: one step under the other, for a narrow column — the dot on the start side, the label beside it (--space-3), the optional note under the label, --space-6 between steps, and the connecting line running down between the dots (yellow when the next step is done or current). Only with variant="default"; path and bar keep their own layout. The horizontal default does not change. |
 | `startContent / endContent` | `ReactNode` | — | path: the two ends that do not click (the start one in the brand yellow). bar: the name before the bar (600) and the count after it (code font, role=status, announced when it changes). |
 | `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. |
+| `doneIcon` | `AureaIcon \| false` | "check" | The drawing of a finished step: a sprite name or the app's own drawing. false shows the number. The path variant always shows the number. The same prop as the native package. |
+| `errorIcon` | `AureaIcon \| false` | "x-circle" | The drawing of a step with an error: a sprite name or the app's own drawing. false shows the number. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/switch.html">
@@ -11184,6 +11396,15 @@ The system's size step — sm, md and lg, the same scale as the fields beside it
 <Switch label="Large text" defaultChecked size="lg" />
 ```
 
+### Where the switch sits on a long label
+
+align: center, the default, centres the switch on the whole block; start puts it at the top, beside the first line. It only changes when the text runs to more than one line. The same prop as the native package.
+
+```tsx
+<Switch label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+<Switch align="start" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -11197,6 +11418,7 @@ The system's size step — sm, md and lg, the same scale as the fields beside it
 | `disabled` | `boolean` | false | Native disabled. |
 | `className` | `string` | — | Extra classes. Switch applies immediately; a Checkbox waits for the form to be submitted. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. |
+| `align` | `"center" \| "start"` | "center" | Where the switch sits against the text: center on the whole block, start at the top of the first line. It only changes with text of more than one line. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/table.html">
@@ -11364,6 +11586,16 @@ disabled on a tab dims it and it does not open; the arrows still reach it, so it
 <Tabs label="Report" value={tab} onChange={setTab} tabs={[...tabs, {id: "archive", label: "Archive", content: "…", disabled: true}]} />
 ```
 
+### Where the row sits
+
+justify places the row of tabs when it fits on the line: start (the default), center or end. Only on the capsule row — the secondary row fills the line. The same prop as the native package.
+
+```tsx
+<Tabs justify="start" label="Report" value={tab} onChange={setTab} tabs={tabs} />
+<Tabs justify="center" label="Report" value={tab} onChange={setTab} tabs={tabs} />
+<Tabs justify="end" label="Report" value={tab} onChange={setTab} tabs={tabs} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -11377,6 +11609,7 @@ disabled on a tab dims it and it does not open; the arrows still reach it, so it
 | `loopFocus` | `boolean` | true | Whether the arrow wraps from the last tab back to the first. |
 | `panel` | `'card' \| 'plain'` | card | The panel. `card` is an inset card. `plain` drops the box, like the reference library's panel: the content starts on the same line as what is outside the Tabs, with only the space-2 gap above it. Both panels sit space-2 below the tabs, as in the reference. Use it when the content already has a frame (Table, DataGrid, a list of cards), which would otherwise be a box inside a box. The same prop on native. |
 | `variant` | `primary \| secondary` | primary | secondary is the reference's secondary tabs: no track, a hairline under the list, the chosen tab marked by the Aurea selected line. Laid flat, the tabs fill the row and share it equally (never narrower than their label; when they do not fit, the row scrolls), as in the reference library. |
+| `justify` | `"start" \| "center" \| "end"` | "start" | Where the row of tabs sits when it fits on the line. Only on the horizontal primary row: the secondary row fills the line, so it has nowhere to move. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/taggroup.html">
@@ -12472,6 +12705,7 @@ import {Topbar} from "@aurea-uds/react";
 | `currentTab` | `string` | — | The id of the current area in the second row. |
 | `tabsLabel` | `string` | "Sections" | The accessible name of the second row. |
 | `tabsEnd` | `ReactNode` | — | What sits at the END of the second row, opposite the areas: the Web \| Native switch of the reference's documentation. Hidden below 768, as there. Shown only with tabs. |
+| `inset` | `"bar" \| "page" \| "none"` | "bar" | Only on the flush bar: the space on its sides. bar is the usual 20; page is the 16 of the page content, so the title lines up with the text below; none is for a bar that already sits inside padded content. The same prop as the native package. |
 </page>
 
 <page url="https://aureauds.dev/tracetimeline.html">
@@ -19773,6 +20007,29 @@ Anchored badges take the size you ask for; SearchField draws its own clear butto
 - **`ConfirmDialog` is as wide as `Dialog`**: 448 on the web (was 420), 560 on native (was 420).
 - **On phones, `Dialog` and `Drawer` keep their padding** (24; was 20 below 640), **and a side `Drawer` no longer fills the screen**: it keeps its `min(20rem, 85vw)`, with the page visible beside it.
 
+## Includes v0.94.0
+
+### Added
+
+- **`Tabs` and `SegmentedControl`: `justify`** (`"start"`, the default; `"center"`; `"end"`) — where the row sits when it fits on the line. On `Tabs` only the horizontal primary row moves (the secondary row fills the line); on `SegmentedControl`, `fullWidth` wins over `justify`.
+- **`SegmentedControl`: `disabled`** for the whole control: every segment dimmed, none can be chosen, and the screen reader hears them as unavailable.
+- **`Stepper`: `doneIcon` and `errorIcon`** — a sprite name or your own drawing for a finished step and a step with an error, or `false` to show the number. The defaults stay `check` and `x-circle`.
+- **`NavList` and `Select`: `chevron`** — your own arrow, or `false` for none. Without it, the usual arrow; the `NavList` arrow still turns around in right-to-left writing, while a drawing you pass stays as it came.
+- **`Header`: `inset`** on the flush bar (`"bar"`, the usual 20; `"page"`, the 16 of the page content; `"none"`).
+- **`Dialog` and `Drawer`: `scroll`** (default `true`). `false` is for content that already scrolls on its own: the body stops scrolling and hands it the remaining height, so there is only one scrollbar.
+- **`Skeleton`: `width`, `height`, `radius` and `isLoading`.** Size the box without `style` — on the web as a CSS length (`"60%"`, `"3rem"`, `"var(--space-12)"`), with the corner as `"sm"`, `"control"` or `"card"`; native takes numbers — and `isLoading={false}` shows the `children` in its place. New types: `SkeletonProps`, `SkeletonRadius`.
+- **`Image`: `fallback` and `fallbackIcon`** — what shows when the picture does not load, or the drawing of the stand-in (`false` for an empty box). The box keeps the `alt` as its name.
+- **`Icon`: `color` and `label`.** `color` paints the drawing; `label` gives it a name for the screen reader. Without a label the icon stays decorative.
+- **`Label`: `trailing`** — something at the other end of the label, such as "Optional".
+- **`Checkbox`, `Radio` and `Switch`: `align`** (`"start"` or `"center"`) — where the mark sits against a label of several lines. Without it, nothing changes: the checkbox and the radio stay at the first line, the switch in the middle. New type: `ControlAlign`.
+- **`Card`: `disabled`** on the interactive card: dimmed, the press does nothing and a link does not navigate, the screen reader hears it as unavailable, and it stays in the Tab order.
+- **`Grid`: `minColumnWidth`**, the native name for `min` — by name, as a CSS length or as a number of pixels. `min` keeps working; with both, `minColumnWidth` wins.
+- **`RadioGroup`: `indicatorPlacement="end"`** — the dot at the end of the row and the name at the start, in the list and on cards.
+
+### Fixed
+
+- **`Stepper`: the line before the third step no longer disappears on narrow screens.** Below 640 wide, an old rule hid the connector that reaches the third step of every `Stepper`, left over from when the steps wrapped onto two rows. The steps always sit on one row now.
+
 ## Update
 
 On the web:
@@ -19785,6 +20042,47 @@ On React Native:
 
 ```bash
 pnpm add @aurea-uds/native@0.98.0
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-94-0.html">
+# v0.94.0
+
+Web and native match a little more. Fifteen props the native package already had now exist on the web, with the same names — justify on Tabs and SegmentedControl, your own arrows and marks, scroll on Dialog and Drawer, Skeleton sizes, image fallbacks, align on the controls, a disabled Card and more.
+
+## Added
+
+- **`Tabs` and `SegmentedControl`: `justify`** (`"start"`, the default; `"center"`; `"end"`) — where the row sits when it fits on the line. On `Tabs` only the horizontal primary row moves (the secondary row fills the line); on `SegmentedControl`, `fullWidth` wins over `justify`.
+- **`SegmentedControl`: `disabled`** for the whole control: every segment dimmed, none can be chosen, and the screen reader hears them as unavailable.
+- **`Stepper`: `doneIcon` and `errorIcon`** — a sprite name or your own drawing for a finished step and a step with an error, or `false` to show the number. The defaults stay `check` and `x-circle`.
+- **`NavList` and `Select`: `chevron`** — your own arrow, or `false` for none. Without it, the usual arrow; the `NavList` arrow still turns around in right-to-left writing, while a drawing you pass stays as it came.
+- **`Header`: `inset`** on the flush bar (`"bar"`, the usual 20; `"page"`, the 16 of the page content; `"none"`).
+- **`Dialog` and `Drawer`: `scroll`** (default `true`). `false` is for content that already scrolls on its own: the body stops scrolling and hands it the remaining height, so there is only one scrollbar.
+- **`Skeleton`: `width`, `height`, `radius` and `isLoading`.** Size the box without `style` — on the web as a CSS length (`"60%"`, `"3rem"`, `"var(--space-12)"`), with the corner as `"sm"`, `"control"` or `"card"`; native takes numbers — and `isLoading={false}` shows the `children` in its place. New types: `SkeletonProps`, `SkeletonRadius`.
+- **`Image`: `fallback` and `fallbackIcon`** — what shows when the picture does not load, or the drawing of the stand-in (`false` for an empty box). The box keeps the `alt` as its name.
+- **`Icon`: `color` and `label`.** `color` paints the drawing; `label` gives it a name for the screen reader. Without a label the icon stays decorative.
+- **`Label`: `trailing`** — something at the other end of the label, such as "Optional".
+- **`Checkbox`, `Radio` and `Switch`: `align`** (`"start"` or `"center"`) — where the mark sits against a label of several lines. Without it, nothing changes: the checkbox and the radio stay at the first line, the switch in the middle. New type: `ControlAlign`.
+- **`Card`: `disabled`** on the interactive card: dimmed, the press does nothing and a link does not navigate, the screen reader hears it as unavailable, and it stays in the Tab order.
+- **`Grid`: `minColumnWidth`**, the native name for `min` — by name, as a CSS length or as a number of pixels. `min` keeps working; with both, `minColumnWidth` wins.
+- **`RadioGroup`: `indicatorPlacement="end"`** — the dot at the end of the row and the name at the start, in the list and on cards.
+
+## Fixed
+
+- **`Stepper`: the line before the third step no longer disappears on narrow screens.** Below 640 wide, an old rule hid the connector that reaches the third step of every `Stepper`, left over from when the steps wrapped onto two rows. The steps always sit on one row now.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.94.0 @aurea-uds/core@0.94.0 @aurea-uds/fonts@0.94.0 @aurea-uds/icons@0.94.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.94.0
 ```
 </page>
 

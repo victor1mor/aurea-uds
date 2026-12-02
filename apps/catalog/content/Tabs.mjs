@@ -44,5 +44,13 @@ export default {
       render: () => h("div", {style: wide}, h(ComValor, {componente: Tabs, label: "Report with an unavailable tab", value: "overview",
         tabs: [...ABAS, {id: "archive", label: "Archive", content: "Not available yet.", disabled: true}]})),
     },
+    {
+      title: "Where the row sits",
+      description: "justify places the row of tabs when it fits on the line: start (the default), center or end. Only on "
+        + "the capsule row — the secondary row fills the line. The same prop as the native package.",
+      code: ["start", "center", "end"].map(v => `<Tabs justify="${v}" label="Report" value={tab} onChange={setTab} tabs={tabs} />`).join("\n"),
+      render: () => h("div", {style: {...wide, display: "grid", gap: "var(--space-6)"}},
+        ...["start", "center", "end"].map(v => h(ComValor, {key: v, componente: Tabs, justify: v, label: `Report, ${v}`, value: "overview", tabs: ABAS}))),
+    },
   ],
 };

@@ -42,9 +42,11 @@ import { NumeroQueRola } from "./vida-client.js";
 import { cx, fundirRender, juntarMarcado, juntarToque, peleDoEixo } from "./pure.js";
 // As contas de cor são funções puras, sem estado e sem navegador (ADR-0069): o `ColorSwatch` usa a do contraste.
 import { contrastingInk, hsbToRgb, parseColor } from "./color.js";
-export function Card({ variant = "base", padding = "normal", orientation = "vertical", accent, lift, fill, className, render, onPress, onClick, ...props }) {
-    const toque = juntarToque(onPress, onClick);
-    return fundirRender(render, { className: cx("card", variant !== "base" && `card-${variant}`, lift && variant === "interactive" && "card-lift", accent && `card-accent card-accent-${accent}`, fill === "brand" && "card-fill-brand", padding === "none" && "card-flush", orientation === "horizontal" && "card-horizontal", className), ...(variant === "contrast" ? { "data-theme": "dark" } : null), ...(toque ? { onClick: toque } : null), ...props });
+export function Card({ variant = "base", padding = "normal", orientation = "vertical", accent, lift, fill, disabled, className, render, onPress, onClick, ...props }) {
+    const fora = !!disabled && variant === "interactive";
+    // Indisponível, o clique não age — e o link não navega: o `preventDefault` segura o `<a href>` que o `render` trouxe.
+    const toque = fora ? (e) => e.preventDefault() : juntarToque(onPress, onClick);
+    return fundirRender(render, { className: cx("card", variant !== "base" && `card-${variant}`, lift && variant === "interactive" && "card-lift", accent && `card-accent card-accent-${accent}`, fill === "brand" && "card-fill-brand", padding === "none" && "card-flush", orientation === "horizontal" && "card-horizontal", fora && "card-disabled", className), ...(variant === "contrast" ? { "data-theme": "dark" } : null), ...(fora ? { "aria-disabled": true } : null), ...(toque ? { onClick: toque } : null), ...props });
 }
 /** A mídia do cartão — a primeira das partes da especificação do `Card` (A-14). No vertical,
  *  primeira filha, ela SANGRA até a borda de cima e dos lados; no horizontal, fica à esquerda com a
@@ -75,7 +77,8 @@ const fimDoGap = (gap) => gap == null || gap === "normal" ? undefined
 export function Stack({ gap, align, justify, className, ...props }) { const g = fimDoGap(gap); return _jsx("div", { className: cx("stack", g && `stack-gap-${g}`, align && align !== "stretch" && `stack-align-${align}`, justify && justify !== "start" && `stack-justify-${justify}`, className), ...props }); }
 export function Cluster({ gap, align, justify, wrap, className, ...props }) { const g = fimDoGap(gap); return _jsx("div", { className: cx("cluster", g && `cluster-gap-${g}`, align && align !== "center" && `cluster-align-${align}`, justify && justify !== "start" && `cluster-justify-${justify}`, wrap === false && "cluster-nowrap", className), ...props }); }
 const GRID_MIN = new Set(["xs", "sm", "md", "lg"]);
-export function Grid({ gap, min, columns, className, style, ...props }) {
+export function Grid({ gap, min: apelido, minColumnWidth, columns, className, style, ...props }) {
+    const min = typeof minColumnWidth === "number" ? `${minColumnWidth}px` : minColumnWidth ?? apelido;
     const nome = min != null && GRID_MIN.has(min);
     const medida = min != null && !nome ? min : undefined;
     const vars = medida != null || columns != null
@@ -214,7 +217,16 @@ export function Progress({ value, label, detail, tone = "brand", showLabel, show
     const valor = !temApoio && showValue && pct != null ? `${Math.round(pct)}%` : undefined;
     return _jsxs("div", { className: cx("progress-field", className), children: [rotuloVisivel && _jsx("span", { className: "progress-label", "aria-hidden": "true", children: label }), temApoio && _jsx("div", { className: "progress-detail", "aria-hidden": emTexto != null || undefined, children: detail }), valor && _jsx("div", { className: "progress-detail", "aria-hidden": "true", children: valor }), _jsx("div", { className: cx("progress", semTotal && "progress-indeterminate", tone !== "brand" && `progress-tone-${tone}`, size !== "md" && `progress-${size}`), role: "progressbar", "aria-label": label, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": pct, "aria-valuetext": valuetext, children: _jsx("span", { style: pct == null ? undefined : { width: `${pct}%` } }) })] });
 }
-export function Skeleton({ animation = "pulse", className, ...props }) { return _jsx("div", { className: cx("skeleton", animation === "none" && "skeleton-static", className), "aria-hidden": "true", ...props }); }
+const CANTO_DO_ESQUELETO = { sm: "var(--radius-sm)", control: "var(--radius-control)", card: "var(--radius-card)" };
+export function Skeleton({ animation = "pulse", width, height, radius, isLoading, className, style, children, ...props }) {
+    if (isLoading === false)
+        return _jsx(_Fragment, { children: children });
+    const medida = width != null || height != null || radius != null
+        ? { ...(width != null ? { inlineSize: width } : null), ...(height != null ? { blockSize: height } : null),
+            ...(radius != null ? { borderRadius: CANTO_DO_ESQUELETO[radius] } : null), ...style }
+        : style;
+    return _jsx("div", { className: cx("skeleton", animation === "none" && "skeleton-static", className), "aria-hidden": "true", style: medida, ...props, children: isLoading === true ? null : children });
+}
 // ── Identity ─────────────────────────────────────────────────────────────────────────────────
 // `React.Children` não é hook — é utilitário de leitura de `children`, e roda no servidor.
 export function AvatarGroup({ children, max, total, label, size, className }) {
@@ -244,7 +256,7 @@ function linksDoHeader(items, current) {
             return _jsx("li", { children: it.render ? fundirRender(it.render, p, "a") : _jsx("a", { href: it.href, ...p }) }, it.id);
         }) });
 }
-export function Header({ variant = "floating", divider, brand, items, current, actions, maxWidth, itemsJustify = "end", size = "md", blurred, menuActions, navLabel = "Main", menuLabel = "Menu", menuId = "aurea-header-menu", tabs, currentTab, tabsLabel = "Sections", tabsEnd, children, className, ...props }) {
+export function Header({ variant = "floating", divider, inset = "bar", brand, items, current, actions, maxWidth, itemsJustify = "end", size = "md", blurred, menuActions, navLabel = "Main", menuLabel = "Menu", menuId = "aurea-header-menu", tabs, currentTab, tabsLabel = "Sections", tabsEnd, children, className, ...props }) {
     const site = !!items && items.length > 0, comAbas = !!tabs && tabs.length > 0;
     const miolo = _jsxs(_Fragment, { children: [brand != null && _jsx("div", { className: "brand", children: brand }), site && _jsx("nav", { className: "topbar-nav", "aria-label": navLabel, children: linksDoHeader(items, current) }), children, actions != null && _jsx("div", { className: "topbar-actions", children: actions }), site && _jsxs(_Fragment, { children: [_jsx("button", { type: "button", className: "btn btn-ghost btn-icon topbar-menu-toggle", popoverTarget: menuId, "aria-label": menuLabel, children: _jsx("span", { className: "topbar-menu-icon", "aria-hidden": "true" }) }), _jsxs("nav", { id: menuId, popover: "auto", className: "topbar-menu-panel", "aria-label": navLabel, children: [linksDoHeader(items, current), menuActions != null && _jsx("div", { className: "topbar-menu-actions", children: menuActions })] })] }), comAbas && (() => {
                 const abas = _jsx("nav", { className: "topbar-tabs", "aria-label": tabsLabel, children: tabs.map(t => {
@@ -255,7 +267,7 @@ export function Header({ variant = "floating", divider, brand, items, current, a
                 // Sem o encaixe, a marcação de sempre; com ele, a linha das áreas e a ponta numa mesma faixa.
                 return tabsEnd == null ? abas : _jsxs("div", { className: "topbar-tabs-row", children: [abas, _jsx("div", { className: "topbar-tabs-end", children: tabsEnd })] });
             })()] });
-    return _jsx("header", { className: cx("topbar", `topbar-${variant}`, divider && variant === "flush" && "topbar-divider", site && "topbar-site", site && itemsJustify === "start" && "topbar-items-start", size === "sm" && "topbar-sm", blurred && (variant === "flush" || variant === "pill") && "topbar-blurred", maxWidth && "topbar-contained", comAbas && "topbar-with-tabs", className), ...props, children: maxWidth ? _jsx("div", { className: cx("container", maxWidth !== "xl" && `container-${maxWidth}`, "topbar-inner"), children: miolo }) : miolo });
+    return _jsx("header", { className: cx("topbar", `topbar-${variant}`, divider && variant === "flush" && "topbar-divider", variant === "flush" && inset !== "bar" && `topbar-inset-${inset}`, site && "topbar-site", site && itemsJustify === "start" && "topbar-items-start", size === "sm" && "topbar-sm", blurred && (variant === "flush" || variant === "pill") && "topbar-blurred", maxWidth && "topbar-contained", comAbas && "topbar-with-tabs", className), ...props, children: maxWidth ? _jsx("div", { className: cx("container", maxWidth !== "xl" && `container-${maxWidth}`, "topbar-inner"), children: miolo }) : miolo });
 }
 /** @deprecated `Topbar` é o nome antigo do `Header` (07/10/2026). Continua funcionando, igual; use `Header`. */
 export function Topbar(props) { return _jsx(Header, { ...props }); }
@@ -307,25 +319,25 @@ function refDoMeio(indeterminate, ref) {
             ref.current = el;
     };
 }
-export function Checkbox({ label, labelHidden, description, size, variant = "default", tone, indeterminate, ref, className, ...props }) {
+export function Checkbox({ label, labelHidden, description, size, variant = "default", tone, indeterminate, align, ref, className, ...props }) {
     const campoRef = refDoMeio(indeterminate, ref);
     if (variant === "pill")
         return _jsxs("label", { className: cx("checkbox", "checkbox-pill", (size === "sm" || size === "md") && "checkbox-pill-md", className), "data-tone": tone, children: [_jsx("input", { type: "checkbox", ref: campoRef, ...props }), _jsx("span", { className: "control-mark" }), _jsx("span", { className: labelHidden ? "sr-only" : undefined, children: label })] });
-    return _jsxs("label", { className: cx("checkbox", labelHidden && "checkbox-bare", className), children: [_jsx("input", { type: "checkbox", ref: campoRef, ...props }), _jsx("span", { className: cx("control-mark", peleDoEixo("control-mark", size)) }), _jsxs("span", { className: labelHidden ? "sr-only" : undefined, children: [_jsx("strong", { children: label }), description && _jsxs(_Fragment, { children: [_jsx("br", {}), _jsx("span", { className: "muted", children: description })] })] })] });
+    return _jsxs("label", { className: cx("checkbox", labelHidden && "checkbox-bare", align === "center" && "control-align-center", className), children: [_jsx("input", { type: "checkbox", ref: campoRef, ...props }), _jsx("span", { className: cx("control-mark", peleDoEixo("control-mark", size)) }), _jsxs("span", { className: labelHidden ? "sr-only" : undefined, children: [_jsx("strong", { children: label }), description && _jsxs(_Fragment, { children: [_jsx("br", {}), _jsx("span", { className: "muted", children: description })] })] })] });
 }
 // `description` no `Radio` e no `Switch` (15/10/2026, a referência tem nos dois): a linha apagada embaixo do nome, do
 // mesmo jeito do `Checkbox`. Sem ela, a marcação é a de sempre.
 const comDescricao = (label, description) => description ? _jsxs("span", { children: [_jsx("strong", { children: label }), _jsx("br", {}), _jsx("span", { className: "muted", children: description })] }) : label;
 // `labelHidden` (15/10/2026) no `Radio` e no `Switch`, o mesmo do `Checkbox`: o nome sai da tela e fica para o leitor
 // de tela — a fileira de controles sem rótulo da vitrine da referência.
-export function Radio({ label, labelHidden, description, size, className, ...props }) { return _jsxs("label", { className: cx("radio", labelHidden && "radio-bare", className), children: [_jsx("input", { type: "radio", ...props }), _jsx("span", { className: cx("control-mark", peleDoEixo("control-mark", size)) }), labelHidden ? _jsx("span", { className: "sr-only", children: comDescricao(label, description) }) : comDescricao(label, description)] }); }
+export function Radio({ label, labelHidden, description, size, align, className, ...props }) { return _jsxs("label", { className: cx("radio", labelHidden && "radio-bare", align === "center" && "control-align-center", className), children: [_jsx("input", { type: "radio", ...props }), _jsx("span", { className: cx("control-mark", peleDoEixo("control-mark", size)) }), labelHidden ? _jsx("span", { className: "sr-only", children: comDescricao(label, description) }) : comDescricao(label, description)] }); }
 // `indicatorPlacement` (15/10/2026, o Victor: "A sim"): a chave no FIM, como o "Allow notifications" da vitrine da
 // referência — o nome e a descrição à esquerda. O mesmo nome do `RadioGroup` do nativo. Muda só a ordem do DESENHO: o
 // campo escondido continua logo antes da chave (o CSS do estado depende disso), e o rótulo é um só para o leitor.
 // `onCheckedChange` (0.81.0, DOC-11; o Victor: "Sim, os dois jeitos"): avisa o app com verdadeiro/falso, como o `Switch`
 // do nativo — o mesmo nome do item de marcar do menu, nos dois alvos. O `onChange` de sempre (o evento do campo) continua;
 // com os dois, os dois rodam, o `onCheckedChange` primeiro (`juntarMarcado`, no `pure.tsx`).
-export function Switch({ label, labelHidden, description, indicatorPlacement = "start", size, className, onChange, onCheckedChange, ...props }) { const campo = { ...props, onChange: juntarMarcado(onCheckedChange, onChange) }; return _jsxs("label", { className: cx("switch", labelHidden && "switch-bare", indicatorPlacement === "end" && "switch-end", className), children: [_jsx("input", { type: "checkbox", role: "switch", ...campo }), _jsx("span", { className: cx("switch-track", peleDoEixo("switch-track", size)) }), _jsx("span", { className: labelHidden ? "sr-only" : undefined, children: comDescricao(label, description) })] }); }
+export function Switch({ label, labelHidden, description, indicatorPlacement = "start", size, align, className, onChange, onCheckedChange, ...props }) { const campo = { ...props, onChange: juntarMarcado(onCheckedChange, onChange) }; return _jsxs("label", { className: cx("switch", labelHidden && "switch-bare", indicatorPlacement === "end" && "switch-end", align === "start" && "control-align-start", className), children: [_jsx("input", { type: "checkbox", role: "switch", ...campo }), _jsx("span", { className: cx("switch-track", peleDoEixo("switch-track", size)) }), _jsx("span", { className: labelHidden ? "sr-only" : undefined, children: comDescricao(label, description) })] }); }
 export function Range({ orientation, className, ...props }) { return _jsx("input", { className: cx("range", peleDoEixo("range", orientation, "horizontal", "range"), className), type: "range", ...props }); }
 // `md` é a classe base — não existe `.input-md`, como não existe `.btn-md`. O prefixo é escrito
 // literal em cada chamada (`input-${size}`, e não `${base}-${size}`) porque é assim que o check 15
@@ -334,7 +346,10 @@ export function Range({ orientation, className, ...props }) { return _jsx("input
 // RÓTULO avulso. O `Field` já traz o dele, e é o caminho normal; este existe para quem monta o
 // próprio campo — uma linha de tabela editável, um filtro que não é um `Field`. Sem ele, quem sai
 // do `Field` escreve um `<label>` cru e perde a pele.
-export function Label({ htmlFor, className, children, ...props }) { return _jsx("label", { htmlFor: htmlFor, className: cx("label", className), ...props, children: children }); }
+// `trailing` (o lote 130, 01/12/2026 — o mesmo nome do nativo): o que vai na outra ponta do rótulo — "Opcional", a contagem de
+// letras. O `.label` já reparte a linha entre as duas pontas. O espaço entre as duas não aparece (é só espaço numa linha
+// flexível) e separa as palavras no nome que o leitor de tela lê ("Bio Opcional", e não "BioOpcional").
+export function Label({ htmlFor, trailing, className, children, ...props }) { return _jsx("label", { htmlFor: htmlFor, className: cx("label", className), ...props, children: trailing != null ? _jsxs(_Fragment, { children: [_jsx("span", { children: children }), " ", trailing] }) : children }); }
 function ladoDoAdorno(no) {
     if (!React.isValidElement(no))
         return null;

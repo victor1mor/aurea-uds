@@ -24,7 +24,7 @@ The default is `/aurea-icons.svg`, which only works when the app is served from 
 
 ## The Icon component
 
-`Icon` draws one glyph. Its size follows the icon scale (`sm`, `md`, `lg`, `xl`), which stays the same in every density. It takes the color of the text around it.
+`Icon` draws one glyph. Its size follows the icon scale (`sm`, `md`, `lg`, `xl`), which stays the same in every density. It takes the color of the text around it, unless you pass `color` (`<Icon name="check-circle" color="var(--success-400)" />`).
 
 ```tsx
 <Cluster>
@@ -35,7 +35,7 @@ The default is `/aurea-icons.svg`, which only works when the app is served from 
 </Cluster>
 ```
 
-An `Icon` is always decorative: it renders with `aria-hidden="true"`. The meaning goes in text next to it, or in the `label` of an `IconButton`:
+An `Icon` is decorative by default: it renders with `aria-hidden="true"`. The meaning goes in text next to it, or in the `label` of an `IconButton`. When the icon stands alone and carries meaning, give it a `label`: it becomes an image with that name (`<Icon name="warning" label="Needs attention" />`).
 
 ```tsx
 <IconButton icon="gear" label="Settings" />

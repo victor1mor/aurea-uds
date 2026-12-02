@@ -108,6 +108,12 @@
       "type": "primary | secondary",
       "default": "primary",
       "description": "secondary is the reference's secondary tabs: no track, a hairline under the list, the chosen tab marked by the Aurea selected line. Laid flat, the tabs fill the row and share it equally (never narrower than their label; when they do not fit, the row scrolls), as in the reference library."
+    },
+    {
+      "name": "justify",
+      "type": "\"start\" | \"center\" | \"end\"",
+      "default": "\"start\"",
+      "description": "Where the row of tabs sits when it fits on the line. Only on the horizontal primary row: the secondary row fills the line, so it has nowhere to move. The same prop as the native package."
     }
   ],
   "axes": {
@@ -118,6 +124,11 @@
     "panel": [
       "card",
       "plain"
+    ],
+    "justify": [
+      "start",
+      "center",
+      "end"
     ]
   },
   "responsive": {

@@ -106,5 +106,15 @@ export default {
       render: () => h("div", {style: stack}, ...TAMANHOS.map(([size, label]) =>
         h(Switch, {key: size, label, defaultChecked: true, ...(size === "md" ? {} : {size})}))),
     },
+    {
+      title: "Where the switch sits on a long label",
+      description: "align: center, the default, centres the switch on the whole block; start puts it at the top, beside the "
+        + "first line. It only changes when the text runs to more than one line. The same prop as the native package.",
+      code: `<Switch label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+<Switch align="start" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />`,
+      render: () => h("div", {style: {...stack, maxWidth: "min(20rem, 100%)"}},
+        h(Switch, {label: "Send me the weekly summary of what changed in every project I follow, including the ones I only read."}),
+        h(Switch, {align: "start", label: "Send me the weekly summary of what changed in every project I follow, including the ones I only read."})),
+    },
   ],
 };

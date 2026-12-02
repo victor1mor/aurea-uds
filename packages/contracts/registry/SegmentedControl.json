@@ -130,6 +130,18 @@
       "type": "string",
       "default": "—",
       "description": "Web only. Added to the track (the radio group, or the <nav> when every item has href)."
+    },
+    {
+      "name": "justify",
+      "type": "\"start\" | \"center\" | \"end\"",
+      "default": "\"start\"",
+      "description": "Where the control sits when it fits on the line. With fullWidth it fills the line and justify has no effect. The same prop as the native package."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "Every segment unavailable: dimmed, nothing can be chosen, and the screen reader hears them as unavailable. A single segment uses items[].disabled. The same prop as the native package."
     }
   ],
   "axes": {
@@ -145,6 +157,11 @@
     "orientation": [
       "horizontal",
       "vertical"
+    ],
+    "justify": [
+      "start",
+      "center",
+      "end"
     ]
   }
 }

@@ -97,15 +97,20 @@ export type CardAccent="brand"|"success"|"info"|"warning"|"danger";
 type CardBase=HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{padding?:"normal"|"none";orientation?:"vertical"|"horizontal";accent?:CardAccent;lift?:boolean;fill?:"brand";
   /** O toque (DOC-11, 16/11/2026): o mesmo nome do nativo. Vai para o elemento do `render`, junto do `onClick`, que continua
    *  valendo como apelido; com os dois, rodam os dois. */
-  onPress?:HTMLAttributes<HTMLDivElement>["onClick"]};
+  onPress?:HTMLAttributes<HTMLDivElement>["onClick"];
+  /** O cartão clicável indisponível (o lote 130, 01/12/2026 — o mesmo nome do nativo): apagado, o toque não age e o leitor de
+   *  tela ouve "indisponível". Continua no Tab, como a linha indisponível da `NavList`. Só no `interactive`. */
+  disabled?:boolean};
 // Os literais são escritos NOS DOIS RAMOS, sem `Exclude<Alias,…>`: quem lê a assinatura pública
 // vê os valores em vez de seguir dois aliases, e o `api-surface` os enxerga sem ginástica.
 export type CardProps=CardBase&(
   {variant?:"base"|"raised"|"inset"|"outline"|"selected"|"danger"|"contrast";render?:ReactElement}|
   {variant:"interactive";render:ReactElement});
-export function Card({variant="base",padding="normal",orientation="vertical",accent,lift,fill,className,render,onPress,onClick,...props}:CardProps){
-const toque=juntarToque(onPress,onClick);
-return fundirRender(render,{className:cx("card",variant!=="base"&&`card-${variant}`,lift&&variant==="interactive"&&"card-lift",accent&&`card-accent card-accent-${accent}`,fill==="brand"&&"card-fill-brand",padding==="none"&&"card-flush",orientation==="horizontal"&&"card-horizontal",className),...(variant==="contrast"?{"data-theme":"dark"}:null),...(toque?{onClick:toque}:null),...props})}
+export function Card({variant="base",padding="normal",orientation="vertical",accent,lift,fill,disabled,className,render,onPress,onClick,...props}:CardProps){
+const fora=!!disabled&&variant==="interactive";
+// Indisponível, o clique não age — e o link não navega: o `preventDefault` segura o `<a href>` que o `render` trouxe.
+const toque=fora?(e:React.MouseEvent<HTMLDivElement>)=>e.preventDefault():juntarToque(onPress,onClick);
+return fundirRender(render,{className:cx("card",variant!=="base"&&`card-${variant}`,lift&&variant==="interactive"&&"card-lift",accent&&`card-accent card-accent-${accent}`,fill==="brand"&&"card-fill-brand",padding==="none"&&"card-flush",orientation==="horizontal"&&"card-horizontal",fora&&"card-disabled",className),...(variant==="contrast"?{"data-theme":"dark"}:null),...(fora?{"aria-disabled":true}:null),...(toque?{onClick:toque}:null),...props})}
 /** A mídia do cartão — a primeira das partes da especificação do `Card` (A-14). No vertical,
  *  primeira filha, ela SANGRA até a borda de cima e dos lados; no horizontal, fica à esquerda com a
  *  largura de miniatura, dentro do respiro, com o raio que sai da conta da casa (ADR-0033: raio do
@@ -218,10 +223,14 @@ export interface GridProps extends DivProps{
    * leu. Até a 0.17, `"sm"` passava pelo tipo e a grade virava UMA coluna, sem aviso.
    */
   min?:GridMin|(string&{});
+  /** O nome do nativo para a mesma coisa (o lote 130, 01/12/2026 — a regra de 24/11: o nome do nativo vence e o `min` fica como
+   *  apelido). Por nome, em unidade de CSS, ou em número (pixels, como os dp do nativo). Com os dois, vale este. */
+  minColumnWidth?:GridMin|number|(string&{});
   /** Número fixo de colunas, iguais. Com ele, `min` deixa de valer. */
   columns?:number;
 }
-export function Grid({gap,min,columns,className,style,...props}:GridProps){
+export function Grid({gap,min:apelido,minColumnWidth,columns,className,style,...props}:GridProps){
+  const min=typeof minColumnWidth==="number"?`${minColumnWidth}px`:minColumnWidth??apelido;
   const nome=min!=null&&GRID_MIN.has(min);
   const medida=min!=null&&!nome?min:undefined;
   const vars=medida!=null||columns!=null
@@ -672,7 +681,29 @@ export function Progress({value,label,detail,tone="brand",showLabel,showValue,si
 // Skeleton (0.32.0): o "pulse" da referência é o padrão, e `animation="none"` o para. O "shimmer" dela
 // (o brilho que corre) é DEGRADÊ, e degradê a Aurea não tem (CLAUDE.md §5) — não entra.
 export type SkeletonAnimation="pulse"|"none";
-export function Skeleton({animation="pulse",className,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{animation?:SkeletonAnimation}){return <div className={cx("skeleton",animation==="none"&&"skeleton-static",className)} aria-hidden="true" {...props}/>}
+// `width`, `height`, `radius` e `isLoading` (o lote 130, 01/12/2026 — a paridade com o nativo, os mesmos nomes): a medida da
+// caixa sem escrever `style`, e o conteúdo de verdade no lugar dela quando `isLoading` é `false`. Na web a medida é de CSS
+// (`"60%"`, `"3rem"`, `"var(--space-12)"`) e não número: a regra do check 23 (dimensão não é número cru — a densidade e o
+// texto grande não alcançariam o pixel). O nativo continua com número, o da plataforma. O canto é um dos da Aurea: `sm`
+// (o de sempre), `control` (a cápsula) ou `card`. Sem as props novas, a caixa de sempre.
+export type SkeletonRadius="sm"|"control"|"card";
+export interface SkeletonProps extends HTMLAttributes<HTMLDivElement>,RefAttributes<HTMLDivElement>{animation?:SkeletonAnimation;
+  /** A largura, numa medida de CSS (`"60%"`, `"3rem"`). Padrão: a largura disponível. */
+  width?:string;
+  /** A altura, numa medida de CSS (`"0.875rem"`, `"var(--space-12)"`). Padrão: a do CSS (uma linha de texto). */
+  height?:string;
+  /** O canto: `sm` (o de sempre), `control` (a cápsula) ou `card` (o canto do cartão). */
+  radius?:SkeletonRadius;
+  /** `false` troca a caixa pelo conteúdo de verdade (`children`). Padrão: `true`, a caixa. */
+  isLoading?:boolean}
+const CANTO_DO_ESQUELETO={sm:"var(--radius-sm)",control:"var(--radius-control)",card:"var(--radius-card)"} as const;
+export function Skeleton({animation="pulse",width,height,radius,isLoading,className,style,children,...props}:SkeletonProps){
+  if(isLoading===false)return <>{children}</>;
+  const medida=width!=null||height!=null||radius!=null
+    ?{...(width!=null?{inlineSize:width}:null),...(height!=null?{blockSize:height}:null),
+      ...(radius!=null?{borderRadius:CANTO_DO_ESQUELETO[radius]}:null),...style}
+    :style;
+  return <div className={cx("skeleton",animation==="none"&&"skeleton-static",className)} aria-hidden="true" style={medida} {...props}>{isLoading===true?null:children}</div>}
 
 // ── Identity ─────────────────────────────────────────────────────────────────────────────────
 // `React.Children` não é hook — é utilitário de leitura de `children`, e roda no servidor.
@@ -736,6 +767,10 @@ export interface HeaderProps extends HTMLAttributes<HTMLElement>, RefAttributes<
   brand?:ReactNode;
   /** Só na `flush` (B-07): a linha embaixo da barra. */
   divider?:boolean;
+  /** Só na `flush` (o lote 130, 01/12/2026 — o mesmo nome e os mesmos valores do nativo, R-02): o recuo dos lados. `bar` (20, o
+   *  de sempre), `page` (16, o recuo do conteúdo, para o título alinhar com o texto embaixo) ou `none` (a barra que já vai dentro
+   *  de um conteúdo com recuo). */
+  inset?:HeaderInset;
   /**
    * Os links do site (GAR-01) — a mesma lista do `Sidebar` e do `BottomNav`. No celular (abaixo
    * de 768) eles saem da barra e entram no painel do botão de menu.
@@ -797,7 +832,9 @@ function linksDoHeader(items:SidebarItem[],current:string|undefined){
     return <li key={it.id}>{it.render?fundirRender(it.render,p,"a"):<a href={it.href} {...p}/>}</li>;
   })}</ul>;
 }
-export function Header({variant="floating",divider,brand,items,current,actions,maxWidth,itemsJustify="end",size="md",blurred,menuActions,navLabel="Main",menuLabel="Menu",menuId="aurea-header-menu",tabs,currentTab,tabsLabel="Sections",tabsEnd,children,className,...props}:HeaderProps){
+/** O recuo dos lados do `Header` `flush`: o mesmo do `AureaHeaderInset` do nativo. */
+export type HeaderInset="bar"|"page"|"none";
+export function Header({variant="floating",divider,inset="bar",brand,items,current,actions,maxWidth,itemsJustify="end",size="md",blurred,menuActions,navLabel="Main",menuLabel="Menu",menuId="aurea-header-menu",tabs,currentTab,tabsLabel="Sections",tabsEnd,children,className,...props}:HeaderProps){
   const site=!!items&&items.length>0,comAbas=!!tabs&&tabs.length>0;
   const miolo=<>
     {brand!=null&&<div className="brand">{brand}</div>}
@@ -819,7 +856,7 @@ export function Header({variant="floating",divider,brand,items,current,actions,m
       return tabsEnd==null?abas:<div className="topbar-tabs-row">{abas}<div className="topbar-tabs-end">{tabsEnd}</div></div>;
     })()}
   </>;
-  return <header className={cx("topbar",`topbar-${variant}`,divider&&variant==="flush"&&"topbar-divider",site&&"topbar-site",site&&itemsJustify==="start"&&"topbar-items-start",size==="sm"&&"topbar-sm",blurred&&(variant==="flush"||variant==="pill")&&"topbar-blurred",maxWidth&&"topbar-contained",comAbas&&"topbar-with-tabs",className)} {...props}>
+  return <header className={cx("topbar",`topbar-${variant}`,divider&&variant==="flush"&&"topbar-divider",variant==="flush"&&inset!=="bar"&&`topbar-inset-${inset}`,site&&"topbar-site",site&&itemsJustify==="start"&&"topbar-items-start",size==="sm"&&"topbar-sm",blurred&&(variant==="flush"||variant==="pill")&&"topbar-blurred",maxWidth&&"topbar-contained",comAbas&&"topbar-with-tabs",className)} {...props}>
     {maxWidth?<div className={cx("container",maxWidth!=="xl"&&`container-${maxWidth}`,"topbar-inner")}>{miolo}</div>:miolo}
   </header>;
 }
@@ -879,26 +916,36 @@ function refDoMeio(indeterminate:boolean|undefined,ref:React.Ref<HTMLInputElemen
     if(typeof ref==="function")ref(el);else if(ref)(ref as React.RefObject<HTMLInputElement|null>).current=el;
   };
 }
-export function Checkbox({label,labelHidden,description,size,variant="default",tone,indeterminate,ref,className,...props}:Omit<InputHTMLAttributes<HTMLInputElement>,"size">&RefAttributes<HTMLInputElement>&{label:ReactNode;labelHidden?:boolean;description?:ReactNode;size?:Responsive<FieldSize>;variant?:"default"|"pill";tone?:"success";
+// `align` (o lote 130, 01/12/2026 — o mesmo nome e os mesmos valores do nativo, E5): onde a marca fica na altura do texto.
+// `start`, no meio da PRIMEIRA linha, e `center`, no meio do bloco inteiro — só muda com texto de mais de uma linha. Sem ele,
+// cada peça fica como sempre foi na web: a caixa e o rádio no `start`, a chave no `center`.
+export type ControlAlign="center"|"start";
+export function Checkbox({label,labelHidden,description,size,variant="default",tone,indeterminate,align,ref,className,...props}:Omit<InputHTMLAttributes<HTMLInputElement>,"size">&RefAttributes<HTMLInputElement>&{label:ReactNode;labelHidden?:boolean;description?:ReactNode;size?:Responsive<FieldSize>;variant?:"default"|"pill";tone?:"success";
+  /** Onde a marca fica na altura do texto. O mesmo nome do nativo. */
+  align?:ControlAlign;
   /** O meio-marcado: o "selecionar todos" com só parte escolhida. Desenha o tracinho e o leitor de tela diz "misto".
    *  O app controla: o clique marca ou desmarca o campo, e o app decide se ele continua meio-marcado. */
   indeterminate?:boolean}){
 const campoRef=refDoMeio(indeterminate,ref);
 if(variant==="pill")return <label className={cx("checkbox","checkbox-pill",(size==="sm"||size==="md")&&"checkbox-pill-md",className)} data-tone={tone}><input type="checkbox" ref={campoRef} {...props}/><span className="control-mark"/><span className={labelHidden?"sr-only":undefined}>{label}</span></label>;
-return <label className={cx("checkbox",labelHidden&&"checkbox-bare",className)}><input type="checkbox" ref={campoRef} {...props}/><span className={cx("control-mark",peleDoEixo("control-mark",size))}/><span className={labelHidden?"sr-only":undefined}><strong>{label}</strong>{description&&<><br/><span className="muted">{description}</span></>}</span></label>}
+return <label className={cx("checkbox",labelHidden&&"checkbox-bare",align==="center"&&"control-align-center",className)}><input type="checkbox" ref={campoRef} {...props}/><span className={cx("control-mark",peleDoEixo("control-mark",size))}/><span className={labelHidden?"sr-only":undefined}><strong>{label}</strong>{description&&<><br/><span className="muted">{description}</span></>}</span></label>}
 // `description` no `Radio` e no `Switch` (15/10/2026, a referência tem nos dois): a linha apagada embaixo do nome, do
 // mesmo jeito do `Checkbox`. Sem ela, a marcação é a de sempre.
 const comDescricao=(label:ReactNode,description:ReactNode)=>description?<span><strong>{label}</strong><br/><span className="muted">{description}</span></span>:label;
 // `labelHidden` (15/10/2026) no `Radio` e no `Switch`, o mesmo do `Checkbox`: o nome sai da tela e fica para o leitor
 // de tela — a fileira de controles sem rótulo da vitrine da referência.
-export function Radio({label,labelHidden,description,size,className,...props}:Omit<InputHTMLAttributes<HTMLInputElement>,"size">&RefAttributes<HTMLInputElement>&{label:ReactNode;labelHidden?:boolean;description?:ReactNode;size?:Responsive<FieldSize>}){return <label className={cx("radio",labelHidden&&"radio-bare",className)}><input type="radio" {...props}/><span className={cx("control-mark",peleDoEixo("control-mark",size))}/>{labelHidden?<span className="sr-only">{comDescricao(label,description)}</span>:comDescricao(label,description)}</label>}
+export function Radio({label,labelHidden,description,size,align,className,...props}:Omit<InputHTMLAttributes<HTMLInputElement>,"size">&RefAttributes<HTMLInputElement>&{label:ReactNode;labelHidden?:boolean;description?:ReactNode;size?:Responsive<FieldSize>;
+  /** Onde a marca fica na altura do texto. O mesmo nome do nativo. */
+  align?:ControlAlign}){return <label className={cx("radio",labelHidden&&"radio-bare",align==="center"&&"control-align-center",className)}><input type="radio" {...props}/><span className={cx("control-mark",peleDoEixo("control-mark",size))}/>{labelHidden?<span className="sr-only">{comDescricao(label,description)}</span>:comDescricao(label,description)}</label>}
 // `indicatorPlacement` (15/10/2026, o Victor: "A sim"): a chave no FIM, como o "Allow notifications" da vitrine da
 // referência — o nome e a descrição à esquerda. O mesmo nome do `RadioGroup` do nativo. Muda só a ordem do DESENHO: o
 // campo escondido continua logo antes da chave (o CSS do estado depende disso), e o rótulo é um só para o leitor.
 // `onCheckedChange` (0.81.0, DOC-11; o Victor: "Sim, os dois jeitos"): avisa o app com verdadeiro/falso, como o `Switch`
 // do nativo — o mesmo nome do item de marcar do menu, nos dois alvos. O `onChange` de sempre (o evento do campo) continua;
 // com os dois, os dois rodam, o `onCheckedChange` primeiro (`juntarMarcado`, no `pure.tsx`).
-export function Switch({label,labelHidden,description,indicatorPlacement="start",size,className,onChange,onCheckedChange,...props}:Omit<InputHTMLAttributes<HTMLInputElement>,"size">&RefAttributes<HTMLInputElement>&{label:ReactNode;labelHidden?:boolean;description?:ReactNode;indicatorPlacement?:"start"|"end";size?:Responsive<FieldSize>;onCheckedChange?:(checked:boolean)=>void}){const campo={...props,onChange:juntarMarcado<ChangeEvent<HTMLInputElement>>(onCheckedChange,onChange)};return <label className={cx("switch",labelHidden&&"switch-bare",indicatorPlacement==="end"&&"switch-end",className)}><input type="checkbox" role="switch" {...campo}/><span className={cx("switch-track",peleDoEixo("switch-track",size))}/><span className={labelHidden?"sr-only":undefined}>{comDescricao(label,description)}</span></label>}
+export function Switch({label,labelHidden,description,indicatorPlacement="start",size,align,className,onChange,onCheckedChange,...props}:Omit<InputHTMLAttributes<HTMLInputElement>,"size">&RefAttributes<HTMLInputElement>&{label:ReactNode;labelHidden?:boolean;description?:ReactNode;indicatorPlacement?:"start"|"end";size?:Responsive<FieldSize>;onCheckedChange?:(checked:boolean)=>void;
+  /** Onde a chave fica na altura do texto. O mesmo nome do nativo. */
+  align?:ControlAlign}){const campo={...props,onChange:juntarMarcado<ChangeEvent<HTMLInputElement>>(onCheckedChange,onChange)};return <label className={cx("switch",labelHidden&&"switch-bare",indicatorPlacement==="end"&&"switch-end",align==="start"&&"control-align-start",className)}><input type="checkbox" role="switch" {...campo}/><span className={cx("switch-track",peleDoEixo("switch-track",size))}/><span className={labelHidden?"sr-only":undefined}>{comDescricao(label,description)}</span></label>}
 // `orientation` no `<input type=range>` NATIVO — a vertical não exige trocar de motor, e isso foi
 // medido nos três navegadores. Sem `aria-orientation`: o papel `slider` é implícito do elemento e
 // o navegador já anuncia a orientação a partir do writing-mode; pôr o atributo à mão criaria uma
@@ -929,7 +976,12 @@ export type FieldVariant="primary"|"secondary";
 // RÓTULO avulso. O `Field` já traz o dele, e é o caminho normal; este existe para quem monta o
 // próprio campo — uma linha de tabela editável, um filtro que não é um `Field`. Sem ele, quem sai
 // do `Field` escreve um `<label>` cru e perde a pele.
-export function Label({htmlFor,className,children,...props}:HTMLAttributes<HTMLLabelElement>&RefAttributes<HTMLLabelElement>&{htmlFor?:string}){return <label htmlFor={htmlFor} className={cx("label",className)} {...props}>{children}</label>}
+// `trailing` (o lote 130, 01/12/2026 — o mesmo nome do nativo): o que vai na outra ponta do rótulo — "Opcional", a contagem de
+// letras. O `.label` já reparte a linha entre as duas pontas. O espaço entre as duas não aparece (é só espaço numa linha
+// flexível) e separa as palavras no nome que o leitor de tela lê ("Bio Opcional", e não "BioOpcional").
+export function Label({htmlFor,trailing,className,children,...props}:HTMLAttributes<HTMLLabelElement>&RefAttributes<HTMLLabelElement>&{htmlFor?:string;
+  /** O que vai na outra ponta do rótulo. */
+  trailing?:ReactNode}){return <label htmlFor={htmlFor} className={cx("label",className)} {...props}>{trailing!=null?<><span>{children}</span>{" "}{trailing}</>:children}</label>}
 
 // `orientation` (G-AXIS-01): a linha do formulário de configurações — rótulo à esquerda,
 // controle à direita — só saía da Aurea com CSS ad hoc. Uma das referências tem um terceiro valor,

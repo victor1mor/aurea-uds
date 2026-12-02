@@ -18,6 +18,9 @@ type CardBase = HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement> &
     /** O toque (DOC-11, 16/11/2026): o mesmo nome do nativo. Vai para o elemento do `render`, junto do `onClick`, que continua
      *  valendo como apelido; com os dois, rodam os dois. */
     onPress?: HTMLAttributes<HTMLDivElement>["onClick"];
+    /** O cartão clicável indisponível (o lote 130, 01/12/2026 — o mesmo nome do nativo): apagado, o toque não age e o leitor de
+     *  tela ouve "indisponível". Continua no Tab, como a linha indisponível da `NavList`. Só no `interactive`. */
+    disabled?: boolean;
 };
 export type CardProps = CardBase & ({
     variant?: "base" | "raised" | "inset" | "outline" | "selected" | "danger" | "contrast";
@@ -26,7 +29,7 @@ export type CardProps = CardBase & ({
     variant: "interactive";
     render: ReactElement;
 });
-export declare function Card({ variant, padding, orientation, accent, lift, fill, className, render, onPress, onClick, ...props }: CardProps): ReactElement<unknown, string | React.JSXElementConstructor<any>>;
+export declare function Card({ variant, padding, orientation, accent, lift, fill, disabled, className, render, onPress, onClick, ...props }: CardProps): ReactElement<unknown, string | React.JSXElementConstructor<any>>;
 export declare namespace Card {
     export { CardMedia as Media };
     export { CardHeader as Header };
@@ -91,10 +94,13 @@ export interface GridProps extends DivProps {
      * leu. Até a 0.17, `"sm"` passava pelo tipo e a grade virava UMA coluna, sem aviso.
      */
     min?: GridMin | (string & {});
+    /** O nome do nativo para a mesma coisa (o lote 130, 01/12/2026 — a regra de 24/11: o nome do nativo vence e o `min` fica como
+     *  apelido). Por nome, em unidade de CSS, ou em número (pixels, como os dp do nativo). Com os dois, vale este. */
+    minColumnWidth?: GridMin | number | (string & {});
     /** Número fixo de colunas, iguais. Com ele, `min` deixa de valer. */
     columns?: number;
 }
-export declare function Grid({ gap, min, columns, className, style, ...props }: GridProps): React.JSX.Element;
+export declare function Grid({ gap, min: apelido, minColumnWidth, columns, className, style, ...props }: GridProps): React.JSX.Element;
 export declare namespace Grid {
     export { GridItem as Item };
 }
@@ -349,9 +355,19 @@ export interface ProgressProps {
 export type ProgressSize = "sm" | "md" | "lg";
 export declare function Progress({ value, label, detail, tone, showLabel, showValue, size, className }: ProgressProps): React.JSX.Element;
 export type SkeletonAnimation = "pulse" | "none";
-export declare function Skeleton({ animation, className, ...props }: HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement> & {
+export type SkeletonRadius = "sm" | "control" | "card";
+export interface SkeletonProps extends HTMLAttributes<HTMLDivElement>, RefAttributes<HTMLDivElement> {
     animation?: SkeletonAnimation;
-}): React.JSX.Element;
+    /** A largura, numa medida de CSS (`"60%"`, `"3rem"`). Padrão: a largura disponível. */
+    width?: string;
+    /** A altura, numa medida de CSS (`"0.875rem"`, `"var(--space-12)"`). Padrão: a do CSS (uma linha de texto). */
+    height?: string;
+    /** O canto: `sm` (o de sempre), `control` (a cápsula) ou `card` (o canto do cartão). */
+    radius?: SkeletonRadius;
+    /** `false` troca a caixa pelo conteúdo de verdade (`children`). Padrão: `true`, a caixa. */
+    isLoading?: boolean;
+}
+export declare function Skeleton({ animation, width, height, radius, isLoading, className, style, children, ...props }: SkeletonProps): React.JSX.Element;
 export declare function AvatarGroup({ children, max, total, label, size, className }: {
     children: ReactNode;
     max?: number;
@@ -375,6 +391,10 @@ export interface HeaderProps extends HTMLAttributes<HTMLElement>, RefAttributes<
     brand?: ReactNode;
     /** Só na `flush` (B-07): a linha embaixo da barra. */
     divider?: boolean;
+    /** Só na `flush` (o lote 130, 01/12/2026 — o mesmo nome e os mesmos valores do nativo, R-02): o recuo dos lados. `bar` (20, o
+     *  de sempre), `page` (16, o recuo do conteúdo, para o título alinhar com o texto embaixo) ou `none` (a barra que já vai dentro
+     *  de um conteúdo com recuo). */
+    inset?: HeaderInset;
     /**
      * Os links do site (GAR-01) — a mesma lista do `Sidebar` e do `BottomNav`. No celular (abaixo
      * de 768) eles saem da barra e entram no painel do botão de menu.
@@ -433,7 +453,9 @@ export interface HeaderTab {
     icon?: ReactNode;
     render?: SidebarItem["render"];
 }
-export declare function Header({ variant, divider, brand, items, current, actions, maxWidth, itemsJustify, size, blurred, menuActions, navLabel, menuLabel, menuId, tabs, currentTab, tabsLabel, tabsEnd, children, className, ...props }: HeaderProps): React.JSX.Element;
+/** O recuo dos lados do `Header` `flush`: o mesmo do `AureaHeaderInset` do nativo. */
+export type HeaderInset = "bar" | "page" | "none";
+export declare function Header({ variant, divider, inset, brand, items, current, actions, maxWidth, itemsJustify, size, blurred, menuActions, navLabel, menuLabel, menuId, tabs, currentTab, tabsLabel, tabsEnd, children, className, ...props }: HeaderProps): React.JSX.Element;
 /** @deprecated `Topbar` é o nome antigo do `Header` (07/10/2026). Continua funcionando, igual; use `Header`. */
 export declare function Topbar(props: HeaderProps): React.JSX.Element;
 export declare function Kbd({ children, className, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement>): React.JSX.Element;
@@ -443,30 +465,37 @@ export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElemen
     variant?: FieldVariant;
 }
 export declare const Textarea: React.ForwardRefExoticComponent<Omit<TextareaProps, "ref"> & RefAttributes<HTMLTextAreaElement>>;
-export declare function Checkbox({ label, labelHidden, description, size, variant, tone, indeterminate, ref, className, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & RefAttributes<HTMLInputElement> & {
+export type ControlAlign = "center" | "start";
+export declare function Checkbox({ label, labelHidden, description, size, variant, tone, indeterminate, align, ref, className, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & RefAttributes<HTMLInputElement> & {
     label: ReactNode;
     labelHidden?: boolean;
     description?: ReactNode;
     size?: Responsive<FieldSize>;
     variant?: "default" | "pill";
     tone?: "success";
+    /** Onde a marca fica na altura do texto. O mesmo nome do nativo. */
+    align?: ControlAlign;
     /** O meio-marcado: o "selecionar todos" com só parte escolhida. Desenha o tracinho e o leitor de tela diz "misto".
      *  O app controla: o clique marca ou desmarca o campo, e o app decide se ele continua meio-marcado. */
     indeterminate?: boolean;
 }): React.JSX.Element;
-export declare function Radio({ label, labelHidden, description, size, className, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & RefAttributes<HTMLInputElement> & {
+export declare function Radio({ label, labelHidden, description, size, align, className, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & RefAttributes<HTMLInputElement> & {
     label: ReactNode;
     labelHidden?: boolean;
     description?: ReactNode;
     size?: Responsive<FieldSize>;
+    /** Onde a marca fica na altura do texto. O mesmo nome do nativo. */
+    align?: ControlAlign;
 }): React.JSX.Element;
-export declare function Switch({ label, labelHidden, description, indicatorPlacement, size, className, onChange, onCheckedChange, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & RefAttributes<HTMLInputElement> & {
+export declare function Switch({ label, labelHidden, description, indicatorPlacement, size, align, className, onChange, onCheckedChange, ...props }: Omit<InputHTMLAttributes<HTMLInputElement>, "size"> & RefAttributes<HTMLInputElement> & {
     label: ReactNode;
     labelHidden?: boolean;
     description?: ReactNode;
     indicatorPlacement?: "start" | "end";
     size?: Responsive<FieldSize>;
     onCheckedChange?: (checked: boolean) => void;
+    /** Onde a chave fica na altura do texto. O mesmo nome do nativo. */
+    align?: ControlAlign;
 }): React.JSX.Element;
 export type RangeOrientation = "horizontal" | "vertical";
 export declare function Range({ orientation, className, ...props }: InputHTMLAttributes<HTMLInputElement> & RefAttributes<HTMLInputElement> & {
@@ -474,8 +503,10 @@ export declare function Range({ orientation, className, ...props }: InputHTMLAtt
 }): React.JSX.Element;
 export type FieldSize = Extract<ComponentSize, "sm" | "md" | "lg">;
 export type FieldVariant = "primary" | "secondary";
-export declare function Label({ htmlFor, className, children, ...props }: HTMLAttributes<HTMLLabelElement> & RefAttributes<HTMLLabelElement> & {
+export declare function Label({ htmlFor, trailing, className, children, ...props }: HTMLAttributes<HTMLLabelElement> & RefAttributes<HTMLLabelElement> & {
     htmlFor?: string;
+    /** O que vai na outra ponta do rótulo. */
+    trailing?: ReactNode;
 }): React.JSX.Element;
 export type AddonSide = "start" | "end";
 export type AddonLayout = "inline" | "block";

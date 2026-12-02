@@ -1,4 +1,5 @@
 import React, { type HTMLAttributes, type RefAttributes, type ReactNode } from "react";
+import { type AureaIcon } from "./system.js";
 export declare function spokenTime(sec: number): string;
 export interface MediaPlayerProps extends Omit<React.VideoHTMLAttributes<HTMLVideoElement> & RefAttributes<HTMLVideoElement>, "title"> {
     kind?: "video" | "audio";
@@ -33,8 +34,13 @@ export interface ImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElemen
     /** GAR-15 (0.28.0): a captura do tema escuro. A página em `data-theme="dark"` mostra esta; no claro,
      *  a de `src`. A que não aparece fica `display:none`, fora da árvore de acessibilidade. */
     srcDark?: string;
+    /** O que aparece no lugar da imagem que não carregou (o lote 130, 01/12/2026 — o mesmo nome do nativo). Sem ele, o desenho
+     *  de imagem sobre a caixa reservada. */
+    fallback?: ReactNode;
+    /** O desenho do substituto: um nome do sprite, o desenho do app, ou `false` para a caixa vazia. Padrão: `image`. */
+    fallbackIcon?: AureaIcon | false;
 }
-export declare function Image({ ratio, fit, alt, className, style, render, onError, frame, srcDark, ...props }: ImageProps): React.JSX.Element;
+export declare function Image({ ratio, fit, alt, className, style, render, onError, frame, srcDark, fallback, fallbackIcon, ...props }: ImageProps): React.JSX.Element;
 export type GalleryItemKind = "image" | "video";
 export interface GalleryItem {
     id: string;

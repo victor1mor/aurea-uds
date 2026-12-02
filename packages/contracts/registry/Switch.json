@@ -110,12 +110,22 @@
       "type": "Responsive<FieldSize>",
       "default": "md",
       "description": "The system's size step."
+    },
+    {
+      "name": "align",
+      "type": "\"center\" | \"start\"",
+      "default": "\"center\"",
+      "description": "Where the switch sits against the text: center on the whole block, start at the top of the first line. It only changes with text of more than one line. The same prop as the native package."
     }
   ],
   "axes": {
     "indicatorPlacement": [
       "start",
       "end"
+    ],
+    "align": [
+      "center",
+      "start"
     ]
   }
 }

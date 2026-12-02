@@ -156,6 +156,12 @@
       "type": "component",
       "default": "—",
       "description": "The footer: a row (the buttons), 8 between them. 12 between the parts."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "Only on the interactive card: dimmed, the press does nothing (a link does not navigate), and the screen reader hears it as unavailable. It stays in the Tab order, like an unavailable NavList row. The same prop as the native package."
     }
   ]
 }

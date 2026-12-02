@@ -7,9 +7,9 @@ What the library promises, measured. The site is rebuilt from the measurement, a
 | What | Count | Result |
 |---|---|---|
 | Every name the web package exports has a page | 138 of 138 | OK |
-| Every variation value in the specs is shown in an example | 1011 of 1011 | OK |
-| … in an example on the component's page | 874 |  |
-| … as the default value, which every example without the prop shows | 104 |  |
+| Every variation value in the specs is shown in an example | 1033 of 1033 | OK |
+| … in an example on the component's page | 892 |  |
+| … as the default value, which every example without the prop shows | 108 |  |
 | … in a pattern of the same component | 33 |  |
 | Every piece the native package exports has a page | 79 of 79 | OK |
 | Every value of the native props is shown in an example | 497 of 497 | OK |

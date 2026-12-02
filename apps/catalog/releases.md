@@ -10,6 +10,14 @@ Anchored badges take the size you ask for; SearchField draws its own clear butto
 
 [Read full release notes →](https://aureauds.dev/release-v0-98-0.md)
 
+## v0.94.0
+
+December 1, 2026
+
+Web and native match a little more. Fifteen props the native package already had now exist on the web, with the same names — justify on Tabs and SegmentedControl, your own arrows and marks, scroll on Dialog and Drawer, Skeleton sizes, image fallbacks, align on the controls, a disabled Card and more.
+
+[Read full release notes →](https://aureauds.dev/release-v0-94-0.md)
+
 ## v0.93.0
 
 December 1, 2026

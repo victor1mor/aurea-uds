@@ -85,5 +85,17 @@ export default {
           h("option", {value: "monthly"}, "Monthly"), h("option", {value: "yearly"}, "Yearly"),
           h("option", {value: "lifetime", disabled: true}, "Lifetime (soon)")))),
     },
+    {
+      title: "Your own arrow, or none",
+      description: "chevron puts a sprite name or the app's own drawing in place of the usual arrow, in the muted colour; "
+        + "false leaves the trigger with no arrow. The same prop as the native package.",
+      code: `<Field label="Sort by"><Select chevron="sort-ascending">…</Select></Field>
+<Field label="Sort by"><Select chevron={false}>…</Select></Field>`,
+      render: () => h("div", {style: stack},
+        h(Field, {label: "Sort by (own arrow)"}, h(Select, {chevron: "sort-ascending", defaultValue: "new",
+          items: [{value: "new", label: "Newest first"}, {value: "old", label: "Oldest first"}]})),
+        h(Field, {label: "Sort by (no arrow)"}, h(Select, {chevron: false, defaultValue: "new",
+          items: [{value: "new", label: "Newest first"}, {value: "old", label: "Oldest first"}]}))),
+    },
   ],
 };
