@@ -68,7 +68,11 @@ doneIcon and errorIcon change the drawing of a finished step and of a step with 
   {label: "Tests", state: "error"},
   {label: "Publish"},
 ]} />
-<Stepper label="Release" doneIcon={false} errorIcon={false} items={…} />
+<Stepper label="Release" doneIcon={false} errorIcon={false} items={[
+  {label: "Build", state: "done"},
+  {label: "Tests", state: "error"},
+  {label: "Publish"},
+]} />
 ```
 
 ## API Reference

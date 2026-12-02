@@ -2197,7 +2197,11 @@ export function Actions() {
   {label: "Tests", state: "error"},
   {label: "Publish"},
 ]} />
-<Stepper label="Release" doneIcon={false} errorIcon={false} items={…} />`,
+<Stepper label="Release" doneIcon={false} errorIcon={false} items={[
+  {label: "Build", state: "done"},
+  {label: "Tests", state: "error"},
+  {label: "Publish"},
+]} />`,
         render: () => h("div", {style: {display: "grid", gap: "var(--space-6)", ...wide}},
           h(A.Stepper, {label: "Release, own marks", doneIcon: "seal-check", errorIcon: "warning",
             items: [{label: "Build", state: "done"}, {label: "Tests", state: "error"}, {label: "Publish"}]}),

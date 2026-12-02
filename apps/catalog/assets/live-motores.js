@@ -1526,7 +1526,11 @@ export function Overview() {
   {label: "Tests", state: "error"},
   {label: "Publish"},
 ]} />
-<Stepper label="Release" doneIcon={false} errorIcon={false} items={…} />`,render:()=>(0,p.createElement)(`div`,{style:{display:`grid`,gap:`var(--space-6)`,...aQ}},(0,p.createElement)(t_,{label:`Release, own marks`,doneIcon:`seal-check`,errorIcon:`warning`,items:[{label:`Build`,state:`done`},{label:`Tests`,state:`error`},{label:`Publish`}]}),(0,p.createElement)(t_,{label:`Release, numbers only`,doneIcon:!1,errorIcon:!1,items:[{label:`Build`,state:`done`},{label:`Tests`,state:`error`},{label:`Publish`}]}))}]},Menubar:{code:`<Menubar label="Main" menus={[
+<Stepper label="Release" doneIcon={false} errorIcon={false} items={[
+  {label: "Build", state: "done"},
+  {label: "Tests", state: "error"},
+  {label: "Publish"},
+]} />`,render:()=>(0,p.createElement)(`div`,{style:{display:`grid`,gap:`var(--space-6)`,...aQ}},(0,p.createElement)(t_,{label:`Release, own marks`,doneIcon:`seal-check`,errorIcon:`warning`,items:[{label:`Build`,state:`done`},{label:`Tests`,state:`error`},{label:`Publish`}]}),(0,p.createElement)(t_,{label:`Release, numbers only`,doneIcon:!1,errorIcon:!1,items:[{label:`Build`,state:`done`},{label:`Tests`,state:`error`},{label:`Publish`}]}))}]},Menubar:{code:`<Menubar label="Main" menus={[
   {label: "File", items: [{label: "New"}, {label: "Open"}, "separator", {label: "Quit"}]},
   {label: "Edit", items: [{label: "Undo"}, {label: "Redo"}]},
   {label: "View", items: [{label: "Zoom in"}, {label: "Zoom out"}]},
