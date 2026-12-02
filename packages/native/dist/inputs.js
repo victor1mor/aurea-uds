@@ -188,7 +188,7 @@ export function useGrupoDeCampo() {
  * posição) sobem 6 e aparecem, uma depois da outra (30 entre elas), no tempo e na curva de quem abre. As palavras quebram
  * a linha como o texto quebraria. Em repouso, o `Text` de sempre.
  */
-function FraseQueTroca({ children, tone }) {
+function FraseQueTroca({ children, tone, onLayout }) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
     const anterior = React.useRef(children);
@@ -224,9 +224,9 @@ function FraseQueTroca({ children, tone }) {
         return () => a.stop();
     }, [troca]);
     if (!troca)
-        return _jsx(Text, { size: "xs", tone: tone, children: children });
+        return _jsx(Text, { size: "xs", tone: tone, onLayout: onLayout, children: children });
     // o leitor de tela ouve a frase inteira, uma vez; os pedaços são só desenho
-    return (_jsx(View, { accessible: true, accessibilityLabel: children, style: { flexDirection: "row", flexWrap: "wrap" }, children: palavras.map((p, i) => (_jsx(Animated.View, { style: { opacity: valores[i], transform: [{ translateY: valores[i].interpolate({ inputRange: [0, 1], outputRange: [t.size.space1 + t.size.space05, 0] }) }] }, children: _jsx(Text, { size: "xs", tone: tone, children: i < palavras.length - 1 ? `${p} ` : p }) }, `${troca.n}-${i}`))) }));
+    return (_jsx(View, { accessible: true, accessibilityLabel: children, onLayout: onLayout, style: { flexDirection: "row", flexWrap: "wrap" }, children: palavras.map((p, i) => (_jsx(Animated.View, { style: { opacity: valores[i], transform: [{ translateY: valores[i].interpolate({ inputRange: [0, 1], outputRange: [t.size.space1 + t.size.space05, 0] }) }] }, children: _jsx(Text, { size: "xs", tone: tone, children: i < palavras.length - 1 ? `${p} ` : p }) }, `${troca.n}-${i}`))) }));
 }
 /**
  * A LINHA DE AJUDA OU DE ERRO DO `Field` (o lote 135). ABRE a altura com a mola suave quando aparece (o erro que já estava
@@ -244,6 +244,9 @@ function LinhaDoCampo({ children, tone }) {
         return null;
     const mostrar = tem ? children : ultimo.current;
     const f = a.conteudo ? Number(a.conteudo.opacity ?? 1) : 1;
+    // Parada, a linha é o texto de antes, sem caixa em volta (o desenho de antes do lote 135); a medida vem do próprio texto
+    if (!a.caixa && !a.conteudo && typeof mostrar === "string")
+        return _jsx(FraseQueTroca, { tone: tone, onLayout: a.aoMedir, children: mostrar });
     return (_jsx(View, { style: [a.caixa, f < 1 && { marginTop: -t.size.space2 * (1 - f) }], accessibilityElementsHidden: !tem, importantForAccessibility: tem ? "auto" : "no-hide-descendants", children: _jsx(View, { onLayout: a.aoMedir, style: a.conteudo, children: typeof mostrar === "string" ? _jsx(FraseQueTroca, { tone: tone, children: mostrar }) : mostrar }) }));
 }
 /**
@@ -487,7 +490,7 @@ function OlhoComRisco({ size = 24, color }) {
     const cor = color ?? t.color.foreground;
     return (_jsxs(View, { style: { width: size, height: size }, children: [_jsx(Icon, { name: "eye", size: size, color: cor, icons: icons }), _jsx(Animated.View, { pointerEvents: "none", style: {
                     position: "absolute", left: 12 * k - comprimento / 2, top: 12 * k - traco / 2, width: comprimento, height: traco,
-                    borderRadius: traco / 2, backgroundColor: cor, opacity: v.interpolate({ inputRange: [0, 0.01, 1], outputRange: [0, 1, 1] }),
+                    ...canto(traco / 2), backgroundColor: cor, opacity: v.interpolate({ inputRange: [0, 0.01, 1], outputRange: [0, 1, 1] }),
                     // da ponta de cima: gira, e o traço cresce a partir da ponta da esquerda
                     transform: [{ rotate: angulo }, { translateX: v.interpolate({ inputRange: [0, 1], outputRange: [-comprimento / 2, 0] }) }, { scaleX: v }],
                 } })] }));

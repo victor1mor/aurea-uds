@@ -35,6 +35,14 @@ Inside a Field with error, the whole group turns red and the field in the middle
 size and disabled on the group reach the field and the buttons inside, as on native — what a field or a button says itself wins.
 
 ```tsx
+<InputGroup size="sm">
+  <InputGroupAddon>https://</InputGroupAddon>
+  <Input placeholder="acme.dev" aria-label="Domain, small" />
+</InputGroup>
+<InputGroup size="md">
+  <InputGroupAddon>https://</InputGroupAddon>
+  <Input placeholder="acme.dev" aria-label="Domain, medium" />
+</InputGroup>
 <InputGroup size="lg">
   <InputGroupAddon>https://</InputGroupAddon>
   <Input placeholder="acme.dev" aria-label="Domain" />

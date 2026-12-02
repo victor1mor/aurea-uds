@@ -2436,7 +2436,15 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
       {
         title: "Size and disabled from the group",
         description: "size and disabled on the group reach the field and the buttons inside, as on native — what a field or a button says itself wins.",
-        code: `<InputGroup size="lg">
+        code: `<InputGroup size="sm">
+  <InputGroupAddon>https://</InputGroupAddon>
+  <Input placeholder="acme.dev" aria-label="Domain, small" />
+</InputGroup>
+<InputGroup size="md">
+  <InputGroupAddon>https://</InputGroupAddon>
+  <Input placeholder="acme.dev" aria-label="Domain, medium" />
+</InputGroup>
+<InputGroup size="lg">
   <InputGroupAddon>https://</InputGroupAddon>
   <Input placeholder="acme.dev" aria-label="Domain" />
 </InputGroup>
@@ -2445,6 +2453,8 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
   <InputGroupAddon side="end" layout="inline"><Button variant="ghost" size="sm" onClick={copy}>Copy</Button></InputGroupAddon>
 </InputGroup>`,
         render: () => h("div", {style: {display: "grid", gap: "var(--space-3)", width: "min(360px, 100%)"}},
+          h(A.InputGroup, {size: "sm"}, h(A.InputGroupAddon, null, "https://"), h(A.Input, {placeholder: "acme.dev", "aria-label": "Domain, small"})),
+          h(A.InputGroup, {size: "md"}, h(A.InputGroupAddon, null, "https://"), h(A.Input, {placeholder: "acme.dev", "aria-label": "Domain, medium"})),
           h(A.InputGroup, {size: "lg"}, h(A.InputGroupAddon, null, "https://"), h(A.Input, {placeholder: "acme.dev", "aria-label": "Domain"})),
           h(A.InputGroup, {disabled: true}, h(A.Input, {defaultValue: "you@acme.dev", "aria-label": "E-mail"}),
             h(A.InputGroupAddon, {side: "end", layout: "inline"}, h(A.Button, {variant: "ghost", size: "sm", onClick: () => {}}, "Copy")))),

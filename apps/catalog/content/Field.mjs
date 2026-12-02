@@ -82,10 +82,14 @@ export default {
         + "new words rise in. With reduced motion, nothing moves.",
       code: [
         '<Field label="Coupon" size="sm"><Input defaultValue="SPRING" /></Field>',
+        '<Field label="Name" size="md"><Input defaultValue="Ana Prado" /></Field>',
+        '<Field label="Notes" size="lg"><Input defaultValue="Leave at the door" /></Field>',
         '<Field label="Plan" disabled><Input defaultValue="Pro" /></Field>',
       ].join("\n"),
       render: () => h("div", {style: stack},
         h(Field, {label: "Coupon", size: "sm"}, h(Input, {defaultValue: "SPRING"})),
+        h(Field, {label: "Name", size: "md"}, h(Input, {defaultValue: "Ana Prado"})),
+        h(Field, {label: "Notes", size: "lg"}, h(Input, {defaultValue: "Leave at the door"})),
         h(Field, {label: "Plan", disabled: true}, h(Input, {defaultValue: "Pro"}))),
     },
     {

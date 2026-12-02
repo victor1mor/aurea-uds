@@ -69,6 +69,8 @@ size and disabled on the Field reach the control inside, as on native — the co
 
 ```tsx
 <Field label="Coupon" size="sm"><Input defaultValue="SPRING" /></Field>
+<Field label="Name" size="md"><Input defaultValue="Ana Prado" /></Field>
+<Field label="Notes" size="lg"><Input defaultValue="Leave at the door" /></Field>
 <Field label="Plan" disabled><Input defaultValue="Pro" /></Field>
 ```
 

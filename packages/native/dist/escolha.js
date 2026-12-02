@@ -452,26 +452,26 @@ export function OTPField({ length, value, defaultValue, onValueChange, mask, dis
             setProprio(novo);
         onValueChange?.(novo);
     };
-    return (_jsxs(Pressable, { onPress: () => campoRef.current?.focus(), disabled: inativo, accessible: false, testID: testID, style: [s.codigo, inativo && s.desabilitado, style], children: [_jsx(Animated.View, { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: [s.casas, vida.balanco], children: Array.from({ length }, (_, i) => {
-                    const digito = valor[i];
-                    // A da vez é a primeira vazia, só com o campo em foco; cheio, nenhuma (a referência).
-                    const ativa = focado && i === valor.length;
-                    return (_jsx(View, { testID: testID ? `${testID}-casa-${i}` : undefined, style: [
-                            s.casa,
-                            fundoDeCampo(t, naSuperficie, maisContraste),
-                            ativa && s.casaAtiva,
-                            ativa && { borderColor: focoDoCampo(t, maisContraste) },
-                            invalido && s.casaInvalida,
-                            // Sobre a marca vale a tinta, inclusive no lugar do vermelho — a regra do `Input`.
-                            pele && { borderColor: "transparent", backgroundColor: pele.backgroundColor },
-                        ], children: digito != null
-                            ? (mask
-                                ? _jsx(View, { style: [s.ponto, pele && { backgroundColor: pele.color }] })
-                                : vida.subindo[i]
-                                    ? _jsx(DigitoQueSobe, { ordem: vida.subindo[i].ordem, aoFim: () => vida.terminou(i, vida.subindo[i].vez), children: _jsx(Text, { style: [s.digito, pele && { color: pele.color }], children: digito }) }, vida.subindo[i].vez)
-                                    : _jsx(Text, { style: [s.digito, pele && { color: pele.color }], children: digito }))
-                            : ativa ? _jsx(CursorDoCodigo, { cor: pele?.color }) : null }, i));
-                }) }), _jsx(TextInput, { ref: campoRef, testID: testID ? `${testID}-campo` : undefined, value: valor, onChangeText: aoDigitar, onFocus: () => setFocado(true), onBlur: () => setFocado(false), editable: !inativo, inputMode: "numeric", textContentType: "oneTimeCode", autoComplete: Platform.OS === "android" ? "sms-otp" : "one-time-code", autoCorrect: false, autoCapitalize: "none", 
+    return (_jsxs(Pressable, { onPress: () => campoRef.current?.focus(), disabled: inativo, accessible: false, testID: testID, style: [s.codigo, inativo && s.desabilitado, style], children: [_jsx(Animated.View, { style: vida.balanco, children: _jsx(View, { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: s.casas, children: Array.from({ length }, (_, i) => {
+                        const digito = valor[i];
+                        // A da vez é a primeira vazia, só com o campo em foco; cheio, nenhuma (a referência).
+                        const ativa = focado && i === valor.length;
+                        return (_jsx(View, { testID: testID ? `${testID}-casa-${i}` : undefined, style: [
+                                s.casa,
+                                fundoDeCampo(t, naSuperficie, maisContraste),
+                                ativa && s.casaAtiva,
+                                ativa && { borderColor: focoDoCampo(t, maisContraste) },
+                                invalido && s.casaInvalida,
+                                // Sobre a marca vale a tinta, inclusive no lugar do vermelho — a regra do `Input`.
+                                pele && { borderColor: "transparent", backgroundColor: pele.backgroundColor },
+                            ], children: digito != null
+                                ? (mask
+                                    ? _jsx(View, { style: [s.ponto, pele && { backgroundColor: pele.color }] })
+                                    : vida.subindo[i]
+                                        ? _jsx(DigitoQueSobe, { ordem: vida.subindo[i].ordem, aoFim: () => vida.terminou(i, vida.subindo[i].vez), children: _jsx(Text, { style: [s.digito, pele && { color: pele.color }], children: digito }) }, vida.subindo[i].vez)
+                                        : _jsx(Text, { style: [s.digito, pele && { color: pele.color }], children: digito }))
+                                : ativa ? _jsx(CursorDoCodigo, { cor: pele?.color }) : null }, i));
+                    }) }) }), _jsx(TextInput, { ref: campoRef, testID: testID ? `${testID}-campo` : undefined, value: valor, onChangeText: aoDigitar, onFocus: () => setFocado(true), onBlur: () => setFocado(false), editable: !inativo, inputMode: "numeric", textContentType: "oneTimeCode", autoComplete: Platform.OS === "android" ? "sms-otp" : "one-time-code", autoCorrect: false, autoCapitalize: "none", 
                 // Sem `maxLength`: um limite no campo cortaria o texto colado ANTES de a Aurea achar o
                 // código dentro dele ("Seu código é 123456").
                 // No iPhone, com opacidade zero o campo não aceita colar — então 0,02 e a letra
