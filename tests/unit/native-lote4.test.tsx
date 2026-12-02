@@ -50,11 +50,12 @@ describe("Field — a ligação que a web faz e o RN não tem", () => {
   });
 
   // DEFEITO: mostrar dica E erro ao mesmo tempo. A informação que importa naquele momento é uma.
-  it("com erro, a dica sai da tela", () => {
+  // lote 131 (01/12/2026): a dica CONTINUA com o erro, como na web e em 6 de 10 referências (era sair da tela).
+  it("com erro, a dica continua na tela", () => {
     render(<Envolve><Field label="A" hint="a dica" error="o erro"><Input /></Field></Envolve>);
     const textos = __instancias("Text").map((p) => p.children);
     expect(textos).toContain("o erro");
-    expect(textos).not.toContain("a dica");
+    expect(textos).toContain("a dica");
   });
 
   it("o tamanho e o desabilitado descem pelo contexto", () => {
@@ -297,7 +298,8 @@ describe("Select — o motor novo sobre Modal que a §5.2.4 previu", () => {
 describe("Form e KeyboardAvoiding", () => {
   it("o Form é o respiro, e nada mais — sem onSubmit que nada dispara", () => {
     render(<Envolve><Form><Text>a</Text></Form></Envolve>);
-    expect(estilo("View").gap).toBe(tokens.size.space5);
+    // lote 131 (01/12/2026): 16 de um campo ao outro, como a web (era 20)
+    expect(estilo("View").gap).toBe(tokens.size.space4);
   });
 
   // DEFEITO QUE MORDE METADE DOS APARELHOS: um `behavior` só nos dois lados. No iOS a janela não

@@ -2173,7 +2173,8 @@ for (const theme of ["dark", "light"] as const) {
     expect(m.numberField.grupoAlt, "o grupo tem a altura do campo (36)").toBeCloseTo(36, 0);
     expect(m.numberField.campoBorda, "e o campo de dentro não tem borda própria").toBe(0);
     expect(m.numberField.align, "número centrado, senão a vírgula dança ao digitar").toBe("center");
-    expect(m.numberField.w, "campo de quantidade não é caixa de texto").toBeLessThan(120);
+    // lote 131 (01/12/2026): o número ocupa a largura do campo, como nas referências (nenhuma fixa); 64 é o mínimo
+    expect(m.numberField.w, "o número tem pelo menos 64").toBeGreaterThanOrEqual(64);
 
     // 10. OTPField: uma caixa por dígito. Desde a 0.79.0 o dígito usa a letra do texto (`--font-ui`; era a de código):
     // 8 de 8 referências usam a letra do texto, e o nativo já usava.

@@ -94,21 +94,20 @@ const folha = criarFolha((t: AureaTokens) => ({
   // um eixo de largura cheia, ligado e desligado (no inventário da referência, medido em 22/08/2026).
   // Esticar ou abraçar é DECISÃO DE USO, então vira prop — com o padrão em abraçar, que é o que
   // o nosso CSS já dizia.
+  // ⚠ LOTE 131 (01/12/2026) — o padrão passa a ESTICAR, como a web: nenhuma das referências fixa a largura do número
+  // (8 de 9 deixam o campo ocupar a largura). Os 64 viram o MÍNIMO. O `fullWidth` continua aceito, e agora é o padrão.
   grupo: {flexDirection: "row", alignItems: "center", gap: t.size.space1,
-          alignSelf: "flex-start"},
+          alignSelf: "stretch"},
   grupoLargo: {alignSelf: "stretch"},
-  // `--space-16` = 64dp, medido. É a largura do `.number-field-input` (`aurea.css:706`), e ela
-  // serve ao caso que o componente foi feito para: contador e medida curta. **Moeda formatada
-  // não cabe em 64dp — nem aqui nem na web**, e é para isso que existe o `fullWidth`.
   campo: {
-    width: t.size.space16, textAlign: "center",
+    flex: 1, minWidth: t.size.space16, textAlign: "center",
     borderWidth: t.size.borderWidth, borderColor: "transparent",
     ...canto(t.size.radiusControl),
     // A mesma correção de Android do `Input` do Lote 4 — ver `inputs.tsx:280-296`.
     paddingVertical: 0, textAlignVertical: "center",
   },
   campoLargo: {width: undefined, flex: 1, minWidth: t.size.space16},
-  campoDisplay: {width: t.size.space24},
+  campoDisplay: {minWidth: t.size.space24},
   invalido: contornoDeErro(t),
   desabilitado: {opacity: t.size.opacityDisabled},
 }));
@@ -267,15 +266,12 @@ export interface NumberFieldProps {
   readOnly?: boolean;
   /**
    * `sm` · `md` · `lg`, como os outros campos, e `display`: o número grande de destaque, com a
-   * letra do título 2 (30). Ver `AureaNumberFieldSize`. Moeda em `display` pede `fullWidth`.
+   * letra do título 2 (30). Ver `AureaNumberFieldSize`.
    */
   size?: AureaNumberFieldSize;
   /**
-   * Ocupa a largura disponível em vez de abraçar o conteúdo. Padrão **false**.
-   *
-   * O padrão segue o `.number-field` da web, que é `inline-flex` (`aurea.css:704`) — e o mesmo
-   * eixo existe na referência (medido no inventário). **Ligue para moeda:** o campo em
-   * repouso tem `--space-16` (64dp), que cabe um contador e não cabe `R$ 1.234,50`.
+   * Ocupa a largura disponível. Desde o lote 131 é o que o campo já faz sem ela (como a web e as
+   * referências: nenhuma fixa a largura do número); continua aceita, para quem já a passa.
    */
   fullWidth?: boolean;
   /** O nome para o leitor de tela quando não há `Field` em volta. */

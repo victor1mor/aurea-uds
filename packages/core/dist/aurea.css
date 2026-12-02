@@ -3736,7 +3736,9 @@ img,svg { display:block; }
 .spinner-lg { --step-icon:var(--space-8); }
 .spinner-xl { --step-icon:var(--space-10); } @keyframes spin { to { transform:rotate(360deg); } }
 
-.field { display:flex; flex-direction:column; gap:7px; }
+/* Lote 131 (01/12/2026): do rótulo ao campo eram 7 (número sem token, nenhuma referência usa); a maioria usa 8 (5 de 10,
+   entre elas a nº 1). */
+.field { display:flex; flex-direction:column; gap:var(--space-2); }
 /* CAMPO NA HORIZONTAL — rótulo à esquerda, controle à direita. É a linha do formulário de
    configurações, e até 21/08/2026 ela só saía da Aurea com CSS ad hoc (`G-AXIS-01`).
    Grid, e não `flex-direction:row`, por causa do ERRO: em linha, o `.field-error` viraria uma
@@ -3772,7 +3774,9 @@ img,svg { display:block; }
    três degraus. Medido em 22/08/2026 contra o estado anterior — era 12/14/16 e virou 14/14/14.
    0.32.0: a família de campo passa a ser uniforme no md, como na referência — 12 dos lados no campo
    e na área de texto (eram 13 e 14), e a área com 8 em cima e embaixo (eram 12). */
-.textarea { min-block-size:104px; padding-block:calc(var(--space-2) - var(--border-width)); padding-inline:calc(var(--step-field-px,var(--space-3)) - var(--border-width)); resize:vertical; border-radius:var(--radius-lg); }@supports (corner-shape: superellipse(2)){.textarea{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-lg) * 1.5)}}
+/* Lote 131 (01/12/2026): a altura mínima da área de texto era 104, maior que a de todas as referências; o mais comum é 64
+   (3 de 10, entre elas a nº 1). As 2 linhas do navegador ficam (6 de 10 não mudam). */
+.textarea { min-block-size:var(--space-16); padding-block:calc(var(--space-2) - var(--border-width)); padding-inline:calc(var(--step-field-px,var(--space-3)) - var(--border-width)); resize:vertical; border-radius:var(--radius-lg); }@supports (corner-shape: superellipse(2)){.textarea{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-lg) * 1.5)}}
 /* chevron: cor = --muted-foreground de cada tema (dark #a1a1a1, light #505050); tokenizar na Fase 1 */
 .select { appearance:none; padding-inline-end:var(--step-select-pe,38px); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a1a1a1' stroke-width='1.6'/%3E%3C/svg%3E"); background-position:calc(100% - var(--space-3)) 50%; background-size:12px 8px; background-repeat:no-repeat; }
 [data-theme="light"] .select:where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23505050' stroke-width='1.6'/%3E%3C/svg%3E"); }
@@ -3797,11 +3801,13 @@ img,svg { display:block; }
    0.31.0 eram dois botões fantasma soltos ao lado de um campo. O foco é o do `InputGroup`: o anel no
    grupo inteiro, que é a peça que a pessoa vê. No toque o grupo sobe para o alvo de 44, como os
    botões soltos subiam. */
-.number-field { display:inline-flex; }
-.number-field-group { display:inline-flex; align-items:stretch; block-size:var(--control-h-md); border:var(--border-width) solid transparent; border-radius:var(--radius-full); background:var(--field-bg); overflow:hidden; transition:border-color var(--duration-fast),box-shadow var(--duration-fast); }@supports (corner-shape: superellipse(2)){.number-field-group{corner-shape:round}}
+/* Lote 131 (01/12/2026): o número tinha 64 fixos. Nenhuma das referências fixa a largura (8 de 9: o campo ocupa a
+   largura, como qualquer campo); com o − e o + dos dois lados, o número fica no centro (3 de 4). Os 64 viram o mínimo. */
+.number-field { display:flex; min-inline-size:0; }
+.number-field-group { display:flex; inline-size:100%; min-inline-size:0; align-items:stretch; block-size:var(--control-h-md); border:var(--border-width) solid transparent; border-radius:var(--radius-full); background:var(--field-bg); overflow:hidden; transition:border-color var(--duration-fast),box-shadow var(--duration-fast); }@supports (corner-shape: superellipse(2)){.number-field-group{corner-shape:round}}
 @media (hover:hover) { .number-field-group:hover { border-color:transparent; } }
 .number-field-group:focus-within { outline:var(--focus-width) solid var(--focus-strong); outline-offset:0; border-color:transparent; }
-.number-field-input { width:var(--space-16); text-align:center; font-variant-numeric:tabular-nums; }
+.number-field-input { flex:1 1 auto; width:auto; min-inline-size:var(--space-16); text-align:center; font-variant-numeric:tabular-nums; }
 .number-field-group > .number-field-input { block-size:auto; border:0; border-radius:0; background:transparent; }
 .number-field-group > .number-field-input:focus-visible { outline:none; }
 .number-field-button { flex:none; display:inline-flex; align-items:center; justify-content:center; inline-size:var(--space-10); padding:0; border:0; background:transparent; color:var(--foreground); cursor:pointer; transition:background var(--duration-fast); }
@@ -4015,7 +4021,8 @@ img,svg { display:block; }
 /* `minmax(0, 1fr)` (MNT-33, 21/10/2026): a coluna implícita (`auto`) não fica menor que o conteúdo, e uma tabela larga
    dentro de um invólucro do app alargava a PÁGINA em vez de rolar na caixa dela (a 640 px, 104 px para o lado). O mesmo
    no `.data-state` e no `.dialog-body`: as grades que embrulham conteúdo do app. */
-.form { display:grid; grid-template-columns:minmax(0, 1fr); gap:var(--space-5); }
+/* Lote 131 (01/12/2026): de um campo ao outro eram 20; o mais comum nas referências é 16 (4 de 8). */
+.form { display:grid; grid-template-columns:minmax(0, 1fr); gap:var(--space-4); }
 /* description (B-12): a frase de ajuda embaixo do controle, com a letra e a cor do `.hint`. */
 .field-description { color:var(--muted-foreground); font-size:var(--text-xs); line-height:var(--space-4); }
 /* o erro com 4 de recuo, como o da referência (0.32.0) */
@@ -6310,7 +6317,9 @@ button.tag-main { cursor:pointer; }
 .tooltip:not(.chart-tooltip) { border-radius:var(--tooltip-radius); background:var(--foreground); color:var(--background); }@supports (corner-shape: superellipse(2)){.tooltip:not(.chart-tooltip){corner-shape:superellipse(1.65);border-radius:calc(var(--tooltip-radius) * 1.5)}}
 .tooltip:not(.chart-tooltip) :is(.overlay-arrow-fill,.overlay-arrow-line) { fill:var(--foreground); stroke:var(--foreground); }
 .tooltip:not(.chart-tooltip) .overlay-arrow-line { fill:none; }
-.popover { z-index:var(--z-modal); min-width:220px; max-width:min(360px,calc(100vw - 32px)); padding:calc(var(--space-4) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--popover); color:var(--popover-foreground); font-size:var(--text-sm); box-shadow:var(--shadow-lg); display:grid; gap:10px; transform-origin:var(--transform-origin,center); transition:opacity var(--duration-base) var(--ease-standard),scale var(--duration-base) var(--ease-standard); }@supports (corner-shape: superellipse(2)){.popover{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
+/* Lote 131 (01/12/2026): a janelinha ia de 220 a 360; a maioria não fixa largura (5 de 10): ela tem o tamanho do que
+   leva, e a tela é o limite. Do título ao conteúdo eram 10 escritos à mão; o mais comum é 8. */
+.popover { z-index:var(--z-modal); max-width:calc(100vw - 2 * var(--space-4)); padding:calc(var(--space-4) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--popover); color:var(--popover-foreground); font-size:var(--text-sm); box-shadow:var(--shadow-lg); display:grid; gap:var(--space-2); transform-origin:var(--transform-origin,center); transition:opacity var(--duration-base) var(--ease-standard),scale var(--duration-base) var(--ease-standard); }@supports (corner-shape: superellipse(2)){.popover{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
 .popover-title { font-weight:var(--weight-medium); }
 /* A SETA (0.32.0): o desenho é nosso — ~~uma curva de 12 × 6~~ → a ponta fina de 12 × 6, desde a 0.80.0 —, com o fundo da janela e a linha da borda,
    e ela entra 1 por cima da borda da janela para a linha dar a volta sem emenda. O motor põe a seta
@@ -6334,7 +6343,9 @@ button.tag-main { cursor:pointer; }
    e `--space-1` de respiro. Vale para toda lista que usa `.menu`: Combobox, MultiCombobox,
    DropdownMenu, ContextMenu, Menubar e a lista da CommandPalette. */
 /* E o recuo é o 16 (`--space-4`), o achado 1 do 2-D (19/11/2026): era um 10 escrito à mão, dentro da curva de 18. */
-.menu { --menu-px:var(--space-4); z-index:var(--z-modal); min-width:200px; max-width:min(320px,calc(100vw - 32px)); padding:calc(var(--space-1) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--popover); color:var(--popover-foreground); box-shadow:var(--shadow-lg); }@supports (corner-shape: superellipse(2)){.menu{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
+/* Lote 131 (01/12/2026): a largura do menu ia de 200 a 320. Só 2 de 13 referências têm máximo; o mínimo mais comum é 128
+   (a nº 1 entre elas). O ícone a 8 do texto (era 10 escrito à mão; 8 em 6 de 12, e o do nativo). A tela continua sendo o limite. */
+.menu { --menu-px:var(--space-4); z-index:var(--z-modal); min-width:calc(var(--space-24) + var(--space-8)); max-width:calc(100vw - 2 * var(--space-4)); padding:calc(var(--space-1) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--popover); color:var(--popover-foreground); box-shadow:var(--shadow-lg); }@supports (corner-shape: superellipse(2)){.menu{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
 /* O MENU ENTRA E SAI (S-04, 05/11/2026): aparecia de uma vez. Como o `Popover` e a dica daqui, e como a lista da
    referência: esmaece e cresce um pouco a partir do lado do gatilho (`--transform-origin`, que o motor publica), pelos
    estados de abrir e fechar que o motor marca (`data-starting-style`/`data-ending-style`). Vale para toda lista `.menu`
@@ -6344,7 +6355,7 @@ button.tag-main { cursor:pointer; }
 .menu { transform-origin:var(--transform-origin,center); transition:opacity var(--duration-base) var(--ease-standard),scale var(--duration-base) var(--ease-standard); }
 .menu[data-starting-style],.menu[data-ending-style] { opacity:0; scale:.95; }
 .menu[data-ending-style] { transition-duration:var(--duration-fast); }
-.menu-item { display:flex; align-items:center; gap:10px; width:100%; min-height:var(--control-h-md); padding:0 var(--menu-px,var(--space-4)); border:0; border-radius:var(--radius-control); background:transparent; color:var(--foreground); font:inherit; text-align:start; text-decoration:none; cursor:pointer; }@supports (corner-shape: superellipse(2)){.menu-item{corner-shape:round}}
+.menu-item { display:flex; align-items:center; gap:var(--space-2); width:100%; min-height:var(--control-h-md); padding:0 var(--menu-px,var(--space-4)); border:0; border-radius:var(--radius-control); background:transparent; color:var(--foreground); font:inherit; text-align:start; text-decoration:none; cursor:pointer; }@supports (corner-shape: superellipse(2)){.menu-item{corner-shape:round}}
 .menu-item:has(.menu-item-description) { border-radius:calc(var(--radius-card) - var(--space-1)); }@supports (corner-shape: superellipse(2)){.menu-item:has(.menu-item-description){corner-shape:superellipse(1.65);border-radius:calc(calc(var(--radius-card) - var(--space-1)) * 1.5)}}
 /* O ITEM COM EXPLICAÇÃO e o ÍCONE NA PONTA (0.55.0, o Victor, 04/11/2026: "pegue o código" da referência): a anatomia do
    item dela — o nome e, embaixo, a explicação na letra pequena e na cor de apoio; o recheio de 6 em cima e embaixo; o ícone
@@ -6452,7 +6463,9 @@ button.tag-main { cursor:pointer; }
    precisou de escala porque o dele era ímpar (17/10/2026). */
 .menu-ponto { inline-size:calc(var(--icon-sm) / 2); block-size:calc(var(--icon-sm) / 2); border-radius:50%; background:currentColor; }@supports (corner-shape: superellipse(2)){.menu-ponto{corner-shape:round}}
 /* O rótulo de grupo NÃO é item: não é focável, não é clicável, e a pele não pode sugerir que é. */
-.menu-label { padding:var(--space-2) var(--menu-px) var(--space-1); color:var(--muted-foreground); font-size:var(--text-xs); font-weight:var(--weight-semibold); }
+/* Lote 131 (01/12/2026): o título de seção do menu tinha 12 em seminegrito; a maioria usa 14 (5 de 9), e o peso médio é o
+   mais comum (4 de 9) e o do título de grupo do menu do nativo. O recuo de 16 fica (o achado 1 do 2-D). */
+.menu-label { padding:var(--space-2) var(--menu-px) var(--space-1); color:var(--muted-foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); }
 /* A seta do submenu vai para o FIM da linha, e `margin-inline-start:auto` é o que respeita RTL —
    `margin-left` prenderia a seta à esquerda em árabe. */
 .menu-seta { flex:none; margin-inline-start:auto; color:var(--muted-foreground); }
@@ -6483,9 +6496,14 @@ button.tag-main { cursor:pointer; }
 /* Combobox: reaproveita .menu/.menu-item; só dimensionamento e a coluna do check são próprios.
    --anchor-width e --available-height vêm do positioner do Base UI. */
 .combobox-group { position:relative; display:flex; align-items:center; }
-.combobox-group .input { padding-inline-end:calc(var(--control-h-sm) * 2 + 10px); }
+/* Lote 131 (01/12/2026): o espaço guardado para os botões do fim era SEMPRE o de dois (74). O "x" de limpar só existe com
+   texto ou valor (o motor o tira da página sem eles, como 9 de 9 referências que têm o "x"); sem ele, só a seta, como 6
+   de 10 — e o espaço guardado é o de um botão. Os 10 escritos à mão viram 8 + 2. */
+.combobox-group .input { padding-inline-end:calc(var(--control-h-sm) + var(--space-2)); }
+.combobox-group:has(.combobox-actions > :nth-child(2)) .input { padding-inline-end:calc(var(--control-h-sm) * 2 + var(--space-2) + var(--space-05)); }
 /* No lg os dois botões da direita sobem para md, então o reservado sobe junto (G-FORM-01). */
-.combobox-group .input-lg { padding-inline-end:calc(var(--control-h-md) * 2 + var(--space-3)); }
+.combobox-group .input-lg { padding-inline-end:calc(var(--control-h-md) + var(--space-2)); }
+.combobox-group:has(.combobox-actions > :nth-child(2)) .input-lg { padding-inline-end:calc(var(--control-h-md) * 2 + var(--space-3)); }
 .combobox-actions { position:absolute; inset-inline-end:5px; display:flex; align-items:center; gap:var(--space-05); }
 /* O gatilho do `Select` é um <button> vestido da pele `.select`: a cápsula, a seta e o degrau de
    tamanho são os de sempre. O que o botão traz do navegador e o <select> não tinha é o texto
@@ -6512,7 +6530,8 @@ button.tag-main { cursor:pointer; }
 .select-value { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .select-value[data-placeholder] { color:var(--muted-foreground); }
 .combobox-popup { inline-size:var(--anchor-width); min-inline-size:0; max-inline-size:none; max-block-size:min(320px,var(--available-height)); overflow-y:auto; overscroll-behavior:contain; }
-.combobox-empty { padding:var(--space-3) 10px; color:var(--muted-foreground); font-size:var(--text-sm); }
+/* Lote 131 (01/12/2026): o "nada encontrado" tinha 12 e 10 (o 10 escrito à mão); o mais comum é 6 e 8. */
+.combobox-empty { padding:calc(var(--space-1) + var(--space-05)) var(--space-2); color:var(--muted-foreground); font-size:var(--text-sm); }
 .combobox-empty:empty { display:none; }
 .combobox-item { display:grid; grid-template-columns:16px minmax(0,1fr); gap:var(--space-2); align-items:center; }
 .combobox-check { display:inline-flex; color:var(--primary); }

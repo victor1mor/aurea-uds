@@ -84,7 +84,8 @@ export const respiroDoGatilho = (t: AureaTokens, s: AureaFieldSize) =>
   s === "sm" ? respiroDoTamanho(t, s) : t.size.space4;
 
 const folha = criarFolha((t: AureaTokens) => ({
-  campo: {gap: 7},
+  // Lote 131 (01/12/2026): do rótulo ao campo, 8 — era 7, sem token; o mesmo da web.
+  campo: {gap: t.size.space2},
   rotulo: {flexDirection: "row", justifyContent: "space-between", gap: t.size.space3},
   caixa: {
     width: "100%", minWidth: 0,
@@ -169,7 +170,8 @@ const folha = criarFolha((t: AureaTokens) => ({
   pontoDoSegmento: {width: t.size.space1 + t.size.space05, height: t.size.space1 + t.size.space05,
                     ...canto(t.size.radiusFull), backgroundColor: "transparent"},
 
-  formulario: {gap: t.size.space5},
+  // Lote 131 (01/12/2026): de um campo ao outro, 16 (era 20) — o mesmo da web.
+  formulario: {gap: t.size.space4},
 
   // A folha do `Select`: no RN não existe `<select>`, então a lista é um `Modal` — que é
   // exatamente o "motor novo sobre `Modal`" que a §5.2.4 previu.
@@ -290,7 +292,9 @@ export function Field({
     label,
     // A dica que o leitor anuncia é o ERRO quando há erro — é a informação que importa naquele
     // momento, e é o que o `aria-describedby` da web acaba fazendo na prática.
-    hint: invalido && typeof error === "string" ? error : typeof hint === "string" ? hint : undefined,
+    // Lote 131: a dica continua na tela com o erro, e o leitor ouve as duas, o erro primeiro (a web lê as duas também).
+    hint: [invalido && typeof error === "string" ? error : undefined, typeof hint === "string" ? hint : undefined]
+      .filter(Boolean).join(". ") || undefined,
     invalido, disabled, size,
   }), [label, hint, error, invalido, disabled, size]);
 
@@ -306,7 +310,9 @@ export function Field({
         ) : undefined}>{invalido && typeof label === "string" && !(React.isValidElement(children) && children.type === Switch)
           ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label}</Label>}
         {children}
-        {hint != null && !invalido && (typeof hint === "string"
+        {/* Lote 131 (01/12/2026): com erro, a dica CONTINUA (era escondida) — como na web e em 6 de 10 referências,
+            e na referência do celular. */}
+        {hint != null && (typeof hint === "string"
           ? <Text size="xs" tone="muted">{hint}</Text> : hint)}
         {invalido && (typeof error === "string"
           ? <Text size="xs" tone="danger">{error}</Text> : error)}

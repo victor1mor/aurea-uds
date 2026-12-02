@@ -217,10 +217,12 @@ function garantirFoco(no:HTMLElement|null){
   no.tabIndex=0;
   if(!no.hasAttribute("role"))no.setAttribute("role","button");
 }
+// A distância da dica até a peça (lote 131, 01/12/2026): sem seta, 4 (o mais comum, 3 de 8); com seta, 10 — era 8, e 9 de 11
+// referências ficam a 9 ou mais (a mediana é 10, a da nº 1).
 export function Tooltip({children,content,side="top",arrow=false,delay=ATRASO_DA_DICA,closeDelay=ATRASO_PARA_FECHAR_A_DICA}:{children:ReactElement;content:ReactNode;side?:OverlaySide;arrow?:boolean;delay?:number;closeDelay?:number}){
   const id=React.useId();const triggerId=(children.props as {id?:string}).id;const portal=usePortalContainer();
   const foco=focavelNaMarcacao(children)===false?{tabIndex:0,role:"button"}:{};
-  return <BaseTooltip.Root><BaseTooltip.Trigger ref={garantirFoco} id={triggerId} render={children} aria-describedby={id} delay={delay} closeDelay={closeDelay} {...foco}/><BaseTooltip.Portal container={portal}><BaseTooltip.Positioner className="positioner" side={side} sideOffset={arrow?8:4}><BaseTooltip.Popup id={id} role="tooltip" className="tooltip">{arrow&&<BaseTooltip.Arrow className="overlay-arrow"><Seta/></BaseTooltip.Arrow>}{content}</BaseTooltip.Popup></BaseTooltip.Positioner></BaseTooltip.Portal></BaseTooltip.Root>}
+  return <BaseTooltip.Root><BaseTooltip.Trigger ref={garantirFoco} id={triggerId} render={children} aria-describedby={id} delay={delay} closeDelay={closeDelay} {...foco}/><BaseTooltip.Portal container={portal}><BaseTooltip.Positioner className="positioner" side={side} sideOffset={arrow?10:4}><BaseTooltip.Popup id={id} role="tooltip" className="tooltip">{arrow&&<BaseTooltip.Arrow className="overlay-arrow"><Seta/></BaseTooltip.Arrow>}{content}</BaseTooltip.Popup></BaseTooltip.Positioner></BaseTooltip.Portal></BaseTooltip.Root>}
 export function Popover({trigger,title,children,side="bottom",arrow=false}:{trigger:ReactElement;title?:ReactNode;children:ReactNode;side?:OverlaySide;arrow?:boolean}){const portal=usePortalContainer();return <BasePopover.Root><BasePopover.Trigger render={trigger}/><BasePopover.Portal container={portal}><BasePopover.Positioner className="positioner" side={side} sideOffset={8}><BasePopover.Popup className="popover">{arrow&&<BasePopover.Arrow className="overlay-arrow"><Seta/></BasePopover.Arrow>}{title&&<BasePopover.Title render={<strong/>} className="popover-title">{title}</BasePopover.Title>}{children}</BasePopover.Popup></BasePopover.Positioner></BasePopover.Portal></BasePopover.Root>}
 // HoverCard (Lote 1 do BUILDING.md). Não é Tooltip nem Popover, e a diferença é de propósito,
 // não de aparência: a Tooltip é um RÓTULO curto (`role="tooltip"`, some ao mover o mouse); o

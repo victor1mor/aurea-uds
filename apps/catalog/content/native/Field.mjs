@@ -12,7 +12,7 @@ export default {
   api: {
     label: "The label above the control, and the control's name: React Native has no htmlFor, so the Field passes it to the control inside by context.",
     hint: "Help text under the control. As text it is the hint the screen reader reads, outside the name.",
-    error: "Shown under the control when the value is rejected. Present means invalid: the control knows it by context, and the error becomes the hint the screen reader reads.",
+    error: "Shown under the control when the value is rejected. Present means invalid: the control knows it by context, and the screen reader reads the error first, then the hint.",
     disabled: "Disables the control inside.",
     size: "The size step the control inside takes, when it does not set its own.",
     required: "The asterisk after the label, in the error colour, as on the web. It is drawn only: React Native has no required state for the screen reader.",
@@ -33,7 +33,7 @@ export default {
       peca: v => h(Field, {size: v, label: `Name, ${v}`}, h(Input, {placeholder: "Ada Lovelace"}))}),
     {
       title: "Error",
-      description: "The error replaces the hint, marks the control as invalid and is what the screen reader hears.",
+      description: "The error shows under the hint, marks the control as invalid and is read first by the screen reader.",
       code: `<Field label="Email" hint="We use it to sign you in." error="Enter an email like name@example.com.">
   <Input defaultValue="ada@" keyboardType="email-address" />
 </Field>`,
