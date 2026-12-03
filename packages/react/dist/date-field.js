@@ -157,7 +157,7 @@ function Segmento({ parte, valor, locale, periodos, desativado, invalido, aoMuda
         else if (primeiro)
             primeiro.current = el;
     };
-    return _jsx("span", { ref: juntar, role: "spinbutton", tabIndex: desativado ? -1 : 0, className: "date-field-segment", "data-type": tipo, "data-placeholder": valor == null ? "" : undefined, "aria-label": nome, "aria-valuemin": min, "aria-valuemax": max, "aria-valuenow": valor ?? undefined, "aria-valuetext": falado ?? "", "aria-disabled": desativado || undefined, "aria-invalid": invalido || undefined, inputMode: tipo === "dayPeriod" ? undefined : "numeric", onKeyDown: aoTeclar, onBlur: () => { digitado.current = ""; }, children: _jsx("span", { ref: texto, className: "date-field-value", children: mostra }) });
+    return _jsx("span", { ref: juntar, role: "spinbutton", tabIndex: desativado ? -1 : 0, className: cx("date-field-segment", tipo === "year" && "date-field-segment-year"), "data-type": tipo, "data-placeholder": valor == null ? "" : undefined, "aria-label": nome, "aria-valuemin": min, "aria-valuemax": max, "aria-valuenow": valor ?? undefined, "aria-valuetext": falado ?? "", "aria-disabled": desativado || undefined, "aria-invalid": invalido || undefined, inputMode: tipo === "dayPeriod" ? undefined : "numeric", onKeyDown: aoTeclar, onBlur: () => { digitado.current = ""; }, children: _jsx("span", { ref: texto, className: "date-field-value", children: mostra }) });
 }
 /** O motor: as partes, o foco entre elas e o valor montado quando todas estão preenchidas. */
 function CampoPorPartes({ hora, hora12, valores, aoMudar, campo, props }) {

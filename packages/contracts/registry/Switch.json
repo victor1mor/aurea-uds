@@ -115,7 +115,7 @@
       "name": "align",
       "type": "\"center\" | \"start\"",
       "default": "\"center\"",
-      "description": "Where the switch sits against the text: center on the whole block, start centres it on the first line. It only changes with text of more than one line. On the web the default is center; on native it is start since 0.103.0 (it was center)."
+      "description": "Where the switch sits against the text: center on the whole block, start centres it on the first line. It only changes with text of more than one line. On the web the default is center; on native it is start."
     }
   ],
   "axes": {

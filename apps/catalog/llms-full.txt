@@ -4583,8 +4583,8 @@ align: start, the default on the web, centres the box on the first line; center 
 | `indeterminate` | `boolean` | false | Some, not all — the "select all" of a list with part of it selected. The box shows a dash in the checked colour, and a screen reader hears "mixed" (the input's indeterminate property, set by the component). The app controls it: a click checks or clears the box, and the app says whether it stays indeterminate. Web only. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. It is not the HTML size attribute, which does not exist on a checkbox anyway. |
 | `variant` | `"default" \| "pill"` | "default" | pill puts a capsule around the box and the label (the --fill-2 fill, weight 600): the whole capsule is the target, 44 tall (--target-min, box 24), or 36 with size="sm" or "md" (--control-h-md, box 20). The focus ring goes around the capsule. Native too. |
-| `tone` | `"success"` | — | With variant="pill", a checked capsule turns to done: the capsule green at 18%, the label and the box in --success-400. Native too. |
-| `align` | `"start" \| "center"` | "start" | Where the box sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. Since 0.103.0 the native default is start as well (it was center). |
+| `tone` | `"success"` | — | With variant="pill", a checked capsule turns to done: the capsule on --success-bg (the soft success badge fill), the label and the box in --success-400. Native too. |
+| `align` | `"start" \| "center"` | "start" | Where the box sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. On native the default is start as well. |
 </page>
 
 <page url="https://aureauds.dev/checkboxgroup.html">
@@ -9824,7 +9824,7 @@ align: start, the default on the web, centres the dot on the first line; center 
 | `checked / defaultChecked` | `boolean` | — | Controlled or uncontrolled. |
 | `disabled` | `boolean` | false | Native disabled; the option keeps its place in the list. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. |
-| `align` | `"start" \| "center"` | "start" | Where the dot sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. Since 0.103.0 the native default is start as well (it was center). |
+| `align` | `"start" \| "center"` | "start" | Where the dot sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. On native the default is start as well. |
 </page>
 
 <page url="https://aureauds.dev/radiogroup.html">
@@ -10327,7 +10327,7 @@ disabled on the control dims every segment, and none can be chosen; the screen r
 | `onChange` | `(v: string) => void` | — | Fires with the new value. Not needed when the items are links (href). |
 | `label` | `string` | — | Accessible name of the set. |
 | `fullWidth` | `boolean` | false | Fills the row: each segment grows from its own label and never shrinks below it, so no label wraps. When the options do not fit, the control runs past its container, as without the prop; wrap breaks it onto more lines. The name the reference library gives this prop on its toggle-button group; the same prop on native. |
-| `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | md | sm (34) is the low capsule of the reference's documentation switch: 24 tabs, 14 text. md (40) is the default. lg (44) and xl (48) are the tall capsules — the Web \| Native switch and the area switch of this site. 2xl: 48 segments (--space-12), 20 icons, 16 letters. Native too, since 0.103.0. |
+| `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | md | sm (34) is the low capsule of the reference's documentation switch: 24 tabs, 14 text. md (40) is the default. lg (44) and xl (48) are the tall capsules — the Web \| Native switch and the area switch of this site. 2xl: 48 segments (--space-12), 20 icons, 16 letters. Native too. |
 | `selectedStyle` | `"current" \| "neutral" \| "contrast" \| "brand" \| "ring" \| "dot" \| "emphasis"` | "current" | The colour of the selected segment: current — the raised capsule with the yellow line, the default (on React Native, the yellow capsule) — neutral (the raised capsule, no line), contrast (graphite), brand (yellow), ring (the neutral capsule with a yellow ring) or dot (the neutral capsule with a yellow dot before the label; the dot's place is kept in every segment so the width does not jump) or emphasis (the raised capsule with the emphasis letter — yellow in the dark theme, the text colour in the light one — and no line). Written as data-segment-style; the same attribute on a container, or on <html>, sets it for every segmented control inside. Web and React Native. |
 | `items[].icon` | `IconName` | — | An icon before the label (16, 8 from it); the selected item switches to the filled form by itself. Native too. |
 | `wrap` | `boolean` | false | The track breaks onto more lines when the options do not fit, and takes the card radius (22). Native too. |
@@ -11599,7 +11599,7 @@ align: center, the default, centres the switch on the whole block; start puts it
 | `disabled` | `boolean` | false | Native disabled. |
 | `className` | `string` | — | Extra classes. Switch applies immediately; a Checkbox waits for the form to be submitted. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. |
-| `align` | `"center" \| "start"` | "center" | Where the switch sits against the text: center on the whole block, start centres it on the first line. It only changes with text of more than one line. On the web the default is center; on native it is start since 0.103.0 (it was center). |
+| `align` | `"center" \| "start"` | "center" | Where the switch sits against the text: center on the whole block, start centres it on the first line. It only changes with text of more than one line. On the web the default is center; on native it is start. |
 </page>
 
 <page url="https://aureauds.dev/table.html">

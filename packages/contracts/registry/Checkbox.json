@@ -112,13 +112,13 @@
       "name": "tone",
       "type": "\"success\"",
       "default": "—",
-      "description": "With variant=\"pill\", a checked capsule turns to done: the capsule green at 18%, the label and the box in --success-400. Native too."
+      "description": "With variant=\"pill\", a checked capsule turns to done: the capsule on --success-bg (the soft success badge fill), the label and the box in --success-400. Native too."
     },
     {
       "name": "align",
       "type": "\"start\" | \"center\"",
       "default": "\"start\"",
-      "description": "Where the box sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. Since 0.103.0 the native default is start as well (it was center)."
+      "description": "Where the box sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. On native the default is start as well."
     }
   ],
   "axes": {

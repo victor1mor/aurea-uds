@@ -4195,7 +4195,10 @@ img,svg { display:block; }
 .checkbox-pill > .control-mark:after { inline-size:70%; block-size:70%; }
 .checkbox-pill:has(input:focus-visible) { outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); }
 .checkbox.checkbox-pill input:focus-visible + .control-mark,.checkbox.checkbox-pill input:focus-visible:checked + .control-mark { outline:none; }
-.checkbox-pill[data-tone="success"]:has(input:checked) { background:color-mix(in oklab,var(--success-400) 18%,transparent); color:var(--success-400); }
+/* O fundo da cápsula feita é o do selo suave de sucesso (`--success-bg`): o par `--success-400` sobre ele é calibrado para 4,5:1.
+   O verde a 18% de antes, sobre o cinza da página no claro, dava 4,42 na Gold e 3,83 na Ember (a CI do pedido #198; o Victor
+   escolheu "Fundo do selo" na bancada, 03/12/2026). */
+.checkbox-pill[data-tone="success"]:has(input:checked) { background:var(--success-bg); color:var(--success-400); }
 .checkbox-pill[data-tone="success"] input:is(:checked,:indeterminate) + .control-mark { background:var(--success-400); color:var(--background); }
 .switch { display:inline-flex; align-items:center; gap:var(--space-3); font-size:var(--text-sm); font-weight:var(--weight-medium); cursor:pointer; }
 /* O lote 130 (01/12/2026 — a paridade com o nativo, a regra do Victor de 24/11/2026): `align`, onde a marca fica na altura do texto, com os
@@ -4270,7 +4273,7 @@ img,svg { display:block; }
    digitar, e as partes vazias ficavam com menos de 24 de alvo uma da outra (o `target-size` do axe, a CI do pedido #198). */
 .date-field-literal { white-space:pre; }
 .date-field-value { display:inline-block; min-inline-size:2ch; text-align:center; }
-.date-field-segment[data-type="year"] .date-field-value { min-inline-size:4ch; }
+.date-field-segment-year .date-field-value { min-inline-size:4ch; }
 .range { width:100%; accent-color:var(--primary); }
 /* Slider VERTICAL, no `<input type=range>` NATIVO — sem trocar de motor.
 

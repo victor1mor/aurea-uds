@@ -45,7 +45,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 import * as React from "react";
 import { Animated, Easing, KeyboardAvoidingView as KeyboardAvoidingViewRN, Modal, Platform, Pressable, ScrollView, TextInput, View, } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { canto, cantosDeCima, comOpacidade, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro } from "./estilos.js";
+import { canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro } from "./estilos.js";
 import { useNaSuperficie } from "./superficie.js";
 import { useMaisContraste } from "./contraste.js";
 import { marcaHC, useRegraDoAltoContraste } from "./altocontraste.js";
@@ -563,7 +563,7 @@ function ControleMarcado({ papel, label, description, checked, onChange, disable
         hitSlop: capsula ? undefined : FOLGA_DO_TOQUE(t), style: [s.linhaDeControle, noAlto && s.linhaNoTopo,
             capsula && { alignItems: "center", gap: vaoDaCapsula, minHeight: alturaDaCapsula, paddingLeft: vaoDaCapsula,
                 paddingRight: size === "sm" || size === "md" ? t.size.space3 : t.size.space4, ...canto(t.size.radiusFull),
-                backgroundColor: feito ? comOpacidade(verde, 0.18) : preenchimento(t, 2) },
+                backgroundColor: feito ? t.color.successBg : preenchimento(t, 2) },
             inativo && s.desabilitado, style], children: [_jsx(View, { ...marcaHC(papel === "checkbox" ? "caixa" : checked ? "ligada" : "desligada"), style: [
                     s.marcaBase, noTopo,
                     // 0.66.0: o canto da caixa é o `radiusSm` (8) — o da caixa do CELULAR da referência (24 com `radius-lg`, 8). Era

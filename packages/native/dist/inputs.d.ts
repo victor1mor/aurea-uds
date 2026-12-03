@@ -274,7 +274,7 @@ export type CheckboxProps = ControleProps & {
      * com `size` `sm`/`md`, 36 com a caixa de 20; o fundo `--fill-2` (sem linha) e o nome em 600. Sem ela, a caixa de sempre.
      */
     variant?: "default" | "pill";
-    /** `success` (só com `pill`, como na web): a marcada é "feito" — a cápsula no verde a 18%, a letra e a caixa no verde. */
+    /** `success` (só com `pill`, como na web): a marcada é "feito" — a cápsula no fundo do selo de sucesso (`successBg`), a letra e a caixa no verde. */
     tone?: "success";
 };
 export type RadioProps = ControleProps;

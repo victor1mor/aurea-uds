@@ -476,7 +476,7 @@ export function useMarcaQueEntra(ligado: boolean, {nativo = true}: {nativo?: boo
     const era = antes.current; antes.current = ligado;
     if (!ligado || era || reduzir !== false) return;
     v.setValue(0);
-    const a = Animated.spring(v, {toValue: 1, ...t.spring.springFirm, useNativeDriver: nativo && driverNativo()});
+    const a = Animated.spring(v, {toValue: 1, ...t.spring.springFirm, useNativeDriver: driverNativo(nativo)});
     a.start();
     return () => { a.stop(); v.setValue(1); };
   }, [ligado]);

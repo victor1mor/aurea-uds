@@ -103,7 +103,7 @@
       "name": "align",
       "type": "\"start\" | \"center\"",
       "default": "\"start\"",
-      "description": "Where the dot sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. Since 0.103.0 the native default is start as well (it was center)."
+      "description": "Where the dot sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. On native the default is start as well."
     }
   ],
   "axes": {

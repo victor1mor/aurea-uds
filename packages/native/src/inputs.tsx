@@ -49,7 +49,7 @@ import {
   type ViewProps, type ViewStyle,
 } from "react-native";
 import Svg, {Path} from "react-native-svg";
-import {canto, cantosDeCima, comOpacidade, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro} from "./estilos.js";
+import {canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro} from "./estilos.js";
 import {useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
@@ -913,7 +913,7 @@ export type CheckboxProps = ControleProps & {
    * com `size` `sm`/`md`, 36 com a caixa de 20; o fundo `--fill-2` (sem linha) e o nome em 600. Sem ela, a caixa de sempre.
    */
   variant?: "default" | "pill";
-  /** `success` (só com `pill`, como na web): a marcada é "feito" — a cápsula no verde a 18%, a letra e a caixa no verde. */
+  /** `success` (só com `pill`, como na web): a marcada é "feito" — a cápsula no fundo do selo de sucesso (`successBg`), a letra e a caixa no verde. */
   tone?: "success";
 };
 
@@ -984,7 +984,7 @@ function ControleMarcado({
       style={[s.linhaDeControle, noAlto && s.linhaNoTopo,
         capsula && {alignItems: "center", gap: vaoDaCapsula, minHeight: alturaDaCapsula, paddingLeft: vaoDaCapsula,
           paddingRight: size === "sm" || size === "md" ? t.size.space3 : t.size.space4, ...canto(t.size.radiusFull),
-          backgroundColor: feito ? comOpacidade(verde, 0.18) : preenchimento(t, 2)},
+          backgroundColor: feito ? t.color.successBg : preenchimento(t, 2)},
         inativo && s.desabilitado, style]}>
       <View {...marcaHC(papel === "checkbox" ? "caixa" : checked ? "ligada" : "desligada")} style={[
         s.marcaBase, noTopo,

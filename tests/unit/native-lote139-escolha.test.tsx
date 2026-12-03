@@ -67,6 +67,15 @@ describe("Checkbox variant=\"pill\" e tone=\"success\"", () => {
     const verde = t.color.success400 ?? t.color.success;
     expect(__instancias("View").map(plano).some((e) => e.backgroundColor === verde)).toBe(true);
   });
+  it("a cápsula feita fica no fundo do selo de sucesso (o Victor, 03/12/2026: \"Fundo do selo\")", () => {
+    // O verde a 18% de antes, sobre o cinza da página no claro, dava 4,42:1 na Gold e 3,83:1 na Ember (a CI do pedido #198).
+    for (const brand of [undefined, "ember"] as const) {
+      const {unmount} = render(<AureaProvider theme="light" density="comfortable" brand={brand}><Checkbox variant="pill" tone="success" label="Pago" checked /></AureaProvider>);
+      const tk = resolverTokens("light", "comfortable", undefined, brand);
+      expect(plano(__instancias("Pressable").at(-1)!).backgroundColor).toBe(tk.color.successBg);
+      unmount();
+    }
+  });
   it("sem variant, a caixa de sempre (o toque com a folga, sem cápsula)", () => {
     render(<AureaProvider><Checkbox label="A" checked={false} /></AureaProvider>);
     expect(__instancias("Pressable")[0].hitSlop).toBeTruthy();
