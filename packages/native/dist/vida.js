@@ -475,3 +475,52 @@ export function useEntradaDeLado(chave, lado) {
         transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [sinal * t.size.space2, 0] }) }],
     }), [v, sinal, t.size.space2]);
 }
+// ── O LOTE 139 (os campos de escolha) ─────────────────────────────────────────────────────────────────────────────────
+/**
+ * A MARCA QUE ENTRA (a caixa, o rádio, a etiqueta, a miniatura): quando `ligado` passa a verdadeiro, o valor vai de 0 a 1
+ * com a mola firme; quando passa a falso, ou na primeira vez, ele fica em 1 (a marca some de uma vez — sai mais rápido do
+ * que entra). `nativo: false` quando o valor move o que o motor do aparelho não move (a largura do recorte do visto).
+ * Com menos movimento, e enquanto o sistema não respondeu, nada se move.
+ */
+export function useMarcaQueEntra(ligado, { nativo = true } = {}) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const v = React.useRef(new Animated.Value(1)).current;
+    const antes = React.useRef(ligado);
+    React.useLayoutEffect(() => {
+        const era = antes.current;
+        antes.current = ligado;
+        if (!ligado || era || reduzir !== false)
+            return;
+        v.setValue(0);
+        const a = Animated.spring(v, { toValue: 1, ...t.spring.springFirm, useNativeDriver: nativo && driverNativo() });
+        a.start();
+        return () => { a.stop(); v.setValue(1); };
+    }, [ligado]);
+    return v;
+}
+/**
+ * A peça que CHEGA depois da primeira montagem (a etiqueta nova, a miniatura nova — o lote 139): entra de 0 a 1 com a mola
+ * firme. A resposta do "menos movimento" chega um instante DEPOIS de a peça nascer (`useReduceMotion` começa em `null`):
+ * por isso a peça nova nasce em 0 e espera a resposta — com "sim", aparece inteira na hora; com "não", cresce. Sem `nova`
+ * (o que já estava na tela ao abrir), fica em 1 e nada anima.
+ */
+export function useEntradaNova(nova) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const v = React.useRef(new Animated.Value(nova ? 0 : 1)).current;
+    const feito = React.useRef(!nova);
+    React.useLayoutEffect(() => {
+        if (feito.current || reduzir === null)
+            return;
+        feito.current = true;
+        if (reduzir) {
+            v.setValue(1);
+            return;
+        }
+        const a = Animated.spring(v, { toValue: 1, ...t.spring.springFirm, useNativeDriver: driverNativo() });
+        a.start();
+        return () => { a.stop(); v.setValue(1); };
+    }, [reduzir]);
+    return v;
+}

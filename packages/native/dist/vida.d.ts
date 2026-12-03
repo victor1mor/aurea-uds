@@ -106,3 +106,19 @@ export declare function useEntradaDeLado(chave: unknown, lado: number): {
     }[];
 };
 export type { StyleProp, TextStyle };
+/**
+ * A MARCA QUE ENTRA (a caixa, o rádio, a etiqueta, a miniatura): quando `ligado` passa a verdadeiro, o valor vai de 0 a 1
+ * com a mola firme; quando passa a falso, ou na primeira vez, ele fica em 1 (a marca some de uma vez — sai mais rápido do
+ * que entra). `nativo: false` quando o valor move o que o motor do aparelho não move (a largura do recorte do visto).
+ * Com menos movimento, e enquanto o sistema não respondeu, nada se move.
+ */
+export declare function useMarcaQueEntra(ligado: boolean, { nativo }?: {
+    nativo?: boolean;
+}): Animated.Value;
+/**
+ * A peça que CHEGA depois da primeira montagem (a etiqueta nova, a miniatura nova — o lote 139): entra de 0 a 1 com a mola
+ * firme. A resposta do "menos movimento" chega um instante DEPOIS de a peça nascer (`useReduceMotion` começa em `null`):
+ * por isso a peça nova nasce em 0 e espera a resposta — com "sim", aparece inteira na hora; com "não", cresce. Sem `nova`
+ * (o que já estava na tela ao abrir), fica em 1 e nada anima.
+ */
+export declare function useEntradaNova(nova: boolean): Animated.Value;

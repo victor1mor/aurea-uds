@@ -866,7 +866,10 @@ NAO_COMPONENTE = {"StringsContext", "SpriteContext", "PortalContext", "ThemeCont
 # da peça (`onHoldConfirm`, `elastic`), declarada na ficha dela. Lista curta, e crescer exige justificar aqui.
 # O lote 136 (a navegação com vida): a altura com mola, que as `Tabs` e a `CommandPalette` usam por dentro. Também não sai
 # pelo barril nem pelo `exports`, e não tem prop: o movimento é da peça, e com menos movimento não acontece.
-NAO_HOOK_PUBLICO = {"useLarguraComMola", "useIconesQueTrocam", "useSegurar", "useSliderElastico", "useAlturaComMola"}
+# O lote 139 (os campos de escolha com vida): a fila que anda (o FLIP das etiquetas do `TagGroup` que saem e entram), interna
+# do `vida-client.tsx` como as outras; o movimento é da peça, sem prop.
+NAO_HOOK_PUBLICO = {"useLarguraComMola", "useIconesQueTrocam", "useSegurar", "useSliderElastico", "useAlturaComMola",
+                    "useFilaQueAnda"}
 faltando = exported - fichas - NAO_COMPONENTE
 if faltando:
     errors.append(f"registry: {len(faltando)} componente(s) sem ficha: {', '.join(sorted(faltando))}")

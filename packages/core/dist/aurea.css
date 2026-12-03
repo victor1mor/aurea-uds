@@ -4230,6 +4230,42 @@ img,svg { display:block; }
    então o `disabled` chegava ao campo e nada mudava na tela. A peça inteira recua, marca e nome, como na referência
    (o estado de desativado dela vai na raiz do controle, a 0,5). Vale também para as opções de um grupo desativado. */
 .checkbox:has(> input:disabled),.radio:has(> input:disabled),.switch:has(> input:disabled) { opacity:var(--opacity-disabled); cursor:not-allowed; }
+/* ── O LOTE 139 (o 1.0-G, a onda 3 — os campos de ESCOLHA; ADR-0096) ─────────────────────────────────────────────────
+   A caixa, o rádio e a chave são MARCAÇÃO PURA (sem código do navegador): o movimento é TRANSIÇÃO, que só roda quando o
+   estado muda — o que já está marcado ao carregar não "aparece". Em repouso, nada muda: o desenho parado é o de antes.
+   Com menos movimento, a regra global corta a transição e a troca é de uma vez.
+   • A CAIXA: o visto (e o tracinho do meio-marcado, pelo mesmo desenho) se DESENHA da esquerda para a direita — o recorte
+     que abre, o mesmo do visto do botão (o lote 124) — e cresce de 0,6 com a mola firme; o fundo entra em cor. Desmarcar
+     apaga o visto na hora e o fundo sai no tempo curto (sai mais rápido do que entra).
+   • O RÁDIO: o ponto novo entra com a mola firme (passa de leve e assenta); o velho encolhe, no tempo curto.
+   • A CHAVE: a bolinha viaja com a mola firme (era a curva comum). O "apertar estica a bolinha" do kit NÃO entra: a chave
+     apertada fica como é (AUD-1, parte 3 — o Victor, 22/11/2026: "Fica como é hoje"). */
+.checkbox .control-mark,.radio .control-mark { transition:background-color var(--duration-fast) var(--ease-standard); }
+.checkbox .control-mark:after { content:""; inline-size:100%; block-size:100%; background:currentColor; clip-path:inset(0 100% 0 0); scale:.6; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat; }
+.checkbox input:is(:checked,:indeterminate) + .control-mark:after { clip-path:inset(0); scale:1; transition:clip-path var(--duration-slow) var(--ease-emphasized),scale var(--spring-firm); }
+.radio .control-mark:after { content:""; inline-size:100%; block-size:100%; border-radius:50%; background:var(--control-selected-dot); scale:0; transition:scale var(--duration-fast) var(--ease-standard); }@supports (corner-shape: superellipse(2)){.radio .control-mark:after{corner-shape:round}}
+.radio input:checked + .control-mark:after { transition:scale var(--spring-firm); }
+.switch-track:after { transition:transform var(--spring-firm),background var(--duration-base) var(--ease-standard); }
+/* • O CARTÃO DE ESCOLHA (`RadioGroup variant="card"`): o escolhido SOBE com a mola firme e a sombra cresce no tempo de base; o
+     que deixa de ser escolhido desce no tempo curto (as regras de sempre). O fundo não desliza de um cartão ao outro: os
+     cartões têm fundo próprio, e uma peça atrás deles ficaria escondida.
+   • O ÍCONE DA OPÇÃO (`RadioGroup.Item icon`, o mesmo nome do nativo): colado ANTES do nome, de 24 e no vão de 12, como lá. */
+.radio-group-cards > .radio:has(input:checked) { transition:background-color var(--duration-fast),box-shadow var(--duration-base) var(--ease-standard),translate var(--spring-firm); }
+.radio-icon-label { display:inline-flex; align-items:center; gap:var(--space-3); }
+/* • A ÁREA DE SOLTAR (`FileInput`): com o arquivo em cima, o ícone SOBE 4 com a mola firme; ao sair, desce no tempo curto. */
+.dropzone-icon { transition:color var(--duration-fast) var(--ease-standard),translate var(--duration-fast) var(--ease-standard); }
+.dropzone[data-dragging="true"] .dropzone-icon { translate:0 calc(-1 * var(--space-1)); transition:color var(--duration-fast) var(--ease-standard),translate var(--spring-firm); }
+/* • O CAMPO POR PARTES (`DateField`, `TimeField` e o `DatePicker mode="time"` — as peças da D6): a pele do campo (`.input`)
+     num grupo; cada parte é uma cápsula de 2 dos lados que, com o foco, ganha o fundo da escolha (o amarelo a 24%) — o foco
+     do campo inteiro é a linha do campo (a do `InputGroup`). O vazio é o traço na cor apagada; o separador, também. A parte
+     que rola fica recortada na própria altura. */
+.date-field { display:inline-flex; align-items:center; gap:0; cursor:text; font-variant-numeric:tabular-nums; }
+.date-field[data-disabled] { opacity:var(--opacity-disabled); cursor:not-allowed; }
+.date-field:focus-within { outline:var(--focus-width) solid var(--focus-strong); outline-offset:0; border-color:transparent; }
+.date-field-segment { display:inline-block; padding-inline:var(--space-05); border-radius:var(--radius-xs); overflow:clip; outline:none; caret-color:transparent; }@supports (corner-shape: superellipse(2)){.date-field-segment{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-xs) * 1.5)}}
+.date-field-segment:focus { background:color-mix(in oklab,var(--primary) 24%,transparent); }
+.date-field-segment[data-placeholder],.date-field-literal { color:var(--subtle-foreground); }
+.date-field-value { display:inline-block; }
 .range { width:100%; accent-color:var(--primary); }
 /* Slider VERTICAL, no `<input type=range>` NATIVO — sem trocar de motor.
 
@@ -4336,7 +4372,8 @@ img,svg { display:block; }
 .color-picker-trigger { display:inline-flex; align-items:center; gap:var(--space-3); padding:0; border:0; border-radius:var(--radius-full); background:none; color:var(--foreground); font:inherit; font-size:var(--text-sm); font-weight:var(--weight-medium); cursor:pointer; }@supports (corner-shape: superellipse(2)){.color-picker-trigger{corner-shape:round}}
 .color-picker-trigger:focus-visible { outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); }
 .color-picker-trigger:disabled { opacity:var(--opacity-disabled); cursor:not-allowed; }
-.color-picker-popover { min-width:0; inline-size:calc(2 * var(--space-24) + var(--space-8) + 2 * var(--space-2)); padding:calc(var(--space-2) - var(--border-width)) calc(var(--space-2) - var(--border-width)) calc(var(--space-3) - var(--border-width)); gap:var(--space-3); }
+/* O lote 139: a janela 240 → 248 (a medida de 24/11/2026, a da referência): a área por dentro, 232. */
+.color-picker-popover { min-width:0; inline-size:calc(2 * var(--space-24) + var(--space-10) + 2 * var(--space-2)); padding:calc(var(--space-2) - var(--border-width)) calc(var(--space-2) - var(--border-width)) calc(var(--space-3) - var(--border-width)); gap:var(--space-3); }
 .color-picker-popover > .color-area { max-inline-size:none; }
 
 /* A CÁPSULA é que tem de medir igual a um botão/campo ao lado — não o botão de dentro.
@@ -5777,13 +5814,30 @@ button.tag-main { cursor:pointer; }
 .calendar td { padding:0; text-align:center; }
 .calendar td button { display:flex; align-items:center; justify-content:center; width:var(--control-h-md); height:var(--control-h-md); border:0; border-radius:var(--radius-full); background:transparent; color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); font-variant-numeric:tabular-nums; cursor:pointer; }@supports (corner-shape: superellipse(2)){.calendar td button{corner-shape:round}}
 @media (hover:hover) { .calendar td button:hover:not(:disabled):not([aria-disabled="true"]) { background:var(--secondary); } }
-.calendar td button:active:not(:disabled):not([aria-disabled="true"]) { transform:scale(.95); }
+/* O lote 139: o dia apertado afunda a 0,9 (era 0,95 — a medida de 24/11/2026, a da referência) e volta com a mola firme. */
+.calendar td button:active:not(:disabled):not([aria-disabled="true"]) { transform:scale(.9); }
+.calendar td button { transition:transform var(--spring-firm),background-color var(--duration-fast) var(--ease-standard),color var(--duration-fast) var(--ease-standard); }
 .calendar td[data-today] button { background:color-mix(in oklab,var(--primary) 10%,var(--secondary)); color:var(--primary-emphasis); }
 .calendar td[data-selected] button { background:var(--primary); color:var(--primary-foreground); }
 .calendar td[data-outside] button { color:var(--muted-foreground); opacity:.5; }
 .calendar td[data-selected][data-outside] button { background:var(--secondary); color:var(--muted-foreground); }
 .calendar td button:disabled { opacity:var(--opacity-disabled); text-decoration:line-through; cursor:not-allowed; }
 .calendar td[data-hidden] { visibility:hidden; }
+/* O INTERVALO (o lote 139 — o `RangeCalendar` aprovado na D6, 19/10/2026, como VARIAÇÃO: `Calendar mode="range"`, o motor
+   já escolhe intervalo, e o `DatePicker range` já o usa). Era cada dia do intervalo no amarelo cheio. Agora, como a
+   referência: as PONTAS cheias e o MEIO numa faixa suave, contínua de um dia ao outro, que arredonda onde a semana quebra.
+   A faixa é o fundo da CÉLULA (`td`); a ponta leva meia faixa do lado de dentro. O motor marca as pontas e o meio por
+   classe (`calendar-range-*`, dadas pelo `Calendar`). Início e fim no mesmo dia: sem faixa. */
+.calendar { --calendar-range:color-mix(in oklab,var(--primary) 18%,var(--secondary)); }
+.calendar td.calendar-range-middle { background:var(--calendar-range); }
+.calendar td.calendar-range-middle button { background:transparent; color:var(--foreground); }
+.calendar td.calendar-range-start:not(.calendar-range-end) { background:linear-gradient(to right,transparent 50%,var(--calendar-range) 50%); }
+.calendar td.calendar-range-end:not(.calendar-range-start) { background:linear-gradient(to left,transparent 50%,var(--calendar-range) 50%); }
+.calendar[dir="rtl"] td.calendar-range-start:not(.calendar-range-end) { background:linear-gradient(to left,transparent 50%,var(--calendar-range) 50%); }
+.calendar[dir="rtl"] td.calendar-range-end:not(.calendar-range-start) { background:linear-gradient(to right,transparent 50%,var(--calendar-range) 50%); }
+.calendar td.calendar-range-middle:first-child { border-start-start-radius:var(--radius-full); border-end-start-radius:var(--radius-full); }@supports (corner-shape: superellipse(2)){.calendar td.calendar-range-middle:first-child{corner-shape:round}}
+.calendar td.calendar-range-middle:last-child { border-start-end-radius:var(--radius-full); border-end-end-radius:var(--radius-full); }@supports (corner-shape: superellipse(2)){.calendar td.calendar-range-middle:last-child{corner-shape:round}}
+.calendar td[data-outside].calendar-range-middle { background:transparent; }
 .message { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--space-3); } .message-bubble { padding:var(--space-3) 14px; border-radius:var(--radius-xs) var(--radius-lg) var(--radius-lg) var(--radius-lg); background:var(--secondary); }@supports (corner-shape: superellipse(2)){.message-bubble{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-xs) * 1.5) calc(var(--radius-lg) * 1.5) calc(var(--radius-lg) * 1.5) calc(var(--radius-lg) * 1.5)}} .message-bubble p { margin:0; }
 /* Chat React (Fase 5.4): estrutura fixa em classe, não inline (auditoria 18/07, M14). */
 .message-status { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-3); margin-block-start:var(--space-2); }
@@ -7663,9 +7717,9 @@ button.graph-node-body { cursor:pointer; }
 /* O FOCO DOS CAMPOS no claro é o amarelo, uma linha só, como no escuro (decisão do Victor, 26/10/2026; a medida — 1,75:1
    na página, 1,91:1 no cartão, abaixo dos 3:1 — vai à bancada do passo A). Os botões e o resto continuam com o grafite. */
 [data-theme="light"] :is(.input,.textarea,.select):focus-visible:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])),
-[data-theme="light"] :is(.input-group,.combobox-multi,.command-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) {
+[data-theme="light"] :is(.input-group,.combobox-multi,.command-field,.date-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) {
   outline-color:var(--primary); }
-@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) :is(.input,.textarea,.select):focus-visible:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)),:where(:root):not([data-theme]) :is(.input-group,.combobox-multi,.command-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)){
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) :is(.input,.textarea,.select):focus-visible:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)),:where(:root):not([data-theme]) :is(.input-group,.combobox-multi,.command-field,.date-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)){
   outline-color:var(--primary); }}
 
 /* "AUMENTAR CONTRASTE" do sistema (`prefers-contrast: more`: o "Aumentar contraste" do macOS, do iOS e do Android, o
@@ -7679,9 +7733,9 @@ button.graph-node-body { cursor:pointer; }
   :root:where(:not([data-brand="ember"])),[data-theme]:where(:not([data-brand="ember"],[data-brand="ember"] *)) {
     --control-thumb:var(--brand-yellow-ink); --control-selected-foreground:var(--brand-yellow-ink); --control-selected-dot:var(--brand-yellow-ink); }
   [data-theme="light"] :is(.input,.textarea,.select):focus-visible:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])),
-  [data-theme="light"] :is(.input-group,.combobox-multi,.command-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) {
+  [data-theme="light"] :is(.input-group,.combobox-multi,.command-field,.date-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) {
     outline-color:var(--focus-strong); }
-@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) :is(.input,.textarea,.select):focus-visible:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)),:where(:root):not([data-theme]) :is(.input-group,.combobox-multi,.command-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)){
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) :is(.input,.textarea,.select):focus-visible:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)),:where(:root):not([data-theme]) :is(.input-group,.combobox-multi,.command-field,.date-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)){
     outline-color:var(--focus-strong); }}
 }
 

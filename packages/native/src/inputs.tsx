@@ -49,7 +49,7 @@ import {
   type ViewProps, type ViewStyle,
 } from "react-native";
 import Svg, {Path} from "react-native-svg";
-import {canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro} from "./estilos.js";
+import {canto, cantosDeCima, comOpacidade, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro} from "./estilos.js";
 import {useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
@@ -57,7 +57,7 @@ import {FilaRolante, type AureaFilaJustify} from "./rolagem.js";
 import {IconButton} from "./actions.js";
 import {Icon, type AureaIconRegistry, type AureaIcon} from "./icon.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
-import {useAlturaQueAbre} from "./vida.js";
+import {useAlturaQueAbre, useMarcaQueEntra} from "./vida.js";
 import {IndicadorQueDesliza, useFilaQueDesliza} from "./deslize.js";
 import {RecuoDaFolha} from "./screen.js";
 import {Text} from "./text.js";
@@ -673,9 +673,10 @@ interface ControleProps {
   style?: StyleProp<ViewStyle>;
   testID?: string;
   /**
-   * Onde a marca fica na altura do texto — E5, 25/09/2026. `center` (o padrão) põe a marca no meio
-   * do bloco, como a referência (`align-items: center` no rádio e no campo de controle dela).
-   * `start` a põe no meio da PRIMEIRA linha, para rótulo longo, de várias linhas.
+   * Onde a marca fica na altura do texto — E5, 25/09/2026. `start` (o padrão desde o lote 139) põe o meio da marca no meio
+   * da PRIMEIRA linha do rótulo, como a web; `center` a põe no meio do bloco inteiro. Só muda com texto de mais de uma
+   * linha. Era `center` por padrão; o Victor escolheu olhando a bancada, pela maioria das referências (no alto: a caixa em
+   * 9 de 13, o rádio em 8 de 13, a chave em 8 de 11) — *"No alto, nos dois"*, 03/12/2026.
    */
   align?: "center" | "start";
   /**
@@ -906,7 +907,15 @@ export function PasswordField({
   );
 }
 
-export type CheckboxProps = ControleProps;
+export type CheckboxProps = ControleProps & {
+  /**
+   * `pill` (o lote 139 — o mesmo nome da web, o site B): a cápsula em volta é o alvo inteiro — 44 com a caixa de 24, ou,
+   * com `size` `sm`/`md`, 36 com a caixa de 20; o fundo `--fill-2` (sem linha) e o nome em 600. Sem ela, a caixa de sempre.
+   */
+  variant?: "default" | "pill";
+  /** `success` (só com `pill`, como na web): a marcada é "feito" — a cápsula no verde a 18%, a letra e a caixa no verde. */
+  tone?: "success";
+};
 
 // O `hitSlop` padrão da caixa e do rádio do nativo da referência: 6, a soma de dois tokens (4 + 2).
 const FOLGA_DO_TOQUE = (t: AureaTokens) => t.size.space1 + t.size.space05;
@@ -914,8 +923,8 @@ export type RadioProps = ControleProps;
 
 function ControleMarcado({
   papel, label, description, checked, onChange, disabled, size, style, testID, accessibilityLabel,
-  align = "center",
-}: ControleProps & {papel: "checkbox" | "radio"}) {
+  align = "start", variant, tone,
+}: ControleProps & {papel: "checkbox" | "radio"; variant?: "default" | "pill"; tone?: "success"}) {
   const t = useAureaTokens();
   useRegraDoAltoContraste();
   const maisContraste = useMaisContraste();
@@ -932,11 +941,27 @@ function ControleMarcado({
   // A marca é METADE da altura do controle — `aurea.css:871`, e é o que faz ela crescer junto
   // com a densidade sem token próprio. 0.32.0: da altura de TOQUE, então o `md` dá os 24 da caixa
   // da referência (era 18).
-  const lado = alturaDoTamanho(t, tam) / 2;
+  // A CÁPSULA (o lote 139, o mesmo desenho da web): a altura 44 (ou 36 com `size` sm/md), a caixa 24 (ou 20) e o recheio
+  // e o vão da conta (altura − caixa) / 2.
+  const capsula = papel === "checkbox" && variant === "pill";
+  const alturaDaCapsula = size === "sm" || size === "md" ? t.size.controlHMd : t.size.targetMin;
+  const lado = capsula ? (size === "sm" || size === "md" ? t.size.space5 : t.size.space6) : alturaDoTamanho(t, tam) / 2;
+  const vaoDaCapsula = (alturaDaCapsula - lado) / 2;
+  const feito = capsula && tone === "success" && !!checked;
+  const verde = t.color.success400 ?? t.color.success;
   // `start`: o meio da marca no meio da PRIMEIRA linha do rótulo. A linha é a do `Text size="sm"`
   // do rótulo (entrelinha normal), então a conta sai dos mesmos tokens que desenham o texto.
   const linha = t.size.textBase * t.size.leadingNormal;
-  const noTopo = align === "start" ? {marginTop: Math.max(0, (linha - lado) / 2)} : null;
+  // A cápsula tem o meio dela (a linha é uma só): o `start` não vale nela. Quando a marca é mais alta que a linha (o `lg`),
+  // quem desce é o TEXTO — o meio da primeira linha no meio da marca, como o `margin-top` negativo da web, sem sair da caixa.
+  const noAlto = align === "start" && !capsula;
+  const noTopo = noAlto ? {marginTop: Math.max(0, (linha - lado) / 2)} : null;
+  const textoNoTopo = noAlto && lado > linha ? {marginTop: (lado - linha) / 2} : null;
+  // O lote 139 (o 1.0-G, ADR-0096): ao marcar, o ponto do rádio entra com a mola firme, e o visto da caixa se DESENHA da
+  // esquerda para a direita (o recorte que abre) e cresce de 0,6 — o mesmo da web. Desmarcar some de uma vez. O recorte é
+  // largura, que o motor do aparelho não move: a caixa anda pelo relógio da tela; o rádio, pelo motor.
+  const entra = useMarcaQueEntra(!!checked, {nativo: papel === "radio"});
+  const dentro = lado - 2 * t.size.borderWidth;
 
   return (
     <Pressable
@@ -955,8 +980,12 @@ function ControleMarcado({
       // o mesmo toque a mais invisível que ela usa (6 em volta)"*. Substitui a linha com altura de 44, do mesmo dia, que
       // afastava a lista. O desenho e a medida da linha não mudam. ⚠ O leitor de tela do Android não enxerga essa folga
       // (ver "O ALVO DE TOQUE", no `actions.tsx`); a referência aceita isso, e a Aurea segue a referência aqui.
-      hitSlop={FOLGA_DO_TOQUE(t)}
-      style={[s.linhaDeControle, align === "start" && s.linhaNoTopo, inativo && s.desabilitado, style]}>
+      hitSlop={capsula ? undefined : FOLGA_DO_TOQUE(t)}
+      style={[s.linhaDeControle, noAlto && s.linhaNoTopo,
+        capsula && {alignItems: "center", gap: vaoDaCapsula, minHeight: alturaDaCapsula, paddingLeft: vaoDaCapsula,
+          paddingRight: size === "sm" || size === "md" ? t.size.space3 : t.size.space4, ...canto(t.size.radiusFull),
+          backgroundColor: feito ? comOpacidade(verde, 0.18) : preenchimento(t, 2)},
+        inativo && s.desabilitado, style]}>
       <View {...marcaHC(papel === "checkbox" ? "caixa" : checked ? "ligada" : "desligada")} style={[
         s.marcaBase, noTopo,
         // 0.66.0: o canto da caixa é o `radiusSm` (8) — o da caixa do CELULAR da referência (24 com `radius-lg`, 8). Era
@@ -965,25 +994,34 @@ function ControleMarcado({
         // referência").
         {width: lado, height: lado,
          ...canto(papel === "radio" ? t.size.radiusFull : t.size.radiusSm)},
-        checked && {backgroundColor: t.color.controlSelected, borderColor: "transparent"},
+        checked && {backgroundColor: feito ? verde : t.color.controlSelected, borderColor: "transparent"},
         erro && (checked && papel === "checkbox"
           ? {backgroundColor: t.color.destructive, borderColor: "transparent"} : contornoDeErro(t)),
       ]}>
         {checked && (papel === "radio"
           // O ponto do rádio é branco, sobre a marca já pintada (decisão do Victor, 17/10/2026).
           // 0.32.0: 10, o ponto da referência e o do `RadioGroup` (`space2 + space05`); era 8.
-          ? <View {...marcaHC("miolo")} style={{width: t.size.space2 + t.size.space05, height: t.size.space2 + t.size.space05,
-                          ...canto(t.size.radiusFull), backgroundColor: marcaDoControle(t, t.color.controlSelectedDot, maisContraste)}} />
+          ? <Animated.View {...marcaHC("miolo")} style={{width: t.size.space2 + t.size.space05, height: t.size.space2 + t.size.space05,
+                          ...canto(t.size.radiusFull), backgroundColor: marcaDoControle(t, t.color.controlSelectedDot, maisContraste),
+                          transform: [{scale: entra}]}} />
           // O visto. Era desenhado com DUAS BORDAS de um retângulo girado; sem linha (16/10/2026), ele é
           // um glifo, o mesmo da web (a máscara do `.checkbox` no `aurea.css`), sobre o `react-native-svg`
           // que o pacote já usa — sem depender do registro de ícones do app.
-          : <Svg width="100%" height="100%" viewBox="0 0 16 16">
-              <Path d="M3.5 8.5l3 3 6-7" fill="none" stroke={erro ? t.color.destructiveForeground : marcaDoControle(t, t.color.controlSelectedForeground, maisContraste)}
-                    strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
-            </Svg>)}
+          : <Animated.View style={{alignSelf: "flex-start", width: entra.interpolate({inputRange: [0, 1], outputRange: [0, dentro]}),
+                                   height: dentro, overflow: "hidden"}}>
+              <Animated.View style={{width: dentro, height: dentro,
+                                     transform: [{scale: entra.interpolate({inputRange: [0, 1], outputRange: [0.6, 1]})}]}}>
+                <Svg width="100%" height="100%" viewBox="0 0 16 16">
+                  <Path d="M3.5 8.5l3 3 6-7" fill="none" stroke={erro ? t.color.destructiveForeground : feito ? t.color.background : marcaDoControle(t, t.color.controlSelectedForeground, maisContraste)}
+                        strokeWidth={2} strokeLinecap="round" strokeLinejoin="round" />
+                </Svg>
+              </Animated.View>
+            </Animated.View>)}
       </View>
-      {temTexto && (
-        <View style={{flex: 1}}>
+      {temTexto && (capsula
+        ? (typeof label === "string"
+          ? <Text size="sm" weight={600} numberOfLines={1} style={feito ? {color: verde} : undefined}>{label}</Text> : label)
+        : <View style={[{flex: 1}, textoNoTopo]}>
           {typeof label === "string" ? <Text size="sm">{label}</Text> : label}
           {description != null && (typeof description === "string"
             ? <Text size="xs" tone="muted">{description}</Text> : description)}
@@ -1021,8 +1059,9 @@ export function Radio(p: RadioProps) { return <ControleMarcado {...p} papel="rad
 // ⚠ A marca do `Radio` solto continua do tamanho dele (metade da altura do controle): o grupo é
 // peça nova, e as medidas da peça nova vêm da referência.
 
-/** De que lado da linha a marca fica: `end` (padrão, como o exemplo da referência) ou `start`. */
-export type AureaRadioIndicatorPlacement = "start" | "end";
+/** De que lado da linha a marca fica: `end` (padrão, como o exemplo da referência) ou `start`. `none` (o lote 139 — o mesmo
+ *  nome da web) tira a marca, só no `card`, em que o cartão inteiro já mostra a escolha; na lista, vale o `end`. */
+export type AureaRadioIndicatorPlacement = "start" | "end" | "none";
 
 /**
  * O jeito dos itens (CHK-01, 06/10/2026): `list` (padrão) é a linha de sempre; `card` faz de cada
@@ -1133,8 +1172,12 @@ function ItemDoGrupoDeRadio({
   const erro = invalid ?? grupo?.invalid;
   const marca = t.size.space6;
   const ponto = t.size.space2 + t.size.space05;
-  const noInicio = (indicatorPlacement ?? grupo?.indicatorPlacement ?? "end") === "start";
+  const lado = indicatorPlacement ?? grupo?.indicatorPlacement ?? "end";
+  const noInicio = lado === "start";
   const cartao = grupo?.variant === "card";
+  const semMarca = cartao && lado === "none";
+  // O lote 139: o ponto entra com a mola firme, como o do `Radio` solto.
+  const entra = useMarcaQueEntra(escolhido);
   const texto = (label != null || description != null || children != null) && (
     <View key="texto" style={{flex: 1, minWidth: 0}}>
       {typeof label === "string"
@@ -1156,8 +1199,9 @@ function ItemDoGrupoDeRadio({
       escolhido && {backgroundColor: t.color.controlSelected, borderColor: "transparent"},
       erro && contornoDeErro(t),
     ]}>
-      {escolhido && <View {...marcaHC("miolo")} style={{width: ponto, height: ponto, ...canto(t.size.radiusFull),
-                                  backgroundColor: marcaDoControle(t, t.color.controlSelectedDot, maisContraste)}} />}
+      {escolhido && <Animated.View {...marcaHC("miolo")} style={{width: ponto, height: ponto, ...canto(t.size.radiusFull),
+                                  backgroundColor: marcaDoControle(t, t.color.controlSelectedDot, maisContraste),
+                                  transform: [{scale: entra}]}} />}
     </View>
   );
   // O ícone é decorativo: o rótulo já diz o que a opção é, e o `Icon` sem `label` sai da árvore
@@ -1195,7 +1239,7 @@ function ItemDoGrupoDeRadio({
       {/* A ordem é a da referência: o lado da marca sai da ordem dos filhos. Com a marca no início,
           o vão de 12 continua entre ela e o texto, e o texto ocupa o resto da linha. O ícone
           fica sempre colado ANTES do texto, como o prefixo de item de lista dela. */}
-      {noInicio ? [marcaDesenhada, glifo, texto] : [glifo, texto, marcaDesenhada]}
+      {semMarca ? [glifo, texto] : noInicio ? [marcaDesenhada, glifo, texto] : [glifo, texto, marcaDesenhada]}
     </Pressable>
   );
 }
@@ -1249,7 +1293,7 @@ export interface SwitchProps extends ControleProps {
  */
 export function Switch({
   label, description, checked, onChange, onCheckedChange, disabled, size, style, testID, accessibilityLabel,
-  align = "center",
+  align = "start",
 }: SwitchProps) {
   const t = useAureaTokens();
   useRegraDoAltoContraste();
@@ -1275,20 +1319,22 @@ export function Switch({
   // O `align` (bloco 1, 24/10/2026): o tipo vem do `ControleProps` e o `Switch` não lia — com `start`, o trilho ficava no
   // meio do bloco do rótulo longo. A mesma conta do `ControleMarcado`: o meio do trilho no meio da PRIMEIRA linha.
   const linha = t.size.textBase * t.size.leadingNormal;
+  // O padrão é o `start` desde o lote 139 (*"No alto, nos dois"*, 03/12/2026): com o trilho mais alto que a linha, desce o texto.
   const noTopo = align === "start" ? {marginTop: Math.max(0, (linha - alturaDoTrilho) / 2)} : null;
+  const textoNoTopo = align === "start" && alturaDoTrilho > linha ? {marginTop: (alturaDoTrilho - linha) / 2} : null;
 
   const pos = React.useRef(new Animated.Value(checked ? 1 : 0)).current;
   React.useEffect(() => {
     const destino = checked ? 1 : 0;
     if (reduzir === true) { pos.setValue(destino); return; }
     if (reduzir === null) return;
-    // O lote 121: o tempo e a curva dos tokens, os mesmos da bolinha da web (`.switch-track:after`, `--duration-base` e
-    // `--ease-standard`). Era `duration: 160` escrito à mão, com a curva padrão do `Animated`.
-    const a = Animated.timing(pos, {toValue: destino, duration: t.size.durationBase,
-      easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo()});
+    // O lote 139 (o 1.0-G, ADR-0096): a bolinha viaja com a MOLA FIRME, a mesma da web (`.switch-track:after`,
+    // `--spring-firm`) — sai rápido, passa de leve e assenta. Era o tempo e a curva comuns (o lote 121, `durationBase` e
+    // `easeStandard`), e antes `duration: 160` escrito à mão. A chave apertada continua como é (22/11/2026).
+    const a = Animated.spring(pos, {toValue: destino, ...t.spring.springFirm, useNativeDriver: driverNativo()});
     a.start();
     return () => a.stop();
-  }, [checked, pos, reduzir, t.size.durationBase, t.easing.easeStandard]);
+  }, [checked, pos, reduzir, t.spring.springFirm]);
 
   return (
     <Pressable
@@ -1337,7 +1383,7 @@ export function Switch({
           igual; `flex: 1` para o texto usar o que sobra da largura.
           ⚠ E ela só existe QUANDO HÁ TEXTO — ver o comentário grande na raiz. */}
       {temTexto && (
-        <View style={{flex: 1}}>
+        <View style={[{flex: 1}, textoNoTopo]}>
           {typeof label === "string" ? <Text size="sm">{label}</Text> : label}
           {description != null && (typeof description === "string"
             ? <Text size="xs" tone="muted">{description}</Text> : description)}
@@ -1356,11 +1402,22 @@ export interface SegmentedControlProps extends ViewProps {
    * `disabled` no item (o AUD-1, parte 4 — 22/11/2026): só aquele segmento fica indisponível, apagado e sem escolha, e o leitor
    * de tela o ouve como indisponível — como a aba do `Tabs` e o segmento da web. O `disabled` do controle continua apagando todos.
    */
-  items: Array<{value: string; label: React.ReactNode; disabled?: boolean}>;
+  items: Array<{value: string; label: React.ReactNode; disabled?: boolean;
+    /** O desenho antes do nome (o lote 139 — o mesmo nome da web): 16, a 8 do nome; o escolhido troca para a forma cheia. */
+    icon?: AureaIcon}>;
   value?: string;
   onChange?: (v: string) => void;
   /** Nome do grupo para o leitor de tela. */
   label?: string;
+  /**
+   * A altura (o lote 139 — os nomes e a conta da web): a cápsula na altura do controle do degrau — `sm`, `md` (o padrão),
+   * `lg`, `xl` — e `2xl`, o segmento de 48 com o ícone de 20 e a letra 16.
+   */
+  size?: "sm" | "md" | "lg" | "xl" | "2xl";
+  /** A chave QUEBRA a linha quando não cabe (o lote 139 — o nome da web), em vez de rolar; o trilho ganha o canto do cartão. */
+  wrap?: boolean;
+  /** `vertical` (o lote 139 — o nome da web): em pé, cada segmento na largura toda, com o canto do cartão. */
+  orientation?: "horizontal" | "vertical";
   disabled?: boolean;
   /** Onde o controle fica quando cabe na linha: `start` (padrão), `center` ou `end` (E3). */
   justify?: AureaFilaJustify;
@@ -1391,7 +1448,8 @@ export type AureaSegmentedControlSelectedStyle = "current" | "neutral" | "contra
  * `radio` por segmento, e o estado `selected` em quem está escolhido.
  */
 export function SegmentedControl({
-  items, value, onChange, label, disabled, justify, fullWidth, selectedStyle, style, ...rest
+  items, value, onChange, label, disabled, justify, fullWidth, selectedStyle, size = "md", wrap, orientation = "horizontal",
+  style, ...rest
 }: SegmentedControlProps) {
   const t = useAureaTokens();
   const s = folha(t);
@@ -1401,9 +1459,16 @@ export function SegmentedControl({
   // S-04 (05/11/2026): o escolhido DESLIZA de um segmento ao outro (`deslize.tsx`). A pintura do indicador é a mesma do
   // segmento aceso; enquanto ele não está no lugar, o segmento se pinta sozinho, como sempre.
   const fila = useFilaQueDesliza(value);
+  const emPe = orientation === "vertical";
+  const quebra = !!wrap && !emPe;
+  // A altura do degrau (o lote 139): a cápsula na altura do controle dele; o `2xl` é o segmento de 48 com o recheio de 4
+  // em volta, a conta da web (`.segmented-2xl`).
+  const altura = size === "sm" ? t.size.controlHSm : size === "lg" ? t.size.controlHLg : size === "xl" ? t.size.controlHXl
+    : size === "2xl" ? t.size.space12 + 2 * t.size.space1 : t.size.controlHMd;
+  const grande = size === "2xl";
   const pinturaDoAceso = [s.segmentoAtivo, pele && {backgroundColor: pele.fundo,
     boxShadow: [...(pele.aro ? [aroDoEstilo(t, pele.aro)] : []), ...(pele.sombra ? t.shadowLayers.shadowSm : [])]}];
-  return (
+  const trilho = (
     // 🔴 ELE NÃO ROLAVA, E ISSO NÃO ERA ESCOLHA — ERA TRADUÇÃO QUE FALTOU.
     // O consumidor mediu em 17/09/2026: seis tipos de manutenção não cabem numa tela de 360dp, e
     // o filtro por veículo cresce sem limite. **A web já resolvia isso**, e a linha está lá:
@@ -1415,11 +1480,13 @@ export function SegmentedControl({
     // O sinal de "tem mais" e a razão de não usar borda esmaecida estão no `rolagem.tsx`.
     // ⚠ A opacidade de desabilitado fica SÓ na cápsula. Pô-la aqui também multiplicaria
     // 0,5 por 0,5 — o controle sumiria em vez de esmaecer.
-    <FilaRolante justify={justify} fill={fullWidth}>
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={label ?? campo?.label}
-        style={[s.segmentada, fullWidth && s.segmentadaCheia, inativo && s.desabilitado, style]}
+        style={[s.segmentada, {minHeight: altura}, fullWidth && s.segmentadaCheia,
+          quebra && {flexWrap: "wrap", ...canto(t.size.radiusCard)},
+          emPe && {flexDirection: "column", alignSelf: "stretch", ...canto(t.size.radiusCard)},
+          inativo && s.desabilitado, style]}
         {...marcaDoEstilo("segmentStyle", selectedStyle)}
         {...rest}>
         <IndicadorQueDesliza alvo={fila.alvo} aoFicarPronto={fila.aoFicarPronto} style={[canto(t.size.radiusControl), pinturaDoAceso]} />
@@ -1437,13 +1504,18 @@ export function SegmentedControl({
               {...estadoAcessivel({checked: ativo, disabled: !!fora})}
               accessibilityLabel={typeof it.label === "string" ? it.label : undefined}
               style={[s.segmento, fullWidth && s.segmentoCheio, ativo && !fila.pronto && pinturaDoAceso,
-                pele?.ponto && s.segmentoComPonto, it.disabled && !inativo && {opacity: t.size.opacityDisabled}]}>
+                (pele?.ponto || it.icon != null) && s.segmentoComPonto,
+                quebra && {minHeight: altura - 2 * t.size.space1},
+                emPe && {alignSelf: "stretch", paddingVertical: t.size.space2},
+                it.disabled && !inativo && {opacity: t.size.opacityDisabled}]}>
             {/* O ponto do `dot`: o lugar existe em todos os segmentos, e só o aceso o pinta. `collapsable={false}`: caixa
                 só com raio que ganha cor depois de montada sai QUADRADA no Android (react-native#52415, a regra do
                 `native-capsula-android.test.tsx`). */}
             {pele?.ponto && <View collapsable={false} style={[s.pontoDoSegmento, ativo && {backgroundColor: t.color.primary}]} />}
+            {it.icon != null && <Icon name={it.icon} size={grande ? "md" : "sm"} weight={ativo ? "fill" : "regular"}
+              color={ativo ? (pele?.letra ?? t.color.primaryForeground) : t.color.mutedForeground} />}
             {typeof it.label === "string"
-              ? <Text size="sm" weight={ativo ? 600 : 400}
+              ? <Text size={grande ? "base" : "sm"} weight={ativo ? 600 : 400}
                       // 🔴 ERA `foreground`, E ISSO QUEBRAVA A LINGUAGEM DE SELECIONADO.
                       // Achado pelo consumidor em 17/09/2026. A web pinta o escolhido com a
                       // MARCA (`aurea.css:937-938`), e o comentário de cima daquela regra diz
@@ -1470,8 +1542,9 @@ export function SegmentedControl({
           );
         })}
       </View>
-    </FilaRolante>
   );
+  // Em pé ou quebrando a linha, a chave não rola: ela cabe por desenho.
+  return quebra || emPe ? trilho : <FilaRolante justify={justify} fill={fullWidth}>{trilho}</FilaRolante>;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────

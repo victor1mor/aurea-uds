@@ -36,7 +36,9 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import React from "react";
 import { DayPicker } from "react-day-picker";
 import { Popover as BasePopover } from "@base-ui/react/popover";
-import { cx, useAureaStrings, usePortalContainer, controlesRotulaveis } from "./internal.js";
+import { cx, useAureaStrings, usePortalContainer, controlesRotulaveis, useDeslize } from "./internal.js";
+import { TimeField } from "./date-field.js";
+import { TextoQueTroca, entrarDeLado, podeAnimar, tempoDaFolha } from "./vida-client.js";
 import { peleDoEixo } from "./pure.js";
 import { Icon } from "./system.js";
 // Só TRÊS nomes são renomeados, e é de propósito. Todo o resto da pele é escrito contra ELEMENTO
@@ -47,13 +49,56 @@ import { Icon } from "./system.js";
 // Os três que sobram são os que não dão para alcançar por elemento: a raiz (é o escopo de tudo),
 // o embrulho dos meses (é o `position:relative` que a navegação usa de âncora) e o rótulo do mês
 // (um <span> solto no meio de <div>s).
-const NOMES = { months: "calendar-months", month_caption: "calendar-caption" };
+// O lote 139 acrescenta as três do INTERVALO (`range_start`, `range_middle`, `range_end`): o motor marca as pontas e o meio
+// só por classe (não há `data-*` para elas), e o desenho do intervalo precisa delas.
+const NOMES = { months: "calendar-months", month_caption: "calendar-caption",
+    range_start: "calendar-range-start", range_middle: "calendar-range-middle", range_end: "calendar-range-end" };
+const VidaDoCalendario = React.createContext(null);
+function GradeComVida(props) {
+    const vida = React.useContext(VidaDoCalendario);
+    const ref = React.useRef(null);
+    const passo = React.useRef(vida?.passo ?? 0);
+    React.useLayoutEffect(() => {
+        if (!vida || vida.passo === passo.current)
+            return;
+        passo.current = vida.passo;
+        const rtl = ref.current?.closest("[dir]")?.getAttribute("dir") === "rtl";
+        entrarDeLado(ref.current, rtl ? -vida.lado : vida.lado, 0);
+    }, [vida?.passo]);
+    useDeslize(ref, "td[data-selected]:not([data-outside]) > button", vida?.chave ?? "");
+    return _jsx("table", { ref: ref, ...props });
+}
+function NomeDoMes({ children, ...props }) {
+    return _jsx("span", { ...props, children: typeof children === "string" ? _jsx(TextoQueTroca, { children: children }) : children });
+}
+const chaveDaEscolha = (mode, sel) => mode === "single" && sel instanceof Date ? sel.toDateString() : "";
 export function Calendar({ label, className, classNames, ...props }) {
-    const grade = _jsx(DayPicker
-    // Grade cheia por padrão, como naquela referência: mês com buraco nas pontas treme ao trocar de mês.
-    , { 
+    const p = props;
+    const [vida, setVida] = React.useState({ passo: 0, lado: 0, chave: chaveDaEscolha(p.mode, p.selected) });
+    // O mês que está na tela ao montar, pela mesma ordem do motor: o `month` do app, o `defaultMonth`, o dia escolhido, hoje.
+    const mesAtual = React.useRef(p.month ?? p.defaultMonth
+        ?? (p.selected instanceof Date ? p.selected : p.selected?.from) ?? new Date());
+    const aoMudarMes = (m) => {
+        const de = mesAtual.current;
+        mesAtual.current = m;
+        const lado = de ? Math.sign((m.getFullYear() - de.getFullYear()) * 12 + m.getMonth() - de.getMonth()) : 0;
+        if (lado)
+            setVida((v) => ({ ...v, passo: v.passo + 1, lado }));
+        p.onMonthChange?.(m);
+    };
+    // A escolha controlada (o `selected` do app) e a solta (o motor guarda): as duas mudam a chave que faz deslizar.
+    const chaveControlada = chaveDaEscolha(p.mode, p.selected);
+    React.useLayoutEffect(() => { setVida((v) => v.chave === chaveControlada ? v : { ...v, chave: chaveControlada }); }, [chaveControlada]);
+    const aoEscolher = (...a) => {
+        if (p.selected === undefined)
+            setVida((v) => ({ ...v, chave: chaveDaEscolha(p.mode, a[0]) }));
+        p.onSelect?.(...a);
+    };
+    const grade = _jsx(VidaDoCalendario.Provider, { value: vida, children: _jsx(DayPicker
         // Grade cheia por padrão, como naquela referência: mês com buraco nas pontas treme ao trocar de mês.
-        showOutsideDays: true, ...props, classNames: { ...NOMES, root: cx("calendar", className), ...classNames } });
+        , { 
+            // Grade cheia por padrão, como naquela referência: mês com buraco nas pontas treme ao trocar de mês.
+            showOutsideDays: true, ...props, ...(p.mode ? { onSelect: aoEscolher } : null), onMonthChange: aoMudarMes, components: { MonthGrid: GradeComVida, CaptionLabel: NomeDoMes, ...props.components }, classNames: { ...NOMES, root: cx("calendar", className), ...classNames } }) });
     // O motor já nomeia a GRADE com o mês ("August 2026"). O que ele não sabe é para que serve
     // ESTE calendário — "de" e "até" lado a lado soariam os dois "August 2026". É o que `label`
     // resolve, e só quando é preciso: dentro de um Popover quem diz o assunto é o gatilho, e um
@@ -68,7 +113,33 @@ const dataIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2
 // servidor escrevia "12 de ago. de 2026" e o navegador "Aug 12, 2026" — medido em 13/10/2026, erro de
 // hidratação 418 no catálogo. Sem `locale`, inglês, como o motor (a regra da casa do `agents.tsx`: padrão fixo).
 const formatoPadrao = (d, locale) => d.toLocaleDateString(locale?.code ?? "en-US", { day: "numeric", month: "short", year: "numeric" });
+const horaDe = (d) => d ? `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` : undefined;
+/** O `DatePicker mode="time"`: o `TimeField`, com o valor em `Date` como no nativo. O nome do `Field` chega pelo `<label for>`. */
+function HoraDoDatePicker(props) {
+    const { value, defaultValue, onChange, locale, disabled, size, name, id, className } = props;
+    const auto = React.useId(), meuId = id ?? auto;
+    const [rotulo, setRotulo] = React.useState();
+    React.useLayoutEffect(() => {
+        const l = typeof document === "undefined" ? null : document.querySelector(`label[for="${CSS.escape(meuId)}"]`);
+        setRotulo(l?.id || undefined);
+    }, [meuId]);
+    const [interno, setInterno] = React.useState(defaultValue);
+    const base = value !== undefined ? value : interno;
+    return _jsx(TimeField, { id: meuId, locale: locale?.code, disabled: disabled, size: size, name: name, className: className, value: value !== undefined ? horaDe(value) ?? null : undefined, defaultValue: horaDe(defaultValue) ?? null, "aria-label": props["aria-label"], "aria-labelledby": props["aria-labelledby"] ?? rotulo, "aria-describedby": props["aria-describedby"], "aria-invalid": props["aria-invalid"], onChange: h => {
+            if (!h)
+                return;
+            const [hh, mm] = h.split(":").map(Number);
+            const d = new Date(base ?? new Date());
+            d.setHours(hh, mm, 0, 0);
+            if (value === undefined)
+                setInterno(d);
+            onChange?.(d);
+        } });
+}
 export function DatePicker(props) {
+    return props.mode === "time" ? _jsx(HoraDoDatePicker, { ...props }) : _jsx(DataDoDatePicker, { ...props });
+}
+function DataDoDatePicker(props) {
     const { minimumDate, maximumDate, disabled, size, locale, format, placeholder, icon = "calendar", name, id, className, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, "aria-describedby": ariaDescribedby, "aria-invalid": ariaInvalid } = props;
     const s = useAureaStrings();
     const portal = usePortalContainer();
@@ -79,6 +150,22 @@ export function DatePicker(props) {
     const [interno, setInterno] = React.useState(props.defaultValue);
     const valor = props.value !== undefined ? props.value : interno;
     const formatar = format ?? ((d) => formatoPadrao(d, locale));
+    // FECHA UM INSTANTE DEPOIS DE ESCOLHER (o lote 139): o tempo base da folha, para a escolha que desliza assentar à vista
+    // antes de a janela sair. Com menos movimento (ou sem a folha), fecha na hora, como antes.
+    const fechar = React.useRef(null);
+    React.useEffect(() => () => { if (fechar.current)
+        clearTimeout(fechar.current); }, []);
+    const fecharDepois = () => {
+        const el = gatilho.current;
+        const tempo = podeAnimar(el) ? tempoDaFolha(el, "base", "standard") : null;
+        if (!tempo) {
+            setAberta(false);
+            return;
+        }
+        if (fechar.current)
+            clearTimeout(fechar.current);
+        fechar.current = setTimeout(() => { fechar.current = null; setAberta(false); }, tempo.duration);
+    };
     let texto;
     let campo;
     if (props.range) {
@@ -116,7 +203,7 @@ export function DatePicker(props) {
                     setInterno(r);
                 props.onChange?.(r);
                 if (cliques.current >= 2)
-                    setAberta(false);
+                    fecharDepois();
             } })
         : _jsx(Calendar, { ...comum, mode: "single", selected: valor, onSelect: (d) => {
                 if (!d)
@@ -124,7 +211,7 @@ export function DatePicker(props) {
                 if (props.value === undefined)
                     setInterno(d);
                 props.onChange?.(d);
-                setAberta(false);
+                fecharDepois();
             } });
     // O foco PRESO na janela (0.65.0): o Tab dá a volta dentro do calendário, e a janela não fecha sozinha — como a
     // janela de cor (`ColorPicker`) e a referência. Medido em 14/10/2026: sem isso, 6 Tabs fechavam a janela e levavam o
@@ -136,7 +223,7 @@ export function DatePicker(props) {
                 setIdDoRotulo(gatilho.current?.labels?.[0]?.id || undefined);
             }
             setAberta(o);
-        }, children: [_jsxs(BasePopover.Trigger, { ref: gatilho, disabled: disabled, id: id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, "aria-describedby": ariaDescribedby, "aria-invalid": ariaInvalid === true || ariaInvalid === "true" ? true : undefined, className: cx("select", "select-trigger", "date-picker-trigger", peleDoEixo("select", size), className), children: [_jsx("span", { className: "select-value", "data-placeholder": vazio ? "" : undefined, lang: vazio ? undefined : locale?.code, children: texto ?? placeholder ?? (props.range ? s.dateRangePlaceholder : s.datePlaceholder) }), icon !== false && _jsx(Icon, { name: icon })] }), name && _jsx("input", { type: "hidden", name: name, value: campo ?? "" }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: "bottom", align: "start", sideOffset: 6, children: _jsxs(BasePopover.Popup, { className: "popover date-picker-popover", "aria-labelledby": ariaLabelledby ?? idDoRotulo, "aria-label": (ariaLabelledby ?? idDoRotulo) ? undefined
+        }, children: [_jsxs(BasePopover.Trigger, { ref: gatilho, disabled: disabled, id: id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, "aria-describedby": ariaDescribedby, "aria-invalid": ariaInvalid === true || ariaInvalid === "true" ? true : undefined, className: cx("select", "select-trigger", "date-picker-trigger", peleDoEixo("select", size), className), children: [_jsx("span", { className: "select-value", "data-placeholder": vazio ? "" : undefined, lang: vazio ? undefined : locale?.code, children: texto !== undefined ? _jsx(TextoQueTroca, { children: texto }) : placeholder ?? (props.range ? s.dateRangePlaceholder : s.datePlaceholder) }), icon !== false && _jsx(Icon, { name: icon })] }), name && _jsx("input", { type: "hidden", name: name, value: campo ?? "" }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: "bottom", align: "start", sideOffset: 6, children: _jsxs(BasePopover.Popup, { className: "popover date-picker-popover", "aria-labelledby": ariaLabelledby ?? idDoRotulo, "aria-label": (ariaLabelledby ?? idDoRotulo) ? undefined
                             : ariaLabel ?? (props.range ? s.dateRangePlaceholder : s.datePlaceholder), children: [calendario, _jsx(BasePopover.Close, { className: "sr-only", tabIndex: -1, children: s.close })] }) }) })] });
 }
 // O `Field` nomeia o gatilho com `<label for>`: o `id` que ele injeta vai para o botão (ver `internal.tsx`).

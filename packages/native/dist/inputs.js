@@ -45,7 +45,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 import * as React from "react";
 import { Animated, Easing, KeyboardAvoidingView as KeyboardAvoidingViewRN, Modal, Platform, Pressable, ScrollView, TextInput, View, } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro } from "./estilos.js";
+import { canto, cantosDeCima, comOpacidade, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro } from "./estilos.js";
 import { useNaSuperficie } from "./superficie.js";
 import { useMaisContraste } from "./contraste.js";
 import { marcaHC, useRegraDoAltoContraste } from "./altocontraste.js";
@@ -53,7 +53,7 @@ import { FilaRolante } from "./rolagem.js";
 import { IconButton } from "./actions.js";
 import { Icon } from "./icon.js";
 import { useReduceMotion, driverNativo } from "./movimento.js";
-import { useAlturaQueAbre } from "./vida.js";
+import { useAlturaQueAbre, useMarcaQueEntra } from "./vida.js";
 import { IndicadorQueDesliza, useFilaQueDesliza } from "./deslize.js";
 import { RecuoDaFolha } from "./screen.js";
 import { Text } from "./text.js";
@@ -512,7 +512,7 @@ export function PasswordField({ defaultVisible = false, visible, onVisibleChange
 }
 // O `hitSlop` padrão da caixa e do rádio do nativo da referência: 6, a soma de dois tokens (4 + 2).
 const FOLGA_DO_TOQUE = (t) => t.size.space1 + t.size.space05;
-function ControleMarcado({ papel, label, description, checked, onChange, disabled, size, style, testID, accessibilityLabel, align = "center", }) {
+function ControleMarcado({ papel, label, description, checked, onChange, disabled, size, style, testID, accessibilityLabel, align = "start", variant, tone, }) {
     const t = useAureaTokens();
     useRegraDoAltoContraste();
     const maisContraste = useMaisContraste();
@@ -529,11 +529,27 @@ function ControleMarcado({ papel, label, description, checked, onChange, disable
     // A marca é METADE da altura do controle — `aurea.css:871`, e é o que faz ela crescer junto
     // com a densidade sem token próprio. 0.32.0: da altura de TOQUE, então o `md` dá os 24 da caixa
     // da referência (era 18).
-    const lado = alturaDoTamanho(t, tam) / 2;
+    // A CÁPSULA (o lote 139, o mesmo desenho da web): a altura 44 (ou 36 com `size` sm/md), a caixa 24 (ou 20) e o recheio
+    // e o vão da conta (altura − caixa) / 2.
+    const capsula = papel === "checkbox" && variant === "pill";
+    const alturaDaCapsula = size === "sm" || size === "md" ? t.size.controlHMd : t.size.targetMin;
+    const lado = capsula ? (size === "sm" || size === "md" ? t.size.space5 : t.size.space6) : alturaDoTamanho(t, tam) / 2;
+    const vaoDaCapsula = (alturaDaCapsula - lado) / 2;
+    const feito = capsula && tone === "success" && !!checked;
+    const verde = t.color.success400 ?? t.color.success;
     // `start`: o meio da marca no meio da PRIMEIRA linha do rótulo. A linha é a do `Text size="sm"`
     // do rótulo (entrelinha normal), então a conta sai dos mesmos tokens que desenham o texto.
     const linha = t.size.textBase * t.size.leadingNormal;
-    const noTopo = align === "start" ? { marginTop: Math.max(0, (linha - lado) / 2) } : null;
+    // A cápsula tem o meio dela (a linha é uma só): o `start` não vale nela. Quando a marca é mais alta que a linha (o `lg`),
+    // quem desce é o TEXTO — o meio da primeira linha no meio da marca, como o `margin-top` negativo da web, sem sair da caixa.
+    const noAlto = align === "start" && !capsula;
+    const noTopo = noAlto ? { marginTop: Math.max(0, (linha - lado) / 2) } : null;
+    const textoNoTopo = noAlto && lado > linha ? { marginTop: (lado - linha) / 2 } : null;
+    // O lote 139 (o 1.0-G, ADR-0096): ao marcar, o ponto do rádio entra com a mola firme, e o visto da caixa se DESENHA da
+    // esquerda para a direita (o recorte que abre) e cresce de 0,6 — o mesmo da web. Desmarcar some de uma vez. O recorte é
+    // largura, que o motor do aparelho não move: a caixa anda pelo relógio da tela; o rádio, pelo motor.
+    const entra = useMarcaQueEntra(!!checked, { nativo: papel === "radio" });
+    const dentro = lado - 2 * t.size.borderWidth;
     return (_jsxs(Pressable, { testID: testID, onPress: inativo ? undefined : () => onChange?.(!checked), disabled: inativo, accessibilityRole: papel, ...estadoAcessivel({ checked: !!checked, disabled: !!inativo }), 
         // ⚠ O `accessibilityLabel` de fora vence o `label` escrito, e existe para o caso em que o
         // nome JÁ está na tela ao lado — uma linha de `NavList`, por exemplo. Sem ele, ou o nome
@@ -544,7 +560,11 @@ function ControleMarcado({ papel, label, description, checked, onChange, disable
         // o mesmo toque a mais invisível que ela usa (6 em volta)"*. Substitui a linha com altura de 44, do mesmo dia, que
         // afastava a lista. O desenho e a medida da linha não mudam. ⚠ O leitor de tela do Android não enxerga essa folga
         // (ver "O ALVO DE TOQUE", no `actions.tsx`); a referência aceita isso, e a Aurea segue a referência aqui.
-        hitSlop: FOLGA_DO_TOQUE(t), style: [s.linhaDeControle, align === "start" && s.linhaNoTopo, inativo && s.desabilitado, style], children: [_jsx(View, { ...marcaHC(papel === "checkbox" ? "caixa" : checked ? "ligada" : "desligada"), style: [
+        hitSlop: capsula ? undefined : FOLGA_DO_TOQUE(t), style: [s.linhaDeControle, noAlto && s.linhaNoTopo,
+            capsula && { alignItems: "center", gap: vaoDaCapsula, minHeight: alturaDaCapsula, paddingLeft: vaoDaCapsula,
+                paddingRight: size === "sm" || size === "md" ? t.size.space3 : t.size.space4, ...canto(t.size.radiusFull),
+                backgroundColor: feito ? comOpacidade(verde, 0.18) : preenchimento(t, 2) },
+            inativo && s.desabilitado, style], children: [_jsx(View, { ...marcaHC(papel === "checkbox" ? "caixa" : checked ? "ligada" : "desligada"), style: [
                     s.marcaBase, noTopo,
                     // 0.66.0: o canto da caixa é o `radiusSm` (8) — o da caixa do CELULAR da referência (24 com `radius-lg`, 8). Era
                     // o `radiusXs` (6) desde a 0.32.0, copiado da web: lá a caixa tem 16, e o mesmo 6 numa caixa de 24 a deixava
@@ -552,19 +572,25 @@ function ControleMarcado({ papel, label, description, checked, onChange, disable
                     // referência").
                     { width: lado, height: lado,
                         ...canto(papel === "radio" ? t.size.radiusFull : t.size.radiusSm) },
-                    checked && { backgroundColor: t.color.controlSelected, borderColor: "transparent" },
+                    checked && { backgroundColor: feito ? verde : t.color.controlSelected, borderColor: "transparent" },
                     erro && (checked && papel === "checkbox"
                         ? { backgroundColor: t.color.destructive, borderColor: "transparent" } : contornoDeErro(t)),
                 ], children: checked && (papel === "radio"
                     // O ponto do rádio é branco, sobre a marca já pintada (decisão do Victor, 17/10/2026).
                     // 0.32.0: 10, o ponto da referência e o do `RadioGroup` (`space2 + space05`); era 8.
-                    ? _jsx(View, { ...marcaHC("miolo"), style: { width: t.size.space2 + t.size.space05, height: t.size.space2 + t.size.space05,
-                            ...canto(t.size.radiusFull), backgroundColor: marcaDoControle(t, t.color.controlSelectedDot, maisContraste) } })
+                    ? _jsx(Animated.View, { ...marcaHC("miolo"), style: { width: t.size.space2 + t.size.space05, height: t.size.space2 + t.size.space05,
+                            ...canto(t.size.radiusFull), backgroundColor: marcaDoControle(t, t.color.controlSelectedDot, maisContraste),
+                            transform: [{ scale: entra }] } })
                     // O visto. Era desenhado com DUAS BORDAS de um retângulo girado; sem linha (16/10/2026), ele é
                     // um glifo, o mesmo da web (a máscara do `.checkbox` no `aurea.css`), sobre o `react-native-svg`
                     // que o pacote já usa — sem depender do registro de ícones do app.
-                    : _jsx(Svg, { width: "100%", height: "100%", viewBox: "0 0 16 16", children: _jsx(Path, { d: "M3.5 8.5l3 3 6-7", fill: "none", stroke: erro ? t.color.destructiveForeground : marcaDoControle(t, t.color.controlSelectedForeground, maisContraste), strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" }) })) }), temTexto && (_jsxs(View, { style: { flex: 1 }, children: [typeof label === "string" ? _jsx(Text, { size: "sm", children: label }) : label, description != null && (typeof description === "string"
-                        ? _jsx(Text, { size: "xs", tone: "muted", children: description }) : description)] }))] }));
+                    : _jsx(Animated.View, { style: { alignSelf: "flex-start", width: entra.interpolate({ inputRange: [0, 1], outputRange: [0, dentro] }),
+                            height: dentro, overflow: "hidden" }, children: _jsx(Animated.View, { style: { width: dentro, height: dentro,
+                                transform: [{ scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }, children: _jsx(Svg, { width: "100%", height: "100%", viewBox: "0 0 16 16", children: _jsx(Path, { d: "M3.5 8.5l3 3 6-7", fill: "none", stroke: erro ? t.color.destructiveForeground : feito ? t.color.background : marcaDoControle(t, t.color.controlSelectedForeground, maisContraste), strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" }) }) }) })) }), temTexto && (capsula
+                ? (typeof label === "string"
+                    ? _jsx(Text, { size: "sm", weight: 600, numberOfLines: 1, style: feito ? { color: verde } : undefined, children: label }) : label)
+                : _jsxs(View, { style: [{ flex: 1 }, textoNoTopo], children: [typeof label === "string" ? _jsx(Text, { size: "sm", children: label }) : label, description != null && (typeof description === "string"
+                            ? _jsx(Text, { size: "xs", tone: "muted", children: description }) : description)] }))] }));
 }
 /** A caixa que marca. `accessibilityRole="checkbox"` + `state.checked`. */
 export function Checkbox(p) { return _jsx(ControleMarcado, { ...p, papel: "checkbox" }); }
@@ -594,8 +620,12 @@ function ItemDoGrupoDeRadio({ value, label, description, disabled, invalid, indi
     const erro = invalid ?? grupo?.invalid;
     const marca = t.size.space6;
     const ponto = t.size.space2 + t.size.space05;
-    const noInicio = (indicatorPlacement ?? grupo?.indicatorPlacement ?? "end") === "start";
+    const lado = indicatorPlacement ?? grupo?.indicatorPlacement ?? "end";
+    const noInicio = lado === "start";
     const cartao = grupo?.variant === "card";
+    const semMarca = cartao && lado === "none";
+    // O lote 139: o ponto entra com a mola firme, como o do `Radio` solto.
+    const entra = useMarcaQueEntra(escolhido);
     const texto = (label != null || description != null || children != null) && (_jsxs(View, { style: { flex: 1, minWidth: 0 }, children: [typeof label === "string"
                 ? _jsx(Text, { size: "base", weight: 500, children: label }) : label, description != null && (typeof description === "string"
                 ? _jsx(Text, { size: "xs", tone: "muted", children: description }) : description), children != null && _jsx(View, { style: { marginTop: t.size.space3 }, children: children })] }, "texto"));
@@ -604,8 +634,9 @@ function ItemDoGrupoDeRadio({ value, label, description, disabled, invalid, indi
             { width: marca, height: marca, ...canto(t.size.radiusFull) },
             escolhido && { backgroundColor: t.color.controlSelected, borderColor: "transparent" },
             erro && contornoDeErro(t),
-        ], children: escolhido && _jsx(View, { ...marcaHC("miolo"), style: { width: ponto, height: ponto, ...canto(t.size.radiusFull),
-                backgroundColor: marcaDoControle(t, t.color.controlSelectedDot, maisContraste) } }) }, "marca"));
+        ], children: escolhido && _jsx(Animated.View, { ...marcaHC("miolo"), style: { width: ponto, height: ponto, ...canto(t.size.radiusFull),
+                backgroundColor: marcaDoControle(t, t.color.controlSelectedDot, maisContraste),
+                transform: [{ scale: entra }] } }) }, "marca"));
     // O ícone é decorativo: o rótulo já diz o que a opção é, e o `Icon` sem `label` sai da árvore
     // de acessibilidade. ADR-0094: no erro, o nome e o ícone da OPÇÃO ficam na cor do texto (como na web); quem fica
     // vermelho é o contorno da marca e o rótulo do campo.
@@ -621,7 +652,7 @@ function ItemDoGrupoDeRadio({ value, label, description, disabled, invalid, indi
             cartao && escolhido && s.itemCartaoEscolhido,
             cartao && erro && contornoDeErro(t),
             inativo && s.desabilitado, style,
-        ], ...marcaDoEstilo("aureaInvalid", erro ? "true" : undefined), ...rest, children: noInicio ? [marcaDesenhada, glifo, texto] : [glifo, texto, marcaDesenhada] }));
+        ], ...marcaDoEstilo("aureaInvalid", erro ? "true" : undefined), ...rest, children: semMarca ? [glifo, texto] : noInicio ? [marcaDesenhada, glifo, texto] : [glifo, texto, marcaDesenhada] }));
 }
 /**
  * Um conjunto de opções em que só uma fica escolhida — o `RadioGroup` da referência.
@@ -648,7 +679,7 @@ export const RadioGroup = Object.assign(RaizDoGrupoDeRadio, { Item: ItemDoGrupoD
  * ⚠ **E ele respeita "menos movimento"**: com a preferência ligada, o polegar salta em vez de
  * deslizar. O estado continua o mesmo — o que some é a animação, não a informação.
  */
-export function Switch({ label, description, checked, onChange, onCheckedChange, disabled, size, style, testID, accessibilityLabel, align = "center", }) {
+export function Switch({ label, description, checked, onChange, onCheckedChange, disabled, size, style, testID, accessibilityLabel, align = "start", }) {
     const t = useAureaTokens();
     useRegraDoAltoContraste();
     const maisContraste = useMaisContraste();
@@ -672,7 +703,9 @@ export function Switch({ label, description, checked, onChange, onCheckedChange,
     // O `align` (bloco 1, 24/10/2026): o tipo vem do `ControleProps` e o `Switch` não lia — com `start`, o trilho ficava no
     // meio do bloco do rótulo longo. A mesma conta do `ControleMarcado`: o meio do trilho no meio da PRIMEIRA linha.
     const linha = t.size.textBase * t.size.leadingNormal;
+    // O padrão é o `start` desde o lote 139 (*"No alto, nos dois"*, 03/12/2026): com o trilho mais alto que a linha, desce o texto.
     const noTopo = align === "start" ? { marginTop: Math.max(0, (linha - alturaDoTrilho) / 2) } : null;
+    const textoNoTopo = align === "start" && alturaDoTrilho > linha ? { marginTop: (alturaDoTrilho - linha) / 2 } : null;
     const pos = React.useRef(new Animated.Value(checked ? 1 : 0)).current;
     React.useEffect(() => {
         const destino = checked ? 1 : 0;
@@ -682,13 +715,13 @@ export function Switch({ label, description, checked, onChange, onCheckedChange,
         }
         if (reduzir === null)
             return;
-        // O lote 121: o tempo e a curva dos tokens, os mesmos da bolinha da web (`.switch-track:after`, `--duration-base` e
-        // `--ease-standard`). Era `duration: 160` escrito à mão, com a curva padrão do `Animated`.
-        const a = Animated.timing(pos, { toValue: destino, duration: t.size.durationBase,
-            easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo() });
+        // O lote 139 (o 1.0-G, ADR-0096): a bolinha viaja com a MOLA FIRME, a mesma da web (`.switch-track:after`,
+        // `--spring-firm`) — sai rápido, passa de leve e assenta. Era o tempo e a curva comuns (o lote 121, `durationBase` e
+        // `easeStandard`), e antes `duration: 160` escrito à mão. A chave apertada continua como é (22/11/2026).
+        const a = Animated.spring(pos, { toValue: destino, ...t.spring.springFirm, useNativeDriver: driverNativo() });
         a.start();
         return () => a.stop();
-    }, [checked, pos, reduzir, t.size.durationBase, t.easing.easeStandard]);
+    }, [checked, pos, reduzir, t.spring.springFirm]);
     return (_jsxs(Pressable, { testID: testID, onPress: inativo ? undefined : () => { onCheckedChange?.(!checked); onChange?.(!checked); }, disabled: inativo, accessibilityRole: "switch", ...estadoAcessivel({ checked: !!checked, disabled: !!inativo }), 
         // O `accessibilityLabel` de fora vence o `label` escrito — ver a prop, em `ControleProps`.
         accessibilityLabel: accessibilityLabel ?? (typeof label === "string" ? label : campo?.label), 
@@ -721,7 +754,7 @@ export function Switch({ label, description, checked, onChange, onCheckedChange,
                         { width: larguraDoPolegar, height: alturaDoPolegar,
                             backgroundColor: checked ? marcaDoControle(t, t.color.controlThumb, maisContraste) : t.color.mutedForeground,
                             transform: [{ translateX: pos.interpolate({ inputRange: [0, 1], outputRange: [0, curso] }) }] },
-                    ] }) }), temTexto && (_jsxs(View, { style: { flex: 1 }, children: [typeof label === "string" ? _jsx(Text, { size: "sm", children: label }) : label, description != null && (typeof description === "string"
+                    ] }) }), temTexto && (_jsxs(View, { style: [{ flex: 1 }, textoNoTopo], children: [typeof label === "string" ? _jsx(Text, { size: "sm", children: label }) : label, description != null && (typeof description === "string"
                         ? _jsx(Text, { size: "xs", tone: "muted", children: description }) : description)] }))] }));
 }
 /**
@@ -732,7 +765,7 @@ export function Switch({ label, description, checked, onChange, onCheckedChange,
  * há teclado aqui**, então o que resta é o que já se faz à mão: papel de grupo de rádio, um
  * `radio` por segmento, e o estado `selected` em quem está escolhido.
  */
-export function SegmentedControl({ items, value, onChange, label, disabled, justify, fullWidth, selectedStyle, style, ...rest }) {
+export function SegmentedControl({ items, value, onChange, label, disabled, justify, fullWidth, selectedStyle, size = "md", wrap, orientation = "horizontal", style, ...rest }) {
     const t = useAureaTokens();
     const s = folha(t);
     const pele = peleDoSegmento(t, selectedStyle);
@@ -741,36 +774,51 @@ export function SegmentedControl({ items, value, onChange, label, disabled, just
     // S-04 (05/11/2026): o escolhido DESLIZA de um segmento ao outro (`deslize.tsx`). A pintura do indicador é a mesma do
     // segmento aceso; enquanto ele não está no lugar, o segmento se pinta sozinho, como sempre.
     const fila = useFilaQueDesliza(value);
+    const emPe = orientation === "vertical";
+    const quebra = !!wrap && !emPe;
+    // A altura do degrau (o lote 139): a cápsula na altura do controle dele; o `2xl` é o segmento de 48 com o recheio de 4
+    // em volta, a conta da web (`.segmented-2xl`).
+    const altura = size === "sm" ? t.size.controlHSm : size === "lg" ? t.size.controlHLg : size === "xl" ? t.size.controlHXl
+        : size === "2xl" ? t.size.space12 + 2 * t.size.space1 : t.size.controlHMd;
+    const grande = size === "2xl";
     const pinturaDoAceso = [s.segmentoAtivo, pele && { backgroundColor: pele.fundo,
             boxShadow: [...(pele.aro ? [aroDoEstilo(t, pele.aro)] : []), ...(pele.sombra ? t.shadowLayers.shadowSm : [])] }];
-    return (_jsx(FilaRolante, { justify: justify, fill: fullWidth, children: _jsxs(View, { accessibilityRole: "radiogroup", accessibilityLabel: label ?? campo?.label, style: [s.segmentada, fullWidth && s.segmentadaCheia, inativo && s.desabilitado, style], ...marcaDoEstilo("segmentStyle", selectedStyle), ...rest, children: [_jsx(IndicadorQueDesliza, { alvo: fila.alvo, aoFicarPronto: fila.aoFicarPronto, style: [canto(t.size.radiusControl), pinturaDoAceso] }), items.map((it) => {
-                    const ativo = it.value === value;
-                    // Indisponível sozinho (o item) ou com o grupo (o controle). Com o controle, o apagado já vem da fila inteira.
-                    const fora = inativo || it.disabled;
-                    return (_jsxs(Pressable, { onLayout: fila.medir(it.value), onPress: fora ? undefined : () => onChange?.(it.value), disabled: fora, accessibilityRole: "radio", ...estadoAcessivel({ checked: ativo, disabled: !!fora }), accessibilityLabel: typeof it.label === "string" ? it.label : undefined, style: [s.segmento, fullWidth && s.segmentoCheio, ativo && !fila.pronto && pinturaDoAceso,
-                            pele?.ponto && s.segmentoComPonto, it.disabled && !inativo && { opacity: t.size.opacityDisabled }], children: [pele?.ponto && _jsx(View, { collapsable: false, style: [s.pontoDoSegmento, ativo && { backgroundColor: t.color.primary }] }), typeof it.label === "string"
-                                ? _jsx(Text, { size: "sm", weight: ativo ? 600 : 400, 
-                                    // 🔴 ERA `foreground`, E ISSO QUEBRAVA A LINGUAGEM DE SELECIONADO.
-                                    // Achado pelo consumidor em 17/09/2026. A web pinta o escolhido com a
-                                    // MARCA (`aurea.css:937-938`), e o comentário de cima daquela regra diz
-                                    // que nav ativo, aba ativa, item de lista e botão ligado mostram o mesmo
-                                    // sinal — ordem do Victor, 24/07. O `SegmentedControl` daqui discordava
-                                    // da web **e do `BottomNav` deste mesmo pacote**, que já usa este token.
-                                    //
-                                    // ⚠ **`primaryEmphasis` e NÃO `primary`, e a razão está no CSS:** *"sem
-                                    // fundo, a marca vira TEXTO, e o amarelo puro"* não se lê no claro
-                                    // (`aurea.css:358`). É a mesma lição que a `0.8.3` pagou no `Button`.
-                                    // No escuro os dois valem o mesmo amarelo; no claro este aprofunda.
-                                    //
-                                    // ~~⚠ Uma divergência declarada: o token, e não a mistura da web.~~ → A COR
-                                    // DA WEB (bloco 1, 23/10/2026): desde a ADR-0076 o token é o AZUL no claro,
-                                    // e o Victor viu a aba "Mês" azul no app (*"pq ficou azul se na web não é
-                                    // azul?"*). ~~A aba escolhida é a mistura da web, `corDoEscolhido`.~~ → Desde
-                                    // 24/10/2026 a cápsula escolhida é o amarelo do botão (ver `segmentoAtivo`), e
-                                    // o nome vai na tinta do botão.
-                                    style: { color: ativo ? (pele?.letra ?? t.color.primaryForeground) : t.color.mutedForeground }, children: it.label })
-                                : it.label] }, it.value));
-                })] }) }));
+    const trilho = (_jsxs(View, { accessibilityRole: "radiogroup", accessibilityLabel: label ?? campo?.label, style: [s.segmentada, { minHeight: altura }, fullWidth && s.segmentadaCheia,
+            quebra && { flexWrap: "wrap", ...canto(t.size.radiusCard) },
+            emPe && { flexDirection: "column", alignSelf: "stretch", ...canto(t.size.radiusCard) },
+            inativo && s.desabilitado, style], ...marcaDoEstilo("segmentStyle", selectedStyle), ...rest, children: [_jsx(IndicadorQueDesliza, { alvo: fila.alvo, aoFicarPronto: fila.aoFicarPronto, style: [canto(t.size.radiusControl), pinturaDoAceso] }), items.map((it) => {
+                const ativo = it.value === value;
+                // Indisponível sozinho (o item) ou com o grupo (o controle). Com o controle, o apagado já vem da fila inteira.
+                const fora = inativo || it.disabled;
+                return (_jsxs(Pressable, { onLayout: fila.medir(it.value), onPress: fora ? undefined : () => onChange?.(it.value), disabled: fora, accessibilityRole: "radio", ...estadoAcessivel({ checked: ativo, disabled: !!fora }), accessibilityLabel: typeof it.label === "string" ? it.label : undefined, style: [s.segmento, fullWidth && s.segmentoCheio, ativo && !fila.pronto && pinturaDoAceso,
+                        (pele?.ponto || it.icon != null) && s.segmentoComPonto,
+                        quebra && { minHeight: altura - 2 * t.size.space1 },
+                        emPe && { alignSelf: "stretch", paddingVertical: t.size.space2 },
+                        it.disabled && !inativo && { opacity: t.size.opacityDisabled }], children: [pele?.ponto && _jsx(View, { collapsable: false, style: [s.pontoDoSegmento, ativo && { backgroundColor: t.color.primary }] }), it.icon != null && _jsx(Icon, { name: it.icon, size: grande ? "md" : "sm", weight: ativo ? "fill" : "regular", color: ativo ? (pele?.letra ?? t.color.primaryForeground) : t.color.mutedForeground }), typeof it.label === "string"
+                            ? _jsx(Text, { size: grande ? "base" : "sm", weight: ativo ? 600 : 400, 
+                                // 🔴 ERA `foreground`, E ISSO QUEBRAVA A LINGUAGEM DE SELECIONADO.
+                                // Achado pelo consumidor em 17/09/2026. A web pinta o escolhido com a
+                                // MARCA (`aurea.css:937-938`), e o comentário de cima daquela regra diz
+                                // que nav ativo, aba ativa, item de lista e botão ligado mostram o mesmo
+                                // sinal — ordem do Victor, 24/07. O `SegmentedControl` daqui discordava
+                                // da web **e do `BottomNav` deste mesmo pacote**, que já usa este token.
+                                //
+                                // ⚠ **`primaryEmphasis` e NÃO `primary`, e a razão está no CSS:** *"sem
+                                // fundo, a marca vira TEXTO, e o amarelo puro"* não se lê no claro
+                                // (`aurea.css:358`). É a mesma lição que a `0.8.3` pagou no `Button`.
+                                // No escuro os dois valem o mesmo amarelo; no claro este aprofunda.
+                                //
+                                // ~~⚠ Uma divergência declarada: o token, e não a mistura da web.~~ → A COR
+                                // DA WEB (bloco 1, 23/10/2026): desde a ADR-0076 o token é o AZUL no claro,
+                                // e o Victor viu a aba "Mês" azul no app (*"pq ficou azul se na web não é
+                                // azul?"*). ~~A aba escolhida é a mistura da web, `corDoEscolhido`.~~ → Desde
+                                // 24/10/2026 a cápsula escolhida é o amarelo do botão (ver `segmentoAtivo`), e
+                                // o nome vai na tinta do botão.
+                                style: { color: ativo ? (pele?.letra ?? t.color.primaryForeground) : t.color.mutedForeground }, children: it.label })
+                            : it.label] }, it.value));
+            })] }));
+    // Em pé ou quebrando a linha, a chave não rola: ela cabe por desenho.
+    return quebra || emPe ? trilho : _jsx(FilaRolante, { justify: justify, fill: fullWidth, children: trilho });
 }
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // Select — o "motor novo sobre `Modal`" que a §5.2.4 previu

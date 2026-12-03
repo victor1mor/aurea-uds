@@ -6,6 +6,7 @@ import React, {type ReactNode} from "react";
 import {cx, useAureaStrings, controlesQueRecebemOErro} from "./internal.js";
 import {Icon} from "./system.js";
 import {Button, IconButton} from "./actions.js";
+import {abrirAltura, fecharAltura} from "./vida-client.js";
 
 // FileInput / DropZone (Fase 4 + upload real na Fase 5).
 // A zona é um <label> envolvendo o <input type="file"> nativo, então clique,
@@ -98,7 +99,7 @@ export function formatSize(bytes:number):string{
   while(n>=1024&&i<units.length-1){n/=1024;i++}
   return `${n<10?n.toFixed(1):Math.round(n)} ${units[i]}`;
 }
-export function FileInput({accept,maxSize,multiple,onFilesChange,upload,label,hint,id,className,initialQueue,onQueueChange,preview,checksum,disabled,"aria-invalid":invalido,"aria-labelledby":rotuladoPor,"aria-describedby":descritoPor}:{accept?:string;maxSize?:number;multiple?:boolean;onFilesChange?:(files:File[])=>void;upload?:UploadFn;label?:ReactNode;hint?:ReactNode;id?:string;className?:string;initialQueue?:FileQueueItem[];onQueueChange?:(queue:FileQueueItem[])=>void;preview?:boolean;checksum?:boolean;
+export function FileInput({accept,maxSize,max,value,onChange,multiple,onFilesChange,upload,label,hint,id,className,initialQueue,onQueueChange,preview,checksum,disabled,"aria-invalid":invalido,"aria-labelledby":rotuladoPor,"aria-describedby":descritoPor}:{accept?:string;maxSize?:number;multiple?:boolean;onFilesChange?:(files:File[])=>void;upload?:UploadFn;label?:ReactNode;hint?:ReactNode;id?:string;className?:string;initialQueue?:FileQueueItem[];onQueueChange?:(queue:FileQueueItem[])=>void;preview?:boolean;checksum?:boolean;
   /** O inválido (0.67.0): a área de soltar fica vermelha como os outros campos e o leitor de tela ouve "inválido". Dentro
    *  de um `Field` com `error`, chega sozinho. Arquivo recusado continua deixando a área vermelha, com ou sem ele. */
   "aria-invalid"?:boolean|"true"|"false";
@@ -108,6 +109,14 @@ export function FileInput({accept,maxSize,multiple,onFilesChange,upload,label,hi
    *  prometia): a área de soltar fica meio apagada (`--opacity-disabled`), não abre a janela de escolher e não aceita
    *  arquivo solto nela. O campo de arquivo leva o `disabled` do HTML, e o leitor de tela ouve "indisponível". */
   disabled?:boolean;
+  /** QUANTOS cabem (o lote 139 — o nome do nativo e do `PhotoInput`). No limite, a área de soltar SOME, como o gatilho do
+   *  nativo; os arquivos a mais de uma escolha ficam de fora. Sem ele, sem limite. */
+  max?:number;
+  /** CONTROLADO (o lote 139 — os nomes do nativo): os arquivos que a lista mostra. O que o app tirar daqui sai da lista;
+   *  o que ele puser entra (sem enviar: o envio é o de quem escolheu pela área). Sem ele, a lista é da peça. */
+  value?:readonly File[];
+  /** O aviso de mudança com os arquivos da lista — o mesmo do `onFilesChange`, com o nome do nativo. Os dois rodam. */
+  onChange?:(files:File[])=>void;
 }){
   const s=useAureaStrings();
   const autoId=React.useId();
@@ -167,8 +176,21 @@ export function FileInput({accept,maxSize,multiple,onFilesChange,upload,label,hi
   const emit=(next:FileEntry[])=>{
     const idsNovos=new Set(next.map(e=>e.id));
     for(const e of filesRef.current)if(e.preview&&!idsNovos.has(e.id)){URL.revokeObjectURL(e.preview);previas.current.delete(e.preview)}
-    filesRef.current=next;setFiles(next);onFilesChange?.(next.flatMap(f=>f.file?[f.file]:[]));onQueueChange?.(paraFila(next));
+    const arquivos=next.flatMap(f=>f.file?[f.file]:[]);
+    filesRef.current=next;setFiles(next);onFilesChange?.(arquivos);onChange?.(arquivos);onQueueChange?.(paraFila(next));
   };
+  // CONTROLADO (o lote 139): depois de cada mudança, a lista segue o `value` do app — sai o arquivo que ele não tem, entra
+  // o que ele pôs. A escolha pela área já passou pelo `onChange`; se o app não a guardar, ela sai aqui.
+  React.useEffect(()=>{
+    if(value===undefined)return;
+    const atuais=filesRef.current,quer=new Set(value);
+    const ficam=atuais.filter(e=>e.file&&quer.has(e.file));
+    const tem=new Set(ficam.map(e=>e.file));
+    const entram=value.filter(f=>!tem.has(f)).map((f):FileEntry=>({id:novoId(),file:f,name:f.name,bytes:f.size,status:"pending",progress:0}));
+    if(ficam.length===atuais.length&&!entram.length)return;
+    for(const e of atuais)if(!ficam.includes(e)){abortId(e.id);if(e.preview){URL.revokeObjectURL(e.preview);previas.current.delete(e.preview)}}
+    const next=[...ficam,...entram];filesRef.current=next;setFiles(next);onQueueChange?.(paraFila(next));
+  });
   const patch=(fid:string,p:Partial<FileEntry>)=>setFiles(prev=>{const next=prev.map(e=>e.id===fid?{...e,...p}:e);filesRef.current=next;onQueueChange?.(paraFila(next));return next});
   const abortId=(fid:string)=>controllers.current.get(fid)?.abort();
   // Cada arquivo envia por conta própria (promessa independente + catch por arquivo):
@@ -217,7 +239,8 @@ export function FileInput({accept,maxSize,multiple,onFilesChange,upload,label,hi
     if(novosConflitos.length)setConflitos(c=>[...c,...novosConflitos]);
     // multiple acumula; single substitui (input nativo já entrega 1 arquivo).
     // só emite se algo passou — drop 100% rejeitado não mexe na lista atual.
-    const added=multiple?ok:ok.slice(-1);
+    // `max` (o lote 139): só entram os que cabem; no modo de um só, o limite de 1 é o de sempre.
+    const added=(multiple?ok:ok.slice(-1)).slice(0,multiple&&max!=null?Math.max(0,max-files.length):undefined);
     if(added.length){
       if(!multiple)files.forEach(f=>abortId(f.id)); // single troca o arquivo: aborta o envio anterior
       emit(multiple?[...files,...added]:added);
@@ -260,7 +283,17 @@ export function FileInput({accept,maxSize,multiple,onFilesChange,upload,label,hi
   // a revogação da prévia saiu daqui: quem revoga é o `emit`, para todo item que a lista perder.
   // Duplicar a regra em cada chamador é como o AUD-0009 nasceu — o `remove` revogava e os outros
   // dois caminhos de substituição, não.
-  const remove=(rid:string)=>{const f=files.find(x=>x.id===rid);abortId(rid);emit(files.filter(x=>x.id!==rid));setAnnounce(f?`${s.fileRemoved}: ${f.name}`:"")};
+  // O lote 139: a linha tirada FECHA a altura com a mola e só então sai; a que entra ABRE (a que já estava na tela ao
+  // carregar, não). Com menos movimento, sai e entra de uma vez.
+  const linhas=React.useRef(new Map<string,HTMLLIElement>());
+  const vistas=React.useRef<Set<string>|null>(null);
+  React.useLayoutEffect(()=>{
+    const antes=vistas.current;vistas.current=new Set(files.map(f=>f.id));
+    if(!antes)return;
+    for(const f of files)if(!antes.has(f.id))abrirAltura(linhas.current.get(f.id)??null);
+  },[files]);
+  const tirar=(rid:string)=>{const f=filesRef.current.find(x=>x.id===rid);abortId(rid);emit(filesRef.current.filter(x=>x.id!==rid));setAnnounce(f?`${s.fileRemoved}: ${f.name}`:"")};
+  const remove=(rid:string)=>fecharAltura(linhas.current.get(rid)??null,()=>tirar(rid));
   // G6: "terminou" é não haver mais nada em voo nem esperando — pausado conta como em
   // voo, porque a pessoa ainda vai retomar.
   const emVoo=files.some(f=>f.status==="uploading"||f.status==="paused"||f.status==="pending");
@@ -270,7 +303,7 @@ export function FileInput({accept,maxSize,multiple,onFilesChange,upload,label,hi
     {label&&<label className="label" htmlFor={inputId}>{label}</label>}
     {/* Desativada, a área não se acende ao arrastar e o soltar é recusado: sem o `preventDefault` do arrastar por cima, o
         navegador mostra o cursor de proibido; o do soltar fica, para ele não abrir o arquivo no lugar da página. */}
-    <label className="dropzone" data-dragging={dragging||undefined} data-disabled={disabled||undefined}
+    {!(max!=null&&files.length>=max)&&<label className="dropzone" data-dragging={dragging||undefined} data-disabled={disabled||undefined}
       onDragOver={e=>{if(disabled)return;e.preventDefault();setDragging(true)}}
       onDragLeave={e=>{if(!e.currentTarget.contains(e.relatedTarget as Node|null))setDragging(false)}}
       onDrop={e=>{e.preventDefault();setDragging(false);if(!disabled)add(e.dataTransfer.files)}}>
@@ -290,7 +323,7 @@ export function FileInput({accept,maxSize,multiple,onFilesChange,upload,label,hi
       <Icon name="cloud-arrow-up" size="xl" className="dropzone-icon"/>
       <strong id={`${inputId}-prompt`}>{s.fileDropPrompt}</strong>
       {hint&&<span className="dropzone-hint" id={`${inputId}-hint`}>{hint}</span>}
-    </label>
+    </label>}
     {upload&&(enviando||pausados)&&<div className="file-queue-actions">
       {enviando?<Button variant="secondary" size="sm" leadingIcon="pause" onClick={pausarTudo}>{s.uploadPause}</Button>
         :<Button variant="secondary" size="sm" leadingIcon="play" onClick={retomarTudo}>{s.uploadResume}</Button>}
@@ -303,7 +336,7 @@ export function FileInput({accept,maxSize,multiple,onFilesChange,upload,label,hi
         // não muda pixel de screenshot nenhum (auditoria 18/07, M14: CSS não usado
         // pelos docs não altera baseline — a justificativa antiga estava invertida).
         const pct=Math.round(progress*100);
-        return <li key={id} className="file-item">
+        return <li key={id} className="file-item" ref={el=>{if(el)linhas.current.set(id,el);else linhas.current.delete(id)}}>
           {/* G3: a prévia entra NO LUGAR do ícone, no mesmo espaço — a linha não muda
               de altura por causa dela. `alt` vazio porque o nome do arquivo está ao
               lado: descrever a imagem duas vezes só atrapalha quem ouve. */}

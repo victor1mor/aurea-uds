@@ -99,7 +99,7 @@
       "name": "size",
       "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\"",
       "default": "md",
-      "description": "sm (34) is the low capsule of the reference's documentation switch: 24 tabs, 14 text. md (40) is the default. lg (44) and xl (48) are the tall capsules — the Web | Native switch and the area switch of this site. Web only. 2xl: 48 segments (--space-12), 20 icons, 16 letters."
+      "description": "sm (34) is the low capsule of the reference's documentation switch: 24 tabs, 14 text. md (40) is the default. lg (44) and xl (48) are the tall capsules — the Web | Native switch and the area switch of this site. 2xl: 48 segments (--space-12), 20 icons, 16 letters. Native too, since 0.103.0."
     },
     {
       "name": "selectedStyle",
@@ -111,19 +111,19 @@
       "name": "items[].icon",
       "type": "IconName",
       "default": "—",
-      "description": "An icon before the label (16, 8 from it); the selected item switches to the filled form by itself."
+      "description": "An icon before the label (16, 8 from it); the selected item switches to the filled form by itself. Native too."
     },
     {
       "name": "wrap",
       "type": "boolean",
       "default": "false",
-      "description": "The track breaks onto more lines when the options do not fit, and takes the card radius (22)."
+      "description": "The track breaks onto more lines when the options do not fit, and takes the card radius (22). Native too."
     },
     {
       "name": "orientation",
       "type": "\"horizontal\" | \"vertical\"",
       "default": "\"horizontal\"",
-      "description": "vertical stands the control up: the control as wide as its widest segment and every segment that width, the track with the card radius (22). With fullWidth it takes the width of its container."
+      "description": "vertical stands the control up: the control as wide as its widest segment and every segment that width, the track with the card radius (22). With fullWidth it takes the width of its container. Native too."
     },
     {
       "name": "className",

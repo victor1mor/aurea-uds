@@ -1,4 +1,4 @@
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // Aurea nativo — o `FileInput`: escolher um arquivo do aparelho. R-21, 02/10/2026.
 //
 // Pedido do app: mandar um documento (PDF) ao servidor dele. A trava de importação do app proíbe
@@ -38,6 +38,8 @@ import { Icon } from "./icon.js";
 import { alturaDoTamanho, respiroDoTamanho, useCampo } from "./inputs.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
+import { useAlturaQueAbre } from "./vida.js";
+import { useReduceMotion } from "./movimento.js";
 const folha = criarFolha((t) => ({
     pilha: { gap: t.size.space2 },
     // O gatilho e a linha do arquivo têm a pele do campo: mesma borda, mesmo fundo, cápsula.
@@ -90,6 +92,24 @@ export function aceitaTipo(mimeType, accept) {
  * Para o leitor de tela: o gatilho é um botão com o nome do `Field` e o texto dele; cada
  * arquivo lê *"nome, tamanho"*; o X lê *"Remover nome"*; o aviso de recusa é anunciado.
  */
+/**
+ * A LINHA QUE ABRE (o lote 139, o 1.0-G — o mesmo da web): o arquivo escolhido DEPOIS da primeira montagem abre a altura
+ * com a mola suave, descendo e aparecendo; o que já estava na tela não se move. Com menos movimento, aparece de uma vez.
+ */
+function LinhaQueAbre({ nova, children }) {
+    const [aberta, setAberta] = React.useState(!nova);
+    // Abre só depois que a resposta do "menos movimento" chega (ela vem um instante depois de a linha nascer): com "sim",
+    // a linha aparece inteira; com "não", abre a altura.
+    const reduzir = useReduceMotion();
+    React.useEffect(() => { if (nova && reduzir !== null)
+        setAberta(true); }, [reduzir]);
+    const a = useAlturaQueAbre(aberta);
+    if (!nova)
+        return _jsx(_Fragment, { children: children });
+    if (!a.montado)
+        return null;
+    return _jsx(View, { style: a.caixa, children: _jsx(View, { onLayout: a.aoMedir, style: a.conteudo, children: children }) });
+}
 export function FileInput({ value = [], onChange, accept, max = 1, maxSize, disabled, addIcon = "paperclip", fileIcon = "file-text", removeIcon = "x", style, testID, }) {
     const t = useAureaTokens();
     const s = folha(t);
@@ -100,6 +120,12 @@ export function FileInput({ value = [], onChange, accept, max = 1, maxSize, disa
     const [recusados, setRecusados] = React.useState([]);
     const cheio = value.length >= max;
     const medida = { height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam)) };
+    // O lote 139: o que estava na primeira montagem não abre; o que chega depois, sim. A chave da linha é o endereço (e a
+    // vez dele, se o mesmo arquivo vier duas vezes) — com a POSIÇÃO na chave, tirar o primeiro remontaria os outros, e eles
+    // "abririam" de novo.
+    const montado = React.useRef(false);
+    React.useEffect(() => { montado.current = true; }, []);
+    const vezes = new Map();
     const escolher = React.useCallback(async () => {
         const r = await DocumentPicker.getDocumentAsync({
             ...(accept != null ? { type: accept } : {}),
@@ -128,7 +154,9 @@ export function FileInput({ value = [], onChange, accept, max = 1, maxSize, disa
     }, [accept, max, maxSize, value, onChange]);
     return (_jsxs(View, { testID: testID, style: [s.pilha, style], children: [value.map((arquivo, n) => {
                 const tamanho = arquivo.size != null ? formatarTamanho(arquivo.size) : null;
-                return (_jsxs(View, { style: [s.caixa, medida, { paddingRight: 0 }], children: [_jsxs(View, { style: s.nomeETamanho, accessible: true, accessibilityLabel: tamanho ? `${arquivo.name}, ${tamanho}` : arquivo.name, children: [fileIcon && _jsx(Icon, { name: fileIcon, size: "sm", color: t.color.subtleForeground }), _jsx(Text, { size: "sm", numberOfLines: 1, ellipsizeMode: "middle", style: s.nome, children: arquivo.name }), tamanho && _jsx(Text, { size: "xs", tone: "muted", children: tamanho })] }), _jsx(IconButton, { appearance: "ghost", size: "sm", name: removeIcon, label: `${strings.fileRemove} ${arquivo.name}`, disabled: inativo, onPress: () => onChange?.(value.filter((_, i) => i !== n)) })] }, `${arquivo.uri}-${n}`));
+                const vez = vezes.get(arquivo.uri) ?? 0;
+                vezes.set(arquivo.uri, vez + 1);
+                return (_jsx(LinhaQueAbre, { nova: montado.current, children: _jsxs(View, { style: [s.caixa, medida, { paddingRight: 0 }], children: [_jsxs(View, { style: s.nomeETamanho, accessible: true, accessibilityLabel: tamanho ? `${arquivo.name}, ${tamanho}` : arquivo.name, children: [fileIcon && _jsx(Icon, { name: fileIcon, size: "sm", color: t.color.subtleForeground }), _jsx(Text, { size: "sm", numberOfLines: 1, ellipsizeMode: "middle", style: s.nome, children: arquivo.name }), tamanho && _jsx(Text, { size: "xs", tone: "muted", children: tamanho })] }), _jsx(IconButton, { appearance: "ghost", size: "sm", name: removeIcon, label: `${strings.fileRemove} ${arquivo.name}`, disabled: inativo, onPress: () => onChange?.(value.filter((_, i) => i !== n)) })] }) }, `${arquivo.uri}-${vez}`));
             }), !cheio && (_jsxs(Pressable, { onPress: inativo ? undefined : escolher, disabled: inativo, accessibilityRole: "button", accessibilityLabel: campo?.label ? `${campo.label}, ${strings.fileChoose}` : strings.fileChoose, accessibilityHint: campo?.hint, ...estadoAcessivel({ disabled: !!inativo }), style: [s.caixa, medida, (campo?.invalido || recusados.length > 0) && s.invalido,
                     inativo && s.desabilitado], children: [addIcon && _jsx(Icon, { name: addIcon, size: "sm", color: t.color.mutedForeground }), _jsx(Text, { size: tam === "sm" ? "xs" : tam === "lg" ? "base" : "md", tone: "muted", numberOfLines: 1, children: strings.fileChoose })] })), recusados.length > 0 && (_jsx(View, { accessibilityLiveRegion: "polite", children: recusados.map((r, n) => (_jsx(Text, { size: "xs", tone: "danger", children: `${r.motivo === "tamanho" ? strings.fileTooLarge : strings.fileWrongType}: ${r.nome}` }, n))) }))] }));
 }
