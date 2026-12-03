@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.105.0
+
+December 3, 2026
+
+The working shimmer returns on Text with readable muted letters, Radio and Switch descriptions match Checkbox, Accordion questions are headings, and rolling numbers no longer flash a zero.
+
+[Read full release notes →](https://aureauds.dev/release-v0-105-0.md)
+
 ## v0.101.0
 
 December 3, 2026

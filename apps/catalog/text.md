@@ -19,6 +19,16 @@ import {Text} from "@aurea-uds/react";
 
 ## Examples
 
+### Working shimmer
+
+shimmer sweeps a band of light across the words while something works, and marks the text busy. Outside the band the letters are the muted text colour, so the line stays readable. Keep it to one short line; turn it off when the work ends. It stops with reduced motion.
+
+```tsx
+<Text type="h4" shimmer={working}>
+  {working ? "Generating summary" : "Summary ready"}
+</Text>
+```
+
 ### Roles
 
 The closed list of roles. A role is a size, a weight and a line height together — there is no size between h3 and h4.
@@ -87,3 +97,4 @@ start and end follow the writing direction, so the same value mirrors in a right
 | `truncate` | `boolean` | false | One line, cut with an ellipsis. Turns the element into a block so the cut has a width to measure against. |
 | `children` | `ReactNode` | — | The text. |
 | `numeric` | `boolean` | false | Value figures: on the web, the code font (IBM Plex Mono) with tabular figures (font-variant-numeric: tabular-nums) — for values and identifiers that line up in a column (price, year, contract number) or change on screen. Off by default: in running text the narrow "1" is right. Native: the same prop sets fontVariant ["tabular-nums"]; the native font change comes with the native typeface files. |
+| `shimmer` | `boolean` | false | The working shimmer: a band of light sweeps across the words while something is working ("Generating summary"), and the text is marked busy (`aria-busy`). For one short line. It stops with reduced motion and in forced colors. Outside the band the letters are the muted text colour (`--muted-foreground`), which keeps 4.5:1. On native, the same text is drawn twice: in the muted text colour underneath and full inside the moving band. |

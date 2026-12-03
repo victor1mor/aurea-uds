@@ -7,7 +7,7 @@
     "componentes": 148,
     "hooks": 20,
     "aliasesLiterais": 128,
-    "propsDistintas": 433
+    "propsDistintas": 434
   },
   "aliases": {
     "ButtonVariant": {
@@ -10196,6 +10196,12 @@
                 "h5",
                 "h6"
               ]
+            },
+            {
+              "name": "shimmer",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             }
           ]
         },

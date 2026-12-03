@@ -3929,6 +3929,15 @@ img,svg { display:block; }
 .roll-number-strip { display:flex; flex-direction:column; }
 .roll-number-strip > span { display:block; block-size:1lh; text-align:center; }
 .roll-number-sep { display:inline-block; overflow:hidden; }
+/* O brilho de "trabalhando" (`Text shimmer`): uma faixa da cor do texto passa por cima da mesma letra no TEXTO DE APOIO, e
+   para um pouco entre uma passada e outra. É um laço: mantém o tempo próprio (a exceção dos laços, CLAUDE.md §7). A letra
+   continua texto de verdade; o `-webkit-text-fill-color` é o que deixa o degradê desenhar a letra. O lote 142 (03/12/2026,
+   o Victor: *"Volta com o texto de apoio"*): na 0.89.0 a letra fora da faixa era o texto a 42% (2,57 a 3,91:1, abaixo de
+   4,5) e o brilho saiu; agora é o `--muted-foreground`, o mesmo texto de apoio que já passa no axe. */
+.text-shimmer { background:linear-gradient(100deg,var(--muted-foreground) 0 38%,currentColor 50%,var(--muted-foreground) 62% 100%) 0 0 / 300% 100% no-repeat; -webkit-background-clip:text; background-clip:text; -webkit-text-fill-color:transparent; animation:text-shimmer 2.2s linear infinite; }
+@keyframes text-shimmer { 0% { background-position:100% 0; } 75%,100% { background-position:0 0; } }
+@media (prefers-reduced-motion:reduce) { .text-shimmer { animation:none; background:none; -webkit-text-fill-color:currentColor; } }
+@media (forced-colors:active) { .text-shimmer { animation:none; background:none; -webkit-text-fill-color:currentColor; } }
 /* A troca de tema que atravessa a tela (`ThemeToggle transition`): a página nova é recortada por um círculo (do botão,
    ou de fora da tela, no eclipse). Só durante a NOSSA troca (`data-aurea-theme-transition` na raiz) — a transição de
    página do app fica como ele a escreveu. */
@@ -4577,7 +4586,10 @@ img,svg { display:block; }
 /* 0.32.0 — os marcáveis da referência: vão de 12 até o texto, texto 14 PESO MÉDIO (o da caixa era
    negrito, o `<strong>`), descrição 12/16 esmaecida e sem negrito embaixo dele. */
 .checkbox,.radio { display:inline-flex; align-items:flex-start; gap:var(--space-3); color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); cursor:pointer; }
-.checkbox > span > strong { font-weight:inherit; }
+/* O lote 142 (03/12/2026, o Victor na bancada das decisões: *"Rádio e chave iguais à caixa"*): com `description`, o nome do
+   `Radio` e do `Switch` saía em negrito (o `<strong>` sem esta regra) e a descrição no tamanho do nome; agora os três são
+   a caixa — o nome no peso dos rótulos, a descrição 12/16 regular. No `Switch` o nome mora um nível abaixo. */
+.checkbox > span > strong,.radio > span > strong,.switch > span > span > strong { font-weight:inherit; }
 /* LISTBOX (0.32.0): a da referência — recheio de 4, 4 entre itens; item de 36 no mínimo, 8 dos lados
    e 6 em cima e embaixo, vão 12; fundo neutro sob o mouse e no foco do teclado (com o anel); o visto
    de 16 no fim do escolhido; perigo na cor de perigo. ~~O canto é o nosso: cápsula.~~ O canto é o do item do menu, 18 (o Victor, 14/11/2026, *"B (igual à
@@ -4649,7 +4661,7 @@ img,svg { display:block; }
    o nome no começo, como no nativo. Na lista e no cartão. Muda só o desenho: o campo continua antes da bolinha. */
 .radio-group-indicator-end .radio { display:flex; } .radio-group-indicator-end > .radio { align-self:stretch; } .radio-group-indicator-end .radio > .control-mark { order:1; margin-inline-start:auto; }
 @media (prefers-reduced-motion:reduce) { .radio-group-cards > .radio:has(input:checked) { translate:none; } }
-.checkbox > span > .muted { font-size:var(--text-xs); font-weight:var(--weight-regular); line-height:var(--space-4); }
+.checkbox > span > .muted,.radio > span > .muted,.switch > span > span > .muted { font-size:var(--text-xs); font-weight:var(--weight-regular); line-height:var(--space-4); }
 /* O CLIQUE COM SHIFT (26/11/2026, aprovado pelo Victor na bancada: "Pode"). O campo de verdade é invisível e cobre o
    rótulo inteiro, e o clique cai NELE — como já faziam a chave de tema e a amostra de cor (`.theme-switch-input`,
    `.color-swatch-input`). Antes ele era surdo (`pointer-events:none`) e o clique chegava pelo `<label>`: com Shift, o
@@ -5958,6 +5970,9 @@ button.tag-main { cursor:pointer; }
 .accordion-item > summary { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); padding:var(--space-4); border-radius:var(--radius-full); color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); line-height:var(--leading-normal); list-style:none; cursor:pointer; transition:background var(--duration-fast); }@supports (corner-shape: superellipse(2)){.accordion-item > summary{corner-shape:round}}
 .accordion-item > summary::-webkit-details-marker { display:none; }
 .accordion-title { min-inline-size:0; }
+/* O título do item (o lote 142): a pergunta é um `<h3>` (o leitor de tela a acha na lista de títulos), com a letra do gatilho —
+   nem a Sora dos títulos, nem o tamanho e a margem do navegador, nem o `h3` do `Prose` (a força 0,2,2 passa a do `.prose h3`). */
+.accordion-item > summary > h3.accordion-title { margin:0; font:inherit; letter-spacing:inherit; color:inherit; }
 @media (hover:hover) { .accordion-item:not([open]) > summary:hover:not([aria-disabled="true"]) { background:color-mix(in oklab, var(--foreground) 3%, transparent); } }
 .accordion-item > summary[aria-disabled="true"] { opacity:var(--opacity-disabled); cursor:not-allowed; }
 /* A seta é desenho do CSS por máscara, como a do `KPI` e a do aviso preso ao botão (12/10/2026). No

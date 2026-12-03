@@ -47,7 +47,7 @@ export function Accordion({ items, variant = "default", multiple = false, defaul
     const lista = _jsx("div", { className: cx("accordion", variant === "surface" && "accordion-surface", indicator === "plus" && "accordion-plus", size === "lg" && "accordion-lg", deLado && "accordion-horizontal", !deLado && className), children: items.map(i => _jsxs("details", { className: "accordion-item", name: multiple && !deLado ? undefined : grupo, open: abertos?.includes(i.id) || undefined, onAnimationEnd: e => { if (e.animationName === "aurea-desce")
                 e.currentTarget.removeAttribute("data-opening"); }, children: [_jsxs("summary", { "aria-disabled": i.disabled || undefined, tabIndex: i.disabled ? -1 : undefined, onClick: i.disabled ? (e) => e.preventDefault()
                         : (e) => { marcarAbrindo(e.currentTarget.parentElement, deLado); if (deLado || controlado || onValueChange)
-                            alternar(e, i.id); }, children: [_jsx("span", { className: "accordion-title", children: i.title }), _jsx("span", { className: "accordion-chevron", "aria-hidden": "true" })] }), _jsx("div", { className: "accordion-content", children: i.content })] }, i.id)) });
+                            alternar(e, i.id); }, children: [_jsx("h3", { className: "accordion-title", children: i.title }), _jsx("span", { className: "accordion-chevron", "aria-hidden": "true" })] }), _jsx("div", { className: "accordion-content", children: i.content })] }, i.id)) });
     return deLado ? _jsx("div", { className: cx("accordion-horizontal-frame", className), children: lista }) : lista;
 }
 // A RESPOSTA DESCE DO BORRÃO (o lote 132, o 1.0-G, a onda 3). O item que a PESSOA abre (o clique, ou Enter e Espaço no

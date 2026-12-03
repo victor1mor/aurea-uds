@@ -68,6 +68,33 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       expect(await page.locator('[data-teste="kpi"] strong').evaluate((s) => s.outerHTML)).toBe("<strong>$10,000</strong>");
     });
 
+    // O lote 142 (03/12/2026): a coluna que NASCE e a que não muda mostravam o "0" (a primeira célula da fita) durante o
+    // giro — de $9,999 para $10,000, o "1" girava como "0". Cada rolo que não gira mostra, em todo quadro, o próprio
+    // algarismo; lido pela posição da fita na janela, como a pessoa vê.
+    test("os números que rolam: a coluna que nasce e a que não muda mostram o algarismo certo durante o giro", async ({page}) => {
+      await abrir(page, q);
+      await page.locator('[data-teste="mais1"]').click();
+      const quadros = await porQuadro<string[]>(page, 400, `[...document.querySelectorAll('[data-teste="kpi"] .roll-number-reel')]
+        .filter((r) => r.dataset.de === r.dataset.para).map((r) => {
+          const fita = r.firstElementChild, alto = r.getBoundingClientRect().height;
+          const celula = Math.round((r.getBoundingClientRect().top - fita.getBoundingClientRect().top) / alto);
+          return r.dataset.para + "=" + (celula % 10);
+        })`);
+      const vistos = quadros.flat();
+      expect(vistos.length).toBeGreaterThan(0);
+      expect(vistos.filter((v) => v.split("=")[0] !== v.split("=")[1])).toEqual([]);
+    });
+
+    // O brilho volta no lote 142 (o Victor, 03/12/2026: *"Volta com o texto de apoio"*): a letra fora da faixa é o
+    // `--muted-foreground` (era o texto a 42%, abaixo de 4,5:1). O contraste dela se mede no `brilho-contraste.spec.ts`.
+    test("o brilho de trabalhando anima e diz que está ocupado; parar tira", async ({page}) => {
+      await abrir(page, q);
+      const t = page.locator('[data-teste="brilho"]');
+      expect(await t.evaluate((el) => [getComputedStyle(el).animationName, el.getAttribute("aria-busy")])).toEqual(["text-shimmer", "true"]);
+      await page.locator('[data-teste="parar"]').click();
+      expect(await t.evaluate((el) => [getComputedStyle(el).animationName, el.getAttribute("aria-busy")])).toEqual(["none", null]);
+    });
+
     test("o slider elástico: o trilho estica além da ponta e volta", async ({page}) => {
       await abrir(page, q);
       const alca = (await page.locator(".slider-elastic .slider-thumb").boundingBox())!;
@@ -122,6 +149,7 @@ test.describe("com menos movimento", () => {
     expect(Math.max(...rolos)).toBe(0);
     await page.locator('[data-teste="revelar"]').click();
     expect(await page.evaluate(() => document.documentElement.hasAttribute("data-aurea-theme-transition"))).toBe(false);
+    expect(await page.locator('[data-teste="brilho"]').evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
     const b = page.locator('[data-teste="segurar"]'); const r = (await b.boundingBox())!;
     await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.down(); await page.waitForTimeout(500);
     expect(Number(await b.evaluate((el) => el.style.getPropertyValue("--hold")))).toBeGreaterThan(0.25);
