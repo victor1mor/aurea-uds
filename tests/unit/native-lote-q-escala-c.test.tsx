@@ -157,7 +157,8 @@ describe("Tabs · a lista com cápsula da referência", () => {
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 describe("Dialog · a janela da referência nativa", () => {
-  const superficie = () => __instancias("View").map((p) => plano(p.style))
+  // A janela é um `Animated.View` desde o lote 137 (ela assenta com a mola); parada, é a mesma caixa.
+  const superficie = () => [...__instancias("View"), ...__instancias("Animated.View")].map((p) => plano(p.style))
     .find((e) => e.backgroundColor === t.color.popover && e.borderRadius === t.size.radiusCard)!;
   it("recheio de 20 (era 24)", () => {
     montar(<Dialog open title="Excluir" onClose={() => {}}>corpo</Dialog>);
@@ -202,7 +203,7 @@ describe("Dialog · a janela da referência nativa", () => {
 describe("ConfirmDialog · o MESMO `.dialog`, sem o X", () => {
   it("recheio de 20 (era 24), título 18 em peso médio (era 600), descrição 16", () => {
     montar(<ConfirmDialog open title="Apagar?" description="Não volta." onConfirm={() => {}} onCancel={() => {}} />);
-    const superficie = __instancias("View").map((p) => plano(p.style))
+    const superficie = [...__instancias("View"), ...__instancias("Animated.View")].map((p) => plano(p.style))
       .find((e) => e.backgroundColor === t.color.popover && e.borderRadius === t.size.radiusCard)!;
     expect(superficie.padding).toBe(t.size.space5);
     expect([texto("Apagar?").e.fontSize, texto("Apagar?").e.fontFamily]).toEqual([18, "Ui500"]);

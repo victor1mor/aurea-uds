@@ -199,6 +199,18 @@
       "description": "Glyph after the label — a name, or the app’s own drawing, as leadingIcon."
     },
     {
+      "name": "leading",
+      "type": "ReactNode",
+      "default": "—",
+      "description": "A free slot before the label, ahead of `leadingIcon`: the logo of a service (“Sign in with …”), an image from the app. Aurea does not tint what goes in, so a third-party mark keeps its own colour. The same name as on native."
+    },
+    {
+      "name": "trailing",
+      "type": "ReactNode",
+      "default": "—",
+      "description": "The same free slot after the label, after `trailingIcon`: a count, a badge."
+    },
+    {
       "name": "type",
       "type": "button | submit | reset",
       "default": "button",

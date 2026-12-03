@@ -105,6 +105,56 @@ export declare function useEntradaDeLado(chave: unknown, lado: number): {
         translateX: Animated.Interpolation<number>;
     }[];
 };
+/**
+ * A JANELA QUE ASSENTA. Quando `aberto` passa a verdadeiro, o valor vai de 0 a 1 com a mola (a suave, se nada for dito); a
+ * peça lê dele a opacidade, o quanto sobe e o quanto cresce (`estiloQueAssenta`). Pelo motor do aparelho. Com menos
+ * movimento — ou enquanto o sistema não respondeu — o valor fica em 1, e nada se move.
+ */
+export declare function useEntradaQueAssenta(aberto: boolean, mola?: Fisica): Animated.Value;
+/** O estilo de quem assenta: aparece no primeiro terço, sobe `sobe` e cresce de `escala` até 1. */
+export declare function estiloQueAssenta(v: Animated.Value, { sobe, lado, escala }: {
+    sobe?: number;
+    lado?: number;
+    escala?: number;
+}): {
+    opacity: Animated.Interpolation<0 | 1>;
+    transform: ({
+        translateY: Animated.AnimatedInterpolation<number>;
+    } | {
+        translateX: Animated.AnimatedInterpolation<number>;
+    } | {
+        scale: Animated.AnimatedInterpolation<number>;
+    })[];
+};
+/**
+ * A CASCATA CURTA dos itens de um menu: o item `i` começa um pouco depois do anterior (no máximo seis passos, o mesmo
+ * teto da web) e sobe `sobe` aparecendo, todos pelo mesmo valor da entrada do menu — uma mola só, sem relógio por item.
+ */
+export declare function estiloDaCascata(v: Animated.Value, i: number, sobe: number): {
+    opacity: Animated.Interpolation<0 | 1>;
+    transform: {
+        translateY: Animated.Interpolation<number>;
+    }[];
+};
+/**
+ * O ARRASTO QUE ESTICA: para o lado em que a folha não vai, ela cede cada vez menos (a resistência de uma borracha). `d`
+ * é quanto o dedo andou; `limite`, o máximo que ela chega a ceder.
+ */
+export declare function comResistencia(d: number, limite: number): number;
+/**
+ * SOBE QUANDO MUDA. Quando `chave` muda (o título, o texto), o conteúdo começa `space2` abaixo e transparente e assenta
+ * com a mola suave. Na primeira vez, e com menos movimento, nada se move. Sem o borrão da web (o aparelho não tem).
+ */
+export declare function useSobeQuandoMuda(chave: unknown): {
+    opacity: Animated.Interpolation<0 | 1>;
+    transform: ({
+        translateY: Animated.AnimatedInterpolation<number>;
+    } | {
+        translateX: Animated.AnimatedInterpolation<number>;
+    } | {
+        scale: Animated.AnimatedInterpolation<number>;
+    })[];
+};
 export type { StyleProp, TextStyle };
 /**
  * A MARCA QUE ENTRA (a caixa, o rádio, a etiqueta, a miniatura): quando `ligado` passa a verdadeiro, o valor vai de 0 a 1

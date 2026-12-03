@@ -13,12 +13,12 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 
 | Métrica | Valor |
 |---|---|
-| Componentes exportados por `@aurea-uds/react` | 138 |
-| Fichas de registry | 138 |
+| Componentes exportados por `@aurea-uds/react` | 140 |
+| Fichas de registry | 140 |
 | Hooks públicos com ficha | 12 |
-| Maturidade declarada nas fichas | Deprecated 2 · Ready 50 · Stable 110 |
+| Maturidade declarada nas fichas | Deprecated 2 · Ready 52 · Stable 110 |
 | Receitas de arquétipo (`patterns/*.md`) | 23 |
-| Classes declaradas no CSS do core | 1191 |
+| Classes declaradas no CSS do core | 1202 |
 
 ## Tokens
 
@@ -33,46 +33,46 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 
 | Tipo de página | Quantidade |
 |---|---|
-| Componente | 229 |
+| Componente | 231 |
 | Pattern | 239 |
 | Block | 15 |
 | Recipe | 23 |
-| Documentação | 144 |
+| Documentação | 146 |
 | Índice de área | 11 |
-| **Total** | **661** |
+| **Total** | **665** |
 
 ## Cobertura das fichas
 
 | Campo | Fichas que declaram |
 |---|---|
-| `props` (contrato de API publicado) | 150 de 138 |
-| `variants` | 35 de 138 |
-| `sizes` | 42 de 138 |
-| `states` | 137 de 138 |
-| `tokens` | 139 de 138 |
-| `a11y.apg` | 158 de 138 |
+| `props` (contrato de API publicado) | 152 de 140 |
+| `variants` | 35 de 140 |
+| `sizes` | 44 de 140 |
+| `states` | 139 de 140 |
+| `tokens` | 141 de 140 |
+| `a11y.apg` | 160 de 140 |
 
 ## Conteúdo do catálogo
 
 | Origem | Arquivos |
 |---|---|
-| Componentes com conteúdo próprio | 44 de 138 |
-| Componentes com starter (preview + código mínimos) | 106 de 138 |
+| Componentes com conteúdo próprio | 46 de 140 |
+| Componentes com starter (preview + código mínimos) | 106 de 140 |
 | Patterns com conteúdo | 80 |
 | Blocks com conteúdo | 2 |
 | Receitas com preview | 23 de 23 |
 
 Todo item tem preview e código — é o núcleo do modelo de página decidido na
 [ADR-0001](decisions/0001-modelo-de-pagina-do-catalogo.md). Os 106 componentes de
-starter têm o mínimo do modelo e ainda não têm `features` nem `examples`. O contrato de API está publicado nas 138: o achado **M8** fechou na Parte E do [`PLANO-1.0.md`](PLANO-1.0.md).
+starter têm o mínimo do modelo e ainda não têm `features` nem `examples`. O contrato de API está publicado nas 140: o achado **M8** fechou na Parte E do [`PLANO-1.0.md`](PLANO-1.0.md).
 
 ## Garantias automáticas
 
 | Métrica | Valor |
 |---|---|
-| Chamadas de `test()` nos testes unitários | 2875 |
-| Componentes citados nos testes unitários | 160 de 138 |
-| Specs de navegador (Playwright) | 120 |
+| Chamadas de `test()` nos testes unitários | 2942 |
+| Componentes citados nos testes unitários | 162 de 140 |
+| Specs de navegador (Playwright) | 121 |
 | Baselines de screenshot no repositório | 48 |
 | Baselines `-linux.png` (o que a CI compara) | 24 |
 

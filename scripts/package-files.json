@@ -167,6 +167,8 @@
       "dist/data-display.js",
       "dist/data-grid.d.ts",
       "dist/data-grid.js",
+      "dist/date-field.d.ts",
+      "dist/date-field.js",
       "dist/disclosure.d.ts",
       "dist/disclosure.js",
       "dist/escala.d.ts",

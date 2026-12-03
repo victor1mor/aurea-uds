@@ -25,7 +25,7 @@ export default {
     label: "The group's name for the screen reader (\"Delivery\"). It draws nothing: for a visible name, put a Label above.",
     value: "The value of the chosen item. Controlled: the screen keeps it.",
     orientation: "vertical (the default) stacks the items; horizontal puts them in a row. 12 between items either way.",
-    indicatorPlacement: "Which side of the row the mark sits on, for every item: end (the default) or start. An item's own indicatorPlacement wins.",
+    indicatorPlacement: "Which side of the row the mark sits on, for every item: end (the default) or start; none, only with variant=\"card\", removes it — the card itself shows the choice. An item's own indicatorPlacement wins.",
     variant: "list (the default) is the row; card makes each item a whole tappable card — the choice card, with the Card's skin, and the selected card on the chosen one.",
     children: "RadioGroup.Item elements (value, label, description, icon, disabled, invalid, indicatorPlacement). Between them a Separator fits; on a card, children of the item hold the price or the list of what it includes.",
   },
@@ -46,6 +46,17 @@ ${ITENS_DO_CODIGO}
       valores: ["end", "start"], estilo: largura,
       codigo: v => `<RadioGroup indicatorPlacement="${v}" label="Delivery" value={delivery} onValueChange={setDelivery}>\n${ITENS_DO_CODIGO}\n</RadioGroup>`,
       peca: v => h(Grupo, {props: {indicatorPlacement: v}})}),
+    {
+      title: "Cards without the mark",
+      description: "indicatorPlacement=\"none\" on cards: the selected card shows the choice, with no dot.",
+      code: `<RadioGroup variant="card" indicatorPlacement="none" label="Plan" value={plan} onValueChange={setPlan}>
+  <RadioGroup.Item value="basic" label="Basic" description="For one person" />
+  <RadioGroup.Item value="team" label="Team" description="Up to 10 people" />
+</RadioGroup>`,
+      render: () => h("div", {style: largura}, h(Grupo, {inicio: "team", props: {variant: "card", indicatorPlacement: "none", label: "Plan"}, itens: [
+        h(RadioGroup.Item, {key: "b", value: "basic", label: "Basic", description: "For one person"}),
+        h(RadioGroup.Item, {key: "t", value: "team", label: "Team", description: "Up to 10 people"})]})),
+    },
     cada({titulo: "Variants", descricao: "list is the row; card makes every item a card, and the chosen one the selected card. The card's children are text to read: the whole card is already the target.",
       valores: ["list", "card"], estilo: largura,
       codigo: v => `<RadioGroup variant="${v}" label="Plan" value={plan} onValueChange={setPlan}>

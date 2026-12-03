@@ -83,6 +83,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>,Ref
   /** Menos peso (15/10/2026): a letra apagada e um degrau menor (12 no `sm`) — o botão de ferramenta de um topo de
    *  site, como o "Theme" da referência. A caixa e o fundo são os da aparência escolhida. */
   quiet?:boolean;
+  /** O lote 137 (a paridade com o nativo, o mesmo nome): o encaixe LIVRE antes do texto — o logo de um serviço ("Entrar com
+   *  …"), uma imagem do app. Vem antes do `leadingIcon`. A Aurea não tinge o que entra: a marca de terceiro tem cor própria. */
+  leading?:React.ReactNode;
+  /** O mesmo encaixe, depois do texto (depois do `trailingIcon`). */
+  trailing?:React.ReactNode;
   /** C-03 (24/09/2026): numa fila (`Cluster`), divide o espaço em partes iguais com os outros botões
    *  que também têm `grow`. O `fullWidth` não serve ali: ele pede a linha inteira. */
   grow?:boolean;
@@ -174,7 +179,7 @@ const NOME_DA_TECLA:Record<string,string>={ctrl:"Control",control:"Control","⌃
   shift:"Shift","⇧":"Shift",alt:"Alt",option:"Alt","⌥":"Alt",enter:"Enter","↵":"Enter",esc:"Escape",escape:"Escape"};
 const atalhoAnunciado=(kbd:string|readonly string[]|undefined)=>typeof kbd==="string"?(kbd||undefined)
   :kbd&&kbd.length>0?kbd.map(k=>NOME_DA_TECLA[k.toLowerCase()]??k).join("+"):undefined;
-export const Button=forwardRef<HTMLButtonElement,ButtonProps>(function Button({variant:variantPedida,appearance,tone,size:sizePedido,quiet,loading,leadingIcon,trailingIcon,className,children,disabled:disabledPedido,type="button",href,fullWidth,grow,target,rel,download,kbd,onPress,onClick:onClickPedido,onClickCapture,"aria-disabled":ariaDisabled,render,share,glow,ring,onHoldConfirm,holdDuration=1200,holdConfirmed,...props},ref){
+export const Button=forwardRef<HTMLButtonElement,ButtonProps>(function Button({variant:variantPedida,appearance,tone,size:sizePedido,quiet,loading,leadingIcon,trailingIcon,leading,trailing,className,children,disabled:disabledPedido,type="button",href,fullWidth,grow,target,rel,download,kbd,onPress,onClick:onClickPedido,onClickCapture,"aria-disabled":ariaDisabled,render,share,glow,ring,onHoldConfirm,holdDuration=1200,holdConfirmed,...props},ref){
 const grupo=React.useContext(GrupoDeBotoesContext);
 const onClick=juntarToque(onPress,onClickPedido);
 // O `pressed` saiu do Button no 1.0-A (0.76.0): o botão que fica ligado é o `Toggle`, que guarda o estado.
@@ -213,7 +218,7 @@ useIconesQueTrocam(raiz,chaveDaForma);
 // `holdDuration` ms. O cheio é uma cópia do conteúdo, na cor cheia, recortada até onde o tempo chegou (`--hold`).
 const segurar=useSegurar(raiz,{ativo:!!onHoldConfirm&&!disabled&&!loading,duracao:holdDuration,aoConfirmar:onHoldConfirm,confirmado:holdConfirmed});
 const idDaDica=React.useId();
-const inner=<>{loading?<span className="spinner"/>:leadingIcon&&<Icon name={leadingIcon}/>}{(temConteudo||!loading)&&(texto!==null?<TextoQueTroca>{texto}</TextoQueTroca>:<span>{children}</span>)}{typeof kbd==="string"?(kbd&&<Kbd className="btn-kbd">{kbd}</Kbd>):kbd&&kbd.length>0&&<span className="btn-kbds">{kbd.map((k,i)=><Kbd key={i} className="btn-kbd">{k}</Kbd>)}</span>}{trailingIcon&&<Icon name={trailingIcon}/>}</>;
+const inner=<>{leading}{loading?<span className="spinner"/>:leadingIcon&&<Icon name={leadingIcon}/>}{(temConteudo||!loading)&&(texto!==null?<TextoQueTroca>{texto}</TextoQueTroca>:<span>{children}</span>)}{typeof kbd==="string"?(kbd&&<Kbd className="btn-kbd">{kbd}</Kbd>):kbd&&kbd.length>0&&<span className="btn-kbds">{kbd.map((k,i)=><Kbd key={i} className="btn-kbd">{k}</Kbd>)}</span>}{trailingIcon&&<Icon name={trailingIcon}/>}{trailing}</>;
 // INERTE ≠ DESABILITADO, e a diferença é medida (M4, 13/08/2026): `disabled` tira o botão da
 // ordem de foco, então quem navega por teclado nunca alcança a explicação de POR QUE não dá — e
 // "não dá porque você não tem permissão" é justamente o caso em que a explicação é tudo. O
@@ -338,7 +343,7 @@ return <BaseToggle id={id} value={value} disabled={disabled} pressed={pressed} d
 // O ícone do `IconButton` aceita também o DESENHO do app (15/10/2026), como o `Icon` (MNT-02, 0.30.0) e o
 // `IconButton` do nativo (R-11): a marca de um serviço, um glifo que o Phosphor não tem.
 // O segurar (o lote 124) é do `Button` de texto: o botão só de ícone, e quem herda dele, não o tem.
-export interface IconButtonProps extends Omit<ButtonProps,"children"|"onHoldConfirm"|"holdDuration"|"holdConfirmed">{label:string;icon:AureaIcon}
+export interface IconButtonProps extends Omit<ButtonProps,"children"|"onHoldConfirm"|"holdDuration"|"holdConfirmed"|"leading"|"trailing">{label:string;icon:AureaIcon}
 // default ghost (não secondary): um ícone-ação solto — hambúrguer, tema, fechar — é sem
 // caixa por convenção (pedido do Victor: hambúrguer sem borda). Quem quer a caixa passa
 // variant. Alinha o React ao HTML dos docs, onde .btn-icon já é transparente.
@@ -351,7 +356,7 @@ export const IconButton=forwardRef<HTMLButtonElement,IconButtonProps>(function I
 // dela). O nome acessível vem sozinho ("Close"/"Fechar"), e quem fecha outra coisa diz o quê
 // (`label="Fechar aviso"`). No toque, a área continua de 44 (`--target-min`) sem o círculo crescer.
 // Fechado como o dela: sem cor, tamanho nem ícone de fora — `children` troca o X, como lá.
-export interface CloseButtonProps extends Omit<ButtonProps,"onHoldConfirm"|"holdDuration"|"holdConfirmed"|"quiet"|"variant"|"appearance"|"tone"|"size"|"loading"|"leadingIcon"|"trailingIcon"|"href"|"target"|"rel"|"download"|"render"|"kbd"|"fullWidth"|"grow"|"share"|"glow"|"ring">{
+export interface CloseButtonProps extends Omit<ButtonProps,"onHoldConfirm"|"holdDuration"|"holdConfirmed"|"quiet"|"variant"|"appearance"|"tone"|"size"|"loading"|"leadingIcon"|"trailingIcon"|"leading"|"trailing"|"href"|"target"|"rel"|"download"|"render"|"kbd"|"fullWidth"|"grow"|"share"|"glow"|"ring">{
   /** O nome que o leitor de tela anuncia. Padrão: a frase `close` ("Close"/"Fechar"). */
   label?:string}
 export const CloseButton=forwardRef<HTMLButtonElement,CloseButtonProps>(function CloseButton({label,className,children,...props},ref){
@@ -365,7 +370,7 @@ export const CloseButton=forwardRef<HTMLButtonElement,CloseButtonProps>(function
 // isso que não existe a combinação inversa. Quem troca é o `useAureaTheme`, com ou sem provider.
 // Fechado como a referência faria: tamanho e desligado. Sem cor (variant, appearance, tone) — a cor é a
 // do glifo, e é a razão de a peça existir —, sem link, sem atalho e sem ícone extra.
-export interface ThemeToggleProps extends Omit<IconButtonProps,"quiet"|"icon"|"label"|"onClick"|"onPress"|"variant"|"appearance"|"tone"|"href"|"target"|"rel"|"download"|"render"|"kbd"|"loading"|"leadingIcon"|"trailingIcon"|"fullWidth"|"share"|"glow"|"ring">{
+export interface ThemeToggleProps extends Omit<IconButtonProps,"quiet"|"icon"|"label"|"onClick"|"onPress"|"variant"|"appearance"|"tone"|"href"|"target"|"rel"|"download"|"render"|"kbd"|"loading"|"leadingIcon"|"trailingIcon"|"leading"|"trailing"|"fullWidth"|"share"|"glow"|"ring">{
   /** `"light-dark"` (o padrão): o botão que alterna. `"light-dark-system"` (15/10/2026): a chave de três posições do
    *  topo da referência — claro, escuro e sistema (seguir o do computador, e mudar junto). */
   mode?:"light-dark"|"light-dark-system";
@@ -520,7 +525,7 @@ export function ToolbarGroup({label,className,...props}:HTMLAttributes<HTMLDivEl
 export function ToolbarSeparator({className,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>){return <BaseToolbar.Separator className={cx("toolbar-sep",className)} {...props}/>}
 // Sem `share` (GAR-14): o caminho pelo motor da barra não foi provado — entra quando for medido.
 // Interface com nome (e não o `Omit` solto no tipo): é o que o gerador da superfície da API lê.
-export interface ToolbarButtonProps extends Omit<ButtonProps,"share"|"onHoldConfirm"|"holdDuration"|"holdConfirmed">{
+export interface ToolbarButtonProps extends Omit<ButtonProps,"share"|"onHoldConfirm"|"holdDuration"|"holdConfirmed"|"leading"|"trailing">{
   /** Ligado ou desligado, anunciado como `aria-pressed`: o botão de uma barra de formatação (negrito, itálico). Era o
    *  `pressed` do `Button`, que saiu no 1.0-A (0.76.0); aqui ele continua, igual. */
   pressed?:boolean;

@@ -60,7 +60,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // lista acima, valem hoje só para o `Drawer`. O `Dialog`, o `ConfirmDialog` e o `BottomSheet` seguem
 // as medidas do pacote NATIVO da referência — ver a folha, logo abaixo.
 import * as React from "react";
-import { Animated, Easing, Modal, PanResponder, Pressable, ScrollView, View, } from "react-native";
+import { Animated, Modal, PanResponder, Pressable, ScrollView, View, } from "react-native";
 import { Button } from "./actions.js";
 import { canto, cantosDeCima, criarFolha } from "./estilos.js";
 import { NaSuperficie } from "./superficie.js";
@@ -70,12 +70,16 @@ import { KeyboardAvoiding } from "./inputs.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useTokensDoApp, ForaDaMarca } from "./theme.js";
 import { useReduceMotion, driverNativo } from "./movimento.js";
+import { comResistencia, estiloQueAssenta, useEntradaQueAssenta } from "./vida.js";
 const folha = criarFolha((t) => ({
     fundo: { flex: 1, backgroundColor: t.color.overlay },
     // 🔴 O FUNDO TOCÁVEL VIROU IRMÃO, NÃO ANCESTRAL — 10/09/2026, e a razão está no bloco
     // `naoAtravessa` abaixo. Absoluto e transparente: a cor continua no `fundo`, que é o
     // contêiner; este só recebe o toque de fora do painel.
     fundoDeToque: { position: "absolute", top: 0, right: 0, bottom: 0, left: 0 },
+    // O lote 137: na folha de baixo, a cor do véu mora numa camada própria, que clareia com o arrasto.
+    semCor: { backgroundColor: "transparent" },
+    veu: { backgroundColor: t.color.overlay },
     centro: { flex: 1, alignItems: "center", justifyContent: "center", padding: t.size.space5 },
     // 0.32.0 (ADR-0066): a janela do pacote NATIVO da referência — recheio de 20 (era 24, o da web),
     // título 18 em peso médio e descrição 16 (no componente).
@@ -142,8 +146,6 @@ const folha = criarFolha((t) => ({
     puxadorArea: { alignItems: "center", paddingVertical: t.size.space2 },
     puxador: { width: t.size.space10, height: t.size.space1, ...canto(t.size.radiusFull), backgroundColor: t.color.borderStrong },
 }));
-/** Duração da entrada de painel, em ms. A mesma `.28s` do `.toast` do CSS (aurea.css:1586). */
-const DURACAO = 280;
 // 🔴 TOCAR NO CORPO DA CAIXA A FECHAVA — e este comentário registra DUAS tentativas, porque a
 // primeira parecia certa e o aparelho a desmentiu.
 //
@@ -197,7 +199,9 @@ export function Dialog({ open, title, children, footer, onClose, scroll = true, 
     const t = useTokensDoApp();
     const s = folha(t);
     const Corpo = scroll ? ScrollView : View;
-    return (_jsx(ForaDaMarca, { children: _jsx(Modal, { visible: open, transparent: true, animationType: "fade", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: onClose, testID: testID, children: _jsxs(View, { style: [s.fundo, s.centro], children: [_jsx(Pressable, { style: s.fundoDeToque, onPress: onClose, accessible: false, testID: testID ? `${testID}-fundo` : undefined }), _jsxs(View, { style: [s.superficie, style], children: [_jsx(Text, { size: "lg", weight: 500, accessibilityRole: "header", style: [s.tituloDaJanela, s.tituloComFechar], children: title }), _jsx(View, { style: s.fechar, children: _jsx(CloseButton, { onPress: onClose }) }), _jsx(Corpo, { ...(scroll ? { contentContainerStyle: s.corpo } : { style: s.corpo }), children: _jsx(NaSuperficie.Provider, { value: true, children: children }) }), footer ? _jsx(View, { style: s.rodape, children: footer }) : null] })] }) }) }));
+    // O lote 137: a janela sobe 8 e cresce de 0,96 com a mola suave, enquanto o véu aparece (o `fade` do `Modal`).
+    const entrada = useEntradaQueAssenta(open);
+    return (_jsx(ForaDaMarca, { children: _jsx(Modal, { visible: open, transparent: true, animationType: "fade", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: onClose, testID: testID, children: _jsxs(View, { style: [s.fundo, s.centro], children: [_jsx(Pressable, { style: s.fundoDeToque, onPress: onClose, accessible: false, testID: testID ? `${testID}-fundo` : undefined }), _jsxs(Animated.View, { style: [s.superficie, estiloQueAssenta(entrada, { sobe: t.size.space2, escala: 0.96 }), style], children: [_jsx(Text, { size: "lg", weight: 500, accessibilityRole: "header", style: [s.tituloDaJanela, s.tituloComFechar], children: title }), _jsx(View, { style: s.fechar, children: _jsx(CloseButton, { onPress: onClose }) }), _jsx(Corpo, { ...(scroll ? { contentContainerStyle: s.corpo } : { style: s.corpo }), children: _jsx(NaSuperficie.Provider, { value: true, children: children }) }), footer ? _jsx(View, { style: s.rodape, children: footer }) : null] })] }) }) }));
 }
 /**
  * A decisão que não se desfaz.
@@ -225,7 +229,8 @@ export function ConfirmDialog({ open, title, description, confirmLabel, cancelLa
     const t = useTokensDoApp();
     const s = folha(t);
     const strings = useAureaStrings();
-    return (_jsx(ForaDaMarca, { children: _jsx(Modal, { visible: open, transparent: true, animationType: "fade", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: onCancel, testID: testID, children: _jsx(View, { style: [s.fundo, s.centro], children: _jsxs(View, { ...naoAtravessa, style: [s.superficie, s.confirmar], children: [_jsx(Text, { size: "lg", weight: 500, accessibilityRole: "header", style: s.tituloDaJanela, children: title }), _jsx(View, { style: s.corpo, children: typeof description === "string"
+    const entrada = useEntradaQueAssenta(open);
+    return (_jsx(ForaDaMarca, { children: _jsx(Modal, { visible: open, transparent: true, animationType: "fade", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: onCancel, testID: testID, children: _jsx(View, { style: [s.fundo, s.centro], children: _jsxs(Animated.View, { ...naoAtravessa, style: [s.superficie, s.confirmar, estiloQueAssenta(entrada, { sobe: t.size.space2, escala: 0.96 })], children: [_jsx(Text, { size: "lg", weight: 500, accessibilityRole: "header", style: s.tituloDaJanela, children: title }), _jsx(View, { style: s.corpo, children: typeof description === "string"
                                 ? _jsx(Text, { size: "md", tone: "muted", children: description })
                                 : description }), _jsxs(View, { style: s.rodape, children: [_jsx(Button, { appearance: "outline", onPress: onCancel, testID: testID ? `${testID}-cancelar` : undefined, children: cancelLabel ?? strings.confirmCancel }), _jsx(Button, { appearance: "solid", tone: destructive ? "danger" : "brand", onPress: onConfirm, testID: testID ? `${testID}-confirmar` : undefined, children: confirmLabel ?? strings.confirmProceed })] })] }) }) }) }));
 }
@@ -258,13 +263,11 @@ export function Drawer({ open, title, children, onClose, side = "right", scroll 
             progresso.setValue(1);
             return;
         }
-        const laco = Animated.timing(progresso, {
-            toValue: 1, duration: DURACAO, useNativeDriver: driverNativo(),
-            easing: Easing.bezier(...t.easing.easeEmphasized),
-        });
+        // O lote 137: a gaveta assenta com a mola suave (era o relógio de 280 com a curva de quem abre).
+        const laco = Animated.spring(progresso, { toValue: 1, ...t.spring.springSmooth, useNativeDriver: driverNativo() });
         laco.start();
         return () => laco.stop();
-    }, [open, reduzir, progresso, t.easing.easeEmphasized]);
+    }, [open, reduzir, progresso, t.spring.springSmooth]);
     const desloca = progresso.interpolate({
         inputRange: [0, 1],
         outputRange: [side === "right" ? 480 : -480, 0],
@@ -302,30 +305,43 @@ export function BottomSheet({ open, title, children, onClose, grabber = true, dr
     const reduzir = useReduceMotion();
     const arrasto = React.useRef(new Animated.Value(0)).current;
     const altura = React.useRef(0);
+    const [alturaDaFolha, setAlturaDaFolha] = React.useState(0);
     const Corpo = scroll ? ScrollView : View;
-    React.useEffect(() => { if (!open)
+    // O lote 137: a folha volta ao lugar quando ABRE (era quando fechava — e, no fechar por arrasto, ela pulava de volta
+    // enquanto o `Modal` ainda descia).
+    React.useLayoutEffect(() => { if (open)
         arrasto.setValue(0); }, [open, arrasto]);
     const gestos = React.useMemo(() => PanResponder.create({
         // Só reivindica o gesto DEPOIS de 6dp para baixo. Reivindicar no toque roubaria o
         // primeiro toque de todo botão dentro da folha.
         onMoveShouldSetPanResponder: (_e, g) => draggable && g.dy > 6,
-        onPanResponderMove: (_e, g) => { if (g.dy > 0)
-            arrasto.setValue(g.dy); },
+        // O lote 137: para baixo, a folha segue o dedo; se o dedo volta para cima do ponto de partida, ela cede pouco,
+        // com resistência (no máximo `space6`), em vez de parar seca.
+        onPanResponderMove: (_e, g) => {
+            arrasto.setValue(g.dy > 0 ? g.dy : -comResistencia(-g.dy, t.size.space6));
+        },
         onPanResponderRelease: (_e, g) => {
             const limiar = Math.max(80, altura.current / 3);
             if (g.dy > limiar || g.vy > 1.2) {
-                onClose();
+                if (reduzir !== false || !altura.current) {
+                    onClose();
+                    return;
+                }
+                // Fecha com a velocidade do dedo: desce até sair, pela mola firme, e só então pede para fechar.
+                Animated.spring(arrasto, { toValue: altura.current, velocity: g.vy, ...t.spring.springFirm,
+                    useNativeDriver: driverNativo(), overshootClamping: true }).start(() => onClose());
                 return;
             }
             if (reduzir !== false) {
                 arrasto.setValue(0);
                 return;
             }
-            Animated.timing(arrasto, {
-                toValue: 0, duration: DURACAO, useNativeDriver: driverNativo(),
-                easing: Easing.bezier(...t.easing.easeEmphasized),
-            }).start();
+            // Volta ao lugar com a mola suave, partindo da velocidade com que o dedo soltou.
+            Animated.spring(arrasto, { toValue: 0, velocity: g.vy, ...t.spring.springSmooth, useNativeDriver: driverNativo() }).start();
         },
-    }), [draggable, onClose, arrasto, reduzir, t.easing.easeEmphasized]);
-    return (_jsx(ForaDaMarca, { children: _jsx(Modal, { visible: open, transparent: true, animationType: reduzir !== false ? "none" : "slide", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: onClose, testID: testID, children: _jsxs(KeyboardAvoiding, { style: s.fundo, children: [_jsx(Pressable, { style: s.fundoDeToque, onPress: onClose, accessible: false, testID: testID ? `${testID}-fundo` : undefined }), _jsxs(Animated.View, { ...naoAtravessa, ...gestos.panHandlers, onLayout: (e) => { altura.current = e.nativeEvent.layout.height; }, style: [s.folhaBaixo, !grabber && s.folhaSemPuxador, { transform: [{ translateY: arrasto }] }, style], children: [grabber ? (_jsx(View, { style: s.puxadorArea, accessible: false, importantForAccessibility: "no-hide-descendants", children: _jsx(View, { style: s.puxador }) })) : null, title ? (_jsx(View, { style: s.cabecalho, children: _jsx(Text, { size: "lg", weight: 500, accessibilityRole: "header", style: s.titulo, children: title }) })) : null, _jsx(Corpo, { ...(scroll ? { contentContainerStyle: s.corpo } : { style: s.corpo }), children: _jsx(NaSuperficie.Provider, { value: true, children: children }) }), _jsx(RecuoDaFolha, {})] })] }) }) }));
+    }), [draggable, onClose, arrasto, reduzir, t.spring.springFirm, t.spring.springSmooth, t.size.space6]);
+    // O véu acompanha: com a folha descendo, ele clareia junto (até 30% no fim do caminho).
+    const veu = alturaDaFolha > 0
+        ? arrasto.interpolate({ inputRange: [0, alturaDaFolha], outputRange: [1, 0.3], extrapolate: "clamp" }) : 1;
+    return (_jsx(ForaDaMarca, { children: _jsx(Modal, { visible: open, transparent: true, animationType: reduzir !== false ? "none" : "slide", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: onClose, testID: testID, children: _jsxs(KeyboardAvoiding, { style: [s.fundo, s.semCor], children: [_jsx(Animated.View, { pointerEvents: "none", style: [s.fundoDeToque, s.veu, { opacity: veu }] }), _jsx(Pressable, { style: s.fundoDeToque, onPress: onClose, accessible: false, testID: testID ? `${testID}-fundo` : undefined }), _jsxs(Animated.View, { ...naoAtravessa, ...gestos.panHandlers, onLayout: (e) => { altura.current = e.nativeEvent.layout.height; setAlturaDaFolha(altura.current); }, style: [s.folhaBaixo, !grabber && s.folhaSemPuxador, { transform: [{ translateY: arrasto }] }, style], children: [grabber ? (_jsx(View, { style: s.puxadorArea, accessible: false, importantForAccessibility: "no-hide-descendants", children: _jsx(View, { style: s.puxador }) })) : null, title ? (_jsx(View, { style: s.cabecalho, children: _jsx(Text, { size: "lg", weight: 500, accessibilityRole: "header", style: s.titulo, children: title }) })) : null, _jsx(Corpo, { ...(scroll ? { contentContainerStyle: s.corpo } : { style: s.corpo }), children: _jsx(NaSuperficie.Provider, { value: true, children: children }) }), _jsx(RecuoDaFolha, {})] })] }) }) }));
 }

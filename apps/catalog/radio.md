@@ -84,4 +84,4 @@ align: start, the default on the web, centres the dot on the first line; center 
 | `checked / defaultChecked` | `boolean` | — | Controlled or uncontrolled. |
 | `disabled` | `boolean` | false | Native disabled; the option keeps its place in the list. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. |
-| `align` | `"start" \| "center"` | "start" | Where the dot sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. |
+| `align` | `"start" \| "center"` | "start" | Where the dot sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. Since 0.103.0 the native default is start as well (it was center). |

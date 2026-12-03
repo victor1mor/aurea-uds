@@ -256,6 +256,7 @@ function AvisosAncorados() {
             }) }) });
 }
 import { NOMES_PHOSPHOR, NOMES_BOLD } from "./icon-names.js";
+import { useTrocaDoIcone } from "./vida-client.js";
 // spriteUrl aqui é OVERRIDE local (dois sprites na mesma página, por exemplo). O normal é
 // não passar nada e deixar o AureaProvider dizer de onde vêm os glifos.
 // A forma cheia é o símbolo `i-<nome>-fill` do sprite. Só os nomes do Phosphor a têm: um nome
@@ -264,13 +265,21 @@ import { NOMES_PHOSPHOR, NOMES_BOLD } from "./icon-names.js";
 const idDoIcone = (name, weight = "regular") => weight === "fill" && NOMES_PHOSPHOR.has(name) ? `i-${name}-fill`
     : weight === "bold" && NOMES_BOLD.has(name) ? `i-${name}-bold` : `i-${name}`;
 // `color` vai no `style` (e não no atributo `color` do SVG, que qualquer regra de CSS vence): o desenho pinta com `currentColor`.
+// O ÍCONE QUE SE TRANSFORMA (o lote 137, o 1.0-G): quando o nome muda, as duas formas moram no mesmo `<svg>` por um
+// instante — a velha sai girando e encolhendo, a nova entra crescendo do borrão (o CSS, `.icon-in`/`.icon-out`). Parado, é
+// um `<use>` só, como sempre. Com menos movimento, sem a folha ou dentro de um `Button` comum (que anima os ícones dele), a
+// troca é de uma vez.
 export function Icon({ name, spriteUrl, size, weight, color, label, className, style, ...props }) {
     const base = useSpriteUrl();
+    const sprite = spriteUrl ?? base;
+    const id = typeof name === "function" ? null : idDoIcone(name, weight);
+    const { ref, troca, fim } = useTrocaDoIcone(id, typeof name === "string" ? name : null);
     const nome = label ? { role: "img", ["aria-label"]: label } : { ["aria-hidden"]: true };
     const pele = { className: cx("icon", peleDoEixo("icon", size), className), style: color ? { color, ...style } : style };
     if (typeof name === "function") {
         const Desenho = name;
         return _jsx(Desenho, { ...nome, ...pele, ...props });
     }
-    return _jsx("svg", { ...nome, ...pele, ...props, children: _jsx("use", { href: `${spriteUrl ?? base}#${idDoIcone(name, weight)}` }) });
+    return _jsx("svg", { ref: ref, ...nome, ...pele, ...props, children: troca ? _jsxs(_Fragment, { children: [_jsx("use", { className: "icon-out", href: `${sprite}#${troca.de}` }, `o${troca.n}`), _jsx("use", { className: "icon-in", href: `${sprite}#${id}`, onAnimationEnd: fim }, `i${troca.n}`)] })
+            : _jsx("use", { href: `${sprite}#${id}` }) });
 }

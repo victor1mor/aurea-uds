@@ -4056,6 +4056,8 @@ const [deleted, setDeleted] = useState(false);
 | `aria-disabled` | `boolean` | — | Inert but REACHABLE: the control keeps its place in the tab order and announces itself as disabled, and this component blocks activation — the attribute is semantics only, so leaving it to the browser would announce "disabled" on a button that still acts. Use it when there IS a why to tell, and put the why in a Tooltip, which now reaches. There is no permission component in Aurea and there will not be one: hiding an action is {can ? … : …} in your own code, and hiding a button is not security. |
 | `leadingIcon` | `AureaIcon` | — | Glyph before the label — a name from the allowlist, or the app’s own drawing (a component that returns its <svg>), as Icon and IconButton take. |
 | `trailingIcon` | `AureaIcon` | — | Glyph after the label — a name, or the app’s own drawing, as leadingIcon. |
+| `leading` | `ReactNode` | — | A free slot before the label, ahead of `leadingIcon`: the logo of a service (“Sign in with …”), an image from the app. Aurea does not tint what goes in, so a third-party mark keeps its own colour. The same name as on native. |
+| `trailing` | `ReactNode` | — | The same free slot after the label, after `trailingIcon`: a count, a badge. |
 | `type` | `button \| submit \| reset` | button | Deliberately not submit: a Cancel inside a form must not fire the main action. |
 | `fullWidth` | `boolean` | false | Stretches to the container. Only the width changes — the pill radius is invariant. |
 | `quiet` | `boolean` | false | Less weight: muted text one step smaller (12 on sm) — a site header's tool button, as the reference's "Theme". The box and the background stay the appearance's. |
@@ -4252,7 +4254,7 @@ import {Calendar} from "@aurea-uds/react/calendar";
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `mode` | `"single" \| "range" \| "multiple"` | none | What a click does. `single` picks one day, `range` picks a start and an end, `multiple` collects days that need not touch. |
+| `mode` | `"single" \| "range" \| "multiple"` | none | What a click does. `single` picks one day, `range` picks a start and an end, `multiple` collects days that need not touch. In `range`, the days between the ends sit on one band and the ends close it, and the chosen band grows in with the firm spring. |
 | `selected` | `Date \| DateRange \| Date[]` | none | The current selection. Its shape follows `mode`. |
 | `onSelect` | `(value) => void` | none | Called with the new selection. Without it the calendar is read-only, which is a legitimate use: a month with days marked. |
 | `disabled` | `Matcher \| Matcher[]` | none | Days that cannot be picked — a date, a range, `{before}`/`{after}`, weekdays, or a function. This is what a native date input cannot do, and the reason this component exists. |
@@ -4580,9 +4582,9 @@ align: start, the default on the web, centres the box on the first line; center 
 | `checked / defaultChecked` | `boolean` | — | Controlled or uncontrolled. For the third state, the one between, use indeterminate. |
 | `indeterminate` | `boolean` | false | Some, not all — the "select all" of a list with part of it selected. The box shows a dash in the checked colour, and a screen reader hears "mixed" (the input's indeterminate property, set by the component). The app controls it: a click checks or clears the box, and the app says whether it stays indeterminate. Web only. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. It is not the HTML size attribute, which does not exist on a checkbox anyway. |
-| `variant` | `"default" \| "pill"` | "default" | pill puts a capsule around the box and the label (the --fill-2 fill, weight 600): the whole capsule is the target, 44 tall (--target-min, box 24), or 36 with size="sm" or "md" (--control-h-md, box 20). The focus ring goes around the capsule. |
-| `tone` | `"success"` | — | With variant="pill", a checked capsule turns to done: the capsule green at 18%, the label and the box in --success-400. |
-| `align` | `"start" \| "center"` | "start" | Where the box sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. |
+| `variant` | `"default" \| "pill"` | "default" | pill puts a capsule around the box and the label (the --fill-2 fill, weight 600): the whole capsule is the target, 44 tall (--target-min, box 24), or 36 with size="sm" or "md" (--control-h-md, box 20). The focus ring goes around the capsule. Native too. |
+| `tone` | `"success"` | — | With variant="pill", a checked capsule turns to done: the capsule green at 18%, the label and the box in --success-400. Native too. |
+| `align` | `"start" \| "center"` | "start" | Where the box sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. Since 0.103.0 the native default is start as well (it was center). |
 </page>
 
 <page url="https://aureauds.dev/checkboxgroup.html">
@@ -6334,6 +6336,96 @@ The three terminal faces (loading, error, empty) replace the content; every othe
 | `onCatch` | `(error: unknown, info: ErrorInfo) => void` | — | Called once for each error caught by catchErrors, with the error and React's component stack — the place to send it to your error log. |
 </page>
 
+<page url="https://aureauds.dev/datefield.html">
+# DateField
+
+DateField is a date typed in parts — day, month and year, in the order of the language. Each part takes focus; the arrows step it and the number rolls, and a full part moves on to the next. For a date picked on a calendar, DatePicker.
+
+## Usage
+
+```tsx
+import {DateField} from "@aurea-uds/react";
+```
+
+```tsx
+<Field label="Date of birth">
+  <DateField defaultValue={new Date(1990, 4, 21)} name="birth" />
+</Field>
+```
+
+- Each part is a spinbutton: ArrowUp and ArrowDown step it and wrap, Home and End go to the ends, Backspace erases.
+
+- Typing fills the part and moves on when it is full; ArrowLeft and ArrowRight move between the parts.
+
+- The order, the separators and the part names come from locale. Without it, English.
+
+- onChange gets the date once the three parts are filled, and null when one is erased. name sends yyyy-mm-dd.
+
+- Inside a Field, the label names the group and the error turns it red, like every other field.
+
+## Examples
+
+### Another language
+
+The parts follow the order of the language: day, month and year in Brazilian Portuguese.
+
+```tsx
+<Field label="Vencimento">
+  <DateField locale="pt-BR" defaultValue={new Date(2026, 11, 3)} />
+</Field>
+```
+
+### With an error
+
+Inside a Field with error, the field turns red and the error is read with it.
+
+```tsx
+<Field label="Expiry date" error="Enter the expiry date">
+  <DateField />
+</Field>
+```
+
+### Sizes
+
+The field height, on the same scale as Input. md is the default.
+
+```tsx
+<Field label="Small">
+  <DateField size="sm" defaultValue={new Date(2026, 7, 12)} />
+</Field>
+<Field label="Medium">
+  <DateField defaultValue={new Date(2026, 7, 12)} />
+</Field>
+<Field label="Large">
+  <DateField size="lg" defaultValue={new Date(2026, 7, 12)} />
+</Field>
+```
+
+### Disabled
+
+No part takes focus.
+
+```tsx
+<Field label="Start date">
+  <DateField defaultValue={new Date(2026, 7, 12)} disabled />
+</Field>
+```
+
+## API Reference
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `value` | `Date \| null` | — | The date (controlled). null is empty. |
+| `defaultValue` | `Date \| null` | — | The starting date when you do not control it. |
+| `onChange` | `(date: Date \| null) => void` | — | Called with the date once day, month and year are all filled, and with null when one of them is erased. |
+| `locale` | `string` | "en-US" | The language: the order of the parts, the separators and the name of each part. |
+| `size` | `"sm" \| "md" \| "lg"` | "md" | The field height, the same scale as Input. Accepts a responsive object. |
+| `disabled` | `boolean` | false | No part takes focus or changes. |
+| `name` | `string` | — | Sends the value with the form, in a hidden input. Empty while a part is missing. |
+| `aria-invalid` | `boolean` | false | The invalid look, the same as the other fields. Inside a Field with error it arrives on its own. |
+| `aria-label` | `string` | — | The name of the group when there is no Field around it. |
+</page>
+
 <page url="https://aureauds.dev/datepicker.html">
 # DatePicker
 
@@ -6361,6 +6453,8 @@ import {DatePicker} from "@aurea-uds/react/calendar";
 
 - name sends the LOCAL date as yyyy-mm-dd; a range goes as yyyy-mm-dd/yyyy-mm-dd.
 
+- mode="time" asks for the time, typed in parts (the TimeField), with the value still a Date.
+
 ## Examples
 
 ### A range
@@ -6370,6 +6464,16 @@ The first pick is one end and the second the other, in any order.
 ```tsx
 <Field label="Stay">
   <DatePicker range defaultValue={{from: new Date(2026, 7, 12), to: new Date(2026, 7, 18)}} name="stay" />
+</Field>
+```
+
+### A time
+
+mode="time" asks for the time instead of the date: the hour and minute typed in parts, with no calendar. The value is a Date, as in the native DatePicker.
+
+```tsx
+<Field label="Pickup">
+  <DatePicker mode="time" defaultValue={new Date(2026, 7, 12, 15, 30)} />
 </Field>
 ```
 
@@ -6409,6 +6513,7 @@ The field height, on the same scale as Select and Input. md is the default.
 | `defaultValue` | `Date \| DateRange` | — | The starting date when you do not control it. |
 | `onChange` | `(value) => void` | — | Called on every pick. A single date closes the calendar; a range closes on the second pick. |
 | `range` | `boolean` | false | Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. |
+| `mode` | `"date" \| "time"` | "date" | time asks for the time instead of the date: the hour and minute typed in parts (the TimeField), with no calendar, and the value a Date as in the native package. |
 | `minimumDate` | `Date` | — | Days before it are disabled, and the calendar does not go back past its month. |
 | `maximumDate` | `Date` | — | Days after it are disabled, and the calendar does not go past its month. |
 | `format` | `(d: Date) => string` | the locale's language | How a date is written on the trigger. The default is day, short month and year in the language of locale — English without it, the same on the server and in the browser. |
@@ -6825,7 +6930,7 @@ The heading level belongs to the page, not to the component: h3 by default, the 
 | `description` | `ReactNode` | — | One line on why it is empty, or on what fills it. |
 | `action` | `ReactNode` | — | The way out — usually a Button. An empty state with nothing to do next is a dead end. |
 | `icon` | `IconName` | — | Glyph above the title, rendered at size xl. Defaults to `document--blank`. |
-| `framed` | `boolean` | false | Puts the icon inside a round frame of 64, the same one the native EmptyState always has. Without it, the icon stands alone, as before. |
+| `framed` | `boolean` | false (web) · true (native) | Puts the icon inside a round frame of 64. On the web it is off unless you ask for it; on native it is on, and `framed={false}` shows the icon alone, as the web does by default. |
 | `state` | `waiting_user \| waiting_approval \| waiting_dependency \| offline \| stale \| partial \| degraded` | — | Universal state (Part J). It derives no colour on purpose — an empty view is already neutral, and colouring it would be an alarm where there is only absence. What it does is set `data-state` and supply the default description, so “no connection” is not seven different sentences on seven screens. |
 </page>
 
@@ -7024,6 +7129,14 @@ Without multiple, a new pick replaces the previous file instead of stacking.
 <FileInput label="Avatar" accept="image/png,image/jpeg" maxSize={512000} />
 ```
 
+### At most three files
+
+max is the most the field holds: extra files are cut, and when it is full the drop area hides — removing a file brings it back. A new row opens with a spring.
+
+```tsx
+<FileInput label="Photos" accept="image/*" multiple max={3} />
+```
+
 ### With an error
 
 Inside a Field with error, the drop area turns red like every other field and a screen reader hears "invalid". Outside a Field, pass aria-invalid. A refused file still turns it red on its own.
@@ -7049,6 +7162,9 @@ disabled fades the drop area, keeps the file picker closed and refuses a dropped
 | `accept` | `string` | — | MIME types or extensions, checked on drop too — not only in the picker dialog. |
 | `maxSize` | `number` | — | Limit in bytes. Over it the file is refused with a readable message, not silently. |
 | `multiple` | `boolean` | false | More than one file per pick. |
+| `max` | `number` | — | The most files the field holds. Extra files are cut, and when it is full the drop area hides; removing a file brings it back. |
+| `value` | `readonly File[]` | — | The chosen files (controlled): the field shows these, and onChange gets the new list. |
+| `onChange` | `(files: File[]) => void` | — | Called with the whole list whenever a file is added or removed. A new row opens with the firm spring. |
 | `onFilesChange` | `(files: File[]) => void` | — | Fires with the accepted list, after filtering by type and size. |
 | `upload` | `(ctx: UploadContext) => Promise<void>` | — | Real upload with progress, cancel and retry. Without it the component only collects files. |
 | `label` | `string` | — | Names the drop zone. |
@@ -9704,7 +9820,7 @@ align: start, the default on the web, centres the dot on the first line; center 
 | `checked / defaultChecked` | `boolean` | — | Controlled or uncontrolled. |
 | `disabled` | `boolean` | false | Native disabled; the option keeps its place in the list. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. |
-| `align` | `"start" \| "center"` | "start" | Where the dot sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. |
+| `align` | `"start" \| "center"` | "start" | Where the dot sits against the text: start centres it on the first line, center on the whole block. It only changes with text of more than one line. The same prop as the native package. Since 0.103.0 the native default is start as well (it was center). |
 </page>
 
 <page url="https://aureauds.dev/radiogroup.html">
@@ -9813,8 +9929,8 @@ indicatorPlacement="end" puts the dot at the end of the row and the name at the 
 | `invalid` | `boolean` | false | Paints every option invalid, as the native invalid; error already does it. |
 | `required` | `boolean` | false | The asterisk on the label, and required on the options. |
 | `variant` | `"list" \| "card"` | "list" | card makes each option a whole card (the card skin: radius 22, the card padding and fill), 12 apart; the chosen card rises 4 with a large shadow and the selected-tab fill. The same name as the native RadioGroup. Still for people who ask for less motion; the focus ring goes around the whole card. |
-| `indicatorPlacement` | `"start" \| "end" \| "none"` | "start" | Where the dot sits: start (the default) or end, at the end of the row with the name at the start — the native package's value. none removes it, only with variant="card", where the card itself shows the choice; the option is still a native radio inside. |
-| `RadioGroup.Item` | `component` | — | The option: the Radio (value, label, description, disabled). |
+| `indicatorPlacement` | `"start" \| "end" \| "none"` | "start" | Where the dot sits: start (the default) or end, at the end of the row with the name at the start — the native package's value. none removes it, only with variant="card", where the card itself shows the choice; the option is still a native radio inside. Native too. |
+| `RadioGroup.Item` | `component` | — | The option: the Radio (value, label, description, disabled), and icon — a picture before the name that switches to the filled form when the option is chosen, the same as the native package. |
 </page>
 
 <page url="https://aureauds.dev/range.html">
@@ -10207,11 +10323,11 @@ disabled on the control dims every segment, and none can be chosen; the screen r
 | `onChange` | `(v: string) => void` | — | Fires with the new value. Not needed when the items are links (href). |
 | `label` | `string` | — | Accessible name of the set. |
 | `fullWidth` | `boolean` | false | Fills the row: each segment grows from its own label and never shrinks below it, so no label wraps. When the options do not fit, the control runs past its container, as without the prop; wrap breaks it onto more lines. The name the reference library gives this prop on its toggle-button group; the same prop on native. |
-| `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | md | sm (34) is the low capsule of the reference's documentation switch: 24 tabs, 14 text. md (40) is the default. lg (44) and xl (48) are the tall capsules — the Web \| Native switch and the area switch of this site. Web only. 2xl: 48 segments (--space-12), 20 icons, 16 letters. |
+| `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | md | sm (34) is the low capsule of the reference's documentation switch: 24 tabs, 14 text. md (40) is the default. lg (44) and xl (48) are the tall capsules — the Web \| Native switch and the area switch of this site. 2xl: 48 segments (--space-12), 20 icons, 16 letters. Native too, since 0.103.0. |
 | `selectedStyle` | `"current" \| "neutral" \| "contrast" \| "brand" \| "ring" \| "dot" \| "emphasis"` | "current" | The colour of the selected segment: current — the raised capsule with the yellow line, the default (on React Native, the yellow capsule) — neutral (the raised capsule, no line), contrast (graphite), brand (yellow), ring (the neutral capsule with a yellow ring) or dot (the neutral capsule with a yellow dot before the label; the dot's place is kept in every segment so the width does not jump) or emphasis (the raised capsule with the emphasis letter — yellow in the dark theme, the text colour in the light one — and no line). Written as data-segment-style; the same attribute on a container, or on <html>, sets it for every segmented control inside. Web and React Native. |
-| `items[].icon` | `IconName` | — | An icon before the label (16, 8 from it); the selected item switches to the filled form by itself. |
-| `wrap` | `boolean` | false | The track breaks onto more lines when the options do not fit, and takes the card radius (22). |
-| `orientation` | `"horizontal" \| "vertical"` | "horizontal" | vertical stands the control up: the control as wide as its widest segment and every segment that width, the track with the card radius (22). With fullWidth it takes the width of its container. |
+| `items[].icon` | `IconName` | — | An icon before the label (16, 8 from it); the selected item switches to the filled form by itself. Native too. |
+| `wrap` | `boolean` | false | The track breaks onto more lines when the options do not fit, and takes the card radius (22). Native too. |
+| `orientation` | `"horizontal" \| "vertical"` | "horizontal" | vertical stands the control up: the control as wide as its widest segment and every segment that width, the track with the card radius (22). With fullWidth it takes the width of its container. Native too. |
 | `className` | `string` | — | Web only. Added to the track (the radio group, or the <nav> when every item has href). |
 | `justify` | `"start" \| "center" \| "end"` | "start" | Where the control sits when it fits on the line. With fullWidth it fills the line and justify has no effect. The same prop as the native package. |
 | `disabled` | `boolean` | false | Every segment unavailable: dimmed, nothing can be chosen, and the screen reader hears them as unavailable. A single segment uses items[].disabled. The same prop as the native package. |
@@ -11479,7 +11595,7 @@ align: center, the default, centres the switch on the whole block; start puts it
 | `disabled` | `boolean` | false | Native disabled. |
 | `className` | `string` | — | Extra classes. Switch applies immediately; a Checkbox waits for the form to be submitted. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. |
-| `align` | `"center" \| "start"` | "center" | Where the switch sits against the text: center on the whole block, start at the top of the first line. It only changes with text of more than one line. The same prop as the native package. |
+| `align` | `"center" \| "start"` | "center" | Where the switch sits against the text: center on the whole block, start centres it on the first line. It only changes with text of more than one line. On the web the default is center; on native it is start since 0.103.0 (it was center). |
 </page>
 
 <page url="https://aureauds.dev/table.html">
@@ -12036,6 +12152,87 @@ The control sizes, from xs to xl; on a touch screen every size floors at 44.
 | `className` | `string` | — | Added to the button. |
 | `grow` | `boolean` | false | Inherited from Button: the button takes the free space of its row. |
 | `transition` | `reveal \| eclipse \| none` | reveal | Web only. How the new theme arrives: `reveal` grows from the button in a circle across the page; `eclipse` crosses the page from left to right; `none` switches at once. Uses the browser's view transition; without it, or with reduced motion, the switch is immediate. Only the toggle button (mode `light-dark`). On both platforms the sun and moon swap with a turn on the firm spring. |
+</page>
+
+<page url="https://aureauds.dev/timefield.html">
+# TimeField
+
+TimeField is a time typed in parts — hour and minute, and AM/PM when the language uses it. The arrows step a part and the number rolls: a later time comes up from below, an earlier one down from above.
+
+## Usage
+
+```tsx
+import {TimeField} from "@aurea-uds/react";
+```
+
+```tsx
+<Field label="Alarm">
+  <TimeField defaultValue="07:30" name="alarm" />
+</Field>
+```
+
+- The value is hh:mm in 24 hours, the same as Input type="time", whatever clock is shown.
+
+- hourCycle forces the 12-hour or the 24-hour clock; without it, the one the language uses.
+
+- Each part is a spinbutton: the arrows step and wrap, typing fills and moves on, Backspace erases.
+
+- On the AM/PM part, typing A or P picks it.
+
+- Inside a Field, the label names the group and the error turns it red.
+
+## Examples
+
+### The 24-hour clock
+
+hourCycle={24} drops the AM/PM part.
+
+```tsx
+<Field label="Departure">
+  <TimeField hourCycle={24} defaultValue="18:45" />
+</Field>
+```
+
+### With an error
+
+Inside a Field with error, the field turns red and the error is read with it.
+
+```tsx
+<Field label="Pickup time" error="Choose a time">
+  <TimeField />
+</Field>
+```
+
+### Sizes
+
+The field height, on the same scale as Input. md is the default.
+
+```tsx
+<Field label="Small">
+  <TimeField size="sm" defaultValue="09:00" />
+</Field>
+<Field label="Medium">
+  <TimeField defaultValue="09:00" />
+</Field>
+<Field label="Large">
+  <TimeField size="lg" defaultValue="09:00" />
+</Field>
+```
+
+## API Reference
+
+| Prop | Type | Default | Description |
+|---|---|---|---|
+| `value` | `string \| null` | — | The time as hh:mm in 24 hours, the same value as Input type="time" (controlled). null is empty. |
+| `defaultValue` | `string \| null` | — | The starting time when you do not control it. |
+| `onChange` | `(time: string \| null) => void` | — | Called with hh:mm once hour and minute are filled, and with null when one of them is erased. |
+| `hourCycle` | `12 \| 24` | the language's | Forces the 12-hour clock (with AM/PM) or the 24-hour one. |
+| `locale` | `string` | "en-US" | The language: the order of the parts, the separators and the name of each part. |
+| `size` | `"sm" \| "md" \| "lg"` | "md" | The field height, the same scale as Input. Accepts a responsive object. |
+| `disabled` | `boolean` | false | No part takes focus or changes. |
+| `name` | `string` | — | Sends the value with the form, in a hidden input. Empty while a part is missing. |
+| `aria-invalid` | `boolean` | false | The invalid look, the same as the other fields. Inside a Field with error it arrives on its own. |
+| `aria-label` | `string` | — | The name of the group when there is no Field around it. |
 </page>
 
 <page url="https://aureauds.dev/timeline.html">
@@ -20043,6 +20240,106 @@ export function OnCall({incident, services, latency, events: initialEvents, tail
     </Card>
   );
 }
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-103-0.html">
+# v0.103.0
+
+Choice fields move with the spring tokens, DateField and TimeField arrive, and native catches up with the web on Checkbox, RadioGroup and SegmentedControl.
+
+## Changed
+
+On the web, only the change moves: at rest the HTML is the same as before, and with reduced motion nothing moves.
+
+- `Checkbox` and `CheckboxGroup`: when checked, the check mark draws from left to right and grows in with the firm spring; when unchecked, it leaves faster. The indeterminate dash and the `pill` capsule do the same.
+- `Radio` and `RadioGroup`: the dot of the new option comes in with the firm spring, and the old one shrinks away. In `variant="card"`, the chosen card rises a little.
+- `Switch`: the knob travels with the firm spring. Pressing it does not change.
+- `TagGroup`: a new tag grows in; when one is removed, the others slide to their new place.
+- `Calendar`: the new month comes in from the side you moved to, the month name changes only in the letters that differ, the mark of the chosen day slides to the new day, and a pressed day sinks to 0.9 and springs back.
+- `Calendar mode="range"` and `DatePicker range`: the days between the ends sit on one soft band, and the two ends close it. Before, the middle days looked the same as the ends.
+- `DatePicker`: when another day is picked, the field text changes only in the parts that differ.
+- `ColorArea` and `ColorPicker`: a click on a point takes the knob there with the firm spring, while dragging stays under the pointer. The colour window is 248 wide (it was 240).
+- `FileInput`: with a file over the drop area, its icon rises; the rows of the queue open and close their height with the spring.
+
+On native, the same pieces move with the `t.spring` springs, and with reduced motion nothing moves.
+
+- `Checkbox`, `Radio` and `RadioGroup`: the mark comes in with the firm spring.
+- `Switch`: the knob travels with the firm spring.
+- `TagGroup` and `PhotoInput`: a new tag or a new thumbnail grows in. What is there when the screen opens does not move.
+- `FileInput`: a new row opens its height.
+- **Native `Checkbox`, `Radio` and `Switch` sit at the top by default**: without `align`, the mark is centred on the first line of the label, as on the web (it was centred on the whole block). `align="center"` keeps the old look. This changes labels or descriptions of more than one line that did not pass `align`.
+
+## Added
+
+- **`DateField` and `TimeField`**: a date or a time typed in parts — day, month and year; hour, minute and AM/PM —, in the order of the language (`locale`). Each part is a spinbutton: the arrows step it (and the number rolls), typing fills it and moves on, Backspace erases, Home and End go to the ends. Inside a `Field`, the label and the error reach them on their own.
+- **`DatePicker mode="time"`**: the time, typed in parts, with the value a `Date` — the same as native.
+- **`icon` on `RadioGroup.Item`**: a picture before the name, filled when the option is chosen, as on native.
+- **`value`, `onChange` and `max` on `FileInput`**: the files controlled from outside, and the most the field holds — extra files are cut, and when it is full the drop area hides until a file is removed.
+- **Native catches up with the web**: `Checkbox variant="pill"` and `tone="success"`; `RadioGroup indicatorPlacement="none"` on cards; `SegmentedControl` with `size`, `icon` on items, `wrap` and `orientation="vertical"`.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.103.0 @aurea-uds/core@0.103.0 @aurea-uds/fonts@0.103.0 @aurea-uds/icons@0.103.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.103.0
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-101-0.html">
+# v0.101.0
+
+Menus, dialogs, popovers, progress and empty states move with the spring tokens, a button's icon morphs when it changes, and the web Button gains leading and trailing slots.
+
+## Changed
+
+On the web, only the change moves: at rest the HTML is the same as before, and with reduced motion nothing moves.
+
+- `DropdownMenu`, `ContextMenu`, `Menubar` and submenus: the menu grows from near its trigger with the spring, the items come in one after the other from top to bottom, and the background of the item under the pointer slides from one item to the next. With the keyboard it jumps, without sliding.
+- `Icon` inside an icon-only button: when the icon name changes (copy → check), the old glyph turns and shrinks away while the new one turns and grows in (the firm spring). A change of weight only (the filled glyph of a selected item) does not animate.
+- `Dialog` and `ConfirmDialog`: the window rises a little and grows from 0.96 to its full size (the smooth spring); it used to grow from 1.05. When the title changes, the new one rises out of a blur.
+- `Drawer`: arrives with the smooth spring and settles.
+- `Popover`, `HoverCard` and `Tooltip`: settle with the spring, growing from near what opened them.
+- `Progress` and `ProgressCircle`: move to the new value with the firm spring, and the `Progress` number rolls along. The indeterminate bar does not change.
+- `Skeleton`: the pulse lasts 2 s, and each box in a group pulses a little after the one above it.
+- `EmptyState`: when the text changes, the new text rises in and the height moves to the new one.
+- `NotificationCenter`: on opening, the bell swings a little and the list grows from near it.
+
+On native, the same pieces move with the `t.spring` springs, and with reduced motion nothing moves.
+
+- Native `DropdownMenu` and `Popover` come in with the spring, and the menu items come in one after the other. Closing stays quick.
+- Native `IconButton`: the icon morphs as on the web.
+- Native `Dialog` and `ConfirmDialog`: the window rises a little and grows from 0.96.
+- Native `Drawer`: arrives with the smooth spring.
+- Native `BottomSheet`: released past the threshold, it leaves with the speed of the finger; before it, it springs back; the backdrop lightens as the sheet goes down; and if the finger goes down and then back above where it started, the sheet rises only a little, with resistance.
+- Native `Progress`: moves to the new value with the firm spring.
+- Native `Skeleton`: the pulse lasts 2 s, as on the web.
+- Native `EmptyState`: when the text changes, the new text rises in and the height follows.
+
+## Added
+
+- **`leading` and `trailing` on the web `Button`**: a free slot before and after the label (a logo, an image, a count), with the same name as on native. Aurea does not tint what goes in.
+- **`framed` on the native `EmptyState`**: with `framed={false}`, the icon stands alone, without the round frame, as the web shows it by default. Without the prop nothing changes.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.101.0 @aurea-uds/core@0.101.0 @aurea-uds/fonts@0.101.0 @aurea-uds/icons@0.101.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.101.0
 ```
 </page>
 

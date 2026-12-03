@@ -4745,6 +4745,42 @@ img,svg { display:block; }
    então o `disabled` chegava ao campo e nada mudava na tela. A peça inteira recua, marca e nome, como na referência
    (o estado de desativado dela vai na raiz do controle, a 0,5). Vale também para as opções de um grupo desativado. */
 .checkbox:has(> input:disabled),.radio:has(> input:disabled),.switch:has(> input:disabled) { opacity:var(--opacity-disabled); cursor:not-allowed; }
+/* ── O LOTE 139 (o 1.0-G, a onda 3 — os campos de ESCOLHA; ADR-0096) ─────────────────────────────────────────────────
+   A caixa, o rádio e a chave são MARCAÇÃO PURA (sem código do navegador): o movimento é TRANSIÇÃO, que só roda quando o
+   estado muda — o que já está marcado ao carregar não "aparece". Em repouso, nada muda: o desenho parado é o de antes.
+   Com menos movimento, a regra global corta a transição e a troca é de uma vez.
+   • A CAIXA: o visto (e o tracinho do meio-marcado, pelo mesmo desenho) se DESENHA da esquerda para a direita — o recorte
+     que abre, o mesmo do visto do botão (o lote 124) — e cresce de 0,6 com a mola firme; o fundo entra em cor. Desmarcar
+     apaga o visto na hora e o fundo sai no tempo curto (sai mais rápido do que entra).
+   • O RÁDIO: o ponto novo entra com a mola firme (passa de leve e assenta); o velho encolhe, no tempo curto.
+   • A CHAVE: a bolinha viaja com a mola firme (era a curva comum). O "apertar estica a bolinha" do kit NÃO entra: a chave
+     apertada fica como é (AUD-1, parte 3 — o Victor, 22/11/2026: "Fica como é hoje"). */
+.checkbox .control-mark,.radio .control-mark { transition:background-color var(--duration-fast) var(--ease-standard); }
+.checkbox .control-mark:after { content:""; inline-size:100%; block-size:100%; background:currentColor; clip-path:inset(0 100% 0 0); scale:.6; -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat; mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3.5 8.5l3 3 6-7' fill='none' stroke='%23000' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") center/contain no-repeat; }
+.checkbox input:is(:checked,:indeterminate) + .control-mark:after { clip-path:inset(0); scale:1; transition:clip-path var(--duration-slow) var(--ease-emphasized),scale var(--spring-firm); }
+.radio .control-mark:after { content:""; inline-size:100%; block-size:100%; border-radius:50%; background:var(--control-selected-dot); scale:0; transition:scale var(--duration-fast) var(--ease-standard); }@supports (corner-shape: superellipse(2)){.radio .control-mark:after{corner-shape:round}}
+.radio input:checked + .control-mark:after { transition:scale var(--spring-firm); }
+.switch-track:after { transition:transform var(--spring-firm),background var(--duration-base) var(--ease-standard); }
+/* • O CARTÃO DE ESCOLHA (`RadioGroup variant="card"`): o escolhido SOBE com a mola firme e a sombra cresce no tempo de base; o
+     que deixa de ser escolhido desce no tempo curto (as regras de sempre). O fundo não desliza de um cartão ao outro: os
+     cartões têm fundo próprio, e uma peça atrás deles ficaria escondida.
+   • O ÍCONE DA OPÇÃO (`RadioGroup.Item icon`, o mesmo nome do nativo): colado ANTES do nome, de 24 e no vão de 12, como lá. */
+.radio-group-cards > .radio:has(input:checked) { transition:background-color var(--duration-fast),box-shadow var(--duration-base) var(--ease-standard),translate var(--spring-firm); }
+.radio-icon-label { display:inline-flex; align-items:center; gap:var(--space-3); }
+/* • A ÁREA DE SOLTAR (`FileInput`): com o arquivo em cima, o ícone SOBE 4 com a mola firme; ao sair, desce no tempo curto. */
+.dropzone-icon { transition:color var(--duration-fast) var(--ease-standard),translate var(--duration-fast) var(--ease-standard); }
+.dropzone[data-dragging="true"] .dropzone-icon { translate:0 calc(-1 * var(--space-1)); transition:color var(--duration-fast) var(--ease-standard),translate var(--spring-firm); }
+/* • O CAMPO POR PARTES (`DateField`, `TimeField` e o `DatePicker mode="time"` — as peças da D6): a pele do campo (`.input`)
+     num grupo; cada parte é uma cápsula de 2 dos lados que, com o foco, ganha o fundo da escolha (o amarelo a 24%) — o foco
+     do campo inteiro é a linha do campo (a do `InputGroup`). O vazio é o traço na cor apagada; o separador, também. A parte
+     que rola fica recortada na própria altura. */
+.date-field { display:inline-flex; align-items:center; gap:0; cursor:text; font-variant-numeric:tabular-nums; }
+.date-field[data-disabled] { opacity:var(--opacity-disabled); cursor:not-allowed; }
+.date-field:focus-within { outline:var(--focus-width) solid var(--focus-strong); outline-offset:0; border-color:transparent; }
+.date-field-segment { display:inline-block; padding-inline:var(--space-05); border-radius:var(--radius-xs); overflow:clip; outline:none; caret-color:transparent; }@supports (corner-shape: superellipse(2)){.date-field-segment{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-xs) * 1.5)}}
+.date-field-segment:focus { background:color-mix(in oklab,var(--primary) 24%,transparent); }
+.date-field-segment[data-placeholder],.date-field-literal { color:var(--subtle-foreground); }
+.date-field-value { display:inline-block; }
 .range { width:100%; accent-color:var(--primary); }
 /* Slider VERTICAL, no `<input type=range>` NATIVO — sem trocar de motor.
 
@@ -4851,7 +4887,8 @@ img,svg { display:block; }
 .color-picker-trigger { display:inline-flex; align-items:center; gap:var(--space-3); padding:0; border:0; border-radius:var(--radius-full); background:none; color:var(--foreground); font:inherit; font-size:var(--text-sm); font-weight:var(--weight-medium); cursor:pointer; }@supports (corner-shape: superellipse(2)){.color-picker-trigger{corner-shape:round}}
 .color-picker-trigger:focus-visible { outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); }
 .color-picker-trigger:disabled { opacity:var(--opacity-disabled); cursor:not-allowed; }
-.color-picker-popover { min-width:0; inline-size:calc(2 * var(--space-24) + var(--space-8) + 2 * var(--space-2)); padding:calc(var(--space-2) - var(--border-width)) calc(var(--space-2) - var(--border-width)) calc(var(--space-3) - var(--border-width)); gap:var(--space-3); }
+/* O lote 139: a janela 240 → 248 (a medida de 24/11/2026, a da referência): a área por dentro, 232. */
+.color-picker-popover { min-width:0; inline-size:calc(2 * var(--space-24) + var(--space-10) + 2 * var(--space-2)); padding:calc(var(--space-2) - var(--border-width)) calc(var(--space-2) - var(--border-width)) calc(var(--space-3) - var(--border-width)); gap:var(--space-3); }
 .color-picker-popover > .color-area { max-inline-size:none; }
 
 /* A CÁPSULA é que tem de medir igual a um botão/campo ao lado — não o botão de dentro.
@@ -5308,6 +5345,10 @@ img,svg { display:block; }
 @media (width < 40em) { .banner:not(.banner-consent) { grid-template-columns:auto minmax(0,1fr); } .banner:not(.banner-consent)>:last-child { grid-column:2; justify-self:start; } }
 .progress { height:8px; overflow:hidden; border-radius:var(--radius-control); background:var(--surface-3); }@supports (corner-shape: superellipse(2)){.progress{corner-shape:round}}
 .progress>span { display:block; height:100%; border-radius:inherit; background:var(--primary); }@supports (corner-shape: superellipse(2)){.progress>span{corner-shape:inherit}}
+/* O lote 137 (o 1.0-G): a barra anda até o valor novo com a mola firme (era um pulo). A largura É a informação — o primeiro
+   dos sete da ADR-0096. Sem total, o pedaço que corre continua o laço de sempre. */
+.progress>span { transition:width var(--spring-firm); }
+.progress-indeterminate>span { transition:none; }
 /* AN-07 (03/10/2026): a caixa de fora, o texto de apoio e o tom. A anatomia é a da barra de progresso da
    referência (o pacote de estilos dela): a saída no alto à direita, `text-sm` médio com
    algarismos de largura igual, e um vão pequeno até o trilho. O tom é a lista fechada do `ButtonTone`:
@@ -5342,7 +5383,14 @@ img,svg { display:block; }
    ou fundo, viram duas superfícies para a mesma coisa — o defeito que a `.table-region` cobrou. */
 .data-state { display:grid; grid-template-columns:minmax(0, 1fr); gap:var(--space-3); }
 .skeleton { position:relative; overflow:hidden; border-radius:var(--radius-sm); background:var(--surface-3); }@supports (corner-shape: superellipse(2)){.skeleton{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-sm) * 1.5)}}
-.skeleton { animation:skeleton-pulse 1.35s ease-in-out infinite; } @keyframes skeleton-pulse { 50% { opacity:.55; } }
+/* O lote 137 (o 1.0-G e a medida da referência): o pulso mais calmo, 2 s (era 1,35 s), e em ONDA — numa fila de caixas, cada
+   uma pulsa um pouco depois da anterior (`--duration-base` de passo, até a sexta). É laço: tem o tempo próprio. */
+.skeleton { animation:skeleton-pulse 2s ease-in-out infinite; } @keyframes skeleton-pulse { 50% { opacity:.55; } }
+.skeleton:nth-child(2) { animation-delay:var(--duration-base); }
+.skeleton:nth-child(3) { animation-delay:calc(2 * var(--duration-base)); }
+.skeleton:nth-child(4) { animation-delay:calc(3 * var(--duration-base)); }
+.skeleton:nth-child(5) { animation-delay:calc(4 * var(--duration-base)); }
+.skeleton:nth-child(n+6) { animation-delay:calc(5 * var(--duration-base)); }
 /* 0.32.0: `animation="none"` para o pulso; e quem pediu menos movimento ao sistema também não o vê. */
 .skeleton-static { animation:none; }
 @media (prefers-reduced-motion:reduce) { .skeleton { animation:none; } }
@@ -5748,7 +5796,7 @@ img,svg { display:block; }
 .progress-circle > svg { inline-size:100%; block-size:100%; }
 .progress-circle-track,.progress-circle-fill { fill:none; stroke-width:4; }
 .progress-circle-track { stroke:var(--surface-3); }
-.progress-circle-fill { stroke:var(--progress-circle-fill); stroke-linecap:round; transform:rotate(-90deg); transform-box:fill-box; transform-origin:center; transition:stroke-dashoffset var(--duration-base) var(--ease-standard); }
+.progress-circle-fill { stroke:var(--progress-circle-fill); stroke-linecap:round; transform:rotate(-90deg); transform-box:fill-box; transform-origin:center; transition:stroke-dashoffset var(--spring-firm); }
 .progress-circle-sm { --progress-circle-size:var(--space-5); }
 .progress-circle-lg { --progress-circle-size:calc(var(--space-8) + var(--space-1)); }
 .progress-circle-neutral { --progress-circle-fill:var(--muted-foreground); }
@@ -6292,13 +6340,30 @@ button.tag-main { cursor:pointer; }
 .calendar td { padding:0; text-align:center; }
 .calendar td button { display:flex; align-items:center; justify-content:center; width:var(--control-h-md); height:var(--control-h-md); border:0; border-radius:var(--radius-full); background:transparent; color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); font-variant-numeric:tabular-nums; cursor:pointer; }@supports (corner-shape: superellipse(2)){.calendar td button{corner-shape:round}}
 @media (hover:hover) { .calendar td button:hover:not(:disabled):not([aria-disabled="true"]) { background:var(--secondary); } }
-.calendar td button:active:not(:disabled):not([aria-disabled="true"]) { transform:scale(.95); }
+/* O lote 139: o dia apertado afunda a 0,9 (era 0,95 — a medida de 24/11/2026, a da referência) e volta com a mola firme. */
+.calendar td button:active:not(:disabled):not([aria-disabled="true"]) { transform:scale(.9); }
+.calendar td button { transition:transform var(--spring-firm),background-color var(--duration-fast) var(--ease-standard),color var(--duration-fast) var(--ease-standard); }
 .calendar td[data-today] button { background:color-mix(in oklab,var(--primary) 10%,var(--secondary)); color:var(--primary-emphasis); }
 .calendar td[data-selected] button { background:var(--primary); color:var(--primary-foreground); }
 .calendar td[data-outside] button { color:var(--muted-foreground); opacity:.5; }
 .calendar td[data-selected][data-outside] button { background:var(--secondary); color:var(--muted-foreground); }
 .calendar td button:disabled { opacity:var(--opacity-disabled); text-decoration:line-through; cursor:not-allowed; }
 .calendar td[data-hidden] { visibility:hidden; }
+/* O INTERVALO (o lote 139 — o `RangeCalendar` aprovado na D6, 19/10/2026, como VARIAÇÃO: `Calendar mode="range"`, o motor
+   já escolhe intervalo, e o `DatePicker range` já o usa). Era cada dia do intervalo no amarelo cheio. Agora, como a
+   referência: as PONTAS cheias e o MEIO numa faixa suave, contínua de um dia ao outro, que arredonda onde a semana quebra.
+   A faixa é o fundo da CÉLULA (`td`); a ponta leva meia faixa do lado de dentro. O motor marca as pontas e o meio por
+   classe (`calendar-range-*`, dadas pelo `Calendar`). Início e fim no mesmo dia: sem faixa. */
+.calendar { --calendar-range:color-mix(in oklab,var(--primary) 18%,var(--secondary)); }
+.calendar td.calendar-range-middle { background:var(--calendar-range); }
+.calendar td.calendar-range-middle button { background:transparent; color:var(--foreground); }
+.calendar td.calendar-range-start:not(.calendar-range-end) { background:linear-gradient(to right,transparent 50%,var(--calendar-range) 50%); }
+.calendar td.calendar-range-end:not(.calendar-range-start) { background:linear-gradient(to left,transparent 50%,var(--calendar-range) 50%); }
+.calendar[dir="rtl"] td.calendar-range-start:not(.calendar-range-end) { background:linear-gradient(to left,transparent 50%,var(--calendar-range) 50%); }
+.calendar[dir="rtl"] td.calendar-range-end:not(.calendar-range-start) { background:linear-gradient(to right,transparent 50%,var(--calendar-range) 50%); }
+.calendar td.calendar-range-middle:first-child { border-start-start-radius:var(--radius-full); border-end-start-radius:var(--radius-full); }@supports (corner-shape: superellipse(2)){.calendar td.calendar-range-middle:first-child{corner-shape:round}}
+.calendar td.calendar-range-middle:last-child { border-start-end-radius:var(--radius-full); border-end-end-radius:var(--radius-full); }@supports (corner-shape: superellipse(2)){.calendar td.calendar-range-middle:last-child{corner-shape:round}}
+.calendar td[data-outside].calendar-range-middle { background:transparent; }
 .message { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--space-3); } .message-bubble { padding:var(--space-3) 14px; border-radius:var(--radius-xs) var(--radius-lg) var(--radius-lg) var(--radius-lg); background:var(--secondary); }@supports (corner-shape: superellipse(2)){.message-bubble{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-xs) * 1.5) calc(var(--radius-lg) * 1.5) calc(var(--radius-lg) * 1.5) calc(var(--radius-lg) * 1.5)}} .message-bubble p { margin:0; }
 /* Chat React (Fase 5.4): estrutura fixa em classe, não inline (auditoria 18/07, M14). */
 .message-status { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-3); margin-block-start:var(--space-2); }
@@ -6946,6 +7011,70 @@ button.tag-main { cursor:pointer; }
 .menu-item-destructive,.menu-item-destructive > .menu-item-trailing { color:var(--danger-400); }
 .menu-item-destructive[data-highlighted] { background:var(--danger-bg); }
 @media (hover:hover) { .menu-item-destructive:hover:not([data-disabled]) { background:var(--danger-bg); } }
+/* ═══ O QUE ABRE POR CIMA, COM VIDA — o 1.0-G, a onda 3 (o lote 137, ADR-0096) ═════════════════════════════════════════
+   Os menus, as janelas, as janelinhas e o andamento. Tempo e curva só dos tokens (as molas `--spring-*` e os
+   `--duration-*`); com menos movimento, a regra global corta tudo (e o JavaScript pergunta antes, no `vida-client.tsx`).
+   Sai mais rápido do que entra. Em repouso nada muda: cada regra daqui só age durante uma troca. Seção só deste lote,
+   perto das regras das peças, longe das seções dos outros lotes. */
+
+/* OS MENUS (`DropdownMenu`, `ContextMenu`, `Menubar` e o submenu deles — a marca `data-menu-vida`; a lista do `Select` e do
+   `Combobox` usa a mesma pele `.menu` e NÃO muda aqui). O menu cresce do lado do gatilho com a mola suave e os itens entram
+   em cascata curta, cada um um pouco depois do outro (até o sexto; `--menu-i` é a posição, que o React escreve). Fecha
+   no tempo rápido, sem cascata. */
+.menu[data-menu-vida] { isolation:isolate; transition:opacity var(--duration-base) var(--ease-standard),scale var(--spring-smooth); }
+.menu[data-menu-vida][data-ending-style] { transition:opacity var(--duration-fast) var(--ease-standard),scale var(--duration-fast) var(--ease-standard); }
+.menu[data-menu-vida] .menu-item { transition:opacity var(--duration-base) var(--ease-standard),translate var(--spring-smooth); transition-delay:calc(min(var(--menu-i,0),6) * var(--duration-fast) / 6); }
+.menu[data-menu-vida][data-starting-style] .menu-item { opacity:0; translate:0 calc(-1 * var(--space-1)); }
+.menu[data-menu-vida][data-ending-style] .menu-item { transition-delay:0s; }
+/* O DESTAQUE QUE DESLIZA: um fundo só, que anda de item em item com a mola firme quando o mouse passa; pelo teclado ele
+   PULA (`data-instant`). O JavaScript só o cria quando pode animar (`data-glide` no menu); sem ele, o item pinta o próprio
+   fundo, como sempre. Fica atrás dos itens (`z-index:-1` dentro do menu isolado). O item de perigo leva o fundo dele. */
+.menu[data-glide] { position:relative; }
+.menu-highlight { position:absolute; z-index:-1; inset-block-start:0; inset-inline-start:0; border-radius:var(--radius-control); background:var(--surface-3); opacity:0; pointer-events:none;
+  transition:translate var(--spring-firm),inline-size var(--spring-firm),block-size var(--spring-firm),border-radius var(--spring-firm),opacity var(--duration-fast) var(--ease-standard),background-color var(--duration-fast) var(--ease-standard); }@supports (corner-shape: superellipse(2)){.menu-highlight{corner-shape:round}}
+.menu-highlight[data-on] { opacity:1; }
+.menu-highlight[data-instant] { transition:opacity var(--duration-fast) var(--ease-standard); }
+.menu-highlight[data-tone="danger"] { background:var(--danger-bg); }
+.menu[data-glide] .menu-item[data-highlighted] { background:transparent; }
+@media (hover:hover) { .menu[data-glide] .menu-item:hover:not([data-disabled]) { background:transparent; } }
+
+/* O ÍCONE QUE SE TRANSFORMA (`Icon`): quando o nome muda, o desenho velho sai girando e encolhendo, no tempo rápido, e o
+   novo entra girando do outro lado e crescendo do borrão, com a mola firme (menu ↔ fechar, copiar ↔ visto). As duas
+   formas moram no mesmo `<svg>` só durante a troca; parado, é um desenho só, como sempre. */
+.icon > .icon-in,.icon > .icon-out { transform-box:fill-box; transform-origin:center; }
+.icon > .icon-in { animation:icon-in var(--spring-firm) both; }
+.icon > .icon-out { animation:icon-out var(--duration-fast) var(--ease-standard) forwards; }
+@keyframes icon-in { from { opacity:0; transform:rotate(-90deg) scale(.5); filter:blur(var(--space-05)); } to { opacity:1; transform:none; filter:none; } }
+@keyframes icon-out { to { opacity:0; transform:rotate(90deg) scale(.5); } }
+
+/* AS JANELAS (`Dialog`, `ConfirmDialog`): sobem 8 e crescem de 0,96 com a mola suave (era crescer de 1,05 no tempo lento);
+   fecham no tempo rápido. O deslocamento vai no `transform`, que é outra propriedade do `translate` que centra a janela. */
+.dialog { transition:opacity var(--duration-base) var(--ease-standard),scale var(--spring-smooth),transform var(--spring-smooth); }
+.dialog[data-starting-style] { opacity:0; scale:.96; transform:translateY(var(--space-2)); }
+.dialog[data-ending-style] { opacity:0; scale:.96; transform:none; transition:opacity var(--duration-fast) var(--ease-standard),scale var(--duration-fast) var(--ease-standard); }
+/* A gaveta (`Drawer`) assenta com a mola suave: ao abrir e ao voltar de um arrasto que não fechou. Arrastando, segue o
+   dedo (o motor); fechando, a força do arrasto continua mandando no tempo, como antes. */
+.drawer:not([data-swiping]):not([data-ending-style]) { transition:transform var(--spring-smooth); }
+
+/* AS JANELINHAS (`Popover`, `HoverCard`, `Tooltip`). O `Popover` assenta na direção do gatilho: nasce 4 mais perto dele e
+   chega ao lugar com a mola firme; reabrir no meio volta de onde está (é transição, não animação). A dica sobe do mesmo
+   jeito, de 0,97; a `HoverCard` cresce da borda do gatilho com a mola suave. Fecham no tempo rápido, como antes. O balão
+   do gráfico (`.chart-tooltip`) não muda. */
+.popover,.tooltip:not(.chart-tooltip) { transition:opacity var(--duration-base) var(--ease-standard),scale var(--spring-firm),transform var(--spring-firm); }
+.hover-card { transition:opacity var(--duration-base) var(--ease-standard),scale var(--spring-smooth); }
+.popover[data-starting-style] { scale:.96; }
+.tooltip:not(.chart-tooltip)[data-starting-style] { scale:.97; }
+:is(.popover:not(.hover-card),.tooltip:not(.chart-tooltip))[data-starting-style][data-side="bottom"] { transform:translateY(calc(-1 * var(--space-1))); }
+:is(.popover:not(.hover-card),.tooltip:not(.chart-tooltip))[data-starting-style][data-side="top"] { transform:translateY(var(--space-1)); }
+:is(.popover:not(.hover-card),.tooltip:not(.chart-tooltip))[data-starting-style]:is([data-side="right"],[data-side="inline-end"]) { transform:translateX(calc(-1 * var(--space-1))); }
+:is(.popover:not(.hover-card),.tooltip:not(.chart-tooltip))[data-starting-style]:is([data-side="left"],[data-side="inline-start"]) { transform:translateX(var(--space-1)); }
+.hover-card[data-starting-style] { scale:.9; }
+:is(.popover,.tooltip:not(.chart-tooltip))[data-ending-style] { transform:none; transition:opacity var(--duration-fast) var(--ease-standard),scale var(--duration-fast) var(--ease-standard); }
+.tooltip:not(.chart-tooltip)[data-instant] { transition:none; }
+
+/* A CONTAGEM DO SINO (`NotificationCenter`) e o sino: o JavaScript inclina o sino ao abrir e faz a contagem rolar; aqui só
+   o ponto de giro do sino, no alto (ele balança pendurado). */
+.notification-trigger .btn-icon > .icon { transform-origin:50% 10%; }
 /* CommandPalette (M6): a lista dentro da paleta. Reusa `.menu` e `.menu-item` — a paleta nao
    inventa uma segunda pele de lista, que e o defeito que a `.table-region` cobrou caro. O que se
    acrescenta e o teto de altura (a lista rola, a caixa nao cresce sem fim) e a linha do item,
@@ -8178,9 +8307,9 @@ button.graph-node-body { cursor:pointer; }
 /* O FOCO DOS CAMPOS no claro é o amarelo, uma linha só, como no escuro (decisão do Victor, 26/10/2026; a medida — 1,75:1
    na página, 1,91:1 no cartão, abaixo dos 3:1 — vai à bancada do passo A). Os botões e o resto continuam com o grafite. */
 [data-theme="light"] :is(.input,.textarea,.select):focus-visible:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])),
-[data-theme="light"] :is(.input-group,.combobox-multi,.command-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) {
+[data-theme="light"] :is(.input-group,.combobox-multi,.command-field,.date-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) {
   outline-color:var(--primary); }
-@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) :is(.input,.textarea,.select):focus-visible:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)),:where(:root):not([data-theme]) :is(.input-group,.combobox-multi,.command-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)){
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) :is(.input,.textarea,.select):focus-visible:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)),:where(:root):not([data-theme]) :is(.input-group,.combobox-multi,.command-field,.date-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)){
   outline-color:var(--primary); }}
 
 /* "AUMENTAR CONTRASTE" do sistema (`prefers-contrast: more`: o "Aumentar contraste" do macOS, do iOS e do Android, o
@@ -8194,9 +8323,9 @@ button.graph-node-body { cursor:pointer; }
   :root:where(:not([data-brand="ember"])),[data-theme]:where(:not([data-brand="ember"],[data-brand="ember"] *)) {
     --control-thumb:var(--brand-yellow-ink); --control-selected-foreground:var(--brand-yellow-ink); --control-selected-dot:var(--brand-yellow-ink); }
   [data-theme="light"] :is(.input,.textarea,.select):focus-visible:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])),
-  [data-theme="light"] :is(.input-group,.combobox-multi,.command-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) {
+  [data-theme="light"] :is(.input-group,.combobox-multi,.command-field,.date-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) {
     outline-color:var(--focus-strong); }
-@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) :is(.input,.textarea,.select):focus-visible:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)),:where(:root):not([data-theme]) :is(.input-group,.combobox-multi,.command-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)){
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) :is(.input,.textarea,.select):focus-visible:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)),:where(:root):not([data-theme]) :is(.input-group,.combobox-multi,.command-field,.date-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)){
     outline-color:var(--focus-strong); }}
 }
 

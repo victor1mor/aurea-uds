@@ -28,7 +28,7 @@ import { Icon } from "./icon.js";
 import { IconeEmMoldura } from "./moldura.js";
 import { AnelQueGira } from "./giro.js";
 import { useReduceMotion, driverNativo } from "./movimento.js";
-import { useCaixaQueFecha } from "./vida.js";
+import { animarMola, useAlturaQueSegue, useCaixaQueFecha, useSobeQuandoMuda } from "./vida.js";
 import { gravidadeDoEstado } from "./strings.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
@@ -90,6 +90,8 @@ const folha = criarFolha((t) => ({
         alignItems: "center", gap: t.size.space3,
         paddingVertical: t.size.space10, paddingHorizontal: t.size.space6,
     },
+    // O lote 137: o título e o texto juntos numa caixa (para subirem e a altura acompanhar), com o mesmo vão de fora.
+    vazioTextos: { alignItems: "center", gap: t.size.space3 },
     // ── DataState ──────────────────────────────────────────────────────────────────────────────
     // Sem fundo e sem borda, e o comentário do CSS (`aurea.css:1107`) diz por quê: se ele ganhar
     // superfície, viram DUAS superfícies para a mesma coisa.
@@ -126,11 +128,11 @@ export function usePulsoDoEsqueleto(ativo) {
             opacidade.setValue(1);
             return;
         }
-        // 1,35 s no total, com o vale em .55 na METADE — é o `@keyframes skeleton-pulse` do
-        // `aurea.css:1112` lido literalmente: 675 ms para descer e 675 para voltar.
+        // ~~1,35 s no total~~ → 2 s (o lote 137: o pulso mais calmo, como na web), com o vale em .55 na METADE — o
+        // `@keyframes skeleton-pulse` do `aurea.css`: 1 s para descer e 1 s para voltar. É um laço: tem o tempo próprio.
         const laco = Animated.loop(Animated.sequence([
-            Animated.timing(opacidade, { toValue: 0.55, duration: 675, easing: Easing.inOut(Easing.ease), useNativeDriver: driverNativo() }),
-            Animated.timing(opacidade, { toValue: 1, duration: 675, easing: Easing.inOut(Easing.ease), useNativeDriver: driverNativo() }),
+            Animated.timing(opacidade, { toValue: 0.55, duration: 1000, easing: Easing.inOut(Easing.ease), useNativeDriver: driverNativo() }),
+            Animated.timing(opacidade, { toValue: 1, duration: 1000, easing: Easing.inOut(Easing.ease), useNativeDriver: driverNativo() }),
         ]));
         laco.start();
         return () => laco.stop();
@@ -216,6 +218,21 @@ export function Progress({ value, label, detail, tone = "brand", style, testID }
     // ADR-0061: a barra é desenho sobre a trilha, como a letra — usa o par `-400`, como a web
     // (`.progress-tone-*`). Na 0.27.0 ela ficou com a cor de fundo cheio; achado na 0.28.0.
     const cor = letraDoToken(t, COR_DO_TOM[tone]);
+    // O lote 137: quando o valor muda, a barra ANDA até ele com a mola firme (era um salto). A largura é desenhada quadro a
+    // quadro (o motor do aparelho não move largura — a ADR-0096 permite a largura que é a informação). Parada, é o
+    // `${pct}%` de sempre. Na primeira vez e com menos movimento, o valor aparece direto.
+    const [mostrado, setMostrado] = React.useState(pct);
+    const atual = React.useRef(pct);
+    React.useEffect(() => {
+        const de = atual.current;
+        if (pct == null || de == null || reduzir !== false || Math.abs(de - pct) < 0.01) {
+            atual.current = pct;
+            setMostrado(pct);
+            return;
+        }
+        return animarMola(de, pct, t.spring.springFirm, (x) => { atual.current = x; setMostrado(x); }, { eps: 0.05 });
+    }, [pct, reduzir, t.spring.springFirm]);
+    const largo = mostrado == null ? pct : Math.round(mostrado * 100) / 100;
     const temApoio = detail != null && detail !== false && detail !== "";
     const emTexto = temApoio && (typeof detail === "string" || typeof detail === "number") ? String(detail) : undefined;
     // A largura do trilho, para o pedaço saber quanto andar. O `translateX` do RN não aceita
@@ -236,7 +253,7 @@ export function Progress({ value, label, detail, tone = "brand", style, testID }
     }, [corrida, corre, largura]);
     const pedaco = largura * 0.4;
     const preenchimento = !semTotal
-        ? _jsx(View, { style: [s.preenchimento, { width: `${pct}%`, backgroundColor: cor }] })
+        ? _jsx(View, { style: [s.preenchimento, { width: `${largo}%`, backgroundColor: cor }] })
         : corre
             ? _jsx(Animated.View, { style: [s.preenchimento, { width: pedaco, backgroundColor: cor },
                     { transform: [{ translateX: corrida.interpolate({ inputRange: [0, 1], outputRange: [-pedaco, pedaco * 3.5] }) }] }] })
@@ -338,16 +355,23 @@ accessibilityLabel, accessibilityHint, ...rest }) {
  * `heading-order` do axe pega. **No React Native não há hierarquia de títulos**: um `Text` é um
  * `Text`. A prop não teria efeito, e prop sem efeito é promessa falsa.
  */
-export function EmptyState({ icon = "file", title, description, action, state, style, testID, }) {
+export function EmptyState({ icon = "file", title, description, action, state, framed = true, style, testID, }) {
     const t = useAureaTokens();
     const s = folha(t);
     const strings = useAureaStrings();
     const desc = description ?? (state ? strings.universalState[state] : null);
-    return (_jsxs(View, { testID: testID, style: [s.vazio, style], children: [_jsx(IconeEmMoldura, { icon: icon, moldura: t.size.space16, glifo: t.size.iconXl }), typeof title === "string"
+    // O lote 137: quando o título ou o texto (em texto) mudam, eles sobem no lugar e a altura acompanha, com a mola suave.
+    const chave = typeof title === "string" && (desc == null || typeof desc === "string") ? `${title}\u0000${desc ?? ""}` : null;
+    const sobe = useSobeQuandoMuda(chave);
+    const altura = useAlturaQueSegue(chave);
+    const textos = (_jsxs(_Fragment, { children: [typeof title === "string"
                 ? _jsx(Text, { size: "base", weight: 600, leading: "tight", align: "center", children: title })
                 : title, desc != null && (typeof desc === "string"
                 ? _jsx(Text, { size: "sm", tone: "muted", align: "center", children: desc })
-                : desc), action] }));
+                : desc)] }));
+    return (_jsxs(View, { testID: testID, style: [s.vazio, style], children: [framed
+                ? _jsx(IconeEmMoldura, { icon: icon, moldura: t.size.space16, glifo: t.size.iconXl })
+                : _jsx(Icon, { name: icon, size: t.size.iconXl, color: t.color.mutedForeground }), chave == null ? textos : (_jsx(View, { style: altura.estilo, children: _jsx(Animated.View, { onLayout: altura.aoMedir, style: [s.vazioTextos, sobe], children: textos }, chave) })), action] }));
 }
 /**
  * MNT-25 (0.32.0): a barreira de erro, a mesma da web — o que quebra DENTRO do `DataState` vira a cara de

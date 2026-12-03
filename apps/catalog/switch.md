@@ -105,4 +105,4 @@ align: center, the default, centres the switch on the whole block; start puts it
 | `disabled` | `boolean` | false | Native disabled. |
 | `className` | `string` | — | Extra classes. Switch applies immediately; a Checkbox waits for the form to be submitted. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. |
-| `align` | `"center" \| "start"` | "center" | Where the switch sits against the text: center on the whole block, start at the top of the first line. It only changes with text of more than one line. The same prop as the native package. |
+| `align` | `"center" \| "start"` | "center" | Where the switch sits against the text: center on the whole block, start centres it on the first line. It only changes with text of more than one line. On the web the default is center; on native it is start since 0.103.0 (it was center). |

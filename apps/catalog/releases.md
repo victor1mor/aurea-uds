@@ -2,6 +2,22 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.103.0
+
+December 3, 2026
+
+Choice fields move with the spring tokens, DateField and TimeField arrive, and native catches up with the web on Checkbox, RadioGroup and SegmentedControl.
+
+[Read full release notes →](https://aureauds.dev/release-v0-103-0.md)
+
+## v0.101.0
+
+December 3, 2026
+
+Menus, dialogs, popovers, progress and empty states move with the spring tokens, a button's icon morphs when it changes, and the web Button gains leading and trailing slots.
+
+[Read full release notes →](https://aureauds.dev/release-v0-101-0.md)
+
 ## v0.100.0
 
 December 2, 2026
