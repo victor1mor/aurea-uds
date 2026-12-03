@@ -17,7 +17,8 @@
     "outline",
     "selected",
     "danger",
-    "contrast"
+    "contrast",
+    "brand"
   ],
   "sizes": [],
   "states": [

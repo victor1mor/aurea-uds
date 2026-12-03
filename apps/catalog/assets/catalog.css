@@ -6740,6 +6740,10 @@ button.tag-main { cursor:pointer; }
     -webkit-mask-image:linear-gradient(to var(--carousel-inicio,left),#000,transparent 70%); mask-image:linear-gradient(to var(--carousel-inicio,left),#000,transparent 70%); }
   :where([dir="rtl"]) .carousel { --carousel-fim:left; --carousel-inicio:right; }
 }
+/* No alto contraste, as pontas não embaçam: a máscara cortava o foco da trilha (o anel fica fora da caixa dela), e o
+   esmaecido não diz nada nas cores do sistema — como o código recolhido, logo acima. */
+@media (forced-colors:active) { .carousel > .carousel-track { -webkit-mask-image:none; mask-image:none; }
+  .carousel::before,.carousel::after { content:none; } }
 @keyframes aurea-carrossel-ponta-inicio { from { --carousel-fade-start:0; } to { --carousel-fade-start:1; } }
 @keyframes aurea-carrossel-ponta-fim { from { --carousel-fade-end:1; } to { --carousel-fade-end:0; } }
 /* A mensagem nova cresce do canto de baixo do lado dela (o movimento é do componente; aqui, só de onde ele parte). */
