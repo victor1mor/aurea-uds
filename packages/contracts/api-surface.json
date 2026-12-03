@@ -3787,18 +3787,6 @@
               "values": null
             },
             {
-              "name": "leading",
-              "optional": true,
-              "type": "React.ReactNode",
-              "values": null
-            },
-            {
-              "name": "trailing",
-              "optional": true,
-              "type": "React.ReactNode",
-              "values": null
-            },
-            {
               "name": "grow",
               "optional": true,
               "type": "boolean",

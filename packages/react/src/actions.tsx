@@ -525,7 +525,7 @@ export function ToolbarGroup({label,className,...props}:HTMLAttributes<HTMLDivEl
 export function ToolbarSeparator({className,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>){return <BaseToolbar.Separator className={cx("toolbar-sep",className)} {...props}/>}
 // Sem `share` (GAR-14): o caminho pelo motor da barra não foi provado — entra quando for medido.
 // Interface com nome (e não o `Omit` solto no tipo): é o que o gerador da superfície da API lê.
-export interface ToolbarButtonProps extends Omit<ButtonProps,"share"|"onHoldConfirm"|"holdDuration"|"holdConfirmed">{
+export interface ToolbarButtonProps extends Omit<ButtonProps,"share"|"onHoldConfirm"|"holdDuration"|"holdConfirmed"|"leading"|"trailing">{
   /** Ligado ou desligado, anunciado como `aria-pressed`: o botão de uma barra de formatação (negrito, itálico). Era o
    *  `pressed` do `Button`, que saiu no 1.0-A (0.76.0); aqui ele continua, igual. */
   pressed?:boolean;
