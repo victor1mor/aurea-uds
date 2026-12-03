@@ -1561,6 +1561,10 @@ export function SegmentedControl({
 // Select — o "motor novo sobre `Modal`" que a §5.2.4 previu
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 
+// O lote 140 (as listas com vida): o nome que chega no gatilho e a cascata das opções ao abrir (a do menu, lote 137).
+// Import aqui, perto de quem usa, e não no topo: o topo do arquivo é mexido por outros lotes ao mesmo tempo.
+import {useValorQueChega as useNomeQueChega, useEntradaQueAssenta as useEntradaDaFolha, estiloDaCascata as cascataDaOpcao} from "./vida.js";
+
 /**
  * O indicador da opção escolhida, nas listas do `Select` e do `Combobox` (0.32.0): o da referência
  * — a caixa de 20 com o `check` de 16 — e o mesmo glifo da coluna `.combobox-check` da web. A cor
@@ -1625,6 +1629,10 @@ export function Select({
   const inativo = disabled ?? campo?.disabled;
   const [aberto, setAberto] = React.useState(false);
   const escolhido = items.find((i) => i.value === value);
+  // O lote 140: o nome novo chega de baixo (a opção vem depois da de antes) ou de cima; as opções entram uma depois da
+  // outra quando a folha abre. Com menos movimento, nada se move.
+  const chega = useNomeQueChega(value, items.map((i) => i.value));
+  const entrada = useEntradaDaFolha(aberto);
 
   return (
     <>
@@ -1651,10 +1659,12 @@ export function Select({
           inativo && s.desabilitado,
           style,
         ]}>
-        <Text size={tam === "sm" ? "xs" : tam === "lg" ? "base" : "md"}
-              tone={escolhido ? "default" : "subtle"} numberOfLines={1}>
-          {escolhido?.label ?? placeholder ?? ""}
-        </Text>
+        <Animated.View style={[{flexShrink: 1, minWidth: 0}, chega]}>
+          <Text size={tam === "sm" ? "xs" : tam === "lg" ? "base" : "md"}
+                tone={escolhido ? "default" : "subtle"} numberOfLines={1}>
+            {escolhido?.label ?? placeholder ?? ""}
+          </Text>
+        </Animated.View>
         {chevron && <Icon name={chevron} size="sm" color={peleDaMarca?.color ?? t.color.subtleForeground} />}
       </Pressable>
 
@@ -1678,9 +1688,9 @@ export function Select({
               `SafeAreaView` da 0.11.0 não recuava dentro do `Modal` — a razão está lá. */}
           <View style={sf.lista}>
             <ScrollView>
-              {items.map((it) => (
+              {items.map((it, i) => (
+                <Animated.View key={it.value} style={cascataDaOpcao(entrada, i, tf.size.space1)}>
                 <Pressable
-                  key={it.value}
                   disabled={it.disabled}
                   onPress={() => { onChange?.(it.value); setAberto(false); }}
                   accessibilityRole="menuitem"
@@ -1691,6 +1701,7 @@ export function Select({
                   <Text size="md" weight={500} style={{flex: 1, minWidth: 0}}>{it.label}</Text>
                   {it.value === value && indicadorDaEscolhida(tf)}
                 </Pressable>
+                </Animated.View>
               ))}
             </ScrollView>
             <RecuoDaFolha />

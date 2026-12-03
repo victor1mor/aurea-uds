@@ -26,6 +26,9 @@ import { Popover as BasePopover } from "@base-ui/react/popover";
 import { Textarea, Checkbox, Radio, Switch, Range, InputGroup, InputGroupAddon, ColorSwatch, Kbd } from "./markup.js";
 import { Icon } from "./system.js";
 import { IconButton } from "./actions.js";
+// O lote 140 (as listas com vida): a entrada e o destaque do menu (o lote 137), a altura que acompanha, o nome que chega,
+// o escolhido que sobe ao campo e o visto que se desenha.
+import { useDestaqueQueDesliza, useAlturaComMola, useValorQueChega, useVistoQueSeDesenha, subirAoCampo, useDestaqueAcompanhaALargura } from "./vida-client.js";
 // A FAMÍLIA DE COR (0.32.0, ADR-0069) — as peças INTERNAS moram aqui, no topo, antes do primeiro export (auxiliar
 // entre exports entra na fatia de outro componente — regra do check 22). As públicas (`ColorArea`, `Slider` com
 // `channel`, `ColorField`, `ColorPicker`) ficam com as irmãs delas, lá embaixo.
@@ -738,6 +741,9 @@ export function ListBox({ label, items, selectionMode = "single", value, default
     // O item que recebe o Tab: o ativo; senão o primeiro escolhido; senão o primeiro habilitado.
     const alvo = ativo ?? habilitados.find(it => escolhidos.includes(it.id))?.id ?? habilitados[0]?.id;
     const refs = React.useRef(new Map());
+    // O lote 140: o visto da opção que PASSA a escolhida se desenha (não ao carregar).
+    const raiz = React.useRef(null);
+    useVistoQueSeDesenha(raiz, ".list-box-item-indicator");
     const focar = (id) => { if (!id)
         return; setAtivo(id); refs.current.get(id)?.focus(); };
     const escolher = (it) => {
@@ -798,7 +804,7 @@ export function ListBox({ label, items, selectionMode = "single", value, default
                 escolher(it);
             } }, onKeyDown: e => aoTeclar(e, it), onFocus: () => setAtivo(it.id), children: [it.icon && _jsx(Icon, { name: it.icon }), _jsxs("span", { className: "list-box-item-text", children: [_jsx("span", { className: "list-box-item-label", children: it.label }), it.description && _jsx("span", { className: "list-box-item-description", id: idDesc, children: it.description })] }), it.kbd && _jsx(Kbd, { className: "list-box-item-kbd", children: it.kbd }), escolhido && _jsx(Icon, { name: "check", className: "list-box-item-indicator" })] }, it.id);
     };
-    return _jsx("div", { role: "listbox", "aria-label": label, "aria-multiselectable": selectionMode === "multiple" || undefined, className: cx("list-box", className), ...props, children: items.map((x, i) => ehSecao(x)
+    return _jsx("div", { ref: raiz, role: "listbox", "aria-label": label, "aria-multiselectable": selectionMode === "multiple" || undefined, className: cx("list-box", className), ...props, children: items.map((x, i) => ehSecao(x)
             ? _jsxs("div", { role: "group", "aria-labelledby": `${auto}-s${i}`, className: "list-box-section", children: [_jsx("span", { className: "list-box-section-title", id: `${auto}-s${i}`, role: "presentation", children: x.title }), x.items.map(item)] }, `s${i}`)
             : item(x)) });
 }
@@ -1045,6 +1051,37 @@ const renderComboboxItem = (item) => item.description != null && item.descriptio
 const listaCombobox = (items) => _jsx(BaseCombobox.List, { children: ehAgrupado(items)
         ? (group) => _jsxs(BaseCombobox.Group, { items: group.items, className: "combobox-section", children: [_jsx(BaseCombobox.GroupLabel, { className: "combobox-group-label", children: group.label }), _jsx(BaseCombobox.Collection, { children: renderComboboxItem })] }, group.label)
         : renderComboboxItem });
+// A LISTA COM VIDA (o lote 140, o 1.0-G): a lista do `Combobox` e do `MultiCombobox` usa o que o menu ganhou no lote 137 —
+// a marca `data-menu-vida` (a lista cresce de perto do campo com a mola e as opções entram uma depois da outra) e o fundo
+// que desliza de opção em opção com o mouse (`useDestaqueQueDesliza`; pelo teclado, pula). E mais duas, só da lista: a
+// altura acompanha o filtro com a mola suave (`useAlturaComMola`, pela chave do texto digitado), e o visto da opção que
+// passa a escolhida se desenha. O fim da lista (`onEndReached`) mora aqui também: a lista é quem rola.
+// A antecedência do fim é a do nativo (`ANTECEDENCIA_DE_PAGINA` do `busca.tsx`, 0,5): meia altura visível antes do fim.
+const FIM_DA_LISTA = 0.5;
+function PopupDoCombobox({ texto, quantos, carregando, onEndReached, children }) {
+    const ref = React.useRef(null);
+    // a altura anda quando o filtro muda, e também quando a resposta da busca do app chega (a lista e o "carregando" mudam)
+    useDestaqueQueDesliza(ref);
+    useDestaqueAcompanhaALargura(ref);
+    useVistoQueSeDesenha(ref, ".combobox-check > *");
+    useAlturaComMola(ref, `${texto}|${quantos}|${carregando ? 1 : 0}`);
+    // avisa uma vez por fim: só volta a avisar quando a lista cresceu (a página nova chegou)
+    const avisado = React.useRef(-1);
+    const conferirFim = React.useCallback(() => {
+        const el = ref.current;
+        if (!el || !onEndReached || carregando)
+            return; // enquanto a busca do app não volta, não pede a próxima página
+        if (el.scrollHeight - el.scrollTop - el.clientHeight > el.clientHeight * FIM_DA_LISTA || avisado.current === el.scrollHeight)
+            return;
+        avisado.current = el.scrollHeight;
+        onEndReached();
+    }, [onEndReached, carregando]);
+    // como o `FlatList` do nativo: a lista que não enche a altura também chegou ao fim
+    React.useLayoutEffect(() => { if (quantos > 0)
+        conferirFim(); }, [quantos, conferirFim]);
+    return _jsx(BaseCombobox.Popup, { ref: ref, className: "menu combobox-popup", "data-menu-vida": "", onScroll: onEndReached ? conferirFim : undefined, children: children });
+}
+const quantasOpcoes = (items) => ehAgrupado(items) ? items.reduce((n, g) => n + g.items.length, 0) : items.length;
 // `aria-describedby` e `aria-invalid` são explícitos e não caem em `...props` por acidente: este
 // componente destrincha uma lista fixa, então o que não está aqui é DESCARTADO em silêncio — e era
 // exatamente isso que fazia o `Field` não alcançar o input do Combobox (AUD-0001, 12/08/2026).
@@ -1052,12 +1089,41 @@ const listaCombobox = (items) => _jsx(BaseCombobox.List, { children: ehAgrupado(
 // `disabled` vai na ROOT, não no Input: `Input`, `Trigger`, `Clear` e `ChipRemove` leem todos o
 // mesmo `selectors.disabled` do store do Base UI (@base-ui/react 1.6.0). Desabilitar o Input
 // deixaria os dois botões vivos — abrir a lista de um campo desabilitado é o defeito, não o texto.
-export function Combobox({ items, value, defaultValue, onValueChange, name, required, placeholder, label, empty, disabled, size, id, className, "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo }) {
+export function Combobox({ items, value, defaultValue, onValueChange, name, required, placeholder, label, empty, disabled, size, id, className, "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo, onSearchChange, searchDelay = 250, loading, onEndReached, searchPlaceholder, clearable = true }) {
     const s = useAureaStrings();
     const portal = usePortalContainer();
     const autoId = React.useId();
     const inputId = id ?? autoId;
-    return _jsxs(BaseCombobox.Root, { items: items, value: value, defaultValue: defaultValue, onValueChange: soOValor(onValueChange), name: name, required: required, disabled: disabled, itemToStringLabel: (i) => i.label, itemToStringValue: (i) => i.value, children: [_jsxs("div", { className: cx("field", className), children: [label && _jsx("label", { className: "label", htmlFor: inputId, children: label }), _jsxs(BaseCombobox.InputGroup, { className: "combobox-group", children: [_jsx(BaseCombobox.Input, { id: inputId, placeholder: placeholder, className: cx("input", peleDoEixo("input", size)), "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo }), _jsxs("span", { className: "combobox-actions", children: [_jsx(BaseCombobox.Clear, { render: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.comboboxClear }) }), _jsx(BaseCombobox.Trigger, { render: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "caret-down", label: s.comboboxOpen }) })] })] })] }), _jsx(BaseCombobox.Portal, { container: portal, children: _jsx(BaseCombobox.Positioner, { className: "positioner", sideOffset: 6, children: _jsxs(BaseCombobox.Popup, { className: "menu combobox-popup", children: [_jsx(BaseCombobox.Empty, { className: "combobox-empty", children: empty ?? s.comboboxEmpty }), listaCombobox(items)] }) }) })] });
+    const campo = React.useRef(null);
+    const [texto, setTexto] = React.useState("");
+    const [aberto, setAberto] = React.useState(false);
+    // A ESPERA da busca (a mesma do nativo): o relógio é limpo à letra seguinte e ao desmontar — sem isso, sair da tela com
+    // uma busca pendente chamaria o app depois.
+    const relogio = React.useRef(null);
+    const busca = React.useRef(onSearchChange);
+    busca.current = onSearchChange;
+    React.useEffect(() => () => { if (relogio.current != null)
+        clearTimeout(relogio.current); }, []);
+    const aoDigitar = (v, d) => {
+        setTexto(v);
+        // só o que a PESSOA escreveu (digitar, colar, apagar); escolher uma opção também troca o texto, e isso não é busca
+        if (!busca.current || !d.reason.startsWith("input-") || d.reason === "input-blur")
+            return;
+        if (relogio.current != null)
+            clearTimeout(relogio.current);
+        if (searchDelay <= 0) {
+            busca.current(v);
+            return;
+        }
+        relogio.current = setTimeout(() => { relogio.current = null; busca.current?.(v); }, searchDelay);
+    };
+    // O lote 140: o escolhido sobe ao campo, saindo do borrão (só quando a pessoa escolhe uma opção).
+    const aoEscolher = (v, d) => {
+        if (v && d.reason === "item-press")
+            subirAoCampo(campo.current, v.label);
+        onValueChange?.(v);
+    };
+    return _jsxs(BaseCombobox.Root, { items: items, value: value, defaultValue: defaultValue, onValueChange: aoEscolher, name: name, required: required, disabled: disabled, itemToStringLabel: (i) => i.label, itemToStringValue: (i) => i.value, filter: onSearchChange ? null : undefined, onInputValueChange: aoDigitar, onOpenChange: (o) => setAberto(o), children: [_jsxs("div", { className: cx("field", className), children: [label && _jsx("label", { className: "label", htmlFor: inputId, children: label }), _jsxs(BaseCombobox.InputGroup, { className: "combobox-group", children: [_jsx(BaseCombobox.Input, { ref: campo, id: inputId, placeholder: aberto && searchPlaceholder != null ? searchPlaceholder : placeholder, className: cx("input", peleDoEixo("input", size)), "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo }), _jsxs("span", { className: "combobox-actions", children: [clearable && _jsx(BaseCombobox.Clear, { render: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.comboboxClear, className: "combobox-clear" }) }), _jsx(BaseCombobox.Trigger, { render: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "caret-down", label: s.comboboxOpen }) })] })] })] }), _jsx(BaseCombobox.Portal, { container: portal, children: _jsx(BaseCombobox.Positioner, { className: "positioner", sideOffset: 6, children: _jsxs(PopupDoCombobox, { texto: texto, quantos: quantasOpcoes(items), carregando: loading, onEndReached: onEndReached, children: [_jsx(BaseCombobox.Empty, { className: "combobox-empty", children: loading ? s.comboboxLoading : (empty ?? s.comboboxEmpty) }), loading && quantasOpcoes(items) > 0 && _jsx("div", { className: "combobox-empty", role: "status", children: s.comboboxLoading }), listaCombobox(items)] }) }) })] });
 }
 // MultiCombobox (Fase 4): multi-seleção com chips, opções agrupadas e filtro
 // externo (async). Reusa .combobox-popup/-item/-empty do básico.
@@ -1066,13 +1132,20 @@ export function Combobox({ items, value, defaultValue, onValueChange, name, requ
 // - Async: passar onInputChange; o filtro interno do Base UI desliga
 //   (filter={null}) e o consumidor troca os items conforme a busca retorna.
 //   loading só troca o texto do vazio para não piscar "Nenhum resultado".
+// O lote 140: a etiqueta nova cresce de 0,9 saindo do borrão e as que ficam deslizam (a fila do lote 139, `useFilaQueAnda`).
+// Mora num filho de render (dentro do `Combobox.Value`) para ler as posições de antes no mesmo desenho em que as etiquetas
+// mudam. Não desenha nada.
+const ENTRADA_DA_ETIQUETA = [{ scale: ".9", opacity: 0, filter: "blur(5px)" }, { scale: "1", opacity: 1, filter: "blur(0)" }];
+function FilaDeEtiquetas({ raiz, chave }) { useFilaQueAnda(raiz, chave, ENTRADA_DA_ETIQUETA); return null; }
 export function MultiCombobox({ items, value, defaultValue, onValueChange, name, required, onInputChange, loading, placeholder, label, empty, disabled, id, className, "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo }) {
     const s = useAureaStrings();
     const portal = usePortalContainer();
     const autoId = React.useId();
     const inputId = id ?? autoId;
-    return _jsxs(BaseCombobox.Root, { multiple: true, items: items, value: value, defaultValue: defaultValue, onValueChange: soOValor(onValueChange), name: name, required: required, disabled: disabled, itemToStringLabel: (i) => i.label, itemToStringValue: (i) => i.value, filter: onInputChange ? null : undefined, onInputValueChange: onInputChange ? ((v, d) => { if (d.reason !== "item-press")
-            onInputChange(v); }) : undefined, children: [_jsxs("div", { className: cx("field", className), children: [label && _jsx("label", { className: "label", htmlFor: inputId, children: label }), _jsxs(BaseCombobox.InputGroup, { className: "combobox-multi", children: [_jsx(BaseCombobox.Chips, { className: "combobox-chips", children: _jsx(BaseCombobox.Value, { children: (selected) => _jsxs(_Fragment, { children: [selected.map((item) => _jsxs(BaseCombobox.Chip, { className: "combobox-chip", children: [item.label, _jsx(BaseCombobox.ChipRemove, { className: "combobox-chip-remove", "aria-label": `${s.comboboxRemove} ${item.label}`, children: _jsx(Icon, { name: "x", size: "sm" }) })] }, item.value)), _jsx(BaseCombobox.Input, { id: inputId, placeholder: selected.length ? undefined : placeholder, className: "combobox-chip-input", "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo })] }) }) }), _jsxs("span", { className: "combobox-actions", children: [_jsx(BaseCombobox.Clear, { render: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.comboboxClear }) }), _jsx(BaseCombobox.Trigger, { render: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "caret-down", label: s.comboboxOpen }) })] })] })] }), _jsx(BaseCombobox.Portal, { container: portal, children: _jsx(BaseCombobox.Positioner, { className: "positioner", sideOffset: 6, children: _jsxs(BaseCombobox.Popup, { className: "menu combobox-popup", children: [_jsx(BaseCombobox.Empty, { className: "combobox-empty", children: loading ? s.comboboxLoading : (empty ?? s.comboboxEmpty) }), listaCombobox(items)] }) }) })] });
+    const [texto, setTexto] = React.useState("");
+    const etiquetas = React.useRef(null);
+    return _jsxs(BaseCombobox.Root, { multiple: true, items: items, value: value, defaultValue: defaultValue, onValueChange: soOValor(onValueChange), name: name, required: required, disabled: disabled, itemToStringLabel: (i) => i.label, itemToStringValue: (i) => i.value, filter: onInputChange ? null : undefined, onInputValueChange: (v, d) => { setTexto(v); if (onInputChange && d.reason !== "item-press")
+            onInputChange(v); }, children: [_jsxs("div", { className: cx("field", className), children: [label && _jsx("label", { className: "label", htmlFor: inputId, children: label }), _jsxs(BaseCombobox.InputGroup, { className: "combobox-multi", children: [_jsx(BaseCombobox.Chips, { ref: etiquetas, className: "combobox-chips", children: _jsx(BaseCombobox.Value, { children: (selected) => _jsxs(_Fragment, { children: [_jsx(FilaDeEtiquetas, { raiz: etiquetas, chave: selected.map((i) => i.value).join(" ") }), selected.map((item) => _jsxs(BaseCombobox.Chip, { "data-fila": item.value, className: "combobox-chip", children: [item.label, _jsx(BaseCombobox.ChipRemove, { className: "combobox-chip-remove", "aria-label": `${s.comboboxRemove} ${item.label}`, children: _jsx(Icon, { name: "x", size: "sm" }) })] }, item.value)), _jsx(BaseCombobox.Input, { id: inputId, placeholder: selected.length ? undefined : placeholder, className: "combobox-chip-input", "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo })] }) }) }), _jsxs("span", { className: "combobox-actions", children: [_jsx(BaseCombobox.Clear, { render: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.comboboxClear, className: "combobox-clear" }) }), _jsx(BaseCombobox.Trigger, { render: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "caret-down", label: s.comboboxOpen }) })] })] })] }), _jsx(BaseCombobox.Portal, { container: portal, children: _jsx(BaseCombobox.Positioner, { className: "positioner", sideOffset: 6, children: _jsxs(PopupDoCombobox, { texto: texto, quantos: quantasOpcoes(items), children: [_jsx(BaseCombobox.Empty, { className: "combobox-empty", children: loading ? s.comboboxLoading : (empty ?? s.comboboxEmpty) }), listaCombobox(items)] }) }) })] });
 }
 const ehGrupoDoSelect = (i) => typeof i === "object" && i != null && "items" in i;
 // Lê `<option>`/`<optgroup>` como o navegador lê: `value` ausente vale o TEXTO da opção.
@@ -1091,18 +1164,31 @@ function opcoesDosFilhos(children) {
     });
     return lista;
 }
+// A LISTA DO `Select` COM VIDA (o lote 140): a mesma da lista do `Combobox`, sem o filtro.
+function PopupDoSelect({ children }) {
+    const ref = React.useRef(null);
+    useDestaqueQueDesliza(ref);
+    useDestaqueAcompanhaALargura(ref);
+    useVistoQueSeDesenha(ref, ".combobox-check > *");
+    return _jsx(BaseSelect.Popup, { ref: ref, className: "menu combobox-popup", "data-menu-vida": "", children: children });
+}
 const itemDoSelect = (o) => _jsxs(BaseSelect.Item, { value: o.value, disabled: o.disabled, className: "menu-item combobox-item", children: [_jsx("span", { className: "combobox-check", "aria-hidden": "true", children: _jsx(BaseSelect.ItemIndicator, { children: _jsx(Icon, { name: "check", size: "sm" }) }) }), _jsx(BaseSelect.ItemText, { children: o.label })] }, o.value);
 export const Select = forwardRef(function Select({ items, children, value, defaultValue, onChange, onValueChange, placeholder, name, required, disabled, size, chevron, className, ...props }, ref) {
     const portal = usePortalContainer();
     const lista = items ?? opcoesDosFilhos(children);
     const planas = lista.flatMap(i => ehGrupoDoSelect(i) ? i.items : [i]);
     const inicial = value === undefined && defaultValue === undefined && placeholder === undefined ? planas.find(o => !o.disabled)?.value : defaultValue;
+    // O lote 140: o nome novo chega no gatilho — de baixo se a opção vem DEPOIS da de antes, de cima se vem antes.
+    const [interno, setInterno] = React.useState(inicial);
+    const nome = React.useRef(null);
+    useValorQueChega(nome, value !== undefined ? value : interno, planas.map(o => o.value));
     const mudar = (v) => {
+        setInterno(v);
         const valor = v ?? "";
         onValueChange?.(valor);
         onChange?.({ target: { value: valor, name }, currentTarget: { value: valor, name } });
     };
-    return _jsxs(BaseSelect.Root, { items: planas.map(o => ({ value: o.value, label: o.label })), ...(value !== undefined ? { value } : { defaultValue: inicial }), onValueChange: v => mudar(v), name: name, required: required, disabled: disabled, children: [_jsxs(BaseSelect.Trigger, { ref: ref, className: cx("select", "select-trigger", peleDoEixo("select", size), chevron !== undefined && "select-chevron-own", className), ...props, children: [_jsx(BaseSelect.Value, { placeholder: placeholder, className: "select-value" }), chevron && _jsx(Icon, { name: chevron, size: "sm", className: "select-chevron" })] }), _jsx(BaseSelect.Portal, { container: portal, children: _jsx(BaseSelect.Positioner, { className: "positioner", sideOffset: 6, alignItemWithTrigger: false, children: _jsx(BaseSelect.Popup, { className: "menu combobox-popup", children: _jsx(BaseSelect.List, { children: lista.map((i, n) => ehGrupoDoSelect(i)
+    return _jsxs(BaseSelect.Root, { items: planas.map(o => ({ value: o.value, label: o.label })), ...(value !== undefined ? { value } : { defaultValue: inicial }), onValueChange: v => mudar(v), name: name, required: required, disabled: disabled, children: [_jsxs(BaseSelect.Trigger, { ref: ref, className: cx("select", "select-trigger", peleDoEixo("select", size), chevron !== undefined && "select-chevron-own", className), ...props, children: [_jsx(BaseSelect.Value, { ref: nome, placeholder: placeholder, className: "select-value" }), chevron && _jsx(Icon, { name: chevron, size: "sm", className: "select-chevron" })] }), _jsx(BaseSelect.Portal, { container: portal, children: _jsx(BaseSelect.Positioner, { className: "positioner", sideOffset: 6, alignItemWithTrigger: false, children: _jsx(PopupDoSelect, { children: _jsx(BaseSelect.List, { children: lista.map((i, n) => ehGrupoDoSelect(i)
                                 ? _jsxs(BaseSelect.Group, { className: "combobox-section", children: [_jsx(BaseSelect.GroupLabel, { className: "combobox-group-label", children: i.label }), i.items.map(itemDoSelect)] }, n)
                                 : itemDoSelect(i)) }) }) }) })] });
 });

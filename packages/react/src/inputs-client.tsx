@@ -25,6 +25,9 @@ import {Popover as BasePopover} from "@base-ui/react/popover";
 import {Textarea, Checkbox, Radio, Switch, Range, InputGroup, InputGroupAddon, ColorSwatch, Kbd, type ColorSwatchOption, type FieldSize, type FieldVariant} from "./markup.js";
 import {Icon, type IconName, type AureaIcon} from "./system.js";
 import {IconButton} from "./actions.js";
+// O lote 140 (as listas com vida): a entrada e o destaque do menu (o lote 137), a altura que acompanha, o nome que chega,
+// o escolhido que sobe ao campo e o visto que se desenha.
+import {useDestaqueQueDesliza, useAlturaComMola, useValorQueChega, useVistoQueSeDesenha, subirAoCampo, useDestaqueAcompanhaALargura} from "./vida-client.js";
 // A FAMÍLIA DE COR (0.32.0, ADR-0069) — as peças INTERNAS moram aqui, no topo, antes do primeiro export (auxiliar
 // entre exports entra na fatia de outro componente — regra do check 22). As públicas (`ColorArea`, `Slider` com
 // `channel`, `ColorField`, `ColorPicker`) ficam com as irmãs delas, lá embaixo.
@@ -873,6 +876,8 @@ export function ListBox({label,items,selectionMode="single",value,defaultValue,o
   // O item que recebe o Tab: o ativo; senão o primeiro escolhido; senão o primeiro habilitado.
   const alvo=ativo??habilitados.find(it=>escolhidos.includes(it.id))?.id??habilitados[0]?.id;
   const refs=React.useRef(new Map<string,HTMLDivElement>());
+  // O lote 140: o visto da opção que PASSA a escolhida se desenha (não ao carregar).
+  const raiz=React.useRef<HTMLDivElement>(null);useVistoQueSeDesenha(raiz,".list-box-item-indicator");
   const focar=(id:string|undefined)=>{if(!id)return;setAtivo(id);refs.current.get(id)?.focus()};
   const escolher=(it:ListBoxItem)=>{
     if(it.disabled)return;
@@ -912,7 +917,7 @@ export function ListBox({label,items,selectionMode="single",value,defaultValue,o
       {escolhido&&<Icon name="check" className="list-box-item-indicator"/>}
     </div>;
   };
-  return <div role="listbox" aria-label={label} aria-multiselectable={selectionMode==="multiple"||undefined} className={cx("list-box",className)} {...props}>
+  return <div ref={raiz} role="listbox" aria-label={label} aria-multiselectable={selectionMode==="multiple"||undefined} className={cx("list-box",className)} {...props}>
     {items.map((x,i)=>ehSecao(x)
       ?<div key={`s${i}`} role="group" aria-labelledby={`${auto}-s${i}`} className="list-box-section">
         <span className="list-box-section-title" id={`${auto}-s${i}`} role="presentation">{x.title}</span>
@@ -1474,6 +1479,30 @@ const listaCombobox=(items:ComboboxOption[]|ComboboxOptGroup[])=><BaseCombobox.L
       </BaseCombobox.Group>
     :renderComboboxItem}
 </BaseCombobox.List>;
+// A LISTA COM VIDA (o lote 140, o 1.0-G): a lista do `Combobox` e do `MultiCombobox` usa o que o menu ganhou no lote 137 —
+// a marca `data-menu-vida` (a lista cresce de perto do campo com a mola e as opções entram uma depois da outra) e o fundo
+// que desliza de opção em opção com o mouse (`useDestaqueQueDesliza`; pelo teclado, pula). E mais duas, só da lista: a
+// altura acompanha o filtro com a mola suave (`useAlturaComMola`, pela chave do texto digitado), e o visto da opção que
+// passa a escolhida se desenha. O fim da lista (`onEndReached`) mora aqui também: a lista é quem rola.
+// A antecedência do fim é a do nativo (`ANTECEDENCIA_DE_PAGINA` do `busca.tsx`, 0,5): meia altura visível antes do fim.
+const FIM_DA_LISTA=0.5;
+function PopupDoCombobox({texto,quantos,carregando,onEndReached,children}:{texto:string;quantos:number;carregando?:boolean;onEndReached?:()=>void;children:ReactNode}){
+  const ref=React.useRef<HTMLDivElement>(null);
+  // a altura anda quando o filtro muda, e também quando a resposta da busca do app chega (a lista e o "carregando" mudam)
+  useDestaqueQueDesliza(ref);useDestaqueAcompanhaALargura(ref);useVistoQueSeDesenha(ref,".combobox-check > *");
+  useAlturaComMola(ref,`${texto}|${quantos}|${carregando?1:0}`);
+  // avisa uma vez por fim: só volta a avisar quando a lista cresceu (a página nova chegou)
+  const avisado=React.useRef(-1);
+  const conferirFim=React.useCallback(()=>{
+    const el=ref.current;if(!el||!onEndReached||carregando)return;   // enquanto a busca do app não volta, não pede a próxima página
+    if(el.scrollHeight-el.scrollTop-el.clientHeight>el.clientHeight*FIM_DA_LISTA||avisado.current===el.scrollHeight)return;
+    avisado.current=el.scrollHeight;onEndReached();
+  },[onEndReached,carregando]);
+  // como o `FlatList` do nativo: a lista que não enche a altura também chegou ao fim
+  React.useLayoutEffect(()=>{if(quantos>0)conferirFim()},[quantos,conferirFim]);
+  return <BaseCombobox.Popup ref={ref} className="menu combobox-popup" data-menu-vida="" onScroll={onEndReached?conferirFim:undefined}>{children}</BaseCombobox.Popup>;
+}
+const quantasOpcoes=(items:ComboboxOption[]|ComboboxOptGroup[])=>ehAgrupado(items)?items.reduce((n,g)=>n+g.items.length,0):items.length;
 // `aria-describedby` e `aria-invalid` são explícitos e não caem em `...props` por acidente: este
 // componente destrincha uma lista fixa, então o que não está aqui é DESCARTADO em silêncio — e era
 // exatamente isso que fazia o `Field` não alcançar o input do Combobox (AUD-0001, 12/08/2026).
@@ -1481,7 +1510,21 @@ const listaCombobox=(items:ComboboxOption[]|ComboboxOptGroup[])=><BaseCombobox.L
 // `disabled` vai na ROOT, não no Input: `Input`, `Trigger`, `Clear` e `ChipRemove` leem todos o
 // mesmo `selectors.disabled` do store do Base UI (@base-ui/react 1.6.0). Desabilitar o Input
 // deixaria os dois botões vivos — abrir a lista de um campo desabilitado é o defeito, não o texto.
-export function Combobox({items,value,defaultValue,onValueChange,name,required,placeholder,label,empty,disabled,size,id,className,"aria-describedby":descrito,"aria-invalid":invalido,"aria-label":rotulo}:{items:ComboboxOption[]|ComboboxOptGroup[];empty?:ReactNode;value?:ComboboxOption|null;defaultValue?:ComboboxOption|null;onValueChange?:(v:ComboboxOption|null)=>void;
+export function Combobox({items,value,defaultValue,onValueChange,name,required,placeholder,label,empty,disabled,size,id,className,"aria-describedby":descrito,"aria-invalid":invalido,"aria-label":rotulo,
+  onSearchChange,searchDelay=250,loading,onEndReached,searchPlaceholder,clearable=true}:{items:ComboboxOption[]|ComboboxOptGroup[];empty?:ReactNode;value?:ComboboxOption|null;defaultValue?:ComboboxOption|null;onValueChange?:(v:ComboboxOption|null)=>void;
+  /** O que a pessoa digitou, depois da espera (`searchDelay`) — o mesmo nome do nativo (o lote 140, a paridade). **Com esta
+   *  prop, a Aurea não filtra**: `items` é a lista que o app já buscou (o catálogo remoto). */
+  onSearchChange?:(query:string)=>void;
+  /** A espera, em ms, antes de chamar `onSearchChange` (padrão 250, como no nativo; `0` chama a cada letra). */
+  searchDelay?:number;
+  /** A busca do app ainda não voltou: a lista diz "Carregando…" no lugar de "nada encontrado". */
+  loading?:boolean;
+  /** A lista rolou até perto do fim (ou não enche a altura) — é por aqui que o catálogo remoto traz a página seguinte. */
+  onEndReached?:()=>void;
+  /** O texto do campo vazio enquanto a lista está aberta (o campo vira a busca); fechada, vale o `placeholder`. */
+  searchPlaceholder?:string;
+  /** O botão de limpar ("x") quando há escolha. Padrão `true`. */
+  clearable?:boolean;
   /** O formulário (0.81.0; um defeito medido em 24/11/2026: num `<form>` comum o que a pessoa escolheu não ia junto).
    *  `name` cria o campo escondido do motor com o `value` da opção; `required` não deixa enviar vazio (e o leitor de
    *  tela ouve "obrigatório"); `defaultValue` é a opção do começo, sem estado no app. */
@@ -1493,24 +1536,48 @@ export function Combobox({items,value,defaultValue,onValueChange,name,required,p
   const portal=usePortalContainer();
   const autoId=React.useId();
   const inputId=id??autoId;
-  return <BaseCombobox.Root items={items} value={value} defaultValue={defaultValue} onValueChange={soOValor(onValueChange)} name={name} required={required} disabled={disabled} itemToStringLabel={(i:ComboboxOption)=>i.label} itemToStringValue={(i:ComboboxOption)=>i.value}>
+  const campo=React.useRef<HTMLInputElement>(null);
+  const [texto,setTexto]=React.useState("");
+  const [aberto,setAberto]=React.useState(false);
+  // A ESPERA da busca (a mesma do nativo): o relógio é limpo à letra seguinte e ao desmontar — sem isso, sair da tela com
+  // uma busca pendente chamaria o app depois.
+  const relogio=React.useRef<ReturnType<typeof setTimeout>|null>(null);
+  const busca=React.useRef(onSearchChange);busca.current=onSearchChange;
+  React.useEffect(()=>()=>{if(relogio.current!=null)clearTimeout(relogio.current)},[]);
+  const aoDigitar=(v:string,d:{reason:string})=>{
+    setTexto(v);
+    // só o que a PESSOA escreveu (digitar, colar, apagar); escolher uma opção também troca o texto, e isso não é busca
+    if(!busca.current||!d.reason.startsWith("input-")||d.reason==="input-blur")return;
+    if(relogio.current!=null)clearTimeout(relogio.current);
+    if(searchDelay<=0){busca.current(v);return}
+    relogio.current=setTimeout(()=>{relogio.current=null;busca.current?.(v)},searchDelay);
+  };
+  // O lote 140: o escolhido sobe ao campo, saindo do borrão (só quando a pessoa escolhe uma opção).
+  const aoEscolher=(v:ComboboxOption|null,d:{reason:string})=>{
+    if(v&&d.reason==="item-press")subirAoCampo(campo.current,v.label);
+    onValueChange?.(v);
+  };
+  return <BaseCombobox.Root items={items} value={value} defaultValue={defaultValue} onValueChange={aoEscolher} name={name} required={required} disabled={disabled} itemToStringLabel={(i:ComboboxOption)=>i.label} itemToStringValue={(i:ComboboxOption)=>i.value}
+    filter={onSearchChange?null:undefined} onInputValueChange={aoDigitar} onOpenChange={(o:boolean)=>setAberto(o)}>
     <div className={cx("field",className)}>
       {/* <label> nativo, não Combobox.Label: este associa ao TRIGGER, deixando o
           input sem nome acessível e sobrescrevendo o aria-label do botão. */}
       {label&&<label className="label" htmlFor={inputId}>{label}</label>}
       <BaseCombobox.InputGroup className="combobox-group">
-        <BaseCombobox.Input id={inputId} placeholder={placeholder} className={cx("input",peleDoEixo("input",size))} aria-describedby={descrito} aria-invalid={invalido} aria-label={rotulo}/>
+        <BaseCombobox.Input ref={campo} id={inputId} placeholder={aberto&&searchPlaceholder!=null?searchPlaceholder:placeholder} className={cx("input",peleDoEixo("input",size))} aria-describedby={descrito} aria-invalid={invalido} aria-label={rotulo}/>
         <span className="combobox-actions">
-          <BaseCombobox.Clear render={<IconButton variant="ghost" size="sm" icon="x" label={s.comboboxClear}/>}/>
+          {clearable&&<BaseCombobox.Clear render={<IconButton variant="ghost" size="sm" icon="x" label={s.comboboxClear} className="combobox-clear"/>}/>}
           <BaseCombobox.Trigger render={<IconButton variant="ghost" size="sm" icon="caret-down" label={s.comboboxOpen}/>}/>
         </span>
       </BaseCombobox.InputGroup>
     </div>
     <BaseCombobox.Portal container={portal}><BaseCombobox.Positioner className="positioner" sideOffset={6}>
-      <BaseCombobox.Popup className="menu combobox-popup">
-        <BaseCombobox.Empty className="combobox-empty">{empty??s.comboboxEmpty}</BaseCombobox.Empty>
+      <PopupDoCombobox texto={texto} quantos={quantasOpcoes(items)} carregando={loading} onEndReached={onEndReached}>
+        <BaseCombobox.Empty className="combobox-empty">{loading?s.comboboxLoading:(empty??s.comboboxEmpty)}</BaseCombobox.Empty>
+        {/* como no nativo: com a resposta de antes na tela, o "carregando" fica em cima da lista (o lote 140) */}
+        {loading&&quantasOpcoes(items)>0&&<div className="combobox-empty" role="status">{s.comboboxLoading}</div>}
         {listaCombobox(items)}
-      </BaseCombobox.Popup>
+      </PopupDoCombobox>
     </BaseCombobox.Positioner></BaseCombobox.Portal>
   </BaseCombobox.Root>;
 }
@@ -1522,6 +1589,11 @@ export function Combobox({items,value,defaultValue,onValueChange,name,required,p
 //   (filter={null}) e o consumidor troca os items conforme a busca retorna.
 //   loading só troca o texto do vazio para não piscar "Nenhum resultado".
 
+// O lote 140: a etiqueta nova cresce de 0,9 saindo do borrão e as que ficam deslizam (a fila do lote 139, `useFilaQueAnda`).
+// Mora num filho de render (dentro do `Combobox.Value`) para ler as posições de antes no mesmo desenho em que as etiquetas
+// mudam. Não desenha nada.
+const ENTRADA_DA_ETIQUETA:Keyframe[]=[{scale:".9",opacity:0,filter:"blur(5px)"},{scale:"1",opacity:1,filter:"blur(0)"}];
+function FilaDeEtiquetas({raiz,chave}:{raiz:React.RefObject<HTMLElement|null>;chave:string}){useFilaQueAnda(raiz,chave,ENTRADA_DA_ETIQUETA);return null}
 export function MultiCombobox({items,value,defaultValue,onValueChange,name,required,onInputChange,loading,placeholder,label,empty,disabled,id,className,"aria-describedby":descrito,"aria-invalid":invalido,"aria-label":rotulo}:{items:ComboboxOption[]|ComboboxOptGroup[];empty?:ReactNode;value?:ComboboxOption[];defaultValue?:ComboboxOption[];onValueChange?:(v:ComboboxOption[])=>void;
   /** O formulário (0.81.0; um defeito medido em 24/11/2026: num `<form>` comum o que a pessoa escolheu não ia junto).
    *  `name` cria, pelo motor, um campo escondido por opção escolhida, cada um com o `value` dela; `required` não deixa
@@ -1534,14 +1606,17 @@ export function MultiCombobox({items,value,defaultValue,onValueChange,name,requi
   const portal=usePortalContainer();
   const autoId=React.useId();
   const inputId=id??autoId;
-  return <BaseCombobox.Root multiple items={items} value={value} defaultValue={defaultValue} onValueChange={soOValor(onValueChange)} name={name} required={required} disabled={disabled} itemToStringLabel={(i:ComboboxOption)=>i.label} itemToStringValue={(i:ComboboxOption)=>i.value} filter={onInputChange?null:undefined} onInputValueChange={onInputChange?((v:string,d:{reason:string})=>{if(d.reason!=="item-press")onInputChange(v)}):undefined}>
+  const [texto,setTexto]=React.useState("");
+  const etiquetas=React.useRef<HTMLDivElement>(null);
+  return <BaseCombobox.Root multiple items={items} value={value} defaultValue={defaultValue} onValueChange={soOValor(onValueChange)} name={name} required={required} disabled={disabled} itemToStringLabel={(i:ComboboxOption)=>i.label} itemToStringValue={(i:ComboboxOption)=>i.value} filter={onInputChange?null:undefined} onInputValueChange={(v:string,d:{reason:string})=>{setTexto(v);if(onInputChange&&d.reason!=="item-press")onInputChange(v)}}>
     <div className={cx("field",className)}>
       {label&&<label className="label" htmlFor={inputId}>{label}</label>}
       <BaseCombobox.InputGroup className="combobox-multi">
-        <BaseCombobox.Chips className="combobox-chips">
+        <BaseCombobox.Chips ref={etiquetas} className="combobox-chips">
           <BaseCombobox.Value>
             {(selected:ComboboxOption[])=><>
-              {selected.map((item:ComboboxOption)=><BaseCombobox.Chip key={item.value} className="combobox-chip">
+              <FilaDeEtiquetas raiz={etiquetas} chave={selected.map((i)=>i.value).join(" ")}/>
+              {selected.map((item:ComboboxOption)=><BaseCombobox.Chip key={item.value} data-fila={item.value} className="combobox-chip">
                 {item.label}
                 <BaseCombobox.ChipRemove className="combobox-chip-remove" aria-label={`${s.comboboxRemove} ${item.label}`}><Icon name="x" size="sm"/></BaseCombobox.ChipRemove>
               </BaseCombobox.Chip>)}
@@ -1550,16 +1625,16 @@ export function MultiCombobox({items,value,defaultValue,onValueChange,name,requi
           </BaseCombobox.Value>
         </BaseCombobox.Chips>
         <span className="combobox-actions">
-          <BaseCombobox.Clear render={<IconButton variant="ghost" size="sm" icon="x" label={s.comboboxClear}/>}/>
+          <BaseCombobox.Clear render={<IconButton variant="ghost" size="sm" icon="x" label={s.comboboxClear} className="combobox-clear"/>}/>
           <BaseCombobox.Trigger render={<IconButton variant="ghost" size="sm" icon="caret-down" label={s.comboboxOpen}/>}/>
         </span>
       </BaseCombobox.InputGroup>
     </div>
     <BaseCombobox.Portal container={portal}><BaseCombobox.Positioner className="positioner" sideOffset={6}>
-      <BaseCombobox.Popup className="menu combobox-popup">
+      <PopupDoCombobox texto={texto} quantos={quantasOpcoes(items)}>
         <BaseCombobox.Empty className="combobox-empty">{loading?s.comboboxLoading:(empty??s.comboboxEmpty)}</BaseCombobox.Empty>
         {listaCombobox(items)}
-      </BaseCombobox.Popup>
+      </PopupDoCombobox>
     </BaseCombobox.Positioner></BaseCombobox.Portal>
   </BaseCombobox.Root>;
 }
@@ -1604,6 +1679,12 @@ function opcoesDosFilhos(children:ReactNode):(SelectOption|SelectOptGroup)[]{
   });
   return lista;
 }
+// A LISTA DO `Select` COM VIDA (o lote 140): a mesma da lista do `Combobox`, sem o filtro.
+function PopupDoSelect({children}:{children:ReactNode}){
+  const ref=React.useRef<HTMLDivElement>(null);
+  useDestaqueQueDesliza(ref);useDestaqueAcompanhaALargura(ref);useVistoQueSeDesenha(ref,".combobox-check > *");
+  return <BaseSelect.Popup ref={ref} className="menu combobox-popup" data-menu-vida="">{children}</BaseSelect.Popup>;
+}
 const itemDoSelect=(o:SelectOption)=><BaseSelect.Item key={o.value} value={o.value} disabled={o.disabled} className="menu-item combobox-item">
   <span className="combobox-check" aria-hidden="true"><BaseSelect.ItemIndicator><Icon name="check" size="sm"/></BaseSelect.ItemIndicator></span>
   <BaseSelect.ItemText>{o.label}</BaseSelect.ItemText>
@@ -1613,7 +1694,12 @@ export const Select=forwardRef<HTMLButtonElement,SelectProps>(function Select({i
   const lista=items??opcoesDosFilhos(children);
   const planas=lista.flatMap(i=>ehGrupoDoSelect(i)?i.items:[i]);
   const inicial=value===undefined&&defaultValue===undefined&&placeholder===undefined?planas.find(o=>!o.disabled)?.value:defaultValue;
+  // O lote 140: o nome novo chega no gatilho — de baixo se a opção vem DEPOIS da de antes, de cima se vem antes.
+  const [interno,setInterno]=React.useState<string|null|undefined>(inicial);
+  const nome=React.useRef<HTMLSpanElement>(null);
+  useValorQueChega(nome,value!==undefined?value:interno,planas.map(o=>o.value));
   const mudar=(v:string|null)=>{
+    setInterno(v);
     const valor=v??"";
     onValueChange?.(valor);
     onChange?.({target:{value:valor,name},currentTarget:{value:valor,name}});
@@ -1621,11 +1707,11 @@ export const Select=forwardRef<HTMLButtonElement,SelectProps>(function Select({i
   return <BaseSelect.Root items={planas.map(o=>({value:o.value,label:o.label}))} {...(value!==undefined?{value}:{defaultValue:inicial})}
     onValueChange={v=>mudar(v as string|null)} name={name} required={required} disabled={disabled}>
     <BaseSelect.Trigger ref={ref} className={cx("select","select-trigger",peleDoEixo("select",size),chevron!==undefined&&"select-chevron-own",className)} {...props}>
-      <BaseSelect.Value placeholder={placeholder} className="select-value"/>
+      <BaseSelect.Value ref={nome} placeholder={placeholder} className="select-value"/>
       {chevron&&<Icon name={chevron} size="sm" className="select-chevron"/>}
     </BaseSelect.Trigger>
     <BaseSelect.Portal container={portal}><BaseSelect.Positioner className="positioner" sideOffset={6} alignItemWithTrigger={false}>
-      <BaseSelect.Popup className="menu combobox-popup">
+      <PopupDoSelect>
         <BaseSelect.List>
           {lista.map((i,n)=>ehGrupoDoSelect(i)
             ?<BaseSelect.Group key={n} className="combobox-section">
@@ -1634,7 +1720,7 @@ export const Select=forwardRef<HTMLButtonElement,SelectProps>(function Select({i
               </BaseSelect.Group>
             :itemDoSelect(i))}
         </BaseSelect.List>
-      </BaseSelect.Popup>
+      </PopupDoSelect>
     </BaseSelect.Positioner></BaseSelect.Portal>
   </BaseSelect.Root>;
 });

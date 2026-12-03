@@ -517,7 +517,10 @@ export function entrarDoBorrao(el:Element|null|undefined,sx:number){
  * A posição de ANTES se lê no desenho (o DOM ainda é o velho) — é o único momento em que ela existe —, e só quando a
  * chave muda; a de depois, no efeito de leiaute, antes de o navegador pintar.
  */
-export function useFilaQueAnda(ref:React.RefObject<HTMLElement|null>,chave:string){
+// O lote 140: `entrada` troca o jeito de o item novo chegar (as etiquetas do `MultiCombobox` crescem de 0,9 saindo do
+// borrão, como o texto que troca); sem ela, o de sempre (de 0,6, aparecendo).
+const ENTRADA_DA_FILA:Keyframe[]=[{scale:".6",opacity:0},{scale:"1",opacity:1}];
+export function useFilaQueAnda(ref:React.RefObject<HTMLElement|null>,chave:string,entrada:Keyframe[]=ENTRADA_DA_FILA){
   const ultima=useRef<string|null>(null);
   const antes=useRef<Map<string,DOMRect>|null>(null);
   if(ultima.current!==null&&ultima.current!==chave&&antes.current===null&&ref.current){
@@ -532,7 +535,7 @@ export function useFilaQueAnda(ref:React.RefObject<HTMLElement|null>,chave:strin
     const t=molaDoToken(raiz,"firm");if(!t)return;
     for(const el of raiz.querySelectorAll<HTMLElement>("[data-fila]")){
       const de=velhas.get(el.dataset.fila!),para=el.getBoundingClientRect();
-      if(!de){el.animate([{scale:".6",opacity:0},{scale:"1",opacity:1}],t);continue}
+      if(!de){el.animate(entrada,t);continue}
       const dx=de.left-para.left,dy=de.top-para.top;
       if(Math.abs(dx)>.5||Math.abs(dy)>.5)el.animate([{translate:`${dx}px ${dy}px`},{translate:"0 0"}],t);
     }
@@ -632,4 +635,106 @@ export function balancarSino(el:Element|null|undefined){
   if(!podeAnimar(el))return;
   const t=molaDoToken(el,"smooth");if(!t)return;
   el.animate([{rotate:"0deg"},{rotate:"-14deg"},{rotate:"10deg"},{rotate:"-6deg"},{rotate:"3deg"},{rotate:"0deg"}],t);
+}
+
+// ── AS LISTAS (o lote 140, a onda 3) ────────────────────────────────────────────────────────────────────────────────────
+// O nome que chega no gatilho do `Select`, o escolhido que sobe ao campo do `Combobox` e o visto que se desenha na opção
+// que passa a escolhida. Tudo só na troca; parado, o HTML é o de antes.
+
+/**
+ * CHEGA NA VERTICAL, SAINDO DO BORRÃO (o nome novo do `Select`): de `--space-2` abaixo (`sy` 1, a opção vem depois da de
+ * antes) ou acima (`sy` -1, vem antes), aparecendo, com a mola suave.
+ */
+export function chegarNaVertical(el:Element|null|undefined,sy:number){
+  if(!podeAnimar(el))return;
+  const t=molaDoToken(el,"smooth");if(!t)return;
+  el.animate([{transform:`translateY(${passoDoToken(sy)})`,opacity:0,filter:"blur(5px)"},{transform:"none",opacity:1,filter:"blur(0)"}],t);
+}
+
+/**
+ * Quando `valor` muda, o elemento chega de baixo (o valor novo vem DEPOIS do velho em `ordem`) ou de cima (vem antes). Na
+ * primeira vez, e sem a pessoa ter mexido na página, nada se move.
+ */
+export function useValorQueChega(ref:React.RefObject<Element|null>,valor:string|null|undefined,ordem:readonly string[]){
+  const antes=useRef(valor);
+  useLayoutEffect(()=>{
+    const de=antes.current;antes.current=valor;
+    if(de===valor||valor==null||!jaMexeu())return;
+    const i0=de==null?-1:ordem.indexOf(de),i1=ordem.indexOf(valor);
+    chegarNaVertical(ref.current,i1>=i0?1:-1);
+  },[valor]);
+}
+
+/**
+ * O ESCOLHIDO SOBE AO CAMPO (o `Combobox`). O texto de dentro de um `<input>` não se move sozinho — mover o campo levaria a
+ * caixa junto. Por isso, durante a troca, uma cópia do texto (`.combobox-value-arriving`) fica por cima, no lugar exato do
+ * texto do campo, e sobe do borrão com a mola suave; o campo esconde o próprio texto (`data-value-arriving`) só por esse
+ * instante. No fim, a cópia sai e o campo volta a ser o de sempre.
+ */
+export function subirAoCampo(campo:HTMLInputElement|null|undefined,texto:string){
+  if(!campo||!texto||!podeAnimar(campo)||!jaMexeu())return;
+  const grupo=campo.parentElement;if(!grupo)return;
+  const t=molaDoToken(campo,"smooth");if(!t)return;
+  const cs=getComputedStyle(campo);
+  const rtl=cs.direction==="rtl";
+  const copia=document.createElement("span");
+  copia.className="combobox-value-arriving";copia.setAttribute("aria-hidden","true");copia.textContent=texto;
+  const inicio=rtl
+    ?grupo.clientWidth-(campo.offsetLeft+campo.offsetWidth)+parseFloat(cs.borderRightWidth)+parseFloat(cs.paddingRight)
+    :campo.offsetLeft+parseFloat(cs.borderLeftWidth)+parseFloat(cs.paddingLeft);
+  const fim=rtl
+    ?campo.offsetLeft+parseFloat(cs.borderLeftWidth)+parseFloat(cs.paddingLeft)
+    :grupo.clientWidth-(campo.offsetLeft+campo.offsetWidth)+parseFloat(cs.borderRightWidth)+parseFloat(cs.paddingRight);
+  Object.assign(copia.style,{insetBlockStart:`${campo.offsetTop}px`,blockSize:`${campo.offsetHeight}px`,
+    insetInlineStart:`${inicio}px`,insetInlineEnd:`${fim}px`,font:cs.font,letterSpacing:cs.letterSpacing,color:cs.color});
+  grupo.append(copia);campo.setAttribute("data-value-arriving","");
+  const fechar=()=>{copia.remove();campo.removeAttribute("data-value-arriving")};
+  copia.animate([{transform:"translateY(var(--space-2))",opacity:0,filter:"blur(5px)"},{transform:"none",opacity:1,filter:"blur(0)"}],t)
+    .finished.then(fechar,fechar);
+}
+
+/**
+ * O VISTO QUE SE DESENHA: quando uma opção da lista PASSA a escolhida (`aria-selected` de falso para verdadeiro — não ao
+ * abrir a lista nem ao carregar a página), o visto dela se desenha da esquerda para a direita, como o da caixa de marcar
+ * (o recorte que abre, no tempo de quem abre), e cresce de 0,6 com a mola firme. Desmarcar apaga na hora.
+ */
+export function useVistoQueSeDesenha(ref:React.RefObject<HTMLElement|null>,visto:string){
+  useLayoutEffect(()=>{
+    const lista=ref.current;if(!lista||typeof MutationObserver!=="function")return;
+    const obs=new MutationObserver(registros=>{
+      if(!podeAnimar(lista))return;
+      const abre=tempoDaFolha(lista,"slow","emphasized"),firme=molaDoToken(lista,"firm");if(!abre||!firme)return;
+      for(const r of registros){
+        const opcao=r.target as HTMLElement;
+        if(r.oldValue==="true"||opcao.getAttribute("aria-selected")!=="true")continue;
+        const marca=opcao.querySelector(visto);if(!marca)continue;
+        marca.animate([{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0)"}],abre);
+        marca.animate([{scale:".6"},{scale:"1"}],firme);
+      }
+    });
+    obs.observe(lista,{subtree:true,attributes:true,attributeFilter:["aria-selected"],attributeOldValue:true});
+    return ()=>obs.disconnect();
+  },[]);
+}
+
+/**
+ * O DESTAQUE ACOMPANHA A LARGURA: a lista do Select e do Combobox ganha a largura do campo um quadro DEPOIS de montar (quem
+ * a dá é o posicionador), e o destaque que desliza (o lote 137) já tinha medido o item mais estreito. Quando a lista muda de
+ * largura, o destaque aceso toma a medida do item de novo, sem deslizar. Só nas listas: o menu não muda de largura.
+ */
+export function useDestaqueAcompanhaALargura(ref:React.RefObject<HTMLElement|null>){
+  useLayoutEffect(()=>{
+    const lista=ref.current;if(!lista||typeof ResizeObserver!=="function")return;
+    const obs=new ResizeObserver(()=>{
+      const d=lista.querySelector<HTMLElement>(":scope > .menu-highlight[data-on]");
+      const it=lista.querySelector<HTMLElement>(".menu-item[data-highlighted]:not([data-disabled])");
+      if(!d||!it)return;
+      d.setAttribute("data-instant","");
+      d.style.translate=`${it.offsetLeft}px ${it.offsetTop}px`;
+      d.style.inlineSize=`${it.offsetWidth}px`;d.style.blockSize=`${it.offsetHeight}px`;
+      void d.offsetWidth;d.removeAttribute("data-instant");
+    });
+    obs.observe(lista);
+    return ()=>obs.disconnect();
+  },[]);
 }

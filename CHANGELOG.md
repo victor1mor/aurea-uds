@@ -524,6 +524,53 @@ como deveria funcionar"*.
 
 ---
 
+## [0.108.0] — 2026-12-03
+
+**O lote 140: as listas com vida** (o 1.0-G, a onda 3) **e o `Combobox` da web igual ao do nativo** (o C9 que faltava). O
+`Select`, o `Combobox`, o `MultiCombobox` e a `ListBox` ganham o movimento dos tokens de mola (ADR-0096), na web e no
+nativo, usando a vida do menu do lote 137 e a fila do lote 139. Visto pelo Victor na bancada funcional, hoje × proposta, na
+Gold e na Ember, nos dois temas, com e sem "menos movimento" (*"Pode, aprovado"*, 03/12/2026); as etiquetas do
+`MultiCombobox` e o x do nativo, feitas depois da junção com o lote 139, seguem o plano aprovado (o Victor: *"não falta eu
+ver bancada nehuma"*).
+
+### Mudado
+
+- **Web, o movimento** (só se move a troca; parado, o HTML é o de antes; com menos movimento, nada se move):
+  - `Select`, `Combobox` e `MultiCombobox`: a lista abre como o menu do lote 137 (cresce com a mola, as opções entram uma
+    depois da outra, o fundo do item destacado desliza com o mouse e pula com o teclado), e o fundo tem a largura da linha
+    também quando a lista ganha a largura do campo depois de montar.
+  - `Select`: o nome novo chega no campo de BAIXO (a opção está mais abaixo na lista) ou de CIMA, saindo do borrão, com a
+    mola suave.
+  - `Combobox`: o escolhido sobe até o campo, saindo do borrão (uma cópia por cima do texto, só durante a troca); a altura
+    da lista acompanha o filtro e a resposta da busca do app, com a mola suave; o x de limpar entra crescendo de 0,5 com a
+    mola firme e sai no tempo curto.
+  - `MultiCombobox`: a etiqueta nova cresce de 0,9 saindo do borrão, e as que ficam deslizam para o lugar (a fila do lote
+    139, `useFilaQueAnda`, que ganha o terceiro parâmetro opcional `entrada`).
+  - `Combobox`, `MultiCombobox`, `Select` e `ListBox`: ao marcar, o visto se desenha da esquerda para a direita e cresce com a
+    mola firme.
+- **Nativo, o movimento** (com menos movimento, nada se move):
+  - `Select`: o nome novo chega no gatilho de baixo ou de cima, com a mola suave; as opções da folha entram uma depois da
+    outra ao abrir (a cascata do menu do lote 137).
+  - `Combobox`: o escolhido sobe no campo; as opções da folha entram em cascata; o x de limpar entra crescendo de 0,5 com a
+    mola firme (a marca que entra, do lote 139).
+
+### Acrescentado
+
+- **`Combobox` da web com as props do nativo**, com os mesmos nomes: `onSearchChange` (o texto digitado, depois da espera;
+  com ela, a Aurea não filtra — o app busca e a Aurea desenha o que chega), `searchDelay` (a espera, 250 ms; 0 chama a cada
+  letra), `loading` (o "carregando" no lugar do vazio e, com a resposta de antes na tela, em cima da lista, como no nativo),
+  `onEndReached` (a lista chegou perto do fim; a lista que não enche a altura também, como o `FlatList`; não avisa enquanto
+  carrega), `searchPlaceholder` (o texto do campo com a lista aberta) e `clearable` (`false` tira o x).
+- O site: a página do `Combobox` ganha os exemplos "Remote search" e "Without the clear button".
+
+### Provas
+
+- `tests/unit/lote140-listas.test.tsx`, `tests/unit/native-lote140-listas.test.tsx` e `tests/visual/lote140-listas.spec.ts`
+  (no banco `apps/keyboard-probe/listas.html`), cada uma provada contra o código de antes; o teste do lote 137 que cobrava
+  as listas SEM a marca da vida do menu passa a cobrar o contrário.
+
+---
+
 ## [0.107.0] — 2026-12-03
 
 **O lote 141: as provas que reprovavam às vezes na CI, consertadas na causa.** Quatro provas de navegador reprovavam de vez

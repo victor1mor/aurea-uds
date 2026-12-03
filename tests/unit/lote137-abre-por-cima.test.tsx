@@ -43,9 +43,8 @@ describe("a folha · tempo e curva só dos tokens; sai mais rápido do que entra
     expect(regra(".menu[data-menu-vida] .menu-item")).toMatch(/translate var\(--spring-smooth\).*transition-delay:calc\(min\(var\(--menu-i,0\),6\)/);
     expect(regra(".menu[data-menu-vida][data-ending-style]")).toContain("var(--duration-fast)");
     expect(regra(".menu-highlight")).toContain("translate var(--spring-firm)");
-    // a lista do `Select`/`Combobox` usa a pele `.menu` e não leva a marca
+    // o menu leva a marca; desde o lote 140, as listas do `Select` e do `Combobox` também (o `lote140-listas.test.tsx`)
     expect(ler("packages/react/src/overlays.tsx")).toContain('data-menu-vida=""');
-    expect(ler("packages/react/src/inputs-client.tsx")).not.toContain("data-menu-vida");
   });
   it("a janela sobe 8 e cresce de 0,96 com a mola suave; a gaveta assenta com a mola suave", () => {
     expect(regra(".dialog")).toMatch(/scale var\(--spring-smooth\),transform var\(--spring-smooth\)/);

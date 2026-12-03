@@ -172,3 +172,14 @@ export declare function useMarcaQueEntra(ligado: boolean, { nativo }?: {
  * (o que já estava na tela ao abrir), fica em 1 e nada anima.
  */
 export declare function useEntradaNova(nova: boolean): Animated.Value;
+/**
+ * O NOME QUE CHEGA (o gatilho do `Select`): quando `valor` muda, o nome novo chega `space2` de BAIXO (a opção vem depois
+ * da de antes em `ordem`) ou de CIMA (vem antes), aparecendo, com a mola suave. Sem o borrão da web (o aparelho não
+ * tem). Na primeira vez, e com menos movimento, nada se move.
+ */
+export declare function useValorQueChega(valor: string | null | undefined, ordem: readonly string[]): {
+    opacity: Animated.Interpolation<0 | 1>;
+    transform: {
+        translateY: Animated.Interpolation<number>;
+    }[];
+};
