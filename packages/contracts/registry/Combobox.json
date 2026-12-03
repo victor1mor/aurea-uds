@@ -134,6 +134,42 @@
       "description": "What the list shows when nothing matches. A fixed string cannot say 'no fruit by that name', and the engine always allowed the content to be written."
     },
     {
+      "name": "onSearchChange",
+      "type": "(query: string) => void",
+      "default": "—",
+      "description": "What the person typed, after searchDelay, with the native name. With it, Aurea does not filter: items is the list the app already searched (a remote catalogue), and Aurea draws what comes back."
+    },
+    {
+      "name": "searchDelay",
+      "type": "number",
+      "default": "250",
+      "description": "The wait in ms before onSearchChange is called, as on native. 0 calls it on every letter."
+    },
+    {
+      "name": "loading",
+      "type": "boolean",
+      "default": "false",
+      "description": "The app's search has not come back yet: the list shows the wait in place of the empty message, or above the list while the previous results are still on screen."
+    },
+    {
+      "name": "onEndReached",
+      "type": "() => void",
+      "default": "—",
+      "description": "The list was scrolled near its end — where a remote catalogue brings the next page. A list that does not fill its height has reached the end too, and it does not fire while loading."
+    },
+    {
+      "name": "searchPlaceholder",
+      "type": "string",
+      "default": "—",
+      "description": "The hint in the empty field while the list is open (the field becomes the search); closed, placeholder applies."
+    },
+    {
+      "name": "clearable",
+      "type": "boolean",
+      "default": "true",
+      "description": "The clear button (x) when something is chosen. false takes it away."
+    },
+    {
       "name": "size",
       "type": "Responsive<'sm' | 'md' | 'lg'>",
       "default": "md",

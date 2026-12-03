@@ -786,8 +786,22 @@ export default {
         Comp: A.Text, nome: "Text", prop: "weight", valores: ["normal", "medium", "semibold", "bold", "extrabold"], filho: (v) => `Weight ${v}`, coluna: true}),
       eixo({titulo: "Tones", descricao: "The text colour, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",
         Comp: A.Text, nome: "Text", prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `Tone ${v}`, coluna: true}),
-      eixo({titulo: "Alignment", descricao: "start and end follow the writing direction, so the same value mirrors in a right-to-left page.",
-        Comp: A.Text, nome: "Text", prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `Aligned to ${v}`, coluna: true}),
+      eixo({titulo: "Alignment", descricao: "auto, the default, follows the container. start and end follow the writing direction, so the same value mirrors in a right-to-left page; left and right are the side of the screen, as on native.",
+        Comp: A.Text, nome: "Text", prop: "align", valores: ["auto", "start", "center", "end", "justify", "left", "right"], filho: (v) => `Aligned to ${v}`, coluna: true}),
+      // O lote 138c deu ao Text da web as opções do nativo (font, leading, tracking, italic); a leva 0.103–0.108 as
+      // declara na ficha, e cada valor aparece aqui (a trava do catálogo fiel).
+      eixo({titulo: "Fonts", descricao: "The font family, with the native names: ui is Inter, heading is Sora, code is IBM Plex Mono. It wins over the role's font.",
+        Comp: A.Text, nome: "Text", prop: "font", valores: ["ui", "heading", "code"], filho: (v) => `Font ${v}`, coluna: true}),
+      eixo({titulo: "Line height", descricao: "The line height, with the native names. It wins over the role's line height.",
+        Comp: A.Text, nome: "Text", prop: "leading", valores: ["none", "tight", "normal", "relaxed"], filho: (v) => `Leading ${v}: a longer line of text that wraps onto a second line when the box is narrow`, coluna: true}),
+      eixo({titulo: "Letter spacing", descricao: "The letter spacing, with the native names. It wins over the role's letter spacing.",
+        Comp: A.Text, nome: "Text", prop: "tracking", valores: ["tight", "normal", "wide", "wider", "widest"], filho: (v) => `Tracking ${v}`, coluna: true}),
+      {
+        title: "Italic",
+        description: "italic exists only in the body font (Inter); on headings and code it changes nothing, and the browser does not slant the letters on its own.",
+        code: `<Text italic>An aside, in italic</Text>`,
+        render: () => h(A.Text, {italic: true}, "An aside, in italic"),
+      },
     ],
   },
   Heading: {

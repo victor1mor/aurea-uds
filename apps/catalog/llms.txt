@@ -77,6 +77,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [DataGrid](https://aureauds.dev/datagrid.md): Interactive grid with navigation, sort and selection.
 - [DataList](https://aureauds.dev/datalist.md): Key/value or item list for structured data.
 - [DataState](https://aureauds.dev/datastate.md): One region, four faces: loading, failed, empty, or the content itself.
+- [DateField](https://aureauds.dev/datefield.md): A date typed in parts — day, month and year, in the order of the language. The arrows step a part and it rolls.
 - [DatePicker](https://aureauds.dev/datepicker.md): A field that opens a calendar to pick a date, or a range of dates.
 - [DependencyGraph](https://aureauds.dev/dependencygraph.md): Who depends on whom, on a canvas you can pan, zoom and build on.
 - [Dialog](https://aureauds.dev/dialog.md): Modal surface that interrupts for a focused task.
@@ -154,6 +155,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Text](https://aureauds.dev/text.md): Text in one of a closed list of roles — a heading level, body text or code — never a loose size. The reference library's Typography model.
 - [Textarea](https://aureauds.dev/textarea.md): Multi-line text entry control.
 - [ThemeToggle](https://aureauds.dev/themetoggle.md): The light/dark switch, with colour in the glyph: a dark moon in the light theme, the brand yellow sun in the dark one.
+- [TimeField](https://aureauds.dev/timefield.md): A time typed in parts — hour and minute, with AM/PM when the language uses it. The arrows step a part and it rolls.
 - [Timeline](https://aureauds.dev/timeline.md): Chronological sequence of events.
 - [Toggle](https://aureauds.dev/toggle.md): Two-state button that stays pressed, for a setting you flip in place.
 - [ToggleGroup](https://aureauds.dev/togglegroup.md): Several toggles sharing one state, with arrow-key navigation between them.
@@ -465,9 +467,12 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Observability · ops](https://aureauds.dev/recipe-observability-ops.md)
 
 ## Releases
+- [v0.108.0](https://aureauds.dev/release-v0-108-0.md): Select, Combobox, MultiCombobox and ListBox move with the spring tokens, and the web Combobox gets the search props of the native one.
+- [v0.107.0](https://aureauds.dev/release-v0-107-0.md): MessageList keeps its place while the bottom of the conversation grows twice in a row and while the loading spinner appears at the top.
 - [v0.106.0](https://aureauds.dev/release-v0-106-0.md): The ten agent pieces move with the spring tokens when their data changes (new tasks, steps, events and memories come in, lists slide to their new order, states and decisions rise, bars and totals move), a trailing arrow on a Button tilts under the pointer, inline code gets more room, and the web Text takes the native font, leading, italic, tracking and align options.
 - [v0.105.0](https://aureauds.dev/release-v0-105-0.md): The working shimmer returns on Text with readable muted letters, Radio and Switch descriptions match Checkbox, Accordion questions are headings, and rolling numbers no longer flash a zero.
 - [v0.104.0](https://aureauds.dev/release-v0-104-0.md): Data pieces move with the spring tokens (table and grid rows slide to their new place, tree folders open in a cascade, chart marks take the smooth spring, the KPI trend comes in from the side it moved to, a new Timeline event rises in), and native gains the striped and rows Table and the brand KPI with bars.
+- [v0.103.0](https://aureauds.dev/release-v0-103-0.md): Choice fields move with the spring tokens, DateField and TimeField arrive, and native catches up with the web on Checkbox, RadioGroup and SegmentedControl.
 - [v0.102.0](https://aureauds.dev/release-v0-102-0.md): Content pieces move with the spring tokens, the Carousel stops with the current photo in the middle and blurs its edges, every card gets the small surface shadow, and native gains Card lift.
 - [v0.101.0](https://aureauds.dev/release-v0-101-0.md): Menus, dialogs, popovers, progress and empty states move with the spring tokens, a button's icon morphs when it changes, and the web Button gains leading and trailing slots.
 - [v0.100.0](https://aureauds.dev/release-v0-100-0.md): Navigation pieces move with the spring tokens, the Link focus ring gets a 12 corner, and native gains the Stepper path and bar and the large NavList.

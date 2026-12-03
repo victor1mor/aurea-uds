@@ -157,6 +157,17 @@ export declare function useSobeQuandoMuda(chave: unknown): {
 };
 export type { StyleProp, TextStyle };
 /**
+ * O BRILHO DE "TRABALHANDO", no nativo. O React Native não recorta cor pelo desenho da letra (o `background-clip: text` da
+ * web), então o efeito é feito com o MESMO texto duas vezes: embaixo, no texto de apoio (`render("base")` — o lote 142: era
+ * o texto a 42%, abaixo de 4,5:1); em cima, cheio, visto só por três janelas que passam juntas da esquerda para a direita
+ * (a do meio mais estreita e mais forte — é o que deixa a borda da faixa suave). Tudo anda por `transform`, no motor do
+ * aparelho. É um laço: o tempo é dele (2,2 s, como a web — a exceção dos laços, CLAUDE.md §7). Com menos movimento, o
+ * texto inteiro, parado. As cópias ficam escondidas do leitor de tela; quem ele lê é o texto de baixo, marcado como ocupado.
+ */
+export declare function TextoBrilhando({ render }: {
+    render: (camada: "base" | "faixa" | "parado") => React.ReactElement;
+}): React.JSX.Element;
+/**
  * A MARCA QUE ENTRA (a caixa, o rádio, a etiqueta, a miniatura): quando `ligado` passa a verdadeiro, o valor vai de 0 a 1
  * com a mola firme; quando passa a falso, ou na primeira vez, ele fica em 1 (a marca some de uma vez — sai mais rápido do
  * que entra). `nativo: false` quando o valor move o que o motor do aparelho não move (a largura do recorte do visto).

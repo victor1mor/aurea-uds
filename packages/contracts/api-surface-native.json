@@ -5,7 +5,7 @@
   "totals": {
     "modulos": 38,
     "componentes": 95,
-    "hooks": 31,
+    "hooks": 34,
     "aliasesLiterais": 73,
     "propsDistintas": 236
   },
@@ -1872,7 +1872,7 @@
     },
     "CheckboxProps": {
       "module": "inputs",
-      "raw": "ControleProps",
+      "raw": "ControleProps & { variant?: \"default\" | \"pill\"; tone?: \"success\"; }",
       "union": null
     },
     "RadioProps": {
@@ -1882,10 +1882,11 @@
     },
     "AureaRadioIndicatorPlacement": {
       "module": "inputs",
-      "raw": "\"start\" | \"end\"",
+      "raw": "\"start\" | \"end\" | \"none\"",
       "union": [
         "start",
-        "end"
+        "end",
+        "none"
       ]
     },
     "AureaRadioGroupVariant": {
@@ -4994,6 +4995,23 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "variant",
+              "optional": true,
+              "type": "\"default\" | \"pill\"",
+              "values": [
+                "default",
+                "pill"
+              ]
+            },
+            {
+              "name": "tone",
+              "optional": true,
+              "type": "\"success\"",
+              "values": [
+                "success"
+              ]
             }
           ]
         },
@@ -5518,7 +5536,8 @@
               "type": "AureaRadioIndicatorPlacement",
               "values": [
                 "start",
-                "end"
+                "end",
+                "none"
               ]
             },
             {
@@ -5546,7 +5565,7 @@
             {
               "name": "items",
               "optional": false,
-              "type": "Array<{ value: string; label: React.ReactNode; disabled?: boolean; }>",
+              "type": "Array<{ value: string; label: React.ReactNode; disabled?: boolean; icon?: AureaIcon; }>",
               "values": null
             },
             {
@@ -5566,6 +5585,33 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "size",
+              "optional": true,
+              "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\"",
+              "values": [
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "2xl"
+              ]
+            },
+            {
+              "name": "wrap",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "orientation",
+              "optional": true,
+              "type": "\"horizontal\" | \"vertical\"",
+              "values": [
+                "horizontal",
+                "vertical"
+              ]
             },
             {
               "name": "disabled",
@@ -8075,7 +8121,10 @@
         "useAlturaQueSegue",
         "useEntradaDeLado",
         "useEntradaQueAssenta",
-        "useSobeQuandoMuda"
+        "useSobeQuandoMuda",
+        "useMarcaQueEntra",
+        "useEntradaNova",
+        "useValorQueChega"
       ],
       "clientDirective": false
     }

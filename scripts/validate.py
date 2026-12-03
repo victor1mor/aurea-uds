@@ -882,6 +882,12 @@ NAO_COMPONENTE |= {"SeloQueTroca", "AncoraDoSelo", "PilhaDeRetratos"}
 # (da `Table` e da `DataGrid`). Mesma regra: desenham a marcação de antes, fora do barril e do `exports`, sem prop.
 NAO_COMPONENTE |= {"TendenciaQueEntra", "TrilhaQueRecebe"}
 NAO_HOOK_PUBLICO |= {"useLinhasQueDeslizam"}
+# O lote 138c (os agentes com vida): a lista que recebe, o estado que troca, a decisão que sobe e os detalhes que abrem,
+# no `vida-agentes-client.tsx`, e o valor que chega (as barras e os totais), no `vida-client.tsx`. O lote 140 (as listas
+# com vida): o destaque que acompanha a largura e o visto que se desenha, no `vida-client.tsx`. Mesma regra: base interna,
+# fora do barril e do `exports`; o movimento é da peça, sem prop.
+NAO_HOOK_PUBLICO |= {"useListaQueRecebe", "useEstadoQueTroca", "useDecisaoQueSobe", "useDetalhesQueAbrem",
+                     "useValorQueChega", "useDestaqueAcompanhaALargura", "useVistoQueSeDesenha"}
 faltando = exported - fichas - NAO_COMPONENTE
 if faltando:
     errors.append(f"registry: {len(faltando)} componente(s) sem ficha: {', '.join(sorted(faltando))}")
@@ -2658,6 +2664,12 @@ NAO_E_ESTADO = {
     # que o aparelho ignora), só para o alto contraste do Windows achá-la no CSS. O valor diz qual é a escolhida, mas o
     # estado é o do botão de opção (`aria-checked`), e a ficha do `KPI` já o diz. MARCA, não estado.
     "aurea-kpi-bar": "é a MARCA da barra do KPI do nativo no navegador (o lote 138b, para o alto contraste), não estado",
+    # O lote 138c: `data-arrived` marca, por um instante, a tarefa da `TaskQueue` que acabou de chegar (o `useListaQueRecebe`
+    # põe e tira) para o fundo acender uma vez. O lote 140: `data-value-arriving` marca o campo do `Combobox` enquanto o valor
+    # escolhido sobe para dentro dele (o texto de verdade fica transparente por baixo da cópia que anda). Os dois são
+    # MOVIMENTO em curso, postos e tirados pelo efeito, como o `glide` do lote 137 — não condição da peça.
+    "arrived": "é a MARCA da tarefa que acabou de chegar na TaskQueue, enquanto o fundo acende (o lote 138c), não estado",
+    "value-arriving": "é a MARCA do campo do Combobox enquanto o valor escolhido entra (o lote 140), não estado",
 }
 _css_sem_comentario = re.sub(r"/\*.*?\*/", "", core_src, flags=re.S)
 _pintados = {m for m in re.findall(r"\[data-([a-z-]+)", _css_sem_comentario)}

@@ -36,10 +36,13 @@
       "extrabold"
     ],
     "align": [
+      "auto",
       "start",
       "center",
       "end",
-      "justify"
+      "justify",
+      "left",
+      "right"
     ],
     "tone": [
       "danger",
@@ -51,6 +54,24 @@
       "subtle",
       "success",
       "warning"
+    ],
+    "font": [
+      "ui",
+      "heading",
+      "code"
+    ],
+    "leading": [
+      "none",
+      "tight",
+      "normal",
+      "relaxed"
+    ],
+    "tracking": [
+      "tight",
+      "normal",
+      "wide",
+      "wider",
+      "widest"
     ]
   },
   "states": [
@@ -130,9 +151,33 @@
     },
     {
       "name": "align",
-      "type": "\"start\" | \"center\" | \"end\" | \"justify\"",
-      "default": "— (inherited)",
-      "description": "Text alignment. start and end follow the writing direction, so the same value mirrors in RTL."
+      "type": "\"auto\" | \"start\" | \"center\" | \"end\" | \"justify\" | \"left\" | \"right\"",
+      "default": "\"auto\"",
+      "description": "Text alignment. auto (the default) adds nothing and the text follows its container. start and end follow the writing direction, so the same value mirrors in RTL; left and right are the side of the screen, as on native."
+    },
+    {
+      "name": "font",
+      "type": "\"ui\" | \"heading\" | \"code\"",
+      "default": "— (the role's own)",
+      "description": "The font family, with the native name: ui is Inter, heading is Sora, code is IBM Plex Mono. It wins over the role's font."
+    },
+    {
+      "name": "leading",
+      "type": "\"none\" | \"tight\" | \"normal\" | \"relaxed\"",
+      "default": "— (the role's own)",
+      "description": "The line height, with the native names and values. It wins over the role's line height."
+    },
+    {
+      "name": "italic",
+      "type": "boolean",
+      "default": "false",
+      "description": "Italic. It exists only in the body font (Inter); on headings and code it changes nothing, and the browser does not slant the letters on its own."
+    },
+    {
+      "name": "tracking",
+      "type": "\"tight\" | \"normal\" | \"wide\" | \"wider\" | \"widest\"",
+      "default": "— (the role's own)",
+      "description": "The letter spacing, with the native names and values. It wins over the role's letter spacing."
     },
     {
       "name": "truncate",
