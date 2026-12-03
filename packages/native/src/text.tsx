@@ -23,6 +23,7 @@ import {Text as TextRN, type TextProps as TextPropsRN} from "react-native";
 import {canto, criarFolha, letraDoAmarelo, letraDoToken} from "./estilos.js";
 import {useAltoContraste, useAureaTokens, useSobreAMarca} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
+import {TextoBrilhando} from "./vida.js";
 
 /** A escala dos tokens (`--text-xs` … `--text-5xl`). `md` é o corpo, como no `body` da web. */
 export type AureaTextSize =
@@ -67,6 +68,12 @@ export interface TextProps extends TextPropsRN {
    * na web. O `font` passado explicitamente continua mandando.
    */
   numeric?: boolean;
+  /**
+   * O BRILHO DE "TRABALHANDO" (o lote 124; de volta no lote 142), o mesmo da web: uma faixa de luz passa pelas palavras
+   * enquanto algo trabalha ("Gerando o resumo"), e o leitor de tela ouve "ocupado". A letra fora da faixa é a do texto de
+   * apoio. Para um texto curto, de uma linha. Com menos movimento, para.
+   */
+  shimmer?: boolean;
 }
 
 // 🔴 A ESCALA TEM CINCO DEGRAUS QUE SE ENXERGAM, E DEZ NOMES — ordem do Victor, 19/09/2026,
@@ -172,7 +179,7 @@ const folha = criarFolha((t: AureaTokens) => {
  */
 export function Text({
   type, size, weight: pesoPedido, font: fontePedida, tone = "default", leading,
-  italic = false, align, tracking: trackingPedido, numeric = false, style, ...rest
+  italic = false, align, tracking: trackingPedido, numeric = false, shimmer = false, style, ...rest
 }: TextProps) {
   const t = useAureaTokens();
   const s = folha(t);
@@ -246,6 +253,15 @@ export function Text({
       <TextRN style={[s[tone], proprio, {textDecorationLine: "underline", textDecorationColor: t.color.linkUnderline}, style]}
         {...resto}>{children}</TextRN>
     );
+  }
+  // O brilho (o lote 124, de volta no 142): o mesmo texto, duas vezes — embaixo no TEXTO DE APOIO (o `muted`, inteiro: era o
+  // texto a 42%, abaixo de 4,5:1) e cheio na faixa que passa (`TextoBrilhando`). Dentro da marca não há texto de apoio (a
+  // regra acima): embaixo vai a tinta dela, e o texto fica parado e legível.
+  if (shimmer) {
+    const {children, ...resto} = rest;
+    const apagado = {color: sobreAMarca ? sobreAMarca.tinta : t.color.mutedForeground};
+    return <TextoBrilhando render={(camada) => <TextRN style={[s[tone], sobreAMarca && {color: sobreAMarca.tinta}, proprio, style,
+      camada === "base" && apagado]} {...resto}>{children}</TextRN>} />;
   }
   return <TextRN style={[s[tone], sobreAMarca && {color: sobreAMarca.tinta}, proprio, style]} {...rest} />;
 }

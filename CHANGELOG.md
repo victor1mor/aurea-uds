@@ -524,6 +524,41 @@ como deveria funcionar"*.
 
 ---
 
+## [0.105.0] — 2026-12-03
+
+**O lote 142: o que o Victor decidiu na bancada das decisões paradas.** Quatro itens: o nome com descrição do rádio e da
+chave igual ao da caixa de marcar; o brilho de "trabalhando" de volta, com a letra no texto de apoio; o `Accordion` com a
+pergunta como título; e o número que rola sem o "0" no meio do giro. Visto pelo Victor na bancada funcional, hoje ×
+proposta, na Gold e na Ember, nos dois temas, com e sem "menos movimento" (*"Pode, aprovado"*, 03/12/2026).
+
+### Mudado
+
+- **O nome com descrição, no `Radio` e no `Switch` (web)** (*"Rádio e chave iguais à caixa"*): com `description`, o nome
+  fica no peso médio (500), como o da caixa de marcar, e não mais em negrito; a descrição fica em 12, com linha de 16, no
+  peso normal (era 14, no peso médio). Vale também para o `RadioGroup variant="card"`, que usa o mesmo `Radio`. Prova:
+  `tests/visual/nome-com-descricao.spec.ts` (Gold e Ember, claro e escuro).
+- **O `Accordion` da web: a pergunta é um título** (decidido em 24/11/2026, *"Sim, antes da 1.0"*): ela mora num
+  `<h3 class="accordion-title">` dentro do `<summary>`, nível 3, o mesmo do nativo (que já tinha o papel de título). O
+  leitor de tela acha cada pergunta na lista de títulos. Na tela nada muda: o título herda a letra do gatilho, sem margem,
+  também dentro do `Prose`. ⚠ Quem estilizava `span.accordion-title` pelo nome da etiqueta passa a ter um `h3`; a classe é
+  a mesma. Prova: `tests/visual/accordion-titulo.spec.ts`.
+- **O número que rola (web)** (achado na bancada das decisões): só os rolos que mudavam recebiam a posição, e a coluna que
+  nasce (de 60 para 100, o "1") e a que fica igual (de 15 para 25, o "5") mostravam o "0" durante o giro. Agora toda fita
+  começa no algarismo dela. Alcança o `KPI`, o `Progress` e quem usa o número que rola. Prova: `tests/visual/vida.spec.ts`.
+
+### Acrescentado
+
+- **`shimmer` no `Text`, web e nativo — o brilho de "trabalhando" de volta** (*"Volta com o texto de apoio"*): saiu da
+  0.89.0 porque a letra fora da faixa era o texto a 42% (2,57 a 3,91:1). Agora ela é o texto de apoio
+  (`--muted-foreground`; no nativo, `mutedForeground`, inteiro, sem opacidade; dentro da marca, a tinta dela), e uma faixa
+  na cor do texto passa por cima. O conjunto diz "ocupado" (`aria-busy`; no nativo, `accessibilityState.busy`). Com menos
+  movimento, e no alto contraste do Windows, o texto fica parado, inteiro, na cor dele. Medido nas 13 marcas e nos dois
+  temas, sobre a página e sobre o cartão: 5,90 a 7,87:1 (`tests/visual/brilho-contraste.spec.ts`); no nativo,
+  `tests/unit/native-brilho.test.tsx`. A ficha (`Text.json`), os exemplos do site e a tabela de movimento
+  (`animation.md`) voltam com ele.
+
+---
+
 ## [0.104.0] — 2026-12-03
 
 **O lote 138b: os dados com vida** (o 1.0-G, a onda 3, no grupo Dados). As peças de dados que já existiam ganham o movimento

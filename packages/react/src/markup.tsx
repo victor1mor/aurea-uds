@@ -540,8 +540,12 @@ export type TextTracking="tight"|"normal"|"wide"|"wider"|"widest";
 export type TextAlign=TypographyAlign|"auto"|"left"|"right";
 export interface TextProps extends Omit<HTMLAttributes<HTMLSpanElement>,"color">,RefAttributes<HTMLSpanElement>,Omit<TypographyBase,"align">{type?:TypographyType;
   /** `auto` é o padrão (nenhuma classe); `left` e `right` são o lado da tela, como no nativo; `start` e `end` seguem a escrita. */
-  align?:TextAlign;font?:TextFont;leading?:TextLeading;italic?:boolean;tracking?:TextTracking}
-export function Text({type="body",align,color,tone,weight,truncate,numeric,font,leading,italic,tracking,className,...props}:TextProps){const lado=align==="left"||align==="right";return <span className={tipografia(type,{align:lado||align==="auto"?undefined:align,color,tone,weight,truncate,numeric},cx(lado&&`typography-align-${align}`,font&&`typography-font-${font}`,leading&&`typography-leading-${leading}`,italic&&"typography-italic",tracking&&`typography-tracking-${tracking}`,className))} {...props}/>}
+  align?:TextAlign;font?:TextFont;leading?:TextLeading;italic?:boolean;tracking?:TextTracking;
+  /** O BRILHO DE "TRABALHANDO" (o lote 124; de volta no lote 142): uma faixa de luz passa pelas palavras enquanto algo
+   *  trabalha ("Gerando o resumo"). A letra fora da faixa é a do texto de apoio. Marca o texto como ocupado
+   *  (`aria-busy`). Para um texto curto, de uma linha. Com menos movimento, para. */
+  shimmer?:boolean}
+export function Text({type="body",align,color,tone,weight,truncate,numeric,font,leading,italic,tracking,shimmer,className,...props}:TextProps){const lado=align==="left"||align==="right";return <span className={tipografia(type,{align:lado||align==="auto"?undefined:align,color,tone,weight,truncate,numeric},cx(lado&&`typography-align-${align}`,font&&`typography-font-${font}`,leading&&`typography-leading-${leading}`,italic&&"typography-italic",tracking&&`typography-tracking-${tracking}`,shimmer&&"text-shimmer",className))} aria-busy={shimmer||undefined} {...props}/>}
 export interface HeadingProps extends Omit<HTMLAttributes<HTMLHeadingElement>,"color">,RefAttributes<HTMLHeadingElement>,TypographyBase{level?:HeadingLevel}
 // O nível decide o elemento E o tamanho, como na referência: um `h2` tem a cara de título 2.
 export function Heading({level=1,align,color,tone,weight,truncate,numeric,className,...props}:HeadingProps){const Tag=`h${level}` as "h1";return <Tag className={tipografia(`h${level}`,{align,color,tone,weight,truncate,numeric},className)} {...props}/>}

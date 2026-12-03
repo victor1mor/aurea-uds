@@ -259,8 +259,12 @@ export function NumeroQueRola({children,className,as:Tag="span",aoTerminar}:{chi
       const nasce=velho===undefined;
       if(!ehAlgarismo(ch))return <span key={chave} className="roll-number-sep" data-nasce={nasce||undefined}>{ch}</span>;
       const daCasa=velho!==undefined&&ehAlgarismo(velho)?velho:ch;
+      // A FITA NASCE NO ALGARISMO DE PARTIDA (o lote 142, 03/12/2026 — achado na bancada das decisões): só os rolos que
+      // mudam recebiam posição no efeito, e a coluna que NASCE (60 → 100: o "1") e a que fica igual mostravam a primeira
+      // célula da fita, o "0", durante o giro. Agora toda fita começa na célula do algarismo dela; o efeito só move as que
+      // mudam.
       return <span key={chave} className="roll-number-reel" data-rolo="" data-de={daCasa} data-para={ch} data-nasce={nasce||undefined}>
-        <span className="roll-number-strip">{Array.from({length:VOLTAS*10},(_,i)=><span key={i}>{i%10}</span>)}</span>
+        <span className="roll-number-strip" style={{transform:`translateY(${-(MEIO+Number(daCasa))}lh)`}}>{Array.from({length:VOLTAS*10},(_,i)=><span key={i}>{i%10}</span>)}</span>
       </span>;
     })}</span>
   </Tag>;

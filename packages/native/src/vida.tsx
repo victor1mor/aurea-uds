@@ -12,6 +12,7 @@
 // Quem pediu menos movimento vê a troca de uma vez (`useReduceMotion`), e, enquanto o sistema não respondeu, também.
 import * as React from "react";
 import {Animated, Easing, Vibration, View, type LayoutChangeEvent, type StyleProp, type TextStyle, type ViewStyle} from "react-native";
+import {estadoAcessivel} from "./estilos.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
 import {useAureaTokens} from "./theme.js";
 
@@ -459,3 +460,44 @@ export function useSobeQuandoMuda(chave: unknown) {
 }
 
 export type {StyleProp, TextStyle};
+
+/**
+ * O BRILHO DE "TRABALHANDO", no nativo. O React Native não recorta cor pelo desenho da letra (o `background-clip: text` da
+ * web), então o efeito é feito com o MESMO texto duas vezes: embaixo, no texto de apoio (`render("base")` — o lote 142: era
+ * o texto a 42%, abaixo de 4,5:1); em cima, cheio, visto só por três janelas que passam juntas da esquerda para a direita
+ * (a do meio mais estreita e mais forte — é o que deixa a borda da faixa suave). Tudo anda por `transform`, no motor do
+ * aparelho. É um laço: o tempo é dele (2,2 s, como a web — a exceção dos laços, CLAUDE.md §7). Com menos movimento, o
+ * texto inteiro, parado. As cópias ficam escondidas do leitor de tela; quem ele lê é o texto de baixo, marcado como ocupado.
+ */
+export function TextoBrilhando({render}: {render: (camada: "base" | "faixa" | "parado") => React.ReactElement}) {
+  const reduzir = useReduceMotion();
+  const [w, setW] = React.useState(0);
+  const pos = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    if (reduzir !== false || !w) return;
+    pos.setValue(0);
+    const laco = Animated.loop(Animated.sequence([
+      Animated.timing(pos, {toValue: 1, duration: 1650, easing: Easing.linear, useNativeDriver: driverNativo()}),
+      Animated.delay(550)]));
+    laco.start();
+    return () => laco.stop();
+  }, [reduzir, w, pos]);
+  if (reduzir !== false) return render("parado");
+  const banda = Math.max(40, w * 0.35);
+  const x = pos.interpolate({inputRange: [0, 1], outputRange: [-banda, w]});
+  const janela = (largura: number, opacidade: number) => {
+    const onde = Animated.add(x, (banda - largura) / 2);
+    return (
+      <Animated.View key={largura} pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+        style={{position: "absolute", top: 0, bottom: 0, left: 0, width: largura, overflow: "hidden", opacity: opacidade, transform: [{translateX: onde}]}}>
+        <Animated.View style={{width: w, transform: [{translateX: Animated.multiply(onde, -1)}]}}>{render("faixa")}</Animated.View>
+      </Animated.View>
+    );
+  };
+  return (
+    <View {...estadoAcessivel({busy: true})}>
+      <View onLayout={(e) => setW(e.nativeEvent.layout.width)}>{render("base")}</View>
+      {w ? [janela(banda, 0.5), janela(banda * 0.6, 0.7), janela(banda * 0.3, 1)] : null}
+    </View>
+  );
+}

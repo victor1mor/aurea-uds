@@ -1,4 +1,4 @@
-import { jsx as _jsx } from "react/jsx-runtime";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // Aurea nativo — AS PEÇAS COM VIDA (o lote 124, o 1.0-G, a onda 2), o par do `vida-client.tsx` da web.
 //
 // A base que as peças usam: o motor de mola, o texto que troca, os números que rolam e a largura que acompanha. As molas
@@ -13,6 +13,7 @@ import { jsx as _jsx } from "react/jsx-runtime";
 // Quem pediu menos movimento vê a troca de uma vez (`useReduceMotion`), e, enquanto o sistema não respondeu, também.
 import * as React from "react";
 import { Animated, Easing, Vibration, View } from "react-native";
+import { estadoAcessivel } from "./estilos.js";
 import { driverNativo, useReduceMotion } from "./movimento.js";
 import { useAureaTokens } from "./theme.js";
 /** Move um número de `de` até `para` com a mola, quadro a quadro. Devolve a função que para. */
@@ -552,4 +553,37 @@ export function useSobeQuandoMuda(chave) {
         return () => { a.stop(); v.setValue(1); };
     }, [chave]);
     return React.useMemo(() => estiloQueAssenta(v, { sobe: t.size.space2 }), [v, t.size.space2]);
+}
+/**
+ * O BRILHO DE "TRABALHANDO", no nativo. O React Native não recorta cor pelo desenho da letra (o `background-clip: text` da
+ * web), então o efeito é feito com o MESMO texto duas vezes: embaixo, no texto de apoio (`render("base")` — o lote 142: era
+ * o texto a 42%, abaixo de 4,5:1); em cima, cheio, visto só por três janelas que passam juntas da esquerda para a direita
+ * (a do meio mais estreita e mais forte — é o que deixa a borda da faixa suave). Tudo anda por `transform`, no motor do
+ * aparelho. É um laço: o tempo é dele (2,2 s, como a web — a exceção dos laços, CLAUDE.md §7). Com menos movimento, o
+ * texto inteiro, parado. As cópias ficam escondidas do leitor de tela; quem ele lê é o texto de baixo, marcado como ocupado.
+ */
+export function TextoBrilhando({ render }) {
+    const reduzir = useReduceMotion();
+    const [w, setW] = React.useState(0);
+    const pos = React.useRef(new Animated.Value(0)).current;
+    React.useEffect(() => {
+        if (reduzir !== false || !w)
+            return;
+        pos.setValue(0);
+        const laco = Animated.loop(Animated.sequence([
+            Animated.timing(pos, { toValue: 1, duration: 1650, easing: Easing.linear, useNativeDriver: driverNativo() }),
+            Animated.delay(550)
+        ]));
+        laco.start();
+        return () => laco.stop();
+    }, [reduzir, w, pos]);
+    if (reduzir !== false)
+        return render("parado");
+    const banda = Math.max(40, w * 0.35);
+    const x = pos.interpolate({ inputRange: [0, 1], outputRange: [-banda, w] });
+    const janela = (largura, opacidade) => {
+        const onde = Animated.add(x, (banda - largura) / 2);
+        return (_jsx(Animated.View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: { position: "absolute", top: 0, bottom: 0, left: 0, width: largura, overflow: "hidden", opacity: opacidade, transform: [{ translateX: onde }] }, children: _jsx(Animated.View, { style: { width: w, transform: [{ translateX: Animated.multiply(onde, -1) }] }, children: render("faixa") }) }, largura));
+    };
+    return (_jsxs(View, { ...estadoAcessivel({ busy: true }), children: [_jsx(View, { onLayout: (e) => setW(e.nativeEvent.layout.width), children: render("base") }), w ? [janela(banda, 0.5), janela(banda * 0.6, 0.7), janela(banda * 0.3, 1)] : null] }));
 }

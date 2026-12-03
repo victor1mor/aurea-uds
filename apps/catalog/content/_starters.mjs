@@ -33,7 +33,7 @@ const AppShellVivo = (p) => h(ComAtual, {componente: A.AppShell, valor: "current
 // O exemplo de cada valor de variação, com o código e a peça da mesma lista (bloco 1, o catálogo fiel — 23/10/2026).
 import {cada, eixo} from "./_eixos.mjs";
 
-// O lote 124 — os números que rolam no KPI.
+// O lote 124 — os números que rolam no KPI, e o brilho de "trabalhando" no Text, com o botão que liga e desliga.
 function KPIQueRola() {
   const [v, setV] = useState(9998);
   return h("div", {style: {display: "grid", gap: "var(--space-3)", inlineSize: "100%", maxInlineSize: "19rem"}},
@@ -42,6 +42,12 @@ function KPIQueRola() {
       h(A.Button, {variant: "secondary", onPress: () => setV(v + 1)}, "+1"),
       h(A.Button, {variant: "secondary", onPress: () => setV(v + 1200)}, "Up"),
       h(A.Button, {variant: "secondary", onPress: () => setV(Math.max(0, v - 1200))}, "Down")));
+}
+function TextoQueBrilha() {
+  const [ativo, setAtivo] = useState(true);
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start"}},
+    h(A.Text, {shimmer: ativo, type: "h4"}, ativo ? "Generating summary" : "Summary ready"),
+    h(A.Button, {variant: "secondary", onPress: () => setAtivo(!ativo)}, ativo ? "Stop" : "Work again"));
 }
 
 // A fileira que quebra centraliza cada linha, como a `linha` do `_eixos.mjs` (bloco 1, 23/10/2026).
@@ -765,6 +771,14 @@ export default {
       h(A.Text, {numeric: true}, "$ 41,118.00")),
 
     examples: [
+      {
+        title: "Working shimmer",
+        description: "shimmer sweeps a band of light across the words while something works, and marks the text busy. Outside the band the letters are the muted text colour, so the line stays readable. Keep it to one short line; turn it off when the work ends. It stops with reduced motion.",
+        code: `<Text type="h4" shimmer={working}>
+  {working ? "Generating summary" : "Summary ready"}
+</Text>`,
+        render: () => h(TextoQueBrilha),
+      },
       eixo({titulo: "Roles", descricao: "The closed list of roles. A role is a size, a weight and a line height together — there is no size between h3 and h4.",
         Comp: A.Text, nome: "Text", prop: "type", valores: ["h1", "h2", "h3", "h4", "h5", "h6", "body", "body-sm", "body-xs", "code"],
         filho: (v) => `Role ${v}`, coluna: true}),
