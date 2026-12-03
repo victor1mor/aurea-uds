@@ -2,6 +2,22 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.106.0
+
+December 3, 2026
+
+The ten agent pieces move with the spring tokens when their data changes (new tasks, steps, events and memories come in, lists slide to their new order, states and decisions rise, bars and totals move), a trailing arrow on a Button tilts under the pointer, inline code gets more room, and the web Text takes the native font, leading, italic, tracking and align options.
+
+[Read full release notes →](https://aureauds.dev/release-v0-106-0.md)
+
+## v0.105.0
+
+December 3, 2026
+
+The working shimmer returns on Text with readable muted letters, Radio and Switch descriptions match Checkbox, Accordion questions are headings, and rolling numbers no longer flash a zero.
+
+[Read full release notes →](https://aureauds.dev/release-v0-105-0.md)
+
 ## v0.104.0
 
 December 3, 2026

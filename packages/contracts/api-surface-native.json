@@ -4,10 +4,10 @@
   "schemaVersion": "1.0",
   "totals": {
     "modulos": 38,
-    "componentes": 94,
+    "componentes": 95,
     "hooks": 31,
     "aliasesLiterais": 73,
-    "propsDistintas": 235
+    "propsDistintas": 236
   },
   "aliases": {
     "AureaButtonAppearance": {
@@ -7730,6 +7730,12 @@
               "optional": true,
               "type": "boolean",
               "values": null
+            },
+            {
+              "name": "shimmer",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             }
           ]
         }
@@ -8024,6 +8030,19 @@
               "name": "aoTerminar",
               "optional": true,
               "type": "() => void",
+              "values": null
+            }
+          ]
+        },
+        {
+          "name": "TextoBrilhando",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "render",
+              "optional": false,
+              "type": "(camada: \"base\" | \"faixa\" | \"parado\") => React.ReactElement",
               "values": null
             }
           ]

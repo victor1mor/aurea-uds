@@ -26,6 +26,9 @@ import {Avatar} from "./identity.js";
 import {DataList} from "./data-display.js";
 import {SegmentedControl, Switch} from "./inputs.js";
 import {Button, IconButton} from "./actions.js";
+// O lote 138c (o 1.0-G, a onda 3): o movimento quando o dado muda depois de montado. Em repouso, o HTML é o de antes.
+import {juntarRef, useDecisaoQueSobe, useDetalhesQueAbrem, useEstadoQueTroca, useListaQueRecebe} from "./vida-agentes-client.js";
+import {NumeroQueRola, useSobeQuandoMuda} from "./vida-client.js";
 
 // Os seis estados são os da referência, medidos — não inventados aqui. O que muda é
 // que cada um vira uma VARIANTE do `Status` que já existe, em vez de uma cor solta:
@@ -44,9 +47,14 @@ const ESTADO:Record<AgentState,"neutral"|"info"|"success"|"warning"|"danger">={
 // aparência; vale por CONTRATO: sem ele cada aplicação escreveria o seu par
 // estado→variante, e a mesma condição apareceria de seis jeitos na mesma tela — que é
 // exatamente o que a Parte J existe para impedir, um nível acima.
-export function AgentStatus({state="idle",label,className,...props}:HTMLAttributes<HTMLSpanElement>&RefAttributes<HTMLSpanElement>&{state?:AgentState;label?:ReactNode}){
+export function AgentStatus({state="idle",label,className,ref,...props}:HTMLAttributes<HTMLSpanElement>&RefAttributes<HTMLSpanElement>&{state?:AgentState;label?:ReactNode}){
   const s=useAureaStrings();
-  return <Status variant={proprio(ESTADO,state)} className={className} data-state={state} {...props}>{label??proprio(s.agentState,state)}</Status>;
+  // o lote 138c: a atividade nova sobe do borrão e a largura acompanha (o rótulo em texto; o JSX troca pelo estado)
+  const el=React.useRef<HTMLSpanElement|null>(null);
+  const texto=label??proprio(s.agentState,state);
+  useEstadoQueTroca(el,typeof texto==="string"?texto:state);
+  const juntar=React.useMemo(()=>juntarRef(ref,el),[ref]);
+  return <Status ref={juntar} variant={proprio(ESTADO,state)} className={className} data-state={state} {...props}>{texto}</Status>;
 }
 
 export interface AgentCapability{name:string;description?:string;icon?:IconName}
@@ -121,10 +129,15 @@ export interface InvocationStep{id:string;label:string;detail?:string;state?:"pe
 // Entrada e saída são `group` NOMEADO, e não `<h3>` — mesmo defeito e mesma correção do
 // `AgentInspector` (09/08/2026): nível de título fixo dentro de um componente vira salto de
 // hierarquia na página que o hospeda.
-export function InvocationPanel({title,input,steps,output,running,className,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{title?:ReactNode;input?:ReactNode;steps?:InvocationStep[];output?:ReactNode;running?:boolean}){
+export function InvocationPanel({title,input,steps,output,running,className,ref,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{title?:ReactNode;input?:ReactNode;steps?:InvocationStep[];output?:ReactNode;running?:boolean}){
   const s=useAureaStrings();
   const uid=React.useId();
-  return <section className={cx("card","invocation",className)} aria-label={typeof title==="string"?title:s.invocationLabel} aria-busy={running||undefined} {...props}>
+  // o lote 138c: o passo novo abre a altura; o passo que tem corpo abre com a mola
+  const el=React.useRef<HTMLElement|null>(null);
+  useListaQueRecebe(el,".invocation-step","altura");
+  useDetalhesQueAbrem(el);
+  const juntar=React.useMemo(()=>juntarRef(ref,el),[ref]);
+  return <section ref={juntar} className={cx("card","invocation",className)} aria-label={typeof title==="string"?title:s.invocationLabel} aria-busy={running||undefined} {...props}>
     {title&&<header className="invocation-head"><strong>{title}</strong>{running&&<AgentStatus state="running"/>}</header>}
     {input&&<div className="invocation-io" role="group" aria-labelledby={`${uid}-in`}><p id={`${uid}-in`} className="invocation-label">{s.invocationInput}</p><div>{input}</div></div>}
     {!!steps?.length&&<ol className="invocation-steps">
@@ -153,9 +166,13 @@ export interface QueueTask{id:string;title:string;description?:string;state:Task
 // a contagem de tokens e o custo são o `ModelUsage` (H11) e o `CostMeter` (H12),
 // os pontos de controle são o `TraceTimeline` (H9), o responsável é o `AgentCard` (H1). Absorvê-los
 // aqui faria a fila responder por quatro contratos e nenhum deles direito.
-export function TaskQueue({tasks,label,onRetry,className,...props}:OlHTMLAttributes<HTMLOListElement>&RefAttributes<HTMLOListElement>&{tasks:QueueTask[];label?:string;onRetry?:(task:QueueTask)=>void}){
+export function TaskQueue({tasks,label,onRetry,className,ref,...props}:OlHTMLAttributes<HTMLOListElement>&RefAttributes<HTMLOListElement>&{tasks:QueueTask[];label?:string;onRetry?:(task:QueueTask)=>void}){
   const s=useAureaStrings();
-  return <ol className={cx("task-queue",className)} aria-label={label??s.taskQueueLabel} {...props}>
+  // o lote 138c: a tarefa nova abre a altura e o fundo acende no tom dela uma vez; as outras deslizam até o lugar novo
+  const el=React.useRef<HTMLOListElement|null>(null);
+  useListaQueRecebe(el,".task-item","altura",true);
+  const juntar=React.useMemo(()=>juntarRef(ref,el),[ref]);
+  return <ol ref={juntar} className={cx("task-queue",className)} aria-label={label??s.taskQueueLabel} {...props}>
     {tasks.map(t=><li key={t.id} className="task-item" data-state={t.state}>
       <div className="task-line">
         <span className="task-title">{t.title}</span>
@@ -187,9 +204,14 @@ export function TaskQueue({tasks,label,onRetry,className,...props}:OlHTMLAttribu
 export type RiskLevel="low"|"medium"|"high";
 
 // HumanApproval — o portão: o que vai acontecer, e a decisão de uma pessoa.
-export function HumanApproval({title,description,details,risk,reasoning,deadline,decision,onApprove,onDeny,className,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{title:ReactNode;description?:ReactNode;details?:Array<{term:string;value:ReactNode}>;risk?:RiskLevel;reasoning?:ReactNode;deadline?:ReactNode;decision?:"approved"|"denied";onApprove?:()=>void;onDeny?:()=>void}){
+export function HumanApproval({title,description,details,risk,reasoning,deadline,decision,onApprove,onDeny,className,ref,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{title:ReactNode;description?:ReactNode;details?:Array<{term:string;value:ReactNode}>;risk?:RiskLevel;reasoning?:ReactNode;deadline?:ReactNode;decision?:"approved"|"denied";onApprove?:()=>void;onDeny?:()=>void}){
   const s=useAureaStrings();
-  return <section className={cx("card","approval",className)} aria-label={typeof title==="string"?title:s.approvalLabel} {...props}>
+  // o lote 138c: decidido, o resultado sobe do borrão; o pedido seguinte (outro título) sobe inteiro, numa troca só
+  const el=React.useRef<HTMLElement|null>(null);
+  useDecisaoQueSobe(el,decision);
+  useSobeQuandoMuda(el,typeof title==="string"?title:undefined);
+  const juntar=React.useMemo(()=>juntarRef(ref,el),[ref]);
+  return <section ref={juntar} className={cx("card","approval",className)} aria-label={typeof title==="string"?title:s.approvalLabel} {...props}>
     <header className="approval-head">
       <strong>{title}</strong>
       {risk&&<Badge variant={risk==="high"?"danger":risk==="medium"?"warning":"neutral"}>{s.approvalRisk[risk]}</Badge>}
@@ -255,9 +277,13 @@ export interface StreamEvent{id:string;title:ReactNode;time?:ReactNode;severity?
 // saída de texto que se acumula; isto é `role="feed"` do APG — uma lista de artigos que
 // a pessoa percorre, cada um com título, hora e gravidade próprios. Um evento tem
 // estrutura; uma linha de log é texto.
-export function EventStream({events,label,follow,className,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{events:StreamEvent[];label?:string;follow?:boolean}){
+export function EventStream({events,label,follow,className,ref,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{events:StreamEvent[];label?:string;follow?:boolean}){
   const s=useAureaStrings();
   const fim=React.useRef<HTMLDivElement>(null);
+  // o lote 138c: o evento novo sobe do borrão; os que estavam deslizam até o lugar novo
+  const el=React.useRef<HTMLElement|null>(null);
+  useListaQueRecebe(el,".event-item","sobe");
+  const juntar=React.useMemo(()=>juntarRef(ref,el),[ref]);
   // "Seguir o fim" é o comportamento que distingue um fluxo ao vivo de uma lista: sem
   // ele, quem está lendo o topo perde o que chega. Com ele E sem controle, quem está
   // lendo o MEIO é arrastado para baixo — por isso é uma prop, e não o default.
@@ -273,7 +299,7 @@ export function EventStream({events,label,follow,className,...props}:HTMLAttribu
   // prévia do catálogo parou de sair vazia. Agora cada grupo é um feed com NOME próprio (a data),
   // o rótulo deixou de ser título de nível fixo, e sem agrupamento nenhum o feed único continua
   // se chamando como o componente todo.
-  return <section className={cx("event-stream",className)} aria-label={label??s.eventStreamLabel} aria-busy={follow||undefined} {...props}>
+  return <section ref={juntar} className={cx("event-stream",className)} aria-label={label??s.eventStreamLabel} aria-busy={follow||undefined} {...props}>
     {grupos.map((g,gi)=><React.Fragment key={g.nome??gi}>
       {g.nome&&<p className="event-group">{g.nome}</p>}
       <div className="event-group-feed" role="feed" aria-label={g.nome??label??s.eventStreamLabel}>
@@ -304,12 +330,16 @@ export interface TraceSpan{id:string;label:ReactNode;start:number;end:number;kin
 // (chamada de modelo, execução de ferramenta, busca…). Cor por categoria numa paleta travada é
 // o mesmo defeito que o H.a recusou; `kind` entra como TEXTO, que é legível também por
 // quem não distingue as cores.
-export function TraceTimeline({spans,label,className,...props}:OlHTMLAttributes<HTMLOListElement>&RefAttributes<HTMLOListElement>&{spans:TraceSpan[];label?:string}){
+export function TraceTimeline({spans,label,className,ref,...props}:OlHTMLAttributes<HTMLOListElement>&RefAttributes<HTMLOListElement>&{spans:TraceSpan[];label?:string}){
   const s=useAureaStrings();
+  // o lote 138c: o passo novo sobe do borrão; a barra que cresce com o tempo anda com a mola (no CSS)
+  const el=React.useRef<HTMLOListElement|null>(null);
+  useListaQueRecebe(el,".trace-span","sobe");
+  const juntar=React.useMemo(()=>juntarRef(ref,el),[ref]);
   const min=Math.min(...spans.map(x=>x.start),0);
   const max=Math.max(...spans.map(x=>x.end),min+1);
   const janela=max-min||1;
-  return <ol className={cx("trace",className)} aria-label={label??s.traceLabel} {...props}>
+  return <ol ref={juntar} className={cx("trace",className)} aria-label={label??s.traceLabel} {...props}>
     {spans.map(sp=>{
       const off=((sp.start-min)/janela)*100,larg=Math.max(((sp.end-sp.start)/janela)*100,1);
       return <li key={sp.id} className="trace-span" data-error={sp.error||undefined} style={{["--trace-depth" as string]:String(sp.depth??0)}}>
@@ -337,12 +367,18 @@ const SAUDE:Record<HealthState,"neutral"|"info"|"success"|"warning"|"danger">={
 export function HealthMatrix({entries,label,className,...props}:HTMLAttributes<HTMLUListElement>&RefAttributes<HTMLUListElement>&{entries:HealthEntry[];label?:string}){
   const s=useAureaStrings();
   return <ul className={cx("health-matrix",className)} aria-label={label??s.healthLabel} {...props}>
-    {entries.map(e=><li key={e.id} className="health-cell" data-state={e.state}>
-      <span className="health-name">{e.name}</span>
-      <Status variant={proprio(SAUDE,e.state)}>{proprio(s.healthState,e.state)}</Status>
-      {e.detail&&<span className="hint">{e.detail}</span>}
-    </li>)}
+    {entries.map(e=><CelulaDeSaude key={e.id} entrada={e} rotulo={proprio(s.healthState,e.state)}/>)}
   </ul>;
+}
+// Uma célula por componente, para cada uma ter o seu estado que troca (o lote 138c): a marcação é a de antes.
+function CelulaDeSaude({entrada:e,rotulo}:{entrada:HealthEntry;rotulo?:string}){
+  const el=React.useRef<HTMLSpanElement|null>(null);
+  useEstadoQueTroca(el,rotulo);
+  return <li className="health-cell" data-state={e.state}>
+    <span className="health-name">{e.name}</span>
+    <Status ref={el} variant={proprio(SAUDE,e.state)}>{rotulo}</Status>
+    {e.detail&&<span className="hint">{e.detail}</span>}
+  </li>;
 }
 
 // ─────────────────────────────────────────────────────────────────────────────
@@ -395,12 +431,15 @@ export function ModelUsage({entries,metric="tokens",label,currency="USD",locale=
   // lista de barras fora de ordem obriga a varrer tudo para achar o maior, que é a única
   // coisa que ela existe para responder de relance. Cópia, não `sort` no array de quem chamou.
   const linhas=[...entries].sort((a,b)=>valor(b)-valor(a));
+  // o lote 138c: os números rolam até o valor novo, as barras enchem em cascata (no CSS) e a linha que passa outra desliza
+  const lista=React.useRef<HTMLUListElement|null>(null);
+  useListaQueRecebe(lista,".model-usage-row","sobe");
   return <section className={cx("card","model-usage",className)} aria-label={label??s.modelUsageLabel} {...props}>
     <header className="metric-total">
-      <strong>{fmt(total)}</strong>
+      <NumeroQueRola as="strong">{fmt(total)}</NumeroQueRola>
       <span className="hint">{s.usageMetric[metric]}</span>
     </header>
-    <ul className="model-usage-list">
+    <ul ref={lista} className="model-usage-list">
       {linhas.map(e=>{
         const v=valor(e),pct=total>0?(v/total)*100:0;
         return <li key={e.id} className="model-usage-row">
@@ -412,7 +451,7 @@ export function ModelUsage({entries,metric="tokens",label,currency="USD",locale=
                 aria-valuemin={0} aria-valuemax={total||1} aria-valuenow={v} aria-valuetext={fmt(v)}>
             <span className="model-usage-bar" style={{inlineSize:`${pct}%`}}/>
           </span>
-          <span className="model-usage-value">{fmt(v)}</span>
+          <NumeroQueRola className="model-usage-value">{fmt(v)}</NumeroQueRola>
         </li>;
       })}
     </ul>
@@ -440,7 +479,8 @@ export function CostMeter({spent,limit,softLimit,currency="USD",locale="en-US",p
   const temTeto=limit!=null&&limit>0;
   return <section className={cx("card","cost-meter",className)} data-state={estado} aria-label={label??s.costMeterLabel} {...props}>
     <header className="metric-total">
-      <strong>{fmt(spent)}</strong>
+      {/* o lote 138c: o gasto rola até o valor novo, e a barra anda com a mola (no CSS) */}
+      <NumeroQueRola as="strong">{fmt(spent)}</NumeroQueRola>
       <span className="hint">{period??s.costMeterSpent}</span>
     </header>
     {temTeto&&<>
@@ -487,9 +527,14 @@ export interface MemoryRecord{id:string;content:ReactNode;scope:MemoryScope;oper
 // barril leve. Importá-lo aqui faria quem instala a biblioteca pelo Button passar a precisar
 // da tabela. O plano previa o contrário; a fronteira do pacote vence o plano. Quem quiser
 // ordenar e filtrar o razão compõe as duas coisas na aplicação — o exemplo do catálogo mostra.
-export function MemoryLedger({records,label,className,...props}:OlHTMLAttributes<HTMLOListElement>&RefAttributes<HTMLOListElement>&{records:MemoryRecord[];label?:string}){
+export function MemoryLedger({records,label,className,ref,...props}:OlHTMLAttributes<HTMLOListElement>&RefAttributes<HTMLOListElement>&{records:MemoryRecord[];label?:string}){
   const s=useAureaStrings();
-  return <ol className={cx("memory-ledger",className)} aria-label={label??s.memoryLabel} {...props}>
+  // o lote 138c: a linha nova sobe do borrão e as outras deslizam até o lugar (o filtro fecha os vãos); a origem abre com a mola
+  const el=React.useRef<HTMLOListElement|null>(null);
+  useListaQueRecebe(el,".memory-entry","sobe");
+  useDetalhesQueAbrem(el);
+  const juntar=React.useMemo(()=>juntarRef(ref,el),[ref]);
+  return <ol ref={juntar} className={cx("memory-ledger",className)} aria-label={label??s.memoryLabel} {...props}>
     {records.map(r=><li key={r.id} className="memory-entry" data-operation={r.operation} data-scope={r.scope}>
       <div className="memory-line">
         <Badge variant={proprio(LANCAMENTO,r.operation)}>{proprio(s.memoryOperation,r.operation)}</Badge>

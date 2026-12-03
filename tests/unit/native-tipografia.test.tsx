@@ -78,6 +78,9 @@ describe("B-02 · nativo · Heading, Paragraph e Code", () => {
     expect(e.fontSize).toBe(t.size.textSm);
     expect(e.backgroundColor).toBe(t.color.surface2);
     expect(e.borderRadius).toBe(t.size.radiusXs);
+    // o lote 138c: 6 de lado (era 4) e 2 em cima e embaixo, como a web
+    expect(e.paddingHorizontal).toBe(6);
+    expect(e.paddingVertical).toBe(2);
   });
 
   it("peso por nome: semibold é o 600", () => {

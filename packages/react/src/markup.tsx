@@ -530,12 +530,22 @@ interface TypographyBase{align?:TypographyAlign;color?:TypographyColor;tone?:Typ
   numeric?:boolean}
 const tipografia=(tipo:TypographyType,{align,color,tone,weight,truncate,numeric}:TypographyBase,className?:string)=>
   cx("typography",`typography-${tipo}`,(tone??color)==="muted"&&"typography-muted",tone&&tone!=="default"&&tone!=="muted"&&`typography-tone-${tone}`,weight&&`typography-weight-${weight}`,align&&`typography-align-${align}`,truncate&&"typography-truncate",numeric&&"typography-numeric",className);
-export interface TextProps extends Omit<HTMLAttributes<HTMLSpanElement>,"color">,RefAttributes<HTMLSpanElement>,TypographyBase{type?:TypographyType;
+// O lote 138c (o P2): o `Text` da web com as opções soltas do nativo, nos mesmos nomes e valores (`font`, `leading`,
+// `italic`, `tracking`) e o alinhamento do nativo a mais (`auto`, `left`, `right`). Cada uma passada vale por cima do
+// papel, como no nativo. O itálico só existe na fonte do texto (a Inter); nas outras não tem efeito, e o navegador não
+// inclina a letra por conta própria (ADR-0039).
+export type TextFont="ui"|"code"|"heading";
+export type TextLeading="none"|"tight"|"normal"|"relaxed";
+export type TextTracking="tight"|"normal"|"wide"|"wider"|"widest";
+export type TextAlign=TypographyAlign|"auto"|"left"|"right";
+export interface TextProps extends Omit<HTMLAttributes<HTMLSpanElement>,"color">,RefAttributes<HTMLSpanElement>,Omit<TypographyBase,"align">{type?:TypographyType;
+  /** `auto` é o padrão (nenhuma classe); `left` e `right` são o lado da tela, como no nativo; `start` e `end` seguem a escrita. */
+  align?:TextAlign;font?:TextFont;leading?:TextLeading;italic?:boolean;tracking?:TextTracking;
   /** O BRILHO DE "TRABALHANDO" (o lote 124; de volta no lote 142): uma faixa de luz passa pelas palavras enquanto algo
    *  trabalha ("Gerando o resumo"). A letra fora da faixa é a do texto de apoio. Marca o texto como ocupado
    *  (`aria-busy`). Para um texto curto, de uma linha. Com menos movimento, para. */
   shimmer?:boolean}
-export function Text({type="body",align,color,tone,weight,truncate,numeric,shimmer,className,...props}:TextProps){return <span className={tipografia(type,{align,color,tone,weight,truncate,numeric},cx(shimmer&&"text-shimmer",className))} aria-busy={shimmer||undefined} {...props}/>}
+export function Text({type="body",align,color,tone,weight,truncate,numeric,font,leading,italic,tracking,shimmer,className,...props}:TextProps){const lado=align==="left"||align==="right";return <span className={tipografia(type,{align:lado||align==="auto"?undefined:align,color,tone,weight,truncate,numeric},cx(lado&&`typography-align-${align}`,font&&`typography-font-${font}`,leading&&`typography-leading-${leading}`,italic&&"typography-italic",tracking&&`typography-tracking-${tracking}`,shimmer&&"text-shimmer",className))} aria-busy={shimmer||undefined} {...props}/>}
 export interface HeadingProps extends Omit<HTMLAttributes<HTMLHeadingElement>,"color">,RefAttributes<HTMLHeadingElement>,TypographyBase{level?:HeadingLevel}
 // O nível decide o elemento E o tamanho, como na referência: um `h2` tem a cara de título 2.
 export function Heading({level=1,align,color,tone,weight,truncate,numeric,className,...props}:HeadingProps){const Tag=`h${level}` as "h1";return <Tag className={tipografia(`h${level}`,{align,color,tone,weight,truncate,numeric},className)} {...props}/>}

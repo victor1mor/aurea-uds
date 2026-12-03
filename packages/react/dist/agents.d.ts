@@ -1,7 +1,7 @@
 import React, { type HTMLAttributes, type OlHTMLAttributes, type ReactNode, type RefAttributes } from "react";
 import { type IconName } from "./system.js";
 export type AgentState = "idle" | "thinking" | "running" | "paused" | "error" | "completed";
-export declare function AgentStatus({ state, label, className, ...props }: HTMLAttributes<HTMLSpanElement> & RefAttributes<HTMLSpanElement> & {
+export declare function AgentStatus({ state, label, className, ref, ...props }: HTMLAttributes<HTMLSpanElement> & RefAttributes<HTMLSpanElement> & {
     state?: AgentState;
     label?: ReactNode;
 }): React.JSX.Element;
@@ -36,7 +36,7 @@ export interface InvocationStep {
     state?: "pending" | "running" | "done" | "error";
     content?: ReactNode;
 }
-export declare function InvocationPanel({ title, input, steps, output, running, className, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
+export declare function InvocationPanel({ title, input, steps, output, running, className, ref, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
     title?: ReactNode;
     input?: ReactNode;
     steps?: InvocationStep[];
@@ -53,13 +53,13 @@ export interface QueueTask {
     priority?: TaskPriority;
     progress?: number;
 }
-export declare function TaskQueue({ tasks, label, onRetry, className, ...props }: OlHTMLAttributes<HTMLOListElement> & RefAttributes<HTMLOListElement> & {
+export declare function TaskQueue({ tasks, label, onRetry, className, ref, ...props }: OlHTMLAttributes<HTMLOListElement> & RefAttributes<HTMLOListElement> & {
     tasks: QueueTask[];
     label?: string;
     onRetry?: (task: QueueTask) => void;
 }): React.JSX.Element;
 export type RiskLevel = "low" | "medium" | "high";
-export declare function HumanApproval({ title, description, details, risk, reasoning, deadline, decision, onApprove, onDeny, className, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
+export declare function HumanApproval({ title, description, details, risk, reasoning, deadline, decision, onApprove, onDeny, className, ref, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
     title: ReactNode;
     description?: ReactNode;
     details?: Array<{
@@ -95,7 +95,7 @@ export interface StreamEvent {
     detail?: ReactNode;
     group?: string;
 }
-export declare function EventStream({ events, label, follow, className, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
+export declare function EventStream({ events, label, follow, className, ref, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
     events: StreamEvent[];
     label?: string;
     follow?: boolean;
@@ -109,7 +109,7 @@ export interface TraceSpan {
     depth?: number;
     error?: boolean;
 }
-export declare function TraceTimeline({ spans, label, className, ...props }: OlHTMLAttributes<HTMLOListElement> & RefAttributes<HTMLOListElement> & {
+export declare function TraceTimeline({ spans, label, className, ref, ...props }: OlHTMLAttributes<HTMLOListElement> & RefAttributes<HTMLOListElement> & {
     spans: TraceSpan[];
     label?: string;
 }): React.JSX.Element;
@@ -170,7 +170,7 @@ export interface MemoryRecord {
         value: ReactNode;
     }>;
 }
-export declare function MemoryLedger({ records, label, className, ...props }: OlHTMLAttributes<HTMLOListElement> & RefAttributes<HTMLOListElement> & {
+export declare function MemoryLedger({ records, label, className, ref, ...props }: OlHTMLAttributes<HTMLOListElement> & RefAttributes<HTMLOListElement> & {
     records: MemoryRecord[];
     label?: string;
 }): React.JSX.Element;

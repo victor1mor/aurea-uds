@@ -155,7 +155,8 @@ export function Text({ type, size, weight: pesoPedido, font: fontePedida, tone =
             // O código leva a pele do `code` da web: fundo, canto e um recheio pequeno (a referência).
             ...(type === "code" ? {
                 alignSelf: "flex-start", backgroundColor: t.color.surface2, ...canto(t.size.radiusXs),
-                paddingHorizontal: t.size.space1, paddingVertical: t.size.space05,
+                // o recheio de lado é 6 (o lote 138c, a medida da referência: era 4), a soma dos dois passos, como na web
+                paddingHorizontal: t.size.space1 + t.size.space05, paddingVertical: t.size.space05,
             } : null),
         };
     }, [t, type, papel, size, weight, font, leading, italic, align, tracking, numeric]);
