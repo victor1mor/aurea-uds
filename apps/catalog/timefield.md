@@ -76,3 +76,7 @@ The field height, on the same scale as Input. md is the default.
 | `name` | `string` | — | Sends the value with the form, in a hidden input. Empty while a part is missing. |
 | `aria-invalid` | `boolean` | false | The invalid look, the same as the other fields. Inside a Field with error it arrives on its own. |
 | `aria-label` | `string` | — | The name of the group when there is no Field around it. |
+| `id` | `string` | — | Id of the group of parts. |
+| `className` | `string` | — | Merged onto the group, after the Aurea skin — your class wins on a tie. |
+| `aria-labelledby` | `string` | — | Names the group by another element. Inside a Field it arrives on its own, pointing at the Field label. |
+| `aria-describedby` | `string` | — | The hint and the error read after the name. Inside a Field it arrives on its own. |

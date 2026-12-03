@@ -253,6 +253,8 @@ const ALVO: Record<string, string> = {
   ColorField: ".input-group:has(.color-swatch) > .input",
   // 0.65.0: o `DatePicker` da web pinta o inválido (aprovado pelo Victor em 14/10/2026) — o gatilho é um `.select`.
   DatePicker: ".date-picker-trigger",
+  // 0.103.0: o grupo das partes é um `.input` — ele pinta o inválido como os outros campos.
+  DateField: ".date-field", TimeField: ".date-field",
 };
 
 // TRÊS COMPONENTES NÃO TÊM DEMONSTRAÇÃO NA PÁGINA DELES: o catálogo escreve "Interactive — see
@@ -271,6 +273,8 @@ const PAGINA: Record<string, string> = {
   FileInput: "pattern-fileinput-dropping-files-with-a-limit",
   // 0.65.0: os exemplos do `DatePicker` moram em MOLDURAS (a prévia viva); a página da moldura tem o gatilho.
   DatePicker: "embeds/datepicker",
+  // 0.103.0: os exemplos do `DateField` e do `TimeField` também moram em molduras.
+  DateField: "embeds/datefield", TimeField: "embeds/timefield",
 };
 
 // Componente de campo que legitimamente NÃO tem `invalid`, com o motivo — mesma disciplina do

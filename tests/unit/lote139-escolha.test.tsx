@@ -166,6 +166,14 @@ describe("5 · DateField e TimeField", () => {
     expect(grupo.getAttribute("aria-invalid")).toBe("true");
     expect(document.getElementById(grupo.getAttribute("aria-describedby")!.split(" ").pop()!)?.textContent).toBe("Fora do expediente");
   });
+  it("o separador usa o espaço comum, o mesmo no servidor e no navegador (a prévia hidrata)", () => {
+    // O Node escreve o espaço fino (U+202F) antes do AM/PM e o Chromium o comum: sem a troca, o texto do servidor não
+    // batia com o do navegador e a prévia do site caía no React #418 (a CI do pedido #198).
+    const {container} = render(<TimeField aria-label="Hora" defaultValue="21:05" hourCycle={12} />);
+    const separadores = [...container.querySelectorAll(".date-field-literal")].map(e => e.textContent ?? "");
+    expect(separadores.join("")).not.toMatch(/[   ]/);
+    expect(separadores).toContain(" ");
+  });
 });
 
 describe("6 · DatePicker mode=\"time\"", () => {

@@ -188,5 +188,11 @@
       "default": "—",
       "description": "Merged onto the trigger, after the Aurea skin."
     }
-  ]
+  ],
+  "axes": {
+    "mode": [
+      "date",
+      "time"
+    ]
+  }
 }

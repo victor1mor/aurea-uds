@@ -25,8 +25,11 @@ function pedacos(locale, hora, hora12) {
     const lista = [];
     for (const p of partes) {
         const t = p.type;
+        // O espaço do separador vira o comum: o Node (ICU 72+) escreve o espaço fino (U+202F) antes do AM/PM e o
+        // Chromium escreve o comum — o texto da página montada no servidor não batia com o do navegador, e a prévia
+        // não hidratava (React #418). Medido em 03/12/2026: Node 78.3 dá " ", o Chromium dá " ".
         if (t === "literal") {
-            lista.push({ literal: p.value });
+            lista.push({ literal: p.value.replace(/[   ]/g, " ") });
             continue;
         }
         if (t === "day")

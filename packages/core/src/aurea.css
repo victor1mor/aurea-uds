@@ -2233,7 +2233,12 @@ img,svg { display:block; }
 .date-field-segment { display:inline-block; padding-inline:var(--space-05); border-radius:var(--radius-xs); overflow:clip; outline:none; caret-color:transparent; }
 .date-field-segment:focus { background:color-mix(in oklab,var(--primary) 24%,transparent); }
 .date-field-segment[data-placeholder],.date-field-literal { color:var(--subtle-foreground); }
-.date-field-value { display:inline-block; }
+/* O separador que é só espaço (o de antes do AM/PM) não some: numa caixa flexível, o espaço sozinho tinha largura 0 ("08PM").
+   E a parte vazia tem a largura da preenchida (dois algarismos; o ano, quatro): o traço era mais estreito, o campo pulava ao
+   digitar, e as partes vazias ficavam com menos de 24 de alvo uma da outra (o `target-size` do axe, a CI do pedido #198). */
+.date-field-literal { white-space:pre; }
+.date-field-value { display:inline-block; min-inline-size:2ch; text-align:center; }
+.date-field-segment[data-type="year"] .date-field-value { min-inline-size:4ch; }
 .range { width:100%; accent-color:var(--primary); }
 /* Slider VERTICAL, no `<input type=range>` NATIVO — sem trocar de motor.
 

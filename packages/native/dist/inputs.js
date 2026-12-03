@@ -601,6 +601,11 @@ export function Checkbox(p) { return _jsx(ControleMarcado, { ...p, papel: "check
  * estado do app — quem sabe qual está escolhido é o `useState` da tela, e `checked` sai dele.
  */
 export function Radio(p) { return _jsx(ControleMarcado, { ...p, papel: "radio" }); }
+/** Junta as marcas do navegador (`dataSet`) de duas origens num objeto só. No aparelho as duas são vazias. */
+const juntarMarcas = (a, b) => {
+    const da = a.dataSet, db = b.dataSet;
+    return da || db ? { dataSet: { ...da, ...db } } : {};
+};
 const GrupoDeRadio = React.createContext(null);
 function RaizDoGrupoDeRadio({ value, onValueChange, disabled, invalid, label, orientation = "vertical", indicatorPlacement, variant = "list", style, children, ...rest }) {
     const t = useAureaTokens();
@@ -652,7 +657,7 @@ function ItemDoGrupoDeRadio({ value, label, description, disabled, invalid, indi
             cartao && escolhido && s.itemCartaoEscolhido,
             cartao && erro && contornoDeErro(t),
             inativo && s.desabilitado, style,
-        ], ...marcaDoEstilo("aureaInvalid", erro ? "true" : undefined), ...rest, children: semMarca ? [glifo, texto] : noInicio ? [marcaDesenhada, glifo, texto] : [glifo, texto, marcaDesenhada] }));
+        ], ...juntarMarcas(marcaDoEstilo("aureaInvalid", erro ? "true" : undefined), semMarca && escolhido ? marcaHC("escolhida") : {}), ...rest, children: semMarca ? [glifo, texto] : noInicio ? [marcaDesenhada, glifo, texto] : [glifo, texto, marcaDesenhada] }));
 }
 /**
  * Um conjunto de opções em que só uma fica escolhida — o `RadioGroup` da referência.

@@ -1063,6 +1063,12 @@ export function Radio(p: RadioProps) { return <ControleMarcado {...p} papel="rad
  *  nome da web) tira a marca, só no `card`, em que o cartão inteiro já mostra a escolha; na lista, vale o `end`. */
 export type AureaRadioIndicatorPlacement = "start" | "end" | "none";
 
+/** Junta as marcas do navegador (`dataSet`) de duas origens num objeto só. No aparelho as duas são vazias. */
+const juntarMarcas = (a: object, b: object): object => {
+  const da = (a as {dataSet?: object}).dataSet, db = (b as {dataSet?: object}).dataSet;
+  return da || db ? {dataSet: {...da, ...db}} : {};
+};
+
 /**
  * O jeito dos itens (CHK-01, 06/10/2026): `list` (padrão) é a linha de sempre; `card` faz de cada
  * item um CARTÃO inteiro tocável — o cartão de escolha.
@@ -1234,7 +1240,11 @@ function ItemDoGrupoDeRadio({
       // ADR-0094: o erro do grupo não chega ao navegador por `aria-invalid` (o papel `radio` não o tem), e o `invalid` do
       // grupo não precisa de frase. A marca `data-aurea-invalid` (só no `react-native-web`; no aparelho é ignorada, como a
       // do cartão de contorno) é o que a varredura do site lê para aceitar o contorno vermelho.
-      {...marcaDoEstilo("aureaInvalid", erro ? "true" : undefined)}
+      // O cartão escolhido SEM a marca (`indicatorPlacement="none"`): no alto contraste do Windows o fundo dele some, e
+      // nada mais diz qual é o escolhido — ele leva a marca "escolhida" (o destaque do sistema), como o cartão da web
+      // (`.radio-group-cards > .radio:has(input:checked)`). As duas marcas vão num `dataSet` só: dois espalhados, o
+      // segundo apagaria o primeiro.
+      {...juntarMarcas(marcaDoEstilo("aureaInvalid", erro ? "true" : undefined), semMarca && escolhido ? marcaHC("escolhida") : {})}
       {...rest}>
       {/* A ordem é a da referência: o lado da marca sai da ordem dos filhos. Com a marca no início,
           o vão de 12 continua entre ela e o texto, e o texto ocupa o resto da linha. O ícone

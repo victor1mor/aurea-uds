@@ -30,7 +30,10 @@ function pedacos(locale: string, hora: boolean, hora12: boolean | undefined): Pe
   const lista: Pedaco[] = [];
   for (const p of partes) {
     const t = p.type as string;
-    if (t === "literal") { lista.push({literal: p.value}); continue; }
+    // O espaço do separador vira o comum: o Node (ICU 72+) escreve o espaço fino (U+202F) antes do AM/PM e o
+    // Chromium escreve o comum — o texto da página montada no servidor não batia com o do navegador, e a prévia
+    // não hidratava (React #418). Medido em 03/12/2026: Node 78.3 dá " ", o Chromium dá " ".
+    if (t === "literal") { lista.push({literal: p.value.replace(/[   ]/g, " ")}); continue; }
     if (t === "day") lista.push({parte: {tipo: "day", min: 1, max: 31}});
     else if (t === "month") lista.push({parte: {tipo: "month", min: 1, max: 12}});
     else if (t === "year") lista.push({parte: {tipo: "year", min: 1, max: 9999}});
