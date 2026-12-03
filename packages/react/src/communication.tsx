@@ -84,6 +84,7 @@ export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter
   const fim=React.useRef<HTMLDivElement>(null);
   const ancora=React.useRef<{id:string;top:number}|null>(null);
   const noFim=React.useRef(true);
+  const ultimoTopo=React.useRef(0);
   const ultimoAntes=React.useRef<string|undefined>(undefined);
   const montou=React.useRef(false);
   const [anuncio,setAnuncio]=React.useState("");
@@ -106,13 +107,25 @@ export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter
     if(!ancora.current&&vista)ancora.current={id:vista.dataset.messageId!,top:vista.getBoundingClientRect().top};
     const ultimo=itens[itens.length-1];
     noFim.current=!ultimo||ultimo.getBoundingClientRect().bottom<=baixo+1;
+    ultimoTopo.current=sc.scrollTop;
   },[]);
+  // QUEM ESTÁ NO FIM SÓ SAI DO FIM SUBINDO (lote 141, 03/12/2026). O aviso de rolagem chega um quadro DEPOIS da rolagem; se
+  // nesse meio a lista cresceu de novo (a segunda foto do álbum termina de carregar logo depois da primeira), a medida via
+  // a última mensagem abaixo da tela e concluía "saiu do fim" — e o crescimento seguinte não acompanhava: a conversa
+  // abria 360 px acima da última. Medido no banco do Lote H com dois crescimentos seguidos: ficava a 372 do fim no
+  // Chromium e no WebKit. Crescer não rola; quem tira do fim é a pessoa subindo (o topo da rolagem diminui).
+  const aoRolar=React.useCallback(()=>{
+    const el=raiz.current;if(!el)return;
+    const sc=rolador(el),subiu=sc.scrollTop<ultimoTopo.current-1,estava=noFim.current;
+    medir();
+    if(estava&&!subiu)noFim.current=true;
+  },[medir]);
   React.useEffect(()=>{
     if(!janela||!raiz.current)return;
     const sc=rolador(raiz.current),alvo:HTMLElement|Window=ehPagina(sc)?window:sc;
-    alvo.addEventListener("scroll",medir,{passive:true});
-    return ()=>alvo.removeEventListener("scroll",medir);
-  },[janela,medir]);
+    alvo.addEventListener("scroll",aoRolar,{passive:true});
+    return ()=>alvo.removeEventListener("scroll",aoRolar);
+  },[janela,aoRolar]);
   const ultimoId=messages[messages.length-1]?.id;
   React.useLayoutEffect(()=>{
     const el=raiz.current;
@@ -134,22 +147,32 @@ export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter
     medir();
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[messages]);
+  // Quem estava no fim continua no fim; quem não estava mantém a mensagem do alto onde ela estava.
+  const segurar=React.useCallback(()=>{
+    const el=raiz.current;if(!el)return;
+    const sc=rolador(el);
+    if(noFim.current&&!hasMoreAfterRef.current)sc.scrollTop=sc.scrollHeight;
+    else if(ancora.current){const it=el.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(ancora.current.id)}"]`);if(it)sc.scrollTop+=it.getBoundingClientRect().top-ancora.current.top}
+    medir();
+  },[medir]);
+  // AS FAIXAS DAS PONTAS MUDAM DE ALTURA NA MESMA TROCA (lote 141, 03/12/2026). Ao pedir as antigas, a faixa de cima ganha a
+  // rodinha de "carregando" e cresce de 24 para 48, em cima de todas as mensagens; a posição só voltava no quadro seguinte,
+  // pelo vigia de tamanho, e quem lesse a página nesse meio via a conversa 24 px abaixo (a prova da AN-02, num computador
+  // carregado). Agora a posição se segura na mesma troca, como quando entram mensagens.
+  React.useLayoutEffect(()=>{
+    if(janela&&montou.current)segurar();
+  // eslint-disable-next-line react-hooks/exhaustive-deps
+  },[loadingBefore,loadingAfter,hasMoreBefore,hasMoreAfter]);
   // A ALTURA MUDA DEPOIS DE MONTAR — a fonte chega, a foto decodifica, o app troca um texto — e
   // nenhuma rolagem acontece para avisar. Medido no banco em 04/10/2026: a conversa abria na #4992
-  // e não na última. Então se observa o tamanho da lista: quem estava no fim continua no fim; quem
-  // não estava mantém a mensagem do alto onde ela estava.
+  // e não na última. Então se observa o tamanho da lista.
   React.useEffect(()=>{
     const el=raiz.current;
     if(!janela||!el||typeof ResizeObserver==="undefined")return;
-    const ro=new ResizeObserver(()=>{
-      const sc=rolador(el);
-      if(noFim.current&&!hasMoreAfterRef.current)sc.scrollTop=sc.scrollHeight;
-      else if(ancora.current){const it=el.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(ancora.current.id)}"]`);if(it)sc.scrollTop+=it.getBoundingClientRect().top-ancora.current.top}
-      medir();
-    });
+    const ro=new ResizeObserver(segurar);
     ro.observe(el);
     return ()=>ro.disconnect();
-  },[janela,medir]);
+  },[janela,segurar]);
   // O BOTÃO "IR PARA A ÚLTIMA" (o lote 117, 27/11/2026 — o Victor: "aprovo todos"; a única referência com conversa o tem):
   // redondo, no pé da conversa, e só quando a última mensagem saiu da tela por baixo. Vale quando a conversa rola dentro
   // de uma caixa (a lista de mensagens de um app); com a página inteira rolando não aparece, porque flutuaria sobre a
