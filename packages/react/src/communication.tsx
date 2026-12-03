@@ -7,6 +7,7 @@ import {cx, useAureaStrings} from "./internal.js";
 import {InputGroup, InputGroupAddon} from "./inputs.js";
 import {Icon, type IconName} from "./system.js";
 import {IconButton} from "./actions.js";
+import {abrirAltura, jaMexeu, molaDoToken, podeAnimar} from "./vida-client.js";
 import {Avatar} from "./identity.js";
 import {Badge, Spinner, type BadgeVariant} from "./feedback.js";
 import {formatSize, matchesAccept} from "./file-input.js";
@@ -199,6 +200,23 @@ export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter
     // O botão some quando a última chega à tela; o foco não fica perdido: vai para a conversa.
     el.focus({preventScroll:true});
   };
+  // A MENSAGEM NOVA SOBE DO SEU LADO (o lote 138a, o 1.0-G): a que chega no fim da conversa, depois de montada, sobe 8 e
+  // cresce de 0,96 a partir do canto de baixo do lado dela (a sua, da direita; a dos outros, da esquerda), com a mola suave.
+  // Só o BALÃO se move: a caixa da mensagem (`[data-message-id]`) não, porque é por ela que a conversa sabe se está no fim
+  // e onde está a mensagem do alto (a conta da conversa longa, a AN-02, lê o lugar dela).
+  const idsAntes=React.useRef<Set<string>|null>(null);
+  React.useLayoutEffect(()=>{
+    const antes=idsAntes.current;idsAntes.current=new Set(messages.map(m=>m.id));
+    const el=raiz.current;if(!antes||!el||!podeAnimar(el))return;
+    const t=molaDoToken(el,"smooth");if(!t)return;
+    // só as que chegaram DEPOIS da última que já existia (as de cima, que a janela carrega, não sobem)
+    let i=messages.length;while(i>0&&!antes.has(messages[i-1]!.id))i--;
+    if(i===0)return;
+    for(const m of messages.slice(i)){
+      const b=el.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(m.id)}"] .message-bubble`);
+      b?.animate([{translate:"0 var(--space-2)",scale:".96",opacity:0},{translate:"0 0",scale:"1",opacity:1}],t);
+    }
+  },[messages]);
   useVigia(topo,janela&&!!hasMoreBefore&&!loadingBefore,onReachStart,[messages.length]);
   useVigia(fim,janela&&!!hasMoreAfter&&!loadingAfter,onReachEnd,[messages.length]);
   return <>
@@ -326,6 +344,18 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
     if(editandoId!==undefined&&onCancelEdit){e.preventDefault();onCancelEdit()}
     else if(respondendoId!==undefined&&onCancelReply){e.preventDefault();onCancelReply()}
   };
+  // A FAIXA QUE APARECE (o lote 138a, o 1.0-G): a citação de responder ou editar, e os anexos, abrem a altura com a mola
+  // suave quando aparecem depois de a pessoa mexer (a mesma `abrirAltura` do aviso). Fechar é na hora: quem tira a faixa
+  // é o app, e ele já foi para outra coisa.
+  const faixa=React.useRef<HTMLDivElement>(null);
+  const tinhaFaixa=React.useRef(false);
+  const pararFaixa=React.useRef<(()=>void)|null>(null);
+  React.useLayoutEffect(()=>{
+    const tem=!!faixa.current,antes=tinhaFaixa.current;tinhaFaixa.current=tem;
+    if(!tem){pararFaixa.current=null;return}
+    if(!antes&&jaMexeu())pararFaixa.current=abrirAltura(faixa.current);
+  });
+  React.useEffect(()=>()=>pararFaixa.current?.(),[]);
   const citacao=editing
     ?<div className="message-quote">
       <Icon name="pencil-simple" size="sm"/>
@@ -346,7 +376,7 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
         adorno, porque o adorno é um item de flex e não um glifo posicionado por cima. */}
     <InputGroup>
       {icon&&<InputGroupAddon><Icon name={icon}/></InputGroupAddon>}
-      {temFaixa&&<div className="input-group-addon input-group-addon-start input-group-addon-block message-composer-context">
+      {temFaixa&&<div ref={faixa} className="input-group-addon input-group-addon-start input-group-addon-block message-composer-context">
         {citacao}
         {podeAnexar&&anexos.length>0&&<ul className="file-list" aria-label={s.chatAttachments}>
           {anexos.map(a=><li key={a.id} className="file-item">

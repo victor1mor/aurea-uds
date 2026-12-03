@@ -156,6 +156,11 @@ interface CardTocavel extends CardBase {
     /** O nome do cartão para o leitor de tela. Obrigatório com `onPress`: é o que ele anuncia. */
     accessibilityLabel: string;
     disabled?: boolean;
+    /**
+     * O cartão que SOBE ao tocar (o lote 138a, o par do `lift` da web, que sobe ao passar o mouse): com o dedo em cima,
+     * ele sobe 4 com a mola firme e ganha a sombra média, no lugar de encolher. Com menos movimento, só a sombra.
+     */
+    lift?: boolean;
 }
 export type CardProps = CardDaMarca | CardComum | CardTocavel;
 /**

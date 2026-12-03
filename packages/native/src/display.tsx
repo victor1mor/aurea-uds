@@ -22,14 +22,15 @@
 // `<Card className="kpi">`. Quem lesse só o CSS faria uma coluna sem superfície — e a peça
 // perderia o cartão, que é metade do que ela é.
 import * as React from "react";
-import {Image, View, type ImageSourcePropType, type LayoutChangeEvent, type StyleProp, type ViewProps, type ViewStyle} from "react-native";
+import {Animated, Easing, Image, View, type ImageSourcePropType, type LayoutChangeEvent, type StyleProp, type ViewProps, type ViewStyle} from "react-native";
 import {IconButton, folgaDoToque, type AureaButtonSize} from "./actions.js";
 import {canto, acentoDoTom, comOpacidade, criarFolha, fioDoAcabamento, fundoDoTom, misturaOpaca, preenchimentoDoTom, type TomDeCor} from "./estilos.js";
 import {Card} from "./layout.js";
 import {gravidadeDoEstado, type AureaUniversalState} from "./strings.js";
 import {Icon} from "./icon.js";
 import {Text} from "./text.js";
-import {NumeroQueRola} from "./vida.js";
+import {animarMola, NumeroQueRola, TextoQueTroca} from "./vida.js";
+import {driverNativo, useReduceMotion} from "./movimento.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
 
@@ -249,41 +250,154 @@ export function Badge({
     if (!medida || medida.w !== w || medida.h !== h) setMedida({w, h});
   } : undefined;
 
+  // O SELO COM VIDA (o lote 138a, ADR-0096): o texto novo sobe (só as letras que mudam, o `TextoQueTroca`), o número
+  // rola (o `NumeroQueRola`, o do `KPI`) e a largura acompanha com a mola suave (a cópia invisível mede a nova). Em
+  // repouso, o `Text` de sempre; na primeira vez e com menos movimento, nada se move. A largura só anda quando o selo tem
+  // a largura do conteúdo: numa coluna ele estica (ver o `fit`), e aí fica parado, como na web.
+  const ehTexto = typeof miolo === "string" || typeof miolo === "number";
+  const linhaDaLetra = anchor ? Math.min(LETRA_DO_SELO(t, size).lineHeight, minimo - 2 * t.size.borderWidth) : LETRA_DO_SELO(t, size).lineHeight;
+  const letraDoSelo = (x: React.ReactNode) => <Text weight={500} style={[LETRA_DO_SELO(t, size),
+    // Preso, a linha cabe no mínimo menos o fio: a letra fica no meio do círculo de 16.
+    anchor && {lineHeight: linhaDaLetra},
+    {color: corDoTexto}]}>{x}</Text>;
+  const rola = numero != null || typeof miolo === "number";
+  const texto = ehTexto ? String(miolo) : "";
+  const largura = useLarguraDoSelo(texto, ehTexto, rola);
+  const conteudo = (vivo: boolean, texto: string) => <>
+    {dot && !soPonto && <View style={[s.ponto, {backgroundColor: corDoTexto}]} />}
+    {/* ⚠ Os dois slots ficam FORA do ponto e dentro do selo, na ordem da web: ponto, antes,
+        texto, depois. Com `soPonto` o selo não tem miolo, então eles também não entram. */}
+    {!soPonto && leading}
+    {ehTexto
+      ? (!vivo ? letraDoSelo(texto)
+        : rola ? <NumeroQueRola linha={linhaDaLetra} render={(x) => letraDoSelo(x)} aoTerminar={largura.soltar}>{texto}</NumeroQueRola>
+        : <TextoQueTroca render={(x) => letraDoSelo(x)}>{texto}</TextoQueTroca>)
+      : miolo}
+    {!soPonto && trailing}
+  </>;
+
+  // O SELO PRESO QUE ENTRA E SAI: aparece crescendo do canto com a mola firme; some encolhendo no tempo curto (sai mais
+  // rápido do que entra) e só então deixa a tela. Pelo motor do aparelho (`scale`). Montado já com o selo, nada se move.
+  const reduzir = useReduceMotion();
+  const escondido = !!anchor && (invisible || (count === 0 && !showZero) || (miolo == null && !dot));
+  const entrada = React.useRef(new Animated.Value(1)).current;
+  const tinha = React.useRef(!escondido);
+  const ultimo = React.useRef<React.ReactElement | null>(null);
+  const [saindo, setSaindo] = React.useState<React.ReactElement | null>(null);
+  React.useLayoutEffect(() => {
+    const antes = tinha.current; tinha.current = !escondido;
+    if (!anchor || antes === !escondido) return;
+    if (!escondido) {
+      setSaindo(null);
+      if (reduzir !== false) { entrada.setValue(1); return; }
+      entrada.setValue(0);
+      const a = Animated.spring(entrada, {toValue: 1, ...t.spring.springFirm, useNativeDriver: driverNativo()});
+      a.start();
+      return () => a.stop();
+    }
+    if (reduzir === false && ultimo.current) setSaindo(ultimo.current);
+  }, [escondido]);
+  React.useEffect(() => {
+    if (!saindo) return;
+    const a = Animated.timing(entrada, {toValue: 0, duration: t.size.durationFast,
+      easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo()});
+    a.start(({finished}) => { if (finished) { setSaindo(null); entrada.setValue(1); } });
+    return () => a.stop();
+  }, [saindo]);
+
+  const Caixa = (anchor ? Animated.View : View) as typeof View;
+  const posicao = anchor ? posicaoDaAncora(anchor, folga, medida?.w ?? minimo, medida?.h ?? minimo) : null;
   const selo = (
-    <View
-      onLayout={aoMedir}
+    <Caixa
+      onLayout={(e: LayoutChangeEvent) => { aoMedir?.(e); largura.aoMedir(e); }}
       style={[
         s.selo, s[`selo_${size}`], pele,
         fit === "content" && !anchor && s.justo,
         anchor && s.sobreposto,
         anchor && {minWidth: minimo, minHeight: minimo},
-        anchor && posicaoDaAncora(anchor, folga, medida?.w ?? minimo, medida?.h ?? minimo),
+        posicao && {...posicao, transform: [...(posicao.transform as object[]), {scale: entrada}]} as ViewStyle,
         soPonto && {width: ladoDoPonto, height: ladoDoPonto, paddingHorizontal: 0, paddingVertical: 0,
                     backgroundColor: acento, borderWidth: anchor ? t.size.borderWidth : 0},
         fio,
         style,
+        largura.estilo,
       ]}
       {...marcaDoFio}
       {...(anchor ? {accessibilityElementsHidden: true,
                      importantForAccessibility: "no-hide-descendants" as const} : rest)}>
-      {dot && !soPonto && <View style={[s.ponto, {backgroundColor: corDoTexto}]} />}
-      {/* ⚠ Os dois slots ficam FORA do ponto e dentro do selo, na ordem da web: ponto, antes,
-          texto, depois. Com `soPonto` o selo não tem miolo, então eles também não entram. */}
-      {!soPonto && leading}
-      {typeof miolo === "string" || typeof miolo === "number"
-        ? <Text weight={500} style={[LETRA_DO_SELO(t, size),
-            // Preso, a linha cabe no mínimo menos o fio: a letra fica no meio do círculo de 16.
-            anchor && {lineHeight: Math.min(LETRA_DO_SELO(t, size).lineHeight, minimo - 2 * t.size.borderWidth)},
-            {color: corDoTexto}]}>{miolo}</Text>
-        : miolo}
-      {!soPonto && trailing}
-    </View>
+      {conteudo(true, texto)}
+      {largura.medir
+        // As duas cópias invisíveis: o texto de antes (diz se o selo tinha a largura do conteúdo) e o de agora (a largura
+        // nova). Cada uma do tamanho do conteúdo, numa faixa larga que não aperta.
+        ? <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+            style={{position: "absolute", left: 0, top: 0, width: 10000, opacity: 0, flexDirection: "row"}}>
+            {(["de", "para"] as const).map((k) => (
+              <View key={k} onLayout={k === "de" ? largura.aoMedirDe : largura.aoMedirPara}
+                style={[s.selo, s[`selo_${size}`], anchor && s.sobreposto,
+                  anchor && {position: "relative", minWidth: minimo, minHeight: minimo}, {alignSelf: "flex-start"}]}>
+                {conteudo(false, largura.medir![k])}
+              </View>))}
+          </View>
+        : null}
+    </Caixa>
   );
 
   if (!anchor) return selo;
-  const escondido = invisible || (count === 0 && !showZero) || (miolo == null && !dot);
-  return <View style={s.ancora} {...rest}>{children}{!escondido && selo}</View>;
+  if (!escondido) ultimo.current = selo;
+  return <View style={s.ancora} {...rest}>{children}{escondido ? saindo : selo}</View>;
 }
+/**
+ * A LARGURA DO SELO, COM MOLA (o lote 138a). O par do `useLarguraComMola` da web, que lê a largura nova depois de trocar.
+ * Aqui a caixa fica na largura de antes, duas cópias invisíveis medem o conteúdo de antes e o de agora, e a mola vai de
+ * uma à outra — só se a caixa de antes TINHA a largura do conteúdo de antes. Esticado numa coluna, nada anda. Pelo relógio
+ * da tela (`animarMola`): a largura não anda no motor do aparelho.
+ */
+function useLarguraDoSelo(chave: string, ativo: boolean, segura: boolean) {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const natural = React.useRef<number | null>(null);
+  const atual = React.useRef<number | null>(null);
+  const andando = React.useRef(false);
+  const anterior = React.useRef(chave);
+  const medidas = React.useRef<{de?: number; para?: number}>({});
+  const parar = React.useRef<(() => void) | null>(null);
+  // O número que rola: os rolos ocupam a largura do algarismo mais largo, e a caixa ficaria maior até o rolo parar. A
+  // largura fica PRESA na nova até o `NumeroQueRola` avisar que parou (`soltar`).
+  const preso = React.useRef(false);
+  const [fixa, setFixa] = React.useState<number | null>(null);
+  const [medir, setMedir] = React.useState<{de: string; para: string} | null>(null);
+  React.useEffect(() => () => parar.current?.(), []);
+  React.useLayoutEffect(() => {
+    const de = anterior.current; anterior.current = chave;
+    if (de === chave || !ativo || reduzir !== false || natural.current == null) return;
+    andando.current = parar.current != null;
+    parar.current?.(); parar.current = null;
+    const w = atual.current ?? natural.current;
+    atual.current = w; setFixa(w); medidas.current = {}; setMedir({de, para: chave});
+    preso.current = segura;
+  }, [chave]);
+  const fim = (para: number | null) => { atual.current = null; parar.current = null; setFixa(preso.current ? para : null); };
+  const decidir = () => {
+    const {de, para} = medidas.current;
+    if (de == null || para == null) return;
+    setMedir(null);
+    const w0 = atual.current;
+    const esticado = !andando.current && w0 != null && Math.abs(w0 - de) > 0.5;
+    if (w0 == null || esticado) { preso.current = false; fim(null); return; }
+    if (Math.abs(para - w0) < 0.5) { fim(para); return; }
+    parar.current = animarMola(w0, para, t.spring.springSmooth, (x) => { atual.current = x; setFixa(x); },
+      {eps: 0.2, aoFim: () => fim(para)});
+  };
+  return {
+    estilo: fixa != null ? {width: fixa, overflow: "hidden" as const} : null,
+    aoMedir: (e: LayoutChangeEvent) => { if (fixa == null) natural.current = e.nativeEvent.layout.width; },
+    medir,
+    aoMedirDe: (e: LayoutChangeEvent) => { medidas.current.de = e.nativeEvent.layout.width; decidir(); },
+    aoMedirPara: (e: LayoutChangeEvent) => { medidas.current.para = e.nativeEvent.layout.width; decidir(); },
+    soltar: () => { preso.current = false; if (parar.current == null && atual.current == null) setFixa(null); },
+  };
+}
+
 /** `Chip` é outro nome do `Badge` (GAR-20, 19/10/2026): o nome que a referência dá à mesma peça. Igual em tudo. */
 export type ChipProps = BadgeProps;
 /** `Chip` é outro nome do `Badge` (GAR-20, 19/10/2026): o nome que a referência dá à mesma peça. Igual em tudo. */
@@ -460,6 +574,26 @@ export function Avatar({source, alt, fallback, size = "md", tone = "neutral", em
   const [falhou, setFalhou] = React.useState(false);
   // A `source` nova merece uma tentativa nova — é o `useEffect([src])` do `identity-client.tsx`.
   React.useEffect(() => { setFalhou(false); }, [source]);
+  // A FOTO QUE SURGE (o lote 138a, ADR-0096): a foto que demora a chegar aparece de transparente para inteira, no tempo e
+  // na curva de quem abre (`durationSlow`, `easeEmphasized`). A que chega na hora (a do cache, antes do tempo curto)
+  // aparece de uma vez, como antes. Sem o borrão da web: o iPhone não tem desfoque (ver o `vida.tsx`). Com menos
+  // movimento, ou enquanto o sistema não respondeu, a foto fica sempre inteira.
+  const reduzir = useReduceMotion();
+  const surge = React.useRef(new Animated.Value(1)).current;
+  const pedida = React.useRef(0);
+  const carregou = React.useRef(false);
+  React.useLayoutEffect(() => {
+    pedida.current = Date.now(); carregou.current = false;
+    surge.setValue(reduzir === false && source ? 0 : 1);
+  }, [source]);
+  // Na montagem o sistema ainda não respondeu: a foto que ainda não chegou se esconde quando ele responde "pode mover".
+  React.useLayoutEffect(() => { if (reduzir === false && source && !carregou.current) surge.setValue(0); }, [reduzir]);
+  const chegou = () => {
+    carregou.current = true;
+    if (reduzir !== false || Date.now() - pedida.current < t.size.durationFast) { surge.setValue(1); return; }
+    Animated.timing(surge, {toValue: 1, duration: t.size.durationSlow, easing: Easing.bezier(...t.easing.easeEmphasized),
+      useNativeDriver: driverNativo()}).start();
+  };
 
   const lado = LADO_DO_AVATAR(t, size);
   const fonte = typeof source === "string" ? {uri: source} : source;
@@ -473,7 +607,8 @@ export function Avatar({source, alt, fallback, size = "md", tone = "neutral", em
       accessibilityLabel={alt || undefined}
       style={[s.avatar, {width: lado, height: lado}, pele.fundo ? {backgroundColor: pele.fundo} : null, style]}>
       {fonte && !falhou
-        ? <Image source={fonte} style={s.imagem} onError={() => setFalhou(true)} />
+        ? <Animated.Image source={fonte} style={[s.imagem, {opacity: surge}]} fadeDuration={0} onLoad={chegou}
+            onError={() => { surge.setValue(1); setFalhou(true); }} />
         : typeof fallback === "string"
           // As iniciais da referência: 12 · 14 · 16 em peso médio (eram 14 ou 16, em negrito), com
           // as linhas de 16 · 20 · 24 — a mesma escada da letra do selo, e pela mesma razão: o token
