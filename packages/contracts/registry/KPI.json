@@ -92,13 +92,13 @@
       "name": "variant",
       "type": "\"card\" | \"plain\" | \"brand\"",
       "default": "card",
-      "description": "`plain` drops the card: the number sits inside a card that already exists, instead of a box inside a box. brand is the yellow card: the brand yellow with the ink and the medium shadow."
+      "description": "`plain` drops the card: the number sits inside a card that already exists, instead of a box inside a box. brand is the yellow card: the brand yellow with the ink and the medium shadow. On React Native too: the label goes semibold in the ink, and the trend takes the ink."
     },
     {
       "name": "bars",
       "type": "Array<{label, value, amount}>",
       "default": "—",
-      "description": "Bars under the number, 128 tall, 8 apart, up to 32 wide. Each bar is a button; hovering, focusing or clicking one chooses it, and the reading above says its label and value. On brand, the bars are ink and the chosen one is white; elsewhere, --fill-3 and the text color."
+      "description": "Bars under the number, 128 tall, 8 apart, up to 32 wide. Each bar is a button; hovering, focusing or clicking one chooses it, and the reading above says its label and value. On brand, the bars are ink and the chosen one is white; elsewhere, --fill-3 and the text color. On React Native each bar is a radio button; touching one chooses it, and the number above is one stop for the screen reader, the bars the next ones."
     },
     {
       "name": "defaultBar",

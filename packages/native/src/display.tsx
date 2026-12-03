@@ -22,16 +22,17 @@
 // `<Card className="kpi">`. Quem lesse só o CSS faria uma coluna sem superfície — e a peça
 // perderia o cartão, que é metade do que ela é.
 import * as React from "react";
-import {Animated, Easing, Image, View, type ImageSourcePropType, type LayoutChangeEvent, type StyleProp, type ViewProps, type ViewStyle} from "react-native";
+import {Animated, Easing, Image, Pressable, View, type ImageSourcePropType, type LayoutChangeEvent, type StyleProp, type ViewProps, type ViewStyle} from "react-native";
 import {IconButton, folgaDoToque, type AureaButtonSize} from "./actions.js";
-import {canto, acentoDoTom, comOpacidade, criarFolha, fioDoAcabamento, fundoDoTom, misturaOpaca, preenchimentoDoTom, type TomDeCor} from "./estilos.js";
+import {canto, acentoDoTom, comOpacidade, criarFolha, estadoAcessivel, fioDoAcabamento, fundoDoTom, misturaOpaca, preenchimento, preenchimentoDoTom, type TomDeCor} from "./estilos.js";
 import {Card} from "./layout.js";
 import {gravidadeDoEstado, type AureaUniversalState} from "./strings.js";
 import {Icon} from "./icon.js";
 import {Text} from "./text.js";
 import {animarMola, NumeroQueRola, TextoQueTroca} from "./vida.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
-import {useAureaStrings, useAureaTokens} from "./theme.js";
+import {SobreAMarca, useAureaStrings, useAureaTokens} from "./theme.js";
+import {useTendenciaQueEntra} from "./vida-dados.js";
 import type {AureaTokens} from "./tokens.js";
 
 const folha = criarFolha((t: AureaTokens) => ({
@@ -94,6 +95,18 @@ const folha = criarFolha((t: AureaTokens) => ({
   // a caixa dela tem a altura de uma linha do texto `sm` (que no telefone é o `textBase`, ADR-0050).
   tendencia: {flexDirection: "row", alignItems: "flex-start", gap: t.size.space1},
   seta: {height: t.size.textBase * t.size.leadingNormal, justifyContent: "center"},
+  // o `KPI` amarelo (o par de `.kpi.kpi-brand`): o fundo do botão principal, a sombra média e o recheio 20 / 20 / 16
+  kpiMarca: {backgroundColor: t.color.primary, borderColor: "transparent", boxShadow: [...t.shadowLayers.shadowMd],
+    paddingTop: t.size.space5, paddingHorizontal: t.size.space5, paddingBottom: t.size.space4},
+  // as barras (o par de `.kpi-bars-wrap`): a leitura no alto (24 de folga), as barras e os nomes
+  barrasCaixa: {marginTop: t.size.space3, paddingTop: t.size.space6, gap: t.size.space1},
+  leitura: {position: "absolute", top: 0, left: 0},
+  barras: {flexDirection: "row", alignItems: "flex-end", gap: t.size.space2},
+  barra: {flex: 1, height: "100%", justifyContent: "flex-end", alignItems: "center", ...canto(t.size.radiusXs)},
+  barraCheia: {width: "100%", maxWidth: t.size.space8, borderTopLeftRadius: t.size.radiusFull, borderTopRightRadius: t.size.radiusFull,
+    borderBottomLeftRadius: t.size.radiusXs, borderBottomRightRadius: t.size.radiusXs},
+  barrasNomes: {flexDirection: "row", gap: t.size.space2},
+  barraNome: {flex: 1, alignItems: "center"},
 }));
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -626,7 +639,9 @@ export function Avatar({source, alt, fallback, size = "md", tone = "neutral", em
 /** GAR-09 (ADR-0060, 09/10/2026): para onde a métrica foi. Os mesmos nomes da web. */
 export type AureaKPIDirection = "up" | "down" | "flat";
 export type AureaKPITone = "success" | "danger" | "neutral";
-export type AureaKPIVariant = "card" | "plain";
+export type AureaKPIVariant = "card" | "plain" | "brand";
+/** Uma barra do `KPI` (o par da web): o nome curto ("Jun"), o valor dito na leitura ("$48.2k") e o número que dá a altura. */
+export interface AureaKPIBar {label: string; value: React.ReactNode; amount: number}
 const TOM_DA_DIRECAO: Record<AureaKPIDirection, AureaKPITone> = {up: "success", down: "danger", flat: "neutral"};
 const PALAVRA_DA_DIRECAO: Record<AureaKPIDirection, string> = {up: "Up", down: "Down", flat: "No change"};
 const GLIFO_DA_DIRECAO = {up: "trend-up", down: "trend-down", flat: "minus"} as const;
@@ -644,8 +659,14 @@ export interface KPIProps extends ViewProps {
   tone?: AureaKPITone;
   /** A palavra do leitor de tela. Padrão em inglês, como na web: "Up", "Down", "No change". */
   directionLabel?: string;
-  /** `plain` tira o cartão: o número dentro de um cartão que já existe (MNT-04). */
+  /** `plain` tira o cartão: o número dentro de um cartão que já existe (MNT-04). `brand` é o cartão amarelo (o par da web,
+   *  o lote 138b): o fundo `primary`, a tinta sobre ele, a sombra média. */
   variant?: AureaKPIVariant;
+  /** As barras embaixo do número (o par da web, o lote 138b): cada uma é um botão de opção; a escolhida fica na cor do
+   *  texto (branca no `brand`) e a leitura em cima diz o nome e o valor dela. */
+  bars?: readonly AureaKPIBar[];
+  /** A barra que começa escolhida (o índice). Padrão: a última. */
+  defaultBar?: number;
 }
 
 const comoTexto = (n: React.ReactNode): string | null =>
@@ -669,35 +690,93 @@ const comoTexto = (n: React.ReactNode): string | null =>
  *
  * O número em `3xl` e a tendência em `sm` desde a `0.26.0`: os mesmos da web (`0.24.1`).
  */
-export function KPI({label, value, trend, direction, tone, directionLabel, variant = "card", style, ...rest}: KPIProps) {
+export function KPI({label, value, trend, direction, tone, directionLabel, variant = "card", bars, defaultBar, style, ...rest}: KPIProps) {
   const t = useAureaTokens();
   const s = folha(t);
+  const marca = variant === "brand";
+  const tinta = t.color.primaryForeground;
   const tom = direction ? (tone ?? TOM_DA_DIRECAO[direction]) : undefined;
-  const cor = tom === "success" ? (t.color.success400 ?? t.color.success)
+  // no cartão amarelo a variação fica na tinta dele, como na web (`.kpi-brand` herda a cor)
+  const cor = marca ? tinta : tom === "success" ? (t.color.success400 ?? t.color.success)
     : tom === "danger" ? (t.color.danger400 ?? t.color.destructive)
     : t.color.mutedForeground;
   const palavra = direction ? (directionLabel ?? PALAVRA_DA_DIRECAO[direction]) : undefined;
   const temTendencia = trend != null && trend !== false && trend !== "";
   const textoDaTendencia = typeof trend === "string" || typeof trend === "number"
-    ? <Text size="sm" tone={direction ? undefined : "muted"} style={direction ? {color: cor} : undefined}>{trend}</Text>
+    ? <Text size="sm" tone={direction || marca ? undefined : "muted"} style={direction || marca ? {color: cor} : undefined}>{trend}</Text>
     : trend;
   const partes = [comoTexto(label), comoTexto(value), palavra ?? "", temTendencia ? comoTexto(trend) : ""];
   const nome = direction && partes.every((p) => p !== null) ? partes.filter(Boolean).join(", ") : undefined;
-  const Caixa = variant === "plain" ? View : Card;
-  return (
-    <Caixa style={[s.kpi, style]} accessible accessibilityLabel={nome} {...rest}>
-      {typeof label === "string" ? <Text size="sm" tone="muted">{label}</Text> : label}
+  // A VARIAÇÃO QUE ENTRA DO LADO DO NÚMERO (o lote 138b): quando ela muda, chega de baixo se subiu, de cima se desceu.
+  const entrada = useTendenciaQueEntra(`${direction ?? ""}|${comoTexto(trend) ?? ""}`, direction);
+  const temBarras = !!bars && bars.length > 0;
+  const miolo = (
+    <>
+      {typeof label === "string" ? <Text size="sm" tone={marca ? undefined : "muted"} weight={marca ? 600 : undefined}>{label}</Text> : label}
       {/* OS NÚMEROS QUE ROLAM (o lote 124): o valor de texto ou número rola quando muda. Em repouso, o texto de sempre. */}
       {typeof value === "string" || typeof value === "number"
         ? <NumeroQueRola linha={t.size.text3xl * t.size.leadingNormal}
             render={(x) => <Text size="3xl" weight={700} numeric>{x}</Text>}>{String(value)}</NumeroQueRola>
         : value}
       {direction
-        ? <View style={s.tendencia}>
+        ? <Animated.View style={[s.tendencia, entrada]}>
             <View style={s.seta}><Icon name={GLIFO_DA_DIRECAO[direction]} size="sm" color={cor} /></View>
             {temTendencia && textoDaTendencia}
-          </View>
-        : temTendencia && textoDaTendencia}
-    </Caixa>
+          </Animated.View>
+        : temTendencia && <Animated.View style={entrada}>{textoDaTendencia}</Animated.View>}
+    </>
+  );
+  // Com barras, o cartão NÃO é um elemento só (as barras são tocáveis, e no iPhone o que está dentro de um elemento some
+  // para o VoiceOver): o número com o nome vira o elemento, e as barras são as paradas seguintes.
+  const corpo = temBarras
+    ? <><View style={s.kpi} accessible accessibilityLabel={nome}>{miolo}</View><BarrasDoKPI bars={bars} defaultBar={defaultBar} marca={marca} label={comoTexto(label)} /></>
+    : miolo;
+  const acessivel = temBarras ? {} : {accessible: true, accessibilityLabel: nome};
+  if (marca) {
+    // o cartão amarelo: o `Card` comum com o fundo do botão principal e a sombra média; a tinta desce pelo contexto da
+    // marca, como no `Card variant="brand"` (o `brand` do `Card` exige uma ação; o do `KPI` não tem)
+    return (
+      <SobreAMarca.Provider value={{tinta, fundo: t.color.primary}}>
+        <Card style={[s.kpi, s.kpiMarca, style]} {...acessivel} {...rest}>{corpo}</Card>
+      </SobreAMarca.Provider>
+    );
+  }
+  const Caixa = variant === "plain" ? View : Card;
+  return <Caixa style={[s.kpi, style]} {...acessivel} {...rest}>{corpo}</Caixa>;
+}
+
+/**
+ * AS BARRAS DO `KPI` (o par da web, o lote 138b): um grupo de botões de opção. A escolhida fica na cor do texto — branca
+ * no amarelo —, as outras no cinza de 20% (na tinta, no amarelo); a leitura da escolhida fica em cima, à esquerda, e os
+ * nomes embaixo de cada uma. A altura de cada barra é a parte dela do maior valor, dentro de `2 × space16`.
+ */
+function BarrasDoKPI({bars, defaultBar, marca, label}: {bars: readonly AureaKPIBar[]; defaultBar?: number; marca: boolean; label: string | null}) {
+  const t = useAureaTokens();
+  const s = folha(t);
+  const ultima = bars.length - 1;
+  const [escolhida, setEscolhida] = React.useState(() => Math.min(Math.max(defaultBar ?? ultima, 0), ultima));
+  const maior = Math.max(...bars.map((b) => b.amount), 1);
+  const alto = 2 * t.size.space16;
+  const corDaEscolhida = marca ? t.color.controlThumb : t.color.foreground;
+  const corDasOutras = marca ? t.color.primaryForeground : preenchimento(t, 3);
+  const leituraDe = (b: AureaKPIBar) => `${b.label} · ${comoTexto(b.value) ?? ""}`;
+  const atual = bars[escolhida];
+  return (
+    <View style={s.barrasCaixa}>
+      <View style={s.leitura} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        <Text size="sm" weight={600} numeric>{atual ? leituraDe(atual) : ""}</Text>
+      </View>
+      <View style={[s.barras, {height: alto}]} accessibilityRole="radiogroup" accessibilityLabel={label ?? undefined}>
+        {bars.map((barra, i) => (
+          <Pressable key={i} style={s.barra} onPress={() => setEscolhida(i)}
+            accessibilityRole="radio" accessibilityLabel={leituraDe(barra)} {...estadoAcessivel({checked: i === escolhida})}>
+            <View style={[s.barraCheia, {height: `${Math.round((barra.amount / maior) * 100)}%`, backgroundColor: i === escolhida ? corDaEscolhida : corDasOutras}]} />
+          </Pressable>
+        ))}
+      </View>
+      <View style={s.barrasNomes} accessibilityElementsHidden importantForAccessibility="no-hide-descendants">
+        {bars.map((barra, i) => <View key={i} style={s.barraNome}><Text size="xs" numeric>{barra.label}</Text></View>)}
+      </View>
+    </View>
   );
 }

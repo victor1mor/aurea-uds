@@ -17,6 +17,7 @@ import { Pagination } from "./navigation.js";
 import { Cluster } from "./layout.js";
 import { Alert, Skeleton } from "./feedback.js";
 import { IconButton } from "./actions.js";
+import { useLinhasQueDeslizam } from "./vida-dados-client.js";
 // C-14 (o lote 111, 26/11/2026): o motor passou da TanStack Table 8 para a 9 (9.3.1), antes da 1.0, porque o `ColumnDef`
 // dele é fronteira pública da grade. Na 9 cada tabela diz QUAIS recursos usa (`tableFeatures`), e os tipos levam esse
 // conjunto como primeiro parâmetro (`ColumnDef<TFeatures, TData, TValue>`). O conjunto da grade é UM só e fixo — é o que
@@ -321,6 +322,8 @@ export function DataGrid({ data, columns, label, filterable, pageSize, selectabl
     // o foco. Sem ele a grade inteira ficaria `tabIndex=-1` e sumiria da ordem do Tab — é o mesmo
     // defeito que o `TreeView` pagou (MÉDIO 1 da auditoria) e resolve com `effectiveActive`.
     const grade = React.useRef(null);
+    // AS LINHAS DESLIZAM quando a ordem muda (o lote 138b): ordenar e filtrar levam cada linha que fica ao lugar novo.
+    useLinhasQueDeslizam(grade, ":scope > tbody > tr");
     const [foco, setFoco] = React.useState({ r: 0, c: 0 });
     const nColunas = table.getVisibleLeafColumns().length;
     // A LINHA DE "VAZIO" CONTA, e conta com UMA coluna só.

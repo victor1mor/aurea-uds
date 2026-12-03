@@ -53,10 +53,11 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // sozinha, numa tela onde a marca é mais fina que na web.
 import * as React from "react";
 import { Pressable, View } from "react-native";
-import Svg, { Circle, G, Line, Path, Rect, Text as SvgText } from "react-native-svg";
+import Svg, { Circle, ClipPath, Defs, G, Line, Path, Rect, Text as SvgText } from "react-native-svg";
 import { canto, criarFolha, estadoAcessivel } from "./estilos.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
+import { useDadosQueAndam } from "./vida-dados.js";
 /** A altura padrão, igual ao `--chart-h,220px` do `aurea.css:1329`. */
 const ALTURA = 220;
 /** Respiro do desenho: espaço para os números do eixo Y à esquerda e os rótulos embaixo. */
@@ -131,6 +132,12 @@ export function Chart({ labels, series, label, mark = "line", height = ALTURA, y
     const cores = React.useMemo(() => series.map((serie, i) => serie.color ?? t.color[ORDEM[i % ORDEM.length]] ?? t.color.primary), [series, t.color]);
     const todos = React.useMemo(() => series.flatMap((serie) => serie.data.filter((v) => v != null)), [series]);
     const { min, max, passos } = React.useMemo(() => regua(todos, yTicks), [todos, yTicks]);
+    // AS BARRAS CRESCEM E A LINHA SE DESENHA (o lote 138b): quando o gráfico aparece, as barras sobem da base e a linha se
+    // desenha da esquerda para a direita, com a mola suave; quando os dados mudam, cada ponto anda até o valor novo. Com
+    // menos movimento, o desenho final de uma vez. O par do motor da web, com o mesmo tempo.
+    const dadosVivos = React.useMemo(() => series.map((serie) => serie.data), [series]);
+    const vivo = useDadosQueAndam(dadosVivos, larguraMedida > 0);
+    const idDoRecorte = React.useId().replace(/:/g, "");
     if (labels.length === 0 || series.length === 0) {
         return (_jsx(View, { style: [s.vazio, style], testID: testID, children: _jsx(Text, { size: "sm", tone: "muted", children: strings.dataEmpty }) }));
     }
@@ -142,7 +149,9 @@ export function Chart({ labels, series, label, mark = "line", height = ALTURA, y
     const faixa = labels.length > 0 ? areaL / labels.length : 0;
     const x = (i) => CALHA.esquerda + faixa * i + faixa / 2;
     const y = (v) => CALHA.topo + areaA - ((v - min) / (max - min)) * areaA;
-    const caminho = (dados, fechar) => {
+    const caminho = (n, fechar) => {
+        // ao nascer, a linha tem a altura de verdade e quem a revela é o recorte; depois, cada ponto anda até o valor novo
+        const dados = vivo.nascendo ? series[n].data : series[n].data.map((_, i) => vivo.valor(n, i));
         let d = "";
         let aberto = false;
         dados.forEach((v, i) => {
@@ -169,7 +178,7 @@ export function Chart({ labels, series, label, mark = "line", height = ALTURA, y
         return d.trim();
     };
     const tocar = (i) => { setTocado(i); onSelect?.(i); };
-    return (_jsxs(View, { style: [s.caixa, style], testID: testID, children: [_jsxs(View, { onLayout: (e) => setLargura(e.nativeEvent.layout.width), style: { height }, children: [largura > 0 ? (_jsx(View, { accessible: true, accessibilityRole: "image", accessibilityLabel: nome, children: _jsxs(Svg, { width: largura, height: height, testID: testID ? `${testID}-svg` : undefined, children: [_jsx(G, { children: passos.map((v, i) => (_jsx(Line, { x1: CALHA.esquerda, y1: y(v), x2: largura - CALHA.direita, y2: y(v), stroke: t.color.border, strokeWidth: t.size.borderWidth }, `g${i}`))) }), _jsxs(G, { children: [passos.map((v, i) => (_jsx(SvgText, { x: CALHA.esquerda - 6, y: y(v) + 4, textAnchor: "end", fontSize: t.size.textSm, fontFamily: t.font.ui[400], fill: t.color.mutedForeground, children: formatValue(v) }, `ty${i}`))), labels.map((rotulo, i) => (_jsx(SvgText, { x: x(i), y: height - 6, textAnchor: "middle", fontSize: t.size.textSm, fontFamily: t.font.ui[400], fill: t.color.mutedForeground, children: rotulo }, `tx${i}`)))] }), series.map((serie, n) => {
+    return (_jsxs(View, { style: [s.caixa, style], testID: testID, children: [_jsxs(View, { onLayout: (e) => setLargura(e.nativeEvent.layout.width), style: { height }, children: [largura > 0 ? (_jsx(View, { accessible: true, accessibilityRole: "image", accessibilityLabel: nome, children: _jsxs(Svg, { width: largura, height: height, testID: testID ? `${testID}-svg` : undefined, children: [vivo.nascendo ? (_jsx(Defs, { children: _jsx(ClipPath, { id: idDoRecorte, children: _jsx(Rect, { x: 0, y: 0, width: CALHA.esquerda + areaL * vivo.f + CALHA.direita, height: height }) }) })) : null, _jsx(G, { children: passos.map((v, i) => (_jsx(Line, { x1: CALHA.esquerda, y1: y(v), x2: largura - CALHA.direita, y2: y(v), stroke: t.color.border, strokeWidth: t.size.borderWidth }, `g${i}`))) }), _jsxs(G, { children: [passos.map((v, i) => (_jsx(SvgText, { x: CALHA.esquerda - 6, y: y(v) + 4, textAnchor: "end", fontSize: t.size.textSm, fontFamily: t.font.ui[400], fill: t.color.mutedForeground, children: formatValue(v) }, `ty${i}`))), labels.map((rotulo, i) => (_jsx(SvgText, { x: x(i), y: height - 6, textAnchor: "middle", fontSize: t.size.textSm, fontFamily: t.font.ui[400], fill: t.color.mutedForeground, children: rotulo }, `tx${i}`)))] }), series.map((serie, n) => {
                                     const marca = serie.mark ?? mark;
                                     const cor = cores[n];
                                     if (marca === "bar") {
@@ -178,11 +187,15 @@ export function Chart({ labels, series, label, mark = "line", height = ALTURA, y
                                         const barras = series.filter((z) => (z.mark ?? mark) === "bar").length;
                                         const ordem = series.filter((z) => (z.mark ?? mark) === "bar").indexOf(serie);
                                         const larguraBarra = Math.max(1, (faixa * 0.7) / barras - 2);
-                                        return (_jsx(G, { children: serie.data.map((v, i) => v == null ? null : (_jsx(Rect, { x: x(i) - (faixa * 0.7) / 2 + ordem * (larguraBarra + 2), y: Math.min(y(v), y(0)), width: larguraBarra, height: Math.max(1, Math.abs(y(v) - y(0))), 
-                                                // 4dp arredondado na ponta do dado, ancorado na base — a base fica reta.
-                                                rx: 4, fill: cor }, i))) }, n));
+                                        return (_jsx(G, { children: serie.data.map((_, i) => {
+                                                const v = vivo.valor(n, i);
+                                                return v == null ? null : (_jsx(Rect, { x: x(i) - (faixa * 0.7) / 2 + ordem * (larguraBarra + 2), y: Math.min(y(v), y(0)), width: larguraBarra, height: Math.max(1, Math.abs(y(v) - y(0))), 
+                                                    // 4dp arredondado na ponta do dado, ancorado na base — a base fica reta.
+                                                    rx: 4, fill: cor }, i));
+                                            }) }, n));
                                     }
-                                    return (_jsxs(G, { children: [marca === "area" ? (_jsx(Path, { d: caminho(serie.data, true), fill: cor, fillOpacity: 0.15 })) : null, _jsx(Path, { d: caminho(serie.data, false), stroke: cor, strokeWidth: 2, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" })] }, n));
+                                    // ao nascer, a linha se desenha: o recorte abre da esquerda para a direita
+                                    return (_jsxs(G, { clipPath: vivo.nascendo ? `url(#${idDoRecorte})` : undefined, children: [marca === "area" ? (_jsx(Path, { d: caminho(n, true), fill: cor, fillOpacity: 0.15 })) : null, _jsx(Path, { d: caminho(n, false), stroke: cor, strokeWidth: 2, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" })] }, n));
                                 }), selecionado != null && selecionado >= 0 && selecionado < labels.length ? (_jsxs(G, { children: [_jsx(Line, { x1: x(selecionado), y1: CALHA.topo, x2: x(selecionado), y2: CALHA.topo + areaA, stroke: t.color.borderStrong, strokeWidth: t.size.borderWidth }), series.map((serie, n) => {
                                             const v = serie.data[selecionado];
                                             return v == null ? null : (_jsx(Circle, { cx: x(selecionado), cy: y(v), r: 4, fill: cores[n], stroke: t.color.card, strokeWidth: 2 }, n));
