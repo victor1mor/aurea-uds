@@ -63,7 +63,10 @@ for (const {tema, marca} of CASOS) {
       // fio de ponta a ponta mora nele, 1 abaixo da fila).
       let s: Element | null = l;
       while (s && !s.nextElementSibling) s = s.parentElement;
-      const painel = s!.nextElementSibling!;
+      // Desde o lote 136, o irmão é a caixa que segura a altura durante a troca; o painel que se vê é o de nome (o cartão ou
+      // a caixa sem caixa), lá dentro, e o vão vai até ele.
+      const irmao = s!.nextElementSibling!;
+      const painel = irmao.querySelector("[aria-label]") ?? irmao;
       return Math.round((painel.getBoundingClientRect().top - s!.getBoundingClientRect().bottom) * 100) / 100;
     }));
     expect(vaos.length).toBeGreaterThan(0);

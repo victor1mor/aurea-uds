@@ -16,6 +16,7 @@ import {Icon, type IconName, type AureaIcon} from "./system.js";
 import {Button, IconButton, type IconButtonProps} from "./actions.js";
 import {Badge, Spinner} from "./feedback.js";
 import {SearchField} from "./inputs.js";
+import {useAlturaComMola, entrarDeLado, entrarDoBorrao, molaDoToken, tempoDaFolha, podeAnimar} from "./vida-client.js";
 // `overlays` PASSOU A VIR ANTES de `navigation` no DAG (18/08/2026, MAP.md §DAG). Ele só
 // importa `internal`, `system` e `actions` — todos anteriores —, então não há ciclo: o que
 // mudou foi a ORDEM documentada, que colocava overlays no "resto" sem motivo medido.
@@ -52,6 +53,39 @@ export type StepperVariant="default"|"path"|"bar";
 // (o `path` e o `bar` têm o desenho deles); o padrão, `"horizontal"`, não muda.
 // `doneIcon` e `errorIcon` (o lote 130, 01/12/2026 — a paridade com o nativo): o desenho da etapa feita e da etapa com erro —
 // um nome do sprite, o desenho do app, ou `false` para ficar o número. Os padrões são os de sempre (`check` e `x-circle`).
+// AS ETAPAS COM VIDA (o lote 136, o 1.0-G): quando uma etapa acende (vira a atual ou a feita), a linha que chega a ela ENCHE no
+// sentido da leitura (de cima para baixo, em pé), com a mola suave; se várias acendem de uma vez, uma depois da outra; a
+// bolinha da etapa atual cresce de 0,8 com a mola firme (o anel cresce com ela); e o visto da etapa feita se DESENHA (o recorte
+// que abre, o mesmo do botão). Na primeira vez, nada se move; com menos movimento, nada se move; o HTML parado é o de antes.
+const acesa=(st:StepState|undefined)=>st==="done"||st==="active";
+function useEtapasVivas(lista:React.RefObject<HTMLElement|null>,estados:StepState[],emPe:boolean,linhas:boolean,rtl:boolean){
+  const antes=useRef<StepState[]|null>(null);
+  const chave=estados.join(",");
+  React.useLayoutEffect(()=>{
+    const velhos=antes.current;antes.current=estados;
+    const raiz=lista.current;if(!velhos||!raiz||!podeAnimar(raiz))return;
+    const encher=molaDoToken(raiz,"smooth"),firme=molaDoToken(raiz,"firm"),desenha=tempoDaFolha(raiz,"slow","emphasized"),vez=tempoDaFolha(raiz,"fast","standard");
+    if(!encher||!firme||!desenha||!vez)return;
+    const passos=[...raiz.querySelectorAll<HTMLElement>(":scope > .step")];
+    const origem=emPe?"top":rtl?"right":"left";
+    let k=0;
+    estados.forEach((st,n)=>{
+      const era=velhos[n];if(era===st)return;
+      const el=passos[n];if(!el)return;
+      const atraso=acesa(st)&&!acesa(era)?(k++)*vez.duration:0;
+      if(linhas&&acesa(st)&&!acesa(era)&&n>0){
+        const dono=emPe?passos[n-1]:el;
+        dono?.animate([{transform:emPe?"scaleY(0)":"scaleX(0)",transformOrigin:origem},{transform:"none",transformOrigin:origem}],
+          {...encher,delay:atraso,fill:"backwards",pseudoElement:emPe?"::after":"::before"});
+      }
+      const bolinha=el.querySelector<HTMLElement>(".step-dot");
+      if(st==="active"&&bolinha)bolinha.animate([{transform:"scale(.8)"},{transform:"none"}],{...firme,delay:atraso,fill:"backwards"});
+      const visto=st==="done"?bolinha?.querySelector(".icon"):null;
+      if(visto)visto.animate([{clipPath:rtl?"inset(0 0 0 100%)":"inset(0 100% 0 0)"},{clipPath:"inset(0)"}],
+        {...desenha,duration:desenha.duration*1.4,delay:atraso,fill:"backwards"});
+    });
+  },[chave]);
+}
 export function Stepper({items,label,variant="default",orientation="horizontal",startContent,endContent,doneIcon,errorIcon,className}:{items:StepItem[];label?:string;variant?:StepperVariant;orientation?:"horizontal"|"vertical";startContent?:ReactNode;endContent?:ReactNode;
   /** O desenho da etapa feita. `false`: o número. O mesmo nome do nativo. */
   doneIcon?:AureaIcon|false;
@@ -59,7 +93,10 @@ export function Stepper({items,label,variant="default",orientation="horizontal",
   errorIcon?:AureaIcon|false;className?:string}){
 const s=useAureaStrings();
 const comPontas=variant==="path";
-const lista=<div role="list" aria-label={label??s.stepperLabel} className={cx("stepper",variant==="default"&&orientation==="vertical"&&"stepper-vertical",variant==="default"&&className)}
+const raizDaLista=useRef<HTMLDivElement|null>(null);
+const emPe=variant==="default"&&orientation==="vertical";
+useEtapasVivas(raizDaLista,items.map(it=>it.state??"default"),emPe,variant==="default",useDirection()==="rtl");
+const lista=<div ref={raizDaLista} role="list" aria-label={label??s.stepperLabel} className={cx("stepper",variant==="default"&&orientation==="vertical"&&"stepper-vertical",variant==="default"&&className)}
   style={comPontas?{"--stepper-cols":items.length+(startContent!=null?1:0)+(endContent!=null?1:0)} as React.CSSProperties:undefined}>
 {comPontas&&startContent!=null&&<div role="listitem" className="step-end step-end-start">{startContent}</div>}
 {items.map((it,n)=>{const st=it.state??"default";
@@ -84,7 +121,27 @@ export interface BreadcrumbItem{label:ReactNode;href?:string;render?:ReactElemen
 // Na escrita da direita para a esquerda a seta aponta para a esquerda, para onde se lê (como a referência, que gira o
 // separador 180°): o ícone sai pela direção do provedor, como no grupo que dobra da `Sidebar` — e não por `:dir()`,
 // que o empacotador do app reescreve (13/11/2026).
-export function Breadcrumb({items,label}:{items:BreadcrumbItem[];label?:string}){const s=useAureaStrings();const rtl=useDirection()==="rtl";return <nav className="breadcrumb" aria-label={label??s.breadcrumbLabel}>{items.map((i,n)=><React.Fragment key={n}>{n>0&&<Icon name={rtl?"caret-left":"caret-right"} size="sm"/>} {i.render?fundirRender(i.render,{children:i.label},"a"):i.href?<a href={i.href}>{i.label}</a>:<strong aria-current="page">{i.label}</strong>}</React.Fragment>)}</nav>}
+// A MIGALHA NOVA ENTRA (o lote 136, o 1.0-G): quando a trilha muda (o app andou para outra página), cada migalha que não estava
+// ali — e a seta antes dela — entra 8 do lado de onde se vem, saindo do borrão, com a mola suave. As que ficaram não se
+// mexem; na primeira vez que a trilha aparece, nada se move. A migalha se reconhece pelo texto e pelo endereço, na posição.
+const assinaturaDaMigalha=(i:BreadcrumbItem)=>`${typeof i.label==="string"||typeof i.label==="number"?i.label:"·"}|${i.href??""}`;
+function useMigalhasNovas(nav:React.RefObject<HTMLElement|null>,items:BreadcrumbItem[],rtl:boolean){
+  const antes=useRef<string[]|null>(null);
+  const agora=items.map(assinaturaDaMigalha);
+  const chave=agora.join("\u0000");
+  React.useLayoutEffect(()=>{
+    const velhas=antes.current;antes.current=agora;
+    const el=nav.current;if(!velhas||!el)return;
+    // os filhos do <nav>: a migalha 0, e depois, para cada uma, a seta e a migalha (o espaço entre elas é texto)
+    const filhos=[...el.children];
+    for(let n=0;n<agora.length;n++){
+      if(velhas[n]===agora[n])continue;
+      const alvos=n===0?[filhos[0]]:[filhos[2*n-1],filhos[2*n]];
+      for(const a of alvos)entrarDoBorrao(a,rtl?1:-1);
+    }
+  },[chave]);
+}
+export function Breadcrumb({items,label}:{items:BreadcrumbItem[];label?:string}){const s=useAureaStrings();const rtl=useDirection()==="rtl";const nav=useRef<HTMLElement|null>(null);useMigalhasNovas(nav,items,rtl);return <nav ref={nav} className="breadcrumb" aria-label={label??s.breadcrumbLabel}>{items.map((i,n)=><React.Fragment key={n}>{n>0&&<Icon name={rtl?"caret-left":"caret-right"} size="sm"/>} {i.render?fundirRender(i.render,{children:i.label},"a"):i.href?<a href={i.href}>{i.label}</a>:<strong aria-current="page">{i.label}</strong>}</React.Fragment>)}</nav>}
 // ── REPORTADO no merge de 28/08/2026 ────────────────────────────────────────────────────────
 // `orientation`, `activateOnFocus` e `loopFocus` estavam na outra linhagem e sumiram quando este
 // arquivo entrou inteiro da `main` — ele não existia lá e por isso não deu conflito nenhum. A
@@ -113,12 +170,39 @@ export type TabsVariant="primary"|"secondary";
 // padrão, como sempre), `center` ou `end`. Os mesmos nomes e valores do nativo (`AureaFilaJustify`). Só na fila deitada da
 // `primary`: a `secondary` enche a linha (o 2-C b) e, como no nativo, cheia ela não tem onde ficar.
 export type TabsJustify="start"|"center"|"end";
+// O painel da aba escolhida: o que ela controla (`aria-controls`). No primeiro quadro da troca, o velho ainda está na tela.
+function painelAberto(raiz:HTMLElement){
+  const id=raiz.querySelector(':scope > [role=tablist] [role=tab][aria-selected="true"]')?.getAttribute("aria-controls");
+  const porId=id?raiz.ownerDocument.getElementById(id):null;
+  if(porId&&porId.parentElement===raiz)return porId as HTMLElement;
+  const visiveis=raiz.querySelectorAll<HTMLElement>(":scope > [role=tabpanel]:not([hidden])");
+  return visiveis[visiveis.length-1]??null;
+}
 export function Tabs({tabs,value,onChange,label,orientation,activateOnFocus=true,loopFocus,panel="card",variant="primary",justify="start"}:{tabs:Array<{id:string;label:ReactNode;content:ReactNode;
   /** A aba indisponível (o AUD-1, parte 4 — 22/11/2026): apagada, não escolhe, e continua alcançável pelas setas (o motor a
    *  mantém focável), como no nativo. O mesmo nome do `AureaTabItem` do nativo. */
   disabled?:boolean}>;value:string;onChange:(id:string)=>void;label?:string;orientation?:Responsive<TabsOrientation>;activateOnFocus?:boolean;loopFocus?:boolean;panel?:TabsPanel;variant?:TabsVariant;
   /** Onde a fila fica quando cabe: `start` (padrão), `center` ou `end`. O mesmo nome do nativo. */
-  justify?:TabsJustify}){const s=useAureaStrings();const ancora=useRef<HTMLDivElement|null>(null);const resolvida=useResponsiveValue(orientation,"horizontal",ancora);const lista=useRef<HTMLDivElement|null>(null);useDeslize(lista,".tab[data-active]",value);return <BaseTabs.Root ref={ancora} value={value} onValueChange={v=>onChange(String(v))} orientation={resolvida} className="tabs-root"><BaseTabs.List ref={lista} className={cx("tabs",variant==="secondary"&&"tabs-secondary",variant!=="secondary"&&resolvida!=="vertical"&&justify!=="start"&&`tabs-justify-${justify}`)} aria-label={label??s.tabsLabel} activateOnFocus={activateOnFocus} loopFocus={loopFocus}>{tabs.map(t=><BaseTabs.Tab key={t.id} value={t.id} className="tab" disabled={t.disabled}>{t.label}</BaseTabs.Tab>)}</BaseTabs.List>{tabs.map(t=><BaseTabs.Panel key={t.id} value={t.id} className={panel==="plain"?"tabs-panel":"card card-inset"} tabIndex={0}>{t.content}</BaseTabs.Panel>)}</BaseTabs.Root>}
+  justify?:TabsJustify}){const s=useAureaStrings();const ancora=useRef<HTMLDivElement|null>(null);const resolvida=useResponsiveValue(orientation,"horizontal",ancora);const lista=useRef<HTMLDivElement|null>(null);useDeslize(lista,".tab[data-active]",value);
+  // O PAINEL QUE CHEGA E A ALTURA QUE ACOMPANHA (o lote 136, o 1.0-G): o painel novo entra 8 do lado da aba escolhida (de
+  // baixo ou de cima, em pé; virado na escrita da direita para a esquerda) e a altura vai da do painel de antes à do novo,
+  // com a mola suave. Em repouso, o HTML é o de sempre; com menos movimento, a troca é de uma vez.
+  const rtl=useDirection()==="rtl";
+  useAlturaComMola(ancora,value,true,(raiz)=>{
+    // No primeiro quadro, o motor ainda mostra o painel velho junto do novo: a altura nova é a de agora menos ele (com o vão).
+    const aberto=painelAberto(raiz),vao=parseFloat(getComputedStyle(raiz).rowGap)||0;
+    return [...raiz.querySelectorAll<HTMLElement>(":scope > [role=tabpanel]:not([hidden])")].filter(p=>p!==aberto)
+      .reduce((h,p)=>{const e=getComputedStyle(p);return h-p.getBoundingClientRect().height-vao-(parseFloat(e.marginBlockStart)||0)-(parseFloat(e.marginBlockEnd)||0)},
+        raiz.getBoundingClientRect().height)});
+  const abaAntes=useRef(value);
+  React.useLayoutEffect(()=>{
+    const de=abaAntes.current;abaAntes.current=value;if(de===value)return;
+    const i0=tabs.findIndex(t=>t.id===de),i1=tabs.findIndex(t=>t.id===value);if(i0<0||i1<0)return;
+    const painel=ancora.current?painelAberto(ancora.current):null;if(!painel)return;
+    const lado=i1>i0?1:-1;
+    if(resolvida==="vertical")entrarDeLado(painel,0,lado);else entrarDeLado(painel,rtl?-lado:lado,0);
+  },[value]);
+  return <BaseTabs.Root ref={ancora} value={value} onValueChange={v=>onChange(String(v))} orientation={resolvida} className="tabs-root"><BaseTabs.List ref={lista} className={cx("tabs",variant==="secondary"&&"tabs-secondary",variant!=="secondary"&&resolvida!=="vertical"&&justify!=="start"&&`tabs-justify-${justify}`)} aria-label={label??s.tabsLabel} activateOnFocus={activateOnFocus} loopFocus={loopFocus}>{tabs.map(t=><BaseTabs.Tab key={t.id} value={t.id} className="tab" disabled={t.disabled}>{t.label}</BaseTabs.Tab>)}</BaseTabs.List>{tabs.map(t=><BaseTabs.Panel key={t.id} value={t.id} className={panel==="plain"?"tabs-panel":"card card-inset"} tabIndex={0}>{t.content}</BaseTabs.Panel>)}</BaseTabs.Root>}
 // PAGINATION (0.32.0) — a da referência: os NÚMEROS das páginas (32, em cápsula, peso médio), as
 // reticências quando são muitas, "anterior" e "próxima" com a seta, e o resumo opcional à esquerda
 // ("1 a 5 de 50"). A página atual leva o "clarinho" da Aurea — a receita do selo suave (decisão do
@@ -149,8 +233,15 @@ function paginasVisiveis(page:number,total:number,siblings:number):Array<number|
   const meio=Array.from({length:fim-ini+1},(_,i)=>ini+i);
   return [1,...(ini>2?["..." as const]:[]),...meio,...(fim<total-1?["..." as const]:[]),total];
 }
+// A MARCA QUE ANDA (o lote 136, o 1.0-G): a página atual não troca de lugar de uma vez — a marca dela (o "clarinho") anda até a
+// nova com a mola firme, pelo mesmo `useDeslize` das abas e do segmento, sem mudar nada nele. No alto contraste do Windows
+// nada desliza (a peça de passagem copiaria a cor do sistema e a atual sumiria durante a troca), como no grupo de botões.
+const coresForcadas=()=>typeof matchMedia==="function"&&matchMedia("(forced-colors: active)").matches;
+const SEM_RAIZ:React.RefObject<HTMLElement|null>={current:null};
 export function Pagination({page,total,onPageChange,variant="numbers",summary,href,siblings=1,label,className}:PaginationProps){
   const s=useAureaStrings();
+  const numeros=useRef<HTMLUListElement|null>(null);
+  useDeslize(coresForcadas()?SEM_RAIZ:numeros,".pagination-link.active",page);
   if(variant==="compact")return <nav className={cx("pagination",className)} aria-label={label??s.paginationLabel}><Button variant="ghost" size="sm" disabled={page<=1} onClick={()=>onPageChange?.(page-1)}>{s.previous}</Button><Badge variant="primary">{page} / {total}</Badge><Button variant="ghost" size="sm" disabled={page>=total} onClick={()=>onPageChange?.(page+1)}>{s.next}</Button></nav>;
   // Um item: link (com `href`) ou botão. Desligado (a primeira página no "anterior"), sem endereço.
   const item=(alvo:number,conteudo:ReactNode,{atual=false,nav,rotulo}:{atual?:boolean;nav?:"prev"|"next";rotulo?:string}={})=>{
@@ -168,7 +259,7 @@ export function Pagination({page,total,onPageChange,variant="numbers",summary,hr
   const proxima=item(page+1,<><span>{s.next}</span><Icon name={rtl?"caret-left":"caret-right"} className="pagination-nav-icon"/></>,{nav:"next"});
   return <nav className={cx("pagination",className)} aria-label={label??s.paginationLabel}>
     {summary!=null&&<span className="pagination-summary">{summary}</span>}
-    <ul className="pagination-content">
+    <ul ref={numeros} className="pagination-content">
       <li>{anterior}</li>
       {variant==="numbers"&&paginasVisiveis(page,total,siblings).map((p,i)=>p==="..."
         ?<li key={`e${i}`}><span className="pagination-ellipsis" aria-hidden="true">…</span></li>
@@ -207,6 +298,11 @@ const s=useAureaStrings();
 const meu=React.useRef<HTMLElement|null>(null);
 const observado=useSecaoEmVista(items,current===undefined,meu);
 const atual=current??observado;
+// O ATUAL ANDA (o lote 136, o 1.0-G): quando a seção em vista muda, a marca do item atual anda até o novo com a mola firme —
+// a cápsula do `segment` pelo `useDeslize` (como está), e o traço do `line` pelo próprio traço (o `::before`), que sai de
+// onde estava e assenta no novo. No alto contraste do Windows, nada desliza. Na primeira marcação, nada se move.
+useDeslize(indicator==="segment"&&!coresForcadas()?meu:SEM_RAIZ,"a[aria-current]",atual);
+useTracoQueAnda(meu,indicator==="line"?atual:undefined);
 const [lido,setLido]=React.useState(0);
 const Rotulo=progress?"div":"p";
 React.useEffect(()=>{
@@ -229,6 +325,22 @@ return <nav ref={n=>{meu.current=n;if(typeof refDele==="function")refDele(n);els
   :<span className="toc-label-icon" aria-hidden="true"/>}{label??s.tocLabel}{progress&&<span className="toc-progress-value" aria-hidden="true">{lido}%</span>}</Rotulo>
 {items.map(i=><a key={i.id} href={`#${i.id}`} className={cx(i.sub&&"toc-sub")} {...(i.id===atual?{"aria-current":"true" as const}:{})}>{i.label}</a>)}
 </nav>
+}
+
+/** O traço do item atual (o `::before` do `line`) sai da altura e do lugar do traço de antes e assenta no novo. */
+function useTracoQueAnda(nav:React.RefObject<HTMLElement|null>,atual:string|undefined){
+  const antes=useRef<{el:HTMLElement;topo:number;alto:number}|null>(null);
+  React.useLayoutEffect(()=>{
+    const raiz=nav.current;if(!raiz)return;
+    const novo=atual===undefined?null:raiz.querySelector<HTMLElement>("a[aria-current]");
+    const velho=antes.current;
+    antes.current=novo?{el:novo,topo:novo.offsetTop,alto:novo.offsetHeight}:null;
+    if(!novo||!velho||velho.el===novo||coresForcadas()||!podeAnimar(novo))return;
+    const t=molaDoToken(novo,"firm");if(!t||!antes.current)return;
+    const {topo,alto}=antes.current;if(!alto)return;
+    novo.animate([{transform:`translateY(${velho.topo-topo}px) scaleY(${velho.alto/alto})`,transformOrigin:"top"},
+      {transform:"none",transformOrigin:"top"}],{...t,pseudoElement:"::before"});
+  },[atual]);
 }
 
 /** Qual dos `items` está na faixa de leitura, observando o documento. Devolve `undefined` até o
@@ -612,6 +724,31 @@ return <BasePopover.Root>
 <nav className="sidebar-nav" aria-labelledby={tituloId}>{sidebarList(sec.items??[],{...ctx,collapsed:false})}</nav>
 </BasePopover.Popup></BasePopover.Positioner></BasePopover.Portal>
 </BasePopover.Root>}
+// A LATERAL DOBRA COM MOLA (o lote 136, o 1.0-G): recolher e abrir não pulam — a largura anda da de antes à nova com a mola
+// suave. Dentro do `AppShell` quem anda é a coluna da grade (o conteúdo ao lado acompanha); solta, a própria lateral. Durante
+// a troca, o que passa da borda da lateral fica escondido (o recorte do lado de dentro), e a sombra continua. A forma
+// `offcanvas` sai da tela de uma vez (ela some, não dobra). Na primeira vez, e com menos movimento, nada se move.
+function useLateralQueDobra(aside:React.RefObject<HTMLElement|null>,recolhida:boolean,ativo:boolean,direita:boolean){
+  const antes=useRef<{w:number;grade:string|null}|null>(null);
+  const ultima=useRef(recolhida);
+  if(recolhida!==ultima.current){ultima.current=recolhida;const el=aside.current;
+    const pai=el?.parentElement?.classList.contains("app-shell")?el.parentElement:null;
+    antes.current=el?{w:el.getBoundingClientRect().width,grade:pai?getComputedStyle(pai).gridTemplateColumns:null}:null}
+  React.useLayoutEffect(()=>{
+    const velho=antes.current;antes.current=null;
+    const el=aside.current;if(!velho||!el||!ativo||!velho.w||!podeAnimar(el))return;
+    const t=molaDoToken(el,"smooth");if(!t)return;
+    const w=el.getBoundingClientRect().width;if(!w||Math.abs(w-velho.w)<0.5)return;
+    const pai=el.parentElement?.classList.contains("app-shell")?el.parentElement:null;
+    const folga="calc(var(--space-4) * -1)";
+    el.style.clipPath=direita?`inset(${folga} ${folga} ${folga} 0)`:`inset(${folga} 0 ${folga} ${folga})`;
+    const a=pai&&velho.grade?pai.animate([{gridTemplateColumns:velho.grade},{gridTemplateColumns:getComputedStyle(pai).gridTemplateColumns}],t)
+      :el.animate([{inlineSize:`${velho.w}px`},{inlineSize:`${w}px`}],t);
+    const fim=()=>{el.style.removeProperty("clip-path");if(!el.getAttribute("style"))el.removeAttribute("style")};
+    a.finished.then(fim,fim);
+    return ()=>a.cancel();
+  },[recolhida]);
+}
 export function Sidebar({items,current,collapsed,collapsible,indicator="brand",panel,contrast=false,variant="floating",placement="left",scrollbar="hover",label,header,footer,children,className,onClick,id,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{items?:SidebarEntry[];current?:string;collapsed?:boolean;variant?:SidebarVariant;placement?:SidebarPlacement;scrollbar?:SidebarScrollbar;label?:string;
   /** O jeito de recolher (4-A): `icon` (a trilha, o padrão), `capsule` (a trilha em cápsula) ou `offcanvas` (sai da tela).
    *  Dentro de um `Sidebar.Provider`, vem dele. */
@@ -634,6 +771,12 @@ const baseId=React.useId();
 const estado=React.useContext(SidebarStateContext);
 const recolhida=collapsed??estado?.collapsed??false;
 const forma=collapsible??estado?.collapsible??"icon";
+const meu=useRef<HTMLElement|null>(null);
+useLateralQueDobra(meu,recolhida,forma!=="offcanvas",placement==="right");
+// O `ref` do app continua chegando (em React 19 ele é prop comum, e o `...props` o traria por cima do nosso): os dois são
+// atendidos aqui, como no `TableOfContents`.
+const refDele=(props as {ref?:React.Ref<HTMLElement>}).ref;
+const juntarRef=(n:HTMLElement|null)=>{meu.current=n;if(typeof refDele==="function")refDele(n);else if(refDele)(refDele as React.RefObject<HTMLElement|null>).current=n};
 const lista=items&&items.length>0&&<nav className="sidebar-nav" aria-label={label??s.sidebarLabel}>{sidebarList(items,{baseId,current,collapsed:recolhida})}</nav>;
 const partes=header!=null||footer!=null;
 const contexto=React.useMemo(()=>({collapsed:recolhida,current}),[recolhida,current]);
@@ -647,12 +790,12 @@ if(panel){
   const trilha=<nav className="sidebar-nav" aria-label={label??s.sidebarLabel}><ul className="sidebar-list">{secoes.map(sec=><li key={sec.id}>{panel==="overlay"
     ?<SidebarSectionFlyout sec={sec} ctx={ctxTrilha}/>
     :<SidebarSectionButton sec={sec} ctx={ctxTrilha} aberta={sec.id===secao?.id} painelId={painelId} recolhida={recolhida} onEscolher={()=>{setEscolhida(sec.id);if(recolhida)estado?.setCollapsed(false)}}/>}</li>)}</ul></nav>;
-  return <aside id={id??estado?.id} className={cx("sidebar",variant!=="floating"&&`sidebar-${variant}`,`sidebar-panel-${panel}`,contrast&&"sidebar-contrast",recolhida&&"sidebar-collapsed",indicator!=="brand"&&`sidebar-indicator-${indicator}`,placement==="right"&&"sidebar-right",scrollbar==="visible"&&"sidebar-scrollbar-visible",className)} data-placement={placement} {...(contrast?{"data-theme":"dark"}:null)} onClick={e=>{onClick?.(e);fecharGavetaAoEscolher(e)}} {...props}>
+  return <aside id={id??estado?.id} className={cx("sidebar",variant!=="floating"&&`sidebar-${variant}`,`sidebar-panel-${panel}`,contrast&&"sidebar-contrast",recolhida&&"sidebar-collapsed",indicator!=="brand"&&`sidebar-indicator-${indicator}`,placement==="right"&&"sidebar-right",scrollbar==="visible"&&"sidebar-scrollbar-visible",className)} data-placement={placement} {...(contrast?{"data-theme":"dark"}:null)} onClick={e=>{onClick?.(e);fecharGavetaAoEscolher(e)}} {...props} ref={juntarRef}>
   <div className="sidebar-rail-box"><SidebarContext.Provider value={naTrilha}>{header!=null&&<div className="sidebar-header">{header}</div>}<div className="sidebar-body">{trilha}{children}</div>{footer!=null&&<div className="sidebar-footer">{footer}</div>}</SidebarContext.Provider></div>
   {panel==="docked"&&secao&&<div className="sidebar-panel" id={painelId} hidden={recolhida}><p className="sidebar-panel-title" id={painelId+"-titulo"}>{secao.label}</p><nav className="sidebar-nav" aria-labelledby={painelId+"-titulo"}>{sidebarList(secao.items??[],{baseId,current,collapsed:false})}</nav></div>}
   </aside>;
 }
-return <aside id={id??estado?.id} className={cx("sidebar",variant!=="floating"&&`sidebar-${variant}`,contrast&&"sidebar-contrast",recolhida&&"sidebar-collapsed",forma!=="icon"&&`sidebar-collapse-${forma}`,indicator!=="brand"&&`sidebar-indicator-${indicator}`,placement==="right"&&"sidebar-right",scrollbar==="visible"&&"sidebar-scrollbar-visible",partes&&"sidebar-with-parts",className)} data-placement={placement} {...(contrast?{"data-theme":"dark"}:null)} onClick={e=>{onClick?.(e);fecharGavetaAoEscolher(e)}} {...props}>
+return <aside id={id??estado?.id} className={cx("sidebar",variant!=="floating"&&`sidebar-${variant}`,contrast&&"sidebar-contrast",recolhida&&"sidebar-collapsed",forma!=="icon"&&`sidebar-collapse-${forma}`,indicator!=="brand"&&`sidebar-indicator-${indicator}`,placement==="right"&&"sidebar-right",scrollbar==="visible"&&"sidebar-scrollbar-visible",partes&&"sidebar-with-parts",className)} data-placement={placement} {...(contrast?{"data-theme":"dark"}:null)} onClick={e=>{onClick?.(e);fecharGavetaAoEscolher(e)}} {...props} ref={juntarRef}>
 <SidebarContext.Provider value={contexto}>
 {partes
 ?<>{header!=null&&<div className="sidebar-header">{header}</div>}<div className="sidebar-body">{lista}{children}</div>{footer!=null&&<div className="sidebar-footer">{footer}</div>}</>
@@ -930,6 +1073,13 @@ export function CommandPalette({open,onClose,items,placeholder,label,shortcuts=t
   footer?:ReactNode}){
   const grande=size==="lg";
   const [ativo,setAtivo]=React.useState<CommandItem|undefined>(undefined);
+  // A LISTA ACOMPANHA O FILTRO (o lote 136, o 1.0-G): a cada letra, a altura da lista vai da de antes à nova com a mola suave,
+  // em vez de pular. Quem diz que o filtro mudou é o próprio motor (`onValueChange`); o texto continua com ele.
+  const [consulta,setConsulta]=React.useState("");
+  const caixaDaLista=useRef<HTMLDivElement|null>(null);
+  useAlturaComMola(caixaDaLista,consulta);
+  // ao abrir de novo, o campo volta vazio: o filtro também (senão a primeira letra igual à de antes não mexeria a lista)
+  React.useEffect(()=>{if(open)setConsulta("")},[open]);
   const s=useAureaStrings();
   const idAtalhos=React.useId();
   // GRUPOS (0.32.0, DOC-06). Em 13/08/2026 a Aurea ficou SEM grupo, e a medição decidiu: dar a cada
@@ -990,7 +1140,7 @@ export function CommandPalette({open,onClose,items,placeholder,label,shortcuts=t
           genérico do `Root` fica preso em `CommandItem` pelo `itemToStringValue`. O teste de grupo
           (`lote-q-navegacao.test.tsx`) prova que filtra DENTRO dos grupos. */}
       <BaseAutocomplete.Root items={(grupos??items) as unknown as CommandItem[]} itemToStringValue={(i:CommandItem)=>i.label} mode="list" open inline autoHighlight="always" keepHighlight
-        onItemHighlighted={grande&&preview?(v:CommandItem|undefined)=>{if(v)setAtivo(v)}:undefined}>
+        onItemHighlighted={grande&&preview?(v:CommandItem|undefined)=>{if(v)setAtivo(v)}:undefined} onValueChange={setConsulta}>
         {/* `aria-expanded` à mão (0.32.0): no `inline` o motor 1.6.0 publica o papel `combobox` SEM ele, e o
             atributo é obrigatório (o axe acusou `aria-required-attr`). A lista está sempre à vista. O Esc não
             se trata mais aqui: é a janela que fecha, de onde quer que o foco esteja dentro dela. */}
@@ -1002,7 +1152,7 @@ export function CommandPalette({open,onClose,items,placeholder,label,shortcuts=t
             aria-expanded={true} aria-describedby={shortcuts?idAtalhos:undefined}/>}
         {grande&&filters!=null&&<div className="command-filters">{filters}</div>}
         <div className={grande&&preview?"command-body":"command-body-plain"}>
-        <div className="menu command-list">
+        <div ref={caixaDaLista} className="menu command-list">
           <BaseAutocomplete.Empty className="combobox-empty">{s.comboboxEmpty}</BaseAutocomplete.Empty>
           <BaseAutocomplete.List>
             {grupos

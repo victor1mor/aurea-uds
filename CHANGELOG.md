@@ -524,6 +524,77 @@ como deveria funcionar"*.
 
 ---
 
+## [0.100.0] — 2026-12-02
+
+**O lote 136: a navegação com vida e a paridade do nativo** (o 1.0-G, a onda 3, no grupo Navegação). As peças de navegação
+que já existiam ganham o movimento dos tokens de mola (ADR-0096), na web e no nativo, e o nativo ganha o que a web já tinha
+nas etapas e na lista de destinos. Visto pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos dois
+temas, com e sem "menos movimento" (*"Pode, aprovado"*, 02/12/2026).
+
+### Mudado
+
+- **Web, o movimento** (só se move a troca; parado, o HTML é o de antes; com menos movimento, nada se move):
+  - `Tabs`: o painel novo entra um pouco do lado da aba escolhida, aparecendo, e a altura anda da antiga para a nova com a
+    mola suave. O motor mostra o painel velho junto do novo por um instante; a altura conta só o novo.
+  - `Pagination`: a marca da página atual anda até a nova (a mola firme), como o escolhido do `SegmentedControl`.
+  - `TableOfContents`: o traço (`indicator="line"`) e a cápsula (`indicator="segment"`) andam até o título novo.
+  - `Stepper`: quando uma etapa acende, a linha que chega a ela enche no sentido da leitura; se várias acendem, uma depois
+    da outra; a bolinha atual cresce um pouco (a mola firme) e o visto se desenha.
+  - `Breadcrumb`: a migalha nova entra um pouco de lado, saindo do borrão.
+  - `Sidebar`: ao recolher e ao abrir, a largura anda (a mola suave).
+  - `CommandPalette`: a altura da lista acompanha o que se digita, em vez de pular.
+- **Nativo, o movimento:** o `Tabs` (o painel novo entra de lado, e a altura acompanha) e o `Stepper` (a linha enche, a
+  bolinha atual cresce, o visto se desenha), com as molas de `t.spring`; com menos movimento, nada se move.
+- **A bolinha da etapa atual do `Stepper` do nativo é opaca:** o amarelo a 14% era transparente, e a linha que passa por
+  trás aparecia por baixo do número (o Victor achou na bancada; já era assim antes). A cor vista sobre a página é a mesma.
+
+- **O canto do anel de foco do `Link` é 12** (era o 8, o `--radius-sm`), como o da referência principal. O Victor viu os
+  dois na bancada: *"ok, link com 12"*. A escala de cantos não tem 12, então é um token só do link, **`--link-radius`**,
+  como o da dica; onde o navegador desenha o canto contínuo, ele vai a 18, como os outros cantos. Só a web (o `Link` do
+  nativo ainda não existe).
+
+### Acrescentado (nativo, a paridade com a web)
+
+- **`Stepper` com `variant="path"` e `variant="bar"`**, e `startContent` e `endContent`: o caminho que escolhe (a bolinha
+  grande sobre o cartão, a atual invertida, as pontas que não se tocam, quatro por fila na tela estreita) e a barra em
+  partes (a feita verde, o nome antes e a contagem depois, avisada quando muda). Os nomes ficam para o leitor de tela.
+  Sem `href`: no celular quem leva a outra tela é o toque (`onPress`), como no `LinkButton`.
+- **`NavList` com `size="lg"`** (o ícone num círculo de 40 com a cor da categoria do item, `tone`, e a letra maior) e a
+  **linha atual** (`current`, o fundo cinza, ouvida como escolhida; com `currentLabel`, o selo no lugar da seta).
+
+### Consertado
+
+- **Com "menos movimento", a altura do `Accordion` (web) abre e fecha na hora.** Desde a 0.96.0 ela andava com a mola no
+  Chrome e no Edge mesmo com a preferência ligada: a regra global de "menos movimento" (`*`, `::before`, `::after`) não
+  alcança a parte de dentro do `<details>` (`::details-content`), onde a altura anda. A regra nova mora no mesmo
+  `@supports` da mola (na lista da regra global, o navegador que não conhece essa parte jogaria fora a regra inteira). Sem
+  "menos movimento", nada muda. Foi esta mola que fazia a prova do alto contraste reprovar no Linux da CI no "Star" do
+  `iconbutton.html`: os exemplos do site moram numa sanfona, a altura dos de cima seguia crescendo durante as fotos, a página
+  descia e a foto pegava o "Expand code" de baixo.
+
+### Não muda
+
+- A barra de cima do nativo (`Header`) não ganha o embaçado (pede uma biblioteca nova no aparelho) nem a largura máxima (é
+  medida da página do site). O recheio da fila de abas do nativo continua 4 (a escala não tem 3; 14/10/2026).
+
+### Provas
+
+- `tests/unit/lote136-navegacao.test.tsx`: o `--link-radius` com 12, a regra do `.link` com ele e a folha montada com o
+  canto contínuo. Com o CSS de antes, os três reprovam.
+- `tests/unit/native-lote136-navegacao.test.tsx`: as abas e as etapas do nativo pedem a mola (e não pedem com menos
+  movimento), a bolinha atual é opaca, o caminho, a barra e a lista grande com a linha atual. Com o código de antes,
+  reprova 6 de 9 (os três que passam são os "nada se move").
+- `tests/visual/lote136-navegacao.spec.ts`, no banco novo `apps/keyboard-probe/navegacao.html`, quadro a quadro, na Gold
+  clara e na Ember escura: as abas, as páginas, as etapas, a trilha, a busca e a lateral andam, e parados deixam o HTML
+  limpo; com menos movimento, nada anda. Com o pacote de antes, reprova 12 de 13.
+- `native-lote119.test.tsx` e `native-lote-080.test.tsx` passam a achar a linha das etapas também como `Animated.View`
+  (parada, é a mesma caixa).
+- `tests/visual/cores-forcadas-e-movimento.spec.ts`: a prova de "menos movimento" olha também o `::details-content` do
+  `<details>` (com o CSS de antes, reprova no `Accordion` e em toda página de peça, cujos exemplos moram numa sanfona), e a
+  folha que para tudo para as fotos inclui essa parte, numa regra à parte.
+
+---
+
 ## [0.99.0] — 2026-12-02
 
 **O lote 135: os campos de texto com vida** (o 1.0-G, a onda 3, o grupo Campos; a regra de movimento da

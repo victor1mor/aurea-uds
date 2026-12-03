@@ -300,7 +300,7 @@ const ehCategoria = (tom: AureaBadgeTone): tom is AureaBadgeCategory => CATEGORI
  * usa aquele mapa, e as categorias são do selo; levá-las para lá abriria a `Timeline` a cores que
  * a da web não tem.
  */
-const coresDaCategoria = (t: AureaTokens): Record<AureaBadgeCategory, [string, string]> => ({
+export const coresDaCategoria = (t: AureaTokens): Record<AureaBadgeCategory, [string, string]> => ({
   red: [t.color.categoryRed, t.color.categoryRedBg],
   orange: [t.color.categoryOrange, t.color.categoryOrangeBg],
   green: [t.color.categoryGreen, t.color.categoryGreenBg],

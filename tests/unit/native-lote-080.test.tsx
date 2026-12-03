@@ -21,7 +21,8 @@ const PASSOS = [{label: "Conta", state: "done"}, {label: "Perfil", state: "done"
   {label: "Agendamento"}, {label: "Revisão", optional: "Opcional"}] as const;
 
 describe("PV-08 · Stepper em pé, no nativo", () => {
-  const linhas = () => __instancias("View").map((p) => plano(p.style)).filter((s) => s.position === "absolute" && s.width === CLARO.size.borderWidth * 2);
+  // A linha é um `Animated.View` desde o lote 136 (ela enche quando a etapa acende); parada, é a mesma caixa.
+  const linhas = () => [...__instancias("View"), ...__instancias("Animated.View")].map((p) => plano(p.style)).filter((s) => s.position === "absolute" && s.width === CLARO.size.borderWidth * 2);
 
   it("a trilha vira coluna e cada passo vira linha (bolinha + texto)", () => {
     render(<AureaProvider theme="light"><Stepper label="Publicar" orientation="vertical" testID="s" items={PASSOS as never} /></AureaProvider>);

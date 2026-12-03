@@ -24,9 +24,9 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 
 | Métrica | Valor |
 |---|---|
-| Declarações emitidas | 1905 |
-| Nomes distintos | 246 |
-| Nomes referenciados pelo core | 198 |
+| Declarações emitidas | 1906 |
+| Nomes distintos | 247 |
+| Nomes referenciados pelo core | 199 |
 | Nomes nunca referenciados pelo core | 48 |
 
 ## Catálogo gerado
@@ -37,9 +37,9 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 | Pattern | 239 |
 | Block | 15 |
 | Recipe | 23 |
-| Documentação | 143 |
+| Documentação | 144 |
 | Índice de área | 11 |
-| **Total** | **660** |
+| **Total** | **661** |
 
 ## Cobertura das fichas
 
@@ -70,9 +70,9 @@ starter têm o mínimo do modelo e ainda não têm `features` nem `examples`. O 
 
 | Métrica | Valor |
 |---|---|
-| Chamadas de `test()` nos testes unitários | 2863 |
+| Chamadas de `test()` nos testes unitários | 2875 |
 | Componentes citados nos testes unitários | 160 de 138 |
-| Specs de navegador (Playwright) | 119 |
+| Specs de navegador (Playwright) | 120 |
 | Baselines de screenshot no repositório | 48 |
 | Baselines `-linux.png` (o que a CI compara) | 24 |
 

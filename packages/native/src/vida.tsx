@@ -315,4 +315,73 @@ export function useSegurar({ativo, duracao, aoConfirmar, confirmado}: {ativo: bo
   return {progresso, balanco, onPressIn: comecar, onPressOut: soltar};
 }
 
+
+// ── A NAVEGAÇÃO (o lote 136, o 1.0-G, a onda 3) ─────────────────────────────────────────────────
+//
+// O par do que a web faz nas `Tabs`: o painel novo entra 8 (`space2`) do lado da aba escolhida, aparecendo, e a altura vai
+// da do painel de antes à do novo — as duas com a mola suave. Em repouso, a caixa é a do conteúdo. Com menos movimento (ou
+// enquanto o sistema não respondeu), a troca é de uma vez.
+
+/**
+ * A ALTURA QUE SEGUE, COM MOLA. Quando `chave` muda, a caixa de fora fica na altura de antes e a de dentro (que tem de
+ * nascer de novo com a chave: `key`) diz a nova pelo `aoMedir`; a de fora vai de uma à outra com a mola suave e, no fim,
+ * volta a ser a do conteúdo. Durante a troca a caixa recorta o que passa dela — com uma folga de `space4` dos lados, para
+ * o painel que entra de lado não ser cortado.
+ */
+export function useAlturaQueSegue(chave: unknown): {estilo: ViewStyle | null; aoMedir: (e: LayoutChangeEvent) => void} {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const natural = React.useRef<number | null>(null);
+  const atual = React.useRef<number | null>(null);
+  const esperando = React.useRef(false);
+  const [fixa, setFixa] = React.useState<number | null>(null);
+  const parar = React.useRef<(() => void) | null>(null);
+  const primeira = React.useRef(true);
+  React.useEffect(() => () => parar.current?.(), []);
+  React.useLayoutEffect(() => {
+    if (primeira.current) { primeira.current = false; return; }
+    if (reduzir !== false || natural.current == null) return;
+    parar.current?.(); parar.current = null;
+    const de = atual.current ?? natural.current;
+    atual.current = de; esperando.current = true; setFixa(de);
+  }, [chave]);
+  const aoMedir = (e: LayoutChangeEvent) => {
+    const para = e.nativeEvent.layout.height;
+    if (!esperando.current) { if (fixa == null) natural.current = para; return; }
+    esperando.current = false; natural.current = para;
+    const de = atual.current;
+    if (de == null || Math.abs(para - de) < 0.5) { atual.current = null; setFixa(null); return; }
+    parar.current = animarMola(de, para, t.spring.springSmooth, (x) => { atual.current = x; setFixa(x); },
+      {eps: 0.2, aoFim: () => { atual.current = null; parar.current = null; setFixa(null); }});
+  };
+  const estilo: ViewStyle | null = fixa != null
+    ? {height: fixa, overflow: "hidden", marginHorizontal: -t.size.space4, paddingHorizontal: t.size.space4} : null;
+  return {estilo, aoMedir};
+}
+
+/**
+ * ENTRA DE LADO, APARECENDO. Quando `chave` muda, o conteúdo começa `space2` deslocado para o `lado` (1: vem da direita;
+ * -1: da esquerda; 0: não se move) e transparente, e chega ao lugar com a mola suave. Pelo motor do aparelho (`transform`
+ * e `opacity`). Na primeira vez, nada se move.
+ */
+export function useEntradaDeLado(chave: unknown, lado: number) {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const v = React.useRef(new Animated.Value(1)).current;
+  const [sinal, setSinal] = React.useState(0);
+  const primeira = React.useRef(true);
+  React.useLayoutEffect(() => {
+    if (primeira.current) { primeira.current = false; return; }
+    if (reduzir !== false || !lado) return;
+    setSinal(lado); v.setValue(0);
+    const a = Animated.spring(v, {toValue: 1, ...t.spring.springSmooth, useNativeDriver: driverNativo()});
+    a.start();
+    return () => { a.stop(); v.setValue(1); };
+  }, [chave]);
+  return React.useMemo(() => ({
+    opacity: v,
+    transform: [{translateX: v.interpolate({inputRange: [0, 1], outputRange: [sinal * t.size.space2, 0]})}],
+  }), [v, sinal, t.size.space2]);
+}
+
 export type {StyleProp, TextStyle};

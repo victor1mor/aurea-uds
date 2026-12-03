@@ -448,3 +448,57 @@ export function useSliderElastico(raiz:React.RefObject<HTMLElement|null>,ativo:b
     };
   },[ativo]);
 }
+
+// ── A NAVEGAÇÃO (o lote 136, o 1.0-G, a onda 3) ──────────────────────────────────────────────────────────────────
+// Os efeitos do grupo Navegação usam o que mora acima (as molas da folha, o `animarMola`, o `podeAnimar`) e o `useDeslize`
+// do `internal.tsx`, como estão. O que entra aqui é o que eles não tinham: a ALTURA que acompanha (o painel das abas, a lista
+// da busca de comandos) e as duas entradas curtas (o painel que chega de lado, a migalha que sai do borrão).
+
+/**
+ * A ALTURA ACOMPANHA, COM MOLA — o par vertical do `useLarguraComMola`. Quando `chave` muda e a altura natural de `ref` muda
+ * junto, ela vai da antiga à nova com a mola suave e, no fim, volta a ser a do conteúdo (`height` sai do estilo). Durante a
+ * troca a caixa recorta SÓ EMBAIXO (`clip-path`), e não dos lados nem em cima: o anel de foco e a sombra continuam à vista.
+ * A altura de antes se lê na hora da troca, ainda no desenho velho (a mesma lição do `useLarguraComMola`).
+ */
+// `alvo` (opcional): a altura nova, quando a caixa ainda tem, no primeiro quadro, o que vai sair (as `Tabs`: o motor tira o
+// painel velho um instante depois de mostrar o novo).
+export function useAlturaComMola(ref:React.RefObject<HTMLElement|null>,chave:unknown,ativo=true,alvo?:(el:HTMLElement)=>number){
+  const antes=useRef<number|null>(null);
+  const ultimaChave=useRef(chave);
+  const parar=useRef<(()=>void)|null>(null);
+  const emCurso=useRef<number|null>(null);
+  if(chave!==ultimaChave.current){ultimaChave.current=chave;const el=ref.current;antes.current=emCurso.current??(el?el.getBoundingClientRect().height:null)}
+  useLayoutEffect(()=>()=>parar.current?.(),[]);
+  useLayoutEffect(()=>{
+    const el=ref.current;if(!el)return;
+    const h0=antes.current;antes.current=null;
+    if(h0==null)return;
+    parar.current?.();parar.current=null;emCurso.current=null;
+    const limpar=()=>{for(const p of ["height","box-sizing","clip-path"])el.style.removeProperty(p);if(!el.getAttribute("style"))el.removeAttribute("style")};
+    limpar();
+    const h1=alvo?alvo(el):el.getBoundingClientRect().height;
+    if(!ativo||Math.abs(h1-h0)<0.5||!podeAnimar(el))return;
+    const folga="calc(var(--space-4) * -1)";
+    Object.assign(el.style,{boxSizing:"border-box",height:`${h0}px`,clipPath:`inset(${folga} ${folga} 0 ${folga})`});
+    parar.current=animarMola(h0,h1,"smooth",(x)=>{emCurso.current=x;el.style.height=`${x}px`},{eps:0.2,aoFim:()=>{
+      emCurso.current=null;parar.current=null;limpar()}});
+  },[chave]);
+}
+
+// O caminho das duas entradas é o `--space-2` (8) da folha, nunca um número escrito aqui: `sx`/`sy` dizem só o sentido
+// (-1, 0 ou 1). O desfoque é o mesmo das letras que trocam (o `TextoQueTroca`).
+const passoDoToken=(sinal:number)=>sinal?`calc(var(--space-2) * ${sinal})`:"0px";
+
+/** O QUE CHEGA DE LADO (o painel novo das abas): do lado `sx`/`sy` até o lugar, aparecendo, com a mola suave. */
+export function entrarDeLado(el:HTMLElement|null|undefined,sx:number,sy:number){
+  if(!podeAnimar(el))return;
+  const t=molaDoToken(el,"smooth");if(!t)return;
+  el.animate([{transform:`translate(${passoDoToken(sx)},${passoDoToken(sy)})`,opacity:0},{transform:"none",opacity:1}],t);
+}
+
+/** O QUE SAI DO BORRÃO (a migalha nova da trilha): do lado `sx` até o lugar, saindo do desfoque, com a mola suave. */
+export function entrarDoBorrao(el:Element|null|undefined,sx:number){
+  if(!podeAnimar(el))return;
+  const t=molaDoToken(el,"smooth");if(!t)return;
+  el.animate([{transform:`translateX(${passoDoToken(sx)})`,opacity:0,filter:"blur(5px)"},{transform:"none",opacity:1,filter:"blur(0)"}],t);
+}

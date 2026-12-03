@@ -1,5 +1,6 @@
 import * as React from "react";
 import { type ImageSourcePropType, type ViewProps } from "react-native";
+import { type AureaBadgeCategory } from "./display.js";
 import { type AureaIcon } from "./icon.js";
 import { type AureaFilaJustify } from "./rolagem.js";
 export interface AureaNavItem {
@@ -188,24 +189,39 @@ export interface AureaNavListItem {
     };
     /** Os sinais ao lado do `value` (AN-04): pequenos e apagados, cada um com nome. */
     indicators?: AureaNavListIndicator[];
+    /** A cor de categoria do círculo do ícone, no `size="lg"` (as cores do `Badge`). O mesmo nome da web. */
+    tone?: AureaBadgeCategory;
+    /**
+     * A linha da tela em que se está (o lote 136, a paridade com a web): o fundo `--fill-2`, o estado escolhido para o leitor de
+     * tela, e o selo `currentLabel` no lugar da seta.
+     */
+    current?: boolean;
 }
 export interface NavListProps extends ViewProps {
     items: AureaNavListItem[];
     /** O glifo de "isto abre", à direita. Registre-o, ou passe `false`. */
     chevron?: AureaIcon | false;
+    /**
+     * `lg` (o lote 136, a paridade com a web — o menu do celular do site B): a linha em cápsula de 56 (o círculo de 40 + 8 em
+     * cima e embaixo), 16 entre o círculo e o nome, a letra 18 seminegrito; o ícone num círculo de 40 tingido pelo `tone`.
+     */
+    size?: "md" | "lg";
+    /** O texto do selo da linha atual (só aparece com `current` num item). */
+    currentLabel?: React.ReactNode;
 }
 /**
  * A lista de destinos DENTRO da página — a tela de ajustes, não a moldura do app.
  *
- * ⚠ **A distinção com o `BottomNav` decidiu o desenho, e a ficha da web a escreve:** aquele é
+ * ~~⚠ **A distinção com o `BottomNav` decidiu o desenho, e a ficha da web a escreve:** aquele é
  * *chrome de aplicativo* e marca a seção corrente; este é *conteúdo*, e **não tem item corrente**
  * — não há o que estar "atual" numa lista em que se entra e da qual se volta. Por isso aqui não
- * existe `current`, e não é lacuna.
+ * existe `current`, e não é lacuna.~~ → a web ganhou `current` e `currentLabel` no site B (01/11/2026, o menu do celular, onde
+ * a lista É a navegação), e o nativo os recebe com o mesmo nome (o lote 136, a regra da paridade de 24/11/2026).
  *
  * ⚠ **Linha indisponível continua ALCANÇÁVEL pelo leitor de tela** (`accessibilityState.disabled`,
  * não sumir da árvore): quem usa leitor precisa descobrir que ela existe.
  */
-export declare function NavList({ items, chevron, style, ...rest }: NavListProps): React.JSX.Element;
+export declare function NavList({ items, chevron, size, currentLabel, style, ...rest }: NavListProps): React.JSX.Element;
 export type AureaStepState = "default" | "active" | "done" | "error";
 export interface AureaStepItem {
     label: React.ReactNode;
@@ -218,11 +234,24 @@ export interface AureaStepItem {
      */
     disabled?: boolean;
 }
+/** Os jeitos do `Stepper`, com os nomes da web: o de sempre, o caminho que escolhe (`path`) e a barra em partes (`bar`). */
+export type AureaStepperVariant = "default" | "path" | "bar";
 export interface StepperProps extends ViewProps {
     items: AureaStepItem[];
     label?: string;
-    /** `"vertical"`: um passo embaixo do outro, para a coluna estreita (PV-08). O padrão, `"horizontal"`, não muda. */
+    /**
+     * O jeito (o lote 136 — a paridade com a web, o site B): `default`, o de sempre; `path`, o caminho que escolhe (a bolinha
+     * de `controlHXl` no cartão, com a sombra pequena e o número na fonte de código; a escolhida invertida e maior; um trilho de
+     * `space2` de ponta a ponta; estreito — até o `breakpointXs` —, 4 por linha e sem trilho); `bar`, a barra em partes (cada
+     * etapa uma parte de `space3`, a feita no verde). Nos dois, o nome da etapa fica para o leitor de tela.
+     */
+    variant?: AureaStepperVariant;
+    /** `"vertical"`: um passo embaixo do outro, para a coluna estreita (PV-08). O padrão, `"horizontal"`, não muda. Só no `default`. */
     orientation?: "horizontal" | "vertical";
+    /** No `path`, a ponta do começo, que não se toca (no amarelo); no `bar`, o nome antes da barra. */
+    startContent?: React.ReactNode;
+    /** No `path`, a ponta do fim, que não se toca; no `bar`, a contagem depois da barra (anunciada quando muda). */
+    endContent?: React.ReactNode;
     /** Glifos de `done` e `error`. Registre-os, ou o passo mostra o número. */
     doneIcon?: AureaIcon | false;
     errorIcon?: AureaIcon | false;
@@ -233,8 +262,11 @@ export interface StepperProps extends ViewProps {
  * ⚠ **`aria-current="step"` não tem par no RN.** A web marca o passo ativo com ele; aqui o mais
  * próximo é `accessibilityState={{selected}}`, que é o que os leitores anunciam. Não é o mesmo
  * vocabulário — é o vocabulário que existe, e dizer isso é melhor que fingir paridade.
+ *
+ * ⚠ **Sem `href` nas etapas, como o `LinkButton`:** não há navegação por documento no aparelho; quem leva a outro lugar é o
+ * `onPress`, do app.
  */
-export declare function Stepper({ items, label, orientation, doneIcon, errorIcon, style, ...rest }: StepperProps): React.JSX.Element;
+export declare function Stepper({ items, label, variant, orientation, startContent, endContent, doneIcon, errorIcon, style, ...rest }: StepperProps): React.JSX.Element;
 export interface AureaTabItem {
     id: string;
     label: React.ReactNode;

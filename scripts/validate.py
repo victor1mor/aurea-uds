@@ -864,7 +864,9 @@ NAO_COMPONENTE = {"StringsContext", "SpriteContext", "PortalContext", "ThemeCont
 # O mesmo para os ganchos INTERNOS das peças com vida (o lote 124): a largura com mola e os ícones que trocam (do `Button`),
 # o segurar (do `Button`) e o elástico (do `Slider`). Não saem pelo barril nem pelo `exports`; o que se publica é a prop
 # da peça (`onHoldConfirm`, `elastic`), declarada na ficha dela. Lista curta, e crescer exige justificar aqui.
-NAO_HOOK_PUBLICO = {"useLarguraComMola", "useIconesQueTrocam", "useSegurar", "useSliderElastico"}
+# O lote 136 (a navegação com vida): a altura com mola, que as `Tabs` e a `CommandPalette` usam por dentro. Também não sai
+# pelo barril nem pelo `exports`, e não tem prop: o movimento é da peça, e com menos movimento não acontece.
+NAO_HOOK_PUBLICO = {"useLarguraComMola", "useIconesQueTrocam", "useSegurar", "useSliderElastico", "useAlturaComMola"}
 faltando = exported - fichas - NAO_COMPONENTE
 if faltando:
     errors.append(f"registry: {len(faltando)} componente(s) sem ficha: {', '.join(sorted(faltando))}")

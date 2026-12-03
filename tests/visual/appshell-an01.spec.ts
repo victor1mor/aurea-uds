@@ -62,9 +62,11 @@ test("AN-01 · o botão recolhe e abre, diz o que faz, e avisa o app", async ({p
   await p.keyboard.press("Enter");
   e = await estado(p);
   expect([e.recolhida, e.expandido, e.rotulo, e.avisos]).toEqual([true, "false", "Expand sidebar", [true]]);
-  expect(e.lateral).toBeLessThan(aberta);
+  // A largura anda com a mola desde o lote 136: mede-se quando ela chega.
+  await expect.poll(async () => (await estado(p)).lateral).toBeLessThan(aberta);
   expect(await p.evaluate(() => document.activeElement?.classList.contains("sidebar-collapse-trigger"))).toBe(true);
   await p.keyboard.press("Enter");
+  await expect.poll(async () => (await estado(p)).lateral).toBe(aberta);
   e = await estado(p);
   expect([e.recolhida, e.avisos, e.lateral]).toEqual([false, [true, false], aberta]);
 });

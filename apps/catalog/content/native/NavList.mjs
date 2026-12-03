@@ -20,11 +20,13 @@ export default {
   api: {
     items: "The rows, as data: {id, label, description?, value?, icon?, onPress?, disabled?, avatar?, indicators?}. A row with onPress is a link with the chevron; without it, one plain reading. A text value stays inside the row; a component value (a Switch) sits beside it, so it never becomes a button inside a button.",
     chevron: "The \"this opens\" glyph on the right, drawn only on rows with onPress. caret-right by default; register yours, or pass false.",
+    size: "md (default) or lg. lg is the large list, the phone menu: the icon in a 40 circle, larger letters. Each item's tone gives the circle a category color.",
+    currentLabel: "The text of the badge on the row marked current (\"You are here\"); it takes the chevron's place.",
   },
   examples: [
     {
       title: "Usage",
-      description: "The brick of a settings screen: destinations inside the page. There is no current row — you go in and come back.",
+      description: "The brick of a settings screen: destinations inside the page. You go in and come back.",
       code: `<NavList items={[
   {id: "account", label: "Account", description: "Name, email, photo", icon: "user", onPress: openAccount},
   {id: "team", label: "Team", icon: "users", value: "12", onPress: openTeam},
@@ -91,6 +93,26 @@ export default {
           {id: "export", label: "Export data", icon: "download-simple", onPress: nada},
         ]}),
         h(NavList, {chevron: false, items: [{id: "help", label: "Help", icon: "info", onPress: nada}]})),
+    },
+    {
+      title: "Sizes and the current row",
+      description: "size=\"md\" is the list of a settings screen. size=\"lg\" is the large list of a phone menu: each icon in a circle tinted by the item's tone. current marks the row of the screen you are on — the gray fill, announced as selected — and currentLabel puts its badge in place of the chevron.",
+      code: `<NavList size="md" items={[
+  {id: "profile", label: "Profile", icon: "user", onPress: openProfile},
+]} />
+
+<NavList size="lg" currentLabel="You are here" items={[
+  {id: "home", label: "Home", icon: "house", tone: "blue", current: true, onPress: openHome},
+  {id: "reports", label: "Reports", icon: "chart-bar", tone: "green", onPress: openReports},
+  {id: "alerts", label: "Alerts", icon: "bell", tone: "orange", onPress: openAlerts},
+]} />`,
+      render: () => h("div", {style: {...largo, display: "grid", gap: "var(--space-4)"}},
+        h(NavList, {size: "md", items: [{id: "profile", label: "Profile", icon: "user", onPress: nada}]}),
+        h(NavList, {size: "lg", currentLabel: "You are here", items: [
+        {id: "home", label: "Home", icon: "house", tone: "blue", current: true, onPress: nada},
+        {id: "reports", label: "Reports", icon: "chart-bar", tone: "green", onPress: nada},
+        {id: "alerts", label: "Alerts", icon: "bell", tone: "orange", onPress: nada},
+      ]})),
     },
   ],
 };

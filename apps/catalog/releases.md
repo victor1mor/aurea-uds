@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.100.0
+
+December 2, 2026
+
+Navigation pieces move with the spring tokens, the Link focus ring gets a 12 corner, and native gains the Stepper path and bar and the large NavList.
+
+[Read full release notes →](https://aureauds.dev/release-v0-100-0.md)
+
 ## v0.99.0
 
 December 2, 2026

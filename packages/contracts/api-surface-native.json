@@ -5,9 +5,9 @@
   "totals": {
     "modulos": 37,
     "componentes": 94,
-    "hooks": 24,
-    "aliasesLiterais": 71,
-    "propsDistintas": 227
+    "hooks": 26,
+    "aliasesLiterais": 72,
+    "propsDistintas": 230
   },
   "aliases": {
     "AureaButtonAppearance": {
@@ -2092,6 +2092,15 @@
         "active",
         "done",
         "error"
+      ]
+    },
+    "AureaStepperVariant": {
+      "module": "navigation",
+      "raw": "\"default\" | \"path\" | \"bar\"",
+      "union": [
+        "default",
+        "path",
+        "bar"
       ]
     },
     "AureaTabsVariant": {
@@ -6509,6 +6518,21 @@
               "optional": true,
               "type": "AureaIcon | false",
               "values": null
+            },
+            {
+              "name": "size",
+              "optional": true,
+              "type": "\"md\" | \"lg\"",
+              "values": [
+                "md",
+                "lg"
+              ]
+            },
+            {
+              "name": "currentLabel",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
             }
           ]
         },
@@ -6530,6 +6554,16 @@
               "values": null
             },
             {
+              "name": "variant",
+              "optional": true,
+              "type": "AureaStepperVariant",
+              "values": [
+                "default",
+                "path",
+                "bar"
+              ]
+            },
+            {
               "name": "orientation",
               "optional": true,
               "type": "\"horizontal\" | \"vertical\"",
@@ -6537,6 +6571,18 @@
                 "horizontal",
                 "vertical"
               ]
+            },
+            {
+              "name": "startContent",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "endContent",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
             },
             {
               "name": "doneIcon",
@@ -7948,7 +7994,9 @@
         "useLarguraQueAcompanha",
         "useAlturaQueAbre",
         "useCaixaQueFecha",
-        "useSegurar"
+        "useSegurar",
+        "useAlturaQueSegue",
+        "useEntradaDeLado"
       ],
       "clientDirective": false
     }
