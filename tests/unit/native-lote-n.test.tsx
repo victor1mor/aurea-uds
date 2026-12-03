@@ -104,7 +104,8 @@ describe("MT-01 · Card contrast: o tema escuro dentro do cartão", () => {
     render(<AureaProvider theme="light">
       <Card variant="contrast"><Dialog open onClose={() => {}} title="Painel"><Text>Corpo</Text></Dialog></Card>
     </AureaProvider>);
-    const superficie = __instancias("View").map((p) => plano(p.style)).findLast((s) => s.maxWidth === 560);
+    // A janela é um `Animated.View` desde o lote 137 (ela assenta com a mola); parada, é a mesma caixa.
+    const superficie = [...__instancias("View"), ...__instancias("Animated.View")].map((p) => plano(p.style)).findLast((s) => s.maxWidth === 560);
     expect(superficie?.backgroundColor).toBe(CLARO.color.popover);
     expect(superficie?.backgroundColor).not.toBe(ESCURO.color.popover);
     expect(textoDe("Corpo")?.s.color).toBe(CLARO.color.foreground);

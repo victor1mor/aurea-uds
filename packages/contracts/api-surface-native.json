@@ -5,9 +5,9 @@
   "totals": {
     "modulos": 37,
     "componentes": 94,
-    "hooks": 26,
+    "hooks": 28,
     "aliasesLiterais": 72,
-    "propsDistintas": 230
+    "propsDistintas": 231
   },
   "aliases": {
     "AureaButtonAppearance": {
@@ -4566,6 +4566,12 @@
               ]
             },
             {
+              "name": "framed",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "style",
               "optional": true,
               "type": "StyleProp<ViewStyle>",
@@ -7996,7 +8002,9 @@
         "useCaixaQueFecha",
         "useSegurar",
         "useAlturaQueSegue",
-        "useEntradaDeLado"
+        "useEntradaDeLado",
+        "useEntradaQueAssenta",
+        "useSobeQuandoMuda"
       ],
       "clientDirective": false
     }

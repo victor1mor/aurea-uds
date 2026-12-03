@@ -18,7 +18,8 @@
 // alguém que saiba desenhá-lo. Sem o registro, cada componente que aceita ícone teria de receber
 // um componente — o que empurra a decisão para a tela, uma prop de cada vez.
 import * as React from "react";
-import {View} from "react-native";
+import {Animated, Easing, View} from "react-native";
+import {driverNativo, useReduceMotion} from "./movimento.js";
 import Svg, {Circle, Path, Rect} from "react-native-svg";
 import {useAureaTokens} from "./theme.js";
 
@@ -193,6 +194,58 @@ const ESCALA: Record<AureaIconSize, string> = {
 };
 
 /**
+ * Ligado por quem já anima o próprio glifo (a chave de tema, que gira o sol e a lua — o lote 124): aí o `Icon` não faz a
+ * troca dele, para não girar duas vezes. Ferramenta de dentro: não sai pela porta da frente do pacote.
+ */
+export const GlifoParado = React.createContext(false);
+
+/**
+ * O ÍCONE QUE SE TRANSFORMA (o lote 137, o par do `Icon` da web): quando o NOME muda (o menu vira o X, o copiar vira o
+ * visto), o desenho velho sai girando um quarto de volta e encolhendo, no tempo rápido, e o novo entra do outro quarto,
+ * crescendo de 0,5, com a mola firme. Sem o borrão da web (o iPhone não tem). A forma cheia (o peso) troca na hora, como
+ * sempre; a primeira vez não anima; com menos movimento, a troca é de uma vez.
+ */
+function useTrocaDoGlifo(nome: string | null) {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const parado = React.useContext(GlifoParado);
+  const visto = React.useRef(nome);
+  const [fase, setFase] = React.useState<{velho: string | null; n: number} | null>(null);
+  const entra = React.useRef(new Animated.Value(1)).current;
+  const sai = React.useRef(new Animated.Value(1)).current;
+  React.useLayoutEffect(() => {
+    const de = visto.current; visto.current = nome;
+    if (de == null || nome == null || de === nome || parado || reduzir !== false) { setFase(null); entra.setValue(1); return; }
+    setFase((f) => ({velho: de, n: (f?.n ?? 0) + 1}));
+    entra.setValue(0); sai.setValue(0);
+    const a = Animated.spring(entra, {toValue: 1, ...t.spring.springFirm, useNativeDriver: driverNativo()});
+    const b = Animated.timing(sai, {toValue: 1, duration: t.size.durationFast, useNativeDriver: driverNativo(),
+      easing: Easing.bezier(...t.easing.easeStandard)});
+    b.start((r?: {finished?: boolean}) => { if (r?.finished) setFase((f) => (f ? {...f, velho: null} : f)); });
+    a.start((r?: {finished?: boolean}) => { if (r?.finished) setFase(null); });
+    return () => { a.stop(); b.stop(); };
+  }, [nome]);
+  const estilos = React.useMemo(() => ({
+    entra: {
+      opacity: entra.interpolate({inputRange: [0, 0.4], outputRange: [0, 1], extrapolate: "clamp"}),
+      transform: [
+        {rotate: entra.interpolate({inputRange: [0, 1], outputRange: ["-90deg", "0deg"]})},
+        {scale: entra.interpolate({inputRange: [0, 1], outputRange: [0.5, 1]})},
+      ],
+    },
+    sai: {
+      position: "absolute" as const, top: 0, left: 0,
+      opacity: sai.interpolate({inputRange: [0, 1], outputRange: [1, 0]}),
+      transform: [
+        {rotate: sai.interpolate({inputRange: [0, 1], outputRange: ["0deg", "90deg"]})},
+        {scale: sai.interpolate({inputRange: [0, 1], outputRange: [1, 0.5]})},
+      ],
+    },
+  }), [entra, sai]);
+  return {fase, estilos};
+}
+
+/**
  * Desenha um glifo do registro.
  *
  * ⚠ **A cor não herda**, e isso não é omissão: `currentColor` não existe no React Native e não há
@@ -209,9 +262,9 @@ export function Icon({name, size = "md", color, icons, label, weight}: IconProps
   // Lido como mapa de texto: a chave `-fill` não é um `IconName`, e o tipo do registro já a aceita.
   const registro = (icons ?? doContexto) as Readonly<Record<string, AureaIconComponent | undefined>> | null;
   // O desenho passado direto (R-11) não consulta o registro.
-  const Glifo = typeof name === "function"
-    ? name
-    : (weight === "fill" || weight === "bold" ? registro?.[`${name}-${weight}`] : undefined) ?? registro?.[name];
+  const glifoDe = (n: string) => (weight === "fill" || weight === "bold" ? registro?.[`${n}-${weight}`] : undefined) ?? registro?.[n];
+  const Glifo = typeof name === "function" ? name : glifoDe(name);
+  const {fase, estilos} = useTrocaDoGlifo(typeof name === "string" ? name : null);
 
   if (!Glifo) {
     if (__DEV__) {
@@ -227,7 +280,17 @@ export function Icon({name, size = "md", color, icons, label, weight}: IconProps
   }
 
   const lado = typeof size === "number" ? size : (t.size[ESCALA[size]] ?? t.size.iconMd);
-  const glifo = <Glifo size={lado} color={color ?? t.color.foreground} />;
+  const pinta = color ?? t.color.foreground;
+  const Velho = fase?.velho ? glifoDe(fase.velho) : undefined;
+  // Parado, o desenho de sempre; durante a troca, o novo por cima do lugar e o velho saindo, no mesmo quadrado.
+  const glifo = fase
+    ? (
+      <View style={{width: lado, height: lado}}>
+        {Velho ? <Animated.View key={`o${fase.n}`} style={estilos.sai}><Velho size={lado} color={pinta} /></Animated.View> : null}
+        <Animated.View key={`i${fase.n}`} style={estilos.entra}><Glifo size={lado} color={pinta} /></Animated.View>
+      </View>
+    )
+    : <Glifo size={lado} color={pinta} />;
 
   // Sem rótulo o ícone é decorativo e sai da árvore de acessibilidade — se ele repete um texto
   // que já está ao lado, anunciá-lo duas vezes é pior do que não anunciar.

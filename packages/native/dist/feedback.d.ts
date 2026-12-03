@@ -161,6 +161,11 @@ export interface EmptyStateProps {
     description?: React.ReactNode;
     action?: React.ReactNode;
     state?: AureaUniversalState;
+    /**
+     * A moldura redonda do ícone (o lote 137, o nome da web). Padrão: `true` — no celular ela sempre existiu (R-15). Com
+     * `false`, o ícone fica solto, como o padrão da web.
+     */
+    framed?: boolean;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
@@ -172,7 +177,7 @@ export interface EmptyStateProps {
  * `heading-order` do axe pega. **No React Native não há hierarquia de títulos**: um `Text` é um
  * `Text`. A prop não teria efeito, e prop sem efeito é promessa falsa.
  */
-export declare function EmptyState({ icon, title, description, action, state, style, testID, }: EmptyStateProps): React.JSX.Element;
+export declare function EmptyState({ icon, title, description, action, state, framed, style, testID, }: EmptyStateProps): React.JSX.Element;
 export type AureaDataStateValue = "loading" | "error" | "empty" | AureaUniversalState;
 export interface DataStateProps extends Omit<ViewProps, "children"> {
     state?: AureaDataStateValue;

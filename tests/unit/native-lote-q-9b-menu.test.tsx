@@ -273,7 +273,8 @@ describe("a seta (`arrow`)", () => {
 });
 
 describe("a entrada e o \"menos movimento\"", () => {
-  it("entra como a da referência: opacidade, 0,97 → 1 e 8 vindo do gatilho, no `durationBase`", async () => {
+  // ~~no `durationBase`~~ → com a mola firme (o lote 137, o 1.0-G: a janelinha assenta com a mola; a saída continua no rápido).
+  it("entra como a da referência: opacidade, 0,97 → 1 e 8 vindo do gatilho, com a mola firme", async () => {
     montar(umPopover());
     await abrir();
     const e = estiloDoPainel();
@@ -281,7 +282,8 @@ describe("a entrada e o \"menos movimento\"", () => {
     expect(desloca.translateY.__interpolado).toEqual([-ESCURO.size.space2, 0]);
     expect(escala.scale.__interpolado).toEqual([0.97, 1]);
     const cfg = __configsDeAnimacao().at(-1)!;
-    expect([cfg.toValue, cfg.duration, cfg.useNativeDriver]).toEqual([1, ESCURO.size.durationBase, true]);
+    expect([cfg.toValue, cfg.__mola, cfg.stiffness, cfg.damping, cfg.useNativeDriver])
+      .toEqual([1, true, ESCURO.spring.springFirm.stiffness, ESCURO.spring.springFirm.damping, true]);
   });
 
   it("com \"menos movimento\" o painel aparece no lugar: nenhuma animação, opacidade cheia", async () => {

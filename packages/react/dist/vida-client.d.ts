@@ -106,3 +106,33 @@ export declare function useAlturaComMola(ref: React.RefObject<HTMLElement | null
 export declare function entrarDeLado(el: HTMLElement | null | undefined, sx: number, sy: number): void;
 /** O QUE SAI DO BORRÃO (a migalha nova da trilha): do lado `sx` até o lugar, saindo do desfoque, com a mola suave. */
 export declare function entrarDoBorrao(el: Element | null | undefined, sx: number): void;
+/**
+ * O MENU COM VIDA (`DropdownMenu`, `ContextMenu`, `Menubar`, o submenu). Escreve a posição de cada item (`--menu-i`, para a
+ * cascata do CSS) e, quando pode animar, põe UM fundo só (`.menu-highlight`) que anda de item em item com a mola firme,
+ * seguindo o item em destaque que o motor marca (`data-highlighted`); pelo teclado, e na primeira vez, ele pula. Sem poder
+ * animar, nada é criado e o item pinta o próprio fundo, como sempre.
+ */
+export declare function useDestaqueQueDesliza(ref: React.RefObject<HTMLElement | null>): void;
+/** SOBE DO BORRÃO: o texto novo chega de `--space-2` abaixo, saindo do desfoque, com a mola suave. */
+export declare function subirDoBorrao(el: Element | null | undefined): void;
+/**
+ * Quando `chave` (um texto) muda, o elemento sobe do borrão. Só com texto: um título que é JSX muda de identidade a cada
+ * desenho, e isso não é troca. Na primeira vez, nada se move.
+ */
+export declare function useSobeQuandoMuda(ref: React.RefObject<Element | null>, chave: unknown): void;
+/**
+ * O ÍCONE QUE SE TRANSFORMA. Quando o símbolo (`id`) muda, devolve o que estava (`de`) por um instante, para o `<svg>`
+ * desenhar as duas formas juntas: a velha sai (`.icon-out`) e a nova entra (`.icon-in`), pelo CSS. No fim (`fim`, no
+ * `animationend` da nova), volta a um desenho só. O ícone dentro de um `Button` comum fica de fora: lá quem anima a troca
+ * é o botão (`useIconesQueTrocam`); no `IconButton` (`.btn-icon`), é o ícone.
+ */
+export declare function useTrocaDoIcone(id: string | null, nome: string | null): {
+    ref: React.RefObject<SVGSVGElement | null>;
+    troca: {
+        de: string;
+        n: number;
+    } | null;
+    fim: () => void;
+};
+/** O SINO BALANÇA (a `NotificationCenter` que abre): pendurado no alto, vai e volta e para, com a mola suave. */
+export declare function balancarSino(el: Element | null | undefined): void;

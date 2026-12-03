@@ -25,7 +25,7 @@ import { aroDoEstilo, brilhoDoBotao, canto, comOpacidade, criarFolha, fioDoAcaba
 import { AnelQueGira } from "./giro.js";
 import { driverNativo, useReduceMotion } from "./movimento.js";
 import { TextoQueTroca, useLarguraQueAcompanha, useSegurar } from "./vida.js";
-import { Icon } from "./icon.js";
+import { GlifoParado, Icon } from "./icon.js";
 import { Text } from "./text.js";
 import { AvisosContext, useAltoContraste, useAureaStrings, useAureaTheme, useAureaTokens, useSobreAMarca } from "./theme.js";
 const MEDIDA = {
@@ -392,7 +392,7 @@ function BotaoDeIcone({ name, label, appearance = "ghost", tone = "neutral", siz
         ], ...rest, children: _jsx(View, { style: [s.caixa, caixa, acabamento], ...marcaDoAcabamento, children: _jsx(Animated.View, { style: giroDoIcone ? { opacity: giro, transform: [
                         { rotate: giro.interpolate({ inputRange: [0, 1], outputRange: ["-90deg", "0deg"] }) },
                         { scale: giro.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }
-                    ] } : null, children: _jsx(Icon, { name: name, size: ICONE[size], icons: icons, weight: pesoDoIcone, color: corDaLetraDoIcone }) }) }) }));
+                    ] } : null, children: _jsx(GlifoParado.Provider, { value: !!giroDoIcone, children: _jsx(Icon, { name: name, size: ICONE[size], icons: icons, weight: pesoDoIcone, color: corDaLetraDoIcone }) }) }) }) }));
 }
 export function ThemeToggle(props) {
     const { theme, toggleTheme } = useAureaTheme();

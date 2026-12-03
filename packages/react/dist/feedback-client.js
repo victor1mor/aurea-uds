@@ -11,7 +11,7 @@ import { Icon } from "./system.js";
 import { Button, IconButton, CloseButton } from "./actions.js";
 // NotificationCenter aceita `side`: o tipo é do módulo que define overlay, não uma cópia.
 import { Dialog } from "./overlays.js";
-import { abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha } from "./vida-client.js";
+import { abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha, useAlturaComMola, useSobeQuandoMuda, balancarSino, NumeroQueRola } from "./vida-client.js";
 // `oracle` saiu daqui (achado M9, 26/07/2026): estava no tipo e no CSS, e NÃO estava na
 // ficha — ou seja, era superfície pública que o contrato não declarava. E é vocabulário do
 // app de origem (papel de agente), não do sistema, como as classes de domínio que o achado
@@ -197,7 +197,19 @@ function CorpoDoDataState({ state, message, skeleton, emptyTitle, emptyIcon, act
 }
 // `framed` (o site B, aprovado pela bancada em 01/11/2026): o ícone dentro da moldura redonda, a mesma do nativo (R-15).
 // Variação: sem ele, o ícone continua solto, como sempre.
-export function EmptyState({ icon = "file", title, titleAs: TitleTag = "h3", description, action, state, framed }) { const s = useAureaStrings(); const desc = description ?? (state ? proprio(s.universalState, state) : null); const glifo = _jsx(Icon, { name: icon, size: "xl" }); return _jsxs("div", { className: "empty-state", "data-state": state, children: [framed ? _jsx("span", { className: "empty-state-frame", children: glifo }) : glifo, _jsx(TitleTag, { className: "empty-title", children: title }), desc && _jsx("p", { className: "muted", children: desc }), action] }); }
+// O lote 137 (o 1.0-G): quando o estado troca (o título ou o texto mudam), eles sobem do borrão no lugar e a altura da caixa
+// acompanha com a mola suave, em vez de pular; o ícone novo se transforma (o `Icon`). Parado, a marcação é a de antes.
+export function EmptyState({ icon = "file", title, titleAs: TitleTag = "h3", description, action, state, framed }) {
+    const s = useAureaStrings();
+    const desc = description ?? (state ? proprio(s.universalState, state) : null);
+    const caixa = React.useRef(null), tit = React.useRef(null), txt = React.useRef(null);
+    const chave = typeof title === "string" || typeof title === "number" ? `${title}|${typeof desc === "string" ? desc : ""}` : null;
+    useAlturaComMola(caixa, chave, chave !== null);
+    useSobeQuandoMuda(tit, title);
+    useSobeQuandoMuda(txt, desc);
+    const glifo = _jsx(Icon, { name: icon, size: "xl" });
+    return _jsxs("div", { ref: caixa, className: "empty-state", "data-state": state, children: [framed ? _jsx("span", { className: "empty-state-frame", children: glifo }) : glifo, _jsx(TitleTag, { ref: tit, className: "empty-title", children: title }), desc && _jsx("p", { ref: txt, className: "muted", children: desc }), action] });
+}
 function groupNotifications(items) {
     const out = [];
     for (const it of items) {
@@ -209,6 +221,13 @@ function groupNotifications(items) {
     }
     return out;
 }
+// A linha que chega com o painel aberto abre a altura com a mola suave (o lote 137); as que já estavam, não.
+function LinhaDoAviso({ nova, children }) {
+    const ref = React.useRef(null);
+    React.useLayoutEffect(() => { if (nova)
+        return abrirAltura(ref.current); }, []);
+    return _jsx("li", { ref: ref, children: children });
+}
 export function NotificationCenter({ items, onItemClick, onMarkAllRead, label, icon = "bell", side = "bottom" }) {
     const s = useAureaStrings();
     const portal = usePortalContainer();
@@ -218,6 +237,8 @@ export function NotificationCenter({ items, onItemClick, onMarkAllRead, label, i
     const baseId = React.useId();
     const seen = React.useRef(undefined);
     const [announce, setAnnounce] = React.useState("");
+    // O lote 137 (o 1.0-G): ao abrir, o sino balança, pendurado no alto; a contagem rola quando muda.
+    const gatilho = React.useRef(null);
     React.useEffect(() => {
         const ids = new Set(items.map(i => i.id));
         if (seen.current === undefined) {
@@ -238,10 +259,11 @@ export function NotificationCenter({ items, onItemClick, onMarkAllRead, label, i
             ? _jsx("button", { type: "button", className: "notification-item", "data-read": it.read || undefined, onClick: () => { it.onPress?.(); it.onClick?.(); onItemClick?.(it); }, children: body })
             : _jsx("div", { className: "notification-item", "data-read": it.read || undefined, children: body });
     };
-    return _jsxs(BasePopover.Root, { children: [_jsxs("span", { className: "notification-trigger", children: [_jsx(BasePopover.Trigger, { render: _jsx(IconButton, { variant: "ghost", icon: icon, label: unread ? `${title} (${unread})` : title }) }), unread > 0 && _jsx("span", { className: "notification-count", "aria-hidden": "true", children: unread > 99 ? "99+" : unread })] }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: side, sideOffset: 8, children: _jsxs(BasePopover.Popup, { className: "popover notification-panel", "aria-label": title, children: [_jsxs("div", { className: "notification-head", children: [_jsx(BasePopover.Title, { render: _jsx("strong", {}), children: title }), unread > 0 && onMarkAllRead && _jsx(Button, { variant: "ghost", size: "sm", onClick: onMarkAllRead, children: s.notificationMarkAll })] }), items.length
+    return _jsxs(BasePopover.Root, { onOpenChange: (o) => { if (o)
+            balancarSino(gatilho.current?.querySelector(".icon")); }, children: [_jsxs("span", { ref: gatilho, className: "notification-trigger", children: [_jsx(BasePopover.Trigger, { render: _jsx(IconButton, { variant: "ghost", icon: icon, label: unread ? `${title} (${unread})` : title }) }), unread > 0 && _jsx("span", { className: "notification-count", "aria-hidden": "true", children: _jsx(NumeroQueRola, { children: unread > 99 ? "99+" : String(unread) }) })] }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: side, sideOffset: 8, children: _jsxs(BasePopover.Popup, { className: "popover notification-panel", "aria-label": title, children: [_jsxs("div", { className: "notification-head", children: [_jsx(BasePopover.Title, { render: _jsx("strong", {}), children: title }), unread > 0 && onMarkAllRead && _jsx(Button, { variant: "ghost", size: "sm", onClick: onMarkAllRead, children: s.notificationMarkAll })] }), items.length
                                 ? _jsx("div", { className: "notification-list", children: groups.map((g, gi) => {
                                         const gid = baseId + gi;
-                                        return _jsxs(React.Fragment, { children: [g.label && _jsx("p", { className: "notification-group-label", id: gid, children: g.label }), _jsx("ul", { className: "notification-sublist", "aria-labelledby": g.label ? gid : undefined, children: g.items.map(it => _jsx("li", { children: renderRow(it) }, it.id)) })] }, gi);
+                                        return _jsxs(React.Fragment, { children: [g.label && _jsx("p", { className: "notification-group-label", id: gid, children: g.label }), _jsx("ul", { className: "notification-sublist", "aria-labelledby": g.label ? gid : undefined, children: g.items.map(it => _jsx(LinhaDoAviso, { nova: !!seen.current && !seen.current.has(it.id), children: renderRow(it) }, it.id)) })] }, gi);
                                     }) })
                                 : _jsx("p", { className: "notification-empty", children: s.notificationEmpty })] }) }) }), _jsx("span", { className: "sr-only", role: "status", "aria-live": "polite", children: announce })] });
 }
