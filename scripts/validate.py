@@ -2652,6 +2652,10 @@ NAO_E_ESTADO = {
     # sempre), e `data-glide` diz que o destaque que desliza está ligado (só com mouse e sem menos movimento). MODO, não estado.
     "menu-vida": "é a MARCA do painel dos menus com a entrada em cascata (o lote 137), posta pela peça, não estado",
     "glide": "é o MODO do menu com o destaque que desliza ligado (o lote 137), posto pelo efeito, não estado",
+    # O lote 138b: a barra do `KPI` do NATIVO no navegador leva a marca `data-aurea-kpi-bar` (o `dataSet` do React Native,
+    # que o aparelho ignora), só para o alto contraste do Windows achá-la no CSS. O valor diz qual é a escolhida, mas o
+    # estado é o do botão de opção (`aria-checked`), e a ficha do `KPI` já o diz. MARCA, não estado.
+    "aurea-kpi-bar": "é a MARCA da barra do KPI do nativo no navegador (o lote 138b, para o alto contraste), não estado",
 }
 _css_sem_comentario = re.sub(r"/\*.*?\*/", "", core_src, flags=re.S)
 _pintados = {m for m in re.findall(r"\[data-([a-z-]+)", _css_sem_comentario)}

@@ -25,7 +25,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 import * as React from "react";
 import { Animated, Easing, Pressable, View } from "react-native";
 import { IconButton, folgaDoToque } from "./actions.js";
-import { canto, acentoDoTom, comOpacidade, criarFolha, estadoAcessivel, fioDoAcabamento, fundoDoTom, misturaOpaca, preenchimento, preenchimentoDoTom } from "./estilos.js";
+import { canto, cantosDeCima, acentoDoTom, comOpacidade, criarFolha, estadoAcessivel, fioDoAcabamento, fundoDoTom, misturaOpaca, preenchimento, preenchimentoDoTom } from "./estilos.js";
 import { Card } from "./layout.js";
 import { gravidadeDoEstado } from "./strings.js";
 import { Icon } from "./icon.js";
@@ -99,8 +99,8 @@ const folha = criarFolha((t) => ({
     leitura: { position: "absolute", top: 0, left: 0 },
     barras: { flexDirection: "row", alignItems: "flex-end", gap: t.size.space2 },
     barra: { flex: 1, height: "100%", justifyContent: "flex-end", alignItems: "center", ...canto(t.size.radiusXs) },
-    barraCheia: { width: "100%", maxWidth: t.size.space8, borderTopLeftRadius: t.size.radiusFull, borderTopRightRadius: t.size.radiusFull,
-        borderBottomLeftRadius: t.size.radiusXs, borderBottomRightRadius: t.size.radiusXs },
+    // os cantos de baixo no `radiusXs` e os de cima redondos (o par de `.kpi-bar-fill`), pelo `canto()` e pelo `cantosDeCima()`
+    barraCheia: { width: "100%", maxWidth: t.size.space8, ...canto(t.size.radiusXs), ...cantosDeCima(t.size.radiusFull) },
     barrasNomes: { flexDirection: "row", gap: t.size.space2 },
     barraNome: { flex: 1, alignItems: "center" },
 }));
