@@ -3,12 +3,11 @@
 import {createElement as h, useState} from "react";
 import {Field, Icon, PasswordField, Switch, criarRegistroDeIcones} from "../../../../packages/native/dist/index.js";
 import Olho from "../../../../packages/native/icons/eye.js";
-import OlhoRiscado from "../../../../packages/native/icons/eye-slash.js";
 import {cada} from "../_eixos.mjs";
 
 const coluna = {display: "grid", gap: "var(--space-4)", width: "min(24rem, 100%)"};
-// Os dois glifos do botão de mostrar, num registro só deste campo — o caminho do exemplo "Visible at first".
-const OLHOS = criarRegistroDeIcones({eye: Olho, "eye-slash": OlhoRiscado});
+// O glifo do botão de mostrar, num registro só deste campo — o caminho do exemplo "Visible at first".
+const OLHOS = criarRegistroDeIcones({eye: Olho});
 
 // O controlado de fora (o lote 119, 27/11/2026): uma chave mostra as duas senhas juntas, e o olho de cada uma ainda avisa.
 function SenhasJuntas() {
@@ -43,12 +42,12 @@ export default {
     defaultVisible: "Starts with the password showing, uncontrolled; from there the field keeps the state.",
     visible: "Controlled: the password showing (true) or hidden. When present it rules, and the eye only calls onVisibleChange. The same name as on the web.",
     onVisibleChange: "Called with the new value when the person taps the eye — in both modes.",
-    icons: "A registry for the eye's two glyphs, eye and eye-slash, when the provider's lacks them. Without them the show/hide button is invisible.",
+    icons: "A registry for the eye glyph (eye) when the provider's lacks it. Without it the show/hide button is invisible. The slash over the eye is drawn by Aurea.",
   },
   examples: [
     {
       title: "Usage",
-      description: "The eye shows and hides the password, and its name says what it will do — \"Show password\", \"Hide password\".",
+      description: "The eye shows and hides the password, and its name says what it will do — \"Show password\", \"Hide password\". When the password shows, a slash draws itself over the eye; hiding erases it, faster. With reduced motion it switches at once.",
       code: `const [password, setPassword] = useState("");
 
 <Field label="Password">
@@ -74,11 +73,10 @@ export default {
     },
     {
       title: "Visible at first",
-      description: "defaultVisible starts with the password showing; from there the field keeps the state. The eye needs eye and eye-slash: here they come through icons, for the provider's registry that lacks them.",
+      description: "defaultVisible starts with the password showing; from there the field keeps the state. The eye needs the eye glyph: here it comes through icons, for the provider's registry that lacks it.",
       code: `import Eye from "@aurea-uds/native/icons/eye";
-import EyeSlash from "@aurea-uds/native/icons/eye-slash";
 
-const EYES = criarRegistroDeIcones({eye: Eye, "eye-slash": EyeSlash});
+const EYES = criarRegistroDeIcones({eye: Eye});
 
 <Field label="Wi-Fi password">
   <PasswordField defaultVisible icons={EYES} defaultValue="orange-river-42" />

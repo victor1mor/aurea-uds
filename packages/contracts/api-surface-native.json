@@ -7,7 +7,7 @@
     "componentes": 94,
     "hooks": 26,
     "aliasesLiterais": 72,
-    "propsDistintas": 229
+    "propsDistintas": 230
   },
   "aliases": {
     "AureaButtonAppearance": {
@@ -7960,6 +7960,12 @@
               "name": "render",
               "optional": false,
               "type": "(texto: string) => React.ReactElement",
+              "values": null
+            },
+            {
+              "name": "aoTerminar",
+              "optional": true,
+              "type": "() => void",
               "values": null
             }
           ]

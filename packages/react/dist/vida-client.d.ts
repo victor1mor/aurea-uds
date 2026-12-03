@@ -49,10 +49,13 @@ export declare function TextoQueTroca({ children }: {
  * entre um e outro); as colunas que nascem abrem a largura, e as que somem a fecham. O leitor de tela ouve o texto, nunca
  * os rolos.
  */
-export declare function NumeroQueRola({ children, className, as: Tag }: {
+export declare function NumeroQueRola({ children, className, as: Tag, aoTerminar }: {
     children: string;
     className?: string;
     as?: "span" | "strong";
+    /** O lote 135: chamado quando o número para (no fim do rolo, ou logo, quando a troca não rola) — o `NumberField` tira a
+     *  camada que rola de cima do campo. */
+    aoTerminar?: () => void;
 }): React.JSX.Element;
 /**
  * OS ÍCONES QUE TROCAM (o botão que se transforma). Quando `chave` muda, o ícone que ENTRA cresce de 0,5 e aparece; o

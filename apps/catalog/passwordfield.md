@@ -42,11 +42,23 @@ const [visible, setVisible] = useState(false);
 <Checkbox label="Show both passwords" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
 ```
 
+### A glyph in front, tidy on leaving
+
+leading puts a drawing before the field, inside the same box, as on native. formatOnBlur rewrites the text when the focus leaves — here it trims the spaces a paste brings along. When the password shows, a slash draws itself over the eye; hiding erases it, faster.
+
+```tsx
+<Field label="Password">
+  <PasswordField leading={<Icon name="lock" />} formatOnBlur={(text) => text.trim()} />
+</Field>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `size` | `Responsive<FieldSize>` | md | The system's size step. It also picks the size of the show/hide button, so the two never disagree. |
 | `defaultVisible` | `boolean` | false | Starts with the password showing. Uncontrolled — the component owns the state from there, because the toggle is a gesture, not application state. |
-| `visible` | `boolean` | — | Controlled: the password showing (true) or hidden. When present it rules, and the eye only calls onVisibleChange — one "show both" control can open a password and its confirmation together. The same name on native. |
+| `visible` | `boolean` | — | Controlled: the password showing (true) or hidden. When present it rules, and the eye only calls onVisibleChange — one "show both" control can open a password and its confirmation together. The same name on native. The eye stays the same glyph: when the password shows, a slash draws itself over it with a spring, and hiding erases it, faster. With reduced motion it switches at once. |
 | `onVisibleChange` | `(visible: boolean) => void` | — | Called with the new value when the person presses the eye — in both modes. |
+| `leading` | `ReactNode` | — | A drawing in front of the field, inside the same box — the lock, almost always. The same name as on native. |
+| `formatOnBlur` | `(value: string) => string` | — | Rewrites the text when the focus leaves — trimming the spaces a paste brings, for example. Rarely right for a password itself. The same name as on native. |

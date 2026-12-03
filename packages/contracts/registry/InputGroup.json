@@ -10,7 +10,14 @@
     "native": "stable"
   },
   "variants": [],
-  "sizes": [],
+  "sizes": [
+    "lg",
+    "md",
+    "sm"
+  ],
+  "responsive": {
+    "size": "visual"
+  },
   "states": [
     "default",
     "hover",
@@ -75,6 +82,18 @@
       "type": "string",
       "default": "—",
       "description": "Goes to the field in the middle (not to the box), added to the one it already has. Inside a Field it arrives on its own, pointing at the hint and the error message. Web only."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "Disables the field in the middle and the buttons in the addons (an element that is a <button> or has onClick, onPress or href), as on native. What a field or a button says itself wins."
+    },
+    {
+      "name": "size",
+      "type": "Responsive<FieldSize>",
+      "default": "—",
+      "description": "The size step of the field in the middle — the group's height follows it —, as on native. The field's own size wins."
     }
   ]
 }

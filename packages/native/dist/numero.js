@@ -46,12 +46,14 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // locale), nunca um `R$` inventado à mão: uma moeda formatada errado é pior que uma não
 // formatada, porque parece certa.
 import * as React from "react";
-import { Platform, TextInput, View } from "react-native";
+import { Platform, Text as TextoRN, TextInput, View } from "react-native";
 import { IconButton } from "./actions.js";
 import { canto, criarFolha, estadoAcessivel, fundoDeCampo, bordaDeFoco, semAnelDaWeb, contornoDeErro } from "./estilos.js";
 import { useNaSuperficie } from "./superficie.js";
 import { useMaisContraste } from "./contraste.js";
 import { useCampo } from "./inputs.js";
+import { useReduceMotion } from "./movimento.js";
+import { NumeroQueRola } from "./vida.js";
 import { useAureaStrings, useAureaTokens, usePeleSobreAMarca } from "./theme.js";
 // 0.32.0: o campo comum na altura de TOQUE, como o `Input` (40 · 48 · 56; era 32 · 36 · 40). O
 // `display` (peça nossa, sem medida na referência) sobe para o degrau acima do `lg` que o `Button xl`
@@ -336,13 +338,38 @@ export function NumberField({ value, defaultValue, onValueChange, min, max, step
         // é do blur, e só.
         emitir(lido);
     }, [locale, emitir]);
+    // OS ALGARISMOS ROLAM (o lote 135): quando os botões mudam o número com o campo SEM foco, uma camada por cima do campo
+    // desenha o rolo (o `NumeroQueRola`), com a mesma letra, e o texto do campo fica transparente só durante o rolo. Digitar
+    // nunca rola. O leitor de tela ouve o campo, que não muda. Com "menos movimento", nada rola.
+    const reduzir = useReduceMotion();
+    const [rolo, setRolo] = React.useState(null);
+    const pedido = React.useRef(null);
+    const caixaDoCampo = React.useRef(null);
     const empurrar = React.useCallback((direcao) => {
         // Se o campo está sendo editado, o que vale é o que está escrito — empurrar por cima do valor
         // antigo descartaria a digitação em silêncio.
         const base = emEdicao != null ? (lerNumero(emEdicao, locale) ?? 0) : (numero ?? 0);
+        if (emEdicao == null && reduzir === false && caixaDoCampo.current)
+            pedido.current = rolo ?? mostrar;
         setEmEdicao(null);
         emitir(prender(base + direcao * step, min, max));
-    }, [emEdicao, numero, locale, emitir, step, min, max]);
+    }, [emEdicao, numero, locale, emitir, step, min, max, reduzir, rolo, mostrar]);
+    React.useLayoutEffect(() => {
+        const de = pedido.current;
+        pedido.current = null;
+        if (de == null)
+            return;
+        if (rolo != null) {
+            if (mostrar !== rolo)
+                setRolo(mostrar);
+            return;
+        }
+        if (!de || !mostrar || de === mostrar)
+            return;
+        // o rolo nasce com o texto de antes e, no quadro seguinte, recebe o novo: é a troca que ele anima
+        setRolo(de);
+        requestAnimationFrame(() => setRolo((r) => (r == null ? r : mostrar)));
+    }, [mostrar]);
     const tecladoPadrao = min != null && min < 0
         ? (Platform.OS === "ios" ? "numbers-and-punctuation" : "numeric")
         : "decimal-pad";
@@ -368,7 +395,7 @@ export function NumberField({ value, defaultValue, onValueChange, min, max, step
     // (`aurea.css:685`), com os dois botões FORA dela. O estado que faltava é o dela; a geometria
     // continua sendo a nossa.
     const [focado, setFocado] = React.useState(false);
-    return (_jsxs(View, { testID: testID, style: [s.grupo, fullWidth && s.grupoLargo, inativo && s.desabilitado, style], children: [mostrarBotoes && (_jsx(IconButton, { name: icons.decrement, label: strings.decrement, appearance: "ghost", size: tamDoBotao, disabled: inativo || noLimite(-1), onPress: () => empurrar(-1), testID: testID ? `${testID}-menos` : undefined })), _jsx(TextInput, { testID: testID ? `${testID}-campo` : undefined, value: mostrar, onChangeText: digitar, onFocus: () => { setFocado(true); setEmEdicao(paraEdicao(numero, locale)); }, onBlur: () => { setFocado(false); confirmar(); }, editable: !inativo && !readOnly, placeholder: placeholder, placeholderTextColor: peleDaMarca?.color ?? t.color.subtleForeground, keyboardType: keyboardType ?? tecladoPadrao, 
+    return (_jsxs(View, { testID: testID, style: [s.grupo, fullWidth && s.grupoLargo, inativo && s.desabilitado, style], children: [mostrarBotoes && (_jsx(IconButton, { name: icons.decrement, label: strings.decrement, appearance: "ghost", size: tamDoBotao, disabled: inativo || noLimite(-1), onPress: () => empurrar(-1), testID: testID ? `${testID}-menos` : undefined })), _jsx(TextInput, { testID: testID ? `${testID}-campo` : undefined, value: mostrar, onChangeText: digitar, onFocus: () => { setRolo(null); setFocado(true); setEmEdicao(paraEdicao(numero, locale)); }, onLayout: (e) => { caixaDoCampo.current = e.nativeEvent.layout; }, onBlur: () => { setFocado(false); confirmar(); }, editable: !inativo && !readOnly, placeholder: placeholder, placeholderTextColor: peleDaMarca?.color ?? t.color.subtleForeground, keyboardType: keyboardType ?? tecladoPadrao, 
                 // O nome vem do `Field`, como em todo controle deste pacote — e `label` cobre quem usa o
                 // campo solto. Sem um dos dois, é um nó anônimo para o leitor de tela.
                 accessibilityLabel: label ?? campo?.label, accessibilityHint: campo?.hint, ...estadoAcessivel({ disabled: !!inativo }), "aria-invalid": campo?.invalido, style: [
@@ -391,5 +418,12 @@ export function NumberField({ value, defaultValue, onValueChange, min, max, step
                     peleDaMarca && focado && { borderWidth: t.size.borderWidth * 2 },
                     // No navegador o foco é a borda: o anel da web sairia por fora, com duas linhas (0.55.0).
                     semAnelDaWeb(),
-                ] }), mostrarBotoes && (_jsx(IconButton, { name: icons.increment, label: strings.increment, appearance: "ghost", size: tamDoBotao, disabled: inativo || noLimite(1), onPress: () => empurrar(1), testID: testID ? `${testID}-mais` : undefined }))] }));
+                    rolo != null && { color: "transparent" },
+                ] }), rolo != null && caixaDoCampo.current && (() => {
+                const c = caixaDoCampo.current;
+                const fonte = fonteDoTamanho(t, tam);
+                const linha = Math.round(fonte * t.size.leadingNormal);
+                return (_jsx(View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: { position: "absolute", left: c.x, top: c.y, width: c.width, height: c.height, alignItems: "center", justifyContent: "center" }, children: _jsx(NumeroQueRola, { linha: linha, aoTerminar: () => setRolo(null), render: (x) => _jsx(TextoRN, { style: { fontSize: fonte, lineHeight: linha, fontFamily: t.font.ui[tam === "display" ? 600 : 400],
+                                color: peleDaMarca?.color ?? t.color.foreground }, children: x }), children: rolo }) }));
+            })(), mostrarBotoes && (_jsx(IconButton, { name: icons.increment, label: strings.increment, appearance: "ghost", size: tamDoBotao, disabled: inativo || noLimite(1), onPress: () => empurrar(1), testID: testID ? `${testID}-mais` : undefined }))] }));
 }

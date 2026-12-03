@@ -45,7 +45,7 @@
 // locale), nunca um `R$` inventado à mão: uma moeda formatada errado é pior que uma não
 // formatada, porque parece certa.
 import * as React from "react";
-import {Platform, TextInput, View, type StyleProp, type ViewStyle} from "react-native";
+import {Platform, Text as TextoRN, TextInput, View, type LayoutRectangle, type StyleProp, type ViewStyle} from "react-native";
 import {IconButton} from "./actions.js";
 // Só o TIPO (some na compilação): a lista gerada do A-04, a mesma que o `Icon` confere.
 import type {AureaIcon} from "./icon.js";
@@ -53,6 +53,8 @@ import {canto, criarFolha, estadoAcessivel, fundoDeCampo, bordaDeFoco, semAnelDa
 import {useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {useCampo, type AureaFieldSize} from "./inputs.js";
+import {useReduceMotion} from "./movimento.js";
+import {NumeroQueRola} from "./vida.js";
 import {useAureaStrings, useAureaTokens, usePeleSobreAMarca} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
 
@@ -414,13 +416,31 @@ export function NumberField({
     emitir(lido);
   }, [locale, emitir]);
 
+  // OS ALGARISMOS ROLAM (o lote 135): quando os botões mudam o número com o campo SEM foco, uma camada por cima do campo
+  // desenha o rolo (o `NumeroQueRola`), com a mesma letra, e o texto do campo fica transparente só durante o rolo. Digitar
+  // nunca rola. O leitor de tela ouve o campo, que não muda. Com "menos movimento", nada rola.
+  const reduzir = useReduceMotion();
+  const [rolo, setRolo] = React.useState<string | null>(null);
+  const pedido = React.useRef<string | null>(null);
+  const caixaDoCampo = React.useRef<LayoutRectangle | null>(null);
+
   const empurrar = React.useCallback((direcao: 1 | -1) => {
     // Se o campo está sendo editado, o que vale é o que está escrito — empurrar por cima do valor
     // antigo descartaria a digitação em silêncio.
     const base = emEdicao != null ? (lerNumero(emEdicao, locale) ?? 0) : (numero ?? 0);
+    if (emEdicao == null && reduzir === false && caixaDoCampo.current) pedido.current = rolo ?? mostrar;
     setEmEdicao(null);
     emitir(prender(base + direcao * step, min, max));
-  }, [emEdicao, numero, locale, emitir, step, min, max]);
+  }, [emEdicao, numero, locale, emitir, step, min, max, reduzir, rolo, mostrar]);
+  React.useLayoutEffect(() => {
+    const de = pedido.current; pedido.current = null;
+    if (de == null) return;
+    if (rolo != null) { if (mostrar !== rolo) setRolo(mostrar); return; }
+    if (!de || !mostrar || de === mostrar) return;
+    // o rolo nasce com o texto de antes e, no quadro seguinte, recebe o novo: é a troca que ele anima
+    setRolo(de);
+    requestAnimationFrame(() => setRolo((r) => (r == null ? r : mostrar)));
+  }, [mostrar]);
 
   const tecladoPadrao: NumberFieldProps["keyboardType"] =
     min != null && min < 0
@@ -466,7 +486,8 @@ export function NumberField({
         testID={testID ? `${testID}-campo` : undefined}
         value={mostrar}
         onChangeText={digitar}
-        onFocus={() => { setFocado(true); setEmEdicao(paraEdicao(numero, locale)); }}
+        onFocus={() => { setRolo(null); setFocado(true); setEmEdicao(paraEdicao(numero, locale)); }}
+        onLayout={(e) => { caixaDoCampo.current = e.nativeEvent.layout; }}
         onBlur={() => { setFocado(false); confirmar(); }}
         editable={!inativo && !readOnly}
         placeholder={placeholder}
@@ -498,8 +519,22 @@ export function NumberField({
           peleDaMarca && focado && {borderWidth: t.size.borderWidth * 2},
           // No navegador o foco é a borda: o anel da web sairia por fora, com duas linhas (0.55.0).
           semAnelDaWeb(),
+          rolo != null && {color: "transparent"},
         ]}
       />
+      {rolo != null && caixaDoCampo.current && (() => {
+        const c = caixaDoCampo.current!;
+        const fonte = fonteDoTamanho(t, tam);
+        const linha = Math.round(fonte * t.size.leadingNormal);
+        return (
+          <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+                style={{position: "absolute", left: c.x, top: c.y, width: c.width, height: c.height, alignItems: "center", justifyContent: "center"}}>
+            <NumeroQueRola linha={linha} aoTerminar={() => setRolo(null)}
+              render={(x) => <TextoRN style={{fontSize: fonte, lineHeight: linha, fontFamily: t.font.ui[tam === "display" ? 600 : 400],
+                color: peleDaMarca?.color ?? t.color.foreground}}>{x}</TextoRN>}>{rolo}</NumeroQueRola>
+          </View>
+        );
+      })()}
       {mostrarBotoes && (
         <IconButton
           name={icons.increment} label={strings.increment} appearance="ghost" size={tamDoBotao}

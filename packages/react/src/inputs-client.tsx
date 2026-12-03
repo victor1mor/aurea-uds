@@ -14,8 +14,8 @@ import {Slider as BaseSlider} from "@base-ui/react/slider";
 import {RadioGroup as BaseRadioGroup} from "@base-ui/react/radio-group";
 import {Radio as BaseRadio} from "@base-ui/react/radio";
 import {useDirection} from "@base-ui/react/direction-provider";
-import {useSliderElastico} from "./vida-client.js";
-import {cx, useAureaStrings, usePortalContainer, useReorder, useDeslize, controlesRotulaveis, controlesQueRecebemOErro} from "./internal.js";
+import {useSliderElastico, abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha, NumeroQueRola} from "./vida-client.js";
+import {cx, useAureaStrings, useSpriteUrl, usePortalContainer, useReorder, useDeslize, controlesRotulaveis, controlesQueRecebemOErro} from "./internal.js";
 import {COLOR_CHANNELS, areaBackground, channelRange, colorName, corToHex, formatChannel, getChannel, hsbToRgb, parseColor, pureHue, setChannel, spaceOf, trackBackground, type ColorChannel, type ColorSpace, type Cor} from "./color.js";
 import {Popover as BasePopover} from "@base-ui/react/popover";
 // Os seis controles abaixo saíram deste arquivo no item O1 e moram no `markup.tsx`, sem a
@@ -232,6 +232,157 @@ function TrilhaDeCor({cor,onCor,channel,colorSpace,label,labelHidden,showValue=t
   </BaseSlider.Root>;
 }
 
+// ── OS CAMPOS DE TEXTO COM VIDA (o lote 135 — o 1.0-G, a onda 3, o grupo Campos) ───────────────────────────────────
+// As peças internas que o `Field`, o `NumberField`, o `OTPField` e o `PasswordField` usam. Tudo pela regra de movimento
+// (ADR-0096): tempo e curva só dos tokens; com menos movimento, nada se move; sai mais rápido do que entra; e em REPOUSO
+// o HTML é o de antes — a linha, o número e a casa só se partem em pedaços DURANTE a troca.
+
+/** A linha de ajuda ou de erro do `Field`. ABRE a altura com a mola suave quando aparece (depois de a pessoa mexer na
+ *  página — o erro que já veio no carregamento não "aparece"), FECHA com a firme quando some (o texto de antes fica
+ *  desenhado durante o fechar, escondido do leitor de tela, que já não o ouve), e, quando a frase MUDA, só as palavras
+ *  novas sobem do borrão. Em repouso: `<span class id>texto</span>`, como sempre. */
+function LinhaDoCampo({className,id,children}:{className:string;id?:string;children:ReactNode}){
+  const ref=React.useRef<HTMLSpanElement|null>(null);
+  const tem=children!=null&&children!==false&&children!=="";
+  const ultimo=React.useRef<ReactNode>(children);
+  const montada=React.useRef(false);
+  const [tinha,setTinha]=React.useState(tem);
+  const [saindo,setSaindo]=React.useState<ReactNode>(null);
+  const [troca,setTroca]=React.useState<{de:string;para:string}|null>(null);
+  // a troca de estado é lida NA RENDERIZAÇÃO (o estado derivado do React): o texto de antes precisa estar na tela no
+  // mesmo quadro em que o `error` sai das props
+  if(tem!==tinha){setTinha(tem);if(!tem&&typeof window!=="undefined")setSaindo(ultimo.current);else if(tem)setSaindo(null)}
+  const de=ultimo.current;
+  if(tem)ultimo.current=children;
+  React.useLayoutEffect(()=>{if(saindo!=null&&!tem)fecharAltura(ref.current,()=>setSaindo(null))},[saindo,tem]);
+  React.useLayoutEffect(()=>{
+    if(!montada.current){montada.current=true;return}
+    if(tem&&jaMexeu())return abrirAltura(ref.current);
+  },[tem]);
+  // a frase que muda: só as palavras novas (comparadas na mesma posição) sobem
+  React.useLayoutEffect(()=>{
+    if(!tem||typeof children!=="string"||typeof de!=="string"||de===children||!de)return;
+    if(podeAnimar(ref.current)&&jaMexeu())setTroca({de,para:children});
+  },[children]);
+  React.useLayoutEffect(()=>{
+    const el=ref.current;if(!troca||!el)return;
+    const tempo=tempoDaFolha(el,"slow","emphasized");
+    if(!tempo){setTroca(null);return}
+    const velhas=troca.de.split(" ");
+    let ordem=0;const animacoes:Animation[]=[];
+    el.querySelectorAll<HTMLElement>("[data-palavra]").forEach((p,i)=>{
+      if(velhas[i]===p.textContent)return;
+      animacoes.push(p.animate([{opacity:0,transform:"translateY(.4em)",filter:"blur(5px)"},{opacity:1,transform:"none",filter:"blur(0)"}],
+        {...tempo,delay:Math.min(ordem++,8)*30,fill:"backwards"}));
+    });
+    if(!animacoes.length){setTroca(null);return}
+    let vivo=true;
+    Promise.all(animacoes.map(a=>a.finished)).then(()=>{if(vivo)setTroca(null)},()=>{});
+    return ()=>{vivo=false;animacoes.forEach(a=>a.cancel())};
+  },[troca]);
+  if(!tem&&saindo==null)return null;
+  if(!tem)return <span ref={ref} className={className} aria-hidden="true">{saindo}</span>;
+  if(troca&&troca.para===children)return <span ref={ref} className={className} id={id}>
+    {troca.para.split(" ").map((p,i)=><React.Fragment key={i}>{i>0?" ":null}<span data-palavra="" className="text-swap-letter">{p}</span></React.Fragment>)}
+  </span>;
+  return <span ref={ref} className={className} id={id}>{children}</span>;
+}
+
+/** Os algarismos do `NumberField` ROLAM quando o número muda pelos botões, pelas setas, pela roda ou pelo arrasto — nunca
+ *  enquanto se digita. Uma camada por cima do campo desenha o rolo (o `NumeroQueRola`), com a mesma letra dele, e o texto
+ *  do campo fica transparente só durante o rolo; no fim a camada sai. O leitor de tela ouve o campo, que nunca muda. */
+const MOTIVOS_QUE_ROLAM=new Set(["increment-press","decrement-press","keyboard","wheel","scrub"]);
+function useNumeroQueRolaNoCampo(grupo:React.RefObject<HTMLDivElement|null>){
+  const [rolo,setRolo]=React.useState<{texto:string;caixa:React.CSSProperties}|null>(null);
+  const pedido=React.useRef<{de:string}|null>(null);
+  const [vez,setVez]=React.useState(0);
+  const entrada=()=>grupo.current?.querySelector<HTMLInputElement>(".number-field-input")??null;
+  const aoMudar=(motivo:string|undefined)=>{
+    const campo=entrada();
+    if(!motivo||!MOTIVOS_QUE_ROLAM.has(motivo)||!campo||!podeAnimar(grupo.current)){if(rolo)setRolo(null);return}
+    pedido.current={de:pedido.current?.de??campo.value};setVez(v=>v+1);
+  };
+  React.useLayoutEffect(()=>{
+    const campo=entrada(),p=pedido.current;pedido.current=null;
+    if(!campo||!p)return;
+    const para=campo.value;
+    if(rolo){if(para!==rolo.texto)setRolo({...rolo,texto:para});return}
+    if(p.de===para||!p.de||!para)return;
+    const cs=getComputedStyle(campo);
+    // a posição se mede PELA TELA, e não por `offsetLeft`/`offsetTop`: na hora da medida o grupo ainda não é a referência
+    // da camada (o `position:relative` só chega com o `data-rolling`), e o `offsetTop` vinha do pai de cima — a camada
+    // nascia fora da vista e o número sumia durante o rolo (o Victor achou na bancada, 02/12/2026)
+    const g=grupo.current!,rg=g.getBoundingClientRect(),rc=campo.getBoundingClientRect();
+    const caixa:React.CSSProperties={left:rc.left-rg.left-g.clientLeft,top:rc.top-rg.top-g.clientTop,inlineSize:rc.width,blockSize:rc.height,
+      font:cs.font,letterSpacing:cs.letterSpacing,color:cs.color};
+    setRolo({texto:p.de,caixa});
+    // o rolo nasce com o texto de antes e, no quadro seguinte, recebe o novo: é a troca que ele anima
+    requestAnimationFrame(()=>setRolo(r=>r&&{...r,texto:para}));
+  },[vez]);
+  const camada=rolo?<span className="number-field-roll" aria-hidden="true" style={rolo.caixa}>
+    <NumeroQueRola aoTerminar={()=>setRolo(null)}>{rolo.texto}</NumeroQueRola></span>:null;
+  return {aoMudar,rolando:!!rolo,camada,parar:()=>{if(rolo)setRolo(null)}};
+}
+
+/** A casa do `OTPField` que recebe uma letra: a letra SOBE do borrão (uma camada por cima da casa, com a mesma letra; o
+ *  texto da casa fica transparente só durante a subida). Colar enche várias casas: elas sobem em onda, da esquerda para a
+ *  direita. E quando o erro APARECE, a fila balança uma vez. Com `mask`, a casa mostra a bolinha do navegador, e a
+ *  camada não saberia desenhá-la igual: nada sobe, só o balanço. */
+function useCasasComVida(raiz:React.RefObject<HTMLDivElement|null>,valor:string,mask:boolean|undefined,invalido:boolean){
+  const antes=React.useRef(valor);
+  React.useLayoutEffect(()=>{
+    const de=antes.current;antes.current=valor;
+    const el=raiz.current;
+    if(mask||de===valor||!el||!podeAnimar(el)||!jaMexeu())return;
+    const tempo=tempoDaFolha(el,"slow","emphasized");if(!tempo)return;
+    const casas=[...el.querySelectorAll<HTMLInputElement>(".otp-slot")];
+    let ordem=0;
+    casas.forEach((casa,i)=>{
+      const letra=valor[i];
+      if(!letra||letra===de[i])return;
+      const f=document.createElement("span");f.className="otp-slot-rise";f.setAttribute("aria-hidden","true");f.textContent=letra;
+      const cs=getComputedStyle(casa);
+      // pela tela, como o rolo do `NumberField`: a fila só vira a referência depois que a camada entra
+      const rr=el.getBoundingClientRect(),rc=casa.getBoundingClientRect();
+      Object.assign(f.style,{left:`${rc.left-rr.left-el.clientLeft}px`,top:`${rc.top-rr.top-el.clientTop}px`,inlineSize:`${rc.width}px`,blockSize:`${rc.height}px`,font:cs.font,color:cs.color});
+      casa.setAttribute("data-rising","");el.append(f);
+      const a=f.animate([{opacity:0,transform:"translateY(.4em)",filter:"blur(5px)"},{opacity:1,transform:"none",filter:"blur(0)"}],
+        {...tempo,delay:Math.min(ordem++,8)*40,fill:"backwards"});
+      const fim=()=>{f.remove();casa.removeAttribute("data-rising")};
+      a.finished.then(fim,fim);
+    });
+  },[valor]);
+  const eraInvalido=React.useRef(invalido);
+  React.useLayoutEffect(()=>{
+    const era=eraInvalido.current;eraInvalido.current=invalido;
+    const el=raiz.current;
+    if(!invalido||era||!el||!podeAnimar(el)||!jaMexeu())return;
+    // um balanço só, de 6 que diminui, no tempo de quem abre; o fim é o lugar de sempre
+    const tempo=tempoDaFolha(el,"slow","standard");if(!tempo)return;
+    const a=el.animate([{transform:"none"},{transform:"translateX(-6px)"},{transform:"translateX(5px)"},{transform:"translateX(-3px)"},{transform:"translateX(2px)"},{transform:"none"}],tempo);
+    return ()=>a.cancel();
+  },[invalido]);
+}
+
+/** O olho do `PasswordField` (o lote 135): o MESMO olho nos dois estados, e um RISCO que se desenha por cima dele quando a
+ *  senha fica à vista — o olho por baixo se recorta junto com o risco (a mesma máscara anda com ele). Ao esconder, o risco
+ *  se apaga mais rápido. O desenho é um `AureaIcon` (o `Icon` aceita o desenho do app), com o olho do sprite por dentro; é
+ *  UM componente só (trocar de componente montaria outro desenho, e nada andaria): quem diz se o risco aparece é o
+ *  `data-password-visible` da ponta do campo, no CSS. */
+/** O glifo do sprite que o olho desenha (a ficha lista ele em `dependencies.icons`). */
+const OLHO:IconName="eye";
+const OLHO_COM_RISCO:AureaIcon=function OlhoComRisco(props:React.SVGAttributes<SVGSVGElement>){
+    const base=useSpriteUrl();const id=React.useId();
+    return <svg viewBox="0 0 24 24" {...props}>
+      <mask id={`${id}-m`} maskUnits="userSpaceOnUse" x="0" y="0" width="24" height="24">
+        <rect width="24" height="24" fill="#fff"/>
+        <line className="password-eye-slash" x1="4.5" y1="3.75" x2="19.5" y2="20.25" pathLength={1} stroke="#000" strokeWidth="4.5" strokeLinecap="round"/>
+      </mask>
+      <use href={`${base}#i-${OLHO}`} width="24" height="24" mask={`url(#${id}-m)`}/>
+      <line className="password-eye-slash" x1="4.5" y1="3.75" x2="19.5" y2="20.25" pathLength={1} stroke="currentColor" strokeWidth="1.5" strokeLinecap="round"/>
+    </svg>;
+};
+
 // FileInput mora em arquivo próprio (132 linhas — upload real, aborto, progresso) e é público
 // por aqui: a categoria dele é Inputs.
 export {FileInput, matchesAccept, type FileRejection, type UploadContext, type UploadFn} from "./file-input.js";
@@ -260,7 +411,12 @@ export interface FieldProps extends HTMLAttributes<HTMLDivElement>,RefAttributes
   description?:ReactNode;name?:string;orientation?:Responsive<FieldOrientation>;labelWidth?:FieldLabelWidth;
   /** 0.32.0, como o `isRequired` da referência: o asterisco vermelho depois do rótulo (escondido do
    *  leitor de tela) e o `required` no controle — é ele que anuncia "obrigatório". */
-  required?:boolean}
+  required?:boolean;
+  /** O lote 135 (a paridade com o nativo): o campo de dentro indisponível. Chega ao controle (e ao `InputGroup`, que o passa
+   *  ao campo e aos botões dele); o `disabled` que o controle já tem vence. */
+  disabled?:boolean;
+  /** O lote 135 (a paridade com o nativo): o degrau do campo de dentro (`sm`, `md`, `lg`). O `size` do controle vence. */
+  size?:Responsive<FieldSize>}
 // hint e error são DESCRIÇÃO (aria-describedby), nunca parte do NOME. Nome é o que o campo É;
 // hint e erro são sobre o VALOR.
 //
@@ -316,7 +472,7 @@ function elementoRotulavel(tipo:ReactElement["type"]):boolean{
     // os que moram fora do pacote principal e se registraram (o `DatePicker`, 0.32.0)
     ||(typeof tipo==="function"&&controlesRotulaveis.has(tipo));
 }
-export function Field({label,hint,description,error,children,className,id,name,orientation,labelWidth,style,required,...props}:FieldProps){
+export function Field({label,hint,description,error,children,className,id,name,orientation,labelWidth,style,required,disabled,size,...props}:FieldProps){
   const auto=React.useId();
   // Fragment não cria nó no DOM. Um Fragment com um só controle é só sintaxe; com vários,
   // Field precisa voltar para grupo em vez de pendurar `htmlFor` num id que nunca existirá.
@@ -353,6 +509,10 @@ export function Field({label,hint,description,error,children,className,id,name,o
   if(invalidoFinal!==undefined)injecao["aria-invalid"]=invalidoFinal;
   // o `required` do controle é o que anuncia; o do filho, se ele já disse, vence
   if(required&&unico?.props.required===undefined)injecao.required=true;
+  // o lote 135: o `disabled` e o `size` do campo, como no nativo (lá pelo contexto; aqui no controle único) — o do controle vence
+  const doCampo:Record<string,unknown>={};
+  if(disabled!==undefined&&unico?.props.disabled===undefined)doCampo.disabled=disabled;
+  if(size!==undefined&&unico?.props.size===undefined&&unico?.type!==Range)doCampo.size=size; // o `Range` não tem degrau
   const asterisco=required?<span className="label-required" aria-hidden="true">*</span>:null;
   // O `NumberField`, o `OTPField` e o `FileInput` têm o próprio rótulo, e o `InputGroup` é uma caixa — nenhum deles recebe o
   // `<label for>`. Até a 0.66.0 também não recebiam o ERRO (a 0.67.0 deu o `aria-invalid`); e até a 0.67.0 o campo onde se
@@ -369,7 +529,8 @@ export function Field({label,hint,description,error,children,className,id,name,o
   if(nomeLigado)ligacao["aria-labelledby"]=idRotulo;
   if(descritoFinal)ligacao["aria-describedby"]=descritoFinal;
   if(invalidoFinal!==undefined)ligacao["aria-invalid"]=invalidoFinal;
-  const controle=rotulavel?React.cloneElement(unico!,injecao):ligavel?React.cloneElement(unico!,ligacao):children;
+  // (só nos controles da Aurea que o `Field` já conhece: componente qualquer espalharia `size` no HTML)
+  const controle=rotulavel?React.cloneElement(unico!,{...doCampo,...injecao}):ligavel?React.cloneElement(unico!,{...doCampo,...ligacao}):children;
   // a descrição mora no nó FOCAL quando existe um; sem filho único, no grupo — que é o que sobra
   // para anunciar. Nos dois lugares seria anunciar duas vezes.
   // Com `name`, o filho passa a ser o CONTROLE do motor: é isso que faz o `aria-invalid` e o
@@ -386,8 +547,10 @@ export function Field({label,hint,description,error,children,className,id,name,o
       {hint&&<span className="hint" id={idHint}>{hint}</span>}
     </span>
     {controleFinal}
-    {description&&<span className="field-description" id={idDescricao}>{description}</span>}
-    {error&&<span className="field-error" id={idErro}>{error}</span>}
+    {/* o lote 135: as duas linhas ABREM e FECHAM a altura com mola, e a frase que muda troca só as palavras novas
+        (`LinhaDoCampo`, no topo do arquivo). Em repouso, o `<span>` de sempre. */}
+    <LinhaDoCampo className="field-description" id={idDescricao}>{description}</LinhaDoCampo>
+    <LinhaDoCampo className="field-error" id={idErro}>{error}</LinhaDoCampo>
     {/* O erro que veio DE FORA (servidor, action, schema) — o `Form` o entrega por `name`, e é
         este nó que o motor preenche. Sem `name` ele não existe, e o `Field` continua sendo o de
         antes byte a byte: a mudança é aditiva de propósito, porque a semântica deste componente
@@ -514,16 +677,23 @@ export function SearchField({icon="magnifying-glass",className,size,width,onChan
 // plataforma; a Aurea não escreve formatador de dinheiro, e nem deveria.
 // `name` entra junto porque é ele que faz o motor renderizar o input escondido com o valor CRU —
 // é a trava do item ("o valor mascarado continua no DOM") entregue pelo motor, e o teste a cobra.
-export function NumberField({value,defaultValue,onValueChange,min,max,step,disabled,readOnly,required,label,id,name,format,locale,className,scrubbable,scrubDirection,"aria-invalid":invalido,"aria-labelledby":rotuladoPor,"aria-describedby":descritoPor}:{value?:number|null;defaultValue?:number;onValueChange?:(v:number|null)=>void;min?:number;max?:number;step?:number;disabled?:boolean;readOnly?:boolean;required?:boolean;label?:string;id?:string;name?:string;format?:Intl.NumberFormatOptions;locale?:string;className?:string;scrubbable?:boolean;scrubDirection?:"horizontal"|"vertical";
+export function NumberField({value,defaultValue,onValueChange,min,max,step,disabled,readOnly,required,label,id,name,format,locale,className,scrubbable,scrubDirection,size,"aria-invalid":invalido,"aria-labelledby":rotuladoPor,"aria-describedby":descritoPor}:{value?:number|null;defaultValue?:number;onValueChange?:(v:number|null)=>void;min?:number;max?:number;step?:number;disabled?:boolean;readOnly?:boolean;required?:boolean;label?:string;id?:string;name?:string;format?:Intl.NumberFormatOptions;locale?:string;className?:string;scrubbable?:boolean;scrubDirection?:"horizontal"|"vertical";
   /** O inválido (0.67.0): o grupo fica vermelho como os outros campos e o leitor de tela ouve "inválido". Dentro de um
    *  `Field` com `error`, chega sozinho. Vai para o campo de texto do meio. */
   "aria-invalid"?:boolean|"true"|"false";
   /** A ligação ao rótulo e à frase de fora (0.68.0): dentro de um `Field`, chega sozinha. Vai para o campo de texto do meio. */
   "aria-labelledby"?:string;"aria-describedby"?:string;
+  /** O lote 135 (a paridade com o nativo): o degrau do campo — `sm`, `md` (o padrão) ou `lg`, a altura e a letra dos outros
+   *  campos. Dentro de um `Field` com `size`, chega sozinho. (O `display` do nativo, o número grande, não tem par na web.) */
+  size?:Responsive<FieldSize>;
 }){
 const s=useAureaStrings();
-return <BaseNumberField.Root id={id} name={name} value={value} defaultValue={defaultValue} onValueChange={soOValor(onValueChange)} min={min} max={max} step={step} format={format} locale={locale} disabled={disabled} readOnly={readOnly} required={required} className={cx("number-field",className)}>
-<BaseNumberField.Group className="number-field-group">
+// o lote 135: os algarismos rolam quando o número muda pelos botões, pelas setas, pela roda ou pelo arrasto
+const grupo=React.useRef<HTMLDivElement|null>(null);
+const rolo=useNumeroQueRolaNoCampo(grupo);
+return <BaseNumberField.Root id={id} name={name} value={value} defaultValue={defaultValue} onValueChange={(v:number|null,d:{reason?:string})=>{rolo.aoMudar(d?.reason);onValueChange?.(v)}} min={min} max={max} step={step} format={format} locale={locale} disabled={disabled} readOnly={readOnly} required={required} className={cx("number-field",className)}>
+{/* o degrau vai no GRUPO (o lote 135): a altura é dele, e as variáveis do degrau não passam de pai para filho */}
+<BaseNumberField.Group ref={grupo} className={cx("number-field-group",peleDoEixo("number-field",size))} data-rolling={rolo.rolando||undefined}>
 {/* ── REPORTADA no merge de 28/08/2026 ─────────────────────────────────────────────────────
     A alça de arrasto vivia na outra linhagem e sumiu quando este arquivo entrou inteiro da
     `main`. A perda foi SILENCIOSA — a conferência comparou NOMES de componente, e
@@ -546,6 +716,7 @@ return <BaseNumberField.Root id={id} name={name} value={value} defaultValue={def
 <BaseNumberField.Decrement className="number-field-button number-field-decrement" aria-label={s.decrement}><Icon name="minus"/></BaseNumberField.Decrement>
 <BaseNumberField.Input className="input number-field-input" aria-label={label} aria-labelledby={rotuladoPor} aria-describedby={descritoPor} aria-invalid={invalido}/>
 <BaseNumberField.Increment className="number-field-button number-field-increment" aria-label={s.increment}><Icon name="plus"/></BaseNumberField.Increment>
+{rolo.camada}
 </BaseNumberField.Group></BaseNumberField.Root>}
 
 // CHECKBOXGROUP (0.32.0) — o grupo de caixas da referência: o rótulo do grupo, a descrição, as caixas
@@ -1133,7 +1304,11 @@ const s=useAureaStrings();
 // o id de cada casa: a ligação soma o rótulo de fora ao "Digit n" da própria casa (o `aria-labelledby` lê o `aria-label`
 // de quem ele aponta, e o campo pode apontar para si mesmo)
 const idCasa=React.useId();
-return <BaseOTPField.Root id={id} length={length} value={value} defaultValue={defaultValue} onValueChange={soOValor(onValueChange)} mask={mask} disabled={disabled} required={required} role="group" aria-label={label} className={cx("otp-field",className)}>
+// o lote 135: a letra sobe do borrão na casa dela, colar entra em onda, e o erro que aparece balança a fila uma vez
+const raiz=React.useRef<HTMLDivElement|null>(null);
+const [atual,setAtual]=React.useState(value??defaultValue??"");
+useCasasComVida(raiz,value??atual,mask,invalido===true||invalido==="true");
+return <BaseOTPField.Root ref={raiz} id={id} length={length} value={value} defaultValue={defaultValue} onValueChange={(v:string)=>{setAtual(v);onValueChange?.(v)}} mask={mask} disabled={disabled} required={required} role="group" aria-label={label} className={cx("otp-field",className)}>
 {/* Duas coisas medidas no Base UI 1.6.0, e as duas custaram uma volta:
     1. O índice de cada campo é do MOTOR, pela ordem no DOM — `index` não é prop.
     2. `aria-label` passado direto no `Input` é DESCARTADO no PRIMEIRO campo (só nele), com ou
@@ -1535,11 +1710,15 @@ export function BlockEditor({blocks,onReorder,onRemove,label,className,...props}
 // um "mostrar as duas" que abre a senha e a confirmação juntas. O idioma da casa (o `Toggle`): com `visible`, ele manda, e o
 // olho só avisa; sem ele, o `defaultVisible` semeia como sempre. O mesmo nome e o mesmo jeito no nativo.
 export interface PasswordFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>,"size"|"type">,RefAttributes<HTMLInputElement>{size?:Responsive<FieldSize>;defaultVisible?:boolean;
+  /** O lote 135 (a paridade com o nativo): o que vai no começo do campo — um ícone de cadeado, por exemplo. */
+  leading?:ReactNode;
+  /** O lote 135 (a paridade com o nativo): o texto arrumado quando o foco sai, como no `Input`. */
+  formatOnBlur?:(value:string)=>string;
   /** Controlado: a senha à vista (`true`) ou escondida. Quando presente, manda, e o olho só chama `onVisibleChange`. */
   visible?:boolean;
   /** Chamado com o novo valor quando a pessoa toca no olho — nos dois modos. */
   onVisibleChange?:(visible:boolean)=>void}
-export function PasswordField({className,size,defaultVisible=false,visible,onVisibleChange,id,...props}:PasswordFieldProps){
+export function PasswordField({className,size,defaultVisible=false,visible,onVisibleChange,id,leading,disabled,...props}:PasswordFieldProps){
   const s=useAureaStrings();
   const [interno,setInterno]=React.useState(defaultVisible);
   const visivel=visible??interno;
@@ -1547,15 +1726,18 @@ export function PasswordField({className,size,defaultVisible=false,visible,onVis
   const auto=React.useId();
   const campoId=id??auto;
   return <InputGroup className={className}>
+    {leading!=null&&<InputGroupAddon>{leading}</InputGroupAddon>}
     {/* O DEGRAU SAI COMO CLASSE, e não pela prop `size` do `Input`. Hoje os dois dariam no
         mesmo — o `size` do `Input` é o degrau do sistema desde 28/08/2026 —, mas emitir a
         classe aqui deixa o caminho explícito e sobrevive a `Input` mudar de ideia. É a mesma
         classe que o core pinta (`peleDoEixo`). */}
-    <Input id={campoId} type={visivel?"text":"password"} className={peleDoEixo("input",size)||undefined} autoComplete="current-password" {...props}/>
-    <InputGroupAddon side="end" layout="inline">
+    <Input id={campoId} type={visivel?"text":"password"} className={peleDoEixo("input",size)||undefined} autoComplete="current-password" disabled={disabled} {...props}/>
+    <InputGroupAddon side="end" layout="inline" data-password-visible={visivel||undefined}>
       <IconButton variant="ghost" size={valorBase(size)==="lg"?"md":"sm"}
-        icon={visivel?"eye-slash":"eye"} label={visivel?s.passwordHide:s.passwordShow}
-        aria-controls={campoId} onClick={trocar}/>
+        // o lote 135: o MESMO olho, e o risco que se desenha por cima quando a senha fica à vista (era trocar o
+        // `eye` pelo `eye-slash`). O olho fica indisponível com o campo (antes ele continuava apertável).
+        icon={OLHO_COM_RISCO} label={visivel?s.passwordHide:s.passwordShow}
+        aria-controls={campoId} onClick={trocar} disabled={disabled}/>
     </InputGroupAddon>
   </InputGroup>;
 }

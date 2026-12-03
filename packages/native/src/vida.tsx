@@ -207,14 +207,18 @@ const valorDoTexto = (t: string) => { const n = Number((/-/.test(t) ? "-" : "") 
  * `linha` é a altura da linha do texto, em dp: a janela de cada rolo. O leitor de tela ouve o texto (quem o diz é a peça
  * de fora: os rolos ficam escondidos dele).
  */
-export function NumeroQueRola({children, linha, render}: {children: string; linha: number; render: (texto: string) => React.ReactElement}) {
+export function NumeroQueRola({children, linha, render, aoTerminar}: {children: string; linha: number; render: (texto: string) => React.ReactElement;
+  /** O lote 135: chamado quando o número para (no fim do rolo, ou logo, quando a troca não rola). */
+  aoTerminar?: () => void}) {
   const t = useAureaTokens();
   const reduzir = useReduceMotion();
   const anterior = React.useRef(children);
+  const terminar = React.useRef(aoTerminar); terminar.current = aoTerminar;
   const [rolo, setRolo] = React.useState<{de: string; para: string; dir: 1 | -1} | null>(null);
   React.useLayoutEffect(() => {
     const de = anterior.current; anterior.current = children;
-    if (de === children || reduzir !== false) return;
+    if (de === children) return;
+    if (reduzir !== false) { terminar.current?.(); return; }
     setRolo({de, para: children, dir: valorDoTexto(children) >= valorDoTexto(de) ? 1 : -1});
   }, [children, reduzir]);
   const colunas = React.useMemo(() => {
@@ -230,7 +234,7 @@ export function NumeroQueRola({children, linha, render}: {children: string; linh
   React.useEffect(() => {
     if (!rolo) return;
     const mudam = colunas.filter((c) => c.muda);
-    if (!mudam.length) { setRolo(null); return; }
+    if (!mudam.length) { setRolo(null); terminar.current?.(); return; }
     const anims = mudam.map((c, ordem) => {
       const d = Number(c.ch);
       let alvo = MEIO + d;
@@ -239,7 +243,7 @@ export function NumeroQueRola({children, linha, render}: {children: string; linh
         Animated.spring(c.pos, {toValue: alvo, ...t.spring.springRoll, restDisplacementThreshold: 0.002, restSpeedThreshold: 0.02, useNativeDriver: driverNativo()})]);
     });
     const a = Animated.parallel(anims);
-    a.start(({finished}) => { if (finished) setRolo(null); });
+    a.start(({finished}) => { if (finished) { setRolo(null); terminar.current?.(); } });
     return () => a.stop();
   }, [rolo, colunas, t.spring.springRoll]);
   if (!rolo) return render(children);

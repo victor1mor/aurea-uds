@@ -22,6 +22,16 @@ import {NumberField} from "@aurea-uds/react";
 
 ## Examples
 
+### Sizes
+
+The field's step, as on native. The digits roll when the buttons, the arrow keys, the wheel or the drag change the number — never while typing.
+
+```tsx
+<NumberField defaultValue={8} min={0} max={99} label="Quantity" size="sm" />
+<NumberField defaultValue={8} min={0} max={99} label="Quantity" size="md" />
+<NumberField defaultValue={8} min={0} max={99} label="Quantity" size="lg" />
+```
+
 ### Drag to change
 
 scrubbable adds a handle you pull to change the value; scrubDirection says which way. The buttons and the keys keep working.
@@ -46,7 +56,7 @@ Inside a Field with error, the field turns red, is named by the label and reads 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `value / defaultValue` | `number \| null` | none | Controlled or uncontrolled. `null` means empty, which is not the same as zero. |
-| `onValueChange` | `(value: number \| null) => void` | none | Fires with the parsed number, or null when the field is cleared. |
+| `onValueChange` | `(value: number \| null) => void` | none | Fires with the parsed number, or null when the field is cleared. When the buttons, the arrow keys, the wheel or the drag change the number, its digits roll toward the side the number moved; typing never rolls, and the screen reader hears the field, which does not change. With reduced motion, nothing rolls. |
 | `min / max` | `number` | none | Bounds. The engine clamps and disables the control that would cross them. |
 | `step` | `number` | 1 | How much each press moves the value. |
 | `format` | `Intl.NumberFormatOptions` | — | Currency, percent or unit, formatted by the platform's Intl — {style: "currency", currency: "BRL"} replaces the money-formatting library a consumer would otherwise install for this alone. The engine formats when focus LEAVES the field, which is what accessibility guidance recommends and the opposite of a live mask. |
@@ -58,5 +68,6 @@ Inside a Field with error, the field turns red, is named by the label and reads 
 | `aria-invalid` | `boolean \| "true" \| "false"` | — | The group turns red like the other fields, and a screen reader hears "invalid". Inside a Field with error it arrives on its own. Goes to the text field in the middle. Web only. |
 | `aria-labelledby` | `string` | — | Goes to the text field in the middle. Inside a Field it arrives on its own, pointing at the Field label, so the field is named by it. Web only. |
 | `aria-describedby` | `string` | — | Goes to the text field in the middle. Inside a Field it arrives on its own, pointing at the hint and the error message. Web only. |
+| `size` | `Responsive<FieldSize>` | md | The field's step: the height and the letter of the field and of both buttons. The same name as on native; inside a Field with size, it arrives on its own. |
 | `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. |
 | `id` | `string` | — | Id of the focusable control, which is what a <label htmlFor> has to point at. Generated when you do not pass one. |

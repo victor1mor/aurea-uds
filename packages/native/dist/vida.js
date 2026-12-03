@@ -248,16 +248,22 @@ const valorDoTexto = (t) => { const n = Number((/-/.test(t) ? "-" : "") + t.repl
  * `linha` é a altura da linha do texto, em dp: a janela de cada rolo. O leitor de tela ouve o texto (quem o diz é a peça
  * de fora: os rolos ficam escondidos dele).
  */
-export function NumeroQueRola({ children, linha, render }) {
+export function NumeroQueRola({ children, linha, render, aoTerminar }) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
     const anterior = React.useRef(children);
+    const terminar = React.useRef(aoTerminar);
+    terminar.current = aoTerminar;
     const [rolo, setRolo] = React.useState(null);
     React.useLayoutEffect(() => {
         const de = anterior.current;
         anterior.current = children;
-        if (de === children || reduzir !== false)
+        if (de === children)
             return;
+        if (reduzir !== false) {
+            terminar.current?.();
+            return;
+        }
         setRolo({ de, para: children, dir: valorDoTexto(children) >= valorDoTexto(de) ? 1 : -1 });
     }, [children, reduzir]);
     const colunas = React.useMemo(() => {
@@ -277,6 +283,7 @@ export function NumeroQueRola({ children, linha, render }) {
         const mudam = colunas.filter((c) => c.muda);
         if (!mudam.length) {
             setRolo(null);
+            terminar.current?.();
             return;
         }
         const anims = mudam.map((c, ordem) => {
@@ -296,8 +303,10 @@ export function NumeroQueRola({ children, linha, render }) {
                 Animated.spring(c.pos, { toValue: alvo, ...t.spring.springRoll, restDisplacementThreshold: 0.002, restSpeedThreshold: 0.02, useNativeDriver: driverNativo() })]);
         });
         const a = Animated.parallel(anims);
-        a.start(({ finished }) => { if (finished)
-            setRolo(null); });
+        a.start(({ finished }) => { if (finished) {
+            setRolo(null);
+            terminar.current?.();
+        } });
         return () => a.stop();
     }, [rolo, colunas, t.spring.springRoll]);
     if (!rolo)

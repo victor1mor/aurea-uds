@@ -252,16 +252,16 @@ export interface PasswordFieldProps extends Omit<InputProps, "secureTextEntry" |
      */
     leading?: React.ReactNode;
     /**
-     * O registro de glifos, quando o do `AureaProvider` não tem os dois que este componente usa.
+     * O registro de glifos, quando o do `AureaProvider` não tem o que este componente usa.
      *
-     * 🔴 **ELE PRECISA DE DOIS ÍCONES, e isto não estava escrito em lugar nenhum — defeito da
-     * `0.8.2`:** o olho é `eye` e `eye-slash`. Se faltarem no registro, **o botão fica invisível**
-     * e o aviso sai só em desenvolvimento: em produção a pessoa simplesmente não consegue ver a
-     * senha que digitou, sem nada na tela explicando.
+     * 🔴 **ELE PRECISA DO ÍCONE `eye`, e isto não estava escrito em lugar nenhum — defeito da
+     * `0.8.2`:** se faltar no registro, **o botão fica invisível** e o aviso sai só em
+     * desenvolvimento: em produção a pessoa simplesmente não consegue ver a senha que digitou, sem
+     * nada na tela explicando. Desde a 0.99.0 (o lote 135) o risco do "esconder" é desenhado pela
+     * Aurea por cima do olho; o `eye-slash` não é mais usado.
      *
      *     import Olho from "@aurea-uds/native/icons/eye";
-     *     import OlhoOff from "@aurea-uds/native/icons/eye-slash";
-     *     const ICONES = criarRegistroDeIcones({eye: Olho, "eye-slash": OlhoOff});
+     *     const ICONES = criarRegistroDeIcones({eye: Olho});
      *     // no provider, junto dos outros — ou aqui: <PasswordField icons={ICONES} />
      */
     icons?: AureaIconRegistry;

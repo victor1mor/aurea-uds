@@ -15,8 +15,8 @@ import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { useDirection } from "@base-ui/react/direction-provider";
-import { useSliderElastico } from "./vida-client.js";
-import { cx, useAureaStrings, usePortalContainer, useReorder, useDeslize, controlesRotulaveis, controlesQueRecebemOErro } from "./internal.js";
+import { useSliderElastico, abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha, NumeroQueRola } from "./vida-client.js";
+import { cx, useAureaStrings, useSpriteUrl, usePortalContainer, useReorder, useDeslize, controlesRotulaveis, controlesQueRecebemOErro } from "./internal.js";
 import { COLOR_CHANNELS, areaBackground, channelRange, colorName, corToHex, formatChannel, getChannel, hsbToRgb, parseColor, pureHue, setChannel, spaceOf, trackBackground } from "./color.js";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 // Os seis controles abaixo saíram deste arquivo no item O1 e moram no `markup.tsx`, sem a
@@ -236,6 +236,195 @@ function TrilhaDeCor({ cor, onCor, channel, colorSpace, label, labelHidden, show
     };
     return _jsxs(BaseSlider.Root, { id: id, "aria-labelledby": idDoRotulo, "aria-disabled": disabled || undefined, value: v, onValueChange: (n) => onCor(setChannel(cor, channel, n, space), false), onValueCommitted: (n) => onCor(setChannel(cor, channel, n, space), true), min: min, max: max, step: step, largeStep: page, orientation: orientation, disabled: disabled, className: cx("slider", "slider-color", channel === "alpha" && "slider-alpha", className), style: { "--slider-track-fill": fundo, "--slider-thumb-color": pino }, children: [_jsx("div", { id: idDoRotulo, className: labelHidden ? "sr-only" : "slider-label", children: label }), showValue && _jsx(BaseSlider.Value, { className: "slider-output", children: (_, valores) => formatChannel(channel, valores[0] ?? v) }), _jsx(BaseSlider.Control, { className: "slider-control", children: _jsx(BaseSlider.Track, { className: "slider-track", children: _jsx(BaseSlider.Thumb, { className: "slider-thumb", "aria-labelledby": idDoRotulo, getAriaValueText: (_f, n) => falado(n) }) }) }), name && _jsx("input", { type: "hidden", name: name, value: corToHex(cor) })] });
 }
+// ── OS CAMPOS DE TEXTO COM VIDA (o lote 135 — o 1.0-G, a onda 3, o grupo Campos) ───────────────────────────────────
+// As peças internas que o `Field`, o `NumberField`, o `OTPField` e o `PasswordField` usam. Tudo pela regra de movimento
+// (ADR-0096): tempo e curva só dos tokens; com menos movimento, nada se move; sai mais rápido do que entra; e em REPOUSO
+// o HTML é o de antes — a linha, o número e a casa só se partem em pedaços DURANTE a troca.
+/** A linha de ajuda ou de erro do `Field`. ABRE a altura com a mola suave quando aparece (depois de a pessoa mexer na
+ *  página — o erro que já veio no carregamento não "aparece"), FECHA com a firme quando some (o texto de antes fica
+ *  desenhado durante o fechar, escondido do leitor de tela, que já não o ouve), e, quando a frase MUDA, só as palavras
+ *  novas sobem do borrão. Em repouso: `<span class id>texto</span>`, como sempre. */
+function LinhaDoCampo({ className, id, children }) {
+    const ref = React.useRef(null);
+    const tem = children != null && children !== false && children !== "";
+    const ultimo = React.useRef(children);
+    const montada = React.useRef(false);
+    const [tinha, setTinha] = React.useState(tem);
+    const [saindo, setSaindo] = React.useState(null);
+    const [troca, setTroca] = React.useState(null);
+    // a troca de estado é lida NA RENDERIZAÇÃO (o estado derivado do React): o texto de antes precisa estar na tela no
+    // mesmo quadro em que o `error` sai das props
+    if (tem !== tinha) {
+        setTinha(tem);
+        if (!tem && typeof window !== "undefined")
+            setSaindo(ultimo.current);
+        else if (tem)
+            setSaindo(null);
+    }
+    const de = ultimo.current;
+    if (tem)
+        ultimo.current = children;
+    React.useLayoutEffect(() => { if (saindo != null && !tem)
+        fecharAltura(ref.current, () => setSaindo(null)); }, [saindo, tem]);
+    React.useLayoutEffect(() => {
+        if (!montada.current) {
+            montada.current = true;
+            return;
+        }
+        if (tem && jaMexeu())
+            return abrirAltura(ref.current);
+    }, [tem]);
+    // a frase que muda: só as palavras novas (comparadas na mesma posição) sobem
+    React.useLayoutEffect(() => {
+        if (!tem || typeof children !== "string" || typeof de !== "string" || de === children || !de)
+            return;
+        if (podeAnimar(ref.current) && jaMexeu())
+            setTroca({ de, para: children });
+    }, [children]);
+    React.useLayoutEffect(() => {
+        const el = ref.current;
+        if (!troca || !el)
+            return;
+        const tempo = tempoDaFolha(el, "slow", "emphasized");
+        if (!tempo) {
+            setTroca(null);
+            return;
+        }
+        const velhas = troca.de.split(" ");
+        let ordem = 0;
+        const animacoes = [];
+        el.querySelectorAll("[data-palavra]").forEach((p, i) => {
+            if (velhas[i] === p.textContent)
+                return;
+            animacoes.push(p.animate([{ opacity: 0, transform: "translateY(.4em)", filter: "blur(5px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { ...tempo, delay: Math.min(ordem++, 8) * 30, fill: "backwards" }));
+        });
+        if (!animacoes.length) {
+            setTroca(null);
+            return;
+        }
+        let vivo = true;
+        Promise.all(animacoes.map(a => a.finished)).then(() => { if (vivo)
+            setTroca(null); }, () => { });
+        return () => { vivo = false; animacoes.forEach(a => a.cancel()); };
+    }, [troca]);
+    if (!tem && saindo == null)
+        return null;
+    if (!tem)
+        return _jsx("span", { ref: ref, className: className, "aria-hidden": "true", children: saindo });
+    if (troca && troca.para === children)
+        return _jsx("span", { ref: ref, className: className, id: id, children: troca.para.split(" ").map((p, i) => _jsxs(React.Fragment, { children: [i > 0 ? " " : null, _jsx("span", { "data-palavra": "", className: "text-swap-letter", children: p })] }, i)) });
+    return _jsx("span", { ref: ref, className: className, id: id, children: children });
+}
+/** Os algarismos do `NumberField` ROLAM quando o número muda pelos botões, pelas setas, pela roda ou pelo arrasto — nunca
+ *  enquanto se digita. Uma camada por cima do campo desenha o rolo (o `NumeroQueRola`), com a mesma letra dele, e o texto
+ *  do campo fica transparente só durante o rolo; no fim a camada sai. O leitor de tela ouve o campo, que nunca muda. */
+const MOTIVOS_QUE_ROLAM = new Set(["increment-press", "decrement-press", "keyboard", "wheel", "scrub"]);
+function useNumeroQueRolaNoCampo(grupo) {
+    const [rolo, setRolo] = React.useState(null);
+    const pedido = React.useRef(null);
+    const [vez, setVez] = React.useState(0);
+    const entrada = () => grupo.current?.querySelector(".number-field-input") ?? null;
+    const aoMudar = (motivo) => {
+        const campo = entrada();
+        if (!motivo || !MOTIVOS_QUE_ROLAM.has(motivo) || !campo || !podeAnimar(grupo.current)) {
+            if (rolo)
+                setRolo(null);
+            return;
+        }
+        pedido.current = { de: pedido.current?.de ?? campo.value };
+        setVez(v => v + 1);
+    };
+    React.useLayoutEffect(() => {
+        const campo = entrada(), p = pedido.current;
+        pedido.current = null;
+        if (!campo || !p)
+            return;
+        const para = campo.value;
+        if (rolo) {
+            if (para !== rolo.texto)
+                setRolo({ ...rolo, texto: para });
+            return;
+        }
+        if (p.de === para || !p.de || !para)
+            return;
+        const cs = getComputedStyle(campo);
+        // a posição se mede PELA TELA, e não por `offsetLeft`/`offsetTop`: na hora da medida o grupo ainda não é a referência
+        // da camada (o `position:relative` só chega com o `data-rolling`), e o `offsetTop` vinha do pai de cima — a camada
+        // nascia fora da vista e o número sumia durante o rolo (o Victor achou na bancada, 02/12/2026)
+        const g = grupo.current, rg = g.getBoundingClientRect(), rc = campo.getBoundingClientRect();
+        const caixa = { left: rc.left - rg.left - g.clientLeft, top: rc.top - rg.top - g.clientTop, inlineSize: rc.width, blockSize: rc.height,
+            font: cs.font, letterSpacing: cs.letterSpacing, color: cs.color };
+        setRolo({ texto: p.de, caixa });
+        // o rolo nasce com o texto de antes e, no quadro seguinte, recebe o novo: é a troca que ele anima
+        requestAnimationFrame(() => setRolo(r => r && { ...r, texto: para }));
+    }, [vez]);
+    const camada = rolo ? _jsx("span", { className: "number-field-roll", "aria-hidden": "true", style: rolo.caixa, children: _jsx(NumeroQueRola, { aoTerminar: () => setRolo(null), children: rolo.texto }) }) : null;
+    return { aoMudar, rolando: !!rolo, camada, parar: () => { if (rolo)
+            setRolo(null); } };
+}
+/** A casa do `OTPField` que recebe uma letra: a letra SOBE do borrão (uma camada por cima da casa, com a mesma letra; o
+ *  texto da casa fica transparente só durante a subida). Colar enche várias casas: elas sobem em onda, da esquerda para a
+ *  direita. E quando o erro APARECE, a fila balança uma vez. Com `mask`, a casa mostra a bolinha do navegador, e a
+ *  camada não saberia desenhá-la igual: nada sobe, só o balanço. */
+function useCasasComVida(raiz, valor, mask, invalido) {
+    const antes = React.useRef(valor);
+    React.useLayoutEffect(() => {
+        const de = antes.current;
+        antes.current = valor;
+        const el = raiz.current;
+        if (mask || de === valor || !el || !podeAnimar(el) || !jaMexeu())
+            return;
+        const tempo = tempoDaFolha(el, "slow", "emphasized");
+        if (!tempo)
+            return;
+        const casas = [...el.querySelectorAll(".otp-slot")];
+        let ordem = 0;
+        casas.forEach((casa, i) => {
+            const letra = valor[i];
+            if (!letra || letra === de[i])
+                return;
+            const f = document.createElement("span");
+            f.className = "otp-slot-rise";
+            f.setAttribute("aria-hidden", "true");
+            f.textContent = letra;
+            const cs = getComputedStyle(casa);
+            // pela tela, como o rolo do `NumberField`: a fila só vira a referência depois que a camada entra
+            const rr = el.getBoundingClientRect(), rc = casa.getBoundingClientRect();
+            Object.assign(f.style, { left: `${rc.left - rr.left - el.clientLeft}px`, top: `${rc.top - rr.top - el.clientTop}px`, inlineSize: `${rc.width}px`, blockSize: `${rc.height}px`, font: cs.font, color: cs.color });
+            casa.setAttribute("data-rising", "");
+            el.append(f);
+            const a = f.animate([{ opacity: 0, transform: "translateY(.4em)", filter: "blur(5px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { ...tempo, delay: Math.min(ordem++, 8) * 40, fill: "backwards" });
+            const fim = () => { f.remove(); casa.removeAttribute("data-rising"); };
+            a.finished.then(fim, fim);
+        });
+    }, [valor]);
+    const eraInvalido = React.useRef(invalido);
+    React.useLayoutEffect(() => {
+        const era = eraInvalido.current;
+        eraInvalido.current = invalido;
+        const el = raiz.current;
+        if (!invalido || era || !el || !podeAnimar(el) || !jaMexeu())
+            return;
+        // um balanço só, de 6 que diminui, no tempo de quem abre; o fim é o lugar de sempre
+        const tempo = tempoDaFolha(el, "slow", "standard");
+        if (!tempo)
+            return;
+        const a = el.animate([{ transform: "none" }, { transform: "translateX(-6px)" }, { transform: "translateX(5px)" }, { transform: "translateX(-3px)" }, { transform: "translateX(2px)" }, { transform: "none" }], tempo);
+        return () => a.cancel();
+    }, [invalido]);
+}
+/** O olho do `PasswordField` (o lote 135): o MESMO olho nos dois estados, e um RISCO que se desenha por cima dele quando a
+ *  senha fica à vista — o olho por baixo se recorta junto com o risco (a mesma máscara anda com ele). Ao esconder, o risco
+ *  se apaga mais rápido. O desenho é um `AureaIcon` (o `Icon` aceita o desenho do app), com o olho do sprite por dentro; é
+ *  UM componente só (trocar de componente montaria outro desenho, e nada andaria): quem diz se o risco aparece é o
+ *  `data-password-visible` da ponta do campo, no CSS. */
+/** O glifo do sprite que o olho desenha (a ficha lista ele em `dependencies.icons`). */
+const OLHO = "eye";
+const OLHO_COM_RISCO = function OlhoComRisco(props) {
+    const base = useSpriteUrl();
+    const id = React.useId();
+    return _jsxs("svg", { viewBox: "0 0 24 24", ...props, children: [_jsxs("mask", { id: `${id}-m`, maskUnits: "userSpaceOnUse", x: "0", y: "0", width: "24", height: "24", children: [_jsx("rect", { width: "24", height: "24", fill: "#fff" }), _jsx("line", { className: "password-eye-slash", x1: "4.5", y1: "3.75", x2: "19.5", y2: "20.25", pathLength: 1, stroke: "#000", strokeWidth: "4.5", strokeLinecap: "round" })] }), _jsx("use", { href: `${base}#i-${OLHO}`, width: "24", height: "24", mask: `url(#${id}-m)` }), _jsx("line", { className: "password-eye-slash", x1: "4.5", y1: "3.75", x2: "19.5", y2: "20.25", pathLength: 1, stroke: "currentColor", strokeWidth: "1.5", strokeLinecap: "round" })] });
+};
 // FileInput mora em arquivo próprio (132 linhas — upload real, aborto, progresso) e é público
 // por aqui: a categoria dele é Inputs.
 export { FileInput, matchesAccept } from "./file-input.js";
@@ -296,7 +485,7 @@ function elementoRotulavel(tipo) {
         // os que moram fora do pacote principal e se registraram (o `DatePicker`, 0.32.0)
         || (typeof tipo === "function" && controlesRotulaveis.has(tipo));
 }
-export function Field({ label, hint, description, error, children, className, id, name, orientation, labelWidth, style, required, ...props }) {
+export function Field({ label, hint, description, error, children, className, id, name, orientation, labelWidth, style, required, disabled, size, ...props }) {
     const auto = React.useId();
     // Fragment não cria nó no DOM. Um Fragment com um só controle é só sintaxe; com vários,
     // Field precisa voltar para grupo em vez de pendurar `htmlFor` num id que nunca existirá.
@@ -336,6 +525,12 @@ export function Field({ label, hint, description, error, children, className, id
     // o `required` do controle é o que anuncia; o do filho, se ele já disse, vence
     if (required && unico?.props.required === undefined)
         injecao.required = true;
+    // o lote 135: o `disabled` e o `size` do campo, como no nativo (lá pelo contexto; aqui no controle único) — o do controle vence
+    const doCampo = {};
+    if (disabled !== undefined && unico?.props.disabled === undefined)
+        doCampo.disabled = disabled;
+    if (size !== undefined && unico?.props.size === undefined && unico?.type !== Range)
+        doCampo.size = size; // o `Range` não tem degrau
     const asterisco = required ? _jsx("span", { className: "label-required", "aria-hidden": "true", children: "*" }) : null;
     // O `NumberField`, o `OTPField` e o `FileInput` têm o próprio rótulo, e o `InputGroup` é uma caixa — nenhum deles recebe o
     // `<label for>`. Até a 0.66.0 também não recebiam o ERRO (a 0.67.0 deu o `aria-invalid`); e até a 0.67.0 o campo onde se
@@ -355,7 +550,8 @@ export function Field({ label, hint, description, error, children, className, id
         ligacao["aria-describedby"] = descritoFinal;
     if (invalidoFinal !== undefined)
         ligacao["aria-invalid"] = invalidoFinal;
-    const controle = rotulavel ? React.cloneElement(unico, injecao) : ligavel ? React.cloneElement(unico, ligacao) : children;
+    // (só nos controles da Aurea que o `Field` já conhece: componente qualquer espalharia `size` no HTML)
+    const controle = rotulavel ? React.cloneElement(unico, { ...doCampo, ...injecao }) : ligavel ? React.cloneElement(unico, { ...doCampo, ...ligacao }) : children;
     // a descrição mora no nó FOCAL quando existe um; sem filho único, no grupo — que é o que sobra
     // para anunciar. Nos dois lugares seria anunciar duas vezes.
     // Com `name`, o filho passa a ser o CONTROLE do motor: é isso que faz o `aria-invalid` e o
@@ -364,7 +560,7 @@ export function Field({ label, hint, description, error, children, className, id
     // árvore de acessibilidade enquanto a frase de erro aparece na tela. Pior que não mostrar.
     const controleFinal = name ? _jsx(BaseField.Control, { render: controle }) : controle;
     const estilo = labelWidth ? { ...style, "--field-label-width": labelWidth === "auto" ? "max-content" : labelWidth } : style;
-    const corpo = _jsxs("div", { className: cx("field", peleDoEixo("field", orientation, "vertical", "field"), className), ...(nomeAqui || nomeLigado ? {} : { role: "group", "aria-labelledby": idRotulo, ...(rotulavel || ligavel ? {} : { "aria-describedby": descrito }) }), style: estilo, ...props, children: [_jsxs("span", { className: "label", children: [nomeAqui ? _jsxs("label", { htmlFor: idControle, id: idRotulo, children: [label, asterisco] }) : _jsxs("span", { id: idRotulo, children: [label, asterisco] }), hint && _jsx("span", { className: "hint", id: idHint, children: hint })] }), controleFinal, description && _jsx("span", { className: "field-description", id: idDescricao, children: description }), error && _jsx("span", { className: "field-error", id: idErro, children: error }), name && _jsx(BaseField.Error, { className: "field-error" })] });
+    const corpo = _jsxs("div", { className: cx("field", peleDoEixo("field", orientation, "vertical", "field"), className), ...(nomeAqui || nomeLigado ? {} : { role: "group", "aria-labelledby": idRotulo, ...(rotulavel || ligavel ? {} : { "aria-describedby": descrito }) }), style: estilo, ...props, children: [_jsxs("span", { className: "label", children: [nomeAqui ? _jsxs("label", { htmlFor: idControle, id: idRotulo, children: [label, asterisco] }) : _jsxs("span", { id: idRotulo, children: [label, asterisco] }), hint && _jsx("span", { className: "hint", id: idHint, children: hint })] }), controleFinal, _jsx(LinhaDoCampo, { className: "field-description", id: idDescricao, children: description }), _jsx(LinhaDoCampo, { className: "field-error", id: idErro, children: error }), name && _jsx(BaseField.Error, { className: "field-error" })] });
     // `Field.Root` do motor entra SÓ quando há `name`: é ele que liga o campo à chave de `errors`
     // do formulário. Ele não desenha nada — é contexto — então a pele não muda.
     return name ? _jsx(BaseField.Root, { name: name, invalid: error ? true : undefined, render: corpo }) : corpo;
@@ -450,9 +646,12 @@ export function SearchField({ icon = "magnifying-glass", className, size, width,
 // plataforma; a Aurea não escreve formatador de dinheiro, e nem deveria.
 // `name` entra junto porque é ele que faz o motor renderizar o input escondido com o valor CRU —
 // é a trava do item ("o valor mascarado continua no DOM") entregue pelo motor, e o teste a cobra.
-export function NumberField({ value, defaultValue, onValueChange, min, max, step, disabled, readOnly, required, label, id, name, format, locale, className, scrubbable, scrubDirection, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }) {
+export function NumberField({ value, defaultValue, onValueChange, min, max, step, disabled, readOnly, required, label, id, name, format, locale, className, scrubbable, scrubDirection, size, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }) {
     const s = useAureaStrings();
-    return _jsx(BaseNumberField.Root, { id: id, name: name, value: value, defaultValue: defaultValue, onValueChange: soOValor(onValueChange), min: min, max: max, step: step, format: format, locale: locale, disabled: disabled, readOnly: readOnly, required: required, className: cx("number-field", className), children: _jsxs(BaseNumberField.Group, { className: "number-field-group", children: [scrubbable && _jsxs(BaseNumberField.ScrubArea, { className: cx("number-field-scrub", scrubDirection === "vertical" && "number-field-scrub-vertical"), direction: scrubDirection, "aria-hidden": "true", children: [_jsx(Icon, { name: "dots-six-vertical", "aria-hidden": true }), _jsx(BaseNumberField.ScrubAreaCursor, { className: "number-field-scrub-cursor", children: _jsx(Icon, { name: "dots-six-vertical", "aria-hidden": true }) })] }), _jsx(BaseNumberField.Decrement, { className: "number-field-button number-field-decrement", "aria-label": s.decrement, children: _jsx(Icon, { name: "minus" }) }), _jsx(BaseNumberField.Input, { className: "input number-field-input", "aria-label": label, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor, "aria-invalid": invalido }), _jsx(BaseNumberField.Increment, { className: "number-field-button number-field-increment", "aria-label": s.increment, children: _jsx(Icon, { name: "plus" }) })] }) });
+    // o lote 135: os algarismos rolam quando o número muda pelos botões, pelas setas, pela roda ou pelo arrasto
+    const grupo = React.useRef(null);
+    const rolo = useNumeroQueRolaNoCampo(grupo);
+    return _jsx(BaseNumberField.Root, { id: id, name: name, value: value, defaultValue: defaultValue, onValueChange: (v, d) => { rolo.aoMudar(d?.reason); onValueChange?.(v); }, min: min, max: max, step: step, format: format, locale: locale, disabled: disabled, readOnly: readOnly, required: required, className: cx("number-field", className), children: _jsxs(BaseNumberField.Group, { ref: grupo, className: cx("number-field-group", peleDoEixo("number-field", size)), "data-rolling": rolo.rolando || undefined, children: [scrubbable && _jsxs(BaseNumberField.ScrubArea, { className: cx("number-field-scrub", scrubDirection === "vertical" && "number-field-scrub-vertical"), direction: scrubDirection, "aria-hidden": "true", children: [_jsx(Icon, { name: "dots-six-vertical", "aria-hidden": true }), _jsx(BaseNumberField.ScrubAreaCursor, { className: "number-field-scrub-cursor", children: _jsx(Icon, { name: "dots-six-vertical", "aria-hidden": true }) })] }), _jsx(BaseNumberField.Decrement, { className: "number-field-button number-field-decrement", "aria-label": s.decrement, children: _jsx(Icon, { name: "minus" }) }), _jsx(BaseNumberField.Input, { className: "input number-field-input", "aria-label": label, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor, "aria-invalid": invalido }), _jsx(BaseNumberField.Increment, { className: "number-field-button number-field-increment", "aria-label": s.increment, children: _jsx(Icon, { name: "plus" }) }), rolo.camada] }) });
 }
 export function CheckboxGroup({ label, description, error, value, defaultValue, onValueChange, name, disabled, required, children, className, ...props }) {
     const auto = React.useId();
@@ -779,7 +978,11 @@ export function OTPField({ length, value, defaultValue, onValueChange, mask, dis
     // o id de cada casa: a ligação soma o rótulo de fora ao "Digit n" da própria casa (o `aria-labelledby` lê o `aria-label`
     // de quem ele aponta, e o campo pode apontar para si mesmo)
     const idCasa = React.useId();
-    return _jsx(BaseOTPField.Root, { id: id, length: length, value: value, defaultValue: defaultValue, onValueChange: soOValor(onValueChange), mask: mask, disabled: disabled, required: required, role: "group", "aria-label": label, className: cx("otp-field", className), children: Array.from({ length }, (_, i) => _jsxs(React.Fragment, { children: [_jsx(BaseOTPField.Input, { render: _jsx("input", { id: `${idCasa}-${i}`, "aria-label": `${s.otpDigit} ${i + 1}`, "aria-labelledby": rotuladoPor ? `${rotuladoPor} ${idCasa}-${i}` : undefined, "aria-describedby": descritoPor, "aria-invalid": invalido }), className: cx("input otp-slot", variant === "secondary" && "input-secondary") }), groupSize && groupSize > 0 && (i + 1) % groupSize === 0 && i < length - 1 ? _jsx(BaseOTPField.Separator, { className: "otp-separator" }) : null] }, i)) });
+    // o lote 135: a letra sobe do borrão na casa dela, colar entra em onda, e o erro que aparece balança a fila uma vez
+    const raiz = React.useRef(null);
+    const [atual, setAtual] = React.useState(value ?? defaultValue ?? "");
+    useCasasComVida(raiz, value ?? atual, mask, invalido === true || invalido === "true");
+    return _jsx(BaseOTPField.Root, { ref: raiz, id: id, length: length, value: value, defaultValue: defaultValue, onValueChange: (v) => { setAtual(v); onValueChange?.(v); }, mask: mask, disabled: disabled, required: required, role: "group", "aria-label": label, className: cx("otp-field", className), children: Array.from({ length }, (_, i) => _jsxs(React.Fragment, { children: [_jsx(BaseOTPField.Input, { render: _jsx("input", { id: `${idCasa}-${i}`, "aria-label": `${s.otpDigit} ${i + 1}`, "aria-labelledby": rotuladoPor ? `${rotuladoPor} ${idCasa}-${i}` : undefined, "aria-describedby": descritoPor, "aria-invalid": invalido }), className: cx("input otp-slot", variant === "secondary" && "input-secondary") }), groupSize && groupSize > 0 && (i + 1) % groupSize === 0 && i < length - 1 ? _jsx(BaseOTPField.Separator, { className: "otp-separator" }) : null] }, i)) });
 }
 export function SegmentedControl({ items, value, onChange, label, fullWidth, size = "md", selectedStyle, wrap, orientation = "horizontal", justify = "start", disabled, className }) {
     const s = useAureaStrings();
@@ -891,7 +1094,7 @@ export function BlockEditor({ blocks, onReorder, onRemove, label, className, ...
                     return _jsxs("li", { className: "block-item", "data-grabbed": r.pego === i || undefined, children: [_jsxs("div", { className: "block-rail", children: [_jsxs("button", { type: "button", id: hid, className: "block-handle", "aria-labelledby": `${hid} ${kid}`, "aria-describedby": `${bid}ajuda`, "aria-pressed": r.pego === i, onKeyDown: e => r.teclado(e, i), onPointerDown: e => r.ponteiroBaixo(e, i), onPointerMove: r.ponteiroMove, onPointerUp: r.ponteiroSolta, onPointerCancel: r.ponteiroSolta, children: [_jsx(Icon, { name: "dots-six" }), _jsx("span", { className: "sr-only", children: s.sortableHandle })] }), onRemove && _jsxs("button", { type: "button", id: rid, className: "block-remove", "aria-labelledby": `${rid} ${kid}`, onClick: () => onRemove(i), children: [_jsx(Icon, { name: "trash" }), _jsx("span", { className: "sr-only", children: s.blockRemove })] })] }), _jsx("div", { className: "block-body", children: b.children }), _jsxs("span", { id: kid, className: "sr-only", children: [b.kind ?? s.blockLabel, " ", i + 1, " ", s.positionOf, " ", n] })] }, b.id);
                 }) }), _jsx("span", { id: `${bid}ajuda`, className: "sr-only", children: s.sortableHelp }), _jsx("div", { role: "status", "aria-live": "polite", className: "sr-only", children: r.aviso })] });
 }
-export function PasswordField({ className, size, defaultVisible = false, visible, onVisibleChange, id, ...props }) {
+export function PasswordField({ className, size, defaultVisible = false, visible, onVisibleChange, id, leading, disabled, ...props }) {
     const s = useAureaStrings();
     const [interno, setInterno] = React.useState(defaultVisible);
     const visivel = visible ?? interno;
@@ -899,5 +1102,8 @@ export function PasswordField({ className, size, defaultVisible = false, visible
         setInterno(novo); onVisibleChange?.(novo); };
     const auto = React.useId();
     const campoId = id ?? auto;
-    return _jsxs(InputGroup, { className: className, children: [_jsx(Input, { id: campoId, type: visivel ? "text" : "password", className: peleDoEixo("input", size) || undefined, autoComplete: "current-password", ...props }), _jsx(InputGroupAddon, { side: "end", layout: "inline", children: _jsx(IconButton, { variant: "ghost", size: valorBase(size) === "lg" ? "md" : "sm", icon: visivel ? "eye-slash" : "eye", label: visivel ? s.passwordHide : s.passwordShow, "aria-controls": campoId, onClick: trocar }) })] });
+    return _jsxs(InputGroup, { className: className, children: [leading != null && _jsx(InputGroupAddon, { children: leading }), _jsx(Input, { id: campoId, type: visivel ? "text" : "password", className: peleDoEixo("input", size) || undefined, autoComplete: "current-password", disabled: disabled, ...props }), _jsx(InputGroupAddon, { side: "end", layout: "inline", "data-password-visible": visivel || undefined, children: _jsx(IconButton, { variant: "ghost", size: valorBase(size) === "lg" ? "md" : "sm", 
+                    // o lote 135: o MESMO olho, e o risco que se desenha por cima quando a senha fica à vista (era trocar o
+                    // `eye` pelo `eye-slash`). O olho fica indisponível com o campo (antes ele continuava apertável).
+                    icon: OLHO_COM_RISCO, label: visivel ? s.passwordHide : s.passwordShow, "aria-controls": campoId, onClick: trocar, disabled: disabled }) })] });
 }

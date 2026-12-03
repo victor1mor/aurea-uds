@@ -10,6 +10,14 @@ Navigation pieces move with the spring tokens, the Link focus ring gets a 12 cor
 
 [Read full release notes →](https://aureauds.dev/release-v0-100-0.md)
 
+## v0.99.0
+
+December 2, 2026
+
+Text fields come alive. The help and error lines of Field open and close their height, NumberField digits roll, OTPField characters rise and the row shakes on error, and the PasswordField eye draws its slash. Web fields also get the native names disabled and size.
+
+[Read full release notes →](https://aureauds.dev/release-v0-99-0.md)
+
 ## v0.98.0
 
 December 2, 2026
