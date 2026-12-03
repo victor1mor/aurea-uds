@@ -465,6 +465,8 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Observability · ops](https://aureauds.dev/recipe-observability-ops.md)
 
 ## Releases
+- [v0.106.0](https://aureauds.dev/release-v0-106-0.md): The ten agent pieces move with the spring tokens when their data changes (new tasks, steps, events and memories come in, lists slide to their new order, states and decisions rise, bars and totals move), a trailing arrow on a Button tilts under the pointer, inline code gets more room, and the web Text takes the native font, leading, italic, tracking and align options.
+- [v0.105.0](https://aureauds.dev/release-v0-105-0.md): The working shimmer returns on Text with readable muted letters, Radio and Switch descriptions match Checkbox, Accordion questions are headings, and rolling numbers no longer flash a zero.
 - [v0.104.0](https://aureauds.dev/release-v0-104-0.md): Data pieces move with the spring tokens (table and grid rows slide to their new place, tree folders open in a cascade, chart marks take the smooth spring, the KPI trend comes in from the side it moved to, a new Timeline event rises in), and native gains the striped and rows Table and the brand KPI with bars.
 - [v0.102.0](https://aureauds.dev/release-v0-102-0.md): Content pieces move with the spring tokens, the Carousel stops with the current photo in the middle and blurs its edges, every card gets the small surface shadow, and native gains Card lift.
 - [v0.101.0](https://aureauds.dev/release-v0-101-0.md): Menus, dialogs, popovers, progress and empty states move with the spring tokens, a button's icon morphs when it changes, and the web Button gains leading and trailing slots.

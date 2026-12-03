@@ -524,6 +524,50 @@ como deveria funcionar"*.
 
 ---
 
+## [0.106.0] — 2026-12-03
+
+**O lote 138c: os agentes com vida** (o 1.0-G, a onda 3, no grupo dos agentes e dos blocos de página). As dez peças de agente
+que já existiam se mexem quando o dado muda depois de montado, com os tokens de mola (ADR-0096); a seta do botão inclina com o
+mouse em cima; o código no meio do texto ganha folga; e o `Text` da web recebe as opções que o nativo já tinha. Visto pelo
+Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos dois temas, com e sem "menos movimento" (*"Pode,
+aprovado"*, 03/12/2026). A 0.105.0 é do lote 142 (pedido #200).
+
+### Mudado
+
+- **Web, os agentes com vida** (o painel de um agente recebe o dado sozinho, ao vivo: aqui não se espera a pessoa mexer na
+  página, como na conversa; o que já está na tela ao montar fica parado; com menos movimento, nada se move; em repouso, o
+  HTML é o de antes):
+  - `TaskQueue`: a tarefa que chega abre a altura com a mola suave e o fundo dela acende uma vez, no tom do estado; as outras
+    deslizam até o lugar novo com a mola firme.
+  - `InvocationPanel`: o passo novo abre a altura; o passo com corpo (`<details>`) abre com a mola suave. Fechar é na hora.
+  - `EventStream`, `TraceTimeline`, `ModelUsage` e `MemoryLedger`: o item novo sobe do borrão, e a lista que muda de ordem (ou
+    o filtro que fecha os vãos) desliza com a mola firme. Até 200 itens; com mais, pula. O detalhe da memória abre com a mola.
+  - `AgentStatus` e a célula da `HealthMatrix`: quando o estado troca, a palavra nova sobe do borrão e a largura acompanha com
+    a mola suave.
+  - `HumanApproval`: decidido o pedido, o resultado sobe do borrão no lugar dos botões; o título novo também.
+  - As barras do `TraceTimeline`, do `CostMeter` e do `ModelUsage` andam até a largura nova com a mola suave (as do uso em
+    cascata), e o total do uso e o gasto rolam como o número do `KPI`.
+- **A seta do botão** (web): a seta reta do fim de um `Button` (`arrow-right`, `arrow-left`) inclina 45° para o alto com o mouse
+  em cima, com a mola firme, e volta ao sair. Só onde há mouse; os outros ícones não mudam.
+- **O código no meio do texto**: o `Code` (e o `code` do `Prose`) tem 6 de lado e 2 em cima e embaixo (eram 4 e 2), na web e
+  no nativo.
+
+### Acrescentado
+
+- **`font`, `leading`, `italic`, `tracking` e o `align` com `auto`, `left` e `right` no `Text` da web** — os nomes e os valores
+  do nativo. Cada opção passada vale por cima do papel. O itálico só existe na fonte do texto (a Inter); no título e no
+  código não muda nada, e o navegador não inclina a letra por conta própria. Os tipos `TextFont`, `TextLeading`,
+  `TextTracking` e `TextAlign` saem do pacote.
+
+### Provas
+
+- `tests/unit/lote138c-agentes.test.tsx` (o HTML em repouso, o `ref` de quem usa, as regras do `aurea.css` e o `Text`) e
+  `tests/unit/native-tipografia.test.tsx` (o `Code` do nativo com 6 de lado); `tests/visual/lote138c-agentes.spec.ts`, no banco
+  novo `apps/keyboard-probe/agentes.html` (o movimento de cada peça medido quadro a quadro, a seta com o mouse, e com menos
+  movimento). Com o pacote de antes, reprovam.
+
+---
+
 ## [0.105.0] — 2026-12-03
 
 **O lote 142: o que o Victor decidiu na bancada das decisões paradas.** Quatro itens: o nome com descrição do rádio e da
@@ -603,6 +647,9 @@ temas, com e sem "menos movimento": *"aprovo todas as bancadas"* (03/12/2026). A
   `tests/visual/lote138b-dados.spec.ts`, no banco novo `apps/keyboard-probe/dados.html` (o movimento medido quadro a quadro, e
   com menos movimento). Com o pacote de antes, seis das sete provas do navegador reprovam.
 - O dublê do `react-native-svg` ganhou `Defs` e `ClipPath`.
+- As barras do `KPI` do nativo no alto contraste do Windows: a cor vem escrita no elemento, e o sistema a apagava. A barra
+  ganha a marca `data-aurea-kpi-bar` (só do navegador) e a regra da web (as outras na cor do texto, a escolhida no destaque)
+  passa a alcançá-la. Quem cobra: `tests/visual/cores-forcadas-e-movimento.spec.ts`.
 
 ---
 

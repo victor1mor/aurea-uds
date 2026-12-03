@@ -3,11 +3,11 @@
   "_regra": "Quando isto e a ficha do registry discordam, isto ganha: veio do compilador. O check 26 do validate.py reprova a divergência.",
   "schemaVersion": "1.0",
   "totals": {
-    "modulos": 44,
+    "modulos": 45,
     "componentes": 153,
-    "hooks": 21,
-    "aliasesLiterais": 128,
-    "propsDistintas": 439
+    "hooks": 25,
+    "aliasesLiterais": 132,
+    "propsDistintas": 443
   },
   "aliases": {
     "ButtonVariant": {
@@ -2394,6 +2394,41 @@
         "info"
       ]
     },
+    "TextFont": {
+      "module": "markup",
+      "raw": "\"ui\" | \"code\" | \"heading\"",
+      "union": [
+        "ui",
+        "code",
+        "heading"
+      ]
+    },
+    "TextLeading": {
+      "module": "markup",
+      "raw": "\"none\" | \"tight\" | \"normal\" | \"relaxed\"",
+      "union": [
+        "none",
+        "tight",
+        "normal",
+        "relaxed"
+      ]
+    },
+    "TextTracking": {
+      "module": "markup",
+      "raw": "\"tight\" | \"normal\" | \"wide\" | \"wider\" | \"widest\"",
+      "union": [
+        "tight",
+        "normal",
+        "wide",
+        "wider",
+        "widest"
+      ]
+    },
+    "TextAlign": {
+      "module": "markup",
+      "raw": "TypographyAlign | \"auto\" | \"left\" | \"right\"",
+      "union": null
+    },
     "BadgeEmphasis": {
       "module": "markup",
       "raw": "\"soft\" | \"solid\" | \"outline\" | \"flat\"",
@@ -2934,6 +2969,14 @@
       "module": "system",
       "raw": "IconName | AureaIconComponent",
       "union": null
+    },
+    "ChegadaDoItem": {
+      "module": "vida-agentes-client",
+      "raw": "\"altura\" | \"sobe\"",
+      "union": [
+        "altura",
+        "sobe"
+      ]
     }
   },
   "modules": {
@@ -10122,17 +10165,6 @@
           "propsType": "TextProps",
           "props": [
             {
-              "name": "align",
-              "optional": true,
-              "type": "TypographyAlign",
-              "values": [
-                "start",
-                "center",
-                "end",
-                "justify"
-              ]
-            },
-            {
               "name": "color",
               "optional": true,
               "type": "TypographyColor",
@@ -10197,6 +10229,65 @@
                 "h5",
                 "h6"
               ]
+            },
+            {
+              "name": "align",
+              "optional": true,
+              "type": "TextAlign",
+              "values": [
+                "start",
+                "center",
+                "end",
+                "justify",
+                "auto",
+                "left",
+                "right"
+              ]
+            },
+            {
+              "name": "font",
+              "optional": true,
+              "type": "TextFont",
+              "values": [
+                "ui",
+                "code",
+                "heading"
+              ]
+            },
+            {
+              "name": "leading",
+              "optional": true,
+              "type": "TextLeading",
+              "values": [
+                "none",
+                "tight",
+                "normal",
+                "relaxed"
+              ]
+            },
+            {
+              "name": "italic",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "tracking",
+              "optional": true,
+              "type": "TextTracking",
+              "values": [
+                "tight",
+                "normal",
+                "wide",
+                "wider",
+                "widest"
+              ]
+            },
+            {
+              "name": "shimmer",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             }
           ]
         },
@@ -12131,6 +12222,16 @@
       "hooks": [
         "useAureaTheme",
         "useToast"
+      ],
+      "clientDirective": false
+    },
+    "vida-agentes-client": {
+      "components": [],
+      "hooks": [
+        "useListaQueRecebe",
+        "useDetalhesQueAbrem",
+        "useEstadoQueTroca",
+        "useDecisaoQueSobe"
       ],
       "clientDirective": false
     },

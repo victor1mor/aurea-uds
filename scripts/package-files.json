@@ -225,6 +225,8 @@
       "dist/responsivo-runtime.js",
       "dist/system.d.ts",
       "dist/system.js",
+      "dist/vida-agentes-client.d.ts",
+      "dist/vida-agentes-client.js",
       "dist/vida-client.d.ts",
       "dist/vida-client.js",
       "dist/vida-conteudo-client.d.ts",
