@@ -7544,6 +7544,10 @@ button.graph-node-body { cursor:pointer; }
   .kpi-bar:has(> input:checked) .kpi-bar-fill { background:Highlight!important; }
   @media (hover:hover) { .kpi-bar:hover .kpi-bar-fill { background:Highlight!important; } }
   @media (hover:hover) { .kpi-bars:has(.kpi-bar:hover) .kpi-bar:not(:hover) .kpi-bar-fill { background:CanvasText!important; } }
+  /* E as do NATIVO no navegador (o lote 138b): a cor vem escrita no elemento, e a marca `data-aurea-kpi-bar` (só do navegador,
+     o aparelho a ignora) diz qual é a escolhida. A mesma forma: as outras na cor do texto, a escolhida no destaque. */
+  [data-aurea-kpi-bar] { forced-color-adjust:none; background:CanvasText!important; }
+  [data-aurea-kpi-bar="chosen"] { background:Highlight!important; }
   /* O FOCO QUE A CAIXA CORTAVA (lote 110, o grupo 3 — *"Sim, siga a regra"*): a regra do foco, no começo deste bloco, põe o
      anel FORA da peça; nestas três, a caixa em volta corta o que passa da borda (`overflow:hidden`) e o anel sumia. Aqui o
      anel vai para DENTRO, como o da tabela (`.table-region`). E o botão de tocar da capa, que no modo normal mostra o

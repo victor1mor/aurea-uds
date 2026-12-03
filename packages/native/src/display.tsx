@@ -770,7 +770,9 @@ function BarrasDoKPI({bars, defaultBar, marca, label}: {bars: readonly AureaKPIB
         {bars.map((barra, i) => (
           <Pressable key={i} style={s.barra} onPress={() => setEscolhida(i)}
             accessibilityRole="radio" accessibilityLabel={leituraDe(barra)} {...estadoAcessivel({checked: i === escolhida})}>
-            <View style={[s.barraCheia, {height: `${Math.round((barra.amount / maior) * 100)}%`, backgroundColor: i === escolhida ? corDaEscolhida : corDasOutras}]} />
+            {/* a marca `dataSet` só existe no navegador (vira `data-aurea-kpi-bar`): o alto contraste do Windows a lê no CSS */}
+            <View style={[s.barraCheia, {height: `${Math.round((barra.amount / maior) * 100)}%`, backgroundColor: i === escolhida ? corDaEscolhida : corDasOutras}]}
+              {...({dataSet: {aureaKpiBar: i === escolhida ? "chosen" : "other"}} as object)} />
           </Pressable>
         ))}
       </View>
