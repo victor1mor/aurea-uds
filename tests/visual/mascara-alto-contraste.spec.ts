@@ -90,7 +90,10 @@ test("os glifos por máscara são todos conhecidos: máscara nova entra nesta li
   // O recorte do grupo de avatares (o lote 127, 0.92.0) é degradê de transparência que corta a foto de baixo, não desenho:
   // no alto contraste a foto continua a foto.
   const NAO_GLIFO = [".demo.demo-stacked[data-collapsed] > .demo-code .code-block-wrap", ".roll-number-reel",
-    ".code-block-fold > .code-block.code-block-collapsed", ".avatar-group .avatar:not(:last-child)"];
+    ".code-block-fold > .code-block.code-block-collapsed", ".avatar-group .avatar:not(:last-child)",
+    // As pontas do carrossel que embaçam (o lote 138a, 0.102.0): degradê de transparência na trilha e nas duas faixas por
+    // cima; no alto contraste as três saem (a regra de `forced-colors` logo abaixo da delas).
+    ".carousel > .carousel-track", ".carousel::before", ".carousel::after"];
   const desconhecidos = comMascara.filter((s) => !NAO_GLIFO.includes(s) && !Object.keys(GLIFOS).some((g) => s.endsWith(g)));
   expect(desconhecidos).toEqual([]);
   for (const g of Object.keys(GLIFOS)) expect(comMascara.some((s) => s.endsWith(g)), g).toBe(true);

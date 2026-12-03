@@ -365,10 +365,12 @@ describe("CodeBlock previewLayout=\"stacked\"", () => {
     // E, desde a 0.90.0 (o lote 125), os dois do `CodeBlock`: o traço da linha destacada (desenhado pelo fundo, ADR-0072) e
     // o código recolhido pelo `maxLines`, que some no mesmo degradê da caixa empilhada.
     const CODIGO = ['.code-block-marked .code-line[data-line="highlighted"]', ".code-block-fold > .code-block.code-block-collapsed"];
+    // E, desde a 0.102.0 (o lote 138a), as pontas do carrossel que embaçam: a máscara da trilha e as duas faixas por cima.
+    const CARROSSEL = [".carousel > .carousel-track", ".carousel::before", ".carousel::after"];
     // E, desde a 0.103.0 (o lote 139), as duas pontas da faixa do intervalo do `Calendar`: meia célula pintada, do lado de dentro.
     const INTERVALO = [".calendar td.calendar-range-start:not(.calendar-range-end)", ".calendar td.calendar-range-end:not(.calendar-range-start)",
       '.calendar[dir="rtl"] td.calendar-range-start:not(.calendar-range-end)', '.calendar[dir="rtl"] td.calendar-range-end:not(.calendar-range-start)'];
     for (const s of seletores) expect(s.includes('data-current-style="brand-gradient"') || s.startsWith(".demo.demo-stacked[data-collapsed]") || (s.startsWith(S12) && s.endsWith("::before"))
-      || VIDA.includes(s) || CODIGO.includes(s) || INTERVALO.includes(s), s).toBe(true);
+      || VIDA.includes(s) || CODIGO.includes(s) || CARROSSEL.includes(s) || INTERVALO.includes(s), s).toBe(true);
   });
 });

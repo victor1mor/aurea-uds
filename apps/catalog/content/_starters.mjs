@@ -517,8 +517,8 @@ export default {
       h(A.Card.Content, null, h("p", {style: {margin: 0}}, "The parts are optional: a card can hold anything.")),
       h(A.Card.Footer, null, h(A.Button, {variant: "primary"}, "Save"), h(A.Button, null, "Cancel")))),
     examples: [
-      cada({titulo: "Variants", descricao: "base is the floating surface; raised lifts it with a shadow; interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card.",
-        valores: ["base", "raised", "interactive", "inset", "outline", "selected", "danger", "contrast"],
+      cada({titulo: "Variants", descricao: "base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand colour, the same as fill=\"brand\" (the native name).",
+        valores: ["base", "raised", "interactive", "inset", "outline", "selected", "danger", "contrast", "brand"],
         estilo: {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(10rem, 1fr))", gap: "var(--space-3)", width: "100%"},
         codigo: (v) => v === "interactive" ? `<Card variant="interactive" render={<a href="#" />}>variant interactive</Card>`
           : `<Card variant="${v}">variant ${v}</Card>`,
@@ -614,6 +614,16 @@ export default {
   onSelectionChange={setChosen}
 />`,
         render: () => h("div", {style: {width: "min(100%, calc(var(--gallery-min, 8rem) * 4 + var(--space-3) * 3))"}}, h(GaleriaDeVarias)),
+      },
+      {
+        // O lote 138a (a paridade): o `minTileWidth` do nativo chega à web, com o mesmo padrão (8rem, os 128 do nativo).
+        title: "Tile width",
+        description: "minTileWidth sets how narrow a tile can get before the grid drops a column — a number is pixels, "
+          + "text is any CSS length. 8rem (128) by default, the same as native.",
+        code: `<Gallery label="Product photos" items={photos} ratio="16/9" minTileWidth={200} />`,
+        render: () => h("div", {style: {width: "100%"}},
+          h(A.Gallery, {label: "Wide product photos", ratio: "16/9", minTileWidth: 200,
+            items: ["Front", "Back", "In use"].map(t => ({id: "w-" + t.toLowerCase().replace(" ", ""), src: FOTO, alt: t, caption: t}))})),
       },
     ],
   },

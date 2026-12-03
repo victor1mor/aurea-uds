@@ -32,6 +32,16 @@ export default {
       render: () => h("div", {style: {width: "min(24rem, 100%)"}}, h(Card, {variant: "brand", action: h(Button, {tone: "neutral"}, "Upgrade")},
         h(Text, {weight: 600}, "Get more credits"))),
     },
+    {
+      // O lote 138a (a paridade): o `lift` da web chega ao nativo — ao tocar, em vez de passar o mouse.
+      title: "The card that lifts",
+      description: "With onPress, lift makes the card rise 4 with a firm spring and take the medium shadow while the finger is on it, instead of shrinking. With reduced motion, only the shadow.",
+      code: `<Card lift onPress={open} accessibilityLabel="Open the report">
+  <Text weight={600}>Weekly report</Text>
+</Card>`,
+      render: () => h("div", {style: {width: "min(24rem, 100%)"}}, h(Card, {lift: true, onPress: () => {}, accessibilityLabel: "Open the report"},
+        h(Text, {weight: 600}, "Weekly report"), h(Text, {tone: "muted"}, "Press and hold to see it lift."))),
+    },
     cada({titulo: "Accent", descricao: "A 4 stroke on top, in the full colour of the tone.",
       valores: ["brand", "info", "success", "warning", "danger"], estilo: grade,
       codigo: v => `<Card accent="${v}"><Text>accent ${v}</Text></Card>`,

@@ -81,7 +81,9 @@ describe("ADR-0063 · a exceção: o traço do Card é enfeite e usa a cor CHEIA
       .map((m) => m[1].trim());
     expect(usos).toEqual([".card-accent-brand", ".card-accent-success", ".card-accent-info", ".card-accent-warning", ".card-accent-danger"]);
     const quemLe = [...core.matchAll(/([^{}]+)\{[^}]*var\(--card-accent\)/g)].map((m) => m[1].trim());
-    expect(quemLe).toEqual([".card.card-accent"]);
+    // o lote 138a (03/12/2026, "Sim, sombra em todos"): a sombra pequena entrou no cartão com traço, e o cartão recuado
+    // e o de contorno, que não levam sombra, repetem só o traço — a mesma pintura, sem a sombra
+    expect(quemLe).toEqual([".card.card-accent", ".card.card-accent:is(.card-inset,.card-outline)"]);
   });
 });
 

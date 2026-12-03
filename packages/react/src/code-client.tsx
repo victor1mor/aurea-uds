@@ -5,6 +5,7 @@
 import React from "react";
 import {cx, useAureaStrings} from "./internal.js";
 import {Icon} from "./system.js";
+import {useAlturaComMola, TextoQueTroca} from "./vida-client.js";
 
 // copyable: o gatilho é marcado com data-aurea-copy e o COMPORTAMENTO mora no aurea.js do
 // core (uma implementação para React e para HTML puro). O onClick daqui atende quem só
@@ -139,6 +140,10 @@ const s=useAureaStrings();
 const id=React.useId();
 const [copiado,setCopiado]=React.useState(false);
 const [aberto,setAberto]=React.useState(false);
+// ABRIR E RECOLHER COM MOLA (o lote 138a, o 1.0-G): a altura do código vai da recolhida à inteira (e de volta) com a mola
+// suave, e o texto do botão troca (só as letras que mudam sobem). Com menos movimento, de uma vez.
+const codigo=React.useRef<HTMLPreElement|null>(null);
+useAlturaComMola(codigo,aberto);
 if(tabs&&tabs.length>0)return <CodigoEmAbas tabs={tabs} language={language} copyable={copyable} highlight={highlight} wrap={wrap} className={className}/>;
 if(preview!==undefined&&previewLayout==="stacked")return <CaixaEmpilhada preview={preview} className={className} linhas={(children??"").split("\n").length}
   codigo={<CodeBlock language={language} copyable={copyable} lineNumbers={lineNumbers} highlight={highlight} wrap={wrap} highlightedLines={highlightedLines} diff={diff}>{children}</CodeBlock>}/>;
@@ -161,14 +166,14 @@ const dobra=maxLines!=null&&maxLines>0&&linhasDoCodigo(children,language).length
 // Os algarismos da última linha: a coluna do número tem a largura deles (99 → 2, 100 → 3).
 const estilo=lineNumbers&&linhas||dobra?{...(lineNumbers&&linhas?{"--code-line-digits":String(linhas.length).length}:{}),...(dobra?{"--code-max-lines":maxLines}:{})} as React.CSSProperties:undefined;
 const estado=(n:number)=>added.has(n)?"added":removed.has(n)?"removed":destacadas.has(n)?"highlighted":undefined;
-const pre=<pre id={dobra?`${id}-code`:undefined} className={cx("code-block",lineNumbers&&"code-block-numbered",colorido&&"code-block-highlighted",marcadas&&"code-block-marked",
+const pre=<pre ref={dobra?codigo:undefined} id={dobra?`${id}-code`:undefined} className={cx("code-block",lineNumbers&&"code-block-numbered",colorido&&"code-block-highlighted",marcadas&&"code-block-marked",
   temDiff&&"code-block-diff",wrap===true&&"code-block-wrapped",wrap===false&&filename!=null&&"code-block-nowrap",dobra&&(aberto?"code-block-expanded":"code-block-collapsed"),
   !copyable&&filename==null&&!dobra&&className)} style={estilo} data-language={language} tabIndex={0}><code>{linhas
   ?<>{linhas.map((l,i)=>{const st=estado(i+1);return <React.Fragment key={i}><span className="code-line" data-line={st}
     data-label={st==="added"?s.codeBlockLineAdded:st==="removed"?s.codeBlockLineRemoved:undefined}>{l.map((p,j)=>p.className?<span key={j} className={p.className}>{p.text}</span>:p.text)}</span>{i<linhas.length-1?"\n":null}</React.Fragment>})}{children.endsWith("\n")?"\n":null}</>
   :children}</code></pre>;
 const botaoDobra=dobra?<button type="button" className="btn btn-tertiary btn-sm code-block-toggle" aria-expanded={aberto} aria-controls={`${id}-code`}
-  onClick={()=>setAberto(!aberto)}>{aberto?s.codeBlockCollapse:s.codeBlockExpand}</button>:null;
+  onClick={()=>setAberto(!aberto)}><TextoQueTroca>{aberto?s.codeBlockCollapse:s.codeBlockExpand}</TextoQueTroca></button>:null;
 if(!copyable&&filename==null)return dobra?<div className={cx("code-block-fold",className)}>{pre}{botaoDobra}</div>:pre;
 if(!copyable)return <div className={cx("code-block-wrap","code-block-file",dobra&&"code-block-fold",className)}><div className="code-block-head"><span className="code-block-title">{filename}</span></div>{pre}{botaoDobra}</div>;
 // 0.28.0: o "copiado" é dito ao leitor de tela. Com o `aurea.js` na página, é ele quem diz (pelo

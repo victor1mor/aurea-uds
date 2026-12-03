@@ -3,11 +3,11 @@
   "_regra": "Quando isto e a ficha do registry discordam, isto ganha: veio do compilador. O check 26 do validate.py reprova a divergência.",
   "schemaVersion": "1.0",
   "totals": {
-    "modulos": 43,
-    "componentes": 150,
+    "modulos": 44,
+    "componentes": 153,
     "hooks": 21,
     "aliasesLiterais": 128,
-    "propsDistintas": 434
+    "propsDistintas": 437
   },
   "aliases": {
     "ButtonVariant": {
@@ -2131,7 +2131,7 @@
     },
     "CardProps": {
       "module": "markup",
-      "raw": "CardBase & ({ variant?: \"base\" | \"raised\" | \"inset\" | \"outline\" | \"selected\" | \"danger\" | \"contrast\"; render?: ReactElement; } | { variant: \"interactive\"; render: ReactElement; })",
+      "raw": "CardBase & ({ variant?: \"base\" | \"raised\" | \"inset\" | \"outline\" | \"selected\" | \"danger\" | \"contrast\" | \"brand\"; render?: ReactElement; } | { variant: \"interactive\"; render: ReactElement; })",
       "union": null
     },
     "LayoutGap": {
@@ -8786,9 +8786,10 @@
             {
               "name": "variant",
               "optional": false,
-              "type": "\"base\" | \"raised\" | \"inset\" | \"outline\" | \"selected\" | \"danger\" | \"contrast\" | \"interactive\"",
+              "type": "\"base\" | \"raised\" | \"inset\" | \"outline\" | \"selected\" | \"danger\" | \"contrast\" | \"brand\" | \"interactive\"",
               "values": [
                 "base",
+                "brand",
                 "contrast",
                 "danger",
                 "inset",
@@ -10731,6 +10732,12 @@
               "optional": true,
               "type": "() => void",
               "values": null
+            },
+            {
+              "name": "minTileWidth",
+              "optional": true,
+              "type": "number | string",
+              "values": null
             }
           ]
         },
@@ -12410,6 +12417,75 @@
         "useSobeQuandoMuda",
         "useTrocaDoIcone"
       ],
+      "clientDirective": false
+    },
+    "vida-conteudo-client": {
+      "components": [
+        {
+          "name": "AncoraDoSelo",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "children",
+              "optional": false,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "selo",
+              "optional": false,
+              "type": "React.ReactElement | null",
+              "values": null
+            }
+          ]
+        },
+        {
+          "name": "PilhaDeRetratos",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "children",
+              "optional": false,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string",
+              "values": null
+            }
+          ]
+        },
+        {
+          "name": "SeloQueTroca",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "children",
+              "optional": false,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "rola",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            }
+          ]
+        }
+      ],
+      "hooks": [],
       "clientDirective": false
     }
   }

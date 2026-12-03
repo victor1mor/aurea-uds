@@ -227,6 +227,8 @@
       "dist/system.js",
       "dist/vida-client.d.ts",
       "dist/vida-client.js",
+      "dist/vida-conteudo-client.d.ts",
+      "dist/vida-conteudo-client.js",
       "package.json"
     ],
     "@aurea-uds/tokens": [

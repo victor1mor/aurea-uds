@@ -583,6 +583,62 @@ Visto pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, no
 
 ---
 
+## [0.102.0] — 2026-12-03
+
+**O lote 138a: o conteúdo com vida** (o 1.0-G, a onda 3, no grupo Conteúdo). As peças de conteúdo que já existiam ganham o
+movimento dos tokens de mola (ADR-0096), na web e no nativo; o cartão ganha a sombra fina e o nome do nativo para o cartão
+amarelo. Visto pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos dois temas, com e sem "menos
+movimento": o carrossel com as pontas que embaçam (*"nas partes que marquei não seja esse um corte seco"*) e a foto no meio
+(*"a caixa nunca fica centralizada"*), *"Sim, pode"* e *"aprovo todo restante"* (03/12/2026); e as duas perguntas da
+bancada, *"Sim, sombra em todos"* e *"Nome do celular na web"*.
+
+### Mudado
+
+- **Web, o movimento** (só se move a troca; parado, o HTML é o de antes; com menos movimento, nada se move):
+  - `Badge` e `Chip`: o texto novo sobe (só as letras que mudam) e a largura acompanha com a mola suave; o número do
+    contador rola até o novo; o selo preso (`anchor`) sai encolhendo e entra crescendo do canto.
+  - `Avatar`: a foto que ainda estava chegando surge do borrão; a que já veio do cache aparece como sempre.
+  - `AvatarGroup`: quem entra cresce; quem sai abre a vaga, e os outros andam até o lugar novo.
+  - `Card variant="interactive"`: com o mouse em cima, sobe com a mola firme e a foto de dentro se aproxima (1,04); com
+    menos movimento, a foto não cresce.
+  - `Carousel`: a foto que entra e a que sai da vista encolhem um pouco (sem apagar: a legenda dela fica legível); o ponto da foto atual estica em pílula
+    (`--space-5`).
+  - `MediaPlayer`: o ícone de tocar troca saindo do borrão, e o vídeo novo esmaece.
+  - `MessageList`: a mensagem nova sobe e cresce do canto de baixo do lado dela (só o balão se move).
+  - `MessageComposer`: a faixa de "respondendo a" (e a dos anexos) abre a altura com a mola suave.
+  - `CodeBlock` com `maxLines`: abre e recolhe a altura com a mola suave, e o texto do botão troca; o "copiado" desenha só
+    o visto.
+- **O `Carousel` para com a foto atual NO MEIO, inteira** (o encaixe pelo meio; o primeiro e o último com a sobra do lado
+  de fora); o ponto aceso e as setas medem de centro a centro. Com a foto da largura inteira, nada muda na tela.
+- **As pontas do `Carousel` embaçam em vez de cortar seco**, só do lado onde ainda há foto escondida: a borda se desfaz numa
+  curva suave e uma faixa de até 40 (`--space-10`, nunca mais que o vizinho que aparece) desfoca com `--space-1`. Anda pela
+  rolagem, sem script; sem o recurso no navegador, o corte de antes. Vale nos dois sentidos de escrita.
+- **Todo cartão tem a sombra fina** (`--shadow-sm`, a mesma do campo), web e nativo, nos dois temas e em toda marca. Ficam
+  sem ela o `inset`, o `outline` e o amarelo da marca; o `raised` do nativo continua com a grande. O traço do topo
+  (`accent`) soma a sombra.
+- **Nativo, o movimento:** o `Badge` (o texto, o contador e a largura; o selo preso sai encolhendo e entra crescendo) e o
+  `Avatar` (a foto que demora aparece suave), com as molas e os tempos de `t`; com menos movimento, nada se move.
+
+### Acrescentado
+
+- **`Card variant="brand"` na web**: o cartão amarelo com o nome do nativo; o `fill="brand"` continua, como apelido. Nada
+  muda na tela.
+- **`Card lift` no nativo**: o cartão tocável que, com o dedo em cima, sobe 4 com a mola firme e ganha a sombra média, em
+  vez de encolher (o par do `lift` da web); com menos movimento, só a sombra.
+- **`Gallery minTileWidth` na web** (o nome do nativo): a largura mínima de cada foto, em número (pixels) ou medida de CSS;
+  sem ela, o 8rem de sempre.
+
+### Provas
+
+- `tests/unit/lote138a-conteudo.test.tsx` e `tests/unit/native-lote138a-conteudo.test.tsx` (as regras, o `minTileWidth`, o
+  `variant="brand"`, a sombra e o movimento do nativo pelo dublê); `tests/visual/lote138a-conteudo.spec.ts`, no banco novo
+  `apps/keyboard-probe/conteudo.html` (o movimento medido quadro a quadro, a foto no meio, as pontas que embaçam, a sombra,
+  a Gold no claro e a Ember no escuro, e com menos movimento). Com o pacote de antes, reprovam.
+- O dublê do React Native ganhou `Animated.Image` e `createAnimatedComponent`; o `native-lote2` e o `native-selo-preso`
+  acham o selo preso no `Animated.View`; o `skin.spec` espera o encaixe pelo meio e o ponto aceso em `--space-5`.
+
+---
+
 ## [0.101.0] — 2026-12-03
 
 **O lote 137: o que abre por cima, com vida** (o 1.0-G, a onda 3). Os menus, as janelas, as janelinhas, a dica, os avisos de

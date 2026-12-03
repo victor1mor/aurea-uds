@@ -8,6 +8,7 @@ import {cx, useAureaStrings} from "./internal.js";
 import {useDirection} from "@base-ui/react/direction-provider";
 import {Icon, type AureaIcon} from "./system.js";
 import {IconButton} from "./actions.js";
+import {entrarDeLado, entrarDoBorrao, podeAnimar, tempoDaFolha} from "./vida-client.js";
 // A galeria AMPLIA num Dialog, e o Dialog já existe (trava do item L2). O import é para `overlays`,
 // que como este módulo mora no "resto" do DAG e não importa `media` — não há ciclo.
 import {Dialog} from "./overlays.js";
@@ -72,6 +73,20 @@ export function MediaPlayer({kind="video",src,poster,title,subtitle,className,ch
   const volPct=muted?0:Math.round(volume*100);
   const valueText=duration>0?`${spokenTime(current)} of ${spokenTime(duration)}`:spokenTime(current);
   const MediaTag:any=kind==="audio"?"audio":"video";
+  // O LOTE 138a (o 1.0-G): o ícone de tocar troca saindo do borrão (o tocar ↔ o pausar), e a faixa nova (outro `src`) troca
+  // a imagem esmaecendo e o título sobe. Na primeira vez, nada se move; com menos movimento, também não.
+  const tocar=React.useRef<HTMLButtonElement>(null);
+  const tocou=React.useRef(playing);
+  React.useLayoutEffect(()=>{if(tocou.current===playing)return;tocou.current=playing;entrarDoBorrao(tocar.current?.querySelector(".icon"),0)},[playing]);
+  const faixa=React.useRef(src);
+  React.useLayoutEffect(()=>{
+    if(faixa.current===src)return;faixa.current=src;
+    const caixa=boxRef.current;if(!podeAnimar(caixa))return;
+    const t=tempoDaFolha(caixa,"slow","emphasized");
+    const tela=caixa.querySelector<HTMLElement>(".media-viewport > :is(video,.media-placeholder)");
+    if(t&&tela)tela.animate([{opacity:0},{opacity:1}],t);
+    caixa.querySelectorAll<HTMLElement>(".media-overlay-title strong, .media-placeholder strong").forEach(e=>entrarDeLado(e,0,1));
+  },[src]);
   return <div ref={boxRef} className={cx("media-player",className)} role="group" aria-label={typeof title==="string"?title:s.mediaPlayer}>
     <div className="media-viewport">
       {kind==="audio"&&<div className="media-placeholder"><Icon name="speaker-high"/>{title&&<strong>{title}</strong>}{subtitle&&<span>{subtitle}</span>}</div>}
@@ -94,7 +109,7 @@ export function MediaPlayer({kind="video",src,poster,title,subtitle,className,ch
       </div>
       <div className="media-control-row">
         <div className="media-control-group">
-          <button className="media-control" type="button" aria-label={playing?s.mediaPause:s.mediaPlay} onClick={togglePlay}><Icon name={playing?"pause":"play"}/></button>
+          <button ref={tocar} className="media-control" type="button" aria-label={playing?s.mediaPause:s.mediaPlay} onClick={togglePlay}><Icon name={playing?"pause":"play"}/></button>
           <button className="media-control" type="button" aria-label={s.mediaSkipBack} onClick={()=>skip(-10)}><Icon name="clock-counter-clockwise"/></button>
           <button className="media-control" type="button" aria-label={s.mediaSkipForward} onClick={()=>skip(10)}><Icon name="clock-clockwise"/></button>
           <span className="media-time">{clockTime(current)} / {clockTime(duration)}</span>
@@ -307,8 +322,11 @@ export function Image({ratio,fit,alt,className,style,render,onError,frame,srcDar
 // (`loading="lazy"` do `Image`).
 export type GalleryItemKind="image"|"video";
 export interface GalleryItem{id:string;src:string;alt:string;caption?:ReactNode;kind?:GalleryItemKind;duration?:number}
-export interface GalleryProps extends Omit<HTMLAttributes<HTMLUListElement>,"onSelect">,RefAttributes<HTMLUListElement>{items:GalleryItem[];label?:string;selected?:string;onSelect?:(id:string)=>void;zoom?:boolean;ratio?:string;selectionMode?:"single"|"multiple";selectedIds?:string[];onSelectionChange?:(ids:string[])=>void;hasMore?:boolean;loading?:boolean;onReachEnd?:()=>void}
-export function Gallery({items,label,selected,onSelect,zoom,ratio="1/1",selectionMode="single",selectedIds,onSelectionChange,hasMore,loading,onReachEnd,className,...props}:GalleryProps){
+export interface GalleryProps extends Omit<HTMLAttributes<HTMLUListElement>,"onSelect">,RefAttributes<HTMLUListElement>{items:GalleryItem[];label?:string;selected?:string;onSelect?:(id:string)=>void;zoom?:boolean;ratio?:string;selectionMode?:"single"|"multiple";selectedIds?:string[];onSelectionChange?:(ids:string[])=>void;hasMore?:boolean;loading?:boolean;onReachEnd?:()=>void;
+  /** A largura mínima de cada quadro (o lote 138a — o nome do nativo): um número é em pixels, um texto é uma medida de CSS
+   *  (`"10rem"`). Padrão: 8rem (128), a do nativo. */
+  minTileWidth?:number|string}
+export function Gallery({items,label,selected,onSelect,zoom,ratio="1/1",selectionMode="single",selectedIds,onSelectionChange,hasMore,loading,onReachEnd,minTileWidth,className,style,...props}:GalleryProps){
   const s=useAureaStrings();
   const [ampliado,setAmpliado]=React.useState<string|null>(null);
   const multipla=selectionMode==="multiple";
@@ -327,7 +345,8 @@ export function Gallery({items,label,selected,onSelect,zoom,ratio="1/1",selectio
     return ()=>obs.disconnect();
   },[hasMore,loading,items.length]);
   return <>
-    <ul className={cx("gallery",className)} aria-label={label??s.galleryLabel} aria-busy={loading||undefined} {...props}>
+    <ul className={cx("gallery",className)} aria-label={label??s.galleryLabel} aria-busy={loading||undefined}
+      style={minTileWidth==null?style:{"--gallery-min":typeof minTileWidth==="number"?`${minTileWidth}px`:minTileWidth,...style} as React.CSSProperties} {...props}>
       {items.map(i=>{
         // LEGENDA VISÍVEL TORNA A MINIATURA DECORATIVA, e quem exigiu isso foi o axe, não a
         // teoria: com `alt` e legenda dizendo a mesma coisa, ele reprova `image-redundant-alt` e o
@@ -406,10 +425,13 @@ export function Gallery({items,label,selected,onSelect,zoom,ratio="1/1",selectio
 //   • quantos slides aparecem por vez é CSS, não prop: `--carousel-slide` (default `100%`) é a
 //     válvula no idioma do `--qr-size` e do `--datagrid-max-h`. É o caso de vários slides por vez da
 //     referência, sem API nenhuma;
-//   • em RTL a rolagem vai para o lado certo (o deslocamento é medido pela borda inicial), mas
+//   • em RTL a rolagem vai para o lado certo (o deslocamento é medido de centro a centro), mas
 //     o GLIFO da seta não espelha — é uma linha de CSS que ninguém pediu e que nenhum teste
 //     daqui mediria.
-const desloc=(caixa:DOMRect,item:DOMRect,rtl:boolean)=>rtl?item.right-caixa.right:item.left-caixa.left;
+// O slide atual fica NO MEIO (pedido do Victor na bancada do 138a, 03/12/2026: *"a caixa nunca fica centralizada, ou seja
+// as imagem sempre vão cortar"*): a distância se mede de centro a centro, e é a mesma nos dois sentidos de escrita. Com o
+// slide de largura inteira (o padrão), o centro e o começo são o mesmo lugar: nada muda.
+const desloc=(caixa:DOMRect,item:DOMRect)=>(item.left+item.width/2)-(caixa.left+caixa.width/2);
 export interface CarouselProps extends Omit<HTMLAttributes<HTMLDivElement>,"children">,RefAttributes<HTMLDivElement>{children?:ReactNode;label?:string;controls?:boolean;indicators?:boolean}
 // Na escrita da direita para a esquerda a seta aponta para onde se lê: o ícone sai pela direção do provedor, como no
 // `Breadcrumb` e no grupo que dobra da `Sidebar` — e não por `:dir()`, que o empacotador do app reescreve (13/11/2026).
@@ -425,11 +447,10 @@ export function Carousel({children,label,controls=true,indicators=true,className
   const [pos,setPos]=React.useState({indice:0,inicio:true,fim:false});
   const medir=React.useCallback(()=>{
     const el=trilho.current;if(!el)return;
-    const rtl=getComputedStyle(el).direction==="rtl";
     const caixa=el.getBoundingClientRect();
     let indice=0,perto=Infinity;
     [...el.children].forEach((filho,i)=>{
-      const d=Math.abs(desloc(caixa,filho.getBoundingClientRect(),rtl));
+      const d=Math.abs(desloc(caixa,filho.getBoundingClientRect()));
       if(d<perto){perto=d;indice=i}
     });
     // `Math.abs` no scrollLeft porque em RTL ele é NEGATIVO (de -max a 0) nos navegadores
@@ -446,7 +467,7 @@ export function Carousel({children,label,controls=true,indicators=true,className
   const irPara=(i:number)=>{
     const el=trilho.current,alvo=el?.children[i] as HTMLElement|undefined;
     if(!el||!alvo)return;
-    el.scrollBy({left:desloc(el.getBoundingClientRect(),alvo.getBoundingClientRect(),getComputedStyle(el).direction==="rtl")});
+    el.scrollBy({left:desloc(el.getBoundingClientRect(),alvo.getBoundingClientRect())});
   };
   // A11y pelo padrão APG de carrossel: a região se anuncia com `aria-roledescription="carousel"`
   // e nome próprio, cada slide é um `group` com "Slide N de M". O trilho é `tabIndex={0}` porque
