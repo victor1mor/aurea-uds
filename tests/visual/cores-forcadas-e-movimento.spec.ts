@@ -54,8 +54,13 @@ const avisar = (texto: string) => {
 // Transição e animação desligadas para FOTOGRAFAR: a foto sai do estado final, e não do meio do caminho.
 // E a rolagem instantânea: o site rola suave, e a foto tirada logo depois de `scrollIntoView` saía no meio do caminho
 // (a primeira rodada fotografou o bloco de código no lugar do botão).
+// E a parte de dentro do `<details>` (`::details-content`), onde a sanfona anda a altura (lote 132), numa regra À PARTE: o
+// navegador que não conhece essa parte jogaria fora a regra inteira. Sem ela, a altura dos exemplos abertos (o site mostra
+// cada exemplo numa sanfona) seguia crescendo durante as fotos, a página descia e a foto pegava outra peça — o "Star" do
+// `iconbutton.html`, que reprovava no Linux da CI (medido no contêiner dela em 02/12/2026: o botão descia de 764 a 1.044
+// entre a primeira e a última foto, e as quatro fotos mostravam o "Expand code" do exemplo de baixo).
 const PARADO = "*,*::before,*::after{transition:none!important;animation:none!important;caret-color:transparent!important;" +
-  "scroll-behavior:auto!important}";
+  "scroll-behavior:auto!important} details::details-content{transition:none!important}";
 
 async function trocaDeVerdade(p: Page) {
   return p.evaluate(() => {
@@ -335,9 +340,11 @@ test.describe(`menos movimento · bloco ${k + 1}/${N_BLOCOS}`, () => {
         const out = new Set<string>();
         for (const el of document.querySelectorAll("*")) {
           if (el.matches(lacos)) continue;
-          for (const pseudo of ["", "::before", "::after"]) {
+          // A parte de dentro do `<details>` (`::details-content`) também: é nela que a sanfona anda a altura (lote 132), e a
+          // regra global de "menos movimento" (`*`, `::before`, `::after`) não a alcança (achado em 02/12/2026).
+          for (const pseudo of ["", "::before", "::after", ...(el.tagName === "DETAILS" ? ["::details-content"] : [])]) {
             const s = getComputedStyle(el, pseudo || null);
-            if (pseudo && (s.content === "none" || s.content === "normal")) continue;
+            if ((pseudo === "::before" || pseudo === "::after") && (s.content === "none" || s.content === "normal")) continue;
             // 0,01 ms é o que a regra global da Aurea deixa (`aurea.css`, `prefers-reduced-motion`): nada se vê.
             if (seg(s.transitionDuration) > 0.00002 && s.transitionProperty !== "none") out.add(`transição · ${nome(el, pseudo)} · ${s.transitionDuration}`);
             if (s.animationName !== "none" && seg(s.animationDuration) > 0.00002) out.add(`animação · ${nome(el, pseudo)} · ${s.animationName}`);

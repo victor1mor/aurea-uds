@@ -2566,7 +2566,8 @@ TRADUZ_ESTADO = {
     "ending-style": "closed",      # e o de saída, durante o fechado
     "active": "active",
     "read": "read",
-    "elastic-dragging": "dragging",   # o Slider elástico (o lote 124): o arrasto que estica, o mesmo `dragging` da ficha
+    "elastic-dragging": "dragging",
+    "password-visible": "visible",   # o PasswordField (o lote 135): a senha à vista, o `visible` da ficha; o risco do olho se desenha   # o Slider elástico (o lote 124): o arrasto que estica, o mesmo `dragging` da ficha
 }
 # Atributo que não é ESTADO de componente, e por isso não se cobra em `states`:
 NAO_E_ESTADO = {

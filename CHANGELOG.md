@@ -524,6 +524,46 @@ como deveria funcionar"*.
 
 ---
 
+## [0.99.0] — 2026-12-02
+
+**O lote 135: os campos de texto com vida** (o 1.0-G, a onda 3, o grupo Campos; a regra de movimento da
+[ADR-0096](decisions/0096-as-molas-e-a-regra-de-movimento-nova.md), sem exceção nova). Cinco peças da web e quatro do
+nativo, e a paridade dos campos — aprovadas pelo Victor na bancada funcional, hoje × proposta, rodando, na Gold e na Ember,
+nos dois temas e com "menos movimento" (02/12/2026: *"Pode"*), depois de um defeito que ele achou na mesma bancada (o número
+do `NumberField` da web sumia durante o rolo). Tempo e curva só dos tokens (as molas `--spring-*` e `t.spring`); com menos
+movimento, nada se move; em repouso, o HTML é o de antes.
+
+### Mudado
+
+- **A linha de ajuda e a de erro do `Field` (web e nativo) abrem e fecham a altura com mola.** O erro que aparece depois de a
+  pessoa mexer abre a linha com a mola suave, e o campo de baixo desce junto, em vez de pular; o que sai fecha a altura antes
+  de deixar a página. O erro que já está na tela ao carregar não se mexe. Quando a frase muda, só as palavras novas sobem.
+- **`NumberField` (web e nativo): os algarismos rolam** para o lado em que o número andou, pelos botões, pelas setas, pela
+  roda e pelo arrasto (o mesmo rolo do número do `KPI`, por cima do campo). Digitando, nunca rola; o leitor de tela ouve o
+  campo, que não muda.
+- **`OTPField` (web e nativo):** o caractere digitado sobe para a casa; o código colado sobe em onda, da esquerda para a
+  direita; com `mask`, nada sobe. Quando o erro aparece, a fila balança uma vez.
+- **`PasswordField` (web e nativo): o olho é um desenho só.** Ao mostrar a senha, o risco se desenha por cima do olho com a
+  mola suave; ao esconder, se apaga no tempo rápido. Na web o risco tem o recorte do fundo; no nativo ele passa por cima. O
+  glifo `eye-slash` deixa de ser usado: no nativo, o `icons` do app precisa só do `eye`.
+
+### Acrescentado
+
+- **`Field` (web) com `disabled` e `size`**, os nomes do nativo: chegam ao campo que o `Field` nomeia (o `size` não vai ao
+  `Range`); o que o campo diz vence.
+- **`InputGroup` (web) com `disabled` e `size`**: o campo do meio e os botões dos adornos se desligam (o elemento que é
+  `<button>` ou tem `onClick`, `onPress` ou `href`); o texto e o ícone ficam. O `size` é o degrau do campo do meio.
+- **`NumberField` (web) com `size`** (`sm`, `md`, `lg`): a altura e a letra do campo e dos dois botões. Dentro de um `Field`
+  com `size`, chega sozinho.
+- **`PasswordField` (web) com `leading` e `formatOnBlur`**, como o nativo. O `formatOnBlur` já funcionava (ia ao `Input`);
+  faltava no tipo.
+
+### Corrigido
+
+- **O olho do `PasswordField` (web) continuava apertável com o campo desligado.** Agora se desliga junto.
+
+---
+
 ## [0.98.0] — 2026-12-02
 
 **O lote 134: as lacunas da web de A a K** (a regra do Victor de 24/11/2026: os DEFEITOS antes da 1.0; e as 47 diferenças

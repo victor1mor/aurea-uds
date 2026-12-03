@@ -40,13 +40,13 @@ Inside a Field with error, every box turns red, adds the label to its name and r
 |---|---|---|---|
 | `length` | `number` | — | REQUIRED. How many characters the code has. Without it the field cannot know when it is complete. |
 | `value / defaultValue` | `string` | — | Controlled or uncontrolled. The whole code as one string, not one value per box. |
-| `onValueChange` | `(value: string) => void` | — | Fires on every character, including when a full code is pasted at once. |
+| `onValueChange` | `(value: string) => void` | — | Fires on every character, including when a full code is pasted at once. The typed character rises into its box; a pasted code rises in a wave, left to right. With mask, nothing rises. With reduced motion, nothing moves. |
 | `mask` | `boolean` | false | Hides the characters, the way a password does. |
 | `groupSize` | `number` | — | The dash between groups: one every groupSize boxes (3 for a 6-digit code), as the reference's showcase. Drawing only — the screen reader goes box by box. |
 | `variant` | `"primary" \| "secondary"` | "primary" | secondary gives the boxes the neutral background of the secondary Input, for a field inside a card. |
 | `label` | `string` | — | Accessible name of the group — what the code is for. |
 | `disabled / required` | `boolean` | false | Standard form states, forwarded to every box. |
-| `aria-invalid` | `boolean \| "true" \| "false"` | — | Every box turns red like the other fields, and a screen reader hears "invalid" on each one. Inside a Field with error it arrives on its own. Web only. |
+| `aria-invalid` | `boolean \| "true" \| "false"` | — | Every box turns red like the other fields, and a screen reader hears "invalid" on each one. Inside a Field with error it arrives on its own. Web only. When the error appears, the row shakes once (not with reduced motion). |
 | `aria-labelledby` | `string` | — | Every box adds the label it points to before its own name ("Verification code Digit 1"). Inside a Field it arrives on its own, pointing at the Field label. Web only. |
 | `aria-describedby` | `string` | — | Goes to every box. Inside a Field it arrives on its own, pointing at the hint and the error message. Web only. |
 | `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. |

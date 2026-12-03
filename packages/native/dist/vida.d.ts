@@ -59,10 +59,12 @@ export declare function useCaixaQueFecha(): {
  * `linha` é a altura da linha do texto, em dp: a janela de cada rolo. O leitor de tela ouve o texto (quem o diz é a peça
  * de fora: os rolos ficam escondidos dele).
  */
-export declare function NumeroQueRola({ children, linha, render }: {
+export declare function NumeroQueRola({ children, linha, render, aoTerminar }: {
     children: string;
     linha: number;
     render: (texto: string) => React.ReactElement;
+    /** O lote 135: chamado quando o número para (no fim do rolo, ou logo, quando a troca não rola). */
+    aoTerminar?: () => void;
 }): React.JSX.Element;
 /**
  * SEGURAR PARA CONFIRMAR, no nativo. O cheio (`progresso`, de 0 a 1) anda no ritmo do tempo enquanto o dedo segura;

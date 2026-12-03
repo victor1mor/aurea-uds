@@ -1828,6 +1828,29 @@ img,svg { display:block; }
 /* O tracinho entre os grupos (15/10/2026): o da referência, 6 × 2 com a ponta arredondada. Só desenho — o leitor de
    tela segue de caixa em caixa. */
 .otp-separator { flex:none; inline-size:calc(var(--space-1) + var(--space-05)); block-size:var(--space-05); border-radius:var(--radius-sm); background:var(--border-strong); }
+/* OS CAMPOS DE TEXTO COM VIDA (o lote 135 — o 1.0-G, a onda 3, o grupo Campos; ADR-0096). Tempo e curva só de token;
+   a regra global do "menos movimento" corta as transições daqui. Em repouso nenhuma destas regras pega: elas só valem
+   enquanto a peça está trocando (o `data-rolling`, o `data-rising`) ou para o risco do olho, que é desenho.
+   1. O número do `NumberField` que rola: a camada por cima do campo, com a letra dele; o texto do campo some só durante
+      o rolo (o cursor fica). */
+.number-field-group[data-rolling] { position:relative; }
+.number-field-group[data-rolling] > .number-field-input { color:transparent; caret-color:var(--foreground); }
+.number-field-roll { position:absolute; display:flex; align-items:center; justify-content:center; pointer-events:none; white-space:pre; }
+/* 2. O degrau do `NumberField` (a paridade com o nativo): a altura e a letra dos outros campos.
+   A classe vai no GRUPO, e não na raiz: as variáveis do degrau (`--step-h`, `--step-fs`) não passam de pai para filho. */
+.number-field-sm { --step-h:var(--control-h-sm); --step-fs:var(--text-sm); }
+.number-field-lg { --step-h:var(--control-h-lg); --step-fs:var(--text-base); }
+.number-field-group:where(.number-field-sm,.number-field-lg,[class*="size-"]) { block-size:var(--step-h); font-size:var(--step-fs); }
+.number-field-group:where(.number-field-sm,.number-field-lg,[class*="size-"]) > .number-field-input { font-size:inherit; }
+@media (pointer:coarse) { .number-field-group:where(.number-field-sm,.number-field-lg,[class*="size-"]) { block-size:max(var(--step-h),var(--target-min)); } }
+/* 3. A letra que sobe na casa do `OTPField`: a camada por cima da casa; a letra da casa some só durante a subida. */
+.otp-field:has(> .otp-slot-rise) { position:relative; }
+.otp-slot[data-rising] { color:transparent; caret-color:var(--foreground); }
+.otp-slot-rise { position:absolute; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+/* 4. O risco do olho do `PasswordField`: desenha-se com a mola suave quando a senha fica à vista, e se apaga mais rápido
+   (`fast`) quando ela volta a se esconder. A mesma regra move o risco e o recorte do olho por baixo dele. */
+.password-eye-slash { stroke-dasharray:1 1.1; stroke-dashoffset:1.05; transition:stroke-dashoffset var(--duration-fast) var(--ease-standard); }
+[data-password-visible] .password-eye-slash { stroke-dashoffset:0; transition:stroke-dashoffset var(--spring-smooth); }
 /* HoverCard (Lote 1) reusa `.popover`; só limita a largura, porque prévia é conteúdo, não rótulo. */
 .hover-card { max-width:min(20rem,calc(100vw - var(--space-8))); }
 
@@ -5875,6 +5898,13 @@ button.graph-node-body { cursor:pointer; }
   .accordion:not(.accordion-horizontal) { interpolate-size:allow-keywords; }
   .accordion:not(.accordion-horizontal) > .accordion-item::details-content { block-size:0; overflow:clip; overflow-clip-margin:calc(var(--focus-width) + var(--focus-offset)); transition:block-size var(--spring-firm),content-visibility var(--spring-firm) allow-discrete; }
   .accordion:not(.accordion-horizontal) > .accordion-item[open]::details-content { block-size:auto; transition:block-size var(--spring-smooth),content-visibility var(--spring-smooth) allow-discrete; }
+  /* Com menos movimento, a altura abre e fecha na hora (02/12/2026). A regra global (`*`, `::before`, `::after`) não alcança
+     esta parte do `<details>`, e ela fica AQUI, dentro do `@supports`: na lista da regra global, o navegador que não
+     conhece `::details-content` jogaria fora a regra inteira. */
+  @media (prefers-reduced-motion:reduce) {
+    .accordion:not(.accordion-horizontal) > .accordion-item::details-content,
+    .accordion:not(.accordion-horizontal) > .accordion-item[open]::details-content { transition:none; }
+  }
 }
 @keyframes aurea-desce { from { opacity:0; translate:0 calc(-1 * (var(--space-1) + var(--space-05))); filter:blur(var(--space-1)); } }
 .accordion:not(.accordion-horizontal) > .accordion-item[data-opening][open] > .accordion-content { animation:aurea-desce var(--spring-smooth) backwards; }

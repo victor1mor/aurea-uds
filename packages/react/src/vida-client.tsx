@@ -206,19 +206,24 @@ type Coluna={chave:number;ch:string};
  * entre um e outro); as colunas que nascem abrem a largura, e as que somem a fecham. O leitor de tela ouve o texto, nunca
  * os rolos.
  */
-export function NumeroQueRola({children,className,as:Tag="span"}:{children:string;className?:string;as?:"span"|"strong"}){
+export function NumeroQueRola({children,className,as:Tag="span",aoTerminar}:{children:string;className?:string;as?:"span"|"strong";
+  /** O lote 135: chamado quando o número para (no fim do rolo, ou logo, quando a troca não rola) — o `NumberField` tira a
+   *  camada que rola de cima do campo. */
+  aoTerminar?:()=>void}){
   const ref=useRef<HTMLElement|null>(null);
   const anterior=useRef(children);
+  const terminar=useRef(aoTerminar);terminar.current=aoTerminar;
   const [rolando,setRolando]=useState<{de:string;para:string;dir:1|-1}|null>(null);
   useLayoutEffect(()=>{
     const de=anterior.current;anterior.current=children;
-    if(de===children||!podeAnimar(ref.current))return;
+    if(de===children)return;
+    if(!podeAnimar(ref.current)){terminar.current?.();return}
     setRolando({de,para:children,dir:valorDoTexto(children)>=valorDoTexto(de)?1:-1});
   },[children]);
   useLayoutEffect(()=>{
     const el=ref.current;if(!rolando||!el)return;
     const paradas:Array<()=>void>=[];let pendentes=0,vivo=true;
-    const fim=()=>{if(--pendentes<=0&&vivo)setRolando(null)};
+    const fim=()=>{if(--pendentes<=0&&vivo){setRolando(null);terminar.current?.()}};
     const rolos=[...el.querySelectorAll<HTMLElement>("[data-rolo]")];
     const mudam=rolos.filter(r=>r.dataset.de!==r.dataset.para);
     mudam.forEach((r,ordem)=>{
@@ -239,7 +244,7 @@ export function NumeroQueRola({children,className,as:Tag="span"}:{children:strin
       const a=c.animate([{width:"0px",opacity:0},{width:`${w}px`,opacity:1}],tempo);
       a.finished.then(fim,fim);paradas.push(()=>a.cancel());
     });
-    if(pendentes===0)setRolando(null);
+    if(pendentes===0){setRolando(null);terminar.current?.()}
     return ()=>{vivo=false;paradas.forEach(p=>p())};
   },[rolando]);
   // Em repouso, o elemento de sempre, com o texto inteiro e sem classe nova: o HTML parado é o de antes.
