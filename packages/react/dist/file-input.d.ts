@@ -27,7 +27,7 @@ export declare function matchesAccept(file: {
     type: string;
 }, accept?: string): boolean;
 export declare function formatSize(bytes: number): string;
-export declare function FileInput({ accept, maxSize, multiple, onFilesChange, upload, label, hint, id, className, initialQueue, onQueueChange, preview, checksum, disabled, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }: {
+export declare function FileInput({ accept, maxSize, max, value, onChange, multiple, onFilesChange, upload, label, hint, id, className, initialQueue, onQueueChange, preview, checksum, disabled, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }: {
     accept?: string;
     maxSize?: number;
     multiple?: boolean;
@@ -51,5 +51,13 @@ export declare function FileInput({ accept, maxSize, multiple, onFilesChange, up
      *  prometia): a área de soltar fica meio apagada (`--opacity-disabled`), não abre a janela de escolher e não aceita
      *  arquivo solto nela. O campo de arquivo leva o `disabled` do HTML, e o leitor de tela ouve "indisponível". */
     disabled?: boolean;
+    /** QUANTOS cabem (o lote 139 — o nome do nativo e do `PhotoInput`). No limite, a área de soltar SOME, como o gatilho do
+     *  nativo; os arquivos a mais de uma escolha ficam de fora. Sem ele, sem limite. */
+    max?: number;
+    /** CONTROLADO (o lote 139 — os nomes do nativo): os arquivos que a lista mostra. O que o app tirar daqui sai da lista;
+     *  o que ele puser entra (sem enviar: o envio é o de quem escolheu pela área). Sem ele, a lista é da peça. */
+    value?: readonly File[];
+    /** O aviso de mudança com os arquivos da lista — o mesmo do `onFilesChange`, com o nome do nativo. Os dois rodam. */
+    onChange?: (files: File[]) => void;
 }): React.JSX.Element;
 export {};

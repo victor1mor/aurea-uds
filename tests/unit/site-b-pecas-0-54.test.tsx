@@ -65,10 +65,10 @@ describe("Checkbox variant=\"pill\": a cápsula do \"Mark as done\" (item 4)", (
     expect(regra(".checkbox.checkbox-pill")).toContain("--pill-h:var(--target-min)");
     expect(regra(".checkbox.checkbox-pill-md")).toContain("--pill-h:var(--control-h-md)");
   });
-  it("`tone=\"success\"` pinta a marcada de feito: o verde a 18% e o `--success-400`", () => {
+  it("`tone=\"success\"` pinta a marcada de feito: o fundo do selo de sucesso (`--success-bg`, desde a 0.103.0) e o `--success-400`", () => {
     const {container} = render(<Checkbox variant="pill" tone="success" label="A" defaultChecked />);
     expect(container.querySelector(".checkbox")!.getAttribute("data-tone")).toBe("success");
-    expect(regra('.checkbox-pill[data-tone="success"]:has(input:checked)')).toContain("color-mix(in oklab,var(--success-400) 18%,transparent)");
+    expect(regra('.checkbox-pill[data-tone="success"]:has(input:checked)')).toContain("background:var(--success-bg)");
   });
   it("o foco é o da cápsula, uma linha só", () => {
     expect(regra(".checkbox-pill:has(input:focus-visible)")).toContain("outline:var(--focus-width) solid var(--focus-strong)");
@@ -368,7 +368,10 @@ describe("CodeBlock previewLayout=\"stacked\"", () => {
     const CODIGO = ['.code-block-marked .code-line[data-line="highlighted"]', ".code-block-fold > .code-block.code-block-collapsed"];
     // E, desde a 0.102.0 (o lote 138a), as pontas do carrossel que embaçam: a máscara da trilha e as duas faixas por cima.
     const CARROSSEL = [".carousel > .carousel-track", ".carousel::before", ".carousel::after"];
+    // E, desde a 0.103.0 (o lote 139), as duas pontas da faixa do intervalo do `Calendar`: meia célula pintada, do lado de dentro.
+    const INTERVALO = [".calendar td.calendar-range-start:not(.calendar-range-end)", ".calendar td.calendar-range-end:not(.calendar-range-start)",
+      '.calendar[dir="rtl"] td.calendar-range-start:not(.calendar-range-end)', '.calendar[dir="rtl"] td.calendar-range-end:not(.calendar-range-start)'];
     for (const s of seletores) expect(s.includes('data-current-style="brand-gradient"') || s.startsWith(".demo.demo-stacked[data-collapsed]") || (s.startsWith(S12) && s.endsWith("::before"))
-      || VIDA.includes(s) || CODIGO.includes(s) || CARROSSEL.includes(s)).toBe(true);
+      || VIDA.includes(s) || CODIGO.includes(s) || CARROSSEL.includes(s) || INTERVALO.includes(s), s).toBe(true);
   });
 });

@@ -22,7 +22,7 @@ import {Calendar} from "@aurea-uds/react/calendar";
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `mode` | `"single" \| "range" \| "multiple"` | none | What a click does. `single` picks one day, `range` picks a start and an end, `multiple` collects days that need not touch. |
+| `mode` | `"single" \| "range" \| "multiple"` | none | What a click does. `single` picks one day, `range` picks a start and an end, `multiple` collects days that need not touch. In `range`, the days between the ends sit on one band and the ends close it, and the chosen band grows in with the firm spring. |
 | `selected` | `Date \| DateRange \| Date[]` | none | The current selection. Its shape follows `mode`. |
 | `onSelect` | `(value) => void` | none | Called with the new selection. Without it the calendar is read-only, which is a legitimate use: a month with days marked. |
 | `disabled` | `Matcher \| Matcher[]` | none | Days that cannot be picked — a date, a range, `{before}`/`{after}`, weekdays, or a function. This is what a native date input cannot do, and the reason this component exists. |

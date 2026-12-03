@@ -23,7 +23,7 @@ import {Icon, type AureaIcon, type AureaIconRegistry} from "./icon.js";
 import {Label, useCampo} from "./inputs.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
 import {formatarNumero} from "./numero.js";
-import {animarMola} from "./vida.js";
+import {animarMola, useEntradaNova} from "./vida.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens, usePeleSobreAMarca} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
@@ -794,6 +794,16 @@ const textoDaEtiqueta = (it: AureaTagItem) => it.textValue ?? (typeof it.label =
  * escolhida ganha o fundo com 10% da marca e a letra no destaque (`primaryEmphasis`), a pintura
  * da web.
  */
+/**
+ * A ETIQUETA QUE CHEGA (o lote 139, o 1.0-G): a que entra DEPOIS da primeira montagem cresce de 0,6 aparecendo, com a mola
+ * firme — o mesmo da web. A que já estava na tela não se move; com menos movimento, nada se move.
+ */
+function EtiquetaQueChega({nova, children}: {nova: boolean; children: React.ReactNode}) {
+  const v = useEntradaNova(nova);
+  if (!nova) return <>{children}</>;
+  return <Animated.View style={{opacity: v, transform: [{scale: v.interpolate({inputRange: [0, 1], outputRange: [0.6, 1]})}]}}>{children}</Animated.View>;
+}
+
 export function TagGroup({
   label, labelHidden, description, errorMessage, items, selectionMode = "none", selectedKeys,
   defaultSelectedKeys, onSelectionChange, onRemove, size = "md", variant = "default", icons, style, testID,
@@ -806,6 +816,9 @@ export function TagGroup({
   const escolhidos = selectedKeys ?? proprio;
   const escolhe = selectionMode !== "none";
   const m = medidasDaEtiqueta(t, size);
+  // O lote 139: o que estava na PRIMEIRA montagem não anima; o que chega depois, sim.
+  const montado = React.useRef(false);
+  React.useEffect(() => { montado.current = true; }, []);
 
   const escolher = (it: AureaTagItem) => {
     if (!escolhe || it.disabled) return;
@@ -843,8 +856,8 @@ export function TagGroup({
           );
           const estiloPrincipal = [s.principal, {gap: m.vao}];
           return (
+            <EtiquetaQueChega key={it.id} nova={montado.current}>
             <View
-              key={it.id}
               role="listitem"
               {...marcaHC(escolhida ? "escolhida" : "desligada")}
               testID={testID ? `${testID}-${it.id}` : undefined}
@@ -884,6 +897,7 @@ export function TagGroup({
                 </Pressable>
               )}
             </View>
+            </EtiquetaQueChega>
           );
         })}
       </View>

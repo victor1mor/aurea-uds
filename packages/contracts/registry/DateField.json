@@ -1,0 +1,146 @@
+{
+  "name": "DateField",
+  "category": "Date and Time",
+  "layer": "Component",
+  "maturity": "Ready",
+  "summary": "A date typed in parts — day, month and year, in the order of the language. The arrows step a part and it rolls.",
+  "icon": "calendar",
+  "platforms": {
+    "web": "supported",
+    "native": "planned"
+  },
+  "variants": [],
+  "sizes": [
+    "sm",
+    "md",
+    "lg"
+  ],
+  "responsive": {
+    "size": "visual"
+  },
+  "states": [
+    "default",
+    "focus",
+    "invalid",
+    "disabled"
+  ],
+  "tokens": [
+    "--focus-strong",
+    "--focus-width",
+    "--opacity-disabled",
+    "--primary",
+    "--radius-xs",
+    "--space-05",
+    "--subtle-foreground"
+  ],
+  "a11y": {
+    "role": "group",
+    "apg": "Each part is a spinbutton inside a group that takes the field's name, the pattern of the segmented date field in the references. The part names come from the language itself (Intl.DisplayNames), so there is no new string to translate.",
+    "keyboard": [
+      "ArrowUp",
+      "ArrowDown",
+      "ArrowLeft",
+      "ArrowRight",
+      "Home",
+      "End",
+      "Backspace",
+      "Tab"
+    ],
+    "keyboardNote": "Measured in a browser on 03/12/2026 (Chromium, real key presses on the field, lote 139 bench): ArrowUp and ArrowDown step the focused part and wrap (month 1 -> 12 -> 11); Home and End go to its minimum and maximum; typing a number fills the part and, once it is full, focus moves to the next part; Backspace erases, and on an empty part goes back to the previous one; ArrowLeft and ArrowRight move between the parts (reversed in right-to-left writing); each part is a Tab stop. The same rules are covered in tests/unit/lote139-escolha.test.tsx."
+  },
+  "dependencies": {
+    "engine": "none",
+    "icons": []
+  },
+  "related": {
+    "components": [
+      "DatePicker",
+      "Input",
+      "Field"
+    ],
+    "patterns": []
+  },
+  "source": {
+    "react": "packages/react/src/date-field.tsx#DateField"
+  },
+  "props": [
+    {
+      "name": "value",
+      "type": "Date | null",
+      "default": "—",
+      "description": "The date (controlled). null is empty."
+    },
+    {
+      "name": "defaultValue",
+      "type": "Date | null",
+      "default": "—",
+      "description": "The starting date when you do not control it."
+    },
+    {
+      "name": "onChange",
+      "type": "(date: Date | null) => void",
+      "default": "—",
+      "description": "Called with the date once day, month and year are all filled, and with null when one of them is erased."
+    },
+    {
+      "name": "locale",
+      "type": "string",
+      "default": "\"en-US\"",
+      "description": "The language: the order of the parts, the separators and the name of each part."
+    },
+    {
+      "name": "size",
+      "type": "\"sm\" | \"md\" | \"lg\"",
+      "default": "\"md\"",
+      "description": "The field height, the same scale as Input. Accepts a responsive object."
+    },
+    {
+      "name": "disabled",
+      "type": "boolean",
+      "default": "false",
+      "description": "No part takes focus or changes."
+    },
+    {
+      "name": "name",
+      "type": "string",
+      "default": "—",
+      "description": "Sends the value with the form, in a hidden input. Empty while a part is missing."
+    },
+    {
+      "name": "aria-invalid",
+      "type": "boolean",
+      "default": "false",
+      "description": "The invalid look, the same as the other fields. Inside a Field with error it arrives on its own."
+    },
+    {
+      "name": "aria-label",
+      "type": "string",
+      "default": "—",
+      "description": "The name of the group when there is no Field around it."
+    },
+    {
+      "name": "id",
+      "type": "string",
+      "default": "—",
+      "description": "Id of the group of parts."
+    },
+    {
+      "name": "className",
+      "type": "string",
+      "default": "—",
+      "description": "Merged onto the group, after the Aurea skin — your class wins on a tie."
+    },
+    {
+      "name": "aria-labelledby",
+      "type": "string",
+      "default": "—",
+      "description": "Names the group by another element. Inside a Field it arrives on its own, pointing at the Field label."
+    },
+    {
+      "name": "aria-describedby",
+      "type": "string",
+      "default": "—",
+      "description": "The hint and the error read after the name. Inside a Field it arrives on its own."
+    }
+  ]
+}

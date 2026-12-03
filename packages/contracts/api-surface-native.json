@@ -4,10 +4,10 @@
   "schemaVersion": "1.0",
   "totals": {
     "modulos": 37,
-    "componentes": 95,
-    "hooks": 28,
+    "componentes": 94,
+    "hooks": 30,
     "aliasesLiterais": 72,
-    "propsDistintas": 233
+    "propsDistintas": 232
   },
   "aliases": {
     "AureaButtonAppearance": {
@@ -1863,7 +1863,7 @@
     },
     "CheckboxProps": {
       "module": "inputs",
-      "raw": "ControleProps",
+      "raw": "ControleProps & { variant?: \"default\" | \"pill\"; tone?: \"success\"; }",
       "union": null
     },
     "RadioProps": {
@@ -1873,10 +1873,11 @@
     },
     "AureaRadioIndicatorPlacement": {
       "module": "inputs",
-      "raw": "\"start\" | \"end\"",
+      "raw": "\"start\" | \"end\" | \"none\"",
       "union": [
         "start",
-        "end"
+        "end",
+        "none"
       ]
     },
     "AureaRadioGroupVariant": {
@@ -4957,6 +4958,23 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "variant",
+              "optional": true,
+              "type": "\"default\" | \"pill\"",
+              "values": [
+                "default",
+                "pill"
+              ]
+            },
+            {
+              "name": "tone",
+              "optional": true,
+              "type": "\"success\"",
+              "values": [
+                "success"
+              ]
             }
           ]
         },
@@ -5481,7 +5499,8 @@
               "type": "AureaRadioIndicatorPlacement",
               "values": [
                 "start",
-                "end"
+                "end",
+                "none"
               ]
             },
             {
@@ -5509,7 +5528,7 @@
             {
               "name": "items",
               "optional": false,
-              "type": "Array<{ value: string; label: React.ReactNode; disabled?: boolean; }>",
+              "type": "Array<{ value: string; label: React.ReactNode; disabled?: boolean; icon?: AureaIcon; }>",
               "values": null
             },
             {
@@ -5529,6 +5548,33 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "size",
+              "optional": true,
+              "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\"",
+              "values": [
+                "sm",
+                "md",
+                "lg",
+                "xl",
+                "2xl"
+              ]
+            },
+            {
+              "name": "wrap",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "orientation",
+              "optional": true,
+              "type": "\"horizontal\" | \"vertical\"",
+              "values": [
+                "horizontal",
+                "vertical"
+              ]
             },
             {
               "name": "disabled",
@@ -7693,12 +7739,6 @@
               "optional": true,
               "type": "boolean",
               "values": null
-            },
-            {
-              "name": "shimmer",
-              "optional": true,
-              "type": "boolean",
-              "values": null
             }
           ]
         }
@@ -7989,19 +8029,6 @@
           ]
         },
         {
-          "name": "TextoBrilhando",
-          "kind": "function",
-          "propsType": null,
-          "props": [
-            {
-              "name": "render",
-              "optional": false,
-              "type": "(camada: \"base\" | \"faixa\" | \"parado\") => React.ReactElement",
-              "values": null
-            }
-          ]
-        },
-        {
           "name": "TextoQueTroca",
           "kind": "function",
           "propsType": null,
@@ -8029,7 +8056,9 @@
         "useAlturaQueSegue",
         "useEntradaDeLado",
         "useEntradaQueAssenta",
-        "useSobeQuandoMuda"
+        "useSobeQuandoMuda",
+        "useMarcaQueEntra",
+        "useEntradaNova"
       ],
       "clientDirective": false
     }

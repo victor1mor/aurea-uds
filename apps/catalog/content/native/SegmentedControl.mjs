@@ -24,6 +24,10 @@ export default {
   api: {
     disabled: "Dims the whole control; no segment takes the touch. Without it, the Field's.",
     justify: "Where the control sits in the row when it fits: start, center or end. When it does not fit, it scrolls from the start. No effect with fullWidth.",
+    size: "The height of the control: sm, md (the default), lg, xl and 2xl, the same steps as on the web.",
+    orientation: "horizontal (the default) or vertical, which stands the control up, every segment the width of the widest.",
+    wrap: "The track breaks onto more lines when the options do not fit, and takes the card radius.",
+    items: "The segments: value, label, disabled and icon — a picture before the label that switches to the filled form when chosen.",
     selectedStyle: "The colour of the selected segment (ADR-0084): current — the yellow capsule, the default — neutral (the white capsule with a shadow), contrast (graphite), brand (yellow), ring (a yellow ring), dot (a yellow dot before the label) and emphasis (the white capsule with the emphasis letter).",
   },
   examples: [
@@ -42,6 +46,20 @@ export default {
       valores: ["start", "center", "end"], estilo: larga,
       codigo: v => `<SegmentedControl justify="${v}" label="Period" items={periods} value={period} onChange={setPeriod} />`,
       peca: v => h(Segmentos, {justify: v, label: `Period, ${v}`})}),
+    cada({titulo: "Sizes", descricao: "The height steps, the same as on the web.",
+      valores: ["sm", "md", "lg", "xl", "2xl"], estilo: larga,
+      codigo: v => `<SegmentedControl size="${v}" label="Period" items={periods} value={period} onChange={setPeriod} />`,
+      peca: v => h(Segmentos, {size: v, label: `Period, ${v}`})}),
+    cada({titulo: "Orientation", descricao: "vertical stands the control up.",
+      valores: ["horizontal", "vertical"], estilo: larga,
+      codigo: v => `<SegmentedControl orientation="${v}" label="Period" items={periods} value={period} onChange={setPeriod} />`,
+      peca: v => h(Segmentos, {orientation: v, label: `Period, ${v}`})}),
+    {
+      title: "Wrapping",
+      description: "wrap breaks the track onto more lines instead of scrolling.",
+      code: `<SegmentedControl wrap label="Service" items={services} value={service} onChange={setService} />`,
+      render: () => h("div", {style: {width: "min(18rem, 100%)"}}, h(Segmentos, {wrap: true, items: TIPOS, inicial: "oil", label: "Service, wrapping"})),
+    },
     {
       title: "Full width",
       description: "fullWidth fills the row; each segment grows from its own label and never shrinks below it.",

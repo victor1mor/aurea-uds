@@ -55,6 +55,7 @@ export function useReduceMotion(): boolean | null {
  * Função, e não constante, para o teste conseguir trocar a plataforma entre um caso e outro.
  * Quem pega o `useNativeDriver: true` escrito à mão é o `native-e13.test.tsx`.
  */
-export function driverNativo(): boolean {
-  return Platform.OS !== "web";
+export function driverNativo(podeNoAparelho = true): boolean {
+  // `podeNoAparelho = false`: a animação mexe no que o driver nativo não anima (a largura, a altura) — vai pelo JS em todo lugar.
+  return podeNoAparelho && Platform.OS !== "web";
 }

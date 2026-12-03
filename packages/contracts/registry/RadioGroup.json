@@ -152,13 +152,13 @@
       "name": "indicatorPlacement",
       "type": "\"start\" | \"end\" | \"none\"",
       "default": "\"start\"",
-      "description": "Where the dot sits: start (the default) or end, at the end of the row with the name at the start — the native package's value. none removes it, only with variant=\"card\", where the card itself shows the choice; the option is still a native radio inside."
+      "description": "Where the dot sits: start (the default) or end, at the end of the row with the name at the start — the native package's value. none removes it, only with variant=\"card\", where the card itself shows the choice; the option is still a native radio inside. Native too."
     },
     {
       "name": "RadioGroup.Item",
       "type": "component",
       "default": "—",
-      "description": "The option: the Radio (value, label, description, disabled)."
+      "description": "The option: the Radio (value, label, description, disabled), and icon — a picture before the name that switches to the filled form when the option is chosen, the same as the native package."
     }
   ]
 }

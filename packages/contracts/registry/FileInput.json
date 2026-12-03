@@ -83,6 +83,24 @@
       "description": "More than one file per pick."
     },
     {
+      "name": "max",
+      "type": "number",
+      "default": "—",
+      "description": "The most files the field holds. Extra files are cut, and when it is full the drop area hides; removing a file brings it back."
+    },
+    {
+      "name": "value",
+      "type": "readonly File[]",
+      "default": "—",
+      "description": "The chosen files (controlled): the field shows these, and onChange gets the new list."
+    },
+    {
+      "name": "onChange",
+      "type": "(files: File[]) => void",
+      "default": "—",
+      "description": "Called with the whole list whenever a file is added or removed. A new row opens with the firm spring."
+    },
+    {
       "name": "onFilesChange",
       "type": "(files: File[]) => void",
       "default": "—",

@@ -106,20 +106,4 @@ export interface TagGroupProps {
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
-/**
- * O grupo de etiquetas da referência: as etiquetas numa fila que quebra, com rótulo, descrição e
- * erro; escolha de nenhuma, uma ou várias; e o X de tirar.
- *
- *     <TagGroup label="Assuntos" selectionMode="multiple" items={assuntos}
- *               selectedKeys={escolhidos} onSelectionChange={setEscolhidos} onRemove={tirar} />
- *
- * ⚠ **O X é IRMÃO da etiqueta, e não filho**, ao contrário da referência (lá o botão de tirar mora
- * dentro do item tocável). No iPhone, um tocável dentro de outro some para o VoiceOver (`check
- * 43`); aqui a etiqueta é uma moldura com duas partes lado a lado — a que escolhe e a que tira —,
- * como o `.tag-main` e o `.tag-remove` da web.
- *
- * Com escolha, cada etiqueta é um botão com o estado `selected`; sem escolha, é só texto. A
- * escolhida ganha o fundo com 10% da marca e a letra no destaque (`primaryEmphasis`), a pintura
- * da web.
- */
 export declare function TagGroup({ label, labelHidden, description, errorMessage, items, selectionMode, selectedKeys, defaultSelectedKeys, onSelectionChange, onRemove, size, variant, icons, style, testID, }: TagGroupProps): React.JSX.Element;

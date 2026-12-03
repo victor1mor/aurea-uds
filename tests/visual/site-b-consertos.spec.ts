@@ -67,7 +67,8 @@ test("a busca: o All vazio mostra as sugestões, e o texto digitado entra inteir
   const campo = busca.getByRole("combobox");
   await campo.pressSequentially("time");
   await expect(campo).toHaveValue("time");
-  await expect(opcoes.first()).toContainText("Timeline");
+  // Desde a 0.103.0 o `TimeField` vem antes da `Timeline`: as duas começam com "Time", e é isso que importa aqui.
+  await expect(opcoes.first()).toContainText(/Time(Field|line)/);
   for (let i = 0; i < 4; i++) await page.keyboard.press("Backspace");
   await expect(campo).toHaveValue("");
   await expect(opcoes).toHaveCount(11);

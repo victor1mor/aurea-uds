@@ -30,7 +30,7 @@
 // não hastear o `require` — que é aposta na configuração do consumidor, a mesma que a ADR-0038
 // recusa. O caminho profundo é preguiçoso **por construção**.
 import * as React from "react";
-import {Linking, Platform, Pressable, View, type StyleProp, type ViewStyle} from "react-native";
+import {Animated, Linking, Platform, Pressable, View, type StyleProp, type ViewStyle} from "react-native";
 import RNDateTimePicker, {DateTimePickerAndroid} from "@react-native-community/datetimepicker";
 import * as ImagePicker from "expo-image-picker";
 import {IconButton} from "./actions.js";
@@ -43,6 +43,7 @@ import {alturaDoTamanho, respiroDoTamanho, useCampo, type AureaFieldSize} from "
 import {FotoAmpliada, Image} from "./midia.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
+import {useEntradaNova} from "./vida.js";
 import type {AureaTokens} from "./tokens.js";
 
 const folha = criarFolha((t: AureaTokens) => ({
@@ -394,6 +395,16 @@ export interface PhotoInputProps {
  * | leitor de tela | *"Foto 2 de 3"* (com uma só, *"Foto"*) e *"Abre a foto"*; o X, *"Remover foto 2"* |
  * | inativo | a foto ainda abre (olhar não muda nada); o X não remove |
  */
+/**
+ * A MINIATURA QUE CHEGA (o lote 139, o 1.0-G): a foto escolhida DEPOIS da primeira montagem cresce de 0,6 aparecendo, com a
+ * mola firme. A que já estava na tela não se move; com menos movimento, nada se move.
+ */
+function MiniaturaQueChega({nova, style, children}: {nova: boolean; style: StyleProp<ViewStyle>; children: React.ReactNode}) {
+  const v = useEntradaNova(nova);
+  if (!nova) return <View style={style}>{children}</View>;
+  return <Animated.View style={[style, {opacity: v, transform: [{scale: v.interpolate({inputRange: [0, 1], outputRange: [0.6, 1]})}]}]}>{children}</Animated.View>;
+}
+
 export function PhotoInput({
   value = [], onChange, max = 1, source = "camera", disabled, offerSettings = true,
   onPermissionDenied, exif = false, addIcon = "camera", removeIcon = "x", style, testID,
@@ -410,6 +421,12 @@ export function PhotoInput({
   const nomeDa = (n: number) => value.length > 1
     ? `${strings.photo} ${n + 1} ${strings.positionOf} ${value.length}` : strings.photo;
   const fotoAberta = aberta != null ? value[aberta] : undefined;
+  // O lote 139: o que estava na primeira montagem não se move; o que chega depois cresce. A chave é o endereço (e a vez
+  // dele, se a mesma foto vier duas vezes) — com a POSIÇÃO na chave, tirar a primeira remontaria as outras.
+  const montado = React.useRef(false);
+  React.useEffect(() => { montado.current = true; }, []);
+  const vezes = new Map<string, number>();
+  const chaveDaFoto = (uri: string) => { const vez = vezes.get(uri) ?? 0; vezes.set(uri, vez + 1); return `${uri}-${vez}`; };
 
   const escolher = React.useCallback(async () => {
     if (source === "camera") {
@@ -462,7 +479,7 @@ export function PhotoInput({
 
       <View style={[s.galeria, value.length > 0 && s.comX]}>
         {value.map((foto, n) => (
-          <View key={`${foto.uri}-${n}`} style={s.miniatura}>
+          <MiniaturaQueChega key={chaveDaFoto(foto.uri)} nova={montado.current} style={s.miniatura}>
             <Pressable
               onPress={() => setAberta(n)}
               // No navegador o `react-native-web` não traduz `imagebutton` e joga o papel fora (bloco 1, 24/10/2026).
@@ -480,7 +497,7 @@ export function PhotoInput({
                 disabled={inativo}
                 onPress={() => onChange?.(value.filter((_, i) => i !== n))} />
             </View>
-          </View>
+          </MiniaturaQueChega>
         ))}
         {/* O gatilho SOME no limite, em vez de ficar aceso sem fazer nada. */}
         {!cheio && (

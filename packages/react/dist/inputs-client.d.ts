@@ -117,8 +117,16 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "d
 }
 export declare function RadioGroup({ label, labelHidden, description, error, value, defaultValue, onValueChange, name, disabled, invalid, orientation, required, variant, indicatorPlacement, children, className, ...props }: RadioGroupProps): React.JSX.Element;
 export declare namespace RadioGroup {
-    export { Radio as Item };
+    export { ItemDoGrupoDeRadio as Item };
 }
+/** A opção do grupo: o `Radio`, como o `RadioGroup.Item` do nativo. Com `icon` (o lote 139, 03/12/2026 — o mesmo nome do
+ *  nativo), o desenho vem colado ANTES do nome, decorativo (o nome já diz o que a opção é), na forma cheia quando a opção
+ *  está escolhida (ADR-0053). Sem `icon`, é o `Radio` de sempre. */
+export type RadioGroupItemProps = React.ComponentProps<typeof Radio> & {
+    /** O desenho antes do nome, como o prefixo do item de lista. Cheio quando escolhido. */
+    icon?: AureaIcon;
+};
+declare function ItemDoGrupoDeRadio({ icon, label, ...props }: RadioGroupItemProps): React.JSX.Element;
 export interface ListBoxItem {
     id: string;
     label: ReactNode;

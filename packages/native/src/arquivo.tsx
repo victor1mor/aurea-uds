@@ -37,6 +37,8 @@ import {Icon, type AureaIcon} from "./icon.js";
 import {alturaDoTamanho, respiroDoTamanho, useCampo} from "./inputs.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
+import {useAlturaQueAbre} from "./vida.js";
+import {useReduceMotion} from "./movimento.js";
 import type {AureaTokens} from "./tokens.js";
 
 const folha = criarFolha((t: AureaTokens) => ({
@@ -122,6 +124,22 @@ type Recusado = {nome: string; motivo: "tamanho" | "tipo"};
  * Para o leitor de tela: o gatilho é um botão com o nome do `Field` e o texto dele; cada
  * arquivo lê *"nome, tamanho"*; o X lê *"Remover nome"*; o aviso de recusa é anunciado.
  */
+/**
+ * A LINHA QUE ABRE (o lote 139, o 1.0-G — o mesmo da web): o arquivo escolhido DEPOIS da primeira montagem abre a altura
+ * com a mola suave, descendo e aparecendo; o que já estava na tela não se move. Com menos movimento, aparece de uma vez.
+ */
+function LinhaQueAbre({nova, children}: {nova: boolean; children: React.ReactNode}) {
+  const [aberta, setAberta] = React.useState(!nova);
+  // Abre só depois que a resposta do "menos movimento" chega (ela vem um instante depois de a linha nascer): com "sim",
+  // a linha aparece inteira; com "não", abre a altura.
+  const reduzir = useReduceMotion();
+  React.useEffect(() => { if (nova && reduzir !== null) setAberta(true); }, [reduzir]);
+  const a = useAlturaQueAbre(aberta);
+  if (!nova) return <>{children}</>;
+  if (!a.montado) return null;
+  return <View style={a.caixa}><View onLayout={a.aoMedir} style={a.conteudo}>{children}</View></View>;
+}
+
 export function FileInput({
   value = [], onChange, accept, max = 1, maxSize, disabled,
   addIcon = "paperclip", fileIcon = "file-text", removeIcon = "x", style, testID,
@@ -135,6 +153,12 @@ export function FileInput({
   const [recusados, setRecusados] = React.useState<Recusado[]>([]);
   const cheio = value.length >= max;
   const medida = {height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam))};
+  // O lote 139: o que estava na primeira montagem não abre; o que chega depois, sim. A chave da linha é o endereço (e a
+  // vez dele, se o mesmo arquivo vier duas vezes) — com a POSIÇÃO na chave, tirar o primeiro remontaria os outros, e eles
+  // "abririam" de novo.
+  const montado = React.useRef(false);
+  React.useEffect(() => { montado.current = true; }, []);
+  const vezes = new Map<string, number>();
 
   const escolher = React.useCallback(async () => {
     const r = await DocumentPicker.getDocumentAsync({
@@ -162,8 +186,10 @@ export function FileInput({
     <View testID={testID} style={[s.pilha, style]}>
       {value.map((arquivo, n) => {
         const tamanho = arquivo.size != null ? formatarTamanho(arquivo.size) : null;
+        const vez = vezes.get(arquivo.uri) ?? 0; vezes.set(arquivo.uri, vez + 1);
         return (
-          <View key={`${arquivo.uri}-${n}`} style={[s.caixa, medida, {paddingRight: 0}]}>
+          <LinhaQueAbre key={`${arquivo.uri}-${vez}`} nova={montado.current}>
+          <View style={[s.caixa, medida, {paddingRight: 0}]}>
             {/* O nome e o tamanho são UM elemento para o leitor; o X fica fora dele, porque
                 elemento acessível com coisa tocável dentro some no VoiceOver (check 43). */}
             <View style={s.nomeETamanho} accessible
@@ -180,6 +206,7 @@ export function FileInput({
               disabled={inativo}
               onPress={() => onChange?.(value.filter((_, i) => i !== n))} />
           </View>
+          </LinhaQueAbre>
         );
       })}
 

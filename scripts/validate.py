@@ -869,8 +869,10 @@ NAO_COMPONENTE = {"StringsContext", "SpriteContext", "PortalContext", "ThemeCont
 # O lote 137 (o que abre por cima): o destaque que desliza (dos menus), o texto que sobe quando muda (do título do `Dialog`
 # e do `EmptyState`) e o ícone que se transforma (do `Icon` num botão só de ícone). Mesma regra: base interna, fora do
 # barril e do `exports`; o movimento é da peça, sem prop.
+# O lote 139 (os campos de escolha com vida): a fila que anda (o FLIP das etiquetas do `TagGroup` que saem e entram), interna
+# do `vida-client.tsx` como as outras; o movimento é da peça, sem prop.
 NAO_HOOK_PUBLICO = {"useLarguraComMola", "useIconesQueTrocam", "useSegurar", "useSliderElastico", "useAlturaComMola",
-                    "useDestaqueQueDesliza", "useSobeQuandoMuda", "useTrocaDoIcone"}
+                    "useDestaqueQueDesliza", "useSobeQuandoMuda", "useTrocaDoIcone", "useFilaQueAnda"}
 # O lote 138a (o conteúdo com vida): as três partes de cliente do `Badge` e do `AvatarGroup`, que moram no
 # `vida-conteudo-client.tsx` porque a peça é de servidor (`markup.tsx`). Desenham a mesma marcação de antes e só
 # acrescentam o movimento; não saem pelo barril nem pelo `exports`, e não têm prop.

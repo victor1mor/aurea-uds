@@ -2,13 +2,13 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
-## v0.105.0
+## v0.103.0
 
 December 3, 2026
 
-The working shimmer returns on Text with readable muted letters, Radio and Switch descriptions match Checkbox, Accordion questions are headings, and rolling numbers no longer flash a zero.
+Choice fields move with the spring tokens, DateField and TimeField arrive, and native catches up with the web on Checkbox, RadioGroup and SegmentedControl.
 
-[Read full release notes →](https://aureauds.dev/release-v0-105-0.md)
+[Read full release notes →](https://aureauds.dev/release-v0-103-0.md)
 
 ## v0.102.0
 

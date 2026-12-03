@@ -35,19 +35,4 @@ export interface FileInputProps {
 export declare function formatarTamanho(bytes: number): string;
 /** O arquivo bate com o `accept`? Sem `accept`, ou sem tipo informado, a resposta é sim. */
 export declare function aceitaTipo(mimeType: string | undefined, accept: string | string[] | undefined): boolean;
-/**
- * Escolher arquivo do aparelho.
- *
- * | a pergunta | o que ficou |
- * |---|---|
- * | a pessoa **cancelou** o seletor? | nada muda: nem a lista, nem o aviso |
- * | o arquivo passa do **`maxSize`**? | é recusado, e o aviso aparece embaixo, em vermelho |
- * | o tipo não bate com o **`accept`**? | idem — o seletor do sistema filtra, a peça confere |
- * | o tamanho **não veio**? | aceito: não há o que medir, e o servidor confere |
- * | **quantos** cabem? | `max`, padrão 1; no limite o gatilho some, como no `PhotoInput` |
- * | **nome comprido**? | corta no MEIO (`relat…2026.pdf`), para a extensão continuar à vista |
- *
- * Para o leitor de tela: o gatilho é um botão com o nome do `Field` e o texto dele; cada
- * arquivo lê *"nome, tamanho"*; o X lê *"Remover nome"*; o aviso de recusa é anunciado.
- */
 export declare function FileInput({ value, onChange, accept, max, maxSize, disabled, addIcon, fileIcon, removeIcon, style, testID, }: FileInputProps): React.JSX.Element;
