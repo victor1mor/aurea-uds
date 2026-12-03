@@ -524,6 +524,45 @@ como deveria funcionar"*.
 
 ---
 
+## [0.107.0] — 2026-12-03
+
+**O lote 141: as provas que reprovavam às vezes na CI, consertadas na causa.** Quatro provas de navegador reprovavam de vez
+em quando nos pedidos #187, #189, #190 e #191, e a causa de cada uma foi achada e medida no contêiner da CI (a mesma imagem
+do `ci.yml`, em fila e em paralelo). Nenhuma prova antiga mudou: nenhuma espera a mais, nenhuma nova tentativa, nada tirado
+da CI. Visto pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos dois temas: *"pode, aprovado"*
+(03/12/2026).
+
+### Consertado
+
+- **O site: a caixa de exemplo que acende com ela na tela** (`apps/catalog/live/vivo.tsx`). A parte viva troca o desenho
+  pronto da caixa pelo exemplo de verdade quando ela chega perto da tela; quem chega de uma vez (o Tab, um link, a busca do
+  navegador) está nela no instante da troca. Duas coisas erradas, medidas nos três navegadores:
+  - a página pulava (143 px na página do `Button`): o navegador segura a rolagem por uma âncora no que está à vista, e a
+    âncora era o desenho pronto que a troca tira. Agora a caixa que ainda vai acender não serve de âncora. Era a causa do
+    clique no "Expand code" que se perdia no WebKit (a página pulava entre o apertar e o soltar do botão);
+  - o foco caía no `<body>` e o Tab seguinte recomeçava do topo. Agora quem estava num controle do desenho pronto continua
+    no mesmo controle do exemplo vivo, sem rolar. Era a causa da guarda "o Tab não entrou nas prévias" do Firefox.
+- **`MessageList`: quem está no fim continua no fim.** Quando a lista crescia duas vezes seguidas (as fotos do fim
+  terminando de carregar), o aviso de rolagem do primeiro crescimento chegava com a lista já maior, a conta decidia "saiu do
+  fim", e a conversa ficava 360 px acima da última. Agora só sai do fim quem sobe.
+- **`MessageList`: a rodinha de carregando não empurra a conversa.** Ao pedir as antigas, a faixa de cima ganha a rodinha e
+  cresce de 24 para 48, em cima de todas as mensagens; a posição só voltava no quadro seguinte, e quem lesse a página nesse
+  meio via a conversa 24 px abaixo. Agora a posição se segura na mesma troca em que as faixas das pontas mudam
+  (`loadingBefore`, `loadingAfter`, `hasMoreBefore`, `hasMoreAfter`). As duas da `MessageList` eram a causa da AN-02.
+- A quarta, o `Toggle` "Star" do alto contraste (pedido #191), já tinha a causa consertada na 0.100.0 (a altura do
+  `Accordion` que ainda animava com menos movimento).
+
+### Provas
+
+- `tests/visual/site-caixa-acende.spec.ts` (a página não pula quando a caixa acende; o foco continua na mesma peça) e dois
+  testes novos em `tests/visual/lote-h.spec.ts` (duas fotos que carregam seguidas; a rodinha de carregando, com o banco sem
+  o `?rapido`, para ela entrar sempre sozinha). No contêiner da CI, com o código de antes, reprovam nos três navegadores
+  (a da rodinha, 15 de 15, com 24); com o de agora, passam.
+- Medido no contêiner da CI, antes × depois: o "Expand code" do WebKit, 3 de 40 → 0 de 40; a guarda do Tab do Firefox em
+  paralelo, 1 de 6 → 0 de 6; as AN-02 inteiras, 125 em fila e 125 em paralelo, todas passando depois.
+
+---
+
 ## [0.106.0] — 2026-12-03
 
 **O lote 138c: os agentes com vida** (o 1.0-G, a onda 3, no grupo dos agentes e dos blocos de página). As dez peças de agente

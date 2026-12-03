@@ -50,6 +50,59 @@ test("AN-02 · a conversa abre no fim e carrega as antigas sem pular", async ({p
   expect(erros).toEqual([]);
 });
 
+// A CAUSA DA AN-02 QUE REPROVAVA ÀS VEZES NA CI (lote 141, 03/12/2026): a conversa abria 360 px acima da última. As fotos
+// do álbum do fim terminam de carregar depois da abertura, e a lista cresce; quando duas crescem seguidas — a segunda logo
+// depois do quadro da primeira —, o aviso de rolagem da primeira chegava com a lista já maior, a conta via a última
+// abaixo da tela e decidia "saiu do fim", e o crescimento seguinte não acompanhava. A máquina da CI, mais lenta, produzia
+// essa ordem às vezes; aqui ela é feita de propósito. Provado contra o defeito: com o código de antes, fica a 372 do fim
+// nos três navegadores.
+test("AN-02 · duas fotos que carregam seguidas não tiram do fim quem estava no fim", async ({page: p}) => {
+  await abrir(p);
+  expect(await noFim(p)).toBeLessThanOrEqual(1);
+  await p.evaluate(() => new Promise<void>((ok) => {
+    const itens = document.querySelectorAll("#rolador [data-message-id]");
+    const ultima = itens[itens.length - 1];
+    const cresce = (px: number) => { const d = document.createElement("div"); d.style.blockSize = `${px}px`; ultima.append(d); };
+    requestAnimationFrame(() => {
+      cresce(200);                                  // a primeira foto: neste quadro
+      setTimeout(() => { cresce(360); ok(); }, 0);  // a segunda: logo depois dele, antes do próximo
+    });
+  }));
+  await expect.poll(() => noFim(p), {message: "continua na última mensagem"}).toBeLessThanOrEqual(1);
+  // E continua lá: a conta não sai do fim alguns quadros depois.
+  await p.waitForTimeout(300);
+  expect(await noFim(p), "continua na última mensagem depois de assentar").toBeLessThanOrEqual(1);
+});
+
+// A OUTRA CAUSA DA PRIMEIRA AN-02 (lote 141, 03/12/2026): a mensagem do alto andava 24 px. Ao pedir as antigas, a faixa de
+// cima ganha a rodinha de "carregando" e cresce de 24 para 48 — em cima de todas as mensagens —, e a lista só segurava a
+// posição no quadro seguinte (pelo vigia de tamanho). Quem lesse a página nesse meio (a prova, num computador carregado,
+// 5 a 9 vezes em 50 no contêiner da CI) via a conversa 24 px abaixo. Aqui a leitura é feita a cada troca da página, logo
+// depois dela: nenhuma pode ver a mensagem do alto fora do lugar. O banco abre SEM o `?rapido`, com a espera de rede de
+// 0,7 s: assim a rodinha entra sempre numa troca só dela (no rápido, às vezes ela e as antigas entram juntas e o defeito
+// não aparece). Provado contra o defeito: com o código de antes, 24, nos três navegadores.
+test("AN-02 · a rodinha de carregando em cima não empurra a conversa nem por um instante", async ({page: p}) => {
+  await p.setViewportSize({width: 900, height: 900});
+  await p.goto(APP, {waitUntil: "networkidle"});
+  await p.evaluate(() => document.fonts.ready);
+  expect(await noFim(p), "abre na última mensagem").toBeLessThanOrEqual(1);
+  const maior = await p.evaluate(() => new Promise<number>((ok) => {
+    const sc = document.getElementById("rolador")!;
+    sc.scrollTop = 0;
+    const topo = sc.getBoundingClientRect().top;
+    const alvo = [...sc.querySelectorAll<HTMLElement>("[data-message-id]")].find((m) => m.getBoundingClientRect().top >= topo)!;
+    const onde = alvo.getBoundingClientRect().top;
+    let pior = 0;
+    // Cada troca da página — a rodinha entrando, as antigas chegando, a rodinha saindo — é lida logo depois de feita.
+    const mo = new MutationObserver(() => {
+      pior = Math.max(pior, Math.abs(alvo.getBoundingClientRect().top - onde));
+      if (JSON.parse(document.getElementById("janela")!.textContent!).primeira < 4940) { mo.disconnect(); ok(pior); }
+    });
+    mo.observe(document.body, {childList: true, subtree: true, characterData: true});
+  }));
+  expect(maior, "a mensagem do alto não saiu do lugar em nenhuma troca").toBeLessThanOrEqual(1);
+});
+
 test("AN-02 · a janela não passa de 200, e trazer as recentes de volta também não pula", async ({page: p}) => {
   await abrir(p);
   // Sobe até a janela encher e começar a soltar as recentes.

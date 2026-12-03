@@ -125,6 +125,12 @@ const preparadas = new WeakSet<Element>();
 
 function CaixasVivas({starters, extras}: {starters: Starters; extras: Extras}) {
   const [ligadas, setLigadas] = useState<Ligada[]>(() => {
+    // A PÁGINA NÃO PULA quando uma caixa acende com ela na tela (lote 141, 03/12/2026). O navegador segura a rolagem por
+    // uma "âncora", um pedaço do que está à vista (`overflow-anchor`, no Chromium, no Firefox e no WebKit). Quando a âncora
+    // é o desenho pronto da caixa, e a troca o tira da página, o navegador escolhe outra e a página pula — medido na
+    // página do Button: 143 px, nos três, com a caixa do mesmo tamanho antes e depois. Fora da escolha de âncora, a caixa
+    // não pula; quem segura a rolagem passa a ser o que está em volta dela, que não muda.
+    for (const c of document.querySelectorAll<HTMLElement>("[data-vivo]")) c.style.overflowAnchor = "none";
     const caixas = [...document.querySelectorAll<HTMLElement>("[data-vivo]")].filter(perto);
     caixas.forEach((c) => preparadas.add(c));
     return caixas.map((c) => preparar(starters, extras, c)).filter((l): l is Ligada => l !== null);
@@ -150,9 +156,25 @@ function CaixasVivas({starters, extras}: {starters: Starters; extras: Extras}) {
       h(Viva, {painel: l.painel, estatico: l.estatico, elemento: l.elemento})), l.painel, l.nome)));
 }
 
+// O FOCO NÃO SE PERDE quando a caixa acende (lote 141, 03/12/2026). Quem chega à caixa pelo teclado antes de ela acender
+// está num botão do desenho pronto; a troca tira esse botão da página, e o foco caía no `<body>` — no Firefox, o Tab
+// seguinte recomeçava do topo da página. Medido em `checkbox.html`: a caixa acende de 4 a 10 ms depois do Tab. O vivo é o
+// mesmo exemplo do desenho pronto (o gerador desenha com o mesmo componente), então o foco vai para a peça na MESMA
+// posição entre as que recebem foco; se não houver, para a própria caixa (que recebe foco), e nunca para o `<body>`.
+const RECEBE_FOCO = "a[href],button,input,select,textarea,summary,iframe,[tabindex],[contenteditable]";
+const quemRecebeFoco = (nos: Node[]) => nos.flatMap((n) => n instanceof Element
+  ? [...(n.matches(RECEBE_FOCO) ? [n] : []), ...n.querySelectorAll(RECEBE_FOCO)] : []);
+
 function Viva({painel, estatico, elemento}: {painel: HTMLElement; estatico: ChildNode[]; elemento: unknown}) {
   useLayoutEffect(() => {
+    const ativo = document.activeElement;
+    const comFoco = !!ativo && estatico.some((n) => n.contains(ativo));
+    const posicao = comFoco ? quemRecebeFoco(estatico).indexOf(ativo!) : -1;
     for (const n of estatico) n.remove();
+    if (comFoco) {
+      const alvo = posicao >= 0 ? quemRecebeFoco([...painel.childNodes])[posicao] : undefined;
+      ((alvo as HTMLElement | undefined) ?? painel).focus({preventScroll: true});
+    }
     painel.dataset.ligada = "sim";
   }, [painel, estatico]);
   return elemento as ReactNode;
