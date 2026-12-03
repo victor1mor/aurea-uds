@@ -10,7 +10,7 @@ import {Icon, type IconName} from "./system.js";
 import {Button, IconButton, CloseButton} from "./actions.js";
 // NotificationCenter aceita `side`: o tipo é do módulo que define overlay, não uma cópia.
 import {Dialog, type OverlaySide} from "./overlays.js";
-import {abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha} from "./vida-client.js";
+import {abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha, useAlturaComMola, useSobeQuandoMuda, balancarSino, NumeroQueRola} from "./vida-client.js";
 
 // `oracle` saiu daqui (achado M9, 26/07/2026): estava no tipo e no CSS, e NÃO estava na
 // ficha — ou seja, era superfície pública que o contrato não declarava. E é vocabulário do
@@ -292,7 +292,13 @@ function CorpoDoDataState({state,message,skeleton,emptyTitle,emptyIcon,action,ch
 }
 // `framed` (o site B, aprovado pela bancada em 01/11/2026): o ícone dentro da moldura redonda, a mesma do nativo (R-15).
 // Variação: sem ele, o ícone continua solto, como sempre.
-export function EmptyState({icon="file",title,titleAs:TitleTag="h3",description,action,state,framed}:{icon?:IconName;title:ReactNode;titleAs?:"h2"|"h3"|"h4"|"p";description?:ReactNode;action?:ReactNode;state?:UniversalState;framed?:boolean}){const s=useAureaStrings();const desc=description??(state?proprio(s.universalState,state):null);const glifo=<Icon name={icon} size="xl"/>;return <div className="empty-state" data-state={state}>{framed?<span className="empty-state-frame">{glifo}</span>:glifo}<TitleTag className="empty-title">{title}</TitleTag>{desc&&<p className="muted">{desc}</p>}{action}</div>}
+// O lote 137 (o 1.0-G): quando o estado troca (o título ou o texto mudam), eles sobem do borrão no lugar e a altura da caixa
+// acompanha com a mola suave, em vez de pular; o ícone novo se transforma (o `Icon`). Parado, a marcação é a de antes.
+export function EmptyState({icon="file",title,titleAs:TitleTag="h3",description,action,state,framed}:{icon?:IconName;title:ReactNode;titleAs?:"h2"|"h3"|"h4"|"p";description?:ReactNode;action?:ReactNode;state?:UniversalState;framed?:boolean}){const s=useAureaStrings();const desc=description??(state?proprio(s.universalState,state):null);
+  const caixa=React.useRef<HTMLDivElement>(null),tit=React.useRef<HTMLElement>(null),txt=React.useRef<HTMLParagraphElement>(null);
+  const chave=typeof title==="string"||typeof title==="number"?`${title}|${typeof desc==="string"?desc:""}`:null;
+  useAlturaComMola(caixa,chave,chave!==null);useSobeQuandoMuda(tit,title);useSobeQuandoMuda(txt,desc);
+  const glifo=<Icon name={icon} size="xl"/>;return <div ref={caixa} className="empty-state" data-state={state}>{framed?<span className="empty-state-frame">{glifo}</span>:glifo}<TitleTag ref={tit as React.Ref<never>} className="empty-title">{title}</TitleTag>{desc&&<p ref={txt} className="muted">{desc}</p>}{action}</div>}
 
 
 
@@ -314,6 +320,12 @@ function groupNotifications(items:NotificationItem[]):Array<{label?:string;items
   }
   return out;
 }
+// A linha que chega com o painel aberto abre a altura com a mola suave (o lote 137); as que já estavam, não.
+function LinhaDoAviso({nova,children}:{nova:boolean;children:ReactNode}){
+  const ref=React.useRef<HTMLLIElement>(null);
+  React.useLayoutEffect(()=>{if(nova)return abrirAltura(ref.current)},[]);
+  return <li ref={ref}>{children}</li>;
+}
 export function NotificationCenter({items,onItemClick,onMarkAllRead,label,icon="bell",side="bottom"}:{items:NotificationItem[];onItemClick?:(item:NotificationItem)=>void;onMarkAllRead?:()=>void;label?:string;icon?:IconName;side?:OverlaySide}){
   const s=useAureaStrings();
   const portal=usePortalContainer();
@@ -323,6 +335,8 @@ export function NotificationCenter({items,onItemClick,onMarkAllRead,label,icon="
   const baseId=React.useId();
   const seen=React.useRef<Set<string>|undefined>(undefined);
   const [announce,setAnnounce]=React.useState("");
+  // O lote 137 (o 1.0-G): ao abrir, o sino balança, pendurado no alto; a contagem rola quando muda.
+  const gatilho=React.useRef<HTMLSpanElement>(null);
   React.useEffect(()=>{
     const ids=new Set(items.map(i=>i.id));
     if(seen.current===undefined){seen.current=ids;return}
@@ -344,10 +358,10 @@ export function NotificationCenter({items,onItemClick,onMarkAllRead,label,icon="
       ?<button type="button" className="notification-item" data-read={it.read||undefined} onClick={()=>{it.onPress?.();it.onClick?.();onItemClick?.(it)}}>{body}</button>
       :<div className="notification-item" data-read={it.read||undefined}>{body}</div>;
   };
-  return <BasePopover.Root>
-    <span className="notification-trigger">
+  return <BasePopover.Root onOpenChange={(o)=>{if(o)balancarSino(gatilho.current?.querySelector(".icon"))}}>
+    <span ref={gatilho} className="notification-trigger">
       <BasePopover.Trigger render={<IconButton variant="ghost" icon={icon} label={unread?`${title} (${unread})`:title}/>}/>
-      {unread>0&&<span className="notification-count" aria-hidden="true">{unread>99?"99+":unread}</span>}
+      {unread>0&&<span className="notification-count" aria-hidden="true"><NumeroQueRola>{unread>99?"99+":String(unread)}</NumeroQueRola></span>}
     </span>
     <BasePopover.Portal container={portal}><BasePopover.Positioner className="positioner" side={side} sideOffset={8}>
       <BasePopover.Popup className="popover notification-panel" aria-label={title}>
@@ -360,7 +374,7 @@ export function NotificationCenter({items,onItemClick,onMarkAllRead,label,icon="
             {groups.map((g,gi)=>{const gid=baseId+gi;return <React.Fragment key={gi}>
               {g.label&&<p className="notification-group-label" id={gid}>{g.label}</p>}
               <ul className="notification-sublist" aria-labelledby={g.label?gid:undefined}>
-                {g.items.map(it=><li key={it.id}>{renderRow(it)}</li>)}
+                {g.items.map(it=><LinhaDoAviso key={it.id} nova={!!seen.current&&!seen.current.has(it.id)}>{renderRow(it)}</LinhaDoAviso>)}
               </ul>
             </React.Fragment>})}
           </div>

@@ -866,7 +866,11 @@ NAO_COMPONENTE = {"StringsContext", "SpriteContext", "PortalContext", "ThemeCont
 # da peça (`onHoldConfirm`, `elastic`), declarada na ficha dela. Lista curta, e crescer exige justificar aqui.
 # O lote 136 (a navegação com vida): a altura com mola, que as `Tabs` e a `CommandPalette` usam por dentro. Também não sai
 # pelo barril nem pelo `exports`, e não tem prop: o movimento é da peça, e com menos movimento não acontece.
-NAO_HOOK_PUBLICO = {"useLarguraComMola", "useIconesQueTrocam", "useSegurar", "useSliderElastico", "useAlturaComMola"}
+# O lote 137 (o que abre por cima): o destaque que desliza (dos menus), o texto que sobe quando muda (do título do `Dialog`
+# e do `EmptyState`) e o ícone que se transforma (do `Icon` num botão só de ícone). Mesma regra: base interna, fora do
+# barril e do `exports`; o movimento é da peça, sem prop.
+NAO_HOOK_PUBLICO = {"useLarguraComMola", "useIconesQueTrocam", "useSegurar", "useSliderElastico", "useAlturaComMola",
+                    "useDestaqueQueDesliza", "useSobeQuandoMuda", "useTrocaDoIcone"}
 # O lote 138a (o conteúdo com vida): as três partes de cliente do `Badge` e do `AvatarGroup`, que moram no
 # `vida-conteudo-client.tsx` porque a peça é de servidor (`markup.tsx`). Desenham a mesma marcação de antes e só
 # acrescentam o movimento; não saem pelo barril nem pelo `exports`, e não têm prop.
@@ -2573,6 +2577,7 @@ TRADUZ_ESTADO = {
     "active": "active",
     "read": "read",
     "elastic-dragging": "dragging",
+    "on": "highlighted",           # o destaque que desliza dos menus (o lote 137): aceso sobre o item apontado, o `highlighted` da ficha
     "password-visible": "visible",   # o PasswordField (o lote 135): a senha à vista, o `visible` da ficha; o risco do olho se desenha   # o Slider elástico (o lote 124): o arrasto que estica, o mesmo `dragging` da ficha
 }
 # Atributo que não é ESTADO de componente, e por isso não se cobra em `states`:
@@ -2638,6 +2643,10 @@ NAO_E_ESTADO = {
     # peça, num contêiner ou no `<html>`, no molde dos estilos do passo B. Escolha, não estado.
     "glow": "é o BRILHO do botão principal que o app escolhe (`glow`, ADR-0086), não estado",
     "ring": "é o FIO do fundo suave que o app escolhe (`ring`, ADR-0086), não estado",
+    # O lote 137 (o que abre por cima): `data-menu-vida` marca o painel dos menus que entra com a cascata (a peça o põe
+    # sempre), e `data-glide` diz que o destaque que desliza está ligado (só com mouse e sem menos movimento). MODO, não estado.
+    "menu-vida": "é a MARCA do painel dos menus com a entrada em cascata (o lote 137), posta pela peça, não estado",
+    "glide": "é o MODO do menu com o destaque que desliza ligado (o lote 137), posto pelo efeito, não estado",
 }
 _css_sem_comentario = re.sub(r"/\*.*?\*/", "", core_src, flags=re.S)
 _pintados = {m for m in re.findall(r"\[data-([a-z-]+)", _css_sem_comentario)}

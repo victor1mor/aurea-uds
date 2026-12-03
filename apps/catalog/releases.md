@@ -10,6 +10,14 @@ Content pieces move with the spring tokens, the Carousel stops with the current 
 
 [Read full release notes →](https://aureauds.dev/release-v0-102-0.md)
 
+## v0.101.0
+
+December 3, 2026
+
+Menus, dialogs, popovers, progress and empty states move with the spring tokens, a button's icon morphs when it changes, and the web Button gains leading and trailing slots.
+
+[Read full release notes →](https://aureauds.dev/release-v0-101-0.md)
+
 ## v0.100.0
 
 December 2, 2026

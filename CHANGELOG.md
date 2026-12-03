@@ -580,6 +580,62 @@ bancada, *"Sim, sombra em todos"* e *"Nome do celular na web"*.
 
 ---
 
+## [0.101.0] — 2026-12-03
+
+**O lote 137: o que abre por cima, com vida** (o 1.0-G, a onda 3). Os menus, as janelas, as janelinhas, a dica, os avisos de
+progresso e o estado vazio que já existiam ganham o movimento dos tokens de mola (ADR-0096), na web e no nativo; o ícone de
+um botão se transforma quando troca; e o `Button` da web e o `EmptyState` do nativo ganham o que o outro alvo já tinha.
+Visto pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos dois temas, com e sem "menos movimento"
+(*"Pode, aprovado"*, 03/12/2026).
+
+### Mudado
+
+- **Web, o movimento** (só se move a troca; parado, o HTML é o de antes; com menos movimento, nada se move):
+  - `DropdownMenu`, `ContextMenu`, `Menubar` e os submenus (o mesmo painel): o menu cresce de perto do gatilho com a mola, os itens entram
+    um depois do outro, de cima para baixo, e o fundo do item sob o mouse desliza de um item ao outro. Pelo teclado, ele pula,
+    sem deslizar.
+  - `Icon` dentro de um botão só de ícone: quando o nome do ícone muda (copiar → visto), o velho sai girando e encolhendo e o
+    novo entra girando e crescendo (a mola firme). A troca só do peso (o item escolhido cheio) não anima; o `ThemeToggle` e
+    o ícone do botão com texto continuam com o movimento que já tinham.
+  - `Dialog` e `ConfirmDialog`: a janela sobe um pouco e cresce de 0,96 até o tamanho final (a mola suave); era crescer de
+    1,05. Quando o título muda, o novo sobe do borrão.
+  - `Drawer`: chega com a mola suave e assenta.
+  - `Popover`, `HoverCard` e `Tooltip`: assentam com a mola, crescendo de perto do que os abriu.
+  - `Progress` e `ProgressCircle`: andam até o valor novo com a mola firme, e o número do `Progress` rola junto. A barra sem
+    total não muda.
+  - `Skeleton`: o pulso dura 2 s, e cada caixa de um grupo pulsa um pouco depois da de cima.
+  - `EmptyState`: quando o texto muda, o novo sobe e a altura anda até a nova.
+  - `NotificationCenter`: ao abrir, o sino balança um pouco, e a lista cresce de perto dele.
+- **Nativo, o movimento** (com as molas de `t.spring`; com menos movimento, nada se move):
+  - `DropdownMenu` e `Popover`: entram com a mola (o menu, a suave; a janelinha, a firme), e os itens do menu entram um depois
+    do outro. A saída continua rápida, no tempo de antes.
+  - `IconButton`: o ícone se transforma como na web.
+  - `Dialog` e `ConfirmDialog`: a janela sobe um pouco e cresce de 0,96 até o tamanho final.
+  - `Drawer`: chega com a mola suave.
+  - `BottomSheet`: solta depois do ponto, sai com a velocidade do dedo; antes do ponto, volta com a mola; o fundo escuro
+    clareia conforme ela desce; e se o dedo desce e volta acima de onde começou, ela sobe só um pouco, com resistência.
+  - `Progress`: anda até o valor novo com a mola firme.
+  - `Skeleton`: o pulso dura 2 s, como na web.
+  - `EmptyState`: quando o texto muda, o novo sobe e a altura acompanha.
+
+### Acrescentado (a paridade web × nativo)
+
+- **`leading` e `trailing` no `Button` da web**: o encaixe livre antes e depois do texto (um logo, uma imagem, um número),
+  com o mesmo nome do nativo. A Aurea não tinge o que entra.
+- **`framed` no `EmptyState` do nativo**: com `framed={false}`, o ícone fica solto, sem a moldura redonda, como o padrão da
+  web. Sem a prop, nada muda (a moldura continua).
+
+### O que ficou de fora
+
+- O aviso de cookies que vira painel (muda a forma da peça): só com pergunta à parte.
+- A barra que fica verde ao chegar a 100%: mostrada na bancada como pergunta, sem resposta; não construída.
+- A gaveta do nativo arrastada com o dedo (seria um jeito novo de fechar), o esqueleto do nativo em onda (as caixas pulsam
+  por um relógio só), o esqueleto da web que se revela ao terminar e o círculo que enche ao aparecer.
+- **Achado, de antes do lote:** no navegador (`react-native-web`), um arrasto da `BottomSheet` cujo primeiro passo já passa
+  de 6 trava a folha; com passos pequenos, como um dedo, ela segue. Igual na 0.100.0.
+
+---
+
 ## [0.100.0] — 2026-12-02
 
 **O lote 136: a navegação com vida e a paridade do nativo** (o 1.0-G, a onda 3, no grupo Navegação). As peças de navegação

@@ -37,8 +37,11 @@ describe("a folha de baixo sobe com o teclado", () => {
     render(<AureaProvider><BottomSheet open title="Novo veículo" onClose={() => {}}><Text>campo</Text></BottomSheet></AureaProvider>);
     const casca = __instancias("KeyboardAvoidingView");
     expect(casca).toHaveLength(1);
-    // O fundo escuro É a casca: a folha encosta embaixo dela e sobe quando ela encolhe.
-    expect(StyleSheet.flatten(casca[0].style)).toMatchObject({flex: 1, backgroundColor: t.color.overlay});
+    // A casca ocupa a tela: a folha encosta embaixo dela e sobe quando ela encolhe. ~~O fundo escuro É a casca~~ → desde o
+    // lote 137 o véu é uma camada dentro dela, que clareia com o arrasto (`native-lote137-abre-por-cima.test.tsx`).
+    expect(StyleSheet.flatten(casca[0].style)).toMatchObject({flex: 1});
+    expect(__instancias("Animated.View").map((p) => StyleSheet.flatten(p.style as never) as Record<string, unknown>)
+      .some((e) => e?.backgroundColor === t.color.overlay)).toBe(true);
   });
 });
 

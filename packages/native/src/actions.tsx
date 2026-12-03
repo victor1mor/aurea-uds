@@ -24,7 +24,7 @@ import {aroDoEstilo, brilhoDoBotao, canto, comOpacidade, criarFolha, fioDoAcabam
 import {AnelQueGira} from "./giro.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
 import {TextoQueTroca, useLarguraQueAcompanha, useSegurar} from "./vida.js";
-import {Icon, type AureaIconRegistry, type AureaIcon, type IconWeight} from "./icon.js";
+import {GlifoParado, Icon, type AureaIconRegistry, type AureaIcon, type IconWeight} from "./icon.js";
 import {Text} from "./text.js";
 import {AvisosContext, useAltoContraste, useAureaStrings, useAureaTheme, useAureaTokens, useSobreAMarca, type SobreAMarcaValor} from "./theme.js";
 import type {AureaStrings} from "./strings.js";
@@ -581,8 +581,11 @@ function BotaoDeIcone({
         <Animated.View style={giroDoIcone ? {opacity: giro, transform: [
           {rotate: giro.interpolate({inputRange: [0, 1], outputRange: ["-90deg", "0deg"]})},
           {scale: giro.interpolate({inputRange: [0, 1], outputRange: [0.5, 1]})}]} : null}>
-          <Icon name={name} size={ICONE[size]} icons={icons} weight={pesoDoIcone}
-                color={corDaLetraDoIcone} />
+          {/* A chave de tema gira o glifo dela: o `Icon` não faz a troca dele por cima (o lote 137). */}
+          <GlifoParado.Provider value={!!giroDoIcone}>
+            <Icon name={name} size={ICONE[size]} icons={icons} weight={pesoDoIcone}
+                  color={corDaLetraDoIcone} />
+          </GlifoParado.Provider>
         </Animated.View>
       </View>
     </Pressable>

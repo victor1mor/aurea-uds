@@ -33,6 +33,7 @@ import { Icon } from "./icon.js";
 import { Text } from "./text.js";
 import { ForaDaMarca, useDirecaoRtl, useTokensDoApp } from "./theme.js";
 import { useReduceMotion, driverNativo } from "./movimento.js";
+import { estiloDaCascata } from "./vida.js";
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // A folha
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -293,9 +294,10 @@ function CamadaPresa({ c, side, seta = false, menu = false, label, testID, child
                 progresso.setValue(1);
                 return;
             }
-            const laco = Animated.timing(progresso, {
-                toValue: 1, duration: tf.size.durationBase, useNativeDriver: driverNativo(),
-                easing: Easing.bezier(...tf.easing.easeStandard),
+            // O lote 137: entra com a mola (era o relógio de 180) — o menu, com a suave; a janelinha (`Popover`), com a firme,
+            // que assenta mais depressa. A saída continua no relógio rápido: sai mais rápido do que entra.
+            const laco = Animated.spring(progresso, {
+                toValue: 1, ...(menu ? tf.spring.springSmooth : tf.spring.springFirm), useNativeDriver: driverNativo(),
             });
             laco.start();
             return () => laco.stop();
@@ -322,7 +324,8 @@ function CamadaPresa({ c, side, seta = false, menu = false, label, testID, child
         // O relógio de garantia: o `Modal` sai mesmo que o fim da animação não chegue.
         const relogio = setTimeout(terminar, tf.size.durationBase);
         return () => { laco.stop(); clearTimeout(relogio); };
-    }, [c.aberto, pronto, saindo, reduzir, progresso, tf.size.durationBase, tf.size.durationFast, tf.easing.easeStandard]);
+    }, [c.aberto, pronto, saindo, reduzir, progresso, menu, tf.spring.springSmooth, tf.spring.springFirm,
+        tf.size.durationBase, tf.size.durationFast, tf.easing.easeStandard]);
     // O passo vem do lado do gatilho: abaixo dele, o painel desce; acima, sobe. O da referência é a
     // distância, no máximo 12.
     const passo = Math.min(distancia, alturaDaSeta(tf));
@@ -345,7 +348,7 @@ function CamadaPresa({ c, side, seta = false, menu = false, label, testID, child
                             entrada,
                         ], children: [seta && pos && ancora && tamanho
                                 ? _jsx(Seta, { tf: tf, lado: pos.lado, ancora: ancora, painel: { ...tamanho, x: pos.left, y: pos.top } })
-                                : null, children] })] })) : null }) }));
+                                : null, _jsx(CascataDoMenu.Provider, { value: menu && !saindo ? progresso : null, children: children })] })] })) : null }) }));
 }
 /**
  * A seta: a medida e o lugar da referência (20 × 12, apontando para o MEIO do gatilho, a 12 das
@@ -412,7 +415,24 @@ export function DropdownMenu({ trigger, items, side = "bottom", label, testID })
     const ctx = { tf, s, subAberto, setSubAberto, marcado, marcar, fechar: c.fechar };
     return (_jsxs(_Fragment, { children: [c.gatilho, _jsx(CamadaPresa, { c: c, side: side, menu: true, label: label, testID: testID, children: _jsx(ScrollView, { style: s.rolagem, children: renderizar(items, "", null, ctx) }) })] }));
 }
+/** O valor da entrada do menu, para a cascata dos itens (o lote 137). `null`: sem cascata (fechando, ou fora do menu). */
+const CascataDoMenu = React.createContext(null);
+/** Um item do primeiro nível, na cascata: entra `space1` acima, um pouco depois do anterior. */
+function ItemEmCascata({ i, children }) {
+    const v = React.useContext(CascataDoMenu);
+    const tf = useTokensDoApp();
+    if (!v)
+        return _jsx(_Fragment, { children: children });
+    return _jsx(Animated.View, { style: estiloDaCascata(v, i, tf.size.space1), children: children });
+}
 function renderizar(items, prefixo, paiSub, ctx) {
+    // Só o primeiro nível entra em cascata; o submenu aberto depois aparece no lugar.
+    if (prefixo === "") {
+        return renderizarNivel(items, prefixo, paiSub, ctx).map((no, i) => _jsx(ItemEmCascata, { i: i, children: no }, `c${i}`));
+    }
+    return renderizarNivel(items, prefixo, paiSub, ctx);
+}
+function renderizarNivel(items, prefixo, paiSub, ctx) {
     const { s, subAberto } = ctx;
     return items.map((it, i) => {
         const k = `${prefixo}${i}`;

@@ -5,7 +5,7 @@
   "totals": {
     "modulos": 43,
     "componentes": 151,
-    "hooks": 17,
+    "hooks": 20,
     "aliasesLiterais": 128,
     "propsDistintas": 436
   },
@@ -3038,6 +3038,18 @@
               "name": "quiet",
               "optional": true,
               "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "leading",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            },
+            {
+              "name": "trailing",
+              "optional": true,
+              "type": "React.ReactNode",
               "values": null
             },
             {
@@ -12177,7 +12189,10 @@
         "useIconesQueTrocam",
         "useSegurar",
         "useSliderElastico",
-        "useAlturaComMola"
+        "useAlturaComMola",
+        "useDestaqueQueDesliza",
+        "useSobeQuandoMuda",
+        "useTrocaDoIcone"
       ],
       "clientDirective": false
     },

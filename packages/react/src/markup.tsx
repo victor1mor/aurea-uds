@@ -679,7 +679,8 @@ export function Progress({value,label,detail,tone="brand",showLabel,showValue,si
   return <div className={cx("progress-field",className)}>
     {rotuloVisivel&&<span className="progress-label" aria-hidden="true">{label}</span>}
     {temApoio&&<div className="progress-detail" aria-hidden={emTexto!=null||undefined}>{detail}</div>}
-    {valor&&<div className="progress-detail" aria-hidden="true">{valor}</div>}
+    {/* O lote 137 (o 1.0-G): o número mostrado rola junto com a barra (o `NumeroQueRola`, que parado é o texto inteiro). */}
+    {valor&&<div className="progress-detail" aria-hidden="true"><NumeroQueRola>{valor}</NumeroQueRola></div>}
     <div className={cx("progress",semTotal&&"progress-indeterminate",tone!=="brand"&&`progress-tone-${tone}`,size!=="md"&&`progress-${size}`)} role="progressbar"
       aria-label={label} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct} aria-valuetext={valuetext}>
       <span style={pct==null?undefined:{width:`${pct}%`}}/></div>

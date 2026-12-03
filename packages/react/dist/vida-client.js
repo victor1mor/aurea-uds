@@ -17,7 +17,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 //
 // Quem pediu menos movimento vê a troca de uma vez (`reduzMovimento`, a mesma pergunta do `useDeslize`). Sem a folha da
 // Aurea na página, também: os tempos saem dos tokens dela, e sem token não há animação.
-import { useLayoutEffect, useRef, useState } from "react";
+import React, { useLayoutEffect, useRef, useState } from "react";
 import { reduzMovimento } from "./pure.js";
 import { MOLAS } from "./molas.js";
 // O tempo de um token em ms. ⚠ O empacotador do app reescreve a folha: `753ms` sai `.753s` (medido no banco do lote 124,
@@ -716,4 +716,126 @@ export function entrarDoBorrao(el, sx) {
     if (!t)
         return;
     el.animate([{ transform: `translateX(${passoDoToken(sx)})`, opacity: 0, filter: "blur(5px)" }, { transform: "none", opacity: 1, filter: "blur(0)" }], t);
+}
+// ── O QUE ABRE POR CIMA (o lote 137, a onda 3) ──────────────────────────────────────────────────────────────────────────
+// O destaque que desliza no menu, o título e a dica que sobem do borrão quando o texto muda, e o ícone que se transforma.
+/** A última entrada foi pelo teclado? O destaque do menu PULA com o teclado e DESLIZA com o mouse. */
+let entradaPorTeclado = false;
+if (typeof document !== "undefined") {
+    document.addEventListener("keydown", () => { entradaPorTeclado = true; }, true);
+    document.addEventListener("pointermove", () => { entradaPorTeclado = false; }, true);
+}
+/**
+ * O MENU COM VIDA (`DropdownMenu`, `ContextMenu`, `Menubar`, o submenu). Escreve a posição de cada item (`--menu-i`, para a
+ * cascata do CSS) e, quando pode animar, põe UM fundo só (`.menu-highlight`) que anda de item em item com a mola firme,
+ * seguindo o item em destaque que o motor marca (`data-highlighted`); pelo teclado, e na primeira vez, ele pula. Sem poder
+ * animar, nada é criado e o item pinta o próprio fundo, como sempre.
+ */
+export function useDestaqueQueDesliza(ref) {
+    useLayoutEffect(() => {
+        const menu = ref.current;
+        if (!menu)
+            return;
+        menu.querySelectorAll(".menu-item").forEach((it, i) => it.style.setProperty("--menu-i", String(i)));
+        if (!podeAnimar(menu))
+            return;
+        const destaque = document.createElement("span");
+        destaque.className = "menu-highlight";
+        destaque.setAttribute("aria-hidden", "true");
+        menu.append(destaque);
+        menu.setAttribute("data-glide", "");
+        let ligado = false;
+        const mover = () => {
+            const it = menu.querySelector(".menu-item[data-highlighted]:not([data-disabled])");
+            if (!it) {
+                destaque.removeAttribute("data-on");
+                ligado = false;
+                return;
+            }
+            const pulo = !ligado || entradaPorTeclado;
+            if (pulo)
+                destaque.setAttribute("data-instant", "");
+            // a posição de LEIAUTE (`offset*`), que não sente a escala do menu entrando
+            destaque.style.translate = `${it.offsetLeft}px ${it.offsetTop}px`;
+            destaque.style.inlineSize = `${it.offsetWidth}px`;
+            destaque.style.blockSize = `${it.offsetHeight}px`;
+            destaque.style.borderRadius = getComputedStyle(it).borderRadius;
+            if (it.classList.contains("menu-item-destructive"))
+                destaque.setAttribute("data-tone", "danger");
+            else
+                destaque.removeAttribute("data-tone");
+            destaque.setAttribute("data-on", "");
+            ligado = true;
+            if (pulo) {
+                void destaque.offsetWidth;
+                destaque.removeAttribute("data-instant");
+            }
+        };
+        mover();
+        const obs = new MutationObserver(mover);
+        obs.observe(menu, { subtree: true, attributes: true, attributeFilter: ["data-highlighted"] });
+        return () => { obs.disconnect(); destaque.remove(); menu.removeAttribute("data-glide"); };
+    }, []);
+}
+/** SOBE DO BORRÃO: o texto novo chega de `--space-2` abaixo, saindo do desfoque, com a mola suave. */
+export function subirDoBorrao(el) {
+    if (!podeAnimar(el))
+        return;
+    const t = molaDoToken(el, "smooth");
+    if (!t)
+        return;
+    el.animate([{ transform: "translateY(var(--space-2))", opacity: 0, filter: "blur(5px)" }, { transform: "none", opacity: 1, filter: "blur(0)" }], t);
+}
+/**
+ * Quando `chave` (um texto) muda, o elemento sobe do borrão. Só com texto: um título que é JSX muda de identidade a cada
+ * desenho, e isso não é troca. Na primeira vez, nada se move.
+ */
+export function useSobeQuandoMuda(ref, chave) {
+    const antes = useRef(chave);
+    useLayoutEffect(() => {
+        const de = antes.current;
+        antes.current = chave;
+        if (de === chave || (typeof chave !== "string" && typeof chave !== "number"))
+            return;
+        subirDoBorrao(ref.current);
+    }, [chave]);
+}
+/**
+ * O ÍCONE QUE SE TRANSFORMA. Quando o símbolo (`id`) muda, devolve o que estava (`de`) por um instante, para o `<svg>`
+ * desenhar as duas formas juntas: a velha sai (`.icon-out`) e a nova entra (`.icon-in`), pelo CSS. No fim (`fim`, no
+ * `animationend` da nova), volta a um desenho só. O ícone dentro de um `Button` comum fica de fora: lá quem anima a troca
+ * é o botão (`useIconesQueTrocam`); no `IconButton` (`.btn-icon`), é o ícone.
+ */
+export function useTrocaDoIcone(id, nome) {
+    const ref = useRef(null);
+    const antes = useRef(id);
+    const nomeDeAntes = useRef(nome);
+    const [troca, setTroca] = useState(null);
+    useLayoutEffect(() => {
+        const de = antes.current;
+        antes.current = id;
+        const mesmoNome = nomeDeAntes.current === nome;
+        nomeDeAntes.current = nome;
+        // só quando o DESENHO muda (o nome); a forma cheia do escolhido (o peso) troca na hora, como sempre
+        if (!de || !id || de === id || mesmoNome)
+            return;
+        const el = ref.current;
+        // o botão com texto troca os ícones dele (`useIconesQueTrocam`); a chave de tema gira o dela (o lote 124)
+        if (!el || !podeAnimar(el) || el.parentElement?.matches(".btn:not(.btn-icon),.theme-toggle-sun,.theme-toggle-moon"))
+            return;
+        setTroca((x) => ({ de, n: (x?.n ?? 0) + 1 }));
+    }, [id]);
+    // a garantia: se o `animationend` não vier (o ícone escondido não anima), volta a um desenho só no tempo da mola
+    React.useEffect(() => { if (!troca)
+        return; const t = setTimeout(() => setTroca(null), MOLAS.firm.duration * 2); return () => clearTimeout(t); }, [troca]);
+    return { ref, troca, fim: () => setTroca(null) };
+}
+/** O SINO BALANÇA (a `NotificationCenter` que abre): pendurado no alto, vai e volta e para, com a mola suave. */
+export function balancarSino(el) {
+    if (!podeAnimar(el))
+        return;
+    const t = molaDoToken(el, "smooth");
+    if (!t)
+        return;
+    el.animate([{ rotate: "0deg" }, { rotate: "-14deg" }, { rotate: "10deg" }, { rotate: "-6deg" }, { rotate: "3deg" }, { rotate: "0deg" }], t);
 }

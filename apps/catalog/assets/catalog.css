@@ -5313,6 +5313,10 @@ img,svg { display:block; }
 @media (width < 40em) { .banner:not(.banner-consent) { grid-template-columns:auto minmax(0,1fr); } .banner:not(.banner-consent)>:last-child { grid-column:2; justify-self:start; } }
 .progress { height:8px; overflow:hidden; border-radius:var(--radius-control); background:var(--surface-3); }@supports (corner-shape: superellipse(2)){.progress{corner-shape:round}}
 .progress>span { display:block; height:100%; border-radius:inherit; background:var(--primary); }@supports (corner-shape: superellipse(2)){.progress>span{corner-shape:inherit}}
+/* O lote 137 (o 1.0-G): a barra anda até o valor novo com a mola firme (era um pulo). A largura É a informação — o primeiro
+   dos sete da ADR-0096. Sem total, o pedaço que corre continua o laço de sempre. */
+.progress>span { transition:width var(--spring-firm); }
+.progress-indeterminate>span { transition:none; }
 /* AN-07 (03/10/2026): a caixa de fora, o texto de apoio e o tom. A anatomia é a da barra de progresso da
    referência (o pacote de estilos dela): a saída no alto à direita, `text-sm` médio com
    algarismos de largura igual, e um vão pequeno até o trilho. O tom é a lista fechada do `ButtonTone`:
@@ -5347,7 +5351,14 @@ img,svg { display:block; }
    ou fundo, viram duas superfícies para a mesma coisa — o defeito que a `.table-region` cobrou. */
 .data-state { display:grid; grid-template-columns:minmax(0, 1fr); gap:var(--space-3); }
 .skeleton { position:relative; overflow:hidden; border-radius:var(--radius-sm); background:var(--surface-3); }@supports (corner-shape: superellipse(2)){.skeleton{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-sm) * 1.5)}}
-.skeleton { animation:skeleton-pulse 1.35s ease-in-out infinite; } @keyframes skeleton-pulse { 50% { opacity:.55; } }
+/* O lote 137 (o 1.0-G e a medida da referência): o pulso mais calmo, 2 s (era 1,35 s), e em ONDA — numa fila de caixas, cada
+   uma pulsa um pouco depois da anterior (`--duration-base` de passo, até a sexta). É laço: tem o tempo próprio. */
+.skeleton { animation:skeleton-pulse 2s ease-in-out infinite; } @keyframes skeleton-pulse { 50% { opacity:.55; } }
+.skeleton:nth-child(2) { animation-delay:var(--duration-base); }
+.skeleton:nth-child(3) { animation-delay:calc(2 * var(--duration-base)); }
+.skeleton:nth-child(4) { animation-delay:calc(3 * var(--duration-base)); }
+.skeleton:nth-child(5) { animation-delay:calc(4 * var(--duration-base)); }
+.skeleton:nth-child(n+6) { animation-delay:calc(5 * var(--duration-base)); }
 /* 0.32.0: `animation="none"` para o pulso; e quem pediu menos movimento ao sistema também não o vê. */
 .skeleton-static { animation:none; }
 @media (prefers-reduced-motion:reduce) { .skeleton { animation:none; } }
@@ -5753,7 +5764,7 @@ img,svg { display:block; }
 .progress-circle > svg { inline-size:100%; block-size:100%; }
 .progress-circle-track,.progress-circle-fill { fill:none; stroke-width:4; }
 .progress-circle-track { stroke:var(--surface-3); }
-.progress-circle-fill { stroke:var(--progress-circle-fill); stroke-linecap:round; transform:rotate(-90deg); transform-box:fill-box; transform-origin:center; transition:stroke-dashoffset var(--duration-base) var(--ease-standard); }
+.progress-circle-fill { stroke:var(--progress-circle-fill); stroke-linecap:round; transform:rotate(-90deg); transform-box:fill-box; transform-origin:center; transition:stroke-dashoffset var(--spring-firm); }
 .progress-circle-sm { --progress-circle-size:var(--space-5); }
 .progress-circle-lg { --progress-circle-size:calc(var(--space-8) + var(--space-1)); }
 .progress-circle-neutral { --progress-circle-fill:var(--muted-foreground); }
@@ -7011,6 +7022,70 @@ button.tag-main { cursor:pointer; }
 .menu-item-destructive,.menu-item-destructive > .menu-item-trailing { color:var(--danger-400); }
 .menu-item-destructive[data-highlighted] { background:var(--danger-bg); }
 @media (hover:hover) { .menu-item-destructive:hover:not([data-disabled]) { background:var(--danger-bg); } }
+/* ═══ O QUE ABRE POR CIMA, COM VIDA — o 1.0-G, a onda 3 (o lote 137, ADR-0096) ═════════════════════════════════════════
+   Os menus, as janelas, as janelinhas e o andamento. Tempo e curva só dos tokens (as molas `--spring-*` e os
+   `--duration-*`); com menos movimento, a regra global corta tudo (e o JavaScript pergunta antes, no `vida-client.tsx`).
+   Sai mais rápido do que entra. Em repouso nada muda: cada regra daqui só age durante uma troca. Seção só deste lote,
+   perto das regras das peças, longe das seções dos outros lotes. */
+
+/* OS MENUS (`DropdownMenu`, `ContextMenu`, `Menubar` e o submenu deles — a marca `data-menu-vida`; a lista do `Select` e do
+   `Combobox` usa a mesma pele `.menu` e NÃO muda aqui). O menu cresce do lado do gatilho com a mola suave e os itens entram
+   em cascata curta, cada um um pouco depois do outro (até o sexto; `--menu-i` é a posição, que o React escreve). Fecha
+   no tempo rápido, sem cascata. */
+.menu[data-menu-vida] { isolation:isolate; transition:opacity var(--duration-base) var(--ease-standard),scale var(--spring-smooth); }
+.menu[data-menu-vida][data-ending-style] { transition:opacity var(--duration-fast) var(--ease-standard),scale var(--duration-fast) var(--ease-standard); }
+.menu[data-menu-vida] .menu-item { transition:opacity var(--duration-base) var(--ease-standard),translate var(--spring-smooth); transition-delay:calc(min(var(--menu-i,0),6) * var(--duration-fast) / 6); }
+.menu[data-menu-vida][data-starting-style] .menu-item { opacity:0; translate:0 calc(-1 * var(--space-1)); }
+.menu[data-menu-vida][data-ending-style] .menu-item { transition-delay:0s; }
+/* O DESTAQUE QUE DESLIZA: um fundo só, que anda de item em item com a mola firme quando o mouse passa; pelo teclado ele
+   PULA (`data-instant`). O JavaScript só o cria quando pode animar (`data-glide` no menu); sem ele, o item pinta o próprio
+   fundo, como sempre. Fica atrás dos itens (`z-index:-1` dentro do menu isolado). O item de perigo leva o fundo dele. */
+.menu[data-glide] { position:relative; }
+.menu-highlight { position:absolute; z-index:-1; inset-block-start:0; inset-inline-start:0; border-radius:var(--radius-control); background:var(--surface-3); opacity:0; pointer-events:none;
+  transition:translate var(--spring-firm),inline-size var(--spring-firm),block-size var(--spring-firm),border-radius var(--spring-firm),opacity var(--duration-fast) var(--ease-standard),background-color var(--duration-fast) var(--ease-standard); }@supports (corner-shape: superellipse(2)){.menu-highlight{corner-shape:round}}
+.menu-highlight[data-on] { opacity:1; }
+.menu-highlight[data-instant] { transition:opacity var(--duration-fast) var(--ease-standard); }
+.menu-highlight[data-tone="danger"] { background:var(--danger-bg); }
+.menu[data-glide] .menu-item[data-highlighted] { background:transparent; }
+@media (hover:hover) { .menu[data-glide] .menu-item:hover:not([data-disabled]) { background:transparent; } }
+
+/* O ÍCONE QUE SE TRANSFORMA (`Icon`): quando o nome muda, o desenho velho sai girando e encolhendo, no tempo rápido, e o
+   novo entra girando do outro lado e crescendo do borrão, com a mola firme (menu ↔ fechar, copiar ↔ visto). As duas
+   formas moram no mesmo `<svg>` só durante a troca; parado, é um desenho só, como sempre. */
+.icon > .icon-in,.icon > .icon-out { transform-box:fill-box; transform-origin:center; }
+.icon > .icon-in { animation:icon-in var(--spring-firm) both; }
+.icon > .icon-out { animation:icon-out var(--duration-fast) var(--ease-standard) forwards; }
+@keyframes icon-in { from { opacity:0; transform:rotate(-90deg) scale(.5); filter:blur(var(--space-05)); } to { opacity:1; transform:none; filter:none; } }
+@keyframes icon-out { to { opacity:0; transform:rotate(90deg) scale(.5); } }
+
+/* AS JANELAS (`Dialog`, `ConfirmDialog`): sobem 8 e crescem de 0,96 com a mola suave (era crescer de 1,05 no tempo lento);
+   fecham no tempo rápido. O deslocamento vai no `transform`, que é outra propriedade do `translate` que centra a janela. */
+.dialog { transition:opacity var(--duration-base) var(--ease-standard),scale var(--spring-smooth),transform var(--spring-smooth); }
+.dialog[data-starting-style] { opacity:0; scale:.96; transform:translateY(var(--space-2)); }
+.dialog[data-ending-style] { opacity:0; scale:.96; transform:none; transition:opacity var(--duration-fast) var(--ease-standard),scale var(--duration-fast) var(--ease-standard); }
+/* A gaveta (`Drawer`) assenta com a mola suave: ao abrir e ao voltar de um arrasto que não fechou. Arrastando, segue o
+   dedo (o motor); fechando, a força do arrasto continua mandando no tempo, como antes. */
+.drawer:not([data-swiping]):not([data-ending-style]) { transition:transform var(--spring-smooth); }
+
+/* AS JANELINHAS (`Popover`, `HoverCard`, `Tooltip`). O `Popover` assenta na direção do gatilho: nasce 4 mais perto dele e
+   chega ao lugar com a mola firme; reabrir no meio volta de onde está (é transição, não animação). A dica sobe do mesmo
+   jeito, de 0,97; a `HoverCard` cresce da borda do gatilho com a mola suave. Fecham no tempo rápido, como antes. O balão
+   do gráfico (`.chart-tooltip`) não muda. */
+.popover,.tooltip:not(.chart-tooltip) { transition:opacity var(--duration-base) var(--ease-standard),scale var(--spring-firm),transform var(--spring-firm); }
+.hover-card { transition:opacity var(--duration-base) var(--ease-standard),scale var(--spring-smooth); }
+.popover[data-starting-style] { scale:.96; }
+.tooltip:not(.chart-tooltip)[data-starting-style] { scale:.97; }
+:is(.popover:not(.hover-card),.tooltip:not(.chart-tooltip))[data-starting-style][data-side="bottom"] { transform:translateY(calc(-1 * var(--space-1))); }
+:is(.popover:not(.hover-card),.tooltip:not(.chart-tooltip))[data-starting-style][data-side="top"] { transform:translateY(var(--space-1)); }
+:is(.popover:not(.hover-card),.tooltip:not(.chart-tooltip))[data-starting-style]:is([data-side="right"],[data-side="inline-end"]) { transform:translateX(calc(-1 * var(--space-1))); }
+:is(.popover:not(.hover-card),.tooltip:not(.chart-tooltip))[data-starting-style]:is([data-side="left"],[data-side="inline-start"]) { transform:translateX(var(--space-1)); }
+.hover-card[data-starting-style] { scale:.9; }
+:is(.popover,.tooltip:not(.chart-tooltip))[data-ending-style] { transform:none; transition:opacity var(--duration-fast) var(--ease-standard),scale var(--duration-fast) var(--ease-standard); }
+.tooltip:not(.chart-tooltip)[data-instant] { transition:none; }
+
+/* A CONTAGEM DO SINO (`NotificationCenter`) e o sino: o JavaScript inclina o sino ao abrir e faz a contagem rolar; aqui só
+   o ponto de giro do sino, no alto (ele balança pendurado). */
+.notification-trigger .btn-icon > .icon { transform-origin:50% 10%; }
 /* CommandPalette (M6): a lista dentro da paleta. Reusa `.menu` e `.menu-item` — a paleta nao
    inventa uma segunda pele de lista, que e o defeito que a `.table-region` cobrou caro. O que se
    acrescenta e o teto de altura (a lista rola, a caixa nao cresce sem fim) e a linha do item,
