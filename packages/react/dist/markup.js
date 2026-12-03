@@ -39,6 +39,7 @@ import React, { forwardRef } from "react";
 // A única peça de cliente que este arquivo usa (o lote 124): o número que rola no `KPI`. Ela entra como peça de
 // cliente dentro da marcação de servidor — o `KPI` continua sendo desenhado no servidor, e só o número acende no navegador.
 import { NumeroQueRola } from "./vida-client.js";
+import { AncoraDoSelo, PilhaDeRetratos, SeloQueTroca } from "./vida-conteudo-client.js";
 import { cx, fundirRender, juntarMarcado, juntarToque, peleDoEixo } from "./pure.js";
 // As contas de cor são funções puras, sem estado e sem navegador (ADR-0069): o `ColorSwatch` usa a do contraste.
 import { contrastingInk, hsbToRgb, parseColor } from "./color.js";
@@ -46,7 +47,7 @@ export function Card({ variant = "base", padding = "normal", orientation = "vert
     const fora = !!disabled && variant === "interactive";
     // Indisponível, o clique não age — e o link não navega: o `preventDefault` segura o `<a href>` que o `render` trouxe.
     const toque = fora ? (e) => e.preventDefault() : juntarToque(onPress, onClick);
-    return fundirRender(render, { className: cx("card", variant !== "base" && `card-${variant}`, lift && variant === "interactive" && "card-lift", accent && `card-accent card-accent-${accent}`, fill === "brand" && "card-fill-brand", padding === "none" && "card-flush", orientation === "horizontal" && "card-horizontal", fora && "card-disabled", className), ...(variant === "contrast" ? { "data-theme": "dark" } : null), ...(fora ? { "aria-disabled": true } : null), ...(toque ? { onClick: toque } : null), ...props });
+    return fundirRender(render, { className: cx("card", variant !== "base" && variant !== "brand" && `card-${variant}`, lift && variant === "interactive" && "card-lift", accent && `card-accent card-accent-${accent}`, (fill === "brand" || variant === "brand") && "card-fill-brand", padding === "none" && "card-flush", orientation === "horizontal" && "card-horizontal", fora && "card-disabled", className), ...(variant === "contrast" ? { "data-theme": "dark" } : null), ...(fora ? { "aria-disabled": true } : null), ...(toque ? { onClick: toque } : null), ...props });
 }
 /** A mídia do cartão — a primeira das partes da especificação do `Card` (A-14). No vertical,
  *  primeira filha, ela SANGRA até a borda de cima e dos lados; no horizontal, fica à esquerda com a
@@ -187,7 +188,7 @@ export function Badge({ variant: variantProp = "neutral", tone, emphasis = "soft
     const miolo = anchor ? (numero ?? badgeContent) : (numero ?? children);
     // Ponto puro: `dot` sem nada para mostrar. Aí o badge não tem conteúdo, e ganha medida própria.
     const soPonto = !!dot && miolo == null;
-    const chip = _jsxs("span", { className: cx("badge", variant !== "neutral" && `badge-${variant}`, emphasis !== "soft" && `badge-${emphasis}`, (size !== "md" || (anchor && sizeProp)) && `badge-${size}`, fit === "content" && !anchor && "badge-fit", anchor && `badge-overlay badge-at-${anchor}`, anchor && anchorShape === "circle" && "badge-on-circle", anchor && soPonto && "badge-is-dot", className), "data-ring": ring === undefined ? undefined : String(ring), ...props, children: [dot && !soPonto && _jsx("span", { className: "badge-dot" }), image && _jsx("img", { className: "badge-image", src: image, alt: imageAlt ?? "" }), leading, miolo, trailing] });
+    const chip = _jsxs("span", { className: cx("badge", variant !== "neutral" && `badge-${variant}`, emphasis !== "soft" && `badge-${emphasis}`, (size !== "md" || (anchor && sizeProp)) && `badge-${size}`, fit === "content" && !anchor && "badge-fit", anchor && `badge-overlay badge-at-${anchor}`, anchor && anchorShape === "circle" && "badge-on-circle", anchor && soPonto && "badge-is-dot", className), "data-ring": ring === undefined ? undefined : String(ring), ...props, children: [dot && !soPonto && _jsx("span", { className: "badge-dot" }), image && _jsx("img", { className: "badge-image", src: image, alt: imageAlt ?? "" }), leading, typeof miolo === "string" || typeof miolo === "number" ? _jsx(SeloQueTroca, { rola: numero != null || typeof miolo === "number", children: String(miolo) }) : miolo, trailing] });
     if (!anchor)
         return chip;
     // Some em zero por padrão, como na referência: caixa de entrada zerada não merece um "0" no canto.
@@ -195,7 +196,8 @@ export function Badge({ variant: variantProp = "neutral", tone, emphasis = "soft
     // `aria-hidden` no contador, e o número vai para o nome de QUEM É DECORADO — regra da própria
     // documentação da referência e das três fontes de acessibilidade lidas em 17/08/2026. Sem isso, o
     // botão do sino é anunciado "sino 8" e ninguém sabe o que é o 8.
-    return _jsxs("span", { className: "badge-anchor", children: [children, !escondido && React.cloneElement(chip, { "aria-hidden": true })] });
+    // O selo preso entra crescendo do canto e sai encolhendo (o lote 138a) — a `AncoraDoSelo` desenha o mesmo `.badge-anchor`.
+    return _jsx(AncoraDoSelo, { selo: escondido ? null : React.cloneElement(chip, { "aria-hidden": true }), children: children });
 }
 /** `Chip` é outro nome do `Badge` (GAR-20, 19/10/2026): o nome que a referência dá à mesma peça. Igual em tudo. */
 export function Chip(props) { return _jsx(Badge, { ...props }); }
@@ -233,7 +235,9 @@ export function AvatarGroup({ children, max, total, label, size, className }) {
     const itens = React.Children.toArray(children);
     const mostra = max ? itens.slice(0, max) : itens;
     const resto = (total ?? itens.length) - mostra.length;
-    return _jsxs("div", { role: "group", "aria-label": label, className: cx("avatar-group", className), children: [mostra, resto > 0 && _jsxs("span", { className: cx("avatar", "avatar-count", peleDoEixo("avatar", size)), "aria-hidden": "true", children: ["+", resto] })] });
+    // O lote 138a (o 1.0-G): quem entra ou sai abre ou fecha a vaga com mola, e o "+N" rola — a `PilhaDeRetratos` desenha a
+    // mesma `<div role="group">` de antes.
+    return _jsxs(PilhaDeRetratos, { label: label, className: cx("avatar-group", className), children: [mostra, resto > 0 && _jsx("span", { className: cx("avatar", "avatar-count", peleDoEixo("avatar", size)), "aria-hidden": "true", children: _jsx(NumeroQueRola, { children: `+${resto}` }) })] });
 }
 // ── Code ─────────────────────────────────────────────────────────────────────────────────────
 // O NÍVEL É MODIFICADOR DA CÉLULA, não classe na linha. O core pinta `.log-level.warn`, e a

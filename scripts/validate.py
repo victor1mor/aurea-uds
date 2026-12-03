@@ -867,6 +867,10 @@ NAO_COMPONENTE = {"StringsContext", "SpriteContext", "PortalContext", "ThemeCont
 # O lote 136 (a navegação com vida): a altura com mola, que as `Tabs` e a `CommandPalette` usam por dentro. Também não sai
 # pelo barril nem pelo `exports`, e não tem prop: o movimento é da peça, e com menos movimento não acontece.
 NAO_HOOK_PUBLICO = {"useLarguraComMola", "useIconesQueTrocam", "useSegurar", "useSliderElastico", "useAlturaComMola"}
+# O lote 138a (o conteúdo com vida): as três partes de cliente do `Badge` e do `AvatarGroup`, que moram no
+# `vida-conteudo-client.tsx` porque a peça é de servidor (`markup.tsx`). Desenham a mesma marcação de antes e só
+# acrescentam o movimento; não saem pelo barril nem pelo `exports`, e não têm prop.
+NAO_COMPONENTE |= {"SeloQueTroca", "AncoraDoSelo", "PilhaDeRetratos"}
 faltando = exported - fichas - NAO_COMPONENTE
 if faltando:
     errors.append(f"registry: {len(faltando)} componente(s) sem ficha: {', '.join(sorted(faltando))}")

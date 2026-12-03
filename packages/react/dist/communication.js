@@ -8,6 +8,7 @@ import { cx, useAureaStrings } from "./internal.js";
 import { InputGroup, InputGroupAddon } from "./inputs.js";
 import { Icon } from "./system.js";
 import { IconButton } from "./actions.js";
+import { abrirAltura, jaMexeu, molaDoToken, podeAnimar } from "./vida-client.js";
 import { Avatar } from "./identity.js";
 import { Badge, Spinner } from "./feedback.js";
 import { formatSize, matchesAccept } from "./file-input.js";
@@ -181,6 +182,31 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
         // O botão some quando a última chega à tela; o foco não fica perdido: vai para a conversa.
         el.focus({ preventScroll: true });
     };
+    // A MENSAGEM NOVA SOBE DO SEU LADO (o lote 138a, o 1.0-G): a que chega no fim da conversa, depois de montada, sobe 8 e
+    // cresce de 0,96 a partir do canto de baixo do lado dela (a sua, da direita; a dos outros, da esquerda), com a mola suave.
+    // Só o BALÃO se move: a caixa da mensagem (`[data-message-id]`) não, porque é por ela que a conversa sabe se está no fim
+    // e onde está a mensagem do alto (a conta da conversa longa, a AN-02, lê o lugar dela).
+    const idsAntes = React.useRef(null);
+    React.useLayoutEffect(() => {
+        const antes = idsAntes.current;
+        idsAntes.current = new Set(messages.map(m => m.id));
+        const el = raiz.current;
+        if (!antes || !el || !podeAnimar(el))
+            return;
+        const t = molaDoToken(el, "smooth");
+        if (!t)
+            return;
+        // só as que chegaram DEPOIS da última que já existia (as de cima, que a janela carrega, não sobem)
+        let i = messages.length;
+        while (i > 0 && !antes.has(messages[i - 1].id))
+            i--;
+        if (i === 0)
+            return;
+        for (const m of messages.slice(i)) {
+            const b = el.querySelector(`[data-message-id="${CSS.escape(m.id)}"] .message-bubble`);
+            b?.animate([{ translate: "0 var(--space-2)", scale: ".96", opacity: 0 }, { translate: "0 0", scale: "1", opacity: 1 }], t);
+        }
+    }, [messages]);
     useVigia(topo, janela && !!hasMoreBefore && !loadingBefore, onReachStart, [messages.length]);
     useVigia(fim, janela && !!hasMoreAfter && !loadingAfter, onReachEnd, [messages.length]);
     return _jsxs(_Fragment, { children: [_jsxs("div", { ref: raiz, className: cx("stack", className), tabIndex: -1, role: "log", "aria-live": janela ? "off" : "polite", "aria-busy": (janela && (loadingBefore || loadingAfter)) || undefined, "aria-label": label ?? s.chatLabel, children: [janela && hasMoreBefore && _jsx("div", { ref: topo, className: "message-more", children: loadingBefore && _jsx(Spinner, {}) }), messages.map((m, i) => {
@@ -280,11 +306,28 @@ export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, d
             onCancelReply();
         }
     };
+    // A FAIXA QUE APARECE (o lote 138a, o 1.0-G): a citação de responder ou editar, e os anexos, abrem a altura com a mola
+    // suave quando aparecem depois de a pessoa mexer (a mesma `abrirAltura` do aviso). Fechar é na hora: quem tira a faixa
+    // é o app, e ele já foi para outra coisa.
+    const faixa = React.useRef(null);
+    const tinhaFaixa = React.useRef(false);
+    const pararFaixa = React.useRef(null);
+    React.useLayoutEffect(() => {
+        const tem = !!faixa.current, antes = tinhaFaixa.current;
+        tinhaFaixa.current = tem;
+        if (!tem) {
+            pararFaixa.current = null;
+            return;
+        }
+        if (!antes && jaMexeu())
+            pararFaixa.current = abrirAltura(faixa.current);
+    });
+    React.useEffect(() => () => pararFaixa.current?.(), []);
     const citacao = editing
         ? _jsxs("div", { className: "message-quote", children: [_jsx(Icon, { name: "pencil-simple", size: "sm" }), _jsxs("span", { className: "message-quote-text", children: [_jsx("span", { className: "message-quote-title", children: s.chatEditing }), _jsx("span", { className: "message-quote-body", children: editing.body })] }), onCancelEdit && _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.chatEditCancel, onClick: onCancelEdit })] })
         : replyTo
             ? _jsxs("div", { className: "message-quote", children: [_jsx(Icon, { name: "arrow-bend-up-left", size: "sm" }), _jsxs("span", { className: "message-quote-text", children: [_jsxs("span", { className: "message-quote-title", children: [s.chatReplyTo, replyTo.author != null && _jsxs(_Fragment, { children: [" ", replyTo.author] })] }), _jsx("span", { className: "message-quote-body", children: replyTo.body })] }), onCancelReply && _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.chatReplyCancel, onClick: onCancelReply })] })
             : null;
     const temFaixa = !!citacao || (podeAnexar && (anexos.length > 0 || recusados.length > 0));
-    return _jsxs("form", { className: cx("message-composer", className), onSubmit: submit, children: [_jsxs(InputGroup, { children: [icon && _jsx(InputGroupAddon, { children: _jsx(Icon, { name: icon }) }), temFaixa && _jsxs("div", { className: "input-group-addon input-group-addon-start input-group-addon-block message-composer-context", children: [citacao, podeAnexar && anexos.length > 0 && _jsx("ul", { className: "file-list", "aria-label": s.chatAttachments, children: anexos.map(a => _jsxs("li", { className: "file-item", children: [a.url ? _jsx("img", { className: "file-thumb", src: a.url, alt: "" }) : _jsx(Icon, { name: "file-text" }), _jsx("span", { className: "file-name", children: a.file.name }), _jsx("span", { className: "file-size", children: formatSize(a.file.size) }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: `${s.fileRemove} ${a.file.name}`, onClick: () => remover(a) })] }, a.id)) }), podeAnexar && recusados.map((r, n) => _jsxs("span", { className: "field-error", children: [r.reason, ": ", r.name] }, n))] }), _jsx("input", { ref: campo, className: "input", value: text, disabled: disabled, placeholder: placeholder, "aria-label": label ?? s.chatMessage, onChange: e => setText(e.target.value), onKeyDown: aoTeclar }), podeAnexar && _jsx(InputGroupAddon, { side: "end", children: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "paperclip", label: s.chatAttach, disabled: disabled, onClick: () => seletor.current?.click() }) })] }), podeAnexar && _jsx("input", { ref: seletor, type: "file", hidden: true, accept: opcoes?.accept, multiple: opcoes?.multiple !== false, onChange: e => escolher(e.target.files) }), _jsx(IconButton, { type: "submit", variant: "primary", icon: editing ? "check" : "paper-plane-tilt", label: editing ? s.chatSave : (sendLabel ?? s.chatSend), disabled: disabled || vazio }), podeAnexar && _jsx("span", { className: "sr-only", role: "status", "aria-live": "polite", children: aviso })] });
+    return _jsxs("form", { className: cx("message-composer", className), onSubmit: submit, children: [_jsxs(InputGroup, { children: [icon && _jsx(InputGroupAddon, { children: _jsx(Icon, { name: icon }) }), temFaixa && _jsxs("div", { ref: faixa, className: "input-group-addon input-group-addon-start input-group-addon-block message-composer-context", children: [citacao, podeAnexar && anexos.length > 0 && _jsx("ul", { className: "file-list", "aria-label": s.chatAttachments, children: anexos.map(a => _jsxs("li", { className: "file-item", children: [a.url ? _jsx("img", { className: "file-thumb", src: a.url, alt: "" }) : _jsx(Icon, { name: "file-text" }), _jsx("span", { className: "file-name", children: a.file.name }), _jsx("span", { className: "file-size", children: formatSize(a.file.size) }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: `${s.fileRemove} ${a.file.name}`, onClick: () => remover(a) })] }, a.id)) }), podeAnexar && recusados.map((r, n) => _jsxs("span", { className: "field-error", children: [r.reason, ": ", r.name] }, n))] }), _jsx("input", { ref: campo, className: "input", value: text, disabled: disabled, placeholder: placeholder, "aria-label": label ?? s.chatMessage, onChange: e => setText(e.target.value), onKeyDown: aoTeclar }), podeAnexar && _jsx(InputGroupAddon, { side: "end", children: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "paperclip", label: s.chatAttach, disabled: disabled, onClick: () => seletor.current?.click() }) })] }), podeAnexar && _jsx("input", { ref: seletor, type: "file", hidden: true, accept: opcoes?.accept, multiple: opcoes?.multiple !== false, onChange: e => escolher(e.target.files) }), _jsx(IconButton, { type: "submit", variant: "primary", icon: editing ? "check" : "paper-plane-tilt", label: editing ? s.chatSave : (sendLabel ?? s.chatSend), disabled: disabled || vazio }), podeAnexar && _jsx("span", { className: "sr-only", role: "status", "aria-live": "polite", children: aviso })] });
 }

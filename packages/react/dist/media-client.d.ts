@@ -63,8 +63,11 @@ export interface GalleryProps extends Omit<HTMLAttributes<HTMLUListElement>, "on
     hasMore?: boolean;
     loading?: boolean;
     onReachEnd?: () => void;
+    /** A largura mínima de cada quadro (o lote 138a — o nome do nativo): um número é em pixels, um texto é uma medida de CSS
+     *  (`"10rem"`). Padrão: 8rem (128), a do nativo. */
+    minTileWidth?: number | string;
 }
-export declare function Gallery({ items, label, selected, onSelect, zoom, ratio, selectionMode, selectedIds, onSelectionChange, hasMore, loading, onReachEnd, className, ...props }: GalleryProps): React.JSX.Element;
+export declare function Gallery({ items, label, selected, onSelect, zoom, ratio, selectionMode, selectedIds, onSelectionChange, hasMore, loading, onReachEnd, minTileWidth, className, style, ...props }: GalleryProps): React.JSX.Element;
 export interface CarouselProps extends Omit<HTMLAttributes<HTMLDivElement>, "children">, RefAttributes<HTMLDivElement> {
     children?: ReactNode;
     label?: string;

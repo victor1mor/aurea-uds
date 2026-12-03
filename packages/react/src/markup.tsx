@@ -39,6 +39,7 @@ import React, {forwardRef, type AnchorHTMLAttributes, type ChangeEvent, type HTM
 // A única peça de cliente que este arquivo usa (o lote 124): o número que rola no `KPI`. Ela entra como peça de
 // cliente dentro da marcação de servidor — o `KPI` continua sendo desenhado no servidor, e só o número acende no navegador.
 import {NumeroQueRola} from "./vida-client.js";
+import {AncoraDoSelo, PilhaDeRetratos, SeloQueTroca} from "./vida-conteudo-client.js";
 import {cx, fundirRender, juntarMarcado, juntarToque, peleDoEixo, type Responsive} from "./pure.js";
 // As contas de cor são funções puras, sem estado e sem navegador (ADR-0069): o `ColorSwatch` usa a do contraste.
 import {contrastingInk, hsbToRgb, parseColor} from "./color.js";
@@ -94,6 +95,8 @@ export type CardAccent="brand"|"success"|"info"|"warning"|"danger";
 // `lift` (o site B, aprovado pela bancada em 01/11/2026): no cartão clicável, ao passar o mouse ele SOBE com sombra em vez de
 // trocar o fundo. Só vale com `variant="interactive"`; nos outros, não faz nada.
 // `fill="brand"` (o site B, 02/11/2026, a "B" na imagem): o cartão pintado no amarelo da marca, com a tinta por cima.
+// `variant="brand"` (o lote 138a, 03/12/2026 — o Victor: "Nome do celular na web"): o MESMO cartão, com o nome do nativo (a regra
+// do mesmo nome nos dois alvos); o `fill="brand"` continua valendo, como apelido. Nada muda na tela.
 type CardBase=HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{padding?:"normal"|"none";orientation?:"vertical"|"horizontal";accent?:CardAccent;lift?:boolean;fill?:"brand";
   /** O toque (DOC-11, 16/11/2026): o mesmo nome do nativo. Vai para o elemento do `render`, junto do `onClick`, que continua
    *  valendo como apelido; com os dois, rodam os dois. */
@@ -104,13 +107,13 @@ type CardBase=HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{padd
 // Os literais são escritos NOS DOIS RAMOS, sem `Exclude<Alias,…>`: quem lê a assinatura pública
 // vê os valores em vez de seguir dois aliases, e o `api-surface` os enxerga sem ginástica.
 export type CardProps=CardBase&(
-  {variant?:"base"|"raised"|"inset"|"outline"|"selected"|"danger"|"contrast";render?:ReactElement}|
+  {variant?:"base"|"raised"|"inset"|"outline"|"selected"|"danger"|"contrast"|"brand";render?:ReactElement}|
   {variant:"interactive";render:ReactElement});
 export function Card({variant="base",padding="normal",orientation="vertical",accent,lift,fill,disabled,className,render,onPress,onClick,...props}:CardProps){
 const fora=!!disabled&&variant==="interactive";
 // Indisponível, o clique não age — e o link não navega: o `preventDefault` segura o `<a href>` que o `render` trouxe.
 const toque=fora?(e:React.MouseEvent<HTMLDivElement>)=>e.preventDefault():juntarToque(onPress,onClick);
-return fundirRender(render,{className:cx("card",variant!=="base"&&`card-${variant}`,lift&&variant==="interactive"&&"card-lift",accent&&`card-accent card-accent-${accent}`,fill==="brand"&&"card-fill-brand",padding==="none"&&"card-flush",orientation==="horizontal"&&"card-horizontal",fora&&"card-disabled",className),...(variant==="contrast"?{"data-theme":"dark"}:null),...(fora?{"aria-disabled":true}:null),...(toque?{onClick:toque}:null),...props})}
+return fundirRender(render,{className:cx("card",variant!=="base"&&variant!=="brand"&&`card-${variant}`,lift&&variant==="interactive"&&"card-lift",accent&&`card-accent card-accent-${accent}`,(fill==="brand"||variant==="brand")&&"card-fill-brand",padding==="none"&&"card-flush",orientation==="horizontal"&&"card-horizontal",fora&&"card-disabled",className),...(variant==="contrast"?{"data-theme":"dark"}:null),...(fora?{"aria-disabled":true}:null),...(toque?{onClick:toque}:null),...props})}
 /** A mídia do cartão — a primeira das partes da especificação do `Card` (A-14). No vertical,
  *  primeira filha, ela SANGRA até a borda de cima e dos lados; no horizontal, fica à esquerda com a
  *  largura de miniatura, dentro do respiro, com o raio que sai da conta da casa (ADR-0033: raio do
@@ -617,7 +620,9 @@ export function Badge({variant:variantProp="neutral",tone,emphasis="soft",size:s
     {dot&&!soPonto&&<span className="badge-dot"/>}
     {image&&<img className="badge-image" src={image} alt={imageAlt??""}/>}
     {leading}
-    {miolo}
+    {/* O lote 138a (o 1.0-G): o texto e o número do selo trocam com vida — o texto novo sobe do borrão, o número rola, e a
+        largura acompanha. Em repouso, o mesmo texto de antes (a caixa `.badge-label` não tem caixa). */}
+    {typeof miolo==="string"||typeof miolo==="number"?<SeloQueTroca rola={numero!=null||typeof miolo==="number"}>{String(miolo)}</SeloQueTroca>:miolo}
     {trailing}
   </span>;
   if(!anchor)return chip;
@@ -626,7 +631,8 @@ export function Badge({variant:variantProp="neutral",tone,emphasis="soft",size:s
   // `aria-hidden` no contador, e o número vai para o nome de QUEM É DECORADO — regra da própria
   // documentação da referência e das três fontes de acessibilidade lidas em 17/08/2026. Sem isso, o
   // botão do sino é anunciado "sino 8" e ninguém sabe o que é o 8.
-  return <span className="badge-anchor">{children}{!escondido&&React.cloneElement(chip,{"aria-hidden":true})}</span>;
+  // O selo preso entra crescendo do canto e sai encolhendo (o lote 138a) — a `AncoraDoSelo` desenha o mesmo `.badge-anchor`.
+  return <AncoraDoSelo selo={escondido?null:React.cloneElement(chip,{"aria-hidden":true})}>{children}</AncoraDoSelo>;
 }
 /** `Chip` é outro nome do `Badge` (GAR-20, 19/10/2026): o nome que a referência dá à mesma peça. Igual em tudo. */
 export type ChipProps=BadgeProps;
@@ -711,10 +717,12 @@ export function AvatarGroup({children,max,total,label,size,className}:{children:
   const itens=React.Children.toArray(children);
   const mostra=max?itens.slice(0,max):itens;
   const resto=(total??itens.length)-mostra.length;
-  return <div role="group" aria-label={label} className={cx("avatar-group",className)}>
+  // O lote 138a (o 1.0-G): quem entra ou sai abre ou fecha a vaga com mola, e o "+N" rola — a `PilhaDeRetratos` desenha a
+  // mesma `<div role="group">` de antes.
+  return <PilhaDeRetratos label={label} className={cx("avatar-group",className)}>
     {mostra}
-    {resto>0&&<span className={cx("avatar","avatar-count",peleDoEixo("avatar",size))} aria-hidden="true">+{resto}</span>}
-  </div>}
+    {resto>0&&<span className={cx("avatar","avatar-count",peleDoEixo("avatar",size))} aria-hidden="true"><NumeroQueRola>{`+${resto}`}</NumeroQueRola></span>}
+  </PilhaDeRetratos>}
 
 // ── Code ─────────────────────────────────────────────────────────────────────────────────────
 // O NÍVEL É MODIFICADOR DA CÉLULA, não classe na linha. O core pinta `.log-level.warn`, e a

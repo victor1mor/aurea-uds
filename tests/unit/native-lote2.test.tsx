@@ -246,7 +246,8 @@ describe("Badge — a pílula pequena", () => {
   // sabe o que é o 8 — quem carrega a informação é o rótulo de QUEM foi decorado.
   it("ancorado, o selo é decorativo para o leitor de tela", () => {
     render(<Envolve><Badge count={8} anchor="top-end"><Skeleton /></Badge></Envolve>);
-    const selo = __instancias("View").find((p) => p.accessibilityElementsHidden === true);
+    // Desde o lote 138a o selo preso é uma caixa ANIMADA (entra e sai do canto): ele mora no "Animated.View".
+    const selo = [...__instancias("View"), ...__instancias("Animated.View")].find((p) => p.accessibilityElementsHidden === true);
     expect(selo).toBeDefined();
   });
 
