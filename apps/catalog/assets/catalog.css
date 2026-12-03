@@ -6707,13 +6707,14 @@ button.tag-main { cursor:pointer; }
 @media (hover:hover) { .card-interactive:not(.card-disabled):hover .card-media > :is(img,video,.image) { scale:1.04; } }
 @media (prefers-reduced-motion:reduce) { @media (hover:hover) { .card-interactive:not(.card-disabled):hover .card-media > :is(img,video,.image) { scale:none; } } }
 /* O carrossel: o ponto da foto à vista estica em pílula com a mola suave; e, onde o navegador anda a animação pela rolagem,
-   a foto que entra e a que sai da vista encolhem um pouco e apagam — a que está inteira à vista fica como é. */
+   a foto que entra e a que sai da vista encolhem um pouco — a que está inteira à vista fica como é. */
 .carousel-dot::before { transition:inline-size var(--spring-smooth),background var(--duration-fast); }
 .carousel-dot[aria-current="true"]::before { inline-size:var(--space-5); border-radius:var(--radius-control); }@supports (corner-shape: superellipse(2)){.carousel-dot[aria-current="true"]::before{corner-shape:round}}
 @supports (animation-timeline:view()) {
   .carousel-slide { animation:aurea-carrossel-vizinho linear both; animation-timeline:view(inline); animation-range:entry 0% exit 100%; }
 }
-@keyframes aurea-carrossel-vizinho { entry 0% { scale:.92; opacity:.6; } entry 100% { scale:1; opacity:1; } exit 0% { scale:1; opacity:1; } exit 100% { scale:.92; opacity:.6; } }
+/* Só encolhe, sem apagar (o Victor, 03/12/2026, "sim"): apagada, a legenda da foto do lado perdia o contraste (o axe da CI). */
+@keyframes aurea-carrossel-vizinho { entry 0% { scale:.92; } entry 100% { scale:1; } exit 0% { scale:1; } exit 100% { scale:.92; } }
 @media (prefers-reduced-motion:reduce) { .carousel-slide { animation:none; } }
 /* AS PONTAS DO CARROSSEL EMBAÇAM (pedido do Victor na bancada do 138a, 03/12/2026: *"não seja esse um corte seco, mas as
    ponta tenha um efeito de embaçado"*): onde ainda há foto escondida, a borda da trilha esmaece e uma faixa por cima embaça,
@@ -6740,6 +6741,10 @@ button.tag-main { cursor:pointer; }
     -webkit-mask-image:linear-gradient(to var(--carousel-inicio,left),#000,transparent 70%); mask-image:linear-gradient(to var(--carousel-inicio,left),#000,transparent 70%); }
   :where([dir="rtl"]) .carousel { --carousel-fim:left; --carousel-inicio:right; }
 }
+/* No alto contraste, as pontas não embaçam: a máscara cortava o foco da trilha (o anel fica fora da caixa dela), e o
+   esmaecido não diz nada nas cores do sistema — como o código recolhido, logo acima. */
+@media (forced-colors:active) { .carousel > .carousel-track { -webkit-mask-image:none; mask-image:none; }
+  .carousel::before,.carousel::after { content:none; } }
 @keyframes aurea-carrossel-ponta-inicio { from { --carousel-fade-start:0; } to { --carousel-fade-start:1; } }
 @keyframes aurea-carrossel-ponta-fim { from { --carousel-fade-end:1; } to { --carousel-fade-end:0; } }
 /* A mensagem nova cresce do canto de baixo do lado dela (o movimento é do componente; aqui, só de onde ele parte). */

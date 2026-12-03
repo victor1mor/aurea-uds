@@ -542,7 +542,7 @@ bancada, *"Sim, sombra em todos"* e *"Nome do celular na web"*.
   - `AvatarGroup`: quem entra cresce; quem sai abre a vaga, e os outros andam até o lugar novo.
   - `Card variant="interactive"`: com o mouse em cima, sobe com a mola firme e a foto de dentro se aproxima (1,04); com
     menos movimento, a foto não cresce.
-  - `Carousel`: a foto que entra e a que sai da vista encolhem um pouco e apagam; o ponto da foto atual estica em pílula
+  - `Carousel`: a foto que entra e a que sai da vista encolhem um pouco (sem apagar: a legenda dela fica legível); o ponto da foto atual estica em pílula
     (`--space-5`).
   - `MediaPlayer`: o ícone de tocar troca saindo do borrão, e o vídeo novo esmaece.
   - `MessageList`: a mensagem nova sobe e cresce do canto de baixo do lado dela (só o balão se move).
