@@ -60,7 +60,7 @@
 // as medidas do pacote NATIVO da referência — ver a folha, logo abaixo.
 import * as React from "react";
 import {
-  Animated, Easing, Modal, PanResponder, Pressable, ScrollView, View,
+  Animated, Modal, PanResponder, Pressable, ScrollView, View,
   type StyleProp, type ViewStyle,
 } from "react-native";
 import {Button} from "./actions.js";
@@ -72,6 +72,7 @@ import {KeyboardAvoiding} from "./inputs.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useTokensDoApp, ForaDaMarca} from "./theme.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
+import {comResistencia, estiloQueAssenta, useEntradaQueAssenta} from "./vida.js";
 import type {AureaTokens} from "./tokens.js";
 
 const folha = criarFolha((t: AureaTokens) => ({
@@ -80,6 +81,9 @@ const folha = criarFolha((t: AureaTokens) => ({
   // `naoAtravessa` abaixo. Absoluto e transparente: a cor continua no `fundo`, que é o
   // contêiner; este só recebe o toque de fora do painel.
   fundoDeToque: {position: "absolute", top: 0, right: 0, bottom: 0, left: 0},
+  // O lote 137: na folha de baixo, a cor do véu mora numa camada própria, que clareia com o arrasto.
+  semCor: {backgroundColor: "transparent"},
+  veu: {backgroundColor: t.color.overlay},
   centro: {flex: 1, alignItems: "center", justifyContent: "center", padding: t.size.space5},
   // 0.32.0 (ADR-0066): a janela do pacote NATIVO da referência — recheio de 20 (era 24, o da web),
   // título 18 em peso médio e descrição 16 (no componente).
@@ -146,9 +150,6 @@ const folha = criarFolha((t: AureaTokens) => ({
   puxadorArea: {alignItems: "center", paddingVertical: t.size.space2},
   puxador: {width: t.size.space10, height: t.size.space1, ...canto(t.size.radiusFull), backgroundColor: t.color.borderStrong},
 }));
-
-/** Duração da entrada de painel, em ms. A mesma `.28s` do `.toast` do CSS (aurea.css:1586). */
-const DURACAO = 280;
 
 // 🔴 TOCAR NO CORPO DA CAIXA A FECHAVA — e este comentário registra DUAS tentativas, porque a
 // primeira parecia certa e o aparelho a desmentiu.
@@ -229,6 +230,8 @@ export function Dialog({
   const t = useTokensDoApp();
   const s = folha(t);
   const Corpo = scroll ? ScrollView : View;
+  // O lote 137: a janela sobe 8 e cresce de 0,96 com a mola suave, enquanto o véu aparece (o `fade` do `Modal`).
+  const entrada = useEntradaQueAssenta(open);
   return (
     <ForaDaMarca>
     <Modal visible={open} transparent animationType="fade" statusBarTranslucent
@@ -236,7 +239,7 @@ export function Dialog({
       <View style={[s.fundo, s.centro]}>
         <Pressable style={s.fundoDeToque} onPress={onClose} accessible={false}
                    testID={testID ? `${testID}-fundo` : undefined} />
-        <View style={[s.superficie, style]}>
+        <Animated.View style={[s.superficie, estiloQueAssenta(entrada, {sobe: t.size.space2, escala: 0.96}), style]}>
           {/* 0.32.0: o título 18 em peso médio (era 600), e o X no canto, fora do fluxo — o
               `CloseButton` (era um `IconButton` fantasma em linha com o título). Na árvore ele vem
               logo depois do título, como antes: o leitor de tela lê o nome da janela e a saída. */}
@@ -248,7 +251,7 @@ export function Dialog({
             <NaSuperficie.Provider value>{children}</NaSuperficie.Provider>
           </Corpo>
           {footer ? <View style={s.rodape}>{footer}</View> : null}
-        </View>
+        </Animated.View>
       </View>
     </Modal>
     </ForaDaMarca>
@@ -303,6 +306,7 @@ export function ConfirmDialog({
   const t = useTokensDoApp();
   const s = folha(t);
   const strings = useAureaStrings();
+  const entrada = useEntradaQueAssenta(open);
   return (
     <ForaDaMarca>
     <Modal visible={open} transparent animationType="fade" statusBarTranslucent
@@ -310,7 +314,8 @@ export function ConfirmDialog({
       {/* Um `View`, não um `Pressable`: é aqui, e em uma palavra, que mora a diferença de
           comportamento em relação ao `Dialog`. */}
       <View style={[s.fundo, s.centro]}>
-        <View {...naoAtravessa} style={[s.superficie, s.confirmar]}>
+        <Animated.View {...naoAtravessa}
+                       style={[s.superficie, s.confirmar, estiloQueAssenta(entrada, {sobe: t.size.space2, escala: 0.96})]}>
           {/* O título do `Dialog` (0.32.0: 18 em peso médio, 8 até a frase), sem o X: a saída
               daqui é o Cancelar. A frase continua 16 (o `md` do telefone), a descrição da referência. */}
           <Text size="lg" weight={500} accessibilityRole="header" style={s.tituloDaJanela}>{title}</Text>
@@ -329,7 +334,7 @@ export function ConfirmDialog({
               {confirmLabel ?? strings.confirmProceed}
             </Button>
           </View>
-        </View>
+        </Animated.View>
       </View>
     </Modal>
     </ForaDaMarca>
@@ -384,13 +389,11 @@ export function Drawer({
     // `reduzir !== false` e não `reduzir === true`: enquanto a leitura não voltou (`null`), o
     // silêncio é o certo. Animar no escuro é tocar um quadro na cara de quem pediu que não.
     if (reduzir !== false) { progresso.setValue(1); return; }
-    const laco = Animated.timing(progresso, {
-      toValue: 1, duration: DURACAO, useNativeDriver: driverNativo(),
-      easing: Easing.bezier(...t.easing.easeEmphasized),
-    });
+    // O lote 137: a gaveta assenta com a mola suave (era o relógio de 280 com a curva de quem abre).
+    const laco = Animated.spring(progresso, {toValue: 1, ...t.spring.springSmooth, useNativeDriver: driverNativo()});
     laco.start();
     return () => laco.stop();
-  }, [open, reduzir, progresso, t.easing.easeEmphasized]);
+  }, [open, reduzir, progresso, t.spring.springSmooth]);
 
   const desloca = progresso.interpolate({
     inputRange: [0, 1],
@@ -474,9 +477,12 @@ export function BottomSheet({
   const reduzir = useReduceMotion();
   const arrasto = React.useRef(new Animated.Value(0)).current;
   const altura = React.useRef(0);
+  const [alturaDaFolha, setAlturaDaFolha] = React.useState(0);
   const Corpo = scroll ? ScrollView : View;
 
-  React.useEffect(() => { if (!open) arrasto.setValue(0); }, [open, arrasto]);
+  // O lote 137: a folha volta ao lugar quando ABRE (era quando fechava — e, no fechar por arrasto, ela pulava de volta
+  // enquanto o `Modal` ainda descia).
+  React.useLayoutEffect(() => { if (open) arrasto.setValue(0); }, [open, arrasto]);
 
   const gestos = React.useMemo(
     () =>
@@ -484,19 +490,30 @@ export function BottomSheet({
         // Só reivindica o gesto DEPOIS de 6dp para baixo. Reivindicar no toque roubaria o
         // primeiro toque de todo botão dentro da folha.
         onMoveShouldSetPanResponder: (_e, g) => draggable && g.dy > 6,
-        onPanResponderMove: (_e, g) => { if (g.dy > 0) arrasto.setValue(g.dy); },
+        // O lote 137: para baixo, a folha segue o dedo; se o dedo volta para cima do ponto de partida, ela cede pouco,
+        // com resistência (no máximo `space6`), em vez de parar seca.
+        onPanResponderMove: (_e, g) => {
+          arrasto.setValue(g.dy > 0 ? g.dy : -comResistencia(-g.dy, t.size.space6));
+        },
         onPanResponderRelease: (_e, g) => {
           const limiar = Math.max(80, altura.current / 3);
-          if (g.dy > limiar || g.vy > 1.2) { onClose(); return; }
+          if (g.dy > limiar || g.vy > 1.2) {
+            if (reduzir !== false || !altura.current) { onClose(); return; }
+            // Fecha com a velocidade do dedo: desce até sair, pela mola firme, e só então pede para fechar.
+            Animated.spring(arrasto, {toValue: altura.current, velocity: g.vy, ...t.spring.springFirm,
+              useNativeDriver: driverNativo(), overshootClamping: true}).start(() => onClose());
+            return;
+          }
           if (reduzir !== false) { arrasto.setValue(0); return; }
-          Animated.timing(arrasto, {
-            toValue: 0, duration: DURACAO, useNativeDriver: driverNativo(),
-            easing: Easing.bezier(...t.easing.easeEmphasized),
-          }).start();
+          // Volta ao lugar com a mola suave, partindo da velocidade com que o dedo soltou.
+          Animated.spring(arrasto, {toValue: 0, velocity: g.vy, ...t.spring.springSmooth, useNativeDriver: driverNativo()}).start();
         },
       }),
-    [draggable, onClose, arrasto, reduzir, t.easing.easeEmphasized],
+    [draggable, onClose, arrasto, reduzir, t.spring.springFirm, t.spring.springSmooth, t.size.space6],
   );
+  // O véu acompanha: com a folha descendo, ele clareia junto (até 30% no fim do caminho).
+  const veu = alturaDaFolha > 0
+    ? arrasto.interpolate({inputRange: [0, alturaDaFolha], outputRange: [1, 0.3], extrapolate: "clamp"}) : 1;
 
   return (
     <ForaDaMarca>
@@ -507,13 +524,14 @@ export function BottomSheet({
           a janela de ponta a ponta (`navigationBarTranslucent`) não encolhe. O fundo é o `KeyboardAvoiding` daqui (o
           `KeyboardAvoidingView` do próprio React Native, sem dependência nova): ele encolhe pela altura do teclado, e a
           folha, encostada embaixo dele, sobe junto. O teste no aparelho é da sessão do app (`apps/native-smoke`). */}
-      <KeyboardAvoiding style={s.fundo}>
+      <KeyboardAvoiding style={[s.fundo, s.semCor]}>
+        <Animated.View pointerEvents="none" style={[s.fundoDeToque, s.veu, {opacity: veu}]} />
         <Pressable style={s.fundoDeToque} onPress={onClose} accessible={false}
                    testID={testID ? `${testID}-fundo` : undefined} />
         <Animated.View
           {...naoAtravessa}
           {...gestos.panHandlers}
-          onLayout={(e) => { altura.current = e.nativeEvent.layout.height; }}
+          onLayout={(e) => { altura.current = e.nativeEvent.layout.height; setAlturaDaFolha(altura.current); }}
           style={[s.folhaBaixo, !grabber && s.folhaSemPuxador, {transform: [{translateY: arrasto}]}, style]}>
           {grabber ? (
             // Sem papel e sem nome: o puxador é decoração de uma superfície que já é alcançável

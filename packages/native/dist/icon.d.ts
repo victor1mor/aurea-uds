@@ -135,6 +135,11 @@ export interface IconProps {
     label?: string;
 }
 /**
+ * Ligado por quem já anima o próprio glifo (a chave de tema, que gira o sol e a lua — o lote 124): aí o `Icon` não faz a
+ * troca dele, para não girar duas vezes. Ferramenta de dentro: não sai pela porta da frente do pacote.
+ */
+export declare const GlifoParado: React.Context<boolean>;
+/**
  * Desenha um glifo do registro.
  *
  * ⚠ **A cor não herda**, e isso não é omissão: `currentColor` não existe no React Native e não há

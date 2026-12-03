@@ -475,3 +475,81 @@ export function useEntradaDeLado(chave, lado) {
         transform: [{ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [sinal * t.size.space2, 0] }) }],
     }), [v, sinal, t.size.space2]);
 }
+// ═══ O QUE ABRE POR CIMA, COM VIDA (o lote 137, o 1.0-G, a onda 3) ═══════════════════════════════════════════════════
+/**
+ * A JANELA QUE ASSENTA. Quando `aberto` passa a verdadeiro, o valor vai de 0 a 1 com a mola (a suave, se nada for dito); a
+ * peça lê dele a opacidade, o quanto sobe e o quanto cresce (`estiloQueAssenta`). Pelo motor do aparelho. Com menos
+ * movimento — ou enquanto o sistema não respondeu — o valor fica em 1, e nada se move.
+ */
+export function useEntradaQueAssenta(aberto, mola) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const v = React.useRef(new Animated.Value(1)).current;
+    const fisica = mola ?? t.spring.springSmooth;
+    React.useLayoutEffect(() => {
+        if (!aberto || reduzir !== false) {
+            v.setValue(1);
+            return;
+        }
+        v.setValue(0);
+        const a = Animated.spring(v, { toValue: 1, ...fisica, useNativeDriver: driverNativo() });
+        a.start();
+        return () => a.stop();
+    }, [aberto, reduzir]);
+    return v;
+}
+/** O estilo de quem assenta: aparece no primeiro terço, sobe `sobe` e cresce de `escala` até 1. */
+export function estiloQueAssenta(v, { sobe = 0, lado = 0, escala = 1 }) {
+    const transform = [];
+    if (sobe)
+        transform.push({ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [sobe, 0] }) });
+    if (lado)
+        transform.push({ translateX: v.interpolate({ inputRange: [0, 1], outputRange: [lado, 0] }) });
+    if (escala !== 1)
+        transform.push({ scale: v.interpolate({ inputRange: [0, 1], outputRange: [escala, 1] }) });
+    return { opacity: v.interpolate({ inputRange: [0, 0.35], outputRange: [0, 1], extrapolate: "clamp" }), transform };
+}
+/**
+ * A CASCATA CURTA dos itens de um menu: o item `i` começa um pouco depois do anterior (no máximo seis passos, o mesmo
+ * teto da web) e sobe `sobe` aparecendo, todos pelo mesmo valor da entrada do menu — uma mola só, sem relógio por item.
+ */
+export function estiloDaCascata(v, i, sobe) {
+    const d = Math.min(i, 6) * 0.05;
+    const r = { inputRange: [d, d + 0.5], extrapolate: "clamp" };
+    return {
+        opacity: v.interpolate({ ...r, outputRange: [0, 1] }),
+        transform: [{ translateY: v.interpolate({ ...r, outputRange: [-sobe, 0] }) }],
+    };
+}
+/**
+ * O ARRASTO QUE ESTICA: para o lado em que a folha não vai, ela cede cada vez menos (a resistência de uma borracha). `d`
+ * é quanto o dedo andou; `limite`, o máximo que ela chega a ceder.
+ */
+export function comResistencia(d, limite) {
+    if (d <= 0 || limite <= 0)
+        return 0;
+    return limite * (1 - 1 / (d * 0.55 / limite + 1));
+}
+/**
+ * SOBE QUANDO MUDA. Quando `chave` muda (o título, o texto), o conteúdo começa `space2` abaixo e transparente e assenta
+ * com a mola suave. Na primeira vez, e com menos movimento, nada se move. Sem o borrão da web (o aparelho não tem).
+ */
+export function useSobeQuandoMuda(chave) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const v = React.useRef(new Animated.Value(1)).current;
+    const primeira = React.useRef(true);
+    React.useLayoutEffect(() => {
+        if (primeira.current) {
+            primeira.current = false;
+            return;
+        }
+        if (reduzir !== false)
+            return;
+        v.setValue(0);
+        const a = Animated.spring(v, { toValue: 1, ...t.spring.springSmooth, useNativeDriver: driverNativo() });
+        a.start();
+        return () => { a.stop(); v.setValue(1); };
+    }, [chave]);
+    return React.useMemo(() => estiloQueAssenta(v, { sobe: t.size.space2 }), [v, t.size.space2]);
+}

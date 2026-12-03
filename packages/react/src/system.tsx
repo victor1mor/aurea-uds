@@ -281,6 +281,7 @@ function AvisosAncorados(){
 // o sprite (`packages/icons/build-icons.mjs`, ADR-0053); nome próprio do app entra por `AureaIconNames`.
 export type {IconName,PhosphorIconName,AureaIconNames,IconWeight} from "./icon-names.js";
 import {NOMES_PHOSPHOR,NOMES_BOLD,type IconName,type IconWeight} from "./icon-names.js";
+import {useTrocaDoIcone} from "./vida-client.js";
 // A escala de GLIFO é própria (`--icon-*`) e começa em `sm`: não existe `--icon-xs`. Emitir um
 // degrau `xs` aqui seria desenhar por simetria com o botão, e a medição de 22/08 mostrou que as
 // duas escalas nem sequer reagem à densidade do mesmo jeito.
@@ -311,11 +312,21 @@ export interface IconProps extends Omit<React.SVGAttributes<SVGSVGElement>,"name
 const idDoIcone=(name:string,weight:IconWeight="regular")=>weight==="fill"&&NOMES_PHOSPHOR.has(name)?`i-${name}-fill`
   :weight==="bold"&&NOMES_BOLD.has(name)?`i-${name}-bold`:`i-${name}`;
 // `color` vai no `style` (e não no atributo `color` do SVG, que qualquer regra de CSS vence): o desenho pinta com `currentColor`.
+// O ÍCONE QUE SE TRANSFORMA (o lote 137, o 1.0-G): quando o nome muda, as duas formas moram no mesmo `<svg>` por um
+// instante — a velha sai girando e encolhendo, a nova entra crescendo do borrão (o CSS, `.icon-in`/`.icon-out`). Parado, é
+// um `<use>` só, como sempre. Com menos movimento, sem a folha ou dentro de um `Button` comum (que anima os ícones dele), a
+// troca é de uma vez.
 export function Icon({name,spriteUrl,size,weight,color,label,className,style,...props}:IconProps){const base=useSpriteUrl();
+  const sprite=spriteUrl??base;
+  const id=typeof name==="function"?null:idDoIcone(name,weight);
+  const {ref,troca,fim}=useTrocaDoIcone(id,typeof name==="string"?name:null);
   const nome=label?{role:"img",["aria-label"]:label}:{["aria-hidden"]:true as const};
   const pele={className:cx("icon",peleDoEixo("icon",size),className),style:color?{color,...style}:style};
   if(typeof name==="function"){const Desenho=name;return <Desenho {...nome} {...pele} {...props}/>}
-  return <svg {...nome} {...pele} {...props}><use href={`${spriteUrl??base}#${idDoIcone(name,weight)}`}/></svg>}
+  return <svg ref={ref} {...nome} {...pele} {...props}>{troca?<>
+    <use key={`o${troca.n}`} className="icon-out" href={`${sprite}#${troca.de}`}/>
+    <use key={`i${troca.n}`} className="icon-in" href={`${sprite}#${id}`} onAnimationEnd={fim}/></>
+    :<use href={`${sprite}#${id}`}/>}</svg>}
 
 // "nav" = item de navegação; marque o atual com aria-current="page" (texto amarelo +
 // traço embaixo, e o leitor de tela anuncia a página atual). Ver .btn-nav no core.

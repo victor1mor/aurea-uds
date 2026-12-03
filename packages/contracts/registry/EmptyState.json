@@ -81,8 +81,8 @@
     {
       "name": "framed",
       "type": "boolean",
-      "default": "false",
-      "description": "Puts the icon inside a round frame of 64, the same one the native EmptyState always has. Without it, the icon stands alone, as before."
+      "default": "false (web) · true (native)",
+      "description": "Puts the icon inside a round frame of 64. On the web it is off unless you ask for it; on native it is on, and `framed={false}` shows the icon alone, as the web does by default."
     },
     {
       "name": "state",

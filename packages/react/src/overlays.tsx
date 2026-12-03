@@ -18,6 +18,7 @@ import {juntarToque, type Responsive} from "./pure.js";
 import {useResponsiveValue} from "./responsivo-runtime.js";
 import {Icon, type IconName} from "./system.js";
 import {Button, CloseButton} from "./actions.js";
+import {useDestaqueQueDesliza, useSobeQuandoMuda} from "./vida-client.js";
 
 // B-03 e C-07 (24/09/2026). `size` é a largura, e os números são decisão do Victor: as quatro da
 // referência (320, 384, 448, 512 — `xs` a `lg`), mais `xl` (1024, o token `--breakpoint-lg`) para o
@@ -50,6 +51,8 @@ export function Dialog({open,title,children,footer,onClose,size="md",dismissible
   /** O corpo rola. Desligue quando o conteúdo já rola por conta própria. O mesmo nome do nativo. */
   scroll?:boolean}){
   const portal=usePortalContainer();
+  // O título novo sobe do borrão (o lote 137, o 1.0-G) — só quando é texto e muda com a janela aberta.
+  const titulo=useRef<HTMLHeadingElement>(null);useSobeQuandoMuda(titulo,title);
   // O X vem PRIMEIRO na ordem do documento, como o gatilho de fechar da referência: o motor foca o
   // primeiro focável ao abrir, e era o X também quando ele morava no fim do cabeçalho (o título não é
   // focável) — a ordem do Tab não muda.
@@ -57,7 +60,7 @@ export function Dialog({open,title,children,footer,onClose,size="md",dismissible
     <BaseDialog.Portal container={portal}><BaseDialog.Backdrop className="dialog-backdrop"/>
       <BaseDialog.Popup className={cx("dialog",size!=="md"&&`dialog-${size}`)} data-placement={placement}>
         <BaseDialog.Close render={<CloseButton className="dialog-close" disabled={!dismissible}/>}/>
-        <header className="dialog-header">{icon&&<IconeDaJanela icon={icon} tone={iconTone}/>}<BaseDialog.Title render={<h2/>} className="dialog-heading">{title}</BaseDialog.Title></header>
+        <header className="dialog-header">{icon&&<IconeDaJanela icon={icon} tone={iconTone}/>}<BaseDialog.Title ref={titulo} render={<h2/>} className="dialog-heading">{title}</BaseDialog.Title></header>
         <div className={cx("dialog-body",!scroll&&"dialog-body-static")}>{children}</div>{footer&&<footer className="dialog-footer">{footer}</footer>}
       </BaseDialog.Popup>
     </BaseDialog.Portal>
@@ -97,13 +100,14 @@ export function ConfirmDialog({open,title,description,confirmLabel,cancelLabel,d
   const s=useAureaStrings();
   const portal=usePortalContainer();
   const seguro=React.useRef<HTMLButtonElement>(null);
+  const titulo=useRef<HTMLHeadingElement>(null);useSobeQuandoMuda(titulo,title);
   // 0.71.0 (o D3): o Esc NÃO fecha, como na referência (`isKeyboardDismissDisabled`). A decisão sai só pelos dois botões;
   // o Esc por reflexo não responde por quem usa. `cancel()` diz ao motor que o evento não é dele.
   return <BaseAlertDialog.Root open={open} onOpenChange={(o,d)=>{if(o)return;if(d.reason==="escape-key"){d.cancel();return}onCancel()}}>
     <BaseAlertDialog.Portal container={portal}>
       <BaseAlertDialog.Backdrop className="dialog-backdrop"/>
       <BaseAlertDialog.Popup className="dialog dialog-confirm" initialFocus={seguro} data-placement={placement}>
-        <header className="dialog-header">{icon&&<IconeDaJanela icon={icon} tone={iconTone??(destructive?"danger":"neutral")}/>}<BaseAlertDialog.Title render={<h2/>} className="dialog-heading">{title}</BaseAlertDialog.Title></header>
+        <header className="dialog-header">{icon&&<IconeDaJanela icon={icon} tone={iconTone??(destructive?"danger":"neutral")}/>}<BaseAlertDialog.Title ref={titulo} render={<h2/>} className="dialog-heading">{title}</BaseAlertDialog.Title></header>
         <BaseAlertDialog.Description className="dialog-body">{description}</BaseAlertDialog.Description>
         <footer className="dialog-footer">
           <Button ref={seguro} variant="tertiary" onClick={onCancel}>{cancelLabel??s.confirmCancel}</Button>
@@ -222,7 +226,9 @@ function garantirFoco(no:HTMLElement|null){
 export function Tooltip({children,content,side="top",arrow=false,delay=ATRASO_DA_DICA,closeDelay=ATRASO_PARA_FECHAR_A_DICA}:{children:ReactElement;content:ReactNode;side?:OverlaySide;arrow?:boolean;delay?:number;closeDelay?:number}){
   const id=React.useId();const triggerId=(children.props as {id?:string}).id;const portal=usePortalContainer();
   const foco=focavelNaMarcacao(children)===false?{tabIndex:0,role:"button"}:{};
-  return <BaseTooltip.Root><BaseTooltip.Trigger ref={garantirFoco} id={triggerId} render={children} aria-describedby={id} delay={delay} closeDelay={closeDelay} {...foco}/><BaseTooltip.Portal container={portal}><BaseTooltip.Positioner className="positioner" side={side} sideOffset={arrow?10:4}><BaseTooltip.Popup id={id} role="tooltip" className="tooltip">{arrow&&<BaseTooltip.Arrow className="overlay-arrow"><Seta/></BaseTooltip.Arrow>}{content}</BaseTooltip.Popup></BaseTooltip.Positioner></BaseTooltip.Portal></BaseTooltip.Root>}
+  // O texto novo da dica aberta sobe do borrão (o lote 137, o 1.0-G). Só texto: conteúdo em JSX muda de identidade a cada desenho.
+  const balao=useRef<HTMLDivElement>(null);useSobeQuandoMuda(balao,content);
+  return <BaseTooltip.Root><BaseTooltip.Trigger ref={garantirFoco} id={triggerId} render={children} aria-describedby={id} delay={delay} closeDelay={closeDelay} {...foco}/><BaseTooltip.Portal container={portal}><BaseTooltip.Positioner className="positioner" side={side} sideOffset={arrow?10:4}><BaseTooltip.Popup ref={balao} id={id} role="tooltip" className="tooltip">{arrow&&<BaseTooltip.Arrow className="overlay-arrow"><Seta/></BaseTooltip.Arrow>}{content}</BaseTooltip.Popup></BaseTooltip.Positioner></BaseTooltip.Portal></BaseTooltip.Root>}
 export function Popover({trigger,title,children,side="bottom",arrow=false}:{trigger:ReactElement;title?:ReactNode;children:ReactNode;side?:OverlaySide;arrow?:boolean}){const portal=usePortalContainer();return <BasePopover.Root><BasePopover.Trigger render={trigger}/><BasePopover.Portal container={portal}><BasePopover.Positioner className="positioner" side={side} sideOffset={8}><BasePopover.Popup className="popover">{arrow&&<BasePopover.Arrow className="overlay-arrow"><Seta/></BasePopover.Arrow>}{title&&<BasePopover.Title render={<strong/>} className="popover-title">{title}</BasePopover.Title>}{children}</BasePopover.Popup></BasePopover.Positioner></BasePopover.Portal></BasePopover.Root>}
 // HoverCard (Lote 1 do BUILDING.md). Não é Tooltip nem Popover, e a diferença é de propósito,
 // não de aparência: a Tooltip é um RÓTULO curto (`role="tooltip"`, some ao mover o mouse); o
@@ -317,6 +323,14 @@ const nomeDoItem=(x:MenuItemBase,id:string)=>x.description!=null?{"aria-labelled
 // como no `Breadcrumb` e no grupo que dobra da `Sidebar` — e não por `:dir()`, que o empacotador do app reescreve
 // (13/11/2026).
 function SetaDoSubmenu(){const rtl=useDirection()==="rtl";return <Icon name={rtl?"caret-left":"caret-right"} size="sm" className="menu-seta"/>;}
+// O MENU COM VIDA (o lote 137, o 1.0-G): os três menus e o submenu abrem pelo mesmo `PopupDoMenu`, que marca o menu
+// (`data-menu-vida`: a entrada com mola e a cascata dos itens, no CSS) e liga o destaque que desliza
+// (`useDestaqueQueDesliza`). A lista do `Select` e do `Combobox` usa a mesma pele `.menu`, mas não passa por aqui.
+function PopupDoMenu({contexto,label,children}:{contexto?:boolean;label?:string;children:ReactNode}){
+  const ref=useRef<HTMLDivElement>(null);useDestaqueQueDesliza(ref);
+  const Popup=contexto?BaseContextMenu.Popup:BaseMenu.Popup;
+  return <Popup ref={ref} className="menu" aria-label={label} data-menu-vida="">{children}</Popup>;
+}
 function renderMenuItems(items:MenuEntry[],portal?:HTMLElement|null,ids=""):ReactNode{return items.map((it,i)=>{
   if(it==="separator")return <BaseMenu.Separator key={i} className="menu-sep"/>;
   const kind=it.kind??"item";
@@ -357,7 +371,7 @@ function renderMenuItems(items:MenuEntry[],portal?:HTMLElement|null,ids=""):Reac
           {dentro(sm)}<SetaDoSubmenu/>
         </BaseMenu.SubmenuTrigger>
         <BaseMenu.Portal container={portal}><BaseMenu.Positioner className="positioner" side="inline-end" sideOffset={4}>
-          <BaseMenu.Popup className="menu">{renderMenuItems(sm.items,portal,id)}</BaseMenu.Popup>
+          <PopupDoMenu>{renderMenuItems(sm.items,portal,id)}</PopupDoMenu>
         </BaseMenu.Positioner></BaseMenu.Portal></BaseMenu.SubmenuRoot>;
     }
     case "checkbox":{
@@ -387,13 +401,13 @@ function renderMenuItems(items:MenuEntry[],portal?:HTMLElement|null,ids=""):Reac
 })}
 export function DropdownMenu({trigger,items,side="bottom",align="center",label}:{trigger:ReactElement;items:MenuEntry[];side?:OverlaySide;
   /** 0.55.0: por onde o menu se alinha ao gatilho — `"end"` encosta a ponta dele na ponta do botão (a referência, no botão dividido). */
-  align?:"start"|"center"|"end";label?:string}){const portal=usePortalContainer();const ids=React.useId();return <BaseMenu.Root><BaseMenu.Trigger render={trigger}/><BaseMenu.Portal container={portal}><BaseMenu.Positioner className="positioner" side={side} align={align} sideOffset={6}><BaseMenu.Popup className="menu" aria-label={label}>{renderMenuItems(items,portal,ids)}</BaseMenu.Popup></BaseMenu.Positioner></BaseMenu.Portal></BaseMenu.Root>}
+  align?:"start"|"center"|"end";label?:string}){const portal=usePortalContainer();const ids=React.useId();return <BaseMenu.Root><BaseMenu.Trigger render={trigger}/><BaseMenu.Portal container={portal}><BaseMenu.Positioner className="positioner" side={side} align={align} sideOffset={6}><PopupDoMenu label={label}>{renderMenuItems(items,portal,ids)}</PopupDoMenu></BaseMenu.Positioner></BaseMenu.Portal></BaseMenu.Root>}
 // ContextMenu: abre no botão direito e — por teclado — em Shift+F10 / tecla Menu,
 // que o browser só dispara (como evento contextmenu) sobre um elemento FOCADO. Por
 // isso o gatilho é focável (tabIndex 0) e tem nome acessível (auditoria 18/07/2026,
 // MÉDIO 3); sem isso o teclado não alcança o menu. Consumidor pode sobrescrever
 // tabIndex via children se o próprio já for focável.
-export function ContextMenu({children,items,label,className}:{children:ReactNode;items:MenuEntry[];label?:string;className?:string}){const portal=usePortalContainer();const ids=React.useId();return <BaseContextMenu.Root><BaseContextMenu.Trigger className={className} tabIndex={0} aria-label={label} aria-haspopup="menu">{children}</BaseContextMenu.Trigger><BaseContextMenu.Portal container={portal}><BaseContextMenu.Positioner className="positioner"><BaseContextMenu.Popup className="menu" aria-label={label}>{renderMenuItems(items,portal,ids)}</BaseContextMenu.Popup></BaseContextMenu.Positioner></BaseContextMenu.Portal></BaseContextMenu.Root>}
+export function ContextMenu({children,items,label,className}:{children:ReactNode;items:MenuEntry[];label?:string;className?:string}){const portal=usePortalContainer();const ids=React.useId();return <BaseContextMenu.Root><BaseContextMenu.Trigger className={className} tabIndex={0} aria-label={label} aria-haspopup="menu">{children}</BaseContextMenu.Trigger><BaseContextMenu.Portal container={portal}><BaseContextMenu.Positioner className="positioner"><PopupDoMenu contexto label={label}>{renderMenuItems(items,portal,ids)}</PopupDoMenu></BaseContextMenu.Positioner></BaseContextMenu.Portal></BaseContextMenu.Root>}
 
 // MENUBAR — a fila de menus de aplicação: Arquivo, Editar, Ver.
 //
@@ -424,7 +438,7 @@ export function Menubar({menus,label,modal,disabled,loopFocus,orientation,classN
     {menus.map((m,i)=><BaseMenu.Root key={i} disabled={m.disabled}>
       <BaseMenu.Trigger className="menubar-trigger">{m.label}</BaseMenu.Trigger>
       <BaseMenu.Portal container={portal}><BaseMenu.Positioner className="positioner" side={vertical?"inline-end":"bottom"} align="start" sideOffset={4}>
-        <BaseMenu.Popup className="menu">{renderMenuItems(m.items,portal,`${ids}-${i}`)}</BaseMenu.Popup>
+        <PopupDoMenu>{renderMenuItems(m.items,portal,`${ids}-${i}`)}</PopupDoMenu>
       </BaseMenu.Positioner></BaseMenu.Portal>
     </BaseMenu.Root>)}
   </BaseMenubar>;
