@@ -6004,7 +6004,7 @@ button.tag-main { cursor:pointer; }
 .typography-body { font-size:var(--text-base); line-height:var(--leading-relaxed); }
 .typography-body-sm { font-size:var(--text-sm); line-height:var(--leading-relaxed); }
 .typography-body-xs { font-size:var(--text-xs); line-height:var(--leading-relaxed); }
-.typography-code { padding:var(--space-05) var(--space-1); border-radius:var(--radius-xs); background:var(--surface-2); font-family:var(--font-code); font-size:var(--text-sm); }@supports (corner-shape: superellipse(2)){.typography-code{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-xs) * 1.5)}}
+.typography-code { padding:var(--space-05) calc(var(--space-1) + var(--space-05)); border-radius:var(--radius-xs); background:var(--surface-2); font-family:var(--font-code); font-size:var(--text-sm); }@supports (corner-shape: superellipse(2)){.typography-code{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-xs) * 1.5)}}
 .typography-muted { color:var(--muted-foreground); }
 /* DOC-11 (0.32.0): o `tone` do nativo, na web. `link` é o amarelo de escrever; `primary`, o de
    preencher (no claro quase some, como no nativo); as cores de estado, o par `-400` (ADR-0061). */
@@ -6038,6 +6038,23 @@ button.tag-main { cursor:pointer; }
 .typography-align-end { text-align:end; }
 .typography-align-justify { text-align:justify; }
 .typography-truncate { display:block; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* O lote 138c (o P2): as opções soltas do `Text`, com os nomes do nativo. Depois dos papéis, para valer por cima deles. */
+.typography-align-left, .typography-align-right { display:block; }
+.typography-align-left { text-align:left; }
+.typography-align-right { text-align:right; }
+.typography-font-ui { font-family:var(--font-ui); }
+.typography-font-code { font-family:var(--font-code); }
+.typography-font-heading { font-family:var(--font-heading); }
+.typography-leading-none { line-height:var(--leading-none); }
+.typography-leading-tight { line-height:var(--leading-tight); }
+.typography-leading-normal { line-height:var(--leading-normal); }
+.typography-leading-relaxed { line-height:var(--leading-relaxed); }
+.typography-italic { font-style:italic; font-synthesis-style:none; }
+.typography-tracking-tight { letter-spacing:var(--tracking-tight); }
+.typography-tracking-normal { letter-spacing:var(--tracking-normal); }
+.typography-tracking-wide { letter-spacing:var(--tracking-wide); }
+.typography-tracking-wider { letter-spacing:var(--tracking-wider); }
+.typography-tracking-widest { letter-spacing:var(--tracking-widest); }
 
 /* PROSA (PLANO-1.0, item L5). É a PELE do texto longo, não o parser — quem transforma Markdown em
    elementos é o consumidor. Aqui só se decide como esses elementos se leem.
@@ -6073,7 +6090,7 @@ button.tag-main { cursor:pointer; }
 /* `overflow-wrap:anywhere` (18/10/2026, lote U): código no meio do texto é uma palavra só — `window.Aurea.setDensity("compact")`
    —, e sem a quebra ele empurrava a página para o lado a 320 (medido na página Density do site; a WCAG 1.4.10 pede que
    nada role para o lado). Dentro do `pre` ela não age: lá o `white-space` não quebra, e a caixa rola. */
-.prose code { padding:var(--space-05) var(--space-1); border-radius:var(--radius-xs); background:var(--surface-2); font-family:var(--font-code); font-size:0.9em; overflow-wrap:anywhere; }@supports (corner-shape: superellipse(2)){.prose code{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-xs) * 1.5)}}
+.prose code { padding:var(--space-05) calc(var(--space-1) + var(--space-05)); border-radius:var(--radius-xs); background:var(--surface-2); font-family:var(--font-code); font-size:0.9em; overflow-wrap:anywhere; }@supports (corner-shape: superellipse(2)){.prose code{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-xs) * 1.5)}}
 .prose pre { overflow-x:auto; padding:var(--space-4); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--surface-2); }@supports (corner-shape: superellipse(2)){.prose pre{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
 .prose pre code { padding:0; border-radius:0; background:transparent; font-size:var(--text-sm); }
 .prose img { max-width:100%; height:auto; border-radius:var(--radius-lg); }@supports (corner-shape: superellipse(2)){.prose img{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-lg) * 1.5)}}
@@ -7201,6 +7218,34 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .agent-message-why { font-size:var(--text-sm); }
 .agent-message-why summary { color:var(--subtle-foreground); font-size:var(--text-xs); letter-spacing:var(--tracking-wider); text-transform:uppercase; font-weight:var(--weight-bold); cursor:pointer; }
 .agent-message-reason { margin:var(--space-2) 0 0; color:var(--muted-foreground); font-size:var(--text-sm); }
+
+/* ── OS AGENTES COM VIDA (o lote 138c, o 1.0-G, a onda 3; ADR-0096) ─────────────────────────────────────────────────
+   A largura de uma barra é o dado (a duração do passo, a fatia do modelo, o gasto contra o teto): quando ela muda, anda com
+   a mola suave, em vez de pular — o primeiro dos sete da ADR-0096. Na primeira vez, nada anda (não há largura de antes). As
+   barras do uso por modelo enchem em cascata, uma depois da outra, no passo da cascata do menu, até a sexta. A tarefa que
+   chega acende o fundo no tom do estado dela e apaga uma vez (`data-arrived`, que o `useListaQueRecebe` põe e tira). Com
+   menos movimento, a regra global corta tudo. */
+.trace-bar { transition:inset-inline-start var(--spring-smooth),inline-size var(--spring-smooth); }
+.cost-meter-bar,.model-usage-bar { transition:inline-size var(--spring-smooth); }
+.model-usage-row:nth-child(2) .model-usage-bar { transition-delay:calc(var(--duration-fast) / 6); }
+.model-usage-row:nth-child(3) .model-usage-bar { transition-delay:calc(var(--duration-fast) / 6 * 2); }
+.model-usage-row:nth-child(4) .model-usage-bar { transition-delay:calc(var(--duration-fast) / 6 * 3); }
+.model-usage-row:nth-child(5) .model-usage-bar { transition-delay:calc(var(--duration-fast) / 6 * 4); }
+.model-usage-row:nth-child(n+6) .model-usage-bar { transition-delay:calc(var(--duration-fast) / 6 * 5); }
+.task-item[data-arrived] { --task-tone:var(--foreground); animation:aurea-tarefa-chega var(--duration-slow) var(--ease-standard); }
+.task-item[data-arrived][data-state="running"] { --task-tone:var(--info-400); }
+.task-item[data-arrived][data-state="completed"] { --task-tone:var(--success-400); }
+.task-item[data-arrived][data-state="failed"] { --task-tone:var(--danger-400); }
+.task-item[data-arrived]:is([data-state="blocked"],[data-state="paused"]) { --task-tone:var(--warning-400); }
+@keyframes aurea-tarefa-chega { from { background:color-mix(in oklab,var(--task-tone) 16%,var(--card)); } to { background:var(--card); } }
+/* A SETA DO BOTÃO QUE INCLINA (o lote 138c, a seção de chamada): com o mouse em cima, a seta do fim do botão aponta para o
+   alto, como quem diz "vai", com a mola firme; ao sair, volta. Só a seta reta (`arrow-right`, e a `arrow-left` da escrita da
+   direita para a esquerda); os outros ícones não mudam. Só onde há mouse (a guarda do D5). */
+.btn > .icon:last-child { transition:rotate var(--spring-firm); }
+@media (hover:hover) {
+  .btn:not(:disabled,[aria-disabled="true"]):hover > .icon:last-child:has(> use[href$="i-arrow-right"]) { rotate:-45deg; }
+  .btn:not(:disabled,[aria-disabled="true"]):hover > .icon:last-child:has(> use[href$="i-arrow-left"]) { rotate:45deg; }
+}
 
 .automation { display:grid; gap:var(--space-3); }
 .automation-head { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-3); }

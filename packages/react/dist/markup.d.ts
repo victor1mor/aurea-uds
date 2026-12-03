@@ -270,10 +270,20 @@ interface TypographyBase {
      *  ficha técnica) ou que muda na tela. Desligado por padrão: no texto corrido o "1" estreito é o certo. */
     numeric?: boolean;
 }
-export interface TextProps extends Omit<HTMLAttributes<HTMLSpanElement>, "color">, RefAttributes<HTMLSpanElement>, TypographyBase {
+export type TextFont = "ui" | "code" | "heading";
+export type TextLeading = "none" | "tight" | "normal" | "relaxed";
+export type TextTracking = "tight" | "normal" | "wide" | "wider" | "widest";
+export type TextAlign = TypographyAlign | "auto" | "left" | "right";
+export interface TextProps extends Omit<HTMLAttributes<HTMLSpanElement>, "color">, RefAttributes<HTMLSpanElement>, Omit<TypographyBase, "align"> {
     type?: TypographyType;
+    /** `auto` é o padrão (nenhuma classe); `left` e `right` são o lado da tela, como no nativo; `start` e `end` seguem a escrita. */
+    align?: TextAlign;
+    font?: TextFont;
+    leading?: TextLeading;
+    italic?: boolean;
+    tracking?: TextTracking;
 }
-export declare function Text({ type, align, color, tone, weight, truncate, numeric, className, ...props }: TextProps): React.JSX.Element;
+export declare function Text({ type, align, color, tone, weight, truncate, numeric, font, leading, italic, tracking, className, ...props }: TextProps): React.JSX.Element;
 export interface HeadingProps extends Omit<HTMLAttributes<HTMLHeadingElement>, "color">, RefAttributes<HTMLHeadingElement>, TypographyBase {
     level?: HeadingLevel;
 }
