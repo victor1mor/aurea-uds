@@ -60,6 +60,14 @@ Without multiple, a new pick replaces the previous file instead of stacking.
 <FileInput label="Avatar" accept="image/png,image/jpeg" maxSize={512000} />
 ```
 
+### At most three files
+
+max is the most the field holds: extra files are cut, and when it is full the drop area hides — removing a file brings it back. A new row opens with a spring.
+
+```tsx
+<FileInput label="Photos" accept="image/*" multiple max={3} />
+```
+
 ### With an error
 
 Inside a Field with error, the drop area turns red like every other field and a screen reader hears "invalid". Outside a Field, pass aria-invalid. A refused file still turns it red on its own.
@@ -85,6 +93,9 @@ disabled fades the drop area, keeps the file picker closed and refuses a dropped
 | `accept` | `string` | — | MIME types or extensions, checked on drop too — not only in the picker dialog. |
 | `maxSize` | `number` | — | Limit in bytes. Over it the file is refused with a readable message, not silently. |
 | `multiple` | `boolean` | false | More than one file per pick. |
+| `max` | `number` | — | The most files the field holds. Extra files are cut, and when it is full the drop area hides; removing a file brings it back. |
+| `value` | `readonly File[]` | — | The chosen files (controlled): the field shows these, and onChange gets the new list. |
+| `onChange` | `(files: File[]) => void` | — | Called with the whole list whenever a file is added or removed. A new row opens with the firm spring. |
 | `onFilesChange` | `(files: File[]) => void` | — | Fires with the accepted list, after filtering by type and size. |
 | `upload` | `(ctx: UploadContext) => Promise<void>` | — | Real upload with progress, cancel and retry. Without it the component only collects files. |
 | `label` | `string` | — | Names the drop zone. |

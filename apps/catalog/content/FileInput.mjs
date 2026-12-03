@@ -83,6 +83,13 @@ export default {
           accept: "image/png,image/jpeg", maxSize: 512000})),
     },
     {
+      title: "At most three files",
+      description: "max is the most the field holds: extra files are cut, and when it is full the drop area hides — removing a file brings it back. A new row opens with a spring.",
+      code: '<FileInput label="Photos" accept="image/*" multiple max={3} />',
+      render: () => h("div", {style: stack},
+        h(FileInput, {label: "Photos", hint: "Up to three images", accept: "image/*", multiple: true, max: 3})),
+    },
+    {
       title: "With an error",
       description: "Inside a Field with error, the drop area turns red like every other field and a screen reader hears \"invalid\". Outside a Field, pass aria-invalid. A refused file still turns it red on its own.",
       code: [

@@ -503,6 +503,38 @@ export function entrarDoBorrao(el:Element|null|undefined,sx:number){
   el.animate([{transform:`translateX(${passoDoToken(sx)})`,opacity:0,filter:"blur(5px)"},{transform:"none",opacity:1,filter:"blur(0)"}],t);
 }
 
+// ── O LOTE 139 (os campos de escolha) ─────────────────────────────────────────────────────────────────────────────────
+/**
+ * A FILA QUE ANDA (as etiquetas do `TagGroup`): quando um item entra ou sai, os que ficam DESLIZAM da posição de antes até
+ * a nova, com a mola firme, e o que entra cresce de 0,6 aparecendo. Cada item leva `data-fila` com a sua chave; `chave` é
+ * a lista delas, numa linha. A primeira montagem não anima (o que está na tela ao carregar fica parado); com menos
+ * movimento, nada se move.
+ *
+ * A posição de ANTES se lê no desenho (o DOM ainda é o velho) — é o único momento em que ela existe —, e só quando a
+ * chave muda; a de depois, no efeito de leiaute, antes de o navegador pintar.
+ */
+export function useFilaQueAnda(ref:React.RefObject<HTMLElement|null>,chave:string){
+  const ultima=useRef<string|null>(null);
+  const antes=useRef<Map<string,DOMRect>|null>(null);
+  if(ultima.current!==null&&ultima.current!==chave&&antes.current===null&&ref.current){
+    const m=new Map<string,DOMRect>();
+    for(const el of ref.current.querySelectorAll<HTMLElement>("[data-fila]"))m.set(el.dataset.fila!,el.getBoundingClientRect());
+    antes.current=m;
+  }
+  React.useLayoutEffect(()=>{
+    const raiz=ref.current,velhas=antes.current,primeira=ultima.current===null;
+    ultima.current=chave;antes.current=null;
+    if(primeira||!velhas||!podeAnimar(raiz))return;
+    const t=molaDoToken(raiz,"firm");if(!t)return;
+    for(const el of raiz.querySelectorAll<HTMLElement>("[data-fila]")){
+      const de=velhas.get(el.dataset.fila!),para=el.getBoundingClientRect();
+      if(!de){el.animate([{scale:".6",opacity:0},{scale:"1",opacity:1}],t);continue}
+      const dx=de.left-para.left,dy=de.top-para.top;
+      if(Math.abs(dx)>.5||Math.abs(dy)>.5)el.animate([{translate:`${dx}px ${dy}px`},{translate:"0 0"}],t);
+    }
+  },[chave]);
+}
+
 // ── O QUE ABRE POR CIMA (o lote 137, a onda 3) ──────────────────────────────────────────────────────────────────────────
 // O destaque que desliza no menu, o título e a dica que sobem do borrão quando o texto muda, e o ícone que se transforma.
 

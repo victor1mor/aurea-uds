@@ -49,16 +49,17 @@ describe("E3 · SegmentedControl e Tabs: justify quando cabem", () => {
 });
 
 // E5 · a marca do Radio (e do Checkbox, que é a mesma peça) ficava presa no topo do rótulo:
-// `alignItems: "flex-start"` e um `marginTop: 1` fixo. O padrão agora é o da referência no nativo —
-// centralizado —, e `align="start"` põe a marca no meio da PRIMEIRA linha, pela conta dos tokens.
+// `alignItems: "flex-start"` e um `marginTop: 1` fixo. O padrão foi o centralizado até o lote 139 (03/12/2026), quando
+// o Victor escolheu "no alto" (a maioria das referências): `center` é a escolha, e `start` (o padrão) põe a marca no meio
+// da PRIMEIRA linha, pela conta dos tokens — nunca mais o `marginTop` fixo.
 const linhaDoControle = () => StyleSheet.flatten(__instancias("Pressable").at(-1)?.style);
 const marca = () => StyleSheet.flatten(__instancias("View").find((v) => {
   const e = StyleSheet.flatten(v.style);
   return e && e.borderWidth === t.size.borderWidth && e.width === e.height && e.width > 0;
 })?.style);
 describe("E5 · Radio e Checkbox: a marca na altura do texto", () => {
-  it.each([["Radio", Radio], ["Checkbox", Checkbox]] as const)("%s: centralizado por padrão, sem o marginTop fixo", (_n, C) => {
-    render(<Envolve><C label="Me lembre às 9h" checked={false} /></Envolve>);
+  it.each([["Radio", Radio], ["Checkbox", Checkbox]] as const)("%s: align=\"center\" centraliza, sem o marginTop fixo", (_n, C) => {
+    render(<Envolve><C label="Me lembre às 9h" align="center" checked={false} /></Envolve>);
     expect(linhaDoControle().alignItems).toBe("center");
     expect(marca().marginTop ?? 0).toBe(0);
   });

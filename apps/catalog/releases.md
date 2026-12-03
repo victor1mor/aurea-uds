@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.103.0
+
+December 3, 2026
+
+Choice fields move with the spring tokens, DateField and TimeField arrive, and native catches up with the web on Checkbox, RadioGroup and SegmentedControl.
+
+[Read full release notes →](https://aureauds.dev/release-v0-103-0.md)
+
 ## v0.101.0
 
 December 3, 2026

@@ -72,36 +72,4 @@ export interface PhotoInputProps {
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
-/**
- * O anexo por foto.
- *
- * ⚠ **ESTE COMPONENTE CARREGA DECISÕES DE FLUXO QUE NÃO ERAM ÓBVIAS, e elas estão declaradas
- * aqui em vez de escondidas no código.** Eu recomendei adiá-lo por isso; o Victor mandou fazer, e
- * então cada pergunta foi respondida com um padrão — e cada padrão tem uma saída:
- *
- * | a pergunta | o que ficou | como mudar |
- * |---|---|---|
- * | o que mostrar **sem** permissão? | o gatilho aparece normal. Tocar é que pergunta | — |
- * | e se a pessoa **negar**? | pergunta de novo na próxima vez, enquanto o sistema deixar | `onPermissionDenied` |
- * | e se negar de vez (`canAskAgain: false`)? | um `Alert` de aviso + botão para as **configurações** | `offerSettings={false}` |
- * | **câmera ou galeria?** | câmera, que é o que o plano pede | `source="library"` |
- * | como **remover**? | um `IconButton` no canto de cada miniatura | `removeIcon` |
- * | **quantas** cabem? | uma | `max` |
- * | **várias de uma vez?** | da galeria, sim, quando cabe mais de uma (R-23) | `max` |
- * | **a data** em que foi tirada? | não lê: ler o EXIF custa | `exif` → `takenAt` (R-23) |
- *
- * ⚠ **O gatilho some quando o limite é atingido**, em vez de ficar aceso e não fazer nada.
- *
- * **R-22 (02/10/2026), achado do app: a pessoa não conseguia OLHAR a foto que escolheu.** A
- * miniatura era um `Avatar` redondo de 42, sem toque, e o X (sem fundo, só 8 para fora) cobria
- * metade dela. Agora, na "B" da prancha escolhida pelo Victor:
- *
- * | | |
- * |---|---|
- * | miniatura | quadrada de 64, a `Image` da `Gallery` (o `Avatar` `lg` da referência) |
- * | tocar nela | abre a foto grande, no MESMO zoom da `Gallery` (`FotoAmpliada`) |
- * | o X | com fundo, TODO fora da foto, no canto de cima à direita |
- * | leitor de tela | *"Foto 2 de 3"* (com uma só, *"Foto"*) e *"Abre a foto"*; o X, *"Remover foto 2"* |
- * | inativo | a foto ainda abre (olhar não muda nada); o X não remove |
- */
 export declare function PhotoInput({ value, onChange, max, source, disabled, offerSettings, onPermissionDenied, exif, addIcon, removeIcon, style, testID, }: PhotoInputProps): React.JSX.Element;

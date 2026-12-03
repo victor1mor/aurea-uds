@@ -869,8 +869,10 @@ NAO_COMPONENTE = {"StringsContext", "SpriteContext", "PortalContext", "ThemeCont
 # O lote 137 (o que abre por cima): o destaque que desliza (dos menus), o texto que sobe quando muda (do título do `Dialog`
 # e do `EmptyState`) e o ícone que se transforma (do `Icon` num botão só de ícone). Mesma regra: base interna, fora do
 # barril e do `exports`; o movimento é da peça, sem prop.
+# O lote 139 (os campos de escolha com vida): a fila que anda (o FLIP das etiquetas do `TagGroup` que saem e entram), interna
+# do `vida-client.tsx` como as outras; o movimento é da peça, sem prop.
 NAO_HOOK_PUBLICO = {"useLarguraComMola", "useIconesQueTrocam", "useSegurar", "useSliderElastico", "useAlturaComMola",
-                    "useDestaqueQueDesliza", "useSobeQuandoMuda", "useTrocaDoIcone"}
+                    "useDestaqueQueDesliza", "useSobeQuandoMuda", "useTrocaDoIcone", "useFilaQueAnda"}
 faltando = exported - fichas - NAO_COMPONENTE
 if faltando:
     errors.append(f"registry: {len(faltando)} componente(s) sem ficha: {', '.join(sorted(faltando))}")

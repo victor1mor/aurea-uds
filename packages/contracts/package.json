@@ -1,6 +1,6 @@
 {
   "name": "@aurea-uds/contracts",
-  "version": "0.101.0",
+  "version": "0.103.0",
   "description": "The Aurea UDS project contract, as machine-readable JSON.",
   "keywords": [
     "aurea",

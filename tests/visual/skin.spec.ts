@@ -306,6 +306,9 @@ const CORPO = renderToStaticMarkup(P(h("div", null,
     h("div", {key: "cfd3", style: {width: 320}}, h(A.ColorField, {"aria-label": "Colour on a card", variant: "secondary", defaultValue: "#0485f7", className: "cfd-sec"})),
     h("div", {key: "cfd4", style: {width: 320}}, h(A.Input, {"aria-label": "Plain on a card", variant: "secondary", className: "cfd-input-sec"})),
     h("div", {key: "dpk", style: {width: 320}}, h(A2.DatePicker, {"aria-label": "Check-in", defaultValue: new Date(2026, 7, 12)})),
+    // O lote 139 (03/12/2026): o campo por partes — a data e a hora digitadas, cada parte um `spinbutton`.
+    h("div", {key: "dtf", style: {width: 320}}, h(A.DateField, {"aria-label": "Birthday", defaultValue: new Date(2026, 7, 12), className: "skin-df"}),
+      h(A.TimeField, {"aria-label": "Alarm", defaultValue: "09:30", className: "skin-tf"})),
     h("div", {key: "pcr"}, h(A.ProgressCircle, {label: "Upload", value: 50}), h(A.ProgressCircle, {label: "Big", value: 50, size: "lg", tone: "success"})),
     h(A.TagGroup, {key: "tgg", label: "Topics", selectionMode: "multiple", defaultSelectedKeys: ["b"],
       items: [{id: "a", label: "News"}, {id: "b", label: "Travel", icon: "tag"}], onRemove: () => {}}),
@@ -1544,6 +1547,11 @@ for (const theme of ["dark", "light"] as const) {
                         letra: parseFloat(est(".color-picker-trigger").fontSize), fundo: est(".color-picker-trigger").backgroundColor},
               data: {fundo: est(".date-picker-trigger").backgroundImage, alt: caixa(".date-picker-trigger").height,
                      select: caixa(".select-trigger:not(.date-picker-trigger)").height},
+              partes: {data: caixa(".skin-df").height, hora: caixa(".skin-tf").height, input: caixa(".cfd-input").height,
+                       segData: document.querySelectorAll(".skin-df .date-field-segment").length,
+                       segHora: document.querySelectorAll(".skin-tf .date-field-segment").length,
+                       papel: document.querySelector(".skin-df .date-field-segment")?.getAttribute("role"),
+                       fundo: est(".skin-df").backgroundColor, fundoInput: est(".cfd-input").backgroundColor},
             },
             passo6: {
               link: {cor: est(".link").color, linkToken: (() => { const d = document.createElement("span"); d.style.color = "var(--link)"; document.body.append(d); const c = getComputedStyle(d).color; d.remove(); return c; })(),
@@ -2777,6 +2785,10 @@ for (const theme of ["dark", "light"] as const) {
     expect(p12.seletor.fundo, "o gatilho não tem caixa").toBe("rgba(0, 0, 0, 0)");
     expect(p12.data.fundo, "DatePicker: sem a seta do Select").toBe("none");
     expect(p12.data.alt, "o gatilho tem a altura do Select").toBe(p12.data.select);
+    // O lote 139: o DateField e o TimeField têm a pele e a altura do Input; dia, mês e ano, e hora, minuto e AM/PM (en-US).
+    expect([p12.partes.data, p12.partes.hora], "DateField e TimeField: a altura do Input").toEqual([p12.partes.input, p12.partes.input]);
+    expect(p12.partes.fundo, "e o fundo do Input").toBe(p12.partes.fundoInput);
+    expect([p12.partes.segData, p12.partes.segHora, p12.partes.papel], "3 partes na data, 3 na hora (12 h), cada uma um spinbutton").toEqual([3, 3, "spinbutton"]);
     // 0.32.0, passo 6 — as medidas da referência, lidas no CSS publicado dela.
     const p6 = e.passo6;
     expect(p6.link.cor, "Link: a cor de link").toBe(p6.link.linkToken);

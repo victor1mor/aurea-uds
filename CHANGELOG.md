@@ -524,6 +524,65 @@ como deveria funcionar"*.
 
 ---
 
+## [0.103.0] — 2026-12-03
+
+**O lote 139: os campos de escolha com vida** (o 1.0-G, a onda 3). A caixa de marcar, as opções, a chave, as etiquetas, o
+calendário, a escolha de data, a cor, o arquivo e a foto ganham o movimento dos tokens de mola (ADR-0096), na web e no
+nativo; o `DateField` e o `TimeField` chegam (aprovados em 19/10/2026, na D6); e o nativo ganha o que a web já tinha.
+Visto pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos dois temas, com e sem "menos movimento"
+(*"No alto, nos dois"* e *"Pode, aprovado"*, 03/12/2026).
+
+### Mudado
+
+- **Web, o movimento** (só se move a troca; parado, o HTML é o de antes; com menos movimento, nada se move):
+  - `Checkbox` (e o `CheckboxGroup`): ao marcar, o visto se desenha da esquerda para a direita e cresce com a mola firme; ao
+    desmarcar, some mais rápido. O tracinho do meio-marcado e a cápsula (`variant="pill"`) também.
+  - `Radio` e `RadioGroup`: o ponto da opção nova entra com a mola firme; o da velha encolhe, mais rápido. No cartão
+    (`variant="card"`), o escolhido sobe um pouco.
+  - `Switch`: a bolinha viaja com a mola firme (era a curva comum). A chave apertada não muda (22/11/2026).
+  - `TagGroup`: a etiqueta nova entra crescendo; ao tirar uma, as outras deslizam até o lugar novo.
+  - `Calendar`: o mês novo entra do lado para onde se andou, o nome do mês troca só nas letras que mudam, a marca do dia
+    escolhido desliza até o dia novo, e o dia apertado afunda a 0,9 (era 0,95) e volta com a mola firme.
+  - `Calendar mode="range"` (e o `DatePicker range`): os dias do meio ficam numa faixa suave e as duas pontas cheias a
+    fecham; antes, os dias do meio saíam iguais às pontas.
+  - `DatePicker`: ao escolher outro dia, o texto do campo troca só nas partes que mudam.
+  - `ColorArea` e `ColorPicker`: o clique num ponto leva a bolinha até lá com a mola firme (o arrasto continua colado ao
+    dedo); a janela de cor passa de 240 a 248, a medida de 24/11/2026 escrita com os tokens.
+  - `FileInput`: com um arquivo por cima, o ícone da área sobe; as linhas da fila abrem e fecham a altura com a mola.
+- **Nativo, o movimento** (com as molas de `t.spring`; com menos movimento, nada se move): a marca da `Checkbox`, do `Radio`
+  e do `RadioGroup` entra com a mola firme; a bolinha do `Switch` viaja com a mola firme (era o tempo comum); a etiqueta
+  nova do `TagGroup` e a miniatura nova do `PhotoInput` crescem com a mola firme; a linha nova do `FileInput` abre a altura.
+  O que já estava ao abrir não anima.
+- **Nativo, a marca no alto** (o Victor, olhando a bancada: *"No alto, nos dois"*): sem `align`, a `Checkbox`, o `Radio` e
+  o `Switch` põem a marca no meio da PRIMEIRA linha do nome, como a web (era no meio do bloco). Com a marca mais alta que a
+  linha, desce o texto. `align="center"` volta ao meio. A cápsula e o `RadioGroup.Item` não mudam. ⚠ Muda o desenho de quem
+  tem nome ou descrição de mais de uma linha e não passava `align`.
+
+### Acrescentado
+
+- **`DateField` e `TimeField`** (web): a data e a hora digitadas por partes — dia, mês e ano; hora, minuto e o AM/PM —, na
+  ordem da língua (`locale`). Cada parte é um `spinbutton`: as setas sobem e descem (e o número rola), o número digitado
+  entra e pula para a próxima parte, o Backspace apaga, Home e End vão às pontas. `value`, `defaultValue`, `onChange`,
+  `name`, `size`, `disabled`, `aria-invalid`; o `TimeField` com `hourCycle`. Dentro de um `Field`, o nome e o erro chegam
+  sozinhos.
+- **`DatePicker mode="time"`** (web): a hora, pelo `TimeField`, com o valor em `Date` — o nome do nativo.
+- **`RadioGroup.Item icon`** (web): o desenho antes do nome, cheio na opção escolhida, como no nativo.
+- **`FileInput` `value`, `onChange` e `max`** (web): os arquivos controlados por fora, e o máximo — o que passa é cortado, e
+  com o máximo cheio a área some até um arquivo sair.
+- **Nativo, a paridade com a web:** `Checkbox variant="pill"` e `tone="success"`; `RadioGroup indicatorPlacement="none"` no
+  cartão; `SegmentedControl` com `size`, `icon` no item, `wrap` e `orientation="vertical"`.
+
+### O que ficou de fora
+
+- O `RadioGroup.Item` do nativo continua com a marca no meio: levar ao alto mudaria a altura das linhas da lista, e isso
+  não estava na bancada.
+- No cartão de opções, o fundo do escolhido que deslizaria até o novo (cada cartão tem o próprio fundo); ficou o cartão que
+  sobe.
+- **Achado, de antes do lote:** na web, o nome da `Checkbox` com descrição sai em letra normal e menor, e o do `Radio` e do
+  `Switch`, em negrito. Pergunta à parte.
+
+---
+
 ## [0.101.0] — 2026-12-03
 
 **O lote 137: o que abre por cima, com vida** (o 1.0-G, a onda 3). Os menus, as janelas, as janelinhas, a dica, os avisos de

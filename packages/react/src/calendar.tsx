@@ -35,7 +35,9 @@
 import React from "react";
 import {DayPicker, type DateRange, type DayPickerLocale} from "react-day-picker";
 import {Popover as BasePopover} from "@base-ui/react/popover";
-import {cx, useAureaStrings, usePortalContainer, controlesRotulaveis} from "./internal.js";
+import {cx, useAureaStrings, usePortalContainer, controlesRotulaveis, useDeslize} from "./internal.js";
+import {TimeField} from "./date-field.js";
+import {TextoQueTroca, entrarDeLado, podeAnimar, tempoDaFolha} from "./vida-client.js";
 import {peleDoEixo, type Responsive} from "./pure.js";
 import {Icon, type IconName} from "./system.js";
 import type {FieldSize} from "./markup.js";
@@ -50,15 +52,66 @@ export type CalendarProps = React.ComponentProps<typeof DayPicker> & {label?: st
 // Os três que sobram são os que não dão para alcançar por elemento: a raiz (é o escopo de tudo),
 // o embrulho dos meses (é o `position:relative` que a navegação usa de âncora) e o rótulo do mês
 // (um <span> solto no meio de <div>s).
-const NOMES = {months: "calendar-months", month_caption: "calendar-caption"};
+// O lote 139 acrescenta as três do INTERVALO (`range_start`, `range_middle`, `range_end`): o motor marca as pontas e o meio
+// só por classe (não há `data-*` para elas), e o desenho do intervalo precisa delas.
+const NOMES = {months: "calendar-months", month_caption: "calendar-caption",
+  range_start: "calendar-range-start", range_middle: "calendar-range-middle", range_end: "calendar-range-end"};
+
+// ── O CALENDÁRIO COM VIDA (o lote 139, o 1.0-G, a onda 3; ADR-0096) ─────────────────────────────────────────────────
+// • O MÊS NOVO ENTRA DO LADO para onde se andou (o seguinte da direita, o anterior da esquerda), com a mola suave — o
+//   `entrarDeLado` das abas (lote 136);
+// • o NOME DO MÊS troca só nas letras que mudam, que sobem do borrão (o `TextoQueTroca`);
+// • a ESCOLHA DESLIZA de um dia ao outro do mesmo mês, com a mola firme (o `useDeslize`, como está) — só na escolha de
+//   um dia; no intervalo, a faixa é a resposta.
+// Em repouso, o HTML é o do motor. Com menos movimento, nada se move.
+type Vida = {passo: number; lado: number; chave: string};
+const VidaDoCalendario = React.createContext<Vida | null>(null);
+function GradeComVida(props: React.TableHTMLAttributes<HTMLTableElement>) {
+  const vida = React.useContext(VidaDoCalendario);
+  const ref = React.useRef<HTMLTableElement>(null);
+  const passo = React.useRef(vida?.passo ?? 0);
+  React.useLayoutEffect(() => {
+    if (!vida || vida.passo === passo.current) return;
+    passo.current = vida.passo;
+    const rtl = ref.current?.closest("[dir]")?.getAttribute("dir") === "rtl";
+    entrarDeLado(ref.current, rtl ? -vida.lado : vida.lado, 0);
+  }, [vida?.passo]);
+  useDeslize(ref, "td[data-selected]:not([data-outside]) > button", vida?.chave ?? "");
+  return <table ref={ref} {...props} />;
+}
+function NomeDoMes({children, ...props}: React.HTMLAttributes<HTMLSpanElement>) {
+  return <span {...props}>{typeof children === "string" ? <TextoQueTroca>{children}</TextoQueTroca> : children}</span>;
+}
+const chaveDaEscolha = (mode: unknown, sel: unknown) => mode === "single" && sel instanceof Date ? sel.toDateString() : "";
 
 export function Calendar({label, className, classNames, ...props}: CalendarProps) {
-  const grade = <DayPicker
+  const p = props as CalendarProps & {month?: Date; onMonthChange?: (m: Date) => void; selected?: unknown; onSelect?: (...a: unknown[]) => void};
+  const [vida, setVida] = React.useState<Vida>({passo: 0, lado: 0, chave: chaveDaEscolha(p.mode, p.selected)});
+  // O mês que está na tela ao montar, pela mesma ordem do motor: o `month` do app, o `defaultMonth`, o dia escolhido, hoje.
+  const mesAtual = React.useRef<Date | undefined>(p.month ?? (p as {defaultMonth?: Date}).defaultMonth
+    ?? (p.selected instanceof Date ? p.selected : (p.selected as {from?: Date} | undefined)?.from) ?? new Date());
+  const aoMudarMes = (m: Date) => {
+    const de = mesAtual.current; mesAtual.current = m;
+    const lado = de ? Math.sign((m.getFullYear() - de.getFullYear()) * 12 + m.getMonth() - de.getMonth()) : 0;
+    if (lado) setVida((v) => ({...v, passo: v.passo + 1, lado}));
+    p.onMonthChange?.(m);
+  };
+  // A escolha controlada (o `selected` do app) e a solta (o motor guarda): as duas mudam a chave que faz deslizar.
+  const chaveControlada = chaveDaEscolha(p.mode, p.selected);
+  React.useLayoutEffect(() => { setVida((v) => v.chave === chaveControlada ? v : {...v, chave: chaveControlada}); }, [chaveControlada]);
+  const aoEscolher = (...a: unknown[]) => {
+    if (p.selected === undefined) setVida((v) => ({...v, chave: chaveDaEscolha(p.mode, a[0])}));
+    p.onSelect?.(...a);
+  };
+  const grade = <VidaDoCalendario.Provider value={vida}><DayPicker
     // Grade cheia por padrão, como naquela referência: mês com buraco nas pontas treme ao trocar de mês.
     showOutsideDays
     {...props}
+    {...(p.mode ? {onSelect: aoEscolher} : null) as object}
+    onMonthChange={aoMudarMes}
+    components={{MonthGrid: GradeComVida, CaptionLabel: NomeDoMes, ...props.components}}
     classNames={{...NOMES, root: cx("calendar", className), ...classNames}}
-  />;
+  /></VidaDoCalendario.Provider>;
   // O motor já nomeia a GRADE com o mês ("August 2026"). O que ele não sabe é para que serve
   // ESTE calendário — "de" e "até" lado a lado soariam os dois "August 2026". É o que `label`
   // resolve, e só quando é preciso: dentro de um Popover quem diz o assunto é o gatilho, e um
@@ -110,8 +163,11 @@ export interface DatePickerBase {
   "aria-invalid"?: boolean | "true" | "false";
 }
 export type DatePickerProps = DatePickerBase & (
-  {range?: false; value?: Date; defaultValue?: Date; onChange?: (d: Date) => void} |
-  {range: true; value?: DateRange; defaultValue?: DateRange; onChange?: (r: DateRange) => void});
+  {range?: false; mode?: "date"; value?: Date; defaultValue?: Date; onChange?: (d: Date) => void} |
+  {range: true; mode?: "date"; value?: DateRange; defaultValue?: DateRange; onChange?: (r: DateRange) => void} |
+  /** `mode="time"` (o lote 139 — o nome do nativo): a HORA, digitada por partes (o `TimeField`), sem calendário. O valor
+   *  é um `Date`: a hora e o minuto mudam, o dia fica o do `value` (ou o de hoje). */
+  {range?: false; mode: "time"; value?: Date; defaultValue?: Date; onChange?: (d: Date) => void});
 
 // A data do formulário pela data LOCAL: `toISOString` passa por UTC e, à noite no Brasil, daria o dia seguinte.
 const dataIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
@@ -121,7 +177,34 @@ const dataIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padS
 const formatoPadrao = (d: Date, locale?: DayPickerLocale) =>
   d.toLocaleDateString(locale?.code ?? "en-US", {day: "numeric", month: "short", year: "numeric"});
 
+const horaDe = (d: Date | undefined) => d ? `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` : undefined;
+/** O `DatePicker mode="time"`: o `TimeField`, com o valor em `Date` como no nativo. O nome do `Field` chega pelo `<label for>`. */
+function HoraDoDatePicker(props: DatePickerProps & {mode: "time"}) {
+  const {value, defaultValue, onChange, locale, disabled, size, name, id, className} = props;
+  const auto = React.useId(), meuId = id ?? auto;
+  const [rotulo, setRotulo] = React.useState<string>();
+  React.useLayoutEffect(() => {
+    const l = typeof document === "undefined" ? null : document.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(meuId)}"]`);
+    setRotulo(l?.id || undefined);
+  }, [meuId]);
+  const [interno, setInterno] = React.useState<Date | undefined>(defaultValue);
+  const base = value !== undefined ? value : interno;
+  return <TimeField id={meuId} locale={locale?.code} disabled={disabled} size={size} name={name} className={className}
+    value={value !== undefined ? horaDe(value) ?? null : undefined} defaultValue={horaDe(defaultValue) ?? null}
+    aria-label={props["aria-label"]} aria-labelledby={props["aria-labelledby"] ?? rotulo}
+    aria-describedby={props["aria-describedby"]} aria-invalid={props["aria-invalid"]}
+    onChange={h => {
+      if (!h) return;
+      const [hh, mm] = h.split(":").map(Number);
+      const d = new Date(base ?? new Date()); d.setHours(hh, mm, 0, 0);
+      if (value === undefined) setInterno(d);
+      onChange?.(d);
+    }} />;
+}
 export function DatePicker(props: DatePickerProps) {
+  return props.mode === "time" ? <HoraDoDatePicker {...props as DatePickerProps & {mode: "time"}} /> : <DataDoDatePicker {...props} />;
+}
+function DataDoDatePicker(props: DatePickerProps) {
   const {minimumDate, maximumDate, disabled, size, locale, format, placeholder, icon = "calendar", name, id, className,
     "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, "aria-describedby": ariaDescribedby,
     "aria-invalid": ariaInvalid} = props;
@@ -134,6 +217,17 @@ export function DatePicker(props: DatePickerProps) {
   const [interno, setInterno] = React.useState<Date | DateRange | undefined>(props.defaultValue);
   const valor = props.value !== undefined ? props.value : interno;
   const formatar = format ?? ((d: Date) => formatoPadrao(d, locale));
+  // FECHA UM INSTANTE DEPOIS DE ESCOLHER (o lote 139): o tempo base da folha, para a escolha que desliza assentar à vista
+  // antes de a janela sair. Com menos movimento (ou sem a folha), fecha na hora, como antes.
+  const fechar = React.useRef<ReturnType<typeof setTimeout> | null>(null);
+  React.useEffect(() => () => { if (fechar.current) clearTimeout(fechar.current); }, []);
+  const fecharDepois = () => {
+    const el = gatilho.current;
+    const tempo = podeAnimar(el) ? tempoDaFolha(el, "base", "standard") : null;
+    if (!tempo) { setAberta(false); return; }
+    if (fechar.current) clearTimeout(fechar.current);
+    fechar.current = setTimeout(() => { fechar.current = null; setAberta(false); }, tempo.duration);
+  };
 
   let texto: string | undefined;
   let campo: string | undefined;
@@ -165,13 +259,13 @@ export function DatePicker(props: DatePickerProps) {
           : dia < inicio ? {from: dia, to: inicio} : {from: inicio, to: dia};
         if (props.value === undefined) setInterno(r);
         props.onChange?.(r);
-        if (cliques.current >= 2) setAberta(false);
+        if (cliques.current >= 2) fecharDepois();
       }} />
     : <Calendar {...comum} mode="single" selected={valor as Date | undefined} onSelect={(d: Date | undefined) => {
         if (!d) return;
         if (props.value === undefined) setInterno(d);
         props.onChange?.(d);
-        setAberta(false);
+        fecharDepois();
       }} />;
 
   // O foco PRESO na janela (0.65.0): o Tab dá a volta dentro do calendário, e a janela não fecha sozinha — como a
@@ -188,7 +282,8 @@ export function DatePicker(props: DatePickerProps) {
       {/* `lang` com o `locale`, como o motor faz na raiz do calendário: o leitor de tela pronuncia a data na
           língua dela, e não na da página (WCAG 3.1.2, a língua das partes). */}
       <span className="select-value" data-placeholder={vazio ? "" : undefined} lang={vazio ? undefined : locale?.code}>
-        {texto ?? placeholder ?? (props.range ? s.dateRangePlaceholder : s.datePlaceholder)}
+        {/* O lote 139: a data nova troca só nas partes que mudam (sobem do borrão); o vazio e a primeira data, não. */}
+        {texto !== undefined ? <TextoQueTroca>{texto}</TextoQueTroca> : placeholder ?? (props.range ? s.dateRangePlaceholder : s.datePlaceholder)}
       </span>
       {icon !== false && <Icon name={icon} />}
     </BasePopover.Trigger>

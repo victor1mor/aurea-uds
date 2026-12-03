@@ -26,4 +26,4 @@ export declare function useReduceMotion(): boolean | null;
  * Função, e não constante, para o teste conseguir trocar a plataforma entre um caso e outro.
  * Quem pega o `useNativeDriver: true` escrito à mão é o `native-e13.test.tsx`.
  */
-export declare function driverNativo(): boolean;
+export declare function driverNativo(podeNoAparelho?: boolean): boolean;

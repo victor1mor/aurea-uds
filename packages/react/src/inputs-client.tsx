@@ -14,7 +14,7 @@ import {Slider as BaseSlider} from "@base-ui/react/slider";
 import {RadioGroup as BaseRadioGroup} from "@base-ui/react/radio-group";
 import {Radio as BaseRadio} from "@base-ui/react/radio";
 import {useDirection} from "@base-ui/react/direction-provider";
-import {useSliderElastico, abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha, NumeroQueRola} from "./vida-client.js";
+import {useSliderElastico, useFilaQueAnda, molaDoToken, abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha, NumeroQueRola} from "./vida-client.js";
 import {cx, useAureaStrings, useSpriteUrl, usePortalContainer, useReorder, useDeslize, controlesRotulaveis, controlesQueRecebemOErro} from "./internal.js";
 import {COLOR_CHANNELS, areaBackground, channelRange, colorName, corToHex, formatChannel, getChannel, hsbToRgb, parseColor, pureHue, setChannel, spaceOf, trackBackground, type ColorChannel, type ColorSpace, type Cor} from "./color.js";
 import {Popover as BasePopover} from "@base-ui/react/popover";
@@ -145,8 +145,21 @@ function AreaDeCor({cor,onCor,space,x:canalX,y:canalY,showDots,disabled,name,id,
     e.preventDefault();
     e.currentTarget.setPointerCapture?.(e.pointerId);
     setArrastando(true);setPelaTecla(false);setPeloPonteiro(true);focar("x");
+    saltoDe.current=bolinha.current?.getBoundingClientRect()??null;
     pelaPosicao(e.clientX,e.clientY,false);
   };
+  // O lote 139: no CLIQUE, a bolinha vai de onde estava até o ponto com a mola firme (a técnica de "primeiro, último,
+  // inverte, toca": ela já está no lugar novo, e um deslocamento que zera a leva até lá). Só o primeiro passo do aperto
+  // anda assim; o arrasto que segue fica colado no dedo. Com menos movimento, ela salta.
+  const bolinha=React.useRef<HTMLDivElement>(null);
+  const saltoDe=React.useRef<DOMRect|null>(null);
+  React.useLayoutEffect(()=>{
+    const de=saltoDe.current,el=bolinha.current;saltoDe.current=null;
+    if(!de||!el||!podeAnimar(el))return;
+    const t=molaDoToken(el,"firm"),para=el.getBoundingClientRect();if(!t)return;
+    const dx=de.left-para.left,dy=de.top-para.top;
+    if(Math.abs(dx)>.5||Math.abs(dy)>.5)el.animate([{translate:`${dx}px ${dy}px`},{translate:"0 0"}],t);
+  },[px,py]);
   const aoMover=(e:React.PointerEvent<HTMLDivElement>)=>{if(arrastando)pelaPosicao(e.clientX,e.clientY,false);};
   const aoSoltar=(e:React.PointerEvent<HTMLDivElement>)=>{if(!arrastando)return;setArrastando(false);pelaPosicao(e.clientX,e.clientY,true);};
   const aoTeclar=(e:React.KeyboardEvent<HTMLDivElement>)=>{
@@ -180,7 +193,7 @@ function AreaDeCor({cor,onCor,space,x:canalX,y:canalY,showDots,disabled,name,id,
     className={cx("color-area",showDots&&"color-area-dots",className)}
     style={{"--color-area-fill":fundo.background,"--color-area-blend":fundo.blend??"normal","--color-area-thumb":hex} as React.CSSProperties}
     onPointerDown={aoApertar} onPointerMove={aoMover} onPointerUp={aoSoltar} onPointerCancel={aoSoltar} onKeyDown={aoTeclar}>
-    <div className="color-area-thumb" data-focus-visible={focado&&!peloPonteiro?"":undefined} style={{insetInlineStart:`${px*100}%`,insetBlockStart:`${(1-py)*100}%`}}>
+    <div ref={bolinha} className="color-area-thumb" data-focus-visible={focado&&!peloPonteiro?"":undefined} style={{insetInlineStart:`${px*100}%`,insetBlockStart:`${(1-py)*100}%`}}>
       {(["x","y"] as const).map((eixo)=>{
         const f=eixo==="x"?fx:fy;
         return <input key={eixo} ref={eixo==="x"?inX:inY} type="range" className="color-area-input"
@@ -813,8 +826,17 @@ export function RadioGroup({label,labelHidden,description,error,value,defaultVal
     {error&&<span className="field-error" id={idErro}>{error}</span>}
   </div>;
 }
-/** A opção do grupo: o `Radio`, como o `RadioGroup.Item` do nativo. */
-RadioGroup.Item=Radio;
+/** A opção do grupo: o `Radio`, como o `RadioGroup.Item` do nativo. Com `icon` (o lote 139, 03/12/2026 — o mesmo nome do
+ *  nativo), o desenho vem colado ANTES do nome, decorativo (o nome já diz o que a opção é), na forma cheia quando a opção
+ *  está escolhida (ADR-0053). Sem `icon`, é o `Radio` de sempre. */
+export type RadioGroupItemProps=React.ComponentProps<typeof Radio>&{
+  /** O desenho antes do nome, como o prefixo do item de lista. Cheio quando escolhido. */
+  icon?:AureaIcon};
+function ItemDoGrupoDeRadio({icon,label,...props}:RadioGroupItemProps){
+  if(icon==null)return <Radio label={label} {...props}/>;
+  return <Radio label={<span className="radio-icon-label"><Icon name={icon} size="lg" weight={props.checked?"fill":"regular"}/>{label}</span>} {...props}/>;
+}
+RadioGroup.Item=ItemDoGrupoDeRadio;
 
 // LISTBOX (0.32.0) — a lista de opções da referência, solta (não dentro de um Select): itens com
 // rótulo, descrição e ícone, SEÇÕES com título, e escolha de nenhum, um ou vários. O motor da Aurea só
@@ -966,10 +988,13 @@ export function TagGroup({label,labelHidden,description,errorMessage,items,selec
   };
   const guardar=(itId:string)=>(n:HTMLButtonElement|null)=>{if(n)refs.current.set(itId,n);else refs.current.delete(itId)};
   const idRotulo=`${auto}-l`, idDesc=description?`${auto}-d`:undefined, idErro=errorMessage?`${auto}-e`:undefined;
+  // O lote 139: a etiqueta nova cresce e as que ficam deslizam, quando a lista muda (`useFilaQueAnda`).
+  const fila=React.useRef<HTMLDivElement|null>(null);
+  useFilaQueAnda(fila,items.map(it=>it.id).join(""));
   return <div className={cx("tag-group",className)} id={id}>
     <span className={labelHidden?"sr-only":"label"} id={idRotulo}>{label}</span>
     <div role={escolhe?"group":"list"} aria-labelledby={idRotulo} aria-describedby={[idDesc,idErro].filter(Boolean).join(" ")||undefined}
-      className="tag-group-list">
+      className="tag-group-list" ref={fila}>
       {items.map(it=>{
         const escolhida=escolhe&&escolhidos.includes(it.id);
         const conteudo=<>{it.icon&&<Icon name={it.icon}/>}<span className="tag-label">{it.label}</span></>;
@@ -978,7 +1003,7 @@ export function TagGroup({label,labelHidden,description,errorMessage,items,selec
           aria-label={`${s.comboboxRemove} ${textoDaEtiqueta(it)}`.trim()}
           onClick={()=>tirar(it)} onKeyDown={escolhe?undefined:e=>aoTeclar(e,it)} onFocus={escolhe?undefined:()=>setAtiva(it.id)}>
           <Icon name="x" weight="bold"/></button>;
-        return <span key={it.id} role={escolhe?undefined:"listitem"}
+        return <span key={it.id} data-fila={it.id} role={escolhe?undefined:"listitem"}
           className={cx("tag",size!=="md"&&`tag-${size}`,variant!=="default"&&`tag-${variant}`)}
           data-selected={escolhida||undefined} data-disabled={it.disabled||undefined}>
           {escolhe

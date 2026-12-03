@@ -78,7 +78,8 @@ describe("RadioGroup · as medidas da referência", () => {
     expect(marcas().slice(-3)).toHaveLength(3);
     const escolhida = marcas().find((e) => e.backgroundColor === t.color.controlSelected)!;
     expect(escolhida.borderRadius).toBe(t.size.radiusFull);
-    const ponto = __instancias("View").map((p) => StyleSheet.flatten(p.style) ?? {})
+    // O ponto é um `Animated.View` desde a 0.103.0 (o lote 139): ele entra com a mola firme.
+    const ponto = [...__instancias("View"), ...__instancias("Animated.View")].map((p) => StyleSheet.flatten(p.style) ?? {})
       .find((e) => e.width === t.size.space2 + t.size.space05)!;
     expect(ponto.backgroundColor).toBe(t.color.controlSelectedDot);
   });

@@ -11,3 +11,6 @@ export { Textarea, Checkbox, Radio, Switch, Range } from "./markup.js";
 // Saem do `markup` pela mesma razão dos seis acima: nenhum usa hook, então chegam como
 // componente de SERVIDOR e não arrastam a fronteira de cliente com eles.
 export { Label, InputGroup, InputGroupAddon } from "./markup.js";
+// O CAMPO POR PARTES (o lote 139 — as peças da D6): a data e a hora digitadas por partes. Sem dependência: ficam na porta da
+// frente, e não no subpath do calendário (que puxa o motor de calendário).
+export { DateField, TimeField } from "./date-field.js";

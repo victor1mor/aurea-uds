@@ -15,7 +15,7 @@ import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { useDirection } from "@base-ui/react/direction-provider";
-import { useSliderElastico, abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha, NumeroQueRola } from "./vida-client.js";
+import { useSliderElastico, useFilaQueAnda, molaDoToken, abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha, NumeroQueRola } from "./vida-client.js";
 import { cx, useAureaStrings, useSpriteUrl, usePortalContainer, useReorder, useDeslize, controlesRotulaveis, controlesQueRecebemOErro } from "./internal.js";
 import { COLOR_CHANNELS, areaBackground, channelRange, colorName, corToHex, formatChannel, getChannel, hsbToRgb, parseColor, pureHue, setChannel, spaceOf, trackBackground } from "./color.js";
 import { Popover as BasePopover } from "@base-ui/react/popover";
@@ -155,8 +155,26 @@ function AreaDeCor({ cor, onCor, space, x: canalX, y: canalY, showDots, disabled
         setPelaTecla(false);
         setPeloPonteiro(true);
         focar("x");
+        saltoDe.current = bolinha.current?.getBoundingClientRect() ?? null;
         pelaPosicao(e.clientX, e.clientY, false);
     };
+    // O lote 139: no CLIQUE, a bolinha vai de onde estava até o ponto com a mola firme (a técnica de "primeiro, último,
+    // inverte, toca": ela já está no lugar novo, e um deslocamento que zera a leva até lá). Só o primeiro passo do aperto
+    // anda assim; o arrasto que segue fica colado no dedo. Com menos movimento, ela salta.
+    const bolinha = React.useRef(null);
+    const saltoDe = React.useRef(null);
+    React.useLayoutEffect(() => {
+        const de = saltoDe.current, el = bolinha.current;
+        saltoDe.current = null;
+        if (!de || !el || !podeAnimar(el))
+            return;
+        const t = molaDoToken(el, "firm"), para = el.getBoundingClientRect();
+        if (!t)
+            return;
+        const dx = de.left - para.left, dy = de.top - para.top;
+        if (Math.abs(dx) > .5 || Math.abs(dy) > .5)
+            el.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], t);
+    }, [px, py]);
     const aoMover = (e) => { if (arrastando)
         pelaPosicao(e.clientX, e.clientY, false); };
     const aoSoltar = (e) => { if (!arrastando)
@@ -214,7 +232,7 @@ function AreaDeCor({ cor, onCor, space, x: canalX, y: canalY, showDots, disabled
     };
     const escondido = (eixo) => focado === null ? eixo === "y" : focado !== eixo;
     const fundo = areaBackground(cor, space, canalX, canalY, rtl);
-    return _jsxs("div", { ref: caixa, role: "group", id: id, "aria-label": ariaLabel ? rotulo : undefined, "aria-labelledby": ariaLabelledby, "aria-disabled": disabled || undefined, "data-disabled": disabled ? "" : undefined, "data-dragging": arrastando ? "" : undefined, className: cx("color-area", showDots && "color-area-dots", className), style: { "--color-area-fill": fundo.background, "--color-area-blend": fundo.blend ?? "normal", "--color-area-thumb": hex }, onPointerDown: aoApertar, onPointerMove: aoMover, onPointerUp: aoSoltar, onPointerCancel: aoSoltar, onKeyDown: aoTeclar, children: [_jsx("div", { className: "color-area-thumb", "data-focus-visible": focado && !peloPonteiro ? "" : undefined, style: { insetInlineStart: `${px * 100}%`, insetBlockStart: `${(1 - py) * 100}%` }, children: ["x", "y"].map((eixo) => {
+    return _jsxs("div", { ref: caixa, role: "group", id: id, "aria-label": ariaLabel ? rotulo : undefined, "aria-labelledby": ariaLabelledby, "aria-disabled": disabled || undefined, "data-disabled": disabled ? "" : undefined, "data-dragging": arrastando ? "" : undefined, className: cx("color-area", showDots && "color-area-dots", className), style: { "--color-area-fill": fundo.background, "--color-area-blend": fundo.blend ?? "normal", "--color-area-thumb": hex }, onPointerDown: aoApertar, onPointerMove: aoMover, onPointerUp: aoSoltar, onPointerCancel: aoSoltar, onKeyDown: aoTeclar, children: [_jsx("div", { ref: bolinha, className: "color-area-thumb", "data-focus-visible": focado && !peloPonteiro ? "" : undefined, style: { insetInlineStart: `${px * 100}%`, insetBlockStart: `${(1 - py) * 100}%` }, children: ["x", "y"].map((eixo) => {
                     const f = eixo === "x" ? fx : fy;
                     return _jsx("input", { ref: eixo === "x" ? inX : inY, type: "range", className: "color-area-input", min: f.min, max: f.max, step: f.step, value: naGrade(eixo === "x" ? vx : vy, f), disabled: disabled, "aria-label": rotulo, "aria-labelledby": rotulo ? undefined : ariaLabelledby, "aria-describedby": ariaDescribedby, "aria-roledescription": s.colorArea2D, "aria-valuetext": textoDo(eixo), "aria-orientation": eixo === "x" ? "horizontal" : "vertical", tabIndex: escondido(eixo) ? -1 : undefined, "aria-hidden": escondido(eixo) && !pelaTecla ? true : undefined, onChange: aoMudar(eixo), onFocus: () => { setFocado(eixo); setPeloPonteiro(modalidade === "ponteiro"); }, onBlur: (e) => { if (!caixa.current?.contains(e.relatedTarget)) {
                             setFocado(null);
@@ -705,8 +723,12 @@ export function RadioGroup({ label, labelHidden, description, error, value, defa
     });
     return _jsxs("div", { role: "radiogroup", "aria-labelledby": idRotulo, "aria-describedby": [idDescricao, idErro].filter(Boolean).join(" ") || undefined, "aria-orientation": orientation, "aria-required": required || undefined, "aria-invalid": error || invalid ? true : undefined, className: cx("radio-group", orientation === "horizontal" && "radio-group-horizontal", labelHidden && "radio-group-bare", variant === "card" && indicatorPlacement === "none" && "radio-group-indicator-none", indicatorPlacement === "end" && "radio-group-indicator-end", className), ...props, children: [_jsx("span", { className: cx("label", labelHidden && "sr-only"), id: idRotulo, children: _jsxs("span", { children: [label, required ? _jsx("span", { className: "label-required", "aria-hidden": "true", children: "*" }) : null] }) }), description && _jsx("span", { className: "field-description", id: idDescricao, children: description }), variant === "card" ? _jsx("div", { className: "radio-group-cards", children: opcoes }) : orientation === "horizontal" ? _jsx("div", { className: "radio-group-items", children: opcoes }) : opcoes, error && _jsx("span", { className: "field-error", id: idErro, children: error })] });
 }
-/** A opção do grupo: o `Radio`, como o `RadioGroup.Item` do nativo. */
-RadioGroup.Item = Radio;
+function ItemDoGrupoDeRadio({ icon, label, ...props }) {
+    if (icon == null)
+        return _jsx(Radio, { label: label, ...props });
+    return _jsx(Radio, { label: _jsxs("span", { className: "radio-icon-label", children: [_jsx(Icon, { name: icon, size: "lg", weight: props.checked ? "fill" : "regular" }), label] }), ...props });
+}
+RadioGroup.Item = ItemDoGrupoDeRadio;
 const ehSecao = (x) => "items" in x;
 const textoDoItem = (it) => it.textValue ?? (typeof it.label === "string" ? it.label : "");
 export function ListBox({ label, items, selectionMode = "single", value, defaultValue, onValueChange, onAction, className, ...props }) {
@@ -848,11 +870,14 @@ export function TagGroup({ label, labelHidden, description, errorMessage, items,
     else
         refs.current.delete(itId); };
     const idRotulo = `${auto}-l`, idDesc = description ? `${auto}-d` : undefined, idErro = errorMessage ? `${auto}-e` : undefined;
-    return _jsxs("div", { className: cx("tag-group", className), id: id, children: [_jsx("span", { className: labelHidden ? "sr-only" : "label", id: idRotulo, children: label }), _jsx("div", { role: escolhe ? "group" : "list", "aria-labelledby": idRotulo, "aria-describedby": [idDesc, idErro].filter(Boolean).join(" ") || undefined, className: "tag-group-list", children: items.map(it => {
+    // O lote 139: a etiqueta nova cresce e as que ficam deslizam, quando a lista muda (`useFilaQueAnda`).
+    const fila = React.useRef(null);
+    useFilaQueAnda(fila, items.map(it => it.id).join(""));
+    return _jsxs("div", { className: cx("tag-group", className), id: id, children: [_jsx("span", { className: labelHidden ? "sr-only" : "label", id: idRotulo, children: label }), _jsx("div", { role: escolhe ? "group" : "list", "aria-labelledby": idRotulo, "aria-describedby": [idDesc, idErro].filter(Boolean).join(" ") || undefined, className: "tag-group-list", ref: fila, children: items.map(it => {
                     const escolhida = escolhe && escolhidos.includes(it.id);
                     const conteudo = _jsxs(_Fragment, { children: [it.icon && _jsx(Icon, { name: it.icon }), _jsx("span", { className: "tag-label", children: it.label })] });
                     const x = onRemove && _jsx("button", { type: "button", className: "tag-remove", disabled: it.disabled, tabIndex: escolhe ? -1 : it.id === alvo ? 0 : -1, ref: escolhe ? undefined : guardar(it.id), "aria-label": `${s.comboboxRemove} ${textoDaEtiqueta(it)}`.trim(), onClick: () => tirar(it), onKeyDown: escolhe ? undefined : e => aoTeclar(e, it), onFocus: escolhe ? undefined : () => setAtiva(it.id), children: _jsx(Icon, { name: "x", weight: "bold" }) });
-                    return _jsxs("span", { role: escolhe ? undefined : "listitem", className: cx("tag", size !== "md" && `tag-${size}`, variant !== "default" && `tag-${variant}`), "data-selected": escolhida || undefined, "data-disabled": it.disabled || undefined, children: [escolhe
+                    return _jsxs("span", { "data-fila": it.id, role: escolhe ? undefined : "listitem", className: cx("tag", size !== "md" && `tag-${size}`, variant !== "default" && `tag-${variant}`), "data-selected": escolhida || undefined, "data-disabled": it.disabled || undefined, children: [escolhe
                                 ? _jsx("button", { type: "button", className: "tag-main", ref: guardar(it.id), "aria-pressed": escolhida, disabled: it.disabled, tabIndex: it.id === alvo ? 0 : -1, onClick: () => { setAtiva(it.id); escolher(it); }, onKeyDown: e => aoTeclar(e, it), onFocus: () => setAtiva(it.id), children: conteudo })
                                 : _jsx("span", { className: "tag-main", children: conteudo }), x] }, it.id);
                 }) }), description && _jsx("span", { className: "field-description", id: idDesc, children: description }), errorMessage && _jsx("span", { className: "field-error", id: idErro, children: errorMessage })] });

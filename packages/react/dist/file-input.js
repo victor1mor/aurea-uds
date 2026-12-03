@@ -7,6 +7,7 @@ import React from "react";
 import { cx, useAureaStrings, controlesQueRecebemOErro } from "./internal.js";
 import { Icon } from "./system.js";
 import { Button, IconButton } from "./actions.js";
+import { abrirAltura, fecharAltura } from "./vida-client.js";
 // matchesAccept espelha o algoritmo do atributo accept do HTML: extensão (.json),
 // grupo de tipo (image/*) ou MIME exato (application/json). accept vazio = tudo.
 export function matchesAccept(file, accept) {
@@ -70,7 +71,7 @@ export function formatSize(bytes) {
     }
     return `${n < 10 ? n.toFixed(1) : Math.round(n)} ${units[i]}`;
 }
-export function FileInput({ accept, maxSize, multiple, onFilesChange, upload, label, hint, id, className, initialQueue, onQueueChange, preview, checksum, disabled, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }) {
+export function FileInput({ accept, maxSize, max, value, onChange, multiple, onFilesChange, upload, label, hint, id, className, initialQueue, onQueueChange, preview, checksum, disabled, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }) {
     const s = useAureaStrings();
     const autoId = React.useId();
     const inputId = id ?? autoId;
@@ -136,11 +137,37 @@ export function FileInput({ accept, maxSize, multiple, onFilesChange, upload, la
                 URL.revokeObjectURL(e.preview);
                 previas.current.delete(e.preview);
             }
+        const arquivos = next.flatMap(f => f.file ? [f.file] : []);
         filesRef.current = next;
         setFiles(next);
-        onFilesChange?.(next.flatMap(f => f.file ? [f.file] : []));
+        onFilesChange?.(arquivos);
+        onChange?.(arquivos);
         onQueueChange?.(paraFila(next));
     };
+    // CONTROLADO (o lote 139): depois de cada mudança, a lista segue o `value` do app — sai o arquivo que ele não tem, entra
+    // o que ele pôs. A escolha pela área já passou pelo `onChange`; se o app não a guardar, ela sai aqui.
+    React.useEffect(() => {
+        if (value === undefined)
+            return;
+        const atuais = filesRef.current, quer = new Set(value);
+        const ficam = atuais.filter(e => e.file && quer.has(e.file));
+        const tem = new Set(ficam.map(e => e.file));
+        const entram = value.filter(f => !tem.has(f)).map((f) => ({ id: novoId(), file: f, name: f.name, bytes: f.size, status: "pending", progress: 0 }));
+        if (ficam.length === atuais.length && !entram.length)
+            return;
+        for (const e of atuais)
+            if (!ficam.includes(e)) {
+                abortId(e.id);
+                if (e.preview) {
+                    URL.revokeObjectURL(e.preview);
+                    previas.current.delete(e.preview);
+                }
+            }
+        const next = [...ficam, ...entram];
+        filesRef.current = next;
+        setFiles(next);
+        onQueueChange?.(paraFila(next));
+    });
     const patch = (fid, p) => setFiles(prev => { const next = prev.map(e => e.id === fid ? { ...e, ...p } : e); filesRef.current = next; onQueueChange?.(paraFila(next)); return next; });
     const abortId = (fid) => controllers.current.get(fid)?.abort();
     // Cada arquivo envia por conta própria (promessa independente + catch por arquivo):
@@ -205,7 +232,8 @@ export function FileInput({ accept, maxSize, multiple, onFilesChange, upload, la
             setConflitos(c => [...c, ...novosConflitos]);
         // multiple acumula; single substitui (input nativo já entrega 1 arquivo).
         // só emite se algo passou — drop 100% rejeitado não mexe na lista atual.
-        const added = multiple ? ok : ok.slice(-1);
+        // `max` (o lote 139): só entram os que cabem; no modo de um só, o limite de 1 é o de sempre.
+        const added = (multiple ? ok : ok.slice(-1)).slice(0, multiple && max != null ? Math.max(0, max - files.length) : undefined);
         if (added.length) {
             if (!multiple)
                 files.forEach(f => abortId(f.id)); // single troca o arquivo: aborta o envio anterior
@@ -269,13 +297,27 @@ export function FileInput({ accept, maxSize, multiple, onFilesChange, upload, la
     // a revogação da prévia saiu daqui: quem revoga é o `emit`, para todo item que a lista perder.
     // Duplicar a regra em cada chamador é como o AUD-0009 nasceu — o `remove` revogava e os outros
     // dois caminhos de substituição, não.
-    const remove = (rid) => { const f = files.find(x => x.id === rid); abortId(rid); emit(files.filter(x => x.id !== rid)); setAnnounce(f ? `${s.fileRemoved}: ${f.name}` : ""); };
+    // O lote 139: a linha tirada FECHA a altura com a mola e só então sai; a que entra ABRE (a que já estava na tela ao
+    // carregar, não). Com menos movimento, sai e entra de uma vez.
+    const linhas = React.useRef(new Map());
+    const vistas = React.useRef(null);
+    React.useLayoutEffect(() => {
+        const antes = vistas.current;
+        vistas.current = new Set(files.map(f => f.id));
+        if (!antes)
+            return;
+        for (const f of files)
+            if (!antes.has(f.id))
+                abrirAltura(linhas.current.get(f.id) ?? null);
+    }, [files]);
+    const tirar = (rid) => { const f = filesRef.current.find(x => x.id === rid); abortId(rid); emit(filesRef.current.filter(x => x.id !== rid)); setAnnounce(f ? `${s.fileRemoved}: ${f.name}` : ""); };
+    const remove = (rid) => fecharAltura(linhas.current.get(rid) ?? null, () => tirar(rid));
     // G6: "terminou" é não haver mais nada em voo nem esperando — pausado conta como em
     // voo, porque a pessoa ainda vai retomar.
     const emVoo = files.some(f => f.status === "uploading" || f.status === "paused" || f.status === "pending");
     const recibo = files.filter(f => f.status === "done" || f.status === "error" || f.status === "canceled");
     const reciboTexto = recibo.map(r => [r.name, r.status, r.finishedAt ?? ""].join(TAB)).join(NL);
-    return _jsxs("div", { className: cx("field", className), children: [label && _jsx("label", { className: "label", htmlFor: inputId, children: label }), _jsxs("label", { className: "dropzone", "data-dragging": dragging || undefined, "data-disabled": disabled || undefined, onDragOver: e => { if (disabled)
+    return _jsxs("div", { className: cx("field", className), children: [label && _jsx("label", { className: "label", htmlFor: inputId, children: label }), !(max != null && files.length >= max) && _jsxs("label", { className: "dropzone", "data-dragging": dragging || undefined, "data-disabled": disabled || undefined, onDragOver: e => { if (disabled)
                     return; e.preventDefault(); setDragging(true); }, onDragLeave: e => { if (!e.currentTarget.contains(e.relatedTarget))
                     setDragging(false); }, onDrop: e => { e.preventDefault(); setDragging(false); if (!disabled)
                     add(e.dataTransfer.files); }, children: [_jsx("input", { id: inputId, type: "file", className: "sr-only", accept: accept, multiple: multiple, disabled: disabled, "aria-invalid": rejected.length > 0 ? true : invalido, "aria-labelledby": rotuladoPor ? [rotuladoPor, `${inputId}-prompt`, hint ? `${inputId}-hint` : ""].filter(Boolean).join(" ") : undefined, "aria-describedby": [descritoPor, ...rejected.map((_, n) => `${inputId}-rejeitado-${n}`)].filter(Boolean).join(" ") || undefined, onChange: e => { add(e.target.files); e.target.value = ""; } }), _jsx(Icon, { name: "cloud-arrow-up", size: "xl", className: "dropzone-icon" }), _jsx("strong", { id: `${inputId}-prompt`, children: s.fileDropPrompt }), hint && _jsx("span", { className: "dropzone-hint", id: `${inputId}-hint`, children: hint })] }), upload && (enviando || pausados) && _jsx("div", { className: "file-queue-actions", children: enviando ? _jsx(Button, { variant: "secondary", size: "sm", leadingIcon: "pause", onClick: pausarTudo, children: s.uploadPause })
@@ -286,7 +328,10 @@ export function FileInput({ accept, maxSize, multiple, onFilesChange, upload, la
                     // não muda pixel de screenshot nenhum (auditoria 18/07, M14: CSS não usado
                     // pelos docs não altera baseline — a justificativa antiga estava invertida).
                     const pct = Math.round(progress * 100);
-                    return _jsxs("li", { className: "file-item", children: [previa ? _jsx("img", { className: "file-thumb", src: previa, alt: "" }) : _jsx(Icon, { name: "file-text" }), _jsx("span", { className: "file-name", children: name }), status === "uploading" ? _jsxs(_Fragment, { children: [_jsx("div", { className: "progress file-progress", role: "progressbar", "aria-label": `${s.uploadSending} ${name}`, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": pct, children: _jsx("span", { style: { width: `${pct}%` } }) }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "pause", label: `${s.uploadPause} ${name}`, onClick: () => pausar(id) }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: `${s.uploadCancel} ${name}`, onClick: () => abortId(id) })] }) : status === "paused" ? _jsxs(_Fragment, { children: [_jsxs("span", { className: "file-size", children: [s.uploadPaused, " \u00B7 ", Math.round(progress * 100), "%"] }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "play", label: `${s.uploadResume} ${name}`, onClick: () => retomar({ id, file, name, bytes, status, progress, restored }) }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: `${s.fileRemove} ${name}`, onClick: () => remove(id) })] }) : (status === "error" || status === "canceled") ? _jsxs(_Fragment, { children: [_jsx("span", { className: "field-error", children: erro ?? (status === "error" ? s.uploadError : s.uploadCanceled) }), file && _jsx(IconButton, { variant: "ghost", size: "sm", icon: "arrow-counter-clockwise", label: `${s.uploadRetry} ${name}`, onClick: () => startUpload(id, file) }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: `${s.fileRemove} ${name}`, onClick: () => remove(id) })] }) : _jsxs(_Fragment, { children: [status === "done" && _jsx(Icon, { name: "check-circle", weight: "fill" }), _jsx("span", { className: "file-size", children: formatSize(bytes) }), soma && _jsx("span", { className: "file-checksum", title: `${s.uploadChecksum}: ${soma}`, children: soma.slice(0, 8) }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: `${s.fileRemove} ${name}`, onClick: () => remove(id) })] })] }, id);
+                    return _jsxs("li", { className: "file-item", ref: el => { if (el)
+                            linhas.current.set(id, el);
+                        else
+                            linhas.current.delete(id); }, children: [previa ? _jsx("img", { className: "file-thumb", src: previa, alt: "" }) : _jsx(Icon, { name: "file-text" }), _jsx("span", { className: "file-name", children: name }), status === "uploading" ? _jsxs(_Fragment, { children: [_jsx("div", { className: "progress file-progress", role: "progressbar", "aria-label": `${s.uploadSending} ${name}`, "aria-valuemin": 0, "aria-valuemax": 100, "aria-valuenow": pct, children: _jsx("span", { style: { width: `${pct}%` } }) }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "pause", label: `${s.uploadPause} ${name}`, onClick: () => pausar(id) }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: `${s.uploadCancel} ${name}`, onClick: () => abortId(id) })] }) : status === "paused" ? _jsxs(_Fragment, { children: [_jsxs("span", { className: "file-size", children: [s.uploadPaused, " \u00B7 ", Math.round(progress * 100), "%"] }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "play", label: `${s.uploadResume} ${name}`, onClick: () => retomar({ id, file, name, bytes, status, progress, restored }) }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: `${s.fileRemove} ${name}`, onClick: () => remove(id) })] }) : (status === "error" || status === "canceled") ? _jsxs(_Fragment, { children: [_jsx("span", { className: "field-error", children: erro ?? (status === "error" ? s.uploadError : s.uploadCanceled) }), file && _jsx(IconButton, { variant: "ghost", size: "sm", icon: "arrow-counter-clockwise", label: `${s.uploadRetry} ${name}`, onClick: () => startUpload(id, file) }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: `${s.fileRemove} ${name}`, onClick: () => remove(id) })] }) : _jsxs(_Fragment, { children: [status === "done" && _jsx(Icon, { name: "check-circle", weight: "fill" }), _jsx("span", { className: "file-size", children: formatSize(bytes) }), soma && _jsx("span", { className: "file-checksum", title: `${s.uploadChecksum}: ${soma}`, children: soma.slice(0, 8) }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: `${s.fileRemove} ${name}`, onClick: () => remove(id) })] })] }, id);
                 }) }), conflitos.map((c, i) => _jsxs("div", { className: "file-conflict", role: "alert", children: [_jsxs("span", { children: [s.fileConflict, ": ", _jsx("strong", { children: c.file.name })] }), _jsx(Button, { size: "sm", variant: "secondary", onClick: () => resolverConflito(i, "replace"), children: s.fileReplace }), _jsx(Button, { size: "sm", variant: "secondary", onClick: () => resolverConflito(i, "both"), children: s.fileKeepBoth }), _jsx(Button, { size: "sm", variant: "ghost", onClick: () => resolverConflito(i, "skip"), children: s.fileSkip })] }, `c${i}`)), recibo.length > 0 && !emVoo && _jsxs("div", { className: "file-receipt", children: [_jsxs("div", { className: "file-receipt-head", children: [_jsx("strong", { children: s.uploadReceipt }), _jsx(Button, { size: "sm", variant: "ghost", leadingIcon: "copy", onClick: () => {
                                     const copia = navigator.clipboard?.writeText(reciboTexto);
                                     if (typeof copia?.then !== "function")

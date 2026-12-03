@@ -20,7 +20,7 @@ import { Icon } from "./icon.js";
 import { Label, useCampo } from "./inputs.js";
 import { driverNativo, useReduceMotion } from "./movimento.js";
 import { formatarNumero } from "./numero.js";
-import { animarMola } from "./vida.js";
+import { animarMola, useEntradaNova } from "./vida.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens, usePeleSobreAMarca } from "./theme.js";
 const folha = criarFolha((t) => ({
@@ -543,6 +543,16 @@ const textoDaEtiqueta = (it) => it.textValue ?? (typeof it.label === "string" ? 
  * escolhida ganha o fundo com 10% da marca e a letra no destaque (`primaryEmphasis`), a pintura
  * da web.
  */
+/**
+ * A ETIQUETA QUE CHEGA (o lote 139, o 1.0-G): a que entra DEPOIS da primeira montagem cresce de 0,6 aparecendo, com a mola
+ * firme — o mesmo da web. A que já estava na tela não se move; com menos movimento, nada se move.
+ */
+function EtiquetaQueChega({ nova, children }) {
+    const v = useEntradaNova(nova);
+    if (!nova)
+        return _jsx(_Fragment, { children: children });
+    return _jsx(Animated.View, { style: { opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }, children: children });
+}
 export function TagGroup({ label, labelHidden, description, errorMessage, items, selectionMode = "none", selectedKeys, defaultSelectedKeys, onSelectionChange, onRemove, size = "md", variant = "default", icons, style, testID, }) {
     const t = useAureaTokens();
     useRegraDoAltoContraste();
@@ -552,6 +562,9 @@ export function TagGroup({ label, labelHidden, description, errorMessage, items,
     const escolhidos = selectedKeys ?? proprio;
     const escolhe = selectionMode !== "none";
     const m = medidasDaEtiqueta(t, size);
+    // O lote 139: o que estava na PRIMEIRA montagem não anima; o que chega depois, sim.
+    const montado = React.useRef(false);
+    React.useEffect(() => { montado.current = true; }, []);
     const escolher = (it) => {
         if (!escolhe || it.disabled)
             return;
@@ -574,13 +587,13 @@ export function TagGroup({ label, labelHidden, description, errorMessage, items,
                     const cor = escolhida ? t.color.primaryEmphasis : letra;
                     const conteudo = (_jsxs(_Fragment, { children: [it.icon != null && _jsx(Icon, { name: it.icon, size: "sm", color: cor, icons: icons }), _jsx(Text, { weight: 500, numberOfLines: 1, style: { fontSize: m.letra, lineHeight: m.linha, color: cor }, children: it.label })] }));
                     const estiloPrincipal = [s.principal, { gap: m.vao }];
-                    return (_jsxs(View, { role: "listitem", ...marcaHC(escolhida ? "escolhida" : "desligada"), testID: testID ? `${testID}-${it.id}` : undefined, style: [
-                            s.etiqueta,
-                            { gap: m.vao, paddingVertical: m.vertical, paddingHorizontal: m.lados,
-                                // O fundo existe desde a montagem; escolher só troca a cor (a regra do raio no Android).
-                                backgroundColor: escolhida ? misturar(t.color.primary, t.color.secondary, 0.1) : fundo },
-                            it.disabled && s.desabilitado,
-                        ], children: [escolhe ? (_jsx(Pressable, { onPress: it.disabled ? undefined : () => escolher(it), disabled: it.disabled, accessibilityRole: "button", accessibilityLabel: textoDaEtiqueta(it) || undefined, ...estadoAcessivel({ selected: escolhida, disabled: !!it.disabled }, "button"), hitSlop: { top: folgaDoTexto, bottom: folgaDoTexto, left: m.lados, right: onRemove ? 0 : m.lados }, testID: testID ? `${testID}-${it.id}-escolher` : undefined, style: estiloPrincipal, children: conteudo })) : (_jsx(View, { style: estiloPrincipal, children: conteudo })), onRemove && (_jsx(Pressable, { onPress: it.disabled ? undefined : () => onRemove([it.id]), disabled: it.disabled, accessibilityRole: "button", accessibilityLabel: `${strings.fileRemove} ${textoDaEtiqueta(it)}`.trim(), ...estadoAcessivel({ disabled: !!it.disabled }), hitSlop: folgaDoX, testID: testID ? `${testID}-${it.id}-remover` : undefined, style: s.remover, children: _jsx(Icon, { name: "x", weight: "bold", size: t.size.space3, color: cor, icons: icons }) }))] }, it.id));
+                    return (_jsx(EtiquetaQueChega, { nova: montado.current, children: _jsxs(View, { role: "listitem", ...marcaHC(escolhida ? "escolhida" : "desligada"), testID: testID ? `${testID}-${it.id}` : undefined, style: [
+                                s.etiqueta,
+                                { gap: m.vao, paddingVertical: m.vertical, paddingHorizontal: m.lados,
+                                    // O fundo existe desde a montagem; escolher só troca a cor (a regra do raio no Android).
+                                    backgroundColor: escolhida ? misturar(t.color.primary, t.color.secondary, 0.1) : fundo },
+                                it.disabled && s.desabilitado,
+                            ], children: [escolhe ? (_jsx(Pressable, { onPress: it.disabled ? undefined : () => escolher(it), disabled: it.disabled, accessibilityRole: "button", accessibilityLabel: textoDaEtiqueta(it) || undefined, ...estadoAcessivel({ selected: escolhida, disabled: !!it.disabled }, "button"), hitSlop: { top: folgaDoTexto, bottom: folgaDoTexto, left: m.lados, right: onRemove ? 0 : m.lados }, testID: testID ? `${testID}-${it.id}-escolher` : undefined, style: estiloPrincipal, children: conteudo })) : (_jsx(View, { style: estiloPrincipal, children: conteudo })), onRemove && (_jsx(Pressable, { onPress: it.disabled ? undefined : () => onRemove([it.id]), disabled: it.disabled, accessibilityRole: "button", accessibilityLabel: `${strings.fileRemove} ${textoDaEtiqueta(it)}`.trim(), ...estadoAcessivel({ disabled: !!it.disabled }), hitSlop: folgaDoX, testID: testID ? `${testID}-${it.id}-remover` : undefined, style: s.remover, children: _jsx(Icon, { name: "x", weight: "bold", size: t.size.space3, color: cor, icons: icons }) }))] }) }, it.id));
                 }) }), description != null && (typeof description === "string"
                 ? _jsx(Text, { size: "xs", tone: "muted", children: description }) : description), errorMessage != null && (typeof errorMessage === "string"
                 ? _jsx(Text, { size: "xs", tone: "danger", children: errorMessage }) : errorMessage)] }));

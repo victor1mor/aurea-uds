@@ -2230,8 +2230,12 @@ const chrome = `
 .site-busca-dir { display:inline-flex; align-items:center; gap:var(--space-3); color:var(--muted-foreground); font-size:var(--text-sm); }
 /* O CARTÃO: o "Card" clicável que sobe ("lift"); o link cobre o cartão inteiro por um pseudo-elemento (a prévia tem botão de
    verdade dentro, e botão dentro de <a> é HTML inválido). */
-.cat-cartao { position:relative; min-inline-size:0; display:grid; grid-template-columns:auto minmax(0,1fr) auto auto; align-items:center; column-gap:var(--space-2);
+/* O selo e a seta ENCOLHEM (\`minmax(0,auto)\`): com texto a 200%, as duas colunas de tamanho fixo somavam mais que o cartão, e a
+   prévia (que ocupa a linha inteira) passava da borda da página — os dois cartões "New" da 0.103.0, na CI do pedido #198. Com o
+   texto normal elas cabem, e nada muda (medido cartão a cartão); no aperto, o selo se corta dentro da coluna dele. */
+.cat-cartao { position:relative; min-inline-size:0; display:grid; grid-template-columns:auto minmax(0,1fr) minmax(0,auto) minmax(0,auto); align-items:center; column-gap:var(--space-2);
   row-gap:var(--space-3); padding:var(--space-2) var(--space-2) var(--space-3); }
+.cat-cartao > .badge { max-inline-size:100%; overflow:hidden; }
 .cat-cartao[hidden] { display:none; }
 .cat-previa { position:relative; contain:paint; grid-column:1 / -1; display:grid; place-items:center; block-size:8.5rem; overflow:hidden; border-radius:var(--radius-lg); background:var(--background); }
 /* O "TORTO" (o item 7, efeito do site): a prévia inclinada; com o mouse no cartão, endireita, cresce e sobe. */

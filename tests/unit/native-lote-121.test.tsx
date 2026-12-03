@@ -65,8 +65,10 @@ describe("1 · a aba do Tabs tem 44 de toque, e o desenho não muda", () => {
   });
 });
 
-describe("2 · a bolinha do Switch anda no tempo e na curva dos tokens", () => {
-  it("o Animated.timing recebe o durationBase e uma curva", async () => {
+// O lote 139 (03/12/2026, ADR-0096): a bolinha passou do tempo e da curva comuns à MOLA FIRME dos tokens. O que este teste
+// protege continua: nada escrito à mão — a física vem de `t.spring.springFirm`.
+describe("2 · a bolinha do Switch anda com a mola dos tokens", () => {
+  it("o Animated.spring recebe a mola firme", async () => {
     __limpar();
     __definirReduceMotion(false);
     const {rerender} = render(<AureaProvider><Switch label="Avisos" checked={false} /></AureaProvider>);
@@ -76,7 +78,8 @@ describe("2 · a bolinha do Switch anda no tempo e na curva dos tokens", () => {
     const cfg = __configsDeAnimacao().filter((c) => c.toValue === 1);
     expect(cfg.length, "a troca anima").toBeGreaterThan(0);
     const ultima = cfg[cfg.length - 1];
-    expect(ultima.duration, "era 160 escrito à mão").toBe(base.durationBase);
-    expect(typeof ultima.easing, "a curva do token (era a padrão do Animated)").toBe("function");
+    expect(ultima.__mola, "é mola (era o tempo comum; antes, 160 escrito à mão)").toBe(true);
+    expect(ultima.duration, "sem tempo escrito à mão").toBeUndefined();
+    expect(typeof ultima.stiffness, "a física da mola firme dos tokens").toBe("number");
   });
 });
