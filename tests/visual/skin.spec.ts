@@ -2071,7 +2071,8 @@ for (const theme of ["dark", "light"] as const) {
                       slideW: caixa(".carousel-slide").width, trilhoW: caixa(".carousel-track").width,
                       alvo: caixa(".carousel-dot").width, alvoAlt: caixa(".carousel-dot").height,
                       space6: emPx("--space-6"), space2: emPx("--space-2"),
-                      pontoW: parseFloat(antes(pontos[0]).width),
+                      // O ponto APAGADO tem o desenho de 8; o aceso estica em pílula (o lote 138a, 03/12/2026).
+                      pontoW: parseFloat(antes(pontos[1]).width), pontoAcesoW: parseFloat(antes(pontos[0]).width), space5: emPx("--space-5"),
                       pontoRaio: antes(pontos[0]).borderTopLeftRadius,
                       pontoAceso: antes(document.querySelector('.carousel-dot[aria-current="true"]')!).backgroundColor,
                       pontoApagado: antes(pontos[1]).backgroundColor,
@@ -3149,7 +3150,9 @@ for (const theme of ["dark", "light"] as const) {
     expect(e.carousel.rola, "a faixa ROLA de verdade — sem isto o carrossel é uma fila cortada").toBe(true);
     expect(e.carousel.overflowX, "e rola no eixo dela, não na página").toBe("auto");
     expect(e.carousel.encaixe, "o encaixe é do CSS: é ele o motor que a Aurea não escreveu").toBe("inline mandatory");
-    expect(e.carousel.alinha, "e cada slide encaixa pela borda inicial").toBe("start");
+    // Desde o lote 138a (03/12/2026, pedido do Victor: *"a caixa nunca fica centralizada, ou seja as imagem sempre vão
+    // cortar"*), o slide para NO MEIO; com o slide inteiro (o padrão), o meio e o começo são o mesmo lugar.
+    expect(e.carousel.alinha, "e cada slide encaixa pelo meio").toBe("center");
     expect(e.carousel.animacao, "a animação também é do CSS, para o `prefers-reduced-motion` do core alcançá-la").toBe("smooth");
     expect(e.carousel.display, "os slides ficam em linha").toBe("flex");
     expect(e.carousel.slideW, "quantos aparecem por vez é `--carousel-slide`, e 50% de 480 são 240 — sem prop nenhuma")
@@ -3157,6 +3160,7 @@ for (const theme of ["dark", "light"] as const) {
     expect(e.carousel.alvo, "o ponto é alvo de 24px: abaixo disso reprova o WCAG 2.2 AA (2.5.8)").toBe(e.carousel.space6);
     expect(e.carousel.alvoAlt, "nos dois lados").toBe(e.carousel.space6);
     expect(e.carousel.pontoW, "e o DESENHO dele é de 8px, no ::before — alvo grande, marca pequena").toBe(e.carousel.space2);
+    expect(e.carousel.pontoAcesoW, "o do slide atual estica em pílula, de 20 (o lote 138a)").toBe(e.carousel.space5);
     expect(e.carousel.pontoRaio, "redondo, não quadrado").toBe("999px");
     expect(e.carousel.pontoAceso, "o ponto do slide atual é o amarelo da marca").toBe(e.carousel.primary);
     expect(e.carousel.pontoApagado, "e os outros não somem: têm a cor da borda, nos dois temas").toBe(e.carousel.borda);

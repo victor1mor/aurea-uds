@@ -28,7 +28,7 @@ import {Card} from "@aurea-uds/react";
 
 ### Variants
 
-base is the floating surface; raised lifts it with a shadow; interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card.
+base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand colour, the same as fill="brand" (the native name).
 
 ```tsx
 <Card variant="base">variant base</Card>
@@ -39,6 +39,7 @@ base is the floating surface; raised lifts it with a shadow; interactive answers
 <Card variant="selected">variant selected</Card>
 <Card variant="danger">variant danger</Card>
 <Card variant="contrast">variant contrast</Card>
+<Card variant="brand">variant brand</Card>
 ```
 
 ### Brand fill
@@ -67,12 +68,12 @@ disabled on the interactive card dims it, the press does nothing and a link does
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `base \| raised \| interactive \| inset \| outline \| selected \| danger \| contrast` | base | Which surface it is. `interactive` is the only one that answers the pointer, so use it only when the whole card really is a target; `inset` recesses instead of floating, which is what a panel inside a card wants. `contrast` stands out from the screen in both themes: in the light theme it is the dark theme's card, with no outline; in the dark theme it is the regular card with a yellow outline. Inside it the whole dark theme applies (data-theme="dark" on the card), so every child adjusts by itself. Do not use it in a list of choices: in the dark theme its outline is close to `selected`. `outline` has no fill of its own — it takes the colour of whatever it sits on — and keeps only the line around it: the big showcase box of a documentation home page. |
+| `variant` | `base \| raised \| interactive \| inset \| outline \| selected \| danger \| contrast \| brand` | base | Which surface it is. `interactive` is the only one that answers the pointer, so use it only when the whole card really is a target; `inset` recesses instead of floating, which is what a panel inside a card wants. `contrast` stands out from the screen in both themes: in the light theme it is the dark theme's card, with no outline; in the dark theme it is the regular card with a yellow outline. Inside it the whole dark theme applies (data-theme="dark" on the card), so every child adjusts by itself. Do not use it in a list of choices: in the dark theme its outline is close to `selected`. `outline` has no fill of its own — it takes the colour of whatever it sits on — and keeps only the line around it: the big showcase box of a documentation home page. `brand` is the card painted in the brand colour — the same as `fill="brand"`, with the name the native card uses. Every card except `inset`, `outline` and the brand one has the small surface shadow (--shadow-sm). |
 | `children` | `ReactNode` | — | The content. Padding comes from --card-pad and the 22px radius from --radius-card; neither is a prop, because the floating surface is the identity of the system. |
 | `render` | `ReactElement` | — | The ELEMENT the card renders as, with the Aurea surface merged into it. Required when variant is "interactive": a card that is a target has to be a real target — <button> for an action, <a href> for navigation — and only you know which. tabIndex on a <div> would give focus with no role, no key and no accessible name. |
 | `onPress` | `MouseEventHandler` | — | The press — the same name as on native. It goes to the element of render, together with onClick, which still works as an alias; with both, both run, onPress first. |
 | `accent` | `brand \| success \| info \| warning \| danger` | — | A colour stroke on the top edge, --accent-width (4) tall, in the tone's FILL colour, the same in both themes. It is decoration: the card's own title says the subject, so the stroke carries no information of its own. The other sides keep the regular 1px border, and the stroke wins over `selected`, `danger` and the `contrast` outline. |
-| `fill` | `"brand"` | — | Paints the whole card in the brand colour, with the ink on top (--primary-foreground): the title, the supporting text and anything that reads the card colour follow. The accent stroke is hidden (brand on brand); an interactive card keeps the colour under the pointer. Under the Aurea Ember brand, the card stays a regular card. |
+| `fill` | `"brand"` | — | Paints the whole card in the brand colour, with the ink on top (--primary-foreground): the title, the supporting text and anything that reads the card colour follow. The accent stroke is hidden (brand on brand); an interactive card keeps the colour under the pointer. Under the Aurea Ember brand, the card stays a regular card. `variant="brand"` is the same card, with the native name. |
 | `padding` | `"normal" \| "none"` | "normal" | none removes the inner padding so media bleeds to the edge; the 22 radius stays and clips the media. |
 | `orientation` | `"vertical" \| "horizontal"` | "vertical" | `horizontal` is the list mode: Card.Media on the left at thumbnail width (96, --space-24) and the content beside it. |
 | `lift` | `boolean` | false | With `variant="interactive"`, the card RISES on hover: it lifts 4px and takes a medium shadow, instead of changing its fill. Still for people who ask for less motion. Web only; on the other variants it does nothing. |

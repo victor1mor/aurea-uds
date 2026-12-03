@@ -5,6 +5,7 @@ import {peleDoEixo, type Responsive} from "./pure.js";
 // internal → system → actions → feedback → inputs → navigation → layout → data-display → resto.
 import React, {type ReactNode} from "react";
 import {cx} from "./internal.js";
+import {podeAnimar, tempoDaFolha} from "./vida-client.js";
 
 // Lote 2 do BUILDING.md. Medido em 31/07/2026, com só o core, e eram TRÊS defeitos — nenhum
 // deles apareceria olhando a página do catálogo, porque lá a imagem de exemplo é quadrada e
@@ -43,8 +44,20 @@ export function Avatar({src,alt="",fallback,size,tone,emphasis,className}:{src?:
   emphasis?:"default"|"soft";className?:string}){
 const [falhou,setFalhou]=React.useState(false);
 React.useEffect(()=>{setFalhou(false)},[src]);
+// A FOTO QUE CHEGA SURGE DO BORRÃO (o lote 138a, o 1.0-G; ADR-0096, o desfoque curto da entrada): só a que ainda estava
+// carregando quando o retrato montou — a que já veio do cache aparece como sempre. No tempo e na curva de quem abre.
+const foto=React.useRef<HTMLImageElement|null>(null);
+const carregando=React.useRef(false);
+React.useLayoutEffect(()=>{carregando.current=!!foto.current&&!foto.current.complete},[src,falhou]);
+const chegou=()=>{
+  const img=foto.current;
+  if(!carregando.current||!podeAnimar(img))return;
+  carregando.current=false;
+  const t=tempoDaFolha(img,"slow","emphasized");
+  if(t)img.animate([{opacity:0,filter:"blur(5px)",scale:"1.04"},{opacity:1,filter:"blur(0)",scale:"1"}],t);
+};
 return <span className={cx("avatar",peleDoEixo("avatar",size),tone&&tone!=="neutral"&&`avatar-tone-${tone}`,emphasis==="soft"&&"avatar-soft",className)}>
-{src&&!falhou?<img src={src} alt={alt} onError={()=>setFalhou(true)}/>:fallback}
+{src&&!falhou?<img ref={foto} src={src} alt={alt} onLoad={chegou} onError={()=>setFalhou(true)}/>:fallback}
 </span>}
 
 // AvatarGroup: a pilha sobreposta com o "+N" no fim. A sobreposição já existia no core desde

@@ -9,6 +9,7 @@ import { cx, useAureaStrings } from "./internal.js";
 import { useDirection } from "@base-ui/react/direction-provider";
 import { Icon } from "./system.js";
 import { IconButton } from "./actions.js";
+import { entrarDeLado, entrarDoBorrao, podeAnimar, tempoDaFolha } from "./vida-client.js";
 // A galeria AMPLIA num Dialog, e o Dialog já existe (trava do item L2). O import é para `overlays`,
 // que como este módulo mora no "resto" do DAG e não importa `media` — não há ciclo.
 import { Dialog } from "./overlays.js";
@@ -100,9 +101,29 @@ export function MediaPlayer({ kind = "video", src, poster, title, subtitle, clas
     const volPct = muted ? 0 : Math.round(volume * 100);
     const valueText = duration > 0 ? `${spokenTime(current)} of ${spokenTime(duration)}` : spokenTime(current);
     const MediaTag = kind === "audio" ? "audio" : "video";
+    // O LOTE 138a (o 1.0-G): o ícone de tocar troca saindo do borrão (o tocar ↔ o pausar), e a faixa nova (outro `src`) troca
+    // a imagem esmaecendo e o título sobe. Na primeira vez, nada se move; com menos movimento, também não.
+    const tocar = React.useRef(null);
+    const tocou = React.useRef(playing);
+    React.useLayoutEffect(() => { if (tocou.current === playing)
+        return; tocou.current = playing; entrarDoBorrao(tocar.current?.querySelector(".icon"), 0); }, [playing]);
+    const faixa = React.useRef(src);
+    React.useLayoutEffect(() => {
+        if (faixa.current === src)
+            return;
+        faixa.current = src;
+        const caixa = boxRef.current;
+        if (!podeAnimar(caixa))
+            return;
+        const t = tempoDaFolha(caixa, "slow", "emphasized");
+        const tela = caixa.querySelector(".media-viewport > :is(video,.media-placeholder)");
+        if (t && tela)
+            tela.animate([{ opacity: 0 }, { opacity: 1 }], t);
+        caixa.querySelectorAll(".media-overlay-title strong, .media-placeholder strong").forEach(e => entrarDeLado(e, 0, 1));
+    }, [src]);
     return _jsxs("div", { ref: boxRef, className: cx("media-player", className), role: "group", "aria-label": typeof title === "string" ? title : s.mediaPlayer, children: [_jsxs("div", { className: "media-viewport", children: [kind === "audio" && _jsxs("div", { className: "media-placeholder", children: [_jsx(Icon, { name: "speaker-high" }), title && _jsx("strong", { children: title }), subtitle && _jsx("span", { children: subtitle })] }), _jsx(MediaTag, { ref: mediaRef, src: src, ...rest, ...(kind === "video" ? { poster, playsInline: true, className: "media-fill", onClick: (e) => { onClick?.(e); togglePlay(); } } : { onClick }), onPlay: (e) => { setPlaying(true); onPlay?.(e); }, onPause: (e) => { setPlaying(false); onPause?.(e); }, onEnded: (e) => { setPlaying(false); onEnded?.(e); }, onTimeUpdate: (e) => { const el = m(); if (el)
                             setCurrent(el.currentTime); onTimeUpdate?.(e); }, onLoadedMetadata: (e) => { onMeta(); onLoadedMetadata?.(e); }, onDurationChange: (e) => { const el = m(); if (el)
-                            setDuration(el.duration); onDurationChange?.(e); }, onProgress: (e) => { syncBuf(); onProgress?.(e); }, onVolumeChange: (e) => { syncVol(); onVolumeChange?.(e); }, children: children })] }), kind === "video" && title && _jsx("div", { className: "media-overlay-title", children: _jsxs("div", { children: [_jsx("strong", { children: title }), subtitle && _jsx("span", { children: subtitle })] }) }), _jsxs("div", { className: "media-controls", children: [_jsxs("div", { className: "media-seek", style: { "--media-played": `${playedPct}%` }, children: [_jsxs("div", { className: "media-seek-track", children: [_jsx("span", { className: "media-seek-buffered", style: { width: `${bufferedPct}%` } }), _jsx("span", { className: "media-seek-played" })] }), _jsx("input", { type: "range", min: 0, max: duration > 0 ? duration : 0, step: "any", value: Math.min(current, duration || 0), "aria-label": s.mediaSeek, "aria-valuetext": valueText, onChange: e => seek(Number(e.target.value)) })] }), _jsxs("div", { className: "media-control-row", children: [_jsxs("div", { className: "media-control-group", children: [_jsx("button", { className: "media-control", type: "button", "aria-label": playing ? s.mediaPause : s.mediaPlay, onClick: togglePlay, children: _jsx(Icon, { name: playing ? "pause" : "play" }) }), _jsx("button", { className: "media-control", type: "button", "aria-label": s.mediaSkipBack, onClick: () => skip(-10), children: _jsx(Icon, { name: "clock-counter-clockwise" }) }), _jsx("button", { className: "media-control", type: "button", "aria-label": s.mediaSkipForward, onClick: () => skip(10), children: _jsx(Icon, { name: "clock-clockwise" }) }), _jsxs("span", { className: "media-time", children: [clockTime(current), " / ", clockTime(duration)] })] }), _jsxs("div", { className: "media-control-group", children: [_jsx("button", { className: "media-control", type: "button", "aria-label": muted ? s.mediaUnmute : s.mediaMute, onClick: toggleMute, children: _jsx(Icon, { name: muted || volume === 0 ? "speaker-slash" : "speaker-high" }) }), _jsx("input", { className: "media-volume", type: "range", min: 0, max: 100, value: volPct, "aria-label": s.mediaVolume, "aria-valuetext": `${volPct}%`, onChange: e => setVol(Number(e.target.value) / 100) }), hasCaptions && _jsx("button", { className: cx("media-control", captionsOn && "active"), type: "button", "aria-label": captionsOn ? s.mediaCaptionsHide : s.mediaCaptionsShow, "aria-pressed": captionsOn, onClick: toggleCaptions, children: _jsx(Icon, { name: "closed-captioning" }) }), kind === "video" && _jsx("button", { className: "media-control", type: "button", "aria-label": fullscreen ? s.mediaFullscreenExit : s.mediaFullscreenEnter, onClick: toggleFullscreen, children: _jsx(Icon, { name: fullscreen ? "arrows-in" : "arrows-out" }) })] })] })] })] });
+                            setDuration(el.duration); onDurationChange?.(e); }, onProgress: (e) => { syncBuf(); onProgress?.(e); }, onVolumeChange: (e) => { syncVol(); onVolumeChange?.(e); }, children: children })] }), kind === "video" && title && _jsx("div", { className: "media-overlay-title", children: _jsxs("div", { children: [_jsx("strong", { children: title }), subtitle && _jsx("span", { children: subtitle })] }) }), _jsxs("div", { className: "media-controls", children: [_jsxs("div", { className: "media-seek", style: { "--media-played": `${playedPct}%` }, children: [_jsxs("div", { className: "media-seek-track", children: [_jsx("span", { className: "media-seek-buffered", style: { width: `${bufferedPct}%` } }), _jsx("span", { className: "media-seek-played" })] }), _jsx("input", { type: "range", min: 0, max: duration > 0 ? duration : 0, step: "any", value: Math.min(current, duration || 0), "aria-label": s.mediaSeek, "aria-valuetext": valueText, onChange: e => seek(Number(e.target.value)) })] }), _jsxs("div", { className: "media-control-row", children: [_jsxs("div", { className: "media-control-group", children: [_jsx("button", { ref: tocar, className: "media-control", type: "button", "aria-label": playing ? s.mediaPause : s.mediaPlay, onClick: togglePlay, children: _jsx(Icon, { name: playing ? "pause" : "play" }) }), _jsx("button", { className: "media-control", type: "button", "aria-label": s.mediaSkipBack, onClick: () => skip(-10), children: _jsx(Icon, { name: "clock-counter-clockwise" }) }), _jsx("button", { className: "media-control", type: "button", "aria-label": s.mediaSkipForward, onClick: () => skip(10), children: _jsx(Icon, { name: "clock-clockwise" }) }), _jsxs("span", { className: "media-time", children: [clockTime(current), " / ", clockTime(duration)] })] }), _jsxs("div", { className: "media-control-group", children: [_jsx("button", { className: "media-control", type: "button", "aria-label": muted ? s.mediaUnmute : s.mediaMute, onClick: toggleMute, children: _jsx(Icon, { name: muted || volume === 0 ? "speaker-slash" : "speaker-high" }) }), _jsx("input", { className: "media-volume", type: "range", min: 0, max: 100, value: volPct, "aria-label": s.mediaVolume, "aria-valuetext": `${volPct}%`, onChange: e => setVol(Number(e.target.value) / 100) }), hasCaptions && _jsx("button", { className: cx("media-control", captionsOn && "active"), type: "button", "aria-label": captionsOn ? s.mediaCaptionsHide : s.mediaCaptionsShow, "aria-pressed": captionsOn, onClick: toggleCaptions, children: _jsx(Icon, { name: "closed-captioning" }) }), kind === "video" && _jsx("button", { className: "media-control", type: "button", "aria-label": fullscreen ? s.mediaFullscreenExit : s.mediaFullscreenEnter, onClick: toggleFullscreen, children: _jsx(Icon, { name: fullscreen ? "arrows-in" : "arrows-out" }) })] })] })] })] });
 }
 // SÓ `https:` (06/11/2026, a D5 da auditoria externa — decisão do Victor): a moldura aceitava qualquer endereço, sem
 // `sandbox` — não rouba nada da página (medido: o `data:` roda isolado), mas pode mostrar conteúdo falso. Sem `https:`, a
@@ -170,7 +191,7 @@ export function Image({ ratio, fit, alt, className, style, render, onError, fram
         return conteudo;
     return _jsx("span", { className: cx("image-frame", `image-frame-${frame}`, className), style: style, children: conteudo });
 }
-export function Gallery({ items, label, selected, onSelect, zoom, ratio = "1/1", selectionMode = "single", selectedIds, onSelectionChange, hasMore, loading, onReachEnd, className, ...props }) {
+export function Gallery({ items, label, selected, onSelect, zoom, ratio = "1/1", selectionMode = "single", selectedIds, onSelectionChange, hasMore, loading, onReachEnd, minTileWidth, className, style, ...props }) {
     const s = useAureaStrings();
     const [ampliado, setAmpliado] = React.useState(null);
     const multipla = selectionMode === "multiple";
@@ -190,7 +211,7 @@ export function Gallery({ items, label, selected, onSelect, zoom, ratio = "1/1",
         obs.observe(fim);
         return () => obs.disconnect();
     }, [hasMore, loading, items.length]);
-    return _jsxs(_Fragment, { children: [_jsx("ul", { className: cx("gallery", className), "aria-label": label ?? s.galleryLabel, "aria-busy": loading || undefined, ...props, children: items.map(i => {
+    return _jsxs(_Fragment, { children: [_jsx("ul", { className: cx("gallery", className), "aria-label": label ?? s.galleryLabel, "aria-busy": loading || undefined, style: minTileWidth == null ? style : { "--gallery-min": typeof minTileWidth === "number" ? `${minTileWidth}px` : minTileWidth, ...style }, ...props, children: items.map(i => {
                     // LEGENDA VISÍVEL TORNA A MINIATURA DECORATIVA, e quem exigiu isso foi o axe, não a
                     // teoria: com `alt` e legenda dizendo a mesma coisa, ele reprova `image-redundant-alt` e o
                     // leitor de tela anuncia o texto DUAS vezes seguidas. É a regra de figura com legenda do
@@ -251,10 +272,13 @@ export function Gallery({ items, label, selected, onSelect, zoom, ratio = "1/1",
 //   • quantos slides aparecem por vez é CSS, não prop: `--carousel-slide` (default `100%`) é a
 //     válvula no idioma do `--qr-size` e do `--datagrid-max-h`. É o caso de vários slides por vez da
 //     referência, sem API nenhuma;
-//   • em RTL a rolagem vai para o lado certo (o deslocamento é medido pela borda inicial), mas
+//   • em RTL a rolagem vai para o lado certo (o deslocamento é medido de centro a centro), mas
 //     o GLIFO da seta não espelha — é uma linha de CSS que ninguém pediu e que nenhum teste
 //     daqui mediria.
-const desloc = (caixa, item, rtl) => rtl ? item.right - caixa.right : item.left - caixa.left;
+// O slide atual fica NO MEIO (pedido do Victor na bancada do 138a, 03/12/2026: *"a caixa nunca fica centralizada, ou seja
+// as imagem sempre vão cortar"*): a distância se mede de centro a centro, e é a mesma nos dois sentidos de escrita. Com o
+// slide de largura inteira (o padrão), o centro e o começo são o mesmo lugar: nada muda.
+const desloc = (caixa, item) => (item.left + item.width / 2) - (caixa.left + caixa.width / 2);
 // Na escrita da direita para a esquerda a seta aponta para onde se lê: o ícone sai pela direção do provedor, como no
 // `Breadcrumb` e no grupo que dobra da `Sidebar` — e não por `:dir()`, que o empacotador do app reescreve (13/11/2026).
 export function Carousel({ children, label, controls = true, indicators = true, className, ...props }) {
@@ -271,11 +295,10 @@ export function Carousel({ children, label, controls = true, indicators = true, 
         const el = trilho.current;
         if (!el)
             return;
-        const rtl = getComputedStyle(el).direction === "rtl";
         const caixa = el.getBoundingClientRect();
         let indice = 0, perto = Infinity;
         [...el.children].forEach((filho, i) => {
-            const d = Math.abs(desloc(caixa, filho.getBoundingClientRect(), rtl));
+            const d = Math.abs(desloc(caixa, filho.getBoundingClientRect()));
             if (d < perto) {
                 perto = d;
                 indice = i;
@@ -296,7 +319,7 @@ export function Carousel({ children, label, controls = true, indicators = true, 
         const el = trilho.current, alvo = el?.children[i];
         if (!el || !alvo)
             return;
-        el.scrollBy({ left: desloc(el.getBoundingClientRect(), alvo.getBoundingClientRect(), getComputedStyle(el).direction === "rtl") });
+        el.scrollBy({ left: desloc(el.getBoundingClientRect(), alvo.getBoundingClientRect()) });
     };
     // A11y pelo padrão APG de carrossel: a região se anuncia com `aria-roledescription="carousel"`
     // e nome próprio, cada slide é um `group` com "Slide N de M". O trilho é `tabIndex={0}` porque

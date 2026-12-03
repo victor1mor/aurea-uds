@@ -330,6 +330,11 @@ export const Animated = {
   Value: ValorAnimado,
   View: criarPrimitivo("Animated.View"),
   Text: criarPrimitivo("Animated.Text"),
+  // O lote 138a: a foto do `Avatar` aparece suave (o `Animated.Image`). Registrada como "Image", o mesmo nome da de sempre:
+  // o teste pergunta pela foto, não por qual das duas a peça escolheu.
+  Image: criarPrimitivo("Image"),
+  // O pressionável animado (o `Card lift` e o `PressableFeedback`): o dublê devolve o próprio componente.
+  createAnimatedComponent: <C,>(c: C): C => c,
   timing: (_valor: unknown, cfg: Record<string, unknown>) => { configsDeAnimacao.push(cfg); return criarLaco(); },
   sequence: () => criarLaco(),
   loop: (_animacao: unknown) => criarLaco(),
