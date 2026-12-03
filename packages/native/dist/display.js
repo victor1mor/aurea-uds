@@ -23,16 +23,17 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 // `<Card className="kpi">`. Quem lesse só o CSS faria uma coluna sem superfície — e a peça
 // perderia o cartão, que é metade do que ela é.
 import * as React from "react";
-import { Animated, Easing, View } from "react-native";
+import { Animated, Easing, Pressable, View } from "react-native";
 import { IconButton, folgaDoToque } from "./actions.js";
-import { canto, acentoDoTom, comOpacidade, criarFolha, fioDoAcabamento, fundoDoTom, misturaOpaca, preenchimentoDoTom } from "./estilos.js";
+import { canto, cantosDaBarra, acentoDoTom, comOpacidade, criarFolha, estadoAcessivel, fioDoAcabamento, fundoDoTom, misturaOpaca, preenchimento, preenchimentoDoTom } from "./estilos.js";
 import { Card } from "./layout.js";
 import { gravidadeDoEstado } from "./strings.js";
 import { Icon } from "./icon.js";
 import { Text } from "./text.js";
 import { animarMola, NumeroQueRola, TextoQueTroca } from "./vida.js";
 import { driverNativo, useReduceMotion } from "./movimento.js";
-import { useAureaStrings, useAureaTokens } from "./theme.js";
+import { SobreAMarca, useAureaStrings, useAureaTokens } from "./theme.js";
+import { useTendenciaQueEntra } from "./vida-dados.js";
 const folha = criarFolha((t) => ({
     // ── Badge ──────────────────────────────────────────────────────────────────────────────────
     // 🔴 AS MEDIDAS SÃO AS DO CHIP DA REFERÊNCIA — ordem do Victor de
@@ -90,6 +91,18 @@ const folha = criarFolha((t) => ({
     // a caixa dela tem a altura de uma linha do texto `sm` (que no telefone é o `textBase`, ADR-0050).
     tendencia: { flexDirection: "row", alignItems: "flex-start", gap: t.size.space1 },
     seta: { height: t.size.textBase * t.size.leadingNormal, justifyContent: "center" },
+    // o `KPI` amarelo (o par de `.kpi.kpi-brand`): o fundo do botão principal, a sombra média e o recheio 20 / 20 / 16
+    kpiMarca: { backgroundColor: t.color.primary, borderColor: "transparent", boxShadow: [...t.shadowLayers.shadowMd],
+        paddingTop: t.size.space5, paddingHorizontal: t.size.space5, paddingBottom: t.size.space4 },
+    // as barras (o par de `.kpi-bars-wrap`): a leitura no alto (24 de folga), as barras e os nomes
+    barrasCaixa: { marginTop: t.size.space3, paddingTop: t.size.space6, gap: t.size.space1 },
+    leitura: { position: "absolute", top: 0, left: 0 },
+    barras: { flexDirection: "row", alignItems: "flex-end", gap: t.size.space2 },
+    barra: { flex: 1, height: "100%", justifyContent: "flex-end", alignItems: "center", ...canto(t.size.radiusXs) },
+    // os cantos de cima redondos e os de baixo no `radiusXs` (o par de `.kpi-bar-fill`)
+    barraCheia: { width: "100%", maxWidth: t.size.space8, ...cantosDaBarra(t.size.radiusFull, t.size.radiusXs) },
+    barrasNomes: { flexDirection: "row", gap: t.size.space2 },
+    barraNome: { flex: 1, alignItems: "center" },
 }));
 /** `count > max ? `${max}+` : String(count)` — a mesma linha do `markup.tsx:140`. */
 export const formatarContagem = (count, max = 99) => count > max ? `${max}+` : String(count);
@@ -484,24 +497,60 @@ const comoTexto = (n) => typeof n === "string" || typeof n === "number" ? String
  *
  * O número em `3xl` e a tendência em `sm` desde a `0.26.0`: os mesmos da web (`0.24.1`).
  */
-export function KPI({ label, value, trend, direction, tone, directionLabel, variant = "card", style, ...rest }) {
+export function KPI({ label, value, trend, direction, tone, directionLabel, variant = "card", bars, defaultBar, style, ...rest }) {
     const t = useAureaTokens();
     const s = folha(t);
+    const marca = variant === "brand";
+    const tinta = t.color.primaryForeground;
     const tom = direction ? (tone ?? TOM_DA_DIRECAO[direction]) : undefined;
-    const cor = tom === "success" ? (t.color.success400 ?? t.color.success)
+    // no cartão amarelo a variação fica na tinta dele, como na web (`.kpi-brand` herda a cor)
+    const cor = marca ? tinta : tom === "success" ? (t.color.success400 ?? t.color.success)
         : tom === "danger" ? (t.color.danger400 ?? t.color.destructive)
             : t.color.mutedForeground;
     const palavra = direction ? (directionLabel ?? PALAVRA_DA_DIRECAO[direction]) : undefined;
     const temTendencia = trend != null && trend !== false && trend !== "";
     const textoDaTendencia = typeof trend === "string" || typeof trend === "number"
-        ? _jsx(Text, { size: "sm", tone: direction ? undefined : "muted", style: direction ? { color: cor } : undefined, children: trend })
+        ? _jsx(Text, { size: "sm", tone: direction || marca ? undefined : "muted", style: direction || marca ? { color: cor } : undefined, children: trend })
         : trend;
     const partes = [comoTexto(label), comoTexto(value), palavra ?? "", temTendencia ? comoTexto(trend) : ""];
     const nome = direction && partes.every((p) => p !== null) ? partes.filter(Boolean).join(", ") : undefined;
-    const Caixa = variant === "plain" ? View : Card;
-    return (_jsxs(Caixa, { style: [s.kpi, style], accessible: true, accessibilityLabel: nome, ...rest, children: [typeof label === "string" ? _jsx(Text, { size: "sm", tone: "muted", children: label }) : label, typeof value === "string" || typeof value === "number"
+    // A VARIAÇÃO QUE ENTRA DO LADO DO NÚMERO (o lote 138b): quando ela muda, chega de baixo se subiu, de cima se desceu.
+    const entrada = useTendenciaQueEntra(`${direction ?? ""}|${comoTexto(trend) ?? ""}`, direction);
+    const temBarras = !!bars && bars.length > 0;
+    const miolo = (_jsxs(_Fragment, { children: [typeof label === "string" ? _jsx(Text, { size: "sm", tone: marca ? undefined : "muted", weight: marca ? 600 : undefined, children: label }) : label, typeof value === "string" || typeof value === "number"
                 ? _jsx(NumeroQueRola, { linha: t.size.text3xl * t.size.leadingNormal, render: (x) => _jsx(Text, { size: "3xl", weight: 700, numeric: true, children: x }), children: String(value) })
                 : value, direction
-                ? _jsxs(View, { style: s.tendencia, children: [_jsx(View, { style: s.seta, children: _jsx(Icon, { name: GLIFO_DA_DIRECAO[direction], size: "sm", color: cor }) }), temTendencia && textoDaTendencia] })
-                : temTendencia && textoDaTendencia] }));
+                ? _jsxs(Animated.View, { style: [s.tendencia, entrada], children: [_jsx(View, { style: s.seta, children: _jsx(Icon, { name: GLIFO_DA_DIRECAO[direction], size: "sm", color: cor }) }), temTendencia && textoDaTendencia] })
+                : temTendencia && _jsx(Animated.View, { style: entrada, children: textoDaTendencia })] }));
+    // Com barras, o cartão NÃO é um elemento só (as barras são tocáveis, e no iPhone o que está dentro de um elemento some
+    // para o VoiceOver): o número com o nome vira o elemento, e as barras são as paradas seguintes.
+    const corpo = temBarras
+        ? _jsxs(_Fragment, { children: [_jsx(View, { style: s.kpi, accessible: true, accessibilityLabel: nome, children: miolo }), _jsx(BarrasDoKPI, { bars: bars, defaultBar: defaultBar, marca: marca, label: comoTexto(label) })] })
+        : miolo;
+    const acessivel = temBarras ? {} : { accessible: true, accessibilityLabel: nome };
+    if (marca) {
+        // o cartão amarelo: o `Card` comum com o fundo do botão principal e a sombra média; a tinta desce pelo contexto da
+        // marca, como no `Card variant="brand"` (o `brand` do `Card` exige uma ação; o do `KPI` não tem)
+        return (_jsx(SobreAMarca.Provider, { value: { tinta, fundo: t.color.primary }, children: _jsx(Card, { style: [s.kpi, s.kpiMarca, style], ...acessivel, ...rest, children: corpo }) }));
+    }
+    const Caixa = variant === "plain" ? View : Card;
+    return _jsx(Caixa, { style: [s.kpi, style], ...acessivel, ...rest, children: corpo });
+}
+/**
+ * AS BARRAS DO `KPI` (o par da web, o lote 138b): um grupo de botões de opção. A escolhida fica na cor do texto — branca
+ * no amarelo —, as outras no cinza de 20% (na tinta, no amarelo); a leitura da escolhida fica em cima, à esquerda, e os
+ * nomes embaixo de cada uma. A altura de cada barra é a parte dela do maior valor, dentro de `2 × space16`.
+ */
+function BarrasDoKPI({ bars, defaultBar, marca, label }) {
+    const t = useAureaTokens();
+    const s = folha(t);
+    const ultima = bars.length - 1;
+    const [escolhida, setEscolhida] = React.useState(() => Math.min(Math.max(defaultBar ?? ultima, 0), ultima));
+    const maior = Math.max(...bars.map((b) => b.amount), 1);
+    const alto = 2 * t.size.space16;
+    const corDaEscolhida = marca ? t.color.controlThumb : t.color.foreground;
+    const corDasOutras = marca ? t.color.primaryForeground : preenchimento(t, 3);
+    const leituraDe = (b) => `${b.label} · ${comoTexto(b.value) ?? ""}`;
+    const atual = bars[escolhida];
+    return (_jsxs(View, { style: s.barrasCaixa, children: [_jsx(View, { style: s.leitura, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", children: _jsx(Text, { size: "sm", weight: 600, numeric: true, children: atual ? leituraDe(atual) : "" }) }), _jsx(View, { style: [s.barras, { height: alto }], accessibilityRole: "radiogroup", accessibilityLabel: label ?? undefined, children: bars.map((barra, i) => (_jsx(Pressable, { style: s.barra, onPress: () => setEscolhida(i), accessibilityRole: "radio", accessibilityLabel: leituraDe(barra), ...estadoAcessivel({ checked: i === escolhida }), children: _jsx(View, { style: [s.barraCheia, { height: `${Math.round((barra.amount / maior) * 100)}%`, backgroundColor: i === escolhida ? corDaEscolhida : corDasOutras }], ...{ dataSet: { aureaKpiBar: i === escolhida ? "chosen" : "other" } } }) }, i))) }), _jsx(View, { style: s.barrasNomes, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", children: bars.map((barra, i) => _jsx(View, { style: s.barraNome, children: _jsx(Text, { size: "xs", numeric: true, children: barra.label }) }, i)) })] }));
 }

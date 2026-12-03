@@ -3,11 +3,11 @@
   "_regra": "Quando isto e a ficha do registry discordam, isto ganha: veio do compilador. O check 26 do validate.py reprova a divergência.",
   "schemaVersion": "1.0",
   "totals": {
-    "modulos": 37,
+    "modulos": 38,
     "componentes": 94,
-    "hooks": 30,
-    "aliasesLiterais": 72,
-    "propsDistintas": 232
+    "hooks": 31,
+    "aliasesLiterais": 73,
+    "propsDistintas": 235
   },
   "aliases": {
     "AureaButtonAppearance": {
@@ -81,6 +81,14 @@
       "module": "data",
       "raw": "{ term: React.ReactNode; value: React.ReactNode; }",
       "union": null
+    },
+    "AureaTableVariant": {
+      "module": "data",
+      "raw": "\"default\" | \"rows\"",
+      "union": [
+        "default",
+        "rows"
+      ]
     },
     "CaixaDoItem": {
       "module": "deslize",
@@ -204,10 +212,11 @@
     },
     "AureaKPIVariant": {
       "module": "display",
-      "raw": "\"card\" | \"plain\"",
+      "raw": "\"card\" | \"plain\" | \"brand\"",
       "union": [
         "card",
-        "plain"
+        "plain",
+        "brand"
       ]
     },
     "AureaSliderOrientation": {
@@ -1863,7 +1872,7 @@
     },
     "CheckboxProps": {
       "module": "inputs",
-      "raw": "ControleProps & { variant?: \"default\" | \"pill\"; tone?: \"success\"; }",
+      "raw": "ControleProps",
       "union": null
     },
     "RadioProps": {
@@ -1873,11 +1882,10 @@
     },
     "AureaRadioIndicatorPlacement": {
       "module": "inputs",
-      "raw": "\"start\" | \"end\" | \"none\"",
+      "raw": "\"start\" | \"end\"",
       "union": [
         "start",
-        "end",
-        "none"
+        "end"
       ]
     },
     "AureaRadioGroupVariant": {
@@ -3333,6 +3341,21 @@
               "values": null
             },
             {
+              "name": "variant",
+              "optional": true,
+              "type": "AureaTableVariant",
+              "values": [
+                "default",
+                "rows"
+              ]
+            },
+            {
+              "name": "striped",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "style",
               "optional": true,
               "type": "StyleProp<ViewStyle>",
@@ -3810,8 +3833,21 @@
               "type": "AureaKPIVariant",
               "values": [
                 "card",
-                "plain"
+                "plain",
+                "brand"
               ]
+            },
+            {
+              "name": "bars",
+              "optional": true,
+              "type": "readonly AureaKPIBar[]",
+              "values": null
+            },
+            {
+              "name": "defaultBar",
+              "optional": true,
+              "type": "number",
+              "values": null
             }
           ]
         },
@@ -4958,23 +4994,6 @@
               "optional": true,
               "type": "string",
               "values": null
-            },
-            {
-              "name": "variant",
-              "optional": true,
-              "type": "\"default\" | \"pill\"",
-              "values": [
-                "default",
-                "pill"
-              ]
-            },
-            {
-              "name": "tone",
-              "optional": true,
-              "type": "\"success\"",
-              "values": [
-                "success"
-              ]
             }
           ]
         },
@@ -5499,8 +5518,7 @@
               "type": "AureaRadioIndicatorPlacement",
               "values": [
                 "start",
-                "end",
-                "none"
+                "end"
               ]
             },
             {
@@ -5528,7 +5546,7 @@
             {
               "name": "items",
               "optional": false,
-              "type": "Array<{ value: string; label: React.ReactNode; disabled?: boolean; icon?: AureaIcon; }>",
+              "type": "Array<{ value: string; label: React.ReactNode; disabled?: boolean; }>",
               "values": null
             },
             {
@@ -5548,33 +5566,6 @@
               "optional": true,
               "type": "string",
               "values": null
-            },
-            {
-              "name": "size",
-              "optional": true,
-              "type": "\"sm\" | \"md\" | \"lg\" | \"xl\" | \"2xl\"",
-              "values": [
-                "sm",
-                "md",
-                "lg",
-                "xl",
-                "2xl"
-              ]
-            },
-            {
-              "name": "wrap",
-              "optional": true,
-              "type": "boolean",
-              "values": null
-            },
-            {
-              "name": "orientation",
-              "optional": true,
-              "type": "\"horizontal\" | \"vertical\"",
-              "values": [
-                "horizontal",
-                "vertical"
-              ]
             },
             {
               "name": "disabled",
@@ -7995,6 +7986,15 @@
       "hooks": [],
       "clientDirective": false
     },
+    "vida-dados": {
+      "components": [],
+      "hooks": [
+        "useDadosQueAndam",
+        "useTendenciaQueEntra",
+        "useNovidadeQueEntra"
+      ],
+      "clientDirective": false
+    },
     "vida": {
       "components": [
         {
@@ -8056,9 +8056,7 @@
         "useAlturaQueSegue",
         "useEntradaDeLado",
         "useEntradaQueAssenta",
-        "useSobeQuandoMuda",
-        "useMarcaQueEntra",
-        "useEntradaNova"
+        "useSobeQuandoMuda"
       ],
       "clientDirective": false
     }

@@ -89,6 +89,18 @@ const withStatus = [...columns,
       render: () => h("div", {style: largura}, h(Table, {caption: "October expenses, together", columns: COLUNAS, rows: LINHAS, keyExtractor: (l) => l.id, dividers: true})),
     },
     {
+      title: "Rows and stripes",
+      description: "variant=\"rows\" drops the card of each row and keeps the rows 4 apart; striped fills every other row. The default variant keeps a card per row.",
+      code: `${DADOS_CODIGO}
+
+<Table caption="Striped cards" columns={columns} rows={rows} keyExtractor={row => row.id} variant="default" striped />
+
+<Table caption="Loose rows" columns={columns} rows={rows} keyExtractor={row => row.id} variant="rows" striped />`,
+      render: () => h("div", {style: {...largura, display: "grid", gap: "var(--space-6)"}},
+        h(Table, {caption: "Striped cards", columns: COLUNAS, rows: LINHAS, keyExtractor: (l) => l.id, variant: "default", striped: true}),
+        h(Table, {caption: "Loose rows", columns: COLUNAS, rows: LINHAS, keyExtractor: (l) => l.id, variant: "rows", striped: true})),
+    },
+    {
       title: "Empty",
       code: `<Table caption="November expenses" columns={columns} rows={[]} empty="No expenses this month." />`,
       render: () => h("div", {style: largura}, h(Table, {caption: "November expenses", columns: COLUNAS, rows: [], empty: "No expenses this month."})),

@@ -17,6 +17,7 @@ import {Button, IconButton, type IconButtonProps} from "./actions.js";
 import {Badge, Spinner} from "./feedback.js";
 import {SearchField} from "./inputs.js";
 import {useAlturaComMola, entrarDeLado, entrarDoBorrao, molaDoToken, tempoDaFolha, podeAnimar} from "./vida-client.js";
+import {refDaPasta} from "./vida-dados-client.js";
 // `overlays` PASSOU A VIR ANTES de `navigation` no DAG (18/08/2026, MAP.md §DAG). Ele só
 // importa `internal`, `system` e `actions` — todos anteriores —, então não há ciclo: o que
 // mudou foi a ORDEM documentada, que colocava overlays no "resto" sem motivo medido.
@@ -459,7 +460,7 @@ export function TreeView({items,defaultExpandedIds,onSelect,onExpand,selectedId,
     }
   };
   const renderNodes=(nodes:TreeNode[],level:number):ReactElement=>(
-    <ul ref={level===1?rootRef:undefined} className={cx(level===1?"tree":"tree-group",level===1&&className)} role={level===1?"tree":"group"} aria-label={level===1?(label??s.treeLabel):undefined} onKeyDown={level===1?onKeyDown:undefined}>
+    <ul ref={level===1?rootRef:refDaPasta} className={cx(level===1?"tree":"tree-group",level===1&&className)} role={level===1?"tree":"group"} aria-label={level===1?(label??s.treeLabel):undefined} onKeyDown={level===1?onKeyDown:undefined}>
       {nodes.map(node=>{
         const hasChildren=temFilhos(node),isOpen=expanded.has(node.id),isSelected=selected===node.id,isLoading=isOpen&&carregando.has(node.id),labelId=baseId+node.id;
         return <li key={node.id} className="tree-item" role="treeitem" data-tree-id={node.id} aria-level={level} aria-expanded={hasChildren?isOpen:undefined} aria-selected={isSelected} aria-busy={isLoading||undefined} aria-disabled={node.disabled||undefined} aria-labelledby={labelId} tabIndex={node.id===effectiveActive?0:-1}>

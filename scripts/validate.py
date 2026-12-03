@@ -877,6 +877,11 @@ NAO_HOOK_PUBLICO = {"useLarguraComMola", "useIconesQueTrocam", "useSegurar", "us
 # `vida-conteudo-client.tsx` porque a peça é de servidor (`markup.tsx`). Desenham a mesma marcação de antes e só
 # acrescentam o movimento; não saem pelo barril nem pelo `exports`, e não têm prop.
 NAO_COMPONENTE |= {"SeloQueTroca", "AncoraDoSelo", "PilhaDeRetratos"}
+# O lote 138b (os dados com vida): a variação do `KPI` que entra do lado do número e a `<ol>` da `Timeline` que recebe a
+# novidade, no `vida-dados-client.tsx` (as duas peças são de servidor, `markup.tsx`), e o gancho das linhas que deslizam
+# (da `Table` e da `DataGrid`). Mesma regra: desenham a marcação de antes, fora do barril e do `exports`, sem prop.
+NAO_COMPONENTE |= {"TendenciaQueEntra", "TrilhaQueRecebe"}
+NAO_HOOK_PUBLICO |= {"useLinhasQueDeslizam"}
 faltando = exported - fichas - NAO_COMPONENTE
 if faltando:
     errors.append(f"registry: {len(faltando)} componente(s) sem ficha: {', '.join(sorted(faltando))}")
@@ -2649,6 +2654,10 @@ NAO_E_ESTADO = {
     # sempre), e `data-glide` diz que o destaque que desliza está ligado (só com mouse e sem menos movimento). MODO, não estado.
     "menu-vida": "é a MARCA do painel dos menus com a entrada em cascata (o lote 137), posta pela peça, não estado",
     "glide": "é o MODO do menu com o destaque que desliza ligado (o lote 137), posto pelo efeito, não estado",
+    # O lote 138b: a barra do `KPI` do NATIVO no navegador leva a marca `data-aurea-kpi-bar` (o `dataSet` do React Native,
+    # que o aparelho ignora), só para o alto contraste do Windows achá-la no CSS. O valor diz qual é a escolhida, mas o
+    # estado é o do botão de opção (`aria-checked`), e a ficha do `KPI` já o diz. MARCA, não estado.
+    "aurea-kpi-bar": "é a MARCA da barra do KPI do nativo no navegador (o lote 138b, para o alto contraste), não estado",
 }
 _css_sem_comentario = re.sub(r"/\*.*?\*/", "", core_src, flags=re.S)
 _pintados = {m for m in re.findall(r"\[data-([a-z-]+)", _css_sem_comentario)}

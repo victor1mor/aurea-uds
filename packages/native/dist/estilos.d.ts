@@ -213,6 +213,14 @@ export declare const cantosDeCima: (raio: number) => {
     readonly borderTopRightRadius: number;
     readonly borderCurve: "continuous";
 };
+/** A BARRA DO GRÁFICO (a barra cheia do `KPI`): os dois cantos de cima em `raio` e os dois de baixo em `baixo`. */
+export declare const cantosDaBarra: (raio: number, baixo: number) => {
+    readonly borderTopLeftRadius: number;
+    readonly borderTopRightRadius: number;
+    readonly borderBottomLeftRadius: number;
+    readonly borderBottomRightRadius: number;
+    readonly borderCurve: "continuous";
+};
 /**
  * A PELE DO CARTÃO — o raio 22, o recheio, o fundo e a borda do `Card`; e a do cartão ESCOLHIDO
  * (`variant="selected"`): a borda do contorno da marca sobre o fundo `surface2`.

@@ -21,4 +21,7 @@ export const G = criarPrimitivo("G");
 export const Line = criarPrimitivo("Line");
 export const Text = criarPrimitivo("SvgText");
 export const Polyline = criarPrimitivo("Polyline");
+// o recorte da linha que se desenha (o lote 138b)
+export const Defs = criarPrimitivo("Defs");
+export const ClipPath = criarPrimitivo("ClipPath");
 export type SvgProps = Record<string, unknown>;

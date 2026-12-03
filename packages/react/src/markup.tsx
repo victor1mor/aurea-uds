@@ -40,6 +40,7 @@ import React, {forwardRef, type AnchorHTMLAttributes, type ChangeEvent, type HTM
 // cliente dentro da marcação de servidor — o `KPI` continua sendo desenhado no servidor, e só o número acende no navegador.
 import {NumeroQueRola} from "./vida-client.js";
 import {AncoraDoSelo, PilhaDeRetratos, SeloQueTroca} from "./vida-conteudo-client.js";
+import {TendenciaQueEntra, TrilhaQueRecebe} from "./vida-dados-client.js";
 import {cx, fundirRender, juntarMarcado, juntarToque, peleDoEixo, type Responsive} from "./pure.js";
 // As contas de cor são funções puras, sem estado e sem navegador (ADR-0069): o `ColorSwatch` usa a do contraste.
 import {contrastingInk, hsbToRgb, parseColor} from "./color.js";
@@ -436,10 +437,12 @@ export function KPI({label,value,trend,direction,tone,directionLabel,variant="ca
   const tom=direction?(tone??TOM_DA_DIRECAO[direction]):undefined;
   // OS NÚMEROS QUE ROLAM (o lote 124): o valor de texto ou número rola quando muda. Em repouso é o `<strong>` de sempre.
   const miolo=<><span className="muted">{label}</span>{typeof value==="string"||typeof value==="number"?<NumeroQueRola as="strong">{String(value)}</NumeroQueRola>:<strong>{value}</strong>}
-    {(trend||trend===0||direction)&&<small className={direction?cx("kpi-trend",`kpi-trend-${direction}`,`kpi-tone-${tom}`):undefined}>
+    {/* A VARIAÇÃO QUE ENTRA DO LADO DO NÚMERO (o lote 138b): quando ela muda, chega de baixo se subiu, de cima se desceu, e a
+        largura acompanha com a mola. Em repouso é o `<small>` de sempre. */}
+    {(trend||trend===0||direction)&&<TendenciaQueEntra chave={`${direction??""}|${typeof trend==="string"||typeof trend==="number"?trend:""}`} direcao={direction} className={direction?cx("kpi-trend",`kpi-trend-${direction}`,`kpi-tone-${tom}`):undefined}>
       {direction&&<span className="kpi-trend-icon" aria-hidden="true"/>}
       {direction&&<span className="sr-only">{directionLabel??PALAVRA_DA_DIRECAO[direction]}</span>}
-      {trend}</small>}</>;
+      {trend}</TendenciaQueEntra>}</>;
   const maior=bars&&bars.length>0?Math.max(...bars.map(b=>b.amount),1):1;
   const escolhida=bars&&bars.length>0?Math.min(Math.max(defaultBar??bars.length-1,0),bars.length-1):-1;
   const leituraDe=(b:KPIBar)=>`${b.label} · ${typeof b.value==="string"||typeof b.value==="number"?b.value:""}`;
@@ -490,11 +493,13 @@ export interface TimelineItem{title:ReactNode;description?:ReactNode;time?:React
   /** O que aconteceu entre este item e o próximo ("6 dias depois"), ao lado da linha. No último item não aparece. */
   between?:ReactNode}
 export function Timeline({items,variant}:{items:TimelineItem[];variant?:TimelineVariant}){const comMoldura=items.some(i=>i.icon!=null);
-  return <ol className={cx("timeline",comMoldura&&"timeline-has-icons")} data-timeline-style={variant}>{items.map((i,n)=><li key={n}>
+  // A NOVIDADE ENTRA NO TOPO (o lote 138b): o item que chega sobe do borrão e os de baixo descem até o lugar novo. Em
+  // repouso é a mesma `<ol>` de sempre.
+  return <TrilhaQueRecebe className={cx("timeline",comMoldura&&"timeline-has-icons")} estilo={variant}>{items.map((i,n)=><li key={n}>
     {i.icon!=null?<span className="timeline-icon" data-tone={i.tone&&i.tone!=="neutral"?i.tone:undefined} aria-hidden="true">{i.icon}</span>:<span className="timeline-dot"/>}
     <div>{i.trailing!=null?<span className="timeline-title-row"><strong>{i.title}</strong><span className="timeline-trailing">{i.trailing}</span></span>:<strong>{i.title}</strong>}
       {i.description&&<p>{i.description}</p>}{i.time&&<small className="muted">{i.time}</small>}
-      {i.between!=null&&n<items.length-1&&<small className="timeline-between">{i.between}</small>}</div></li>)}</ol>}
+      {i.between!=null&&n<items.length-1&&<small className="timeline-between">{i.between}</small>}</div></li>)}</TrilhaQueRecebe>}
 // Prose (item L5): UMA LINHA, e é para ser mesmo — quem transforma Markdown em elementos é o
 // consumidor. A trava do item é no CSS, escopada em `.prose`, e há prova dela no `skin.spec`.
 // Segurança, porque é o caminho de uso mais provável: quem entrega HTML de terceiro por

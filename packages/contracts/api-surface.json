@@ -7,7 +7,7 @@
     "componentes": 153,
     "hooks": 21,
     "aliasesLiterais": 128,
-    "propsDistintas": 437
+    "propsDistintas": 439
   },
   "aliases": {
     "ButtonVariant": {
@@ -215,7 +215,7 @@
     },
     "DatePickerProps": {
       "module": "calendar",
-      "raw": "DatePickerBase & ({ range?: false; mode?: \"date\"; value?: Date; defaultValue?: Date; onChange?: (d: Date) => void; } | { range: true; mode?: \"date\"; value?: DateRange; defaultValue?: DateRange; onChange?: (r: DateRange) => void; } | { range?: false; mode: \"time\"; value?: Date; defaultValue?: Date; onChange?: (d: Date) => void; })",
+      "raw": "DatePickerBase & ({ range?: false; value?: Date; defaultValue?: Date; onChange?: (d: Date) => void; } | { range: true; value?: DateRange; defaultValue?: DateRange; onChange?: (r: DateRange) => void; })",
       "union": null
     },
     "CodeLine": {
@@ -1994,11 +1994,6 @@
     "FieldLabelWidth": {
       "module": "inputs-client",
       "raw": "\"auto\" | (string & {})",
-      "union": null
-    },
-    "RadioGroupItemProps": {
-      "module": "inputs-client",
-      "raw": "React.ComponentProps<typeof Radio> & { icon?: AureaIcon; }",
       "union": null
     },
     "ListBoxSelectionMode": {
@@ -4532,34 +4527,25 @@
             {
               "name": "range",
               "optional": false,
-              "type": "false | true | false",
+              "type": "false | true",
               "values": null
-            },
-            {
-              "name": "mode",
-              "optional": false,
-              "type": "\"date\" | \"time\"",
-              "values": [
-                "date",
-                "time"
-              ]
             },
             {
               "name": "value",
               "optional": true,
-              "type": "Date | DateRange | Date",
+              "type": "Date | DateRange",
               "values": null
             },
             {
               "name": "defaultValue",
               "optional": true,
-              "type": "Date | DateRange | Date",
+              "type": "Date | DateRange",
               "values": null
             },
             {
               "name": "onChange",
               "optional": true,
-              "type": "(d: Date) => void | (r: DateRange) => void | (d: Date) => void",
+              "type": "(d: Date) => void | (r: DateRange) => void",
               "values": null
             }
           ]
@@ -5291,196 +5277,6 @@
       "hooks": [],
       "clientDirective": false
     },
-    "date-field": {
-      "components": [
-        {
-          "name": "DateField",
-          "kind": "function",
-          "propsType": "DateFieldProps",
-          "props": [
-            {
-              "name": "locale",
-              "optional": true,
-              "type": "string",
-              "values": null
-            },
-            {
-              "name": "disabled",
-              "optional": true,
-              "type": "boolean",
-              "values": null
-            },
-            {
-              "name": "size",
-              "optional": true,
-              "type": "Responsive<FieldSize>",
-              "values": [
-                "sm",
-                "md",
-                "lg"
-              ]
-            },
-            {
-              "name": "name",
-              "optional": true,
-              "type": "string",
-              "values": null
-            },
-            {
-              "name": "id",
-              "optional": true,
-              "type": "string",
-              "values": null
-            },
-            {
-              "name": "className",
-              "optional": true,
-              "type": "string",
-              "values": null
-            },
-            {
-              "name": "\"aria-label\"",
-              "optional": true,
-              "type": "string",
-              "values": null
-            },
-            {
-              "name": "\"aria-labelledby\"",
-              "optional": true,
-              "type": "string",
-              "values": null
-            },
-            {
-              "name": "\"aria-describedby\"",
-              "optional": true,
-              "type": "string",
-              "values": null
-            },
-            {
-              "name": "\"aria-invalid\"",
-              "optional": true,
-              "type": "boolean | \"true\" | \"false\"",
-              "values": null
-            },
-            {
-              "name": "value",
-              "optional": true,
-              "type": "Date | null",
-              "values": null
-            },
-            {
-              "name": "defaultValue",
-              "optional": true,
-              "type": "Date | null",
-              "values": null
-            },
-            {
-              "name": "onChange",
-              "optional": true,
-              "type": "(date: Date | null) => void",
-              "values": null
-            }
-          ]
-        },
-        {
-          "name": "TimeField",
-          "kind": "function",
-          "propsType": "TimeFieldProps",
-          "props": [
-            {
-              "name": "locale",
-              "optional": true,
-              "type": "string",
-              "values": null
-            },
-            {
-              "name": "disabled",
-              "optional": true,
-              "type": "boolean",
-              "values": null
-            },
-            {
-              "name": "size",
-              "optional": true,
-              "type": "Responsive<FieldSize>",
-              "values": [
-                "sm",
-                "md",
-                "lg"
-              ]
-            },
-            {
-              "name": "name",
-              "optional": true,
-              "type": "string",
-              "values": null
-            },
-            {
-              "name": "id",
-              "optional": true,
-              "type": "string",
-              "values": null
-            },
-            {
-              "name": "className",
-              "optional": true,
-              "type": "string",
-              "values": null
-            },
-            {
-              "name": "\"aria-label\"",
-              "optional": true,
-              "type": "string",
-              "values": null
-            },
-            {
-              "name": "\"aria-labelledby\"",
-              "optional": true,
-              "type": "string",
-              "values": null
-            },
-            {
-              "name": "\"aria-describedby\"",
-              "optional": true,
-              "type": "string",
-              "values": null
-            },
-            {
-              "name": "\"aria-invalid\"",
-              "optional": true,
-              "type": "boolean | \"true\" | \"false\"",
-              "values": null
-            },
-            {
-              "name": "value",
-              "optional": true,
-              "type": "string | null",
-              "values": null
-            },
-            {
-              "name": "defaultValue",
-              "optional": true,
-              "type": "string | null",
-              "values": null
-            },
-            {
-              "name": "onChange",
-              "optional": true,
-              "type": "(time: string | null) => void",
-              "values": null
-            },
-            {
-              "name": "hourCycle",
-              "optional": true,
-              "type": "12 | 24",
-              "values": null
-            }
-          ]
-        }
-      ],
-      "hooks": [],
-      "clientDirective": false
-    },
     "disclosure": {
       "components": [
         {
@@ -6149,24 +5945,6 @@
               "name": "disabled",
               "optional": true,
               "type": "boolean",
-              "values": null
-            },
-            {
-              "name": "max",
-              "optional": true,
-              "type": "number",
-              "values": null
-            },
-            {
-              "name": "value",
-              "optional": true,
-              "type": "readonly File[]",
-              "values": null
-            },
-            {
-              "name": "onChange",
-              "optional": true,
-              "type": "(files: File[]) => void",
               "values": null
             }
           ]
@@ -10419,12 +10197,6 @@
                 "h5",
                 "h6"
               ]
-            },
-            {
-              "name": "shimmer",
-              "optional": true,
-              "type": "boolean",
-              "values": null
             }
           ]
         },
@@ -12418,7 +12190,6 @@
         "useSegurar",
         "useSliderElastico",
         "useAlturaComMola",
-        "useFilaQueAnda",
         "useDestaqueQueDesliza",
         "useSobeQuandoMuda",
         "useTrocaDoIcone"
@@ -12492,6 +12263,74 @@
         }
       ],
       "hooks": [],
+      "clientDirective": false
+    },
+    "vida-dados-client": {
+      "components": [
+        {
+          "name": "TendenciaQueEntra",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "chave",
+              "optional": false,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "direcao",
+              "optional": true,
+              "type": "\"up\" | \"down\" | \"flat\"",
+              "values": [
+                "up",
+                "down",
+                "flat"
+              ]
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "children",
+              "optional": false,
+              "type": "ReactNode",
+              "values": null
+            }
+          ]
+        },
+        {
+          "name": "TrilhaQueRecebe",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "estilo",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "children",
+              "optional": false,
+              "type": "ReactNode",
+              "values": null
+            }
+          ]
+        }
+      ],
+      "hooks": [
+        "useLinhasQueDeslizam"
+      ],
       "clientDirective": false
     }
   }

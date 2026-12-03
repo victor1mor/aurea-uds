@@ -2,13 +2,13 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
-## v0.103.0
+## v0.104.0
 
 December 3, 2026
 
-Choice fields move with the spring tokens, DateField and TimeField arrive, and native catches up with the web on Checkbox, RadioGroup and SegmentedControl.
+Data pieces move with the spring tokens (table and grid rows slide to their new place, tree folders open in a cascade, chart marks take the smooth spring, the KPI trend comes in from the side it moved to, a new Timeline event rises in), and native gains the striped and rows Table and the brand KPI with bars.
 
-[Read full release notes →](https://aureauds.dev/release-v0-103-0.md)
+[Read full release notes →](https://aureauds.dev/release-v0-104-0.md)
 
 ## v0.102.0
 

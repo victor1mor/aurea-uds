@@ -53,6 +53,15 @@ export default {
         h(Card, null, h(Stack, null, h(Text, {weight: 600}, "This week"), h(KPI, {variant: "plain", label: "Visits", value: "18,402"})))),
     },
     {
+      title: "The brand card and the bars",
+      description: "variant=\"brand\" paints the card in the brand colour, with the label and the trend in the ink. bars draws a small bar chart under the number; each bar is a radio button, and the reading of the chosen one sits on top (the last one, unless defaultBar says otherwise).",
+      code: `<KPI variant="brand" label="Revenue" value="$48.2k" trend="+12% vs last month" direction="up"
+  bars={[{label: "Jan", value: "$12k", amount: 12}, {label: "Feb", value: "$18k", amount: 18},
+    {label: "Mar", value: "$15k", amount: 15}, {label: "Apr", value: "$24k", amount: 24}]} />`,
+      render: () => h("div", {style: largura}, h(KPI, {variant: "brand", label: "Revenue", value: "$48.2k", trend: "+12% vs last month", direction: "up",
+        bars: [{label: "Jan", value: "$12k", amount: 12}, {label: "Feb", value: "$18k", amount: 18}, {label: "Mar", value: "$15k", amount: 15}, {label: "Apr", value: "$24k", amount: 24}]})),
+    },
+    {
       title: "The word in another language",
       description: "directionLabel is the word the screen reader hears before the trend; English by default.",
       code: `<KPI label="Receita" value="R$ 48,2 mil" trend="+12% sobre o mês passado" direction="up" directionLabel="Subiu" />`,
