@@ -1589,6 +1589,11 @@ export function Combobox({items,value,defaultValue,onValueChange,name,required,p
 //   (filter={null}) e o consumidor troca os items conforme a busca retorna.
 //   loading só troca o texto do vazio para não piscar "Nenhum resultado".
 
+// O lote 140: a etiqueta nova cresce de 0,9 saindo do borrão e as que ficam deslizam (a fila do lote 139, `useFilaQueAnda`).
+// Mora num filho de render (dentro do `Combobox.Value`) para ler as posições de antes no mesmo desenho em que as etiquetas
+// mudam. Não desenha nada.
+const ENTRADA_DA_ETIQUETA:Keyframe[]=[{scale:".9",opacity:0,filter:"blur(5px)"},{scale:"1",opacity:1,filter:"blur(0)"}];
+function FilaDeEtiquetas({raiz,chave}:{raiz:React.RefObject<HTMLElement|null>;chave:string}){useFilaQueAnda(raiz,chave,ENTRADA_DA_ETIQUETA);return null}
 export function MultiCombobox({items,value,defaultValue,onValueChange,name,required,onInputChange,loading,placeholder,label,empty,disabled,id,className,"aria-describedby":descrito,"aria-invalid":invalido,"aria-label":rotulo}:{items:ComboboxOption[]|ComboboxOptGroup[];empty?:ReactNode;value?:ComboboxOption[];defaultValue?:ComboboxOption[];onValueChange?:(v:ComboboxOption[])=>void;
   /** O formulário (0.81.0; um defeito medido em 24/11/2026: num `<form>` comum o que a pessoa escolheu não ia junto).
    *  `name` cria, pelo motor, um campo escondido por opção escolhida, cada um com o `value` dela; `required` não deixa
@@ -1602,14 +1607,16 @@ export function MultiCombobox({items,value,defaultValue,onValueChange,name,requi
   const autoId=React.useId();
   const inputId=id??autoId;
   const [texto,setTexto]=React.useState("");
+  const etiquetas=React.useRef<HTMLDivElement>(null);
   return <BaseCombobox.Root multiple items={items} value={value} defaultValue={defaultValue} onValueChange={soOValor(onValueChange)} name={name} required={required} disabled={disabled} itemToStringLabel={(i:ComboboxOption)=>i.label} itemToStringValue={(i:ComboboxOption)=>i.value} filter={onInputChange?null:undefined} onInputValueChange={(v:string,d:{reason:string})=>{setTexto(v);if(onInputChange&&d.reason!=="item-press")onInputChange(v)}}>
     <div className={cx("field",className)}>
       {label&&<label className="label" htmlFor={inputId}>{label}</label>}
       <BaseCombobox.InputGroup className="combobox-multi">
-        <BaseCombobox.Chips className="combobox-chips">
+        <BaseCombobox.Chips ref={etiquetas} className="combobox-chips">
           <BaseCombobox.Value>
             {(selected:ComboboxOption[])=><>
-              {selected.map((item:ComboboxOption)=><BaseCombobox.Chip key={item.value} className="combobox-chip">
+              <FilaDeEtiquetas raiz={etiquetas} chave={selected.map((i)=>i.value).join(" ")}/>
+              {selected.map((item:ComboboxOption)=><BaseCombobox.Chip key={item.value} data-fila={item.value} className="combobox-chip">
                 {item.label}
                 <BaseCombobox.ChipRemove className="combobox-chip-remove" aria-label={`${s.comboboxRemove} ${item.label}`}><Icon name="x" size="sm"/></BaseCombobox.ChipRemove>
               </BaseCombobox.Chip>)}

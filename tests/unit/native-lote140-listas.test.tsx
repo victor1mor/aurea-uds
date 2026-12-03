@@ -97,3 +97,24 @@ describe("Combobox · o escolhido sobe ao campo", () => {
     expect(sobe).toBe(t.size.space2);
   });
 });
+
+describe("Combobox · o x de limpar entra crescendo (a parte que esperou o lote 139)", () => {
+  const escalaDoX = () => __instancias("Animated.View").map((p) => plano(p.style))
+    .filter((e) => Array.isArray(e.transform) && "scale" in (e.transform as Props[])[0])
+    .map((e) => interp((e.transform as Props[])[0].scale)?.[0]);
+  it("quando surge uma escolha, o x cresce de 0,5 com a mola firme; na primeira vez e sem escolha, nada", async () => {
+    const {rerender} = render(<P><Combobox items={ITENS} value={null} /></P>);
+    await assentar();
+    expect(escalaDoX()).toEqual([]);
+    const antes = molas().length;
+    rerender(<P><Combobox items={ITENS} value={ITENS[1]} /></P>);
+    await assentar();
+    expect(escalaDoX().at(-1)).toBe(0.5);
+    expect(molas().slice(antes)).toContainEqual(expect.objectContaining({toValue: 1, ...t.spring.springFirm}));
+  });
+  it("clearable={false}: sem x", async () => {
+    render(<P><Combobox items={ITENS} value={ITENS[1]} clearable={false} /></P>);
+    await assentar();
+    expect(escalaDoX()).toEqual([]);
+  });
+});

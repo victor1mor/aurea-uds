@@ -106,16 +106,7 @@ export declare function useAlturaComMola(ref: React.RefObject<HTMLElement | null
 export declare function entrarDeLado(el: HTMLElement | null | undefined, sx: number, sy: number): void;
 /** O QUE SAI DO BORRÃO (a migalha nova da trilha): do lado `sx` até o lugar, saindo do desfoque, com a mola suave. */
 export declare function entrarDoBorrao(el: Element | null | undefined, sx: number): void;
-/**
- * A FILA QUE ANDA (as etiquetas do `TagGroup`): quando um item entra ou sai, os que ficam DESLIZAM da posição de antes até
- * a nova, com a mola firme, e o que entra cresce de 0,6 aparecendo. Cada item leva `data-fila` com a sua chave; `chave` é
- * a lista delas, numa linha. A primeira montagem não anima (o que está na tela ao carregar fica parado); com menos
- * movimento, nada se move.
- *
- * A posição de ANTES se lê no desenho (o DOM ainda é o velho) — é o único momento em que ela existe —, e só quando a
- * chave muda; a de depois, no efeito de leiaute, antes de o navegador pintar.
- */
-export declare function useFilaQueAnda(ref: React.RefObject<HTMLElement | null>, chave: string): void;
+export declare function useFilaQueAnda(ref: React.RefObject<HTMLElement | null>, chave: string, entrada?: Keyframe[]): void;
 /**
  * O MENU COM VIDA (`DropdownMenu`, `ContextMenu`, `Menubar`, o submenu). Escreve a posição de cada item (`--menu-i`, para a
  * cascata do CSS) e, quando pode animar, põe UM fundo só (`.menu-highlight`) que anda de item em item com a mola firme,

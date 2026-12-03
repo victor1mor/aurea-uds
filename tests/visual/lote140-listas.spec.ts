@@ -86,6 +86,26 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       expect(ms.some((c) => /inset\(0(px)? [1-9]/.test(c)), JSON.stringify(ms)).toBe(true);
     });
 
+    test("MultiCombobox: a etiqueta nova cresce de 0,9 saindo do borrão e as que ficam deslizam", async ({page}) => {
+      await abrir(page, q);
+      await page.getByRole("combobox", {name: "Fruits"}).click();
+      await page.waitForTimeout(500);
+      await opcao(page, "Apple").click();
+      await page.waitForTimeout(700);
+      const nasce = porQuadro<string>(page, 900, `(() => { const c = document.querySelector('.combobox-chip[data-fila="banana"]');
+        return c ? getComputedStyle(c).scale + "|" + getComputedStyle(c).filter : "-"; })()`);
+      await opcao(page, "Banana").click();
+      const ns = (await nasce).filter((x) => x !== "-");
+      expect(ns.some((x) => /^0\.9\d*\|blur\(/.test(x)), JSON.stringify(ns)).toBe(true);
+      await page.keyboard.press("Escape");
+      await page.waitForTimeout(800);
+      // tirar a primeira: a de Banana desliza para o lugar dela
+      const anda = porQuadro<number>(page, 900, `Math.round(document.querySelector('.combobox-chip[data-fila="banana"]')?.getBoundingClientRect().left ?? -1)`);
+      await page.getByRole("button", {name: /remove apple/i}).click();
+      const xs = await anda;
+      expect(distintos(xs), JSON.stringify(xs)).toBeGreaterThan(3);
+    });
+
     test("com menos movimento, nada se move", async ({page}) => {
       await page.emulateMedia({reducedMotion: "reduce"});
       await abrir(page, q);

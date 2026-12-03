@@ -727,7 +727,10 @@ export function entrarDoBorrao(el, sx) {
  * A posição de ANTES se lê no desenho (o DOM ainda é o velho) — é o único momento em que ela existe —, e só quando a
  * chave muda; a de depois, no efeito de leiaute, antes de o navegador pintar.
  */
-export function useFilaQueAnda(ref, chave) {
+// O lote 140: `entrada` troca o jeito de o item novo chegar (as etiquetas do `MultiCombobox` crescem de 0,9 saindo do
+// borrão, como o texto que troca); sem ela, o de sempre (de 0,6, aparecendo).
+const ENTRADA_DA_FILA = [{ scale: ".6", opacity: 0 }, { scale: "1", opacity: 1 }];
+export function useFilaQueAnda(ref, chave, entrada = ENTRADA_DA_FILA) {
     const ultima = useRef(null);
     const antes = useRef(null);
     if (ultima.current !== null && ultima.current !== chave && antes.current === null && ref.current) {
@@ -748,7 +751,7 @@ export function useFilaQueAnda(ref, chave) {
         for (const el of raiz.querySelectorAll("[data-fila]")) {
             const de = velhas.get(el.dataset.fila), para = el.getBoundingClientRect();
             if (!de) {
-                el.animate([{ scale: ".6", opacity: 0 }, { scale: "1", opacity: 1 }], t);
+                el.animate(entrada, t);
                 continue;
             }
             const dx = de.left - para.left, dy = de.top - para.top;

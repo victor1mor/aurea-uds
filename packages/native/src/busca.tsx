@@ -81,7 +81,7 @@ import {
   type AureaFieldSize,
 } from "./inputs.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
-import {useSobeQuandoMuda, useEntradaQueAssenta, estiloDaCascata} from "./vida.js";
+import {useSobeQuandoMuda, useEntradaQueAssenta, estiloDaCascata, useMarcaQueEntra} from "./vida.js";
 import {RecuoDaFolha} from "./screen.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens, useTokensDoApp, ForaDaMarca, usePeleSobreAMarca} from "./theme.js";
@@ -328,6 +328,9 @@ export function Combobox({
   // O lote 140 (as listas com vida): o escolhido sobe ao campo; as opções entram uma depois da outra quando a folha abre
   // (a cascata do menu, lote 137). Com menos movimento, nada se move.
   const sobe = useSobeQuandoMuda(value?.label ?? null);
+  // O x de limpar entra crescendo de 0,5 com a mola firme, como o da web (a marca que entra, do lote 139); sai de uma vez.
+  const comX = clearable && value != null && !inativo;
+  const x = useMarcaQueEntra(!!comX);
   const entrada = useEntradaQueAssenta(aberto);
 
   // ── A ESPERA ────────────────────────────────────────────────────────────────────────────────
@@ -432,10 +435,13 @@ export function Combobox({
           </Animated.View>
         </Pressable>
         <View style={s.acoes}>
-          {clearable && value != null && !inativo && (
-            <IconButton name="x" label={strings.comboboxClear} appearance="ghost" size="sm"
-                        onPress={() => onValueChange?.(null)}
-                        testID={testID ? `${testID}-limpar` : undefined} />
+          {comX && (
+            <Animated.View style={{opacity: x.interpolate({inputRange: [0, 0.5], outputRange: [0, 1], extrapolate: "clamp"}),
+                                   transform: [{scale: x.interpolate({inputRange: [0, 1], outputRange: [0.5, 1]})}]}}>
+              <IconButton name="x" label={strings.comboboxClear} appearance="ghost" size="sm"
+                          onPress={() => onValueChange?.(null)}
+                          testID={testID ? `${testID}-limpar` : undefined} />
+            </Animated.View>
           )}
           {chevron && (
             // No aparelho, quem fala é o campo (a setinha é só área de toque); no navegador ela é uma parada de Tab, e sem
