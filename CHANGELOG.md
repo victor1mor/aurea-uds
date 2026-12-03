@@ -524,6 +524,53 @@ como deveria funcionar"*.
 
 ---
 
+## [0.104.0] — 2026-12-03
+
+**O lote 138b: os dados com vida** (o 1.0-G, a onda 3, no grupo Dados). As peças de dados que já existiam ganham o movimento
+dos tokens de mola (ADR-0096), na web e no nativo; o nativo ganha a tabela listrada e a de fileiras, e o número com o cartão
+amarelo e as barras, que a web já tinha. Visto pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos dois
+temas, com e sem "menos movimento": *"aprovo todas as bancadas"* (03/12/2026). A 0.103.0 é do lote 139 (pedido #198).
+
+### Mudado
+
+- **Web, o movimento** (só se move a troca, e só depois de a pessoa mexer na página; parado, o HTML é o de antes; com menos
+  movimento, nada se move):
+  - `Table`: quando as linhas mudam de lugar (outra ordem, ou o `differencesOnly` que esconde e mostra), cada linha que fica
+    desliza do lugar de antes até o novo com a mola firme, e a que volta aparece suave. Até 200 linhas; com mais, pula.
+  - `DataGrid`: o mesmo ao ordenar pelo cabeçalho.
+  - `TreeView`: a pasta abre a altura com a mola suave e os filhos chegam um depois do outro (a cascata do menu, até o sexto);
+    a seta gira com a mola firme. Fechar continua na hora.
+  - `SortableList`: a linha pega cresce um pouco (1,02) com a mola firme, junto da sombra.
+  - `Chart`: as marcas do motor (barra, linha, área, pizza, radar, dispersão, funil, mapa de árvore) que não dizem o próprio
+    tempo nascem e mudam na duração e na curva da mola suave; a que diz o tempo fica com o dela.
+  - `KPI`: a variação nova entra do lado para onde o número andou (de baixo, se subiu; de cima, se desceu), saindo do borrão,
+    e a largura acompanha com a mola suave.
+  - `Timeline`: a novidade que chega no topo sobe do borrão, e as de baixo descem até o lugar novo; a que chega no fim só sobe.
+- **Nativo, o movimento** (com as molas do `t.spring`; com menos movimento, nada se move):
+  - `Chart`: ao nascer, as barras sobem da base e a linha se desenha da esquerda para a direita; ao trocar os dados, cada ponto
+    anda até o valor novo, com a mola suave.
+  - `KPI`: a variação entra do lado do número, como na web.
+  - `Timeline`: a novidade sobe aparecendo (sem o borrão, que o iPhone não desenha).
+
+### Acrescentado
+
+- **`Table variant="rows"` e `striped` no nativo** (os da web): `rows` tira o cartão de cada fileira e deixa 4 entre elas, e a
+  tocável escurece ao apertar (o texto a 6%); `striped` dá fundo a uma fileira sim, outra não (no cartão, o texto a 6% misturado
+  ao cartão; no `rows`, o texto a 6% com o canto de 16). É fundo, não linha.
+- **`KPI variant="brand"`, `bars` e `defaultBar` no nativo** (os da web): o cartão amarelo, com a sombra média, o nome e a
+  variação na tinta; e as barras, cada uma um botão de escolha (a última escolhida, se nada for dito), com a leitura da escolhida
+  em cima. Os tipos `AureaKPIBar` e `AureaTableVariant` saem do pacote.
+
+### Provas
+
+- `tests/unit/lote138b-dados.test.tsx` (a curva da mola, o tempo do gráfico, as regras) e
+  `tests/unit/native-lote138b-dados.test.tsx` (o gráfico, o número, a tabela e a linha do tempo do nativo, pelo dublê);
+  `tests/visual/lote138b-dados.spec.ts`, no banco novo `apps/keyboard-probe/dados.html` (o movimento medido quadro a quadro, e
+  com menos movimento). Com o pacote de antes, seis das sete provas do navegador reprovam.
+- O dublê do `react-native-svg` ganhou `Defs` e `ClipPath`.
+
+---
+
 ## [0.102.0] — 2026-12-03
 
 **O lote 138a: o conteúdo com vida** (o 1.0-G, a onda 3, no grupo Conteúdo). As peças de conteúdo que já existiam ganham o

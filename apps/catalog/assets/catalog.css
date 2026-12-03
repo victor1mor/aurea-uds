@@ -6630,7 +6630,10 @@ button.tag-main { cursor:pointer; }
    (`z-index`) — e o fundo dela é o do cartão, opaco, então o texto de baixo não aparece através. A sombra de erguer entra
    e sai em vez de aparecer de uma vez. Quem pede "reduzir movimento": a linha continua seguindo o ponteiro (é
    manipulação direta, não animação), e os vizinhos trocam de lugar sem deslizar. */
-:is(.sortable-item,.block-item) { transition:box-shadow var(--duration-base) var(--ease-standard); }
+:is(.sortable-item,.block-item) { transition:box-shadow var(--duration-base) var(--ease-standard),scale var(--spring-firm); }
+/* A LINHA PEGA SE ERGUE (o lote 138b): cresce um pouco, com a mola firme, junto com a sombra; solta, volta. O `scale` é uma
+   propriedade à parte do `translate` que o `useReorder` usa para seguir a mão, e os dois não se atrapalham. */
+.sortable-item[data-grabbed] { scale:1.02; }
 :is(.sortable-item,.block-item)[data-dragging] { position:relative; z-index:1; cursor:grabbing; }
 .sortable-label { min-width:0; }
 
@@ -7404,7 +7407,7 @@ button.tag-main { cursor:pointer; }
    Na escrita da direita para a esquerda a seta fechada aponta para a esquerda. Quem diz a direção é
    o React, pela direção do provedor (`.tree-twist-rtl`), e não `:dir(rtl)` — o empacotador do app
    reescreve `:dir()` como lista de idiomas e a regra deixa de pegar (medido no Vite, 03/10/2026). */
-.tree-twist { flex:none; color:var(--muted-foreground); transition:rotate var(--duration-fast); }
+.tree-twist { flex:none; color:var(--muted-foreground); transition:rotate var(--spring-firm); } /* a seta gira com a mola firme (o lote 138b) */
 .tree-twist-rtl { rotate:180deg; }
 .tree-item[aria-expanded="true"] > .tree-node > .tree-twist { rotate:90deg; }
 .tree-indent { flex:none; width:1rem; }

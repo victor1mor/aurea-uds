@@ -52,6 +52,7 @@ html:not([data-theme="light"]) .demo-panel[data-panel="preview"]{background:#090
 .r-fx7oqy{border-bottom-color:rgba(0,0,255,1.00);border-left-color:rgba(0,0,255,1.00);border-right-color:rgba(0,0,255,1.00);border-top-color:rgba(0,0,255,1.00);}
 .r-geu8s5{border-bottom-color:rgba(9,9,11,0.10);border-left-color:rgba(9,9,11,0.10);border-right-color:rgba(9,9,11,0.10);border-top-color:rgba(9,9,11,0.10);}
 .r-hv52eu{margin:12px;}
+.r-kdyh1x{border-bottom-left-radius:6px;border-bottom-right-radius:6px;border-top-left-radius:6px;border-top-right-radius:6px;}
 .r-krxsd3{display:-webkit-box;}
 .r-lzg46v{border-bottom-color:rgba(238,172,178,1.00);border-left-color:rgba(238,172,178,1.00);border-right-color:rgba(238,172,178,1.00);border-top-color:rgba(238,172,178,1.00);}
 .r-nsbfu8{padding:16px;}
@@ -105,6 +106,7 @@ html:not([data-theme="light"]) .demo-panel[data-panel="preview"]{background:#090
 .r-10zyl1o{background-color:rgba(94,33,31,1.00);}
 .r-114ovsg{border-right-color:rgba(0,0,0,0.00);}
 .r-11yh6sk{overflow-x:hidden;}
+.r-125o295{border-top-right-radius:999px;}
 .r-12pdimh{right:-42px;}
 .r-12vffkv>* {pointer-events:auto;}
 .r-12vffkv{pointer-events:none!important;}
@@ -161,6 +163,7 @@ html:not([data-theme="light"]) .demo-panel[data-panel="preview"]{background:#090
 .r-1czi9ec{background-color:rgba(17,25,33,1.00);}
 .r-1d2f490{left:0px;}
 .r-1d5kdc7{flex-direction:column-reverse;}
+.r-1d7aubd{border-top-left-radius:999px;}
 .r-1ddzs1m{color:rgba(146,97,0,1.00);}
 .r-1ecs17t{background-color:rgba(6,182,212,0.12);}
 .r-1ejn4w2{background-color:rgba(9,9,11,1.00);}
@@ -258,6 +261,7 @@ html:not([data-theme="light"]) .demo-panel[data-panel="preview"]{background:#090
 .r-1w63uya{row-gap:50px;}
 .r-1w6e6rj{flex-wrap:wrap;}
 .r-1wbh5a2{flex-shrink:1;}
+.r-1wh2hl7{border-bottom-left-radius:6px;}
 .r-1wshzoy{box-shadow:0px 16px 42px 0px rgba(0,0,0,0.28);}
 .r-1wtj0ep{justify-content:space-between;}
 .r-1wu2z5c{color:rgba(76,114,0,1.00);}
@@ -271,6 +275,7 @@ html:not([data-theme="light"]) .demo-panel[data-panel="preview"]{background:#090
 .r-1xnzce8{-moz-user-select:text;-webkit-user-select:text;user-select:text;}
 .r-1y08a0c{border-top-right-radius:32px;}
 .r-1ydn0a0{color:rgba(79,70,229,1.00);}
+.r-1ygmrgt{padding-top:24px;}
 .r-1yhla7g{background-color:rgba(255,119,22,0.12);}
 .r-1yl2z32{color:rgba(78,69,228,1.00);}
 .r-1yvhtrz{width:32px;}
@@ -287,6 +292,7 @@ html:not([data-theme="light"]) .demo-panel[data-panel="preview"]{background:#090
 .r-43mai9{background-color:rgba(240,177,0,1.00);}
 .r-47nzh2{width:92%;}
 .r-4gszlv{background-size:cover;}
+.r-4imq80{background-color:rgba(9,9,11,0.06);}
 .r-4qi52x{max-height:60%;}
 .r-4ukpa0{min-width:96px;}
 .r-5kkj8d{border-top-width:1px;}
@@ -318,6 +324,7 @@ html:not([data-theme="light"]) .demo-panel[data-panel="preview"]{background:#090
 .r-9daxd3{animation-duration:250ms;}
 .r-9hts1o{transform:scale(0.97);}
 .r-9iso6{vertical-align:middle;}
+.r-9o7li6{max-width:32px;}
 .r-9rrtl8{top:32px;}
 .r-9vuqk8{color:rgba(250,160,107,1.00);}
 .r-9zvdko{height:220px;}
@@ -352,6 +359,7 @@ html:not([data-theme="light"]) .demo-panel[data-panel="preview"]{background:#090
 .r-dvzd6p{right:-1px;}
 .r-e0msnd{color:rgba(4,115,161,1.00);}
 .r-e1k2in{right:16px;}
+.r-e65k4z{border-bottom-right-radius:6px;}
 .r-ehq7j7{background-size:contain;}
 .r-epq5cr{height:2px;}
 .r-eqmlhr{color:rgba(14,112,14,1.00);}
@@ -405,6 +413,7 @@ html:not([data-theme="light"]) .demo-panel[data-panel="preview"]{background:#090
 .r-mhe3cw{z-index:10;}
 .r-n70l2h{color:rgba(154,166,255,1.00);}
 .r-ndvcnb{border-bottom-width:0px;}
+.r-obd0qt{align-items:flex-end;}
 .r-oho54g{background-color:rgba(5,5,6,1.00);}
 .r-ojeud7{background-color:rgba(247,101,0,1.00);}
 .r-ojf8lh{gap:6px;}
@@ -441,6 +450,7 @@ html:not([data-theme="light"]) .demo-panel[data-panel="preview"]{background:#090
 .r-u8s1d{position:absolute;}
 .r-u92y06{background-color:rgba(255,165,0,1.00);}
 .r-uaa2di{gap:10px;}
+.r-uarixn{background-color:rgba(250,250,250,0.06);}
 .r-uq1ixs{background-color:rgba(124,58,237,0.12);}
 .r-usgzl9{width:44px;}
 .r-v0nhu7{background-color:rgba(198,198,198,1.00);}

@@ -3,11 +3,11 @@
   "_regra": "Quando isto e a ficha do registry discordam, isto ganha: veio do compilador. O check 26 do validate.py reprova a divergência.",
   "schemaVersion": "1.0",
   "totals": {
-    "modulos": 43,
-    "componentes": 151,
-    "hooks": 20,
+    "modulos": 44,
+    "componentes": 153,
+    "hooks": 21,
     "aliasesLiterais": 128,
-    "propsDistintas": 436
+    "propsDistintas": 439
   },
   "aliases": {
     "ButtonVariant": {
@@ -12263,6 +12263,74 @@
         }
       ],
       "hooks": [],
+      "clientDirective": false
+    },
+    "vida-dados-client": {
+      "components": [
+        {
+          "name": "TendenciaQueEntra",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "chave",
+              "optional": false,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "direcao",
+              "optional": true,
+              "type": "\"up\" | \"down\" | \"flat\"",
+              "values": [
+                "up",
+                "down",
+                "flat"
+              ]
+            },
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "children",
+              "optional": false,
+              "type": "ReactNode",
+              "values": null
+            }
+          ]
+        },
+        {
+          "name": "TrilhaQueRecebe",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "className",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "estilo",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "children",
+              "optional": false,
+              "type": "ReactNode",
+              "values": null
+            }
+          ]
+        }
+      ],
+      "hooks": [
+        "useLinhasQueDeslizam"
+      ],
       "clientDirective": false
     }
   }
