@@ -10,6 +10,14 @@ The working shimmer returns on Text with readable muted letters, Radio and Switc
 
 [Read full release notes →](https://aureauds.dev/release-v0-105-0.md)
 
+## v0.102.0
+
+December 3, 2026
+
+Content pieces move with the spring tokens, the Carousel stops with the current photo in the middle and blurs its edges, every card gets the small surface shadow, and native gains Card lift.
+
+[Read full release notes →](https://aureauds.dev/release-v0-102-0.md)
+
 ## v0.101.0
 
 December 3, 2026

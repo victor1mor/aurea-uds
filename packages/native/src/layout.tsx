@@ -11,7 +11,8 @@
 // do `Stack` na web escreve o porquê — *"um primitivo de layout que aceita qualquer espaçamento é
 // como um sistema deixa de ter espaçamento"*. Reabrir isso no nativo criaria dois sistemas.
 import * as React from "react";
-import {Pressable, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle} from "react-native";
+import {Animated, Pressable, StyleSheet, View, type StyleProp, type ViewProps, type ViewStyle} from "react-native";
+import {driverNativo, useReduceMotion} from "./movimento.js";
 // `ref` chega por PROPS, sem `forwardRef` — e' o padrao do React 19, e e' o que o
 // `@aurea-uds/react` ja' faz (o `Stack` da web e' `HTMLAttributes & RefAttributes`, sem
 // envelope). O `ViewProps`/`TextProps` do RN 0.87 ja' declaram `ref`, entao ele viaja no
@@ -43,24 +44,27 @@ const folha = criarFolha((t: AureaTokens) => ({
   // que o par `shadowRadius`/`elevation` perdia. Provado em aparelho no smoke do Lote 0.
   // A pele mora em `estilos.ts` desde 06/10/2026: o cartão de escolha (CHK-01) usa a mesma.
   cardBase: peleDoCartao(t),
-  card_base: {},
+  // A SOMBRA FINA (o lote 138a, 03/12/2026 — o Victor, na bancada: "Sim, sombra em todos"): o cartão ganha a `shadowSm`,
+  // a mesma do campo e a da referência, como a web. Ficam sem ela o `inset` (o painel DENTRO do cartão), o `outline` (o
+  // cartão da cor de onde está) e o amarelo da marca; o `raised` continua com a grande.
+  card_base: {boxShadow: [...t.shadowLayers.shadowSm]},
   card_raised: {boxShadow: [t.shadow.shadowLg]},
-  card_interactive: {borderColor: "transparent"},
+  card_interactive: {borderColor: "transparent", boxShadow: [...t.shadowLayers.shadowSm]},
   // `inset` recessa em vez de flutuar — é o painel DENTRO de um card, e a ficha da web diz isso.
   card_inset: {backgroundColor: t.color.surfaceInset, borderColor: "transparent"},
   // 0.32.0: `outline` é o cartão da cor de onde ele está, só com a linha em volta — o mesmo nome da
   // web. Sem fundo; a borda, o raio e o recheio continuam os do `cardBase`.
   // Sem linha (ADR-0072): a ÚNICA linha que fica — clara, o texto a 10% (a "B" da caixa da vitrine, o Victor, 16/10).
   card_outline: {backgroundColor: "transparent", borderColor: comOpacidade(t.color.foreground, 0.1)},
-  card_selected: peleDoCartaoEscolhido(t),
-  card_danger: {borderColor: "transparent", backgroundColor: t.color.dangerBg},
+  card_selected: {...peleDoCartaoEscolhido(t), boxShadow: [...t.shadowLayers.shadowSm]},
+  card_danger: {borderColor: "transparent", backgroundColor: t.color.dangerBg, boxShadow: [...t.shadowLayers.shadowSm]},
   // O amarelo é o DE PREENCHER — `primary`, o mesmo do botão sólido. A borda some: uma superfície
   // cheia não precisa de contorno, e um contorno sobre o amarelo mede 2,43 no claro (invisível).
   card_brand: {backgroundColor: t.color.primary, borderColor: "transparent"},
   // MT-01 (ADR-0063): o `contrast` é pintado DENTRO do tema escuro (`TemaDentro`), então o fundo do
   // `cardBase` já é o cartão do escuro. No claro, sem linha em volta (13,3:1 contra a tela); no
   // escuro, o amarelo, com a borda de sempre.
-  card_contrast: {borderColor: "transparent"},
+  card_contrast: {borderColor: "transparent", boxShadow: [...t.shadowLayers.shadowSm]},
   contrasteNoEscuro: {borderColor: "transparent"},
   // MT-02 (ADR-0063): o traço no topo. Uma borda mais grossa só em cima, com o canto 22, desenha
   // errado no Android (react-native#51926, fechada sem conserto em 24/03/2026: a borda sai do
@@ -367,6 +371,11 @@ interface CardTocavel extends CardBase {
   /** O nome do cartão para o leitor de tela. Obrigatório com `onPress`: é o que ele anuncia. */
   accessibilityLabel: string;
   disabled?: boolean;
+  /**
+   * O cartão que SOBE ao tocar (o lote 138a, o par do `lift` da web, que sobe ao passar o mouse): com o dedo em cima,
+   * ele sobe 4 com a mola firme e ganha a sombra média, no lugar de encolher. Com menos movimento, só a sombra.
+   */
+  lift?: boolean;
 }
 
 export type CardProps = CardDaMarca | CardComum | CardTocavel;
@@ -413,6 +422,11 @@ export function Card(props: CardProps) {
   return <NaSuperficie.Provider value><CorpoDoCartao {...props}/></NaSuperficie.Provider>;
 }
 
+// O pressionável ANIMADO do cartão que levanta, criado no primeiro desenho (como o do `PressableFeedback`): importar o
+// pacote não pode depender de uma função de animação existir.
+const criarPressionavel = () => Animated.createAnimatedComponent(Pressable);
+let pressionavelAnimado: ReturnType<typeof criarPressionavel> | null = null;
+
 /** A cor CHEIA de cada tom do traço — a mesma nos dois temas (ADR-0063, exceção à ADR-0061). */
 const COR_DO_TRACO = {
   brand: "primary", success: "success", info: "info", warning: "warning", danger: "destructive",
@@ -433,9 +447,21 @@ function CorpoDoCartao({variant, accent, style, ...rest}: CardProps) {
   const t = useAureaTokens();
   const {theme: temaDoApp} = useAureaTheme();
   const s = folha(t);
-  const {action, children, onPress, disabled, ...resto} = rest as {
-    action?: React.ReactNode; children?: React.ReactNode; onPress?: () => void; disabled?: boolean;
+  const {action, children, onPress, disabled, lift, ...resto} = rest as {
+    action?: React.ReactNode; children?: React.ReactNode; onPress?: () => void; disabled?: boolean; lift?: boolean;
   };
+  // O LEVANTAR (o lote 138a): a subida anda pelo motor do aparelho (`transform`); a sombra entra junto, sem animar.
+  const levanta = !!lift && onPress != null && !disabled;
+  const reduzir = useReduceMotion();
+  const [levantado, setLevantado] = React.useState(false);
+  const sobe = React.useRef(new Animated.Value(0)).current;
+  React.useEffect(() => {
+    if (!levanta) return;
+    if (reduzir !== false) { sobe.setValue(0); return; }
+    const a = Animated.spring(sobe, {toValue: levantado ? 1 : 0, ...t.spring.springFirm, useNativeDriver: driverNativo()});
+    a.start();
+    return () => a.stop();
+  }, [levantado, levanta, reduzir]);
   // O contorno do `contrast` olha o tema do APP: dentro do cartão os tokens já são os do escuro.
   const contorno = variant === "contrast" && temaDoApp === "dark" ? s.contrasteNoEscuro : null;
   // O ALTO CONTRASTE do app (0-D, ADR-0090, a forma "C"): o contorno de 3:1 no cartão, como a web (`[data-contrast="high"] .card`).
@@ -446,6 +472,29 @@ function CorpoDoCartao({variant, accent, style, ...rest}: CardProps) {
     </View>
   );
 
+  if (onPress != null && levanta) {
+    const pele = variant ?? "interactive";
+    const Raiz = (pressionavelAnimado ??= criarPressionavel());
+    return (
+      <Raiz
+        onPress={onPress}
+        onPressIn={() => setLevantado(true)}
+        onPressOut={() => setLevantado(false)}
+        accessibilityRole="button"
+        {...estadoAcessivel({disabled: false})}
+        style={[
+          s.cardBase, s[`card_${pele}`], contorno, altoContraste, traco != null && s.comTraco,
+          levantado && {boxShadow: [...t.shadowLayers.shadowMd]},
+          {transform: [{translateY: sobe.interpolate({inputRange: [0, 1], outputRange: [0, -t.size.space1]})}]},
+          style,
+        ]}
+        {...marcaDoCartao(pele === "outline", altoContraste != null)}
+        {...resto}>
+        {traco}
+        {children}
+      </Raiz>
+    );
+  }
   if (onPress != null) {
     const pele = variant ?? "interactive";
     return (

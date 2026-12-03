@@ -6,6 +6,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 import React from "react";
 import { cx, useAureaStrings } from "./internal.js";
 import { Icon } from "./system.js";
+import { useAlturaComMola, TextoQueTroca } from "./vida-client.js";
 // copyable: o gatilho é marcado com data-aurea-copy e o COMPORTAMENTO mora no aurea.js do
 // core (uma implementação para React e para HTML puro). O onClick daqui atende quem só
 // carrega o pacote React; ele para a propagação pro core não copiar duas vezes.
@@ -85,6 +86,10 @@ export function CodeBlock({ children, language = "text", copyable, preview, prev
     const id = React.useId();
     const [copiado, setCopiado] = React.useState(false);
     const [aberto, setAberto] = React.useState(false);
+    // ABRIR E RECOLHER COM MOLA (o lote 138a, o 1.0-G): a altura do código vai da recolhida à inteira (e de volta) com a mola
+    // suave, e o texto do botão troca (só as letras que mudam sobem). Com menos movimento, de uma vez.
+    const codigo = React.useRef(null);
+    useAlturaComMola(codigo, aberto);
     if (tabs && tabs.length > 0)
         return _jsx(CodigoEmAbas, { tabs: tabs, language: language, copyable: copyable, highlight: highlight, wrap: wrap, className: className });
     if (preview !== undefined && previewLayout === "stacked")
@@ -108,13 +113,13 @@ export function CodeBlock({ children, language = "text", copyable, preview, prev
     // Os algarismos da última linha: a coluna do número tem a largura deles (99 → 2, 100 → 3).
     const estilo = lineNumbers && linhas || dobra ? { ...(lineNumbers && linhas ? { "--code-line-digits": String(linhas.length).length } : {}), ...(dobra ? { "--code-max-lines": maxLines } : {}) } : undefined;
     const estado = (n) => added.has(n) ? "added" : removed.has(n) ? "removed" : destacadas.has(n) ? "highlighted" : undefined;
-    const pre = _jsx("pre", { id: dobra ? `${id}-code` : undefined, className: cx("code-block", lineNumbers && "code-block-numbered", colorido && "code-block-highlighted", marcadas && "code-block-marked", temDiff && "code-block-diff", wrap === true && "code-block-wrapped", wrap === false && filename != null && "code-block-nowrap", dobra && (aberto ? "code-block-expanded" : "code-block-collapsed"), !copyable && filename == null && !dobra && className), style: estilo, "data-language": language, tabIndex: 0, children: _jsx("code", { children: linhas
+    const pre = _jsx("pre", { ref: dobra ? codigo : undefined, id: dobra ? `${id}-code` : undefined, className: cx("code-block", lineNumbers && "code-block-numbered", colorido && "code-block-highlighted", marcadas && "code-block-marked", temDiff && "code-block-diff", wrap === true && "code-block-wrapped", wrap === false && filename != null && "code-block-nowrap", dobra && (aberto ? "code-block-expanded" : "code-block-collapsed"), !copyable && filename == null && !dobra && className), style: estilo, "data-language": language, tabIndex: 0, children: _jsx("code", { children: linhas
                 ? _jsxs(_Fragment, { children: [linhas.map((l, i) => {
                             const st = estado(i + 1);
                             return _jsxs(React.Fragment, { children: [_jsx("span", { className: "code-line", "data-line": st, "data-label": st === "added" ? s.codeBlockLineAdded : st === "removed" ? s.codeBlockLineRemoved : undefined, children: l.map((p, j) => p.className ? _jsx("span", { className: p.className, children: p.text }, j) : p.text) }), i < linhas.length - 1 ? "\n" : null] }, i);
                         }), children.endsWith("\n") ? "\n" : null] })
                 : children }) });
-    const botaoDobra = dobra ? _jsx("button", { type: "button", className: "btn btn-tertiary btn-sm code-block-toggle", "aria-expanded": aberto, "aria-controls": `${id}-code`, onClick: () => setAberto(!aberto), children: aberto ? s.codeBlockCollapse : s.codeBlockExpand }) : null;
+    const botaoDobra = dobra ? _jsx("button", { type: "button", className: "btn btn-tertiary btn-sm code-block-toggle", "aria-expanded": aberto, "aria-controls": `${id}-code`, onClick: () => setAberto(!aberto), children: _jsx(TextoQueTroca, { children: aberto ? s.codeBlockCollapse : s.codeBlockExpand }) }) : null;
     if (!copyable && filename == null)
         return dobra ? _jsxs("div", { className: cx("code-block-fold", className), children: [pre, botaoDobra] }) : pre;
     if (!copyable)

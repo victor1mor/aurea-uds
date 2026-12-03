@@ -34,6 +34,14 @@ With selectionMode="multiple" every tile is a toggle: click to add or remove it,
 />
 ```
 
+### Tile width
+
+minTileWidth sets how narrow a tile can get before the grid drops a column — a number is pixels, text is any CSS length. 8rem (128) by default, the same as native.
+
+```tsx
+<Gallery label="Product photos" items={photos} ratio="16/9" minTileWidth={200} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -50,4 +58,5 @@ With selectionMode="multiple" every tile is a toggle: click to add or remove it,
 | `zoom` | `boolean` | false | Clicking also enlarges the picture in the Dialog this library already has — focus trap, Escape and backdrop included. No second floating surface is born for this. |
 | `ratio` | `string` | 1/1 | Aspect ratio of every tile, passed straight to Image. Square by default because a grid of mixed ratios is a ragged grid. |
 | `label` | `string` | Gallery | Accessible name of the list. Name it for what it holds — two unnamed galleries on a page announce the same thing twice. |
+| `minTileWidth` | `number \| string` | 8rem | Minimum width of a tile: the grid fits as many columns as it can. A number is pixels; text is any CSS length ("10rem"). 8rem (128) by default — the same name and default as native, where it is in dp. It sets --gallery-min on the grid, so the variable below still works. |
 | `--gallery-min` | `CSS custom property` | 8rem | Minimum tile width. The grid fills with as many columns as fit, so the container decides the count, not a prop. Same escape valve as --carousel-slide. |

@@ -32,7 +32,11 @@ test("rtl: o selo do pacote continua @aurea-uds/react", async ({page}) => {
   await page.evaluate(() => { document.documentElement.dir = "rtl"; });
   const selo = page.locator(".g1-selo-mono", {hasText: "@aurea-uds/react"}).first();
   const m = await selo.evaluate((e) => {
-    const no = [...e.childNodes].find((n) => n.nodeType === 3 && n.textContent!.includes("@")) as Text ?? e.firstChild as Text;
+    // o texto pode morar num filho (desde a 0.102.0 o nome do selo fica no `badge-label`, para trocar com mola): o nó de
+    // texto com o "@" se procura em toda a árvore do selo
+    const tw = document.createTreeWalker(e, NodeFilter.SHOW_TEXT); let no: Text | null = null;
+    while (tw.nextNode()) if (tw.currentNode.textContent!.includes("@")) { no = tw.currentNode as Text; break; }
+    if (!no) throw new Error("o selo não tem o texto do pacote");
     const t = no.textContent!; const pos = (i: number) => { const r = document.createRange(); r.setStart(no, i); r.setEnd(no, i + 1); return r.getBoundingClientRect().left; };
     return {arroba: pos(t.indexOf("@")), r: pos(t.indexOf("react"))};
   });

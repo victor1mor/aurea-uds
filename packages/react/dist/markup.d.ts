@@ -23,7 +23,7 @@ type CardBase = HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement> &
     disabled?: boolean;
 };
 export type CardProps = CardBase & ({
-    variant?: "base" | "raised" | "inset" | "outline" | "selected" | "danger" | "contrast";
+    variant?: "base" | "raised" | "inset" | "outline" | "selected" | "danger" | "contrast" | "brand";
     render?: ReactElement;
 } | {
     variant: "interactive";

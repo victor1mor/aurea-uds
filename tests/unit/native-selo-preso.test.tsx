@@ -22,7 +22,12 @@ const Envolve = ({children}: {children: React.ReactNode}) =>
   <AureaProvider theme="light">{children}</AureaProvider>;
 type Estilo = Record<string, unknown>;
 const plano = (e: unknown) => (StyleSheet.flatten(e as never) ?? {}) as Estilo;
-const selo = () => __instancias("View").map((p) => plano(p.style)).filter((e) => e.position === "absolute").at(-1)!;
+// Desde o lote 138a o selo preso é uma caixa ANIMADA (entra e sai do canto crescendo): ele mora no "Animated.View", e o
+// deslocamento ganhou um `scale` no fim (1 em repouso). Este teste pergunta pelo deslocamento: o `scale` sai da conta.
+const selo = () => {
+  const e = __instancias("Animated.View").map((p) => plano(p.style)).filter((x) => x.position === "absolute").at(-1)!;
+  return {...e, transform: (e.transform as object[] | undefined)?.filter((x) => !("scale" in x))};
+};
 
 describe("R-24 · a folga da área de toque do IconButton", () => {
   // 0.32.0: o `IconButton` adotou a escala de toque da referência (40 · 48 · 56). O md tinha 36 e

@@ -5176,7 +5176,10 @@ img,svg { display:block; }
 .status-offline { color:var(--subtle-foreground); }
 .status-offline .status-dot { background:color-mix(in srgb,currentColor 40%,transparent); box-shadow:0 0 0 3px color-mix(in srgb,currentColor 14%,transparent); }
 
-.card { min-width:0; padding:var(--card-pad); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:var(--card-foreground); box-shadow:none; }@supports (corner-shape: superellipse(2)){.card{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
+/* A SOMBRA FINA (o lote 138a, 03/12/2026 — o Victor, na bancada: "Sim, sombra em todos"): o cartão ganha a `--shadow-sm`, a
+   mesma do campo e a da referência, nos dois temas e em toda marca. Ficam sem ela o `inset` (o painel DENTRO do cartão), o
+   `outline` (o cartão da cor de onde está) e o amarelo da marca (`fill="brand"`); o nativo faz o mesmo. */
+.card { min-width:0; padding:var(--card-pad); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:var(--card-foreground); box-shadow:var(--shadow-sm); }@supports (corner-shape: superellipse(2)){.card{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
 /* padding="none" (C-05): sem respiro, e a mídia recortada no raio 22 do próprio cartão. */
 .card-flush { padding:0; overflow:hidden; }
 /* Card.Media e orientation (A-14). Vertical: a mídia primeira sangra até a borda de cima e dos
@@ -5197,12 +5200,13 @@ img,svg { display:block; }
 .card-horizontal { display:grid; grid-template-columns:var(--space-24) minmax(0,1fr); align-items:start; column-gap:var(--space-4); }
 .card-horizontal > .card-media { grid-row:1 / span 99; border-radius:calc(var(--radius-card) - var(--card-pad)); }@supports (corner-shape: superellipse(2)){.card-horizontal > .card-media{corner-shape:superellipse(1.65);border-radius:calc(calc(var(--radius-card) - var(--card-pad)) * 1.5)}}
 .card-horizontal > :not(.card-media) { grid-column:2; min-width:0; }
-.card-raised { box-shadow:none; } .card-inset { background:var(--secondary); }
+.card-raised { box-shadow:var(--shadow-sm); }
+.card-inset { background:var(--secondary); box-shadow:none; }
 /* `outline` (0.32.0): o cartão da cor de onde ele está, só com a linha em volta — a caixa grande do
    Início da documentação da referência (o Victor, 13/10/2026: "na mesma cor do site, só tem uma linha
    ao redor"). O nome é o da referência para "sem fundo, com contorno" (o botão dela); o `transparent`
    do cartão dela tira também a linha, e esta guarda. A borda, o raio e o recheio são os do `.card`. */
-.card-outline { background:transparent; }
+.card-outline { background:transparent; box-shadow:none; }
 /* A variante interativa é o ALVO, e desde o G-A11Y-11 ela exige `render` — o elemento vem de
    quem consome, e é `<button>` ou `<a href>` conforme a promessa seja ação ou navegação.
    As quatro normalizações abaixo existem por causa disso: um <button> traz fonte própria,
@@ -5229,7 +5233,7 @@ img,svg { display:block; }
 /* O lote 130 (01/12/2026 — a paridade com o nativo, a regra do Victor de 24/11/2026): o cartão clicável indisponível (`disabled`) — apagado,
    o cursor de proibido e nada muda com o mouse em cima, como o item indisponível da `NavList`. */
 .card-interactive.card-disabled { opacity:var(--opacity-disabled); cursor:not-allowed; }
-@media (hover:hover) { .card-interactive.card-disabled:hover { transform:none; background:var(--card); box-shadow:none; } }
+@media (hover:hover) { .card-interactive.card-disabled:hover { transform:none; background:var(--card); box-shadow:var(--shadow-sm); } }
 .card-selected { border-color:transparent; background:color-mix(in oklab,var(--primary) 12%,var(--card)); }
 .card-danger { border-color:transparent; background:var(--danger-bg); }
 /* MT-01 (10/10/2026, ADR-0063): o cartão `contrast` traz `data-theme="dark"` no próprio elemento —
@@ -5245,7 +5249,8 @@ img,svg { display:block; }
    borda grossa do topo afinando na curva do canto, até a de 1 dos lados. `.card.card-accent` tem a
    força de duas classes e vem depois: o escolhido, o de perigo e o contorno do `contrast` mudam os
    outros lados, e o topo continua o traço. */
-.card.card-accent { border-block-start-width:0; padding-block-start:calc(var(--card-pad) + var(--accent-width)); box-shadow:inset 0 var(--accent-width) 0 0 var(--card-accent); }
+.card.card-accent { border-block-start-width:0; padding-block-start:calc(var(--card-pad) + var(--accent-width)); box-shadow:inset 0 var(--accent-width) 0 0 var(--card-accent),var(--shadow-sm); }
+.card.card-accent:is(.card-inset,.card-outline) { box-shadow:inset 0 var(--accent-width) 0 0 var(--card-accent); }
 .card-accent-brand { --card-accent:var(--primary); } .card-accent-success { --card-accent:var(--success); }
 .card-accent-info { --card-accent:var(--info); } .card-accent-warning { --card-accent:var(--warning); }
 .card-accent-danger { --card-accent:var(--destructive); }
@@ -5255,7 +5260,7 @@ img,svg { display:block; }
    passar o mouse. NA EMBER, o cartão comum (o Victor, 02/11/2026: "Ember no cartão comum" — no claro, o branco no laranja
    media 3,08:1). Quem cobra: `tests/unit/site-b-pecas-0-54.test.tsx`. */
 .card.card-fill-brand:where(:not([data-brand="ember"],[data-brand="ember"] *)) { --card:var(--primary); --surface-2:var(--primary-hover); --card-foreground:var(--primary-foreground);
-  --foreground:var(--primary-foreground); --muted-foreground:var(--primary-foreground); background:var(--primary); color:var(--primary-foreground); }
+  --foreground:var(--primary-foreground); --muted-foreground:var(--primary-foreground); background:var(--primary); color:var(--primary-foreground); box-shadow:none; }
 .card.card-fill-brand.card-accent:where(:not([data-brand="ember"],[data-brand="ember"] *)) { box-shadow:none; }
 /* 0.32.0: a descrição 14/20 colada no título. O `.card-header` e o `.card-title` desta linha (o cabeçalho em LINHA, com
    16 de vão e 16 embaixo, da primeira versão pública) saíram em 15/10/2026: nenhuma peça os usava, e vindo DEPOIS das
@@ -6681,7 +6686,11 @@ button.tag-main { cursor:pointer; }
 /* Sem regra de foco própria: a global do topo deste arquivo já dá o anel, e ela usa
    `--focus-strong` — que é `--primary` no escuro e o grafite no claro (ADR-0083). A versão
    anterior desta linha fixava `--primary` nos dois e teria trocado a cor do foco num deles. */
-.carousel-slide { flex:0 0 var(--carousel-slide,100%); min-width:0; scroll-snap-align:start; }
+.carousel-slide { flex:0 0 var(--carousel-slide,100%); min-width:0; scroll-snap-align:center; }
+/* O slide atual fica NO MEIO (o lote 138a, pedido do Victor): o primeiro e o último ganham, do lado de fora, a metade do que
+   sobra da trilha, para também poderem parar no meio. Com o slide de largura inteira (o padrão), a sobra é zero. */
+.carousel-slide:first-child { margin-inline-start:calc((100% - var(--carousel-slide,100%)) / 2); }
+.carousel-slide:last-child { margin-inline-end:calc((100% - var(--carousel-slide,100%)) / 2); }
 .carousel-controls { display:flex; align-items:center; justify-content:center; gap:var(--space-2); }
 .carousel-dots { display:flex; align-items:center; gap:var(--space-1); }
 /* AS SETAS NOS LADOS DA FOTO (o lote 117, 27/11/2026 — o Victor: "aprovo todos", a forma da direita da bancada; 2 de 3
@@ -6701,6 +6710,67 @@ button.tag-main { cursor:pointer; }
 .carousel-dot { width:var(--space-6); height:var(--space-6); display:grid; place-items:center; padding:0; border:0; background:transparent; cursor:pointer; }
 .carousel-dot::before { content:""; width:var(--space-2); height:var(--space-2); border-radius:var(--radius-full); background:var(--border); }@supports (corner-shape: superellipse(2)){.carousel-dot::before{corner-shape:round}}
 .carousel-dot[aria-current="true"]::before { background:var(--primary); }
+/* ── O LOTE 138a: O CONTEÚDO COM VIDA (o 1.0-G, a onda 3; ADR-0096) ────────────────────────────────────────────────────
+   Tempo e curva só de token; com menos movimento a regra global corta as transições e as animações, e as que andam pela
+   rolagem (o carrossel) têm a regra delas aqui. Em repouso nada muda de lugar nem de tamanho. */
+/* O texto do selo mora numa caixa sem caixa: o selo se desenha igual ao de antes, e a parte com vida acha o selo por ela. */
+.badge-label { display:contents; }
+/* O cartão clicável levanta com a mola firme (passa 1,5% e assenta), e a foto de dentro se aproxima com a suave. */
+.card-interactive { transition:transform var(--spring-firm),border-color var(--duration-fast),background var(--duration-fast); }
+.card-interactive.card-lift { transition:transform var(--spring-firm),box-shadow var(--duration-base),background var(--duration-fast); }
+.card-interactive .card-media > :is(img,video,.image) { transition:scale var(--spring-smooth); }
+@media (hover:hover) { .card-interactive:not(.card-disabled):hover .card-media > :is(img,video,.image) { scale:1.04; } }
+@media (prefers-reduced-motion:reduce) { @media (hover:hover) { .card-interactive:not(.card-disabled):hover .card-media > :is(img,video,.image) { scale:none; } } }
+/* O carrossel: o ponto da foto à vista estica em pílula com a mola suave; e, onde o navegador anda a animação pela rolagem,
+   a foto que entra e a que sai da vista encolhem um pouco — a que está inteira à vista fica como é. */
+.carousel-dot::before { transition:inline-size var(--spring-smooth),background var(--duration-fast); }
+.carousel-dot[aria-current="true"]::before { inline-size:var(--space-5); border-radius:var(--radius-control); }@supports (corner-shape: superellipse(2)){.carousel-dot[aria-current="true"]::before{corner-shape:round}}
+@supports (animation-timeline:view()) {
+  .carousel-slide { animation:aurea-carrossel-vizinho linear both; animation-timeline:view(inline); animation-range:entry 0% exit 100%; }
+}
+/* Só encolhe, sem apagar (o Victor, 03/12/2026, "sim"): apagada, a legenda da foto do lado perdia o contraste (o axe da CI). */
+@keyframes aurea-carrossel-vizinho { entry 0% { scale:.92; } entry 100% { scale:1; } exit 0% { scale:1; } exit 100% { scale:.92; } }
+@media (prefers-reduced-motion:reduce) { .carousel-slide { animation:none; } }
+/* AS PONTAS DO CARROSSEL EMBAÇAM (pedido do Victor na bancada do 138a, 03/12/2026: *"não seja esse um corte seco, mas as
+   ponta tenha um efeito de embaçado"*): onde ainda há foto escondida, a borda da trilha esmaece e uma faixa por cima embaça,
+   mais forte na ponta — só sobre o vizinho que espia, nunca sobre a foto do meio. Só do lado que esconde algo: no começo, a ponta de trás fica nítida; no fim, a da frente. Quem sabe
+   o lado é a própria rolagem (a linha do tempo `--aurea-carrossel`), sem JavaScript; o navegador que não a tem fica com o
+   corte de antes. As medidas são tokens: a faixa tem até `--space-10`, o desfoque `--space-1`. Não é movimento: segue o dedo. */
+@property --carousel-fade-start { syntax:"<number>"; inherits:true; initial-value:0; }
+@property --carousel-fade-end { syntax:"<number>"; inherits:true; initial-value:0; }
+@supports (animation-timeline:scroll()) {
+  .carousel { timeline-scope:--aurea-carrossel;
+    animation:aurea-carrossel-ponta-inicio linear both,aurea-carrossel-ponta-fim linear both;
+    animation-timeline:--aurea-carrossel,--aurea-carrossel; animation-range:0 var(--space-10),calc(100% - var(--space-10)) 100%; }
+  /* A faixa: no máximo `--space-10`, e nunca mais larga que o vizinho que espia — com o slide inteiro, zero (nada embaça). */
+  .carousel { --carousel-ponta:min(var(--space-10),calc((100% - var(--carousel-slide,100%)) / 2)); }
+  .carousel > .carousel-track { grid-row:1; grid-column:1; scroll-timeline:--aurea-carrossel inline;
+    -webkit-mask-image:linear-gradient(to var(--carousel-fim,right),rgb(0 0 0 / calc(1 - var(--carousel-fade-start) * 1)) calc(var(--carousel-ponta) * 0),rgb(0 0 0 / calc(1 - var(--carousel-fade-start) * 0.96)) calc(var(--carousel-ponta) * 0.15),rgb(0 0 0 / calc(1 - var(--carousel-fade-start) * 0.85)) calc(var(--carousel-ponta) * 0.3),rgb(0 0 0 / calc(1 - var(--carousel-fade-start) * 0.67)) calc(var(--carousel-ponta) * 0.45),rgb(0 0 0 / calc(1 - var(--carousel-fade-start) * 0.45)) calc(var(--carousel-ponta) * 0.6),rgb(0 0 0 / calc(1 - var(--carousel-fade-start) * 0.23)) calc(var(--carousel-ponta) * 0.75),rgb(0 0 0 / calc(1 - var(--carousel-fade-start) * 0.07)) calc(var(--carousel-ponta) * 0.9),#000 calc(var(--carousel-ponta) * 1),#000 calc(100% - var(--carousel-ponta) * 1),rgb(0 0 0 / calc(1 - var(--carousel-fade-end) * 0.07)) calc(100% - var(--carousel-ponta) * 0.9),rgb(0 0 0 / calc(1 - var(--carousel-fade-end) * 0.23)) calc(100% - var(--carousel-ponta) * 0.75),rgb(0 0 0 / calc(1 - var(--carousel-fade-end) * 0.45)) calc(100% - var(--carousel-ponta) * 0.6),rgb(0 0 0 / calc(1 - var(--carousel-fade-end) * 0.67)) calc(100% - var(--carousel-ponta) * 0.45),rgb(0 0 0 / calc(1 - var(--carousel-fade-end) * 0.85)) calc(100% - var(--carousel-ponta) * 0.3),rgb(0 0 0 / calc(1 - var(--carousel-fade-end) * 0.96)) calc(100% - var(--carousel-ponta) * 0.15),rgb(0 0 0 / calc(1 - var(--carousel-fade-end) * 1)) calc(100% - var(--carousel-ponta) * 0));
+    mask-image:linear-gradient(to var(--carousel-fim,right),rgb(0 0 0 / calc(1 - var(--carousel-fade-start) * 1)) calc(var(--carousel-ponta) * 0),rgb(0 0 0 / calc(1 - var(--carousel-fade-start) * 0.96)) calc(var(--carousel-ponta) * 0.15),rgb(0 0 0 / calc(1 - var(--carousel-fade-start) * 0.85)) calc(var(--carousel-ponta) * 0.3),rgb(0 0 0 / calc(1 - var(--carousel-fade-start) * 0.67)) calc(var(--carousel-ponta) * 0.45),rgb(0 0 0 / calc(1 - var(--carousel-fade-start) * 0.45)) calc(var(--carousel-ponta) * 0.6),rgb(0 0 0 / calc(1 - var(--carousel-fade-start) * 0.23)) calc(var(--carousel-ponta) * 0.75),rgb(0 0 0 / calc(1 - var(--carousel-fade-start) * 0.07)) calc(var(--carousel-ponta) * 0.9),#000 calc(var(--carousel-ponta) * 1),#000 calc(100% - var(--carousel-ponta) * 1),rgb(0 0 0 / calc(1 - var(--carousel-fade-end) * 0.07)) calc(100% - var(--carousel-ponta) * 0.9),rgb(0 0 0 / calc(1 - var(--carousel-fade-end) * 0.23)) calc(100% - var(--carousel-ponta) * 0.75),rgb(0 0 0 / calc(1 - var(--carousel-fade-end) * 0.45)) calc(100% - var(--carousel-ponta) * 0.6),rgb(0 0 0 / calc(1 - var(--carousel-fade-end) * 0.67)) calc(100% - var(--carousel-ponta) * 0.45),rgb(0 0 0 / calc(1 - var(--carousel-fade-end) * 0.85)) calc(100% - var(--carousel-ponta) * 0.3),rgb(0 0 0 / calc(1 - var(--carousel-fade-end) * 0.96)) calc(100% - var(--carousel-ponta) * 0.15),rgb(0 0 0 / calc(1 - var(--carousel-fade-end) * 1)) calc(100% - var(--carousel-ponta) * 0)); }
+  .carousel > .carousel-controls { grid-row:2; }
+  .carousel::before,.carousel::after { content:""; grid-row:1; grid-column:1; z-index:1; pointer-events:none; inline-size:var(--carousel-ponta);
+    -webkit-backdrop-filter:blur(var(--space-1)); backdrop-filter:blur(var(--space-1)); }
+  .carousel::before { justify-self:start; opacity:var(--carousel-fade-start);
+    -webkit-mask-image:linear-gradient(to var(--carousel-fim,right),#000,transparent 70%); mask-image:linear-gradient(to var(--carousel-fim,right),#000,transparent 70%); }
+  .carousel::after { justify-self:end; opacity:var(--carousel-fade-end);
+    -webkit-mask-image:linear-gradient(to var(--carousel-inicio,left),#000,transparent 70%); mask-image:linear-gradient(to var(--carousel-inicio,left),#000,transparent 70%); }
+  :where([dir="rtl"]) .carousel { --carousel-fim:left; --carousel-inicio:right; }
+}
+/* No alto contraste, as pontas não embaçam: a máscara cortava o foco da trilha (o anel fica fora da caixa dela), e o
+   esmaecido não diz nada nas cores do sistema — como o código recolhido, logo acima. */
+@media (forced-colors:active) { .carousel > .carousel-track { -webkit-mask-image:none; mask-image:none; }
+  .carousel::before,.carousel::after { content:none; } }
+@keyframes aurea-carrossel-ponta-inicio { from { --carousel-fade-start:0; } to { --carousel-fade-start:1; } }
+@keyframes aurea-carrossel-ponta-fim { from { --carousel-fade-end:1; } to { --carousel-fade-end:0; } }
+/* A mensagem nova cresce do canto de baixo do lado dela (o movimento é do componente; aqui, só de onde ele parte). */
+.message-out > .message-bubble { transform-origin:100% 100%; }
+.message-in > .message-bubble { transform-origin:0 100%; }
+/* O código recolhido abre e fecha com a mola: enquanto a altura anda (o componente a escreve no estilo), o limite de linhas
+   não segura a caixa. */
+.code-block-fold > .code-block.code-block-collapsed[style*="height"] { max-block-size:none; }
+/* O "copiado": o visto se DESENHA da esquerda para a direita, o mesmo do aviso de sucesso. */
+:is(.copy-code,.copy-code-text).is-done .icon.c-done { animation:aurea-visto var(--duration-slow) var(--ease-emphasized) backwards; }
+:where([dir="rtl"]) :is(.copy-code,.copy-code-text).is-done .icon.c-done { animation-name:aurea-visto-rtl; }
 
 /* ========================================================================== */
 /* 08. ÍCONES                                                                  */

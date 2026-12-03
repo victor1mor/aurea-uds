@@ -133,6 +133,12 @@
       "description": "Accessible name of the list. Name it for what it holds — two unnamed galleries on a page announce the same thing twice."
     },
     {
+      "name": "minTileWidth",
+      "type": "number | string",
+      "default": "8rem",
+      "description": "Minimum width of a tile: the grid fits as many columns as it can. A number is pixels; text is any CSS length (\"10rem\"). 8rem (128) by default — the same name and default as native, where it is in dp. It sets --gallery-min on the grid, so the variable below still works."
+    },
+    {
       "name": "--gallery-min",
       "type": "CSS custom property",
       "default": "8rem",

@@ -7,7 +7,7 @@
     "componentes": 95,
     "hooks": 28,
     "aliasesLiterais": 72,
-    "propsDistintas": 232
+    "propsDistintas": 233
   },
   "aliases": {
     "AureaButtonAppearance": {
@@ -5914,6 +5914,12 @@
             },
             {
               "name": "disabled",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "lift",
               "optional": true,
               "type": "boolean",
               "values": null
