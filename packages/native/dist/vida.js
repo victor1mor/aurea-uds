@@ -1,4 +1,4 @@
-import { jsx as _jsx } from "react/jsx-runtime";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // Aurea nativo — AS PEÇAS COM VIDA (o lote 124, o 1.0-G, a onda 2), o par do `vida-client.tsx` da web.
 //
 // A base que as peças usam: o motor de mola, o texto que troca, os números que rolam e a largura que acompanha. As molas
@@ -13,6 +13,7 @@ import { jsx as _jsx } from "react/jsx-runtime";
 // Quem pediu menos movimento vê a troca de uma vez (`useReduceMotion`), e, enquanto o sistema não respondeu, também.
 import * as React from "react";
 import { Animated, Easing, Vibration, View } from "react-native";
+import { estadoAcessivel } from "./estilos.js";
 import { driverNativo, useReduceMotion } from "./movimento.js";
 import { useAureaTokens } from "./theme.js";
 /** Move um número de `de` até `para` com a mola, quadro a quadro. Devolve a função que para. */
@@ -552,4 +553,115 @@ export function useSobeQuandoMuda(chave) {
         return () => { a.stop(); v.setValue(1); };
     }, [chave]);
     return React.useMemo(() => estiloQueAssenta(v, { sobe: t.size.space2 }), [v, t.size.space2]);
+}
+/**
+ * O BRILHO DE "TRABALHANDO", no nativo. O React Native não recorta cor pelo desenho da letra (o `background-clip: text` da
+ * web), então o efeito é feito com o MESMO texto duas vezes: embaixo, no texto de apoio (`render("base")` — o lote 142: era
+ * o texto a 42%, abaixo de 4,5:1); em cima, cheio, visto só por três janelas que passam juntas da esquerda para a direita
+ * (a do meio mais estreita e mais forte — é o que deixa a borda da faixa suave). Tudo anda por `transform`, no motor do
+ * aparelho. É um laço: o tempo é dele (2,2 s, como a web — a exceção dos laços, CLAUDE.md §7). Com menos movimento, o
+ * texto inteiro, parado. As cópias ficam escondidas do leitor de tela; quem ele lê é o texto de baixo, marcado como ocupado.
+ */
+export function TextoBrilhando({ render }) {
+    const reduzir = useReduceMotion();
+    const [w, setW] = React.useState(0);
+    const pos = React.useRef(new Animated.Value(0)).current;
+    React.useEffect(() => {
+        if (reduzir !== false || !w)
+            return;
+        pos.setValue(0);
+        const laco = Animated.loop(Animated.sequence([
+            Animated.timing(pos, { toValue: 1, duration: 1650, easing: Easing.linear, useNativeDriver: driverNativo() }),
+            Animated.delay(550)
+        ]));
+        laco.start();
+        return () => laco.stop();
+    }, [reduzir, w, pos]);
+    if (reduzir !== false)
+        return render("parado");
+    const banda = Math.max(40, w * 0.35);
+    const x = pos.interpolate({ inputRange: [0, 1], outputRange: [-banda, w] });
+    const janela = (largura, opacidade) => {
+        const onde = Animated.add(x, (banda - largura) / 2);
+        return (_jsx(Animated.View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: { position: "absolute", top: 0, bottom: 0, left: 0, width: largura, overflow: "hidden", opacity: opacidade, transform: [{ translateX: onde }] }, children: _jsx(Animated.View, { style: { width: w, transform: [{ translateX: Animated.multiply(onde, -1) }] }, children: render("faixa") }) }, largura));
+    };
+    return (_jsxs(View, { ...estadoAcessivel({ busy: true }), children: [_jsx(View, { onLayout: (e) => setW(e.nativeEvent.layout.width), children: render("base") }), w ? [janela(banda, 0.5), janela(banda * 0.6, 0.7), janela(banda * 0.3, 1)] : null] }));
+}
+// ── O LOTE 139 (os campos de escolha) ─────────────────────────────────────────────────────────────────────────────────
+/**
+ * A MARCA QUE ENTRA (a caixa, o rádio, a etiqueta, a miniatura): quando `ligado` passa a verdadeiro, o valor vai de 0 a 1
+ * com a mola firme; quando passa a falso, ou na primeira vez, ele fica em 1 (a marca some de uma vez — sai mais rápido do
+ * que entra). `nativo: false` quando o valor move o que o motor do aparelho não move (a largura do recorte do visto).
+ * Com menos movimento, e enquanto o sistema não respondeu, nada se move.
+ */
+export function useMarcaQueEntra(ligado, { nativo = true } = {}) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const v = React.useRef(new Animated.Value(1)).current;
+    const antes = React.useRef(ligado);
+    React.useLayoutEffect(() => {
+        const era = antes.current;
+        antes.current = ligado;
+        if (!ligado || era || reduzir !== false)
+            return;
+        v.setValue(0);
+        const a = Animated.spring(v, { toValue: 1, ...t.spring.springFirm, useNativeDriver: driverNativo(nativo) });
+        a.start();
+        return () => { a.stop(); v.setValue(1); };
+    }, [ligado]);
+    return v;
+}
+/**
+ * A peça que CHEGA depois da primeira montagem (a etiqueta nova, a miniatura nova — o lote 139): entra de 0 a 1 com a mola
+ * firme. A resposta do "menos movimento" chega um instante DEPOIS de a peça nascer (`useReduceMotion` começa em `null`):
+ * por isso a peça nova nasce em 0 e espera a resposta — com "sim", aparece inteira na hora; com "não", cresce. Sem `nova`
+ * (o que já estava na tela ao abrir), fica em 1 e nada anima.
+ */
+export function useEntradaNova(nova) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const v = React.useRef(new Animated.Value(nova ? 0 : 1)).current;
+    const feito = React.useRef(!nova);
+    React.useLayoutEffect(() => {
+        if (feito.current || reduzir === null)
+            return;
+        feito.current = true;
+        if (reduzir) {
+            v.setValue(1);
+            return;
+        }
+        const a = Animated.spring(v, { toValue: 1, ...t.spring.springFirm, useNativeDriver: driverNativo() });
+        a.start();
+        return () => { a.stop(); v.setValue(1); };
+    }, [reduzir]);
+    return v;
+}
+// ═══ AS LISTAS (o lote 140, o 1.0-G, a onda 3) ═══════════════════════════════════════════════════════════════════════
+/**
+ * O NOME QUE CHEGA (o gatilho do `Select`): quando `valor` muda, o nome novo chega `space2` de BAIXO (a opção vem depois
+ * da de antes em `ordem`) ou de CIMA (vem antes), aparecendo, com a mola suave. Sem o borrão da web (o aparelho não
+ * tem). Na primeira vez, e com menos movimento, nada se move.
+ */
+export function useValorQueChega(valor, ordem) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const v = React.useRef(new Animated.Value(1)).current;
+    const antes = React.useRef(valor);
+    const [sentido, setSentido] = React.useState(1);
+    React.useLayoutEffect(() => {
+        const de = antes.current;
+        antes.current = valor;
+        if (de === valor || valor == null || reduzir !== false)
+            return;
+        const i0 = de == null ? -1 : ordem.indexOf(de), i1 = ordem.indexOf(valor);
+        setSentido(i1 >= i0 ? 1 : -1);
+        v.setValue(0);
+        const a = Animated.spring(v, { toValue: 1, ...t.spring.springSmooth, useNativeDriver: driverNativo() });
+        a.start();
+        return () => { a.stop(); v.setValue(1); };
+    }, [valor]);
+    return React.useMemo(() => ({
+        opacity: v.interpolate({ inputRange: [0, 0.35], outputRange: [0, 1], extrapolate: "clamp" }),
+        transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [sentido * t.size.space2, 0] }) }],
+    }), [v, sentido, t.size.space2]);
 }

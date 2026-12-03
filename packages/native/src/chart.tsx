@@ -52,11 +52,12 @@
 // sozinha, numa tela onde a marca é mais fina que na web.
 import * as React from "react";
 import {Pressable, View, type StyleProp, type ViewStyle} from "react-native";
-import Svg, {Circle, G, Line, Path, Rect, Text as SvgText} from "react-native-svg";
+import Svg, {Circle, ClipPath, Defs, G, Line, Path, Rect, Text as SvgText} from "react-native-svg";
 import {canto, criarFolha, estadoAcessivel} from "./estilos.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
+import {useDadosQueAndam} from "./vida-dados.js";
 
 export type AureaChartMark = "line" | "area" | "bar";
 
@@ -192,6 +193,12 @@ export function Chart({
     [series],
   );
   const {min, max, passos} = React.useMemo(() => regua(todos, yTicks), [todos, yTicks]);
+  // AS BARRAS CRESCEM E A LINHA SE DESENHA (o lote 138b): quando o gráfico aparece, as barras sobem da base e a linha se
+  // desenha da esquerda para a direita, com a mola suave; quando os dados mudam, cada ponto anda até o valor novo. Com
+  // menos movimento, o desenho final de uma vez. O par do motor da web, com o mesmo tempo.
+  const dadosVivos = React.useMemo(() => series.map((serie) => serie.data), [series]);
+  const vivo = useDadosQueAndam(dadosVivos, larguraMedida > 0);
+  const idDoRecorte = React.useId().replace(/:/g, "");
 
   if (labels.length === 0 || series.length === 0) {
     return (
@@ -210,7 +217,9 @@ export function Chart({
   const x = (i: number) => CALHA.esquerda + faixa * i + faixa / 2;
   const y = (v: number) => CALHA.topo + areaA - ((v - min) / (max - min)) * areaA;
 
-  const caminho = (dados: readonly (number | null)[], fechar: boolean): string => {
+  const caminho = (n: number, fechar: boolean): string => {
+    // ao nascer, a linha tem a altura de verdade e quem a revela é o recorte; depois, cada ponto anda até o valor novo
+    const dados = vivo.nascendo ? series[n].data : series[n].data.map((_, i) => vivo.valor(n, i));
     let d = "";
     let aberto = false;
     dados.forEach((v, i) => {
@@ -269,6 +278,13 @@ export function Chart({
           // nos dois sistemas e no `react-native-web` (`role="img"`).
           <View accessible accessibilityRole="image" accessibilityLabel={nome}>
           <Svg width={largura} height={height} testID={testID ? `${testID}-svg` : undefined}>
+            {vivo.nascendo ? (
+              <Defs>
+                <ClipPath id={idDoRecorte}>
+                  <Rect x={0} y={0} width={CALHA.esquerda + areaL * vivo.f + CALHA.direita} height={height} />
+                </ClipPath>
+              </Defs>
+            ) : null}
             {/* A grade e a régua, na cor de borda — recessivas de propósito: elas orientam, não
                 competem com o dado. */}
             <G>
@@ -317,7 +333,7 @@ export function Chart({
                 const larguraBarra = Math.max(1, (faixa * 0.7) / barras - 2);
                 return (
                   <G key={n}>
-                    {serie.data.map((v, i) => v == null ? null : (
+                    {serie.data.map((_, i) => { const v = vivo.valor(n, i); return v == null ? null : (
                       <Rect
                         key={i}
                         x={x(i) - (faixa * 0.7) / 2 + ordem * (larguraBarra + 2)}
@@ -327,17 +343,18 @@ export function Chart({
                         // 4dp arredondado na ponta do dado, ancorado na base — a base fica reta.
                         rx={4}
                         fill={cor} />
-                    ))}
+                    ); })}
                   </G>
                 );
               }
+              // ao nascer, a linha se desenha: o recorte abre da esquerda para a direita
               return (
-                <G key={n}>
+                <G key={n} clipPath={vivo.nascendo ? `url(#${idDoRecorte})` : undefined}>
                   {marca === "area" ? (
-                    <Path d={caminho(serie.data, true)} fill={cor} fillOpacity={0.15} />
+                    <Path d={caminho(n, true)} fill={cor} fillOpacity={0.15} />
                   ) : null}
                   <Path
-                    d={caminho(serie.data, false)}
+                    d={caminho(n, false)}
                     stroke={cor} strokeWidth={2} fill="none"
                     strokeLinecap="round" strokeLinejoin="round" />
                 </G>

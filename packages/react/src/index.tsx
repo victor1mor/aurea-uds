@@ -60,7 +60,7 @@ export {AspectRatio, InputGroup, InputGroupAddon, Label,
   type BadgePlacement, type BadgeProps, type ChipProps, type KPIProps, type KPIDirection, type KPITone, type KPIVariant, type ProgressProps, type ProgressTone, type AvatarSize, type HeaderVariant, type HeaderProps, type TopbarVariant,
   type SectionVariant, type SectionFooterGroup, type CardProps, type CardAccent,
   type TextProps, type HeadingProps, type ParagraphProps, type CodeProps, type TypographyType,
-  type TypographyColor, type TypographyWeight, type TypographyAlign, type HeadingLevel, type ParagraphSize,
+  type TypographyColor, type TypographyWeight, type TypographyAlign, type TextFont, type TextLeading, type TextTracking, type TextAlign, type HeadingLevel, type ParagraphSize,
   type LinkProps, type ColorSwatchProps, type ColorSwatchSize, type ProgressCircleProps, type ProgressCircleSize,
   type ProgressSize, type SkeletonAnimation, type SkeletonProps, type SkeletonRadius, type HeaderInset, type ControlAlign, type TypographyTone} from "./markup.js";
 export * from "./system.js";

@@ -93,6 +93,12 @@
       "description": "Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there."
     },
     {
+      "name": "mode",
+      "type": "\"date\" | \"time\"",
+      "default": "\"date\"",
+      "description": "time asks for the time instead of the date: the hour and minute typed in parts (the TimeField), with no calendar, and the value a Date as in the native package."
+    },
+    {
       "name": "minimumDate",
       "type": "Date",
       "default": "—",
@@ -182,5 +188,11 @@
       "default": "—",
       "description": "Merged onto the trigger, after the Aurea skin."
     }
-  ]
+  ],
+  "axes": {
+    "mode": [
+      "date",
+      "time"
+    ]
+  }
 }

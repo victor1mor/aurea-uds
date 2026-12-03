@@ -122,10 +122,11 @@ describe("3 e 4 · o IconButton e o ThemeToggle não prometem `leading` nem `tra
 });
 
 describe("5 · o Switch lê o `align`", () => {
-  it("`start` põe o trilho na primeira linha; `center` (o padrão) no meio", () => {
+  // O padrão passou a `start` no lote 139 (o Victor, 03/12/2026: "No alto, nos dois"); o `center` é a escolha.
+  it("`start` (o padrão) põe o trilho na primeira linha; `center` no meio", () => {
     render(<Envolve>
-      <Switch testID="s" align="start" label="A long label that wraps onto a second line on a narrow phone" />
-      <Switch testID="c" label="Short" />
+      <Switch testID="s" label="A long label that wraps onto a second line on a narrow phone" />
+      <Switch testID="c" align="center" label="Short" />
     </Envolve>);
     expect(StyleSheet.flatten(porID("Pressable", "s").style).alignItems).toBe("flex-start");
     expect(StyleSheet.flatten(porID("Pressable", "c").style).alignItems).toBe("center");

@@ -524,6 +524,280 @@ como deveria funcionar"*.
 
 ---
 
+## [0.108.0] — 2026-12-03
+
+**O lote 140: as listas com vida** (o 1.0-G, a onda 3) **e o `Combobox` da web igual ao do nativo** (o C9 que faltava). O
+`Select`, o `Combobox`, o `MultiCombobox` e a `ListBox` ganham o movimento dos tokens de mola (ADR-0096), na web e no
+nativo, usando a vida do menu do lote 137 e a fila do lote 139. Visto pelo Victor na bancada funcional, hoje × proposta, na
+Gold e na Ember, nos dois temas, com e sem "menos movimento" (*"Pode, aprovado"*, 03/12/2026); as etiquetas do
+`MultiCombobox` e o x do nativo, feitas depois da junção com o lote 139, seguem o plano aprovado (o Victor: *"não falta eu
+ver bancada nehuma"*).
+
+### Mudado
+
+- **Web, o movimento** (só se move a troca; parado, o HTML é o de antes; com menos movimento, nada se move):
+  - `Select`, `Combobox` e `MultiCombobox`: a lista abre como o menu do lote 137 (cresce com a mola, as opções entram uma
+    depois da outra, o fundo do item destacado desliza com o mouse e pula com o teclado), e o fundo tem a largura da linha
+    também quando a lista ganha a largura do campo depois de montar.
+  - `Select`: o nome novo chega no campo de BAIXO (a opção está mais abaixo na lista) ou de CIMA, saindo do borrão, com a
+    mola suave.
+  - `Combobox`: o escolhido sobe até o campo, saindo do borrão (uma cópia por cima do texto, só durante a troca); a altura
+    da lista acompanha o filtro e a resposta da busca do app, com a mola suave; o x de limpar entra crescendo de 0,5 com a
+    mola firme e sai no tempo curto.
+  - `MultiCombobox`: a etiqueta nova cresce de 0,9 saindo do borrão, e as que ficam deslizam para o lugar (a fila do lote
+    139, `useFilaQueAnda`, que ganha o terceiro parâmetro opcional `entrada`).
+  - `Combobox`, `MultiCombobox`, `Select` e `ListBox`: ao marcar, o visto se desenha da esquerda para a direita e cresce com a
+    mola firme.
+- **Nativo, o movimento** (com menos movimento, nada se move):
+  - `Select`: o nome novo chega no gatilho de baixo ou de cima, com a mola suave; as opções da folha entram uma depois da
+    outra ao abrir (a cascata do menu do lote 137).
+  - `Combobox`: o escolhido sobe no campo; as opções da folha entram em cascata; o x de limpar entra crescendo de 0,5 com a
+    mola firme (a marca que entra, do lote 139).
+
+### Acrescentado
+
+- **`Combobox` da web com as props do nativo**, com os mesmos nomes: `onSearchChange` (o texto digitado, depois da espera;
+  com ela, a Aurea não filtra — o app busca e a Aurea desenha o que chega), `searchDelay` (a espera, 250 ms; 0 chama a cada
+  letra), `loading` (o "carregando" no lugar do vazio e, com a resposta de antes na tela, em cima da lista, como no nativo),
+  `onEndReached` (a lista chegou perto do fim; a lista que não enche a altura também, como o `FlatList`; não avisa enquanto
+  carrega), `searchPlaceholder` (o texto do campo com a lista aberta) e `clearable` (`false` tira o x).
+- O site: a página do `Combobox` ganha os exemplos "Remote search" e "Without the clear button".
+
+### Provas
+
+- `tests/unit/lote140-listas.test.tsx`, `tests/unit/native-lote140-listas.test.tsx` e `tests/visual/lote140-listas.spec.ts`
+  (no banco `apps/keyboard-probe/listas.html`), cada uma provada contra o código de antes; o teste do lote 137 que cobrava
+  as listas SEM a marca da vida do menu passa a cobrar o contrário.
+
+---
+
+## [0.107.0] — 2026-12-03
+
+**O lote 141: as provas que reprovavam às vezes na CI, consertadas na causa.** Quatro provas de navegador reprovavam de vez
+em quando nos pedidos #187, #189, #190 e #191, e a causa de cada uma foi achada e medida no contêiner da CI (a mesma imagem
+do `ci.yml`, em fila e em paralelo). Nenhuma prova antiga mudou: nenhuma espera a mais, nenhuma nova tentativa, nada tirado
+da CI. Visto pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos dois temas: *"pode, aprovado"*
+(03/12/2026).
+
+### Consertado
+
+- **O site: a caixa de exemplo que acende com ela na tela** (`apps/catalog/live/vivo.tsx`). A parte viva troca o desenho
+  pronto da caixa pelo exemplo de verdade quando ela chega perto da tela; quem chega de uma vez (o Tab, um link, a busca do
+  navegador) está nela no instante da troca. Duas coisas erradas, medidas nos três navegadores:
+  - a página pulava (143 px na página do `Button`): o navegador segura a rolagem por uma âncora no que está à vista, e a
+    âncora era o desenho pronto que a troca tira. Agora a caixa que ainda vai acender não serve de âncora. Era a causa do
+    clique no "Expand code" que se perdia no WebKit (a página pulava entre o apertar e o soltar do botão);
+  - o foco caía no `<body>` e o Tab seguinte recomeçava do topo. Agora quem estava num controle do desenho pronto continua
+    no mesmo controle do exemplo vivo, sem rolar. Era a causa da guarda "o Tab não entrou nas prévias" do Firefox.
+- **`MessageList`: quem está no fim continua no fim.** Quando a lista crescia duas vezes seguidas (as fotos do fim
+  terminando de carregar), o aviso de rolagem do primeiro crescimento chegava com a lista já maior, a conta decidia "saiu do
+  fim", e a conversa ficava 360 px acima da última. Agora só sai do fim quem sobe.
+- **`MessageList`: a rodinha de carregando não empurra a conversa.** Ao pedir as antigas, a faixa de cima ganha a rodinha e
+  cresce de 24 para 48, em cima de todas as mensagens; a posição só voltava no quadro seguinte, e quem lesse a página nesse
+  meio via a conversa 24 px abaixo. Agora a posição se segura na mesma troca em que as faixas das pontas mudam
+  (`loadingBefore`, `loadingAfter`, `hasMoreBefore`, `hasMoreAfter`). As duas da `MessageList` eram a causa da AN-02.
+- A quarta, o `Toggle` "Star" do alto contraste (pedido #191), já tinha a causa consertada na 0.100.0 (a altura do
+  `Accordion` que ainda animava com menos movimento).
+
+### Provas
+
+- `tests/visual/site-caixa-acende.spec.ts` (a página não pula quando a caixa acende; o foco continua na mesma peça) e dois
+  testes novos em `tests/visual/lote-h.spec.ts` (duas fotos que carregam seguidas; a rodinha de carregando, com o banco sem
+  o `?rapido`, para ela entrar sempre sozinha). No contêiner da CI, com o código de antes, reprovam nos três navegadores
+  (a da rodinha, 15 de 15, com 24); com o de agora, passam.
+- Medido no contêiner da CI, antes × depois: o "Expand code" do WebKit, 3 de 40 → 0 de 40; a guarda do Tab do Firefox em
+  paralelo, 1 de 6 → 0 de 6; as AN-02 inteiras, 125 em fila e 125 em paralelo, todas passando depois.
+
+---
+
+## [0.106.0] — 2026-12-03
+
+**O lote 138c: os agentes com vida** (o 1.0-G, a onda 3, no grupo dos agentes e dos blocos de página). As dez peças de agente
+que já existiam se mexem quando o dado muda depois de montado, com os tokens de mola (ADR-0096); a seta do botão inclina com o
+mouse em cima; o código no meio do texto ganha folga; e o `Text` da web recebe as opções que o nativo já tinha. Visto pelo
+Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos dois temas, com e sem "menos movimento" (*"Pode,
+aprovado"*, 03/12/2026). A 0.105.0 é do lote 142 (pedido #200).
+
+### Mudado
+
+- **Web, os agentes com vida** (o painel de um agente recebe o dado sozinho, ao vivo: aqui não se espera a pessoa mexer na
+  página, como na conversa; o que já está na tela ao montar fica parado; com menos movimento, nada se move; em repouso, o
+  HTML é o de antes):
+  - `TaskQueue`: a tarefa que chega abre a altura com a mola suave e o fundo dela acende uma vez, no tom do estado; as outras
+    deslizam até o lugar novo com a mola firme.
+  - `InvocationPanel`: o passo novo abre a altura; o passo com corpo (`<details>`) abre com a mola suave. Fechar é na hora.
+  - `EventStream`, `TraceTimeline`, `ModelUsage` e `MemoryLedger`: o item novo sobe do borrão, e a lista que muda de ordem (ou
+    o filtro que fecha os vãos) desliza com a mola firme. Até 200 itens; com mais, pula. O detalhe da memória abre com a mola.
+  - `AgentStatus` e a célula da `HealthMatrix`: quando o estado troca, a palavra nova sobe do borrão e a largura acompanha com
+    a mola suave.
+  - `HumanApproval`: decidido o pedido, o resultado sobe do borrão no lugar dos botões; o título novo também.
+  - As barras do `TraceTimeline`, do `CostMeter` e do `ModelUsage` andam até a largura nova com a mola suave (as do uso em
+    cascata), e o total do uso e o gasto rolam como o número do `KPI`.
+- **A seta do botão** (web): a seta reta do fim de um `Button` (`arrow-right`, `arrow-left`) inclina 45° para o alto com o mouse
+  em cima, com a mola firme, e volta ao sair. Só onde há mouse; os outros ícones não mudam.
+- **O código no meio do texto**: o `Code` (e o `code` do `Prose`) tem 6 de lado e 2 em cima e embaixo (eram 4 e 2), na web e
+  no nativo.
+
+### Acrescentado
+
+- **`font`, `leading`, `italic`, `tracking` e o `align` com `auto`, `left` e `right` no `Text` da web** — os nomes e os valores
+  do nativo. Cada opção passada vale por cima do papel. O itálico só existe na fonte do texto (a Inter); no título e no
+  código não muda nada, e o navegador não inclina a letra por conta própria. Os tipos `TextFont`, `TextLeading`,
+  `TextTracking` e `TextAlign` saem do pacote.
+
+### Provas
+
+- `tests/unit/lote138c-agentes.test.tsx` (o HTML em repouso, o `ref` de quem usa, as regras do `aurea.css` e o `Text`) e
+  `tests/unit/native-tipografia.test.tsx` (o `Code` do nativo com 6 de lado); `tests/visual/lote138c-agentes.spec.ts`, no banco
+  novo `apps/keyboard-probe/agentes.html` (o movimento de cada peça medido quadro a quadro, a seta com o mouse, e com menos
+  movimento). Com o pacote de antes, reprovam.
+
+---
+
+## [0.105.0] — 2026-12-03
+
+**O lote 142: o que o Victor decidiu na bancada das decisões paradas.** Quatro itens: o nome com descrição do rádio e da
+chave igual ao da caixa de marcar; o brilho de "trabalhando" de volta, com a letra no texto de apoio; o `Accordion` com a
+pergunta como título; e o número que rola sem o "0" no meio do giro. Visto pelo Victor na bancada funcional, hoje ×
+proposta, na Gold e na Ember, nos dois temas, com e sem "menos movimento" (*"Pode, aprovado"*, 03/12/2026).
+
+### Mudado
+
+- **O nome com descrição, no `Radio` e no `Switch` (web)** (*"Rádio e chave iguais à caixa"*): com `description`, o nome
+  fica no peso médio (500), como o da caixa de marcar, e não mais em negrito; a descrição fica em 12, com linha de 16, no
+  peso normal (era 14, no peso médio). Vale também para o `RadioGroup variant="card"`, que usa o mesmo `Radio`. Prova:
+  `tests/visual/nome-com-descricao.spec.ts` (Gold e Ember, claro e escuro).
+- **O `Accordion` da web: a pergunta é um título** (decidido em 24/11/2026, *"Sim, antes da 1.0"*): ela mora num
+  `<h3 class="accordion-title">` dentro do `<summary>`, nível 3, o mesmo do nativo (que já tinha o papel de título). O
+  leitor de tela acha cada pergunta na lista de títulos. Na tela nada muda: o título herda a letra do gatilho, sem margem,
+  também dentro do `Prose`. ⚠ Quem estilizava `span.accordion-title` pelo nome da etiqueta passa a ter um `h3`; a classe é
+  a mesma. Prova: `tests/visual/accordion-titulo.spec.ts`.
+- **O número que rola (web)** (achado na bancada das decisões): só os rolos que mudavam recebiam a posição, e a coluna que
+  nasce (de 60 para 100, o "1") e a que fica igual (de 15 para 25, o "5") mostravam o "0" durante o giro. Agora toda fita
+  começa no algarismo dela. Alcança o `KPI`, o `Progress` e quem usa o número que rola. Prova: `tests/visual/vida.spec.ts`.
+
+### Acrescentado
+
+- **`shimmer` no `Text`, web e nativo — o brilho de "trabalhando" de volta** (*"Volta com o texto de apoio"*): saiu da
+  0.89.0 porque a letra fora da faixa era o texto a 42% (2,57 a 3,91:1). Agora ela é o texto de apoio
+  (`--muted-foreground`; no nativo, `mutedForeground`, inteiro, sem opacidade; dentro da marca, a tinta dela), e uma faixa
+  na cor do texto passa por cima. O conjunto diz "ocupado" (`aria-busy`; no nativo, `accessibilityState.busy`). Com menos
+  movimento, e no alto contraste do Windows, o texto fica parado, inteiro, na cor dele. Medido nas 13 marcas e nos dois
+  temas, sobre a página e sobre o cartão: 5,90 a 7,87:1 (`tests/visual/brilho-contraste.spec.ts`); no nativo,
+  `tests/unit/native-brilho.test.tsx`. A ficha (`Text.json`), os exemplos do site e a tabela de movimento
+  (`animation.md`) voltam com ele.
+
+---
+
+## [0.104.0] — 2026-12-03
+
+**O lote 138b: os dados com vida** (o 1.0-G, a onda 3, no grupo Dados). As peças de dados que já existiam ganham o movimento
+dos tokens de mola (ADR-0096), na web e no nativo; o nativo ganha a tabela listrada e a de fileiras, e o número com o cartão
+amarelo e as barras, que a web já tinha. Visto pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos dois
+temas, com e sem "menos movimento": *"aprovo todas as bancadas"* (03/12/2026). A 0.103.0 é do lote 139 (pedido #198).
+
+### Mudado
+
+- **Web, o movimento** (só se move a troca, e só depois de a pessoa mexer na página; parado, o HTML é o de antes; com menos
+  movimento, nada se move):
+  - `Table`: quando as linhas mudam de lugar (outra ordem, ou o `differencesOnly` que esconde e mostra), cada linha que fica
+    desliza do lugar de antes até o novo com a mola firme, e a que volta aparece suave. Até 200 linhas; com mais, pula.
+  - `DataGrid`: o mesmo ao ordenar pelo cabeçalho.
+  - `TreeView`: a pasta abre a altura com a mola suave e os filhos chegam um depois do outro (a cascata do menu, até o sexto);
+    a seta gira com a mola firme. Fechar continua na hora.
+  - `SortableList`: a linha pega cresce um pouco (1,02) com a mola firme, junto da sombra.
+  - `Chart`: as marcas do motor (barra, linha, área, pizza, radar, dispersão, funil, mapa de árvore) que não dizem o próprio
+    tempo nascem e mudam na duração e na curva da mola suave; a que diz o tempo fica com o dela.
+  - `KPI`: a variação nova entra do lado para onde o número andou (de baixo, se subiu; de cima, se desceu), saindo do borrão,
+    e a largura acompanha com a mola suave.
+  - `Timeline`: a novidade que chega no topo sobe do borrão, e as de baixo descem até o lugar novo; a que chega no fim só sobe.
+- **Nativo, o movimento** (com as molas do `t.spring`; com menos movimento, nada se move):
+  - `Chart`: ao nascer, as barras sobem da base e a linha se desenha da esquerda para a direita; ao trocar os dados, cada ponto
+    anda até o valor novo, com a mola suave.
+  - `KPI`: a variação entra do lado do número, como na web.
+  - `Timeline`: a novidade sobe aparecendo (sem o borrão, que o iPhone não desenha).
+
+### Acrescentado
+
+- **`Table variant="rows"` e `striped` no nativo** (os da web): `rows` tira o cartão de cada fileira e deixa 4 entre elas, e a
+  tocável escurece ao apertar (o texto a 6%); `striped` dá fundo a uma fileira sim, outra não (no cartão, o texto a 6% misturado
+  ao cartão; no `rows`, o texto a 6% com o canto de 16). É fundo, não linha.
+- **`KPI variant="brand"`, `bars` e `defaultBar` no nativo** (os da web): o cartão amarelo, com a sombra média, o nome e a
+  variação na tinta; e as barras, cada uma um botão de escolha (a última escolhida, se nada for dito), com a leitura da escolhida
+  em cima. Os tipos `AureaKPIBar` e `AureaTableVariant` saem do pacote.
+
+### Provas
+
+- `tests/unit/lote138b-dados.test.tsx` (a curva da mola, o tempo do gráfico, as regras) e
+  `tests/unit/native-lote138b-dados.test.tsx` (o gráfico, o número, a tabela e a linha do tempo do nativo, pelo dublê);
+  `tests/visual/lote138b-dados.spec.ts`, no banco novo `apps/keyboard-probe/dados.html` (o movimento medido quadro a quadro, e
+  com menos movimento). Com o pacote de antes, seis das sete provas do navegador reprovam.
+- O dublê do `react-native-svg` ganhou `Defs` e `ClipPath`.
+- As barras do `KPI` do nativo no alto contraste do Windows: a cor vem escrita no elemento, e o sistema a apagava. A barra
+  ganha a marca `data-aurea-kpi-bar` (só do navegador) e a regra da web (as outras na cor do texto, a escolhida no destaque)
+  passa a alcançá-la. Quem cobra: `tests/visual/cores-forcadas-e-movimento.spec.ts`.
+
+---
+
+## [0.103.0] — 2026-12-03
+
+**O lote 139: os campos de escolha com vida** (o 1.0-G, a onda 3). A caixa de marcar, as opções, a chave, as etiquetas, o
+calendário, a escolha de data, a cor, o arquivo e a foto ganham o movimento dos tokens de mola (ADR-0096), na web e no
+nativo; o `DateField` e o `TimeField` chegam (aprovados em 19/10/2026, na D6); e o nativo ganha o que a web já tinha.
+Visto pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos dois temas, com e sem "menos movimento"
+(*"No alto, nos dois"* e *"Pode, aprovado"*, 03/12/2026).
+
+### Mudado
+
+- **Web, o movimento** (só se move a troca; parado, o HTML é o de antes; com menos movimento, nada se move):
+  - `Checkbox` (e o `CheckboxGroup`): ao marcar, o visto se desenha da esquerda para a direita e cresce com a mola firme; ao
+    desmarcar, some mais rápido. O tracinho do meio-marcado e a cápsula (`variant="pill"`) também.
+  - `Radio` e `RadioGroup`: o ponto da opção nova entra com a mola firme; o da velha encolhe, mais rápido. No cartão
+    (`variant="card"`), o escolhido sobe um pouco.
+  - `Switch`: a bolinha viaja com a mola firme (era a curva comum). A chave apertada não muda (22/11/2026).
+  - `TagGroup`: a etiqueta nova entra crescendo; ao tirar uma, as outras deslizam até o lugar novo.
+  - `Calendar`: o mês novo entra do lado para onde se andou, o nome do mês troca só nas letras que mudam, a marca do dia
+    escolhido desliza até o dia novo, e o dia apertado afunda a 0,9 (era 0,95) e volta com a mola firme.
+  - `Calendar mode="range"` (e o `DatePicker range`): os dias do meio ficam numa faixa suave e as duas pontas cheias a
+    fecham; antes, os dias do meio saíam iguais às pontas.
+  - `DatePicker`: ao escolher outro dia, o texto do campo troca só nas partes que mudam.
+  - `ColorArea` e `ColorPicker`: o clique num ponto leva a bolinha até lá com a mola firme (o arrasto continua colado ao
+    dedo); a janela de cor passa de 240 a 248, a medida de 24/11/2026 escrita com os tokens.
+  - `FileInput`: com um arquivo por cima, o ícone da área sobe; as linhas da fila abrem e fecham a altura com a mola.
+- **Nativo, o movimento** (com as molas de `t.spring`; com menos movimento, nada se move): a marca da `Checkbox`, do `Radio`
+  e do `RadioGroup` entra com a mola firme; a bolinha do `Switch` viaja com a mola firme (era o tempo comum); a etiqueta
+  nova do `TagGroup` e a miniatura nova do `PhotoInput` crescem com a mola firme; a linha nova do `FileInput` abre a altura.
+  O que já estava ao abrir não anima.
+- **Nativo, a marca no alto** (o Victor, olhando a bancada: *"No alto, nos dois"*): sem `align`, a `Checkbox`, o `Radio` e
+  o `Switch` põem a marca no meio da PRIMEIRA linha do nome, como a web (era no meio do bloco). Com a marca mais alta que a
+  linha, desce o texto. `align="center"` volta ao meio. A cápsula e o `RadioGroup.Item` não mudam. ⚠ Muda o desenho de quem
+  tem nome ou descrição de mais de uma linha e não passava `align`.
+
+### Acrescentado
+
+- **`DateField` e `TimeField`** (web): a data e a hora digitadas por partes — dia, mês e ano; hora, minuto e o AM/PM —, na
+  ordem da língua (`locale`). Cada parte é um `spinbutton`: as setas sobem e descem (e o número rola), o número digitado
+  entra e pula para a próxima parte, o Backspace apaga, Home e End vão às pontas. `value`, `defaultValue`, `onChange`,
+  `name`, `size`, `disabled`, `aria-invalid`; o `TimeField` com `hourCycle`. Dentro de um `Field`, o nome e o erro chegam
+  sozinhos.
+- **`DatePicker mode="time"`** (web): a hora, pelo `TimeField`, com o valor em `Date` — o nome do nativo.
+- **`RadioGroup.Item icon`** (web): o desenho antes do nome, cheio na opção escolhida, como no nativo.
+- **`FileInput` `value`, `onChange` e `max`** (web): os arquivos controlados por fora, e o máximo — o que passa é cortado, e
+  com o máximo cheio a área some até um arquivo sair.
+- **Nativo, a paridade com a web:** `Checkbox variant="pill"` e `tone="success"`; `RadioGroup indicatorPlacement="none"` no
+  cartão; `SegmentedControl` com `size`, `icon` no item, `wrap` e `orientation="vertical"`.
+
+### O que ficou de fora
+
+- O `RadioGroup.Item` do nativo continua com a marca no meio: levar ao alto mudaria a altura das linhas da lista, e isso
+  não estava na bancada.
+- No cartão de opções, o fundo do escolhido que deslizaria até o novo (cada cartão tem o próprio fundo); ficou o cartão que
+  sobe.
+- **Achado, de antes do lote:** na web, o nome da `Checkbox` com descrição sai em letra normal e menor, e o do `Radio` e do
+  `Switch`, em negrito. Pergunta à parte.
+
+---
+
 ## [0.102.0] — 2026-12-03
 
 **O lote 138a: o conteúdo com vida** (o 1.0-G, a onda 3, no grupo Conteúdo). As peças de conteúdo que já existiam ganham o

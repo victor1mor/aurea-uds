@@ -31,7 +31,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 // não hastear o `require` — que é aposta na configuração do consumidor, a mesma que a ADR-0038
 // recusa. O caminho profundo é preguiçoso **por construção**.
 import * as React from "react";
-import { Linking, Platform, Pressable, View } from "react-native";
+import { Animated, Linking, Platform, Pressable, View } from "react-native";
 import RNDateTimePicker, { DateTimePickerAndroid } from "@react-native-community/datetimepicker";
 import * as ImagePicker from "expo-image-picker";
 import { IconButton } from "./actions.js";
@@ -44,6 +44,7 @@ import { alturaDoTamanho, respiroDoTamanho, useCampo } from "./inputs.js";
 import { FotoAmpliada, Image } from "./midia.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
+import { useEntradaNova } from "./vida.js";
 const folha = criarFolha((t) => ({
     gatilho: {
         flexDirection: "row", alignItems: "center", justifyContent: "space-between",
@@ -287,6 +288,16 @@ function dataDaFoto(exif) {
  * | leitor de tela | *"Foto 2 de 3"* (com uma só, *"Foto"*) e *"Abre a foto"*; o X, *"Remover foto 2"* |
  * | inativo | a foto ainda abre (olhar não muda nada); o X não remove |
  */
+/**
+ * A MINIATURA QUE CHEGA (o lote 139, o 1.0-G): a foto escolhida DEPOIS da primeira montagem cresce de 0,6 aparecendo, com a
+ * mola firme. A que já estava na tela não se move; com menos movimento, nada se move.
+ */
+function MiniaturaQueChega({ nova, style, children }) {
+    const v = useEntradaNova(nova);
+    if (!nova)
+        return _jsx(View, { style: style, children: children });
+    return _jsx(Animated.View, { style: [style, { opacity: v, transform: [{ scale: v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }], children: children });
+}
 export function PhotoInput({ value = [], onChange, max = 1, source = "camera", disabled, offerSettings = true, onPermissionDenied, exif = false, addIcon = "camera", removeIcon = "x", style, testID, }) {
     const t = useAureaTokens();
     const s = folha(t);
@@ -300,6 +311,12 @@ export function PhotoInput({ value = [], onChange, max = 1, source = "camera", d
     const nomeDa = (n) => value.length > 1
         ? `${strings.photo} ${n + 1} ${strings.positionOf} ${value.length}` : strings.photo;
     const fotoAberta = aberta != null ? value[aberta] : undefined;
+    // O lote 139: o que estava na primeira montagem não se move; o que chega depois cresce. A chave é o endereço (e a vez
+    // dele, se a mesma foto vier duas vezes) — com a POSIÇÃO na chave, tirar a primeira remontaria as outras.
+    const montado = React.useRef(false);
+    React.useEffect(() => { montado.current = true; }, []);
+    const vezes = new Map();
+    const chaveDaFoto = (uri) => { const vez = vezes.get(uri) ?? 0; vezes.set(uri, vez + 1); return `${uri}-${vez}`; };
     const escolher = React.useCallback(async () => {
         if (source === "camera") {
             const atual = await ImagePicker.getCameraPermissionsAsync();
@@ -335,9 +352,9 @@ export function PhotoInput({ value = [], onChange, max = 1, source = "camera", d
         });
         onChange?.([...value, ...novas]);
     }, [source, max, value, onChange, onPermissionDenied, exif]);
-    return (_jsxs(View, { testID: testID, style: style, children: [negadoDeVez && (_jsx(Alert, { variant: "warning", children: _jsxs(View, { style: { gap: t.size.space2 }, children: [_jsx(Text, { size: "sm", tone: "muted", children: strings.cameraDenied }), offerSettings && (_jsx(Pressable, { onPress: () => Linking.openSettings(), accessibilityRole: "button", accessibilityLabel: strings.openSettings, children: _jsx(Text, { size: "sm", weight: 600, tone: "primary", children: strings.openSettings }) }))] }) })), _jsxs(View, { style: [s.galeria, value.length > 0 && s.comX], children: [value.map((foto, n) => (_jsxs(View, { style: s.miniatura, children: [_jsx(Pressable, { onPress: () => setAberta(n), 
+    return (_jsxs(View, { testID: testID, style: style, children: [negadoDeVez && (_jsx(Alert, { variant: "warning", children: _jsxs(View, { style: { gap: t.size.space2 }, children: [_jsx(Text, { size: "sm", tone: "muted", children: strings.cameraDenied }), offerSettings && (_jsx(Pressable, { onPress: () => Linking.openSettings(), accessibilityRole: "button", accessibilityLabel: strings.openSettings, children: _jsx(Text, { size: "sm", weight: 600, tone: "primary", children: strings.openSettings }) }))] }) })), _jsxs(View, { style: [s.galeria, value.length > 0 && s.comX], children: [value.map((foto, n) => (_jsxs(MiniaturaQueChega, { nova: montado.current, style: s.miniatura, children: [_jsx(Pressable, { onPress: () => setAberta(n), 
                                 // No navegador o `react-native-web` não traduz `imagebutton` e joga o papel fora (bloco 1, 24/10/2026).
-                                accessibilityRole: "imagebutton", role: Platform.OS === "web" ? "button" : undefined, accessibilityLabel: nomeDa(n), accessibilityHint: strings.photoOpen, children: _jsx(Image, { source: foto.uri, alt: "", ratio: 1 }) }), _jsx(View, { style: s.remover, children: _jsx(IconButton, { appearance: "solid", size: "sm", name: removeIcon, label: `${strings.photoRemove} ${n + 1}`, disabled: inativo, onPress: () => onChange?.(value.filter((_, i) => i !== n)) }) })] }, `${foto.uri}-${n}`))), !cheio && (_jsx(Pressable, { onPress: inativo ? undefined : escolher, disabled: inativo, accessibilityRole: "button", accessibilityLabel: campo?.label ?? strings.photoAdd, ...estadoAcessivel({ disabled: !!inativo }), style: [s.adicionar, inativo && s.desabilitado], children: addIcon && _jsx(Icon, { name: addIcon, size: "lg", color: t.color.subtleForeground }) }))] }), _jsx(FotoAmpliada, { source: fotoAberta?.uri, title: aberta != null ? nomeDa(aberta) : "", alt: aberta != null ? nomeDa(aberta) : "", 
+                                accessibilityRole: "imagebutton", role: Platform.OS === "web" ? "button" : undefined, accessibilityLabel: nomeDa(n), accessibilityHint: strings.photoOpen, children: _jsx(Image, { source: foto.uri, alt: "", ratio: 1 }) }), _jsx(View, { style: s.remover, children: _jsx(IconButton, { appearance: "solid", size: "sm", name: removeIcon, label: `${strings.photoRemove} ${n + 1}`, disabled: inativo, onPress: () => onChange?.(value.filter((_, i) => i !== n)) }) })] }, chaveDaFoto(foto.uri)))), !cheio && (_jsx(Pressable, { onPress: inativo ? undefined : escolher, disabled: inativo, accessibilityRole: "button", accessibilityLabel: campo?.label ?? strings.photoAdd, ...estadoAcessivel({ disabled: !!inativo }), style: [s.adicionar, inativo && s.desabilitado], children: addIcon && _jsx(Icon, { name: addIcon, size: "lg", color: t.color.subtleForeground }) }))] }), _jsx(FotoAmpliada, { source: fotoAberta?.uri, title: aberta != null ? nomeDa(aberta) : "", alt: aberta != null ? nomeDa(aberta) : "", 
                 // A proporção da foto, quando a câmera a deu: a grande aparece inteira, sem tarja à toa.
                 ratio: fotoAberta?.width && fotoAberta.height ? fotoAberta.width / fotoAberta.height : 1, onClose: () => setAberta(null) })] }));
 }

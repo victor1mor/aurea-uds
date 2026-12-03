@@ -17,7 +17,7 @@ export type { ButtonProps, IconButtonProps, LinkButtonProps, ThemeToggleProps, C
 export { Spinner, Skeleton, Progress, Alert, EmptyState, DataState, ICONE_DA_VARIANTE } from "./feedback.js";
 export type { SpinnerProps, SkeletonProps, ProgressProps, AlertProps, EmptyStateProps, DataStateProps, AureaSpinnerSize, AureaAlertVariant, AureaDataStateValue, AureaProgressTone, } from "./feedback.js";
 export { Badge, Chip, Status, Avatar, KPI, formatarContagem } from "./display.js";
-export type { BadgeProps, ChipProps, StatusProps, AvatarProps, KPIProps, AureaKPIDirection, AureaKPITone, AureaKPIVariant, AureaBadgeAnchor, AureaBadgeCategory, AureaBadgeEmphasis, AureaBadgeFit, AureaBadgeSize, AureaBadgeTone, AureaStatusVariant, AureaAvatarSize, AureaAvatarTone, } from "./display.js";
+export type { BadgeProps, ChipProps, StatusProps, AvatarProps, KPIProps, AureaKPIDirection, AureaKPITone, AureaKPIVariant, AureaKPIBar, AureaBadgeAnchor, AureaBadgeCategory, AureaBadgeEmphasis, AureaBadgeFit, AureaBadgeSize, AureaBadgeTone, AureaStatusVariant, AureaAvatarSize, AureaAvatarTone, } from "./display.js";
 export { useAureaStrings } from "./theme.js";
 export { defaultStrings, ptBR, gravidadeDoEstado, AUREA_UNIVERSAL_STATES } from "./strings.js";
 export type { AureaStrings, AureaUniversalState } from "./strings.js";
@@ -33,7 +33,7 @@ export type { DialogProps, ConfirmDialogProps, DrawerProps, BottomSheetProps, Au
 export { ToastHost, Toast, useToast } from "./toast.js";
 export type { ToastHostProps, AureaToast, AureaToastInput, AureaToastManager, AureaToastType, } from "./toast.js";
 export { Timeline, DataList, Table } from "./data.js";
-export type { TimelineProps, AureaTimelineVariant, DataListProps, TableProps, AureaColumn, AureaTimelineItem, AureaDataListItem, } from "./data.js";
+export type { TimelineProps, AureaTimelineVariant, DataListProps, TableProps, AureaTableVariant, AureaColumn, AureaTimelineItem, AureaDataListItem, } from "./data.js";
 export { Chart, ChartLegend } from "./chart.js";
 export type { ChartProps, ChartLegendProps, AureaSeries, AureaChartMark } from "./chart.js";
 export { Combobox, SearchField } from "./busca.js";

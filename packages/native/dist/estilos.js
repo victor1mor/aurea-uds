@@ -274,6 +274,8 @@ export const peleDoPonto = (t, estilo, ultimo) => {
 export const canto = (raio, curva = "continuous") => ({ borderRadius: raio, borderCurve: curva });
 /** Os dois cantos de CIMA — a folha que sobe de baixo (`BottomSheet`, a lista do `Select`). */
 export const cantosDeCima = (raio) => ({ borderTopLeftRadius: raio, borderTopRightRadius: raio, borderCurve: "continuous" });
+/** A BARRA DO GRÁFICO (a barra cheia do `KPI`): os dois cantos de cima em `raio` e os dois de baixo em `baixo`. */
+export const cantosDaBarra = (raio, baixo) => ({ borderTopLeftRadius: raio, borderTopRightRadius: raio, borderBottomLeftRadius: baixo, borderBottomRightRadius: baixo, borderCurve: "continuous" });
 /**
  * A PELE DO CARTÃO — o raio 22, o recheio, o fundo e a borda do `Card`; e a do cartão ESCOLHIDO
  * (`variant="selected"`): a borda do contorno da marca sobre o fundo `surface2`.

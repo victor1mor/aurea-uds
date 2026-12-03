@@ -173,9 +173,10 @@ interface ControleProps {
     style?: StyleProp<ViewStyle>;
     testID?: string;
     /**
-     * Onde a marca fica na altura do texto — E5, 25/09/2026. `center` (o padrão) põe a marca no meio
-     * do bloco, como a referência (`align-items: center` no rádio e no campo de controle dela).
-     * `start` a põe no meio da PRIMEIRA linha, para rótulo longo, de várias linhas.
+     * Onde a marca fica na altura do texto — E5, 25/09/2026. `start` (o padrão desde o lote 139) põe o meio da marca no meio
+     * da PRIMEIRA linha do rótulo, como a web; `center` a põe no meio do bloco inteiro. Só muda com texto de mais de uma
+     * linha. Era `center` por padrão; o Victor escolheu olhando a bancada, pela maioria das referências (no alto: a caixa em
+     * 9 de 13, o rádio em 8 de 13, a chave em 8 de 11) — *"No alto, nos dois"*, 03/12/2026.
      */
     align?: "center" | "start";
     /**
@@ -267,7 +268,15 @@ export interface PasswordFieldProps extends Omit<InputProps, "secureTextEntry" |
     icons?: AureaIconRegistry;
 }
 export declare function PasswordField({ defaultVisible, visible, onVisibleChange, size, disabled, autoCapitalize, leading, icons, testID, style, ...rest }: PasswordFieldProps): React.JSX.Element;
-export type CheckboxProps = ControleProps;
+export type CheckboxProps = ControleProps & {
+    /**
+     * `pill` (o lote 139 — o mesmo nome da web, o site B): a cápsula em volta é o alvo inteiro — 44 com a caixa de 24, ou,
+     * com `size` `sm`/`md`, 36 com a caixa de 20; o fundo `--fill-2` (sem linha) e o nome em 600. Sem ela, a caixa de sempre.
+     */
+    variant?: "default" | "pill";
+    /** `success` (só com `pill`, como na web): a marcada é "feito" — a cápsula no fundo do selo de sucesso (`successBg`), a letra e a caixa no verde. */
+    tone?: "success";
+};
 export type RadioProps = ControleProps;
 /** A caixa que marca. `accessibilityRole="checkbox"` + `state.checked`. */
 export declare function Checkbox(p: CheckboxProps): React.JSX.Element;
@@ -278,8 +287,9 @@ export declare function Checkbox(p: CheckboxProps): React.JSX.Element;
  * estado do app — quem sabe qual está escolhido é o `useState` da tela, e `checked` sai dele.
  */
 export declare function Radio(p: RadioProps): React.JSX.Element;
-/** De que lado da linha a marca fica: `end` (padrão, como o exemplo da referência) ou `start`. */
-export type AureaRadioIndicatorPlacement = "start" | "end";
+/** De que lado da linha a marca fica: `end` (padrão, como o exemplo da referência) ou `start`. `none` (o lote 139 — o mesmo
+ *  nome da web) tira a marca, só no `card`, em que o cartão inteiro já mostra a escolha; na lista, vale o `end`. */
+export type AureaRadioIndicatorPlacement = "start" | "end" | "none";
 /**
  * O jeito dos itens (CHK-01, 06/10/2026): `list` (padrão) é a linha de sempre; `card` faz de cada
  * item um CARTÃO inteiro tocável — o cartão de escolha.
@@ -395,11 +405,22 @@ export interface SegmentedControlProps extends ViewProps {
         value: string;
         label: React.ReactNode;
         disabled?: boolean;
+        /** O desenho antes do nome (o lote 139 — o mesmo nome da web): 16, a 8 do nome; o escolhido troca para a forma cheia. */
+        icon?: AureaIcon;
     }>;
     value?: string;
     onChange?: (v: string) => void;
     /** Nome do grupo para o leitor de tela. */
     label?: string;
+    /**
+     * A altura (o lote 139 — os nomes e a conta da web): a cápsula na altura do controle do degrau — `sm`, `md` (o padrão),
+     * `lg`, `xl` — e `2xl`, o segmento de 48 com o ícone de 20 e a letra 16.
+     */
+    size?: "sm" | "md" | "lg" | "xl" | "2xl";
+    /** A chave QUEBRA a linha quando não cabe (o lote 139 — o nome da web), em vez de rolar; o trilho ganha o canto do cartão. */
+    wrap?: boolean;
+    /** `vertical` (o lote 139 — o nome da web): em pé, cada segmento na largura toda, com o canto do cartão. */
+    orientation?: "horizontal" | "vertical";
     disabled?: boolean;
     /** Onde o controle fica quando cabe na linha: `start` (padrão), `center` ou `end` (E3). */
     justify?: AureaFilaJustify;
@@ -428,7 +449,7 @@ export type AureaSegmentedControlSelectedStyle = "current" | "neutral" | "contra
  * há teclado aqui**, então o que resta é o que já se faz à mão: papel de grupo de rádio, um
  * `radio` por segmento, e o estado `selected` em quem está escolhido.
  */
-export declare function SegmentedControl({ items, value, onChange, label, disabled, justify, fullWidth, selectedStyle, style, ...rest }: SegmentedControlProps): React.JSX.Element;
+export declare function SegmentedControl({ items, value, onChange, label, disabled, justify, fullWidth, selectedStyle, size, wrap, orientation, style, ...rest }: SegmentedControlProps): React.JSX.Element;
 /**
  * O indicador da opção escolhida, nas listas do `Select` e do `Combobox` (0.32.0): o da referência
  * — a caixa de 20 com o `check` de 16 — e o mesmo glifo da coluna `.combobox-check` da web. A cor

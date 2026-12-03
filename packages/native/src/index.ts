@@ -80,7 +80,7 @@ export type {
 
 export {Badge, Chip, Status, Avatar, KPI, formatarContagem} from "./display.js";
 export type {
-  BadgeProps, ChipProps, StatusProps, AvatarProps, KPIProps, AureaKPIDirection, AureaKPITone, AureaKPIVariant,
+  BadgeProps, ChipProps, StatusProps, AvatarProps, KPIProps, AureaKPIDirection, AureaKPITone, AureaKPIVariant, AureaKPIBar,
   AureaBadgeAnchor, AureaBadgeCategory, AureaBadgeEmphasis, AureaBadgeFit, AureaBadgeSize, AureaBadgeTone,
   AureaStatusVariant, AureaAvatarSize, AureaAvatarTone,
 } from "./display.js";
@@ -162,7 +162,7 @@ export type {
 // não há teclado. E a API é OUTRA: `columns` + `rows`, porque não há `<thead>` para escrever.
 export {Timeline, DataList, Table} from "./data.js";
 export type {
-  TimelineProps, AureaTimelineVariant, DataListProps, TableProps, AureaColumn,
+  TimelineProps, AureaTimelineVariant, DataListProps, TableProps, AureaTableVariant, AureaColumn,
   AureaTimelineItem, AureaDataListItem,
 } from "./data.js";
 

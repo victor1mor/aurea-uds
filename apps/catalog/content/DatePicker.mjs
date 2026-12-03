@@ -22,6 +22,7 @@ export default {
     "Inside a Field, the label names the trigger and the calendar window; the calendar opens with focus on the chosen day.",
     "locale sets the language of the trigger and the calendar together, with the same object Calendar takes. Without it, English.",
     "name sends the LOCAL date as yyyy-mm-dd; a range goes as yyyy-mm-dd/yyyy-mm-dd.",
+    "mode=\"time\" asks for the time, typed in parts (the TimeField), with the value still a Date.",
   ],
 
   examples: [
@@ -46,6 +47,17 @@ export default {
       render: () => h("div", {style: coluna},
         h(Field, {label: "Stay"},
           h(DatePicker, {range: true, defaultValue: {from: new Date(2026, 7, 12), to: new Date(2026, 7, 18)}, name: "stay"}))),
+    },
+    {
+      title: "A time",
+      description: "mode=\"time\" asks for the time instead of the date: the hour and minute typed in parts, with no calendar. The value is a Date, as in the native DatePicker.",
+      code: `<Field label="Pickup">
+  <DatePicker mode="time" defaultValue={new Date(2026, 7, 12, 15, 30)} />
+</Field>`,
+      embed: true,
+      render: () => h("div", {style: coluna},
+        h(Field, {label: "Pickup"},
+          h(DatePicker, {mode: "time", defaultValue: new Date(2026, 7, 12, 15, 30)}))),
     },
     {
       title: "Another language",

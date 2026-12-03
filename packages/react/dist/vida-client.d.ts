@@ -106,6 +106,7 @@ export declare function useAlturaComMola(ref: React.RefObject<HTMLElement | null
 export declare function entrarDeLado(el: HTMLElement | null | undefined, sx: number, sy: number): void;
 /** O QUE SAI DO BORRÃO (a migalha nova da trilha): do lado `sx` até o lugar, saindo do desfoque, com a mola suave. */
 export declare function entrarDoBorrao(el: Element | null | undefined, sx: number): void;
+export declare function useFilaQueAnda(ref: React.RefObject<HTMLElement | null>, chave: string, entrada?: Keyframe[]): void;
 /**
  * O MENU COM VIDA (`DropdownMenu`, `ContextMenu`, `Menubar`, o submenu). Escreve a posição de cada item (`--menu-i`, para a
  * cascata do CSS) e, quando pode animar, põe UM fundo só (`.menu-highlight`) que anda de item em item com a mola firme,
@@ -136,3 +137,32 @@ export declare function useTrocaDoIcone(id: string | null, nome: string | null):
 };
 /** O SINO BALANÇA (a `NotificationCenter` que abre): pendurado no alto, vai e volta e para, com a mola suave. */
 export declare function balancarSino(el: Element | null | undefined): void;
+/**
+ * CHEGA NA VERTICAL, SAINDO DO BORRÃO (o nome novo do `Select`): de `--space-2` abaixo (`sy` 1, a opção vem depois da de
+ * antes) ou acima (`sy` -1, vem antes), aparecendo, com a mola suave.
+ */
+export declare function chegarNaVertical(el: Element | null | undefined, sy: number): void;
+/**
+ * Quando `valor` muda, o elemento chega de baixo (o valor novo vem DEPOIS do velho em `ordem`) ou de cima (vem antes). Na
+ * primeira vez, e sem a pessoa ter mexido na página, nada se move.
+ */
+export declare function useValorQueChega(ref: React.RefObject<Element | null>, valor: string | null | undefined, ordem: readonly string[]): void;
+/**
+ * O ESCOLHIDO SOBE AO CAMPO (o `Combobox`). O texto de dentro de um `<input>` não se move sozinho — mover o campo levaria a
+ * caixa junto. Por isso, durante a troca, uma cópia do texto (`.combobox-value-arriving`) fica por cima, no lugar exato do
+ * texto do campo, e sobe do borrão com a mola suave; o campo esconde o próprio texto (`data-value-arriving`) só por esse
+ * instante. No fim, a cópia sai e o campo volta a ser o de sempre.
+ */
+export declare function subirAoCampo(campo: HTMLInputElement | null | undefined, texto: string): void;
+/**
+ * O VISTO QUE SE DESENHA: quando uma opção da lista PASSA a escolhida (`aria-selected` de falso para verdadeiro — não ao
+ * abrir a lista nem ao carregar a página), o visto dela se desenha da esquerda para a direita, como o da caixa de marcar
+ * (o recorte que abre, no tempo de quem abre), e cresce de 0,6 com a mola firme. Desmarcar apaga na hora.
+ */
+export declare function useVistoQueSeDesenha(ref: React.RefObject<HTMLElement | null>, visto: string): void;
+/**
+ * O DESTAQUE ACOMPANHA A LARGURA: a lista do Select e do Combobox ganha a largura do campo um quadro DEPOIS de montar (quem
+ * a dá é o posicionador), e o destaque que desliza (o lote 137) já tinha medido o item mais estreito. Quando a lista muda de
+ * largura, o destaque aceso toma a medida do item de novo, sem deslizar. Só nas listas: o menu não muda de largura.
+ */
+export declare function useDestaqueAcompanhaALargura(ref: React.RefObject<HTMLElement | null>): void;

@@ -40,6 +40,7 @@ import React, {forwardRef, type AnchorHTMLAttributes, type ChangeEvent, type HTM
 // cliente dentro da marcação de servidor — o `KPI` continua sendo desenhado no servidor, e só o número acende no navegador.
 import {NumeroQueRola} from "./vida-client.js";
 import {AncoraDoSelo, PilhaDeRetratos, SeloQueTroca} from "./vida-conteudo-client.js";
+import {TendenciaQueEntra, TrilhaQueRecebe} from "./vida-dados-client.js";
 import {cx, fundirRender, juntarMarcado, juntarToque, peleDoEixo, type Responsive} from "./pure.js";
 // As contas de cor são funções puras, sem estado e sem navegador (ADR-0069): o `ColorSwatch` usa a do contraste.
 import {contrastingInk, hsbToRgb, parseColor} from "./color.js";
@@ -436,10 +437,12 @@ export function KPI({label,value,trend,direction,tone,directionLabel,variant="ca
   const tom=direction?(tone??TOM_DA_DIRECAO[direction]):undefined;
   // OS NÚMEROS QUE ROLAM (o lote 124): o valor de texto ou número rola quando muda. Em repouso é o `<strong>` de sempre.
   const miolo=<><span className="muted">{label}</span>{typeof value==="string"||typeof value==="number"?<NumeroQueRola as="strong">{String(value)}</NumeroQueRola>:<strong>{value}</strong>}
-    {(trend||trend===0||direction)&&<small className={direction?cx("kpi-trend",`kpi-trend-${direction}`,`kpi-tone-${tom}`):undefined}>
+    {/* A VARIAÇÃO QUE ENTRA DO LADO DO NÚMERO (o lote 138b): quando ela muda, chega de baixo se subiu, de cima se desceu, e a
+        largura acompanha com a mola. Em repouso é o `<small>` de sempre. */}
+    {(trend||trend===0||direction)&&<TendenciaQueEntra chave={`${direction??""}|${typeof trend==="string"||typeof trend==="number"?trend:""}`} direcao={direction} className={direction?cx("kpi-trend",`kpi-trend-${direction}`,`kpi-tone-${tom}`):undefined}>
       {direction&&<span className="kpi-trend-icon" aria-hidden="true"/>}
       {direction&&<span className="sr-only">{directionLabel??PALAVRA_DA_DIRECAO[direction]}</span>}
-      {trend}</small>}</>;
+      {trend}</TendenciaQueEntra>}</>;
   const maior=bars&&bars.length>0?Math.max(...bars.map(b=>b.amount),1):1;
   const escolhida=bars&&bars.length>0?Math.min(Math.max(defaultBar??bars.length-1,0),bars.length-1):-1;
   const leituraDe=(b:KPIBar)=>`${b.label} · ${typeof b.value==="string"||typeof b.value==="number"?b.value:""}`;
@@ -490,11 +493,13 @@ export interface TimelineItem{title:ReactNode;description?:ReactNode;time?:React
   /** O que aconteceu entre este item e o próximo ("6 dias depois"), ao lado da linha. No último item não aparece. */
   between?:ReactNode}
 export function Timeline({items,variant}:{items:TimelineItem[];variant?:TimelineVariant}){const comMoldura=items.some(i=>i.icon!=null);
-  return <ol className={cx("timeline",comMoldura&&"timeline-has-icons")} data-timeline-style={variant}>{items.map((i,n)=><li key={n}>
+  // A NOVIDADE ENTRA NO TOPO (o lote 138b): o item que chega sobe do borrão e os de baixo descem até o lugar novo. Em
+  // repouso é a mesma `<ol>` de sempre.
+  return <TrilhaQueRecebe className={cx("timeline",comMoldura&&"timeline-has-icons")} estilo={variant}>{items.map((i,n)=><li key={n}>
     {i.icon!=null?<span className="timeline-icon" data-tone={i.tone&&i.tone!=="neutral"?i.tone:undefined} aria-hidden="true">{i.icon}</span>:<span className="timeline-dot"/>}
     <div>{i.trailing!=null?<span className="timeline-title-row"><strong>{i.title}</strong><span className="timeline-trailing">{i.trailing}</span></span>:<strong>{i.title}</strong>}
       {i.description&&<p>{i.description}</p>}{i.time&&<small className="muted">{i.time}</small>}
-      {i.between!=null&&n<items.length-1&&<small className="timeline-between">{i.between}</small>}</div></li>)}</ol>}
+      {i.between!=null&&n<items.length-1&&<small className="timeline-between">{i.between}</small>}</div></li>)}</TrilhaQueRecebe>}
 // Prose (item L5): UMA LINHA, e é para ser mesmo — quem transforma Markdown em elementos é o
 // consumidor. A trava do item é no CSS, escopada em `.prose`, e há prova dela no `skin.spec`.
 // Segurança, porque é o caminho de uso mais provável: quem entrega HTML de terceiro por
@@ -525,8 +530,22 @@ interface TypographyBase{align?:TypographyAlign;color?:TypographyColor;tone?:Typ
   numeric?:boolean}
 const tipografia=(tipo:TypographyType,{align,color,tone,weight,truncate,numeric}:TypographyBase,className?:string)=>
   cx("typography",`typography-${tipo}`,(tone??color)==="muted"&&"typography-muted",tone&&tone!=="default"&&tone!=="muted"&&`typography-tone-${tone}`,weight&&`typography-weight-${weight}`,align&&`typography-align-${align}`,truncate&&"typography-truncate",numeric&&"typography-numeric",className);
-export interface TextProps extends Omit<HTMLAttributes<HTMLSpanElement>,"color">,RefAttributes<HTMLSpanElement>,TypographyBase{type?:TypographyType}
-export function Text({type="body",align,color,tone,weight,truncate,numeric,className,...props}:TextProps){return <span className={tipografia(type,{align,color,tone,weight,truncate,numeric},className)} {...props}/>}
+// O lote 138c (o P2): o `Text` da web com as opções soltas do nativo, nos mesmos nomes e valores (`font`, `leading`,
+// `italic`, `tracking`) e o alinhamento do nativo a mais (`auto`, `left`, `right`). Cada uma passada vale por cima do
+// papel, como no nativo. O itálico só existe na fonte do texto (a Inter); nas outras não tem efeito, e o navegador não
+// inclina a letra por conta própria (ADR-0039).
+export type TextFont="ui"|"code"|"heading";
+export type TextLeading="none"|"tight"|"normal"|"relaxed";
+export type TextTracking="tight"|"normal"|"wide"|"wider"|"widest";
+export type TextAlign=TypographyAlign|"auto"|"left"|"right";
+export interface TextProps extends Omit<HTMLAttributes<HTMLSpanElement>,"color">,RefAttributes<HTMLSpanElement>,Omit<TypographyBase,"align">{type?:TypographyType;
+  /** `auto` é o padrão (nenhuma classe); `left` e `right` são o lado da tela, como no nativo; `start` e `end` seguem a escrita. */
+  align?:TextAlign;font?:TextFont;leading?:TextLeading;italic?:boolean;tracking?:TextTracking;
+  /** O BRILHO DE "TRABALHANDO" (o lote 124; de volta no lote 142): uma faixa de luz passa pelas palavras enquanto algo
+   *  trabalha ("Gerando o resumo"). A letra fora da faixa é a do texto de apoio. Marca o texto como ocupado
+   *  (`aria-busy`). Para um texto curto, de uma linha. Com menos movimento, para. */
+  shimmer?:boolean}
+export function Text({type="body",align,color,tone,weight,truncate,numeric,font,leading,italic,tracking,shimmer,className,...props}:TextProps){const lado=align==="left"||align==="right";return <span className={tipografia(type,{align:lado||align==="auto"?undefined:align,color,tone,weight,truncate,numeric},cx(lado&&`typography-align-${align}`,font&&`typography-font-${font}`,leading&&`typography-leading-${leading}`,italic&&"typography-italic",tracking&&`typography-tracking-${tracking}`,shimmer&&"text-shimmer",className))} aria-busy={shimmer||undefined} {...props}/>}
 export interface HeadingProps extends Omit<HTMLAttributes<HTMLHeadingElement>,"color">,RefAttributes<HTMLHeadingElement>,TypographyBase{level?:HeadingLevel}
 // O nível decide o elemento E o tamanho, como na referência: um `h2` tem a cara de título 2.
 export function Heading({level=1,align,color,tone,weight,truncate,numeric,className,...props}:HeadingProps){const Tag=`h${level}` as "h1";return <Tag className={tipografia(`h${level}`,{align,color,tone,weight,truncate,numeric},className)} {...props}/>}

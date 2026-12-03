@@ -19,8 +19,35 @@
 //   • prop de altura. Dimensão não é número (check 23): a caixa mede pelo CSS (`.chart`), e
 //     quem quer outra altura escreve uma classe. Sem prop, sem pixel cru no consumidor.
 import React, {type ReactElement} from "react";
-import {ResponsiveContainer, Tooltip, Legend, type LegendProps} from "recharts";
+import {ResponsiveContainer, Tooltip, Legend, Bar, Line, Area, Pie, Radar, RadialBar, Scatter, Funnel, Treemap, type LegendProps} from "recharts";
 import {cx, useAureaStrings} from "./internal.js";
+import {MOLAS} from "./molas.js";
+import {curvaDaMola} from "./vida-dados-client.js";
+
+// OS TEMPOS DA AUREA NAS MARCAS (o lote 138b, o 1.0-G, a onda 3). O motor anima sozinho a barra que cresce, a linha que se
+// desenha e a fatia que abre — com o tempo e a curva DELE (1,5 s na linha, 0,4 s na barra, a curva "ease"). Aqui cada
+// marca que o app não acertou recebe a mola suave da Aurea: o mesmo tempo (`MOLAS.smooth.duration`) e a mesma curva (a
+// `linear()` do token, lida como função — o motor não lê a folha). Com menos movimento, o próprio motor não anima (a
+// escolha `"auto"` dele pergunta ao sistema). O que o app passou (`animationDuration`, `animationEasing`) vence.
+const MARCAS:ReadonlySet<unknown>=new Set([Bar,Line,Area,Pie,Radar,RadialBar,Scatter,Funnel,Treemap]);
+const CURVA=curvaDaMola("smooth");
+type TempoDaMarca={animationDuration?:number;animationEasing?:unknown;children?:React.ReactNode};
+function comOsTempos(no:React.ReactNode):React.ReactNode{
+  return React.Children.map(no,(f)=>{
+    if(!React.isValidElement<TempoDaMarca>(f))return f;
+    if(f.type===React.Fragment)return React.cloneElement(f,undefined,comOsTempos(f.props.children));
+    const extra=temposQueFaltam(f);
+    return extra?React.cloneElement(f,extra):f;
+  });
+}
+// O que falta a uma marca: o tempo e a curva que o app não passou (nada, se não é marca ou se ele passou os dois).
+function temposQueFaltam(f:React.ReactElement<TempoDaMarca>):TempoDaMarca|null{
+  if(!MARCAS.has(f.type))return null;
+  const extra:TempoDaMarca={};
+  if(f.props.animationDuration==null)extra.animationDuration=MOLAS.smooth.duration;
+  if(f.props.animationEasing==null)extra.animationEasing=CURVA;
+  return Object.keys(extra).length?extra:null;
+}
 
 type Serie = {name?: string | number; value?: unknown; color?: string; dataKey?: string | number};
 
@@ -38,8 +65,10 @@ export function Chart({children, label, className}: ChartProps) {
   // é role="application" com tabindex=0 — quem chega nele pelo Tab ouviria "application" e mais
   // nada. `title` é prop do gráfico do motor, não da caixa, então o repasse é aqui. Se o
   // consumidor já passou o seu, o dele vence.
-  const desenho = React.isValidElement<{title?: string}>(children) && children.props.title == null
-    ? React.cloneElement(children, {title: nome}) : children;
+  // e, dentro dele, as marcas com os tempos da Aurea (o `Treemap` é marca e gráfico ao mesmo tempo)
+  const desenho = React.isValidElement<{title?: string; children?: React.ReactNode} & TempoDaMarca>(children)
+    ? React.cloneElement(children, {...(children.props.title == null ? {title: nome} : {}), ...temposQueFaltam(children)}, comOsTempos(children.props.children))
+    : children;
   return <div className={cx("chart", className)} role="group" aria-label={nome}>
     <ResponsiveContainer width="100%" height="100%">{desenho}</ResponsiveContainer>
   </div>;

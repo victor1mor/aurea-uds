@@ -27,6 +27,9 @@ import { Avatar } from "./identity.js";
 import { DataList } from "./data-display.js";
 import { SegmentedControl, Switch } from "./inputs.js";
 import { Button, IconButton } from "./actions.js";
+// O lote 138c (o 1.0-G, a onda 3): o movimento quando o dado muda depois de montado. Em repouso, o HTML é o de antes.
+import { juntarRef, useDecisaoQueSobe, useDetalhesQueAbrem, useEstadoQueTroca, useListaQueRecebe } from "./vida-agentes-client.js";
+import { NumeroQueRola, useSobeQuandoMuda } from "./vida-client.js";
 // Só a variante: o `Status` já desenha o ponto, e um ícone ao lado dele seria a mesma
 // informação duas vezes. A primeira versão deste mapa tinha um ícone por estado e
 // nenhum era renderizado — código morto nascendo junto com o componente.
@@ -38,9 +41,14 @@ const ESTADO = {
 // aparência; vale por CONTRATO: sem ele cada aplicação escreveria o seu par
 // estado→variante, e a mesma condição apareceria de seis jeitos na mesma tela — que é
 // exatamente o que a Parte J existe para impedir, um nível acima.
-export function AgentStatus({ state = "idle", label, className, ...props }) {
+export function AgentStatus({ state = "idle", label, className, ref, ...props }) {
     const s = useAureaStrings();
-    return _jsx(Status, { variant: proprio(ESTADO, state), className: className, "data-state": state, ...props, children: label ?? proprio(s.agentState, state) });
+    // o lote 138c: a atividade nova sobe do borrão e a largura acompanha (o rótulo em texto; o JSX troca pelo estado)
+    const el = React.useRef(null);
+    const texto = label ?? proprio(s.agentState, state);
+    useEstadoQueTroca(el, typeof texto === "string" ? texto : state);
+    const juntar = React.useMemo(() => juntarRef(ref, el), [ref]);
+    return _jsx(Status, { ref: juntar, variant: proprio(ESTADO, state), className: className, "data-state": state, ...props, children: texto });
 }
 // AgentCard — a identidade do agente: quem é, em que estado está, o que sabe fazer.
 export function AgentCard({ name, description, avatarSrc, model, state, capabilities, actions, className, ...props }) {
@@ -75,10 +83,15 @@ export function AgentInspector({ title, sections, children, className, ...props 
 // Entrada e saída são `group` NOMEADO, e não `<h3>` — mesmo defeito e mesma correção do
 // `AgentInspector` (09/08/2026): nível de título fixo dentro de um componente vira salto de
 // hierarquia na página que o hospeda.
-export function InvocationPanel({ title, input, steps, output, running, className, ...props }) {
+export function InvocationPanel({ title, input, steps, output, running, className, ref, ...props }) {
     const s = useAureaStrings();
     const uid = React.useId();
-    return _jsxs("section", { className: cx("card", "invocation", className), "aria-label": typeof title === "string" ? title : s.invocationLabel, "aria-busy": running || undefined, ...props, children: [title && _jsxs("header", { className: "invocation-head", children: [_jsx("strong", { children: title }), running && _jsx(AgentStatus, { state: "running" })] }), input && _jsxs("div", { className: "invocation-io", role: "group", "aria-labelledby": `${uid}-in`, children: [_jsx("p", { id: `${uid}-in`, className: "invocation-label", children: s.invocationInput }), _jsx("div", { children: input })] }), !!steps?.length && _jsx("ol", { className: "invocation-steps", children: steps.map(st => _jsx("li", { className: "invocation-step", "data-state": st.state ?? "done", children: st.content
+    // o lote 138c: o passo novo abre a altura; o passo que tem corpo abre com a mola
+    const el = React.useRef(null);
+    useListaQueRecebe(el, ".invocation-step", "altura");
+    useDetalhesQueAbrem(el);
+    const juntar = React.useMemo(() => juntarRef(ref, el), [ref]);
+    return _jsxs("section", { ref: juntar, className: cx("card", "invocation", className), "aria-label": typeof title === "string" ? title : s.invocationLabel, "aria-busy": running || undefined, ...props, children: [title && _jsxs("header", { className: "invocation-head", children: [_jsx("strong", { children: title }), running && _jsx(AgentStatus, { state: "running" })] }), input && _jsxs("div", { className: "invocation-io", role: "group", "aria-labelledby": `${uid}-in`, children: [_jsx("p", { id: `${uid}-in`, className: "invocation-label", children: s.invocationInput }), _jsx("div", { children: input })] }), !!steps?.length && _jsx("ol", { className: "invocation-steps", children: steps.map(st => _jsx("li", { className: "invocation-step", "data-state": st.state ?? "done", children: st.content
                         ? _jsxs("details", { children: [_jsxs("summary", { children: [st.label, st.detail && _jsxs("span", { className: "hint", children: [" \u00B7 ", st.detail] })] }), _jsx("div", { className: "invocation-step-body", children: st.content })] })
                         : _jsxs("span", { children: [st.label, st.detail && _jsxs("span", { className: "hint", children: [" \u00B7 ", st.detail] })] }) }, st.id)) }), output && _jsxs("div", { className: "invocation-io", role: "group", "aria-labelledby": `${uid}-out`, children: [_jsx("p", { id: `${uid}-out`, className: "invocation-label", children: s.invocationOutput }), _jsx("div", { children: output })] })] });
 }
@@ -93,14 +106,23 @@ const TAREFA = {
 // a contagem de tokens e o custo são o `ModelUsage` (H11) e o `CostMeter` (H12),
 // os pontos de controle são o `TraceTimeline` (H9), o responsável é o `AgentCard` (H1). Absorvê-los
 // aqui faria a fila responder por quatro contratos e nenhum deles direito.
-export function TaskQueue({ tasks, label, onRetry, className, ...props }) {
+export function TaskQueue({ tasks, label, onRetry, className, ref, ...props }) {
     const s = useAureaStrings();
-    return _jsx("ol", { className: cx("task-queue", className), "aria-label": label ?? s.taskQueueLabel, ...props, children: tasks.map(t => _jsxs("li", { className: "task-item", "data-state": t.state, children: [_jsxs("div", { className: "task-line", children: [_jsx("span", { className: "task-title", children: t.title }), t.priority && _jsx(Badge, { variant: t.priority === "high" ? "warning" : "neutral", children: s.taskPriority[t.priority] }), _jsx(Status, { variant: proprio(TAREFA, t.state), children: proprio(s.taskState, t.state) }), t.state === "failed" && onRetry && _jsx(IconButton, { variant: "ghost", size: "sm", icon: "arrow-counter-clockwise", label: `${s.uploadRetry} ${t.title}`, onClick: () => onRetry(t) })] }), t.description && _jsx("p", { className: "task-desc", children: t.description }), t.state === "running" && t.progress != null && _jsx(Progress, { value: Math.round(t.progress * 100), label: t.title })] }, t.id)) });
+    // o lote 138c: a tarefa nova abre a altura e o fundo acende no tom dela uma vez; as outras deslizam até o lugar novo
+    const el = React.useRef(null);
+    useListaQueRecebe(el, ".task-item", "altura", true);
+    const juntar = React.useMemo(() => juntarRef(ref, el), [ref]);
+    return _jsx("ol", { ref: juntar, className: cx("task-queue", className), "aria-label": label ?? s.taskQueueLabel, ...props, children: tasks.map(t => _jsxs("li", { className: "task-item", "data-state": t.state, children: [_jsxs("div", { className: "task-line", children: [_jsx("span", { className: "task-title", children: t.title }), t.priority && _jsx(Badge, { variant: t.priority === "high" ? "warning" : "neutral", children: s.taskPriority[t.priority] }), _jsx(Status, { variant: proprio(TAREFA, t.state), children: proprio(s.taskState, t.state) }), t.state === "failed" && onRetry && _jsx(IconButton, { variant: "ghost", size: "sm", icon: "arrow-counter-clockwise", label: `${s.uploadRetry} ${t.title}`, onClick: () => onRetry(t) })] }), t.description && _jsx("p", { className: "task-desc", children: t.description }), t.state === "running" && t.progress != null && _jsx(Progress, { value: Math.round(t.progress * 100), label: t.title })] }, t.id)) });
 }
 // HumanApproval — o portão: o que vai acontecer, e a decisão de uma pessoa.
-export function HumanApproval({ title, description, details, risk, reasoning, deadline, decision, onApprove, onDeny, className, ...props }) {
+export function HumanApproval({ title, description, details, risk, reasoning, deadline, decision, onApprove, onDeny, className, ref, ...props }) {
     const s = useAureaStrings();
-    return _jsxs("section", { className: cx("card", "approval", className), "aria-label": typeof title === "string" ? title : s.approvalLabel, ...props, children: [_jsxs("header", { className: "approval-head", children: [_jsx("strong", { children: title }), risk && _jsx(Badge, { variant: risk === "high" ? "danger" : risk === "medium" ? "warning" : "neutral", children: s.approvalRisk[risk] })] }), description && _jsx("p", { className: "approval-desc", children: description }), !!details?.length && _jsx(DataList, { items: details }), reasoning && _jsx("p", { className: "approval-reason", children: reasoning }), deadline && _jsxs("p", { className: "hint", children: [s.approvalDeadline, ": ", deadline] }), decision
+    // o lote 138c: decidido, o resultado sobe do borrão; o pedido seguinte (outro título) sobe inteiro, numa troca só
+    const el = React.useRef(null);
+    useDecisaoQueSobe(el, decision);
+    useSobeQuandoMuda(el, typeof title === "string" ? title : undefined);
+    const juntar = React.useMemo(() => juntarRef(ref, el), [ref]);
+    return _jsxs("section", { ref: juntar, className: cx("card", "approval", className), "aria-label": typeof title === "string" ? title : s.approvalLabel, ...props, children: [_jsxs("header", { className: "approval-head", children: [_jsx("strong", { children: title }), risk && _jsx(Badge, { variant: risk === "high" ? "danger" : risk === "medium" ? "warning" : "neutral", children: s.approvalRisk[risk] })] }), description && _jsx("p", { className: "approval-desc", children: description }), !!details?.length && _jsx(DataList, { items: details }), reasoning && _jsx("p", { className: "approval-reason", children: reasoning }), deadline && _jsxs("p", { className: "hint", children: [s.approvalDeadline, ": ", deadline] }), decision
                 ? _jsx(Alert, { variant: decision === "approved" ? "success" : "warning", children: decision === "approved" ? s.approvalApproved : s.approvalDenied })
                 : _jsxs("footer", { className: "approval-actions", children: [_jsx(Button, { variant: "tertiary", onClick: onDeny, children: s.approvalDeny }), _jsx(Button, { variant: "primary", onClick: onApprove, children: s.approvalApprove })] })] });
 }
@@ -120,9 +142,13 @@ export function ToolPermission({ tools, onChange, label, className, ...props }) 
 // saída de texto que se acumula; isto é `role="feed"` do APG — uma lista de artigos que
 // a pessoa percorre, cada um com título, hora e gravidade próprios. Um evento tem
 // estrutura; uma linha de log é texto.
-export function EventStream({ events, label, follow, className, ...props }) {
+export function EventStream({ events, label, follow, className, ref, ...props }) {
     const s = useAureaStrings();
     const fim = React.useRef(null);
+    // o lote 138c: o evento novo sobe do borrão; os que estavam deslizam até o lugar novo
+    const el = React.useRef(null);
+    useListaQueRecebe(el, ".event-item", "sobe");
+    const juntar = React.useMemo(() => juntarRef(ref, el), [ref]);
     // "Seguir o fim" é o comportamento que distingue um fluxo ao vivo de uma lista: sem
     // ele, quem está lendo o topo perde o que chega. Com ele E sem controle, quem está
     // lendo o MEIO é arrastado para baixo — por isso é uma prop, e não o default.
@@ -142,7 +168,7 @@ export function EventStream({ events, label, follow, className, ...props }) {
     // prévia do catálogo parou de sair vazia. Agora cada grupo é um feed com NOME próprio (a data),
     // o rótulo deixou de ser título de nível fixo, e sem agrupamento nenhum o feed único continua
     // se chamando como o componente todo.
-    return _jsxs("section", { className: cx("event-stream", className), "aria-label": label ?? s.eventStreamLabel, "aria-busy": follow || undefined, ...props, children: [grupos.map((g, gi) => _jsxs(React.Fragment, { children: [g.nome && _jsx("p", { className: "event-group", children: g.nome }), _jsx("div", { className: "event-group-feed", role: "feed", "aria-label": g.nome ?? label ?? s.eventStreamLabel, children: g.itens.map(e => _jsxs("article", { className: "event-item", "data-severity": e.severity ?? "info", "aria-labelledby": `ev-${e.id}`, children: [_jsx("span", { className: "event-dot", "aria-hidden": "true" }), _jsxs("div", { className: "event-body", children: [_jsx("span", { id: `ev-${e.id}`, children: e.title }), e.detail && _jsx("span", { className: "hint", children: e.detail })] }), e.time && _jsx("time", { className: "event-time", children: e.time })] }, e.id)) })] }, g.nome ?? gi)), _jsx("div", { ref: fim })] });
+    return _jsxs("section", { ref: juntar, className: cx("event-stream", className), "aria-label": label ?? s.eventStreamLabel, "aria-busy": follow || undefined, ...props, children: [grupos.map((g, gi) => _jsxs(React.Fragment, { children: [g.nome && _jsx("p", { className: "event-group", children: g.nome }), _jsx("div", { className: "event-group-feed", role: "feed", "aria-label": g.nome ?? label ?? s.eventStreamLabel, children: g.itens.map(e => _jsxs("article", { className: "event-item", "data-severity": e.severity ?? "info", "aria-labelledby": `ev-${e.id}`, children: [_jsx("span", { className: "event-dot", "aria-hidden": "true" }), _jsxs("div", { className: "event-body", children: [_jsx("span", { id: `ev-${e.id}`, children: e.title }), e.detail && _jsx("span", { className: "hint", children: e.detail })] }), e.time && _jsx("time", { className: "event-time", children: e.time })] }, e.id)) })] }, g.nome ?? gi)), _jsx("div", { ref: fim })] });
 }
 // TraceTimeline — quanto cada passo demorou, em cascata.
 //
@@ -155,12 +181,16 @@ export function EventStream({ events, label, follow, className, ...props }) {
 // (chamada de modelo, execução de ferramenta, busca…). Cor por categoria numa paleta travada é
 // o mesmo defeito que o H.a recusou; `kind` entra como TEXTO, que é legível também por
 // quem não distingue as cores.
-export function TraceTimeline({ spans, label, className, ...props }) {
+export function TraceTimeline({ spans, label, className, ref, ...props }) {
     const s = useAureaStrings();
+    // o lote 138c: o passo novo sobe do borrão; a barra que cresce com o tempo anda com a mola (no CSS)
+    const el = React.useRef(null);
+    useListaQueRecebe(el, ".trace-span", "sobe");
+    const juntar = React.useMemo(() => juntarRef(ref, el), [ref]);
     const min = Math.min(...spans.map(x => x.start), 0);
     const max = Math.max(...spans.map(x => x.end), min + 1);
     const janela = max - min || 1;
-    return _jsx("ol", { className: cx("trace", className), "aria-label": label ?? s.traceLabel, ...props, children: spans.map(sp => {
+    return _jsx("ol", { ref: juntar, className: cx("trace", className), "aria-label": label ?? s.traceLabel, ...props, children: spans.map(sp => {
             const off = ((sp.start - min) / janela) * 100, larg = Math.max(((sp.end - sp.start) / janela) * 100, 1);
             return _jsxs("li", { className: "trace-span", "data-error": sp.error || undefined, style: { ["--trace-depth"]: String(sp.depth ?? 0) }, children: [_jsxs("span", { className: "trace-label", children: [sp.label, sp.kind && _jsxs("span", { className: "hint", children: [" \u00B7 ", sp.kind] })] }), _jsx("span", { className: "trace-track", role: "meter", "aria-label": typeof sp.label === "string" ? sp.label : s.traceLabel, "aria-valuemin": min, "aria-valuemax": max, "aria-valuenow": sp.end - sp.start, "aria-valuetext": `${sp.end - sp.start}`, children: _jsx("span", { className: "trace-bar", style: { insetInlineStart: `${off}%`, inlineSize: `${larg}%` } }) })] }, sp.id);
         }) });
@@ -171,7 +201,13 @@ const SAUDE = {
 // HealthMatrix — o que está de pé, numa grade.
 export function HealthMatrix({ entries, label, className, ...props }) {
     const s = useAureaStrings();
-    return _jsx("ul", { className: cx("health-matrix", className), "aria-label": label ?? s.healthLabel, ...props, children: entries.map(e => _jsxs("li", { className: "health-cell", "data-state": e.state, children: [_jsx("span", { className: "health-name", children: e.name }), _jsx(Status, { variant: proprio(SAUDE, e.state), children: proprio(s.healthState, e.state) }), e.detail && _jsx("span", { className: "hint", children: e.detail })] }, e.id)) });
+    return _jsx("ul", { className: cx("health-matrix", className), "aria-label": label ?? s.healthLabel, ...props, children: entries.map(e => _jsx(CelulaDeSaude, { entrada: e, rotulo: proprio(s.healthState, e.state) }, e.id)) });
+}
+// Uma célula por componente, para cada uma ter o seu estado que troca (o lote 138c): a marcação é a de antes.
+function CelulaDeSaude({ entrada: e, rotulo }) {
+    const el = React.useRef(null);
+    useEstadoQueTroca(el, rotulo);
+    return _jsxs("li", { className: "health-cell", "data-state": e.state, children: [_jsx("span", { className: "health-name", children: e.name }), _jsx(Status, { ref: el, variant: proprio(SAUDE, e.state), children: rotulo }), e.detail && _jsx("span", { className: "hint", children: e.detail })] });
 }
 // ─────────────────────────────────────────────────────────────────────────────
 // H.e — custo e memória: quanto se consumiu, contra que teto, e o que ficou guardado.
@@ -218,9 +254,12 @@ export function ModelUsage({ entries, metric = "tokens", label, currency = "USD"
     // lista de barras fora de ordem obriga a varrer tudo para achar o maior, que é a única
     // coisa que ela existe para responder de relance. Cópia, não `sort` no array de quem chamou.
     const linhas = [...entries].sort((a, b) => valor(b) - valor(a));
-    return _jsxs("section", { className: cx("card", "model-usage", className), "aria-label": label ?? s.modelUsageLabel, ...props, children: [_jsxs("header", { className: "metric-total", children: [_jsx("strong", { children: fmt(total) }), _jsx("span", { className: "hint", children: s.usageMetric[metric] })] }), _jsx("ul", { className: "model-usage-list", children: linhas.map(e => {
+    // o lote 138c: os números rolam até o valor novo, as barras enchem em cascata (no CSS) e a linha que passa outra desliza
+    const lista = React.useRef(null);
+    useListaQueRecebe(lista, ".model-usage-row", "sobe");
+    return _jsxs("section", { className: cx("card", "model-usage", className), "aria-label": label ?? s.modelUsageLabel, ...props, children: [_jsxs("header", { className: "metric-total", children: [_jsx(NumeroQueRola, { as: "strong", children: fmt(total) }), _jsx("span", { className: "hint", children: s.usageMetric[metric] })] }), _jsx("ul", { ref: lista, className: "model-usage-list", children: linhas.map(e => {
                     const v = valor(e), pct = total > 0 ? (v / total) * 100 : 0;
-                    return _jsxs("li", { className: "model-usage-row", children: [_jsxs("span", { className: "model-usage-name", children: [e.model, e.provider && _jsxs("span", { className: "hint", children: [" \u00B7 ", e.provider] })] }), _jsx("span", { className: "model-usage-track", role: "meter", "aria-label": e.model, "aria-valuemin": 0, "aria-valuemax": total || 1, "aria-valuenow": v, "aria-valuetext": fmt(v), children: _jsx("span", { className: "model-usage-bar", style: { inlineSize: `${pct}%` } }) }), _jsx("span", { className: "model-usage-value", children: fmt(v) })] }, e.id);
+                    return _jsxs("li", { className: "model-usage-row", children: [_jsxs("span", { className: "model-usage-name", children: [e.model, e.provider && _jsxs("span", { className: "hint", children: [" \u00B7 ", e.provider] })] }), _jsx("span", { className: "model-usage-track", role: "meter", "aria-label": e.model, "aria-valuemin": 0, "aria-valuemax": total || 1, "aria-valuenow": v, "aria-valuetext": fmt(v), children: _jsx("span", { className: "model-usage-bar", style: { inlineSize: `${pct}%` } }) }), _jsx(NumeroQueRola, { className: "model-usage-value", children: fmt(v) })] }, e.id);
                 }) })] });
 }
 // CostMeter — o gasto contra um TETO.
@@ -239,7 +278,7 @@ export function CostMeter({ spent, limit, softLimit, currency = "USD", locale = 
     const fmt = (n) => dinheiro(n, currency, locale);
     const estado = limit != null && spent >= limit ? "over" : softLimit != null && spent >= softLimit ? "near" : "under";
     const temTeto = limit != null && limit > 0;
-    return _jsxs("section", { className: cx("card", "cost-meter", className), "data-state": estado, "aria-label": label ?? s.costMeterLabel, ...props, children: [_jsxs("header", { className: "metric-total", children: [_jsx("strong", { children: fmt(spent) }), _jsx("span", { className: "hint", children: period ?? s.costMeterSpent })] }), temTeto && _jsxs(_Fragment, { children: [_jsx("span", { className: "cost-meter-track", role: "meter", "aria-label": typeof label === "string" ? label : s.costMeterLabel, "aria-valuemin": 0, "aria-valuemax": limit, "aria-valuenow": Math.min(spent, limit), "aria-valuetext": `${fmt(spent)} / ${fmt(limit)}`, children: _jsx("span", { className: "cost-meter-bar", style: { inlineSize: `${Math.min((spent / limit) * 100, 100)}%` } }) }), _jsxs("p", { className: "hint", children: [spent < limit ? `${fmt(limit - spent)} ${s.costMeterRemaining}` : s.costMeterExceeded, " \u00B7 ", fmt(limit)] })] }), !!segments?.length && _jsx(DataList, { items: segments.map(g => ({ term: g.label, value: fmt(g.amount) })) }), estado !== "under" && _jsx(Alert, { variant: estado === "over" ? "danger" : "warning", children: estado === "over" ? s.costMeterOver : s.costMeterNear })] });
+    return _jsxs("section", { className: cx("card", "cost-meter", className), "data-state": estado, "aria-label": label ?? s.costMeterLabel, ...props, children: [_jsxs("header", { className: "metric-total", children: [_jsx(NumeroQueRola, { as: "strong", children: fmt(spent) }), _jsx("span", { className: "hint", children: period ?? s.costMeterSpent })] }), temTeto && _jsxs(_Fragment, { children: [_jsx("span", { className: "cost-meter-track", role: "meter", "aria-label": typeof label === "string" ? label : s.costMeterLabel, "aria-valuemin": 0, "aria-valuemax": limit, "aria-valuenow": Math.min(spent, limit), "aria-valuetext": `${fmt(spent)} / ${fmt(limit)}`, children: _jsx("span", { className: "cost-meter-bar", style: { inlineSize: `${Math.min((spent / limit) * 100, 100)}%` } }) }), _jsxs("p", { className: "hint", children: [spent < limit ? `${fmt(limit - spent)} ${s.costMeterRemaining}` : s.costMeterExceeded, " \u00B7 ", fmt(limit)] })] }), !!segments?.length && _jsx(DataList, { items: segments.map(g => ({ term: g.label, value: fmt(g.amount) })) }), estado !== "under" && _jsx(Alert, { variant: estado === "over" ? "danger" : "warning", children: estado === "over" ? s.costMeterOver : s.costMeterNear })] });
 }
 const LANCAMENTO = {
     added: "success", updated: "info", recalled: "neutral", forgotten: "warning",
@@ -259,9 +298,14 @@ const LANCAMENTO = {
 // barril leve. Importá-lo aqui faria quem instala a biblioteca pelo Button passar a precisar
 // da tabela. O plano previa o contrário; a fronteira do pacote vence o plano. Quem quiser
 // ordenar e filtrar o razão compõe as duas coisas na aplicação — o exemplo do catálogo mostra.
-export function MemoryLedger({ records, label, className, ...props }) {
+export function MemoryLedger({ records, label, className, ref, ...props }) {
     const s = useAureaStrings();
-    return _jsx("ol", { className: cx("memory-ledger", className), "aria-label": label ?? s.memoryLabel, ...props, children: records.map(r => _jsxs("li", { className: "memory-entry", "data-operation": r.operation, "data-scope": r.scope, children: [_jsxs("div", { className: "memory-line", children: [_jsx(Badge, { variant: proprio(LANCAMENTO, r.operation), children: proprio(s.memoryOperation, r.operation) }), _jsx(Badge, { children: proprio(s.memoryScope, r.scope) }), _jsx("span", { className: "memory-content", children: r.content }), r.time && _jsx("time", { className: "memory-time", children: r.time })] }), (r.source || r.details?.length) && _jsxs("details", { className: "memory-provenance", children: [_jsx("summary", { children: s.memoryProvenance }), r.source && _jsx("p", { className: "memory-source", children: r.source }), !!r.details?.length && _jsx(DataList, { items: r.details })] })] }, r.id)) });
+    // o lote 138c: a linha nova sobe do borrão e as outras deslizam até o lugar (o filtro fecha os vãos); a origem abre com a mola
+    const el = React.useRef(null);
+    useListaQueRecebe(el, ".memory-entry", "sobe");
+    useDetalhesQueAbrem(el);
+    const juntar = React.useMemo(() => juntarRef(ref, el), [ref]);
+    return _jsx("ol", { ref: juntar, className: cx("memory-ledger", className), "aria-label": label ?? s.memoryLabel, ...props, children: records.map(r => _jsxs("li", { className: "memory-entry", "data-operation": r.operation, "data-scope": r.scope, children: [_jsxs("div", { className: "memory-line", children: [_jsx(Badge, { variant: proprio(LANCAMENTO, r.operation), children: proprio(s.memoryOperation, r.operation) }), _jsx(Badge, { children: proprio(s.memoryScope, r.scope) }), _jsx("span", { className: "memory-content", children: r.content }), r.time && _jsx("time", { className: "memory-time", children: r.time })] }), (r.source || r.details?.length) && _jsxs("details", { className: "memory-provenance", children: [_jsx("summary", { children: s.memoryProvenance }), r.source && _jsx("p", { className: "memory-source", children: r.source }), !!r.details?.length && _jsx(DataList, { items: r.details })] })] }, r.id)) });
 }
 const RECADO = {
     request: "info", response: "success", handoff: "primary", broadcast: "neutral", error: "danger",

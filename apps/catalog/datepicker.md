@@ -24,6 +24,8 @@ import {DatePicker} from "@aurea-uds/react/calendar";
 
 - name sends the LOCAL date as yyyy-mm-dd; a range goes as yyyy-mm-dd/yyyy-mm-dd.
 
+- mode="time" asks for the time, typed in parts (the TimeField), with the value still a Date.
+
 ## Examples
 
 ### A range
@@ -33,6 +35,16 @@ The first pick is one end and the second the other, in any order.
 ```tsx
 <Field label="Stay">
   <DatePicker range defaultValue={{from: new Date(2026, 7, 12), to: new Date(2026, 7, 18)}} name="stay" />
+</Field>
+```
+
+### A time
+
+mode="time" asks for the time instead of the date: the hour and minute typed in parts, with no calendar. The value is a Date, as in the native DatePicker.
+
+```tsx
+<Field label="Pickup">
+  <DatePicker mode="time" defaultValue={new Date(2026, 7, 12, 15, 30)} />
 </Field>
 ```
 
@@ -72,6 +84,7 @@ The field height, on the same scale as Select and Input. md is the default.
 | `defaultValue` | `Date \| DateRange` | — | The starting date when you do not control it. |
 | `onChange` | `(value) => void` | — | Called on every pick. A single date closes the calendar; a range closes on the second pick. |
 | `range` | `boolean` | false | Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. |
+| `mode` | `"date" \| "time"` | "date" | time asks for the time instead of the date: the hour and minute typed in parts (the TimeField), with no calendar, and the value a Date as in the native package. |
 | `minimumDate` | `Date` | — | Days before it are disabled, and the calendar does not go back past its month. |
 | `maximumDate` | `Date` | — | Days after it are disabled, and the calendar does not go past its month. |
 | `format` | `(d: Date) => string` | the locale's language | How a date is written on the trigger. The default is day, short month and year in the language of locale — English without it, the same on the server and in the browser. |

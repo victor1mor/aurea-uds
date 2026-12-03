@@ -55,10 +55,12 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 //   .table th/td      :1184           altura `row-h`, padding-inline 14, divisória embaixo
 //   .table th         :1185           `subtle-foreground`, fundo `surface-2`, textXs, CAIXA ALTA
 import * as React from "react";
-import { FlatList, Pressable, View, useWindowDimensions, } from "react-native";
-import { aroDoEstilo, canto, criarFolha, marcaDoEstilo, peleDoPonto, preenchimento } from "./estilos.js";
+import { Animated, FlatList, Pressable, View, useWindowDimensions, } from "react-native";
+import { aroDoEstilo, canto, criarFolha, marcaDoEstilo, misturaOpaca, peleDoPonto, preenchimento } from "./estilos.js";
 import { IconeEmMoldura } from "./moldura.js";
 import { Text } from "./text.js";
+import { estiloQueAssenta } from "./vida.js";
+import { useNovidadeQueEntra } from "./vida-dados.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
 const folha = criarFolha((t) => ({
     // ── Timeline ──
@@ -112,6 +114,10 @@ const folha = criarFolha((t) => ({
     grupo: { ...canto(t.size.radiusLg), backgroundColor: t.color.card, overflow: "hidden" },
     linhaNoGrupo: { ...canto(0), backgroundColor: "transparent" },
     divisoria: { height: t.size.borderWidth, backgroundColor: preenchimento(t, 2) },
+    // `rows` e `striped` (o par da web, o lote 138b): a fileira sem o cartão, o vão de 4, e a listra a 6% com o canto de 16
+    tabelaSolta: { gap: t.size.space1 },
+    linhaSolta: { backgroundColor: "transparent" },
+    listraSolta: { backgroundColor: preenchimento(t, 1), ...canto(t.size.radiusLg) },
     vazio: { paddingVertical: t.size.space6, alignItems: "center" },
 }));
 /**
@@ -144,6 +150,8 @@ export function Timeline({ items, variant, virtualized = false, style, testID })
     // ficariam em colunas diferentes conforme o item. O trilho vai ao centro dela.
     const comMoldura = items.some((i) => i.icon != null);
     const marcador = comMoldura ? t.size.space10 : t.size.space3;
+    // os itens se comparam pelo título (a chave do item é a posição, e a de todos muda quando um chega no topo)
+    const novidade = useNovidadeQueEntra(items.map((i, n) => typeof i.title === "string" ? i.title : `#${n}`));
     // O `time` (ADR-0084): a hora numa coluna de 52 (`space12` + `space1`, a mesma da web) à esquerda do ponto; o ponto, o
     // trilho e o texto "entre" andam junto com ela.
     const colunaDaHora = variant === "time" ? t.size.space12 + t.size.space1 : 0;
@@ -191,7 +199,13 @@ export function Timeline({ items, variant, virtualized = false, style, testID })
             // conforme se rola. Os pontos continuam, e são eles que marcam os eventos.
             style: style, testID: testID }));
     }
-    return (_jsxs(View, { accessibilityRole: "list", style: [s.trilha, style], testID: testID, ...marcaDoEstilo("timelineStyle", variant), children: [items.length > 0 ? _jsx(View, { style: [s.trilho, { left: recuo + marcador / 2 }] }) : null, items.map((item, n) => _jsx(React.Fragment, { children: desenhar(item, n) }, n))] }));
+    return (_jsxs(View, { accessibilityRole: "list", style: [s.trilha, style], testID: testID, ...marcaDoEstilo("timelineStyle", variant), children: [items.length > 0 ? _jsx(View, { style: [s.trilho, { left: recuo + marcador / 2 }] }) : null, items.map((item, n) => {
+                // A NOVIDADE ENTRA (o lote 138b): o item que acabou de chegar sobe `space2` aparecendo, com a mola suave
+                const v = novidade(n);
+                return v
+                    ? _jsx(Animated.View, { style: estiloQueAssenta(v, { sobe: t.size.space2 }), children: desenhar(item, n) }, n)
+                    : _jsx(React.Fragment, { children: desenhar(item, n) }, n);
+            })] }));
 }
 /**
  * Os pares termo → valor.
@@ -245,10 +259,16 @@ export function DataList({ items, layout = "auto", style, testID }) {
  * cartão. É o que impede o defeito da tabela virada em lista: quatro números soltos, um embaixo
  * do outro, sem dizer o que cada um é.
  */
-export function Table({ caption, columns, rows, keyExtractor, onRowPress, empty, dividers, virtualized = false, style, testID, }) {
+export function Table({ caption, columns, rows, keyExtractor, onRowPress, empty, dividers, variant = "default", striped, virtualized = false, style, testID, }) {
     const t = useAureaTokens();
     const s = folha(t);
-    const agrupada = !!dividers && t.brand !== "ember";
+    const soltas = variant === "rows";
+    const agrupada = !!dividers && !soltas && t.brand !== "ember";
+    // a pele de cada fileira pela posição: a listra (a 1ª, a 3ª…) e o `rows` sem cartão
+    const peleDaFileira = (n) => [
+        soltas && s.linhaSolta,
+        striped && n % 2 === 0 && (soltas ? s.listraSolta : { backgroundColor: misturaOpaca(t.color.foreground, t.color.card, 0.06) }),
+    ];
     const strings = useAureaStrings();
     const principal = columns.find((c) => c.primary);
     const secundarias = columns.filter((c) => c !== principal);
@@ -258,7 +278,7 @@ export function Table({ caption, columns, rows, keyExtractor, onRowPress, empty,
         const bruto = linha[coluna.key];
         return bruto == null ? "" : String(bruto);
     }, []);
-    const desenharLinha = React.useCallback((linha) => {
+    const desenharLinha = React.useCallback((linha, n) => {
         const corpo = (_jsxs(_Fragment, { children: [principal ? (_jsx(View, { accessible: true, children: (() => {
                         const v = conteudo(principal, linha);
                         // ADR-0077: o número da tabela fica na fonte do texto, com algarismos de mesma largura (como na web);
@@ -276,9 +296,10 @@ export function Table({ caption, columns, rows, keyExtractor, onRowPress, empty,
         // nada — e o leitor de tela a anunciaria como botão.
         // A linha é o item da lista; a tocável é um botão DENTRO dele (o papel de item não pode ir no botão).
         return onRowPress
-            ? _jsx(View, { role: "listitem", children: _jsx(Pressable, { accessibilityRole: "button", onPress: () => onRowPress(linha), style: [s.linha, s.linhaTocavel, agrupada && s.linhaNoGrupo], children: corpo }) })
-            : _jsx(View, { role: "listitem", style: [s.linha, agrupada && s.linhaNoGrupo], children: corpo });
-    }, [principal, secundarias, conteudo, onRowPress, s, agrupada]);
+            ? _jsx(View, { role: "listitem", children: _jsx(Pressable, { accessibilityRole: "button", onPress: () => onRowPress(linha), style: ({ pressed }) => [s.linha, s.linhaTocavel, agrupada && s.linhaNoGrupo, peleDaFileira(n),
+                        soltas && pressed && s.listraSolta], children: corpo }) })
+            : _jsx(View, { role: "listitem", style: [s.linha, agrupada && s.linhaNoGrupo, peleDaFileira(n)], children: corpo });
+    }, [principal, secundarias, conteudo, onRowPress, s, agrupada, soltas, striped, t]);
     const chave = React.useCallback((linha, n) => keyExtractor ? keyExtractor(linha, n) : String(n), [keyExtractor]);
     const nomeDaLista = typeof caption === "string" ? caption : strings.tableLabel;
     if (rows.length === 0) {
@@ -287,7 +308,7 @@ export function Table({ caption, columns, rows, keyExtractor, onRowPress, empty,
                 : _jsx(Text, { size: "sm", tone: "muted", children: strings.dataEmpty }) }));
     }
     if (virtualized) {
-        return (_jsx(FlatList, { accessibilityRole: "list", accessibilityLabel: nomeDaLista, data: rows, keyExtractor: chave, renderItem: ({ item }) => desenharLinha(item), ItemSeparatorComponent: () => _jsx(View, { "aria-hidden": true, style: agrupada ? s.divisoria : { height: t.size.space2 } }), style: [agrupada && s.grupo, style], testID: testID }));
+        return (_jsx(FlatList, { accessibilityRole: "list", accessibilityLabel: nomeDaLista, data: rows, keyExtractor: chave, renderItem: ({ item, index }) => desenharLinha(item, index), ItemSeparatorComponent: () => _jsx(View, { "aria-hidden": true, style: agrupada ? s.divisoria : { height: soltas ? t.size.space1 : t.size.space2 } }), style: [agrupada && s.grupo, style], testID: testID }));
     }
-    return (_jsx(View, { accessibilityRole: "list", accessibilityLabel: nomeDaLista, style: [agrupada ? s.grupo : s.tabela, style], testID: testID, children: rows.map((linha, n) => (_jsxs(React.Fragment, { children: [agrupada && n > 0 ? _jsx(View, { "aria-hidden": true, style: s.divisoria }) : null, desenharLinha(linha)] }, chave(linha, n)))) }));
+    return (_jsx(View, { accessibilityRole: "list", accessibilityLabel: nomeDaLista, style: [agrupada ? s.grupo : s.tabela, soltas && s.tabelaSolta, style], testID: testID, children: rows.map((linha, n) => (_jsxs(React.Fragment, { children: [agrupada && n > 0 ? _jsx(View, { "aria-hidden": true, style: s.divisoria }) : null, desenharLinha(linha, n)] }, chave(linha, n)))) }));
 }

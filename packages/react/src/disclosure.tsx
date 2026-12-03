@@ -16,6 +16,10 @@ import {Icon} from "./system.js";
 // num cartão, com o fio a 94% e o realce no cinza neutro.
 // Continua sobre `<details>`: abre sem JavaScript. UM DE CADA VEZ, como o dela por padrão — o HTML faz
 // sozinho com o mesmo `name` em todos os `<details>`; `multiple` deixa abrir vários.
+// A PERGUNTA É UM TÍTULO (o lote 142, decidido pelo Victor em 24/11/2026, *"Sim, antes da 1.0"*): o texto do gatilho mora
+// num `<h3>` dentro do `<summary>`, e quem usa leitor de tela acha as perguntas na lista de títulos da página. Nível 3, o
+// mesmo do nativo (`accessibilityRole="header"` com `aria-level` 3, `exibicao.tsx`). Na tela nada muda: o `h3` herda a
+// letra do gatilho (a regra `.accordion-item > summary > h3.accordion-title`, no `aurea.css`).
 export type AccordionVariant="default"|"surface";
 export interface AccordionItem{id:string;title:ReactNode;content:ReactNode;
   /** O item que não abre: anunciado como desligado e fora do Tab. */
@@ -71,7 +75,7 @@ export function Accordion({items,variant="default",multiple=false,defaultValue,v
       <summary aria-disabled={i.disabled||undefined} tabIndex={i.disabled?-1:undefined}
         onClick={i.disabled?(e:React.MouseEvent)=>e.preventDefault()
           :(e:React.MouseEvent<HTMLElement>)=>{marcarAbrindo(e.currentTarget.parentElement,deLado);if(deLado||controlado||onValueChange)alternar(e,i.id)}}>
-        <span className="accordion-title">{i.title}</span><span className="accordion-chevron" aria-hidden="true"/>
+        <h3 className="accordion-title">{i.title}</h3><span className="accordion-chevron" aria-hidden="true"/>
       </summary>
       <div className="accordion-content">{i.content}</div>
     </details>)}</div>;

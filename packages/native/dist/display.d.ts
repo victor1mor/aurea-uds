@@ -129,7 +129,13 @@ export declare function Avatar({ source, alt, fallback, size, tone, emphasis, st
 /** GAR-09 (ADR-0060, 09/10/2026): para onde a métrica foi. Os mesmos nomes da web. */
 export type AureaKPIDirection = "up" | "down" | "flat";
 export type AureaKPITone = "success" | "danger" | "neutral";
-export type AureaKPIVariant = "card" | "plain";
+export type AureaKPIVariant = "card" | "plain" | "brand";
+/** Uma barra do `KPI` (o par da web): o nome curto ("Jun"), o valor dito na leitura ("$48.2k") e o número que dá a altura. */
+export interface AureaKPIBar {
+    label: string;
+    value: React.ReactNode;
+    amount: number;
+}
 export interface KPIProps extends ViewProps {
     label: React.ReactNode;
     value: React.ReactNode;
@@ -143,8 +149,14 @@ export interface KPIProps extends ViewProps {
     tone?: AureaKPITone;
     /** A palavra do leitor de tela. Padrão em inglês, como na web: "Up", "Down", "No change". */
     directionLabel?: string;
-    /** `plain` tira o cartão: o número dentro de um cartão que já existe (MNT-04). */
+    /** `plain` tira o cartão: o número dentro de um cartão que já existe (MNT-04). `brand` é o cartão amarelo (o par da web,
+     *  o lote 138b): o fundo `primary`, a tinta sobre ele, a sombra média. */
     variant?: AureaKPIVariant;
+    /** As barras embaixo do número (o par da web, o lote 138b): cada uma é um botão de opção; a escolhida fica na cor do
+     *  texto (branca no `brand`) e a leitura em cima diz o nome e o valor dela. */
+    bars?: readonly AureaKPIBar[];
+    /** A barra que começa escolhida (o índice). Padrão: a última. */
+    defaultBar?: number;
 }
 /**
  * Um número com nome. **É um `Card`** — medido em `markup.tsx:105`, e não no CSS, que só mostra
@@ -164,4 +176,4 @@ export interface KPIProps extends ViewProps {
  *
  * O número em `3xl` e a tendência em `sm` desde a `0.26.0`: os mesmos da web (`0.24.1`).
  */
-export declare function KPI({ label, value, trend, direction, tone, directionLabel, variant, style, ...rest }: KPIProps): React.JSX.Element;
+export declare function KPI({ label, value, trend, direction, tone, directionLabel, variant, bars, defaultBar, style, ...rest }: KPIProps): React.JSX.Element;

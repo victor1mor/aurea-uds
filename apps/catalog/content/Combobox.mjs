@@ -1,4 +1,4 @@
-import {createElement as h} from "react";
+import {createElement as h, useRef, useState} from "react";
 import {Combobox, Field} from "../../../packages/react/dist/index.js";
 
 const stack = {display: "grid", gap: "var(--space-4)", width: "min(420px, 100%)"};
@@ -19,6 +19,28 @@ const people = [
   {value: "curator", label: "Curator"},
 ];
 
+// O lote 140 (03/12/2026): a busca remota de mentira, a mesma do nativo — a lista chega 400 ms depois, e `loading`
+// mostra a espera. Com `onSearchChange`, a Aurea não filtra: desenha o que chega.
+const fruits = [
+  {value: "apple", label: "Apple"}, {value: "banana", label: "Banana"}, {value: "cherry", label: "Cherry"},
+  {value: "grape", label: "Grape"}, {value: "lemon", label: "Lemon"}, {value: "mango", label: "Mango"},
+];
+function Remote() {
+  const [items, setItems] = useState(fruits);
+  const [searching, setSearching] = useState(false);
+  const clock = useRef(null);
+  const search = (text) => {
+    setSearching(true);
+    clearTimeout(clock.current);
+    clock.current = setTimeout(() => {
+      setItems(fruits.filter((f) => f.label.toLowerCase().includes(text.trim().toLowerCase())));
+      setSearching(false);
+    }, 400);
+  };
+  return h(Combobox, {label: "Fruit (remote)", items, onSearchChange: search, loading: searching,
+    placeholder: "Pick a fruit", searchPlaceholder: "Search the catalogue"});
+}
+
 export default {
   description:
     "Combobox is a Select you can type into: the list filters as you write, and the value is still " +
@@ -35,6 +57,8 @@ export default {
     "An empty result says so in words, from the i18n dictionary.",
     "disabled goes on the whole control: field and both buttons, never one without the other.",
     "The list opens in a portal, above the page: type or press the arrow in the previews to open it.",
+    "The same search props as the native Combobox: onSearchChange (after searchDelay, 250 ms by default), loading, "
+      + "onEndReached, searchPlaceholder and clearable.",
   ],
 
   examples: [
@@ -113,6 +137,29 @@ export default {
       render: () => h("form", {style: stack, action: "#", onSubmit: (e) => e.preventDefault()},
         h(Field, {label: "Assignee", required: true},
           h(Combobox, {name: "assignee", items: people, defaultValue: people[1], placeholder: "Search…"}))),
+    },
+    {
+      title: "Remote search",
+      description: "With onSearchChange the app searches and Aurea draws what arrives, without filtering it again; it is "
+        + "called after searchDelay (250 ms by default; 0 calls on every letter). loading shows the wait in place of the "
+        + "empty message, searchPlaceholder is the hint while the list is open, and onEndReached says the end of the list "
+        + "was reached — where a remote catalogue pages.",
+      code: [
+        "const [items, setItems] = useState(fruits);",
+        "const [searching, setSearching] = useState(false);",
+        "",
+        '<Combobox label="Fruit (remote)" items={items}',
+        "  onSearchChange={search} loading={searching}",
+        '  placeholder="Pick a fruit" searchPlaceholder="Search the catalogue" />',
+      ].join("\n"),
+      render: () => h("div", {style: stack}, h(Remote)),
+    },
+    {
+      title: "Without the clear button",
+      description: "clearable={false} takes the x away, for a choice that must always have a value.",
+      code: '<Combobox label="Plan" items={plans} defaultValue={plans[0]} clearable={false} />',
+      render: () => h("div", {style: stack},
+        h(Combobox, {label: "Plan", items: plans, defaultValue: plans[0], clearable: false})),
     },
     {
       title: "Disabled",

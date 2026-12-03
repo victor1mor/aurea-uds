@@ -55,14 +55,16 @@
 //   .table th         :1185           `subtle-foreground`, fundo `surface-2`, textXs, CAIXA ALTA
 import * as React from "react";
 import {
-  FlatList, Pressable, View, useWindowDimensions,
+  Animated, FlatList, Pressable, View, useWindowDimensions,
   type StyleProp, type ViewStyle,
 } from "react-native";
 import type {AureaBadgeCategory, AureaBadgeTone} from "./display.js";
-import {aroDoEstilo, canto, criarFolha, marcaDoEstilo, peleDoPonto, preenchimento} from "./estilos.js";
+import {aroDoEstilo, canto, criarFolha, marcaDoEstilo, misturaOpaca, peleDoPonto, preenchimento} from "./estilos.js";
 import type {AureaIcon} from "./icon.js";
 import {IconeEmMoldura} from "./moldura.js";
 import {Text} from "./text.js";
+import {estiloQueAssenta} from "./vida.js";
+import {useNovidadeQueEntra} from "./vida-dados.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
 
@@ -120,6 +122,10 @@ const folha = criarFolha((t: AureaTokens) => ({
   grupo: {...canto(t.size.radiusLg), backgroundColor: t.color.card, overflow: "hidden"},
   linhaNoGrupo: {...canto(0), backgroundColor: "transparent"},
   divisoria: {height: t.size.borderWidth, backgroundColor: preenchimento(t, 2)},
+  // `rows` e `striped` (o par da web, o lote 138b): a fileira sem o cartão, o vão de 4, e a listra a 6% com o canto de 16
+  tabelaSolta: {gap: t.size.space1},
+  linhaSolta: {backgroundColor: "transparent"},
+  listraSolta: {backgroundColor: preenchimento(t, 1), ...canto(t.size.radiusLg)},
   vazio: {paddingVertical: t.size.space6, alignItems: "center"},
 }));
 
@@ -216,6 +222,8 @@ export function Timeline({items, variant, virtualized = false, style, testID}: T
   // ficariam em colunas diferentes conforme o item. O trilho vai ao centro dela.
   const comMoldura = items.some((i) => i.icon != null);
   const marcador = comMoldura ? t.size.space10 : t.size.space3;
+  // os itens se comparam pelo título (a chave do item é a posição, e a de todos muda quando um chega no topo)
+  const novidade = useNovidadeQueEntra(items.map((i, n) => typeof i.title === "string" ? i.title : `#${n}`));
   // O `time` (ADR-0084): a hora numa coluna de 52 (`space12` + `space1`, a mesma da web) à esquerda do ponto; o ponto, o
   // trilho e o texto "entre" andam junto com ela.
   const colunaDaHora = variant === "time" ? t.size.space12 + t.size.space1 : 0;
@@ -302,7 +310,13 @@ export function Timeline({items, variant, virtualized = false, style, testID}: T
   return (
     <View accessibilityRole="list" style={[s.trilha, style]} testID={testID} {...marcaDoEstilo("timelineStyle", variant)}>
       {items.length > 0 ? <View style={[s.trilho, {left: recuo + marcador / 2}]} /> : null}
-      {items.map((item, n) => <React.Fragment key={n}>{desenhar(item, n)}</React.Fragment>)}
+      {items.map((item, n) => {
+        // A NOVIDADE ENTRA (o lote 138b): o item que acabou de chegar sobe `space2` aparecendo, com a mola suave
+        const v = novidade(n);
+        return v
+          ? <Animated.View key={n} style={estiloQueAssenta(v, {sobe: t.size.space2})}>{desenhar(item, n)}</Animated.View>
+          : <React.Fragment key={n}>{desenhar(item, n)}</React.Fragment>;
+      })}
     </View>
   );
 }
@@ -411,9 +425,20 @@ export interface TableProps<T> extends Virtualizavel {
    * no arranjo do aparelho, onde cada fileira já é um cartão. Sem efeito na marca Ember, como na web.
    */
   dividers?: boolean;
+  /**
+   * `rows` (o par da web, o lote 138b): as fileiras soltas na página, sem o cartão de cada uma, com um vão de 4 entre elas;
+   * a tocável escurece um pouco ao apertar (o texto a 6%). Sem `dividers`, como na web.
+   */
+  variant?: AureaTableVariant;
+  /**
+   * Uma fileira sim, outra não, com fundo — a 1ª, a 3ª… (o par da web, o lote 138b): no cartão, o texto a 6% misturado ao
+   * cartão; no `rows`, o texto a 6%, com o canto de 16. É fundo, não linha.
+   */
+  striped?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
+export type AureaTableVariant = "default" | "rows";
 
 /**
  * As linhas e colunas — **e no aparelho ela NÃO é uma tabela.** Cada linha vira um cartão, e cada
@@ -436,12 +461,18 @@ export interface TableProps<T> extends Virtualizavel {
  * do outro, sem dizer o que cada um é.
  */
 export function Table<T>({
-  caption, columns, rows, keyExtractor, onRowPress, empty, dividers,
+  caption, columns, rows, keyExtractor, onRowPress, empty, dividers, variant = "default", striped,
   virtualized = false, style, testID,
 }: TableProps<T>) {
   const t = useAureaTokens();
   const s = folha(t);
-  const agrupada = !!dividers && t.brand !== "ember";
+  const soltas = variant === "rows";
+  const agrupada = !!dividers && !soltas && t.brand !== "ember";
+  // a pele de cada fileira pela posição: a listra (a 1ª, a 3ª…) e o `rows` sem cartão
+  const peleDaFileira = (n: number): StyleProp<ViewStyle> => [
+    soltas && s.linhaSolta,
+    striped && n % 2 === 0 && (soltas ? s.listraSolta : {backgroundColor: misturaOpaca(t.color.foreground, t.color.card, 0.06)}),
+  ];
   const strings = useAureaStrings();
   const principal = columns.find((c) => c.primary);
   const secundarias = columns.filter((c) => c !== principal);
@@ -452,7 +483,7 @@ export function Table<T>({
     return bruto == null ? "" : String(bruto);
   }, []);
 
-  const desenharLinha = React.useCallback((linha: T) => {
+  const desenharLinha = React.useCallback((linha: T, n: number) => {
     const corpo = (
       <>
         {principal ? (
@@ -486,9 +517,10 @@ export function Table<T>({
     // A linha é o item da lista; a tocável é um botão DENTRO dele (o papel de item não pode ir no botão).
     return onRowPress
       ? <View role="listitem"><Pressable accessibilityRole="button" onPress={() => onRowPress(linha)}
-                   style={[s.linha, s.linhaTocavel, agrupada && s.linhaNoGrupo]}>{corpo}</Pressable></View>
-      : <View role="listitem" style={[s.linha, agrupada && s.linhaNoGrupo]}>{corpo}</View>;
-  }, [principal, secundarias, conteudo, onRowPress, s, agrupada]);
+                   style={({pressed}) => [s.linha, s.linhaTocavel, agrupada && s.linhaNoGrupo, peleDaFileira(n),
+                     soltas && pressed && s.listraSolta]}>{corpo}</Pressable></View>
+      : <View role="listitem" style={[s.linha, agrupada && s.linhaNoGrupo, peleDaFileira(n)]}>{corpo}</View>;
+  }, [principal, secundarias, conteudo, onRowPress, s, agrupada, soltas, striped, t]);
 
   const chave = React.useCallback(
     (linha: T, n: number) => keyExtractor ? keyExtractor(linha, n) : String(n),
@@ -514,8 +546,8 @@ export function Table<T>({
         accessibilityLabel={nomeDaLista}
         data={rows as T[]}
         keyExtractor={chave}
-        renderItem={({item}) => desenharLinha(item)}
-        ItemSeparatorComponent={() => <View aria-hidden style={agrupada ? s.divisoria : {height: t.size.space2}} />}
+        renderItem={({item, index}) => desenharLinha(item, index)}
+        ItemSeparatorComponent={() => <View aria-hidden style={agrupada ? s.divisoria : {height: soltas ? t.size.space1 : t.size.space2}} />}
         style={[agrupada && s.grupo, style]}
         testID={testID} />
     );
@@ -523,11 +555,11 @@ export function Table<T>({
 
   return (
     <View accessibilityRole="list" accessibilityLabel={nomeDaLista}
-          style={[agrupada ? s.grupo : s.tabela, style]} testID={testID}>
+          style={[agrupada ? s.grupo : s.tabela, soltas && s.tabelaSolta, style]} testID={testID}>
       {rows.map((linha, n) => (
         <React.Fragment key={chave(linha, n)}>
           {agrupada && n > 0 ? <View aria-hidden style={s.divisoria} /> : null}
-          {desenharLinha(linha)}
+          {desenharLinha(linha, n)}
         </React.Fragment>
       ))}
     </View>

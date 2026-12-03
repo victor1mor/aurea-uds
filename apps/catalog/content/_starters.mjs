@@ -33,7 +33,7 @@ const AppShellVivo = (p) => h(ComAtual, {componente: A.AppShell, valor: "current
 // O exemplo de cada valor de variação, com o código e a peça da mesma lista (bloco 1, o catálogo fiel — 23/10/2026).
 import {cada, eixo} from "./_eixos.mjs";
 
-// O lote 124 — os números que rolam no KPI.
+// O lote 124 — os números que rolam no KPI, e o brilho de "trabalhando" no Text, com o botão que liga e desliga.
 function KPIQueRola() {
   const [v, setV] = useState(9998);
   return h("div", {style: {display: "grid", gap: "var(--space-3)", inlineSize: "100%", maxInlineSize: "19rem"}},
@@ -42,6 +42,12 @@ function KPIQueRola() {
       h(A.Button, {variant: "secondary", onPress: () => setV(v + 1)}, "+1"),
       h(A.Button, {variant: "secondary", onPress: () => setV(v + 1200)}, "Up"),
       h(A.Button, {variant: "secondary", onPress: () => setV(Math.max(0, v - 1200))}, "Down")));
+}
+function TextoQueBrilha() {
+  const [ativo, setAtivo] = useState(true);
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start"}},
+    h(A.Text, {shimmer: ativo, type: "h4"}, ativo ? "Generating summary" : "Summary ready"),
+    h(A.Button, {variant: "secondary", onPress: () => setAtivo(!ativo)}, ativo ? "Stop" : "Work again"));
 }
 
 // A fileira que quebra centraliza cada linha, como a `linha` do `_eixos.mjs` (bloco 1, 23/10/2026).
@@ -765,6 +771,14 @@ export default {
       h(A.Text, {numeric: true}, "$ 41,118.00")),
 
     examples: [
+      {
+        title: "Working shimmer",
+        description: "shimmer sweeps a band of light across the words while something works, and marks the text busy. Outside the band the letters are the muted text colour, so the line stays readable. Keep it to one short line; turn it off when the work ends. It stops with reduced motion.",
+        code: `<Text type="h4" shimmer={working}>
+  {working ? "Generating summary" : "Summary ready"}
+</Text>`,
+        render: () => h(TextoQueBrilha),
+      },
       eixo({titulo: "Roles", descricao: "The closed list of roles. A role is a size, a weight and a line height together — there is no size between h3 and h4.",
         Comp: A.Text, nome: "Text", prop: "type", valores: ["h1", "h2", "h3", "h4", "h5", "h6", "body", "body-sm", "body-xs", "code"],
         filho: (v) => `Role ${v}`, coluna: true}),
@@ -772,8 +786,22 @@ export default {
         Comp: A.Text, nome: "Text", prop: "weight", valores: ["normal", "medium", "semibold", "bold", "extrabold"], filho: (v) => `Weight ${v}`, coluna: true}),
       eixo({titulo: "Tones", descricao: "The text colour, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",
         Comp: A.Text, nome: "Text", prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `Tone ${v}`, coluna: true}),
-      eixo({titulo: "Alignment", descricao: "start and end follow the writing direction, so the same value mirrors in a right-to-left page.",
-        Comp: A.Text, nome: "Text", prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `Aligned to ${v}`, coluna: true}),
+      eixo({titulo: "Alignment", descricao: "auto, the default, follows the container. start and end follow the writing direction, so the same value mirrors in a right-to-left page; left and right are the side of the screen, as on native.",
+        Comp: A.Text, nome: "Text", prop: "align", valores: ["auto", "start", "center", "end", "justify", "left", "right"], filho: (v) => `Aligned to ${v}`, coluna: true}),
+      // O lote 138c deu ao Text da web as opções do nativo (font, leading, tracking, italic); a leva 0.103–0.108 as
+      // declara na ficha, e cada valor aparece aqui (a trava do catálogo fiel).
+      eixo({titulo: "Fonts", descricao: "The font family, with the native names: ui is Inter, heading is Sora, code is IBM Plex Mono. It wins over the role's font.",
+        Comp: A.Text, nome: "Text", prop: "font", valores: ["ui", "heading", "code"], filho: (v) => `Font ${v}`, coluna: true}),
+      eixo({titulo: "Line height", descricao: "The line height, with the native names. It wins over the role's line height.",
+        Comp: A.Text, nome: "Text", prop: "leading", valores: ["none", "tight", "normal", "relaxed"], filho: (v) => `Leading ${v}: a longer line of text that wraps onto a second line when the box is narrow`, coluna: true}),
+      eixo({titulo: "Letter spacing", descricao: "The letter spacing, with the native names. It wins over the role's letter spacing.",
+        Comp: A.Text, nome: "Text", prop: "tracking", valores: ["tight", "normal", "wide", "wider", "widest"], filho: (v) => `Tracking ${v}`, coluna: true}),
+      {
+        title: "Italic",
+        description: "italic exists only in the body font (Inter); on headings and code it changes nothing, and the browser does not slant the letters on its own.",
+        code: `<Text italic>An aside, in italic</Text>`,
+        render: () => h(A.Text, {italic: true}, "An aside, in italic"),
+      },
     ],
   },
   Heading: {

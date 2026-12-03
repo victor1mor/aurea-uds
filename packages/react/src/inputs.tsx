@@ -14,3 +14,6 @@ export {Label, InputGroup, InputGroupAddon, type AddonSide, type AddonLayout, ty
 // Os tipos das props `colorSpace` e `channel` das peças de cor (ADR-0081, 24/10/2026): sem eles, o app não tipava o estado
 // que entrega à prop (`useState<ColorSpace>("hsl")`) e escrevia a união à mão. Só tipo: o módulo da cor fica onde está.
 export type {ColorSpace, ColorChannel} from "./color.js";
+// O CAMPO POR PARTES (o lote 139 — as peças da D6): a data e a hora digitadas por partes. Sem dependência: ficam na porta da
+// frente, e não no subpath do calendário (que puxa o motor de calendário).
+export {DateField, TimeField, type DateFieldProps, type TimeFieldProps} from "./date-field.js";

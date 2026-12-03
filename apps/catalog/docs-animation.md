@@ -27,6 +27,7 @@ These move too:
 - **`Slider` with `elastic`** stretches past either end and springs back with the release speed; the thumb swells and the value tag sways.
 - **`ThemeToggle`** swaps the sun and the moon with a turn; on the web the new theme opens from the button in a circle (`transition="eclipse"` crosses the page).
 - **`SegmentedControl` and `Tabs`** slide the selected background to the new choice on the firm spring.
+- **`Text` with `shimmer`** sweeps a band of light across the words while something works.
 
 ```tsx
 <Popover trigger={<Button>Open popover</Button>} title="Popover">
@@ -56,7 +57,7 @@ Every transition in the core reads its timing from a token. Use the same tokens 
 }
 ```
 
-The loops (the spinner, the skeleton pulse, and the indeterminate progress) keep their own timing, because they repeat.
+The loops (the spinner, the skeleton pulse, the indeterminate progress and the text shimmer) keep their own timing, because they repeat.
 
 ### Springs
 

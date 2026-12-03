@@ -117,8 +117,16 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "d
 }
 export declare function RadioGroup({ label, labelHidden, description, error, value, defaultValue, onValueChange, name, disabled, invalid, orientation, required, variant, indicatorPlacement, children, className, ...props }: RadioGroupProps): React.JSX.Element;
 export declare namespace RadioGroup {
-    export { Radio as Item };
+    export { ItemDoGrupoDeRadio as Item };
 }
+/** A opção do grupo: o `Radio`, como o `RadioGroup.Item` do nativo. Com `icon` (o lote 139, 03/12/2026 — o mesmo nome do
+ *  nativo), o desenho vem colado ANTES do nome, decorativo (o nome já diz o que a opção é), na forma cheia quando a opção
+ *  está escolhida (ADR-0053). Sem `icon`, é o `Radio` de sempre. */
+export type RadioGroupItemProps = React.ComponentProps<typeof Radio> & {
+    /** O desenho antes do nome, como o prefixo do item de lista. Cheio quando escolhido. */
+    icon?: AureaIcon;
+};
+declare function ItemDoGrupoDeRadio({ icon, label, ...props }: RadioGroupItemProps): React.JSX.Element;
 export interface ListBoxItem {
     id: string;
     label: ReactNode;
@@ -378,12 +386,25 @@ export interface ComboboxOptGroup {
     label: string;
     items: ComboboxOption[];
 }
-export declare function Combobox({ items, value, defaultValue, onValueChange, name, required, placeholder, label, empty, disabled, size, id, className, "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo }: {
+export declare function Combobox({ items, value, defaultValue, onValueChange, name, required, placeholder, label, empty, disabled, size, id, className, "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo, onSearchChange, searchDelay, loading, onEndReached, searchPlaceholder, clearable }: {
     items: ComboboxOption[] | ComboboxOptGroup[];
     empty?: ReactNode;
     value?: ComboboxOption | null;
     defaultValue?: ComboboxOption | null;
     onValueChange?: (v: ComboboxOption | null) => void;
+    /** O que a pessoa digitou, depois da espera (`searchDelay`) — o mesmo nome do nativo (o lote 140, a paridade). **Com esta
+     *  prop, a Aurea não filtra**: `items` é a lista que o app já buscou (o catálogo remoto). */
+    onSearchChange?: (query: string) => void;
+    /** A espera, em ms, antes de chamar `onSearchChange` (padrão 250, como no nativo; `0` chama a cada letra). */
+    searchDelay?: number;
+    /** A busca do app ainda não voltou: a lista diz "Carregando…" no lugar de "nada encontrado". */
+    loading?: boolean;
+    /** A lista rolou até perto do fim (ou não enche a altura) — é por aqui que o catálogo remoto traz a página seguinte. */
+    onEndReached?: () => void;
+    /** O texto do campo vazio enquanto a lista está aberta (o campo vira a busca); fechada, vale o `placeholder`. */
+    searchPlaceholder?: string;
+    /** O botão de limpar ("x") quando há escolha. Padrão `true`. */
+    clearable?: boolean;
     /** O formulário (0.81.0; um defeito medido em 24/11/2026: num `<form>` comum o que a pessoa escolheu não ia junto).
      *  `name` cria o campo escondido do motor com o `value` da opção; `required` não deixa enviar vazio (e o leitor de
      *  tela ouve "obrigatório"); `defaultValue` é a opção do começo, sem estado no app. */

@@ -5,4 +5,4 @@ export * from "./data-display-client.js";
 export {Kbd, KPI, DataList, Timeline, Prose, Text, Heading, Paragraph, Code, type DataListLayout,
   type KPIProps, type KPIDirection, type KPITone, type KPIVariant, type TimelineVariant, type TimelineTone, type TimelineItem,
   type TextProps, type HeadingProps, type ParagraphProps, type CodeProps, type TypographyType,
-  type TypographyColor, type TypographyWeight, type TypographyAlign, type HeadingLevel, type ParagraphSize} from "./markup.js";
+  type TypographyColor, type TypographyWeight, type TypographyAlign, type TextFont, type TextLeading, type TextTracking, type TextAlign, type HeadingLevel, type ParagraphSize} from "./markup.js";

@@ -869,12 +869,25 @@ NAO_COMPONENTE = {"StringsContext", "SpriteContext", "PortalContext", "ThemeCont
 # O lote 137 (o que abre por cima): o destaque que desliza (dos menus), o texto que sobe quando muda (do título do `Dialog`
 # e do `EmptyState`) e o ícone que se transforma (do `Icon` num botão só de ícone). Mesma regra: base interna, fora do
 # barril e do `exports`; o movimento é da peça, sem prop.
+# O lote 139 (os campos de escolha com vida): a fila que anda (o FLIP das etiquetas do `TagGroup` que saem e entram), interna
+# do `vida-client.tsx` como as outras; o movimento é da peça, sem prop.
 NAO_HOOK_PUBLICO = {"useLarguraComMola", "useIconesQueTrocam", "useSegurar", "useSliderElastico", "useAlturaComMola",
-                    "useDestaqueQueDesliza", "useSobeQuandoMuda", "useTrocaDoIcone"}
+                    "useDestaqueQueDesliza", "useSobeQuandoMuda", "useTrocaDoIcone", "useFilaQueAnda"}
 # O lote 138a (o conteúdo com vida): as três partes de cliente do `Badge` e do `AvatarGroup`, que moram no
 # `vida-conteudo-client.tsx` porque a peça é de servidor (`markup.tsx`). Desenham a mesma marcação de antes e só
 # acrescentam o movimento; não saem pelo barril nem pelo `exports`, e não têm prop.
 NAO_COMPONENTE |= {"SeloQueTroca", "AncoraDoSelo", "PilhaDeRetratos"}
+# O lote 138b (os dados com vida): a variação do `KPI` que entra do lado do número e a `<ol>` da `Timeline` que recebe a
+# novidade, no `vida-dados-client.tsx` (as duas peças são de servidor, `markup.tsx`), e o gancho das linhas que deslizam
+# (da `Table` e da `DataGrid`). Mesma regra: desenham a marcação de antes, fora do barril e do `exports`, sem prop.
+NAO_COMPONENTE |= {"TendenciaQueEntra", "TrilhaQueRecebe"}
+NAO_HOOK_PUBLICO |= {"useLinhasQueDeslizam"}
+# O lote 138c (os agentes com vida): a lista que recebe, o estado que troca, a decisão que sobe e os detalhes que abrem,
+# no `vida-agentes-client.tsx`, e o valor que chega (as barras e os totais), no `vida-client.tsx`. O lote 140 (as listas
+# com vida): o destaque que acompanha a largura e o visto que se desenha, no `vida-client.tsx`. Mesma regra: base interna,
+# fora do barril e do `exports`; o movimento é da peça, sem prop.
+NAO_HOOK_PUBLICO |= {"useListaQueRecebe", "useEstadoQueTroca", "useDecisaoQueSobe", "useDetalhesQueAbrem",
+                     "useValorQueChega", "useDestaqueAcompanhaALargura", "useVistoQueSeDesenha"}
 faltando = exported - fichas - NAO_COMPONENTE
 if faltando:
     errors.append(f"registry: {len(faltando)} componente(s) sem ficha: {', '.join(sorted(faltando))}")
@@ -2647,6 +2660,16 @@ NAO_E_ESTADO = {
     # sempre), e `data-glide` diz que o destaque que desliza está ligado (só com mouse e sem menos movimento). MODO, não estado.
     "menu-vida": "é a MARCA do painel dos menus com a entrada em cascata (o lote 137), posta pela peça, não estado",
     "glide": "é o MODO do menu com o destaque que desliza ligado (o lote 137), posto pelo efeito, não estado",
+    # O lote 138b: a barra do `KPI` do NATIVO no navegador leva a marca `data-aurea-kpi-bar` (o `dataSet` do React Native,
+    # que o aparelho ignora), só para o alto contraste do Windows achá-la no CSS. O valor diz qual é a escolhida, mas o
+    # estado é o do botão de opção (`aria-checked`), e a ficha do `KPI` já o diz. MARCA, não estado.
+    "aurea-kpi-bar": "é a MARCA da barra do KPI do nativo no navegador (o lote 138b, para o alto contraste), não estado",
+    # O lote 138c: `data-arrived` marca, por um instante, a tarefa da `TaskQueue` que acabou de chegar (o `useListaQueRecebe`
+    # põe e tira) para o fundo acender uma vez. O lote 140: `data-value-arriving` marca o campo do `Combobox` enquanto o valor
+    # escolhido sobe para dentro dele (o texto de verdade fica transparente por baixo da cópia que anda). Os dois são
+    # MOVIMENTO em curso, postos e tirados pelo efeito, como o `glide` do lote 137 — não condição da peça.
+    "arrived": "é a MARCA da tarefa que acabou de chegar na TaskQueue, enquanto o fundo acende (o lote 138c), não estado",
+    "value-arriving": "é a MARCA do campo do Combobox enquanto o valor escolhido entra (o lote 140), não estado",
 }
 _css_sem_comentario = re.sub(r"/\*.*?\*/", "", core_src, flags=re.S)
 _pintados = {m for m in re.findall(r"\[data-([a-z-]+)", _css_sem_comentario)}

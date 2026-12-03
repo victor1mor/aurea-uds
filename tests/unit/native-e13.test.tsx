@@ -75,7 +75,8 @@ describe("E13 · ninguém escreve `useNativeDriver` à mão", () => {
         if (/^\s*(\/\/|\*)/.test(linha)) return;
         for (const m of linha.matchAll(/useNativeDriver\s*:\s*([^,}]+)/g)) {
           total++;
-          if (m[1].trim() !== "driverNativo()") achados.push(`${arq}:${i + 1} → ${m[1].trim()}`);
+          // `driverNativo(x)` também (desde a 0.103.0): o argumento só DESLIGA o driver nativo (a animação de largura).
+          if (!/^driverNativo\([^()]*\)$/.test(m[1].trim())) achados.push(`${arq}:${i + 1} → ${m[1].trim()}`);
         }
       });
     }

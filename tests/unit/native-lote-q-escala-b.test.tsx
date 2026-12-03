@@ -39,7 +39,8 @@ const texto = (conteudo: string) => {
   if (!p) throw new Error(`texto "${conteudo}" não desenhado`);
   return plano(p.style);
 };
-const views = () => __instancias("View").map((p) => plano(p.style));
+// Também as caixas animadas: desde a 0.103.0 (o lote 139) o ponto do rádio é um `Animated.View`, que entra com a mola firme.
+const views = () => [...__instancias("View"), ...__instancias("Animated.View")].map((p) => plano(p.style));
 // Lote 126: a borda transparente não empurra — o que conta é onde o conteúdo começa, o recheio MAIS a borda.
 const ate = (e: Estilo, lado: "Horizontal" | "Vertical") => Number(e[`padding${lado}`]) + Number(e.borderWidth ?? 0);
 

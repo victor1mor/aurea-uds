@@ -26,6 +26,8 @@ import {Combobox} from "@aurea-uds/react";
 
 - The list opens in a portal, above the page: type or press the arrow in the previews to open it.
 
+- The same search props as the native Combobox: onSearchChange (after searchDelay, 250 ms by default), loading, onEndReached, searchPlaceholder and clearable.
+
 ## Examples
 
 ### Single choice
@@ -76,6 +78,27 @@ With a name, the chosen option goes out with the form as its value; required sto
 </form>
 ```
 
+### Remote search
+
+With onSearchChange the app searches and Aurea draws what arrives, without filtering it again; it is called after searchDelay (250 ms by default; 0 calls on every letter). loading shows the wait in place of the empty message, searchPlaceholder is the hint while the list is open, and onEndReached says the end of the list was reached — where a remote catalogue pages.
+
+```tsx
+const [items, setItems] = useState(fruits);
+const [searching, setSearching] = useState(false);
+
+<Combobox label="Fruit (remote)" items={items}
+  onSearchChange={search} loading={searching}
+  placeholder="Pick a fruit" searchPlaceholder="Search the catalogue" />
+```
+
+### Without the clear button
+
+clearable={false} takes the x away, for a choice that must always have a value.
+
+```tsx
+<Combobox label="Plan" items={plans} defaultValue={plans[0]} clearable={false} />
+```
+
 ### Disabled
 
 The field and both buttons go down together — a locked field that still opens is not locked.
@@ -98,6 +121,12 @@ The field and both buttons go down together — a locked field that still opens 
 | `label` | `string` | — | Accessible name of the field. |
 | `disabled` | `boolean` | false | Turns off the field and both buttons at once. |
 | `empty` | `ReactNode` | "No results" | What the list shows when nothing matches. A fixed string cannot say 'no fruit by that name', and the engine always allowed the content to be written. |
+| `onSearchChange` | `(query: string) => void` | — | What the person typed, after searchDelay, with the native name. With it, Aurea does not filter: items is the list the app already searched (a remote catalogue), and Aurea draws what comes back. |
+| `searchDelay` | `number` | 250 | The wait in ms before onSearchChange is called, as on native. 0 calls it on every letter. |
+| `loading` | `boolean` | false | The app's search has not come back yet: the list shows the wait in place of the empty message, or above the list while the previous results are still on screen. |
+| `onEndReached` | `() => void` | — | The list was scrolled near its end — where a remote catalogue brings the next page. A list that does not fill its height has reached the end too, and it does not fire while loading. |
+| `searchPlaceholder` | `string` | — | The hint in the empty field while the list is open (the field becomes the search); closed, placeholder applies. |
+| `clearable` | `boolean` | true | The clear button (x) when something is chosen. false takes it away. |
 | `size` | `Responsive<'sm' \| 'md' \| 'lg'>` | md | The system's size step, not the HTML character count — it paints the inner input with the same .input-sm/.input-lg skin as the rest of the field family. Responsive: it resolves in the CSS layer, so it costs no observer. |
 | `id` | `string` | — | Id of the INPUT, not of the container — it is what a <label htmlFor> has to point at. Without it one is generated. |
 | `className` | `string` | — | Merged onto the field wrapper, not onto the input. |

@@ -123,9 +123,20 @@ export interface TableProps<T> extends Virtualizavel {
      * no arranjo do aparelho, onde cada fileira já é um cartão. Sem efeito na marca Ember, como na web.
      */
     dividers?: boolean;
+    /**
+     * `rows` (o par da web, o lote 138b): as fileiras soltas na página, sem o cartão de cada uma, com um vão de 4 entre elas;
+     * a tocável escurece um pouco ao apertar (o texto a 6%). Sem `dividers`, como na web.
+     */
+    variant?: AureaTableVariant;
+    /**
+     * Uma fileira sim, outra não, com fundo — a 1ª, a 3ª… (o par da web, o lote 138b): no cartão, o texto a 6% misturado ao
+     * cartão; no `rows`, o texto a 6%, com o canto de 16. É fundo, não linha.
+     */
+    striped?: boolean;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
+export type AureaTableVariant = "default" | "rows";
 /**
  * As linhas e colunas — **e no aparelho ela NÃO é uma tabela.** Cada linha vira um cartão, e cada
  * célula leva o nome da sua coluna junto.
@@ -146,5 +157,5 @@ export interface TableProps<T> extends Virtualizavel {
  * cartão. É o que impede o defeito da tabela virada em lista: quatro números soltos, um embaixo
  * do outro, sem dizer o que cada um é.
  */
-export declare function Table<T>({ caption, columns, rows, keyExtractor, onRowPress, empty, dividers, virtualized, style, testID, }: TableProps<T>): React.JSX.Element;
+export declare function Table<T>({ caption, columns, rows, keyExtractor, onRowPress, empty, dividers, variant, striped, virtualized, style, testID, }: TableProps<T>): React.JSX.Element;
 export {};
