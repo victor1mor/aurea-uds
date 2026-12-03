@@ -81,6 +81,7 @@ import {
   type AureaFieldSize,
 } from "./inputs.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
+import {useSobeQuandoMuda, useEntradaQueAssenta, estiloDaCascata} from "./vida.js";
 import {RecuoDaFolha} from "./screen.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens, useTokensDoApp, ForaDaMarca, usePeleSobreAMarca} from "./theme.js";
@@ -324,6 +325,10 @@ export function Combobox({
   const [aberto, setAberto] = React.useState(false);
   const [texto, setTexto] = React.useState("");
   const reduzir = useReduceMotion();
+  // O lote 140 (as listas com vida): o escolhido sobe ao campo; as opções entram uma depois da outra quando a folha abre
+  // (a cascata do menu, lote 137). Com menos movimento, nada se move.
+  const sobe = useSobeQuandoMuda(value?.label ?? null);
+  const entrada = useEntradaQueAssenta(aberto);
 
   // ── A ESPERA ────────────────────────────────────────────────────────────────────────────────
   // O timer vive num `ref` e é limpo em três lugares: à digitação seguinte, ao fechar a folha e
@@ -419,11 +424,12 @@ export function Combobox({
           accessibilityValue={{text: value?.label}}
           {...estadoAcessivel({disabled: !!inativo, expanded: aberto})}
           style={s.gatilho}>
-          <Text size={tam === "sm" ? "xs" : tam === "lg" ? "base" : "md"}
-                tone={value ? "default" : "subtle"} numberOfLines={1}
-                style={{flex: 1, minWidth: 0}}>
-            {value?.label ?? placeholder ?? ""}
-          </Text>
+          <Animated.View style={[{flex: 1, minWidth: 0}, sobe]}>
+            <Text size={tam === "sm" ? "xs" : tam === "lg" ? "base" : "md"}
+                  tone={value ? "default" : "subtle"} numberOfLines={1}>
+              {value?.label ?? placeholder ?? ""}
+            </Text>
+          </Animated.View>
         </Pressable>
         <View style={s.acoes}>
           {clearable && value != null && !inativo && (
@@ -547,7 +553,8 @@ export function Combobox({
               keyboardShouldPersistTaps="handled"
               onEndReached={onEndReached}
               onEndReachedThreshold={ANTECEDENCIA_DE_PAGINA}
-              renderItem={({item}: {item: AureaComboboxItem}) => (
+              renderItem={({item, index}: {item: AureaComboboxItem; index: number}) => (
+                <Animated.View style={estiloDaCascata(entrada, index, tf.size.space1)}>
                 <Pressable
                   disabled={item.disabled}
                   onPress={() => { onValueChange?.(item); fechar(); }}
@@ -573,6 +580,7 @@ export function Combobox({
                   </View>
                   {item.value === value?.value && indicadorDaEscolhida(tf)}
                 </Pressable>
+                </Animated.View>
               )}
             />
             {/* E10: o recuo da barra do sistema (`RecuoDaFolha`, `screen.tsx`). Com o teclado

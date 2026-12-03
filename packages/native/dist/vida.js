@@ -553,3 +553,32 @@ export function useSobeQuandoMuda(chave) {
     }, [chave]);
     return React.useMemo(() => estiloQueAssenta(v, { sobe: t.size.space2 }), [v, t.size.space2]);
 }
+// ═══ AS LISTAS (o lote 140, o 1.0-G, a onda 3) ═══════════════════════════════════════════════════════════════════════
+/**
+ * O NOME QUE CHEGA (o gatilho do `Select`): quando `valor` muda, o nome novo chega `space2` de BAIXO (a opção vem depois
+ * da de antes em `ordem`) ou de CIMA (vem antes), aparecendo, com a mola suave. Sem o borrão da web (o aparelho não
+ * tem). Na primeira vez, e com menos movimento, nada se move.
+ */
+export function useValorQueChega(valor, ordem) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const v = React.useRef(new Animated.Value(1)).current;
+    const antes = React.useRef(valor);
+    const [sentido, setSentido] = React.useState(1);
+    React.useLayoutEffect(() => {
+        const de = antes.current;
+        antes.current = valor;
+        if (de === valor || valor == null || reduzir !== false)
+            return;
+        const i0 = de == null ? -1 : ordem.indexOf(de), i1 = ordem.indexOf(valor);
+        setSentido(i1 >= i0 ? 1 : -1);
+        v.setValue(0);
+        const a = Animated.spring(v, { toValue: 1, ...t.spring.springSmooth, useNativeDriver: driverNativo() });
+        a.start();
+        return () => { a.stop(); v.setValue(1); };
+    }, [valor]);
+    return React.useMemo(() => ({
+        opacity: v.interpolate({ inputRange: [0, 0.35], outputRange: [0, 1], extrapolate: "clamp" }),
+        transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [sentido * t.size.space2, 0] }) }],
+    }), [v, sentido, t.size.space2]);
+}

@@ -6685,6 +6685,21 @@ button.tag-main { cursor:pointer; }
 .combobox-chip-input { flex:1; min-width:6ch; height:var(--control-h-sm); border:0; background:transparent; padding:0 var(--space-1); color:var(--foreground); }
 .combobox-chip-input::placeholder { color:var(--subtle-foreground); }
 .combobox-chip-input:focus-visible { outline:none; }
+/* ── AS LISTAS COM VIDA (o lote 140, o 1.0-G, a onda 3; ADR-0096) ─────────────────────────────────────────────────────
+   O `Select`, o `Combobox`, o `MultiCombobox` e a `ListBox`. A lista que abre usa o que o menu ganhou no lote 137 (a marca
+   `data-menu-vida` e o fundo que desliza, nas regras dele — nada muda lá). Aqui, só o que é do campo: o "x" que entra, o
+   escolhido que sobe ao campo e o visto que se desenha. Tempo e curva só de token; com menos movimento, a regra global
+   corta as transições (e o JavaScript pergunta antes). Em repouso, nada muda.
+   • O "x" DE LIMPAR entra crescendo de 0,5 com a mola firme quando passa a existir (o motor marca `data-starting-style`
+     só nessa hora — o que já está na tela ao carregar não anima) e sai encolhendo, no tempo curto. */
+.combobox-clear { transition:transform var(--spring-firm),background var(--duration-fast),border-color var(--duration-fast),color var(--duration-fast),opacity var(--duration-fast),scale var(--spring-firm); }
+.combobox-clear[data-starting-style] { scale:.5; opacity:0; }
+.combobox-clear[data-ending-style] { scale:.5; opacity:0; transition:opacity var(--duration-fast) var(--ease-standard),scale var(--duration-fast) var(--ease-standard); }
+/* • O ESCOLHIDO SOBE AO CAMPO (`Combobox`): o texto de um `<input>` não se move sem levar a caixa junto; por um instante,
+     uma cópia dele fica por cima, no lugar exato do texto (o JavaScript dá a posição e a letra do campo), e sobe do
+     borrão; o campo esconde o próprio texto só nesse instante. */
+.combobox-value-arriving { position:absolute; display:flex; align-items:center; overflow:hidden; white-space:nowrap; pointer-events:none; }
+.combobox-group .input[data-value-arriving] { color:transparent; }
 .combobox-group-label { padding:var(--space-1) var(--space-2); color:var(--muted-foreground); font-size:var(--text-xs); font-weight:var(--weight-semibold); }
 /* `.combobox-section` era emitida pelo MultiCombobox desde a Fase 4 e não tinha regra NENHUMA —
    vivia na allowlist `semRegra` do check 18, que é dívida DECLARADA, não permissão. O G-API-02

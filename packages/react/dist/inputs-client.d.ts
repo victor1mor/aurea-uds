@@ -378,12 +378,25 @@ export interface ComboboxOptGroup {
     label: string;
     items: ComboboxOption[];
 }
-export declare function Combobox({ items, value, defaultValue, onValueChange, name, required, placeholder, label, empty, disabled, size, id, className, "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo }: {
+export declare function Combobox({ items, value, defaultValue, onValueChange, name, required, placeholder, label, empty, disabled, size, id, className, "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo, onSearchChange, searchDelay, loading, onEndReached, searchPlaceholder, clearable }: {
     items: ComboboxOption[] | ComboboxOptGroup[];
     empty?: ReactNode;
     value?: ComboboxOption | null;
     defaultValue?: ComboboxOption | null;
     onValueChange?: (v: ComboboxOption | null) => void;
+    /** O que a pessoa digitou, depois da espera (`searchDelay`) — o mesmo nome do nativo (o lote 140, a paridade). **Com esta
+     *  prop, a Aurea não filtra**: `items` é a lista que o app já buscou (o catálogo remoto). */
+    onSearchChange?: (query: string) => void;
+    /** A espera, em ms, antes de chamar `onSearchChange` (padrão 250, como no nativo; `0` chama a cada letra). */
+    searchDelay?: number;
+    /** A busca do app ainda não voltou: a lista diz "Carregando…" no lugar de "nada encontrado". */
+    loading?: boolean;
+    /** A lista rolou até perto do fim (ou não enche a altura) — é por aqui que o catálogo remoto traz a página seguinte. */
+    onEndReached?: () => void;
+    /** O texto do campo vazio enquanto a lista está aberta (o campo vira a busca); fechada, vale o `placeholder`. */
+    searchPlaceholder?: string;
+    /** O botão de limpar ("x") quando há escolha. Padrão `true`. */
+    clearable?: boolean;
     /** O formulário (0.81.0; um defeito medido em 24/11/2026: num `<form>` comum o que a pessoa escolheu não ia junto).
      *  `name` cria o campo escondido do motor com o `value` da opção; `required` não deixa enviar vazio (e o leitor de
      *  tela ouve "obrigatório"); `defaultValue` é a opção do começo, sem estado no app. */
