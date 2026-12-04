@@ -26,8 +26,9 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 //   • o degradê do scroll-shadow e o da onda — a Aurea não tem degradê (CLAUDE.md §5).
 //   • `asChild` — o encaixe sem caixa própria dela não existe neste pacote.
 import * as React from "react";
-import { Animated, Easing, Pressable, View, } from "react-native";
-import { canto, comOpacidade, criarFolha, estadoAcessivel, REACAO_AO_TOQUE } from "./estilos.js";
+import { Animated, Easing, Pressable, ScrollView, View, useWindowDimensions, } from "react-native";
+import { breakpoints } from "@aurea-uds/tokens/native";
+import { canto, comOpacidade, criarFolha, estadoAcessivel, preenchimento, REACAO_AO_TOQUE } from "./estilos.js";
 import { NaSuperficie } from "./superficie.js";
 import { GrupoDeEsqueleto, Skeleton, usePulsoDoEsqueleto } from "./feedback.js";
 import { Icon } from "./icon.js";
@@ -58,6 +59,32 @@ const folha = criarFolha((t) => ({
     fio: { height: t.size.borderWidth, backgroundColor: t.color.border },
     fioSurface: { marginHorizontal: t.size.space3 },
     inativo: { opacity: t.size.opacityDisabled },
+    // O "+" NUMA BOLINHA (`indicator="plus"`, o lote 143 — o `.accordion-plus` da web): 32 (`space8`), o fundo a 10% da cor do
+    // texto, o "+" de 16 na cor do texto; aberto, gira 45° (vira "×") e o fundo vai ao amarelo, com a letra do botão.
+    mais: { width: t.size.space8, height: t.size.space8, alignItems: "center", justifyContent: "center",
+        ...canto(t.size.radiusFull, "circular") },
+    // `size="lg"` (o lote 143 — o `.accordion-lg` da web): a linha de 60 (`space12` + `space3`), 14 entre o título e o
+    // desenho, 22 antes do título e 16 depois do desenho; o título seminegrito. A resposta 22 dos lados e 20 embaixo.
+    gatilhoLg: { minHeight: t.size.space12 + t.size.space3, gap: t.size.space3 + t.size.space05, paddingVertical: 0,
+        paddingHorizontal: 0, paddingStart: t.size.space5 + t.size.space05, paddingEnd: t.size.space4 },
+    respostaLg: { paddingHorizontal: t.size.space5 + t.size.space05, paddingBottom: t.size.space5 },
+    // DE LADO (`orientation="horizontal"`, o lote 143 — o `.accordion-horizontal` da web): os itens em pé, lado a lado, 12
+    // entre eles; cada um é um cartão (canto 22, a cor do cartão), fechado com 104 (`space24` + `space2`), e o aberto toma o
+    // resto. Estreito (abaixo do `breakpointMd`), vira a pilha de cartões, como a web abaixo de 47.5rem.
+    deLado: { flexDirection: "row", gap: t.size.space3, flexGrow: 1 },
+    deLadoEmPilha: { flexDirection: "column", gap: t.size.space3 },
+    cartaoDeLado: { flexBasis: t.size.space24 + t.size.space2, flexShrink: 1, minWidth: 0,
+        ...canto(t.size.radiusCard), backgroundColor: t.color.card },
+    cartaoEmPilha: { ...canto(t.size.radiusCard), backgroundColor: t.color.card },
+    cartaoApertado: { boxShadow: [...t.shadowLayers.shadowMd] },
+    gatilhoDeLado: { flexGrow: 1, flexDirection: "column", alignItems: "flex-start", justifyContent: "space-between",
+        gap: t.size.space3, padding: t.size.space5, ...canto(t.size.radiusCard) },
+    gatilhoDeLadoAberto: { flexGrow: 0, flexDirection: "row", alignItems: "center", gap: t.size.space4,
+        paddingBottom: t.size.space2 },
+    gatilhoEmPilha: { flexDirection: "row", alignItems: "center", justifyContent: "flex-start" },
+    respostaDeLado: { flex: 1, minHeight: 0 },
+    recheioDeLado: { paddingTop: t.size.space3, paddingHorizontal: t.size.space6, paddingBottom: t.size.space6 },
+    recheioEmPilha: { padding: t.size.space3 },
     // ── ScrollShadow ───────────────────────────────────────────────────────────────────────────
     // A superfície (o padrão, 12/10/2026): a MESMA pele do `Accordion` no cartão — fundo do cartão, canto
     // 22 e a sombra de superfície —, com o recheio dos lados dele (20) e 12 em cima e embaixo.
@@ -125,7 +152,13 @@ const MOLA_DA_SETA = { damping: 140, stiffness: 1000, mass: 4 };
  * gatilho é um botão que diz se está aberto (`expanded`) dentro de um título (`header`), como o
  * dela; a resposta fechada não está na árvore, e o leitor de tela não a lê.
  */
-export function Accordion({ items, variant = "default", multiple = false, defaultValue, value, onValueChange, style, testID, }) {
+export function Accordion({ items, variant = "default", multiple = false, defaultValue, value, onValueChange, indicator = "chevron", size = "md", orientation = "vertical", style, testID, }) {
+    if (orientation === "horizontal") {
+        return _jsx(AccordionDeLado, { items: items, defaultValue: defaultValue, value: value, onValueChange: onValueChange, style: style, testID: testID });
+    }
+    return _jsx(AccordionEmPe, { items: items, variant: variant, multiple: multiple, defaultValue: defaultValue, value: value, onValueChange: onValueChange, indicator: indicator, size: size, style: style, testID: testID });
+}
+function AccordionEmPe({ items, variant, multiple, defaultValue, value, onValueChange, indicator, size, style, testID, }) {
     const t = useAureaTokens();
     const s = folha(t);
     const [interno, setInterno] = React.useState(defaultValue ?? []);
@@ -140,14 +173,14 @@ export function Accordion({ items, variant = "default", multiple = false, defaul
             setInterno(novo);
         onValueChange?.(novo);
     };
-    const corpo = (_jsx(View, { testID: testID, style: [s.accordion, surface && s.accordionSurface, style], children: items.map((item, i) => (_jsxs(React.Fragment, { children: [i > 0 ? _jsx(View, { style: [s.fio, surface && s.fioSurface] }) : null, _jsx(ItemDoAccordion, { item: item, aberto: abertos.includes(item.id), surface: surface, onAlternar: alternar, testID: testID ? `${testID}-${item.id}` : undefined })] }, item.id))) }));
+    const corpo = (_jsx(View, { testID: testID, style: [s.accordion, surface && s.accordionSurface, style], children: items.map((item, i) => (_jsxs(React.Fragment, { children: [i > 0 ? _jsx(View, { style: [s.fio, surface && s.fioSurface] }) : null, _jsx(ItemDoAccordion, { item: item, aberto: abertos.includes(item.id), surface: surface, indicator: indicator, grande: size === "lg", onAlternar: alternar, testID: testID ? `${testID}-${item.id}` : undefined })] }, item.id))) }));
     // ADR-0078: o `surface` é um cartão — o campo de dentro fica cinza. O comum herda o que está em volta.
     return surface ? _jsx(NaSuperficie.Provider, { value: true, children: corpo }) : corpo;
 }
 // O cabeçalho do item tem nível 3, o padrão do cabeçalho de acordeão: no navegador (`react-native-web`) o título sem nível
 // vira `<h1>` (26 na página do Accordion, bloco 1, 23/10/2026); no aparelho a prop é ignorada.
 const NIVEL_DO_ITEM = { "aria-level": 3 };
-function ItemDoAccordion({ item, aberto, surface, onAlternar, testID }) {
+function ItemDoAccordion({ item, aberto, surface, indicator, grande, onAlternar, testID }) {
     const t = useAureaTokens();
     const s = folha(t);
     const reduzir = useReduceMotion();
@@ -168,14 +201,80 @@ function ItemDoAccordion({ item, aberto, surface, onAlternar, testID }) {
                     // por outro caminho (o leitor de tela, um teste) também não abre o item desligado.
                     onPress: () => { if (!inativo)
                         onAlternar(item.id); }, accessibilityRole: "button", ...estadoAcessivel({ expanded: aberto, disabled: inativo }), style: ({ pressed }) => [
-                        s.gatilho, surface && s.gatilhoSurface,
+                        s.gatilho, surface && s.gatilhoSurface, grande && s.gatilhoLg,
                         pressed && !aberto && { backgroundColor: realce },
                         inativo && s.inativo,
-                    ], children: [_jsx(View, { style: s.titulo, children: emTexto(item.title) ? _jsx(Text, { size: "sm", weight: 500, children: item.title }) : item.title }), _jsx(Animated.View, { style: [s.seta, { transform: [{ rotate: giro.interpolate({
+                    ], children: [_jsx(View, { style: s.titulo, children: emTexto(item.title) ? _jsx(Text, { size: "sm", weight: grande ? 600 : 500, children: item.title }) : item.title }), indicator === "plus" ? _jsx(MaisQueGira, { aberto: aberto }) : (_jsx(Animated.View, { style: [s.seta, { transform: [{ rotate: giro.interpolate({
                                                 inputRange: [0, 1], outputRange: ["0deg", "-180deg"],
-                                            }) }] }], children: _jsx(Icon, { name: "caret-down", size: "sm", color: t.color.foreground }) })] }) }), altura.montado ? (_jsx(View, { style: altura.caixa, children: _jsx(View, { testID: testID ? `${testID}-content` : undefined, onLayout: altura.aoMedir, importantForAccessibility: aberto ? undefined : "no-hide-descendants", accessibilityElementsHidden: aberto ? undefined : true, style: [s.resposta, surface && s.respostaSurface, altura.conteudo], children: emTexto(item.content)
+                                            }) }] }], children: _jsx(Icon, { name: "caret-down", size: "sm", color: t.color.foreground }) }))] }) }), altura.montado ? (_jsx(View, { style: altura.caixa, children: _jsx(View, { testID: testID ? `${testID}-content` : undefined, onLayout: altura.aoMedir, importantForAccessibility: aberto ? undefined : "no-hide-descendants", accessibilityElementsHidden: aberto ? undefined : true, style: [s.resposta, surface && s.respostaSurface, grande && s.respostaLg, altura.conteudo], children: emTexto(item.content)
                         ? _jsx(Text, { size: "sm", tone: "muted", leading: "relaxed", children: item.content })
                         : item.content }) })) : null] }));
+}
+/**
+ * O "+" que vira "×" (`indicator="plus"`, o lote 143 — o `.accordion-plus` da web): a bolinha gira 45° e o fundo passa do
+ * cinza (a cor do texto a 10%) ao amarelo, no tempo e na curva da web (`durationBase`, `easeStandard`). A letra troca na
+ * hora. Com menos movimento, ou no primeiro desenho, salta. A cor anima, então o valor anda fora do motor nativo.
+ */
+function MaisQueGira({ aberto }) {
+    const t = useAureaTokens();
+    const s = folha(t);
+    const reduzir = useReduceMotion();
+    const p = React.useRef(new Animated.Value(aberto ? 1 : 0)).current;
+    useLevarA(p, aberto ? 1 : 0, reduzir !== false, (destino) => Animated.timing(p, {
+        toValue: destino, duration: t.size.durationBase, easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: false,
+    }));
+    return (_jsx(Animated.View, { testID: "aurea-accordion-mais", style: [s.mais, {
+                backgroundColor: p.interpolate({ inputRange: [0, 1], outputRange: [preenchimento(t, 2), t.color.primary] }),
+                transform: [{ rotate: p.interpolate({ inputRange: [0, 1], outputRange: ["0deg", "45deg"] }) }],
+            }], children: _jsx(Icon, { name: "plus", size: "sm", color: aberto ? t.color.primaryForeground : t.color.foreground }) }));
+}
+/**
+ * O ACORDEÃO DE LADO (`orientation="horizontal"`, o lote 143 — o `.accordion-horizontal` da web, o D-7.1 do site B). Cada
+ * item é um cartão; o fechado tem 104 de base, e o aberto cresce até o resto da linha (`flexGrow` de 0 a 1; os dois que
+ * trocam andam na mesma conta, então a linha nunca sobra nem falta), em duas vezes o `durationSlow`, na curva
+ * `easeEmphasized` — os da web. Um aberto de cada vez, e o aberto não fecha. O fechado, com o dedo em cima, sobe a sombra
+ * média (o passar o mouse da web). Mais estreito que o `breakpointMd`, a pilha de cartões (a web troca em 47.5rem, logo
+ * abaixo). A largura vem da caixa medida; antes da primeira medida, da janela.
+ */
+function AccordionDeLado({ items, defaultValue, value, onValueChange, style, testID }) {
+    const t = useAureaTokens();
+    const s = folha(t);
+    const janela = useWindowDimensions().width;
+    const [largura, setLargura] = React.useState(null);
+    const emPilha = (largura ?? janela) < breakpoints.breakpointMd;
+    const primeiro = items.find((i) => !i.disabled)?.id;
+    const [interno, setInterno] = React.useState(defaultValue ?? (primeiro != null ? [primeiro] : []));
+    const abertos = value !== undefined ? value : interno;
+    const abrir = (id) => {
+        if (abertos.includes(id))
+            return;
+        if (value === undefined)
+            setInterno([id]);
+        onValueChange?.([id]);
+    };
+    return (_jsx(View, { testID: testID, onLayout: (e) => setLargura(e.nativeEvent.layout.width), style: [emPilha ? s.deLadoEmPilha : s.deLado, style], children: items.map((item) => (_jsx(ItemDeLado, { item: item, aberto: abertos.includes(item.id), emPilha: emPilha, onAbrir: abrir, testID: testID ? `${testID}-${item.id}` : undefined }, item.id))) }));
+}
+function ItemDeLado({ item, aberto, emPilha, onAbrir, testID }) {
+    const t = useAureaTokens();
+    const s = folha(t);
+    const reduzir = useReduceMotion();
+    const inativo = !!item.disabled;
+    const [apertado, setApertado] = React.useState(false);
+    const cresce = React.useRef(new Animated.Value(aberto ? 1 : 0)).current;
+    useLevarA(cresce, aberto ? 1 : 0, reduzir !== false, (destino) => Animated.timing(cresce, {
+        toValue: destino, duration: 2 * t.size.durationSlow, easing: Easing.bezier(...t.easing.easeEmphasized),
+        useNativeDriver: false,
+    }));
+    const emTexto = (n) => typeof n === "string" || typeof n === "number";
+    // A letra da web de lado: 16, na cor do texto, na entrelinha normal (24) — não a folgada da resposta de pé.
+    const resposta = emTexto(item.content) ? _jsx(Text, { size: "sm", leading: "normal", children: item.content }) : item.content;
+    return (_jsxs(Animated.View, { style: [emPilha ? s.cartaoEmPilha : [s.cartaoDeLado, { flexGrow: cresce }],
+            apertado && !aberto && s.cartaoApertado], children: [_jsx(View, { accessibilityRole: "header", ...NIVEL_DO_ITEM, style: emPilha ? undefined : (aberto ? null : { flexGrow: 1 }), children: _jsx(Pressable, { testID: testID, disabled: inativo, 
+                    // O aberto não fecha (sempre há um à vista), como na web; o desligado não abre.
+                    onPress: () => { if (!inativo)
+                        onAbrir(item.id); }, onPressIn: () => setApertado(true), onPressOut: () => setApertado(false), accessibilityRole: "button", ...estadoAcessivel({ expanded: aberto, disabled: inativo }), style: [s.gatilhoDeLado, aberto && s.gatilhoDeLadoAberto, emPilha && s.gatilhoEmPilha, inativo && s.inativo], children: emTexto(item.title) ? _jsx(Text, { size: "sm", weight: 500, children: item.title }) : item.title }) }), aberto ? (emPilha
+                ? _jsx(View, { testID: testID ? `${testID}-content` : undefined, style: s.recheioEmPilha, children: resposta })
+                : _jsx(ScrollView, { testID: testID ? `${testID}-content` : undefined, style: s.respostaDeLado, contentContainerStyle: s.recheioDeLado, children: resposta })) : null] }));
 }
 const ESMAECER_DO_FIO = 200;
 // O da referência: um aviso de rolagem por quadro.

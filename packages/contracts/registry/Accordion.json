@@ -101,19 +101,19 @@
       "name": "indicator",
       "type": "chevron | plus",
       "default": "chevron",
-      "description": "How opening is drawn: the arrow at the end, or a plus in a circle that turns 45° into a yellow × when the item opens (the FAQ of this site)."
+      "description": "How opening is drawn: the arrow at the end, or a plus in a circle that turns 45° into a yellow × when the item opens (the FAQ of this site). The same prop on native."
     },
     {
       "name": "size",
       "type": "md | lg",
       "default": "md",
-      "description": "lg is the 60-tall row with body-size (16) text, 22 from the edge, for questions that stand alone."
+      "description": "lg is the 60-tall row with body-size (16) text, 22 from the edge, for questions that stand alone. The same prop on native, where the title is already 16 and lg makes it semibold."
     },
     {
       "name": "orientation",
       "type": "\"vertical\" | \"horizontal\"",
       "default": "\"vertical\"",
-      "description": "horizontal is the accordion on its side: the items stand side by side, 12 apart, each a card (radius 22); a closed one is 104 wide and the open one takes the rest of the row. One open at a time, and the open one does not close on click. The height is the parent's. Under a 47.5rem container it becomes the upright accordion."
+      "description": "horizontal is the accordion on its side: the items stand side by side, 12 apart, each a card (radius 22); a closed one is 104 wide and the open one takes the rest of the row. One open at a time, and the open one does not close on click. The height is the parent's. Under a 47.5rem container it becomes the upright accordion. The same prop on native: give it a height, and narrower than the md breakpoint (768) it becomes a stack of cards."
     },
     {
       "name": "className",

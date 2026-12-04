@@ -26,11 +26,12 @@
 //   • `asChild` — o encaixe sem caixa própria dela não existe neste pacote.
 import * as React from "react";
 import {
-  Animated, Easing, Pressable, View,
+  Animated, Easing, Pressable, ScrollView, View, useWindowDimensions,
   type GestureResponderEvent, type LayoutChangeEvent, type NativeScrollEvent,
   type NativeSyntheticEvent, type PressableProps, type StyleProp, type ViewProps, type ViewStyle,
 } from "react-native";
-import {canto, comOpacidade, criarFolha, estadoAcessivel, REACAO_AO_TOQUE} from "./estilos.js";
+import {breakpoints} from "@aurea-uds/tokens/native";
+import {canto, comOpacidade, criarFolha, estadoAcessivel, preenchimento, REACAO_AO_TOQUE} from "./estilos.js";
 import {NaSuperficie} from "./superficie.js";
 import {GrupoDeEsqueleto, Skeleton, usePulsoDoEsqueleto, type AureaSkeletonAnimation, type GrupoDeEsqueletoValor} from "./feedback.js";
 import {Icon} from "./icon.js";
@@ -63,6 +64,32 @@ const folha = criarFolha((t: AureaTokens) => ({
   fio: {height: t.size.borderWidth, backgroundColor: t.color.border},
   fioSurface: {marginHorizontal: t.size.space3},
   inativo: {opacity: t.size.opacityDisabled},
+  // O "+" NUMA BOLINHA (`indicator="plus"`, o lote 143 — o `.accordion-plus` da web): 32 (`space8`), o fundo a 10% da cor do
+  // texto, o "+" de 16 na cor do texto; aberto, gira 45° (vira "×") e o fundo vai ao amarelo, com a letra do botão.
+  mais: {width: t.size.space8, height: t.size.space8, alignItems: "center", justifyContent: "center",
+    ...canto(t.size.radiusFull, "circular")},
+  // `size="lg"` (o lote 143 — o `.accordion-lg` da web): a linha de 60 (`space12` + `space3`), 14 entre o título e o
+  // desenho, 22 antes do título e 16 depois do desenho; o título seminegrito. A resposta 22 dos lados e 20 embaixo.
+  gatilhoLg: {minHeight: t.size.space12 + t.size.space3, gap: t.size.space3 + t.size.space05, paddingVertical: 0,
+    paddingHorizontal: 0, paddingStart: t.size.space5 + t.size.space05, paddingEnd: t.size.space4},
+  respostaLg: {paddingHorizontal: t.size.space5 + t.size.space05, paddingBottom: t.size.space5},
+  // DE LADO (`orientation="horizontal"`, o lote 143 — o `.accordion-horizontal` da web): os itens em pé, lado a lado, 12
+  // entre eles; cada um é um cartão (canto 22, a cor do cartão), fechado com 104 (`space24` + `space2`), e o aberto toma o
+  // resto. Estreito (abaixo do `breakpointMd`), vira a pilha de cartões, como a web abaixo de 47.5rem.
+  deLado: {flexDirection: "row", gap: t.size.space3, flexGrow: 1},
+  deLadoEmPilha: {flexDirection: "column", gap: t.size.space3},
+  cartaoDeLado: {flexBasis: t.size.space24 + t.size.space2, flexShrink: 1, minWidth: 0,
+    ...canto(t.size.radiusCard), backgroundColor: t.color.card},
+  cartaoEmPilha: {...canto(t.size.radiusCard), backgroundColor: t.color.card},
+  cartaoApertado: {boxShadow: [...t.shadowLayers.shadowMd]},
+  gatilhoDeLado: {flexGrow: 1, flexDirection: "column", alignItems: "flex-start", justifyContent: "space-between",
+    gap: t.size.space3, padding: t.size.space5, ...canto(t.size.radiusCard)},
+  gatilhoDeLadoAberto: {flexGrow: 0, flexDirection: "row", alignItems: "center", gap: t.size.space4,
+    paddingBottom: t.size.space2},
+  gatilhoEmPilha: {flexDirection: "row", alignItems: "center", justifyContent: "flex-start"},
+  respostaDeLado: {flex: 1, minHeight: 0},
+  recheioDeLado: {paddingTop: t.size.space3, paddingHorizontal: t.size.space6, paddingBottom: t.size.space6},
+  recheioEmPilha: {padding: t.size.space3},
 
   // ── ScrollShadow ───────────────────────────────────────────────────────────────────────────
   // A superfície (o padrão, 12/10/2026): a MESMA pele do `Accordion` no cartão — fundo do cartão, canto
@@ -127,6 +154,12 @@ const SAIDA_SUAVE = Easing.bezier(0, 0, 0.58, 1);
 
 /** `surface` põe tudo num cartão. Os mesmos nomes da web. */
 export type AureaAccordionVariant = "default" | "surface";
+/** O desenho de abrir (o lote 143, o nome da web): `chevron` (a setinha, o padrão) ou `plus` (o "+" numa bolinha). */
+export type AureaAccordionIndicator = "chevron" | "plus";
+/** A altura da linha (o lote 143, o nome da web): `md` (o padrão) ou `lg` (60, o título seminegrito). */
+export type AureaAccordionSize = "md" | "lg";
+/** `horizontal` (o lote 143, o nome da web): os itens em pé, lado a lado; o aberto toma o resto da linha. */
+export type AureaAccordionOrientation = "vertical" | "horizontal";
 
 /** Um item — o MESMO modelo do `Accordion` da web (`AccordionItem`). */
 export interface AureaAccordionItem {
@@ -151,6 +184,21 @@ export interface AccordionProps {
   value?: string[];
   /** Chamado com a lista nova de abertos a cada toque. */
   onValueChange?: (value: string[]) => void;
+  /**
+   * O desenho de abrir (o lote 143, a paridade com a web): `"chevron"` (o padrão, a setinha que vira) ou `"plus"` (o "+"
+   * numa bolinha de 32, que gira e vira o "×" no amarelo quando abre).
+   */
+  indicator?: AureaAccordionIndicator;
+  /** A altura da linha (o lote 143): `"md"` (o padrão) ou `"lg"` (60, o título seminegrito, mais recheio dos lados). */
+  size?: AureaAccordionSize;
+  /**
+   * `"horizontal"` (o lote 143, a paridade com a web): o acordeão DE LADO. Cada item é um cartão em pé, fechado com 104 de
+   * largura; o aberto toma o resto da linha. Sempre há um aberto (sem `value` nem `defaultValue`, o primeiro que não está
+   * desligado), e tocar no aberto não o fecha; `multiple` não vale aqui. A altura é a de quem o põe na tela (um `flex: 1`
+   * ou uma `height` no `style`). Mais estreito que o `breakpointMd`, vira a pilha de cartões. O `variant`, o `indicator` e
+   * o `size` não valem aqui: cada item já é um cartão, sem desenho de abrir (como na web).
+   */
+  orientation?: AureaAccordionOrientation;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -168,8 +216,21 @@ const MOLA_DA_SETA = {damping: 140, stiffness: 1000, mass: 4} as const;
  * dela; a resposta fechada não está na árvore, e o leitor de tela não a lê.
  */
 export function Accordion({
-  items, variant = "default", multiple = false, defaultValue, value, onValueChange, style, testID,
+  items, variant = "default", multiple = false, defaultValue, value, onValueChange, indicator = "chevron", size = "md",
+  orientation = "vertical", style, testID,
 }: AccordionProps) {
+  if (orientation === "horizontal") {
+    return <AccordionDeLado items={items} defaultValue={defaultValue} value={value} onValueChange={onValueChange}
+      style={style} testID={testID} />;
+  }
+  return <AccordionEmPe items={items} variant={variant} multiple={multiple} defaultValue={defaultValue} value={value}
+    onValueChange={onValueChange} indicator={indicator} size={size} style={style} testID={testID} />;
+}
+
+function AccordionEmPe({
+  items, variant, multiple, defaultValue, value, onValueChange, indicator, size, style, testID,
+}: Required<Pick<AccordionProps, "items" | "variant" | "multiple" | "indicator" | "size">> &
+  Pick<AccordionProps, "defaultValue" | "value" | "onValueChange" | "style" | "testID">) {
   const t = useAureaTokens();
   const s = folha(t);
   const [interno, setInterno] = React.useState<string[]>(defaultValue ?? []);
@@ -190,8 +251,8 @@ export function Accordion({
       {items.map((item, i) => (
         <React.Fragment key={item.id}>
           {i > 0 ? <View style={[s.fio, surface && s.fioSurface]} /> : null}
-          <ItemDoAccordion item={item} aberto={abertos.includes(item.id)} surface={surface}
-            onAlternar={alternar} testID={testID ? `${testID}-${item.id}` : undefined} />
+          <ItemDoAccordion item={item} aberto={abertos.includes(item.id)} surface={surface} indicator={indicator}
+            grande={size === "lg"} onAlternar={alternar} testID={testID ? `${testID}-${item.id}` : undefined} />
         </React.Fragment>
       ))}
     </View>
@@ -204,8 +265,8 @@ export function Accordion({
 // vira `<h1>` (26 na página do Accordion, bloco 1, 23/10/2026); no aparelho a prop é ignorada.
 const NIVEL_DO_ITEM = {"aria-level": 3} as unknown as ViewProps;
 
-function ItemDoAccordion({item, aberto, surface, onAlternar, testID}: {
-  item: AureaAccordionItem; aberto: boolean; surface: boolean;
+function ItemDoAccordion({item, aberto, surface, indicator, grande, onAlternar, testID}: {
+  item: AureaAccordionItem; aberto: boolean; surface: boolean; indicator: AureaAccordionIndicator; grande: boolean;
   onAlternar: (id: string) => void; testID?: string;
 }) {
   const t = useAureaTokens();
@@ -240,18 +301,20 @@ function ItemDoAccordion({item, aberto, surface, onAlternar, testID}: {
           accessibilityRole="button"
           {...estadoAcessivel({expanded: aberto, disabled: inativo})}
           style={({pressed}) => [
-            s.gatilho, surface && s.gatilhoSurface,
+            s.gatilho, surface && s.gatilhoSurface, grande && s.gatilhoLg,
             pressed && !aberto && {backgroundColor: realce},
             inativo && s.inativo,
           ]}>
           <View style={s.titulo}>
-            {emTexto(item.title) ? <Text size="sm" weight={500}>{item.title}</Text> : item.title}
+            {emTexto(item.title) ? <Text size="sm" weight={grande ? 600 : 500}>{item.title}</Text> : item.title}
           </View>
-          <Animated.View style={[s.seta, {transform: [{rotate: giro.interpolate({
-            inputRange: [0, 1], outputRange: ["0deg", "-180deg"],
-          })}]}]}>
-            <Icon name="caret-down" size="sm" color={t.color.foreground} />
-          </Animated.View>
+          {indicator === "plus" ? <MaisQueGira aberto={aberto} /> : (
+            <Animated.View style={[s.seta, {transform: [{rotate: giro.interpolate({
+              inputRange: [0, 1], outputRange: ["0deg", "-180deg"],
+            })}]}]}>
+              <Icon name="caret-down" size="sm" color={t.color.foreground} />
+            </Animated.View>
+          )}
         </Pressable>
       </View>
       {altura.montado ? (
@@ -259,7 +322,7 @@ function ItemDoAccordion({item, aberto, surface, onAlternar, testID}: {
           {/* Fechando, a resposta sai do leitor de tela na hora; da tela, no fim da mola. */}
           <View testID={testID ? `${testID}-content` : undefined} onLayout={altura.aoMedir}
             importantForAccessibility={aberto ? undefined : "no-hide-descendants"} accessibilityElementsHidden={aberto ? undefined : true}
-            style={[s.resposta, surface && s.respostaSurface, altura.conteudo]}>
+            style={[s.resposta, surface && s.respostaSurface, grande && s.respostaLg, altura.conteudo]}>
             {emTexto(item.content)
               ? <Text size="sm" tone="muted" leading="relaxed">{item.content}</Text>
               : item.content}
@@ -267,6 +330,106 @@ function ItemDoAccordion({item, aberto, surface, onAlternar, testID}: {
         </View>
       ) : null}
     </View>
+  );
+}
+
+/**
+ * O "+" que vira "×" (`indicator="plus"`, o lote 143 — o `.accordion-plus` da web): a bolinha gira 45° e o fundo passa do
+ * cinza (a cor do texto a 10%) ao amarelo, no tempo e na curva da web (`durationBase`, `easeStandard`). A letra troca na
+ * hora. Com menos movimento, ou no primeiro desenho, salta. A cor anima, então o valor anda fora do motor nativo.
+ */
+function MaisQueGira({aberto}: {aberto: boolean}) {
+  const t = useAureaTokens();
+  const s = folha(t);
+  const reduzir = useReduceMotion();
+  const p = React.useRef(new Animated.Value(aberto ? 1 : 0)).current;
+  useLevarA(p, aberto ? 1 : 0, reduzir !== false, (destino) => Animated.timing(p, {
+    toValue: destino, duration: t.size.durationBase, easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: false,
+  }));
+  return (
+    <Animated.View testID="aurea-accordion-mais" style={[s.mais, {
+      backgroundColor: p.interpolate({inputRange: [0, 1], outputRange: [preenchimento(t, 2), t.color.primary]}),
+      transform: [{rotate: p.interpolate({inputRange: [0, 1], outputRange: ["0deg", "45deg"]})}],
+    }]}>
+      <Icon name="plus" size="sm" color={aberto ? t.color.primaryForeground : t.color.foreground} />
+    </Animated.View>
+  );
+}
+
+/**
+ * O ACORDEÃO DE LADO (`orientation="horizontal"`, o lote 143 — o `.accordion-horizontal` da web, o D-7.1 do site B). Cada
+ * item é um cartão; o fechado tem 104 de base, e o aberto cresce até o resto da linha (`flexGrow` de 0 a 1; os dois que
+ * trocam andam na mesma conta, então a linha nunca sobra nem falta), em duas vezes o `durationSlow`, na curva
+ * `easeEmphasized` — os da web. Um aberto de cada vez, e o aberto não fecha. O fechado, com o dedo em cima, sobe a sombra
+ * média (o passar o mouse da web). Mais estreito que o `breakpointMd`, a pilha de cartões (a web troca em 47.5rem, logo
+ * abaixo). A largura vem da caixa medida; antes da primeira medida, da janela.
+ */
+function AccordionDeLado({items, defaultValue, value, onValueChange, style, testID}:
+  Pick<AccordionProps, "items" | "defaultValue" | "value" | "onValueChange" | "style" | "testID">) {
+  const t = useAureaTokens();
+  const s = folha(t);
+  const janela = useWindowDimensions().width;
+  const [largura, setLargura] = React.useState<number | null>(null);
+  const emPilha = (largura ?? janela) < breakpoints.breakpointMd;
+  const primeiro = items.find((i) => !i.disabled)?.id;
+  const [interno, setInterno] = React.useState<string[]>(defaultValue ?? (primeiro != null ? [primeiro] : []));
+  const abertos = value !== undefined ? value : interno;
+  const abrir = (id: string) => {
+    if (abertos.includes(id)) return;
+    if (value === undefined) setInterno([id]);
+    onValueChange?.([id]);
+  };
+  return (
+    <View testID={testID} onLayout={(e: LayoutChangeEvent) => setLargura(e.nativeEvent.layout.width)}
+      style={[emPilha ? s.deLadoEmPilha : s.deLado, style]}>
+      {items.map((item) => (
+        <ItemDeLado key={item.id} item={item} aberto={abertos.includes(item.id)} emPilha={emPilha}
+          onAbrir={abrir} testID={testID ? `${testID}-${item.id}` : undefined} />
+      ))}
+    </View>
+  );
+}
+
+function ItemDeLado({item, aberto, emPilha, onAbrir, testID}: {
+  item: AureaAccordionItem; aberto: boolean; emPilha: boolean; onAbrir: (id: string) => void; testID?: string;
+}) {
+  const t = useAureaTokens();
+  const s = folha(t);
+  const reduzir = useReduceMotion();
+  const inativo = !!item.disabled;
+  const [apertado, setApertado] = React.useState(false);
+  const cresce = React.useRef(new Animated.Value(aberto ? 1 : 0)).current;
+  useLevarA(cresce, aberto ? 1 : 0, reduzir !== false, (destino) => Animated.timing(cresce, {
+    toValue: destino, duration: 2 * t.size.durationSlow, easing: Easing.bezier(...t.easing.easeEmphasized),
+    useNativeDriver: false,
+  }));
+  const emTexto = (n: React.ReactNode) => typeof n === "string" || typeof n === "number";
+  // A letra da web de lado: 16, na cor do texto, na entrelinha normal (24) — não a folgada da resposta de pé.
+  const resposta = emTexto(item.content) ? <Text size="sm" leading="normal">{item.content}</Text> : item.content;
+  return (
+    <Animated.View style={[emPilha ? s.cartaoEmPilha : [s.cartaoDeLado, {flexGrow: cresce}],
+      apertado && !aberto && s.cartaoApertado]}>
+      <View accessibilityRole="header" {...NIVEL_DO_ITEM} style={emPilha ? undefined : (aberto ? null : {flexGrow: 1})}>
+        <Pressable
+          testID={testID}
+          disabled={inativo}
+          // O aberto não fecha (sempre há um à vista), como na web; o desligado não abre.
+          onPress={() => { if (!inativo) onAbrir(item.id); }}
+          onPressIn={() => setApertado(true)}
+          onPressOut={() => setApertado(false)}
+          accessibilityRole="button"
+          {...estadoAcessivel({expanded: aberto, disabled: inativo})}
+          style={[s.gatilhoDeLado, aberto && s.gatilhoDeLadoAberto, emPilha && s.gatilhoEmPilha, inativo && s.inativo]}>
+          {emTexto(item.title) ? <Text size="sm" weight={500}>{item.title}</Text> : item.title}
+        </Pressable>
+      </View>
+      {aberto ? (
+        emPilha
+          ? <View testID={testID ? `${testID}-content` : undefined} style={s.recheioEmPilha}>{resposta}</View>
+          : <ScrollView testID={testID ? `${testID}-content` : undefined} style={s.respostaDeLado}
+              contentContainerStyle={s.recheioDeLado}>{resposta}</ScrollView>
+      ) : null}
+    </Animated.View>
   );
 }
 
