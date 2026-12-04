@@ -48,7 +48,7 @@ const folha = criarFolha((t: AureaTokens) => ({
   // a mesma do campo e a da referência, como a web. Ficam sem ela o `inset` (o painel DENTRO do cartão), o `outline` (o
   // cartão da cor de onde está) e o amarelo da marca; o `raised` continua com a grande.
   card_base: {boxShadow: [...t.shadowLayers.shadowSm]},
-  card_raised: {boxShadow: [t.shadow.shadowLg]},
+  card_raised: {boxShadow: [...t.shadowLayers.shadowLg]},
   card_interactive: {borderColor: "transparent", boxShadow: [...t.shadowLayers.shadowSm]},
   // `inset` recessa em vez de flutuar — é o painel DENTRO de um card, e a ficha da web diz isso.
   card_inset: {backgroundColor: t.color.surfaceInset, borderColor: "transparent"},

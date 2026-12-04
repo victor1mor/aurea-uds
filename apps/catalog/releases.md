@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.110.0
+
+December 4, 2026
+
+A white Toolbar with a shadow, the list group title of the menu, body text at 1.5, lighter shadows in the light theme, React Native 0.82 or newer, and a minified stylesheet.
+
+[Read full release notes →](https://aureauds.dev/release-v0-110-0.md)
+
 ## v0.109.0
 
 December 4, 2026

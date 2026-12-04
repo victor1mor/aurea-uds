@@ -113,7 +113,7 @@ const folha = criarFolha((t: AureaTokens) => ({
   barra_flutuante: {
     position: "absolute", bottom: 0, zIndex: t.size.zSticky, margin: t.size.space4,
     ...canto(t.size.radiusControl), backgroundColor: t.color.card,
-    boxShadow: [t.shadow.shadowMd],
+    boxShadow: [...t.shadowLayers.shadowMd],
   },
   // `edge` encosta na borda: sem margem, sem raio, só a linha de cima — e continua NO FLUXO,
   // porque uma barra encostada que flutuasse esconderia o fim da tela sem nada reservar.
@@ -659,7 +659,7 @@ export function BottomNav({
             capsula && s.marcaCapsula, expande && s.marcaExpande,
             ativo && !pintaPele && indicator === "circle" && {backgroundColor: comOpacidade(t.color.primary, 0.14)},
             ativo && !pintaPele && indicator === "circle-raised" && {
-              backgroundColor: t.color.popover, boxShadow: [t.shadow.shadowMd],
+              backgroundColor: t.color.popover, boxShadow: [...t.shadowLayers.shadowMd],
             },
             ativo && !pintaPele && indicator === "circle-outline" && {
               borderWidth: t.size.borderWidth, borderColor: "transparent",

@@ -137,9 +137,10 @@ const titulo = (tamanho: string): Papel =>
 const PAPEL: Record<AureaTextType, Papel> = {
   h1: titulo("text4xl"), h2: titulo("text3xl"), h3: titulo("text2xl"),
   h4: titulo("textXl"), h5: titulo("textLg"), h6: titulo("textBase"),
-  body: {tamanho: "textBase", peso: 400, entrelinha: "leadingRelaxed", fonte: "ui"},
-  "body-sm": {tamanho: "textSm", peso: 400, entrelinha: "leadingRelaxed", fonte: "ui"},
-  "body-xs": {tamanho: "textXs", peso: 400, entrelinha: "leadingRelaxed", fonte: "ui"},
+  // O lote 146 (a medida 43 de 24/11/2026): o texto corrido em 1,5, como a web e 7 de 9 referências (era 1,7).
+  body: {tamanho: "textBase", peso: 400, entrelinha: "leadingNormal", fonte: "ui"},
+  "body-sm": {tamanho: "textSm", peso: 400, entrelinha: "leadingNormal", fonte: "ui"},
+  "body-xs": {tamanho: "textXs", peso: 400, entrelinha: "leadingNormal", fonte: "ui"},
   code: {tamanho: "textSm", peso: 400, entrelinha: "leadingNormal", fonte: "code"},
 };
 const COR: Record<AureaTextTone, string> = {

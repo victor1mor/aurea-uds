@@ -145,8 +145,9 @@ describe("Card · a sombra fina em todo cartão (o Victor: \"Sim, sombra em todo
     for (const v of [undefined, "selected", "danger"]) expect(sombra(v), String(v)).toEqual([...t.shadowLayers.shadowSm]);
     expect(sombra("contrast")).toEqual([...resolverTokens("dark", "comfortable").shadowLayers.shadowSm]);
   });
+  // O lote 146: com TODAS as camadas da grande (no claro, desde a D22, são três).
   it("o `raised` continua com a grande", () => {
-    expect(sombra("raised")).toEqual([t.shadow.shadowLg]);
+    expect(sombra("raised")).toEqual([...t.shadowLayers.shadowLg]);
   });
   it("o `inset`, o `outline` e o amarelo, sem sombra", () => {
     for (const v of ["inset", "outline", "brand"]) expect(sombra(v), v).toBeUndefined();

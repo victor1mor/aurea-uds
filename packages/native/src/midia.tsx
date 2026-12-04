@@ -67,7 +67,7 @@ const folha = criarFolha((t: AureaTokens) => ({
     borderWidth: t.size.borderWidth, borderColor: "transparent",
     ...canto(t.size.radiusSheet),
     backgroundColor: t.color.card,
-    ...(t.shadow.shadowMd ? {boxShadow: [t.shadow.shadowMd]} : null),
+    ...(t.shadowLayers.shadowMd ? {boxShadow: [...t.shadowLayers.shadowMd]} : null),
   },
   naMoldura: {...canto(t.size.radiusSheet - t.size.space2), aspectRatio: 9 / 19.5},
 

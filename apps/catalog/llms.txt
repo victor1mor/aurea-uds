@@ -467,6 +467,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Observability · ops](https://aureauds.dev/recipe-observability-ops.md)
 
 ## Releases
+- [v0.110.0](https://aureauds.dev/release-v0-110-0.md): A white Toolbar with a shadow, the list group title of the menu, body text at 1.5, lighter shadows in the light theme, React Native 0.82 or newer, and a minified stylesheet.
 - [v0.109.0](https://aureauds.dev/release-v0-109-0.md): The transparent border no longer pushes content in, 44px touch targets on native, the native Accordion gets the web props, and the web SearchField gets the native search props.
 - [v0.108.0](https://aureauds.dev/release-v0-108-0.md): Select, Combobox, MultiCombobox and ListBox move with the spring tokens, and the web Combobox gets the search props of the native one.
 - [v0.107.0](https://aureauds.dev/release-v0-107-0.md): MessageList keeps its place while the bottom of the conversation grows twice in a row and while the loading spinner appears at the top.

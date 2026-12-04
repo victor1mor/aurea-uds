@@ -226,7 +226,7 @@ export const letraDoAmarelo = (t: AureaTokens): string =>
  * O ARO dos estilos de aro (o segmento `ring`, o item `ring`, o `white-ring` e o `bar-ring` da barra de baixo, e o ponto
  * `ring` da linha do tempo): 1,5 da largura de borda (2 no ponto), na cor pedida — uma SOMBRA POR DENTRO, como o
  * `inset 0 0 0 …` da web, e não borda: no React Native a borda ocupa lugar e a peça mudaria de medida ao ser escolhida. A
- * sombra por dentro existe desde a 0.76 (a versão mínima do pacote), e o `react-native-web` a traduz.
+ * sombra por dentro existe desde a 0.76 (a versão mínima do pacote é a 0.82, desde o lote 146), e o `react-native-web` a traduz.
  * É linha, e por isso exceção nomeada à ADR-0072 (pela ADR-0084): o aro é o desenho que dá nome ao estilo, e só existe
  * quando o app o escolhe. Quem cobra que ele não escape daqui: `sem-linha.test.tsx`.
  */

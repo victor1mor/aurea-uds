@@ -7,6 +7,7 @@ import {fileURLToPath} from "node:url";
 import {dirname, join} from "node:path";
 import {temaImplicito} from "./tema-implicito.mjs";
 import {cantoContinuo} from "./canto-continuo.mjs";
+import {compactar} from "./compactar-css.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 const tokensCss = readFileSync(join(root, "packages/tokens/dist/aurea.tokens.css"), "utf8");
@@ -29,8 +30,11 @@ const coreSrc = cantoContinuo(temaImplicito(readFileSync(join(root, "packages/co
 // Dentro da mesma camada, a cascata interna é a de sempre — e o consumidor que escreve um
 // :root sem camada continua vencendo os dois, que é o objetivo.
 // A camada é aplicada no dist e não na fonte: `src` continua legível e diffável linha a linha.
-writeFileSync(join(root, "packages/core/dist/aurea.css"),
-  "@layer aurea{\n" + tokensCss + coreSrc + "}\n");
+const folha = "@layer aurea{\n" + tokensCss + coreSrc + "}\n";
+writeFileSync(join(root, "packages/core/dist/aurea.css"), folha);
+// A FOLHA COMPACTADA (o lote 146): a mesma, sem comentário e sem espaço entre as partes (`compactar-css.mjs`). É ela que o
+// `@aurea-uds/core/css` entrega ao app; a legível continua no pacote e é a que o repositório lê e confere.
+writeFileSync(join(root, "packages/core/dist/aurea.min.css"), compactar(folha));
 copyFileSync(join(root, "packages/core/src/aurea.js"), join(root, "packages/core/dist/aurea.js"));
 
 // A declaração do subpath `./css`. Achado pela aplicação de prova do item A3 (06/08/2026): sem
@@ -49,4 +53,4 @@ writeFileSync(join(root, "packages/core/dist/aurea.js.d.ts"),
   + "// comportamentos da página e pendura `window.Aurea`. Este arquivo existe para a condição `types`\n"
   + "// do subpath ./js do mapa `exports`.\n"
   + "export {};\n");
-console.log("build-core: wrote packages/core/dist/aurea.css (+aurea.js, +aurea.css.d.ts, +aurea.js.d.ts)");
+console.log("build-core: wrote packages/core/dist/aurea.css (+aurea.min.css, +aurea.js, +aurea.css.d.ts, +aurea.js.d.ts)");

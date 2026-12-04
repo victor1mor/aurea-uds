@@ -846,6 +846,20 @@ export const themes = {
       "spreadDistance": 0,
       "color": "rgba(0,0,0,0.45)"
     },
+    "shadowMd": {
+      "offsetX": 0,
+      "offsetY": 16,
+      "blurRadius": 42,
+      "spreadDistance": 0,
+      "color": "rgba(0,0,0,0.28)"
+    },
+    "shadowLg": {
+      "offsetX": 0,
+      "offsetY": 28,
+      "blurRadius": 80,
+      "spreadDistance": 0,
+      "color": "rgba(0,0,0,0.42)"
+    },
     "textMuted": {
       "hex": "#a1a1aa",
       "p3": "color(display-p3 0.6314 0.6314 0.6667)",
@@ -1370,6 +1384,20 @@ export const themes = {
       "spreadDistance": 0,
       "color": "rgba(0,0,0,0.04)"
     },
+    "shadowMd": {
+      "offsetX": 0,
+      "offsetY": 2,
+      "blurRadius": 8,
+      "spreadDistance": 0,
+      "color": "rgba(0,0,0,0.06)"
+    },
+    "shadowLg": {
+      "offsetX": 0,
+      "offsetY": 2,
+      "blurRadius": 8,
+      "spreadDistance": 0,
+      "color": "rgba(0,0,0,0.06)"
+    },
     "textMuted": {
       "hex": "#5e5e65",
       "p3": "color(display-p3 0.3686 0.3686 0.3961)",
@@ -1402,6 +1430,24 @@ export const themeShadowLayers = {
         "spreadDistance": 0,
         "color": "rgba(0,0,0,0.45)"
       }
+    ],
+    "shadowMd": [
+      {
+        "offsetX": 0,
+        "offsetY": 16,
+        "blurRadius": 42,
+        "spreadDistance": 0,
+        "color": "rgba(0,0,0,0.28)"
+      }
+    ],
+    "shadowLg": [
+      {
+        "offsetX": 0,
+        "offsetY": 28,
+        "blurRadius": 80,
+        "spreadDistance": 0,
+        "color": "rgba(0,0,0,0.42)"
+      }
     ]
   },
   "light": {
@@ -1426,6 +1472,52 @@ export const themeShadowLayers = {
         "blurRadius": 1,
         "spreadDistance": 0,
         "color": "rgba(0,0,0,0.06)"
+      }
+    ],
+    "shadowMd": [
+      {
+        "offsetX": 0,
+        "offsetY": 2,
+        "blurRadius": 8,
+        "spreadDistance": 0,
+        "color": "rgba(0,0,0,0.06)"
+      },
+      {
+        "offsetX": 0,
+        "offsetY": -6,
+        "blurRadius": 12,
+        "spreadDistance": 0,
+        "color": "rgba(0,0,0,0.03)"
+      },
+      {
+        "offsetX": 0,
+        "offsetY": 14,
+        "blurRadius": 28,
+        "spreadDistance": 0,
+        "color": "rgba(0,0,0,0.08)"
+      }
+    ],
+    "shadowLg": [
+      {
+        "offsetX": 0,
+        "offsetY": 2,
+        "blurRadius": 8,
+        "spreadDistance": 0,
+        "color": "rgba(0,0,0,0.06)"
+      },
+      {
+        "offsetX": 0,
+        "offsetY": -6,
+        "blurRadius": 12,
+        "spreadDistance": 0,
+        "color": "rgba(0,0,0,0.03)"
+      },
+      {
+        "offsetX": 0,
+        "offsetY": 14,
+        "blurRadius": 28,
+        "spreadDistance": 0,
+        "color": "rgba(0,0,0,0.08)"
       }
     ]
   }

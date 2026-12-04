@@ -56,7 +56,7 @@
     "--text-base",
     "--text-sm",
     "--text-xs",
-    "--leading-relaxed",
+    "--leading-normal",
     "--weight-extrabold"
   ],
   "a11y": {
@@ -84,7 +84,7 @@
       "name": "size",
       "type": "\"base\" | \"sm\" | \"xs\"",
       "default": "\"base\"",
-      "description": "Body text at 16, 14 or 12px, all with relaxed leading. The same three sizes the reference library's Paragraph has."
+      "description": "Body text at 16, 14 or 12px, all with a 1.5 line height. The same three sizes the reference library's Paragraph has."
     },
     {
       "name": "color",

@@ -37,7 +37,7 @@ A **sibling** package of `@aurea-uds/react`, not a wrapper around it: its own co
 pnpm add @aurea-uds/native react-native-svg react-native-safe-area-context
 ```
 
-Four **required peers**: `react` (≥19), `react-native` (≥0.76, for the New Architecture),
+Four **required peers**: `react` (≥19), `react-native` (≥0.82, the first version that runs only on the New Architecture, where the Aurea shadows are drawn),
 `react-native-svg` (≥15, for the icons) and `react-native-safe-area-context` (≥5, for `Screen`).
 For text to render in the Aurea fonts (Inter, Sora for headings and IBM Plex Mono for code), add
 `@aurea-uds/fonts`.
