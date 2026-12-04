@@ -81,7 +81,7 @@ const folha = criarFolha((t) => ({
         // flutuante é 22 na identidade da Aurea (`CLAUDE.md` §5). A referência usa 24.
         ...canto(t.size.radiusCard),
         backgroundColor: t.color.popover,
-        ...(t.shadow.shadowMd ? { boxShadow: [t.shadow.shadowMd] } : null),
+        ...(t.shadowLayers.shadowMd ? { boxShadow: [...t.shadowLayers.shadowMd] } : null),
     },
     texto: { flex: 1, minWidth: 0, gap: 2 },
     // O grupo LIDO (ícone + texto), irmão da ação e do X — a forma do `Alert` (auditoria externa de 05/11/2026). O vão é

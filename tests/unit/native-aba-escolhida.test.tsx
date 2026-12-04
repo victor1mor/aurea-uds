@@ -72,6 +72,9 @@ describe("ADR-0059 · a cápsula escolhida tem cor própria no nativo", () => {
     const t = resolverTokens("light", "comfortable");
     expect(t.shadowLayers.shadowSm).toHaveLength(3);
     expect(t.shadow.shadowSm).toEqual(t.shadowLayers.shadowSm[0]);
-    expect(t.shadowLayers.shadowMd).toEqual([t.shadow.shadowMd]);
+    // O lote 146 (a D22): no claro a média também tem três camadas; no escuro, uma.
+    expect(t.shadowLayers.shadowMd).toHaveLength(3);
+    expect(t.shadow.shadowMd).toEqual(t.shadowLayers.shadowMd[0]);
+    expect(resolverTokens("dark", "comfortable").shadowLayers.shadowMd).toHaveLength(1);
   });
 });

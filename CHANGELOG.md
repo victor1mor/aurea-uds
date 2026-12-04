@@ -524,6 +524,57 @@ como deveria funcionar"*.
 
 ---
 
+## [0.110.0] — 2026-12-04
+
+**O lote 146: as últimas medidas antes da auditoria da 1.0.** O que faltava das 47 diferenças de medida de 24/11/2026
+(decididas pelo Victor: *"Sim, antes da 1.0"*, pela maioria das referências, peça a peça), a versão mínima do React Native
+no celular e a folha compactada (o item "CSS sem minificar" da distribuição, aprovado em 24/11/2026). Cada medida contada no
+código publicado de hoje da nº 1, da 2ª e de sete grandes do mercado. Visto pelo Victor na bancada funcional, hoje ×
+proposta, na Gold e na Ember, nos dois temas (*"Aprovado"*, com as três recomendadas, 04/12/2026).
+
+### Mudado
+
+- **A `Toolbar` é branca, com a sombra média** (era o cinza `--fill-2`, sem sombra): das referências que têm barra com
+  caixa, 2 de 3 põem sombra — a 2ª, a barra "colada", branca com a sombra das janelas. A barra amarela (`tone="brand"`) não
+  muda. O campo dentro da barra segue a regra do campo dentro do cartão. Só na web: o celular não tem a peça.
+- **O título do grupo da lista do `Select` e do `Combobox` é o do menu**: 14 em peso médio, com o recheio do menu e
+  alinhado ao texto dos itens (era 12 seminegrito, com 4 e 8 de recheio). É a decisão da 0.95.0 para "o menu e as listas
+  que usam a pele dele", que tinha ficado de fora da lista. No celular, o título do grupo do menu já era 14.
+- **O texto corrido com a entrelinha de 1,5** (`Text` e `Paragraph` em `body`, `body-sm` e `body-xs`, web e celular):
+  24 no texto de 16, 21 no de 14 e 18 no de 12 (era 1,7: 27, 24 e 20), como 7 de 9 referências. A nº 1 e a 2ª usam 28; o
+  Victor escolheu a maioria. O artigo (`Prose`) continua 1,7: ali não há maioria.
+- **No claro, as sombras média e grande são leves** (a D22): eram as mesmas do escuro (preto a 28% e a 42%), bem mais
+  escuras que as de todas as referências no claro. Agora são a sombra de janela da 2ª — três camadas a 3–8% —, a mesma
+  família da sombra pequena, que já era a dela. No escuro nada muda. Valem para o menu, a janelinha, a janela, a gaveta, o
+  aviso que some, a dica, a barra de baixo e as outras peças que flutuam, na web e no celular (`shadowLayers`).
+- **Celular — as sombras média e grande com todas as camadas**: oito lugares liam só a primeira camada
+  (`t.shadow.shadowMd`/`shadowLg`) — o `Card variant="raised"`, o `Dialog`, o `Drawer`, a `BottomSheet`, o `Toast`, a
+  barra e o círculo do `BottomNav` e a moldura de celular da `Image` — e passam a `t.shadowLayers`, como o menu já fazia.
+- ⚠ **O `@aurea-uds/native` pede o React Native 0.82 ou mais novo** (era 0.76). A 0.82 é a primeira que só roda na
+  arquitetura nova; até a 0.81, com a antiga ligada, todas as sombras da Aurea sumiam sem aviso. Quem está numa versão mais
+  velha recebe o aviso de dependência ao instalar.
+- **O `@aurea-uds/core/css` entrega a folha compactada** (`dist/aurea.min.css`): a mesma folha, sem comentário e sem espaço
+  entre as partes — 856 KB caem para 495 KB, e pela rede (gzip) de 206 KB para 62 KB. Nenhum seletor, valor ou `@` muda: as
+  11.070 declarações são as mesmas, na mesma ordem (provado no postcss e no navegador). A folha legível continua no pacote,
+  em `dist/aurea.css`.
+
+### Não muda (a maioria já faz igual, ou o Victor decidiu)
+
+- **O `Alert` fica com a sombra pequena.** 8 de 9 referências não põem sombra no aviso, mas elas o separam com uma linha
+  ou com um fundo colorido; o aviso da Aurea é branco e sem linha, como o da 2ª, e sem a sombra ele some dentro de um
+  cartão branco (o Victor, vendo a bancada: *"fica com a sombra"*).
+- **A chave (`Switch`) desativada** apaga a peça inteira mantendo a cor, como 5 de 9 referências.
+- **A janela do `ColorPicker`** fica com 248, a medida aprovada na 0.103.0 (lote 139).
+
+### Provas
+
+- `tests/unit/lote146-medidas.test.tsx`: a barra, o título do grupo, a entrelinha (web e celular), as sombras por tema, as
+  camadas do celular e a versão mínima. Com o código de antes, 15 de 17 reprovam; os 2 do aviso guardam o de sempre.
+- `tests/unit/css-compactado.test.tsx` e `tests/visual/css-compactado.spec.ts`: o pacote aponta para a folha compactada, e
+  ela tem as mesmas declarações da legível (postcss) e as mesmas regras lidas pelo navegador. Sem a folha compactada, os
+  três de unidade reprovam; com uma declaração apagada só dela, os dois reprovam.
+- O validador (check 6) refaz a folha compactada chamando o mesmo `scripts/compactar-css.mjs`.
+
 ## [0.109.0] — 2026-12-04
 
 **A leva 143 a 145: a paridade nos dois sentidos e a borda que não empurra.** O lote 143 (o que só a web tinha vai ao

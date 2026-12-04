@@ -9,7 +9,7 @@
 //   · iOS: "Aumentar contraste" — `isDarkerSystemColorsEnabled()` e o evento `darkerSystemColorsChanged`;
 //   · Android: "Texto de alto contraste" — `isHighTextContrastEnabled()` e o evento `highTextContrastChanged`;
 //   · no navegador (`react-native-web`): a mesma media query da web.
-// O pacote aceita o React Native desde a 0.76: se a função não existir na versão do app, a resposta é "não", sem erro.
+// O pacote aceita o React Native desde a 0.82 (o lote 146; era a 0.76): se a função não existir na versão do app, a resposta é "não", sem erro.
 import * as React from "react";
 import { AccessibilityInfo, Platform } from "react-native";
 import { useAltoContraste } from "./theme.js";

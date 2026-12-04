@@ -88,7 +88,7 @@ const folha = criarFolha((t) => ({
         borderWidth: t.size.borderWidth, borderColor: "transparent",
         ...canto(t.size.radiusCard),
         backgroundColor: t.color.popover,
-        ...(t.shadow.shadowLg ? { boxShadow: [t.shadow.shadowLg] } : null),
+        ...(t.shadowLayers.shadowLg ? { boxShadow: [...t.shadowLayers.shadowLg] } : null),
     },
     // ~~420~~ → lote 134 (01/12/2026): a janela de confirmação tem a largura da janela comum, como na web (7 de 8
     // referências). O `confirmar` fica, sem medida própria, para quem lê o estilo saber que não há diferença.
@@ -123,7 +123,7 @@ const folha = criarFolha((t) => ({
         // 0.32.0: o recheio de 20 do `Dialog` nativo da referência (era 24 cru).
         position: "absolute", top: 0, bottom: 0, width: "92%", maxWidth: 480, padding: t.size.space5,
         backgroundColor: t.color.surface1,
-        ...(t.shadow.shadowLg ? { boxShadow: [t.shadow.shadowLg] } : null),
+        ...(t.shadowLayers.shadowLg ? { boxShadow: [...t.shadowLayers.shadowLg] } : null),
     },
     gavetaDireita: { right: 0, borderLeftWidth: t.size.borderWidth, borderLeftColor: "transparent" },
     gavetaEsquerda: { left: 0, borderRightWidth: t.size.borderWidth, borderRightColor: "transparent" },
@@ -140,7 +140,7 @@ const folha = criarFolha((t) => ({
         // `Combobox` sobem do mesmo jeito e levam o mesmo token.
         ...cantosDeCima(t.size.radiusSheet),
         borderTopWidth: t.size.borderWidth, borderTopColor: "transparent",
-        ...(t.shadow.shadowLg ? { boxShadow: [t.shadow.shadowLg] } : null),
+        ...(t.shadowLayers.shadowLg ? { boxShadow: [...t.shadowLayers.shadowLg] } : null),
     },
     folhaSemPuxador: { paddingTop: t.size.space5 },
     puxadorArea: { alignItems: "center", paddingVertical: t.size.space2 },

@@ -64,7 +64,7 @@ describe("B-02 · nativo · Heading, Paragraph e Code", () => {
     render(<Envolve><Paragraph type="body-xs" color="muted" align="end" truncate>nota</Paragraph></Envolve>);
     const e = estilo();
     expect(e.fontSize).toBe(t.size.textXs);
-    expect(e.lineHeight).toBe(t.size.textXs * t.size.leadingRelaxed);
+    expect(e.lineHeight).toBe(t.size.textXs * t.size.leadingNormal); // o lote 146: o texto corrido em 1,5
     expect(e.color).toBe(t.color.mutedForeground);
     expect(e.textAlign).toBe("right");
     expect(ultimo().numberOfLines).toBe(1);

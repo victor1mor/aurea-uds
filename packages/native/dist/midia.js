@@ -63,7 +63,7 @@ const folha = criarFolha((t) => ({
         borderWidth: t.size.borderWidth, borderColor: "transparent",
         ...canto(t.size.radiusSheet),
         backgroundColor: t.color.card,
-        ...(t.shadow.shadowMd ? { boxShadow: [t.shadow.shadowMd] } : null),
+        ...(t.shadowLayers.shadowMd ? { boxShadow: [...t.shadowLayers.shadowMd] } : null),
     },
     naMoldura: { ...canto(t.size.radiusSheet - t.size.space2), aspectRatio: 9 / 19.5 },
     ladrilho: { gap: t.size.space1, padding: t.size.space1, ...canto(t.size.radiusLg) },

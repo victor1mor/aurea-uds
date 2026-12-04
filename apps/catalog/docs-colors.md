@@ -67,7 +67,7 @@ Aurea draws no borders around components. A piece that needs to stand apart from
 | Token | Use |
 |---|---|
 | `--fill-1` | The text color at 6% |
-| `--fill-2` | The text color at 10%: fields, outline buttons, toolbars, code blocks |
+| `--fill-2` | The text color at 10%: fields, outline buttons, code blocks |
 | `--fill-3` | The text color at 20%: the box of a checkbox or radio, the track of a switch |
 | `--fill-2-solid` | `--fill-2` mixed opaque over the page color |
 | `--fill-3-solid` | `--fill-3` mixed opaque over the page color |

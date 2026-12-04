@@ -1,6 +1,6 @@
 {
   "name": "@aurea-uds/core",
-  "version": "0.109.0",
+  "version": "0.110.0",
   "description": "The Aurea UDS CSS and its behavior in plain JavaScript. Import @aurea-uds/fonts/css before this one.",
   "keywords": [
     "aurea",
@@ -28,7 +28,7 @@
   "exports": {
     "./css": {
       "types": "./dist/aurea.css.d.ts",
-      "default": "./dist/aurea.css"
+      "default": "./dist/aurea.min.css"
     },
     "./js": {
       "types": "./dist/aurea.js.d.ts",

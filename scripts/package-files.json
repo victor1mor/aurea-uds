@@ -18,6 +18,7 @@
       "dist/aurea.css.d.ts",
       "dist/aurea.js",
       "dist/aurea.js.d.ts",
+      "dist/aurea.min.css",
       "package.json"
     ],
     "@aurea-uds/fonts": [

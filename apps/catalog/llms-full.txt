@@ -162,7 +162,7 @@ Mobile is another package, `@aurea-uds/native`, with its own list of components 
 pnpm add @aurea-uds/native react-native-svg react-native-safe-area-context
 ```
 
-It needs React 19 or newer and React Native 0.76 or newer. For the text to use the Aurea fonts, add `@aurea-uds/fonts` and load its native files. The example below uses `useFonts` from Expo:
+It needs React 19 or newer and React Native 0.82 or newer. For the text to use the Aurea fonts, add `@aurea-uds/fonts` and load its native files. The example below uses `useFonts` from Expo:
 
 ```tsx
 import {AureaProvider, Button, Screen} from "@aurea-uds/native";
@@ -478,7 +478,7 @@ The core also ships a small plain-JavaScript file, `@aurea-uds/core/js`, for beh
 
 ## React Native
 
-React Native uses its own package, `@aurea-uds/native`, with its own components. It works with Expo and needs React Native 0.76 or newer.
+React Native uses its own package, `@aurea-uds/native`, with its own components. It works with Expo and needs React Native 0.82 or newer (the first version that runs only on the New Architecture, where the Aurea shadows are drawn).
 
 ```bash
 pnpm add @aurea-uds/native react-native-svg react-native-safe-area-context
@@ -803,7 +803,7 @@ Aurea draws no borders around components. A piece that needs to stand apart from
 | Token | Use |
 |---|---|
 | `--fill-1` | The text color at 6% |
-| `--fill-2` | The text color at 10%: fields, outline buttons, toolbars, code blocks |
+| `--fill-2` | The text color at 10%: fields, outline buttons, code blocks |
 | `--fill-3` | The text color at 20%: the box of a checkbox or radio, the track of a switch |
 | `--fill-2-solid` | `--fill-2` mixed opaque over the page color |
 | `--fill-3-solid` | `--fill-3` mixed opaque over the page color |
@@ -9457,7 +9457,7 @@ start and end follow the writing direction, so the same value mirrors in a right
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `size` | `"base" \| "sm" \| "xs"` | "base" | Body text at 16, 14 or 12px, all with relaxed leading. The same three sizes the reference library's Paragraph has. |
+| `size` | `"base" \| "sm" \| "xs"` | "base" | Body text at 16, 14 or 12px, all with a 1.5 line height. The same three sizes the reference library's Paragraph has. |
 | `color` | `"default" \| "muted"` | "default" | Two colours only, like the reference library: the text colour or the muted one. A closed list protects contrast — both pass AA on every Aurea surface. |
 | `tone` | `"default" \| "muted" \| "subtle" \| "primary" \| "link" \| "danger" \| "success" \| "warning" \| "info"` | — | The text colour, with the names of the native Text. The native Paragraph takes color instead (default or muted). link is for a real link only: the text colour with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text colour on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colours are the -400 pair. It wins over color when both are given. |
 | `weight` | `"normal" \| "medium" \| "semibold" \| "bold" \| "extrabold"` | — (the role's own) | Overrides the weight of the role. Headings are semibold and body text is regular by default. "extrabold" (800, --weight-extrabold) is for a cover title; the default title weight is still semibold. |
@@ -20382,6 +20382,36 @@ export function OnCall({incident, services, latency, events: initialEvents, tail
     </Card>
   );
 }
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-110-0.html">
+# v0.110.0
+
+A white Toolbar with a shadow, the list group title of the menu, body text at 1.5, lighter shadows in the light theme, React Native 0.82 or newer, and a minified stylesheet.
+
+## Changed
+
+- **`Toolbar` is white with the medium shadow** (was a translucent gray with no shadow), like the attached toolbar of most libraries that box it. The yellow toolbar (`tone="brand"`) is unchanged. A field inside the toolbar follows the field-in-a-card rule.
+- **The group title of the `Select` and `Combobox` list matches the menu**: 14px, medium weight, with the menu padding and aligned with the item text (was 12px semibold).
+- **Body text uses a 1.5 line height** (`Text` and `Paragraph` with `body`, `body-sm` and `body-xs`, web and native): 24px for 16px text, 21px for 14px and 18px for 12px (was 1.7). `Prose` keeps 1.7.
+- **Lighter medium and large shadows in the light theme**: they were the dark-theme shadows (black at 28% and 42%). Now they are three soft layers at 3–8%, in the same family as the small shadow. The dark theme is unchanged. This affects menus, popovers, dialogs, drawers, toasts, tooltips, the bottom navigation and other floating pieces, on web and native.
+- **Native: medium and large shadows draw every layer.** `Card variant="raised"`, `Dialog`, `Drawer`, `BottomSheet`, `Toast`, the `BottomNav` bar and circle, and the phone frame of `Image` used only the first layer; they now use `shadowLayers`, like the menu.
+- ⚠ **`@aurea-uds/native` requires React Native 0.82 or newer** (was 0.76). 0.82 is the first version that runs only on the New Architecture; on older versions with the legacy architecture turned on, every Aurea shadow disappeared without warning. Older apps get a peer dependency warning on install.
+- **`@aurea-uds/core/css` now serves a minified stylesheet** (`dist/aurea.min.css`): the same stylesheet without comments or whitespace between parts — 856 KB down to 495 KB, and 206 KB down to 62 KB gzipped. No selector, value or at-rule changes: all 11,070 declarations are the same, in the same order. The readable stylesheet is still in the package as `dist/aurea.css`.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.110.0 @aurea-uds/core@0.110.0 @aurea-uds/fonts@0.110.0 @aurea-uds/icons@0.110.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.110.0
 ```
 </page>
 

@@ -1,6 +1,6 @@
 {
   "name": "@aurea-uds/native",
-  "version": "0.109.0",
+  "version": "0.110.0",
   "description": "Aurea UDS for React Native: the theme and density provider, the components, and the Phosphor icons on react-native-svg.",
   "keywords": [
     "aurea",
@@ -66,7 +66,7 @@
     "expo-document-picker": ">=12",
     "expo-image-picker": ">=16",
     "react": ">=19",
-    "react-native": ">=0.76",
+    "react-native": ">=0.82",
     "react-native-safe-area-context": ">=5",
     "react-native-svg": ">=15"
   },

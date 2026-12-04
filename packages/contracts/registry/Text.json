@@ -93,6 +93,7 @@
     "--text-sm",
     "--text-xs",
     "--leading-tight",
+    "--leading-normal",
     "--leading-relaxed",
     "--tracking-tight",
     "--font-code",

@@ -604,6 +604,16 @@ expected_css = (
 )
 if (root / "packages/core/dist/aurea.css").read_text(encoding="utf-8") != expected_css:
     errors.append("packages/core: dist/aurea.css difere do build (rode scripts/build-core.mjs)")
+# A folha compactada (o lote 146) é a montada passada pelo MESMO `compactar()` do `scripts/compactar-css.mjs`.
+_min_esperada = subprocess.run(
+    ["node", "--input-type=module", "-e",
+     "import {readFileSync} from 'node:fs';"
+     "import {compactar} from './scripts/compactar-css.mjs';"
+     "process.stdout.write(compactar(readFileSync('packages/core/dist/aurea.css','utf8')));"],
+    cwd=root, capture_output=True, check=True).stdout.decode("utf-8")
+_min = root / "packages/core/dist/aurea.min.css"
+if not _min.exists() or _min.read_text(encoding="utf-8") != _min_esperada:
+    errors.append("packages/core: dist/aurea.min.css difere do build (rode scripts/build-core.mjs)")
 if (root / "packages/core/dist/aurea.js").read_bytes() != (root / "packages/core/src/aurea.js").read_bytes():
     errors.append("packages/core: dist/aurea.js difere de src/aurea.js")
 
