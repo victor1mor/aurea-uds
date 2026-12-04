@@ -118,19 +118,25 @@ describe("Table · striped e rows", () => {
 
 describe("Timeline · a novidade entra no topo", () => {
   const trilha = (titulos: string[]) => <Envolve><Timeline items={titulos.map((title) => ({title}))} /></Envolve>;
-  it("montada, nada se move; o item que chega no topo sobe com a mola suave", async () => {
+  // Montada, só a TRILHA SE DESENHA (o lote 151, 04/12/2026: o trilho com a mola suave e um ponto por item com a firme) — antes
+  // dele, montada, nada se movia. A novidade é o que vem DEPOIS: conta-se a partir das molas do desenho inicial.
+  it("montada, só a trilha se desenha; o item que chega no topo sobe com a mola suave", async () => {
     const {rerender} = render(trilha(["B", "C"]));
     await assentar();
-    expect(molas()).toHaveLength(0);
+    const desenho = molas();
+    expect(desenho.filter((m) => m.stiffness === t.spring.springSmooth.stiffness)).toHaveLength(1);
+    expect(desenho.filter((m) => m.stiffness === t.spring.springFirm.stiffness)).toHaveLength(2);
+    const antes = desenho.length;
     rerender(trilha(["A", "B", "C"]));
     await assentar();
-    expect(molas()).toContainEqual(expect.objectContaining({toValue: 1, stiffness: t.spring.springSmooth.stiffness}));
+    expect(molas().slice(antes)).toContainEqual(expect.objectContaining({toValue: 1, stiffness: t.spring.springSmooth.stiffness}));
   });
   it("trocar um item por outro (sem chegar ninguém) não anima", async () => {
     const {rerender} = render(trilha(["B", "C"]));
     await assentar();
+    const antes = molas().length;
     rerender(trilha(["X", "C"]));
     await assentar();
-    expect(molas()).toHaveLength(0);
+    expect(molas()).toHaveLength(antes);
   });
 });
