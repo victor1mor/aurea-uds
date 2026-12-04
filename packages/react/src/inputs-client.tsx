@@ -638,10 +638,21 @@ return <input ref={ref} className={cx("input",peleDoEixo("input",size),variant==
 // O mesmo degrau do `Input`, porque ele É um `Input` por dentro: sem o `Omit` o tipo nativo
 // (`size: number`) chega ao componente que hoje espera o degrau, e o compilador reprova — foi
 // exatamente assim que este sítio apareceu.
-export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>,"size"|"width">,RefAttributes<HTMLInputElement>{icon?:IconName;size?:Responsive<FieldSize>;
+export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>,"size"|"width"|"onSubmit">,RefAttributes<HTMLInputElement>{icon?:IconName;size?:Responsive<FieldSize>;
   /** A-08 (24/09/2026): a largura do campo — `"20rem"` ou `"auto"`. Sem ela, 100% da linha, como
    *  sempre. O `size` muda altura e letra, nunca largura. */
-  width?:string}
+  width?:string;
+  /** O lote 144 (a paridade com o nativo, o mesmo nome): chamado com o texto depois da espera (`searchDelay`) — para buscar
+   *  no servidor sem uma chamada a cada letra. Limpar (o "x" ou o Esc) também chama, com `""`. O `onChange` continua a cada
+   *  letra, como sempre. */
+  onSearchChange?:(query:string)=>void;
+  /** A espera, em ms, antes de chamar `onSearchChange` (padrão 250, como no nativo e no `Combobox`; `0` chama a cada letra). */
+  searchDelay?:number;
+  /** O botão de limpar quando há texto (padrão `true`, como no nativo). Com `false`, ele não aparece; o Esc continua limpando. */
+  clearable?:boolean;
+  /** O Enter (o "buscar" do teclado), com o texto do campo — o mesmo nome do nativo. Com ele, o Enter não envia o formulário
+   *  em volta: quem envia é o app. */
+  onSubmit?:(query:string)=>void}
 // O glifo entra por `InputGroup`/`InputGroupAddon`, e não pelo `.input-wrap`: o mesmo problema
 // tinha sido resolvido DUAS vezes localmente aqui — `.input-wrap` para o glifo do SearchField e
 // `.input-wrap-end` para o botão do PasswordField —, e o grupo é a terceira vez virando uma. O
@@ -653,8 +664,19 @@ export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
 // com texto no campo (como o nativo, `clearable`, e a referência). O do navegador fica escondido no core. Fora do Tab,
 // como na referência: pelo teclado limpa o Esc. Limpar passa pelo `onChange` do app (o campo controlado também esvazia)
 // e devolve o foco ao campo.
-export function SearchField({icon="magnifying-glass",className,size,width,onChange,onKeyDown,ref,...props}:SearchFieldProps){
+// A ESPERA E O ENTER (o lote 144, a paridade com o nativo): `onSearchChange` depois de `searchDelay` (o relógio é limpo à
+// letra seguinte e ao desmontar, como no `Combobox`), `clearable` e `onSubmit`. Sem as props, nada muda.
+export function SearchField({icon="magnifying-glass",className,size,width,onChange,onKeyDown,onSearchChange,searchDelay=250,clearable=true,onSubmit,ref,...props}:SearchFieldProps){
   const s=useAureaStrings();
+  const relogio=React.useRef<ReturnType<typeof setTimeout>|null>(null);
+  const busca=React.useRef(onSearchChange);busca.current=onSearchChange;
+  React.useEffect(()=>()=>{if(relogio.current!=null)clearTimeout(relogio.current)},[]);
+  const esperar=(v:string)=>{
+    if(!busca.current)return;
+    if(relogio.current!=null)clearTimeout(relogio.current);
+    if(searchDelay<=0){busca.current(v);return}
+    relogio.current=setTimeout(()=>{relogio.current=null;busca.current?.(v)},searchDelay);
+  };
   const campo=React.useRef<HTMLInputElement|null>(null);
   const [temTexto,setTemTexto]=React.useState(()=>String(props.defaultValue??"")!=="");
   const cheio=props.value!==undefined?String(props.value??"")!=="":temTexto;
@@ -664,9 +686,11 @@ export function SearchField({icon="magnifying-glass",className,size,width,onChan
     el.dispatchEvent(new Event("input",{bubbles:true}));el.focus();};
   return <InputGroup className={cx("search-field",className)} width={width}><InputGroupAddon><Icon name={icon} size={valorBase(size)==="sm"?"sm":undefined}/></InputGroupAddon>
     <Input type="search" size={size} ref={ligarRef} {...props}
-      onChange={e=>{setTemTexto(e.currentTarget.value!=="");onChange?.(e);}}
-      onKeyDown={e=>{onKeyDown?.(e);if(!e.defaultPrevented&&e.key==="Escape"&&e.currentTarget.value!==""){e.preventDefault();limpar();}}}/>
-    {cheio&&!props.disabled&&!props.readOnly&&<InputGroupAddon side="end"><IconButton variant="ghost" size="sm" icon="x" label={s.searchClear} tabIndex={-1} onClick={limpar}/></InputGroupAddon>}
+      onChange={e=>{setTemTexto(e.currentTarget.value!=="");onChange?.(e);esperar(e.currentTarget.value);}}
+      onKeyDown={e=>{onKeyDown?.(e);if(e.defaultPrevented)return;
+        if(e.key==="Escape"&&e.currentTarget.value!==""){e.preventDefault();limpar();}
+        else if(e.key==="Enter"&&onSubmit&&!e.nativeEvent.isComposing){e.preventDefault();onSubmit(e.currentTarget.value);}}}/>
+    {clearable&&cheio&&!props.disabled&&!props.readOnly&&<InputGroupAddon side="end"><IconButton variant="ghost" size="sm" icon="x" label={s.searchClear} tabIndex={-1} onClick={limpar}/></InputGroupAddon>}
   </InputGroup>}
 // labelHidden: coluna de seleção de tabela precisa do rótulo POR LINHA para o leitor de
 // tela ("Select Analyst"), mas mostrá-lo engorda a coluna. O rótulo continua no DOM, só

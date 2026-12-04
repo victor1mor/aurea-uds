@@ -40,14 +40,25 @@ export interface InputProps extends Omit<InputHTMLAttributes<HTMLInputElement>, 
     variant?: FieldVariant;
 }
 export declare const Input: React.ForwardRefExoticComponent<Omit<InputProps, "ref"> & RefAttributes<HTMLInputElement>>;
-export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "width">, RefAttributes<HTMLInputElement> {
+export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElement>, "size" | "width" | "onSubmit">, RefAttributes<HTMLInputElement> {
     icon?: IconName;
     size?: Responsive<FieldSize>;
     /** A-08 (24/09/2026): a largura do campo — `"20rem"` ou `"auto"`. Sem ela, 100% da linha, como
      *  sempre. O `size` muda altura e letra, nunca largura. */
     width?: string;
+    /** O lote 144 (a paridade com o nativo, o mesmo nome): chamado com o texto depois da espera (`searchDelay`) — para buscar
+     *  no servidor sem uma chamada a cada letra. Limpar (o "x" ou o Esc) também chama, com `""`. O `onChange` continua a cada
+     *  letra, como sempre. */
+    onSearchChange?: (query: string) => void;
+    /** A espera, em ms, antes de chamar `onSearchChange` (padrão 250, como no nativo e no `Combobox`; `0` chama a cada letra). */
+    searchDelay?: number;
+    /** O botão de limpar quando há texto (padrão `true`, como no nativo). Com `false`, ele não aparece; o Esc continua limpando. */
+    clearable?: boolean;
+    /** O Enter (o "buscar" do teclado), com o texto do campo — o mesmo nome do nativo. Com ele, o Enter não envia o formulário
+     *  em volta: quem envia é o app. */
+    onSubmit?: (query: string) => void;
 }
-export declare function SearchField({ icon, className, size, width, onChange, onKeyDown, ref, ...props }: SearchFieldProps): React.JSX.Element;
+export declare function SearchField({ icon, className, size, width, onChange, onKeyDown, onSearchChange, searchDelay, clearable, onSubmit, ref, ...props }: SearchFieldProps): React.JSX.Element;
 export declare function NumberField({ value, defaultValue, onValueChange, min, max, step, disabled, readOnly, required, label, id, name, format, locale, className, scrubbable, scrubDirection, size, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }: {
     value?: number | null;
     defaultValue?: number;
