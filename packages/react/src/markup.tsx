@@ -38,7 +38,7 @@ import React, {forwardRef, type AnchorHTMLAttributes, type ChangeEvent, type HTM
   type ReactNode, type RefAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes} from "react";
 // A única peça de cliente que este arquivo usa (o lote 124): o número que rola no `KPI`. Ela entra como peça de
 // cliente dentro da marcação de servidor — o `KPI` continua sendo desenhado no servidor, e só o número acende no navegador.
-import {NumeroQueRola} from "./vida-client.js";
+import {NumeroQueRola, EsqueletoQueRevela} from "./vida-client.js";
 import {AncoraDoSelo, PilhaDeRetratos, SeloQueTroca} from "./vida-conteudo-client.js";
 import {TendenciaQueEntra, TrilhaQueRecebe} from "./vida-dados-client.js";
 import {cx, fundirRender, juntarMarcado, juntarToque, peleDoEixo, type Responsive} from "./pure.js";
@@ -732,13 +732,17 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement>,RefAttribu
   /** `false` troca a caixa pelo conteúdo de verdade (`children`). Padrão: `true`, a caixa. */
   isLoading?:boolean}
 const CANTO_DO_ESQUELETO={sm:"var(--radius-sm)",control:"var(--radius-control)",card:"var(--radius-card)"} as const;
+// O lote 150 (o 1.0-G): com `isLoading`, quando o carregamento acaba, o conteúdo que entra no lugar da caixa sobe 4 e
+// aparece, e a altura vai da caixa ao conteúdo, com a mola suave (o `EsqueletoQueRevela`). Parado, a marcação é a de antes:
+// a caixa, ou o conteúdo sozinho. Sem `isLoading`, a caixa de sempre.
 export function Skeleton({animation="pulse",width,height,radius,isLoading,className,style,children,...props}:SkeletonProps){
-  if(isLoading===false)return <>{children}</>;
   const medida=width!=null||height!=null||radius!=null
     ?{...(width!=null?{inlineSize:width}:null),...(height!=null?{blockSize:height}:null),
       ...(radius!=null?{borderRadius:CANTO_DO_ESQUELETO[radius]}:null),...style}
     :style;
-  return <div className={cx("skeleton",animation==="none"&&"skeleton-static",className)} aria-hidden="true" style={medida} {...props}>{isLoading===true?null:children}</div>}
+  const caixa=<div className={cx("skeleton",animation==="none"&&"skeleton-static",className)} aria-hidden="true" style={medida} {...props}>{isLoading===true?null:children}</div>;
+  if(isLoading==null)return caixa;
+  return <EsqueletoQueRevela carregando={isLoading} caixa={caixa}>{children}</EsqueletoQueRevela>}
 
 // ── Identity ─────────────────────────────────────────────────────────────────────────────────
 // `React.Children` não é hook — é utilitário de leitura de `children`, e roda no servidor.

@@ -346,6 +346,10 @@ export const Animated = {
   delay: () => criarLaco(),
   add: (a: unknown, b: unknown) => ({__soma: [a, b]}),
   multiply: (a: unknown, b: unknown) => ({__produto: [a, b]}),
+  // O lote 150: a onda do esqueleto (o relógio do grupo, com o resto da divisão por 1). O nó guarda as contas e sabe
+  // interpolar, como o valor: o teste lê a fase de cada caixa.
+  modulo: (a: unknown, b: unknown) => ({__resto: [a, b],
+    interpolate: (cfg: {outputRange: unknown[]}) => ({__interpolado: cfg.outputRange, __de: {__resto: [a, b]}})}),
 };
 /** A vibração do aparelho (o "segurar" do lote 124). O dublê conta as chamadas. */
 export const __vibracoes: unknown[] = [];

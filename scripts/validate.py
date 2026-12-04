@@ -898,6 +898,12 @@ NAO_HOOK_PUBLICO |= {"useLinhasQueDeslizam"}
 # fora do barril e do `exports`; o movimento é da peça, sem prop.
 NAO_HOOK_PUBLICO |= {"useListaQueRecebe", "useEstadoQueTroca", "useDecisaoQueSobe", "useDetalhesQueAbrem",
                      "useValorQueChega", "useDestaqueAcompanhaALargura", "useVistoQueSeDesenha"}
+# O lote 150 (os avisos e as janelas com vida): o conteúdo que se revela quando o esqueleto sai (do `Skeleton`, de servidor),
+# e os ganchos do balão da dica que muda de tamanho, do cartão de prévia seguido, da linha do aviso que sai, da região do
+# `DataState` que revela e do relógio do anel da barra de anúncios — no `vida-client.tsx`. Mesma regra: base interna, fora
+# do barril e do `exports`; o que se publica é a prop da peça (as da `Banner`, declaradas na ficha dela).
+NAO_COMPONENTE |= {"EsqueletoQueRevela"}
+NAO_HOOK_PUBLICO |= {"useTamanhoComMola", "useCartaoSeguido", "useListaComSaida", "useRegiaoQueRevela", "useRelogioDoAnel"}
 faltando = exported - fichas - NAO_COMPONENTE
 if faltando:
     errors.append(f"registry: {len(faltando)} componente(s) sem ficha: {', '.join(sorted(faltando))}")

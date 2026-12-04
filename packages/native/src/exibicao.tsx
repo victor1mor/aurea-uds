@@ -33,7 +33,7 @@ import {
 import {breakpoints} from "@aurea-uds/tokens/native";
 import {canto, comOpacidade, criarFolha, estadoAcessivel, preenchimento, REACAO_AO_TOQUE} from "./estilos.js";
 import {NaSuperficie} from "./superficie.js";
-import {GrupoDeEsqueleto, Skeleton, usePulsoDoEsqueleto, type AureaSkeletonAnimation, type GrupoDeEsqueletoValor} from "./feedback.js";
+import {GrupoDeEsqueleto, Skeleton, useFaseDoEsqueleto, type AureaSkeletonAnimation, type GrupoDeEsqueletoValor} from "./feedback.js";
 import {Icon} from "./icon.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
 import {Text} from "./text.js";
@@ -611,15 +611,18 @@ export interface SkeletonGroupProps {
  * Um comando para vários esqueletos — o skeleton-group da referência. O `isLoading` e a `animation`
  * descem para todo `Skeleton` de dentro (a qualquer profundidade), e cada um pode trocar o seu.
  *
- * O PULSO é um só, do grupo: as caixas sobem e descem juntas, em vez de cada uma no tempo em que
- * montou. `SkeletonGroup.Item` é o próprio `Skeleton` — o nome existe porque a referência o tem.
+ * O PULSO é um só, do grupo, em ONDA (o lote 150): um relógio para todas, e cada caixa um pouco depois da de cima — em
+ * vez de cada uma no tempo em que montou. `SkeletonGroup.Item` é o próprio `Skeleton` — o nome existe porque a referência o tem.
  */
 function SkeletonGroupRaiz({
   children, isLoading = true, isSkeletonOnly = false, animation = "pulse", style, testID,
 }: SkeletonGroupProps) {
-  const pulso = usePulsoDoEsqueleto(isLoading && animation === "pulse");
+  // O lote 150: um relógio só, e cada caixa lê a sua fase — a onda (a de baixo um pouco depois da de cima, como a web).
+  const fase = useFaseDoEsqueleto(isLoading && animation === "pulse");
+  const contador = React.useRef(0);
+  contador.current = 0;
   const valor = React.useMemo<GrupoDeEsqueletoValor>(
-    () => ({isLoading, animation, pulso}), [isLoading, animation, pulso]);
+    () => ({isLoading, animation, fase, vez: () => contador.current++}), [isLoading, animation, fase]);
   if (isSkeletonOnly && !isLoading) return null;
   return (
     <GrupoDeEsqueleto.Provider value={valor}>
