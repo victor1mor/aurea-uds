@@ -18,7 +18,7 @@ import {juntarToque, type Responsive} from "./pure.js";
 import {useResponsiveValue} from "./responsivo-runtime.js";
 import {Icon, type IconName} from "./system.js";
 import {Button, CloseButton} from "./actions.js";
-import {useDestaqueQueDesliza, useSobeQuandoMuda} from "./vida-client.js";
+import {useDestaqueQueDesliza, useFolhaQueArrasta, useSobeQuandoMuda, useTelaEstreita} from "./vida-client.js";
 
 // B-03 e C-07 (24/09/2026). `size` é a largura, e os números são decisão do Victor: as quatro da
 // referência (320, 384, 448, 512 — `xs` a `lg`), mais `xl` (1024, o token `--breakpoint-lg`) para o
@@ -399,9 +399,29 @@ function renderMenuItems(items:MenuEntry[],portal?:HTMLElement|null,ids=""):Reac
     }
   }
 })}
-export function DropdownMenu({trigger,items,side="bottom",align="center",label}:{trigger:ReactElement;items:MenuEntry[];side?:OverlaySide;
+// O MENU QUE VIRA FOLHA NO CELULAR (o lote 149, `mobileSheet` — o mesmo nome do nativo): na tela estreita (`width < 48em`),
+// o menu não fica preso ao gatilho — ele sobe da borda de baixo, na largura da tela, com o canto de 32 da folha em cima
+// (`--radius-sheet`), perto do polegar, com o véu atrás. A alça leva a folha junto com o dedo (`useFolhaQueArrasta`). O
+// menu é o mesmo (as setas, o Esc, o destaque que desliza, a cascata dos itens); só o lugar e a entrada mudam. O lugar é o
+// do motor, ancorado na borda de baixo da janela (uma âncora virtual), e não uma regra que brigue com o posicionador.
+const ANCORA_DO_PE={getBoundingClientRect:()=>DOMRect.fromRect({x:0,y:window.innerHeight,width:window.innerWidth,height:0})};
+function FolhaDoMenu({label,fechar,children}:{label?:string;fechar:()=>void;children:ReactNode}){
+  const ref=useRef<HTMLDivElement>(null);useDestaqueQueDesliza(ref);useFolhaQueArrasta(ref,fechar);
+  return <BaseMenu.Popup ref={ref} className="menu menu-sheet" aria-label={label} data-menu-vida="">
+    <div className="menu-sheet-grabber" aria-hidden="true"/>{children}</BaseMenu.Popup>;
+}
+export function DropdownMenu({trigger,items,side="bottom",align="center",label,mobileSheet=false}:{trigger:ReactElement;items:MenuEntry[];side?:OverlaySide;
   /** 0.55.0: por onde o menu se alinha ao gatilho — `"end"` encosta a ponta dele na ponta do botão (a referência, no botão dividido). */
-  align?:"start"|"center"|"end";label?:string}){const portal=usePortalContainer();const ids=React.useId();return <BaseMenu.Root><BaseMenu.Trigger render={trigger}/><BaseMenu.Portal container={portal}><BaseMenu.Positioner className="positioner" side={side} align={align} sideOffset={6}><PopupDoMenu label={label}>{renderMenuItems(items,portal,ids)}</PopupDoMenu></BaseMenu.Positioner></BaseMenu.Portal></BaseMenu.Root>}
+  align?:"start"|"center"|"end";label?:string;
+  /** No celular, a folha de baixo (o lote 149): na tela estreita (`width < 48em`), o menu sobe da borda de baixo, na largura
+   *  da tela, e a alça o leva junto com o dedo — puxar para baixo fecha. Na tela larga, o menu preso ao gatilho de sempre. */
+  mobileSheet?:boolean}){const portal=usePortalContainer();const ids=React.useId();
+  const folha=useTelaEstreita(mobileSheet);const [aberto,setAberto]=React.useState(false);
+  if(folha)return <BaseMenu.Root open={aberto} onOpenChange={setAberto}><BaseMenu.Trigger render={trigger}/><BaseMenu.Portal container={portal}>
+    <BaseMenu.Backdrop className="menu-sheet-backdrop"/>
+    <BaseMenu.Positioner className="positioner menu-sheet-positioner" anchor={ANCORA_DO_PE} positionMethod="fixed" side="top" align="center" sideOffset={0} collisionPadding={0} collisionAvoidance={{side:"none",align:"none"}}>
+    <FolhaDoMenu label={label} fechar={()=>setAberto(false)}>{renderMenuItems(items,portal,ids)}</FolhaDoMenu></BaseMenu.Positioner></BaseMenu.Portal></BaseMenu.Root>;
+  return <BaseMenu.Root><BaseMenu.Trigger render={trigger}/><BaseMenu.Portal container={portal}><BaseMenu.Positioner className="positioner" side={side} align={align} sideOffset={6}><PopupDoMenu label={label}>{renderMenuItems(items,portal,ids)}</PopupDoMenu></BaseMenu.Positioner></BaseMenu.Portal></BaseMenu.Root>}
 // ContextMenu: abre no botão direito e — por teclado — em Shift+F10 / tecla Menu,
 // que o browser só dispara (como evento contextmenu) sobre um elemento FOCADO. Por
 // isso o gatilho é focável (tabIndex 0) e tem nome acessível (auditoria 18/07/2026,

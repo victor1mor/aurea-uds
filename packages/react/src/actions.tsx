@@ -3,7 +3,7 @@
 // do registry — a taxonomia já existia e é gateada. A ordem de import entre eles é um DAG:
 // internal → system → actions → feedback → inputs → navigation → layout → data-display → resto.
 import React, {useRef, forwardRef, cloneElement, type ButtonHTMLAttributes, type HTMLAttributes, type ReactElement, type RefAttributes} from "react";
-import {molaDoToken, podeAnimar, useIconesQueTrocam, useLarguraComMola, useSegurar, TextoQueTroca} from "./vida-client.js";
+import {molaDoToken, podeAnimar, useIconesQueTrocam, useLarguraComMola, useSegurar, useTomQueMuda, TextoQueTroca} from "./vida-client.js";
 import {classesResponsivas, ehResponsivo, juntarToque, peleDoEixo, soOValor, valorBase, type Orientation, type Responsive} from "./pure.js";
 import {useResponsiveValue} from "./responsivo-runtime.js";
 import {Toolbar as BaseToolbar} from "@base-ui/react/toolbar";
@@ -130,7 +130,12 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>,Ref
   /** Quanto tempo segurar, em ms. Padrão: 1200. */
   holdDuration?:number;
   /** O estado confirmado, controlado: `false` esvazia o botão de novo. Sem ele, o botão confirma uma vez só. */
-  holdConfirmed?:boolean}
+  holdConfirmed?:boolean;
+  /** O TEXTO DO OCUPADO (o lote 149), o mesmo do nativo. Sem ele, o texto fica, como sempre. Com um texto, ele toma o lugar
+   *  do `children` enquanto o botão está ocupado ("Salvando…"): só as letras que mudam sobem, e a largura acompanha com a
+   *  mola. `false`: o texto sai e o botão VIRA UM CÍRCULO, só com a rodinha (a largura vai à altura, com a mola); o leitor de
+   *  tela continua ouvindo o nome do botão. Sem efeito com `fullWidth` e `grow`, que pedem a largura. */
+  loadingText?:string|false}
 /** O que o `Button share` compartilha (GAR-14). Os nomes são os do `navigator.share` da web. */
 export interface ButtonShareData{url?:string;title?:string;text?:string}
 // GAR-14 (0.28.0) · o compartilhar do `Button`, a contraparte React do `share` do `aurea.js` — a mesma
@@ -179,7 +184,7 @@ const NOME_DA_TECLA:Record<string,string>={ctrl:"Control",control:"Control","⌃
   shift:"Shift","⇧":"Shift",alt:"Alt",option:"Alt","⌥":"Alt",enter:"Enter","↵":"Enter",esc:"Escape",escape:"Escape"};
 const atalhoAnunciado=(kbd:string|readonly string[]|undefined)=>typeof kbd==="string"?(kbd||undefined)
   :kbd&&kbd.length>0?kbd.map(k=>NOME_DA_TECLA[k.toLowerCase()]??k).join("+"):undefined;
-export const Button=forwardRef<HTMLButtonElement,ButtonProps>(function Button({variant:variantPedida,appearance,tone,size:sizePedido,quiet,loading,leadingIcon,trailingIcon,leading,trailing,className,children,disabled:disabledPedido,type="button",href,fullWidth,grow,target,rel,download,kbd,onPress,onClick:onClickPedido,onClickCapture,"aria-disabled":ariaDisabled,render,share,glow,ring,onHoldConfirm,holdDuration=1200,holdConfirmed,...props},ref){
+export const Button=forwardRef<HTMLButtonElement,ButtonProps>(function Button({variant:variantPedida,appearance,tone,size:sizePedido,quiet,loading,leadingIcon,trailingIcon,leading,trailing,className,children,disabled:disabledPedido,type="button",href,fullWidth,grow,target,rel,download,kbd,onPress,onClick:onClickPedido,onClickCapture,"aria-disabled":ariaDisabled,render,share,glow,ring,onHoldConfirm,holdDuration=1200,holdConfirmed,loadingText,...props},ref){
 const grupo=React.useContext(GrupoDeBotoesContext);
 const onClick=juntarToque(onPress,onClickPedido);
 // O `pressed` saiu do Button no 1.0-A (0.76.0): o botão que fica ligado é o `Toggle`, que guarda o estado.
@@ -193,9 +198,14 @@ const disabled=disabledPedido??grupo?.disabled;
 // Quem decide é o CSS: nada aqui observa largura, e o HTML do servidor já sai correto.
 const responsivo=ehResponsivo(size);
 const base=valorBase(size)??"md";
-const cls=cx("btn",buttonSkin(variant,appearance,tone),
+// Ocupado com `loadingText` (o lote 149): o texto troca pelo dele; com `false`, sai (fica só para o leitor de tela) e o botão
+// vira círculo — a não ser que peça a largura (`fullWidth`, `grow`).
+const trocaOcupado=!!loading&&loadingText!==undefined;
+const circulo=trocaOcupado&&loadingText===false&&!fullWidth&&!grow;
+const pele=buttonSkin(variant,appearance,tone);
+const cls=cx("btn",pele,
   responsivo?classesResponsivas("size",size):(base!=="md"&&`btn-${base}`),
-  fullWidth&&"btn-block",grow&&"btn-grow",quiet&&"btn-quiet",className);
+  fullWidth&&"btn-block",grow&&"btn-grow",quiet&&"btn-quiet",circulo&&"btn-loading-circle",className);
 // kbd dentro do botão: mostra o atalho E o anuncia (aria-keyshortcuts), senão é enfeite.
 // 🔴 OCUPADO TROCA, NÃO ACRESCENTA (01/10/2026, achado pelo Victor no aureauds.dev): a rodinha
 // entrava ANTES do ícone, e no `IconButton` — 36 de largura fixa — rodinha e glifo não cabiam:
@@ -208,17 +218,21 @@ const temConteudo=children!=null&&children!==false;
 // O BOTÃO QUE SE TRANSFORMA (o lote 124, ADR-0096): o texto de uma palavra só (string ou número) troca pelo
 // `TextoQueTroca` — só as letras que mudam sobem do borrão —, a largura acompanha com a mola suave e os ícones entram e
 // saem (`useIconesQueTrocam`). Em repouso o HTML é o de antes: o `TextoQueTroca` É o `<span>` do texto.
-const texto=typeof children==="string"||typeof children==="number"?String(children):null;
+const textoPedido=typeof children==="string"||typeof children==="number"?String(children):null;
+const texto=trocaOcupado?(loadingText===false?null:loadingText):textoPedido;
 const raiz=useRef<HTMLElement|null>(null);
 const juntarRef=React.useCallback((n:HTMLElement|null)=>{raiz.current=n;if(typeof ref==="function")ref(n as HTMLButtonElement);else if(ref)(ref as React.RefObject<HTMLElement|null>).current=n},[ref]);
-const chaveDaForma=`${texto??""}|${loading?1:0}|${String(leadingIcon??"")}|${String(trailingIcon??"")}`;
+const chaveDaForma=`${texto??""}|${loading?1:0}|${circulo?1:0}|${String(leadingIcon??"")}|${String(trailingIcon??"")}`;
 useLarguraComMola(raiz,chaveDaForma,!fullWidth&&!grow);
 useIconesQueTrocam(raiz,chaveDaForma);
+// o tom muda na mesma mola (o lote 149): a pele nova chega com a mola suave
+useTomQueMuda(raiz,pele);
 // SEGURAR PARA CONFIRMAR (o lote 124): com `onHoldConfirm`, o clique não age — a ação só vem depois de segurar
 // `holdDuration` ms. O cheio é uma cópia do conteúdo, na cor cheia, recortada até onde o tempo chegou (`--hold`).
 const segurar=useSegurar(raiz,{ativo:!!onHoldConfirm&&!disabled&&!loading,duracao:holdDuration,aoConfirmar:onHoldConfirm,confirmado:holdConfirmed});
 const idDaDica=React.useId();
-const inner=<>{leading}{loading?<span className="spinner"/>:leadingIcon&&<Icon name={leadingIcon}/>}{(temConteudo||!loading)&&(texto!==null?<TextoQueTroca>{texto}</TextoQueTroca>:<span>{children}</span>)}{typeof kbd==="string"?(kbd&&<Kbd className="btn-kbd">{kbd}</Kbd>):kbd&&kbd.length>0&&<span className="btn-kbds">{kbd.map((k,i)=><Kbd key={i} className="btn-kbd">{k}</Kbd>)}</span>}{trailingIcon&&<Icon name={trailingIcon}/>}{trailing}</>;
+// No círculo, só a rodinha (os ícones, o atalho e os encaixes saem; o nome fica para o leitor de tela).
+const inner=circulo?<><span className="spinner"/><span className="sr-only">{children}</span></>:<>{leading}{loading?<span className="spinner"/>:leadingIcon&&<Icon name={leadingIcon}/>}{(temConteudo||!loading||trocaOcupado)&&(texto!==null?<TextoQueTroca>{texto}</TextoQueTroca>:<span>{children}</span>)}{typeof kbd==="string"?(kbd&&<Kbd className="btn-kbd">{kbd}</Kbd>):kbd&&kbd.length>0&&<span className="btn-kbds">{kbd.map((k,i)=><Kbd key={i} className="btn-kbd">{k}</Kbd>)}</span>}{trailingIcon&&<Icon name={trailingIcon}/>}{trailing}</>;
 // INERTE ≠ DESABILITADO, e a diferença é medida (M4, 13/08/2026): `disabled` tira o botão da
 // ordem de foco, então quem navega por teclado nunca alcança a explicação de POR QUE não dá — e
 // "não dá porque você não tem permissão" é justamente o caso em que a explicação é tudo. O
@@ -343,7 +357,7 @@ return <BaseToggle id={id} value={value} disabled={disabled} pressed={pressed} d
 // O ícone do `IconButton` aceita também o DESENHO do app (15/10/2026), como o `Icon` (MNT-02, 0.30.0) e o
 // `IconButton` do nativo (R-11): a marca de um serviço, um glifo que o Phosphor não tem.
 // O segurar (o lote 124) é do `Button` de texto: o botão só de ícone, e quem herda dele, não o tem.
-export interface IconButtonProps extends Omit<ButtonProps,"children"|"onHoldConfirm"|"holdDuration"|"holdConfirmed"|"leading"|"trailing">{label:string;icon:AureaIcon}
+export interface IconButtonProps extends Omit<ButtonProps,"children"|"onHoldConfirm"|"holdDuration"|"holdConfirmed"|"loadingText"|"leading"|"trailing">{label:string;icon:AureaIcon}
 // default ghost (não secondary): um ícone-ação solto — hambúrguer, tema, fechar — é sem
 // caixa por convenção (pedido do Victor: hambúrguer sem borda). Quem quer a caixa passa
 // variant. Alinha o React ao HTML dos docs, onde .btn-icon já é transparente.
@@ -356,7 +370,7 @@ export const IconButton=forwardRef<HTMLButtonElement,IconButtonProps>(function I
 // dela). O nome acessível vem sozinho ("Close"/"Fechar"), e quem fecha outra coisa diz o quê
 // (`label="Fechar aviso"`). No toque, a área continua de 44 (`--target-min`) sem o círculo crescer.
 // Fechado como o dela: sem cor, tamanho nem ícone de fora — `children` troca o X, como lá.
-export interface CloseButtonProps extends Omit<ButtonProps,"onHoldConfirm"|"holdDuration"|"holdConfirmed"|"quiet"|"variant"|"appearance"|"tone"|"size"|"loading"|"leadingIcon"|"trailingIcon"|"leading"|"trailing"|"href"|"target"|"rel"|"download"|"render"|"kbd"|"fullWidth"|"grow"|"share"|"glow"|"ring">{
+export interface CloseButtonProps extends Omit<ButtonProps,"onHoldConfirm"|"holdDuration"|"holdConfirmed"|"loadingText"|"quiet"|"variant"|"appearance"|"tone"|"size"|"loading"|"leadingIcon"|"trailingIcon"|"leading"|"trailing"|"href"|"target"|"rel"|"download"|"render"|"kbd"|"fullWidth"|"grow"|"share"|"glow"|"ring">{
   /** O nome que o leitor de tela anuncia. Padrão: a frase `close` ("Close"/"Fechar"). */
   label?:string}
 export const CloseButton=forwardRef<HTMLButtonElement,CloseButtonProps>(function CloseButton({label,className,children,...props},ref){
@@ -409,6 +423,7 @@ function trocarTemaAtravessando(botao:HTMLElement,modo:"reveal"|"eclipse",trocar
   },()=>{});
   vt.finished.then(()=>html.removeAttribute("data-aurea-theme-transition"),()=>html.removeAttribute("data-aurea-theme-transition"));
 }
+const SEM_CHAVE:React.RefObject<HTMLElement|null>={current:null};
 const reduzMovimentoDaPagina=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
 export const ThemeToggle=forwardRef<HTMLButtonElement,ThemeToggleProps>(function ThemeToggle({className,mode="light-dark",transition="reveal",...props},ref){
   const {theme,preference,toggleTheme,setTheme}=useAureaTheme();const s=useAureaStrings();const escuro=theme==="dark";
@@ -421,16 +436,34 @@ export const ThemeToggle=forwardRef<HTMLButtonElement,ThemeToggleProps>(function
     const el=icone.current?.querySelector("svg");
     if(antes===undefined||antes===theme||!el||!podeAnimar(icone.current))return;
     const mola=molaDoToken(el,"firm");if(!mola)return;
-    el.animate([{transform:"rotate(-90deg) scale(.5)",filter:"blur(4px)",opacity:0},{transform:"none",filter:"blur(0)",opacity:1}],mola);
+    // O ÍCONE EMPURRA PARA O LADO ESCOLHIDO (o lote 149): ele chega andando `--space-1` no sentido do tema escolhido — para o
+    // fim da linha ao ir ao escuro (o segundo, na ordem claro, escuro), para o começo ao voltar ao claro. Na escrita da
+    // direita para a esquerda, o fim da linha é a esquerda.
+    const sentido=(theme==="dark"?1:-1)*(getComputedStyle(el).direction==="rtl"?-1:1);
+    el.animate([{transform:`translateX(calc(var(--space-1) * ${-sentido})) rotate(-90deg) scale(.5)`,filter:"blur(4px)",opacity:0},{transform:"none",filter:"blur(0)",opacity:1}],mola);
   },[theme]);
   const nome=React.useId();
+  // A CHAVE DE TRÊS POSIÇÕES COM MOVIMENTO (o lote 149): o fundo da escolhida desliza da de antes à nova com a mola firme (o
+  // `useDeslize` do segmento), e o glifo dela chega empurrado no sentido da escolha. No alto contraste do Windows nada desliza.
+  const chave3=useRef<HTMLDivElement|null>(null);
+  const forcadas=typeof matchMedia==="function"&&matchMedia("(forced-colors: active)").matches;
+  useDeslize(mode==="light-dark-system"&&!forcadas?chave3:SEM_CHAVE,".theme-switch-option:has(:checked)",preference);
+  const preferenciaDeAntes=useRef(preference);
+  React.useLayoutEffect(()=>{
+    const antes=preferenciaDeAntes.current;preferenciaDeAntes.current=preference;
+    const raiz=chave3.current;if(mode!=="light-dark-system"||!raiz||antes===preference||!podeAnimar(raiz))return;
+    const ordem=["light","dark","system"],de=ordem.indexOf(antes??""),para=ordem.indexOf(preference??"");if(de<0||para<0)return;
+    const glifo=raiz.querySelector<SVGElement>(".theme-switch-option:has(:checked) .icon");const mola=molaDoToken(raiz,"firm");if(!glifo||!mola)return;
+    const sentido=Math.sign(para-de)*(getComputedStyle(raiz).direction==="rtl"?-1:1);
+    glifo.animate([{transform:`translateX(calc(var(--space-1) * ${-sentido}))`},{transform:"none"}],mola);
+  },[preference]);
   // A CHAVE DE TRÊS POSIÇÕES (15/10/2026, o Victor: "A, B, C, pode"): a do topo da referência, medida nela — a
   // cápsula de 34 com as três opções de 26 e o glifo de 16. São botões de opção NATIVOS, como as amostras do
   // `ColorSwatch`: a escolha única e as setas são do navegador. A escolhida tem o glifo cheio (ADR-0053) e a pele da
   // aba escolhida (ADR-0059). Quem escolhe é o provider (`"system"` segue o sistema).
   if(mode==="light-dark-system"){
     const opcoes=[["light","sun",s.themeLight],["dark","moon",s.themeDark],["system","monitor",s.themeSystem]] as const;
-    return <div role="radiogroup" aria-label={s.themeChoice} className={cx("theme-switch",className)}>
+    return <div ref={chave3} role="radiogroup" aria-label={s.themeChoice} className={cx("theme-switch",className)}>
       {opcoes.map(([v,icone,rotulo])=>{const marcada=preference===v;return <label key={v} className="theme-switch-option">
         <input type="radio" className="theme-switch-input" name={nome} value={v} checked={marcada} disabled={props.disabled}
           aria-label={rotulo} onChange={()=>setTheme(v)}/>

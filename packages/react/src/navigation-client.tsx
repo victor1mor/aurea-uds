@@ -16,7 +16,7 @@ import {Icon, type IconName, type AureaIcon} from "./system.js";
 import {Button, IconButton, type IconButtonProps} from "./actions.js";
 import {Badge, Spinner} from "./feedback.js";
 import {SearchField} from "./inputs.js";
-import {useAlturaComMola, entrarDeLado, entrarDoBorrao, molaDoToken, tempoDaFolha, podeAnimar} from "./vida-client.js";
+import {useAlturaComMola, entrarDeLado, entrarDoBorrao, molaDoToken, tempoDaFolha, podeAnimar, useDestaqueQueDesliza, useLinhasQueDeslizam, abrirAltura, fecharAltura, useSobeQuandoMuda, NumeroQueRola, subirDoBorrao, animarMola, pxDoToken} from "./vida-client.js";
 import {refDaPasta} from "./vida-dados-client.js";
 // `overlays` PASSOU A VIR ANTES de `navigation` no DAG (18/08/2026, MAP.md §DAG). Ele só
 // importa `internal`, `system` e `actions` — todos anteriores —, então não há ciclo: o que
@@ -87,16 +87,44 @@ function useEtapasVivas(lista:React.RefObject<HTMLElement|null>,estados:StepStat
     });
   },[chave]);
 }
-export function Stepper({items,label,variant="default",orientation="horizontal",startContent,endContent,doneIcon,errorIcon,className}:{items:StepItem[];label?:string;variant?:StepperVariant;orientation?:"horizontal"|"vertical";startContent?:ReactNode;endContent?:ReactNode;
+export function Stepper({items,label,variant="default",orientation="horizontal",startContent,endContent,doneIcon,errorIcon,className,children}:{items:StepItem[];label?:string;variant?:StepperVariant;orientation?:"horizontal"|"vertical";startContent?:ReactNode;endContent?:ReactNode;
   /** O desenho da etapa feita. `false`: o número. O mesmo nome do nativo. */
   doneIcon?:AureaIcon|false;
   /** O desenho da etapa com erro. `false`: o número. O mesmo nome do nativo. */
-  errorIcon?:AureaIcon|false;className?:string}){
+  errorIcon?:AureaIcon|false;className?:string;
+  /** O CONTEÚDO DA ETAPA ATUAL (o lote 149 — o formulário de várias etapas), o mesmo do nativo: vai embaixo dos passos, num
+   *  quadro que, quando a etapa atual muda, recebe o conteúdo novo entrando `--space-2` do lado para onde se anda e vai da
+   *  altura de antes à nova com a mola suave. Só no `default`. */
+  children?:ReactNode}){
 const s=useAureaStrings();
 const comPontas=variant==="path";
 const raizDaLista=useRef<HTMLDivElement|null>(null);
 const emPe=variant==="default"&&orientation==="vertical";
-useEtapasVivas(raizDaLista,items.map(it=>it.state??"default"),emPe,variant==="default",useDirection()==="rtl");
+const rtlDoPasso=useDirection()==="rtl";
+useEtapasVivas(raizDaLista,items.map(it=>it.state??"default"),emPe,variant==="default",rtlDoPasso);
+// A NOTA QUE MUDA SOBE (o lote 149): a nota de uma etapa (`optional`) que troca de texto sobe do borrão, e a lista vai da
+// altura de antes à nova com a mola suave. Na primeira vez, nada se move.
+const notas=items.map(it=>typeof it.optional==="string"||typeof it.optional==="number"?String(it.optional):"").join("\u0000");
+useAlturaComMola(raizDaLista,notas);
+const notasDeAntes=useRef(notas);
+React.useLayoutEffect(()=>{
+  const de=notasDeAntes.current.split("\u0000");notasDeAntes.current=notas;
+  const raiz=raizDaLista.current;if(!raiz||de.join("\u0000")===notas)return;
+  const passos=[...raiz.querySelectorAll<HTMLElement>(":scope > .step")];
+  notas.split("\u0000").forEach((n,i)=>{if(n&&n!==de[i])subirDoBorrao(passos[i]?.querySelector(".step-optional"))});
+},[notas]);
+// O QUADRO DA ETAPA (o lote 149): o conteúdo novo entra de lado (adiante, do fim da linha; voltando, do começo) e a altura
+// segue, com a mola suave — o painel das `Tabs`.
+const quadro=useRef<HTMLDivElement|null>(null);
+const atual=items.findIndex(it=>it.state==="active");
+useAlturaComMola(quadro,atual);
+const atualDeAntes=useRef(atual);
+React.useLayoutEffect(()=>{
+  const de=atualDeAntes.current;atualDeAntes.current=atual;
+  const el=quadro.current;if(!el||de===atual||de<0||atual<0)return;
+  const sentido=(atual>de?1:-1)*(rtlDoPasso?-1:1);
+  for(const filho of el.children)entrarDeLado(filho as HTMLElement,sentido,0);
+},[atual]);
 const lista=<div ref={raizDaLista} role="list" aria-label={label??s.stepperLabel} className={cx("stepper",variant==="default"&&orientation==="vertical"&&"stepper-vertical",variant==="default"&&className)}
   style={comPontas?{"--stepper-cols":items.length+(startContent!=null?1:0)+(endContent!=null?1:0)} as React.CSSProperties:undefined}>
 {comPontas&&startContent!=null&&<div role="listitem" className="step-end step-end-start">{startContent}</div>}
@@ -112,6 +140,7 @@ return <div key={n} role="listitem" className={cx("step",st!=="default"&&`step-$
 </div>;
 if(variant==="path")return <div className={cx("stepper-path",className)}>{lista}</div>;
 if(variant==="bar")return <div className={cx("stepper-bar",className)}>{startContent!=null&&<span className="stepper-bar-label">{startContent}</span>}{lista}{endContent!=null&&<span className="stepper-bar-count" role="status">{endContent}</span>}</div>;
+if(children!=null)return <div className="stepper-with-panel">{lista}<div ref={quadro} className="stepper-panel">{children}</div></div>;
 return lista}
 
 // M-01 (25/09/2026): `render` no item de navegação — o link do roteador do app (`<Link href/>`)
@@ -126,19 +155,32 @@ export interface BreadcrumbItem{label:ReactNode;href?:string;render?:ReactElemen
 // ali — e a seta antes dela — entra 8 do lado de onde se vem, saindo do borrão, com a mola suave. As que ficaram não se
 // mexem; na primeira vez que a trilha aparece, nada se move. A migalha se reconhece pelo texto e pelo endereço, na posição.
 const assinaturaDaMigalha=(i:BreadcrumbItem)=>`${typeof i.label==="string"||typeof i.label==="number"?i.label:"·"}|${i.href??""}`;
+// AS VIZINHAS DESLIZAM (o lote 149): a migalha que já estava na trilha e mudou de lugar (outra entrou ou saiu antes dela, ou
+// a de antes mudou de largura) não pula — ela e a seta dela andam do lugar de antes ao novo com a mola suave. O lugar de
+// antes se lê no desenho velho, na hora da troca (é o único momento em que ele existe).
+const pecasDaMigalha=(filhos:Element[],n:number)=>n===0?[filhos[0]]:[filhos[2*n-1],filhos[2*n]];
 function useMigalhasNovas(nav:React.RefObject<HTMLElement|null>,items:BreadcrumbItem[],rtl:boolean){
   const antes=useRef<string[]|null>(null);
   const agora=items.map(assinaturaDaMigalha);
   const chave=agora.join("\u0000");
+  const ultima=useRef(chave);
+  const lugares=useRef<Map<string,DOMRect>|null>(null);
+  if(chave!==ultima.current){ultima.current=chave;const el=nav.current,velhas=antes.current;
+    if(el&&velhas){const filhos=[...el.children],m=new Map<string,DOMRect>();
+      velhas.forEach((sig,n)=>{const a=filhos[n===0?0:2*n];if(a&&!m.has(sig))m.set(sig,a.getBoundingClientRect())});lugares.current=m}}
   React.useLayoutEffect(()=>{
     const velhas=antes.current;antes.current=agora;
+    const de=lugares.current;lugares.current=null;
     const el=nav.current;if(!velhas||!el)return;
     // os filhos do <nav>: a migalha 0, e depois, para cada uma, a seta e a migalha (o espaço entre elas é texto)
     const filhos=[...el.children];
+    const t=podeAnimar(el)?molaDoToken(el,"smooth"):null;
     for(let n=0;n<agora.length;n++){
-      if(velhas[n]===agora[n])continue;
-      const alvos=n===0?[filhos[0]]:[filhos[2*n-1],filhos[2*n]];
-      for(const a of alvos)entrarDoBorrao(a,rtl?1:-1);
+      const r0=de?.get(agora[n]);
+      if(r0===undefined){if(velhas[n]!==agora[n])for(const a of pecasDaMigalha(filhos,n))entrarDoBorrao(a,rtl?1:-1);continue}
+      const migalha=filhos[n===0?0:2*n];if(!migalha||!t)continue;
+      const r1=migalha.getBoundingClientRect(),dx=r0.left-r1.left,dy=r0.top-r1.top;
+      if(Math.abs(dx)>.5||Math.abs(dy)>.5)for(const a of pecasDaMigalha(filhos,n))a?.animate([{translate:`${dx}px ${dy}px`},{translate:"0 0"}],t);
     }
   },[chave]);
 }
@@ -243,6 +285,14 @@ export function Pagination({page,total,onPageChange,variant="numbers",summary,hr
   const s=useAureaStrings();
   const numeros=useRef<HTMLUListElement|null>(null);
   useDeslize(coresForcadas()?SEM_RAIZ:numeros,".pagination-link.active",page);
+  // OS NÚMEROS COMO ESTEIRA (o lote 149): quando a janela de números anda (da página 5 à 6, o 4 sai e o 7 entra), os números
+  // que ficam DESLIZAM de casa, quantas casas a janela andou, e o que chega vem da ponta de onde a janela anda, com a mola
+  // firme — junto com a marca da página atual, que anda pelo `useDeslize`. O passo é a largura de uma casa (o número e o vão).
+  const paginaDeAntes=useRef(page);const sentido=Math.sign(page-paginaDeAntes.current);
+  React.useLayoutEffect(()=>{paginaDeAntes.current=page},[page]);
+  const lista=numeros.current,casa=lista?.querySelector<HTMLElement>(":scope > li:nth-child(2)");
+  const passo=lista&&casa?(casa.offsetWidth+(parseFloat(getComputedStyle(lista).columnGap)||0))*(getComputedStyle(lista).direction==="rtl"?-1:1):0;
+  useLinhasQueDeslizam(coresForcadas()?SEM_RAIZ:numeros,page,":scope > li",{entra:{x:sentido*passo,y:0}});
   if(variant==="compact")return <nav className={cx("pagination",className)} aria-label={label??s.paginationLabel}><Button variant="ghost" size="sm" disabled={page<=1} onClick={()=>onPageChange?.(page-1)}>{s.previous}</Button><Badge variant="primary">{page} / {total}</Badge><Button variant="ghost" size="sm" disabled={page>=total} onClick={()=>onPageChange?.(page+1)}>{s.next}</Button></nav>;
   // Um item: link (com `href`) ou botão. Desligado (a primeira página no "anterior"), sem endereço.
   const item=(alvo:number,conteudo:ReactNode,{atual=false,nav,rotulo}:{atual?:boolean;nav?:"prev"|"next";rotulo?:string}={})=>{
@@ -293,8 +343,11 @@ export interface TocItem{id:string;label:string;sub?:boolean}
 export function TableOfContents({items,current,label,progress,indicator="line",className,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{items:TocItem[];current?:string;label?:string;
   /** O anel de leitura no lugar do ícone do nome: quanto da página já rolou, em anel e em número. */
   progress?:boolean;
-  /** O desenho do item atual: `"line"` (o padrão, o traço do lado) ou `"segment"` (a cápsula levantada, como a da `Sidebar`). */
-  indicator?:"line"|"segment"}){
+  /** O desenho do item atual: `"line"` (o padrão, o traço do lado), `"segment"` (a cápsula levantada, como a da `Sidebar`) ou
+   *  `"track"` (o lote 149): a linha da leitura — um trilho ao lado dos títulos, que DOBRA onde o título é de dentro (`sub`),
+   *  e enche conforme se lê, com a ponta marcada; a parte de cada seção enche do título dela ao próximo. Segue a rolagem com
+   *  a mola suave; com menos movimento, segue direto. Fica fora do leitor de tela (quem diz a seção é o `aria-current`). */
+  indicator?:"line"|"segment"|"track"}){
 const s=useAureaStrings();
 const meu=React.useRef<HTMLElement|null>(null);
 const observado=useSecaoEmVista(items,current===undefined,meu);
@@ -304,6 +357,8 @@ const atual=current??observado;
 // onde estava e assenta no novo. No alto contraste do Windows, nada desliza. Na primeira marcação, nada se move.
 useDeslize(indicator==="segment"&&!coresForcadas()?meu:SEM_RAIZ,"a[aria-current]",atual);
 useTracoQueAnda(meu,indicator==="line"?atual:undefined);
+const trilho=useRef<SVGSVGElement|null>(null);
+useLinhaDaLeitura(meu,trilho,indicator==="track"?items:null);
 const [lido,setLido]=React.useState(0);
 const Rotulo=progress?"div":"p";
 React.useEffect(()=>{
@@ -318,7 +373,8 @@ React.useEffect(()=>{
 const refDele=(props as {ref?:React.Ref<HTMLElement>}).ref;
 const {ref:_ignorado,...resto}=props as {ref?:React.Ref<HTMLElement>}&HTMLAttributes<HTMLElement>;
 return <nav ref={n=>{meu.current=n;if(typeof refDele==="function")refDele(n);else if(refDele)(refDele as React.RefObject<HTMLElement|null>).current=n;}}
-  className={cx("toc",indicator==="segment"&&"toc-segment",className)} aria-label={label??s.tocLabel} {...resto}>
+  className={cx("toc",indicator==="segment"&&"toc-segment",indicator==="track"&&"toc-track",className)} aria-label={label??s.tocLabel} {...resto}>
+{indicator==="track"&&<svg ref={trilho} className="toc-track-line" aria-hidden="true"><path className="toc-track-base"/><path className="toc-track-fill"/><circle className="toc-track-tip"/></svg>}
 {/* Com o anel, a linha do nome é um <div>: o anel é um <div> (o `ProgressCircle`), e um <div> dentro de <p> faz o
     navegador fechar o <p> antes dele (medido: o anel e o nome saíam da linha). */}
 <Rotulo className={cx("toc-label",progress&&"toc-label-progress")}>{progress
@@ -328,6 +384,67 @@ return <nav ref={n=>{meu.current=n;if(typeof refDele==="function")refDele(n);els
 </nav>
 }
 
+/**
+ * A LINHA DA LEITURA (`indicator="track"`, o lote 149). O desenho: um trilho que passa ao lado de cada título, na linha onde o
+ * texto dele começa menos `--space-3` — o de dentro (`sub`) é recuado, e o trilho DOBRA na passagem (um degrau em diagonal de
+ * `--space-1` para cima e para baixo). A leitura: a posição é o índice da seção mais a fração dela que já passou da linha de
+ * leitura (a quarta parte de cima da janela, a mesma do índice que marca a seção em vista) — da altura do título dela à do
+ * próximo; no fim da página, tudo cheio. A parte cheia vai até lá pelo comprimento do trilho, com a ponta marcada, seguindo
+ * a rolagem com a mola suave (com menos movimento, direto). Nada disso entra no leitor de tela.
+ */
+function useLinhaDaLeitura(nav:React.RefObject<HTMLElement|null>,svg:React.RefObject<SVGSVGElement|null>,items:TocItem[]|null){
+  const ids=items?items.map(i=>i.id).join(" "):null;
+  React.useLayoutEffect(()=>{
+    const raiz=nav.current,desenho=svg.current;if(ids===null||!raiz||!desenho||typeof window==="undefined")return;
+    const [base,cheio,ponta]=[...desenho.children] as [SVGPathElement,SVGPathElement,SVGCircleElement];
+    const lista=ids?ids.split(" "):[];
+    let marcos:number[]=[],total=0,p=0,parar:(()=>void)|null=null,quadro=0;
+    const token=(n:string)=>pxDoToken(raiz,n);
+    const pintar=(q:number)=>{p=q;if(!total)return;
+      const i=Math.min(marcos.length-2,Math.max(0,Math.floor(q))),f=Math.min(1,Math.max(0,q-i));
+      const L=q<=0?0:marcos[i]+f*(marcos[i+1]-marcos[i]);
+      cheio.style.strokeDasharray=`${L} ${total+1}`;
+      const pt=typeof cheio.getPointAtLength==="function"?cheio.getPointAtLength(L):null;
+      if(pt){ponta.setAttribute("cx",String(pt.x));ponta.setAttribute("cy",String(pt.y))}
+      ponta.style.opacity=L>0?"1":"0";
+    };
+    const medir=()=>{
+      const links=[...raiz.querySelectorAll<HTMLElement>(":scope > a")];if(!links.length)return;
+      const recuo=token("--space-3"),degrau=token("--space-1"),grossura=token("--space-05");
+      const rtl=getComputedStyle(raiz).direction==="rtl";
+      const xs=links.map(a=>{const ini=(parseFloat(getComputedStyle(a).paddingInlineStart)||0)-recuo+grossura/2;
+        return rtl?a.offsetLeft+a.offsetWidth-ini:a.offsetLeft+ini});
+      let x=xs[0],y=links[0].offsetTop,len=0,d=`M${x} ${y}`;marcos=[0];
+      links.forEach((a,i)=>{
+        const fim=a.offsetTop+a.offsetHeight,prox=xs[i+1],dobra=prox!==undefined&&Math.abs(prox-xs[i])>.5;
+        const ate=dobra?fim-degrau:fim;len+=Math.max(0,ate-y);y=ate;d+=` L${x} ${y}`;
+        if(dobra){const y2=links[i+1].offsetTop+degrau;len+=Math.hypot(prox-x,y2-y);x=prox;y=y2;d+=` L${x} ${y}`}
+        else if(prox!==undefined){const y2=links[i+1].offsetTop;len+=Math.max(0,y2-y);y=y2;d+=` L${x} ${y}`}
+        marcos.push(len);
+      });
+      total=len;base.setAttribute("d",d);cheio.setAttribute("d",d);
+      // o desenho tem a largura de dentro do índice e a altura até o fim do último título: não cria rolagem própria
+      const ultimo=links[links.length-1];
+      desenho.setAttribute("width",String(raiz.clientWidth));desenho.setAttribute("height",String(ultimo.offsetTop+ultimo.offsetHeight));
+      pintar(p);
+    };
+    const alvo=()=>{
+      const titulos=lista.map(id=>document.getElementById(id));if(!titulos.length)return 0;
+      const linha=innerHeight/4,maximo=document.documentElement.scrollHeight-innerHeight;
+      if(maximo>0&&scrollY>=maximo-1)return titulos.length;
+      const topos=titulos.map(t=>t?t.getBoundingClientRect().top:Infinity);
+      let i=-1;topos.forEach((t,k)=>{if(t<=linha)i=k});if(i<0)return 0;
+      const prox=topos[i+1]??(document.documentElement.scrollHeight-scrollY);
+      return i+Math.min(1,Math.max(0,(linha-topos[i])/Math.max(1,prox-topos[i])));
+    };
+    const seguir=()=>{quadro=0;const q=alvo();if(Math.abs(q-p)<.001)return;parar?.();parar=animarMola(p,q,"smooth",x=>pintar(x),{eps:.001})};
+    const aoRolar=()=>{if(!quadro)quadro=requestAnimationFrame(seguir)};
+    medir();p=alvo();pintar(p);
+    const obs=typeof ResizeObserver==="function"?new ResizeObserver(()=>medir()):null;obs?.observe(raiz);
+    addEventListener("scroll",aoRolar,{passive:true});addEventListener("resize",aoRolar);
+    return ()=>{parar?.();cancelAnimationFrame(quadro);obs?.disconnect();removeEventListener("scroll",aoRolar);removeEventListener("resize",aoRolar)};
+  },[ids]);
+}
 /** O traço do item atual (o `::before` do `line`) sai da altura e do lugar do traço de antes e assenta no novo. */
 function useTracoQueAnda(nav:React.RefObject<HTMLElement|null>,atual:string|undefined){
   const antes=useRef<{el:HTMLElement;topo:number;alto:number}|null>(null);
@@ -549,7 +666,10 @@ const oculto=(no:ReactNode)=>ctx.collapsed?<span className="sr-only">{no}</span>
 if(filhos&&!it.href&&!juntarToque(it.onPress,it.onClick)&&!it.render)return <SidebarGroup key={it.id} item={it} filhos={filhos} lid={lid} ctx={ctx}/>;
 const ativo=it.id===ctx.current;
 // O item escolhido desenha o ícone CHEIO (ADR-0053). Com `avatar`, a foto toma o lugar do ícone (4-E).
-const miolo=<>{it.avatar?<Avatar src={it.avatar.src} fallback={it.avatar.fallback} className="sidebar-avatar"/>:it.icon&&<Icon name={it.icon} weight={ativo?"fill":undefined}/>}<span className={cx("sidebar-label",ctx.collapsed&&"sr-only")}>{it.label}</span>{it.badge!=null&&oculto(it.badge)}</>;
+// A CONTAGEM QUE ROLA (o lote 149): o `badge` que é só um número ("4", 12) é a contagem do item — os não lidos —, e ela rola
+// algarismo por algarismo quando muda, sem o app precisar de um `Badge`. Parada, é o número, na letra apagada.
+const contagem=typeof it.badge==="number"||(typeof it.badge==="string"&&/^\d+$/.test(it.badge));
+const miolo=<>{it.avatar?<Avatar src={it.avatar.src} fallback={it.avatar.fallback} className="sidebar-avatar"/>:it.icon&&<Icon name={it.icon} weight={ativo?"fill":undefined}/>}<span className={cx("sidebar-label",ctx.collapsed&&"sr-only")}>{it.label}</span>{it.badge!=null&&oculto(contagem?<NumeroQueRola className="sidebar-count">{String(it.badge)}</NumeroQueRola>:it.badge)}</>;
 const alvo=it.disabled
 ?<button id={lid} type="button" className="sidebar-item" aria-disabled="true">{miolo}</button>
 :it.render
@@ -575,18 +695,32 @@ return <li key={it.id} className={cx(acao&&"sidebar-item-with-action")}>
 // do `Collapsible`): `aria-expanded` no botão e `aria-controls` na lista, que fica no DOM com `hidden` quando fechada. A
 // seta aponta para baixo aberto e para o fim da linha fechado, como a do grupo que dobra da referência principal. A ação do grupo (o "+") fica ao lado do nome. Recolhida, o
 // nome vai para o leitor de tela e a lista aparece inteira, como o grupo de sempre: na trilha não há onde dobrar.
+// O GRUPO ABRE PELA ALTURA (o lote 149): abrir não pula — a lista abre a altura com a mola suave; fechar a fecha com a firme
+// (sai mais rápido do que entra), e só no fim ela fica escondida (`hidden`). Com menos movimento, de uma vez.
 function SidebarGroup({item,filhos,lid,ctx}:{item:SidebarItem;filhos:SidebarEntry[];lid:string;ctx:SidebarCtx}){
 const [aberto,setAberto]=React.useState(item.defaultOpen??true);
+const caixa=useRef<HTMLDivElement|null>(null);
+const vaiAbrir=useRef(false);const pararDeAbrir=useRef<(()=>void)|null>(null);
+React.useLayoutEffect(()=>{if(!aberto||!vaiAbrir.current)return;vaiAbrir.current=false;
+  // reabrir logo depois de fechar: a caixa ainda tem a altura zero do fechar — sai antes de medir a altura natural
+  const el=caixa.current;if(el){el.removeAttribute("data-closing");el.removeAttribute("style")}
+  pararDeAbrir.current=abrirAltura(el)},[aberto]);
+React.useLayoutEffect(()=>()=>pararDeAbrir.current?.(),[]);
+const alternar=()=>{
+  if(!aberto){vaiAbrir.current=true;setAberto(true);return}
+  pararDeAbrir.current?.();pararDeAbrir.current=null;
+  fecharAltura(caixa.current,()=>setAberto(false));
+};
 const direita=useDirection()==="rtl";
 const dobra=!!item.collapsible&&!ctx.collapsed;
 const acao=item.action!=null&&!ctx.collapsed;
 const nome=dobra
-?<button id={lid} type="button" className="sidebar-group-label sidebar-group-toggle" aria-expanded={aberto} aria-controls={lid+"-lista"} onClick={()=>setAberto(v=>!v)}><span>{item.label}</span><Icon name={aberto?"caret-down":direita?"caret-left":"caret-right"} size="sm" className="sidebar-group-caret"/></button>
+?<button id={lid} type="button" className="sidebar-group-label sidebar-group-toggle" aria-expanded={aberto} aria-controls={lid+"-lista"} onClick={alternar}><span>{item.label}</span><Icon name={aberto?"caret-down":direita?"caret-left":"caret-right"} size="sm" className="sidebar-group-caret"/></button>
 :<p id={lid} className={cx("sidebar-group-label",ctx.collapsed&&"sr-only")}>{item.label}</p>;
 const lista=sidebarList(filhos,ctx,false,lid);
 return <li>
 {acao||dobra?<div className="sidebar-group-head">{nome}{acao&&<span className="sidebar-group-action">{item.action}</span>}</div>:nome}
-{dobra?<div id={lid+"-lista"} className="sidebar-group-list" hidden={!aberto}>{lista}</div>:lista}
+{dobra?<div ref={caixa} id={lid+"-lista"} className="sidebar-group-list" hidden={!aberto}>{lista}</div>:lista}
 </li>}
 // `variant` entrou em 18/08/2026, e nasceu com o PADRÃO TROCADO: a lateral virou rente para todo
 // mundo. O Victor separou as duas coisas em 20/08/2026 — a exceção que ele abriu é para a lateral
@@ -750,6 +884,8 @@ function useLateralQueDobra(aside:React.RefObject<HTMLElement|null>,recolhida:bo
     return ()=>a.cancel();
   },[recolhida]);
 }
+/** A ordem dos itens da lateral, numa linha (os ids, os de dentro também): muda quando o app reordena, tira ou põe um item. */
+const ordemDosItens=(items:SidebarEntry[]|undefined):string=>(items??[]).map(e=>e==="separator"?"|":`${e.id}(${ordemDosItens(e.items)})`).join(",");
 export function Sidebar({items,current,collapsed,collapsible,indicator="brand",panel,contrast=false,variant="floating",placement="left",scrollbar="hover",label,header,footer,children,className,onClick,id,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{items?:SidebarEntry[];current?:string;collapsed?:boolean;variant?:SidebarVariant;placement?:SidebarPlacement;scrollbar?:SidebarScrollbar;label?:string;
   /** O jeito de recolher (4-A): `icon` (a trilha, o padrão), `capsule` (a trilha em cápsula) ou `offcanvas` (sai da tela).
    *  Dentro de um `Sidebar.Provider`, vem dele. */
@@ -784,6 +920,13 @@ const contexto=React.useMemo(()=>({collapsed:recolhida,current}),[recolhida,curr
 const secoes=panel?(items??[]).filter((it):it is SidebarItem=>it!=="separator"):[];
 const [escolhida,setEscolhida]=React.useState<string|undefined>(()=>secoes.find(x=>contem(x,current))?.id??secoes[0]?.id);
 const naTrilha=React.useMemo(()=>({collapsed:true,current}),[current]);
+// O TÍTULO SOBE PARA O NOME DA SEÇÃO (o lote 149): no painel ao lado da trilha, trocar de seção faz o título novo subir do
+// borrão, com a mola suave, em vez de trocar parado.
+const tituloDoPainel=useRef<HTMLParagraphElement|null>(null);
+useSobeQuandoMuda(tituloDoPainel,panel?(secoes.find(x=>x.id===escolhida)??secoes[0])?.id:undefined);
+// OS ITENS REORDENAM COM MOVIMENTO (o lote 149: os favoritos que o app reordena, o item que entra): quando a lista muda, cada
+// item que ficou anda do lugar de antes ao novo com a mola firme, e o que chega aparece no lugar.
+useLinhasQueDeslizam(meu,ordemDosItens(items),".sidebar-list > li");
 if(panel){
   const secao=secoes.find(x=>x.id===escolhida)??secoes[0];
   const painelId=baseId.replace(/:/g,"")+"-painel";
@@ -793,7 +936,7 @@ if(panel){
     :<SidebarSectionButton sec={sec} ctx={ctxTrilha} aberta={sec.id===secao?.id} painelId={painelId} recolhida={recolhida} onEscolher={()=>{setEscolhida(sec.id);if(recolhida)estado?.setCollapsed(false)}}/>}</li>)}</ul></nav>;
   return <aside id={id??estado?.id} className={cx("sidebar",variant!=="floating"&&`sidebar-${variant}`,`sidebar-panel-${panel}`,contrast&&"sidebar-contrast",recolhida&&"sidebar-collapsed",indicator!=="brand"&&`sidebar-indicator-${indicator}`,placement==="right"&&"sidebar-right",scrollbar==="visible"&&"sidebar-scrollbar-visible",className)} data-placement={placement} {...(contrast?{"data-theme":"dark"}:null)} onClick={e=>{onClick?.(e);fecharGavetaAoEscolher(e)}} {...props} ref={juntarRef}>
   <div className="sidebar-rail-box"><SidebarContext.Provider value={naTrilha}>{header!=null&&<div className="sidebar-header">{header}</div>}<div className="sidebar-body">{trilha}{children}</div>{footer!=null&&<div className="sidebar-footer">{footer}</div>}</SidebarContext.Provider></div>
-  {panel==="docked"&&secao&&<div className="sidebar-panel" id={painelId} hidden={recolhida}><p className="sidebar-panel-title" id={painelId+"-titulo"}>{secao.label}</p><nav className="sidebar-nav" aria-labelledby={painelId+"-titulo"}>{sidebarList(secao.items??[],{baseId,current,collapsed:false})}</nav></div>}
+  {panel==="docked"&&secao&&<div className="sidebar-panel" id={painelId} hidden={recolhida}><p ref={tituloDoPainel} className="sidebar-panel-title" id={painelId+"-titulo"}>{secao.label}</p><nav className="sidebar-nav" aria-labelledby={painelId+"-titulo"}>{sidebarList(secao.items??[],{baseId,current,collapsed:false})}</nav></div>}
   </aside>;
 }
 return <aside id={id??estado?.id} className={cx("sidebar",variant!=="floating"&&`sidebar-${variant}`,contrast&&"sidebar-contrast",recolhida&&"sidebar-collapsed",forma!=="icon"&&`sidebar-collapse-${forma}`,indicator!=="brand"&&`sidebar-indicator-${indicator}`,placement==="right"&&"sidebar-right",scrollbar==="visible"&&"sidebar-scrollbar-visible",partes&&"sidebar-with-parts",className)} data-placement={placement} {...(contrast?{"data-theme":"dark"}:null)} onClick={e=>{onClick?.(e);fecharGavetaAoEscolher(e)}} {...props} ref={juntarRef}>
@@ -1057,6 +1200,9 @@ export interface CommandItem{id:string;label:string;icon?:IconName;kbd?:string;r
    *  (`.menu-item[data-disabled]`). */
   disabled?:boolean}
 interface GrupoDeComandos{value:string;items:CommandItem[]}
+// O destaque que anda (o lote 149) liga quando a lista EXISTE — ela só nasce com a janela aberta, depois da paleta. Por isso
+// ele mora numa peça que nasce junto com ela (não desenha nada).
+function DestaqueDaBusca({lista}:{lista:React.RefObject<HTMLDivElement|null>}){useDestaqueQueDesliza(lista);return null}
 // `size="lg"` (o site B — a busca nova, aprovada pela bancada em 01/11/2026, o item 2 e o D-2): a janela da largura `lg`
 // (1024), o campo de 52 (era 64 na 0.54.0; o Victor, 03/11/2026, como a referência) com a lupa e o "Esc" dentro, o encaixe `filters` embaixo dele, o título do grupo em mono maiúsculo
 // com a contagem, o item de 50 com o ícone num círculo de 40 tingido (`tone`), o título e a descrição cortada, o "↵" na
@@ -1079,6 +1225,10 @@ export function CommandPalette({open,onClose,items,placeholder,label,shortcuts=t
   const [consulta,setConsulta]=React.useState("");
   const caixaDaLista=useRef<HTMLDivElement|null>(null);
   useAlturaComMola(caixaDaLista,consulta);
+  // AS LINHAS DESLIZAM E O DESTAQUE ANDA (o lote 149): a cada letra, as linhas que ficam andam ao lugar novo (o passo curto;
+  // o longo vai de uma vez), e o fundo da linha ativa anda de linha em linha com a mola firme — pelo mouse e pelas setas (o
+  // destaque do menu, o mesmo do `DropdownMenu`).
+  useLinhasQueDeslizam(caixaDaLista,consulta,".command-item",{longe:true});
   // ao abrir de novo, o campo volta vazio: o filtro também (senão a primeira letra igual à de antes não mexeria a lista)
   React.useEffect(()=>{if(open)setConsulta("")},[open]);
   const s=useAureaStrings();
@@ -1164,6 +1314,7 @@ export function CommandPalette({open,onClose,items,placeholder,label,shortcuts=t
               :<BaseAutocomplete.Collection>{linha}</BaseAutocomplete.Collection>}
           </BaseAutocomplete.List>
         </div>
+        <DestaqueDaBusca lista={caixaDaLista}/>
         {grande&&preview&&ativo&&<div className="command-preview">{preview(ativo)}</div>}
         </div>
       </BaseAutocomplete.Root>
@@ -1191,10 +1342,14 @@ export function CommandPaletteShell({open,query,onQueryChange,onClose,label,chil
   const s=useAureaStrings();
   const portal=usePortalContainer();
   const campo=useRef<HTMLInputElement>(null);
+  // A ALTURA ACOMPANHA (o lote 149): o que o app põe embaixo do campo muda com a busca, e a janela vai da altura de antes à
+  // nova com a mola suave, como a lista da `CommandPalette`. Quem anda é a própria janela: nenhuma caixa nova em volta.
+  const janela=useRef<HTMLDivElement|null>(null);
+  useAlturaComMola(janela,query);
   return <BaseDialog.Root open={open} onOpenChange={o=>{if(!o)onClose?.()}}>
     <BaseDialog.Portal container={portal}>
     <BaseDialog.Viewport className="command-overlay">
-    <BaseDialog.Popup className="command-palette" aria-label={label??s.commandLabel} initialFocus={campo}>
+    <BaseDialog.Popup ref={janela} className="command-palette" aria-label={label??s.commandLabel} initialFocus={campo}>
       <SearchField ref={campo} aria-label={s.commandPlaceholder} value={query} onChange={e=>onQueryChange(e.target.value)} placeholder={s.commandPlaceholder}/>
       {children}
     </BaseDialog.Popup>

@@ -474,7 +474,6 @@ type PropsDoRolador = {
   scrollEventThrottle?: number;
 };
 
-const ESMAECER_DO_FIO = 200;
 // O da referência: um aviso de rolagem por quadro.
 const AVISO_DE_ROLAGEM = 16;
 
@@ -493,8 +492,8 @@ const AVISO_DE_ROLAGEM = 16;
  *
  * Ele mede como o dela, pelos três avisos do rolador (`onLayout`, `onContentSizeChange` e
  * `onScroll`), e entrega ao rolador os avisos que o app já tinha posto, depois dos dele. O
- * `inverted` (a conversa, de baixo para cima) troca as pontas. O fio entra e sai esmaecendo em
- * 200 ms; com "menos movimento", aparece e some de uma vez.
+ * `inverted` (a conversa, de baixo para cima) troca as pontas. O fio entra esmaecendo no tempo base e
+ * sai no rápido (o lote 149; era 200 escrito à mão); com "menos movimento", aparece e some de uma vez.
  *
  * ⚠ Um `onScroll` que não é função — o `Animated.event` com o motor nativo — não é repassado: o
  * aviso dele vive no motor, e não há como chamá-lo daqui.
@@ -530,7 +529,10 @@ export function ScrollShadow({
   const opComeco = React.useRef(new Animated.Value(0)).current;
   const opFim = React.useRef(new Animated.Value(0)).current;
   const esmaecer = (v: Animated.Value) => (destino: number) =>
-    Animated.timing(v, {toValue: destino, duration: ESMAECER_DO_FIO, useNativeDriver: driverNativo()});
+    // O lote 149: o tempo e a curva dos tokens (era 200 escrito à mão). Aparece no tempo base; some no rápido — sai mais
+    // rápido do que entra.
+    Animated.timing(v, {toValue: destino, duration: destino ? t.size.durationBase : t.size.durationFast,
+      easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo()});
   useLevarA(opComeco, noComeco ? 1 : 0, reduzir !== false, esmaecer(opComeco));
   useLevarA(opFim, noFim ? 1 : 0, reduzir !== false, esmaecer(opFim));
 

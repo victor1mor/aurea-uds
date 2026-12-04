@@ -106,6 +106,20 @@ function CadaJanela({Comp, prop, valores, props}) {
 }
 // O AppShell é página inteira (dono do <main> e do h1): cada exemplo dele mora numa moldura própria, como o principal.
 // Um exemplo junta vários valores de uma vez, e o código diz os mesmos que a moldura usa.
+// O Stepper com o conteúdo da etapa (o lote 149): o quadro entra de lado e muda de altura com a mola.
+function EtapasComQuadro() {
+  const [i, setI] = useState(0);
+  const passos = ["Account", "Address", "Review"];
+  const conteudo = [h("p", {key: 0}, "Name and e-mail."),
+    h("div", {key: 1}, h("p", null, "Street and number."), h("p", null, "City and state."), h("p", null, "Postcode.")),
+    h("p", {key: 2}, "All set. Check and confirm.")];
+  return h("div", {style: {display: "grid", gap: "var(--space-4)", width: "min(32rem, 100%)"}},
+    h(A.Stepper, {label: "Sign-up", items: passos.map((label, n) => ({label, optional: n === i ? "Now" : undefined,
+      state: n < i ? "done" : n === i ? "active" : "default"}))}, conteudo[i]),
+    h("div", {style: {display: "flex", gap: "var(--space-2)"}},
+      h(A.Button, {variant: "outline", size: "sm", disabled: i === 0, onPress: () => setI((x) => x - 1)}, "Back"),
+      h(A.Button, {size: "sm", disabled: i === 2, onPress: () => setI((x) => x + 1)}, "Next")));
+}
 const cascaDeApp = (titulo, descricao, props) => ({
   title: titulo, description: descricao, embed: true, layoutProprio: true, tituloProprio: true,
   code: `<AppShell\n${Object.entries(props).map(([k, v]) => `  ${k}="${v}"`).join("\n")}\n  brand={<strong>Acme</strong>}\n`
@@ -358,6 +372,12 @@ export default {
       cascaDeApp("A floating aside, and the scrollbar always on", "asideVariant=\"floating\" puts the right column in a card "
         + "of its own; sidebarScrollbar=\"visible\" keeps the sidebar's scrollbar showing, instead of only under the pointer.",
         {asideVariant: "floating", sidebarScrollbar: "visible"}),
+      cascaDeApp("The top bar that turns solid when scrolled", "topbarScrollEffect=\"solid\": once the page scrolls a "
+        + "little, the top bar takes the solid card colour, on a spring; with topbarBlurred, it stops blurring. Back at the top, it undoes. Scroll inside the frame.",
+        {topbarVariant: "flush", topbarScrollEffect: "solid"}),
+      cascaDeApp("The top bar that folds when scrolled", "topbarScrollEffect=\"compact\": once the page scrolls a little, "
+        + "the top bar folds to the smaller height, on a spring; back at the top, it unfolds. Scroll inside the frame.",
+        {topbarVariant: "flush", topbarScrollEffect: "compact"}),
       cascaDeApp("A flush aside", "asideVariant=\"flush\" glues the right column to the edge of the window, like the flush sidebar.",
         {asideVariant: "flush", sidebarVariant: "flush"}),
       cascaDeApp("The pill on top", "topbarVariant=\"pill\" puts the top bar in a capsule that floats over the page, as wide as "
@@ -1274,6 +1294,23 @@ export function Actions() {
         peca: v => h(A.DropdownMenu, {label: `Align ${v}`, align: v, trigger: h(A.Button, {variant: "outline"}, `Align ${v}`),
           items: [{label: "Duplicate"}, {label: "Rename"}]})}),
       {
+        title: "A bottom sheet on a phone",
+        description: "mobileSheet: on a narrow screen (below 48em) the menu rises from the bottom edge at the full width of the "
+          + "screen, near the thumb, with a scrim behind; the handle follows a downward drag, and pulling it down closes it. "
+          + "On a wide screen, the menu anchored to the trigger, as always — narrow the window to see the sheet.",
+        code: `<DropdownMenu
+  label="Account"
+  mobileSheet
+  trigger={<Button variant="outline" leadingIcon="user">My account</Button>}
+  items={[{label: "Profile", leadingIcon: "user"}, {label: "Settings", leadingIcon: "gear"}, "separator",
+    {label: "Sign out", leadingIcon: "sign-out", destructive: true}]}
+/>`,
+        render: () => h(A.DropdownMenu, {label: "Account", mobileSheet: true,
+          trigger: h(A.Button, {variant: "outline", leadingIcon: "user"}, "My account"),
+          items: [{label: "Profile", leadingIcon: "user"}, {label: "Settings", leadingIcon: "gear"}, "separator",
+            {label: "Sign out", leadingIcon: "sign-out", destructive: true}]}),
+      },
+      {
         title: "Destructive item and a single choice",
         description: "destructive paints an item that deletes something in the red of an error message — the label, the icon and, "
           + "when highlighted, a soft red background, the same as on native. Picking an option of a radiogroup closes the menu; "
@@ -2141,6 +2178,19 @@ export function Actions() {
       render: () => h("div", null, h(ComIndice, {componente: A.TableOfContents, label: "Sections, with the ring", progress: true, indicator: "segment",
         current: "preview", items: [{id: "preview", label: "Preview"}, {id: "installation", label: "Installation"},
           {id: "reference", label: "Reference"}]})),
+    }, {
+      title: "The reading line",
+      description: "indicator=\"track\" draws a track beside the headings that bends where a heading is nested (sub) and "
+        + "fills as the page is read, with its tip marked; each section fills from its heading to the next. It follows the "
+        + "scroll on a spring, and stays out of the screen reader.",
+      code: `<TableOfContents indicator="track" items={[
+  {id: "install", label: "Installation"},
+  {id: "web", label: "On the web", sub: true},
+  {id: "usage", label: "Usage"},
+]} />`,
+      render: () => h("div", null, h(ComIndice, {componente: A.TableOfContents, label: "Sections, with the reading line", indicator: "track",
+        current: "preview", items: [{id: "preview", label: "Preview"}, {id: "installation", label: "Installation"},
+          {id: "reference", label: "Reference", sub: true}]})),
     }],
   },
   AvatarGroup: {
@@ -2177,6 +2227,19 @@ export function Actions() {
       {label: "Publish", optional: "Optional"},
     ]})),
     examples: [
+      {
+        title: "The content of each step",
+        description: "children is the content of the current step, under the steps — a form in several steps. Going forward, "
+          + "the new content comes in from the end of the line; going back, from the start; and the frame springs to the new "
+          + "height. A step note (optional) that changes rises in.",
+        code: `const [step, setStep] = useState(0);
+
+<Stepper label="Sign-up" items={steps.map((label, n) => ({label,
+  state: n < step ? "done" : n === step ? "active" : "default"}))}>
+  {step === 0 ? <AccountForm /> : step === 1 ? <AddressForm /> : <Review />}
+</Stepper>`,
+        render: () => h(EtapasComQuadro),
+      },
       {
         title: "Disabled step",
         description: "disabled on a step dims it and shows the not-allowed cursor; a click does nothing. A step with " +

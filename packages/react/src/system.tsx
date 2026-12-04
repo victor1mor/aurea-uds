@@ -281,7 +281,7 @@ function AvisosAncorados(){
 // o sprite (`packages/icons/build-icons.mjs`, ADR-0053); nome próprio do app entra por `AureaIconNames`.
 export type {IconName,PhosphorIconName,AureaIconNames,IconWeight} from "./icon-names.js";
 import {NOMES_PHOSPHOR,NOMES_BOLD,type IconName,type IconWeight} from "./icon-names.js";
-import {useTrocaDoIcone} from "./vida-client.js";
+import {useMomentoDoIcone, useTrocaDoIcone} from "./vida-client.js";
 // A escala de GLIFO é própria (`--icon-*`) e começa em `sm`: não existe `--icon-xs`. Emitir um
 // degrau `xs` aqui seria desenhar por simetria com o botão, e a medição de 22/08 mostrou que as
 // duas escalas nem sequer reagem à densidade do mesmo jeito.
@@ -320,6 +320,8 @@ export function Icon({name,spriteUrl,size,weight,color,label,className,style,...
   const sprite=spriteUrl??base;
   const id=typeof name==="function"?null:idDoIcone(name,weight);
   const {ref,troca,fim}=useTrocaDoIcone(id,typeof name==="string"?name:null);
+  // o sino toca e o coração estoura quando passam à forma cheia (o lote 149)
+  useMomentoDoIcone(ref,typeof name==="string"?name:null,weight);
   const nome=label?{role:"img",["aria-label"]:label}:{["aria-hidden"]:true as const};
   const pele={className:cx("icon",peleDoEixo("icon",size),className),style:color?{color,...style}:style};
   if(typeof name==="function"){const Desenho=name;return <Desenho {...nome} {...pele} {...props}/>}

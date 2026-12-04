@@ -9,6 +9,7 @@ import {type Orientation, type Responsive} from "./pure.js";
 import {useResponsiveValue} from "./responsivo-runtime.js";
 import {ESCALA} from "./escala.js";
 import {IconButton, type IconButtonProps} from "./actions.js";
+import {molaDoToken, podeAnimar, pxDoToken} from "./vida-client.js";
 import {Icon} from "./system.js";
 import {Sidebar, Header, type HeaderVariant, type HeaderTab, type SidebarVariant, type SidebarScrollbar, type SidebarEntry, type SidebarCollapsible, type SidebarIndicator} from "./navigation.js";
 
@@ -83,6 +84,34 @@ function focoDaGaveta(e:{currentTarget:HTMLElement;newState?:string}){
 // O alvo do link de pular. Mesmo raciocínio do id da navegação: um documento tem UM AppShell,
 // então id fixo é estável e não colide. Sem alvo estável não há como o link existir.
 const SHELL_MAIN_ID="aurea-shell-main";
+/**
+ * O TOPO QUE REAGE À ROLAGEM (o lote 149): com `efeito`, marca a barra (`data-scrolled`) quando a página — a janela ou o
+ * `<main>` do shell, quem rolar — passou de `--space-4`; o CSS faz a troca, com a mola. Sem `efeito`, nenhuma escuta.
+ */
+function useTopoQueRola(topo:React.RefObject<HTMLElement|null>,efeito:"solid"|"compact"|undefined){
+  useEffect(()=>{
+    const barra=topo.current;if(!efeito||!barra)return;
+    const limite=pxDoToken(barra,"--space-4");
+    // ler na hora (só um atributo que liga e desliga): esperar o próximo quadro perde a última rolagem numa aba em segundo plano
+    const ler=()=>{const main=document.getElementById(SHELL_MAIN_ID);
+      barra.toggleAttribute("data-scrolled",Math.max(window.scrollY,main?.scrollTop??0)>limite)};
+    ler();document.addEventListener("scroll",ler,{passive:true,capture:true});
+    return ()=>{document.removeEventListener("scroll",ler,{capture:true});barra.removeAttribute("data-scrolled")};
+  },[efeito]);
+}
+/** O TRAÇO DA ÁREA QUE ANDA (o lote 149): quando a área atual da segunda linha muda, o traço dela sai do lugar e da largura
+ *  do traço de antes e assenta no novo, com a mola firme (o índice faz o mesmo em pé). Na primeira vez, nada se move. */
+function useTracoDaAreaQueAnda(topo:React.RefObject<HTMLElement|null>,atual:string|undefined){
+  const antes=useRef<{x:number;w:number;el:HTMLElement}|null>(null);
+  React.useLayoutEffect(()=>{
+    const novo=topo.current?.querySelector<HTMLElement>(".topbar-tab[aria-current]")??null;
+    const velho=antes.current;antes.current=novo?{x:novo.offsetLeft,w:novo.offsetWidth,el:novo}:null;
+    if(!novo||!velho||velho.el===novo||!novo.offsetWidth||!podeAnimar(novo)||matchMedia("(forced-colors: active)").matches)return;
+    const t=molaDoToken(novo,"firm");if(!t)return;
+    novo.animate([{transform:`translateX(${velho.x-novo.offsetLeft}px) scaleX(${velho.w/novo.offsetWidth})`,transformOrigin:"left"},
+      {transform:"none",transformOrigin:"left"}],{...t,pseudoElement:"::after"});
+  },[atual]);
+}
 const SHELL_NAV_ID="aurea-shell-nav";
 // A GAVETA NÃO SOBREVIVE À SUBIDA PARA O DESKTOP (A-07, 23/09/2026). Aberta em tela estreita e
 // alargada a janela, ela ficava no top layer — que é estado do DOM, e nenhuma media query tira um
@@ -169,7 +198,7 @@ function useModoNaRaiz(atributo:string,valor:string|undefined){
     return()=>{if(antes===null)raiz.removeAttribute(atributo);else raiz.setAttribute(atributo,antes);};
   },[atributo,valor]);
 }
-export function AppShell({brand,navigation,navItems,currentNavId,navLabel,topbar,topbarVariant="floating",topbarDivider,topbarTabs,topbarCurrentTab,topbarTabsLabel,topbarTabsEnd,topbarActions,topbarBlurred,layout="app",sidebarVariant,sidebarScrollbar,sidebarFooter,sidebarCollapsed,sidebarCollapsible,sidebarToggle="edge",sidebarShortcut=true,sidebarIndicator,sidebarPanel,sidebarContrast,defaultSidebarCollapsed,onSidebarCollapsedChange,contentVariant="surface",highContrast,textSize,aside,asideLabel,asideVariant,children,className,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{brand:ReactNode;navigation?:ReactNode;navItems?:SidebarEntry[];currentNavId?:string;navLabel?:string;topbar?:ReactNode;topbarVariant?:HeaderVariant;topbarDivider?:boolean;sidebarVariant?:SidebarVariant;
+export function AppShell({brand,navigation,navItems,currentNavId,navLabel,topbar,topbarVariant="floating",topbarDivider,topbarTabs,topbarCurrentTab,topbarTabsLabel,topbarTabsEnd,topbarActions,topbarBlurred,topbarScrollEffect,layout="app",sidebarVariant,sidebarScrollbar,sidebarFooter,sidebarCollapsed,sidebarCollapsible,sidebarToggle="edge",sidebarShortcut=true,sidebarIndicator,sidebarPanel,sidebarContrast,defaultSidebarCollapsed,onSidebarCollapsedChange,contentVariant="surface",highContrast,textSize,aside,asideLabel,asideVariant,children,className,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{brand:ReactNode;navigation?:ReactNode;navItems?:SidebarEntry[];currentNavId?:string;navLabel?:string;topbar?:ReactNode;topbarVariant?:HeaderVariant;topbarDivider?:boolean;sidebarVariant?:SidebarVariant;
   /** O arranjo (lote T, 17/10/2026): `"app"` (o padrão, o de sempre) ou `"docs"`, o da documentação da referência — um
    *  bloco CENTRALIZADO de 1400 com a lateral de 220, o texto e o índice de 268 (de 1280 para cima), a barra de cima de 56
    *  com a linha das áreas (`topbarTabs`) embaixo. A lateral fica onde a variante dela mandar (`plain`: sem caixa).
@@ -194,6 +223,10 @@ export function AppShell({brand,navigation,navItems,currentNavId,navLabel,topbar
   /** O site B (30/10/2026): o fundo da barra de cima que EMBAÇA o que passa por baixo — o `blurred` do `Header`, na
    *  `flush` e na `pill`. */
   topbarBlurred?:boolean;
+  /** O TOPO QUE REAGE À ROLAGEM (o lote 149): depois de a página rolar um pouco (`--space-4`), `"solid"` — o fundo da barra
+   *  de cima fica cheio (o do cartão; o `topbarBlurred` deixa de embaçar) — ou `"compact"` — a barra dobra na altura menor
+   *  (a do `Header size="sm"`). A troca anda com a mola suave; voltando ao topo, desfaz. Sem ele, a barra não muda. */
+  topbarScrollEffect?:"solid"|"compact";
   /** 0.32.0: a barra de rolagem da lateral da esquerda — o `scrollbar` da `Sidebar`. Padrão `hover` (clara, só com o
    *  ponteiro em cima); `visible` é a barra sempre à vista. */
   sidebarScrollbar?:SidebarScrollbar;
@@ -279,6 +312,11 @@ export function AppShell({brand,navigation,navItems,currentNavId,navLabel,topbar
   // gaveta abre pelo mesmo lado (a folha). No shell de sempre, continua antes da marca.
   // No arranjo, o topo é o pequeno (`size="sm"`), e o botão também: com o tamanho de sempre ele ficava 4 maior que os
   // vizinhos e fora da linha deles (medido a 375, sem toque; com toque, todos sobem para 44).
+  // O TOPO QUE REAGE À ROLAGEM e O TRAÇO DA ÁREA QUE ANDA (o lote 149): o `Header` é marcação pura (não roda código), e
+  // quem o observa é o shell, que o desenha.
+  const topo=useRef<HTMLElement|null>(null);
+  useTopoQueRola(topo,topbarScrollEffect);
+  useTracoDaAreaQueAnda(topo,topbarCurrentTab);
   const botaoDaGaveta=<IconButton className="nav-toggle" icon="list" label={s.navigationToggle} popoverTarget={SHELL_NAV_ID} {...(docs?{size:"sm" as const}:{})}/>;
   return <div data-contrast={highContrast?"high":undefined} data-text={textSize==="lg"?"lg":undefined} className={cx("app-shell",layout==="docs"&&"app-shell-docs",lateral&&"app-shell-lateral",!lateral&&topbarVariant==="flush"&&"app-shell-flush",!lateral&&topbarVariant==="pill"&&"app-shell-pill",recolhe&&"app-shell-collapsible",semLateral&&"app-shell-no-sidebar",aside!=null&&"app-shell-with-aside",className)} {...props}>{/* O LINK DE PULAR, reportado no merge de 28/08/2026. Ele existia na outra linhagem e sumiu
     quando este arquivo entrou da `main`; quem denunciou foi o gate da fronteira do core, com
@@ -287,9 +325,9 @@ export function AppShell({brand,navigation,navItems,currentNavId,navLabel,topbar
     por teclado atravessa a barra e a lateral inteiras antes de chegar ao conteúdo, em TODA página.
     O `<main>` ganha `id` e `tabIndex={-1}` porque um alvo de âncora que não é focável recebe a
     rolagem e não o FOCO — o leitor de tela continuaria lendo de onde estava. */}
-<ProvedorDaLateral ligado={recolhe} collapsed={efetiva} onCollapsedChange={definir} collapsible={forma} shortcut={sidebarShortcut}><a className="skip-link" href={`#${SHELL_MAIN_ID}`}>{s.skipToContent}</a>{!lateral&&<Header variant={topbarVariant} divider={topbarDivider} tabs={topbarTabs} currentTab={topbarCurrentTab} tabsLabel={topbarTabsLabel} tabsEnd={topbarTabsEnd} {...(docs?{maxWidth:"docs" as const,...(topbarVariant==="pill"?{}:{size:"sm" as const})}:topbarVariant==="pill"?{maxWidth:"full" as const}:{})} blurred={topbarBlurred} brand={<>{!docs&&!semLateral&&botaoDaGaveta}{recolhe&&sidebarToggle!=="none"&&<AppShellSidebarToggle {...(docs?{size:"sm" as const}:{})}/>}{brand}</>} actions={topbarActions!=null?<>{topbarActions}{docs&&!semLateral&&botaoDaGaveta}</>:undefined}>{topbar}{docs&&!semLateral&&topbarActions==null&&botaoDaGaveta}</Header>}{!semLateral&&<Sidebar id={SHELL_NAV_ID} popover="auto" variant={sidebarVariant} scrollbar={sidebarScrollbar} collapsed={efetiva} collapsible={forma} indicator={sidebarIndicator} panel={sidebarPanel} contrast={sidebarContrast} items={navItems} current={currentNavId} label={navLabel} onToggle={focoDaGaveta} header={lateral?brand:undefined} footer={sidebarFooter}>{navigation}</Sidebar>}{docs&&aside!=null&&<div className="docs-toc-bar"><button type="button" className="docs-toc-toggle" popoverTarget={SHELL_TOC_ID}><Icon name="list-bullets"/><span className="docs-toc-current" data-toc-current="">{asideLabel??s.tocLabel}</span><Icon name="caret-down"/></button></div>}{lateral
+<ProvedorDaLateral ligado={recolhe} collapsed={efetiva} onCollapsedChange={definir} collapsible={forma} shortcut={sidebarShortcut}><a className="skip-link" href={`#${SHELL_MAIN_ID}`}>{s.skipToContent}</a>{!lateral&&<Header ref={topo} data-scroll-effect={topbarScrollEffect} variant={topbarVariant} divider={topbarDivider} tabs={topbarTabs} currentTab={topbarCurrentTab} tabsLabel={topbarTabsLabel} tabsEnd={topbarTabsEnd} {...(docs?{maxWidth:"docs" as const,...(topbarVariant==="pill"?{}:{size:"sm" as const})}:topbarVariant==="pill"?{maxWidth:"full" as const}:{})} blurred={topbarBlurred} brand={<>{!docs&&!semLateral&&botaoDaGaveta}{recolhe&&sidebarToggle!=="none"&&<AppShellSidebarToggle {...(docs?{size:"sm" as const}:{})}/>}{brand}</>} actions={topbarActions!=null?<>{topbarActions}{docs&&!semLateral&&botaoDaGaveta}</>:undefined}>{topbar}{docs&&!semLateral&&topbarActions==null&&botaoDaGaveta}</Header>}{!semLateral&&<Sidebar id={SHELL_NAV_ID} popover="auto" variant={sidebarVariant} scrollbar={sidebarScrollbar} collapsed={efetiva} collapsible={forma} indicator={sidebarIndicator} panel={sidebarPanel} contrast={sidebarContrast} items={navItems} current={currentNavId} label={navLabel} onToggle={focoDaGaveta} header={lateral?brand:undefined} footer={sidebarFooter}>{navigation}</Sidebar>}{docs&&aside!=null&&<div className="docs-toc-bar"><button type="button" className="docs-toc-toggle" popoverTarget={SHELL_TOC_ID}><Icon name="list-bullets"/><span className="docs-toc-current" data-toc-current="">{asideLabel??s.tocLabel}</span><Icon name="caret-down"/></button></div>}{lateral
 ?<div className="app-shell-column">{topbar!=null||topbarActions!=null
-  ?<Header variant="flush" size="sm" divider={topbarDivider} brand={<>{botaoDaGaveta}{sidebarToggle!=="none"&&<AppShellSidebarToggle/>}</>} actions={topbarActions}>{topbar}</Header>
+  ?<Header ref={topo} data-scroll-effect={topbarScrollEffect} variant="flush" size="sm" divider={topbarDivider} brand={<>{botaoDaGaveta}{sidebarToggle!=="none"&&<AppShellSidebarToggle/>}</>} actions={topbarActions}>{topbar}</Header>
   :<div className="app-shell-narrow-bar">{botaoDaGaveta}{brand}</div>}{<main id={SHELL_MAIN_ID} tabIndex={-1} className={cx("content",contentVariant==="plain"&&"content-plain")}>{children}</main>}</div>
 :<main id={SHELL_MAIN_ID} tabIndex={-1} className={cx("content",contentVariant==="plain"&&"content-plain")}>{children}</main>}{aside!=null&&<Sidebar placement="right" variant={asideVariant??sidebarVariant} className="app-shell-aside" aria-label={asideLabel??s.tocLabel} {...(docs?{id:SHELL_TOC_ID,popover:"auto" as const,onToggle:focoDaGaveta}:{})}>{aside}</Sidebar>}</ProvedorDaLateral></div>}
 AppShell.SidebarToggle=AppShellSidebarToggle;
