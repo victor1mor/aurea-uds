@@ -61,6 +61,7 @@ export interface AureaStrings {
     comboboxRemove: string;
     comboboxLoading: string;
     fileDropPrompt: string;
+    fileDropActive: string;
     fileAdded: string;
     fileRemoved: string;
     fileRemove: string;

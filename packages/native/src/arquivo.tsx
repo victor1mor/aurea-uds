@@ -37,7 +37,7 @@ import {Icon, type AureaIcon} from "./icon.js";
 import {alturaDoTamanho, respiroDoTamanho, useCampo} from "./inputs.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
-import {useAlturaQueAbre} from "./vida.js";
+import {useAlturaQueAbre, useCaixaQueFecha} from "./vida.js";
 import {useReduceMotion} from "./movimento.js";
 import type {AureaTokens} from "./tokens.js";
 
@@ -128,16 +128,22 @@ type Recusado = {nome: string; motivo: "tamanho" | "tipo"};
  * A LINHA QUE ABRE (o lote 139, o 1.0-G — o mesmo da web): o arquivo escolhido DEPOIS da primeira montagem abre a altura
  * com a mola suave, descendo e aparecendo; o que já estava na tela não se move. Com menos movimento, aparece de uma vez.
  */
-function LinhaQueAbre({nova, children}: {nova: boolean; children: React.ReactNode}) {
+function LinhaQueAbre({nova, children}: {nova: boolean; children: (sair: (aoFim: () => void) => void) => React.ReactNode}) {
+  const t = useAureaTokens();
   const [aberta, setAberta] = React.useState(!nova);
   // Abre só depois que a resposta do "menos movimento" chega (ela vem um instante depois de a linha nascer): com "sim",
   // a linha aparece inteira; com "não", abre a altura.
   const reduzir = useReduceMotion();
   React.useEffect(() => { if (nova && reduzir !== null) setAberta(true); }, [reduzir]);
   const a = useAlturaQueAbre(aberta);
-  if (!nova) return <>{children}</>;
+  // O lote 147: a linha TIRADA fecha a altura (e a transparência) com a mola firme e só então sai — o vão da pilha embaixo
+  // dela fecha junto, para a de baixo não pular no fim. Com menos movimento, sai na hora. Parada, a caixa não tem estilo.
+  const f = useCaixaQueFecha();
+  const fecha = f.fracao != null ? {marginBottom: -t.size.space2 * (1 - f.fracao)} : null;
+  const corpo = children(f.fechar);
+  if (!nova) return <View onLayout={f.aoMedir} style={[f.estilo, fecha]}>{corpo}</View>;
   if (!a.montado) return null;
-  return <View style={a.caixa}><View onLayout={a.aoMedir} style={a.conteudo}>{children}</View></View>;
+  return <View onLayout={f.aoMedir} style={[f.estilo, fecha]}><View style={a.caixa}><View onLayout={a.aoMedir} style={a.conteudo}>{corpo}</View></View></View>;
 }
 
 export function FileInput({
@@ -188,7 +194,7 @@ export function FileInput({
         const tamanho = arquivo.size != null ? formatarTamanho(arquivo.size) : null;
         const vez = vezes.get(arquivo.uri) ?? 0; vezes.set(arquivo.uri, vez + 1);
         return (
-          <LinhaQueAbre key={`${arquivo.uri}-${vez}`} nova={montado.current}>
+          <LinhaQueAbre key={`${arquivo.uri}-${vez}`} nova={montado.current}>{(sair) => (
           <View style={[s.caixa, medida, {paddingRight: 0}]}>
             {/* O nome e o tamanho são UM elemento para o leitor; o X fica fora dele, porque
                 elemento acessível com coisa tocável dentro some no VoiceOver (check 43). */}
@@ -204,9 +210,9 @@ export function FileInput({
               appearance="ghost" size="sm" name={removeIcon}
               label={`${strings.fileRemove} ${arquivo.name}`}
               disabled={inativo}
-              onPress={() => onChange?.(value.filter((_, i) => i !== n))} />
+              onPress={() => sair(() => onChange?.(value.filter((_, i) => i !== n)))} />
           </View>
-          </LinhaQueAbre>
+          )}</LinhaQueAbre>
         );
       })}
 

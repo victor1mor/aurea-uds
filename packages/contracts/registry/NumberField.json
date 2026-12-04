@@ -76,7 +76,7 @@
       "name": "onValueChange",
       "type": "(value: number | null) => void",
       "default": "none",
-      "description": "Fires with the parsed number, or null when the field is cleared. When the buttons, the arrow keys, the wheel or the drag change the number, its digits roll toward the side the number moved; typing never rolls, and the screen reader hears the field, which does not change. With reduced motion, nothing rolls."
+      "description": "Fires with the parsed number, or null when the field is cleared. When the buttons, the arrow keys, the wheel or the drag change the number, its digits roll toward the side the number moved; typing never rolls, and the screen reader hears the field, which does not change. With reduced motion, nothing rolls. Holding a button repeats after 400 ms, faster at each step (from 150 ms down to 40 ms). A press that would pass a limit (the button at the limit, an arrow key, or a hold that reaches it) nudges the number a little toward the press, and it springs back; presses in a row nudge a little further. On native the button at the limit stays disabled, so the nudge comes from a hold."
     },
     {
       "name": "min / max",

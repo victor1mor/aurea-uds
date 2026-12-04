@@ -68,7 +68,7 @@
       "name": "error",
       "type": "ReactNode",
       "default": "—",
-      "description": "Shown below the control when the value is rejected, and joined to hint in the description. Also sets aria-invalid on the control: a red border alone says nothing to a colour-blind or blind user. When it appears or goes away, its line opens or closes its height with a spring (an error already there on load does not move); when the message changes, only the new words rise in. With reduced motion, nothing moves."
+      "description": "Shown below the control when the value is rejected, and joined to hint in the description. Also sets aria-invalid on the control: a red border alone says nothing to a colour-blind or blind user. When it appears or goes away, its line opens or closes its height with a spring (an error already there on load does not move); when the message changes, only the new words rise in. With reduced motion, nothing moves. A word with a number in it (\"8 characters\" → \"12 characters\") rolls digit by digit instead of rising."
     },
     {
       "name": "id",

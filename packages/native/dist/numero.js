@@ -46,13 +46,13 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // locale), nunca um `R$` inventado à mão: uma moeda formatada errado é pior que uma não
 // formatada, porque parece certa.
 import * as React from "react";
-import { Platform, Text as TextoRN, TextInput, View } from "react-native";
+import { Animated, Platform, Text as TextoRN, TextInput, View } from "react-native";
 import { IconButton } from "./actions.js";
 import { canto, criarFolha, estadoAcessivel, fundoDeCampo, bordaDeFoco, semAnelDaWeb, contornoDeErro } from "./estilos.js";
 import { useNaSuperficie } from "./superficie.js";
 import { useMaisContraste } from "./contraste.js";
 import { useCampo } from "./inputs.js";
-import { useReduceMotion } from "./movimento.js";
+import { useReduceMotion, driverNativo } from "./movimento.js";
 import { NumeroQueRola } from "./vida.js";
 import { useAureaStrings, useAureaTokens, usePeleSobreAMarca } from "./theme.js";
 // 0.32.0: o campo comum na altura de TOQUE, como o `Input` (40 · 48 · 56; era 32 · 36 · 40). O
@@ -254,6 +254,15 @@ const paraEdicao = (n, locale) => {
  * campo obedece ao `value` e mostra o número novo formatado, que é o que faz um campo calculado a
  * partir de outros dois funcionar.
  */
+/** SEGURAR ACELERA (o lote 147, o mesmo da web): 400 ms de espera e então passos cada vez mais juntos — 150 ms, × 0,86 a cada
+ *  um, até 40. */
+const SEGURAR = { espera: 400, primeiro: 150, fator: 0.86, maisRapido: 40 };
+/** O pico da mola (em unidades) para cada unidade de velocidade de partida — para o número forçar exatamente o que se quer. */
+function picoDaMola({ stiffness: k, damping: c, mass: m }) {
+    const w0 = Math.sqrt(k / m), z = c / (2 * Math.sqrt(k * m)), wd = w0 * Math.sqrt(Math.max(1e-6, 1 - z * z));
+    const tp = Math.atan(wd / (z * w0)) / wd;
+    return Math.exp(-z * w0 * tp) * Math.sin(wd * tp) / wd;
+}
 export function NumberField({ value, defaultValue, onValueChange, min, max, step = 1, format, locale, disabled, readOnly, size, fullWidth = false, label, placeholder, keyboardType, icons = { increment: "plus", decrement: "minus" }, style, testID, }) {
     const t = useAureaTokens();
     // ADR-0078: dentro de uma superfície branca o campo volta ao cinza.
@@ -377,6 +386,62 @@ export function NumberField({ value, defaultValue, onValueChange, min, max, step
         const base = numero ?? 0;
         return direcao === 1 ? (max != null && base >= max) : (min != null && base <= min);
     };
+    // O NÚMERO FORÇA NO LIMITE (o lote 147, o mesmo da web): o segurar que chega ao limite empurra o número um `space1` para o
+    // lado do toque — o + para cima, o − para baixo — e ele volta com a mola firme; empurrões seguidos (até 0,7 s um do
+    // outro) vão um pouco mais longe, até o dobro. Por cima do campo, a mesma camada do rolo (o texto do campo fica
+    // transparente só nesse instante). O botão do limite continua desligado: o toque não chega nele. Menos movimento: nada.
+    const deslocar = React.useRef(new Animated.Value(0)).current;
+    const [forcando, setForcando] = React.useState(false);
+    const empurroes = React.useRef({ lado: 0, quando: 0, n: 0 });
+    const forcar = (lado) => {
+        if (reduzir !== false || !caixaDoCampo.current)
+            return;
+        const agora = Date.now(), e = empurroes.current;
+        e.n = e.lado === lado && agora - e.quando < 700 ? e.n + 1 : 1;
+        e.lado = lado;
+        e.quando = agora;
+        const alvo = t.size.space1 * Math.min(2, 1 + (e.n - 1) * 0.25);
+        setForcando(true);
+        deslocar.stopAnimation();
+        deslocar.setValue(0);
+        Animated.spring(deslocar, { toValue: 0, velocity: -lado * alvo / picoDaMola(t.spring.springFirm), ...t.spring.springFirm,
+            restDisplacementThreshold: 0.01, restSpeedThreshold: 0.05, useNativeDriver: driverNativo() })
+            .start(({ finished }) => { if (finished)
+            setForcando(false); });
+    };
+    // SEGURAR ACELERA (o lote 147): o toque rápido continua um passo só (no soltar, como sempre); segurando, depois da espera
+    // os passos se repetem cada vez mais juntos. Quem repete é o relógio, que lê o número de AGORA (as referências abaixo):
+    // chegando ao limite, o número força e o relógio para.
+    const segurar = React.useRef({ relogio: null, n: 0, repetiu: false });
+    const agora = React.useRef({ empurrar, noLimite, forcar });
+    agora.current = { empurrar, noLimite, forcar };
+    const pararDeSegurar = () => { const g = segurar.current; if (g.relogio != null)
+        clearTimeout(g.relogio); g.relogio = null; };
+    React.useEffect(() => pararDeSegurar, []);
+    const comecarASegurar = (lado) => {
+        pararDeSegurar();
+        const g = segurar.current;
+        g.n = 0;
+        g.repetiu = false;
+        const proximo = (espera) => {
+            g.relogio = setTimeout(() => {
+                if (agora.current.noLimite(lado)) {
+                    if (g.repetiu)
+                        agora.current.forcar(lado);
+                    pararDeSegurar();
+                    return;
+                }
+                g.repetiu = true;
+                agora.current.empurrar(lado);
+                proximo(Math.max(SEGURAR.maisRapido, SEGURAR.primeiro * SEGURAR.fator ** g.n++));
+            }, espera);
+        };
+        proximo(SEGURAR.espera);
+    };
+    const tocar = (lado) => { if (segurar.current.repetiu) {
+        segurar.current.repetiu = false;
+        return;
+    } empurrar(lado); };
     const mostrarBotoes = icons !== false && !readOnly;
     // 🔴 ACHADO PELA REFERÊNCIA, e não por mim — 12/09/2026. O inventário da referência que já
     // morava no repositório (medido em 22/08 sobre o pacote dela) lista os estados
@@ -395,7 +460,7 @@ export function NumberField({ value, defaultValue, onValueChange, min, max, step
     // (`aurea.css:685`), com os dois botões FORA dela. O estado que faltava é o dela; a geometria
     // continua sendo a nossa.
     const [focado, setFocado] = React.useState(false);
-    return (_jsxs(View, { testID: testID, style: [s.grupo, fullWidth && s.grupoLargo, inativo && s.desabilitado, style], children: [mostrarBotoes && (_jsx(IconButton, { name: icons.decrement, label: strings.decrement, appearance: "ghost", size: tamDoBotao, disabled: inativo || noLimite(-1), onPress: () => empurrar(-1), testID: testID ? `${testID}-menos` : undefined })), _jsx(TextInput, { testID: testID ? `${testID}-campo` : undefined, value: mostrar, onChangeText: digitar, onFocus: () => { setRolo(null); setFocado(true); setEmEdicao(paraEdicao(numero, locale)); }, onLayout: (e) => { caixaDoCampo.current = e.nativeEvent.layout; }, onBlur: () => { setFocado(false); confirmar(); }, editable: !inativo && !readOnly, placeholder: placeholder, placeholderTextColor: peleDaMarca?.color ?? t.color.subtleForeground, keyboardType: keyboardType ?? tecladoPadrao, 
+    return (_jsxs(View, { testID: testID, style: [s.grupo, fullWidth && s.grupoLargo, inativo && s.desabilitado, style], children: [mostrarBotoes && (_jsx(IconButton, { name: icons.decrement, label: strings.decrement, appearance: "ghost", size: tamDoBotao, disabled: inativo || noLimite(-1), onPressIn: () => comecarASegurar(-1), onPressOut: pararDeSegurar, onPress: () => tocar(-1), testID: testID ? `${testID}-menos` : undefined })), _jsx(TextInput, { testID: testID ? `${testID}-campo` : undefined, value: mostrar, onChangeText: digitar, onFocus: () => { setRolo(null); setFocado(true); setEmEdicao(paraEdicao(numero, locale)); }, onLayout: (e) => { caixaDoCampo.current = e.nativeEvent.layout; }, onBlur: () => { setFocado(false); confirmar(); }, editable: !inativo && !readOnly, placeholder: placeholder, placeholderTextColor: peleDaMarca?.color ?? t.color.subtleForeground, keyboardType: keyboardType ?? tecladoPadrao, 
                 // O nome vem do `Field`, como em todo controle deste pacote — e `label` cobre quem usa o
                 // campo solto. Sem um dos dois, é um nó anônimo para o leitor de tela.
                 accessibilityLabel: label ?? campo?.label, accessibilityHint: campo?.hint, ...estadoAcessivel({ disabled: !!inativo }), "aria-invalid": campo?.invalido, style: [
@@ -418,12 +483,13 @@ export function NumberField({ value, defaultValue, onValueChange, min, max, step
                     peleDaMarca && focado && { borderWidth: t.size.borderWidth * 2 },
                     // No navegador o foco é a borda: o anel da web sairia por fora, com duas linhas (0.55.0).
                     semAnelDaWeb(),
-                    rolo != null && { color: "transparent" },
-                ] }), rolo != null && caixaDoCampo.current && (() => {
+                    (rolo != null || forcando) && { color: "transparent" },
+                ] }), (rolo != null || forcando) && caixaDoCampo.current && (() => {
                 const c = caixaDoCampo.current;
                 const fonte = fonteDoTamanho(t, tam);
                 const linha = Math.round(fonte * t.size.leadingNormal);
-                return (_jsx(View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: { position: "absolute", left: c.x, top: c.y, width: c.width, height: c.height, alignItems: "center", justifyContent: "center" }, children: _jsx(NumeroQueRola, { linha: linha, aoTerminar: () => setRolo(null), render: (x) => _jsx(TextoRN, { style: { fontSize: fonte, lineHeight: linha, fontFamily: t.font.ui[tam === "display" ? 600 : 400],
-                                color: peleDaMarca?.color ?? t.color.foreground }, children: x }), children: rolo }) }));
-            })(), mostrarBotoes && (_jsx(IconButton, { name: icons.increment, label: strings.increment, appearance: "ghost", size: tamDoBotao, disabled: inativo || noLimite(1), onPress: () => empurrar(1), testID: testID ? `${testID}-mais` : undefined }))] }));
+                const letra = (x) => _jsx(TextoRN, { style: { fontSize: fonte, lineHeight: linha, fontFamily: t.font.ui[tam === "display" ? 600 : 400],
+                        color: peleDaMarca?.color ?? t.color.foreground }, children: x });
+                return (_jsx(View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: { position: "absolute", left: c.x, top: c.y, width: c.width, height: c.height, alignItems: "center", justifyContent: "center", overflow: "hidden" }, children: _jsx(Animated.View, { style: { transform: [{ translateY: deslocar }] }, children: rolo != null ? _jsx(NumeroQueRola, { linha: linha, aoTerminar: () => setRolo(null), render: letra, children: rolo }) : letra(mostrar) }) }));
+            })(), mostrarBotoes && (_jsx(IconButton, { name: icons.increment, label: strings.increment, appearance: "ghost", size: tamDoBotao, disabled: inativo || noLimite(1), onPressIn: () => comecarASegurar(1), onPressOut: pararDeSegurar, onPress: () => tocar(1), testID: testID ? `${testID}-mais` : undefined }))] }));
 }

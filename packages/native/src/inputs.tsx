@@ -57,7 +57,7 @@ import {FilaRolante, type AureaFilaJustify} from "./rolagem.js";
 import {IconButton} from "./actions.js";
 import {Icon, type AureaIconRegistry, type AureaIcon} from "./icon.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
-import {useAlturaQueAbre, useMarcaQueEntra} from "./vida.js";
+import {useAlturaQueAbre, useMarcaQueEntra, NumeroQueRola, animarMola} from "./vida.js";
 import {IndicadorQueDesliza, useFilaQueDesliza} from "./deslize.js";
 import {RecuoDaFolha} from "./screen.js";
 import {Text} from "./text.js";
@@ -279,38 +279,63 @@ function FraseQueTroca({children, tone, onLayout}: {children: string; tone: "mut
   const reduzir = useReduceMotion();
   const anterior = React.useRef(children);
   const [troca, setTroca] = React.useState<{de: string; para: string; n: number} | null>(null);
+  // O lote 147: a palavra COM NÚMERO que muda ("8 caracteres" → "12 caracteres") rola algarismo por algarismo, em vez de
+  // subir. Ela nasce com o número de antes e, no quadro seguinte (`rolar`), recebe o novo — é a troca que o rolo anima.
+  const [rolar, setRolar] = React.useState(false);
+  const aoRolar = React.useRef<() => void>(() => {});
   React.useLayoutEffect(() => {
     const de = anterior.current; anterior.current = children;
     if (de === children || !de || reduzir !== false) { if (troca) setTroca(null); return; }
+    setRolar(false);
     setTroca((x) => ({de, para: children, n: (x?.n ?? 0) + 1}));
   }, [children, reduzir]);
   const palavras = troca ? troca.para.split(" ") : [];
+  const velhas = troca ? troca.de.split(" ") : [];
+  const rola = (i: number) => velhas[i] !== undefined && velhas[i] !== palavras[i] && TEM_NUMERO.test(palavras[i]) && TEM_NUMERO.test(velhas[i]);
   const valores = React.useMemo(() => palavras.map(() => new Animated.Value(0)), [troca]);
   React.useEffect(() => {
     if (!troca) return;
-    const velhas = troca.de.split(" ");
-    let ordem = 0;
+    let ordem = 0, rolos = 0;
     const anims = palavras.flatMap((p, i) => {
       if (velhas[i] === p) { valores[i].setValue(1); return []; }
+      if (rola(i)) { valores[i].setValue(1); rolos++; return []; }
       return [Animated.timing(valores[i], {toValue: 1, duration: t.size.durationSlow, delay: Math.min(ordem++, 8) * 30,
         easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: driverNativo()})];
     });
+    // a troca acaba quando as palavras pararam de subir E os números pararam de rolar
+    let vivo = true, faltam = rolos + (anims.length ? 1 : 0);
+    const um = () => { if (vivo && --faltam <= 0) { setTroca(null); setRolar(false); } };
+    aoRolar.current = um;
+    if (faltam === 0) { setTroca(null); return; }
     const a = Animated.parallel(anims);
-    a.start(({finished}) => { if (finished) setTroca(null); });
-    return () => a.stop();
+    if (anims.length) a.start(({finished}) => { if (finished) um(); });
+    const quadro = rolos ? requestAnimationFrame(() => { if (vivo) setRolar(true); }) : 0;
+    return () => { vivo = false; cancelAnimationFrame(quadro); a.stop(); };
   }, [troca]);
   if (!troca) return <Text size="xs" tone={tone} onLayout={onLayout}>{children}</Text>;
+  const linha = t.size.textSm * t.size.leadingNormal;
   // o leitor de tela ouve a frase inteira, uma vez; os pedaços são só desenho
   return (
     <View accessible accessibilityLabel={children} onLayout={onLayout} style={{flexDirection: "row", flexWrap: "wrap"}}>
-      {palavras.map((p, i) => (
-        <Animated.View key={`${troca.n}-${i}`} style={{opacity: valores[i], transform: [{translateY: valores[i].interpolate({inputRange: [0, 1], outputRange: [t.size.space1 + t.size.space05, 0]})}]}}>
-          <Text size="xs" tone={tone}>{i < palavras.length - 1 ? `${p} ` : p}</Text>
-        </Animated.View>
-      ))}
+      {palavras.map((p, i) => {
+        const fim = i < palavras.length - 1 ? " " : "";
+        if (rola(i)) return (
+          <View key={`${troca.n}-${i}`} style={{flexDirection: "row"}}>
+            <NumeroQueRola linha={linha} aoTerminar={() => aoRolar.current()}
+              render={(x) => <Text size="xs" tone={tone}>{x}</Text>}>{rolar ? p : velhas[i]}</NumeroQueRola>
+            {fim ? <Text size="xs" tone={tone}>{fim}</Text> : null}
+          </View>
+        );
+        return (
+          <Animated.View key={`${troca.n}-${i}`} style={{opacity: valores[i], transform: [{translateY: valores[i].interpolate({inputRange: [0, 1], outputRange: [t.size.space1 + t.size.space05, 0]})}]}}>
+            <Text size="xs" tone={tone}>{p + fim}</Text>
+          </Animated.View>
+        );
+      })}
     </View>
   );
 }
+const TEM_NUMERO = /\d/;
 
 /**
  * A LINHA DE AJUDA OU DE ERRO DO `Field` (o lote 135). ABRE a altura com a mola suave quando aparece (o erro que já estava
@@ -878,6 +903,20 @@ export function PasswordField({
   };
   const tam = size ?? campo?.size ?? "md";
   const inativo = disabled ?? campo?.disabled;
+  // O lote 147: a cada troca (depois de a pessoa tocar no olho, nunca ao abrir), o texto do campo aparece de 0,35, no tempo
+  // da mola suave (o borrão da web o aparelho não tem). O fundo é do grupo: só a letra se mexe. Com menos movimento, nada.
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const [opacidade, setOpacidade] = React.useState(1);
+  const eraVisivel = React.useRef(visivel);
+  React.useEffect(() => {
+    const era = eraVisivel.current; eraVisivel.current = visivel;
+    if (era === visivel || reduzir !== false) return;
+    // a mola suave, quadro a quadro (a opacidade do campo de texto não anda pelo motor do aparelho)
+    setOpacidade(0.35);
+    const parar = animarMola(0.35, 1, t.spring.springSmooth, (x) => setOpacidade(Math.min(1, x)), {eps: 0.005, aoFim: () => setOpacidade(1)});
+    return () => { parar(); setOpacidade(1); };
+  }, [visivel]);
 
   return (
     <InputGroup size={tam} disabled={inativo} testID={testID}>
@@ -888,7 +927,7 @@ export function PasswordField({
         disabled={inativo}
         autoCapitalize={autoCapitalize}
         secureTextEntry={!visivel}
-        style={style}
+        style={opacidade < 1 ? [style, {opacity: opacidade}] : style}
         testID={testID ? `${testID}-campo` : undefined}
       />
       <InputGroupAddon>
@@ -965,6 +1004,11 @@ function ControleMarcado({
   // largura, que o motor do aparelho não move: a caixa anda pelo relógio da tela; o rádio, pelo motor.
   const entra = useMarcaQueEntra(!!checked, {nativo: papel === "radio"});
   const dentro = lado - 2 * t.size.borderWidth;
+  // O lote 147 (o que o 139 previa): ao marcar a CAIXA, o fundo cresce de 0,6 com a mola firme, por trás do visto que se
+  // desenha. Só durante a entrada o fundo mora numa camada que cresce (a caixa fica transparente); parada, a caixa é a de
+  // sempre, pintada.
+  const fundo = useFundoQueEntra(papel === "checkbox" && !!checked);
+  const corDoFundo = erro && papel === "checkbox" ? t.color.destructive : feito ? verde : t.color.controlSelected;
 
   return (
     <Pressable
@@ -1000,7 +1044,14 @@ function ControleMarcado({
         checked && {backgroundColor: feito ? verde : t.color.controlSelected, borderColor: "transparent"},
         erro && (checked && papel === "checkbox"
           ? {backgroundColor: t.color.destructive, borderColor: "transparent"} : contornoDeErro(t)),
+        fundo.entrando && checked && {backgroundColor: "transparent"},
       ]}>
+        {fundo.entrando && checked && (
+          <Animated.View pointerEvents="none" style={{position: "absolute", top: -t.size.borderWidth, left: -t.size.borderWidth,
+            width: lado, height: lado, ...canto(t.size.radiusSm), backgroundColor: corDoFundo,
+            opacity: fundo.v.interpolate({inputRange: [0, 0.4], outputRange: [0, 1], extrapolate: "clamp"}),
+            transform: [{scale: fundo.v.interpolate({inputRange: [0, 1], outputRange: [0.6, 1]})}]}} />
+        )}
         {checked && (papel === "radio"
           // O ponto do rádio é branco, sobre a marca já pintada (decisão do Victor, 17/10/2026).
           // 0.32.0: 10, o ponto da referência e o do `RadioGroup` (`space2 + space05`); era 8.
@@ -1032,6 +1083,26 @@ function ControleMarcado({
       )}
     </Pressable>
   );
+}
+
+/** O FUNDO DA CAIXA QUE ENTRA (o lote 147): de 0 a 1 com a mola firme, quando a caixa passa a marcada depois da primeira
+ *  montagem. `entrando` diz quando o fundo mora na camada que cresce. Com menos movimento (ou sem a resposta ainda), nada. */
+function useFundoQueEntra(ligado: boolean): {v: Animated.Value; entrando: boolean} {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const v = React.useRef(new Animated.Value(1)).current;
+  const [entrando, setEntrando] = React.useState(false);
+  const antes = React.useRef(ligado);
+  React.useLayoutEffect(() => {
+    const era = antes.current; antes.current = ligado;
+    if (!ligado) { setEntrando(false); return; }
+    if (era || reduzir !== false) return;
+    v.setValue(0); setEntrando(true);
+    const a = Animated.spring(v, {toValue: 1, ...t.spring.springFirm, useNativeDriver: driverNativo()});
+    a.start(({finished}) => { if (finished) setEntrando(false); });
+    return () => { a.stop(); v.setValue(1); };
+  }, [ligado]);
+  return {v, entrando};
 }
 
 /** A caixa que marca. `accessibilityRole="checkbox"` + `state.checked`. */

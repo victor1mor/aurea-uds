@@ -14,7 +14,8 @@ import {Slider as BaseSlider} from "@base-ui/react/slider";
 import {RadioGroup as BaseRadioGroup} from "@base-ui/react/radio-group";
 import {Radio as BaseRadio} from "@base-ui/react/radio";
 import {useDirection} from "@base-ui/react/direction-provider";
-import {useSliderElastico, useFilaQueAnda, molaDoToken, abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha, NumeroQueRola} from "./vida-client.js";
+import {useSliderElastico, useFilaQueAnda, molaDoToken, abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha, NumeroQueRola, animarMola} from "./vida-client.js";
+import {MOLAS} from "./molas.js";
 import {cx, useAureaStrings, useSpriteUrl, usePortalContainer, useReorder, useDeslize, controlesRotulaveis, controlesQueRecebemOErro} from "./internal.js";
 import {COLOR_CHANNELS, areaBackground, channelRange, colorName, corToHex, formatChannel, getChannel, hsbToRgb, parseColor, pureHue, setChannel, spaceOf, trackBackground, type ColorChannel, type ColorSpace, type Cor} from "./color.js";
 import {Popover as BasePopover} from "@base-ui/react/popover";
@@ -257,6 +258,7 @@ function TrilhaDeCor({cor,onCor,channel,colorSpace,label,labelHidden,showValue=t
  *  página — o erro que já veio no carregamento não "aparece"), FECHA com a firme quando some (o texto de antes fica
  *  desenhado durante o fechar, escondido do leitor de tela, que já não o ouve), e, quando a frase MUDA, só as palavras
  *  novas sobem do borrão. Em repouso: `<span class id>texto</span>`, como sempre. */
+const TEM_NUMERO=/\d/;
 function LinhaDoCampo({className,id,children}:{className:string;id?:string;children:ReactNode}){
   const ref=React.useRef<HTMLSpanElement|null>(null);
   const tem=children!=null&&children!==false&&children!=="";
@@ -265,6 +267,10 @@ function LinhaDoCampo({className,id,children}:{className:string;id?:string;child
   const [tinha,setTinha]=React.useState(tem);
   const [saindo,setSaindo]=React.useState<ReactNode>(null);
   const [troca,setTroca]=React.useState<{de:string;para:string}|null>(null);
+  // O lote 147: a palavra COM NÚMERO que muda ("8 caracteres" → "12 caracteres") rola algarismo por algarismo, em vez de
+  // subir. Ela nasce com o número de antes e, no quadro seguinte (`rolar`), recebe o novo — é a troca que o rolo anima.
+  const [rolar,setRolar]=React.useState(false);
+  const aoRolar=React.useRef<()=>void>(()=>{});
   // a troca de estado é lida NA RENDERIZAÇÃO (o estado derivado do React): o texto de antes precisa estar na tela no
   // mesmo quadro em que o `error` sai das props
   if(tem!==tinha){setTinha(tem);if(!tem&&typeof window!=="undefined")setSaindo(ultimo.current);else if(tem)setSaindo(null)}
@@ -278,7 +284,7 @@ function LinhaDoCampo({className,id,children}:{className:string;id?:string;child
   // a frase que muda: só as palavras novas (comparadas na mesma posição) sobem
   React.useLayoutEffect(()=>{
     if(!tem||typeof children!=="string"||typeof de!=="string"||de===children||!de)return;
-    if(podeAnimar(ref.current)&&jaMexeu())setTroca({de,para:children});
+    if(podeAnimar(ref.current)&&jaMexeu()){setRolar(false);setTroca({de,para:children})}
   },[children]);
   React.useLayoutEffect(()=>{
     const el=ref.current;if(!troca||!el)return;
@@ -287,20 +293,34 @@ function LinhaDoCampo({className,id,children}:{className:string;id?:string;child
     const velhas=troca.de.split(" ");
     let ordem=0;const animacoes:Animation[]=[];
     el.querySelectorAll<HTMLElement>("[data-palavra]").forEach((p,i)=>{
-      if(velhas[i]===p.textContent)return;
+      if(velhas[i]===p.textContent||p.hasAttribute("data-rola"))return;
       animacoes.push(p.animate([{opacity:0,transform:"translateY(.4em)",filter:"blur(5px)"},{opacity:1,transform:"none",filter:"blur(0)"}],
         {...tempo,delay:Math.min(ordem++,8)*30,fill:"backwards"}));
     });
-    if(!animacoes.length){setTroca(null);return}
-    let vivo=true;
-    Promise.all(animacoes.map(a=>a.finished)).then(()=>{if(vivo)setTroca(null)},()=>{});
-    return ()=>{vivo=false;animacoes.forEach(a=>a.cancel())};
+    const rolos=el.querySelectorAll("[data-rola]").length;
+    if(!animacoes.length&&!rolos){setTroca(null);return}
+    // a troca acaba quando as palavras pararam de subir E os números pararam de rolar
+    let vivo=true,faltam=rolos+(animacoes.length?1:0);
+    const um=()=>{if(vivo&&--faltam<=0){setTroca(null);setRolar(false)}};
+    aoRolar.current=um;
+    if(animacoes.length)Promise.all(animacoes.map(a=>a.finished)).then(um,()=>{});
+    const quadro=rolos?requestAnimationFrame(()=>{if(vivo)setRolar(true)}):0;
+    return ()=>{vivo=false;cancelAnimationFrame(quadro);animacoes.forEach(a=>a.cancel())};
   },[troca]);
   if(!tem&&saindo==null)return null;
   if(!tem)return <span ref={ref} className={className} aria-hidden="true">{saindo}</span>;
-  if(troca&&troca.para===children)return <span ref={ref} className={className} id={id}>
-    {troca.para.split(" ").map((p,i)=><React.Fragment key={i}>{i>0?" ":null}<span data-palavra="" className="text-swap-letter">{p}</span></React.Fragment>)}
+  if(troca&&troca.para===children){
+    const velhas=troca.de.split(" ");
+    return <span ref={ref} className={className} id={id}>
+    {troca.para.split(" ").map((p,i)=>{
+      const v=velhas[i];
+      const rola=v!==undefined&&v!==p&&TEM_NUMERO.test(p)&&TEM_NUMERO.test(v);
+      return <React.Fragment key={i}>{i>0?" ":null}{rola
+        ?<span data-palavra="" data-rola=""><NumeroQueRola aoTerminar={()=>aoRolar.current()}>{rolar?p:v}</NumeroQueRola></span>
+        :<span data-palavra="" className="text-swap-letter">{p}</span>}</React.Fragment>;
+    })}
   </span>;
+  }
   return <span ref={ref} className={className} id={id}>{children}</span>;
 }
 
@@ -338,6 +358,95 @@ function useNumeroQueRolaNoCampo(grupo:React.RefObject<HTMLDivElement|null>){
   const camada=rolo?<span className="number-field-roll" aria-hidden="true" style={rolo.caixa}>
     <NumeroQueRola aoTerminar={()=>setRolo(null)}>{rolo.texto}</NumeroQueRola></span>:null;
   return {aoMudar,rolando:!!rolo,camada,parar:()=>{if(rolo)setRolo(null)}};
+}
+
+/** O NÚMERO FORÇA NO LIMITE (o lote 147): o toque que pediria passar do limite (no botão do limite, na seta do teclado ou no
+ *  segurar que chega lá) empurra o número um `--space-1` para o lado do toque — o + para cima, o − para baixo — e ele volta
+ *  com a mola firme. Toques seguidos (até 0,7 s um do outro) empurram um pouco mais, até o dobro. O número que rola, se
+ *  estiver rolando, vai junto. Com menos movimento, nada se move. Devolve `forcar(lado)`. */
+const PICO_DA_FIRME=(()=>{const {stiffness:k,damping:c,mass:m}=MOLAS.firm;const w0=Math.sqrt(k/m),z=c/(2*Math.sqrt(k*m)),wd=w0*Math.sqrt(Math.max(1e-6,1-z*z));
+  const tp=Math.atan(wd/(z*w0))/wd;return Math.exp(-z*w0*tp)*Math.sin(wd*tp)/wd})();
+function useNumeroQueForca(grupo:React.RefObject<HTMLDivElement|null>){
+  const empurroes=React.useRef({lado:0,quando:0,n:0});
+  const parar=React.useRef<()=>void>(()=>{});
+  React.useEffect(()=>()=>parar.current(),[]);
+  return (lado:1|-1)=>{
+    const g=grupo.current;
+    if(!g||!podeAnimar(g))return;
+    const agora=performance.now(),e=empurroes.current;
+    e.n=e.lado===lado&&agora-e.quando<700?e.n+1:1;e.lado=lado;e.quando=agora;
+    const alvo=Math.min(2,1+(e.n-1)*.25);
+    parar.current();
+    const pecas=()=>g.querySelectorAll<HTMLElement>(".number-field-input,.number-field-roll");
+    parar.current=animarMola(0,0,"firm",x=>pecas().forEach(p=>{p.style.translate=`0 calc(var(--space-1) * ${x.toFixed(3)})`}),
+      {v:-lado*alvo/PICO_DA_FIRME,eps:.002,aoFim:()=>pecas().forEach(p=>{p.style.translate=""})});
+  };
+}
+
+/** SEGURAR ACELERA (o lote 147): o motor repete o botão num ritmo fixo (400 ms, depois de 60 em 60). Aqui o segurar é nosso:
+ *  um passo ao apertar, 400 ms de espera e então passos cada vez mais juntos (150 ms, × 0,86 a cada um, até 40). Cada passo
+ *  é o CLIQUE do próprio botão (o caminho do motor, o mesmo motivo e o mesmo arredondamento). No toque do celular, como no
+ *  motor: espera 50 ms para saber se o dedo está rolando a página (andou mais de 8, não conta), e o toque rápido dá um
+ *  passo só. O botão do limite (o motor o deixa alcançável, `aria-disabled`) não anda: o número força (`forcar`). */
+const SEGURAR={espera:400,primeiro:150,fator:.86,maisRapido:40,toque:50,rolagem:8};
+function useSegurarQueAcelera(forcar:(lado:1|-1)=>void){
+  const parar=React.useRef<()=>void>(()=>{});
+  React.useEffect(()=>()=>parar.current(),[]);
+  return (lado:1|-1)=>(ev:React.PointerEvent<HTMLButtonElement>)=>{
+    const b=ev.currentTarget,raiz=b.closest(".number-field");
+    if(ev.button||!raiz||raiz.hasAttribute("data-disabled")||raiz.hasAttribute("data-readonly")||b.hasAttribute("data-disabled"))return;
+    // o segurar do motor sai; o clique dele (a cada passo) fica
+    (ev as unknown as {preventBaseUIHandler?:()=>void}).preventBaseUIHandler?.();
+    parar.current();
+    const toque=ev.pointerType==="touch"||ev.pointerType==="pen";
+    const x0=ev.clientX,y0=ev.clientY,win=b.ownerDocument.defaultView??window;
+    let vivo=true,andou=false,deu=false,n=0,relogio=0;
+    const passo=()=>{
+      if(!vivo)return false;
+      if(b.hasAttribute("data-disabled")){forcar(lado);parar.current();return false}
+      b.click();deu=true;return true;
+    };
+    const proximo=(espera:number)=>{relogio=win.setTimeout(()=>{if(passo())proximo(Math.max(SEGURAR.maisRapido,SEGURAR.primeiro*SEGURAR.fator**n++))},espera)};
+    const soltou=()=>{if(toque&&!deu&&!andou&&vivo)b.click();parar.current()};
+    const moveu=(m:PointerEvent)=>{if(toque&&Math.hypot(m.clientX-x0,m.clientY-y0)>SEGURAR.rolagem){andou=true;parar.current()}};
+    const semMenu=(m:Event)=>m.preventDefault();
+    win.addEventListener("pointerup",soltou);win.addEventListener("pointercancel",soltou);
+    win.addEventListener("contextmenu",semMenu);b.addEventListener("pointermove",moveu);
+    parar.current=()=>{vivo=false;win.clearTimeout(relogio);win.removeEventListener("pointerup",soltou);win.removeEventListener("pointercancel",soltou);
+      win.removeEventListener("contextmenu",semMenu);b.removeEventListener("pointermove",moveu)};
+    if(toque){relogio=win.setTimeout(()=>{if(!andou&&passo())proximo(SEGURAR.espera)},SEGURAR.toque);return}
+    // o mouse não tira o foco do campo, como no motor
+    ev.preventDefault();
+    raiz.querySelector<HTMLInputElement>(".number-field-input")?.focus({preventScroll:true});
+    if(passo())proximo(SEGURAR.espera);
+  };
+}
+
+/** O ANEL QUE DESLIZA (o `OTPField`, o lote 147): quando o foco anda de uma casa para outra do mesmo código (digitando, com as
+ *  setas ou com o clique), um anel com o foco da casa nova sai da casa velha e DESLIZA até a nova, com a mola firme; a casa
+ *  nova esconde o próprio anel só durante o deslize. Parado, o foco é o de sempre, desenhado pela casa. */
+function useAnelQueDesliza(raiz:React.RefObject<HTMLDivElement|null>){
+  React.useEffect(()=>{
+    const el=raiz.current;if(!el)return;
+    let acabar:()=>void=()=>{};
+    const aoFocar=(e:FocusEvent)=>{
+      const nova=e.target as HTMLElement,velha=e.relatedTarget as HTMLElement|null;
+      acabar();
+      if(!nova.matches?.(".otp-slot")||!velha?.matches?.(".otp-slot")||!el.contains(velha)||!nova.matches(":focus-visible"))return;
+      const mola=podeAnimar(el)?molaDoToken(el,"firm"):null;if(!mola)return;
+      const cs=getComputedStyle(nova),re=el.getBoundingClientRect(),rv=velha.getBoundingClientRect(),rn=nova.getBoundingClientRect();
+      const anel=document.createElement("span");anel.className="otp-ring";anel.setAttribute("aria-hidden","true");
+      Object.assign(anel.style,{left:`${rv.left-re.left-el.clientLeft}px`,top:`${rv.top-re.top-el.clientTop}px`,inlineSize:`${rv.width}px`,blockSize:`${rv.height}px`,
+        borderRadius:cs.borderRadius,outline:`${cs.outlineWidth} solid ${cs.outlineColor}`,outlineOffset:cs.outlineOffset});
+      el.append(anel);nova.setAttribute("data-ring-gliding","");
+      const a=anel.animate([{transform:"none"},{transform:`translate(${rn.left-rv.left}px,${rn.top-rv.top}px)`}],mola);
+      acabar=()=>{a.cancel();anel.remove();nova.removeAttribute("data-ring-gliding");acabar=()=>{}};
+      a.finished.then(()=>acabar(),()=>{});
+    };
+    const aoSair=(e:FocusEvent)=>{if(!el.contains(e.relatedTarget as Node|null))acabar()};
+    el.addEventListener("focusin",aoFocar);el.addEventListener("focusout",aoSair);
+    return ()=>{el.removeEventListener("focusin",aoFocar);el.removeEventListener("focusout",aoSair);acabar()};
+  },[]);
 }
 
 /** A casa do `OTPField` que recebe uma letra: a letra SOBE do borrão (uma camada por cima da casa, com a mesma letra; o
@@ -684,13 +793,41 @@ export function SearchField({icon="magnifying-glass",className,size,width,onChan
   const limpar=()=>{const el=campo.current;if(!el)return;
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value")?.set?.call(el,"");
     el.dispatchEvent(new Event("input",{bubbles:true}));el.focus();};
+  // O lote 147: o "x" ENTRA crescendo de 0,5 com a mola firme e saindo de um borrão de `--space-05` (o mesmo do "x" do
+  // `Combobox`), quando passa a existir — o que já estava na tela ao carregar não entra; e SAI encolhendo, no tempo curto,
+  // escondido do leitor de tela e do clique enquanto sai. Com menos movimento, aparece e some na hora.
+  const comX=!!(clearable&&cheio&&!props.disabled&&!props.readOnly);
+  const [xSaindo,setXSaindo]=React.useState(false);
+  const xRef=React.useRef<HTMLSpanElement|null>(null);
+  // a saída é decidida NA RENDERIZAÇÃO (o estado derivado do React): o "x" que sai continua na tela no mesmo quadro
+  const [xAntes,setXAntes]=React.useState(comX);
+  if(xAntes!==comX){setXAntes(comX);setXSaindo(!comX)}
+  const tinhaX=React.useRef(comX);
+  React.useLayoutEffect(()=>{
+    const era=tinhaX.current;tinhaX.current=comX;
+    if(era===comX||!comX)return;
+    const b=xRef.current?.querySelector<HTMLElement>(".btn");
+    if(!podeAnimar(b)||!jaMexeu())return;
+    const firme=molaDoToken(b,"firm"),curto=tempoDaFolha(b,"fast","standard");if(!firme||!curto)return;
+    b.animate([{scale:".5"},{scale:"1"}],firme);
+    b.animate([{opacity:0,filter:"blur(var(--space-05))"},{opacity:1,filter:"blur(0)"}],curto);
+  },[comX]);
+  React.useLayoutEffect(()=>{
+    if(!xSaindo)return;
+    const b=xRef.current?.querySelector<HTMLElement>(".btn");
+    const curto=b&&podeAnimar(b)?tempoDaFolha(b,"fast","standard"):null;
+    if(!b||!curto){setXSaindo(false);return}
+    const a=b.animate([{scale:"1",opacity:1,filter:"blur(0)"},{scale:".5",opacity:0,filter:"blur(var(--space-05))"}],{...curto,fill:"forwards"});
+    let vivo=true;a.finished.then(()=>{if(vivo)setXSaindo(false)},()=>{});
+    return ()=>{vivo=false;a.cancel()};
+  },[xSaindo]);
   return <InputGroup className={cx("search-field",className)} width={width}><InputGroupAddon><Icon name={icon} size={valorBase(size)==="sm"?"sm":undefined}/></InputGroupAddon>
     <Input type="search" size={size} ref={ligarRef} {...props}
       onChange={e=>{setTemTexto(e.currentTarget.value!=="");onChange?.(e);esperar(e.currentTarget.value);}}
       onKeyDown={e=>{onKeyDown?.(e);if(e.defaultPrevented)return;
         if(e.key==="Escape"&&e.currentTarget.value!==""){e.preventDefault();limpar();}
         else if(e.key==="Enter"&&onSubmit&&!e.nativeEvent.isComposing){e.preventDefault();onSubmit(e.currentTarget.value);}}}/>
-    {clearable&&cheio&&!props.disabled&&!props.readOnly&&<InputGroupAddon side="end"><IconButton variant="ghost" size="sm" icon="x" label={s.searchClear} tabIndex={-1} onClick={limpar}/></InputGroupAddon>}
+    {(comX||xSaindo)&&<InputGroupAddon side="end" ref={xRef} {...(!comX?{"aria-hidden":true,inert:true}:{})}><IconButton variant="ghost" size="sm" icon="x" label={s.searchClear} tabIndex={-1} onClick={limpar}/></InputGroupAddon>}
   </InputGroup>}
 // labelHidden: coluna de seleção de tabela precisa do rótulo POR LINHA para o leitor de
 // tela ("Select Analyst"), mas mostrá-lo engorda a coluna. O rótulo continua no DOM, só
@@ -731,9 +868,17 @@ const s=useAureaStrings();
 // o lote 135: os algarismos rolam quando o número muda pelos botões, pelas setas, pela roda ou pelo arrasto
 const grupo=React.useRef<HTMLDivElement|null>(null);
 const rolo=useNumeroQueRolaNoCampo(grupo);
+// o lote 147: segurar o botão acelera, e o toque que passaria do limite faz o número forçar e voltar
+const forcar=useNumeroQueForca(grupo);
+const apertar=useSegurarQueAcelera(forcar);
+const noLimite=(lado:1|-1)=>!!grupo.current?.querySelector(lado>0?".number-field-increment":".number-field-decrement")?.hasAttribute("data-disabled");
 return <BaseNumberField.Root id={id} name={name} value={value} defaultValue={defaultValue} onValueChange={(v:number|null,d:{reason?:string})=>{rolo.aoMudar(d?.reason);onValueChange?.(v)}} min={min} max={max} step={step} format={format} locale={locale} disabled={disabled} readOnly={readOnly} required={required} className={cx("number-field",className)}>
 {/* o degrau vai no GRUPO (o lote 135): a altura é dele, e as variáveis do degrau não passam de pai para filho */}
-<BaseNumberField.Group ref={grupo} className={cx("number-field-group",peleDoEixo("number-field",size))} data-rolling={rolo.rolando||undefined}>
+<BaseNumberField.Group ref={grupo} className={cx("number-field-group",peleDoEixo("number-field",size))} data-rolling={rolo.rolando||undefined}
+  // o botão do limite: o motor o deixa `disabled` (o React não entrega o toque a ele), e o toque sobe até aqui — o número força
+  onPointerDown={e=>{const b=(e.target as Element).closest?.(".number-field-button");
+    if(e.button||!b||!b.hasAttribute("data-disabled")||disabled||readOnly)return;
+    forcar(b.classList.contains("number-field-increment")?1:-1)}}>
 {/* ── REPORTADA no merge de 28/08/2026 ─────────────────────────────────────────────────────
     A alça de arrasto vivia na outra linhagem e sumiu quando este arquivo entrou inteiro da
     `main`. A perda foi SILENCIOSA — a conferência comparou NOMES de componente, e
@@ -753,9 +898,11 @@ return <BaseNumberField.Root id={id} name={name} value={value} defaultValue={def
   <BaseNumberField.ScrubAreaCursor className="number-field-scrub-cursor"><Icon name="dots-six-vertical" aria-hidden={true}/></BaseNumberField.ScrubAreaCursor>
 </BaseNumberField.ScrubArea>}
 {/* 0.32.0: os botões DENTRO do grupo, como o da referência (ver o `.number-field-group`) */}
-<BaseNumberField.Decrement className="number-field-button number-field-decrement" aria-label={s.decrement}><Icon name="minus"/></BaseNumberField.Decrement>
-<BaseNumberField.Input className="input number-field-input" aria-label={label} aria-labelledby={rotuladoPor} aria-describedby={descritoPor} aria-invalid={invalido}/>
-<BaseNumberField.Increment className="number-field-button number-field-increment" aria-label={s.increment}><Icon name="plus"/></BaseNumberField.Increment>
+<BaseNumberField.Decrement className="number-field-button number-field-decrement" aria-label={s.decrement} onPointerDown={apertar(-1)}><Icon name="minus"/></BaseNumberField.Decrement>
+<BaseNumberField.Input className="input number-field-input" aria-label={label} aria-labelledby={rotuladoPor} aria-describedby={descritoPor} aria-invalid={invalido}
+  onKeyDown={e=>{const lado=e.key==="ArrowUp"||e.key==="PageUp"?1:e.key==="ArrowDown"||e.key==="PageDown"?-1:0;
+    if(lado&&!disabled&&!readOnly&&noLimite(lado))forcar(lado)}}/>
+<BaseNumberField.Increment className="number-field-button number-field-increment" aria-label={s.increment} onPointerDown={apertar(1)}><Icon name="plus"/></BaseNumberField.Increment>
 {rolo.camada}
 </BaseNumberField.Group></BaseNumberField.Root>}
 
@@ -1362,6 +1509,8 @@ const idCasa=React.useId();
 const raiz=React.useRef<HTMLDivElement|null>(null);
 const [atual,setAtual]=React.useState(value??defaultValue??"");
 useCasasComVida(raiz,value??atual,mask,invalido===true||invalido==="true");
+// o lote 147: o anel do foco desliza de uma casa para a outra
+useAnelQueDesliza(raiz);
 return <BaseOTPField.Root ref={raiz} id={id} length={length} value={value} defaultValue={defaultValue} onValueChange={(v:string)=>{setAtual(v);onValueChange?.(v)}} mask={mask} disabled={disabled} required={required} role="group" aria-label={label} className={cx("otp-field",className)}>
 {/* Duas coisas medidas no Base UI 1.6.0, e as duas custaram uma volta:
     1. O índice de cada campo é do MOTOR, pela ordem no DOM — `index` não é prop.
@@ -1860,13 +2009,27 @@ export function PasswordField({className,size,defaultVisible=false,visible,onVis
   const trocar=()=>{const novo=!visivel;if(visible===undefined)setInterno(novo);onVisibleChange?.(novo)};
   const auto=React.useId();
   const campoId=id??auto;
+  // O lote 147: a cada troca (depois de a pessoa tocar no olho, nunca ao carregar), o texto do campo aparece do borrão —
+  // de 0,35 e um borrão de `--space-05`, no tempo de quem abre. O fundo é do grupo: só a letra se mexe.
+  const campo=React.useRef<HTMLInputElement|null>(null);
+  const eraVisivel=React.useRef(visivel);
+  React.useLayoutEffect(()=>{
+    const era=eraVisivel.current;eraVisivel.current=visivel;
+    const el=campo.current;
+    if(era===visivel||!podeAnimar(el))return;
+    const tempo=tempoDaFolha(el,"base","emphasized");if(!tempo)return;
+    const a=el.animate([{opacity:.35,filter:"blur(var(--space-05))"},{opacity:1,filter:"blur(0)"}],tempo);
+    return ()=>a.cancel();
+  },[visivel]);
+  const {ref:refDeFora,...resto}=props as typeof props&{ref?:React.Ref<HTMLInputElement>};
+  const ligar=(el:HTMLInputElement|null)=>{campo.current=el;if(typeof refDeFora==="function")refDeFora(el);else if(refDeFora)(refDeFora as React.RefObject<HTMLInputElement|null>).current=el};
   return <InputGroup className={className}>
     {leading!=null&&<InputGroupAddon>{leading}</InputGroupAddon>}
     {/* O DEGRAU SAI COMO CLASSE, e não pela prop `size` do `Input`. Hoje os dois dariam no
         mesmo — o `size` do `Input` é o degrau do sistema desde 28/08/2026 —, mas emitir a
         classe aqui deixa o caminho explícito e sobrevive a `Input` mudar de ideia. É a mesma
         classe que o core pinta (`peleDoEixo`). */}
-    <Input id={campoId} type={visivel?"text":"password"} className={peleDoEixo("input",size)||undefined} autoComplete="current-password" disabled={disabled} {...props}/>
+    <Input id={campoId} type={visivel?"text":"password"} className={peleDoEixo("input",size)||undefined} autoComplete="current-password" disabled={disabled} {...resto} ref={ligar}/>
     <InputGroupAddon side="end" layout="inline" data-password-visible={visivel||undefined}>
       <IconButton variant="ghost" size={valorBase(size)==="lg"?"md":"sm"}
         // o lote 135: o MESMO olho, e o risco que se desenha por cima quando a senha fica à vista (era trocar o

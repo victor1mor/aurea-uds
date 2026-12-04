@@ -3901,6 +3901,13 @@ img,svg { display:block; }
 .otp-field:has(> .otp-slot-rise) { position:relative; }
 .otp-slot[data-rising] { color:transparent; caret-color:var(--foreground); }
 .otp-slot-rise { position:absolute; display:flex; align-items:center; justify-content:center; pointer-events:none; }
+/* 3b. O anel que desliza (o lote 147): ao andar de uma casa para outra, um anel com o foco da casa nova sai da velha e
+   desliza até ela (o JavaScript dá a posição, a cor, a espessura e o canto); a casa nova esconde o próprio anel só durante o
+   deslize. No alto contraste do Windows o anel não desliza: a casa mostra o dela, como sempre. */
+.otp-field:has(> .otp-ring) { position:relative; }
+.otp-ring { position:absolute; pointer-events:none; }
+.otp-slot[data-ring-gliding]:focus-visible { outline-color:transparent; }
+@media (forced-colors:active) { .otp-ring { display:none; } .otp-slot[data-ring-gliding]:focus-visible { outline-color:Highlight; } }
 /* 4. O risco do olho do `PasswordField`: desenha-se com a mola suave quando a senha fica à vista, e se apaga mais rápido
    (`fast`) quando ela volta a se esconder. A mesma regra move o risco e o recorte do olho por baixo dele. */
 .password-eye-slash { stroke-dasharray:1 1.1; stroke-dashoffset:1.05; transition:stroke-dashoffset var(--duration-fast) var(--ease-standard); }
@@ -6921,10 +6928,15 @@ button.tag-main { cursor:pointer; }
    de proibido. O clique não abre nada porque o campo de dentro leva o `disabled`. */
 .dropzone[data-disabled] { opacity:var(--opacity-disabled); cursor:not-allowed; }
 .file-list { display:flex; flex-direction:column; gap:var(--space-2); margin-top:var(--space-3); padding:0; list-style:none; }
-.file-item { display:flex; align-items:center; gap:var(--space-3); padding:calc(var(--space-2) - var(--border-width)) calc(var(--space-3) - var(--border-width)); background:var(--surface-2); border:var(--border-width) solid transparent; border-radius:var(--radius-md); }@supports (corner-shape: superellipse(2)){.file-item{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-md) * 1.5)}}
+/* O lote 147 (o Victor, 04/12/2026, na bancada: "isso deve ser em cápsula"): a linha do arquivo é uma cápsula, como o campo
+   e como a linha do `FileInput` do nativo (que já era). Era o canto `--radius-md`. */
+.file-item { display:flex; align-items:center; gap:var(--space-3); padding:calc(var(--space-2) - var(--border-width)) calc(var(--space-3) - var(--border-width)); background:var(--surface-2); border:var(--border-width) solid transparent; border-radius:var(--radius-control); }@supports (corner-shape: superellipse(2)){.file-item{corner-shape:round}}
 .file-progress { flex-basis:var(--space-20); flex-shrink:0; } /* largura fixa da barra de upload (auditoria 18/07, M14) */
 .file-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .file-size { flex:none; color:var(--muted-foreground); font-size:var(--text-xs); font-variant-numeric:tabular-nums; }
+/* O lote 147: o quanto já foi, ao lado da barra do envio, com a largura de "100%" guardada (o nome não pula quando o
+   número ganha um algarismo); os algarismos rolam pelo `NumeroQueRola`. */
+.file-percent { min-inline-size:4ch; text-align:end; }
 
 /* ═══ INVÁLIDO — um vocabulário só, para a FAMÍLIA inteira, e num lugar só. ═══════════════════
 

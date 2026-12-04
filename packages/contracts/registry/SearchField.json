@@ -100,7 +100,7 @@
       "name": "clearable",
       "type": "boolean",
       "default": "true",
-      "description": "The Aurea clear button, shown while there is text. false removes it; Escape still clears. The same name as the native SearchField."
+      "description": "The Aurea clear button, shown while there is text. false removes it; Escape still clears. The same name as the native SearchField. When it appears, it grows in from half its size with a spring and out of a slight blur (on native, it grows in); when the field empties, it shrinks out, faster."
     },
     {
       "name": "onSubmit",

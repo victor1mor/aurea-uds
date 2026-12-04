@@ -443,6 +443,11 @@ export function OTPField({ length, value, defaultValue, onValueChange, mask, dis
     const [focado, setFocado] = React.useState(false);
     const campoRef = React.useRef(null);
     const vida = useCasasComVida(valor, mask, invalido);
+    // O lote 147: o anel do foco DESLIZA de uma casa para a outra (a da vez anda quando se digita ou se apaga). Durante o
+    // deslize, a casa nova não pinta a própria borda: quem a desenha é o anel que chega.
+    const daVez = focado && valor.length < length ? valor.length : -1;
+    const lugares = React.useRef([]);
+    const anel = useAnelQueDesliza(daVez);
     const aoDigitar = (texto) => {
         const novo = proximoCodigo(valor, texto, length);
         // Letra rejeitada: o valor não muda, e o campo controlado volta sozinho ao que era.
@@ -452,31 +457,66 @@ export function OTPField({ length, value, defaultValue, onValueChange, mask, dis
             setProprio(novo);
         onValueChange?.(novo);
     };
-    return (_jsxs(Pressable, { onPress: () => campoRef.current?.focus(), disabled: inativo, accessible: false, testID: testID, style: [s.codigo, inativo && s.desabilitado, style], children: [_jsx(Animated.View, { style: vida.balanco, children: _jsx(View, { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: s.casas, children: Array.from({ length }, (_, i) => {
-                        const digito = valor[i];
-                        // A da vez é a primeira vazia, só com o campo em foco; cheio, nenhuma (a referência).
-                        const ativa = focado && i === valor.length;
-                        return (_jsx(View, { testID: testID ? `${testID}-casa-${i}` : undefined, style: [
-                                s.casa,
-                                fundoDeCampo(t, naSuperficie, maisContraste),
-                                ativa && s.casaAtiva,
-                                ativa && { borderColor: focoDoCampo(t, maisContraste) },
-                                invalido && s.casaInvalida,
-                                // Sobre a marca vale a tinta, inclusive no lugar do vermelho — a regra do `Input`.
-                                pele && { borderColor: "transparent", backgroundColor: pele.backgroundColor },
-                            ], children: digito != null
-                                ? (mask
-                                    ? _jsx(View, { style: [s.ponto, pele && { backgroundColor: pele.color }] })
-                                    : vida.subindo[i]
-                                        ? _jsx(DigitoQueSobe, { ordem: vida.subindo[i].ordem, aoFim: () => vida.terminou(i, vida.subindo[i].vez), children: _jsx(Text, { style: [s.digito, pele && { color: pele.color }], children: digito }) }, vida.subindo[i].vez)
-                                        : _jsx(Text, { style: [s.digito, pele && { color: pele.color }], children: digito }))
-                                : ativa ? _jsx(CursorDoCodigo, { cor: pele?.color }) : null }, i));
-                    }) }) }), _jsx(TextInput, { ref: campoRef, testID: testID ? `${testID}-campo` : undefined, value: valor, onChangeText: aoDigitar, onFocus: () => setFocado(true), onBlur: () => setFocado(false), editable: !inativo, inputMode: "numeric", textContentType: "oneTimeCode", autoComplete: Platform.OS === "android" ? "sms-otp" : "one-time-code", autoCorrect: false, autoCapitalize: "none", 
+    return (_jsxs(Pressable, { onPress: () => campoRef.current?.focus(), disabled: inativo, accessible: false, testID: testID, style: [s.codigo, inativo && s.desabilitado, style], children: [_jsx(Animated.View, { style: vida.balanco, children: _jsxs(View, { accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: s.casas, children: [Array.from({ length }, (_, i) => {
+                            const digito = valor[i];
+                            // A da vez é a primeira vazia, só com o campo em foco; cheio, nenhuma (a referência).
+                            const ativa = focado && i === valor.length;
+                            const anelChegando = anel.indo != null && anel.indo.para === i;
+                            return (_jsx(View, { testID: testID ? `${testID}-casa-${i}` : undefined, onLayout: (e) => { const l = e.nativeEvent.layout; lugares.current[i] = { x: l.x, y: l.y, w: l.width, h: l.height }; }, style: [
+                                    s.casa,
+                                    fundoDeCampo(t, naSuperficie, maisContraste),
+                                    ativa && s.casaAtiva,
+                                    ativa && { borderColor: anelChegando ? "transparent" : focoDoCampo(t, maisContraste) },
+                                    invalido && s.casaInvalida,
+                                    // Sobre a marca vale a tinta, inclusive no lugar do vermelho — a regra do `Input`.
+                                    pele && { borderColor: "transparent", backgroundColor: pele.backgroundColor },
+                                ], children: digito != null
+                                    ? (mask
+                                        ? _jsx(View, { style: [s.ponto, pele && { backgroundColor: pele.color }] })
+                                        : vida.subindo[i]
+                                            ? _jsx(DigitoQueSobe, { ordem: vida.subindo[i].ordem, aoFim: () => vida.terminou(i, vida.subindo[i].vez), children: _jsx(Text, { style: [s.digito, pele && { color: pele.color }], children: digito }) }, vida.subindo[i].vez)
+                                            : _jsx(Text, { style: [s.digito, pele && { color: pele.color }], children: digito }))
+                                    : ativa ? _jsx(CursorDoCodigo, { cor: pele?.color }) : null }, i));
+                        }), anel.indo && lugares.current[anel.indo.de] && lugares.current[anel.indo.para] && (() => {
+                            const de = lugares.current[anel.indo.de], para = lugares.current[anel.indo.para];
+                            return _jsx(Animated.View, { pointerEvents: "none", style: { position: "absolute", left: de.x, top: de.y, width: de.w, height: de.h,
+                                    borderWidth: t.size.focusWidth, borderColor: pele ? "transparent" : focoDoCampo(t, maisContraste), ...canto(t.size.radiusControl),
+                                    transform: [{ translateX: anel.x.interpolate({ inputRange: [0, 1], outputRange: [0, para.x - de.x] }) }] } });
+                        })()] }) }), _jsx(TextInput, { ref: campoRef, testID: testID ? `${testID}-campo` : undefined, value: valor, onChangeText: aoDigitar, onFocus: () => setFocado(true), onBlur: () => setFocado(false), editable: !inativo, inputMode: "numeric", textContentType: "oneTimeCode", autoComplete: Platform.OS === "android" ? "sms-otp" : "one-time-code", autoCorrect: false, autoCapitalize: "none", 
                 // Sem `maxLength`: um limite no campo cortaria o texto colado ANTES de a Aurea achar o
                 // código dentro dele ("Seu código é 123456").
                 // No iPhone, com opacidade zero o campo não aceita colar — então 0,02 e a letra
                 // transparente, e o cursor do sistema escondido (o desenhado é o da casa).
                 caretHidden: Platform.OS === "ios", accessibilityLabel: label ?? campo?.label, accessibilityHint: campo?.hint, accessibilityValue: { text: `${valor.length} ${strings.positionOf} ${length}` }, ...estadoAcessivel({ disabled: inativo }), "aria-invalid": invalido || undefined, style: [s.campoEscondido, Platform.select({ ios: { opacity: 0.02, color: "transparent" }, default: { opacity: 0 } })] })] }));
+}
+/** O ANEL QUE DESLIZA (o lote 147): quando a casa da vez muda com o campo em foco (de uma casa para outra, as duas
+ *  existindo), `indo` diz de onde para onde e `x` anda de 0 a 1 com a mola firme; no fim, `indo` volta a `null`. Com menos
+ *  movimento, nada. */
+function useAnelQueDesliza(daVez) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const x = React.useRef(new Animated.Value(0)).current;
+    const [indo, setIndo] = React.useState(null);
+    const antes = React.useRef(daVez);
+    React.useLayoutEffect(() => {
+        const era = antes.current;
+        antes.current = daVez;
+        if (era < 0 || daVez < 0 || era === daVez || reduzir !== false) {
+            setIndo(null);
+            return;
+        }
+        setIndo({ de: era, para: daVez });
+    }, [daVez]);
+    React.useEffect(() => {
+        if (!indo)
+            return;
+        x.setValue(0);
+        const a = Animated.spring(x, { toValue: 1, ...t.spring.springFirm, useNativeDriver: driverNativo() });
+        a.start(({ finished }) => { if (finished)
+            setIndo(null); });
+        return () => a.stop();
+    }, [indo]);
+    return { indo, x };
 }
 function CursorDoCodigo({ cor }) {
     const t = useAureaTokens();
