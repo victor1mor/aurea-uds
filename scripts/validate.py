@@ -898,6 +898,13 @@ NAO_HOOK_PUBLICO |= {"useLinhasQueDeslizam"}
 # fora do barril e do `exports`; o movimento é da peça, sem prop.
 NAO_HOOK_PUBLICO |= {"useListaQueRecebe", "useEstadoQueTroca", "useDecisaoQueSobe", "useDetalhesQueAbrem",
                      "useValorQueChega", "useDestaqueAcompanhaALargura", "useVistoQueSeDesenha"}
+# O lote 151 (os gráficos e as tabelas com vida, 04/12/2026): no `vida-graficos-client.tsx`, as partes que entram no lugar
+# do desenho do motor de gráficos (a linha da média que anda, a fita e o nó do fluxo, as partículas), a contagem do `KPI`
+# e os ganchos da árvore, da grade, da tabela, da linha do tempo e da janela que nasce do cartão. Mesma regra: base interna,
+# fora do barril e do `exports`; o que se publica é a prop da peça (`particles`, `countUp`, `highlightColumn`, `origin`).
+NAO_COMPONENTE |= {"LinhaQueAnda", "FitaQueCresce", "NoQueCresce", "ParticulasDoFluxo", "ContagemQueComeca"}
+NAO_HOOK_PUBLICO |= {"useEscolhidoQueViaja", "useSelecaoQueSalta", "useColunaEmDestaque", "useVistosQueEntram",
+                     "useTrilhaQueSeDesenha", "useJanelaQueNasce"}
 faltando = exported - fichas - NAO_COMPONENTE
 if faltando:
     errors.append(f"registry: {len(faltando)} componente(s) sem ficha: {', '.join(sorted(faltando))}")

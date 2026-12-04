@@ -51,13 +51,14 @@
 // Não é conselho — é o que impede a cor de ser o único separador numa paleta que não separa
 // sozinha, numa tela onde a marca é mais fina que na web.
 import * as React from "react";
-import {Pressable, View, type StyleProp, type ViewStyle} from "react-native";
+import {PanResponder, Pressable, View, type StyleProp, type ViewStyle} from "react-native";
 import Svg, {Circle, ClipPath, Defs, G, Line, Path, Rect, Text as SvgText} from "react-native-svg";
 import {canto, criarFolha, estadoAcessivel} from "./estilos.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
 import {useDadosQueAndam} from "./vida-dados.js";
+import {cascata, usePosicaoQueDesliza} from "./vida-graficos.js";
 
 export type AureaChartMark = "line" | "area" | "bar";
 
@@ -100,6 +101,11 @@ export interface ChartProps {
   onSelect?: (indice: number) => void;
   /** Ponto aceso sem ninguém tocar — para uma prévia, uma captura, uma tela sem dedo. */
   selectedIndex?: number;
+  /**
+   * O ponto no fim de cada linha (o lote 151): um ponto da cor da série no último valor, com o anel da superfície. Ao nascer,
+   * ele aparece quando a linha termina de se desenhar; quando os dados mudam, anda com ela. Só nas marcas `line` e `area`.
+   */
+  endDot?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -169,7 +175,7 @@ const padrao = (v: number) =>
 export function Chart({
   labels, series, label, mark = "line", height = ALTURA, yTicks = 4,
   formatValue = padrao, showLegend, showValues = true,
-  onSelect, selectedIndex, style, testID,
+  onSelect, selectedIndex, endDot, style, testID,
 }: ChartProps) {
   const t = useAureaTokens();
   const s = folha(t);
@@ -199,6 +205,28 @@ export function Chart({
   const dadosVivos = React.useMemo(() => series.map((serie) => serie.data), [series]);
   const vivo = useDadosQueAndam(dadosVivos, larguraMedida > 0);
   const idDoRecorte = React.useId().replace(/:/g, "");
+  // O CURSOR QUE DESLIZA (o lote 151): a linha e os pontos da seleção vão de um rótulo ao outro com a mola firme, passando
+  // pelo meio (a posição é um índice quebrado durante a viagem). Com menos movimento, pulam.
+  const valido = selecionado != null && selecionado >= 0 && selecionado < labels.length ? selecionado : null;
+  const cursor = usePosicaoQueDesliza(valido);
+  // ARRASTAR O DEDO move a seleção de rótulo em rótulo (o lote 151). Só quando o dedo anda mais de lado que para cima e
+  // para baixo — a rolagem da página continua sendo da página, e o toque curto continua sendo de cada faixa.
+  const faixaDoArrasto = React.useRef<{measureInWindow?: (cb: (x: number) => void) => void} | null>(null);
+  const arrasto = React.useRef({esquerda: 0, faixa: 0, n: 0, ultimo: -1, tocar: (_: number) => {}});
+  const responder = React.useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponderCapture: (_e, g) => Math.abs(g.dx) > 4 && Math.abs(g.dx) > Math.abs(g.dy),
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderGrant: () => {
+      arrasto.current.ultimo = -1;
+      faixaDoArrasto.current?.measureInWindow?.((x) => { arrasto.current.esquerda = x; });
+    },
+    onPanResponderMove: (_e, g) => {
+      const a = arrasto.current;
+      if (a.faixa <= 0 || a.n === 0) return;
+      const i = Math.min(a.n - 1, Math.max(0, Math.floor((g.moveX - a.esquerda) / a.faixa)));
+      if (i !== a.ultimo) { a.ultimo = i; a.tocar(i); }
+    },
+  }), []);
 
   if (labels.length === 0 || series.length === 0) {
     return (
@@ -215,7 +243,14 @@ export function Chart({
   // linha com a barra quando os dois aparecem no mesmo gráfico.
   const faixa = labels.length > 0 ? areaL / labels.length : 0;
   const x = (i: number) => CALHA.esquerda + faixa * i + faixa / 2;
-  const y = (v: number) => CALHA.topo + areaA - ((v - min) / (max - min)) * areaA;
+  // A ESCALA ANDA (o lote 151): quando os dados mudam, o mínimo e o máximo do eixo vão dos de antes até os novos com a
+  // mesma mola dos pontos — a grade e os números do eixo deslizam junto, em vez de pularem para o lugar novo.
+  const escalaDe = vivo.de ? regua(vivo.de.flatMap((d) => d.filter((v): v is number => v != null)), yTicks) : null;
+  const eMin = escalaDe ? escalaDe.min + (min - escalaDe.min) * vivo.f : min;
+  const eMax = escalaDe ? escalaDe.max + (max - escalaDe.max) * vivo.f : max;
+  const y = (v: number) => CALHA.topo + areaA - ((v - eMin) / (eMax - eMin)) * areaA;
+  // durante a viagem, a marca da grade que ainda está fora do desenho não aparece
+  const naArea = (v: number) => { const yy = y(v); return yy >= CALHA.topo - 1 && yy <= CALHA.topo + areaA + 1; };
 
   const caminho = (n: number, fechar: boolean): string => {
     // ao nascer, a linha tem a altura de verdade e quem a revela é o recorte; depois, cada ponto anda até o valor novo
@@ -245,6 +280,7 @@ export function Chart({
   };
 
   const tocar = (i: number) => { setTocado(i); onSelect?.(i); };
+  arrasto.current = {...arrasto.current, faixa, n: labels.length, tocar};
 
   return (
     // 🔴 A MOLDURA ERA `accessible`, E ISSO APAGAVA O GRÁFICO INTEIRO PARA QUEM NÃO ENXERGA —
@@ -288,7 +324,7 @@ export function Chart({
             {/* A grade e a régua, na cor de borda — recessivas de propósito: elas orientam, não
                 competem com o dado. */}
             <G>
-              {passos.map((v, i) => (
+              {passos.map((v, i) => !naArea(v) ? null : (
                 <Line
                   key={`g${i}`}
                   x1={CALHA.esquerda} y1={y(v)} x2={largura - CALHA.direita} y2={y(v)}
@@ -300,7 +336,7 @@ export function Chart({
                 o gráfico seria uma forma sem unidade — bonito e ilegível. O texto usa o token de
                 menor grau (`textXs`) e a cor esmaecida: eixo orienta, não compete. */}
             <G>
-              {passos.map((v, i) => (
+              {passos.map((v, i) => !naArea(v) ? null : (
                 <SvgText
                   key={`ty${i}`}
                   x={CALHA.esquerda - 6} y={y(v) + 4}
@@ -333,7 +369,10 @@ export function Chart({
                 const larguraBarra = Math.max(1, (faixa * 0.7) / barras - 2);
                 return (
                   <G key={n}>
-                    {serie.data.map((_, i) => { const v = vivo.valor(n, i); return v == null ? null : (
+                    {serie.data.map((dado, i) => {
+                      // AS BARRAS EM CASCATA (o lote 151): ao nascer, cada uma começa um pouco depois da anterior
+                      const v = vivo.nascendo ? (dado == null ? null : dado * cascata(vivo.f, i, labels.length, t.spring.springSmooth)) : vivo.valor(n, i);
+                      return v == null ? null : (
                       <Rect
                         key={i}
                         x={x(i) - (faixa * 0.7) / 2 + ordem * (larguraBarra + 2)}
@@ -357,23 +396,34 @@ export function Chart({
                     d={caminho(n, false)}
                     stroke={cor} strokeWidth={2} fill="none"
                     strokeLinecap="round" strokeLinejoin="round" />
+                  {endDot ? (() => {
+                    // O PONTO FINAL (o lote 151): no último valor; ao nascer, aparece quando a linha chega nele
+                    const u = serie.data.length - 1 - [...serie.data].reverse().findIndex((d) => d != null);
+                    const vu = u >= 0 && u < serie.data.length ? (vivo.nascendo ? serie.data[u] : vivo.valor(n, u)) : null;
+                    const r = vivo.nascendo ? 4 * Math.min(1, Math.max(0, (vivo.f - 0.85) / 0.15)) : 4;
+                    return vu == null || r <= 0 ? null
+                      : <Circle cx={x(u)} cy={y(vu)} r={r} fill={cor} stroke={t.color.card} strokeWidth={2} />;
+                  })() : null}
                 </G>
               );
             })}
 
             {/* O ponto selecionado: um anel da cor da SUPERFÍCIE em volta da marca, que é o que o
                 separa da linha por baixo dele. */}
-            {selecionado != null && selecionado >= 0 && selecionado < labels.length ? (
+            {cursor != null && valido != null ? (
               <G>
                 <Line
-                  x1={x(selecionado)} y1={CALHA.topo}
-                  x2={x(selecionado)} y2={CALHA.topo + areaA}
+                  x1={x(cursor)} y1={CALHA.topo}
+                  x2={x(cursor)} y2={CALHA.topo + areaA}
                   stroke={t.color.borderStrong} strokeWidth={t.size.borderWidth} />
                 {series.map((serie, n) => {
-                  const v = serie.data[selecionado];
+                  // entre dois rótulos, o ponto passa pela reta que liga os dois valores
+                  const a = Math.floor(cursor), b = Math.min(labels.length - 1, Math.ceil(cursor));
+                  const va = serie.data[a], vb = serie.data[b];
+                  const v = va == null || vb == null ? (cursor === valido ? serie.data[valido] : null) : va + (vb - va) * (cursor - a);
                   return v == null ? null : (
                     <Circle
-                      key={n} cx={x(selecionado)} cy={y(v)} r={4}
+                      key={n} cx={x(cursor)} cy={y(v)} r={4}
                       fill={cores[n]} stroke={t.color.card} strokeWidth={2} />
                   );
                 })}
@@ -387,7 +437,8 @@ export function Chart({
             do SVG receberia o toque, mas não vira um nó acessível com nome. Aqui cada faixa é um
             `Pressable` com o nome do rótulo e os valores dele — que é o que o leitor de tela lê. */}
         {largura > 0 ? (
-          <View style={{position: "absolute", left: CALHA.esquerda, top: CALHA.topo,
+          <View ref={(no) => { faixaDoArrasto.current = no as unknown as typeof faixaDoArrasto.current; }} {...responder.panHandlers}
+                style={{position: "absolute", left: CALHA.esquerda, top: CALHA.topo,
                         width: areaL, height: areaA, flexDirection: "row"}}>
             {labels.map((rotulo, i) => (
               <Pressable

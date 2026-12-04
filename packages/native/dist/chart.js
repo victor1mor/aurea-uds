@@ -52,12 +52,13 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // Não é conselho — é o que impede a cor de ser o único separador numa paleta que não separa
 // sozinha, numa tela onde a marca é mais fina que na web.
 import * as React from "react";
-import { Pressable, View } from "react-native";
+import { PanResponder, Pressable, View } from "react-native";
 import Svg, { Circle, ClipPath, Defs, G, Line, Path, Rect, Text as SvgText } from "react-native-svg";
 import { canto, criarFolha, estadoAcessivel } from "./estilos.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
 import { useDadosQueAndam } from "./vida-dados.js";
+import { cascata, usePosicaoQueDesliza } from "./vida-graficos.js";
 /** A altura padrão, igual ao `--chart-h,220px` do `aurea.css:1329`. */
 const ALTURA = 220;
 /** Respiro do desenho: espaço para os números do eixo Y à esquerda e os rótulos embaixo. */
@@ -119,7 +120,7 @@ function regua(valores, marcas) {
 }
 /** Formata um número sem depender de locale — o app manda o dele por `formatValue`. */
 const padrao = (v) => Number.isInteger(v) ? String(v) : String(Math.round(v * 100) / 100);
-export function Chart({ labels, series, label, mark = "line", height = ALTURA, yTicks = 4, formatValue = padrao, showLegend, showValues = true, onSelect, selectedIndex, style, testID, }) {
+export function Chart({ labels, series, label, mark = "line", height = ALTURA, yTicks = 4, formatValue = padrao, showLegend, showValues = true, onSelect, selectedIndex, endDot, style, testID, }) {
     const t = useAureaTokens();
     const s = folha(t);
     const strings = useAureaStrings();
@@ -138,6 +139,32 @@ export function Chart({ labels, series, label, mark = "line", height = ALTURA, y
     const dadosVivos = React.useMemo(() => series.map((serie) => serie.data), [series]);
     const vivo = useDadosQueAndam(dadosVivos, larguraMedida > 0);
     const idDoRecorte = React.useId().replace(/:/g, "");
+    // O CURSOR QUE DESLIZA (o lote 151): a linha e os pontos da seleção vão de um rótulo ao outro com a mola firme, passando
+    // pelo meio (a posição é um índice quebrado durante a viagem). Com menos movimento, pulam.
+    const valido = selecionado != null && selecionado >= 0 && selecionado < labels.length ? selecionado : null;
+    const cursor = usePosicaoQueDesliza(valido);
+    // ARRASTAR O DEDO move a seleção de rótulo em rótulo (o lote 151). Só quando o dedo anda mais de lado que para cima e
+    // para baixo — a rolagem da página continua sendo da página, e o toque curto continua sendo de cada faixa.
+    const faixaDoArrasto = React.useRef(null);
+    const arrasto = React.useRef({ esquerda: 0, faixa: 0, n: 0, ultimo: -1, tocar: (_) => { } });
+    const responder = React.useMemo(() => PanResponder.create({
+        onMoveShouldSetPanResponderCapture: (_e, g) => Math.abs(g.dx) > 4 && Math.abs(g.dx) > Math.abs(g.dy),
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderGrant: () => {
+            arrasto.current.ultimo = -1;
+            faixaDoArrasto.current?.measureInWindow?.((x) => { arrasto.current.esquerda = x; });
+        },
+        onPanResponderMove: (_e, g) => {
+            const a = arrasto.current;
+            if (a.faixa <= 0 || a.n === 0)
+                return;
+            const i = Math.min(a.n - 1, Math.max(0, Math.floor((g.moveX - a.esquerda) / a.faixa)));
+            if (i !== a.ultimo) {
+                a.ultimo = i;
+                a.tocar(i);
+            }
+        },
+    }), []);
     if (labels.length === 0 || series.length === 0) {
         return (_jsx(View, { style: [s.vazio, style], testID: testID, children: _jsx(Text, { size: "sm", tone: "muted", children: strings.dataEmpty }) }));
     }
@@ -148,7 +175,14 @@ export function Chart({ labels, series, label, mark = "line", height = ALTURA, y
     // linha com a barra quando os dois aparecem no mesmo gráfico.
     const faixa = labels.length > 0 ? areaL / labels.length : 0;
     const x = (i) => CALHA.esquerda + faixa * i + faixa / 2;
-    const y = (v) => CALHA.topo + areaA - ((v - min) / (max - min)) * areaA;
+    // A ESCALA ANDA (o lote 151): quando os dados mudam, o mínimo e o máximo do eixo vão dos de antes até os novos com a
+    // mesma mola dos pontos — a grade e os números do eixo deslizam junto, em vez de pularem para o lugar novo.
+    const escalaDe = vivo.de ? regua(vivo.de.flatMap((d) => d.filter((v) => v != null)), yTicks) : null;
+    const eMin = escalaDe ? escalaDe.min + (min - escalaDe.min) * vivo.f : min;
+    const eMax = escalaDe ? escalaDe.max + (max - escalaDe.max) * vivo.f : max;
+    const y = (v) => CALHA.topo + areaA - ((v - eMin) / (eMax - eMin)) * areaA;
+    // durante a viagem, a marca da grade que ainda está fora do desenho não aparece
+    const naArea = (v) => { const yy = y(v); return yy >= CALHA.topo - 1 && yy <= CALHA.topo + areaA + 1; };
     const caminho = (n, fechar) => {
         // ao nascer, a linha tem a altura de verdade e quem a revela é o recorte; depois, cada ponto anda até o valor novo
         const dados = vivo.nascendo ? series[n].data : series[n].data.map((_, i) => vivo.valor(n, i));
@@ -178,7 +212,8 @@ export function Chart({ labels, series, label, mark = "line", height = ALTURA, y
         return d.trim();
     };
     const tocar = (i) => { setTocado(i); onSelect?.(i); };
-    return (_jsxs(View, { style: [s.caixa, style], testID: testID, children: [_jsxs(View, { onLayout: (e) => setLargura(e.nativeEvent.layout.width), style: { height }, children: [largura > 0 ? (_jsx(View, { accessible: true, accessibilityRole: "image", accessibilityLabel: nome, children: _jsxs(Svg, { width: largura, height: height, testID: testID ? `${testID}-svg` : undefined, children: [vivo.nascendo ? (_jsx(Defs, { children: _jsx(ClipPath, { id: idDoRecorte, children: _jsx(Rect, { x: 0, y: 0, width: CALHA.esquerda + areaL * vivo.f + CALHA.direita, height: height }) }) })) : null, _jsx(G, { children: passos.map((v, i) => (_jsx(Line, { x1: CALHA.esquerda, y1: y(v), x2: largura - CALHA.direita, y2: y(v), stroke: t.color.border, strokeWidth: t.size.borderWidth }, `g${i}`))) }), _jsxs(G, { children: [passos.map((v, i) => (_jsx(SvgText, { x: CALHA.esquerda - 6, y: y(v) + 4, textAnchor: "end", fontSize: t.size.textSm, fontFamily: t.font.ui[400], fill: t.color.mutedForeground, children: formatValue(v) }, `ty${i}`))), labels.map((rotulo, i) => (_jsx(SvgText, { x: x(i), y: height - 6, textAnchor: "middle", fontSize: t.size.textSm, fontFamily: t.font.ui[400], fill: t.color.mutedForeground, children: rotulo }, `tx${i}`)))] }), series.map((serie, n) => {
+    arrasto.current = { ...arrasto.current, faixa, n: labels.length, tocar };
+    return (_jsxs(View, { style: [s.caixa, style], testID: testID, children: [_jsxs(View, { onLayout: (e) => setLargura(e.nativeEvent.layout.width), style: { height }, children: [largura > 0 ? (_jsx(View, { accessible: true, accessibilityRole: "image", accessibilityLabel: nome, children: _jsxs(Svg, { width: largura, height: height, testID: testID ? `${testID}-svg` : undefined, children: [vivo.nascendo ? (_jsx(Defs, { children: _jsx(ClipPath, { id: idDoRecorte, children: _jsx(Rect, { x: 0, y: 0, width: CALHA.esquerda + areaL * vivo.f + CALHA.direita, height: height }) }) })) : null, _jsx(G, { children: passos.map((v, i) => !naArea(v) ? null : (_jsx(Line, { x1: CALHA.esquerda, y1: y(v), x2: largura - CALHA.direita, y2: y(v), stroke: t.color.border, strokeWidth: t.size.borderWidth }, `g${i}`))) }), _jsxs(G, { children: [passos.map((v, i) => !naArea(v) ? null : (_jsx(SvgText, { x: CALHA.esquerda - 6, y: y(v) + 4, textAnchor: "end", fontSize: t.size.textSm, fontFamily: t.font.ui[400], fill: t.color.mutedForeground, children: formatValue(v) }, `ty${i}`))), labels.map((rotulo, i) => (_jsx(SvgText, { x: x(i), y: height - 6, textAnchor: "middle", fontSize: t.size.textSm, fontFamily: t.font.ui[400], fill: t.color.mutedForeground, children: rotulo }, `tx${i}`)))] }), series.map((serie, n) => {
                                     const marca = serie.mark ?? mark;
                                     const cor = cores[n];
                                     if (marca === "bar") {
@@ -187,19 +222,30 @@ export function Chart({ labels, series, label, mark = "line", height = ALTURA, y
                                         const barras = series.filter((z) => (z.mark ?? mark) === "bar").length;
                                         const ordem = series.filter((z) => (z.mark ?? mark) === "bar").indexOf(serie);
                                         const larguraBarra = Math.max(1, (faixa * 0.7) / barras - 2);
-                                        return (_jsx(G, { children: serie.data.map((_, i) => {
-                                                const v = vivo.valor(n, i);
+                                        return (_jsx(G, { children: serie.data.map((dado, i) => {
+                                                // AS BARRAS EM CASCATA (o lote 151): ao nascer, cada uma começa um pouco depois da anterior
+                                                const v = vivo.nascendo ? (dado == null ? null : dado * cascata(vivo.f, i, labels.length, t.spring.springSmooth)) : vivo.valor(n, i);
                                                 return v == null ? null : (_jsx(Rect, { x: x(i) - (faixa * 0.7) / 2 + ordem * (larguraBarra + 2), y: Math.min(y(v), y(0)), width: larguraBarra, height: Math.max(1, Math.abs(y(v) - y(0))), 
                                                     // 4dp arredondado na ponta do dado, ancorado na base — a base fica reta.
                                                     rx: 4, fill: cor }, i));
                                             }) }, n));
                                     }
                                     // ao nascer, a linha se desenha: o recorte abre da esquerda para a direita
-                                    return (_jsxs(G, { clipPath: vivo.nascendo ? `url(#${idDoRecorte})` : undefined, children: [marca === "area" ? (_jsx(Path, { d: caminho(n, true), fill: cor, fillOpacity: 0.15 })) : null, _jsx(Path, { d: caminho(n, false), stroke: cor, strokeWidth: 2, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" })] }, n));
-                                }), selecionado != null && selecionado >= 0 && selecionado < labels.length ? (_jsxs(G, { children: [_jsx(Line, { x1: x(selecionado), y1: CALHA.topo, x2: x(selecionado), y2: CALHA.topo + areaA, stroke: t.color.borderStrong, strokeWidth: t.size.borderWidth }), series.map((serie, n) => {
-                                            const v = serie.data[selecionado];
-                                            return v == null ? null : (_jsx(Circle, { cx: x(selecionado), cy: y(v), r: 4, fill: cores[n], stroke: t.color.card, strokeWidth: 2 }, n));
-                                        })] })) : null] }) })) : null, largura > 0 ? (_jsx(View, { style: { position: "absolute", left: CALHA.esquerda, top: CALHA.topo,
+                                    return (_jsxs(G, { clipPath: vivo.nascendo ? `url(#${idDoRecorte})` : undefined, children: [marca === "area" ? (_jsx(Path, { d: caminho(n, true), fill: cor, fillOpacity: 0.15 })) : null, _jsx(Path, { d: caminho(n, false), stroke: cor, strokeWidth: 2, fill: "none", strokeLinecap: "round", strokeLinejoin: "round" }), endDot ? (() => {
+                                                // O PONTO FINAL (o lote 151): no último valor; ao nascer, aparece quando a linha chega nele
+                                                const u = serie.data.length - 1 - [...serie.data].reverse().findIndex((d) => d != null);
+                                                const vu = u >= 0 && u < serie.data.length ? (vivo.nascendo ? serie.data[u] : vivo.valor(n, u)) : null;
+                                                const r = vivo.nascendo ? 4 * Math.min(1, Math.max(0, (vivo.f - 0.85) / 0.15)) : 4;
+                                                return vu == null || r <= 0 ? null
+                                                    : _jsx(Circle, { cx: x(u), cy: y(vu), r: r, fill: cor, stroke: t.color.card, strokeWidth: 2 });
+                                            })() : null] }, n));
+                                }), cursor != null && valido != null ? (_jsxs(G, { children: [_jsx(Line, { x1: x(cursor), y1: CALHA.topo, x2: x(cursor), y2: CALHA.topo + areaA, stroke: t.color.borderStrong, strokeWidth: t.size.borderWidth }), series.map((serie, n) => {
+                                            // entre dois rótulos, o ponto passa pela reta que liga os dois valores
+                                            const a = Math.floor(cursor), b = Math.min(labels.length - 1, Math.ceil(cursor));
+                                            const va = serie.data[a], vb = serie.data[b];
+                                            const v = va == null || vb == null ? (cursor === valido ? serie.data[valido] : null) : va + (vb - va) * (cursor - a);
+                                            return v == null ? null : (_jsx(Circle, { cx: x(cursor), cy: y(v), r: 4, fill: cores[n], stroke: t.color.card, strokeWidth: 2 }, n));
+                                        })] })) : null] }) })) : null, largura > 0 ? (_jsx(View, { ref: (no) => { faixaDoArrasto.current = no; }, ...responder.panHandlers, style: { position: "absolute", left: CALHA.esquerda, top: CALHA.topo,
                             width: areaL, height: areaA, flexDirection: "row" }, children: labels.map((rotulo, i) => (_jsx(Pressable, { onPress: () => tocar(i), accessibilityRole: "button", ...estadoAcessivel({ selected: selecionado === i }, "button"), accessibilityLabel: [
                                 rotulo,
                                 ...series.map((serie) => {

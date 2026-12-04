@@ -21,6 +21,7 @@ const TENDENCIA = {up: "+12% vs last month", down: "−8% vs last month", flat: 
 export default {
   install: 'import {KPI} from "@aurea-uds/native";',
   api: {
+    countUp: "Counts up from zero when it mounts: the digits start at zero and roll up to the value. The screen reader always hears the value; with reduced motion, the value shows at once.",
     direction: "Where the number went. Draws the arrow (trend-up, trend-down, minus — your icon registry needs the three), colours the trend and puts the word in the name the screen reader hears.",
   },
   examples: [
@@ -66,6 +67,12 @@ export default {
       description: "directionLabel is the word the screen reader hears before the trend; English by default.",
       code: `<KPI label="Receita" value="R$ 48,2 mil" trend="+12% sobre o mês passado" direction="up" directionLabel="Subiu" />`,
       render: () => h("div", {style: largura}, h(KPI, {label: "Receita", value: "R$ 48,2 mil", trend: "+12% sobre o mês passado", direction: "up", directionLabel: "Subiu"})),
+    },
+    {
+      title: "Count up",
+      description: "countUp starts the digits at zero and rolls them up to the value when the KPI mounts.",
+      code: `<KPI countUp label="Customers" value="12,480" />`,
+      render: () => h("div", {style: largura}, h(KPI, {countUp: true, label: "Customers", value: "12,480"})),
     },
     {
       title: "Numbers that roll",

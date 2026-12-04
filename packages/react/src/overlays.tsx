@@ -19,6 +19,7 @@ import {useResponsiveValue} from "./responsivo-runtime.js";
 import {Icon, type IconName} from "./system.js";
 import {Button, CloseButton} from "./actions.js";
 import {useDestaqueQueDesliza, useSobeQuandoMuda} from "./vida-client.js";
+import {useJanelaQueNasce} from "./vida-graficos-client.js";
 
 // B-03 e C-07 (24/09/2026). `size` é a largura, e os números são decisão do Victor: as quatro da
 // referência (320, 384, 448, 512 — `xs` a `lg`), mais `xl` (1024, o token `--breakpoint-lg`) para o
@@ -47,18 +48,23 @@ function IconeDaJanela({icon,tone}:{icon:IconName;tone:DialogIconTone}){
 // `scroll` (o lote 130, 01/12/2026 — o mesmo nome do nativo, no `Dialog` e no `Drawer`): o corpo rola (`true`, o padrão, como
 // sempre). `false` é para o conteúdo que já rola por conta própria (uma lista longa, uma conversa): o corpo não rola e dá a
 // altura que sobra ao conteúdo, que rola dentro dela — sem duas barras de rolagem, uma dentro da outra.
-export function Dialog({open,title,children,footer,onClose,size="md",dismissible=true,icon,iconTone="neutral",placement="auto",scroll=true}:{open:boolean;title:ReactNode;children:ReactNode;footer?:ReactNode;onClose:()=>void;size?:DialogSize;dismissible?:boolean;icon?:IconName;iconTone?:DialogIconTone;placement?:DialogPlacement;
+export function Dialog({open,title,children,footer,onClose,size="md",dismissible=true,icon,iconTone="neutral",placement="auto",scroll=true,origin}:{open:boolean;title:ReactNode;children:ReactNode;footer?:ReactNode;onClose:()=>void;size?:DialogSize;dismissible?:boolean;icon?:IconName;iconTone?:DialogIconTone;placement?:DialogPlacement;
   /** O corpo rola. Desligue quando o conteúdo já rola por conta própria. O mesmo nome do nativo. */
-  scroll?:boolean}){
+  scroll?:boolean;
+  /** De onde a janela nasce (o lote 151, a olhada rápida): o `ref` de um elemento — um `Card`. Ao abrir, a janela sai da
+   *  caixa dele e cresce até o lugar dela; ao fechar, volta para dentro dele. Com menos movimento, abre como sempre. */
+  origin?:React.RefObject<HTMLElement|null>}){
   const portal=usePortalContainer();
   // O título novo sobe do borrão (o lote 137, o 1.0-G) — só quando é texto e muda com a janela aberta.
   const titulo=useRef<HTMLHeadingElement>(null);useSobeQuandoMuda(titulo,title);
+  // A JANELA QUE NASCE DO CARTÃO (o lote 151): com `origin`, ela sai da caixa dele e volta para ela
+  const nasce=useJanelaQueNasce(origin,open);
   // O X vem PRIMEIRO na ordem do documento, como o gatilho de fechar da referência: o motor foca o
   // primeiro focável ao abrir, e era o X também quando ele morava no fim do cabeçalho (o título não é
   // focável) — a ordem do Tab não muda.
   return <BaseDialog.Root open={open} disablePointerDismissal={!dismissible} onOpenChange={o=>{if(!o&&dismissible)onClose()}}>
     <BaseDialog.Portal container={portal}><BaseDialog.Backdrop className="dialog-backdrop"/>
-      <BaseDialog.Popup className={cx("dialog",size!=="md"&&`dialog-${size}`)} data-placement={placement}>
+      <BaseDialog.Popup ref={origin?nasce:undefined} className={cx("dialog",size!=="md"&&`dialog-${size}`)} data-placement={placement}>
         <BaseDialog.Close render={<CloseButton className="dialog-close" disabled={!dismissible}/>}/>
         <header className="dialog-header">{icon&&<IconeDaJanela icon={icon} tone={iconTone}/>}<BaseDialog.Title ref={titulo} render={<h2/>} className="dialog-heading">{title}</BaseDialog.Title></header>
         <div className={cx("dialog-body",!scroll&&"dialog-body-static")}>{children}</div>{footer&&<footer className="dialog-footer">{footer}</footer>}

@@ -39,10 +39,15 @@ export interface ChartProps {
     onSelect?: (indice: number) => void;
     /** Ponto aceso sem ninguém tocar — para uma prévia, uma captura, uma tela sem dedo. */
     selectedIndex?: number;
+    /**
+     * O ponto no fim de cada linha (o lote 151): um ponto da cor da série no último valor, com o anel da superfície. Ao nascer,
+     * ele aparece quando a linha termina de se desenhar; quando os dados mudam, anda com ela. Só nas marcas `line` e `area`.
+     */
+    endDot?: boolean;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
-export declare function Chart({ labels, series, label, mark, height, yTicks, formatValue, showLegend, showValues, onSelect, selectedIndex, style, testID, }: ChartProps): React.JSX.Element;
+export declare function Chart({ labels, series, label, mark, height, yTicks, formatValue, showLegend, showValues, onSelect, selectedIndex, endDot, style, testID, }: ChartProps): React.JSX.Element;
 export interface ChartLegendProps {
     series: readonly AureaSeries[];
     /** As cores já resolvidas. O `Chart` passa as dele; quem montar a legenda à parte passa as suas. */

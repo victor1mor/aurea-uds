@@ -19,7 +19,9 @@ type Dados = readonly (readonly (number | null)[])[];
  *   • quando os dados mudam, cada ponto anda do valor que estava desenhado até o novo.
  * Com menos movimento, `f` é 1 e `valor` é o dado, sempre. É o par do motor da web, que faz o mesmo com o tempo da Aurea.
  */
-export function useDadosQueAndam(dados: Dados, pronto: boolean): {f: number; nascendo: boolean; valor: (n: number, i: number) => number | null} {
+export function useDadosQueAndam(dados: Dados, pronto: boolean): {f: number; nascendo: boolean; valor: (n: number, i: number) => number | null;
+  /** Os dados de onde a troca partiu (o lote 151: a escala anda deles até a nova); fora de uma troca, e ao nascer, `null`. */
+  de: Dados | null} {
   const t = useAureaTokens();
   const reduzir = useReduceMotion();
   const chave = JSON.stringify(dados);
@@ -44,7 +46,7 @@ export function useDadosQueAndam(dados: Dados, pronto: boolean): {f: number; nas
   }, [chave, anima]);
   // o primeiro desenho depois da troca ainda mostra o de antes (o efeito começa a troca antes de a tela pintar)
   const valor = (n: number, i: number) => (troca ? naTela(troca, n, i) : dados[n]?.[i] ?? null);
-  return {f: troca?.f ?? 1, nascendo: !!troca?.nascendo, valor};
+  return {f: troca?.f ?? 1, nascendo: !!troca?.nascendo, valor, de: troca?.de ?? null};
 }
 /** O número desenhado no meio de uma troca: ao nascer, o dado vezes `f`; depois, o caminho entre o de antes e o alvo. */
 function naTela(troca: {de: Dados | null; alvo: Dados; f: number; nascendo: boolean}, n: number, i: number): number | null {

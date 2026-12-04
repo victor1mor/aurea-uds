@@ -18,6 +18,7 @@ import {Badge, Spinner} from "./feedback.js";
 import {SearchField} from "./inputs.js";
 import {useAlturaComMola, entrarDeLado, entrarDoBorrao, molaDoToken, tempoDaFolha, podeAnimar} from "./vida-client.js";
 import {refDaPasta} from "./vida-dados-client.js";
+import {useEscolhidoQueViaja} from "./vida-graficos-client.js";
 // `overlays` PASSOU A VIR ANTES de `navigation` no DAG (18/08/2026, MAP.md §DAG). Ele só
 // importa `internal`, `system` e `actions` — todos anteriores —, então não há ciclo: o que
 // mudou foi a ORDEM documentada, que colocava overlays no "resto" sem motivo medido.
@@ -426,6 +427,8 @@ export function TreeView({items,defaultExpandedIds,onSelect,onExpand,selectedId,
   const [active,setActive]=React.useState<string|undefined>(()=>items[0]?.id);
   const rootRef=React.useRef<HTMLUListElement>(null);
   const rtl=useDirection()==="rtl";
+  // o fundo do escolhido desliza da linha de antes até a nova (o lote 151)
+  useEscolhidoQueViaja(rootRef,selected,(r,id)=>r.querySelector<HTMLElement>(`[data-tree-id="${CSS.escape(id)}"] > .tree-node`));
   const visible=flattenVisible(items,expanded);
   // Roving tab stop derivado: se o nó ativo saiu do conjunto visível (dados
   // trocados, nó removido), o primeiro visível volta a ser tabulável — senão a

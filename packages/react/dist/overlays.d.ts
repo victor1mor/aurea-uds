@@ -4,7 +4,7 @@ import { type IconName } from "./system.js";
 export type DialogSize = "xs" | "sm" | "md" | "lg" | "xl" | "full";
 export type DialogPlacement = "auto" | "center" | "top" | "bottom";
 export type DialogIconTone = "neutral" | "brand" | "info" | "success" | "warning" | "danger";
-export declare function Dialog({ open, title, children, footer, onClose, size, dismissible, icon, iconTone, placement, scroll }: {
+export declare function Dialog({ open, title, children, footer, onClose, size, dismissible, icon, iconTone, placement, scroll, origin }: {
     open: boolean;
     title: ReactNode;
     children: ReactNode;
@@ -17,6 +17,9 @@ export declare function Dialog({ open, title, children, footer, onClose, size, d
     placement?: DialogPlacement;
     /** O corpo rola. Desligue quando o conteúdo já rola por conta própria. O mesmo nome do nativo. */
     scroll?: boolean;
+    /** De onde a janela nasce (o lote 151, a olhada rápida): o `ref` de um elemento — um `Card`. Ao abrir, a janela sai da
+     *  caixa dele e cresce até o lugar dela; ao fechar, volta para dentro dele. Com menos movimento, abre como sempre. */
+    origin?: React.RefObject<HTMLElement | null>;
 }): React.JSX.Element;
 export declare function ConfirmDialog({ open, title, description, confirmLabel, cancelLabel, destructive, onConfirm, onCancel, icon, iconTone, placement }: {
     open: boolean;

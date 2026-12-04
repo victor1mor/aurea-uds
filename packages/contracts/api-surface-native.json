@@ -3,11 +3,11 @@
   "_regra": "Quando isto e a ficha do registry discordam, isto ganha: veio do compilador. O check 26 do validate.py reprova a divergência.",
   "schemaVersion": "1.0",
   "totals": {
-    "modulos": 38,
+    "modulos": 39,
     "componentes": 95,
-    "hooks": 34,
+    "hooks": 38,
     "aliasesLiterais": 76,
-    "propsDistintas": 236
+    "propsDistintas": 238
   },
   "aliases": {
     "AureaButtonAppearance": {
@@ -3226,6 +3226,12 @@
               "values": null
             },
             {
+              "name": "endDot",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "style",
               "optional": true,
               "type": "StyleProp<ViewStyle>",
@@ -3872,6 +3878,12 @@
               "name": "defaultBar",
               "optional": true,
               "type": "number",
+              "values": null
+            },
+            {
+              "name": "countUp",
+              "optional": true,
+              "type": "boolean",
               "values": null
             }
           ]
@@ -8095,6 +8107,16 @@
         "useDadosQueAndam",
         "useTendenciaQueEntra",
         "useNovidadeQueEntra"
+      ],
+      "clientDirective": false
+    },
+    "vida-graficos": {
+      "components": [],
+      "hooks": [
+        "usePosicaoQueDesliza",
+        "useLinhasQueDeslizam",
+        "useContagemQueComeca",
+        "useTrilhaQueSeDesenha"
       ],
       "clientDirective": false
     },

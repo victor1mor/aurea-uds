@@ -29,10 +29,11 @@ import {Card} from "./layout.js";
 import {gravidadeDoEstado, type AureaUniversalState} from "./strings.js";
 import {Icon} from "./icon.js";
 import {Text} from "./text.js";
-import {animarMola, NumeroQueRola, TextoQueTroca} from "./vida.js";
+import {animarMola, estiloQueAssenta, NumeroQueRola, TextoQueTroca} from "./vida.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
 import {SobreAMarca, useAureaStrings, useAureaTokens} from "./theme.js";
 import {useTendenciaQueEntra} from "./vida-dados.js";
+import {useContagemQueComeca} from "./vida-graficos.js";
 import type {AureaTokens} from "./tokens.js";
 
 const folha = criarFolha((t: AureaTokens) => ({
@@ -667,6 +668,12 @@ export interface KPIProps extends ViewProps {
   bars?: readonly AureaKPIBar[];
   /** A barra que começa escolhida (o índice). Padrão: a última. */
   defaultBar?: number;
+  /**
+   * Contar do zero ao aparecer (o lote 151, a faixa de números): o número nasce com os algarismos em zero e rola até o
+   * valor, subindo `space2` aparecendo. Só com o valor em texto ou número; com menos movimento, o valor direto. O leitor de
+   * tela ouve sempre o valor.
+   */
+  countUp?: boolean;
 }
 
 const comoTexto = (n: React.ReactNode): string | null =>
@@ -690,7 +697,7 @@ const comoTexto = (n: React.ReactNode): string | null =>
  *
  * O número em `3xl` e a tendência em `sm` desde a `0.26.0`: os mesmos da web (`0.24.1`).
  */
-export function KPI({label, value, trend, direction, tone, directionLabel, variant = "card", bars, defaultBar, style, ...rest}: KPIProps) {
+export function KPI({label, value, trend, direction, tone, directionLabel, variant = "card", bars, defaultBar, countUp, style, ...rest}: KPIProps) {
   const t = useAureaTokens();
   const s = folha(t);
   const marca = variant === "brand";
@@ -706,7 +713,10 @@ export function KPI({label, value, trend, direction, tone, directionLabel, varia
     ? <Text size="sm" tone={direction || marca ? undefined : "muted"} style={direction || marca ? {color: cor} : undefined}>{trend}</Text>
     : trend;
   const partes = [comoTexto(label), comoTexto(value), palavra ?? "", temTendencia ? comoTexto(trend) : ""];
-  const nome = direction && partes.every((p) => p !== null) ? partes.filter(Boolean).join(", ") : undefined;
+  // com `countUp`, o nome é escrito também sem `direction`: durante a contagem o texto na tela é o dos zeros
+  const nome = (direction || countUp) && partes.every((p) => p !== null) ? partes.filter(Boolean).join(", ") : undefined;
+  // O NÚMERO QUE CONTA DO ZERO (o lote 151)
+  const contagem = useContagemQueComeca(comoTexto(value), !!countUp && comoTexto(value) != null);
   // A VARIAÇÃO QUE ENTRA DO LADO DO NÚMERO (o lote 138b): quando ela muda, chega de baixo se subiu, de cima se desceu.
   const entrada = useTendenciaQueEntra(`${direction ?? ""}|${comoTexto(trend) ?? ""}`, direction);
   const temBarras = !!bars && bars.length > 0;
@@ -715,8 +725,10 @@ export function KPI({label, value, trend, direction, tone, directionLabel, varia
       {typeof label === "string" ? <Text size="sm" tone={marca ? undefined : "muted"} weight={marca ? 600 : undefined}>{label}</Text> : label}
       {/* OS NÚMEROS QUE ROLAM (o lote 124): o valor de texto ou número rola quando muda. Em repouso, o texto de sempre. */}
       {typeof value === "string" || typeof value === "number"
-        ? <NumeroQueRola linha={t.size.text3xl * t.size.leadingNormal}
-            render={(x) => <Text size="3xl" weight={700} numeric>{x}</Text>}>{String(value)}</NumeroQueRola>
+        ? <Animated.View style={countUp ? estiloQueAssenta(contagem.entrada, {sobe: t.size.space2}) : undefined}>
+            <NumeroQueRola linha={t.size.text3xl * t.size.leadingNormal}
+              render={(x) => <Text size="3xl" weight={700} numeric>{x}</Text>}>{contagem.texto ?? String(value)}</NumeroQueRola>
+          </Animated.View>
         : value}
       {direction
         ? <Animated.View style={[s.tendencia, entrada]}>

@@ -8,6 +8,7 @@
 import React, {useLayoutEffect, useRef, type ReactNode} from "react";
 import {abrirAltura, jaMexeu, molaDoToken, podeAnimar, subirDoBorrao, tempoDaFolha, useLarguraComMola} from "./vida-client.js";
 import {MOLAS, type NomeDaMola} from "./molas.js";
+import {useTrilhaQueSeDesenha} from "./vida-graficos-client.js";
 
 /**
  * A CURVA DE UMA MOLA COMO FUNÇÃO (o motor de gráficos não lê a folha). Lê a mesma `linear()` do token (`MOLAS`, gerado do
@@ -109,6 +110,8 @@ export function TendenciaQueEntra({chave,direcao,className,children}:{chave:stri
  */
 export function TrilhaQueRecebe({className,estilo,children}:{className?:string;estilo?:string;children:ReactNode}){
   const ref=useRef<HTMLOListElement|null>(null);
+  // A TRILHA SE DESENHA (o lote 151): na primeira vez que cada item aparece, o ponto entra e o trilho se desenha
+  useTrilhaQueSeDesenha(ref);
   const antes=useRef<string[]|null>(null);
   useLayoutEffect(()=>{
     const ol=ref.current;if(!ol)return;

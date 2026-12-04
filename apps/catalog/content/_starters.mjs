@@ -19,7 +19,7 @@
 // renderToStaticMarkup não renderiza portal (medido em 30/07/2026: Dialog aberto = 0 bytes). Desde
 // 21/10/2026 a parte viva acende toda caixa: o HTML pronto mostra o DISPARADOR, e o vivo abre a
 // janela (ver "OS EXEMPLOS QUE ABREM", abaixo). A nota ficou só onde diz algo além disso.
-import {createElement as h, Fragment, useEffect, useState} from "react";
+import {createElement as h, Fragment, useEffect, useRef, useState} from "react";
 import * as A from "../../../packages/react/dist/index.js";
 // As cores do código, para o exemplo do `CodeBlock` (lote V, 20/10/2026).
 import {highlightCode} from "../../../packages/react/dist/code-highlight.js";
@@ -84,6 +84,36 @@ function AbreDialog() {
         h(A.Button, {variant: "tertiary", onClick: () => setOpen(false)}, "Cancel"),
         h(A.Button, {variant: "danger", onClick: () => setOpen(false)}, "Delete"))},
       "This removes every component and token in it. It cannot be undone."));
+}
+// O lote 151: a olhada rápida — a janela nasce do cartão (`origin`) e volta para ele.
+function OlhadaRapida() {
+  const [open, setOpen] = useState(false);
+  const card = useRef(null);
+  return h(Fragment, null,
+    h("div", {style: {width: "min(18rem, 100%)"}},
+      h(A.Card, {ref: card, variant: "interactive", onPress: () => setOpen(true)},
+        h(A.Card.Header, null, h(A.Card.Title, null, "Arc chair"), h(A.Card.Description, null, "Oak and linen · $129")))),
+    h(A.Dialog, {open, onClose: () => setOpen(false), title: "Arc chair", origin: card,
+      footer: h(A.Button, {onClick: () => setOpen(false)}, "Close")},
+      "Solid oak frame and a washable linen seat. Ships in five working days."));
+}
+// O lote 151: a coluna em destaque da tabela de planos anda quando o plano muda.
+const PLANOS = ["Basic", "Team", "Business"];
+function ColunaDoPlano() {
+  const [plano, setPlano] = useState(2);
+  const [anual, setAnual] = useState(false);
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", width: "100%"}},
+    h(A.SegmentedControl, {label: "Plan", value: String(plano), onChange: (v) => setPlano(Number(v)),
+      items: PLANOS.map((p, i) => ({value: String(i + 1), label: p}))}),
+    h(A.Switch, {label: "Yearly prices", checked: anual, onChange: (e) => setAnual(e.target.checked)}),
+    h(A.Table, {caption: "Plans", fit: true, highlightColumn: plano},
+      h("thead", null, h("tr", null, h("th", null, "Feature"),
+        ...PLANOS.map((p, i) => h("th", {key: p}, p, plano === i + 1 ? h(Fragment, null, " ", h(A.Badge, null, "Chosen")) : null)))),
+      h("tbody", null, h("tr", {key: "price"}, h("th", {scope: "row"}, anual ? "Price a year" : "Price a month"),
+        ...[19, 49, 129].map((p, i) => h("td", {key: i, "data-roll": ""}, `$${anual ? p * 10 : p}`))),
+        ...[["Unlimited projects", [false, true, true]], ["Chat support", [true, true, true]], ["Single sign-on", [false, false, true]]]
+        .map(([nome, tem]) => h("tr", {key: nome}, h("th", {scope: "row"}, nome),
+          ...tem.map((t, i) => h("td", {key: i}, t ? h(A.Icon, {name: "check", label: "Yes"}) : h("span", {className: "muted"}, "—"))))))));
 }
 function AbreConfirmDialog() {
   const [open, setOpen] = useState(false);
@@ -881,6 +911,24 @@ export default {
         ...["Front", "Back", "In use", "Packaging"].map((t, i) =>
           h(A.Card, {key: i}, h("div", {style: stack},
             h("strong", null, t), h("span", {className: "muted"}, `Photo ${i + 1}`)))))),
+    examples: [
+      {
+        title: "Rotation",
+        description: "autoplay moves to the next slide on its own — true is 6 s a slide, a number is the milliseconds. The "
+          + "current dot drains with the time left. It stops under the pointer, with the keyboard on the dots, off screen "
+          + "and with the Pause button. With reduced motion it does not rotate.",
+        code: `<Carousel label="Product photos" autoplay={5000}>
+  <Card>Front</Card>
+  <Card>Back</Card>
+  <Card>In use</Card>
+</Carousel>`,
+        render: () => h("div", {style: wide},
+          h(A.Carousel, {label: "Rotating product photos", autoplay: 5000},
+            ...["Front", "Back", "In use"].map((t, i) =>
+              h(A.Card, {key: i}, h("div", {style: stack},
+                h("strong", null, t), h("span", {className: "muted"}, `Photo ${i + 1}`)))))),
+      },
+    ],
   },
   // Mês fixo (agosto de 2026) e não "hoje": preview de página estática que muda sozinha faz o
   // gate de pixel reprovar todo dia 1º, e o diff não diria nada a ninguém.
@@ -1171,6 +1219,16 @@ export function Actions() {
             ...Array.from({length: 40}, (_, n) => h("p", {key: n, style: {margin: "0 0 var(--space-2)"}}, `Event ${n + 1}: a line of the log.`)))}),
         codigo: v => v ? `<Dialog open={open} onClose={close} title="Activity">{lines}</Dialog>`
           : `<Dialog open={open} onClose={close} title="Activity" scroll={false}>\n  <div role="region" aria-label="Activity" tabIndex={0} style={{overflowY: "auto"}}>{lines}</div>\n</Dialog>`}),
+      {
+        title: "Born from a card (a quick look)",
+        description: "origin is the ref of the element the dialog is born from. On open, the dialog leaves the card's box and "
+          + "grows to its place; on close, it goes back into the card. With reduced motion it opens as usual.",
+        code: `const card = useRef(null);
+
+<Card ref={card} variant="interactive" onPress={() => setOpen(true)}>…</Card>
+<Dialog open={open} onClose={() => setOpen(false)} title="Arc chair" origin={card}>…</Dialog>`,
+        render: () => h(OlhadaRapida),
+      },
     ],
   },
   AccessGate: {
@@ -1480,6 +1538,20 @@ export function Actions() {
     render: () => h("div", {style: wide}, h(A.KPI, {label: "Revenue", value: "$48.2k",
       trend: "+12% vs last month"})),
     examples: [
+      {
+        title: "Count up (a stats band)",
+        description: "countUp rolls the number up from zero the first time it is on screen; side by side, each starts a "
+          + "moment after the one before. The screen reader always hears the value.",
+        code: `<Grid min="sm">
+  <KPI countUp label="Customers" value="12,480" />
+  <KPI countUp label="Revenue" value="$98.3k" />
+  <KPI countUp label="Satisfaction" value="97%" />
+</Grid>`,
+        render: () => h("div", {style: {display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(10rem, 1fr))", gap: "var(--space-3)", width: "100%"}},
+          h(A.KPI, {countUp: true, label: "Customers", value: "12,480"}),
+          h(A.KPI, {countUp: true, label: "Revenue", value: "$98.3k"}),
+          h(A.KPI, {countUp: true, label: "Satisfaction", value: "97%"})),
+      },
       eixo({titulo: "Tones", descricao: "What the change means, apart from its direction: a cost going up is bad news, so the tone is set by you, not guessed.",
         Comp: A.KPI, nome: "KPI", prop: "tone", valores: ["neutral", "success", "danger"],
         base: {label: "Revenue", value: "$48.2k", trend: "+12% vs last month", direction: "up"},
@@ -2058,6 +2130,20 @@ export function Actions() {
         h("tr", null, h("td", null, "Messenger"), h("td", null, "Owner")),
         h("tr", null, h("td", null, "Analyst"), h("td", null, "Editor"))))),
     examples: [
+      {
+        title: "Highlighted column (plans)",
+        description: "highlightColumn gives one column the highlight; when it changes, the highlight glides to the new one. "
+          + "Say which one is chosen in text too — here, a Badge in the header. The checks draw in when the table comes into view, "
+          + "and a cell marked data-roll rolls its price when it changes.",
+        code: `<Table caption="Plans" fit highlightColumn={plan}>
+  <thead><tr><th>Feature</th><th>Basic</th><th>Team</th><th>Business <Badge>Chosen</Badge></th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Price a month</th><td data-roll>{price.basic}</td><td data-roll>{price.team}</td><td data-roll>{price.business}</td></tr>
+    <tr><th scope="row">Single sign-on</th><td>—</td><td>—</td><td><Icon name="check" label="Yes" /></td></tr>
+  </tbody>
+</Table>`,
+        render: () => h(ColunaDoPlano),
+      },
       {
         title: "Rows",
         description: "variant=\"rows\" drops the frame: each row is a capsule, 4 apart, grey on hover; the row the app " +

@@ -41,6 +41,7 @@ import React, { forwardRef } from "react";
 import { NumeroQueRola } from "./vida-client.js";
 import { AncoraDoSelo, PilhaDeRetratos, SeloQueTroca } from "./vida-conteudo-client.js";
 import { TendenciaQueEntra, TrilhaQueRecebe } from "./vida-dados-client.js";
+import { ContagemQueComeca } from "./vida-graficos-client.js";
 import { cx, fundirRender, juntarMarcado, juntarToque, peleDoEixo } from "./pure.js";
 // As contas de cor são funções puras, sem estado e sem navegador (ADR-0069): o `ColorSwatch` usa a do contraste.
 import { contrastingInk, hsbToRgb, parseColor } from "./color.js";
@@ -141,10 +142,12 @@ const PALAVRA_DA_DIRECAO = { up: "Up", down: "Down", flat: "No change" };
 // navegador, sem hook.
 const assinatura = (texto) => { let h = 5381; for (let i = 0; i < texto.length; i++)
     h = ((h << 5) + h + texto.charCodeAt(i)) | 0; return (h >>> 0).toString(36); };
-export function KPI({ label, value, trend, direction, tone, directionLabel, variant = "card", bars, defaultBar, className, ...props }) {
+// O NÚMERO QUE CONTA DO ZERO (o lote 151): o mesmo número que rola, dentro da contagem
+const contarAte = (texto) => _jsx(NumeroQueRola, { as: "strong", children: texto });
+export function KPI({ label, value, trend, direction, tone, directionLabel, variant = "card", bars, defaultBar, countUp, className, ...props }) {
     const tom = direction ? (tone ?? TOM_DA_DIRECAO[direction]) : undefined;
     // OS NÚMEROS QUE ROLAM (o lote 124): o valor de texto ou número rola quando muda. Em repouso é o `<strong>` de sempre.
-    const miolo = _jsxs(_Fragment, { children: [_jsx("span", { className: "muted", children: label }), typeof value === "string" || typeof value === "number" ? _jsx(NumeroQueRola, { as: "strong", children: String(value) }) : _jsx("strong", { children: value }), (trend || trend === 0 || direction) && _jsxs(TendenciaQueEntra, { chave: `${direction ?? ""}|${typeof trend === "string" || typeof trend === "number" ? trend : ""}`, direcao: direction, className: direction ? cx("kpi-trend", `kpi-trend-${direction}`, `kpi-tone-${tom}`) : undefined, children: [direction && _jsx("span", { className: "kpi-trend-icon", "aria-hidden": "true" }), direction && _jsx("span", { className: "sr-only", children: directionLabel ?? PALAVRA_DA_DIRECAO[direction] }), trend] })] });
+    const miolo = _jsxs(_Fragment, { children: [_jsx("span", { className: "muted", children: label }), typeof value === "string" || typeof value === "number" ? (countUp ? _jsx(ContagemQueComeca, { valor: String(value), render: contarAte }) : _jsx(NumeroQueRola, { as: "strong", children: String(value) })) : _jsx("strong", { children: value }), (trend || trend === 0 || direction) && _jsxs(TendenciaQueEntra, { chave: `${direction ?? ""}|${typeof trend === "string" || typeof trend === "number" ? trend : ""}`, direcao: direction, className: direction ? cx("kpi-trend", `kpi-trend-${direction}`, `kpi-tone-${tom}`) : undefined, children: [direction && _jsx("span", { className: "kpi-trend-icon", "aria-hidden": "true" }), direction && _jsx("span", { className: "sr-only", children: directionLabel ?? PALAVRA_DA_DIRECAO[direction] }), trend] })] });
     const maior = bars && bars.length > 0 ? Math.max(...bars.map(b => b.amount), 1) : 1;
     const escolhida = bars && bars.length > 0 ? Math.min(Math.max(defaultBar ?? bars.length - 1, 0), bars.length - 1) : -1;
     const leituraDe = (b) => `${b.label} · ${typeof b.value === "string" || typeof b.value === "number" ? b.value : ""}`;

@@ -30,10 +30,11 @@ import { Card } from "./layout.js";
 import { gravidadeDoEstado } from "./strings.js";
 import { Icon } from "./icon.js";
 import { Text } from "./text.js";
-import { animarMola, NumeroQueRola, TextoQueTroca } from "./vida.js";
+import { animarMola, estiloQueAssenta, NumeroQueRola, TextoQueTroca } from "./vida.js";
 import { driverNativo, useReduceMotion } from "./movimento.js";
 import { SobreAMarca, useAureaStrings, useAureaTokens } from "./theme.js";
 import { useTendenciaQueEntra } from "./vida-dados.js";
+import { useContagemQueComeca } from "./vida-graficos.js";
 const folha = criarFolha((t) => ({
     // ── Badge ──────────────────────────────────────────────────────────────────────────────────
     // 🔴 AS MEDIDAS SÃO AS DO CHIP DA REFERÊNCIA — ordem do Victor de
@@ -497,7 +498,7 @@ const comoTexto = (n) => typeof n === "string" || typeof n === "number" ? String
  *
  * O número em `3xl` e a tendência em `sm` desde a `0.26.0`: os mesmos da web (`0.24.1`).
  */
-export function KPI({ label, value, trend, direction, tone, directionLabel, variant = "card", bars, defaultBar, style, ...rest }) {
+export function KPI({ label, value, trend, direction, tone, directionLabel, variant = "card", bars, defaultBar, countUp, style, ...rest }) {
     const t = useAureaTokens();
     const s = folha(t);
     const marca = variant === "brand";
@@ -513,12 +514,15 @@ export function KPI({ label, value, trend, direction, tone, directionLabel, vari
         ? _jsx(Text, { size: "sm", tone: direction || marca ? undefined : "muted", style: direction || marca ? { color: cor } : undefined, children: trend })
         : trend;
     const partes = [comoTexto(label), comoTexto(value), palavra ?? "", temTendencia ? comoTexto(trend) : ""];
-    const nome = direction && partes.every((p) => p !== null) ? partes.filter(Boolean).join(", ") : undefined;
+    // com `countUp`, o nome é escrito também sem `direction`: durante a contagem o texto na tela é o dos zeros
+    const nome = (direction || countUp) && partes.every((p) => p !== null) ? partes.filter(Boolean).join(", ") : undefined;
+    // O NÚMERO QUE CONTA DO ZERO (o lote 151)
+    const contagem = useContagemQueComeca(comoTexto(value), !!countUp && comoTexto(value) != null);
     // A VARIAÇÃO QUE ENTRA DO LADO DO NÚMERO (o lote 138b): quando ela muda, chega de baixo se subiu, de cima se desceu.
     const entrada = useTendenciaQueEntra(`${direction ?? ""}|${comoTexto(trend) ?? ""}`, direction);
     const temBarras = !!bars && bars.length > 0;
     const miolo = (_jsxs(_Fragment, { children: [typeof label === "string" ? _jsx(Text, { size: "sm", tone: marca ? undefined : "muted", weight: marca ? 600 : undefined, children: label }) : label, typeof value === "string" || typeof value === "number"
-                ? _jsx(NumeroQueRola, { linha: t.size.text3xl * t.size.leadingNormal, render: (x) => _jsx(Text, { size: "3xl", weight: 700, numeric: true, children: x }), children: String(value) })
+                ? _jsx(Animated.View, { style: countUp ? estiloQueAssenta(contagem.entrada, { sobe: t.size.space2 }) : undefined, children: _jsx(NumeroQueRola, { linha: t.size.text3xl * t.size.leadingNormal, render: (x) => _jsx(Text, { size: "3xl", weight: 700, numeric: true, children: x }), children: contagem.texto ?? String(value) }) })
                 : value, direction
                 ? _jsxs(Animated.View, { style: [s.tendencia, entrada], children: [_jsx(View, { style: s.seta, children: _jsx(Icon, { name: GLIFO_DA_DIRECAO[direction], size: "sm", color: cor }) }), temTendencia && textoDaTendencia] })
                 : temTendencia && _jsx(Animated.View, { style: entrada, children: textoDaTendencia })] }));

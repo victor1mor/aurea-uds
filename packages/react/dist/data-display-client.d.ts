@@ -20,8 +20,13 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement>, RefAttribu
     /** MNT-38: uma linha clara entre as fileiras do corpo, menos depois da última (a forma "A", aprovada em 05/11/2026). Uma
      *  exceção nomeada ao sem linha (ADR-0072): só aparece quando o app escolhe. Sem efeito no arranjo `rows` e na Ember. */
     dividers?: boolean;
+    /** A coluna em destaque (o lote 151; a tabela de planos): as células da coluna, contada de 0 e da esquerda (na escrita da
+     *  esquerda para a direita), ganham o fundo do destaque — o amarelo a 10% sobre o fundo da célula. Quando ela muda, o
+     *  destaque desliza da coluna de antes até a nova, com a mola firme. É só a cor: diga também em texto qual é a escolhida
+     *  (um `Badge` no cabeçalho), porque a cor sozinha não chega a quem não vê (WCAG 1.4.1). A faixa de grupo fica de fora. */
+    highlightColumn?: number;
 }
-export declare function Table({ caption, stickyHeader, stickyFirstColumn, fit, differencesOnly, striped, dividers, variant, children, className, ...props }: TableProps): React.JSX.Element;
+export declare function Table({ caption, stickyHeader, stickyFirstColumn, fit, differencesOnly, striped, dividers, highlightColumn, variant, children, className, ...props }: TableProps): React.JSX.Element;
 export interface SortableItem {
     id: string;
     label: ReactNode;
