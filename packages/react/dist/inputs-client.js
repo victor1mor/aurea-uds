@@ -625,8 +625,26 @@ export const Input = forwardRef(function Input({ className, formatOnBlur, size, 
 // com texto no campo (como o nativo, `clearable`, e a referência). O do navegador fica escondido no core. Fora do Tab,
 // como na referência: pelo teclado limpa o Esc. Limpar passa pelo `onChange` do app (o campo controlado também esvazia)
 // e devolve o foco ao campo.
-export function SearchField({ icon = "magnifying-glass", className, size, width, onChange, onKeyDown, ref, ...props }) {
+// A ESPERA E O ENTER (o lote 144, a paridade com o nativo): `onSearchChange` depois de `searchDelay` (o relógio é limpo à
+// letra seguinte e ao desmontar, como no `Combobox`), `clearable` e `onSubmit`. Sem as props, nada muda.
+export function SearchField({ icon = "magnifying-glass", className, size, width, onChange, onKeyDown, onSearchChange, searchDelay = 250, clearable = true, onSubmit, ref, ...props }) {
     const s = useAureaStrings();
+    const relogio = React.useRef(null);
+    const busca = React.useRef(onSearchChange);
+    busca.current = onSearchChange;
+    React.useEffect(() => () => { if (relogio.current != null)
+        clearTimeout(relogio.current); }, []);
+    const esperar = (v) => {
+        if (!busca.current)
+            return;
+        if (relogio.current != null)
+            clearTimeout(relogio.current);
+        if (searchDelay <= 0) {
+            busca.current(v);
+            return;
+        }
+        relogio.current = setTimeout(() => { relogio.current = null; busca.current?.(v); }, searchDelay);
+    };
     const campo = React.useRef(null);
     const [temTexto, setTemTexto] = React.useState(() => String(props.defaultValue ?? "") !== "");
     const cheio = props.value !== undefined ? String(props.value ?? "") !== "" : temTexto;
@@ -642,10 +660,19 @@ export function SearchField({ icon = "magnifying-glass", className, size, width,
         el.dispatchEvent(new Event("input", { bubbles: true }));
         el.focus();
     };
-    return _jsxs(InputGroup, { className: cx("search-field", className), width: width, children: [_jsx(InputGroupAddon, { children: _jsx(Icon, { name: icon, size: valorBase(size) === "sm" ? "sm" : undefined }) }), _jsx(Input, { type: "search", size: size, ref: ligarRef, ...props, onChange: e => { setTemTexto(e.currentTarget.value !== ""); onChange?.(e); }, onKeyDown: e => { onKeyDown?.(e); if (!e.defaultPrevented && e.key === "Escape" && e.currentTarget.value !== "") {
-                    e.preventDefault();
-                    limpar();
-                } } }), cheio && !props.disabled && !props.readOnly && _jsx(InputGroupAddon, { side: "end", children: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.searchClear, tabIndex: -1, onClick: limpar }) })] });
+    return _jsxs(InputGroup, { className: cx("search-field", className), width: width, children: [_jsx(InputGroupAddon, { children: _jsx(Icon, { name: icon, size: valorBase(size) === "sm" ? "sm" : undefined }) }), _jsx(Input, { type: "search", size: size, ref: ligarRef, ...props, onChange: e => { setTemTexto(e.currentTarget.value !== ""); onChange?.(e); esperar(e.currentTarget.value); }, onKeyDown: e => {
+                    onKeyDown?.(e);
+                    if (e.defaultPrevented)
+                        return;
+                    if (e.key === "Escape" && e.currentTarget.value !== "") {
+                        e.preventDefault();
+                        limpar();
+                    }
+                    else if (e.key === "Enter" && onSubmit && !e.nativeEvent.isComposing) {
+                        e.preventDefault();
+                        onSubmit(e.currentTarget.value);
+                    }
+                } }), clearable && cheio && !props.disabled && !props.readOnly && _jsx(InputGroupAddon, { side: "end", children: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.searchClear, tabIndex: -1, onClick: limpar }) })] });
 }
 // labelHidden: coluna de seleção de tabela precisa do rótulo POR LINHA para o leitor de
 // tela ("Select Analyst"), mas mostrá-lo engorda a coluna. O rótulo continua no DOM, só
