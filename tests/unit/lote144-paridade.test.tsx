@@ -1,16 +1,19 @@
 // O LOTE 144 (03/12/2026) · a web recebe o que só o nativo tinha, com o nome do nativo, e uma das duas medidas que o lote
-// 134 deixou (a tabela em `planos-lotes\lote-144.md`, fora do repositório). O `Calendar` entra num commit à parte.
+// 134 deixou (a tabela em `planos-lotes\lote-144.md`, fora do repositório).
 //   · o `SearchField` da web ganha `onSearchChange` + `searchDelay` (a busca depois da espera), `clearable` e `onSubmit`
 //     (o Enter) — os nomes e o padrão de 250 ms do nativo (`packages/native/src/busca.tsx`);
 //   · o `Calendar` solto deixa de ser um cartão (5 de 6 referências): sem fundo, sem canto, sem recheio.
 // Provado contra o defeito: com o código de antes (o `main` em `8db6e082e`), 7 dos 9 reprovam — o `SearchField` não
 // chamava `onSearchChange` nem `onSubmit`, sempre mostrava o "x", e a folha dava ao `.calendar` o fundo `--surface-1`. Os
 // outros dois guardam o de sempre (sair da tela sem busca pendente; o Enter do navegador sem `onSubmit`) e passam nos dois.
+import {readFileSync} from "node:fs";
 import {act, fireEvent, render, screen} from "@testing-library/react";
 import {afterEach, beforeEach, describe, expect, test, vi} from "vitest";
 import {AureaProvider, SearchField} from "../../packages/react/src/index";
 
 const wrap = (ui: React.ReactNode) => render(<AureaProvider><main>{ui}</main></AureaProvider>);
+const semComentario = (css: string) => css.replace(/\/\*[\s\S]*?\*\//g, "");
+const FOLHAS = [["a fonte", "packages/core/src/aurea.css"], ["a folha publicada", "packages/core/dist/aurea.css"]] as const;
 const campo = (nome: string) => screen.getByRole("searchbox", {name: nome}) as HTMLInputElement;
 
 describe("o `SearchField` com a busca do nativo", () => {
@@ -80,5 +83,17 @@ describe("o `onSubmit` do nativo (o Enter)", () => {
     const ev = new KeyboardEvent("keydown", {key: "Enter", bubbles: true, cancelable: true});
     campo("Livre").dispatchEvent(ev);
     expect(ev.defaultPrevented).toBe(false);
+  });
+});
+
+describe("o `Calendar` solto sem cartão próprio", () => {
+  test.each(FOLHAS)("a folha: sem fundo, sem canto, sem recheio e sem borda (%s)", (_n, arquivo) => {
+    const css = semComentario(readFileSync(arquivo, "utf8"));
+    const regra = css.match(/(?:^|\n)\.calendar \{([^}]*)\}/)?.[1] ?? "";
+    expect(regra).toContain("background:transparent");
+    expect(regra).toContain("padding:0");
+    expect(regra).toContain("border:0");
+    expect(regra).not.toContain("--surface-1");
+    expect(regra).not.toContain("--radius-card");
   });
 });
