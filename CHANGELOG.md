@@ -524,6 +524,46 @@ como deveria funcionar"*.
 
 ---
 
+## [0.109.0] — 2026-12-04
+
+**A leva 143 a 145: a paridade nos dois sentidos e a borda que não empurra.** O lote 143 (o que só a web tinha vai ao
+nativo), o lote 144 (o que só o nativo tinha vai à web) e o lote 145 (a borda transparente do "sem linha" deixa de somar 1
+ao recheio, nas peças que o lote 126 não alcançou, e as respostas às perguntas da bancada), numa versão só (o Victor:
+*"Sim, uma só"*, 04/12/2026). Cada lote visto pelo Victor na sua bancada funcional, hoje × proposta, na Gold e na Ember, nos
+dois temas (*"Bancada Aprovada"*, 04/12/2026).
+
+### Mudado
+
+- **O `Calendar` solto sem cartão próprio** (o lote 144; a medida que o lote 134 deixou, pela maioria das referências, 5
+  de 6): o calendário perde o fundo, o canto de 22, o recheio de 12 e a borda — quem dá a superfície é quem o recebe (o
+  `Card`, o `Popover`, a página), como já era no `DatePicker`. A `skin.spec` passa a cobrar a regra nova.
+
+### Acrescentado
+
+- **`SearchField` (web) com a busca do nativo** (o lote 144): `onSearchChange` com a espera `searchDelay` (250 ms, como no
+  nativo e no `Combobox`), `clearable` (desligar o botão de limpar; o Esc continua limpando) e `onSubmit` (o Enter, com o
+  texto; com ele, o Enter não envia o formulário em volta). Sem as props, nada muda.
+- **Nativo — o `Accordion` ganha o que só a web tinha** (o lote 143), com os mesmos nomes e as mesmas medidas da web; sem
+  as props, nada muda; a Ember recebe:
+  - `indicator="plus"`: o "+" numa bolinha de 32, que gira 45° e vira o "×" no amarelo ao abrir (no `durationBase` e no
+    `easeStandard`; com menos movimento, salta).
+  - `size="lg"`: a linha de 60, o título seminegrito, 22 antes do título e 16 depois do desenho; a resposta 22 dos lados e
+    20 embaixo.
+  - `orientation="horizontal"`: o acordeão de lado — cartões em pé de 104, o aberto toma o resto da linha (a largura anda
+    em duas vezes o `durationSlow`), sempre um aberto, o aberto não fecha; mais estreito que o `breakpointMd`, a pilha de
+    cartões. A altura vem do `style`. Os tipos `AureaAccordionIndicator`, `AureaAccordionSize` e
+    `AureaAccordionOrientation` são exportados.
+- O resto das duas listas de paridade (24/11/2026) já estava feito (lotes 115 a 140). Ficam fora, com o motivo do lote
+  136: o `Header` translúcido com largura máxima e o `href` das etapas, no nativo. O rodapé do `Card` continua quebrando a
+  linha (a recomendação, aprovada na bancada do 144).
+- O site: a página do `SearchField` ganha três exemplos vivos (a busca que espera, o Enter, sem o X); a página do
+  `Accordion` do nativo, os exemplos "Indicators", "Sizes" e "On its side".
+
+### Provas
+
+- `tests/unit/native-lote143-accordion.test.tsx` (11 testes; 7 reprovam com o código de antes).
+- `tests/unit/lote144-paridade.test.tsx` (9 testes; 7 reprovam com o código de antes).
+
 ## [0.108.0] — 2026-12-03
 
 **O lote 140: as listas com vida** (o 1.0-G, a onda 3) **e o `Combobox` da web igual ao do nativo** (o C9 que faltava). O
