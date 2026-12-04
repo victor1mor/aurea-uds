@@ -6,7 +6,7 @@
     "modulos": 38,
     "componentes": 95,
     "hooks": 34,
-    "aliasesLiterais": 73,
+    "aliasesLiterais": 76,
     "propsDistintas": 236
   },
   "aliases": {
@@ -300,6 +300,30 @@
       "union": [
         "default",
         "surface"
+      ]
+    },
+    "AureaAccordionIndicator": {
+      "module": "exibicao",
+      "raw": "\"chevron\" | \"plus\"",
+      "union": [
+        "chevron",
+        "plus"
+      ]
+    },
+    "AureaAccordionSize": {
+      "module": "exibicao",
+      "raw": "\"md\" | \"lg\"",
+      "union": [
+        "md",
+        "lg"
+      ]
+    },
+    "AureaAccordionOrientation": {
+      "module": "exibicao",
+      "raw": "\"vertical\" | \"horizontal\"",
+      "union": [
+        "vertical",
+        "horizontal"
       ]
     },
     "AureaScrollShadowOrientation": {
@@ -4249,6 +4273,33 @@
               "optional": true,
               "type": "(value: string[]) => void",
               "values": null
+            },
+            {
+              "name": "indicator",
+              "optional": true,
+              "type": "AureaAccordionIndicator",
+              "values": [
+                "chevron",
+                "plus"
+              ]
+            },
+            {
+              "name": "size",
+              "optional": true,
+              "type": "AureaAccordionSize",
+              "values": [
+                "md",
+                "lg"
+              ]
+            },
+            {
+              "name": "orientation",
+              "optional": true,
+              "type": "AureaAccordionOrientation",
+              "values": [
+                "vertical",
+                "horizontal"
+              ]
             },
             {
               "name": "style",

@@ -1,6 +1,6 @@
 # Narrowing a list as you type
 
-type="search" so the browser offers its own clear control and history. The glyph is decoration — the accessible name comes from the label, never from the magnifier.
+type="search", with the Aurea clear button (the same in every browser) while there is text. The glyph is decoration — the accessible name comes from the label, never from the magnifier.
 
 ## Usage
 

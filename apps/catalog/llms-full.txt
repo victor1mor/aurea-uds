@@ -2637,9 +2637,9 @@ orientation="horizontal" stands the items side by side, each a card; a closed on
 | `defaultValue` | `string[]` | — | The ids of the items that start open. Without it, the vertical accordion starts all closed; the horizontal one opens its first enabled item, so there is always one in view. |
 | `value` | `string[]` | — | The open items, owned by you (the id of each). With it, a click does not open or close by itself: it calls onValueChange with the new list, and the accordion follows value. The same prop as the native package. |
 | `onValueChange` | `(value: string[]) => void` | — | Called with the new list of open ids on every click — with or without value. |
-| `indicator` | `chevron \| plus` | chevron | How opening is drawn: the arrow at the end, or a plus in a circle that turns 45° into a yellow × when the item opens (the FAQ of this site). |
-| `size` | `md \| lg` | md | lg is the 60-tall row with body-size (16) text, 22 from the edge, for questions that stand alone. |
-| `orientation` | `"vertical" \| "horizontal"` | "vertical" | horizontal is the accordion on its side: the items stand side by side, 12 apart, each a card (radius 22); a closed one is 104 wide and the open one takes the rest of the row. One open at a time, and the open one does not close on click. The height is the parent's. Under a 47.5rem container it becomes the upright accordion. |
+| `indicator` | `chevron \| plus` | chevron | How opening is drawn: the arrow at the end, or a plus in a circle that turns 45° into a yellow × when the item opens (the FAQ of this site). The same prop on native. |
+| `size` | `md \| lg` | md | lg is the 60-tall row with body-size (16) text, 22 from the edge, for questions that stand alone. The same prop on native, where the title is already 16 and lg makes it semibold. |
+| `orientation` | `"vertical" \| "horizontal"` | "vertical" | horizontal is the accordion on its side: the items stand side by side, 12 apart, each a card (radius 22); a closed one is 104 wide and the open one takes the rest of the row. One open at a time, and the open one does not close on click. The height is the parent's. Under a 47.5rem container it becomes the upright accordion. The same prop on native: give it a height, and narrower than the md breakpoint (768) it becomes a stack of cards. |
 | `className` | `string` | — | Merged onto the outermost element, after the Aurea skin. |
 </page>
 
@@ -4233,7 +4233,7 @@ The same buttons stacked. Visual only: the order, the semantics and the Tab stop
 <page url="https://aureauds.dev/calendar.html">
 # Calendar
 
-Month grid for picking a day, a range, or several days.
+Month grid for picking a day, a range, or several days. It draws no surface of its own: the card, popover or page that holds it gives it one.
 
 ## Usage
 
@@ -4342,6 +4342,7 @@ disabled on the interactive card dims it, the press does nothing and a link does
 | `onPress` | `MouseEventHandler` | — | The press — the same name as on native. It goes to the element of render, together with onClick, which still works as an alias; with both, both run, onPress first. |
 | `accent` | `brand \| success \| info \| warning \| danger` | — | A colour stroke on the top edge, --accent-width (4) tall, in the tone's FILL colour, the same in both themes. It is decoration: the card's own title says the subject, so the stroke carries no information of its own. The other sides keep the regular 1px border, and the stroke wins over `selected`, `danger` and the `contrast` outline. |
 | `fill` | `"brand"` | — | Paints the whole card in the brand colour, with the ink on top (--primary-foreground): the title, the supporting text and anything that reads the card colour follow. The accent stroke is hidden (brand on brand); an interactive card keeps the colour under the pointer. Under the Aurea Ember brand, the card stays a regular card. `variant="brand"` is the same card, with the native name. |
+| `action` | `ReactNode` | — | Required when variant is "brand": what the person does here — a Button, a field. It sits under the content, 12px below it. The brand card is never a target as a whole (no render, no onPress): brand yellow means "act here", and the action is the button inside — the same rule as on native. The `fill="brand"` alias keeps working without it. |
 | `padding` | `"normal" \| "none"` | "normal" | none removes the inner padding so media bleeds to the edge; the 22 radius stays and clips the media. |
 | `orientation` | `"vertical" \| "horizontal"` | "vertical" | `horizontal` is the list mode: Card.Media on the left at thumbnail width (96, --space-24) and the content beside it. |
 | `lift` | `boolean` | false | With `variant="interactive"`, the card RISES on hover: it lifts 4px and takes a medium shadow, instead of changing its fill. Still for people who ask for less motion. Web only; on the other variants it does nothing. |
@@ -10077,6 +10078,8 @@ import {SearchField} from "@aurea-uds/react";
 
 - For search that opens a list of results as you type, compose it with Combobox.
 
+- The same props as the native SearchField: onSearchChange (after searchDelay, 250 ms by default), clearable and onSubmit (Enter).
+
 - Pair with a scope Select when the same query can run over different sets.
 
 ## Examples
@@ -10096,6 +10099,34 @@ Search plus scope: the pair that heads most collections.
 ```tsx
 <SearchField placeholder="Filter rows…" />
 <Select aria-label="Category" defaultValue="all"><option value="all">All categories</option></Select>
+```
+
+### Waiting for a pause
+
+onSearchChange runs once the typing stops for searchDelay ms, so a remote search is not fired on every key. onChange still runs on every key; clearing with the X searches for "".
+
+```tsx
+<Field label="Search orders">
+  <SearchField onSearchChange={runSearch} searchDelay={400} placeholder="Order number" />
+</Field>
+```
+
+### Search on Enter
+
+onSubmit runs on Enter with the text. With it, Enter does not submit a form around the field: the app does.
+
+```tsx
+<Field label="Search the archive" hint="Press Enter to search">
+  <SearchField onSubmit={runSearch} placeholder="Contract name" />
+</Field>
+```
+
+### Without the clear button
+
+clearable={false} removes the X; Escape still clears the field.
+
+```tsx
+<Field label="Tag"><SearchField icon="funnel" clearable={false} defaultValue="urgent" /></Field>
 ```
 
 ### As a filter
@@ -10124,6 +10155,10 @@ When the query costs something to run, give it an explicit button as well as Ent
 | `value / defaultValue` | `string` | — | Controlled or uncontrolled. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. The glyph shrinks with it. |
 | `width` | `string` | — | The field width: "20rem" or "auto". Without it, 100% of the line as always. `size` changes height and type, never width. |
+| `onSearchChange` | `(query: string) => void` | — | Called with the text once the typing pauses for searchDelay — the place to run a search that costs something. Clearing (the X or Escape) calls it with "". onChange still runs on every key. The same name as the native SearchField. |
+| `searchDelay` | `number` | 250 | How long the typing must pause before onSearchChange, in ms; 0 calls on every key. The same default as the native SearchField and Combobox. |
+| `clearable` | `boolean` | true | The Aurea clear button, shown while there is text. false removes it; Escape still clears. The same name as the native SearchField. |
+| `onSubmit` | `(query: string) => void` | — | Called on Enter with the text. With it, Enter does not submit a form around the field — the app does. The same name as the native SearchField. |
 </page>
 
 <page url="https://aureauds.dev/section.html">
@@ -17214,7 +17249,7 @@ import {Range, Field} from "@aurea-uds/react";
 <page url="https://aureauds.dev/pattern-searchfield-narrowing-a-list-as-you-type.html">
 # Narrowing a list as you type
 
-type="search" so the browser offers its own clear control and history. The glyph is decoration — the accessible name comes from the label, never from the magnifier.
+type="search", with the Aurea clear button (the same in every browser) while there is text. The glyph is decoration — the accessible name comes from the label, never from the magnifier.
 
 ## Usage
 
@@ -20347,6 +20382,46 @@ export function OnCall({incident, services, latency, events: initialEvents, tail
     </Card>
   );
 }
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-109-0.html">
+# v0.109.0
+
+The transparent border no longer pushes content in, 44px touch targets on native, the native Accordion gets the web props, and the web SearchField gets the native search props.
+
+## ⚠ May break compilation
+
+- **The web `Card variant="brand"` now requires `action`** and accepts neither `render` nor `onPress`, as on native. Pass the button the brand card should carry. The `fill="brand"` alias is unchanged.
+
+## Changed
+
+- **The transparent border no longer pushes content in**: buttons, cards, dialogs, drawers, toasts, tooltips, banners, the app content area, the sidebar, the top bar, pagination, QR code, code blocks, log streams, list, file and agent pieces and the dependency graph now subtract the 1px transparent border from their padding, so content starts exactly at the token (a medium button's label at 16px, was 17px; a dialog at 24px, was 25px). Native: `Button`, `Card`, `Table` rows, `Badge`, dialogs, `Toast`, floating and pill `Header` and the phone frame. The border stays (focus, error and Windows high contrast still draw on it). Fixed-height pieces keep their height; content-sized pieces get 2px smaller.
+- **44px touch targets on native**: each option of a horizontal `SegmentedControl` is now a 44px target (was 29px) — the track grows to 44 and the selected capsule keeps the control height, like the capsule tabs; secondary `Tabs` tabs are 44px tall (were 36px).
+- **The web brand card follows the native rule**: `Card variant="brand"` always carries a button (`action`, under the content, 12px below); the whole card is not pressable.
+- **`Calendar` draws no surface of its own.** The standalone calendar no longer paints a background, a 22px corner or 12px of padding: the card, popover or page that holds it gives it one — no more card inside a card.
+
+## Fixed
+
+- **`MessageList`**: the top message stays in place when the scroll box itself moves on screen while messages arrive.
+
+## Added
+
+- **`SearchField`: the native search props.** `onSearchChange` runs once the typing pauses for `searchDelay` (250 ms by default, as in the native SearchField and Combobox); `clearable={false}` removes the clear button (Escape still clears); `onSubmit` runs on Enter with the text, and then Enter no longer submits a surrounding form. Without them, nothing changes.
+- **Native `Accordion`: `indicator`, `size` and `orientation`**, with the same names and measures as on the web. `indicator="plus"` draws a plus in a 32 circle that turns 45° into a yellow × when the item opens; `size="lg"` is the 60-tall row with a semibold title, 22 from the edge; `orientation="horizontal"` stands the items side by side as cards — a closed one is 104 wide and the open one takes the rest of the row, one item is always open and tapping it does not close it. Give it a height through `style`; narrower than the `md` breakpoint (768), it becomes a stack of cards. Without these props, nothing changes.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.109.0 @aurea-uds/core@0.109.0 @aurea-uds/fonts@0.109.0 @aurea-uds/icons@0.109.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.109.0
 ```
 </page>
 
