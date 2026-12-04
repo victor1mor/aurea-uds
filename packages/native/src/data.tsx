@@ -59,7 +59,7 @@ import {
   type StyleProp, type ViewStyle,
 } from "react-native";
 import type {AureaBadgeCategory, AureaBadgeTone} from "./display.js";
-import {aroDoEstilo, canto, criarFolha, marcaDoEstilo, misturaOpaca, peleDoPonto, preenchimento} from "./estilos.js";
+import {aroDoEstilo, canto, criarFolha, marcaDoEstilo, misturaOpaca, peleDoPonto, preenchimento, dentroDaBorda} from "./estilos.js";
 import type {AureaIcon} from "./icon.js";
 import {IconeEmMoldura} from "./moldura.js";
 import {Text} from "./text.js";
@@ -110,7 +110,7 @@ const folha = criarFolha((t: AureaTokens) => ({
   // ── Table ──
   tabela: {gap: t.size.space2},
   linha: {
-    padding: t.size.space3, gap: t.size.space2,
+    padding: dentroDaBorda(t, t.size.space3), gap: t.size.space2,
     borderWidth: t.size.borderWidth, borderColor: "transparent",
     ...canto(t.size.radiusLg), backgroundColor: t.color.card,
   },

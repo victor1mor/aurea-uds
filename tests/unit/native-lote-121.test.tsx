@@ -59,8 +59,9 @@ describe("1 · a aba do Tabs tem 44 de toque, e o desenho não muda", () => {
     __limpar();
     render(<AureaProvider><Tabs tabs={ABAS} value="a" variant="secondary" /></AureaProvider>);
     for (const a of abas().slice(-2)) {
-      expect(estilo(a).minHeight, "a aba secundária continua com a altura de controle").toBe(base.controlHMd);
-      expect(estilo(a).paddingVertical, "e com os 6 de antes").toBe(ESPACO1 + (base.space05 as number));
+      // Lote 145 (04/12/2026, "Bancada Aprovada"): a secundária também passa ao toque de 44 — mais alta, e se mede inteira.
+      expect(estilo(a).minHeight, "a aba secundária tem o toque de 44").toBe(base.targetMin);
+      expect(estilo(a).paddingVertical, "e com 10 em cima e embaixo (eram 6)").toBe((base.space2 as number) + (base.space05 as number));
     }
   });
 });

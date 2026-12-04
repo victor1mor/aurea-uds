@@ -28,7 +28,7 @@ import {Card} from "@aurea-uds/react";
 
 ### Variants
 
-base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand colour, the same as fill="brand" (the native name).
+base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand colour, always with its button (action), the same as fill="brand" (the native name).
 
 ```tsx
 <Card variant="base">variant base</Card>
@@ -39,7 +39,7 @@ base is the floating surface, with the small surface shadow (every card has it, 
 <Card variant="selected">variant selected</Card>
 <Card variant="danger">variant danger</Card>
 <Card variant="contrast">variant contrast</Card>
-<Card variant="brand">variant brand</Card>
+<Card variant="brand" action={<Button tone="neutral">Upgrade</Button>}>variant brand</Card>
 ```
 
 ### Brand fill
@@ -74,6 +74,7 @@ disabled on the interactive card dims it, the press does nothing and a link does
 | `onPress` | `MouseEventHandler` | — | The press — the same name as on native. It goes to the element of render, together with onClick, which still works as an alias; with both, both run, onPress first. |
 | `accent` | `brand \| success \| info \| warning \| danger` | — | A colour stroke on the top edge, --accent-width (4) tall, in the tone's FILL colour, the same in both themes. It is decoration: the card's own title says the subject, so the stroke carries no information of its own. The other sides keep the regular 1px border, and the stroke wins over `selected`, `danger` and the `contrast` outline. |
 | `fill` | `"brand"` | — | Paints the whole card in the brand colour, with the ink on top (--primary-foreground): the title, the supporting text and anything that reads the card colour follow. The accent stroke is hidden (brand on brand); an interactive card keeps the colour under the pointer. Under the Aurea Ember brand, the card stays a regular card. `variant="brand"` is the same card, with the native name. |
+| `action` | `ReactNode` | — | Required when variant is "brand": what the person does here — a Button, a field. It sits under the content, 12px below it. The brand card is never a target as a whole (no render, no onPress): brand yellow means "act here", and the action is the button inside — the same rule as on native. The `fill="brand"` alias keeps working without it. |
 | `padding` | `"normal" \| "none"` | "normal" | none removes the inner padding so media bleeds to the edge; the 22 radius stays and clips the media. |
 | `orientation` | `"vertical" \| "horizontal"` | "vertical" | `horizontal` is the list mode: Card.Media on the left at thumbnail width (96, --space-24) and the content beside it. |
 | `lift` | `boolean` | false | With `variant="interactive"`, the card RISES on hover: it lifts 4px and takes a medium shadow, instead of changing its fill. Still for people who ask for less motion. Web only; on the other variants it does nothing. |

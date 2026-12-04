@@ -25,6 +25,10 @@ function rolador(el) {
     return document.scrollingElement ?? document.documentElement;
 }
 const ehPagina = (sc) => sc === document.scrollingElement || sc === document.documentElement;
+// O topo da caixa que rola, na tela (0 quando quem rola é a página). A âncora se mede A PARTIR DELE (o lote 145, 04/12/2026
+// — o Victor, na bancada: "Bancada Aprovada"): medida na tela, a conta errava quando a caixa andava na tela entre a medida e
+// a correção (no banco estreito, a rodinha que entra fora da caixa a empurra 48, e a conversa saía do lugar dentro dela).
+const topoDaCaixa = (sc) => ehPagina(sc) ? 0 : sc.getBoundingClientRect().top;
 function useVigia(alvo, ligado, avisar, deps) {
     const cb = React.useRef(avisar);
     cb.current = avisar;
@@ -75,12 +79,12 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
                 continue;
             vista ??= it;
             if (r.top >= alto) {
-                ancora.current = { id: it.dataset.messageId, top: r.top };
+                ancora.current = { id: it.dataset.messageId, top: r.top - alto };
                 break;
             }
         }
         if (!ancora.current && vista)
-            ancora.current = { id: vista.dataset.messageId, top: vista.getBoundingClientRect().top };
+            ancora.current = { id: vista.dataset.messageId, top: vista.getBoundingClientRect().top - alto };
         const ultimo = itens[itens.length - 1];
         noFim.current = !ultimo || ultimo.getBoundingClientRect().bottom <= baixo + 1;
         ultimoTopo.current = sc.scrollTop;
@@ -128,7 +132,7 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
         else if (ancora.current) {
             const it = el.querySelector(`[data-message-id="${CSS.escape(ancora.current.id)}"]`);
             if (it)
-                sc.scrollTop += it.getBoundingClientRect().top - ancora.current.top;
+                sc.scrollTop += it.getBoundingClientRect().top - topoDaCaixa(sc) - ancora.current.top;
         }
         if (chegou) {
             const novo = el.querySelector(`[data-message-id="${CSS.escape(ultimoId)}"]`);
@@ -149,7 +153,7 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
         else if (ancora.current) {
             const it = el.querySelector(`[data-message-id="${CSS.escape(ancora.current.id)}"]`);
             if (it)
-                sc.scrollTop += it.getBoundingClientRect().top - ancora.current.top;
+                sc.scrollTop += it.getBoundingClientRect().top - topoDaCaixa(sc) - ancora.current.top;
         }
         medir();
     }, [medir]);

@@ -85,9 +85,10 @@ describe("as peças pintam o lugar certo", () => {
   it("o segmento `contrast`: o aceso no grafite; sem estilo, a cápsula amarela de sempre", () => {
     const items = [{value: "x", label: "X"}, {value: "y", label: "Y"}];
     render(<Envolve><SegmentedControl label="A" value="x" items={items} selectedStyle="contrast" /></Envolve>);
-    expect(__instancias("Pressable").map(plano).map((s) => s.backgroundColor)).toContain(claro.color.foreground);
+    // Lote 145: deitada, a cápsula que se pinta é o `View` de DENTRO da opção que se toca (o toque de 44).
+    expect(__instancias("View").map(plano).map((s) => s.backgroundColor)).toContain(claro.color.foreground);
     render(<Envolve><SegmentedControl label="B" value="x" items={items} /></Envolve>);
-    expect(__instancias("Pressable").map(plano).map((s) => s.backgroundColor)).toContain(claro.color.primary);
+    expect(__instancias("View").map(plano).map((s) => s.backgroundColor)).toContain(claro.color.primary);
   });
   it("a linha do tempo `time`: a hora numa coluna à esquerda, e o trilho anda junto", () => {
     render(<Envolve><Timeline variant="time" items={[{title: "A", time: "09:00"}, {title: "B", time: "10:00"}]} /></Envolve>);

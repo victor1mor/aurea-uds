@@ -20,7 +20,8 @@ async function abrir(p: Page, baseURL: string | undefined, nome: string, raiz: s
 }
 
 const CARTAO = `<div class="card" id="c">Card</div>`;
-const recheio = (p: Page) => p.$eval("#c", (n) => getComputedStyle(n).paddingTop);
+// Lote 145: o recheio conta da beirada — a borda transparente mais o recheio (a borda não empurra o conteúdo).
+const recheio = (p: Page) => p.$eval("#c", (n) => { const cs = getComputedStyle(n); return `${parseFloat(cs.borderTopWidth) + parseFloat(cs.paddingTop)}px`; });
 
 test.describe("D1 · no celular, a densidade muda o recheio do cartão", () => {
   test.use({viewport: {width: 375, height: 700}});

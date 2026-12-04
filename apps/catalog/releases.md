@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.109.0
+
+December 4, 2026
+
+The transparent border no longer pushes content in, 44px touch targets on native, the native Accordion gets the web props, and the web SearchField gets the native search props.
+
+[Read full release notes →](https://aureauds.dev/release-v0-109-0.md)
+
 ## v0.108.0
 
 December 3, 2026

@@ -1296,7 +1296,8 @@ continua só com ele (o npm pede o segundo fator).
 5. **Desenhar antes e depois e mostrar ao Victor.** Só está aprovado depois que ele vê; teste
    verde não é aprovação.
 6. Levantar a versão nos **nove** arquivos (`package.json` da raiz, os sete pacotes e
-   `packages/contracts/aurea.contract.json`), com a seção no `CHANGELOG.md`.
+   `packages/contracts/aurea.contract.json`), com a seção no `CHANGELOG.md`. → desde 04/12/2026, na branch da leva, uma
+   vez só (seção 11).
 7. **Pedir o "pode"**, empurrar a branch e abrir o pedido de junção para o `main`. ~~Quem junta e
    publica é o Victor.~~ → A sessão liga o Auto-fix e a junção automática (seção 4); quem publica é o Victor.
 8. Depois que ele publicar, anotar aqui e no `CHANGELOG.md` — e escrever a **nota de versão em inglês**,
@@ -1724,6 +1725,9 @@ sessão não chega à outra; este arquivo chega. O que já estava nas seções a
   a 15 itens, com UMA bancada só, tudo junto; duas sessões ao mesmo tempo, em assuntos que não mexem nos mesmos arquivos.
   Cada lote continua virando uma versão, e o registro da publicada vai dentro do lote seguinte. A verificação, a bancada
   funcional (Gold e Ember, claro e escuro) e o "pode" antes do git continuam.
+- **Uma versão e um pedido por leva** (o Victor, 04/12/2026: *"Sim, uma só"*): os lotes de uma leva não sobem versão nem
+  mexem no `CHANGELOG.md`, nas notas, no manifest e no `STATE.md`, e não abrem pedido. Uma sessão junta as branches
+  aprovadas numa branch `claude/leva-...`, grava uma versão só, e abre um pedido único. O Victor publica uma vez.
 - **A suíte inteira roda UMA vez, no fim do lote** (ordem do Victor, 01/11/2026: *"precisa de todos esses suites? a toda
   hora?"* e *"pare de rodar tantas CI, deixe pra fazer depois que aprovo"*): durante o trabalho, só os testes do que mudou;
   nada de suíte antes de o Victor aprovar olhando; no fim, uma rodada da suíte do Chromium com o código final; o que

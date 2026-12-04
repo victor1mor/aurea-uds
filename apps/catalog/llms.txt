@@ -47,7 +47,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Breadcrumb](https://aureauds.dev/breadcrumb.md): Trail showing the current location in a hierarchy.
 - [Button](https://aureauds.dev/button.md): Trigger for an action or navigation. The primary interactive control. A one-word label that changes morphs: only the letters that change rise in (from a blur, on the web), and the width follows on a spring.
 - [ButtonGroup](https://aureauds.dev/buttongroup.md): Buttons joined into one capsule — no gap, rounded only at the ends, a hairline between them — that share their variant, size and disabled state.
-- [Calendar](https://aureauds.dev/calendar.md): Month grid for picking a day, a range, or several days.
+- [Calendar](https://aureauds.dev/calendar.md): Month grid for picking a day, a range, or several days. It draws no surface of its own: the card, popover or page that holds it gives it one.
 - [Card](https://aureauds.dev/card.md): Floating surface that groups related content.
 - [Carousel](https://aureauds.dev/carousel.md): Slides that snap, with arrows and dots. The scroll container is the engine.
 - [Chart](https://aureauds.dev/chart.md): Sized, named surface that hosts a Recharts chart wearing Aurea tokens.
@@ -368,7 +368,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [QRCode · Print safe](https://aureauds.dev/pattern-qrcode-print-safe.md): Highest error correction for paper, where a scratch is not an if but a when.
 - [Radio · One answer out of a few](https://aureauds.dev/pattern-radio-one-answer-out-of-a-few.md): Radios show every option at once, which is their whole advantage over a select — and their limit: past five or six the list stops being scannable and a select or combobox reads faster.
 - [Range · A value with no exact number in mind](https://aureauds.dev/pattern-range-a-value-with-no-exact-number-in-mind.md): A slider is for approximate values — volume, opacity, a threshold nobody types. When the exact figure matters, a NumberField is honest and a slider is guesswork with a nice handle.
-- [SearchField · Narrowing a list as you type](https://aureauds.dev/pattern-searchfield-narrowing-a-list-as-you-type.md): type="search" so the browser offers its own clear control and history. The glyph is decoration — the accessible name comes from the label, never from the magnifier.
+- [SearchField · Narrowing a list as you type](https://aureauds.dev/pattern-searchfield-narrowing-a-list-as-you-type.md): type="search", with the Aurea clear button (the same in every browser) while there is text. The glyph is decoration — the accessible name comes from the label, never from the magnifier.
 - [Section · The page opening, text beside the proof](https://aureauds.dev/pattern-section-the-page-opening-text-beside-the-proof.md): variant="hero" is the opening of a page: an eyebrow, the title (the page's h1), a line of text, the buttons, and the image beside it. The title grows with the width of the band, not of the window — 36, then 60 from 768 and 72 from 1024 — and the image sits beside the text from 1024; below that, it goes under. The image takes the width of its column: size it in the app.
 - [Section · The page opening, centred](https://aureauds.dev/pattern-section-the-page-opening-centred.md): align="center" puts everything on the middle line, with the image (if any) under the text. What comes inside the Section goes after the buttons: a short note, a link.
 - [Section · The page opening with an e-mail field](https://aureauds.dev/pattern-section-the-page-opening-with-an-e-mail-field.md): actions takes anything: here, the e-mail field with its button, inside a form. The field keeps its name for the screen reader (aria-label), because the placeholder is not a label.
@@ -467,6 +467,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Observability · ops](https://aureauds.dev/recipe-observability-ops.md)
 
 ## Releases
+- [v0.109.0](https://aureauds.dev/release-v0-109-0.md): The transparent border no longer pushes content in, 44px touch targets on native, the native Accordion gets the web props, and the web SearchField gets the native search props.
 - [v0.108.0](https://aureauds.dev/release-v0-108-0.md): Select, Combobox, MultiCombobox and ListBox move with the spring tokens, and the web Combobox gets the search props of the native one.
 - [v0.107.0](https://aureauds.dev/release-v0-107-0.md): MessageList keeps its place while the bottom of the conversation grows twice in a row and while the loading spinner appears at the top.
 - [v0.106.0](https://aureauds.dev/release-v0-106-0.md): The ten agent pieces move with the spring tokens when their data changes (new tasks, steps, events and memories come in, lists slide to their new order, states and decisions rise, bars and totals move), a trailing arrow on a Button tilts under the pointer, inline code gets more room, and the web Text takes the native font, leading, italic, tracking and align options.

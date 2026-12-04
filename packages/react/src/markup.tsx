@@ -107,14 +107,23 @@ type CardBase=HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{padd
   disabled?:boolean};
 // Os literais são escritos NOS DOIS RAMOS, sem `Exclude<Alias,…>`: quem lê a assinatura pública
 // vê os valores em vez de seguir dois aliases, e o `api-surface` os enxerga sem ginástica.
+// O CARTÃO AMARELO SEGUE A REGRA DO CELULAR (o lote 145, 04/12/2026 — o Victor, na bancada: "Bancada Aprovada"). O
+// `variant="brand"` EXIGE `action` (o que a pessoa faz ali: um botão, um campo) e NÃO é clicável inteiro (sem `render`,
+// sem `onPress`): botão dentro de botão é o defeito que o leitor de tela não perdoa, e o amarelo é "aja aqui" — a regra
+// combinada em 17/09/2026 e escrita no TIPO do nativo (`layout.tsx`). O apelido `fill="brand"` continua livre, como era: o
+// site o usa decorando e como link (a página Styling, aprovada em 02/11/2026); se ele segue a regra é pergunta à parte.
 export type CardProps=CardBase&(
-  {variant?:"base"|"raised"|"inset"|"outline"|"selected"|"danger"|"contrast"|"brand";render?:ReactElement}|
-  {variant:"interactive";render:ReactElement});
-export function Card({variant="base",padding="normal",orientation="vertical",accent,lift,fill,disabled,className,render,onPress,onClick,...props}:CardProps){
+  {variant?:"base"|"raised"|"inset"|"outline"|"selected"|"danger"|"contrast";render?:ReactElement;action?:never}|
+  {variant:"brand";
+    /** O que a pessoa faz aqui — um `Button`, um campo. Sem isto não compila (a regra do cartão amarelo, igual à do celular). */
+    action:ReactNode;render?:never;onPress?:never}|
+  {variant:"interactive";render:ReactElement;action?:never});
+export function Card({variant="base",padding="normal",orientation="vertical",accent,lift,fill,disabled,className,render,onPress,onClick,action,children,...props}:CardProps){
 const fora=!!disabled&&variant==="interactive";
 // Indisponível, o clique não age — e o link não navega: o `preventDefault` segura o `<a href>` que o `render` trouxe.
 const toque=fora?(e:React.MouseEvent<HTMLDivElement>)=>e.preventDefault():juntarToque(onPress,onClick);
-return fundirRender(render,{className:cx("card",variant!=="base"&&variant!=="brand"&&`card-${variant}`,lift&&variant==="interactive"&&"card-lift",accent&&`card-accent card-accent-${accent}`,(fill==="brand"||variant==="brand")&&"card-fill-brand",padding==="none"&&"card-flush",orientation==="horizontal"&&"card-horizontal",fora&&"card-disabled",className),...(variant==="contrast"?{"data-theme":"dark"}:null),...(fora?{"aria-disabled":true}:null),...(toque?{onClick:toque}:null),...props})}
+return fundirRender(render,{className:cx("card",variant!=="base"&&variant!=="brand"&&`card-${variant}`,lift&&variant==="interactive"&&"card-lift",accent&&`card-accent card-accent-${accent}`,(fill==="brand"||variant==="brand")&&"card-fill-brand",padding==="none"&&"card-flush",orientation==="horizontal"&&"card-horizontal",fora&&"card-disabled",className),...(variant==="contrast"?{"data-theme":"dark"}:null),...(fora?{"aria-disabled":true}:null),...(toque?{onClick:toque}:null),...props,
+  children:action!=null?<>{children}<div className="card-brand-action">{action}</div></>:children})}
 /** A mídia do cartão — a primeira das partes da especificação do `Card` (A-14). No vertical,
  *  primeira filha, ela SANGRA até a borda de cima e dos lados; no horizontal, fica à esquerda com a
  *  largura de miniatura, dentro do respiro, com o raio que sai da conta da casa (ADR-0033: raio do

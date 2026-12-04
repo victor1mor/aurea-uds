@@ -1,6 +1,6 @@
 # Calendar
 
-Month grid for picking a day, a range, or several days.
+Month grid for picking a day, a range, or several days. It draws no surface of its own: the card, popover or page that holds it gives it one.
 
 ## Usage
 

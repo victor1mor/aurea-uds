@@ -82,7 +82,8 @@ describe("GAR-15 · a moldura de celular", () => {
     const moldura = __instancias("View").find((p) => p.testID === "moldura")!;
     const m = plano(moldura.style);
     expect(m.width).toBe(200);
-    expect(m.padding).toBe(t.size.space2);
+    // Lote 145: a borda transparente conta — o que vale é a distância da beirada (recheio + borda).
+    expect(m.padding + m.borderWidth).toBe(t.size.space2);
     expect(m.borderRadius).toBe(t.size.radiusSheet);
     expect(m.backgroundColor).toBe(t.color.card);
     const img = plano(__instancias("Image")[0].style);

@@ -3,6 +3,12 @@ import { type PressableProps, type StyleProp, type ViewStyle } from "react-nativ
 import { Skeleton, type AureaSkeletonAnimation } from "./feedback.js";
 /** `surface` põe tudo num cartão. Os mesmos nomes da web. */
 export type AureaAccordionVariant = "default" | "surface";
+/** O desenho de abrir (o lote 143, o nome da web): `chevron` (a setinha, o padrão) ou `plus` (o "+" numa bolinha). */
+export type AureaAccordionIndicator = "chevron" | "plus";
+/** A altura da linha (o lote 143, o nome da web): `md` (o padrão) ou `lg` (60, o título seminegrito). */
+export type AureaAccordionSize = "md" | "lg";
+/** `horizontal` (o lote 143, o nome da web): os itens em pé, lado a lado; o aberto toma o resto da linha. */
+export type AureaAccordionOrientation = "vertical" | "horizontal";
 /** Um item — o MESMO modelo do `Accordion` da web (`AccordionItem`). */
 export interface AureaAccordionItem {
     id: string;
@@ -25,6 +31,21 @@ export interface AccordionProps {
     value?: string[];
     /** Chamado com a lista nova de abertos a cada toque. */
     onValueChange?: (value: string[]) => void;
+    /**
+     * O desenho de abrir (o lote 143, a paridade com a web): `"chevron"` (o padrão, a setinha que vira) ou `"plus"` (o "+"
+     * numa bolinha de 32, que gira e vira o "×" no amarelo quando abre).
+     */
+    indicator?: AureaAccordionIndicator;
+    /** A altura da linha (o lote 143): `"md"` (o padrão) ou `"lg"` (60, o título seminegrito, mais recheio dos lados). */
+    size?: AureaAccordionSize;
+    /**
+     * `"horizontal"` (o lote 143, a paridade com a web): o acordeão DE LADO. Cada item é um cartão em pé, fechado com 104 de
+     * largura; o aberto toma o resto da linha. Sempre há um aberto (sem `value` nem `defaultValue`, o primeiro que não está
+     * desligado), e tocar no aberto não o fecha; `multiple` não vale aqui. A altura é a de quem o põe na tela (um `flex: 1`
+     * ou uma `height` no `style`). Mais estreito que o `breakpointMd`, vira a pilha de cartões. O `variant`, o `indicator` e
+     * o `size` não valem aqui: cada item já é um cartão, sem desenho de abrir (como na web).
+     */
+    orientation?: AureaAccordionOrientation;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
@@ -36,7 +57,7 @@ export interface AccordionProps {
  * gatilho é um botão que diz se está aberto (`expanded`) dentro de um título (`header`), como o
  * dela; a resposta fechada não está na árvore, e o leitor de tela não a lê.
  */
-export declare function Accordion({ items, variant, multiple, defaultValue, value, onValueChange, style, testID, }: AccordionProps): React.JSX.Element;
+export declare function Accordion({ items, variant, multiple, defaultValue, value, onValueChange, indicator, size, orientation, style, testID, }: AccordionProps): React.JSX.Element;
 export type AureaScrollShadowOrientation = "horizontal" | "vertical";
 /**
  * Em que ponta o fio pode aparecer. `auto` e `both` são as duas pontas — e são o mesmo, como no

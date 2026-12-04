@@ -83,6 +83,30 @@
       "type": "string",
       "default": "—",
       "description": "The field width: \"20rem\" or \"auto\". Without it, 100% of the line as always. `size` changes height and type, never width."
+    },
+    {
+      "name": "onSearchChange",
+      "type": "(query: string) => void",
+      "default": "—",
+      "description": "Called with the text once the typing pauses for searchDelay — the place to run a search that costs something. Clearing (the X or Escape) calls it with \"\". onChange still runs on every key. The same name as the native SearchField."
+    },
+    {
+      "name": "searchDelay",
+      "type": "number",
+      "default": "250",
+      "description": "How long the typing must pause before onSearchChange, in ms; 0 calls on every key. The same default as the native SearchField and Combobox."
+    },
+    {
+      "name": "clearable",
+      "type": "boolean",
+      "default": "true",
+      "description": "The Aurea clear button, shown while there is text. false removes it; Escape still clears. The same name as the native SearchField."
+    },
+    {
+      "name": "onSubmit",
+      "type": "(query: string) => void",
+      "default": "—",
+      "description": "Called on Enter with the text. With it, Enter does not submit a form around the field — the app does. The same name as the native SearchField."
     }
   ]
 }

@@ -64,7 +64,7 @@ import {
   type StyleProp, type ViewStyle,
 } from "react-native";
 import {Button} from "./actions.js";
-import {canto, cantosDeCima, criarFolha} from "./estilos.js";
+import {canto, cantosDeCima, criarFolha, dentroDaBorda} from "./estilos.js";
 import {NaSuperficie} from "./superficie.js";
 import {CloseButton, IconButton} from "./actions.js";
 import {RecuoDaFolha} from "./screen.js";
@@ -88,7 +88,7 @@ const folha = criarFolha((t: AureaTokens) => ({
   // 0.32.0 (ADR-0066): a janela do pacote NATIVO da referência — recheio de 20 (era 24, o da web),
   // título 18 em peso médio e descrição 16 (no componente).
   superficie: {
-    width: "100%", maxWidth: 560, padding: t.size.space5,
+    width: "100%", maxWidth: 560, padding: dentroDaBorda(t, t.size.space5),
     borderWidth: t.size.borderWidth, borderColor: "transparent",
     ...canto(t.size.radiusCard),
     backgroundColor: t.color.popover,

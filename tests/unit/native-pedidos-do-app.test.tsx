@@ -131,7 +131,8 @@ describe("C4 · o segmento escolhido usa a MARCA, não o texto comum", () => {
     expect(cores).toContain(claro.color.primaryForeground);
     expect(cores).not.toContain(claro.color.primaryEmphasis);
     expect(cores).not.toContain(corDoEscolhido(claro));
-    const fundos = __instancias("Pressable").map((p) => StyleSheet.flatten(p.style)?.backgroundColor);
+    // Lote 145: deitada, a cápsula que se pinta é o `View` de DENTRO da opção que se toca (o toque de 44).
+    const fundos = __instancias("View").map((p) => StyleSheet.flatten(p.style)?.backgroundColor);
     expect(fundos).toContain(claro.color.primary);
   });
 

@@ -140,7 +140,7 @@ const folha = criarFolha((t: AureaTokens) => ({
   polegar: {position: "absolute", left: t.size.space05 - t.size.borderWidth, ...canto(t.size.radiusFull)},
 
   segmentada: {
-    flexDirection: "row", alignSelf: "flex-start", gap: 3, padding: 3,
+    flexDirection: "row", alignSelf: "flex-start", gap: 3, padding: dentroDaBorda(t, t.size.space1),
     minHeight: t.size.controlHMd, ...canto(t.size.radiusControl),
     backgroundColor: t.color.muted, borderWidth: t.size.borderWidth, borderColor: "transparent",
   },
@@ -159,6 +159,9 @@ const folha = criarFolha((t: AureaTokens) => ({
   // mínimo, e base zero repartiria igual de novo — o defeito acima. Com base `auto`, os segmentos
   // ficam de larguras parecidas, não iguais. Simulado no Yoga: 343 de 343, sem quebrar.
   segmentoCheio: {flexGrow: 1, flexShrink: 0, flexBasis: "auto"},
+  // Deitada (o lote 145): o fundo cinza como o das abas em cápsula — sem borda, 4 dos lados e nada em cima e embaixo; a
+  // folga do toque está DENTRO de cada opção (ver o componente).
+  segmentadaDeToque: {borderWidth: 0, paddingVertical: 0, paddingHorizontal: t.size.space1},
   segmentadaCheia: {flexGrow: 1},
   // A CÁPSULA ESCOLHIDA é o AMARELO DA MARCA, como o botão primário (decisão do Victor, 24/10/2026, vendo as duas formas
   // desenhadas: *"O amarelo por trás, como o botão, na barra de baixo e na aba escolhida."*) — o nome vai na tinta do botão
@@ -1468,16 +1471,31 @@ export function SegmentedControl({
   const inativo = disabled ?? campo?.disabled;
   // S-04 (05/11/2026): o escolhido DESLIZA de um segmento ao outro (`deslize.tsx`). A pintura do indicador é a mesma do
   // segmento aceso; enquanto ele não está no lugar, o segmento se pinta sozinho, como sempre.
-  const fila = useFilaQueDesliza(value);
   const emPe = orientation === "vertical";
   const quebra = !!wrap && !emPe;
+  // O TOQUE DE 44 (o lote 145, 04/12/2026 — o Victor, na bancada: "Bancada Aprovada", a forma "igual às abas em cápsula"):
+  // deitado e numa linha só, a opção que se toca tem o recheio transparente em cima e embaixo, e a cápsula que se pinta vai
+  // DENTRO dela, na altura do controle. É a conta das abas em cápsula do `Tabs` (o lote 121): o fundo cinza com 44, a
+  // cápsula com 36. Não é `hitSlop`: o TalkBack não o enxerga. Em pé e com quebra, como era.
+  const deitada = !emPe && !quebra;
   // A altura do degrau (o lote 139): a cápsula na altura do controle dele; o `2xl` é o segmento de 48 com o recheio de 4
   // em volta, a conta da web (`.segmented-2xl`).
   const altura = size === "sm" ? t.size.controlHSm : size === "lg" ? t.size.controlHLg : size === "xl" ? t.size.controlHXl
     : size === "2xl" ? t.size.space12 + 2 * t.size.space1 : t.size.controlHMd;
   const grande = size === "2xl";
+  const folga = deitada ? Math.max(t.size.space1, ((t.size.targetMin ?? 44) - altura) / 2) : 0;
+  const fila = useFilaQueDesliza(value, folga);
   const pinturaDoAceso = [s.segmentoAtivo, pele && {backgroundColor: pele.fundo,
     boxShadow: [...(pele.aro ? [aroDoEstilo(t, pele.aro)] : []), ...(pele.sombra ? t.shadowLayers.shadowSm : [])]}];
+  // Deitada, a cápsula que se pinta é um `View` DENTRO da opção que se toca (o lote 145). `collapsable={false}`: caixa só
+  // com canto que ganha cor depois de montada sai QUADRADA no Android (react-native#52415, `native-capsula-android.test.tsx`).
+  const embrulhar = (conteudo: React.ReactElement<{children?: React.ReactNode}>, ativo: boolean, comPonto: boolean) =>
+    !deitada ? conteudo.props.children : (
+    <View collapsable={false} style={[s.segmento, {minHeight: altura}, ativo && !fila.pronto && pinturaDoAceso,
+      comPonto && s.segmentoComPonto]}>
+      {conteudo}
+    </View>
+  );
   const trilho = (
     // 🔴 ELE NÃO ROLAVA, E ISSO NÃO ERA ESCOLHA — ERA TRADUÇÃO QUE FALTOU.
     // O consumidor mediu em 17/09/2026: seis tipos de manutenção não cabem numa tela de 360dp, e
@@ -1493,7 +1511,7 @@ export function SegmentedControl({
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={label ?? campo?.label}
-        style={[s.segmentada, {minHeight: altura}, fullWidth && s.segmentadaCheia,
+        style={[s.segmentada, deitada ? s.segmentadaDeToque : {minHeight: altura}, fullWidth && s.segmentadaCheia,
           quebra && {flexWrap: "wrap", ...canto(t.size.radiusCard)},
           emPe && {flexDirection: "column", alignSelf: "stretch", ...canto(t.size.radiusCard)},
           inativo && s.desabilitado, style]}
@@ -1513,11 +1531,15 @@ export function SegmentedControl({
               accessibilityRole="radio"
               {...estadoAcessivel({checked: ativo, disabled: !!fora})}
               accessibilityLabel={typeof it.label === "string" ? it.label : undefined}
-              style={[s.segmento, fullWidth && s.segmentoCheio, ativo && !fila.pronto && pinturaDoAceso,
-                (pele?.ponto || it.icon != null) && s.segmentoComPonto,
-                quebra && {minHeight: altura - 2 * t.size.space1},
-                emPe && {alignSelf: "stretch", paddingVertical: t.size.space2},
-                it.disabled && !inativo && {opacity: t.size.opacityDisabled}]}>
+              style={deitada
+                ? [{paddingVertical: folga, justifyContent: "center"}, fullWidth && s.segmentoCheio,
+                  it.disabled && !inativo && {opacity: t.size.opacityDisabled}]
+                : [s.segmento, fullWidth && s.segmentoCheio, ativo && !fila.pronto && pinturaDoAceso,
+                  (pele?.ponto || it.icon != null) && s.segmentoComPonto,
+                  quebra && {minHeight: altura - 2 * t.size.space1},
+                  emPe && {alignSelf: "stretch", paddingVertical: t.size.space2},
+                  it.disabled && !inativo && {opacity: t.size.opacityDisabled}]}>
+            {embrulhar(<>
             {/* O ponto do `dot`: o lugar existe em todos os segmentos, e só o aceso o pinta. `collapsable={false}`: caixa
                 só com raio que ganha cor depois de montada sai QUADRADA no Android (react-native#52415, a regra do
                 `native-capsula-android.test.tsx`). */}
@@ -1548,6 +1570,7 @@ export function SegmentedControl({
                   {it.label}
                 </Text>
               : it.label}
+            </>, ativo, !!(pele?.ponto || it.icon != null))}
           </Pressable>
           );
         })}

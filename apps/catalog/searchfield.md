@@ -22,6 +22,8 @@ import {SearchField} from "@aurea-uds/react";
 
 - For search that opens a list of results as you type, compose it with Combobox.
 
+- The same props as the native SearchField: onSearchChange (after searchDelay, 250 ms by default), clearable and onSubmit (Enter).
+
 - Pair with a scope Select when the same query can run over different sets.
 
 ## Examples
@@ -41,6 +43,34 @@ Search plus scope: the pair that heads most collections.
 ```tsx
 <SearchField placeholder="Filter rows…" />
 <Select aria-label="Category" defaultValue="all"><option value="all">All categories</option></Select>
+```
+
+### Waiting for a pause
+
+onSearchChange runs once the typing stops for searchDelay ms, so a remote search is not fired on every key. onChange still runs on every key; clearing with the X searches for "".
+
+```tsx
+<Field label="Search orders">
+  <SearchField onSearchChange={runSearch} searchDelay={400} placeholder="Order number" />
+</Field>
+```
+
+### Search on Enter
+
+onSubmit runs on Enter with the text. With it, Enter does not submit a form around the field: the app does.
+
+```tsx
+<Field label="Search the archive" hint="Press Enter to search">
+  <SearchField onSubmit={runSearch} placeholder="Contract name" />
+</Field>
+```
+
+### Without the clear button
+
+clearable={false} removes the X; Escape still clears the field.
+
+```tsx
+<Field label="Tag"><SearchField icon="funnel" clearable={false} defaultValue="urgent" /></Field>
 ```
 
 ### As a filter
@@ -69,3 +99,7 @@ When the query costs something to run, give it an explicit button as well as Ent
 | `value / defaultValue` | `string` | — | Controlled or uncontrolled. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. The glyph shrinks with it. |
 | `width` | `string` | — | The field width: "20rem" or "auto". Without it, 100% of the line as always. `size` changes height and type, never width. |
+| `onSearchChange` | `(query: string) => void` | — | Called with the text once the typing pauses for searchDelay — the place to run a search that costs something. Clearing (the X or Escape) calls it with "". onChange still runs on every key. The same name as the native SearchField. |
+| `searchDelay` | `number` | 250 | How long the typing must pause before onSearchChange, in ms; 0 calls on every key. The same default as the native SearchField and Combobox. |
+| `clearable` | `boolean` | true | The Aurea clear button, shown while there is text. false removes it; Escape still clears. The same name as the native SearchField. |
+| `onSubmit` | `(query: string) => void` | — | Called on Enter with the text. With it, Enter does not submit a form around the field — the app does. The same name as the native SearchField. |

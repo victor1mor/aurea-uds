@@ -90,6 +90,7 @@ describe("R-24 · o selo preso, do jeito da referência principal", () => {
     expect(e.position).toBeUndefined();
     expect(e.minWidth).toBeUndefined();
     expect(e.transform).toBeUndefined();
-    expect(e.paddingVertical).toBe(t.size.space05);
+    // Lote 145: a borda transparente conta — o que vale é a distância da beirada (recheio + borda).
+    expect(e.paddingVertical + e.borderWidth).toBe(t.size.space05);
   });
 });

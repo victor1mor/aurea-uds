@@ -64,6 +64,10 @@ function rolador(el:HTMLElement):HTMLElement{
   return (document.scrollingElement as HTMLElement|null)??document.documentElement;
 }
 const ehPagina=(sc:HTMLElement)=>sc===document.scrollingElement||sc===document.documentElement;
+// O topo da caixa que rola, na tela (0 quando quem rola é a página). A âncora se mede A PARTIR DELE (o lote 145, 04/12/2026
+// — o Victor, na bancada: "Bancada Aprovada"): medida na tela, a conta errava quando a caixa andava na tela entre a medida e
+// a correção (no banco estreito, a rodinha que entra fora da caixa a empurra 48, e a conversa saía do lugar dentro dela).
+const topoDaCaixa=(sc:HTMLElement)=>ehPagina(sc)?0:sc.getBoundingClientRect().top;
 function useVigia(alvo:React.RefObject<HTMLDivElement|null>,ligado:boolean,avisar:(()=>void)|undefined,deps:unknown[]){
   const cb=React.useRef(avisar);
   cb.current=avisar;
@@ -104,8 +108,8 @@ export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter
     // começa na tela (uma mensagem maior que ela), vale a que está à vista.
     ancora.current=null;
     let vista:HTMLElement|undefined;
-    for(const it of Array.from(itens)){const r=it.getBoundingClientRect();if(r.bottom<=alto)continue;vista??=it;if(r.top>=alto){ancora.current={id:it.dataset.messageId!,top:r.top};break}}
-    if(!ancora.current&&vista)ancora.current={id:vista.dataset.messageId!,top:vista.getBoundingClientRect().top};
+    for(const it of Array.from(itens)){const r=it.getBoundingClientRect();if(r.bottom<=alto)continue;vista??=it;if(r.top>=alto){ancora.current={id:it.dataset.messageId!,top:r.top-alto};break}}
+    if(!ancora.current&&vista)ancora.current={id:vista.dataset.messageId!,top:vista.getBoundingClientRect().top-alto};
     const ultimo=itens[itens.length-1];
     noFim.current=!ultimo||ultimo.getBoundingClientRect().bottom<=baixo+1;
     ultimoTopo.current=sc.scrollTop;
@@ -141,7 +145,7 @@ export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter
     else if(chegou&&noFim.current&&!hasMoreAfter)irAoFim();
     else if(ancora.current){
       const it=el.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(ancora.current.id)}"]`);
-      if(it)sc.scrollTop+=it.getBoundingClientRect().top-ancora.current.top;
+      if(it)sc.scrollTop+=it.getBoundingClientRect().top-topoDaCaixa(sc)-ancora.current.top;
     }
     if(chegou){const novo=el.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(ultimoId!)}"]`);setAnuncio(novo?.textContent??"")}
     ultimoAntes.current=ultimoId;
@@ -153,7 +157,7 @@ export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter
     const el=raiz.current;if(!el)return;
     const sc=rolador(el);
     if(noFim.current&&!hasMoreAfterRef.current)sc.scrollTop=sc.scrollHeight;
-    else if(ancora.current){const it=el.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(ancora.current.id)}"]`);if(it)sc.scrollTop+=it.getBoundingClientRect().top-ancora.current.top}
+    else if(ancora.current){const it=el.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(ancora.current.id)}"]`);if(it)sc.scrollTop+=it.getBoundingClientRect().top-topoDaCaixa(sc)-ancora.current.top}
     medir();
   },[medir]);
   // AS FAIXAS DAS PONTAS MUDAM DE ALTURA NA MESMA TROCA (lote 141, 03/12/2026). Ao pedir as antigas, a faixa de cima ganha a

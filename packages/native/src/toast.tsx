@@ -57,7 +57,7 @@ import {Animated, Easing, View, type StyleProp, type ViewStyle} from "react-nati
 import {SafeAreaInsetsContext, initialWindowMetrics} from "react-native-safe-area-context";
 
 import {CloseButton} from "./actions.js";
-import {canto, criarFolha} from "./estilos.js";
+import {canto, criarFolha, dentroDaBorda} from "./estilos.js";
 import {Icon, type AureaIcon} from "./icon.js";
 import {ICONE_DA_VARIANTE, type AureaAlertVariant} from "./feedback.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
@@ -81,7 +81,7 @@ const folha = criarFolha((t: AureaTokens) => ({
   },
   aviso: {
     // 0.32.0: 16 de recheio, o do aviso do nativo da referência (era 14, o da web antiga).
-    flexDirection: "row", alignItems: "center", gap: 11, padding: t.size.space4,
+    flexDirection: "row", alignItems: "center", gap: 11, padding: dentroDaBorda(t, t.size.space4),
     maxWidth: 360, width: "100%", alignSelf: "flex-end",
     borderWidth: t.size.borderWidth, borderColor: "transparent",
     // HER-02 (06/10/2026): era `radiusLg` (16). O aviso é superfície flutuante, e superfície
