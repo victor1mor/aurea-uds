@@ -2256,12 +2256,12 @@ for (const theme of ["dark", "light"] as const) {
       .toBeGreaterThan(0);
 
     // ── Lote 4 do BUILDING.md ───────────────────────────────────────────────────────────
-    // 18. Calendar: superfície flutuante da Aurea, dia com a área de toque de um controle e
-    //     em pill, e os três estados que o motor só marca em `data-*` — sem regra, o CSS
-    //     dele (que não importamos) faria falta e o selecionado ficaria igual ao normal.
-    expect(m.calendar.raio, "o calendário é superfície flutuante: raio de card")
-      .toBe(m.calendar.radiusCard);
-    expect(m.calendar.fundo, "tem superfície própria").not.toBe("rgba(0, 0, 0, 0)");
+    // 18. Calendar: SEM superfície própria (o lote 144: 5 de 6 referências — quem dá a superfície
+    //     é quem o recebe; antes ele era um cartão de canto 22), dia com a área de toque de um
+    //     controle e em pill, e os três estados que o motor só marca em `data-*` — sem regra, o
+    //     CSS dele (que não importamos) faria falta e o selecionado ficaria igual ao normal.
+    expect(m.calendar.raio, "o calendário solto não é cartão: sem canto").toBe(0);
+    expect(m.calendar.fundo, "sem fundo próprio: o fundo é o de quem o recebe").toBe("rgba(0, 0, 0, 0)");
     expect(m.calendar.diaW, "o dia tem a largura de um controle").toBe(m.calendar.controlMd);
     expect(m.calendar.diaH, "o dia tem a altura de um controle").toBe(m.calendar.controlMd);
     expect(m.calendar.diaRaio, "dia em pill, como todo controle da Aurea")

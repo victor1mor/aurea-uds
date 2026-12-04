@@ -5830,7 +5830,11 @@ button.tag-main { cursor:pointer; }
    atributo não é classe. Estado medido em 01/08/2026: data-selected, data-today, data-outside,
    data-disabled e data-hidden — este último é obrigatório, senão o dia escondido das pontas
    APARECE (o motor conta com o CSS dele para escondê-lo, e nós não importamos o CSS dele). */
-.calendar { display:inline-block; padding:var(--space-3); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--surface-1); }@supports (corner-shape: superellipse(2)){.calendar{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
+/* SEM CARTÃO PRÓPRIO (o lote 144, a medida que o lote 134 deixou): o calendário solto era um cartão (recheio 12, o fundo
+   `--surface-1` e o canto de 22), e dentro de um `Card` ou de um `Popover` virava um cartão dentro do cartão. Em 5 de 6
+   referências ele não tem superfície: quem a dá é quem o recebe (o cartão, a janelinha, a página) — o jeito que o
+   `DatePicker` já tinha (a regra do `.date-picker-popover`, mais abaixo). */
+.calendar { display:inline-block; padding:0; border:0; border-radius:0; background:transparent; }
 .calendar-months { position:relative; }
 /* 0.32.0, o calendário da referência, lido no CSS publicado dela: o mês no COMEÇO, em 14 peso médio, e as
    duas setas juntas no FIM, botões de 24 na cor de letra da marca; 16 até a grade; o nome do dia em 12
