@@ -97,7 +97,8 @@ describe("R-02 · `Topbar inset`", () => {
 
   it("as caixas com margem própria ignoram a prop", () => {
     render(<Envolve><Topbar testID="t" variant="floating" inset="none" /></Envolve>);
-    expect(recuo()).toBe(claro.size.space4);
+    // Lote 145: a borda transparente conta — o que vale é a distância da beirada (recheio + borda).
+    expect(recuo() + plano(ultima("View", "t")?.style).borderWidth).toBe(claro.size.space4);
   });
 });
 

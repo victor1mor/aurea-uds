@@ -174,6 +174,7 @@ describe("MT-02 · Card accent: o traço no topo", () => {
     render(<AureaProvider theme="light"><Card testID="c"><Text>Caixa</Text></Card></AureaProvider>);
     expect(__instancias("View").some((p) => p.pointerEvents === "none" && plano(p.style).overflow === "hidden")).toBe(false);
     expect(viewCom("c").paddingTop).toBeUndefined();
-    expect(viewCom("c").padding).toBe(CLARO.size.cardPad);
+    // Lote 145: a borda transparente conta — o que vale é a distância da beirada (recheio + borda).
+    expect(viewCom("c").padding + viewCom("c").borderWidth).toBe(CLARO.size.cardPad);
   });
 });

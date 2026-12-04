@@ -105,6 +105,12 @@
       "description": "Paints the whole card in the brand colour, with the ink on top (--primary-foreground): the title, the supporting text and anything that reads the card colour follow. The accent stroke is hidden (brand on brand); an interactive card keeps the colour under the pointer. Under the Aurea Ember brand, the card stays a regular card. `variant=\"brand\"` is the same card, with the native name."
     },
     {
+      "name": "action",
+      "type": "ReactNode",
+      "default": "—",
+      "description": "Required when variant is \"brand\": what the person does here — a Button, a field. It sits under the content, 12px below it. The brand card is never a target as a whole (no render, no onPress): brand yellow means \"act here\", and the action is the button inside — the same rule as on native. The `fill=\"brand\"` alias keeps working without it."
+    },
+    {
       "name": "padding",
       "type": "\"normal\" | \"none\"",
       "default": "\"normal\"",

@@ -3108,7 +3108,12 @@ const paginas = [
     // site era um tom mais escura, e o texto de destaque do nativo, que passa no fundo do app, ficava abaixo da régua nela.
     `html[data-theme="light"] .demo-panel[data-panel="preview"]{background:${nativo.fundoDoApp("light")}}`,
     `html:not([data-theme="light"]) .demo-panel[data-panel="preview"]{background:${nativo.fundoDoApp("dark")}}`,
-    nativo.folha(),
+    // A FOLHA PRONTA NUMA CAMADA (o lote 145, 04/12/2026 — o Victor, na bancada: "Bancada Aprovada"). O motor do celular no
+    // navegador escreve a folha VIVA na hora (`#react-native-stylesheet`, no começo do `<head>`), e esta folha pronta vinha
+    // DEPOIS dela: a regra de base do motor que ela repete (`.css-… { background-color: rgba(0,0,0,0) … }`) apagava toda
+    // cor que só existe na viva — as criadas na hora, como as da Ember (o `Avatar` sem fundo; 15 de 28 páginas medidas).
+    // Numa camada, ela vale antes de a página acender e sempre perde para a viva, que não tem camada.
+    `@layer nativo-pronto{${nativo.folha()}}`,
   ].join("\n") + "\n");
 }
 

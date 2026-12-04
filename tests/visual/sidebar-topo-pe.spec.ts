@@ -55,7 +55,8 @@ test("4-C · a variação 11: as medidas da bancada das quinze", async ({page: p
   expect(m.item!.y, "o primeiro item, 56 abaixo do topo do quadrinho").toBe(76);
   expect(m.pessoa, JSON.stringify(m)).toMatchObject({x: 4, h: 56, deBaixo: 12});
   expect(m.foto, JSON.stringify(m)).toMatchObject({x: 16, w: 40, h: 40});
-  expect(m.sair, JSON.stringify(m)).toMatchObject({x: 215, w: 32, h: 32});
+  // 216 desde o lote 145: o recheio da lateral desconta a borda transparente, e o miolo ganha 1 de cada lado (era 215).
+  expect(m.sair, JSON.stringify(m)).toMatchObject({x: 216, w: 32, h: 32});
 });
 
 test("4-C · só o meio rola: o topo e o pé ficam no lugar", async ({page: p, baseURL}) => {

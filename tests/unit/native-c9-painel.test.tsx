@@ -27,7 +27,8 @@ const painel = () => estilo(__instancias("View").filter((p) => p.accessibilityLa
 describe("C9 · o painel do `Tabs`", () => {
   it("o padrão continua o cartão `inset`: recheio e fundo de cartão", () => {
     render(<Envolve><Tabs tabs={ABAS} value="r" /></Envolve>);
-    expect(painel().padding).toBe(t.size.cardPad);
+    // Lote 145: a borda transparente conta — o que vale é a distância da beirada (recheio + borda).
+    expect(painel().padding + painel().borderWidth).toBe(t.size.cardPad);
     expect(painel().backgroundColor).toBe(t.color.surfaceInset);
   });
 

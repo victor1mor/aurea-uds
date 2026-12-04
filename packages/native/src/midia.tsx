@@ -40,7 +40,7 @@ import {
   Image as ImageRN, Platform, Pressable, View,
   type ImageSourcePropType, type ImageStyle, type StyleProp, type ViewStyle,
 } from "react-native";
-import {canto, criarFolha, estadoAcessivel} from "./estilos.js";
+import {canto, criarFolha, estadoAcessivel, dentroDaBorda} from "./estilos.js";
 import {Icon, type AureaIcon} from "./icon.js";
 import {Grid} from "./layout.js";
 import {Dialog} from "./overlays.js";
@@ -63,7 +63,7 @@ const folha = criarFolha((t: AureaTokens) => ({
   // GAR-15 (0.28.0): a moldura de celular — os mesmos tokens da web (`.image-frame-phone`): a
   // superfície do cartão, a borda, a sombra média e o canto da folha de baixo; o de dentro acompanha.
   moldura: {
-    padding: t.size.space2,
+    padding: dentroDaBorda(t, t.size.space2),
     borderWidth: t.size.borderWidth, borderColor: "transparent",
     ...canto(t.size.radiusSheet),
     backgroundColor: t.color.card,

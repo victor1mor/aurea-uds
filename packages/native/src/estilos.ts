@@ -358,7 +358,7 @@ export const cantosDaBarra = (raio: number, baixo: number) =>
  */
 export const peleDoCartao = (t: AureaTokens) => ({
   ...canto(t.size.radiusCard),
-  padding: t.size.cardPad,
+  padding: dentroDaBorda(t, t.size.cardPad),
   backgroundColor: t.color.card,
   borderWidth: t.size.borderWidth,
   borderColor: "transparent",

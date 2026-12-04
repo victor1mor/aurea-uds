@@ -1272,7 +1272,9 @@ for (const theme of ["dark", "light"] as const) {
                 padDoPainel: parseFloat(cs.paddingLeft),
                 raioDoPainel: parseFloat(cs.borderTopLeftRadius),
                 // A conta é no raio do token (o do canto contínuo é 1,5 × ele, nos dois lados).
-                erro: +(efetivo / K + parseFloat(cs.paddingLeft) - parseFloat(cs.borderTopLeftRadius) / K).toFixed(1),
+                // Lote 145: a distância até a linha é a BORDA + o recheio (a borda transparente do "sem linha" também
+                // afasta a linha da curva de fora); antes a conta esquecia a borda e aceitava 1 de erro.
+                erro: +(efetivo / K + parseFloat(cs.borderLeftWidth) + parseFloat(cs.paddingLeft) - parseFloat(cs.borderTopLeftRadius) / K).toFixed(1),
               };
             })(),
             painelPadding: parseFloat(getComputedStyle(lista.parentElement!).paddingLeft),
@@ -1450,7 +1452,8 @@ for (const theme of ["dark", "light"] as const) {
                     fundos: ["info", "success", "warning", "danger"].map(t => est(`.toast-${t}`).backgroundColor),
                     titulos: ["info", "success", "warning", "danger"].map(t => est(`.toast-${t} .toast-title`).color),
                     icones: ["info", "success", "warning", "danger"].map(t => est(`.toast-${t} .toast-indicator`).color),
-                    recheioV: parseFloat(est(".toast").paddingTop), recheioH: parseFloat(est(".toast").paddingLeft),
+                    // Lote 145: da beirada — a borda transparente mais o recheio (a borda não empurra o conteúdo).
+                    recheioV: parseFloat(est(".toast").borderTopWidth) + parseFloat(est(".toast").paddingTop), recheioH: parseFloat(est(".toast").borderLeftWidth) + parseFloat(est(".toast").paddingLeft),
                     raio: parseFloat(est(".toast").borderTopLeftRadius),
                     tituloFs: parseFloat(est(".toast-title").fontSize), tituloLh: parseFloat(est(".toast-title").lineHeight),
                     tituloPeso: est(".toast-title").fontWeight, descFs: parseFloat(est(".toast-description").fontSize),
@@ -1518,7 +1521,7 @@ for (const theme of ["dark", "light"] as const) {
                        chipsGap: parseFloat(est(".combobox-chips").columnGap)},
             dropzone: {display: est(".dropzone").display, raio: parseFloat(est(".dropzone").borderTopLeftRadius),
                        radiusCard: emPx("--radius-card"), tracejada: est(".dropzone").borderTopStyle,
-                       pad: parseFloat(est(".dropzone").paddingTop)},
+                       pad: parseFloat(est(".dropzone").borderTopWidth) + parseFloat(est(".dropzone").paddingTop)}, // lote 145: da beirada
             // Ações
             iconBtn: {w: caixa(".btn-icon").width, h: caixa(".btn-icon").height,
                       quadrado: Math.abs(caixa(".btn-icon").width - caixa(".btn-icon").height) <= 1,
@@ -1857,7 +1860,7 @@ for (const theme of ["dark", "light"] as const) {
             // Os 6 de portal
             dialog: {raio: parseFloat(est(".dialog").borderTopLeftRadius), radiusCard: emPx("--radius-card"),
                      largura: caixa(".dialog").width, bg: est(".dialog").backgroundColor,
-                     recheio: parseFloat(est(".dialog").paddingTop),
+                     recheio: parseFloat(est(".dialog").borderTopWidth) + parseFloat(est(".dialog").paddingTop), // lote 145: da beirada
                      xTam: caixa(".dialog > .dialog-close").width,
                      xTopo: caixa(".dialog > .dialog-close").top - caixa(".dialog").top,
                      xFim: caixa(".dialog").right - caixa(".dialog > .dialog-close").right,
@@ -1900,7 +1903,7 @@ for (const theme of ["dark", "light"] as const) {
             tooltip: {raio: parseFloat(est(".tooltip").borderTopLeftRadius),
                       bg: est(".tooltip").backgroundColor, maxW: est(".tooltip").maxWidth,
                       fs: parseFloat(est(".tooltip").fontSize), textSm: emPx("--text-sm", "font-size"),
-                      lh: parseFloat(est(".tooltip").lineHeight), recheio: parseFloat(est(".tooltip").paddingLeft)},
+                      lh: parseFloat(est(".tooltip").lineHeight), recheio: parseFloat(est(".tooltip").borderLeftWidth) + parseFloat(est(".tooltip").paddingLeft)} /* lote 145: da beirada */,
             // SortableList (L3). Aqui a pele carrega comportamento — ver o comentário no corpo.
             ordenavel: (() => {
               const solto = document.querySelector(".sortable-item:not([data-grabbed])")!;

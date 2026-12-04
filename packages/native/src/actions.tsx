@@ -20,7 +20,7 @@
 //                 do Lote 3. Aparência sem consumidor é a ADR-0034 ("ter a variante não é usar").
 import * as React from "react";
 import {AccessibilityInfo, Animated, Platform, Pressable, Share, View, type GestureResponderEvent, type LayoutChangeEvent, type PressableProps} from "react-native";
-import {aroDoEstilo, brilhoDoBotao, canto, comOpacidade, criarFolha, fioDoAcabamento, misturaOpaca, preenchimento, REACAO_AO_TOQUE, estadoAcessivel} from "./estilos.js";
+import {aroDoEstilo, brilhoDoBotao, canto, comOpacidade, criarFolha, fioDoAcabamento, misturaOpaca, preenchimento, REACAO_AO_TOQUE, estadoAcessivel, dentroDaBorda} from "./estilos.js";
 import {AnelQueGira} from "./giro.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
 import {TextoQueTroca, useLarguraQueAcompanha, useSegurar} from "./vida.js";
@@ -365,7 +365,8 @@ function CorpoDoBotao({
   const medida = MEDIDA[size](t.size);
   const caixa = React.useMemo(() => ({
     height: medida.altura,
-    paddingHorizontal: medida.recheio,
+    // Lote 145: o recheio desconta a borda transparente (a borda não empurra o texto, como o campo da 0.91.0).
+    paddingHorizontal: dentroDaBorda(t, medida.recheio),
     gap: medida.vao,
     // Sem linha (16/10/2026): o de CONTORNO, sem a linha, ganha o fundo — o tom a 16%, o neutro a 10%. A letra do tom de
     // estado, no claro, vai 20% para a cor do texto (`corDaLetra`): a "C" da bancada.

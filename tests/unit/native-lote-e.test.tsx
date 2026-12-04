@@ -187,15 +187,17 @@ describe("Badge · as medidas do Chip da referência no nativo, e a letra inteir
     expect(letra().fontSize).toBe(t.size[fonte]);
     expect(letra().lineHeight).toBe(t.size[linha]);
     expect(letra().lineHeight).toBeGreaterThanOrEqual(letra().fontSize * 1.3);
-    expect(selo().paddingHorizontal).toBe(t.size[px]);
-    expect(selo().paddingVertical).toBe(t.size[py]);
+    // Lote 145: a borda transparente conta — o que vale é a distância da beirada (recheio + borda).
+    expect(selo().paddingHorizontal + selo().borderWidth).toBe(t.size[px]);
+    expect(selo().paddingVertical + selo().borderWidth).toBe(t.size[py]);
   });
   it("lg: letra 16, linha 24, recheio 16 × 6 (6 = space1 × 1,5, a conta da referência)", () => {
     render(<Envolve><Badge size="lg">Pago</Badge></Envolve>);
     expect(letra().fontSize).toBe(t.size.textBase);
     expect(letra().lineHeight).toBe(t.size.space6);
-    expect(selo().paddingHorizontal).toBe(t.size.space4);
-    expect(selo().paddingVertical).toBe(t.size.space1 * 1.5);
+    // Lote 145: a borda transparente conta — o que vale é a distância da beirada (recheio + borda).
+    expect(selo().paddingHorizontal + selo().borderWidth).toBe(t.size.space4);
+    expect(selo().paddingVertical + selo().borderWidth).toBe(t.size.space1 * 1.5);
   });
   it("xs é nosso: 16 de altura, letra 12 e linha 16", () => {
     render(<Envolve><Badge size="xs" count={3} /></Envolve>);

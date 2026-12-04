@@ -71,8 +71,9 @@ describe("R-12 · Tabs: o jeito sublinhado da referência, com o fio da casa", (
     render(<Envolve><Tabs tabs={abas} value="geral" variant="secondary" /></Envolve>);
     const e = plano(tabs()[1]);
     expect(e.paddingHorizontal).toBe(t.size.space3);
-    expect(e.paddingVertical).toBe(t.size.space1 + t.size.space05);
-    expect(e.minHeight).toBe(t.size.controlHMd);
+    // Lote 145 (04/12/2026, "Bancada Aprovada"): o toque de 44 — 4 a mais em cima e embaixo (era 6 e a altura de controle).
+    expect(e.paddingVertical).toBe(t.size.space2 + t.size.space05);
+    expect(e.minHeight).toBe(t.size.targetMin);
   });
   it("secondary: só a aba aberta leva o fio amarelo, e sem o fundo da cápsula", () => {
     render(<Envolve><Tabs tabs={abas} value="aparencia" variant="secondary" /></Envolve>);

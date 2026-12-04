@@ -23,13 +23,22 @@ type CardBase = HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement> &
     disabled?: boolean;
 };
 export type CardProps = CardBase & ({
-    variant?: "base" | "raised" | "inset" | "outline" | "selected" | "danger" | "contrast" | "brand";
+    variant?: "base" | "raised" | "inset" | "outline" | "selected" | "danger" | "contrast";
     render?: ReactElement;
+    action?: never;
+} | {
+    variant: "brand";
+    /** O que a pessoa faz aqui — um `Button`, um campo. Sem isto não compila (a regra do cartão amarelo, igual à do celular). */
+    action: ReactNode;
+    render?: never;
+    onPress?: never;
+    onClick?: never;
 } | {
     variant: "interactive";
     render: ReactElement;
+    action?: never;
 });
-export declare function Card({ variant, padding, orientation, accent, lift, fill, disabled, className, render, onPress, onClick, ...props }: CardProps): ReactElement<unknown, string | React.JSXElementConstructor<any>>;
+export declare function Card({ variant, padding, orientation, accent, lift, fill, disabled, className, render, onPress, onClick, action, children, ...props }: CardProps): ReactElement<unknown, string | React.JSXElementConstructor<any>>;
 export declare namespace Card {
     export { CardMedia as Media };
     export { CardHeader as Header };

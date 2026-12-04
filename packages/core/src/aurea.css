@@ -259,7 +259,7 @@ img,svg { display:block; }
    pílula não cabem busca + densidade + tema + comando).~~ Desde o site B (30/10/2026) a pill
    entra no AppShell: com `maxWidth`, a cápsula é o miolo, da largura do bloco, e cabe tudo. */
 .topbar { grid-column:1/-1; position:sticky; z-index:var(--z-sticky); display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); min-height:var(--topbar-height); }
-.topbar-floating { top:var(--space-4); margin:var(--space-4) var(--space-4) 0; padding:var(--space-2) var(--space-4); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:var(--card-foreground); }
+.topbar-floating { top:var(--space-4); margin:var(--space-4) var(--space-4) 0; padding:calc(var(--space-2) - var(--border-width)) calc(var(--space-4) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:var(--card-foreground); }
 /* flush: encostada nas bordas. SEM fio embaixo (pedido do Victor — a referência não tem)
    e sem superfície própria: ela se funde ao fundo e cola no conteúdo, que começa logo
    abaixo. É o topo do nosso catálogo. */
@@ -269,7 +269,7 @@ img,svg { display:block; }
 .topbar-flush.topbar-inset-page { padding-inline:var(--space-4); } .topbar-flush.topbar-inset-none { padding-inline:0; }
 /* divider (B-07): a linha que separa a barra grudada do conteúdo que passa por baixo. */
 .topbar-divider { border-block-end:var(--border-width) solid transparent; }
-.topbar-pill { top:var(--space-4); width:max-content; max-width:calc(100% - var(--space-8)); margin:var(--space-4) auto 0; justify-content:flex-start; gap:var(--space-2); padding:var(--space-2); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--card); color:var(--card-foreground); }
+.topbar-pill { top:var(--space-4); width:max-content; max-width:calc(100% - var(--space-8)); margin:var(--space-4) auto 0; justify-content:flex-start; gap:var(--space-2); padding:calc(var(--space-2) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--card); color:var(--card-foreground); }
 /* A PÍLULA LARGA (`pill` com `maxWidth` — o topo do site B, aprovado em 26/10/2026; no `AppShell`, `topbarVariant="pill"`):
    a cápsula é o MIOLO, da largura do `Container`, e não do conteúdo. O cabeçalho em volta vira a faixa transparente que
    gruda no alto, com a cápsula a --space-4 da borda da tela; a cápsula tem a altura da barra (64), o fundo do cartão e a
@@ -426,7 +426,7 @@ img,svg { display:block; }
    de pixel foram regravadas para aceitar. Ver ADR-0034.
    Esta regra é a de `b0599be`, íntegra: estado conhecido bom, provado pelo portão de pixel em vez
    de reafinado à mão. */
-.sidebar { --shell-top:calc(var(--topbar-height) + var(--space-4)*2); position:sticky; top:var(--shell-top); align-self:start; height:calc(100dvh - var(--shell-top) - var(--space-4)); max-height:calc(100% - var(--space-4)*2); margin:var(--space-4); display:flex; flex-direction:column; gap:var(--space-1); padding:var(--space-1); overflow:auto; border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--sidebar); color:var(--sidebar-foreground); }
+.sidebar { --shell-top:calc(var(--topbar-height) + var(--space-4)*2); position:sticky; top:var(--shell-top); align-self:start; height:calc(100dvh - var(--shell-top) - var(--space-4)); max-height:calc(100% - var(--space-4)*2); margin:var(--space-4); display:flex; flex-direction:column; gap:var(--space-1); padding:calc(var(--space-1) - var(--border-width)); overflow:auto; border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--sidebar); color:var(--sidebar-foreground); }
 /* RENTE É A VARIANTE, e ela existe porque o Victor mediu quatro aplicativos que rodam na mão,
    um deles o painel da própria referência de desenho. Nenhum flutua a lateral — ela
    encosta nas bordas, ocupa a altura toda e se separa do conteúdo por UM TRAÇO, não por um vão.
@@ -436,10 +436,10 @@ img,svg { display:block; }
    que lados vem a borda —, e é por isso que a trava de pele exige que as duas MEÇAM diferente:
    variante que desenha igual é enfeite. `--shell-top` volta a ser só a altura do topo, porque sem
    margem não há as duas folgas a descontar. */
-.sidebar-flush { --shell-top:var(--topbar-height); height:calc(100dvh - var(--shell-top)); max-height:100%; margin:0; border:0; border-inline-end:var(--border-width) solid transparent; border-radius:0; }
+.sidebar-flush { --shell-top:var(--topbar-height); height:calc(100dvh - var(--shell-top)); max-height:100%; margin:0; padding:var(--space-1); padding-inline-end:calc(var(--space-1) - var(--border-width)); border:0; border-inline-end:var(--border-width) solid transparent; border-radius:0; }
 /* `placement="right"` (0.32.0, DOC-01): a lateral do outro lado. A flutuante já tem margem nos quatro
    lados; a encostada leva o fio para o lado de dentro, que agora é o começo da linha. */
-.sidebar-flush.sidebar-right { border-inline-end:0; border-inline-start:var(--border-width) solid transparent; }
+.sidebar-flush.sidebar-right { padding-inline:calc(var(--space-1) - var(--border-width)) var(--space-1); border-inline-end:0; border-inline-start:var(--border-width) solid transparent; }
 /* SEM CAIXA é outra variante (0.32.0): `plain`, o nome que a Aurea já dá ao "sem caixa" (`contentVariant`,
    o painel do `Tabs`, o `KPI`). É a coluna "On this page" de uma documentação, como a da referência: os
    itens soltos na página. Tira só a PINTURA — fundo, cor da borda, sombra — e guarda a geometria da
@@ -559,7 +559,7 @@ img,svg { display:block; }
 /* A margem é LÓGICA desde 03/10/2026 (AN-01): era `margin:space-4 space-4 space-4 0`, física, e na
    escrita da direita para a esquerda o conteúdo encostava na borda da página e deixava 32 de vão na
    junção com a lateral. Medido no banco da moldura; na esquerda para a direita nada muda. */
-.content { min-width:0; margin-block:var(--space-4); margin-inline:0 var(--space-4); padding:var(--space-6); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:var(--card-foreground); }
+.content { min-width:0; margin-block:var(--space-4); margin-inline:0 var(--space-4); padding:calc(var(--space-6) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:var(--card-foreground); }
 /* contentVariant="plain" (B-10): a área de conteúdo sem caixa. Os `Card` da tela passam a ser as
    únicas superfícies. A margem continua: é ela que afasta o conteúdo da lateral e da barra. */
 .content-plain { padding:0; border:0; border-radius:0; background:none; color:inherit; }
@@ -571,7 +571,8 @@ img,svg { display:block; }
    barra), ela acompanha o painel em todo arranjo, sem saber onde ele começa; para na altura da barra (`--s12-topo`: o
    `--topbar-height`, que a lateral também usa, ou o da barra pequena). O vão é o de cada arranjo: 16 com a lateral até o topo, 2 com a barra rente do
    arranjo de sempre (`.app-shell-flush .content`, acima). As margens negativas levam a faixa da borda do painel ao topo
-   do vão e devolvem o espaço que ela ocupa (a conta: −(vão + recheio + borda), altura vão + canto, e o resto embaixo). */
+   do vão e devolvem o espaço que ela ocupa (a conta: −(vão + recheio + borda), altura vão + canto, e o resto embaixo; desde o lote 145 o recheio desconta a
+   borda, e recheio + borda é o `--space-6`). */
 :is(.app-shell:has(> .topbar-flush) > .content, .app-shell-lateral > .app-shell-column:has(> .topbar-flush) > .content):not(.content-plain, .app-shell-docs *) {
   --s12-vao:var(--space-4); --s12-topo:var(--topbar-height); }
 .app-shell-flush:has(> .topbar-flush) > .content:not(.content-plain) { --s12-vao:var(--space-05); }
@@ -581,8 +582,8 @@ img,svg { display:block; }
 :is(.app-shell:has(> .topbar-flush) > .content, .app-shell-lateral > .app-shell-column:has(> .topbar-flush) > .content):not(.content-plain, .app-shell-docs *)::before {
   content:""; display:block; position:sticky; z-index:calc(var(--z-sticky) - 1); inset-block-start:var(--s12-topo);
   block-size:calc(var(--s12-vao) + var(--radius-card));
-  margin-block:calc(-1 * (var(--s12-vao) + var(--space-6) + var(--border-width))) calc(var(--space-6) + var(--border-width) - var(--radius-card));
-  margin-inline:calc(-1 * (var(--space-6) + var(--border-width))); pointer-events:none;
+  margin-block:calc(-1 * (var(--s12-vao) + var(--space-6))) calc(var(--space-6) - var(--radius-card));
+  margin-inline:calc(-1 * var(--space-6)); pointer-events:none;
   background:
     linear-gradient(var(--background), var(--background)) 0 0 / 100% var(--s12-vao) no-repeat,
     radial-gradient(circle at 100% 100%, transparent calc(var(--radius-card) - var(--border-width)), var(--background) var(--radius-card)) 0 var(--s12-vao) / var(--radius-card) var(--radius-card) no-repeat,
@@ -791,7 +792,9 @@ img,svg { display:block; }
 /* RECOLHIDA — a lateral vira trilho de ícones. O rótulo NÃO some do DOM: o React troca a
    classe dele por `.sr-only`, então quem usa leitor de tela continua ouvindo o nome. Ícone
    sozinho não nomeia nada, e essa é a falha clássica do padrão de trilho. */
-.sidebar-collapsed { padding-inline:var(--space-2); }
+.sidebar-collapsed { padding-inline:calc(var(--space-2) - var(--border-width)); }
+.sidebar-flush.sidebar-collapsed { padding-inline:var(--space-2) calc(var(--space-2) - var(--border-width)); }
+.sidebar-flush.sidebar-right.sidebar-collapsed { padding-inline:calc(var(--space-2) - var(--border-width)) var(--space-2); }
 /* NO TRILHO O ITEM É QUADRADO E CENTRADO, não uma linha esticada. Medido no fonte da referência
    em 18/08/2026: o botão de navegação só de ícone é 36×36, exatamente o nosso `--control-h-md`.
    Antes o item herdava `width:100%` e virava 71×36 dentro de um trilho de 88: um retângulo largo
@@ -1297,7 +1300,7 @@ img,svg { display:block; }
    o recheio que a nossa linha já tem, e o contêiner quase não leva nada.
    Filho DIRETO de propósito: um card com layout grande e uma lista pequena dentro não pode perder
    o padding dele. E `:has()` já é idioma desta folha (quatro usos antes deste). */
-.card:has(> .nav-list) { padding:var(--space-1); }
+.card:has(> .nav-list) { padding:calc(var(--space-1) - var(--border-width)); }
 
 /* ── Visibilidade responsiva — o mecanismo PADRÃO de colapsar uma barra ─────────────
    Regra do projeto (enraizada): todo layout horizontal que aperta esconde o secundário
@@ -1337,7 +1340,7 @@ img,svg { display:block; }
 /* A mistura de 45% ficou SÓ na `ember` (ADR-0083, 26/10/2026): na Aurea, a letra de destaque do claro é o grafite —
    a regra fica na seção "A paleta da 1.0", no fim da folha. */
 [data-theme="light"] .eyebrow:where([data-brand="ember"],[data-brand="ember"] *):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { color:color-mix(in oklab, var(--primary) 45%, var(--foreground)); }
-.demo { min-width:0; padding:var(--card-pad); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:var(--card-foreground); box-shadow:none; }
+.demo { min-width:0; padding:calc(var(--card-pad) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:var(--card-foreground); box-shadow:none; }
 
 /* ========================================================================== */
 /* 04. COMPONENTES PRIMITIVOS                                                  */
@@ -1349,7 +1352,7 @@ img,svg { display:block; }
 /* GAR-14 (0.28.0): o recheio do botão vale também para o aviso preso a ele (`.toast-anchored`),
    que tem a MEDIDA do botão — pedido do Victor na bancada. Uma regra só, para os dois nunca
    divergirem e para o número não se repetir. */
-.btn,.toast-anchored { padding-inline:var(--step-px,var(--space-4)); }
+.btn,.toast-anchored { padding-inline:calc(var(--step-px,var(--space-4)) - var(--border-width)); }
 /* 0.32.0 — o ícone do botão é o da referência: 16 em tela de 640 para cima, 20 abaixo (no celular),
    e 16 sempre no `sm` e no `xs`. Era 20 sempre. O tamanho vai no próprio `.icon` (o `--step-icon`
    não herda), e o ícone de quem pediu outro tamanho (`size` no `Icon`) não é tocado. O `:where()`
@@ -2672,7 +2675,7 @@ img,svg { display:block; }
 /* A SOMBRA FINA (o lote 138a, 03/12/2026 — o Victor, na bancada: "Sim, sombra em todos"): o cartão ganha a `--shadow-sm`, a
    mesma do campo e a da referência, nos dois temas e em toda marca. Ficam sem ela o `inset` (o painel DENTRO do cartão), o
    `outline` (o cartão da cor de onde está) e o amarelo da marca (`fill="brand"`); o nativo faz o mesmo. */
-.card { min-width:0; padding:var(--card-pad); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:var(--card-foreground); box-shadow:var(--shadow-sm); }
+.card { min-width:0; padding:calc(var(--card-pad) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:var(--card-foreground); box-shadow:var(--shadow-sm); }
 /* padding="none" (C-05): sem respiro, e a mídia recortada no raio 22 do próprio cartão. */
 .card-flush { padding:0; overflow:hidden; }
 /* Card.Media e orientation (A-14). Vertical: a mídia primeira sangra até a borda de cima e dos
@@ -2688,7 +2691,7 @@ img,svg { display:block; }
 .card-footer { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
 :is(.card-header,.card-content,.card-footer) + :is(.card-header,.card-content,.card-footer) { margin-block-start:var(--space-3); }
 .card-media > :is(img,video,.image) { display:block; width:100%; }
-.card:not(.card-horizontal) > .card-media:first-child { margin:calc(var(--card-pad) * -1) calc(var(--card-pad) * -1) var(--card-pad); border-radius:calc(var(--radius-card) - var(--border-width)) calc(var(--radius-card) - var(--border-width)) 0 0; }
+.card:not(.card-horizontal) > .card-media:first-child { margin:calc((var(--card-pad) - var(--border-width)) * -1) calc((var(--card-pad) - var(--border-width)) * -1) var(--card-pad); border-radius:calc(var(--radius-card) - var(--border-width)) calc(var(--radius-card) - var(--border-width)) 0 0; }
 .card-flush:not(.card-horizontal) > .card-media:first-child { margin:0; }
 .card-horizontal { display:grid; grid-template-columns:var(--space-24) minmax(0,1fr); align-items:start; column-gap:var(--space-4); }
 .card-horizontal > .card-media { grid-row:1 / span 99; border-radius:calc(var(--radius-card) - var(--card-pad)); }
@@ -2742,6 +2745,7 @@ img,svg { display:block; }
    força de duas classes e vem depois: o escolhido, o de perigo e o contorno do `contrast` mudam os
    outros lados, e o topo continua o traço. */
 .card.card-accent { border-block-start-width:0; padding-block-start:calc(var(--card-pad) + var(--accent-width)); box-shadow:inset 0 var(--accent-width) 0 0 var(--card-accent),var(--shadow-sm); }
+.card.card-accent:not(.card-horizontal) > .card-media:first-child { margin-block-start:calc(var(--card-pad) * -1); }
 .card.card-accent:is(.card-inset,.card-outline) { box-shadow:inset 0 var(--accent-width) 0 0 var(--card-accent); }
 .card-accent-brand { --card-accent:var(--primary); } .card-accent-success { --card-accent:var(--success); }
 .card-accent-info { --card-accent:var(--info); } .card-accent-warning { --card-accent:var(--warning); }
@@ -2754,6 +2758,9 @@ img,svg { display:block; }
 .card.card-fill-brand:where(:not([data-brand="ember"],[data-brand="ember"] *)) { --card:var(--primary); --surface-2:var(--primary-hover); --card-foreground:var(--primary-foreground);
   --foreground:var(--primary-foreground); --muted-foreground:var(--primary-foreground); background:var(--primary); color:var(--primary-foreground); box-shadow:none; }
 .card.card-fill-brand.card-accent:where(:not([data-brand="ember"],[data-brand="ember"] *)) { box-shadow:none; }
+/* O botão do cartão amarelo (`Card variant="brand" action`, o lote 145): embaixo do conteúdo, a 12 dele — a medida do celular
+   (`acaoDaMarca`, `space3`). */
+.card-brand-action { margin-block-start:var(--space-3); }
 /* 0.32.0: a descrição 14/20 colada no título. O `.card-header` e o `.card-title` desta linha (o cabeçalho em LINHA, com
    16 de vão e 16 embaixo, da primeira versão pública) saíram em 15/10/2026: nenhuma peça os usava, e vindo DEPOIS das
    partes do cartão eles separavam o título da descrição do `Card.Header` em 16 — na referência, colados. */
@@ -2775,7 +2782,7 @@ img,svg { display:block; }
 @media (width < 40em) { .alert-has-action { grid-template-columns:auto minmax(0,1fr) auto; } .alert-has-action > .alert-action { grid-column:2; grid-row:2; justify-self:start; align-self:start; } }
 /* Banner: aviso de largura de página. Base ANTES das variantes — mesma
    especificidade, então a última regra vence e a base apagaria as cores. */
-.banner { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:var(--space-3); padding:14px 18px; border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--secondary); }
+.banner { display:grid; grid-template-columns:auto minmax(0,1fr) auto; align-items:center; gap:var(--space-3); padding:calc(14px - var(--border-width)) calc(18px - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--secondary); }
 .banner-info { border-color:transparent; background:var(--info-bg); }
 .banner-success { border-color:transparent; background:var(--success-bg); }
 .banner-warning { border-color:transparent; background:var(--warning-bg); }
@@ -2947,12 +2954,12 @@ img,svg { display:block; }
 .pagination { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-4); }
 .pagination-summary { margin-inline-end:auto; color:var(--muted-foreground); font-size:var(--text-sm); }
 .pagination-content { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-1); margin:0; padding:0; list-style:none; }
-.pagination-link { display:inline-flex; align-items:center; justify-content:center; gap:calc(var(--space-1) + var(--space-05)); min-inline-size:var(--control-h-sm); block-size:var(--control-h-sm); padding-inline:var(--space-1); border:var(--border-width) solid transparent; border-radius:var(--radius-full); background:transparent; color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); font-variant-numeric:tabular-nums; text-decoration:none; cursor:pointer; transition:background var(--duration-fast),transform var(--duration-fast) var(--ease-standard); }
+.pagination-link { display:inline-flex; align-items:center; justify-content:center; gap:calc(var(--space-1) + var(--space-05)); min-inline-size:var(--control-h-sm); block-size:var(--control-h-sm); padding-inline:calc(var(--space-1) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-full); background:transparent; color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); font-variant-numeric:tabular-nums; text-decoration:none; cursor:pointer; transition:background var(--duration-fast),transform var(--duration-fast) var(--ease-standard); }
 @media (hover:hover) { .pagination-link:hover:not(:disabled):not([aria-disabled="true"]) { background:var(--secondary); } }
 .pagination-link:active:not(:disabled):not([aria-disabled="true"]) { transform:scale(.97); }
 .pagination-link:disabled,.pagination-link[aria-disabled="true"] { opacity:var(--opacity-disabled); cursor:not-allowed; }
 .pagination-link.active { border-color:transparent; background:color-mix(in srgb, var(--primary) 10%, transparent); color:var(--primary-emphasis); }
-.pagination-link-nav { padding-inline:calc(var(--space-2) + var(--space-05)); }
+.pagination-link-nav { padding-inline:calc(var(--space-2) + var(--space-05) - var(--border-width)); }
 .pagination-nav-icon { --step-icon:var(--icon-sm); }
 .pagination-ellipsis { display:inline-grid; place-items:center; inline-size:var(--control-h-sm); color:var(--muted-foreground); font-size:var(--text-sm); }
 /* Stepper (Lote 2): o container NUNCA existiu no core — só no docs.css, e lá era
@@ -3532,7 +3539,7 @@ button.tag-main { cursor:pointer; }
    Três degraus e não um número livre: o número livre era o que obrigava pixel cru no
    consumidor. Quem precisar de um QR de cartaz sobrescreve --qr-size, que é o mesmo caminho
    já documentado para trocar a cor dos módulos. */
-.qrcode { --qr-module:#0b0b0c; --qr-quiet:#fff; --qr-size:var(--step-qr,10rem); box-sizing:border-box; width:var(--qr-size); height:var(--qr-size); padding:var(--space-3); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--qr-quiet); }
+.qrcode { --qr-module:#0b0b0c; --qr-quiet:#fff; --qr-size:var(--step-qr,10rem); box-sizing:border-box; width:var(--qr-size); height:var(--qr-size); padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--qr-quiet); }
 .qrcode-sm { --step-qr:7.5rem; }
 .qrcode-lg { --step-qr:15rem; }
 .qrcode .qr-mod { fill:var(--qr-module); }
@@ -3541,7 +3548,7 @@ button.tag-main { cursor:pointer; }
 /* `overflow:auto` faz do <pre> uma REGIÃO ROLÁVEL, e região rolável sem nada focável dentro
    é inalcançável por teclado (axe scrollable-region-focusable). Quem escreve esta marcação à
    mão precisa de `tabindex="0"` no <pre> — o componente React já o emite. */
-.code-block { overflow:auto; padding:var(--space-4); border:var(--border-width) solid transparent; border-radius:var(--radius-lg); background:var(--surface-inset); color:var(--muted-foreground); font:var(--text-xs)/1.7 var(--font-code); }
+.code-block { overflow:auto; padding:calc(var(--space-4) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-lg); background:var(--surface-inset); color:var(--muted-foreground); font:var(--text-xs)/1.7 var(--font-code); }
 /* O CÓDIGO EM ABAS (`CodeBlock tabs`, bloco 1 — o 3-A): a caixa é UMA — a fileira em cima e o código embaixo —, como a
    documentação da referência, medida na página dela (1280 × 663, 23/10/2026): a fileira de 37 (o texto 14, peso médio, a
    entrelinha 20 → a `--leading-normal`, 21, com 8 em cima e embaixo), as abas a 14 uma da outra e a 16 da borda; o
@@ -3650,7 +3657,7 @@ button.tag-main { cursor:pointer; }
 .code-block-head > .copy-code-text { margin-inline-start:auto; flex:none; }
 .copy-code-text .c-done { display:none; }
 .copy-code-text.is-done .c-copy { display:none; } .copy-code-text.is-done .c-done { display:inline-block; }
-.code-block-wrap.code-block-file > .code-block { padding:calc(var(--space-1) + var(--space-05)) var(--space-5) var(--space-5); border-radius:0; background:transparent;
+.code-block-wrap.code-block-file > .code-block { padding:calc(var(--space-1) + var(--space-05) - var(--border-width)) calc(var(--space-5) - var(--border-width)) calc(var(--space-5) - var(--border-width)); border-radius:0; background:transparent;
   color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); overflow:visible; white-space:pre-wrap; overflow-wrap:anywhere; }
 /* AS TRÊS VARIAÇÕES DO BLOCO DE CÓDIGO (o lote 125, 30/11/2026 — a AUD-1, grupo 1; a bancada, o Victor: "Aprovo as três").
    Só classes novas: sem `wrap`, `highlightedLines`, `diff` e `maxLines`, nada aqui pega.
@@ -3668,13 +3675,13 @@ button.tag-main { cursor:pointer; }
    números da referência que tem o recurso): com 14% (o do aviso suave), as cores do código sobre a linha vermelha caíam a
    4,09:1 no claro da Ember; com 8%, o pior é 4,53:1 (medido na bancada, 30/11/2026). E o número da linha marcada fica na
    cor do texto: o apagado, sobre o fundo tingido, caía a 3,7:1. */
-.code-block-marked { --code-pad-x:var(--space-4); --code-pad-end:var(--space-4); --code-line-start:var(--code-pad-x); --code-line-tint:8%; }
+.code-block-marked { --code-pad-x:calc(var(--space-4) - var(--border-width)); --code-pad-end:calc(var(--space-4) - var(--border-width)); --code-line-start:var(--code-pad-x); --code-line-tint:8%; }
 [data-theme="dark"] .code-block-marked:where(:not([data-theme="light"],[data-theme="light"] *),[data-theme="light"] [data-theme="dark"] :not([data-theme="light"],[data-theme="light"] [data-theme="dark"] [data-theme="light"] *),[data-theme="light"] [data-theme="dark"] [data-theme="light"] [data-theme="dark"] :not([data-theme="light"])) { --code-line-tint:12%; }
 .code-block-wrap > .code-block-marked { --code-pad-end:calc(var(--space-3) + var(--control-h-md) + var(--space-2)); }
 [dir="rtl"] .code-block-wrap > .code-block-marked { --code-pad-x:calc(var(--space-3) + var(--control-h-md) + var(--space-2)); }
 .demo-code .code-block-marked { --code-pad-x:var(--space-6); }
 .demo.demo-stacked > .demo-code .code-block-marked { --code-pad-x:var(--space-3); --code-pad-end:var(--space-3); }
-.code-block-wrap.code-block-file > .code-block-marked { --code-pad-x:var(--space-5); --code-pad-end:var(--space-5); }
+.code-block-wrap.code-block-file > .code-block-marked { --code-pad-x:calc(var(--space-5) - var(--border-width)); --code-pad-end:calc(var(--space-5) - var(--border-width)); }
 .code-block-diff .code-line { --code-line-start:calc(var(--code-pad-x) + var(--space-3)); }
 .code-block-marked > code { display:inline-block; min-inline-size:100%; }
 .code-block-marked .code-line { position:relative; display:inline-block; min-block-size:1lh;
@@ -3739,7 +3746,7 @@ button.tag-main { cursor:pointer; }
    quem não passa nada. A causa é medida em 11/08/2026: a altura era FIXA, e por isso três prévias
    do catálogo gastavam 240px para mostrar três linhas de log e rolavam dentro da caixa de
    demonstração, contra a ADR-0002. Altura é decisão da página, e não vira prop (check 23). */
-.log-stream { height:var(--log-h,240px); overflow:auto; padding:14px; border:var(--border-width) solid transparent; border-radius:var(--radius-md); background:var(--surface-inset); font:var(--text-xs)/1.65 var(--font-code); }
+.log-stream { height:var(--log-h,240px); overflow:auto; padding:calc(14px - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-md); background:var(--surface-inset); font:var(--text-xs)/1.65 var(--font-code); }
 /* UM MECANISMO SÓ para o nível, e o merge de 28/08/2026 é o que permitiu escolher.
    Havia dois: o valor como MODIFICADOR do `.log-level`, e três regras DESCENDENTES pintadas a
    partir de uma classe no container (`.log-warn .log-level`). O comentário que justificava as
@@ -3954,7 +3961,7 @@ button.tag-main { cursor:pointer; }
    e a Aurea não leva marca de terceiro. A moldura segue o tema (a superfície do cartão, a borda e a
    sombra de sempre) e o canto é o da folha de baixo, o maior que a Aurea tem; o de dentro acompanha. */
 .image-frame { display:block; }
-.image-frame-phone { padding:var(--space-2); border:var(--border-width) solid transparent; border-radius:var(--radius-sheet); background:var(--card); box-shadow:var(--shadow-md); }
+.image-frame-phone { padding:calc(var(--space-2) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-sheet); background:var(--card); box-shadow:var(--shadow-md); }
 .image-frame-phone > .image { aspect-ratio:9 / 19.5; object-position:top; border-radius:calc(var(--radius-sheet) - var(--space-2)); }
 /* A captura de cada tema (`srcDark`). Sem `data-theme` na página, vale a clara. A guarda é a do
    GAR-05 espelhada: uma faixa CLARA dentro da página escura volta a mostrar a captura clara. */
@@ -4131,7 +4138,7 @@ button.tag-main { cursor:pointer; }
    —, e sem a quebra ele empurrava a página para o lado a 320 (medido na página Density do site; a WCAG 1.4.10 pede que
    nada role para o lado). Dentro do `pre` ela não age: lá o `white-space` não quebra, e a caixa rola. */
 .prose code { padding:var(--space-05) calc(var(--space-1) + var(--space-05)); border-radius:var(--radius-xs); background:var(--surface-2); font-family:var(--font-code); font-size:0.9em; overflow-wrap:anywhere; }
-.prose pre { overflow-x:auto; padding:var(--space-4); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--surface-2); }
+.prose pre { overflow-x:auto; padding:calc(var(--space-4) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--surface-2); }
 .prose pre code { padding:0; border-radius:0; background:transparent; font-size:var(--text-sm); }
 .prose img { max-width:100%; height:auto; border-radius:var(--radius-lg); }
 .prose hr { border:0; border-block-start:var(--border-width) solid transparent; }
@@ -4162,7 +4169,7 @@ button.tag-main { cursor:pointer; }
    (WCAG 1.4.1), e não a cápsula de `.is-selected`: pego e escolhido são coisas diferentes e não
    podem falar a mesma língua. */
 .sortable-list { display:grid; gap:var(--space-2); margin:0; padding:0; list-style:none; }
-.sortable-item { display:flex; align-items:center; gap:var(--space-2); padding:var(--space-2) var(--space-3); border:var(--border-width) solid transparent; border-radius:var(--radius-lg); background:var(--card); }
+.sortable-item { display:flex; align-items:center; gap:var(--space-2); padding:calc(var(--space-2) - var(--border-width)) calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-lg); background:var(--card); }
 .sortable-item[data-grabbed] { border-color:transparent; box-shadow:var(--shadow-lg); }
 .sortable-handle { display:grid; place-items:center; min-width:var(--space-6); min-height:var(--space-6); padding:0; border:0; border-radius:var(--radius-sm); background:transparent; color:var(--muted-foreground); cursor:grab; touch-action:none; }
 .sortable-handle[aria-pressed="true"] { cursor:grabbing; color:var(--primary); }
@@ -4194,7 +4201,7 @@ button.tag-main { cursor:pointer; }
    aparência nova. O bloco PEGO se marca com `data-grabbed`, e o sinal é ELEVAÇÃO e borda — não
    cor sozinha (WCAG 1.4.1). */
 .block-editor { display:grid; gap:var(--space-3); margin:0; padding:0; list-style:none; }
-.block-item { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--space-3); padding:var(--space-3); border:var(--border-width) solid transparent; border-radius:var(--radius-lg); background:var(--card); }
+.block-item { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--space-3); padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-lg); background:var(--card); }
 .block-item[data-grabbed] { border-color:transparent; box-shadow:var(--shadow-lg); }
 .block-rail { display:grid; grid-auto-rows:min-content; gap:var(--space-1); }
 .block-handle,.block-remove { display:grid; place-items:center; min-width:var(--space-6); min-height:var(--space-6); padding:0; border:0; border-radius:var(--radius-sm); background:transparent; color:var(--muted-foreground); }
@@ -4308,7 +4315,7 @@ button.tag-main { cursor:pointer; }
 .icon-search { max-width:420px; }
 .icon-category { margin-top:26px; } .icon-category h3 { margin:0 0 var(--space-3); font-size:var(--text-base); }
 .icon-grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(150px,1fr)); gap:var(--space-2); }
-.icon-tile { min-height:86px; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:var(--space-3); padding:13px; border:var(--border-width) solid transparent; border-radius:var(--radius-lg); background:var(--secondary); color:var(--muted-foreground); cursor:pointer; text-align:start; transition:transform var(--duration-fast) var(--ease-standard),border-color var(--duration-fast),color var(--duration-fast); }
+.icon-tile { min-height:86px; display:flex; flex-direction:column; align-items:flex-start; justify-content:space-between; gap:var(--space-3); padding:calc(13px - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-lg); background:var(--secondary); color:var(--muted-foreground); cursor:pointer; text-align:start; transition:transform var(--duration-fast) var(--ease-standard),border-color var(--duration-fast),color var(--duration-fast); }
 @media (hover:hover) and (pointer:fine) { .icon-tile:hover { color:var(--foreground); border-color:transparent; transform:translateY(-1px); } } .icon-tile:focus-visible { color:var(--foreground); border-color:transparent; } .icon-tile span { overflow:hidden; max-width:100%; text-overflow:ellipsis; white-space:nowrap; font:var(--text-xs) var(--font-code); }
 /* JANELAS (0.32.0): o Dialog, o ConfirmDialog e o Drawer com a anatomia da referência, lida no CSS
    PUBLICADO dela — recheio de 24; o X a 16 do topo e do fim; o cabeçalho em coluna (o ícone num círculo
@@ -4329,7 +4336,7 @@ button.tag-main { cursor:pointer; }
 [data-contained] .dialog { inline-size:min(var(--dialog-w),calc(100% - 2 * var(--dialog-margin))); max-block-size:calc(100% - 2 * var(--dialog-margin)); }
 [data-contained] .drawer-right,[data-contained] .drawer-left { inline-size:min(20rem,85%); }
 [data-contained] .toast-stack { inline-size:calc(100% - 2 * var(--space-3)); inset-block-end:var(--space-3); }
-.dialog { --dialog-margin:var(--space-4); --dialog-w:28rem; position:fixed; inset-inline:0; top:50%; translate:0 -50%; z-index:var(--z-modal); display:flex; flex-direction:column; inline-size:min(var(--dialog-w),calc(100vw - 2 * var(--dialog-margin))); max-block-size:calc(100dvh - 2 * var(--dialog-margin)); margin-inline:auto; padding:var(--space-6); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--popover); color:var(--popover-foreground); box-shadow:var(--shadow-lg); outline:none; transition:opacity var(--duration-slow) var(--ease-standard),scale var(--duration-slow) var(--ease-standard); }
+.dialog { --dialog-margin:var(--space-4); --dialog-w:28rem; position:fixed; inset-inline:0; top:50%; translate:0 -50%; z-index:var(--z-modal); display:flex; flex-direction:column; inline-size:min(var(--dialog-w),calc(100vw - 2 * var(--dialog-margin))); max-block-size:calc(100dvh - 2 * var(--dialog-margin)); margin-inline:auto; padding:calc(var(--space-6) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--popover); color:var(--popover-foreground); box-shadow:var(--shadow-lg); outline:none; transition:opacity var(--duration-slow) var(--ease-standard),scale var(--duration-slow) var(--ease-standard); }
 .dialog[data-starting-style] { opacity:0; scale:1.05; }
 .dialog[data-ending-style] { opacity:0; scale:.95; transition-duration:var(--duration-fast); }
 @media (min-width:40em) { .dialog { --dialog-margin:var(--space-10); } }
@@ -4392,11 +4399,11 @@ button.tag-main { cursor:pointer; }
 .drawer[data-ending-style] { transition-duration:calc(var(--drawer-swipe-strength,1) * var(--duration-slow)); }
 .drawer-left,.drawer-right { top:0; bottom:0; inline-size:min(20rem,85vw); transform:translateX(var(--drawer-swipe-movement-x,0px)); }
 @media (min-width:40em) { .drawer-left,.drawer-right { inline-size:min(24rem,85vw); } }
-.drawer-right { right:0; border-left-width:var(--border-width); border-radius:var(--radius-card) 0 0 var(--radius-card); }
-.drawer-left { left:0; border-right-width:var(--border-width); border-radius:0 var(--radius-card) var(--radius-card) 0; }
+.drawer-right { right:0; padding-left:calc(var(--space-6) - var(--border-width)); border-left-width:var(--border-width); border-radius:var(--radius-card) 0 0 var(--radius-card); }
+.drawer-left { left:0; padding-right:calc(var(--space-6) - var(--border-width)); border-right-width:var(--border-width); border-radius:0 var(--radius-card) var(--radius-card) 0; }
 .drawer-top,.drawer-bottom { left:0; right:0; max-block-size:85dvh; transform:translateY(var(--drawer-swipe-movement-y,0px)); }
-.drawer-bottom { bottom:0; border-top-width:var(--border-width); border-radius:var(--radius-sheet) var(--radius-sheet) 0 0; padding-block-end:calc(var(--space-6) + env(safe-area-inset-bottom,0px)); }
-.drawer-top { top:0; border-bottom-width:var(--border-width); border-radius:0 0 var(--radius-sheet) var(--radius-sheet); padding-block:calc(var(--space-6) + env(safe-area-inset-top,0px)) var(--space-2); }
+.drawer-bottom { bottom:0; padding-top:calc(var(--space-6) - var(--border-width)); border-top-width:var(--border-width); border-radius:var(--radius-sheet) var(--radius-sheet) 0 0; padding-block-end:calc(var(--space-6) + env(safe-area-inset-bottom,0px)); }
+.drawer-top { top:0; border-bottom-width:var(--border-width); border-radius:0 0 var(--radius-sheet) var(--radius-sheet); padding-block:calc(var(--space-6) + env(safe-area-inset-top,0px)) calc(var(--space-2) - var(--border-width)); }
 .drawer-right[data-starting-style],.drawer-right[data-ending-style] { transform:translateX(100%); }
 .drawer-left[data-starting-style],.drawer-left[data-ending-style] { transform:translateX(-100%); }
 .drawer-bottom[data-starting-style],.drawer-bottom[data-ending-style] { transform:translateY(100%); }
@@ -4414,7 +4421,7 @@ button.tag-main { cursor:pointer; }
 .toast-stack:is(.toast-stack-top,.toast-stack-top-start,.toast-stack-top-end) { --toast-dir:1; inset-block:var(--space-4) auto; }
 .toast-stack:is(.toast-stack-bottom-start,.toast-stack-top-start) { inset-inline:var(--space-4) auto; margin-inline:0; }
 .toast-stack:is(.toast-stack-bottom-end,.toast-stack-top-end) { inset-inline:auto var(--space-4); margin-inline:0; }
-.toast { position:absolute; inset-inline:0; bottom:0; z-index:calc(1000 - var(--toast-index,0)); box-sizing:border-box; block-size:var(--toast-frontmost-height,var(--toast-height,auto)); padding:var(--space-3) var(--space-4); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--popover); color:var(--popover-foreground); box-shadow:var(--shadow-md); user-select:none; transform-origin:50% 100%; transform:translateX(var(--toast-swipe-movement-x,0px)) translateY(calc(var(--toast-swipe-movement-y,0px) + var(--toast-dir) * var(--toast-index,0) * var(--toast-gap))) scale(calc(1 - var(--toast-index,0) * .05)); transition:transform var(--duration-slow) var(--ease-emphasized),opacity var(--duration-slow) var(--ease-standard),block-size var(--duration-fast) var(--ease-standard); }
+.toast { position:absolute; inset-inline:0; bottom:0; z-index:calc(1000 - var(--toast-index,0)); box-sizing:border-box; block-size:var(--toast-frontmost-height,var(--toast-height,auto)); padding:calc(var(--space-3) - var(--border-width)) calc(var(--space-4) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--popover); color:var(--popover-foreground); box-shadow:var(--shadow-md); user-select:none; transform-origin:50% 100%; transform:translateX(var(--toast-swipe-movement-x,0px)) translateY(calc(var(--toast-swipe-movement-y,0px) + var(--toast-dir) * var(--toast-index,0) * var(--toast-gap))) scale(calc(1 - var(--toast-index,0) * .05)); transition:transform var(--duration-slow) var(--ease-emphasized),opacity var(--duration-slow) var(--ease-standard),block-size var(--duration-fast) var(--ease-standard); }
 .toast-stack:is(.toast-stack-top,.toast-stack-top-start,.toast-stack-top-end) .toast { top:0; bottom:auto; transform-origin:50% 0; }
 .toast[data-expanded] { block-size:var(--toast-height,auto); transform:translateX(var(--toast-swipe-movement-x,0px)) translateY(calc(var(--toast-swipe-movement-y,0px) + var(--toast-dir) * (var(--toast-offset-y,0px) + var(--toast-index,0) * var(--toast-gap)))); }
 .toast[data-starting-style],.toast[data-ending-style] { transform:translateY(calc(-1 * var(--toast-dir) * 150%)); }
@@ -4455,7 +4462,7 @@ button.tag-main { cursor:pointer; }
    mostra. Tem a medida do botão (a altura, o recheio da regra de cima, a letra e a cápsula) e a pele
    do aviso de sempre. O ícone é desenho de máscara, como a seta do `KPI`: a mesma marcação serve ao
    React (o motor posiciona) e ao HTML puro (o `aurea.js` posiciona, com `.toast-anchored-fixed`). */
-.toast-anchored { display:inline-flex; align-items:center; gap:var(--space-2); min-block-size:var(--step-h,var(--control-h-md)); max-inline-size:calc(100vw - 2 * var(--space-4)); padding-block:var(--space-1); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--popover); color:var(--popover-foreground); box-shadow:var(--shadow-md); font-size:var(--step-fs,var(--text-sm)); font-weight:var(--weight-medium); line-height:var(--leading-tight); transition:opacity var(--duration-fast) var(--ease-standard); }
+.toast-anchored { display:inline-flex; align-items:center; gap:var(--space-2); min-block-size:var(--step-h,var(--control-h-md)); max-inline-size:calc(100vw - 2 * var(--space-4)); padding-block:calc(var(--space-1) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--popover); color:var(--popover-foreground); box-shadow:var(--shadow-md); font-size:var(--step-fs,var(--text-sm)); font-weight:var(--weight-medium); line-height:var(--leading-tight); transition:opacity var(--duration-fast) var(--ease-standard); }
 .toast-anchored[data-starting-style],.toast-anchored[data-ending-style] { opacity:0; }
 .toast-anchored-icon { --toast-glifo:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 256 256'%3E%3Cpath d='M229.66,77.66l-128,128a8,8,0,0,1-11.32,0l-56-56a8,8,0,0,1,11.32-11.32L96,188.69,218.34,66.34a8,8,0,0,1,11.32,11.32Z'/%3E%3C/svg%3E"); flex:none; inline-size:var(--icon-sm); block-size:var(--icon-sm); background:currentColor; color:var(--success-400); -webkit-mask:var(--toast-glifo) center/contain no-repeat; mask:var(--toast-glifo) center/contain no-repeat; }
 .toast-anchored-danger { border-color:transparent; background:var(--danger-bg); }
@@ -4493,7 +4500,7 @@ button.tag-main { cursor:pointer; }
    (era o fundo afundado), e a palavra longa quebra onde precisar. O canto continua o 10 da Aurea (o
    dela é 12, que a nossa escala não tem). Entra crescendo de 0,9 e sai encolhendo; pelo teclado, e
    quando passa de uma dica para a vizinha, entra sem animação (`data-instant` do motor). */
-.tooltip { z-index:var(--z-modal); max-inline-size:min(20rem,calc(100vw - 2 * var(--space-4))); padding:var(--space-2); border:var(--border-width) solid transparent; border-radius:var(--radius-md); background:var(--popover); color:var(--popover-foreground); font-size:var(--text-xs); line-height:var(--space-4); overflow-wrap:anywhere; box-shadow:var(--shadow-md); transform-origin:var(--transform-origin,center); transition:opacity var(--duration-base) var(--ease-standard),scale var(--duration-base) var(--ease-standard); }
+.tooltip { z-index:var(--z-modal); max-inline-size:min(20rem,calc(100vw - 2 * var(--space-4))); padding:calc(var(--space-2) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-md); background:var(--popover); color:var(--popover-foreground); font-size:var(--text-xs); line-height:var(--space-4); overflow-wrap:anywhere; box-shadow:var(--shadow-md); transform-origin:var(--transform-origin,center); transition:opacity var(--duration-base) var(--ease-standard),scale var(--duration-base) var(--ease-standard); }
 .tooltip[data-starting-style],.tooltip[data-ending-style],.popover[data-starting-style],.popover[data-ending-style] { opacity:0; scale:.9; }
 .tooltip[data-ending-style],.popover[data-ending-style] { transition-duration:var(--duration-fast); }
 .tooltip[data-instant] { transition:none; }
@@ -4843,7 +4850,7 @@ button.tag-main { cursor:pointer; }
 /* FileInput / DropZone (Fase 4) — só a UI de entrada; upload real é a Fase 5.
    A zona é um <label> em volta do <input> nativo: clique/foco/teclado de graça,
    o arrastar-soltar é reforço. Espaçamento novo tokenizado; superfície = card. */
-.dropzone { display:flex; flex-direction:column; align-items:center; gap:var(--space-2); padding:var(--space-8) var(--space-6); text-align:center; color:var(--muted-foreground); background:var(--surface-inset); border:var(--border-width) dashed transparent; border-radius:var(--radius-card); cursor:pointer; transition:border-color var(--duration-fast),background-color var(--duration-fast); }
+.dropzone { display:flex; flex-direction:column; align-items:center; gap:var(--space-2); padding:calc(var(--space-8) - var(--border-width)) calc(var(--space-6) - var(--border-width)); text-align:center; color:var(--muted-foreground); background:var(--surface-inset); border:var(--border-width) dashed transparent; border-radius:var(--radius-card); cursor:pointer; transition:border-color var(--duration-fast),background-color var(--duration-fast); }
 @media (hover:hover) { .dropzone:hover { border-color:transparent; } }
 .dropzone:focus-within { outline:var(--focus-width) solid var(--focus-strong); outline-offset:0; border-color:transparent; }
 /* A ÁREA DE SOLTAR (o lote 117, 27/11/2026 — o Victor: "Aprovo a área"; 5 de 6 referências marcam a área ao arrastar):
@@ -4858,7 +4865,7 @@ button.tag-main { cursor:pointer; }
    de proibido. O clique não abre nada porque o campo de dentro leva o `disabled`. */
 .dropzone[data-disabled] { opacity:var(--opacity-disabled); cursor:not-allowed; }
 .file-list { display:flex; flex-direction:column; gap:var(--space-2); margin-top:var(--space-3); padding:0; list-style:none; }
-.file-item { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-2) var(--space-3); background:var(--surface-2); border:var(--border-width) solid transparent; border-radius:var(--radius-md); }
+.file-item { display:flex; align-items:center; gap:var(--space-3); padding:calc(var(--space-2) - var(--border-width)) calc(var(--space-3) - var(--border-width)); background:var(--surface-2); border:var(--border-width) solid transparent; border-radius:var(--radius-md); }
 .file-progress { flex-basis:var(--space-20); flex-shrink:0; } /* largura fixa da barra de upload (auditoria 18/07, M14) */
 .file-name { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .file-size { flex:none; color:var(--muted-foreground); font-size:var(--text-xs); font-variant-numeric:tabular-nums; }
@@ -5114,8 +5121,8 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 
 /* G5/G6: a escolha do conflito e o recibo. Os dois são superfície de card porque são
    blocos de decisão e de registro, não linhas da fila. */
-.file-conflict { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); padding:var(--space-3); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--surface-2); }
-.file-receipt { padding:var(--space-3); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }
+.file-conflict { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--surface-2); }
+.file-receipt { padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }
 .file-receipt-head { display:flex; align-items:center; justify-content:space-between; gap:var(--space-2); }
 .file-receipt ul { margin:0; padding-inline-start:var(--space-5); color:var(--muted-foreground); font-size:var(--text-sm); }
 
@@ -5127,7 +5134,7 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .agent-card-id { display:grid; flex:1; min-inline-size:0; }
 .agent-card-desc { margin:0; color:var(--muted-foreground); }
 .agent-caps { display:flex; flex-wrap:wrap; gap:var(--space-2); margin:0; padding:0; list-style:none; }
-.agent-cap { display:inline-flex; align-items:center; gap:var(--space-1); padding:var(--space-1) var(--space-3); border:var(--border-width) solid transparent; border-radius:var(--radius-control); font-size:var(--text-sm); }
+.agent-cap { display:inline-flex; align-items:center; gap:var(--space-1); padding:calc(var(--space-1) - var(--border-width)) calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-control); font-size:var(--text-sm); }
 .agent-card-actions { display:flex; justify-content:flex-end; gap:var(--space-2); }
 .agent-inspector { display:grid; gap:var(--space-4); }
 .agent-inspector-head { display:flex; align-items:center; justify-content:space-between; }
@@ -5157,7 +5164,7 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .invocation-step-body { padding-block-start:var(--space-2); }
 
 .task-queue { display:grid; gap:var(--space-3); margin:0; padding:0; list-style:none; }
-.task-item { display:grid; gap:var(--space-2); padding:var(--space-3); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }
+.task-item { display:grid; gap:var(--space-2); padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }
 .task-line { display:flex; align-items:center; gap:var(--space-2); }
 .task-title { flex:1; min-inline-size:0; font-weight:var(--weight-medium); }
 .task-desc { margin:0; color:var(--muted-foreground); font-size:var(--text-sm); }
@@ -5209,7 +5216,7 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .trace-span[data-error] .trace-bar { background:var(--danger-400); }
 
 .health-matrix { display:grid; grid-template-columns:repeat(auto-fill,minmax(12rem,1fr)); gap:var(--space-3); margin:0; padding:0; list-style:none; }
-.health-cell { display:grid; gap:var(--space-1); padding:var(--space-3); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }
+.health-cell { display:grid; gap:var(--space-1); padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }
 .health-name { font-weight:var(--weight-medium); }
 
 /* H.e — custo e memória.
@@ -5247,7 +5254,7 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .cost-meter[data-state="over"] .cost-meter-bar { background:var(--danger-400); }
 
 .memory-ledger { display:grid; gap:var(--space-2); margin:0; padding:0; list-style:none; }
-.memory-entry { display:grid; gap:var(--space-1); padding:var(--space-3); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }
+.memory-entry { display:grid; gap:var(--space-1); padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }
 .memory-line { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--space-2); }
 .memory-content { flex:1; min-inline-size:0; }
 .memory-time { flex:none; color:var(--muted-foreground); font-family:var(--font-code); font-size:var(--text-xs); }
@@ -5261,7 +5268,7 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 
 /* H.f — a relação. */
 .agent-messages { display:grid; gap:var(--space-2); margin:0; padding:0; list-style:none; }
-.agent-message { display:grid; gap:var(--space-1); padding:var(--space-3); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }
+.agent-message { display:grid; gap:var(--space-1); padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }
 /* O recado que FALHOU muda a borda, não o fundo: é o mesmo tratamento do passo do
    `InvocationPanel`, e pelo mesmo motivo — fundo colorido disputa leitura com o texto. */
 .agent-message[data-kind="error"] { border-color:transparent; background:var(--danger-bg); }
@@ -5355,7 +5362,7 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 /* O nó é uma superfície flutuante como qualquer outra da Aurea — mesmo raio de cartão, mesma
    borda, mesmo fundo. É aqui que ele deixa de parecer React Flow. */
 .graph-node { position:relative; inline-size:var(--graph-node-w,180px); }
-.graph-node-body { display:grid; gap:var(--space-05); inline-size:100%; padding:var(--space-2) var(--space-3); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:var(--foreground); font-family:inherit; font-size:var(--text-sm); text-align:start; }
+.graph-node-body { display:grid; gap:var(--space-05); inline-size:100%; padding:calc(var(--space-2) - var(--border-width)) calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:var(--foreground); font-family:inherit; font-size:var(--text-sm); text-align:start; }
 button.graph-node-body { cursor:pointer; }
 /* O PONTEIRO NOS BOTÕES DO NÓ (lote U, 19/10/2026 — o pedido 16 do app de topologia). Fora do modo de arrumar, o nó vai ao
    motor como não escolhível (`selectable:false`, pela trava `alvo-clicavel`), e o motor tira o ponteiro do invólucro
@@ -5434,15 +5441,15 @@ button.graph-node-body { cursor:pointer; }
    nem rolar a tela por ela (o botão do grupo precisa do clique). Fora do botão, o cursor é o comum. */
 .graph-edge-chip.nodrag.nopan { cursor:default; }
 .graph-edge-count { font-variant-numeric:tabular-nums; font-weight:var(--weight-medium); }
-.graph-edge-group { display:inline-flex; align-items:center; min-block-size:var(--space-5); padding:0 var(--space-2); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--secondary); color:var(--foreground); font:inherit; font-variant-numeric:tabular-nums; font-weight:var(--weight-medium); cursor:pointer; }
+.graph-edge-group { display:inline-flex; align-items:center; min-block-size:var(--space-5); padding:0 calc(var(--space-2) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--secondary); color:var(--foreground); font:inherit; font-variant-numeric:tabular-nums; font-weight:var(--weight-medium); cursor:pointer; }
 .graph-edge-group[aria-expanded="true"] { border-color:transparent; }
 .graph-edge-mark { display:inline-grid; place-items:center; color:var(--foreground); }
 .graph-edge-mark-cross:before { content:"\2715"; font-weight:var(--weight-bold); }
 .graph-edge-mark-dot { inline-size:var(--space-2); block-size:var(--space-2); border-radius:var(--radius-full); background:currentColor; }
 /* Os botões de zoom, o minimapa e a legenda flutuam sobre o mapa, com a pele de cartão. */
-.graph-controls { display:flex; gap:var(--space-1); padding:var(--space-1); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--card); }
+.graph-controls { display:flex; gap:var(--space-1); padding:calc(var(--space-1) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--card); }
 .graph-minimap { border:var(--border-width) solid transparent; border-radius:var(--radius-md); overflow:hidden; }
-.graph-legend { display:grid; gap:var(--space-1); margin:0; padding:var(--space-2) var(--space-3); border:var(--border-width) solid transparent; border-radius:var(--radius-md); background:var(--card); color:var(--foreground); font-size:var(--graph-edge-label-size,var(--text-xs)); }
+.graph-legend { display:grid; gap:var(--space-1); margin:0; padding:calc(var(--space-2) - var(--border-width)) calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-md); background:var(--card); color:var(--foreground); font-size:var(--graph-edge-label-size,var(--text-xs)); }
 /* Duas partes (12/10/2026): o tipo da ligação e o estado, cada uma com o título à vista; com uma parte só,
    a lista sozinha, como era. */
 .graph-legend ul { display:grid; gap:var(--space-1); margin:0; padding:0; list-style:none; }

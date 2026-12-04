@@ -24,7 +24,7 @@
 import * as React from "react";
 import {Animated, Easing, Image, Pressable, View, type ImageSourcePropType, type LayoutChangeEvent, type StyleProp, type ViewProps, type ViewStyle} from "react-native";
 import {IconButton, folgaDoToque, type AureaButtonSize} from "./actions.js";
-import {canto, cantosDaBarra, acentoDoTom, comOpacidade, criarFolha, estadoAcessivel, fioDoAcabamento, fundoDoTom, misturaOpaca, preenchimento, preenchimentoDoTom, type TomDeCor} from "./estilos.js";
+import {canto, cantosDaBarra, acentoDoTom, comOpacidade, criarFolha, estadoAcessivel, fioDoAcabamento, fundoDoTom, misturaOpaca, preenchimento, preenchimentoDoTom, dentroDaBorda, type TomDeCor} from "./estilos.js";
 import {Card} from "./layout.js";
 import {gravidadeDoEstado, type AureaUniversalState} from "./strings.js";
 import {Icon} from "./icon.js";
@@ -50,15 +50,15 @@ const folha = criarFolha((t: AureaTokens) => ({
   // agora com letra 12 e linha 16 para caber a letra inteira.
   selo: {
     flexDirection: "row", alignItems: "center", justifyContent: "center", gap: t.size.space1,
-    paddingVertical: t.size.space1, paddingHorizontal: t.size.space3,
+    paddingVertical: dentroDaBorda(t, t.size.space1), paddingHorizontal: dentroDaBorda(t, t.size.space3),
     borderWidth: t.size.borderWidth, ...canto(t.size.radiusControl),
     backgroundColor: t.color.secondary, borderColor: "transparent",
   },
   selo_xs: {minHeight: t.size.space4, paddingVertical: 0, paddingHorizontal: t.size.space1, borderWidth: 0},
-  selo_sm: {paddingVertical: t.size.space05, paddingHorizontal: t.size.space2},
+  selo_sm: {paddingVertical: dentroDaBorda(t, t.size.space05), paddingHorizontal: dentroDaBorda(t, t.size.space2)},
   selo_md: {},
   // 6 de recheio vertical: na referência é 1,5 vez a unidade de espaço dela, e essa unidade é o `space1`.
-  selo_lg: {paddingVertical: t.size.space1 * 1.5, paddingHorizontal: t.size.space4},
+  selo_lg: {paddingVertical: dentroDaBorda(t, t.size.space1 * 1.5), paddingHorizontal: dentroDaBorda(t, t.size.space4)},
   ponto: {width: t.size.space2, height: t.size.space2, ...canto(t.size.radiusFull)},
   // `fit="content"` (R-01): o mesmo `alignSelf` que a âncora abaixo já usa para não esticar.
   justo: {alignSelf: "flex-start"},

@@ -35,7 +35,7 @@ import {SafeAreaInsetsContext, initialWindowMetrics} from "react-native-safe-are
 
 import {useAnotarBottomNav} from "./barranav.js";
 import {Avatar, Badge, coresDaCategoria, type AureaBadgeCategory} from "./display.js";
-import {canto, comOpacidade, criarFolha, estadoAcessivel, fioDoEscolhido, misturaOpaca, aroDoEstilo, fundoDaPele, marcaDoEstilo, peleDoAtual, preenchimento, type PeleDoAtual} from "./estilos.js";
+import {canto, comOpacidade, criarFolha, estadoAcessivel, fioDoEscolhido, misturaOpaca, aroDoEstilo, fundoDaPele, marcaDoEstilo, peleDoAtual, preenchimento, dentroDaBorda, type PeleDoAtual} from "./estilos.js";
 import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
 import {NaSuperficie} from "./superficie.js";
 import {Icon, type AureaIcon} from "./icon.js";
@@ -71,7 +71,7 @@ const folha = criarFolha((t: AureaTokens) => ({
   marcaDoTopo: {flexShrink: 1, minWidth: 0},
   topo_floating: {
     marginHorizontal: t.size.space4, marginTop: t.size.space4,
-    paddingVertical: t.size.space2, paddingHorizontal: t.size.space4,
+    paddingVertical: dentroDaBorda(t, t.size.space2), paddingHorizontal: dentroDaBorda(t, t.size.space4),
     borderWidth: t.size.borderWidth, borderColor: "transparent",
     ...canto(t.size.radiusCard), backgroundColor: t.color.card,
   },
@@ -84,7 +84,7 @@ const folha = criarFolha((t: AureaTokens) => ({
   topo_recuo_none: {paddingHorizontal: 0},
   topo_pill: {
     alignSelf: "center", marginTop: t.size.space4, justifyContent: "flex-start",
-    gap: t.size.space2, padding: t.size.space2,
+    gap: t.size.space2, padding: dentroDaBorda(t, t.size.space2),
     borderWidth: t.size.borderWidth, borderColor: "transparent",
     ...canto(t.size.radiusControl), backgroundColor: t.color.card,
   },
@@ -326,10 +326,13 @@ const folha = criarFolha((t: AureaTokens) => ({
   // AS ABAS ENCHEM A FILA (2-C b, a 0.71.0, como a web): cada aba cresce e a fila ocupa a linha (`fill` na `FilaRolante`).
   // A sobra se reparte por igual a partir do rótulo — no Yoga não existe o "mínimo do conteúdo" da web, e a base 0
   // espremeria o rótulo quando não cabe; com a base do rótulo, quando não cabe, a fila rola, como antes.
+  // O TOQUE DE 44 (o lote 145, 04/12/2026 — o Victor, na bancada: "Bancada Aprovada"): a aba secundária tinha 36 de altura
+  // (6 + a linha de 24 + 6), abaixo do toque de 44 da Aurea. Agora 44, com 4 a mais em cima e embaixo; o fio do escolhido
+  // desce junto (ele é a borda de baixo da aba). Era `minHeight: controlHMd` e `paddingVertical: space1 + space05`.
   abaSecundaria: {
     flexGrow: 1,
-    alignItems: "center", justifyContent: "center", minHeight: t.size.controlHMd,
-    paddingHorizontal: t.size.space3, paddingVertical: t.size.space1 + t.size.space05,
+    alignItems: "center", justifyContent: "center", minHeight: t.size.targetMin ?? 44,
+    paddingHorizontal: t.size.space3, paddingVertical: t.size.space2 + t.size.space05,
   },
   fioDaAba: fioDoEscolhido(t),
   // O vão entre a fila e o painel é o da referência, 8 (o lote 109, aprovado pelo Victor em 26/11/2026), igual à web.

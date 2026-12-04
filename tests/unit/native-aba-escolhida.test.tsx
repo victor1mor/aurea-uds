@@ -42,8 +42,9 @@ describe("ADR-0059 · a cápsula escolhida tem cor própria no nativo", () => {
       __limpar();
       render(<AureaProvider theme={tema}><SegmentedControl items={PERIODOS} value="Mês" /></AureaProvider>);
       const trilho = estilo(__instancias("View").find((p) => p.accessibilityRole === "radiogroup")!);
-      const escolhido = __instancias("Pressable").filter((p) => p.accessibilityRole === "radio")
-        .map(estilo).find((e) => e.backgroundColor != null && e.backgroundColor !== "transparent")!;
+      // Lote 145: deitada, a cápsula que se pinta é o `View` de DENTRO da opção que se toca (o toque de 44).
+      const escolhido = __instancias("View").map(estilo)
+        .find((e) => e.backgroundColor === t.color.primary && e.position !== "absolute")!;
       expect(escolhido.backgroundColor).toBe(t.color.primary);
       expect(escolhido.boxShadow).toBeUndefined();
       expect(razao(escolhido.backgroundColor as string, trilho.backgroundColor as string)).toBeGreaterThanOrEqual(1.08);
