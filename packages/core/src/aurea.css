@@ -3794,7 +3794,7 @@ button.tag-main { cursor:pointer; }
    atributo não é classe. Estado medido em 01/08/2026: data-selected, data-today, data-outside,
    data-disabled e data-hidden — este último é obrigatório, senão o dia escondido das pontas
    APARECE (o motor conta com o CSS dele para escondê-lo, e nós não importamos o CSS dele). */
-.calendar { display:inline-block; padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--surface-1); }
+.calendar { display:inline-block; padding:var(--space-3); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--surface-1); }
 .calendar-months { position:relative; }
 /* 0.32.0, o calendário da referência, lido no CSS publicado dela: o mês no COMEÇO, em 14 peso médio, e as
    duas setas juntas no FIM, botões de 24 na cor de letra da marca; 16 até a grade; o nome do dia em 12
