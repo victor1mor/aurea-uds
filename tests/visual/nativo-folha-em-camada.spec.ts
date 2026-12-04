@@ -39,4 +39,9 @@ test("na Gold, o retrato continua com o fundo de antes", async ({page: p, baseUR
 test("a folha pronta mora na camada `nativo-pronto`", async ({page: p, baseURL}) => {
   const css = await (await p.request.get(`${baseURL}/apps/catalog/assets/native.css`)).text();
   expect(css).toContain("@layer nativo-pronto{");
+  // Na camada, só as regras de base; as das peças ficam fora (a prévia que ainda não acendeu depende delas).
+  const camada = css.slice(css.indexOf("@layer nativo-pronto{")).split("\n").slice(0, 20);
+  const dentro = camada.join("\n").slice(0, camada.join("\n").indexOf("}}") + 1);
+  expect(dentro).toContain(".css-");
+  expect(dentro).not.toContain(".r-");
 });

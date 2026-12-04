@@ -3112,8 +3112,12 @@ const paginas = [
     // navegador escreve a folha VIVA na hora (`#react-native-stylesheet`, no começo do `<head>`), e esta folha pronta vinha
     // DEPOIS dela: a regra de base do motor que ela repete (`.css-… { background-color: rgba(0,0,0,0) … }`) apagava toda
     // cor que só existe na viva — as criadas na hora, como as da Ember (o `Avatar` sem fundo; 15 de 28 páginas medidas).
-    // Numa camada, ela vale antes de a página acender e sempre perde para a viva, que não tem camada.
-    `@layer nativo-pronto{${nativo.folha()}}`,
+    // Só as regras de BASE (`.css-…`, 5) vão numa camada: elas valem antes de a página acender e sempre perdem para a viva,
+    // que não tem camada. As regras das peças (`.r-…`) ficam fora dela, como eram — uma prévia que ainda não acendeu (elas
+    // acendem perto da tela) depende delas, e numa camada perderiam para a regra de base da viva (a varredura do WebKit
+    // achou a moldura do `Image` com linha preta assim).
+    `@layer nativo-pronto{${nativo.folha().split("\n").filter((r) => r.startsWith(".css-")).join("\n")}}`,
+    nativo.folha().split("\n").filter((r) => !r.startsWith(".css-")).join("\n"),
   ].join("\n") + "\n");
 }
 
