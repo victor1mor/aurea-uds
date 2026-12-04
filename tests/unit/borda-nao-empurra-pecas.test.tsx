@@ -41,7 +41,7 @@ describe("web: o recheio desconta a borda transparente", () => {
     [".card", "padding"], [".card:has(> .nav-list)", "padding"], [".demo", "padding"], [".dialog", "padding"],
     [".toast", "padding"], [".tooltip", "padding"], [".banner", "padding"], [".content", "padding"],
     [".sidebar", "padding"], [".sidebar-collapsed", "padding-inline"],
-    [".topbar-floating", "padding"], [".topbar-pill", "padding"], [".bottom-nav", "padding"],
+    [".topbar-floating", "padding"], [".topbar-pill", "padding"],
     [".pagination-link", "padding-inline"], [".pagination-link-nav", "padding-inline"],
     [".qrcode", "padding"], [".code-block", "padding"],
     [".code-block-wrap.code-block-file > .code-block", "padding"],

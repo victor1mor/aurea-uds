@@ -107,7 +107,7 @@ const folha = criarFolha((t: AureaTokens) => ({
   // fica a de baixo — no navegador a barra encostada saía com a sombra e o `zIndex` da flutuante —, e no aparelho apaga
   // só na montagem (ver `barra_content`, abaixo). Agora cada variação recebe só o que é dela.
   barra: {
-    flexDirection: "row", gap: t.size.space1, padding: dentroDaBorda(t, t.size.space1),
+    flexDirection: "row", gap: t.size.space1, padding: t.size.space1,
     borderWidth: t.size.borderWidth, borderColor: "transparent",
   },
   barra_flutuante: {
@@ -600,8 +600,7 @@ export function BottomNav({
         // A borda de baixo fica exatamente `space4` acima do topo da área do sistema, em aparelho
         // de botões, de gesto ou com o indicador do iPhone — os três caem na mesma conta.
         flutua
-          // Lote 145: a flutuante tem borda embaixo também — o recheio de baixo desconta, como os outros lados.
-          ? {paddingBottom: dentroDaBorda(t, t.size.space1), marginBottom: t.size.space4 + inset.bottom}
+          ? {paddingBottom: t.size.space1, marginBottom: t.size.space4 + inset.bottom}
           // `edge` NÃO MUDA: encostada na borda, a folga é recheio mesmo, senão sobraria uma
           // faixa de fundo entre a barra e o pé da tela. `max` e não soma, como sempre foi.
           : {paddingBottom: Math.max(t.size.space1, inset.bottom)},

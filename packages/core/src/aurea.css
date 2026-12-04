@@ -571,7 +571,8 @@ img,svg { display:block; }
    barra), ela acompanha o painel em todo arranjo, sem saber onde ele começa; para na altura da barra (`--s12-topo`: o
    `--topbar-height`, que a lateral também usa, ou o da barra pequena). O vão é o de cada arranjo: 16 com a lateral até o topo, 2 com a barra rente do
    arranjo de sempre (`.app-shell-flush .content`, acima). As margens negativas levam a faixa da borda do painel ao topo
-   do vão e devolvem o espaço que ela ocupa (a conta: −(vão + recheio + borda), altura vão + canto, e o resto embaixo). */
+   do vão e devolvem o espaço que ela ocupa (a conta: −(vão + recheio + borda), altura vão + canto, e o resto embaixo; desde o lote 145 o recheio desconta a
+   borda, e recheio + borda é o `--space-6`). */
 :is(.app-shell:has(> .topbar-flush) > .content, .app-shell-lateral > .app-shell-column:has(> .topbar-flush) > .content):not(.content-plain, .app-shell-docs *) {
   --s12-vao:var(--space-4); --s12-topo:var(--topbar-height); }
 .app-shell-flush:has(> .topbar-flush) > .content:not(.content-plain) { --s12-vao:var(--space-05); }
@@ -581,8 +582,8 @@ img,svg { display:block; }
 :is(.app-shell:has(> .topbar-flush) > .content, .app-shell-lateral > .app-shell-column:has(> .topbar-flush) > .content):not(.content-plain, .app-shell-docs *)::before {
   content:""; display:block; position:sticky; z-index:calc(var(--z-sticky) - 1); inset-block-start:var(--s12-topo);
   block-size:calc(var(--s12-vao) + var(--radius-card));
-  margin-block:calc(-1 * (var(--s12-vao) + var(--space-6) + var(--border-width))) calc(var(--space-6) + var(--border-width) - var(--radius-card));
-  margin-inline:calc(-1 * (var(--space-6) + var(--border-width))); pointer-events:none;
+  margin-block:calc(-1 * (var(--s12-vao) + var(--space-6))) calc(var(--space-6) - var(--radius-card));
+  margin-inline:calc(-1 * var(--space-6)); pointer-events:none;
   background:
     linear-gradient(var(--background), var(--background)) 0 0 / 100% var(--s12-vao) no-repeat,
     radial-gradient(circle at 100% 100%, transparent calc(var(--radius-card) - var(--border-width)), var(--background) var(--radius-card)) 0 var(--s12-vao) / var(--radius-card) var(--radius-card) no-repeat,
@@ -988,7 +989,7 @@ img,svg { display:block; }
    sistema faziam a pilula crescer para baixo e a barriga dela ficava atras dos botoes. A borda de
    baixo agora fica `--space-4` acima da area do sistema, em qualquer aparelho.
    A variante `edge` reverte isto mais abaixo, e la o recheio e' o certo. */
-.bottom-nav { --bottomnav-ring:calc(var(--icon-lg) + var(--space-1)); --bottomnav-surface:var(--card); position:sticky; bottom:0; z-index:var(--z-sticky); display:flex; gap:var(--space-1); margin:var(--space-4); margin-bottom:calc(var(--space-4) + env(safe-area-inset-bottom)); padding:calc(var(--space-1) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--card); color:var(--card-foreground); box-shadow:var(--shadow-md); }
+.bottom-nav { --bottomnav-ring:calc(var(--icon-lg) + var(--space-1)); --bottomnav-surface:var(--card); position:sticky; bottom:0; z-index:var(--z-sticky); display:flex; gap:var(--space-1); margin:var(--space-4); margin-bottom:calc(var(--space-4) + env(safe-area-inset-bottom)); padding:var(--space-1); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--card); color:var(--card-foreground); box-shadow:var(--shadow-md); }
 /* `--control-h-lg` e não `--control-h-md`: alvo de toque. O md dá 36px em comfortable e
    o alvo confortável de dedo é maior — com o recuo, o item renderiza acima de 44px. */
 .bottom-nav-item { flex:1; min-width:0; display:flex; flex-direction:column; align-items:center; justify-content:center; gap:var(--space-05); min-height:var(--control-h-lg); padding:var(--space-1); border:0; border-radius:var(--radius-control); background:transparent; --bn-item-fg:var(--muted-foreground); color:var(--bn-item-fg); font:inherit; font-size:var(--text-xs); text-align:center; text-decoration:none; cursor:pointer; }
@@ -3671,13 +3672,13 @@ button.tag-main { cursor:pointer; }
    números da referência que tem o recurso): com 14% (o do aviso suave), as cores do código sobre a linha vermelha caíam a
    4,09:1 no claro da Ember; com 8%, o pior é 4,53:1 (medido na bancada, 30/11/2026). E o número da linha marcada fica na
    cor do texto: o apagado, sobre o fundo tingido, caía a 3,7:1. */
-.code-block-marked { --code-pad-x:var(--space-4); --code-pad-end:var(--space-4); --code-line-start:var(--code-pad-x); --code-line-tint:8%; }
+.code-block-marked { --code-pad-x:calc(var(--space-4) - var(--border-width)); --code-pad-end:calc(var(--space-4) - var(--border-width)); --code-line-start:var(--code-pad-x); --code-line-tint:8%; }
 [data-theme="dark"] .code-block-marked:where(:not([data-theme="light"],[data-theme="light"] *),[data-theme="light"] [data-theme="dark"] :not([data-theme="light"],[data-theme="light"] [data-theme="dark"] [data-theme="light"] *),[data-theme="light"] [data-theme="dark"] [data-theme="light"] [data-theme="dark"] :not([data-theme="light"])) { --code-line-tint:12%; }
 .code-block-wrap > .code-block-marked { --code-pad-end:calc(var(--space-3) + var(--control-h-md) + var(--space-2)); }
 [dir="rtl"] .code-block-wrap > .code-block-marked { --code-pad-x:calc(var(--space-3) + var(--control-h-md) + var(--space-2)); }
 .demo-code .code-block-marked { --code-pad-x:var(--space-6); }
 .demo.demo-stacked > .demo-code .code-block-marked { --code-pad-x:var(--space-3); --code-pad-end:var(--space-3); }
-.code-block-wrap.code-block-file > .code-block-marked { --code-pad-x:var(--space-5); --code-pad-end:var(--space-5); }
+.code-block-wrap.code-block-file > .code-block-marked { --code-pad-x:calc(var(--space-5) - var(--border-width)); --code-pad-end:calc(var(--space-5) - var(--border-width)); }
 .code-block-diff .code-line { --code-line-start:calc(var(--code-pad-x) + var(--space-3)); }
 .code-block-marked > code { display:inline-block; min-inline-size:100%; }
 .code-block-marked .code-line { position:relative; display:inline-block; min-block-size:1lh;

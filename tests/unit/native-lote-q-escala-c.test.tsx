@@ -162,7 +162,8 @@ describe("Dialog · a janela da referência nativa", () => {
     .find((e) => e.backgroundColor === t.color.popover && e.borderRadius === t.size.radiusCard)!;
   it("recheio de 20 (era 24)", () => {
     montar(<Dialog open title="Excluir" onClose={() => {}}>corpo</Dialog>);
-    expect(superficie().padding).toBe(t.size.space5);
+    // Lote 145: a borda transparente conta — o que vale é a distância da beirada (recheio + borda).
+    expect(superficie().padding + superficie().borderWidth).toBe(t.size.space5);
     expect(t.size.space5).toBe(20);
   });
   it("título 18 em peso médio (era 600), cabeçalho para o leitor de tela, 8 até o corpo (era 16)", () => {
@@ -205,7 +206,8 @@ describe("ConfirmDialog · o MESMO `.dialog`, sem o X", () => {
     montar(<ConfirmDialog open title="Apagar?" description="Não volta." onConfirm={() => {}} onCancel={() => {}} />);
     const superficie = [...__instancias("View"), ...__instancias("Animated.View")].map((p) => plano(p.style))
       .find((e) => e.backgroundColor === t.color.popover && e.borderRadius === t.size.radiusCard)!;
-    expect(superficie.padding).toBe(t.size.space5);
+    // Lote 145: a borda transparente conta — o que vale é a distância da beirada (recheio + borda).
+    expect(superficie.padding + superficie.borderWidth).toBe(t.size.space5);
     expect([texto("Apagar?").e.fontSize, texto("Apagar?").e.fontFamily]).toEqual([18, "Ui500"]);
     expect(texto("Apagar?").e.marginBottom).toBe(t.size.space2);
     expect(texto("Não volta.").e.fontSize).toBe(16);
@@ -242,7 +244,9 @@ describe("BottomSheet · a folha da referência nativa", () => {
 describe("Card · confirmação", () => {
   it("recheio de 16 no confortável", () => {
     montar(<Card testID="c">x</Card>);
-    expect(plano(__instancias("View").find((p) => p.testID === "c")!.style).padding).toBe(16);
+    const c = plano(__instancias("View").find((p) => p.testID === "c")!.style);
+    // Lote 145: a borda transparente conta — o que vale é a distância da beirada (recheio + borda).
+    expect(c.padding + c.borderWidth).toBe(16);
   });
 });
 

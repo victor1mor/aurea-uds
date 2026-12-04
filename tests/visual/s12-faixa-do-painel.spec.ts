@@ -29,8 +29,9 @@ test("S-12 · a faixa presa ao painel para embaixo da barra e desenha o vão e o
   expect(m.topo, "para na altura da barra que está ao lado").toBe(m.barra);
   expect(m.altura, "o vão (16) e o canto (22)").toBe(16 + 22);
   expect(m.painel, "parado, o painel começa onde começava").toBe(m.barra + 16);
-  // a faixa não ocupa espaço: o primeiro filho do painel fica a recheio (24) + borda (1) do topo dele
-  expect(m.primeiro, JSON.stringify(m)).toBe(24 + 1);
+  // a faixa não ocupa espaço: o primeiro filho do painel fica a 24 do topo dele — a borda e o recheio juntos (desde o lote
+  // 145 o recheio desconta a borda; era 24 + 1)
+  expect(m.primeiro, JSON.stringify(m)).toBe(24);
 });
 
 test("S-12 · sem a barra rente, nada muda: o painel não ganha a faixa", async ({page: p}) => {
