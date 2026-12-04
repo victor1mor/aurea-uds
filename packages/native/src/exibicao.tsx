@@ -67,7 +67,7 @@ const folha = criarFolha((t: AureaTokens) => ({
   // O "+" NUMA BOLINHA (`indicator="plus"`, o lote 143 — o `.accordion-plus` da web): 32 (`space8`), o fundo a 10% da cor do
   // texto, o "+" de 16 na cor do texto; aberto, gira 45° (vira "×") e o fundo vai ao amarelo, com a letra do botão.
   mais: {width: t.size.space8, height: t.size.space8, alignItems: "center", justifyContent: "center",
-    ...canto(t.size.radiusFull, "circular")},
+    ...canto(t.size.radiusFull)},
   // `size="lg"` (o lote 143 — o `.accordion-lg` da web): a linha de 60 (`space12` + `space3`), 14 entre o título e o
   // desenho, 22 antes do título e 16 depois do desenho; o título seminegrito. A resposta 22 dos lados e 20 embaixo.
   gatilhoLg: {minHeight: t.size.space12 + t.size.space3, gap: t.size.space3 + t.size.space05, paddingVertical: 0,
@@ -344,7 +344,7 @@ function MaisQueGira({aberto}: {aberto: boolean}) {
   const reduzir = useReduceMotion();
   const p = React.useRef(new Animated.Value(aberto ? 1 : 0)).current;
   useLevarA(p, aberto ? 1 : 0, reduzir !== false, (destino) => Animated.timing(p, {
-    toValue: destino, duration: t.size.durationBase, easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: false,
+    toValue: destino, duration: t.size.durationBase, easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo(false),
   }));
   return (
     <Animated.View testID="aurea-accordion-mais" style={[s.mais, {
@@ -401,7 +401,7 @@ function ItemDeLado({item, aberto, emPilha, onAbrir, testID}: {
   const cresce = React.useRef(new Animated.Value(aberto ? 1 : 0)).current;
   useLevarA(cresce, aberto ? 1 : 0, reduzir !== false, (destino) => Animated.timing(cresce, {
     toValue: destino, duration: 2 * t.size.durationSlow, easing: Easing.bezier(...t.easing.easeEmphasized),
-    useNativeDriver: false,
+    useNativeDriver: driverNativo(false),
   }));
   const emTexto = (n: React.ReactNode) => typeof n === "string" || typeof n === "number";
   // A letra da web de lado: 16, na cor do texto, na entrelinha normal (24) — não a folgada da resposta de pé.
