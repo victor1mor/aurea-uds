@@ -523,12 +523,15 @@ export default {
       h(A.Card.Content, null, h("p", {style: {margin: 0}}, "The parts are optional: a card can hold anything.")),
       h(A.Card.Footer, null, h(A.Button, {variant: "primary"}, "Save"), h(A.Button, null, "Cancel")))),
     examples: [
-      cada({titulo: "Variants", descricao: "base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand colour, the same as fill=\"brand\" (the native name).",
+      cada({titulo: "Variants", descricao: "base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand colour, always with its button (action), the same as fill=\"brand\" (the native name).",
         valores: ["base", "raised", "interactive", "inset", "outline", "selected", "danger", "contrast", "brand"],
         estilo: {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(10rem, 1fr))", gap: "var(--space-3)", width: "100%"},
+        // O cartão amarelo leva sempre o botão (`action`, a regra do celular — o lote 145; a ficha do Card).
         codigo: (v) => v === "interactive" ? `<Card variant="interactive" render={<a href="#" />}>variant interactive</Card>`
+          : v === "brand" ? `<Card variant="brand" action={<Button tone="neutral">Upgrade</Button>}>variant brand</Card>`
           : `<Card variant="${v}">variant ${v}</Card>`,
-        peca: (v) => h(A.Card, v === "interactive" ? {variant: v, render: h("a", {href: "#"})} : {variant: v}, `variant ${v}`)}),
+        peca: (v) => h(A.Card, v === "interactive" ? {variant: v, render: h("a", {href: "#"})}
+          : v === "brand" ? {variant: v, action: h(A.Button, {tone: "neutral"}, "Upgrade")} : {variant: v}, `variant ${v}`)}),
       cada({titulo: "Brand fill", descricao: "fill=\"brand\" paints the whole card in the brand colour, with the ink on top — for the one card that leads a row.",
         valores: ["brand"],
         estilo: {display: "grid", inlineSize: "min(100%, 16rem)"},

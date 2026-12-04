@@ -28,7 +28,7 @@ import {Card} from "@aurea-uds/react";
 
 ### Variants
 
-base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand colour, the same as fill="brand" (the native name).
+base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand colour, always with its button (action), the same as fill="brand" (the native name).
 
 ```tsx
 <Card variant="base">variant base</Card>
@@ -39,7 +39,7 @@ base is the floating surface, with the small surface shadow (every card has it, 
 <Card variant="selected">variant selected</Card>
 <Card variant="danger">variant danger</Card>
 <Card variant="contrast">variant contrast</Card>
-<Card variant="brand">variant brand</Card>
+<Card variant="brand" action={<Button tone="neutral">Upgrade</Button>}>variant brand</Card>
 ```
 
 ### Brand fill
