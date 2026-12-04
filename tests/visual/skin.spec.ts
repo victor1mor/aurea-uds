@@ -3267,7 +3267,8 @@ for (const theme of ["dark", "light"] as const) {
         corpo: ["pb", "ps", "px"].map(id => ({fs: parseFloat(cs(id).fontSize), lh: parseFloat(cs(id).lineHeight),
           margem: cs(id).marginBlockStart})),
         corpoEscala: ["--text-base", "--text-sm", "--text-xs"].map(px),
-        relaxada: parseFloat(sonda("line-height:var(--leading-relaxed)", "line-height")) || 0,
+        // A razão do token do texto corrido, lida da folha (o lote 146: o `--leading-normal`, 1,5).
+        fator: parseFloat(getComputedStyle(document.documentElement).getPropertyValue("--leading-normal")) || 0,
         apagado: cs("tm").color, apagadoToken: sonda("color:var(--muted-foreground)", "color"),
         normal: cs("pb").color, normalToken: sonda("color:var(--foreground)", "color"),
         negrito: cs("tb").fontWeight,
@@ -3285,8 +3286,10 @@ for (const theme of ["dark", "light"] as const) {
     });
     m.corpo.forEach((c, i) => {
       expect(c.fs).toBe(m.corpoEscala[i]);
-      // `--leading-relaxed` é 1,7: a entrelinha do texto corrido é 1,7 × o tamanho
-      expect(Math.abs(c.lh - c.fs * 1.7)).toBeLessThan(0.51);
+      // A entrelinha do texto corrido sai do token `--leading-normal` × o tamanho (o lote 146, aprovado pelo Victor em
+      // 04/12/2026: 24 no texto de 16; era o `--leading-relaxed`, 1,7). O fator é lido da folha, não escrito aqui.
+      expect(m.fator).toBeGreaterThan(1);
+      expect(Math.abs(c.lh - c.fs * m.fator)).toBeLessThan(0.51);
       expect(c.margem).toBe("0px");
     });
     expect(m.normal).toBe(m.normalToken);
