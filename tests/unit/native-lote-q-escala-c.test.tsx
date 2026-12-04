@@ -148,8 +148,9 @@ describe("Tabs · a lista com cápsula da referência", () => {
     montar(<Tabs tabs={ABAS} value="a" variant="secondary" />);
     expect([texto("Resumo").e.fontFamily, texto("Detalhes").e.fontFamily]).toEqual(["Ui600", "Ui400"]);
     for (const e of abas()) {
+      // Lote 145 (04/12/2026, "Bancada Aprovada"): o toque de 44 — 10 em cima e embaixo e 44 de altura (eram 6 e 36).
       expect([e.paddingHorizontal, e.paddingVertical, e.minHeight])
-        .toEqual([t.size.space3, t.size.space1 + t.size.space05, t.size.controlHMd]);
+        .toEqual([t.size.space3, t.size.space2 + t.size.space05, t.size.targetMin]);
     }
     expect([lista().gap, lista().padding]).toEqual([t.size.space1, undefined]);
   });

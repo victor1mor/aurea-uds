@@ -44,11 +44,12 @@ import { TendenciaQueEntra, TrilhaQueRecebe } from "./vida-dados-client.js";
 import { cx, fundirRender, juntarMarcado, juntarToque, peleDoEixo } from "./pure.js";
 // As contas de cor são funções puras, sem estado e sem navegador (ADR-0069): o `ColorSwatch` usa a do contraste.
 import { contrastingInk, hsbToRgb, parseColor } from "./color.js";
-export function Card({ variant = "base", padding = "normal", orientation = "vertical", accent, lift, fill, disabled, className, render, onPress, onClick, ...props }) {
+export function Card({ variant = "base", padding = "normal", orientation = "vertical", accent, lift, fill, disabled, className, render, onPress, onClick, action, children, ...props }) {
     const fora = !!disabled && variant === "interactive";
     // Indisponível, o clique não age — e o link não navega: o `preventDefault` segura o `<a href>` que o `render` trouxe.
     const toque = fora ? (e) => e.preventDefault() : juntarToque(onPress, onClick);
-    return fundirRender(render, { className: cx("card", variant !== "base" && variant !== "brand" && `card-${variant}`, lift && variant === "interactive" && "card-lift", accent && `card-accent card-accent-${accent}`, (fill === "brand" || variant === "brand") && "card-fill-brand", padding === "none" && "card-flush", orientation === "horizontal" && "card-horizontal", fora && "card-disabled", className), ...(variant === "contrast" ? { "data-theme": "dark" } : null), ...(fora ? { "aria-disabled": true } : null), ...(toque ? { onClick: toque } : null), ...props });
+    return fundirRender(render, { className: cx("card", variant !== "base" && variant !== "brand" && `card-${variant}`, lift && variant === "interactive" && "card-lift", accent && `card-accent card-accent-${accent}`, (fill === "brand" || variant === "brand") && "card-fill-brand", padding === "none" && "card-flush", orientation === "horizontal" && "card-horizontal", fora && "card-disabled", className), ...(variant === "contrast" ? { "data-theme": "dark" } : null), ...(fora ? { "aria-disabled": true } : null), ...(toque ? { onClick: toque } : null), ...props,
+        children: action != null ? _jsxs(_Fragment, { children: [children, _jsx("div", { className: "card-brand-action", children: action })] }) : children });
 }
 /** A mídia do cartão — a primeira das partes da especificação do `Card` (A-14). No vertical,
  *  primeira filha, ela SANGRA até a borda de cima e dos lados; no horizontal, fica à esquerda com a

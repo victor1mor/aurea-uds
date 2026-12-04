@@ -37,7 +37,7 @@ describe("Gallery · minTileWidth", () => {
 
 describe("Card · o nome do celular para o cartão amarelo (o Victor: \"Nome do celular na web\")", () => {
   it("`variant=\"brand\"` é o mesmo cartão do `fill=\"brand\"`, sem classe nova", () => {
-    const {container} = comProvedor(<><Card variant="brand">A</Card><Card fill="brand">B</Card></>);
+    const {container} = comProvedor(<><Card variant="brand" action={<button>Ir</button>}>A</Card><Card fill="brand">B</Card></>); // lote 145: o `brand` exige `action`
     const [a, b] = [...container.querySelectorAll(".card")];
     expect(a.className).toBe(b.className);
     expect(a.classList.contains("card-fill-brand")).toBe(true);

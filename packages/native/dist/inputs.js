@@ -142,6 +142,9 @@ const folha = criarFolha((t) => ({
     // mínimo, e base zero repartiria igual de novo — o defeito acima. Com base `auto`, os segmentos
     // ficam de larguras parecidas, não iguais. Simulado no Yoga: 343 de 343, sem quebrar.
     segmentoCheio: { flexGrow: 1, flexShrink: 0, flexBasis: "auto" },
+    // Deitada (o lote 145): o fundo cinza como o das abas em cápsula — sem borda, 4 dos lados e nada em cima e embaixo; a
+    // folga do toque está DENTRO de cada opção (ver o componente).
+    segmentadaDeToque: { borderWidth: 0, paddingVertical: 0, paddingHorizontal: t.size.space1 },
     segmentadaCheia: { flexGrow: 1 },
     // A CÁPSULA ESCOLHIDA é o AMARELO DA MARCA, como o botão primário (decisão do Victor, 24/10/2026, vendo as duas formas
     // desenhadas: *"O amarelo por trás, como o botão, na barra de baixo e na aba escolhida."*) — o nome vai na tinta do botão
@@ -778,49 +781,62 @@ export function SegmentedControl({ items, value, onChange, label, disabled, just
     const inativo = disabled ?? campo?.disabled;
     // S-04 (05/11/2026): o escolhido DESLIZA de um segmento ao outro (`deslize.tsx`). A pintura do indicador é a mesma do
     // segmento aceso; enquanto ele não está no lugar, o segmento se pinta sozinho, como sempre.
-    const fila = useFilaQueDesliza(value);
     const emPe = orientation === "vertical";
     const quebra = !!wrap && !emPe;
+    // O TOQUE DE 44 (o lote 145, 04/12/2026 — o Victor, na bancada: "Bancada Aprovada", a forma "igual às abas em cápsula"):
+    // deitado e numa linha só, a opção que se toca tem o recheio transparente em cima e embaixo, e a cápsula que se pinta vai
+    // DENTRO dela, na altura do controle. É a conta das abas em cápsula do `Tabs` (o lote 121): o fundo cinza com 44, a
+    // cápsula com 36. Não é `hitSlop`: o TalkBack não o enxerga. Em pé e com quebra, como era.
+    const deitada = !emPe && !quebra;
     // A altura do degrau (o lote 139): a cápsula na altura do controle dele; o `2xl` é o segmento de 48 com o recheio de 4
     // em volta, a conta da web (`.segmented-2xl`).
     const altura = size === "sm" ? t.size.controlHSm : size === "lg" ? t.size.controlHLg : size === "xl" ? t.size.controlHXl
         : size === "2xl" ? t.size.space12 + 2 * t.size.space1 : t.size.controlHMd;
     const grande = size === "2xl";
+    const folga = deitada ? Math.max(t.size.space1, ((t.size.targetMin ?? 44) - altura) / 2) : 0;
+    const fila = useFilaQueDesliza(value, folga);
     const pinturaDoAceso = [s.segmentoAtivo, pele && { backgroundColor: pele.fundo,
             boxShadow: [...(pele.aro ? [aroDoEstilo(t, pele.aro)] : []), ...(pele.sombra ? t.shadowLayers.shadowSm : [])] }];
-    const trilho = (_jsxs(View, { accessibilityRole: "radiogroup", accessibilityLabel: label ?? campo?.label, style: [s.segmentada, { minHeight: altura }, fullWidth && s.segmentadaCheia,
+    // Deitada, a cápsula que se pinta é um `View` DENTRO da opção que se toca (o lote 145). `collapsable={false}`: caixa só
+    // com canto que ganha cor depois de montada sai QUADRADA no Android (react-native#52415, `native-capsula-android.test.tsx`).
+    const embrulhar = (conteudo, ativo, comPonto) => !deitada ? conteudo.props.children : (_jsx(View, { collapsable: false, style: [s.segmento, { minHeight: altura }, ativo && !fila.pronto && pinturaDoAceso,
+            comPonto && s.segmentoComPonto], children: conteudo }));
+    const trilho = (_jsxs(View, { accessibilityRole: "radiogroup", accessibilityLabel: label ?? campo?.label, style: [s.segmentada, deitada ? s.segmentadaDeToque : { minHeight: altura }, fullWidth && s.segmentadaCheia,
             quebra && { flexWrap: "wrap", ...canto(t.size.radiusCard) },
             emPe && { flexDirection: "column", alignSelf: "stretch", ...canto(t.size.radiusCard) },
             inativo && s.desabilitado, style], ...marcaDoEstilo("segmentStyle", selectedStyle), ...rest, children: [_jsx(IndicadorQueDesliza, { alvo: fila.alvo, aoFicarPronto: fila.aoFicarPronto, style: [canto(t.size.radiusControl), pinturaDoAceso] }), items.map((it) => {
                 const ativo = it.value === value;
                 // Indisponível sozinho (o item) ou com o grupo (o controle). Com o controle, o apagado já vem da fila inteira.
                 const fora = inativo || it.disabled;
-                return (_jsxs(Pressable, { onLayout: fila.medir(it.value), onPress: fora ? undefined : () => onChange?.(it.value), disabled: fora, accessibilityRole: "radio", ...estadoAcessivel({ checked: ativo, disabled: !!fora }), accessibilityLabel: typeof it.label === "string" ? it.label : undefined, style: [s.segmento, fullWidth && s.segmentoCheio, ativo && !fila.pronto && pinturaDoAceso,
-                        (pele?.ponto || it.icon != null) && s.segmentoComPonto,
-                        quebra && { minHeight: altura - 2 * t.size.space1 },
-                        emPe && { alignSelf: "stretch", paddingVertical: t.size.space2 },
-                        it.disabled && !inativo && { opacity: t.size.opacityDisabled }], children: [pele?.ponto && _jsx(View, { collapsable: false, style: [s.pontoDoSegmento, ativo && { backgroundColor: t.color.primary }] }), it.icon != null && _jsx(Icon, { name: it.icon, size: grande ? "md" : "sm", weight: ativo ? "fill" : "regular", color: ativo ? (pele?.letra ?? t.color.primaryForeground) : t.color.mutedForeground }), typeof it.label === "string"
-                            ? _jsx(Text, { size: grande ? "base" : "sm", weight: ativo ? 600 : 400, 
-                                // 🔴 ERA `foreground`, E ISSO QUEBRAVA A LINGUAGEM DE SELECIONADO.
-                                // Achado pelo consumidor em 17/09/2026. A web pinta o escolhido com a
-                                // MARCA (`aurea.css:937-938`), e o comentário de cima daquela regra diz
-                                // que nav ativo, aba ativa, item de lista e botão ligado mostram o mesmo
-                                // sinal — ordem do Victor, 24/07. O `SegmentedControl` daqui discordava
-                                // da web **e do `BottomNav` deste mesmo pacote**, que já usa este token.
-                                //
-                                // ⚠ **`primaryEmphasis` e NÃO `primary`, e a razão está no CSS:** *"sem
-                                // fundo, a marca vira TEXTO, e o amarelo puro"* não se lê no claro
-                                // (`aurea.css:358`). É a mesma lição que a `0.8.3` pagou no `Button`.
-                                // No escuro os dois valem o mesmo amarelo; no claro este aprofunda.
-                                //
-                                // ~~⚠ Uma divergência declarada: o token, e não a mistura da web.~~ → A COR
-                                // DA WEB (bloco 1, 23/10/2026): desde a ADR-0076 o token é o AZUL no claro,
-                                // e o Victor viu a aba "Mês" azul no app (*"pq ficou azul se na web não é
-                                // azul?"*). ~~A aba escolhida é a mistura da web, `corDoEscolhido`.~~ → Desde
-                                // 24/10/2026 a cápsula escolhida é o amarelo do botão (ver `segmentoAtivo`), e
-                                // o nome vai na tinta do botão.
-                                style: { color: ativo ? (pele?.letra ?? t.color.primaryForeground) : t.color.mutedForeground }, children: it.label })
-                            : it.label] }, it.value));
+                return (_jsx(Pressable, { onLayout: fila.medir(it.value), onPress: fora ? undefined : () => onChange?.(it.value), disabled: fora, accessibilityRole: "radio", ...estadoAcessivel({ checked: ativo, disabled: !!fora }), accessibilityLabel: typeof it.label === "string" ? it.label : undefined, style: deitada
+                        ? [{ paddingVertical: folga, justifyContent: "center" }, fullWidth && s.segmentoCheio,
+                            it.disabled && !inativo && { opacity: t.size.opacityDisabled }]
+                        : [s.segmento, fullWidth && s.segmentoCheio, ativo && !fila.pronto && pinturaDoAceso,
+                            (pele?.ponto || it.icon != null) && s.segmentoComPonto,
+                            quebra && { minHeight: altura - 2 * t.size.space1 },
+                            emPe && { alignSelf: "stretch", paddingVertical: t.size.space2 },
+                            it.disabled && !inativo && { opacity: t.size.opacityDisabled }], children: embrulhar(_jsxs(_Fragment, { children: [pele?.ponto && _jsx(View, { collapsable: false, style: [s.pontoDoSegmento, ativo && { backgroundColor: t.color.primary }] }), it.icon != null && _jsx(Icon, { name: it.icon, size: grande ? "md" : "sm", weight: ativo ? "fill" : "regular", color: ativo ? (pele?.letra ?? t.color.primaryForeground) : t.color.mutedForeground }), typeof it.label === "string"
+                                ? _jsx(Text, { size: grande ? "base" : "sm", weight: ativo ? 600 : 400, 
+                                    // 🔴 ERA `foreground`, E ISSO QUEBRAVA A LINGUAGEM DE SELECIONADO.
+                                    // Achado pelo consumidor em 17/09/2026. A web pinta o escolhido com a
+                                    // MARCA (`aurea.css:937-938`), e o comentário de cima daquela regra diz
+                                    // que nav ativo, aba ativa, item de lista e botão ligado mostram o mesmo
+                                    // sinal — ordem do Victor, 24/07. O `SegmentedControl` daqui discordava
+                                    // da web **e do `BottomNav` deste mesmo pacote**, que já usa este token.
+                                    //
+                                    // ⚠ **`primaryEmphasis` e NÃO `primary`, e a razão está no CSS:** *"sem
+                                    // fundo, a marca vira TEXTO, e o amarelo puro"* não se lê no claro
+                                    // (`aurea.css:358`). É a mesma lição que a `0.8.3` pagou no `Button`.
+                                    // No escuro os dois valem o mesmo amarelo; no claro este aprofunda.
+                                    //
+                                    // ~~⚠ Uma divergência declarada: o token, e não a mistura da web.~~ → A COR
+                                    // DA WEB (bloco 1, 23/10/2026): desde a ADR-0076 o token é o AZUL no claro,
+                                    // e o Victor viu a aba "Mês" azul no app (*"pq ficou azul se na web não é
+                                    // azul?"*). ~~A aba escolhida é a mistura da web, `corDoEscolhido`.~~ → Desde
+                                    // 24/10/2026 a cápsula escolhida é o amarelo do botão (ver `segmentoAtivo`), e
+                                    // o nome vai na tinta do botão.
+                                    style: { color: ativo ? (pele?.letra ?? t.color.primaryForeground) : t.color.mutedForeground }, children: it.label })
+                                : it.label] }), ativo, !!(pele?.ponto || it.icon != null)) }, it.value));
             })] }));
     // Em pé ou quebrando a linha, a chave não rola: ela cabe por desenho.
     return quebra || emPe ? trilho : _jsx(FilaRolante, { justify: justify, fill: fullWidth, children: trilho });

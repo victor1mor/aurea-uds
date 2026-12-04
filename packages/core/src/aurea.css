@@ -2758,6 +2758,9 @@ img,svg { display:block; }
 .card.card-fill-brand:where(:not([data-brand="ember"],[data-brand="ember"] *)) { --card:var(--primary); --surface-2:var(--primary-hover); --card-foreground:var(--primary-foreground);
   --foreground:var(--primary-foreground); --muted-foreground:var(--primary-foreground); background:var(--primary); color:var(--primary-foreground); box-shadow:none; }
 .card.card-fill-brand.card-accent:where(:not([data-brand="ember"],[data-brand="ember"] *)) { box-shadow:none; }
+/* O botão do cartão amarelo (`Card variant="brand" action`, o lote 145): embaixo do conteúdo, a 12 dele — a medida do celular
+   (`acaoDaMarca`, `space3`). */
+.card-brand-action { margin-block-start:var(--space-3); }
 /* 0.32.0: a descrição 14/20 colada no título. O `.card-header` e o `.card-title` desta linha (o cabeçalho em LINHA, com
    16 de vão e 16 embaixo, da primeira versão pública) saíram em 15/10/2026: nenhuma peça os usava, e vindo DEPOIS das
    partes do cartão eles separavam o título da descrição do `Card.Header` em 16 — na referência, colados. */
