@@ -116,7 +116,7 @@ export type CardProps=CardBase&(
   {variant?:"base"|"raised"|"inset"|"outline"|"selected"|"danger"|"contrast";render?:ReactElement;action?:never}|
   {variant:"brand";
     /** O que a pessoa faz aqui — um `Button`, um campo. Sem isto não compila (a regra do cartão amarelo, igual à do celular). */
-    action:ReactNode;render?:never;onPress?:never;onClick?:never}|
+    action:ReactNode;render?:never;onPress?:never}|
   {variant:"interactive";render:ReactElement;action?:never});
 export function Card({variant="base",padding="normal",orientation="vertical",accent,lift,fill,disabled,className,render,onPress,onClick,action,children,...props}:CardProps){
 const fora=!!disabled&&variant==="interactive";

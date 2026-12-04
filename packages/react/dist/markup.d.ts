@@ -32,7 +32,6 @@ export type CardProps = CardBase & ({
     action: ReactNode;
     render?: never;
     onPress?: never;
-    onClick?: never;
 } | {
     variant: "interactive";
     render: ReactElement;

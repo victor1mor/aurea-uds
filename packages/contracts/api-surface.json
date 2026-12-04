@@ -7,7 +7,7 @@
     "componentes": 155,
     "hooks": 29,
     "aliasesLiterais": 132,
-    "propsDistintas": 450
+    "propsDistintas": 449
   },
   "aliases": {
     "ButtonVariant": {
@@ -2131,7 +2131,7 @@
     },
     "CardProps": {
       "module": "markup",
-      "raw": "CardBase & ({ variant?: \"base\" | \"raised\" | \"inset\" | \"outline\" | \"selected\" | \"danger\" | \"contrast\"; render?: ReactElement; action?: never; } | { variant: \"brand\"; action: ReactNode; render?: never; onPress?: never; onClick?: never; } | { variant: \"interactive\"; render: ReactElement; action?: never; })",
+      "raw": "CardBase & ({ variant?: \"base\" | \"raised\" | \"inset\" | \"outline\" | \"selected\" | \"danger\" | \"contrast\"; render?: ReactElement; action?: never; } | { variant: \"brand\"; action: ReactNode; render?: never; onPress?: never; } | { variant: \"interactive\"; render: ReactElement; action?: never; })",
       "union": null
     },
     "LayoutGap": {
@@ -8916,12 +8916,6 @@
             },
             {
               "name": "onPress",
-              "optional": true,
-              "type": "never",
-              "values": null
-            },
-            {
-              "name": "onClick",
               "optional": true,
               "type": "never",
               "values": null

@@ -93,7 +93,7 @@ The element receives the classes, the content (icons, text, shortcut) and the at
 These accept `render`:
 
 - `Button` and `IconButton`;
-- `Card`, which needs it with `variant="interactive"`, so a whole card can be a link;
+- `Card`, which needs it with `variant="interactive"`, so a whole card can be a link (the brand card, `variant="brand"`, never takes it: its `action` is the button inside);
 - navigation items: the items of `Sidebar`, `AppShell`, `Header` (and its `tabs`), `NavList` and `Breadcrumb`, and the action items of `DropdownMenu`;
 - `Image`.
 
