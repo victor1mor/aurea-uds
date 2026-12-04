@@ -41,7 +41,8 @@ function botao(size?: AureaButtonSize, density?: "compact") {
   __limpar(); lados = [];
   render(<Envolve density={density}><Button size={size} leadingIcon="plus">Salvar</Button></Envolve>);
   const c = caixa(), txt = textoDe("Salvar");
-  const r = {altura: c.height, recheio: c.paddingHorizontal, vao: c.gap,
+  // Lote 145: o recheio conta da beirada — a borda transparente mais o recheio (a borda não empurra o texto).
+  const r = {altura: c.height, recheio: c.paddingHorizontal + (c.borderWidth ?? 0), vao: c.gap,
     letra: txt.fontSize, familia: txt.fontFamily, icone: lados[0]};
   cleanup();
   return r;
@@ -177,8 +178,9 @@ describe("Toast · 16 de recheio e o título em peso médio", () => {
     render(<Envolve><ToastHost><Usa /></ToastHost></Envolve>);
     act(() => { gerente!.add({title: "Salvo"}); });
     const aviso = plano(__instancias("Animated.View").find((p) => String(p.testID ?? "").startsWith("toast-"))!);
-    expect(aviso.padding).toBe(t.size.space4);
-    expect(aviso.padding).toBe(16);
+    // Lote 145: a borda transparente conta — o que vale é a distância da beirada (recheio + borda).
+    expect(aviso.padding + aviso.borderWidth).toBe(t.size.space4);
+    expect(aviso.padding + aviso.borderWidth).toBe(16);
     const titulo = textoDe("Salvo");
     expect([titulo.fontSize, titulo.fontFamily]).toEqual([16, "Ui500"]);
   });

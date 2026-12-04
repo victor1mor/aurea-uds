@@ -56,7 +56,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 //   .table th         :1185           `subtle-foreground`, fundo `surface-2`, textXs, CAIXA ALTA
 import * as React from "react";
 import { Animated, FlatList, Pressable, View, useWindowDimensions, } from "react-native";
-import { aroDoEstilo, canto, criarFolha, marcaDoEstilo, misturaOpaca, peleDoPonto, preenchimento } from "./estilos.js";
+import { aroDoEstilo, canto, criarFolha, marcaDoEstilo, misturaOpaca, peleDoPonto, preenchimento, dentroDaBorda } from "./estilos.js";
 import { IconeEmMoldura } from "./moldura.js";
 import { Text } from "./text.js";
 import { estiloQueAssenta } from "./vida.js";
@@ -102,7 +102,7 @@ const folha = criarFolha((t) => ({
     // ── Table ──
     tabela: { gap: t.size.space2 },
     linha: {
-        padding: t.size.space3, gap: t.size.space2,
+        padding: dentroDaBorda(t, t.size.space3), gap: t.size.space2,
         borderWidth: t.size.borderWidth, borderColor: "transparent",
         ...canto(t.size.radiusLg), backgroundColor: t.color.card,
     },

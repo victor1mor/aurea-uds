@@ -34,7 +34,7 @@ import { Animated, Easing, Pressable, View } from "react-native";
 import { SafeAreaInsetsContext, initialWindowMetrics } from "react-native-safe-area-context";
 import { useAnotarBottomNav } from "./barranav.js";
 import { Avatar, Badge, coresDaCategoria } from "./display.js";
-import { canto, comOpacidade, criarFolha, estadoAcessivel, fioDoEscolhido, misturaOpaca, aroDoEstilo, fundoDaPele, marcaDoEstilo, peleDoAtual, preenchimento } from "./estilos.js";
+import { canto, comOpacidade, criarFolha, estadoAcessivel, fioDoEscolhido, misturaOpaca, aroDoEstilo, fundoDaPele, marcaDoEstilo, peleDoAtual, preenchimento, dentroDaBorda } from "./estilos.js";
 import { marcaHC, useRegraDoAltoContraste } from "./altocontraste.js";
 import { NaSuperficie } from "./superficie.js";
 import { Icon } from "./icon.js";
@@ -66,7 +66,7 @@ const folha = criarFolha((t) => ({
     marcaDoTopo: { flexShrink: 1, minWidth: 0 },
     topo_floating: {
         marginHorizontal: t.size.space4, marginTop: t.size.space4,
-        paddingVertical: t.size.space2, paddingHorizontal: t.size.space4,
+        paddingVertical: dentroDaBorda(t, t.size.space2), paddingHorizontal: dentroDaBorda(t, t.size.space4),
         borderWidth: t.size.borderWidth, borderColor: "transparent",
         ...canto(t.size.radiusCard), backgroundColor: t.color.card,
     },
@@ -79,7 +79,7 @@ const folha = criarFolha((t) => ({
     topo_recuo_none: { paddingHorizontal: 0 },
     topo_pill: {
         alignSelf: "center", marginTop: t.size.space4, justifyContent: "flex-start",
-        gap: t.size.space2, padding: t.size.space2,
+        gap: t.size.space2, padding: dentroDaBorda(t, t.size.space2),
         borderWidth: t.size.borderWidth, borderColor: "transparent",
         ...canto(t.size.radiusControl), backgroundColor: t.color.card,
     },
@@ -101,7 +101,7 @@ const folha = criarFolha((t) => ({
     // fica a de baixo — no navegador a barra encostada saía com a sombra e o `zIndex` da flutuante —, e no aparelho apaga
     // só na montagem (ver `barra_content`, abaixo). Agora cada variação recebe só o que é dela.
     barra: {
-        flexDirection: "row", gap: t.size.space1, padding: t.size.space1,
+        flexDirection: "row", gap: t.size.space1, padding: dentroDaBorda(t, t.size.space1),
         borderWidth: t.size.borderWidth, borderColor: "transparent",
     },
     barra_flutuante: {
@@ -502,7 +502,8 @@ export function BottomNav({ items, current, variant = "floating", indicator = "c
             // A borda de baixo fica exatamente `space4` acima do topo da área do sistema, em aparelho
             // de botões, de gesto ou com o indicador do iPhone — os três caem na mesma conta.
             flutua
-                ? { paddingBottom: t.size.space1, marginBottom: t.size.space4 + inset.bottom }
+                // Lote 145: a flutuante tem borda embaixo também — o recheio de baixo desconta, como os outros lados.
+                ? { paddingBottom: dentroDaBorda(t, t.size.space1), marginBottom: t.size.space4 + inset.bottom }
                 // `edge` NÃO MUDA: encostada na borda, a folga é recheio mesmo, senão sobraria uma
                 // faixa de fundo entre a barra e o pé da tela. `max` e não soma, como sempre foi.
                 : { paddingBottom: Math.max(t.size.space1, inset.bottom) },

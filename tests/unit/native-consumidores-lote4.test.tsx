@@ -149,7 +149,8 @@ describe("R-08 · `width=\"content\"`: a pílula do tamanho das abas, no centro"
     __definirInsets({bottom: 48});
     render(<Envolve><BottomNav width="content" items={ITENS} current="inicio" testID="nav" /></Envolve>);
     expect(barra().marginBottom).toBe(claro.size.space4 + 48);
-    expect(barra().paddingBottom).toBe(claro.size.space1);
+    // Lote 145: a borda transparente conta — o que vale é a distância da beirada (recheio + borda).
+    expect(barra().paddingBottom + barra().borderWidth).toBe(claro.size.space1);
   });
 
   it("na `edge` a largura é ignorada: encostada na borda, continua da largura da tela", () => {

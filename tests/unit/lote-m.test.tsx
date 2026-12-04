@@ -222,7 +222,7 @@ describe("GAR-14 · o aurea.js compartilha (HTML puro), e o copiar fala", () => 
 describe("GAR-14 · o aviso tem a medida do botão (CSS)", () => {
   test("o recheio é UMA regra para o botão e o aviso — o .btn não o declara mais sozinho", () => {
     // 0.32.0: o recheio do botão é o da referência, 16 (`--space-4`); era 15 cru.
-    expect(regra(".btn,.toast-anchored")).toContain("padding-inline:var(--step-px,var(--space-4))");
+    expect(regra(".btn,.toast-anchored")).toContain("padding-inline:calc(var(--step-px,var(--space-4)) - var(--border-width))"); // lote 145: desconta a borda
     const btn = css.match(/\n\.btn \{ --btn-bg:transparent;[^}]*\}/)![0];
     expect(btn).not.toContain("padding-inline");
   });
@@ -266,7 +266,7 @@ describe("GAR-15 · a moldura de celular", () => {
   test("a pele: canto da folha, recheio de token, e o canto de dentro acompanha", () => {
     const m = regra(".image-frame-phone");
     expect(m).toContain("border-radius:var(--radius-sheet)");
-    expect(m).toContain("padding:var(--space-2)");
+    expect(m).toContain("padding:calc(var(--space-2) - var(--border-width))"); // lote 145: desconta a borda
     expect(m).toContain("background:var(--card)");
     expect(regra(".image-frame-phone > .image")).toContain("border-radius:calc(var(--radius-sheet) - var(--space-2))");
   });

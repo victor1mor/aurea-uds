@@ -123,7 +123,7 @@ const folha = criarFolha((t) => ({
     // do trilho, então é `space05 − borderWidth` (1), a mesma conta do `.switch-track:after` da web.
     polegar: { position: "absolute", left: t.size.space05 - t.size.borderWidth, ...canto(t.size.radiusFull) },
     segmentada: {
-        flexDirection: "row", alignSelf: "flex-start", gap: 3, padding: 3,
+        flexDirection: "row", alignSelf: "flex-start", gap: 3, padding: dentroDaBorda(t, t.size.space1),
         minHeight: t.size.controlHMd, ...canto(t.size.radiusControl),
         backgroundColor: t.color.muted, borderWidth: t.size.borderWidth, borderColor: "transparent",
     },

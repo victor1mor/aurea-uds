@@ -55,7 +55,8 @@ describe("CHK-01 · o cartão inteiro é a opção", () => {
   it("todo cartão tem a pele do `Card` desde a montagem: raio 22, recheio, fundo e borda", () => {
     render(<Planos value="pro" />);
     for (const e of radios().map(estilo)) {
-      expect([e.borderRadius, e.borderCurve, e.padding, e.borderWidth]).toEqual(
+      // Lote 145: a borda transparente conta — o que vale é a distância da beirada (recheio + borda).
+      expect([e.borderRadius, e.borderCurve, e.padding + e.borderWidth, e.borderWidth]).toEqual(
         [t.size.radiusCard, "continuous", t.size.cardPad, t.size.borderWidth]);
       expect(e.backgroundColor).toBeDefined();
       expect(e.borderColor).toBeDefined();
