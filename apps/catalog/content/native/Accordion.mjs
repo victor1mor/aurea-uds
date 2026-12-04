@@ -33,6 +33,9 @@ export default {
     variant: "surface puts the items in a card; default lays them on the page.",
     value: "The open ids, owned by the screen. With it, opening and closing go through onValueChange.",
     onValueChange: "Called with the new list of open ids on every touch.",
+    indicator: "chevron (the default) is the arrow that turns; plus is a plus in a 32 circle that turns 45° into a yellow × when the item opens. The same prop as the web.",
+    size: "md (the default) or lg: the 60-tall row with the semibold title, 22 from the edge. The same prop as the web.",
+    orientation: "horizontal stands the items side by side as cards: a closed one is 104 wide, the open one takes the rest, one is always open. Give it a height (style). Narrower than the md breakpoint, it becomes a stack of cards. The same prop as the web.",
     style: "Style for the outer View.",
     testID: "Test id of the root; each trigger gets `<testID>-<id>`.",
   },
@@ -60,6 +63,25 @@ export default {
 <Accordion multiple items={items} value={open} onValueChange={setOpen} />`,
       render: () => h(Controlado),
     },
+    cada({titulo: "Indicators", descricao: "chevron is the arrow that turns; plus is a plus in a circle that turns into a " +
+        "yellow × when the item opens. The same prop as the web.",
+      valores: ["chevron", "plus"], estilo: coluna,
+      codigo: v => `<Accordion indicator="${v}" items={items} defaultValue={["shipping"]} />`,
+      peca: v => h("div", {style: largura}, h(Accordion, {indicator: v, items: ITENS, defaultValue: ["shipping"]}))}),
+    cada({titulo: "Sizes", descricao: "lg is the 60-tall row with the semibold title, 22 from the edge — with plus, the FAQ " +
+        "row of the web.",
+      valores: ["md", "lg"], estilo: coluna,
+      codigo: v => `<Accordion variant="surface" indicator="plus" size="${v}" items={items} />`,
+      peca: v => h("div", {style: largura}, h(Accordion, {variant: "surface", indicator: "plus", size: v, items: ITENS}))}),
+    cada({titulo: "On its side", descricao: "orientation=\"horizontal\" stands the items side by side, each a card; a closed " +
+        "one is 104 wide and the open one takes the rest. One is always open. Give it a height; narrower than the md " +
+        "breakpoint (768) it becomes a stack of cards.",
+      valores: ["vertical", "horizontal"], estilo: coluna,
+      codigo: v => v === "horizontal"
+        ? `<Accordion orientation="horizontal" items={items} style={{height: 320}} />`
+        : `<Accordion orientation="vertical" items={items} />`,
+      peca: v => h("div", {style: {width: "100%"}},
+        h(Accordion, {orientation: v, items: ITENS, style: v === "horizontal" ? {height: 320} : undefined}))}),
     {
       title: "A section that does not open",
       description: "disabled on an item dims it, announces it as disabled, and the touch does nothing.",

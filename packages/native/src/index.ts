@@ -218,7 +218,8 @@ export type {AureaFilaJustify} from "./rolagem.js";
 // item de ação é só do nativo, por enquanto.
 export {Accordion, ScrollShadow, SkeletonGroup, PressableFeedback} from "./exibicao.js";
 export type {
-  AccordionProps, AureaAccordionItem, AureaAccordionVariant, ScrollShadowProps, AureaScrollShadowOrientation,
+  AccordionProps, AureaAccordionItem, AureaAccordionVariant, AureaAccordionIndicator, AureaAccordionSize,
+  AureaAccordionOrientation, ScrollShadowProps, AureaScrollShadowOrientation,
   AureaScrollShadowVisibility, AureaScrollShadowVariant, SkeletonGroupProps, PressableFeedbackProps, PressableFeedbackScaleProps,
   PressableFeedbackHighlightProps, PressableFeedbackRippleProps,
 } from "./exibicao.js";
