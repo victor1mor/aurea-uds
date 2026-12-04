@@ -60,10 +60,12 @@ to the installed file (adjust the path) or serve the `dist` folder through a bun
 ```html
 <html data-theme="dark" data-density="comfortable">
   <link rel="stylesheet" href="node_modules/@aurea-uds/fonts/dist/fonts.css">
-  <link rel="stylesheet" href="node_modules/@aurea-uds/core/dist/aurea.css">
+  <link rel="stylesheet" href="node_modules/@aurea-uds/core/dist/aurea.min.css">
   <button class="btn btn-primary" type="button">Save</button>
 </html>
 ```
+
+`aurea.min.css` is the minified stylesheet that `@aurea-uds/core/css` serves; the readable copy is `dist/aurea.css`.
 
 With a bundler, prefer the entry points: `import "@aurea-uds/fonts/css"` and `"@aurea-uds/core/css"`.
 

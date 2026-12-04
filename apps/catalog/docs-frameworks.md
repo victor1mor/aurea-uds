@@ -135,10 +135,12 @@ Load the fonts **before** the core. Plain HTML does not understand package names
 ```html
 <html data-theme="dark" data-density="comfortable">
   <link rel="stylesheet" href="node_modules/@aurea-uds/fonts/dist/fonts.css">
-  <link rel="stylesheet" href="node_modules/@aurea-uds/core/dist/aurea.css">
+  <link rel="stylesheet" href="node_modules/@aurea-uds/core/dist/aurea.min.css">
   <button class="btn btn-primary" type="button">Save</button>
 </html>
 ```
+
+`aurea.min.css` is the minified stylesheet, the same file `@aurea-uds/core/css` serves. The readable copy, with comments, ships next to it as `dist/aurea.css`.
 
 With a bundler, use the entry points instead: `import "@aurea-uds/fonts/css"` and `import "@aurea-uds/core/css"`.
 

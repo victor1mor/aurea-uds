@@ -5,7 +5,7 @@ icon: paint-brush
 sources: css:--fill-*, css:--field-*, pkg:core
 ---
 
-Aurea ships one stylesheet, `@aurea-uds/core/css`. Every component draws itself with class names from it. You change the look in four ways, from the most to the least preferred: props, a class name, your own CSS, and the tokens.
+Aurea ships one stylesheet, `@aurea-uds/core/css` (the minified `dist/aurea.min.css`; a readable copy with comments, `dist/aurea.css`, ships next to it). Every component draws itself with class names from it. You change the look in four ways, from the most to the least preferred: props, a class name, your own CSS, and the tokens.
 
 ## Start with props
 
@@ -139,7 +139,7 @@ Class names are short and flat: the block, then a modifier joined by a hyphen. T
 | `Card` | `.card`, `.card-raised`, `.card-interactive`, `.card-header`, `.card-title`, `.card-content`, `.card-footer` |
 | `Icon` | `.icon`, `.icon-sm`, `.icon-lg`, `.icon-xl` |
 
-To see the classes of any component, open its page and read the rendered markup, or search the stylesheet in `@aurea-uds/core/dist/aurea.css`.
+To see the classes of any component, open its page and read the rendered markup, or search the readable stylesheet, `node_modules/@aurea-uds/core/dist/aurea.css`.
 
 ## Plain HTML
 
@@ -147,7 +147,7 @@ The stylesheet works without React. Load the fonts first, then the core, and wri
 
 ```html
 <link rel="stylesheet" href="node_modules/@aurea-uds/fonts/dist/fonts.css">
-<link rel="stylesheet" href="node_modules/@aurea-uds/core/dist/aurea.css">
+<link rel="stylesheet" href="node_modules/@aurea-uds/core/dist/aurea.min.css">
 <button class="btn btn-primary" type="button">Save</button>
 ```
 
