@@ -898,6 +898,10 @@ NAO_HOOK_PUBLICO |= {"useLinhasQueDeslizam"}
 # fora do barril e do `exports`; o movimento é da peça, sem prop.
 NAO_HOOK_PUBLICO |= {"useListaQueRecebe", "useEstadoQueTroca", "useDecisaoQueSobe", "useDetalhesQueAbrem",
                      "useValorQueChega", "useDestaqueAcompanhaALargura", "useVistoQueSeDesenha"}
+# O lote 148 (os campos de escolha, o resto dos efeitos do kit): o destaque do rádio que desliza, o salto da alça com a
+# mola, a alça que força na ponta e o impulso ao soltar (do `RadioGroup` e do `Slider`). Mesma regra: base interna do
+# `vida-client.tsx`, fora do barril e do `exports`; o movimento é da peça, sem prop.
+NAO_HOOK_PUBLICO |= {"useDestaqueDoRadio", "useSaltoComMola", "useForcaNoLimite", "useImpulso"}
 faltando = exported - fichas - NAO_COMPONENTE
 if faltando:
     errors.append(f"registry: {len(faltando)} componente(s) sem ficha: {', '.join(sorted(faltando))}")

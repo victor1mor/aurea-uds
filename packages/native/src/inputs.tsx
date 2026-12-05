@@ -49,15 +49,16 @@ import {
   type ViewProps, type ViewStyle,
 } from "react-native";
 import Svg, {Path} from "react-native-svg";
-import {canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro} from "./estilos.js";
+import {canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom} from "./estilos.js";
 import {useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
 import {FilaRolante, type AureaFilaJustify} from "./rolagem.js";
 import {IconButton} from "./actions.js";
+import {Badge, LETRA_DO_SELO} from "./display.js";
 import {Icon, type AureaIconRegistry, type AureaIcon} from "./icon.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
-import {useAlturaQueAbre, useMarcaQueEntra} from "./vida.js";
+import {useAlturaQueAbre, useMarcaQueEntra, useMarcaQueSai, useSobeQuandoEscolhido, NumeroQueRola} from "./vida.js";
 import {IndicadorQueDesliza, useFilaQueDesliza} from "./deslize.js";
 import {RecuoDaFolha} from "./screen.js";
 import {Text} from "./text.js";
@@ -965,6 +966,8 @@ function ControleMarcado({
   // largura, que o motor do aparelho não move: a caixa anda pelo relógio da tela; o rádio, pelo motor.
   const entra = useMarcaQueEntra(!!checked, {nativo: papel === "radio"});
   const dentro = lado - 2 * t.size.borderWidth;
+  // O lote 148: o rádio que DEIXA de ser o escolhido não apaga de uma vez — a marca cheia encolhe até sumir, no tempo curto.
+  const sai = useMarcaQueSai(papel === "radio" && !!checked);
 
   return (
     <Pressable
@@ -1001,6 +1004,10 @@ function ControleMarcado({
         erro && (checked && papel === "checkbox"
           ? {backgroundColor: t.color.destructive, borderColor: "transparent"} : contornoDeErro(t)),
       ]}>
+        {!checked && sai.saindo && papel === "radio" && (
+          <Animated.View pointerEvents="none" style={{width: dentro, height: dentro, ...canto(t.size.radiusFull),
+            backgroundColor: t.color.controlSelected, transform: [{scale: sai.v}]}} />
+        )}
         {checked && (papel === "radio"
           // O ponto do rádio é branco, sobre a marca já pintada (decisão do Victor, 17/10/2026).
           // 0.32.0: 10, o ponto da referência e o do `RadioGroup` (`space2 + space05`); era 8.
@@ -1085,7 +1092,12 @@ interface ContextoDoGrupo {
   invalid?: boolean;
   indicatorPlacement?: AureaRadioIndicatorPlacement;
   variant?: AureaRadioGroupVariant;
+  /** O lote 148: o item diz onde está, dentro do grupo, para o destaque ir até ele. */
+  medir?: (value: string, caixa: {x: number; y: number; width: number; height: number}) => void;
+  grupo?: React.RefObject<unknown>;
 }
+/** O que o React Native deixa medir contra outro nó (o grupo): a caixa do item dentro dele. */
+type MedivelNoGrupo = {measureLayout?: (outro: unknown, ok: (x: number, y: number, w: number, h: number) => void, falhou?: () => void) => void};
 const GrupoDeRadio = React.createContext<ContextoDoGrupo | null>(null);
 
 export interface RadioGroupProps extends ViewProps {
@@ -1150,16 +1162,34 @@ function RaizDoGrupoDeRadio({
   variant = "list", style, children, ...rest
 }: RadioGroupProps) {
   const t = useAureaTokens();
-  const contexto = React.useMemo(() => ({value, onValueChange, disabled, invalid, indicatorPlacement, variant}),
-    [value, onValueChange, disabled, invalid, indicatorPlacement, variant]);
+  // O DESTAQUE QUE DESLIZA (o lote 148, como a web): na lista, a linha escolhida tem o fundo suave (o texto a 6%), que sai
+  // 12 dos lados, com o canto do cartão; na troca, ele anda até a nova com a mola firme (o `IndicadorQueDesliza`). Cada
+  // item diz onde está DENTRO do grupo (medido contra o grupo, valendo também com um `Separator` ou uma caixa no meio).
+  const lista = variant === "list";
+  const grupo = React.useRef<unknown>(null);
+  const [caixas, setCaixas] = React.useState<Record<string, {x: number; y: number; width: number; height: number}>>({});
+  const medir = React.useCallback((v: string, c: {x: number; y: number; width: number; height: number}) => {
+    setCaixas((cs) => {
+      const a = cs[v];
+      return a && a.x === c.x && a.y === c.y && a.width === c.width && a.height === c.height ? cs : {...cs, [v]: c};
+    });
+  }, []);
+  const [, setPronto] = React.useState(false);
+  const caixa = lista && value != null ? caixas[value] : undefined;
+  const alvo = caixa ? {x: caixa.x - t.size.space3, y: caixa.y, width: caixa.width + 2 * t.size.space3, height: caixa.height} : null;
+  const contexto = React.useMemo(() => ({value, onValueChange, disabled, invalid, indicatorPlacement, variant, medir: lista ? medir : undefined, grupo}),
+    [value, onValueChange, disabled, invalid, indicatorPlacement, variant, lista, medir]);
   return (
     <GrupoDeRadio.Provider value={contexto}>
       <View
+        ref={grupo as never}
         accessibilityRole="radiogroup"
         accessibilityLabel={label}
         {...estadoAcessivel({disabled: !!disabled})}
         style={[{gap: t.size.space3, flexDirection: orientation === "horizontal" ? "row" : "column"}, style]}
         {...rest}>
+        {lista && <IndicadorQueDesliza alvo={alvo} aoFicarPronto={setPronto}
+          style={{backgroundColor: preenchimento(t, 1), ...canto(t.size.radiusCard)}} />}
         {children}
       </View>
     </GrupoDeRadio.Provider>
@@ -1185,8 +1215,17 @@ function ItemDoGrupoDeRadio({
   const noInicio = lado === "start";
   const cartao = grupo?.variant === "card";
   const semMarca = cartao && lado === "none";
-  // O lote 139: o ponto entra com a mola firme, como o do `Radio` solto.
+  // O lote 139: o ponto entra com a mola firme, como o do `Radio` solto. O lote 148: o que sai encolhe (a marca cheia), e o
+  // cartão escolhido SOBE 4 com a mola firme, como o da web (deixou de ser: desce no tempo curto).
   const entra = useMarcaQueEntra(escolhido);
+  const sai = useMarcaQueSai(escolhido);
+  const sobe = useSobeQuandoEscolhido(cartao && escolhido);
+  const proprio = React.useRef<MedivelNoGrupo | null>(null);
+  const aoMedir = grupo?.medir ? () => {
+    const no = proprio.current, raiz = grupo.grupo?.current;
+    if (!no?.measureLayout || !raiz) return;
+    no.measureLayout(raiz, (x, y, width, height) => grupo.medir?.(value, {x, y, width, height}), () => {});
+  } : undefined;
   const texto = (label != null || description != null || children != null) && (
     <View key="texto" style={{flex: 1, minWidth: 0}}>
       {typeof label === "string"
@@ -1208,6 +1247,8 @@ function ItemDoGrupoDeRadio({
       escolhido && {backgroundColor: t.color.controlSelected, borderColor: "transparent"},
       erro && contornoDeErro(t),
     ]}>
+      {!escolhido && sai.saindo && <Animated.View pointerEvents="none" style={{width: marca - 2 * t.size.borderWidth, height: marca - 2 * t.size.borderWidth,
+                                  ...canto(t.size.radiusFull), backgroundColor: t.color.controlSelected, transform: [{scale: sai.v}]}} />}
       {escolhido && <Animated.View {...marcaHC("miolo")} style={{width: ponto, height: ponto, ...canto(t.size.radiusFull),
                                   backgroundColor: marcaDoControle(t, t.color.controlSelectedDot, maisContraste),
                                   transform: [{scale: entra}]}} />}
@@ -1221,7 +1262,9 @@ function ItemDoGrupoDeRadio({
           color={t.color.foreground} />
   );
   return (
-    <Pressable
+    <PressavelQueSobe
+      ref={proprio as never}
+      onLayout={aoMedir}
       onPress={inativo || escolhido ? undefined : () => grupo?.onValueChange?.(value)}
       disabled={inativo}
       accessibilityRole="radio"
@@ -1238,6 +1281,7 @@ function ItemDoGrupoDeRadio({
         cartao && s.itemCartao,
         cartao && escolhido && s.itemCartaoEscolhido,
         cartao && erro && contornoDeErro(t),
+        cartao && {transform: [{translateY: sobe.interpolate({inputRange: [0, 1], outputRange: [0, -t.size.space1]})}]},
         inativo && s.desabilitado, style,
       ]}
       // ADR-0094: o erro do grupo não chega ao navegador por `aria-invalid` (o papel `radio` não o tem), e o `invalid` do
@@ -1253,9 +1297,11 @@ function ItemDoGrupoDeRadio({
           o vão de 12 continua entre ela e o texto, e o texto ocupa o resto da linha. O ícone
           fica sempre colado ANTES do texto, como o prefixo de item de lista dela. */}
       {semMarca ? [glifo, texto] : noInicio ? [marcaDesenhada, glifo, texto] : [glifo, texto, marcaDesenhada]}
-    </Pressable>
+    </PressavelQueSobe>
   );
 }
+// O item do grupo anda (o cartão que sobe, o lote 148): o `Pressable` de sempre, que aceita estilo animado.
+const PressavelQueSobe = Animated.createAnimatedComponent(Pressable);
 
 /**
  * Um conjunto de opções em que só uma fica escolhida — o `RadioGroup` da referência.
@@ -1417,7 +1463,15 @@ export interface SegmentedControlProps extends ViewProps {
    */
   items: Array<{value: string; label: React.ReactNode; disabled?: boolean;
     /** O desenho antes do nome (o lote 139 — o mesmo nome da web): 16, a 8 do nome; o escolhido troca para a forma cheia. */
-    icon?: AureaIcon}>;
+    icon?: AureaIcon;
+    /** O SELO depois do nome (o lote 148 — a chave de plano: "Economize 20%"), o mesmo nome da web. Escolhido, o selo ganha o
+     *  tom de sucesso e o texto troca para o `selectedBadge`, só nas letras que mudam. */
+    badge?: string;
+    /** O texto do selo com o segmento escolhido ("Você economiza R$ 48"). Sem ele, o mesmo `badge`. */
+    selectedBadge?: string;
+    /** O PREÇO QUE ROLA (o lote 148, o mesmo nome da web): os algarismos do selo giram até o valor novo quando o texto dele
+     *  muda — o rolo do número do `KPI`, em vez de as letras trocarem. Com menos movimento, de uma vez. */
+    rollingBadge?: boolean}>;
   value?: string;
   onChange?: (v: string) => void;
   /** Nome do grupo para o leitor de tela. */
@@ -1535,7 +1589,7 @@ export function SegmentedControl({
                 ? [{paddingVertical: folga, justifyContent: "center"}, fullWidth && s.segmentoCheio,
                   it.disabled && !inativo && {opacity: t.size.opacityDisabled}]
                 : [s.segmento, fullWidth && s.segmentoCheio, ativo && !fila.pronto && pinturaDoAceso,
-                  (pele?.ponto || it.icon != null) && s.segmentoComPonto,
+                  (pele?.ponto || it.icon != null || it.badge != null) && s.segmentoComPonto,
                   quebra && {minHeight: altura - 2 * t.size.space1},
                   emPe && {alignSelf: "stretch", paddingVertical: t.size.space2},
                   it.disabled && !inativo && {opacity: t.size.opacityDisabled}]}>
@@ -1570,7 +1624,13 @@ export function SegmentedControl({
                   {it.label}
                 </Text>
               : it.label}
-            </>, ativo, !!(pele?.ponto || it.icon != null))}
+            {it.badge != null && <Badge size="sm" tone={ativo ? "success" : "neutral"}>
+              {it.rollingBadge
+                ? <NumeroQueRola linha={LETRA_DO_SELO(t, "sm").lineHeight}
+                    render={(x) => <Text weight={500} style={[LETRA_DO_SELO(t, "sm"), {color: ativo ? acentoDoTom(t, "success") : t.color.secondaryForeground}]}>{x}</Text>}>
+                    {ativo ? it.selectedBadge ?? it.badge : it.badge}</NumeroQueRola>
+                : ativo ? it.selectedBadge ?? it.badge : it.badge}</Badge>}
+            </>, ativo, !!(pele?.ponto || it.icon != null || it.badge != null))}
           </Pressable>
           );
         })}

@@ -5,9 +5,9 @@
   "totals": {
     "modulos": 38,
     "componentes": 95,
-    "hooks": 34,
+    "hooks": 38,
     "aliasesLiterais": 76,
-    "propsDistintas": 236
+    "propsDistintas": 237
   },
   "aliases": {
     "AureaButtonAppearance": {
@@ -5616,7 +5616,7 @@
             {
               "name": "items",
               "optional": false,
-              "type": "Array<{ value: string; label: React.ReactNode; disabled?: boolean; icon?: AureaIcon; }>",
+              "type": "Array<{ value: string; label: React.ReactNode; disabled?: boolean; icon?: AureaIcon; badge?: string; selectedBadge?: string; rollingBadge?: boolean; }>",
               "values": null
             },
             {
@@ -8160,6 +8160,12 @@
               "optional": false,
               "type": "(texto: React.ReactNode, letra?: boolean) => React.ReactElement",
               "values": null
+            },
+            {
+              "name": "sentido",
+              "optional": true,
+              "type": "1 | -1",
+              "values": null
             }
           ]
         }
@@ -8175,7 +8181,11 @@
         "useSobeQuandoMuda",
         "useMarcaQueEntra",
         "useEntradaNova",
-        "useValorQueChega"
+        "useValorQueChega",
+        "useMarcaQueSai",
+        "useLugarQueDesliza",
+        "useSobeQuandoEscolhido",
+        "useForcaQueVolta"
       ],
       "clientDirective": false
     }

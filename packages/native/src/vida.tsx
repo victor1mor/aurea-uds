@@ -40,7 +40,9 @@ export function animarMola(de: number, para: number, mola: Fisica, aoMudar: (x: 
  * vira um pedaço por um instante; as que mudaram (na mesma posição) sobem 0,4 da letra e aparecem, uma depois da outra,
  * no tempo e na curva de quem abre (`durationSlow`, `easeEmphasized`). No fim, o texto volta a ser um só.
  */
-export function TextoQueTroca({children, render}: {children: string; render: (texto: React.ReactNode, letra?: boolean) => React.ReactElement}) {
+export function TextoQueTroca({children, render, sentido = 1}: {children: string; render: (texto: React.ReactNode, letra?: boolean) => React.ReactElement;
+  /** O lote 148: de onde as letras novas chegam — `1` (o padrão) de baixo, `-1` de cima (a data que ficou ANTES). */
+  sentido?: 1 | -1}) {
   const t = useAureaTokens();
   const reduzir = useReduceMotion();
   const anterior = React.useRef(children);
@@ -69,7 +71,7 @@ export function TextoQueTroca({children, render}: {children: string; render: (te
   return (
     <View style={{flexDirection: "row"}}>
       {[...troca.para].map((ch, i) => (
-        <Animated.View key={i} style={{opacity: valores[i], transform: [{translateY: valores[i].interpolate({inputRange: [0, 1], outputRange: [6, 0]})}]}}>
+        <Animated.View key={i} style={{opacity: valores[i], transform: [{translateY: valores[i].interpolate({inputRange: [0, 1], outputRange: [6 * sentido, 0]})}]}}>
           {render(ch, true)}
         </Animated.View>
       ))}
@@ -574,4 +576,94 @@ export function useValorQueChega(valor: string | null | undefined, ordem: readon
     opacity: v.interpolate({inputRange: [0, 0.35], outputRange: [0, 1], extrapolate: "clamp"}),
     transform: [{translateY: v.interpolate({inputRange: [0, 1], outputRange: [sentido * t.size.space2, 0]})}],
   }), [v, sentido, t.size.space2]);
+}
+
+// ═══ O LOTE 148 (os campos de escolha, a leva 147 a 152 — o resto dos efeitos do kit) ═══════════════════════════════════
+
+/**
+ * A MARCA QUE SAI (o ponto do rádio que deixou de ser o escolhido): quando `ligado` passa a falso, `saindo` fica verdadeiro e
+ * o valor vai de 1 a 0 no tempo curto (sai mais rápido do que entra); no fim, `saindo` volta a falso. Pelo motor do
+ * aparelho. Com menos movimento, e enquanto o sistema não respondeu, nada sai: some de uma vez.
+ */
+export function useMarcaQueSai(ligado: boolean): {saindo: boolean; v: Animated.Value} {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const v = React.useRef(new Animated.Value(0)).current;
+  const antes = React.useRef(ligado);
+  const [saindo, setSaindo] = React.useState(false);
+  React.useLayoutEffect(() => {
+    const era = antes.current; antes.current = ligado;
+    if (ligado) { setSaindo(false); return; }
+    if (!era || reduzir !== false) return;
+    setSaindo(true); v.setValue(1);
+    const a = Animated.timing(v, {toValue: 0, duration: t.size.durationFast, easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo()});
+    a.start(({finished}) => { if (finished) setSaindo(false); });
+    return () => a.stop();
+  }, [ligado]);
+  return {saindo, v};
+}
+
+/**
+ * O QUE MUDA DE LUGAR, DESLIZA (as etiquetas do `TagGroup`, quando uma entra ou sai): o `onLayout` diz o lugar novo; se ele
+ * mudou, a peça começa no lugar de antes (um deslocamento) e vai ao novo com a mola firme, pelo motor do aparelho. A primeira
+ * medida não anda. Devolve o deslocamento (para o `transform`) e o `aoMedir`, que chama `depois` com a caixa nova.
+ */
+// `mover(caixa)` faz o mesmo que o `onLayout`, com uma caixa medida por quem chama: no navegador (o `react-native-web`) o
+// `onLayout` só avisa quando o TAMANHO muda, e a peça que só mudou de lugar precisa ser medida de novo (`measureLayout`).
+export function useLugarQueDesliza(depois?: (caixa: {x: number; y: number; width: number; height: number}) => void) {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const desloc = React.useRef(new Animated.ValueXY({x: 0, y: 0})).current;
+  const ultima = React.useRef<{x: number; y: number} | null>(null);
+  const aoMedir = (e: LayoutChangeEvent) => mover(e.nativeEvent.layout);
+  const mover = ({x, y, width, height}: {x: number; y: number; width: number; height: number}) => {
+    depois?.({x, y, width, height});
+    const u = ultima.current; ultima.current = {x, y};
+    if (!u || reduzir !== false || (Math.abs(u.x - x) < 0.5 && Math.abs(u.y - y) < 0.5)) return;
+    desloc.stopAnimation();
+    desloc.setValue({x: u.x - x, y: u.y - y});
+    Animated.spring(desloc, {toValue: {x: 0, y: 0}, ...t.spring.springFirm, useNativeDriver: driverNativo()}).start();
+  };
+  return {transform: [{translateX: desloc.x}, {translateY: desloc.y}], aoMedir, mover};
+}
+
+/**
+ * O QUE SOBE QUANDO ESCOLHIDO (o cartão de escolha, como o da web): escolhido, o valor vai a 1 com a mola firme; deixou de
+ * ser, volta a 0 no tempo curto. Começa no estado de agora, sem andar. Com menos movimento, salta.
+ */
+export function useSobeQuandoEscolhido(escolhido: boolean): Animated.Value {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const v = React.useRef(new Animated.Value(escolhido ? 1 : 0)).current;
+  const primeira = React.useRef(true);
+  React.useLayoutEffect(() => {
+    if (primeira.current) { primeira.current = false; return; }
+    if (reduzir !== false) { v.setValue(escolhido ? 1 : 0); return; }
+    const a = escolhido
+      ? Animated.spring(v, {toValue: 1, ...t.spring.springFirm, useNativeDriver: driverNativo()})
+      : Animated.timing(v, {toValue: 0, duration: t.size.durationFast, easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo()});
+    a.start();
+    return () => a.stop();
+  }, [escolhido]);
+  return v;
+}
+
+/**
+ * O QUE FORÇA E VOLTA (a alça do `Slider` na ponta): cada vez que `vez` muda, o valor sai de 0 para o `lado` com
+ * velocidade e volta com a mola elástica — um empurrão que não sai do lugar. Pelo motor do aparelho.
+ */
+export function useForcaQueVolta(vez: number, lado: number): Animated.Value {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const v = React.useRef(new Animated.Value(0)).current;
+  const primeira = React.useRef(true);
+  React.useEffect(() => {
+    if (primeira.current) { primeira.current = false; return; }
+    if (reduzir !== false || !lado) return;
+    v.setValue(0);
+    const a = Animated.spring(v, {toValue: 0, velocity: lado * 240, ...t.spring.springElastic, useNativeDriver: driverNativo()});
+    a.start();
+    return () => a.stop();
+  }, [vez]);
+  return v;
 }

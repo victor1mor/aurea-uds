@@ -77,7 +77,7 @@
       "name": "mode",
       "type": "\"single\" | \"range\" | \"multiple\"",
       "default": "none",
-      "description": "What a click does. `single` picks one day, `range` picks a start and an end, `multiple` collects days that need not touch. In `range`, the days between the ends sit on one band and the ends close it, and the chosen band grows in with the firm spring."
+      "description": "What a click does. `single` picks one day, `range` picks a start and an end, `multiple` collects days that need not touch. In `range`, the days between the ends sit on one band and the ends close it, and the chosen band grows in with the firm spring. Before the second click of a range, the band follows the pointer or the keyboard focus, and both ends glide from day to day with the firm spring."
     },
     {
       "name": "selected",

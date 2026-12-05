@@ -318,6 +318,15 @@ class ValorAnimado {
   }
 }
 
+// O lote 148: o par de valores (o lugar que desliza das etiquetas, `useLugarQueDesliza`). Como o `ValorAnimado`, guarda e
+// não move.
+class ValorAnimadoXY {
+  x: ValorAnimado; y: ValorAnimado;
+  constructor(v: {x: number; y: number} = {x: 0, y: 0}) { this.x = new ValorAnimado(v.x); this.y = new ValorAnimado(v.y); }
+  setValue(v: {x: number; y: number}) { this.x.setValue(v.x); this.y.setValue(v.y); }
+  stopAnimation() {}
+}
+
 const criarLaco = (): {start: () => void; stop: () => void} => {
   const laco: Laco = {parado: false};
   return {
@@ -328,6 +337,7 @@ const criarLaco = (): {start: () => void; stop: () => void} => {
 
 export const Animated = {
   Value: ValorAnimado,
+  ValueXY: ValorAnimadoXY,
   View: criarPrimitivo("Animated.View"),
   Text: criarPrimitivo("Animated.Text"),
   // O lote 138a: a foto do `Avatar` aparece suave (o `Animated.Image`). Registrada como "Image", o mesmo nome da de sempre:

@@ -371,7 +371,10 @@ describe("CodeBlock previewLayout=\"stacked\"", () => {
     // E, desde a 0.103.0 (o lote 139), as duas pontas da faixa do intervalo do `Calendar`: meia célula pintada, do lado de dentro.
     const INTERVALO = [".calendar td.calendar-range-start:not(.calendar-range-end)", ".calendar td.calendar-range-end:not(.calendar-range-start)",
       '.calendar[dir="rtl"] td.calendar-range-start:not(.calendar-range-end)', '.calendar[dir="rtl"] td.calendar-range-end:not(.calendar-range-start)'];
+    // E, desde o lote 148, as duas pontas da PRÉVIA do intervalo (a faixa que estica com o mouse), no mesmo desenho das pontas.
+    const PREVIA = [".calendar td.calendar-preview-start:not(.calendar-preview-end)", ".calendar td.calendar-preview-end:not(.calendar-preview-start)",
+      '.calendar[dir="rtl"] td.calendar-preview-start:not(.calendar-preview-end)', '.calendar[dir="rtl"] td.calendar-preview-end:not(.calendar-preview-start)'];
     for (const s of seletores) expect(s.includes('data-current-style="brand-gradient"') || s.startsWith(".demo.demo-stacked[data-collapsed]") || (s.startsWith(S12) && s.endsWith("::before"))
-      || VIDA.includes(s) || CODIGO.includes(s) || CARROSSEL.includes(s) || INTERVALO.includes(s), s).toBe(true);
+      || VIDA.includes(s) || CODIGO.includes(s) || CARROSSEL.includes(s) || INTERVALO.includes(s) || PREVIA.includes(s), s).toBe(true);
   });
 });

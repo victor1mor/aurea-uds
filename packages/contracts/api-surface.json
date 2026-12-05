@@ -5,9 +5,9 @@
   "totals": {
     "modulos": 46,
     "componentes": 155,
-    "hooks": 29,
+    "hooks": 33,
     "aliasesLiterais": 132,
-    "propsDistintas": 449
+    "propsDistintas": 450
   },
   "aliases": {
     "ButtonVariant": {
@@ -7917,7 +7917,7 @@
             {
               "name": "items",
               "optional": false,
-              "type": "Array<{ value: string; label: ReactNode; href?: string; icon?: IconName; disabled?: boolean; }>",
+              "type": "Array<{ value: string; label: ReactNode; href?: string; icon?: IconName; badge?: string; selectedBadge?: string; rollingBadge?: boolean; disabled?: boolean; }>",
               "values": null
             },
             {
@@ -12575,6 +12575,12 @@
               "optional": false,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "sentido",
+              "optional": true,
+              "type": "1 | -1",
+              "values": null
             }
           ]
         }
@@ -12591,7 +12597,11 @@
         "useTrocaDoIcone",
         "useValorQueChega",
         "useVistoQueSeDesenha",
-        "useDestaqueAcompanhaALargura"
+        "useDestaqueAcompanhaALargura",
+        "useDestaqueDoRadio",
+        "useSaltoComMola",
+        "useForcaNoLimite",
+        "useImpulso"
       ],
       "clientDirective": false
     },
