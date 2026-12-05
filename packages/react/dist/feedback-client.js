@@ -147,7 +147,30 @@ function useRevezamento(messages, interval, controls) {
     } chegarNaVertical(msg.current, dir.current); }, [atual]);
     const ir = (d) => { if (n < 2)
         return; dir.current = d; setI(x => ((x + d) % n + n) % n); };
-    const parado = n < 2 || pausado || quieto || dentro.mouse || dentro.foco;
+    // A FAIXA SÓ COMEÇA A REVEZAR DEPOIS QUE A PESSOA A VIU (a leva 147 a 152, 05/12/2026): com a faixa na tela E depois de a
+    // pessoa mexer na página (clique, tecla, roda ou toque — rolar por código não conta). Antes disso, a primeira mensagem
+    // fica parada e inteira: nada troca sozinho para quem ainda não chegou nela.
+    const [viu, setViu] = React.useState(false);
+    React.useEffect(() => {
+        const el = caixa.current;
+        if (viu || n < 2 || !el)
+            return;
+        // sem o observador (um ambiente sem ele), a faixa conta como à vista
+        const temObservador = typeof IntersectionObserver === "function";
+        let gesto = jaMexeu(), visivel = !temObservador;
+        const tentar = () => { if (gesto && visivel)
+            setViu(true); };
+        const io = temObservador ? new IntersectionObserver(([e]) => { visivel = !!e?.isIntersecting; tentar(); }) : null;
+        io?.observe(el);
+        tentar();
+        const mexeu = () => { gesto = true; tentar(); };
+        const tipos = ["pointerdown", "keydown", "wheel", "touchstart"];
+        for (const t of tipos)
+            document.addEventListener(t, mexeu, { capture: true, passive: true });
+        return () => { io?.disconnect(); for (const t of tipos)
+            document.removeEventListener(t, mexeu, { capture: true }); };
+    }, [viu, n]);
+    const parado = n < 2 || !viu || pausado || quieto || dentro.mouse || dentro.foco;
     useRelogioDoAnel(anel, { chave: atual, duracao: interval, parado, aoFim: () => ir(1) });
     if (!messages)
         return null;

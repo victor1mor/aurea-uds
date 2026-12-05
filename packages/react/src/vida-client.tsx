@@ -1027,21 +1027,35 @@ export function useRelogioDoAnel(anel:React.RefObject<SVGElement|null>,{chave,du
   const fim=useRef(aoFim);fim.current=aoFim;
   const anim=useRef<Animation|null>(null);
   const relogio=useRef<{resto:number;t0:number;id:ReturnType<typeof setTimeout>|null}>({resto:duracao,t0:0,id:null});
+  // PARADO, NADA FICA PAUSADO (a leva 147 a 152, 05/12/2026): uma animação pausada nunca termina, e quem espera as animações
+  // da página (as provas, o leitor de mudanças) esperava para sempre. Parado, a animação é cancelada e o anel fica desenhado
+  // onde estava (o `stroke-dashoffset` escrito); ao voltar, uma animação nova anda dali até o fim, no tempo que faltava.
+  const rodar=(el:SVGElement)=>{
+    const r=relogio.current;r.t0=agora();el.style.removeProperty("stroke-dashoffset");
+    const a=el.animate([{strokeDashoffset:String(100*r.resto/duracao)},{strokeDashoffset:"0"}],{duration:Math.max(0,r.resto),easing:"linear",fill:"forwards"});
+    anim.current=a;a.finished.then(()=>{if(anim.current===a)fim.current()},()=>{});
+  };
+  const parar=(el:SVGElement)=>{
+    const r=relogio.current;
+    if(anim.current){r.resto=Math.max(0,r.resto-(agora()-r.t0));anim.current.cancel();anim.current=null}
+    el.style.strokeDashoffset=String(100*r.resto/duracao);
+  };
   useLayoutEffect(()=>{
     const el=anel.current;
     const r=relogio.current;if(r.id)clearTimeout(r.id);r.resto=duracao;r.id=null;
     anim.current?.cancel();anim.current=null;
     if(el&&typeof el.animate==="function"){
-      const a=el.animate([{strokeDashoffset:"100"},{strokeDashoffset:"0"}],{duration:duracao,easing:"linear",fill:"forwards"});
-      anim.current=a;a.finished.then(()=>{if(anim.current===a)fim.current()},()=>{});
-      if(parado)a.pause();
-      return ()=>a.cancel();
+      if(parado)parar(el);else rodar(el);
+      return ()=>{anim.current?.cancel();anim.current=null};
     }
     return ()=>{if(r.id)clearTimeout(r.id)};
   },[chave,duracao]);
   useLayoutEffect(()=>{
-    const a=anim.current;
-    if(a){if(parado)a.pause();else a.play();return}
+    const el=anel.current;
+    if(el&&typeof el.animate==="function"){
+      if(parado)parar(el);else if(!anim.current)rodar(el);
+      return;
+    }
     const r=relogio.current;
     if(parado){if(r.id){clearTimeout(r.id);r.id=null;r.resto-=agora()-r.t0}}
     else if(!r.id){r.t0=agora();r.id=setTimeout(()=>{r.id=null;fim.current()},Math.max(0,r.resto))}
