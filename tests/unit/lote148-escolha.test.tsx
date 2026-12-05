@@ -5,7 +5,8 @@
 //   2. o `TagGroup`: a escolhida ganha o visto;
 //   3. o `Slider`: a bolha em cada alça, escondida do leitor de tela; o elástico não a tem; o valor continua confirmado;
 //   4. o `SegmentedControl` com `badge`/`selectedBadge`, e o preço que rola no selo (`rollingBadge`);
-//   6. o `Calendar mode="range"`: a prévia ao passar o mouse e a marca da ponta que anda.
+//   6. o `Calendar mode="range"`: a prévia ao passar o mouse e a marca da ponta que anda;
+//   8. o conserto: o `Calendar` solto (sem o `onSelect` do app) escolhe, nos três modos.
 // Provado contra o defeito: com o código de antes (a 0.110.0), cada bloco reprova.
 import {act, fireEvent, render, screen} from "@testing-library/react";
 import {readFileSync} from "node:fs";
@@ -152,6 +153,37 @@ describe("6 · o Calendar de intervalo: a prévia e a ponta que anda", () => {
     const dia = [...container.querySelectorAll("td:not([data-outside]) button")].find((b) => b.textContent === "20")!;
     act(() => { fireEvent.mouseEnter(dia); });
     expect(container.querySelectorAll("td.calendar-preview-middle")).toHaveLength(0);
+  });
+});
+
+// O CONSERTO (o Victor, 04/12/2026: *"Sim, nesta leva"*): o `Calendar` solto — sem o `onSelect` do app — não escolhia nada,
+// em nenhum modo: ele sempre passava o `onSelect` dele ao motor, e com `onSelect` o motor não guarda a escolha. Agora o
+// `Calendar` guarda, como o motor faria; e com o `onSelect` do app, quem guarda continua sendo o app.
+describe("8 · o Calendar solto escolhe", () => {
+  const MES = new Date(2026, 11, 1);
+  const marcados = (c: HTMLElement) => [...c.querySelectorAll("td[data-selected]")].map((td) => td.textContent).join(",");
+  const dia = (c: HTMLElement, n: number) => [...c.querySelectorAll("td:not([data-outside]) button")].find((b) => b.textContent === String(n))!;
+  for (const [modo, depois] of [["single", "8"], ["range", "4,5,6,7,8"], ["multiple", "4,8"]] as const) {
+    it(`mode="${modo}", sem selected nem onSelect: o clique escolhe`, () => {
+      const {container} = render(<Calendar mode={modo as "single"} defaultMonth={MES} />);
+      act(() => { fireEvent.click(dia(container, 4)); });
+      expect(marcados(container)).toBe("4");
+      act(() => { fireEvent.click(dia(container, 8)); });
+      expect(marcados(container)).toBe(depois);
+    });
+  }
+  it("com selected e sem onSelect, parte do selected (como o motor)", () => {
+    const {container} = render(<Calendar mode="single" defaultMonth={MES} selected={new Date(2026, 11, 2)} />);
+    expect(marcados(container)).toBe("2");
+    act(() => { fireEvent.click(dia(container, 9)); });
+    expect(marcados(container)).toBe("9");
+  });
+  it("com o onSelect do app, quem guarda é o app: sem ele mudar o selected, nada muda", () => {
+    const aviso = vi.fn();
+    const {container} = render(<Calendar mode="single" defaultMonth={MES} selected={new Date(2026, 11, 2)} onSelect={aviso} />);
+    act(() => { fireEvent.click(dia(container, 9)); });
+    expect(aviso).toHaveBeenCalledTimes(1);
+    expect(marcados(container)).toBe("2");
   });
 });
 

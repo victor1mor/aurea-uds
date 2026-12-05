@@ -102,10 +102,16 @@ const PREVIA = {"calendar-preview-middle": "calendar-preview-middle", "calendar-
 
 export function Calendar({label, className, classNames, ...props}: CalendarProps) {
   const p = props as CalendarProps & {month?: Date; onMonthChange?: (m: Date) => void; selected?: unknown; onSelect?: (...a: unknown[]) => void};
-  const [vida, setVida] = React.useState<Vida>({passo: 0, lado: 0, chave: chaveDaEscolha(p.mode, p.selected), ...pontasDe(p.mode, p.selected)});
-  // A faixa solta (sem `selected` do app, o motor guarda): a última que ele mandou.
-  const [faixaSolta, setFaixaSolta] = React.useState<DateRange | undefined>(undefined);
-  const faixa = p.mode === "range" ? (p.selected !== undefined ? p.selected as DateRange : faixaSolta) : undefined;
+  // QUEM GUARDA A ESCOLHA (o conserto do lote 148, a pergunta do Victor: *"Sim, nesta leva"*). O motor (`react-day-picker`
+  // 10) decide pelo `onSelect`: com ele, quem guarda é quem o passou; sem ele, o motor guarda, partindo do `selected`. O
+  // `Calendar` sempre passava o `onSelect` dele (o movimento precisa saber da escolha), e sem o `onSelect` do APP ninguém
+  // guardava: o calendário solto não escolhia nada, em nenhum modo. Agora, sem o `onSelect` do app, o `Calendar` guarda a
+  // escolha — partindo do `selected`, como o motor faria —, e o app que passa o `onSelect` continua guardando.
+  const doApp = typeof p.onSelect === "function";
+  const [solta, setSolta] = React.useState<unknown>(p.selected);
+  const escolha = doApp ? p.selected : solta;
+  const [vida, setVida] = React.useState<Vida>({passo: 0, lado: 0, chave: chaveDaEscolha(p.mode, escolha), ...pontasDe(p.mode, escolha)});
+  const faixa = p.mode === "range" ? escolha as DateRange | undefined : undefined;
   const [sobre, setSobre] = React.useState<Date | undefined>(undefined);
   const saida = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   React.useEffect(() => () => { if (saida.current) clearTimeout(saida.current); }, []);
@@ -113,23 +119,19 @@ export function Calendar({label, className, classNames, ...props}: CalendarProps
     ? (sobre < faixa.from ? [sobre, faixa.from] : [faixa.from, sobre]) : null;
   // O mês que está na tela ao montar, pela mesma ordem do motor: o `month` do app, o `defaultMonth`, o dia escolhido, hoje.
   const mesAtual = React.useRef<Date | undefined>(p.month ?? (p as {defaultMonth?: Date}).defaultMonth
-    ?? (p.selected instanceof Date ? p.selected : (p.selected as {from?: Date} | undefined)?.from) ?? new Date());
+    ?? (escolha instanceof Date ? escolha : (escolha as {from?: Date} | undefined)?.from) ?? new Date());
   const aoMudarMes = (m: Date) => {
     const de = mesAtual.current; mesAtual.current = m;
     const lado = de ? Math.sign((m.getFullYear() - de.getFullYear()) * 12 + m.getMonth() - de.getMonth()) : 0;
     if (lado) setVida((v) => ({...v, passo: v.passo + 1, lado}));
     p.onMonthChange?.(m);
   };
-  // A escolha controlada (o `selected` do app) e a solta (o motor guarda): as duas mudam a chave que faz deslizar.
-  const chaveControlada = chaveDaEscolha(p.mode, p.selected);
-  const {inicio, fim} = pontasDe(p.mode, p.selected);
-  React.useLayoutEffect(() => { setVida((v) => v.chave === chaveControlada ? v : {...v, chave: chaveControlada}); }, [chaveControlada]);
-  React.useLayoutEffect(() => { if (p.selected !== undefined) setVida((v) => v.inicio === inicio && v.fim === fim ? v : {...v, inicio, fim}); }, [inicio, fim]);
+  // A escolha (a do app, ou a que o `Calendar` guarda) muda a chave que faz deslizar.
+  const chaveDaVez = chaveDaEscolha(p.mode, escolha);
+  const {inicio, fim} = pontasDe(p.mode, escolha);
+  React.useLayoutEffect(() => { setVida((v) => v.chave === chaveDaVez && v.inicio === inicio && v.fim === fim ? v : {...v, chave: chaveDaVez, inicio, fim}); }, [chaveDaVez, inicio, fim]);
   const aoEscolher = (...a: unknown[]) => {
-    if (p.selected === undefined) {
-      setVida((v) => ({...v, chave: chaveDaEscolha(p.mode, a[0]), ...pontasDe(p.mode, a[0])}));
-      if (p.mode === "range") setFaixaSolta(a[0] as DateRange | undefined);
-    }
+    if (!doApp) setSolta(a[0]);
     p.onSelect?.(...a);
   };
   const q = props as {modifiers?: object; modifiersClassNames?: object; onDayMouseEnter?: (...a: unknown[]) => void;
@@ -149,7 +151,7 @@ export function Calendar({label, className, classNames, ...props}: CalendarProps
     // Grade cheia por padrão, como naquela referência: mês com buraco nas pontas treme ao trocar de mês.
     showOutsideDays
     {...props}
-    {...(p.mode ? {onSelect: aoEscolher} : null) as object}
+    {...(p.mode ? {selected: escolha, onSelect: aoEscolher} : null) as object}
     {...comPrevia as object}
     onMonthChange={aoMudarMes}
     components={{MonthGrid: GradeComVida, CaptionLabel: NomeDoMes, ...props.components}}
