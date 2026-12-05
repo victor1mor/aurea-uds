@@ -20,22 +20,25 @@ import { useResponsiveValue } from "./responsivo-runtime.js";
 import { Icon } from "./system.js";
 import { Button, CloseButton } from "./actions.js";
 import { useDestaqueQueDesliza, useSobeQuandoMuda } from "./vida-client.js";
+import { useJanelaQueNasce } from "./vida-graficos-client.js";
 function IconeDaJanela({ icon, tone }) {
     return _jsx("span", { className: cx("dialog-icon", `dialog-icon-${tone}`), "aria-hidden": "true", children: _jsx(Icon, { name: icon }) });
 }
 // `scroll` (o lote 130, 01/12/2026 — o mesmo nome do nativo, no `Dialog` e no `Drawer`): o corpo rola (`true`, o padrão, como
 // sempre). `false` é para o conteúdo que já rola por conta própria (uma lista longa, uma conversa): o corpo não rola e dá a
 // altura que sobra ao conteúdo, que rola dentro dela — sem duas barras de rolagem, uma dentro da outra.
-export function Dialog({ open, title, children, footer, onClose, size = "md", dismissible = true, icon, iconTone = "neutral", placement = "auto", scroll = true }) {
+export function Dialog({ open, title, children, footer, onClose, size = "md", dismissible = true, icon, iconTone = "neutral", placement = "auto", scroll = true, origin }) {
     const portal = usePortalContainer();
     // O título novo sobe do borrão (o lote 137, o 1.0-G) — só quando é texto e muda com a janela aberta.
     const titulo = useRef(null);
     useSobeQuandoMuda(titulo, title);
+    // A JANELA QUE NASCE DO CARTÃO (o lote 151): com `origin`, ela sai da caixa dele e volta para ela
+    const nasce = useJanelaQueNasce(origin, open);
     // O X vem PRIMEIRO na ordem do documento, como o gatilho de fechar da referência: o motor foca o
     // primeiro focável ao abrir, e era o X também quando ele morava no fim do cabeçalho (o título não é
     // focável) — a ordem do Tab não muda.
     return _jsx(BaseDialog.Root, { open: open, disablePointerDismissal: !dismissible, onOpenChange: o => { if (!o && dismissible)
-            onClose(); }, children: _jsxs(BaseDialog.Portal, { container: portal, children: [_jsx(BaseDialog.Backdrop, { className: "dialog-backdrop" }), _jsxs(BaseDialog.Popup, { className: cx("dialog", size !== "md" && `dialog-${size}`), "data-placement": placement, children: [_jsx(BaseDialog.Close, { render: _jsx(CloseButton, { className: "dialog-close", disabled: !dismissible }) }), _jsxs("header", { className: "dialog-header", children: [icon && _jsx(IconeDaJanela, { icon: icon, tone: iconTone }), _jsx(BaseDialog.Title, { ref: titulo, render: _jsx("h2", {}), className: "dialog-heading", children: title })] }), _jsx("div", { className: cx("dialog-body", !scroll && "dialog-body-static"), children: children }), footer && _jsx("footer", { className: "dialog-footer", children: footer })] })] }) });
+            onClose(); }, children: _jsxs(BaseDialog.Portal, { container: portal, children: [_jsx(BaseDialog.Backdrop, { className: "dialog-backdrop" }), _jsxs(BaseDialog.Popup, { ref: origin ? nasce : undefined, className: cx("dialog", size !== "md" && `dialog-${size}`), "data-placement": placement, children: [_jsx(BaseDialog.Close, { render: _jsx(CloseButton, { className: "dialog-close", disabled: !dismissible }) }), _jsxs("header", { className: "dialog-header", children: [icon && _jsx(IconeDaJanela, { icon: icon, tone: iconTone }), _jsx(BaseDialog.Title, { ref: titulo, render: _jsx("h2", {}), className: "dialog-heading", children: title })] }), _jsx("div", { className: cx("dialog-body", !scroll && "dialog-body-static"), children: children }), footer && _jsx("footer", { className: "dialog-footer", children: footer })] })] }) });
 }
 // ConfirmDialog (M5): a decisão que não se fecha por engano. NÃO é um Dialog com dois botões —
 // é `role="alertdialog"`, e a diferença é de comportamento, não de aparência: o Base UI tira do

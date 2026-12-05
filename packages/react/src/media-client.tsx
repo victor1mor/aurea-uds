@@ -9,6 +9,7 @@ import {useDirection} from "@base-ui/react/direction-provider";
 import {Icon, type AureaIcon} from "./system.js";
 import {IconButton} from "./actions.js";
 import {entrarDeLado, entrarDoBorrao, podeAnimar, tempoDaFolha} from "./vida-client.js";
+import {reduzMovimento} from "./pure.js";
 // A galeria AMPLIA num Dialog, e o Dialog já existe (trava do item L2). O import é para `overlays`,
 // que como este módulo mora no "resto" do DAG e não importa `media` — não há ciclo.
 import {Dialog} from "./overlays.js";
@@ -432,10 +433,17 @@ export function Gallery({items,label,selected,onSelect,zoom,ratio="1/1",selectio
 // as imagem sempre vão cortar"*): a distância se mede de centro a centro, e é a mesma nos dois sentidos de escrita. Com o
 // slide de largura inteira (o padrão), o centro e o começo são o mesmo lugar: nada muda.
 const desloc=(caixa:DOMRect,item:DOMRect)=>(item.left+item.width/2)-(caixa.left+caixa.width/2);
-export interface CarouselProps extends Omit<HTMLAttributes<HTMLDivElement>,"children">,RefAttributes<HTMLDivElement>{children?:ReactNode;label?:string;controls?:boolean;indicators?:boolean}
+export interface CarouselProps extends Omit<HTMLAttributes<HTMLDivElement>,"children">,RefAttributes<HTMLDivElement>{children?:ReactNode;label?:string;controls?:boolean;indicators?:boolean;
+  /** A ROTAÇÃO AUTOMÁTICA (o lote 151): o carrossel passa sozinho para a foto seguinte (da última, volta à primeira). `true`
+   *  dá 6 s por foto; um número, os milissegundos. O ponto aceso esvazia com o tempo que falta. Para quando o mouse está em
+   *  cima, quando o foco está dentro, fora da tela e com a aba escondida; e o botão "Pause" (WCAG 2.2.2) para e volta. Com
+   *  menos movimento não roda. */
+  autoplay?:boolean|number}
+// O tempo padrão de cada foto na rotação automática (o lote 151): um tempo de leitura, não de movimento.
+const ROTACAO_PADRAO=6000;
 // Na escrita da direita para a esquerda a seta aponta para onde se lê: o ícone sai pela direção do provedor, como no
 // `Breadcrumb` e no grupo que dobra da `Sidebar` — e não por `:dir()`, que o empacotador do app reescreve (13/11/2026).
-export function Carousel({children,label,controls=true,indicators=true,className,...props}:CarouselProps){
+export function Carousel({children,label,controls=true,indicators=true,autoplay,className,style,...props}:CarouselProps){
   const s=useAureaStrings();
   const rtl=useDirection()==="rtl";
   const trilho=React.useRef<HTMLDivElement>(null);
@@ -469,6 +477,23 @@ export function Carousel({children,label,controls=true,indicators=true,className
     if(!el||!alvo)return;
     el.scrollBy({left:desloc(el.getBoundingClientRect(),alvo.getBoundingClientRect())});
   };
+  // A ROTAÇÃO AUTOMÁTICA (o lote 151). O relógio é a própria pílula que esvazia (a animação do ponto aceso, no CSS): quando
+  // ela termina, vai para a próxima. Parar é parar a pílula — o mouse em cima e o foco dentro pelo CSS; o botão, a tela e a
+  // aba por aqui (`data-paused`). Com menos movimento, a rotação não liga (e o CSS não desenha a pílula).
+  const raiz=React.useRef<HTMLDivElement>(null);
+  const [roda,setRoda]=React.useState(false);
+  const [pausado,setPausado]=React.useState(false);
+  const [fora,setFora]=React.useState(false);
+  const intervalo=typeof autoplay==="number"&&autoplay>0?autoplay:ROTACAO_PADRAO;
+  React.useEffect(()=>{setRoda(!!autoplay&&indicators&&slides.length>1&&!reduzMovimento())},[autoplay,indicators,slides.length]);
+  React.useEffect(()=>{
+    const el=raiz.current;if(!roda||!el)return;
+    const ver=()=>setFora(document.hidden);
+    const io=typeof IntersectionObserver==="function"?new IntersectionObserver(([e])=>setFora(!e?.isIntersecting||document.hidden)):null;
+    io?.observe(el);document.addEventListener("visibilitychange",ver);
+    return ()=>{io?.disconnect();document.removeEventListener("visibilitychange",ver)};
+  },[roda]);
+  const proxima=(e:React.AnimationEvent)=>{if(e.animationName==="aurea-carrossel-drena")irPara((pos.indice+1)%slides.length)};
   // A11y pelo padrão APG de carrossel: a região se anuncia com `aria-roledescription="carousel"`
   // e nome próprio, cada slide é um `group` com "Slide N de M". O trilho é `tabIndex={0}` porque
   // conteúdo que rola tem de ser alcançável por teclado — é a regra `scrollable-region-focusable`
@@ -477,7 +502,9 @@ export function Carousel({children,label,controls=true,indicators=true,className
   // Os slides fora da vista NÃO ficam `inert`: aqui todos existem no DOM e na árvore de
   // acessibilidade, como em qualquer lista que rola. Escondê-los seria esconder as fotos 2 a 8 de
   // quem usa leitor de tela para ganhar uma ordem de Tab mais curta.
-  return <div className={cx("carousel",className)} role="region" aria-roledescription="carousel" aria-label={label??s.carouselLabel} {...props}>
+  return <div ref={raiz} className={cx("carousel",className)} role="region" aria-roledescription="carousel" aria-label={label??s.carouselLabel}
+    data-autoplay={roda?"":undefined} data-paused={roda&&(pausado||fora)?"":undefined}
+    style={roda?{"--carousel-interval":`${intervalo}ms`,...style} as React.CSSProperties:style} {...props}>
     <div ref={trilho} className="carousel-track" tabIndex={0} onScroll={medir}>
       {slides.map((slide,i)=><div key={i} className="carousel-slide" role="group" aria-roledescription="slide" aria-label={`${s.carouselSlide} ${i+1} ${s.positionOf} ${slides.length}`}>{slide}</div>)}
     </div>
@@ -485,7 +512,8 @@ export function Carousel({children,label,controls=true,indicators=true,className
       {controls&&<IconButton icon={rtl?"caret-right":"caret-left"} label={s.carouselPrev} size="sm" disabled={pos.inicio} onClick={()=>irPara(pos.indice-1)}/>}
       {/* O ponto é `<button>` de 24px com o desenho de 8px no `::before`: alvo menor que 24×24 é
           reprovação do WCAG 2.2 AA (2.5.8), e é o tamanho que uma fila de pontos convida a errar. */}
-      {indicators&&<div className="carousel-dots">{slides.map((_,i)=><button key={i} type="button" className="carousel-dot" aria-current={i===pos.indice?"true":undefined} aria-label={`${s.carouselSlide} ${i+1}`} onClick={()=>irPara(i)}/>)}</div>}
+      {(indicators||roda)&&<div className="carousel-dots">{indicators&&slides.map((_,i)=><button key={i} type="button" className="carousel-dot" aria-current={i===pos.indice?"true":undefined} aria-label={`${s.carouselSlide} ${i+1}`} onClick={()=>irPara(i)} onAnimationEnd={i===pos.indice?proxima:undefined}/>)}
+        {roda&&<IconButton icon={pausado?"play":"pause"} label={pausado?s.mediaPlay:s.mediaPause} size="sm" variant="ghost" className="carousel-pause" onClick={()=>setPausado(p=>!p)}/>}</div>}
       {controls&&<IconButton icon={rtl?"caret-left":"caret-right"} label={s.carouselNext} size="sm" disabled={pos.fim} onClick={()=>irPara(pos.indice+1)}/>}
     </div>}
   </div>;

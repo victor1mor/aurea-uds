@@ -18,6 +18,7 @@ import { Cluster } from "./layout.js";
 import { Alert, Skeleton } from "./feedback.js";
 import { IconButton } from "./actions.js";
 import { useLinhasQueDeslizam } from "./vida-dados-client.js";
+import { useSelecaoQueSalta } from "./vida-graficos-client.js";
 // C-14 (o lote 111, 26/11/2026): o motor passou da TanStack Table 8 para a 9 (9.3.1), antes da 1.0, porque o `ColumnDef`
 // dele é fronteira pública da grade. Na 9 cada tabela diz QUAIS recursos usa (`tableFeatures`), e os tipos levam esse
 // conjunto como primeiro parâmetro (`ColumnDef<TFeatures, TData, TValue>`). O conjunto da grade é UM só e fixo — é o que
@@ -324,6 +325,8 @@ export function DataGrid({ data, columns, label, filterable, pageSize, selectabl
     const grade = React.useRef(null);
     // AS LINHAS DESLIZAM quando a ordem muda (o lote 138b): ordenar e filtrar levam cada linha que fica ao lugar novo.
     useLinhasQueDeslizam(grade, ":scope > tbody > tr");
+    // a seleção salta de faixa em faixa com a mola firme (o lote 151)
+    useSelecaoQueSalta(grade, Object.keys(rowSelection).filter(k => rowSelection[k]).sort().join(","));
     const [foco, setFoco] = React.useState({ r: 0, c: 0 });
     const nColunas = table.getVisibleLeafColumns().length;
     // A LINHA DE "VAZIO" CONTA, e conta com UMA coluna só.

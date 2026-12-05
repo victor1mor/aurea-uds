@@ -228,8 +228,12 @@ export interface KPIProps extends HTMLAttributes<HTMLDivElement>, RefAttributes<
     /** A barra que começa escolhida (o índice). Padrão: a última. Dois `KPI` com o mesmo título E as mesmas barras na
      *  mesma página precisam de `id` diferentes, para cada um guardar a sua barra. */
     defaultBar?: number;
+    /** Contar do zero ao aparecer (o lote 151, a faixa de números): antes de ficar à vista, os algarismos em zero; na
+     *  primeira vez que aparece, o número sobe `--space-2` e rola até o valor. Vários lado a lado começam um depois do outro.
+     *  Só com o valor em texto ou número. O leitor de tela ouve sempre o valor; com menos movimento, o valor parado. */
+    countUp?: boolean;
 }
-export declare function KPI({ label, value, trend, direction, tone, directionLabel, variant, bars, defaultBar, className, ...props }: KPIProps): React.JSX.Element;
+export declare function KPI({ label, value, trend, direction, tone, directionLabel, variant, bars, defaultBar, countUp, className, ...props }: KPIProps): React.JSX.Element;
 export type DataListLayout = "auto" | "stacked" | "inline";
 export declare function DataList({ items, layout }: {
     items: Array<{

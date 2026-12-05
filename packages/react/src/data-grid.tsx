@@ -17,6 +17,7 @@ import {Cluster} from "./layout.js";
 import {Alert, Skeleton} from "./feedback.js";
 import {IconButton} from "./actions.js";
 import {useLinhasQueDeslizam} from "./vida-dados-client.js";
+import {useSelecaoQueSalta} from "./vida-graficos-client.js";
 
 // Reexportados pelo mesmo motivo que ColumnDef: quem controla o estado de fora
 // precisa TIPAR esse estado, e não deve ter de instalar o motor para isso.
@@ -316,6 +317,8 @@ export function DataGrid<T extends RowData>({data,columns,label,filterable,pageS
   const grade=React.useRef<HTMLTableElement>(null);
   // AS LINHAS DESLIZAM quando a ordem muda (o lote 138b): ordenar e filtrar levam cada linha que fica ao lugar novo.
   useLinhasQueDeslizam(grade,":scope > tbody > tr");
+  // a seleção salta de faixa em faixa com a mola firme (o lote 151)
+  useSelecaoQueSalta(grade,Object.keys(rowSelection).filter(k=>rowSelection[k]).sort().join(","));
   const [foco,setFoco]=React.useState({r:0,c:0});
   const nColunas=table.getVisibleLeafColumns().length;
   // A LINHA DE "VAZIO" CONTA, e conta com UMA coluna só.

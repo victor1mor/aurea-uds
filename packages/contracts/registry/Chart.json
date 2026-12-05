@@ -60,6 +60,18 @@
       "description": "Accessible name of the whole drawing. Say what it plots, not that it is a chart."
     },
     {
+      "name": "particles",
+      "type": "boolean",
+      "default": "false",
+      "description": "Sankey only. Dots that run along each ribbon at one constant speed (--space-10 per --duration-slow), on a canvas over the drawing. They stop when the chart leaves the screen or the tab is hidden, and do not exist with reduced motion or forced colors. Without link and node of your own, the Sankey wears the Aurea ramp (the ribbons in --chart-2, the nodes in --chart-4), grows in from the middle and changes shape on the smooth spring when the data change. Web only."
+    },
+    {
+      "name": "endDot",
+      "type": "boolean",
+      "default": "false",
+      "description": "A dot on the last value of each line or area, ringed in the surface color. When the chart is born it appears as the line lands; when the data change it moves with the line. React Native only."
+    },
+    {
       "name": "className",
       "type": "string",
       "default": "none",

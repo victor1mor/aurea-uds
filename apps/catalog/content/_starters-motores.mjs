@@ -10,7 +10,7 @@ import {DataGrid} from "../../../packages/react/dist/data-grid.js";
 import {QRCode} from "../../../packages/react/dist/qrcode.js";
 import {DependencyGraph} from "../../../packages/react/dist/graph.js";
 import {Chart, ChartTooltip, ChartLegend} from "../../../packages/react/dist/chart.js";
-import {AreaChart, Area, BarChart, Bar, CartesianGrid, XAxis} from "recharts";
+import {AreaChart, Area, BarChart, Bar, CartesianGrid, XAxis, Sankey} from "recharts";
 import {row, wide} from "./_starters.mjs";
 import {ComValor} from "./_estado.mjs";
 import {cada, eixo} from "./_eixos.mjs";
@@ -52,6 +52,21 @@ export default {
         h(XAxis, {dataKey: "month", tickLine: false, axisLine: false}),
         h(Area, {dataKey: "runs", name: "Runs", stroke: "var(--chart-2)",
           fill: "var(--chart-2)", fillOpacity: 0.15}))),
+    examples: [
+      {
+        title: "A flow with particles",
+        description: "A Sankey wears the Aurea ramp and grows in from the middle; when the data change, the ribbons change "
+          + "shape. particles adds dots that run along each ribbon at one speed — they stop off screen and do not exist with "
+          + "reduced motion.",
+        code: `<Chart label="Where visits go" particles>
+  <Sankey data={{nodes, links}} nodePadding={24} />
+</Chart>`,
+        render: () => h(Chart, {label: "Where visits go", particles: true},
+          h(Sankey, {data: {nodes: [{name: "Visits"}, {name: "Sign-up"}, {name: "Left"}, {name: "Bought"}, {name: "Gave up"}],
+            links: [{source: 0, target: 1, value: 60}, {source: 0, target: 2, value: 40}, {source: 1, target: 3, value: 35},
+              {source: 1, target: 4, value: 25}]}, nodePadding: 24, margin: {top: 8, bottom: 8, left: 8, right: 8}})),
+      },
+    ],
   },
   ChartLegend: {
     install: 'import {Chart, ChartLegend} from "@aurea-uds/react/chart";',

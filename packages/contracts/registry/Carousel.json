@@ -36,7 +36,9 @@
     "engine": "none",
     "icons": [
       "caret-left",
-      "caret-right"
+      "caret-right",
+      "pause",
+      "play"
     ]
   },
   "related": {
@@ -72,6 +74,12 @@
       "type": "boolean",
       "default": "true",
       "description": "The row of dots. Each is a 24x24 target (WCAG 2.2 AA 2.5.8) with an 8px mark drawn in ::before."
+    },
+    {
+      "name": "autoplay",
+      "type": "boolean | number",
+      "default": "false",
+      "description": "Rotation: moves to the next slide on its own (after the last, back to the first). true gives 6 s a slide; a number, the milliseconds. The current dot becomes a pill that drains with the time left. It stops under the pointer, while the keyboard focus is on the track or the dots, off screen and in a hidden tab; a Pause button (WCAG 2.2.2) stops and restarts it. Needs indicators. Does not run with reduced motion."
     },
     {
       "name": "--carousel-slide",

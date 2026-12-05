@@ -6,6 +6,7 @@ import React, {type HTMLAttributes, type RefAttributes, type ReactNode} from "re
 import {cx, useAureaStrings, useReorder} from "./internal.js";
 import {Icon} from "./system.js";
 import {useLinhasQueDeslizam} from "./vida-dados-client.js";
+import {useColunaEmDestaque, useNumerosQueRolam, useVistosQueEntram} from "./vida-graficos-client.js";
 // GAR-12 e GAR-13 (08/10/2026): a TABELA DE COMPARAÇÃO é esta `Table` com quatro chaves a mais, e
 // não uma peça nova (regra do Victor: peça nova entra como variação; e *"uma chave para cada
 // coisa"*, escolha dele). A referência principal só tem o cabeçalho preso, feito à mão dentro de
@@ -43,8 +44,13 @@ export interface TableProps extends HTMLAttributes<HTMLTableElement>, RefAttribu
   /** MNT-38: uma linha clara entre as fileiras do corpo, menos depois da última (a forma "A", aprovada em 05/11/2026). Uma
    *  exceção nomeada ao sem linha (ADR-0072): só aparece quando o app escolhe. Sem efeito no arranjo `rows` e na Ember. */
   dividers?:boolean;
+  /** A coluna em destaque (o lote 151; a tabela de planos): as células da coluna, contada de 0 e da esquerda (na escrita da
+   *  esquerda para a direita), ganham o fundo do destaque — o amarelo a 10% sobre o fundo da célula. Quando ela muda, o
+   *  destaque desliza da coluna de antes até a nova, com a mola firme. É só a cor: diga também em texto qual é a escolhida
+   *  (um `Badge` no cabeçalho), porque a cor sozinha não chega a quem não vê (WCAG 1.4.1). A faixa de grupo fica de fora. */
+  highlightColumn?:number;
 }
-export function Table({caption,stickyHeader,stickyFirstColumn,fit,differencesOnly,striped,dividers,variant="default",children,className,...props}:TableProps){const s=useAureaStrings();const regiao=React.useRef<HTMLDivElement>(null);useLinhasQueDeslizam(regiao,":scope > table > tbody > tr");return <div ref={regiao} className={cx("table-region",stickyHeader&&"table-sticky-header",stickyFirstColumn&&"table-sticky-first",variant==="rows"&&"table-region-rows")} role="region" aria-label={typeof caption==="string"?caption:s.tableLabel} tabIndex={0}><table className={cx("table",fit&&"table-fit",differencesOnly&&"table-differences-only",variant==="rows"&&"table-rows",striped&&"table-striped",dividers&&"table-dividers",className)} {...props}>{caption&&<caption>{caption}</caption>}{children}</table></div>}
+export function Table({caption,stickyHeader,stickyFirstColumn,fit,differencesOnly,striped,dividers,highlightColumn,variant="default",children,className,...props}:TableProps){const s=useAureaStrings();const regiao=React.useRef<HTMLDivElement>(null);useLinhasQueDeslizam(regiao,":scope > table > tbody > tr");useColunaEmDestaque(regiao,highlightColumn);useVistosQueEntram(regiao);const rolos=useNumerosQueRolam(regiao);return <div ref={regiao} className={cx("table-region",stickyHeader&&"table-sticky-header",stickyFirstColumn&&"table-sticky-first",variant==="rows"&&"table-region-rows")} role="region" aria-label={typeof caption==="string"?caption:s.tableLabel} tabIndex={0}><table className={cx("table",fit&&"table-fit",differencesOnly&&"table-differences-only",variant==="rows"&&"table-rows",striped&&"table-striped",dividers&&"table-dividers",className)} {...props}>{caption&&<caption>{caption}</caption>}{children}</table>{rolos}</div>}
 
 // A `Prose` MORAVA AQUI e foi para o `markup.tsx` no item O1. O comentario dela dizia, em
 // 15/08/2026: "e exatamente o caso que o item O1 do plano vai medir: quem e de cliente so por

@@ -41,6 +41,7 @@ export default {
     showValues: "Writes the selected point's values in text under the drawing. On by default.",
     onSelect: "Called with the label's index when a point is touched.",
     selectedIndex: "A point lit without a touch — for a preview or a screen with no finger.",
+    endDot: "A dot on the last value of each line, ringed in the surface colour. It appears when the line finishes drawing, and moves with it when the data change.",
     style: "Style for the outer View.",
     testID: "Test id of the root; the drawing gets `<testID>-svg`.",
   },
@@ -82,6 +83,12 @@ export default {
 
 <Chart label="Visits this week" labels={labels} series={series} selectedIndex={day} onSelect={setDay} />`,
       render: () => h(Escolhido),
+    },
+    {
+      title: "The end dot",
+      description: "endDot marks where a line ends. When the chart is born, it appears as the line lands; dragging a finger sideways over the chart moves the selection from label to label.",
+      code: `<Chart label="Visits this week" labels={labels} series={series} endDot />`,
+      render: () => grafico({endDot: true, label: "Visits this week, with the end dot"}),
     },
     {
       title: "Axis, size and format",

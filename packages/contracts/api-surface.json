@@ -3,11 +3,11 @@
   "_regra": "Quando isto e a ficha do registry discordam, isto ganha: veio do compilador. O check 26 do validate.py reprova a divergência.",
   "schemaVersion": "1.0",
   "totals": {
-    "modulos": 46,
-    "componentes": 155,
-    "hooks": 29,
+    "modulos": 47,
+    "componentes": 160,
+    "hooks": 35,
     "aliasesLiterais": 132,
-    "propsDistintas": 449
+    "propsDistintas": 454
   },
   "aliases": {
     "ButtonVariant": {
@@ -4635,6 +4635,12 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "particles",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             }
           ]
         },
@@ -5058,6 +5064,12 @@
               "name": "dividers",
               "optional": true,
               "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "highlightColumn",
+              "optional": true,
+              "type": "number",
               "values": null
             }
           ]
@@ -9828,6 +9840,12 @@
               "optional": true,
               "type": "number",
               "values": null
+            },
+            {
+              "name": "countUp",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             }
           ]
         },
@@ -10812,6 +10830,12 @@
               "name": "indicators",
               "optional": true,
               "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "autoplay",
+              "optional": true,
+              "type": "boolean | number",
               "values": null
             }
           ]
@@ -11969,6 +11993,12 @@
               "optional": true,
               "type": "boolean",
               "values": null
+            },
+            {
+              "name": "origin",
+              "optional": true,
+              "type": "React.RefObject<HTMLElement | null>",
+              "values": null
             }
           ]
         },
@@ -12729,6 +12759,62 @@
       ],
       "hooks": [
         "useLinhasQueDeslizam"
+      ],
+      "clientDirective": false
+    },
+    "vida-graficos-client": {
+      "components": [
+        {
+          "name": "ContagemQueComeca",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "valor",
+              "optional": false,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "render",
+              "optional": false,
+              "type": "(texto: string) => React.ReactElement",
+              "values": null
+            }
+          ]
+        },
+        {
+          "name": "FitaQueCresce",
+          "kind": "function",
+          "propsType": null,
+          "props": []
+        },
+        {
+          "name": "LinhaQueAnda",
+          "kind": "function",
+          "propsType": null,
+          "props": []
+        },
+        {
+          "name": "NoQueCresce",
+          "kind": "function",
+          "propsType": null,
+          "props": []
+        },
+        {
+          "name": "ParticulasDoFluxo",
+          "kind": "function",
+          "propsType": null,
+          "props": []
+        }
+      ],
+      "hooks": [
+        "useEscolhidoQueViaja",
+        "useSelecaoQueSalta",
+        "useColunaEmDestaque",
+        "useVistosQueEntram",
+        "useTrilhaQueSeDesenha",
+        "useJanelaQueNasce"
       ],
       "clientDirective": false
     }

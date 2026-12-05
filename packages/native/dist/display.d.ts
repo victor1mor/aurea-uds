@@ -157,6 +157,12 @@ export interface KPIProps extends ViewProps {
     bars?: readonly AureaKPIBar[];
     /** A barra que começa escolhida (o índice). Padrão: a última. */
     defaultBar?: number;
+    /**
+     * Contar do zero ao aparecer (o lote 151, a faixa de números): o número nasce com os algarismos em zero e rola até o
+     * valor, subindo `space2` aparecendo. Só com o valor em texto ou número; com menos movimento, o valor direto. O leitor de
+     * tela ouve sempre o valor.
+     */
+    countUp?: boolean;
 }
 /**
  * Um número com nome. **É um `Card`** — medido em `markup.tsx:105`, e não no CSS, que só mostra
@@ -176,4 +182,4 @@ export interface KPIProps extends ViewProps {
  *
  * O número em `3xl` e a tendência em `sm` desde a `0.26.0`: os mesmos da web (`0.24.1`).
  */
-export declare function KPI({ label, value, trend, direction, tone, directionLabel, variant, bars, defaultBar, style, ...rest }: KPIProps): React.JSX.Element;
+export declare function KPI({ label, value, trend, direction, tone, directionLabel, variant, bars, defaultBar, countUp, style, ...rest }: KPIProps): React.JSX.Element;

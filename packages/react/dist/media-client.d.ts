@@ -73,5 +73,10 @@ export interface CarouselProps extends Omit<HTMLAttributes<HTMLDivElement>, "chi
     label?: string;
     controls?: boolean;
     indicators?: boolean;
+    /** A ROTAÇÃO AUTOMÁTICA (o lote 151): o carrossel passa sozinho para a foto seguinte (da última, volta à primeira). `true`
+     *  dá 6 s por foto; um número, os milissegundos. O ponto aceso esvazia com o tempo que falta. Para quando o mouse está em
+     *  cima, quando o foco está dentro, fora da tela e com a aba escondida; e o botão "Pause" (WCAG 2.2.2) para e volta. Com
+     *  menos movimento não roda. */
+    autoplay?: boolean | number;
 }
-export declare function Carousel({ children, label, controls, indicators, className, ...props }: CarouselProps): React.JSX.Element;
+export declare function Carousel({ children, label, controls, indicators, autoplay, className, style, ...props }: CarouselProps): React.JSX.Element;

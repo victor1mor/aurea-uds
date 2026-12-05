@@ -61,6 +61,7 @@ import { IconeEmMoldura } from "./moldura.js";
 import { Text } from "./text.js";
 import { estiloQueAssenta } from "./vida.js";
 import { useNovidadeQueEntra } from "./vida-dados.js";
+import { useLinhasQueDeslizam, useTrilhaQueSeDesenha } from "./vida-graficos.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
 const folha = criarFolha((t) => ({
     // ── Timeline ──
@@ -152,6 +153,8 @@ export function Timeline({ items, variant, virtualized = false, style, testID })
     const marcador = comMoldura ? t.size.space10 : t.size.space3;
     // os itens se comparam pelo título (a chave do item é a posição, e a de todos muda quando um chega no topo)
     const novidade = useNovidadeQueEntra(items.map((i, n) => typeof i.title === "string" ? i.title : `#${n}`));
+    // A TRILHA SE DESENHA (o lote 151): ao nascer, o trilho cresce de cima para baixo e os pontos entram um depois do outro
+    const desenho = useTrilhaQueSeDesenha(items.length);
     // O `time` (ADR-0084): a hora numa coluna de 52 (`space12` + `space1`, a mesma da web) à esquerda do ponto; o ponto, o
     // trilho e o texto "entre" andam junto com ela.
     const colunaDaHora = variant === "time" ? t.size.space12 + t.size.space1 : 0;
@@ -169,10 +172,13 @@ export function Timeline({ items, variant, virtualized = false, style, testID })
     const desenhar = React.useCallback((item, n) => {
         const titulo = typeof item.title === "string"
             ? _jsx(Text, { size: "md", weight: 600, style: s.tituloQueEncolhe, children: item.title }) : item.title;
+        const vp = desenho.ponto(n);
+        const entra = { opacity: vp.interpolate({ inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: "clamp" }),
+            transform: [{ scale: vp.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }] };
         const ponto = item.icon != null
-            ? _jsx(IconeEmMoldura, { icon: item.icon, tone: item.tone, moldura: t.size.space10, glifo: t.size.iconMd, sobre: t.color.surface1 })
-            : comMoldura ? _jsx(View, { style: s.colunaDoPonto, children: _jsx(View, { style: [s.ponto, peleDoPontoEm(n)] }) })
-                : _jsx(View, { style: [s.ponto, peleDoPontoEm(n)] });
+            ? _jsx(Animated.View, { style: entra, children: _jsx(IconeEmMoldura, { icon: item.icon, tone: item.tone, moldura: t.size.space10, glifo: t.size.iconMd, sobre: t.color.surface1 }) })
+            : comMoldura ? _jsx(View, { style: s.colunaDoPonto, children: _jsx(Animated.View, { style: [s.ponto, peleDoPontoEm(n), entra] }) })
+                : _jsx(Animated.View, { style: [s.ponto, peleDoPontoEm(n), entra] });
         const entre = item.between != null && n < items.length - 1 ? (_jsx(View, { style: [s.entre, { paddingLeft: recuo + marcador + t.size.space3 }], children: typeof item.between === "string"
                 ? _jsx(Text, { size: "xs", tone: "muted", children: item.between }) : item.between })) : null;
         // O evento e o texto "entre" ele e o próximo são UM item da lista; o vão entre os dois é o mesmo da trilha.
@@ -188,7 +194,7 @@ export function Timeline({ items, variant, virtualized = false, style, testID })
                                     ? (typeof item.time === "string"
                                         ? _jsx(Text, { size: "xs", tone: "muted", children: item.time }) : item.time)
                                     : null] })] }), entre] }));
-    }, [s, t, comMoldura, marcador, items.length, colunaDaHora, recuo, variant]);
+    }, [s, t, comMoldura, marcador, items.length, colunaDaHora, recuo, variant, desenho]);
     if (virtualized) {
         return (_jsx(FlatList, { accessibilityRole: "list", data: items, keyExtractor: (_, n) => String(n), 
             // O `between` mora dentro da célula, então leva o mesmo vão que o separador dá entre elas.
@@ -199,7 +205,8 @@ export function Timeline({ items, variant, virtualized = false, style, testID })
             // conforme se rola. Os pontos continuam, e são eles que marcam os eventos.
             style: style, testID: testID }));
     }
-    return (_jsxs(View, { accessibilityRole: "list", style: [s.trilha, style], testID: testID, ...marcaDoEstilo("timelineStyle", variant), children: [items.length > 0 ? _jsx(View, { style: [s.trilho, { left: recuo + marcador / 2 }] }) : null, items.map((item, n) => {
+    return (_jsxs(View, { accessibilityRole: "list", style: [s.trilha, style], testID: testID, ...marcaDoEstilo("timelineStyle", variant), children: [items.length > 0 ? _jsx(Animated.View, { style: [s.trilho, { left: recuo + marcador / 2, transformOrigin: "top",
+                        transform: [{ scaleY: desenho.trilho }] }] }) : null, items.map((item, n) => {
                 // A NOVIDADE ENTRA (o lote 138b): o item que acabou de chegar sobe `space2` aparecendo, com a mola suave
                 const v = novidade(n);
                 return v
@@ -302,6 +309,10 @@ export function Table({ caption, columns, rows, keyExtractor, onRowPress, empty,
     }, [principal, secundarias, conteudo, onRowPress, s, agrupada, soltas, striped, t]);
     const chave = React.useCallback((linha, n) => keyExtractor ? keyExtractor(linha, n) : String(n), [keyExtractor]);
     const nomeDaLista = typeof caption === "string" ? caption : strings.tableLabel;
+    // AS LINHAS DESLIZAM (o lote 151): quando o app reordena (com `keyExtractor`), cada linha parte de onde estava e assenta
+    // no lugar novo com a mola firme. Sem `keyExtractor` a chave é a posição, e nada se move.
+    const chaves = keyExtractor && !virtualized ? rows.map((linha, n) => keyExtractor(linha, n)) : [];
+    const deslize = useLinhasQueDeslizam(chaves);
     if (rows.length === 0) {
         return (_jsx(View, { style: [s.vazio, style], testID: testID, children: empty != null
                 ? (typeof empty === "string" ? _jsx(Text, { size: "sm", tone: "muted", children: empty }) : empty)
@@ -310,5 +321,11 @@ export function Table({ caption, columns, rows, keyExtractor, onRowPress, empty,
     if (virtualized) {
         return (_jsx(FlatList, { accessibilityRole: "list", accessibilityLabel: nomeDaLista, data: rows, keyExtractor: chave, renderItem: ({ item, index }) => desenharLinha(item, index), ItemSeparatorComponent: () => _jsx(View, { "aria-hidden": true, style: agrupada ? s.divisoria : { height: soltas ? t.size.space1 : t.size.space2 } }), style: [agrupada && s.grupo, style], testID: testID }));
     }
-    return (_jsx(View, { accessibilityRole: "list", accessibilityLabel: nomeDaLista, style: [agrupada ? s.grupo : s.tabela, soltas && s.tabelaSolta, style], testID: testID, children: rows.map((linha, n) => (_jsxs(React.Fragment, { children: [agrupada && n > 0 ? _jsx(View, { "aria-hidden": true, style: s.divisoria }) : null, desenharLinha(linha, n)] }, chave(linha, n)))) }));
+    return (_jsx(View, { accessibilityRole: "list", accessibilityLabel: nomeDaLista, style: [agrupada ? s.grupo : s.tabela, soltas && s.tabelaSolta, style], testID: testID, children: rows.map((linha, n) => {
+            const k = chave(linha, n);
+            const d = keyExtractor ? deslize.deslocamento(k) : null;
+            return (_jsxs(React.Fragment, { children: [agrupada && n > 0 ? _jsx(View, { "aria-hidden": true, style: s.divisoria }) : null, keyExtractor
+                        ? _jsx(Animated.View, { onLayout: deslize.aoMedir(k), style: d ? { transform: [{ translateY: d }] } : undefined, children: desenharLinha(linha, n) })
+                        : desenharLinha(linha, n)] }, k));
+        }) }));
 }

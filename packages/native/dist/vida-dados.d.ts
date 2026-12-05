@@ -11,6 +11,8 @@ export declare function useDadosQueAndam(dados: Dados, pronto: boolean): {
     f: number;
     nascendo: boolean;
     valor: (n: number, i: number) => number | null;
+    /** Os dados de onde a troca partiu (o lote 151: a escala anda deles até a nova); fora de uma troca, e ao nascer, `null`. */
+    de: Dados | null;
 };
 /**
  * A VARIAÇÃO QUE ENTRA DO LADO DO NÚMERO (o `KPI`). Quando `chave` muda, ela começa `space2` abaixo (se o número subiu) ou
