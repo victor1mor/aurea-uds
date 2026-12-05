@@ -125,7 +125,8 @@ export const formatarContagem = (count, max = 99) => count > max ? `${max}+` : S
  */
 /** A letra e a linha do selo, do chip da referência (ver a folha). O token direto, e não o
  *  `size` do `Text`, que no telefone sobe um degrau (ADR-0050) — a referência não sobe no chip. */
-const LETRA_DO_SELO = (t, size) => size === "lg" ? { fontSize: t.size.textBase, lineHeight: t.size.space6 }
+// Exportada para o selo do `SegmentedControl` que rola (o lote 148): o rolo desenha cada algarismo com a letra do selo.
+export const LETRA_DO_SELO = (t, size) => size === "lg" ? { fontSize: t.size.textBase, lineHeight: t.size.space6 }
     : size === "md" ? { fontSize: t.size.textSm, lineHeight: t.size.space5 }
         : { fontSize: t.size.textXs, lineHeight: t.size.space4 };
 export function Badge({ tone = "neutral", emphasis = "soft", size = "md", dot, count, max = 99, showZero, leading, trailing, fit = "auto", anchor, badgeContent, invisible, ring, children, style, ...rest }) {

@@ -16,9 +16,11 @@ export declare function animarMola(de: number, para: number, mola: Fisica, aoMud
  * vira um pedaço por um instante; as que mudaram (na mesma posição) sobem 0,4 da letra e aparecem, uma depois da outra,
  * no tempo e na curva de quem abre (`durationSlow`, `easeEmphasized`). No fim, o texto volta a ser um só.
  */
-export declare function TextoQueTroca({ children, render }: {
+export declare function TextoQueTroca({ children, render, sentido }: {
     children: string;
     render: (texto: React.ReactNode, letra?: boolean) => React.ReactElement;
+    /** O lote 148: de onde as letras novas chegam — `1` (o padrão) de baixo, `-1` de cima (a data que ficou ANTES). */
+    sentido?: 1 | -1;
 }): React.JSX.Element;
 /**
  * A LARGURA ACOMPANHA, COM MOLA. Quando `chave` muda, a caixa guarda a largura de antes, mede a nova numa cópia invisível
@@ -194,3 +196,48 @@ export declare function useValorQueChega(valor: string | null | undefined, ordem
         translateY: Animated.Interpolation<number>;
     }[];
 };
+/**
+ * A MARCA QUE SAI (o ponto do rádio que deixou de ser o escolhido): quando `ligado` passa a falso, `saindo` fica verdadeiro e
+ * o valor vai de 1 a 0 no tempo curto (sai mais rápido do que entra); no fim, `saindo` volta a falso. Pelo motor do
+ * aparelho. Com menos movimento, e enquanto o sistema não respondeu, nada sai: some de uma vez.
+ */
+export declare function useMarcaQueSai(ligado: boolean): {
+    saindo: boolean;
+    v: Animated.Value;
+};
+/**
+ * O QUE MUDA DE LUGAR, DESLIZA (as etiquetas do `TagGroup`, quando uma entra ou sai): o `onLayout` diz o lugar novo; se ele
+ * mudou, a peça começa no lugar de antes (um deslocamento) e vai ao novo com a mola firme, pelo motor do aparelho. A primeira
+ * medida não anda. Devolve o deslocamento (para o `transform`) e o `aoMedir`, que chama `depois` com a caixa nova.
+ */
+export declare function useLugarQueDesliza(depois?: (caixa: {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+}) => void): {
+    transform: ({
+        translateX: Animated.Value;
+        translateY?: undefined;
+    } | {
+        translateX?: undefined;
+        translateY: Animated.Value;
+    })[];
+    aoMedir: (e: LayoutChangeEvent) => void;
+    mover: ({ x, y, width, height }: {
+        x: number;
+        y: number;
+        width: number;
+        height: number;
+    }) => void;
+};
+/**
+ * O QUE SOBE QUANDO ESCOLHIDO (o cartão de escolha, como o da web): escolhido, o valor vai a 1 com a mola firme; deixou de
+ * ser, volta a 0 no tempo curto. Começa no estado de agora, sem andar. Com menos movimento, salta.
+ */
+export declare function useSobeQuandoEscolhido(escolhido: boolean): Animated.Value;
+/**
+ * O QUE FORÇA E VOLTA (a alça do `Slider` na ponta): cada vez que `vez` muda, o valor sai de 0 para o `lado` com
+ * velocidade e volta com a mola elástica — um empurrão que não sai do lugar. Pelo motor do aparelho.
+ */
+export declare function useForcaQueVolta(vez: number, lado: number): Animated.Value;

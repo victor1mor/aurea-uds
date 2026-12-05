@@ -139,6 +139,26 @@ export default {
           items: [{value: "list", label: "List"}, {value: "board", label: "Board"}]}))),
     },
     {
+      title: "A badge, and a price that rolls",
+      description: "badge puts a badge after the option's name; when the option is selected, it takes the success tone and "
+        + "its text changes to selectedBadge. rollingBadge makes the badge's digits roll to the new amount (the same roll as "
+        + "the KPI number) — the price of a billing switch. The same props as the native package.",
+      code: `<SegmentedControl label="Billing" value={plan} onChange={setPlan} items={[
+  {value: "monthly", label: "Monthly"},
+  {value: "yearly", label: "Yearly", badge: "Save 20%", selectedBadge: "You save $144"},
+]} />
+<SegmentedControl label="Price" value={plan} onChange={setPlan} items={[
+  {value: "monthly", label: "Monthly", badge: "$59/mo"},
+  {value: "yearly", label: "Yearly", badge: "$708/yr", selectedBadge: "$564/yr", rollingBadge: true},
+]} />`,
+      render: () => h("div", {style: {display: "grid", gap: "var(--space-4)", justifyItems: "start"}},
+        h(ComValor, {componente: SegmentedControl, valor: "value", aviso: "onChange", label: "Billing", value: "monthly",
+          items: [{value: "monthly", label: "Monthly"}, {value: "yearly", label: "Yearly", badge: "Save 20%", selectedBadge: "You save $144"}]}),
+        h(ComValor, {componente: SegmentedControl, valor: "value", aviso: "onChange", label: "Price", value: "monthly",
+          items: [{value: "monthly", label: "Monthly", badge: "$59/mo"},
+            {value: "yearly", label: "Yearly", badge: "$708/yr", selectedBadge: "$564/yr", rollingBadge: true}]})),
+    },
+    {
       title: "The whole control unavailable",
       description: "disabled on the control dims every segment, and none can be chosen; the screen reader hears them as "
         + "unavailable. One segment alone uses disabled on its item. The same prop as the native package.",

@@ -2281,6 +2281,32 @@ img,svg { display:block; }
 .date-field-literal { white-space:pre; }
 .date-field-value { display:inline-block; min-inline-size:2ch; text-align:center; }
 .date-field-segment-year .date-field-value { min-inline-size:4ch; }
+/* ── O LOTE 148 (os campos de escolha, a leva 147 a 152 — o resto dos efeitos do kit; ADR-0096) ───────────────────────
+   Tempo e curva só de token; com menos movimento, a regra global corta a transição e o JavaScript pergunta antes.
+   • O DESTAQUE DO RÁDIO (`RadioGroup` em lista): a linha escolhida ganha o fundo suave (o texto a 6%, `--fill-1`), que sai
+     da linha 8 em cima e embaixo e 12 dos lados, com o canto do cartão. É um `::before`: nada muda de lugar. Na troca ele
+     DESLIZA até a linha nova com a mola firme (a peça de passagem `.radio-group-glide`, do `useDestaqueDoRadio`). O grupo
+     isola as camadas para o fundo ficar atrás do texto e na frente do que está atrás do grupo. */
+.radio-group { isolation:isolate; }
+:is(.radio-group > .radio,.radio-group-items > .radio):has(input:checked)::before { content:""; position:absolute; z-index:-1; inset:calc(-1 * var(--space-2)) calc(-1 * var(--space-3)); border-radius:var(--radius-card); background:var(--fill-1); pointer-events:none; }
+:is(.radio-group > .radio,.radio-group-items > .radio)[data-sliding]::before { visibility:hidden; }
+.radio-group-glide { position:absolute; z-index:-1; inset-block-start:0; inset-inline-start:0; pointer-events:none; }
+/* • A FILA QUE ANDA, A SAÍDA (`TagGroup`): a etiqueta tirada vira uma cópia só de desenho, no lugar onde estava, que encolhe
+     de 1 a 0,6 e some no tempo curto (`useFilaQueAnda` com `saida`). */
+.fila-saindo { position:absolute; box-sizing:border-box; margin:0; pointer-events:none; }
+/* • A JANELA QUE CRESCE DO GATILHO (`ColorPicker`, `DatePicker range`): quem anda é o recorte (`crescerDoGatilho`); a
+     janela não encolhe nem desce enquanto isso — só aparece. */
+.popover[data-grow] { transition:opacity var(--duration-base) var(--ease-standard); }
+.popover[data-grow][data-starting-style] { scale:1; transform:none; }
+/* • O SELO DO SEGMENTO (`SegmentedControl` com `badge` — a chave de plano do kit): depois do nome, a 8 dele; quando o segmento
+     passa a ser o escolhido, o selo ganha o tom de sucesso no tempo de base (o texto troca nas letras que mudam, o `Badge`). */
+.segmented-badge { margin-inline-start:var(--space-2); vertical-align:middle; transition:background-color var(--duration-base) var(--ease-standard),color var(--duration-base) var(--ease-standard); }
+/* • A BOLHA DO VALOR (`Slider`): sobre a alça, na mão (arrastando) ou no foco do teclado; cresce de 0,6 com a mola firme e
+     some no tempo curto. A pele é a da etiqueta do elástico (a cor do texto como fundo, a letra do código). O centro é
+     físico (`left`), porque o meio da alça é o mesmo nas duas escritas. Em pé, a bolha fica ao lado. */
+.slider-bubble { position:absolute; inset-block-end:calc(100% + var(--space-2)); left:50%; translate:-50% 0; transform-origin:50% 100%; min-inline-size:3.2ch; padding:var(--space-1) var(--space-3); border-radius:var(--radius-control); background:var(--foreground); color:var(--background); font-family:var(--font-code); font-size:var(--text-sm); font-weight:var(--weight-semibold); font-variant-numeric:tabular-nums; text-align:center; white-space:nowrap; pointer-events:none; opacity:0; scale:.6; transition:opacity var(--duration-fast) var(--ease-standard),scale var(--duration-fast) var(--ease-standard); }
+.slider-thumb:is([data-dragging],:has(input:focus-visible)) > .slider-bubble { opacity:1; scale:1; transition:opacity var(--duration-base) var(--ease-standard),scale var(--spring-firm); }
+.slider[data-orientation="vertical"] .slider-bubble { inset-block-end:auto; inset-block-start:50%; left:calc(100% + var(--space-2)); translate:0 -50%; transform-origin:0 50%; }
 .range { width:100%; accent-color:var(--primary); }
 /* Slider VERTICAL, no `<input type=range>` NATIVO — sem trocar de motor.
 
@@ -3935,6 +3961,17 @@ button.tag-main { cursor:pointer; }
 .calendar td.calendar-range-middle:first-child { border-start-start-radius:var(--radius-full); border-end-start-radius:var(--radius-full); }
 .calendar td.calendar-range-middle:last-child { border-start-end-radius:var(--radius-full); border-end-end-radius:var(--radius-full); }
 .calendar td[data-outside].calendar-range-middle { background:transparent; }
+/* A FAIXA QUE ESTICA (o lote 148): com a primeira ponta escolhida, a faixa vai até o dia sob o mouse (ou com o foco), no
+   mesmo desenho do intervalo — o meio na faixa suave, meia faixa nas pontas (o dia sob o mouse já tem o fundo do mouse em
+   cima; com o teclado, o anel do foco). Só desenho: a escolha é o clique. */
+.calendar td.calendar-preview-middle { background:var(--calendar-range); }
+.calendar td.calendar-preview-start:not(.calendar-preview-end) { background:linear-gradient(to right,transparent 50%,var(--calendar-range) 50%); }
+.calendar td.calendar-preview-end:not(.calendar-preview-start) { background:linear-gradient(to left,transparent 50%,var(--calendar-range) 50%); }
+.calendar[dir="rtl"] td.calendar-preview-start:not(.calendar-preview-end) { background:linear-gradient(to left,transparent 50%,var(--calendar-range) 50%); }
+.calendar[dir="rtl"] td.calendar-preview-end:not(.calendar-preview-start) { background:linear-gradient(to right,transparent 50%,var(--calendar-range) 50%); }
+.calendar td.calendar-preview-middle:first-child { border-start-start-radius:var(--radius-full); border-end-start-radius:var(--radius-full); }
+.calendar td.calendar-preview-middle:last-child { border-start-end-radius:var(--radius-full); border-end-end-radius:var(--radius-full); }
+.calendar td[data-outside]:is(.calendar-preview-middle,.calendar-preview-start,.calendar-preview-end) { background:transparent; }
 .message { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--space-3); } .message-bubble { padding:var(--space-3) 14px; border-radius:var(--radius-xs) var(--radius-lg) var(--radius-lg) var(--radius-lg); background:var(--secondary); } .message-bubble p { margin:0; }
 /* Chat React (Fase 5.4): estrutura fixa em classe, não inline (auditoria 18/07, M14). */
 .message-status { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-3); margin-block-start:var(--space-2); }

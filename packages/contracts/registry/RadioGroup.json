@@ -104,7 +104,7 @@
       "name": "value / defaultValue",
       "type": "string",
       "default": "—",
-      "description": "The chosen option's value: controlled, or where it starts."
+      "description": "The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once."
     },
     {
       "name": "onValueChange",
@@ -146,7 +146,7 @@
       "name": "variant",
       "type": "\"list\" | \"card\"",
       "default": "\"list\"",
-      "description": "card makes each option a whole card (the card skin: radius 22, the card padding and fill), 12 apart; the chosen card rises 4 with a large shadow and the selected-tab fill. The same name as the native RadioGroup. Still for people who ask for less motion; the focus ring goes around the whole card."
+      "description": "card makes each option a whole card (the card skin: radius 22, the card padding and fill), 12 apart; the chosen card rises 4 with a large shadow and the selected-tab fill. The same name as the native RadioGroup. Still for people who ask for less motion; the focus ring goes around the whole card. The selected card lifts with the firm spring, on the web and on native."
     },
     {
       "name": "indicatorPlacement",

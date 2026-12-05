@@ -24,12 +24,14 @@ import { Popover as BasePopover } from "@base-ui/react/popover";
 // diretiva — são marcação, e quem escuta `onChange` é o consumidor. Voltam IMPORTADOS e não só
 // reexportados porque o `ehControle` do `Field` compara por IDENTIDADE de referência: dois
 // objetos diferentes com o mesmo nome quebrariam o rótulo do campo em silêncio.
-import { Textarea, Checkbox, Radio, Switch, Range, InputGroup, InputGroupAddon, ColorSwatch, Kbd } from "./markup.js";
+import { Textarea, Checkbox, Radio, Switch, Range, InputGroup, InputGroupAddon, ColorSwatch, Kbd, Badge } from "./markup.js";
 import { Icon } from "./system.js";
 import { IconButton } from "./actions.js";
 // O lote 140 (as listas com vida): a entrada e o destaque do menu (o lote 137), a altura que acompanha, o nome que chega,
 // o escolhido que sobe ao campo e o visto que se desenha.
 import { useDestaqueQueDesliza, useAlturaComMola, useValorQueChega, useVistoQueSeDesenha, subirAoCampo, useDestaqueAcompanhaALargura } from "./vida-client.js";
+import { SeloQueTroca } from "./vida-conteudo-client.js";
+import { useDestaqueDoRadio, crescerDoGatilho, useSaltoComMola, useForcaNoLimite, useImpulso, animarMola, useLarguraComMola } from "./vida-client.js";
 // A FAMÍLIA DE COR (0.32.0, ADR-0069) — as peças INTERNAS moram aqui, no topo, antes do primeiro export (auxiliar
 // entre exports entra na fatia de outro componente — regra do check 22). As públicas (`ColorArea`, `Slider` com
 // `channel`, `ColorField`, `ColorPicker`) ficam com as irmãs delas, lá embaixo.
@@ -248,6 +250,9 @@ function TrilhaDeCor({ cor, onCor, channel, colorSpace, label, labelHidden, show
     const { min, max, step, page } = channelRange(channel);
     const v = getChannel(cor, channel, space);
     const idDoRotulo = React.useId();
+    // O lote 148: no clique, a alça vai até lá com a mola firme (a mesma do `Slider` e da área de cor).
+    const raiz = React.useRef(null);
+    useSaltoComMola(raiz, !disabled);
     const fundo = trackBackground(cor, channel, space, orientation === "vertical" ? "to top" : rtl ? "to left" : "to right");
     const pino = channel === "hue" ? pureHue(v) : channel === "alpha" ? corToHex(cor) : corToHex({ ...cor, a: 1 });
     const falado = (n) => {
@@ -256,7 +261,7 @@ function TrilhaDeCor({ cor, onCor, channel, colorSpace, label, labelHidden, show
             return base;
         return `${base}, ${colorName(hsbToRgb(channel === "hue" ? { h: n, s: 1, b: 1 } : setChannel(cor, channel, n, space)), s)}`;
     };
-    return _jsxs(BaseSlider.Root, { id: id, "aria-labelledby": idDoRotulo, "aria-disabled": disabled || undefined, value: v, onValueChange: (n) => onCor(setChannel(cor, channel, n, space), false), onValueCommitted: (n) => onCor(setChannel(cor, channel, n, space), true), min: min, max: max, step: step, largeStep: page, orientation: orientation, disabled: disabled, className: cx("slider", "slider-color", channel === "alpha" && "slider-alpha", className), style: { "--slider-track-fill": fundo, "--slider-thumb-color": pino }, children: [_jsx("div", { id: idDoRotulo, className: labelHidden ? "sr-only" : "slider-label", children: label }), showValue && _jsx(BaseSlider.Value, { className: "slider-output", children: (_, valores) => formatChannel(channel, valores[0] ?? v) }), _jsx(BaseSlider.Control, { className: "slider-control", children: _jsx(BaseSlider.Track, { className: "slider-track", children: _jsx(BaseSlider.Thumb, { className: "slider-thumb", "aria-labelledby": idDoRotulo, getAriaValueText: (_f, n) => falado(n) }) }) }), name && _jsx("input", { type: "hidden", name: name, value: corToHex(cor) })] });
+    return _jsxs(BaseSlider.Root, { ref: raiz, id: id, "aria-labelledby": idDoRotulo, "aria-disabled": disabled || undefined, value: v, onValueChange: (n) => onCor(setChannel(cor, channel, n, space), false), onValueCommitted: (n) => onCor(setChannel(cor, channel, n, space), true), min: min, max: max, step: step, largeStep: page, orientation: orientation, disabled: disabled, className: cx("slider", "slider-color", channel === "alpha" && "slider-alpha", className), style: { "--slider-track-fill": fundo, "--slider-thumb-color": pino }, children: [_jsx("div", { id: idDoRotulo, className: labelHidden ? "sr-only" : "slider-label", children: label }), showValue && _jsx(BaseSlider.Value, { className: "slider-output", children: (_, valores) => formatChannel(channel, valores[0] ?? v) }), _jsx(BaseSlider.Control, { className: "slider-control", children: _jsx(BaseSlider.Track, { className: "slider-track", children: _jsx(BaseSlider.Thumb, { className: "slider-thumb", "aria-labelledby": idDoRotulo, getAriaValueText: (_f, n) => falado(n) }) }) }), name && _jsx("input", { type: "hidden", name: name, value: corToHex(cor) })] });
 }
 // ── OS CAMPOS DE TEXTO COM VIDA (o lote 135 — o 1.0-G, a onda 3, o grupo Campos) ───────────────────────────────────
 // As peças internas que o `Field`, o `NumberField`, o `OTPField` e o `PasswordField` usam. Tudo pela regra de movimento
@@ -935,10 +940,18 @@ export function CheckboxGroup({ label, description, error, value, defaultValue, 
     });
     return _jsxs("div", { role: "group", "aria-labelledby": idRotulo, "aria-describedby": [idDescricao, idErro].filter(Boolean).join(" ") || undefined, className: cx("checkbox-group", className), ...props, children: [_jsx("span", { className: "label", id: idRotulo, children: _jsxs("span", { children: [label, required ? _jsx("span", { className: "label-required", "aria-hidden": "true", children: "*" }) : null] }) }), description && _jsx("span", { className: "field-description", id: idDescricao, children: description }), caixas, error && _jsx("span", { className: "field-error", id: idErro, children: error })] });
 }
-export function RadioGroup({ label, labelHidden, description, error, value, defaultValue, onValueChange, name, disabled, invalid, orientation = "vertical", required, variant = "list", indicatorPlacement = "start", children, className, ...props }) {
+export function RadioGroup({ label, labelHidden, description, error, value, defaultValue, onValueChange, name, disabled, invalid, orientation = "vertical", required, variant = "list", indicatorPlacement = "start", children, className, ref, ...props }) {
     const auto = React.useId();
     const [proprio, setProprio] = React.useState(defaultValue);
     const escolhido = value ?? proprio;
+    // O lote 148: na lista, a linha escolhida tem o destaque (o fundo suave, do CSS), e ele DESLIZA até a nova com a mola
+    // firme. O cartão de escolha não usa: ele sobe (o lote 139).
+    const grupo = React.useRef(null);
+    useDestaqueDoRadio(grupo, escolhido, variant !== "card");
+    const juntar = React.useCallback((n) => { grupo.current = n; if (typeof ref === "function")
+        ref(n);
+    else if (ref)
+        ref.current = n; }, [ref]);
     const idRotulo = `${auto}-label`, idDescricao = description ? `${auto}-description` : undefined, idErro = error ? `${auto}-error` : undefined;
     const opcoes = React.Children.map(children, filho => {
         if (!React.isValidElement(filho))
@@ -958,7 +971,7 @@ export function RadioGroup({ label, labelHidden, description, error, value, defa
                 onValueChange?.(v);
             } });
     });
-    return _jsxs("div", { role: "radiogroup", "aria-labelledby": idRotulo, "aria-describedby": [idDescricao, idErro].filter(Boolean).join(" ") || undefined, "aria-orientation": orientation, "aria-required": required || undefined, "aria-invalid": error || invalid ? true : undefined, className: cx("radio-group", orientation === "horizontal" && "radio-group-horizontal", labelHidden && "radio-group-bare", variant === "card" && indicatorPlacement === "none" && "radio-group-indicator-none", indicatorPlacement === "end" && "radio-group-indicator-end", className), ...props, children: [_jsx("span", { className: cx("label", labelHidden && "sr-only"), id: idRotulo, children: _jsxs("span", { children: [label, required ? _jsx("span", { className: "label-required", "aria-hidden": "true", children: "*" }) : null] }) }), description && _jsx("span", { className: "field-description", id: idDescricao, children: description }), variant === "card" ? _jsx("div", { className: "radio-group-cards", children: opcoes }) : orientation === "horizontal" ? _jsx("div", { className: "radio-group-items", children: opcoes }) : opcoes, error && _jsx("span", { className: "field-error", id: idErro, children: error })] });
+    return _jsxs("div", { ref: juntar, role: "radiogroup", "aria-labelledby": idRotulo, "aria-describedby": [idDescricao, idErro].filter(Boolean).join(" ") || undefined, "aria-orientation": orientation, "aria-required": required || undefined, "aria-invalid": error || invalid ? true : undefined, className: cx("radio-group", orientation === "horizontal" && "radio-group-horizontal", labelHidden && "radio-group-bare", variant === "card" && indicatorPlacement === "none" && "radio-group-indicator-none", indicatorPlacement === "end" && "radio-group-indicator-end", className), ...props, children: [_jsx("span", { className: cx("label", labelHidden && "sr-only"), id: idRotulo, children: _jsxs("span", { children: [label, required ? _jsx("span", { className: "label-required", "aria-hidden": "true", children: "*" }) : null] }) }), description && _jsx("span", { className: "field-description", id: idDescricao, children: description }), variant === "card" ? _jsx("div", { className: "radio-group-cards", children: opcoes }) : orientation === "horizontal" ? _jsx("div", { className: "radio-group-items", children: opcoes }) : opcoes, error && _jsx("span", { className: "field-error", id: idErro, children: error })] });
 }
 function ItemDoGrupoDeRadio({ icon, label, ...props }) {
     if (icon == null)
@@ -1107,17 +1120,42 @@ export function TagGroup({ label, labelHidden, description, errorMessage, items,
     else
         refs.current.delete(itId); };
     const idRotulo = `${auto}-l`, idDesc = description ? `${auto}-d` : undefined, idErro = errorMessage ? `${auto}-e` : undefined;
-    // O lote 139: a etiqueta nova cresce e as que ficam deslizam, quando a lista muda (`useFilaQueAnda`).
+    // O lote 139: a etiqueta nova cresce e as que ficam deslizam, quando a lista muda (`useFilaQueAnda`). O lote 148: a nova
+    // chega do borrão, de 0,9 (a mesma entrada das etiquetas do `MultiCombobox`), e a tirada ENCOLHE onde estava.
     const fila = React.useRef(null);
-    useFilaQueAnda(fila, items.map(it => it.id).join(""));
+    useFilaQueAnda(fila, items.map(it => it.id).join(""), ENTRADA_DA_ETIQUETA, { saida: true });
     return _jsxs("div", { className: cx("tag-group", className), id: id, children: [_jsx("span", { className: labelHidden ? "sr-only" : "label", id: idRotulo, children: label }), _jsx("div", { role: escolhe ? "group" : "list", "aria-labelledby": idRotulo, "aria-describedby": [idDesc, idErro].filter(Boolean).join(" ") || undefined, className: "tag-group-list", ref: fila, children: items.map(it => {
                     const escolhida = escolhe && escolhidos.includes(it.id);
                     const conteudo = _jsxs(_Fragment, { children: [it.icon && _jsx(Icon, { name: it.icon }), _jsx("span", { className: "tag-label", children: it.label })] });
                     const x = onRemove && _jsx("button", { type: "button", className: "tag-remove", disabled: it.disabled, tabIndex: escolhe ? -1 : it.id === alvo ? 0 : -1, ref: escolhe ? undefined : guardar(it.id), "aria-label": `${s.comboboxRemove} ${textoDaEtiqueta(it)}`.trim(), onClick: () => tirar(it), onKeyDown: escolhe ? undefined : e => aoTeclar(e, it), onFocus: escolhe ? undefined : () => setAtiva(it.id), children: _jsx(Icon, { name: "x", weight: "bold" }) });
-                    return _jsxs("span", { "data-fila": it.id, role: escolhe ? undefined : "listitem", className: cx("tag", size !== "md" && `tag-${size}`, variant !== "default" && `tag-${variant}`), "data-selected": escolhida || undefined, "data-disabled": it.disabled || undefined, children: [escolhe
-                                ? _jsx("button", { type: "button", className: "tag-main", ref: guardar(it.id), "aria-pressed": escolhida, disabled: it.disabled, tabIndex: it.id === alvo ? 0 : -1, onClick: () => { setAtiva(it.id); escolher(it); }, onKeyDown: e => aoTeclar(e, it), onFocus: () => setAtiva(it.id), children: conteudo })
+                    return _jsxs(EtiquetaDoGrupo, { id: it.id, role: escolhe ? undefined : "listitem", escolhida: escolhida, className: cx("tag", size !== "md" && `tag-${size}`, variant !== "default" && `tag-${variant}`), disabled: it.disabled, children: [escolhe
+                                ? _jsxs("button", { type: "button", className: "tag-main", ref: guardar(it.id), "aria-pressed": escolhida, disabled: it.disabled, tabIndex: it.id === alvo ? 0 : -1, onClick: () => { setAtiva(it.id); escolher(it); }, onKeyDown: e => aoTeclar(e, it), onFocus: () => setAtiva(it.id), children: [escolhida && _jsx(Icon, { name: "check", weight: "bold", className: "tag-check" }), conteudo] })
                                 : _jsx("span", { className: "tag-main", children: conteudo }), x] }, it.id);
                 }) }), description && _jsx("span", { className: "field-description", id: idDesc, children: description }), errorMessage && _jsx("span", { className: "field-error", id: idErro, children: errorMessage })] });
+}
+/** A ETIQUETA (o lote 148): ESCOLHER faz o visto crescer (desenha da esquerda para a direita e cresce de 0,6, como o visto da
+ *  lista) e a largura acompanhar com a mola suave — as vizinhas deslizam junto, porque a fila anda com a largura. Desmarcar:
+ *  o visto some na hora e a largura volta com a mesma mola. Na primeira montagem, nada se move. */
+function EtiquetaDoGrupo({ id, role, escolhida, className, disabled, children }) {
+    const ref = React.useRef(null);
+    useLarguraComMola(ref, escolhida);
+    const antes = React.useRef(escolhida);
+    React.useLayoutEffect(() => {
+        const era = antes.current;
+        antes.current = escolhida;
+        const el = ref.current;
+        if (!escolhida || era || !jaMexeu() || !podeAnimar(el))
+            return;
+        const visto = el.querySelector(".tag-check");
+        if (!visto)
+            return;
+        const abre = tempoDaFolha(el, "slow", "emphasized"), firme = molaDoToken(el, "firm");
+        if (!abre || !firme)
+            return;
+        visto.animate([{ clipPath: "inset(0 100% 0 0)" }, { clipPath: "inset(0)" }], abre);
+        visto.animate([{ scale: ".6" }, { scale: "1" }], firme);
+    }, [escolhida]);
+    return _jsx("span", { ref: ref, "data-fila": id, role: role, className: className, "data-selected": escolhida || undefined, "data-disabled": disabled || undefined, children: children });
 }
 export function Slider(props) {
     return props.channel ? _jsx(SliderDeCor, { ...props }) : _jsx(SliderDeNumero, { ...props });
@@ -1139,7 +1177,61 @@ function SliderDeNumero({ label, labelHidden, value, defaultValue, onValueChange
     const elastico = !!elastic && alcas === 1 && orientation === "horizontal" && !disabled;
     const raiz = React.useRef(null);
     useSliderElastico(raiz, elastico);
-    return _jsxs(BaseSlider.Root, { ref: raiz, id: id, name: name, "aria-labelledby": idDoRotulo, "aria-disabled": disabled || undefined, value: value, defaultValue: defaultValue, onValueChange: onValueChange ? (v) => onValueChange(v) : undefined, onValueCommitted: onValueCommitted ? (v) => onValueCommitted(v) : undefined, min: min, max: max, step: step, largeStep: largeStep, orientation: orientation, disabled: disabled, format: format, locale: locale, className: cx("slider", elastico && "slider-elastic", className), children: [_jsx("div", { id: idDoRotulo, className: labelHidden ? "sr-only" : "slider-label", children: label }), showValue && _jsx(BaseSlider.Value, { className: "slider-output" }), _jsxs(BaseSlider.Control, { className: "slider-control", children: [_jsxs(BaseSlider.Track, { className: "slider-track", children: [_jsx(BaseSlider.Indicator, { className: "slider-fill" }), Array.from({ length: alcas }, (_, i) => _jsx(BaseSlider.Thumb, { index: i, className: "slider-thumb", getAriaLabel: thumbLabels ? () => thumbLabels[i] ?? "" : undefined, "aria-labelledby": thumbLabels ? undefined : idDoRotulo }, i))] }), elastico && _jsx(BaseSlider.Value, { className: "slider-tag", "aria-hidden": "true" })] })] });
+    // ── O SLIDER COM VIDA (o lote 148, o kit): no clique no trilho a alça vai até lá com a mola; com a alça na ponta, a tecla
+    // que a mandaria além a faz forçar e voltar; a bolha do valor sobe sobre a alça na mão ou no foco do teclado; os números
+    // do valor rolam quando ele muda de uma vez (tecla, clique) — no arrasto, o número acompanha o dedo, sem rolo; e, ao
+    // SOLTAR jogando (o gesto rápido, não o ajuste), a alça ainda anda um pouco, com a mola suave, até o passo mais perto.
+    // O elástico tem os efeitos dele (o lote 124) e não usa o impulso, a força e a bolha.
+    useSaltoComMola(raiz, !disabled);
+    useForcaNoLimite(raiz, !elastico && !disabled);
+    // O valor guardado AQUI quando o app não o controla: o impulso precisa movê-lo depois de a mão sair.
+    const controlado = value !== undefined;
+    // O de partida é o do motor: `defaultValue`, ou o mínimo (o `min`, que no motor nasce 0).
+    const [interno, setInterno] = React.useState(() => defaultValue ?? min ?? 0);
+    const atualV = (controlado ? value : interno);
+    const vivo = React.useRef(atualV);
+    vivo.current = atualV;
+    const mudar = (v) => { if (!controlado)
+        setInterno(v); onValueChange?.(v); };
+    const [arrastando, setArrastando] = React.useState(false);
+    const [andando, setAndando] = React.useState(false);
+    const segurar = React.useRef(false);
+    const pararImpulso = React.useRef(null);
+    React.useEffect(() => () => pararImpulso.current?.(), []);
+    useImpulso(raiz, alcas === 1 && !elastico && !disabled, (fracao) => {
+        const lo = min ?? 0, hi = max ?? 100, passo = step ?? 1;
+        const casas = (String(passo).split(".")[1] ?? "").length;
+        const noPasso = (x) => Math.min(hi, Math.max(lo, Number((lo + Math.round((x - lo) / passo) * passo).toFixed(casas))));
+        const de = Number(Array.isArray(vivo.current) ? vivo.current[0] : vivo.current ?? lo);
+        const alvo = noPasso(de + fracao * (hi - lo));
+        if (!Number.isFinite(de) || alvo === de)
+            return;
+        // o motor confirma o valor de quando a mão saiu; quem confirma agora é o fim do impulso
+        segurar.current = true;
+        setTimeout(() => { segurar.current = false; }, 0);
+        pararImpulso.current?.();
+        setAndando(true);
+        let ultimo = de;
+        pararImpulso.current = animarMola(de, alvo, "smooth", (x) => { const n = noPasso(x); if (n !== ultimo) {
+            ultimo = n;
+            mudar(n);
+        } }, { eps: passo / 20, aoFim: () => { pararImpulso.current = null; setAndando(false); if (ultimo !== alvo)
+                mudar(alvo); onValueCommitted?.(alvo); } });
+    });
+    const aoApertar = () => {
+        pararImpulso.current?.();
+        pararImpulso.current = null;
+        setAndando(false);
+        setArrastando(true);
+        const solta = () => { setArrastando(false); document.removeEventListener("pointerup", solta); document.removeEventListener("pointercancel", solta); };
+        document.addEventListener("pointerup", solta);
+        document.addEventListener("pointercancel", solta);
+    };
+    const rolar = !arrastando && !andando;
+    return _jsxs(BaseSlider.Root, { ref: raiz, id: id, name: name, "aria-labelledby": idDoRotulo, "aria-disabled": disabled || undefined, value: atualV, defaultValue: undefined, onValueChange: (v) => mudar(v), onValueCommitted: (v) => { if (segurar.current) {
+            segurar.current = false;
+            return;
+        } onValueCommitted?.(v); }, onPointerDown: aoApertar, min: min, max: max, step: step, largeStep: largeStep, orientation: orientation, disabled: disabled, format: format, locale: locale, className: cx("slider", elastico && "slider-elastic", className), children: [_jsx("div", { id: idDoRotulo, className: labelHidden ? "sr-only" : "slider-label", children: label }), showValue && _jsx(BaseSlider.Value, { className: "slider-output", children: (f) => { const t = f.join(" – "); return rolar ? _jsx(NumeroQueRola, { children: t }) : t; } }), _jsxs(BaseSlider.Control, { className: "slider-control", children: [_jsxs(BaseSlider.Track, { className: "slider-track", children: [_jsx(BaseSlider.Indicator, { className: "slider-fill" }), Array.from({ length: alcas }, (_, i) => _jsx(BaseSlider.Thumb, { index: i, className: "slider-thumb", getAriaLabel: thumbLabels ? () => thumbLabels[i] ?? "" : undefined, "aria-labelledby": thumbLabels ? undefined : idDoRotulo, children: !elastico && _jsx(BaseSlider.Value, { className: "slider-bubble", "aria-hidden": "true", children: (f) => f[i] ?? "" }) }, i))] }), elastico && _jsx(BaseSlider.Value, { className: "slider-tag", "aria-hidden": "true" })] })] });
 }
 const EIXOS_PADRAO = { hsb: ["saturation", "brightness"], hsl: ["saturation", "lightness"], rgb: ["red", "green"] };
 export function ColorArea({ value, defaultValue, onValueChange, onValueCommitted, colorSpace, xChannel, yChannel, ...resto }) {
@@ -1222,10 +1314,16 @@ export function ColorPicker({ label, value, defaultValue, onValueChange, onValue
     // O seletor escuta o teclado e o ponteiro desde que MONTA: a área só monta ao abrir, DEPOIS do clique que abriu, e
     // a primeira abertura com o mouse acendia o anel (medido na bancada em 14/10/2026; o teste abria pelo teclado antes).
     React.useEffect(ouvirModalidade, []);
+    // A JANELA CRESCE DA AMOSTRA (o lote 148, o kit): ao abrir, ela se revela por um recorte que nasce no gatilho, com a mola
+    // suave. Com menos movimento, abre como sempre.
+    // A janela só existe depois de o motor montá-la (um desenho depois de abrir): quem começa o recorte é o `ref` dela, quando
+    // ela entra na página (e o que ele devolve desfaz, quando ela sai).
+    const gatilho = React.useRef(null);
+    const janela = React.useCallback((el) => el ? crescerDoGatilho(el, gatilho.current) : undefined, []);
     // O foco fica PRESO na janela (`trap-focus`), como na referência: com quatro peças dentro, o Tab que saía depois
     // do código fechava a janela (medido no navegador). O motor pede um botão de fechar dentro, para o leitor de tela
     // por toque sair; ele fica invisível e fora do Tab — quem usa teclado tem o Esc, e o foco nunca some na tela.
-    return _jsxs(BasePopover.Root, { modal: "trap-focus", children: [_jsxs(BasePopover.Trigger, { disabled: disabled, id: id, "aria-label": `${label}, ${nome}`, className: cx("color-picker-trigger", className), children: [_jsx(ColorSwatch, { color: hex, "aria-hidden": "true" }), _jsx("span", { children: label })] }), name && _jsx("input", { type: "hidden", name: name, value: hex }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: "bottom", align: "start", sideOffset: 6, children: _jsxs(BasePopover.Popup, { className: "popover color-picker-popover", "aria-label": label, children: [_jsx(CorDoSeletor.Provider, { value: contexto, children: children ?? _jsxs(_Fragment, { children: [variant !== "swatches" && _jsxs(_Fragment, { children: [_jsx(AreaDeCor, { cor: cor, onCor: mudar, space: "hsb", x: "saturation", y: "brightness", "aria-label": label }), _jsx(TrilhaDeCor, { cor: cor, onCor: mudar, channel: "hue", label: s.colorChannel.hue, labelHidden: true, showValue: false })] }), amostras && _jsx(ColorSwatch, { options: amostras, name: `${idGrupo}-amostras`, label: s.colorSwatches, value: escolhida, onChange: (e) => mudar(corDoTexto(e.target.value, cor), true) }), _jsx(ColorField, { "aria-label": s.colorHex })] }) }), _jsx(BasePopover.Close, { className: "sr-only", tabIndex: -1, children: s.close })] }) }) })] });
+    return _jsxs(BasePopover.Root, { modal: "trap-focus", children: [_jsxs(BasePopover.Trigger, { ref: gatilho, disabled: disabled, id: id, "aria-label": `${label}, ${nome}`, className: cx("color-picker-trigger", className), children: [_jsx(ColorSwatch, { color: hex, "aria-hidden": "true" }), _jsx("span", { children: label })] }), name && _jsx("input", { type: "hidden", name: name, value: hex }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: "bottom", align: "start", sideOffset: 6, children: _jsxs(BasePopover.Popup, { ref: janela, className: "popover color-picker-popover", "aria-label": label, children: [_jsx(CorDoSeletor.Provider, { value: contexto, children: children ?? _jsxs(_Fragment, { children: [variant !== "swatches" && _jsxs(_Fragment, { children: [_jsx(AreaDeCor, { cor: cor, onCor: mudar, space: "hsb", x: "saturation", y: "brightness", "aria-label": label }), _jsx(TrilhaDeCor, { cor: cor, onCor: mudar, channel: "hue", label: s.colorChannel.hue, labelHidden: true, showValue: false })] }), amostras && _jsx(ColorSwatch, { options: amostras, name: `${idGrupo}-amostras`, label: s.colorSwatches, value: escolhida, onChange: (e) => mudar(corDoTexto(e.target.value, cor), true) }), _jsx(ColorField, { "aria-label": s.colorHex })] }) }), _jsx(BasePopover.Close, { className: "sr-only", tabIndex: -1, children: s.close })] }) }) })] });
 }
 // OTPField (Lote 1 do BUILDING.md). Um campo por dígito, com o comportamento que ninguém acerta
 // à mão: colar o código inteiro distribui pelos campos, Backspace volta um, e o
@@ -1261,7 +1359,14 @@ export function SegmentedControl({ items, value, onChange, label, fullWidth, siz
     const fila = React.useRef(null);
     useDeslize(fila, ".active", value);
     const classe = cx("segmented", fullWidth && "segmented-full", size === "sm" && "segmented-sm", size === "lg" && "segmented-lg", size === "xl" && "segmented-xl", size === "2xl" && "segmented-2xl", wrap && orientation !== "vertical" && "segmented-wrap", orientation === "vertical" && "segmented-vertical", !fullWidth && justify !== "start" && `segmented-justify-${justify}`, className);
-    const miolo = (i) => i.icon ? _jsxs(_Fragment, { children: [_jsx(Icon, { name: i.icon, weight: i.value === value ? "fill" : "regular" }), i.label] }) : i.label;
+    const selo = (i) => {
+        if (i.badge == null)
+            return null;
+        const texto = i.value === value ? i.selectedBadge ?? i.badge : i.badge;
+        // o rolo é o do selo (o `SeloQueTroca` com `rola`: o número do `KPI`, e a largura que acompanha)
+        return _jsx(Badge, { size: "sm", variant: i.value === value ? "success" : "neutral", className: "segmented-badge", children: i.rollingBadge ? _jsx(SeloQueTroca, { rola: true, children: texto }) : texto });
+    };
+    const miolo = (i) => i.icon || i.badge != null ? _jsxs(_Fragment, { children: [i.icon && _jsx(Icon, { name: i.icon, weight: i.value === value ? "fill" : "regular" }), i.label, selo(i)] }) : i.label;
     if (items.length > 0 && items.every(i => i.href != null))
         return _jsx("nav", { className: classe, "data-segment-style": selectedStyle, "aria-label": label ?? s.optionsLabel, children: items.map(i => i.disabled || disabled ? _jsx("button", { type: "button", "aria-disabled": "true", children: miolo(i) }, i.value) : _jsx("a", { href: i.href, className: i.value === value ? "active" : undefined, "aria-current": i.value === value ? "page" : undefined, children: miolo(i) }, i.value)) });
     return _jsx(BaseRadioGroup, { ref: fila, className: classe, "data-segment-style": selectedStyle, "aria-label": label ?? s.optionsLabel, "aria-orientation": orientation === "vertical" ? "vertical" : undefined, value: value, disabled: disabled, onValueChange: v => onChange?.(String(v)), children: items.map(i => _jsx(BaseRadio.Root, { value: i.value, className: i.value === value ? "active" : undefined, disabled: i.disabled, nativeButton: true, render: _jsx("button", { type: "button" }), children: miolo(i) }, i.value)) });

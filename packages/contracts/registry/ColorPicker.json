@@ -75,7 +75,7 @@
       "name": "label",
       "type": "string",
       "default": "—",
-      "description": "REQUIRED. The name next to the swatch on the trigger (\"Brand colour\"). Names the trigger and the window."
+      "description": "REQUIRED. The name next to the swatch on the trigger (\"Brand colour\"). Names the trigger and the window. The panel grows out of the swatch, revealed from the trigger with the smooth spring; a click on the hue track carries its thumb there with the firm spring."
     },
     {
       "name": "value",

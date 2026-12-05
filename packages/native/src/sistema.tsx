@@ -43,7 +43,7 @@ import {alturaDoTamanho, respiroDoTamanho, useCampo, type AureaFieldSize} from "
 import {FotoAmpliada, Image} from "./midia.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
-import {useEntradaNova} from "./vida.js";
+import {useEntradaNova, TextoQueTroca} from "./vida.js";
 import type {AureaTokens} from "./tokens.js";
 
 const folha = criarFolha((t: AureaTokens) => ({
@@ -208,12 +208,21 @@ export function DatePicker({
 
   const mostrarSeletorIOS = abertoNoIOS && Platform.OS !== "android";
 
+  // O lote 148 (como a web): a data nova troca SÓ nas partes que mudam — a que fica depois chega de baixo, a que fica antes,
+  // de cima (a hora também, no `mode="time"`). Sem o borrão da web (o aparelho não tem). O vazio e a primeira data, não.
+  const momento = value?.getTime();
+  const direcao = React.useRef<{t?: number; s: 1 | -1}>({t: momento, s: 1});
+  if (momento !== direcao.current.t) {
+    if (direcao.current.t !== undefined && momento !== undefined) direcao.current.s = momento < direcao.current.t ? -1 : 1;
+    direcao.current.t = momento;
+  }
+  const tamDaLetra = tam === "sm" ? "xs" : tam === "lg" ? "base" : "md";
   const conteudo = (
     <>
-      <Text size={tam === "sm" ? "xs" : tam === "lg" ? "base" : "md"}
-            tone={value ? "default" : "subtle"} numberOfLines={1}>
-        {texto}
-      </Text>
+      {value
+        ? <TextoQueTroca sentido={direcao.current.s}
+            render={(x) => <Text size={tamDaLetra} tone="default" numberOfLines={1}>{x}</Text>}>{texto}</TextoQueTroca>
+        : <Text size={tamDaLetra} tone="subtle" numberOfLines={1}>{texto}</Text>}
       {icon && <Icon name={icon} size="sm" color={t.color.subtleForeground} />}
     </>
   );

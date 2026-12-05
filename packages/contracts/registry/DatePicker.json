@@ -72,7 +72,7 @@
       "name": "value",
       "type": "Date | DateRange",
       "default": "—",
-      "description": "The chosen date (controlled). With range, {from, to}."
+      "description": "The chosen date (controlled). With range, {from, to}. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one."
     },
     {
       "name": "defaultValue",
@@ -90,7 +90,7 @@
       "name": "range",
       "type": "boolean",
       "default": "false",
-      "description": "Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there."
+      "description": "Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days."
     },
     {
       "name": "mode",

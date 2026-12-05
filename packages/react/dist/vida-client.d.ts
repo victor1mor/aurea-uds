@@ -40,8 +40,10 @@ export declare function useLarguraComMola(ref: React.RefObject<HTMLElement | nul
  * letra vira um pedaço; as que mudaram (comparadas na mesma posição) sobem 0,4 em do borrão, uma depois da outra, no
  * tempo e na curva de quem abre (`--duration-slow`, `--ease-emphasized`). No fim, o texto volta a ser um só.
  */
-export declare function TextoQueTroca({ children }: {
+export declare function TextoQueTroca({ children, sentido }: {
     children: string;
+    /** O lote 148: de onde as letras novas chegam — `1` (o padrão) de baixo, `-1` de cima (a data que ficou ANTES). */
+    sentido?: 1 | -1;
 }): React.JSX.Element;
 /**
  * OS NÚMEROS QUE ROLAM. `children` é o texto JÁ formatado (`"R$ 9.999"`). Em repouso é o texto inteiro. Na troca, cada
@@ -106,7 +108,9 @@ export declare function useAlturaComMola(ref: React.RefObject<HTMLElement | null
 export declare function entrarDeLado(el: HTMLElement | null | undefined, sx: number, sy: number): void;
 /** O QUE SAI DO BORRÃO (a migalha nova da trilha): do lado `sx` até o lugar, saindo do desfoque, com a mola suave. */
 export declare function entrarDoBorrao(el: Element | null | undefined, sx: number): void;
-export declare function useFilaQueAnda(ref: React.RefObject<HTMLElement | null>, chave: string, entrada?: Keyframe[]): void;
+export declare function useFilaQueAnda(ref: React.RefObject<HTMLElement | null>, chave: string, entrada?: Keyframe[], { saida }?: {
+    saida?: boolean;
+}): void;
 /**
  * O MENU COM VIDA (`DropdownMenu`, `ContextMenu`, `Menubar`, o submenu). Escreve a posição de cada item (`--menu-i`, para a
  * cascata do CSS) e, quando pode animar, põe UM fundo só (`.menu-highlight`) que anda de item em item com a mola firme,
@@ -166,3 +170,38 @@ export declare function useVistoQueSeDesenha(ref: React.RefObject<HTMLElement | 
  * largura, o destaque aceso toma a medida do item de novo, sem deslizar. Só nas listas: o menu não muda de largura.
  */
 export declare function useDestaqueAcompanhaALargura(ref: React.RefObject<HTMLElement | null>): void;
+/**
+ * O DESTAQUE DO RÁDIO DESLIZA (o `RadioGroup` em lista). A linha escolhida se pinta sozinha (o `::before` dela, no CSS) — é
+ * o que o servidor desenha e o que fica parado. Na troca, uma peça de passagem copia a pintura do destaque NOVO (a cor e o
+ * canto) e anda da linha de antes até a nova com a mola firme; o destaque da linha nova se esconde só durante a passagem.
+ * Trocar no meio parte de onde a peça está. `chave` é o valor escolhido; `ativo` desliga (o cartão de escolha sobe, não
+ * desliza).
+ */
+export declare function useDestaqueDoRadio(ref: React.RefObject<HTMLElement | null>, chave: unknown, ativo?: boolean): void;
+/**
+ * A JANELA CRESCE DO GATILHO (o `ColorPicker` e o `DatePicker` de intervalo): ao abrir, ela se revela por um recorte que
+ * nasce na caixa do gatilho e se abre até a janela inteira (e mais um pouco, para a sombra aparecer junto), com a mola
+ * suave. Fica escondida no primeiro quadro, enquanto o posicionador acha o lugar; no segundo, o recorte anda. Com menos
+ * movimento (ou antes de a pessoa mexer na página), nada disso: a janela abre como sempre.
+ * Devolve a função que desfaz (para o efeito de quem chama).
+ */
+export declare function crescerDoGatilho(janela: HTMLElement | null, gatilho: Element | null): () => void;
+/**
+ * A ALÇA SALTA COM A MOLA (o `Slider`, também o de cor): no clique no trilho, a alça e o preenchimento vão de onde estavam
+ * até o ponto com a mola firme (a alça já está no lugar novo; um deslocamento que zera a leva até lá, SOMADO ao lugar que o
+ * motor escreve — o arrasto que segue continua colado no dedo). Pegar a própria alça não salta.
+ */
+export declare function useSaltoComMola(raiz: React.RefObject<HTMLElement | null>, ativo?: boolean): void;
+/**
+ * A ALÇA FORÇA NO LIMITE (o `Slider`): com a alça já na ponta, a tecla que a mandaria além a empurra um pouco para aquele
+ * lado, e ela volta (a mola elástica, partindo com velocidade). É `transform` na alça — o lugar dela (`translate`, que o
+ * motor escreve) não muda. O elástico tem o puxão dele (o lote 124) e não usa este.
+ */
+export declare function useForcaNoLimite(raiz: React.RefObject<HTMLElement | null>, ativo?: boolean): void;
+/**
+ * O IMPULSO AO SOLTAR (o `Slider`): mede a velocidade do arrasto nos últimos instantes e, se a mão SOLTOU andando rápido (um
+ * gesto de jogar, não o de ajustar), chama `aoJogar(fracao)` com o quanto a alça ainda andaria, em fração do trilho. Quem
+ * move o valor é o componente (ele sabe o passo e as pontas). Com menos movimento, nada.
+ */
+export declare const IMPULSO_MINIMO = 900;
+export declare function useImpulso(raiz: React.RefObject<HTMLElement | null>, ativo: boolean, aoJogar: (fracao: number) => void): void;

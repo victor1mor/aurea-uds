@@ -23,12 +23,14 @@ import {Popover as BasePopover} from "@base-ui/react/popover";
 // diretiva — são marcação, e quem escuta `onChange` é o consumidor. Voltam IMPORTADOS e não só
 // reexportados porque o `ehControle` do `Field` compara por IDENTIDADE de referência: dois
 // objetos diferentes com o mesmo nome quebrariam o rótulo do campo em silêncio.
-import {Textarea, Checkbox, Radio, Switch, Range, InputGroup, InputGroupAddon, ColorSwatch, Kbd, type ColorSwatchOption, type FieldSize, type FieldVariant} from "./markup.js";
+import {Textarea, Checkbox, Radio, Switch, Range, InputGroup, InputGroupAddon, ColorSwatch, Kbd, Badge, type ColorSwatchOption, type FieldSize, type FieldVariant} from "./markup.js";
 import {Icon, type IconName, type AureaIcon} from "./system.js";
 import {IconButton} from "./actions.js";
 // O lote 140 (as listas com vida): a entrada e o destaque do menu (o lote 137), a altura que acompanha, o nome que chega,
 // o escolhido que sobe ao campo e o visto que se desenha.
 import {useDestaqueQueDesliza, useAlturaComMola, useValorQueChega, useVistoQueSeDesenha, subirAoCampo, useDestaqueAcompanhaALargura} from "./vida-client.js";
+import {SeloQueTroca} from "./vida-conteudo-client.js";
+import {useDestaqueDoRadio, crescerDoGatilho, useSaltoComMola, useForcaNoLimite, useImpulso, useLarguraComMola} from "./vida-client.js";
 // A FAMÍLIA DE COR (0.32.0, ADR-0069) — as peças INTERNAS moram aqui, no topo, antes do primeiro export (auxiliar
 // entre exports entra na fatia de outro componente — regra do check 22). As públicas (`ColorArea`, `Slider` com
 // `channel`, `ColorField`, `ColorPicker`) ficam com as irmãs delas, lá embaixo.
@@ -224,6 +226,9 @@ function TrilhaDeCor({cor,onCor,channel,colorSpace,label,labelHidden,showValue=t
   const {min,max,step,page}=channelRange(channel);
   const v=getChannel(cor,channel,space);
   const idDoRotulo=React.useId();
+  // O lote 148: no clique, a alça vai até lá com a mola firme (a mesma do `Slider` e da área de cor).
+  const raiz=React.useRef<HTMLDivElement|null>(null);
+  useSaltoComMola(raiz,!disabled);
   const fundo=trackBackground(cor,channel,space,orientation==="vertical"?"to top":rtl?"to left":"to right");
   const pino=channel==="hue"?pureHue(v):channel==="alpha"?corToHex(cor):corToHex({...cor,a:1});
   const falado=(n:number)=>{
@@ -231,7 +236,7 @@ function TrilhaDeCor({cor,onCor,channel,colorSpace,label,labelHidden,showValue=t
     if(channel==="alpha")return base;
     return `${base}, ${colorName(hsbToRgb(channel==="hue"?{h:n,s:1,b:1}:setChannel(cor,channel,n,space)),s)}`;
   };
-  return <BaseSlider.Root id={id} aria-labelledby={idDoRotulo} aria-disabled={disabled||undefined} value={v}
+  return <BaseSlider.Root ref={raiz} id={id} aria-labelledby={idDoRotulo} aria-disabled={disabled||undefined} value={v}
     onValueChange={(n:number)=>onCor(setChannel(cor,channel,n,space),false)} onValueCommitted={(n:number)=>onCor(setChannel(cor,channel,n,space),true)}
     min={min} max={max} step={step} largeStep={page} orientation={orientation} disabled={disabled}
     className={cx("slider","slider-color",channel==="alpha"&&"slider-alpha",className)}
@@ -972,10 +977,15 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>,"de
   /** Onde fica a bolinha: `start` (o padrão) ou `end`, no fim da linha (o lote 130, 01/12/2026 — o valor do nativo). `none`
    *  tira a bolinha — só no `card`, em que o cartão inteiro já mostra a escolha. */
   indicatorPlacement?:"start"|"end"|"none"}
-export function RadioGroup({label,labelHidden,description,error,value,defaultValue,onValueChange,name,disabled,invalid,orientation="vertical",required,variant="list",indicatorPlacement="start",children,className,...props}:RadioGroupProps){
+export function RadioGroup({label,labelHidden,description,error,value,defaultValue,onValueChange,name,disabled,invalid,orientation="vertical",required,variant="list",indicatorPlacement="start",children,className,ref,...props}:RadioGroupProps){
   const auto=React.useId();
   const [proprio,setProprio]=React.useState<string|undefined>(defaultValue);
   const escolhido=value??proprio;
+  // O lote 148: na lista, a linha escolhida tem o destaque (o fundo suave, do CSS), e ele DESLIZA até a nova com a mola
+  // firme. O cartão de escolha não usa: ele sobe (o lote 139).
+  const grupo=React.useRef<HTMLDivElement|null>(null);
+  useDestaqueDoRadio(grupo,escolhido,variant!=="card");
+  const juntar=React.useCallback((n:HTMLDivElement|null)=>{grupo.current=n;if(typeof ref==="function")ref(n);else if(ref)(ref as React.RefObject<HTMLDivElement|null>).current=n},[ref]);
   const idRotulo=`${auto}-label`,idDescricao=description?`${auto}-description`:undefined,idErro=error?`${auto}-error`:undefined;
   const opcoes=React.Children.map(children,filho=>{
     if(!React.isValidElement(filho))return filho;
@@ -987,7 +997,7 @@ export function RadioGroup({label,labelHidden,description,error,value,defaultVal
       onChange:(e:React.ChangeEvent<HTMLInputElement>)=>{p.onChange?.(e);if(!e.currentTarget.checked)return;
         if(value===undefined)setProprio(v);onValueChange?.(v)}});
   });
-  return <div role="radiogroup" aria-labelledby={idRotulo} aria-describedby={[idDescricao,idErro].filter(Boolean).join(" ")||undefined}
+  return <div ref={juntar} role="radiogroup" aria-labelledby={idRotulo} aria-describedby={[idDescricao,idErro].filter(Boolean).join(" ")||undefined}
     aria-orientation={orientation} aria-required={required||undefined} aria-invalid={error||invalid?true:undefined}
     className={cx("radio-group",orientation==="horizontal"&&"radio-group-horizontal",labelHidden&&"radio-group-bare",
       variant==="card"&&indicatorPlacement==="none"&&"radio-group-indicator-none",indicatorPlacement==="end"&&"radio-group-indicator-end",className)} {...props}>
@@ -1159,9 +1169,10 @@ export function TagGroup({label,labelHidden,description,errorMessage,items,selec
   };
   const guardar=(itId:string)=>(n:HTMLButtonElement|null)=>{if(n)refs.current.set(itId,n);else refs.current.delete(itId)};
   const idRotulo=`${auto}-l`, idDesc=description?`${auto}-d`:undefined, idErro=errorMessage?`${auto}-e`:undefined;
-  // O lote 139: a etiqueta nova cresce e as que ficam deslizam, quando a lista muda (`useFilaQueAnda`).
+  // O lote 139: a etiqueta nova cresce e as que ficam deslizam, quando a lista muda (`useFilaQueAnda`). O lote 148: a nova
+  // chega do borrão, de 0,9 (a mesma entrada das etiquetas do `MultiCombobox`), e a tirada ENCOLHE onde estava.
   const fila=React.useRef<HTMLDivElement|null>(null);
-  useFilaQueAnda(fila,items.map(it=>it.id).join(""));
+  useFilaQueAnda(fila,items.map(it=>it.id).join(""),ENTRADA_DA_ETIQUETA,{saida:true});
   return <div className={cx("tag-group",className)} id={id}>
     <span className={labelHidden?"sr-only":"label"} id={idRotulo}>{label}</span>
     <div role={escolhe?"group":"list"} aria-labelledby={idRotulo} aria-describedby={[idDesc,idErro].filter(Boolean).join(" ")||undefined}
@@ -1174,20 +1185,39 @@ export function TagGroup({label,labelHidden,description,errorMessage,items,selec
           aria-label={`${s.comboboxRemove} ${textoDaEtiqueta(it)}`.trim()}
           onClick={()=>tirar(it)} onKeyDown={escolhe?undefined:e=>aoTeclar(e,it)} onFocus={escolhe?undefined:()=>setAtiva(it.id)}>
           <Icon name="x" weight="bold"/></button>;
-        return <span key={it.id} data-fila={it.id} role={escolhe?undefined:"listitem"}
-          className={cx("tag",size!=="md"&&`tag-${size}`,variant!=="default"&&`tag-${variant}`)}
-          data-selected={escolhida||undefined} data-disabled={it.disabled||undefined}>
+        return <EtiquetaDoGrupo key={it.id} id={it.id} role={escolhe?undefined:"listitem"} escolhida={escolhida}
+          className={cx("tag",size!=="md"&&`tag-${size}`,variant!=="default"&&`tag-${variant}`)} disabled={it.disabled}>
           {escolhe
             ?<button type="button" className="tag-main" ref={guardar(it.id)} aria-pressed={escolhida} disabled={it.disabled}
-              tabIndex={it.id===alvo?0:-1} onClick={()=>{setAtiva(it.id);escolher(it)}} onKeyDown={e=>aoTeclar(e,it)} onFocus={()=>setAtiva(it.id)}>{conteudo}</button>
+              tabIndex={it.id===alvo?0:-1} onClick={()=>{setAtiva(it.id);escolher(it)}} onKeyDown={e=>aoTeclar(e,it)} onFocus={()=>setAtiva(it.id)}>
+              {escolhida&&<Icon name="check" weight="bold" className="tag-check"/>}{conteudo}</button>
             :<span className="tag-main">{conteudo}</span>}
           {x}
-        </span>;
+        </EtiquetaDoGrupo>;
       })}
     </div>
     {description&&<span className="field-description" id={idDesc}>{description}</span>}
     {errorMessage&&<span className="field-error" id={idErro}>{errorMessage}</span>}
   </div>;
+}
+
+/** A ETIQUETA (o lote 148): ESCOLHER faz o visto crescer (desenha da esquerda para a direita e cresce de 0,6, como o visto da
+ *  lista) e a largura acompanhar com a mola suave — as vizinhas deslizam junto, porque a fila anda com a largura. Desmarcar:
+ *  o visto some na hora e a largura volta com a mesma mola. Na primeira montagem, nada se move. */
+function EtiquetaDoGrupo({id,role,escolhida,className,disabled,children}:{id:string;role?:"listitem";escolhida:boolean;className:string;disabled?:boolean;children:ReactNode}){
+  const ref=React.useRef<HTMLSpanElement|null>(null);
+  useLarguraComMola(ref,escolhida);
+  const antes=React.useRef(escolhida);
+  React.useLayoutEffect(()=>{
+    const era=antes.current;antes.current=escolhida;
+    const el=ref.current;
+    if(!escolhida||era||!jaMexeu()||!podeAnimar(el))return;
+    const visto=el.querySelector<SVGElement>(".tag-check");if(!visto)return;
+    const abre=tempoDaFolha(el,"slow","emphasized"),firme=molaDoToken(el,"firm");if(!abre||!firme)return;
+    visto.animate([{clipPath:"inset(0 100% 0 0)"},{clipPath:"inset(0)"}],abre);
+    visto.animate([{scale:".6"},{scale:"1"}],firme);
+  },[escolhida]);
+  return <span ref={ref} data-fila={id} role={role} className={className} data-selected={escolhida||undefined} data-disabled={disabled||undefined}>{children}</span>;
 }
 
 // SLIDER (HER-05, 0.32.0) — o controle deslizante DESENHADO da referência, com o nome e as partes
@@ -1261,16 +1291,59 @@ function SliderDeNumero<V extends number|readonly number[]>({label,labelHidden,v
   const elastico=!!elastic&&alcas===1&&orientation==="horizontal"&&!disabled;
   const raiz=React.useRef<HTMLDivElement|null>(null);
   useSliderElastico(raiz,elastico);
-  return <BaseSlider.Root ref={raiz} id={id} name={name} aria-labelledby={idDoRotulo} aria-disabled={disabled||undefined} value={value as number|readonly number[]|undefined} defaultValue={defaultValue as number|readonly number[]|undefined}
-    onValueChange={onValueChange?(v:unknown)=>onValueChange(v as V):undefined} onValueCommitted={onValueCommitted?(v:unknown)=>onValueCommitted(v as V):undefined}
+  // ── O SLIDER COM VIDA (o lote 148, o kit): no clique no trilho a alça vai até lá com a mola; com a alça na ponta, a tecla
+  // que a mandaria além a faz forçar e voltar; a bolha do valor sobe sobre a alça na mão ou no foco do teclado; os números
+  // do valor rolam quando ele muda de uma vez (tecla, clique) — no arrasto, o número acompanha o dedo, sem rolo; e, ao
+  // SOLTAR jogando (o gesto rápido, não o ajuste), a alça ainda anda um pouco, com a mola suave, até o passo mais perto.
+  // O elástico tem os efeitos dele (o lote 124) e não usa o impulso, a força e a bolha.
+  useSaltoComMola(raiz,!disabled);
+  useForcaNoLimite(raiz,!elastico&&!disabled);
+  // O valor guardado AQUI quando o app não o controla: o impulso precisa movê-lo depois de a mão sair.
+  const controlado=value!==undefined;
+  // O de partida é o do motor: `defaultValue`, ou o mínimo (o `min`, que no motor nasce 0).
+  const [interno,setInterno]=React.useState<number|readonly number[]>(()=>(defaultValue as number|readonly number[]|undefined)??min??0);
+  const atualV=(controlado?value:interno) as number|readonly number[]|undefined;
+  const vivo=React.useRef(atualV);vivo.current=atualV;
+  const mudar=(v:number|readonly number[])=>{if(!controlado)setInterno(v);onValueChange?.(v as V)};
+  const [arrastando,setArrastando]=React.useState(false);
+  const [andando,setAndando]=React.useState(false);
+  const segurar=React.useRef(false);
+  const pararImpulso=React.useRef<(()=>void)|null>(null);
+  React.useEffect(()=>()=>pararImpulso.current?.(),[]);
+  useImpulso(raiz,alcas===1&&!elastico&&!disabled,(fracao)=>{
+    const lo=min??0,hi=max??100,passo=step??1;
+    const casas=(String(passo).split(".")[1]??"").length;
+    const noPasso=(x:number)=>Math.min(hi,Math.max(lo,Number((lo+Math.round((x-lo)/passo)*passo).toFixed(casas))));
+    const de=Number(Array.isArray(vivo.current)?vivo.current[0]:vivo.current??lo);
+    const alvo=noPasso(de+fracao*(hi-lo));
+    if(!Number.isFinite(de)||alvo===de)return;
+    // o motor confirma o valor de quando a mão saiu; quem confirma agora é o fim do impulso
+    segurar.current=true;setTimeout(()=>{segurar.current=false},0);
+    pararImpulso.current?.();setAndando(true);
+    let ultimo=de;
+    pararImpulso.current=animarMola(de,alvo,"smooth",(x)=>{const n=noPasso(x);if(n!==ultimo){ultimo=n;mudar(n)}},
+      {eps:passo/20,aoFim:()=>{pararImpulso.current=null;setAndando(false);if(ultimo!==alvo)mudar(alvo);onValueCommitted?.(alvo as V)}});
+  });
+  const aoApertar=()=>{
+    pararImpulso.current?.();pararImpulso.current=null;setAndando(false);setArrastando(true);
+    const solta=()=>{setArrastando(false);document.removeEventListener("pointerup",solta);document.removeEventListener("pointercancel",solta)};
+    document.addEventListener("pointerup",solta);document.addEventListener("pointercancel",solta);
+  };
+  const rolar=!arrastando&&!andando;
+  return <BaseSlider.Root ref={raiz} id={id} name={name} aria-labelledby={idDoRotulo} aria-disabled={disabled||undefined} value={atualV} defaultValue={undefined}
+    onValueChange={(v:unknown)=>mudar(v as number|readonly number[])} onValueCommitted={(v:unknown)=>{if(segurar.current){segurar.current=false;return}onValueCommitted?.(v as V)}}
+    onPointerDown={aoApertar}
     min={min} max={max} step={step} largeStep={largeStep} orientation={orientation} disabled={disabled} format={format} locale={locale}
     className={cx("slider",elastico&&"slider-elastic",className)}>
     <div id={idDoRotulo} className={labelHidden?"sr-only":"slider-label"}>{label}</div>
-    {showValue&&<BaseSlider.Value className="slider-output"/>}
+    {showValue&&<BaseSlider.Value className="slider-output">{(f:readonly string[])=>{const t=f.join(" – ");return rolar?<NumeroQueRola>{t}</NumeroQueRola>:t}}</BaseSlider.Value>}
     <BaseSlider.Control className="slider-control">
       <BaseSlider.Track className="slider-track">
         <BaseSlider.Indicator className="slider-fill"/>
-        {Array.from({length:alcas},(_,i)=><BaseSlider.Thumb key={i} index={i} className="slider-thumb" getAriaLabel={thumbLabels?()=>thumbLabels[i]??"":undefined} aria-labelledby={thumbLabels?undefined:idDoRotulo}/>)}
+        {Array.from({length:alcas},(_,i)=><BaseSlider.Thumb key={i} index={i} className="slider-thumb" getAriaLabel={thumbLabels?()=>thumbLabels[i]??"":undefined} aria-labelledby={thumbLabels?undefined:idDoRotulo}>
+          {/* A BOLHA do valor (o lote 148): só desenho, escondida do leitor de tela — quem diz o valor é a alça. */}
+          {!elastico&&<BaseSlider.Value className="slider-bubble" aria-hidden="true">{(f:readonly string[])=>f[i]??""}</BaseSlider.Value>}
+        </BaseSlider.Thumb>)}
       </BaseSlider.Track>
       {elastico&&<BaseSlider.Value className="slider-tag" aria-hidden="true"/>}
     </BaseSlider.Control>
@@ -1444,20 +1517,26 @@ export function ColorPicker({label,value,defaultValue,onValueChange,onValueCommi
   // O seletor escuta o teclado e o ponteiro desde que MONTA: a área só monta ao abrir, DEPOIS do clique que abriu, e
   // a primeira abertura com o mouse acendia o anel (medido na bancada em 14/10/2026; o teste abria pelo teclado antes).
   React.useEffect(ouvirModalidade,[]);
+  // A JANELA CRESCE DA AMOSTRA (o lote 148, o kit): ao abrir, ela se revela por um recorte que nasce no gatilho, com a mola
+  // suave. Com menos movimento, abre como sempre.
+  // A janela só existe depois de o motor montá-la (um desenho depois de abrir): quem começa o recorte é o `ref` dela, quando
+  // ela entra na página (e o que ele devolve desfaz, quando ela sai).
+  const gatilho=React.useRef<HTMLButtonElement>(null);
+  const janela=React.useCallback((el:HTMLDivElement|null)=>el?crescerDoGatilho(el,gatilho.current):undefined,[]);
   // O foco fica PRESO na janela (`trap-focus`), como na referência: com quatro peças dentro, o Tab que saía depois
   // do código fechava a janela (medido no navegador). O motor pede um botão de fechar dentro, para o leitor de tela
   // por toque sair; ele fica invisível e fora do Tab — quem usa teclado tem o Esc, e o foco nunca some na tela.
   return <BasePopover.Root modal="trap-focus">
     {/* O nome inteiro no `aria-label`, começando pelo texto que se vê (WCAG 2.5.3): com a cor num texto escondido,
         os navegadores punham um espaço antes da vírgula ("Brand colour , vivid blue") — medido nos três. */}
-    <BasePopover.Trigger disabled={disabled} id={id} aria-label={`${label}, ${nome}`} className={cx("color-picker-trigger",className)}>
+    <BasePopover.Trigger ref={gatilho} disabled={disabled} id={id} aria-label={`${label}, ${nome}`} className={cx("color-picker-trigger",className)}>
       <ColorSwatch color={hex} aria-hidden="true"/>
       <span>{label}</span>
     </BasePopover.Trigger>
     {name&&<input type="hidden" name={name} value={hex}/>}
     <BasePopover.Portal container={portal}>
       <BasePopover.Positioner className="positioner" side="bottom" align="start" sideOffset={6}>
-        <BasePopover.Popup className="popover color-picker-popover" aria-label={label}>
+        <BasePopover.Popup ref={janela} className="popover color-picker-popover" aria-label={label}>
           <CorDoSeletor.Provider value={contexto}>
             {children??<>
               {variant!=="swatches"&&<>
@@ -1570,6 +1649,15 @@ export type SegmentedControlSelectedStyle="current"|"neutral"|"contrast"|"brand"
 // a linha, e o `justify` não tem efeito — como lá.
 export type SegmentedControlJustify="start"|"center"|"end";
 export function SegmentedControl({items,value,onChange,label,fullWidth,size="md",selectedStyle,wrap,orientation="horizontal",justify="start",disabled,className}:{items:Array<{value:string;label:ReactNode;href?:string;icon?:IconName;
+  /** O SELO depois do nome (o lote 148 — a chave de plano do kit: "Economize 20%"). Quando o segmento é o escolhido, o selo
+   *  ganha o tom de sucesso e o texto troca para o `selectedBadge` (se houver), só nas letras que mudam. O mesmo nome do
+   *  nativo. */
+  badge?:string;
+  /** O texto do selo quando o segmento está escolhido ("Você economiza R$ 48"). Sem ele, o mesmo `badge`. */
+  selectedBadge?:string;
+  /** O PREÇO QUE ROLA (o lote 148, a chave de plano): os algarismos do selo GIRAM até o valor novo quando o texto dele muda
+   *  ("R$ 708" → "R$ 564"), o mesmo rolo do número do `KPI` — em vez de as letras trocarem. Com menos movimento, de uma vez. */
+  rollingBadge?:boolean;
   /** O segmento indisponível (o AUD-1, parte 4 — 22/11/2026): apagado e sem escolha; as setas o pulam, como em todo grupo de
    *  rádio. Com `href`, vira `<button aria-disabled>`, como a linha indisponível do `NavList`. O mesmo nome do nativo. */
   disabled?:boolean}>;value:string;onChange?:(v:string)=>void;label?:string;fullWidth?:boolean;size?:"sm"|"md"|"lg"|"xl"|"2xl";selectedStyle?:SegmentedControlSelectedStyle;wrap?:boolean;orientation?:"horizontal"|"vertical";
@@ -1584,7 +1672,13 @@ const fila=React.useRef<HTMLDivElement|null>(null);
 useDeslize(fila,".active",value);
 const classe=cx("segmented",fullWidth&&"segmented-full",size==="sm"&&"segmented-sm",size==="lg"&&"segmented-lg",size==="xl"&&"segmented-xl",size==="2xl"&&"segmented-2xl",
   wrap&&orientation!=="vertical"&&"segmented-wrap",orientation==="vertical"&&"segmented-vertical",!fullWidth&&justify!=="start"&&`segmented-justify-${justify}`,className);
-const miolo=(i:{value:string;label:ReactNode;icon?:IconName})=>i.icon?<><Icon name={i.icon} weight={i.value===value?"fill":"regular"}/>{i.label}</>:i.label;
+const selo=(i:{value:string;badge?:string;selectedBadge?:string;rollingBadge?:boolean})=>{
+  if(i.badge==null)return null;
+  const texto=i.value===value?i.selectedBadge??i.badge:i.badge;
+  // o rolo é o do selo (o `SeloQueTroca` com `rola`: o número do `KPI`, e a largura que acompanha)
+  return <Badge size="sm" variant={i.value===value?"success":"neutral"} className="segmented-badge">{i.rollingBadge?<SeloQueTroca rola>{texto}</SeloQueTroca>:texto}</Badge>;
+};
+const miolo=(i:{value:string;label:ReactNode;icon?:IconName;badge?:string;selectedBadge?:string;rollingBadge?:boolean})=>i.icon||i.badge!=null?<>{i.icon&&<Icon name={i.icon} weight={i.value===value?"fill":"regular"}/>}{i.label}{selo(i)}</>:i.label;
 if(items.length>0&&items.every(i=>i.href!=null))return <nav className={classe} data-segment-style={selectedStyle} aria-label={label??s.optionsLabel}>{items.map(i=>i.disabled||disabled?<button key={i.value} type="button" aria-disabled="true">{miolo(i)}</button>:<a key={i.value} href={i.href} className={i.value===value?"active":undefined} aria-current={i.value===value?"page":undefined}>{miolo(i)}</a>)}</nav>;
 return <BaseRadioGroup ref={fila} className={classe} data-segment-style={selectedStyle} aria-label={label??s.optionsLabel} aria-orientation={orientation==="vertical"?"vertical":undefined} value={value} disabled={disabled} onValueChange={v=>onChange?.(String(v))}>
 {items.map(i=><BaseRadio.Root key={i.value} value={i.value} className={i.value===value?"active":undefined} disabled={i.disabled} nativeButton render={<button type="button"/>}>{miolo(i)}</BaseRadio.Root>)}

@@ -114,6 +114,24 @@
       "description": "An icon before the label (16, 8 from it); the selected item switches to the filled form by itself. Native too."
     },
     {
+      "name": "items[].badge",
+      "type": "string",
+      "default": "—",
+      "description": "A badge after the option's name (the billing switch's \"Save 20%\"). When the option is the selected one, the badge takes the success tone and its text changes to `selectedBadge`, only in the letters that differ. Web and native."
+    },
+    {
+      "name": "items[].selectedBadge",
+      "type": "string",
+      "default": "the same `badge`",
+      "description": "The badge text while the option is selected (\"You save $48\"). Web and native."
+    },
+    {
+      "name": "items[].rollingBadge",
+      "type": "boolean",
+      "default": "false",
+      "description": "The price that rolls: when the badge text changes (\"$708/yr\" → \"$564/yr\"), its digits roll to the new amount — the same roll as the KPI number — instead of the letters swapping. With reduced motion, it changes at once. Web and native."
+    },
+    {
       "name": "wrap",
       "type": "boolean",
       "default": "false",
