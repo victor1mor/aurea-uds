@@ -241,7 +241,8 @@ test.describe("lote 152 · os agentes, a conversa e os blocos com vida", () => {
     await clicar(page, "c152-lidos");
     await page.waitForTimeout(50);
     await expect(page.locator('[data-teste="c152-eventos"] .event-sweep')).toHaveCount(0);
-    expect(await page.locator('[data-teste="estado"] .status-dot').evaluate((e) => getComputedStyle(e).animationDuration)).toBe("2.1s");
+    // o anel PARA com menos movimento (decisão de 05/12/2026)
+    expect(await page.locator('[data-teste="estado"] .status-dot').evaluate((e) => getComputedStyle(e).animationName)).toBe("none");
     // a abertura não anima nada (sem a regra dela, a espera entre as linhas deixava o texto escondido por um instante)
     await clicar(page, "c152-de-novo");
     expect(await page.locator('[data-teste="c152-abertura"] .section-hero-title').evaluate((e) => getComputedStyle(e).animationName)).toBe("none");

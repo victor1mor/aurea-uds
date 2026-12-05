@@ -8032,7 +8032,8 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
   -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-dasharray='26 15'/%3E%3C/svg%3E") center/contain no-repeat;
   mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-dasharray='26 15'/%3E%3C/svg%3E") center/contain no-repeat;
   animation:spin .7s linear infinite; }
-@media (prefers-reduced-motion:reduce) { .status:is([data-state="thinking"],[data-state="running"]) > .status-dot { animation-duration:2.1s!important; animation-iteration-count:infinite!important; } }
+/* Com menos movimento, o anel PARA (decisão de 05/12/2026): o texto "pensando"/"rodando" diz o estado; giram só os dois laços da 0.81.0. */
+@media (prefers-reduced-motion:reduce) { .status:is([data-state="thinking"],[data-state="running"]) > .status-dot { animation:none; } }
 @media (forced-colors:active) { .status:is([data-state="thinking"],[data-state="running"]) > .status-dot { forced-color-adjust:none; background:CanvasText; } }
 /* A PONTA QUE BRILHA (o `TraceTimeline`, `active`): o passo que roda tem a ponta da barra reta, com um brilho que acende e
    apaga nela; ao terminar, o canto arredonda com a mola suave (o canto que muda, da ADR-0096). Os conectores (`connectors`)

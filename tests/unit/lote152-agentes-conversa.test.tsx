@@ -124,9 +124,10 @@ describe("com as opções novas", () => {
 });
 
 describe("as regras do aurea.css", () => {
-  it("o anel que gira: o tempo da rodinha, e devagar com menos movimento", () => {
+  // Com menos movimento, o anel PARA (decisão de 05/12/2026: giram só os dois laços aprovados na 0.81.0).
+  it("o anel que gira: o tempo da rodinha, e parado com menos movimento", () => {
     expect(regra('.status[data-state="thinking"] > .status-dot,.status[data-state="running"] > .status-dot {')).toContain("animation:spin .7s linear infinite");
-    expect(css).toMatch(/prefers-reduced-motion:reduce\) \{ \.status:is\(\[data-state="thinking"\],\[data-state="running"\]\) > \.status-dot \{ animation-duration:2\.1s!important/);
+    expect(css).toMatch(/prefers-reduced-motion:reduce\) \{ \.status:is\(\[data-state="thinking"\],\[data-state="running"\]\) > \.status-dot \{ animation:none; \}/);
   });
   it("a ponta que brilha, a seta dos detalhes e a do código giram com os tokens", () => {
     expect(regra(".trace-span[data-active] .trace-bar::after {")).toContain("var(--duration-slow)");

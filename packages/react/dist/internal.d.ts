@@ -39,7 +39,9 @@ export declare function tempoDoToken(el: Element, duracao: string, curva: string
     duration: number;
     easing: string;
 } | null;
-export declare function useDeslize(ref: React.RefObject<HTMLElement | null>, seletor: string, chave: unknown): void;
+export declare function useDeslize(ref: React.RefObject<HTMLElement | null>, seletor: string, chave: unknown, { manterFundo }?: {
+    manterFundo?: boolean;
+}): void;
 export interface Reordenavel<E extends HTMLElement> {
     ref: React.RefObject<E | null>;
     pego: number | null;

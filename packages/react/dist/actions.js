@@ -344,7 +344,8 @@ export const ThemeToggle = forwardRef(function ThemeToggle({ className, mode = "
     // `useDeslize` do segmento), e o glifo dela chega empurrado no sentido da escolha. No alto contraste do Windows nada desliza.
     const chave3 = useRef(null);
     const forcadas = typeof matchMedia === "function" && matchMedia("(forced-colors: active)").matches;
-    useDeslize(mode === "light-dark-system" && !forcadas ? chave3 : SEM_CHAVE, ".theme-switch-option:has(:checked)", preference);
+    // A escolhida fica branca desde o clique (decisão de 05/12/2026): o fundo que anda passa por trás dela.
+    useDeslize(mode === "light-dark-system" && !forcadas ? chave3 : SEM_CHAVE, ".theme-switch-option:has(:checked)", preference, { manterFundo: true });
     const preferenciaDeAntes = useRef(preference);
     React.useLayoutEffect(() => {
         const antes = preferenciaDeAntes.current;
