@@ -3894,9 +3894,11 @@ button.tag-main { cursor:pointer; }
    tela, a aba). Com menos movimento, não existe. */
 .carousel[data-autoplay] .carousel-dot[aria-current="true"]::before { grid-area:1/1; background:color-mix(in oklab,var(--primary) 30%,var(--border)); }
 .carousel[data-autoplay] .carousel-dot[aria-current="true"]::after { content:""; grid-area:1/1; justify-self:start; margin-inline-start:calc((var(--space-6) - var(--space-5)) / 2); inline-size:var(--space-5); block-size:var(--space-2); border-radius:var(--radius-control); background:var(--primary); animation:aurea-carrossel-drena var(--carousel-interval,6000ms) linear forwards; }
-.carousel[data-offscreen] .carousel-dot::after { content:none; }
-.carousel[data-paused] .carousel-dot::after,.carousel:has(.carousel-track:focus-visible,.carousel-dot:focus-visible) .carousel-dot::after { animation-play-state:paused; }
-@media (hover:hover) { .carousel[data-autoplay]:hover .carousel-dot::after { animation-play-state:paused; } }
+/* PARADA, a pílula sai e o ponto fica cheio (o botão, o teclado no trilho ou nos pontos, o mouse, fora da tela); ao voltar,
+   ela recomeça cheia. Nenhuma animação fica pausada no meio — uma pausada nunca termina. */
+.carousel[data-autoplay]:is([data-paused],[data-offscreen],:has(.carousel-track:focus-visible,.carousel-dot:focus-visible)) .carousel-dot::after { content:none; }
+.carousel[data-autoplay]:is([data-paused],[data-offscreen],:has(.carousel-track:focus-visible,.carousel-dot:focus-visible)) .carousel-dot[aria-current="true"]::before { background:var(--primary); }
+@media (hover:hover) { .carousel[data-autoplay]:hover .carousel-dot::after { content:none; } .carousel[data-autoplay]:hover .carousel-dot[aria-current="true"]::before { background:var(--primary); } }
 @keyframes aurea-carrossel-drena { from { inline-size:var(--space-5); } to { inline-size:0; } }
 @media (prefers-reduced-motion:reduce) { .carousel[data-autoplay] .carousel-dot::after { content:none; } }
 @media (forced-colors:active) { .carousel[data-autoplay] .carousel-dot[aria-current="true"]::before { background:CanvasText; } .carousel[data-autoplay] .carousel-dot[aria-current="true"]::after { forced-color-adjust:none; background:Highlight; } }
