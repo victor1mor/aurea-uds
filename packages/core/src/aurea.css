@@ -358,6 +358,13 @@ img,svg { display:block; }
   background:var(--primary); }
 .topbar-tab-icon { display:inline-flex; font-size:var(--text-sm); }
 .topbar-tab-icon > .icon { inline-size:1em; block-size:1em; }
+/* O TOPO QUE REAGE À ROLAGEM (o lote 149, `AppShell topbarScrollEffect`): o shell marca a barra (`data-scrolled`) depois de a
+   página rolar `--space-4`. `solid`: o fundo fica cheio, o do cartão (o embaçado sai); `compact`: a barra dobra na altura do
+   `size="sm"`. As duas trocas andam com a mola suave; voltar ao topo desfaz. */
+.topbar[data-scroll-effect] { transition:background-color var(--spring-smooth),min-height var(--spring-smooth); }
+.topbar-pill[data-scroll-effect] > .topbar-inner { transition:background-color var(--spring-smooth); }
+:is(.topbar[data-scroll-effect="solid"][data-scrolled]:not(.topbar-pill),.topbar-pill[data-scroll-effect="solid"][data-scrolled]:not(.topbar-contained),.topbar-pill[data-scroll-effect="solid"][data-scrolled] > .topbar-inner) { background:var(--card); -webkit-backdrop-filter:none; backdrop-filter:none; }
+.topbar[data-scroll-effect="compact"][data-scrolled] { --topbar-height:calc(var(--space-12) + var(--space-2)); }
 /* A LINHA DE BAIXO (`divider`) volta como LINHA (lote T, SITE-05, o Victor: "a linha que vai de uma ponta a outra"): a
    segunda exceção ao sem linha (ADR-0072), desenhada, de uma ponta à outra da barra, na cor da linha. */
 .topbar-divider::after { content:""; position:absolute; inset-inline:0; inset-block-end:0; block-size:var(--border-width);
@@ -740,6 +747,9 @@ img,svg { display:block; }
 /* min-width:0 é o que deixa o ellipsis funcionar dentro do flex; sem ele o nome longo empurra
    o acessório para fora da caixa em vez de cortar. */
 .sidebar-label { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
+/* A CONTAGEM (o lote 149): o `badge` que é só um número fica na ponta do item, na letra apagada e com os algarismos da mesma
+   largura — e rola quando muda. Com um `Badge`, o desenho é o dele. */
+.sidebar-count { flex:none; color:var(--muted-foreground); font-variant-numeric:tabular-nums; }
 /* A LATERAL SE PINTA COM OS TOKENS DELA, e isto é conserto de 20/08/2026 — o Victor viu.
    Estas duas regras usavam `--secondary` e `--foreground`, que são tokens da PÁGINA. Na Aurea
    isso nunca apareceu porque o painel e a página têm a mesma claridade nos dois temas; sob a
@@ -1377,6 +1387,10 @@ img,svg { display:block; }
 .text-swap-letter { display:inline-block; white-space:pre; }
 .btn-leaving-icon { position:absolute; display:grid; place-items:center; pointer-events:none; }
 .btn-leaving-icon > * { inline-size:100%; block-size:100%; }
+/* O OCUPADO QUE VIRA CÍRCULO (o lote 149, `loadingText={false}`): o texto sai (fica só para o leitor de tela) e a cápsula
+   vira um círculo da altura do botão, só com a rodinha — o canto já é o da cápsula. A largura anda com a mola (o
+   `useLarguraComMola`); parado, é este círculo. */
+.btn-loading-circle { aspect-ratio:1; padding-inline:0; }
 /* Segurar para confirmar: o cheio é uma cópia do conteúdo, na cor cheia do tom, recortada até onde o tempo chegou. O
    recorte é a exceção de movimento "REC" da ADR-0096. Fora do perigo, o cheio é o botão principal. */
 .btn-hold { position:relative; overflow:hidden; isolation:isolate; user-select:none; -webkit-user-select:none; touch-action:none; -webkit-touch-callout:none; --hold:0; }
@@ -2985,6 +2999,9 @@ img,svg { display:block; }
    linha tem a espessura e o afastamento da deitada (o `.step:before` abaixo: 2 de espessura, a 15 = o meio da bolinha de
    32 do `.step-dot`), escritos com os tokens que dão os mesmos números (duas bordas; `--space-4` − uma borda; `--space-8`); só gira. O padrão (`"horizontal"`) não muda. Só no `variant="default"`. */
 .stepper.stepper-vertical { grid-auto-flow:row; grid-auto-columns:auto; }
+/* O QUADRO DA ETAPA (o lote 149, o `children` do `Stepper`): o conteúdo da etapa atual, embaixo dos passos, a `--space-4`. */
+.stepper-with-panel { display:grid; gap:var(--space-4); min-inline-size:0; }
+.stepper-panel { min-inline-size:0; }
 .stepper-vertical > .step { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:center; column-gap:var(--space-3); text-align:start; padding-block-end:var(--space-6); }
 .stepper-vertical > .step:last-child { padding-block-end:0; }
 .stepper-vertical > .step:before { content:none; }
@@ -3744,6 +3761,17 @@ button.tag-main { cursor:pointer; }
 @media (hover:hover) { .toc-segment a:hover { background:var(--fill-1); } }
 .toc-segment a[aria-current] { background:var(--segment); box-shadow:var(--shadow-sm); font-weight:var(--weight-semibold); }
 .toc-segment a[aria-current]::before { content:none; }
+/* A LINHA DA LEITURA (o lote 149, `TableOfContents indicator="track"`): o trilho passa ao lado dos títulos (no fundo de 20% da
+   cor do texto, o mesmo do anel de leitura) e dobra onde o título é de dentro; a parte cheia é a cor do traço do atual, com
+   a ponta marcada. O desenho mora atrás dos links; o traço do item atual sai (a linha é o indicador). */
+/* o índice já é posicionado (`sticky`): a linha se mede nele, e ele não deixa de grudar na tela */
+.toc-track { isolation:isolate; }
+.toc-track-line { position:absolute; inset-block-start:0; inset-inline-start:0; z-index:-1; overflow:visible; pointer-events:none; }
+.toc-track-line path { fill:none; stroke-width:var(--space-05); stroke-linecap:round; stroke-linejoin:round; }
+.toc-track-base { stroke:var(--fill-3); }
+.toc-track-fill { stroke:var(--primary); stroke-dasharray:0 1; }
+.toc-track-tip { r:var(--space-1); fill:var(--primary); opacity:0; }
+.toc-track a[aria-current]::before { content:none; }
 /* `--log-h` é a QUINTA válvula de altura do core, no idioma de `--chart-h` (I4), `--qr-size` (B6),
    `--datagrid-max-h` (F6) e `--media-h` (I7). Default 240px — o de antes —, então nada muda para
    quem não passa nada. A causa é medida em 11/08/2026: a altura era FIXA, e por isso três prévias
@@ -4658,6 +4686,19 @@ button.tag-main { cursor:pointer; }
 .menu-highlight[data-tone="danger"] { background:var(--danger-bg); }
 .menu[data-glide] .menu-item[data-highlighted] { background:transparent; }
 @media (hover:hover) { .menu[data-glide] .menu-item:hover:not([data-disabled]) { background:transparent; } }
+/* O MENU QUE VIRA FOLHA NO CELULAR (o lote 149, `DropdownMenu mobileSheet`): na tela estreita o menu sobe da borda de baixo,
+   na largura da tela, com o canto da folha (`--radius-sheet`) só em cima e o véu atrás — a mesma folha da `Drawer` de baixo.
+   Entra com a mola suave (de 100% abaixo); sai mais rápido (`--duration-fast`). A alça é uma faixa de toque de 44 com o
+   tracinho no meio; enquanto o dedo arrasta (`data-dragging`), a folha segue sem passagem. */
+.menu-sheet-backdrop { position:fixed; inset:0; z-index:var(--z-modal); background:var(--overlay); transition:opacity var(--duration-slow) var(--ease-emphasized); }
+.menu-sheet-backdrop[data-starting-style],.menu-sheet-backdrop[data-ending-style] { opacity:0; }
+.menu-sheet-backdrop[data-ending-style] { transition-duration:var(--duration-fast); }
+.menu.menu-sheet { inline-size:100vw; min-width:0; max-width:none; max-block-size:85dvh; overflow-y:auto; overscroll-behavior:contain; border-radius:var(--radius-sheet) var(--radius-sheet) 0 0; padding-block:0 calc(var(--space-2) + env(safe-area-inset-bottom,0px)); transform-origin:bottom; transition:translate var(--spring-smooth),opacity var(--duration-base) var(--ease-standard); }
+.menu.menu-sheet[data-starting-style],.menu.menu-sheet[data-ending-style] { opacity:1; scale:none; translate:0 100%; }
+.menu.menu-sheet[data-ending-style] { transition:translate var(--duration-fast) var(--ease-standard); }
+.menu.menu-sheet[data-dragging] { transition:none; }
+.menu-sheet-grabber { display:grid; place-items:center; block-size:var(--target-min); touch-action:none; cursor:grab; }
+.menu-sheet-grabber::before { content:""; inline-size:calc(var(--space-8) + var(--space-1)); block-size:var(--space-1); border-radius:var(--radius-full); background:var(--border-strong); }
 
 /* O ÍCONE QUE SE TRANSFORMA (`Icon`): quando o nome muda, o desenho velho sai girando e encolhendo, no tempo rápido, e o
    novo entra girando do outro lado e crescendo do borrão, com a mola firme (menu ↔ fechar, copiar ↔ visto). As duas
@@ -4707,6 +4748,9 @@ button.tag-main { cursor:pointer; }
 /* 0.32.0 — a lista mora DENTRO da caixa da paleta (o `inline` do motor), e não num popup: o `.menu`
    aqui não flutua — sem borda, sem sombra, sem largura própria; a caixa é a da paleta. */
 .command-palette .command-list { position:static; z-index:auto; min-width:0; max-width:none; border:0; box-shadow:none; padding:0; background:transparent; }
+/* O destaque que anda (o lote 149) mora dentro da lista: ela ganha posição e o próprio contexto de camada só quando ele existe
+   (`data-glide`), para o fundo ficar atrás das linhas e na frente da janela. */
+.command-palette .command-list[data-glide] { position:relative; isolation:isolate; }
 /* O título do grupo (DOC-06) = o `Header` da seção da lista da referência: 12, peso médio,
    esmaecido, sem maiúsculas; 6 em cima e 4 embaixo; alinhado ao texto do item (`--menu-px`). */
 .command-group + .command-group { margin-block-start:var(--space-1); }

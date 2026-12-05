@@ -738,3 +738,128 @@ export function useDestaqueAcompanhaALargura(ref:React.RefObject<HTMLElement|nul
     return ()=>obs.disconnect();
   },[]);
 }
+
+// ── OS BOTÕES E A NAVEGAÇÃO (o lote 149, o 1.0-G) ───────────────────────────────────────────────────────────────────────
+
+/**
+ * O TOM MUDA NA MESMA MOLA (o botão que se transforma: "Salvar" → "Salvo" em verde). Quando `chave` (a classe da pele) muda,
+ * o fundo e a letra vão da cor de antes à nova com a mola suave — a mesma da largura —, em vez da passagem rápida da folha. A
+ * cor de antes se lê no desenho velho, na hora da troca; a nova, sem a passagem da folha (que começaria da velha). Em repouso,
+ * nada muda: as cores são as da folha.
+ */
+export function useTomQueMuda(ref:React.RefObject<HTMLElement|null>,chave:unknown){
+  const antes=useRef<{bg:string;fg:string}|null>(null);
+  const ultima=useRef(chave);
+  if(chave!==ultima.current){ultima.current=chave;const el=ref.current;if(el){const cs=getComputedStyle(el);antes.current={bg:cs.backgroundColor,fg:cs.color}}}
+  useLayoutEffect(()=>{
+    const de=antes.current;antes.current=null;
+    const el=ref.current;if(!de||!el||!podeAnimar(el))return;
+    const t=molaDoToken(el,"smooth");if(!t)return;
+    const passagem=el.style.transition;el.style.transition="none";
+    const cs=getComputedStyle(el);const para={bg:cs.backgroundColor,fg:cs.color};
+    void el.offsetWidth;el.style.transition=passagem;if(!el.getAttribute("style"))el.removeAttribute("style");
+    if(para.bg===de.bg&&para.fg===de.fg)return;
+    el.animate([{backgroundColor:de.bg,color:de.fg},{backgroundColor:para.bg,color:para.fg}],t);
+  },[chave]);
+}
+
+/**
+ * O SINO TOCA E O CORAÇÃO ESTOURA (o lote 149, o `Icon`): quando o sino (`bell…`) ou o coração (`heart…`) passa à forma cheia
+ * (`weight="fill"` — o jeito da Aurea de dizer "ligado", como no item escolhido), o momento toca uma vez: o sino balança
+ * pendurado no alto, com a mola suave; o coração cresce de 0,6 com a mola elástica, que passa do tamanho e volta. Toca de novo
+ * a cada vez que liga. Na primeira pintura, ao desligar e com menos movimento, nada se move.
+ */
+export function useMomentoDoIcone(ref:React.RefObject<SVGSVGElement|null>,nome:string|null,peso:string|undefined){
+  const antes=useRef(peso);
+  useLayoutEffect(()=>{
+    const era=antes.current;antes.current=peso;
+    if(peso!=="fill"||era==="fill"||!nome)return;
+    const el=ref.current;if(!el||!podeAnimar(el))return;
+    if(/^bell\b/.test(nome)){
+      const t=molaDoToken(el,"smooth");if(!t)return;
+      const q=(r:string)=>({rotate:r,transformOrigin:"50% 10%"});
+      el.animate([q("0deg"),q("-14deg"),q("10deg"),q("-6deg"),q("3deg"),q("0deg")],t);
+    }else if(/^heart\b/.test(nome)){
+      const t=molaDoToken(el,"elastic");if(!t)return;
+      el.animate([{scale:".6"},{scale:"1"}],t);
+    }
+  },[peso]);
+}
+
+/** A tela é ESTREITA (o telefone em pé: `width < 48em`, o ponto de quebra `md` da Aurea)? No servidor, e sem `ligado`, não. */
+export function useTelaEstreita(ligado:boolean){
+  const consulta="(width < 48em)";
+  const [estreita,setEstreita]=useState(false);
+  useLayoutEffect(()=>{
+    if(!ligado||typeof matchMedia!=="function"){setEstreita(false);return}
+    const m=matchMedia(consulta);setEstreita(m.matches);
+    const mudou=()=>setEstreita(m.matches);m.addEventListener("change",mudou);
+    return ()=>m.removeEventListener("change",mudou);
+  },[ligado]);
+  return ligado&&estreita;
+}
+
+/**
+ * A FOLHA SEGUE O DEDO (o menu que vira folha de baixo no celular, o lote 149): puxar a alça (ou o topo da folha) para baixo
+ * leva a folha junto; para cima, ela cede pouco, com resistência (no máximo `--space-6`). Soltar depois de um terço da altura,
+ * ou num gesto rápido para baixo, fecha (`fechar`); antes disso, volta ao lugar com a mola suave, com a velocidade do dedo.
+ * Com menos movimento, não arrasta (fecha-se pelo toque fora, pelo Esc ou escolhendo).
+ */
+export function useFolhaQueArrasta(ref:React.RefObject<HTMLElement|null>,fechar:()=>void){
+  const fecharRef=useRef(fechar);fecharRef.current=fechar;
+  useLayoutEffect(()=>{
+    const folha=ref.current;if(!folha||!podeAnimar(folha))return;
+    const alca=folha.querySelector<HTMLElement>(":scope > .menu-sheet-grabber");if(!alca)return;
+    let y0=0,dy=0,t0=0,ultimo=0,vel=0,id:number|null=null,parar:(()=>void)|null=null;
+    const limite=()=>pxDoToken(folha,"--space-6");
+    const pintar=(y:number)=>{folha.style.translate=y?`0 ${y}px`:"";if(!folha.getAttribute("style"))folha.removeAttribute("style")};
+    const descer=(e:PointerEvent)=>{if(e.button!==0)return;id=e.pointerId;alca.setPointerCapture(id);parar?.();parar=null;
+      y0=e.clientY;dy=0;t0=ultimo=e.timeStamp;vel=0;folha.setAttribute("data-dragging","")};
+    const mover=(e:PointerEvent)=>{if(e.pointerId!==id)return;const d=e.clientY-y0;
+      const dt=e.timeStamp-ultimo||1;vel=(d-dy)/dt;ultimo=e.timeStamp;dy=d;
+      // para cima, a resistência: cede cada vez menos, até `--space-6`
+      const L=limite();pintar(d>=0?d:-L*(1-Math.exp(d/(L||1))))};
+    const soltar=(e:PointerEvent)=>{if(e.pointerId!==id)return;id=null;folha.removeAttribute("data-dragging");void t0;
+      const h=folha.getBoundingClientRect().height;
+      if(dy>h/3||vel>1.2){fecharRef.current();return}
+      const de=dy>=0?dy:parseFloat(folha.style.translate.split(" ")[1]||"0");
+      parar=animarMola(de,0,"smooth",x=>pintar(x),{v:vel*1000,eps:0.2,aoFim:()=>{parar=null;pintar(0)}})};
+    alca.addEventListener("pointerdown",descer);alca.addEventListener("pointermove",mover);
+    alca.addEventListener("pointerup",soltar);alca.addEventListener("pointercancel",soltar);
+    return ()=>{parar?.();alca.removeEventListener("pointerdown",descer);alca.removeEventListener("pointermove",mover);
+      alca.removeEventListener("pointerup",soltar);alca.removeEventListener("pointercancel",soltar)};
+  });
+}
+
+/**
+ * AS LINHAS QUE FICAM DESLIZAM (a lista da busca que filtra e a lateral que reordena, o lote 149): quando `chave` muda, cada
+ * linha (`seletor`) que já estava na tela — a MESMA peça da página, que o React manteve — anda do lugar de antes ao novo com a
+ * mola firme; a que chega aparece no lugar. `longe`: a que pula mais que meia lista vai de uma vez (na busca, andar longe chama
+ * mais atenção do que explica). Nenhuma marca nova no HTML: a linha se reconhece por ser a mesma peça. Na primeira vez, e com
+ * menos movimento, nada se move. O lugar de antes se lê no desenho velho, na hora da troca.
+ */
+// `entra`: a linha que chega vem andando desse deslocamento (a esteira dos números da `Pagination`), em vez de só aparecer.
+export function useLinhasQueDeslizam(ref:React.RefObject<HTMLElement|null>,chave:unknown,seletor:string,{longe=false,entra}:{longe?:boolean;entra?:{x:number;y:number}}={}){
+  const ultima=useRef(chave);
+  const antes=useRef<Map<Element,DOMRect>|null>(null);
+  if(chave!==ultima.current){ultima.current=chave;const raiz=ref.current;
+    if(raiz){const m=new Map<Element,DOMRect>();for(const el of raiz.querySelectorAll(seletor))m.set(el,el.getBoundingClientRect());antes.current=m}}
+  useLayoutEffect(()=>{
+    const raiz=ref.current,velhas=antes.current;antes.current=null;
+    if(!raiz||!velhas||!podeAnimar(raiz))return;
+    const t=molaDoToken(raiz,"firm"),aparece=tempoDaFolha(raiz,"base","standard");if(!t||!aparece)return;
+    const limite=longe?raiz.clientHeight/2:Infinity;
+    for(const el of raiz.querySelectorAll<HTMLElement>(seletor)){
+      const de=velhas.get(el);
+      if(!de){el.animate(entra?[{translate:`${entra.x}px ${entra.y}px`,opacity:0},{translate:"0 0",opacity:1}]:[{opacity:0},{opacity:1}],entra?t:aparece);continue}
+      const r=el.getBoundingClientRect(),dx=de.left-r.left,dy=de.top-r.top;
+      if((Math.abs(dx)>.5||Math.abs(dy)>.5)&&Math.hypot(dx,dy)<=limite)el.animate([{translate:`${dx}px ${dy}px`},{translate:"0 0"}],t);
+    }
+  },[chave]);
+}
+
+/** Um token de medida (`--space-4`) em pixels, no elemento: os tokens vêm em `rem` e seguem o tamanho da letra da raiz. */
+export function pxDoToken(el:Element,nome:string):number{
+  const v=getComputedStyle(el).getPropertyValue(nome).trim();const n=parseFloat(v);if(!Number.isFinite(n))return 0;
+  return v.endsWith("rem")?n*(parseFloat(getComputedStyle(document.documentElement).fontSize)||16):v.endsWith("em")?n*(parseFloat(getComputedStyle(el).fontSize)||16):n;
+}

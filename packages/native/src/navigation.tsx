@@ -43,7 +43,7 @@ import {Card} from "./layout.js";
 import {FilaRolante, type AureaFilaJustify} from "./rolagem.js";
 import {IndicadorQueDesliza, useFilaQueDesliza} from "./deslize.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
-import {useAlturaQueSegue, useEntradaDeLado} from "./vida.js";
+import {useAlturaQueSegue, useEntradaDeLado, useSobeQuandoMuda} from "./vida.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens, useDirecaoRtl} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
@@ -1009,6 +1009,36 @@ export interface StepperProps extends ViewProps {
   /** Glifos de `done` e `error`. Registre-os, ou o passo mostra o número. */
   doneIcon?: AureaIcon | false;
   errorIcon?: AureaIcon | false;
+  /**
+   * O CONTEÚDO DA ETAPA ATUAL (o lote 149 — o formulário de várias etapas), o mesmo da web: vai embaixo dos passos, num quadro
+   * que, quando a etapa atual muda, recebe o conteúdo novo entrando `space2` do lado para onde se anda (adiante, do fim da
+   * linha; voltando, do começo) e vai da altura de antes à nova com a mola suave. Só no `default`.
+   */
+  children?: React.ReactNode;
+}
+
+/** A nota da etapa (`optional`) que muda SOBE (o lote 149): o texto novo assenta de `space2` abaixo, com a mola suave. */
+function NotaQueSobe({texto, children}: {texto: unknown; children: React.ReactNode}) {
+  const estilo = useSobeQuandoMuda(texto);
+  return <Animated.View style={estilo}>{children}</Animated.View>;
+}
+
+/** O QUADRO DA ETAPA (o lote 149): o conteúdo novo entra de lado e a altura segue, com a mola suave — o painel das `Tabs`. */
+function QuadroDaEtapa({atual, rtl, children}: {atual: number; rtl: boolean; children: React.ReactNode}) {
+  const t = useAureaTokens();
+  const antes = React.useRef(atual);
+  const lado = React.useRef(0);
+  if (antes.current !== atual) {
+    lado.current = antes.current < 0 || atual < 0 ? 0 : (atual > antes.current ? 1 : -1) * (rtl ? -1 : 1);
+    antes.current = atual;
+  }
+  const entrada = useEntradaDeLado(atual, lado.current);
+  const altura = useAlturaQueSegue(atual);
+  return (
+    <View style={[{marginTop: t.size.space4}, altura.estilo]}>
+      <Animated.View key={atual} onLayout={altura.aoMedir} style={entrada}>{children}</Animated.View>
+    </View>
+  );
 }
 
 // AS ETAPAS COM VIDA (o lote 136, o 1.0-G — o par da web): quando uma etapa acende (vira a atual ou a feita), a linha que chega a
@@ -1076,7 +1106,7 @@ function useEtapasVivas(estados: AureaStepState[]): VidaDaEtapa[] {
  */
 export function Stepper({
   items, label, variant = "default", orientation = "horizontal", startContent, endContent,
-  doneIcon = "check", errorIcon = "x-circle", style, ...rest
+  doneIcon = "check", errorIcon = "x-circle", style, children, ...rest
 }: StepperProps) {
   const t = useAureaTokens();
   const s = folha(t);
@@ -1181,9 +1211,10 @@ export function Stepper({
     );
   }
   const emPe = orientation === "vertical";
-  return (
+  const comQuadro = children != null;
+  const trilha = (
     <View accessibilityRole="list" accessibilityLabel={label ?? strings.stepperLabel}
-          style={[emPe ? s.trilhaEmPe : s.trilha, style]} {...rest}>
+          style={[emPe ? s.trilhaEmPe : s.trilha, comQuadro ? null : style]} {...(comQuadro ? null : rest)}>
       {items.map((it, n) => {
         const st = it.state ?? "default";
         const cor = st === "error" ? (t.color.danger400 ?? t.color.destructive)
@@ -1237,7 +1268,7 @@ export function Stepper({
           ? <Text size="sm" weight={600} align={alinhar} style={{color: cor}}>{it.label}</Text>
           : it.label;
         const nota = it.optional != null && (typeof it.optional === "string"
-          ? <Text size="xs" tone="muted" align={alinhar}>{it.optional}</Text>
+          ? <NotaQueSobe texto={it.optional}><Text size="xs" tone="muted" align={alinhar}>{it.optional}</Text></NotaQueSobe>
           : it.optional);
         const miolo = emPe ? (
           <>
@@ -1287,6 +1318,13 @@ export function Stepper({
           </View>
         );
       })}
+    </View>
+  );
+  if (!comQuadro) return trilha;
+  return (
+    <View style={style} {...rest}>
+      {trilha}
+      <QuadroDaEtapa atual={items.findIndex((it) => it.state === "active")} rtl={rtl}>{children}</QuadroDaEtapa>
     </View>
   );
 }

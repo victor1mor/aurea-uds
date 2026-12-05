@@ -33,6 +33,12 @@ function Segurar() {
   return h(Button, {variant: "danger-soft", leadingIcon: feito ? "check" : "trash", holdConfirmed: feito,
     onHoldConfirm: () => { setFeito(true); setTimeout(() => setFeito(false), 2600); }}, feito ? "Deleted" : "Hold to delete");
 }
+// O texto do ocupado (o lote 149): "Saving…" no lugar do texto, ou o círculo só com a rodinha.
+function Ocupado({texto, children, ...resto}) {
+  const [busy, setBusy] = useState(false);
+  return h(Button, {...resto, loading: busy, loadingText: texto,
+    onPress: () => { if (busy) return; setBusy(true); setTimeout(() => setBusy(false), 1800); }}, children);
+}
 const loose = {...row, gap: "var(--space-5)"};
 
 export default {
@@ -177,6 +183,19 @@ export default {
       description: "Busy and blocked, with the label kept: aria-busy is set and the spinner replaces nothing.",
       code: '<Button variant="primary" loading>Publishing…</Button>',
       render: () => h(Button, {variant: "primary", loading: true}, "Publishing…"),
+    },
+    {
+      title: "Loading text, or a circle",
+      description: "loadingText is the label while busy: a string takes the place of the children (only the letters that "
+        + "change rise in, and the width follows on a spring); false folds the button into a circle with only the spinner, "
+        + "and the screen reader still hears its name. Press them.",
+      code: [
+        '<Button loading={saving} loadingText="Saving…">Save</Button>',
+        '<Button loading={sending} loadingText={false} trailingIcon="arrow-right">Send the order</Button>',
+      ].join("\n"),
+      render: () => h("div", {style: row},
+        h(Ocupado, {texto: "Saving…"}, "Save"),
+        h(Ocupado, {texto: false, trailingIcon: "arrow-right"}, "Send the order")),
     },
     {
       title: "Disabled",

@@ -82,7 +82,8 @@ item 8 da bancada e aceitou. Cada efeito novo que use uma delas continua indo à
 ## O que o lote 124 entrega com ela
 
 - Na web e no nativo: o botão que se transforma (o `TextoQueTroca`, a largura com mola, os ícones que entram e saem, o
-  visto que se desenha, o aperto na mola firme); segurar para confirmar (`onHoldConfirm`, `holdDuration`,
+  visto que se desenha, o aperto na mola firme — ⚠ no nativo, a seta que sai e o visto que se desenha NÃO estavam no
+  código do lote 124, só aqui; entraram no lote 149, 04/12/2026); segurar para confirmar (`onHoldConfirm`, `holdDuration`,
   `holdConfirmed`); os números que rolam no `KPI` (o `NumeroQueRola`); o slider elástico (`Slider elastic`); o sol e a
   lua que trocam girando; o escolhido que desliza com a mola firme.
 - Só na web: o tema que atravessa a tela (`ThemeToggle transition`, `"reveal"` por padrão, `"eclipse"`, `"none"`), porque o

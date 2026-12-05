@@ -1,7 +1,7 @@
 // O Stepper do nativo no site (bloco 1, o 5-A — 23/10/2026). O tipo não tem lista fechada de valores nas props; os
 // exemplos mostram os quatro estados do passo (`state`), o passo que se toca e os glifos.
 import {createElement as h, useState} from "react";
-import {Button, Cluster, Stack, Stepper} from "../../../../packages/native/dist/index.js";
+import {Button, Cluster, Stack, Stepper, Text} from "../../../../packages/native/dist/index.js";
 
 const largo = {width: "min(32rem, 100%)"};
 const PASSOS = ["Account", "Profile", "Review"];
@@ -18,6 +18,18 @@ function Andando() {
       h(Button, {tone: "brand", disabled: atual === PASSOS.length - 1, onPress: () => setAtual(n => n + 1)}, "Next")));
 }
 
+// O conteúdo da etapa (o lote 149): o quadro entra de lado e muda de altura com a mola.
+function ComQuadro() {
+  const [atual, setAtual] = useState(0);
+  const conteudo = [h(Text, {key: 0}, "Name and e-mail."), h(Text, {key: 1}, "Street, number, city and state. The postcode fills in the rest."),
+    h(Text, {key: 2}, "All set.")];
+  return h(Stack, null,
+    h(Stepper, {label: "Sign-up steps", items: PASSOS.map((label, n) => ({label, state: n < atual ? "done" : n === atual ? "active" : "default"}))}, conteudo[atual]),
+    h(Cluster, null,
+      h(Button, {appearance: "outline", disabled: atual === 0, onPress: () => setAtual(n => n - 1)}, "Back"),
+      h(Button, {tone: "brand", disabled: atual === PASSOS.length - 1, onPress: () => setAtual(n => n + 1)}, "Next")));
+}
+
 export default {
   install: 'import {Stepper} from "@aurea-uds/native";',
   api: {
@@ -29,6 +41,7 @@ export default {
     variant: "default, path or bar — the same three as the web. path: a path you choose on, large dots on the card with the small shadow, the chosen one inverted, four per row on a narrow screen. bar: progress in parts, each step a part of the bar, green when done. In both the labels stay for the screen reader.",
     startContent: "path: the start end that does not tap, in the brand yellow. bar: the name before the bar.",
     endContent: "path: the end that does not tap. bar: the count after the bar, announced when it changes.",
+    children: "The content of the current step (a form in several steps), the same as the web: under the steps, it comes in from the side you move to and the frame springs to the new height. Only with the default variant.",
   },
   examples: [
     {
@@ -102,6 +115,14 @@ export default {
           {label: "Upload", state: "done"}, {label: "Check", state: "error"}, {label: "Publish", optional: "Optional"}]}),
         h(Stepper, {doneIcon: false, errorIcon: false, items: [
           {label: "Upload", state: "done"}, {label: "Check", state: "error"}, {label: "Publish"}]})),
+    },
+    {
+      title: "The content of each step",
+      description: "children is the content of the current step, under the steps: it comes in from the side you move to, and the frame springs to the new height. Tap Next and Back.",
+      code: `<Stepper label="Sign-up steps" items={items}>
+  {step === 0 ? <AccountForm /> : step === 1 ? <AddressForm /> : <Review />}
+</Stepper>`,
+      render: () => h("div", {style: largo}, h(ComQuadro)),
     },
     {
       title: "Orientation",

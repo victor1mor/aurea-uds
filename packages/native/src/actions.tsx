@@ -23,10 +23,10 @@ import {AccessibilityInfo, Animated, Platform, Pressable, Share, View, type Gest
 import {aroDoEstilo, brilhoDoBotao, canto, comOpacidade, criarFolha, fioDoAcabamento, misturaOpaca, preenchimento, REACAO_AO_TOQUE, estadoAcessivel, dentroDaBorda} from "./estilos.js";
 import {AnelQueGira} from "./giro.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
-import {TextoQueTroca, useLarguraQueAcompanha, useSegurar} from "./vida.js";
+import {TextoQueTroca, useCorQueMuda, useIconeQueTroca, useLarguraQueAcompanha, useSegurar} from "./vida.js";
 import {GlifoParado, Icon, type AureaIconRegistry, type AureaIcon, type IconWeight} from "./icon.js";
 import {Text} from "./text.js";
-import {AvisosContext, useAltoContraste, useAureaStrings, useAureaTheme, useAureaTokens, useSobreAMarca, type SobreAMarcaValor} from "./theme.js";
+import {AvisosContext, useAltoContraste, useDirecaoRtl, useAureaStrings, useAureaTheme, useAureaTokens, useSobreAMarca, type SobreAMarcaValor} from "./theme.js";
 import type {AureaStrings} from "./strings.js";
 import type {AureaToastManager} from "./toast.js";
 import type {AureaTokens} from "./tokens.js";
@@ -226,6 +226,13 @@ export interface ButtonProps extends Omit<PressableProps, "children" | "style"> 
    * ícone, o texto fica), e trava o toque como a web.
    */
   loading?: boolean;
+  /**
+   * O TEXTO DO OCUPADO (o lote 149), o mesmo da web. Sem ele, o texto fica, como sempre. Com um texto, ele toma o lugar do
+   * `children` enquanto o botão está ocupado ("Salvando…"): só as letras que mudam sobem, e a largura acompanha com a mola.
+   * `false`: o texto sai e o botão VIRA UM CÍRCULO, só com a rodinha (a largura vai à altura, com a mola); o leitor de tela
+   * continua ouvindo o nome do botão.
+   */
+  loadingText?: string | false;
   /** Estado de alternância, anunciado ao leitor de tela como `checked`. */
   pressed?: boolean;
   /** SEGURAR PARA CONFIRMAR (o lote 124), o mesmo da web: o botão só age depois de segurado. Ele enche enquanto o dedo
@@ -344,7 +351,7 @@ function acabamentoDoBotao(t: AureaTokens, glow: boolean | undefined, ring: bool
 function CorpoDoBotao({
   children, appearance: aparenciaPedida, tone: tomPedido, size = "md",
   leadingIcon, trailingIcon, leading, trailing, icons, fullWidth = false, pressed,
-  disabled: desativadoPedido, loading = false, accessibilityLabel, semRecuo = false, share, glow, ring, onPress,
+  disabled: desativadoPedido, loading = false, loadingText, accessibilityLabel, semRecuo = false, share, glow, ring, onPress,
   onHoldConfirm, holdDuration = 1200, holdConfirmed, ...rest
 }: ButtonProps & {semRecuo?: boolean}) {
   // Ocupado trava o toque como desativado, igual à web (`off = disabled || loading`), e o leitor ouve os dois.
@@ -385,12 +392,45 @@ function CorpoDoBotao({
   }), [medida.altura, medida.recheio, medida.vao, appearance, cor.solido, cor.contorno, corDaBorda, semRecuo, marca, tone, t]);
 
   const corDoTexto = appearance === "solid" ? cor.texto : corDaLetra(t, tone, appearance, marca, cor.sobre);
+  // Ocupado com `loadingText`: o texto troca pelo dele; com `false`, sai, e o botão vira círculo (só sem largura inteira).
+  const vaiTrocar = loading && loadingText !== undefined;
+  const conteudo: React.ReactNode = vaiTrocar ? (loadingText === false ? null : loadingText) : children;
+  const circulo = vaiTrocar && loadingText === false && !fullWidth && !semRecuo;
+  const formaDoCirculo = circulo ? {width: medida.altura, paddingHorizontal: 0} : null;
+  const nomeDoCirculo = circulo && accessibilityLabel == null && typeof children === "string" ? children : accessibilityLabel;
   const alto = useAltoContraste();
   const {acabamento, marcaDoAcabamento} = acabamentoDoBotao(t, glow, ring, appearance, tone, disabled, corDoTexto, alto && !semRecuo);
 
   // O BOTÃO QUE SE TRANSFORMA (o lote 124, ADR-0096): o texto troca pelo `TextoQueTroca` (só as letras que mudam sobem)
   // e a largura acompanha com a mola suave (`useLarguraQueAcompanha`). O conteúdo é uma função da cor, porque o cheio do
   // "segurar" desenha o mesmo conteúdo em outra cor.
+  // OS ÍCONES QUE TROCAM (o lote 149 — a ADR-0096 já dizia que o nativo tinha, e o código não tinha): o ícone de cada encaixe
+  // que muda sai no lugar dele (a seta para a frente; o resto encolhendo) e o novo entra; o visto se desenha. O `Icon` de
+  // dentro não faz a troca dele (`GlifoParado`), como na chave de tema: quem anima aqui é o botão. Ocupado, o ícone da frente
+  // sai (a rodinha toma o lugar dele).
+  const trocaDaFrente = useIconeQueTroca(loading ? undefined : leadingIcon);
+  const trocaDeTras = useIconeQueTroca(circulo ? undefined : trailingIcon);
+  const ladoDoIcone = LADO_DO_ICONE[ICONE[size]](t);
+  const desenhoDoIcone = (nome: AureaIcon, cor: string) =>
+    <GlifoParado.Provider value><Icon name={nome} size={ICONE[size]} color={cor} icons={icons} /></GlifoParado.Provider>;
+  const encaixe = (troca: ReturnType<typeof useIconeQueTroca> | null, nome: AureaIcon, cor: string) => !troca
+    ? desenhoDoIcone(nome, cor)
+    : <Animated.View onLayout={troca.aoMedir} style={troca.estiloDeQuemEntra}>
+        {troca.recorte
+          ? <View style={{width: ladoDoIcone, height: ladoDoIcone}}>
+              <Animated.View style={{position: "absolute", left: 0, top: 0, bottom: 0, overflow: "hidden",
+                width: troca.recorte.interpolate({inputRange: [0, 1], outputRange: [0, ladoDoIcone]})}}>
+                <View style={{width: ladoDoIcone}}>{desenhoDoIcone(nome, cor)}</View>
+              </Animated.View>
+            </View>
+          : desenhoDoIcone(nome, cor)}
+      </Animated.View>;
+  const fantasmas = [trocaDaFrente, trocaDeTras].map((troca, i) => troca.fantasma && troca.estiloDoFantasma
+    ? <Animated.View key={`f${i}-${troca.fantasma.n}`} pointerEvents="none" accessibilityElementsHidden
+        importantForAccessibility="no-hide-descendants" style={troca.estiloDoFantasma}>
+        {desenhoDoIcone(troca.fantasma.nome as AureaIcon, corDoTexto)}
+      </Animated.View>
+    : null);
   const textoDoBotao = (cor: string, letra: React.ReactNode) =>
     <Text size={FONTE[size]} weight={500} leading="normal" style={{color: cor}}>{letra}</Text>;
   const linha = (cor: string, vivo: boolean) => <>
@@ -401,24 +441,27 @@ function CorpoDoBotao({
           acessibilidade={{accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants"}} />
       : <>
         {leading ?? null}
-        {leadingIcon ? <Icon name={leadingIcon} size={ICONE[size]} color={cor} icons={icons} /> : null}
+        {leadingIcon ? encaixe(vivo ? trocaDaFrente : null, leadingIcon, cor) : null}
       </>}
-    {typeof children === "string"
+    {typeof conteudo === "string"
       // E1 (25/09/2026): entrelinha NORMAL (1,5), como o rótulo do botão da referência. A Inter pede 1,21, a Sora 1,26 e
       // a IBM Plex Mono 1,3 (medido na `hhea`, 22/10/2026) — todas cabem nesta linha; no Android o RN corta o que passa
       // da linha, e a perna do g, do p e do ç sumia.
-      ? (vivo ? <TextoQueTroca render={(x) => textoDoBotao(cor, x)}>{children}</TextoQueTroca> : textoDoBotao(cor, children))
-      : children}
-    {trailingIcon ? <Icon name={trailingIcon} size={ICONE[size]} color={cor} icons={icons} /> : null}
-    {trailing ?? null}
+      ? (vivo ? <TextoQueTroca render={(x) => textoDoBotao(cor, x)}>{conteudo}</TextoQueTroca> : textoDoBotao(cor, conteudo))
+      : conteudo}
+    {trailingIcon && !circulo ? encaixe(vivo ? trocaDeTras : null, trailingIcon, cor) : null}
+    {circulo ? null : trailing ?? null}
   </>;
-  const chaveDaForma = `${typeof children === "string" ? children : ""}|${loading ? 1 : 0}|${String(leadingIcon ?? "")}|${String(trailingIcon ?? "")}`;
+  const chaveDaForma = `${typeof conteudo === "string" ? conteudo : ""}|${loading ? 1 : 0}|${circulo ? 1 : 0}|${String(leadingIcon ?? "")}|${String(trailingIcon ?? "")}`;
   const largura = useLarguraQueAcompanha(chaveDaForma, !fullWidth && !semRecuo, linha(corDoTexto, false));
   const [larguraDaCaixa, setLarguraDaCaixa] = React.useState(0);
   // SEGURAR PARA CONFIRMAR: o cheio é uma cópia do conteúdo, na cor cheia do tom (o vermelho, no perigo; o principal,
   // fora dele), com a largura do tempo que passou.
   const segurar = useSegurar({ativo: !!onHoldConfirm && !disabled, duracao: holdDuration, aoConfirmar: onHoldConfirm, confirmado: holdConfirmed});
+  // A caixa é a `View` de sempre; só o botão de segurar, que balança, usa a caixa animada. O fundo muda de tom com a mola (o
+  // lote 149) pela cor, quadro a quadro, sem trocar a caixa.
   const CaixaDoBotao = (segurar ? Animated.View : View) as typeof View;
+  const fundoQueMuda = useCorQueMuda(String(caixa.backgroundColor));
   const corDoCheio = tone === "danger" ? {fundo: t.color.destructive, texto: t.color.destructiveForeground} : {fundo: t.color.primary, texto: t.color.primaryForeground};
 
   return (
@@ -429,7 +472,7 @@ function CorpoDoBotao({
       onPressOut={segurar?.onPressOut}
       delayLongPress={segurar ? holdDuration * 4 : undefined}
       accessibilityRole="button"
-      accessibilityLabel={accessibilityLabel}
+      accessibilityLabel={nomeDoCirculo}
       {...estadoAcessivel({disabled: !!disabled, pressed, ...(loading ? {busy: true} : null)})}
       style={({pressed: tocando}) => [
         s.alvo, fullWidth && s.alvoLargura,
@@ -439,9 +482,10 @@ function CorpoDoBotao({
       {/* A caixa é a `View` de sempre; só o botão de segurar, que balança, usa a caixa animada. */}
       <CaixaDoBotao
         onLayout={(e: LayoutChangeEvent) => { largura.aoMedir(e); setLarguraDaCaixa(e.nativeEvent.layout.width); }}
-        style={[s.caixa, caixa, acabamento, largura.estilo, segurar && {overflow: "hidden", transform: [{translateX: segurar.balanco}]}]}
+        style={[s.caixa, caixa, fundoQueMuda !== caixa.backgroundColor ? {backgroundColor: fundoQueMuda} : null, formaDoCirculo, acabamento, largura.estilo, segurar && {overflow: "hidden", transform: [{translateX: segurar.balanco}]}]}
         {...marcaDoAcabamento}>
         {linha(corDoTexto, true)}
+        {fantasmas}
         {segurar
           // A janela do cheio tem a largura do botão e CORRE da esquerda (−largura) até o lugar (0); o conteúdo dentro
           // dela anda ao contrário, e por isso fica parado na tela. Só `transform`: anda no motor do aparelho.
@@ -457,7 +501,7 @@ function CorpoDoBotao({
         {largura.copia
           ? <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
               style={{position: "absolute", left: 0, top: 0, width: 10000, opacity: 0, flexDirection: "row"}}>
-              <View onLayout={largura.aoMedirCopia} style={[s.caixa, caixa, {alignSelf: "flex-start"}]}>{largura.copia}</View>
+              <View onLayout={largura.aoMedirCopia} style={[s.caixa, caixa, formaDoCirculo, {alignSelf: "flex-start"}]}>{largura.copia}</View>
             </View>
           : null}
       </CaixaDoBotao>
@@ -473,7 +517,7 @@ function CorpoDoBotao({
 // perde o recuo. ⚠ Como todo `Button`, ele obedece o pai (E2): numa coluna que estica, o texto vai
 // para o meio; encostado na margem é `Stack align="start"`.
 
-export interface LinkButtonProps extends Omit<ButtonProps, "appearance" | "fullWidth" | "glow" | "ring" | "loading"> {}
+export interface LinkButtonProps extends Omit<ButtonProps, "appearance" | "fullWidth" | "glow" | "ring" | "loading" | "loadingText"> {}
 
 /** Botão-texto sem recuo nem caixa, alinhado com o texto em volta. O `LinkButton` da referência. */
 export function LinkButton(props: LinkButtonProps) {
@@ -485,7 +529,7 @@ export function LinkButton(props: LinkButtonProps) {
 // (R-11: toda prop de ícone aceita o `AureaIcon`). O `ThemeToggle` herda daqui.
 // Sem `loading` (0.80.0): ele entrou só no `Button`; o botão só de ícone não desenha a rodinha, e a prop não aparece onde
 // não desenha nada.
-export interface IconButtonBase extends Omit<ButtonProps, "children" | "leadingIcon" | "trailingIcon" | "leading" | "trailing" | "fullWidth" | "loading"> {
+export interface IconButtonBase extends Omit<ButtonProps, "children" | "leadingIcon" | "trailingIcon" | "leading" | "trailing" | "fullWidth" | "loading" | "loadingText"> {
   /** **Obrigatório**: um botão que só tem glifo não tem texto para o leitor de tela anunciar. */
   label: string;
 }
@@ -524,8 +568,8 @@ export function folgaDoToque(t: AureaTokens, size: AureaButtonSize = "md"): numb
  *  `IconButton` público não tem cor solta, e dentro do cartão da marca ela não vale (a tinta vence). */
 function BotaoDeIcone({
   name, label, appearance = "ghost", tone = "neutral", size = "md",
-  icons, pressed, disabled, corDoIcone, pesoDoIcone, giroDoIcone, share, glow, ring, onPress, ...comSobras
-}: IconButtonBase & {name: AureaIcon; corDoIcone?: string; pesoDoIcone?: IconWeight; giroDoIcone?: boolean}) {
+  icons, pressed, disabled, corDoIcone, pesoDoIcone, giroDoIcone, empurraoDoIcone = 0, share, glow, ring, onPress, ...comSobras
+}: IconButtonBase & {name: AureaIcon; corDoIcone?: string; pesoDoIcone?: IconWeight; giroDoIcone?: boolean; empurraoDoIcone?: number}) {
   // Quem chama de JavaScript, sem o tipo, ainda pode mandar `leading`/`trailing`: elas não descem ao `Pressable`.
   const {leading: _antes, trailing: _depois, ...rest} = comSobras as typeof comSobras & {leading?: unknown; trailing?: unknown};
   const t = useAureaTokens();
@@ -542,6 +586,7 @@ function BotaoDeIcone({
   // O SOL E A LUA TROCAM GIRANDO (o lote 124, só o `ThemeToggle`): o glifo novo entra de um quarto de volta, pequeno, com
   // a mola firme. O primeiro desenho não gira, e quem pediu menos movimento vê a troca de uma vez.
   const reduzir = useReduceMotion();
+  const rtl = useDirecaoRtl();
   const giro = React.useRef(new Animated.Value(1)).current;
   const nomeDeAntes = React.useRef(name);
   React.useEffect(() => {
@@ -580,6 +625,8 @@ function BotaoDeIcone({
       {...rest}>
       <View style={[s.caixa, caixa, acabamento]} {...marcaDoAcabamento}>
         <Animated.View style={giroDoIcone ? {opacity: giro, transform: [
+          // o ícone EMPURRA PARA O LADO ESCOLHIDO (o lote 149): chega andando `space1` no sentido do tema escolhido
+          {translateX: giro.interpolate({inputRange: [0, 1], outputRange: [-empurraoDoIcone * (rtl ? -1 : 1) * t.size.space1, 0]})},
           {rotate: giro.interpolate({inputRange: [0, 1], outputRange: ["-90deg", "0deg"]})},
           {scale: giro.interpolate({inputRange: [0, 1], outputRange: [0.5, 1]})}]} : null}>
           {/* A chave de tema gira o glifo dela: o `Icon` não faz a troca dele por cima (o lote 137). */}
@@ -608,7 +655,7 @@ export function ThemeToggle(props: ThemeToggleProps) {
   return (
     <BotaoDeIcone {...props} name={escuro ? "sun" : "moon"}
       label={escuro ? s.themeToLight : s.themeToDark}
-      corDoIcone={escuro ? t.color.primary : t.color.foreground} pesoDoIcone="fill" giroDoIcone
+      corDoIcone={escuro ? t.color.primary : t.color.foreground} pesoDoIcone="fill" giroDoIcone empurraoDoIcone={escuro ? 1 : -1}
       onPress={toggleTheme} />
   );
 }

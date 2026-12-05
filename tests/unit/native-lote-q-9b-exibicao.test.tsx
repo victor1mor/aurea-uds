@@ -336,11 +336,12 @@ describe("ScrollShadow · o fio no lugar do degradê", () => {
     expect(vistos).toEqual(["mediu", "cresceu", "rolou"]);
   });
 
-  it("com movimento, o fio entra esmaecendo em 200 ms, no motor nativo", async () => {
+  // O lote 149: o tempo do fio sai dos tokens — entra no tempo base (era 200 escrito à mão), no motor nativo.
+  it("com movimento, o fio entra esmaecendo no tempo base, no motor nativo", async () => {
     montar(<ScrollShadow testID="sombra"><ScrollView testID="lista" /></ScrollShadow>);
     await assentar();
     medir(200, 500);
-    expect(__configsDeAnimacao()).toEqual([expect.objectContaining({toValue: 1, duration: 200, useNativeDriver: true})]);
+    expect(__configsDeAnimacao()).toEqual([expect.objectContaining({toValue: 1, duration: t.size.durationBase, useNativeDriver: true})]);
   });
 });
 
