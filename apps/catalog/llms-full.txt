@@ -10487,7 +10487,7 @@ On the footer, how far the content grows, on the Container's scale. inline is th
 With reveal, on load the eyebrow, title, description and actions rise in reading order, and the media after them. They rise from behind a line, without fading. With reduced motion, the opening appears still.
 
 ```tsx
-<Section variant="hero" reveal title="Reports, ready by nine"
+<Section variant="hero" reveal titleAs="h2" title="Reports, ready by nine"
   description="Every team gets its numbers before the first meeting."
   actions={<Button variant="primary">Get started</Button>} />
 ```

@@ -136,6 +136,8 @@
       "dist/tokens.js",
       "dist/vida-dados.d.ts",
       "dist/vida-dados.js",
+      "dist/vida-graficos.d.ts",
+      "dist/vida-graficos.js",
       "dist/vida.d.ts",
       "dist/vida.js",
       "package.json",
@@ -236,6 +238,8 @@
       "dist/vida-conteudo-client.js",
       "dist/vida-dados-client.d.ts",
       "dist/vida-dados-client.js",
+      "dist/vida-graficos-client.d.ts",
+      "dist/vida-graficos-client.js",
       "package.json"
     ],
     "@aurea-uds/tokens": [

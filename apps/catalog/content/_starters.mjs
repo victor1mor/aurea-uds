@@ -1542,7 +1542,7 @@ export function Actions() {
         title: "An opening that rises",
         description: "With reveal, on load the eyebrow, title, description and actions rise in reading order, and the media after them. "
           + "They rise from behind a line, without fading. With reduced motion, the opening appears still.",
-        code: `<Section variant="hero" reveal title="Reports, ready by nine"
+        code: `<Section variant="hero" reveal titleAs="h2" title="Reports, ready by nine"
   description="Every team gets its numbers before the first meeting."
   actions={<Button variant="primary">Get started</Button>} />`,
         render: () => h(Abertura152),
@@ -3230,6 +3230,6 @@ function Memoria152() {
 function Abertura152() {
   const [k, setK] = useState(0);
   return h("div", {style: {display: "grid", width: "100%", gap: "var(--space-3)"}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setK((x) => x + 1)}, "Load it again"),
-    h(A.Section, {key: k, variant: "hero", reveal: true, spacing: "sm", title: "Reports, ready by nine",
+    h(A.Section, {key: k, variant: "hero", reveal: true, spacing: "sm", titleAs: "h2", title: "Reports, ready by nine",
       description: "Every team gets its numbers before the first meeting.", actions: h(A.Button, {variant: "primary"}, "Get started")}));
 }
