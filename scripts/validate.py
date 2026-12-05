@@ -3623,6 +3623,8 @@ _SEM_LINHA44 = {
     ".radio-group-cards>.radioinput:focus-visible+.control-mark": "o anel é do cartão (`.radio-group-cards > .radio:has(input:focus-visible)`)",
     ".checkbox.checkbox-pillinput:focus-visible+.control-mark": "o anel é da cápsula (`.checkbox-pill:has(input:focus-visible)`)",
     ".checkbox.checkbox-pillinput:focus-visible:checked+.control-mark": "o anel é da cápsula (`.checkbox-pill:has(input:focus-visible)`)",
+    # O lote 152 (a `HealthMatrix` que escolhe): o botão cobre a célula; o anel é da célula inteira, com o canto dela.
+    ".health-select:focus-visible": "o anel é da célula (`.health-cell:has(> .health-select:focus-visible)`)",
 }
 _LINHA44 = re.compile(r"^var\(--focus-width\)\s+solid\s+(var\(--focus-strong\)|CanvasText)$")
 _OFFSET44 = {"var(--focus-offset)", "0", "calc(-1 * var(--focus-width))"}
@@ -4106,7 +4108,7 @@ PROVA_DO_ESTADO49 = {
     ("ColorField", "readonly"): (r"readOnly=\{readOnly\}", _RO49 + "; as setas também param"),
     ("Input", "readonly"): (r"\.\.\.props\},ref\)\{\s*return <input ref=\{ref\}", _RO49),
     ("Textarea", "readonly"): (r"<textarea ref=\{ref\}[^>]*\{\.\.\.props\}", _RO49),
-    ("PasswordField", "readonly"): (r"<Input id=\{campoId\}[^>]*\{\.\.\.props\}", _RO49),
+    ("PasswordField", "readonly"): (r"<Input id=\{campoId\}[^>]*\{\.\.\.(?:props|resto)\}", _RO49),
     ("NumberField", "readonly"): (r"readOnly=\{readOnly\} required=\{required\}", _RO49),
     ("NumberField", "at-min"): (r"min=\{min\} max=\{max\}", "na borda o motor desliga o botão (`disabled`), e `.number-field-button:disabled` o recua"),
     ("NumberField", "at-max"): (r"min=\{min\} max=\{max\}", "na borda o motor desliga o botão (`disabled`), e `.number-field-button:disabled` o recua"),

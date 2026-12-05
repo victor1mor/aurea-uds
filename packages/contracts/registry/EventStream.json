@@ -10,7 +10,9 @@
   "sizes": [],
   "dependencies": {
     "engine": null,
-    "icons": []
+    "icons": [
+      "arrow-up"
+    ]
   },
   "name": "EventStream",
   "summary": "What happened, in order, live.",

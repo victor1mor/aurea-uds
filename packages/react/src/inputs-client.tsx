@@ -1882,7 +1882,7 @@ export function MultiCombobox({items,value,defaultValue,onValueChange,name,requi
         <BaseCombobox.Chips ref={etiquetas} className="combobox-chips">
           <BaseCombobox.Value>
             {(selected:ComboboxOption[])=><>
-              <FilaDeEtiquetas raiz={etiquetas} chave={selected.map((i)=>i.value).join(" ")}/>
+              <FilaDeEtiquetas raiz={etiquetas} chave={selected.map((i)=>i.value).join("\u0000")}/>
               {selected.map((item:ComboboxOption)=><BaseCombobox.Chip key={item.value} data-fila={item.value} className="combobox-chip">
                 {item.label}
                 <BaseCombobox.ChipRemove className="combobox-chip-remove" aria-label={`${s.comboboxRemove} ${item.label}`}><Icon name="x" size="sm"/></BaseCombobox.ChipRemove>
