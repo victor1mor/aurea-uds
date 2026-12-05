@@ -407,6 +407,14 @@ export interface SegmentedControlProps extends ViewProps {
         disabled?: boolean;
         /** O desenho antes do nome (o lote 139 — o mesmo nome da web): 16, a 8 do nome; o escolhido troca para a forma cheia. */
         icon?: AureaIcon;
+        /** O SELO depois do nome (o lote 148 — a chave de plano: "Economize 20%"), o mesmo nome da web. Escolhido, o selo ganha o
+         *  tom de sucesso e o texto troca para o `selectedBadge`, só nas letras que mudam. */
+        badge?: string;
+        /** O texto do selo com o segmento escolhido ("Você economiza R$ 48"). Sem ele, o mesmo `badge`. */
+        selectedBadge?: string;
+        /** O PREÇO QUE ROLA (o lote 148, o mesmo nome da web): os algarismos do selo giram até o valor novo quando o texto dele
+         *  muda — o rolo do número do `KPI`, em vez de as letras trocarem. Com menos movimento, de uma vez. */
+        rollingBadge?: boolean;
     }>;
     value?: string;
     onChange?: (v: string) => void;

@@ -88,7 +88,7 @@
       "name": "checked / defaultChecked",
       "type": "boolean",
       "default": "—",
-      "description": "Controlled or uncontrolled. For the third state, the one between, use indeterminate."
+      "description": "Controlled or uncontrolled. For the third state, the one between, use indeterminate. On native, when it becomes checked, the fill grows in from 60% of its size with a spring while the check draws itself."
     },
     {
       "name": "indeterminate",

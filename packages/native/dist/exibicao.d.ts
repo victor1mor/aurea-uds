@@ -99,8 +99,8 @@ export interface ScrollShadowProps {
  *
  * Ele mede como o dela, pelos três avisos do rolador (`onLayout`, `onContentSizeChange` e
  * `onScroll`), e entrega ao rolador os avisos que o app já tinha posto, depois dos dele. O
- * `inverted` (a conversa, de baixo para cima) troca as pontas. O fio entra e sai esmaecendo em
- * 200 ms; com "menos movimento", aparece e some de uma vez.
+ * `inverted` (a conversa, de baixo para cima) troca as pontas. O fio entra esmaecendo no tempo base e
+ * sai no rápido (o lote 149; era 200 escrito à mão); com "menos movimento", aparece e some de uma vez.
  *
  * ⚠ Um `onScroll` que não é função — o `Animated.event` com o motor nativo — não é repassado: o
  * aviso dele vive no motor, e não há como chamá-lo daqui.
@@ -124,8 +124,8 @@ export interface SkeletonGroupProps {
  * Um comando para vários esqueletos — o skeleton-group da referência. O `isLoading` e a `animation`
  * descem para todo `Skeleton` de dentro (a qualquer profundidade), e cada um pode trocar o seu.
  *
- * O PULSO é um só, do grupo: as caixas sobem e descem juntas, em vez de cada uma no tempo em que
- * montou. `SkeletonGroup.Item` é o próprio `Skeleton` — o nome existe porque a referência o tem.
+ * O PULSO é um só, do grupo, em ONDA (o lote 150): um relógio para todas, e cada caixa um pouco depois da de cima — em
+ * vez de cada uma no tempo em que montou. `SkeletonGroup.Item` é o próprio `Skeleton` — o nome existe porque a referência o tem.
  */
 declare function SkeletonGroupRaiz({ children, isLoading, isSkeletonOnly, animation, style, testID, }: SkeletonGroupProps): React.JSX.Element | null;
 export declare const SkeletonGroup: typeof SkeletonGroupRaiz & {

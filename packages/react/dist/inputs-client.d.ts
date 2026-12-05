@@ -126,7 +126,7 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "d
      *  tira a bolinha — só no `card`, em que o cartão inteiro já mostra a escolha. */
     indicatorPlacement?: "start" | "end" | "none";
 }
-export declare function RadioGroup({ label, labelHidden, description, error, value, defaultValue, onValueChange, name, disabled, invalid, orientation, required, variant, indicatorPlacement, children, className, ...props }: RadioGroupProps): React.JSX.Element;
+export declare function RadioGroup({ label, labelHidden, description, error, value, defaultValue, onValueChange, name, disabled, invalid, orientation, required, variant, indicatorPlacement, children, className, ref, ...props }: RadioGroupProps): React.JSX.Element;
 export declare namespace RadioGroup {
     export { ItemDoGrupoDeRadio as Item };
 }
@@ -367,6 +367,15 @@ export declare function SegmentedControl({ items, value, onChange, label, fullWi
         label: ReactNode;
         href?: string;
         icon?: IconName;
+        /** O SELO depois do nome (o lote 148 — a chave de plano do kit: "Economize 20%"). Quando o segmento é o escolhido, o selo
+         *  ganha o tom de sucesso e o texto troca para o `selectedBadge` (se houver), só nas letras que mudam. O mesmo nome do
+         *  nativo. */
+        badge?: string;
+        /** O texto do selo quando o segmento está escolhido ("Você economiza R$ 48"). Sem ele, o mesmo `badge`. */
+        selectedBadge?: string;
+        /** O PREÇO QUE ROLA (o lote 148, a chave de plano): os algarismos do selo GIRAM até o valor novo quando o texto dele muda
+         *  ("R$ 708" → "R$ 564"), o mesmo rolo do número do `KPI` — em vez de as letras trocarem. Com menos movimento, de uma vez. */
+        rollingBadge?: boolean;
         /** O segmento indisponível (o AUD-1, parte 4 — 22/11/2026): apagado e sem escolha; as setas o pulam, como em todo grupo de
          *  rádio. Com `href`, vira `<button aria-disabled>`, como a linha indisponível do `NavList`. O mesmo nome do nativo. */
         disabled?: boolean;

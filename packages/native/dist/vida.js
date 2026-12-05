@@ -14,7 +14,7 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 import * as React from "react";
 import { Animated, Easing, Vibration, View } from "react-native";
 import { estadoAcessivel } from "./estilos.js";
-import { driverNativo, useReduceMotion } from "./movimento.js";
+import { driverNativo, jaNaTela, useReduceMotion } from "./movimento.js";
 import { useAureaTokens } from "./theme.js";
 /** Move um número de `de` até `para` com a mola, quadro a quadro. Devolve a função que para. */
 export function animarMola(de, para, mola, aoMudar, { v = 0, eps = 0.01, aoFim } = {}) {
@@ -47,7 +47,7 @@ export function animarMola(de, para, mola, aoMudar, { v = 0, eps = 0.01, aoFim }
  * vira um pedaço por um instante; as que mudaram (na mesma posição) sobem 0,4 da letra e aparecem, uma depois da outra,
  * no tempo e na curva de quem abre (`durationSlow`, `easeEmphasized`). No fim, o texto volta a ser um só.
  */
-export function TextoQueTroca({ children, render }) {
+export function TextoQueTroca({ children, render, sentido = 1 }) {
     const t = useAureaTokens();
     const reduzir = useReduceMotion();
     const anterior = React.useRef(children);
@@ -82,7 +82,7 @@ export function TextoQueTroca({ children, render }) {
     }, [troca, valores, t.size.durationSlow, t.easing.easeEmphasized]);
     if (!troca)
         return render(children);
-    return (_jsx(View, { style: { flexDirection: "row" }, children: [...troca.para].map((ch, i) => (_jsx(Animated.View, { style: { opacity: valores[i], transform: [{ translateY: valores[i].interpolate({ inputRange: [0, 1], outputRange: [6, 0] }) }] }, children: render(ch, true) }, i))) }));
+    return (_jsx(View, { style: { flexDirection: "row" }, children: [...troca.para].map((ch, i) => (_jsx(Animated.View, { style: { opacity: valores[i], transform: [{ translateY: valores[i].interpolate({ inputRange: [0, 1], outputRange: [6 * sentido, 0] }) }] }, children: render(ch, true) }, i))) }));
 }
 /**
  * A LARGURA ACOMPANHA, COM MOLA. Quando `chave` muda, a caixa guarda a largura de antes, mede a nova numa cópia invisível
@@ -664,4 +664,278 @@ export function useValorQueChega(valor, ordem) {
         opacity: v.interpolate({ inputRange: [0, 0.35], outputRange: [0, 1], extrapolate: "clamp" }),
         transform: [{ translateY: v.interpolate({ inputRange: [0, 1], outputRange: [sentido * t.size.space2, 0] }) }],
     }), [v, sentido, t.size.space2]);
+}
+/**
+ * O ÍCONE QUE TROCA NO BOTÃO (o par do `useIconesQueTrocam` da web — a ADR-0096 já prometia): quando o ícone de um encaixe
+ * (o da frente ou o de trás) muda, o que SAI fica um instante no lugar onde estava e some no tempo rápido — a seta sai PARA
+ * A FRENTE (anda `space3 + space05` e apaga), o resto encolhe a 0,4 e apaga —, e o que ENTRA cresce de 0,5 e aparece, no
+ * tempo de quem abre. O visto (`check`) não cresce: ele SE DESENHA da esquerda para a direita (o recorte que abre), depois
+ * que o velho saiu. Na primeira vez, e com menos movimento, nada se move.
+ *
+ * Devolve: `aoMedir` (vai no encaixe), o estilo de quem entra, a largura do recorte do visto (ou `null`) e o fantasma de
+ * quem sai, que o botão desenha por cima, na posição medida.
+ */
+export function useIconeQueTroca(nome) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const caixa = React.useRef(null);
+    const antes = React.useRef(nome);
+    const entra = React.useRef(new Animated.Value(1)).current;
+    const sai = React.useRef(new Animated.Value(1)).current;
+    const [fantasma, setFantasma] = React.useState(null);
+    const [desenha, setDesenha] = React.useState(false);
+    const ehSeta = (n) => typeof n === "string" && /^(arrow|caret)-right\b/.test(n);
+    const ehVisto = (n) => typeof n === "string" && /^check\b/.test(n);
+    React.useLayoutEffect(() => {
+        const de = antes.current;
+        antes.current = nome;
+        if (de === nome || reduzir !== false)
+            return;
+        const anims = [];
+        if (de != null && caixa.current) {
+            setFantasma((f) => ({ nome: de, caixa: caixa.current, seta: ehSeta(de), n: (f?.n ?? 0) + 1 }));
+            sai.setValue(1);
+            anims.push(Animated.timing(sai, { toValue: 0, duration: t.size.durationFast, easing: Easing.bezier(...t.easing.easeStandard),
+                useNativeDriver: driverNativo() }));
+        }
+        const visto = nome != null && ehVisto(nome);
+        setDesenha(visto);
+        if (nome != null) {
+            entra.setValue(0);
+            anims.push(visto
+                // o recorte anda pela LARGURA, que o motor do aparelho não move: vai pelo JS
+                // espera o tempo de quem sai (como a web), mesmo quando quem sai está no outro encaixe (a seta de trás)
+                ? Animated.timing(entra, { toValue: 1, duration: t.size.durationSlow * 1.4, delay: t.size.durationFast,
+                    easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: driverNativo(false) })
+                : Animated.timing(entra, { toValue: 1, duration: t.size.durationBase, easing: Easing.bezier(...t.easing.easeEmphasized),
+                    useNativeDriver: driverNativo() }));
+        }
+        if (!anims.length)
+            return;
+        const a = Animated.parallel(anims);
+        a.start(() => { setFantasma(null); setDesenha(false); });
+        return () => { a.stop(); entra.setValue(1); sai.setValue(0); };
+    }, [nome]);
+    const aoMedir = (e) => { caixa.current = e.nativeEvent.layout; };
+    const passo = t.size.space3 + t.size.space05;
+    const estiloDeQuemEntra = desenha ? null : {
+        opacity: entra, transform: [{ scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }]
+    };
+    const estiloDoFantasma = fantasma ? {
+        position: "absolute", left: fantasma.caixa.x, top: fantasma.caixa.y, width: fantasma.caixa.width, height: fantasma.caixa.height,
+        opacity: sai,
+        transform: fantasma.seta
+            ? [{ translateX: sai.interpolate({ inputRange: [0, 1], outputRange: [passo, 0] }) }]
+            : [{ scale: sai.interpolate({ inputRange: [0, 1], outputRange: [0.4, 1] }) }],
+    } : null;
+    return { aoMedir, estiloDeQuemEntra, recorte: desenha ? entra : null, fantasma, estiloDoFantasma };
+}
+/** Uma cor dos tokens (`#rrggbb`, `#rrggbbaa` ou `transparent`) em [r, g, b, a]; o resto, `null`. */
+function canais(c) {
+    if (c === "transparent")
+        return [0, 0, 0, 0];
+    const m = /^#([0-9a-f]{6})([0-9a-f]{2})?$/i.exec(c);
+    if (!m)
+        return null;
+    const n = (k) => parseInt(m[1].slice(k, k + 2), 16);
+    return [n(0), n(2), n(4), m[2] ? parseInt(m[2], 16) / 255 : 1];
+}
+/**
+ * A COR QUE MUDA COM A MOLA (o lote 149: o tom do botão muda na mesma mola que a largura). Quando `cor` muda, devolve, a cada
+ * quadro, a mistura da de antes com a nova, levada pela mola suave (pelo relógio da tela, como a largura: o motor do aparelho
+ * não move cor de fundo); em repouso, a própria cor — a caixa continua a mesma, sem peça animada. Na primeira vez, com menos
+ * movimento e com uma cor que não seja dos tokens, a troca é de uma vez.
+ */
+export function useCorQueMuda(cor) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const antes = React.useRef(cor);
+    const [agora, setAgora] = React.useState(null);
+    React.useLayoutEffect(() => {
+        const de = antes.current;
+        antes.current = cor;
+        const a = canais(de), b = canais(cor);
+        if (de === cor || reduzir !== false || !a || !b) {
+            setAgora(null);
+            return;
+        }
+        const mistura = (x) => {
+            const k = Math.max(0, Math.min(1, x)), c = a.map((v, i) => v + (b[i] - v) * k);
+            return `rgba(${Math.round(c[0])}, ${Math.round(c[1])}, ${Math.round(c[2])}, ${Math.round(c[3] * 1000) / 1000})`;
+        };
+        setAgora(mistura(0));
+        return animarMola(0, 1, t.spring.springSmooth, (x) => setAgora(mistura(x)), { eps: 0.002, aoFim: () => setAgora(null) });
+    }, [cor]);
+    return agora ?? cor;
+}
+// ═══ OS AVISOS E AS JANELAS, COM VIDA (o lote 150, o 1.0-G, a onda 3) ════════════════════════════════════════════════
+/**
+ * A CAIXA QUE ABRE (o `Alert` que chega): o aviso que nasce DEPOIS da primeira tela (`jaNaTela`) abre a altura com a mola
+ * suave, aparecendo — o par do `abrirAltura` da web. Para medir a altura que ele vai ter sem empurrar a tela, o primeiro
+ * desenho é invisível e fora do fluxo; depois a caixa entra no fluxo com altura 0 e cresce. O que já estava na primeira
+ * tela fica parado. Com menos movimento, ele aparece inteiro; enquanto o sistema não respondeu, espera invisível.
+ * `fracao` (0 a 1, ou `null` em repouso): quem tem recheio o encolhe junto, como no `useCaixaQueFecha`.
+ */
+export function useCaixaQueAbre() {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const nasce = React.useRef(null);
+    if (nasce.current === null)
+        nasce.current = jaNaTela();
+    const [fase, setFase] = React.useState(nasce.current ? "medindo" : null);
+    const [p, setP] = React.useState(0);
+    const altura = React.useRef(null);
+    const parar = React.useRef(null);
+    React.useEffect(() => () => parar.current?.(), []);
+    const comecar = () => {
+        if (fase !== "medindo" || reduzir === null || altura.current == null || parar.current)
+            return;
+        if (reduzir) {
+            setFase(null);
+            return;
+        }
+        setFase("abrindo");
+        setP(0);
+        parar.current = animarMola(0, 1, t.spring.springSmooth, (x) => setP(Math.max(0, x)), { eps: 0.002, aoFim: () => {
+                parar.current = null;
+                setFase(null);
+            } });
+    };
+    React.useEffect(comecar, [reduzir]);
+    const aoMedir = (e) => {
+        if (fase !== "medindo")
+            return;
+        altura.current = e.nativeEvent.layout.height;
+        comecar();
+    };
+    const estilo = fase === "medindo"
+        ? { position: "absolute", left: 0, right: 0, opacity: 0, pointerEvents: "none" }
+        : fase === "abrindo" && altura.current != null
+            ? { height: altura.current * p, opacity: Math.min(1, p), overflow: "hidden" }
+            : null;
+    return { estilo, fracao: fase === "abrindo" ? p : null, aoMedir };
+}
+/**
+ * A ALTURA EM QUE A FOLHA PARA (o `BottomSheet` com `snapPoints`). `posicao` é o deslocamento da folha para baixo agora;
+ * `velocidade`, a do dedo ao soltar (pontos por milissegundo); `paradas`, os deslocamentos de cada altura; `fechada`, o
+ * deslocamento em que ela sai da tela. A mão PROJETA a folha (a velocidade vezes `projecao`, em ms) e ela vai à parada mais
+ * perto desse ponto — ou fecha, se o mais perto for o de fora. Devolve o deslocamento escolhido.
+ */
+export function escolherParada(posicao, velocidade, paradas, fechada, projecao) {
+    const alvo = posicao + velocidade * projecao;
+    let melhor = fechada, dist = Math.abs(alvo - fechada);
+    for (const p of paradas) {
+        const d = Math.abs(alvo - p);
+        if (d < dist) {
+            dist = d;
+            melhor = p;
+        }
+    }
+    return melhor;
+}
+/** Uma altura de parada em pontos: até 1 é a fração da tela; acima de 1, pontos. */
+export const alturaDaParada = (v, tela) => (v <= 1 ? Math.max(0, v) * tela : v);
+// ═══ O LOTE 148 (os campos de escolha, a leva 147 a 152 — o resto dos efeitos do kit) ═══════════════════════════════════
+/**
+ * A MARCA QUE SAI (o ponto do rádio que deixou de ser o escolhido): quando `ligado` passa a falso, `saindo` fica verdadeiro e
+ * o valor vai de 1 a 0 no tempo curto (sai mais rápido do que entra); no fim, `saindo` volta a falso. Pelo motor do
+ * aparelho. Com menos movimento, e enquanto o sistema não respondeu, nada sai: some de uma vez.
+ */
+export function useMarcaQueSai(ligado) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const v = React.useRef(new Animated.Value(0)).current;
+    const antes = React.useRef(ligado);
+    const [saindo, setSaindo] = React.useState(false);
+    React.useLayoutEffect(() => {
+        const era = antes.current;
+        antes.current = ligado;
+        if (ligado) {
+            setSaindo(false);
+            return;
+        }
+        if (!era || reduzir !== false)
+            return;
+        setSaindo(true);
+        v.setValue(1);
+        const a = Animated.timing(v, { toValue: 0, duration: t.size.durationFast, easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo() });
+        a.start(({ finished }) => { if (finished)
+            setSaindo(false); });
+        return () => a.stop();
+    }, [ligado]);
+    return { saindo, v };
+}
+/**
+ * O QUE MUDA DE LUGAR, DESLIZA (as etiquetas do `TagGroup`, quando uma entra ou sai): o `onLayout` diz o lugar novo; se ele
+ * mudou, a peça começa no lugar de antes (um deslocamento) e vai ao novo com a mola firme, pelo motor do aparelho. A primeira
+ * medida não anda. Devolve o deslocamento (para o `transform`) e o `aoMedir`, que chama `depois` com a caixa nova.
+ */
+// `mover(caixa)` faz o mesmo que o `onLayout`, com uma caixa medida por quem chama: no navegador (o `react-native-web`) o
+// `onLayout` só avisa quando o TAMANHO muda, e a peça que só mudou de lugar precisa ser medida de novo (`measureLayout`).
+export function useLugarQueDesliza(depois) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const desloc = React.useRef(new Animated.ValueXY({ x: 0, y: 0 })).current;
+    const ultima = React.useRef(null);
+    const aoMedir = (e) => mover(e.nativeEvent.layout);
+    const mover = ({ x, y, width, height }) => {
+        depois?.({ x, y, width, height });
+        const u = ultima.current;
+        ultima.current = { x, y };
+        if (!u || reduzir !== false || (Math.abs(u.x - x) < 0.5 && Math.abs(u.y - y) < 0.5))
+            return;
+        desloc.stopAnimation();
+        desloc.setValue({ x: u.x - x, y: u.y - y });
+        Animated.spring(desloc, { toValue: { x: 0, y: 0 }, ...t.spring.springFirm, useNativeDriver: driverNativo() }).start();
+    };
+    return { transform: [{ translateX: desloc.x }, { translateY: desloc.y }], aoMedir, mover };
+}
+/**
+ * O QUE SOBE QUANDO ESCOLHIDO (o cartão de escolha, como o da web): escolhido, o valor vai a 1 com a mola firme; deixou de
+ * ser, volta a 0 no tempo curto. Começa no estado de agora, sem andar. Com menos movimento, salta.
+ */
+export function useSobeQuandoEscolhido(escolhido) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const v = React.useRef(new Animated.Value(escolhido ? 1 : 0)).current;
+    const primeira = React.useRef(true);
+    React.useLayoutEffect(() => {
+        if (primeira.current) {
+            primeira.current = false;
+            return;
+        }
+        if (reduzir !== false) {
+            v.setValue(escolhido ? 1 : 0);
+            return;
+        }
+        const a = escolhido
+            ? Animated.spring(v, { toValue: 1, ...t.spring.springFirm, useNativeDriver: driverNativo() })
+            : Animated.timing(v, { toValue: 0, duration: t.size.durationFast, easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo() });
+        a.start();
+        return () => a.stop();
+    }, [escolhido]);
+    return v;
+}
+/**
+ * O QUE FORÇA E VOLTA (a alça do `Slider` na ponta): cada vez que `vez` muda, o valor sai de 0 para o `lado` com
+ * velocidade e volta com a mola elástica — um empurrão que não sai do lugar. Pelo motor do aparelho.
+ */
+export function useForcaQueVolta(vez, lado) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const v = React.useRef(new Animated.Value(0)).current;
+    const primeira = React.useRef(true);
+    React.useEffect(() => {
+        if (primeira.current) {
+            primeira.current = false;
+            return;
+        }
+        if (reduzir !== false || !lado)
+            return;
+        v.setValue(0);
+        const a = Animated.spring(v, { toValue: 0, velocity: lado * 240, ...t.spring.springElastic, useNativeDriver: driverNativo() });
+        a.start();
+        return () => a.stop();
+    }, [vez]);
+    return v;
 }

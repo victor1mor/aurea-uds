@@ -13,7 +13,8 @@
   "sizes": [],
   "states": [
     "nav-expanded",
-    "nav-collapsed"
+    "nav-collapsed",
+    "scrolled"
   ],
   "props": [
     {
@@ -57,6 +58,12 @@
       "type": "boolean",
       "default": "false",
       "description": "The top bar's background blurs what scrolls under it — the Header's blurred, on flush and pill."
+    },
+    {
+      "name": "topbarScrollEffect",
+      "type": "solid | compact",
+      "default": "—",
+      "description": "The top bar reacts to scrolling: once the page (the window or the shell's main) has scrolled past --space-4, solid makes the bar's background solid (the card colour; topbarBlurred stops blurring) and compact folds the bar to the smaller height of Header size=\"sm\". The change springs; back at the top, it undoes. Without it, the bar does not change. Only in the AppShell: a standalone Header is plain markup and runs no code."
     },
     {
       "name": "sidebarVariant",
@@ -317,6 +324,10 @@
     "textSize": [
       "lg",
       "md"
+    ],
+    "topbarScrollEffect": [
+      "compact",
+      "solid"
     ]
   }
 }

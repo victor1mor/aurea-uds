@@ -31,6 +31,7 @@ import * as React from "react";
 import {I18nManager, useColorScheme} from "react-native";
 import {IconRegistryProvider, type AureaIconRegistry} from "./icon.js";
 import {comOpacidade, misturaOpaca} from "./estilos.js";
+import {useMarcarPrimeiraTela} from "./movimento.js";
 import {defaultStrings, type AureaStrings} from "./strings.js";
 import {
   resolverTokens,
@@ -239,6 +240,8 @@ export function AureaProvider({
   const conteudo = direction
     ? <DirecaoContext.Provider value={direction}>{comIcones}</DirecaoContext.Provider>
     : comIcones;
+  // O lote 150: um quadro depois de montar, a primeira tela está desenhada (o aviso que chega depois abre a altura).
+  useMarcarPrimeiraTela();
   return <Contexto.Provider value={valor}>{conteudo}</Contexto.Provider>;
 }
 

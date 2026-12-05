@@ -58,6 +58,16 @@ On the footer, how far the content grows, on the Container's scale. inline is th
 <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="full" />
 ```
 
+### An opening that rises
+
+With reveal, on load the eyebrow, title, description and actions rise in reading order, and the media after them. They rise from behind a line, without fading. With reduced motion, the opening appears still.
+
+```tsx
+<Section variant="hero" reveal titleAs="h2" title="Reports, ready by nine"
+  description="Every team gets its numbers before the first meeting."
+  actions={<Button variant="primary">Get started</Button>} />
+```
+
 ### An opening further down
 
 On the hero, the title is the page's h1 by default; titleAs="h2" when the band opens a section further down the page.
@@ -87,5 +97,6 @@ On the hero, the title is the page's h1 by default; titleAs="h2" when the band o
 | `actions` | `ReactNode` | — | Only on hero: the buttons, or a form with the e-mail field and its button (the form grows up to 480). 16 under the text. |
 | `media` | `ReactNode` | — | Only on hero: the image, or the piece that proves what the text says. With align="start" it sits beside the text from 1024 and under it before that. It takes the width of its column: size a phone frame in the app. |
 | `align` | `"start" \| "center"` | "start" | Only on hero: start puts the text on the left and the image beside it; center puts everything on the middle line, with the image under the text. What comes as children goes after the buttons. |
+| `reveal` | `boolean` | false | Only with variant="hero": on load, the eyebrow, title, description and actions rise in reading order, and the media rises after them. They rise from behind a line, without fading, so text is never half-faded. With reduced motion, it appears still. |
 | `children` | `ReactNode` | — | The band's content, usually inside a Container. |
 | `className` | `string` | — | Extra classes on the <section>. |

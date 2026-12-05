@@ -3,7 +3,7 @@
   "category": "Feedback",
   "layer": "Component",
   "maturity": "Stable",
-  "summary": "Prominent message spanning a wide region. variant=\"consent\" is the cookie notice, with the preferences window.",
+  "summary": "Prominent message spanning a wide region. variant=\"consent\" is the cookie notice, with the preferences window (or, with preferences=\"inline\", the panel in place). progress adds the ring of a trial notice; messages makes it an announcement bar; countdown adds a live countdown.",
   "icon": "bell",
   "platforms": {
     "web": "stable",
@@ -48,7 +48,12 @@
   },
   "dependencies": {
     "engine": null,
-    "icons": []
+    "icons": [
+      "caret-left",
+      "caret-right",
+      "pause",
+      "play"
+    ]
   },
   "related": {
     "components": [
@@ -115,6 +120,48 @@
       "type": "(choice: ConsentChoice, action: \"accept-all\" | \"reject\" | \"custom\") => void",
       "default": "—",
       "description": "Only on consent: the choice made, for the app to store and obey. Required categories always come as true."
+    },
+    {
+      "name": "preferences",
+      "type": "\"dialog\" | \"inline\"",
+      "default": "dialog",
+      "description": "Only with variant=\"consent\": where the cookie preferences open. dialog, the preferences window. inline, the notice itself turns into the preferences panel in place: the height follows on a spring, the new face rises in, focus moves to the panel title, and Escape goes back to the notice."
+    },
+    {
+      "name": "progress",
+      "type": "{ value: number; max: number; label: string }",
+      "default": "—",
+      "description": "A ring that counts, in place of the icon — the trial notice: days left out of the trial length. It springs to each new value and takes the color of the variant. label is the name a screen reader announces."
+    },
+    {
+      "name": "messages",
+      "type": "ReactNode[]",
+      "default": "—",
+      "description": "Messages shown one at a time, in place of children — the announcement bar. The next rises from below (the previous from above) and the height follows on a spring. The bar stops announcing each change to screen readers. Hover, focus inside or the pause button hold the current message. With reduced motion, nothing rotates on its own."
+    },
+    {
+      "name": "interval",
+      "type": "number",
+      "default": "6000",
+      "description": "With messages: how long each message stays, in milliseconds. The ring around the pause button counts this time."
+    },
+    {
+      "name": "controls",
+      "type": "boolean",
+      "default": "true with more than one message",
+      "description": "With messages: shows previous, pause (with the ring that counts the time of the message) and next."
+    },
+    {
+      "name": "countdown",
+      "type": "Date | number",
+      "default": "—",
+      "description": "A live countdown to this moment (a Date or milliseconds since 1970), after the text: days, then hours, minutes and seconds. The digits that change roll down. It is a timer (role=\"timer\"): screen readers do not hear every second. On the server, nothing is written."
+    },
+    {
+      "name": "onCountdownEnd",
+      "type": "() => void",
+      "default": "—",
+      "description": "Called once, when the countdown reaches zero."
     }
   ],
   "axes": {
@@ -126,6 +173,10 @@
       "waiting_approval",
       "waiting_dependency",
       "waiting_user"
+    ],
+    "preferences": [
+      "dialog",
+      "inline"
     ]
   }
 }

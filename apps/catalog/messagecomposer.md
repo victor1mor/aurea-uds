@@ -16,6 +16,20 @@ import {MessageComposer} from "@aurea-uds/react";
 />
 ```
 
+## Examples
+
+### Send becomes stop
+
+While generating is true and onStop is given, the send button becomes the stop button. It is the same button, so focus is kept; the arrow morphs into the square. Send something to see it.
+
+```tsx
+<MessageComposer
+  onSend={text => ask(text)}
+  generating={generating}
+  onStop={() => stop()}
+/>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -31,4 +45,6 @@ import {MessageComposer} from "@aurea-uds/react";
 | `onCancelReply` | `() => void` | — | The X on the quote, and Escape in the field. The app clears replyTo. |
 | `editing` | `{id: string; body: string} \| null` | — | Edit mode: the old text fills the field, Send becomes Save, and the id goes out in onSend as editingId. When editing ends, the field is cleared — the old text does not stay as a draft. |
 | `onCancelEdit` | `() => void` | — | The X on the quote, and Escape in the field. The app clears editing. |
+| `generating` | `boolean` | false | The reply is being generated. With onStop, the send button becomes the stop button — the same button, so focus is kept; the icon morphs from the arrow to the square. |
+| `onStop` | `() => void` | — | Stop the reply. Only shown while generating. |
 | `className` | `string` | — | On the <form>. |

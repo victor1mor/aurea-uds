@@ -54,3 +54,4 @@ The control sizes, from xs to xl; on a touch screen every size floors at 44.
 | `className` | `string` | — | Added to the button. |
 | `grow` | `boolean` | false | Inherited from Button: the button takes the free space of its row. |
 | `transition` | `reveal \| eclipse \| none` | reveal | Web only. How the new theme arrives: `reveal` grows from the button in a circle across the page; `eclipse` crosses the page from left to right; `none` switches at once. Uses the browser's view transition; without it, or with reduced motion, the switch is immediate. Only the toggle button (mode `light-dark`). On both platforms the sun and moon swap with a turn on the firm spring. |
+| `keepWidth` | `boolean` | false | From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum). |

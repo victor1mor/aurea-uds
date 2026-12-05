@@ -117,6 +117,15 @@ Busy and blocked, with the label kept: aria-busy is set and the spinner replaces
 <Button variant="primary" loading>Publishing…</Button>
 ```
 
+### Loading text, or a circle
+
+loadingText is the label while busy: a string takes the place of the children (only the letters that change rise in, and the width follows on a spring); false folds the button into a circle with only the spinner, and the screen reader still hears its name. Press them.
+
+```tsx
+<Button loading={saving} loadingText="Saving…">Save</Button>
+<Button loading={sending} loadingText={false} trailingIcon="arrow-right">Send the order</Button>
+```
+
 ### Disabled
 
 Unavailable, not hidden — the reason has to be reachable somewhere on the screen.
@@ -225,6 +234,18 @@ const [deleted, setDeleted] = useState(false);
 </Button>
 ```
 
+### Keep the width
+
+With keepWidth the button never gets narrower than it has been: the label changes and the width stays, so the form around it does not move. A wider label grows on the spring.
+
+```tsx
+const [done, setDone] = useState(false);
+
+<Button variant="primary" keepWidth onPress={() => setDone(true)}>
+  {done ? "Done" : "Subscribe"}
+</Button>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -235,6 +256,7 @@ const [deleted, setDeleted] = useState(false);
 | `size` | `xs \| sm \| md \| lg \| xl` | md | Height comes from the density tokens; the pill radius never changes. |
 | `href` | `string` | — | Renders an <a> with the same skin. A button that navigates is a link. |
 | `loading` | `boolean` | false | Shows the spinner in place of the leading icon, sets aria-busy and blocks interaction. The label stays. On native the same: the spinner takes the icon colour and size, the press is blocked and the screen reader hears busy. |
+| `loadingText` | `string \| false` | — | The label while busy. Without it, the label stays, as always. With a string, it takes the place of the children while loading ("Saving…"): only the letters that change rise in, and the width follows on a spring. false: the label leaves and the button folds into a circle with only the spinner (the width springs to the height); the screen reader still hears the button's name. No effect with fullWidth or grow. Web and native. |
 | `disabled` | `boolean` | false | Native disabled: the control leaves the tab order entirely. With href it becomes aria-disabled, since a link has no disabled state. USE IT WHEN THERE IS NOTHING TO EXPLAIN — measured on 2026-08-13, a disabled button cannot be focused, so a Tooltip hung on it is never read by anyone navigating with a keyboard, and wrapping it in a span (what other libraries document) fixes the pointer and not the keyboard, because the span comes in at tabIndex -1. |
 | `aria-disabled` | `boolean` | — | Inert but REACHABLE: the control keeps its place in the tab order and announces itself as disabled, and this component blocks activation — the attribute is semantics only, so leaving it to the browser would announce "disabled" on a button that still acts. Use it when there IS a why to tell, and put the why in a Tooltip, which now reaches. There is no permission component in Aurea and there will not be one: hiding an action is {can ? … : …} in your own code, and hiding a button is not security. |
 | `leadingIcon` | `AureaIcon` | — | Glyph before the label — a name from the allowlist, or the app’s own drawing (a component that returns its <svg>), as Icon and IconButton take. |
@@ -251,6 +273,7 @@ const [deleted, setDeleted] = useState(false);
 | `rel` | `string` | — | Link attribute, only with `href`. |
 | `download` | `boolean \| string` | — | Link attribute, only with `href`. |
 | `render` | `ReactElement` | — | The element drawn instead of the <button>/<a> — your router's link, e.g. render={<Link href="/reports" />}. It receives the button's skin, content (icons, label, shortcut) and attributes; the destination is its own. Disabled or loading, its click is blocked too, like the disabled link. |
+| `keepWidth` | `boolean` | false | The button never gets narrower than it has been: the label changes (Subscribe → Subscribed) and the width stays, so the form around it does not move. A wider label grows on the spring. |
 | `share` | `{ url?: string; title?: string; text?: string }` | — | The button shares. It asks the browser whether it can share this link (navigator.canShare) — detecting the capability, not guessing the device. If it can (phones; Chrome, Edge and Safari on desktop), the device's share sheet opens, and cancelling is not an error. If it cannot, it copies the link and shows "Link copied" anchored to the button, at the button's size. If the copy fails, it says so and shows the link selected. The notice speaks to the screen reader. Without url, it is the page's address. Needs the AureaProvider (or aurea.js on the page) to give the notice; it emits [data-aurea-share], which aurea.js also reads. Only on a <button> (ignored with href or render). On native, the same name opens the system share sheet. |
 | `glow` | `boolean` | — | A finish the app chooses: under the primary button, a soft glow in its own colour at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web and native. |
 | `ring` | `boolean` | — | A finish the app chooses: around a soft-filled button (soft and outline appearances), its tone at 30%, inside the edge. It is a line — the named exception to "no line", only when chosen. Writes data-ring, with the same container rule as glow. On native, the outline appearance (the tone at 16%). On any other button it draws nothing. |

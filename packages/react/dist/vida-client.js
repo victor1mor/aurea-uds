@@ -1,5 +1,5 @@
 "use client";
-import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // AS PEÇAS COM VIDA — o lote 124 (o 1.0-G, a onda 2). O Victor viu cinco efeitos rodando na bancada de 23/11/2026 e
 // decidiu: *"sim, estão perfeitos. vamos adicionar isso como pre requisto para lançar a versão 1.0"*. Este arquivo é a
 // BASE que as peças usam (a onda 3 só USA o que mora aqui):
@@ -203,7 +203,7 @@ export function useLarguraComMola(ref, chave, ativo = true) {
  * letra vira um pedaço; as que mudaram (comparadas na mesma posição) sobem 0,4 em do borrão, uma depois da outra, no
  * tempo e na curva de quem abre (`--duration-slow`, `--ease-emphasized`). No fim, o texto volta a ser um só.
  */
-export function TextoQueTroca({ children }) {
+export function TextoQueTroca({ children, sentido = 1 }) {
     const ref = useRef(null);
     const anterior = useRef(children);
     const [trocando, setTrocando] = useState(null);
@@ -234,7 +234,7 @@ export function TextoQueTroca({ children }) {
                 return;
             if (primeira < 0)
                 primeira = i;
-            animacoes.push(l.animate([{ opacity: 0, transform: "translateY(.4em)", filter: "blur(5px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { ...tempo, delay: (i - primeira) * 18, fill: "backwards" }));
+            animacoes.push(l.animate([{ opacity: 0, transform: `translateY(${.4 * sentido}em)`, filter: "blur(5px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { ...tempo, delay: (i - primeira) * 18, fill: "backwards" }));
         });
         if (!animacoes.length) {
             setTrocando(null);
@@ -734,25 +734,35 @@ export function entrarDoBorrao(el, sx) {
 // O lote 140: `entrada` troca o jeito de o item novo chegar (as etiquetas do `MultiCombobox` crescem de 0,9 saindo do
 // borrão, como o texto que troca); sem ela, o de sempre (de 0,6, aparecendo).
 const ENTRADA_DA_FILA = [{ scale: ".6", opacity: 0 }, { scale: "1", opacity: 1 }];
-export function useFilaQueAnda(ref, chave, entrada = ENTRADA_DA_FILA) {
+// O lote 148: `saida` (opcional) faz o item que SAI encolher no lugar onde estava — uma cópia dele, só desenho, escondida
+// do leitor de tela e do toque, que some no tempo rápido (sai mais rápido do que entra). Sem ela, o de sempre: ele some.
+export function useFilaQueAnda(ref, chave, entrada = ENTRADA_DA_FILA, { saida = false } = {}) {
     const ultima = useRef(null);
     const antes = useRef(null);
+    const copias = useRef(null);
     if (ultima.current !== null && ultima.current !== chave && antes.current === null && ref.current) {
-        const m = new Map();
-        for (const el of ref.current.querySelectorAll("[data-fila]"))
+        const m = new Map(), c = new Map();
+        for (const el of ref.current.querySelectorAll("[data-fila]")) {
             m.set(el.dataset.fila, el.getBoundingClientRect());
+            if (saida)
+                c.set(el.dataset.fila, el.cloneNode(true));
+        }
         antes.current = m;
+        copias.current = saida ? c : null;
     }
     React.useLayoutEffect(() => {
-        const raiz = ref.current, velhas = antes.current, primeira = ultima.current === null;
+        const raiz = ref.current, velhas = antes.current, primeira = ultima.current === null, guardadas = copias.current;
         ultima.current = chave;
         antes.current = null;
+        copias.current = null;
         if (primeira || !velhas || !podeAnimar(raiz))
             return;
         const t = molaDoToken(raiz, "firm");
         if (!t)
             return;
+        const ficam = new Set();
         for (const el of raiz.querySelectorAll("[data-fila]")) {
+            ficam.add(el.dataset.fila);
             const de = velhas.get(el.dataset.fila), para = el.getBoundingClientRect();
             if (!de) {
                 el.animate(entrada, t);
@@ -761,6 +771,33 @@ export function useFilaQueAnda(ref, chave, entrada = ENTRADA_DA_FILA) {
             const dx = de.left - para.left, dy = de.top - para.top;
             if (Math.abs(dx) > .5 || Math.abs(dy) > .5)
                 el.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], t);
+        }
+        if (!guardadas)
+            return;
+        const sai = tempoDaFolha(raiz, "fast", "standard");
+        if (!sai)
+            return;
+        const rr = raiz.getBoundingClientRect();
+        const posicao = raiz.style.position;
+        for (const [id, copia] of guardadas) {
+            if (ficam.has(id))
+                continue;
+            const r = velhas.get(id);
+            if (getComputedStyle(raiz).position === "static")
+                raiz.style.position = "relative";
+            copia.removeAttribute("data-fila");
+            copia.removeAttribute("id");
+            copia.setAttribute("aria-hidden", "true");
+            copia.setAttribute("inert", "");
+            copia.classList.add("fila-saindo");
+            Object.assign(copia.style, { left: `${r.left - rr.left - raiz.clientLeft}px`, top: `${r.top - rr.top - raiz.clientTop}px`, width: `${r.width}px`, height: `${r.height}px` });
+            raiz.append(copia);
+            const fim = () => { copia.remove(); if (!raiz.querySelector(":scope > .fila-saindo")) {
+                raiz.style.position = posicao;
+                if (!raiz.getAttribute("style"))
+                    raiz.removeAttribute("style");
+            } };
+            copia.animate([{ opacity: 1, scale: "1" }, { opacity: 0, scale: ".6" }], { ...sai, fill: "forwards" }).finished.then(fim, fim);
         }
     }, [chave]);
 }
@@ -1007,4 +1044,716 @@ export function useDestaqueAcompanhaALargura(ref) {
         obs.observe(lista);
         return () => obs.disconnect();
     }, []);
+}
+// ── OS BOTÕES E A NAVEGAÇÃO (o lote 149, o 1.0-G) ───────────────────────────────────────────────────────────────────────
+/**
+ * O TOM MUDA NA MESMA MOLA (o botão que se transforma: "Salvar" → "Salvo" em verde). Quando `chave` (a classe da pele) muda,
+ * o fundo e a letra vão da cor de antes à nova com a mola suave — a mesma da largura —, em vez da passagem rápida da folha. A
+ * cor de antes se lê no desenho velho, na hora da troca; a nova, sem a passagem da folha (que começaria da velha). Em repouso,
+ * nada muda: as cores são as da folha.
+ */
+export function useTomQueMuda(ref, chave) {
+    const antes = useRef(null);
+    const ultima = useRef(chave);
+    if (chave !== ultima.current) {
+        ultima.current = chave;
+        const el = ref.current;
+        if (el) {
+            const cs = getComputedStyle(el);
+            antes.current = { bg: cs.backgroundColor, fg: cs.color };
+        }
+    }
+    useLayoutEffect(() => {
+        const de = antes.current;
+        antes.current = null;
+        const el = ref.current;
+        if (!de || !el || !podeAnimar(el))
+            return;
+        const t = molaDoToken(el, "smooth");
+        if (!t)
+            return;
+        const passagem = el.style.transition;
+        el.style.transition = "none";
+        const cs = getComputedStyle(el);
+        const para = { bg: cs.backgroundColor, fg: cs.color };
+        void el.offsetWidth;
+        el.style.transition = passagem;
+        if (!el.getAttribute("style"))
+            el.removeAttribute("style");
+        if (para.bg === de.bg && para.fg === de.fg)
+            return;
+        el.animate([{ backgroundColor: de.bg, color: de.fg }, { backgroundColor: para.bg, color: para.fg }], t);
+    }, [chave]);
+}
+/**
+ * O SINO TOCA E O CORAÇÃO ESTOURA (o lote 149, o `Icon`): quando o sino (`bell…`) ou o coração (`heart…`) passa à forma cheia
+ * (`weight="fill"` — o jeito da Aurea de dizer "ligado", como no item escolhido), o momento toca uma vez: o sino balança
+ * pendurado no alto, com a mola suave; o coração cresce de 0,6 com a mola elástica, que passa do tamanho e volta. Toca de novo
+ * a cada vez que liga. Na primeira pintura, ao desligar e com menos movimento, nada se move.
+ */
+export function useMomentoDoIcone(ref, nome, peso) {
+    const antes = useRef(peso);
+    useLayoutEffect(() => {
+        const era = antes.current;
+        antes.current = peso;
+        if (peso !== "fill" || era === "fill" || !nome)
+            return;
+        const el = ref.current;
+        if (!el || !podeAnimar(el))
+            return;
+        if (/^bell\b/.test(nome)) {
+            const t = molaDoToken(el, "smooth");
+            if (!t)
+                return;
+            const q = (r) => ({ rotate: r, transformOrigin: "50% 10%" });
+            el.animate([q("0deg"), q("-14deg"), q("10deg"), q("-6deg"), q("3deg"), q("0deg")], t);
+        }
+        else if (/^heart\b/.test(nome)) {
+            const t = molaDoToken(el, "elastic");
+            if (!t)
+                return;
+            el.animate([{ scale: ".6" }, { scale: "1" }], t);
+        }
+    }, [peso]);
+}
+/** A tela é ESTREITA (o telefone em pé: `width < 48em`, o ponto de quebra `md` da Aurea)? No servidor, e sem `ligado`, não. */
+export function useTelaEstreita(ligado) {
+    const consulta = "(width < 48em)";
+    const [estreita, setEstreita] = useState(false);
+    useLayoutEffect(() => {
+        if (!ligado || typeof matchMedia !== "function") {
+            setEstreita(false);
+            return;
+        }
+        const m = matchMedia(consulta);
+        setEstreita(m.matches);
+        const mudou = () => setEstreita(m.matches);
+        m.addEventListener("change", mudou);
+        return () => m.removeEventListener("change", mudou);
+    }, [ligado]);
+    return ligado && estreita;
+}
+/**
+ * A FOLHA SEGUE O DEDO (o menu que vira folha de baixo no celular, o lote 149): puxar a alça (ou o topo da folha) para baixo
+ * leva a folha junto; para cima, ela cede pouco, com resistência (no máximo `--space-6`). Soltar depois de um terço da altura,
+ * ou num gesto rápido para baixo, fecha (`fechar`); antes disso, volta ao lugar com a mola suave, com a velocidade do dedo.
+ * Com menos movimento, não arrasta (fecha-se pelo toque fora, pelo Esc ou escolhendo).
+ */
+export function useFolhaQueArrasta(ref, fechar) {
+    const fecharRef = useRef(fechar);
+    fecharRef.current = fechar;
+    useLayoutEffect(() => {
+        const folha = ref.current;
+        if (!folha || !podeAnimar(folha))
+            return;
+        const alca = folha.querySelector(":scope > .menu-sheet-grabber");
+        if (!alca)
+            return;
+        let y0 = 0, dy = 0, t0 = 0, ultimo = 0, vel = 0, id = null, parar = null;
+        const limite = () => pxDoToken(folha, "--space-6");
+        const pintar = (y) => { folha.style.translate = y ? `0 ${y}px` : ""; if (!folha.getAttribute("style"))
+            folha.removeAttribute("style"); };
+        const descer = (e) => {
+            if (e.button !== 0)
+                return;
+            id = e.pointerId;
+            alca.setPointerCapture(id);
+            parar?.();
+            parar = null;
+            y0 = e.clientY;
+            dy = 0;
+            t0 = ultimo = e.timeStamp;
+            vel = 0;
+            folha.setAttribute("data-dragging", "");
+        };
+        const mover = (e) => {
+            if (e.pointerId !== id)
+                return;
+            const d = e.clientY - y0;
+            const dt = e.timeStamp - ultimo || 1;
+            vel = (d - dy) / dt;
+            ultimo = e.timeStamp;
+            dy = d;
+            // para cima, a resistência: cede cada vez menos, até `--space-6`
+            const L = limite();
+            pintar(d >= 0 ? d : -L * (1 - Math.exp(d / (L || 1))));
+        };
+        const soltar = (e) => {
+            if (e.pointerId !== id)
+                return;
+            id = null;
+            folha.removeAttribute("data-dragging");
+            void t0;
+            const h = folha.getBoundingClientRect().height;
+            if (dy > h / 3 || vel > 1.2) {
+                fecharRef.current();
+                return;
+            }
+            const de = dy >= 0 ? dy : parseFloat(folha.style.translate.split(" ")[1] || "0");
+            parar = animarMola(de, 0, "smooth", x => pintar(x), { v: vel * 1000, eps: 0.2, aoFim: () => { parar = null; pintar(0); } });
+        };
+        alca.addEventListener("pointerdown", descer);
+        alca.addEventListener("pointermove", mover);
+        alca.addEventListener("pointerup", soltar);
+        alca.addEventListener("pointercancel", soltar);
+        return () => {
+            parar?.();
+            alca.removeEventListener("pointerdown", descer);
+            alca.removeEventListener("pointermove", mover);
+            alca.removeEventListener("pointerup", soltar);
+            alca.removeEventListener("pointercancel", soltar);
+        };
+    });
+}
+/**
+ * AS LINHAS QUE FICAM DESLIZAM (a lista da busca que filtra e a lateral que reordena, o lote 149): quando `chave` muda, cada
+ * linha (`seletor`) que já estava na tela — a MESMA peça da página, que o React manteve — anda do lugar de antes ao novo com a
+ * mola firme; a que chega aparece no lugar. `longe`: a que pula mais que meia lista vai de uma vez (na busca, andar longe chama
+ * mais atenção do que explica). Nenhuma marca nova no HTML: a linha se reconhece por ser a mesma peça. Na primeira vez, e com
+ * menos movimento, nada se move. O lugar de antes se lê no desenho velho, na hora da troca.
+ */
+// `entra`: a linha que chega vem andando desse deslocamento (a esteira dos números da `Pagination`), em vez de só aparecer.
+export function useLinhasQueDeslizam(ref, chave, seletor, { longe = false, entra } = {}) {
+    const ultima = useRef(chave);
+    const antes = useRef(null);
+    if (chave !== ultima.current) {
+        ultima.current = chave;
+        const raiz = ref.current;
+        if (raiz) {
+            const m = new Map();
+            for (const el of raiz.querySelectorAll(seletor))
+                m.set(el, el.getBoundingClientRect());
+            antes.current = m;
+        }
+    }
+    useLayoutEffect(() => {
+        const raiz = ref.current, velhas = antes.current;
+        antes.current = null;
+        if (!raiz || !velhas || !podeAnimar(raiz))
+            return;
+        const t = molaDoToken(raiz, "firm"), aparece = tempoDaFolha(raiz, "base", "standard");
+        if (!t || !aparece)
+            return;
+        const limite = longe ? raiz.clientHeight / 2 : Infinity;
+        for (const el of raiz.querySelectorAll(seletor)) {
+            const de = velhas.get(el);
+            if (!de) {
+                el.animate(entra ? [{ translate: `${entra.x}px ${entra.y}px`, opacity: 0 }, { translate: "0 0", opacity: 1 }] : [{ opacity: 0 }, { opacity: 1 }], entra ? t : aparece);
+                continue;
+            }
+            const r = el.getBoundingClientRect(), dx = de.left - r.left, dy = de.top - r.top;
+            if ((Math.abs(dx) > .5 || Math.abs(dy) > .5) && Math.hypot(dx, dy) <= limite)
+                el.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0 0" }], t);
+        }
+    }, [chave]);
+}
+/** Um token de medida (`--space-4`) em pixels, no elemento: os tokens vêm em `rem` e seguem o tamanho da letra da raiz. */
+export function pxDoToken(el, nome) {
+    const v = getComputedStyle(el).getPropertyValue(nome).trim();
+    const n = parseFloat(v);
+    if (!Number.isFinite(n))
+        return 0;
+    return v.endsWith("rem") ? n * (parseFloat(getComputedStyle(document.documentElement).fontSize) || 16) : v.endsWith("em") ? n * (parseFloat(getComputedStyle(el).fontSize) || 16) : n;
+}
+// ── OS AVISOS E AS JANELAS (o lote 150, o 1.0-G, a onda 3) ─────────────────────────────────────────────────────────────
+// O balão da dica que muda de tamanho com mola, o cartão de prévia que só esmaece quando vem seguido, a linha do aviso que
+// sai fechando a altura (e a cascata das ações em massa) e o conteúdo que se revela quando o esqueleto sai. Parado, o HTML
+// é o de antes; com menos movimento, ou sem a folha, nada se move.
+/**
+ * O TAMANHO ACOMPANHA, COM MOLA (o balão da `Tooltip` cujo texto muda aberto): a largura E a altura vão das de antes às
+ * novas com a mola suave, e no fim voltam a ser as do conteúdo. `chave` nula não anima (conteúdo que não é texto).
+ */
+export function useTamanhoComMola(ref, chave) {
+    const antes = useRef(null);
+    const ultima = useRef(chave);
+    const parar = useRef(null);
+    const emCurso = useRef(null);
+    if (chave !== ultima.current) {
+        ultima.current = chave;
+        const el = ref.current;
+        antes.current = emCurso.current ?? (el ? { w: el.offsetWidth, h: el.offsetHeight } : null);
+    }
+    useLayoutEffect(() => () => parar.current?.(), []);
+    useLayoutEffect(() => {
+        const el = ref.current, de = antes.current;
+        antes.current = null;
+        if (!el || !de || chave == null)
+            return;
+        parar.current?.();
+        parar.current = null;
+        emCurso.current = null;
+        const limpar = () => { for (const p of ["width", "height", "box-sizing"])
+            el.style.removeProperty(p); if (!el.getAttribute("style"))
+            el.removeAttribute("style"); };
+        limpar();
+        const para = { w: el.offsetWidth, h: el.offsetHeight };
+        if ((Math.abs(para.w - de.w) < .5 && Math.abs(para.h - de.h) < .5) || !podeAnimar(el))
+            return;
+        el.style.boxSizing = "border-box";
+        const pintar = (p) => { const w = de.w + (para.w - de.w) * p, h = de.h + (para.h - de.h) * p; emCurso.current = { w, h }; el.style.width = `${w}px`; el.style.height = `${h}px`; };
+        pintar(0);
+        parar.current = animarMola(0, 1, "smooth", pintar, { eps: .002, aoFim: () => { emCurso.current = null; parar.current = null; limpar(); } });
+    }, [chave]);
+}
+/**
+ * O CARTÃO SEGUIDO (o `HoverCard`): quando a pessoa passa o mouse de um nome a outro, o cartão seguinte não cresce de novo —
+ * só esmaece. "Seguido" é: outro cartão ainda aberto, ou um que fechou há menos que o tempo da mola suave (o tempo que o
+ * mouse leva de um nome ao vizinho). Devolve `rapido` (para o `data-quick` do cartão) e o `aoMudar` do `onOpenChange`.
+ */
+let cartoesAbertos = 0, ultimoCartaoFechou = -Infinity;
+const agora = () => typeof performance !== "undefined" ? performance.now() : Date.now();
+export function useCartaoSeguido() {
+    const [rapido, setRapido] = useState(false);
+    const aberto = useRef(false);
+    useLayoutEffect(() => () => { if (aberto.current) {
+        aberto.current = false;
+        cartoesAbertos = Math.max(0, cartoesAbertos - 1);
+        ultimoCartaoFechou = agora();
+    } }, []);
+    const aoMudar = React.useCallback((abre) => {
+        if (abre === aberto.current)
+            return;
+        aberto.current = abre;
+        if (abre) {
+            setRapido(cartoesAbertos > 0 || agora() - ultimoCartaoFechou < MOLAS.smooth.duration);
+            cartoesAbertos++;
+        }
+        else {
+            cartoesAbertos = Math.max(0, cartoesAbertos - 1);
+            ultimoCartaoFechou = agora();
+        }
+    }, []);
+    return { rapido, aoMudar };
+}
+/** O passo da cascata das ações em massa: um quarto do tempo rápido (`--duration-fast`), até a oitava linha — tudo em menos de um quarto de segundo. */
+export function passoDaCascata(el) { const t = tempoDaFolha(el, "fast", "standard"); return t ? t.duration / 4 : 0; }
+export const CASCATA_MAXIMA = 8;
+/**
+ * A LISTA COM SAÍDA (a `NotificationCenter`): o item que o app tira continua na lista, marcado `saindo`, no lugar onde
+ * estava, até a linha fechar a altura e chamar `saiu(id)`. Só enquanto `ativo` (o painel aberto): fechado, nada é guardado.
+ * Os que saem JUNTOS (a mesma troca da lista) recebem a `ordem` da cascata.
+ */
+export function useListaComSaida(itens, ativo) {
+    const anteriores = useRef(itens);
+    const saindo = useRef(new Map());
+    const [, forcar] = useState(0);
+    if (anteriores.current !== itens) {
+        const ids = new Set(itens.map(i => i.id)), velhos = anteriores.current;
+        anteriores.current = itens;
+        for (const id of [...saindo.current.keys()])
+            if (ids.has(id))
+                saindo.current.delete(id);
+        if (ativo) {
+            let n = 0;
+            velhos.forEach((it, i) => { if (!ids.has(it.id) && !saindo.current.has(it.id))
+                saindo.current.set(it.id, { item: it, antes: velhos[i - 1]?.id ?? null, ordem: Math.min(CASCATA_MAXIMA, n++) }); });
+        }
+    }
+    if (!ativo && saindo.current.size)
+        saindo.current.clear();
+    const lista = itens.map(item => ({ item, saindo: false, ordem: 0 }));
+    for (const s of saindo.current.values()) {
+        const i = s.antes == null ? -1 : lista.findIndex(l => l.item.id === s.antes);
+        lista.splice(i + 1, 0, { item: s.item, saindo: true, ordem: s.ordem });
+    }
+    const saiu = React.useCallback((id) => { if (saindo.current.delete(id))
+        forcar(x => x + 1); }, []);
+    return { lista, saiu };
+}
+const SOBE_QUATRO = [{ opacity: 0, translate: "0 var(--space-1)" }, { opacity: 1, translate: "0 0" }];
+/** A altura de `el` vai de `h0` à dele com a mola suave, recortando só embaixo (o mesmo do `useAlturaComMola`). */
+function alturaDe(el, h0) {
+    const h1 = el.getBoundingClientRect().height;
+    if (Math.abs(h1 - h0) < .5)
+        return;
+    const limpar = () => { for (const p of ["height", "box-sizing", "clip-path"])
+        el.style.removeProperty(p); if (!el.getAttribute("style"))
+        el.removeAttribute("style"); };
+    const folga = "calc(var(--space-4) * -1)";
+    Object.assign(el.style, { boxSizing: "border-box", height: `${h0}px`, clipPath: `inset(${folga} ${folga} 0 ${folga})` });
+    animarMola(h0, h1, "smooth", (x) => { el.style.height = `${x}px`; }, { eps: .2, aoFim: limpar });
+}
+/**
+ * O CONTEÚDO QUE SE REVELA (o `Skeleton` com `isLoading`): quando o carregamento acaba, o conteúdo que entra no lugar da
+ * caixa sobe 4 (`--space-1`) e aparece, e a altura vai da caixa ao conteúdo, com a mola suave. Em repouso, a caixa é a de
+ * sempre e o conteúdo é o `children` sozinho — o HTML de antes. O que já chega pronto (sem passar pela caixa) não se move.
+ */
+export function EsqueletoQueRevela({ carregando, caixa, children }) {
+    const el = useRef(null);
+    const antes = useRef(null);
+    const ultimo = useRef(carregando);
+    if (ultimo.current !== carregando) {
+        ultimo.current = carregando;
+        const c = el.current;
+        antes.current = !carregando && c?.parentElement ? { pai: c.parentElement, filhos: new Set(c.parentElement.children), h: c.getBoundingClientRect().height } : null;
+    }
+    useLayoutEffect(() => {
+        const a = antes.current;
+        antes.current = null;
+        if (!a || carregando)
+            return;
+        const novos = [...a.pai.children].filter(c => !a.filhos.has(c));
+        if (!novos.length || !podeAnimar(novos[0]))
+            return;
+        const t = molaDoToken(novos[0], "smooth");
+        if (!t)
+            return;
+        for (const n of novos)
+            n.animate(SOBE_QUATRO, t);
+        if (novos.length === 1)
+            alturaDe(novos[0], a.h);
+    }, [carregando]);
+    // o `ref` de quem usa continua chegando à caixa
+    const deFora = caixa.props.ref;
+    return carregando ? React.cloneElement(caixa, { ref: (n) => {
+            el.current = n;
+            if (typeof deFora === "function")
+                deFora(n);
+            else if (deFora)
+                deFora.current = n;
+        } }) : _jsx(_Fragment, { children: children });
+}
+/**
+ * A REGIÃO QUE REVELA (o `DataState`): ao sair de "carregando", a altura vai da reserva ao conteúdo com a mola suave, e o que
+ * chegou sobe 4 e aparece. Na volta a "carregando", só a altura acompanha.
+ */
+export function useRegiaoQueRevela(ref, carregando) {
+    useAlturaComMola(ref, carregando);
+    const antes = useRef(carregando);
+    useLayoutEffect(() => {
+        const de = antes.current;
+        antes.current = carregando;
+        if (!de || carregando)
+            return;
+        const el = ref.current;
+        if (!podeAnimar(el))
+            return;
+        const t = molaDoToken(el, "smooth");
+        if (!t)
+            return;
+        for (const c of el.children)
+            c.animate(SOBE_QUATRO, t);
+    }, [carregando]);
+}
+/**
+ * O RELÓGIO DO ANEL (a `Banner` com `messages`): o anel em volta do botão de pausa enche em linha reta no tempo de cada
+ * mensagem, para onde a pessoa pausar e termina o resto quando ela volta. É um RELÓGIO, não enfeite (ADR-0096): o tempo é o
+ * do app (`interval`) e a curva é linear. O anel é a animação, e o fim dela é a vez da próxima mensagem. Sem `animate()` (o
+ * jsdom), um relógio comum faz o mesmo papel.
+ */
+export function useRelogioDoAnel(anel, { chave, duracao, parado, aoFim }) {
+    const fim = useRef(aoFim);
+    fim.current = aoFim;
+    const anim = useRef(null);
+    const relogio = useRef({ resto: duracao, t0: 0, id: null });
+    // PARADO, NADA FICA PAUSADO (a leva 147 a 152, 05/12/2026): uma animação pausada nunca termina, e quem espera as animações
+    // da página (as provas, o leitor de mudanças) esperava para sempre. Parado, a animação é cancelada e o anel fica desenhado
+    // onde estava (o `stroke-dashoffset` escrito); ao voltar, uma animação nova anda dali até o fim, no tempo que faltava.
+    const rodar = (el) => {
+        const r = relogio.current;
+        r.t0 = agora();
+        el.style.removeProperty("stroke-dashoffset");
+        const a = el.animate([{ strokeDashoffset: String(100 * r.resto / duracao) }, { strokeDashoffset: "0" }], { duration: Math.max(0, r.resto), easing: "linear", fill: "forwards" });
+        anim.current = a;
+        a.finished.then(() => { if (anim.current === a)
+            fim.current(); }, () => { });
+    };
+    const parar = (el) => {
+        const r = relogio.current;
+        if (anim.current) {
+            r.resto = Math.max(0, r.resto - (agora() - r.t0));
+            anim.current.cancel();
+            anim.current = null;
+        }
+        el.style.strokeDashoffset = String(100 * r.resto / duracao);
+    };
+    useLayoutEffect(() => {
+        const el = anel.current;
+        const r = relogio.current;
+        if (r.id)
+            clearTimeout(r.id);
+        r.resto = duracao;
+        r.id = null;
+        anim.current?.cancel();
+        anim.current = null;
+        if (el && typeof el.animate === "function") {
+            if (parado)
+                parar(el);
+            else
+                rodar(el);
+            return () => { anim.current?.cancel(); anim.current = null; };
+        }
+        return () => { if (r.id)
+            clearTimeout(r.id); };
+    }, [chave, duracao]);
+    useLayoutEffect(() => {
+        const el = anel.current;
+        if (el && typeof el.animate === "function") {
+            if (parado)
+                parar(el);
+            else if (!anim.current)
+                rodar(el);
+            return;
+        }
+        const r = relogio.current;
+        if (parado) {
+            if (r.id) {
+                clearTimeout(r.id);
+                r.id = null;
+                r.resto -= agora() - r.t0;
+            }
+        }
+        else if (!r.id) {
+            r.t0 = agora();
+            r.id = setTimeout(() => { r.id = null; fim.current(); }, Math.max(0, r.resto));
+        }
+    }, [parado, chave]);
+}
+// ── O LOTE 148 (os campos de escolha, a leva 147 a 152 — o resto dos efeitos do kit) ──────────────────────────────────
+// O destaque do rádio que desliza, a janela que cresce do gatilho, o salto da alça com a mola, a alça que força no limite e
+// o impulso ao soltar. Tudo pela regra de movimento (ADR-0096): tempo e curva só dos tokens; com menos movimento, nada se
+// move; sai mais rápido do que entra; em repouso, o HTML é o de antes.
+/** A caixa de um `::before` que sai da caixa do elemento pelos `inset` dele (os números que o navegador calculou). */
+function caixaDoAntes(el, cs) {
+    const r = el.getBoundingClientRect();
+    const t = parseFloat(cs.top) || 0, l = parseFloat(cs.left) || 0, b = parseFloat(cs.bottom) || 0, d = parseFloat(cs.right) || 0;
+    return new DOMRect(r.left + l, r.top + t, r.width - l - d, r.height - t - b);
+}
+/**
+ * O DESTAQUE DO RÁDIO DESLIZA (o `RadioGroup` em lista). A linha escolhida se pinta sozinha (o `::before` dela, no CSS) — é
+ * o que o servidor desenha e o que fica parado. Na troca, uma peça de passagem copia a pintura do destaque NOVO (a cor e o
+ * canto) e anda da linha de antes até a nova com a mola firme; o destaque da linha nova se esconde só durante a passagem.
+ * Trocar no meio parte de onde a peça está. `chave` é o valor escolhido; `ativo` desliga (o cartão de escolha sobe, não
+ * desliza).
+ */
+export function useDestaqueDoRadio(ref, chave, ativo = true) {
+    const anterior = useRef(null);
+    const emCurso = useRef(null);
+    useLayoutEffect(() => () => { emCurso.current?.(); }, []);
+    useLayoutEffect(() => {
+        const raiz = ref.current;
+        if (!raiz || !ativo)
+            return;
+        const novo = raiz.querySelector('input[type="radio"]:checked')?.closest(".radio") ?? null;
+        const velho = anterior.current;
+        anterior.current = novo;
+        const corrente = emCurso.current;
+        emCurso.current = null;
+        if (!novo || !velho || velho === novo || (!velho.isConnected && !corrente) || !podeAnimar(raiz))
+            return;
+        const t = molaDoToken(raiz, "firm");
+        if (!t)
+            return;
+        const cs = getComputedStyle(novo, "::before");
+        if (!cs.content || cs.content === "none" || cs.content === "normal")
+            return;
+        const para = caixaDoAntes(novo, cs);
+        // a linha de antes já não tem o destaque: a caixa dele é a dela, com as mesmas folgas do novo
+        const de = corrente ? corrente() : caixaDoAntes(velho, cs);
+        if (!para.width || !de.width)
+            return;
+        const passagem = document.createElement("span");
+        passagem.className = "radio-group-glide";
+        passagem.setAttribute("aria-hidden", "true");
+        Object.assign(passagem.style, { borderRadius: cs.borderRadius, backgroundColor: cs.backgroundColor });
+        const posicao = raiz.style.position;
+        if (getComputedStyle(raiz).position === "static")
+            raiz.style.position = "relative";
+        const rr = raiz.getBoundingClientRect();
+        const quadro = (r) => ({ transform: `translate(${r.left - rr.left - raiz.clientLeft}px,${r.top - rr.top - raiz.clientTop}px)`, width: `${r.width}px`, height: `${r.height}px` });
+        novo.setAttribute("data-sliding", "");
+        raiz.prepend(passagem);
+        const a = passagem.animate([quadro(de), quadro(para)], { ...t, fill: "forwards" });
+        let feito = false;
+        const encerra = () => {
+            const onde = passagem.getBoundingClientRect();
+            if (feito)
+                return onde;
+            feito = true;
+            a.cancel();
+            passagem.remove();
+            novo.removeAttribute("data-sliding");
+            raiz.style.position = posicao;
+            if (!raiz.getAttribute("style"))
+                raiz.removeAttribute("style");
+            if (emCurso.current === encerra)
+                emCurso.current = null;
+            return onde;
+        };
+        emCurso.current = encerra;
+        a.onfinish = () => { encerra(); };
+    }, [chave, ativo]);
+}
+/**
+ * A JANELA CRESCE DO GATILHO (o `ColorPicker` e o `DatePicker` de intervalo): ao abrir, ela se revela por um recorte que
+ * nasce na caixa do gatilho e se abre até a janela inteira (e mais um pouco, para a sombra aparecer junto), com a mola
+ * suave. Fica escondida no primeiro quadro, enquanto o posicionador acha o lugar; no segundo, o recorte anda. Com menos
+ * movimento (ou antes de a pessoa mexer na página), nada disso: a janela abre como sempre.
+ * Devolve a função que desfaz (para o efeito de quem chama).
+ */
+export function crescerDoGatilho(janela, gatilho) {
+    if (!janela || !gatilho || !podeAnimar(janela) || !jaMexeu())
+        return () => { };
+    const t = molaDoToken(janela, "smooth");
+    if (!t)
+        return () => { };
+    janela.setAttribute("data-grow", "");
+    janela.style.clipPath = "inset(0 100% 100% 0)";
+    let a = null;
+    const limpar = () => { janela.style.removeProperty("clip-path"); janela.removeAttribute("data-grow"); if (!janela.getAttribute("style"))
+        janela.removeAttribute("style"); };
+    const id = requestAnimationFrame(() => {
+        const j = janela.getBoundingClientRect(), g = gatilho.getBoundingClientRect();
+        if (!j.width || !j.height) {
+            limpar();
+            return;
+        }
+        const raio = parseFloat(getComputedStyle(gatilho).borderTopLeftRadius) || 0;
+        const fim = parseFloat(getComputedStyle(janela).borderTopLeftRadius) || 0;
+        // a sombra: o recorte final passa da janela pelo `--space-8` (32), para não cortar a sombra
+        const folga = parseFloat(getComputedStyle(janela).getPropertyValue("--space-8")) || 0;
+        const de = `inset(${g.top - j.top}px ${j.right - g.right}px ${j.bottom - g.bottom}px ${g.left - j.left}px round ${Math.min(raio, g.height / 2)}px)`;
+        const para = `inset(${-folga}px round ${fim + folga}px)`;
+        janela.style.removeProperty("clip-path");
+        a = janela.animate([{ clipPath: de }, { clipPath: para }], t);
+        a.finished.then(limpar, limpar);
+    });
+    return () => { cancelAnimationFrame(id); a?.cancel(); limpar(); };
+}
+/**
+ * A ALÇA SALTA COM A MOLA (o `Slider`, também o de cor): no clique no trilho, a alça e o preenchimento vão de onde estavam
+ * até o ponto com a mola firme (a alça já está no lugar novo; um deslocamento que zera a leva até lá, SOMADO ao lugar que o
+ * motor escreve — o arrasto que segue continua colado no dedo). Pegar a própria alça não salta.
+ */
+export function useSaltoComMola(raiz, ativo = true) {
+    useLayoutEffect(() => {
+        const el = raiz.current;
+        if (!ativo || !el)
+            return;
+        const controle = el.querySelector(".slider-control");
+        if (!controle)
+            return;
+        let vigia = null, prazo = null;
+        const parar = () => { vigia?.disconnect(); vigia = null; if (prazo)
+            clearTimeout(prazo); prazo = null; };
+        const descer = (e) => {
+            if (e.button !== 0 || !podeAnimar(el) || e.target?.closest?.(".slider-thumb"))
+                return;
+            const alcas = [...el.querySelectorAll(".slider-thumb")];
+            const fill = el.querySelector(".slider-fill");
+            const antes = alcas.map(a => a.getBoundingClientRect()), fillAntes = fill?.getBoundingClientRect();
+            parar();
+            vigia = new MutationObserver(() => {
+                parar();
+                const t = molaDoToken(el, "firm");
+                if (!t)
+                    return;
+                const vertical = el.getAttribute("data-orientation") === "vertical", rtl = getComputedStyle(el).direction === "rtl";
+                alcas.forEach((a, i) => {
+                    const r = a.getBoundingClientRect(), dx = antes[i].left - r.left, dy = antes[i].top - r.top;
+                    if (Math.abs(dx) > .5 || Math.abs(dy) > .5)
+                        a.animate([{ translate: `${dx}px ${dy}px` }, { translate: "0px 0px" }], { ...t, composite: "add" });
+                });
+                if (!fill || !fillAntes)
+                    return;
+                const r = fill.getBoundingClientRect();
+                const tam = vertical ? fillAntes.height - r.height : fillAntes.width - r.width;
+                const ini = vertical ? r.bottom - fillAntes.bottom : rtl ? r.right - fillAntes.right : fillAntes.left - r.left;
+                const p = vertical ? "height" : "width", q = vertical ? "bottom" : "insetInlineStart";
+                if (Math.abs(tam) > .5)
+                    fill.animate([{ [p]: `${tam}px` }, { [p]: "0px" }], { ...t, composite: "add" });
+                if (Math.abs(ini) > .5)
+                    fill.animate([{ [q]: `${ini}px` }, { [q]: "0px" }], { ...t, composite: "add" });
+            });
+            alcas.forEach(a => vigia.observe(a, { attributes: true, attributeFilter: ["style"] }));
+            prazo = setTimeout(parar, MOLAS.firm.duration);
+        };
+        controle.addEventListener("pointerdown", descer, true);
+        return () => { controle.removeEventListener("pointerdown", descer, true); parar(); };
+    }, [ativo]);
+}
+/**
+ * A ALÇA FORÇA NO LIMITE (o `Slider`): com a alça já na ponta, a tecla que a mandaria além a empurra um pouco para aquele
+ * lado, e ela volta (a mola elástica, partindo com velocidade). É `transform` na alça — o lugar dela (`translate`, que o
+ * motor escreve) não muda. O elástico tem o puxão dele (o lote 124) e não usa este.
+ */
+export function useForcaNoLimite(raiz, ativo = true) {
+    useLayoutEffect(() => {
+        const el = raiz.current;
+        if (!ativo || !el)
+            return;
+        const paradas = new Map();
+        const tecla = (e) => {
+            const input = e.target;
+            if (!(input instanceof HTMLInputElement) || input.type !== "range")
+                return;
+            const alca = input.closest(".slider-thumb");
+            if (!alca || !podeAnimar(el))
+                return;
+            const v = Number(input.value), min = Number(input.min), max = Number(input.max);
+            const vertical = el.getAttribute("data-orientation") === "vertical", rtl = getComputedStyle(el).direction === "rtl";
+            const sobe = e.key === "ArrowUp" || e.key === "PageUp" || e.key === "End" || (e.key === "ArrowRight" && !rtl) || (e.key === "ArrowLeft" && rtl);
+            const desce = e.key === "ArrowDown" || e.key === "PageDown" || e.key === "Home" || (e.key === "ArrowLeft" && !rtl) || (e.key === "ArrowRight" && rtl);
+            const lado = sobe && v >= max ? 1 : desce && v <= min ? -1 : 0;
+            if (!lado)
+                return;
+            // o lado NA TELA: para cima é menos no eixo vertical; na escrita da direita para a esquerda, o máximo fica à esquerda
+            const tela = vertical ? -lado : rtl ? -lado : lado;
+            paradas.get(alca)?.();
+            paradas.set(alca, animarMola(0, 0, "elastic", (x) => { alca.style.transform = vertical ? `translateY(${x}px)` : `translateX(${x}px)`; }, { v: tela * 240, eps: 0.05, aoFim: () => { alca.style.removeProperty("transform"); paradas.delete(alca); } }));
+        };
+        el.addEventListener("keydown", tecla, true);
+        return () => { el.removeEventListener("keydown", tecla, true); paradas.forEach(p => p()); };
+    }, [ativo]);
+}
+/**
+ * O IMPULSO AO SOLTAR (o `Slider`): mede a velocidade do arrasto nos últimos instantes e, se a mão SOLTOU andando rápido (um
+ * gesto de jogar, não o de ajustar), chama `aoJogar(fracao)` com o quanto a alça ainda andaria, em fração do trilho. Quem
+ * move o valor é o componente (ele sabe o passo e as pontas). Com menos movimento, nada.
+ */
+export const IMPULSO_MINIMO = 900; // px/s: abaixo disso é ajuste, não jogada
+const IMPULSO_TEMPO = 0.12; // s: quanto da velocidade vira caminho a mais
+export function useImpulso(raiz, ativo, aoJogar) {
+    const jogar = useRef(aoJogar);
+    jogar.current = aoJogar;
+    useLayoutEffect(() => {
+        const el = raiz.current;
+        if (!ativo || !el)
+            return;
+        const controle = el.querySelector(".slider-control"), trilho = el.querySelector(".slider-track");
+        if (!controle || !trilho)
+            return;
+        let amostras = [], ligado = false;
+        const vertical = () => el.getAttribute("data-orientation") === "vertical";
+        const ponto = (e) => vertical() ? -e.clientY : (getComputedStyle(el).direction === "rtl" ? -e.clientX : e.clientX);
+        const mover = (e) => { if (!ligado)
+            return; amostras.push({ p: ponto(e), t: e.timeStamp }); while (amostras.length > 2 && e.timeStamp - amostras[0].t > 100)
+            amostras.shift(); };
+        const descer = (e) => { if (e.button !== 0)
+            return; ligado = true; amostras = [{ p: ponto(e), t: e.timeStamp }]; };
+        const soltar = (e) => {
+            if (!ligado)
+                return;
+            ligado = false;
+            const a = amostras[0], b = amostras[amostras.length - 1];
+            amostras = [];
+            if (!a || !b || b.t - a.t < 16 || e.timeStamp - b.t > 60 || reduzMovimento())
+                return;
+            const v = (b.p - a.p) / ((b.t - a.t) / 1000);
+            if (Math.abs(v) < IMPULSO_MINIMO)
+                return;
+            const largura = vertical() ? trilho.clientHeight : trilho.clientWidth;
+            if (!largura)
+                return;
+            jogar.current(v * IMPULSO_TEMPO / largura);
+        };
+        controle.addEventListener("pointerdown", descer, true);
+        document.addEventListener("pointermove", mover, { capture: true, passive: true });
+        document.addEventListener("pointerup", soltar, true);
+        return () => {
+            controle.removeEventListener("pointerdown", descer, true);
+            document.removeEventListener("pointermove", mover, true);
+            document.removeEventListener("pointerup", soltar, true);
+        };
+    }, [ativo]);
 }

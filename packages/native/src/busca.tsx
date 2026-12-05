@@ -67,7 +67,7 @@
 // folha, e ele leva `search` — que mapeia nos dois.
 import * as React from "react";
 import {
-  Animated, Easing, FlatList, Modal, PanResponder, Platform, Pressable, TextInput, View, type TextInputProps,
+  Animated, Easing, FlatList, Modal, PanResponder, Platform, Pressable, TextInput, View, useWindowDimensions, type TextInputProps,
   type StyleProp, type ViewStyle,
 } from "react-native";
 import {IconButton} from "./actions.js";
@@ -316,6 +316,7 @@ export function Combobox({
   // A folha sai do fluxo: pinta com os tokens do APP (ADR-0063 — ver `useTokensDoApp`).
   const tf = useTokensDoApp();
   const sf = folha(tf);
+  const altoDaTela = useWindowDimensions().height;
   const peleDaMarca = usePeleSobreAMarca();
   const strings = useAureaStrings();
   const campo = useCampo();
@@ -375,6 +376,21 @@ export function Combobox({
   const arrasto = React.useRef(new Animated.Value(0)).current;
   const altura = React.useRef(0);
   React.useEffect(() => { if (!aberto) arrasto.setValue(0); }, [aberto, arrasto]);
+  // A FOLHA ACOMPANHA O FILTRO (o lote 148, como a lista da web): a folha está presa embaixo, e quando o filtro muda a altura
+  // dela, a borda de cima pularia. Ela passa a DESLIZAR: começa onde estava (um deslocamento do tamanho da diferença) e vai
+  // ao lugar novo com a mola suave, pelo motor do aparelho. Embaixo dela, um avental da mesma cor cobre o vão quando ela
+  // encolhe. A primeira medida de cada abertura não anda; com menos movimento, nada anda.
+  const ajuste = React.useRef(new Animated.Value(0)).current;
+  const alturaVista = React.useRef<number | null>(null);
+  React.useEffect(() => { if (!aberto) { alturaVista.current = null; ajuste.setValue(0); } }, [aberto, ajuste]);
+  const aoMedirFolha = (h: number) => {
+    altura.current = h;
+    const antes = alturaVista.current; alturaVista.current = h;
+    if (antes == null || reduzir !== false || Math.abs(h - antes) < 0.5) return;
+    ajuste.stopAnimation();
+    ajuste.setValue(h - antes);
+    Animated.spring(ajuste, {toValue: 0, ...t.spring.springSmooth, useNativeDriver: driverNativo()}).start();
+  };
 
   const gestos = React.useMemo(() => PanResponder.create({
     onMoveShouldSetPanResponder: (_e, g) => draggable && g.dy > 6,
@@ -483,8 +499,11 @@ export function Combobox({
                      testID={testID ? `${testID}-fundo` : undefined} />
           {/* E4: a folha NÃO reivindica mais o toque — ver o `Select` (`inputs.tsx`), mesma causa
               suspeita e mesma razão de ser seguro: o fundo é irmão. */}
-          <Animated.View style={[sf.lista, {transform: [{translateY: arrasto}]}]}
-                         onLayout={(e) => { altura.current = e.nativeEvent.layout.height; }}>
+          <Animated.View style={[sf.lista, {transform: [{translateY: Animated.add(arrasto, ajuste)}]}]}
+                         onLayout={(e) => aoMedirFolha(e.nativeEvent.layout.height)}>
+            {/* O avental (o lote 148): só desenho, embaixo da folha, para a folha que encolhe não deixar o vão à mostra. */}
+            <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+                  style={{position: "absolute", left: 0, right: 0, top: "100%", height: altoDaTela, backgroundColor: tf.color.popover}} />
             {/* 🔴 O PUXADOR E O ARRASTO SÃO A SAÍDA DO iOS, e eles são cópia deliberada do
                 `BottomSheet` (`overlays.tsx:433-470`) — mesma medida, mesmo limiar, mesma curva.
                 ⚠ **O gesto mora SÓ no cabeçalho, e essa é a diferença em relação ao Lote 5.**
@@ -676,6 +695,10 @@ export function SearchField({
   // o botão de limpar precisa para saber se tem o que limpar.
   const [interno, setInterno] = React.useState("");
   const texto = value ?? interno;
+  // O lote 147: o x de limpar entra crescendo de 0,5 com a mola firme, como o x do `Combobox` (a marca que entra, do lote
+  // 139); sai de uma vez. O que já estava na tela ao abrir não entra. Com menos movimento, nada se move.
+  const comX = clearable && texto.length > 0 && !inativo;
+  const x = useMarcaQueEntra(comX);
 
   const relogio = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelar = React.useCallback(() => {
@@ -746,10 +769,13 @@ export function SearchField({
           semAnelDaWeb(),
         ]}
       />
-      {clearable && texto.length > 0 && !inativo && (
-        <IconButton name="x" label={strings.searchClear} appearance="ghost" size="sm"
-                    onPress={() => digitar("")}
-                    testID={testID ? `${testID}-limpar` : undefined} />
+      {comX && (
+        <Animated.View style={{opacity: x.interpolate({inputRange: [0, 0.5], outputRange: [0, 1], extrapolate: "clamp"}),
+                               transform: [{scale: x.interpolate({inputRange: [0, 1], outputRange: [0.5, 1]})}]}}>
+          <IconButton name="x" label={strings.searchClear} appearance="ghost" size="sm"
+                      onPress={() => digitar("")}
+                      testID={testID ? `${testID}-limpar` : undefined} />
+        </Animated.View>
       )}
     </View>
   );

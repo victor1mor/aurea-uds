@@ -65,6 +65,7 @@ import {IconeEmMoldura} from "./moldura.js";
 import {Text} from "./text.js";
 import {estiloQueAssenta} from "./vida.js";
 import {useNovidadeQueEntra} from "./vida-dados.js";
+import {useLinhasQueDeslizam, useTrilhaQueSeDesenha} from "./vida-graficos.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
 
@@ -224,6 +225,8 @@ export function Timeline({items, variant, virtualized = false, style, testID}: T
   const marcador = comMoldura ? t.size.space10 : t.size.space3;
   // os itens se comparam pelo título (a chave do item é a posição, e a de todos muda quando um chega no topo)
   const novidade = useNovidadeQueEntra(items.map((i, n) => typeof i.title === "string" ? i.title : `#${n}`));
+  // A TRILHA SE DESENHA (o lote 151): ao nascer, o trilho cresce de cima para baixo e os pontos entram um depois do outro
+  const desenho = useTrilhaQueSeDesenha(items.length);
   // O `time` (ADR-0084): a hora numa coluna de 52 (`space12` + `space1`, a mesma da web) à esquerda do ponto; o ponto, o
   // trilho e o texto "entre" andam junto com ela.
   const colunaDaHora = variant === "time" ? t.size.space12 + t.size.space1 : 0;
@@ -241,11 +244,15 @@ export function Timeline({items, variant, virtualized = false, style, testID}: T
   const desenhar = React.useCallback((item: AureaTimelineItem, n: number) => {
     const titulo = typeof item.title === "string"
       ? <Text size="md" weight={600} style={s.tituloQueEncolhe}>{item.title}</Text> : item.title;
+    const vp = desenho.ponto(n);
+    const entra = {opacity: vp.interpolate({inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: "clamp"}),
+      transform: [{scale: vp.interpolate({inputRange: [0, 1], outputRange: [0.4, 1]})}]};
     const ponto = item.icon != null
-      ? <IconeEmMoldura icon={item.icon} tone={item.tone} moldura={t.size.space10}
-                        glifo={t.size.iconMd} sobre={t.color.surface1} />
-      : comMoldura ? <View style={s.colunaDoPonto}><View style={[s.ponto, peleDoPontoEm(n)]} /></View>
-      : <View style={[s.ponto, peleDoPontoEm(n)]} />;
+      ? <Animated.View style={entra}><IconeEmMoldura icon={item.icon} tone={item.tone} moldura={t.size.space10}
+                        glifo={t.size.iconMd} sobre={t.color.surface1} /></Animated.View>
+      // o ponto é o de sempre; quem entra crescendo (o lote 151) é a camada em volta dele
+      : comMoldura ? <View style={s.colunaDoPonto}><Animated.View style={entra}><View style={[s.ponto, peleDoPontoEm(n)]} /></Animated.View></View>
+      : <Animated.View style={entra}><View style={[s.ponto, peleDoPontoEm(n)]} /></Animated.View>;
     const entre = item.between != null && n < items.length - 1 ? (
       <View style={[s.entre, {paddingLeft: recuo + marcador + t.size.space3}]}>
         {typeof item.between === "string"
@@ -287,7 +294,7 @@ export function Timeline({items, variant, virtualized = false, style, testID}: T
         {entre}
       </View>
     );
-  }, [s, t, comMoldura, marcador, items.length, colunaDaHora, recuo, variant]);
+  }, [s, t, comMoldura, marcador, items.length, colunaDaHora, recuo, variant, desenho]);
 
   if (virtualized) {
     return (
@@ -309,7 +316,14 @@ export function Timeline({items, variant, virtualized = false, style, testID}: T
 
   return (
     <View accessibilityRole="list" style={[s.trilha, style]} testID={testID} {...marcaDoEstilo("timelineStyle", variant)}>
-      {items.length > 0 ? <View style={[s.trilho, {left: recuo + marcador / 2}]} /> : null}
+      {/* O trilho é o de sempre; quem cresce de cima para baixo (o lote 151) é uma camada do tamanho da lista em volta dele,
+          para o trilho continuar no mesmo lugar, com a mesma cor e a mesma espessura. */}
+      {items.length > 0 ? (
+        <Animated.View pointerEvents="none" style={{position: "absolute", top: 0, right: 0, bottom: 0, left: 0,
+          transformOrigin: "top", transform: [{scaleY: desenho.trilho}]}}>
+          <View style={[s.trilho, {left: recuo + marcador / 2}]} />
+        </Animated.View>
+      ) : null}
       {items.map((item, n) => {
         // A NOVIDADE ENTRA (o lote 138b): o item que acabou de chegar sobe `space2` aparecendo, com a mola suave
         const v = novidade(n);
@@ -528,6 +542,10 @@ export function Table<T>({
   );
 
   const nomeDaLista = typeof caption === "string" ? caption : strings.tableLabel;
+  // AS LINHAS DESLIZAM (o lote 151): quando o app reordena (com `keyExtractor`), cada linha parte de onde estava e assenta
+  // no lugar novo com a mola firme. Sem `keyExtractor` a chave é a posição, e nada se move.
+  const chaves = keyExtractor && !virtualized ? rows.map((linha, n) => keyExtractor(linha, n)) : [];
+  const deslize = useLinhasQueDeslizam(chaves);
 
   if (rows.length === 0) {
     return (
@@ -556,12 +574,18 @@ export function Table<T>({
   return (
     <View accessibilityRole="list" accessibilityLabel={nomeDaLista}
           style={[agrupada ? s.grupo : s.tabela, soltas && s.tabelaSolta, style]} testID={testID}>
-      {rows.map((linha, n) => (
-        <React.Fragment key={chave(linha, n)}>
-          {agrupada && n > 0 ? <View aria-hidden style={s.divisoria} /> : null}
-          {desenharLinha(linha, n)}
-        </React.Fragment>
-      ))}
+      {rows.map((linha, n) => {
+        const k = chave(linha, n);
+        const d = keyExtractor ? deslize.deslocamento(k) : null;
+        return (
+          <React.Fragment key={k}>
+            {agrupada && n > 0 ? <View aria-hidden style={s.divisoria} /> : null}
+            {keyExtractor
+              ? <Animated.View onLayout={deslize.aoMedir(k)} style={d ? {transform: [{translateY: d}]} : undefined}>{desenharLinha(linha, n)}</Animated.View>
+              : desenharLinha(linha, n)}
+          </React.Fragment>
+        );
+      })}
     </View>
   );
 }

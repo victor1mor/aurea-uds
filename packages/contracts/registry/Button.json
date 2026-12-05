@@ -175,6 +175,12 @@
       "description": "Shows the spinner in place of the leading icon, sets aria-busy and blocks interaction. The label stays. On native the same: the spinner takes the icon colour and size, the press is blocked and the screen reader hears busy."
     },
     {
+      "name": "loadingText",
+      "type": "string | false",
+      "default": "—",
+      "description": "The label while busy. Without it, the label stays, as always. With a string, it takes the place of the children while loading (\"Saving…\"): only the letters that change rise in, and the width follows on a spring. false: the label leaves and the button folds into a circle with only the spinner (the width springs to the height); the screen reader still hears the button's name. No effect with fullWidth or grow. Web and native."
+    },
+    {
       "name": "disabled",
       "type": "boolean",
       "default": "false",
@@ -269,6 +275,12 @@
       "type": "ReactElement",
       "default": "—",
       "description": "The element drawn instead of the <button>/<a> — your router's link, e.g. render={<Link href=\"/reports\" />}. It receives the button's skin, content (icons, label, shortcut) and attributes; the destination is its own. Disabled or loading, its click is blocked too, like the disabled link."
+    },
+    {
+      "name": "keepWidth",
+      "type": "boolean",
+      "default": "false",
+      "description": "The button never gets narrower than it has been: the label changes (Subscribe → Subscribed) and the width stays, so the form around it does not move. A wider label grows on the spring."
     },
     {
       "name": "share",

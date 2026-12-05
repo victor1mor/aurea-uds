@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.111.0
+
+December 5, 2026
+
+The rest of the motion effects across text fields, choice fields, buttons and navigation, notices and overlays, charts and tables, and agents and chat — with the new options some of them need.
+
+[Read full release notes →](https://aureauds.dev/release-v0-111-0.md)
+
 ## v0.110.0
 
 December 4, 2026

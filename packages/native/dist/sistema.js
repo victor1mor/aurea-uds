@@ -44,7 +44,7 @@ import { alturaDoTamanho, respiroDoTamanho, useCampo } from "./inputs.js";
 import { FotoAmpliada, Image } from "./midia.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
-import { useEntradaNova } from "./vida.js";
+import { useEntradaNova, TextoQueTroca } from "./vida.js";
 const folha = criarFolha((t) => ({
     gatilho: {
         flexDirection: "row", alignItems: "center", justifyContent: "space-between",
@@ -177,7 +177,19 @@ export function DatePicker({ value, onChange, mode = "date", minimumDate, maximu
         setAbertoNoIOS(true);
     }, [value, mode, minimumDate, maximumDate, receber]);
     const mostrarSeletorIOS = abertoNoIOS && Platform.OS !== "android";
-    const conteudo = (_jsxs(_Fragment, { children: [_jsx(Text, { size: tam === "sm" ? "xs" : tam === "lg" ? "base" : "md", tone: value ? "default" : "subtle", numberOfLines: 1, children: texto }), icon && _jsx(Icon, { name: icon, size: "sm", color: t.color.subtleForeground })] }));
+    // O lote 148 (como a web): a data nova troca SÓ nas partes que mudam — a que fica depois chega de baixo, a que fica antes,
+    // de cima (a hora também, no `mode="time"`). Sem o borrão da web (o aparelho não tem). O vazio e a primeira data, não.
+    const momento = value?.getTime();
+    const direcao = React.useRef({ t: momento, s: 1 });
+    if (momento !== direcao.current.t) {
+        if (direcao.current.t !== undefined && momento !== undefined)
+            direcao.current.s = momento < direcao.current.t ? -1 : 1;
+        direcao.current.t = momento;
+    }
+    const tamDaLetra = tam === "sm" ? "xs" : tam === "lg" ? "base" : "md";
+    const conteudo = (_jsxs(_Fragment, { children: [value
+                ? _jsx(TextoQueTroca, { sentido: direcao.current.s, render: (x) => _jsx(Text, { size: tamDaLetra, tone: "default", numberOfLines: 1, children: x }), children: texto })
+                : _jsx(Text, { size: tamDaLetra, tone: "subtle", numberOfLines: 1, children: texto }), icon && _jsx(Icon, { name: icon, size: "sm", color: t.color.subtleForeground })] }));
     // 0.32.0: a medida do campo vem do `inputs.tsx` — a altura de toque (48 no `md`; era 36) e 12
     // dos lados (era 13). Era uma cópia das contas de lá.
     const pele = [

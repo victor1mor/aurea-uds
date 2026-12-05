@@ -119,6 +119,12 @@
       "type": "boolean",
       "default": "true",
       "description": "The body scrolls, with the title and the footer held in place. Turn it off when the content already scrolls on its own (a long list, a conversation): the body stops scrolling and hands the remaining height to the content. The same prop as the native package."
+    },
+    {
+      "name": "origin",
+      "type": "RefObject<HTMLElement>",
+      "default": "none",
+      "description": "Where the dialog is born (a quick look): the ref of an element, such as a Card. On open, the dialog leaves that element's box and grows to its place on the smooth spring, and the content shows once it is almost there; on close it goes back into the element, faster. With reduced motion it opens as usual. Web only."
     }
   ],
   "sizeProp": "size",

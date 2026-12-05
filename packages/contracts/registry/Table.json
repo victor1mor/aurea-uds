@@ -21,7 +21,8 @@
     "fit",
     "differences-only",
     "best",
-    "same"
+    "same",
+    "column-highlight"
   ],
   "tokens": [
     "--border",
@@ -111,10 +112,16 @@
       "description": "Gives every other body row a fill — the 1st, the 3rd and so on — so the eye can follow a row across a wide table. Works with both variants; in rows, the striped rows take the 16 corner. It is a fill, not a line. On React Native the striped cards are the text at 6% over the card; with rows, the text at 6% with the 16 corner."
     },
     {
+      "name": "highlightColumn",
+      "type": "number",
+      "default": "none",
+      "description": "The highlighted column, counted from 0 in reading order: its cells get the yellow at 10% over the cell fill (group bands are left out). When it changes, the highlight glides from the old column to the new one on the firm spring. Color only: also say in text which one is chosen (a Badge in the header), because color alone does not reach someone who cannot see it (WCAG 1.4.1). Web only."
+    },
+    {
       "name": "children",
       "type": "ReactNode",
       "default": "—",
-      "description": "The <thead> and <tbody>, written by you. This is the presentational table; the one that sorts, filters and pages is DataGrid."
+      "description": "The <thead> and <tbody>, written by you. This is the presentational table; the one that sorts, filters and pages is DataGrid. A cell marked data-roll rolls its number when the text changes (a plan's price going from monthly to yearly): the digits turn the way the number moved, the same rolling number as the KPI. The screen reader reads the cell, which already holds the new value."
     },
     {
       "name": "className",

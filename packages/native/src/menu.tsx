@@ -36,6 +36,8 @@ import {Text} from "./text.js";
 import {ForaDaMarca, useDirecaoRtl, useTokensDoApp} from "./theme.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
 import {estiloDaCascata} from "./vida.js";
+import {BottomSheet} from "./overlays.js";
+import {breakpoints} from "@aurea-uds/tokens/native";
 import type {AureaTokens} from "./tokens.js";
 
 /** O lado do gatilho onde a camada abre. FÍSICO, como o `OverlaySide` da web. */
@@ -551,6 +553,13 @@ export interface DropdownMenuProps {
   side?: AureaOverlaySide;
   /** O nome do menu para o leitor de tela. */
   label?: string;
+  /**
+   * NO CELULAR, A FOLHA DE BAIXO (o lote 149, o mesmo nome da web): na tela estreita (abaixo do `breakpointMd` — o telefone
+   * em pé), o menu sobe da borda de baixo como a `BottomSheet`, perto do polegar, segue o dedo para baixo e fecha ao passar
+   * de um terço ou num toque rápido. No tablet e na tela larga, o menu preso ao gatilho de sempre. O `label` vira o título
+   * da folha.
+   */
+  mobileSheet?: boolean;
   testID?: string;
 }
 
@@ -578,7 +587,8 @@ const apagado = (k: string, aberto: string | null) =>
  * O estado de quem alterna sem ser controlado (`defaultChecked`, `defaultValue`) mora AQUI, e não no
  * painel: o painel desmonta ao fechar, e o item marcado tem de continuar marcado na próxima vez.
  */
-export function DropdownMenu({trigger, items, side = "bottom", label, testID}: DropdownMenuProps) {
+export function DropdownMenu({trigger, items, side = "bottom", label, mobileSheet = false, testID}: DropdownMenuProps) {
+  const {width: W} = useWindowDimensions();
   const tf = useTokensDoApp();
   const s = folha(tf);
   const [subAberto, setSubAberto] = React.useState<string | null>(null);
@@ -588,6 +598,16 @@ export function DropdownMenu({trigger, items, side = "bottom", label, testID}: D
   const c = useCamada(trigger, fecharSub);
   const marcar = React.useCallback((k: string, v: boolean | string) => setMarcado((m) => ({...m, [k]: v})), []);
   const ctx: Contexto = {tf, s, subAberto, setSubAberto, marcado, marcar, fechar: c.fechar};
+  if (mobileSheet && W < breakpoints.breakpointMd) {
+    return (
+      <>
+        {c.gatilho}
+        <BottomSheet open={c.aberto} onClose={c.fechar} title={label ?? ""} testID={testID}>
+          <View accessibilityRole="menu" accessibilityLabel={label}>{renderizar(items, "", null, ctx)}</View>
+        </BottomSheet>
+      </>
+    );
+  }
   return (
     <>
       {c.gatilho}

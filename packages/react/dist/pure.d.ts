@@ -61,6 +61,7 @@ export interface AureaStrings {
     comboboxRemove: string;
     comboboxLoading: string;
     fileDropPrompt: string;
+    fileDropActive: string;
     fileAdded: string;
     fileRemoved: string;
     fileRemove: string;
@@ -280,6 +281,10 @@ export interface AureaStrings {
     consentSaved: string;
     consentHide: string;
     universalState: Record<UniversalState, string>;
+    chatStop: string;
+    chatReactions: string;
+    eventStreamNew: string;
+    healthLatency: string;
 }
 export declare const defaultStrings: AureaStrings;
 export declare const ptBR: AureaStrings;

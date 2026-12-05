@@ -60,7 +60,7 @@
 // as medidas do pacote NATIVO da referência — ver a folha, logo abaixo.
 import * as React from "react";
 import {
-  Animated, Modal, PanResponder, Pressable, ScrollView, View,
+  Animated, Modal, PanResponder, Pressable, ScrollView, View, useWindowDimensions,
   type StyleProp, type ViewStyle,
 } from "react-native";
 import {Button} from "./actions.js";
@@ -72,7 +72,7 @@ import {KeyboardAvoiding} from "./inputs.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useTokensDoApp, ForaDaMarca} from "./theme.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
-import {comResistencia, estiloQueAssenta, useEntradaQueAssenta} from "./vida.js";
+import {alturaDaParada, comResistencia, escolherParada, estiloQueAssenta, useEntradaQueAssenta, useSobeQuandoMuda} from "./vida.js";
 import type {AureaTokens} from "./tokens.js";
 
 const folha = criarFolha((t: AureaTokens) => ({
@@ -232,6 +232,8 @@ export function Dialog({
   const Corpo = scroll ? ScrollView : View;
   // O lote 137: a janela sobe 8 e cresce de 0,96 com a mola suave, enquanto o véu aparece (o `fade` do `Modal`).
   const entrada = useEntradaQueAssenta(open);
+  // O lote 150: o título NOVO sobe (a janela aberta que muda de passo), como na web. Só texto.
+  const sobe = useSobeQuandoMuda(typeof title === "string" || typeof title === "number" ? title : null);
   return (
     <ForaDaMarca>
     <Modal visible={open} transparent animationType="fade" statusBarTranslucent
@@ -243,8 +245,10 @@ export function Dialog({
           {/* 0.32.0: o título 18 em peso médio (era 600), e o X no canto, fora do fluxo — o
               `CloseButton` (era um `IconButton` fantasma em linha com o título). Na árvore ele vem
               logo depois do título, como antes: o leitor de tela lê o nome da janela e a saída. */}
-          <Text size="lg" weight={500} accessibilityRole="header"
-                style={[s.tituloDaJanela, s.tituloComFechar]}>{title}</Text>
+          <Animated.View style={sobe}>
+            <Text size="lg" weight={500} accessibilityRole="header"
+                  style={[s.tituloDaJanela, s.tituloComFechar]}>{title}</Text>
+          </Animated.View>
           <View style={s.fechar}><CloseButton onPress={onClose} /></View>
           <Corpo {...(scroll ? {contentContainerStyle: s.corpo} : {style: s.corpo})}>
             {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
@@ -307,6 +311,7 @@ export function ConfirmDialog({
   const s = folha(t);
   const strings = useAureaStrings();
   const entrada = useEntradaQueAssenta(open);
+  const sobe = useSobeQuandoMuda(typeof title === "string" || typeof title === "number" ? title : null);
   return (
     <ForaDaMarca>
     <Modal visible={open} transparent animationType="fade" statusBarTranslucent
@@ -318,7 +323,9 @@ export function ConfirmDialog({
                        style={[s.superficie, s.confirmar, estiloQueAssenta(entrada, {sobe: t.size.space2, escala: 0.96})]}>
           {/* O título do `Dialog` (0.32.0: 18 em peso médio, 8 até a frase), sem o X: a saída
               daqui é o Cancelar. A frase continua 16 (o `md` do telefone), a descrição da referência. */}
-          <Text size="lg" weight={500} accessibilityRole="header" style={s.tituloDaJanela}>{title}</Text>
+          <Animated.View style={sobe}>
+            <Text size="lg" weight={500} accessibilityRole="header" style={s.tituloDaJanela}>{title}</Text>
+          </Animated.View>
           <View style={s.corpo}>
             {typeof description === "string"
               ? <Text size="md" tone="muted">{description}</Text>
@@ -383,8 +390,34 @@ export function Drawer({
   const reduzir = useReduceMotion();
   const progresso = React.useRef(new Animated.Value(0)).current;
   const Corpo = scroll ? ScrollView : View;
+  // O lote 150 (o 1.0-G): A GAVETA SE ARRASTA, como a da web. Para o lado da borda, ela segue o dedo; soltar além de um terço
+  // da largura (ou jogando) fecha com a velocidade do dedo; antes disso, volta com a mola suave. Para dentro, cede pouco,
+  // com resistência (no máximo `space6`). Com menos movimento, não se arrasta: o X e o fundo fecham.
+  const arrasto = React.useRef(new Animated.Value(0)).current;
+  const largura = React.useRef(0);
+  const lado = side === "right" ? 1 : -1;
+  const gestos = React.useMemo(() => PanResponder.create({
+    onMoveShouldSetPanResponder: (_e, g) => reduzir === false && Math.abs(g.dx) > 6 && Math.abs(g.dx) > Math.abs(g.dy),
+    // Pegou o arrasto de lado, não solta no meio: sem isto, a área que rola por dentro tomava o gesto no quadro seguinte
+    // (medido no navegador: a gaveta ganhava e perdia o gesto na hora, e não andava).
+    onPanResponderTerminationRequest: () => false,
+    onPanResponderMove: (_e, g) => {
+      const d = g.dx * lado;
+      arrasto.setValue(lado * (d > 0 ? d : -comResistencia(-d, t.size.space6)));
+    },
+    onPanResponderRelease: (_e, g) => {
+      const d = g.dx * lado, v = g.vx * lado;
+      if (d > Math.max(t.size.space20, largura.current / 3) || v > 0.5) {
+        Animated.spring(arrasto, {toValue: lado * (largura.current || 480), velocity: g.vx, ...t.spring.springFirm,
+          useNativeDriver: driverNativo(), overshootClamping: true}).start(() => onClose());
+        return;
+      }
+      Animated.spring(arrasto, {toValue: 0, velocity: g.vx, ...t.spring.springSmooth, useNativeDriver: driverNativo()}).start();
+    },
+  }), [reduzir, lado, arrasto, onClose, t.size.space6, t.size.space20, t.spring.springFirm, t.spring.springSmooth]);
 
   React.useEffect(() => {
+    if (open) arrasto.setValue(0);
     if (!open) { progresso.setValue(0); return; }
     // `reduzir !== false` e não `reduzir === true`: enquanto a leitura não voltou (`null`), o
     // silêncio é o certo. Animar no escuro é tocar um quadro na cara de quem pediu que não.
@@ -408,9 +441,11 @@ export function Drawer({
         <Pressable style={s.fundoDeToque} onPress={onClose} accessible={false}
                    testID={testID ? `${testID}-fundo` : undefined} />
         <Animated.View
+          {...gestos.panHandlers}
+          onLayout={(e) => { largura.current = e.nativeEvent.layout.width; }}
           style={[
             s.gaveta, side === "right" ? s.gavetaDireita : s.gavetaEsquerda,
-            {transform: [{translateX: desloca}]}, style,
+            {transform: [{translateX: Animated.add(desloca, arrasto)}]}, style,
           ]}>
           {/* 0.32.0: a anatomia do `Dialog` (a da referência, como a gaveta da web desta versão): o
               título 18 em peso médio, 8 até o corpo, e o X no canto, solto do fluxo — o `CloseButton`. */}
@@ -442,6 +477,14 @@ export interface BottomSheetProps {
   grabber?: boolean;
   /** Arrastar para baixo fecha. Ligado; desligue quando o conteúdo rolar na horizontal. */
   draggable?: boolean;
+  /**
+   * As ALTURAS em que a folha para (o lote 150, o mesmo nome da web): até 1, a fração da tela; acima de 1, pontos. Arrastar
+   * e soltar escolhe a altura pela posição e pela velocidade do dedo; abaixo da menor, fecha. Sem elas, a folha tem a
+   * altura do conteúdo, como sempre.
+   */
+  snapPoints?: number[];
+  /** A altura em que ela abre. Sem ela, a primeira de `snapPoints`. */
+  defaultSnapPoint?: number;
   scroll?: boolean;
   style?: StyleProp<ViewStyle>;
   testID?: string;
@@ -470,7 +513,7 @@ export interface BottomSheetProps {
  * terço da altura da folha. Fechar cedo demais é como um gesto de fechar vira perda de dado.
  */
 export function BottomSheet({
-  open, title, children, onClose, grabber = true, draggable = true, scroll = true, style, testID,
+  open, title, children, onClose, grabber = true, draggable = true, snapPoints, defaultSnapPoint, scroll = true, style, testID,
 }: BottomSheetProps) {
   const t = useTokensDoApp();
   const s = folha(t);
@@ -479,23 +522,50 @@ export function BottomSheet({
   const altura = React.useRef(0);
   const [alturaDaFolha, setAlturaDaFolha] = React.useState(0);
   const Corpo = scroll ? ScrollView : View;
+  // O lote 150: as alturas de parada. A folha tem a MAIOR delas; cada parada é um deslocamento para baixo (a maior, 0).
+  const {height: tela} = useWindowDimensions();
+  const chaveDasParadas = snapPoints?.join(",") ?? "";
+  const paradas = React.useMemo(() => {
+    if (!snapPoints?.length) return null;
+    const alturas = snapPoints.map((v) => alturaDaParada(v, tela));
+    const maior = Math.max(...alturas);
+    const inicial = alturaDaParada(defaultSnapPoint ?? snapPoints[0], tela);
+    return {maior, deslocamentos: alturas.map((h) => maior - h), inicial: Math.max(0, maior - inicial)};
+  }, [chaveDasParadas, defaultSnapPoint, tela]);
+  const base = React.useRef(0);
 
   // O lote 137: a folha volta ao lugar quando ABRE (era quando fechava — e, no fechar por arrasto, ela pulava de volta
-  // enquanto o `Modal` ainda descia).
-  React.useLayoutEffect(() => { if (open) arrasto.setValue(0); }, [open, arrasto]);
+  // enquanto o `Modal` ainda descia). Com alturas, ela abre na altura escolhida.
+  React.useLayoutEffect(() => { if (open) { base.current = paradas?.inicial ?? 0; arrasto.setValue(base.current); } }, [open, arrasto]);
 
   const gestos = React.useMemo(
     () =>
       PanResponder.create({
         // Só reivindica o gesto DEPOIS de 6dp para baixo. Reivindicar no toque roubaria o
         // primeiro toque de todo botão dentro da folha.
-        onMoveShouldSetPanResponder: (_e, g) => draggable && g.dy > 6,
+        // Com alturas, puxar para CIMA também é dela, enquanto ela não está na maior (depois, quem rola é o conteúdo).
+        onMoveShouldSetPanResponder: (_e, g) => draggable && (g.dy > 6 || (paradas != null && base.current > 0 && g.dy < -6)),
         // O lote 137: para baixo, a folha segue o dedo; se o dedo volta para cima do ponto de partida, ela cede pouco,
-        // com resistência (no máximo `space6`), em vez de parar seca.
+        // com resistência (no máximo `space6`), em vez de parar seca. Com alturas, a resistência começa acima da MAIOR.
         onPanResponderMove: (_e, g) => {
-          arrasto.setValue(g.dy > 0 ? g.dy : -comResistencia(-g.dy, t.size.space6));
+          const y = base.current + g.dy;
+          arrasto.setValue(y > 0 ? y : -comResistencia(-y, t.size.space6));
         },
         onPanResponderRelease: (_e, g) => {
+          if (paradas) {
+            // A mão projeta a folha (a velocidade vezes o tempo lento) e ela vai à altura mais perto — ou fecha.
+            const alvo = escolherParada(base.current + g.dy, g.vy, paradas.deslocamentos, paradas.maior, t.size.durationSlow);
+            if (alvo === paradas.maior) {
+              if (reduzir !== false) { onClose(); return; }
+              Animated.spring(arrasto, {toValue: paradas.maior, velocity: g.vy, ...t.spring.springFirm,
+                useNativeDriver: driverNativo(), overshootClamping: true}).start(() => onClose());
+              return;
+            }
+            base.current = alvo;
+            if (reduzir !== false) { arrasto.setValue(alvo); return; }
+            Animated.spring(arrasto, {toValue: alvo, velocity: g.vy, ...t.spring.springSmooth, useNativeDriver: driverNativo()}).start();
+            return;
+          }
           const limiar = Math.max(80, altura.current / 3);
           if (g.dy > limiar || g.vy > 1.2) {
             if (reduzir !== false || !altura.current) { onClose(); return; }
@@ -509,7 +579,7 @@ export function BottomSheet({
           Animated.spring(arrasto, {toValue: 0, velocity: g.vy, ...t.spring.springSmooth, useNativeDriver: driverNativo()}).start();
         },
       }),
-    [draggable, onClose, arrasto, reduzir, t.spring.springFirm, t.spring.springSmooth, t.size.space6],
+    [draggable, onClose, arrasto, reduzir, paradas, t.spring.springFirm, t.spring.springSmooth, t.size.space6, t.size.durationSlow],
   );
   // O véu acompanha: com a folha descendo, ele clareia junto (até 30% no fim do caminho).
   const veu = alturaDaFolha > 0
@@ -532,7 +602,8 @@ export function BottomSheet({
           {...naoAtravessa}
           {...gestos.panHandlers}
           onLayout={(e) => { altura.current = e.nativeEvent.layout.height; setAlturaDaFolha(altura.current); }}
-          style={[s.folhaBaixo, !grabber && s.folhaSemPuxador, {transform: [{translateY: arrasto}]}, style]}>
+          style={[s.folhaBaixo, !grabber && s.folhaSemPuxador, paradas && {height: paradas.maior, maxHeight: paradas.maior},
+            {transform: [{translateY: arrasto}]}, style]}>
           {grabber ? (
             // Sem papel e sem nome: o puxador é decoração de uma superfície que já é alcançável
             // por outros caminhos. Anunciá-lo poria um "botão" sem ação na varredura do leitor.

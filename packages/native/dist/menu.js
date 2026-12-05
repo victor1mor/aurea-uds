@@ -34,6 +34,8 @@ import { Text } from "./text.js";
 import { ForaDaMarca, useDirecaoRtl, useTokensDoApp } from "./theme.js";
 import { useReduceMotion, driverNativo } from "./movimento.js";
 import { estiloDaCascata } from "./vida.js";
+import { BottomSheet } from "./overlays.js";
+import { breakpoints } from "@aurea-uds/tokens/native";
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // A folha
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -403,7 +405,8 @@ const apagado = (k, aberto) => aberto != null && k !== aberto && !k.startsWith(`
  * O estado de quem alterna sem ser controlado (`defaultChecked`, `defaultValue`) mora AQUI, e não no
  * painel: o painel desmonta ao fechar, e o item marcado tem de continuar marcado na próxima vez.
  */
-export function DropdownMenu({ trigger, items, side = "bottom", label, testID }) {
+export function DropdownMenu({ trigger, items, side = "bottom", label, mobileSheet = false, testID }) {
+    const { width: W } = useWindowDimensions();
     const tf = useTokensDoApp();
     const s = folha(tf);
     const [subAberto, setSubAberto] = React.useState(null);
@@ -413,6 +416,9 @@ export function DropdownMenu({ trigger, items, side = "bottom", label, testID })
     const c = useCamada(trigger, fecharSub);
     const marcar = React.useCallback((k, v) => setMarcado((m) => ({ ...m, [k]: v })), []);
     const ctx = { tf, s, subAberto, setSubAberto, marcado, marcar, fechar: c.fechar };
+    if (mobileSheet && W < breakpoints.breakpointMd) {
+        return (_jsxs(_Fragment, { children: [c.gatilho, _jsx(BottomSheet, { open: c.aberto, onClose: c.fechar, title: label ?? "", testID: testID, children: _jsx(View, { accessibilityRole: "menu", accessibilityLabel: label, children: renderizar(items, "", null, ctx) }) })] }));
+    }
     return (_jsxs(_Fragment, { children: [c.gatilho, _jsx(CamadaPresa, { c: c, side: side, menu: true, label: label, testID: testID, children: _jsx(ScrollView, { style: s.rolagem, children: renderizar(items, "", null, ctx) }) })] }));
 }
 /** O valor da entrada do menu, para a cascata dos itens (o lote 137). `null`: sem cascata (fechando, ou fora do menu). */

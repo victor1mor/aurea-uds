@@ -69,6 +69,28 @@ export interface BadgeProps extends ViewProps {
     ring?: boolean;
     children?: React.ReactNode;
 }
+/**
+ * A pílula pequena — rótulo, contagem ou ponto.
+ *
+ * ⚠ **Ancorado, o número é DECORATIVO para o leitor de tela.** Ele some da árvore, e quem carrega
+ * a informação é o rótulo de quem foi decorado. Sem isso o leitor anuncia *"sino, 8"* e a pessoa
+ * não sabe o que é o 8 — regra lida em três fontes de acessibilidade em 17/08/2026 e registrada
+ * no fonte da web. **Quem usa contagem ancorada escreve o rótulo do alvo**, sempre:
+ *
+ *     <Badge count={8} anchor="top-end">
+ *       <IconButton name="bell" label="Avisos, 8 não lidos" onPress={abrir} />
+ *     </Badge>
+ *
+ * ⚠ **`image`/`imageAlt` da web NÃO atravessaram.** Nenhuma das sete telas do consumidor medido
+ * usa selo com miniatura, e prop sem consumidor é superfície pública para manter de graça. Volta
+ * quando houver tela que peça.
+ */
+/** A letra e a linha do selo, do chip da referência (ver a folha). O token direto, e não o
+ *  `size` do `Text`, que no telefone sobe um degrau (ADR-0050) — a referência não sobe no chip. */
+export declare const LETRA_DO_SELO: (t: AureaTokens, size: string) => {
+    fontSize: number;
+    lineHeight: number;
+};
 export declare function Badge({ tone, emphasis, size, dot, count, max, showZero, leading, trailing, fit, anchor, badgeContent, invisible, ring, children, style, ...rest }: BadgeProps): React.JSX.Element;
 /** `Chip` é outro nome do `Badge` (GAR-20, 19/10/2026): o nome que a referência dá à mesma peça. Igual em tudo. */
 export type ChipProps = BadgeProps;
@@ -157,6 +179,12 @@ export interface KPIProps extends ViewProps {
     bars?: readonly AureaKPIBar[];
     /** A barra que começa escolhida (o índice). Padrão: a última. */
     defaultBar?: number;
+    /**
+     * Contar do zero ao aparecer (o lote 151, a faixa de números): o número nasce com os algarismos em zero e rola até o
+     * valor, subindo `space2` aparecendo. Só com o valor em texto ou número; com menos movimento, o valor direto. O leitor de
+     * tela ouve sempre o valor.
+     */
+    countUp?: boolean;
 }
 /**
  * Um número com nome. **É um `Card`** — medido em `markup.tsx:105`, e não no CSS, que só mostra
@@ -176,4 +204,4 @@ export interface KPIProps extends ViewProps {
  *
  * O número em `3xl` e a tendência em `sm` desde a `0.26.0`: os mesmos da web (`0.24.1`).
  */
-export declare function KPI({ label, value, trend, direction, tone, directionLabel, variant, bars, defaultBar, style, ...rest }: KPIProps): React.JSX.Element;
+export declare function KPI({ label, value, trend, direction, tone, directionLabel, variant, bars, defaultBar, countUp, style, ...rest }: KPIProps): React.JSX.Element;

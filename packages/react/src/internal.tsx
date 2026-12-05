@@ -114,7 +114,9 @@ const ANIMACAO="aurea-movimento";
 // a se pintar. Copiar o que o navegador calculou, em vez de reescrever as cores, é o que garante que o escolhido em
 // repouso fique IDÊNTICO ao de hoje. Troca no meio do caminho parte de onde a peça está, e não do item de antes.
 // `seletor` acha o escolhido dentro de `ref`; `chave` é o valor escolhido.
-export function useDeslize(ref:React.RefObject<HTMLElement|null>,seletor:string,chave:unknown){
+// `manterFundo` (a chave de tema, decisão de 05/12/2026): o escolhido NÃO perde o próprio fundo durante a passagem — está
+// certo na hora do clique; a peça que anda passa por trás dele, vinda do de antes. As outras peças continuam como eram.
+export function useDeslize(ref:React.RefObject<HTMLElement|null>,seletor:string,chave:unknown,{manterFundo=false}:{manterFundo?:boolean}={}){
   const anterior=useRef<HTMLElement|null>(null);
   const emCurso=useRef<(()=>DOMRect)|null>(null);
   React.useLayoutEffect(()=>()=>{emCurso.current?.()},[]);
@@ -149,7 +151,7 @@ export function useDeslize(ref:React.RefObject<HTMLElement|null>,seletor:string,
     const quadro=(r:DOMRect)=>({transform:`translate(${r.left-rr.left-raiz.clientLeft+raiz.scrollLeft}px,${r.top-rr.top-raiz.clientTop+raiz.scrollTop}px)`,
       width:`${r.width}px`,height:`${r.height}px`});
     const pintura=["background-color","background-image","box-shadow"].map(p=>[p,novo.style.getPropertyValue(p),novo.style.getPropertyPriority(p)] as const);
-    for(const [p] of pintura)novo.style.setProperty(p,p==="background-color"?"transparent":"none","important");
+    if(!manterFundo)for(const [p] of pintura)novo.style.setProperty(p,p==="background-color"?"transparent":"none","important");
     novo.setAttribute("data-sliding","");
     raiz.prepend(passagem);
     const a=passagem.animate([quadro(de),quadro(para)],{...tempo,fill:"forwards",id:ANIMACAO});
@@ -158,7 +160,7 @@ export function useDeslize(ref:React.RefObject<HTMLElement|null>,seletor:string,
       const onde=passagem.getBoundingClientRect();
       if(feito)return onde;feito=true;
       a.cancel();passagem.remove();
-      for(const [p,v,pr] of pintura){if(v)novo.style.setProperty(p,v,pr);else novo.style.removeProperty(p)}
+      if(!manterFundo)for(const [p,v,pr] of pintura){if(v)novo.style.setProperty(p,v,pr);else novo.style.removeProperty(p)}
       if(!novo.getAttribute("style"))novo.removeAttribute("style");
       novo.removeAttribute("data-sliding");
       raiz.style.position=antes.position;raiz.style.isolation=antes.isolation;

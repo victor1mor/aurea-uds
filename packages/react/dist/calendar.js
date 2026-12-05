@@ -38,7 +38,7 @@ import { DayPicker } from "react-day-picker";
 import { Popover as BasePopover } from "@base-ui/react/popover";
 import { cx, useAureaStrings, usePortalContainer, controlesRotulaveis, useDeslize } from "./internal.js";
 import { TimeField } from "./date-field.js";
-import { TextoQueTroca, entrarDeLado, podeAnimar, tempoDaFolha } from "./vida-client.js";
+import { TextoQueTroca, entrarDeLado, podeAnimar, tempoDaFolha, crescerDoGatilho } from "./vida-client.js";
 import { peleDoEixo } from "./pure.js";
 import { Icon } from "./system.js";
 // Só TRÊS nomes são renomeados, e é de propósito. Todo o resto da pele é escrito contra ELEMENTO
@@ -66,18 +66,47 @@ function GradeComVida(props) {
         entrarDeLado(ref.current, rtl ? -vida.lado : vida.lado, 0);
     }, [vida?.passo]);
     useDeslize(ref, "td[data-selected]:not([data-outside]) > button", vida?.chave ?? "");
+    useDeslize(ref, "td.calendar-range-start:not([data-outside]) > button", vida?.inicio ?? "");
+    useDeslize(ref, "td.calendar-range-tip:not([data-outside]) > button", vida?.fim ?? "");
     return _jsx("table", { ref: ref, ...props });
 }
 function NomeDoMes({ children, ...props }) {
     return _jsx("span", { ...props, children: typeof children === "string" ? _jsx(TextoQueTroca, { children: children }) : children });
 }
 const chaveDaEscolha = (mode, sel) => mode === "single" && sel instanceof Date ? sel.toDateString() : "";
+const pontasDe = (mode, sel) => {
+    const r = mode === "range" ? sel : undefined;
+    // a ponta que anda é a do FIM; antes de ele ser escolhido, é a do começo (o dia do primeiro clique)
+    return { inicio: r?.from?.toDateString() ?? "", fim: (r?.to ?? r?.from)?.toDateString() ?? "" };
+};
+// A FAIXA QUE ESTICA COM O MOUSE (o lote 148): com a primeira ponta escolhida e a segunda ainda não, a faixa vai da ponta
+// até o dia sob o mouse (ou com o foco do teclado), e acompanha cada dia por onde ele passa. Três marcas do motor: o meio, a
+// ponta de cima e a de baixo da prévia. Só desenho: a escolha continua sendo o clique.
+// E a marca da ponta que anda (`calendar-range-tip`): o fim, ou o começo enquanto não há fim — o motor só marca o fim quando
+// ele existe.
+const PREVIA = { "calendar-preview-middle": "calendar-preview-middle", "calendar-preview-start": "calendar-preview-start", "calendar-preview-end": "calendar-preview-end",
+    "calendar-range-tip": "calendar-range-tip" };
 export function Calendar({ label, className, classNames, ...props }) {
     const p = props;
-    const [vida, setVida] = React.useState({ passo: 0, lado: 0, chave: chaveDaEscolha(p.mode, p.selected) });
+    // QUEM GUARDA A ESCOLHA (o conserto do lote 148, a pergunta do Victor: *"Sim, nesta leva"*). O motor (`react-day-picker`
+    // 10) decide pelo `onSelect`: com ele, quem guarda é quem o passou; sem ele, o motor guarda, partindo do `selected`. O
+    // `Calendar` sempre passava o `onSelect` dele (o movimento precisa saber da escolha), e sem o `onSelect` do APP ninguém
+    // guardava: o calendário solto não escolhia nada, em nenhum modo. Agora, sem o `onSelect` do app, o `Calendar` guarda a
+    // escolha — partindo do `selected`, como o motor faria —, e o app que passa o `onSelect` continua guardando.
+    const doApp = typeof p.onSelect === "function";
+    const [solta, setSolta] = React.useState(p.selected);
+    const escolha = doApp ? p.selected : solta;
+    const [vida, setVida] = React.useState({ passo: 0, lado: 0, chave: chaveDaEscolha(p.mode, escolha), ...pontasDe(p.mode, escolha) });
+    const faixa = p.mode === "range" ? escolha : undefined;
+    const [sobre, setSobre] = React.useState(undefined);
+    const saida = React.useRef(null);
+    React.useEffect(() => () => { if (saida.current)
+        clearTimeout(saida.current); }, []);
+    const previa = faixa?.from && !faixa.to && sobre && sobre.toDateString() !== faixa.from.toDateString()
+        ? (sobre < faixa.from ? [sobre, faixa.from] : [faixa.from, sobre]) : null;
     // O mês que está na tela ao montar, pela mesma ordem do motor: o `month` do app, o `defaultMonth`, o dia escolhido, hoje.
     const mesAtual = React.useRef(p.month ?? p.defaultMonth
-        ?? (p.selected instanceof Date ? p.selected : p.selected?.from) ?? new Date());
+        ?? (escolha instanceof Date ? escolha : escolha?.from) ?? new Date());
     const aoMudarMes = (m) => {
         const de = mesAtual.current;
         mesAtual.current = m;
@@ -86,19 +115,36 @@ export function Calendar({ label, className, classNames, ...props }) {
             setVida((v) => ({ ...v, passo: v.passo + 1, lado }));
         p.onMonthChange?.(m);
     };
-    // A escolha controlada (o `selected` do app) e a solta (o motor guarda): as duas mudam a chave que faz deslizar.
-    const chaveControlada = chaveDaEscolha(p.mode, p.selected);
-    React.useLayoutEffect(() => { setVida((v) => v.chave === chaveControlada ? v : { ...v, chave: chaveControlada }); }, [chaveControlada]);
+    // A escolha (a do app, ou a que o `Calendar` guarda) muda a chave que faz deslizar.
+    const chaveDaVez = chaveDaEscolha(p.mode, escolha);
+    const { inicio, fim } = pontasDe(p.mode, escolha);
+    React.useLayoutEffect(() => { setVida((v) => v.chave === chaveDaVez && v.inicio === inicio && v.fim === fim ? v : { ...v, chave: chaveDaVez, inicio, fim }); }, [chaveDaVez, inicio, fim]);
     const aoEscolher = (...a) => {
-        if (p.selected === undefined)
-            setVida((v) => ({ ...v, chave: chaveDaEscolha(p.mode, a[0]) }));
+        if (!doApp)
+            setSolta(a[0]);
         p.onSelect?.(...a);
     };
+    const q = props;
+    const passar = (d) => { if (saida.current) {
+        clearTimeout(saida.current);
+        saida.current = null;
+    } setSobre(d); };
+    const sair = () => { if (saida.current)
+        clearTimeout(saida.current); saida.current = setTimeout(() => { saida.current = null; setSobre(undefined); }, 0); };
+    const comPrevia = p.mode === "range" ? {
+        modifiers: { ...q.modifiers, ...(previa ? { "calendar-preview-middle": { after: previa[0], before: previa[1] },
+                "calendar-preview-start": previa[0], "calendar-preview-end": previa[1] } : null),
+            ...(faixa?.from ? { "calendar-range-tip": faixa.to ?? faixa.from } : null) },
+        modifiersClassNames: { ...PREVIA, ...q.modifiersClassNames },
+        onDayMouseEnter: (d, ...r) => { passar(d); q.onDayMouseEnter?.(d, ...r); },
+        onDayMouseLeave: (d, ...r) => { sair(); q.onDayMouseLeave?.(d, ...r); },
+        onDayFocus: (d, ...r) => { passar(d); q.onDayFocus?.(d, ...r); },
+    } : null;
     const grade = _jsx(VidaDoCalendario.Provider, { value: vida, children: _jsx(DayPicker
         // Grade cheia por padrão, como naquela referência: mês com buraco nas pontas treme ao trocar de mês.
         , { 
             // Grade cheia por padrão, como naquela referência: mês com buraco nas pontas treme ao trocar de mês.
-            showOutsideDays: true, ...props, ...(p.mode ? { onSelect: aoEscolher } : null), onMonthChange: aoMudarMes, components: { MonthGrid: GradeComVida, CaptionLabel: NomeDoMes, ...props.components }, classNames: { ...NOMES, root: cx("calendar", className), ...classNames } }) });
+            showOutsideDays: true, ...props, ...(p.mode ? { selected: escolha, onSelect: aoEscolher } : null), ...comPrevia, onMonthChange: aoMudarMes, components: { MonthGrid: GradeComVida, CaptionLabel: NomeDoMes, ...props.components }, classNames: { ...NOMES, root: cx("calendar", className), ...classNames } }) });
     // O motor já nomeia a GRADE com o mês ("August 2026"). O que ele não sabe é para que serve
     // ESTE calendário — "de" e "até" lado a lado soariam os dois "August 2026". É o que `label`
     // resolve, e só quando é preciso: dentro de um Popover quem diz o assunto é o gatilho, e um
@@ -183,6 +229,23 @@ function DataDoDatePicker(props) {
         }
     }
     const vazio = texto === undefined;
+    // O lote 148: a data que fica DEPOIS chega de baixo; a que fica ANTES, de cima (as partes que mudam, o `TextoQueTroca`).
+    const momento = props.range ? valor?.from?.getTime() : valor?.getTime();
+    const fimDoIntervalo = props.range ? valor?.to?.getTime() : undefined;
+    const direcao = React.useRef({ t: momento, f: fimDoIntervalo, s: 1 });
+    if (momento !== direcao.current.t || fimDoIntervalo !== direcao.current.f) {
+        const d = direcao.current;
+        const antes = d.t !== momento ? d.t : d.f, agora = d.t !== momento ? momento : fimDoIntervalo;
+        if (antes !== undefined && agora !== undefined)
+            d.s = agora < antes ? -1 : 1;
+        d.t = momento;
+        d.f = fimDoIntervalo;
+    }
+    // A JANELA DO INTERVALO CRESCE DO GATILHO (o lote 148): ao abrir, ela se revela a partir da caixa do campo, com a mola suave.
+    // A janela só existe depois de o motor montá-la: quem começa o recorte é o `ref` dela, quando ela entra na página.
+    const intervalo = React.useRef(!!props.range);
+    intervalo.current = !!props.range;
+    const janela = React.useCallback((el) => el && intervalo.current ? crescerDoGatilho(el, gatilho.current) : undefined, []);
     const limites = [minimumDate && { before: minimumDate }, maximumDate && { after: maximumDate }].filter(Boolean);
     const comum = {
         disabled: limites.length ? limites : undefined,
@@ -223,7 +286,7 @@ function DataDoDatePicker(props) {
                 setIdDoRotulo(gatilho.current?.labels?.[0]?.id || undefined);
             }
             setAberta(o);
-        }, children: [_jsxs(BasePopover.Trigger, { ref: gatilho, disabled: disabled, id: id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, "aria-describedby": ariaDescribedby, "aria-invalid": ariaInvalid === true || ariaInvalid === "true" ? true : undefined, className: cx("select", "select-trigger", "date-picker-trigger", peleDoEixo("select", size), className), children: [_jsx("span", { className: "select-value", "data-placeholder": vazio ? "" : undefined, lang: vazio ? undefined : locale?.code, children: texto !== undefined ? _jsx(TextoQueTroca, { children: texto }) : placeholder ?? (props.range ? s.dateRangePlaceholder : s.datePlaceholder) }), icon !== false && _jsx(Icon, { name: icon })] }), name && _jsx("input", { type: "hidden", name: name, value: campo ?? "" }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: "bottom", align: "start", sideOffset: 6, children: _jsxs(BasePopover.Popup, { className: "popover date-picker-popover", "aria-labelledby": ariaLabelledby ?? idDoRotulo, "aria-label": (ariaLabelledby ?? idDoRotulo) ? undefined
+        }, children: [_jsxs(BasePopover.Trigger, { ref: gatilho, disabled: disabled, id: id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, "aria-describedby": ariaDescribedby, "aria-invalid": ariaInvalid === true || ariaInvalid === "true" ? true : undefined, className: cx("select", "select-trigger", "date-picker-trigger", peleDoEixo("select", size), className), children: [_jsx("span", { className: "select-value", "data-placeholder": vazio ? "" : undefined, lang: vazio ? undefined : locale?.code, children: texto !== undefined ? _jsx(TextoQueTroca, { sentido: direcao.current.s, children: texto }) : placeholder ?? (props.range ? s.dateRangePlaceholder : s.datePlaceholder) }), icon !== false && _jsx(Icon, { name: icon })] }), name && _jsx("input", { type: "hidden", name: name, value: campo ?? "" }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: "bottom", align: "start", sideOffset: 6, children: _jsxs(BasePopover.Popup, { ref: janela, className: "popover date-picker-popover", "aria-labelledby": ariaLabelledby ?? idDoRotulo, "aria-label": (ariaLabelledby ?? idDoRotulo) ? undefined
                             : ariaLabel ?? (props.range ? s.dateRangePlaceholder : s.datePlaceholder), children: [calendario, _jsx(BasePopover.Close, { className: "sr-only", tabIndex: -1, children: s.close })] }) }) })] });
 }
 // O `Field` nomeia o gatilho com `<label for>`: o `id` que ele injeta vai para o botão (ver `internal.tsx`).

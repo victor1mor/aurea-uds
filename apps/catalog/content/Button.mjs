@@ -27,11 +27,24 @@ function Publicar() {
     trailingIcon: e === "idle" ? "arrow-right" : undefined, onPress: clicar},
     e === "idle" ? "Publish" : e === "busy" ? "Publishing" : "Published");
 }
+// O botão que guarda a largura (o lote 152): Subscribe → Done, e a largura fica; volta sozinho para o exemplo.
+function Assinar() {
+  const [feito, setFeito] = useState(false);
+  return h("div", {style: {display: "flex", gap: "var(--space-2)", alignItems: "center", width: "min(24rem, 100%)"}},
+    h("input", {className: "input", "aria-label": "Email", defaultValue: "me@example.com", style: {flex: 1, minWidth: 0}}),
+    h(Button, {variant: "primary", keepWidth: true, onPress: () => { setFeito(true); setTimeout(() => setFeito(false), 2400); }}, feito ? "Done" : "Subscribe"));
+}
 // Segurar para confirmar (o lote 124): o vermelho enche; no fim, "Deleted", e volta sozinho para o exemplo.
 function Segurar() {
   const [feito, setFeito] = useState(false);
   return h(Button, {variant: "danger-soft", leadingIcon: feito ? "check" : "trash", holdConfirmed: feito,
     onHoldConfirm: () => { setFeito(true); setTimeout(() => setFeito(false), 2600); }}, feito ? "Deleted" : "Hold to delete");
+}
+// O texto do ocupado (o lote 149): "Saving…" no lugar do texto, ou o círculo só com a rodinha.
+function Ocupado({texto, children, ...resto}) {
+  const [busy, setBusy] = useState(false);
+  return h(Button, {...resto, loading: busy, loadingText: texto,
+    onPress: () => { if (busy) return; setBusy(true); setTimeout(() => setBusy(false), 1800); }}, children);
 }
 const loose = {...row, gap: "var(--space-5)"};
 
@@ -179,6 +192,19 @@ export default {
       render: () => h(Button, {variant: "primary", loading: true}, "Publishing…"),
     },
     {
+      title: "Loading text, or a circle",
+      description: "loadingText is the label while busy: a string takes the place of the children (only the letters that "
+        + "change rise in, and the width follows on a spring); false folds the button into a circle with only the spinner, "
+        + "and the screen reader still hears its name. Press them.",
+      code: [
+        '<Button loading={saving} loadingText="Saving…">Save</Button>',
+        '<Button loading={sending} loadingText={false} trailingIcon="arrow-right">Send the order</Button>',
+      ].join("\n"),
+      render: () => h("div", {style: row},
+        h(Ocupado, {texto: "Saving…"}, "Save"),
+        h(Ocupado, {texto: false, trailingIcon: "arrow-right"}, "Send the order")),
+    },
+    {
       title: "Disabled",
       description: "Unavailable, not hidden — the reason has to be reachable somewhere on the screen.",
       code: [
@@ -300,6 +326,16 @@ export default {
   {deleted ? "Deleted" : "Hold to delete"}
 </Button>`,
       render: () => h(Segurar),
+    },
+    {
+      title: "Keep the width",
+      description: "With keepWidth the button never gets narrower than it has been: the label changes and the width stays, so the form around it does not move. A wider label grows on the spring.",
+      code: `const [done, setDone] = useState(false);
+
+<Button variant="primary" keepWidth onPress={() => setDone(true)}>
+  {done ? "Done" : "Subscribe"}
+</Button>`,
+      render: () => h(Assinar),
     },
   ],
 };

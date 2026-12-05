@@ -3,6 +3,7 @@ import * as React from "react";
 import { I18nManager, useColorScheme } from "react-native";
 import { IconRegistryProvider } from "./icon.js";
 import { comOpacidade, misturaOpaca } from "./estilos.js";
+import { useMarcarPrimeiraTela } from "./movimento.js";
 import { defaultStrings } from "./strings.js";
 import { resolverTokens, } from "./tokens.js";
 const SEM_MODOS = { alto: false, texto: "md" };
@@ -88,6 +89,8 @@ export function AureaProvider({ children, theme, density, brand, defaultTheme, d
     const conteudo = direction
         ? _jsx(DirecaoContext.Provider, { value: direction, children: comIcones })
         : comIcones;
+    // O lote 150: um quadro depois de montar, a primeira tela está desenhada (o aviso que chega depois abre a altura).
+    useMarcarPrimeiraTela();
     return _jsx(Contexto.Provider, { value: valor, children: conteudo });
 }
 const DirecaoContext = React.createContext(null);

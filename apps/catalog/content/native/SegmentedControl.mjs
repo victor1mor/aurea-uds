@@ -73,6 +73,17 @@ export default {
       render: () => h("div", {style: {width: "min(18rem, 100%)"}}, h(Segmentos, {items: TIPOS, inicial: "oil", label: "Service"})),
     },
     {
+      title: "A badge, and a price that rolls",
+      description: "badge, selectedBadge and rollingBadge, the same as on the web: the badge takes the success tone when its "
+        + "option is selected, and with rollingBadge its digits roll to the new price.",
+      code: `<SegmentedControl label="Price" value={plan} onChange={setPlan} items={[
+  {value: "monthly", label: "Monthly", badge: "$59/mo"},
+  {value: "yearly", label: "Yearly", badge: "$708/yr", selectedBadge: "$564/yr", rollingBadge: true},
+]} />`,
+      render: () => h(Segmentos, {label: "Price", inicial: "monthly", items: [{value: "monthly", label: "Monthly", badge: "$59/mo"},
+        {value: "yearly", label: "Yearly", badge: "$708/yr", selectedBadge: "$564/yr", rollingBadge: true}]}),
+    },
+    {
       title: "Disabled",
       code: `<SegmentedControl disabled label="Period" items={periods} value="week" />`,
       render: () => h(SegmentedControl, {disabled: true, label: "Period", items: PERIODOS, value: "week"}),

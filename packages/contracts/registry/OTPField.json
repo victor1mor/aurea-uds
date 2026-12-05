@@ -75,7 +75,7 @@
       "name": "onValueChange",
       "type": "(value: string) => void",
       "default": "—",
-      "description": "Fires on every character, including when a full code is pasted at once. The typed character rises into its box; a pasted code rises in a wave, left to right. With mask, nothing rises. With reduced motion, nothing moves."
+      "description": "Fires on every character, including when a full code is pasted at once. The typed character rises into its box; a pasted code rises in a wave, left to right. With mask, nothing rises. With reduced motion, nothing moves. When focus moves from one box to another, the focus ring glides from the old box to the new one with a spring."
     },
     {
       "name": "mask",

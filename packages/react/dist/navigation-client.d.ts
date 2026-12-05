@@ -16,7 +16,7 @@ export interface StepItem {
     disabled?: boolean;
 }
 export type StepperVariant = "default" | "path" | "bar";
-export declare function Stepper({ items, label, variant, orientation, startContent, endContent, doneIcon, errorIcon, className }: {
+export declare function Stepper({ items, label, variant, orientation, startContent, endContent, doneIcon, errorIcon, className, children }: {
     items: StepItem[];
     label?: string;
     variant?: StepperVariant;
@@ -28,6 +28,10 @@ export declare function Stepper({ items, label, variant, orientation, startConte
     /** O desenho da etapa com erro. `false`: o número. O mesmo nome do nativo. */
     errorIcon?: AureaIcon | false;
     className?: string;
+    /** O CONTEÚDO DA ETAPA ATUAL (o lote 149 — o formulário de várias etapas), o mesmo do nativo: vai embaixo dos passos, num
+     *  quadro que, quando a etapa atual muda, recebe o conteúdo novo entrando `--space-2` do lado para onde se anda e vai da
+     *  altura de antes à nova com a mola suave. Só no `default`. */
+    children?: ReactNode;
 }): React.JSX.Element;
 export interface BreadcrumbItem {
     label: ReactNode;
@@ -91,8 +95,11 @@ export declare function TableOfContents({ items, current, label, progress, indic
     label?: string;
     /** O anel de leitura no lugar do ícone do nome: quanto da página já rolou, em anel e em número. */
     progress?: boolean;
-    /** O desenho do item atual: `"line"` (o padrão, o traço do lado) ou `"segment"` (a cápsula levantada, como a da `Sidebar`). */
-    indicator?: "line" | "segment";
+    /** O desenho do item atual: `"line"` (o padrão, o traço do lado), `"segment"` (a cápsula levantada, como a da `Sidebar`) ou
+     *  `"track"` (o lote 149): a linha da leitura — um trilho ao lado dos títulos, que DOBRA onde o título é de dentro (`sub`),
+     *  e enche conforme se lê, com a ponta marcada; a parte de cada seção enche do título dela ao próximo. Segue a rolagem com
+     *  a mola suave; com menos movimento, segue direto. Fica fora do leitor de tela (quem diz a seção é o `aria-current`). */
+    indicator?: "line" | "segment" | "track";
 }): React.JSX.Element;
 export interface TreeNode {
     id: string;

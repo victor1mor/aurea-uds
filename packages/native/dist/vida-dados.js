@@ -52,7 +52,7 @@ export function useDadosQueAndam(dados, pronto) {
     }, [chave, anima]);
     // o primeiro desenho depois da troca ainda mostra o de antes (o efeito começa a troca antes de a tela pintar)
     const valor = (n, i) => (troca ? naTela(troca, n, i) : dados[n]?.[i] ?? null);
-    return { f: troca?.f ?? 1, nascendo: !!troca?.nascendo, valor };
+    return { f: troca?.f ?? 1, nascendo: !!troca?.nascendo, valor, de: troca?.de ?? null };
 }
 /** O número desenhado no meio de uma troca: ao nascer, o dado vezes `f`; depois, o caminho entre o de antes e o alvo. */
 function naTela(troca, n, i) {

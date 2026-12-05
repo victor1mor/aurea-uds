@@ -28,8 +28,8 @@ import { DataList } from "./data-display.js";
 import { SegmentedControl, Switch } from "./inputs.js";
 import { Button, IconButton } from "./actions.js";
 // O lote 138c (o 1.0-G, a onda 3): o movimento quando o dado muda depois de montado. Em repouso, o HTML é o de antes.
-import { juntarRef, useDecisaoQueSobe, useDetalhesQueAbrem, useEstadoQueTroca, useListaQueRecebe } from "./vida-agentes-client.js";
-import { NumeroQueRola, useSobeQuandoMuda } from "./vida-client.js";
+import { juntarRef, useDecisaoQueSobe, useDetalhesQueAbrem, useEstadoQueTroca, useListaQueRecebe, usePontosQueSeApagam, useConectoresDoRastro, useDestaqueDaSaude } from "./vida-agentes-client.js";
+import { NumeroQueRola, abrirAltura, molaDoToken, podeAnimar, useSobeQuandoMuda } from "./vida-client.js";
 // Só a variante: o `Status` já desenha o ponto, e um ícone ao lado dele seria a mesma
 // informação duas vezes. A primeira versão deste mapa tinha um ícone por estado e
 // nenhum era renderizado — código morto nascendo junto com o componente.
@@ -48,6 +48,7 @@ export function AgentStatus({ state = "idle", label, className, ref, ...props })
     const texto = label ?? proprio(s.agentState, state);
     useEstadoQueTroca(el, typeof texto === "string" ? texto : state);
     const juntar = React.useMemo(() => juntarRef(ref, el), [ref]);
+    // o lote 152: pensando e rodando (`data-state`), o ponto vira o anel que gira (no CSS)
     return _jsx(Status, { ref: juntar, variant: proprio(ESTADO, state), className: className, "data-state": state, ...props, children: texto });
 }
 // AgentCard — a identidade do agente: quem é, em que estado está, o que sabe fazer.
@@ -142,12 +143,24 @@ export function ToolPermission({ tools, onChange, label, className, ...props }) 
 // saída de texto que se acumula; isto é `role="feed"` do APG — uma lista de artigos que
 // a pessoa percorre, cada um com título, hora e gravidade próprios. Um evento tem
 // estrutura; uma linha de log é texto.
-export function EventStream({ events, label, follow, className, ref, ...props }) {
+export function EventStream({ events, label, follow, pendingCount, onShowPending, className, ref, ...props }) {
     const s = useAureaStrings();
     const fim = React.useRef(null);
     // o lote 138c: o evento novo sobe do borrão; os que estavam deslizam até o lugar novo
     const el = React.useRef(null);
     useListaQueRecebe(el, ".event-item", "sobe");
+    // o lote 152: marcar como lidos passa a linha que apaga os pontos
+    usePontosQueSeApagam(el, events.filter(e => e.unread).map(e => e.id).join("|"));
+    // o lote 152: a fila dos novos abre a própria linha quando aparece (a primeira vez fica parada)
+    const espera = React.useRef(null);
+    const tinhaEspera = React.useRef(null);
+    const temEspera = !!onShowPending && (pendingCount ?? 0) > 0;
+    React.useLayoutEffect(() => {
+        const antes = tinhaEspera.current;
+        tinhaEspera.current = temEspera;
+        if (antes === false && temEspera)
+            abrirAltura(espera.current);
+    }, [temEspera]);
     const juntar = React.useMemo(() => juntarRef(ref, el), [ref]);
     // "Seguir o fim" é o comportamento que distingue um fluxo ao vivo de uma lista: sem
     // ele, quem está lendo o topo perde o que chega. Com ele E sem controle, quem está
@@ -168,7 +181,7 @@ export function EventStream({ events, label, follow, className, ref, ...props })
     // prévia do catálogo parou de sair vazia. Agora cada grupo é um feed com NOME próprio (a data),
     // o rótulo deixou de ser título de nível fixo, e sem agrupamento nenhum o feed único continua
     // se chamando como o componente todo.
-    return _jsxs("section", { ref: juntar, className: cx("event-stream", className), "aria-label": label ?? s.eventStreamLabel, "aria-busy": follow || undefined, ...props, children: [grupos.map((g, gi) => _jsxs(React.Fragment, { children: [g.nome && _jsx("p", { className: "event-group", children: g.nome }), _jsx("div", { className: "event-group-feed", role: "feed", "aria-label": g.nome ?? label ?? s.eventStreamLabel, children: g.itens.map(e => _jsxs("article", { className: "event-item", "data-severity": e.severity ?? "info", "aria-labelledby": `ev-${e.id}`, children: [_jsx("span", { className: "event-dot", "aria-hidden": "true" }), _jsxs("div", { className: "event-body", children: [_jsx("span", { id: `ev-${e.id}`, children: e.title }), e.detail && _jsx("span", { className: "hint", children: e.detail })] }), e.time && _jsx("time", { className: "event-time", children: e.time })] }, e.id)) })] }, g.nome ?? gi)), _jsx("div", { ref: fim })] });
+    return _jsxs("section", { ref: juntar, className: cx("event-stream", className), "aria-label": label ?? s.eventStreamLabel, "aria-busy": follow || undefined, ...props, children: [temEspera && _jsx("div", { ref: espera, className: "event-pending", children: _jsxs(Button, { variant: "secondary", size: "sm", leadingIcon: "arrow-up", onPress: onShowPending, children: [_jsx(NumeroQueRola, { children: String(pendingCount) }), "\u00A0", s.eventStreamNew] }) }), grupos.map((g, gi) => _jsxs(React.Fragment, { children: [g.nome && _jsx("p", { className: "event-group", children: g.nome }), _jsx("div", { className: "event-group-feed", role: "feed", "aria-label": g.nome ?? label ?? s.eventStreamLabel, children: g.itens.map(e => _jsxs("article", { className: "event-item", "data-severity": e.severity ?? "info", "data-unread": e.unread || undefined, "data-event-id": e.unread != null ? e.id : undefined, "aria-labelledby": `ev-${e.id}`, children: [_jsx("span", { className: "event-dot", "aria-hidden": "true" }), _jsxs("div", { className: "event-body", children: [_jsxs("span", { id: `ev-${e.id}`, children: [e.unread && _jsxs("span", { className: "sr-only", children: [s.notificationUnread, " "] }), e.title] }), e.detail && _jsx("span", { className: "hint", children: e.detail })] }), e.time && _jsx("time", { className: "event-time", children: e.time }), e.unread && _jsx("span", { className: "event-unread", "aria-hidden": "true" })] }, e.id)) })] }, g.nome ?? gi)), _jsx("div", { ref: fim })] });
 }
 // TraceTimeline — quanto cada passo demorou, em cascata.
 //
@@ -181,33 +194,63 @@ export function EventStream({ events, label, follow, className, ref, ...props })
 // (chamada de modelo, execução de ferramenta, busca…). Cor por categoria numa paleta travada é
 // o mesmo defeito que o H.a recusou; `kind` entra como TEXTO, que é legível também por
 // quem não distingue as cores.
-export function TraceTimeline({ spans, label, className, ref, ...props }) {
+export function TraceTimeline({ spans, label, connectors, className, ref, ...props }) {
     const s = useAureaStrings();
     // o lote 138c: o passo novo sobe do borrão; a barra que cresce com o tempo anda com a mola (no CSS)
     const el = React.useRef(null);
     useListaQueRecebe(el, ".trace-span", "sobe");
+    useConectoresDoRastro(el, !!connectors);
     const juntar = React.useMemo(() => juntarRef(ref, el), [ref]);
+    // o pai de cada passo: o mais perto acima dele com um nível a menos
+    const pais = connectors ? spans.map((sp, i) => { const d = sp.depth ?? 0; if (d <= 0)
+        return -1; for (let j = i - 1; j >= 0; j--)
+        if ((spans[j].depth ?? 0) === d - 1)
+            return j; return -1; }) : null;
     const min = Math.min(...spans.map(x => x.start), 0);
     const max = Math.max(...spans.map(x => x.end), min + 1);
     const janela = max - min || 1;
-    return _jsx("ol", { ref: juntar, className: cx("trace", className), "aria-label": label ?? s.traceLabel, ...props, children: spans.map(sp => {
+    return _jsx("ol", { ref: juntar, className: cx("trace", className), "aria-label": label ?? s.traceLabel, ...props, children: spans.map((sp, i) => {
             const off = ((sp.start - min) / janela) * 100, larg = Math.max(((sp.end - sp.start) / janela) * 100, 1);
-            return _jsxs("li", { className: "trace-span", "data-error": sp.error || undefined, style: { ["--trace-depth"]: String(sp.depth ?? 0) }, children: [_jsxs("span", { className: "trace-label", children: [sp.label, sp.kind && _jsxs("span", { className: "hint", children: [" \u00B7 ", sp.kind] })] }), _jsx("span", { className: "trace-track", role: "meter", "aria-label": typeof sp.label === "string" ? sp.label : s.traceLabel, "aria-valuemin": min, "aria-valuemax": max, "aria-valuenow": sp.end - sp.start, "aria-valuetext": `${sp.end - sp.start}`, children: _jsx("span", { className: "trace-bar", style: { insetInlineStart: `${off}%`, inlineSize: `${larg}%` } }) })] }, sp.id);
+            const pai = pais?.[i] ?? -1;
+            return _jsxs("li", { className: "trace-span", "data-error": sp.error || undefined, "data-active": sp.active || undefined, "data-span-id": pai >= 0 ? sp.id : undefined, style: { ["--trace-depth"]: String(sp.depth ?? 0) }, children: [_jsxs("span", { className: "trace-label", children: [sp.label, sp.kind && _jsxs("span", { className: "hint", children: [" \u00B7 ", sp.kind] })] }), _jsxs("span", { className: "trace-track", role: "meter", "aria-label": typeof sp.label === "string" ? sp.label : s.traceLabel, "aria-valuemin": min, "aria-valuemax": max, "aria-valuenow": sp.end - sp.start, "aria-valuetext": `${sp.end - sp.start}`, children: [_jsx("span", { className: "trace-bar", style: { insetInlineStart: `${off}%`, inlineSize: `${larg}%` } }), pai >= 0 && _jsx("span", { className: "trace-link", "data-parent": pai, "aria-hidden": "true", style: { insetInlineStart: `${off}%` } })] })] }, sp.id);
         }) });
 }
 const SAUDE = {
     operational: "success", degraded: "warning", down: "danger", maintenance: "info", unknown: "neutral",
 };
 // HealthMatrix — o que está de pé, numa grade.
-export function HealthMatrix({ entries, label, className, ...props }) {
+export function HealthMatrix({ entries, label, selectedId, onSelect, className, ref, ...props }) {
     const s = useAureaStrings();
-    return _jsx("ul", { className: cx("health-matrix", className), "aria-label": label ?? s.healthLabel, ...props, children: entries.map(e => _jsx(CelulaDeSaude, { entrada: e, rotulo: proprio(s.healthState, e.state) }, e.id)) });
+    const el = React.useRef(null);
+    useDestaqueDaSaude(el, selectedId);
+    const juntar = React.useMemo(() => juntarRef(ref, el), [ref]);
+    const escolhida = selectedId != null ? entries.find(e => e.id === selectedId) : undefined;
+    const grade = _jsx("ul", { ref: juntar, className: cx("health-matrix", !(escolhida?.latency?.length) && className), "aria-label": label ?? s.healthLabel, ...props, children: entries.map(e => _jsx(CelulaDeSaude, { entrada: e, rotulo: proprio(s.healthState, e.state), escolhida: selectedId != null ? e.id === selectedId : undefined, onSelect: onSelect }, e.id)) });
+    if (!escolhida?.latency?.length)
+        return grade;
+    return _jsxs("div", { className: cx("health-matrix-wrap", className), children: [grade, _jsx(LinhaDeLatencia, { nome: escolhida.name, valores: escolhida.latency, rotulo: s.healthLatency })] });
+}
+// A LINHA DE LATÊNCIA (o lote 152): 24 pontos, sempre (a série se reamostra), para o desenho de um componente virar o do
+// outro ponto a ponto — o `d` do caminho é propriedade de CSS, e a transição dele (no CSS) muda a forma com a mola suave.
+// Onde o navegador não anima o `d`, a linha troca de uma vez. O valor mais alto e o mais baixo vão no nome, por extenso.
+const PONTOS = 24;
+function caminhoDaLatencia(v) {
+    const n = v.length, max = Math.max(...v), min = Math.min(...v), faixa = max - min || 1;
+    const y = (i) => { const x = (i / (PONTOS - 1)) * (n - 1), a = Math.floor(x), b = Math.min(n - 1, a + 1), f = x - a; return v[a] + (v[b] - v[a]) * f; };
+    return Array.from({ length: PONTOS }, (_, i) => `${i ? "L" : "M"}${((i / (PONTOS - 1)) * 100).toFixed(2)} ${(22 - ((y(i) - min) / faixa) * 20).toFixed(2)}`).join(" ");
+}
+function LinhaDeLatencia({ nome, valores, rotulo }) {
+    const d = caminhoDaLatencia(valores);
+    const leitura = `${rotulo}${typeof nome === "string" ? ` · ${nome}` : ""}: ${Math.min(...valores)}–${Math.max(...valores)}`;
+    return _jsxs("figure", { className: "health-latency", children: [_jsxs("figcaption", { className: "hint", children: [rotulo, typeof nome === "string" || typeof nome === "number" ? _jsxs(_Fragment, { children: [" \u00B7 ", nome] }) : null] }), _jsx("svg", { viewBox: "0 0 100 24", preserveAspectRatio: "none", role: "img", "aria-label": leitura, children: _jsx("path", { d: d, style: { d: `path("${d}")` }, vectorEffect: "non-scaling-stroke" }) })] });
 }
 // Uma célula por componente, para cada uma ter o seu estado que troca (o lote 138c): a marcação é a de antes.
-function CelulaDeSaude({ entrada: e, rotulo }) {
+function CelulaDeSaude({ entrada: e, rotulo, escolhida, onSelect }) {
     const el = React.useRef(null);
     useEstadoQueTroca(el, rotulo);
-    return _jsxs("li", { className: "health-cell", "data-state": e.state, children: [_jsx("span", { className: "health-name", children: e.name }), _jsx(Status, { ref: el, variant: proprio(SAUDE, e.state), children: rotulo }), e.detail && _jsx("span", { className: "hint", children: e.detail })] });
+    return _jsxs("li", { className: "health-cell", "data-state": e.state, "data-selected": escolhida || undefined, children: [onSelect
+                ? _jsx("button", { type: "button", className: "health-name health-select", "aria-pressed": !!escolhida, onClick: () => onSelect(e.id), children: e.name })
+                : _jsx("span", { className: "health-name", children: e.name }), _jsx(Status, { ref: el, variant: proprio(SAUDE, e.state), children: rotulo }), e.detail && _jsx("span", { className: "hint", children: e.detail })] });
 }
 // ─────────────────────────────────────────────────────────────────────────────
 // H.e — custo e memória: quanto se consumiu, contra que teto, e o que ficou guardado.
@@ -273,12 +316,35 @@ export function ModelUsage({ entries, metric = "tokens", label, currency = "USD"
 // Sem `softLimit` NÃO EXISTE estado de aviso. A tentação era derivar um em 80% do teto;
 // 80% é um número inventado, e um alerta que aparece sozinho num limiar que ninguém
 // configurou é ruído com aparência de política.
-export function CostMeter({ spent, limit, softLimit, currency = "USD", locale = "en-US", period, segments, label, className, ...props }) {
+export function CostMeter({ spent, limit, softLimit, currency = "USD", locale = "en-US", period, segments, label, history, className, ...props }) {
     const s = useAureaStrings();
     const fmt = (n) => dinheiro(n, currency, locale);
     const estado = limit != null && spent >= limit ? "over" : softLimit != null && spent >= softLimit ? "near" : "under";
     const temTeto = limit != null && limit > 0;
-    return _jsxs("section", { className: cx("card", "cost-meter", className), "data-state": estado, "aria-label": label ?? s.costMeterLabel, ...props, children: [_jsxs("header", { className: "metric-total", children: [_jsx(NumeroQueRola, { as: "strong", children: fmt(spent) }), _jsx("span", { className: "hint", children: period ?? s.costMeterSpent })] }), temTeto && _jsxs(_Fragment, { children: [_jsx("span", { className: "cost-meter-track", role: "meter", "aria-label": typeof label === "string" ? label : s.costMeterLabel, "aria-valuemin": 0, "aria-valuemax": limit, "aria-valuenow": Math.min(spent, limit), "aria-valuetext": `${fmt(spent)} / ${fmt(limit)}`, children: _jsx("span", { className: "cost-meter-bar", style: { inlineSize: `${Math.min((spent / limit) * 100, 100)}%` } }) }), _jsxs("p", { className: "hint", children: [spent < limit ? `${fmt(limit - spent)} ${s.costMeterRemaining}` : s.costMeterExceeded, " \u00B7 ", fmt(limit)] })] }), !!segments?.length && _jsx(DataList, { items: segments.map(g => ({ term: g.label, value: fmt(g.amount) })) }), estado !== "under" && _jsx(Alert, { variant: estado === "over" ? "danger" : "warning", children: estado === "over" ? s.costMeterOver : s.costMeterNear })] });
+    return _jsxs("section", { className: cx("card", "cost-meter", className), "data-state": estado, "aria-label": label ?? s.costMeterLabel, ...props, children: [_jsxs("header", { className: "metric-total", children: [_jsx(NumeroQueRola, { as: "strong", children: fmt(spent) }), _jsx("span", { className: "hint", children: period ?? s.costMeterSpent })] }), temTeto && _jsxs(_Fragment, { children: [_jsx("span", { className: "cost-meter-track", role: "meter", "aria-label": typeof label === "string" ? label : s.costMeterLabel, "aria-valuemin": 0, "aria-valuemax": limit, "aria-valuenow": Math.min(spent, limit), "aria-valuetext": `${fmt(spent)} / ${fmt(limit)}`, children: _jsx("span", { className: "cost-meter-bar", style: { inlineSize: `${Math.min((spent / limit) * 100, 100)}%` } }) }), _jsxs("p", { className: "hint", children: [spent < limit ? `${fmt(limit - spent)} ${s.costMeterRemaining}` : s.costMeterExceeded, " \u00B7 ", fmt(limit)] })] }), history && history.length > 1 && _jsx(LinhaDoGasto, { valores: history, teto: limit, leitura: `${typeof label === "string" ? label : s.costMeterLabel}: ${history.map(fmt).join(", ")}` }), !!segments?.length && _jsx(DataList, { items: segments.map(g => ({ term: g.label, value: fmt(g.amount) })) }), estado !== "under" && _jsx(Alert, { variant: estado === "over" ? "danger" : "warning", children: estado === "over" ? s.costMeterOver : s.costMeterNear })] });
+}
+// A LINHA DO GASTO (o lote 152): o caminho é o gasto acumulado; com teto, a altura é a parte dele. Ela se DESENHA quando
+// aparece depois de montada, e quando chega um ponto novo só o trecho novo se desenha (o traço que se desenha, da ADR-0096).
+function LinhaDoGasto({ valores, teto, leitura }) {
+    const topo = Math.max(teto ?? 0, ...valores) || 1, n = valores.length;
+    const d = valores.map((v, i) => `${i ? "L" : "M"}${((i / (n - 1)) * 100).toFixed(2)} ${(22 - (v / topo) * 20).toFixed(2)}`).join(" ");
+    const caminho = React.useRef(null);
+    const antes = React.useRef(null);
+    React.useLayoutEffect(() => {
+        const de = antes.current;
+        antes.current = n;
+        const p = caminho.current;
+        if (de === n || !p || typeof p.getTotalLength !== "function" || !podeAnimar(p.ownerSVGElement))
+            return;
+        const mola = molaDoToken(p, "smooth");
+        if (!mola)
+            return;
+        // na primeira vez em que aparece, a linha inteira; quando cresce, só o trecho novo (a parte da largura que entrou)
+        const feito = de == null ? 0 : Math.min(1, (de - 1) / (n - 1));
+        const L = p.getTotalLength();
+        p.animate([{ strokeDasharray: `${L}`, strokeDashoffset: `${L * (1 - feito)}` }, { strokeDasharray: `${L}`, strokeDashoffset: "0" }], mola);
+    }, [n]);
+    return _jsx("svg", { className: "cost-meter-line", viewBox: "0 0 100 24", preserveAspectRatio: "none", role: "img", "aria-label": leitura, children: _jsx("path", { ref: caminho, d: d, vectorEffect: "non-scaling-stroke" }) });
 }
 const LANCAMENTO = {
     added: "success", updated: "info", recalled: "neutral", forgotten: "warning",
@@ -298,11 +364,11 @@ const LANCAMENTO = {
 // barril leve. Importá-lo aqui faria quem instala a biblioteca pelo Button passar a precisar
 // da tabela. O plano previa o contrário; a fronteira do pacote vence o plano. Quem quiser
 // ordenar e filtrar o razão compõe as duas coisas na aplicação — o exemplo do catálogo mostra.
-export function MemoryLedger({ records, label, className, ref, ...props }) {
+export function MemoryLedger({ records, label, enterFrom, className, ref, ...props }) {
     const s = useAureaStrings();
     // o lote 138c: a linha nova sobe do borrão e as outras deslizam até o lugar (o filtro fecha os vãos); a origem abre com a mola
     const el = React.useRef(null);
-    useListaQueRecebe(el, ".memory-entry", "sobe");
+    useListaQueRecebe(el, ".memory-entry", "sobe", false, enterFrom);
     useDetalhesQueAbrem(el);
     const juntar = React.useMemo(() => juntarRef(ref, el), [ref]);
     return _jsx("ol", { ref: juntar, className: cx("memory-ledger", className), "aria-label": label ?? s.memoryLabel, ...props, children: records.map(r => _jsxs("li", { className: "memory-entry", "data-operation": r.operation, "data-scope": r.scope, children: [_jsxs("div", { className: "memory-line", children: [_jsx(Badge, { variant: proprio(LANCAMENTO, r.operation), children: proprio(s.memoryOperation, r.operation) }), _jsx(Badge, { children: proprio(s.memoryScope, r.scope) }), _jsx("span", { className: "memory-content", children: r.content }), r.time && _jsx("time", { className: "memory-time", children: r.time })] }), (r.source || r.details?.length) && _jsxs("details", { className: "memory-provenance", children: [_jsx("summary", { children: s.memoryProvenance }), r.source && _jsx("p", { className: "memory-source", children: r.source }), !!r.details?.length && _jsx(DataList, { items: r.details })] })] }, r.id)) });

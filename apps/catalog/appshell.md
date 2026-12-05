@@ -54,6 +54,38 @@ asideVariant="floating" puts the right column in a card of its own; sidebarScrol
 </AppShell>
 ```
 
+### The top bar that turns solid when scrolled
+
+topbarScrollEffect="solid": once the page scrolls a little, the top bar takes the solid card colour, on a spring; with topbarBlurred, it stops blurring. Back at the top, it undoes. Scroll inside the frame.
+
+```tsx
+<AppShell
+  topbarVariant="flush"
+  topbarScrollEffect="solid"
+  brand={<strong>Acme</strong>}
+  navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
+  aside={<p>On this page</p>}
+>
+  <h1>Inbox</h1>
+</AppShell>
+```
+
+### The top bar that folds when scrolled
+
+topbarScrollEffect="compact": once the page scrolls a little, the top bar folds to the smaller height, on a spring; back at the top, it unfolds. Scroll inside the frame.
+
+```tsx
+<AppShell
+  topbarVariant="flush"
+  topbarScrollEffect="compact"
+  brand={<strong>Acme</strong>}
+  navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
+  aside={<p>On this page</p>}
+>
+  <h1>Inbox</h1>
+</AppShell>
+```
+
 ### A flush aside
 
 asideVariant="flush" glues the right column to the edge of the window, like the flush sidebar.
@@ -119,6 +151,7 @@ highContrast draws an outline on fields, cards and buttons, darkens the supporti
 | `topbar` | `ReactNode` | — | What sits in the topbar next to the brand: the page title, sections, search. What belongs at the far end goes in topbarActions. |
 | `topbarVariant` | `"floating" \| "flush" \| "pill"` | "floating" | Skin of the topbar. flush removes the outer gap, and the sidebar rises to meet it; pill is a capsule that floats over the page, as wide as the block, and with layout="docs" the columns sit 28 apart. |
 | `topbarBlurred` | `boolean` | false | The top bar's background blurs what scrolls under it — the Header's blurred, on flush and pill. |
+| `topbarScrollEffect` | `solid \| compact` | — | The top bar reacts to scrolling: once the page (the window or the shell's main) has scrolled past --space-4, solid makes the bar's background solid (the card colour; topbarBlurred stops blurring) and compact folds the bar to the smaller height of Header size="sm". The change springs; back at the top, it undoes. Without it, the bar does not change. Only in the AppShell: a standalone Header is plain markup and runs no code. |
 | `sidebarVariant` | `"floating" \| "flush" \| "plain"` | "floating" | Skin of the sidebar, forwarded to it. flush is the one exception this design system makes to its floating surfaces: the panel sits against the edges, takes the full height and is separated from the content by a single rule. Without this prop the variant would be unreachable for anyone composing through the shell, which is the normal path. |
 | `sidebarScrollbar` | `hover \| visible` | hover | The left sidebar's scrollbar, forwarded to it: hover (light, shown with the pointer over it, with focus inside and on touch screens) or visible (always on screen). |
 | `sidebarFooter` | `ReactNode` | — | The fixed bottom of the sidebar (Sidebar footer): the person and the sign-out (Sidebar.User), a short list (Sidebar.Nav). Only the list in the middle scrolls. Works in every layout. |

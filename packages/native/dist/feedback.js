@@ -28,7 +28,7 @@ import { Icon } from "./icon.js";
 import { IconeEmMoldura } from "./moldura.js";
 import { AnelQueGira } from "./giro.js";
 import { useReduceMotion, driverNativo } from "./movimento.js";
-import { animarMola, useAlturaQueSegue, useCaixaQueFecha, useSobeQuandoMuda } from "./vida.js";
+import { animarMola, useAlturaQueSegue, useCaixaQueAbre, useCaixaQueFecha, useSobeQuandoMuda } from "./vida.js";
 import { gravidadeDoEstado } from "./strings.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
@@ -140,6 +140,33 @@ export function usePulsoDoEsqueleto(ativo) {
     return opacidade;
 }
 /**
+ * O relógio da onda do grupo (o lote 150): de 0 a 1 em 2 s (o laço do pulso, com o tempo próprio), linear — a curva fica em
+ * cada caixa. Ligado só quando `ativo` e depois de o sistema dizer que pode mexer; parado, volta a 0 (a caixa inteira).
+ */
+export function useFaseDoEsqueleto(ativo) {
+    const reduzir = useReduceMotion();
+    const fase = React.useRef(new Animated.Value(0)).current;
+    React.useEffect(() => {
+        if (!ativo || reduzir !== false) {
+            fase.setValue(0);
+            return;
+        }
+        const laco = Animated.loop(Animated.timing(fase, { toValue: 1, duration: 2000, easing: Easing.linear, useNativeDriver: driverNativo() }));
+        laco.start();
+        return () => laco.stop();
+    }, [ativo, fase, reduzir]);
+    return fase;
+}
+/**
+ * A ONDA (o lote 150, o par do `.skeleton:nth-child(n)` da web): a caixa `vez` lê o relógio do grupo `passo` atrasada por
+ * vez (até a sexta), e desenha o pulso — de 1 a .55 na metade e de volta, na curva de entrar e sair. Um relógio só para o
+ * grupo inteiro, no motor do aparelho.
+ */
+export function ondaDoEsqueleto(fase, vez, passo) {
+    const atrasada = Animated.modulo(Animated.add(fase, 1 - Math.min(vez, 5) * passo), 1);
+    return atrasada.interpolate({ inputRange: [0, 0.5, 1], outputRange: [1, 0.55, 1], easing: Easing.inOut(Easing.ease) });
+}
+/**
  * A caixa cinza que pulsa enquanto o dado não chega.
  *
  * ⚠ **A API é DIFERENTE da web, e a plataforma obriga.** Lá o `Skeleton` recebe `className` e
@@ -162,9 +189,14 @@ export function Skeleton({ width, height, radius, style, testID, isLoading, chil
     const grupo = React.useContext(GrupoDeEsqueleto);
     const carregando = isLoading ?? grupo?.isLoading ?? true;
     const pulsa = (animation ?? grupo?.animation ?? "pulse") === "pulse";
-    // No grupo que pulsa, o pulso é o dele. O próprio só liga fora de um grupo — ou quando este pede o
-    // pulso e o grupo não.
-    const doGrupo = pulsa && grupo?.animation === "pulse" ? grupo.pulso : null;
+    // No grupo que pulsa, o pulso é o dele — em ONDA (o lote 150): cada caixa um pouco depois da de cima. O próprio só liga
+    // fora de um grupo — ou quando este pede o pulso e o grupo não.
+    const vez = React.useRef(null);
+    if (vez.current === null && grupo)
+        vez.current = grupo.vez();
+    const fase = pulsa && grupo?.animation === "pulse" ? grupo.fase : null;
+    const passo = t.size.durationBase / 2000;
+    const doGrupo = React.useMemo(() => fase ? ondaDoEsqueleto(fase, vez.current ?? 0, passo) : null, [fase, passo]);
     const proprio = usePulsoDoEsqueleto(carregando && pulsa && !doGrupo);
     // O esmaecer do conteúdo que chega. Um valor NOVO a cada troca, que já nasce em 0 quando vai
     // esmaecer: zerar depois, num efeito, deixaria passar um quadro com o conteúdo cheio antes do
@@ -174,25 +206,33 @@ export function Skeleton({ width, height, radius, style, testID, isLoading, chil
     const montado = React.useRef(false);
     const entrada = React.useMemo(() => new Animated.Value(montado.current && reduzir === false ? 0 : 1), [carregando]);
     React.useEffect(() => { montado.current = true; }, []);
+    // O lote 150 (o 1.0-G): o conteúdo que chega SOBE 4 (`space1`) aparecendo, com a mola suave (era só o esmaecer), e a
+    // altura vai da caixa ao conteúdo, também com a mola suave (`useAlturaQueSegue`). Só com `isLoading` dito: a caixa solta,
+    // sem ele, continua como sempre.
     React.useEffect(() => {
         if (carregando || reduzir !== false) {
             entrada.setValue(1);
             return;
         }
-        const a = Animated.timing(entrada, { toValue: 1, duration: t.size.durationSlow, useNativeDriver: driverNativo() });
+        const a = Animated.spring(entrada, { toValue: 1, ...t.spring.springSmooth, useNativeDriver: driverNativo() });
         a.start();
         return () => a.stop();
     }, [entrada]);
+    const comTroca = isLoading !== undefined || grupo != null;
+    const altura = useAlturaQueSegue(carregando);
     if (!carregando) {
-        return _jsx(Animated.View, { style: { opacity: entrada }, children: children });
+        const chegando = _jsx(Animated.View, { style: { opacity: entrada, transform: [{ translateY: entrada.interpolate({ inputRange: [0, 1], outputRange: [t.size.space1, 0] }) }] }, children: children });
+        return comTroca ? _jsx(View, { style: altura.estilo, children: _jsx(View, { onLayout: altura.aoMedir, children: chegando }) }) : chegando;
     }
-    return (_jsx(Animated.View, { testID: testID, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: [
+    // A caixa diz a altura dela ao `useAlturaQueSegue` sem embrulho nenhum: em repouso, a caixa é a de sempre.
+    const caixa = (_jsx(Animated.View, { testID: testID, onLayout: comTroca ? altura.aoMedir : undefined, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: [
             s.esqueleto,
             { width: width ?? "100%", height: height ?? t.size.space4 },
             radius != null && { ...canto(radius) },
             { opacity: doGrupo ?? proprio },
             style,
         ] }));
+    return caixa;
 }
 const COR_DO_TOM = {
     brand: "primary", neutral: "mutedForeground", success: "success",
@@ -318,6 +358,9 @@ accessibilityLabel, accessibilityHint, ...rest }) {
     // `onDismiss` avisa o app; trocando de tom, o ícone novo cresce e aparece, e o texto sobe. Sem desfoque (o aparelho não
     // tem). Com menos movimento, nada se move e o `onDismiss` é na hora.
     const caixa = useCaixaQueFecha();
+    // O lote 150: o aviso que CHEGA depois da primeira tela abre a altura com a mola suave (o par da web).
+    const abre = useCaixaQueAbre();
+    const fracao = caixa.fracao ?? abre.fracao;
     const reduzir = useReduceMotion();
     const troca = React.useRef(new Animated.Value(1)).current;
     const tomAntes = React.useRef(v);
@@ -340,8 +383,8 @@ accessibilityLabel, accessibilityHint, ...rest }) {
         // Android: a região viva é o que faz o leitor falar sem foco, e ela cobre a moldura
         // inteira de propósito — o que muda é o conteúdo, e o "X" some junto quando o aviso fecha.
         accessibilityLiveRegion: v === "danger" ? "assertive" : "polite", style: [s.alerta, suave && [s.alertaSuave, { backgroundColor: comOpacidade(corDoIcone, 0.14) }],
-            action != null && s.alertaComAcao, style, caixa.estilo,
-            caixa.fracao != null && { paddingVertical: t.size.space3 * caixa.fracao }], ...rest, onLayout: (e) => { caixa.aoMedir(e); rest.onLayout?.(e); }, children: [_jsxs(View, { accessible: true, accessibilityLabel: accessibilityLabel, accessibilityHint: accessibilityHint, ...(v === "danger" ? { accessibilityRole: "alert" } : null), style: s.grupoDoAlerta, children: [_jsx(Animated.View, { style: { opacity: troca, transform: [{ scale: troca.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] }, children: _jsx(Icon, { name: icon ?? ICONE_DA_VARIANTE[v], size: "md", color: corDoIcone, weight: icon ? undefined : "fill" }) }), _jsxs(Animated.View, { style: [s.corpoDoAlerta, { opacity: troca, transform: [{ translateY: troca.interpolate({ inputRange: [0, 1], outputRange: [descida, 0] }) }] }], children: [title != null && (suave
+            action != null && s.alertaComAcao, style, abre.estilo, caixa.estilo,
+            fracao != null && { paddingVertical: t.size.space3 * fracao }], ...rest, onLayout: (e) => { abre.aoMedir(e); caixa.aoMedir(e); rest.onLayout?.(e); }, children: [_jsxs(View, { accessible: true, accessibilityLabel: accessibilityLabel, accessibilityHint: accessibilityHint, ...(v === "danger" ? { accessibilityRole: "alert" } : null), style: s.grupoDoAlerta, children: [_jsx(Animated.View, { style: { opacity: troca, transform: [{ scale: troca.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] }, children: _jsx(Icon, { name: icon ?? ICONE_DA_VARIANTE[v], size: "md", color: corDoIcone, weight: icon ? undefined : "fill" }) }), _jsxs(Animated.View, { style: [s.corpoDoAlerta, { opacity: troca, transform: [{ translateY: troca.interpolate({ inputRange: [0, 1], outputRange: [descida, 0] }) }] }], children: [title != null && (suave
                                 ? _jsx(Text, { size: "base", weight: 700, style: corDoTituloSuave ? { color: corDoTituloSuave } : undefined, children: title })
                                 : _jsx(Text, { size: "base", weight: 500, tone: v === "neutral" ? undefined : v, children: title })), children != null
                                 ? (typeof children === "string" ? _jsx(Text, { size: suave ? "base" : "xs", tone: suave ? undefined : "muted", children: children }) : children)

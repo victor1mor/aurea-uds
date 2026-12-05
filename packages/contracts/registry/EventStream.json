@@ -10,7 +10,9 @@
   "sizes": [],
   "dependencies": {
     "engine": null,
-    "icons": []
+    "icons": [
+      "arrow-up"
+    ]
   },
   "name": "EventStream",
   "summary": "What happened, in order, live.",
@@ -20,7 +22,9 @@
     "success",
     "warning",
     "danger",
-    "following"
+    "following",
+    "pending",
+    "unread"
   ],
   "tokens": [
     "--danger-400",
@@ -56,13 +60,25 @@
       "name": "events",
       "type": "StreamEvent[]",
       "default": "—",
-      "description": "Consecutive events sharing a `group` are rendered under one heading. This is NOT LogStream, and the difference is the ROLE, not the look: `role=\"log\"` is for text output that piles up; an event has structure — title, time, severity — so it is `role=\"feed\"`."
+      "description": "Consecutive events sharing a `group` are rendered under one heading. This is NOT LogStream, and the difference is the ROLE, not the look: `role=\"log\"` is for text output that piles up; an event has structure — title, time, severity — so it is `role=\"feed\"`. An event may be unread: a dot in the brand color at the end of the row, and \"Unread\" for screen readers. When two or more stop being unread at once (mark all as read), a hairline sweeps down the list and each dot lets go as it passes."
     },
     {
       "name": "follow",
       "type": "boolean",
       "default": "false",
       "description": "Scrolls to the newest event. Opt-in, and deliberately so: without it whoever is reading the top misses what arrives, but WITH it and no control, whoever is reading the middle gets dragged down."
+    },
+    {
+      "name": "pendingCount",
+      "type": "number",
+      "default": "0",
+      "description": "How many new events wait behind a button above the list (the app holds them). The button opens its own row when it appears, so no event is covered; the count rolls."
+    },
+    {
+      "name": "onShowPending",
+      "type": "() => void",
+      "default": "—",
+      "description": "The new-events button was pressed: the app puts the waiting events at the top, and they slide in."
     },
     {
       "name": "label",

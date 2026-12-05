@@ -524,6 +524,141 @@ como deveria funcionar"*.
 
 ---
 
+## [0.111.0] — 2026-12-05
+
+**A leva 147 a 152: o resto dos efeitos do kit, tudo.** Os efeitos que faltavam nas peças que já existem, inclusive os que
+pedem uma opção nova na peça (o Victor, 04/12/2026: *"vamos fazer tudo"* e *"sim, abra as seis com tudo"*), em seis lotes
+por assunto — os campos de texto (147), os campos de escolha (148), os botões e a navegação (149), os avisos e as janelas
+(150), os gráficos e as tabelas (151) e os agentes, a conversa e os blocos de página (152) — numa versão só. Cada lote visto
+pelo Victor na sua bancada funcional, hoje × proposta, na Gold e na Ember, nos dois temas, com e sem "menos movimento"
+(*"bancada aprovada"*, 04/12/2026). A regra de movimento é a da ADR-0096: tempo e curva só dos tokens, e com menos
+movimento nada se move.
+
+### ⚠ Pode quebrar a compilação
+
+- **Frases novas no `AureaStrings`** (quem passa um objeto de frases inteiro precisa acrescentá-las): `fileDropActive`
+  ("Drop to add", o lote 147, web), `chatStop`, `chatReactions`, `eventStreamNew` e `healthLatency` (o lote 152, web).
+
+### Os campos de texto com vida (o lote 147)
+
+- **`Field`** (web e nativo): na frase de ajuda e de erro que muda, a palavra com número ("8 caracteres" → "12 caracteres")
+  rola algarismo por algarismo, em vez de subir.
+- **`NumberField`** (web e nativo): segurar o + ou o − acelera — 400 ms de espera, depois de 150 ms em 150 ms, cada vez
+  mais rápido, até 40 ms (na web, o motor repetia de 60 em 60; no nativo, segurar não repetia). O toque que passaria do
+  limite empurra o número um `--space-1` para o lado do toque e ele volta com a mola firme (web: no botão do limite, na
+  seta do teclado e no segurar; nativo: no segurar, porque o botão do limite continua desligado).
+- **`OTPField`** (web e nativo): o anel do foco desliza de uma casa para a outra, com a mola firme.
+- **`PasswordField`** (web e nativo): a cada troca no olho, o texto aparece de 0,35 (na web, com um borrão de `--space-05`).
+- **`Checkbox`** (nativo): ao marcar, o fundo cresce de 0,6 com a mola firme, junto com o visto que se desenha.
+- **`FileInput`**: na web, arrastando um arquivo por cima, o convite vira "Drop to add"; enviando, o % fica ao lado da
+  barra e rola; no fim, o visto se desenha. No nativo, a linha tirada fecha a altura antes de sair (o `onChange` chega no
+  fim do fechar; com menos movimento, na hora).
+- **`FileInput`** (web): a linha do arquivo é uma cápsula, como no nativo (era o canto de cartão) — pedido do Victor na
+  bancada. Os anexos de arquivo da `MessageList` e do `MessageComposer` usam a mesma linha e ficam em cápsula também.
+- **`SearchField`** (web e nativo): o x de limpar entra crescendo de 0,5 com a mola firme (na web, saindo de um borrão, e
+  sai encolhendo, mais rápido).
+
+### Os campos de escolha com vida (o lote 148)
+
+- **`RadioGroup`** em lista: a opção escolhida ganha o fundo suave, que desliza até a nova (web e nativo); no nativo, o
+  ponto da opção que sai encolhe e o cartão de escolha escolhido sobe, como o da web.
+- **`TagGroup`**: a escolhida ganha o visto (que se desenha) e a largura acompanha com mola; a nova chega do borrão e a
+  tirada encolhe onde estava (web e nativo, as vizinhas deslizam).
+- **`Combobox`** (nativo): a folha acompanha a altura do filtro.
+- **`DatePicker`**: a data troca nas partes que mudam — sobe se fica depois, desce se fica antes (web e nativo, também a
+  hora). No `DatePicker range` e no `ColorPicker`, a janela cresce do gatilho; no `Calendar` de intervalo, a faixa
+  acompanha o mouse antes do segundo clique e as pontas deslizam.
+- **`Slider`**: a bolha do valor sobre a alça, os números que rolam, a alça que força na ponta, o salto com mola no clique e
+  o impulso ao soltar jogando (web e nativo; a trilha de cor ganha o salto).
+- **`SegmentedControl`**: `badge`, `selectedBadge` e `rollingBadge` no item (web e nativo) — o selo do item, e o preço do
+  selo que rola (o mesmo número que rola do `KPI`).
+
+### Os botões e a navegação com vida (o lote 149)
+
+- **`Button`**: `loadingText` (web e nativo) — o texto do ocupado ("Salvando…"), ou `false`: a cápsula vira um círculo só
+  com a rodinha, e o leitor de tela continua ouvindo o nome. Quando o tom muda, a cor chega com a mola suave, junto com a
+  largura. No nativo, a seta que sai para a frente e o visto que se desenha (a ADR-0096 já dizia; o código não fazia).
+- **`Icon`**: o sino toca e o coração estoura quando passam à forma cheia (web e nativo).
+- **`ThemeToggle`**: o ícone chega empurrado para o lado do tema escolhido (web e nativo); a chave de três posições desliza.
+- **`DropdownMenu`**: `mobileSheet` (web e nativo) — na tela estreita, o menu sobe de baixo como folha, e puxar para baixo
+  fecha.
+- **`Breadcrumb`**: as migalhas vizinhas deslizam. **`CommandPalette`**: as linhas deslizam e o destaque anda; a casca
+  (`CommandPaletteShell`) muda de altura com a mola. **`Pagination`**: os números andam como esteira.
+- **`Sidebar`**: os grupos abrem e fecham pela altura; a contagem que é um número rola; os itens reordenados deslizam; o
+  título do painel sobe para o nome da seção.
+- **`Stepper`**: `children` (web e nativo) — o conteúdo da etapa atual, que entra de lado e muda de altura com a mola; a
+  nota que muda sobe.
+- **`AppShell`**: `topbarScrollEffect` (`"solid"` ou `"compact"`) — a barra de cima reage à rolagem; o traço da área da
+  segunda linha anda.
+- **`TableOfContents`**: `indicator="track"` — a linha da leitura, que dobra nos títulos de dentro e enche com a leitura.
+- **`ScrollShadow`** (nativo): o fio esmaece no tempo dos tokens (era 200 escrito à mão).
+
+### Os avisos e as janelas com vida (o lote 150)
+
+- **`Alert`** (nativo): o aviso que chega depois da primeira tela abre a altura com a mola suave, como na web; o que nasce
+  com a primeira tela fica parado.
+- **`Dialog` e `ConfirmDialog`** (nativo): o título novo sobe quando a janela aberta troca de passo, como na web.
+- **`Drawer`** (nativo): a gaveta se arrasta — para a borda segue o dedo e, solta além de um terço (ou jogada), fecha com a
+  velocidade dele; para dentro, resiste. Com menos movimento, não se arrasta.
+- **`Drawer`** (web): `snapPoints` e `defaultSnapPoint` — as alturas em que a gaveta de baixo (ou de cima) para; soltar
+  escolhe pela distância e pela velocidade da mão. **`BottomSheet`** (nativo): as mesmas duas props.
+- **`HoverCard`**: o cartão que abre logo depois de outro só esmaece, sem crescer de novo.
+- **`NotificationCenter`**: a linha que o app tira com o painel aberto fecha a altura com a mola; "marcar todas como lidas"
+  desce em cascata.
+- **`Skeleton`** (web, com `isLoading`) e **`DataState`**: ao terminar de carregar, o conteúdo sobe 4 e aparece, e a altura
+  vai da reserva ao conteúdo com a mola. No nativo, o mesmo no `Skeleton`, e o `SkeletonGroup` pulsa em onda.
+- **`Toast`**: na pilha, os de trás espiam 14 (eram 12). No nativo, a pilha passa a ser a da web (um sobre o outro, 5%
+  menor; tocar num de trás abre) e o da frente se joga para a direita.
+- **`Tooltip`**: quando o texto da dica aberta muda, o balão vai ao tamanho novo com a mola.
+- **`Banner`**: `progress` (o anel que conta, no lugar do ícone — a faixa de teste grátis), `messages`, `interval` e
+  `controls` (a barra de anúncios que reveza, com o anel em volta da pausa contando o tempo; com menos movimento, não
+  reveza sozinha) e `countdown` com `onCountdownEnd` (a contagem regressiva, os algarismos que mudam rolam).
+- **`Banner variant="consent"`**: `preferences="inline"` — a faixa vira o painel de preferências no lugar, em vez de abrir
+  a janela. O padrão continua a janela.
+- **`ProgressCircle`**: enche ao aparecer; a troca de cor que o app faz no limite é suave.
+- Já existiam, medidos e sem mudança: a borracha da gaveta da web ao puxar para dentro e a resistência acima do topo.
+
+### Os gráficos e as tabelas com vida (o lote 151)
+
+- **`Chart`** (web): a linha de referência anda com a mola suave quando os dados mudam; o cursor e o balão do
+  `ChartTooltip` andam com a mola firme, e o número do balão rola; o `Sankey` ganha a pele da Aurea (as fitas no
+  `--chart-2`, os nós no `--chart-4`), nasce do centro e muda de forma com a mola; `particles` põe partículas que correm
+  nas fitas.
+- **`Chart`** (nativo): as barras nascem em cascata; o eixo e a grade andam com a mola quando os dados mudam; o cursor da
+  seleção desliza e arrastar o dedo de lado move a seleção; `endDot`, o ponto no fim da linha.
+- **`Table`**: `highlightColumn`, a coluna em destaque que anda (web); os vistos entram em cascata quando a tabela aparece
+  (web); a célula `data-roll` rola o número quando ele muda (web); no nativo, com `keyExtractor`, as linhas deslizam ao
+  reordenar.
+- **`DataGrid`**: a seleção salta de faixa em faixa com a mola firme. **`TreeView`**: o fundo do escolhido desliza.
+- **`KPI`**: `countUp` (web e nativo) — conta do zero ao aparecer. **`Timeline`**: a linha se desenha e os pontos entram.
+- **`Carousel`**: `autoplay` — a rotação automática, com a pílula que esvazia e o botão de pausa.
+- **`Dialog`** (web): `origin` — a janela nasce do elemento de origem (a olhada rápida do `Card`) e volta para ele.
+
+### Os agentes, a conversa e os blocos de página com vida (o lote 152)
+
+- **`MessageList`**: a resposta que chega em pedaços (`streaming`, na mensagem), o "pensando" com o brilho (`thinking`), as
+  reações (`reactions` e `onReact`: a nova cresce, a contagem rola); a parte que dobra (`<details>`) abre pela altura;
+  quem está no fim vê as mensagens de cima subirem deslizando a altura nova.
+- **`MessageComposer`**: `generating` e `onStop` — o mesmo botão vira o de parar.
+- **`EventStream`**: `pendingCount` e `onShowPending` (os novos esperam atrás de um botão, numa linha que abre); `unread`
+  no evento (o ponto no fim da linha; marcar como lidos passa a linha que apaga os pontos).
+- **`AgentStatus`**: pensando ou rodando, o ponto vira o anel que gira (com menos movimento, devagar, como a rodinha).
+- **`TraceTimeline`**: `active` no passo (a ponta reta que brilha; ao terminar, o canto arredonda) e `connectors`.
+- **`InvocationPanel`**, **`MemoryLedger`**, **`InterAgentMessage`**: a seta dos detalhes gira com a mola.
+- **`KPI`** (web e nativo): o rótulo novo entra do lado em que o número andou.
+- **`HealthMatrix`**: `selectedId` e `onSelect` (o destaque desliza) e `latency` na entrada (a linha muda de forma).
+- **`CostMeter`**: `history` (a linha do gasto; o trecho novo se desenha). **`MemoryLedger`**: `enterFrom` (a linha sai do
+  campo).
+- **`AvatarGroup`**: sob o mouse, o retrato vem para a frente e diz o nome. **`MediaPlayer`**: no pulo, a parte tocada
+  desliza. **`CodeBlock`**: a seta do "Expandir" gira. **`Section variant="hero"`**: `reveal` (o texto sobe em ordem de
+  leitura, por recorte). **`Button`**: `keepWidth` (a largura não diminui quando o texto troca).
+
+### Em toda a leva
+
+- Com menos movimento, nada disso se move. Em repouso, o HTML é o de antes (menos onde o lote diz o contrário).
+- As provas de cada lote: `tests/unit/lote147-*`, `lote148-*`, `lote149-*`, `lote150-*`, `lote151-graficos`,
+  `lote152-*` e os pares `native-*`, cada uma reprovando com o código de antes.
+
 ## [0.110.0] — 2026-12-04
 
 **O lote 146: as últimas medidas antes da auditoria da 1.0.** O que faltava das 47 diferenças de medida de 24/11/2026

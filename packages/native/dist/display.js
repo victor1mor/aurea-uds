@@ -30,10 +30,11 @@ import { Card } from "./layout.js";
 import { gravidadeDoEstado } from "./strings.js";
 import { Icon } from "./icon.js";
 import { Text } from "./text.js";
-import { animarMola, NumeroQueRola, TextoQueTroca } from "./vida.js";
+import { animarMola, estiloQueAssenta, NumeroQueRola, TextoQueTroca } from "./vida.js";
 import { driverNativo, useReduceMotion } from "./movimento.js";
 import { SobreAMarca, useAureaStrings, useAureaTokens } from "./theme.js";
 import { useTendenciaQueEntra } from "./vida-dados.js";
+import { useContagemQueComeca } from "./vida-graficos.js";
 const folha = criarFolha((t) => ({
     // ── Badge ──────────────────────────────────────────────────────────────────────────────────
     // 🔴 AS MEDIDAS SÃO AS DO CHIP DA REFERÊNCIA — ordem do Victor de
@@ -124,7 +125,8 @@ export const formatarContagem = (count, max = 99) => count > max ? `${max}+` : S
  */
 /** A letra e a linha do selo, do chip da referência (ver a folha). O token direto, e não o
  *  `size` do `Text`, que no telefone sobe um degrau (ADR-0050) — a referência não sobe no chip. */
-const LETRA_DO_SELO = (t, size) => size === "lg" ? { fontSize: t.size.textBase, lineHeight: t.size.space6 }
+// Exportada para o selo do `SegmentedControl` que rola (o lote 148): o rolo desenha cada algarismo com a letra do selo.
+export const LETRA_DO_SELO = (t, size) => size === "lg" ? { fontSize: t.size.textBase, lineHeight: t.size.space6 }
     : size === "md" ? { fontSize: t.size.textSm, lineHeight: t.size.space5 }
         : { fontSize: t.size.textXs, lineHeight: t.size.space4 };
 export function Badge({ tone = "neutral", emphasis = "soft", size = "md", dot, count, max = 99, showZero, leading, trailing, fit = "auto", anchor, badgeContent, invisible, ring, children, style, ...rest }) {
@@ -497,7 +499,7 @@ const comoTexto = (n) => typeof n === "string" || typeof n === "number" ? String
  *
  * O número em `3xl` e a tendência em `sm` desde a `0.26.0`: os mesmos da web (`0.24.1`).
  */
-export function KPI({ label, value, trend, direction, tone, directionLabel, variant = "card", bars, defaultBar, style, ...rest }) {
+export function KPI({ label, value, trend, direction, tone, directionLabel, variant = "card", bars, defaultBar, countUp, style, ...rest }) {
     const t = useAureaTokens();
     const s = folha(t);
     const marca = variant === "brand";
@@ -513,12 +515,28 @@ export function KPI({ label, value, trend, direction, tone, directionLabel, vari
         ? _jsx(Text, { size: "sm", tone: direction || marca ? undefined : "muted", style: direction || marca ? { color: cor } : undefined, children: trend })
         : trend;
     const partes = [comoTexto(label), comoTexto(value), palavra ?? "", temTendencia ? comoTexto(trend) : ""];
-    const nome = direction && partes.every((p) => p !== null) ? partes.filter(Boolean).join(", ") : undefined;
+    // com `countUp`, o nome é escrito também sem `direction`: durante a contagem o texto na tela é o dos zeros
+    const nome = (direction || countUp) && partes.every((p) => p !== null) ? partes.filter(Boolean).join(", ") : undefined;
+    // O NÚMERO QUE CONTA DO ZERO (o lote 151)
+    const contagem = useContagemQueComeca(comoTexto(value), !!countUp && comoTexto(value) != null);
     // A VARIAÇÃO QUE ENTRA DO LADO DO NÚMERO (o lote 138b): quando ela muda, chega de baixo se subiu, de cima se desceu.
     const entrada = useTendenciaQueEntra(`${direction ?? ""}|${comoTexto(trend) ?? ""}`, direction);
+    // O RÓTULO QUE ENTRA (o lote 152, o par da web): quando o rótulo muda, chega do lado em que o número andou — de baixo, se
+    // subiu; de cima, se desceu (sem número, de baixo).
+    const valorDeAntes = React.useRef(value);
+    const rotuloDeAntes = React.useRef(label);
+    const sentido = React.useRef("up");
+    if (rotuloDeAntes.current !== label) {
+        sentido.current = sentidoDoNumero(valorDeAntes.current, value) === -1 ? "down" : "up";
+        rotuloDeAntes.current = label;
+    }
+    valorDeAntes.current = value;
+    const entradaDoRotulo = useTendenciaQueEntra(typeof label === "string" || typeof label === "number" ? String(label) : "", sentido.current);
     const temBarras = !!bars && bars.length > 0;
-    const miolo = (_jsxs(_Fragment, { children: [typeof label === "string" ? _jsx(Text, { size: "sm", tone: marca ? undefined : "muted", weight: marca ? 600 : undefined, children: label }) : label, typeof value === "string" || typeof value === "number"
-                ? _jsx(NumeroQueRola, { linha: t.size.text3xl * t.size.leadingNormal, render: (x) => _jsx(Text, { size: "3xl", weight: 700, numeric: true, children: x }), children: String(value) })
+    const miolo = (_jsxs(_Fragment, { children: [typeof label === "string"
+                ? _jsx(Animated.View, { style: entradaDoRotulo, children: _jsx(Text, { size: "sm", tone: marca ? undefined : "muted", weight: marca ? 600 : undefined, children: label }) })
+                : label, typeof value === "string" || typeof value === "number"
+                ? _jsx(Animated.View, { style: countUp ? estiloQueAssenta(contagem.entrada, { sobe: t.size.space2 }) : undefined, children: _jsx(NumeroQueRola, { linha: t.size.text3xl * t.size.leadingNormal, render: (x) => _jsx(Text, { size: "3xl", weight: 700, numeric: true, children: x }), children: contagem.texto ?? String(value) }) })
                 : value, direction
                 ? _jsxs(Animated.View, { style: [s.tendencia, entrada], children: [_jsx(View, { style: s.seta, children: _jsx(Icon, { name: GLIFO_DA_DIRECAO[direction], size: "sm", color: cor }) }), temTendencia && textoDaTendencia] })
                 : temTendencia && _jsx(Animated.View, { style: entrada, children: textoDaTendencia })] }));
@@ -553,4 +571,11 @@ function BarrasDoKPI({ bars, defaultBar, marca, label }) {
     const leituraDe = (b) => `${b.label} · ${comoTexto(b.value) ?? ""}`;
     const atual = bars[escolhida];
     return (_jsxs(View, { style: s.barrasCaixa, children: [_jsx(View, { style: s.leitura, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", children: _jsx(Text, { size: "sm", weight: 600, numeric: true, children: atual ? leituraDe(atual) : "" }) }), _jsx(View, { style: [s.barras, { height: alto }], accessibilityRole: "radiogroup", accessibilityLabel: label ?? undefined, children: bars.map((barra, i) => (_jsx(Pressable, { style: s.barra, onPress: () => setEscolhida(i), accessibilityRole: "radio", accessibilityLabel: leituraDe(barra), ...estadoAcessivel({ checked: i === escolhida }), children: _jsx(View, { style: [s.barraCheia, { height: `${Math.round((barra.amount / maior) * 100)}%`, backgroundColor: i === escolhida ? corDaEscolhida : corDasOutras }], ...{ dataSet: { aureaKpiBar: i === escolhida ? "chosen" : "other" } } }) }, i))) }), _jsx(View, { style: s.barrasNomes, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", children: bars.map((barra, i) => _jsx(View, { style: s.barraNome, children: _jsx(Text, { size: "xs", numeric: true, children: barra.label }) }, i)) })] }));
+}
+/** O sentido em que o número do `KPI` andou (1 subiu, -1 desceu, 0 não se sabe), pelos algarismos do texto (o lote 152). */
+function sentidoDoNumero(de, para) {
+    const n = (v) => typeof v === "number" ? v
+        : typeof v === "string" && /\d/.test(v) ? parseFloat((/-\s*\d/.test(v) ? "-" : "") + v.replace(/[^\d.]/g, "")) : NaN;
+    const a = n(de), b = n(para);
+    return Number.isFinite(a) && Number.isFinite(b) && a !== b ? (b > a ? 1 : -1) : 0;
 }

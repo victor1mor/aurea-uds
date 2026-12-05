@@ -110,7 +110,7 @@
       "name": "onValueCommitted",
       "type": "(value) => void",
       "default": "—",
-      "description": "Called when the thumb is released — the moment to save."
+      "description": "Called when the thumb is released — the moment to save. After a quick release (a flick, not an adjustment) the thumb carries on a little with the smooth spring to the nearest step, and this is called once, at the end, with that value."
     },
     {
       "name": "min / max / step",
@@ -140,7 +140,7 @@
       "name": "showValue",
       "type": "boolean",
       "default": "true",
-      "description": "Shows the value next to the label."
+      "description": "Shows the value next to the label. The digits roll when the value changes at once (a key, a click); while dragging they follow the finger. A value bubble also rises over the thumb while it is dragged or has keyboard focus (not on the elastic slider, which has its own tag). At either end, the key that would push past makes the thumb strain and spring back, and a click on the track carries the thumb there with the firm spring."
     },
     {
       "name": "thumbLabels",

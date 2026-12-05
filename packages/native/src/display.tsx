@@ -29,10 +29,11 @@ import {Card} from "./layout.js";
 import {gravidadeDoEstado, type AureaUniversalState} from "./strings.js";
 import {Icon} from "./icon.js";
 import {Text} from "./text.js";
-import {animarMola, NumeroQueRola, TextoQueTroca} from "./vida.js";
+import {animarMola, estiloQueAssenta, NumeroQueRola, TextoQueTroca} from "./vida.js";
 import {driverNativo, useReduceMotion} from "./movimento.js";
 import {SobreAMarca, useAureaStrings, useAureaTokens} from "./theme.js";
 import {useTendenciaQueEntra} from "./vida-dados.js";
+import {useContagemQueComeca} from "./vida-graficos.js";
 import type {AureaTokens} from "./tokens.js";
 
 const folha = criarFolha((t: AureaTokens) => ({
@@ -201,7 +202,8 @@ export interface BadgeProps extends ViewProps {
  */
 /** A letra e a linha do selo, do chip da referência (ver a folha). O token direto, e não o
  *  `size` do `Text`, que no telefone sobe um degrau (ADR-0050) — a referência não sobe no chip. */
-const LETRA_DO_SELO = (t: AureaTokens, size: string) =>
+// Exportada para o selo do `SegmentedControl` que rola (o lote 148): o rolo desenha cada algarismo com a letra do selo.
+export const LETRA_DO_SELO = (t: AureaTokens, size: string) =>
   size === "lg" ? {fontSize: t.size.textBase, lineHeight: t.size.space6}
   : size === "md" ? {fontSize: t.size.textSm, lineHeight: t.size.space5}
   : {fontSize: t.size.textXs, lineHeight: t.size.space4};
@@ -667,6 +669,12 @@ export interface KPIProps extends ViewProps {
   bars?: readonly AureaKPIBar[];
   /** A barra que começa escolhida (o índice). Padrão: a última. */
   defaultBar?: number;
+  /**
+   * Contar do zero ao aparecer (o lote 151, a faixa de números): o número nasce com os algarismos em zero e rola até o
+   * valor, subindo `space2` aparecendo. Só com o valor em texto ou número; com menos movimento, o valor direto. O leitor de
+   * tela ouve sempre o valor.
+   */
+  countUp?: boolean;
 }
 
 const comoTexto = (n: React.ReactNode): string | null =>
@@ -690,7 +698,7 @@ const comoTexto = (n: React.ReactNode): string | null =>
  *
  * O número em `3xl` e a tendência em `sm` desde a `0.26.0`: os mesmos da web (`0.24.1`).
  */
-export function KPI({label, value, trend, direction, tone, directionLabel, variant = "card", bars, defaultBar, style, ...rest}: KPIProps) {
+export function KPI({label, value, trend, direction, tone, directionLabel, variant = "card", bars, defaultBar, countUp, style, ...rest}: KPIProps) {
   const t = useAureaTokens();
   const s = folha(t);
   const marca = variant === "brand";
@@ -706,17 +714,35 @@ export function KPI({label, value, trend, direction, tone, directionLabel, varia
     ? <Text size="sm" tone={direction || marca ? undefined : "muted"} style={direction || marca ? {color: cor} : undefined}>{trend}</Text>
     : trend;
   const partes = [comoTexto(label), comoTexto(value), palavra ?? "", temTendencia ? comoTexto(trend) : ""];
-  const nome = direction && partes.every((p) => p !== null) ? partes.filter(Boolean).join(", ") : undefined;
+  // com `countUp`, o nome é escrito também sem `direction`: durante a contagem o texto na tela é o dos zeros
+  const nome = (direction || countUp) && partes.every((p) => p !== null) ? partes.filter(Boolean).join(", ") : undefined;
+  // O NÚMERO QUE CONTA DO ZERO (o lote 151)
+  const contagem = useContagemQueComeca(comoTexto(value), !!countUp && comoTexto(value) != null);
   // A VARIAÇÃO QUE ENTRA DO LADO DO NÚMERO (o lote 138b): quando ela muda, chega de baixo se subiu, de cima se desceu.
   const entrada = useTendenciaQueEntra(`${direction ?? ""}|${comoTexto(trend) ?? ""}`, direction);
+  // O RÓTULO QUE ENTRA (o lote 152, o par da web): quando o rótulo muda, chega do lado em que o número andou — de baixo, se
+  // subiu; de cima, se desceu (sem número, de baixo).
+  const valorDeAntes = React.useRef(value);
+  const rotuloDeAntes = React.useRef(label);
+  const sentido = React.useRef<"up" | "down">("up");
+  if (rotuloDeAntes.current !== label) {
+    sentido.current = sentidoDoNumero(valorDeAntes.current, value) === -1 ? "down" : "up";
+    rotuloDeAntes.current = label;
+  }
+  valorDeAntes.current = value;
+  const entradaDoRotulo = useTendenciaQueEntra(typeof label === "string" || typeof label === "number" ? String(label) : "", sentido.current);
   const temBarras = !!bars && bars.length > 0;
   const miolo = (
     <>
-      {typeof label === "string" ? <Text size="sm" tone={marca ? undefined : "muted"} weight={marca ? 600 : undefined}>{label}</Text> : label}
+      {typeof label === "string"
+        ? <Animated.View style={entradaDoRotulo}><Text size="sm" tone={marca ? undefined : "muted"} weight={marca ? 600 : undefined}>{label}</Text></Animated.View>
+        : label}
       {/* OS NÚMEROS QUE ROLAM (o lote 124): o valor de texto ou número rola quando muda. Em repouso, o texto de sempre. */}
       {typeof value === "string" || typeof value === "number"
-        ? <NumeroQueRola linha={t.size.text3xl * t.size.leadingNormal}
-            render={(x) => <Text size="3xl" weight={700} numeric>{x}</Text>}>{String(value)}</NumeroQueRola>
+        ? <Animated.View style={countUp ? estiloQueAssenta(contagem.entrada, {sobe: t.size.space2}) : undefined}>
+            <NumeroQueRola linha={t.size.text3xl * t.size.leadingNormal}
+              render={(x) => <Text size="3xl" weight={700} numeric>{x}</Text>}>{contagem.texto ?? String(value)}</NumeroQueRola>
+          </Animated.View>
         : value}
       {direction
         ? <Animated.View style={[s.tendencia, entrada]}>
@@ -781,4 +807,12 @@ function BarrasDoKPI({bars, defaultBar, marca, label}: {bars: readonly AureaKPIB
       </View>
     </View>
   );
+}
+
+/** O sentido em que o número do `KPI` andou (1 subiu, -1 desceu, 0 não se sabe), pelos algarismos do texto (o lote 152). */
+function sentidoDoNumero(de: unknown, para: unknown): 1 | -1 | 0 {
+  const n = (v: unknown) => typeof v === "number" ? v
+    : typeof v === "string" && /\d/.test(v) ? parseFloat((/-\s*\d/.test(v) ? "-" : "") + v.replace(/[^\d.]/g, "")) : NaN;
+  const a = n(de), b = n(para);
+  return Number.isFinite(a) && Number.isFinite(b) && a !== b ? (b > a ? 1 : -1) : 0;
 }

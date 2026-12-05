@@ -38,9 +38,12 @@ import React, {forwardRef, type AnchorHTMLAttributes, type ChangeEvent, type HTM
   type ReactNode, type RefAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes} from "react";
 // A única peça de cliente que este arquivo usa (o lote 124): o número que rola no `KPI`. Ela entra como peça de
 // cliente dentro da marcação de servidor — o `KPI` continua sendo desenhado no servidor, e só o número acende no navegador.
-import {NumeroQueRola} from "./vida-client.js";
+import {NumeroQueRola, EsqueletoQueRevela} from "./vida-client.js";
 import {AncoraDoSelo, PilhaDeRetratos, SeloQueTroca} from "./vida-conteudo-client.js";
 import {TendenciaQueEntra, TrilhaQueRecebe} from "./vida-dados-client.js";
+import {ContagemQueComeca} from "./vida-graficos-client.js";
+// O lote 152: o rótulo do `KPI` que entra do lado em que o número andou.
+import {RotuloQueEntra} from "./vida-agentes-client.js";
 import {cx, fundirRender, juntarMarcado, juntarToque, peleDoEixo, type Responsive} from "./pure.js";
 // As contas de cor são funções puras, sem estado e sem navegador (ADR-0069): o `ColorSwatch` usa a do contraste.
 import {contrastingInk, hsbToRgb, parseColor} from "./color.js";
@@ -340,6 +343,9 @@ export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>,"title">,
   media?:ReactNode;
   /** Só no `hero`: `"start"` (o padrão; o texto à esquerda e a imagem ao lado) ou `"center"` (tudo centrado, a imagem embaixo). */
   align?:"start"|"center";
+  /** O lote 152 (só com `variant="hero"`): ao carregar, o texto sobe em ordem de leitura — o selo, o título, a descrição,
+   *  as ações — e a imagem sobe depois, atrás dele. Com menos movimento, aparece parado. */
+  reveal?:boolean;
 }
 /**
  * A faixa de ponta a ponta de uma página de site (GAR-04): `<section>` com fundo e respiro de site.
@@ -355,11 +361,11 @@ export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>,"title">,
 // peça aberta; a anatomia é a do pedido (sobrelinha, título, texto, botões ou e-mail, imagem ao lado, empilhado no
 // celular) e os vãos são os do início da referência, medidos em 15/10/2026. O título cresce 36, 60 e 72 com a largura
 // da FAIXA (`--text-4xl`, `--text-6xl` a partir de 768, `--text-7xl` a partir de 1024), decisão do Victor de 19/10/2026.
-export function Section({surface="background",spacing="md",theme,variant="base",brand,links,legal,layout="columns",maxWidth="xl",navLabel="Footer",title,titleAs:Titulo="h1",eyebrow,description,actions,media,align="start",children,className,...props}:SectionProps){
+export function Section({surface="background",spacing="md",theme,variant="base",brand,links,legal,layout="columns",maxWidth="xl",navLabel="Footer",title,titleAs:Titulo="h1",eyebrow,description,actions,media,align="start",reveal,children,className,...props}:SectionProps){
   const pele=cx("section",surface!=="background"&&`section-${surface}`,spacing!=="md"&&`section-spacing-${spacing}`);
   // Fora do `hero`, o `title` em texto continua sendo o atributo do HTML, como era antes de ele virar o título da abertura.
   const atributo=variant!=="hero"&&typeof title==="string"?{title}:{};
-  if(variant==="hero")return <section data-theme={theme} className={cx(pele,"section-hero",align==="center"&&"section-hero-center",align!=="center"&&media!=null&&"section-hero-split",className)} {...props}>
+  if(variant==="hero")return <section data-theme={theme} className={cx(pele,"section-hero",align==="center"&&"section-hero-center",align!=="center"&&media!=null&&"section-hero-split",reveal&&"section-hero-reveal",className)} {...props}>
     <div className={cx("container",maxWidth!=="xl"&&`container-${maxWidth}`,"section-hero-inner")}>
       <div className="section-hero-content">
         {eyebrow!=null&&<div className="section-hero-eyebrow">{eyebrow}</div>}
@@ -441,11 +447,17 @@ export interface KPIProps extends HTMLAttributes<HTMLDivElement>,RefAttributes<H
   /** A barra que começa escolhida (o índice). Padrão: a última. Dois `KPI` com o mesmo título E as mesmas barras na
    *  mesma página precisam de `id` diferentes, para cada um guardar a sua barra. */
   defaultBar?:number;
+  /** Contar do zero ao aparecer (o lote 151, a faixa de números): antes de ficar à vista, os algarismos em zero; na
+   *  primeira vez que aparece, o número sobe `--space-2` e rola até o valor. Vários lado a lado começam um depois do outro.
+   *  Só com o valor em texto ou número. O leitor de tela ouve sempre o valor; com menos movimento, o valor parado. */
+  countUp?:boolean;
 }
-export function KPI({label,value,trend,direction,tone,directionLabel,variant="card",bars,defaultBar,className,...props}:KPIProps){
+// O NÚMERO QUE CONTA DO ZERO (o lote 151): o mesmo número que rola, dentro da contagem
+const contarAte=(texto:string)=><NumeroQueRola as="strong">{texto}</NumeroQueRola>;
+export function KPI({label,value,trend,direction,tone,directionLabel,variant="card",bars,defaultBar,countUp,className,...props}:KPIProps){
   const tom=direction?(tone??TOM_DA_DIRECAO[direction]):undefined;
   // OS NÚMEROS QUE ROLAM (o lote 124): o valor de texto ou número rola quando muda. Em repouso é o `<strong>` de sempre.
-  const miolo=<><span className="muted">{label}</span>{typeof value==="string"||typeof value==="number"?<NumeroQueRola as="strong">{String(value)}</NumeroQueRola>:<strong>{value}</strong>}
+  const miolo=<><RotuloQueEntra chave={label} valor={value}>{label}</RotuloQueEntra>{typeof value==="string"||typeof value==="number"?(countUp?<ContagemQueComeca valor={String(value)} render={contarAte}/>:<NumeroQueRola as="strong">{String(value)}</NumeroQueRola>):<strong>{value}</strong>}
     {/* A VARIAÇÃO QUE ENTRA DO LADO DO NÚMERO (o lote 138b): quando ela muda, chega de baixo se subiu, de cima se desceu, e a
         largura acompanha com a mola. Em repouso é o `<small>` de sempre. */}
     {(trend||trend===0||direction)&&<TendenciaQueEntra chave={`${direction??""}|${typeof trend==="string"||typeof trend==="number"?trend:""}`} direcao={direction} className={direction?cx("kpi-trend",`kpi-trend-${direction}`,`kpi-tone-${tom}`):undefined}>
@@ -732,13 +744,17 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement>,RefAttribu
   /** `false` troca a caixa pelo conteúdo de verdade (`children`). Padrão: `true`, a caixa. */
   isLoading?:boolean}
 const CANTO_DO_ESQUELETO={sm:"var(--radius-sm)",control:"var(--radius-control)",card:"var(--radius-card)"} as const;
+// O lote 150 (o 1.0-G): com `isLoading`, quando o carregamento acaba, o conteúdo que entra no lugar da caixa sobe 4 e
+// aparece, e a altura vai da caixa ao conteúdo, com a mola suave (o `EsqueletoQueRevela`). Parado, a marcação é a de antes:
+// a caixa, ou o conteúdo sozinho. Sem `isLoading`, a caixa de sempre.
 export function Skeleton({animation="pulse",width,height,radius,isLoading,className,style,children,...props}:SkeletonProps){
-  if(isLoading===false)return <>{children}</>;
   const medida=width!=null||height!=null||radius!=null
     ?{...(width!=null?{inlineSize:width}:null),...(height!=null?{blockSize:height}:null),
       ...(radius!=null?{borderRadius:CANTO_DO_ESQUELETO[radius]}:null),...style}
     :style;
-  return <div className={cx("skeleton",animation==="none"&&"skeleton-static",className)} aria-hidden="true" style={medida} {...props}>{isLoading===true?null:children}</div>}
+  const caixa=<div className={cx("skeleton",animation==="none"&&"skeleton-static",className)} aria-hidden="true" style={medida} {...props}>{isLoading===true?null:children}</div>;
+  if(isLoading==null)return caixa;
+  return <EsqueletoQueRevela carregando={isLoading} caixa={caixa}>{children}</EsqueletoQueRevela>}
 
 // ── Identity ─────────────────────────────────────────────────────────────────────────────────
 // `React.Children` não é hook — é utilitário de leitura de `children`, e roda no servidor.

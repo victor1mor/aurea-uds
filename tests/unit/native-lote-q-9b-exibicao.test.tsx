@@ -336,11 +336,12 @@ describe("ScrollShadow · o fio no lugar do degradê", () => {
     expect(vistos).toEqual(["mediu", "cresceu", "rolou"]);
   });
 
-  it("com movimento, o fio entra esmaecendo em 200 ms, no motor nativo", async () => {
+  // O lote 149: o tempo do fio sai dos tokens — entra no tempo base (era 200 escrito à mão), no motor nativo.
+  it("com movimento, o fio entra esmaecendo no tempo base, no motor nativo", async () => {
     montar(<ScrollShadow testID="sombra"><ScrollView testID="lista" /></ScrollShadow>);
     await assentar();
     medir(200, 500);
-    expect(__configsDeAnimacao()).toEqual([expect.objectContaining({toValue: 1, duration: 200, useNativeDriver: true})]);
+    expect(__configsDeAnimacao()).toEqual([expect.objectContaining({toValue: 1, duration: t.size.durationBase, useNativeDriver: true})]);
   });
 });
 
@@ -362,12 +363,16 @@ describe("SkeletonGroup · um comando para vários esqueletos", () => {
     expect(r.container.textContent).toBe("UmDoisTrês");
   });
 
-  it("o PULSO é um só: três caixas, um laço, o mesmo valor nas três (sem o grupo, três laços)", async () => {
+  // ~~o mesmo valor nas três~~ → o lote 150 (04/12/2026): o relógio continua UM só, e cada caixa lê a SUA fase dele — a onda,
+  // como a web (a de baixo pulsa `durationBase` depois da de cima).
+  it("o PULSO é um só: três caixas, um laço, cada uma na sua fase do mesmo relógio (sem o grupo, três laços)", async () => {
     montar(<SkeletonGroup><Tres /></SkeletonGroup>);
     await assentar();
     expect(__animacoes()).toHaveLength(1);
-    const ops = ["e1", "e2", "e3"].map((id) => plano(porId("Animated.View", id).style).opacity);
-    expect(new Set(ops).size).toBe(1);
+    const fases = ["e1", "e2", "e3"].map((id) => (plano(porId("Animated.View", id).style).opacity as {__de: {__resto: [{__soma: [unknown, number]}, number]}}).__de.__resto[0].__soma);
+    expect(new Set(fases.map((f) => f[0])).size).toBe(1);
+    const passo = t.size.durationBase / 2000;
+    expect(fases.map((f) => f[1])).toEqual([1, 1 - passo, 1 - 2 * passo].map((x) => expect.closeTo(x, 6)) as never);
     montar(<Tres />);
     await assentar();
     expect(__animacoes()).toHaveLength(1 + 3);
@@ -405,14 +410,15 @@ describe("SkeletonGroup · um comando para vários esqueletos", () => {
     expect(__animacoes()).toHaveLength(0);
   });
 
-  it("o conteúdo que chega esmaece (na duração lenta da Aurea); o que já estava lá, não", async () => {
+  // ~~esmaece na duração lenta~~ → o lote 150 (04/12/2026): o conteúdo sobe 4 aparecendo, com a mola suave.
+  it("o conteúdo que chega sobe com a mola suave; o que já estava lá, não", async () => {
     const r = montar(<SkeletonGroup><Tres /></SkeletonGroup>);
     await assentar();
     const antes = __configsDeAnimacao().length;
     r.rerender(<Envolve><SkeletonGroup isLoading={false}><Tres /></SkeletonGroup></Envolve>);
     const novas = __configsDeAnimacao().slice(antes);
     expect(novas).toHaveLength(3);
-    expect(novas[0]).toMatchObject({toValue: 1, duration: t.size.durationSlow, useNativeDriver: true});
+    expect(novas[0]).toMatchObject({toValue: 1, ...t.spring.springSmooth, useNativeDriver: true, __mola: true});
     const envoltorio = ultimo("Animated.View", (p) => !p.testID && !p.accessibilityElementsHidden);
     expect(valor(plano(envoltorio.style).opacity)).toBe(0);
     montar(<SkeletonGroup isLoading={false}><Skeleton><TextoCru>Já</TextoCru></Skeleton></SkeletonGroup>);

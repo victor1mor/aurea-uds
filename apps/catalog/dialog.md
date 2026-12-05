@@ -74,6 +74,17 @@ scroll, on by default, makes the body scroll with the title and the footer held 
 </Dialog>
 ```
 
+### Born from a card (a quick look)
+
+origin is the ref of the element the dialog is born from. On open, the dialog leaves the card's box and grows to its place; on close, it goes back into the card. With reduced motion it opens as usual.
+
+```tsx
+const card = useRef<HTMLDivElement>(null);
+
+<Card ref={card} variant="interactive" render={<button type="button" />} onPress={() => setOpen(true)}>…</Card>
+<Dialog open={open} onClose={() => setOpen(false)} title="Arc chair" origin={card}>…</Dialog>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -89,3 +100,4 @@ scroll, on by default, makes the body scroll with the title and the footer held 
 | `iconTone` | `"neutral" \| "brand" \| "info" \| "success" \| "warning" \| "danger"` | "neutral" | The circle's colour: the state colours (the *-bg fill and the -400 glyph), or brand — the light yellow wash with the yellow-as-text glyph. |
 | `placement` | `"auto" \| "center" \| "top" \| "bottom"` | "auto" | Where the dialog sits. auto, the reference library's default: at the BOTTOM on a phone (below 640, where the thumb reaches) and in the middle from 640 up. |
 | `scroll` | `boolean` | true | The body scrolls, with the title and the footer held in place. Turn it off when the content already scrolls on its own (a long list, a conversation): the body stops scrolling and hands the remaining height to the content. The same prop as the native package. |
+| `origin` | `RefObject<HTMLElement>` | none | Where the dialog is born (a quick look): the ref of an element, such as a Card. On open, the dialog leaves that element's box and grows to its place on the smooth spring, and the content shows once it is almost there; on close it goes back into the element, faster. With reduced motion it opens as usual. Web only. |

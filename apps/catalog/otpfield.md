@@ -40,7 +40,7 @@ Inside a Field with error, every box turns red, adds the label to its name and r
 |---|---|---|---|
 | `length` | `number` | — | REQUIRED. How many characters the code has. Without it the field cannot know when it is complete. |
 | `value / defaultValue` | `string` | — | Controlled or uncontrolled. The whole code as one string, not one value per box. |
-| `onValueChange` | `(value: string) => void` | — | Fires on every character, including when a full code is pasted at once. The typed character rises into its box; a pasted code rises in a wave, left to right. With mask, nothing rises. With reduced motion, nothing moves. |
+| `onValueChange` | `(value: string) => void` | — | Fires on every character, including when a full code is pasted at once. The typed character rises into its box; a pasted code rises in a wave, left to right. With mask, nothing rises. With reduced motion, nothing moves. When focus moves from one box to another, the focus ring glides from the old box to the new one with a spring. |
 | `mask` | `boolean` | false | Hides the characters, the way a password does. |
 | `groupSize` | `number` | — | The dash between groups: one every groupSize boxes (3 for a 6-digit code), as the reference's showcase. Drawing only — the screen reader goes box by box. |
 | `variant` | `"primary" \| "secondary"` | "primary" | secondary gives the boxes the neutral background of the secondary Input, for a field inside a card. |

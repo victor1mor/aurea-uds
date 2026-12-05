@@ -107,6 +107,14 @@ export interface BottomSheetProps {
     grabber?: boolean;
     /** Arrastar para baixo fecha. Ligado; desligue quando o conteúdo rolar na horizontal. */
     draggable?: boolean;
+    /**
+     * As ALTURAS em que a folha para (o lote 150, o mesmo nome da web): até 1, a fração da tela; acima de 1, pontos. Arrastar
+     * e soltar escolhe a altura pela posição e pela velocidade do dedo; abaixo da menor, fecha. Sem elas, a folha tem a
+     * altura do conteúdo, como sempre.
+     */
+    snapPoints?: number[];
+    /** A altura em que ela abre. Sem ela, a primeira de `snapPoints`. */
+    defaultSnapPoint?: number;
     scroll?: boolean;
     style?: StyleProp<ViewStyle>;
     testID?: string;
@@ -133,4 +141,4 @@ export interface BottomSheetProps {
  * ⚠ **Soltar no meio do caminho volta**, não fecha: só passa do limiar quem arrastou mais de um
  * terço da altura da folha. Fechar cedo demais é como um gesto de fechar vira perda de dado.
  */
-export declare function BottomSheet({ open, title, children, onClose, grabber, draggable, scroll, style, testID, }: BottomSheetProps): React.JSX.Element;
+export declare function BottomSheet({ open, title, children, onClose, grabber, draggable, snapPoints, defaultSnapPoint, scroll, style, testID, }: BottomSheetProps): React.JSX.Element;

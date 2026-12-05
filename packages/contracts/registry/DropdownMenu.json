@@ -103,6 +103,12 @@
       "type": "string",
       "default": "—",
       "description": "Accessible name of the menu itself. Worth setting when a page has more than one — otherwise a screen reader lists several menus with nothing to tell them apart."
+    },
+    {
+      "name": "mobileSheet",
+      "type": "boolean",
+      "default": "false",
+      "description": "On a phone, the bottom sheet: on a narrow screen (below 48em, the md breakpoint), the menu rises from the bottom edge at the full width of the screen, with the sheet corner on top and a scrim behind; the handle follows a downward drag, and pulling past a third of its height, or a quick flick, closes it. The menu itself is the same (arrows, Esc, the gliding highlight). On a wide screen, the menu anchored to the trigger, as always. With reduced motion, it does not drag. On native the same, with label as the sheet title."
     }
   ]
 }

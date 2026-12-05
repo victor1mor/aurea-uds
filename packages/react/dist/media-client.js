@@ -9,7 +9,8 @@ import { cx, useAureaStrings } from "./internal.js";
 import { useDirection } from "@base-ui/react/direction-provider";
 import { Icon } from "./system.js";
 import { IconButton } from "./actions.js";
-import { entrarDeLado, entrarDoBorrao, podeAnimar, tempoDaFolha } from "./vida-client.js";
+import { entrarDeLado, entrarDoBorrao, molaDoToken, podeAnimar, tempoDaFolha } from "./vida-client.js";
+import { reduzMovimento } from "./pure.js";
 // A galeria AMPLIA num Dialog, e o Dialog já existe (trava do item L2). O import é para `overlays`,
 // que como este módulo mora no "resto" do DAG e não importa `media` — não há ciclo.
 import { Dialog } from "./overlays.js";
@@ -64,12 +65,29 @@ export function MediaPlayer({ kind = "video", src, poster, title, subtitle, clas
         if (p)
             p.catch(() => { });
     } };
-    const skip = (d) => { const el = m(); if (el)
-        el.currentTime = Math.max(0, Math.min(el.currentTime + d, el.duration || Infinity)); };
+    const skip = (d) => { const el = m(); if (el) {
+        pular();
+        el.currentTime = Math.max(0, Math.min(el.currentTime + d, el.duration || Infinity));
+    } };
     // seek/setVol/mute atualizam o estado na hora (input controlado responsivo) e o
     // elemento; os eventos de mídia reconfirmam depois (idempotente) e cobrem mudanças
     // externas (controles nativos, outra aba).
-    const seek = (v) => { const el = m(); if (el)
+    // O TRILHO QUE DESLIZA (o lote 152): num PULO (os botões de 10 s, ou o clique longe na barra) a parte tocada anda até o
+    // ponto novo com a mola suave (`data-jump`, por um instante); tocando, e arrastando a barra, ela acompanha na hora.
+    const seekRef = React.useRef(null);
+    const pular = () => {
+        const b = seekRef.current;
+        if (!podeAnimar(b))
+            return;
+        const t = molaDoToken(b, "smooth");
+        if (!t)
+            return;
+        b.setAttribute("data-jump", "");
+        clearTimeout(Number(b.dataset.jumpTimer));
+        b.dataset.jumpTimer = String(window.setTimeout(() => { b.removeAttribute("data-jump"); delete b.dataset.jumpTimer; }, t.duration));
+    };
+    const seek = (v) => { const el = m(); if (duration > 0 && Math.abs(v - current) > duration * .05)
+        pular(); if (el)
         el.currentTime = v; setCurrent(v); };
     const setVol = (v) => { const el = m(); if (el) {
         el.volume = v;
@@ -123,7 +141,7 @@ export function MediaPlayer({ kind = "video", src, poster, title, subtitle, clas
     }, [src]);
     return _jsxs("div", { ref: boxRef, className: cx("media-player", className), role: "group", "aria-label": typeof title === "string" ? title : s.mediaPlayer, children: [_jsxs("div", { className: "media-viewport", children: [kind === "audio" && _jsxs("div", { className: "media-placeholder", children: [_jsx(Icon, { name: "speaker-high" }), title && _jsx("strong", { children: title }), subtitle && _jsx("span", { children: subtitle })] }), _jsx(MediaTag, { ref: mediaRef, src: src, ...rest, ...(kind === "video" ? { poster, playsInline: true, className: "media-fill", onClick: (e) => { onClick?.(e); togglePlay(); } } : { onClick }), onPlay: (e) => { setPlaying(true); onPlay?.(e); }, onPause: (e) => { setPlaying(false); onPause?.(e); }, onEnded: (e) => { setPlaying(false); onEnded?.(e); }, onTimeUpdate: (e) => { const el = m(); if (el)
                             setCurrent(el.currentTime); onTimeUpdate?.(e); }, onLoadedMetadata: (e) => { onMeta(); onLoadedMetadata?.(e); }, onDurationChange: (e) => { const el = m(); if (el)
-                            setDuration(el.duration); onDurationChange?.(e); }, onProgress: (e) => { syncBuf(); onProgress?.(e); }, onVolumeChange: (e) => { syncVol(); onVolumeChange?.(e); }, children: children })] }), kind === "video" && title && _jsx("div", { className: "media-overlay-title", children: _jsxs("div", { children: [_jsx("strong", { children: title }), subtitle && _jsx("span", { children: subtitle })] }) }), _jsxs("div", { className: "media-controls", children: [_jsxs("div", { className: "media-seek", style: { "--media-played": `${playedPct}%` }, children: [_jsxs("div", { className: "media-seek-track", children: [_jsx("span", { className: "media-seek-buffered", style: { width: `${bufferedPct}%` } }), _jsx("span", { className: "media-seek-played" })] }), _jsx("input", { type: "range", min: 0, max: duration > 0 ? duration : 0, step: "any", value: Math.min(current, duration || 0), "aria-label": s.mediaSeek, "aria-valuetext": valueText, onChange: e => seek(Number(e.target.value)) })] }), _jsxs("div", { className: "media-control-row", children: [_jsxs("div", { className: "media-control-group", children: [_jsx("button", { ref: tocar, className: "media-control", type: "button", "aria-label": playing ? s.mediaPause : s.mediaPlay, onClick: togglePlay, children: _jsx(Icon, { name: playing ? "pause" : "play" }) }), _jsx("button", { className: "media-control", type: "button", "aria-label": s.mediaSkipBack, onClick: () => skip(-10), children: _jsx(Icon, { name: "clock-counter-clockwise" }) }), _jsx("button", { className: "media-control", type: "button", "aria-label": s.mediaSkipForward, onClick: () => skip(10), children: _jsx(Icon, { name: "clock-clockwise" }) }), _jsxs("span", { className: "media-time", children: [clockTime(current), " / ", clockTime(duration)] })] }), _jsxs("div", { className: "media-control-group", children: [_jsx("button", { className: "media-control", type: "button", "aria-label": muted ? s.mediaUnmute : s.mediaMute, onClick: toggleMute, children: _jsx(Icon, { name: muted || volume === 0 ? "speaker-slash" : "speaker-high" }) }), _jsx("input", { className: "media-volume", type: "range", min: 0, max: 100, value: volPct, "aria-label": s.mediaVolume, "aria-valuetext": `${volPct}%`, onChange: e => setVol(Number(e.target.value) / 100) }), hasCaptions && _jsx("button", { className: cx("media-control", captionsOn && "active"), type: "button", "aria-label": captionsOn ? s.mediaCaptionsHide : s.mediaCaptionsShow, "aria-pressed": captionsOn, onClick: toggleCaptions, children: _jsx(Icon, { name: "closed-captioning" }) }), kind === "video" && _jsx("button", { className: "media-control", type: "button", "aria-label": fullscreen ? s.mediaFullscreenExit : s.mediaFullscreenEnter, onClick: toggleFullscreen, children: _jsx(Icon, { name: fullscreen ? "arrows-in" : "arrows-out" }) })] })] })] })] });
+                            setDuration(el.duration); onDurationChange?.(e); }, onProgress: (e) => { syncBuf(); onProgress?.(e); }, onVolumeChange: (e) => { syncVol(); onVolumeChange?.(e); }, children: children })] }), kind === "video" && title && _jsx("div", { className: "media-overlay-title", children: _jsxs("div", { children: [_jsx("strong", { children: title }), subtitle && _jsx("span", { children: subtitle })] }) }), _jsxs("div", { className: "media-controls", children: [_jsxs("div", { ref: seekRef, className: "media-seek", style: { "--media-played": `${playedPct}%` }, children: [_jsxs("div", { className: "media-seek-track", children: [_jsx("span", { className: "media-seek-buffered", style: { width: `${bufferedPct}%` } }), _jsx("span", { className: "media-seek-played" })] }), _jsx("input", { type: "range", min: 0, max: duration > 0 ? duration : 0, step: "any", value: Math.min(current, duration || 0), "aria-label": s.mediaSeek, "aria-valuetext": valueText, onChange: e => seek(Number(e.target.value)) })] }), _jsxs("div", { className: "media-control-row", children: [_jsxs("div", { className: "media-control-group", children: [_jsx("button", { ref: tocar, className: "media-control", type: "button", "aria-label": playing ? s.mediaPause : s.mediaPlay, onClick: togglePlay, children: _jsx(Icon, { name: playing ? "pause" : "play" }) }), _jsx("button", { className: "media-control", type: "button", "aria-label": s.mediaSkipBack, onClick: () => skip(-10), children: _jsx(Icon, { name: "clock-counter-clockwise" }) }), _jsx("button", { className: "media-control", type: "button", "aria-label": s.mediaSkipForward, onClick: () => skip(10), children: _jsx(Icon, { name: "clock-clockwise" }) }), _jsxs("span", { className: "media-time", children: [clockTime(current), " / ", clockTime(duration)] })] }), _jsxs("div", { className: "media-control-group", children: [_jsx("button", { className: "media-control", type: "button", "aria-label": muted ? s.mediaUnmute : s.mediaMute, onClick: toggleMute, children: _jsx(Icon, { name: muted || volume === 0 ? "speaker-slash" : "speaker-high" }) }), _jsx("input", { className: "media-volume", type: "range", min: 0, max: 100, value: volPct, "aria-label": s.mediaVolume, "aria-valuetext": `${volPct}%`, onChange: e => setVol(Number(e.target.value) / 100) }), hasCaptions && _jsx("button", { className: cx("media-control", captionsOn && "active"), type: "button", "aria-label": captionsOn ? s.mediaCaptionsHide : s.mediaCaptionsShow, "aria-pressed": captionsOn, onClick: toggleCaptions, children: _jsx(Icon, { name: "closed-captioning" }) }), kind === "video" && _jsx("button", { className: "media-control", type: "button", "aria-label": fullscreen ? s.mediaFullscreenExit : s.mediaFullscreenEnter, onClick: toggleFullscreen, children: _jsx(Icon, { name: fullscreen ? "arrows-in" : "arrows-out" }) })] })] })] })] });
 }
 // SÓ `https:` (06/11/2026, a D5 da auditoria externa — decisão do Victor): a moldura aceitava qualquer endereço, sem
 // `sandbox` — não rouba nada da página (medido: o `data:` roda isolado), mas pode mostrar conteúdo falso. Sem `https:`, a
@@ -279,9 +297,11 @@ export function Gallery({ items, label, selected, onSelect, zoom, ratio = "1/1",
 // as imagem sempre vão cortar"*): a distância se mede de centro a centro, e é a mesma nos dois sentidos de escrita. Com o
 // slide de largura inteira (o padrão), o centro e o começo são o mesmo lugar: nada muda.
 const desloc = (caixa, item) => (item.left + item.width / 2) - (caixa.left + caixa.width / 2);
+// O tempo padrão de cada foto na rotação automática (o lote 151): um tempo de leitura, não de movimento.
+const ROTACAO_PADRAO = 6000;
 // Na escrita da direita para a esquerda a seta aponta para onde se lê: o ícone sai pela direção do provedor, como no
 // `Breadcrumb` e no grupo que dobra da `Sidebar` — e não por `:dir()`, que o empacotador do app reescreve (13/11/2026).
-export function Carousel({ children, label, controls = true, indicators = true, className, ...props }) {
+export function Carousel({ children, label, controls = true, indicators = true, autoplay, className, style, ...props }) {
     const s = useAureaStrings();
     const rtl = useDirection() === "rtl";
     const trilho = React.useRef(null);
@@ -321,6 +341,27 @@ export function Carousel({ children, label, controls = true, indicators = true, 
             return;
         el.scrollBy({ left: desloc(el.getBoundingClientRect(), alvo.getBoundingClientRect()) });
     };
+    // A ROTAÇÃO AUTOMÁTICA (o lote 151). O relógio é a própria pílula que esvazia (a animação do ponto aceso, no CSS): quando
+    // ela termina, vai para a próxima. Parar é parar a pílula — o mouse em cima e o foco dentro pelo CSS; o botão, a tela e a
+    // aba por aqui (`data-paused`). Com menos movimento, a rotação não liga (e o CSS não desenha a pílula).
+    const raiz = React.useRef(null);
+    const [roda, setRoda] = React.useState(false);
+    const [pausado, setPausado] = React.useState(false);
+    const [fora, setFora] = React.useState(false);
+    const intervalo = typeof autoplay === "number" && autoplay > 0 ? autoplay : ROTACAO_PADRAO;
+    React.useEffect(() => { setRoda(!!autoplay && indicators && slides.length > 1 && !reduzMovimento()); }, [autoplay, indicators, slides.length]);
+    React.useEffect(() => {
+        const el = raiz.current;
+        if (!roda || !el)
+            return;
+        const ver = () => setFora(document.hidden);
+        const io = typeof IntersectionObserver === "function" ? new IntersectionObserver(([e]) => setFora(!e?.isIntersecting || document.hidden)) : null;
+        io?.observe(el);
+        document.addEventListener("visibilitychange", ver);
+        return () => { io?.disconnect(); document.removeEventListener("visibilitychange", ver); };
+    }, [roda]);
+    const proxima = (e) => { if (e.animationName === "aurea-carrossel-drena")
+        irPara((pos.indice + 1) % slides.length); };
     // A11y pelo padrão APG de carrossel: a região se anuncia com `aria-roledescription="carousel"`
     // e nome próprio, cada slide é um `group` com "Slide N de M". O trilho é `tabIndex={0}` porque
     // conteúdo que rola tem de ser alcançável por teclado — é a regra `scrollable-region-focusable`
@@ -329,5 +370,5 @@ export function Carousel({ children, label, controls = true, indicators = true, 
     // Os slides fora da vista NÃO ficam `inert`: aqui todos existem no DOM e na árvore de
     // acessibilidade, como em qualquer lista que rola. Escondê-los seria esconder as fotos 2 a 8 de
     // quem usa leitor de tela para ganhar uma ordem de Tab mais curta.
-    return _jsxs("div", { className: cx("carousel", className), role: "region", "aria-roledescription": "carousel", "aria-label": label ?? s.carouselLabel, ...props, children: [_jsx("div", { ref: trilho, className: "carousel-track", tabIndex: 0, onScroll: medir, children: slides.map((slide, i) => _jsx("div", { className: "carousel-slide", role: "group", "aria-roledescription": "slide", "aria-label": `${s.carouselSlide} ${i + 1} ${s.positionOf} ${slides.length}`, children: slide }, i)) }), (controls || indicators) && _jsxs("div", { className: "carousel-controls", children: [controls && _jsx(IconButton, { icon: rtl ? "caret-right" : "caret-left", label: s.carouselPrev, size: "sm", disabled: pos.inicio, onClick: () => irPara(pos.indice - 1) }), indicators && _jsx("div", { className: "carousel-dots", children: slides.map((_, i) => _jsx("button", { type: "button", className: "carousel-dot", "aria-current": i === pos.indice ? "true" : undefined, "aria-label": `${s.carouselSlide} ${i + 1}`, onClick: () => irPara(i) }, i)) }), controls && _jsx(IconButton, { icon: rtl ? "caret-left" : "caret-right", label: s.carouselNext, size: "sm", disabled: pos.fim, onClick: () => irPara(pos.indice + 1) })] })] });
+    return _jsxs("div", { ref: raiz, className: cx("carousel", className), role: "region", "aria-roledescription": "carousel", "aria-label": label ?? s.carouselLabel, "data-autoplay": roda ? "" : undefined, "data-paused": roda && pausado ? "" : undefined, "data-offscreen": roda && fora ? "" : undefined, style: roda ? { "--carousel-interval": `${intervalo}ms`, ...style } : style, ...props, children: [_jsx("div", { ref: trilho, className: "carousel-track", tabIndex: 0, onScroll: medir, children: slides.map((slide, i) => _jsx("div", { className: "carousel-slide", role: "group", "aria-roledescription": "slide", "aria-label": `${s.carouselSlide} ${i + 1} ${s.positionOf} ${slides.length}`, children: slide }, i)) }), (controls || indicators) && _jsxs("div", { className: "carousel-controls", children: [controls && _jsx(IconButton, { icon: rtl ? "caret-right" : "caret-left", label: s.carouselPrev, size: "sm", disabled: pos.inicio, onClick: () => irPara(pos.indice - 1) }), (indicators || roda) && _jsxs("div", { className: "carousel-dots", children: [indicators && slides.map((_, i) => _jsx("button", { type: "button", className: "carousel-dot", "aria-current": i === pos.indice ? "true" : undefined, "aria-label": `${s.carouselSlide} ${i + 1}`, onClick: () => irPara(i), onAnimationEnd: i === pos.indice ? proxima : undefined }, i)), roda && _jsx(IconButton, { icon: pausado ? "play" : "pause", label: pausado ? s.mediaPlay : s.mediaPause, size: "sm", variant: "ghost", className: "carousel-pause", onClick: () => setPausado(p => !p) })] }), controls && _jsx(IconButton, { icon: rtl ? "caret-left" : "caret-right", label: s.carouselNext, size: "sm", disabled: pos.fim, onClick: () => irPara(pos.indice + 1) })] })] });
 }

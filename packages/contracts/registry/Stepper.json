@@ -158,6 +158,12 @@
       "type": "AureaIcon | false",
       "default": "\"x-circle\"",
       "description": "The drawing of a step with an error: a sprite name or the app's own drawing. false shows the number. The same prop as the native package."
+    },
+    {
+      "name": "children",
+      "type": "ReactNode",
+      "default": "—",
+      "description": "The content of the current step (a multi-step form), under the steps. When the current step changes, the new content comes in --space-2 from the side you are moving to (forward, from the end of the line; back, from the start) and the frame springs from the old height to the new one. A step note (optional) that changes rises in. Only with the default variant. Web and native."
     }
   ],
   "axes": {

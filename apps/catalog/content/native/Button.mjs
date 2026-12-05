@@ -21,12 +21,20 @@ function Segurar() {
     onHoldConfirm: () => { setFeito(true); setTimeout(() => setFeito(false), 2600); }}, feito ? "Deleted" : "Hold to delete");
 }
 
+// O texto do ocupado (o lote 149), igual ao da web.
+function Ocupado({texto, children, ...resto}) {
+  const [busy, setBusy] = useState(false);
+  return h(Button, {...resto, loading: busy, loadingText: texto,
+    onPress: () => { if (busy) return; setBusy(true); setTimeout(() => setBusy(false), 1800); }}, children);
+}
+
 export default {
   install: 'import {Button} from "@aurea-uds/native";',
   api: {
     onHoldConfirm: "Hold to confirm: the button acts only after it is held for holdDuration. It fills while held; let go early and it springs back with a shake. When the hold completes, this runs and the phone vibrates. A plain press does nothing.",
     holdDuration: "How long to hold, in milliseconds. 1200 by default.",
     holdConfirmed: "The confirmed state, controlled: false empties the button again. Without it, the button confirms once.",
+    loadingText: "The label while busy, the same as the web. A string takes the place of the children while loading; false folds the button into a circle with only the spinner (the width springs to the height), and the screen reader still hears its name. Without it, the label stays.",
   },
   examples: [
     {
@@ -78,6 +86,14 @@ export default {
       render: () => emLinha([
         h(Button, {key: 1, tone: "brand", leadingIcon: "floppy-disk", loading: true}, "Saving"),
         h(Button, {key: 2, appearance: "outline", loading: true}, "Syncing")]),
+    },
+    {
+      title: "Loading text, or a circle",
+      description: "loadingText: a string takes the place of the label while busy; false folds the button into a circle with only the spinner. Tap them.",
+      code: `<Button loading={saving} loadingText="Saving…">Save</Button>
+<Button loading={sending} loadingText={false} trailingIcon="arrow-right">Send the order</Button>`,
+      render: () => emLinha([h(Ocupado, {key: "a", texto: "Saving…"}, "Save"),
+        h(Ocupado, {key: "b", texto: false, trailingIcon: "arrow-right"}, "Send the order")]),
     },
     {
       title: "Full width",

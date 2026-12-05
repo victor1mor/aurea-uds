@@ -161,12 +161,12 @@ const [colour, setColour] = useState("rgb(4, 133, 247)");
 | `labelHidden` | `boolean` | false | Hides the label from the screen, keeps it as the accessible name. |
 | `value / defaultValue` | `number \| number[]` | — | A number, or a list of two for a range (two thumbs). With channel, the colour (hex or rgb()/hsl()/hsb()). |
 | `onValueChange` | `(value) => void` | — | Called on every step with the number (or the list). |
-| `onValueCommitted` | `(value) => void` | — | Called when the thumb is released — the moment to save. |
+| `onValueCommitted` | `(value) => void` | — | Called when the thumb is released — the moment to save. After a quick release (a flick, not an adjustment) the thumb carries on a little with the smooth spring to the nearest step, and this is called once, at the end, with that value. |
 | `min / max / step` | `number` | 0 / 100 / 1 | The scale. |
 | `largeStep` | `number` | 10 | The step for Page Up/Down and Shift + arrow. |
 | `orientation` | `horizontal \| vertical` | horizontal | Vertical stacks value, track and label; its height is --range-vertical-size. |
 | `format / locale` | `Intl.NumberFormatOptions / string` | — | How the value is written (currency, percent…), by the platform's Intl. |
-| `showValue` | `boolean` | true | Shows the value next to the label. |
+| `showValue` | `boolean` | true | Shows the value next to the label. The digits roll when the value changes at once (a key, a click); while dragging they follow the finger. A value bubble also rises over the thumb while it is dragged or has keyboard focus (not on the elastic slider, which has its own tag). At either end, the key that would push past makes the thumb strain and spring back, and a click on the track carries the thumb there with the firm spring. |
 | `thumbLabels` | `string[]` | — | With two values, each thumb's name, in order ("Minimum", "Maximum"). |
 | `disabled` | `boolean` | false | Disables the slider. |
 | `name` | `string` | — | For the form: the engine renders the hidden input with the raw value. |

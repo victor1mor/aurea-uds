@@ -105,6 +105,12 @@
       "type": "number",
       "default": "the last",
       "description": "The bar chosen at the start (its index)."
+    },
+    {
+      "name": "countUp",
+      "type": "boolean",
+      "default": "false",
+      "description": "Count up from zero (a stats band). Until the KPI is on screen its digits show as zeros; the first time it appears, the number rises --space-2 and rolls up to the value, and KPIs side by side start one --duration-fast apart. Text or number values only. The screen reader always hears the value; with reduced motion, the value shows still. On React Native it counts when it mounts."
     }
   ],
   "axes": {

@@ -78,15 +78,16 @@
     },
     {
       "name": "indicator",
-      "type": "line | segment",
+      "type": "line | segment | track",
       "default": "line",
-      "description": "How the current item is marked: line, the stroke at the side, or segment, the raised capsule of the Sidebar."
+      "description": "How the current item is marked: line, the stroke at the side; segment, the raised capsule of the Sidebar; or track, the reading line — a track beside the headings that bends where a heading is nested (sub) and fills as you read, with its tip marked; each section fills from its heading to the next. It follows the scroll on the smooth spring (directly, with reduced motion) and stays out of the screen reader (aria-current says the section)."
     }
   ],
   "axes": {
     "indicator": [
       "line",
-      "segment"
+      "segment",
+      "track"
     ]
   }
 }

@@ -3,11 +3,11 @@
   "_regra": "Quando isto e a ficha do registry discordam, isto ganha: veio do compilador. O check 26 do validate.py reprova a divergência.",
   "schemaVersion": "1.0",
   "totals": {
-    "modulos": 46,
-    "componentes": 155,
-    "hooks": 29,
+    "modulos": 47,
+    "componentes": 163,
+    "hooks": 53,
     "aliasesLiterais": 132,
-    "propsDistintas": 449
+    "propsDistintas": 478
   },
   "aliases": {
     "ButtonVariant": {
@@ -2822,6 +2822,11 @@
         "bottom"
       ]
     },
+    "DrawerSnapPoint": {
+      "module": "overlays",
+      "raw": "number | string",
+      "union": null
+    },
     "AccessGateProps": {
       "module": "overlays",
       "raw": "{ allowed: boolean; children: ReactElement; } & ({ mode?: \"hide\"; fallback?: ReactNode; reason?: never; } | { mode: \"disable\"; reason: ReactNode; fallback?: never; })",
@@ -3083,6 +3088,12 @@
               "values": null
             },
             {
+              "name": "keepWidth",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "quiet",
               "optional": true,
               "type": "boolean",
@@ -3177,6 +3188,12 @@
               "optional": true,
               "type": "boolean",
               "values": null
+            },
+            {
+              "name": "loadingText",
+              "optional": true,
+              "type": "string | false",
+              "values": null
             }
           ]
         },
@@ -3259,6 +3276,12 @@
           "kind": "const",
           "propsType": "CloseButtonProps",
           "props": [
+            {
+              "name": "keepWidth",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
             {
               "name": "onPress",
               "optional": true,
@@ -3369,6 +3392,12 @@
               "values": null
             },
             {
+              "name": "keepWidth",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "quiet",
               "optional": true,
               "type": "boolean",
@@ -3464,6 +3493,12 @@
                 "lg",
                 "xl"
               ]
+            },
+            {
+              "name": "keepWidth",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             },
             {
               "name": "grow",
@@ -3829,6 +3864,12 @@
               "values": null
             },
             {
+              "name": "keepWidth",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "quiet",
               "optional": true,
               "type": "boolean",
@@ -3886,6 +3927,12 @@
               "name": "ring",
               "optional": true,
               "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "loadingText",
+              "optional": true,
+              "type": "string | false",
               "values": null
             },
             {
@@ -4154,6 +4201,12 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "history",
+              "optional": true,
+              "type": "number[]",
+              "values": null
             }
           ]
         },
@@ -4179,6 +4232,18 @@
               "optional": true,
               "type": "boolean",
               "values": null
+            },
+            {
+              "name": "pendingCount",
+              "optional": true,
+              "type": "number",
+              "values": null
+            },
+            {
+              "name": "onShowPending",
+              "optional": true,
+              "type": "() => void",
+              "values": null
             }
           ]
         },
@@ -4197,6 +4262,18 @@
               "name": "label",
               "optional": true,
               "type": "string",
+              "values": null
+            },
+            {
+              "name": "selectedId",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "onSelect",
+              "optional": true,
+              "type": "(id: string) => void",
               "values": null
             }
           ]
@@ -4341,6 +4418,12 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "enterFrom",
+              "optional": true,
+              "type": "React.RefObject<HTMLElement | null>",
+              "values": null
             }
           ]
         },
@@ -4450,6 +4533,12 @@
               "name": "label",
               "optional": true,
               "type": "string",
+              "values": null
+            },
+            {
+              "name": "connectors",
+              "optional": true,
+              "type": "boolean",
               "values": null
             }
           ]
@@ -4634,6 +4723,12 @@
               "name": "className",
               "optional": true,
               "type": "string",
+              "values": null
+            },
+            {
+              "name": "particles",
+              "optional": true,
+              "type": "boolean",
               "values": null
             }
           ]
@@ -4903,6 +4998,18 @@
               "optional": true,
               "type": "() => void",
               "values": null
+            },
+            {
+              "name": "generating",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "onStop",
+              "optional": true,
+              "type": "() => void",
+              "values": null
             }
           ]
         },
@@ -4969,6 +5076,12 @@
               "name": "onOpenAttachment",
               "optional": true,
               "type": "(message: ChatMessage, attachment: MessageAttachment) => void",
+              "values": null
+            },
+            {
+              "name": "onReact",
+              "optional": true,
+              "type": "(message: ChatMessage, reaction: ChatReaction) => void",
               "values": null
             }
           ]
@@ -5058,6 +5171,12 @@
               "name": "dividers",
               "optional": true,
               "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "highlightColumn",
+              "optional": true,
+              "type": "number",
               "values": null
             }
           ]
@@ -5822,6 +5941,51 @@
               "name": "onConsent",
               "optional": true,
               "type": "(choice: ConsentChoice, action: ConsentAction) => void",
+              "values": null
+            },
+            {
+              "name": "preferences",
+              "optional": true,
+              "type": "\"dialog\" | \"inline\"",
+              "values": [
+                "dialog",
+                "inline"
+              ]
+            },
+            {
+              "name": "progress",
+              "optional": true,
+              "type": "{ value: number; max: number; label: string; }",
+              "values": null
+            },
+            {
+              "name": "messages",
+              "optional": true,
+              "type": "ReactNode[]",
+              "values": null
+            },
+            {
+              "name": "interval",
+              "optional": true,
+              "type": "number",
+              "values": null
+            },
+            {
+              "name": "controls",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "countdown",
+              "optional": true,
+              "type": "Date | number",
+              "values": null
+            },
+            {
+              "name": "onCountdownEnd",
+              "optional": true,
+              "type": "() => void",
               "values": null
             }
           ]
@@ -7917,7 +8081,7 @@
             {
               "name": "items",
               "optional": false,
-              "type": "Array<{ value: string; label: ReactNode; href?: string; icon?: IconName; disabled?: boolean; }>",
+              "type": "Array<{ value: string; label: ReactNode; href?: string; icon?: IconName; badge?: string; selectedBadge?: string; rollingBadge?: boolean; disabled?: boolean; }>",
               "values": null
             },
             {
@@ -8479,6 +8643,15 @@
               "optional": true,
               "type": "boolean",
               "values": null
+            },
+            {
+              "name": "topbarScrollEffect",
+              "optional": true,
+              "type": "\"solid\" | \"compact\"",
+              "values": [
+                "solid",
+                "compact"
+              ]
             },
             {
               "name": "sidebarScrollbar",
@@ -9828,6 +10001,12 @@
               "optional": true,
               "type": "number",
               "values": null
+            },
+            {
+              "name": "countUp",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             }
           ]
         },
@@ -10294,6 +10473,12 @@
                 "start",
                 "center"
               ]
+            },
+            {
+              "name": "reveal",
+              "optional": true,
+              "type": "boolean",
+              "values": null
             }
           ]
         },
@@ -10812,6 +10997,12 @@
               "name": "indicators",
               "optional": true,
               "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "autoplay",
+              "optional": true,
+              "type": "boolean | number",
               "values": null
             }
           ]
@@ -11539,6 +11730,12 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "children",
+              "optional": true,
+              "type": "ReactNode",
+              "values": null
             }
           ]
         },
@@ -11574,10 +11771,11 @@
             {
               "name": "indicator",
               "optional": true,
-              "type": "\"line\" | \"segment\"",
+              "type": "\"line\" | \"segment\" | \"track\"",
               "values": [
                 "line",
-                "segment"
+                "segment",
+                "track"
               ]
             }
           ]
@@ -11969,6 +12167,12 @@
               "optional": true,
               "type": "boolean",
               "values": null
+            },
+            {
+              "name": "origin",
+              "optional": true,
+              "type": "React.RefObject<HTMLElement | null>",
+              "values": null
             }
           ]
         },
@@ -12023,6 +12227,18 @@
               "optional": true,
               "type": "boolean",
               "values": null
+            },
+            {
+              "name": "snapPoints",
+              "optional": true,
+              "type": "DrawerSnapPoint[]",
+              "values": null
+            },
+            {
+              "name": "defaultSnapPoint",
+              "optional": true,
+              "type": "DrawerSnapPoint",
+              "values": null
             }
           ]
         },
@@ -12068,6 +12284,12 @@
               "name": "label",
               "optional": true,
               "type": "string",
+              "values": null
+            },
+            {
+              "name": "mobileSheet",
+              "optional": true,
+              "type": "boolean",
               "values": null
             }
           ]
@@ -12520,17 +12742,90 @@
       "clientDirective": false
     },
     "vida-agentes-client": {
-      "components": [],
+      "components": [
+        {
+          "name": "RotuloQueEntra",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "chave",
+              "optional": false,
+              "type": "unknown",
+              "values": null
+            },
+            {
+              "name": "valor",
+              "optional": false,
+              "type": "unknown",
+              "values": null
+            },
+            {
+              "name": "children",
+              "optional": false,
+              "type": "React.ReactNode",
+              "values": null
+            }
+          ]
+        },
+        {
+          "name": "TextoQueChega",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "texto",
+              "optional": false,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "ativo",
+              "optional": false,
+              "type": "boolean",
+              "values": null
+            }
+          ]
+        }
+      ],
       "hooks": [
         "useListaQueRecebe",
         "useDetalhesQueAbrem",
         "useEstadoQueTroca",
-        "useDecisaoQueSobe"
+        "useDecisaoQueSobe",
+        "usePontosQueSeApagam",
+        "useConectoresDoRastro",
+        "useDestaqueDaSaude"
       ],
       "clientDirective": false
     },
     "vida-client": {
       "components": [
+        {
+          "name": "EsqueletoQueRevela",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "carregando",
+              "optional": false,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "caixa",
+              "optional": false,
+              "type": "React.ReactElement<{ ref?: React.Ref<HTMLElement>; }>",
+              "values": null
+            },
+            {
+              "name": "children",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            }
+          ]
+        },
         {
           "name": "NumeroQueRola",
           "kind": "function",
@@ -12575,6 +12870,12 @@
               "optional": false,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "sentido",
+              "optional": true,
+              "type": "1 | -1",
+              "values": null
             }
           ]
         }
@@ -12591,7 +12892,21 @@
         "useTrocaDoIcone",
         "useValorQueChega",
         "useVistoQueSeDesenha",
-        "useDestaqueAcompanhaALargura"
+        "useDestaqueAcompanhaALargura",
+        "useTomQueMuda",
+        "useMomentoDoIcone",
+        "useTelaEstreita",
+        "useFolhaQueArrasta",
+        "useLinhasQueDeslizam",
+        "useTamanhoComMola",
+        "useCartaoSeguido",
+        "useListaComSaida",
+        "useRegiaoQueRevela",
+        "useRelogioDoAnel",
+        "useDestaqueDoRadio",
+        "useSaltoComMola",
+        "useForcaNoLimite",
+        "useImpulso"
       ],
       "clientDirective": false
     },
@@ -12729,6 +13044,63 @@
       ],
       "hooks": [
         "useLinhasQueDeslizam"
+      ],
+      "clientDirective": false
+    },
+    "vida-graficos-client": {
+      "components": [
+        {
+          "name": "ContagemQueComeca",
+          "kind": "function",
+          "propsType": null,
+          "props": [
+            {
+              "name": "valor",
+              "optional": false,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "render",
+              "optional": false,
+              "type": "(texto: string) => React.ReactElement",
+              "values": null
+            }
+          ]
+        },
+        {
+          "name": "FitaQueCresce",
+          "kind": "function",
+          "propsType": null,
+          "props": []
+        },
+        {
+          "name": "LinhaQueAnda",
+          "kind": "function",
+          "propsType": null,
+          "props": []
+        },
+        {
+          "name": "NoQueCresce",
+          "kind": "function",
+          "propsType": null,
+          "props": []
+        },
+        {
+          "name": "ParticulasDoFluxo",
+          "kind": "function",
+          "propsType": null,
+          "props": []
+        }
+      ],
+      "hooks": [
+        "useEscolhidoQueViaja",
+        "useSelecaoQueSalta",
+        "useColunaEmDestaque",
+        "useNumerosQueRolam",
+        "useVistosQueEntram",
+        "useTrilhaQueSeDesenha",
+        "useJanelaQueNasce"
       ],
       "clientDirective": false
     }

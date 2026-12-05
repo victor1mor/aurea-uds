@@ -88,7 +88,7 @@ const channels: Record<ColorSpace, ColorChannel[]> = {hsb: ["hue", "saturation",
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | — | REQUIRED. The name next to the swatch on the trigger ("Brand colour"). Names the trigger and the window. |
+| `label` | `string` | — | REQUIRED. The name next to the swatch on the trigger ("Brand colour"). Names the trigger and the window. The panel grows out of the swatch, revealed from the trigger with the smooth spring; a click on the hue track carries its thumb there with the firm spring. |
 | `value` | `string` | — | The colour in hex (#rrggbb or #rgb), controlled. |
 | `defaultValue` | `string` | "#ffffff" | The starting colour when you do not control it. |
 | `onValueChange` | `(value: string) => void` | — | Called on every step with #rrggbb. |

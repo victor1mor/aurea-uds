@@ -1,4 +1,4 @@
-import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
+import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // Aurea nativo — o `FileInput`: escolher um arquivo do aparelho. R-21, 02/10/2026.
 //
 // Pedido do app: mandar um documento (PDF) ao servidor dele. A trava de importação do app proíbe
@@ -38,7 +38,7 @@ import { Icon } from "./icon.js";
 import { alturaDoTamanho, respiroDoTamanho, useCampo } from "./inputs.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens } from "./theme.js";
-import { useAlturaQueAbre } from "./vida.js";
+import { useAlturaQueAbre, useCaixaQueFecha } from "./vida.js";
 import { useReduceMotion } from "./movimento.js";
 const folha = criarFolha((t) => ({
     pilha: { gap: t.size.space2 },
@@ -97,6 +97,7 @@ export function aceitaTipo(mimeType, accept) {
  * com a mola suave, descendo e aparecendo; o que já estava na tela não se move. Com menos movimento, aparece de uma vez.
  */
 function LinhaQueAbre({ nova, children }) {
+    const t = useAureaTokens();
     const [aberta, setAberta] = React.useState(!nova);
     // Abre só depois que a resposta do "menos movimento" chega (ela vem um instante depois de a linha nascer): com "sim",
     // a linha aparece inteira; com "não", abre a altura.
@@ -104,11 +105,16 @@ function LinhaQueAbre({ nova, children }) {
     React.useEffect(() => { if (nova && reduzir !== null)
         setAberta(true); }, [reduzir]);
     const a = useAlturaQueAbre(aberta);
+    // O lote 147: a linha TIRADA fecha a altura (e a transparência) com a mola firme e só então sai — o vão da pilha embaixo
+    // dela fecha junto, para a de baixo não pular no fim. Com menos movimento, sai na hora. Parada, a caixa não tem estilo.
+    const f = useCaixaQueFecha();
+    const fecha = f.fracao != null ? { marginBottom: -t.size.space2 * (1 - f.fracao) } : null;
+    const corpo = children(f.fechar);
     if (!nova)
-        return _jsx(_Fragment, { children: children });
+        return _jsx(View, { onLayout: f.aoMedir, style: [f.estilo, fecha], children: corpo });
     if (!a.montado)
         return null;
-    return _jsx(View, { style: a.caixa, children: _jsx(View, { onLayout: a.aoMedir, style: a.conteudo, children: children }) });
+    return _jsx(View, { onLayout: f.aoMedir, style: [f.estilo, fecha], children: _jsx(View, { style: a.caixa, children: _jsx(View, { onLayout: a.aoMedir, style: a.conteudo, children: corpo }) }) });
 }
 export function FileInput({ value = [], onChange, accept, max = 1, maxSize, disabled, addIcon = "paperclip", fileIcon = "file-text", removeIcon = "x", style, testID, }) {
     const t = useAureaTokens();
@@ -156,7 +162,7 @@ export function FileInput({ value = [], onChange, accept, max = 1, maxSize, disa
                 const tamanho = arquivo.size != null ? formatarTamanho(arquivo.size) : null;
                 const vez = vezes.get(arquivo.uri) ?? 0;
                 vezes.set(arquivo.uri, vez + 1);
-                return (_jsx(LinhaQueAbre, { nova: montado.current, children: _jsxs(View, { style: [s.caixa, medida, { paddingRight: 0 }], children: [_jsxs(View, { style: s.nomeETamanho, accessible: true, accessibilityLabel: tamanho ? `${arquivo.name}, ${tamanho}` : arquivo.name, children: [fileIcon && _jsx(Icon, { name: fileIcon, size: "sm", color: t.color.subtleForeground }), _jsx(Text, { size: "sm", numberOfLines: 1, ellipsizeMode: "middle", style: s.nome, children: arquivo.name }), tamanho && _jsx(Text, { size: "xs", tone: "muted", children: tamanho })] }), _jsx(IconButton, { appearance: "ghost", size: "sm", name: removeIcon, label: `${strings.fileRemove} ${arquivo.name}`, disabled: inativo, onPress: () => onChange?.(value.filter((_, i) => i !== n)) })] }) }, `${arquivo.uri}-${vez}`));
+                return (_jsx(LinhaQueAbre, { nova: montado.current, children: (sair) => (_jsxs(View, { style: [s.caixa, medida, { paddingRight: 0 }], children: [_jsxs(View, { style: s.nomeETamanho, accessible: true, accessibilityLabel: tamanho ? `${arquivo.name}, ${tamanho}` : arquivo.name, children: [fileIcon && _jsx(Icon, { name: fileIcon, size: "sm", color: t.color.subtleForeground }), _jsx(Text, { size: "sm", numberOfLines: 1, ellipsizeMode: "middle", style: s.nome, children: arquivo.name }), tamanho && _jsx(Text, { size: "xs", tone: "muted", children: tamanho })] }), _jsx(IconButton, { appearance: "ghost", size: "sm", name: removeIcon, label: `${strings.fileRemove} ${arquivo.name}`, disabled: inativo, onPress: () => sair(() => onChange?.(value.filter((_, i) => i !== n))) })] })) }, `${arquivo.uri}-${vez}`));
             }), !cheio && (_jsxs(Pressable, { onPress: inativo ? undefined : escolher, disabled: inativo, accessibilityRole: "button", accessibilityLabel: campo?.label ? `${campo.label}, ${strings.fileChoose}` : strings.fileChoose, accessibilityHint: campo?.hint, ...estadoAcessivel({ disabled: !!inativo }), style: [s.caixa, medida, (campo?.invalido || recusados.length > 0) && s.invalido,
                     inativo && s.desabilitado], children: [addIcon && _jsx(Icon, { name: addIcon, size: "sm", color: t.color.mutedForeground }), _jsx(Text, { size: tam === "sm" ? "xs" : tam === "lg" ? "base" : "md", tone: "muted", numberOfLines: 1, children: strings.fileChoose })] })), recusados.length > 0 && (_jsx(View, { accessibilityLiveRegion: "polite", children: recusados.map((r, n) => (_jsx(Text, { size: "xs", tone: "danger", children: `${r.motivo === "tamanho" ? strings.fileTooLarge : strings.fileWrongType}: ${r.nome}` }, n))) }))] }));
 }

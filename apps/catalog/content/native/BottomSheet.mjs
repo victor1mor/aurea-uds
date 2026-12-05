@@ -46,6 +46,15 @@ export default {
       render: () => h(ComFolha, {rotulo: "Sort by", props: {title: "Sort by"}, filhos: opcoes}),
     },
     {
+      // O lote 150 (04/12/2026): as alturas de parada.
+      title: "With heights",
+      description: "snapPoints={[0.4, 0.85]}: the sheet opens at 40% of the screen and stops at 85% when dragged up; release it and it picks the nearest height to where your finger is heading, or closes below the smallest.",
+      code: `<BottomSheet open={open} onClose={close} title="Sort by" snapPoints={[0.4, 0.85]}>
+  …
+</BottomSheet>`,
+      render: () => h(ComFolha, {rotulo: "Open with heights", props: {title: "Sort by", snapPoints: [0.4, 0.85]}, filhos: opcoes}),
+    },
+    {
       title: "Without the handle",
       description: "grabber={false} with draggable={false}: no handle and no drag; the backdrop and the Back button still close it.",
       code: `<BottomSheet open={open} onClose={close} title="Sort by" grabber={false} draggable={false}>

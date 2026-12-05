@@ -2893,6 +2893,38 @@ asideVariant="floating" puts the right column in a card of its own; sidebarScrol
 </AppShell>
 ```
 
+### The top bar that turns solid when scrolled
+
+topbarScrollEffect="solid": once the page scrolls a little, the top bar takes the solid card colour, on a spring; with topbarBlurred, it stops blurring. Back at the top, it undoes. Scroll inside the frame.
+
+```tsx
+<AppShell
+  topbarVariant="flush"
+  topbarScrollEffect="solid"
+  brand={<strong>Acme</strong>}
+  navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
+  aside={<p>On this page</p>}
+>
+  <h1>Inbox</h1>
+</AppShell>
+```
+
+### The top bar that folds when scrolled
+
+topbarScrollEffect="compact": once the page scrolls a little, the top bar folds to the smaller height, on a spring; back at the top, it unfolds. Scroll inside the frame.
+
+```tsx
+<AppShell
+  topbarVariant="flush"
+  topbarScrollEffect="compact"
+  brand={<strong>Acme</strong>}
+  navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
+  aside={<p>On this page</p>}
+>
+  <h1>Inbox</h1>
+</AppShell>
+```
+
 ### A flush aside
 
 asideVariant="flush" glues the right column to the edge of the window, like the flush sidebar.
@@ -2958,6 +2990,7 @@ highContrast draws an outline on fields, cards and buttons, darkens the supporti
 | `topbar` | `ReactNode` | — | What sits in the topbar next to the brand: the page title, sections, search. What belongs at the far end goes in topbarActions. |
 | `topbarVariant` | `"floating" \| "flush" \| "pill"` | "floating" | Skin of the topbar. flush removes the outer gap, and the sidebar rises to meet it; pill is a capsule that floats over the page, as wide as the block, and with layout="docs" the columns sit 28 apart. |
 | `topbarBlurred` | `boolean` | false | The top bar's background blurs what scrolls under it — the Header's blurred, on flush and pill. |
+| `topbarScrollEffect` | `solid \| compact` | — | The top bar reacts to scrolling: once the page (the window or the shell's main) has scrolled past --space-4, solid makes the bar's background solid (the card colour; topbarBlurred stops blurring) and compact folds the bar to the smaller height of Header size="sm". The change springs; back at the top, it undoes. Without it, the bar does not change. Only in the AppShell: a standalone Header is plain markup and runs no code. |
 | `sidebarVariant` | `"floating" \| "flush" \| "plain"` | "floating" | Skin of the sidebar, forwarded to it. flush is the one exception this design system makes to its floating surfaces: the panel sits against the edges, takes the full height and is separated from the content by a single rule. Without this prop the variant would be unreachable for anyone composing through the shell, which is the normal path. |
 | `sidebarScrollbar` | `hover \| visible` | hover | The left sidebar's scrollbar, forwarded to it: hover (light, shown with the pointer over it, with focus inside and on touch screens) or visible (always on screen). |
 | `sidebarFooter` | `ReactNode` | — | The fixed bottom of the sidebar (Sidebar footer): the person and the sign-out (Sidebar.User), a short list (Sidebar.Nav). Only the list in the middle scrolls. Works in every layout. |
@@ -3466,7 +3499,7 @@ A finish the app chooses: the tone at 30% around a badge that is not solid, insi
 <page url="https://aureauds.dev/banner.html">
 # Banner
 
-Prominent message spanning a wide region. variant="consent" is the cookie notice, with the preferences window.
+Prominent message spanning a wide region. variant="consent" is the cookie notice, with the preferences window (or, with preferences="inline", the panel in place). progress adds the ring of a trial notice; messages makes it an announcement bar; countdown adds a live countdown.
 
 ## Usage
 
@@ -3520,6 +3553,13 @@ The condition, apart from the severity. Without a variant, the state picks it; w
 | `categories` | `ConsentCategory[]` | [] | Only on consent: the categories of the preferences window, in order — {id, label, description?, required?}. Required ones are always on and have no switch; the others start OFF. |
 | `value` | `ConsentChoice` | — | Only on consent: the choice already stored, {[id]: boolean}, so the person can come back and change it — show the notice again from a "Cookie settings" link. Without it, only the required categories are on. |
 | `onConsent` | `(choice: ConsentChoice, action: "accept-all" \| "reject" \| "custom") => void` | — | Only on consent: the choice made, for the app to store and obey. Required categories always come as true. |
+| `preferences` | `"dialog" \| "inline"` | dialog | Only with variant="consent": where the cookie preferences open. dialog, the preferences window. inline, the notice itself turns into the preferences panel in place: the height follows on a spring, the new face rises in, focus moves to the panel title, and Escape goes back to the notice. |
+| `progress` | `{ value: number; max: number; label: string }` | — | A ring that counts, in place of the icon — the trial notice: days left out of the trial length. It springs to each new value and takes the color of the variant. label is the name a screen reader announces. |
+| `messages` | `ReactNode[]` | — | Messages shown one at a time, in place of children — the announcement bar. The next rises from below (the previous from above) and the height follows on a spring. The bar stops announcing each change to screen readers. Hover, focus inside or the pause button hold the current message. With reduced motion, nothing rotates on its own. |
+| `interval` | `number` | 6000 | With messages: how long each message stays, in milliseconds. The ring around the pause button counts this time. |
+| `controls` | `boolean` | true with more than one message | With messages: shows previous, pause (with the ring that counts the time of the message) and next. |
+| `countdown` | `Date \| number` | — | A live countdown to this moment (a Date or milliseconds since 1970), after the text: days, then hours, minutes and seconds. The digits that change roll down. It is a timer (role="timer"): screen readers do not hear every second. On the server, nothing is written. |
+| `onCountdownEnd` | `() => void` | — | Called once, when the countdown reaches zero. |
 </page>
 
 <page url="https://aureauds.dev/blockeditor.html">
@@ -3937,6 +3977,15 @@ Busy and blocked, with the label kept: aria-busy is set and the spinner replaces
 <Button variant="primary" loading>Publishing…</Button>
 ```
 
+### Loading text, or a circle
+
+loadingText is the label while busy: a string takes the place of the children (only the letters that change rise in, and the width follows on a spring); false folds the button into a circle with only the spinner, and the screen reader still hears its name. Press them.
+
+```tsx
+<Button loading={saving} loadingText="Saving…">Save</Button>
+<Button loading={sending} loadingText={false} trailingIcon="arrow-right">Send the order</Button>
+```
+
 ### Disabled
 
 Unavailable, not hidden — the reason has to be reachable somewhere on the screen.
@@ -4045,6 +4094,18 @@ const [deleted, setDeleted] = useState(false);
 </Button>
 ```
 
+### Keep the width
+
+With keepWidth the button never gets narrower than it has been: the label changes and the width stays, so the form around it does not move. A wider label grows on the spring.
+
+```tsx
+const [done, setDone] = useState(false);
+
+<Button variant="primary" keepWidth onPress={() => setDone(true)}>
+  {done ? "Done" : "Subscribe"}
+</Button>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -4055,6 +4116,7 @@ const [deleted, setDeleted] = useState(false);
 | `size` | `xs \| sm \| md \| lg \| xl` | md | Height comes from the density tokens; the pill radius never changes. |
 | `href` | `string` | — | Renders an <a> with the same skin. A button that navigates is a link. |
 | `loading` | `boolean` | false | Shows the spinner in place of the leading icon, sets aria-busy and blocks interaction. The label stays. On native the same: the spinner takes the icon colour and size, the press is blocked and the screen reader hears busy. |
+| `loadingText` | `string \| false` | — | The label while busy. Without it, the label stays, as always. With a string, it takes the place of the children while loading ("Saving…"): only the letters that change rise in, and the width follows on a spring. false: the label leaves and the button folds into a circle with only the spinner (the width springs to the height); the screen reader still hears the button's name. No effect with fullWidth or grow. Web and native. |
 | `disabled` | `boolean` | false | Native disabled: the control leaves the tab order entirely. With href it becomes aria-disabled, since a link has no disabled state. USE IT WHEN THERE IS NOTHING TO EXPLAIN — measured on 2026-08-13, a disabled button cannot be focused, so a Tooltip hung on it is never read by anyone navigating with a keyboard, and wrapping it in a span (what other libraries document) fixes the pointer and not the keyboard, because the span comes in at tabIndex -1. |
 | `aria-disabled` | `boolean` | — | Inert but REACHABLE: the control keeps its place in the tab order and announces itself as disabled, and this component blocks activation — the attribute is semantics only, so leaving it to the browser would announce "disabled" on a button that still acts. Use it when there IS a why to tell, and put the why in a Tooltip, which now reaches. There is no permission component in Aurea and there will not be one: hiding an action is {can ? … : …} in your own code, and hiding a button is not security. |
 | `leadingIcon` | `AureaIcon` | — | Glyph before the label — a name from the allowlist, or the app’s own drawing (a component that returns its <svg>), as Icon and IconButton take. |
@@ -4071,6 +4133,7 @@ const [deleted, setDeleted] = useState(false);
 | `rel` | `string` | — | Link attribute, only with `href`. |
 | `download` | `boolean \| string` | — | Link attribute, only with `href`. |
 | `render` | `ReactElement` | — | The element drawn instead of the <button>/<a> — your router's link, e.g. render={<Link href="/reports" />}. It receives the button's skin, content (icons, label, shortcut) and attributes; the destination is its own. Disabled or loading, its click is blocked too, like the disabled link. |
+| `keepWidth` | `boolean` | false | The button never gets narrower than it has been: the label changes (Subscribe → Subscribed) and the width stays, so the form around it does not move. A wider label grows on the spring. |
 | `share` | `{ url?: string; title?: string; text?: string }` | — | The button shares. It asks the browser whether it can share this link (navigator.canShare) — detecting the capability, not guessing the device. If it can (phones; Chrome, Edge and Safari on desktop), the device's share sheet opens, and cancelling is not an error. If it cannot, it copies the link and shows "Link copied" anchored to the button, at the button's size. If the copy fails, it says so and shows the link selected. The notice speaks to the screen reader. Without url, it is the page's address. Needs the AureaProvider (or aurea.js on the page) to give the notice; it emits [data-aurea-share], which aurea.js also reads. Only on a <button> (ignored with href or render). On native, the same name opens the system share sheet. |
 | `glow` | `boolean` | — | A finish the app chooses: under the primary button, a soft glow in its own colour at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web and native. |
 | `ring` | `boolean` | — | A finish the app chooses: around a soft-filled button (soft and outline appearances), its tone at 30%, inside the edge. It is a line — the named exception to "no line", only when chosen. Writes data-ring, with the same container rule as glow. On native, the outline appearance (the tone at 16%). On any other button it draws nothing. |
@@ -4257,7 +4320,7 @@ import {Calendar} from "@aurea-uds/react/calendar";
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `mode` | `"single" \| "range" \| "multiple"` | none | What a click does. `single` picks one day, `range` picks a start and an end, `multiple` collects days that need not touch. In `range`, the days between the ends sit on one band and the ends close it, and the chosen band grows in with the firm spring. |
+| `mode` | `"single" \| "range" \| "multiple"` | none | What a click does. `single` picks one day, `range` picks a start and an end, `multiple` collects days that need not touch. In `range`, the days between the ends sit on one band and the ends close it, and the chosen band grows in with the firm spring. Before the second click of a range, the band follows the pointer or the keyboard focus, and both ends glide from day to day with the firm spring. |
 | `selected` | `Date \| DateRange \| Date[]` | none | The current selection. Its shape follows `mode`. |
 | `onSelect` | `(value) => void` | none | Called with the new selection. Without it the calendar is read-only, which is a legitimate use: a month with days marked. |
 | `disabled` | `Matcher \| Matcher[]` | none | Days that cannot be picked — a date, a range, `{before}`/`{after}`, weekdays, or a function. This is what a native date input cannot do, and the reason this component exists. |
@@ -4377,6 +4440,20 @@ import {Carousel} from "@aurea-uds/react";
 </Carousel>
 ```
 
+## Examples
+
+### Rotation
+
+autoplay moves to the next slide on its own — true is 6 s a slide, a number is the milliseconds. The current dot drains with the time left. It stops under the pointer, with the keyboard on the dots, off screen and with the Pause button. With reduced motion it does not rotate.
+
+```tsx
+<Carousel label="Product photos" autoplay={5000}>
+  <Card>Front</Card>
+  <Card>Back</Card>
+  <Card>In use</Card>
+</Carousel>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -4385,6 +4462,7 @@ import {Carousel} from "@aurea-uds/react";
 | `label` | `string` | Carousel | Accessible name of the region. Give it a real one — "Product photos" — because a page with two carousels announces two identical regions otherwise. |
 | `controls` | `boolean` | true | Previous/next arrows, beside the slide and centred on its height, with the dots below. They disable themselves at each end, measured from the scroll position — not from the slide index, which would be wrong whenever more than one slide fits. |
 | `indicators` | `boolean` | true | The row of dots. Each is a 24x24 target (WCAG 2.2 AA 2.5.8) with an 8px mark drawn in ::before. |
+| `autoplay` | `boolean \| number` | false | Rotation: moves to the next slide on its own (after the last, back to the first). true gives 6 s a slide; a number, the milliseconds. The current dot becomes a pill that drains with the time left. It stops under the pointer, while the keyboard focus is on the track or the dots, off screen and in a hidden tab; a Pause button (WCAG 2.2.2) stops and restarts it. Needs indicators. Does not run with reduced motion. |
 | `--carousel-slide` | `CSS custom property` | 100% | How wide a slide is, and therefore how many are visible at once. It is CSS and not a prop because that is a layout decision of the page: set it to 50% for two at a time. Same escape valve as --qr-size and --media-h. |
 </page>
 
@@ -4409,12 +4487,26 @@ import {Chart} from "@aurea-uds/react/chart";
 </Chart>
 ```
 
+## Examples
+
+### A flow with particles
+
+A Sankey wears the Aurea ramp and grows in from the middle; when the data change, the ribbons change shape. particles adds dots that run along each ribbon at one speed — they stop off screen and do not exist with reduced motion.
+
+```tsx
+<Chart label="Where visits go" particles>
+  <Sankey data={{nodes, links}} nodePadding={24} />
+</Chart>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `children` | `ReactElement` | none | REQUIRED. One Recharts chart element (AreaChart, BarChart, LineChart…). Aurea does not wrap the chart types: the engine draws, this component holds. |
 | `label` | `string` | the provider's "Chart" | Accessible name of the whole drawing. Say what it plots, not that it is a chart. |
+| `particles` | `boolean` | false | Sankey only. Dots that run along each ribbon at one constant speed (--space-10 per --duration-slow), on a canvas over the drawing. They stop when the chart leaves the screen or the tab is hidden, and do not exist with reduced motion or forced colors. Without link and node of your own, the Sankey wears the Aurea ramp (the ribbons in --chart-2, the nodes in --chart-4), grows in from the middle and changes shape on the smooth spring when the data change. Web only. |
+| `endDot` | `boolean` | false | A dot on the last value of each line or area, ringed in the surface color. When the chart is born it appears as the line lands; when the data change it moves with the line. React Native only. |
 | `className` | `string` | none | Added to the box. The height is CSS, not a prop — a dimension comes from a class, so density still reaches it and nobody writes a raw pixel. To make the axis and legend text bigger — for low vision, for example — set `--chart-text` on the chart or any ancestor, such as `var(--text-sm)` or `var(--text-base)`; the default is `var(--text-xs)`. It is a CSS valve, like DataGrid's `--datagrid-max-h`: the rule is CSS and overrides the engine's own `tick` font size. |
 </page>
 
@@ -4584,7 +4676,7 @@ align: start, the default on the web, centres the box on the first line; center 
 | `label` | `ReactNode` | — | REQUIRED, and inside the <label>: the whole row is the target, not just the 16px box. |
 | `labelHidden` | `boolean` | false | Keeps the label in the DOM but out of sight — for a table selection column. |
 | `description` | `ReactNode` | — | Second line under the label, for the consequence of ticking it. |
-| `checked / defaultChecked` | `boolean` | — | Controlled or uncontrolled. For the third state, the one between, use indeterminate. |
+| `checked / defaultChecked` | `boolean` | — | Controlled or uncontrolled. For the third state, the one between, use indeterminate. On native, when it becomes checked, the fill grows in from 60% of its size with a spring while the check draws itself. |
 | `indeterminate` | `boolean` | false | Some, not all — the "select all" of a list with part of it selected. The box shows a dash in the checked colour, and a screen reader hears "mixed" (the input's indeterminate property, set by the component). The app controls it: a click checks or clears the box, and the app says whether it stays indeterminate. Web only. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step. It is not the HTML size attribute, which does not exist on a checkbox anyway. |
 | `variant` | `"default" \| "pill"` | "default" | pill puts a capsule around the box and the label (the --fill-2 fill, weight 600): the whole capsule is the target, 44 tall (--target-min, box 24), or 36 with size="sm" or "md" (--control-h-md, box 20). The focus ring goes around the capsule. Native too. |
@@ -4744,6 +4836,7 @@ When closing is not possible yet — while a save is still running, for example.
 | `onPress` | `(e: MouseEvent) => void` | — | What closing does — the same name on the web and on native. onClick still works, as an alias; with both, both run, onPress first. |
 | `onClick` | `MouseEventHandler` | — | An alias of onPress, kept for compatibility. |
 | `disabled` | `boolean` | false | Disables the button; it leaves the focus order. |
+| `keepWidth` | `boolean` | false | From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum). |
 </page>
 
 <page url="https://aureauds.dev/cluster.html">
@@ -5546,7 +5639,7 @@ const channels: Record<ColorSpace, ColorChannel[]> = {hsb: ["hue", "saturation",
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `label` | `string` | — | REQUIRED. The name next to the swatch on the trigger ("Brand colour"). Names the trigger and the window. |
+| `label` | `string` | — | REQUIRED. The name next to the swatch on the trigger ("Brand colour"). Names the trigger and the window. The panel grows out of the swatch, revealed from the trigger with the smooth spring; a click on the hue track carries its thumb there with the firm spring. |
 | `value` | `string` | — | The colour in hex (#rrggbb or #rgb), controlled. |
 | `defaultValue` | `string` | "#ffffff" | The starting colour when you do not control it. |
 | `onValueChange` | `(value: string) => void` | — | Called on every step with #rrggbb. |
@@ -5847,7 +5940,7 @@ The field and both buttons go down together — a locked field that still opens 
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` | `ComboboxOption[] \| ComboboxOptGroup[]` | — | The options, as data: {value, label, description?, disabled?} (description is a second, quieter line under the label, read as the option's description; disabled shows an option that cannot be picked) — or groups of them, {label, items}. Grouping is the engine's own shape: the same `items` prop takes either, and the kind is read from the first element. Do not mix flat with grouped. |
+| `items` | `ComboboxOption[] \| ComboboxOptGroup[]` | — | The options, as data: {value, label, description?, disabled?} (description is a second, quieter line under the label, read as the option's description; disabled shows an option that cannot be picked) — or groups of them, {label, items}. Grouping is the engine's own shape: the same `items` prop takes either, and the kind is read from the first element. Do not mix flat with grouped. On native, the sheet follows the filtered list's height with the smooth spring instead of jumping. |
 | `value` | `ComboboxOption \| null` | — | The selected option, or null. |
 | `onValueChange` | `(v) => void` | — | Fires with the chosen option. |
 | `defaultValue` | `ComboboxOption \| null` | — | The option chosen at the start, without state in the app (uncontrolled). Use value + onValueChange to control it instead. |
@@ -6154,6 +6247,16 @@ import {CostMeter} from "@aurea-uds/react";
 <CostMeter spent={84.2} limit={100} softLimit={80} period="This month" />
 ```
 
+## Examples
+
+### The spend line
+
+history is the cumulative spend over the period. It becomes the line under the number; with limit, its height is the share of it. When a point arrives, only the new stretch draws.
+
+```tsx
+<CostMeter label="Spend this month" spent={30} limit={100} history={[4, 11, 19, 30]} period="This month" />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -6165,6 +6268,7 @@ import {CostMeter} from "@aurea-uds/react";
 | `period` | `ReactNode` | "Spent" | What the amount refers to, shown beside it: "This month", "Last 24h". |
 | `currency` | `string` | "USD" | ISO currency code. |
 | `locale` | `string` | "en-US" | Passed to Intl.NumberFormat. Fixed by default for the same reason as in ModelUsage: deterministic output across machines. |
+| `history` | `number[]` | — | The CUMULATIVE spend over the period, from the start until now. It becomes the spend line under the number (with limit, the height is the share of it). The line draws in when it appears, and only the new stretch draws when a point arrives. |
 | `label` | `string` | "Cost" | Accessible name of the region and of the meter. |
 | `className` | `string` | — | On the card. |
 </page>
@@ -6547,10 +6651,10 @@ The field height, on the same scale as Select and Input. md is the default.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` | `Date \| DateRange` | — | The chosen date (controlled). With range, {from, to}. |
+| `value` | `Date \| DateRange` | — | The chosen date (controlled). With range, {from, to}. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one. |
 | `defaultValue` | `Date \| DateRange` | — | The starting date when you do not control it. |
 | `onChange` | `(value) => void` | — | Called on every pick. A single date closes the calendar; a range closes on the second pick. |
-| `range` | `boolean` | false | Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. |
+| `range` | `boolean` | false | Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days. |
 | `mode` | `"date" \| "time"` | "date" | time asks for the time instead of the date: the hour and minute typed in parts (the TimeField), with no calendar, and the value a Date as in the native package. |
 | `minimumDate` | `Date` | — | Days before it are disabled, and the calendar does not go back past its month. |
 | `maximumDate` | `Date` | — | Days after it are disabled, and the calendar does not go past its month. |
@@ -6741,6 +6845,17 @@ scroll, on by default, makes the body scroll with the title and the footer held 
 </Dialog>
 ```
 
+### Born from a card (a quick look)
+
+origin is the ref of the element the dialog is born from. On open, the dialog leaves the card's box and grows to its place; on close, it goes back into the card. With reduced motion it opens as usual.
+
+```tsx
+const card = useRef<HTMLDivElement>(null);
+
+<Card ref={card} variant="interactive" render={<button type="button" />} onPress={() => setOpen(true)}>…</Card>
+<Dialog open={open} onClose={() => setOpen(false)} title="Arc chair" origin={card}>…</Dialog>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -6756,6 +6871,7 @@ scroll, on by default, makes the body scroll with the title and the footer held 
 | `iconTone` | `"neutral" \| "brand" \| "info" \| "success" \| "warning" \| "danger"` | "neutral" | The circle's colour: the state colours (the *-bg fill and the -400 glyph), or brand — the light yellow wash with the yellow-as-text glyph. |
 | `placement` | `"auto" \| "center" \| "top" \| "bottom"` | "auto" | Where the dialog sits. auto, the reference library's default: at the BOTTOM on a phone (below 640, where the thumb reaches) and in the middle from 640 up. |
 | `scroll` | `boolean` | true | The body scrolls, with the title and the footer held in place. Turn it off when the content already scrolls on its own (a long list, a conversation): the body stops scrolling and hands the remaining height to the content. The same prop as the native package. |
+| `origin` | `RefObject<HTMLElement>` | none | Where the dialog is born (a quick look): the ref of an element, such as a Card. On open, the dialog leaves that element's box and grows to its place on the smooth spring, and the content shows once it is almost there; on close it goes back into the element, faster. With reduced motion it opens as usual. Web only. |
 </page>
 
 <page url="https://aureauds.dev/drawer.html">
@@ -6816,6 +6932,8 @@ scroll, on by default, makes the body scroll. Turn it off when the content alrea
 | `onClose` | `() => void` | — | Escape, backdrop and close button all route here. |
 | `side` | `"left" \| "right" \| "top" \| "bottom"` | bottom | The edge it slides from — all four, as in the reference library; bottom is the panel that rises on a phone. left/right are PHYSICAL sides. The side ones are 320 wide on a phone and 384 from 640 up (never more than 85% of the screen), with the 22 corner on the inner side; top and bottom take the full width and up to 85% of the height, with the 32 sheet corner and the 36 × 4 handle. A swipe toward its edge closes it. The default is bottom, as in the reference library. On native the default stays right: the native drawer only slides sideways, and the panel that rises from the bottom is BottomSheet. |
 | `scroll` | `boolean` | true | The body scrolls, with the title and the footer held in place. Turn it off when the content already scrolls on its own: the body stops scrolling and hands the remaining height to the content. The same prop as the native package. |
+| `snapPoints` | `Array<number \| string>` | — | Web only (on native, BottomSheet has the same prop). The heights the top or bottom drawer stops at: a fraction of the screen from 0 to 1, pixels above 1, or a CSS length such as "20rem". Dragging and releasing picks the height by distance and by the speed of the hand; below the smallest, it closes. Dragging past the tallest resists. Ignored on the left and right drawers. |
+| `defaultSnapPoint` | `number \| string` | the first of snapPoints | Web only. The height it opens at. |
 </page>
 
 <page url="https://aureauds.dev/dropdownmenu.html">
@@ -6865,6 +6983,20 @@ How the menu lines up with the trigger. end puts the menu's edge on the trigger'
 <DropdownMenu label="Align end" align="end" trigger={<Button variant="outline">Align end</Button>} items={[{label: "Duplicate"}, {label: "Rename"}]} />
 ```
 
+### A bottom sheet on a phone
+
+mobileSheet: on a narrow screen (below 48em) the menu rises from the bottom edge at the full width of the screen, near the thumb, with a scrim behind; the handle follows a downward drag, and pulling it down closes it. On a wide screen, the menu anchored to the trigger, as always — narrow the window to see the sheet.
+
+```tsx
+<DropdownMenu
+  label="Account"
+  mobileSheet
+  trigger={<Button variant="outline" leadingIcon="user">My account</Button>}
+  items={[{label: "Profile", leadingIcon: "user"}, {label: "Settings", leadingIcon: "gear"}, "separator",
+    {label: "Sign out", leadingIcon: "sign-out", destructive: true}]}
+/>
+```
+
 ### Destructive item and a single choice
 
 destructive paints an item that deletes something in the red of an error message — the label, the icon and, when highlighted, a soft red background, the same as on native. Picking an option of a radiogroup closes the menu; a checkbox item keeps it open.
@@ -6911,6 +7043,7 @@ description puts a line under the label, in the small muted text; trailingIcon s
 | `side` | `top \| right \| bottom \| left` | bottom | Preferred side; it flips when there is no room. |
 | `align` | `start \| center \| end` | center | How the menu lines up with the trigger along that side. end puts the menu's edge on the trigger's edge, as on a split button. |
 | `label` | `string` | — | Accessible name of the menu itself. Worth setting when a page has more than one — otherwise a screen reader lists several menus with nothing to tell them apart. |
+| `mobileSheet` | `boolean` | false | On a phone, the bottom sheet: on a narrow screen (below 48em, the md breakpoint), the menu rises from the bottom edge at the full width of the screen, with the sheet corner on top and a scrim behind; the handle follows a downward drag, and pulling past a third of its height, or a quick flick, closes it. The menu itself is the same (arrows, Esc, the gliding highlight). On a wide screen, the menu anchored to the trigger, as always. With reduced motion, it does not drag. On native the same, with label as the sheet title. |
 </page>
 
 <page url="https://aureauds.dev/emptystate.html">
@@ -6990,12 +7123,39 @@ import {EventStream} from "@aurea-uds/react";
 ]} />
 ```
 
+## Examples
+
+### New events wait behind a button
+
+pendingCount new events wait behind a button above the list, so nothing slides under the reader. The button opens its own row; pressing it calls onShowPending, and the app puts them on top.
+
+```tsx
+<EventStream
+  events={events}
+  pendingCount={waiting.length}
+  onShowPending={() => showWaiting()}
+/>
+```
+
+### Unread events
+
+An unread event has a dot in the brand color at the end of its row. When several are marked read at once, a hairline sweeps down the list and each dot lets go as it passes.
+
+```tsx
+<EventStream events={[
+  {id: "1", title: "Run started", time: "10:02", unread: true},
+  {id: "2", title: "Index rebuilt", time: "10:03", unread: true},
+]} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `events` | `StreamEvent[]` | — | Consecutive events sharing a `group` are rendered under one heading. This is NOT LogStream, and the difference is the ROLE, not the look: `role="log"` is for text output that piles up; an event has structure — title, time, severity — so it is `role="feed"`. |
+| `events` | `StreamEvent[]` | — | Consecutive events sharing a `group` are rendered under one heading. This is NOT LogStream, and the difference is the ROLE, not the look: `role="log"` is for text output that piles up; an event has structure — title, time, severity — so it is `role="feed"`. An event may be unread: a dot in the brand color at the end of the row, and "Unread" for screen readers. When two or more stop being unread at once (mark all as read), a hairline sweeps down the list and each dot lets go as it passes. |
 | `follow` | `boolean` | false | Scrolls to the newest event. Opt-in, and deliberately so: without it whoever is reading the top misses what arrives, but WITH it and no control, whoever is reading the middle gets dragged down. |
+| `pendingCount` | `number` | 0 | How many new events wait behind a button above the list (the app holds them). The button opens its own row when it appears, so no event is covered; the count rolls. |
+| `onShowPending` | `() => void` | — | The new-events button was pressed: the app puts the waiting events at the top, and they slide in. |
 | `label` | `string` | "Events" | Accessible name of the feed. |
 | `className` | `string` | — | On the feed. |
 </page>
@@ -7092,7 +7252,7 @@ orientation="horizontal" puts the label to the left of the control — the setti
 |---|---|---|---|
 | `label` | `string` | — | REQUIRED. This is the accessible NAME of the control, and nothing else is. Clicking it focuses the control — Field wires htmlFor to the id it gives the child, so there is no id to keep in sync. |
 | `hint` | `ReactNode` | — | Help text beside the label. Announced as DESCRIPTION via aria-describedby — it is deliberately outside the name, so a screen reader says "E-mail" and not "E-mail we use it to sign you in". |
-| `error` | `ReactNode` | — | Shown below the control when the value is rejected, and joined to hint in the description. Also sets aria-invalid on the control: a red border alone says nothing to a colour-blind or blind user. When it appears or goes away, its line opens or closes its height with a spring (an error already there on load does not move); when the message changes, only the new words rise in. With reduced motion, nothing moves. |
+| `error` | `ReactNode` | — | Shown below the control when the value is rejected, and joined to hint in the description. Also sets aria-invalid on the control: a red border alone says nothing to a colour-blind or blind user. When it appears or goes away, its line opens or closes its height with a spring (an error already there on load does not move); when the message changes, only the new words rise in. With reduced motion, nothing moves. A word with a number in it ("8 characters" → "12 characters") rolls digit by digit instead of rising. |
 | `id` | `string` | auto | The id of the CONTROL, not of the wrapper — it is what htmlFor points at. Omit it and Field generates one. An id already declared on the child wins over this. |
 | `children` | `ReactNode` | — | The control. Field owns the name for a single child that does not name itself: Input, Select, Textarea, Range, Combobox, MultiCombobox. Pass a control that carries its own label, aria-label or aria-labelledby (including Switch, Checkbox and Radio), or several children, and Field becomes a named group instead — see a11y.apg. Controls with a label of their own and their own layout (NumberField, OTPField, SegmentedControl, Toggle) are not Field children. |
 | `name` | `string` | — | Ties this field to a key in the Form's errors. With it, the child becomes the form's control and receives aria-invalid plus the message id; without it, Field behaves exactly as it did before — the addition is deliberately additive, because this component's semantics were paid for with an audit (AUD-0001) and are not touched to add a feature. |
@@ -7202,9 +7362,9 @@ disabled fades the drop area, keeps the file picker closed and refuses a dropped
 | `multiple` | `boolean` | false | More than one file per pick. |
 | `max` | `number` | — | The most files the field holds. Extra files are cut, and when it is full the drop area hides; removing a file brings it back. |
 | `value` | `readonly File[]` | — | The chosen files (controlled): the field shows these, and onChange gets the new list. |
-| `onChange` | `(files: File[]) => void` | — | Called with the whole list whenever a file is added or removed. A new row opens with the firm spring. |
-| `onFilesChange` | `(files: File[]) => void` | — | Fires with the accepted list, after filtering by type and size. |
-| `upload` | `(ctx: UploadContext) => Promise<void>` | — | Real upload with progress, cancel and retry. Without it the component only collects files. |
+| `onChange` | `(files: File[]) => void` | — | Called with the whole list whenever a file is added or removed. A new row opens with the firm spring. On native, a removed row closes its height before it leaves, and onChange fires at the end of that close (at once with reduced motion). |
+| `onFilesChange` | `(files: File[]) => void` | — | Fires with the accepted list, after filtering by type and size. While files are dragged over the zone, its prompt says "Drop to add" (the fileDropActive string). |
+| `upload` | `(ctx: UploadContext) => Promise<void>` | — | Real upload with progress, cancel and retry. Without it the component only collects files. While a file uploads, its percentage sits beside the bar and its digits roll; when the upload finishes, the check draws itself. |
 | `label` | `string` | — | Names the drop zone. |
 | `hint` | `ReactNode` | — | What is accepted, in words, beside the zone. |
 | `initialQueue` | `FileQueueItem[]` | — | Restores a queue you persisted earlier — id, name, bytes, status and progress, all plain data. It is INITIAL and not controlled, and the word is literal: a `File` does not come back from storage, so a restored item has the record and not the bytes. It can be shown and removed, never re-sent, and the Retry button is hidden on it rather than offered and broken. An item restored with an ACTIVE status (pending, uploading, paused) is normalised to `canceled`, because without the bytes it is neither uploading nor able to: before 2026-08-12 it showed inert Pause/Resume/Cancel buttons and counted as in-flight, which held the receipt back forever (AUD-0006). Ids you pass are respected and new ids skip them, so `f0` from a restored queue no longer collides with the first file added (AUD-0002). |
@@ -7660,11 +7820,30 @@ import {HealthMatrix} from "@aurea-uds/react";
 ]} />
 ```
 
+## Examples
+
+### Choose a component
+
+With selectedId the chosen cell is tinted, and the highlight glides to the next one. onSelect makes each cell a toggle button. When the chosen entry has latency, its line shows under the grid and morphs between components.
+
+```tsx
+<HealthMatrix
+  selectedId={selected}
+  onSelect={setSelected}
+  entries={[
+    {id: "api", name: "API", state: "operational", latency: [120, 140, 130, 180]},
+    {id: "db", name: "Database", state: "degraded", latency: [40, 300, 260, 60]},
+  ]}
+/>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `entries` | `HealthEntry[]` | — | Five states, the standard status-page vocabulary measured from the reference: operational, degraded, down, maintenance, unknown. Each cell carries a Status, so the state is a word and not only a colour. |
+| `entries` | `HealthEntry[]` | — | Five states, the standard status-page vocabulary measured from the reference: operational, degraded, down, maintenance, unknown. Each cell carries a Status, so the state is a word and not only a colour. An entry may carry latency, the recent response times, oldest first. |
+| `selectedId` | `string` | — | The selected component: its cell is tinted with the brand, and the highlight glides to the next one selected. If the entry has latency, its latency line shows under the grid and morphs between components. |
+| `onSelect` | `(id: string) => void` | — | Each cell becomes a toggle button (aria-pressed) that selects the component. |
 | `label` | `string` | "Health" | Accessible name of the grid. |
 | `className` | `string` | — | On the grid. |
 </page>
@@ -8005,6 +8184,7 @@ The Button's finishes, chosen by the app: glow under the primary one, ring aroun
 | `quiet` | `boolean` | false | Less weight: muted text one step smaller — the Button's quiet. |
 | `glow` | `boolean` | — | A finish the app chooses: under the primary button, a soft glow in its own colour at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web and native. |
 | `ring` | `boolean` | — | A finish the app chooses: around a soft-filled button (soft and outline appearances), its tone at 30%, inside the edge. It is a line — the named exception to "no line", only when chosen. Writes data-ring, with the same container rule as glow. On native, the outline appearance (the tone at 16%). On any other button it draws nothing. |
+| `keepWidth` | `boolean` | false | From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum). |
 </page>
 
 <page url="https://aureauds.dev/image.html">
@@ -8384,6 +8564,18 @@ import {KPI} from "@aurea-uds/react";
 
 ## Examples
 
+### Count up (a stats band)
+
+countUp rolls the number up from zero the first time it is on screen; side by side, each starts a moment after the one before. The screen reader always hears the value.
+
+```tsx
+<Grid min="sm">
+  <KPI countUp label="Customers" value="12,480" />
+  <KPI countUp label="Revenue" value="$98.3k" />
+  <KPI countUp label="Satisfaction" value="97%" />
+</Grid>
+```
+
 ### Tones
 
 What the change means, apart from its direction: a cost going up is bad news, so the tone is set by you, not guessed.
@@ -8427,6 +8619,7 @@ A text or number value rolls when it changes: each digit turns the way the numbe
 | `variant` | `"card" \| "plain" \| "brand"` | card | `plain` drops the card: the number sits inside a card that already exists, instead of a box inside a box. brand is the yellow card: the brand yellow with the ink and the medium shadow. On React Native too: the label goes semibold in the ink, and the trend takes the ink. |
 | `bars` | `Array<{label, value, amount}>` | — | Bars under the number, 128 tall, 8 apart, up to 32 wide. Each bar is a button; hovering, focusing or clicking one chooses it, and the reading above says its label and value. On brand, the bars are ink and the chosen one is white; elsewhere, --fill-3 and the text color. On React Native each bar is a radio button; touching one chooses it, and the number above is one stop for the screen reader, the bars the next ones. |
 | `defaultBar` | `number` | the last | The bar chosen at the start (its index). |
+| `countUp` | `boolean` | false | Count up from zero (a stats band). Until the KPI is on screen its digits show as zeros; the first time it appears, the number rises --space-2 and rolls up to the value, and KPIs side by side start one --duration-fast apart. Text or number values only. The screen reader always hears the value; with reduced motion, the value shows still. On React Native it counts when it mounts. |
 </page>
 
 <page url="https://aureauds.dev/label.html">
@@ -8762,11 +8955,25 @@ import {MemoryLedger} from "@aurea-uds/react";
 ]} />
 ```
 
+## Examples
+
+### From the field where it was written
+
+enterFrom is the element a new memory comes from. The new row glides from there to its place while its slot opens.
+
+```tsx
+const field = useRef<HTMLInputElement>(null);
+
+<Field label="New memory"><Input ref={field} /></Field>
+<MemoryLedger records={records} enterFrom={field} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `records` | `MemoryRecord[]` | — | One entry per posting, not per memory. A ledger is append-only: "forgotten" does not drop the row, it records the forgetting — and that row is exactly what you go looking for when an agent stops knowing something. |
+| `enterFrom` | `RefObject<HTMLElement \| null>` | — | The element a new memory comes from (the field where it was written). The new row glides from there to its place while its slot opens. |
 | `label` | `string` | "Memory ledger" | Accessible name of the list. |
 | `className` | `string` | — | On the list. |
 </page>
@@ -8822,6 +9029,20 @@ import {MessageComposer} from "@aurea-uds/react";
 />
 ```
 
+## Examples
+
+### Send becomes stop
+
+While generating is true and onStop is given, the send button becomes the stop button. It is the same button, so focus is kept; the arrow morphs into the square. Send something to see it.
+
+```tsx
+<MessageComposer
+  onSend={text => ask(text)}
+  generating={generating}
+  onStop={() => stop()}
+/>
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -8837,6 +9058,8 @@ import {MessageComposer} from "@aurea-uds/react";
 | `onCancelReply` | `() => void` | — | The X on the quote, and Escape in the field. The app clears replyTo. |
 | `editing` | `{id: string; body: string} \| null` | — | Edit mode: the old text fills the field, Send becomes Save, and the id goes out in onSend as editingId. When editing ends, the field is cleared — the old text does not stay as a draft. |
 | `onCancelEdit` | `() => void` | — | The X on the quote, and Escape in the field. The app clears editing. |
+| `generating` | `boolean` | false | The reply is being generated. With onStop, the send button becomes the stop button — the same button, so focus is kept; the icon morphs from the arrow to the square. |
+| `onStop` | `() => void` | — | Stop the reply. Only shown while generating. |
 | `className` | `string` | — | On the <form>. |
 </page>
 
@@ -8871,11 +9094,45 @@ When the conversation scrolls inside a box and the latest message leaves the vie
 </div>
 ```
 
+### A reply that streams in
+
+While streaming is true and the body is text, each new chunk fades in and the text already on screen stays still. When it turns false, the reply is one text again. thinking shows the working shimmer above it.
+
+```tsx
+<MessageList messages={[
+  {id: "1", author: "You", direction: "outgoing", body: "Summarize the report."},
+  {id: "2", author: "Analyst", direction: "incoming", body: partial, streaming: !done, thinking: !partial},
+]} />
+```
+
+### Reactions
+
+Reactions are pills under the bubble. A new one grows in and the count rolls. With onReact, each is a toggle button; aria-pressed says whether you reacted.
+
+```tsx
+<MessageList
+  messages={[{id: "1", author: "Analyst", body: "The sweep is green.",
+    reactions: [{id: "up", emoji: "👍", label: "Thumbs up", count: 3, selected: true}]}]}
+  onReact={(message, reaction) => toggle(message.id, reaction.id)}
+/>
+```
+
+### Parts that fold
+
+A <details> inside a message (the reasoning, a tool's output) opens by height on the smooth spring.
+
+```tsx
+<MessageList messages={[{id: "1", author: "Analyst", body: <>
+  <details><summary>Thought for 4 seconds</summary><p>Checked the three files first.</p></details>
+  <p>All three files agree.</p>
+</>}]} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `messages` | `ChatMessage[]` | — | The conversation, as data: {id, body, author?, time?, avatar?, status?}. Transport and state are yours; this renders. A message may also carry direction ("incoming" \| "outgoing"), forwardedFrom, replyTo {id, author?, body}, attachments [{id, kind: "image" \| "video" \| "file", src?, alt?, name?, bytes?, duration?, href?}], edited and day. Photos and videos become an album in the Gallery (zoom included); files become FileInput's row, with a download link when href is given. A day separator appears whenever day changes from one message to the next; its text is the app's. |
+| `messages` | `ChatMessage[]` | — | The conversation, as data: {id, body, author?, time?, avatar?, status?}. Transport and state are yours; this renders. A message may also carry direction ("incoming" \| "outgoing"), forwardedFrom, replyTo {id, author?, body}, attachments [{id, kind: "image" \| "video" \| "file", src?, alt?, name?, bytes?, duration?, href?}], edited and day. Photos and videos become an album in the Gallery (zoom included); files become FileInput's row, with a download link when href is given. A day separator appears whenever day changes from one message to the next; its text is the app's. A message may also carry streaming (the reply is still arriving: with a text body, each new chunk fades in while the text already on screen stays still; when it turns false, the text is one again), thinking (true says "Thinking", a node says its own words, with the working shimmer above the text) and reactions [{id, emoji, count, label?, selected?}] (pills under the bubble: a new one grows in, the count rolls). A <details> inside a message opens by height on the smooth spring. Whoever is at the end and receives a message sees the messages above glide up by the new height instead of jumping. |
 | `hasMoreBefore` | `boolean` | false | There are older messages above. A row at the top (the measure of the reference library's load-more table row) calls onReachStart when it enters the screen. |
 | `onReachStart` | `() => void` | — | Load older messages. When they arrive on top, the message that was at the top of the screen stays exactly where it was. Turns the window on. |
 | `loadingBefore` | `boolean` | false | Older messages are on their way: the top row shows the Spinner, the list is aria-busy, and onReachStart is not called again until it ends. |
@@ -8884,6 +9141,7 @@ When the conversation scrolls inside a box and the latest message leaves the vie
 | `loadingAfter` | `boolean` | false | Newer messages are on their way: the bottom row shows the Spinner. |
 | `onOpenAttachment` | `(message: ChatMessage, attachment: MessageAttachment) => void` | — | Called when a photo or video of an album is clicked, instead of the built-in zoom — for a player, or the app's own viewer. |
 | `label` | `string` | "Conversation" | Accessible name of the log region. Name it when a page holds more than one conversation. |
+| `onReact` | `(message: ChatMessage, reaction: ChatReaction) => void` | — | Called when a reaction pill is pressed. With it, each reaction is a toggle button (aria-pressed says whether the reader reacted); without it, reactions only show. |
 | `className` | `string` | — | On the container, which is also the live region. |
 </page>
 
@@ -9248,7 +9506,7 @@ Inside a Field with error, the field turns red, is named by the label and reads 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `value / defaultValue` | `number \| null` | none | Controlled or uncontrolled. `null` means empty, which is not the same as zero. |
-| `onValueChange` | `(value: number \| null) => void` | none | Fires with the parsed number, or null when the field is cleared. When the buttons, the arrow keys, the wheel or the drag change the number, its digits roll toward the side the number moved; typing never rolls, and the screen reader hears the field, which does not change. With reduced motion, nothing rolls. |
+| `onValueChange` | `(value: number \| null) => void` | none | Fires with the parsed number, or null when the field is cleared. When the buttons, the arrow keys, the wheel or the drag change the number, its digits roll toward the side the number moved; typing never rolls, and the screen reader hears the field, which does not change. With reduced motion, nothing rolls. Holding a button repeats after 400 ms, faster at each step (from 150 ms down to 40 ms). A press that would pass a limit (the button at the limit, an arrow key, or a hold that reaches it) nudges the number a little toward the press, and it springs back; presses in a row nudge a little further. On native the button at the limit stays disabled, so the nudge comes from a hold. |
 | `min / max` | `number` | none | Bounds. The engine clamps and disables the control that would cross them. |
 | `step` | `number` | 1 | How much each press moves the value. |
 | `format` | `Intl.NumberFormatOptions` | — | Currency, percent or unit, formatted by the platform's Intl — {style: "currency", currency: "BRL"} replaces the money-formatting library a consumer would otherwise install for this alone. The engine formats when focus LEAVES the field, which is what accessibility guidance recommends and the opposite of a live mask. |
@@ -9308,7 +9566,7 @@ Inside a Field with error, every box turns red, adds the label to its name and r
 |---|---|---|---|
 | `length` | `number` | — | REQUIRED. How many characters the code has. Without it the field cannot know when it is complete. |
 | `value / defaultValue` | `string` | — | Controlled or uncontrolled. The whole code as one string, not one value per box. |
-| `onValueChange` | `(value: string) => void` | — | Fires on every character, including when a full code is pasted at once. The typed character rises into its box; a pasted code rises in a wave, left to right. With mask, nothing rises. With reduced motion, nothing moves. |
+| `onValueChange` | `(value: string) => void` | — | Fires on every character, including when a full code is pasted at once. The typed character rises into its box; a pasted code rises in a wave, left to right. With mask, nothing rises. With reduced motion, nothing moves. When focus moves from one box to another, the focus ring glides from the old box to the new one with a spring. |
 | `mask` | `boolean` | false | Hides the characters, the way a password does. |
 | `groupSize` | `number` | — | The dash between groups: one every groupSize boxes (3 for a 6-digit code), as the reference's showcase. Drawing only — the screen reader goes box by box. |
 | `variant` | `"primary" \| "secondary"` | "primary" | secondary gives the boxes the neutral background of the secondary Input, for a field inside a card. |
@@ -9530,7 +9788,7 @@ leading puts a drawing before the field, inside the same box, as on native. form
 |---|---|---|---|
 | `size` | `Responsive<FieldSize>` | md | The system's size step. It also picks the size of the show/hide button, so the two never disagree. |
 | `defaultVisible` | `boolean` | false | Starts with the password showing. Uncontrolled — the component owns the state from there, because the toggle is a gesture, not application state. |
-| `visible` | `boolean` | — | Controlled: the password showing (true) or hidden. When present it rules, and the eye only calls onVisibleChange — one "show both" control can open a password and its confirmation together. The same name on native. The eye stays the same glyph: when the password shows, a slash draws itself over it with a spring, and hiding erases it, faster. With reduced motion it switches at once. |
+| `visible` | `boolean` | — | Controlled: the password showing (true) or hidden. When present it rules, and the eye only calls onVisibleChange — one "show both" control can open a password and its confirmation together. The same name on native. The eye stays the same glyph: when the password shows, a slash draws itself over it with a spring, and hiding erases it, faster. With reduced motion it switches at once. After each change, the text resolves in from a faint blur (on native, from a fade). |
 | `onVisibleChange` | `(visible: boolean) => void` | — | Called with the new value when the person presses the eye — in both modes. |
 | `leading` | `ReactNode` | — | A drawing in front of the field, inside the same box — the lock, almost always. The same name as on native. |
 | `formatOnBlur` | `(value: string) => string` | — | Rewrites the text when the focus leaves — trimming the spaces a paste brings, for example. Rarely right for a password itself. The same name as on native. |
@@ -9968,14 +10226,14 @@ indicatorPlacement="end" puts the dot at the end of the row and the name at the 
 | `labelHidden` | `boolean` | false | Keeps the group name in the DOM but out of sight, as the Checkbox does: the options start at the top, without the 16 that separated them from the name. |
 | `description` | `ReactNode` | — | A line under the label, joined to the group by aria-describedby. |
 | `error` | `ReactNode` | — | The error at the end; marks every option invalid. |
-| `value / defaultValue` | `string` | — | The chosen option's value: controlled, or where it starts. |
+| `value / defaultValue` | `string` | — | The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once. |
 | `onValueChange` | `(value: string) => void` | — | Called with the value of the option chosen. |
 | `name` | `string` | the group's own | The name of every option, for a form. |
 | `orientation` | `"vertical" \| "horizontal"` | "vertical" | vertical stacks the options with 16 before each; horizontal puts them in a row with 16 between them, as the reference. |
 | `disabled` | `boolean` | false | No option can be chosen. |
 | `invalid` | `boolean` | false | Paints every option invalid, as the native invalid; error already does it. |
 | `required` | `boolean` | false | The asterisk on the label, and required on the options. |
-| `variant` | `"list" \| "card"` | "list" | card makes each option a whole card (the card skin: radius 22, the card padding and fill), 12 apart; the chosen card rises 4 with a large shadow and the selected-tab fill. The same name as the native RadioGroup. Still for people who ask for less motion; the focus ring goes around the whole card. |
+| `variant` | `"list" \| "card"` | "list" | card makes each option a whole card (the card skin: radius 22, the card padding and fill), 12 apart; the chosen card rises 4 with a large shadow and the selected-tab fill. The same name as the native RadioGroup. Still for people who ask for less motion; the focus ring goes around the whole card. The selected card lifts with the firm spring, on the web and on native. |
 | `indicatorPlacement` | `"start" \| "end" \| "none"` | "start" | Where the dot sits: start (the default) or end, at the end of the row with the name at the start — the native package's value. none removes it, only with variant="card", where the card itself shows the choice; the option is still a native radio inside. Native too. |
 | `RadioGroup.Item` | `component` | — | The option: the Radio (value, label, description, disabled), and icon — a picture before the name that switches to the filled form when the option is chosen, the same as the native package. |
 </page>
@@ -10159,7 +10417,7 @@ When the query costs something to run, give it an explicit button as well as Ent
 | `width` | `string` | — | The field width: "20rem" or "auto". Without it, 100% of the line as always. `size` changes height and type, never width. |
 | `onSearchChange` | `(query: string) => void` | — | Called with the text once the typing pauses for searchDelay — the place to run a search that costs something. Clearing (the X or Escape) calls it with "". onChange still runs on every key. The same name as the native SearchField. |
 | `searchDelay` | `number` | 250 | How long the typing must pause before onSearchChange, in ms; 0 calls on every key. The same default as the native SearchField and Combobox. |
-| `clearable` | `boolean` | true | The Aurea clear button, shown while there is text. false removes it; Escape still clears. The same name as the native SearchField. |
+| `clearable` | `boolean` | true | The Aurea clear button, shown while there is text. false removes it; Escape still clears. The same name as the native SearchField. When it appears, it grows in from half its size with a spring and out of a slight blur (on native, it grows in); when the field empties, it shrinks out, faster. |
 | `onSubmit` | `(query: string) => void` | — | Called on Enter with the text. With it, Enter does not submit a form around the field — the app does. The same name as the native SearchField. |
 </page>
 
@@ -10224,6 +10482,16 @@ On the footer, how far the content grows, on the Container's scale. inline is th
 <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="full" />
 ```
 
+### An opening that rises
+
+With reveal, on load the eyebrow, title, description and actions rise in reading order, and the media after them. They rise from behind a line, without fading. With reduced motion, the opening appears still.
+
+```tsx
+<Section variant="hero" reveal titleAs="h2" title="Reports, ready by nine"
+  description="Every team gets its numbers before the first meeting."
+  actions={<Button variant="primary">Get started</Button>} />
+```
+
 ### An opening further down
 
 On the hero, the title is the page's h1 by default; titleAs="h2" when the band opens a section further down the page.
@@ -10253,6 +10521,7 @@ On the hero, the title is the page's h1 by default; titleAs="h2" when the band o
 | `actions` | `ReactNode` | — | Only on hero: the buttons, or a form with the e-mail field and its button (the form grows up to 480). 16 under the text. |
 | `media` | `ReactNode` | — | Only on hero: the image, or the piece that proves what the text says. With align="start" it sits beside the text from 1024 and under it before that. It takes the width of its column: size a phone frame in the app. |
 | `align` | `"start" \| "center"` | "start" | Only on hero: start puts the text on the left and the image beside it; center puts everything on the middle line, with the image under the text. What comes as children goes after the buttons. |
+| `reveal` | `boolean` | false | Only with variant="hero": on load, the eyebrow, title, description and actions rise in reading order, and the media rises after them. They rise from behind a line, without fading, so text is never half-faded. With reduced motion, it appears still. |
 | `children` | `ReactNode` | — | The band's content, usually inside a Container. |
 | `className` | `string` | — | Extra classes on the <section>. |
 </page>
@@ -10386,6 +10655,21 @@ justify places the control when it fits on the line: start (the default), center
   items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
 ```
 
+### A badge, and a price that rolls
+
+badge puts a badge after the option's name; when the option is selected, it takes the success tone and its text changes to selectedBadge. rollingBadge makes the badge's digits roll to the new amount (the same roll as the KPI number) — the price of a billing switch. The same props as the native package.
+
+```tsx
+<SegmentedControl label="Billing" value={plan} onChange={setPlan} items={[
+  {value: "monthly", label: "Monthly"},
+  {value: "yearly", label: "Yearly", badge: "Save 20%", selectedBadge: "You save $144"},
+]} />
+<SegmentedControl label="Price" value={plan} onChange={setPlan} items={[
+  {value: "monthly", label: "Monthly", badge: "$59/mo"},
+  {value: "yearly", label: "Yearly", badge: "$708/yr", selectedBadge: "$564/yr", rollingBadge: true},
+]} />
+```
+
 ### The whole control unavailable
 
 disabled on the control dims every segment, and none can be chosen; the screen reader hears them as unavailable. One segment alone uses disabled on its item. The same prop as the native package.
@@ -10407,6 +10691,9 @@ disabled on the control dims every segment, and none can be chosen; the screen r
 | `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | md | sm (34) is the low capsule of the reference's documentation switch: 24 tabs, 14 text. md (40) is the default. lg (44) and xl (48) are the tall capsules — the Web \| Native switch and the area switch of this site. 2xl: 48 segments (--space-12), 20 icons, 16 letters. Native too. |
 | `selectedStyle` | `"current" \| "neutral" \| "contrast" \| "brand" \| "ring" \| "dot" \| "emphasis"` | "current" | The colour of the selected segment: current — the raised capsule with the yellow line, the default (on React Native, the yellow capsule) — neutral (the raised capsule, no line), contrast (graphite), brand (yellow), ring (the neutral capsule with a yellow ring) or dot (the neutral capsule with a yellow dot before the label; the dot's place is kept in every segment so the width does not jump) or emphasis (the raised capsule with the emphasis letter — yellow in the dark theme, the text colour in the light one — and no line). Written as data-segment-style; the same attribute on a container, or on <html>, sets it for every segmented control inside. Web and React Native. |
 | `items[].icon` | `IconName` | — | An icon before the label (16, 8 from it); the selected item switches to the filled form by itself. Native too. |
+| `items[].badge` | `string` | — | A badge after the option's name (the billing switch's "Save 20%"). When the option is the selected one, the badge takes the success tone and its text changes to `selectedBadge`, only in the letters that differ. Web and native. |
+| `items[].selectedBadge` | `string` | the same `badge` | The badge text while the option is selected ("You save $48"). Web and native. |
+| `items[].rollingBadge` | `boolean` | false | The price that rolls: when the badge text changes ("$708/yr" → "$564/yr"), its digits roll to the new amount — the same roll as the KPI number — instead of the letters swapping. With reduced motion, it changes at once. Web and native. |
 | `wrap` | `boolean` | false | The track breaks onto more lines when the options do not fit, and takes the card radius (22). Native too. |
 | `orientation` | `"horizontal" \| "vertical"` | "horizontal" | vertical stands the control up: the control as wide as its widest segment and every segment that width, the track with the card radius (22). With fullWidth it takes the width of its container. Native too. |
 | `className` | `string` | — | Web only. Added to the track (the radio group, or the <nav> when every item has href). |
@@ -11139,12 +11426,12 @@ const [colour, setColour] = useState("rgb(4, 133, 247)");
 | `labelHidden` | `boolean` | false | Hides the label from the screen, keeps it as the accessible name. |
 | `value / defaultValue` | `number \| number[]` | — | A number, or a list of two for a range (two thumbs). With channel, the colour (hex or rgb()/hsl()/hsb()). |
 | `onValueChange` | `(value) => void` | — | Called on every step with the number (or the list). |
-| `onValueCommitted` | `(value) => void` | — | Called when the thumb is released — the moment to save. |
+| `onValueCommitted` | `(value) => void` | — | Called when the thumb is released — the moment to save. After a quick release (a flick, not an adjustment) the thumb carries on a little with the smooth spring to the nearest step, and this is called once, at the end, with that value. |
 | `min / max / step` | `number` | 0 / 100 / 1 | The scale. |
 | `largeStep` | `number` | 10 | The step for Page Up/Down and Shift + arrow. |
 | `orientation` | `horizontal \| vertical` | horizontal | Vertical stacks value, track and label; its height is --range-vertical-size. |
 | `format / locale` | `Intl.NumberFormatOptions / string` | — | How the value is written (currency, percent…), by the platform's Intl. |
-| `showValue` | `boolean` | true | Shows the value next to the label. |
+| `showValue` | `boolean` | true | Shows the value next to the label. The digits roll when the value changes at once (a key, a click); while dragging they follow the finger. A value bubble also rises over the thumb while it is dragged or has keyboard focus (not on the elastic slider, which has its own tag). At either end, the key that would push past makes the thumb strain and spring back, and a click on the track carries the thumb there with the firm spring. |
 | `thumbLabels` | `string[]` | — | With two values, each thumb's name, in order ("Minimum", "Maximum"). |
 | `disabled` | `boolean` | false | Disables the slider. |
 | `name` | `string` | — | For the form: the engine renders the hidden input with the raw value. |
@@ -11492,6 +11779,19 @@ import {Stepper} from "@aurea-uds/react";
 
 ## Examples
 
+### The content of each step
+
+children is the content of the current step, under the steps — a form in several steps. Going forward, the new content comes in from the end of the line; going back, from the start; and the frame springs to the new height. A step note (optional) that changes rises in.
+
+```tsx
+const [step, setStep] = useState(0);
+
+<Stepper label="Sign-up" items={steps.map((label, n) => ({label,
+  state: n < step ? "done" : n === step ? "active" : "default"}))}>
+  {step === 0 ? <p>Your account</p> : step === 1 ? <p>Your address</p> : <p>Review and send</p>}
+</Stepper>
+```
+
 ### Disabled step
 
 disabled on a step dims it and shows the not-allowed cursor; a click does nothing. A step with onPress or href becomes a <button aria-disabled> — a disabled link does not exist in HTML — and stays in the Tab order, like the disabled tab and the unavailable row of NavList.
@@ -11566,6 +11866,7 @@ doneIcon and errorIcon change the drawing of a finished step and of a step with 
 | `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. |
 | `doneIcon` | `AureaIcon \| false` | "check" | The drawing of a finished step: a sprite name or the app's own drawing. false shows the number. The path variant always shows the number. The same prop as the native package. |
 | `errorIcon` | `AureaIcon \| false` | "x-circle" | The drawing of a step with an error: a sprite name or the app's own drawing. false shows the number. The same prop as the native package. |
+| `children` | `ReactNode` | — | The content of the current step (a multi-step form), under the steps. When the current step changes, the new content comes in --space-2 from the side you are moving to (forward, from the end of the line; back, from the start) and the frame springs from the old height to the new one. A step note (optional) that changes rises in. Only with the default variant. Web and native. |
 </page>
 
 <page url="https://aureauds.dev/switch.html">
@@ -11702,6 +12003,20 @@ import {Table} from "@aurea-uds/react";
 
 ## Examples
 
+### Highlighted column (plans)
+
+highlightColumn gives one column the highlight; when it changes, the highlight glides to the new one. Say which one is chosen in text too — here, a Badge in the header. The checks draw in when the table comes into view, and a cell marked data-roll rolls its price when it changes.
+
+```tsx
+<Table caption="Plans" fit highlightColumn={plan}>
+  <thead><tr><th>Feature</th><th>Basic</th><th>Team</th><th>Business <Badge>Chosen</Badge></th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Price a month</th><td data-roll>{price.basic}</td><td data-roll>{price.team}</td><td data-roll>{price.business}</td></tr>
+    <tr><th scope="row">Single sign-on</th><td>—</td><td>—</td><td><Icon name="check" label="Yes" /></td></tr>
+  </tbody>
+</Table>
+```
+
 ### Rows
 
 variant="rows" drops the frame: each row is a capsule, 4 apart, grey on hover; the row the app marked with data-selected is yellow. It fits the width.
@@ -11759,7 +12074,8 @@ dividers draws a light line between the body rows, none after the last — the f
 | `dividers` | `boolean` | false | A light line between the body rows, none after the last — the frame stays. The line is the text color at 10%, the same light line as the outline card, and no measurement changes: the cell's bottom border already exists and only gains a color. A named exception to the no-line rule, drawn only when the app asks for it. No effect with variant="rows", and the Ember brand stays without it. |
 | `variant` | `"default" \| "rows"` | "default" | rows drops the frame: each row is a 54 capsule, 4 apart; --fill-1 on hover; a row with data-selected (the one the app marked) the yellow at 14%. The head in uppercase code font, muted, without fill or column dividers. It fits the width. On React Native, where each row is a card, rows drops the card fill and keeps the rows 4 apart; a pressable row darkens to the text at 6% while pressed. |
 | `striped` | `boolean` | false | Gives every other body row a fill — the 1st, the 3rd and so on — so the eye can follow a row across a wide table. Works with both variants; in rows, the striped rows take the 16 corner. It is a fill, not a line. On React Native the striped cards are the text at 6% over the card; with rows, the text at 6% with the 16 corner. |
-| `children` | `ReactNode` | — | The <thead> and <tbody>, written by you. This is the presentational table; the one that sorts, filters and pages is DataGrid. |
+| `highlightColumn` | `number` | none | The highlighted column, counted from 0 in reading order: its cells get the yellow at 10% over the cell fill (group bands are left out). When it changes, the highlight glides from the old column to the new one on the firm spring. Color only: also say in text which one is chosen (a Badge in the header), because color alone does not reach someone who cannot see it (WCAG 1.4.1). Web only. |
+| `children` | `ReactNode` | — | The <thead> and <tbody>, written by you. This is the presentational table; the one that sorts, filters and pages is DataGrid. A cell marked data-roll rolls its number when the text changes (a plan's price going from monthly to yearly): the digits turn the way the number moved, the same rolling number as the KPI. The screen reader reads the cell, which already holds the new value. |
 | `className` | `string` | — | On the <table>. The wrapper around it is focusable (tabIndex 0) so a table wider than the screen can be scrolled with the keyboard, not only by dragging. |
 </page>
 
@@ -11792,6 +12108,18 @@ progress puts a ring in place of the heading icon, with how much of the page has
 <TableOfContents progress indicator="segment" current="preview" items={items} />
 ```
 
+### The reading line
+
+indicator="track" draws a track beside the headings that bends where a heading is nested (sub) and fills as the page is read, with its tip marked; each section fills from its heading to the next. It follows the scroll on a spring, and stays out of the screen reader.
+
+```tsx
+<TableOfContents indicator="track" items={[
+  {id: "install", label: "Installation"},
+  {id: "web", label: "On the web", sub: true},
+  {id: "usage", label: "Usage"},
+]} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -11800,7 +12128,7 @@ progress puts a ring in place of the heading icon, with how much of the page has
 | `current` | `string` | — | The id of the section you are in; it gets aria-current. Which one that is depends on scroll, and scroll is the page's business, not the component's. |
 | `label` | `string` | "On this page" | Both the visible heading and the accessible name of the <nav> — one string, so they cannot say different things. |
 | `progress` | `boolean` | false | A reading ring in place of the heading icon: how much of the page has been scrolled, in the ring and as a number at the end of the line. Decoration for reading — the ring and the number are hidden from screen readers, which already hear the current section through aria-current. |
-| `indicator` | `line \| segment` | line | How the current item is marked: line, the stroke at the side, or segment, the raised capsule of the Sidebar. |
+| `indicator` | `line \| segment \| track` | line | How the current item is marked: line, the stroke at the side; segment, the raised capsule of the Sidebar; or track, the reading line — a track beside the headings that bends where a heading is nested (sub) and fills as you read, with its tip marked; each section fills from its heading to the next. It follows the scroll on the smooth spring (directly, with reduced motion) and stays out of the screen reader (aria-current says the section). |
 </page>
 
 <page url="https://aureauds.dev/tabs.html">
@@ -11959,9 +12287,9 @@ const topics = [
 | `labelHidden` | `boolean` | false | Hides the label from the screen, not from screen readers. |
 | `items` | `TagItem[]` | — | REQUIRED. {id, label, textValue?, icon?, disabled?}. |
 | `selectionMode` | `"none" \| "single" \| "multiple"` | "none" | none: a list. single/multiple: each tag toggles (aria-pressed); the selected one is in the light yellow wash. |
-| `selectedKeys / defaultSelectedKeys` | `string[]` | — | The selected ids, controlled or not. |
+| `selectedKeys / defaultSelectedKeys` | `string[]` | — | The selected ids, controlled or not. A selected tag shows a check that draws in from left to right while the tag's width springs, and its neighbours glide along. |
 | `onSelectionChange` | `(keys: string[]) => void` | — | Called with the new list. |
-| `onRemove` | `(ids: string[]) => void` | — | With it each tag gets the X, and Delete/Backspace remove the active one; the focus goes to the neighbour. |
+| `onRemove` | `(ids: string[]) => void` | — | With it each tag gets the X, and Delete/Backspace remove the active one; the focus goes to the neighbour. The removed tag shrinks away where it was and the others glide to their new places; a new tag arrives from a blur. |
 | `description` | `ReactNode` | — | Help under the tags, in aria-describedby. |
 | `errorMessage` | `ReactNode` | — | The error under the tags, in aria-describedby. |
 | `size` | `"sm" \| "md" \| "lg"` | "md" | 20, 24, 32 high — the reference library's tag. |
@@ -12292,6 +12620,7 @@ The control sizes, from xs to xl; on a touch screen every size floors at 44.
 | `className` | `string` | — | Added to the button. |
 | `grow` | `boolean` | false | Inherited from Button: the button takes the free space of its row. |
 | `transition` | `reveal \| eclipse \| none` | reveal | Web only. How the new theme arrives: `reveal` grows from the button in a circle across the page; `eclipse` crosses the page from left to right; `none` switches at once. Uses the browser's view transition; without it, or with reduced motion, the switch is immediate. Only the toggle button (mode `light-dark`). On both platforms the sun and moon swap with a turn on the firm spring. |
+| `keepWidth` | `boolean` | false | From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum). |
 </page>
 
 <page url="https://aureauds.dev/timefield.html">
@@ -12885,6 +13214,8 @@ pressedStyle (ADR-0084), when the button is pressed: brand — the default — n
 | `pressedStyle` | `"brand" \| "neutral" \| "contrast"` | "brand" | The colour of the ON state: brand — the yellow of the primary button, the default — neutral (grey) or contrast (graphite, inverted). Written as data-pressed-style; the same attribute on a container, or on <html>, sets it for every pressed button inside, and a button's own value wins. With the system's "increase contrast", neutral gets a 3:1 outline. |
 | `glow` | `boolean` | — | A finish the app chooses: under the primary button, a soft glow in its own colour at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web only: ToolbarButton is planned on native. |
 | `ring` | `boolean` | — | A finish the app chooses: around a soft-filled button (soft and outline appearances), its tone at 30%, inside the edge. It is a line — the named exception to "no line", only when chosen. Writes data-ring, with the same container rule as glow. On native, the outline appearance (the tone at 16%). On any other button it draws nothing. |
+| `loadingText` | `string \| false` | none | From Button: the label while busy, or false to fold the button into a circle with only the spinner; the screen reader still hears its name. |
+| `keepWidth` | `boolean` | false | From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum). |
 </page>
 
 <page url="https://aureauds.dev/toolbargroup.html">
@@ -13128,11 +13459,26 @@ import {TraceTimeline} from "@aurea-uds/react";
 ]} />
 ```
 
+## Examples
+
+### A span still running, and connectors
+
+active marks the span still running: its leading edge is square and shines, and when it ends the corner rounds off. connectors links each nested span to the one it came from; a new one draws in from the top.
+
+```tsx
+<TraceTimeline connectors spans={[
+  {id: "1", label: "invoke", start: 0, end: 900},
+  {id: "2", label: "retrieve", start: 40, end: 380, depth: 1},
+  {id: "3", label: "generate", start: 400, end: 700, depth: 1, active: true},
+]} />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `spans` | `TraceSpan[]` | — | Each bar is offset by (start-min)/(max-min) and sized by (end-start)/(max-min) — the maths of the reference. This is NOT the Timeline component: that one is a column of moments, this is a waterfall of DURATIONS, where position and width are the data. `depth` indents to show who called whom. `kind` is TEXT: the reference paints eleven span categories in eleven colours, and colour-per-category on a locked palette is unreadable for anyone who does not separate them. |
+| `spans` | `TraceSpan[]` | — | Each bar is offset by (start-min)/(max-min) and sized by (end-start)/(max-min) — the maths of the reference. This is NOT the Timeline component: that one is a column of moments, this is a waterfall of DURATIONS, where position and width are the data. `depth` indents to show who called whom. `kind` is TEXT: the reference paints eleven span categories in eleven colours, and colour-per-category on a locked palette is unreadable for anyone who does not separate them. A span may be active (still running): the bar's leading edge is square and shines; when it ends, the corner rounds off on the smooth spring. |
+| `connectors` | `boolean` | false | Links each nested span (depth > 0) to the span it came from, by a line from the parent's track down to where its bar starts. The connector of a span that arrives draws in from the top. |
 | `label` | `string` | "Trace" | Accessible name of the list. |
 | `className` | `string` | — | On the list. |
 </page>
@@ -14168,6 +14514,79 @@ import {Banner, Dialog, Switch, Link} from "@aurea-uds/react";
   onDismiss={() => setShown(false)}
 >
   <p>We use necessary cookies to make this site work and, if you allow it, others to measure visits and show ads. <Link href="/privacy">Privacy policy</Link>.</p>
+</Banner>
+```
+</page>
+
+<page url="https://aureauds.dev/pattern-banner-the-cookie-notice-that-turns-into-its-panel.html">
+# The cookie notice that turns into its panel
+
+preferences="inline": choosing cookies does not open a window — the notice itself becomes the preferences panel, its height following on a spring, with focus on the panel title. Escape goes back to the notice.
+
+## Usage
+
+```tsx
+import {Banner, Switch} from "@aurea-uds/react";
+```
+
+```tsx
+<Banner variant="consent" preferences="inline" categories={categories} onConsent={store}>
+  <p>We use necessary cookies to make this site work and, if you allow it, others to measure visits.</p>
+</Banner>
+```
+</page>
+
+<page url="https://aureauds.dev/pattern-banner-days-left-in-a-trial.html">
+# Days left in a trial
+
+progress puts a ring that counts in place of the icon: here, 9 of 14 trial days. It springs to each new value and takes the color of the variant — switch to warning in the last days.
+
+## Usage
+
+```tsx
+import {Banner, ProgressCircle} from "@aurea-uds/react";
+```
+
+```tsx
+<Banner variant="info" progress={{value: 9, max: 14, label: "Trial days left"}} title="9 days left in your Pro trial">
+  Add a payment method to keep your seats.
+</Banner>
+```
+</page>
+
+<page url="https://aureauds.dev/pattern-banner-an-announcement-bar-that-rotates.html">
+# An announcement bar that rotates
+
+messages shows one message at a time, each for interval milliseconds; the ring around the pause button counts the time. Hover, focus or pause hold the message, and with reduced motion nothing rotates on its own.
+
+## Usage
+
+```tsx
+import {Banner, IconButton} from "@aurea-uds/react";
+```
+
+```tsx
+<Banner variant="info" interval={6000} messages={[
+  "Version 2 is out — see what changed.",
+  "Join the live demo on Thursday.",
+]} />
+```
+</page>
+
+<page url="https://aureauds.dev/pattern-banner-a-live-countdown.html">
+# A live countdown
+
+countdown counts down to a moment, after the text; the digits that change roll down. It is a timer: screen readers do not hear every second. onCountdownEnd is called once at zero.
+
+## Usage
+
+```tsx
+import {Banner} from "@aurea-uds/react";
+```
+
+```tsx
+<Banner variant="success" title="Launch week" countdown={saleEnds} onCountdownEnd={hideSale}>
+  The sale ends in
 </Banner>
 ```
 </page>
@@ -15757,6 +16176,24 @@ import {Dialog, Field, Input, Button} from "@aurea-uds/react";
     </Field>
   </form>
 </Dialog>
+```
+</page>
+
+<page url="https://aureauds.dev/pattern-drawer-a-sheet-that-stops-at-two-heights.html">
+# A sheet that stops at two heights
+
+snapPoints makes the bottom drawer rest at a peek and at a taller height: drag the handle and release — it picks the height by distance and by the speed of the hand, and below the smallest it closes. Past the tallest it resists.
+
+## Usage
+
+```tsx
+import {Drawer, Button} from "@aurea-uds/react";
+```
+
+```tsx
+<Drawer open={open} onClose={close} title="Filters" snapPoints={[0.4, 0.85]}>
+  …
+</Drawer>
 ```
 </page>
 
@@ -20384,6 +20821,105 @@ export function OnCall({incident, services, latency, events: initialEvents, tail
     </Card>
   );
 }
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-111-0.html">
+# v0.111.0
+
+The rest of the motion effects across text fields, choice fields, buttons and navigation, notices and overlays, charts and tables, and agents and chat — with the new options some of them need.
+
+## ⚠ May break compilation
+
+- **New strings in `AureaStrings`**: `fileDropActive`, `chatStop`, `chatReactions`, `eventStreamNew` and `healthLatency`. If you pass a whole strings object, add them.
+
+## Text fields come alive
+
+- `Field`: when the help or error message changes, a word with a number in it ("8 characters" → "12 characters") rolls digit by digit instead of rising (web and native).
+- `NumberField`: holding + or − speeds up — a 400 ms pause, then steps from 150 ms down to 40 ms (web and native; native did not repeat before). A press past a limit nudges the number toward the press and it springs back.
+- `OTPField`: the focus ring glides from one box to the next (web and native).
+- `PasswordField`: the text resolves in after each show/hide (web and native).
+- `Checkbox` (native): the fill grows in with a spring while the check draws itself.
+- `FileInput`: on the web, dragging a file over the zone says "Drop to add", the upload percentage sits beside the bar and rolls, and the finished check draws itself; on native, a removed file's row closes before it leaves.
+- `FileInput` (web): the file row is now a capsule, as on native; so are the file attachments in `MessageList` and `MessageComposer`.
+- `SearchField`: the clear button grows in with a spring (web and native) and, on the web, shrinks out.
+
+## Choice fields come alive
+
+- `RadioGroup` (list): the selected option gets a soft highlight that glides to the new one (web and native); on native the old dot shrinks and the selected card lifts, like on the web.
+- `TagGroup`: the selected tag gets a check that draws in while its width springs; new tags arrive from a blur and removed tags shrink away while the others glide.
+- `Combobox` (native): the sheet follows the filtered height.
+- `DatePicker` changes only the parts that differ — rising for a later date, dropping for an earlier one (web and native, time too). The `DatePicker` range and `ColorPicker` panels grow out of their trigger; the range `Calendar` stretches its band with the pointer and glides its ends.
+- `Slider`: a value bubble, rolling digits, a strain at the limits, a spring jump on track clicks and a little momentum after a quick release (web and native; the colour slider gets the spring jump).
+- `SegmentedControl` items: `badge`, `selectedBadge` and `rollingBadge` (the badge digits roll to the new price).
+
+## Buttons and navigation come alive
+
+- `Button`: `loadingText` (web and native) — the label while busy ("Saving…"), or `false` to fold the button into a circle with only the spinner; the screen reader still hears its name. When the tone changes, the colour arrives on the same spring as the width. On native, the arrow now leaves forward and the check draws itself when the icon changes.
+- `Icon`: the bell rings and the heart bursts when they turn to the filled form (web and native).
+- `ThemeToggle`: the icon arrives nudged toward the chosen theme (web and native); the three-way switch glides.
+- `DropdownMenu`: `mobileSheet` (web and native) — on a narrow screen the menu rises from the bottom as a sheet; drag it down to close.
+- `Breadcrumb`: neighbouring crumbs slide into place. `CommandPalette`: rows glide and the highlight travels; `CommandPaletteShell` springs to its new height. `Pagination`: numbers move like a belt.
+- `Sidebar`: groups open and close by height; a numeric count rolls; reordered items slide; the panel title rises into the new section's name.
+- `Stepper`: `children` (web and native) — the current step's content, which comes in from the side and springs to its new height; a changing step note rises in.
+- `AppShell`: `topbarScrollEffect` (`"solid"` or `"compact"`) — the top bar reacts to scrolling; the current area's underline glides.
+- `TableOfContents`: `indicator="track"` — the reading line, which bends at nested headings and fills as you read.
+- `ScrollShadow` (native): the edge line fades on the motion tokens.
+
+## Notices and overlays come alive
+
+- `Alert` (native): an alert that arrives after the first screen opens its height on a spring, as on the web.
+- `Dialog` and `ConfirmDialog` (native): a new title rises in when an open dialog changes step.
+- `Drawer` (native): drag it toward its edge to close; past a third of its width, or with a flick, it closes with your finger's speed. Dragged inward, it resists.
+- `Drawer` `snapPoints` (web) and `BottomSheet` `snapPoints` (native): the heights a bottom sheet rests at, as fractions of the screen or pixels. Releasing picks the height by distance and speed; below the smallest, it closes. `defaultSnapPoint` sets where it opens.
+- `HoverCard`: a card that opens right after another one only fades in.
+- `NotificationCenter`: a row removed while the panel is open closes its height; "Mark all as read" cascades down the list.
+- `Skeleton` and `DataState`: when loading ends, the content rises 4 pixels into place and the height springs from the placeholder to the content. On native, `SkeletonGroup` pulses in a wave.
+- `Toast`: stacked toasts peek 14 pixels (was 12). On native, toasts now stack like on the web — tap one behind to fan them out — and the front one can be swiped away.
+- `Tooltip`: when an open tooltip's text changes, the bubble springs to its new size.
+- `Banner`: `progress` adds a counting ring in place of the icon (a trial notice); `messages`, `interval` and `controls` make an announcement bar that rotates, with a ring around the pause button counting the time; `countdown` and `onCountdownEnd` add a live countdown.
+- `Banner variant="consent"`: `preferences="inline"` turns the notice into the preferences panel in place, instead of opening a dialog. The dialog stays the default.
+- `ProgressCircle`: fills when it appears, and a color change made by the app at a threshold is smooth.
+
+## Charts and tables come alive
+
+- `Chart` (web): a reference line glides on the smooth spring when the data change; the `ChartTooltip` cursor and bubble glide on the firm spring and its number rolls. A `Sankey` now wears the Aurea ramp, grows in from the middle and changes shape on the spring; `particles` adds dots that run along its ribbons.
+- `Chart` (native): bars grow in a cascade; the axis and the grid glide when the data change; the selection cursor glides and a sideways drag moves it; `endDot` marks where a line ends.
+- `Table`: `highlightColumn` highlights a column and glides when it changes; checks draw in when the table comes into view; a cell marked `data-roll` rolls its number when it changes. On native, with `keyExtractor`, rows slide when they are reordered.
+- `DataGrid`: the selection jumps between rows on the firm spring. `TreeView`: the selected row's highlight glides.
+- `KPI`: `countUp` counts up from zero when it appears (web and native). `Timeline`: the line draws and the dots pop in.
+- `Carousel`: `autoplay` rotates the slides, with a draining dot and a Pause button.
+- `Dialog` (web): `origin` makes the dialog grow out of an element — a card's quick look — and go back into it.
+
+## Agents, chat and page blocks come alive
+
+- `MessageList`: replies stream in by chunks that fade in (`streaming`), a thinking line with the working shimmer (`thinking`), and reactions (`reactions`, `onReact`) that grow in with rolling counts. A `<details>` in a message opens by height, and when you are at the end, earlier messages glide up by the new height instead of jumping.
+- `MessageComposer`: `generating` and `onStop` turn the send button into a stop button — the same button, so focus stays.
+- `EventStream`: new events can wait behind a button (`pendingCount`, `onShowPending`); unread events show a dot, and marking them read sweeps a hairline down the list.
+- `AgentStatus`: while thinking or running, the dot becomes a spinning ring.
+- `TraceTimeline`: an `active` span has a shining square leading edge; `connectors` links nested spans to their parent.
+- Disclosure arrows in `InvocationPanel`, `MemoryLedger` and `InterAgentMessage` now rotate.
+- `KPI`: a new label enters from the direction the number moved (web and native).
+- `HealthMatrix`: `selectedId`/`onSelect` with a gliding highlight, and an entry's `latency` line that morphs.
+- `CostMeter`: `history` draws the spend line. `MemoryLedger`: `enterFrom` makes a new row glide from the field.
+- `AvatarGroup` shows the name on hover; `MediaPlayer` glides the played track on jumps; `CodeBlock`'s expand arrow rotates; `Section variant="hero"` gains `reveal`; `Button` gains `keepWidth`.
+
+## Everywhere
+
+- With reduced motion, nothing moves.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.111.0 @aurea-uds/core@0.111.0 @aurea-uds/fonts@0.111.0 @aurea-uds/icons@0.111.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.111.0
 ```
 </page>
 

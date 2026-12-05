@@ -54,13 +54,14 @@ import { jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // `.alert`/`.banner`, não inventado**. Aqui ele é reusado de novo — os mesmos pares
 // `<x>Bg`/`<x>` que o `Alert` do Lote 2 usa (`feedback.tsx:60-63`).
 import * as React from "react";
-import { Animated, Easing, View } from "react-native";
+import { Animated, Easing, PanResponder, View } from "react-native";
 import { SafeAreaInsetsContext, initialWindowMetrics } from "react-native-safe-area-context";
 import { CloseButton } from "./actions.js";
 import { canto, criarFolha, dentroDaBorda } from "./estilos.js";
 import { Icon } from "./icon.js";
 import { ICONE_DA_VARIANTE } from "./feedback.js";
 import { useReduceMotion, driverNativo } from "./movimento.js";
+import { comResistencia } from "./vida.js";
 import { Text } from "./text.js";
 import { AvisosContext, useAureaStrings, useAureaTokens } from "./theme.js";
 // Sem `SafeAreaProvider` nem medida da abertura: nenhum recuo.
@@ -72,6 +73,10 @@ const folha = criarFolha((t) => ({
         paddingHorizontal: 22, gap: 10,
         zIndex: t.size.zToast,
     },
+    // O lote 150: os avisos moram no MESMO lugar, um por cima do outro (a pilha da web). A área tem a altura da pilha (para o
+    // toque fora dela passar), e cada aviso fica preso embaixo, à direita.
+    areaDaPilha: { position: "relative", width: "100%" },
+    naPilha: { position: "absolute", bottom: 0, right: 0, transformOrigin: "bottom" },
     aviso: {
         // 0.32.0: 16 de recheio, o do aviso do nativo da referência (era 14, o da web antiga).
         flexDirection: "row", alignItems: "center", gap: 11, padding: dentroDaBorda(t, t.size.space4),
@@ -169,17 +174,33 @@ export function ToastHost({ children, max = 3, duration = DURACAO_PADRAO, offset
         relogios.clear();
     }, [relogios]);
     const gerente = React.useMemo(() => ({ add, close, toasts: avisos }), [add, close, avisos]);
-    return (_jsx(Ctx.Provider, { value: gerente, children: _jsxs(View, { style: [s.hospedeiro, style], testID: testID, children: [children, avisos.length > 0 ? (_jsx(View, { pointerEvents: "box-none", style: [s.pilha, { paddingBottom: Math.max(22, inset.bottom) + offset }], testID: testID ? `${testID}-pilha` : undefined, children: avisos.map((a) => _jsx(Toast, { toast: a, onClose: () => close(a.id) }, a.id)) })) : null] }) }));
+    // A PILHA (o lote 150, a da web): o aviso da frente inteiro e os de trás espiando 14 acima (`space3` + `space05`), cada um
+    // 5% menor, com a altura do da frente e o conteúdo escondido. Tocar num de trás ABRE a pilha: cada um na sua altura, 12
+    // entre eles (`space3`). Com um aviso só, ela fecha de novo. O movimento é da peça (`Toast`), com a mola suave.
+    const [aberta, setAberta] = React.useState(false);
+    const [alturas, setAlturas] = React.useState({});
+    React.useEffect(() => { if (avisos.length < 2)
+        setAberta(false); }, [avisos.length]);
+    const medir = React.useCallback((id, h) => setAlturas((a) => (a[id] === h ? a : { ...a, [id]: h })), []);
+    const n = avisos.length;
+    const ponta = t.size.space3 + t.size.space05;
+    const vao = t.size.space3;
+    const daFrente = [...avisos].reverse();
+    const alturaDaFrente = daFrente[0] ? (alturas[daFrente[0].id] ?? 0) : 0;
+    const deslocamentos = [];
+    let soma = 0;
+    daFrente.forEach((a, k) => { deslocamentos.push(aberta ? soma + vao * k : ponta * k); soma += alturas[a.id] ?? 0; });
+    const alturaDaArea = n === 0 ? 0 : aberta ? soma + vao * (n - 1) : alturaDaFrente + ponta * (n - 1);
+    return (_jsx(Ctx.Provider, { value: gerente, children: _jsxs(View, { style: [s.hospedeiro, style], testID: testID, children: [children, avisos.length > 0 ? (_jsx(View, { pointerEvents: "box-none", style: [s.pilha, { paddingBottom: Math.max(22, inset.bottom) + offset }], testID: testID ? `${testID}-pilha` : undefined, children: _jsx(View, { pointerEvents: "box-none", style: [s.areaDaPilha, { height: alturaDaArea }], children: avisos.map((a, i) => {
+                            const k = n - 1 - i;
+                            return _jsx(Toast, { toast: a, onClose: () => close(a.id), pilha: {
+                                    deslocamento: deslocamentos[k] ?? 0, escala: aberta ? 1 : 1 - 0.05 * k,
+                                    atras: !aberta && k > 0, alturaPresa: !aberta && k > 0 ? alturaDaFrente : null,
+                                    aoMedir: (h) => medir(a.id, h), aoTocarAtras: () => setAberta(true),
+                                } }, a.id);
+                        }) }) })) : null] }) }));
 }
-/**
- * Um aviso da pilha. Exportado porque o hospedeiro o desenha e porque um teste precisa alcançá-lo
- * — não porque o app deva montá-lo à mão: quem cria aviso é o `useToast`.
- *
- * ⚠ **`danger` é `role="alert"`; o resto é `status`** — a mesma regra do `Alert` do Lote 2, e ela
- * vem do fonte da web, não do CSS. E no Android o papel sozinho não faz o leitor falar sem foco:
- * quem faz é a região viva.
- */
-export function Toast({ toast, onClose }) {
+export function Toast({ toast, onClose, pilha }) {
     const t = useAureaTokens();
     const s = folha(t);
     const strings = useAureaStrings();
@@ -214,25 +235,69 @@ export function Toast({ toast, onClose }) {
         : tipo === "warning" ? (t.color.warning400 ?? t.color.warning)
             : tipo === "danger" ? (t.color.danger400 ?? t.color.destructive)
                 : (t.color.info400 ?? t.color.info);
+    // O LUGAR NA PILHA anda com a mola suave (subir, encolher); o conteúdo do que fica atrás some no tempo de sempre.
+    const deslocamento = pilha?.deslocamento ?? 0, escala = pilha?.escala ?? 1, atras = pilha?.atras ?? false;
+    const subida = React.useRef(new Animated.Value(-deslocamento)).current;
+    const tamanho = React.useRef(new Animated.Value(escala)).current;
+    const visivel = React.useRef(new Animated.Value(atras ? 0 : 1)).current;
+    React.useEffect(() => {
+        if (reduzir !== false) {
+            subida.setValue(-deslocamento);
+            tamanho.setValue(escala);
+            visivel.setValue(atras ? 0 : 1);
+            return;
+        }
+        const a = Animated.parallel([
+            Animated.spring(subida, { toValue: -deslocamento, ...t.spring.springSmooth, useNativeDriver: driverNativo() }),
+            Animated.spring(tamanho, { toValue: escala, ...t.spring.springSmooth, useNativeDriver: driverNativo() }),
+            Animated.timing(visivel, { toValue: atras ? 0 : 1, duration: t.size.durationBase, easing: Easing.bezier(...t.easing.easeStandard), useNativeDriver: driverNativo() }),
+        ]);
+        a.start();
+        return () => a.stop();
+    }, [deslocamento, escala, atras, reduzir]);
+    // JOGAR PARA O LADO (o lote 150, o da web): o da frente segue o dedo para a direita; para a esquerda, cede pouco, com
+    // resistência. Soltar depois de `space20` (80) — ou jogando — o leva para fora com a velocidade do dedo, e só então ele
+    // fecha; antes disso, volta com a mola suave. Com menos movimento, não se arrasta: o X fecha.
+    const arrasto = React.useRef(new Animated.Value(0)).current;
+    const largura = React.useRef(0);
+    const fecharRef = React.useRef(onClose);
+    fecharRef.current = onClose;
+    const gestos = React.useMemo(() => PanResponder.create({
+        onMoveShouldSetPanResponder: (_e, g) => reduzir === false && !atras && Math.abs(g.dx) > 6 && Math.abs(g.dx) > Math.abs(g.dy),
+        onPanResponderTerminationRequest: () => false,
+        onPanResponderMove: (_e, g) => { arrasto.setValue(g.dx > 0 ? g.dx : -comResistencia(-g.dx, t.size.space6)); },
+        onPanResponderRelease: (_e, g) => {
+            if (g.dx > t.size.space20 || g.vx > 0.5) {
+                Animated.spring(arrasto, { toValue: (largura.current || 360) + t.size.space6, velocity: g.vx, ...t.spring.springFirm,
+                    useNativeDriver: driverNativo(), overshootClamping: true }).start(() => fecharRef.current());
+                return;
+            }
+            Animated.spring(arrasto, { toValue: 0, velocity: g.vx, ...t.spring.springSmooth, useNativeDriver: driverNativo() }).start();
+        },
+    }), [reduzir, atras, arrasto, t.size.space6, t.size.space20, t.spring.springFirm, t.spring.springSmooth]);
     const glifo = toast.icon === false ? null : (toast.icon ?? ICONE_DA_VARIANTE[tipo]);
-    return (_jsxs(Animated.View, { accessibilityLiveRegion: tipo === "danger" ? "assertive" : "polite", style: [
+    return (_jsx(Animated.View, { accessibilityLiveRegion: tipo === "danger" ? "assertive" : "polite", ...(pilha ? gestos.panHandlers : null), ...(atras ? { onStartShouldSetResponder: () => true, onResponderRelease: () => pilha?.aoTocarAtras() } : null), onLayout: (e) => { largura.current = e.nativeEvent.layout.width; if (pilha && pilha.alturaPresa == null)
+            pilha.aoMedir(e.nativeEvent.layout.height); }, style: [
             s.aviso,
+            pilha && s.naPilha,
+            pilha?.alturaPresa != null && { height: pilha.alturaPresa, overflow: "hidden" },
             // Os mesmos 12dp de baixo que o `.toast[data-starting-style]` da web usa.
             { opacity: entrada.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" }), transform: [
-                    { translateY: entrada.interpolate({ inputRange: [0, 1], outputRange: [t.size.space3, 0] }) },
-                    { scale: entrada.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] }) },
+                    { translateX: arrasto },
+                    { translateY: Animated.add(subida, entrada.interpolate({ inputRange: [0, 1], outputRange: [t.size.space3, 0] })) },
+                    { scale: Animated.multiply(tamanho, entrada.interpolate({ inputRange: [0, 1], outputRange: [0.96, 1] })) },
                 ] },
-        ], testID: `toast-${toast.id}`, children: [_jsxs(View, { accessible: true, ...(tipo === "danger" ? { accessibilityRole: "alert" } : null), style: s.grupo, children: [glifo ? (desenha
-                        // O desenho se revela por uma CORTINA da cor do aviso que corre para o lado (anda só por posição, então roda no
-                        // motor do aparelho, como toda animação da Aurea — a largura não rodaria). A caixa guarda o lugar do ícone
-                        // inteiro: o texto não anda.
-                        ? _jsxs(View, { style: { width: t.size.iconMd, height: t.size.iconMd, overflow: "hidden" }, children: [_jsx(Icon, { name: glifo, size: "md", color: corDoIcone, weight: "fill" }), _jsx(Animated.View, { pointerEvents: "none", style: { position: "absolute", top: 0, bottom: 0, left: 0, width: t.size.iconMd,
-                                        backgroundColor: t.color.popover, transform: [{ translateX: visto.interpolate({ inputRange: [0, 1], outputRange: [0, t.size.iconMd] }) }] } })] })
-                        : _jsx(Icon, { name: glifo, size: "md", color: corDoIcone, weight: toast.icon ? undefined : "fill" })) : null, _jsxs(View, { style: s.texto, children: [_jsx(Text, { size: "base", weight: 500, style: { color: corDoIcone }, children: toast.title }), toast.description != null
-                                ? (typeof toast.description === "string"
-                                    // A descrição é 14 (`xs`, que no telefone é o `textSm`), igual à web — a Rodada 1 das decisões em bloco,
-                                    // 23/11/2026 (o Victor: "Igual à web (14)"; 2 de 3 referências do celular). Era 16.
-                                    ? _jsx(Text, { size: "xs", tone: "muted", children: toast.description })
-                                    : toast.description)
-                                : null] })] }), toast.action, _jsx(CloseButton, { label: strings.dismissNotification, onPress: onClose })] }));
+        ], testID: `toast-${toast.id}`, children: _jsxs(Animated.View, { style: [s.grupo, { opacity: visivel }], children: [_jsxs(View, { accessible: true, ...(tipo === "danger" ? { accessibilityRole: "alert" } : null), style: s.grupo, children: [glifo ? (desenha
+                            // O desenho se revela por uma CORTINA da cor do aviso que corre para o lado (anda só por posição, então roda no
+                            // motor do aparelho, como toda animação da Aurea — a largura não rodaria). A caixa guarda o lugar do ícone
+                            // inteiro: o texto não anda.
+                            ? _jsxs(View, { style: { width: t.size.iconMd, height: t.size.iconMd, overflow: "hidden" }, children: [_jsx(Icon, { name: glifo, size: "md", color: corDoIcone, weight: "fill" }), _jsx(Animated.View, { pointerEvents: "none", style: { position: "absolute", top: 0, bottom: 0, left: 0, width: t.size.iconMd,
+                                            backgroundColor: t.color.popover, transform: [{ translateX: visto.interpolate({ inputRange: [0, 1], outputRange: [0, t.size.iconMd] }) }] } })] })
+                            : _jsx(Icon, { name: glifo, size: "md", color: corDoIcone, weight: toast.icon ? undefined : "fill" })) : null, _jsxs(View, { style: s.texto, children: [_jsx(Text, { size: "base", weight: 500, style: { color: corDoIcone }, children: toast.title }), toast.description != null
+                                    ? (typeof toast.description === "string"
+                                        // A descrição é 14 (`xs`, que no telefone é o `textSm`), igual à web — a Rodada 1 das decisões em bloco,
+                                        // 23/11/2026 (o Victor: "Igual à web (14)"; 2 de 3 referências do celular). Era 16.
+                                        ? _jsx(Text, { size: "xs", tone: "muted", children: toast.description })
+                                        : toast.description)
+                                    : null] })] }), toast.action, _jsx(CloseButton, { label: strings.dismissNotification, onPress: onClose })] }) }));
 }

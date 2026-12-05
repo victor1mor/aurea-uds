@@ -44,6 +44,20 @@ How the menu lines up with the trigger. end puts the menu's edge on the trigger'
 <DropdownMenu label="Align end" align="end" trigger={<Button variant="outline">Align end</Button>} items={[{label: "Duplicate"}, {label: "Rename"}]} />
 ```
 
+### A bottom sheet on a phone
+
+mobileSheet: on a narrow screen (below 48em) the menu rises from the bottom edge at the full width of the screen, near the thumb, with a scrim behind; the handle follows a downward drag, and pulling it down closes it. On a wide screen, the menu anchored to the trigger, as always — narrow the window to see the sheet.
+
+```tsx
+<DropdownMenu
+  label="Account"
+  mobileSheet
+  trigger={<Button variant="outline" leadingIcon="user">My account</Button>}
+  items={[{label: "Profile", leadingIcon: "user"}, {label: "Settings", leadingIcon: "gear"}, "separator",
+    {label: "Sign out", leadingIcon: "sign-out", destructive: true}]}
+/>
+```
+
 ### Destructive item and a single choice
 
 destructive paints an item that deletes something in the red of an error message — the label, the icon and, when highlighted, a soft red background, the same as on native. Picking an option of a radiogroup closes the menu; a checkbox item keeps it open.
@@ -90,3 +104,4 @@ description puts a line under the label, in the small muted text; trailingIcon s
 | `side` | `top \| right \| bottom \| left` | bottom | Preferred side; it flips when there is no room. |
 | `align` | `start \| center \| end` | center | How the menu lines up with the trigger along that side. end puts the menu's edge on the trigger's edge, as on a split button. |
 | `label` | `string` | — | Accessible name of the menu itself. Worth setting when a page has more than one — otherwise a screen reader lists several menus with nothing to tell them apart. |
+| `mobileSheet` | `boolean` | false | On a phone, the bottom sheet: on a narrow screen (below 48em, the md breakpoint), the menu rises from the bottom edge at the full width of the screen, with the sheet corner on top and a scrim behind; the handle follows a downward drag, and pulling past a third of its height, or a quick flick, closes it. The menu itself is the same (arrows, Esc, the gliding highlight). On a wide screen, the menu anchored to the trigger, as always. With reduced motion, it does not drag. On native the same, with label as the sheet title. |

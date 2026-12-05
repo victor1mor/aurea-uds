@@ -92,41 +92,4 @@ export interface NumberFieldProps {
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
-/**
- * O número que se digita OU se empurra de um em um.
- *
- * ```tsx
- * <Field label="Valor">
- *   <NumberField value={valor} onValueChange={setValor}
- *                format={{style: "currency", currency: "BRL"}} locale="pt-BR" />
- * </Field>
- *
- * <Field label="Litros">
- *   <NumberField value={litros} onValueChange={setLitros}
- *                format={{maximumFractionDigits: 1}} locale="pt-BR" min={0} />
- * </Field>
- *
- * <Field label="Quantidade">
- *   <NumberField value={qtd} onValueChange={setQtd} min={0} step={1} />
- * </Field>
- * ```
- *
- * ⚠ **O que sai por `onValueChange` é o número CRU, sempre.** `1234.5`, nunca `"R$ 1.234,50"`.
- * É a mesma trava da ADR-0024 — lá o motor renderiza um input escondido com o valor cru; aqui não
- * há formulário nativo para esconder nada, então o contrato É a assinatura da função.
- *
- * ⚠ **Formata no blur, e só no blur.** Enquanto o campo tem foco, ele mostra exatamente o que foi
- * digitado — essa é a decisão inteira da ADR-0024, e o teste que a cobra está no lote.
- *
- * ⚠ **`onValueChange` dispara a CADA TECLA**, com o número lido pelas regras do `locale` — "12,"
- * em pt-BR entrega `12`, "1.234,5" entrega `1234.5`, apagar tudo entrega `null`. Texto que ainda
- * não é número (só "," ou só "-") não dispara nada. **`min`/`max` NÃO prendem durante a
- * digitação**, só no blur — e se prender mudar o número, ele é emitido de novo.
- *
- * ⚠ **Com FOCO, quem manda é quem digita.** Se o pai trocar o `value` por outro número enquanto o
- * campo está sendo editado, o texto na tela **não muda** — inclusive quando o pai só devolve o
- * mesmo número que acabou de receber, que é o caso comum de um `useState` controlado. Sem foco, o
- * campo obedece ao `value` e mostra o número novo formatado, que é o que faz um campo calculado a
- * partir de outros dois funcionar.
- */
 export declare function NumberField({ value, defaultValue, onValueChange, min, max, step, format, locale, disabled, readOnly, size, fullWidth, label, placeholder, keyboardType, icons, style, testID, }: NumberFieldProps): React.JSX.Element;

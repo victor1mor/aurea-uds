@@ -898,6 +898,32 @@ NAO_HOOK_PUBLICO |= {"useLinhasQueDeslizam"}
 # fora do barril e do `exports`; o movimento é da peça, sem prop.
 NAO_HOOK_PUBLICO |= {"useListaQueRecebe", "useEstadoQueTroca", "useDecisaoQueSobe", "useDetalhesQueAbrem",
                      "useValorQueChega", "useDestaqueAcompanhaALargura", "useVistoQueSeDesenha"}
+# O lote 151 (os gráficos e as tabelas com vida, 04/12/2026): no `vida-graficos-client.tsx`, as partes que entram no lugar
+# do desenho do motor de gráficos (a linha da média que anda, a fita e o nó do fluxo, as partículas), a contagem do `KPI`
+# e os ganchos da árvore, da grade, da tabela, da linha do tempo e da janela que nasce do cartão. Mesma regra: base interna,
+# fora do barril e do `exports`; o que se publica é a prop da peça (`particles`, `countUp`, `highlightColumn`, `origin`).
+NAO_COMPONENTE |= {"LinhaQueAnda", "FitaQueCresce", "NoQueCresce", "ParticulasDoFluxo", "ContagemQueComeca"}
+NAO_HOOK_PUBLICO |= {"useEscolhidoQueViaja", "useSelecaoQueSalta", "useColunaEmDestaque", "useVistosQueEntram",
+                     "useTrilhaQueSeDesenha", "useJanelaQueNasce", "useNumerosQueRolam"}
+# O lote 149 (os botões e a navegação): o tom que muda e o ícone que toca (do `Button` e do `Icon`), a tela estreita e a
+# folha que arrasta (do `DropdownMenu mobileSheet`), no `vida-client.tsx`. Mesma regra: base interna; o que se publica é a
+# prop da peça (`loadingText`, `mobileSheet`).
+NAO_HOOK_PUBLICO |= {"useTomQueMuda", "useMomentoDoIcone", "useTelaEstreita", "useFolhaQueArrasta"}
+# O lote 150 (os avisos e as janelas com vida): o conteúdo que se revela quando o esqueleto sai (do `Skeleton`, de servidor),
+# e os ganchos do balão da dica que muda de tamanho, do cartão de prévia seguido, da linha do aviso que sai, da região do
+# `DataState` que revela e do relógio do anel da barra de anúncios — no `vida-client.tsx`. Mesma regra: base interna, fora
+# do barril e do `exports`; o que se publica é a prop da peça (as da `Banner`, declaradas na ficha dela).
+NAO_COMPONENTE |= {"EsqueletoQueRevela"}
+NAO_HOOK_PUBLICO |= {"useTamanhoComMola", "useCartaoSeguido", "useListaComSaida", "useRegiaoQueRevela", "useRelogioDoAnel"}
+# O lote 152 (os agentes, a conversa e os blocos com vida): os pontos que se apagam, os conectores do rastro, o destaque da
+# saúde, o rótulo do `KPI` que entra e o texto que chega em pedaços, no `vida-agentes-client.tsx`. Mesma regra: base interna,
+# fora do barril e do `exports`; quem liga o movimento é a prop da peça, documentada na ficha dela.
+NAO_COMPONENTE |= {"RotuloQueEntra", "TextoQueChega"}
+NAO_HOOK_PUBLICO |= {"usePontosQueSeApagam", "useConectoresDoRastro", "useDestaqueDaSaude"}
+# O lote 148 (os campos de escolha, o resto dos efeitos do kit): o destaque do rádio que desliza, o salto da alça com a
+# mola, a alça que força na ponta e o impulso ao soltar (do `RadioGroup` e do `Slider`). Mesma regra: base interna do
+# `vida-client.tsx`, fora do barril e do `exports`; o movimento é da peça, sem prop.
+NAO_HOOK_PUBLICO |= {"useDestaqueDoRadio", "useSaltoComMola", "useForcaNoLimite", "useImpulso"}
 faltando = exported - fichas - NAO_COMPONENTE
 if faltando:
     errors.append(f"registry: {len(faltando)} componente(s) sem ficha: {', '.join(sorted(faltando))}")
@@ -2680,6 +2706,22 @@ NAO_E_ESTADO = {
     # MOVIMENTO em curso, postos e tirados pelo efeito, como o `glide` do lote 137 — não condição da peça.
     "arrived": "é a MARCA da tarefa que acabou de chegar na TaskQueue, enquanto o fundo acende (o lote 138c), não estado",
     "value-arriving": "é a MARCA do campo do Combobox enquanto o valor escolhido entra (o lote 140), não estado",
+    # O lote 152: `data-gliding` marca a `HealthMatrix` enquanto o destaque desliza até o escolhido (a célula não pinta o próprio
+    # fundo durante a viagem), e `data-jump` a barra do `MediaPlayer` durante o pulo (a parte tocada anda com a mola). Os dois
+    # são MOVIMENTO em curso, postos e tirados pelo efeito.
+    "gliding": "é a MARCA da HealthMatrix enquanto o destaque desliza (o lote 152), não estado",
+    "jump": "é a MARCA da barra do MediaPlayer durante o pulo, enquanto a parte tocada anda (o lote 152), não estado",
+    # A leva 147 a 152: as marcas de MOVIMENTO em curso (postas e tiradas pelo efeito) e os MODOS que uma prop liga.
+    "grow": "é o MODO da janelinha que cresce do gatilho (o DatePicker range e o ColorPicker, o lote 148), não estado",
+    "scroll-effect": "é o MODO da barra de cima que reage à rolagem (`AppShell topbarScrollEffect`, o lote 149), não estado",
+    "quick": "é a MARCA do HoverCard que abre logo depois de outro e só esmaece (o lote 150), não estado",
+    "leaving": "é a MARCA da linha da NotificationCenter enquanto ela sai fechando a altura (o lote 150), não estado",
+    "autoplay": "é o MODO do Carousel que gira sozinho (`autoplay`, o lote 151), não estado",
+    "offscreen": "é a MARCA do Carousel que gira sozinho enquanto está fora da tela (a pílula sai), não estado",
+    "particles": "é o MODO do gráfico de fluxo com as partículas (`Chart particles`, o lote 151), não estado",
+    "origin": "é a MARCA da Dialog que nasce do elemento de origem (`origin`, o lote 151), posta pelo efeito, não estado",
+    "destaque-chegando": "é a MARCA de quem recebe o destaque que viaja, só durante a viagem (o lote 151), não estado",
+    "tipo": "é o TIPO do destaque que viaja (árvore, grade, coluna), na peça de movimento do lote 151, não estado",
 }
 _css_sem_comentario = re.sub(r"/\*.*?\*/", "", core_src, flags=re.S)
 _pintados = {m for m in re.findall(r"\[data-([a-z-]+)", _css_sem_comentario)}
@@ -3596,6 +3638,8 @@ _SEM_LINHA44 = {
     ".radio-group-cards>.radioinput:focus-visible+.control-mark": "o anel é do cartão (`.radio-group-cards > .radio:has(input:focus-visible)`)",
     ".checkbox.checkbox-pillinput:focus-visible+.control-mark": "o anel é da cápsula (`.checkbox-pill:has(input:focus-visible)`)",
     ".checkbox.checkbox-pillinput:focus-visible:checked+.control-mark": "o anel é da cápsula (`.checkbox-pill:has(input:focus-visible)`)",
+    # O lote 152 (a `HealthMatrix` que escolhe): o botão cobre a célula; o anel é da célula inteira, com o canto dela.
+    ".health-select:focus-visible": "o anel é da célula (`.health-cell:has(> .health-select:focus-visible)`)",
 }
 _LINHA44 = re.compile(r"^var\(--focus-width\)\s+solid\s+(var\(--focus-strong\)|CanvasText)$")
 _OFFSET44 = {"var(--focus-offset)", "0", "calc(-1 * var(--focus-width))"}
@@ -4079,7 +4123,7 @@ PROVA_DO_ESTADO49 = {
     ("ColorField", "readonly"): (r"readOnly=\{readOnly\}", _RO49 + "; as setas também param"),
     ("Input", "readonly"): (r"\.\.\.props\},ref\)\{\s*return <input ref=\{ref\}", _RO49),
     ("Textarea", "readonly"): (r"<textarea ref=\{ref\}[^>]*\{\.\.\.props\}", _RO49),
-    ("PasswordField", "readonly"): (r"<Input id=\{campoId\}[^>]*\{\.\.\.props\}", _RO49),
+    ("PasswordField", "readonly"): (r"<Input id=\{campoId\}[^>]*\{\.\.\.(?:props|resto)\}", _RO49),
     ("NumberField", "readonly"): (r"readOnly=\{readOnly\} required=\{required\}", _RO49),
     ("NumberField", "at-min"): (r"min=\{min\} max=\{max\}", "na borda o motor desliga o botão (`disabled`), e `.number-field-button:disabled` o recua"),
     ("NumberField", "at-max"): (r"min=\{min\} max=\{max\}", "na borda o motor desliga o botão (`disabled`), e `.number-field-button:disabled` o recua"),

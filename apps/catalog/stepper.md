@@ -19,6 +19,19 @@ import {Stepper} from "@aurea-uds/react";
 
 ## Examples
 
+### The content of each step
+
+children is the content of the current step, under the steps — a form in several steps. Going forward, the new content comes in from the end of the line; going back, from the start; and the frame springs to the new height. A step note (optional) that changes rises in.
+
+```tsx
+const [step, setStep] = useState(0);
+
+<Stepper label="Sign-up" items={steps.map((label, n) => ({label,
+  state: n < step ? "done" : n === step ? "active" : "default"}))}>
+  {step === 0 ? <p>Your account</p> : step === 1 ? <p>Your address</p> : <p>Review and send</p>}
+</Stepper>
+```
+
 ### Disabled step
 
 disabled on a step dims it and shows the not-allowed cursor; a click does nothing. A step with onPress or href becomes a <button aria-disabled> — a disabled link does not exist in HTML — and stays in the Tab order, like the disabled tab and the unavailable row of NavList.
@@ -93,3 +106,4 @@ doneIcon and errorIcon change the drawing of a finished step and of a step with 
 | `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. |
 | `doneIcon` | `AureaIcon \| false` | "check" | The drawing of a finished step: a sprite name or the app's own drawing. false shows the number. The path variant always shows the number. The same prop as the native package. |
 | `errorIcon` | `AureaIcon \| false` | "x-circle" | The drawing of a step with an error: a sprite name or the app's own drawing. false shows the number. The same prop as the native package. |
+| `children` | `ReactNode` | — | The content of the current step (a multi-step form), under the steps. When the current step changes, the new content comes in --space-2 from the side you are moving to (forward, from the end of the line; back, from the start) and the frame springs from the old height to the new one. A step note (optional) that changes rises in. Only with the default variant. Web and native. |

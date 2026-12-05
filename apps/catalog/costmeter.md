@@ -12,6 +12,16 @@ import {CostMeter} from "@aurea-uds/react";
 <CostMeter spent={84.2} limit={100} softLimit={80} period="This month" />
 ```
 
+## Examples
+
+### The spend line
+
+history is the cumulative spend over the period. It becomes the line under the number; with limit, its height is the share of it. When a point arrives, only the new stretch draws.
+
+```tsx
+<CostMeter label="Spend this month" spent={30} limit={100} history={[4, 11, 19, 30]} period="This month" />
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -23,5 +33,6 @@ import {CostMeter} from "@aurea-uds/react";
 | `period` | `ReactNode` | "Spent" | What the amount refers to, shown beside it: "This month", "Last 24h". |
 | `currency` | `string` | "USD" | ISO currency code. |
 | `locale` | `string` | "en-US" | Passed to Intl.NumberFormat. Fixed by default for the same reason as in ModelUsage: deterministic output across machines. |
+| `history` | `number[]` | — | The CUMULATIVE spend over the period, from the start until now. It becomes the spend line under the number (with limit, the height is the share of it). The line draws in when it appears, and only the new stretch draws when a point arrives. |
 | `label` | `string` | "Cost" | Accessible name of the region and of the meter. |
 | `className` | `string` | — | On the card. |

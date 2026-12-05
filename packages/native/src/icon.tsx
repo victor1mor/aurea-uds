@@ -246,6 +246,33 @@ function useTrocaDoGlifo(nome: string | null) {
 }
 
 /**
+ * O SINO TOCA E O CORAÇÃO ESTOURA (o lote 149, o par do `Icon` da web): quando o sino (`bell…`) ou o coração (`heart…`) passa
+ * à forma cheia (`weight="fill"`, o "ligado" da Aurea), o momento toca uma vez — o sino balança pendurado no alto, com a mola
+ * suave; o coração cresce de 0,6 com a mola elástica, que passa do tamanho e volta. A cada vez que liga, de novo. Na primeira
+ * vez, ao desligar e com menos movimento, nada se move. Devolve o estilo do momento (só enquanto ele toca) ou `null`.
+ */
+function useMomentoDoGlifo(nome: string | null, peso: IconWeight | undefined) {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const antes = React.useRef(peso);
+  const v = React.useRef(new Animated.Value(1)).current;
+  const [tipo, setTipo] = React.useState<"sino" | "coracao" | null>(null);
+  React.useLayoutEffect(() => {
+    const era = antes.current; antes.current = peso;
+    const qual = nome && /^bell\b/.test(nome) ? "sino" : nome && /^heart\b/.test(nome) ? "coracao" : null;
+    if (peso !== "fill" || era === "fill" || !qual || reduzir !== false) return;
+    setTipo(qual); v.setValue(0);
+    const a = Animated.spring(v, {toValue: 1, ...(qual === "sino" ? t.spring.springSmooth : t.spring.springElastic), useNativeDriver: driverNativo()});
+    a.start(() => setTipo(null));
+    return () => { a.stop(); v.setValue(1); };
+  }, [peso]);
+  return React.useMemo(() => tipo === "sino"
+    ? {transformOrigin: "top" as const, transform: [{rotate: v.interpolate({inputRange: [0, 0.2, 0.4, 0.6, 0.8, 1],
+        outputRange: ["0deg", "-14deg", "10deg", "-6deg", "3deg", "0deg"]})}]}
+    : tipo === "coracao" ? {transform: [{scale: v.interpolate({inputRange: [0, 1], outputRange: [0.6, 1]})}]} : null, [tipo, v]);
+}
+
+/**
  * Desenha um glifo do registro.
  *
  * ⚠ **A cor não herda**, e isso não é omissão: `currentColor` não existe no React Native e não há
@@ -265,6 +292,7 @@ export function Icon({name, size = "md", color, icons, label, weight}: IconProps
   const glifoDe = (n: string) => (weight === "fill" || weight === "bold" ? registro?.[`${n}-${weight}`] : undefined) ?? registro?.[n];
   const Glifo = typeof name === "function" ? name : glifoDe(name);
   const {fase, estilos} = useTrocaDoGlifo(typeof name === "string" ? name : null);
+  const momento = useMomentoDoGlifo(typeof name === "string" ? name : null, weight);
 
   if (!Glifo) {
     if (__DEV__) {
@@ -283,7 +311,7 @@ export function Icon({name, size = "md", color, icons, label, weight}: IconProps
   const pinta = color ?? t.color.foreground;
   const Velho = fase?.velho ? glifoDe(fase.velho) : undefined;
   // Parado, o desenho de sempre; durante a troca, o novo por cima do lugar e o velho saindo, no mesmo quadrado.
-  const glifo = fase
+  const desenho = fase
     ? (
       <View style={{width: lado, height: lado}}>
         {Velho ? <Animated.View key={`o${fase.n}`} style={estilos.sai}><Velho size={lado} color={pinta} /></Animated.View> : null}
@@ -291,6 +319,7 @@ export function Icon({name, size = "md", color, icons, label, weight}: IconProps
       </View>
     )
     : <Glifo size={lado} color={pinta} />;
+  const glifo = momento ? <Animated.View style={momento}>{desenho}</Animated.View> : desenho;
 
   // Sem rótulo o ícone é decorativo e sai da árvore de acessibilidade — se ele repete um texto
   // que já está ao lado, anunciá-lo duas vezes é pior do que não anunciar.

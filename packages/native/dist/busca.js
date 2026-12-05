@@ -67,7 +67,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 // aceita digitação, então `button` é o que ele É nos dois sistemas. Quem digita é o campo da
 // folha, e ele leva `search` — que mapeia nos dois.
 import * as React from "react";
-import { Animated, Easing, FlatList, Modal, PanResponder, Platform, Pressable, TextInput, View, } from "react-native";
+import { Animated, Easing, FlatList, Modal, PanResponder, Platform, Pressable, TextInput, View, useWindowDimensions, } from "react-native";
 import { IconButton } from "./actions.js";
 import { canto, cantosDeCima, criarFolha, estadoAcessivel, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, contornoDeErro } from "./estilos.js";
 import { useNaSuperficie } from "./superficie.js";
@@ -224,6 +224,7 @@ export function Combobox({ items, value, onValueChange, onSearchChange, searchDe
     // A folha sai do fluxo: pinta com os tokens do APP (ADR-0063 — ver `useTokensDoApp`).
     const tf = useTokensDoApp();
     const sf = folha(tf);
+    const altoDaTela = useWindowDimensions().height;
     const peleDaMarca = usePeleSobreAMarca();
     const strings = useAureaStrings();
     const campo = useCampo();
@@ -285,6 +286,26 @@ export function Combobox({ items, value, onValueChange, onSearchChange, searchDe
     const altura = React.useRef(0);
     React.useEffect(() => { if (!aberto)
         arrasto.setValue(0); }, [aberto, arrasto]);
+    // A FOLHA ACOMPANHA O FILTRO (o lote 148, como a lista da web): a folha está presa embaixo, e quando o filtro muda a altura
+    // dela, a borda de cima pularia. Ela passa a DESLIZAR: começa onde estava (um deslocamento do tamanho da diferença) e vai
+    // ao lugar novo com a mola suave, pelo motor do aparelho. Embaixo dela, um avental da mesma cor cobre o vão quando ela
+    // encolhe. A primeira medida de cada abertura não anda; com menos movimento, nada anda.
+    const ajuste = React.useRef(new Animated.Value(0)).current;
+    const alturaVista = React.useRef(null);
+    React.useEffect(() => { if (!aberto) {
+        alturaVista.current = null;
+        ajuste.setValue(0);
+    } }, [aberto, ajuste]);
+    const aoMedirFolha = (h) => {
+        altura.current = h;
+        const antes = alturaVista.current;
+        alturaVista.current = h;
+        if (antes == null || reduzir !== false || Math.abs(h - antes) < 0.5)
+            return;
+        ajuste.stopAnimation();
+        ajuste.setValue(h - antes);
+        Animated.spring(ajuste, { toValue: 0, ...t.spring.springSmooth, useNativeDriver: driverNativo() }).start();
+    };
     const gestos = React.useMemo(() => PanResponder.create({
         onMoveShouldSetPanResponder: (_e, g) => draggable && g.dy > 6,
         onPanResponderMove: (_e, g) => { if (g.dy > 0)
@@ -327,7 +348,7 @@ export function Combobox({ items, value, onValueChange, onSearchChange, searchDe
                     inativo && s.desabilitado,
                     style,
                 ], children: [_jsx(Pressable, { testID: testID, onPress: inativo ? undefined : () => setAberto(true), disabled: inativo, accessibilityRole: "button", accessibilityLabel: campo?.label, accessibilityHint: campo?.hint, accessibilityValue: { text: value?.label }, ...estadoAcessivel({ disabled: !!inativo, expanded: aberto }), style: s.gatilho, children: _jsx(Animated.View, { style: [{ flex: 1, minWidth: 0 }, sobe], children: _jsx(Text, { size: tam === "sm" ? "xs" : tam === "lg" ? "base" : "md", tone: value ? "default" : "subtle", numberOfLines: 1, children: value?.label ?? placeholder ?? "" }) }) }), _jsxs(View, { style: s.acoes, children: [comX && (_jsx(Animated.View, { style: { opacity: x.interpolate({ inputRange: [0, 0.5], outputRange: [0, 1], extrapolate: "clamp" }),
-                                    transform: [{ scale: x.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] }, children: _jsx(IconButton, { name: "x", label: strings.comboboxClear, appearance: "ghost", size: "sm", onPress: () => onValueChange?.(null), testID: testID ? `${testID}-limpar` : undefined }) })), chevron && (_jsx(Pressable, { accessible: Platform.OS === "web", role: Platform.OS === "web" ? "button" : undefined, accessibilityLabel: Platform.OS === "web" ? strings.comboboxOpen : undefined, disabled: inativo, style: s.setaToque, onPress: inativo ? undefined : () => setAberto(true), testID: testID ? `${testID}-seta` : undefined, children: _jsx(Icon, { name: chevron, size: "sm", color: t.color.subtleForeground }) }))] })] }), _jsx(ForaDaMarca, { children: _jsx(Modal, { visible: aberto, transparent: true, animationType: reduzir !== false ? "none" : "slide", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: fechar, children: _jsxs(KeyboardAvoiding, { style: sf.fundoDaLista, children: [_jsx(Pressable, { style: sf.fundoDeToque, onPress: fechar, accessible: false, testID: testID ? `${testID}-fundo` : undefined }), _jsxs(Animated.View, { style: [sf.lista, { transform: [{ translateY: arrasto }] }], onLayout: (e) => { altura.current = e.nativeEvent.layout.height; }, children: [_jsx(View, { style: sf.puxadorArea, ...(draggable ? gestos.panHandlers : null), accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", children: _jsx(View, { style: sf.puxador }) }), _jsxs(View, { style: [sf.grupo, { height: alturaDoTamanho(t, tam) }], ...(draggable ? gestos.panHandlers : null), children: [searchIcon && _jsx(Icon, { name: searchIcon, size: "sm", color: tf.color.subtleForeground }), _jsx(TextInput, { testID: testID ? `${testID}-busca` : undefined, value: texto, onChangeText: digitar, placeholder: searchPlaceholder ?? strings.comboboxSearch, placeholderTextColor: tf.color.subtleForeground, 
+                                    transform: [{ scale: x.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] }, children: _jsx(IconButton, { name: "x", label: strings.comboboxClear, appearance: "ghost", size: "sm", onPress: () => onValueChange?.(null), testID: testID ? `${testID}-limpar` : undefined }) })), chevron && (_jsx(Pressable, { accessible: Platform.OS === "web", role: Platform.OS === "web" ? "button" : undefined, accessibilityLabel: Platform.OS === "web" ? strings.comboboxOpen : undefined, disabled: inativo, style: s.setaToque, onPress: inativo ? undefined : () => setAberto(true), testID: testID ? `${testID}-seta` : undefined, children: _jsx(Icon, { name: chevron, size: "sm", color: t.color.subtleForeground }) }))] })] }), _jsx(ForaDaMarca, { children: _jsx(Modal, { visible: aberto, transparent: true, animationType: reduzir !== false ? "none" : "slide", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: fechar, children: _jsxs(KeyboardAvoiding, { style: sf.fundoDaLista, children: [_jsx(Pressable, { style: sf.fundoDeToque, onPress: fechar, accessible: false, testID: testID ? `${testID}-fundo` : undefined }), _jsxs(Animated.View, { style: [sf.lista, { transform: [{ translateY: Animated.add(arrasto, ajuste) }] }], onLayout: (e) => aoMedirFolha(e.nativeEvent.layout.height), children: [_jsx(View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: { position: "absolute", left: 0, right: 0, top: "100%", height: altoDaTela, backgroundColor: tf.color.popover } }), _jsx(View, { style: sf.puxadorArea, ...(draggable ? gestos.panHandlers : null), accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", children: _jsx(View, { style: sf.puxador }) }), _jsxs(View, { style: [sf.grupo, { height: alturaDoTamanho(t, tam) }], ...(draggable ? gestos.panHandlers : null), children: [searchIcon && _jsx(Icon, { name: searchIcon, size: "sm", color: tf.color.subtleForeground }), _jsx(TextInput, { testID: testID ? `${testID}-busca` : undefined, value: texto, onChangeText: digitar, placeholder: searchPlaceholder ?? strings.comboboxSearch, placeholderTextColor: tf.color.subtleForeground, 
                                                 // ⚠ `autoFocus` é o que faz a folha valer a pena: abrir um campo de busca e
                                                 // exigir um segundo toque para o teclado subir é um toque a mais em cada
                                                 // cadastro. O foco entra com a folha; o teclado vem junto.
@@ -405,6 +426,10 @@ export function SearchField({ value, onChangeText, onSearchChange, searchDelay =
     // o botão de limpar precisa para saber se tem o que limpar.
     const [interno, setInterno] = React.useState("");
     const texto = value ?? interno;
+    // O lote 147: o x de limpar entra crescendo de 0,5 com a mola firme, como o x do `Combobox` (a marca que entra, do lote
+    // 139); sai de uma vez. O que já estava na tela ao abrir não entra. Com menos movimento, nada se move.
+    const comX = clearable && texto.length > 0 && !inativo;
+    const x = useMarcaQueEntra(comX);
     const relogio = React.useRef(null);
     const cancelar = React.useCallback(() => {
         if (relogio.current != null) {
@@ -454,5 +479,6 @@ export function SearchField({ value, onChangeText, onSearchChange, searchDelay =
                         color: t.color.foreground },
                     // No navegador o foco é a borda da caixa: o anel da web sairia por dentro dela (0.55.0).
                     semAnelDaWeb(),
-                ] }), clearable && texto.length > 0 && !inativo && (_jsx(IconButton, { name: "x", label: strings.searchClear, appearance: "ghost", size: "sm", onPress: () => digitar(""), testID: testID ? `${testID}-limpar` : undefined }))] }));
+                ] }), comX && (_jsx(Animated.View, { style: { opacity: x.interpolate({ inputRange: [0, 0.5], outputRange: [0, 1], extrapolate: "clamp" }),
+                    transform: [{ scale: x.interpolate({ inputRange: [0, 1], outputRange: [0.5, 1] }) }] }, children: _jsx(IconButton, { name: "x", label: strings.searchClear, appearance: "ghost", size: "sm", onPress: () => digitar(""), testID: testID ? `${testID}-limpar` : undefined }) }))] }));
 }

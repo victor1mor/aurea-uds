@@ -19,7 +19,7 @@
 // renderToStaticMarkup não renderiza portal (medido em 30/07/2026: Dialog aberto = 0 bytes). Desde
 // 21/10/2026 a parte viva acende toda caixa: o HTML pronto mostra o DISPARADOR, e o vivo abre a
 // janela (ver "OS EXEMPLOS QUE ABREM", abaixo). A nota ficou só onde diz algo além disso.
-import {createElement as h, Fragment, useEffect, useState} from "react";
+import {createElement as h, Fragment, useEffect, useRef, useState} from "react";
 import * as A from "../../../packages/react/dist/index.js";
 // As cores do código, para o exemplo do `CodeBlock` (lote V, 20/10/2026).
 import {highlightCode} from "../../../packages/react/dist/code-highlight.js";
@@ -85,6 +85,36 @@ function AbreDialog() {
         h(A.Button, {variant: "danger", onClick: () => setOpen(false)}, "Delete"))},
       "This removes every component and token in it. It cannot be undone."));
 }
+// O lote 151: a olhada rápida — a janela nasce do cartão (`origin`) e volta para ele.
+function OlhadaRapida() {
+  const [open, setOpen] = useState(false);
+  const card = useRef(null);
+  return h(Fragment, null,
+    h("div", {style: {width: "min(18rem, 100%)"}},
+      h(A.Card, {ref: card, variant: "interactive", render: h("button", {type: "button"}), onPress: () => setOpen(true)},
+        h(A.Card.Header, null, h(A.Card.Title, null, "Arc chair"), h(A.Card.Description, null, "Oak and linen · $129")))),
+    h(A.Dialog, {open, onClose: () => setOpen(false), title: "Arc chair", origin: card,
+      footer: h(A.Button, {onClick: () => setOpen(false)}, "Close")},
+      "Solid oak frame and a washable linen seat. Ships in five working days."));
+}
+// O lote 151: a coluna em destaque da tabela de planos anda quando o plano muda.
+const PLANOS = ["Basic", "Team", "Business"];
+function ColunaDoPlano() {
+  const [plano, setPlano] = useState(2);
+  const [anual, setAnual] = useState(false);
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", width: "100%"}},
+    h(A.SegmentedControl, {label: "Plan", value: String(plano), onChange: (v) => setPlano(Number(v)),
+      items: PLANOS.map((p, i) => ({value: String(i + 1), label: p}))}),
+    h(A.Switch, {label: "Yearly prices", checked: anual, onChange: (e) => setAnual(e.target.checked)}),
+    h(A.Table, {caption: "Plans", fit: true, highlightColumn: plano},
+      h("thead", null, h("tr", null, h("th", null, "Feature"),
+        ...PLANOS.map((p, i) => h("th", {key: p}, p, plano === i + 1 ? h(Fragment, null, " ", h(A.Badge, null, "Chosen")) : null)))),
+      h("tbody", null, h("tr", {key: "price"}, h("th", {scope: "row"}, anual ? "Price a year" : "Price a month"),
+        ...[19, 49, 129].map((p, i) => h("td", {key: i, "data-roll": ""}, `$${anual ? p * 10 : p}`))),
+        ...[["Unlimited projects", [false, true, true]], ["Chat support", [true, true, true]], ["Single sign-on", [false, false, true]]]
+        .map(([nome, tem]) => h("tr", {key: nome}, h("th", {scope: "row"}, nome),
+          ...tem.map((t, i) => h("td", {key: i}, t ? h(A.Icon, {name: "check", label: "Yes"}) : h("span", {className: "muted"}, "—"))))))));
+}
 function AbreConfirmDialog() {
   const [open, setOpen] = useState(false);
   return h(Fragment, null,
@@ -106,6 +136,20 @@ function CadaJanela({Comp, prop, valores, props}) {
 }
 // O AppShell é página inteira (dono do <main> e do h1): cada exemplo dele mora numa moldura própria, como o principal.
 // Um exemplo junta vários valores de uma vez, e o código diz os mesmos que a moldura usa.
+// O Stepper com o conteúdo da etapa (o lote 149): o quadro entra de lado e muda de altura com a mola.
+function EtapasComQuadro() {
+  const [i, setI] = useState(0);
+  const passos = ["Account", "Address", "Review"];
+  const conteudo = [h("p", {key: 0}, "Name and e-mail."),
+    h("div", {key: 1}, h("p", null, "Street and number."), h("p", null, "City and state."), h("p", null, "Postcode.")),
+    h("p", {key: 2}, "All set. Check and confirm.")];
+  return h("div", {style: {display: "grid", gap: "var(--space-4)", width: "min(32rem, 100%)", justifyItems: "center", textAlign: "center"}},
+    h(A.Stepper, {label: "Sign-up", items: passos.map((label, n) => ({label, optional: n === i ? "Now" : undefined,
+      state: n < i ? "done" : n === i ? "active" : "default"}))}, conteudo[i]),
+    h("div", {style: {display: "flex", gap: "var(--space-2)"}},
+      h(A.Button, {variant: "outline", size: "sm", disabled: i === 0, onPress: () => setI((x) => x - 1)}, "Back"),
+      h(A.Button, {size: "sm", disabled: i === 2, onPress: () => setI((x) => x + 1)}, "Next")));
+}
 const cascaDeApp = (titulo, descricao, props) => ({
   title: titulo, description: descricao, embed: true, layoutProprio: true, tituloProprio: true,
   code: `<AppShell\n${Object.entries(props).map(([k, v]) => `  ${k}="${v}"`).join("\n")}\n  brand={<strong>Acme</strong>}\n`
@@ -358,6 +402,12 @@ export default {
       cascaDeApp("A floating aside, and the scrollbar always on", "asideVariant=\"floating\" puts the right column in a card "
         + "of its own; sidebarScrollbar=\"visible\" keeps the sidebar's scrollbar showing, instead of only under the pointer.",
         {asideVariant: "floating", sidebarScrollbar: "visible"}),
+      cascaDeApp("The top bar that turns solid when scrolled", "topbarScrollEffect=\"solid\": once the page scrolls a "
+        + "little, the top bar takes the solid card colour, on a spring; with topbarBlurred, it stops blurring. Back at the top, it undoes. Scroll inside the frame.",
+        {topbarVariant: "flush", topbarScrollEffect: "solid"}),
+      cascaDeApp("The top bar that folds when scrolled", "topbarScrollEffect=\"compact\": once the page scrolls a little, "
+        + "the top bar folds to the smaller height, on a spring; back at the top, it unfolds. Scroll inside the frame.",
+        {topbarVariant: "flush", topbarScrollEffect: "compact"}),
       cascaDeApp("A flush aside", "asideVariant=\"flush\" glues the right column to the edge of the window, like the flush sidebar.",
         {asideVariant: "flush", sidebarVariant: "flush"}),
       cascaDeApp("The pill on top", "topbarVariant=\"pill\" puts the top bar in a capsule that floats over the page, as wide as "
@@ -881,6 +931,24 @@ export default {
         ...["Front", "Back", "In use", "Packaging"].map((t, i) =>
           h(A.Card, {key: i}, h("div", {style: stack},
             h("strong", null, t), h("span", {className: "muted"}, `Photo ${i + 1}`)))))),
+    examples: [
+      {
+        title: "Rotation",
+        description: "autoplay moves to the next slide on its own — true is 6 s a slide, a number is the milliseconds. The "
+          + "current dot drains with the time left. It stops under the pointer, with the keyboard on the dots, off screen "
+          + "and with the Pause button. With reduced motion it does not rotate.",
+        code: `<Carousel label="Product photos" autoplay={5000}>
+  <Card>Front</Card>
+  <Card>Back</Card>
+  <Card>In use</Card>
+</Carousel>`,
+        render: () => h("div", {style: wide},
+          h(A.Carousel, {label: "Rotating product photos", autoplay: 5000},
+            ...["Front", "Back", "In use"].map((t, i) =>
+              h(A.Card, {key: i}, h("div", {style: stack},
+                h("strong", null, t), h("span", {className: "muted"}, `Photo ${i + 1}`)))))),
+      },
+    ],
   },
   // Mês fixo (agosto de 2026) e não "hoje": preview de página estática que muda sozinha faz o
   // gate de pixel reprovar todo dia 1º, e o diff não diria nada a ninguém.
@@ -1171,6 +1239,16 @@ export function Actions() {
             ...Array.from({length: 40}, (_, n) => h("p", {key: n, style: {margin: "0 0 var(--space-2)"}}, `Event ${n + 1}: a line of the log.`)))}),
         codigo: v => v ? `<Dialog open={open} onClose={close} title="Activity">{lines}</Dialog>`
           : `<Dialog open={open} onClose={close} title="Activity" scroll={false}>\n  <div role="region" aria-label="Activity" tabIndex={0} style={{overflowY: "auto"}}>{lines}</div>\n</Dialog>`}),
+      {
+        title: "Born from a card (a quick look)",
+        description: "origin is the ref of the element the dialog is born from. On open, the dialog leaves the card's box and "
+          + "grows to its place; on close, it goes back into the card. With reduced motion it opens as usual.",
+        code: `const card = useRef<HTMLDivElement>(null);
+
+<Card ref={card} variant="interactive" render={<button type="button" />} onPress={() => setOpen(true)}>…</Card>
+<Dialog open={open} onClose={() => setOpen(false)} title="Arc chair" origin={card}>…</Dialog>`,
+        render: () => h(OlhadaRapida),
+      },
     ],
   },
   AccessGate: {
@@ -1273,6 +1351,23 @@ export function Actions() {
         codigo: v => `<DropdownMenu label="Align ${v}" align="${v}" trigger={<Button variant="outline">Align ${v}</Button>} items={[{label: "Duplicate"}, {label: "Rename"}]} />`,
         peca: v => h(A.DropdownMenu, {label: `Align ${v}`, align: v, trigger: h(A.Button, {variant: "outline"}, `Align ${v}`),
           items: [{label: "Duplicate"}, {label: "Rename"}]})}),
+      {
+        title: "A bottom sheet on a phone",
+        description: "mobileSheet: on a narrow screen (below 48em) the menu rises from the bottom edge at the full width of the "
+          + "screen, near the thumb, with a scrim behind; the handle follows a downward drag, and pulling it down closes it. "
+          + "On a wide screen, the menu anchored to the trigger, as always — narrow the window to see the sheet.",
+        code: `<DropdownMenu
+  label="Account"
+  mobileSheet
+  trigger={<Button variant="outline" leadingIcon="user">My account</Button>}
+  items={[{label: "Profile", leadingIcon: "user"}, {label: "Settings", leadingIcon: "gear"}, "separator",
+    {label: "Sign out", leadingIcon: "sign-out", destructive: true}]}
+/>`,
+        render: () => h(A.DropdownMenu, {label: "Account", mobileSheet: true,
+          trigger: h(A.Button, {variant: "outline", leadingIcon: "user"}, "My account"),
+          items: [{label: "Profile", leadingIcon: "user"}, {label: "Settings", leadingIcon: "gear"}, "separator",
+            {label: "Sign out", leadingIcon: "sign-out", destructive: true}]}),
+      },
       {
         title: "Destructive item and a single choice",
         description: "destructive paints an item that deletes something in the red of an error message — the label, the icon and, "
@@ -1443,6 +1538,15 @@ export function Actions() {
       eixo({titulo: "Footer widths", descricao: "On the footer, how far the content grows, on the Container's scale. inline is the one-line footer.",
         Comp: A.Section, nome: "Section", prop: "maxWidth", valores: ["sm", "md", "lg", "xl", "2xl", "docs", "full"],
         base: {variant: "footer", layout: "inline", legal: "© 2026 Acme"}, estilo: {display: "grid", width: "100%"}}),
+      {
+        title: "An opening that rises",
+        description: "With reveal, on load the eyebrow, title, description and actions rise in reading order, and the media after them. "
+          + "They rise from behind a line, without fading. With reduced motion, the opening appears still.",
+        code: `<Section variant="hero" reveal titleAs="h2" title="Reports, ready by nine"
+  description="Every team gets its numbers before the first meeting."
+  actions={<Button variant="primary">Get started</Button>} />`,
+        render: () => h(Abertura152),
+      },
       eixo({titulo: "An opening further down", descricao: "On the hero, the title is the page's h1 by default; titleAs=\"h2\" when the band opens a section further down the page.",
         Comp: A.Section, nome: "Section", prop: "titleAs", valores: ["h2"],
         base: {variant: "hero", spacing: "sm", title: "Reports, ready by nine", description: "Every team gets its numbers before the first meeting."},
@@ -1480,6 +1584,20 @@ export function Actions() {
     render: () => h("div", {style: wide}, h(A.KPI, {label: "Revenue", value: "$48.2k",
       trend: "+12% vs last month"})),
     examples: [
+      {
+        title: "Count up (a stats band)",
+        description: "countUp rolls the number up from zero the first time it is on screen; side by side, each starts a "
+          + "moment after the one before. The screen reader always hears the value.",
+        code: `<Grid min="sm">
+  <KPI countUp label="Customers" value="12,480" />
+  <KPI countUp label="Revenue" value="$98.3k" />
+  <KPI countUp label="Satisfaction" value="97%" />
+</Grid>`,
+        render: () => h("div", {style: {display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(10rem, 1fr))", gap: "var(--space-3)", width: "100%"}},
+          h(A.KPI, {countUp: true, label: "Customers", value: "12,480"}),
+          h(A.KPI, {countUp: true, label: "Revenue", value: "$98.3k"}),
+          h(A.KPI, {countUp: true, label: "Satisfaction", value: "97%"})),
+      },
       eixo({titulo: "Tones", descricao: "What the change means, apart from its direction: a cost going up is bad news, so the tone is set by you, not guessed.",
         Comp: A.KPI, nome: "KPI", prop: "tone", valores: ["neutral", "success", "danger"],
         base: {label: "Revenue", value: "$48.2k", trend: "+12% vs last month", direction: "up"},
@@ -1636,6 +1754,19 @@ export function Actions() {
 />`,
     render: () => h("div", {style: wide}, h(A.MessageComposer,
       {placeholder: "Message the team…", onSend: () => {}})),
+    examples: [
+      {
+        title: "Send becomes stop",
+        description: "While generating is true and onStop is given, the send button becomes the stop button. It is the same button, "
+          + "so focus is kept; the arrow morphs into the square. Send something to see it.",
+        code: `<MessageComposer
+  onSend={text => ask(text)}
+  generating={generating}
+  onStop={() => stop()}
+/>`,
+        render: () => h(Gerar152),
+      },
+    ],
   },
   MessageList: {
     code: `<MessageList messages={[
@@ -1662,6 +1793,38 @@ export function Actions() {
             id: String(i + 1), author: i % 2 ? "You" : "Analyst", time: `09:${String(10 + i).padStart(2, "0")}`,
             direction: i % 2 ? "outgoing" : "incoming", avatar: i % 2 ? undefined : {fallback: "AN"},
             body: `Message ${i + 1} of the long thread.`}))})),
+      },
+      {
+        title: "A reply that streams in",
+        description: "While streaming is true and the body is text, each new chunk fades in and the text already on screen stays still. "
+          + "When it turns false, the reply is one text again. thinking shows the working shimmer above it.",
+        code: `<MessageList messages={[
+  {id: "1", author: "You", direction: "outgoing", body: "Summarize the report."},
+  {id: "2", author: "Analyst", direction: "incoming", body: partial, streaming: !done, thinking: !partial},
+]} />`,
+        render: () => h(Conversa152),
+      },
+      {
+        title: "Reactions",
+        description: "Reactions are pills under the bubble. A new one grows in and the count rolls. With onReact, each is a toggle button; "
+          + "aria-pressed says whether you reacted.",
+        code: `<MessageList
+  messages={[{id: "1", author: "Analyst", body: "The sweep is green.",
+    reactions: [{id: "up", emoji: "👍", label: "Thumbs up", count: 3, selected: true}]}]}
+  onReact={(message, reaction) => toggle(message.id, reaction.id)}
+/>`,
+        render: () => h(Reacoes152),
+      },
+      {
+        title: "Parts that fold",
+        description: "A <details> inside a message (the reasoning, a tool's output) opens by height on the smooth spring.",
+        code: `<MessageList messages={[{id: "1", author: "Analyst", body: <>
+  <details><summary>Thought for 4 seconds</summary><p>Checked the three files first.</p></details>
+  <p>All three files agree.</p>
+</>}]} />`,
+        render: () => h("div", {style: wide}, h(A.MessageList, {label: "Folding parts", messages: [{id: "1", author: "Analyst", avatar: {fallback: "AN"},
+          body: h(Fragment, null, h("details", null, h("summary", null, "Thought for 4 seconds"), h("p", null, "Checked the three files first.")),
+            h("p", null, "All three files agree."))}]})),
       },
     ],
   },
@@ -1842,6 +2005,29 @@ export function Actions() {
       {id: "1", title: "Run started", time: "10:02", group: "Today", severity: "info"},
       {id: "2", title: "Index rebuilt", time: "10:03", severity: "success", detail: "1 204 documents"},
       {id: "3", title: "Tool denied", time: "10:04", severity: "danger", detail: "shell, out of scope"}]}),
+    examples: [
+      {
+        title: "New events wait behind a button",
+        description: "pendingCount new events wait behind a button above the list, so nothing slides under the reader. "
+          + "The button opens its own row; pressing it calls onShowPending, and the app puts them on top.",
+        code: `<EventStream
+  events={events}
+  pendingCount={waiting.length}
+  onShowPending={() => showWaiting()}
+/>`,
+        render: () => h(Espera152),
+      },
+      {
+        title: "Unread events",
+        description: "An unread event has a dot in the brand color at the end of its row. When several are marked read at once, "
+          + "a hairline sweeps down the list and each dot lets go as it passes.",
+        code: `<EventStream events={[
+  {id: "1", title: "Run started", time: "10:02", unread: true},
+  {id: "2", title: "Index rebuilt", time: "10:03", unread: true},
+]} />`,
+        render: () => h(Lidos152),
+      },
+    ],
   },
   TraceTimeline: {
     install: 'import {TraceTimeline} from "@aurea-uds/react";',
@@ -1854,6 +2040,19 @@ export function Actions() {
       {id: "2", label: "retrieve", start: 40, end: 380, depth: 1, kind: "tool"},
       {id: "3", label: "generate", start: 400, end: 880, depth: 1, kind: "model"},
       {id: "4", label: "guardrail", start: 880, end: 900, depth: 2, error: true}]}),
+    examples: [
+      {
+        title: "A span still running, and connectors",
+        description: "active marks the span still running: its leading edge is square and shines, and when it ends the corner rounds off. "
+          + "connectors links each nested span to the one it came from; a new one draws in from the top.",
+        code: `<TraceTimeline connectors spans={[
+  {id: "1", label: "invoke", start: 0, end: 900},
+  {id: "2", label: "retrieve", start: 40, end: 380, depth: 1},
+  {id: "3", label: "generate", start: 400, end: 700, depth: 1, active: true},
+]} />`,
+        render: () => h(Rastro152),
+      },
+    ],
   },
   HealthMatrix: {
     install: 'import {HealthMatrix} from "@aurea-uds/react";',
@@ -1873,6 +2072,22 @@ export function Actions() {
       {id: "2", name: "Workers", state: "degraded", detail: "2 of 6 lagging"},
       {id: "3", name: "Search", state: "down"},
       {id: "4", name: "Billing", state: "maintenance"}]})),
+    examples: [
+      {
+        title: "Choose a component",
+        description: "With selectedId the chosen cell is tinted, and the highlight glides to the next one. onSelect makes each cell a toggle button. "
+          + "When the chosen entry has latency, its line shows under the grid and morphs between components.",
+        code: `<HealthMatrix
+  selectedId={selected}
+  onSelect={setSelected}
+  entries={[
+    {id: "api", name: "API", state: "operational", latency: [120, 140, 130, 180]},
+    {id: "db", name: "Database", state: "degraded", latency: [40, 300, 260, 60]},
+  ]}
+/>`,
+        render: () => h(Saude152),
+      },
+    ],
   },
   InterAgentMessage: {
     install: 'import {InterAgentMessage} from "@aurea-uds/react";',
@@ -1952,6 +2167,15 @@ export function Actions() {
       segments: [{id: "i", label: "Input", amount: 31.4},
                  {id: "o", label: "Output", amount: 49.7},
                  {id: "c", label: "Cache read", amount: 3.1}]}),
+    examples: [
+      {
+        title: "The spend line",
+        description: "history is the cumulative spend over the period. It becomes the line under the number; with limit, its height is the share of it. "
+          + "When a point arrives, only the new stretch draws.",
+        code: `<CostMeter label="Spend this month" spent={30} limit={100} history={[4, 11, 19, 30]} period="This month" />`,
+        render: () => h(Gasto152),
+      },
+    ],
   },
   MemoryLedger: {
     install: 'import {MemoryLedger} from "@aurea-uds/react";',
@@ -1968,6 +2192,17 @@ export function Actions() {
       {id: "2", content: "Deploys on Fridays are blocked", scope: "procedural", operation: "recalled", time: "10:18",
        source: "Team runbook, section 4."},
       {id: "3", content: "Old shipping address", scope: "episodic", operation: "forgotten", time: "10:41"}]}),
+    examples: [
+      {
+        title: "From the field where it was written",
+        description: "enterFrom is the element a new memory comes from. The new row glides from there to its place while its slot opens.",
+        code: `const field = useRef<HTMLInputElement>(null);
+
+<Field label="New memory"><Input ref={field} /></Field>
+<MemoryLedger records={records} enterFrom={field} />`,
+        render: () => h(Memoria152),
+      },
+    ],
   },
   Skeleton: {
     code: `<Skeleton style={{height: "0.875rem", width: "70%"}} />
@@ -2059,6 +2294,20 @@ export function Actions() {
         h("tr", null, h("td", null, "Analyst"), h("td", null, "Editor"))))),
     examples: [
       {
+        title: "Highlighted column (plans)",
+        description: "highlightColumn gives one column the highlight; when it changes, the highlight glides to the new one. "
+          + "Say which one is chosen in text too — here, a Badge in the header. The checks draw in when the table comes into view, "
+          + "and a cell marked data-roll rolls its price when it changes.",
+        code: `<Table caption="Plans" fit highlightColumn={plan}>
+  <thead><tr><th>Feature</th><th>Basic</th><th>Team</th><th>Business <Badge>Chosen</Badge></th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Price a month</th><td data-roll>{price.basic}</td><td data-roll>{price.team}</td><td data-roll>{price.business}</td></tr>
+    <tr><th scope="row">Single sign-on</th><td>—</td><td>—</td><td><Icon name="check" label="Yes" /></td></tr>
+  </tbody>
+</Table>`,
+        render: () => h(ColunaDoPlano),
+      },
+      {
         title: "Rows",
         description: "variant=\"rows\" drops the frame: each row is a capsule, 4 apart, grey on hover; the row the app " +
           "marked with data-selected is yellow. It fits the width.",
@@ -2141,6 +2390,19 @@ export function Actions() {
       render: () => h("div", null, h(ComIndice, {componente: A.TableOfContents, label: "Sections, with the ring", progress: true, indicator: "segment",
         current: "preview", items: [{id: "preview", label: "Preview"}, {id: "installation", label: "Installation"},
           {id: "reference", label: "Reference"}]})),
+    }, {
+      title: "The reading line",
+      description: "indicator=\"track\" draws a track beside the headings that bends where a heading is nested (sub) and "
+        + "fills as the page is read, with its tip marked; each section fills from its heading to the next. It follows the "
+        + "scroll on a spring, and stays out of the screen reader.",
+      code: `<TableOfContents indicator="track" items={[
+  {id: "install", label: "Installation"},
+  {id: "web", label: "On the web", sub: true},
+  {id: "usage", label: "Usage"},
+]} />`,
+      render: () => h("div", null, h(ComIndice, {componente: A.TableOfContents, label: "Sections, with the reading line", indicator: "track",
+        current: "preview", items: [{id: "preview", label: "Preview"}, {id: "installation", label: "Installation"},
+          {id: "reference", label: "Reference", sub: true}]})),
     }],
   },
   AvatarGroup: {
@@ -2177,6 +2439,19 @@ export function Actions() {
       {label: "Publish", optional: "Optional"},
     ]})),
     examples: [
+      {
+        title: "The content of each step",
+        description: "children is the content of the current step, under the steps — a form in several steps. Going forward, "
+          + "the new content comes in from the end of the line; going back, from the start; and the frame springs to the new "
+          + "height. A step note (optional) that changes rises in.",
+        code: `const [step, setStep] = useState(0);
+
+<Stepper label="Sign-up" items={steps.map((label, n) => ({label,
+  state: n < step ? "done" : n === step ? "active" : "default"}))}>
+  {step === 0 ? <p>Your account</p> : step === 1 ? <p>Your address</p> : <p>Review and send</p>}
+</Stepper>`,
+        render: () => h(EtapasComQuadro),
+      },
       {
         title: "Disabled step",
         description: "disabled on a step dims it and shows the not-allowed cursor; a click does nothing. A step with " +
@@ -2883,3 +3158,78 @@ ${["neutral", "primary", "info", "success", "warning", "danger"].map((v) => `  {
     ],
   },
 };
+
+// ── Os exemplos do lote 152 (os agentes, a conversa e os blocos com vida): cada um com o botão que muda o dado, para o
+// movimento se ver na página da peça. ─────────────────────────────────────────────────────────────────────────────────────
+const RESPOSTA_152 = "All three reports agree: revenue grew in every region, and the north grew the most.".split(" ");
+function Conversa152() {
+  const [n, setN] = useState(-1);
+  useEffect(() => {
+    if (n < 0 || n >= RESPOSTA_152.length) return;
+    const t = setTimeout(() => setN((x) => Math.min(RESPOSTA_152.length, x + 3)), n === 0 ? 900 : 120);
+    return () => clearTimeout(t);
+  }, [n]);
+  const msgs = [{id: "1", author: "You", direction: "outgoing", body: "Summarize the report."}];
+  if (n >= 0) msgs.push({id: "2", author: "Analyst", direction: "incoming", avatar: {fallback: "AN"},
+    body: RESPOSTA_152.slice(0, n).join(" "), streaming: n < RESPOSTA_152.length, thinking: n === 0});
+  return h("div", {style: {...stack, ...wide}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setN(0)}, "Ask again"),
+    h(A.MessageList, {label: "Streaming reply", messages: msgs}));
+}
+function Reacoes152() {
+  const [rs, setRs] = useState([{id: "up", emoji: "👍", label: "Thumbs up", count: 3, selected: true}, {id: "eyes", emoji: "👀", label: "Eyes", count: 1}]);
+  const alternar = (_m, r) => setRs((x) => x.map((y) => y.id === r.id ? {...y, selected: !y.selected, count: y.count + (y.selected ? -1 : 1)} : y));
+  return h("div", {style: {...stack, ...wide}},
+    h(A.Button, {variant: "secondary", size: "sm", onPress: () => setRs((x) => x.some((y) => y.id === "fire") ? x : [...x, {id: "fire", emoji: "🔥", label: "Fire", count: 1}])}, "Add a reaction"),
+    h(A.MessageList, {label: "Reactions", onReact: alternar, messages: [{id: "1", author: "Analyst", avatar: {fallback: "AN"}, body: "The sweep is green.", reactions: rs}]}));
+}
+function Gerar152() {
+  const [g, setG] = useState(false);
+  return h("div", {style: wide}, h(A.MessageComposer, {placeholder: "Ask something…", onSend: () => setG(true), generating: g, onStop: () => setG(false)}));
+}
+function Espera152() {
+  const [ev, setEv] = useState([{id: "1", title: "Run started", time: "10:02"}, {id: "2", title: "Index rebuilt", time: "10:03", severity: "success"}]);
+  const [n, setN] = useState(0);
+  return h("div", {style: {...stack, ...wide}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setN((x) => x + 1)}, "An event arrives"),
+    h(A.EventStream, {label: "Waiting events", events: ev, pendingCount: n, onShowPending: () => {
+      setEv((x) => [...Array.from({length: n}, (_, i) => ({id: `w${x.length + i}`, title: `New event ${x.length + i - 1}`, time: "10:05"})), ...x]); setN(0); }}));
+}
+function Lidos152() {
+  const [lidos, setLidos] = useState(false);
+  const ev = ["Run started", "Index rebuilt", "Tool approved", "Run finished"].map((t, i) => ({id: String(i), title: t, time: `10:0${i + 2}`, unread: !lidos}));
+  return h("div", {style: {...stack, ...wide}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setLidos((x) => !x)}, lidos ? "Mark as unread" : "Mark all as read"),
+    h(A.EventStream, {label: "Unread events", events: ev}));
+}
+function Rastro152() {
+  const [fim, setFim] = useState(false);
+  return h("div", {style: {...stack, width: "100%"}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setFim((x) => !x)}, fim ? "Run again" : "Finish the span"),
+    h(A.TraceTimeline, {connectors: true, label: "Trace with connectors", spans: [{id: "1", label: "invoke", start: 0, end: 900},
+      {id: "2", label: "retrieve", start: 40, end: 380, depth: 1, kind: "tool"},
+      {id: "3", label: "generate", start: 400, end: fim ? 880 : 700, depth: 1, kind: "model", active: !fim},
+      ...(fim ? [{id: "4", label: "guardrail", start: 880, end: 900, depth: 2}] : [])]}));
+}
+function Saude152() {
+  const [esc, setEsc] = useState("api");
+  return h("div", {style: {width: "100%"}}, h(A.HealthMatrix, {label: "Services", selectedId: esc, onSelect: setEsc, entries: [
+    {id: "api", name: "API", state: "operational", detail: "p95 82 ms", latency: [120, 140, 130, 180, 160, 150, 140]},
+    {id: "db", name: "Database", state: "degraded", detail: "slow queries", latency: [40, 80, 300, 260, 90, 60, 70]},
+    {id: "q", name: "Queue", state: "operational", latency: [10, 12, 11, 30, 12, 10, 11]}]}));
+}
+function Gasto152() {
+  const [hs, setHs] = useState([4, 11, 19, 30]);
+  return h("div", {style: {...stack, ...wide}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setHs((x) => x[x.length - 1] > 90 ? [4, 11, 19, 30] : [...x, x[x.length - 1] + 12])}, "Spend more"),
+    h(A.CostMeter, {label: "Spend this month", spent: hs[hs.length - 1], limit: 100, softLimit: 80, period: "This month", history: hs}));
+}
+function Memoria152() {
+  const campo = {current: null};
+  const [rs, setRs] = useState([{id: "1", content: "Prefers metric units", scope: "semantic", operation: "added", time: "10:02"}]);
+  const ref = (el) => { campo.current = el; };
+  const guardar = () => setRs((x) => [{id: String(x.length + 1), content: campo.current?.value || "A new fact", scope: "semantic", operation: "added", time: "10:30"}, ...x]);
+  return h("div", {style: {...stack, ...wide}}, h(A.Field, {label: "New memory"}, h(A.Input, {ref, defaultValue: "Works from Lisbon"})),
+    h(A.Button, {variant: "secondary", size: "sm", onPress: guardar}, "Remember"), h(A.MemoryLedger, {label: "Memory", records: rs, enterFrom: campo}));
+}
+function Abertura152() {
+  const [k, setK] = useState(0);
+  return h("div", {style: {display: "grid", width: "100%", gap: "var(--space-3)"}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setK((x) => x + 1)}, "Load it again"),
+    h(A.Section, {key: k, variant: "hero", reveal: true, spacing: "sm", titleAs: "h2", title: "Reports, ready by nine",
+      description: "Every team gets its numbers before the first meeting.", actions: h(A.Button, {variant: "primary"}, "Get started")}));
+}
