@@ -374,7 +374,9 @@ describe("CodeBlock previewLayout=\"stacked\"", () => {
     // E, desde o lote 148, as duas pontas da PRÉVIA do intervalo (a faixa que estica com o mouse), no mesmo desenho das pontas.
     const PREVIA = [".calendar td.calendar-preview-start:not(.calendar-preview-end)", ".calendar td.calendar-preview-end:not(.calendar-preview-start)",
       '.calendar[dir="rtl"] td.calendar-preview-start:not(.calendar-preview-end)', '.calendar[dir="rtl"] td.calendar-preview-end:not(.calendar-preview-start)'];
+    // E, desde o lote 152, a ponta do passo ativo do `TraceTimeline` que brilha (aprovada na bancada do lote, 04/12/2026).
+    const AGENTES = [".trace-span[data-active] .trace-bar::after"];
     for (const s of seletores) expect(s.includes('data-current-style="brand-gradient"') || s.startsWith(".demo.demo-stacked[data-collapsed]") || (s.startsWith(S12) && s.endsWith("::before"))
-      || VIDA.includes(s) || CODIGO.includes(s) || CARROSSEL.includes(s) || INTERVALO.includes(s) || PREVIA.includes(s), s).toBe(true);
+      || VIDA.includes(s) || CODIGO.includes(s) || CARROSSEL.includes(s) || INTERVALO.includes(s) || PREVIA.includes(s) || AGENTES.includes(s), s).toBe(true);
   });
 });
