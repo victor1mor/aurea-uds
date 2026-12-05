@@ -131,7 +131,8 @@ describe("3 · OTPField: o anel do foco desliza de uma casa para a outra", () =>
     b.focus();
     const anel = r.container.querySelector(".otp-ring");
     expect(anel).not.toBeNull();
-    expect(b.hasAttribute("data-ring-gliding")).toBe(true);
+    // a marca da casa durante o deslize é a das peças de passagem (`data-sliding`, a convenção do S-04; a leva, 05/12/2026)
+    expect(b.hasAttribute("data-sliding")).toBe(true);
     expect(pedidos.some((p) => p.el === anel)).toBe(true);
   });
 });
@@ -194,7 +195,7 @@ describe("6 · FileInput: soltar, o %, e o visto que se desenha", () => {
 describe("7 · a folha", () => {
   it("o anel do código: a camada, a casa que esconde o próprio anel só durante o deslize, e o alto contraste", () => {
     expect(core).toContain(".otp-ring { position:absolute; pointer-events:none; }");
-    expect(core).toContain(".otp-slot[data-ring-gliding]:focus-visible { outline-color:transparent; }");
+    expect(core).toContain(".otp-slot[data-sliding]:focus-visible { outline-color:transparent; }");
     expect(core).toMatch(/@media \(forced-colors:active\) \{ \.otp-ring \{ display:none; \}/);
   });
   it("a linha do arquivo é uma cápsula (o pedido do Victor na bancada), como a do nativo", () => {

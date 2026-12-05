@@ -157,7 +157,7 @@ describe("aurea.css · as regras do lote 151", () => {
     expect(css).toMatch(/\.chart path\.chart-cursor \{ transition:d var\(--spring-firm\); \}/);
   });
   it("a pílula do carrossel esvazia no tempo de cada foto, e não existe com menos movimento", () => {
-    expect(css).toMatch(/animation:aurea-carrossel-drena var\(--carousel-interval\) linear forwards/);
+    expect(css).toMatch(/animation:aurea-carrossel-drena var\(--carousel-interval,6000ms\) linear forwards/);
     expect(css).toMatch(/@media \(prefers-reduced-motion:reduce\) \{ \.carousel\[data-autoplay\] \.carousel-dot::after \{ content:none; \} \}/);
   });
   it("o destaque que viaja não aparece no alto contraste; a coluna em destaque é opaca nas células", () => {
