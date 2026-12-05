@@ -66,6 +66,10 @@ describe("Banner · as opções novas", () => {
     const msg = () => container.querySelector(".banner-message")!.textContent;
     expect(container.querySelector(".banner")!.getAttribute("aria-live")).toBe("off");
     expect(msg()).toBe("Um");
+    // a faixa só reveza depois que a pessoa a viu (a leva 147 a 152, 05/12/2026): sem gesto nenhum, nada troca sozinho
+    act(() => { vi.advanceTimersByTime(3000); });
+    expect(msg()).toBe("Um");
+    act(() => { document.dispatchEvent(new Event("pointerdown")); });
     act(() => { vi.advanceTimersByTime(1050); });
     expect(msg()).toBe("Dois");
     fireEvent.click(getByRole("button", {name: "Pause"}));

@@ -103,6 +103,11 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       await expect(page.locator('[data-teste="teste-gratis"] .banner .progress-circle[role="progressbar"]')).toHaveAttribute("aria-valuenow", "9");
       const anuncio = page.locator('[data-teste="anuncios"] .banner-message');
       const primeira = await anuncio.textContent();
+      // a faixa só começa a revezar depois que a pessoa a viu: na tela E depois de mexer na página (a leva 147 a 152,
+      // 05/12/2026 — o axe media a mensagem entrando, no meio da troca). O `abrir` já mexeu; fora da tela, ela fica parada
+      await page.waitForTimeout(3600);
+      expect(await anuncio.textContent()).toBe(primeira);
+      await anuncio.scrollIntoViewIfNeeded();
       await page.waitForTimeout(3600);
       expect(await anuncio.textContent()).not.toBe(primeira);
       // pausado, para
