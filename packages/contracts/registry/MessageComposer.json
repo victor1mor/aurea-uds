@@ -17,7 +17,8 @@
     "disabled",
     "attachments",
     "replying",
-    "editing"
+    "editing",
+    "generating"
   ],
   "tokens": [
     "--space-3",
@@ -121,6 +122,18 @@
       "type": "() => void",
       "default": "—",
       "description": "The X on the quote, and Escape in the field. The app clears editing."
+    },
+    {
+      "name": "generating",
+      "type": "boolean",
+      "default": "false",
+      "description": "The reply is being generated. With onStop, the send button becomes the stop button — the same button, so focus is kept; the icon morphs from the arrow to the square."
+    },
+    {
+      "name": "onStop",
+      "type": "() => void",
+      "default": "—",
+      "description": "Stop the reply. Only shown while generating."
     },
     {
       "name": "className",

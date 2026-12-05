@@ -18,7 +18,8 @@
   "states": [
     "default",
     "nested",
-    "error"
+    "error",
+    "active"
   ],
   "tokens": [
     "--danger-400",
@@ -50,7 +51,13 @@
       "name": "spans",
       "type": "TraceSpan[]",
       "default": "—",
-      "description": "Each bar is offset by (start-min)/(max-min) and sized by (end-start)/(max-min) — the maths of the reference. This is NOT the Timeline component: that one is a column of moments, this is a waterfall of DURATIONS, where position and width are the data. `depth` indents to show who called whom. `kind` is TEXT: the reference paints eleven span categories in eleven colours, and colour-per-category on a locked palette is unreadable for anyone who does not separate them."
+      "description": "Each bar is offset by (start-min)/(max-min) and sized by (end-start)/(max-min) — the maths of the reference. This is NOT the Timeline component: that one is a column of moments, this is a waterfall of DURATIONS, where position and width are the data. `depth` indents to show who called whom. `kind` is TEXT: the reference paints eleven span categories in eleven colours, and colour-per-category on a locked palette is unreadable for anyone who does not separate them. A span may be active (still running): the bar's leading edge is square and shines; when it ends, the corner rounds off on the smooth spring."
+    },
+    {
+      "name": "connectors",
+      "type": "boolean",
+      "default": "false",
+      "description": "Links each nested span (depth > 0) to the span it came from, by a line from the parent's track down to where its bar starts. The connector of a span that arrives draws in from the top."
     },
     {
       "name": "label",

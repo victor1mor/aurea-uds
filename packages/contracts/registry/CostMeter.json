@@ -91,6 +91,12 @@
       "description": "Passed to Intl.NumberFormat. Fixed by default for the same reason as in ModelUsage: deterministic output across machines."
     },
     {
+      "name": "history",
+      "type": "number[]",
+      "default": "—",
+      "description": "The CUMULATIVE spend over the period, from the start until now. It becomes the spend line under the number (with limit, the height is the share of it). The line draws in when it appears, and only the new stretch draws when a point arrives."
+    },
+    {
       "name": "label",
       "type": "string",
       "default": "\"Cost\"",

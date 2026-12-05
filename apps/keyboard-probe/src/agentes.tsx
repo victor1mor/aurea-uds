@@ -2,12 +2,13 @@
 // com um botão que muda o dado dela, para a prova `tests/visual/lote138c-agentes.spec.ts` medir o movimento: o estado que
 // troca, a tarefa que chega, o passo novo, a decisão, o evento novo, a barra que cresce, a célula que troca, o uso que muda,
 // o gasto que sobe, a memória que chega e o filtro que fecha os vãos; e o botão de chamada com a seta que inclina.
-// `?tema=dark&marca=ember` escolhem o tema e a marca.
-import {StrictMode, useState} from "react";
+// `?tema=dark&marca=ember` escolhem o tema e a marca. E desde o lote 152, um caso por efeito dele (no fim).
+import {StrictMode, useRef, useState} from "react";
 import {createRoot} from "react-dom/client";
 import {AgentStatus, AureaProvider, Button, CostMeter, EventStream, HealthMatrix, HumanApproval, InvocationPanel, MemoryLedger,
   ModelUsage, TaskQueue, TraceTimeline, Code, type AgentState, type HealthState, type MemoryRecord, type QueueTask,
-  type StreamEvent} from "@aurea-uds/react";
+  type StreamEvent, MessageList, MessageComposer, KPI, AvatarGroup, Avatar, CodeBlock, Section, Badge, type ChatMessage,
+  type ChatReaction, type TraceSpan, type HealthEntry} from "@aurea-uds/react";
 import "@aurea-uds/core/css";
 
 const q = new URLSearchParams(location.search);
@@ -84,10 +85,101 @@ function Chamada() {
     <p style={{margin: 0}}>Run <Code>pnpm add @aurea-uds/react</Code> to begin.</p></Caixa>;
 }
 
+// ── O LOTE 152 (os agentes, a conversa e os blocos de página): um caso por efeito, para a prova
+// `tests/visual/lote152-agentes-conversa.spec.ts`. ──────────────────────────────────────────────────────────────────────────
+const PALAVRAS = "The report is ready and the numbers look right after the second pass over the data".split(" ");
+function Conversa() {
+  const [ms, setMs] = useState<ChatMessage[]>(() => Array.from({length: 8}, (_, i) => ({id: `c${i}`, author: i % 2 ? "You" : "Analyst",
+    direction: i % 2 ? "outgoing" as const : "incoming" as const, body: `Message ${i + 1} of the thread.`})));
+  const [fluxo, setFluxo] = useState<{n: number; vivo: boolean} | null>(null);
+  const [pensa, setPensa] = useState(false);
+  const [reacoes, setReacoes] = useState<ChatReaction[]>([{id: "ok", emoji: "👍", label: "Thumbs up", count: 2}]);
+  const timer = useRef<number>(0);
+  const fluir = () => {
+    let n = 0; setFluxo({n: 0, vivo: true}); window.clearInterval(timer.current);
+    timer.current = window.setInterval(() => { n += 3; if (n >= PALAVRAS.length) { window.clearInterval(timer.current); setFluxo({n: PALAVRAS.length, vivo: false}); } else setFluxo({n, vivo: true}); }, 90);
+  };
+  const extra: ChatMessage[] = [];
+  if (pensa) extra.push({id: "pensa", author: "Analyst", direction: "incoming", body: "", thinking: true});
+  if (fluxo) extra.push({id: "fluxo", author: "Analyst", direction: "incoming", body: PALAVRAS.slice(0, Math.max(1, fluxo.n)).join(" "), streaming: fluxo.vivo});
+  const reagir = (_m: ChatMessage, r: ChatReaction) => setReacoes((rs) => rs.map((x) => x.id === r.id ? {...x, selected: !x.selected, count: x.count + (x.selected ? -1 : 1)} : x));
+  const todas = [...ms.slice(0, 1).map((m) => ({...m, reactions: reacoes})), ...ms.slice(1), ...extra];
+  return <Caixa id="c152-conversa"><div style={{display: "flex", gap: 8, flexWrap: "wrap"}}>
+    <B id="c152-chega" t="New message" f={() => setMs((x) => [...x, {id: `c${x.length}`, author: "Analyst", direction: "incoming", body: "One more message.\nWith a second line."}])} />
+    <B id="c152-fluxo" t="Stream a reply" f={fluir} /><B id="c152-pensa" t="Think" f={() => setPensa((x) => !x)} />
+    <B id="c152-reacao" t="Add reaction" f={() => setReacoes((rs) => rs.some((r) => r.id === "fogo") ? rs : [...rs, {id: "fogo", emoji: "🔥", label: "Fire", count: 1}])} /></div>
+    <div data-teste="c152-caixa" style={{blockSize: 260, overflow: "auto"}}>
+      <MessageList messages={todas} onReachStart={() => {}} onReact={reagir} />
+    </div></Caixa>;
+}
+function Compositor() {
+  const [gerando, setGerando] = useState(false);
+  return <Caixa id="c152-compositor"><B id="c152-gerar" t="Start generating" f={() => setGerando(true)} />
+    <MessageComposer onSend={() => setGerando(true)} generating={gerando} onStop={() => setGerando(false)} /></Caixa>;
+}
+function EventosNovos() {
+  const [ev, setEv] = useState<StreamEvent[]>([{id: "a", title: "Deploy started", unread: true}, {id: "b", title: "Tests passed", unread: true}, {id: "c", title: "Image built", unread: true}]);
+  const [espera, setEspera] = useState(0);
+  return <Caixa id="c152-eventos"><div style={{display: "flex", gap: 8}}><B id="c152-espera" t="Event arrives" f={() => setEspera((x) => x + 1)} />
+    <B id="c152-lidos" t="Mark all read" f={() => setEv((x) => x.map((e) => ({...e, unread: false})))} /></div>
+    <EventStream events={ev} pendingCount={espera} onShowPending={() => { setEv((x) => [...Array.from({length: espera}, (_, i) => ({id: `n${x.length + i}`, title: `New event ${i + 1}`, unread: true})), ...x]); setEspera(0); }} /></Caixa>;
+}
+function RastroVivo() {
+  const [fim, setFim] = useState(false);
+  const [n, setN] = useState(2);
+  const spans: TraceSpan[] = [{id: "p", label: "plan", start: 0, end: 100}, {id: "s", label: "search", start: 20, end: 60, depth: 1},
+    {id: "r", label: "read", start: 40, end: fim ? 90 : 70, depth: 1, active: !fim}, {id: "w", label: "write", start: 70, end: 95, depth: 2}];
+  return <Caixa id="c152-rastro"><div style={{display: "flex", gap: 8}}><B id="c152-termina" t="Finish" f={() => setFim(true)} /><B id="c152-passo" t="Next span" f={() => setN((x) => Math.min(4, x + 1))} /></div>
+    <TraceTimeline connectors spans={spans.slice(0, n + 1)} /></Caixa>;
+}
+function SaudeEscolhida() {
+  const [esc, setEsc] = useState("api");
+  const e: HealthEntry[] = [{id: "api", name: "API", state: "operational", latency: [120, 140, 130, 180, 160, 150]},
+    {id: "db", name: "Database", state: "degraded", latency: [40, 80, 300, 260, 90, 60]}, {id: "q", name: "Queue", state: "operational", latency: [10, 12, 11, 30, 12, 10]}];
+  return <Caixa id="c152-saude"><HealthMatrix entries={e} selectedId={esc} onSelect={setEsc} /></Caixa>;
+}
+function GastoLinha() {
+  const [h, setH] = useState([2, 5, 9, 12]);
+  return <Caixa id="c152-gasto"><B id="c152-gasta" t="Spend more" f={() => setH((x) => [...x, x[x.length - 1]! + 6])} /><CostMeter spent={h[h.length - 1]!} limit={50} history={h} /></Caixa>;
+}
+function MemoriaDoCampo() {
+  const campo = useRef<HTMLInputElement>(null);
+  const [rs, setRs] = useState<MemoryRecord[]>([{id: "x", content: "Prefers short answers", scope: "semantic", operation: "added"}]);
+  return <Caixa id="c152-memoria"><input ref={campo} aria-label="New memory" className="input" defaultValue="Works in Lisbon" />
+    <B id="c152-lembra" t="Remember" f={() => setRs((x) => [{id: `n${x.length}`, content: campo.current?.value ?? "", scope: "semantic", operation: "added"}, ...x])} />
+    <MemoryLedger records={rs} enterFrom={campo} /></Caixa>;
+}
+function Indicador() {
+  const [mes, setMes] = useState(false);
+  return <Caixa id="c152-kpi"><B id="c152-periodo" t="Switch period" f={() => setMes((x) => !x)} /><KPI label={mes ? "This month" : "This week"} value={mes ? "1,240" : "310"} /></Caixa>;
+}
+const ROSTO = (cor: string) => "data:image/svg+xml," + encodeURIComponent(`<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40"><rect width="40" height="40" fill="${cor}"/><circle cx="20" cy="16" r="7" fill="#fff"/><rect x="9" y="26" width="22" height="14" rx="7" fill="#fff"/></svg>`);
+function Retratos() {
+  return <Caixa id="c152-retratos"><div style={{paddingBlockStart: 40}}><AvatarGroup label="Team">
+    <Avatar src={ROSTO("#c9a227")} fallback="AN" alt="Ana Lima" /><Avatar src={ROSTO("#4589d2")} fallback="BR" alt="Bruno Reis" />
+    <Avatar src={ROSTO("#3f9b6b")} fallback="CA" alt="Carla Alves" /></AvatarGroup></div></Caixa>;
+}
+function CodigoRecolhido() {
+  return <Caixa id="c152-codigo"><CodeBlock maxLines={3} language="ts">{"const a = 1;\nconst b = 2;\nconst c = 3;\nconst d = 4;\nconst e = 5;"}</CodeBlock></Caixa>;
+}
+function Abertura() {
+  const [k, setK] = useState(0);
+  return <Caixa id="c152-abertura"><B id="c152-de-novo" t="Load again" f={() => setK((x) => x + 1)} />
+    <Section key={k} variant="hero" reveal eyebrow={<Badge>New</Badge>} title="Build with Aurea" description="Components that read well." actions={<Button variant="primary">Get started</Button>} /></Caixa>;
+}
+function Rodape() {
+  const [ok, setOk] = useState(false);
+  return <Caixa id="c152-rodape"><form style={{display: "flex", gap: 8}} onSubmit={(e) => { e.preventDefault(); setOk(true); }}>
+    <input className="input" aria-label="Email" defaultValue="me@example.com" style={{flex: 1}} />
+    <Button data-teste="c152-assina" type="submit" variant="primary" keepWidth>{ok ? "Done" : "Subscribe"}</Button></form></Caixa>;
+}
+
 createRoot(document.getElementById("root")!).render(<StrictMode>
   <AureaProvider theme={q.get("tema") === "dark" ? "dark" : "light"} spriteUrl={SPRITE}>
     <main style={{display: "grid", gap: 32, padding: 24, background: "var(--background)", minHeight: "100vh"}}>
       <Estado /><Fila /><Execucao /><Aprovacao /><Eventos /><Rastro /><Saude /><Uso /><Gasto /><Memoria /><Chamada />
+      <Conversa /><Compositor /><EventosNovos /><RastroVivo /><SaudeEscolhida /><GastoLinha /><MemoriaDoCampo /><Indicador />
+      <Retratos /><CodigoRecolhido /><Abertura /><Rodape />
     </main>
   </AureaProvider>
 </StrictMode>);

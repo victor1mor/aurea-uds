@@ -33,6 +33,11 @@ const GLIFOS: Record<string, string> = {
   // O "+" das perguntas (`Accordion indicator="plus"`, o site B — 31/10/2026): o glifo é o `::before`, e a bolinha é fundo.
   ".accordion-chevron::before": `<div class="accordion accordion-plus"><details class="accordion-item"><summary><span class="accordion-title mais-texto">Pergunta</span><span class="accordion-chevron" data-glifo></span></summary></details></div>`,
   ".control-mark::after": `<label class="checkbox"><input type="checkbox" checked aria-label="Aceito"><span class="control-mark" data-glifo></span><span class="checkbox-texto">Aceito</span></label>`,
+  // O anel do agente que trabalha (o lote 152): o ponto do `Status` pensando ou rodando vira um anel aberto, por máscara.
+  ".status-dot": `<span class="status status-info" data-state="running"><i class="status-dot" data-glifo></i><span class="status-label">Running</span></span>`,
+  // A seta dos detalhes das peças de agente (o lote 152): o triângulo do `<summary>` é o `::before`, por máscara. O resumo
+  // vai sem texto, para a tinta medida ser só a da seta.
+  "summary::before": `<details class="memory-provenance"><summary class="resumo-sem-texto" data-glifo></summary></details>`,
   ".color-swatch-option::after": `<div class="color-swatch-picker" role="radiogroup" aria-label="Cor"><label class="color-swatch-option color-swatch-option-dark" data-glifo style="--color-swatch-current:#0485f7"><input type="radio" class="color-swatch-input" name="g" value="#0485f7" aria-label="Oceano" checked><span class="color-swatch" aria-hidden="true"></span></label></div>`,
 };
 
@@ -124,6 +129,7 @@ const TEXTO_AO_LADO: Record<string, string> = {
   ".toast-anchored-icon": ".toast-anchored > span:last-child",
   ".toc-label-icon": ".toc-label",
   ".spinner": ".spinner-texto",
+  ".status-dot": ".status-label",
 };
 
 test("no alto contraste, cada glifo tem a cor do texto ao lado", async ({page: p}) => {

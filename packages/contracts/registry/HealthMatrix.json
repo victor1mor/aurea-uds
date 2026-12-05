@@ -20,7 +20,8 @@
     "degraded",
     "down",
     "maintenance",
-    "unknown"
+    "unknown",
+    "selected"
   ],
   "tokens": [
     "--border",
@@ -50,7 +51,19 @@
       "name": "entries",
       "type": "HealthEntry[]",
       "default": "—",
-      "description": "Five states, the standard status-page vocabulary measured from the reference: operational, degraded, down, maintenance, unknown. Each cell carries a Status, so the state is a word and not only a colour."
+      "description": "Five states, the standard status-page vocabulary measured from the reference: operational, degraded, down, maintenance, unknown. Each cell carries a Status, so the state is a word and not only a colour. An entry may carry latency, the recent response times, oldest first."
+    },
+    {
+      "name": "selectedId",
+      "type": "string",
+      "default": "—",
+      "description": "The selected component: its cell is tinted with the brand, and the highlight glides to the next one selected. If the entry has latency, its latency line shows under the grid and morphs between components."
+    },
+    {
+      "name": "onSelect",
+      "type": "(id: string) => void",
+      "default": "—",
+      "description": "Each cell becomes a toggle button (aria-pressed) that selects the component."
     },
     {
       "name": "label",

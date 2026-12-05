@@ -277,6 +277,12 @@
       "description": "The element drawn instead of the <button>/<a> — your router's link, e.g. render={<Link href=\"/reports\" />}. It receives the button's skin, content (icons, label, shortcut) and attributes; the destination is its own. Disabled or loading, its click is blocked too, like the disabled link."
     },
     {
+      "name": "keepWidth",
+      "type": "boolean",
+      "default": "false",
+      "description": "The button never gets narrower than it has been: the label changes (Subscribe → Subscribed) and the width stays, so the form around it does not move. A wider label grows on the spring."
+    },
+    {
       "name": "share",
       "type": "{ url?: string; title?: string; text?: string }",
       "default": "—",

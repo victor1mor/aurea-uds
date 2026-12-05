@@ -86,5 +86,22 @@ export function PilhaDeRetratos({children,className,label}:{children:React.React
       if(Math.abs(dx)>0.5)f.animate([{translate:`${dx}px 0`},{translate:"0 0"}],t);
     }
   });
-  return <div ref={raiz} role="group" aria-label={label} className={className}>{children}</div>;
+  // O NOME SOB O MOUSE (o lote 152): com o mouse num retrato, ele vem para a frente inteiro (no CSS) e o nome aparece num
+  // balão acima dele — o texto alternativo da foto, ou o nome do retrato sem foto. O balão repete o que o leitor de tela já
+  // ouve no retrato, então é `aria-hidden`. Só onde há mouse; o toque não acende nada.
+  const [dica,setDica]=useState<{nome:string;x:number}|null>(null);
+  const aoPassar=(e:React.PointerEvent<HTMLDivElement>)=>{
+    if(e.pointerType!=="mouse")return;
+    const av=(e.target as Element).closest?.(".avatar:not(.avatar-count)") as HTMLElement|null;
+    const el=raiz.current;
+    if(!av||!el||!el.contains(av)){setDica(null);return}
+    const nome=(av.querySelector("img")?.getAttribute("alt")||av.getAttribute("aria-label")||av.getAttribute("title")||av.textContent||"").trim();
+    if(!nome){setDica(null);return}
+    const r=av.getBoundingClientRect(),g=el.getBoundingClientRect();
+    setDica(d=>d&&d.nome===nome?d:{nome,x:r.left-g.left+r.width/2});
+  };
+  return <div ref={raiz} role="group" aria-label={label} className={className} onPointerOver={aoPassar} onPointerLeave={()=>setDica(null)}>
+    {children}
+    {dica&&<span className="avatar-group-tip" aria-hidden="true" style={{left:`${dica.x}px`}}>{dica.nome}</span>}
+  </div>;
 }

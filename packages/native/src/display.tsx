@@ -719,10 +719,23 @@ export function KPI({label, value, trend, direction, tone, directionLabel, varia
   const contagem = useContagemQueComeca(comoTexto(value), !!countUp && comoTexto(value) != null);
   // A VARIAÇÃO QUE ENTRA DO LADO DO NÚMERO (o lote 138b): quando ela muda, chega de baixo se subiu, de cima se desceu.
   const entrada = useTendenciaQueEntra(`${direction ?? ""}|${comoTexto(trend) ?? ""}`, direction);
+  // O RÓTULO QUE ENTRA (o lote 152, o par da web): quando o rótulo muda, chega do lado em que o número andou — de baixo, se
+  // subiu; de cima, se desceu (sem número, de baixo).
+  const valorDeAntes = React.useRef(value);
+  const rotuloDeAntes = React.useRef(label);
+  const sentido = React.useRef<"up" | "down">("up");
+  if (rotuloDeAntes.current !== label) {
+    sentido.current = sentidoDoNumero(valorDeAntes.current, value) === -1 ? "down" : "up";
+    rotuloDeAntes.current = label;
+  }
+  valorDeAntes.current = value;
+  const entradaDoRotulo = useTendenciaQueEntra(typeof label === "string" || typeof label === "number" ? String(label) : "", sentido.current);
   const temBarras = !!bars && bars.length > 0;
   const miolo = (
     <>
-      {typeof label === "string" ? <Text size="sm" tone={marca ? undefined : "muted"} weight={marca ? 600 : undefined}>{label}</Text> : label}
+      {typeof label === "string"
+        ? <Animated.View style={entradaDoRotulo}><Text size="sm" tone={marca ? undefined : "muted"} weight={marca ? 600 : undefined}>{label}</Text></Animated.View>
+        : label}
       {/* OS NÚMEROS QUE ROLAM (o lote 124): o valor de texto ou número rola quando muda. Em repouso, o texto de sempre. */}
       {typeof value === "string" || typeof value === "number"
         ? <Animated.View style={countUp ? estiloQueAssenta(contagem.entrada, {sobe: t.size.space2}) : undefined}>
@@ -793,4 +806,12 @@ function BarrasDoKPI({bars, defaultBar, marca, label}: {bars: readonly AureaKPIB
       </View>
     </View>
   );
+}
+
+/** O sentido em que o número do `KPI` andou (1 subiu, -1 desceu, 0 não se sabe), pelos algarismos do texto (o lote 152). */
+function sentidoDoNumero(de: unknown, para: unknown): 1 | -1 | 0 {
+  const n = (v: unknown) => typeof v === "number" ? v
+    : typeof v === "string" && /\d/.test(v) ? parseFloat((/-\s*\d/.test(v) ? "-" : "") + v.replace(/[^\d.]/g, "")) : NaN;
+  const a = n(de), b = n(para);
+  return Number.isFinite(a) && Number.isFinite(b) && a !== b ? (b > a ? 1 : -1) : 0;
 }

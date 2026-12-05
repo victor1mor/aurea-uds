@@ -80,6 +80,9 @@ export function buttonSkin(variant?:ButtonVariant,appearance?:ButtonAppearance,t
 // não: leitor de tela anuncia link, o meio-clique abre em nova aba, o Enter funciona sem JS.
 // Desabilitado + href = <a> SEM href e com aria-disabled: link não tem estado disabled.
 export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>,RefAttributes<HTMLButtonElement>{variant?:ButtonVariant;appearance?:ButtonAppearance;tone?:ButtonTone;size?:Responsive<ComponentSize>;loading?:boolean;leadingIcon?:AureaIcon;trailingIcon?:AureaIcon;href?:string;fullWidth?:boolean;
+  /** O lote 152: o botão nunca fica mais estreito do que já foi — o texto troca (Assinar → Assinado) e a largura fica; o
+   *  formulário em volta não anda. Se o texto novo for mais largo, ele cresce com a mola. */
+  keepWidth?:boolean;
   /** Menos peso (15/10/2026): a letra apagada e um degrau menor (12 no `sm`) — o botão de ferramenta de um topo de
    *  site, como o "Theme" da referência. A caixa e o fundo são os da aparência escolhida. */
   quiet?:boolean;
@@ -184,7 +187,7 @@ const NOME_DA_TECLA:Record<string,string>={ctrl:"Control",control:"Control","⌃
   shift:"Shift","⇧":"Shift",alt:"Alt",option:"Alt","⌥":"Alt",enter:"Enter","↵":"Enter",esc:"Escape",escape:"Escape"};
 const atalhoAnunciado=(kbd:string|readonly string[]|undefined)=>typeof kbd==="string"?(kbd||undefined)
   :kbd&&kbd.length>0?kbd.map(k=>NOME_DA_TECLA[k.toLowerCase()]??k).join("+"):undefined;
-export const Button=forwardRef<HTMLButtonElement,ButtonProps>(function Button({variant:variantPedida,appearance,tone,size:sizePedido,quiet,loading,leadingIcon,trailingIcon,leading,trailing,className,children,disabled:disabledPedido,type="button",href,fullWidth,grow,target,rel,download,kbd,onPress,onClick:onClickPedido,onClickCapture,"aria-disabled":ariaDisabled,render,share,glow,ring,onHoldConfirm,holdDuration=1200,holdConfirmed,loadingText,...props},ref){
+export const Button=forwardRef<HTMLButtonElement,ButtonProps>(function Button({variant:variantPedida,appearance,tone,size:sizePedido,quiet,loading,leadingIcon,trailingIcon,leading,trailing,className,children,disabled:disabledPedido,type="button",href,fullWidth,grow,target,rel,download,kbd,onPress,onClick:onClickPedido,onClickCapture,"aria-disabled":ariaDisabled,render,share,glow,ring,onHoldConfirm,holdDuration=1200,holdConfirmed,loadingText,keepWidth,...props},ref){
 const grupo=React.useContext(GrupoDeBotoesContext);
 const onClick=juntarToque(onPress,onClickPedido);
 // O `pressed` saiu do Button no 1.0-A (0.76.0): o botão que fica ligado é o `Toggle`, que guarda o estado.
@@ -223,6 +226,15 @@ const texto=trocaOcupado?(loadingText===false?null:loadingText):textoPedido;
 const raiz=useRef<HTMLElement|null>(null);
 const juntarRef=React.useCallback((n:HTMLElement|null)=>{raiz.current=n;if(typeof ref==="function")ref(n as HTMLButtonElement);else if(ref)(ref as React.RefObject<HTMLElement|null>).current=n},[ref]);
 const chaveDaForma=`${texto??""}|${loading?1:0}|${circulo?1:0}|${String(leadingIcon??"")}|${String(trailingIcon??"")}`;
+// A LARGURA QUE FICA (o lote 152, `keepWidth`): a cada troca, o mínimo é a maior largura que o botão já teve. Antes do
+// `useLarguraComMola`, para ele ler a largura nova já com o mínimo: mais estreito, nada anda; mais largo, anda com a mola.
+const maiorLargura=useRef(0);
+React.useLayoutEffect(()=>{
+  const el=raiz.current;if(!keepWidth||!el)return;
+  el.style.removeProperty("min-inline-size");
+  maiorLargura.current=Math.max(maiorLargura.current,el.getBoundingClientRect().width);
+  el.style.minInlineSize=`${maiorLargura.current}px`;
+},[chaveDaForma,keepWidth]);
 useLarguraComMola(raiz,chaveDaForma,!fullWidth&&!grow);
 useIconesQueTrocam(raiz,chaveDaForma);
 // o tom muda na mesma mola (o lote 149): a pele nova chega com a mola suave

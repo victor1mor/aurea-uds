@@ -27,8 +27,9 @@ import {DataList} from "./data-display.js";
 import {SegmentedControl, Switch} from "./inputs.js";
 import {Button, IconButton} from "./actions.js";
 // O lote 138c (o 1.0-G, a onda 3): o movimento quando o dado muda depois de montado. Em repouso, o HTML é o de antes.
-import {juntarRef, useDecisaoQueSobe, useDetalhesQueAbrem, useEstadoQueTroca, useListaQueRecebe} from "./vida-agentes-client.js";
-import {NumeroQueRola, useSobeQuandoMuda} from "./vida-client.js";
+import {juntarRef, useDecisaoQueSobe, useDetalhesQueAbrem, useEstadoQueTroca, useListaQueRecebe, usePontosQueSeApagam,
+  useConectoresDoRastro, useDestaqueDaSaude} from "./vida-agentes-client.js";
+import {NumeroQueRola, abrirAltura, molaDoToken, podeAnimar, useSobeQuandoMuda} from "./vida-client.js";
 
 // Os seis estados são os da referência, medidos — não inventados aqui. O que muda é
 // que cada um vira uma VARIANTE do `Status` que já existe, em vez de uma cor solta:
@@ -54,6 +55,7 @@ export function AgentStatus({state="idle",label,className,ref,...props}:HTMLAttr
   const texto=label??proprio(s.agentState,state);
   useEstadoQueTroca(el,typeof texto==="string"?texto:state);
   const juntar=React.useMemo(()=>juntarRef(ref,el),[ref]);
+  // o lote 152: pensando e rodando (`data-state`), o ponto vira o anel que gira (no CSS)
   return <Status ref={juntar} variant={proprio(ESTADO,state)} className={className} data-state={state} {...props}>{texto}</Status>;
 }
 
@@ -269,7 +271,10 @@ export function ToolPermission({tools,onChange,label,className,...props}:HTMLAtt
 // barra posicionada dentro de uma janela de início mínimo e fim máximo).
 
 export type EventSeverity="info"|"success"|"warning"|"danger";
-export interface StreamEvent{id:string;title:ReactNode;time?:ReactNode;severity?:EventSeverity;detail?:ReactNode;group?:string}
+export interface StreamEvent{id:string;title:ReactNode;time?:ReactNode;severity?:EventSeverity;detail?:ReactNode;group?:string;
+  /** O lote 152: ainda não lido — o ponto da cor da marca no fim da linha. Quando vários deixam de ser não lidos de uma vez,
+   *  uma linha fina desce pela lista e apaga os pontos. */
+  unread?:boolean}
 
 // EventStream — o que aconteceu, em ordem, ao vivo.
 //
@@ -277,12 +282,26 @@ export interface StreamEvent{id:string;title:ReactNode;time?:ReactNode;severity?
 // saída de texto que se acumula; isto é `role="feed"` do APG — uma lista de artigos que
 // a pessoa percorre, cada um com título, hora e gravidade próprios. Um evento tem
 // estrutura; uma linha de log é texto.
-export function EventStream({events,label,follow,className,ref,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{events:StreamEvent[];label?:string;follow?:boolean}){
+export function EventStream({events,label,follow,pendingCount,onShowPending,className,ref,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{events:StreamEvent[];label?:string;follow?:boolean;
+  /** O lote 152: quantos eventos novos esperam atrás do botão, em cima da lista (o app os guarda e não os mostra ainda). */
+  pendingCount?:number;
+  /** O lote 152: o botão dos eventos novos foi apertado — o app põe os que esperavam no topo da lista. */
+  onShowPending?:()=>void}){
   const s=useAureaStrings();
   const fim=React.useRef<HTMLDivElement>(null);
   // o lote 138c: o evento novo sobe do borrão; os que estavam deslizam até o lugar novo
   const el=React.useRef<HTMLElement|null>(null);
   useListaQueRecebe(el,".event-item","sobe");
+  // o lote 152: marcar como lidos passa a linha que apaga os pontos
+  usePontosQueSeApagam(el,events.filter(e=>e.unread).map(e=>e.id).join("|"));
+  // o lote 152: a fila dos novos abre a própria linha quando aparece (a primeira vez fica parada)
+  const espera=React.useRef<HTMLDivElement|null>(null);
+  const tinhaEspera=React.useRef<boolean|null>(null);
+  const temEspera=!!onShowPending&&(pendingCount??0)>0;
+  React.useLayoutEffect(()=>{
+    const antes=tinhaEspera.current;tinhaEspera.current=temEspera;
+    if(antes===false&&temEspera)abrirAltura(espera.current);
+  },[temEspera]);
   const juntar=React.useMemo(()=>juntarRef(ref,el),[ref]);
   // "Seguir o fim" é o comportamento que distingue um fluxo ao vivo de uma lista: sem
   // ele, quem está lendo o topo perde o que chega. Com ele E sem controle, quem está
@@ -300,16 +319,20 @@ export function EventStream({events,label,follow,className,ref,...props}:HTMLAtt
   // o rótulo deixou de ser título de nível fixo, e sem agrupamento nenhum o feed único continua
   // se chamando como o componente todo.
   return <section ref={juntar} className={cx("event-stream",className)} aria-label={label??s.eventStreamLabel} aria-busy={follow||undefined} {...props}>
+    {temEspera&&<div ref={espera} className="event-pending">
+      <Button variant="secondary" size="sm" leadingIcon="arrow-up" onPress={onShowPending}><NumeroQueRola>{String(pendingCount)}</NumeroQueRola>&nbsp;{s.eventStreamNew}</Button>
+    </div>}
     {grupos.map((g,gi)=><React.Fragment key={g.nome??gi}>
       {g.nome&&<p className="event-group">{g.nome}</p>}
       <div className="event-group-feed" role="feed" aria-label={g.nome??label??s.eventStreamLabel}>
-        {g.itens.map(e=><article key={e.id} className="event-item" data-severity={e.severity??"info"} aria-labelledby={`ev-${e.id}`}>
+        {g.itens.map(e=><article key={e.id} className="event-item" data-severity={e.severity??"info"} data-unread={e.unread||undefined} data-event-id={e.unread!=null?e.id:undefined} aria-labelledby={`ev-${e.id}`}>
           <span className="event-dot" aria-hidden="true"/>
           <div className="event-body">
-            <span id={`ev-${e.id}`}>{e.title}</span>
+            <span id={`ev-${e.id}`}>{e.unread&&<span className="sr-only">{s.notificationUnread} </span>}{e.title}</span>
             {e.detail&&<span className="hint">{e.detail}</span>}
           </div>
           {e.time&&<time className="event-time">{e.time}</time>}
+          {e.unread&&<span className="event-unread" aria-hidden="true"/>}
         </article>)}
       </div>
     </React.Fragment>)}
@@ -317,7 +340,9 @@ export function EventStream({events,label,follow,className,ref,...props}:HTMLAtt
   </section>;
 }
 
-export interface TraceSpan{id:string;label:ReactNode;start:number;end:number;kind?:string;depth?:number;error?:boolean}
+export interface TraceSpan{id:string;label:ReactNode;start:number;end:number;kind?:string;depth?:number;error?:boolean;
+  /** O lote 152: o passo que ainda está rodando — a ponta da barra fica reta e brilha; ao terminar, o canto arredonda. */
+  active?:boolean}
 
 // TraceTimeline — quanto cada passo demorou, em cascata.
 //
@@ -330,19 +355,26 @@ export interface TraceSpan{id:string;label:ReactNode;start:number;end:number;kin
 // (chamada de modelo, execução de ferramenta, busca…). Cor por categoria numa paleta travada é
 // o mesmo defeito que o H.a recusou; `kind` entra como TEXTO, que é legível também por
 // quem não distingue as cores.
-export function TraceTimeline({spans,label,className,ref,...props}:OlHTMLAttributes<HTMLOListElement>&RefAttributes<HTMLOListElement>&{spans:TraceSpan[];label?:string}){
+export function TraceTimeline({spans,label,connectors,className,ref,...props}:OlHTMLAttributes<HTMLOListElement>&RefAttributes<HTMLOListElement>&{spans:TraceSpan[];label?:string;
+  /** O lote 152: liga cada passo de dentro (`depth` > 0) ao passo de quem ele saiu, por uma linha que desce do trilho do pai
+   *  até o começo da barra dele. A do passo que chega se desenha de cima para baixo. */
+  connectors?:boolean}){
   const s=useAureaStrings();
   // o lote 138c: o passo novo sobe do borrão; a barra que cresce com o tempo anda com a mola (no CSS)
   const el=React.useRef<HTMLOListElement|null>(null);
   useListaQueRecebe(el,".trace-span","sobe");
+  useConectoresDoRastro(el,!!connectors);
   const juntar=React.useMemo(()=>juntarRef(ref,el),[ref]);
+  // o pai de cada passo: o mais perto acima dele com um nível a menos
+  const pais=connectors?spans.map((sp,i)=>{const d=sp.depth??0;if(d<=0)return -1;for(let j=i-1;j>=0;j--)if((spans[j]!.depth??0)===d-1)return j;return -1}):null;
   const min=Math.min(...spans.map(x=>x.start),0);
   const max=Math.max(...spans.map(x=>x.end),min+1);
   const janela=max-min||1;
   return <ol ref={juntar} className={cx("trace",className)} aria-label={label??s.traceLabel} {...props}>
-    {spans.map(sp=>{
+    {spans.map((sp,i)=>{
       const off=((sp.start-min)/janela)*100,larg=Math.max(((sp.end-sp.start)/janela)*100,1);
-      return <li key={sp.id} className="trace-span" data-error={sp.error||undefined} style={{["--trace-depth" as string]:String(sp.depth??0)}}>
+      const pai=pais?.[i]??-1;
+      return <li key={sp.id} className="trace-span" data-error={sp.error||undefined} data-active={sp.active||undefined} data-span-id={pai>=0?sp.id:undefined} style={{["--trace-depth" as string]:String(sp.depth??0)}}>
         <span className="trace-label">{sp.label}{sp.kind&&<span className="hint"> · {sp.kind}</span>}</span>
         {/* A barra é meter: ela representa uma medida dentro de uma faixa conhecida, e
             não o progresso de uma tarefa. `aria-valuetext` diz a duração em número,
@@ -351,6 +383,7 @@ export function TraceTimeline({spans,label,className,ref,...props}:OlHTMLAttribu
               aria-valuemin={min} aria-valuemax={max} aria-valuenow={sp.end-sp.start}
               aria-valuetext={`${sp.end-sp.start}`}>
           <span className="trace-bar" style={{insetInlineStart:`${off}%`,inlineSize:`${larg}%`}}/>
+          {pai>=0&&<span className="trace-link" data-parent={pai} aria-hidden="true" style={{insetInlineStart:`${off}%`}}/>}
         </span>
       </li>;
     })}
@@ -358,24 +391,58 @@ export function TraceTimeline({spans,label,className,ref,...props}:OlHTMLAttribu
 }
 
 export type HealthState="operational"|"degraded"|"down"|"maintenance"|"unknown";
-export interface HealthEntry{id:string;name:ReactNode;state:HealthState;detail?:ReactNode}
+export interface HealthEntry{id:string;name:ReactNode;state:HealthState;detail?:ReactNode;
+  /** O lote 152: o tempo de resposta recente, do mais velho ao mais novo. A linha dele aparece embaixo da grade quando o
+   *  componente está escolhido (`selectedId`), e muda de forma ao trocar de escolhido. */
+  latency?:number[]}
 const SAUDE:Record<HealthState,"neutral"|"info"|"success"|"warning"|"danger">={
   operational:"success",degraded:"warning",down:"danger",maintenance:"info",unknown:"neutral",
 };
 
 // HealthMatrix — o que está de pé, numa grade.
-export function HealthMatrix({entries,label,className,...props}:HTMLAttributes<HTMLUListElement>&RefAttributes<HTMLUListElement>&{entries:HealthEntry[];label?:string}){
+export function HealthMatrix({entries,label,selectedId,onSelect,className,ref,...props}:Omit<HTMLAttributes<HTMLUListElement>,"onSelect">&RefAttributes<HTMLUListElement>&{entries:HealthEntry[];label?:string;
+  /** O lote 152: o componente escolhido — o fundo dele fica tingido, e o destaque desliza até o próximo escolhido. */
+  selectedId?:string;
+  /** O lote 152: cada célula vira um botão que escolhe o componente. */
+  onSelect?:(id:string)=>void}){
   const s=useAureaStrings();
-  return <ul className={cx("health-matrix",className)} aria-label={label??s.healthLabel} {...props}>
-    {entries.map(e=><CelulaDeSaude key={e.id} entrada={e} rotulo={proprio(s.healthState,e.state)}/>)}
+  const el=React.useRef<HTMLUListElement|null>(null);
+  useDestaqueDaSaude(el,selectedId);
+  const juntar=React.useMemo(()=>juntarRef(ref,el),[ref]);
+  const escolhida=selectedId!=null?entries.find(e=>e.id===selectedId):undefined;
+  const grade=<ul ref={juntar} className={cx("health-matrix",!(escolhida?.latency?.length)&&className)} aria-label={label??s.healthLabel} {...props}>
+    {entries.map(e=><CelulaDeSaude key={e.id} entrada={e} rotulo={proprio(s.healthState,e.state)} escolhida={selectedId!=null?e.id===selectedId:undefined} onSelect={onSelect}/>)}
   </ul>;
+  if(!escolhida?.latency?.length)return grade;
+  return <div className={cx("health-matrix-wrap",className)}>{grade}<LinhaDeLatencia nome={escolhida.name} valores={escolhida.latency} rotulo={s.healthLatency}/></div>;
+}
+// A LINHA DE LATÊNCIA (o lote 152): 24 pontos, sempre (a série se reamostra), para o desenho de um componente virar o do
+// outro ponto a ponto — o `d` do caminho é propriedade de CSS, e a transição dele (no CSS) muda a forma com a mola suave.
+// Onde o navegador não anima o `d`, a linha troca de uma vez. O valor mais alto e o mais baixo vão no nome, por extenso.
+const PONTOS=24;
+function caminhoDaLatencia(v:number[]){
+  const n=v.length,max=Math.max(...v),min=Math.min(...v),faixa=max-min||1;
+  const y=(i:number)=>{const x=(i/(PONTOS-1))*(n-1),a=Math.floor(x),b=Math.min(n-1,a+1),f=x-a;return v[a]!+(v[b]!-v[a]!)*f};
+  return Array.from({length:PONTOS},(_,i)=>`${i?"L":"M"}${((i/(PONTOS-1))*100).toFixed(2)} ${(22-((y(i)-min)/faixa)*20).toFixed(2)}`).join(" ");
+}
+function LinhaDeLatencia({nome,valores,rotulo}:{nome:ReactNode;valores:number[];rotulo:string}){
+  const d=caminhoDaLatencia(valores);
+  const leitura=`${rotulo}${typeof nome==="string"?` · ${nome}`:""}: ${Math.min(...valores)}–${Math.max(...valores)}`;
+  return <figure className="health-latency">
+    <figcaption className="hint">{rotulo}{typeof nome==="string"||typeof nome==="number"?<> · {nome}</>:null}</figcaption>
+    <svg viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label={leitura}>
+      <path d={d} style={{d:`path("${d}")`} as React.CSSProperties} vectorEffect="non-scaling-stroke"/>
+    </svg>
+  </figure>;
 }
 // Uma célula por componente, para cada uma ter o seu estado que troca (o lote 138c): a marcação é a de antes.
-function CelulaDeSaude({entrada:e,rotulo}:{entrada:HealthEntry;rotulo?:string}){
+function CelulaDeSaude({entrada:e,rotulo,escolhida,onSelect}:{entrada:HealthEntry;rotulo?:string;escolhida?:boolean;onSelect?:(id:string)=>void}){
   const el=React.useRef<HTMLSpanElement|null>(null);
   useEstadoQueTroca(el,rotulo);
-  return <li className="health-cell" data-state={e.state}>
-    <span className="health-name">{e.name}</span>
+  return <li className="health-cell" data-state={e.state} data-selected={escolhida||undefined}>
+    {onSelect
+      ?<button type="button" className="health-name health-select" aria-pressed={!!escolhida} onClick={()=>onSelect(e.id)}>{e.name}</button>
+      :<span className="health-name">{e.name}</span>}
     <Status ref={el} variant={proprio(SAUDE,e.state)}>{rotulo}</Status>
     {e.detail&&<span className="hint">{e.detail}</span>}
   </li>;
@@ -472,7 +539,10 @@ export type CostState="under"|"near"|"over";
 // Sem `softLimit` NÃO EXISTE estado de aviso. A tentação era derivar um em 80% do teto;
 // 80% é um número inventado, e um alerta que aparece sozinho num limiar que ninguém
 // configurou é ruído com aparência de política.
-export function CostMeter({spent,limit,softLimit,currency="USD",locale="en-US",period,segments,label,className,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{spent:number;limit?:number;softLimit?:number;currency?:string;locale?:string;period?:ReactNode;segments?:CostSegment[];label?:string}){
+export function CostMeter({spent,limit,softLimit,currency="USD",locale="en-US",period,segments,label,history,className,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{spent:number;limit?:number;softLimit?:number;currency?:string;locale?:string;period?:ReactNode;segments?:CostSegment[];label?:string;
+  /** O lote 152: o gasto ACUMULADO ao longo do período, do começo até agora. Vira a linha do gasto, embaixo do número; com
+   *  `limit`, a altura é a parte do teto. A linha se desenha quando aparece, e o trecho novo quando chega um ponto. */
+  history?:number[]}){
   const s=useAureaStrings();
   const fmt=(n:number)=>dinheiro(n,currency,locale);
   const estado:CostState=limit!=null&&spent>=limit?"over":softLimit!=null&&spent>=softLimit?"near":"under";
@@ -494,9 +564,32 @@ export function CostMeter({spent,limit,softLimit,currency="USD",locale="en-US",p
       </span>
       <p className="hint">{spent<limit?`${fmt(limit-spent)} ${s.costMeterRemaining}`:s.costMeterExceeded} · {fmt(limit)}</p>
     </>}
+    {history&&history.length>1&&<LinhaDoGasto valores={history} teto={limit} leitura={`${typeof label==="string"?label:s.costMeterLabel}: ${history.map(fmt).join(", ")}`}/>}
     {!!segments?.length&&<DataList items={segments.map(g=>({term:g.label,value:fmt(g.amount)}))}/>}
     {estado!=="under"&&<Alert variant={estado==="over"?"danger":"warning"}>{estado==="over"?s.costMeterOver:s.costMeterNear}</Alert>}
   </section>;
+}
+
+// A LINHA DO GASTO (o lote 152): o caminho é o gasto acumulado; com teto, a altura é a parte dele. Ela se DESENHA quando
+// aparece depois de montada, e quando chega um ponto novo só o trecho novo se desenha (o traço que se desenha, da ADR-0096).
+function LinhaDoGasto({valores,teto,leitura}:{valores:number[];teto?:number;leitura:string}){
+  const topo=Math.max(teto??0,...valores)||1,n=valores.length;
+  const d=valores.map((v,i)=>`${i?"L":"M"}${((i/(n-1))*100).toFixed(2)} ${(22-(v/topo)*20).toFixed(2)}`).join(" ");
+  const caminho=React.useRef<SVGPathElement|null>(null);
+  const antes=React.useRef<number|null>(null);
+  React.useLayoutEffect(()=>{
+    const de=antes.current;antes.current=n;
+    const p=caminho.current;
+    if(de===n||!p||typeof p.getTotalLength!=="function"||!podeAnimar(p.ownerSVGElement))return;
+    const mola=molaDoToken(p,"smooth");if(!mola)return;
+    // na primeira vez em que aparece, a linha inteira; quando cresce, só o trecho novo (a parte da largura que entrou)
+    const feito=de==null?0:Math.min(1,(de-1)/(n-1));
+    const L=p.getTotalLength();
+    p.animate([{strokeDasharray:`${L}`,strokeDashoffset:`${L*(1-feito)}`},{strokeDasharray:`${L}`,strokeDashoffset:"0"}],mola);
+  },[n]);
+  return <svg className="cost-meter-line" viewBox="0 0 100 24" preserveAspectRatio="none" role="img" aria-label={leitura}>
+    <path ref={caminho} d={d} vectorEffect="non-scaling-stroke"/>
+  </svg>;
 }
 
 // As três ESPÉCIES de memória — episódica, semântica, procedural — são o vocabulário que
@@ -527,11 +620,14 @@ export interface MemoryRecord{id:string;content:ReactNode;scope:MemoryScope;oper
 // barril leve. Importá-lo aqui faria quem instala a biblioteca pelo Button passar a precisar
 // da tabela. O plano previa o contrário; a fronteira do pacote vence o plano. Quem quiser
 // ordenar e filtrar o razão compõe as duas coisas na aplicação — o exemplo do catálogo mostra.
-export function MemoryLedger({records,label,className,ref,...props}:OlHTMLAttributes<HTMLOListElement>&RefAttributes<HTMLOListElement>&{records:MemoryRecord[];label?:string}){
+export function MemoryLedger({records,label,enterFrom,className,ref,...props}:OlHTMLAttributes<HTMLOListElement>&RefAttributes<HTMLOListElement>&{records:MemoryRecord[];label?:string;
+  /** O lote 152: o elemento de onde a memória nova sai (o campo em que a pessoa a escreveu). A linha nova desliza de lá até o
+   *  lugar dela, enquanto o espaço abre. */
+  enterFrom?:React.RefObject<HTMLElement|null>}){
   const s=useAureaStrings();
   // o lote 138c: a linha nova sobe do borrão e as outras deslizam até o lugar (o filtro fecha os vãos); a origem abre com a mola
   const el=React.useRef<HTMLOListElement|null>(null);
-  useListaQueRecebe(el,".memory-entry","sobe");
+  useListaQueRecebe(el,".memory-entry","sobe",false,enterFrom);
   useDetalhesQueAbrem(el);
   const juntar=React.useMemo(()=>juntarRef(ref,el),[ref]);
   return <ol ref={juntar} className={cx("memory-ledger",className)} aria-label={label??s.memoryLabel} {...props}>

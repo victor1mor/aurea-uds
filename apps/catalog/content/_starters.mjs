@@ -1538,6 +1538,15 @@ export function Actions() {
       eixo({titulo: "Footer widths", descricao: "On the footer, how far the content grows, on the Container's scale. inline is the one-line footer.",
         Comp: A.Section, nome: "Section", prop: "maxWidth", valores: ["sm", "md", "lg", "xl", "2xl", "docs", "full"],
         base: {variant: "footer", layout: "inline", legal: "© 2026 Acme"}, estilo: {display: "grid", width: "100%"}}),
+      {
+        title: "An opening that rises",
+        description: "With reveal, on load the eyebrow, title, description and actions rise in reading order, and the media after them. "
+          + "They rise from behind a line, without fading. With reduced motion, the opening appears still.",
+        code: `<Section variant="hero" reveal title="Reports, ready by nine"
+  description="Every team gets its numbers before the first meeting."
+  actions={<Button variant="primary">Get started</Button>} />`,
+        render: () => h(Abertura152),
+      },
       eixo({titulo: "An opening further down", descricao: "On the hero, the title is the page's h1 by default; titleAs=\"h2\" when the band opens a section further down the page.",
         Comp: A.Section, nome: "Section", prop: "titleAs", valores: ["h2"],
         base: {variant: "hero", spacing: "sm", title: "Reports, ready by nine", description: "Every team gets its numbers before the first meeting."},
@@ -1745,6 +1754,19 @@ export function Actions() {
 />`,
     render: () => h("div", {style: wide}, h(A.MessageComposer,
       {placeholder: "Message the team…", onSend: () => {}})),
+    examples: [
+      {
+        title: "Send becomes stop",
+        description: "While generating is true and onStop is given, the send button becomes the stop button. It is the same button, "
+          + "so focus is kept; the arrow morphs into the square. Send something to see it.",
+        code: `<MessageComposer
+  onSend={text => ask(text)}
+  generating={generating}
+  onStop={() => stop()}
+/>`,
+        render: () => h(Gerar152),
+      },
+    ],
   },
   MessageList: {
     code: `<MessageList messages={[
@@ -1771,6 +1793,38 @@ export function Actions() {
             id: String(i + 1), author: i % 2 ? "You" : "Analyst", time: `09:${String(10 + i).padStart(2, "0")}`,
             direction: i % 2 ? "outgoing" : "incoming", avatar: i % 2 ? undefined : {fallback: "AN"},
             body: `Message ${i + 1} of the long thread.`}))})),
+      },
+      {
+        title: "A reply that streams in",
+        description: "While streaming is true and the body is text, each new chunk fades in and the text already on screen stays still. "
+          + "When it turns false, the reply is one text again. thinking shows the working shimmer above it.",
+        code: `<MessageList messages={[
+  {id: "1", author: "You", direction: "outgoing", body: "Summarize the report."},
+  {id: "2", author: "Analyst", direction: "incoming", body: partial, streaming: !done, thinking: !partial},
+]} />`,
+        render: () => h(Conversa152),
+      },
+      {
+        title: "Reactions",
+        description: "Reactions are pills under the bubble. A new one grows in and the count rolls. With onReact, each is a toggle button; "
+          + "aria-pressed says whether you reacted.",
+        code: `<MessageList
+  messages={[{id: "1", author: "Analyst", body: "The sweep is green.",
+    reactions: [{id: "up", emoji: "👍", label: "Thumbs up", count: 3, selected: true}]}]}
+  onReact={(message, reaction) => toggle(message.id, reaction.id)}
+/>`,
+        render: () => h(Reacoes152),
+      },
+      {
+        title: "Parts that fold",
+        description: "A <details> inside a message (the reasoning, a tool's output) opens by height on the smooth spring.",
+        code: `<MessageList messages={[{id: "1", author: "Analyst", body: <>
+  <details><summary>Thought for 4 seconds</summary><p>Checked the three files first.</p></details>
+  <p>All three files agree.</p>
+</>}]} />`,
+        render: () => h("div", {style: wide}, h(A.MessageList, {label: "Folding parts", messages: [{id: "1", author: "Analyst", avatar: {fallback: "AN"},
+          body: h(Fragment, null, h("details", null, h("summary", null, "Thought for 4 seconds"), h("p", null, "Checked the three files first.")),
+            h("p", null, "All three files agree."))}]})),
       },
     ],
   },
@@ -1951,6 +2005,29 @@ export function Actions() {
       {id: "1", title: "Run started", time: "10:02", group: "Today", severity: "info"},
       {id: "2", title: "Index rebuilt", time: "10:03", severity: "success", detail: "1 204 documents"},
       {id: "3", title: "Tool denied", time: "10:04", severity: "danger", detail: "shell, out of scope"}]}),
+    examples: [
+      {
+        title: "New events wait behind a button",
+        description: "pendingCount new events wait behind a button above the list, so nothing slides under the reader. "
+          + "The button opens its own row; pressing it calls onShowPending, and the app puts them on top.",
+        code: `<EventStream
+  events={events}
+  pendingCount={waiting.length}
+  onShowPending={() => showWaiting()}
+/>`,
+        render: () => h(Espera152),
+      },
+      {
+        title: "Unread events",
+        description: "An unread event has a dot in the brand color at the end of its row. When several are marked read at once, "
+          + "a hairline sweeps down the list and each dot lets go as it passes.",
+        code: `<EventStream events={[
+  {id: "1", title: "Run started", time: "10:02", unread: true},
+  {id: "2", title: "Index rebuilt", time: "10:03", unread: true},
+]} />`,
+        render: () => h(Lidos152),
+      },
+    ],
   },
   TraceTimeline: {
     install: 'import {TraceTimeline} from "@aurea-uds/react";',
@@ -1963,6 +2040,19 @@ export function Actions() {
       {id: "2", label: "retrieve", start: 40, end: 380, depth: 1, kind: "tool"},
       {id: "3", label: "generate", start: 400, end: 880, depth: 1, kind: "model"},
       {id: "4", label: "guardrail", start: 880, end: 900, depth: 2, error: true}]}),
+    examples: [
+      {
+        title: "A span still running, and connectors",
+        description: "active marks the span still running: its leading edge is square and shines, and when it ends the corner rounds off. "
+          + "connectors links each nested span to the one it came from; a new one draws in from the top.",
+        code: `<TraceTimeline connectors spans={[
+  {id: "1", label: "invoke", start: 0, end: 900},
+  {id: "2", label: "retrieve", start: 40, end: 380, depth: 1},
+  {id: "3", label: "generate", start: 400, end: 700, depth: 1, active: true},
+]} />`,
+        render: () => h(Rastro152),
+      },
+    ],
   },
   HealthMatrix: {
     install: 'import {HealthMatrix} from "@aurea-uds/react";',
@@ -1982,6 +2072,22 @@ export function Actions() {
       {id: "2", name: "Workers", state: "degraded", detail: "2 of 6 lagging"},
       {id: "3", name: "Search", state: "down"},
       {id: "4", name: "Billing", state: "maintenance"}]})),
+    examples: [
+      {
+        title: "Choose a component",
+        description: "With selectedId the chosen cell is tinted, and the highlight glides to the next one. onSelect makes each cell a toggle button. "
+          + "When the chosen entry has latency, its line shows under the grid and morphs between components.",
+        code: `<HealthMatrix
+  selectedId={selected}
+  onSelect={setSelected}
+  entries={[
+    {id: "api", name: "API", state: "operational", latency: [120, 140, 130, 180]},
+    {id: "db", name: "Database", state: "degraded", latency: [40, 300, 260, 60]},
+  ]}
+/>`,
+        render: () => h(Saude152),
+      },
+    ],
   },
   InterAgentMessage: {
     install: 'import {InterAgentMessage} from "@aurea-uds/react";',
@@ -2061,6 +2167,15 @@ export function Actions() {
       segments: [{id: "i", label: "Input", amount: 31.4},
                  {id: "o", label: "Output", amount: 49.7},
                  {id: "c", label: "Cache read", amount: 3.1}]}),
+    examples: [
+      {
+        title: "The spend line",
+        description: "history is the cumulative spend over the period. It becomes the line under the number; with limit, its height is the share of it. "
+          + "When a point arrives, only the new stretch draws.",
+        code: `<CostMeter spent={30} limit={100} history={[4, 11, 19, 30]} period="This month" />`,
+        render: () => h(Gasto152),
+      },
+    ],
   },
   MemoryLedger: {
     install: 'import {MemoryLedger} from "@aurea-uds/react";',
@@ -2077,6 +2192,17 @@ export function Actions() {
       {id: "2", content: "Deploys on Fridays are blocked", scope: "procedural", operation: "recalled", time: "10:18",
        source: "Team runbook, section 4."},
       {id: "3", content: "Old shipping address", scope: "episodic", operation: "forgotten", time: "10:41"}]}),
+    examples: [
+      {
+        title: "From the field where it was written",
+        description: "enterFrom is the element a new memory comes from. The new row glides from there to its place while its slot opens.",
+        code: `const field = useRef(null);
+
+<Input ref={field} label="New memory" />
+<MemoryLedger records={records} enterFrom={field} />`,
+        render: () => h(Memoria152),
+      },
+    ],
   },
   Skeleton: {
     code: `<Skeleton style={{height: "0.875rem", width: "70%"}} />
@@ -3032,3 +3158,78 @@ ${["neutral", "primary", "info", "success", "warning", "danger"].map((v) => `  {
     ],
   },
 };
+
+// ── Os exemplos do lote 152 (os agentes, a conversa e os blocos com vida): cada um com o botão que muda o dado, para o
+// movimento se ver na página da peça. ─────────────────────────────────────────────────────────────────────────────────────
+const RESPOSTA_152 = "All three reports agree: revenue grew in every region, and the north grew the most.".split(" ");
+function Conversa152() {
+  const [n, setN] = useState(-1);
+  useEffect(() => {
+    if (n < 0 || n >= RESPOSTA_152.length) return;
+    const t = setTimeout(() => setN((x) => Math.min(RESPOSTA_152.length, x + 3)), n === 0 ? 900 : 120);
+    return () => clearTimeout(t);
+  }, [n]);
+  const msgs = [{id: "1", author: "You", direction: "outgoing", body: "Summarize the report."}];
+  if (n >= 0) msgs.push({id: "2", author: "Analyst", direction: "incoming", avatar: {fallback: "AN"},
+    body: RESPOSTA_152.slice(0, n).join(" "), streaming: n < RESPOSTA_152.length, thinking: n === 0});
+  return h("div", {style: {...stack, ...wide}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setN(0)}, "Ask again"),
+    h(A.MessageList, {label: "Streaming reply", messages: msgs}));
+}
+function Reacoes152() {
+  const [rs, setRs] = useState([{id: "up", emoji: "👍", label: "Thumbs up", count: 3, selected: true}, {id: "eyes", emoji: "👀", label: "Eyes", count: 1}]);
+  const alternar = (_m, r) => setRs((x) => x.map((y) => y.id === r.id ? {...y, selected: !y.selected, count: y.count + (y.selected ? -1 : 1)} : y));
+  return h("div", {style: {...stack, ...wide}},
+    h(A.Button, {variant: "secondary", size: "sm", onPress: () => setRs((x) => x.some((y) => y.id === "fire") ? x : [...x, {id: "fire", emoji: "🔥", label: "Fire", count: 1}])}, "Add a reaction"),
+    h(A.MessageList, {label: "Reactions", onReact: alternar, messages: [{id: "1", author: "Analyst", avatar: {fallback: "AN"}, body: "The sweep is green.", reactions: rs}]}));
+}
+function Gerar152() {
+  const [g, setG] = useState(false);
+  return h("div", {style: wide}, h(A.MessageComposer, {placeholder: "Ask something…", onSend: () => setG(true), generating: g, onStop: () => setG(false)}));
+}
+function Espera152() {
+  const [ev, setEv] = useState([{id: "1", title: "Run started", time: "10:02"}, {id: "2", title: "Index rebuilt", time: "10:03", severity: "success"}]);
+  const [n, setN] = useState(0);
+  return h("div", {style: {...stack, ...wide}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setN((x) => x + 1)}, "An event arrives"),
+    h(A.EventStream, {label: "Waiting events", events: ev, pendingCount: n, onShowPending: () => {
+      setEv((x) => [...Array.from({length: n}, (_, i) => ({id: `w${x.length + i}`, title: `New event ${x.length + i - 1}`, time: "10:05"})), ...x]); setN(0); }}));
+}
+function Lidos152() {
+  const [lidos, setLidos] = useState(false);
+  const ev = ["Run started", "Index rebuilt", "Tool approved", "Run finished"].map((t, i) => ({id: String(i), title: t, time: `10:0${i + 2}`, unread: !lidos}));
+  return h("div", {style: {...stack, ...wide}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setLidos((x) => !x)}, lidos ? "Mark as unread" : "Mark all as read"),
+    h(A.EventStream, {label: "Unread events", events: ev}));
+}
+function Rastro152() {
+  const [fim, setFim] = useState(false);
+  return h("div", {style: {...stack, width: "100%"}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setFim((x) => !x)}, fim ? "Run again" : "Finish the span"),
+    h(A.TraceTimeline, {connectors: true, label: "Trace with connectors", spans: [{id: "1", label: "invoke", start: 0, end: 900},
+      {id: "2", label: "retrieve", start: 40, end: 380, depth: 1, kind: "tool"},
+      {id: "3", label: "generate", start: 400, end: fim ? 880 : 700, depth: 1, kind: "model", active: !fim},
+      ...(fim ? [{id: "4", label: "guardrail", start: 880, end: 900, depth: 2}] : [])]}));
+}
+function Saude152() {
+  const [esc, setEsc] = useState("api");
+  return h("div", {style: {width: "100%"}}, h(A.HealthMatrix, {label: "Services", selectedId: esc, onSelect: setEsc, entries: [
+    {id: "api", name: "API", state: "operational", detail: "p95 82 ms", latency: [120, 140, 130, 180, 160, 150, 140]},
+    {id: "db", name: "Database", state: "degraded", detail: "slow queries", latency: [40, 80, 300, 260, 90, 60, 70]},
+    {id: "q", name: "Queue", state: "operational", latency: [10, 12, 11, 30, 12, 10, 11]}]}));
+}
+function Gasto152() {
+  const [hs, setHs] = useState([4, 11, 19, 30]);
+  return h("div", {style: {...stack, ...wide}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setHs((x) => x[x.length - 1] > 90 ? [4, 11, 19, 30] : [...x, x[x.length - 1] + 12])}, "Spend more"),
+    h(A.CostMeter, {spent: hs[hs.length - 1], limit: 100, softLimit: 80, period: "This month", history: hs}));
+}
+function Memoria152() {
+  const campo = {current: null};
+  const [rs, setRs] = useState([{id: "1", content: "Prefers metric units", scope: "semantic", operation: "added", time: "10:02"}]);
+  const ref = (el) => { campo.current = el; };
+  const guardar = () => setRs((x) => [{id: String(x.length + 1), content: campo.current?.value || "A new fact", scope: "semantic", operation: "added", time: "10:30"}, ...x]);
+  return h("div", {style: {...stack, ...wide}}, h(A.Input, {ref, label: "New memory", defaultValue: "Works from Lisbon"}),
+    h(A.Button, {variant: "secondary", size: "sm", onPress: guardar}, "Remember"), h(A.MemoryLedger, {label: "Memory", records: rs, enterFrom: campo}));
+}
+function Abertura152() {
+  const [k, setK] = useState(0);
+  return h("div", {style: {display: "grid", width: "100%", gap: "var(--space-3)"}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setK((x) => x + 1)}, "Load it again"),
+    h(A.Section, {key: k, variant: "hero", reveal: true, spacing: "sm", title: "Reports, ready by nine",
+      description: "Every team gets its numbers before the first meeting.", actions: h(A.Button, {variant: "primary"}, "Get started")}));
+}
