@@ -15,7 +15,8 @@ import { Slider as BaseSlider } from "@base-ui/react/slider";
 import { RadioGroup as BaseRadioGroup } from "@base-ui/react/radio-group";
 import { Radio as BaseRadio } from "@base-ui/react/radio";
 import { useDirection } from "@base-ui/react/direction-provider";
-import { useSliderElastico, useFilaQueAnda, molaDoToken, abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha, NumeroQueRola } from "./vida-client.js";
+import { useSliderElastico, useFilaQueAnda, molaDoToken, abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha, NumeroQueRola, animarMola } from "./vida-client.js";
+import { MOLAS } from "./molas.js";
 import { cx, useAureaStrings, useSpriteUrl, usePortalContainer, useReorder, useDeslize, controlesRotulaveis, controlesQueRecebemOErro } from "./internal.js";
 import { COLOR_CHANNELS, areaBackground, channelRange, colorName, corToHex, formatChannel, getChannel, hsbToRgb, parseColor, pureHue, setChannel, spaceOf, trackBackground } from "./color.js";
 import { Popover as BasePopover } from "@base-ui/react/popover";
@@ -265,6 +266,7 @@ function TrilhaDeCor({ cor, onCor, channel, colorSpace, label, labelHidden, show
  *  página — o erro que já veio no carregamento não "aparece"), FECHA com a firme quando some (o texto de antes fica
  *  desenhado durante o fechar, escondido do leitor de tela, que já não o ouve), e, quando a frase MUDA, só as palavras
  *  novas sobem do borrão. Em repouso: `<span class id>texto</span>`, como sempre. */
+const TEM_NUMERO = /\d/;
 function LinhaDoCampo({ className, id, children }) {
     const ref = React.useRef(null);
     const tem = children != null && children !== false && children !== "";
@@ -273,6 +275,10 @@ function LinhaDoCampo({ className, id, children }) {
     const [tinha, setTinha] = React.useState(tem);
     const [saindo, setSaindo] = React.useState(null);
     const [troca, setTroca] = React.useState(null);
+    // O lote 147: a palavra COM NÚMERO que muda ("8 caracteres" → "12 caracteres") rola algarismo por algarismo, em vez de
+    // subir. Ela nasce com o número de antes e, no quadro seguinte (`rolar`), recebe o novo — é a troca que o rolo anima.
+    const [rolar, setRolar] = React.useState(false);
+    const aoRolar = React.useRef(() => { });
     // a troca de estado é lida NA RENDERIZAÇÃO (o estado derivado do React): o texto de antes precisa estar na tela no
     // mesmo quadro em que o `error` sai das props
     if (tem !== tinha) {
@@ -299,8 +305,10 @@ function LinhaDoCampo({ className, id, children }) {
     React.useLayoutEffect(() => {
         if (!tem || typeof children !== "string" || typeof de !== "string" || de === children || !de)
             return;
-        if (podeAnimar(ref.current) && jaMexeu())
+        if (podeAnimar(ref.current) && jaMexeu()) {
+            setRolar(false);
             setTroca({ de, para: children });
+        }
     }, [children]);
     React.useLayoutEffect(() => {
         const el = ref.current;
@@ -315,25 +323,42 @@ function LinhaDoCampo({ className, id, children }) {
         let ordem = 0;
         const animacoes = [];
         el.querySelectorAll("[data-palavra]").forEach((p, i) => {
-            if (velhas[i] === p.textContent)
+            if (velhas[i] === p.textContent || p.hasAttribute("data-rola"))
                 return;
             animacoes.push(p.animate([{ opacity: 0, transform: "translateY(.4em)", filter: "blur(5px)" }, { opacity: 1, transform: "none", filter: "blur(0)" }], { ...tempo, delay: Math.min(ordem++, 8) * 30, fill: "backwards" }));
         });
-        if (!animacoes.length) {
+        const rolos = el.querySelectorAll("[data-rola]").length;
+        if (!animacoes.length && !rolos) {
             setTroca(null);
             return;
         }
-        let vivo = true;
-        Promise.all(animacoes.map(a => a.finished)).then(() => { if (vivo)
-            setTroca(null); }, () => { });
-        return () => { vivo = false; animacoes.forEach(a => a.cancel()); };
+        // a troca acaba quando as palavras pararam de subir E os números pararam de rolar
+        let vivo = true, faltam = rolos + (animacoes.length ? 1 : 0);
+        const um = () => { if (vivo && --faltam <= 0) {
+            setTroca(null);
+            setRolar(false);
+        } };
+        aoRolar.current = um;
+        if (animacoes.length)
+            Promise.all(animacoes.map(a => a.finished)).then(um, () => { });
+        const quadro = rolos ? requestAnimationFrame(() => { if (vivo)
+            setRolar(true); }) : 0;
+        return () => { vivo = false; cancelAnimationFrame(quadro); animacoes.forEach(a => a.cancel()); };
     }, [troca]);
     if (!tem && saindo == null)
         return null;
     if (!tem)
         return _jsx("span", { ref: ref, className: className, "aria-hidden": "true", children: saindo });
-    if (troca && troca.para === children)
-        return _jsx("span", { ref: ref, className: className, id: id, children: troca.para.split(" ").map((p, i) => _jsxs(React.Fragment, { children: [i > 0 ? " " : null, _jsx("span", { "data-palavra": "", className: "text-swap-letter", children: p })] }, i)) });
+    if (troca && troca.para === children) {
+        const velhas = troca.de.split(" ");
+        return _jsx("span", { ref: ref, className: className, id: id, children: troca.para.split(" ").map((p, i) => {
+                const v = velhas[i];
+                const rola = v !== undefined && v !== p && TEM_NUMERO.test(p) && TEM_NUMERO.test(v);
+                return _jsxs(React.Fragment, { children: [i > 0 ? " " : null, rola
+                            ? _jsx("span", { "data-palavra": "", "data-rola": "", children: _jsx(NumeroQueRola, { aoTerminar: () => aoRolar.current(), children: rolar ? p : v }) })
+                            : _jsx("span", { "data-palavra": "", className: "text-swap-letter", children: p })] }, i);
+            }) });
+    }
     return _jsx("span", { ref: ref, className: className, id: id, children: children });
 }
 /** Os algarismos do `NumberField` ROLAM quando o número muda pelos botões, pelas setas, pela roda ou pelo arrasto — nunca
@@ -382,6 +407,134 @@ function useNumeroQueRolaNoCampo(grupo) {
     const camada = rolo ? _jsx("span", { className: "number-field-roll", "aria-hidden": "true", style: rolo.caixa, children: _jsx(NumeroQueRola, { aoTerminar: () => setRolo(null), children: rolo.texto }) }) : null;
     return { aoMudar, rolando: !!rolo, camada, parar: () => { if (rolo)
             setRolo(null); } };
+}
+/** O NÚMERO FORÇA NO LIMITE (o lote 147): o toque que pediria passar do limite (no botão do limite, na seta do teclado ou no
+ *  segurar que chega lá) empurra o número um `--space-1` para o lado do toque — o + para cima, o − para baixo — e ele volta
+ *  com a mola firme. Toques seguidos (até 0,7 s um do outro) empurram um pouco mais, até o dobro. O número que rola, se
+ *  estiver rolando, vai junto. Com menos movimento, nada se move. Devolve `forcar(lado)`. */
+const PICO_DA_FIRME = (() => {
+    const { stiffness: k, damping: c, mass: m } = MOLAS.firm;
+    const w0 = Math.sqrt(k / m), z = c / (2 * Math.sqrt(k * m)), wd = w0 * Math.sqrt(Math.max(1e-6, 1 - z * z));
+    const tp = Math.atan(wd / (z * w0)) / wd;
+    return Math.exp(-z * w0 * tp) * Math.sin(wd * tp) / wd;
+})();
+function useNumeroQueForca(grupo) {
+    const empurroes = React.useRef({ lado: 0, quando: 0, n: 0 });
+    const parar = React.useRef(() => { });
+    React.useEffect(() => () => parar.current(), []);
+    return (lado) => {
+        const g = grupo.current;
+        if (!g || !podeAnimar(g))
+            return;
+        const agora = performance.now(), e = empurroes.current;
+        e.n = e.lado === lado && agora - e.quando < 700 ? e.n + 1 : 1;
+        e.lado = lado;
+        e.quando = agora;
+        const alvo = Math.min(2, 1 + (e.n - 1) * .25);
+        parar.current();
+        const pecas = () => g.querySelectorAll(".number-field-input,.number-field-roll");
+        parar.current = animarMola(0, 0, "firm", x => pecas().forEach(p => { p.style.translate = `0 calc(var(--space-1) * ${x.toFixed(3)})`; }), { v: -lado * alvo / PICO_DA_FIRME, eps: .002, aoFim: () => pecas().forEach(p => { p.style.translate = ""; }) });
+    };
+}
+/** SEGURAR ACELERA (o lote 147): o motor repete o botão num ritmo fixo (400 ms, depois de 60 em 60). Aqui o segurar é nosso:
+ *  um passo ao apertar, 400 ms de espera e então passos cada vez mais juntos (150 ms, × 0,86 a cada um, até 40). Cada passo
+ *  é o CLIQUE do próprio botão (o caminho do motor, o mesmo motivo e o mesmo arredondamento). No toque do celular, como no
+ *  motor: espera 50 ms para saber se o dedo está rolando a página (andou mais de 8, não conta), e o toque rápido dá um
+ *  passo só. O botão do limite (o motor o deixa alcançável, `aria-disabled`) não anda: o número força (`forcar`). */
+const SEGURAR = { espera: 400, primeiro: 150, fator: .86, maisRapido: 40, toque: 50, rolagem: 8 };
+function useSegurarQueAcelera(forcar) {
+    const parar = React.useRef(() => { });
+    React.useEffect(() => () => parar.current(), []);
+    return (lado) => (ev) => {
+        const b = ev.currentTarget, raiz = b.closest(".number-field");
+        if (ev.button || !raiz || raiz.hasAttribute("data-disabled") || raiz.hasAttribute("data-readonly") || b.hasAttribute("data-disabled"))
+            return;
+        // o segurar do motor sai; o clique dele (a cada passo) fica
+        ev.preventBaseUIHandler?.();
+        parar.current();
+        const toque = ev.pointerType === "touch" || ev.pointerType === "pen";
+        const x0 = ev.clientX, y0 = ev.clientY, win = b.ownerDocument.defaultView ?? window;
+        let vivo = true, andou = false, deu = false, n = 0, relogio = 0;
+        const passo = () => {
+            if (!vivo)
+                return false;
+            if (b.hasAttribute("data-disabled")) {
+                forcar(lado);
+                parar.current();
+                return false;
+            }
+            b.click();
+            deu = true;
+            return true;
+        };
+        const proximo = (espera) => { relogio = win.setTimeout(() => { if (passo())
+            proximo(Math.max(SEGURAR.maisRapido, SEGURAR.primeiro * SEGURAR.fator ** n++)); }, espera); };
+        const soltou = () => { if (toque && !deu && !andou && vivo)
+            b.click(); parar.current(); };
+        const moveu = (m) => { if (toque && Math.hypot(m.clientX - x0, m.clientY - y0) > SEGURAR.rolagem) {
+            andou = true;
+            parar.current();
+        } };
+        const semMenu = (m) => m.preventDefault();
+        win.addEventListener("pointerup", soltou);
+        win.addEventListener("pointercancel", soltou);
+        win.addEventListener("contextmenu", semMenu);
+        b.addEventListener("pointermove", moveu);
+        parar.current = () => {
+            vivo = false;
+            win.clearTimeout(relogio);
+            win.removeEventListener("pointerup", soltou);
+            win.removeEventListener("pointercancel", soltou);
+            win.removeEventListener("contextmenu", semMenu);
+            b.removeEventListener("pointermove", moveu);
+        };
+        if (toque) {
+            relogio = win.setTimeout(() => { if (!andou && passo())
+                proximo(SEGURAR.espera); }, SEGURAR.toque);
+            return;
+        }
+        // o mouse não tira o foco do campo, como no motor
+        ev.preventDefault();
+        raiz.querySelector(".number-field-input")?.focus({ preventScroll: true });
+        if (passo())
+            proximo(SEGURAR.espera);
+    };
+}
+/** O ANEL QUE DESLIZA (o `OTPField`, o lote 147): quando o foco anda de uma casa para outra do mesmo código (digitando, com as
+ *  setas ou com o clique), um anel com o foco da casa nova sai da casa velha e DESLIZA até a nova, com a mola firme; a casa
+ *  nova esconde o próprio anel só durante o deslize. Parado, o foco é o de sempre, desenhado pela casa. */
+function useAnelQueDesliza(raiz) {
+    React.useEffect(() => {
+        const el = raiz.current;
+        if (!el)
+            return;
+        let acabar = () => { };
+        const aoFocar = (e) => {
+            const nova = e.target, velha = e.relatedTarget;
+            acabar();
+            if (!nova.matches?.(".otp-slot") || !velha?.matches?.(".otp-slot") || !el.contains(velha) || !nova.matches(":focus-visible"))
+                return;
+            const mola = podeAnimar(el) ? molaDoToken(el, "firm") : null;
+            if (!mola)
+                return;
+            const cs = getComputedStyle(nova), re = el.getBoundingClientRect(), rv = velha.getBoundingClientRect(), rn = nova.getBoundingClientRect();
+            const anel = document.createElement("span");
+            anel.className = "otp-ring";
+            anel.setAttribute("aria-hidden", "true");
+            Object.assign(anel.style, { left: `${rv.left - re.left - el.clientLeft}px`, top: `${rv.top - re.top - el.clientTop}px`, inlineSize: `${rv.width}px`, blockSize: `${rv.height}px`,
+                borderRadius: cs.borderRadius, outline: `${cs.outlineWidth} solid ${cs.outlineColor}`, outlineOffset: cs.outlineOffset });
+            el.append(anel);
+            nova.setAttribute("data-ring-gliding", "");
+            const a = anel.animate([{ transform: "none" }, { transform: `translate(${rn.left - rv.left}px,${rn.top - rv.top}px)` }], mola);
+            acabar = () => { a.cancel(); anel.remove(); nova.removeAttribute("data-ring-gliding"); acabar = () => { }; };
+            a.finished.then(() => acabar(), () => { });
+        };
+        const aoSair = (e) => { if (!el.contains(e.relatedTarget))
+            acabar(); };
+        el.addEventListener("focusin", aoFocar);
+        el.addEventListener("focusout", aoSair);
+        return () => { el.removeEventListener("focusin", aoFocar); el.removeEventListener("focusout", aoSair); acabar(); };
+    }, []);
 }
 /** A casa do `OTPField` que recebe uma letra: a letra SOBE do borrão (uma camada por cima da casa, com a mesma letra; o
  *  texto da casa fica transparente só durante a subida). Colar enche várias casas: elas sobem em onda, da esquerda para a
@@ -660,6 +813,48 @@ export function SearchField({ icon = "magnifying-glass", className, size, width,
         el.dispatchEvent(new Event("input", { bubbles: true }));
         el.focus();
     };
+    // O lote 147: o "x" ENTRA crescendo de 0,5 com a mola firme e saindo de um borrão de `--space-05` (o mesmo do "x" do
+    // `Combobox`), quando passa a existir — o que já estava na tela ao carregar não entra; e SAI encolhendo, no tempo curto,
+    // escondido do leitor de tela e do clique enquanto sai. Com menos movimento, aparece e some na hora.
+    const comX = !!(clearable && cheio && !props.disabled && !props.readOnly);
+    const [xSaindo, setXSaindo] = React.useState(false);
+    const xRef = React.useRef(null);
+    // a saída é decidida NA RENDERIZAÇÃO (o estado derivado do React): o "x" que sai continua na tela no mesmo quadro
+    const [xAntes, setXAntes] = React.useState(comX);
+    if (xAntes !== comX) {
+        setXAntes(comX);
+        setXSaindo(!comX);
+    }
+    const tinhaX = React.useRef(comX);
+    React.useLayoutEffect(() => {
+        const era = tinhaX.current;
+        tinhaX.current = comX;
+        if (era === comX || !comX)
+            return;
+        const b = xRef.current?.querySelector(".btn");
+        if (!podeAnimar(b) || !jaMexeu())
+            return;
+        const firme = molaDoToken(b, "firm"), curto = tempoDaFolha(b, "fast", "standard");
+        if (!firme || !curto)
+            return;
+        b.animate([{ scale: ".5" }, { scale: "1" }], firme);
+        b.animate([{ opacity: 0, filter: "blur(var(--space-05))" }, { opacity: 1, filter: "blur(0)" }], curto);
+    }, [comX]);
+    React.useLayoutEffect(() => {
+        if (!xSaindo)
+            return;
+        const b = xRef.current?.querySelector(".btn");
+        const curto = b && podeAnimar(b) ? tempoDaFolha(b, "fast", "standard") : null;
+        if (!b || !curto) {
+            setXSaindo(false);
+            return;
+        }
+        const a = b.animate([{ scale: "1", opacity: 1, filter: "blur(0)" }, { scale: ".5", opacity: 0, filter: "blur(var(--space-05))" }], { ...curto, fill: "forwards" });
+        let vivo = true;
+        a.finished.then(() => { if (vivo)
+            setXSaindo(false); }, () => { });
+        return () => { vivo = false; a.cancel(); };
+    }, [xSaindo]);
     return _jsxs(InputGroup, { className: cx("search-field", className), width: width, children: [_jsx(InputGroupAddon, { children: _jsx(Icon, { name: icon, size: valorBase(size) === "sm" ? "sm" : undefined }) }), _jsx(Input, { type: "search", size: size, ref: ligarRef, ...props, onChange: e => { setTemTexto(e.currentTarget.value !== ""); onChange?.(e); esperar(e.currentTarget.value); }, onKeyDown: e => {
                     onKeyDown?.(e);
                     if (e.defaultPrevented)
@@ -672,7 +867,7 @@ export function SearchField({ icon = "magnifying-glass", className, size, width,
                         e.preventDefault();
                         onSubmit(e.currentTarget.value);
                     }
-                } }), clearable && cheio && !props.disabled && !props.readOnly && _jsx(InputGroupAddon, { side: "end", children: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.searchClear, tabIndex: -1, onClick: limpar }) })] });
+                } }), (comX || xSaindo) && _jsx(InputGroupAddon, { side: "end", ref: xRef, ...(!comX ? { "aria-hidden": true, inert: true } : {}), children: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.searchClear, tabIndex: -1, onClick: limpar }) })] });
 }
 // labelHidden: coluna de seleção de tabela precisa do rótulo POR LINHA para o leitor de
 // tela ("Select Analyst"), mas mostrá-lo engorda a coluna. O rótulo continua no DOM, só
@@ -699,7 +894,22 @@ export function NumberField({ value, defaultValue, onValueChange, min, max, step
     // o lote 135: os algarismos rolam quando o número muda pelos botões, pelas setas, pela roda ou pelo arrasto
     const grupo = React.useRef(null);
     const rolo = useNumeroQueRolaNoCampo(grupo);
-    return _jsx(BaseNumberField.Root, { id: id, name: name, value: value, defaultValue: defaultValue, onValueChange: (v, d) => { rolo.aoMudar(d?.reason); onValueChange?.(v); }, min: min, max: max, step: step, format: format, locale: locale, disabled: disabled, readOnly: readOnly, required: required, className: cx("number-field", className), children: _jsxs(BaseNumberField.Group, { ref: grupo, className: cx("number-field-group", peleDoEixo("number-field", size)), "data-rolling": rolo.rolando || undefined, children: [scrubbable && _jsxs(BaseNumberField.ScrubArea, { className: cx("number-field-scrub", scrubDirection === "vertical" && "number-field-scrub-vertical"), direction: scrubDirection, "aria-hidden": "true", children: [_jsx(Icon, { name: "dots-six-vertical", "aria-hidden": true }), _jsx(BaseNumberField.ScrubAreaCursor, { className: "number-field-scrub-cursor", children: _jsx(Icon, { name: "dots-six-vertical", "aria-hidden": true }) })] }), _jsx(BaseNumberField.Decrement, { className: "number-field-button number-field-decrement", "aria-label": s.decrement, children: _jsx(Icon, { name: "minus" }) }), _jsx(BaseNumberField.Input, { className: "input number-field-input", "aria-label": label, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor, "aria-invalid": invalido }), _jsx(BaseNumberField.Increment, { className: "number-field-button number-field-increment", "aria-label": s.increment, children: _jsx(Icon, { name: "plus" }) }), rolo.camada] }) });
+    // o lote 147: segurar o botão acelera, e o toque que passaria do limite faz o número forçar e voltar
+    const forcar = useNumeroQueForca(grupo);
+    const apertar = useSegurarQueAcelera(forcar);
+    const noLimite = (lado) => !!grupo.current?.querySelector(lado > 0 ? ".number-field-increment" : ".number-field-decrement")?.hasAttribute("data-disabled");
+    return _jsx(BaseNumberField.Root, { id: id, name: name, value: value, defaultValue: defaultValue, onValueChange: (v, d) => { rolo.aoMudar(d?.reason); onValueChange?.(v); }, min: min, max: max, step: step, format: format, locale: locale, disabled: disabled, readOnly: readOnly, required: required, className: cx("number-field", className), children: _jsxs(BaseNumberField.Group, { ref: grupo, className: cx("number-field-group", peleDoEixo("number-field", size)), "data-rolling": rolo.rolando || undefined, 
+            // o botão do limite: o motor o deixa `disabled` (o React não entrega o toque a ele), e o toque sobe até aqui — o número força
+            onPointerDown: e => {
+                const b = e.target.closest?.(".number-field-button");
+                if (e.button || !b || !b.hasAttribute("data-disabled") || disabled || readOnly)
+                    return;
+                forcar(b.classList.contains("number-field-increment") ? 1 : -1);
+            }, children: [scrubbable && _jsxs(BaseNumberField.ScrubArea, { className: cx("number-field-scrub", scrubDirection === "vertical" && "number-field-scrub-vertical"), direction: scrubDirection, "aria-hidden": "true", children: [_jsx(Icon, { name: "dots-six-vertical", "aria-hidden": true }), _jsx(BaseNumberField.ScrubAreaCursor, { className: "number-field-scrub-cursor", children: _jsx(Icon, { name: "dots-six-vertical", "aria-hidden": true }) })] }), _jsx(BaseNumberField.Decrement, { className: "number-field-button number-field-decrement", "aria-label": s.decrement, onPointerDown: apertar(-1), children: _jsx(Icon, { name: "minus" }) }), _jsx(BaseNumberField.Input, { className: "input number-field-input", "aria-label": label, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor, "aria-invalid": invalido, onKeyDown: e => {
+                        const lado = e.key === "ArrowUp" || e.key === "PageUp" ? 1 : e.key === "ArrowDown" || e.key === "PageDown" ? -1 : 0;
+                        if (lado && !disabled && !readOnly && noLimite(lado))
+                            forcar(lado);
+                    } }), _jsx(BaseNumberField.Increment, { className: "number-field-button number-field-increment", "aria-label": s.increment, onPointerDown: apertar(1), children: _jsx(Icon, { name: "plus" }) }), rolo.camada] }) });
 }
 export function CheckboxGroup({ label, description, error, value, defaultValue, onValueChange, name, disabled, required, children, className, ...props }) {
     const auto = React.useId();
@@ -1040,6 +1250,8 @@ export function OTPField({ length, value, defaultValue, onValueChange, mask, dis
     const raiz = React.useRef(null);
     const [atual, setAtual] = React.useState(value ?? defaultValue ?? "");
     useCasasComVida(raiz, value ?? atual, mask, invalido === true || invalido === "true");
+    // o lote 147: o anel do foco desliza de uma casa para a outra
+    useAnelQueDesliza(raiz);
     return _jsx(BaseOTPField.Root, { ref: raiz, id: id, length: length, value: value, defaultValue: defaultValue, onValueChange: (v) => { setAtual(v); onValueChange?.(v); }, mask: mask, disabled: disabled, required: required, role: "group", "aria-label": label, className: cx("otp-field", className), children: Array.from({ length }, (_, i) => _jsxs(React.Fragment, { children: [_jsx(BaseOTPField.Input, { render: _jsx("input", { id: `${idCasa}-${i}`, "aria-label": `${s.otpDigit} ${i + 1}`, "aria-labelledby": rotuladoPor ? `${rotuladoPor} ${idCasa}-${i}` : undefined, "aria-describedby": descritoPor, "aria-invalid": invalido }), className: cx("input otp-slot", variant === "secondary" && "input-secondary") }), groupSize && groupSize > 0 && (i + 1) % groupSize === 0 && i < length - 1 ? _jsx(BaseOTPField.Separator, { className: "otp-separator" }) : null] }, i)) });
 }
 export function SegmentedControl({ items, value, onChange, label, fullWidth, size = "md", selectedStyle, wrap, orientation = "horizontal", justify = "start", disabled, className }) {
@@ -1240,7 +1452,28 @@ export function PasswordField({ className, size, defaultVisible = false, visible
         setInterno(novo); onVisibleChange?.(novo); };
     const auto = React.useId();
     const campoId = id ?? auto;
-    return _jsxs(InputGroup, { className: className, children: [leading != null && _jsx(InputGroupAddon, { children: leading }), _jsx(Input, { id: campoId, type: visivel ? "text" : "password", className: peleDoEixo("input", size) || undefined, autoComplete: "current-password", disabled: disabled, ...props }), _jsx(InputGroupAddon, { side: "end", layout: "inline", "data-password-visible": visivel || undefined, children: _jsx(IconButton, { variant: "ghost", size: valorBase(size) === "lg" ? "md" : "sm", 
+    // O lote 147: a cada troca (depois de a pessoa tocar no olho, nunca ao carregar), o texto do campo aparece do borrão —
+    // de 0,35 e um borrão de `--space-05`, no tempo de quem abre. O fundo é do grupo: só a letra se mexe.
+    const campo = React.useRef(null);
+    const eraVisivel = React.useRef(visivel);
+    React.useLayoutEffect(() => {
+        const era = eraVisivel.current;
+        eraVisivel.current = visivel;
+        const el = campo.current;
+        if (era === visivel || !podeAnimar(el))
+            return;
+        const tempo = tempoDaFolha(el, "base", "emphasized");
+        if (!tempo)
+            return;
+        const a = el.animate([{ opacity: .35, filter: "blur(var(--space-05))" }, { opacity: 1, filter: "blur(0)" }], tempo);
+        return () => a.cancel();
+    }, [visivel]);
+    const { ref: refDeFora, ...resto } = props;
+    const ligar = (el) => { campo.current = el; if (typeof refDeFora === "function")
+        refDeFora(el);
+    else if (refDeFora)
+        refDeFora.current = el; };
+    return _jsxs(InputGroup, { className: className, children: [leading != null && _jsx(InputGroupAddon, { children: leading }), _jsx(Input, { id: campoId, type: visivel ? "text" : "password", className: peleDoEixo("input", size) || undefined, autoComplete: "current-password", disabled: disabled, ...resto, ref: ligar }), _jsx(InputGroupAddon, { side: "end", layout: "inline", "data-password-visible": visivel || undefined, children: _jsx(IconButton, { variant: "ghost", size: valorBase(size) === "lg" ? "md" : "sm", 
                     // o lote 135: o MESMO olho, e o risco que se desenha por cima quando a senha fica à vista (era trocar o
                     // `eye` pelo `eye-slash`). O olho fica indisponível com o campo (antes ele continuava apertável).
                     icon: OLHO_COM_RISCO, label: visivel ? s.passwordHide : s.passwordShow, "aria-controls": campoId, onClick: trocar, disabled: disabled }) })] });

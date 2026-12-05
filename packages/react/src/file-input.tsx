@@ -6,7 +6,7 @@ import React, {type ReactNode} from "react";
 import {cx, useAureaStrings, controlesQueRecebemOErro} from "./internal.js";
 import {Icon} from "./system.js";
 import {Button, IconButton} from "./actions.js";
-import {abrirAltura, fecharAltura} from "./vida-client.js";
+import {abrirAltura, fecharAltura, NumeroQueRola, useSobeQuandoMuda, podeAnimar, tempoDaFolha, molaDoToken} from "./vida-client.js";
 
 // FileInput / DropZone (Fase 4 + upload real na Fase 5).
 // A zona é um <label> envolvendo o <input type="file"> nativo, então clique,
@@ -98,6 +98,15 @@ export function formatSize(bytes:number):string{
   const units=["KB","MB","GB"];let n=bytes/1024,i=0;
   while(n>=1024&&i<units.length-1){n/=1024;i++}
   return `${n<10?n.toFixed(1):Math.round(n)} ${units[i]}`;
+}
+/** O VISTO DE PRONTO SE DESENHA (o lote 147): o recorte abre do começo da linha para o fim (na escrita da direita para a
+ *  esquerda, da direita), no tempo de quem abre, e o visto cresce de 0,6 com a mola firme. Com menos movimento, nada. */
+function desenharVisto(el:Element|null|undefined){
+  if(!podeAnimar(el))return;
+  const abre=tempoDaFolha(el,"slow","emphasized"),firme=molaDoToken(el,"firm");if(!abre||!firme)return;
+  const rtl=getComputedStyle(el).direction==="rtl";
+  el.animate([{clipPath:rtl?"inset(0 0 0 100%)":"inset(0 100% 0 0)"},{clipPath:"inset(0)"}],abre);
+  el.animate([{scale:".6"},{scale:"1"}],firme);
 }
 export function FileInput({accept,maxSize,max,value,onChange,multiple,onFilesChange,upload,label,hint,id,className,initialQueue,onQueueChange,preview,checksum,disabled,"aria-invalid":invalido,"aria-labelledby":rotuladoPor,"aria-describedby":descritoPor}:{accept?:string;maxSize?:number;multiple?:boolean;onFilesChange?:(files:File[])=>void;upload?:UploadFn;label?:ReactNode;hint?:ReactNode;id?:string;className?:string;initialQueue?:FileQueueItem[];onQueueChange?:(queue:FileQueueItem[])=>void;preview?:boolean;checksum?:boolean;
   /** O inválido (0.67.0): a área de soltar fica vermelha como os outros campos e o leitor de tela ouve "inválido". Dentro
@@ -286,12 +295,20 @@ export function FileInput({accept,maxSize,max,value,onChange,multiple,onFilesCha
   // O lote 139: a linha tirada FECHA a altura com a mola e só então sai; a que entra ABRE (a que já estava na tela ao
   // carregar, não). Com menos movimento, sai e entra de uma vez.
   const linhas=React.useRef(new Map<string,HTMLLIElement>());
-  const vistas=React.useRef<Set<string>|null>(null);
+  const vistas=React.useRef<Map<string,UploadStatus>|null>(null);
   React.useLayoutEffect(()=>{
-    const antes=vistas.current;vistas.current=new Set(files.map(f=>f.id));
+    const antes=vistas.current;vistas.current=new Map(files.map(f=>[f.id,f.status]));
     if(!antes)return;
-    for(const f of files)if(!antes.has(f.id))abrirAltura(linhas.current.get(f.id)??null);
+    for(const f of files){
+      if(!antes.has(f.id)){abrirAltura(linhas.current.get(f.id)??null);continue}
+      // O lote 147: o envio que TERMINA agora (não o que já veio pronto) — o visto se desenha do começo da linha para o fim
+      // (o recorte que abre, no tempo de quem abre) e cresce de 0,6 com a mola firme, como o visto das listas.
+      if(f.status==="done"&&antes.get(f.id)!=="done")desenharVisto(linhas.current.get(f.id)?.querySelector(".file-done"));
+    }
   },[files]);
+  // O lote 147: arrastando um arquivo por cima, o convite vira "Solte para adicionar" e sobe do borrão (e volta ao sair).
+  const convite=React.useRef<HTMLElement|null>(null);
+  useSobeQuandoMuda(convite,dragging?"solte":"arraste");
   const tirar=(rid:string)=>{const f=filesRef.current.find(x=>x.id===rid);abortId(rid);emit(filesRef.current.filter(x=>x.id!==rid));setAnnounce(f?`${s.fileRemoved}: ${f.name}`:"")};
   const remove=(rid:string)=>fecharAltura(linhas.current.get(rid)??null,()=>tirar(rid));
   // G6: "terminou" é não haver mais nada em voo nem esperando — pausado conta como em
@@ -321,7 +338,7 @@ export function FileInput({accept,maxSize,max,value,onChange,multiple,onFilesCha
         aria-describedby={[descritoPor,...rejected.map((_,n)=>`${inputId}-rejeitado-${n}`)].filter(Boolean).join(" ")||undefined}
         onChange={e=>{add(e.target.files);e.target.value=""}}/>
       <Icon name="cloud-arrow-up" size="xl" className="dropzone-icon"/>
-      <strong id={`${inputId}-prompt`}>{s.fileDropPrompt}</strong>
+      <strong id={`${inputId}-prompt`} ref={convite}>{dragging&&!disabled?s.fileDropActive:s.fileDropPrompt}</strong>
       {hint&&<span className="dropzone-hint" id={`${inputId}-hint`}>{hint}</span>}
     </label>}
     {upload&&(enviando||pausados)&&<div className="file-queue-actions">
@@ -345,6 +362,9 @@ export function FileInput({accept,maxSize,max,value,onChange,multiple,onFilesCha
           {status==="uploading"?<>
             {/* progressbar APG: valor conta pelo leitor; o cancelar aborta a requisição. */}
             <div className="progress file-progress" role="progressbar" aria-label={`${s.uploadSending} ${name}`} aria-valuemin={0} aria-valuemax={100} aria-valuenow={pct}><span style={{width:`${pct}%`}}/></div>
+            {/* o lote 147: o quanto já foi, ao lado da barra, e os algarismos rolam quando ele anda (o leitor de tela já ouve a
+                barra: o número é só desenho) */}
+            <span className="file-size file-percent" aria-hidden="true"><NumeroQueRola>{`${pct}%`}</NumeroQueRola></span>
             <IconButton variant="ghost" size="sm" icon="pause" label={`${s.uploadPause} ${name}`} onClick={()=>pausar(id)}/>
             <IconButton variant="ghost" size="sm" icon="x" label={`${s.uploadCancel} ${name}`} onClick={()=>abortId(id)}/>
           </>:status==="paused"?<>
@@ -358,7 +378,7 @@ export function FileInput({accept,maxSize,max,value,onChange,multiple,onFilesCha
             {file&&<IconButton variant="ghost" size="sm" icon="arrow-counter-clockwise" label={`${s.uploadRetry} ${name}`} onClick={()=>startUpload(id,file)}/>}
             <IconButton variant="ghost" size="sm" icon="x" label={`${s.fileRemove} ${name}`} onClick={()=>remove(id)}/>
           </>:<>
-            {status==="done"&&<Icon name="check-circle" weight="fill"/>}
+            {status==="done"&&<Icon name="check-circle" weight="fill" className="file-done"/>}
             <span className="file-size">{formatSize(bytes)}</span>
             {/* G4: os 8 primeiros dígitos bastam para conferir de olho; o valor
                 inteiro sai na fila, para quem precisa comparar de verdade. */}

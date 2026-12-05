@@ -53,7 +53,7 @@ import { FilaRolante } from "./rolagem.js";
 import { IconButton } from "./actions.js";
 import { Icon } from "./icon.js";
 import { useReduceMotion, driverNativo } from "./movimento.js";
-import { useAlturaQueAbre, useMarcaQueEntra } from "./vida.js";
+import { useAlturaQueAbre, useMarcaQueEntra, NumeroQueRola, animarMola } from "./vida.js";
 import { IndicadorQueDesliza, useFilaQueDesliza } from "./deslize.js";
 import { RecuoDaFolha } from "./screen.js";
 import { Text } from "./text.js";
@@ -196,6 +196,10 @@ function FraseQueTroca({ children, tone, onLayout }) {
     const reduzir = useReduceMotion();
     const anterior = React.useRef(children);
     const [troca, setTroca] = React.useState(null);
+    // O lote 147: a palavra COM NÚMERO que muda ("8 caracteres" → "12 caracteres") rola algarismo por algarismo, em vez de
+    // subir. Ela nasce com o número de antes e, no quadro seguinte (`rolar`), recebe o novo — é a troca que o rolo anima.
+    const [rolar, setRolar] = React.useState(false);
+    const aoRolar = React.useRef(() => { });
     React.useLayoutEffect(() => {
         const de = anterior.current;
         anterior.current = children;
@@ -204,33 +208,61 @@ function FraseQueTroca({ children, tone, onLayout }) {
                 setTroca(null);
             return;
         }
+        setRolar(false);
         setTroca((x) => ({ de, para: children, n: (x?.n ?? 0) + 1 }));
     }, [children, reduzir]);
     const palavras = troca ? troca.para.split(" ") : [];
+    const velhas = troca ? troca.de.split(" ") : [];
+    const rola = (i) => velhas[i] !== undefined && velhas[i] !== palavras[i] && TEM_NUMERO.test(palavras[i]) && TEM_NUMERO.test(velhas[i]);
     const valores = React.useMemo(() => palavras.map(() => new Animated.Value(0)), [troca]);
     React.useEffect(() => {
         if (!troca)
             return;
-        const velhas = troca.de.split(" ");
-        let ordem = 0;
+        let ordem = 0, rolos = 0;
         const anims = palavras.flatMap((p, i) => {
             if (velhas[i] === p) {
                 valores[i].setValue(1);
                 return [];
             }
+            if (rola(i)) {
+                valores[i].setValue(1);
+                rolos++;
+                return [];
+            }
             return [Animated.timing(valores[i], { toValue: 1, duration: t.size.durationSlow, delay: Math.min(ordem++, 8) * 30,
                     easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: driverNativo() })];
         });
+        // a troca acaba quando as palavras pararam de subir E os números pararam de rolar
+        let vivo = true, faltam = rolos + (anims.length ? 1 : 0);
+        const um = () => { if (vivo && --faltam <= 0) {
+            setTroca(null);
+            setRolar(false);
+        } };
+        aoRolar.current = um;
+        if (faltam === 0) {
+            setTroca(null);
+            return;
+        }
         const a = Animated.parallel(anims);
-        a.start(({ finished }) => { if (finished)
-            setTroca(null); });
-        return () => a.stop();
+        if (anims.length)
+            a.start(({ finished }) => { if (finished)
+                um(); });
+        const quadro = rolos ? requestAnimationFrame(() => { if (vivo)
+            setRolar(true); }) : 0;
+        return () => { vivo = false; cancelAnimationFrame(quadro); a.stop(); };
     }, [troca]);
     if (!troca)
         return _jsx(Text, { size: "xs", tone: tone, onLayout: onLayout, children: children });
+    const linha = t.size.textSm * t.size.leadingNormal;
     // o leitor de tela ouve a frase inteira, uma vez; os pedaços são só desenho
-    return (_jsx(View, { accessible: true, accessibilityLabel: children, onLayout: onLayout, style: { flexDirection: "row", flexWrap: "wrap" }, children: palavras.map((p, i) => (_jsx(Animated.View, { style: { opacity: valores[i], transform: [{ translateY: valores[i].interpolate({ inputRange: [0, 1], outputRange: [t.size.space1 + t.size.space05, 0] }) }] }, children: _jsx(Text, { size: "xs", tone: tone, children: i < palavras.length - 1 ? `${p} ` : p }) }, `${troca.n}-${i}`))) }));
+    return (_jsx(View, { accessible: true, accessibilityLabel: children, onLayout: onLayout, style: { flexDirection: "row", flexWrap: "wrap" }, children: palavras.map((p, i) => {
+            const fim = i < palavras.length - 1 ? " " : "";
+            if (rola(i))
+                return (_jsxs(View, { style: { flexDirection: "row" }, children: [_jsx(NumeroQueRola, { linha: linha, aoTerminar: () => aoRolar.current(), render: (x) => _jsx(Text, { size: "xs", tone: tone, children: x }), children: rolar ? p : velhas[i] }), fim ? _jsx(Text, { size: "xs", tone: tone, children: fim }) : null] }, `${troca.n}-${i}`));
+            return (_jsx(Animated.View, { style: { opacity: valores[i], transform: [{ translateY: valores[i].interpolate({ inputRange: [0, 1], outputRange: [t.size.space1 + t.size.space05, 0] }) }] }, children: _jsx(Text, { size: "xs", tone: tone, children: p + fim }) }, `${troca.n}-${i}`));
+        }) }));
 }
+const TEM_NUMERO = /\d/;
 /**
  * A LINHA DE AJUDA OU DE ERRO DO `Field` (o lote 135). ABRE a altura com a mola suave quando aparece (o erro que já estava
  * na primeira tela não "aparece"), FECHA com a firme quando some — o texto de antes fica desenhado durante o fechar,
@@ -511,7 +543,23 @@ export function PasswordField({ defaultVisible = false, visible, onVisibleChange
     };
     const tam = size ?? campo?.size ?? "md";
     const inativo = disabled ?? campo?.disabled;
-    return (_jsxs(InputGroup, { size: tam, disabled: inativo, testID: testID, children: [leading ? _jsx(InputGroupAddon, { children: leading }) : null, _jsx(Input, { ...rest, size: tam, disabled: inativo, autoCapitalize: autoCapitalize, secureTextEntry: !visivel, style: style, testID: testID ? `${testID}-campo` : undefined }), _jsx(InputGroupAddon, { children: _jsx(RiscoDoOlho.Provider, { value: { riscado: visivel, icons }, children: _jsx(IconButton, { name: OlhoComRisco, label: visivel ? strings.passwordHide : strings.passwordShow, appearance: "ghost", size: tam === "lg" ? "md" : "sm", disabled: inativo, icons: icons, onPress: trocar, testID: testID ? `${testID}-olho` : undefined }) }) })] }));
+    // O lote 147: a cada troca (depois de a pessoa tocar no olho, nunca ao abrir), o texto do campo aparece de 0,35, no tempo
+    // da mola suave (o borrão da web o aparelho não tem). O fundo é do grupo: só a letra se mexe. Com menos movimento, nada.
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const [opacidade, setOpacidade] = React.useState(1);
+    const eraVisivel = React.useRef(visivel);
+    React.useEffect(() => {
+        const era = eraVisivel.current;
+        eraVisivel.current = visivel;
+        if (era === visivel || reduzir !== false)
+            return;
+        // a mola suave, quadro a quadro (a opacidade do campo de texto não anda pelo motor do aparelho)
+        setOpacidade(0.35);
+        const parar = animarMola(0.35, 1, t.spring.springSmooth, (x) => setOpacidade(Math.min(1, x)), { eps: 0.005, aoFim: () => setOpacidade(1) });
+        return () => { parar(); setOpacidade(1); };
+    }, [visivel]);
+    return (_jsxs(InputGroup, { size: tam, disabled: inativo, testID: testID, children: [leading ? _jsx(InputGroupAddon, { children: leading }) : null, _jsx(Input, { ...rest, size: tam, disabled: inativo, autoCapitalize: autoCapitalize, secureTextEntry: !visivel, style: opacidade < 1 ? [style, { opacity: opacidade }] : style, testID: testID ? `${testID}-campo` : undefined }), _jsx(InputGroupAddon, { children: _jsx(RiscoDoOlho.Provider, { value: { riscado: visivel, icons }, children: _jsx(IconButton, { name: OlhoComRisco, label: visivel ? strings.passwordHide : strings.passwordShow, appearance: "ghost", size: tam === "lg" ? "md" : "sm", disabled: inativo, icons: icons, onPress: trocar, testID: testID ? `${testID}-olho` : undefined }) }) })] }));
 }
 // O `hitSlop` padrão da caixa e do rádio do nativo da referência: 6, a soma de dois tokens (4 + 2).
 const FOLGA_DO_TOQUE = (t) => t.size.space1 + t.size.space05;
@@ -553,6 +601,11 @@ function ControleMarcado({ papel, label, description, checked, onChange, disable
     // largura, que o motor do aparelho não move: a caixa anda pelo relógio da tela; o rádio, pelo motor.
     const entra = useMarcaQueEntra(!!checked, { nativo: papel === "radio" });
     const dentro = lado - 2 * t.size.borderWidth;
+    // O lote 147 (o que o 139 previa): ao marcar a CAIXA, o fundo cresce de 0,6 com a mola firme, por trás do visto que se
+    // desenha. Só durante a entrada o fundo mora numa camada que cresce (a caixa fica transparente); parada, a caixa é a de
+    // sempre, pintada.
+    const fundo = useFundoQueEntra(papel === "checkbox" && !!checked);
+    const corDoFundo = erro && papel === "checkbox" ? t.color.destructive : feito ? verde : t.color.controlSelected;
     return (_jsxs(Pressable, { testID: testID, onPress: inativo ? undefined : () => onChange?.(!checked), disabled: inativo, accessibilityRole: papel, ...estadoAcessivel({ checked: !!checked, disabled: !!inativo }), 
         // ⚠ O `accessibilityLabel` de fora vence o `label` escrito, e existe para o caso em que o
         // nome JÁ está na tela ao lado — uma linha de `NavList`, por exemplo. Sem ele, ou o nome
@@ -567,7 +620,7 @@ function ControleMarcado({ papel, label, description, checked, onChange, disable
             capsula && { alignItems: "center", gap: vaoDaCapsula, minHeight: alturaDaCapsula, paddingLeft: vaoDaCapsula,
                 paddingRight: size === "sm" || size === "md" ? t.size.space3 : t.size.space4, ...canto(t.size.radiusFull),
                 backgroundColor: feito ? t.color.successBg : preenchimento(t, 2) },
-            inativo && s.desabilitado, style], children: [_jsx(View, { ...marcaHC(papel === "checkbox" ? "caixa" : checked ? "ligada" : "desligada"), style: [
+            inativo && s.desabilitado, style], children: [_jsxs(View, { ...marcaHC(papel === "checkbox" ? "caixa" : checked ? "ligada" : "desligada"), style: [
                     s.marcaBase, noTopo,
                     // 0.66.0: o canto da caixa é o `radiusSm` (8) — o da caixa do CELULAR da referência (24 com `radius-lg`, 8). Era
                     // o `radiusXs` (6) desde a 0.32.0, copiado da web: lá a caixa tem 16, e o mesmo 6 numa caixa de 24 a deixava
@@ -578,22 +631,52 @@ function ControleMarcado({ papel, label, description, checked, onChange, disable
                     checked && { backgroundColor: feito ? verde : t.color.controlSelected, borderColor: "transparent" },
                     erro && (checked && papel === "checkbox"
                         ? { backgroundColor: t.color.destructive, borderColor: "transparent" } : contornoDeErro(t)),
-                ], children: checked && (papel === "radio"
-                    // O ponto do rádio é branco, sobre a marca já pintada (decisão do Victor, 17/10/2026).
-                    // 0.32.0: 10, o ponto da referência e o do `RadioGroup` (`space2 + space05`); era 8.
-                    ? _jsx(Animated.View, { ...marcaHC("miolo"), style: { width: t.size.space2 + t.size.space05, height: t.size.space2 + t.size.space05,
-                            ...canto(t.size.radiusFull), backgroundColor: marcaDoControle(t, t.color.controlSelectedDot, maisContraste),
-                            transform: [{ scale: entra }] } })
-                    // O visto. Era desenhado com DUAS BORDAS de um retângulo girado; sem linha (16/10/2026), ele é
-                    // um glifo, o mesmo da web (a máscara do `.checkbox` no `aurea.css`), sobre o `react-native-svg`
-                    // que o pacote já usa — sem depender do registro de ícones do app.
-                    : _jsx(Animated.View, { style: { alignSelf: "flex-start", width: entra.interpolate({ inputRange: [0, 1], outputRange: [0, dentro] }),
-                            height: dentro, overflow: "hidden" }, children: _jsx(Animated.View, { style: { width: dentro, height: dentro,
-                                transform: [{ scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }, children: _jsx(Svg, { width: "100%", height: "100%", viewBox: "0 0 16 16", children: _jsx(Path, { d: "M3.5 8.5l3 3 6-7", fill: "none", stroke: erro ? t.color.destructiveForeground : feito ? t.color.background : marcaDoControle(t, t.color.controlSelectedForeground, maisContraste), strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" }) }) }) })) }), temTexto && (capsula
+                    fundo.entrando && checked && { backgroundColor: "transparent" },
+                ], children: [fundo.entrando && checked && (_jsx(Animated.View, { pointerEvents: "none", style: { position: "absolute", top: -t.size.borderWidth, left: -t.size.borderWidth,
+                            width: lado, height: lado, ...canto(t.size.radiusSm), backgroundColor: corDoFundo,
+                            opacity: fundo.v.interpolate({ inputRange: [0, 0.4], outputRange: [0, 1], extrapolate: "clamp" }),
+                            transform: [{ scale: fundo.v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] } })), checked && (papel === "radio"
+                        // O ponto do rádio é branco, sobre a marca já pintada (decisão do Victor, 17/10/2026).
+                        // 0.32.0: 10, o ponto da referência e o do `RadioGroup` (`space2 + space05`); era 8.
+                        ? _jsx(Animated.View, { ...marcaHC("miolo"), style: { width: t.size.space2 + t.size.space05, height: t.size.space2 + t.size.space05,
+                                ...canto(t.size.radiusFull), backgroundColor: marcaDoControle(t, t.color.controlSelectedDot, maisContraste),
+                                transform: [{ scale: entra }] } })
+                        // O visto. Era desenhado com DUAS BORDAS de um retângulo girado; sem linha (16/10/2026), ele é
+                        // um glifo, o mesmo da web (a máscara do `.checkbox` no `aurea.css`), sobre o `react-native-svg`
+                        // que o pacote já usa — sem depender do registro de ícones do app.
+                        : _jsx(Animated.View, { style: { alignSelf: "flex-start", width: entra.interpolate({ inputRange: [0, 1], outputRange: [0, dentro] }),
+                                height: dentro, overflow: "hidden" }, children: _jsx(Animated.View, { style: { width: dentro, height: dentro,
+                                    transform: [{ scale: entra.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] }, children: _jsx(Svg, { width: "100%", height: "100%", viewBox: "0 0 16 16", children: _jsx(Path, { d: "M3.5 8.5l3 3 6-7", fill: "none", stroke: erro ? t.color.destructiveForeground : feito ? t.color.background : marcaDoControle(t, t.color.controlSelectedForeground, maisContraste), strokeWidth: 2, strokeLinecap: "round", strokeLinejoin: "round" }) }) }) }))] }), temTexto && (capsula
                 ? (typeof label === "string"
                     ? _jsx(Text, { size: "sm", weight: 600, numberOfLines: 1, style: feito ? { color: verde } : undefined, children: label }) : label)
                 : _jsxs(View, { style: [{ flex: 1 }, textoNoTopo], children: [typeof label === "string" ? _jsx(Text, { size: "sm", children: label }) : label, description != null && (typeof description === "string"
                             ? _jsx(Text, { size: "xs", tone: "muted", children: description }) : description)] }))] }));
+}
+/** O FUNDO DA CAIXA QUE ENTRA (o lote 147): de 0 a 1 com a mola firme, quando a caixa passa a marcada depois da primeira
+ *  montagem. `entrando` diz quando o fundo mora na camada que cresce. Com menos movimento (ou sem a resposta ainda), nada. */
+function useFundoQueEntra(ligado) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const v = React.useRef(new Animated.Value(1)).current;
+    const [entrando, setEntrando] = React.useState(false);
+    const antes = React.useRef(ligado);
+    React.useLayoutEffect(() => {
+        const era = antes.current;
+        antes.current = ligado;
+        if (!ligado) {
+            setEntrando(false);
+            return;
+        }
+        if (era || reduzir !== false)
+            return;
+        v.setValue(0);
+        setEntrando(true);
+        const a = Animated.spring(v, { toValue: 1, ...t.spring.springFirm, useNativeDriver: driverNativo() });
+        a.start(({ finished }) => { if (finished)
+            setEntrando(false); });
+        return () => { a.stop(); v.setValue(1); };
+    }, [ligado]);
+    return { v, entrando };
 }
 /** A caixa que marca. `accessibilityRole="checkbox"` + `state.checked`. */
 export function Checkbox(p) { return _jsx(ControleMarcado, { ...p, papel: "checkbox" }); }

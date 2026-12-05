@@ -676,6 +676,10 @@ export function SearchField({
   // o botão de limpar precisa para saber se tem o que limpar.
   const [interno, setInterno] = React.useState("");
   const texto = value ?? interno;
+  // O lote 147: o x de limpar entra crescendo de 0,5 com a mola firme, como o x do `Combobox` (a marca que entra, do lote
+  // 139); sai de uma vez. O que já estava na tela ao abrir não entra. Com menos movimento, nada se move.
+  const comX = clearable && texto.length > 0 && !inativo;
+  const x = useMarcaQueEntra(comX);
 
   const relogio = React.useRef<ReturnType<typeof setTimeout> | null>(null);
   const cancelar = React.useCallback(() => {
@@ -746,10 +750,13 @@ export function SearchField({
           semAnelDaWeb(),
         ]}
       />
-      {clearable && texto.length > 0 && !inativo && (
-        <IconButton name="x" label={strings.searchClear} appearance="ghost" size="sm"
-                    onPress={() => digitar("")}
-                    testID={testID ? `${testID}-limpar` : undefined} />
+      {comX && (
+        <Animated.View style={{opacity: x.interpolate({inputRange: [0, 0.5], outputRange: [0, 1], extrapolate: "clamp"}),
+                               transform: [{scale: x.interpolate({inputRange: [0, 1], outputRange: [0.5, 1]})}]}}>
+          <IconButton name="x" label={strings.searchClear} appearance="ghost" size="sm"
+                      onPress={() => digitar("")}
+                      testID={testID ? `${testID}-limpar` : undefined} />
+        </Animated.View>
       )}
     </View>
   );

@@ -607,6 +607,11 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
   const [focado, setFocado] = React.useState(false);
   const campoRef = React.useRef<React.ComponentRef<typeof TextInput>>(null);
   const vida = useCasasComVida(valor, mask, invalido);
+  // O lote 147: o anel do foco DESLIZA de uma casa para a outra (a da vez anda quando se digita ou se apaga). Durante o
+  // deslize, a casa nova não pinta a própria borda: quem a desenha é o anel que chega.
+  const daVez = focado && valor.length < length ? valor.length : -1;
+  const lugares = React.useRef<Array<{x: number; y: number; w: number; h: number}>>([]);
+  const anel = useAnelQueDesliza(daVez);
 
   const aoDigitar = (texto: string) => {
     const novo = proximoCodigo(valor, texto, length);
@@ -633,15 +638,17 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
           const digito = valor[i];
           // A da vez é a primeira vazia, só com o campo em foco; cheio, nenhuma (a referência).
           const ativa = focado && i === valor.length;
+          const anelChegando = anel.indo != null && anel.indo.para === i;
           return (
             <View
               key={i}
               testID={testID ? `${testID}-casa-${i}` : undefined}
+              onLayout={(e) => { const l = e.nativeEvent.layout; lugares.current[i] = {x: l.x, y: l.y, w: l.width, h: l.height}; }}
               style={[
                 s.casa,
                 fundoDeCampo(t, naSuperficie, maisContraste),
                 ativa && s.casaAtiva,
-                ativa && {borderColor: focoDoCampo(t, maisContraste)},
+                ativa && {borderColor: anelChegando ? "transparent" : focoDoCampo(t, maisContraste)},
                 invalido && s.casaInvalida,
                 // Sobre a marca vale a tinta, inclusive no lugar do vermelho — a regra do `Input`.
                 pele && {borderColor: "transparent", backgroundColor: pele.backgroundColor},
@@ -658,6 +665,12 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
             </View>
           );
         })}
+        {anel.indo && lugares.current[anel.indo.de] && lugares.current[anel.indo.para] && (() => {
+          const de = lugares.current[anel.indo.de], para = lugares.current[anel.indo.para];
+          return <Animated.View pointerEvents="none" style={{position: "absolute", left: de.x, top: de.y, width: de.w, height: de.h,
+            borderWidth: t.size.focusWidth, borderColor: pele ? "transparent" : focoDoCampo(t, maisContraste), ...canto(t.size.radiusControl),
+            transform: [{translateX: anel.x.interpolate({inputRange: [0, 1], outputRange: [0, para.x - de.x]})}]}} />;
+        })()}
       </View>
       </Animated.View>
       <TextInput
@@ -687,6 +700,30 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
       />
     </Pressable>
   );
+}
+
+/** O ANEL QUE DESLIZA (o lote 147): quando a casa da vez muda com o campo em foco (de uma casa para outra, as duas
+ *  existindo), `indo` diz de onde para onde e `x` anda de 0 a 1 com a mola firme; no fim, `indo` volta a `null`. Com menos
+ *  movimento, nada. */
+function useAnelQueDesliza(daVez: number): {indo: {de: number; para: number} | null; x: Animated.Value} {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const x = React.useRef(new Animated.Value(0)).current;
+  const [indo, setIndo] = React.useState<{de: number; para: number} | null>(null);
+  const antes = React.useRef(daVez);
+  React.useLayoutEffect(() => {
+    const era = antes.current; antes.current = daVez;
+    if (era < 0 || daVez < 0 || era === daVez || reduzir !== false) { setIndo(null); return; }
+    setIndo({de: era, para: daVez});
+  }, [daVez]);
+  React.useEffect(() => {
+    if (!indo) return;
+    x.setValue(0);
+    const a = Animated.spring(x, {toValue: 1, ...t.spring.springFirm, useNativeDriver: driverNativo()});
+    a.start(({finished}) => { if (finished) setIndo(null); });
+    return () => a.stop();
+  }, [indo]);
+  return {indo, x};
 }
 
 function CursorDoCodigo({cor}: {cor?: string}) {

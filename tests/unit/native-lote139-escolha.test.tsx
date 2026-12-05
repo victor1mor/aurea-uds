@@ -30,7 +30,9 @@ describe("a caixa e o rádio: a marca entra com a mola firme", () => {
     expect(firmes()).toHaveLength(0);
     rerender(<AureaProvider><Checkbox label="A" checked /><Checkbox label="B" checked /></AureaProvider>);
     await assentar();
-    expect(firmes()).toEqual([expect.objectContaining({toValue: 1})]);
+    // o lote 147: duas molas firmes na caixa que passa a marcada — o visto que se desenha e o fundo que cresce (o item 2 do
+    // 139, que faltava); a caixa que já veio marcada continua sem nenhuma
+    expect(firmes()).toEqual([expect.objectContaining({toValue: 1}), expect.objectContaining({toValue: 1})]);
   });
   it("o rádio do grupo: o ponto novo entra com a mola firme", async () => {
     const grupo = (v: string) => <AureaProvider><RadioGroup label="G" value={v}>

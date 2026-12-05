@@ -98,19 +98,19 @@
       "name": "onChange",
       "type": "(files: File[]) => void",
       "default": "—",
-      "description": "Called with the whole list whenever a file is added or removed. A new row opens with the firm spring."
+      "description": "Called with the whole list whenever a file is added or removed. A new row opens with the firm spring. On native, a removed row closes its height before it leaves, and onChange fires at the end of that close (at once with reduced motion)."
     },
     {
       "name": "onFilesChange",
       "type": "(files: File[]) => void",
       "default": "—",
-      "description": "Fires with the accepted list, after filtering by type and size."
+      "description": "Fires with the accepted list, after filtering by type and size. While files are dragged over the zone, its prompt says \"Drop to add\" (the fileDropActive string)."
     },
     {
       "name": "upload",
       "type": "(ctx: UploadContext) => Promise<void>",
       "default": "—",
-      "description": "Real upload with progress, cancel and retry. Without it the component only collects files."
+      "description": "Real upload with progress, cancel and retry. Without it the component only collects files. While a file uploads, its percentage sits beside the bar and its digits roll; when the upload finishes, the check draws itself."
     },
     {
       "name": "label",
