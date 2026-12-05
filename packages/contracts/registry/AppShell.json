@@ -13,7 +13,8 @@
   "sizes": [],
   "states": [
     "nav-expanded",
-    "nav-collapsed"
+    "nav-collapsed",
+    "scrolled"
   ],
   "props": [
     {

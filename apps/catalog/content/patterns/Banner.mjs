@@ -87,6 +87,6 @@ export default [
   The sale ends in
 </Banner>`,
     render: () => h("div", {style: {width: "100%"}}, h(A.Banner, {variant: "success", title: "Launch week",
-      countdown: Date.now() + (2 * 86400 + 5 * 3600) * 1000}, "The sale ends in")),
+      countdown: Date.UTC(2027, 0, 1)}, "The sale ends in")),
   },
 ];

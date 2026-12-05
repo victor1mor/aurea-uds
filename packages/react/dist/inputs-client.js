@@ -524,14 +524,14 @@ function useAnelQueDesliza(raiz) {
                 return;
             const cs = getComputedStyle(nova), re = el.getBoundingClientRect(), rv = velha.getBoundingClientRect(), rn = nova.getBoundingClientRect();
             const anel = document.createElement("span");
-            anel.className = "otp-ring";
+            anel.className = "otp-ring selection-indicator";
             anel.setAttribute("aria-hidden", "true");
             Object.assign(anel.style, { left: `${rv.left - re.left - el.clientLeft}px`, top: `${rv.top - re.top - el.clientTop}px`, inlineSize: `${rv.width}px`, blockSize: `${rv.height}px`,
                 borderRadius: cs.borderRadius, outline: `${cs.outlineWidth} solid ${cs.outlineColor}`, outlineOffset: cs.outlineOffset });
             el.append(anel);
-            nova.setAttribute("data-ring-gliding", "");
+            nova.setAttribute("data-sliding", "");
             const a = anel.animate([{ transform: "none" }, { transform: `translate(${rn.left - rv.left}px,${rn.top - rv.top}px)` }], mola);
-            acabar = () => { a.cancel(); anel.remove(); nova.removeAttribute("data-ring-gliding"); acabar = () => { }; };
+            acabar = () => { a.cancel(); anel.remove(); nova.removeAttribute("data-sliding"); acabar = () => { }; };
             a.finished.then(() => acabar(), () => { });
         };
         const aoSair = (e) => { if (!el.contains(e.relatedTarget))

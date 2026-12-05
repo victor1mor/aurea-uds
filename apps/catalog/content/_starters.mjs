@@ -143,7 +143,7 @@ function EtapasComQuadro() {
   const conteudo = [h("p", {key: 0}, "Name and e-mail."),
     h("div", {key: 1}, h("p", null, "Street and number."), h("p", null, "City and state."), h("p", null, "Postcode.")),
     h("p", {key: 2}, "All set. Check and confirm.")];
-  return h("div", {style: {display: "grid", gap: "var(--space-4)", width: "min(32rem, 100%)"}},
+  return h("div", {style: {display: "grid", gap: "var(--space-4)", width: "min(32rem, 100%)", justifyItems: "center", textAlign: "center"}},
     h(A.Stepper, {label: "Sign-up", items: passos.map((label, n) => ({label, optional: n === i ? "Now" : undefined,
       state: n < i ? "done" : n === i ? "active" : "default"}))}, conteudo[i]),
     h("div", {style: {display: "flex", gap: "var(--space-2)"}},
@@ -3224,7 +3224,7 @@ function Memoria152() {
   const [rs, setRs] = useState([{id: "1", content: "Prefers metric units", scope: "semantic", operation: "added", time: "10:02"}]);
   const ref = (el) => { campo.current = el; };
   const guardar = () => setRs((x) => [{id: String(x.length + 1), content: campo.current?.value || "A new fact", scope: "semantic", operation: "added", time: "10:30"}, ...x]);
-  return h("div", {style: {...stack, ...wide}}, h(A.Input, {ref, label: "New memory", defaultValue: "Works from Lisbon"}),
+  return h("div", {style: {...stack, ...wide}}, h(A.Field, {label: "New memory"}, h(A.Input, {ref, defaultValue: "Works from Lisbon"})),
     h(A.Button, {variant: "secondary", size: "sm", onPress: guardar}, "Remember"), h(A.MemoryLedger, {label: "Memory", records: rs, enterFrom: campo}));
 }
 function Abertura152() {

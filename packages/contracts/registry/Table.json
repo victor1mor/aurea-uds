@@ -21,7 +21,8 @@
     "fit",
     "differences-only",
     "best",
-    "same"
+    "same",
+    "column-highlight"
   ],
   "tokens": [
     "--border",

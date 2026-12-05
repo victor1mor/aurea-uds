@@ -904,7 +904,11 @@ NAO_HOOK_PUBLICO |= {"useListaQueRecebe", "useEstadoQueTroca", "useDecisaoQueSob
 # fora do barril e do `exports`; o que se publica é a prop da peça (`particles`, `countUp`, `highlightColumn`, `origin`).
 NAO_COMPONENTE |= {"LinhaQueAnda", "FitaQueCresce", "NoQueCresce", "ParticulasDoFluxo", "ContagemQueComeca"}
 NAO_HOOK_PUBLICO |= {"useEscolhidoQueViaja", "useSelecaoQueSalta", "useColunaEmDestaque", "useVistosQueEntram",
-                     "useTrilhaQueSeDesenha", "useJanelaQueNasce"}
+                     "useTrilhaQueSeDesenha", "useJanelaQueNasce", "useNumerosQueRolam"}
+# O lote 149 (os botões e a navegação): o tom que muda e o ícone que toca (do `Button` e do `Icon`), a tela estreita e a
+# folha que arrasta (do `DropdownMenu mobileSheet`), no `vida-client.tsx`. Mesma regra: base interna; o que se publica é a
+# prop da peça (`loadingText`, `mobileSheet`).
+NAO_HOOK_PUBLICO |= {"useTomQueMuda", "useMomentoDoIcone", "useTelaEstreita", "useFolhaQueArrasta"}
 # O lote 150 (os avisos e as janelas com vida): o conteúdo que se revela quando o esqueleto sai (do `Skeleton`, de servidor),
 # e os ganchos do balão da dica que muda de tamanho, do cartão de prévia seguido, da linha do aviso que sai, da região do
 # `DataState` que revela e do relógio do anel da barra de anúncios — no `vida-client.tsx`. Mesma regra: base interna, fora
@@ -2707,6 +2711,17 @@ NAO_E_ESTADO = {
     # são MOVIMENTO em curso, postos e tirados pelo efeito.
     "gliding": "é a MARCA da HealthMatrix enquanto o destaque desliza (o lote 152), não estado",
     "jump": "é a MARCA da barra do MediaPlayer durante o pulo, enquanto a parte tocada anda (o lote 152), não estado",
+    # A leva 147 a 152: as marcas de MOVIMENTO em curso (postas e tiradas pelo efeito) e os MODOS que uma prop liga.
+    "grow": "é o MODO da janelinha que cresce do gatilho (o DatePicker range e o ColorPicker, o lote 148), não estado",
+    "scroll-effect": "é o MODO da barra de cima que reage à rolagem (`AppShell topbarScrollEffect`, o lote 149), não estado",
+    "quick": "é a MARCA do HoverCard que abre logo depois de outro e só esmaece (o lote 150), não estado",
+    "leaving": "é a MARCA da linha da NotificationCenter enquanto ela sai fechando a altura (o lote 150), não estado",
+    "autoplay": "é o MODO do Carousel que gira sozinho (`autoplay`, o lote 151), não estado",
+    "offscreen": "é a MARCA do Carousel que gira sozinho enquanto está fora da tela (a pílula sai), não estado",
+    "particles": "é o MODO do gráfico de fluxo com as partículas (`Chart particles`, o lote 151), não estado",
+    "origin": "é a MARCA da Dialog que nasce do elemento de origem (`origin`, o lote 151), posta pelo efeito, não estado",
+    "destaque-chegando": "é a MARCA de quem recebe o destaque que viaja, só durante a viagem (o lote 151), não estado",
+    "tipo": "é o TIPO do destaque que viaja (árvore, grade, coluna), na peça de movimento do lote 151, não estado",
 }
 _css_sem_comentario = re.sub(r"/\*.*?\*/", "", core_src, flags=re.S)
 _pintados = {m for m in re.findall(r"\[data-([a-z-]+)", _css_sem_comentario)}

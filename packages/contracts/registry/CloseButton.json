@@ -86,6 +86,12 @@
       "type": "boolean",
       "default": "false",
       "description": "Disables the button; it leaves the focus order."
+    },
+    {
+      "name": "keepWidth",
+      "type": "boolean",
+      "default": "false",
+      "description": "From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum)."
     }
   ]
 }

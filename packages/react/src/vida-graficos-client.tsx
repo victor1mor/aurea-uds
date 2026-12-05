@@ -255,25 +255,29 @@ function useNasce<E extends Element>(quadros:Keyframe[]){
   },[]);
   return ref;
 }
-type FitaDoMotor={sourceX:number;targetX:number;sourceY:number;targetY:number;sourceControlX:number;targetControlX:number;linkWidth:number;index?:number};
+// O que o motor entrega a cada fita e a cada nó (lido por nome; são as contas dele, não medida da Aurea).
+type DoMotor={readonly [chave:string]:unknown};
+const num=(p:DoMotor,k:string)=>Number(p[k]);
 /**
  * A FITA DO FLUXO (o `Sankey`): a curva que o motor calcula, na cor da rampa (`.chart-flow-link`). Ao aparecer, ela engrossa
  * de zero (cresce do centro da fita); quando os dados mudam, a forma e a espessura andam com a mola suave (pelo CSS).
  */
-export function FitaQueCresce({sourceX,targetX,sourceY,targetY,sourceControlX,targetControlX,linkWidth}:FitaDoMotor){
+export function FitaQueCresce(p:DoMotor){
+  const [sourceX,targetX,sourceY,targetY,sourceControlX,targetControlX,linkWidth]=["sourceX","targetX","sourceY","targetY","sourceControlX","targetControlX","linkWidth"].map(k=>num(p,k));
   const ref=useNasce<SVGPathElement>([{strokeWidth:"0"},{strokeWidth:`${linkWidth}px`}]);
   const d=`M${sourceX},${sourceY} C${sourceControlX},${sourceY} ${targetControlX},${targetY} ${targetX},${targetY}`;
   return <path ref={ref} className="chart-flow-link" d={d} style={{strokeWidth:linkWidth}}/>;
 }
-type NoDoMotor={x:number;y:number;width:number;height:number;index?:number};
+
 /**
  * O NÓ DO FLUXO (o `Sankey`): o retângulo que o motor calcula, na cor da rampa (`.chart-flow-node`). Ao aparecer, cresce do
  * centro dele; quando os dados mudam, o lugar e o tamanho andam com a mola suave (pelo CSS).
  */
-export function NoQueCresce({x,y,width,height}:NoDoMotor){
+export function NoQueCresce(p:DoMotor){
+  const [x,y,largura,altura]=["x","y","width","height"].map(k=>num(p,k));
   const ref=useNasce<SVGRectElement>([{transform:"scaleY(0)"},{transform:"none"}]);
-  if(![x,y,width,height].every(Number.isFinite))return null;
-  return <rect ref={ref} className="chart-flow-node" x={x} y={y} width={width} height={height}/>;
+  if(![x,y,largura,altura].every(Number.isFinite))return null;
+  return <rect ref={ref} className="chart-flow-node" x={x} y={y} width={largura} height={altura}/>;
 }
 
 /** Um token de tamanho em pixels, medido (o token pode estar em `rem`). */
@@ -383,27 +387,22 @@ export function useTrilhaQueSeDesenha(ref:React.RefObject<HTMLOListElement|null>
     const ol=ref.current;if(!ol||typeof IntersectionObserver!=="function"||!podeAnimar(ol))return;
     const firme=molaDoToken(ol,"firm"),suave=molaDoToken(ol,"smooth");if(!firme||!suave)return;
     const passo=(tempoDaFolha(ol,"fast","standard")?.duration??0)/2;
-    const prontas=new Map<Element,Animation[]>();
-    for(const li of ol.children){
-      const marca=li.querySelector(":scope > .timeline-dot, :scope > .timeline-icon");
-      const as:Animation[]=[];
-      if(marca)as.push(marca.animate([{scale:".4",opacity:0},{scale:"1",opacity:1}],{...firme,fill:"backwards"}));
-      if(li.nextElementSibling)as.push(li.animate([{transform:"scaleY(0)"},{transform:"none"}],{...suave,pseudoElement:"::before",fill:"backwards"}));
-      for(const a of as)a.pause();
-      prontas.set(li,as);
-    }
     let fila=0,ultimo=0;
-    const obs=new IntersectionObserver(es=>{
+    // o item entra: o ponto cresce e o trilho até o próximo se desenha, um pouco depois do anterior que entrou junto
+    const entrar=(li:Element)=>{
       const agora=performance.now();if(agora-ultimo>passo*8)fila=0;ultimo=agora;
-      for(const e of es){
-        if(!e.isIntersecting)continue;obs.unobserve(e.target);
-        const as=prontas.get(e.target);prontas.delete(e.target);
-        const atraso=Math.min(fila++,6)*passo;
-        for(const a of as??[]){a.effect?.updateTiming({delay:atraso});a.play()}
-      }
-    },{threshold:.4});
-    for(const li of prontas.keys())obs.observe(li);
-    return ()=>{obs.disconnect();for(const as of prontas.values())for(const a of as)a.cancel()};
+      const atraso=Math.min(fila++,6)*passo;
+      const marca=li.querySelector(":scope > .timeline-dot, :scope > .timeline-icon");
+      if(marca)marca.animate([{scale:".4",opacity:0},{scale:"1",opacity:1}],{...firme,delay:atraso,fill:"backwards"});
+      if(li.nextElementSibling)li.animate([{transform:"scaleY(0)"},{transform:"none"}],{...suave,delay:atraso,pseudoElement:"::before",fill:"backwards"});
+    };
+    const tela=window.innerHeight||document.documentElement.clientHeight;
+    const depois:Element[]=[];
+    for(const li of ol.children){const r=li.getBoundingClientRect();if(r.bottom>0&&r.top<tela)entrar(li);else depois.push(li)}
+    if(!depois.length)return;
+    const obs=new IntersectionObserver(es=>{for(const e of es){if(!e.isIntersecting)continue;obs.unobserve(e.target);entrar(e.target)}},{threshold:0});
+    for(const li of depois)obs.observe(li);
+    return ()=>obs.disconnect();
   },[]);
 }
 

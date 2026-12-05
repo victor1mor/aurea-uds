@@ -4435,8 +4435,9 @@ img,svg { display:block; }
    deslize. No alto contraste do Windows o anel não desliza: a casa mostra o dela, como sempre. */
 .otp-field:has(> .otp-ring) { position:relative; }
 .otp-ring { position:absolute; pointer-events:none; }
-.otp-slot[data-ring-gliding]:focus-visible { outline-color:transparent; }
-@media (forced-colors:active) { .otp-ring { display:none; } .otp-slot[data-ring-gliding]:focus-visible { outline-color:Highlight; } }
+.otp-field > .otp-ring.selection-indicator { z-index:auto; }
+.otp-slot[data-sliding]:focus-visible { outline-color:transparent; }
+@media (forced-colors:active) { .otp-ring { display:none; } .otp-slot[data-sliding]:focus-visible { outline-color:Highlight; } }
 /* 4. O risco do olho do `PasswordField`: desenha-se com a mola suave quando a senha fica à vista, e se apaga mais rápido
    (`fast`) quando ela volta a se esconder. A mesma regra move o risco e o recorte do olho por baixo dele. */
 .password-eye-slash { stroke-dasharray:1 1.1; stroke-dashoffset:1.05; transition:stroke-dashoffset var(--duration-fast) var(--ease-standard); }
@@ -4859,8 +4860,8 @@ img,svg { display:block; }
 /* • A BOLHA DO VALOR (`Slider`): sobre a alça, na mão (arrastando) ou no foco do teclado; cresce de 0,6 com a mola firme e
      some no tempo curto. A pele é a da etiqueta do elástico (a cor do texto como fundo, a letra do código). O centro é
      físico (`left`), porque o meio da alça é o mesmo nas duas escritas. Em pé, a bolha fica ao lado. */
-.slider-bubble { position:absolute; inset-block-end:calc(100% + var(--space-2)); left:50%; translate:-50% 0; transform-origin:50% 100%; min-inline-size:3.2ch; padding:var(--space-1) var(--space-3); border-radius:var(--radius-control); background:var(--foreground); color:var(--background); font-family:var(--font-code); font-size:var(--text-sm); font-weight:var(--weight-semibold); font-variant-numeric:tabular-nums; text-align:center; white-space:nowrap; pointer-events:none; opacity:0; scale:.6; transition:opacity var(--duration-fast) var(--ease-standard),scale var(--duration-fast) var(--ease-standard); }@supports (corner-shape: superellipse(2)){.slider-bubble{corner-shape:round}}
-.slider-thumb:is([data-dragging],:has(input:focus-visible)) > .slider-bubble { opacity:1; scale:1; transition:opacity var(--duration-base) var(--ease-standard),scale var(--spring-firm); }
+.slider-bubble { position:absolute; inset-block-end:calc(100% + var(--space-2)); left:50%; translate:-50% 0; transform-origin:50% 100%; min-inline-size:3.2ch; padding:var(--space-1) var(--space-3); border-radius:var(--radius-control); background:var(--foreground); color:var(--background); font-family:var(--font-code); font-size:var(--text-sm); font-weight:var(--weight-semibold); font-variant-numeric:tabular-nums; text-align:center; white-space:nowrap; pointer-events:none; opacity:0; scale:.6; visibility:hidden; transition:opacity var(--duration-fast) var(--ease-standard),scale var(--duration-fast) var(--ease-standard),visibility 0s linear var(--duration-fast); }@supports (corner-shape: superellipse(2)){.slider-bubble{corner-shape:round}}
+.slider-thumb:is([data-dragging],:has(input:focus-visible)) > .slider-bubble { opacity:1; scale:1; visibility:visible; transition:opacity var(--duration-base) var(--ease-standard),scale var(--spring-firm),visibility 0s; }
 .slider[data-orientation="vertical"] .slider-bubble { inset-block-end:auto; inset-block-start:50%; left:calc(100% + var(--space-2)); translate:0 -50%; transform-origin:0 50%; }
 .range { width:100%; accent-color:var(--primary); }
 /* Slider VERTICAL, no `<input type=range>` NATIVO — sem trocar de motor.
@@ -6454,7 +6455,8 @@ button.tag-main { cursor:pointer; }
    para a próxima. Para com o mouse em cima, com o foco do teclado no trilho ou nos pontos, e com `data-paused` (o botão, a
    tela, a aba). Com menos movimento, não existe. */
 .carousel[data-autoplay] .carousel-dot[aria-current="true"]::before { grid-area:1/1; background:color-mix(in oklab,var(--primary) 30%,var(--border)); }
-.carousel[data-autoplay] .carousel-dot[aria-current="true"]::after { content:""; grid-area:1/1; justify-self:start; margin-inline-start:calc((var(--space-6) - var(--space-5)) / 2); inline-size:var(--space-5); block-size:var(--space-2); border-radius:var(--radius-control); background:var(--primary); animation:aurea-carrossel-drena var(--carousel-interval) linear forwards; }@supports (corner-shape: superellipse(2)){.carousel[data-autoplay] .carousel-dot[aria-current="true"]::after{corner-shape:round}}
+.carousel[data-autoplay] .carousel-dot[aria-current="true"]::after { content:""; grid-area:1/1; justify-self:start; margin-inline-start:calc((var(--space-6) - var(--space-5)) / 2); inline-size:var(--space-5); block-size:var(--space-2); border-radius:var(--radius-control); background:var(--primary); animation:aurea-carrossel-drena var(--carousel-interval,6000ms) linear forwards; }@supports (corner-shape: superellipse(2)){.carousel[data-autoplay] .carousel-dot[aria-current="true"]::after{corner-shape:round}}
+.carousel[data-offscreen] .carousel-dot::after { content:none; }
 .carousel[data-paused] .carousel-dot::after,.carousel:has(.carousel-track:focus-visible,.carousel-dot:focus-visible) .carousel-dot::after { animation-play-state:paused; }
 @media (hover:hover) { .carousel[data-autoplay]:hover .carousel-dot::after { animation-play-state:paused; } }
 @keyframes aurea-carrossel-drena { from { inline-size:var(--space-5); } to { inline-size:0; } }
@@ -7303,7 +7305,7 @@ button.tag-main { cursor:pointer; }
 .menu-sheet-backdrop { position:fixed; inset:0; z-index:var(--z-modal); background:var(--overlay); transition:opacity var(--duration-slow) var(--ease-emphasized); }
 .menu-sheet-backdrop[data-starting-style],.menu-sheet-backdrop[data-ending-style] { opacity:0; }
 .menu-sheet-backdrop[data-ending-style] { transition-duration:var(--duration-fast); }
-.menu.menu-sheet { inline-size:100vw; min-width:0; max-width:none; max-block-size:85dvh; overflow-y:auto; overscroll-behavior:contain; border-radius:var(--radius-sheet) var(--radius-sheet) 0 0; padding-block:0 calc(var(--space-2) + env(safe-area-inset-bottom,0px)); transform-origin:bottom; transition:translate var(--spring-smooth),opacity var(--duration-base) var(--ease-standard); }@supports (corner-shape: superellipse(2)){.menu.menu-sheet{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-sheet) * 1.5) calc(var(--radius-sheet) * 1.5) 0 0}}
+.menu.menu-sheet { inline-size:100vw; min-width:0; max-width:none; max-block-size:85dvh; overflow-y:auto; overscroll-behavior:contain; border-radius:var(--radius-sheet) var(--radius-sheet) 0 0; padding-block:0 calc(var(--space-2) + env(safe-area-inset-bottom)); transform-origin:bottom; transition:translate var(--spring-smooth),opacity var(--duration-base) var(--ease-standard); }@supports (corner-shape: superellipse(2)){.menu.menu-sheet{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-sheet) * 1.5) calc(var(--radius-sheet) * 1.5) 0 0}}
 .menu.menu-sheet[data-starting-style],.menu.menu-sheet[data-ending-style] { opacity:1; scale:none; translate:0 100%; }
 .menu.menu-sheet[data-ending-style] { transition:translate var(--duration-fast) var(--ease-standard); }
 .menu.menu-sheet[data-dragging] { transition:none; }

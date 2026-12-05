@@ -4836,6 +4836,7 @@ When closing is not possible yet — while a save is still running, for example.
 | `onPress` | `(e: MouseEvent) => void` | — | What closing does — the same name on the web and on native. onClick still works, as an alias; with both, both run, onPress first. |
 | `onClick` | `MouseEventHandler` | — | An alias of onPress, kept for compatibility. |
 | `disabled` | `boolean` | false | Disables the button; it leaves the focus order. |
+| `keepWidth` | `boolean` | false | From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum). |
 </page>
 
 <page url="https://aureauds.dev/cluster.html">
@@ -8183,6 +8184,7 @@ The Button's finishes, chosen by the app: glow under the primary one, ring aroun
 | `quiet` | `boolean` | false | Less weight: muted text one step smaller — the Button's quiet. |
 | `glow` | `boolean` | — | A finish the app chooses: under the primary button, a soft glow in its own colour at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web and native. |
 | `ring` | `boolean` | — | A finish the app chooses: around a soft-filled button (soft and outline appearances), its tone at 30%, inside the edge. It is a line — the named exception to "no line", only when chosen. Writes data-ring, with the same container rule as glow. On native, the outline appearance (the tone at 16%). On any other button it draws nothing. |
+| `keepWidth` | `boolean` | false | From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum). |
 </page>
 
 <page url="https://aureauds.dev/image.html">
@@ -12618,6 +12620,7 @@ The control sizes, from xs to xl; on a touch screen every size floors at 44.
 | `className` | `string` | — | Added to the button. |
 | `grow` | `boolean` | false | Inherited from Button: the button takes the free space of its row. |
 | `transition` | `reveal \| eclipse \| none` | reveal | Web only. How the new theme arrives: `reveal` grows from the button in a circle across the page; `eclipse` crosses the page from left to right; `none` switches at once. Uses the browser's view transition; without it, or with reduced motion, the switch is immediate. Only the toggle button (mode `light-dark`). On both platforms the sun and moon swap with a turn on the firm spring. |
+| `keepWidth` | `boolean` | false | From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum). |
 </page>
 
 <page url="https://aureauds.dev/timefield.html">
@@ -13211,6 +13214,8 @@ pressedStyle (ADR-0084), when the button is pressed: brand — the default — n
 | `pressedStyle` | `"brand" \| "neutral" \| "contrast"` | "brand" | The colour of the ON state: brand — the yellow of the primary button, the default — neutral (grey) or contrast (graphite, inverted). Written as data-pressed-style; the same attribute on a container, or on <html>, sets it for every pressed button inside, and a button's own value wins. With the system's "increase contrast", neutral gets a 3:1 outline. |
 | `glow` | `boolean` | — | A finish the app chooses: under the primary button, a soft glow in its own colour at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web only: ToolbarButton is planned on native. |
 | `ring` | `boolean` | — | A finish the app chooses: around a soft-filled button (soft and outline appearances), its tone at 30%, inside the edge. It is a line — the named exception to "no line", only when chosen. Writes data-ring, with the same container rule as glow. On native, the outline appearance (the tone at 16%). On any other button it draws nothing. |
+| `loadingText` | `string \| false` | none | From Button: the label while busy, or false to fold the button into a circle with only the spinner; the screen reader still hears its name. |
+| `keepWidth` | `boolean` | false | From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum). |
 </page>
 
 <page url="https://aureauds.dev/toolbargroup.html">

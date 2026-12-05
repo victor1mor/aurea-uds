@@ -42,33 +42,19 @@ export declare function useNumerosQueRolam(ref: React.RefObject<HTMLElement | nu
  */
 export declare function useVistosQueEntram(ref: React.RefObject<HTMLElement | null>): void;
 export declare function LinhaQueAnda({ x1, y1, x2, y2, ...resto }: React.SVGProps<SVGLineElement>): React.JSX.Element | null;
-type FitaDoMotor = {
-    sourceX: number;
-    targetX: number;
-    sourceY: number;
-    targetY: number;
-    sourceControlX: number;
-    targetControlX: number;
-    linkWidth: number;
-    index?: number;
+type DoMotor = {
+    readonly [chave: string]: unknown;
 };
 /**
  * A FITA DO FLUXO (o `Sankey`): a curva que o motor calcula, na cor da rampa (`.chart-flow-link`). Ao aparecer, ela engrossa
  * de zero (cresce do centro da fita); quando os dados mudam, a forma e a espessura andam com a mola suave (pelo CSS).
  */
-export declare function FitaQueCresce({ sourceX, targetX, sourceY, targetY, sourceControlX, targetControlX, linkWidth }: FitaDoMotor): React.JSX.Element;
-type NoDoMotor = {
-    x: number;
-    y: number;
-    width: number;
-    height: number;
-    index?: number;
-};
+export declare function FitaQueCresce(p: DoMotor): React.JSX.Element;
 /**
  * O NÓ DO FLUXO (o `Sankey`): o retângulo que o motor calcula, na cor da rampa (`.chart-flow-node`). Ao aparecer, cresce do
  * centro dele; quando os dados mudam, o lugar e o tamanho andam com a mola suave (pelo CSS).
  */
-export declare function NoQueCresce({ x, y, width, height }: NoDoMotor): React.JSX.Element | null;
+export declare function NoQueCresce(p: DoMotor): React.JSX.Element | null;
 /**
  * AS PARTÍCULAS DO FLUXO (`Chart particles`, o `Sankey`). Pontos que correm ao longo de cada fita, da origem ao destino,
  * sempre na mesma velocidade — `--space-10` a cada `--duration-slow` —, um a cada `--space-20` de fita, num `<canvas>` por

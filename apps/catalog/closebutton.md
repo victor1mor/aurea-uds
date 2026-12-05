@@ -55,3 +55,4 @@ When closing is not possible yet — while a save is still running, for example.
 | `onPress` | `(e: MouseEvent) => void` | — | What closing does — the same name on the web and on native. onClick still works, as an alias; with both, both run, onPress first. |
 | `onClick` | `MouseEventHandler` | — | An alias of onPress, kept for compatibility. |
 | `disabled` | `boolean` | false | Disables the button; it leaves the focus order. |
+| `keepWidth` | `boolean` | false | From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum). |

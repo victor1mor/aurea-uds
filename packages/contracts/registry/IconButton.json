@@ -252,6 +252,12 @@
       "type": "boolean",
       "default": "—",
       "description": "A finish the app chooses: around a soft-filled button (soft and outline appearances), its tone at 30%, inside the edge. It is a line — the named exception to \"no line\", only when chosen. Writes data-ring, with the same container rule as glow. On native, the outline appearance (the tone at 16%). On any other button it draws nothing."
+    },
+    {
+      "name": "keepWidth",
+      "type": "boolean",
+      "default": "false",
+      "description": "From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum)."
     }
   ]
 }

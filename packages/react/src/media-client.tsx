@@ -508,7 +508,7 @@ export function Carousel({children,label,controls=true,indicators=true,autoplay,
   // acessibilidade, como em qualquer lista que rola. Escondê-los seria esconder as fotos 2 a 8 de
   // quem usa leitor de tela para ganhar uma ordem de Tab mais curta.
   return <div ref={raiz} className={cx("carousel",className)} role="region" aria-roledescription="carousel" aria-label={label??s.carouselLabel}
-    data-autoplay={roda?"":undefined} data-paused={roda&&(pausado||fora)?"":undefined}
+    data-autoplay={roda?"":undefined} data-paused={roda&&pausado?"":undefined} data-offscreen={roda&&fora?"":undefined}
     style={roda?{"--carousel-interval":`${intervalo}ms`,...style} as React.CSSProperties:style} {...props}>
     <div ref={trilho} className="carousel-track" tabIndex={0} onScroll={medir}>
       {slides.map((slide,i)=><div key={i} className="carousel-slide" role="group" aria-roledescription="slide" aria-label={`${s.carouselSlide} ${i+1} ${s.positionOf} ${slides.length}`}>{slide}</div>)}

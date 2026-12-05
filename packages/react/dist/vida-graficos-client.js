@@ -325,11 +325,13 @@ function useNasce(quadros) {
     }, []);
     return ref;
 }
+const num = (p, k) => Number(p[k]);
 /**
  * A FITA DO FLUXO (o `Sankey`): a curva que o motor calcula, na cor da rampa (`.chart-flow-link`). Ao aparecer, ela engrossa
  * de zero (cresce do centro da fita); quando os dados mudam, a forma e a espessura andam com a mola suave (pelo CSS).
  */
-export function FitaQueCresce({ sourceX, targetX, sourceY, targetY, sourceControlX, targetControlX, linkWidth }) {
+export function FitaQueCresce(p) {
+    const [sourceX, targetX, sourceY, targetY, sourceControlX, targetControlX, linkWidth] = ["sourceX", "targetX", "sourceY", "targetY", "sourceControlX", "targetControlX", "linkWidth"].map(k => num(p, k));
     const ref = useNasce([{ strokeWidth: "0" }, { strokeWidth: `${linkWidth}px` }]);
     const d = `M${sourceX},${sourceY} C${sourceControlX},${sourceY} ${targetControlX},${targetY} ${targetX},${targetY}`;
     return _jsx("path", { ref: ref, className: "chart-flow-link", d: d, style: { strokeWidth: linkWidth } });
@@ -338,11 +340,12 @@ export function FitaQueCresce({ sourceX, targetX, sourceY, targetY, sourceContro
  * O NÓ DO FLUXO (o `Sankey`): o retângulo que o motor calcula, na cor da rampa (`.chart-flow-node`). Ao aparecer, cresce do
  * centro dele; quando os dados mudam, o lugar e o tamanho andam com a mola suave (pelo CSS).
  */
-export function NoQueCresce({ x, y, width, height }) {
+export function NoQueCresce(p) {
+    const [x, y, largura, altura] = ["x", "y", "width", "height"].map(k => num(p, k));
     const ref = useNasce([{ transform: "scaleY(0)" }, { transform: "none" }]);
-    if (![x, y, width, height].every(Number.isFinite))
+    if (![x, y, largura, altura].every(Number.isFinite))
         return null;
-    return _jsx("rect", { ref: ref, className: "chart-flow-node", x: x, y: y, width: width, height: height });
+    return _jsx("rect", { ref: ref, className: "chart-flow-node", x: x, y: y, width: largura, height: altura });
 }
 /** Um token de tamanho em pixels, medido (o token pode estar em `rem`). */
 function pxDoToken(dentro, token) {
@@ -487,42 +490,40 @@ export function useTrilhaQueSeDesenha(ref) {
         if (!firme || !suave)
             return;
         const passo = (tempoDaFolha(ol, "fast", "standard")?.duration ?? 0) / 2;
-        const prontas = new Map();
-        for (const li of ol.children) {
-            const marca = li.querySelector(":scope > .timeline-dot, :scope > .timeline-icon");
-            const as = [];
-            if (marca)
-                as.push(marca.animate([{ scale: ".4", opacity: 0 }, { scale: "1", opacity: 1 }], { ...firme, fill: "backwards" }));
-            if (li.nextElementSibling)
-                as.push(li.animate([{ transform: "scaleY(0)" }, { transform: "none" }], { ...suave, pseudoElement: "::before", fill: "backwards" }));
-            for (const a of as)
-                a.pause();
-            prontas.set(li, as);
-        }
         let fila = 0, ultimo = 0;
-        const obs = new IntersectionObserver(es => {
+        // o item entra: o ponto cresce e o trilho até o próximo se desenha, um pouco depois do anterior que entrou junto
+        const entrar = (li) => {
             const agora = performance.now();
             if (agora - ultimo > passo * 8)
                 fila = 0;
             ultimo = agora;
-            for (const e of es) {
-                if (!e.isIntersecting)
-                    continue;
-                obs.unobserve(e.target);
-                const as = prontas.get(e.target);
-                prontas.delete(e.target);
-                const atraso = Math.min(fila++, 6) * passo;
-                for (const a of as ?? []) {
-                    a.effect?.updateTiming({ delay: atraso });
-                    a.play();
-                }
-            }
-        }, { threshold: .4 });
-        for (const li of prontas.keys())
+            const atraso = Math.min(fila++, 6) * passo;
+            const marca = li.querySelector(":scope > .timeline-dot, :scope > .timeline-icon");
+            if (marca)
+                marca.animate([{ scale: ".4", opacity: 0 }, { scale: "1", opacity: 1 }], { ...firme, delay: atraso, fill: "backwards" });
+            if (li.nextElementSibling)
+                li.animate([{ transform: "scaleY(0)" }, { transform: "none" }], { ...suave, delay: atraso, pseudoElement: "::before", fill: "backwards" });
+        };
+        const tela = window.innerHeight || document.documentElement.clientHeight;
+        const depois = [];
+        for (const li of ol.children) {
+            const r = li.getBoundingClientRect();
+            if (r.bottom > 0 && r.top < tela)
+                entrar(li);
+            else
+                depois.push(li);
+        }
+        if (!depois.length)
+            return;
+        const obs = new IntersectionObserver(es => { for (const e of es) {
+            if (!e.isIntersecting)
+                continue;
+            obs.unobserve(e.target);
+            entrar(e.target);
+        } }, { threshold: 0 });
+        for (const li of depois)
             obs.observe(li);
-        return () => { obs.disconnect(); for (const as of prontas.values())
-            for (const a of as)
-                a.cancel(); };
+        return () => obs.disconnect();
     }, []);
 }
 // ── A OLHADA RÁPIDA (o `Card` que abre uma `Dialog` com `origin`) ──────────────────────────────────────────────────────

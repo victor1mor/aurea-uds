@@ -33,6 +33,12 @@
     "universal-grid"
   ],
   "semRegra": [
-    "code-editor"
+    "banner-message",
+    "carousel-pause",
+    "code-editor",
+    "file-done",
+    "menu-sheet-positioner",
+    "message-reaction-emoji",
+    "tag-check"
   ]
 }

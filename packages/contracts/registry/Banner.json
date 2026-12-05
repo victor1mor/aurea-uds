@@ -173,6 +173,10 @@
       "waiting_approval",
       "waiting_dependency",
       "waiting_user"
+    ],
+    "preferences": [
+      "dialog",
+      "inline"
     ]
   }
 }
