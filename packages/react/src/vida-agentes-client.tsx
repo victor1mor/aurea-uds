@@ -12,7 +12,7 @@
 //
 // Um arquivo só deste lote, e não o fim do `vida-client.tsx`, porque outros lotes acrescentam lá ao mesmo tempo.
 import React, {useLayoutEffect, useRef} from "react";
-import {abrirAltura, molaDoToken, podeAnimar, subirDoBorrao} from "./vida-client.js";
+import {abrirAltura, molaDoToken, podeAnimar, subirDoBorrao, tempoDaFolha} from "./vida-client.js";
 
 /** Junta o `ref` de quem usa a peça com o `ref` de dentro (o React 19 passa o `ref` como prop). */
 export function juntarRef<T>(...refs:Array<React.Ref<T>|undefined>):React.RefCallback<T>{
@@ -34,11 +34,14 @@ const DESLIZE="aurea-agente-linha";
  * Só com até 200 itens (ler o lugar de mil a cada desenho custaria mais do que o movimento vale), e só quando algum item
  * continua (trocar a lista inteira não anima).
  */
-export function useListaQueRecebe(ref:React.RefObject<HTMLElement|null>,seletor:string,chegada:ChegadaDoItem,pisca=false){
+export function useListaQueRecebe(ref:React.RefObject<HTMLElement|null>,seletor:string,chegada:ChegadaDoItem,pisca=false,
+  /** O lote 152: de onde o item novo sai (o campo em que a pessoa escreveu). Sem ele, a chegada de sempre. */
+  origem?:React.RefObject<HTMLElement|null>){
   const antes=useRef<WeakMap<Element,number>|null>(null);
   useLayoutEffect(()=>{
     const raiz=ref.current;if(!raiz)return;
-    const todas=raiz.querySelectorAll<HTMLElement>(seletor);
+    // a cópia que voa (o lote 152) não é item da lista
+    const todas=raiz.querySelectorAll<HTMLElement>(`${seletor}:not([data-copia])`);
     if(todas.length>200){antes.current=null;return}
     const itens=[...todas].filter(l=>l.offsetParent!==null);
     const mapa=antes.current;const novo=new WeakMap<Element,number>();
@@ -55,7 +58,9 @@ export function useListaQueRecebe(ref:React.RefObject<HTMLElement|null>,seletor:
       for(const a of l.getAnimations?.()??[])if(a.id===DESLIZE)a.cancel();
       l.animate([{transform:`translateY(${d}px)`},{transform:"none"}],{...mola,id:DESLIZE});
     }
+    const de=origem?.current;
     for(const l of chegaram){
+      if(de?.isConnected&&l===chegaram[0]){voarDaOrigem(raiz,l,de);continue}
       if(chegada==="altura")abrirAltura(l);else subirDoBorrao(l);
       if(pisca){l.setAttribute("data-arrived","");l.addEventListener("animationend",()=>l.removeAttribute("data-arrived"),{once:true})}
     }
@@ -123,4 +128,171 @@ export function useDecisaoQueSobe(ref:React.RefObject<HTMLElement|null>,decisao:
     if(de===decisao||!decisao)return;
     subirDoBorrao(ref.current?.querySelector(":scope > .alert"));
   },[decisao]);
+}
+
+// ━━ O LOTE 152 (o 1.0-G: os agentes, a conversa e os blocos de página; ADR-0096) ━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━━
+
+/**
+ * A LINHA QUE SAI DO CAMPO (o `MemoryLedger` com `enterFrom`). O espaço da linha nova abre com a mola suave e, por cima dele,
+ * uma CÓPIA da linha sai do lugar do campo e desliza até o lugar dela (só posição), também com a mola suave; ao pousar, some
+ * e fica a linha de verdade. A cópia é `aria-hidden` e não recebe o ponteiro.
+ */
+function voarDaOrigem(lista:HTMLElement,linha:HTMLElement,origem:HTMLElement){
+  const mola=molaDoToken(lista,"smooth");
+  const rl=lista.getBoundingClientRect(),rd=linha.getBoundingClientRect(),ro=origem.getBoundingClientRect();
+  abrirAltura(linha);
+  if(!mola)return;
+  const copia=linha.cloneNode(true) as HTMLElement;
+  copia.setAttribute("data-copia","");copia.setAttribute("aria-hidden","true");copia.removeAttribute("style");
+  const fim=`${rd.left-rl.left}px ${rd.top-rl.top}px`,inicio=`${ro.left-rl.left}px ${ro.top-rl.top}px`;
+  Object.assign(copia.style,{position:"absolute",left:"0",top:"0",inlineSize:`${rd.width}px`,
+    translate:fim,pointerEvents:"none",margin:"0",zIndex:"1"});
+  const posicao=getComputedStyle(lista).position;
+  if(posicao==="static")lista.style.position="relative";
+  lista.append(copia);
+  const a=copia.animate([{translate:inicio,opacity:1},{translate:fim,opacity:1,offset:.85},{translate:fim,opacity:0}],mola);
+  // a linha de verdade fica por baixo, apagada, até a cópia pousar
+  const b=linha.animate([{opacity:0},{opacity:0,offset:.8},{opacity:1}],mola);
+  const limpar=()=>{copia.remove();b.cancel();if(posicao==="static")lista.style.removeProperty("position");if(!lista.getAttribute("style"))lista.removeAttribute("style")};
+  a.finished.then(limpar,limpar);
+}
+
+/**
+ * OS PONTOS QUE SE APAGAM (o `EventStream` com `unread`). Quando dois ou mais eventos deixam de ser não lidos de uma vez
+ * ("marcar todos como lidos"), uma linha fina desce pela lista e cada ponto se apaga quando ela passa por ele. Os pontos
+ * de antes são lidos no desenho (o DOM ainda é o velho) e voltam como cópias, que se apagam e saem.
+ */
+export function usePontosQueSeApagam(ref:React.RefObject<HTMLElement|null>,naoLidos:string){
+  const ultima=useRef<string|null>(null);
+  const antes=useRef<Array<{id:string;x:number;y:number}>|null>(null);
+  if(ultima.current!==null&&ultima.current!==naoLidos&&ref.current){
+    const r=ref.current.getBoundingClientRect();
+    antes.current=[...ref.current.querySelectorAll<HTMLElement>(".event-item[data-unread] .event-unread")].map(p=>{
+      const q=p.getBoundingClientRect();
+      return {id:(p.closest(".event-item") as HTMLElement).dataset.eventId??"",x:q.left-r.left,y:q.top-r.top};
+    });
+  }
+  useLayoutEffect(()=>{
+    const raiz=ref.current,velhos=antes.current,primeira=ultima.current===null;
+    ultima.current=naoLidos;antes.current=null;
+    if(primeira||!velhos||!podeAnimar(raiz))return;
+    const ainda=new Set([...raiz.querySelectorAll<HTMLElement>(".event-item[data-unread]")].map(e=>e.dataset.eventId));
+    const apagados=velhos.filter(p=>!ainda.has(p.id));
+    if(apagados.length<2)return;
+    const t=tempoDaFolha(raiz,"slow","standard");if(!t)return;
+    const altura=raiz.scrollHeight,descida=t.duration*2;
+    const linha=document.createElement("span");linha.className="event-sweep";linha.setAttribute("aria-hidden","true");
+    raiz.append(linha);
+    const tirar=(el:Element)=>()=>el.remove();
+    linha.animate([{translate:"0 0",opacity:1},{translate:`0 ${altura}px`,opacity:0}],{duration:descida,easing:"linear"}).finished.then(tirar(linha),tirar(linha));
+    for(const p of apagados){
+      const c=document.createElement("span");c.className="event-unread";c.setAttribute("aria-hidden","true");c.setAttribute("data-copia","");
+      Object.assign(c.style,{position:"absolute",left:`${p.x}px`,top:`${p.y}px`,margin:"0"});
+      raiz.append(c);
+      c.animate([{opacity:1,scale:"1"},{opacity:0,scale:".4"}],{duration:t.duration,easing:t.easing,delay:descida*(p.y/Math.max(altura,1)),fill:"backwards"})
+        .finished.then(tirar(c),tirar(c));
+    }
+  },[naoLidos]);
+}
+
+/**
+ * OS CONECTORES QUE SE DESENHAM (o `TraceTimeline` com `connectors`). Cada passo de dentro (`depth` > 0) se liga ao passo de
+ * quem ele saiu por uma linha que desce do trilho do pai até o começo da barra dele. O comprimento se mede a cada desenho
+ * (a distância entre os dois trilhos). O conector de um passo que CHEGOU se desenha de cima para baixo, por recorte.
+ */
+export function useConectoresDoRastro(ref:React.RefObject<HTMLElement|null>,ligado:boolean){
+  const vistos=useRef<Set<string>|null>(null);
+  useLayoutEffect(()=>{
+    const ol=ref.current;if(!ol||!ligado){vistos.current=null;return}
+    const linhas=[...ol.querySelectorAll<HTMLElement>(":scope > .trace-span")];
+    const primeira=vistos.current===null,antes=vistos.current??new Set<string>();
+    const agora=new Set<string>();
+    const t=tempoDaFolha(ol,"slow","standard");
+    for(const li of linhas){
+      const elo=li.querySelector<HTMLElement>(".trace-link");if(!elo)continue;
+      const pai=linhas[Number(elo.dataset.parent)];
+      const id=li.dataset.spanId??"";agora.add(id);
+      const trilho=li.querySelector<HTMLElement>(".trace-track"),trilhoPai=pai?.querySelector<HTMLElement>(".trace-track");
+      if(!trilho||!trilhoPai)continue;
+      const a=trilho.getBoundingClientRect(),b=trilhoPai.getBoundingClientRect();
+      elo.style.blockSize=`${Math.max(0,(a.top+a.height/2)-b.bottom)}px`;
+      if(!primeira&&!antes.has(id)&&t&&podeAnimar(elo))
+        elo.animate([{clipPath:"inset(0 0 100% 0)"},{clipPath:"inset(0)"}],t);
+    }
+    vistos.current=agora;
+  });
+}
+
+/**
+ * O DESTAQUE QUE ANDA (a `HealthMatrix` com `selectedId`). Quando o escolhido muda, um fundo só sai da célula de antes e
+ * desliza até a nova, com a mola firme (posição e tamanho); durante a viagem, a célula escolhida não pinta o próprio fundo
+ * (`data-gliding` na grade).
+ */
+export function useDestaqueDaSaude(ref:React.RefObject<HTMLElement|null>,escolhido:string|undefined){
+  const ultimo=useRef<string|undefined|null>(null);
+  const antes=useRef<DOMRect|null>(null);
+  if(ultimo.current!==null&&ultimo.current!==escolhido&&ref.current)
+    antes.current=ref.current.querySelector<HTMLElement>(".health-cell[data-selected]")?.getBoundingClientRect()??null;
+  useLayoutEffect(()=>{
+    const ul=ref.current,de=antes.current,primeira=ultimo.current===null;
+    ultimo.current=escolhido;antes.current=null;
+    if(primeira||!ul||!de||!podeAnimar(ul))return;
+    const alvo=ul.querySelector<HTMLElement>(".health-cell[data-selected]");if(!alvo)return;
+    const mola=molaDoToken(ul,"firm");if(!mola)return;
+    const r=ul.getBoundingClientRect(),para=alvo.getBoundingClientRect();
+    const fundo=document.createElement("span");fundo.className="health-highlight";fundo.setAttribute("aria-hidden","true");
+    ul.append(fundo);ul.setAttribute("data-gliding","");
+    const caixa=(q:DOMRect)=>({translate:`${q.left-r.left}px ${q.top-r.top}px`,inlineSize:`${q.width}px`,blockSize:`${q.height}px`});
+    const a=fundo.animate([caixa(de),caixa(para)],mola);
+    const limpar=()=>{fundo.remove();ul.removeAttribute("data-gliding")};
+    a.finished.then(limpar,limpar);
+  },[escolhido]);
+}
+
+/** O sentido em que o número andou (1 subiu, -1 desceu, 0 não se sabe), pelos algarismos do texto. */
+function sentidoDoNumero(de:unknown,para:unknown):1|-1|0{
+  const n=(v:unknown)=>typeof v==="number"?v:typeof v==="string"&&/\d/.test(v)?parseFloat((/-\s*\d/.test(v)?"-":"")+v.replace(/[^\d.]/g,"")):NaN;
+  const a=n(de),b=n(para);
+  return Number.isFinite(a)&&Number.isFinite(b)&&a!==b?(b>a?1:-1):0;
+}
+
+/**
+ * O RÓTULO QUE ENTRA (o `KPI`). Quando o rótulo muda, ele chega do lado em que o número andou — de baixo, se subiu; de cima,
+ * se desceu (sem número, de baixo) —, saindo do borrão, com a mola suave. Desenha o mesmo `<span className="muted">`.
+ */
+export function RotuloQueEntra({chave,valor,children}:{chave:unknown;valor:unknown;children:React.ReactNode}){
+  const ref=useRef<HTMLSpanElement|null>(null);
+  const antes=useRef({chave,valor});
+  useLayoutEffect(()=>{
+    const de=antes.current;antes.current={chave,valor};
+    const el=ref.current;
+    if(de.chave===chave||(typeof chave!=="string"&&typeof chave!=="number")||!podeAnimar(el))return;
+    const mola=molaDoToken(el,"smooth");if(!mola)return;
+    const lado=sentidoDoNumero(de.valor,valor)===-1?"-1":"1";
+    el.animate([{transform:`translateY(calc(var(--space-2) * ${lado}))`,opacity:0,filter:"blur(5px)"},{transform:"none",opacity:1,filter:"blur(0)"}],mola);
+  },[chave]);
+  return <span ref={ref} className="muted">{children}</span>;
+}
+
+/**
+ * O TEXTO QUE CHEGA EM PEDAÇOS (a mensagem da `MessageList` com `streaming`). Enquanto a resposta chega, o texto que já está
+ * na tela fica parado e cada pedaço novo (o que o app acrescentou desde o último desenho) entra numa caixa própria que só
+ * esmaece, no tempo rápido da folha. Quando a resposta termina (`ativo` falso), volta a ser o texto inteiro — o HTML
+ * parado é o de antes. Se o texto novo não continua o de antes (o app trocou a resposta), recomeça sem esmaecer.
+ */
+export function TextoQueChega({texto,ativo}:{texto:string;ativo:boolean}){
+  const [pedacos,setPedacos]=React.useState<string[]>([texto]);
+  const ultimo=useRef(texto);
+  const ref=useRef<HTMLSpanElement|null>(null);
+  useLayoutEffect(()=>{
+    const de=ultimo.current;ultimo.current=texto;
+    if(!ativo){setPedacos(p=>p.length===1&&p[0]===texto?p:[texto]);return}
+    if(texto===de)return;
+    if(de.length>0&&texto.startsWith(de)&&podeAnimar(ref.current))setPedacos(p=>p.join("")===de?[...p,texto.slice(de.length)]:[texto]);
+    else setPedacos([texto]);
+  },[texto,ativo]);
+  // os pedaços somam o texto; se o desenho chegou antes do efeito, vale o texto inteiro
+  if(!ativo)return <>{texto}</>;
+  const partes=pedacos.join("")===texto?pedacos:[texto];
+  return <span ref={ref} className="message-text">{partes.map((p,i)=>i===0?<React.Fragment key={0}>{p}</React.Fragment>:<span key={i} className="message-chunk">{p}</span>)}</span>;
 }

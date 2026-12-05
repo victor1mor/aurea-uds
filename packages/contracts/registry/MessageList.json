@@ -18,7 +18,9 @@
     "edited",
     "forwarded",
     "reply",
-    "loading"
+    "loading",
+    "streaming",
+    "thinking"
   ],
   "tokens": [
     "--radius-lg",
@@ -60,7 +62,7 @@
       "name": "messages",
       "type": "ChatMessage[]",
       "default": "—",
-      "description": "The conversation, as data: {id, body, author?, time?, avatar?, status?}. Transport and state are yours; this renders. A message may also carry direction (\"incoming\" | \"outgoing\"), forwardedFrom, replyTo {id, author?, body}, attachments [{id, kind: \"image\" | \"video\" | \"file\", src?, alt?, name?, bytes?, duration?, href?}], edited and day. Photos and videos become an album in the Gallery (zoom included); files become FileInput's row, with a download link when href is given. A day separator appears whenever day changes from one message to the next; its text is the app's."
+      "description": "The conversation, as data: {id, body, author?, time?, avatar?, status?}. Transport and state are yours; this renders. A message may also carry direction (\"incoming\" | \"outgoing\"), forwardedFrom, replyTo {id, author?, body}, attachments [{id, kind: \"image\" | \"video\" | \"file\", src?, alt?, name?, bytes?, duration?, href?}], edited and day. Photos and videos become an album in the Gallery (zoom included); files become FileInput's row, with a download link when href is given. A day separator appears whenever day changes from one message to the next; its text is the app's. A message may also carry streaming (the reply is still arriving: with a text body, each new chunk fades in while the text already on screen stays still; when it turns false, the text is one again), thinking (true says \"Thinking\", a node says its own words, with the working shimmer above the text) and reactions [{id, emoji, count, label?, selected?}] (pills under the bubble: a new one grows in, the count rolls). A <details> inside a message opens by height on the smooth spring. Whoever is at the end and receives a message sees the messages above glide up by the new height instead of jumping."
     },
     {
       "name": "hasMoreBefore",
@@ -109,6 +111,12 @@
       "type": "string",
       "default": "\"Conversation\"",
       "description": "Accessible name of the log region. Name it when a page holds more than one conversation."
+    },
+    {
+      "name": "onReact",
+      "type": "(message: ChatMessage, reaction: ChatReaction) => void",
+      "default": "—",
+      "description": "Called when a reaction pill is pressed. With it, each reaction is a toggle button (aria-pressed says whether the reader reacted); without it, reactions only show."
     },
     {
       "name": "className",

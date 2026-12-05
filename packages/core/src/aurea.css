@@ -5316,6 +5316,102 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
   .btn:not(:disabled,[aria-disabled="true"]):hover > .icon:last-child:has(> use[href$="i-arrow-left"]) { rotate:45deg; }
 }
 
+/* ── O LOTE 152 (o 1.0-G, a onda 3: os agentes, a conversa e os blocos de página; ADR-0096) ─────────────────────────────────
+   Tempo e curva só dos tokens; com menos movimento a regra global corta tudo (o anel do estado segue a regra da rodinha). */
+/* O ANEL QUE GIRA (o `AgentStatus` pensando ou rodando): o ponto vira um anel aberto que gira, no tamanho do ponto com o halo
+   (a margem negativa guarda o lugar de antes). É uma rodinha: o tempo é o da `.spinner`, e com menos movimento ela gira
+   devagar, como a rodinha (a decisão de 24/11/2026). */
+.status[data-state="thinking"] > .status-dot,.status[data-state="running"] > .status-dot { inline-size:var(--space-3); block-size:var(--space-3); margin:calc((var(--space-2) - var(--space-3)) / 2); border-radius:0; box-shadow:none;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-dasharray='26 15'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Ccircle cx='8' cy='8' r='6.5' fill='none' stroke='%23000' stroke-width='3' stroke-linecap='round' stroke-dasharray='26 15'/%3E%3C/svg%3E") center/contain no-repeat;
+  animation:spin .7s linear infinite; }
+@media (prefers-reduced-motion:reduce) { .status:is([data-state="thinking"],[data-state="running"]) > .status-dot { animation-duration:2.1s!important; animation-iteration-count:infinite!important; } }
+@media (forced-colors:active) { .status:is([data-state="thinking"],[data-state="running"]) > .status-dot { forced-color-adjust:none; background:CanvasText; } }
+/* A PONTA QUE BRILHA (o `TraceTimeline`, `active`): o passo que roda tem a ponta da barra reta, com um brilho que acende e
+   apaga nela; ao terminar, o canto arredonda com a mola suave (o canto que muda, da ADR-0096). Os conectores (`connectors`)
+   ficam por baixo das barras. */
+.trace-span .trace-bar { z-index:1; transition:inset-inline-start var(--spring-smooth),inline-size var(--spring-smooth),border-radius var(--spring-smooth); }
+.trace-span[data-active] .trace-bar { overflow:hidden; border-start-end-radius:0; border-end-end-radius:0; }
+.trace-span[data-active] .trace-bar::after { content:""; position:absolute; inset-block:0; inset-inline-end:0; inline-size:var(--space-4); background:linear-gradient(to right,transparent,color-mix(in oklab,var(--control-thumb) 60%,transparent)); animation:aurea-ponta-brilha calc(var(--duration-slow) * 5) var(--ease-standard) infinite; }
+[dir="rtl"] .trace-span[data-active] .trace-bar::after { scale:-1 1; }
+@keyframes aurea-ponta-brilha { 0%,100% { opacity:0; } 50% { opacity:1; } }
+.trace-link { position:absolute; inset-block-end:50%; z-index:0; inline-size:calc(var(--border-width) * 2); margin-inline-start:calc(var(--border-width) * -1); border-radius:var(--radius-full); background:var(--muted-foreground); pointer-events:none; }
+@media (forced-colors:active) { .trace-span[data-active] .trace-bar::after { display:none; } .trace-link { forced-color-adjust:none; background:CanvasText; } }
+/* A SETA QUE GIRA (os detalhes do `InvocationPanel`, do `MemoryLedger` e do `InterAgentMessage`): no lugar do triângulo do
+   navegador, que troca seco, um triângulo do mesmo tamanho que gira até apontar para baixo, com a mola firme. */
+:is(.invocation-step > details,.memory-provenance,.agent-message-why) > summary { list-style:none; }
+:is(.invocation-step > details,.memory-provenance,.agent-message-why) > summary::-webkit-details-marker { display:none; }
+.invocation-step > details > summary::before,.memory-provenance > summary::before,.agent-message-why > summary::before { content:""; display:inline-block; vertical-align:middle; inline-size:var(--space-2); block-size:var(--space-2); margin-inline-end:var(--space-1); background:currentColor;
+  -webkit-mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M2 0.5L7 4L2 7.5Z'/%3E%3C/svg%3E") center/contain no-repeat;
+  mask:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 8 8'%3E%3Cpath d='M2 0.5L7 4L2 7.5Z'/%3E%3C/svg%3E") center/contain no-repeat;
+  transition:rotate var(--spring-firm); }
+:is(.invocation-step > details,.memory-provenance,.agent-message-why)[open] > summary::before { rotate:90deg; }
+[dir="rtl"] :is(.invocation-step > details,.memory-provenance,.agent-message-why) > summary::before { scale:-1 1; }
+[dir="rtl"] :is(.invocation-step > details,.memory-provenance,.agent-message-why)[open] > summary::before { rotate:-90deg; }
+@media (forced-colors:active) { :is(.invocation-step > details,.memory-provenance,.agent-message-why) > summary::before { forced-color-adjust:none; background:CanvasText; } }
+/* OS EVENTOS NOVOS E O QUE AINDA NÃO FOI LIDO (o `EventStream`): o botão dos novos numa linha própria, em cima; o ponto de
+   não lido no fim da linha, na cor da marca (o da `NotificationCenter`); e a linha fina que desce ao marcar como lidos. */
+.event-stream { position:relative; }
+.event-pending { display:flex; justify-content:center; }
+.event-unread { flex:none; align-self:center; inline-size:var(--space-2); block-size:var(--space-2); border-radius:var(--radius-full); background:var(--primary); }
+.event-sweep { position:absolute; inset-inline:0; top:0; block-size:calc(var(--border-width) * 2); border-radius:var(--radius-full); background:var(--primary); pointer-events:none; }
+@media (forced-colors:active) { .event-unread,.event-sweep { forced-color-adjust:none; background:Highlight; } }
+/* O ESCOLHIDO E A LINHA DE LATÊNCIA (a `HealthMatrix`): a célula escolhida fica tingida da marca (o tom da mensagem que é
+   sua, 14%); o fundo que desliza é o mesmo tom, por cima, só durante a viagem. Com `onSelect`, a célula inteira é o botão. */
+.health-matrix { position:relative; }
+.health-cell[data-selected] { background:color-mix(in oklab,var(--primary) 14%,var(--card)); }
+.health-matrix[data-gliding] .health-cell[data-selected] { background:var(--card); }
+.health-highlight { position:absolute; top:0; left:0; border-radius:var(--radius-card); background:color-mix(in oklab,var(--primary) 14%,transparent); pointer-events:none; }
+.health-cell:has(> .health-select) { position:relative; }
+.health-select { appearance:none; margin:0; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:start; cursor:pointer; }
+.health-select::after { content:""; position:absolute; inset:0; border-radius:inherit; }
+.health-select:focus-visible { outline:none; }
+.health-cell:has(> .health-select:focus-visible) { outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); }
+@media (hover:hover) { .health-cell:has(> .health-select):not([data-selected]):hover { background:color-mix(in oklab,var(--foreground) 4%,var(--card)); } }
+.health-matrix-wrap { display:grid; gap:var(--space-3); }
+.health-latency { display:grid; gap:var(--space-1); margin:0; padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }
+.health-latency svg,.cost-meter-line { display:block; inline-size:100%; block-size:var(--space-12); overflow:visible; }
+.health-latency path,.cost-meter-line path { fill:none; stroke-width:calc(var(--border-width) * 2); stroke-linejoin:round; stroke-linecap:round; }
+.health-latency path { stroke:var(--chart-1); transition:d var(--spring-smooth); }
+/* A LINHA DO GASTO (o `CostMeter`, `history`): na cor da barra; passou do teto, no vermelho dela. */
+.cost-meter-line path { stroke:var(--primary); }
+.cost-meter[data-state="over"] .cost-meter-line path { stroke:var(--danger-400); }
+@media (forced-colors:active) { .health-latency path,.cost-meter-line path { stroke:CanvasText; } }
+/* A CONVERSA (a `MessageList`): o pedaço que chega só esmaece, no tempo rápido; o "pensando" fica acima do texto; as reações
+   embaixo, em pílulas da altura de um toque pequeno (28), a sua tingida da marca. */
+.message-text { white-space:inherit; }
+.message-chunk { animation:aurea-pedaco-chega var(--duration-fast) var(--ease-standard) both; }
+@keyframes aurea-pedaco-chega { from { opacity:0; } }
+.message-thinking { margin-block-end:var(--space-1); font-size:var(--text-sm); }
+.message-reactions { display:flex; flex-wrap:wrap; gap:var(--space-1); margin-block-start:var(--space-2); }
+.message-reaction { display:inline-flex; align-items:center; gap:var(--space-1); min-block-size:var(--space-7); margin:0; padding-inline:var(--space-2); border:0; border-radius:var(--radius-full); background:var(--fill-2); color:var(--foreground); font:inherit; font-size:var(--text-sm); line-height:var(--space-5); }
+button.message-reaction { cursor:pointer; }
+.message-reaction[data-selected] { background:color-mix(in oklab,var(--primary) 24%,transparent); }
+@media (hover:hover) { button.message-reaction:not([data-selected]):hover { background:var(--fill-3); } }
+.message-reaction-count { font-variant-numeric:tabular-nums; }
+/* O RETRATO SOB O MOUSE (o `AvatarGroup`): vem para a frente inteiro (sem o recorte) e o nome aparece num balão acima, com
+   a pele da dica. Só onde há mouse. */
+.avatar-group { position:relative; }
+@media (hover:hover) { .avatar-group .avatar:not(.avatar-count):hover { position:relative; z-index:1; -webkit-mask-image:none; mask-image:none; } }
+.avatar-group-tip { position:absolute; inset-block-end:calc(100% + var(--space-2)); z-index:2; translate:-50% 0; padding:calc(var(--space-2) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--tooltip-radius); background:var(--foreground); color:var(--background); font-size:var(--text-xs); line-height:var(--space-4); white-space:nowrap; box-shadow:var(--shadow-md); pointer-events:none; }
+/* O TRILHO QUE DESLIZA (o `MediaPlayer`): no pulo, a parte tocada anda até o ponto novo com a mola suave. */
+.media-seek[data-jump] .media-seek-played { transition:width var(--spring-smooth); }
+/* A SETA DO "EXPANDIR" (o `CodeBlock`): aponta para baixo recolhido e gira para cima aberto, com a mola firme. */
+.code-block-toggle-caret { transition:rotate var(--spring-firm); }
+.code-block-toggle[aria-expanded="true"] .code-block-toggle-caret { rotate:180deg; }
+/* A ABERTURA QUE SOBE (a `Section variant="hero"` com `reveal`): ao carregar, o selo, o título, a descrição e as ações sobem
+   de trás de uma linha, um depois do outro (a ordem de leitura), e a imagem sobe depois, atrás deles. Sobem por RECORTE, sem
+   esmaecer: o texto nunca fica meio apagado. No fim, nada fica recortado (o anel de foco das ações passa). */
+.section-hero-reveal :is(.section-hero-eyebrow,.section-hero-title,.section-hero-description,.section-hero-actions,.section-hero-media) { animation:aurea-abertura-sobe var(--spring-smooth) backwards; animation-delay:calc(var(--hero-i,0) * var(--duration-fast) / 2); }
+.section-hero-reveal .section-hero-title { --hero-i:1; }
+.section-hero-reveal .section-hero-description { --hero-i:2; }
+.section-hero-reveal .section-hero-actions { --hero-i:3; }
+.section-hero-reveal .section-hero-media { --hero-i:5; --hero-sobe:var(--space-8); }
+@keyframes aurea-abertura-sobe { from { translate:0 var(--hero-sobe,var(--space-4)); clip-path:inset(-50% -50% 100% -50%); } to { translate:0 0; clip-path:inset(-50% -50% -50% -50%); } }
+/* Com menos movimento, nada: sem isto a regra global encurtava a subida, mas a espera entre as linhas ficava, e o texto aparecia
+   aos pedaços. */
+@media (prefers-reduced-motion:reduce) { .section-hero-reveal :is(.section-hero-eyebrow,.section-hero-title,.section-hero-description,.section-hero-actions,.section-hero-media) { animation:none; } }
+
 .automation { display:grid; gap:var(--space-3); }
 .automation-head { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-3); }
 .automation-id { display:grid; flex:1; min-inline-size:0; }

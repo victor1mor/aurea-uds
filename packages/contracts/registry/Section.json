@@ -180,6 +180,12 @@
       "description": "Only on hero: start puts the text on the left and the image beside it; center puts everything on the middle line, with the image under the text. What comes as children goes after the buttons."
     },
     {
+      "name": "reveal",
+      "type": "boolean",
+      "default": "false",
+      "description": "Only with variant=\"hero\": on load, the eyebrow, title, description and actions rise in reading order, and the media rises after them. They rise from behind a line, without fading, so text is never half-faded. With reduced motion, it appears still."
+    },
+    {
       "name": "children",
       "type": "ReactNode",
       "default": "—",

@@ -898,6 +898,11 @@ NAO_HOOK_PUBLICO |= {"useLinhasQueDeslizam"}
 # fora do barril e do `exports`; o movimento é da peça, sem prop.
 NAO_HOOK_PUBLICO |= {"useListaQueRecebe", "useEstadoQueTroca", "useDecisaoQueSobe", "useDetalhesQueAbrem",
                      "useValorQueChega", "useDestaqueAcompanhaALargura", "useVistoQueSeDesenha"}
+# O lote 152 (os agentes, a conversa e os blocos com vida): os pontos que se apagam, os conectores do rastro, o destaque da
+# saúde, o rótulo do `KPI` que entra e o texto que chega em pedaços, no `vida-agentes-client.tsx`. Mesma regra: base interna,
+# fora do barril e do `exports`; quem liga o movimento é a prop da peça, documentada na ficha dela.
+NAO_COMPONENTE |= {"RotuloQueEntra", "TextoQueChega"}
+NAO_HOOK_PUBLICO |= {"usePontosQueSeApagam", "useConectoresDoRastro", "useDestaqueDaSaude"}
 faltando = exported - fichas - NAO_COMPONENTE
 if faltando:
     errors.append(f"registry: {len(faltando)} componente(s) sem ficha: {', '.join(sorted(faltando))}")
@@ -2680,6 +2685,11 @@ NAO_E_ESTADO = {
     # MOVIMENTO em curso, postos e tirados pelo efeito, como o `glide` do lote 137 — não condição da peça.
     "arrived": "é a MARCA da tarefa que acabou de chegar na TaskQueue, enquanto o fundo acende (o lote 138c), não estado",
     "value-arriving": "é a MARCA do campo do Combobox enquanto o valor escolhido entra (o lote 140), não estado",
+    # O lote 152: `data-gliding` marca a `HealthMatrix` enquanto o destaque desliza até o escolhido (a célula não pinta o próprio
+    # fundo durante a viagem), e `data-jump` a barra do `MediaPlayer` durante o pulo (a parte tocada anda com a mola). Os dois
+    # são MOVIMENTO em curso, postos e tirados pelo efeito.
+    "gliding": "é a MARCA da HealthMatrix enquanto o destaque desliza (o lote 152), não estado",
+    "jump": "é a MARCA da barra do MediaPlayer durante o pulo, enquanto a parte tocada anda (o lote 152), não estado",
 }
 _css_sem_comentario = re.sub(r"/\*.*?\*/", "", core_src, flags=re.S)
 _pintados = {m for m in re.findall(r"\[data-([a-z-]+)", _css_sem_comentario)}

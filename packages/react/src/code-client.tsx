@@ -173,7 +173,9 @@ const pre=<pre ref={dobra?codigo:undefined} id={dobra?`${id}-code`:undefined} cl
     data-label={st==="added"?s.codeBlockLineAdded:st==="removed"?s.codeBlockLineRemoved:undefined}>{l.map((p,j)=>p.className?<span key={j} className={p.className}>{p.text}</span>:p.text)}</span>{i<linhas.length-1?"\n":null}</React.Fragment>})}{children.endsWith("\n")?"\n":null}</>
   :children}</code></pre>;
 const botaoDobra=dobra?<button type="button" className="btn btn-tertiary btn-sm code-block-toggle" aria-expanded={aberto} aria-controls={`${id}-code`}
-  onClick={()=>setAberto(!aberto)}><TextoQueTroca>{aberto?s.codeBlockCollapse:s.codeBlockExpand}</TextoQueTroca></button>:null;
+  onClick={()=>setAberto(!aberto)}><TextoQueTroca>{aberto?s.codeBlockCollapse:s.codeBlockExpand}</TextoQueTroca>
+  {/* a seta (o lote 152): aponta para baixo recolhido e gira para cima aberto, com a mola firme (no CSS) */}
+  <Icon name="caret-down" size="sm" className="code-block-toggle-caret"/></button>:null;
 if(!copyable&&filename==null)return dobra?<div className={cx("code-block-fold",className)}>{pre}{botaoDobra}</div>:pre;
 if(!copyable)return <div className={cx("code-block-wrap","code-block-file",dobra&&"code-block-fold",className)}><div className="code-block-head"><span className="code-block-title">{filename}</span></div>{pre}{botaoDobra}</div>;
 // 0.28.0: o "copiado" é dito ao leitor de tela. Com o `aurea.js` na página, é ele quem diz (pelo

@@ -8,7 +8,7 @@ import {cx, useAureaStrings} from "./internal.js";
 import {useDirection} from "@base-ui/react/direction-provider";
 import {Icon, type AureaIcon} from "./system.js";
 import {IconButton} from "./actions.js";
-import {entrarDeLado, entrarDoBorrao, podeAnimar, tempoDaFolha} from "./vida-client.js";
+import {entrarDeLado, entrarDoBorrao, molaDoToken, podeAnimar, tempoDaFolha} from "./vida-client.js";
 // A galeria AMPLIA num Dialog, e o Dialog já existe (trava do item L2). O import é para `overlays`,
 // que como este módulo mora no "resto" do DAG e não importa `media` — não há ciclo.
 import {Dialog} from "./overlays.js";
@@ -56,11 +56,16 @@ export function MediaPlayer({kind="video",src,poster,title,subtitle,className,ch
   // ramifica pelo estado sincronizado (playing), não por el.paused: playing vem dos
   // eventos play/pause e não fica atrás do elemento (nem preso, como no jsdom).
   const togglePlay=()=>{const el=m();if(!el)return;if(playing)el.pause();else{const p=el.play();if(p)p.catch(()=>{})}};
-  const skip=(d:number)=>{const el=m();if(el)el.currentTime=Math.max(0,Math.min(el.currentTime+d,el.duration||Infinity))};
+  const skip=(d:number)=>{const el=m();if(el){pular();el.currentTime=Math.max(0,Math.min(el.currentTime+d,el.duration||Infinity))}};
   // seek/setVol/mute atualizam o estado na hora (input controlado responsivo) e o
   // elemento; os eventos de mídia reconfirmam depois (idempotente) e cobrem mudanças
   // externas (controles nativos, outra aba).
-  const seek=(v:number)=>{const el=m();if(el)el.currentTime=v;setCurrent(v)};
+  // O TRILHO QUE DESLIZA (o lote 152): num PULO (os botões de 10 s, ou o clique longe na barra) a parte tocada anda até o
+  // ponto novo com a mola suave (`data-jump`, por um instante); tocando, e arrastando a barra, ela acompanha na hora.
+  const seekRef=React.useRef<HTMLDivElement>(null);
+  const pular=()=>{const b=seekRef.current;if(!podeAnimar(b))return;const t=molaDoToken(b,"smooth");if(!t)return;
+    b.setAttribute("data-jump","");clearTimeout(Number(b.dataset.jumpTimer));b.dataset.jumpTimer=String(window.setTimeout(()=>{b.removeAttribute("data-jump");delete b.dataset.jumpTimer},t.duration))};
+  const seek=(v:number)=>{const el=m();if(duration>0&&Math.abs(v-current)>duration*.05)pular();if(el)el.currentTime=v;setCurrent(v)};
   const setVol=(v:number)=>{const el=m();if(el){el.volume=v;if(v>0)el.muted=false}setVolume(v);if(v>0)setMuted(false)};
   const toggleMute=()=>{const el=m();const next=el?!el.muted:!muted;if(el)el.muted=next;setMuted(next)};
   const toggleCaptions=()=>{const el=m();if(!el||!el.textTracks.length)return;const show=el.textTracks[0].mode!=="showing";el.textTracks[0].mode=show?"showing":"hidden";setCaptionsOn(show)};
@@ -103,7 +108,7 @@ export function MediaPlayer({kind="video",src,poster,title,subtitle,className,ch
     </div>
     {kind==="video"&&title&&<div className="media-overlay-title"><div><strong>{title}</strong>{subtitle&&<span>{subtitle}</span>}</div></div>}
     <div className="media-controls">
-      <div className="media-seek" style={{"--media-played":`${playedPct}%`} as React.CSSProperties}>
+      <div ref={seekRef} className="media-seek" style={{"--media-played":`${playedPct}%`} as React.CSSProperties}>
         <div className="media-seek-track"><span className="media-seek-buffered" style={{width:`${bufferedPct}%`}}/><span className="media-seek-played"/></div>
         <input type="range" min={0} max={duration>0?duration:0} step="any" value={Math.min(current,duration||0)} aria-label={s.mediaSeek} aria-valuetext={valueText} onChange={e=>seek(Number(e.target.value))}/>
       </div>

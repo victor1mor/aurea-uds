@@ -7,7 +7,9 @@ import {cx, useAureaStrings} from "./internal.js";
 import {InputGroup, InputGroupAddon} from "./inputs.js";
 import {Icon, type IconName} from "./system.js";
 import {IconButton} from "./actions.js";
-import {abrirAltura, jaMexeu, molaDoToken, podeAnimar} from "./vida-client.js";
+import {abrirAltura, jaMexeu, molaDoToken, podeAnimar, NumeroQueRola} from "./vida-client.js";
+// O lote 152: o texto que chega em pedaços e os detalhes que abrem com mola (a mesma base das peças de agente).
+import {TextoQueChega, useDetalhesQueAbrem} from "./vida-agentes-client.js";
 import {Avatar} from "./identity.js";
 import {Badge, Spinner, type BadgeVariant} from "./feedback.js";
 import {formatSize, matchesAccept} from "./file-input.js";
@@ -56,8 +58,19 @@ import {Gallery} from "./media.js";
 // Sem as props novas, nada muda: a lista não rola nada e continua anunciando como antes.
 export type ChatDirection="incoming"|"outgoing";
 export interface MessageAttachment{id:string;kind:"image"|"video"|"file";src?:string;alt?:string;name?:string;bytes?:number;duration?:number;href?:string}
-export interface ChatMessage{id:string;body:ReactNode;author?:ReactNode;time?:ReactNode;avatar?:{src?:string;fallback?:ReactNode};status?:{label:ReactNode;variant?:BadgeVariant};direction?:ChatDirection;attachments?:MessageAttachment[];replyTo?:{id:string;author?:ReactNode;body:ReactNode};forwardedFrom?:ReactNode;edited?:boolean;day?:string}
-export interface MessageListProps{messages:ChatMessage[];label?:string;className?:string;hasMoreBefore?:boolean;hasMoreAfter?:boolean;loadingBefore?:boolean;loadingAfter?:boolean;onReachStart?:()=>void;onReachEnd?:()=>void;onOpenAttachment?:(message:ChatMessage,attachment:MessageAttachment)=>void}
+/** Uma reação a uma mensagem (o lote 152): o desenho (um emoji, em geral), quantas pessoas reagiram e se a pessoa que lê é uma delas. */
+export interface ChatReaction{id:string;emoji:ReactNode;count:number;label?:string;selected?:boolean}
+export interface ChatMessage{id:string;body:ReactNode;author?:ReactNode;time?:ReactNode;avatar?:{src?:string;fallback?:ReactNode};status?:{label:ReactNode;variant?:BadgeVariant};direction?:ChatDirection;attachments?:MessageAttachment[];replyTo?:{id:string;author?:ReactNode;body:ReactNode};forwardedFrom?:ReactNode;edited?:boolean;day?:string;
+  /** O lote 152: a resposta ainda está chegando. Com o texto como `body`, cada pedaço novo esmaece ao entrar; o que já
+   *  estava fica parado. Ao terminar (`false`), o texto volta a ser um só. */
+  streaming?:boolean;
+  /** O lote 152: o "pensando" com o brilho de trabalhando, antes do texto. `true` diz "Thinking"; um texto diz o dele. */
+  thinking?:boolean|ReactNode;
+  /** O lote 152: as reações, embaixo do balão. Entram crescendo, e a contagem rola. */
+  reactions?:ChatReaction[]}
+export interface MessageListProps{messages:ChatMessage[];label?:string;className?:string;hasMoreBefore?:boolean;hasMoreAfter?:boolean;loadingBefore?:boolean;loadingAfter?:boolean;onReachStart?:()=>void;onReachEnd?:()=>void;onOpenAttachment?:(message:ChatMessage,attachment:MessageAttachment)=>void;
+  /** O lote 152: a pessoa apertou uma reação. Sem ele, as reações só se mostram. */
+  onReact?:(message:ChatMessage,reaction:ChatReaction)=>void}
 // O contêiner que rola é o ancestral com `overflow` de rolagem, ou a página.
 function rolador(el:HTMLElement):HTMLElement{
   for(let p=el.parentElement;p;p=p.parentElement){const o=getComputedStyle(p).overflowY;if(o==="auto"||o==="scroll"||o==="overlay")return p}
@@ -81,7 +94,7 @@ function useVigia(alvo:React.RefObject<HTMLDivElement|null>,ligado:boolean,avisa
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[ligado,...deps]);
 }
-export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter,loadingBefore,loadingAfter,onReachStart,onReachEnd,onOpenAttachment}:MessageListProps){
+export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter,loadingBefore,loadingAfter,onReachStart,onReachEnd,onOpenAttachment,onReact}:MessageListProps){
   const s=useAureaStrings();
   const janela=!!onReachStart||!!onReachEnd;
   const raiz=React.useRef<HTMLDivElement>(null);
@@ -142,7 +155,7 @@ export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter
     const ia=antes===undefined?-1:messages.findIndex(m=>m.id===antes);
     const chegou=montou.current&&ia>=0&&ia<messages.length-1;
     if(!montou.current){irAoFim();montou.current=true}
-    else if(chegou&&noFim.current&&!hasMoreAfter)irAoFim();
+    else if(chegou&&noFim.current&&!hasMoreAfter){const de=sc.scrollTop;irAoFim();deslizarPelaAltura(el,sc.scrollTop-de,idsAntes.current)}
     else if(ancora.current){
       const it=el.querySelector<HTMLElement>(`[data-message-id="${CSS.escape(ancora.current.id)}"]`);
       if(it)sc.scrollTop+=it.getBoundingClientRect().top-topoDaCaixa(sc)-ancora.current.top;
@@ -221,6 +234,9 @@ export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter
       b?.animate([{translate:"0 var(--space-2)",scale:".96",opacity:0},{translate:"0 0",scale:"1",opacity:1}],t);
     }
   },[messages]);
+  // AS PARTES QUE DOBRAM (o lote 152): o `<details>` dentro de uma mensagem (o raciocínio, o detalhe de uma ferramenta)
+  // abre pela altura com a mola suave, como os detalhes das peças de agente.
+  useDetalhesQueAbrem(raiz);
   useVigia(topo,janela&&!!hasMoreBefore&&!loadingBefore,onReachStart,[messages.length]);
   useVigia(fim,janela&&!!hasMoreAfter&&!loadingAfter,onReachEnd,[messages.length]);
   return <>
@@ -247,7 +263,11 @@ export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter
                 {a.href?<a className="file-name" href={a.href} download={a.name??true}>{a.name??a.href}</a>:<span className="file-name">{a.name}</span>}
                 {a.bytes!=null&&<span className="file-size">{formatSize(a.bytes)}</span>}
               </li>)}</ul>}
-              {m.body}
+              {m.thinking!=null&&m.thinking!==false&&<div className="message-thinking"><span className="text-shimmer" aria-busy="true">{m.thinking===true?s.agentState.thinking:m.thinking}</span></div>}
+              {typeof m.body==="string"&&m.streaming!=null?<TextoQueChega texto={m.body} ativo={m.streaming}/>:m.body}
+              {!!m.reactions?.length&&<div className="message-reactions" role="group" aria-label={s.chatReactions}>
+                {m.reactions.map(r=><Reacao key={r.id} reacao={r} aoApertar={onReact?()=>onReact(m,r):undefined}/>)}
+              </div>}
               {m.status&&<div className="message-status"><Badge variant={m.status.variant}><i className="status-dot"/>{m.status.label}</Badge></div>}
             </div>
           </div>
@@ -258,6 +278,39 @@ export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter
     {longe&&<div className="message-jump"><IconButton icon="arrow-down" label={s.chatJumpToLatest} variant="secondary" onPress={irParaAUltima}/></div>}
     {janela&&<span className="sr-only" role="status" aria-live="polite">{anuncio}</span>}
   </>;
+}
+// A LISTA DESLIZA PELA ALTURA NOVA (o lote 152): quem está no fim e recebe uma mensagem vê a conversa rolar até ela de uma
+// vez; agora as mensagens que já estavam à vista começam onde estavam e sobem a altura nova com a mola suave. Só o que está
+// DENTRO de cada mensagem se move (o balão, o retrato): a caixa da mensagem (`[data-message-id]`) não, porque é por ela que
+// a conversa longa sabe se está no fim e onde está a mensagem do alto.
+function deslizarPelaAltura(el:HTMLElement,d:number,antes:Set<string>|null){
+  if(d<1||!antes||!podeAnimar(el))return;
+  const t=molaDoToken(el,"smooth");if(!t)return;
+  const sc=rolador(el),pag=ehPagina(sc);
+  const alto=pag?0:sc.getBoundingClientRect().top,baixo=pag?window.innerHeight:sc.getBoundingClientRect().bottom;
+  for(const it of Array.from(el.querySelectorAll<HTMLElement>(":scope > [data-message-id], :scope > .message-day"))){
+    const id=it.dataset.messageId;
+    if(id!=null&&!antes.has(id))continue;
+    const r=it.getBoundingClientRect();
+    if(r.bottom<alto||r.top>baixo+d)continue;
+    for(const f of Array.from(it.children))(f as HTMLElement).animate([{translate:`0 ${d}px`},{translate:"0 0"}],t);
+  }
+}
+// A REAÇÃO (o lote 152): uma pílula com o desenho e a contagem. A que chega cresce, saindo de 0,6; a contagem rola para o lado
+// em que andou. Com `onReact`, é um botão de ligar (`aria-pressed` diz se a pessoa reagiu); sem ele, só se mostra.
+function Reacao({reacao:r,aoApertar}:{reacao:ChatReaction;aoApertar?:()=>void}){
+  const el=React.useRef<HTMLElement|null>(null);
+  React.useLayoutEffect(()=>{
+    // a que nasce depois de a lista existir cresce; as que já estavam ao montar ficam paradas
+    if(!jaMexeu()||!podeAnimar(el.current))return;
+    const t=molaDoToken(el.current,"firm");
+    if(t)el.current.animate([{scale:".6",opacity:0},{scale:"1",opacity:1}],t);
+  },[]);
+  const nome=`${r.label??(typeof r.emoji==="string"?r.emoji:"")} ${r.count}`.trim();
+  const miolo=<><span className="message-reaction-emoji" aria-hidden="true">{r.emoji}</span><NumeroQueRola className="message-reaction-count">{String(r.count)}</NumeroQueRola></>;
+  return aoApertar
+    ?<button ref={el as React.Ref<HTMLButtonElement>} type="button" className="message-reaction" data-selected={r.selected||undefined} aria-pressed={!!r.selected} aria-label={nome} onClick={aoApertar}>{miolo}</button>
+    :<span ref={el as React.Ref<HTMLSpanElement>} className="message-reaction" data-selected={r.selected||undefined} role="img" aria-label={nome}>{miolo}</span>;
 }
 // Composer: <form> sobre InputGroup + .input; Enter envia (submit nativo) e limpa.
 // Texto é estado interno (não controlado — controlar de fora só com demanda real,
@@ -288,7 +341,11 @@ export interface ComposerEdit{id:string;body:string}
 export interface ComposerAttach{accept?:string;maxSize?:number;multiple?:boolean}
 export interface MessageSendDetails{files:File[];replyToId?:string;editingId?:string}
 type Anexo={id:string;file:File;url?:string};
-export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disabled,className,attach,replyTo,onCancelReply,editing,onCancelEdit}:{onSend:(text:string,details?:MessageSendDetails)=>void;placeholder?:string;label?:string;icon?:IconName;sendLabel?:string;disabled?:boolean;className?:string;attach?:boolean|ComposerAttach;replyTo?:ComposerReply|null;onCancelReply?:()=>void;editing?:ComposerEdit|null;onCancelEdit?:()=>void}){
+export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disabled,className,attach,replyTo,onCancelReply,editing,onCancelEdit,generating,onStop}:{onSend:(text:string,details?:MessageSendDetails)=>void;placeholder?:string;label?:string;icon?:IconName;sendLabel?:string;disabled?:boolean;className?:string;attach?:boolean|ComposerAttach;replyTo?:ComposerReply|null;onCancelReply?:()=>void;editing?:ComposerEdit|null;onCancelEdit?:()=>void;
+  /** O lote 152: a resposta está sendo gerada. Com `onStop`, o botão de enviar vira o de parar. */
+  generating?:boolean;
+  /** O lote 152: a pessoa pediu para parar a resposta. */
+  onStop?:()=>void}){
   const s=useAureaStrings();
   const [text,setText]=React.useState("");
   const [anexos,setAnexos]=React.useState<Anexo[]>([]);
@@ -342,6 +399,9 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
     if(!opcoes&&replyTo==null&&editing==null)onSend(t);
     else onSend(t,{files:podeAnexar?anexos.map(a=>a.file):[],replyToId:editandoId===undefined?respondendoId:undefined,editingId:editandoId});
     setText("");soltar(anexos);setAnexos([]);setRecusados([]);
+    // A SETA SOBE E UMA NOVA ENTRA (o lote 152): a cada envio, a seta do botão sai para cima e a próxima sobe de baixo.
+    const seta=envio.current?.querySelector<HTMLElement>(".icon");
+    if(podeAnimar(seta)){const t=molaDoToken(seta,"firm");if(t)seta.animate([{translate:"0 0",opacity:1},{translate:"0 calc(var(--space-4) * -1)",opacity:0,offset:.4},{translate:"0 var(--space-4)",opacity:0,offset:.41},{translate:"0 0",opacity:1}],t)}
   };
   const aoTeclar=(e:React.KeyboardEvent<HTMLInputElement>)=>{
     if(e.key!=="Escape")return;
@@ -373,6 +433,11 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
         {onCancelReply&&<IconButton variant="ghost" size="sm" icon="x" label={s.chatReplyCancel} onClick={onCancelReply}/>}
       </div>
       :null;
+  // ENVIAR VIRA PARAR (o lote 152): enquanto a resposta é gerada, o botão é o de parar (o quadrado). A troca do desenho é a
+  // do ícone que se transforma, que o `IconButton` já faz (a forma velha sai e a nova entra crescendo). É o mesmo botão: o
+  // foco não se perde na troca.
+  const envio=React.useRef<HTMLButtonElement|null>(null);
+  const parando=!!generating&&!!onStop;
   const temFaixa=!!citacao||(podeAnexar&&(anexos.length>0||recusados.length>0));
   return <form className={cx("message-composer",className)} onSubmit={submit}>
     {/* No `.input-wrap` o vão de 40px antes do texto era INCONDICIONAL, e o ícone aqui é
@@ -396,7 +461,9 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
       {podeAnexar&&<InputGroupAddon side="end"><IconButton variant="ghost" size="sm" icon="paperclip" label={s.chatAttach} disabled={disabled} onClick={()=>seletor.current?.click()}/></InputGroupAddon>}
     </InputGroup>
     {podeAnexar&&<input ref={seletor} type="file" hidden accept={opcoes?.accept} multiple={opcoes?.multiple!==false} onChange={e=>escolher(e.target.files)}/>}
-    <IconButton type="submit" variant="primary" icon={editing?"check":"paper-plane-tilt"} label={editing?s.chatSave:(sendLabel??s.chatSend)} disabled={disabled||vazio}/>
+    <IconButton ref={envio} type={parando?"button":"submit"} variant="primary"
+      icon={parando?"stop":editing?"check":"paper-plane-tilt"} label={parando?s.chatStop:editing?s.chatSave:(sendLabel??s.chatSend)}
+      disabled={parando?false:disabled||vazio} onPress={parando?onStop:undefined}/>
     {podeAnexar&&<span className="sr-only" role="status" aria-live="polite">{aviso}</span>}
   </form>;
 }
