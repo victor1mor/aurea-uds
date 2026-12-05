@@ -2172,7 +2172,7 @@ export function Actions() {
         title: "The spend line",
         description: "history is the cumulative spend over the period. It becomes the line under the number; with limit, its height is the share of it. "
           + "When a point arrives, only the new stretch draws.",
-        code: `<CostMeter spent={30} limit={100} history={[4, 11, 19, 30]} period="This month" />`,
+        code: `<CostMeter label="Spend this month" spent={30} limit={100} history={[4, 11, 19, 30]} period="This month" />`,
         render: () => h(Gasto152),
       },
     ],
@@ -3217,7 +3217,7 @@ function Saude152() {
 function Gasto152() {
   const [hs, setHs] = useState([4, 11, 19, 30]);
   return h("div", {style: {...stack, ...wide}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setHs((x) => x[x.length - 1] > 90 ? [4, 11, 19, 30] : [...x, x[x.length - 1] + 12])}, "Spend more"),
-    h(A.CostMeter, {spent: hs[hs.length - 1], limit: 100, softLimit: 80, period: "This month", history: hs}));
+    h(A.CostMeter, {label: "Spend this month", spent: hs[hs.length - 1], limit: 100, softLimit: 80, period: "This month", history: hs}));
 }
 function Memoria152() {
   const campo = {current: null};

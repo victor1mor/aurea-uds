@@ -6254,7 +6254,7 @@ import {CostMeter} from "@aurea-uds/react";
 history is the cumulative spend over the period. It becomes the line under the number; with limit, its height is the share of it. When a point arrives, only the new stretch draws.
 
 ```tsx
-<CostMeter spent={30} limit={100} history={[4, 11, 19, 30]} period="This month" />
+<CostMeter label="Spend this month" spent={30} limit={100} history={[4, 11, 19, 30]} period="This month" />
 ```
 
 ## API Reference
