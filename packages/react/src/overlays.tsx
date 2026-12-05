@@ -18,7 +18,7 @@ import {juntarToque, type Responsive} from "./pure.js";
 import {useResponsiveValue} from "./responsivo-runtime.js";
 import {Icon, type IconName} from "./system.js";
 import {Button, CloseButton} from "./actions.js";
-import {useDestaqueQueDesliza, useFolhaQueArrasta, useSobeQuandoMuda, useTelaEstreita} from "./vida-client.js";
+import {useDestaqueQueDesliza, useFolhaQueArrasta, useSobeQuandoMuda, useTelaEstreita, useTamanhoComMola, useCartaoSeguido} from "./vida-client.js";
 import {useJanelaQueNasce} from "./vida-graficos-client.js";
 
 // B-03 e C-07 (24/09/2026). `size` é a largura, e os números são decisão do Victor: as quatro da
@@ -134,12 +134,23 @@ export function ConfirmDialog({open,title,description,confirmLabel,cancelLabel,d
 // `left`/`right` prometem lado FÍSICO no nome (ver o comentário da `.drawer-left` no core).
 export type DrawerSide="left"|"right"|"top"|"bottom";
 const ARRASTO_DO_LADO:Record<DrawerSide,"left"|"right"|"up"|"down">={left:"left",right:"right",top:"up",bottom:"down"};
-export function Drawer({open,title,children,footer,onClose,side="bottom",scroll=true}:{open:boolean;title:ReactNode;children:ReactNode;footer?:ReactNode;onClose:()=>void;side?:DrawerSide;
+// `snapPoints` (o lote 150, o 1.0-G — as ALTURAS de parada da folha de baixo, o mesmo nome do `BottomSheet` do nativo): a
+// gaveta de baixo ou de cima para em cada altura da lista (de 0 a 1, uma fração da tela; acima de 1, pixels; ou `"20rem"`).
+// Soltar escolhe a altura pela distância e pela velocidade da mão; abaixo da menor, fecha. Quem anda é o motor; a Aurea só
+// soma o deslocamento da altura escolhida (`--drawer-snap-point-offset`) ao do arrasto. `defaultSnapPoint`: onde ela abre
+// (sem ele, na primeira da lista). Nas laterais, as alturas não valem.
+export type DrawerSnapPoint=number|string;
+export function Drawer({open,title,children,footer,onClose,side="bottom",scroll=true,snapPoints,defaultSnapPoint}:{open:boolean;title:ReactNode;children:ReactNode;footer?:ReactNode;onClose:()=>void;side?:DrawerSide;
   /** O corpo rola. Desligue quando o conteúdo já rola por conta própria. O mesmo nome do nativo. */
-  scroll?:boolean}){
+  scroll?:boolean;
+  /** As alturas em que a gaveta de baixo (ou de cima) para: fração da tela (0 a 1), pixels (acima de 1) ou `"20rem"`. */
+  snapPoints?:DrawerSnapPoint[];
+  /** A altura em que ela abre. Sem ela, a primeira de `snapPoints`. */
+  defaultSnapPoint?:DrawerSnapPoint}){
   const portal=usePortalContainer();
   const alca=<div className="drawer-handle" aria-hidden="true"/>;
-  return <BaseDrawer.Root open={open} onOpenChange={o=>{if(!o)onClose()}} swipeDirection={ARRASTO_DO_LADO[side]}>
+  const alturas=snapPoints?.length&&(side==="bottom"||side==="top")?{snapPoints,defaultSnapPoint:defaultSnapPoint??snapPoints[0]}:null;
+  return <BaseDrawer.Root open={open} onOpenChange={o=>{if(!o)onClose()}} swipeDirection={ARRASTO_DO_LADO[side]} {...alturas}>
     <BaseDrawer.Portal container={portal}><BaseDrawer.Backdrop className="drawer-backdrop"/>
       <BaseDrawer.Viewport className="drawer-viewport">
         <BaseDrawer.Popup className={cx("drawer",`drawer-${side}`)}>
@@ -234,6 +245,8 @@ export function Tooltip({children,content,side="top",arrow=false,delay=ATRASO_DA
   const foco=focavelNaMarcacao(children)===false?{tabIndex:0,role:"button"}:{};
   // O texto novo da dica aberta sobe do borrão (o lote 137, o 1.0-G). Só texto: conteúdo em JSX muda de identidade a cada desenho.
   const balao=useRef<HTMLDivElement>(null);useSobeQuandoMuda(balao,content);
+  // E o balão vai do tamanho velho ao novo com a mola suave, em vez de pular (o lote 150). Só quando o texto muda aberto.
+  useTamanhoComMola(balao,typeof content==="string"||typeof content==="number"?content:null);
   return <BaseTooltip.Root><BaseTooltip.Trigger ref={garantirFoco} id={triggerId} render={children} aria-describedby={id} delay={delay} closeDelay={closeDelay} {...foco}/><BaseTooltip.Portal container={portal}><BaseTooltip.Positioner className="positioner" side={side} sideOffset={arrow?10:4}><BaseTooltip.Popup ref={balao} id={id} role="tooltip" className="tooltip">{arrow&&<BaseTooltip.Arrow className="overlay-arrow"><Seta/></BaseTooltip.Arrow>}{content}</BaseTooltip.Popup></BaseTooltip.Positioner></BaseTooltip.Portal></BaseTooltip.Root>}
 export function Popover({trigger,title,children,side="bottom",arrow=false}:{trigger:ReactElement;title?:ReactNode;children:ReactNode;side?:OverlaySide;arrow?:boolean}){const portal=usePortalContainer();return <BasePopover.Root><BasePopover.Trigger render={trigger}/><BasePopover.Portal container={portal}><BasePopover.Positioner className="positioner" side={side} sideOffset={8}><BasePopover.Popup className="popover">{arrow&&<BasePopover.Arrow className="overlay-arrow"><Seta/></BasePopover.Arrow>}{title&&<BasePopover.Title render={<strong/>} className="popover-title">{title}</BasePopover.Title>}{children}</BasePopover.Popup></BasePopover.Positioner></BasePopover.Portal></BasePopover.Root>}
 // HoverCard (Lote 1 do BUILDING.md). Não é Tooltip nem Popover, e a diferença é de propósito,
@@ -245,7 +258,9 @@ export function Popover({trigger,title,children,side="bottom",arrow=false}:{trig
 // um segundo nome criaria duas peles para a mesma coisa.
 // Por depender de repouso do ponteiro, NÃO serve para informação essencial — quem navega só por
 // teclado ou toque não abre um hover card. Conteúdo obrigatório vai em Popover.
-export function HoverCard({trigger,children,side="bottom"}:{trigger:ReactElement;children:ReactNode;side?:OverlaySide}){const portal=usePortalContainer();return <BasePreviewCard.Root><BasePreviewCard.Trigger render={trigger}/><BasePreviewCard.Portal container={portal}><BasePreviewCard.Positioner className="positioner" side={side} sideOffset={8}><BasePreviewCard.Popup className="popover hover-card">{children}</BasePreviewCard.Popup></BasePreviewCard.Positioner></BasePreviewCard.Portal></BasePreviewCard.Root>}
+// O lote 150 (o 1.0-G): se outro cartão acabou de fechar (ou ainda está aberto), o próximo não cresce de novo — só esmaece
+// (`data-quick`), como a dica que abre seguida. Quem passa o mouse de um nome a outro não vê o mesmo crescer a cada nome.
+export function HoverCard({trigger,children,side="bottom"}:{trigger:ReactElement;children:ReactNode;side?:OverlaySide}){const portal=usePortalContainer();const seguido=useCartaoSeguido();return <BasePreviewCard.Root onOpenChange={seguido.aoMudar}><BasePreviewCard.Trigger render={trigger}/><BasePreviewCard.Portal container={portal}><BasePreviewCard.Positioner className="positioner" side={side} sideOffset={8}><BasePreviewCard.Popup className="popover hover-card" data-quick={seguido.rapido||undefined}>{children}</BasePreviewCard.Popup></BasePreviewCard.Positioner></BasePreviewCard.Portal></BasePreviewCard.Root>}
 
 // ── O MENU É DADO, e o dado precisava de mais de UMA forma. `G-API-02`. ──────────────────────
 //

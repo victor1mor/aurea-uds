@@ -10,6 +10,21 @@ import {Drawer, Button, Field, Input, Select} from "../../../../packages/react/d
 import {ComJanela} from "../_estado.mjs";
 
 export default [
+  // O lote 150 (04/12/2026): as alturas de parada da folha de baixo.
+  {
+    variant: "Bottom, with heights",
+    name: "A sheet that stops at two heights",
+    description: "snapPoints makes the bottom drawer rest at a peek and at a taller height: drag the handle and release — it picks the height by distance and by the speed of the hand, and below the smallest it closes. Past the tallest it resists.",
+    uses: ["Drawer", "Button"],
+    code: `<Drawer open={open} onClose={close} title="Filters" snapPoints={[0.4, 0.85]}>
+  …
+</Drawer>`,
+    render: () => h(ComJanela, {
+      gatilho: (abrir) => h(Button, {variant: "outline", onClick: abrir}, "Open sheet"),
+      janela: (open, fechar) => h(Drawer, {open, onClose: fechar, title: "Filters", snapPoints: [0.4, 0.85]},
+        h(Field, {label: "Status"}, h(Input, {readOnly: true, value: "Open"})),
+        h(Field, {label: "Owner"}, h(Input, {readOnly: true, value: "Anyone"})))}),
+  },
   {
     variant: "Right",
     name: "Detail panel beside the list",

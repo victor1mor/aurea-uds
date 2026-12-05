@@ -863,3 +863,165 @@ export function pxDoToken(el:Element,nome:string):number{
   const v=getComputedStyle(el).getPropertyValue(nome).trim();const n=parseFloat(v);if(!Number.isFinite(n))return 0;
   return v.endsWith("rem")?n*(parseFloat(getComputedStyle(document.documentElement).fontSize)||16):v.endsWith("em")?n*(parseFloat(getComputedStyle(el).fontSize)||16):n;
 }
+
+// ── OS AVISOS E AS JANELAS (o lote 150, o 1.0-G, a onda 3) ─────────────────────────────────────────────────────────────
+// O balão da dica que muda de tamanho com mola, o cartão de prévia que só esmaece quando vem seguido, a linha do aviso que
+// sai fechando a altura (e a cascata das ações em massa) e o conteúdo que se revela quando o esqueleto sai. Parado, o HTML
+// é o de antes; com menos movimento, ou sem a folha, nada se move.
+
+/**
+ * O TAMANHO ACOMPANHA, COM MOLA (o balão da `Tooltip` cujo texto muda aberto): a largura E a altura vão das de antes às
+ * novas com a mola suave, e no fim voltam a ser as do conteúdo. `chave` nula não anima (conteúdo que não é texto).
+ */
+export function useTamanhoComMola(ref:React.RefObject<HTMLElement|null>,chave:string|number|null){
+  const antes=useRef<{w:number;h:number}|null>(null);
+  const ultima=useRef(chave);
+  const parar=useRef<(()=>void)|null>(null);
+  const emCurso=useRef<{w:number;h:number}|null>(null);
+  if(chave!==ultima.current){ultima.current=chave;const el=ref.current;antes.current=emCurso.current??(el?{w:el.offsetWidth,h:el.offsetHeight}:null)}
+  useLayoutEffect(()=>()=>parar.current?.(),[]);
+  useLayoutEffect(()=>{
+    const el=ref.current,de=antes.current;antes.current=null;
+    if(!el||!de||chave==null)return;
+    parar.current?.();parar.current=null;emCurso.current=null;
+    const limpar=()=>{for(const p of ["width","height","box-sizing"])el.style.removeProperty(p);if(!el.getAttribute("style"))el.removeAttribute("style")};
+    limpar();
+    const para={w:el.offsetWidth,h:el.offsetHeight};
+    if((Math.abs(para.w-de.w)<.5&&Math.abs(para.h-de.h)<.5)||!podeAnimar(el))return;
+    el.style.boxSizing="border-box";
+    const pintar=(p:number)=>{const w=de.w+(para.w-de.w)*p,h=de.h+(para.h-de.h)*p;emCurso.current={w,h};el.style.width=`${w}px`;el.style.height=`${h}px`};
+    pintar(0);
+    parar.current=animarMola(0,1,"smooth",pintar,{eps:.002,aoFim:()=>{emCurso.current=null;parar.current=null;limpar()}});
+  },[chave]);
+}
+
+/**
+ * O CARTÃO SEGUIDO (o `HoverCard`): quando a pessoa passa o mouse de um nome a outro, o cartão seguinte não cresce de novo —
+ * só esmaece. "Seguido" é: outro cartão ainda aberto, ou um que fechou há menos que o tempo da mola suave (o tempo que o
+ * mouse leva de um nome ao vizinho). Devolve `rapido` (para o `data-quick` do cartão) e o `aoMudar` do `onOpenChange`.
+ */
+let cartoesAbertos=0,ultimoCartaoFechou=-Infinity;
+const agora=()=>typeof performance!=="undefined"?performance.now():Date.now();
+export function useCartaoSeguido(){
+  const [rapido,setRapido]=useState(false);
+  const aberto=useRef(false);
+  useLayoutEffect(()=>()=>{if(aberto.current){aberto.current=false;cartoesAbertos=Math.max(0,cartoesAbertos-1);ultimoCartaoFechou=agora()}},[]);
+  const aoMudar=React.useCallback((abre:boolean)=>{
+    if(abre===aberto.current)return;aberto.current=abre;
+    if(abre){setRapido(cartoesAbertos>0||agora()-ultimoCartaoFechou<MOLAS.smooth.duration);cartoesAbertos++}
+    else{cartoesAbertos=Math.max(0,cartoesAbertos-1);ultimoCartaoFechou=agora()}
+  },[]);
+  return {rapido,aoMudar};
+}
+
+/** O passo da cascata das ações em massa: um quarto do tempo rápido (`--duration-fast`), até a oitava linha — tudo em menos de um quarto de segundo. */
+export function passoDaCascata(el:Element):number{const t=tempoDaFolha(el,"fast","standard");return t?t.duration/4:0}
+export const CASCATA_MAXIMA=8;
+
+/**
+ * A LISTA COM SAÍDA (a `NotificationCenter`): o item que o app tira continua na lista, marcado `saindo`, no lugar onde
+ * estava, até a linha fechar a altura e chamar `saiu(id)`. Só enquanto `ativo` (o painel aberto): fechado, nada é guardado.
+ * Os que saem JUNTOS (a mesma troca da lista) recebem a `ordem` da cascata.
+ */
+export function useListaComSaida<T extends {id:string}>(itens:readonly T[],ativo:boolean):{lista:{item:T;saindo:boolean;ordem:number}[];saiu:(id:string)=>void}{
+  const anteriores=useRef(itens);
+  const saindo=useRef(new Map<string,{item:T;antes:string|null;ordem:number}>());
+  const [,forcar]=useState(0);
+  if(anteriores.current!==itens){
+    const ids=new Set(itens.map(i=>i.id)),velhos=anteriores.current;anteriores.current=itens;
+    for(const id of [...saindo.current.keys()])if(ids.has(id))saindo.current.delete(id);
+    if(ativo){let n=0;velhos.forEach((it,i)=>{if(!ids.has(it.id)&&!saindo.current.has(it.id))saindo.current.set(it.id,{item:it,antes:velhos[i-1]?.id??null,ordem:Math.min(CASCATA_MAXIMA,n++)})})}
+  }
+  if(!ativo&&saindo.current.size)saindo.current.clear();
+  const lista=itens.map(item=>({item,saindo:false,ordem:0}));
+  for(const s of saindo.current.values()){
+    const i=s.antes==null?-1:lista.findIndex(l=>l.item.id===s.antes);
+    lista.splice(i+1,0,{item:s.item,saindo:true,ordem:s.ordem});
+  }
+  const saiu=React.useCallback((id:string)=>{if(saindo.current.delete(id))forcar(x=>x+1)},[]);
+  return {lista,saiu};
+}
+
+const SOBE_QUATRO:Keyframe[]=[{opacity:0,translate:"0 var(--space-1)"},{opacity:1,translate:"0 0"}];
+/** A altura de `el` vai de `h0` à dele com a mola suave, recortando só embaixo (o mesmo do `useAlturaComMola`). */
+function alturaDe(el:HTMLElement,h0:number){
+  const h1=el.getBoundingClientRect().height;
+  if(Math.abs(h1-h0)<.5)return;
+  const limpar=()=>{for(const p of ["height","box-sizing","clip-path"])el.style.removeProperty(p);if(!el.getAttribute("style"))el.removeAttribute("style")};
+  const folga="calc(var(--space-4) * -1)";
+  Object.assign(el.style,{boxSizing:"border-box",height:`${h0}px`,clipPath:`inset(${folga} ${folga} 0 ${folga})`});
+  animarMola(h0,h1,"smooth",(x)=>{el.style.height=`${x}px`},{eps:.2,aoFim:limpar});
+}
+
+/**
+ * O CONTEÚDO QUE SE REVELA (o `Skeleton` com `isLoading`): quando o carregamento acaba, o conteúdo que entra no lugar da
+ * caixa sobe 4 (`--space-1`) e aparece, e a altura vai da caixa ao conteúdo, com a mola suave. Em repouso, a caixa é a de
+ * sempre e o conteúdo é o `children` sozinho — o HTML de antes. O que já chega pronto (sem passar pela caixa) não se move.
+ */
+export function EsqueletoQueRevela({carregando,caixa,children}:{carregando:boolean;caixa:React.ReactElement<{ref?:React.Ref<HTMLElement>}>;children?:React.ReactNode}){
+  const el=useRef<HTMLElement|null>(null);
+  const antes=useRef<{pai:Element;filhos:Set<Element>;h:number}|null>(null);
+  const ultimo=useRef(carregando);
+  if(ultimo.current!==carregando){ultimo.current=carregando;const c=el.current;
+    antes.current=!carregando&&c?.parentElement?{pai:c.parentElement,filhos:new Set(c.parentElement.children),h:c.getBoundingClientRect().height}:null}
+  useLayoutEffect(()=>{
+    const a=antes.current;antes.current=null;
+    if(!a||carregando)return;
+    const novos=[...a.pai.children].filter(c=>!a.filhos.has(c)) as HTMLElement[];
+    if(!novos.length||!podeAnimar(novos[0]))return;
+    const t=molaDoToken(novos[0],"smooth");if(!t)return;
+    for(const n of novos)n.animate(SOBE_QUATRO,t);
+    if(novos.length===1)alturaDe(novos[0],a.h);
+  },[carregando]);
+  // o `ref` de quem usa continua chegando à caixa
+  const deFora=caixa.props.ref;
+  return carregando?React.cloneElement(caixa,{ref:(n:HTMLElement|null)=>{el.current=n;
+    if(typeof deFora==="function")deFora(n);else if(deFora)(deFora as React.RefObject<HTMLElement|null>).current=n}}):<>{children}</>;
+}
+
+/**
+ * A REGIÃO QUE REVELA (o `DataState`): ao sair de "carregando", a altura vai da reserva ao conteúdo com a mola suave, e o que
+ * chegou sobe 4 e aparece. Na volta a "carregando", só a altura acompanha.
+ */
+export function useRegiaoQueRevela(ref:React.RefObject<HTMLElement|null>,carregando:boolean){
+  useAlturaComMola(ref,carregando);
+  const antes=useRef(carregando);
+  useLayoutEffect(()=>{
+    const de=antes.current;antes.current=carregando;
+    if(!de||carregando)return;
+    const el=ref.current;if(!podeAnimar(el))return;
+    const t=molaDoToken(el,"smooth");if(!t)return;
+    for(const c of el.children)c.animate(SOBE_QUATRO,t);
+  },[carregando]);
+}
+
+/**
+ * O RELÓGIO DO ANEL (a `Banner` com `messages`): o anel em volta do botão de pausa enche em linha reta no tempo de cada
+ * mensagem, para onde a pessoa pausar e termina o resto quando ela volta. É um RELÓGIO, não enfeite (ADR-0096): o tempo é o
+ * do app (`interval`) e a curva é linear. O anel é a animação, e o fim dela é a vez da próxima mensagem. Sem `animate()` (o
+ * jsdom), um relógio comum faz o mesmo papel.
+ */
+export function useRelogioDoAnel(anel:React.RefObject<SVGElement|null>,{chave,duracao,parado,aoFim}:{chave:unknown;duracao:number;parado:boolean;aoFim:()=>void}){
+  const fim=useRef(aoFim);fim.current=aoFim;
+  const anim=useRef<Animation|null>(null);
+  const relogio=useRef<{resto:number;t0:number;id:ReturnType<typeof setTimeout>|null}>({resto:duracao,t0:0,id:null});
+  useLayoutEffect(()=>{
+    const el=anel.current;
+    const r=relogio.current;if(r.id)clearTimeout(r.id);r.resto=duracao;r.id=null;
+    anim.current?.cancel();anim.current=null;
+    if(el&&typeof el.animate==="function"){
+      const a=el.animate([{strokeDashoffset:"100"},{strokeDashoffset:"0"}],{duration:duracao,easing:"linear",fill:"forwards"});
+      anim.current=a;a.finished.then(()=>{if(anim.current===a)fim.current()},()=>{});
+      if(parado)a.pause();
+      return ()=>a.cancel();
+    }
+    return ()=>{if(r.id)clearTimeout(r.id)};
+  },[chave,duracao]);
+  useLayoutEffect(()=>{
+    const a=anim.current;
+    if(a){if(parado)a.pause();else a.play();return}
+    const r=relogio.current;
+    if(parado){if(r.id){clearTimeout(r.id);r.id=null;r.resto-=agora()-r.t0}}
+    else if(!r.id){r.t0=agora();r.id=setTimeout(()=>{r.id=null;fim.current()},Math.max(0,r.resto))}
+  },[parado,chave]);
+}

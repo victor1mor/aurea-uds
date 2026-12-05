@@ -91,6 +91,18 @@
       "type": "boolean",
       "default": "true",
       "description": "The body scrolls, with the title and the footer held in place. Turn it off when the content already scrolls on its own: the body stops scrolling and hands the remaining height to the content. The same prop as the native package."
+    },
+    {
+      "name": "snapPoints",
+      "type": "Array<number | string>",
+      "default": "—",
+      "description": "Web only (on native, BottomSheet has the same prop). The heights the top or bottom drawer stops at: a fraction of the screen from 0 to 1, pixels above 1, or a CSS length such as \"20rem\". Dragging and releasing picks the height by distance and by the speed of the hand; below the smallest, it closes. Dragging past the tallest resists. Ignored on the left and right drawers."
+    },
+    {
+      "name": "defaultSnapPoint",
+      "type": "number | string",
+      "default": "the first of snapPoints",
+      "description": "Web only. The height it opens at."
     }
   ]
 }

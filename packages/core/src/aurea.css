@@ -4482,7 +4482,7 @@ button.tag-main { cursor:pointer; }
 @media (min-width:40em) { .drawer-left,.drawer-right { inline-size:min(24rem,85vw); } }
 .drawer-right { right:0; padding-left:calc(var(--space-6) - var(--border-width)); border-left-width:var(--border-width); border-radius:var(--radius-card) 0 0 var(--radius-card); }
 .drawer-left { left:0; padding-right:calc(var(--space-6) - var(--border-width)); border-right-width:var(--border-width); border-radius:0 var(--radius-card) var(--radius-card) 0; }
-.drawer-top,.drawer-bottom { left:0; right:0; max-block-size:85dvh; transform:translateY(var(--drawer-swipe-movement-y,0px)); }
+.drawer-top,.drawer-bottom { left:0; right:0; max-block-size:85dvh; transform:translateY(calc(var(--drawer-snap-point-offset,0px) + var(--drawer-swipe-movement-y,0px))); }
 .drawer-bottom { bottom:0; padding-top:calc(var(--space-6) - var(--border-width)); border-top-width:var(--border-width); border-radius:var(--radius-sheet) var(--radius-sheet) 0 0; padding-block-end:calc(var(--space-6) + env(safe-area-inset-bottom,0px)); }
 .drawer-top { top:0; border-bottom-width:var(--border-width); border-radius:0 0 var(--radius-sheet) var(--radius-sheet); padding-block:calc(var(--space-6) + env(safe-area-inset-top,0px)) calc(var(--space-2) - var(--border-width)); }
 .drawer-right[data-starting-style],.drawer-right[data-ending-style] { transform:translateX(100%); }
@@ -4498,11 +4498,11 @@ button.tag-main { cursor:pointer; }
    foco abre a pilha, com 12 entre eles. Embaixo no meio por padrão (o dela), 460 de largura de 640
    para cima e a tela menos 16 de cada lado no celular. `--toast-dir` é o sentido da pilha: para cima
    quando ela mora embaixo, para baixo quando mora em cima. */
-.toast-stack { --toast-gap:var(--space-3); --toast-dir:-1; position:fixed; z-index:var(--z-toast); inset-block-end:var(--space-4); inset-inline:0; inline-size:min(28.75rem,calc(100vw - 2 * var(--space-4))); margin-inline:auto; outline:none; }
+.toast-stack { --toast-gap:var(--space-3); --toast-peek:calc(var(--space-3) + var(--space-05)); --toast-dir:-1; position:fixed; z-index:var(--z-toast); inset-block-end:var(--space-4); inset-inline:0; inline-size:min(28.75rem,calc(100vw - 2 * var(--space-4))); margin-inline:auto; outline:none; }
 .toast-stack:is(.toast-stack-top,.toast-stack-top-start,.toast-stack-top-end) { --toast-dir:1; inset-block:var(--space-4) auto; }
 .toast-stack:is(.toast-stack-bottom-start,.toast-stack-top-start) { inset-inline:var(--space-4) auto; margin-inline:0; }
 .toast-stack:is(.toast-stack-bottom-end,.toast-stack-top-end) { inset-inline:auto var(--space-4); margin-inline:0; }
-.toast { position:absolute; inset-inline:0; bottom:0; z-index:calc(1000 - var(--toast-index,0)); box-sizing:border-box; block-size:var(--toast-frontmost-height,var(--toast-height,auto)); padding:calc(var(--space-3) - var(--border-width)) calc(var(--space-4) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--popover); color:var(--popover-foreground); box-shadow:var(--shadow-md); user-select:none; transform-origin:50% 100%; transform:translateX(var(--toast-swipe-movement-x,0px)) translateY(calc(var(--toast-swipe-movement-y,0px) + var(--toast-dir) * var(--toast-index,0) * var(--toast-gap))) scale(calc(1 - var(--toast-index,0) * .05)); transition:transform var(--duration-slow) var(--ease-emphasized),opacity var(--duration-slow) var(--ease-standard),block-size var(--duration-fast) var(--ease-standard); }
+.toast { position:absolute; inset-inline:0; bottom:0; z-index:calc(1000 - var(--toast-index,0)); box-sizing:border-box; block-size:var(--toast-frontmost-height,var(--toast-height,auto)); padding:calc(var(--space-3) - var(--border-width)) calc(var(--space-4) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--popover); color:var(--popover-foreground); box-shadow:var(--shadow-md); user-select:none; transform-origin:50% 100%; transform:translateX(var(--toast-swipe-movement-x,0px)) translateY(calc(var(--toast-swipe-movement-y,0px) + var(--toast-dir) * var(--toast-index,0) * var(--toast-peek))) scale(calc(1 - var(--toast-index,0) * .05)); transition:transform var(--duration-slow) var(--ease-emphasized),opacity var(--duration-slow) var(--ease-standard),block-size var(--duration-fast) var(--ease-standard); }
 .toast-stack:is(.toast-stack-top,.toast-stack-top-start,.toast-stack-top-end) .toast { top:0; bottom:auto; transform-origin:50% 0; }
 .toast[data-expanded] { block-size:var(--toast-height,auto); transform:translateX(var(--toast-swipe-movement-x,0px)) translateY(calc(var(--toast-swipe-movement-y,0px) + var(--toast-dir) * (var(--toast-offset-y,0px) + var(--toast-index,0) * var(--toast-gap)))); }
 .toast[data-starting-style],.toast[data-ending-style] { transform:translateY(calc(-1 * var(--toast-dir) * 150%)); }
@@ -5478,6 +5478,42 @@ button.graph-node-body { cursor:pointer; }
    que esta parte recusa a mesma coisa. */
 .graph-node-kind { color:var(--subtle-foreground); font-size:var(--text-xs); letter-spacing:var(--tracking-wider); text-transform:uppercase; }
 .graph-handle { inline-size:var(--space-2); block-size:var(--space-2); border:var(--border-width) solid transparent; background:var(--surface-2); }
+/* ═══ OS AVISOS E AS JANELAS, COM VIDA — o 1.0-G, a onda 3 (o lote 150, ADR-0096) ═══════════════════════════════════════
+   Tempo e curva só dos tokens; com menos movimento, a regra global corta tudo (e o JavaScript pergunta antes). Em repouso,
+   nada muda: cada regra daqui só age durante uma troca, ou só existe com uma opção nova. Seção só deste lote. */
+
+/* O CARTÃO DE PRÉVIA SEGUIDO (`HoverCard`): quando outro acabou de fechar, o próximo não cresce de novo — só esmaece. */
+.hover-card[data-quick] { transition:opacity var(--duration-base) var(--ease-standard); }
+.hover-card[data-quick]:is([data-starting-style],[data-ending-style]) { scale:1; }
+
+/* O CÍRCULO DE PROGRESSO enche ao aparecer (de vazio ao valor, com a mesma mola dos valores novos) e a troca de cor (o
+   `tone` que o app troca no limite) é suave. O que gira (sem `value`) não enche. */
+.progress-circle-fill { transition:stroke-dashoffset var(--spring-firm),stroke var(--duration-base) var(--ease-standard); }
+@starting-style { .progress-circle:not(.progress-circle-indeterminate) .progress-circle-fill { stroke-dashoffset:100; } }
+
+/* A LINHA DO AVISO QUE SAI (`NotificationCenter`): enquanto fecha, não recebe o mouse. */
+.notification-sublist > li[data-leaving] { pointer-events:none; }
+
+/* A BARRA DE ANÚNCIOS (`Banner messages`): a mensagem da vez, os botões (anterior, a pausa com o anel e o próximo) e a
+   contagem regressiva (`countdown`). O anel conta o tempo da mensagem: começa vazio e enche (o relógio do JavaScript). */
+.banner-end { display:flex; align-items:center; gap:var(--space-2); }
+.banner-controls { display:flex; align-items:center; gap:var(--space-1); }
+.banner-pause { position:relative; display:inline-flex; }
+.banner-pause-ring { position:absolute; inset:calc(-1 * var(--space-05)); inline-size:calc(100% + var(--space-1)); block-size:calc(100% + var(--space-1)); rotate:-90deg; pointer-events:none; }
+.banner-pause-track,.banner-pause-fill { fill:none; stroke-width:2; }
+.banner-pause-track { stroke:var(--fill-2); }
+.banner-pause-fill { stroke:var(--foreground); stroke-linecap:round; }
+.banner-messages { display:grid; min-inline-size:0; }
+.banner-countdown { display:inline-flex; margin-inline-start:var(--space-2); color:var(--foreground); font-weight:var(--weight-semibold); font-variant-numeric:tabular-nums; }
+.banner-countdown:empty { display:none; }
+
+/* O AVISO DE COOKIES QUE VIRA PAINEL (`Banner variant="consent" preferences="inline"`): a mesma superfície; a face nova
+   (o painel, a confirmação) sobe do borrão e a altura acompanha. */
+.banner-consent-face { display:grid; gap:var(--space-3); min-inline-size:0; }
+.banner-consent-panel { display:grid; gap:var(--space-4); }
+.banner-consent-panel-title { margin:0; color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-semibold); line-height:var(--leading-tight); outline:none; }
+.banner-consent-panel-title:focus-visible { outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); border-radius:var(--radius-sm); }
+
 /* ── RODADA 1 DA REDE (ADR-0064, 10/10/2026) ───────────────────────────────────────────────
    O ÍCONE vai ao lado do texto, e o texto continua inteiro (o tipo é PALAVRA — a recusa das cores
    continua de pé). Os SELOS sentam na borda, nos cantos: a quantidade em cima, à direita; o estado

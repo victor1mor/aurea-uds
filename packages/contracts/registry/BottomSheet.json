@@ -74,6 +74,18 @@
       "description": "Lets the person drag it down to close."
     },
     {
+      "name": "snapPoints",
+      "type": "number[]",
+      "default": "—",
+      "description": "The heights the sheet stops at: up to 1 a fraction of the screen, above 1 points. The sheet takes the tallest; dragging and releasing picks the nearest height to where the hand is heading (position plus speed); below the smallest, it closes. Dragging up takes the sheet until it is at the tallest, then the content scrolls. Left out, the sheet is as tall as its content, as before. The same prop as the web Drawer."
+    },
+    {
+      "name": "defaultSnapPoint",
+      "type": "number",
+      "default": "the first of snapPoints",
+      "description": "The height it opens at."
+    },
+    {
       "name": "scroll",
       "type": "boolean",
       "default": "—",

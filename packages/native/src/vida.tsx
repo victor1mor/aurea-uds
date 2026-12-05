@@ -13,7 +13,7 @@
 import * as React from "react";
 import {Animated, Easing, Vibration, View, type LayoutChangeEvent, type StyleProp, type TextStyle, type ViewStyle} from "react-native";
 import {estadoAcessivel} from "./estilos.js";
-import {driverNativo, useReduceMotion} from "./movimento.js";
+import {driverNativo, jaNaTela, useReduceMotion} from "./movimento.js";
 import {useAureaTokens} from "./theme.js";
 
 type Fisica = {readonly stiffness: number; readonly damping: number; readonly mass: number};
@@ -676,3 +676,59 @@ export function useCorQueMuda(cor: string): string {
   }, [cor]);
   return agora ?? cor;
 }
+// ═══ OS AVISOS E AS JANELAS, COM VIDA (o lote 150, o 1.0-G, a onda 3) ════════════════════════════════════════════════
+
+/**
+ * A CAIXA QUE ABRE (o `Alert` que chega): o aviso que nasce DEPOIS da primeira tela (`jaNaTela`) abre a altura com a mola
+ * suave, aparecendo — o par do `abrirAltura` da web. Para medir a altura que ele vai ter sem empurrar a tela, o primeiro
+ * desenho é invisível e fora do fluxo; depois a caixa entra no fluxo com altura 0 e cresce. O que já estava na primeira
+ * tela fica parado. Com menos movimento, ele aparece inteiro; enquanto o sistema não respondeu, espera invisível.
+ * `fracao` (0 a 1, ou `null` em repouso): quem tem recheio o encolhe junto, como no `useCaixaQueFecha`.
+ */
+export function useCaixaQueAbre(): {estilo: ViewStyle | null; fracao: number | null; aoMedir: (e: LayoutChangeEvent) => void} {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const nasce = React.useRef<boolean | null>(null);
+  if (nasce.current === null) nasce.current = jaNaTela();
+  const [fase, setFase] = React.useState<"medindo" | "abrindo" | null>(nasce.current ? "medindo" : null);
+  const [p, setP] = React.useState(0);
+  const altura = React.useRef<number | null>(null);
+  const parar = React.useRef<(() => void) | null>(null);
+  React.useEffect(() => () => parar.current?.(), []);
+  const comecar = () => {
+    if (fase !== "medindo" || reduzir === null || altura.current == null || parar.current) return;
+    if (reduzir) { setFase(null); return; }
+    setFase("abrindo"); setP(0);
+    parar.current = animarMola(0, 1, t.spring.springSmooth, (x) => setP(Math.max(0, x)), {eps: 0.002, aoFim: () => {
+      parar.current = null; setFase(null);
+    }});
+  };
+  React.useEffect(comecar, [reduzir]);
+  const aoMedir = (e: LayoutChangeEvent) => {
+    if (fase !== "medindo") return;
+    altura.current = e.nativeEvent.layout.height;
+    comecar();
+  };
+  const estilo: ViewStyle | null = fase === "medindo"
+    ? {position: "absolute", left: 0, right: 0, opacity: 0, pointerEvents: "none"}
+    : fase === "abrindo" && altura.current != null
+      ? {height: altura.current * p, opacity: Math.min(1, p), overflow: "hidden"}
+      : null;
+  return {estilo, fracao: fase === "abrindo" ? p : null, aoMedir};
+}
+
+/**
+ * A ALTURA EM QUE A FOLHA PARA (o `BottomSheet` com `snapPoints`). `posicao` é o deslocamento da folha para baixo agora;
+ * `velocidade`, a do dedo ao soltar (pontos por milissegundo); `paradas`, os deslocamentos de cada altura; `fechada`, o
+ * deslocamento em que ela sai da tela. A mão PROJETA a folha (a velocidade vezes `projecao`, em ms) e ela vai à parada mais
+ * perto desse ponto — ou fecha, se o mais perto for o de fora. Devolve o deslocamento escolhido.
+ */
+export function escolherParada(posicao: number, velocidade: number, paradas: readonly number[], fechada: number, projecao: number): number {
+  const alvo = posicao + velocidade * projecao;
+  let melhor = fechada, dist = Math.abs(alvo - fechada);
+  for (const p of paradas) { const d = Math.abs(alvo - p); if (d < dist) { dist = d; melhor = p; } }
+  return melhor;
+}
+
+/** Uma altura de parada em pontos: até 1 é a fração da tela; acima de 1, pontos. */
+export const alturaDaParada = (v: number, tela: number) => (v <= 1 ? Math.max(0, v) * tela : v);
