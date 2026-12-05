@@ -111,7 +111,7 @@ The field and both buttons go down together — a locked field that still opens 
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` | `ComboboxOption[] \| ComboboxOptGroup[]` | — | The options, as data: {value, label, description?, disabled?} (description is a second, quieter line under the label, read as the option's description; disabled shows an option that cannot be picked) — or groups of them, {label, items}. Grouping is the engine's own shape: the same `items` prop takes either, and the kind is read from the first element. Do not mix flat with grouped. |
+| `items` | `ComboboxOption[] \| ComboboxOptGroup[]` | — | The options, as data: {value, label, description?, disabled?} (description is a second, quieter line under the label, read as the option's description; disabled shows an option that cannot be picked) — or groups of them, {label, items}. Grouping is the engine's own shape: the same `items` prop takes either, and the kind is read from the first element. Do not mix flat with grouped. On native, the sheet follows the filtered list's height with the smooth spring instead of jumping. |
 | `value` | `ComboboxOption \| null` | — | The selected option, or null. |
 | `onValueChange` | `(v) => void` | — | Fires with the chosen option. |
 | `defaultValue` | `ComboboxOption \| null` | — | The option chosen at the start, without state in the app (uncontrolled). Use value + onValueChange to control it instead. |

@@ -86,9 +86,9 @@ const topics = [
 | `labelHidden` | `boolean` | false | Hides the label from the screen, not from screen readers. |
 | `items` | `TagItem[]` | — | REQUIRED. {id, label, textValue?, icon?, disabled?}. |
 | `selectionMode` | `"none" \| "single" \| "multiple"` | "none" | none: a list. single/multiple: each tag toggles (aria-pressed); the selected one is in the light yellow wash. |
-| `selectedKeys / defaultSelectedKeys` | `string[]` | — | The selected ids, controlled or not. |
+| `selectedKeys / defaultSelectedKeys` | `string[]` | — | The selected ids, controlled or not. A selected tag shows a check that draws in from left to right while the tag's width springs, and its neighbours glide along. |
 | `onSelectionChange` | `(keys: string[]) => void` | — | Called with the new list. |
-| `onRemove` | `(ids: string[]) => void` | — | With it each tag gets the X, and Delete/Backspace remove the active one; the focus goes to the neighbour. |
+| `onRemove` | `(ids: string[]) => void` | — | With it each tag gets the X, and Delete/Backspace remove the active one; the focus goes to the neighbour. The removed tag shrinks away where it was and the others glide to their new places; a new tag arrives from a blur. |
 | `description` | `ReactNode` | — | Help under the tags, in aria-describedby. |
 | `errorMessage` | `ReactNode` | — | The error under the tags, in aria-describedby. |
 | `size` | `"sm" \| "md" \| "lg"` | "md" | 20, 24, 32 high — the reference library's tag. |

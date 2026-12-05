@@ -14,6 +14,18 @@ import {KPI} from "@aurea-uds/react";
 
 ## Examples
 
+### Count up (a stats band)
+
+countUp rolls the number up from zero the first time it is on screen; side by side, each starts a moment after the one before. The screen reader always hears the value.
+
+```tsx
+<Grid min="sm">
+  <KPI countUp label="Customers" value="12,480" />
+  <KPI countUp label="Revenue" value="$98.3k" />
+  <KPI countUp label="Satisfaction" value="97%" />
+</Grid>
+```
+
 ### Tones
 
 What the change means, apart from its direction: a cost going up is bad news, so the tone is set by you, not guessed.
@@ -57,3 +69,4 @@ A text or number value rolls when it changes: each digit turns the way the numbe
 | `variant` | `"card" \| "plain" \| "brand"` | card | `plain` drops the card: the number sits inside a card that already exists, instead of a box inside a box. brand is the yellow card: the brand yellow with the ink and the medium shadow. On React Native too: the label goes semibold in the ink, and the trend takes the ink. |
 | `bars` | `Array<{label, value, amount}>` | — | Bars under the number, 128 tall, 8 apart, up to 32 wide. Each bar is a button; hovering, focusing or clicking one chooses it, and the reading above says its label and value. On brand, the bars are ink and the chosen one is white; elsewhere, --fill-3 and the text color. On React Native each bar is a radio button; touching one chooses it, and the number above is one stop for the screen reader, the bars the next ones. |
 | `defaultBar` | `number` | the last | The bar chosen at the start (its index). |
+| `countUp` | `boolean` | false | Count up from zero (a stats band). Until the KPI is on screen its digits show as zeros; the first time it appears, the number rises --space-2 and rolls up to the value, and KPIs side by side start one --duration-fast apart. Text or number values only. The screen reader always hears the value; with reduced motion, the value shows still. On React Native it counts when it mounts. |

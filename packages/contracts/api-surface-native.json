@@ -5,9 +5,9 @@
   "totals": {
     "modulos": 39,
     "componentes": 95,
-    "hooks": 38,
+    "hooks": 47,
     "aliasesLiterais": 76,
-    "propsDistintas": 238
+    "propsDistintas": 244
   },
   "aliases": {
     "AureaButtonAppearance": {
@@ -2481,6 +2481,12 @@
               "values": null
             },
             {
+              "name": "loadingText",
+              "optional": true,
+              "type": "string | false",
+              "values": null
+            },
+            {
               "name": "pressed",
               "optional": true,
               "type": "boolean",
@@ -4843,7 +4849,8 @@
         }
       ],
       "hooks": [
-        "usePulsoDoEsqueleto"
+        "usePulsoDoEsqueleto",
+        "useFaseDoEsqueleto"
       ],
       "clientDirective": false
     },
@@ -5628,7 +5635,7 @@
             {
               "name": "items",
               "optional": false,
-              "type": "Array<{ value: string; label: React.ReactNode; disabled?: boolean; icon?: AureaIcon; }>",
+              "type": "Array<{ value: string; label: React.ReactNode; disabled?: boolean; icon?: AureaIcon; badge?: string; selectedBadge?: string; rollingBadge?: boolean; }>",
               "values": null
             },
             {
@@ -6230,6 +6237,12 @@
               "values": null
             },
             {
+              "name": "mobileSheet",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "testID",
               "optional": true,
               "type": "string",
@@ -6536,7 +6549,8 @@
     "movimento": {
       "components": [],
       "hooks": [
-        "useReduceMotion"
+        "useReduceMotion",
+        "useMarcarPrimeiraTela"
       ],
       "clientDirective": false
     },
@@ -6752,6 +6766,12 @@
               "name": "errorIcon",
               "optional": true,
               "type": "AureaIcon | false",
+              "values": null
+            },
+            {
+              "name": "children",
+              "optional": true,
+              "type": "React.ReactNode",
               "values": null
             }
           ]
@@ -7030,6 +7050,18 @@
               "name": "draggable",
               "optional": true,
               "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "snapPoints",
+              "optional": true,
+              "type": "number[]",
+              "values": null
+            },
+            {
+              "name": "defaultSnapPoint",
+              "optional": true,
+              "type": "number",
               "values": null
             },
             {
@@ -8044,6 +8076,12 @@
               "optional": false,
               "type": "() => void",
               "values": null
+            },
+            {
+              "name": "pilha",
+              "optional": true,
+              "type": "LugarNaPilha",
+              "values": null
             }
           ]
         },
@@ -8182,6 +8220,12 @@
               "optional": false,
               "type": "(texto: React.ReactNode, letra?: boolean) => React.ReactElement",
               "values": null
+            },
+            {
+              "name": "sentido",
+              "optional": true,
+              "type": "1 | -1",
+              "values": null
             }
           ]
         }
@@ -8197,7 +8241,14 @@
         "useSobeQuandoMuda",
         "useMarcaQueEntra",
         "useEntradaNova",
-        "useValorQueChega"
+        "useValorQueChega",
+        "useIconeQueTroca",
+        "useCorQueMuda",
+        "useCaixaQueAbre",
+        "useMarcaQueSai",
+        "useLugarQueDesliza",
+        "useSobeQuandoEscolhido",
+        "useForcaQueVolta"
       ],
       "clientDirective": false
     }

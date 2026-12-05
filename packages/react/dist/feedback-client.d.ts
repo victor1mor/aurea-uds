@@ -48,6 +48,24 @@ export interface BannerProps extends Omit<HTMLAttributes<HTMLDivElement>, "title
     value?: ConsentChoice;
     /** Só no `consent`: a escolha feita, para o app guardar e obedecer. As necessárias vêm sempre `true`. */
     onConsent?: (choice: ConsentChoice, action: ConsentAction) => void;
+    /** Só no `consent`: onde as preferências abrem — na janela (`dialog`, o padrão) ou no lugar, a faixa virando o painel (`inline`). */
+    preferences?: "dialog" | "inline";
+    /** O anel que conta (a faixa de teste grátis: os dias que faltam de um total), no lugar do ícone. `label` é o nome que o leitor de tela anuncia. */
+    progress?: {
+        value: number;
+        max: number;
+        label: string;
+    };
+    /** As mensagens que se revezam (a barra de anúncios), uma de cada vez, no lugar do `children`. */
+    messages?: ReactNode[];
+    /** Quanto tempo cada mensagem fica, em ms. Padrão: 6000. */
+    interval?: number;
+    /** Mostra o anterior, a pausa (com o anel que conta o tempo da mensagem) e o próximo. Padrão: `true` com mais de uma mensagem. */
+    controls?: boolean;
+    /** A contagem regressiva até este momento (`Date` ou milissegundos desde 1970), depois do texto. */
+    countdown?: Date | number;
+    /** Chamado uma vez, quando a contagem chega a zero. */
+    onCountdownEnd?: () => void;
 }
 export declare function Banner(props: BannerProps): React.JSX.Element;
 export type SpinnerSize = "sm" | "md" | "lg" | "xl";

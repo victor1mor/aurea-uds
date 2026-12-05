@@ -521,8 +521,21 @@ export function KPI({ label, value, trend, direction, tone, directionLabel, vari
     const contagem = useContagemQueComeca(comoTexto(value), !!countUp && comoTexto(value) != null);
     // A VARIAÇÃO QUE ENTRA DO LADO DO NÚMERO (o lote 138b): quando ela muda, chega de baixo se subiu, de cima se desceu.
     const entrada = useTendenciaQueEntra(`${direction ?? ""}|${comoTexto(trend) ?? ""}`, direction);
+    // O RÓTULO QUE ENTRA (o lote 152, o par da web): quando o rótulo muda, chega do lado em que o número andou — de baixo, se
+    // subiu; de cima, se desceu (sem número, de baixo).
+    const valorDeAntes = React.useRef(value);
+    const rotuloDeAntes = React.useRef(label);
+    const sentido = React.useRef("up");
+    if (rotuloDeAntes.current !== label) {
+        sentido.current = sentidoDoNumero(valorDeAntes.current, value) === -1 ? "down" : "up";
+        rotuloDeAntes.current = label;
+    }
+    valorDeAntes.current = value;
+    const entradaDoRotulo = useTendenciaQueEntra(typeof label === "string" || typeof label === "number" ? String(label) : "", sentido.current);
     const temBarras = !!bars && bars.length > 0;
-    const miolo = (_jsxs(_Fragment, { children: [typeof label === "string" ? _jsx(Text, { size: "sm", tone: marca ? undefined : "muted", weight: marca ? 600 : undefined, children: label }) : label, typeof value === "string" || typeof value === "number"
+    const miolo = (_jsxs(_Fragment, { children: [typeof label === "string"
+                ? _jsx(Animated.View, { style: entradaDoRotulo, children: _jsx(Text, { size: "sm", tone: marca ? undefined : "muted", weight: marca ? 600 : undefined, children: label }) })
+                : label, typeof value === "string" || typeof value === "number"
                 ? _jsx(Animated.View, { style: countUp ? estiloQueAssenta(contagem.entrada, { sobe: t.size.space2 }) : undefined, children: _jsx(NumeroQueRola, { linha: t.size.text3xl * t.size.leadingNormal, render: (x) => _jsx(Text, { size: "3xl", weight: 700, numeric: true, children: x }), children: contagem.texto ?? String(value) }) })
                 : value, direction
                 ? _jsxs(Animated.View, { style: [s.tendencia, entrada], children: [_jsx(View, { style: s.seta, children: _jsx(Icon, { name: GLIFO_DA_DIRECAO[direction], size: "sm", color: cor }) }), temTendencia && textoDaTendencia] })
@@ -558,4 +571,11 @@ function BarrasDoKPI({ bars, defaultBar, marca, label }) {
     const leituraDe = (b) => `${b.label} · ${comoTexto(b.value) ?? ""}`;
     const atual = bars[escolhida];
     return (_jsxs(View, { style: s.barrasCaixa, children: [_jsx(View, { style: s.leitura, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", children: _jsx(Text, { size: "sm", weight: 600, numeric: true, children: atual ? leituraDe(atual) : "" }) }), _jsx(View, { style: [s.barras, { height: alto }], accessibilityRole: "radiogroup", accessibilityLabel: label ?? undefined, children: bars.map((barra, i) => (_jsx(Pressable, { style: s.barra, onPress: () => setEscolhida(i), accessibilityRole: "radio", accessibilityLabel: leituraDe(barra), ...estadoAcessivel({ checked: i === escolhida }), children: _jsx(View, { style: [s.barraCheia, { height: `${Math.round((barra.amount / maior) * 100)}%`, backgroundColor: i === escolhida ? corDaEscolhida : corDasOutras }], ...{ dataSet: { aureaKpiBar: i === escolhida ? "chosen" : "other" } } }) }, i))) }), _jsx(View, { style: s.barrasNomes, accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", children: bars.map((barra, i) => _jsx(View, { style: s.barraNome, children: _jsx(Text, { size: "xs", numeric: true, children: barra.label }) }, i)) })] }));
+}
+/** O sentido em que o número do `KPI` andou (1 subiu, -1 desceu, 0 não se sabe), pelos algarismos do texto (o lote 152). */
+function sentidoDoNumero(de, para) {
+    const n = (v) => typeof v === "number" ? v
+        : typeof v === "string" && /\d/.test(v) ? parseFloat((/-\s*\d/.test(v) ? "-" : "") + v.replace(/[^\d.]/g, "")) : NaN;
+    const a = n(de), b = n(para);
+    return Number.isFinite(a) && Number.isFinite(b) && a !== b ? (b > a ? 1 : -1) : 0;
 }

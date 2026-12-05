@@ -95,13 +95,13 @@ indicatorPlacement="end" puts the dot at the end of the row and the name at the 
 | `labelHidden` | `boolean` | false | Keeps the group name in the DOM but out of sight, as the Checkbox does: the options start at the top, without the 16 that separated them from the name. |
 | `description` | `ReactNode` | — | A line under the label, joined to the group by aria-describedby. |
 | `error` | `ReactNode` | — | The error at the end; marks every option invalid. |
-| `value / defaultValue` | `string` | — | The chosen option's value: controlled, or where it starts. |
+| `value / defaultValue` | `string` | — | The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once. |
 | `onValueChange` | `(value: string) => void` | — | Called with the value of the option chosen. |
 | `name` | `string` | the group's own | The name of every option, for a form. |
 | `orientation` | `"vertical" \| "horizontal"` | "vertical" | vertical stacks the options with 16 before each; horizontal puts them in a row with 16 between them, as the reference. |
 | `disabled` | `boolean` | false | No option can be chosen. |
 | `invalid` | `boolean` | false | Paints every option invalid, as the native invalid; error already does it. |
 | `required` | `boolean` | false | The asterisk on the label, and required on the options. |
-| `variant` | `"list" \| "card"` | "list" | card makes each option a whole card (the card skin: radius 22, the card padding and fill), 12 apart; the chosen card rises 4 with a large shadow and the selected-tab fill. The same name as the native RadioGroup. Still for people who ask for less motion; the focus ring goes around the whole card. |
+| `variant` | `"list" \| "card"` | "list" | card makes each option a whole card (the card skin: radius 22, the card padding and fill), 12 apart; the chosen card rises 4 with a large shadow and the selected-tab fill. The same name as the native RadioGroup. Still for people who ask for less motion; the focus ring goes around the whole card. The selected card lifts with the firm spring, on the web and on native. |
 | `indicatorPlacement` | `"start" \| "end" \| "none"` | "start" | Where the dot sits: start (the default) or end, at the end of the row with the name at the start — the native package's value. none removes it, only with variant="card", where the card itself shows the choice; the option is still a native radio inside. Native too. |
 | `RadioGroup.Item` | `component` | — | The option: the Radio (value, label, description, disabled), and icon — a picture before the name that switches to the filled form when the option is chosen, the same as the native package. |

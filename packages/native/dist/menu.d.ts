@@ -87,6 +87,13 @@ export interface DropdownMenuProps {
     side?: AureaOverlaySide;
     /** O nome do menu para o leitor de tela. */
     label?: string;
+    /**
+     * NO CELULAR, A FOLHA DE BAIXO (o lote 149, o mesmo nome da web): na tela estreita (abaixo do `breakpointMd` — o telefone
+     * em pé), o menu sobe da borda de baixo como a `BottomSheet`, perto do polegar, segue o dedo para baixo e fecha ao passar
+     * de um terço ou num toque rápido. No tablet e na tela larga, o menu preso ao gatilho de sempre. O `label` vira o título
+     * da folha.
+     */
+    mobileSheet?: boolean;
     testID?: string;
 }
 /**
@@ -95,5 +102,5 @@ export interface DropdownMenuProps {
  * O estado de quem alterna sem ser controlado (`defaultChecked`, `defaultValue`) mora AQUI, e não no
  * painel: o painel desmonta ao fechar, e o item marcado tem de continuar marcado na próxima vez.
  */
-export declare function DropdownMenu({ trigger, items, side, label, testID }: DropdownMenuProps): React.JSX.Element;
+export declare function DropdownMenu({ trigger, items, side, label, mobileSheet, testID }: DropdownMenuProps): React.JSX.Element;
 export {};

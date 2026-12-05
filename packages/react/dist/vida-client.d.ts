@@ -171,6 +171,101 @@ export declare function useVistoQueSeDesenha(ref: React.RefObject<HTMLElement | 
  */
 export declare function useDestaqueAcompanhaALargura(ref: React.RefObject<HTMLElement | null>): void;
 /**
+ * O TOM MUDA NA MESMA MOLA (o botão que se transforma: "Salvar" → "Salvo" em verde). Quando `chave` (a classe da pele) muda,
+ * o fundo e a letra vão da cor de antes à nova com a mola suave — a mesma da largura —, em vez da passagem rápida da folha. A
+ * cor de antes se lê no desenho velho, na hora da troca; a nova, sem a passagem da folha (que começaria da velha). Em repouso,
+ * nada muda: as cores são as da folha.
+ */
+export declare function useTomQueMuda(ref: React.RefObject<HTMLElement | null>, chave: unknown): void;
+/**
+ * O SINO TOCA E O CORAÇÃO ESTOURA (o lote 149, o `Icon`): quando o sino (`bell…`) ou o coração (`heart…`) passa à forma cheia
+ * (`weight="fill"` — o jeito da Aurea de dizer "ligado", como no item escolhido), o momento toca uma vez: o sino balança
+ * pendurado no alto, com a mola suave; o coração cresce de 0,6 com a mola elástica, que passa do tamanho e volta. Toca de novo
+ * a cada vez que liga. Na primeira pintura, ao desligar e com menos movimento, nada se move.
+ */
+export declare function useMomentoDoIcone(ref: React.RefObject<SVGSVGElement | null>, nome: string | null, peso: string | undefined): void;
+/** A tela é ESTREITA (o telefone em pé: `width < 48em`, o ponto de quebra `md` da Aurea)? No servidor, e sem `ligado`, não. */
+export declare function useTelaEstreita(ligado: boolean): boolean;
+/**
+ * A FOLHA SEGUE O DEDO (o menu que vira folha de baixo no celular, o lote 149): puxar a alça (ou o topo da folha) para baixo
+ * leva a folha junto; para cima, ela cede pouco, com resistência (no máximo `--space-6`). Soltar depois de um terço da altura,
+ * ou num gesto rápido para baixo, fecha (`fechar`); antes disso, volta ao lugar com a mola suave, com a velocidade do dedo.
+ * Com menos movimento, não arrasta (fecha-se pelo toque fora, pelo Esc ou escolhendo).
+ */
+export declare function useFolhaQueArrasta(ref: React.RefObject<HTMLElement | null>, fechar: () => void): void;
+/**
+ * AS LINHAS QUE FICAM DESLIZAM (a lista da busca que filtra e a lateral que reordena, o lote 149): quando `chave` muda, cada
+ * linha (`seletor`) que já estava na tela — a MESMA peça da página, que o React manteve — anda do lugar de antes ao novo com a
+ * mola firme; a que chega aparece no lugar. `longe`: a que pula mais que meia lista vai de uma vez (na busca, andar longe chama
+ * mais atenção do que explica). Nenhuma marca nova no HTML: a linha se reconhece por ser a mesma peça. Na primeira vez, e com
+ * menos movimento, nada se move. O lugar de antes se lê no desenho velho, na hora da troca.
+ */
+export declare function useLinhasQueDeslizam(ref: React.RefObject<HTMLElement | null>, chave: unknown, seletor: string, { longe, entra }?: {
+    longe?: boolean;
+    entra?: {
+        x: number;
+        y: number;
+    };
+}): void;
+/** Um token de medida (`--space-4`) em pixels, no elemento: os tokens vêm em `rem` e seguem o tamanho da letra da raiz. */
+export declare function pxDoToken(el: Element, nome: string): number;
+/**
+ * O TAMANHO ACOMPANHA, COM MOLA (o balão da `Tooltip` cujo texto muda aberto): a largura E a altura vão das de antes às
+ * novas com a mola suave, e no fim voltam a ser as do conteúdo. `chave` nula não anima (conteúdo que não é texto).
+ */
+export declare function useTamanhoComMola(ref: React.RefObject<HTMLElement | null>, chave: string | number | null): void;
+export declare function useCartaoSeguido(): {
+    rapido: boolean;
+    aoMudar: (abre: boolean) => void;
+};
+/** O passo da cascata das ações em massa: um quarto do tempo rápido (`--duration-fast`), até a oitava linha — tudo em menos de um quarto de segundo. */
+export declare function passoDaCascata(el: Element): number;
+export declare const CASCATA_MAXIMA = 8;
+/**
+ * A LISTA COM SAÍDA (a `NotificationCenter`): o item que o app tira continua na lista, marcado `saindo`, no lugar onde
+ * estava, até a linha fechar a altura e chamar `saiu(id)`. Só enquanto `ativo` (o painel aberto): fechado, nada é guardado.
+ * Os que saem JUNTOS (a mesma troca da lista) recebem a `ordem` da cascata.
+ */
+export declare function useListaComSaida<T extends {
+    id: string;
+}>(itens: readonly T[], ativo: boolean): {
+    lista: {
+        item: T;
+        saindo: boolean;
+        ordem: number;
+    }[];
+    saiu: (id: string) => void;
+};
+/**
+ * O CONTEÚDO QUE SE REVELA (o `Skeleton` com `isLoading`): quando o carregamento acaba, o conteúdo que entra no lugar da
+ * caixa sobe 4 (`--space-1`) e aparece, e a altura vai da caixa ao conteúdo, com a mola suave. Em repouso, a caixa é a de
+ * sempre e o conteúdo é o `children` sozinho — o HTML de antes. O que já chega pronto (sem passar pela caixa) não se move.
+ */
+export declare function EsqueletoQueRevela({ carregando, caixa, children }: {
+    carregando: boolean;
+    caixa: React.ReactElement<{
+        ref?: React.Ref<HTMLElement>;
+    }>;
+    children?: React.ReactNode;
+}): React.JSX.Element;
+/**
+ * A REGIÃO QUE REVELA (o `DataState`): ao sair de "carregando", a altura vai da reserva ao conteúdo com a mola suave, e o que
+ * chegou sobe 4 e aparece. Na volta a "carregando", só a altura acompanha.
+ */
+export declare function useRegiaoQueRevela(ref: React.RefObject<HTMLElement | null>, carregando: boolean): void;
+/**
+ * O RELÓGIO DO ANEL (a `Banner` com `messages`): o anel em volta do botão de pausa enche em linha reta no tempo de cada
+ * mensagem, para onde a pessoa pausar e termina o resto quando ela volta. É um RELÓGIO, não enfeite (ADR-0096): o tempo é o
+ * do app (`interval`) e a curva é linear. O anel é a animação, e o fim dela é a vez da próxima mensagem. Sem `animate()` (o
+ * jsdom), um relógio comum faz o mesmo papel.
+ */
+export declare function useRelogioDoAnel(anel: React.RefObject<SVGElement | null>, { chave, duracao, parado, aoFim }: {
+    chave: unknown;
+    duracao: number;
+    parado: boolean;
+    aoFim: () => void;
+}): void;
+/**
  * O DESTAQUE DO RÁDIO DESLIZA (o `RadioGroup` em lista). A linha escolhida se pinta sozinha (o `::before` dela, no CSS) — é
  * o que o servidor desenha e o que fica parado. Na troca, uma peça de passagem copia a pintura do destaque NOVO (a cor e o
  * canto) e anda da linha de antes até a nova com a mola firme; o destaque da linha nova se esconde só durante a passagem.

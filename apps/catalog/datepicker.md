@@ -80,10 +80,10 @@ The field height, on the same scale as Select and Input. md is the default.
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` | `Date \| DateRange` | — | The chosen date (controlled). With range, {from, to}. |
+| `value` | `Date \| DateRange` | — | The chosen date (controlled). With range, {from, to}. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one. |
 | `defaultValue` | `Date \| DateRange` | — | The starting date when you do not control it. |
 | `onChange` | `(value) => void` | — | Called on every pick. A single date closes the calendar; a range closes on the second pick. |
-| `range` | `boolean` | false | Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. |
+| `range` | `boolean` | false | Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days. |
 | `mode` | `"date" \| "time"` | "date" | time asks for the time instead of the date: the hour and minute typed in parts (the TimeField), with no calendar, and the value a Date as in the native package. |
 | `minimumDate` | `Date` | — | Days before it are disabled, and the calendar does not go back past its month. |
 | `maximumDate` | `Date` | — | Days after it are disabled, and the calendar does not go past its month. |

@@ -20,6 +20,20 @@ import {Table} from "@aurea-uds/react";
 
 ## Examples
 
+### Highlighted column (plans)
+
+highlightColumn gives one column the highlight; when it changes, the highlight glides to the new one. Say which one is chosen in text too — here, a Badge in the header. The checks draw in when the table comes into view, and a cell marked data-roll rolls its price when it changes.
+
+```tsx
+<Table caption="Plans" fit highlightColumn={plan}>
+  <thead><tr><th>Feature</th><th>Basic</th><th>Team</th><th>Business <Badge>Chosen</Badge></th></tr></thead>
+  <tbody>
+    <tr><th scope="row">Price a month</th><td data-roll>{price.basic}</td><td data-roll>{price.team}</td><td data-roll>{price.business}</td></tr>
+    <tr><th scope="row">Single sign-on</th><td>—</td><td>—</td><td><Icon name="check" label="Yes" /></td></tr>
+  </tbody>
+</Table>
+```
+
 ### Rows
 
 variant="rows" drops the frame: each row is a capsule, 4 apart, grey on hover; the row the app marked with data-selected is yellow. It fits the width.
@@ -77,5 +91,6 @@ dividers draws a light line between the body rows, none after the last — the f
 | `dividers` | `boolean` | false | A light line between the body rows, none after the last — the frame stays. The line is the text color at 10%, the same light line as the outline card, and no measurement changes: the cell's bottom border already exists and only gains a color. A named exception to the no-line rule, drawn only when the app asks for it. No effect with variant="rows", and the Ember brand stays without it. |
 | `variant` | `"default" \| "rows"` | "default" | rows drops the frame: each row is a 54 capsule, 4 apart; --fill-1 on hover; a row with data-selected (the one the app marked) the yellow at 14%. The head in uppercase code font, muted, without fill or column dividers. It fits the width. On React Native, where each row is a card, rows drops the card fill and keeps the rows 4 apart; a pressable row darkens to the text at 6% while pressed. |
 | `striped` | `boolean` | false | Gives every other body row a fill — the 1st, the 3rd and so on — so the eye can follow a row across a wide table. Works with both variants; in rows, the striped rows take the 16 corner. It is a fill, not a line. On React Native the striped cards are the text at 6% over the card; with rows, the text at 6% with the 16 corner. |
-| `children` | `ReactNode` | — | The <thead> and <tbody>, written by you. This is the presentational table; the one that sorts, filters and pages is DataGrid. |
+| `highlightColumn` | `number` | none | The highlighted column, counted from 0 in reading order: its cells get the yellow at 10% over the cell fill (group bands are left out). When it changes, the highlight glides from the old column to the new one on the firm spring. Color only: also say in text which one is chosen (a Badge in the header), because color alone does not reach someone who cannot see it (WCAG 1.4.1). Web only. |
+| `children` | `ReactNode` | — | The <thead> and <tbody>, written by you. This is the presentational table; the one that sorts, filters and pages is DataGrid. A cell marked data-roll rolls its number when the text changes (a plan's price going from monthly to yearly): the digits turn the way the number moved, the same rolling number as the KPI. The screen reader reads the cell, which already holds the new value. |
 | `className` | `string` | — | On the <table>. The wrapper around it is focusable (tabIndex 0) so a table wider than the screen can be scrolled with the keyboard, not only by dragging. |

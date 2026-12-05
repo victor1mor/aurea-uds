@@ -42,7 +42,7 @@ import { Card } from "./layout.js";
 import { FilaRolante } from "./rolagem.js";
 import { IndicadorQueDesliza, useFilaQueDesliza } from "./deslize.js";
 import { driverNativo, useReduceMotion } from "./movimento.js";
-import { useAlturaQueSegue, useEntradaDeLado } from "./vida.js";
+import { useAlturaQueSegue, useEntradaDeLado, useSobeQuandoMuda } from "./vida.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useAureaTokens, useDirecaoRtl } from "./theme.js";
 import { breakpoints } from "@aurea-uds/tokens/native";
@@ -696,6 +696,24 @@ export function NavList({ items, chevron = "caret-right", size = "md", currentLa
                     it.disabled && { opacity: t.size.opacityDisabled }], children: [temAcao ? (_jsx(Pressable, { onPress: it.onPress, disabled: it.disabled, accessibilityRole: "link", ...estadoAcessivel({ disabled: !!it.disabled, selected: it.current || undefined }, "link"), style: [s.linhaMiolo, grande && s.linhaMioloGrande], children: miolo })) : (_jsx(View, { accessible: true, ...estadoAcessivel({ disabled: !!it.disabled, selected: it.current || undefined }, "link"), style: [s.linhaMiolo, grande && s.linhaMioloGrande], children: miolo })), !valorEhTexto && it.value != null ? it.value : null] }, it.id));
         }) }));
 }
+/** A nota da etapa (`optional`) que muda SOBE (o lote 149): o texto novo assenta de `space2` abaixo, com a mola suave. */
+function NotaQueSobe({ texto, children }) {
+    const estilo = useSobeQuandoMuda(texto);
+    return _jsx(Animated.View, { style: estilo, children: children });
+}
+/** O QUADRO DA ETAPA (o lote 149): o conteúdo novo entra de lado e a altura segue, com a mola suave — o painel das `Tabs`. */
+function QuadroDaEtapa({ atual, rtl, children }) {
+    const t = useAureaTokens();
+    const antes = React.useRef(atual);
+    const lado = React.useRef(0);
+    if (antes.current !== atual) {
+        lado.current = antes.current < 0 || atual < 0 ? 0 : (atual > antes.current ? 1 : -1) * (rtl ? -1 : 1);
+        antes.current = atual;
+    }
+    const entrada = useEntradaDeLado(atual, lado.current);
+    const altura = useAlturaQueSegue(atual);
+    return (_jsx(View, { style: [{ marginTop: t.size.space4 }, altura.estilo], children: _jsx(Animated.View, { onLayout: altura.aoMedir, style: entrada, children: children }, atual) }));
+}
 const acesa = (st) => st === "done" || st === "active";
 function useEtapasVivas(estados) {
     const t = useAureaTokens();
@@ -760,7 +778,7 @@ function useEtapasVivas(estados) {
  * ⚠ **Sem `href` nas etapas, como o `LinkButton`:** não há navegação por documento no aparelho; quem leva a outro lugar é o
  * `onPress`, do app.
  */
-export function Stepper({ items, label, variant = "default", orientation = "horizontal", startContent, endContent, doneIcon = "check", errorIcon = "x-circle", style, ...rest }) {
+export function Stepper({ items, label, variant = "default", orientation = "horizontal", startContent, endContent, doneIcon = "check", errorIcon = "x-circle", style, children, ...rest }) {
     const t = useAureaTokens();
     const s = folha(t);
     const strings = useAureaStrings();
@@ -807,7 +825,8 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
                         ? _jsx(Text, { size: "xs", font: "code", weight: 600, numberOfLines: 1, children: endContent }) : endContent }))] }));
     }
     const emPe = orientation === "vertical";
-    return (_jsx(View, { accessibilityRole: "list", accessibilityLabel: label ?? strings.stepperLabel, style: [emPe ? s.trilhaEmPe : s.trilha, style], ...rest, children: items.map((it, n) => {
+    const comQuadro = children != null;
+    const trilha = (_jsx(View, { accessibilityRole: "list", accessibilityLabel: label ?? strings.stepperLabel, style: [emPe ? s.trilhaEmPe : s.trilha, comQuadro ? null : style], ...(comQuadro ? null : rest), children: items.map((it, n) => {
             const st = it.state ?? "default";
             const cor = st === "error" ? (t.color.danger400 ?? t.color.destructive)
                 // o passo atual na cor do TEXTO, como na web (`.step-active`) — era o destaque, azul no claro (23/10/2026)
@@ -846,7 +865,7 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
                 ? _jsx(Text, { size: "sm", weight: 600, align: alinhar, style: { color: cor }, children: it.label })
                 : it.label;
             const nota = it.optional != null && (typeof it.optional === "string"
-                ? _jsx(Text, { size: "xs", tone: "muted", align: alinhar, children: it.optional })
+                ? _jsx(NotaQueSobe, { texto: it.optional, children: _jsx(Text, { size: "xs", tone: "muted", align: alinhar, children: it.optional }) })
                 : it.optional);
             const miolo = emPe ? (_jsxs(_Fragment, { children: [linha, bolinha, _jsxs(View, { style: s.textoEmPe, children: [_jsx(View, { style: s.nomeEmPe, children: nome }), nota] })] })) : (_jsxs(_Fragment, { children: [bolinha, nome, nota] }));
             const passoEmPe = emPe ? [s.passoEmPe, ultimo && s.passoEmPeUltimo] : null;
@@ -860,6 +879,9 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
             // atual é `aria-current="step"` (bloco 1, 24/10/2026).
             return it.onPress ? (_jsxs(View, { role: "listitem", style: [emPe ? null : s.passoItem, apagada], children: [linhaDeitada, _jsx(Pressable, { onPress: it.disabled ? undefined : it.onPress, disabled: it.disabled, accessibilityRole: "button", ...estadoAcessivel({ selected: st === "active", disabled: it.disabled || undefined }, "step"), style: emPe ? passoEmPe : s.passoDentro, children: miolo })] }, n)) : (_jsxs(View, { role: "listitem", accessible: true, ...estadoAcessivel({ selected: st === "active" }, "step"), style: [emPe ? passoEmPe : s.passo, apagada], children: [linhaDeitada, miolo] }, n));
         }) }));
+    if (!comQuadro)
+        return trilha;
+    return (_jsxs(View, { style: style, ...rest, children: [trilha, _jsx(QuadroDaEtapa, { atual: items.findIndex((it) => it.state === "active"), rtl: rtl, children: children })] }));
 }
 /**
  * As abas DENTRO da tela — trocar o painel, não trocar de página.

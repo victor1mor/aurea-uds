@@ -8,7 +8,9 @@ import { cx, useAureaStrings } from "./internal.js";
 import { InputGroup, InputGroupAddon } from "./inputs.js";
 import { Icon } from "./system.js";
 import { IconButton } from "./actions.js";
-import { abrirAltura, jaMexeu, molaDoToken, podeAnimar } from "./vida-client.js";
+import { abrirAltura, jaMexeu, molaDoToken, podeAnimar, NumeroQueRola } from "./vida-client.js";
+// O lote 152: o texto que chega em pedaços e os detalhes que abrem com mola (a mesma base das peças de agente).
+import { TextoQueChega, useDetalhesQueAbrem } from "./vida-agentes-client.js";
 import { Avatar } from "./identity.js";
 import { Badge, Spinner } from "./feedback.js";
 import { formatSize, matchesAccept } from "./file-input.js";
@@ -44,7 +46,7 @@ function useVigia(alvo, ligado, avisar, deps) {
         // eslint-disable-next-line react-hooks/exhaustive-deps
     }, [ligado, ...deps]);
 }
-export function MessageList({ messages, label, className, hasMoreBefore, hasMoreAfter, loadingBefore, loadingAfter, onReachStart, onReachEnd, onOpenAttachment }) {
+export function MessageList({ messages, label, className, hasMoreBefore, hasMoreAfter, loadingBefore, loadingAfter, onReachStart, onReachEnd, onOpenAttachment, onReact }) {
     const s = useAureaStrings();
     const janela = !!onReachStart || !!onReachEnd;
     const raiz = React.useRef(null);
@@ -127,8 +129,11 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
             irAoFim();
             montou.current = true;
         }
-        else if (chegou && noFim.current && !hasMoreAfter)
+        else if (chegou && noFim.current && !hasMoreAfter) {
+            const de = sc.scrollTop;
             irAoFim();
+            deslizarPelaAltura(el, sc.scrollTop - de, idsAntes.current);
+        }
         else if (ancora.current) {
             const it = el.querySelector(`[data-message-id="${CSS.escape(ancora.current.id)}"]`);
             if (it)
@@ -240,6 +245,9 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
             b?.animate([{ translate: "0 var(--space-2)", scale: ".96", opacity: 0 }, { translate: "0 0", scale: "1", opacity: 1 }], t);
         }
     }, [messages]);
+    // AS PARTES QUE DOBRAM (o lote 152): o `<details>` dentro de uma mensagem (o raciocínio, o detalhe de uma ferramenta)
+    // abre pela altura com a mola suave, como os detalhes das peças de agente.
+    useDetalhesQueAbrem(raiz);
     useVigia(topo, janela && !!hasMoreBefore && !loadingBefore, onReachStart, [messages.length]);
     useVigia(fim, janela && !!hasMoreAfter && !loadingAfter, onReachEnd, [messages.length]);
     return _jsxs(_Fragment, { children: [_jsxs("div", { ref: raiz, className: cx("stack", className), tabIndex: -1, role: "log", "aria-live": janela ? "off" : "polite", "aria-busy": (janela && (loadingBefore || loadingAfter)) || undefined, "aria-label": label ?? s.chatLabel, children: [janela && hasMoreBefore && _jsx("div", { ref: topo, className: "message-more", children: loadingBefore && _jsx(Spinner, {}) }), messages.map((m, i) => {
@@ -248,10 +256,51 @@ export function MessageList({ messages, label, className, hasMoreBefore, hasMore
                         const arquivos = (m.attachments ?? []).filter(a => a.kind === "file");
                         const dia = m.day != null && m.day !== messages[i - 1]?.day;
                         return _jsxs(React.Fragment, { children: [dia && _jsx("div", { className: "message-day", children: _jsx(Badge, { children: m.day }) }), _jsxs("div", { className: cx("message", lado === "outgoing" && "message-out", lado === "incoming" && "message-in"), "data-message-id": m.id, children: [lado === "outgoing" ? null : m.avatar ? _jsx(Avatar, { src: m.avatar.src, fallback: m.avatar.fallback }) : _jsx("span", {}), _jsxs("div", { className: "message-bubble", children: [(m.author || m.time || m.edited) && _jsxs("div", { className: "label", children: [_jsx("span", { children: m.author }), (m.time || m.edited) && _jsxs("span", { className: "hint", children: [m.edited && _jsxs(_Fragment, { children: [s.chatEdited, m.time != null && " · "] }), m.time] })] }), m.forwardedFrom != null && _jsxs("div", { className: "message-forwarded", children: [_jsx(Icon, { name: "share-fat", size: "sm" }), _jsxs("span", { children: [s.chatForwardedFrom, " ", m.forwardedFrom] })] }), m.replyTo && _jsx("div", { className: "message-quote", children: _jsxs("span", { className: "message-quote-text", children: [_jsx("span", { className: "message-quote-title", children: m.replyTo.author }), _jsx("span", { className: "message-quote-body", children: m.replyTo.body })] }) }), midia.length > 0 && _jsx(Gallery, { className: "message-album", label: s.chatAttachments, zoom: !onOpenAttachment, ratio: midia.length === 1 ? "4/3" : "1/1", items: midia.map(a => ({ id: a.id, src: a.src, alt: a.alt ?? a.name ?? "", kind: a.kind === "video" ? "video" : "image", duration: a.duration })), onSelect: onOpenAttachment ? (id => { const a = midia.find(x => x.id === id); if (a)
-                                                        onOpenAttachment(m, a); }) : undefined }), arquivos.length > 0 && _jsx("ul", { className: "file-list", "aria-label": s.chatAttachments, children: arquivos.map(a => _jsxs("li", { className: "file-item", children: [_jsx(Icon, { name: "file-text" }), a.href ? _jsx("a", { className: "file-name", href: a.href, download: a.name ?? true, children: a.name ?? a.href }) : _jsx("span", { className: "file-name", children: a.name }), a.bytes != null && _jsx("span", { className: "file-size", children: formatSize(a.bytes) })] }, a.id)) }), m.body, m.status && _jsx("div", { className: "message-status", children: _jsxs(Badge, { variant: m.status.variant, children: [_jsx("i", { className: "status-dot" }), m.status.label] }) })] })] })] }, m.id);
+                                                        onOpenAttachment(m, a); }) : undefined }), arquivos.length > 0 && _jsx("ul", { className: "file-list", "aria-label": s.chatAttachments, children: arquivos.map(a => _jsxs("li", { className: "file-item", children: [_jsx(Icon, { name: "file-text" }), a.href ? _jsx("a", { className: "file-name", href: a.href, download: a.name ?? true, children: a.name ?? a.href }) : _jsx("span", { className: "file-name", children: a.name }), a.bytes != null && _jsx("span", { className: "file-size", children: formatSize(a.bytes) })] }, a.id)) }), m.thinking != null && m.thinking !== false && _jsx("div", { className: "message-thinking", children: _jsx("span", { className: "text-shimmer", "aria-busy": "true", children: m.thinking === true ? s.agentState.thinking : m.thinking }) }), typeof m.body === "string" && m.streaming != null ? _jsx(TextoQueChega, { texto: m.body, ativo: m.streaming }) : m.body, !!m.reactions?.length && _jsx("div", { className: "message-reactions", role: "group", "aria-label": s.chatReactions, children: m.reactions.map(r => _jsx(Reacao, { reacao: r, aoApertar: onReact ? () => onReact(m, r) : undefined }, r.id)) }), m.status && _jsx("div", { className: "message-status", children: _jsxs(Badge, { variant: m.status.variant, children: [_jsx("i", { className: "status-dot" }), m.status.label] }) })] })] })] }, m.id);
                     }), janela && hasMoreAfter && _jsx("div", { ref: fim, className: "message-more", children: loadingAfter && _jsx(Spinner, {}) })] }), longe && _jsx("div", { className: "message-jump", children: _jsx(IconButton, { icon: "arrow-down", label: s.chatJumpToLatest, variant: "secondary", onPress: irParaAUltima }) }), janela && _jsx("span", { className: "sr-only", role: "status", "aria-live": "polite", children: anuncio })] });
 }
-export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, disabled, className, attach, replyTo, onCancelReply, editing, onCancelEdit }) {
+// A LISTA DESLIZA PELA ALTURA NOVA (o lote 152): quem está no fim e recebe uma mensagem vê a conversa rolar até ela de uma
+// vez; agora as mensagens que já estavam à vista começam onde estavam e sobem a altura nova com a mola suave. Só o que está
+// DENTRO de cada mensagem se move (o balão, o retrato): a caixa da mensagem (`[data-message-id]`) não, porque é por ela que
+// a conversa longa sabe se está no fim e onde está a mensagem do alto.
+function deslizarPelaAltura(el, d, antes) {
+    if (d < 1 || !antes || !podeAnimar(el))
+        return;
+    const t = molaDoToken(el, "smooth");
+    if (!t)
+        return;
+    const sc = rolador(el), pag = ehPagina(sc);
+    const alto = pag ? 0 : sc.getBoundingClientRect().top, baixo = pag ? window.innerHeight : sc.getBoundingClientRect().bottom;
+    for (const it of Array.from(el.querySelectorAll(":scope > [data-message-id], :scope > .message-day"))) {
+        const id = it.dataset.messageId;
+        if (id != null && !antes.has(id))
+            continue;
+        const r = it.getBoundingClientRect();
+        if (r.bottom < alto || r.top > baixo + d)
+            continue;
+        for (const f of Array.from(it.children))
+            f.animate([{ translate: `0 ${d}px` }, { translate: "0 0" }], t);
+    }
+}
+// A REAÇÃO (o lote 152): uma pílula com o desenho e a contagem. A que chega cresce, saindo de 0,6; a contagem rola para o lado
+// em que andou. Com `onReact`, é um botão de ligar (`aria-pressed` diz se a pessoa reagiu); sem ele, só se mostra.
+function Reacao({ reacao: r, aoApertar }) {
+    const el = React.useRef(null);
+    React.useLayoutEffect(() => {
+        // a que nasce depois de a lista existir cresce; as que já estavam ao montar ficam paradas
+        if (!jaMexeu() || !podeAnimar(el.current))
+            return;
+        const t = molaDoToken(el.current, "firm");
+        if (t)
+            el.current.animate([{ scale: ".6", opacity: 0 }, { scale: "1", opacity: 1 }], t);
+    }, []);
+    const nome = `${r.label ?? (typeof r.emoji === "string" ? r.emoji : "")} ${r.count}`.trim();
+    const miolo = _jsxs(_Fragment, { children: [_jsx("span", { className: "message-reaction-emoji", "aria-hidden": "true", children: r.emoji }), _jsx(NumeroQueRola, { className: "message-reaction-count", children: String(r.count) })] });
+    return aoApertar
+        ? _jsx("button", { ref: el, type: "button", className: "message-reaction", "data-selected": r.selected || undefined, "aria-pressed": !!r.selected, "aria-label": nome, onClick: aoApertar, children: miolo })
+        : _jsx("span", { ref: el, className: "message-reaction", "data-selected": r.selected || undefined, role: "img", "aria-label": nome, children: miolo });
+}
+export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, disabled, className, attach, replyTo, onCancelReply, editing, onCancelEdit, generating, onStop }) {
     const s = useAureaStrings();
     const [text, setText] = React.useState("");
     const [anexos, setAnexos] = React.useState([]);
@@ -326,6 +375,13 @@ export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, d
         soltar(anexos);
         setAnexos([]);
         setRecusados([]);
+        // A SETA SOBE E UMA NOVA ENTRA (o lote 152): a cada envio, a seta do botão sai para cima e a próxima sobe de baixo.
+        const seta = envio.current?.querySelector(".icon");
+        if (podeAnimar(seta)) {
+            const t = molaDoToken(seta, "firm");
+            if (t)
+                seta.animate([{ translate: "0 0", opacity: 1 }, { translate: "0 calc(var(--space-4) * -1)", opacity: 0, offset: .4 }, { translate: "0 var(--space-4)", opacity: 0, offset: .41 }, { translate: "0 0", opacity: 1 }], t);
+        }
     };
     const aoTeclar = (e) => {
         if (e.key !== "Escape")
@@ -361,6 +417,11 @@ export function MessageComposer({ onSend, placeholder, label, icon, sendLabel, d
         : replyTo
             ? _jsxs("div", { className: "message-quote", children: [_jsx(Icon, { name: "arrow-bend-up-left", size: "sm" }), _jsxs("span", { className: "message-quote-text", children: [_jsxs("span", { className: "message-quote-title", children: [s.chatReplyTo, replyTo.author != null && _jsxs(_Fragment, { children: [" ", replyTo.author] })] }), _jsx("span", { className: "message-quote-body", children: replyTo.body })] }), onCancelReply && _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: s.chatReplyCancel, onClick: onCancelReply })] })
             : null;
+    // ENVIAR VIRA PARAR (o lote 152): enquanto a resposta é gerada, o botão é o de parar (o quadrado). A troca do desenho é a
+    // do ícone que se transforma, que o `IconButton` já faz (a forma velha sai e a nova entra crescendo). É o mesmo botão: o
+    // foco não se perde na troca.
+    const envio = React.useRef(null);
+    const parando = !!generating && !!onStop;
     const temFaixa = !!citacao || (podeAnexar && (anexos.length > 0 || recusados.length > 0));
-    return _jsxs("form", { className: cx("message-composer", className), onSubmit: submit, children: [_jsxs(InputGroup, { children: [icon && _jsx(InputGroupAddon, { children: _jsx(Icon, { name: icon }) }), temFaixa && _jsxs("div", { ref: faixa, className: "input-group-addon input-group-addon-start input-group-addon-block message-composer-context", children: [citacao, podeAnexar && anexos.length > 0 && _jsx("ul", { className: "file-list", "aria-label": s.chatAttachments, children: anexos.map(a => _jsxs("li", { className: "file-item", children: [a.url ? _jsx("img", { className: "file-thumb", src: a.url, alt: "" }) : _jsx(Icon, { name: "file-text" }), _jsx("span", { className: "file-name", children: a.file.name }), _jsx("span", { className: "file-size", children: formatSize(a.file.size) }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: `${s.fileRemove} ${a.file.name}`, onClick: () => remover(a) })] }, a.id)) }), podeAnexar && recusados.map((r, n) => _jsxs("span", { className: "field-error", children: [r.reason, ": ", r.name] }, n))] }), _jsx("input", { ref: campo, className: "input", value: text, disabled: disabled, placeholder: placeholder, "aria-label": label ?? s.chatMessage, onChange: e => setText(e.target.value), onKeyDown: aoTeclar }), podeAnexar && _jsx(InputGroupAddon, { side: "end", children: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "paperclip", label: s.chatAttach, disabled: disabled, onClick: () => seletor.current?.click() }) })] }), podeAnexar && _jsx("input", { ref: seletor, type: "file", hidden: true, accept: opcoes?.accept, multiple: opcoes?.multiple !== false, onChange: e => escolher(e.target.files) }), _jsx(IconButton, { type: "submit", variant: "primary", icon: editing ? "check" : "paper-plane-tilt", label: editing ? s.chatSave : (sendLabel ?? s.chatSend), disabled: disabled || vazio }), podeAnexar && _jsx("span", { className: "sr-only", role: "status", "aria-live": "polite", children: aviso })] });
+    return _jsxs("form", { className: cx("message-composer", className), onSubmit: submit, children: [_jsxs(InputGroup, { children: [icon && _jsx(InputGroupAddon, { children: _jsx(Icon, { name: icon }) }), temFaixa && _jsxs("div", { ref: faixa, className: "input-group-addon input-group-addon-start input-group-addon-block message-composer-context", children: [citacao, podeAnexar && anexos.length > 0 && _jsx("ul", { className: "file-list", "aria-label": s.chatAttachments, children: anexos.map(a => _jsxs("li", { className: "file-item", children: [a.url ? _jsx("img", { className: "file-thumb", src: a.url, alt: "" }) : _jsx(Icon, { name: "file-text" }), _jsx("span", { className: "file-name", children: a.file.name }), _jsx("span", { className: "file-size", children: formatSize(a.file.size) }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: "x", label: `${s.fileRemove} ${a.file.name}`, onClick: () => remover(a) })] }, a.id)) }), podeAnexar && recusados.map((r, n) => _jsxs("span", { className: "field-error", children: [r.reason, ": ", r.name] }, n))] }), _jsx("input", { ref: campo, className: "input", value: text, disabled: disabled, placeholder: placeholder, "aria-label": label ?? s.chatMessage, onChange: e => setText(e.target.value), onKeyDown: aoTeclar }), podeAnexar && _jsx(InputGroupAddon, { side: "end", children: _jsx(IconButton, { variant: "ghost", size: "sm", icon: "paperclip", label: s.chatAttach, disabled: disabled, onClick: () => seletor.current?.click() }) })] }), podeAnexar && _jsx("input", { ref: seletor, type: "file", hidden: true, accept: opcoes?.accept, multiple: opcoes?.multiple !== false, onChange: e => escolher(e.target.files) }), _jsx(IconButton, { ref: envio, type: parando ? "button" : "submit", variant: "primary", icon: parando ? "stop" : editing ? "check" : "paper-plane-tilt", label: parando ? s.chatStop : editing ? s.chatSave : (sendLabel ?? s.chatSend), disabled: parando ? false : disabled || vazio, onPress: parando ? onStop : undefined }), podeAnexar && _jsx("span", { className: "sr-only", role: "status", "aria-live": "polite", children: aviso })] });
 }

@@ -71,7 +71,20 @@ export declare function ToastHost({ children, max, duration, offset, style, test
  * vem do fonte da web, não do CSS. E no Android o papel sozinho não faz o leitor falar sem foco:
  * quem faz é a região viva.
  */
-export declare function Toast({ toast, onClose }: {
+/** O lugar de um aviso na pilha (o lote 150). Sem ele, o aviso fica no fluxo, sozinho, como antes. */
+export interface LugarNaPilha {
+    /** Quanto ele sobe a partir do pé da pilha. */
+    deslocamento: number;
+    escala: number;
+    /** Atrás do da frente, com a pilha fechada: o conteúdo some, e tocar nele abre a pilha. */
+    atras: boolean;
+    /** A altura do da frente, que o de trás toma enquanto a pilha está fechada. */
+    alturaPresa: number | null;
+    aoMedir: (altura: number) => void;
+    aoTocarAtras: () => void;
+}
+export declare function Toast({ toast, onClose, pilha }: {
     toast: AureaToast;
     onClose: () => void;
+    pilha?: LugarNaPilha;
 }): React.JSX.Element;

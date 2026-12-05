@@ -9,6 +9,7 @@ import { cx, useAureaStrings } from "./internal.js";
 import { useResponsiveValue } from "./responsivo-runtime.js";
 import { ESCALA } from "./escala.js";
 import { IconButton } from "./actions.js";
+import { molaDoToken, podeAnimar, pxDoToken } from "./vida-client.js";
 import { Icon } from "./system.js";
 import { Sidebar, Header } from "./navigation.js";
 // ── Auxiliar de topo: mora ANTES do primeiro export, e a posição é obrigatória ───────────────
@@ -85,6 +86,43 @@ function focoDaGaveta(e) {
 // O alvo do link de pular. Mesmo raciocínio do id da navegação: um documento tem UM AppShell,
 // então id fixo é estável e não colide. Sem alvo estável não há como o link existir.
 const SHELL_MAIN_ID = "aurea-shell-main";
+/**
+ * O TOPO QUE REAGE À ROLAGEM (o lote 149): com `efeito`, marca a barra (`data-scrolled`) quando a página — a janela ou o
+ * `<main>` do shell, quem rolar — passou de `--space-4`; o CSS faz a troca, com a mola. Sem `efeito`, nenhuma escuta.
+ */
+function useTopoQueRola(topo, efeito) {
+    useEffect(() => {
+        const barra = topo.current;
+        if (!efeito || !barra)
+            return;
+        const limite = pxDoToken(barra, "--space-4");
+        // ler na hora (só um atributo que liga e desliga): esperar o próximo quadro perde a última rolagem numa aba em segundo plano
+        const ler = () => {
+            const main = document.getElementById(SHELL_MAIN_ID);
+            barra.toggleAttribute("data-scrolled", Math.max(window.scrollY, main?.scrollTop ?? 0) > limite);
+        };
+        ler();
+        document.addEventListener("scroll", ler, { passive: true, capture: true });
+        return () => { document.removeEventListener("scroll", ler, { capture: true }); barra.removeAttribute("data-scrolled"); };
+    }, [efeito]);
+}
+/** O TRAÇO DA ÁREA QUE ANDA (o lote 149): quando a área atual da segunda linha muda, o traço dela sai do lugar e da largura
+ *  do traço de antes e assenta no novo, com a mola firme (o índice faz o mesmo em pé). Na primeira vez, nada se move. */
+function useTracoDaAreaQueAnda(topo, atual) {
+    const antes = useRef(null);
+    React.useLayoutEffect(() => {
+        const novo = topo.current?.querySelector(".topbar-tab[aria-current]") ?? null;
+        const velho = antes.current;
+        antes.current = novo ? { x: novo.offsetLeft, w: novo.offsetWidth, el: novo } : null;
+        if (!novo || !velho || velho.el === novo || !novo.offsetWidth || !podeAnimar(novo) || matchMedia("(forced-colors: active)").matches)
+            return;
+        const t = molaDoToken(novo, "firm");
+        if (!t)
+            return;
+        novo.animate([{ transform: `translateX(${velho.x - novo.offsetLeft}px) scaleX(${velho.w / novo.offsetWidth})`, transformOrigin: "left" },
+            { transform: "none", transformOrigin: "left" }], { ...t, pseudoElement: "::after" });
+    }, [atual]);
+}
 const SHELL_NAV_ID = "aurea-shell-nav";
 // A GAVETA NÃO SOBREVIVE À SUBIDA PARA O DESKTOP (A-07, 23/09/2026). Aberta em tela estreita e
 // alargada a janela, ela ficava no top layer — que é estado do DOM, e nenhuma media query tira um
@@ -184,7 +222,7 @@ function useModoNaRaiz(atributo, valor) {
             raiz.setAttribute(atributo, antes); };
     }, [atributo, valor]);
 }
-export function AppShell({ brand, navigation, navItems, currentNavId, navLabel, topbar, topbarVariant = "floating", topbarDivider, topbarTabs, topbarCurrentTab, topbarTabsLabel, topbarTabsEnd, topbarActions, topbarBlurred, layout = "app", sidebarVariant, sidebarScrollbar, sidebarFooter, sidebarCollapsed, sidebarCollapsible, sidebarToggle = "edge", sidebarShortcut = true, sidebarIndicator, sidebarPanel, sidebarContrast, defaultSidebarCollapsed, onSidebarCollapsedChange, contentVariant = "surface", highContrast, textSize, aside, asideLabel, asideVariant, children, className, ...props }) {
+export function AppShell({ brand, navigation, navItems, currentNavId, navLabel, topbar, topbarVariant = "floating", topbarDivider, topbarTabs, topbarCurrentTab, topbarTabsLabel, topbarTabsEnd, topbarActions, topbarBlurred, topbarScrollEffect, layout = "app", sidebarVariant, sidebarScrollbar, sidebarFooter, sidebarCollapsed, sidebarCollapsible, sidebarToggle = "edge", sidebarShortcut = true, sidebarIndicator, sidebarPanel, sidebarContrast, defaultSidebarCollapsed, onSidebarCollapsedChange, contentVariant = "surface", highContrast, textSize, aside, asideLabel, asideVariant, children, className, ...props }) {
     const s = useAureaStrings();
     useModoNaRaiz("data-contrast", highContrast ? "high" : undefined);
     useModoNaRaiz("data-text", textSize === "lg" ? "lg" : undefined);
@@ -243,10 +281,15 @@ export function AppShell({ brand, navigation, navItems, currentNavId, navLabel, 
     // gaveta abre pelo mesmo lado (a folha). No shell de sempre, continua antes da marca.
     // No arranjo, o topo é o pequeno (`size="sm"`), e o botão também: com o tamanho de sempre ele ficava 4 maior que os
     // vizinhos e fora da linha deles (medido a 375, sem toque; com toque, todos sobem para 44).
+    // O TOPO QUE REAGE À ROLAGEM e O TRAÇO DA ÁREA QUE ANDA (o lote 149): o `Header` é marcação pura (não roda código), e
+    // quem o observa é o shell, que o desenha.
+    const topo = useRef(null);
+    useTopoQueRola(topo, topbarScrollEffect);
+    useTracoDaAreaQueAnda(topo, topbarCurrentTab);
     const botaoDaGaveta = _jsx(IconButton, { className: "nav-toggle", icon: "list", label: s.navigationToggle, popoverTarget: SHELL_NAV_ID, ...(docs ? { size: "sm" } : {}) });
-    return _jsx("div", { "data-contrast": highContrast ? "high" : undefined, "data-text": textSize === "lg" ? "lg" : undefined, className: cx("app-shell", layout === "docs" && "app-shell-docs", lateral && "app-shell-lateral", !lateral && topbarVariant === "flush" && "app-shell-flush", !lateral && topbarVariant === "pill" && "app-shell-pill", recolhe && "app-shell-collapsible", semLateral && "app-shell-no-sidebar", aside != null && "app-shell-with-aside", className), ...props, children: _jsxs(ProvedorDaLateral, { ligado: recolhe, collapsed: efetiva, onCollapsedChange: definir, collapsible: forma, shortcut: sidebarShortcut, children: [_jsx("a", { className: "skip-link", href: `#${SHELL_MAIN_ID}`, children: s.skipToContent }), !lateral && _jsxs(Header, { variant: topbarVariant, divider: topbarDivider, tabs: topbarTabs, currentTab: topbarCurrentTab, tabsLabel: topbarTabsLabel, tabsEnd: topbarTabsEnd, ...(docs ? { maxWidth: "docs", ...(topbarVariant === "pill" ? {} : { size: "sm" }) } : topbarVariant === "pill" ? { maxWidth: "full" } : {}), blurred: topbarBlurred, brand: _jsxs(_Fragment, { children: [!docs && !semLateral && botaoDaGaveta, recolhe && sidebarToggle !== "none" && _jsx(AppShellSidebarToggle, { ...(docs ? { size: "sm" } : {}) }), brand] }), actions: topbarActions != null ? _jsxs(_Fragment, { children: [topbarActions, docs && !semLateral && botaoDaGaveta] }) : undefined, children: [topbar, docs && !semLateral && topbarActions == null && botaoDaGaveta] }), !semLateral && _jsx(Sidebar, { id: SHELL_NAV_ID, popover: "auto", variant: sidebarVariant, scrollbar: sidebarScrollbar, collapsed: efetiva, collapsible: forma, indicator: sidebarIndicator, panel: sidebarPanel, contrast: sidebarContrast, items: navItems, current: currentNavId, label: navLabel, onToggle: focoDaGaveta, header: lateral ? brand : undefined, footer: sidebarFooter, children: navigation }), docs && aside != null && _jsx("div", { className: "docs-toc-bar", children: _jsxs("button", { type: "button", className: "docs-toc-toggle", popoverTarget: SHELL_TOC_ID, children: [_jsx(Icon, { name: "list-bullets" }), _jsx("span", { className: "docs-toc-current", "data-toc-current": "", children: asideLabel ?? s.tocLabel }), _jsx(Icon, { name: "caret-down" })] }) }), lateral
+    return _jsx("div", { "data-contrast": highContrast ? "high" : undefined, "data-text": textSize === "lg" ? "lg" : undefined, className: cx("app-shell", layout === "docs" && "app-shell-docs", lateral && "app-shell-lateral", !lateral && topbarVariant === "flush" && "app-shell-flush", !lateral && topbarVariant === "pill" && "app-shell-pill", recolhe && "app-shell-collapsible", semLateral && "app-shell-no-sidebar", aside != null && "app-shell-with-aside", className), ...props, children: _jsxs(ProvedorDaLateral, { ligado: recolhe, collapsed: efetiva, onCollapsedChange: definir, collapsible: forma, shortcut: sidebarShortcut, children: [_jsx("a", { className: "skip-link", href: `#${SHELL_MAIN_ID}`, children: s.skipToContent }), !lateral && _jsxs(Header, { ref: topo, "data-scroll-effect": topbarScrollEffect, variant: topbarVariant, divider: topbarDivider, tabs: topbarTabs, currentTab: topbarCurrentTab, tabsLabel: topbarTabsLabel, tabsEnd: topbarTabsEnd, ...(docs ? { maxWidth: "docs", ...(topbarVariant === "pill" ? {} : { size: "sm" }) } : topbarVariant === "pill" ? { maxWidth: "full" } : {}), blurred: topbarBlurred, brand: _jsxs(_Fragment, { children: [!docs && !semLateral && botaoDaGaveta, recolhe && sidebarToggle !== "none" && _jsx(AppShellSidebarToggle, { ...(docs ? { size: "sm" } : {}) }), brand] }), actions: topbarActions != null ? _jsxs(_Fragment, { children: [topbarActions, docs && !semLateral && botaoDaGaveta] }) : undefined, children: [topbar, docs && !semLateral && topbarActions == null && botaoDaGaveta] }), !semLateral && _jsx(Sidebar, { id: SHELL_NAV_ID, popover: "auto", variant: sidebarVariant, scrollbar: sidebarScrollbar, collapsed: efetiva, collapsible: forma, indicator: sidebarIndicator, panel: sidebarPanel, contrast: sidebarContrast, items: navItems, current: currentNavId, label: navLabel, onToggle: focoDaGaveta, header: lateral ? brand : undefined, footer: sidebarFooter, children: navigation }), docs && aside != null && _jsx("div", { className: "docs-toc-bar", children: _jsxs("button", { type: "button", className: "docs-toc-toggle", popoverTarget: SHELL_TOC_ID, children: [_jsx(Icon, { name: "list-bullets" }), _jsx("span", { className: "docs-toc-current", "data-toc-current": "", children: asideLabel ?? s.tocLabel }), _jsx(Icon, { name: "caret-down" })] }) }), lateral
                     ? _jsxs("div", { className: "app-shell-column", children: [topbar != null || topbarActions != null
-                                ? _jsx(Header, { variant: "flush", size: "sm", divider: topbarDivider, brand: _jsxs(_Fragment, { children: [botaoDaGaveta, sidebarToggle !== "none" && _jsx(AppShellSidebarToggle, {})] }), actions: topbarActions, children: topbar })
+                                ? _jsx(Header, { ref: topo, "data-scroll-effect": topbarScrollEffect, variant: "flush", size: "sm", divider: topbarDivider, brand: _jsxs(_Fragment, { children: [botaoDaGaveta, sidebarToggle !== "none" && _jsx(AppShellSidebarToggle, {})] }), actions: topbarActions, children: topbar })
                                 : _jsxs("div", { className: "app-shell-narrow-bar", children: [botaoDaGaveta, brand] }), _jsx("main", { id: SHELL_MAIN_ID, tabIndex: -1, className: cx("content", contentVariant === "plain" && "content-plain"), children: children })] })
                     : _jsx("main", { id: SHELL_MAIN_ID, tabIndex: -1, className: cx("content", contentVariant === "plain" && "content-plain"), children: children }), aside != null && _jsx(Sidebar, { placement: "right", variant: asideVariant ?? sidebarVariant, className: "app-shell-aside", "aria-label": asideLabel ?? s.tocLabel, ...(docs ? { id: SHELL_TOC_ID, popover: "auto", onToggle: focoDaGaveta } : {}), children: aside })] }) });
 }

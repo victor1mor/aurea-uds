@@ -196,6 +196,80 @@ export declare function useValorQueChega(valor: string | null | undefined, ordem
         translateY: Animated.Interpolation<number>;
     }[];
 };
+/** A caixa de um encaixe, relativa à caixa do botão (o `onLayout` do encaixe). */
+type CaixaDoEncaixe = {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+};
+/**
+ * O ÍCONE QUE TROCA NO BOTÃO (o par do `useIconesQueTrocam` da web — a ADR-0096 já prometia): quando o ícone de um encaixe
+ * (o da frente ou o de trás) muda, o que SAI fica um instante no lugar onde estava e some no tempo rápido — a seta sai PARA
+ * A FRENTE (anda `space3 + space05` e apaga), o resto encolhe a 0,4 e apaga —, e o que ENTRA cresce de 0,5 e aparece, no
+ * tempo de quem abre. O visto (`check`) não cresce: ele SE DESENHA da esquerda para a direita (o recorte que abre), depois
+ * que o velho saiu. Na primeira vez, e com menos movimento, nada se move.
+ *
+ * Devolve: `aoMedir` (vai no encaixe), o estilo de quem entra, a largura do recorte do visto (ou `null`) e o fantasma de
+ * quem sai, que o botão desenha por cima, na posição medida.
+ */
+export declare function useIconeQueTroca(nome: unknown): {
+    aoMedir: (e: LayoutChangeEvent) => void;
+    estiloDeQuemEntra: {
+        opacity: Animated.Value;
+        transform: {
+            scale: Animated.Interpolation<0.5 | 1>;
+        }[];
+    } | null;
+    recorte: Animated.Value | null;
+    fantasma: {
+        nome: unknown;
+        caixa: CaixaDoEncaixe;
+        seta: boolean;
+        n: number;
+    } | null;
+    estiloDoFantasma: {
+        position: "absolute";
+        left: number;
+        top: number;
+        width: number;
+        height: number;
+        opacity: Animated.Value;
+        transform: {
+            translateX: Animated.Interpolation<number>;
+        }[] | {
+            scale: Animated.Interpolation<0.4 | 1>;
+        }[];
+    } | null;
+};
+/**
+ * A COR QUE MUDA COM A MOLA (o lote 149: o tom do botão muda na mesma mola que a largura). Quando `cor` muda, devolve, a cada
+ * quadro, a mistura da de antes com a nova, levada pela mola suave (pelo relógio da tela, como a largura: o motor do aparelho
+ * não move cor de fundo); em repouso, a própria cor — a caixa continua a mesma, sem peça animada. Na primeira vez, com menos
+ * movimento e com uma cor que não seja dos tokens, a troca é de uma vez.
+ */
+export declare function useCorQueMuda(cor: string): string;
+/**
+ * A CAIXA QUE ABRE (o `Alert` que chega): o aviso que nasce DEPOIS da primeira tela (`jaNaTela`) abre a altura com a mola
+ * suave, aparecendo — o par do `abrirAltura` da web. Para medir a altura que ele vai ter sem empurrar a tela, o primeiro
+ * desenho é invisível e fora do fluxo; depois a caixa entra no fluxo com altura 0 e cresce. O que já estava na primeira
+ * tela fica parado. Com menos movimento, ele aparece inteiro; enquanto o sistema não respondeu, espera invisível.
+ * `fracao` (0 a 1, ou `null` em repouso): quem tem recheio o encolhe junto, como no `useCaixaQueFecha`.
+ */
+export declare function useCaixaQueAbre(): {
+    estilo: ViewStyle | null;
+    fracao: number | null;
+    aoMedir: (e: LayoutChangeEvent) => void;
+};
+/**
+ * A ALTURA EM QUE A FOLHA PARA (o `BottomSheet` com `snapPoints`). `posicao` é o deslocamento da folha para baixo agora;
+ * `velocidade`, a do dedo ao soltar (pontos por milissegundo); `paradas`, os deslocamentos de cada altura; `fechada`, o
+ * deslocamento em que ela sai da tela. A mão PROJETA a folha (a velocidade vezes `projecao`, em ms) e ela vai à parada mais
+ * perto desse ponto — ou fecha, se o mais perto for o de fora. Devolve o deslocamento escolhido.
+ */
+export declare function escolherParada(posicao: number, velocidade: number, paradas: readonly number[], fechada: number, projecao: number): number;
+/** Uma altura de parada em pontos: até 1 é a fração da tela; acima de 1, pontos. */
+export declare const alturaDaParada: (v: number, tela: number) => number;
 /**
  * A MARCA QUE SAI (o ponto do rádio que deixou de ser o escolhido): quando `ligado` passa a falso, `saindo` fica verdadeiro e
  * o valor vai de 1 a 0 no tempo curto (sai mais rápido do que entra); no fim, `saindo` volta a falso. Pelo motor do

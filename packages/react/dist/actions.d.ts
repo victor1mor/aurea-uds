@@ -24,6 +24,9 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Re
     trailingIcon?: AureaIcon;
     href?: string;
     fullWidth?: boolean;
+    /** O lote 152: o botão nunca fica mais estreito do que já foi — o texto troca (Assinar → Assinado) e a largura fica; o
+     *  formulário em volta não anda. Se o texto novo for mais largo, ele cresce com a mola. */
+    keepWidth?: boolean;
     /** Menos peso (15/10/2026): a letra apagada e um degrau menor (12 no `sm`) — o botão de ferramenta de um topo de
      *  site, como o "Theme" da referência. A caixa e o fundo são os da aparência escolhida. */
     quiet?: boolean;
@@ -77,6 +80,11 @@ export interface ButtonProps extends ButtonHTMLAttributes<HTMLButtonElement>, Re
     holdDuration?: number;
     /** O estado confirmado, controlado: `false` esvazia o botão de novo. Sem ele, o botão confirma uma vez só. */
     holdConfirmed?: boolean;
+    /** O TEXTO DO OCUPADO (o lote 149), o mesmo do nativo. Sem ele, o texto fica, como sempre. Com um texto, ele toma o lugar
+     *  do `children` enquanto o botão está ocupado ("Salvando…"): só as letras que mudam sobem, e a largura acompanha com a
+     *  mola. `false`: o texto sai e o botão VIRA UM CÍRCULO, só com a rodinha (a largura vai à altura, com a mola); o leitor de
+     *  tela continua ouvindo o nome do botão. Sem efeito com `fullWidth` e `grow`, que pedem a largura. */
+    loadingText?: string | false;
 }
 /** O que o `Button share` compartilha (GAR-14). Os nomes são os do `navigator.share` da web. */
 export interface ButtonShareData {
@@ -120,12 +128,12 @@ export type ToggleProps = ToggleBase & ({
     label: string;
 });
 export declare function Toggle({ pressed, defaultPressed, onPressedChange, value, icon, label, size: sizePedido, disabled, id, className, children, variant, pressedStyle, area }: ToggleProps): React.JSX.Element;
-export interface IconButtonProps extends Omit<ButtonProps, "children" | "onHoldConfirm" | "holdDuration" | "holdConfirmed" | "leading" | "trailing"> {
+export interface IconButtonProps extends Omit<ButtonProps, "children" | "onHoldConfirm" | "holdDuration" | "holdConfirmed" | "loadingText" | "leading" | "trailing"> {
     label: string;
     icon: AureaIcon;
 }
 export declare const IconButton: React.ForwardRefExoticComponent<Omit<IconButtonProps, "ref"> & RefAttributes<HTMLButtonElement>>;
-export interface CloseButtonProps extends Omit<ButtonProps, "onHoldConfirm" | "holdDuration" | "holdConfirmed" | "quiet" | "variant" | "appearance" | "tone" | "size" | "loading" | "leadingIcon" | "trailingIcon" | "leading" | "trailing" | "href" | "target" | "rel" | "download" | "render" | "kbd" | "fullWidth" | "grow" | "share" | "glow" | "ring"> {
+export interface CloseButtonProps extends Omit<ButtonProps, "onHoldConfirm" | "holdDuration" | "holdConfirmed" | "loadingText" | "quiet" | "variant" | "appearance" | "tone" | "size" | "loading" | "leadingIcon" | "trailingIcon" | "leading" | "trailing" | "href" | "target" | "rel" | "download" | "render" | "kbd" | "fullWidth" | "grow" | "share" | "glow" | "ring"> {
     /** O nome que o leitor de tela anuncia. Padrão: a frase `close` ("Close"/"Fechar"). */
     label?: string;
 }

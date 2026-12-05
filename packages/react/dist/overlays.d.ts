@@ -35,7 +35,8 @@ export declare function ConfirmDialog({ open, title, description, confirmLabel, 
     placement?: DialogPlacement;
 }): React.JSX.Element;
 export type DrawerSide = "left" | "right" | "top" | "bottom";
-export declare function Drawer({ open, title, children, footer, onClose, side, scroll }: {
+export type DrawerSnapPoint = number | string;
+export declare function Drawer({ open, title, children, footer, onClose, side, scroll, snapPoints, defaultSnapPoint }: {
     open: boolean;
     title: ReactNode;
     children: ReactNode;
@@ -44,6 +45,10 @@ export declare function Drawer({ open, title, children, footer, onClose, side, s
     side?: DrawerSide;
     /** O corpo rola. Desligue quando o conteúdo já rola por conta própria. O mesmo nome do nativo. */
     scroll?: boolean;
+    /** As alturas em que a gaveta de baixo (ou de cima) para: fração da tela (0 a 1), pixels (acima de 1) ou `"20rem"`. */
+    snapPoints?: DrawerSnapPoint[];
+    /** A altura em que ela abre. Sem ela, a primeira de `snapPoints`. */
+    defaultSnapPoint?: DrawerSnapPoint;
 }): React.JSX.Element;
 export type AccessGateProps = {
     allowed: boolean;
@@ -155,13 +160,16 @@ export type MenuEntry = MenuActionDef | MenuLinkDef | MenuCheckboxDef | MenuRadi
 /** @deprecated desde 28/08/2026 — use `MenuEntry`. Mantido porque `MenuActionDef` É a forma
  *  antiga: quem tipava com `MenuItemDef` continua compilando. */
 export type MenuItemDef = MenuActionDef;
-export declare function DropdownMenu({ trigger, items, side, align, label }: {
+export declare function DropdownMenu({ trigger, items, side, align, label, mobileSheet }: {
     trigger: ReactElement;
     items: MenuEntry[];
     side?: OverlaySide;
     /** 0.55.0: por onde o menu se alinha ao gatilho — `"end"` encosta a ponta dele na ponta do botão (a referência, no botão dividido). */
     align?: "start" | "center" | "end";
     label?: string;
+    /** No celular, a folha de baixo (o lote 149): na tela estreita (`width < 48em`), o menu sobe da borda de baixo, na largura
+     *  da tela, e a alça o leva junto com o dedo — puxar para baixo fecha. Na tela larga, o menu preso ao gatilho de sempre. */
+    mobileSheet?: boolean;
 }): React.JSX.Element;
 export declare function ContextMenu({ children, items, label, className }: {
     children: ReactNode;

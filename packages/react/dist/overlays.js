@@ -19,7 +19,7 @@ import { juntarToque } from "./pure.js";
 import { useResponsiveValue } from "./responsivo-runtime.js";
 import { Icon } from "./system.js";
 import { Button, CloseButton } from "./actions.js";
-import { useDestaqueQueDesliza, useSobeQuandoMuda } from "./vida-client.js";
+import { useDestaqueQueDesliza, useFolhaQueArrasta, useSobeQuandoMuda, useTelaEstreita, useTamanhoComMola, useCartaoSeguido } from "./vida-client.js";
 import { useJanelaQueNasce } from "./vida-graficos-client.js";
 function IconeDaJanela({ icon, tone }) {
     return _jsx("span", { className: cx("dialog-icon", `dialog-icon-${tone}`), "aria-hidden": "true", children: _jsx(Icon, { name: icon }) });
@@ -86,11 +86,12 @@ export function ConfirmDialog({ open, title, description, confirmLabel, cancelLa
         } onCancel(); }, children: _jsxs(BaseAlertDialog.Portal, { container: portal, children: [_jsx(BaseAlertDialog.Backdrop, { className: "dialog-backdrop" }), _jsxs(BaseAlertDialog.Popup, { className: "dialog dialog-confirm", initialFocus: seguro, "data-placement": placement, children: [_jsxs("header", { className: "dialog-header", children: [icon && _jsx(IconeDaJanela, { icon: icon, tone: iconTone ?? (destructive ? "danger" : "neutral") }), _jsx(BaseAlertDialog.Title, { ref: titulo, render: _jsx("h2", {}), className: "dialog-heading", children: title })] }), _jsx(BaseAlertDialog.Description, { className: "dialog-body", children: description }), _jsxs("footer", { className: "dialog-footer", children: [_jsx(Button, { ref: seguro, variant: "tertiary", onClick: onCancel, children: cancelLabel ?? s.confirmCancel }), _jsx(Button, { variant: destructive ? "danger" : "primary", onClick: onConfirm, children: confirmLabel ?? s.confirmProceed })] })] })] }) });
 }
 const ARRASTO_DO_LADO = { left: "left", right: "right", top: "up", bottom: "down" };
-export function Drawer({ open, title, children, footer, onClose, side = "bottom", scroll = true }) {
+export function Drawer({ open, title, children, footer, onClose, side = "bottom", scroll = true, snapPoints, defaultSnapPoint }) {
     const portal = usePortalContainer();
     const alca = _jsx("div", { className: "drawer-handle", "aria-hidden": "true" });
+    const alturas = snapPoints?.length && (side === "bottom" || side === "top") ? { snapPoints, defaultSnapPoint: defaultSnapPoint ?? snapPoints[0] } : null;
     return _jsx(BaseDrawer.Root, { open: open, onOpenChange: o => { if (!o)
-            onClose(); }, swipeDirection: ARRASTO_DO_LADO[side], children: _jsxs(BaseDrawer.Portal, { container: portal, children: [_jsx(BaseDrawer.Backdrop, { className: "drawer-backdrop" }), _jsx(BaseDrawer.Viewport, { className: "drawer-viewport", children: _jsxs(BaseDrawer.Popup, { className: cx("drawer", `drawer-${side}`), children: [_jsx(BaseDrawer.Close, { render: _jsx(CloseButton, { className: "dialog-close" }) }), side === "bottom" && alca, _jsx("header", { className: "dialog-header", children: _jsx(BaseDrawer.Title, { render: _jsx("h2", {}), className: "dialog-heading", children: title }) }), _jsx(BaseDrawer.Content, { className: cx("dialog-body", !scroll && "dialog-body-static"), children: children }), footer && _jsx("footer", { className: "dialog-footer", children: footer }), side === "top" && alca] }) })] }) });
+            onClose(); }, swipeDirection: ARRASTO_DO_LADO[side], ...alturas, children: _jsxs(BaseDrawer.Portal, { container: portal, children: [_jsx(BaseDrawer.Backdrop, { className: "drawer-backdrop" }), _jsx(BaseDrawer.Viewport, { className: "drawer-viewport", children: _jsxs(BaseDrawer.Popup, { className: cx("drawer", `drawer-${side}`), children: [_jsx(BaseDrawer.Close, { render: _jsx(CloseButton, { className: "dialog-close" }) }), side === "bottom" && alca, _jsx("header", { className: "dialog-header", children: _jsx(BaseDrawer.Title, { render: _jsx("h2", {}), className: "dialog-heading", children: title }) }), _jsx(BaseDrawer.Content, { className: cx("dialog-body", !scroll && "dialog-body-static"), children: children }), footer && _jsx("footer", { className: "dialog-footer", children: footer }), side === "top" && alca] }) })] }) });
 }
 export function AccessGate({ allowed, children, ...resto }) {
     if (allowed)
@@ -154,6 +155,8 @@ export function Tooltip({ children, content, side = "top", arrow = false, delay 
     // O texto novo da dica aberta sobe do borrão (o lote 137, o 1.0-G). Só texto: conteúdo em JSX muda de identidade a cada desenho.
     const balao = useRef(null);
     useSobeQuandoMuda(balao, content);
+    // E o balão vai do tamanho velho ao novo com a mola suave, em vez de pular (o lote 150). Só quando o texto muda aberto.
+    useTamanhoComMola(balao, typeof content === "string" || typeof content === "number" ? content : null);
     return _jsxs(BaseTooltip.Root, { children: [_jsx(BaseTooltip.Trigger, { ref: garantirFoco, id: triggerId, render: children, "aria-describedby": id, delay: delay, closeDelay: closeDelay, ...foco }), _jsx(BaseTooltip.Portal, { container: portal, children: _jsx(BaseTooltip.Positioner, { className: "positioner", side: side, sideOffset: arrow ? 10 : 4, children: _jsxs(BaseTooltip.Popup, { ref: balao, id: id, role: "tooltip", className: "tooltip", children: [arrow && _jsx(BaseTooltip.Arrow, { className: "overlay-arrow", children: _jsx(Seta, {}) }), content] }) }) })] });
 }
 export function Popover({ trigger, title, children, side = "bottom", arrow = false }) { const portal = usePortalContainer(); return _jsxs(BasePopover.Root, { children: [_jsx(BasePopover.Trigger, { render: trigger }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: side, sideOffset: 8, children: _jsxs(BasePopover.Popup, { className: "popover", children: [arrow && _jsx(BasePopover.Arrow, { className: "overlay-arrow", children: _jsx(Seta, {}) }), title && _jsx(BasePopover.Title, { render: _jsx("strong", {}), className: "popover-title", children: title }), children] }) }) })] }); }
@@ -166,7 +169,9 @@ export function Popover({ trigger, title, children, side = "bottom", arrow = fal
 // um segundo nome criaria duas peles para a mesma coisa.
 // Por depender de repouso do ponteiro, NÃO serve para informação essencial — quem navega só por
 // teclado ou toque não abre um hover card. Conteúdo obrigatório vai em Popover.
-export function HoverCard({ trigger, children, side = "bottom" }) { const portal = usePortalContainer(); return _jsxs(BasePreviewCard.Root, { children: [_jsx(BasePreviewCard.Trigger, { render: trigger }), _jsx(BasePreviewCard.Portal, { container: portal, children: _jsx(BasePreviewCard.Positioner, { className: "positioner", side: side, sideOffset: 8, children: _jsx(BasePreviewCard.Popup, { className: "popover hover-card", children: children }) }) })] }); }
+// O lote 150 (o 1.0-G): se outro cartão acabou de fechar (ou ainda está aberto), o próximo não cresce de novo — só esmaece
+// (`data-quick`), como a dica que abre seguida. Quem passa o mouse de um nome a outro não vê o mesmo crescer a cada nome.
+export function HoverCard({ trigger, children, side = "bottom" }) { const portal = usePortalContainer(); const seguido = useCartaoSeguido(); return _jsxs(BasePreviewCard.Root, { onOpenChange: seguido.aoMudar, children: [_jsx(BasePreviewCard.Trigger, { render: trigger }), _jsx(BasePreviewCard.Portal, { container: portal, children: _jsx(BasePreviewCard.Positioner, { className: "positioner", side: side, sideOffset: 8, children: _jsx(BasePreviewCard.Popup, { className: "popover hover-card", "data-quick": seguido.rapido || undefined, children: children }) }) })] }); }
 // A MARCA de um item que alterna fica num slot de largura FIXA, e não condicional: sem ele, um
 // menu com um item marcado e outro não desalinharia os rótulos a cada clique — o texto andaria
 // para o lado sozinho. É a mesma razão de o `leadingIcon` ter lugar próprio.
@@ -238,7 +243,27 @@ function renderMenuItems(items, portal, ids = "") {
         }
     });
 }
-export function DropdownMenu({ trigger, items, side = "bottom", align = "center", label }) { const portal = usePortalContainer(); const ids = React.useId(); return _jsxs(BaseMenu.Root, { children: [_jsx(BaseMenu.Trigger, { render: trigger }), _jsx(BaseMenu.Portal, { container: portal, children: _jsx(BaseMenu.Positioner, { className: "positioner", side: side, align: align, sideOffset: 6, children: _jsx(PopupDoMenu, { label: label, children: renderMenuItems(items, portal, ids) }) }) })] }); }
+// O MENU QUE VIRA FOLHA NO CELULAR (o lote 149, `mobileSheet` — o mesmo nome do nativo): na tela estreita (`width < 48em`),
+// o menu não fica preso ao gatilho — ele sobe da borda de baixo, na largura da tela, com o canto de 32 da folha em cima
+// (`--radius-sheet`), perto do polegar, com o véu atrás. A alça leva a folha junto com o dedo (`useFolhaQueArrasta`). O
+// menu é o mesmo (as setas, o Esc, o destaque que desliza, a cascata dos itens); só o lugar e a entrada mudam. O lugar é o
+// do motor, ancorado na borda de baixo da janela (uma âncora virtual), e não uma regra que brigue com o posicionador.
+const ANCORA_DO_PE = { getBoundingClientRect: () => DOMRect.fromRect({ x: 0, y: window.innerHeight, width: window.innerWidth, height: 0 }) };
+function FolhaDoMenu({ label, fechar, children }) {
+    const ref = useRef(null);
+    useDestaqueQueDesliza(ref);
+    useFolhaQueArrasta(ref, fechar);
+    return _jsxs(BaseMenu.Popup, { ref: ref, className: "menu menu-sheet", "aria-label": label, "data-menu-vida": "", children: [_jsx("div", { className: "menu-sheet-grabber", "aria-hidden": "true" }), children] });
+}
+export function DropdownMenu({ trigger, items, side = "bottom", align = "center", label, mobileSheet = false }) {
+    const portal = usePortalContainer();
+    const ids = React.useId();
+    const folha = useTelaEstreita(mobileSheet);
+    const [aberto, setAberto] = React.useState(false);
+    if (folha)
+        return _jsxs(BaseMenu.Root, { open: aberto, onOpenChange: setAberto, children: [_jsx(BaseMenu.Trigger, { render: trigger }), _jsxs(BaseMenu.Portal, { container: portal, children: [_jsx(BaseMenu.Backdrop, { className: "menu-sheet-backdrop" }), _jsx(BaseMenu.Positioner, { className: "positioner menu-sheet-positioner", anchor: ANCORA_DO_PE, positionMethod: "fixed", side: "top", align: "center", sideOffset: 0, collisionPadding: 0, collisionAvoidance: { side: "none", align: "none" }, children: _jsx(FolhaDoMenu, { label: label, fechar: () => setAberto(false), children: renderMenuItems(items, portal, ids) }) })] })] });
+    return _jsxs(BaseMenu.Root, { children: [_jsx(BaseMenu.Trigger, { render: trigger }), _jsx(BaseMenu.Portal, { container: portal, children: _jsx(BaseMenu.Positioner, { className: "positioner", side: side, align: align, sideOffset: 6, children: _jsx(PopupDoMenu, { label: label, children: renderMenuItems(items, portal, ids) }) }) })] });
+}
 // ContextMenu: abre no botão direito e — por teclado — em Shift+F10 / tecla Menu,
 // que o browser só dispara (como evento contextmenu) sobre um elemento FOCADO. Por
 // isso o gatilho é focável (tabIndex 0) e tem nome acessível (auditoria 18/07/2026,

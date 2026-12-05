@@ -58,3 +58,26 @@ export function driverNativo(podeNoAparelho = true) {
     // `podeNoAparelho = false`: a animação mexe no que o driver nativo não anima (a largura, a altura) — vai pelo JS em todo lugar.
     return podeNoAparelho && Platform.OS !== "web";
 }
+// ── O APP JÁ ESTÁ NA TELA? (o lote 150, o par do `jaMexeu` da web) ──────────────────────────────────────────────────────
+// O que já está na tela quando o app abre não "aparece": o aviso que nasce com a primeira tela fica parado, e o que chega
+// depois (o erro do formulário, o aviso de salvo) abre a altura. Quem marca é o `AureaProvider`: um quadro depois de ele
+// montar, a primeira tela já está desenhada.
+let telaPronta = false;
+let agendada = false;
+/** `true` depois que a primeira tela do app foi desenhada. */
+export function jaNaTela() { return telaPronta; }
+/** Usado pelo `AureaProvider`: marca a primeira tela, um quadro depois de montar. */
+export function useMarcarPrimeiraTela() {
+    React.useEffect(() => {
+        if (agendada)
+            return;
+        agendada = true;
+        const marcar = () => { telaPronta = true; };
+        if (typeof requestAnimationFrame === "function")
+            requestAnimationFrame(marcar);
+        else
+            setTimeout(marcar, 0);
+    }, []);
+}
+/** Só para os testes: volta ao começo do app. */
+export function __recomecarTela() { telaPronta = false; agendada = false; }

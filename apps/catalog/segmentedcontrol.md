@@ -126,6 +126,21 @@ justify places the control when it fits on the line: start (the default), center
   items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
 ```
 
+### A badge, and a price that rolls
+
+badge puts a badge after the option's name; when the option is selected, it takes the success tone and its text changes to selectedBadge. rollingBadge makes the badge's digits roll to the new amount (the same roll as the KPI number) — the price of a billing switch. The same props as the native package.
+
+```tsx
+<SegmentedControl label="Billing" value={plan} onChange={setPlan} items={[
+  {value: "monthly", label: "Monthly"},
+  {value: "yearly", label: "Yearly", badge: "Save 20%", selectedBadge: "You save $144"},
+]} />
+<SegmentedControl label="Price" value={plan} onChange={setPlan} items={[
+  {value: "monthly", label: "Monthly", badge: "$59/mo"},
+  {value: "yearly", label: "Yearly", badge: "$708/yr", selectedBadge: "$564/yr", rollingBadge: true},
+]} />
+```
+
 ### The whole control unavailable
 
 disabled on the control dims every segment, and none can be chosen; the screen reader hears them as unavailable. One segment alone uses disabled on its item. The same prop as the native package.
@@ -147,6 +162,9 @@ disabled on the control dims every segment, and none can be chosen; the screen r
 | `size` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl"` | md | sm (34) is the low capsule of the reference's documentation switch: 24 tabs, 14 text. md (40) is the default. lg (44) and xl (48) are the tall capsules — the Web \| Native switch and the area switch of this site. 2xl: 48 segments (--space-12), 20 icons, 16 letters. Native too. |
 | `selectedStyle` | `"current" \| "neutral" \| "contrast" \| "brand" \| "ring" \| "dot" \| "emphasis"` | "current" | The colour of the selected segment: current — the raised capsule with the yellow line, the default (on React Native, the yellow capsule) — neutral (the raised capsule, no line), contrast (graphite), brand (yellow), ring (the neutral capsule with a yellow ring) or dot (the neutral capsule with a yellow dot before the label; the dot's place is kept in every segment so the width does not jump) or emphasis (the raised capsule with the emphasis letter — yellow in the dark theme, the text colour in the light one — and no line). Written as data-segment-style; the same attribute on a container, or on <html>, sets it for every segmented control inside. Web and React Native. |
 | `items[].icon` | `IconName` | — | An icon before the label (16, 8 from it); the selected item switches to the filled form by itself. Native too. |
+| `items[].badge` | `string` | — | A badge after the option's name (the billing switch's "Save 20%"). When the option is the selected one, the badge takes the success tone and its text changes to `selectedBadge`, only in the letters that differ. Web and native. |
+| `items[].selectedBadge` | `string` | the same `badge` | The badge text while the option is selected ("You save $48"). Web and native. |
+| `items[].rollingBadge` | `boolean` | false | The price that rolls: when the badge text changes ("$708/yr" → "$564/yr"), its digits roll to the new amount — the same roll as the KPI number — instead of the letters swapping. With reduced motion, it changes at once. Web and native. |
 | `wrap` | `boolean` | false | The track breaks onto more lines when the options do not fit, and takes the card radius (22). Native too. |
 | `orientation` | `"horizontal" \| "vertical"` | "horizontal" | vertical stands the control up: the control as wide as its widest segment and every segment that width, the track with the card radius (22). With fullWidth it takes the width of its container. Native too. |
 | `className` | `string` | — | Web only. Added to the track (the radio group, or the <nav> when every item has href). |

@@ -255,6 +255,12 @@ export interface StepperProps extends ViewProps {
     /** Glifos de `done` e `error`. Registre-os, ou o passo mostra o número. */
     doneIcon?: AureaIcon | false;
     errorIcon?: AureaIcon | false;
+    /**
+     * O CONTEÚDO DA ETAPA ATUAL (o lote 149 — o formulário de várias etapas), o mesmo da web: vai embaixo dos passos, num quadro
+     * que, quando a etapa atual muda, recebe o conteúdo novo entrando `space2` do lado para onde se anda (adiante, do fim da
+     * linha; voltando, do começo) e vai da altura de antes à nova com a mola suave. Só no `default`.
+     */
+    children?: React.ReactNode;
 }
 /**
  * A trilha de passos — o onboarding de 3 passos que o consumidor já tem.
@@ -266,7 +272,7 @@ export interface StepperProps extends ViewProps {
  * ⚠ **Sem `href` nas etapas, como o `LinkButton`:** não há navegação por documento no aparelho; quem leva a outro lugar é o
  * `onPress`, do app.
  */
-export declare function Stepper({ items, label, variant, orientation, startContent, endContent, doneIcon, errorIcon, style, ...rest }: StepperProps): React.JSX.Element;
+export declare function Stepper({ items, label, variant, orientation, startContent, endContent, doneIcon, errorIcon, style, children, ...rest }: StepperProps): React.JSX.Element;
 export interface AureaTabItem {
     id: string;
     label: React.ReactNode;

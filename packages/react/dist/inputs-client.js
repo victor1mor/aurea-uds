@@ -31,7 +31,7 @@ import { IconButton } from "./actions.js";
 // o escolhido que sobe ao campo e o visto que se desenha.
 import { useDestaqueQueDesliza, useAlturaComMola, useValorQueChega, useVistoQueSeDesenha, subirAoCampo, useDestaqueAcompanhaALargura } from "./vida-client.js";
 import { SeloQueTroca } from "./vida-conteudo-client.js";
-import { useDestaqueDoRadio, crescerDoGatilho, useSaltoComMola, useForcaNoLimite, useImpulso, animarMola, useLarguraComMola } from "./vida-client.js";
+import { useDestaqueDoRadio, crescerDoGatilho, useSaltoComMola, useForcaNoLimite, useImpulso, useLarguraComMola } from "./vida-client.js";
 // A FAMÍLIA DE COR (0.32.0, ADR-0069) — as peças INTERNAS moram aqui, no topo, antes do primeiro export (auxiliar
 // entre exports entra na fatia de outro componente — regra do check 22). As públicas (`ColorArea`, `Slider` com
 // `channel`, `ColorField`, `ColorPicker`) ficam com as irmãs delas, lá embaixo.

@@ -94,11 +94,18 @@ export interface StreamEvent {
     severity?: EventSeverity;
     detail?: ReactNode;
     group?: string;
+    /** O lote 152: ainda não lido — o ponto da cor da marca no fim da linha. Quando vários deixam de ser não lidos de uma vez,
+     *  uma linha fina desce pela lista e apaga os pontos. */
+    unread?: boolean;
 }
-export declare function EventStream({ events, label, follow, className, ref, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
+export declare function EventStream({ events, label, follow, pendingCount, onShowPending, className, ref, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
     events: StreamEvent[];
     label?: string;
     follow?: boolean;
+    /** O lote 152: quantos eventos novos esperam atrás do botão, em cima da lista (o app os guarda e não os mostra ainda). */
+    pendingCount?: number;
+    /** O lote 152: o botão dos eventos novos foi apertado — o app põe os que esperavam no topo da lista. */
+    onShowPending?: () => void;
 }): React.JSX.Element;
 export interface TraceSpan {
     id: string;
@@ -108,10 +115,15 @@ export interface TraceSpan {
     kind?: string;
     depth?: number;
     error?: boolean;
+    /** O lote 152: o passo que ainda está rodando — a ponta da barra fica reta e brilha; ao terminar, o canto arredonda. */
+    active?: boolean;
 }
-export declare function TraceTimeline({ spans, label, className, ref, ...props }: OlHTMLAttributes<HTMLOListElement> & RefAttributes<HTMLOListElement> & {
+export declare function TraceTimeline({ spans, label, connectors, className, ref, ...props }: OlHTMLAttributes<HTMLOListElement> & RefAttributes<HTMLOListElement> & {
     spans: TraceSpan[];
     label?: string;
+    /** O lote 152: liga cada passo de dentro (`depth` > 0) ao passo de quem ele saiu, por uma linha que desce do trilho do pai
+     *  até o começo da barra dele. A do passo que chega se desenha de cima para baixo. */
+    connectors?: boolean;
 }): React.JSX.Element;
 export type HealthState = "operational" | "degraded" | "down" | "maintenance" | "unknown";
 export interface HealthEntry {
@@ -119,10 +131,17 @@ export interface HealthEntry {
     name: ReactNode;
     state: HealthState;
     detail?: ReactNode;
+    /** O lote 152: o tempo de resposta recente, do mais velho ao mais novo. A linha dele aparece embaixo da grade quando o
+     *  componente está escolhido (`selectedId`), e muda de forma ao trocar de escolhido. */
+    latency?: number[];
 }
-export declare function HealthMatrix({ entries, label, className, ...props }: HTMLAttributes<HTMLUListElement> & RefAttributes<HTMLUListElement> & {
+export declare function HealthMatrix({ entries, label, selectedId, onSelect, className, ref, ...props }: Omit<HTMLAttributes<HTMLUListElement>, "onSelect"> & RefAttributes<HTMLUListElement> & {
     entries: HealthEntry[];
     label?: string;
+    /** O lote 152: o componente escolhido — o fundo dele fica tingido, e o destaque desliza até o próximo escolhido. */
+    selectedId?: string;
+    /** O lote 152: cada célula vira um botão que escolhe o componente. */
+    onSelect?: (id: string) => void;
 }): React.JSX.Element;
 export type UsageMetric = "tokens" | "cost" | "requests";
 export interface ModelUsageEntry {
@@ -146,7 +165,7 @@ export interface CostSegment {
     amount: number;
 }
 export type CostState = "under" | "near" | "over";
-export declare function CostMeter({ spent, limit, softLimit, currency, locale, period, segments, label, className, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
+export declare function CostMeter({ spent, limit, softLimit, currency, locale, period, segments, label, history, className, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
     spent: number;
     limit?: number;
     softLimit?: number;
@@ -155,6 +174,9 @@ export declare function CostMeter({ spent, limit, softLimit, currency, locale, p
     period?: ReactNode;
     segments?: CostSegment[];
     label?: string;
+    /** O lote 152: o gasto ACUMULADO ao longo do período, do começo até agora. Vira a linha do gasto, embaixo do número; com
+     *  `limit`, a altura é a parte do teto. A linha se desenha quando aparece, e o trecho novo quando chega um ponto. */
+    history?: number[];
 }): React.JSX.Element;
 export type MemoryScope = "episodic" | "semantic" | "procedural";
 export type MemoryOperation = "added" | "updated" | "recalled" | "forgotten";
@@ -170,9 +192,12 @@ export interface MemoryRecord {
         value: ReactNode;
     }>;
 }
-export declare function MemoryLedger({ records, label, className, ref, ...props }: OlHTMLAttributes<HTMLOListElement> & RefAttributes<HTMLOListElement> & {
+export declare function MemoryLedger({ records, label, enterFrom, className, ref, ...props }: OlHTMLAttributes<HTMLOListElement> & RefAttributes<HTMLOListElement> & {
     records: MemoryRecord[];
     label?: string;
+    /** O lote 152: o elemento de onde a memória nova sai (o campo em que a pessoa a escreveu). A linha nova desliza de lá até o
+     *  lugar dela, enquanto o espaço abre. */
+    enterFrom?: React.RefObject<HTMLElement | null>;
 }): React.JSX.Element;
 export type MessageKind = "request" | "response" | "handoff" | "broadcast" | "error";
 export interface AgentMessage {

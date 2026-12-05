@@ -192,13 +192,16 @@ export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, "title">
     media?: ReactNode;
     /** Só no `hero`: `"start"` (o padrão; o texto à esquerda e a imagem ao lado) ou `"center"` (tudo centrado, a imagem embaixo). */
     align?: "start" | "center";
+    /** O lote 152 (só com `variant="hero"`): ao carregar, o texto sobe em ordem de leitura — o selo, o título, a descrição,
+     *  as ações — e a imagem sobe depois, atrás dele. Com menos movimento, aparece parado. */
+    reveal?: boolean;
 }
 /**
  * A faixa de ponta a ponta de uma página de site (GAR-04): `<section>` com fundo e respiro de site.
  * O conteúdo vai dentro de um `Container`. Dê um nome à faixa (`aria-labelledby` no título dela)
  * quando ela for uma região que o leitor de tela deva listar.
  */
-export declare function Section({ surface, spacing, theme, variant, brand, links, legal, layout, maxWidth, navLabel, title, titleAs: Titulo, eyebrow, description, actions, media, align, children, className, ...props }: SectionProps): React.JSX.Element;
+export declare function Section({ surface, spacing, theme, variant, brand, links, legal, layout, maxWidth, navLabel, title, titleAs: Titulo, eyebrow, description, actions, media, align, reveal, children, className, ...props }: SectionProps): React.JSX.Element;
 export type KPIDirection = "up" | "down" | "flat";
 export type KPITone = "success" | "danger" | "neutral";
 export type KPIVariant = "card" | "plain" | "brand";

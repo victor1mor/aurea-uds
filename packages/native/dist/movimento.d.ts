@@ -27,3 +27,9 @@ export declare function useReduceMotion(): boolean | null;
  * Quem pega o `useNativeDriver: true` escrito à mão é o `native-e13.test.tsx`.
  */
 export declare function driverNativo(podeNoAparelho?: boolean): boolean;
+/** `true` depois que a primeira tela do app foi desenhada. */
+export declare function jaNaTela(): boolean;
+/** Usado pelo `AureaProvider`: marca a primeira tela, um quadro depois de montar. */
+export declare function useMarcarPrimeiraTela(): void;
+/** Só para os testes: volta ao começo do app. */
+export declare function __recomecarTela(): void;

@@ -119,7 +119,7 @@ export function CodeBlock({ children, language = "text", copyable, preview, prev
                             return _jsxs(React.Fragment, { children: [_jsx("span", { className: "code-line", "data-line": st, "data-label": st === "added" ? s.codeBlockLineAdded : st === "removed" ? s.codeBlockLineRemoved : undefined, children: l.map((p, j) => p.className ? _jsx("span", { className: p.className, children: p.text }, j) : p.text) }), i < linhas.length - 1 ? "\n" : null] }, i);
                         }), children.endsWith("\n") ? "\n" : null] })
                 : children }) });
-    const botaoDobra = dobra ? _jsx("button", { type: "button", className: "btn btn-tertiary btn-sm code-block-toggle", "aria-expanded": aberto, "aria-controls": `${id}-code`, onClick: () => setAberto(!aberto), children: _jsx(TextoQueTroca, { children: aberto ? s.codeBlockCollapse : s.codeBlockExpand }) }) : null;
+    const botaoDobra = dobra ? _jsxs("button", { type: "button", className: "btn btn-tertiary btn-sm code-block-toggle", "aria-expanded": aberto, "aria-controls": `${id}-code`, onClick: () => setAberto(!aberto), children: [_jsx(TextoQueTroca, { children: aberto ? s.codeBlockCollapse : s.codeBlockExpand }), _jsx(Icon, { name: "caret-down", size: "sm", className: "code-block-toggle-caret" })] }) : null;
     if (!copyable && filename == null)
         return dobra ? _jsxs("div", { className: cx("code-block-fold", className), children: [pre, botaoDobra] }) : pre;
     if (!copyable)

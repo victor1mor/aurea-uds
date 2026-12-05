@@ -45,15 +45,16 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 import * as React from "react";
 import { Animated, Easing, KeyboardAvoidingView as KeyboardAvoidingViewRN, Modal, Platform, Pressable, ScrollView, TextInput, View, } from "react-native";
 import Svg, { Path } from "react-native-svg";
-import { canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro } from "./estilos.js";
+import { canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom } from "./estilos.js";
 import { useNaSuperficie } from "./superficie.js";
 import { useMaisContraste } from "./contraste.js";
 import { marcaHC, useRegraDoAltoContraste } from "./altocontraste.js";
 import { FilaRolante } from "./rolagem.js";
 import { IconButton } from "./actions.js";
+import { Badge, LETRA_DO_SELO } from "./display.js";
 import { Icon } from "./icon.js";
 import { useReduceMotion, driverNativo } from "./movimento.js";
-import { useAlturaQueAbre, useMarcaQueEntra, NumeroQueRola, animarMola } from "./vida.js";
+import { useAlturaQueAbre, useMarcaQueEntra, useMarcaQueSai, useSobeQuandoEscolhido, NumeroQueRola, animarMola } from "./vida.js";
 import { IndicadorQueDesliza, useFilaQueDesliza } from "./deslize.js";
 import { RecuoDaFolha } from "./screen.js";
 import { Text } from "./text.js";
@@ -606,6 +607,8 @@ function ControleMarcado({ papel, label, description, checked, onChange, disable
     // sempre, pintada.
     const fundo = useFundoQueEntra(papel === "checkbox" && !!checked);
     const corDoFundo = erro && papel === "checkbox" ? t.color.destructive : feito ? verde : t.color.controlSelected;
+    // O lote 148: o rádio que DEIXA de ser o escolhido não apaga de uma vez — a marca cheia encolhe até sumir, no tempo curto.
+    const sai = useMarcaQueSai(papel === "radio" && !!checked);
     return (_jsxs(Pressable, { testID: testID, onPress: inativo ? undefined : () => onChange?.(!checked), disabled: inativo, accessibilityRole: papel, ...estadoAcessivel({ checked: !!checked, disabled: !!inativo }), 
         // ⚠ O `accessibilityLabel` de fora vence o `label` escrito, e existe para o caso em que o
         // nome JÁ está na tela ao lado — uma linha de `NavList`, por exemplo. Sem ele, ou o nome
@@ -635,7 +638,8 @@ function ControleMarcado({ papel, label, description, checked, onChange, disable
                 ], children: [fundo.entrando && checked && (_jsx(Animated.View, { pointerEvents: "none", style: { position: "absolute", top: -t.size.borderWidth, left: -t.size.borderWidth,
                             width: lado, height: lado, ...canto(t.size.radiusSm), backgroundColor: corDoFundo,
                             opacity: fundo.v.interpolate({ inputRange: [0, 0.4], outputRange: [0, 1], extrapolate: "clamp" }),
-                            transform: [{ scale: fundo.v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] } })), checked && (papel === "radio"
+                            transform: [{ scale: fundo.v.interpolate({ inputRange: [0, 1], outputRange: [0.6, 1] }) }] } })), !checked && sai.saindo && papel === "radio" && (_jsx(Animated.View, { pointerEvents: "none", style: { width: dentro, height: dentro, ...canto(t.size.radiusFull),
+                            backgroundColor: t.color.controlSelected, transform: [{ scale: sai.v }] } })), checked && (papel === "radio"
                         // O ponto do rádio é branco, sobre a marca já pintada (decisão do Victor, 17/10/2026).
                         // 0.32.0: 10, o ponto da referência e o do `RadioGroup` (`space2 + space05`); era 8.
                         ? _jsx(Animated.View, { ...marcaHC("miolo"), style: { width: t.size.space2 + t.size.space05, height: t.size.space2 + t.size.space05,
@@ -695,8 +699,23 @@ const juntarMarcas = (a, b) => {
 const GrupoDeRadio = React.createContext(null);
 function RaizDoGrupoDeRadio({ value, onValueChange, disabled, invalid, label, orientation = "vertical", indicatorPlacement, variant = "list", style, children, ...rest }) {
     const t = useAureaTokens();
-    const contexto = React.useMemo(() => ({ value, onValueChange, disabled, invalid, indicatorPlacement, variant }), [value, onValueChange, disabled, invalid, indicatorPlacement, variant]);
-    return (_jsx(GrupoDeRadio.Provider, { value: contexto, children: _jsx(View, { accessibilityRole: "radiogroup", accessibilityLabel: label, ...estadoAcessivel({ disabled: !!disabled }), style: [{ gap: t.size.space3, flexDirection: orientation === "horizontal" ? "row" : "column" }, style], ...rest, children: children }) }));
+    // O DESTAQUE QUE DESLIZA (o lote 148, como a web): na lista, a linha escolhida tem o fundo suave (o texto a 6%), que sai
+    // 12 dos lados, com o canto do cartão; na troca, ele anda até a nova com a mola firme (o `IndicadorQueDesliza`). Cada
+    // item diz onde está DENTRO do grupo (medido contra o grupo, valendo também com um `Separator` ou uma caixa no meio).
+    const lista = variant === "list";
+    const grupo = React.useRef(null);
+    const [caixas, setCaixas] = React.useState({});
+    const medir = React.useCallback((v, c) => {
+        setCaixas((cs) => {
+            const a = cs[v];
+            return a && a.x === c.x && a.y === c.y && a.width === c.width && a.height === c.height ? cs : { ...cs, [v]: c };
+        });
+    }, []);
+    const [, setPronto] = React.useState(false);
+    const caixa = lista && value != null ? caixas[value] : undefined;
+    const alvo = caixa ? { x: caixa.x - t.size.space3, y: caixa.y, width: caixa.width + 2 * t.size.space3, height: caixa.height } : null;
+    const contexto = React.useMemo(() => ({ value, onValueChange, disabled, invalid, indicatorPlacement, variant, medir: lista ? medir : undefined, grupo }), [value, onValueChange, disabled, invalid, indicatorPlacement, variant, lista, medir]);
+    return (_jsx(GrupoDeRadio.Provider, { value: contexto, children: _jsxs(View, { ref: grupo, accessibilityRole: "radiogroup", accessibilityLabel: label, ...estadoAcessivel({ disabled: !!disabled }), style: [{ gap: t.size.space3, flexDirection: orientation === "horizontal" ? "row" : "column" }, style], ...rest, children: [lista && _jsx(IndicadorQueDesliza, { alvo: alvo, aoFicarPronto: setPronto, style: { backgroundColor: preenchimento(t, 1), ...canto(t.size.radiusCard) } }), children] }) }));
 }
 function ItemDoGrupoDeRadio({ value, label, description, disabled, invalid, indicatorPlacement, icon, style, accessibilityLabel, children, ...rest }) {
     const t = useAureaTokens();
@@ -715,24 +734,35 @@ function ItemDoGrupoDeRadio({ value, label, description, disabled, invalid, indi
     const noInicio = lado === "start";
     const cartao = grupo?.variant === "card";
     const semMarca = cartao && lado === "none";
-    // O lote 139: o ponto entra com a mola firme, como o do `Radio` solto.
+    // O lote 139: o ponto entra com a mola firme, como o do `Radio` solto. O lote 148: o que sai encolhe (a marca cheia), e o
+    // cartão escolhido SOBE 4 com a mola firme, como o da web (deixou de ser: desce no tempo curto).
     const entra = useMarcaQueEntra(escolhido);
+    const sai = useMarcaQueSai(escolhido);
+    const sobe = useSobeQuandoEscolhido(cartao && escolhido);
+    const proprio = React.useRef(null);
+    const aoMedir = grupo?.medir ? () => {
+        const no = proprio.current, raiz = grupo.grupo?.current;
+        if (!no?.measureLayout || !raiz)
+            return;
+        no.measureLayout(raiz, (x, y, width, height) => grupo.medir?.(value, { x, y, width, height }), () => { });
+    } : undefined;
     const texto = (label != null || description != null || children != null) && (_jsxs(View, { style: { flex: 1, minWidth: 0 }, children: [typeof label === "string"
                 ? _jsx(Text, { size: "base", weight: 500, children: label }) : label, description != null && (typeof description === "string"
                 ? _jsx(Text, { size: "xs", tone: "muted", children: description }) : description), children != null && _jsx(View, { style: { marginTop: t.size.space3 }, children: children })] }, "texto"));
-    const marcaDesenhada = (_jsx(View, { ...marcaHC(escolhido ? "ligada" : "desligada"), style: [
+    const marcaDesenhada = (_jsxs(View, { ...marcaHC(escolhido ? "ligada" : "desligada"), style: [
             s.marcaBase,
             { width: marca, height: marca, ...canto(t.size.radiusFull) },
             escolhido && { backgroundColor: t.color.controlSelected, borderColor: "transparent" },
             erro && contornoDeErro(t),
-        ], children: escolhido && _jsx(Animated.View, { ...marcaHC("miolo"), style: { width: ponto, height: ponto, ...canto(t.size.radiusFull),
-                backgroundColor: marcaDoControle(t, t.color.controlSelectedDot, maisContraste),
-                transform: [{ scale: entra }] } }) }, "marca"));
+        ], children: [!escolhido && sai.saindo && _jsx(Animated.View, { pointerEvents: "none", style: { width: marca - 2 * t.size.borderWidth, height: marca - 2 * t.size.borderWidth,
+                    ...canto(t.size.radiusFull), backgroundColor: t.color.controlSelected, transform: [{ scale: sai.v }] } }), escolhido && _jsx(Animated.View, { ...marcaHC("miolo"), style: { width: ponto, height: ponto, ...canto(t.size.radiusFull),
+                    backgroundColor: marcaDoControle(t, t.color.controlSelectedDot, maisContraste),
+                    transform: [{ scale: entra }] } })] }, "marca"));
     // O ícone é decorativo: o rótulo já diz o que a opção é, e o `Icon` sem `label` sai da árvore
     // de acessibilidade. ADR-0094: no erro, o nome e o ícone da OPÇÃO ficam na cor do texto (como na web); quem fica
     // vermelho é o contorno da marca e o rótulo do campo.
     const glifo = icon != null && (_jsx(Icon, { name: icon, size: "lg", weight: escolhido ? "fill" : "regular", color: t.color.foreground }, "icone"));
-    return (_jsx(Pressable, { onPress: inativo || escolhido ? undefined : () => grupo?.onValueChange?.(value), disabled: inativo, accessibilityRole: "radio", ...estadoAcessivel({ checked: escolhido, disabled: !!inativo }), accessibilityLabel: accessibilityLabel ?? (typeof label === "string" ? label : undefined), accessibilityHint: typeof description === "string" ? description : undefined, style: [
+    return (_jsx(PressavelQueSobe, { ref: proprio, onLayout: aoMedir, onPress: inativo || escolhido ? undefined : () => grupo?.onValueChange?.(value), disabled: inativo, accessibilityRole: "radio", ...estadoAcessivel({ checked: escolhido, disabled: !!inativo }), accessibilityLabel: accessibilityLabel ?? (typeof label === "string" ? label : undefined), accessibilityHint: typeof description === "string" ? description : undefined, style: [
             { flexDirection: "row", alignItems: "center", justifyContent: "space-between",
                 gap: t.size.space3, minHeight: t.size.targetMin },
             // CHK-01: no cartão a marca sobe para a altura do título (o cartão pode ser alto — preço,
@@ -742,9 +772,12 @@ function ItemDoGrupoDeRadio({ value, label, description, disabled, invalid, indi
             cartao && s.itemCartao,
             cartao && escolhido && s.itemCartaoEscolhido,
             cartao && erro && contornoDeErro(t),
+            cartao && { transform: [{ translateY: sobe.interpolate({ inputRange: [0, 1], outputRange: [0, -t.size.space1] }) }] },
             inativo && s.desabilitado, style,
         ], ...juntarMarcas(marcaDoEstilo("aureaInvalid", erro ? "true" : undefined), semMarca && escolhido ? marcaHC("escolhida") : {}), ...rest, children: semMarca ? [glifo, texto] : noInicio ? [marcaDesenhada, glifo, texto] : [glifo, texto, marcaDesenhada] }));
 }
+// O item do grupo anda (o cartão que sobe, o lote 148): o `Pressable` de sempre, que aceita estilo animado.
+const PressavelQueSobe = Animated.createAnimatedComponent(Pressable);
 /**
  * Um conjunto de opções em que só uma fica escolhida — o `RadioGroup` da referência.
  *
@@ -895,7 +928,7 @@ export function SegmentedControl({ items, value, onChange, label, disabled, just
                         ? [{ paddingVertical: folga, justifyContent: "center" }, fullWidth && s.segmentoCheio,
                             it.disabled && !inativo && { opacity: t.size.opacityDisabled }]
                         : [s.segmento, fullWidth && s.segmentoCheio, ativo && !fila.pronto && pinturaDoAceso,
-                            (pele?.ponto || it.icon != null) && s.segmentoComPonto,
+                            (pele?.ponto || it.icon != null || it.badge != null) && s.segmentoComPonto,
                             quebra && { minHeight: altura - 2 * t.size.space1 },
                             emPe && { alignSelf: "stretch", paddingVertical: t.size.space2 },
                             it.disabled && !inativo && { opacity: t.size.opacityDisabled }], children: embrulhar(_jsxs(_Fragment, { children: [pele?.ponto && _jsx(View, { collapsable: false, style: [s.pontoDoSegmento, ativo && { backgroundColor: t.color.primary }] }), it.icon != null && _jsx(Icon, { name: it.icon, size: grande ? "md" : "sm", weight: ativo ? "fill" : "regular", color: ativo ? (pele?.letra ?? t.color.primaryForeground) : t.color.mutedForeground }), typeof it.label === "string"
@@ -919,7 +952,9 @@ export function SegmentedControl({ items, value, onChange, label, disabled, just
                                     // 24/10/2026 a cápsula escolhida é o amarelo do botão (ver `segmentoAtivo`), e
                                     // o nome vai na tinta do botão.
                                     style: { color: ativo ? (pele?.letra ?? t.color.primaryForeground) : t.color.mutedForeground }, children: it.label })
-                                : it.label] }), ativo, !!(pele?.ponto || it.icon != null)) }, it.value));
+                                : it.label, it.badge != null && _jsx(Badge, { size: "sm", tone: ativo ? "success" : "neutral", children: it.rollingBadge
+                                    ? _jsx(NumeroQueRola, { linha: LETRA_DO_SELO(t, "sm").lineHeight, render: (x) => _jsx(Text, { weight: 500, style: [LETRA_DO_SELO(t, "sm"), { color: ativo ? acentoDoTom(t, "success") : t.color.secondaryForeground }], children: x }), children: ativo ? it.selectedBadge ?? it.badge : it.badge })
+                                    : ativo ? it.selectedBadge ?? it.badge : it.badge })] }), ativo, !!(pele?.ponto || it.icon != null || it.badge != null)) }, it.value));
             })] }));
     // Em pé ou quebrando a linha, a chave não rola: ela cabe por desenho.
     return quebra || emPe ? trilho : _jsx(FilaRolante, { justify: justify, fill: fullWidth, children: trilho });

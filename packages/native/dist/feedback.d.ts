@@ -55,7 +55,13 @@ export interface SkeletonProps {
 export interface GrupoDeEsqueletoValor {
     isLoading: boolean;
     animation: AureaSkeletonAnimation;
-    pulso: Animated.Value;
+    /**
+     * O RELÓGIO da onda (o lote 150): um laço só, de 0 a 1 em 2 s, linear. Cada caixa lê a SUA fase (`ondaDoEsqueleto`):
+     * a de baixo pulsa um pouco depois da de cima, como a web.
+     */
+    fase: Animated.Value;
+    /** A vez de cada caixa na onda, na ordem em que aparecem (zerada a cada desenho do grupo). */
+    vez: () => number;
 }
 export declare const GrupoDeEsqueleto: React.Context<GrupoDeEsqueletoValor | null>;
 /**
@@ -64,6 +70,17 @@ export declare const GrupoDeEsqueleto: React.Context<GrupoDeEsqueletoValor | nul
  * O `SkeletonGroup` usa o mesmo, uma vez para o grupo inteiro.
  */
 export declare function usePulsoDoEsqueleto(ativo: boolean): Animated.Value;
+/**
+ * O relógio da onda do grupo (o lote 150): de 0 a 1 em 2 s (o laço do pulso, com o tempo próprio), linear — a curva fica em
+ * cada caixa. Ligado só quando `ativo` e depois de o sistema dizer que pode mexer; parado, volta a 0 (a caixa inteira).
+ */
+export declare function useFaseDoEsqueleto(ativo: boolean): Animated.Value;
+/**
+ * A ONDA (o lote 150, o par do `.skeleton:nth-child(n)` da web): a caixa `vez` lê o relógio do grupo `passo` atrasada por
+ * vez (até a sexta), e desenha o pulso — de 1 a .55 na metade e de volta, na curva de entrar e sair. Um relógio só para o
+ * grupo inteiro, no motor do aparelho.
+ */
+export declare function ondaDoEsqueleto(fase: Animated.Value, vez: number, passo: number): Animated.Interpolation<0.55 | 1>;
 /**
  * A caixa cinza que pulsa enquanto o dado não chega.
  *

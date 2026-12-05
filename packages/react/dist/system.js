@@ -256,7 +256,7 @@ function AvisosAncorados() {
             }) }) });
 }
 import { NOMES_PHOSPHOR, NOMES_BOLD } from "./icon-names.js";
-import { useTrocaDoIcone } from "./vida-client.js";
+import { useMomentoDoIcone, useTrocaDoIcone } from "./vida-client.js";
 // spriteUrl aqui é OVERRIDE local (dois sprites na mesma página, por exemplo). O normal é
 // não passar nada e deixar o AureaProvider dizer de onde vêm os glifos.
 // A forma cheia é o símbolo `i-<nome>-fill` do sprite. Só os nomes do Phosphor a têm: um nome
@@ -274,6 +274,8 @@ export function Icon({ name, spriteUrl, size, weight, color, label, className, s
     const sprite = spriteUrl ?? base;
     const id = typeof name === "function" ? null : idDoIcone(name, weight);
     const { ref, troca, fim } = useTrocaDoIcone(id, typeof name === "string" ? name : null);
+    // o sino toca e o coração estoura quando passam à forma cheia (o lote 149)
+    useMomentoDoIcone(ref, typeof name === "string" ? name : null, weight);
     const nome = label ? { role: "img", ["aria-label"]: label } : { ["aria-hidden"]: true };
     const pele = { className: cx("icon", peleDoEixo("icon", size), className), style: color ? { color, ...style } : style };
     if (typeof name === "function") {

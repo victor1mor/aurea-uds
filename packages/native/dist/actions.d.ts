@@ -45,6 +45,13 @@ export interface ButtonProps extends Omit<PressableProps, "children" | "style"> 
      * ícone, o texto fica), e trava o toque como a web.
      */
     loading?: boolean;
+    /**
+     * O TEXTO DO OCUPADO (o lote 149), o mesmo da web. Sem ele, o texto fica, como sempre. Com um texto, ele toma o lugar do
+     * `children` enquanto o botão está ocupado ("Salvando…"): só as letras que mudam sobem, e a largura acompanha com a mola.
+     * `false`: o texto sai e o botão VIRA UM CÍRCULO, só com a rodinha (a largura vai à altura, com a mola); o leitor de tela
+     * continua ouvindo o nome do botão.
+     */
+    loadingText?: string | false;
     /** Estado de alternância, anunciado ao leitor de tela como `checked`. */
     pressed?: boolean;
     /** SEGURAR PARA CONFIRMAR (o lote 124), o mesmo da web: o botão só age depois de segurado. Ele enche enquanto o dedo
@@ -88,11 +95,11 @@ export interface AureaShareData {
  * lida por ninguém. Aqui não há o dilema, então não há o par `aria-disabled` — um só basta.
  */
 export declare function Button(props: ButtonProps): React.JSX.Element;
-export interface LinkButtonProps extends Omit<ButtonProps, "appearance" | "fullWidth" | "glow" | "ring" | "loading"> {
+export interface LinkButtonProps extends Omit<ButtonProps, "appearance" | "fullWidth" | "glow" | "ring" | "loading" | "loadingText"> {
 }
 /** Botão-texto sem recuo nem caixa, alinhado com o texto em volta. O `LinkButton` da referência. */
 export declare function LinkButton(props: LinkButtonProps): React.JSX.Element;
-export interface IconButtonBase extends Omit<ButtonProps, "children" | "leadingIcon" | "trailingIcon" | "leading" | "trailing" | "fullWidth" | "loading"> {
+export interface IconButtonBase extends Omit<ButtonProps, "children" | "leadingIcon" | "trailingIcon" | "leading" | "trailing" | "fullWidth" | "loading" | "loadingText"> {
     /** **Obrigatório**: um botão que só tem glifo não tem texto para o leitor de tela anunciar. */
     label: string;
 }

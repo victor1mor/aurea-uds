@@ -2,23 +2,24 @@
 import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-runtime";
 // Fase 9 (achado A5): este arquivo saiu do index.tsx de 970 linhas. Um módulo por categoria
 // do registry — a taxonomia já existia e é gateada. A ordem de import entre eles é um DAG:
-import { peleDoEixo, proprio } from "./pure.js";
+import { peleDoEixo, proprio, reduzMovimento } from "./pure.js";
 // internal → system → actions → feedback → inputs → navigation → layout → data-display → resto.
 import React from "react";
 import { Popover as BasePopover } from "@base-ui/react/popover";
+import { useDirection } from "@base-ui/react/direction-provider";
 import { cx, useAureaStrings, usePortalContainer, stateSeverity } from "./internal.js";
 import { Icon } from "./system.js";
 import { Button, IconButton, CloseButton } from "./actions.js";
 // NotificationCenter aceita `side`: o tipo é do módulo que define overlay, não uma cópia.
 import { Dialog } from "./overlays.js";
-import { abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha, useAlturaComMola, useSobeQuandoMuda, balancarSino, NumeroQueRola } from "./vida-client.js";
+import { abrirAltura, fecharAltura, jaMexeu, podeAnimar, tempoDaFolha, useAlturaComMola, useSobeQuandoMuda, balancarSino, NumeroQueRola, useListaComSaida, passoDaCascata, useRegiaoQueRevela, chegarNaVertical, useRelogioDoAnel, subirDoBorrao } from "./vida-client.js";
 // `oracle` saiu daqui (achado M9, 26/07/2026): estava no tipo e no CSS, e NÃO estava na
 // ficha — ou seja, era superfície pública que o contrato não declarava. E é vocabulário do
 // app de origem (papel de agente), não do sistema, como as classes de domínio que o achado
 // A6 mapeou. As classes `.badge-oracle`/`.btn-oracle` seguem no core porque o
 // `apps/docs/index.html` escrito à mão as usa; saem junto com ele, na Fase 4 do plano.
 // `.btn-oracle` nunca foi alcançável pelo React — `ButtonVariant` não tem `oracle`.
-import { Skeleton, Badge, Switch } from "./markup.js";
+import { Skeleton, Badge, Switch, ProgressCircle } from "./markup.js";
 // Status (DIRECTION §3.6): condição OPERACIONAL — ponto + rótulo. Não é Badge: Badge é
 // metadado curto num pill; Status diz em que estado a coisa está. Reusa o .status-dot que
 // já existia solto. A variante colore só o PONTO (currentColor); o rótulo fica legível em
@@ -103,17 +104,84 @@ export function Banner(props) {
     const s = useAureaStrings();
     if (props.variant === "consent")
         return _jsx(BannerConsent, { ...props });
-    const { variant, state, title, icon, onDismiss, children, className, categories: _c, value: _v, onConsent: _o, ...rest } = props;
+    const { variant, state, title, icon, onDismiss, children, className, categories: _c, value: _v, onConsent: _o, preferences: _p, progress, messages, interval, controls, countdown, onCountdownEnd, ...rest } = props;
     const v = variant ?? (state ? stateSeverity(state) : "info");
-    return _jsx(BannerSimples, { v: v, state: state, title: title, icon: icon, onDismiss: onDismiss, className: className, closeLabel: s.close, rest: rest, children: children ?? (state ? proprio(s.universalState, state) : null) });
+    return _jsx(BannerSimples, { v: v, state: state, title: title, icon: icon, onDismiss: onDismiss, className: className, closeLabel: s.close, rest: rest, extra: { progress, messages, interval, controls, countdown, onCountdownEnd }, children: children ?? (state ? proprio(s.universalState, state) : null) });
 }
-// O hook do movimento mora aqui, e não no `Banner`: o `consent` sai antes, e a ordem dos hooks não pode mudar com a variante.
-// O X é o `CloseButton` (o lote 132, pedido do Victor na bancada de 01/12/2026: "quero que o x do fechar desse componente
-// tenha borda como de cima"): o mesmo círculo do `Alert`. Era o `IconButton` fantasma pequeno, sem o círculo.
-function BannerSimples({ v, state, title, icon, onDismiss, className, closeLabel, rest, children }) {
+const TOM_DO_ANEL = { info: "info", success: "success", warning: "warning", danger: "danger" };
+function BannerSimples({ v, state, title, icon, onDismiss, className, closeLabel, rest, extra, children }) {
     const { ref: deFora, ...outros } = rest;
     const mov = useAvisoQueSeMove(deFora, v);
-    return _jsxs("div", { ref: mov.ref, className: cx("banner", `banner-${v}`, className), role: v === "danger" ? "alert" : "status", "data-state": state, ...outros, children: [icon ? _jsx(Icon, { name: icon }) : _jsx("span", {}), _jsxs("div", { children: [title && _jsx("strong", { children: title }), children] }), onDismiss ? _jsx(CloseButton, { label: closeLabel, onClick: mov.dispensar(onDismiss) }) : _jsx("span", {})] });
+    const { progress, messages, interval = 6000, controls, countdown, onCountdownEnd } = extra;
+    const rev = useRevezamento(messages, interval, controls);
+    // O lote 150 (o 1.0-G): o anel que conta (a faixa de teste grátis) fica no lugar do ícone e vai com a mola ao valor novo; a
+    // barra de anúncios reveza as mensagens (`messages`), com o anel de pausa; e a contagem regressiva (`countdown`) desce os
+    // algarismos que mudam. Sem as opções novas, a marcação é a de antes, letra por letra.
+    const inicio = progress ? _jsx(ProgressCircle, { size: "sm", value: progress.value, min: 0, max: progress.max, label: progress.label, tone: TOM_DO_ANEL[v] ?? "brand" }) : icon ? _jsx(Icon, { name: icon }) : _jsx("span", {});
+    const fechar = onDismiss ? _jsx(CloseButton, { label: closeLabel, onClick: mov.dispensar(onDismiss) }) : null;
+    const fim = rev?.controles ? _jsxs("div", { className: "banner-end", children: [rev.controles, fechar] }) : fechar ?? _jsx("span", {});
+    return _jsxs("div", { ref: mov.ref, className: cx("banner", `banner-${v}`, className), role: v === "danger" ? "alert" : "status", "data-state": state, ...(rev ? rev.raiz : null), ...outros, children: [inicio, _jsxs("div", { children: [title && _jsx("strong", { children: title }), rev ? rev.mensagem : children, countdown != null && _jsx(ContagemRegressiva, { ate: countdown, aoFim: onCountdownEnd })] }), fim] });
+}
+// A BARRA DE ANÚNCIOS (o lote 150): uma mensagem de cada vez. A próxima sobe de baixo (a anterior, de cima), saindo do
+// borrão, e a altura da faixa acompanha com a mola suave. Cada mensagem fica `interval` ms, e o anel em volta da pausa conta
+// esse tempo (é o relógio: anda em linha reta); o mouse em cima, o foco dentro ou a pausa param o relógio onde ele está.
+// Com menos movimento, nada reveza sozinho (o anel fica parado) — a pessoa troca pelos botões. A faixa deixa de anunciar
+// cada troca ao leitor de tela (`aria-live="off"`): só a mensagem que a pessoa pede.
+function useRevezamento(messages, interval, controls) {
+    const s = useAureaStrings();
+    const rtl = useDirection() === "rtl";
+    const n = messages?.length ?? 0;
+    const [i, setI] = React.useState(0);
+    const [pausado, setPausado] = React.useState(false);
+    const [dentro, setDentro] = React.useState({ mouse: false, foco: false });
+    const [quieto, setQuieto] = React.useState(true);
+    React.useEffect(() => { setQuieto(reduzMovimento()); }, []);
+    const dir = React.useRef(1);
+    const caixa = React.useRef(null), msg = React.useRef(null), anel = React.useRef(null);
+    const atual = n ? i % n : 0;
+    useAlturaComMola(caixa, atual, n > 1);
+    const primeira = React.useRef(true);
+    React.useLayoutEffect(() => { if (primeira.current) {
+        primeira.current = false;
+        return;
+    } chegarNaVertical(msg.current, dir.current); }, [atual]);
+    const ir = (d) => { if (n < 2)
+        return; dir.current = d; setI(x => ((x + d) % n + n) % n); };
+    const parado = n < 2 || pausado || quieto || dentro.mouse || dentro.foco;
+    useRelogioDoAnel(anel, { chave: atual, duracao: interval, parado, aoFim: () => ir(1) });
+    if (!messages)
+        return null;
+    const comControles = (controls ?? n > 1) && n > 1;
+    return {
+        raiz: { "aria-live": "off", onPointerEnter: () => setDentro(d => ({ ...d, mouse: true })), onPointerLeave: () => setDentro(d => ({ ...d, mouse: false })),
+            onFocus: () => setDentro(d => ({ ...d, foco: true })), onBlur: (e) => { if (!e.currentTarget.contains(e.relatedTarget))
+                setDentro(d => ({ ...d, foco: false })); } },
+        mensagem: _jsx("div", { ref: caixa, className: "banner-messages", children: _jsx("div", { ref: msg, className: "banner-message", children: messages[atual] }, atual) }),
+        controles: comControles ? _jsxs("div", { className: "banner-controls", children: [_jsx(IconButton, { variant: "ghost", size: "sm", icon: rtl ? "caret-right" : "caret-left", label: s.previous, onClick: () => ir(-1) }), _jsxs("span", { className: "banner-pause", "data-paused": parado || undefined, children: [_jsxs("svg", { className: "banner-pause-ring", viewBox: "0 0 36 36", "aria-hidden": "true", children: [_jsx("circle", { className: "banner-pause-track", cx: "18", cy: "18", r: "17" }), _jsx("circle", { ref: anel, className: "banner-pause-fill", cx: "18", cy: "18", r: "17", pathLength: 100, strokeDasharray: "100", strokeDashoffset: "100" })] }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: pausado ? "play" : "pause", label: pausado ? s.mediaPlay : s.mediaPause, onClick: () => setPausado(p => !p) })] }), _jsx(IconButton, { variant: "ghost", size: "sm", icon: rtl ? "caret-left" : "caret-right", label: s.next, onClick: () => ir(1) })] }) : null,
+    };
+}
+// A CONTAGEM REGRESSIVA (o lote 150): dias, horas, minutos e segundos até `ate`; os algarismos que mudam descem rolando. No
+// servidor, e antes de montar, ela não escreve nada (a hora do servidor não é a da pessoa). É um relógio (`role="timer"`),
+// e o leitor de tela não ouve cada segundo.
+const doisDigitos = (n) => String(n).padStart(2, "0");
+function ContagemRegressiva({ ate, aoFim }) {
+    const alvo = typeof ate === "number" ? ate : ate.getTime();
+    const [agora, setAgora] = React.useState(null);
+    React.useEffect(() => { const tique = () => setAgora(Date.now()); tique(); const id = setInterval(tique, 1000); return () => clearInterval(id); }, [alvo]);
+    const resto = agora == null ? null : Math.max(0, alvo - agora);
+    const avisou = React.useRef(false);
+    const fim = React.useRef(aoFim);
+    fim.current = aoFim;
+    React.useEffect(() => { if (resto === 0 && !avisou.current) {
+        avisou.current = true;
+        fim.current?.();
+    } if (resto)
+        avisou.current = false; }, [resto]);
+    if (resto == null)
+        return _jsx("span", { className: "banner-countdown", role: "timer" });
+    const seg = Math.floor(resto / 1000), d = Math.floor(seg / 86400), h = Math.floor(seg % 86400 / 3600), m = Math.floor(seg % 3600 / 60), ss = seg % 60;
+    const texto = `${d ? `${d}d ` : ""}${doisDigitos(h)}:${doisDigitos(m)}:${doisDigitos(ss)}`;
+    return _jsx("span", { className: "banner-countdown", role: "timer", children: _jsx(NumeroQueRola, { children: texto }) });
 }
 // GAR-19 (lote U, 19/10/2026): o aviso de cookies é uma VARIAÇÃO do Banner (decisão do Victor). Nenhuma referência da fila
 // tem a peça aberta; as regras vêm de duas fontes primárias, lidas em 19/10/2026:
@@ -123,7 +191,10 @@ function BannerSimples({ v, state, title, icon, onDismiss, className, closeLabel
 // - o aviso de cookies do governo britânico: no alto da página, sem `position:fixed` (que cobriria o foco — WCAG 2.4.11),
 //   uma região com nome e título h2, e a confirmação depois da escolha com `role="alert"`, que recebe o foco.
 // O app guarda a escolha (`onConsent`) e deixa de desenhar o aviso; para mudar depois, desenha de novo, com `value`.
-function BannerConsent({ title, icon: _icon, state: _state, variant: _variant, onDismiss, categories = [], value, onConsent, children, className, ...props }) {
+// O lote 150 (o 1.0-G): com `preferences="inline"`, a faixa VIRA o painel de preferências no lugar, em vez de abrir a
+// janela — a altura acompanha com a mola suave e a face nova sobe do borrão; o foco vai ao título do painel. Esc volta à
+// faixa. Sem a opção, a janela de sempre.
+function BannerConsent({ title, icon: _icon, state: _state, variant: _variant, onDismiss, categories = [], value, onConsent, preferences = "dialog", progress: _pr, messages: _m, interval: _i, controls: _ct, countdown: _cd, onCountdownEnd: _ce, children, className, ...props }) {
     const s = useAureaStrings();
     const tituloId = React.useId();
     const inicial = React.useCallback(() => Object.fromEntries(categories.map(c => [c.id, c.required ? true : value?.[c.id] === true])), [categories, value]);
@@ -135,6 +206,23 @@ function BannerConsent({ title, icon: _icon, state: _state, variant: _variant, o
     // A confirmação recebe o foco quando aparece: o botão que a pessoa apertou some com a pergunta.
     React.useEffect(() => { if (feito)
         aviso.current?.focus(); }, [feito]);
+    const noLugar = preferences === "inline";
+    const { ref: deFora, ...resto } = props;
+    const raiz = React.useRef(null), face = React.useRef(null), tituloDoPainel = React.useRef(null);
+    const ligar = React.useCallback((n) => {
+        raiz.current = n;
+        if (typeof deFora === "function")
+            deFora(n);
+        else if (deFora)
+            deFora.current = n;
+    }, [deFora]);
+    const forma = noLugar && aberta ? "painel" : feito ? "feito" : "faixa";
+    useAlturaComMola(raiz, forma, noLugar);
+    const formaAntes = React.useRef(forma);
+    React.useLayoutEffect(() => { if (formaAntes.current === forma)
+        return; formaAntes.current = forma; if (!noLugar)
+        return; subirDoBorrao(face.current); if (forma === "painel")
+        tituloDoPainel.current?.focus(); }, [forma]);
     const escolher = (acao, custom) => {
         const final = Object.fromEntries(categories.map(c => [c.id, c.required ? true : acao === "accept-all" ? true : acao === "reject" ? false : custom?.[c.id] === true]));
         setEscolha(final);
@@ -145,11 +233,22 @@ function BannerConsent({ title, icon: _icon, state: _state, variant: _variant, o
     if (oculto)
         return null;
     const confirmacao = feito === "accept-all" ? s.consentAccepted : feito === "reject" ? s.consentRejected : s.consentSaved;
-    return _jsxs("div", { role: "region", "aria-labelledby": tituloId, className: cx("banner", "banner-consent", className), ...props, children: [_jsx("h2", { id: tituloId, className: "banner-consent-title", children: title ?? s.consentTitle }), feito
+    const categorias = _jsx("div", { className: "banner-consent-categories", children: categories.map(c => c.required
+            ? _jsxs("div", { className: "banner-consent-required", children: [_jsxs("div", { className: "banner-consent-required-head", children: [_jsx("strong", { children: c.label }), _jsx(Badge, { children: s.consentRequired })] }), c.description != null && _jsx("p", { children: c.description })] }, c.id)
+            : _jsx(Switch, { label: c.label, description: c.description, checked: escolha[c.id] === true, onChange: (e) => { const ligado = e.currentTarget.checked; setEscolha(atual => ({ ...atual, [c.id]: ligado })); } }, c.id)) });
+    const botoesDoPainel = _jsxs(_Fragment, { children: [_jsx(Button, { variant: "secondary", onClick: () => escolher("reject"), children: s.consentReject }), _jsx(Button, { variant: "secondary", onClick: () => escolher("accept-all"), children: s.consentAccept }), _jsx(Button, { variant: "primary", onClick: () => escolher("custom", escolha), children: s.consentSave })] });
+    if (noLugar)
+        return _jsxs("div", { ref: ligar, role: "region", "aria-labelledby": tituloId, className: cx("banner", "banner-consent", className), "data-shape": forma, ...resto, children: [_jsx("h2", { id: tituloId, className: "banner-consent-title", children: title ?? s.consentTitle }), _jsx("div", { ref: face, className: "banner-consent-face", children: forma === "painel"
+                        ? _jsxs("div", { className: "banner-consent-panel", onKeyDown: (e) => { if (e.key === "Escape") {
+                                e.stopPropagation();
+                                setAberta(false);
+                            } }, children: [_jsx("h3", { ref: tituloDoPainel, tabIndex: -1, className: "banner-consent-panel-title", children: s.consentPreferences }), categorias, _jsx("div", { className: "banner-consent-actions", children: botoesDoPainel })] })
+                        : feito
+                            ? _jsxs(_Fragment, { children: [_jsx("div", { ref: aviso, role: "alert", tabIndex: -1, className: "banner-consent-message", children: confirmacao }), _jsx("div", { className: "banner-consent-actions", children: _jsx(Button, { variant: "secondary", onClick: () => { onDismiss ? onDismiss() : setOculto(true); }, children: s.consentHide }) })] })
+                            : _jsxs(_Fragment, { children: [_jsx("div", { className: "banner-consent-text", children: children }), _jsxs("div", { className: "banner-consent-actions", children: [_jsx(Button, { variant: "secondary", onClick: () => escolher("reject"), children: s.consentReject }), _jsx(Button, { variant: "secondary", onClick: () => escolher("accept-all"), children: s.consentAccept }), _jsx(Button, { variant: "tertiary", onClick: () => { setEscolha(inicial()); setAberta(true); }, children: s.consentChoose })] })] }) }, forma)] });
+    return _jsxs("div", { ref: ligar, role: "region", "aria-labelledby": tituloId, className: cx("banner", "banner-consent", className), ...resto, children: [_jsx("h2", { id: tituloId, className: "banner-consent-title", children: title ?? s.consentTitle }), feito
                 ? _jsxs(_Fragment, { children: [_jsx("div", { ref: aviso, role: "alert", tabIndex: -1, className: "banner-consent-message", children: confirmacao }), _jsx("div", { className: "banner-consent-actions", children: _jsx(Button, { variant: "secondary", onClick: () => { onDismiss ? onDismiss() : setOculto(true); }, children: s.consentHide }) })] })
-                : _jsxs(_Fragment, { children: [_jsx("div", { className: "banner-consent-text", children: children }), _jsxs("div", { className: "banner-consent-actions", children: [_jsx(Button, { variant: "secondary", onClick: () => escolher("reject"), children: s.consentReject }), _jsx(Button, { variant: "secondary", onClick: () => escolher("accept-all"), children: s.consentAccept }), _jsx(Button, { variant: "tertiary", onClick: () => { setEscolha(inicial()); setAberta(true); }, children: s.consentChoose })] })] }), _jsx(Dialog, { open: aberta, title: s.consentPreferences, onClose: () => setAberta(false), footer: _jsxs(_Fragment, { children: [_jsx(Button, { variant: "secondary", onClick: () => escolher("reject"), children: s.consentReject }), _jsx(Button, { variant: "secondary", onClick: () => escolher("accept-all"), children: s.consentAccept }), _jsx(Button, { variant: "primary", onClick: () => escolher("custom", escolha), children: s.consentSave })] }), children: _jsx("div", { className: "banner-consent-categories", children: categories.map(c => c.required
-                        ? _jsxs("div", { className: "banner-consent-required", children: [_jsxs("div", { className: "banner-consent-required-head", children: [_jsx("strong", { children: c.label }), _jsx(Badge, { children: s.consentRequired })] }), c.description != null && _jsx("p", { children: c.description })] }, c.id)
-                        : _jsx(Switch, { label: c.label, description: c.description, checked: escolha[c.id] === true, onChange: (e) => { const ligado = e.currentTarget.checked; setEscolha(atual => ({ ...atual, [c.id]: ligado })); } }, c.id)) }) })] });
+                : _jsxs(_Fragment, { children: [_jsx("div", { className: "banner-consent-text", children: children }), _jsxs("div", { className: "banner-consent-actions", children: [_jsx(Button, { variant: "secondary", onClick: () => escolher("reject"), children: s.consentReject }), _jsx(Button, { variant: "secondary", onClick: () => escolher("accept-all"), children: s.consentAccept }), _jsx(Button, { variant: "tertiary", onClick: () => { setEscolha(inicial()); setAberta(true); }, children: s.consentChoose })] })] }), _jsx(Dialog, { open: aberta, title: s.consentPreferences, onClose: () => setAberta(false), footer: botoesDoPainel, children: categorias })] });
 }
 export function Spinner({ size = "md", label, decorative, className, ...props }) { const s = useAureaStrings(); return _jsx("span", { className: cx("spinner", peleDoEixo("spinner", size, "sm", "spinner"), className), ...(decorative ? { "aria-hidden": true } : { role: "status", "aria-label": label ?? s.loading }), ...props }); }
 // `children` como FUNÇÃO é de propósito para o caso `loading`: assim o consumidor não paga o
@@ -179,7 +278,19 @@ export function DataState({ catchErrors, onCatch, ...props }) {
 function CorpoDoDataState({ state, message, skeleton, emptyTitle, emptyIcon, action, children, className, ...props }) {
     const s = useAureaStrings();
     const conteudo = () => typeof children === "function" ? children() : children;
-    const caixa = (inner, ocupado) => _jsx("div", { className: cx("data-state", className), "aria-busy": ocupado || undefined, "data-state": state, ...props, children: inner });
+    // O lote 150 (o 1.0-G): quando sai de "carregando", a altura vai da reserva ao conteúdo com a mola suave e o que chegou
+    // sobe 4 e aparece. O `ref` de quem usa continua chegando à caixa.
+    const { ref: deFora, ...resto } = props;
+    const regiao = React.useRef(null);
+    useRegiaoQueRevela(regiao, state === "loading");
+    const ligar = React.useCallback((n) => {
+        regiao.current = n;
+        if (typeof deFora === "function")
+            deFora(n);
+        else if (deFora)
+            deFora.current = n;
+    }, [deFora]);
+    const caixa = (inner, ocupado) => _jsx("div", { ref: ligar, className: cx("data-state", className), "aria-busy": ocupado || undefined, "data-state": state, ...resto, children: inner });
     if (state === "loading")
         return caixa(skeleton ?? _jsx(Skeleton, { style: { height: "var(--space-8)" } }), true);
     if (state === "error")
@@ -222,23 +333,60 @@ function groupNotifications(items) {
     return out;
 }
 // A linha que chega com o painel aberto abre a altura com a mola suave (o lote 137); as que já estavam, não.
-function LinhaDoAviso({ nova, children }) {
+// O lote 150 (o 1.0-G): a linha que o app TIRA fecha a altura com a mola firme antes de sair (`saindo`); e quando várias
+// mudam juntas (o "marcar todas como lidas", a lista limpa), elas descem em CASCATA — cada uma um quarto do tempo rápido
+// depois da de cima, até a oitava (menos de um quarto de segundo no total). Com menos movimento, nada se move.
+function LinhaDoAviso({ nova, saindo, ordem, lida, aoSair, children }) {
     const ref = React.useRef(null);
     React.useLayoutEffect(() => { if (nova)
         return abrirAltura(ref.current); }, []);
-    return _jsx("li", { ref: ref, children: children });
+    const sair = React.useRef(aoSair);
+    sair.current = aoSair;
+    React.useLayoutEffect(() => {
+        if (!saindo)
+            return;
+        const el = ref.current;
+        if (!el)
+            return;
+        const espera = podeAnimar(el) ? ordem * passoDaCascata(el) : 0;
+        const t = setTimeout(() => fecharAltura(el, () => sair.current()), espera);
+        return () => clearTimeout(t);
+    }, [saindo]);
+    // A CASCATA DO "LIDA": o ponto de não lida some encolhendo, e o título vai à cor de lida, uma linha depois da outra.
+    React.useLayoutEffect(() => {
+        const el = ref.current;
+        if (lida == null || !podeAnimar(el))
+            return;
+        const tempo = tempoDaFolha(el, "base", "standard");
+        if (!tempo)
+            return;
+        const atraso = lida * passoDaCascata(el);
+        el.querySelector(".notification-dot")?.animate([{ visibility: "visible", opacity: 1, scale: 1 }, { visibility: "visible", opacity: 0, scale: .3 }], { ...tempo, delay: atraso, fill: "backwards" });
+        const titulo = el.querySelector(".notification-item-title");
+        if (titulo)
+            titulo.animate([{ color: getComputedStyle(el).color }, { color: getComputedStyle(titulo).color }], { ...tempo, delay: atraso, fill: "backwards" });
+    }, [lida]);
+    return _jsx("li", { ref: ref, "data-leaving": saindo || undefined, "aria-hidden": saindo || undefined, children: children });
 }
 export function NotificationCenter({ items, onItemClick, onMarkAllRead, label, icon = "bell", side = "bottom" }) {
     const s = useAureaStrings();
     const portal = usePortalContainer();
     const title = label ?? s.notificationsLabel;
     const unread = items.filter(i => !i.read).length;
-    const groups = groupNotifications(items);
     const baseId = React.useId();
     const seen = React.useRef(undefined);
     const [announce, setAnnounce] = React.useState("");
     // O lote 137 (o 1.0-G): ao abrir, o sino balança, pendurado no alto; a contagem rola quando muda.
     const gatilho = React.useRef(null);
+    // O lote 150: as linhas que saem ficam até fechar (só com o painel aberto), e as que viram "lidas" juntas descem em cascata.
+    const [aberto, setAberto] = React.useState(false);
+    const comSaida = useListaComSaida(items, aberto);
+    const lidasAntes = React.useRef(new Map(items.map(i => [i.id, !!i.read])));
+    const cascataDoLido = React.useMemo(() => {
+        const viraram = items.filter(i => i.read && lidasAntes.current.get(i.id) === false).map(i => i.id);
+        return viraram.length > 1 ? new Map(viraram.map((id, n) => [id, Math.min(n, 8)])) : new Map();
+    }, [items]);
+    React.useEffect(() => { lidasAntes.current = new Map(items.map(i => [i.id, !!i.read])); }, [items]);
     React.useEffect(() => {
         const ids = new Set(items.map(i => i.id));
         if (seen.current === undefined) {
@@ -259,11 +407,13 @@ export function NotificationCenter({ items, onItemClick, onMarkAllRead, label, i
             ? _jsx("button", { type: "button", className: "notification-item", "data-read": it.read || undefined, onClick: () => { it.onPress?.(); it.onClick?.(); onItemClick?.(it); }, children: body })
             : _jsx("div", { className: "notification-item", "data-read": it.read || undefined, children: body });
     };
-    return _jsxs(BasePopover.Root, { onOpenChange: (o) => { if (o)
-            balancarSino(gatilho.current?.querySelector(".icon")); }, children: [_jsxs("span", { ref: gatilho, className: "notification-trigger", children: [_jsx(BasePopover.Trigger, { render: _jsx(IconButton, { variant: "ghost", icon: icon, label: unread ? `${title} (${unread})` : title }) }), unread > 0 && _jsx("span", { className: "notification-count", "aria-hidden": "true", children: _jsx(NumeroQueRola, { children: unread > 99 ? "99+" : String(unread) }) })] }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: side, sideOffset: 8, children: _jsxs(BasePopover.Popup, { className: "popover notification-panel", "aria-label": title, children: [_jsxs("div", { className: "notification-head", children: [_jsx(BasePopover.Title, { render: _jsx("strong", {}), children: title }), unread > 0 && onMarkAllRead && _jsx(Button, { variant: "ghost", size: "sm", onClick: onMarkAllRead, children: s.notificationMarkAll })] }), items.length
-                                ? _jsx("div", { className: "notification-list", children: groups.map((g, gi) => {
+    const saindoPorId = new Map(comSaida.lista.filter(l => l.saindo).map(l => [l.item.id, l.ordem]));
+    const gruposNaTela = groupNotifications(comSaida.lista.map(l => l.item));
+    return _jsxs(BasePopover.Root, { onOpenChange: (o) => { setAberto(o); if (o)
+            balancarSino(gatilho.current?.querySelector(".icon")); }, children: [_jsxs("span", { ref: gatilho, className: "notification-trigger", children: [_jsx(BasePopover.Trigger, { render: _jsx(IconButton, { variant: "ghost", icon: icon, label: unread ? `${title} (${unread})` : title }) }), unread > 0 && _jsx("span", { className: "notification-count", "aria-hidden": "true", children: _jsx(NumeroQueRola, { children: unread > 99 ? "99+" : String(unread) }) })] }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: side, sideOffset: 8, children: _jsxs(BasePopover.Popup, { className: "popover notification-panel", "aria-label": title, children: [_jsxs("div", { className: "notification-head", children: [_jsx(BasePopover.Title, { render: _jsx("strong", {}), children: title }), unread > 0 && onMarkAllRead && _jsx(Button, { variant: "ghost", size: "sm", onClick: onMarkAllRead, children: s.notificationMarkAll })] }), comSaida.lista.length
+                                ? _jsx("div", { className: "notification-list", children: gruposNaTela.map((g, gi) => {
                                         const gid = baseId + gi;
-                                        return _jsxs(React.Fragment, { children: [g.label && _jsx("p", { className: "notification-group-label", id: gid, children: g.label }), _jsx("ul", { className: "notification-sublist", "aria-labelledby": g.label ? gid : undefined, children: g.items.map(it => _jsx(LinhaDoAviso, { nova: !!seen.current && !seen.current.has(it.id), children: renderRow(it) }, it.id)) })] }, gi);
+                                        return _jsxs(React.Fragment, { children: [g.label && _jsx("p", { className: "notification-group-label", id: gid, children: g.label }), _jsx("ul", { className: "notification-sublist", "aria-labelledby": g.label ? gid : undefined, children: g.items.map(it => _jsx(LinhaDoAviso, { nova: !!seen.current && !seen.current.has(it.id), saindo: saindoPorId.has(it.id), ordem: saindoPorId.get(it.id) ?? 0, lida: cascataDoLido.get(it.id) ?? null, aoSair: () => comSaida.saiu(it.id), children: renderRow(it) }, it.id)) })] }, gi);
                                     }) })
                                 : _jsx("p", { className: "notification-empty", children: s.notificationEmpty })] }) }) }), _jsx("span", { className: "sr-only", role: "status", "aria-live": "polite", children: announce })] });
 }

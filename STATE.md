@@ -18,7 +18,7 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 | Hooks públicos com ficha | 12 |
 | Maturidade declarada nas fichas | Deprecated 2 · Ready 52 · Stable 110 |
 | Receitas de arquétipo (`patterns/*.md`) | 23 |
-| Classes declaradas no CSS do core | 1223 |
+| Classes declaradas no CSS do core | 1279 |
 
 ## Tokens
 
@@ -26,20 +26,20 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 |---|---|
 | Declarações emitidas | 1914 |
 | Nomes distintos | 247 |
-| Nomes referenciados pelo core | 200 |
-| Nomes nunca referenciados pelo core | 47 |
+| Nomes referenciados pelo core | 202 |
+| Nomes nunca referenciados pelo core | 45 |
 
 ## Catálogo gerado
 
 | Tipo de página | Quantidade |
 |---|---|
 | Componente | 231 |
-| Pattern | 239 |
+| Pattern | 244 |
 | Block | 15 |
 | Recipe | 23 |
-| Documentação | 154 |
+| Documentação | 155 |
 | Índice de área | 11 |
-| **Total** | **673** |
+| **Total** | **679** |
 
 ## Cobertura das fichas
 
@@ -70,9 +70,9 @@ starter têm o mínimo do modelo e ainda não têm `features` nem `examples`. O 
 
 | Métrica | Valor |
 |---|---|
-| Chamadas de `test()` nos testes unitários | 3075 |
+| Chamadas de `test()` nos testes unitários | 3208 |
 | Componentes citados nos testes unitários | 162 de 140 |
-| Specs de navegador (Playwright) | 132 |
+| Specs de navegador (Playwright) | 136 |
 | Baselines de screenshot no repositório | 48 |
 | Baselines `-linux.png` (o que a CI compara) | 24 |
 
