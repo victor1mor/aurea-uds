@@ -622,7 +622,7 @@ export function useIconeQueTroca(nome: unknown) {
         // o recorte anda pela LARGURA, que o motor do aparelho não move: vai pelo JS
         // espera o tempo de quem sai (como a web), mesmo quando quem sai está no outro encaixe (a seta de trás)
         ? Animated.timing(entra, {toValue: 1, duration: t.size.durationSlow * 1.4, delay: t.size.durationFast,
-            easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: false})
+            easing: Easing.bezier(...t.easing.easeEmphasized), useNativeDriver: driverNativo(false)})
         : Animated.timing(entra, {toValue: 1, duration: t.size.durationBase, easing: Easing.bezier(...t.easing.easeEmphasized),
             useNativeDriver: driverNativo()}));
     }

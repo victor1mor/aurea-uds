@@ -91,7 +91,7 @@ function OlhadaRapida() {
   const card = useRef(null);
   return h(Fragment, null,
     h("div", {style: {width: "min(18rem, 100%)"}},
-      h(A.Card, {ref: card, variant: "interactive", onPress: () => setOpen(true)},
+      h(A.Card, {ref: card, variant: "interactive", render: h("button", {type: "button"}), onPress: () => setOpen(true)},
         h(A.Card.Header, null, h(A.Card.Title, null, "Arc chair"), h(A.Card.Description, null, "Oak and linen · $129")))),
     h(A.Dialog, {open, onClose: () => setOpen(false), title: "Arc chair", origin: card,
       footer: h(A.Button, {onClick: () => setOpen(false)}, "Close")},
@@ -1243,9 +1243,9 @@ export function Actions() {
         title: "Born from a card (a quick look)",
         description: "origin is the ref of the element the dialog is born from. On open, the dialog leaves the card's box and "
           + "grows to its place; on close, it goes back into the card. With reduced motion it opens as usual.",
-        code: `const card = useRef(null);
+        code: `const card = useRef<HTMLDivElement>(null);
 
-<Card ref={card} variant="interactive" onPress={() => setOpen(true)}>…</Card>
+<Card ref={card} variant="interactive" render={<button type="button" />} onPress={() => setOpen(true)}>…</Card>
 <Dialog open={open} onClose={() => setOpen(false)} title="Arc chair" origin={card}>…</Dialog>`,
         render: () => h(OlhadaRapida),
       },
@@ -2196,9 +2196,9 @@ export function Actions() {
       {
         title: "From the field where it was written",
         description: "enterFrom is the element a new memory comes from. The new row glides from there to its place while its slot opens.",
-        code: `const field = useRef(null);
+        code: `const field = useRef<HTMLInputElement>(null);
 
-<Input ref={field} label="New memory" />
+<Field label="New memory"><Input ref={field} /></Field>
 <MemoryLedger records={records} enterFrom={field} />`,
         render: () => h(Memoria152),
       },
@@ -2448,7 +2448,7 @@ export function Actions() {
 
 <Stepper label="Sign-up" items={steps.map((label, n) => ({label,
   state: n < step ? "done" : n === step ? "active" : "default"}))}>
-  {step === 0 ? <AccountForm /> : step === 1 ? <AddressForm /> : <Review />}
+  {step === 0 ? <p>Your account</p> : step === 1 ? <p>Your address</p> : <p>Review and send</p>}
 </Stepper>`,
         render: () => h(EtapasComQuadro),
       },

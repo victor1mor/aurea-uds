@@ -120,7 +120,7 @@ export default {
       title: "The content of each step",
       description: "children is the content of the current step, under the steps: it comes in from the side you move to, and the frame springs to the new height. Tap Next and Back.",
       code: `<Stepper label="Sign-up steps" items={items}>
-  {step === 0 ? <AccountForm /> : step === 1 ? <AddressForm /> : <Review />}
+  {step === 0 ? <Text>Your account</Text> : step === 1 ? <Text>Your address</Text> : <Text>Review and send</Text>}
 </Stepper>`,
       render: () => h("div", {style: largo}, h(ComQuadro)),
     },

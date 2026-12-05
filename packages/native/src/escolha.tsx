@@ -704,7 +704,8 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
                 s.casa,
                 fundoDeCampo(t, naSuperficie, maisContraste),
                 ativa && s.casaAtiva,
-                ativa && {borderColor: anelChegando ? "transparent" : focoDoCampo(t, maisContraste)},
+                ativa && !anelChegando && {borderColor: focoDoCampo(t, maisContraste)},
+                ativa && anelChegando && {borderColor: "transparent"},
                 invalido && s.casaInvalida,
                 // Sobre a marca vale a tinta, inclusive no lugar do vermelho — a regra do `Input`.
                 pele && {borderColor: "transparent", backgroundColor: pele.backgroundColor},
@@ -724,7 +725,7 @@ export function OTPField({length, value, defaultValue, onValueChange, mask, disa
         {anel.indo && lugares.current[anel.indo.de] && lugares.current[anel.indo.para] && (() => {
           const de = lugares.current[anel.indo.de], para = lugares.current[anel.indo.para];
           return <Animated.View pointerEvents="none" style={{position: "absolute", left: de.x, top: de.y, width: de.w, height: de.h,
-            borderWidth: t.size.focusWidth, borderColor: pele ? "transparent" : focoDoCampo(t, maisContraste), ...canto(t.size.radiusControl),
+            borderWidth: t.size.focusWidth, ...(pele ? {borderColor: "transparent"} : {borderColor: focoDoCampo(t, maisContraste)}), ...canto(t.size.radiusControl),
             transform: [{translateX: anel.x.interpolate({inputRange: [0, 1], outputRange: [0, para.x - de.x]})}]}} />;
         })()}
       </View>

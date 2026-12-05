@@ -250,8 +250,9 @@ export function Timeline({items, variant, virtualized = false, style, testID}: T
     const ponto = item.icon != null
       ? <Animated.View style={entra}><IconeEmMoldura icon={item.icon} tone={item.tone} moldura={t.size.space10}
                         glifo={t.size.iconMd} sobre={t.color.surface1} /></Animated.View>
-      : comMoldura ? <View style={s.colunaDoPonto}><Animated.View style={[s.ponto, peleDoPontoEm(n), entra]} /></View>
-      : <Animated.View style={[s.ponto, peleDoPontoEm(n), entra]} />;
+      // o ponto é o de sempre; quem entra crescendo (o lote 151) é a camada em volta dele
+      : comMoldura ? <View style={s.colunaDoPonto}><Animated.View style={entra}><View style={[s.ponto, peleDoPontoEm(n)]} /></Animated.View></View>
+      : <Animated.View style={entra}><View style={[s.ponto, peleDoPontoEm(n)]} /></Animated.View>;
     const entre = item.between != null && n < items.length - 1 ? (
       <View style={[s.entre, {paddingLeft: recuo + marcador + t.size.space3}]}>
         {typeof item.between === "string"
@@ -315,8 +316,14 @@ export function Timeline({items, variant, virtualized = false, style, testID}: T
 
   return (
     <View accessibilityRole="list" style={[s.trilha, style]} testID={testID} {...marcaDoEstilo("timelineStyle", variant)}>
-      {items.length > 0 ? <Animated.View style={[s.trilho, {left: recuo + marcador / 2, transformOrigin: "top",
-        transform: [{scaleY: desenho.trilho}]}]} /> : null}
+      {/* O trilho é o de sempre; quem cresce de cima para baixo (o lote 151) é uma camada do tamanho da lista em volta dele,
+          para o trilho continuar no mesmo lugar, com a mesma cor e a mesma espessura. */}
+      {items.length > 0 ? (
+        <Animated.View pointerEvents="none" style={{position: "absolute", top: 0, right: 0, bottom: 0, left: 0,
+          transformOrigin: "top", transform: [{scaleY: desenho.trilho}]}}>
+          <View style={[s.trilho, {left: recuo + marcador / 2}]} />
+        </Animated.View>
+      ) : null}
       {items.map((item, n) => {
         // A NOVIDADE ENTRA (o lote 138b): o item que acabou de chegar sobe `space2` aparecendo, com a mola suave
         const v = novidade(n);

@@ -3389,7 +3389,7 @@ button.tag-main { cursor:pointer; }
    componente; os algarismos ficam tabulares para não dançar quando o valor muda. */
 /* ADR-0077 (22/10/2026, decisão do Victor): o número do indicador na fonte de código, a IBM Plex Mono — como os
    valores no sistema que serviu de modelo. Os pesos publicados dela são 400, 500 e 600: o `strong` (700) usa o 600. */
-.kpi > strong,.kpi-count strong { font-family:var(--font-code); font-size:var(--text-3xl); line-height:var(--leading-tight); font-variant-numeric:tabular-nums; }
+.kpi > strong { font-family:var(--font-code); font-size:var(--text-3xl); line-height:var(--leading-tight); font-variant-numeric:tabular-nums; }
 .kpi > small { font-size:var(--text-sm); }
 /* A TENDÊNCIA COM DIREÇÃO (GAR-09, ADR-0060, 09/10/2026): seta, palavra para o leitor de tela e cor,
    nunca a cor sozinha. A seta é o `trend-up`/`trend-down`/`minus` do Phosphor (o mesmo desenho do
@@ -3901,6 +3901,8 @@ button.tag-main { cursor:pointer; }
 /* A JANELA QUE NASCE DO CARTÃO (`Dialog origin`, a olhada rápida): quem a leva até o lugar é o caminho a partir do cartão
    (o JavaScript, só quando pode animar, marca `data-origin`); a entrada e a saída de sempre (esmaecer e encolher) saem. */
 .dialog[data-origin][data-starting-style],.dialog[data-origin][data-ending-style] { opacity:1; scale:none; transform:none; }
+/* O NÚMERO QUE CONTA DO ZERO (`KPI countUp`): o número vai dentro da contagem, com a mesma letra do número do `KPI`. */
+.kpi-count strong { font-family:var(--font-code); font-size:var(--text-3xl); line-height:var(--leading-tight); font-variant-numeric:tabular-nums; }
 /* A TRILHA QUE SE DESENHA (a `Timeline`): o trilho de cada item cresce de cima para baixo (o JavaScript anima o `::before`). */
 .timeline > li::before { transform-origin:top; }
 @media (forced-colors:active) { .chart-flow-particles { display:none; } .chart .chart-flow-link { stroke:CanvasText; } .chart .chart-flow-node { fill:CanvasText; } }
