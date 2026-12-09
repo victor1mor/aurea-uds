@@ -766,8 +766,8 @@ export type SidebarPlacement="left"|"right";
 // com gancho, para o app, é o 4-B.
 const SidebarContext=React.createContext<{collapsed:boolean;current?:string}>({collapsed:false});
 // DENTRO DE UMA LATERAL (o lote 156): a `Sidebar` liga para os filhos. A de dentro (a que o app põe na `navigation` do shell)
-// não entra no estado do provedor — nem o `id`, nem o recolhido —, e a da direita (a coluna do "On this page") também não:
-// o provedor é o da lateral da esquerda. Antes, as duas pegavam o `aurea-shell-nav` (dois no documento) e recolhiam junto.
+// não entra no estado do provedor — nem o `id`, nem o recolhido. Antes, ela pegava o `aurea-shell-nav` (dois no documento) e
+// recolhia junto. (A coluna da direita do `AppShell` caía no mesmo defeito; o shell passa a ela o `id` e o `collapsed`.)
 const DentroDeUmaLateral=React.createContext(false);
 // OS JEITOS DE RECOLHER (4-A, as quinze laterais). `icon`, o padrão: a trilha de ícones de sempre. `capsule`: a trilha com o
 // canto de cápsula (as 3, 5, 9, 10 e 14 das quinze). `offcanvas`: recolhida, a lateral sai da tela no computador (as 2 e 4) —
@@ -926,10 +926,11 @@ export function Sidebar({items,current,collapsed,collapsible,indicator="brand",p
 const s=useAureaStrings();
 const baseId=React.useId();
 // Dentro de um provedor, a lateral segue o estado dele; a prop escrita ganha (quem escreveu as duas quis a prop). A de dentro de
-// outra lateral e a da direita ficam fora dele (o lote 156).
+// outra lateral fica fora dele (o lote 156). A da direita segue o provedor como qualquer outra — uma lateral só, à direita, é a
+// principal do app; a coluna da direita do `AppShell` é que diz `collapsed={false}` e o `id` dela.
 const doProvedor=React.useContext(SidebarStateContext);
 const aninhada=React.useContext(DentroDeUmaLateral);
-const estado=aninhada||placement==="right"?null:doProvedor;
+const estado=aninhada?null:doProvedor;
 const recolhida=collapsed??estado?.collapsed??false;
 const forma=collapsible??estado?.collapsible??"icon";
 const meu=useRef<HTMLElement|null>(null);

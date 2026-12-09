@@ -125,7 +125,9 @@ function Arranjo() {
     h(SidebarVivo, {label: "Components offcanvas", current: "button", items: ITENS, footer: h(Sidebar.Toggle, {variant: "item"})}),
     // `gridColumn: 2`: fora da tela, a lateral sai do fluxo (`display: none`), e o conteúdo caía na coluna dela, de 0 — a
     // barra se espremia ali, e o botão ficava com 22 de largura.
-    h("main", {style: {minWidth: 0, gridColumn: 2}}, barraDoApp()));
+    // `overflow: hidden`: aberta numa moldura estreita (320, 375), a coluna do conteúdo fica com 64, e a barra passava dela —
+    // a página rolava de lado (a varredura do Chromium e do Firefox achou, 09/12/2026).
+    h("main", {style: {minWidth: 0, gridColumn: 2, overflow: "hidden"}}, barraDoApp()));
 }
 // A NAVEGAÇÃO DO APP (`children`) também recolhe: ela lê o estado (`useSidebar`) e esconde o nome para os olhos, como a lista
 // da lateral faz — o nome fica para o leitor de tela.
@@ -143,14 +145,15 @@ function NavDoProjeto() {
 // botão aponta para a caixa das cinco).
 function CincoJeitos() {
   const estado = useSidebar();
-  return h(Fragment, null, barraDoApp(),
+  // A barra mora DENTRO do `main`, como no app em miniatura dos outros exemplos: solta no corpo, ela era um segundo marco de
+  // topo da página (a moldura já tem o dela) — o axe acusou `landmark-no-duplicate-banner` (09/12/2026).
+  return h("main", null, barraDoApp(),
     h("div", {id: estado?.id, style: {display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: "var(--space-4)", padding: "var(--space-4)"}},
       ...INDICADORES.map(([valor, rotulo]) => h(SidebarVivo, {key: valor, id: `indicador-${valor}`, indicator: valor, label: rotulo,
         "aria-label": rotulo, current: "button", items: ITENS,
         // maxHeight: a lateral flutuante desconta os 32 da margem dela da altura; sem a margem, o desconto cortava o terceiro
         // item de cada uma (124 em 94 — a varredura de 06/11/2026; o Victor viu o antes e a proposta: "Pode")
-        style: {position: "static", height: "auto", maxHeight: "none", margin: 0}}))),
-    h("main", null));
+        style: {position: "static", height: "auto", maxHeight: "none", margin: 0}}))));
 }
 
 export default {

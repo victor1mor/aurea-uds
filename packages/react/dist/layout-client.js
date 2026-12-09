@@ -134,6 +134,9 @@ const SHELL_NAV_ID = "aurea-shell-nav";
 // referência, e o índice, que abaixo de 1280 é a gaveta da barra do índice, volta a ser coluna em 1280 (`ESCALA.xl`): cada
 // gaveta fecha no corte DELA.
 const SHELL_TOC_ID = "aurea-shell-toc";
+// A coluna da direita fora do `docs` (o lote 156): um id dela, para não herdar o da lateral (o provedor do recolher dá o dele a
+// toda `Sidebar` que não diz o seu).
+const SHELL_ASIDE_ID = "aurea-shell-aside";
 function useGavetaFechaNoDesktop(docs = false) {
     useEffect(() => {
         if (typeof window === "undefined" || typeof window.matchMedia !== "function")
@@ -302,7 +305,7 @@ export function AppShell({ brand, navigation, navItems, currentNavId, navLabel, 
                     ? _jsxs("div", { className: "app-shell-column", children: [topbar != null || ponta != null
                                 ? _jsx(Header, { ref: topo, "data-scroll-effect": topbarScrollEffect, variant: "flush", size: "sm", divider: topbarDivider, brand: _jsxs(_Fragment, { children: [botaoDaGaveta, recolhe && sidebarToggle !== "none" && _jsx(AppShellSidebarToggle, {})] }), actions: ponta, children: topbar })
                                 : _jsxs("div", { className: "app-shell-narrow-bar", children: [botaoDaGaveta, brand] }), _jsx("main", { id: SHELL_MAIN_ID, tabIndex: -1, className: cx("content", contentVariant === "plain" && "content-plain"), children: children })] })
-                    : _jsx("main", { id: SHELL_MAIN_ID, tabIndex: -1, className: cx("content", contentVariant === "plain" && "content-plain"), children: children }), aside != null && _jsx(Sidebar, { placement: "right", variant: asideVariant ?? variante, className: "app-shell-aside", "aria-label": asideLabel ?? s.tocLabel, ...(docs ? { id: SHELL_TOC_ID, popover: "auto", onToggle: focoDaGaveta } : {}), children: aside })] }) });
+                    : _jsx("main", { id: SHELL_MAIN_ID, tabIndex: -1, className: cx("content", contentVariant === "plain" && "content-plain"), children: children }), aside != null && _jsx(Sidebar, { placement: "right", variant: asideVariant ?? variante, className: "app-shell-aside", "aria-label": asideLabel ?? s.tocLabel, collapsed: false, ...(docs ? { id: SHELL_TOC_ID, popover: "auto", onToggle: focoDaGaveta } : { id: SHELL_ASIDE_ID }), children: aside })] }) });
 }
 AppShell.SidebarToggle = AppShellSidebarToggle;
 // `label` (o lote 128, 01/12/2026, a paridade com o nativo — `layout.tsx`): um texto NO MEIO da linha, "ou entre com", numa

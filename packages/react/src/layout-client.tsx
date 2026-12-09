@@ -123,6 +123,9 @@ const SHELL_NAV_ID="aurea-shell-nav";
 // referência, e o índice, que abaixo de 1280 é a gaveta da barra do índice, volta a ser coluna em 1280 (`ESCALA.xl`): cada
 // gaveta fecha no corte DELA.
 const SHELL_TOC_ID="aurea-shell-toc";
+// A coluna da direita fora do `docs` (o lote 156): um id dela, para não herdar o da lateral (o provedor do recolher dá o dele a
+// toda `Sidebar` que não diz o seu).
+const SHELL_ASIDE_ID="aurea-shell-aside";
 function useGavetaFechaNoDesktop(docs=false){
   useEffect(()=>{
     if(typeof window==="undefined"||typeof window.matchMedia!=="function")return;
@@ -350,7 +353,7 @@ export function AppShell({brand,navigation,navItems,currentNavId,navLabel,topbar
 ?<div className="app-shell-column">{topbar!=null||ponta!=null
   ?<Header ref={topo} data-scroll-effect={topbarScrollEffect} variant="flush" size="sm" divider={topbarDivider} brand={<>{botaoDaGaveta}{recolhe&&sidebarToggle!=="none"&&<AppShellSidebarToggle/>}</>} actions={ponta}>{topbar}</Header>
   :<div className="app-shell-narrow-bar">{botaoDaGaveta}{brand}</div>}{<main id={SHELL_MAIN_ID} tabIndex={-1} className={cx("content",contentVariant==="plain"&&"content-plain")}>{children}</main>}</div>
-:<main id={SHELL_MAIN_ID} tabIndex={-1} className={cx("content",contentVariant==="plain"&&"content-plain")}>{children}</main>}{aside!=null&&<Sidebar placement="right" variant={asideVariant??variante} className="app-shell-aside" aria-label={asideLabel??s.tocLabel} {...(docs?{id:SHELL_TOC_ID,popover:"auto" as const,onToggle:focoDaGaveta}:{})}>{aside}</Sidebar>}</ProvedorDaLateral></div>}
+:<main id={SHELL_MAIN_ID} tabIndex={-1} className={cx("content",contentVariant==="plain"&&"content-plain")}>{children}</main>}{aside!=null&&<Sidebar placement="right" variant={asideVariant??variante} className="app-shell-aside" aria-label={asideLabel??s.tocLabel} collapsed={false} {...(docs?{id:SHELL_TOC_ID,popover:"auto" as const,onToggle:focoDaGaveta}:{id:SHELL_ASIDE_ID})}>{aside}</Sidebar>}</ProvedorDaLateral></div>}
 AppShell.SidebarToggle=AppShellSidebarToggle;
 
 // ── Separator ────────────────────────────────────────────────────────────────────────────────
