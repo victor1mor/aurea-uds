@@ -833,6 +833,16 @@ img,svg { display:block; }
 .sidebar-with-parts > .sidebar-header, .sidebar-with-parts > .sidebar-footer { padding-inline-end:var(--sidebar-scrollbar, 0); }
 .sidebar-collapsed:not(.sidebar-scrollbar-visible), .sidebar-collapsed:not(.sidebar-scrollbar-visible) .sidebar-body,
 .sidebar-rail-box .sidebar-body { scrollbar-width:none; }
+/* Recolhida COM a barra à vista (`scrollbar="visible"`), a barra fica e ocupa lugar do lado do fim, e os ícones ficavam 5 à
+   esquerda do centro da trilha. Quem rola reserva o lugar da barra dos DOIS lados (`both-edges`), e a lateral solta o
+   recheio do lado (a trilha de 68 não tem lugar para o recheio, as duas reservas e o item de 36): o item fica no centro. O
+   topo e o pé, sem recuo, ficam no centro da trilha inteira, como a lista. */
+.sidebar.sidebar-collapsed.sidebar-scrollbar-visible { padding-inline:0; }
+/* A de canto tem a borda (transparente) só do lado do conteúdo: o recheio do outro lado iguala, e o centro é o da trilha. */
+.sidebar.sidebar-flush.sidebar-collapsed.sidebar-scrollbar-visible { padding-inline:var(--border-width) 0; }
+.sidebar.sidebar-flush.sidebar-right.sidebar-collapsed.sidebar-scrollbar-visible { padding-inline:0 var(--border-width); }
+.sidebar.sidebar-collapsed.sidebar-scrollbar-visible:not(.sidebar-with-parts), .sidebar.sidebar-collapsed.sidebar-scrollbar-visible > .sidebar-body { scrollbar-gutter:stable both-edges; }
+.sidebar.sidebar-collapsed.sidebar-scrollbar-visible.sidebar-with-parts > :is(.sidebar-header,.sidebar-footer) { padding-inline-end:0; }
 .sidebar-footer { gap:var(--space-3); padding-block-start:var(--space-3); }
 /* A marca do app: o quadrinho na cor primária, com a letra na fonte de título, o nome e o subtítulo. */
 .sidebar-brand { display:flex; align-items:center; gap:var(--space-3); min-width:0; padding:var(--space-2) var(--sidebar-item-x, var(--space-3)); }

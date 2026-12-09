@@ -4,7 +4,8 @@
 // 2. o meio da lateral com topo e pé (`.sidebar-body`) ficava com a barra larga do sistema: aberta e rolando, a lista acabava
 //    antes da caixa da pessoa (245 contra 260); recolhida, os ícones ficavam 7,5 à esquerda do logo e da pessoa;
 // 3. a caixa da pessoa tinha 12/12/4 de recheio, e a foto começava em 16, com o logo e os ícones em 20;
-// 4. recolhida, a lupa do topo (o `Sidebar.Show` com um `IconButton`) ficava 8 à esquerda do centro da trilha (26 contra 34).
+// 4. recolhida, a lupa do topo (o `Sidebar.Show` com um `IconButton`) ficava 8 à esquerda do centro da trilha (26 contra 34);
+// 5. recolhida com a barra à vista, os ícones ficavam 5 à esquerda do centro da trilha (45 contra 50).
 // A medida em pixel é do navegador; aqui fica o que o código tem de dizer para ela dar certo.
 // Provado contra o defeito (09/12/2026): com o `aurea.css` de antes, os testes do CSS reprovam (os três pontos); sem a
 // medida da barra na `Sidebar`, o teste do `--sidebar-scrollbar` reprova.
@@ -92,5 +93,22 @@ describe("2 · a Sidebar mede a barra do meio e escreve `--sidebar-scrollbar`", 
     barra = 0;
     chamadas.forEach((f) => f());
     expect(container.querySelector<HTMLElement>("aside")!.style.getPropertyValue("--sidebar-scrollbar")).toBe("");
+  });
+});
+
+// 5 (o mesmo dia): recolhida COM a barra à vista (`scrollbar="visible"`), a barra ocupa lugar do lado do fim, e os ícones
+// ficavam 5 à esquerda do centro da trilha (45 contra 50). Quem rola reserva o lugar dos dois lados, e a lateral solta o recheio.
+describe("5 · recolhida com a barra à vista, o lugar da barra é reservado dos dois lados", () => {
+  it("o CSS: sem recheio do lado, a reserva dos dois lados em quem rola, e o topo e o pé sem recuo", () => {
+    expect(css).toMatch(new RegExp(esc(".sidebar.sidebar-collapsed.sidebar-scrollbar-visible { padding-inline:0; }")));
+    // a de canto: a borda transparente fica só do lado do conteúdo, e o recheio do outro lado iguala
+    expect(css).toMatch(new RegExp(esc(".sidebar.sidebar-flush.sidebar-collapsed.sidebar-scrollbar-visible { padding-inline:var(--border-width) 0; }")));
+    expect(css).toMatch(new RegExp(esc(".sidebar.sidebar-flush.sidebar-right.sidebar-collapsed.sidebar-scrollbar-visible { padding-inline:0 var(--border-width); }")));
+    expect(css).toMatch(new RegExp(esc(".sidebar.sidebar-collapsed.sidebar-scrollbar-visible:not(.sidebar-with-parts), .sidebar.sidebar-collapsed.sidebar-scrollbar-visible > .sidebar-body { scrollbar-gutter:stable both-edges; }")));
+    expect(css).toMatch(new RegExp(esc(".sidebar.sidebar-collapsed.sidebar-scrollbar-visible.sidebar-with-parts > :is(.sidebar-header,.sidebar-footer) { padding-inline-end:0; }")));
+  });
+  it("aberta, nada muda: a reserva da barra só existe na trilha recolhida", () => {
+    const fora = [...css.matchAll(/([^{}]+)\{([^{}]*scrollbar-gutter[^{}]*)\}/g)].map((m) => m[1].trim()).filter((sel) => !/sidebar-collapsed/.test(sel) && /sidebar/.test(sel));
+    expect(fora).toEqual([]);
   });
 });
