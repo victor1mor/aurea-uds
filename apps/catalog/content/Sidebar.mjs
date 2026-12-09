@@ -123,6 +123,20 @@ function Arranjo() {
     h(SidebarVivo, {label: "Components offcanvas", current: "button", items: ITENS, footer: h(Sidebar.Toggle, {variant: "item"})}),
     h("main", {style: {padding: "var(--space-4) var(--space-2)"}}, h(Sidebar.Toggle, null)));
 }
+// OS EXEMPLOS QUE RECOLHEM TÊM O BOTÃO (09/12/2026, o Victor: "nenhum mostra o botão de recolher"). Eles mostravam só a
+// lateral já recolhida, parada, e ninguém via a lateral abrir e fechar. Agora cada um começa recolhido, com o estado no
+// provedor e o `Sidebar.Toggle` ao lado, como o exemplo "Off the screen": a coluna da moldura acompanha o estado.
+function MolduraQueRecolhe(props) {
+  const estado = useSidebar();
+  const painel = (estado?.collapsed ?? true) ? "var(--sidebar-rail)" : "var(--sidebar-width)";
+  const coluna = props.variant === "flush" ? painel : `calc(${painel} + var(--space-4) * 2)`;
+  return h("div", {style: {display: "grid", gridTemplateColumns: `${coluna} minmax(0,1fr)`, height: "100vh",
+    "--topbar-height": "0px"}},
+    h(SidebarVivo, props),
+    h("main", {style: {padding: "var(--space-4) var(--space-2)"}}, h(Sidebar.Toggle, null)));
+}
+const queRecolhe = ({collapsible, ...props}) =>
+  h(Sidebar.Provider, {defaultCollapsed: true, collapsible}, h(MolduraQueRecolhe, props));
 
 export default {
   description:
@@ -223,11 +237,15 @@ export default {
       description:
         "Same list, same DOM. The labels become screen-reader-only, so the rail never turns into "
         + "a column of unnamed icons.",
-      code: `<Sidebar collapsed label="Components" current="button" items={items} />`,
+      code: `<Sidebar.Provider defaultCollapsed>
+  <Sidebar label="Components" current="button" items={items} />
+  <main>
+    <Sidebar.Toggle />
+  </main>
+</Sidebar.Provider>`,
       embed: true,
       layoutProprio: true,
-      render: () => moldura({label: "Components rail", current: "button", collapsed: true, items: ITENS},
-        "Sidebar rail"),
+      render: () => queRecolhe({label: "Components rail", current: "button", items: ITENS}),
     },
     {
       title: "Full · flush — the one exception",
@@ -247,11 +265,15 @@ export default {
         + "of this one — their narrow column floats as a card while the wide one sits flush, "
         + "measured on their own docs: 68px floating against 280px flush. Both pairings exist "
         + "because the two props are separate axes.",
-      code: `<Sidebar collapsed variant="flush" label="Components" current="button" items={items} />`,
+      code: `<Sidebar.Provider defaultCollapsed>
+  <Sidebar variant="flush" label="Components" current="button" items={items} />
+  <main>
+    <Sidebar.Toggle />
+  </main>
+</Sidebar.Provider>`,
       embed: true,
       layoutProprio: true,
-      render: () => moldura({label: "Components rail flush", variant: "flush", collapsed: true,
-        current: "button", items: ITENS}, "Sidebar slim flush"),
+      render: () => queRecolhe({label: "Components rail flush", variant: "flush", current: "button", items: ITENS}),
     },
     {
       title: "A fixed top and bottom",
@@ -282,18 +304,23 @@ export default {
       title: "A fixed top and bottom, collapsed",
       description: "Collapsed, the brand keeps only its logo, the search turns into a button (Sidebar.Show), and the "
         + "person becomes the avatar with the action under it. The names stay for screen readers.",
-      code: `<Sidebar collapsed variant="flush" label="Components" current="button" items={items}
-  header={<>
-    <Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />
-    <Sidebar.Show when="expanded"><SearchField placeholder="Search" aria-label="Search" /></Sidebar.Show>
-    <Sidebar.Show when="collapsed"><IconButton icon="magnifying-glass" label="Search" /></Sidebar.Show>
-  </>}
-  footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
-    action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
-/>`,
+      code: `<Sidebar.Provider defaultCollapsed>
+  <Sidebar variant="flush" label="Components" current="button" items={items}
+    header={<>
+      <Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />
+      <Sidebar.Show when="expanded"><SearchField placeholder="Search" aria-label="Search" /></Sidebar.Show>
+      <Sidebar.Show when="collapsed"><IconButton icon="magnifying-glass" label="Search" /></Sidebar.Show>
+    </>}
+    footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
+      action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
+  />
+  <main>
+    <Sidebar.Toggle />
+  </main>
+</Sidebar.Provider>`,
       embed: true,
       layoutProprio: true,
-      render: () => moldura({label: "Components with parts rail", variant: "flush", collapsed: true, current: "button",
+      render: () => queRecolhe({label: "Components with parts rail", variant: "flush", current: "button",
         items: ITENS, header: h(Fragment, null, marcaDoApp, ...busca), footer: pessoa}),
     },
     {
@@ -417,10 +444,15 @@ export default {
       title: "Collapsed into a capsule",
       description: "collapsible=\"capsule\": the rail of icons keeps the control radius instead of the card radius. In the AppShell "
         + "it is sidebarCollapsible=\"capsule\".",
-      code: `<Sidebar collapsed collapsible="capsule" label="Components" current="button" items={items} />`,
+      code: `<Sidebar.Provider defaultCollapsed collapsible="capsule">
+  <Sidebar label="Components" current="button" items={items} />
+  <main>
+    <Sidebar.Toggle />
+  </main>
+</Sidebar.Provider>`,
       embed: true,
       layoutProprio: true,
-      render: () => moldura({label: "Components capsule", collapsed: true, collapsible: "capsule", current: "button", items: ITENS}),
+      render: () => queRecolhe({label: "Components capsule", collapsible: "capsule", current: "button", items: ITENS}),
     },
     {
       title: "Off the screen, with its own state",
