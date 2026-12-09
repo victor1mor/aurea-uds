@@ -3,7 +3,7 @@
 // roda a trava nele. Provado contra o defeito: com a trava da 0.111.0, o caso do `:is()` passava (o `:is(.btn)` do fim era
 // apagado inteiro, e o sujeito virava o ancestral, que é do site).
 import {spawnSync} from "node:child_process";
-import {mkdirSync, mkdtempSync, rmSync, writeFileSync} from "node:fs";
+import {mkdirSync, mkdtempSync, readFileSync, rmSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join, resolve} from "node:path";
 import {afterAll, describe, expect, it} from "vitest";
@@ -11,7 +11,7 @@ import {afterAll, describe, expect, it} from "vitest";
 const TRAVA = resolve(__dirname, "../../scripts/trava_do_site.py");
 const PASTAS: string[] = [];
 
-function rodar(css: string, vivo = "") {
+function rodar(css: string, vivo = "", lista?: object) {
   const raiz = mkdtempSync(join(tmpdir(), "trava-do-site-"));
   PASTAS.push(raiz);
   mkdirSync(join(raiz, "scripts"), {recursive: true});
@@ -20,7 +20,9 @@ function rodar(css: string, vivo = "") {
   writeFileSync(join(raiz, "scripts/build-catalog.mjs"), `const x = 1;\nconst chrome = \`\n${css}\n\`;\n`);
   writeFileSync(join(raiz, "packages/core/src/aurea.css"), ".btn { color:var(--primary); }\n.icon { width:var(--icon-md); }\n");
   writeFileSync(join(raiz, "apps/catalog/live/site.tsx"), vivo);
-  const r = spawnSync("python", [TRAVA, raiz], {encoding: "utf-8", env: {...process.env, PYTHONIOENCODING: "utf-8"}});
+  if (lista) writeFileSync(join(raiz, "scripts/trava_do_site.congeladas.json"), JSON.stringify(lista));
+  // O job `test` da CI não instala Python: o Ubuntu da máquina do GitHub traz o `python3`. No Windows, é `python`.
+  const r = spawnSync(process.platform === "win32" ? "python" : "python3", [TRAVA, raiz], {encoding: "utf-8", env: {...process.env, PYTHONIOENCODING: "utf-8"}});
   return {codigo: r.status, saida: `${r.stdout}${r.stderr}`};
 }
 
@@ -68,5 +70,24 @@ describe("a trava do site", () => {
     const r = rodar(".minha { padding:var(--space-1); }", "export const x = <button type=\"button\">Oi</button>;\n");
     expect(r.codigo).toBe(1);
     expect(r.saida).toMatch(/^✗ 4 · apps\/catalog\/live\/site\.tsx:1 — controle feito à mão \(`button`\)/m);
+  });
+
+  it("a lista congelada deixa passar SÓ o que está nela, e reprova a linha que sobrou", () => {
+    const lista = {grupos: {teste: {motivo: "aprovado", regras: [".minha .btn {padding}"], controles: ["data-velho"]}}};
+    const certo = rodar(".minha .btn { padding:var(--space-1); }", "export const x = <button data-velho>Oi</button>;\n", lista);
+    expect(certo.saida).toContain("trava do site: 0 reprovação(ões), 0 aviso(s), 2 na lista congelada");
+    // propriedade nova numa regra congelada é ajuste novo
+    const nova = rodar(".minha .btn { padding:var(--space-1); color:var(--foreground); }", "", lista);
+    expect(nova.codigo).toBe(1);
+    expect(nova.saida).toMatch(/^✗ 1 · .*`\.minha \.btn` estiliza por dentro da peça/m);
+    expect(nova.saida).toContain("sobrou na lista congelada (grupo teste): `.minha .btn {padding}`");
+    expect(nova.saida).toContain("o controle `data-velho` não existe mais");
+  });
+
+  it("a lista congelada do site só encolhe: nunca passa do tamanho de 09/12/2026 (125 linhas)", () => {
+    const dados = JSON.parse(readFileSync(resolve(__dirname, "../../scripts/trava_do_site.congeladas.json"), "utf-8"));
+    const linhas = Object.values(dados.grupos as Record<string, {motivo: string; regras?: string[]; controles?: string[]}>)
+      .reduce((soma, g) => { expect(g.motivo.length).toBeGreaterThan(40); return soma + (g.regras?.length ?? 0) + (g.controles?.length ?? 0); }, 0);
+    expect(linhas).toBeLessThanOrEqual(125);
   });
 });

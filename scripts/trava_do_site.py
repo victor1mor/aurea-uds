@@ -1,4 +1,4 @@
-"""A TRAVA DO SITE — rascunho de 16/10/2026 (o Victor: "B, pode, próximo lote").
+"""A TRAVA DO SITE — rascunho de 16/10/2026 (o Victor: "B, pode, próximo lote"); ligada no lote 154 (09/12/2026).
 
 O site (aureauds.dev) é feito SÓ com a Aurea. O check 45 do validador já barra importação e recurso de fora; esta trava
 barra o que o site constrói por conta própria, no molde da trava do app consumidor:
@@ -8,27 +8,59 @@ barra o que o site constrói por conta própria, no molde da trava do app consum
   2. cor só por token (nada de #hex, rgb(), oklch(), color-mix() com cor escrita);
   3. medida só por token (nada de px, rem ou em escrito direto, fora da condição de um @media);
   4. controle feito à mão no código do site (button, input, select, textarea, details, dialog, form) só com motivo
-     declarado em SEM_PECA — a marcação HTML que o core documenta e o aurea.js anima sem React;
+     declarado — a marcação HTML que o core documenta e o aurea.js anima sem React;
   5. (só relatório, por enquanto) objeto de estilo com propriedade visual no código do site.
 
-Roda sozinho (`python scripts/trava_do_site.py`, rápido, para o gancho do Claude). AINDA NÃO é chamado pelo validador
-nem pela CI (17/10/2026): o site de hoje tem reprovações a resolver, e elas são o trabalho do próximo lote — cada uma
-vira uma variação na Aurea. Quando chegar a zero, ela entra no validador e no gancho.
-Afrouxar uma regra exige decisão do Victor registrada.
+Roda sozinha (`python scripts/trava_do_site.py`, rápida) e é o check 52 do `validate.py` (e por ele, a CI).
+
+A LISTA CONGELADA (`scripts/trava_do_site.congeladas.json`, decisão do Victor de 09/12/2026, na bancada do lote 154: o
+desenho de hoje do site "é o correto visualmente" — "Lista congelada"): o que o site já escrevia por cima das peças em
+09/12/2026, por grupo, com o motivo. A lista SÓ ENCOLHE:
+  • regra nova (ou propriedade nova numa regra congelada) reprova — a chave é o seletor e os NOMES das propriedades;
+  • linha da lista que não casa com mais nada reprova ("sobrou: tire da lista") — quando um grupo vira opção da peça na
+    Aurea, ou o código morto sai, as linhas dele saem junto;
+  • `tests/unit/trava-do-site.test.tsx` cobra o teto (o tamanho de 09/12/2026).
+Afrouxar uma regra, ou pôr linha nova na lista, exige decisão do Victor registrada.
 """
+import json
 import re
 import sys
 from pathlib import Path
 
-RAIZ = Path(sys.argv[1]) if len(sys.argv) > 1 else Path(__file__).resolve().parents[1]
-GERADOR = RAIZ / "scripts/build-catalog.mjs"
-CORE = RAIZ / "packages/core/src/aurea.css"
-VIVO = RAIZ / "apps/catalog/live"
 
-# Controle feito à mão que fica, com o motivo — ausência declarada, não silenciosa.
-SEM_PECA = {
-    # chave: o trecho de código (para casar com a linha), valor: o motivo
-}
+def usar_raiz(raiz):
+    global RAIZ, GERADOR, CORE, VIVO, LISTA
+    RAIZ = Path(raiz)
+    GERADOR = RAIZ / "scripts/build-catalog.mjs"
+    CORE = RAIZ / "packages/core/src/aurea.css"
+    VIVO = RAIZ / "apps/catalog/live"
+    LISTA = RAIZ / "scripts/trava_do_site.congeladas.json"
+
+
+usar_raiz(Path(__file__).resolve().parents[1])
+
+
+def congeladas():
+    """{"regras": {chave: grupo}, "controles": {trecho: grupo}, "motivos": {grupo: motivo}} — vazia sem o arquivo."""
+    if not LISTA.is_file():
+        return {"regras": {}, "controles": {}, "motivos": {}}
+    dados = json.loads(LISTA.read_text(encoding="utf-8"))
+    regras, controles, motivos = {}, {}, {}
+    for nome, g in dados["grupos"].items():
+        motivos[nome] = g["motivo"]
+        for chave in g.get("regras", []):
+            regras[chave] = nome
+        for trecho in g.get("controles", []):
+            controles[trecho] = nome
+    return {"regras": regras, "controles": controles, "motivos": motivos}
+
+
+def chave_congelada(um, corpo):
+    """O seletor (sem espaço sobrando) e os NOMES das propriedades: o valor pode mudar (as regras 2 e 3 cobram o token);
+    propriedade nova é ajuste novo."""
+    props = sorted({d.split(":", 1)[0].strip() for d in corpo.split(";") if ":" in d})
+    seletor = re.sub(r"\s+", " ", um.strip())
+    return seletor + " {" + ", ".join(props) + "}"
 
 
 def sem_comentario_css(t):
@@ -154,33 +186,46 @@ LUGAR = {"width", "min-width", "max-width", "inline-size", "min-inline-size", "m
 ESTILO_VISUAL = re.compile(r"style:\s*\{[^}]*\b(color|background|fontSize|fontWeight|border|width|height|padding|margin|gap)\b")
 
 
-def auditar():
+def auditar(achados=None):
+    """(erros, avisos, quantas congeladas casaram). `achados`, se dado, recebe (chave, mensagem) de cada reprovação da
+    regra 1 e (trecho da linha, mensagem) de cada controle — é como a lista congelada foi escrita."""
     erros, avisos = [], []
+    lista = congeladas()
+    usadas_regras, usados_controles = set(), set()
+    n_congeladas = 0
     core = classes_do_core()
     css, base = css_do_site()
     na_peca = classes_postas_nas_pecas(core)
     for sel, corpo, linha in regras(css):
         for um in seletores(sel):
             s = sujeito(um)
+            msg = None
             do_core = [c for c in re.findall(r"\.([\w-]+)", s) if c in core]
-            if do_core:
-                erros.append(f"1 · build-catalog.mjs:{base + linha} — `{um.strip()}` estiliza por dentro da peça "
-                             f"`.{do_core[0]}` da Aurea: a variação que falta se cria NA Aurea")
-                continue
             # Ampliação de 17/10/2026, os dois buracos que a classificação dos 45 achou:
             # (a) o seletor termina numa TAG dentro de uma peça (`.demo-tabs .segmented button`);
             classes_no_seletor = [c for c in re.findall(r"\.([\w-]+)", sem_parenteses(um)) if c in core]
-            if not re.findall(r"\.([\w-]+)", s) and classes_no_seletor:
-                erros.append(f"1 · build-catalog.mjs:{base + linha} — `{um.strip()}` estiliza, pela tag, por dentro da peça "
-                             f"`.{classes_no_seletor[-1]}` da Aurea: a variação que falta se cria NA Aurea")
-                continue
             # (b) a classe do SITE está no próprio elemento da peça (`.vit-cartao` num `.card`) e muda a peça POR DENTRO.
             # Pôr a peça no lugar (largura, margem, coluna da grade, posição, mostrar ou esconder) é trabalho da página.
             postas = [c for c in re.findall(r"\.([\w-]+)", s) if c in na_peca]
             props = {d.split(":", 1)[0].strip() for d in corpo.split(";") if ":" in d}
-            if postas and props - LUGAR:
-                erros.append(f"1 · build-catalog.mjs:{base + linha} — `{um.strip()}`: a classe do site `.{postas[0]}` está no "
-                             f"elemento da peça `.{na_peca[postas[0]]}` e a restiliza: a variação que falta se cria NA Aurea")
+            if do_core:
+                msg = (f"1 · build-catalog.mjs:{base + linha} — `{um.strip()}` estiliza por dentro da peça "
+                       f"`.{do_core[0]}` da Aurea: a variação que falta se cria NA Aurea")
+            elif not re.findall(r"\.([\w-]+)", s) and classes_no_seletor:
+                msg = (f"1 · build-catalog.mjs:{base + linha} — `{um.strip()}` estiliza, pela tag, por dentro da peça "
+                       f"`.{classes_no_seletor[-1]}` da Aurea: a variação que falta se cria NA Aurea")
+            elif postas and props - LUGAR:
+                msg = (f"1 · build-catalog.mjs:{base + linha} — `{um.strip()}`: a classe do site `.{postas[0]}` está no "
+                       f"elemento da peça `.{na_peca[postas[0]]}` e a restiliza: a variação que falta se cria NA Aurea")
+            if msg:
+                chave = chave_congelada(um, corpo)
+                if achados is not None:
+                    achados.append((chave, msg))
+                if chave in lista["regras"]:
+                    usadas_regras.add(chave)
+                    n_congeladas += 1
+                else:
+                    erros.append(msg)
         for m in COR.finditer(corpo):
             erros.append(f"2 · build-catalog.mjs:{base + linha} — cor escrita (`{m.group(0)}…`) em `{sel.strip()[:50]}`: use um token")
         for m in MEDIDA.finditer(corpo):
@@ -191,20 +236,35 @@ def auditar():
             if l.lstrip().startswith("//"):
                 continue
             m = CONTROLE.search(l)
-            if m and not any(chave in l for chave in SEM_PECA):
-                erros.append(f"4 · {f.relative_to(RAIZ).as_posix()}:{n} — controle feito à mão (`{(m.group(1) or m.group(2))}`): "
-                             "use a peça da Aurea, ou declare o motivo em SEM_PECA")
+            if m and achados is not None:
+                achados.append((l.strip(), f"4 · {f.relative_to(RAIZ).as_posix()}:{n}"))
+            if m:
+                casou = [trecho for trecho in lista["controles"] if trecho in l]
+                if casou:
+                    usados_controles.update(casou)
+                    n_congeladas += 1
+                else:
+                    erros.append(f"4 · {f.relative_to(RAIZ).as_posix()}:{n} — controle feito à mão (`{(m.group(1) or m.group(2))}`): "
+                                 "use a peça da Aurea")
             if f != GERADOR and ESTILO_VISUAL.search(l):
                 avisos.append(f"5 · {f.relative_to(RAIZ).as_posix()}:{n} — estilo escrito no código")
-    return erros, avisos
+    for chave in sorted(set(lista["regras"]) - usadas_regras):
+        erros.append(f"lista · sobrou na lista congelada (grupo {lista['regras'][chave]}): `{chave}` não casa com nada — "
+                     "tire a linha (a lista só encolhe)")
+    for trecho in sorted(set(lista["controles"]) - usados_controles):
+        erros.append(f"lista · sobrou na lista congelada (grupo {lista['controles'][trecho]}): o controle `{trecho}` não "
+                     "existe mais — tire a linha")
+    return erros, avisos, n_congeladas
 
 
 if __name__ == "__main__":
     sys.stdout.reconfigure(encoding="utf-8")
-    erros, avisos = auditar()
+    if len(sys.argv) > 1:
+        usar_raiz(sys.argv[1])
+    erros, avisos, n_congeladas = auditar()
     for e in erros:
         print("✗", e)
     for a in avisos:
         print("·", a)
-    print(f"\ntrava do site: {len(erros)} reprovação(ões), {len(avisos)} aviso(s)")
+    print(f"\ntrava do site: {len(erros)} reprovação(ões), {len(avisos)} aviso(s), {n_congeladas} na lista congelada")
     sys.exit(1 if erros else 0)
