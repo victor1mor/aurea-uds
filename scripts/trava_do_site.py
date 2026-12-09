@@ -82,6 +82,43 @@ def sem_parenteses(seletor):
     return seletor
 
 
+def partir_no_topo(texto):
+    """Parte na vírgula de FORA dos parênteses: a de dentro de um `:is(a, b)` não separa seletores (lote 154, 09/12/2026 —
+    o `sel.split(",")` cortava `:is(.site-theme .btn, a[…])` no meio)."""
+    partes, nivel, ini = [], 0, 0
+    for k, ch in enumerate(texto):
+        if ch in "([":
+            nivel += 1
+        elif ch in ")]":
+            nivel -= 1
+        elif ch == "," and nivel == 0:
+            partes.append(texto[ini:k])
+            ini = k + 1
+    partes.append(texto[ini:])
+    return [p for p in (x.strip() for x in partes) if p]
+
+
+def abrir_is(seletor):
+    """`:is(a, b)` e `:where(a, b)` viram um seletor por alternativa: o que está dentro deles É o elemento. Sem isto, o
+    `sem_parenteses` apagava o `:is()` do fim e o sujeito virava o ancestral (`.x :is(.btn)` passaria como `.x`)."""
+    m = re.search(r":(?:is|where)\(", seletor)
+    if not m:
+        return [seletor]
+    nivel, k = 1, m.end()
+    while k < len(seletor) and nivel:
+        nivel += {"(": 1, ")": -1}.get(seletor[k], 0)
+        k += 1
+    dentro = seletor[m.end():k - 1]
+    saida = []
+    for alt in partir_no_topo(dentro):
+        saida.extend(abrir_is(seletor[:m.start()] + alt + seletor[k:]))
+    return saida
+
+
+def seletores(sel):
+    return [s for parte in partir_no_topo(sel) for s in abrir_is(parte)]
+
+
 def sujeito(seletor):
     """A parte da direita de um seletor complexo, sem pseudo-classe nem pseudo-elemento."""
     partes = re.split(r"\s*[>+~]\s*|\s+", sem_parenteses(seletor).strip())
@@ -123,7 +160,7 @@ def auditar():
     css, base = css_do_site()
     na_peca = classes_postas_nas_pecas(core)
     for sel, corpo, linha in regras(css):
-        for um in sel.split(","):
+        for um in seletores(sel):
             s = sujeito(um)
             do_core = [c for c in re.findall(r"\.([\w-]+)", s) if c in core]
             if do_core:

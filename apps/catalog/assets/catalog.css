@@ -9180,7 +9180,7 @@ button.graph-node-body { cursor:pointer; }
 .demo:has(.demo-frame) { height:var(--demo-height); }
 .demo:has(.demo-frame[data-altura="conteudo"]) { height:auto; }
 .demo-frame[data-altura="conteudo"] { flex:none; }
-.demo { --demo-height:clamp(14rem, calc(100dvh - 19rem), 32rem); min-height:var(--demo-height); display:flex; flex-direction:column; padding:0; border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); overflow:hidden; }
+.demo { --demo-height:clamp(calc(var(--space-16) * 3 + var(--space-8)), calc(100dvh - var(--space-16) * 4 - var(--space-12)), calc(var(--space-16) * 8)); min-height:var(--demo-height); display:flex; flex-direction:column; padding:0; border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); overflow:hidden; }
 /* As abas (.demo-tabs), os painéis (.demo-panel) e o código (.demo-code) do demo são os do core (a peça
    CodeBlock preview): o site não repete as regras deles (a trava do site, lote T, 17/10/2026). */
 .demo-lede { margin:0 0 var(--space-3); }
@@ -9248,7 +9248,7 @@ button.graph-node-body { cursor:pointer; }
    num invólucro (".btn-kbds"): é ELE que vai para a ponta — a regra só na tecla parou de alcançar (o Victor viu). */
 .site-search > .kbd, .site-search > .btn-kbds { margin-inline-start:auto; }
 /* "Related Components" em cartões, e o "All Components" em grade de 3, como a referência. */
-.related-grid, .cat-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap:var(--space-4); }
+.related-grid, .cat-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, calc(var(--space-16) * 4 - var(--space-4))), 1fr)); gap:var(--space-4); }
 .cat-grid { gap:var(--space-10) var(--space-4); }
 .related-card { display:grid; gap:var(--space-1); padding:var(--space-4); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:inherit; text-decoration:none; }
 @media (hover:hover) { a.related-card:hover { border-color:transparent; } }
@@ -9269,35 +9269,32 @@ button.graph-node-body { cursor:pointer; }
 /* Sem o índice da direita (o desenho não tem): a página ocupa também a coluna dele, e o bloco não para nos 900 do texto. */
 @media (min-width:80em) { .site-shell:has(.cat-b) > .content.content { grid-column:3 / 5; } }
 .app-shell-docs > .content > .cat-b { max-inline-size:none; }
-.cat-vista .segmented :is(button,a) { display:inline-flex; align-items:center; gap:var(--space-2); }
-.cat-vista .segmented .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 /* O trilho no --fill-1 (no claro, o --fill-2 deixava o "List" a menos de 4,5:1 — o mesmo achado da chave Web | Native). */
 .cat-vista .segmented { background:var(--fill-1); }
 .cat-palco { min-block-size:calc(var(--space-12) * 6 + var(--space-3)); }
 .cat-palco-texto { inline-size:64%; }
 .cat-busca { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-3); margin-block-start:var(--space-6); }
 /* A busca um pouco mais estreita que a do desenho (o Victor, 01/11/2026): cresce até 25rem (400). */
-.cat-campo { flex:0 1 25rem; min-inline-size:0; }
+.cat-campo { flex:0 1 calc(var(--space-20) * 5); min-inline-size:0; }
 .cat-pecas { inset-inline-start:66%; }
 .cat-peca-1 { inset-inline-start:4%; inset-block-start:9%; } .cat-peca-1 > .intro-boia { rotate:-6deg; }
 .cat-peca-2 { inset-inline-end:4%; inset-block-start:38%; } .cat-peca-2 > .intro-boia { rotate:5deg; animation-delay:-3s; }
 .cat-peca-3 { inset-inline-start:0; inset-block-start:68%; } .cat-peca-3 > .intro-boia { rotate:2deg; animation-delay:-5s; }
 .cat-numerao { display:flex; align-items:baseline; gap:var(--space-2); padding:var(--space-3) var(--space-5); border-radius:var(--radius-card);
   background:var(--primary); color:var(--primary-foreground); box-shadow:var(--shadow-md); font-weight:var(--weight-semibold); font-size:var(--text-sm); }
-.cat-numerao b { font-family:var(--font-code); font-size:var(--text-5xl); line-height:1; letter-spacing:-.05em; }
+.cat-numerao b { font-family:var(--font-code); font-size:var(--text-5xl); line-height:1; letter-spacing:calc(var(--tracking-tight) * 5); }
 .cat-capsula { display:flex; align-items:center; gap:var(--space-2); font-weight:var(--weight-semibold); font-size:var(--text-sm); }
 .cat-chave { display:inline-flex; }
 .cat-visto { display:grid; place-items:center; inline-size:var(--space-6); block-size:var(--space-6); border-radius:var(--radius-full); background:var(--primary); color:var(--primary-foreground); }
-.cat-visto .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 .cat-conta { margin:var(--space-4) var(--space-1) 0; font-family:var(--font-code); font-size:var(--text-sm); color:var(--muted-foreground); }
 .cat-conta b { color:var(--foreground); font-weight:var(--weight-medium); }
 /* AS FAMÍLIAS: o número, o ladrilho na cor da categoria, o nome e a contagem; a grade de quatro. */
 .cat-familia { padding-block-start:var(--space-10); scroll-margin-block-start:var(--space-24); }
 .cat-familia[hidden] { display:none; }
 .cat-familia-topo { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-3); margin-block-end:var(--space-4); }
-.cat-familia-num { font-family:var(--font-code); font-weight:var(--weight-semibold); font-size:var(--text-3xl); line-height:1; letter-spacing:-.04em; color:var(--muted-foreground); }
+.cat-familia-num { font-family:var(--font-code); font-weight:var(--weight-semibold); font-size:var(--text-3xl); line-height:1; letter-spacing:calc(var(--tracking-tight) * 4); color:var(--muted-foreground); }
 .cat-familia-tile { inline-size:var(--space-10); block-size:var(--space-10); }
-.cat-familia-topo h2 { margin:0; font-family:var(--font-heading); font-size:var(--text-2xl); font-weight:var(--weight-bold); letter-spacing:-.02em; }
+.cat-familia-topo h2 { margin:0; font-family:var(--font-heading); font-size:var(--text-2xl); font-weight:var(--weight-bold); letter-spacing:calc(var(--tracking-tight) * 2); }
 .cat-familia-conta { font-family:var(--font-code); font-size:var(--text-xs); color:var(--muted-foreground); }
 .cat-cartoes { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:var(--space-3); }
 /* A BUSCA DO SITE B (0.54.0, aprovada pela bancada em 01/11/2026, o item 2): o arranjo do SITE em volta da
@@ -9305,11 +9302,10 @@ button.graph-node-body { cursor:pointer; }
    extranegrito, o texto 18, o endereço em mono e o "Open the page"), as sugestões numa linha própria acima das teclas, e a
    chave "Components for" na ponta do pé. */
 .site-busca-filtros { flex-wrap:wrap; }
-.site-busca-filtros .badge { margin-inline-start:var(--space-2); }
+.site-busca-conta { margin-inline-start:var(--space-2); }
 .site-busca-previa { display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-4); min-inline-size:0; }
 .site-busca-area { gap:var(--space-2); background:var(--card); padding-inline:var(--space-1) var(--space-3); block-size:var(--space-8); }
 .command-item-tile.site-busca-tile { inline-size:var(--space-6); block-size:var(--space-6); }
-.site-busca-tile .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 .site-busca-titulo { margin:0; font-family:var(--font-heading); font-size:var(--text-3xl); font-weight:var(--weight-extrabold); line-height:var(--leading-tight); }
 .site-busca-texto { margin:0; font-size:var(--text-lg); color:var(--muted-foreground); }
 .site-busca-end { font-family:var(--font-code); font-size:var(--text-sm); overflow-wrap:anywhere; }
@@ -9327,7 +9323,7 @@ button.graph-node-body { cursor:pointer; }
   row-gap:var(--space-3); padding:var(--space-2) var(--space-2) var(--space-3); }
 .cat-cartao > .badge { max-inline-size:100%; overflow:hidden; }
 .cat-cartao[hidden] { display:none; }
-.cat-previa { position:relative; contain:paint; grid-column:1 / -1; display:grid; place-items:center; block-size:8.5rem; overflow:hidden; border-radius:var(--radius-lg); background:var(--background); }
+.cat-previa { position:relative; contain:paint; grid-column:1 / -1; display:grid; place-items:center; block-size:calc(var(--space-16) * 2 + var(--space-2)); overflow:hidden; border-radius:var(--radius-lg); background:var(--background); }
 /* O "TORTO" (o item 7, efeito do site): a prévia inclinada; com o mouse no cartão, endireita, cresce e sobe. */
 .cat-previa-torta { display:flex; align-items:center; justify-content:center; zoom:.8; transform:rotate(-3deg) scale(.96); transition:transform var(--duration-slow) var(--ease-emphasized); }
 @media (hover:hover) { .cat-cartao:hover .cat-previa-torta { transform:translateY(calc(-1 * var(--space-05))) scale(1.06); } }
@@ -9602,7 +9598,6 @@ button.graph-node-body { cursor:pointer; }
 .site-shell .site-plataforma .segmented a { flex:1 1 0; gap:calc(var(--space-1) + var(--space-05));
   padding-inline:calc(var(--space-3) + var(--space-05)); font-size:var(--text-sm); font-weight:var(--weight-semibold); }
 .site-shell .site-plataforma .segmented a.active { color:var(--primary-emphasis); }
-.site-shell .site-plataforma .segmented .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 .site-shell > .sidebar .sidebar-nav { gap:0; }
 .site-shell > .sidebar .sidebar-nav > .sidebar-list { gap:calc(var(--space-1) + var(--space-05)); }
 .site-shell > .sidebar .sidebar-group-head { margin:0; }
@@ -9613,7 +9608,6 @@ button.graph-node-body { cursor:pointer; }
 .site-shell > .sidebar .sidebar-group-caret { color:var(--muted-foreground); opacity:1; }
 .site-shell .site-grupo-num { inline-size:var(--space-5); margin:0; line-height:normal; }
 .site-shell .site-grupo-tile { margin:0; }
-.site-shell .site-grupo-tile .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 .site-shell .site-grupo-nome { font-size:var(--text-sm); line-height:normal; }
 .site-shell > .sidebar .sidebar-group-list > .sidebar-list { gap:var(--space-05); padding-inline-start:calc(var(--space-7) + var(--space-05));
   margin-block-end:calc(var(--space-1) + var(--space-05)); }
@@ -9637,7 +9631,6 @@ button.graph-node-body { cursor:pointer; }
 /* A LATERAL QUE ACOMPANHA (Patterns, o lote 118): os padrões do componente da página abertos embaixo dele, com o recuo da
    lista de um grupo de Components; e o componente marcado (a letra do texto, forte), sem a cápsula, que é do padrão atual. */
 .site-shell .site-grupo-tile.site-item-tile { inline-size:var(--space-6); block-size:var(--space-6); margin-inline-end:calc(var(--space-2) + var(--space-05)); }
-.site-shell .site-item-tile .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 /* Os padrões abertos são a lista de um grupo de Components: o mesmo recuo (30), e a cápsula e o texto dos itens os de lá
    (o Victor, 28/11/2026: "não está como a sidebar das outras páginas"). A coluna da lista é minmax(0, 1fr): sem isso, a
    coluna da grade esticava até o nome inteiro do padrão, a cápsula do escolhido passava da borda e a lateral rolava de lado
@@ -9653,7 +9646,6 @@ button.graph-node-body { cursor:pointer; }
 .site-shell .toc-progress-value { line-height:normal; }
 .site-shell > .app-shell-aside .toc a { min-block-size:var(--control-h-lg); padding:0 calc(var(--space-3) + var(--space-05)); border:0; border-radius:var(--radius-full); font-size:var(--text-sm); }
 .site-shell .site-toc-topo { min-block-size:var(--control-h-lg); margin-block-start:var(--space-2); gap:var(--space-2); padding-inline:calc(var(--space-3) + var(--space-05)); }
-.site-shell .site-toc-topo .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 
 /* A abertura: o palco de 380; a trilha a 14 dos lados; o resumo em 20; os botões de 44, a 26 do texto, 10 entre eles. */
 .intro-palco { min-block-size:calc(var(--space-12) * 8 - var(--space-1)); }
@@ -9690,7 +9682,6 @@ button.graph-node-body { cursor:pointer; }
 .intro-identidade-desenho[data-jeito="coluna"] { gap:calc(var(--space-2) + var(--space-05)); }
 .intro-identidade-desenho[data-jeito="metades"] { gap:0; }
 .intro-identidade-desenho > .icon { inline-size:var(--space-10); block-size:var(--space-10); }
-.intro-pacote .intro-tile .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 .intro-pacote { gap:calc(var(--space-2) + var(--space-05));
   padding:calc(var(--space-4) + var(--space-05) - var(--border-width)) calc(var(--space-4) + var(--space-05) - var(--border-width)) calc(var(--space-3) + var(--space-05) - var(--border-width)); }
 .intro-instalar { padding-inline-start:calc(var(--space-3) + var(--space-05)); }
