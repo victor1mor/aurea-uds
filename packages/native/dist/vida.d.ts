@@ -1,5 +1,5 @@
 import * as React from "react";
-import { Animated, type LayoutChangeEvent, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
+import { Animated, View, type LayoutChangeEvent, type StyleProp, type TextStyle, type ViewStyle } from "react-native";
 type Fisica = {
     readonly stiffness: number;
     readonly damping: number;
@@ -113,6 +113,32 @@ export declare function useEntradaDeLado(chave: unknown, lado: number): {
  * movimento — ou enquanto o sistema não respondeu — o valor fica em 1, e nada se move.
  */
 export declare function useEntradaQueAssenta(aberto: boolean, mola?: Fisica): Animated.Value;
+/**
+ * A JANELA QUE NASCE DE UM ELEMENTO (o lote 153 — o par do `origin` da `Dialog` da web, a "olhada rápida"; o Victor,
+ * 09/12/2026, *"b sim"*). Ao abrir, a janela sai da caixa do elemento (um cartão) e cresce até o lugar dela com a mola
+ * suave; o conteúdo aparece depois do primeiro terço. Ao fechar, ela volta para dentro do elemento com a mola firme (sai
+ * mais rápido do que entra), e só então o `Modal` some — `visivel` segura a janela na tela durante a volta.
+ *
+ * O aparelho não tem a passagem de um elemento para outro pronta: aqui ela é feita à mão, medindo as duas caixas
+ * (`measureInWindow`) e levando a janela do centro de uma ao centro da outra (`translate` e `scale`, pelo motor do
+ * aparelho). Até medir, a janela fica invisível — sem o quadro em que ela aparece no lugar final antes de pular para o cartão.
+ *
+ * Sem `origem`, com menos movimento, ou enquanto o sistema não respondeu: `ativa` é falso e a janela abre como sempre.
+ */
+type CaixaDoNativo = React.ComponentRef<typeof View>;
+type EstiloVivo = Animated.WithAnimatedValue<ViewStyle> | null;
+/** O que a `useJanelaQueNasce` devolve à janela. */
+export interface JanelaQueNasce {
+    ativa: boolean;
+    visivel: boolean;
+    saindo: boolean;
+    superficie: React.RefObject<CaixaDoNativo | null>;
+    aoMedir: () => void;
+    estiloDaJanela: EstiloVivo;
+    estiloDoConteudo: EstiloVivo;
+    estiloDoVeu: EstiloVivo;
+}
+export declare function useJanelaQueNasce(origem: React.RefObject<CaixaDoNativo | null> | undefined, aberto: boolean): JanelaQueNasce;
 /** O estilo de quem assenta: aparece no primeiro terço, sobe `sobe` e cresce de `escala` até 1. */
 export declare function estiloQueAssenta(v: Animated.Value, { sobe, lado, escala }: {
     sobe?: number;

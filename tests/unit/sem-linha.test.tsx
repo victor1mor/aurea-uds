@@ -118,6 +118,10 @@ const LINHA_PERMITIDA_CSS: {seletor: string; prop: string; valor?: string; media
   {seletor: '[data-contrast="high"] .card', prop: "border-color", valor: "var(--input-strong)"},
   {seletor: '[data-contrast="high"] .btn', prop: "box-shadow", valor: "inset 0 0 0 var(--border-width) var(--input-strong)"},
   {seletor: '[data-contrast="high"] .btn.btn-primary', prop: "box-shadow", valor: "inset 0 0 0 var(--border-width) var(--primary-foreground)"},
+  // O ANEL DO RETRATO SOB O MOUSE (o lote 153; o Victor, 09/12/2026, olhando a bancada: "c sim"): no `AvatarGroup`, o retrato
+  // que vem para a frente ganha um anel na cor da marca. Só nesse seletor, só sob o mouse, só com essa cor e essa espessura.
+  {seletor: ".avatar-group .avatar:not(.avatar-count):hover", prop: "box-shadow",
+    valor: "0 0 0 calc(var(--border-width) * 2) var(--primary)", media: "@media (hover:hover)"},
 ];
 
 // OS ESTILOS DE ARO (ADR-0084, 27/10/2026): o Victor aprovou em 26/10/2026, pelo nome, os estilos que SÃO um aro — o

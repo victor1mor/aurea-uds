@@ -499,6 +499,72 @@ export function useEntradaQueAssenta(aberto, mola) {
     }, [aberto, reduzir]);
     return v;
 }
+export function useJanelaQueNasce(origem, aberto) {
+    const t = useAureaTokens();
+    const reduzir = useReduceMotion();
+    const pode = !!origem && reduzir === false;
+    const p = React.useRef(new Animated.Value(1)).current;
+    const superficie = React.useRef(null);
+    const [saindo, setSaindo] = React.useState(false);
+    const [pronta, setPronta] = React.useState(true);
+    const [delta, setDelta] = React.useState({ x: 0, y: 0, sx: 1, sy: 1 });
+    const esperandoMedida = React.useRef(false);
+    // Nasce só a janela que ABRIU com tudo pronto (a origem e a resposta do sistema). A que já estava aberta quando o sistema
+    // respondeu fica a de sempre até fechar — sem trocar de jeito no meio.
+    const [nascendo, setNascendo] = React.useState(false);
+    React.useLayoutEffect(() => {
+        if (aberto) {
+            setNascendo(pode);
+            if (pode) {
+                esperandoMedida.current = true;
+                setPronta(false);
+                setSaindo(false);
+                p.stopAnimation();
+                p.setValue(1);
+            }
+            return;
+        }
+        esperandoMedida.current = false;
+        if (!nascendo)
+            return;
+        setNascendo(false);
+        setSaindo(true);
+        Animated.spring(p, { toValue: 0, ...t.spring.springFirm, useNativeDriver: driverNativo() }).start(() => setSaindo(false));
+    }, [aberto]);
+    const aoMedir = React.useCallback(() => {
+        if (!esperandoMedida.current)
+            return;
+        esperandoMedida.current = false;
+        const o = origem?.current, j = superficie.current;
+        if (typeof o?.measureInWindow !== "function" || typeof j?.measureInWindow !== "function") {
+            setPronta(true);
+            return;
+        }
+        o.measureInWindow((ox, oy, ow, oh) => j.measureInWindow((jx, jy, jw, jh) => {
+            if (!ow || !oh || !jw || !jh) {
+                setPronta(true);
+                return;
+            }
+            setDelta({ x: ox + ow / 2 - (jx + jw / 2), y: oy + oh / 2 - (jy + jh / 2), sx: ow / jw, sy: oh / jh });
+            p.setValue(0);
+            setPronta(true);
+            Animated.spring(p, { toValue: 1, ...t.spring.springSmooth, useNativeDriver: driverNativo() }).start();
+        }));
+    }, [origem, p, t.spring.springSmooth]);
+    const ativa = (nascendo && aberto) || saindo;
+    const de = (v, ate) => p.interpolate({ inputRange: [0, 1], outputRange: [v, ate] });
+    return {
+        ativa,
+        visivel: aberto || saindo,
+        saindo,
+        superficie,
+        aoMedir,
+        estiloDaJanela: ativa ? { opacity: pronta ? 1 : 0, transform: [{ translateX: de(delta.x, 0) }, { translateY: de(delta.y, 0) },
+                { scaleX: de(delta.sx, 1) }, { scaleY: de(delta.sy, 1) }] } : null,
+        estiloDoConteudo: ativa ? { opacity: p.interpolate({ inputRange: [0, 0.4, 1], outputRange: [0, 0, 1], extrapolate: "clamp" }) } : null,
+        estiloDoVeu: ativa ? { opacity: p.interpolate({ inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp" }) } : null,
+    };
+}
 /** O estilo de quem assenta: aparece no primeiro terço, sobe `sobe` e cresce de `escala` até 1. */
 export function estiloQueAssenta(v, { sobe = 0, lado = 0, escala = 1 }) {
     const transform = [];

@@ -1,5 +1,5 @@
 import * as React from "react";
-import { type StyleProp, type ViewStyle } from "react-native";
+import { View, type StyleProp, type ViewStyle } from "react-native";
 export interface DialogProps {
     /**
      * Controlado, SEMPRE — mesmo contrato da web. A caixa nunca se fecha sozinha: ela pede, por
@@ -15,6 +15,12 @@ export interface DialogProps {
     onClose: () => void;
     /** O corpo rola. Desligue quando o conteúdo já rola por conta própria. */
     scroll?: boolean;
+    /**
+     * De onde a janela nasce (o lote 153, a olhada rápida — o mesmo nome da web): o `ref` de uma `View` — a que envolve um
+     * `Card`. Ao abrir, a janela sai da caixa dela e cresce até o meio; ao fechar, volta para dentro dela. Com menos
+     * movimento, abre como sempre.
+     */
+    origin?: React.RefObject<React.ComponentRef<typeof View> | null>;
     style?: StyleProp<ViewStyle>;
     testID?: string;
 }
@@ -30,7 +36,7 @@ export interface DialogProps {
  * iOS and Android"*, `Modal.d.ts:36`). Sem ele o botão voltar do Android não faz nada e a caixa
  * fica presa — o equivalente exato de um diálogo web que ignora `Escape`.
  */
-export declare function Dialog({ open, title, children, footer, onClose, scroll, style, testID, }: DialogProps): React.JSX.Element;
+export declare function Dialog({ open, title, children, footer, onClose, scroll, origin, style, testID, }: DialogProps): React.JSX.Element;
 export interface ConfirmDialogProps {
     open: boolean;
     /** A pergunta nas palavras do que está em jogo — "Apagar este lançamento?", não "Tem certeza?". */

@@ -472,6 +472,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Observability · ops](https://aureauds.dev/recipe-observability-ops.md)
 
 ## Releases
+- [v0.112.0](https://aureauds.dev/release-v0-112-0.md): The last motion effects — cost segments as bars, a native quick look from a card, a tilted hero image that settles, a ring on the hovered avatar, and a Write button that grows into its dialog.
 - [v0.111.0](https://aureauds.dev/release-v0-111-0.md): The rest of the motion effects across text fields, choice fields, buttons and navigation, notices and overlays, charts and tables, and agents and chat — with the new options some of them need.
 - [v0.110.0](https://aureauds.dev/release-v0-110-0.md): A white Toolbar with a shadow, the list group title of the menu, body text at 1.5, lighter shadows in the light theme, React Native 0.82 or newer, and a minified stylesheet.
 - [v0.109.0](https://aureauds.dev/release-v0-109-0.md): The transparent border no longer pushes content in, 44px touch targets on native, the native Accordion gets the web props, and the web SearchField gets the native search props.

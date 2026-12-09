@@ -1,5 +1,5 @@
-import {createElement as h, Fragment} from "react";
-import {Sidebar, Badge, Avatar, IconButton, Kbd, SearchField, useSidebar} from "../../../packages/react/dist/index.js";
+import {createElement as h, Fragment, useRef, useState} from "react";
+import {Sidebar, Badge, Avatar, IconButton, Kbd, SearchField, useSidebar, Button, Dialog, Field, Input, Textarea} from "../../../packages/react/dist/index.js";
 import {ComAtual, NavComAtual} from "./_estado.mjs";
 // O atual que o clique move (06/11/2026): o exemplo guarda o atual, como a rota do app guardaria — ver `ComAtual`.
 const SidebarVivo = (p) => h(ComAtual, {componente: Sidebar, ...p});
@@ -59,6 +59,31 @@ const moldura = (props, rotulo = "Sidebar") => {
     !direita && h("main", null));
 };
 const demo = (props) => moldura(props);
+
+// O "ESCREVER" QUE CRESCE ATÉ O COMPOSITOR (o lote 153): o botão mora no topo da lateral (`header`), e a janela de escrever
+// é a `Dialog` com `origin` apontando para ele — ao abrir, ela sai do botão e cresce até o lugar dela; ao fechar, volta
+// para dentro dele. Nenhuma opção nova na lateral: o `header` já recebe o botão do app, e o `ref` dele é o `origin`.
+const CAIXAS = [
+  {id: "inbox", label: "Inbox", icon: "tray", href: "#", badge: 4},
+  {id: "drafts", label: "Drafts", icon: "file", href: "#"},
+  {id: "sent", label: "Sent", icon: "paper-plane-tilt", href: "#"},
+  {id: "archive", label: "Archive", icon: "archive", href: "#"},
+];
+function EscreverVivo() {
+  const [aberto, setAberto] = useState(false);
+  const escrever = useRef(null);
+  const topo = h(Button, {ref: escrever, variant: "primary", fullWidth: true, leadingIcon: "pencil-simple",
+    onPress: () => setAberto(true)}, "Write");
+  return h(Fragment, null,
+    moldura({label: "Mail", current: "inbox", items: CAIXAS, header: topo}, "Mail"),
+    h(Dialog, {open: aberto, onClose: () => setAberto(false), title: "New message", origin: escrever,
+      footer: h(Fragment, null, h(Button, {variant: "secondary", onPress: () => setAberto(false)}, "Discard"),
+        h(Button, {variant: "primary", onPress: () => setAberto(false)}, "Send"))},
+      h("div", {style: {display: "grid", gap: "var(--space-4)"}},
+        h(Field, {label: "To"}, h(Input, {defaultValue: "team@acme.dev"})),
+        h(Field, {label: "Subject"}, h(Input, null)),
+        h(Field, {label: "Message"}, h(Textarea, {rows: 4})))));
+}
 
 // O topo e o pé fixos (4-C, 23/10/2026): a marca do app em cima, a pessoa e o sair embaixo — a variação 11 das quinze
 // laterais aprovadas pelo Victor. Os mesmos três itens: a lista do meio é a de sempre.
@@ -295,6 +320,22 @@ export default {
       layoutProprio: true,
       render: () => moldura({label: "Components with parts rail", variant: "flush", collapsed: true, current: "button",
         items: ITENS, header: h(Fragment, null, marcaDoApp, ...busca), footer: pessoa}),
+    },
+    {
+      title: "A Write button that grows into the composer",
+      description: "Put the app's Write button in the header and point the Dialog's origin at it: the composer grows out of "
+        + "the button and goes back into it when it closes. With reduced motion, it opens as usual.",
+      code: `const write = useRef(null);
+<Sidebar label="Mail" current="inbox" items={items}
+  header={<Button ref={write} variant="primary" fullWidth leadingIcon="pencil-simple"
+    onPress={() => setOpen(true)}>Write</Button>} />
+<Dialog open={open} onClose={() => setOpen(false)} title="New message" origin={write}
+  footer={<Button variant="primary">Send</Button>}>
+  …
+</Dialog>`,
+      embed: true,
+      layoutProprio: true,
+      render: () => h(EscreverVivo),
     },
     {
       title: "Bring your own navigation",

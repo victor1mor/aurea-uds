@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.112.0
+
+December 9, 2026
+
+The last motion effects — cost segments as bars, a native quick look from a card, a tilted hero image that settles, a ring on the hovered avatar, and a Write button that grows into its dialog.
+
+[Read full release notes →](https://aureauds.dev/release-v0-112-0.md)
+
 ## v0.111.0
 
 December 5, 2026

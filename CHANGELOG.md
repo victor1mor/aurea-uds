@@ -524,6 +524,40 @@ como deveria funcionar"*.
 
 ---
 
+## [0.112.0] — 2026-12-09
+
+**O lote 153: os últimos efeitos do kit, depois da 0.111.0.** O que a conferência de 05/12/2026 achou pela metade (o
+"Escrever" da lateral e a inclinação da abertura) e as três coisas que uma sessão tinha deixado de fora sem perguntar ao
+Victor — o gasto em barras, a olhada rápida no celular e o anel do retrato. Tudo visto na bancada funcional, hoje ×
+proposta, na Gold e na Ember, nos dois temas, com e sem "menos movimento" (o Victor, 09/12/2026: *"pode, aprovo os dois;
+a, b e c sim"*). A regra de movimento é a da ADR-0096: tempo e curva só dos tokens, e com menos movimento nada se move.
+
+### Adicionado
+
+- **`CostMeter segmentsLayout="bars"`** (web): cada parte do gasto ganha uma barra — a maior enche a barra inteira, as
+  outras na proporção dela — e as barras enchem uma depois da outra quando o medidor aparece, com a mola suave. O valor
+  continua escrito ao lado. Sem a opção, a lista de antes (`"list"`, o padrão).
+- **`Dialog origin`** (nativo, o mesmo nome da web): a janela nasce de uma `View` (a que envolve um `Card`) e volta para
+  ela ao fechar, com a mola firme — a "olhada rápida". Medida à mão nas duas caixas (o aparelho não tem a passagem pronta).
+  Sem `origin`, com menos movimento, ou aberta antes de o sistema responder, a janela de sempre. ⚠ Visto no navegador
+  (`react-native-web`); falta o teste num aparelho Android.
+- **O "Write" da `Sidebar`** (web, só exemplo): o botão do app no `header` da lateral e a `Dialog` com `origin` apontando
+  para ele — a janela de escrever cresce do botão e volta para ele. Nenhuma opção nova na lateral.
+
+### Mudou
+
+- **`Section variant="hero"` com `reveal`** (web): a imagem ao lado do texto assenta de uma leve inclinação 3D (chega
+  deitada para trás, presa pela borda de cima, e se endireita com a mola suave). Quem já usa `reveal` passa a ver isso.
+- **`AvatarGroup`** (web): sob o mouse, o retrato que vem para a frente ganha um anel na cor da marca — uma exceção do
+  Victor à regra "sem linha" ([ADR-0072](decisions/0072-sem-linha.md)), nomeada no `tests/unit/sem-linha.test.tsx`.
+
+### As provas
+
+- `tests/unit/lote153-ultimos-efeitos.test.tsx` e `tests/unit/native-lote153-janela.test.tsx`: com o pacote de antes (a
+  0.111.0), 7 das 11 reprovam; as 4 que passam são as guardas (sem a opção, sem `origin`, menos movimento).
+
+---
+
 ## [0.111.0] — 2026-12-05
 
 **A leva 147 a 152: o resto dos efeitos do kit, tudo.** Os efeitos que faltavam nas peças que já existem, inclusive os que

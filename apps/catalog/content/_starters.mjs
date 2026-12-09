@@ -1541,10 +1541,11 @@ export function Actions() {
       {
         title: "An opening that rises",
         description: "With reveal, on load the eyebrow, title, description and actions rise in reading order, and the media after them. "
-          + "They rise from behind a line, without fading. With reduced motion, the opening appears still.",
+          + "They rise from behind a line, without fading, and the media settles from a slight 3D tilt. With reduced motion, the opening appears still.",
         code: `<Section variant="hero" reveal titleAs="h2" title="Reports, ready by nine"
   description="Every team gets its numbers before the first meeting."
-  actions={<Button variant="primary">Get started</Button>} />`,
+  actions={<Button variant="primary">Get started</Button>}
+  media={<Card>…</Card>} />`,
         render: () => h(Abertura152),
       },
       eixo({titulo: "An opening further down", descricao: "On the hero, the title is the page's h1 by default; titleAs=\"h2\" when the band opens a section further down the page.",
@@ -2174,6 +2175,18 @@ export function Actions() {
           + "When a point arrives, only the new stretch draws.",
         code: `<CostMeter label="Spend this month" spent={30} limit={100} history={[4, 11, 19, 30]} period="This month" />`,
         render: () => h(Gasto152),
+      },
+      {
+        title: "Segments as bars",
+        description: "segmentsLayout=\"bars\" gives each segment a bar, and the bars fill one after another when the meter appears. "
+          + "The largest segment fills its bar; the others are in proportion to it. With reduced motion, they appear full.",
+        code: `<CostMeter spent={72.3} limit={100} period="This month" segmentsLayout="bars" segments={[
+  {id: "m", label: "Models", amount: 41.2},
+  {id: "s", label: "Search", amount: 18.6},
+  {id: "st", label: "Storage", amount: 9.4},
+  {id: "e", label: "Email", amount: 3.1},
+]} />`,
+        render: () => h(Partes153),
       },
     ],
   },
@@ -3227,9 +3240,19 @@ function Memoria152() {
   return h("div", {style: {...stack, ...wide}}, h(A.Field, {label: "New memory"}, h(A.Input, {ref, defaultValue: "Works from Lisbon"})),
     h(A.Button, {variant: "secondary", size: "sm", onPress: guardar}, "Remember"), h(A.MemoryLedger, {label: "Memory", records: rs, enterFrom: campo}));
 }
+function Partes153() {
+  const [k, setK] = useState(0);
+  return h("div", {style: {display: "grid", width: "100%", maxWidth: "var(--breakpoint-xs)", gap: "var(--space-3)"}},
+    h(A.Button, {variant: "secondary", size: "sm", onPress: () => setK((x) => x + 1)}, "Load it again"),
+    h(A.CostMeter, {key: k, spent: 72.3, limit: 100, period: "This month", segmentsLayout: "bars", segments: [
+      {id: "m", label: "Models", amount: 41.2}, {id: "s", label: "Search", amount: 18.6},
+      {id: "st", label: "Storage", amount: 9.4}, {id: "e", label: "Email", amount: 3.1}]}));
+}
 function Abertura152() {
   const [k, setK] = useState(0);
   return h("div", {style: {display: "grid", width: "100%", gap: "var(--space-3)"}}, h(A.Button, {variant: "secondary", size: "sm", onPress: () => setK((x) => x + 1)}, "Load it again"),
     h(A.Section, {key: k, variant: "hero", reveal: true, spacing: "sm", titleAs: "h2", title: "Reports, ready by nine",
-      description: "Every team gets its numbers before the first meeting.", actions: h(A.Button, {variant: "primary"}, "Get started")}));
+      description: "Every team gets its numbers before the first meeting.", actions: h(A.Button, {variant: "primary"}, "Get started"),
+      media: h(A.Card, null, h(A.Card.Header, null, h(A.Card.Title, null, "Monday report"), h(A.Card.Description, null, "Ready at 8:52")),
+        h(A.Card.Content, null, h(A.KPI, {label: "Orders", value: "1,284", trend: "+12%", direction: "up", tone: "success", variant: "plain"})))}));
 }

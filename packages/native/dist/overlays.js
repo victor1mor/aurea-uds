@@ -70,7 +70,7 @@ import { KeyboardAvoiding } from "./inputs.js";
 import { Text } from "./text.js";
 import { useAureaStrings, useTokensDoApp, ForaDaMarca } from "./theme.js";
 import { useReduceMotion, driverNativo } from "./movimento.js";
-import { alturaDaParada, comResistencia, escolherParada, estiloQueAssenta, useEntradaQueAssenta, useSobeQuandoMuda } from "./vida.js";
+import { alturaDaParada, comResistencia, escolherParada, estiloQueAssenta, useEntradaQueAssenta, useJanelaQueNasce, useSobeQuandoMuda } from "./vida.js";
 const folha = criarFolha((t) => ({
     fundo: { flex: 1, backgroundColor: t.color.overlay },
     // 🔴 O FUNDO TOCÁVEL VIROU IRMÃO, NÃO ANCESTRAL — 10/09/2026, e a razão está no bloco
@@ -80,6 +80,8 @@ const folha = criarFolha((t) => ({
     // O lote 137: na folha de baixo, a cor do véu mora numa camada própria, que clareia com o arrasto.
     semCor: { backgroundColor: "transparent" },
     veu: { backgroundColor: t.color.overlay },
+    // O lote 153: a caixa do corpo da janela que nasce de um elemento — encolhe como o corpo, para ele continuar rolando.
+    corpoQueAparece: { flexShrink: 1, minHeight: 0 },
     centro: { flex: 1, alignItems: "center", justifyContent: "center", padding: t.size.space5 },
     // 0.32.0 (ADR-0066): a janela do pacote NATIVO da referência — recheio de 20 (era 24, o da web),
     // título 18 em peso médio e descrição 16 (no componente).
@@ -195,15 +197,21 @@ const naoAtravessa = { onStartShouldSetResponder: () => true };
  * iOS and Android"*, `Modal.d.ts:36`). Sem ele o botão voltar do Android não faz nada e a caixa
  * fica presa — o equivalente exato de um diálogo web que ignora `Escape`.
  */
-export function Dialog({ open, title, children, footer, onClose, scroll = true, style, testID, }) {
+export function Dialog({ open, title, children, footer, onClose, scroll = true, origin, style, testID, }) {
     const t = useTokensDoApp();
     const s = folha(t);
     const Corpo = scroll ? ScrollView : View;
+    // O lote 153: com `origin`, a janela nasce do elemento e volta para ele (`useJanelaQueNasce`); a entrada de sempre fica
+    // de fora, e o véu aparece junto com ela (o `Modal` sem o `fade` dele, que seria um segundo relógio).
+    const nasce = useJanelaQueNasce(origin, open);
+    const corpo = (_jsx(Corpo, { ...(scroll ? { contentContainerStyle: s.corpo } : { style: s.corpo }), children: _jsx(NaSuperficie.Provider, { value: true, children: children }) }));
     // O lote 137: a janela sobe 8 e cresce de 0,96 com a mola suave, enquanto o véu aparece (o `fade` do `Modal`).
     const entrada = useEntradaQueAssenta(open);
     // O lote 150: o título NOVO sobe (a janela aberta que muda de passo), como na web. Só texto.
     const sobe = useSobeQuandoMuda(typeof title === "string" || typeof title === "number" ? title : null);
-    return (_jsx(ForaDaMarca, { children: _jsx(Modal, { visible: open, transparent: true, animationType: "fade", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: onClose, testID: testID, children: _jsxs(View, { style: [s.fundo, s.centro], children: [_jsx(Pressable, { style: s.fundoDeToque, onPress: onClose, accessible: false, testID: testID ? `${testID}-fundo` : undefined }), _jsxs(Animated.View, { style: [s.superficie, estiloQueAssenta(entrada, { sobe: t.size.space2, escala: 0.96 }), style], children: [_jsx(Animated.View, { style: sobe, children: _jsx(Text, { size: "lg", weight: 500, accessibilityRole: "header", style: [s.tituloDaJanela, s.tituloComFechar], children: title }) }), _jsx(View, { style: s.fechar, children: _jsx(CloseButton, { onPress: onClose }) }), _jsx(Corpo, { ...(scroll ? { contentContainerStyle: s.corpo } : { style: s.corpo }), children: _jsx(NaSuperficie.Provider, { value: true, children: children }) }), footer ? _jsx(View, { style: s.rodape, children: footer }) : null] })] }) }) }));
+    return (_jsx(ForaDaMarca, { children: _jsx(Modal, { visible: nasce.visivel, transparent: true, animationType: nasce.ativa ? "none" : "fade", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: onClose, testID: testID, children: _jsxs(View, { style: [nasce.ativa ? null : s.fundo, s.centro], pointerEvents: nasce.saindo ? "none" : "auto", children: [nasce.ativa ? _jsx(Animated.View, { style: [s.fundoDeToque, s.veu, nasce.estiloDoVeu], pointerEvents: "none" }) : null, _jsx(Pressable, { style: s.fundoDeToque, onPress: onClose, accessible: false, testID: testID ? `${testID}-fundo` : undefined }), _jsxs(Animated.View, { ref: nasce.superficie, onLayout: nasce.aoMedir, style: [s.superficie, nasce.estiloDaJanela ?? estiloQueAssenta(entrada, { sobe: t.size.space2, escala: 0.96 }), style], children: [_jsx(Animated.View, { style: [sobe, nasce.estiloDoConteudo], children: _jsx(Text, { size: "lg", weight: 500, accessibilityRole: "header", style: [s.tituloDaJanela, s.tituloComFechar], children: title }) }), origin ? _jsx(Animated.View, { style: [s.fechar, nasce.estiloDoConteudo], children: _jsx(CloseButton, { onPress: onClose }) })
+                                : _jsx(View, { style: s.fechar, children: _jsx(CloseButton, { onPress: onClose }) }), origin ? _jsx(Animated.View, { style: [s.corpoQueAparece, nasce.estiloDoConteudo], children: corpo }) : corpo, footer ? (origin ? _jsx(Animated.View, { style: [s.rodape, nasce.estiloDoConteudo], children: footer })
+                                : _jsx(View, { style: s.rodape, children: footer })) : null] })] }) }) }));
 }
 /**
  * A decisão que não se desfaz.

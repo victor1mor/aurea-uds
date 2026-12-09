@@ -1471,7 +1471,8 @@ no git.
   presa ao `@media (prefers-contrast:more)` (e o do botão ligado cinza, ADR-0084). E os AROS dos estilos de aro, que o app
   escolhe (o segmento `ring`, o item `ring`, `white-ring` e `bar-ring` da barra de baixo, o ponto `ring` da linha do tempo —
   ADR-0084) e o FIO dos acabamentos (`ring`, o tom a 30% em volta do fundo suave — ADR-0086): sempre sombra por dentro,
-  nunca borda, e só quando escolhidos. Quem cobra: `tests/unit/sem-linha.test.tsx`
+  nunca borda, e só quando escolhidos. E o ANEL do retrato sob o mouse no `AvatarGroup` (o lote 153, 09/12/2026, o Victor
+  olhando a bancada: *"c sim"* — ADR-0072): por fora, no `--primary`, só onde há mouse. Quem cobra: `tests/unit/sem-linha.test.tsx`
   (o código, em todo estado) e a varredura "nenhuma peça desenha linha" (toda página, dois temas, três navegadores).
   **O CAMPO NO CLARO É BRANCO COM SOMBRA** (decisão do Victor, 22/10/2026, *"gostei Branco + sombra"*,
   [ADR-0078](decisions/0078-no-claro-o-campo-e-branco-com-sombra.md)): solto na página, a cor do cartão e o `--shadow-sm`

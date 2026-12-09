@@ -5,9 +5,9 @@
   "totals": {
     "modulos": 39,
     "componentes": 95,
-    "hooks": 47,
+    "hooks": 48,
     "aliasesLiterais": 76,
-    "propsDistintas": 244
+    "propsDistintas": 245
   },
   "aliases": {
     "AureaButtonAppearance": {
@@ -7187,6 +7187,12 @@
               "values": null
             },
             {
+              "name": "origin",
+              "optional": true,
+              "type": "React.RefObject<React.ComponentRef<typeof View> | null>",
+              "values": null
+            },
+            {
               "name": "style",
               "optional": true,
               "type": "StyleProp<ViewStyle>",
@@ -8238,6 +8244,7 @@
         "useAlturaQueSegue",
         "useEntradaDeLado",
         "useEntradaQueAssenta",
+        "useJanelaQueNasce",
         "useSobeQuandoMuda",
         "useMarcaQueEntra",
         "useEntradaNova",
