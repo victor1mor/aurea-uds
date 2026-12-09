@@ -765,6 +765,10 @@ export type SidebarPlacement="left"|"right";
 // `Sidebar.Nav`, `Sidebar.Show`) sabem se a lateral está recolhida por este contexto, interno: o estado de recolher
 // com gancho, para o app, é o 4-B.
 const SidebarContext=React.createContext<{collapsed:boolean;current?:string}>({collapsed:false});
+// DENTRO DE UMA LATERAL (o lote 156): a `Sidebar` liga para os filhos. A de dentro (a que o app põe na `navigation` do shell)
+// não entra no estado do provedor — nem o `id`, nem o recolhido —, e a da direita (a coluna do "On this page") também não:
+// o provedor é o da lateral da esquerda. Antes, as duas pegavam o `aurea-shell-nav` (dois no documento) e recolhiam junto.
+const DentroDeUmaLateral=React.createContext(false);
 // OS JEITOS DE RECOLHER (4-A, as quinze laterais). `icon`, o padrão: a trilha de ícones de sempre. `capsule`: a trilha com o
 // canto de cápsula (as 3, 5, 9, 10 e 14 das quinze). `offcanvas`: recolhida, a lateral sai da tela no computador (as 2 e 4) —
 // o nome da referência, que tem os mesmos `icon` e `offcanvas`.
@@ -921,8 +925,11 @@ export function Sidebar({items,current,collapsed,collapsible,indicator="brand",p
   footer?:ReactNode}){
 const s=useAureaStrings();
 const baseId=React.useId();
-// Dentro de um provedor, a lateral segue o estado dele; a prop escrita ganha (quem escreveu as duas quis a prop).
-const estado=React.useContext(SidebarStateContext);
+// Dentro de um provedor, a lateral segue o estado dele; a prop escrita ganha (quem escreveu as duas quis a prop). A de dentro de
+// outra lateral e a da direita ficam fora dele (o lote 156).
+const doProvedor=React.useContext(SidebarStateContext);
+const aninhada=React.useContext(DentroDeUmaLateral);
+const estado=aninhada||placement==="right"?null:doProvedor;
 const recolhida=collapsed??estado?.collapsed??false;
 const forma=collapsible??estado?.collapsible??"icon";
 const meu=useRef<HTMLElement|null>(null);
@@ -953,16 +960,16 @@ if(panel){
     ?<SidebarSectionFlyout sec={sec} ctx={ctxTrilha}/>
     :<SidebarSectionButton sec={sec} ctx={ctxTrilha} aberta={sec.id===secao?.id} painelId={painelId} recolhida={recolhida} onEscolher={()=>{setEscolhida(sec.id);if(recolhida)estado?.setCollapsed(false)}}/>}</li>)}</ul></nav>;
   return <aside id={id??estado?.id} className={cx("sidebar",variant!=="floating"&&`sidebar-${variant}`,`sidebar-panel-${panel}`,contrast&&"sidebar-contrast",recolhida&&"sidebar-collapsed",indicator!=="brand"&&`sidebar-indicator-${indicator}`,placement==="right"&&"sidebar-right",scrollbar==="visible"&&"sidebar-scrollbar-visible",className)} data-placement={placement} {...(contrast?{"data-theme":"dark"}:null)} onClick={e=>{onClick?.(e);fecharGavetaAoEscolher(e)}} {...props} ref={juntarRef}>
-  <div className="sidebar-rail-box"><SidebarContext.Provider value={naTrilha}>{header!=null&&<div className="sidebar-header">{header}</div>}<div className="sidebar-body">{trilha}{children}</div>{footer!=null&&<div className="sidebar-footer">{footer}</div>}</SidebarContext.Provider></div>
+  <div className="sidebar-rail-box"><DentroDeUmaLateral.Provider value={true}><SidebarContext.Provider value={naTrilha}>{header!=null&&<div className="sidebar-header">{header}</div>}<div className="sidebar-body">{trilha}{children}</div>{footer!=null&&<div className="sidebar-footer">{footer}</div>}</SidebarContext.Provider></DentroDeUmaLateral.Provider></div>
   {panel==="docked"&&secao&&<div className="sidebar-panel" id={painelId} hidden={recolhida}><p ref={tituloDoPainel} className="sidebar-panel-title" id={painelId+"-titulo"}>{secao.label}</p><nav className="sidebar-nav" aria-labelledby={painelId+"-titulo"}>{sidebarList(secao.items??[],{baseId,current,collapsed:false})}</nav></div>}
   </aside>;
 }
 return <aside id={id??estado?.id} className={cx("sidebar",variant!=="floating"&&`sidebar-${variant}`,contrast&&"sidebar-contrast",recolhida&&"sidebar-collapsed",forma!=="icon"&&`sidebar-collapse-${forma}`,indicator!=="brand"&&`sidebar-indicator-${indicator}`,placement==="right"&&"sidebar-right",scrollbar==="visible"&&"sidebar-scrollbar-visible",partes&&"sidebar-with-parts",className)} data-placement={placement} {...(contrast?{"data-theme":"dark"}:null)} onClick={e=>{onClick?.(e);fecharGavetaAoEscolher(e)}} {...props} ref={juntarRef}>
-<SidebarContext.Provider value={contexto}>
+<DentroDeUmaLateral.Provider value={true}><SidebarContext.Provider value={contexto}>
 {partes
 ?<>{header!=null&&<div className="sidebar-header">{header}</div>}<div className="sidebar-body">{lista}{children}</div>{footer!=null&&<div className="sidebar-footer">{footer}</div>}</>
 :<>{lista}{children}</>}
-</SidebarContext.Provider>
+</SidebarContext.Provider></DentroDeUmaLateral.Provider>
 </aside>}
 // As partes moram LOGO DEPOIS da lateral (as funções sobem no módulo): assim a leitura do check 46 alcança, a partir da
 // `Sidebar`, os ícones fixos delas — o `sidebar-simple` do `Sidebar.Toggle` ficava sem ficha que o alcançasse.

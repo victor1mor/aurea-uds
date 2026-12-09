@@ -30,10 +30,7 @@ describe("A-03 · a lista da lateral entra pelo AppShell", () => {
   });
 
   test("sem navItems, o AppShell é o de antes: só navigation", () => {
-    // O AppShell "de antes" é o arranjo `app` sem o botão de recolher (os padrões até o lote 156). Com o recolher ligado, a
-    // `Sidebar` aninhada pega o id e o estado do shell — defeito da `Sidebar`, que já existia com `sidebarCollapsible` e foi
-    // levado à sessão-mãe (o arquivo é dela) em 09/12/2026.
-    const {container} = wrap(<AppShell layout="app" sidebarCollapsible={false} brand="A" navigation={<Sidebar items={ITENS} />}>x</AppShell>);
+    const {container} = wrap(<AppShell brand="A" navigation={<Sidebar items={ITENS} />}>x</AppShell>);
     expect(container.querySelectorAll("aside.sidebar aside.sidebar")).toHaveLength(1);   // o aninhamento continua possível
     expect(container.querySelector("#aurea-shell-nav > nav.sidebar-nav")).toBeNull();
   });
