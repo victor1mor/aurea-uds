@@ -11,7 +11,7 @@ import {afterAll, describe, expect, it} from "vitest";
 const TRAVA = resolve(__dirname, "../../scripts/trava_do_site.py");
 const PASTAS: string[] = [];
 
-function rodar(css: string, vivo = "", lista?: object) {
+function rodar(css: string, vivo = "", lista?: object, siteB: Record<string, string> = {}) {
   const raiz = mkdtempSync(join(tmpdir(), "trava-do-site-"));
   PASTAS.push(raiz);
   mkdirSync(join(raiz, "scripts"), {recursive: true});
@@ -20,6 +20,10 @@ function rodar(css: string, vivo = "", lista?: object) {
   writeFileSync(join(raiz, "scripts/build-catalog.mjs"), `const x = 1;\nconst chrome = \`\n${css}\n\`;\n`);
   writeFileSync(join(raiz, "packages/core/src/aurea.css"), ".btn { color:var(--primary); }\n.icon { width:var(--icon-md); }\n");
   writeFileSync(join(raiz, "apps/catalog/live/site.tsx"), vivo);
+  for (const [caminho, texto] of Object.entries(siteB)) {
+    mkdirSync(join(raiz, "apps/catalog/site-b", caminho, ".."), {recursive: true});
+    writeFileSync(join(raiz, "apps/catalog/site-b", caminho), texto);
+  }
   if (lista) writeFileSync(join(raiz, "scripts/trava_do_site.congeladas.json"), JSON.stringify(lista));
   // O job `test` da CI não instala Python: o Ubuntu da máquina do GitHub traz o `python3`. No Windows, é `python`.
   const r = spawnSync(process.platform === "win32" ? "python" : "python3", [TRAVA, raiz], {encoding: "utf-8", env: {...process.env, PYTHONIOENCODING: "utf-8"}});
@@ -73,21 +77,36 @@ describe("a trava do site", () => {
   });
 
   it("a lista congelada deixa passar SÓ o que está nela, e reprova a linha que sobrou", () => {
-    const lista = {grupos: {teste: {motivo: "aprovado", regras: [".minha .btn {padding}"], controles: ["data-velho"]}}};
+    const lista = {grupos: {teste: {motivo: "aprovado", regras: ["scripts/build-catalog.mjs · .minha .btn {padding}"],
+      controles: ["apps/catalog/live/site.tsx · data-velho"]}}};
     const certo = rodar(".minha .btn { padding:var(--space-1); }", "export const x = <button data-velho>Oi</button>;\n", lista);
     expect(certo.saida).toContain("trava do site: 0 reprovação(ões), 0 aviso(s), 2 na lista congelada");
     // propriedade nova numa regra congelada é ajuste novo
     const nova = rodar(".minha .btn { padding:var(--space-1); color:var(--foreground); }", "", lista);
     expect(nova.codigo).toBe(1);
     expect(nova.saida).toMatch(/^✗ 1 · .*`\.minha \.btn` estiliza por dentro da peça/m);
-    expect(nova.saida).toContain("sobrou na lista congelada (grupo teste): `.minha .btn {padding}`");
-    expect(nova.saida).toContain("o controle `data-velho` não existe mais");
+    expect(nova.saida).toContain("sobrou na lista congelada (grupo teste): `scripts/build-catalog.mjs · .minha .btn {padding}`");
+    expect(nova.saida).toContain("`apps/catalog/live/site.tsx · data-velho` não casa com nada");
   });
 
-  it("a lista congelada do site só encolhe: nunca passa de 113 linhas (09/12/2026: 125; o Início antigo apagado no mesmo dia levou 12)", () => {
+  it("lê também o site B: as folhas site-b/css e as páginas site-b (o ponto cego do lote 154)", () => {
+    const r = rodar(".minha { padding:var(--space-1); }", "", undefined, {
+      "css/pagina.css": ".outra { color:#ff0000; }\n.outra .btn { margin:8px; }\n",
+      "paginas/pagina.mjs": "export default () => h(\"button\", {type: \"button\"}, \"Oi\");\n"});
+    expect(r.codigo).toBe(1);
+    expect(r.saida).toMatch(/^✗ 2 · site-b\/css\/pagina\.css:1 — cor escrita/m);
+    expect(r.saida).toMatch(/^✗ 1 · site-b\/css\/pagina\.css:2 — `\.outra \.btn` estiliza por dentro da peça/m);
+    expect(r.saida).toMatch(/^✗ 3 · site-b\/css\/pagina\.css:2 — medida escrita \(`8px`\)/m);
+    expect(r.saida).toMatch(/^✗ 4 · apps\/catalog\/site-b\/paginas\/pagina\.mjs:1 — controle feito à mão \(`button`\)/m);
+  });
+
+  it("a lista congelada do site só encolhe: nunca passa de 411 linhas (09/12/2026, já com o site B)", () => {
     const dados = JSON.parse(readFileSync(resolve(__dirname, "../../scripts/trava_do_site.congeladas.json"), "utf-8"));
-    const linhas = Object.values(dados.grupos as Record<string, {motivo: string; regras?: string[]; controles?: string[]}>)
-      .reduce((soma, g) => { expect(g.motivo.length).toBeGreaterThan(40); return soma + (g.regras?.length ?? 0) + (g.controles?.length ?? 0); }, 0);
-    expect(linhas).toBeLessThanOrEqual(113);
+    type Grupo = {motivo: string; regras?: string[]; medidas?: string[]; controles?: string[]};
+    const linhas = Object.values(dados.grupos as Record<string, Grupo>).reduce((soma, g) => {
+      expect(g.motivo.length).toBeGreaterThan(40);
+      return soma + (g.regras?.length ?? 0) + (g.medidas?.length ?? 0) + (g.controles?.length ?? 0);
+    }, 0);
+    expect(linhas).toBeLessThanOrEqual(411);
   });
 });

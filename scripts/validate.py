@@ -4447,8 +4447,9 @@ if _sobra50:
 
 # ── 52. a trava do site: o site não escreve aparência por conta própria ─────────────────────────
 # A D8 (o Victor, 06/11/2026: "a trava do site na fase 5, antes da 1.0") e o lote 154 (09/12/2026: "pode fazer a trava";
-# na bancada, "Lista congelada"). O `scripts/trava_do_site.py` lê o CSS do site (o bloco `chrome` do gerador) e o código
-# de `apps/catalog/live/`: cor e medida só por token, nada por dentro de uma peça da Aurea, nenhum controle feito à mão.
+# na bancada, "Lista congelada"; e "Sim, vigiar tudo"). O `scripts/trava_do_site.py` lê TODO o CSS do site (o bloco
+# `chrome` do gerador e as folhas `apps/catalog/site-b/css/`) e o código que o desenha (`apps/catalog/live/` e
+# `apps/catalog/site-b/`): cor e medida só por token, nada por dentro de uma peça da Aurea, nenhum controle feito à mão.
 # O que o site já escrevia em 09/12/2026, aprovado pelo Victor, mora na lista congelada
 # (`scripts/trava_do_site.congeladas.json`), por grupo e com o motivo — e ela só encolhe (linha que sobra reprova).
 sys.path.insert(0, str(root / "scripts"))
