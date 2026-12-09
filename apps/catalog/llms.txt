@@ -12,7 +12,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Showcase](https://aureauds.dev/docs-showcase.md): What is built with Aurea today, and how to get your project listed here.
 - [Roadmap](https://aureauds.dev/docs-roadmap.md): Where Aurea stands, and what has to be true before version 1.0.
 - [Versioning](https://aureauds.dev/docs-versioning.md): What Aurea promises from 1.0 on, what counts as public, how long an old name keeps working, and how a breaking change is announced.
-- [Migration](https://aureauds.dev/docs-migration.md): The old names removed in 0.76.0, the DataGrid move to TanStack Table 9 in 0.83.0 and the new AppShell default in 0.112.0, ahead of 1.0, and how to move before you upgrade.
+- [Migration](https://aureauds.dev/docs-migration.md): The old names removed in 0.76.0, the DataGrid move to TanStack Table 9 in 0.83.0 and the new AppShell default in 0.113.0, ahead of 1.0, and how to move before you upgrade.
 - [Colors](https://aureauds.dev/docs-colors.md): The color roles of Aurea, what each one is for, and their values in the light and dark themes.
 - [Theming](https://aureauds.dev/docs-theming.md): How Aurea's tokens become CSS custom properties, the three attributes that switch them, and how to change a value.
 - [Dark Mode](https://aureauds.dev/docs-dark-mode.md): Switch between the light and dark themes, follow the system, and save the choice.
@@ -473,6 +473,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Observability · ops](https://aureauds.dev/recipe-observability-ops.md)
 
 ## Releases
+- [v0.113.0](https://aureauds.dev/release-v0-113-0.md): A new AppShell default — the sidebar from top to bottom, the collapse button and the light/dark switch in the top bar — an aligned sidebar, and the documentation site checked on every change.
 - [v0.112.0](https://aureauds.dev/release-v0-112-0.md): The last motion effects — cost segments as bars, a native quick look from a card, a tilted hero image that settles, a ring on the hovered avatar, and a Write button that grows into its dialog.
 - [v0.111.0](https://aureauds.dev/release-v0-111-0.md): The rest of the motion effects across text fields, choice fields, buttons and navigation, notices and overlays, charts and tables, and agents and chat — with the new options some of them need.
 - [v0.110.0](https://aureauds.dev/release-v0-110-0.md): A white Toolbar with a shadow, the list group title of the menu, body text at 1.5, lighter shadows in the light theme, React Native 0.82 or newer, and a minified stylesheet.

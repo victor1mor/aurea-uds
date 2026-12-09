@@ -58,7 +58,7 @@ const nav = (...itens) => h(NavComAtual, {className: "doc-nav", label: "Sections
   atual: (itens.find(([, atual]) => atual) || [])[0], classeAtiva: "active"});
 
 export default [
-  // O PADRÃO (o lote 156, 0.112.0 — a B aprovada pelo Victor em 09/12/2026): nenhuma prop do arranjo. A lateral de canto do alto
+  // O PADRÃO (o lote 156, 0.113.0 — a B aprovada pelo Victor em 09/12/2026): nenhuma prop do arranjo. A lateral de canto do alto
   // até embaixo, a marca no topo dela, o botão de recolher no começo da barra de cima, a chave de tema na ponta e sem linha
   // embaixo da barra. O sino leva o selo no jeito de peça redonda (`anchorShape="circle"`), aprovado na mesma bancada.
   {

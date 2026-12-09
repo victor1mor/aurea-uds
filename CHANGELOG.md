@@ -524,6 +524,64 @@ como deveria funcionar"*.
 
 ---
 
+## [0.113.0] — 2026-12-09
+
+**A leva de 09/12/2026, antes da auditoria da 1.0:** o padrão novo do `AppShell` (o lote 156, a B que o Victor escolheu na
+bancada funcional — *"B aprovado"* —, [ADR-0097](decisions/0097-o-padrao-novo-do-appshell.md)), os consertos da lateral que
+ele cobrou olhando (*"so aprovo depois de tudo esta consertado, o alinhamento dos icones do sidebar, o negocio do usuario la
+de baixo deselinhado"*), os exemplos da `Sidebar` como app com o botão de recolher, a trava do site (o lote 154), as
+pendências técnicas (o lote 155) e a página de acessibilidade que diz a WCAG 2.2.
+
+### ⚠ Pode mudar a tela
+
+- **O `AppShell` tem um padrão novo** (web): sem nenhuma prop do arranjo, a lateral de canto vai do alto até embaixo, com a
+  marca no topo dela; a barra de cima fica só sobre o conteúdo, com o botão de recolher no começo (recolhida, a trilha de
+  ícones) e a chave de claro e escuro no fim, sem linha embaixo. Sem nada para a lateral (nem `navItems`, nem `navigation`,
+  nem `sidebarFooter`), continua o arranjo `app`, sem lateral. O `layout="docs"` não recolhe por padrão, e quem controla o
+  `sidebarCollapsed` com o próprio botão não ganha um segundo. Para voltar: `layout="app" sidebarCollapsible={false}
+  themeToggle={false}`; quem já usava `layout="sidebar"` com a flutuante passa `sidebarVariant="floating"`; quem já põe uma
+  `ThemeToggle` no `topbarActions` passa `themeToggle={false}`. A página Migration diz tudo. O site passa os dois desligados
+  e fica igual.
+- **A moldura alinhada** (`AppShell layout="sidebar"`): a marca da lateral na mesma linha da barra de cima (o topo da lateral
+  de canto com 56; o centro do logo estava a 38, o da barra a 28); a barra com o recuo do cartão do conteúdo (16, era 20); no
+  celular, a trilha na mesma linha do botão da gaveta (ia para uma segunda linha, no meio).
+- **A `Sidebar` alinhada** (web): recolhida, os ícones, o logo, a foto e o sair no centro da trilha (os ícones estavam 7,5 à
+  esquerda — a barra de rolagem do meio ocupava 15 de largura); o meio que rola ganha a barra fina, e o topo e o pé recuam o
+  que a barra ocupa (a lista e a caixa da pessoa acabam juntas, rolando ou não); a caixa da pessoa com 8 em cima e embaixo
+  (eram 12 e 4) e a foto na linha do logo e dos ícones (20, era 16); recolhidos, o topo e o pé centram o que o app põe neles;
+  com a barra sempre à vista, os ícones também no centro.
+- **O botão de recolher da `Sidebar` fora do `AppShell`** não some mais abaixo de 1024 (só dentro do `AppShell`, onde a
+  lateral vira gaveta).
+
+### Adicionado
+
+- **`AppShell themeToggle`** (web): a chave de claro e escuro na ponta da barra de cima, depois do `topbarActions`. Padrão
+  ligado; `false` tira.
+
+### Corrigido
+
+- **A `Sidebar` dentro de outra lateral e a coluna da direita** (web): com o botão de recolher ligado, a `Sidebar` que o app
+  põe na `navigation` do shell e a coluna da direita (`aside`) pegavam o `id` do shell (`aurea-shell-nav`, dois no documento)
+  e recolhiam junto. Agora ficam fora do estado da lateral.
+- **`QRCode` aceita a biblioteca do QR 0.7** (SOCK-01): o par opcional do `@aurea-uds/react` passa de `qr ^0.6.0` para
+  `qr ^0.6.0 || ^0.7.0`, e as provas rodam na 0.7.2. Quem está na 0.6 não precisa mudar nada. A 0.7 não tem aviso de
+  segurança, e o desenho do QR não muda: a matriz sai igual, bit a bit, nas duas versões.
+
+### O site
+
+- **A trava do site** (`scripts/trava_do_site.py`) passa a valer: é o check 52 do `validate.py`, e roda na CI. O CSS do site
+  inteiro (o do gerador e as folhas do site B) não escreve cor nem medida fora dos tokens, não muda uma peça da Aurea por
+  dentro e não faz controle à mão. O que o site já ajustava por cima das peças (o desenho do site B, aprovado) fica numa lista
+  congelada, por grupo e com o motivo, que só encolhe (`scripts/trava_do_site.congeladas.json`). A trava lê o seletor com
+  `:is()`/`:where()` por inteiro. As medidas do CSS do site passam aos tokens de mesmo valor, e os ícones do site ao
+  `size="sm"` do `Icon`; nada muda na tela.
+- **Os exemplos da `Sidebar` viram app**: cada um com a barra de cima, o `Sidebar.Toggle` e o título; a moldura cresce ao
+  recolher. O exemplo "anchor" do `Badge` prende o selo do sino redondo ao círculo (`anchorShape="circle"`).
+- **O `AppShell`**: o exemplo "Default", primeiro da página, com o padrão novo; os que ensinam o arranjo antigo dizem
+  `layout="app"` (o antigo "The frame of a whole application" passa a se chamar "The bar across the window").
+- **A acessibilidade diz a WCAG 2.2**: a página, a do caminho até a 1.0 e o contrato dizem que a varredura confere a 2.0, a
+  2.1 e a 2.2, e que cinco dos seis critérios novos da 2.2 não têm regra automática.
+
 ## [0.112.0] — 2026-12-09
 
 **O lote 153: os últimos efeitos do kit, depois da 0.111.0.** O que a conferência de 05/12/2026 achou pela metade (o

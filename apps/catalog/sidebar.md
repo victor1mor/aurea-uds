@@ -178,21 +178,6 @@ Collapsed, the brand keeps only its logo, the search turns into a button (Sideba
 </Sidebar.Provider>
 ```
 
-### A Write button that grows into the composer
-
-Put the app's Write button in the header and point the Dialog's origin at it: the composer grows out of the button and goes back into it when it closes. With reduced motion, it opens as usual.
-
-```tsx
-const write = useRef(null);
-<Sidebar label="Mail" current="inbox" items={items}
-  header={<Button ref={write} variant="primary" fullWidth leadingIcon="pencil-simple"
-    onPress={() => setOpen(true)}>Write</Button>} />
-<Dialog open={open} onClose={() => setOpen(false)} title="New message" origin={write}
-  footer={<Button variant="primary">Send</Button>}>
-  …
-</Dialog>
-```
-
 ### Bring your own navigation
 
 children still works and is not legacy: when the list comes from a router or a CMS, the <nav> and its label are yours.

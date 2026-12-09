@@ -1,6 +1,6 @@
 # Migration
 
-The old names removed in 0.76.0, the DataGrid move to TanStack Table 9 in 0.83.0 and the new AppShell default in 0.112.0, ahead of 1.0, and how to move before you upgrade.
+The old names removed in 0.76.0, the DataGrid move to TanStack Table 9 in 0.83.0 and the new AppShell default in 0.113.0, ahead of 1.0, and how to move before you upgrade.
 
 Version 0.76.0 removes a short list of old names, ahead of 1.0. Each one had been deprecated for several versions and has a replacement. They all still work in 0.75.0 and earlier, so you can move to the new names first and then upgrade without anything breaking.
 
@@ -61,11 +61,11 @@ From 0.83.0, `DataGrid` runs on TanStack Table 9 instead of 8. The grid looks an
 
 Shift-clicking a row's box still selects only that row, as before.
 
-## The AppShell default (0.112.0)
+## The AppShell default (0.113.0)
 
-From 0.112.0, an `AppShell` with no arrangement props draws a different frame. Nothing stops compiling, but the screen changes:
+From 0.113.0, an `AppShell` with no arrangement props draws a different frame. Nothing stops compiling, but the screen changes:
 
-| What | Before 0.112.0 | From 0.112.0 |
+| What | Before 0.113.0 | From 0.113.0 |
 |---|---|---|
 | Arrangement (`layout`) | `"app"`: the bar spans the window with the brand, and the sidebar starts below it | `"sidebar"`: the sidebar runs from the top to the bottom with the brand at its top, and the bar sits over the content alone |
 | Sidebar skin with `layout="sidebar"` | floating, with the card radius and a margin around it | flush: against the edges, full height |

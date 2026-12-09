@@ -42,4 +42,4 @@
   `AppShell` e o CSS da 0.111.0, reprovam 5 de 8 (medido); as 3 que passam cobrem o que continua (os desligamentos, o `docs` e
   o controlado, a flutuante).
 - `tests/visual/appshell-ponta-da-barra.spec.ts` — a ponta a 16 da borda (era 20).
-- A página Migration ("The AppShell default (0.112.0)"): o que muda na tela e como voltar.
+- A página Migration ("The AppShell default (0.113.0)"): o que muda na tela e como voltar.

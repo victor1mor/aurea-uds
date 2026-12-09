@@ -1935,7 +1935,7 @@ function shell(activeHref, inner, section = "components") {
       // A LATERAL DO SITE B: o bloco de canto 22 (a `Sidebar` flutuante, a de sempre da Aurea), com o item atual na
       // cápsula levantada e o ponto amarelo (`segment-dot`, ADR-0082).
       topbarVariant: "pill", topbarBlurred: true, contentVariant: "plain", layout: "docs", sidebarIndicator: "segment-dot",
-      // O PADRÃO NOVO DO SHELL (o lote 156, 0.112.0) traz o botão de recolher e a chave de tema; o site tem a dele (no alto
+      // O PADRÃO NOVO DO SHELL (o lote 156, 0.113.0) traz o botão de recolher e a chave de tema; o site tem a dele (no alto
       // da gaveta e na pílula) e não recolhe a lateral: os dois desligados, e o site fica como era.
       sidebarCollapsible: false, themeToggle: false,
       className: `site-shell site-area-${section}${["tokens", "patterns", "blocks", "releases"].includes(section) ? " site-area-mono" : ""}`,
