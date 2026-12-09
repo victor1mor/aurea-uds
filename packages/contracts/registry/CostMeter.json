@@ -73,6 +73,12 @@
       "description": "Optional breakdown of the amount — input, output, cache — rendered as a DataList."
     },
     {
+      "name": "segmentsLayout",
+      "type": "\"list\" | \"bars\"",
+      "default": "\"list\"",
+      "description": "How the segments show. list is the DataList. bars gives each segment a bar (the largest segment fills its bar; the others in proportion to it), and the bars fill one after another when the meter appears. The amount stays written beside each one. With reduced motion, they appear full."
+    },
+    {
       "name": "period",
       "type": "ReactNode",
       "default": "\"Spent\"",
@@ -108,5 +114,11 @@
       "default": "—",
       "description": "On the card."
     }
-  ]
+  ],
+  "axes": {
+    "segmentsLayout": [
+      "list",
+      "bars"
+    ]
+  }
 }

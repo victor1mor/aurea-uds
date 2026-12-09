@@ -193,7 +193,8 @@ export interface SectionProps extends Omit<HTMLAttributes<HTMLElement>, "title">
     /** Só no `hero`: `"start"` (o padrão; o texto à esquerda e a imagem ao lado) ou `"center"` (tudo centrado, a imagem embaixo). */
     align?: "start" | "center";
     /** O lote 152 (só com `variant="hero"`): ao carregar, o texto sobe em ordem de leitura — o selo, o título, a descrição,
-     *  as ações — e a imagem sobe depois, atrás dele. Com menos movimento, aparece parado. */
+     *  as ações — e a imagem sobe depois, atrás dele, e assenta de uma leve inclinação 3D (o lote 153). Com menos movimento,
+     *  aparece parado. */
     reveal?: boolean;
 }
 /**

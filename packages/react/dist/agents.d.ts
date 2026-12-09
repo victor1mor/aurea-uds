@@ -165,7 +165,7 @@ export interface CostSegment {
     amount: number;
 }
 export type CostState = "under" | "near" | "over";
-export declare function CostMeter({ spent, limit, softLimit, currency, locale, period, segments, label, history, className, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
+export declare function CostMeter({ spent, limit, softLimit, currency, locale, period, segments, segmentsLayout, label, history, className, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
     spent: number;
     limit?: number;
     softLimit?: number;
@@ -174,6 +174,10 @@ export declare function CostMeter({ spent, limit, softLimit, currency, locale, p
     period?: ReactNode;
     segments?: CostSegment[];
     label?: string;
+    /** O lote 153: como as partes aparecem. `"list"` (o padrão) — a lista de valores; `"bars"` — cada parte com uma barra
+     *  (a maior parte enche a barra inteira, as outras na proporção dela), e as barras enchem uma depois da outra quando o
+     *  medidor aparece. Com menos movimento, já cheias. */
+    segmentsLayout?: "list" | "bars";
     /** O lote 152: o gasto ACUMULADO ao longo do período, do começo até agora. Vira a linha do gasto, embaixo do número; com
      *  `limit`, a altura é a parte do teto. A linha se desenha quando aparece, e o trecho novo quando chega um ponto. */
     history?: number[];

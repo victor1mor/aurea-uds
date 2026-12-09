@@ -7,7 +7,7 @@
     "componentes": 163,
     "hooks": 53,
     "aliasesLiterais": 132,
-    "propsDistintas": 478
+    "propsDistintas": 479
   },
   "aliases": {
     "ButtonVariant": {
@@ -4201,6 +4201,15 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "segmentsLayout",
+              "optional": true,
+              "type": "\"list\" | \"bars\"",
+              "values": [
+                "list",
+                "bars"
+              ]
             },
             {
               "name": "history",

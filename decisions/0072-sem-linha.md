@@ -118,3 +118,11 @@ que ele marcou como bonitas já estavam nessa faixa (o segmentado 1,3:1, o aviso
 
 O Victor pedir a linha de volta em alguma peça, ou em algum modo (o alto contraste, por exemplo). A volta se faz pela
 cor da borda, que está lá, transparente — sem mudar medida.
+
+## O anel do retrato sob o mouse (o lote 153, 09/12/2026)
+
+O Victor viu na bancada o retrato do `AvatarGroup` que vem para a frente sob o mouse, sem e com um anel na cor da marca, e
+disse sim (*"c sim"*): o anel volta, como exceção nomeada. Só no seletor do retrato sob o mouse
+(`.avatar-group .avatar:not(.avatar-count):hover`), só onde há mouse (`@media (hover:hover)`), por sombra, por fora, de
+duas bordas (`calc(var(--border-width) * 2)`), e só no `--primary`. Quem cobra: a lista `LINHA_PERMITIDA_CSS` do
+`tests/unit/sem-linha.test.tsx` — a mesma linha em outro seletor, cor ou espessura reprova.

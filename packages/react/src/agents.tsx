@@ -539,7 +539,11 @@ export type CostState="under"|"near"|"over";
 // Sem `softLimit` NÃO EXISTE estado de aviso. A tentação era derivar um em 80% do teto;
 // 80% é um número inventado, e um alerta que aparece sozinho num limiar que ninguém
 // configurou é ruído com aparência de política.
-export function CostMeter({spent,limit,softLimit,currency="USD",locale="en-US",period,segments,label,history,className,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{spent:number;limit?:number;softLimit?:number;currency?:string;locale?:string;period?:ReactNode;segments?:CostSegment[];label?:string;
+export function CostMeter({spent,limit,softLimit,currency="USD",locale="en-US",period,segments,segmentsLayout="list",label,history,className,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{spent:number;limit?:number;softLimit?:number;currency?:string;locale?:string;period?:ReactNode;segments?:CostSegment[];label?:string;
+  /** O lote 153: como as partes aparecem. `"list"` (o padrão) — a lista de valores; `"bars"` — cada parte com uma barra
+   *  (a maior parte enche a barra inteira, as outras na proporção dela), e as barras enchem uma depois da outra quando o
+   *  medidor aparece. Com menos movimento, já cheias. */
+  segmentsLayout?:"list"|"bars";
   /** O lote 152: o gasto ACUMULADO ao longo do período, do começo até agora. Vira a linha do gasto, embaixo do número; com
    *  `limit`, a altura é a parte do teto. A linha se desenha quando aparece, e o trecho novo quando chega um ponto. */
   history?:number[]}){
@@ -565,9 +569,23 @@ export function CostMeter({spent,limit,softLimit,currency="USD",locale="en-US",p
       <p className="hint">{spent<limit?`${fmt(limit-spent)} ${s.costMeterRemaining}`:s.costMeterExceeded} · {fmt(limit)}</p>
     </>}
     {history&&history.length>1&&<LinhaDoGasto valores={history} teto={limit} leitura={`${typeof label==="string"?label:s.costMeterLabel}: ${history.map(fmt).join(", ")}`}/>}
-    {!!segments?.length&&<DataList items={segments.map(g=>({term:g.label,value:fmt(g.amount)}))}/>}
+    {!!segments?.length&&(segmentsLayout==="bars"?<PartesEmBarras partes={segments} fmt={fmt}/>:<DataList items={segments.map(g=>({term:g.label,value:fmt(g.amount)}))}/>)}
     {estado!=="under"&&<Alert variant={estado==="over"?"danger":"warning"}>{estado==="over"?s.costMeterOver:s.costMeterNear}</Alert>}
   </section>;
+}
+
+// AS PARTES EM BARRAS (o lote 153, `segmentsLayout="bars"`): a lista de antes, com uma barra em cada parte. A barra é da
+// MAIOR parte (ela enche a barra inteira; as outras, na proporção dela), para a diferença entre as partes se ver mesmo
+// quando uma é pequena perto do total. O valor continua escrito ao lado: a barra é enfeite para quem lê (`aria-hidden`).
+// As barras enchem em cascata quando aparecem (no CSS, `--cost-i`); quando o valor muda, andam com a mola, como a de cima.
+function PartesEmBarras({partes,fmt}:{partes:CostSegment[];fmt:(n:number)=>string}){
+  const maior=Math.max(...partes.map(g=>g.amount))||1;
+  return <ul className="cost-meter-segments">
+    {partes.map((g,i)=><li key={g.id} className="cost-meter-segment" style={{"--cost-i":i} as React.CSSProperties}>
+      <span className="cost-meter-segment-label">{g.label}</span><span className="cost-meter-segment-amount">{fmt(g.amount)}</span>
+      <span className="cost-meter-track cost-meter-segment-track" aria-hidden="true"><span className="cost-meter-segment-fill" style={{inlineSize:`${Math.max(0,Math.min((g.amount/maior)*100,100))}%`}}/></span>
+    </li>)}
+  </ul>;
 }
 
 // A LINHA DO GASTO (o lote 152): o caminho é o gasto acumulado; com teto, a altura é a parte dele. Ela se DESENHA quando

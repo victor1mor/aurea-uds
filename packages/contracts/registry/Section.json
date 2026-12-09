@@ -183,7 +183,7 @@
       "name": "reveal",
       "type": "boolean",
       "default": "false",
-      "description": "Only with variant=\"hero\": on load, the eyebrow, title, description and actions rise in reading order, and the media rises after them. They rise from behind a line, without fading, so text is never half-faded. With reduced motion, it appears still."
+      "description": "Only with variant=\"hero\": on load, the eyebrow, title, description and actions rise in reading order, and the media rises after them. They rise from behind a line, without fading, so text is never half-faded. The media also settles from a slight 3D tilt back, like a screen straightening up. With reduced motion, it appears still."
     },
     {
       "name": "children",

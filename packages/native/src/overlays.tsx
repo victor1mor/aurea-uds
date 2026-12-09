@@ -72,7 +72,7 @@ import {KeyboardAvoiding} from "./inputs.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useTokensDoApp, ForaDaMarca} from "./theme.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
-import {alturaDaParada, comResistencia, escolherParada, estiloQueAssenta, useEntradaQueAssenta, useSobeQuandoMuda} from "./vida.js";
+import {alturaDaParada, comResistencia, escolherParada, estiloQueAssenta, useEntradaQueAssenta, useJanelaQueNasce, useSobeQuandoMuda} from "./vida.js";
 import type {AureaTokens} from "./tokens.js";
 
 const folha = criarFolha((t: AureaTokens) => ({
@@ -84,6 +84,8 @@ const folha = criarFolha((t: AureaTokens) => ({
   // O lote 137: na folha de baixo, a cor do véu mora numa camada própria, que clareia com o arrasto.
   semCor: {backgroundColor: "transparent"},
   veu: {backgroundColor: t.color.overlay},
+  // O lote 153: a caixa do corpo da janela que nasce de um elemento — encolhe como o corpo, para ele continuar rolando.
+  corpoQueAparece: {flexShrink: 1, minHeight: 0},
   centro: {flex: 1, alignItems: "center", justifyContent: "center", padding: t.size.space5},
   // 0.32.0 (ADR-0066): a janela do pacote NATIVO da referência — recheio de 20 (era 24, o da web),
   // título 18 em peso médio e descrição 16 (no componente).
@@ -208,6 +210,12 @@ export interface DialogProps {
   onClose: () => void;
   /** O corpo rola. Desligue quando o conteúdo já rola por conta própria. */
   scroll?: boolean;
+  /**
+   * De onde a janela nasce (o lote 153, a olhada rápida — o mesmo nome da web): o `ref` de uma `View` — a que envolve um
+   * `Card`. Ao abrir, a janela sai da caixa dela e cresce até o meio; ao fechar, volta para dentro dela. Com menos
+   * movimento, abre como sempre.
+   */
+  origin?: React.RefObject<React.ComponentRef<typeof View> | null>;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -225,36 +233,48 @@ export interface DialogProps {
  * fica presa — o equivalente exato de um diálogo web que ignora `Escape`.
  */
 export function Dialog({
-  open, title, children, footer, onClose, scroll = true, style, testID,
+  open, title, children, footer, onClose, scroll = true, origin, style, testID,
 }: DialogProps) {
   const t = useTokensDoApp();
   const s = folha(t);
   const Corpo = scroll ? ScrollView : View;
+  // O lote 153: com `origin`, a janela nasce do elemento e volta para ele (`useJanelaQueNasce`); a entrada de sempre fica
+  // de fora, e o véu aparece junto com ela (o `Modal` sem o `fade` dele, que seria um segundo relógio).
+  const nasce = useJanelaQueNasce(origin, open);
+  const corpo = (
+    <Corpo {...(scroll ? {contentContainerStyle: s.corpo} : {style: s.corpo})}>
+      {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
+      <NaSuperficie.Provider value>{children}</NaSuperficie.Provider>
+    </Corpo>
+  );
   // O lote 137: a janela sobe 8 e cresce de 0,96 com a mola suave, enquanto o véu aparece (o `fade` do `Modal`).
   const entrada = useEntradaQueAssenta(open);
   // O lote 150: o título NOVO sobe (a janela aberta que muda de passo), como na web. Só texto.
   const sobe = useSobeQuandoMuda(typeof title === "string" || typeof title === "number" ? title : null);
   return (
     <ForaDaMarca>
-    <Modal visible={open} transparent animationType="fade" statusBarTranslucent
+    <Modal visible={nasce.visivel} transparent animationType={nasce.ativa ? "none" : "fade"} statusBarTranslucent
            navigationBarTranslucent onRequestClose={onClose} testID={testID}>
-      <View style={[s.fundo, s.centro]}>
+      <View style={[nasce.ativa ? null : s.fundo, s.centro]} pointerEvents={nasce.saindo ? "none" : "auto"}>
+        {nasce.ativa ? <Animated.View style={[s.fundoDeToque, s.veu, nasce.estiloDoVeu]} pointerEvents="none" /> : null}
         <Pressable style={s.fundoDeToque} onPress={onClose} accessible={false}
                    testID={testID ? `${testID}-fundo` : undefined} />
-        <Animated.View style={[s.superficie, estiloQueAssenta(entrada, {sobe: t.size.space2, escala: 0.96}), style]}>
+        <Animated.View ref={nasce.superficie} onLayout={nasce.aoMedir}
+          style={[s.superficie, nasce.estiloDaJanela ?? estiloQueAssenta(entrada, {sobe: t.size.space2, escala: 0.96}), style]}>
           {/* 0.32.0: o título 18 em peso médio (era 600), e o X no canto, fora do fluxo — o
               `CloseButton` (era um `IconButton` fantasma em linha com o título). Na árvore ele vem
               logo depois do título, como antes: o leitor de tela lê o nome da janela e a saída. */}
-          <Animated.View style={sobe}>
+          <Animated.View style={[sobe, nasce.estiloDoConteudo]}>
             <Text size="lg" weight={500} accessibilityRole="header"
                   style={[s.tituloDaJanela, s.tituloComFechar]}>{title}</Text>
           </Animated.View>
-          <View style={s.fechar}><CloseButton onPress={onClose} /></View>
-          <Corpo {...(scroll ? {contentContainerStyle: s.corpo} : {style: s.corpo})}>
-            {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
-            <NaSuperficie.Provider value>{children}</NaSuperficie.Provider>
-          </Corpo>
-          {footer ? <View style={s.rodape}>{footer}</View> : null}
+          {origin ? <Animated.View style={[s.fechar, nasce.estiloDoConteudo]}><CloseButton onPress={onClose} /></Animated.View>
+            : <View style={s.fechar}><CloseButton onPress={onClose} /></View>}
+          {/* Com `origin`, o corpo aparece junto com o resto do conteúdo, numa caixa que encolhe com ele (só aí: sem
+              `origin`, a árvore é a de sempre). */}
+          {origin ? <Animated.View style={[s.corpoQueAparece, nasce.estiloDoConteudo]}>{corpo}</Animated.View> : corpo}
+          {footer ? (origin ? <Animated.View style={[s.rodape, nasce.estiloDoConteudo]}>{footer}</Animated.View>
+            : <View style={s.rodape}>{footer}</View>) : null}
         </Animated.View>
       </View>
     </Modal>

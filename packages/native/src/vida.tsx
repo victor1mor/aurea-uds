@@ -409,6 +409,78 @@ export function useEntradaQueAssenta(aberto: boolean, mola?: Fisica): Animated.V
   return v;
 }
 
+/**
+ * A JANELA QUE NASCE DE UM ELEMENTO (o lote 153 — o par do `origin` da `Dialog` da web, a "olhada rápida"; o Victor,
+ * 09/12/2026, *"b sim"*). Ao abrir, a janela sai da caixa do elemento (um cartão) e cresce até o lugar dela com a mola
+ * suave; o conteúdo aparece depois do primeiro terço. Ao fechar, ela volta para dentro do elemento com a mola firme (sai
+ * mais rápido do que entra), e só então o `Modal` some — `visivel` segura a janela na tela durante a volta.
+ *
+ * O aparelho não tem a passagem de um elemento para outro pronta: aqui ela é feita à mão, medindo as duas caixas
+ * (`measureInWindow`) e levando a janela do centro de uma ao centro da outra (`translate` e `scale`, pelo motor do
+ * aparelho). Até medir, a janela fica invisível — sem o quadro em que ela aparece no lugar final antes de pular para o cartão.
+ *
+ * Sem `origem`, com menos movimento, ou enquanto o sistema não respondeu: `ativa` é falso e a janela abre como sempre.
+ */
+type CaixaDoNativo = React.ComponentRef<typeof View>;
+type EstiloVivo = Animated.WithAnimatedValue<ViewStyle> | null;
+/** O que a `useJanelaQueNasce` devolve à janela. */
+export interface JanelaQueNasce {
+  ativa: boolean; visivel: boolean; saindo: boolean; superficie: React.RefObject<CaixaDoNativo | null>; aoMedir: () => void;
+  estiloDaJanela: EstiloVivo; estiloDoConteudo: EstiloVivo; estiloDoVeu: EstiloVivo;
+}
+export function useJanelaQueNasce(origem: React.RefObject<CaixaDoNativo | null> | undefined, aberto: boolean): JanelaQueNasce {
+  const t = useAureaTokens();
+  const reduzir = useReduceMotion();
+  const pode = !!origem && reduzir === false;
+  const p = React.useRef(new Animated.Value(1)).current;
+  const superficie = React.useRef<CaixaDoNativo | null>(null);
+  const [saindo, setSaindo] = React.useState(false);
+  const [pronta, setPronta] = React.useState(true);
+  const [delta, setDelta] = React.useState({x: 0, y: 0, sx: 1, sy: 1});
+  const esperandoMedida = React.useRef(false);
+  // Nasce só a janela que ABRIU com tudo pronto (a origem e a resposta do sistema). A que já estava aberta quando o sistema
+  // respondeu fica a de sempre até fechar — sem trocar de jeito no meio.
+  const [nascendo, setNascendo] = React.useState(false);
+  React.useLayoutEffect(() => {
+    if (aberto) {
+      setNascendo(pode);
+      if (pode) { esperandoMedida.current = true; setPronta(false); setSaindo(false); p.stopAnimation(); p.setValue(1); }
+      return;
+    }
+    esperandoMedida.current = false;
+    if (!nascendo) return;
+    setNascendo(false);
+    setSaindo(true);
+    Animated.spring(p, {toValue: 0, ...t.spring.springFirm, useNativeDriver: driverNativo()}).start(() => setSaindo(false));
+  }, [aberto]);
+  const aoMedir = React.useCallback(() => {
+    if (!esperandoMedida.current) return;
+    esperandoMedida.current = false;
+    const o = origem?.current, j = superficie.current;
+    if (typeof o?.measureInWindow !== "function" || typeof j?.measureInWindow !== "function") { setPronta(true); return; }
+    o.measureInWindow((ox, oy, ow, oh) => j.measureInWindow((jx, jy, jw, jh) => {
+      if (!ow || !oh || !jw || !jh) { setPronta(true); return; }
+      setDelta({x: ox + ow / 2 - (jx + jw / 2), y: oy + oh / 2 - (jy + jh / 2), sx: ow / jw, sy: oh / jh});
+      p.setValue(0);
+      setPronta(true);
+      Animated.spring(p, {toValue: 1, ...t.spring.springSmooth, useNativeDriver: driverNativo()}).start();
+    }));
+  }, [origem, p, t.spring.springSmooth]);
+  const ativa = (nascendo && aberto) || saindo;
+  const de = (v: number, ate: number) => p.interpolate({inputRange: [0, 1], outputRange: [v, ate]});
+  return {
+    ativa,
+    visivel: aberto || saindo,
+    saindo,
+    superficie,
+    aoMedir,
+    estiloDaJanela: ativa ? {opacity: pronta ? 1 : 0, transform: [{translateX: de(delta.x, 0)}, {translateY: de(delta.y, 0)},
+      {scaleX: de(delta.sx, 1)}, {scaleY: de(delta.sy, 1)}]} : null,
+    estiloDoConteudo: ativa ? {opacity: p.interpolate({inputRange: [0, 0.4, 1], outputRange: [0, 0, 1], extrapolate: "clamp"})} : null,
+    estiloDoVeu: ativa ? {opacity: p.interpolate({inputRange: [0, 1], outputRange: [0, 1], extrapolate: "clamp"})} : null,
+  };
+}
+
 /** O estilo de quem assenta: aparece no primeiro terço, sobe `sobe` e cresce de `escala` até 1. */
 export function estiloQueAssenta(v: Animated.Value, {sobe = 0, lado = 0, escala = 1}: {sobe?: number; lado?: number; escala?: number}) {
   const transform: ({translateY: Animated.AnimatedInterpolation<number>} | {translateX: Animated.AnimatedInterpolation<number>}

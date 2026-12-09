@@ -7574,6 +7574,20 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .cost-meter-line path { stroke:var(--primary); }
 .cost-meter[data-state="over"] .cost-meter-line path { stroke:var(--danger-400); }
 @media (forced-colors:active) { .health-latency path,.cost-meter-line path { stroke:CanvasText; } }
+/* AS PARTES EM BARRAS (o lote 153, `CostMeter segmentsLayout="bars"`): o nome e o valor numa linha, a barra embaixo, no
+   trilho do medidor. As barras enchem do começo (a largura, que é a informação — ADR-0096; do lado certo na escrita da direita para a
+   esquerda), uma depois da outra (meio passo rápido entre elas), com a mola suave, quando
+   o medidor aparece; quando o valor muda, a largura anda com a mesma mola. A barra das partes não fica vermelha no estouro:
+   quem estourou é o total, não a parte. */
+.cost-meter-segments { display:grid; gap:var(--space-3); margin:0; padding:0; list-style:none; }
+.cost-meter-segment { display:grid; grid-template-columns:minmax(0,1fr) auto; gap:var(--space-1) var(--space-3); font-size:var(--text-sm); line-height:var(--leading-normal); }
+.cost-meter-segment-label { min-inline-size:0; overflow-wrap:anywhere; }
+.cost-meter-segment-amount { font-variant-numeric:tabular-nums; }
+.cost-meter-segment-track { grid-column:1 / -1; block-size:var(--space-2); }
+.cost-meter-segment-fill { position:absolute; inset-block:0; inset-inline-start:0; border-radius:var(--radius-full); background:var(--primary); transition:inline-size var(--spring-smooth); animation:aurea-parte-enche var(--spring-smooth) backwards; animation-delay:calc(var(--cost-i,0) * var(--duration-fast) / 2); }@supports (corner-shape: superellipse(2)){.cost-meter-segment-fill{corner-shape:round}}
+@keyframes aurea-parte-enche { from { inline-size:0; } }
+@media (prefers-reduced-motion:reduce) { .cost-meter-segment-fill { animation:none; } }
+@media (forced-colors:active) { .cost-meter-segment-fill { background:CanvasText; } }
 /* A CONVERSA (a `MessageList`): o pedaço que chega só esmaece, no tempo rápido; o "pensando" fica acima do texto; as reações
    embaixo, em pílulas da altura de um toque pequeno (28), a sua tingida da marca. */
 .message-text { white-space:inherit; }
@@ -7587,9 +7601,13 @@ button.message-reaction { cursor:pointer; }
 @media (hover:hover) { button.message-reaction:not([data-selected]):hover { background:var(--fill-3); } }
 .message-reaction-count { font-variant-numeric:tabular-nums; }
 /* O RETRATO SOB O MOUSE (o `AvatarGroup`): vem para a frente inteiro (sem o recorte) e o nome aparece num balão acima, com
-   a pele da dica. Só onde há mouse. */
+   a pele da dica. Só onde há mouse. E o ANEL na cor da marca em volta dele (o lote 153 — uma exceção do Victor à regra "sem
+   linha", 09/12/2026, *"c sim"*: ADR-0072): por sombra, por fora, de duas bordas, só sob o mouse. */
 .avatar-group { position:relative; }
-@media (hover:hover) { .avatar-group .avatar:not(.avatar-count):hover { position:relative; z-index:1; -webkit-mask-image:none; mask-image:none; } }
+@media (hover:hover) {
+  .avatar-group .avatar:not(.avatar-count) { transition:box-shadow var(--duration-fast) var(--ease-standard); }
+  .avatar-group .avatar:not(.avatar-count):hover { position:relative; z-index:1; -webkit-mask-image:none; mask-image:none; box-shadow:0 0 0 calc(var(--border-width) * 2) var(--primary); }
+}
 .avatar-group-tip { position:absolute; inset-block-end:calc(100% + var(--space-2)); z-index:2; translate:-50% 0; padding:calc(var(--space-2) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--tooltip-radius); background:var(--foreground); color:var(--background); font-size:var(--text-xs); line-height:var(--space-4); white-space:nowrap; box-shadow:var(--shadow-md); pointer-events:none; }@supports (corner-shape: superellipse(2)){.avatar-group-tip{corner-shape:superellipse(1.65);border-radius:calc(var(--tooltip-radius) * 1.5)}}
 /* O TRILHO QUE DESLIZA (o `MediaPlayer`): no pulo, a parte tocada anda até o ponto novo com a mola suave. */
 .media-seek[data-jump] .media-seek-played { transition:width var(--spring-smooth); }
@@ -7605,9 +7623,16 @@ button.message-reaction { cursor:pointer; }
 .section-hero-reveal .section-hero-actions { --hero-i:3; }
 .section-hero-reveal .section-hero-media { --hero-i:5; --hero-sobe:var(--space-8); }
 @keyframes aurea-abertura-sobe { from { translate:0 var(--hero-sobe,var(--space-4)); clip-path:inset(-50% -50% 100% -50%); } to { translate:0 0; clip-path:inset(-50% -50% -50% -50%); } }
+/* A JANELA QUE ASSENTA (o lote 153; ADR-0096, a perspectiva 3D): enquanto sobe, a imagem da abertura chega deitada para trás,
+   presa pela borda de cima, e assenta reta com a mola suave — a tela que se endireita. A distância da perspectiva é uma
+   tela média (o `--breakpoint-md`): perto o bastante para a inclinação se ver também numa imagem pequena. Pelas
+   propriedades soltas (`rotate`, `scale`), para não apagar um `transform` que a peça de dentro já tenha. */
+.section-hero-reveal .section-hero-media { perspective:var(--breakpoint-md); perspective-origin:50% 0; }
+.section-hero-reveal .section-hero-media > * { transform-origin:50% 0; animation:aurea-abertura-assenta var(--spring-smooth) backwards; animation-delay:calc(5 * var(--duration-fast) / 2); }
+@keyframes aurea-abertura-assenta { from { rotate:x 22deg; scale:.94; } to { rotate:x 0deg; scale:1; } }
 /* Com menos movimento, nada: sem isto a regra global encurtava a subida, mas a espera entre as linhas ficava, e o texto aparecia
    aos pedaços. */
-@media (prefers-reduced-motion:reduce) { .section-hero-reveal :is(.section-hero-eyebrow,.section-hero-title,.section-hero-description,.section-hero-actions,.section-hero-media) { animation:none; } }
+@media (prefers-reduced-motion:reduce) { .section-hero-reveal :is(.section-hero-eyebrow,.section-hero-title,.section-hero-description,.section-hero-actions,.section-hero-media,.section-hero-media > *) { animation:none; } }
 
 .automation { display:grid; gap:var(--space-3); }
 .automation-head { display:flex; align-items:flex-start; justify-content:space-between; gap:var(--space-3); }
