@@ -557,7 +557,7 @@ From `1.0` on, Aurea follows [Semantic Versioning](https://semver.org) without t
 1. **Finish the open requests.** The requests from apps that use Aurea today are worked through first.
 2. **The same components on the web and in React Native.** What one side has and the other lacks is closed, in both directions, with the same names.
 3. **Review every component, variant by variant.** Anatomy, sizes, states and keyboard behavior are checked one component at a time, and corrected where they fall short.
-4. **Accessibility measured against WCAG 2.2.** Aurea aims at WCAG 2.2 AA. Today the automated sweep checks the WCAG 2.0 and 2.1 rules; the 2.2 rules are checked before `1.0`. Every component is also checked with forced colors and with reduced motion. The known gaps are on the [Accessibility](./docs-accessibility.html) page.
+4. **Accessibility measured against WCAG 2.2.** Aurea aims at WCAG 2.2 AA. The automated sweep checks the WCAG 2.0, 2.1 and 2.2 rules; five of the six criteria that 2.2 adds have no automated rule, and the sweep does not check them. Every component is also checked with forced colors and with reduced motion. The known gaps are on the [Accessibility](./docs-accessibility.html) page.
 5. **Motion that explains a change.** Components respond to touch and to state changes with short motion, and keep still when the system asks for reduced motion.
 6. **A written stability rule.** What counts as public API, and how long a name marked for removal keeps working.
 7. **Every browser test in continuous integration.** Today it runs the accessibility sweep, the size, right-to-left and snapshot checks; the other browser tests run before each release, and move into it.
@@ -2275,7 +2275,7 @@ The selected item of a navigation (a tab, the current menu item, the bottom bar)
 
 Contrast is checked on the colour the browser actually paints, after every token and colour mix is resolved.
 
-- **axe** runs on every page of this site, in the dark and the light theme, with the WCAG 2.0 and 2.1 A and AA rules plus best practices. It runs in Chromium, Firefox and WebKit.
+- **axe** runs on every page of this site, in the dark and the light theme, with the WCAG 2.0, 2.1 and 2.2 A and AA rules plus best practices. It runs in Chromium, Firefox and WebKit. Five of the six criteria that WCAG 2.2 adds at A and AA have no automated rule in axe: focus not obscured, dragging movements, consistent help, redundant entry and accessible authentication. The sweep does not check them; only target size (2.5.8) is checked automatically.
 - A **contrast matrix** checks every `appearance` and `tone` of the button, in both themes.
 - A unit test fails if text is ever painted with the background colour of a state. Filled state backgrounds (`--success`, `--info`, `--warning`, `--destructive`) are for fills; text, icons and bars on the page use their `-400` pair.
 - Text on the brand yellow is the ink (`brand-yellow-ink`, `#18181B`), at 9.28:1, in both themes.

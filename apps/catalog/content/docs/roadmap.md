@@ -32,7 +32,7 @@ From `1.0` on, Aurea follows [Semantic Versioning](https://semver.org) without t
 1. **Finish the open requests.** The requests from apps that use Aurea today are worked through first.
 2. **The same components on the web and in React Native.** What one side has and the other lacks is closed, in both directions, with the same names.
 3. **Review every component, variant by variant.** Anatomy, sizes, states and keyboard behavior are checked one component at a time, and corrected where they fall short.
-4. **Accessibility measured against WCAG 2.2.** Aurea aims at WCAG 2.2 AA. Today the automated sweep checks the WCAG 2.0 and 2.1 rules; the 2.2 rules are checked before `1.0`. Every component is also checked with forced colors and with reduced motion. The known gaps are on the [Accessibility](./docs-accessibility.html) page.
+4. **Accessibility measured against WCAG 2.2.** Aurea aims at WCAG 2.2 AA. The automated sweep checks the WCAG 2.0, 2.1 and 2.2 rules; five of the six criteria that 2.2 adds have no automated rule, and the sweep does not check them. Every component is also checked with forced colors and with reduced motion. The known gaps are on the [Accessibility](./docs-accessibility.html) page.
 5. **Motion that explains a change.** Components respond to touch and to state changes with short motion, and keep still when the system asks for reduced motion.
 6. **A written stability rule.** What counts as public API, and how long a name marked for removal keeps working.
 7. **Every browser test in continuous integration.** Today it runs the accessibility sweep, the size, right-to-left and snapshot checks; the other browser tests run before each release, and move into it.

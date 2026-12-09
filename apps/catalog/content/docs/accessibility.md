@@ -35,7 +35,7 @@ The selected item of a navigation (a tab, the current menu item, the bottom bar)
 
 Contrast is checked on the colour the browser actually paints, after every token and colour mix is resolved.
 
-- **axe** runs on every page of this site, in the dark and the light theme, with the WCAG 2.0 and 2.1 A and AA rules plus best practices. It runs in Chromium, Firefox and WebKit.
+- **axe** runs on every page of this site, in the dark and the light theme, with the WCAG 2.0, 2.1 and 2.2 A and AA rules plus best practices. It runs in Chromium, Firefox and WebKit. Five of the six criteria that WCAG 2.2 adds at A and AA have no automated rule in axe: focus not obscured, dragging movements, consistent help, redundant entry and accessible authentication. The sweep does not check them; only target size (2.5.8) is checked automatically.
 - A **contrast matrix** checks every `appearance` and `tone` of the button, in both themes.
 - A unit test fails if text is ever painted with the background colour of a state. Filled state backgrounds (`--success`, `--info`, `--warning`, `--destructive`) are for fills; text, icons and bars on the page use their `-400` pair.
 - Text on the brand yellow is the ink (`brand-yellow-ink`, `#18181B`), at 9.28:1, in both themes.
