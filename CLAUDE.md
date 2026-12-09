@@ -1275,7 +1275,9 @@ continua só com ele (o npm pede o segundo fator).
 - `Select` e `Combobox` lado a lado mostram o vazio de jeitos diferentes. Observação do app.
 - C-06 (`option` sem estilo no escuro) provavelmente morreu com o `Select` novo. **Medir antes de
   fechar.**
-- O nativo **nunca rodou num iPhone**. Antes de prometer a `1.0`, rodar o teste de aparelho no iOS.
+- ~~O nativo **nunca rodou num iPhone**. Antes de prometer a `1.0`, rodar o teste de aparelho no iOS.~~ → rodou no iOS
+  num simulador na nuvem, pelo app de um consumidor; o teste num iPhone de verdade fica fora por custo (decisão do Victor,
+  09/12/2026), e o do simulador é o que vale para a 1.0.
 
 ### Como cada lote anda
 
