@@ -97,15 +97,16 @@ export default {
       description:
         "Pass the thing being decorated as children. The count goes in ITS accessible name; the "
         + "badge itself is hidden from screen readers.",
-      code: `<Badge anchor="top-end" count={8} emphasis="solid" variant="danger">
+      code: `<Badge anchor="top-end" anchorShape="circle" count={8} emphasis="solid" variant="danger">
   <IconButton icon="bell" label="Notifications, 8 unread" />
 </Badge>`,
       render: () => h("div", {style: row},
-        h(Badge, {anchor: "top-end", count: 8, emphasis: "solid", variant: "danger"},
+        // O sino é redondo: o selo vai preso ao círculo (`anchorShape="circle"`, 09/12/2026), e não ao canto da caixa.
+        h(Badge, {anchor: "top-end", anchorShape: "circle", count: 8, emphasis: "solid", variant: "danger"},
           sino("Notifications, 8 unread")),
-        h(Badge, {anchor: "top-end", count: 100, emphasis: "solid", variant: "danger"},
+        h(Badge, {anchor: "top-end", anchorShape: "circle", count: 100, emphasis: "solid", variant: "danger"},
           sino("Notifications, more than 99 unread")),
-        h(Badge, {anchor: "top-end", dot: true, emphasis: "solid", variant: "danger"},
+        h(Badge, {anchor: "top-end", anchorShape: "circle", dot: true, emphasis: "solid", variant: "danger"},
           sino("Notifications, something new"))),
     },
     {

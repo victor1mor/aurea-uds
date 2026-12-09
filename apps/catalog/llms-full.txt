@@ -3378,7 +3378,7 @@ Over `max` it reads `99+`. Zero hides itself unless you ask for it — that is t
 Pass the thing being decorated as children. The count goes in ITS accessible name; the badge itself is hidden from screen readers.
 
 ```tsx
-<Badge anchor="top-end" count={8} emphasis="solid" variant="danger">
+<Badge anchor="top-end" anchorShape="circle" count={8} emphasis="solid" variant="danger">
   <IconButton icon="bell" label="Notifications, 8 unread" />
 </Badge>
 ```
@@ -10888,15 +10888,22 @@ import {Sidebar} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Sidebar
-  label="Components"
-  current="button"
-  items={[
-    {id: "button", label: "Button", icon: "plus", href: "../button.html", badge: <Badge variant="primary">12</Badge>},
-    {id: "navlist", label: "NavList", icon: "list-bullets", href: "../navlist.html"},
-    {id: "sidebar", label: "Sidebar", icon: "sidebar-simple", href: "../sidebar.html"},
-  ]}
-/>
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar
+      label="Components"
+      current="button"
+      items={[
+        {id: "button", label: "Button", icon: "plus", href: "../button.html", badge: <Badge variant="primary">12</Badge>},
+        {id: "navlist", label: "NavList", icon: "list-bullets", href: "../navlist.html"},
+        {id: "sidebar", label: "Sidebar", icon: "layout", href: "../sidebar.html"},
+      ]}
+    />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 - One item shape covers both: an item with `items` and no `href` is a group heading; with an href it is a parent with a sublist.
@@ -10928,22 +10935,29 @@ import {Sidebar} from "@aurea-uds/react";
 A group has a label and no link of its own. A parent that navigates keeps its link and gains a sublist.
 
 ```tsx
-<Sidebar
-  label="Catalog"
-  current="sidebar"
-  items={[
-    {id: "components", label: "Components", items: [
-      {id: "button", label: "Button", icon: "plus", href: "../button.html"},
-      {id: "navigation", label: "Navigation", icon: "list-bullets", href: "../navlist.html", items: [
-        {id: "navlist", label: "NavList", href: "../navlist.html"},
-        {id: "sidebar", label: "Sidebar", href: "../sidebar.html"},
-      ]},
-    ]},
-    {id: "shells", label: "Shells", items: [
-      {id: "appshell", label: "AppShell", href: "../appshell.html"},
-    ]},
-  ]}
-/>
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar
+      label="Catalog"
+      current="sidebar"
+      items={[
+        {id: "components", label: "Components", items: [
+          {id: "button", label: "Button", icon: "plus", href: "../button.html"},
+          {id: "navigation", label: "Navigation", icon: "list-bullets", href: "../navlist.html", items: [
+            {id: "navlist", label: "NavList", href: "../navlist.html"},
+            {id: "sidebar", label: "Sidebar", href: "../sidebar.html"},
+          ]},
+        ]},
+        {id: "shells", label: "Shells", items: [
+          {id: "appshell", label: "AppShell", href: "../appshell.html"},
+        ]},
+      ]}
+    />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Slim · floating — the icon rail
@@ -10951,7 +10965,14 @@ A group has a label and no link of its own. A parent that navigates keeps its li
 Same list, same DOM. The labels become screen-reader-only, so the rail never turns into a column of unnamed icons.
 
 ```tsx
-<Sidebar collapsed label="Components" current="button" items={items} />
+<Sidebar.Provider defaultCollapsed>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar label="Components" current="button" items={items} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Full · flush — the one exception
@@ -10959,7 +10980,14 @@ Same list, same DOM. The labels become screen-reader-only, so the rail never tur
 The variant that gives up the floating box: it sits against the edges, takes the full height and is separated from the content by a single rule instead of a gap. The rows inside keep the same radius in both variants — what changes is the panel, not the line.
 
 ```tsx
-<Sidebar variant="flush" label="Components" current="button" items={items} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar variant="flush" label="Components" current="button" items={items} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Slim · flush — the rail against the edge
@@ -10967,7 +10995,14 @@ The variant that gives up the floating box: it sits against the edges, takes the
 The fourth combination: collapsed AND flush. The reference does the opposite of this one — their narrow column floats as a card while the wide one sits flush, measured on their own docs: 68px floating against 280px flush. Both pairings exist because the two props are separate axes.
 
 ```tsx
-<Sidebar collapsed variant="flush" label="Components" current="button" items={items} />
+<Sidebar.Provider defaultCollapsed>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar variant="flush" label="Components" current="button" items={items} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### A fixed top and bottom
@@ -10975,21 +11010,28 @@ The fourth combination: collapsed AND flush. The reference does the opposite of 
 The brand at the top and the person at the bottom stay put; only the list scrolls. Sidebar.Brand puts the logo in a square of the primary colour; Sidebar.User puts the person in a box, with the action beside the name.
 
 ```tsx
-<Sidebar
-  variant="flush"
-  label="Components"
-  current="button"
-  items={items}
-  header={<Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />}
-  footer={
-    <Sidebar.User
-      avatar={<Avatar fallback="KM" alt="" />}
-      name="Kate Moore"
-      description="Admin"
-      action={<IconButton icon="sign-out" label="Log out" size="sm" />}
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar
+      variant="flush"
+      label="Components"
+      current="button"
+      items={items}
+      header={<Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />}
+      footer={
+        <Sidebar.User
+          avatar={<Avatar fallback="KM" alt="" />}
+          name="Kate Moore"
+          description="Admin"
+          action={<IconButton icon="sign-out" label="Log out" size="sm" />}
+        />
+      }
     />
-  }
-/>
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### A fixed top and bottom, collapsed
@@ -10997,15 +11039,22 @@ The brand at the top and the person at the bottom stay put; only the list scroll
 Collapsed, the brand keeps only its logo, the search turns into a button (Sidebar.Show), and the person becomes the avatar with the action under it. The names stay for screen readers.
 
 ```tsx
-<Sidebar collapsed variant="flush" label="Components" current="button" items={items}
-  header={<>
-    <Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />
-    <Sidebar.Show when="expanded"><SearchField placeholder="Search" aria-label="Search" /></Sidebar.Show>
-    <Sidebar.Show when="collapsed"><IconButton icon="magnifying-glass" label="Search" /></Sidebar.Show>
-  </>}
-  footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
-    action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
-/>
+<Sidebar.Provider defaultCollapsed>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar variant="flush" label="Components" current="button" items={items}
+      header={<>
+        <Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />
+        <Sidebar.Show when="expanded"><SearchField placeholder="Search" aria-label="Search" /></Sidebar.Show>
+        <Sidebar.Show when="collapsed"><IconButton icon="magnifying-glass" label="Search" /></Sidebar.Show>
+      </>}
+      footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
+        action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
+    />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Bring your own navigation
@@ -11013,12 +11062,32 @@ Collapsed, the brand keeps only its logo, the search turns into a button (Sideba
 children still works and is not legacy: when the list comes from a router or a CMS, the <nav> and its label are yours.
 
 ```tsx
-<Sidebar>
-  <nav aria-label="Project">
-    <a href="../button.html" aria-current="page">Button</a>
-    <a href="../sidebar.html">Sidebar</a>
-  </nav>
-</Sidebar>
+function ProjectNav() {
+  const collapsed = useSidebar()?.collapsed;
+  return (
+    <nav className="sidebar-nav" aria-label="Project">
+      <a className="sidebar-item" href="../button.html" aria-current="page">
+        <Icon name="plus" weight="fill" />
+        <span className={collapsed ? "sidebar-label sr-only" : "sidebar-label"}>Button</span>
+      </a>
+      <a className="sidebar-item" href="../sidebar.html">
+        <Icon name="layout" />
+        <span className={collapsed ? "sidebar-label sr-only" : "sidebar-label"}>Sidebar</span>
+      </a>
+    </nav>
+  );
+}
+
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar>
+      <ProjectNav />
+    </Sidebar>
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Plain — no box
@@ -11026,7 +11095,14 @@ children still works and is not legacy: when the list comes from a router or a C
 No background, no line, no shadow: the items sit loose on the page, in the floating sidebar's place and height. It is the "On this page" column of a documentation site.
 
 ```tsx
-<Sidebar variant="plain" label="Components" current="button" items={items} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar variant="plain" label="Components" current="button" items={items} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### An item you cannot open
@@ -11034,8 +11110,15 @@ No background, no line, no shadow: the items sit loose on the page, in the float
 disabled on an item dims it, and it neither navigates nor runs its press; it stays in the Tab order, so keyboard users know it is there.
 
 ```tsx
-<Sidebar label="Components" current="button"
-  items={[...items, {id: "billing", label: "Billing", icon: "credit-card", href: "../billing.html", disabled: true}]} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar label="Components" current="button"
+      items={[...items, {id: "billing", label: "Billing", icon: "credit-card", href: "../billing.html", disabled: true}]} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### On the right
@@ -11043,7 +11126,14 @@ disabled on an item dims it, and it neither navigates nor runs its press; it sta
 placement="right" puts the sidebar on the other side of the screen, with the content before it. It is the AppShell's aside column.
 
 ```tsx
-<Sidebar placement="right" label="Components" current="button" items={items} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<Text type="h6">Components</Text>} actions={<Sidebar.Toggle />} />
+    </main>
+    <Sidebar placement="right" label="Components" current="button" items={items} />
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Scrollbar always on
@@ -11051,7 +11141,14 @@ placement="right" puts the sidebar on the other side of the screen, with the con
 By default the scrollbar is light and hidden at rest, and comes back with the pointer, with focus inside, and always on a touch screen. scrollbar="visible" keeps it on screen all the time.
 
 ```tsx
-<Sidebar scrollbar="visible" label="Components" current="button" items={items} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar scrollbar="visible" label="Components" current="button" items={items} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### The current item, five ways
@@ -11059,11 +11156,14 @@ By default the scrollbar is light and hidden at rest, and comes back with the po
 indicator sets how the item you are on is drawn. brand is the default. segment is the capsule of the selected tab, with the text colour and no line; segment-dot and segment-line add a yellow dot or the yellow line; subtle is the grey alone.
 
 ```tsx
-<Sidebar indicator="brand" label="Brand" current="button" items={items} />
-<Sidebar indicator="segment" label="Segment" current="button" items={items} />
-<Sidebar indicator="segment-dot" label="Segment with a dot" current="button" items={items} />
-<Sidebar indicator="segment-line" label="Segment with a line" current="button" items={items} />
-<Sidebar indicator="subtle" label="Subtle" current="button" items={items} />
+<Sidebar.Provider>
+  <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+  <Sidebar indicator="brand" label="Brand" current="button" items={items} />
+  <Sidebar indicator="segment" label="Segment" current="button" items={items} />
+  <Sidebar indicator="segment-dot" label="Segment with a dot" current="button" items={items} />
+  <Sidebar indicator="segment-line" label="Segment with a line" current="button" items={items} />
+  <Sidebar indicator="subtle" label="Subtle" current="button" items={items} />
+</Sidebar.Provider>
 ```
 
 ### Dark on any page
@@ -11071,15 +11171,22 @@ indicator sets how the item you are on is drawn. brand is the default. segment i
 contrast keeps the sidebar dark in both themes: it carries the dark theme inside, like the contrast card. On a light page it is the dark card; on a dark page it goes darker than the page, so it still stands apart. AppShell forwards it as sidebarContrast.
 
 ```tsx
-<Sidebar
-  contrast
-  label="Components"
-  current="button"
-  items={items}
-  header={<Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />}
-  footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
-    action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
-/>
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar
+      contrast
+      label="Components"
+      current="button"
+      items={items}
+      header={<Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />}
+      footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
+        action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
+    />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Dark, against the edge
@@ -11087,16 +11194,23 @@ contrast keeps the sidebar dark in both themes: it carries the dark theme inside
 contrast works with every arrangement. With variant="flush" the dark sidebar sits against the edge, full height, with square corners; in the AppShell, sidebarVariant="flush" sidebarContrast.
 
 ```tsx
-<Sidebar
-  contrast
-  variant="flush"
-  label="Components"
-  current="button"
-  items={items}
-  header={<Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />}
-  footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
-    action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
-/>
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar
+      contrast
+      variant="flush"
+      label="Components"
+      current="button"
+      items={items}
+      header={<Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />}
+      footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
+        action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
+    />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Collapsed into a capsule
@@ -11104,7 +11218,14 @@ contrast works with every arrangement. With variant="flush" the dark sidebar sit
 collapsible="capsule": the rail of icons keeps the control radius instead of the card radius. In the AppShell it is sidebarCollapsible="capsule".
 
 ```tsx
-<Sidebar collapsed collapsible="capsule" label="Components" current="button" items={items} />
+<Sidebar.Provider defaultCollapsed collapsible="capsule">
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar label="Components" current="button" items={items} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Off the screen, with its own state
@@ -11126,15 +11247,22 @@ Outside the AppShell, Sidebar.Provider keeps the state, and Sidebar.Toggle colla
 panel="docked": the first level of items becomes sections, shown as a rail of icons, and the list of the chosen section sits in a panel beside it. Collapsed, only the rail stays.
 
 ```tsx
-<Sidebar panel="docked" label="Sections" current="orders" items={[
-  {id: "home", label: "Home", icon: "house", items: [
-    {id: "overview", label: "Overview", icon: "squares-four", href: "/"},
-    {id: "orders", label: "Orders", icon: "receipt", href: "/orders"},
-  ]},
-  {id: "dashboard", label: "Dashboard", icon: "chart-bar", items: [
-    {id: "analytics", label: "Analytics", icon: "chart-line", href: "/analytics"},
-  ]},
-]} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar panel="docked" label="Sections" current="orders" items={[
+      {id: "home", label: "Home", icon: "house", items: [
+        {id: "overview", label: "Overview", icon: "squares-four", href: "/"},
+        {id: "orders", label: "Orders", icon: "receipt", href: "/orders"},
+      ]},
+      {id: "dashboard", label: "Dashboard", icon: "chart-bar", items: [
+        {id: "analytics", label: "Analytics", icon: "chart-line", href: "/analytics"},
+      ]},
+    ]} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Sections in a panel over the page
@@ -11150,17 +11278,24 @@ panel="overlay": the rail stays narrow, and the list of a section opens over the
 A group with collapsible folds its list: the name becomes a button with aria-expanded. action puts a small button beside the group ("+") or beside an item ("⋯") — next to the link, never inside it.
 
 ```tsx
-<Sidebar label="Files" current="store" items={[
-  {id: "file", label: "File", collapsible: true,
-    action: <IconButton icon="plus" label="Add to File" size="xs" />, items: [
-    {id: "store", label: "Store", icon: "storefront", href: "/store",
-      action: <IconButton icon="dots-three" label="Store options" size="xs" />},
-    {id: "company", label: "Company", icon: "buildings", href: "/company"},
-  ]},
-  {id: "archive", label: "Archive", collapsible: true, defaultOpen: false, items: [
-    {id: "old", label: "Old projects", icon: "archive", href: "/old"},
-  ]},
-]} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar label="Files" current="store" items={[
+      {id: "file", label: "File", collapsible: true,
+        action: <IconButton icon="plus" label="Add to File" size="xs" />, items: [
+        {id: "store", label: "Store", icon: "storefront", href: "/store",
+          action: <IconButton icon="dots-three" label="Store options" size="xs" />},
+        {id: "company", label: "Company", icon: "buildings", href: "/company"},
+      ]},
+      {id: "archive", label: "Archive", collapsible: true, defaultOpen: false, items: [
+        {id: "old", label: "Old projects", icon: "archive", href: "/old"},
+      ]},
+    ]} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Separators and avatars
@@ -11168,12 +11303,19 @@ A group with collapsible folds its list: the name becomes a button with aria-exp
 The string "separator" between items splits the list with a gap — no line. avatar puts a photo or a team logo in place of the icon, and it stays on the rail when the sidebar collapses.
 
 ```tsx
-<Sidebar label="Teams" current="catalog" items={[
-  {id: "home", label: "Home", icon: "house", href: "/"},
-  "separator",
-  {id: "catalog", label: "Catalog", avatar: {fallback: "CA"}, href: "/catalog", badge: <Kbd>⌘1</Kbd>},
-  {id: "warpspeed", label: "Warpspeed", avatar: {fallback: "WA"}, href: "/warpspeed", badge: <Kbd>⌘2</Kbd>},
-]} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar label="Teams" current="catalog" items={[
+      {id: "home", label: "Home", icon: "house", href: "/"},
+      "separator",
+      {id: "catalog", label: "Catalog", avatar: {fallback: "CA"}, href: "/catalog", badge: <Kbd>⌘1</Kbd>},
+      {id: "warpspeed", label: "Warpspeed", avatar: {fallback: "WA"}, href: "/warpspeed", badge: <Kbd>⌘2</Kbd>},
+    ]} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ## API Reference

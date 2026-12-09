@@ -3370,6 +3370,16 @@ img,svg { display:block; }
 .sidebar-header, .sidebar-footer { flex:none; display:grid; gap:var(--space-2); }
 .sidebar-header { padding-block-end:var(--space-2); }
 .sidebar-body { flex:1 1 auto; min-height:0; overflow-y:auto; display:flex; flex-direction:column; gap:var(--space-1); }
+/* A BARRA DO MEIO É A FINA, e o topo e o pé acabam junto com a lista (09/12/2026, o Victor: "pode, conserte os três").
+   O `.sidebar-body` tinha ficado fora da lista da barra fina e, no Windows, ganhava a barra larga do sistema (15). Aberta e
+   rolando, a lista acabava antes da caixa da pessoa (245 contra 260): quando o meio rola, o topo e o pé recuam à direita o
+   tanto que a barra ocupa (a `Sidebar` mede e escreve em `--sidebar-scrollbar`; sem rolar, a barra não existe e nada recua).
+   Recolhida, os ícones ficavam 7,5 à esquerda do logo e da pessoa: na trilha a barra não ocupa lugar, e a lista continua
+   rolando (com a roda, o toque e o teclado). Não vale para `scrollbar="visible"`, que pede a barra à vista. */
+.sidebar-body { scrollbar-width:thin; }
+.sidebar-with-parts > .sidebar-header, .sidebar-with-parts > .sidebar-footer { padding-inline-end:var(--sidebar-scrollbar, 0); }
+.sidebar-collapsed:not(.sidebar-scrollbar-visible), .sidebar-collapsed:not(.sidebar-scrollbar-visible) .sidebar-body,
+.sidebar-rail-box .sidebar-body { scrollbar-width:none; }
 .sidebar-footer { gap:var(--space-3); padding-block-start:var(--space-3); }
 /* A marca do app: o quadrinho na cor primária, com a letra na fonte de título, o nome e o subtítulo. */
 .sidebar-brand { display:flex; align-items:center; gap:var(--space-3); min-width:0; padding:var(--space-2) var(--sidebar-item-x, var(--space-3)); }
@@ -3381,8 +3391,9 @@ img,svg { display:block; }
 .sidebar-brand-text, .sidebar-user-text { display:grid; flex:1; min-width:0; line-height:var(--leading-tight); }
 .sidebar-brand-name, .sidebar-user-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--sidebar-foreground); font-size:var(--text-sm); }
 .sidebar-brand-description, .sidebar-user-description { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; color:var(--muted-foreground); font-size:var(--text-xs); }
-/* A pessoa: numa caixinha do texto a 6% (`--fill-1`), com o canto do item da lateral. */
-.sidebar-user { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-3) var(--space-3) var(--space-1); border-radius:calc(var(--radius-card) - var(--space-1)); background:var(--fill-1); }@supports (corner-shape: superellipse(2)){.sidebar-user{corner-shape:superellipse(1.65);border-radius:calc(calc(var(--radius-card) - var(--space-1)) * 1.5)}}
+/* A pessoa: numa caixinha do texto a 6% (`--fill-1`), com o canto do item da lateral. 8 em cima e embaixo (eram 12 e 4), e do
+   lado o recuo dos itens (`--sidebar-item-x`): a foto começa na mesma linha do logo e dos ícones (09/12/2026; era 16 contra 20). */
+.sidebar-user { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-2) var(--sidebar-item-x, var(--space-3)); border-radius:calc(var(--radius-card) - var(--space-1)); background:var(--fill-1); }@supports (corner-shape: superellipse(2)){.sidebar-user{corner-shape:superellipse(1.65);border-radius:calc(calc(var(--radius-card) - var(--space-1)) * 1.5)}}
 /* Recolhida: a marca vira só o quadrinho, e a pessoa, a foto e a ação empilhadas, sem a caixinha. Os nomes vão para o
    leitor de tela (o React troca a classe por `.sr-only`, como o rótulo do item).
    A TRILHA DA LATERAL COM PAINEL (`.sidebar-rail-box`, 0.82.1) é recolhida também: lá o React já esconde os nomes, mas a
@@ -3522,7 +3533,9 @@ img,svg { display:block; }
    título — na barra do conteúdo, o primeiro dela. A bolinha da junção (ADR-0056) fica só no arranjo de sempre. Abaixo de
    1024 ele some: a lateral é gaveta, e quem abre é o botão da gaveta. */
 .app-shell-lateral > .app-shell-column > .topbar { gap:var(--space-3); justify-content:flex-start; }
-@media (width < 64em) { .btn.sidebar-collapse-trigger { display:none; } }
+/* SÓ DENTRO DO `AppShell` (09/12/2026, o Victor: "pode, conserte os três"): fora dele não há gaveta, e o `Sidebar.Toggle`
+   de uma lateral solta sumia em toda tela abaixo de 1024 — nas molduras do site (574), nenhum botão aparecia. */
+@media (width < 64em) { .app-shell .btn.sidebar-collapse-trigger { display:none; } }
 /* Sem barra, abaixo de 1024, uma faixa com o botão da gaveta e a marca (a altura da barra pequena, 56). */
 .app-shell-narrow-bar { display:none; }
 @media (width < 64em) {

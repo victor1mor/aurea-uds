@@ -887,6 +887,20 @@ function useLateralQueDobra(aside:React.RefObject<HTMLElement|null>,recolhida:bo
     return ()=>a.cancel();
   },[recolhida]);
 }
+// A LARGURA DA BARRA DO MEIO (09/12/2026, o Victor: "pode, conserte os três"). Com o topo e o pé fixos, quando o meio
+// (`.sidebar-body`) rola, a barra tira lugar dele, e a lista acabava antes da caixa da pessoa. A lateral mede o que a barra
+// ocupa (a largura do meio menos a de dentro) e escreve em `--sidebar-scrollbar`; o CSS recua o topo e o pé o mesmo tanto.
+// Sem rolar (ou recolhida, onde a barra não ocupa lugar), a medida é 0 e a propriedade sai.
+function useBarraDoMeio(aside:React.RefObject<HTMLElement|null>,ligado:boolean){
+  React.useEffect(()=>{
+    const el=aside.current;if(!ligado||!el||typeof ResizeObserver==="undefined")return;
+    const meio=el.querySelector<HTMLElement>(":scope > .sidebar-body");if(!meio)return;
+    const medir=()=>{const w=meio.offsetWidth-meio.clientWidth;
+      if(w>0)el.style.setProperty("--sidebar-scrollbar",`${w}px`);else el.style.removeProperty("--sidebar-scrollbar")};
+    const ro=new ResizeObserver(medir);ro.observe(meio);medir();
+    return()=>{ro.disconnect();el.style.removeProperty("--sidebar-scrollbar")};
+  },[ligado]);
+}
 /** A ordem dos itens da lateral, numa linha (os ids, os de dentro também): muda quando o app reordena, tira ou põe um item. */
 const ordemDosItens=(items:SidebarEntry[]|undefined):string=>(items??[]).map(e=>e==="separator"?"|":`${e.id}(${ordemDosItens(e.items)})`).join(",");
 export function Sidebar({items,current,collapsed,collapsible,indicator="brand",panel,contrast=false,variant="floating",placement="left",scrollbar="hover",label,header,footer,children,className,onClick,id,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{items?:SidebarEntry[];current?:string;collapsed?:boolean;variant?:SidebarVariant;placement?:SidebarPlacement;scrollbar?:SidebarScrollbar;label?:string;
@@ -930,6 +944,7 @@ useSobeQuandoMuda(tituloDoPainel,panel?(secoes.find(x=>x.id===escolhida)??secoes
 // OS ITENS REORDENAM COM MOVIMENTO (o lote 149: os favoritos que o app reordena, o item que entra): quando a lista muda, cada
 // item que ficou anda do lugar de antes ao novo com a mola firme, e o que chega aparece no lugar.
 useLinhasQueDeslizam(meu,ordemDosItens(items),".sidebar-list > li");
+useBarraDoMeio(meu,partes&&!panel);
 if(panel){
   const secao=secoes.find(x=>x.id===escolhida)??secoes[0];
   const painelId=baseId.replace(/:/g,"")+"-painel";
