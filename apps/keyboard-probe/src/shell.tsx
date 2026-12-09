@@ -24,7 +24,7 @@ function Moldura() {
   const [controlada, setControlada] = useState(q.get("inicio") === "recolhida");
   const avisar = (v: boolean) => { setAvisos((a) => [...a, v]); if (q.has("controlado")) setControlada(v); };
   return (
-    <AppShell brand={<strong>Aurea</strong>} navItems={[...ITENS]} currentNavId="relatorios"
+    <AppShell layout="app" themeToggle={false} brand={<strong>Aurea</strong>} navItems={[...ITENS]} currentNavId="relatorios"
       sidebarCollapsible
       sidebarVariant={q.get("lateral") === "flush" ? "flush" : undefined}
       topbarVariant={q.get("topo") === "flush" ? "flush" : undefined}

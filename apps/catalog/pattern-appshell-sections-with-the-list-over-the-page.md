@@ -11,6 +11,8 @@ import {AppShell, Sidebar, Badge} from "@aurea-uds/react";
 ```tsx
 <AppShell
   layout="sidebar"
+  sidebarCollapsible={false}
+  themeToggle={false}
   sidebarPanel="overlay"
   brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" />}
   navItems={sections}

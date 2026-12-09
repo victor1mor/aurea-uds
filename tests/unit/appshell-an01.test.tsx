@@ -19,8 +19,10 @@ function janela(largura: number) {
   });
 }
 afterEach(() => { vi.unstubAllGlobals(); });
+// O AN-01 é o arranjo `app` (a barra atravessando a tela). Desde o lote 156 o padrão é a lateral até o topo, e o arranjo se
+// diz: `layout="app"`. As afirmações não mudaram.
 const shell = (props: Record<string, unknown>) =>
-  render(<AureaProvider><AppShell brand={<strong data-marca="">Aurea</strong>} navItems={ITENS} {...props}>conteúdo</AppShell></AureaProvider>);
+  render(<AureaProvider><AppShell layout="app" brand={<strong data-marca="">Aurea</strong>} navItems={ITENS} {...props}>conteúdo</AppShell></AureaProvider>);
 // O botão de recolher: desde o lote 106 (a troca da ADR-0056), o `Sidebar.Toggle` na barra de cima.
 const BOTAO = ".topbar .sidebar-collapse-trigger";
 

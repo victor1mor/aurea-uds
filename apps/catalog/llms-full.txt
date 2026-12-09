@@ -658,7 +658,7 @@ Fixes, security fixes included, ship in the newest version only. To get one, upg
 <page url="https://aureauds.dev/docs-migration.html">
 # Migration
 
-The old names removed in 0.76.0 and the DataGrid move to TanStack Table 9 in 0.83.0, ahead of 1.0, and how to move before you upgrade.
+The old names removed in 0.76.0, the DataGrid move to TanStack Table 9 in 0.83.0 and the new AppShell default in 0.112.0, ahead of 1.0, and how to move before you upgrade.
 
 Version 0.76.0 removes a short list of old names, ahead of 1.0. Each one had been deprecated for several versions and has a replacement. They all still work in 0.75.0 and earlier, so you can move to the new names first and then upgrade without anything breaking.
 
@@ -718,6 +718,29 @@ From 0.83.0, `DataGrid` runs on TanStack Table 9 instead of 8. The grid looks an
 5. If a cell or header you render reads `table.getIsSomeRowsSelected()`, it now means "at least one row", including when every row is selected. For a mixed state, add `&& !table.getIsAllRowsSelected()`. The grid's own "select all" box already does this.
 
 Shift-clicking a row's box still selects only that row, as before.
+
+## The AppShell default (0.112.0)
+
+From 0.112.0, an `AppShell` with no arrangement props draws a different frame. Nothing stops compiling, but the screen changes:
+
+| What | Before 0.112.0 | From 0.112.0 |
+|---|---|---|
+| Arrangement (`layout`) | `"app"`: the bar spans the window with the brand, and the sidebar starts below it | `"sidebar"`: the sidebar runs from the top to the bottom with the brand at its top, and the bar sits over the content alone |
+| Sidebar skin with `layout="sidebar"` | floating, with the card radius and a margin around it | flush: against the edges, full height |
+| Collapse button (`sidebarCollapsible`) | none, unless you asked for it | in the top bar, collapsing to a rail of icons |
+| Light/dark switch (`themeToggle`) | none, unless you put one in `topbarActions` | at the far end of the top bar |
+
+What stays the same: with nothing for the sidebar (no `navItems`, `navigation` or `sidebarFooter`) the arrangement is still `"app"`, with no sidebar. `layout="docs"` does not collapse by default. If you control `sidebarCollapsed` with your own button, the shell does not add a second one. There is still no line under the top bar (`topbarDivider` turns one on).
+
+To keep the frame you had, pass the old values:
+
+```jsx
+<AppShell layout="app" sidebarCollapsible={false} themeToggle={false} brand={brand} navItems={items}>
+  {children}
+</AppShell>
+```
+
+If you already used `layout="sidebar"` with the floating sidebar, add `sidebarVariant="floating"`. If you already put a `ThemeToggle` in `topbarActions`, pass `themeToggle={false}`, or you get two.
 
 ## Old names that stay
 
@@ -2883,6 +2906,7 @@ asideVariant="floating" puts the right column in a card of its own; sidebarScrol
 
 ```tsx
 <AppShell
+  layout="app"
   asideVariant="floating"
   sidebarScrollbar="visible"
   brand={<strong>Acme</strong>}
@@ -2899,6 +2923,7 @@ topbarScrollEffect="solid": once the page scrolls a little, the top bar takes th
 
 ```tsx
 <AppShell
+  layout="app"
   topbarVariant="flush"
   topbarScrollEffect="solid"
   brand={<strong>Acme</strong>}
@@ -2915,6 +2940,7 @@ topbarScrollEffect="compact": once the page scrolls a little, the top bar folds 
 
 ```tsx
 <AppShell
+  layout="app"
   topbarVariant="flush"
   topbarScrollEffect="compact"
   brand={<strong>Acme</strong>}
@@ -2931,6 +2957,7 @@ asideVariant="flush" glues the right column to the edge of the window, like the 
 
 ```tsx
 <AppShell
+  layout="app"
   asideVariant="flush"
   sidebarVariant="flush"
   brand={<strong>Acme</strong>}
@@ -2982,8 +3009,8 @@ highContrast draws an outline on fields, cards and buttons, darkens the supporti
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `brand` | `ReactNode` | — | Logotype and product name. Lives in the topbar, beside the navigation toggle. With layout="sidebar" it lives at the top of the sidebar instead (a Sidebar.Brand fits there). |
-| `navigation` | `ReactNode` | — | The sidebar content, usually a <nav>. The shell never invents one, so the landmark and its label are yours. With no navigation, no navItems and no sidebarFooter, the shell draws no sidebar at all (no empty panel, no drawer or collapse button) and the content takes the full width — except in layout="sidebar", where the sidebar holds the brand. |
+| `brand` | `ReactNode` | — | Logotype and product name. By default it lives at the top of the sidebar (a Sidebar.Brand fits there); with layout="app" or "docs" it lives in the topbar, beside the navigation toggle. |
+| `navigation` | `ReactNode` | — | The sidebar content, usually a <nav>. The shell never invents one, so the landmark and its label are yours. With no navigation, no navItems and no sidebarFooter, the shell draws no sidebar at all (no empty panel, no drawer or collapse button), the arrangement falls back to layout="app" and the content takes the full width — except when you pass layout="sidebar" yourself, where the sidebar holds the brand. |
 | `navItems` | `SidebarEntry[]` | — | The sidebar list, handed to the Sidebar the shell already creates — same shape as Sidebar items. Use this instead of passing a second <Sidebar> as navigation: that nests two panels, two borders and two 22px radii, and the inner one clips its text. When navigation is also given, the list comes first. |
 | `currentNavId` | `string` | — | The id of the current item in navItems. Marked with aria-current="page" and the selected skin. |
 | `navLabel` | `string` | — | Accessible name of the <nav> built from navItems. Falls back to the sidebarLabel string. |
@@ -2991,12 +3018,12 @@ highContrast draws an outline on fields, cards and buttons, darkens the supporti
 | `topbarVariant` | `"floating" \| "flush" \| "pill"` | "floating" | Skin of the topbar. flush removes the outer gap, and the sidebar rises to meet it; pill is a capsule that floats over the page, as wide as the block, and with layout="docs" the columns sit 28 apart. |
 | `topbarBlurred` | `boolean` | false | The top bar's background blurs what scrolls under it — the Header's blurred, on flush and pill. |
 | `topbarScrollEffect` | `solid \| compact` | — | The top bar reacts to scrolling: once the page (the window or the shell's main) has scrolled past --space-4, solid makes the bar's background solid (the card colour; topbarBlurred stops blurring) and compact folds the bar to the smaller height of Header size="sm". The change springs; back at the top, it undoes. Without it, the bar does not change. Only in the AppShell: a standalone Header is plain markup and runs no code. |
-| `sidebarVariant` | `"floating" \| "flush" \| "plain"` | "floating" | Skin of the sidebar, forwarded to it. flush is the one exception this design system makes to its floating surfaces: the panel sits against the edges, takes the full height and is separated from the content by a single rule. Without this prop the variant would be unreachable for anyone composing through the shell, which is the normal path. |
+| `sidebarVariant` | `"floating" \| "flush" \| "plain"` | "flush" with layout="sidebar"; "floating" otherwise | Skin of the sidebar, forwarded to it. flush is the one exception this design system makes to its floating surfaces: the panel sits against the edges and takes the full height; it is the default of the default arrangement (layout="sidebar"). floating keeps the card radius and the margin around it. Without this prop the variant would be unreachable for anyone composing through the shell, which is the normal path. |
 | `sidebarScrollbar` | `hover \| visible` | hover | The left sidebar's scrollbar, forwarded to it: hover (light, shown with the pointer over it, with focus inside and on touch screens) or visible (always on screen). |
 | `sidebarFooter` | `ReactNode` | — | The fixed bottom of the sidebar (Sidebar footer): the person and the sign-out (Sidebar.User), a short list (Sidebar.Nav). Only the list in the middle scrolls. Works in every layout. |
 | `AppShell.SidebarToggle` | `component` | — | The collapse button of layout="sidebar": the bare icon button with the sidebar glyph, placed 12 from the page title. With a topbar the shell puts it first in the bar; without one, place it beside your own title. It renders nothing without sidebarCollapsible, and hides below 1024, where the drawer button opens the sidebar. |
-| `sidebarCollapsed` | `boolean` | false | Narrows the sidebar panel to --sidebar-rail. A floating panel keeps its two outer margins in the grid track; flush uses the token as the raw track width. Controlled by you, like the palette's open: the shell does not decide when to collapse. Without sidebarCollapsible it draws no button; with it, the button calls onSidebarCollapsedChange and you decide. Below 1024px the drawer is never a rail, controlled or not: collapsed inside the drawer it was a column of unnamed icons. |
-| `sidebarCollapsible` | `boolean \| "icon" \| "capsule" \| "offcanvas"` | false | Draws the collapse button in the top bar, before the brand (the same Sidebar.Toggle as in layout="sidebar"; hidden below 1024px, where the drawer button opens the sidebar), and turns the sidebar into the rail on its own between 1024 and 1279px. Off by default: without it the shell is exactly the one before, and an app that already drives sidebarCollapsed with its own button does not get a second one. Behaviour read from the sidebar that one of the references uses (the main reference library has no app frame). It also names HOW the sidebar collapses: true or "icon" (the rail), "capsule" (the rail with the capsule radius) or "offcanvas" (the sidebar leaves the screen and the track goes to zero). The shell then puts the sidebar in a Sidebar.Provider, so Sidebar.Toggle and useSidebar work anywhere inside it. |
+| `sidebarCollapsed` | `boolean` | false | Narrows the sidebar panel to --sidebar-rail. A floating panel keeps its two outer margins in the grid track; flush uses the token as the raw track width. Controlled by you, like the palette's open: the shell does not decide when to collapse. Controlled and without sidebarCollapsible, the shell draws no button of its own; with it, the button calls onSidebarCollapsedChange and you decide. Below 1024px the drawer is never a rail, controlled or not: collapsed inside the drawer it was a column of unnamed icons. |
+| `sidebarCollapsible` | `boolean \| "icon" \| "capsule" \| "offcanvas"` | true (except with layout="docs", or when you control sidebarCollapsed) | Draws the collapse button in the top bar — at the start of the content bar with layout="sidebar", before the brand with layout="app" (the same Sidebar.Toggle; hidden below 1024px, where the drawer button opens the sidebar) — and turns the sidebar into the rail on its own between 1024 and 1279px. On by default, as the rail of icons. Off by default with layout="docs", and when you control sidebarCollapsed (an app that already drives it with its own button does not get a second one). Pass false to drop the button and the automatic rail. Also takes the way to collapse: icon (the rail), capsule, offcanvas. |
 | `sidebarToggle` | `"edge" \| "none"` | edge | Where the shell puts its collapse button. edge: in the top bar, before the brand (in layout="sidebar", at the start of the content bar). none: the shell puts none, and the app places Sidebar.Toggle where it wants — inside the sidebar next to the brand, or as a row at the bottom. |
 | `sidebarShortcut` | `boolean` | true | Ctrl+B (Cmd+B on a Mac) collapses and expands the sidebar; below 1024 it opens and closes the drawer. On with sidebarCollapsible, as in the reference. It does not act while the person is typing in a field. |
 | `sidebarIndicator` | `"brand" \| "segment" \| "segment-dot" \| "segment-line" \| "subtle"` | brand | How the current item of the sidebar is drawn — the indicator of the Sidebar: brand (the default), segment, segment-dot, segment-line or subtle. |
@@ -3008,7 +3035,7 @@ highContrast draws an outline on fields, cards and buttons, darkens the supporti
 | `onSidebarCollapsedChange` | `(collapsed: boolean) => void` | — | Called on every change — the button, or the width crossing 1280px. Keeping the preference is the app's job, as before. |
 | `children` | `ReactNode` | — | Page content. Rendered inside the <main> the shell owns. |
 | `topbarDivider` | `boolean` | false | Passes Topbar's `divider` to the flush bar the shell builds. |
-| `layout` | `"app" \| "docs" \| "sidebar"` | "app" | The arrangement. docs is the one of the reference documentation: one block of 1400 in the middle of the screen with the sidebar (220), the text and, from 1280 up, the table of contents (240 at the start of a 268 column); the bar on top is the small one, on the same block. Both columns start 16 below the bar and stop 32 above the bottom of the screen; inside the sidebar, 16 on both sides and 8 inside each item; the table of contents shows no scrollbar. From 768 up the sidebar is a column; below, it is a drawer that opens from the end of the bar, where its button goes (after the bar's actions). Below 1280 the table of contents is a sticky bar under the top bar, 40 high, with the name of the section in view; it opens the list as a drawer. On a phone the text keeps 24 from the edge and 32 below that bar. "sidebar": the sidebar runs from the top of the window to the bottom, with the brand at its top (the sidebar header); the topbar exists only when you pass `topbar` or `topbarActions`, and then it sits over the content column alone. With sidebarVariant, floating or flush. The collapse button is AppShell.SidebarToggle, beside the page title. |
+| `layout` | `"app" \| "docs" \| "sidebar"` | "sidebar" ("app" when there is nothing for the sidebar) | The arrangement. sidebar (the default): the sidebar runs from the top to the bottom of the window with the brand at its top; the top bar sits over the content alone, at the same height as the brand, with the collapse button first and the light/dark switch last, its ends lined up with the edges of the content card. With nothing for the sidebar (no navItems, navigation or sidebarFooter) the default is app. app (the default of earlier versions): the bar spans the window with the brand, and the sidebar starts below it. docs is the one of the reference documentation: one block of 1400 in the middle of the screen with the sidebar (220), the text and, from 1280 up, the table of contents (240 at the start of a 268 column); the bar on top is the small one, on the same block. Both columns start 16 below the bar and stop 32 above the bottom of the screen; inside the sidebar, 16 on both sides and 8 inside each item; the table of contents shows no scrollbar. From 768 up the sidebar is a column; below, it is a drawer that opens from the end of the bar, where its button goes (after the bar's actions). Below 1280 the table of contents is a sticky bar under the top bar, 40 high, with the name of the section in view; it opens the list as a drawer. On a phone the text keeps 24 from the edge and 32 below that bar. "sidebar": the sidebar runs from the top of the window to the bottom, with the brand at its top (the sidebar header); the topbar exists only when you pass `topbar` or `topbarActions`, and then it sits over the content column alone. With sidebarVariant, floating or flush. The collapse button is AppShell.SidebarToggle, beside the page title. |
 | `topbarTabs` | `HeaderTab[]` | — | The second row of the bar on top: the site's areas, forwarded as the Header's tabs. |
 | `topbarCurrentTab` | `string` | — | The id of the current area, forwarded as the Header's currentTab. |
 | `topbarTabsLabel` | `string` | "Sections" | The accessible name of the second row, forwarded as the Header's tabsLabel. |
@@ -3017,7 +3044,8 @@ highContrast draws an outline on fields, cards and buttons, darkens the supporti
 | `asideLabel` | `string` | strings.tocLabel | The right column's name for screen readers. |
 | `asideVariant` | `"floating" \| "flush" \| "plain"` | sidebarVariant | Skin of the right-hand column. Without it, the same as the left sidebar. plain removes the box — the items sit loose on the page, like a documentation page's "On this page". |
 | `topbarTabsEnd` | `ReactNode` | — | The end of the areas row (the Header's tabsEnd): the Web \| Native switch of a documentation site. |
-| `topbarActions` | `ReactNode` | — | The far end of the topbar, away from the brand and from topbar: the theme switch, the account, notifications. It is the Header's actions. With layout="sidebar" the content bar also appears when only this is passed; with layout="docs" the drawer button stays last, after them. |
+| `topbarActions` | `ReactNode` | — | The far end of the topbar, away from the brand and from topbar: the account, notifications. It is the Header's actions; the light/dark switch comes after it (themeToggle). With layout="sidebar" the content bar appears when this, topbar or themeToggle is there; with layout="docs" the drawer button stays last, after them. |
+| `themeToggle` | `boolean` | true | The light/dark switch at the far end of the top bar (a ThemeToggle, after topbarActions). On by default. Pass false when the app already puts its own switch in the bar (otherwise there are two) or places it elsewhere, such as the person's menu. |
 </page>
 
 <page url="https://aureauds.dev/aspectratio.html">
@@ -3378,7 +3406,7 @@ Over `max` it reads `99+`. Zero hides itself unless you ask for it — that is t
 Pass the thing being decorated as children. The count goes in ITS accessible name; the badge itself is hidden from screen readers.
 
 ```tsx
-<Badge anchor="top-end" count={8} emphasis="solid" variant="danger">
+<Badge anchor="top-end" anchorShape="circle" count={8} emphasis="solid" variant="danger">
   <IconButton icon="bell" label="Notifications, 8 unread" />
 </Badge>
 ```
@@ -10903,15 +10931,22 @@ import {Sidebar} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Sidebar
-  label="Components"
-  current="button"
-  items={[
-    {id: "button", label: "Button", icon: "plus", href: "../button.html", badge: <Badge variant="primary">12</Badge>},
-    {id: "navlist", label: "NavList", icon: "list-bullets", href: "../navlist.html"},
-    {id: "sidebar", label: "Sidebar", icon: "sidebar-simple", href: "../sidebar.html"},
-  ]}
-/>
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar
+      label="Components"
+      current="button"
+      items={[
+        {id: "button", label: "Button", icon: "plus", href: "../button.html", badge: <Badge variant="primary">12</Badge>},
+        {id: "navlist", label: "NavList", icon: "list-bullets", href: "../navlist.html"},
+        {id: "sidebar", label: "Sidebar", icon: "layout", href: "../sidebar.html"},
+      ]}
+    />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 - One item shape covers both: an item with `items` and no `href` is a group heading; with an href it is a parent with a sublist.
@@ -10943,22 +10978,29 @@ import {Sidebar} from "@aurea-uds/react";
 A group has a label and no link of its own. A parent that navigates keeps its link and gains a sublist.
 
 ```tsx
-<Sidebar
-  label="Catalog"
-  current="sidebar"
-  items={[
-    {id: "components", label: "Components", items: [
-      {id: "button", label: "Button", icon: "plus", href: "../button.html"},
-      {id: "navigation", label: "Navigation", icon: "list-bullets", href: "../navlist.html", items: [
-        {id: "navlist", label: "NavList", href: "../navlist.html"},
-        {id: "sidebar", label: "Sidebar", href: "../sidebar.html"},
-      ]},
-    ]},
-    {id: "shells", label: "Shells", items: [
-      {id: "appshell", label: "AppShell", href: "../appshell.html"},
-    ]},
-  ]}
-/>
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar
+      label="Catalog"
+      current="sidebar"
+      items={[
+        {id: "components", label: "Components", items: [
+          {id: "button", label: "Button", icon: "plus", href: "../button.html"},
+          {id: "navigation", label: "Navigation", icon: "list-bullets", href: "../navlist.html", items: [
+            {id: "navlist", label: "NavList", href: "../navlist.html"},
+            {id: "sidebar", label: "Sidebar", href: "../sidebar.html"},
+          ]},
+        ]},
+        {id: "shells", label: "Shells", items: [
+          {id: "appshell", label: "AppShell", href: "../appshell.html"},
+        ]},
+      ]}
+    />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Slim · floating — the icon rail
@@ -10966,7 +11008,14 @@ A group has a label and no link of its own. A parent that navigates keeps its li
 Same list, same DOM. The labels become screen-reader-only, so the rail never turns into a column of unnamed icons.
 
 ```tsx
-<Sidebar collapsed label="Components" current="button" items={items} />
+<Sidebar.Provider defaultCollapsed>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar label="Components" current="button" items={items} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Full · flush — the one exception
@@ -10974,7 +11023,14 @@ Same list, same DOM. The labels become screen-reader-only, so the rail never tur
 The variant that gives up the floating box: it sits against the edges, takes the full height and is separated from the content by a single rule instead of a gap. The rows inside keep the same radius in both variants — what changes is the panel, not the line.
 
 ```tsx
-<Sidebar variant="flush" label="Components" current="button" items={items} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar variant="flush" label="Components" current="button" items={items} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Slim · flush — the rail against the edge
@@ -10982,7 +11038,14 @@ The variant that gives up the floating box: it sits against the edges, takes the
 The fourth combination: collapsed AND flush. The reference does the opposite of this one — their narrow column floats as a card while the wide one sits flush, measured on their own docs: 68px floating against 280px flush. Both pairings exist because the two props are separate axes.
 
 ```tsx
-<Sidebar collapsed variant="flush" label="Components" current="button" items={items} />
+<Sidebar.Provider defaultCollapsed>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar variant="flush" label="Components" current="button" items={items} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### A fixed top and bottom
@@ -10990,21 +11053,28 @@ The fourth combination: collapsed AND flush. The reference does the opposite of 
 The brand at the top and the person at the bottom stay put; only the list scrolls. Sidebar.Brand puts the logo in a square of the primary colour; Sidebar.User puts the person in a box, with the action beside the name.
 
 ```tsx
-<Sidebar
-  variant="flush"
-  label="Components"
-  current="button"
-  items={items}
-  header={<Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />}
-  footer={
-    <Sidebar.User
-      avatar={<Avatar fallback="KM" alt="" />}
-      name="Kate Moore"
-      description="Admin"
-      action={<IconButton icon="sign-out" label="Log out" size="sm" />}
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar
+      variant="flush"
+      label="Components"
+      current="button"
+      items={items}
+      header={<Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />}
+      footer={
+        <Sidebar.User
+          avatar={<Avatar fallback="KM" alt="" />}
+          name="Kate Moore"
+          description="Admin"
+          action={<IconButton icon="sign-out" label="Log out" size="sm" />}
+        />
+      }
     />
-  }
-/>
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### A fixed top and bottom, collapsed
@@ -11012,15 +11082,22 @@ The brand at the top and the person at the bottom stay put; only the list scroll
 Collapsed, the brand keeps only its logo, the search turns into a button (Sidebar.Show), and the person becomes the avatar with the action under it. The names stay for screen readers.
 
 ```tsx
-<Sidebar collapsed variant="flush" label="Components" current="button" items={items}
-  header={<>
-    <Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />
-    <Sidebar.Show when="expanded"><SearchField placeholder="Search" aria-label="Search" /></Sidebar.Show>
-    <Sidebar.Show when="collapsed"><IconButton icon="magnifying-glass" label="Search" /></Sidebar.Show>
-  </>}
-  footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
-    action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
-/>
+<Sidebar.Provider defaultCollapsed>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar variant="flush" label="Components" current="button" items={items}
+      header={<>
+        <Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />
+        <Sidebar.Show when="expanded"><SearchField placeholder="Search" aria-label="Search" /></Sidebar.Show>
+        <Sidebar.Show when="collapsed"><IconButton icon="magnifying-glass" label="Search" /></Sidebar.Show>
+      </>}
+      footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
+        action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
+    />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### A Write button that grows into the composer
@@ -11043,12 +11120,32 @@ const write = useRef(null);
 children still works and is not legacy: when the list comes from a router or a CMS, the <nav> and its label are yours.
 
 ```tsx
-<Sidebar>
-  <nav aria-label="Project">
-    <a href="../button.html" aria-current="page">Button</a>
-    <a href="../sidebar.html">Sidebar</a>
-  </nav>
-</Sidebar>
+function ProjectNav() {
+  const collapsed = useSidebar()?.collapsed;
+  return (
+    <nav className="sidebar-nav" aria-label="Project">
+      <a className="sidebar-item" href="../button.html" aria-current="page">
+        <Icon name="plus" weight="fill" />
+        <span className={collapsed ? "sidebar-label sr-only" : "sidebar-label"}>Button</span>
+      </a>
+      <a className="sidebar-item" href="../sidebar.html">
+        <Icon name="layout" />
+        <span className={collapsed ? "sidebar-label sr-only" : "sidebar-label"}>Sidebar</span>
+      </a>
+    </nav>
+  );
+}
+
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar>
+      <ProjectNav />
+    </Sidebar>
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Plain — no box
@@ -11056,7 +11153,14 @@ children still works and is not legacy: when the list comes from a router or a C
 No background, no line, no shadow: the items sit loose on the page, in the floating sidebar's place and height. It is the "On this page" column of a documentation site.
 
 ```tsx
-<Sidebar variant="plain" label="Components" current="button" items={items} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar variant="plain" label="Components" current="button" items={items} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### An item you cannot open
@@ -11064,8 +11168,15 @@ No background, no line, no shadow: the items sit loose on the page, in the float
 disabled on an item dims it, and it neither navigates nor runs its press; it stays in the Tab order, so keyboard users know it is there.
 
 ```tsx
-<Sidebar label="Components" current="button"
-  items={[...items, {id: "billing", label: "Billing", icon: "credit-card", href: "../billing.html", disabled: true}]} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar label="Components" current="button"
+      items={[...items, {id: "billing", label: "Billing", icon: "credit-card", href: "../billing.html", disabled: true}]} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### On the right
@@ -11073,7 +11184,14 @@ disabled on an item dims it, and it neither navigates nor runs its press; it sta
 placement="right" puts the sidebar on the other side of the screen, with the content before it. It is the AppShell's aside column.
 
 ```tsx
-<Sidebar placement="right" label="Components" current="button" items={items} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<Text type="h6">Components</Text>} actions={<Sidebar.Toggle />} />
+    </main>
+    <Sidebar placement="right" label="Components" current="button" items={items} />
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Scrollbar always on
@@ -11081,7 +11199,14 @@ placement="right" puts the sidebar on the other side of the screen, with the con
 By default the scrollbar is light and hidden at rest, and comes back with the pointer, with focus inside, and always on a touch screen. scrollbar="visible" keeps it on screen all the time.
 
 ```tsx
-<Sidebar scrollbar="visible" label="Components" current="button" items={items} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar scrollbar="visible" label="Components" current="button" items={items} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### The current item, five ways
@@ -11089,11 +11214,14 @@ By default the scrollbar is light and hidden at rest, and comes back with the po
 indicator sets how the item you are on is drawn. brand is the default. segment is the capsule of the selected tab, with the text colour and no line; segment-dot and segment-line add a yellow dot or the yellow line; subtle is the grey alone.
 
 ```tsx
-<Sidebar indicator="brand" label="Brand" current="button" items={items} />
-<Sidebar indicator="segment" label="Segment" current="button" items={items} />
-<Sidebar indicator="segment-dot" label="Segment with a dot" current="button" items={items} />
-<Sidebar indicator="segment-line" label="Segment with a line" current="button" items={items} />
-<Sidebar indicator="subtle" label="Subtle" current="button" items={items} />
+<Sidebar.Provider>
+  <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+  <Sidebar indicator="brand" label="Brand" current="button" items={items} />
+  <Sidebar indicator="segment" label="Segment" current="button" items={items} />
+  <Sidebar indicator="segment-dot" label="Segment with a dot" current="button" items={items} />
+  <Sidebar indicator="segment-line" label="Segment with a line" current="button" items={items} />
+  <Sidebar indicator="subtle" label="Subtle" current="button" items={items} />
+</Sidebar.Provider>
 ```
 
 ### Dark on any page
@@ -11101,15 +11229,22 @@ indicator sets how the item you are on is drawn. brand is the default. segment i
 contrast keeps the sidebar dark in both themes: it carries the dark theme inside, like the contrast card. On a light page it is the dark card; on a dark page it goes darker than the page, so it still stands apart. AppShell forwards it as sidebarContrast.
 
 ```tsx
-<Sidebar
-  contrast
-  label="Components"
-  current="button"
-  items={items}
-  header={<Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />}
-  footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
-    action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
-/>
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar
+      contrast
+      label="Components"
+      current="button"
+      items={items}
+      header={<Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />}
+      footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
+        action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
+    />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Dark, against the edge
@@ -11117,16 +11252,23 @@ contrast keeps the sidebar dark in both themes: it carries the dark theme inside
 contrast works with every arrangement. With variant="flush" the dark sidebar sits against the edge, full height, with square corners; in the AppShell, sidebarVariant="flush" sidebarContrast.
 
 ```tsx
-<Sidebar
-  contrast
-  variant="flush"
-  label="Components"
-  current="button"
-  items={items}
-  header={<Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />}
-  footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
-    action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
-/>
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar
+      contrast
+      variant="flush"
+      label="Components"
+      current="button"
+      items={items}
+      header={<Sidebar.Brand logo="A" name="Acme Plans" description="Workspace" />}
+      footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
+        action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
+    />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Collapsed into a capsule
@@ -11134,7 +11276,14 @@ contrast works with every arrangement. With variant="flush" the dark sidebar sit
 collapsible="capsule": the rail of icons keeps the control radius instead of the card radius. In the AppShell it is sidebarCollapsible="capsule".
 
 ```tsx
-<Sidebar collapsed collapsible="capsule" label="Components" current="button" items={items} />
+<Sidebar.Provider defaultCollapsed collapsible="capsule">
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar label="Components" current="button" items={items} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Off the screen, with its own state
@@ -11143,11 +11292,13 @@ Outside the AppShell, Sidebar.Provider keeps the state, and Sidebar.Toggle colla
 
 ```tsx
 <Sidebar.Provider collapsible="offcanvas">
-  <Sidebar label="Components" current="button" items={items}
-    footer={<Sidebar.Toggle variant="item" />} />
-  <main>
-    <Sidebar.Toggle />
-  </main>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar label="Components" current="button" items={items}
+      footer={<Sidebar.Toggle variant="item" />} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
 </Sidebar.Provider>
 ```
 
@@ -11156,15 +11307,22 @@ Outside the AppShell, Sidebar.Provider keeps the state, and Sidebar.Toggle colla
 panel="docked": the first level of items becomes sections, shown as a rail of icons, and the list of the chosen section sits in a panel beside it. Collapsed, only the rail stays.
 
 ```tsx
-<Sidebar panel="docked" label="Sections" current="orders" items={[
-  {id: "home", label: "Home", icon: "house", items: [
-    {id: "overview", label: "Overview", icon: "squares-four", href: "/"},
-    {id: "orders", label: "Orders", icon: "receipt", href: "/orders"},
-  ]},
-  {id: "dashboard", label: "Dashboard", icon: "chart-bar", items: [
-    {id: "analytics", label: "Analytics", icon: "chart-line", href: "/analytics"},
-  ]},
-]} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar panel="docked" label="Sections" current="orders" items={[
+      {id: "home", label: "Home", icon: "house", items: [
+        {id: "overview", label: "Overview", icon: "squares-four", href: "/"},
+        {id: "orders", label: "Orders", icon: "receipt", href: "/orders"},
+      ]},
+      {id: "dashboard", label: "Dashboard", icon: "chart-bar", items: [
+        {id: "analytics", label: "Analytics", icon: "chart-line", href: "/analytics"},
+      ]},
+    ]} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Sections in a panel over the page
@@ -11180,17 +11338,24 @@ panel="overlay": the rail stays narrow, and the list of a section opens over the
 A group with collapsible folds its list: the name becomes a button with aria-expanded. action puts a small button beside the group ("+") or beside an item ("⋯") — next to the link, never inside it.
 
 ```tsx
-<Sidebar label="Files" current="store" items={[
-  {id: "file", label: "File", collapsible: true,
-    action: <IconButton icon="plus" label="Add to File" size="xs" />, items: [
-    {id: "store", label: "Store", icon: "storefront", href: "/store",
-      action: <IconButton icon="dots-three" label="Store options" size="xs" />},
-    {id: "company", label: "Company", icon: "buildings", href: "/company"},
-  ]},
-  {id: "archive", label: "Archive", collapsible: true, defaultOpen: false, items: [
-    {id: "old", label: "Old projects", icon: "archive", href: "/old"},
-  ]},
-]} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar label="Files" current="store" items={[
+      {id: "file", label: "File", collapsible: true,
+        action: <IconButton icon="plus" label="Add to File" size="xs" />, items: [
+        {id: "store", label: "Store", icon: "storefront", href: "/store",
+          action: <IconButton icon="dots-three" label="Store options" size="xs" />},
+        {id: "company", label: "Company", icon: "buildings", href: "/company"},
+      ]},
+      {id: "archive", label: "Archive", collapsible: true, defaultOpen: false, items: [
+        {id: "old", label: "Old projects", icon: "archive", href: "/old"},
+      ]},
+    ]} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ### Separators and avatars
@@ -11198,12 +11363,19 @@ A group with collapsible folds its list: the name becomes a button with aria-exp
 The string "separator" between items splits the list with a gap — no line. avatar puts a photo or a team logo in place of the icon, and it stays on the rail when the sidebar collapses.
 
 ```tsx
-<Sidebar label="Teams" current="catalog" items={[
-  {id: "home", label: "Home", icon: "house", href: "/"},
-  "separator",
-  {id: "catalog", label: "Catalog", avatar: {fallback: "CA"}, href: "/catalog", badge: <Kbd>⌘1</Kbd>},
-  {id: "warpspeed", label: "Warpspeed", avatar: {fallback: "WA"}, href: "/warpspeed", badge: <Kbd>⌘2</Kbd>},
-]} />
+<Sidebar.Provider>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar label="Teams" current="catalog" items={[
+      {id: "home", label: "Home", icon: "house", href: "/"},
+      "separator",
+      {id: "catalog", label: "Catalog", avatar: {fallback: "CA"}, href: "/catalog", badge: <Kbd>⌘1</Kbd>},
+      {id: "warpspeed", label: "Warpspeed", avatar: {fallback: "WA"}, href: "/warpspeed", badge: <Kbd>⌘2</Kbd>},
+    ]} />
+    <main style={{flex: 1, minWidth: 0}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+    </main>
+  </div>
+</Sidebar.Provider>
 ```
 
 ## API Reference
@@ -13991,7 +14163,36 @@ import {Skeleton} from "@aurea-uds/react";
 <page url="https://aureauds.dev/pattern-appshell-the-frame-of-a-whole-application.html">
 # The frame of a whole application
 
-Brand and global actions on the topbar, the sections on the sidebar, the screen in the middle. It is the only component that owns page landmarks — one per document, never nested — and it emits the skip link for free, which is what closes WCAG 2.4.1 without the consumer writing anything.
+With no arrangement props, the sidebar runs from the top to the bottom of the window with the brand at its top and the person at its bottom; the button that collapses it to a rail of icons comes first in the top bar, and the light/dark switch comes last. The top bar sits over the content alone, with no line under it. It owns the page landmarks — one per document, never nested.
+
+## Usage
+
+```tsx
+import {AppShell, Sidebar, Avatar, Badge, Breadcrumb, IconButton} from "@aurea-uds/react";
+```
+
+```tsx
+<AppShell
+  brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />}
+  navItems={items}
+  currentNavId="tasks"
+  sidebarFooter={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin" />}
+  topbar={<Breadcrumb items={[{label: "Acme", href: "/"}, {label: "Tasks"}]} />}
+  topbarActions={
+    <Badge anchor="top-end" anchorShape="circle" count={4} tone="danger" emphasis="solid">
+      <IconButton icon="bell" label="Notifications, 4 new" />
+    </Badge>
+  }
+>
+  <h1>Tasks</h1>
+</AppShell>
+```
+</page>
+
+<page url="https://aureauds.dev/pattern-appshell-the-bar-across-the-window.html">
+# The bar across the window
+
+`layout="app"` is the arrangement that was the default in earlier versions: the bar spans the window with the brand and the global actions, and the sidebar starts below it. It is the only component that owns page landmarks — one per document, never nested — and it emits the skip link for free, which is what closes WCAG 2.4.1 without the consumer writing anything.
 
 ## Usage
 
@@ -14001,6 +14202,7 @@ import {AppShell, Button, IconButton} from "@aurea-uds/react";
 
 ```tsx
 <AppShell
+  layout="app"
   brand={<strong>Acme</strong>}
   navigation={<nav aria-label="Sections"><a href="/inbox" aria-current="page">Inbox</a><a href="/archive">Archive</a></nav>}
   topbar={<><IconButton icon="bell" label="Notifications" /><Button variant="primary" size="sm">New</Button></>}
@@ -14024,6 +14226,7 @@ import {AppShell, SearchField} from "@aurea-uds/react";
 
 ```tsx
 <AppShell
+  layout="app"
   topbarVariant="flush"
   brand={<strong>Acme</strong>}
   navigation={<nav aria-label="Sections">…</nav>}
@@ -14049,6 +14252,7 @@ import {AppShell, Button} from "@aurea-uds/react";
 const [collapsed, setCollapsed] = useState(true);
 
 <AppShell
+  layout="app"
   brand={<strong>Acme</strong>}
   navigation={<nav aria-label="Sections">…</nav>}
   sidebarCollapsed={collapsed}
@@ -14073,6 +14277,7 @@ import {AppShell, Sidebar, Avatar, IconButton} from "@aurea-uds/react";
 ```tsx
 <AppShell
   layout="sidebar"
+  themeToggle={false}
   sidebarVariant="flush"
   sidebarCollapsible
   brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />}
@@ -14130,6 +14335,8 @@ import {AppShell, Sidebar} from "@aurea-uds/react";
 ```tsx
 <AppShell
   layout="sidebar"
+  sidebarVariant="floating"
+  themeToggle={false}
   sidebarCollapsible="capsule"
   defaultSidebarCollapsed
   brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" />}
@@ -14158,6 +14365,7 @@ import {AppShell, Sidebar} from "@aurea-uds/react";
 ```tsx
 <AppShell
   layout="sidebar"
+  themeToggle={false}
   sidebarVariant="flush"
   sidebarCollapsible="offcanvas"
   brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" />}
@@ -14186,6 +14394,7 @@ import {AppShell, Sidebar} from "@aurea-uds/react";
 ```tsx
 <AppShell
   layout="sidebar"
+  themeToggle={false}
   sidebarVariant="flush"
   sidebarCollapsible="icon"
   sidebarToggle="none"
@@ -14212,6 +14421,7 @@ import {AppShell, Sidebar, Badge} from "@aurea-uds/react";
 ```tsx
 <AppShell
   layout="sidebar"
+  themeToggle={false}
   sidebarCollapsible
   sidebarPanel="docked"
   brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" />}
@@ -14245,6 +14455,8 @@ import {AppShell, Sidebar, Badge} from "@aurea-uds/react";
 ```tsx
 <AppShell
   layout="sidebar"
+  sidebarCollapsible={false}
+  themeToggle={false}
   sidebarPanel="overlay"
   brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" />}
   navItems={sections}

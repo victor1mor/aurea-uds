@@ -8648,6 +8648,12 @@
               "values": null
             },
             {
+              "name": "themeToggle",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
               "name": "topbarBlurred",
               "optional": true,
               "type": "boolean",

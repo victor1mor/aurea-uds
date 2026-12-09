@@ -411,11 +411,15 @@ test("os três consumidores usam o grupo, e o mecanismo antigo não existe mais"
 // UMA exceção, decidida pelo Victor em 17/10/2026 ("escondida sempre"): o índice do arranjo de documentação
 // (`AppShell layout="docs"`), como o da referência. Só ESSAS duas regras, escritas assim; qualquer outra reprova.
 // E o `display:none` no `::-webkit-scrollbar` também tira a barra — o teste não via esse caminho até 17/10/2026.
+// A SEGUNDA, decidida pelo Victor em 09/12/2026 ("pode, conserte os três"): a trilha RECOLHIDA da lateral (e a das seções).
+// Ela tem 68 de largura e a barra do sistema empurrava os ícones 7,5 para fora do centro; a lista continua rolando (a roda, o
+// toque, o teclado), e com `scrollbar="visible"` a barra fica. Só ESSA regra, escrita assim.
 const EXCECAO_DA_BARRA = [
   /\.app-shell-docs > \.sidebar\.app-shell-aside, \.app-shell-docs > \.sidebar\.app-shell-aside > \.toc \{ scrollbar-width:none; \}/,
   /\.app-shell-docs > \.sidebar\.app-shell-aside::-webkit-scrollbar,\s*\.app-shell-docs > \.sidebar\.app-shell-aside > \.toc::-webkit-scrollbar \{ display:none; \}/,
+  /\.sidebar-collapsed:not\(\.sidebar-scrollbar-visible\), \.sidebar-collapsed:not\(\.sidebar-scrollbar-visible\) \.sidebar-body,\s*\.sidebar-rail-box \.sidebar-body \{ scrollbar-width:none; \}/,
 ];
-test("nenhuma região do core esconde a própria barra de rolagem (menos o índice da documentação)", () => {
+test("nenhuma região do core esconde a própria barra de rolagem (menos o índice da documentação e a trilha recolhida da lateral)", () => {
   let semComentario = css.replace(/\/\*[\s\S]*?\*\//g, "");
   for (const regra of EXCECAO_DA_BARRA) {
     expect(semComentario, "a exceção está escrita como foi decidida").toMatch(regra);

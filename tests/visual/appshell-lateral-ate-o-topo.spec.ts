@@ -10,7 +10,10 @@ import * as A from "../../packages/react/dist/index.js";
 //   • com a barra: ela fica só sobre a coluna do conteúdo, com 56, e o conteúdo começa a 16 dela;
 //   • o botão aprovado (o de ícone de lateral, 36, sem fundo) a 12 do título, alinhado — o das quinze laterais;
 //   • a 800: sem barra, a faixa com o botão da gaveta; o botão de recolher não aparece; nada rola para o lado;
-//   • o arranjo de sempre (sem `layout`) continua com a barra atravessando a tela e a lateral a 96.
+//   • o arranjo de sempre (`layout="app"`; sem `layout` até o lote 156) continua com a barra atravessando a tela e a lateral
+//     a 96.
+// Desde o lote 156 a chave de tema vem sozinha na barra (`themeToggle`): as formas "sem barra" a desligam, e a flutuante se
+// diz (`sidebarVariant="floating"`), porque no `"sidebar"` o padrão passou a ser a de canto.
 // Provado contra o defeito: com o CSS e o React da 0.41.0 não havia `layout="sidebar"` — a barra atravessava a tela, a
 // lateral começava a 96 e não havia faixa nem botão ao lado do título.
 const ITENS = [{id: "a", label: "Dispositivos", icon: "desktop-tower" as const, href: "#"}, {id: "b", label: "Ajustes", icon: "gear" as const, href: "#"}];
@@ -18,9 +21,9 @@ const marca = h(A.Sidebar.Brand, {logo: "R", name: "Rede", description: "Gestão
 const titulo = h("div", {style: {display: "flex", alignItems: "center", gap: "var(--space-3)"}},
   h(A.AppShell.SidebarToggle, null), h("h1", {id: "titulo", style: {margin: 0}}, "Dispositivos"));
 const FORMAS: Record<string, Record<string, unknown>> = {
-  hoje: {brand: h("strong", null, "Rede"), topbar: h("span", null, "ações")},
-  canto: {layout: "sidebar", sidebarVariant: "flush", brand: marca},
-  flutuante: {layout: "sidebar", brand: marca},
+  hoje: {layout: "app", brand: h("strong", null, "Rede"), topbar: h("span", null, "ações")},
+  canto: {layout: "sidebar", sidebarVariant: "flush", themeToggle: false, brand: marca},
+  flutuante: {layout: "sidebar", sidebarVariant: "floating", themeToggle: false, brand: marca},
   "canto-barra": {layout: "sidebar", sidebarVariant: "flush", brand: marca, topbar: h("strong", {id: "titulo"}, "Dispositivos")},
 };
 const pagina = (forma: string) => renderToStaticMarkup(h(A.AppShell, {navItems: ITENS, currentNavId: "a", sidebarCollapsible: true, ...FORMAS[forma]},

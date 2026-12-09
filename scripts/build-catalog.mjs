@@ -1935,6 +1935,9 @@ function shell(activeHref, inner, section = "components") {
       // A LATERAL DO SITE B: o bloco de canto 22 (a `Sidebar` flutuante, a de sempre da Aurea), com o item atual na
       // cápsula levantada e o ponto amarelo (`segment-dot`, ADR-0082).
       topbarVariant: "pill", topbarBlurred: true, contentVariant: "plain", layout: "docs", sidebarIndicator: "segment-dot",
+      // O PADRÃO NOVO DO SHELL (o lote 156, 0.112.0) traz o botão de recolher e a chave de tema; o site tem a dele (no alto
+      // da gaveta e na pílula) e não recolhe a lateral: os dois desligados, e o site fica como era.
+      sidebarCollapsible: false, themeToggle: false,
       className: `site-shell site-area-${section}${["tokens", "patterns", "blocks", "releases"].includes(section) ? " site-area-mono" : ""}`,
       // A chave claro/escuro no alto da gaveta do celular, como a da referência (lote U, 19/10/2026): no topo ela não cabe.
       // A ORDEM É A DO HTML (31/10/2026): a chave Web | Native e as áreas da gaveta vêm ANTES da lista, e a lista é a
@@ -2602,7 +2605,10 @@ const ajustaMoldura = f => {
     const o = doc.defaultView.getComputedStyle(e).overflowY;
     if ((o !== "auto" && o !== "scroll") || !e.clientHeight) continue;
     const s = e.scrollHeight - e.clientHeight;
-    if (s <= 1) continue;
+    // A lista que parou de passar perde o histórico (09/12/2026): a lateral com topo e pé que cabia aberta e, recolhida,
+    // passou de novo (a pessoa empilhada é mais alta) era tomada por "lista de altura própria" — a moldura tinha crescido
+    // por uma sobra antiga, e a nova não era menor — e o último item ficava escondido embaixo da pessoa.
+    if (s <= 1) { sobraDeAntes.delete(e); continue; }
     const a = sobraDeAntes.get(e);
     if (a && alto > a.alto && s >= a.s) { listaPropria.add(e); continue; }
     sobraDeAntes.set(e, {alto, s});

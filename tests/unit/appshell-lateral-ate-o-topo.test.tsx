@@ -29,7 +29,8 @@ const shell = (props: Record<string, unknown>, filhos: React.ReactNode = "conte�
 describe("MNT-34 · a lateral até o topo", () => {
   it("sem `topbar`: não há barra de cima; a marca mora no topo da lateral, e o pé, no pé dela", () => {
     janela(1508);
-    const {container} = shell({layout: "sidebar", sidebarFooter: pe});
+    // Sem `topbar` e sem a chave de tema (que, desde o lote 156, vem sozinha na barra e a faria existir).
+    const {container} = shell({layout: "sidebar", sidebarFooter: pe, themeToggle: false});
     const raiz = container.querySelector(".app-shell")!;
     expect(raiz).toHaveClass("app-shell-lateral");
     expect(raiz.querySelector(".topbar")).toBeNull();
@@ -68,14 +69,16 @@ describe("MNT-34 · a lateral até o topo", () => {
   it("`AppShell.SidebarToggle` ao lado do título do app: recolhe, troca o nome e o estado; sem `sidebarCollapsible`, não aparece", () => {
     janela(1508);
     const titulo = <div><AppShell.SidebarToggle /><h1>Dispositivos</h1></div>;
-    const {container, getByRole} = shell({layout: "sidebar", sidebarCollapsible: true}, titulo);
+    // Sem barra (sem a chave de tema, lote 156): o botão do título é o único.
+    const {container, getByRole} = shell({layout: "sidebar", sidebarCollapsible: true, themeToggle: false}, titulo);
     const botao = getByRole("button", {name: "Collapse sidebar"});
     expect(botao).toHaveAttribute("aria-expanded", "true");
     fireEvent.click(botao);
     expect(container.querySelector(".app-shell > .sidebar")).toHaveClass("sidebar-collapsed");
     expect(botao).toHaveAttribute("aria-expanded", "false");
     expect(botao).toHaveAccessibleName("Expand sidebar");
-    const sem = render(<AureaProvider><AppShell layout="sidebar" brand={marca} navItems={ITENS}>{titulo}</AppShell></AureaProvider>);
+    // Desde o lote 156 o botão vem por padrão: "sem" é `sidebarCollapsible={false}`.
+    const sem = render(<AureaProvider><AppShell layout="sidebar" sidebarCollapsible={false} themeToggle={false} brand={marca} navItems={ITENS}>{titulo}</AppShell></AureaProvider>);
     expect(sem.container.querySelector(".sidebar-collapse-trigger")).toBeNull();
   });
 
@@ -83,7 +86,8 @@ describe("MNT-34 · a lateral até o topo", () => {
   // recolher é o mesmo daqui, no começo da barra de cima, antes da marca.
   it("o arranjo de sempre: a barra atravessa a tela com a marca, e o botão de recolher vai nela, sem bolinha na junção", () => {
     janela(1508);
-    const {container} = shell({sidebarCollapsible: true, topbar: <strong>x</strong>});
+    // O arranjo de sempre se diz desde o lote 156 (o padrão é a lateral até o topo).
+    const {container} = shell({layout: "app", sidebarCollapsible: true, topbar: <strong>x</strong>});
     const raiz = container.querySelector(".app-shell")!;
     expect(raiz).not.toHaveClass("app-shell-lateral");
     expect(raiz.querySelector(":scope > .topbar .brand .sidebar-brand")).not.toBeNull();

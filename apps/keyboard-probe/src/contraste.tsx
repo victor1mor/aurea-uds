@@ -30,8 +30,8 @@ function Banco() {
     <AureaProvider theme={tema} spriteUrl={SPRITE}>
       <AppShell key={moldura} layout={moldura}
         brand={moldura === "sidebar" ? <Sidebar.Brand logo="A" name="Acme" description="Workspace" /> : <strong>Acme</strong>}
-        navItems={[...ITENS]} currentNavId="painel" sidebarContrast sidebarCollapsible
-        sidebarVariant={lateral === "flush" ? "flush" : undefined}
+        navItems={[...ITENS]} currentNavId="painel" sidebarContrast sidebarCollapsible themeToggle={false}
+        sidebarVariant={lateral === "flush" ? "flush" : "floating"}
         sidebarFooter={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
           action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
         topbar={<strong>Dashboard</strong>}>
