@@ -2739,7 +2739,10 @@ const ajustaMoldura = f => {
     const o = doc.defaultView.getComputedStyle(e).overflowY;
     if ((o !== "auto" && o !== "scroll") || !e.clientHeight) continue;
     const s = e.scrollHeight - e.clientHeight;
-    if (s <= 1) continue;
+    // A lista que parou de passar perde o histórico (09/12/2026): a lateral com topo e pé que cabia aberta e, recolhida,
+    // passou de novo (a pessoa empilhada é mais alta) era tomada por "lista de altura própria" — a moldura tinha crescido
+    // por uma sobra antiga, e a nova não era menor — e o último item ficava escondido embaixo da pessoa.
+    if (s <= 1) { sobraDeAntes.delete(e); continue; }
     const a = sobraDeAntes.get(e);
     if (a && alto > a.alto && s >= a.s) { listaPropria.add(e); continue; }
     sobraDeAntes.set(e, {alto, s});

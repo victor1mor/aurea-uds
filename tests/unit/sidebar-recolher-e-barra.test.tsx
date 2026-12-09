@@ -3,7 +3,8 @@
 //    molduras do site, de 574, nenhum botão de recolher aparecia);
 // 2. o meio da lateral com topo e pé (`.sidebar-body`) ficava com a barra larga do sistema: aberta e rolando, a lista acabava
 //    antes da caixa da pessoa (245 contra 260); recolhida, os ícones ficavam 7,5 à esquerda do logo e da pessoa;
-// 3. a caixa da pessoa tinha 12/12/4 de recheio, e a foto começava em 16, com o logo e os ícones em 20.
+// 3. a caixa da pessoa tinha 12/12/4 de recheio, e a foto começava em 16, com o logo e os ícones em 20;
+// 4. recolhida, a lupa do topo (o `Sidebar.Show` com um `IconButton`) ficava 8 à esquerda do centro da trilha (26 contra 34).
 // A medida em pixel é do navegador; aqui fica o que o código tem de dizer para ela dar certo.
 // Provado contra o defeito (09/12/2026): com o `aurea.css` de antes, os testes do CSS reprovam (os três pontos); sem a
 // medida da barra na `Sidebar`, o teste do `--sidebar-scrollbar` reprova.
@@ -51,6 +52,20 @@ describe("3 · a caixa da pessoa", () => {
   it("recolhida, sem recuo do lado (a foto no centro da trilha)", () => {
     const recolhida = regras(".sidebar-user").find((r) => r.seletor === ":is(.sidebar-collapsed,.sidebar-rail-box) .sidebar-user");
     expect(recolhida?.corpo).toMatch(/padding-inline:0;/);
+  });
+});
+
+// 4 (o mesmo dia, "o alinhamento dos ícones da lateral"): o topo e o pé são grades, e a peça de largura própria que o app põe
+// neles (a lupa do `Sidebar.Show`, um `IconButton` de 36) ficava no começo da grade — centro em 26, numa trilha de centro 34.
+describe("4 · recolhida, o topo e o pé centram o que o app põe neles", () => {
+  it("o topo e o pé recolhidos (e os da trilha das seções) centram os filhos", () => {
+    const r = regras(".sidebar-header").find((x) => x.seletor === ":is(.sidebar-collapsed,.sidebar-rail-box) :is(.sidebar-header,.sidebar-footer)");
+    expect(r?.corpo).toMatch(/justify-items:center;/);
+  });
+  it("aberta, nada muda: nenhuma regra de fora da trilha centra o topo ou o pé", () => {
+    const abertas = [...regras(".sidebar-header"), ...regras(".sidebar-footer")]
+      .filter((x) => /justify-items/.test(x.corpo) && !/sidebar-collapsed|sidebar-rail-box/.test(x.seletor));
+    expect(abertas).toEqual([]);
   });
 });
 

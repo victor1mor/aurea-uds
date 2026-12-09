@@ -1,4 +1,4 @@
-import {createElement as h, Fragment, useState} from "react";
+import {createElement as h, Fragment, useEffect, useRef, useState} from "react";
 import {Sidebar, Badge, Avatar, IconButton, Kbd, SearchField, Header, Text, Icon, useSidebar} from "../../../packages/react/dist/index.js";
 import {ComAtual} from "./_estado.mjs";
 // O atual que o clique move (06/11/2026): o exemplo guarda o atual, como a rota do app guardaria — ver `ComAtual`.
@@ -24,10 +24,25 @@ const TITULO = "Components";
 const barraDoApp = (direita = false) => h(Header, {variant: "flush", size: "sm",
   brand: direita ? h(Text, {type: "h6"}, TITULO) : h(Fragment, null, h(Sidebar.Toggle, null), h(Text, {type: "h6"}, TITULO)),
   actions: direita ? h(Sidebar.Toggle, null) : undefined});
+// A MOLDURA CRESCE QUANDO A LATERAL RECOLHE (09/12/2026). Recolhida, a pessoa do pé fica empilhada (a foto e o sair) e mais
+// alta, e o último item da lista ficava escondido embaixo dela — a trilha não mostra a barra de rolagem, e ninguém via que
+// havia mais. A página do site cresce a moldura até o conteúdo caber (ADR-0093) quando o documento dela avisa: ao carregar,
+// ao mudar de tamanho (`resize`)... — e recolher não muda o tamanho de nada que ela observa. Aqui o exemplo avisa pelo
+// mesmo caminho, no quadro seguinte à troca (o primeiro desenho a página já mede).
+function AvisaAMoldura() {
+  const recolhida = useSidebar()?.collapsed;
+  const primeira = useRef(true);
+  useEffect(() => {
+    if (primeira.current) { primeira.current = false; return undefined; }
+    const q = requestAnimationFrame(() => dispatchEvent(new Event("resize")));
+    return () => cancelAnimationFrame(q);
+  }, [recolhida]);
+  return null;
+}
 const filaDoApp = (lateral, direita = false) => {
   const conteudo = h("main", {style: {flex: "1 1 0", minWidth: 0}}, barraDoApp(direita));
   return h("div", {style: {display: "flex", height: "100vh", "--background": "var(--surface-inset)", "--topbar-height": "0px"}},
-    direita ? conteudo : lateral, direita ? lateral : conteudo);
+    direita ? conteudo : lateral, direita ? lateral : conteudo, h(AvisaAMoldura, null));
 };
 const app = ({recolhida = false, collapsible, ...props}) => h(Sidebar.Provider, {defaultCollapsed: recolhida, collapsible},
   filaDoApp(h(SidebarVivo, props), props.placement === "right"));
@@ -102,9 +117,13 @@ function Arranjo() {
   const estado = useSidebar();
   // Na tela estreita, a coluna deixa sempre o lugar do botão ao lado (64): a 320 ele passava da tela.
   const coluna = estado?.collapsed ? "0px" : "min(calc(var(--sidebar-width) + var(--space-4) * 2), calc(100% - var(--space-16)))";
-  return h("div", {style: {display: "grid", gridTemplateColumns: `${coluna} minmax(0,1fr)`, height: "100vh"}},
+  // A barra de cima, como nos outros exemplos (09/12/2026): o botão e o título, e não o botão sozinho no conteúdo.
+  return h("div", {style: {display: "grid", gridTemplateColumns: `${coluna} minmax(0,1fr)`, height: "100vh",
+    "--background": "var(--surface-inset)", "--topbar-height": "0px"}},
     h(SidebarVivo, {label: "Components offcanvas", current: "button", items: ITENS, footer: h(Sidebar.Toggle, {variant: "item"})}),
-    h("main", {style: {padding: "var(--space-4) var(--space-2)"}}, h(Sidebar.Toggle, null)));
+    // `gridColumn: 2`: fora da tela, a lateral sai do fluxo (`display: none`), e o conteúdo caía na coluna dela, de 0 — a
+    // barra se espremia ali, e o botão ficava com 22 de largura.
+    h("main", {style: {minWidth: 0, gridColumn: 2}}, barraDoApp()));
 }
 // A NAVEGAÇÃO DO APP (`children`) também recolhe: ela lê o estado (`useSidebar`) e esconde o nome para os olhos, como a lista
 // da lateral faz — o nome fica para o leitor de tela.
@@ -441,13 +460,8 @@ export default {
       description: "Outside the AppShell, Sidebar.Provider keeps the state, and Sidebar.Toggle collapses it from anywhere: here "
         + "beside the title, and as a row at the bottom of the sidebar. collapsible=\"offcanvas\" takes the sidebar off the "
         + "screen. Ctrl+B (Cmd+B on a Mac) toggles it too, except while you type in a field.",
-      code: `<Sidebar.Provider collapsible="offcanvas">
-  <Sidebar label="Components" current="button" items={items}
-    footer={<Sidebar.Toggle variant="item" />} />
-  <main>
-    <Sidebar.Toggle />
-  </main>
-</Sidebar.Provider>`,
+      code: codigoDoApp(`<Sidebar label="Components" current="button" items={items}
+  footer={<Sidebar.Toggle variant="item" />} />`, {collapsible: "offcanvas"}),
       embed: true,
       layoutProprio: true,
       render: () => h(Sidebar.Provider, {collapsible: "offcanvas"}, h(Arranjo, null)),
