@@ -213,9 +213,6 @@
     "apps/catalog/site-b/css/_moldura.css · [data-theme=\"dark\"] .sidebar-item[aria-current]:not([data-theme=\"light\"] *) {--muted-foreground}",
     "apps/catalog/site-b/css/_moldura.css · [data-theme=\"dark\"] .sidebar-item[aria-current][data-theme=\"light\"] [data-theme=\"dark\"] * {--muted-foreground}",
     "apps/catalog/site-b/css/_moldura.css · .sidebar-indicator-segment-dot .sidebar-item[aria-current] > .sidebar-label:has(.site-mes-n)::before {content}"
-   ],
-   "medidas": [
-    "apps/catalog/site-b/css/_moldura.css · .site-area-mono .sidebar-group-label · .06em"
    ]
   },
   "site-b/css/accessibility.css": {
@@ -272,10 +269,6 @@
     "apps/catalog/site-b/css/animation.css · .animation-so-esmaece .popover[data-starting-style] {opacity, scale}",
     "apps/catalog/site-b/css/animation.css · .animation-so-esmaece .popover[data-ending-style] {opacity, scale}",
     "apps/catalog/site-b/css/animation.css · .animation-tokens .table-rows td:last-child {text-align}"
-   ],
-   "medidas": [
-    "apps/catalog/site-b/css/animation.css · .animation-simula-k · .06em",
-    "apps/catalog/site-b/css/animation.css · .animation-escondido · 1px"
    ]
   },
   "site-b/css/blocks.css": {
@@ -286,10 +279,6 @@
     "apps/catalog/site-b/css/blocks.css · .blk-cartao[data-aberto] {background, box-shadow}",
     "apps/catalog/site-b/css/blocks.css · .blk-atalho {align-items, background, display, flex-direction, gap, padding}",
     "apps/catalog/site-b/css/blocks.css · .sk-play .icon {block-size, inline-size}"
-   ],
-   "medidas": [
-    "apps/catalog/site-b/css/blocks.css · .sk-num · 03em",
-    "apps/catalog/site-b/css/blocks.css · .sk-lbl · .06em"
    ]
   },
   "site-b/css/celular.css": {
@@ -308,9 +297,6 @@
     "apps/catalog/site-b/css/celular.css · .command-palette-lg .command-item-enter {display}",
     "apps/catalog/site-b/css/celular.css · .command-palette-lg .command-foot {display}",
     "apps/catalog/site-b/css/celular.css · .command-palette-lg .command-shortcuts {display}"
-   ],
-   "medidas": [
-    "apps/catalog/site-b/css/celular.css · .site-menu-rotulo · .08em"
    ]
   },
   "site-b/css/colors.css": {
@@ -355,9 +341,6 @@
    "regras": [
     "apps/catalog/site-b/css/dark-mode.css · .dark-mode-faixa {font-size}",
     "apps/catalog/site-b/css/dark-mode.css · .dark-mode-contraste {font-size}"
-   ],
-   "medidas": [
-    "apps/catalog/site-b/css/dark-mode.css · .dark-mode-simula-k · .06em"
    ]
   },
   "site-b/css/density.css": {
@@ -421,11 +404,6 @@
     "apps/catalog/site-b/css/hooks.css · .hk-menu.menu {max-inline-size}",
     "apps/catalog/site-b/css/hooks.css · .hk-sprite-tile .icon {block-size, inline-size}",
     "apps/catalog/site-b/css/hooks.css · .hk-nota.card {display, flex-direction, gap}"
-   ],
-   "medidas": [
-    "apps/catalog/site-b/css/hooks.css · .hk-nome, .hk-titulo · 02em",
-    "apps/catalog/site-b/css/hooks.css · .hk-cap · .06em",
-    "apps/catalog/site-b/css/hooks.css · .hk-teste-nome · .06em"
    ]
   },
   "site-b/css/icons.css": {
@@ -639,9 +617,6 @@
     "apps/catalog/site-b/css/tokens.css · .tk-peso.card {align-items, padding}",
     "apps/catalog/site-b/css/tokens.css · .tk-vazio .empty-title {font-family, font-size, font-weight}",
     "apps/catalog/site-b/css/tokens.css · .tk-sombras.card {grid-template-columns}"
-   ],
-   "medidas": [
-    "apps/catalog/site-b/css/tokens.css · .tk-tema-rotulo · .06em"
    ]
   },
   "site-b/css/versioning.css": {

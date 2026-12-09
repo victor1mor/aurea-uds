@@ -100,13 +100,13 @@ describe("a trava do site", () => {
     expect(r.saida).toMatch(/^✗ 4 · apps\/catalog\/site-b\/paginas\/pagina\.mjs:1 — controle feito à mão \(`button`\)/m);
   });
 
-  it("a lista congelada do site só encolhe: nunca passa de 411 linhas (09/12/2026, já com o site B)", () => {
+  it("a lista congelada do site só encolhe: nunca passa de 400 linhas (09/12/2026: 411 com o site B; a limpeza das medidas tirou 11)", () => {
     const dados = JSON.parse(readFileSync(resolve(__dirname, "../../scripts/trava_do_site.congeladas.json"), "utf-8"));
     type Grupo = {motivo: string; regras?: string[]; medidas?: string[]; controles?: string[]};
     const linhas = Object.values(dados.grupos as Record<string, Grupo>).reduce((soma, g) => {
       expect(g.motivo.length).toBeGreaterThan(40);
       return soma + (g.regras?.length ?? 0) + (g.medidas?.length ?? 0) + (g.controles?.length ?? 0);
     }, 0);
-    expect(linhas).toBeLessThanOrEqual(411);
+    expect(linhas).toBeLessThanOrEqual(400);
   });
 });
