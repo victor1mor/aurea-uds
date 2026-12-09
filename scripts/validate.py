@@ -4445,6 +4445,25 @@ if _sobra50:
     errors.append(f"check 50: exceção que sobrou em NAO_E_NOME50 — {', '.join(_sobra50)}: nenhum texto a cita mais. "
                   "Tire a linha")
 
+# ── 52. a trava do site: o site não escreve aparência por conta própria ─────────────────────────
+# A D8 (o Victor, 06/11/2026: "a trava do site na fase 5, antes da 1.0") e o lote 154 (09/12/2026: "pode fazer a trava";
+# na bancada, "Lista congelada"; e "Sim, vigiar tudo"). O `scripts/trava_do_site.py` lê TODO o CSS do site (o bloco
+# `chrome` do gerador e as folhas `apps/catalog/site-b/css/`) e o código que o desenha (`apps/catalog/live/` e
+# `apps/catalog/site-b/`): cor e medida só por token, nada por dentro de uma peça da Aurea, nenhum controle feito à mão.
+# O que o site já escrevia em 09/12/2026, aprovado pelo Victor, mora na lista congelada
+# (`scripts/trava_do_site.congeladas.json`), por grupo e com o motivo — e ela só encolhe (linha que sobra reprova).
+sys.path.insert(0, str(root / "scripts"))
+import trava_do_site as _trava52  # noqa: E402
+_trava52.usar_raiz(root)
+# A trava não pode estar cega: o leitor de regras acha a regra plantada, e as três réguas pegam o que deviam.
+_plantada52 = _trava52.regras(".x { color:#ff0000; margin:12px; }")
+if (len(_plantada52) != 1 or not _trava52.COR.search(_plantada52[0][1]) or not _trava52.MEDIDA.search(_plantada52[0][1])
+        or not _trava52.CONTROLE.search('h("button", {type: "button"})')):
+    errors.append("check 52: a trava do site está CEGA — não achou a cor, a medida ou o controle plantados")
+_erros52, _avisos52, _cong52 = _trava52.auditar()
+for _e52 in _erros52:
+    errors.append(f"check 52 (a trava do site): {_e52}")
+
 if SEM_LISTA and not PRIVATE:
     print("⚠ check 1 PULADO: AUREA_SEM_LISTA=1 e nenhuma lista de nomes privados.")
 print("Aurea validation:", "OK" if not errors else "FAILED")

@@ -1,7 +1,7 @@
 // A PÁGINA INICIAL DO SITE B — as partes VIVAS (02/11/2026; o desenho aprovado em 26/10/2026 e as peças da bancada de
 // 01/11/2026: D-7.1 a D-7.7).
 //
-// UM arquivo para os dois lados, como a `vitrine-componentes.mjs`: o gerador (`site-b/paginas/inicio.mjs`) desenha cada
+// UM arquivo para os dois lados: o gerador (`site-b/paginas/inicio.mjs`) desenha cada
 // parte pronta na página (sem JavaScript ela já está lá), e o `home.js` (`inicio.tsx`) a troca pela viva, por portal, sob
 // o provedor ÚNICO do site. `.mjs` com `createElement`, porque o gerador roda no Node sem compilar JSX.
 //

@@ -9,23 +9,10 @@
 // famílias, o baralho, o "Try it here") e `data-inicio-peca` (cada peça que flutua no palco). As partes moram em
 // `inicio-b.mjs`, o mesmo arquivo que o gerador desenha. O preço e a chave de avisos são UM estado para a página toda: o
 // controle que flutua e o da família 02 mostram o mesmo valor, e o aviso ao lado da chave acompanha.
-// A vitrine "Components" de antes (`data-vitrine-componentes`) continua viva se a página antiga voltar.
 import {createPortal} from "react-dom";
 import {createElement as h, Fragment, useLayoutEffect, useState} from "react";
 import {montarSite} from "./site";
-import {VitrineComponentes} from "./vitrine-componentes.mjs";
 import {Baralho, Familias, PecaDoPalco, Teste} from "./inicio-b.mjs";
-
-function VitrineViva() {
-  const [lugar, setLugar] = useState<HTMLElement | null>(null);
-  useLayoutEffect(() => {
-    const alvo = document.querySelector<HTMLElement>("[data-vitrine-componentes]");
-    if (!alvo) return;
-    alvo.replaceChildren();
-    setLugar(alvo);
-  }, []);
-  return lugar ? createPortal(h(VitrineComponentes), lugar) : null;
-}
 
 type Lugares = {pecas: HTMLElement[]; partes: Record<string, HTMLElement>};
 function InicioVivo() {
@@ -50,4 +37,4 @@ function InicioVivo() {
     partes.teste ? createPortal(h(Teste, {marcas: JSON.parse(partes.teste.dataset.marcas || "[]")}), partes.teste, "teste") : null);
 }
 
-montarSite(h(VitrineViva), h(InicioVivo));
+montarSite(h(InicioVivo));
