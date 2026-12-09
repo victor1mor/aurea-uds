@@ -9368,32 +9368,14 @@ button.graph-node-body { cursor:pointer; }
   /* No celular, como o desenho: as peças que flutuam saem (e a página não rola de lado). */
   .cat-pecas { display:none; }
 }
-/* O Início: o título centralizado em duas linhas (a segunda esmaecida), o texto, dois botões e a vitrine. */
+/* O Início (o do site B mora em site-b/paginas/inicio.mjs): a raiz da página. */
 .site-home main { display:grid; justify-items:center; padding:var(--space-12) var(--space-4); }
-/* A vitrine com os 1200 da referência (15/10/2026): o 1280 da escala menos o --space-20. */
-.home { display:grid; gap:var(--space-12); width:min(100%, calc(var(--breakpoint-xl) - var(--space-20))); }
-/* A abertura é a Section variant="hero" (GAR-21, 19/10/2026): os vãos, o texto e o título moram na peça. Aqui fica só
-   o que é do Início: sem o respiro de faixa (o .home já dá o vão até a vitrine), a segunda linha do título no cinza da
-   Aurea (7,3:1 — a da referência apaga até ~4,4:1, e a Aurea é de baixa visão) e a nota de 12 com o logo do GitHub. */
-.home-hero.section { padding-block:0; }
-/* O Início não é uma faixa de ponta a ponta: ele mora dentro do miolo do site, que já tem a margem do lado. Sem isto o
-   Container da faixa somava outros 16 de cada lado, e no celular o texto ficava com 311 em vez dos 343 da página. */
-.home-hero > .container { padding-inline:0; }
-.home-hero .section-hero-title span { color:var(--muted-foreground); }
-.home-nota { display:inline-flex; align-items:center; gap:var(--space-2); color:var(--muted-foreground); font-size:var(--text-xs); line-height:var(--space-4); text-decoration:none; }
-@media (hover:hover) { .home-nota:hover { color:var(--foreground); } }
-.home-selo { display:inline-flex; border-radius:var(--radius-control); text-decoration:none; }
-/* O conteúdo da vitrine centrado na caixa, com os 32 de respiro da referência em cima e embaixo (16 do cartão + 16). */
-.home-painel-miolo { display:flex; justify-content:center; padding-block:var(--space-4); }
 /* O logo do GitHub só em preto ou branco, os oficiais (a regra do GitHub): branco no escuro, preto no claro. */
 .site-github-ink { fill:var(--white); }
 [data-theme="light"] .site-github-ink { fill:var(--black); }
 /* No alto contraste do sistema (06/11/2026, a auditoria externa A-015): o preto do claro some no fundo preto do sistema.
    O logo pinta na cor do texto do sistema — a mesma de tudo em volta, em toda marca (a Ember também: "Ember entra"). */
 @media (forced-colors:active) { .site-github-ink { fill:CanvasText; } }
-.home-vitrine { display:grid; gap:var(--space-4); }
-/* As abas no CANTO, como na referência: começam na borda da caixa de baixo, 8 para dentro (o Victor, 14/10/2026). */
-.home-abas { justify-self:start; margin-inline-start:var(--space-2); }
 /* O "Theme" só de ícone abaixo de 1024. */
 .site-so-estreito { display:none !important; }
 /* O celular do arranjo de documentação (lote U, 19/10/2026): a lupa no lugar da busca larga, e a chave de tema no alto da
@@ -9728,68 +9710,6 @@ button.graph-node-body { cursor:pointer; }
   .intro-palco { padding:calc(var(--space-6) + var(--space-1)) var(--space-5); }
   .intro-pecas { gap:calc(var(--space-3) + var(--space-05)); margin-block-start:calc(var(--space-6) + var(--space-1)); }
 }
-/* A aba "Components" (15/10/2026), na composição da vitrine da referência, lida no código dela: três colunas de até 360
-   (o --breakpoint-2xs), 32 entre elas e 40 entre as peças de cada uma; no celular uma coluna só, a do meio primeiro;
-   de 768 a 1023, duas, com os cartões da direita embaixo das duas. As larguras dela: 256 nos campos (o --space-16
-   vezes 4), 280 no código, 320 no cartão de conta (o --space-20 vezes 4). O que é DESTA composição mora aqui; as peças
-   são as da Aurea, sem nada por cima. */
-.vit-c { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:var(--space-8); width:100%; }
-.vit-col { display:flex; flex-direction:column; align-items:center; gap:var(--space-10); width:100%; max-width:var(--breakpoint-2xs); }
-.vit-col-a { order:2; } .vit-col-b { order:1; }
-.vit-col-c { order:3; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; align-self:start; gap:var(--space-5); }
-/* A largura e o teto SEPARADOS: com "min(100%, …)" a porcentagem se resolvia contra a própria coluna, que se mede pelo
-   conteúdo — e os campos saíam com 249, e não 256 (medido, 15/10/2026). */
-.vit-256 { width:calc(var(--space-16) * 4); max-width:100%; }
-.vit-largo { width:100%; }
-.vit-apagado { margin:0; color:var(--muted-foreground); font-size:var(--text-sm); line-height:var(--space-5); }
-.vit-forte { display:inline-flex; align-items:center; gap:var(--space-05); margin:0; font-size:var(--text-sm); font-weight:var(--weight-semibold); line-height:var(--space-5); }
-.vit-controles { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:var(--space-8); }
-.vit-controles .radio-group-items { gap:var(--space-8); }
-.vit-preco { padding-inline:var(--space-1); }
-.vit-rotulo { display:inline-flex; align-items:center; gap:calc(var(--space-1) + var(--space-05)); }
-.vit-lista .list-box { padding:var(--space-2); }
-.vit-codigo { display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-2); width:calc(var(--space-16) * 4 + var(--space-6)); max-width:100%; }
-.vit-codigo-topo { display:flex; flex-direction:column; gap:var(--space-1); }
-.vit-reenviar { display:flex; align-items:center; gap:var(--space-1); padding:var(--space-1) var(--space-1) 0; }
-.vit-botoes { display:grid; grid-template-columns:repeat(3, auto); column-gap:var(--space-3); row-gap:var(--space-2); }
-.vit-perfil { flex-direction:row; align-items:center; gap:var(--space-3); }
-.vit-perfil-nome { display:flex; flex-direction:column; }
-.vit-selo { color:var(--primary-emphasis); }
-.vit-bio { margin:0; font-size:var(--text-sm); font-weight:var(--weight-medium); line-height:var(--space-5); }
-.vit-bio .icon { display:inline-block; vertical-align:text-bottom; }
-.vit-numeros { color:var(--muted-foreground); font-size:var(--text-sm); }
-.vit-numeros strong { color:var(--foreground); font-weight:var(--weight-semibold); }
-.vit-avisos { padding:var(--space-4); }
-.vit-avisos .switch { gap:var(--space-8); }
-.vit-cartao { position:relative; padding:var(--space-5); }
-.vit-fechar { position:absolute; inset-block-start:var(--space-3); inset-inline-end:var(--space-3); }
-.vit-conta { width:calc(var(--space-20) * 4); max-width:100%; }
-.vit-conta-topo { align-items:center; gap:var(--space-2); }
-.vit-conta-corpo { gap:var(--space-2); }
-.vit-nota { margin:0; color:var(--muted-foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); line-height:var(--space-5); text-align:center; text-wrap:balance; }
-.vit-ou { display:flex; align-items:center; gap:var(--space-2); padding-block:var(--space-2); color:var(--muted-foreground); font-size:var(--text-xs); font-weight:var(--weight-medium); text-transform:uppercase; }
-.vit-ou > .separator { flex:1; width:auto; }
-.vit-grupos { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--space-4); width:100%; }
-.vit-grupo { flex:1; }
-.vit-grupo .card-content { align-items:flex-start; }
-.vit-por { gap:var(--space-2); color:var(--muted-foreground); font-size:var(--text-xs); }
-.vit-salvar { width:100%; }
-.vit-salvar .card-header { align-items:flex-start; gap:var(--space-2); padding-inline:var(--space-1); }
-.vit-salvar .card-footer { flex-wrap:nowrap; padding-inline:var(--space-05); }
-@media (min-width:48em) {
-  .vit-c { grid-template-columns:repeat(2, auto); width:fit-content; max-width:100%; }
-  .vit-col-a { order:1; } .vit-col-b { order:2; }
-  .vit-col-c { grid-column:span 2; grid-template-columns:repeat(2, minmax(0,1fr)); max-width:none; }
-  .vit-col-c > .vit-conta { grid-row:span 2; }
-}
-@media (min-width:64em) {
-  .vit-c { grid-template-columns:repeat(3, auto); }
-  .vit-col-c { grid-column:auto; grid-template-columns:minmax(0,1fr); max-width:var(--breakpoint-2xs); }
-  .vit-col-c > .vit-conta { grid-row:auto; }
-}
-/* O cartão de salvar com 340 nas telas largas, como o dela (o 360 menos o --space-5): é ele que dá a largura da coluna.
-   Ela troca em 1200; aqui, no ponto da escala mais perto, o 1280. */
-@media (min-width:80em) { .vit-salvar { width:calc(var(--breakpoint-2xs) - var(--space-5)); } }
 /* site-b/css/_docs-b.css */
 /* O MOLDE DAS PÁGINAS DO HANDBOOK NO DESENHO B (02/11/2026) — Dark Mode, Styling, Animation, Composition, Density e
    Icons (`site-b/paginas/docs-b/comum.mjs`). O arranjo é o da Introduction (`intro-*`); aqui só o que ela não tinha: o

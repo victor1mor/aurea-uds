@@ -99,25 +99,6 @@
     ".site-shell > .app-shell-aside .toc a {border, border-radius, font-size, min-block-size, padding}"
    ]
   },
-  "inicio-antigo": {
-   "motivo": "O Início antigo (a abertura, a vitrine e as abas dela): a função homePage() do gerador não é chamada desde o site B, e nenhuma página montada tem essas classes (medido em 09/12/2026). Sai daqui quando o código for apagado (pergunta ao Victor).",
-   "regras": [
-    ".home-hero.section {padding-block}",
-    ".home-hero > .container {padding-inline}",
-    ".home-hero .section-hero-title span {color}",
-    ".vit-controles .radio-group-items {gap}",
-    ".vit-lista .list-box {padding}",
-    ".vit-bio .icon {display, vertical-align}",
-    ".vit-avisos .switch {gap}",
-    ".vit-ou > .separator {flex, width}",
-    ".vit-grupo .card-content {align-items}",
-    ".vit-salvar .card-header {align-items, gap, padding-inline}",
-    ".vit-salvar .card-footer {flex-wrap, padding-inline}"
-   ],
-   "controles": [
-    "role: \"tab\", id: `vit-${n}`"
-   ]
-  },
   "ladrilho-da-busca": {
    "motivo": "O ladrilho da busca (CommandPalette): o de 24. O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026). Na bancada do lote 154 (09/12/2026) ele confirmou que o de hoje \"é o correto visualmente\" e escolheu \"Lista congelada\". Sai daqui quando virar opção da peça na Aurea.",
    "regras": [
