@@ -20,7 +20,7 @@ import {Sidebar} from "@aurea-uds/react";
         {id: "sidebar", label: "Sidebar", icon: "layout", href: "../sidebar.html"},
       ]}
     />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -74,7 +74,7 @@ A group has a label and no link of its own. A parent that navigates keeps its li
         ]},
       ]}
     />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -89,7 +89,7 @@ Same list, same DOM. The labels become screen-reader-only, so the rail never tur
 <Sidebar.Provider defaultCollapsed>
   <div style={{display: "flex", height: "100vh"}}>
     <Sidebar label="Components" current="button" items={items} />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -104,7 +104,7 @@ The variant that gives up the floating box: it sits against the edges, takes the
 <Sidebar.Provider>
   <div style={{display: "flex", height: "100vh"}}>
     <Sidebar variant="flush" label="Components" current="button" items={items} />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -119,7 +119,7 @@ The fourth combination: collapsed AND flush. The reference does the opposite of 
 <Sidebar.Provider defaultCollapsed>
   <div style={{display: "flex", height: "100vh"}}>
     <Sidebar variant="flush" label="Components" current="button" items={items} />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -148,7 +148,7 @@ The brand at the top and the person at the bottom stay put; only the list scroll
         />
       }
     />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -171,7 +171,7 @@ Collapsed, the brand keeps only its logo, the search turns into a button (Sideba
       footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
         action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
     />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -204,7 +204,7 @@ function ProjectNav() {
     <Sidebar>
       <ProjectNav />
     </Sidebar>
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -219,7 +219,7 @@ No background, no line, no shadow: the items sit loose on the page, in the float
 <Sidebar.Provider>
   <div style={{display: "flex", height: "100vh"}}>
     <Sidebar variant="plain" label="Components" current="button" items={items} />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -235,7 +235,7 @@ disabled on an item dims it, and it neither navigates nor runs its press; it sta
   <div style={{display: "flex", height: "100vh"}}>
     <Sidebar label="Components" current="button"
       items={[...items, {id: "billing", label: "Billing", icon: "credit-card", href: "../billing.html", disabled: true}]} />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -249,7 +249,7 @@ placement="right" puts the sidebar on the other side of the screen, with the con
 ```tsx
 <Sidebar.Provider>
   <div style={{display: "flex", height: "100vh"}}>
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<Text type="h6">Components</Text>} actions={<Sidebar.Toggle />} />
     </main>
     <Sidebar placement="right" label="Components" current="button" items={items} />
@@ -265,7 +265,7 @@ By default the scrollbar is light and hidden at rest, and comes back with the po
 <Sidebar.Provider>
   <div style={{display: "flex", height: "100vh"}}>
     <Sidebar scrollbar="visible" label="Components" current="button" items={items} />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -303,7 +303,7 @@ contrast keeps the sidebar dark in both themes: it carries the dark theme inside
       footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
         action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
     />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -327,7 +327,7 @@ contrast works with every arrangement. With variant="flush" the dark sidebar sit
       footer={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
         action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
     />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -342,7 +342,7 @@ collapsible="capsule": the rail of icons keeps the control radius instead of the
 <Sidebar.Provider defaultCollapsed collapsible="capsule">
   <div style={{display: "flex", height: "100vh"}}>
     <Sidebar label="Components" current="button" items={items} />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -358,7 +358,7 @@ Outside the AppShell, Sidebar.Provider keeps the state, and Sidebar.Toggle colla
   <div style={{display: "flex", height: "100vh"}}>
     <Sidebar label="Components" current="button" items={items}
       footer={<Sidebar.Toggle variant="item" />} />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -381,7 +381,7 @@ panel="docked": the first level of items becomes sections, shown as a rail of ic
         {id: "analytics", label: "Analytics", icon: "chart-line", href: "/analytics"},
       ]},
     ]} />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -414,7 +414,7 @@ A group with collapsible folds its list: the name becomes a button with aria-exp
         {id: "old", label: "Old projects", icon: "archive", href: "/old"},
       ]},
     ]} />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>
@@ -434,7 +434,7 @@ The string "separator" between items splits the list with a gap — no line. ava
       {id: "catalog", label: "Catalog", avatar: {fallback: "CA"}, href: "/catalog", badge: <Kbd>⌘1</Kbd>},
       {id: "warpspeed", label: "Warpspeed", avatar: {fallback: "WA"}, href: "/warpspeed", badge: <Kbd>⌘2</Kbd>},
     ]} />
-    <main style={{flex: 1, minWidth: 0}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
     </main>
   </div>

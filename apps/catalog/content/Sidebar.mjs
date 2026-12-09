@@ -40,7 +40,9 @@ function AvisaAMoldura() {
   return null;
 }
 const filaDoApp = (lateral, direita = false) => {
-  const conteudo = h("main", {style: {flex: "1 1 0", minWidth: 0}}, barraDoApp(direita));
+  // `overflow: hidden`: numa moldura estreita (320, 375) com a lateral aberta, a coluna do conteúdo fica com 56, e a barra e o
+  // título passavam dela e faziam a página rolar de lado (a varredura do WebKit e do Chromium achou, 09/12/2026).
+  const conteudo = h("main", {style: {flex: "1 1 0", minWidth: 0, overflow: "hidden"}}, barraDoApp(direita));
   return h("div", {style: {display: "flex", height: "100vh", "--background": "var(--surface-inset)", "--topbar-height": "0px"}},
     direita ? conteudo : lateral, direita ? lateral : conteudo, h(AvisaAMoldura, null));
 };
@@ -53,7 +55,7 @@ const codigoDoApp = (lateral, {recolhida = false, collapsible, direita = false} 
   const barra = direita
     ? '<Header variant="flush" size="sm" brand={<Text type="h6">Components</Text>} actions={<Sidebar.Toggle />} />'
     : '<Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />';
-  const conteudo = `<main style={{flex: 1, minWidth: 0}}>\n  ${barra}\n</main>`;
+  const conteudo = `<main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>\n  ${barra}\n</main>`;
   return `<${provedor}>\n  <div style={{display: "flex", height: "100vh"}}>\n${recuar(direita ? conteudo : lateral, 4)}\n`
     + `${recuar(direita ? lateral : conteudo, 4)}\n  </div>\n</Sidebar.Provider>`;
 };
