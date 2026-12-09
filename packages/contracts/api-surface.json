@@ -7,7 +7,7 @@
     "componentes": 163,
     "hooks": 53,
     "aliasesLiterais": 132,
-    "propsDistintas": 478
+    "propsDistintas": 479
   },
   "aliases": {
     "ButtonVariant": {
@@ -8636,6 +8636,12 @@
               "name": "topbarActions",
               "optional": true,
               "type": "ReactNode",
+              "values": null
+            },
+            {
+              "name": "themeToggle",
+              "optional": true,
+              "type": "boolean",
               "values": null
             },
             {

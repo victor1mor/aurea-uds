@@ -49,7 +49,7 @@ function Conteudo({titulo = "Project UI/UX", botao}: {titulo?: string; botao?: b
 
 // As que moram no AppShell.
 function NoShell({children, ...p}: Parameters<typeof AppShell>[0]) {
-  return <AppShell layout="sidebar" brand={marca} {...p}>{children}</AppShell>;
+  return <AppShell layout="sidebar" sidebarVariant="floating" sidebarCollapsible={false} themeToggle={false} brand={marca} {...p}>{children}</AppShell>;
 }
 
 // As soltas (4-B): a lateral fora do AppShell, com o estado no `Sidebar.Provider`. A lateral escura numa página clara é o

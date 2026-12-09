@@ -1,20 +1,26 @@
 # The frame of a whole application
 
-Brand and global actions on the topbar, the sections on the sidebar, the screen in the middle. It is the only component that owns page landmarks — one per document, never nested — and it emits the skip link for free, which is what closes WCAG 2.4.1 without the consumer writing anything.
+With no arrangement props, the sidebar runs from the top to the bottom of the window with the brand at its top and the person at its bottom; the button that collapses it to a rail of icons comes first in the top bar, and the light/dark switch comes last. The top bar sits over the content alone, with no line under it. It owns the page landmarks — one per document, never nested.
 
 ## Usage
 
 ```tsx
-import {AppShell, Button, IconButton} from "@aurea-uds/react";
+import {AppShell, Sidebar, Avatar, Badge, Breadcrumb, IconButton} from "@aurea-uds/react";
 ```
 
 ```tsx
 <AppShell
-  brand={<strong>Acme</strong>}
-  navigation={<nav aria-label="Sections"><a href="/inbox" aria-current="page">Inbox</a><a href="/archive">Archive</a></nav>}
-  topbar={<><IconButton icon="bell" label="Notifications" /><Button variant="primary" size="sm">New</Button></>}
+  brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />}
+  navItems={items}
+  currentNavId="tasks"
+  sidebarFooter={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin" />}
+  topbar={<Breadcrumb items={[{label: "Acme", href: "/"}, {label: "Tasks"}]} />}
+  topbarActions={
+    <Badge anchor="top-end" anchorShape="circle" count={4} tone="danger" emphasis="solid">
+      <IconButton icon="bell" label="Notifications, 4 new" />
+    </Badge>
+  }
 >
-  <h1>Inbox</h1>
-  <p>Nothing needs your attention.</p>
+  <h1>Tasks</h1>
 </AppShell>
 ```

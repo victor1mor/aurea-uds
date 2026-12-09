@@ -3281,8 +3281,12 @@ describe("Sidebar — flutuante por padrão, rente como variante", () => {
     const {container: comFlush} = wrap(
       <AppShell brand="A" navigation={<nav aria-label="N" />} sidebarVariant="flush" />);
     expect(comFlush.querySelector("aside")).toHaveClass("sidebar-flush");
-    const {container: padrao} = wrap(<AppShell brand="A" navigation={<nav aria-label="N" />} />);
+    // Desde o lote 156: no arranjo `app` a lateral flutua sem a variante; no padrão novo (a lateral até o topo), ela é a de
+    // canto.
+    const {container: padrao} = wrap(<AppShell layout="app" brand="A" navigation={<nav aria-label="N" />} />);
     expect(padrao.querySelector("aside")).not.toHaveClass("sidebar-flush");
+    const {container: novo} = wrap(<AppShell brand="A" navigation={<nav aria-label="N" />} />);
+    expect(novo.querySelector("aside")).toHaveClass("sidebar-flush");
   });
 
   // A variante não pode atropelar o recolhido: as duas coisas são eixos diferentes.
@@ -3742,14 +3746,14 @@ describe("Sidebar / Topbar / AppShell", () => {
   // shell precisa marcar a variante: sem essa classe a lateral fica com um vão errado.
   test("topbarVariant=flush marca o shell e repassa a pele pro topo", () => {
     const {container} = wrap(
-      <AppShell brand="Aurea" navigation={<nav />} topbarVariant="flush">c</AppShell>,
+      <AppShell layout="app" brand="Aurea" navigation={<nav />} topbarVariant="flush">c</AppShell>,
     );
     expect(container.querySelector(".app-shell")).toHaveClass("app-shell-flush");
     expect(container.querySelector(".topbar")).toHaveClass("topbar-flush");
   });
 
   test("sem topbarVariant o shell não ganha modificador", () => {
-    const {container} = wrap(<AppShell brand="Aurea" navigation={<nav />}>c</AppShell>);
+    const {container} = wrap(<AppShell layout="app" brand="Aurea" navigation={<nav />}>c</AppShell>);
     expect(container.querySelector(".app-shell")).not.toHaveClass("app-shell-flush");
     expect(container.querySelector(".topbar")).toHaveClass("topbar-floating");
   });
@@ -3757,9 +3761,9 @@ describe("Sidebar / Topbar / AppShell", () => {
   // Trava o arranjo escolhido: topo, lateral e conteúdo são IRMÃOS diretos do shell —
   // é isso que deixa o topo atravessar a largura toda em vez de ficar preso ao lado da
   // lateral. Se alguém reaninhar (ex.: voltar o .app-main), este teste quebra.
-  test("AppShell: topo atravessa a largura; lateral e conteúdo são irmãos dele", () => {
+  test("AppShell (layout=\"app\"): topo atravessa a largura; lateral e conteúdo são irmãos dele", () => {
     const {container} = wrap(
-      <AppShell brand="Aurea" navigation={<nav aria-label="Main" />} topbar={<span>bar</span>}>
+      <AppShell layout="app" brand="Aurea" navigation={<nav aria-label="Main" />} topbar={<span>bar</span>}>
         conteúdo
       </AppShell>,
     );
@@ -3776,8 +3780,8 @@ describe("Sidebar / Topbar / AppShell", () => {
     expect(filhos).toEqual(["A", "HEADER", "ASIDE", "MAIN"]);
   });
 
-  test("sem prop topbar o <header> continua saindo — ele é a casa da marca", () => {
-    const {container} = wrap(<AppShell brand="Aurea" navigation={<nav />}>c</AppShell>);
+  test("sem prop topbar o <header> continua saindo — ele é a casa da marca (layout=\"app\")", () => {
+    const {container} = wrap(<AppShell layout="app" brand="Aurea" navigation={<nav />}>c</AppShell>);
     expect(container.querySelector("header.topbar > .brand")).toHaveTextContent("Aurea");
   });
 

@@ -99,7 +99,9 @@ test("o Header do site: o clique num link move a página atual", async ({page}) 
 });
 
 test("o AppShell com a navegação pronta: o clique num link move o atual", async ({page}) => {
-  await page.goto("/apps/catalog/embeds/pattern-appshell-the-frame-of-a-whole-application.html");
+  // O exemplo com a navegação pronta (`.doc-nav`) é o do arranjo `app`; desde o lote 156 ele se chama "The bar across the
+  // window", e o nome antigo ("The frame of a whole application") passou ao exemplo do padrão novo, com `navItems`.
+  await page.goto("/apps/catalog/embeds/pattern-appshell-the-bar-across-the-window.html");
   await aceso(page, ".doc-nav");
   const outro = page.locator('.doc-nav a:not([aria-current])').first();
   const nome = (await outro.innerText()).trim();

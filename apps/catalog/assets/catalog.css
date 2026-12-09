@@ -3547,6 +3547,16 @@ img,svg { display:block; }
    título — na barra do conteúdo, o primeiro dela. A bolinha da junção (ADR-0056) fica só no arranjo de sempre. Abaixo de
    1024 ele some: a lateral é gaveta, e quem abre é o botão da gaveta. */
 .app-shell-lateral > .app-shell-column > .topbar { gap:var(--space-3); justify-content:flex-start; }
+/* A MOLDURA ALINHADA (o lote 156, a B aprovada pelo Victor em 09/12/2026, medida a 1280 × 663):
+   1. a marca na MESMA LINHA da barra de cima — o topo da lateral de canto tem a altura da barra pequena (56), com a marca no
+      meio (antes, 12 de folga e mais 8 da marca: o centro do logo a 38, o da barra a 28);
+   2. a barra com o MESMO RECUO do cartão do conteúdo (16): as pontas dela acompanham as bordas dele (antes, 20: 4 para dentro);
+   3. no celular, a TRILHA NA LINHA, depois do botão da gaveta — a regra da barra estreita (abaixo) manda o `nav` para uma
+      segunda linha, no meio; ela é para o menu de site, e pegava a trilha, que também é `nav`. */
+.app-shell-lateral > .sidebar-flush.sidebar-with-parts { padding-block-start:0; }
+.app-shell-lateral > .sidebar-flush.sidebar-with-parts > .sidebar-header { min-block-size:calc(var(--space-12) + var(--space-2)); align-content:center; padding-block-end:0; }
+.app-shell-lateral > .app-shell-column > .topbar { padding-inline:var(--space-4); }
+@media (width < 64em) { .app-shell-lateral > .app-shell-column > .topbar > nav.breadcrumb { order:0; flex:1 1 auto; justify-content:flex-start; } }
 /* SÓ DENTRO DO `AppShell` (09/12/2026, o Victor: "pode, conserte os três"): fora dele não há gaveta, e o `Sidebar.Toggle`
    de uma lateral solta sumia em toda tela abaixo de 1024 — nas molduras do site (574), nenhum botão aparecia. */
 @media (width < 64em) { .app-shell .btn.sidebar-collapse-trigger { display:none; } }

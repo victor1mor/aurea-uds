@@ -8,7 +8,7 @@ import {cx, useAureaStrings} from "./internal.js";
 import {type Orientation, type Responsive} from "./pure.js";
 import {useResponsiveValue} from "./responsivo-runtime.js";
 import {ESCALA} from "./escala.js";
-import {IconButton, type IconButtonProps} from "./actions.js";
+import {IconButton, ThemeToggle, type IconButtonProps} from "./actions.js";
 import {molaDoToken, podeAnimar, pxDoToken} from "./vida-client.js";
 import {Icon} from "./system.js";
 import {Sidebar, Header, type HeaderVariant, type HeaderTab, type SidebarVariant, type SidebarScrollbar, type SidebarEntry, type SidebarCollapsible, type SidebarIndicator} from "./navigation.js";
@@ -198,8 +198,11 @@ function useModoNaRaiz(atributo:string,valor:string|undefined){
     return()=>{if(antes===null)raiz.removeAttribute(atributo);else raiz.setAttribute(atributo,antes);};
   },[atributo,valor]);
 }
-export function AppShell({brand,navigation,navItems,currentNavId,navLabel,topbar,topbarVariant="floating",topbarDivider,topbarTabs,topbarCurrentTab,topbarTabsLabel,topbarTabsEnd,topbarActions,topbarBlurred,topbarScrollEffect,layout="app",sidebarVariant,sidebarScrollbar,sidebarFooter,sidebarCollapsed,sidebarCollapsible,sidebarToggle="edge",sidebarShortcut=true,sidebarIndicator,sidebarPanel,sidebarContrast,defaultSidebarCollapsed,onSidebarCollapsedChange,contentVariant="surface",highContrast,textSize,aside,asideLabel,asideVariant,children,className,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{brand:ReactNode;navigation?:ReactNode;navItems?:SidebarEntry[];currentNavId?:string;navLabel?:string;topbar?:ReactNode;topbarVariant?:HeaderVariant;topbarDivider?:boolean;sidebarVariant?:SidebarVariant;
-  /** O arranjo (lote T, 17/10/2026): `"app"` (o padrão, o de sempre) ou `"docs"`, o da documentação da referência — um
+export function AppShell({brand,navigation,navItems,currentNavId,navLabel,topbar,topbarVariant="floating",topbarDivider,topbarTabs,topbarCurrentTab,topbarTabsLabel,topbarTabsEnd,topbarActions,themeToggle=true,topbarBlurred,topbarScrollEffect,layout,sidebarVariant,sidebarScrollbar,sidebarFooter,sidebarCollapsed,sidebarCollapsible,sidebarToggle="edge",sidebarShortcut=true,sidebarIndicator,sidebarPanel,sidebarContrast,defaultSidebarCollapsed,onSidebarCollapsedChange,contentVariant="surface",highContrast,textSize,aside,asideLabel,asideVariant,children,className,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{brand:ReactNode;navigation?:ReactNode;navItems?:SidebarEntry[];currentNavId?:string;navLabel?:string;topbar?:ReactNode;topbarVariant?:HeaderVariant;topbarDivider?:boolean;sidebarVariant?:SidebarVariant;
+  /** O arranjo. **O PADRÃO É `"sidebar"`** (o lote 156, 09/12/2026, a B aprovada pelo Victor): a lateral de canto do alto até
+   *  embaixo, a marca no topo dela, o botão de recolher no começo da barra de cima e a chave de tema na ponta. Sem lateral
+   *  (nem `navItems`, nem `navigation`, nem `sidebarFooter`), o padrão é `"app"`. Antes do lote 156, o padrão era `"app"` sempre.
+   *  (lote T, 17/10/2026): `"app"` (a barra de cima atravessando a tela, a lateral embaixo) ou `"docs"`, o da documentação da referência — um
    *  bloco CENTRALIZADO de 1400 com a lateral de 220, o texto e o índice de 268 (de 1280 para cima), a barra de cima de 56
    *  com a linha das áreas (`topbarTabs`) embaixo. A lateral fica onde a variante dela mandar (`plain`: sem caixa).
    *  `"sidebar"` (MNT-34, 0.42.0): a lateral até o topo, com a marca (`brand`) no topo dela; a barra de cima só existe se o
@@ -220,6 +223,9 @@ export function AppShell({brand,navigation,navItems,currentNavId,navLabel,topbar
    *  conta, o sino. É o `actions` do `Header`. No `layout="sidebar"` a barra do conteúdo passa a existir também quando o app
    *  passa só isto; no `"docs"`, o botão da gaveta continua o último, depois delas. */
   topbarActions?:ReactNode;
+  /** A CHAVE DE CLARO E ESCURO NA PONTA DA BARRA (o lote 156): o shell põe a `ThemeToggle` depois do `topbarActions`. Padrão:
+   *  ligada. `false` tira — para o app que já põe a dele (sem isso, saem duas) ou que a põe noutro lugar (no menu da pessoa). */
+  themeToggle?:boolean;
   /** O site B (30/10/2026): o fundo da barra de cima que EMBAÇA o que passa por baixo — o `blurred` do `Header`, na
    *  `flush` e na `pill`. */
   topbarBlurred?:boolean;
@@ -239,9 +245,12 @@ export function AppShell({brand,navigation,navItems,currentNavId,navLabel,topbar
   /** 0.32.0: a variante da coluna da direita. Padrão: a mesma da esquerda (`sidebarVariant`). `plain`
    *  tira a caixa — os itens soltos na página, como no "On this page" da documentação da referência. */
   asideVariant?:SidebarVariant;
-  /** A lateral em trilha de ícones. Controlado: quem passa decide (e o `onSidebarCollapsedChange` avisa). */
+  /** A lateral em trilha de ícones. Controlado: quem passa decide (e o `onSidebarCollapsedChange` avisa). Controlado e sem
+   *  `sidebarCollapsible`, o shell não põe o botão dele: o app tem o seu. */
   sidebarCollapsed?:boolean;
-  /** AN-01: o botão de recolher na junção do menu com o conteúdo, e a trilha sozinha entre 1024 e 1279 de largura.
+  /** O BOTÃO DE RECOLHER JÁ VEM (o lote 156): padrão ligado (`true`, a trilha de ícones), menos no `layout="docs"` e quando o
+   *  app controla o `sidebarCollapsed` com o próprio botão. `false` tira o botão e a trilha automática.
+   *  AN-01: o botão de recolher na junção do menu com o conteúdo, e a trilha sozinha entre 1024 e 1279 de largura.
    *  Desde o bloco 2 (4-A), também o JEITO de recolher: `true` ou `"icon"` (a trilha), `"capsule"` (a trilha em cápsula) ou
    *  `"offcanvas"` (a lateral sai da tela). */
   sidebarCollapsible?:boolean|SidebarCollapsible;
@@ -270,15 +279,23 @@ export function AppShell({brand,navigation,navItems,currentNavId,navLabel,topbar
   highContrast?:boolean;
   /** O texto grande no app inteiro (o MNT-30, ADR-0090): cada letra 2 acima e o controle médio a 44. `data-text="lg"` no
    *  `AppShell` e na raiz da página, pela mesma razão do `highContrast`. */
-  textSize?:"md"|"lg"}){const s=useAureaStrings();useModoNaRaiz("data-contrast",highContrast?"high":undefined);useModoNaRaiz("data-text",textSize==="lg"?"lg":undefined);const docs=layout==="docs",lateral=layout==="sidebar";useGavetaFechaNoDesktop(docs);
+  textSize?:"md"|"lg"}){const s=useAureaStrings();useModoNaRaiz("data-contrast",highContrast?"high":undefined);useModoNaRaiz("data-text",textSize==="lg"?"lg":undefined);
+  // O PADRÃO NOVO (o lote 156, a B aprovada pelo Victor em 09/12/2026): a lateral até o topo. Sem nada para a lateral, a de
+  // sempre (o SYL-01 de 24/11/2026: sem itens, sem lateral — e no `"sidebar"` a lateral levaria só a marca).
+  const nadaNaLateral=navigation==null&&!navItems?.length&&sidebarFooter==null;
+  const arranjo=layout??(nadaNaLateral?"app":"sidebar");
+  const docs=arranjo==="docs",lateral=arranjo==="sidebar";useGavetaFechaNoDesktop(docs);
   // SEM ITENS, SEM LATERAL (SYL-01, decidido pelo Victor na bancada de 24/11/2026; 0 de 8 referências desenham lateral
   // vazia). Sem `navItems`, sem `navigation` e sem `sidebarFooter`, a lateral era uma caixa vazia ao lado do conteúdo. Agora
   // ela não se desenha, nem o botão da gaveta nem o de recolher (não há o que abrir), e o conteúdo ocupa a largura. No
   // `layout="sidebar"` a lateral leva a marca, e por isso continua.
-  const semLateral=!lateral&&navigation==null&&!navItems?.length&&sidebarFooter==null;
+  const semLateral=!lateral&&nadaNaLateral;
   const controlado=sidebarCollapsed!==undefined;
-  // O jeito de recolher (4-A): `true` é a trilha de sempre.
-  const forma:SidebarCollapsible|undefined=semLateral?undefined:sidebarCollapsible===true?"icon":sidebarCollapsible||undefined;
+  // O jeito de recolher (4-A): `true` é a trilha de sempre. O BOTÃO JÁ VEM (o lote 156): sem `sidebarCollapsible`, ligado —
+  // menos no `"docs"` (a documentação não recolhe) e quando o app controla o `sidebarCollapsed` com o botão dele (o AN-01:
+  // quem já recolhe por conta própria não ganha um segundo botão).
+  const recolherPedido=sidebarCollapsible??(!docs&&!controlado);
+  const forma:SidebarCollapsible|undefined=semLateral?undefined:recolherPedido===true?"icon":recolherPedido||undefined;
   const recolhe=!!forma;
   // `null` = ninguém escolheu, e vale a largura.
   const [escolha,setEscolha]=useState<boolean|null>(defaultSidebarCollapsed??null);
@@ -317,19 +334,23 @@ export function AppShell({brand,navigation,navItems,currentNavId,navLabel,topbar
   const topo=useRef<HTMLElement|null>(null);
   useTopoQueRola(topo,topbarScrollEffect);
   useTracoDaAreaQueAnda(topo,topbarCurrentTab);
+  // A PONTA DA BARRA: o que o app passa e, depois, a chave de claro e escuro (o lote 156: ela já vem).
+  const ponta=themeToggle?<>{topbarActions}<ThemeToggle {...(docs?{size:"sm" as const}:{})}/></>:topbarActions;
+  // A lateral de canto é o padrão no `"sidebar"` (a B): encostada, do alto até embaixo. A flutuante continua na variante.
+  const variante=sidebarVariant??(lateral?"flush":undefined);
   const botaoDaGaveta=<IconButton className="nav-toggle" icon="list" label={s.navigationToggle} popoverTarget={SHELL_NAV_ID} {...(docs?{size:"sm" as const}:{})}/>;
-  return <div data-contrast={highContrast?"high":undefined} data-text={textSize==="lg"?"lg":undefined} className={cx("app-shell",layout==="docs"&&"app-shell-docs",lateral&&"app-shell-lateral",!lateral&&topbarVariant==="flush"&&"app-shell-flush",!lateral&&topbarVariant==="pill"&&"app-shell-pill",recolhe&&"app-shell-collapsible",semLateral&&"app-shell-no-sidebar",aside!=null&&"app-shell-with-aside",className)} {...props}>{/* O LINK DE PULAR, reportado no merge de 28/08/2026. Ele existia na outra linhagem e sumiu
+  return <div data-contrast={highContrast?"high":undefined} data-text={textSize==="lg"?"lg":undefined} className={cx("app-shell",docs&&"app-shell-docs",lateral&&"app-shell-lateral",!lateral&&topbarVariant==="flush"&&"app-shell-flush",!lateral&&topbarVariant==="pill"&&"app-shell-pill",recolhe&&"app-shell-collapsible",semLateral&&"app-shell-no-sidebar",aside!=null&&"app-shell-with-aside",className)} {...props}>{/* O LINK DE PULAR, reportado no merge de 28/08/2026. Ele existia na outra linhagem e sumiu
     quando este arquivo entrou da `main`; quem denunciou foi o gate da fronteira do core, com
     `.skip-link` no CSS sem ninguém a emitir.
     É requisito de acessibilidade, não enfeite (WCAG 2.4.1, "pular blocos"): sem ele, quem navega
     por teclado atravessa a barra e a lateral inteiras antes de chegar ao conteúdo, em TODA página.
     O `<main>` ganha `id` e `tabIndex={-1}` porque um alvo de âncora que não é focável recebe a
     rolagem e não o FOCO — o leitor de tela continuaria lendo de onde estava. */}
-<ProvedorDaLateral ligado={recolhe} collapsed={efetiva} onCollapsedChange={definir} collapsible={forma} shortcut={sidebarShortcut}><a className="skip-link" href={`#${SHELL_MAIN_ID}`}>{s.skipToContent}</a>{!lateral&&<Header ref={topo} data-scroll-effect={topbarScrollEffect} variant={topbarVariant} divider={topbarDivider} tabs={topbarTabs} currentTab={topbarCurrentTab} tabsLabel={topbarTabsLabel} tabsEnd={topbarTabsEnd} {...(docs?{maxWidth:"docs" as const,...(topbarVariant==="pill"?{}:{size:"sm" as const})}:topbarVariant==="pill"?{maxWidth:"full" as const}:{})} blurred={topbarBlurred} brand={<>{!docs&&!semLateral&&botaoDaGaveta}{recolhe&&sidebarToggle!=="none"&&<AppShellSidebarToggle {...(docs?{size:"sm" as const}:{})}/>}{brand}</>} actions={topbarActions!=null?<>{topbarActions}{docs&&!semLateral&&botaoDaGaveta}</>:undefined}>{topbar}{docs&&!semLateral&&topbarActions==null&&botaoDaGaveta}</Header>}{!semLateral&&<Sidebar id={SHELL_NAV_ID} popover="auto" variant={sidebarVariant} scrollbar={sidebarScrollbar} collapsed={efetiva} collapsible={forma} indicator={sidebarIndicator} panel={sidebarPanel} contrast={sidebarContrast} items={navItems} current={currentNavId} label={navLabel} onToggle={focoDaGaveta} header={lateral?brand:undefined} footer={sidebarFooter}>{navigation}</Sidebar>}{docs&&aside!=null&&<div className="docs-toc-bar"><button type="button" className="docs-toc-toggle" popoverTarget={SHELL_TOC_ID}><Icon name="list-bullets"/><span className="docs-toc-current" data-toc-current="">{asideLabel??s.tocLabel}</span><Icon name="caret-down"/></button></div>}{lateral
-?<div className="app-shell-column">{topbar!=null||topbarActions!=null
-  ?<Header ref={topo} data-scroll-effect={topbarScrollEffect} variant="flush" size="sm" divider={topbarDivider} brand={<>{botaoDaGaveta}{sidebarToggle!=="none"&&<AppShellSidebarToggle/>}</>} actions={topbarActions}>{topbar}</Header>
+<ProvedorDaLateral ligado={recolhe} collapsed={efetiva} onCollapsedChange={definir} collapsible={forma} shortcut={sidebarShortcut}><a className="skip-link" href={`#${SHELL_MAIN_ID}`}>{s.skipToContent}</a>{!lateral&&<Header ref={topo} data-scroll-effect={topbarScrollEffect} variant={topbarVariant} divider={topbarDivider} tabs={topbarTabs} currentTab={topbarCurrentTab} tabsLabel={topbarTabsLabel} tabsEnd={topbarTabsEnd} {...(docs?{maxWidth:"docs" as const,...(topbarVariant==="pill"?{}:{size:"sm" as const})}:topbarVariant==="pill"?{maxWidth:"full" as const}:{})} blurred={topbarBlurred} brand={<>{!docs&&!semLateral&&botaoDaGaveta}{recolhe&&sidebarToggle!=="none"&&<AppShellSidebarToggle {...(docs?{size:"sm" as const}:{})}/>}{brand}</>} actions={ponta!=null?<>{ponta}{docs&&!semLateral&&botaoDaGaveta}</>:undefined}>{topbar}{docs&&!semLateral&&ponta==null&&botaoDaGaveta}</Header>}{!semLateral&&<Sidebar id={SHELL_NAV_ID} popover="auto" variant={variante} scrollbar={sidebarScrollbar} collapsed={efetiva} collapsible={forma} indicator={sidebarIndicator} panel={sidebarPanel} contrast={sidebarContrast} items={navItems} current={currentNavId} label={navLabel} onToggle={focoDaGaveta} header={lateral?brand:undefined} footer={sidebarFooter}>{navigation}</Sidebar>}{docs&&aside!=null&&<div className="docs-toc-bar"><button type="button" className="docs-toc-toggle" popoverTarget={SHELL_TOC_ID}><Icon name="list-bullets"/><span className="docs-toc-current" data-toc-current="">{asideLabel??s.tocLabel}</span><Icon name="caret-down"/></button></div>}{lateral
+?<div className="app-shell-column">{topbar!=null||ponta!=null
+  ?<Header ref={topo} data-scroll-effect={topbarScrollEffect} variant="flush" size="sm" divider={topbarDivider} brand={<>{botaoDaGaveta}{recolhe&&sidebarToggle!=="none"&&<AppShellSidebarToggle/>}</>} actions={ponta}>{topbar}</Header>
   :<div className="app-shell-narrow-bar">{botaoDaGaveta}{brand}</div>}{<main id={SHELL_MAIN_ID} tabIndex={-1} className={cx("content",contentVariant==="plain"&&"content-plain")}>{children}</main>}</div>
-:<main id={SHELL_MAIN_ID} tabIndex={-1} className={cx("content",contentVariant==="plain"&&"content-plain")}>{children}</main>}{aside!=null&&<Sidebar placement="right" variant={asideVariant??sidebarVariant} className="app-shell-aside" aria-label={asideLabel??s.tocLabel} {...(docs?{id:SHELL_TOC_ID,popover:"auto" as const,onToggle:focoDaGaveta}:{})}>{aside}</Sidebar>}</ProvedorDaLateral></div>}
+:<main id={SHELL_MAIN_ID} tabIndex={-1} className={cx("content",contentVariant==="plain"&&"content-plain")}>{children}</main>}{aside!=null&&<Sidebar placement="right" variant={asideVariant??variante} className="app-shell-aside" aria-label={asideLabel??s.tocLabel} {...(docs?{id:SHELL_TOC_ID,popover:"auto" as const,onToggle:focoDaGaveta}:{})}>{aside}</Sidebar>}</ProvedorDaLateral></div>}
 AppShell.SidebarToggle=AppShellSidebarToggle;
 
 // ── Separator ────────────────────────────────────────────────────────────────────────────────

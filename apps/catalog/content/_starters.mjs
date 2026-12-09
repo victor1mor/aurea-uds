@@ -376,9 +376,9 @@ export default {
     layoutProprio: true,
     tituloProprio: true,
     embed: true,
-    description: "The frame around this very page is an AppShell: topbar with the brand, "
-      + "sidebar with the navigation, and the content beside it. It owns the page landmarks, so "
-      + "this preview runs in a document of its own.",
+    description: "The frame of an application. With no arrangement props, the sidebar runs from the top to the "
+      + "bottom with the brand at its top, the button that collapses it comes first in the top bar and the light/dark "
+      + "switch comes last. It owns the page landmarks, so this preview runs in a document of its own.",
     code: `<AppShell
   brand={<strong>Acme</strong>}
   navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a><a href="/archive">Archive</a></nav>}
@@ -401,15 +401,15 @@ export default {
         + "have no box (plain).", {layout: "docs", sidebarVariant: "plain", contentVariant: "plain", asideVariant: "plain"}),
       cascaDeApp("A floating aside, and the scrollbar always on", "asideVariant=\"floating\" puts the right column in a card "
         + "of its own; sidebarScrollbar=\"visible\" keeps the sidebar's scrollbar showing, instead of only under the pointer.",
-        {asideVariant: "floating", sidebarScrollbar: "visible"}),
+        {layout: "app", asideVariant: "floating", sidebarScrollbar: "visible"}),
       cascaDeApp("The top bar that turns solid when scrolled", "topbarScrollEffect=\"solid\": once the page scrolls a "
         + "little, the top bar takes the solid card colour, on a spring; with topbarBlurred, it stops blurring. Back at the top, it undoes. Scroll inside the frame.",
-        {topbarVariant: "flush", topbarScrollEffect: "solid"}),
+        {layout: "app", topbarVariant: "flush", topbarScrollEffect: "solid"}),
       cascaDeApp("The top bar that folds when scrolled", "topbarScrollEffect=\"compact\": once the page scrolls a little, "
         + "the top bar folds to the smaller height, on a spring; back at the top, it unfolds. Scroll inside the frame.",
-        {topbarVariant: "flush", topbarScrollEffect: "compact"}),
+        {layout: "app", topbarVariant: "flush", topbarScrollEffect: "compact"}),
       cascaDeApp("A flush aside", "asideVariant=\"flush\" glues the right column to the edge of the window, like the flush sidebar.",
-        {asideVariant: "flush", sidebarVariant: "flush"}),
+        {layout: "app", asideVariant: "flush", sidebarVariant: "flush"}),
       cascaDeApp("The pill on top", "topbarVariant=\"pill\" puts the top bar in a capsule that floats over the page, as wide as "
         + "the block; with layout=\"docs\" the columns sit 28 apart and the aside is as tall as what it shows. topbarBlurred "
         + "blurs what scrolls under the capsule.", {layout: "docs", topbarVariant: "pill", sidebarIndicator: "segment-dot"}),

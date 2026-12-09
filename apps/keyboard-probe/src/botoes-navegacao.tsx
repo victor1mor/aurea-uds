@@ -87,7 +87,7 @@ function Pecas() {
   </div>;
 }
 function Topo() {
-  return <AppShell brand={<strong>Aurea</strong>} topbarVariant="flush" topbarBlurred topbarScrollEffect={(q.get("efeito") ?? "solid") as "solid" | "compact"}
+  return <AppShell themeToggle={false} brand={<strong>Aurea</strong>} topbarVariant="flush" topbarBlurred topbarScrollEffect={(q.get("efeito") ?? "solid") as "solid" | "compact"}
     topbarTabs={[{id: "a", label: "Docs", href: "#"}, {id: "b", label: "Components", href: "#"}]} topbarCurrentTab="a">
     <div>{Array.from({length: 40}, (_, i) => <p key={i}>Paragraph {i + 1}.</p>)}</div>
   </AppShell>;
