@@ -9,10 +9,16 @@ import {Stepper} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Stepper label="Checkout" items={[
-  {label: "Cart", state: "done", onClick: () => goTo(0)},
-  {label: "Address", state: "done", onClick: () => goTo(1)},
-  {label: "Payment", state: "active"},
-  {label: "Review"},
-]} />
+import {Stepper} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Stepper label="Checkout" items={[
+      {label: "Cart", state: "done", onClick: () => goTo(0)},
+      {label: "Address", state: "done", onClick: () => goTo(1)},
+      {label: "Payment", state: "active"},
+      {label: "Review"},
+    ]} />
+  );
+}
 ```

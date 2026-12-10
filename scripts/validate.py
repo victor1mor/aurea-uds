@@ -924,6 +924,10 @@ NAO_HOOK_PUBLICO |= {"usePontosQueSeApagam", "useConectoresDoRastro", "useDestaq
 # mola, a alça que força na ponta e o impulso ao soltar (do `RadioGroup` e do `Slider`). Mesma regra: base interna do
 # `vida-client.tsx`, fora do barril e do `exports`; o movimento é da peça, sem prop.
 NAO_HOOK_PUBLICO |= {"useDestaqueDoRadio", "useSaltoComMola", "useForcaNoLimite", "useImpulso"}
+# A auditoria da Codex (AUR-001, 10/12/2026): o `useDeslize` é interno desde que nasceu (a 0.58.0 o diz "interno") e tinha
+# ficha e página pública, com um import que não existia. A ficha saiu; o estado que ele pinta (`sliding`) passou às fichas
+# do `SegmentedControl` e do `Tabs`, as peças que a ficha dele citava.
+NAO_HOOK_PUBLICO |= {"useDeslize"}
 faltando = exported - fichas - NAO_COMPONENTE
 if faltando:
     errors.append(f"registry: {len(faltando)} componente(s) sem ficha: {', '.join(sorted(faltando))}")

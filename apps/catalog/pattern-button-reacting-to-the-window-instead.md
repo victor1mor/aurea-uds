@@ -9,5 +9,9 @@ import {Button} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Button size={{base: "xs", viewport: {sm: "md", lg: "xl"}}}>Publish</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return <Button size={{base: "xs", viewport: {sm: "md", lg: "xl"}}}>Publish</Button>;
+}
 ```

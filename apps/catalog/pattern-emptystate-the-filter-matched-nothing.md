@@ -5,14 +5,20 @@ Different from an empty account: here there IS data, the query just missed it. T
 ## Usage
 
 ```tsx
-import {EmptyState, Button} from "@aurea-uds/react";
+import {Button, EmptyState} from "@aurea-uds/react";
 ```
 
 ```tsx
-<EmptyState
-  icon="magnifying-glass"
-  title="No members match “curator”"
-  description="Check the spelling, or clear the filter to see all 9 members."
-  action={<Button variant="outline" onClick={clear}>Clear filter</Button>}
-/>
+import {Button, EmptyState} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <EmptyState
+      icon="magnifying-glass"
+      title="No members match “curator”"
+      description="Check the spelling, or clear the filter to see all 9 members."
+      action={<Button variant="outline" onClick={clear}>Clear filter</Button>}
+    />
+  );
+}
 ```

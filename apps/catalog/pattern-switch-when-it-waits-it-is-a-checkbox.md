@@ -9,5 +9,9 @@ import {Checkbox} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Checkbox label="Public workspace" description="Anyone with the link can read it." />
+import {Checkbox} from "@aurea-uds/react";
+
+export function Example() {
+  return <Checkbox label="Public workspace" description="Anyone with the link can read it." />;
+}
 ```

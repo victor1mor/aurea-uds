@@ -5,9 +5,13 @@ The label stays while the spinner runs — replacing it with a bare spinner lose
 ## Usage
 
 ```tsx
-import {Spinner, Button} from "@aurea-uds/react";
+import {Button, Spinner} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Button variant="primary" loading>Saving…</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return <Button variant="primary" loading>Saving…</Button>;
+}
 ```

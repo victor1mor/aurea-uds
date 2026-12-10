@@ -10,21 +10,27 @@ import "@xyflow/react/dist/base.css";
 ```
 
 ```tsx
-<DependencyGraph
-  nodes={[
-    {id: "ingest", label: "Ingest", kind: "source"},
-    {id: "embed", label: "Embed", kind: "model"},
-    {id: "index", label: "Index", kind: "store"},
-    {id: "answer", label: "Answer", kind: "agent"},
-  ]}
-  edges={[
-    {from: "ingest", to: "embed"},
-    {from: "embed", to: "index"},
-    {from: "index", to: "answer"},
-  ]}
-  onSelect={setSelected}
-  selectedId={selected}
-/>
+import {DependencyGraph} from "@aurea-uds/react/graph";
+
+export function Example() {
+  return (
+    <DependencyGraph
+      nodes={[
+        {id: "ingest", label: "Ingest", kind: "source"},
+        {id: "embed", label: "Embed", kind: "model"},
+        {id: "index", label: "Index", kind: "store"},
+        {id: "answer", label: "Answer", kind: "agent"},
+      ]}
+      edges={[
+        {from: "ingest", to: "embed"},
+        {from: "embed", to: "index"},
+        {from: "index", to: "answer"},
+      ]}
+      onSelect={setSelected}
+      selectedId={selected}
+    />
+  );
+}
 ```
 
 ## Examples
@@ -34,8 +40,16 @@ import "@xyflow/react/dist/base.css";
 Besides the layers, two arrangements of its own: tree, from the root down, and radial, the root in the middle with the rest around it.
 
 ```tsx
-<DependencyGraph layout="tree" nodes={nodes} edges={edges} height="18rem" />
-<DependencyGraph layout="radial" nodes={nodes} edges={edges} height="18rem" />
+import {DependencyGraph} from "@aurea-uds/react/graph";
+
+export function Example() {
+  return (
+    <>
+      <DependencyGraph layout="tree" nodes={nodes} edges={edges} height="18rem" />
+      <DependencyGraph layout="radial" nodes={nodes} edges={edges} height="18rem" />
+    </>
+  );
+}
 ```
 
 ### Large text
@@ -43,7 +57,11 @@ Besides the layers, two arrangements of its own: tree, from the root down, and r
 textSize="lg" makes the names on the nodes and lines larger, for people who see little.
 
 ```tsx
-<DependencyGraph textSize="lg" nodes={nodes} edges={edges} height="18rem" />
+import {DependencyGraph} from "@aurea-uds/react/graph";
+
+export function Example() {
+  return <DependencyGraph textSize="lg" nodes={nodes} edges={edges} height="18rem" />;
+}
 ```
 
 ## API Reference

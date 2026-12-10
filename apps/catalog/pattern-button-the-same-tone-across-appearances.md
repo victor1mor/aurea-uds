@@ -9,8 +9,16 @@ import {Button} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Button appearance="solid" tone="success">Approve</Button>
-<Button appearance="outline" tone="success">Approve</Button>
-<Button appearance="ghost" tone="success">Approve</Button>
-<Button appearance="link" tone="success">Approve</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button appearance="solid" tone="success">Approve</Button>
+      <Button appearance="outline" tone="success">Approve</Button>
+      <Button appearance="ghost" tone="success">Approve</Button>
+      <Button appearance="link" tone="success">Approve</Button>
+    </>
+  );
+}
 ```

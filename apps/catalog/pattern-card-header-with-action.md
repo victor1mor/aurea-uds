@@ -5,14 +5,20 @@ Title on the left, the action on the right, on the same baseline. The card owns 
 ## Usage
 
 ```tsx
-import {Card, Button, Badge} from "@aurea-uds/react";
+import {Badge, Button, Card} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <div className="cluster" style={{justifyContent:"space-between"}}>
-    <strong>API keys <Badge>2</Badge></strong>
-    <Button variant="outline">New key</Button>
-  </div>
-</Card>
+import {Badge, Button, Card} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <div className="cluster" style={{justifyContent:"space-between"}}>
+        <strong>API keys <Badge>2</Badge></strong>
+        <Button variant="outline">New key</Button>
+      </div>
+    </Card>
+  );
+}
 ```

@@ -30,9 +30,15 @@ These move too:
 - **`Text` with `shimmer`** sweeps a band of light across the words while something works.
 
 ```tsx
-<Popover trigger={<Button>Open popover</Button>} title="Popover">
-  It grows in and shrinks out.
-</Popover>
+import {Button, Popover} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Popover trigger={<Button>Open popover</Button>} title="Popover">
+      It grows in and shrinks out.
+    </Popover>
+  );
+}
 ```
 
 ## Motion tokens
@@ -123,6 +129,7 @@ Aurea follows the system setting. When the user turns on "reduce motion", the me
 CSS cannot reach motion you start from JavaScript. Check the same setting before you animate:
 
 ```ts
+
 const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
 ```
 

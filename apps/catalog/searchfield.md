@@ -9,9 +9,17 @@ import {SearchField} from "@aurea-uds/react";
 ```
 
 ```tsx
-<SearchField size="sm" />
-<SearchField />
-<SearchField size="lg" />
+import {SearchField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <SearchField size="sm" />
+      <SearchField />
+      <SearchField size="lg" />
+    </>
+  );
+}
 ```
 
 - The glyph is inside the field and aria-hidden: decoration cannot be the accessible name.
@@ -33,7 +41,11 @@ import {SearchField} from "@aurea-uds/react";
 One field, one placeholder saying what is searchable.
 
 ```tsx
-<Field label="Search"><SearchField placeholder="Search components…" /></Field>
+import {Field, SearchField} from "@aurea-uds/react";
+
+export function Example() {
+  return <Field label="Search"><SearchField placeholder="Search components…" /></Field>;
+}
 ```
 
 ### Filter row
@@ -41,8 +53,16 @@ One field, one placeholder saying what is searchable.
 Search plus scope: the pair that heads most collections.
 
 ```tsx
-<SearchField placeholder="Filter rows…" />
-<Select aria-label="Category" defaultValue="all"><option value="all">All categories</option></Select>
+import {SearchField, Select} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <SearchField placeholder="Filter rows…" />
+      <Select aria-label="Category" defaultValue="all"><option value="all">All categories</option></Select>
+    </>
+  );
+}
 ```
 
 ### Waiting for a pause
@@ -50,9 +70,15 @@ Search plus scope: the pair that heads most collections.
 onSearchChange runs once the typing stops for searchDelay ms, so a remote search is not fired on every key. onChange still runs on every key; clearing with the X searches for "".
 
 ```tsx
-<Field label="Search orders">
-  <SearchField onSearchChange={runSearch} searchDelay={400} placeholder="Order number" />
-</Field>
+import {Field, SearchField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Search orders">
+      <SearchField onSearchChange={runSearch} searchDelay={400} placeholder="Order number" />
+    </Field>
+  );
+}
 ```
 
 ### Search on Enter
@@ -60,9 +86,15 @@ onSearchChange runs once the typing stops for searchDelay ms, so a remote search
 onSubmit runs on Enter with the text. With it, Enter does not submit a form around the field: the app does.
 
 ```tsx
-<Field label="Search the archive" hint="Press Enter to search">
-  <SearchField onSubmit={runSearch} placeholder="Contract name" />
-</Field>
+import {Field, SearchField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Search the archive" hint="Press Enter to search">
+      <SearchField onSubmit={runSearch} placeholder="Contract name" />
+    </Field>
+  );
+}
 ```
 
 ### Without the clear button
@@ -70,7 +102,11 @@ onSubmit runs on Enter with the text. With it, Enter does not submit a form arou
 clearable={false} removes the X; Escape still clears the field.
 
 ```tsx
-<Field label="Tag"><SearchField icon="funnel" clearable={false} defaultValue="urgent" /></Field>
+import {Field, SearchField} from "@aurea-uds/react";
+
+export function Example() {
+  return <Field label="Tag"><SearchField icon="funnel" clearable={false} defaultValue="urgent" /></Field>;
+}
 ```
 
 ### As a filter
@@ -78,7 +114,11 @@ clearable={false} removes the X; Escape still clears the field.
 Same control, different glyph: what it does to the list is filter, not search.
 
 ```tsx
-<SearchField icon="funnel" placeholder="Filter by name…" />
+import {SearchField} from "@aurea-uds/react";
+
+export function Example() {
+  return <SearchField icon="funnel" placeholder="Filter by name…" />;
+}
 ```
 
 ### With an action
@@ -86,8 +126,16 @@ Same control, different glyph: what it does to the list is filter, not search.
 When the query costs something to run, give it an explicit button as well as Enter.
 
 ```tsx
-<SearchField placeholder="Search the archive…" />
-<Button variant="primary">Search</Button>
+import {Button, SearchField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <SearchField placeholder="Search the archive…" />
+      <Button variant="primary">Search</Button>
+    </>
+  );
+}
 ```
 
 ## API Reference

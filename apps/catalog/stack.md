@@ -9,10 +9,16 @@ import {Stack} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Stack>
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
+import {Card, Stack} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Stack>
+      <Card>First</Card>
+      <Card>Second</Card>
+    </Stack>
+  );
+}
 ```
 
 ## Examples
@@ -22,18 +28,26 @@ import {Stack} from "@aurea-uds/react";
 The space between the items, from the density scale: tight, normal or loose.
 
 ```tsx
-<Stack gap="tight">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
-<Stack gap="normal">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
-<Stack gap="loose">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
+import {Card, Stack} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Stack gap="tight">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+      <Stack gap="normal">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+      <Stack gap="loose">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+    </>
+  );
+}
 ```
 
 ### Align
@@ -41,22 +55,30 @@ The space between the items, from the density scale: tight, normal or loose.
 Where each item sits across the column. stretch, the default, makes every item as wide as the stack.
 
 ```tsx
-<Stack align="start">
-  <Button>Save</Button>
-  <Button variant="secondary">Cancel</Button>
-</Stack>
-<Stack align="center">
-  <Button>Save</Button>
-  <Button variant="secondary">Cancel</Button>
-</Stack>
-<Stack align="end">
-  <Button>Save</Button>
-  <Button variant="secondary">Cancel</Button>
-</Stack>
-<Stack align="stretch">
-  <Button>Save</Button>
-  <Button variant="secondary">Cancel</Button>
-</Stack>
+import {Button, Stack} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Stack align="start">
+        <Button>Save</Button>
+        <Button variant="secondary">Cancel</Button>
+      </Stack>
+      <Stack align="center">
+        <Button>Save</Button>
+        <Button variant="secondary">Cancel</Button>
+      </Stack>
+      <Stack align="end">
+        <Button>Save</Button>
+        <Button variant="secondary">Cancel</Button>
+      </Stack>
+      <Stack align="stretch">
+        <Button>Save</Button>
+        <Button variant="secondary">Cancel</Button>
+      </Stack>
+    </>
+  );
+}
 ```
 
 ### Justify
@@ -64,30 +86,38 @@ Where each item sits across the column. stretch, the default, makes every item a
 Where the column puts the height left over: start keeps the items at the top (the default), center and end move them, between spreads them — the title at the top, the button at the bottom. It only shows when the stack is taller than its content.
 
 ```tsx
-<Card variant="inset">
-  <Stack justify="start" style={{blockSize: "12rem"}}>
-    <strong>Invite people</strong>
-    <Button>Send</Button>
-  </Stack>
-</Card>
-<Card variant="inset">
-  <Stack justify="center" style={{blockSize: "12rem"}}>
-    <strong>Invite people</strong>
-    <Button>Send</Button>
-  </Stack>
-</Card>
-<Card variant="inset">
-  <Stack justify="end" style={{blockSize: "12rem"}}>
-    <strong>Invite people</strong>
-    <Button>Send</Button>
-  </Stack>
-</Card>
-<Card variant="inset">
-  <Stack justify="between" style={{blockSize: "12rem"}}>
-    <strong>Invite people</strong>
-    <Button>Send</Button>
-  </Stack>
-</Card>
+import {Button, Card, Stack} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Card variant="inset">
+        <Stack justify="start" style={{blockSize: "12rem"}}>
+          <strong>Invite people</strong>
+          <Button>Send</Button>
+        </Stack>
+      </Card>
+      <Card variant="inset">
+        <Stack justify="center" style={{blockSize: "12rem"}}>
+          <strong>Invite people</strong>
+          <Button>Send</Button>
+        </Stack>
+      </Card>
+      <Card variant="inset">
+        <Stack justify="end" style={{blockSize: "12rem"}}>
+          <strong>Invite people</strong>
+          <Button>Send</Button>
+        </Stack>
+      </Card>
+      <Card variant="inset">
+        <Stack justify="between" style={{blockSize: "12rem"}}>
+          <strong>Invite people</strong>
+          <Button>Send</Button>
+        </Stack>
+      </Card>
+    </>
+  );
+}
 ```
 
 ### Gap from the spacing scale
@@ -95,62 +125,70 @@ Where the column puts the height left over: start keeps the items at the top (th
 Besides tight, normal and loose, gap takes any step of the spacing scale that already exists — "05" is --space-05 (2), "1" is --space-1 (4), up to "24" (96). No new measure: the name of the step is the name of the token. The same on Cluster and Grid.
 
 ```tsx
-<Stack gap="05">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
-<Stack gap="1">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
-<Stack gap="2">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
-<Stack gap="3">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
-<Stack gap="4">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
-<Stack gap="5">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
-<Stack gap="6">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
-<Stack gap="7">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
-<Stack gap="8">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
-<Stack gap="10">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
-<Stack gap="12">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
-<Stack gap="16">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
-<Stack gap="20">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
-<Stack gap="24">
-  <Card>First</Card>
-  <Card>Second</Card>
-</Stack>
+import {Card, Stack} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Stack gap="05">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+      <Stack gap="1">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+      <Stack gap="2">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+      <Stack gap="3">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+      <Stack gap="4">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+      <Stack gap="5">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+      <Stack gap="6">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+      <Stack gap="7">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+      <Stack gap="8">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+      <Stack gap="10">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+      <Stack gap="12">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+      <Stack gap="16">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+      <Stack gap="20">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+      <Stack gap="24">
+        <Card>First</Card>
+        <Card>Second</Card>
+      </Stack>
+    </>
+  );
+}
 ```
 
 ## API Reference

@@ -9,17 +9,23 @@ import {Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Toolbar label="Formatting">
-  <ToolbarGroup label="Style">
-    <ToolbarButton pressed>Bold</ToolbarButton>
-    <ToolbarButton>Italic</ToolbarButton>
-  </ToolbarGroup>
-  <ToolbarSeparator />
-  <ToolbarGroup label="Align">
-    <ToolbarButton>Left</ToolbarButton>
-    <ToolbarButton>Center</ToolbarButton>
-  </ToolbarGroup>
-</Toolbar>
+import {Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar label="Formatting">
+      <ToolbarGroup label="Style">
+        <ToolbarButton pressed>Bold</ToolbarButton>
+        <ToolbarButton>Italic</ToolbarButton>
+      </ToolbarGroup>
+      <ToolbarSeparator />
+      <ToolbarGroup label="Align">
+        <ToolbarButton>Left</ToolbarButton>
+        <ToolbarButton>Center</ToolbarButton>
+      </ToolbarGroup>
+    </Toolbar>
+  );
+}
 ```
 
 - Roving tabindex from Base UI: Tab in and out, arrows within — the APG toolbar pattern.
@@ -39,12 +45,18 @@ import {Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
 Stacked for a side rail. Up and down navigate, and the separator turns with the axis.
 
 ```tsx
-<Toolbar orientation="vertical" label="Tools">
-  <ToolbarButton>Select</ToolbarButton>
-  <ToolbarButton>Draw</ToolbarButton>
-  <ToolbarSeparator />
-  <ToolbarButton>Erase</ToolbarButton>
-</Toolbar>
+import {Select, Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar orientation="vertical" label="Tools">
+      <ToolbarButton>Select</ToolbarButton>
+      <ToolbarButton>Draw</ToolbarButton>
+      <ToolbarSeparator />
+      <ToolbarButton>Erase</ToolbarButton>
+    </Toolbar>
+  );
+}
 ```
 
 ### Icon only
@@ -52,9 +64,15 @@ Stacked for a side rail. Up and down navigate, and the separator turns with the 
 Glyph actions still need names: each one carries its label, the bar carries its own.
 
 ```tsx
-<Toolbar label="Canvas">
-  <ToolbarButton render={<IconButton icon="arrow-counter-clockwise" label="Undo" />} />
-</Toolbar>
+import {IconButton, Toolbar, ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar label="Canvas">
+      <ToolbarButton render={<IconButton icon="arrow-counter-clockwise" label="Undo" />} />
+    </Toolbar>
+  );
+}
 ```
 
 ### With a disabled action
@@ -62,10 +80,16 @@ Glyph actions still need names: each one carries its label, the bar carries its 
 Unavailable but still counted: it keeps its place in the roving order, so the set never shifts under the arrows.
 
 ```tsx
-<Toolbar label="History">
-  <ToolbarButton disabled>Undo</ToolbarButton>
-  <ToolbarButton>Redo</ToolbarButton>
-</Toolbar>
+import {Toolbar, ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar label="History">
+      <ToolbarButton disabled>Undo</ToolbarButton>
+      <ToolbarButton>Redo</ToolbarButton>
+    </Toolbar>
+  );
+}
 ```
 
 ### The colour of the on state
@@ -73,18 +97,26 @@ Unavailable but still counted: it keeps its place in the roving order, so the se
 pressedStyle on the toolbar colours every pressed button inside (ADR-0084): brand — the default — neutral or contrast. A button's own pressedStyle wins.
 
 ```tsx
-<Toolbar label="Format" pressedStyle="brand">
-  <ToolbarButton pressed>Bold</ToolbarButton>
-  <ToolbarButton>Italic</ToolbarButton>
-</Toolbar>
-<Toolbar label="Format" pressedStyle="neutral">
-  <ToolbarButton pressed>Bold</ToolbarButton>
-  <ToolbarButton>Italic</ToolbarButton>
-</Toolbar>
-<Toolbar label="Format" pressedStyle="contrast">
-  <ToolbarButton pressed>Bold</ToolbarButton>
-  <ToolbarButton>Italic</ToolbarButton>
-</Toolbar>
+import {Toolbar, ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Toolbar label="Format" pressedStyle="brand">
+        <ToolbarButton pressed>Bold</ToolbarButton>
+        <ToolbarButton>Italic</ToolbarButton>
+      </Toolbar>
+      <Toolbar label="Format" pressedStyle="neutral">
+        <ToolbarButton pressed>Bold</ToolbarButton>
+        <ToolbarButton>Italic</ToolbarButton>
+      </Toolbar>
+      <Toolbar label="Format" pressedStyle="contrast">
+        <ToolbarButton pressed>Bold</ToolbarButton>
+        <ToolbarButton>Italic</ToolbarButton>
+      </Toolbar>
+    </>
+  );
+}
 ```
 
 ### Selection bar
@@ -92,13 +124,19 @@ pressedStyle on the toolbar colours every pressed button inside (ADR-0084): bran
 tone="brand" is the yellow bar of a bulk selection: the count at one end, the actions at the other, the buttons white with the ink.
 
 ```tsx
-<Toolbar tone="brand" label="Selection">
-  <span>3 members selected</span>
-  <ToolbarGroup>
-    <ToolbarButton>Clear</ToolbarButton>
-    <ToolbarButton>Remove</ToolbarButton>
-  </ToolbarGroup>
-</Toolbar>
+import {Toolbar, ToolbarButton, ToolbarGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar tone="brand" label="Selection">
+      <span>3 members selected</span>
+      <ToolbarGroup>
+        <ToolbarButton>Clear</ToolbarButton>
+        <ToolbarButton>Remove</ToolbarButton>
+      </ToolbarGroup>
+    </Toolbar>
+  );
+}
 ```
 
 ## API Reference

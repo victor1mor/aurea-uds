@@ -9,9 +9,15 @@ import {Topbar} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Topbar variant="floating" brand={<strong>Acme</strong>}>
-  <Button variant="primary" size="sm">New</Button>
-</Topbar>
+import {Button, Topbar} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Topbar variant="floating" brand={<strong>Acme</strong>}>
+      <Button variant="primary" size="sm">New</Button>
+    </Topbar>
+  );
+}
 ```
 
 ## API Reference

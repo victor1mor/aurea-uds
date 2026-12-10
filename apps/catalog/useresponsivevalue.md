@@ -9,9 +9,15 @@ import {useResponsiveValue} from "@aurea-uds/react";
 ```
 
 ```tsx
-const orientation = useResponsiveValue(
-  {base: "vertical", container: {sm: "horizontal"}},
-  "horizontal",
-  anchorRef,
-);
+import {useResponsiveValue} from "@aurea-uds/react";
+
+export function Example() {
+  const orientation = useResponsiveValue(
+    {base: "vertical", container: {sm: "horizontal"}},
+    "horizontal",
+    anchorRef,
+  );
+
+  return null;
+}
 ```

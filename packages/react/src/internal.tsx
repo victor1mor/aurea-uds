@@ -193,15 +193,42 @@ export function useDeslize(ref:React.RefObject<HTMLElement|null>,seletor:string,
 // `order` existe por causa do FOCO: ele precisa SEGUIR o item, que trocou de lugar no DOM. O
 // efeito depende da coleção e não só do índice porque o consumidor pode aplicar a nova ordem de
 // forma assíncrona — aí quem chega depois é a coleção, e é ela que destrava a busca pela alça.
-export interface Reordenavel<E extends HTMLElement>{
-  ref:React.RefObject<E|null>;pego:number|null;aviso:string;
-  teclado:(e:React.KeyboardEvent<HTMLButtonElement>,i:number)=>void;
-  ponteiroBaixo:(e:React.PointerEvent<HTMLButtonElement>,i:number)=>void;
-  ponteiroMove:(e:React.PointerEvent)=>void;ponteiroSolta:()=>void;
+//
+// PÚBLICO desde a auditoria da Codex (AUR-001, 10/12/2026; o Victor: "Vira público, em inglês"): declarado no contrato
+// desde a 0.6.0 e nunca exportado. Ao abrir, os nomes do que ele devolve passaram ao inglês (eram `pego`, `aviso`,
+// `teclado`, `ponteiroBaixo`, `ponteiroMove`, `ponteiroSolta`) — o resto da API pública é em inglês.
+/** What `useReorder` returns: the list ref, the grabbed index, the live-region text and the handle/row handlers. */
+export interface ReorderState<E extends HTMLElement>{
+  /** Put on the list element: rows and handles are found inside it. */
+  ref:React.RefObject<E|null>;
+  /** Index of the grabbed item, or `null`. */
+  grabbed:number|null;
+  /** The text to render in a `role="status"` live region: every grab, move, drop and cancel is announced. */
+  announcement:string;
+  /** On the handle: Space/Enter grabs and drops, arrows move, Escape cancels. */
+  onHandleKeyDown:(e:React.KeyboardEvent<HTMLButtonElement>,index:number)=>void;
+  /** On the handle: starts a pointer drag (mouse, touch, pen). */
+  onHandlePointerDown:(e:React.PointerEvent<HTMLButtonElement>,index:number)=>void;
+  /** On the handle: follows the pointer while dragging. */
+  onPointerMove:(e:React.PointerEvent)=>void;
+  /** On the handle, for `pointerup` and `pointercancel`: drops the item. */
+  onPointerUp:()=>void;
 }
-export function useReorder<E extends HTMLElement>({count,order,onReorder,rowSelector,handleSelector}:{
-  count:number;order:unknown;onReorder:(from:number,to:number)=>void;rowSelector:string;handleSelector:string;
-}):Reordenavel<E>{
+/** The options of `useReorder`. */
+export interface ReorderOptions{
+  /** How many items the list has. */
+  count:number;
+  /** The current collection (any value that changes when the order changes): focus follows the moved item. */
+  order:unknown;
+  /** Called with the old and the new index of the moved item: apply the new order to your state. */
+  onReorder:(from:number,to:number)=>void;
+  /** CSS selector of a row, inside the list. */
+  rowSelector:string;
+  /** CSS selector of a row's drag handle (a `<button>`), inside the list. */
+  handleSelector:string;
+}
+/** The accessible reordering protocol of `SortableList` and `BlockEditor`, for a list of your own: keyboard, pointer and announcements. */
+export function useReorder<E extends HTMLElement>({count,order,onReorder,rowSelector,handleSelector}:ReorderOptions):ReorderState<E>{
   const s=useAureaStrings();
   const ref=useRef<E|null>(null);
   const [pego,setPego]=useState<number|null>(null);
@@ -306,7 +333,7 @@ export function useReorder<E extends HTMLElement>({count,order,onReorder,rowSele
       mao.current={linha,y0:e.clientY,topo0:linha.offsetTop,y:e.clientY};
     }
   };
-  return {ref,pego,aviso,teclado,ponteiroBaixo,ponteiroMove,ponteiroSolta};
+  return {ref,grabbed:pego,announcement:aviso,onHandleKeyDown:teclado,onHandlePointerDown:ponteiroBaixo,onPointerMove:ponteiroMove,onPointerUp:ponteiroSolta};
 }
 
 // Kbd SAIU daqui no item O1 e foi para o `markup.tsx`. Ele morava neste arquivo por dependência

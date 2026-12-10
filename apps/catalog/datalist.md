@@ -9,10 +9,16 @@ import {DataList} from "@aurea-uds/react";
 ```
 
 ```tsx
-<DataList items={[
-  {term: "Plan", value: "Pro"},
-  {term: "Seats", value: "12"},
-]} />
+import {DataList} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <DataList items={[
+      {term: "Plan", value: "Pro"},
+      {term: "Seats", value: "12"},
+    ]} />
+  );
+}
 ```
 
 ## Examples
@@ -22,9 +28,17 @@ import {DataList} from "@aurea-uds/react";
 auto (the default) puts the term beside the value and stacks them on a narrow screen, below 40em. stacked always puts the term above the value; inline always keeps them side by side — for short pairs that fit even on a phone. The same names as on the native DataList.
 
 ```tsx
-<DataList items={[{term: "Plan", value: "Pro"}, {term: "Seats", value: "12"}]} layout="auto" />
-<DataList items={[{term: "Plan", value: "Pro"}, {term: "Seats", value: "12"}]} layout="stacked" />
-<DataList items={[{term: "Plan", value: "Pro"}, {term: "Seats", value: "12"}]} layout="inline" />
+import {DataList} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <DataList items={[{term: "Plan", value: "Pro"}, {term: "Seats", value: "12"}]} layout="auto" />
+      <DataList items={[{term: "Plan", value: "Pro"}, {term: "Seats", value: "12"}]} layout="stacked" />
+      <DataList items={[{term: "Plan", value: "Pro"}, {term: "Seats", value: "12"}]} layout="inline" />
+    </>
+  );
+}
 ```
 
 ## API Reference

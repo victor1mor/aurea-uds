@@ -5,11 +5,17 @@ Inside a Field with `error`, every box turns red — the border in the color of 
 ## Usage
 
 ```tsx
-import {OTPField, Field} from "@aurea-uds/react";
+import {Field, OTPField} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Verification code" error="That code did not match">
-  <OTPField length={6} defaultValue="123" />
-</Field>
+import {Field, OTPField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Verification code" error="That code did not match">
+      <OTPField length={6} defaultValue="123" />
+    </Field>
+  );
+}
 ```

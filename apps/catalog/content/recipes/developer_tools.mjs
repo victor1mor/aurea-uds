@@ -54,17 +54,19 @@ export default {
 import {Button, Card, CodeBlock, DataList, Heading, LogStream, Separator, Status, TreeView} from "@aurea-uds/react";
 import {CodeEditor} from "@aurea-uds/react/code-editor";
 
+type LogLine = {time?: string; level?: string; text: string};
+
 export function Workbench({files, tree, runTests}) {
   const [open, setOpen] = useState(Object.keys(files)[0]);
   const [editing, setEditing] = useState(false);
-  const [lines, setLines] = useState([]);
+  const [lines, setLines] = useState<LogLine[]>([]);
 
   return (
     <Card>
       <header>
         <Heading level={3}>{open}</Heading> <Status variant={editing ? "warning" : "success"}>{editing ? "Editing" : "Saved"}</Status>
         <Button variant="secondary" onClick={() => setEditing(e => !e)}>{editing ? "Done" : "Edit"}</Button>
-        <Button variant="primary" leadingIcon="play" onClick={async () => setLines(l => [...l, ...await runTests()])}>Run tests</Button>
+        <Button variant="primary" leadingIcon="play" onClick={async () => { const next = await runTests(); setLines(l => [...l, ...next]); }}>Run tests</Button>
       </header>
       <Separator />
 

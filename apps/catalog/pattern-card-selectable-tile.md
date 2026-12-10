@@ -9,8 +9,14 @@ import {Card, Status} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card variant="interactive" render={<button type="button" />}>
-  <strong>Production</strong>
-  <Status variant="online">healthy</Status>
-</Card>
+import {Card, Status} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card variant="interactive" render={<button type="button" />}>
+      <strong>Production</strong>
+      <Status variant="online">healthy</Status>
+    </Card>
+  );
+}
 ```

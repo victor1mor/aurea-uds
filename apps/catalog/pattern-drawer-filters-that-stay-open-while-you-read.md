@@ -5,13 +5,22 @@ Filters on the left, results on the right. A dialog would cover the results the 
 ## Usage
 
 ```tsx
-import {Drawer, Select, Button} from "@aurea-uds/react";
+import {Button, Drawer, Select} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Drawer open={open} onClose={close} side="left" title="Filters">
-  <Field label="Status"><Select>…</Select></Field>
-  <Field label="Owner"><Select>…</Select></Field>
-  <Button variant="primary" fullWidth onClick={apply}>Apply</Button>
-</Drawer>
+import {useState} from "react";
+import {Button, Drawer, Field, Select} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Drawer open={open} onClose={close} side="left" title="Filters">
+      <Field label="Status"><Select>…</Select></Field>
+      <Field label="Owner"><Select>…</Select></Field>
+      <Button variant="primary" fullWidth onClick={apply}>Apply</Button>
+    </Drawer>
+  );
+}
 ```

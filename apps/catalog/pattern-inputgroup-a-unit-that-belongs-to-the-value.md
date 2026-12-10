@@ -5,12 +5,18 @@ The suffix is not a label and not a hint: it is part of reading the number. Putt
 ## Usage
 
 ```tsx
-import {InputGroup, InputGroupAddon, Input} from "@aurea-uds/react";
+import {Input, InputGroup, InputGroupAddon} from "@aurea-uds/react";
 ```
 
 ```tsx
-<InputGroup>
-  <Input aria-label="Timeout" defaultValue="30000" inputMode="numeric" />
-  <InputGroupAddon side="end" layout="inline">ms</InputGroupAddon>
-</InputGroup>
+import {Input, InputGroup, InputGroupAddon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <InputGroup>
+      <Input aria-label="Timeout" defaultValue="30000" inputMode="numeric" />
+      <InputGroupAddon side="end" layout="inline">ms</InputGroupAddon>
+    </InputGroup>
+  );
+}
 ```

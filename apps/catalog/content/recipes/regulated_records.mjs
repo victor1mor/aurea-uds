@@ -57,6 +57,7 @@ export function Record({record}) {
   const [open, setOpen] = useState(false);
   const [understood, setUnderstood] = useState(false);
   const [log, setLog] = useState(record.log);
+  const [tab, setTab] = useState("details");
   const remove = () => {
     setDeleted(true); setOpen(false);
     setLog(l => [{title: "Record deleted by you", description: "this entry stays for 7 years", time: now()}, ...l]);
@@ -71,7 +72,7 @@ export function Record({record}) {
       </header>
       <Separator />
       {deleted && <Banner variant="danger" title="This record was deleted">The audit log keeps the fact.</Banner>}
-      <Tabs label="Record" panel="plain" tabs={[
+      <Tabs label="Record" value={tab} onChange={setTab} panel="plain" tabs={[
         {id: "details", label: "Details", content: <DataList items={record.fields} />},
         {id: "audit", label: "Audit log", content: <Timeline items={log} />},
       ]} />

@@ -9,8 +9,16 @@ import {Badge, Icon} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Badge variant="blue" leading={<Icon name="code" />}>Engineering</Badge>
-<Badge variant="violet" leading={<Icon name="palette" />}>Design</Badge>
-<Badge variant="orange" leading={<Icon name="megaphone" />}>Marketing</Badge>
-<Badge variant="green" leading={<Icon name="coins" />}>Finance</Badge>
+import {Badge, Icon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Badge variant="blue" leading={<Icon name="code" />}>Engineering</Badge>
+      <Badge variant="violet" leading={<Icon name="palette" />}>Design</Badge>
+      <Badge variant="orange" leading={<Icon name="megaphone" />}>Marketing</Badge>
+      <Badge variant="green" leading={<Icon name="coins" />}>Finance</Badge>
+    </>
+  );
+}
 ```

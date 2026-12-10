@@ -9,12 +9,18 @@ import {FileInput} from "@aurea-uds/react";
 ```
 
 ```tsx
-<FileInput
-  label="Attachments"
-  hint="PDF or PNG, up to 5 MB each"
-  accept=".pdf,.png"
-  maxSize={5 * 1024 * 1024}
-  multiple
-  onFilesChange={setFiles}
-/>
+import {FileInput} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <FileInput
+      label="Attachments"
+      hint="PDF or PNG, up to 5 MB each"
+      accept=".pdf,.png"
+      maxSize={5 * 1024 * 1024}
+      multiple
+      onFilesChange={setFiles}
+    />
+  );
+}
 ```

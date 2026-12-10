@@ -9,7 +9,11 @@ import {Field, Input} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="E-mail" required><Input type="email" /></Field>
+import {Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  return <Field label="E-mail" required><Input type="email" /></Field>;
+}
 ```
 
 - One unnamed native control or documented Aurea control gets a real <label for> and a matching id; arbitrary wrappers become groups.
@@ -29,9 +33,15 @@ import {Field, Input} from "@aurea-uds/react";
 Label, control and help in one block. The hint explains, it does not repeat the label.
 
 ```tsx
-<Field label="Email" hint="We never share it.">
-  <Input type="email" placeholder="you@example.com" />
-</Field>
+import {Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Email" hint="We never share it.">
+      <Input type="email" placeholder="you@example.com" />
+    </Field>
+  );
+}
 ```
 
 ### With error
@@ -39,9 +49,15 @@ Label, control and help in one block. The hint explains, it does not repeat the 
 The error joins the hint in the accessible description and marks the control invalid. Never colour alone.
 
 ```tsx
-<Field label="Workspace slug" error="Already taken.">
-  <Input defaultValue="aurea" />
-</Field>
+import {Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Workspace slug" error="Already taken.">
+      <Input defaultValue="aurea" />
+    </Field>
+  );
+}
 ```
 
 ### Any control
@@ -49,9 +65,17 @@ The error joins the hint in the accessible description and marks the control inv
 A single unnamed control gets a real label; a control with its own accessible name stays named by itself inside the Field group.
 
 ```tsx
-<Field label="Region"><Select>…</Select></Field>
-<Field label="Notes"><Textarea rows={3} /></Field>
-<Field label="Volume"><Range defaultValue={60} /></Field>
+import {Field, Range, Select, Textarea} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Field label="Region"><Select>…</Select></Field>
+      <Field label="Notes"><Textarea rows={3} /></Field>
+      <Field label="Volume"><Range defaultValue={60} /></Field>
+    </>
+  );
+}
 ```
 
 ### Required and disabled
@@ -59,8 +83,16 @@ A single unnamed control gets a real label; a control with its own accessible na
 State belongs to the control, not to the wrapper: Field only shows what the control already is.
 
 ```tsx
-<Field label="Name" hint="Required"><Input required /></Field>
-<Field label="Plan"><Input defaultValue="Pro" disabled /></Field>
+import {Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Field label="Name" hint="Required"><Input required /></Field>
+      <Field label="Plan"><Input defaultValue="Pro" disabled /></Field>
+    </>
+  );
+}
 ```
 
 ### Size and disabled from the Field
@@ -68,10 +100,18 @@ State belongs to the control, not to the wrapper: Field only shows what the cont
 size and disabled on the Field reach the control inside, as on native — the control's own value wins. When the error appears or goes away, its line opens and closes with a spring; when the message changes, only the new words rise in. With reduced motion, nothing moves.
 
 ```tsx
-<Field label="Coupon" size="sm"><Input defaultValue="SPRING" /></Field>
-<Field label="Name" size="md"><Input defaultValue="Ana Prado" /></Field>
-<Field label="Notes" size="lg"><Input defaultValue="Leave at the door" /></Field>
-<Field label="Plan" disabled><Input defaultValue="Pro" /></Field>
+import {Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Field label="Coupon" size="sm"><Input defaultValue="SPRING" /></Field>
+      <Field label="Name" size="md"><Input defaultValue="Ana Prado" /></Field>
+      <Field label="Notes" size="lg"><Input defaultValue="Leave at the door" /></Field>
+      <Field label="Plan" disabled><Input defaultValue="Pro" /></Field>
+    </>
+  );
+}
 ```
 
 ### Label beside the control
@@ -79,8 +119,16 @@ size and disabled on the Field reach the control inside, as on native — the co
 orientation="horizontal" puts the label to the left of the control — the settings-form row. The error still falls under the control, because it talks about the value.
 
 ```tsx
-<Field label="Display name" orientation="horizontal"><Input defaultValue="Ana Prado" /></Field>
-<Field label="Handle" orientation="horizontal" error="Already taken."><Input defaultValue="ana" /></Field>
+import {Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Field label="Display name" orientation="horizontal"><Input defaultValue="Ana Prado" /></Field>
+      <Field label="Handle" orientation="horizontal" error="Already taken."><Input defaultValue="ana" /></Field>
+    </>
+  );
+}
 ```
 
 ## API Reference

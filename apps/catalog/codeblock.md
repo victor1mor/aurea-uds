@@ -12,9 +12,13 @@ import {CodeBlock} from "@aurea-uds/react";
 import {CodeBlock} from "@aurea-uds/react";
 import {highlightCode} from "@aurea-uds/react/code-highlight";
 
-<CodeBlock language="tsx" copyable lineNumbers highlight={highlightCode}>
-  {code}
-</CodeBlock>
+export function Example() {
+  return (
+    <CodeBlock language="tsx" copyable lineNumbers highlight={highlightCode}>
+      {code}
+    </CodeBlock>
+  );
+}
 ```
 
 ## Examples
@@ -24,9 +28,15 @@ import {highlightCode} from "@aurea-uds/react/code-highlight";
 filename puts a head on the block: the file name on the left and, with copyable, Copy written out (it turns to Copied). The block becomes a card, and a long line wraps instead of scrolling.
 
 ```tsx
-<CodeBlock filename="terminal" language="bash" copyable>
-  pnpm add @aurea-uds/react @aurea-uds/core @aurea-uds/fonts @aurea-uds/icons
-</CodeBlock>
+import {CodeBlock} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <CodeBlock filename="terminal" language="bash" copyable>
+      pnpm add @aurea-uds/react @aurea-uds/core @aurea-uds/fonts @aurea-uds/icons
+    </CodeBlock>
+  );
+}
 ```
 
 ### Example box
@@ -34,9 +44,15 @@ filename puts a head on the block: the file name on the left and, with copyable,
 preview turns the block into an example box. previewLayout="tabs" (the default) switches between Preview and Code; previewLayout="stacked" puts the example on top and the code under it, collapsed past five lines with Expand code.
 
 ```tsx
-<CodeBlock language="tsx" copyable lineNumbers preview={<Button variant="primary">Save</Button>} previewLayout="stacked">
-  {code}
-</CodeBlock>
+import {Button, CodeBlock} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <CodeBlock language="tsx" copyable lineNumbers preview={<Button variant="primary">Save</Button>} previewLayout="stacked">
+      {code}
+    </CodeBlock>
+  );
+}
 ```
 
 ### Wrap long lines
@@ -44,9 +60,16 @@ preview turns the block into an example box. previewLayout="tabs" (the default) 
 wrap makes a long line wrap instead of scrolling sideways. With lineNumbers, the rest of the line starts under the code, not under the number. A block with filename wraps by default; wrap={false} makes it scroll.
 
 ```tsx
-<CodeBlock language="tsx" copyable lineNumbers highlight={highlightCode} wrap>
-  {code}
-</CodeBlock>
+import {CodeBlock} from "@aurea-uds/react";
+import {highlightCode} from "@aurea-uds/react/code-highlight";
+
+export function Example() {
+  return (
+    <CodeBlock language="tsx" copyable lineNumbers highlight={highlightCode} wrap>
+      {code}
+    </CodeBlock>
+  );
+}
 ```
 
 ### Highlighted lines and diff
@@ -54,12 +77,21 @@ wrap makes a long line wrap instead of scrolling sideways. With lineNumbers, the
 highlightedLines calls out lines with a light fill in the brand color and a bar at the start. diff marks the lines that were removed (red, −) and added (green, +). Lines count from 1. The sign is not copied, and screen readers hear Removed line and Added line.
 
 ```tsx
-<CodeBlock language="tsx" lineNumbers highlight={highlightCode} highlightedLines={[4]}>
-  {code}
-</CodeBlock>
-<CodeBlock language="tsx" lineNumbers highlight={highlightCode} diff={{removed: [5], added: [6]}}>
-  {code}
-</CodeBlock>
+import {CodeBlock} from "@aurea-uds/react";
+import {highlightCode} from "@aurea-uds/react/code-highlight";
+
+export function Example() {
+  return (
+    <>
+      <CodeBlock language="tsx" lineNumbers highlight={highlightCode} highlightedLines={[4]}>
+        {code}
+      </CodeBlock>
+      <CodeBlock language="tsx" lineNumbers highlight={highlightCode} diff={{removed: [5], added: [6]}}>
+        {code}
+      </CodeBlock>
+    </>
+  );
+}
 ```
 
 ### Collapse long code
@@ -67,9 +99,16 @@ highlightedLines calls out lines with a light fill in the brand color and a bar 
 maxLines shows only that many lines, fading out, with Expand code at the bottom (Collapse code once open). Shorter code shows in full, without the button.
 
 ```tsx
-<CodeBlock language="tsx" copyable lineNumbers highlight={highlightCode} maxLines={8}>
-  {code}
-</CodeBlock>
+import {CodeBlock} from "@aurea-uds/react";
+import {highlightCode} from "@aurea-uds/react/code-highlight";
+
+export function Example() {
+  return (
+    <CodeBlock language="tsx" copyable lineNumbers highlight={highlightCode} maxLines={8}>
+      {code}
+    </CodeBlock>
+  );
+}
 ```
 
 ## API Reference

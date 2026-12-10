@@ -9,11 +9,17 @@ import {Toolbar, ToolbarButton} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Toolbar label="Style">
-  <ToolbarButton pressed>Bold</ToolbarButton>
-  <ToolbarButton>Italic</ToolbarButton>
-  <ToolbarButton>Underline</ToolbarButton>
-</Toolbar>
+import {Toolbar, ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar label="Style">
+      <ToolbarButton pressed>Bold</ToolbarButton>
+      <ToolbarButton>Italic</ToolbarButton>
+      <ToolbarButton>Underline</ToolbarButton>
+    </Toolbar>
+  );
+}
 ```
 
 - Accepts every Button prop: variant, size, icons, loading, pressed, disabled.
@@ -33,8 +39,16 @@ import {Toolbar, ToolbarButton} from "@aurea-uds/react";
 Glyph plus word: in a dense bar the icon speeds the scan and the label keeps the meaning.
 
 ```tsx
-<ToolbarButton leadingIcon="arrow-counter-clockwise">Undo</ToolbarButton>
-<ToolbarButton leadingIcon="arrow-clockwise">Redo</ToolbarButton>
+import {ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ToolbarButton leadingIcon="arrow-counter-clockwise">Undo</ToolbarButton>
+      <ToolbarButton leadingIcon="arrow-clockwise">Redo</ToolbarButton>
+    </>
+  );
+}
 ```
 
 ### A destructive action in the bar
@@ -42,9 +56,17 @@ Glyph plus word: in a dense bar the icon speeds the scan and the label keeps the
 Even here the tone carries weight: ghost destructive reads as available, not as the main move.
 
 ```tsx
-<ToolbarButton>Duplicate</ToolbarButton>
-<ToolbarSeparator />
-<ToolbarButton variant="danger-ghost" leadingIcon="trash">Delete</ToolbarButton>
+import {ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ToolbarButton>Duplicate</ToolbarButton>
+      <ToolbarSeparator />
+      <ToolbarButton variant="danger-ghost" leadingIcon="trash">Delete</ToolbarButton>
+    </>
+  );
+}
 ```
 
 ### Appearances
@@ -52,14 +74,20 @@ Even here the tone carries weight: ghost destructive reads as available, not as 
 ghost is the default inside a toolbar, where the bar already frames the action.
 
 ```tsx
-<Toolbar label="Appearances">
-  <ToolbarButton appearance="solid">solid</ToolbarButton>
-  <ToolbarButton appearance="soft">soft</ToolbarButton>
-  <ToolbarButton appearance="outline">outline</ToolbarButton>
-  <ToolbarButton appearance="ghost">ghost</ToolbarButton>
-  <ToolbarButton appearance="link">link</ToolbarButton>
-  <ToolbarButton appearance="nav">nav</ToolbarButton>
-</Toolbar>
+import {Toolbar, ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar label="Appearances">
+      <ToolbarButton appearance="solid">solid</ToolbarButton>
+      <ToolbarButton appearance="soft">soft</ToolbarButton>
+      <ToolbarButton appearance="outline">outline</ToolbarButton>
+      <ToolbarButton appearance="ghost">ghost</ToolbarButton>
+      <ToolbarButton appearance="link">link</ToolbarButton>
+      <ToolbarButton appearance="nav">nav</ToolbarButton>
+    </Toolbar>
+  );
+}
 ```
 
 ### Tones
@@ -67,14 +95,20 @@ ghost is the default inside a toolbar, where the bar already frames the action.
 What the colour means, with the solid appearance.
 
 ```tsx
-<Toolbar label="Tones">
-  <ToolbarButton tone="neutral" appearance="solid">neutral</ToolbarButton>
-  <ToolbarButton tone="brand" appearance="solid">brand</ToolbarButton>
-  <ToolbarButton tone="info" appearance="solid">info</ToolbarButton>
-  <ToolbarButton tone="success" appearance="solid">success</ToolbarButton>
-  <ToolbarButton tone="warning" appearance="solid">warning</ToolbarButton>
-  <ToolbarButton tone="danger" appearance="solid">danger</ToolbarButton>
-</Toolbar>
+import {Toolbar, ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar label="Tones">
+      <ToolbarButton tone="neutral" appearance="solid">neutral</ToolbarButton>
+      <ToolbarButton tone="brand" appearance="solid">brand</ToolbarButton>
+      <ToolbarButton tone="info" appearance="solid">info</ToolbarButton>
+      <ToolbarButton tone="success" appearance="solid">success</ToolbarButton>
+      <ToolbarButton tone="warning" appearance="solid">warning</ToolbarButton>
+      <ToolbarButton tone="danger" appearance="solid">danger</ToolbarButton>
+    </Toolbar>
+  );
+}
 ```
 
 ### Every shortcut
@@ -82,23 +116,29 @@ What the colour means, with the solid appearance.
 The same variant shortcuts as Button.
 
 ```tsx
-<Toolbar label="Every shortcut">
-  <ToolbarButton variant="primary">primary</ToolbarButton>
-  <ToolbarButton variant="secondary">secondary</ToolbarButton>
-  <ToolbarButton variant="tertiary">tertiary</ToolbarButton>
-  <ToolbarButton variant="outline">outline</ToolbarButton>
-  <ToolbarButton variant="ghost">ghost</ToolbarButton>
-  <ToolbarButton variant="link">link</ToolbarButton>
-  <ToolbarButton variant="nav">nav</ToolbarButton>
-  <ToolbarButton variant="primary-outline">primary-outline</ToolbarButton>
-  <ToolbarButton variant="primary-ghost">primary-ghost</ToolbarButton>
-  <ToolbarButton variant="link-primary">link-primary</ToolbarButton>
-  <ToolbarButton variant="danger">danger</ToolbarButton>
-  <ToolbarButton variant="danger-soft">danger-soft</ToolbarButton>
-  <ToolbarButton variant="danger-outline">danger-outline</ToolbarButton>
-  <ToolbarButton variant="danger-ghost">danger-ghost</ToolbarButton>
-  <ToolbarButton variant="link-danger">link-danger</ToolbarButton>
-</Toolbar>
+import {Toolbar, ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar label="Every shortcut">
+      <ToolbarButton variant="primary">primary</ToolbarButton>
+      <ToolbarButton variant="secondary">secondary</ToolbarButton>
+      <ToolbarButton variant="tertiary">tertiary</ToolbarButton>
+      <ToolbarButton variant="outline">outline</ToolbarButton>
+      <ToolbarButton variant="ghost">ghost</ToolbarButton>
+      <ToolbarButton variant="link">link</ToolbarButton>
+      <ToolbarButton variant="nav">nav</ToolbarButton>
+      <ToolbarButton variant="primary-outline">primary-outline</ToolbarButton>
+      <ToolbarButton variant="primary-ghost">primary-ghost</ToolbarButton>
+      <ToolbarButton variant="link-primary">link-primary</ToolbarButton>
+      <ToolbarButton variant="danger">danger</ToolbarButton>
+      <ToolbarButton variant="danger-soft">danger-soft</ToolbarButton>
+      <ToolbarButton variant="danger-outline">danger-outline</ToolbarButton>
+      <ToolbarButton variant="danger-ghost">danger-ghost</ToolbarButton>
+      <ToolbarButton variant="link-danger">link-danger</ToolbarButton>
+    </Toolbar>
+  );
+}
 ```
 
 ### Every size
@@ -106,13 +146,19 @@ The same variant shortcuts as Button.
 The size step shared with Button.
 
 ```tsx
-<Toolbar label="Every size">
-  <ToolbarButton size="xs">xs</ToolbarButton>
-  <ToolbarButton size="sm">sm</ToolbarButton>
-  <ToolbarButton size="md">md</ToolbarButton>
-  <ToolbarButton size="lg">lg</ToolbarButton>
-  <ToolbarButton size="xl">xl</ToolbarButton>
-</Toolbar>
+import {Toolbar, ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar label="Every size">
+      <ToolbarButton size="xs">xs</ToolbarButton>
+      <ToolbarButton size="sm">sm</ToolbarButton>
+      <ToolbarButton size="md">md</ToolbarButton>
+      <ToolbarButton size="lg">lg</ToolbarButton>
+      <ToolbarButton size="xl">xl</ToolbarButton>
+    </Toolbar>
+  );
+}
 ```
 
 ### The colour of the on state
@@ -120,9 +166,17 @@ The size step shared with Button.
 pressedStyle (ADR-0084), when the button is pressed: brand — the default — neutral or contrast.
 
 ```tsx
-<ToolbarButton pressed pressedStyle="brand">Bold</ToolbarButton>
-<ToolbarButton pressed pressedStyle="neutral">Bold</ToolbarButton>
-<ToolbarButton pressed pressedStyle="contrast">Bold</ToolbarButton>
+import {ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ToolbarButton pressed pressedStyle="brand">Bold</ToolbarButton>
+      <ToolbarButton pressed pressedStyle="neutral">Bold</ToolbarButton>
+      <ToolbarButton pressed pressedStyle="contrast">Bold</ToolbarButton>
+    </>
+  );
+}
 ```
 
 ## API Reference

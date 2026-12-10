@@ -5,14 +5,20 @@ The line groups the destructive action away from the rest so it is not reached b
 ## Usage
 
 ```tsx
-import {Separator, Button} from "@aurea-uds/react";
+import {Button, Separator} from "@aurea-uds/react";
 ```
 
 ```tsx
-<div className="menu">
-  <button className="menu-item" type="button">Rename</button>
-  <button className="menu-item" type="button">Duplicate</button>
-  <Separator />
-  <button className="menu-item" type="button">Delete permanently</button>
-</div>
+import {Separator} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <div className="menu">
+      <button className="menu-item" type="button">Rename</button>
+      <button className="menu-item" type="button">Duplicate</button>
+      <Separator />
+      <button className="menu-item" type="button">Delete permanently</button>
+    </div>
+  );
+}
 ```

@@ -9,10 +9,16 @@ import {MediaPlayerShell, Spinner} from "@aurea-uds/react";
 ```
 
 ```tsx
-<MediaPlayerShell>
-  <div className="media-placeholder">
-    <Spinner />
-    <strong>Connecting…</strong>
-  </div>
-</MediaPlayerShell>
+import {MediaPlayerShell, Spinner} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <MediaPlayerShell>
+      <div className="media-placeholder">
+        <Spinner />
+        <strong>Connecting…</strong>
+      </div>
+    </MediaPlayerShell>
+  );
+}
 ```

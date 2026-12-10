@@ -9,12 +9,18 @@ Aurea ships one stylesheet, `@aurea-uds/core/css` (the minified `dist/aurea.min.
 Most changes are already a prop. A button has two axes: `appearance` (how much weight the box has) and `tone` (what the color means). `variant` is a shortcut for common pairs, and `size` picks a step of the scale.
 
 ```tsx
-<Cluster>
-  <Button variant="primary">Save</Button>
-  <Button appearance="outline" tone="success">Approve</Button>
-  <Button appearance="soft" tone="danger">Delete</Button>
-  <Button appearance="ghost" size="sm">Cancel</Button>
-</Cluster>
+import {Button, Cluster} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Cluster>
+      <Button variant="primary">Save</Button>
+      <Button appearance="outline" tone="success">Approve</Button>
+      <Button appearance="soft" tone="danger">Delete</Button>
+      <Button appearance="ghost" size="sm">Cancel</Button>
+    </Cluster>
+  );
+}
 ```
 
 A prop keeps the component inside the system. It also keeps both themes, the three densities and high contrast working. Reach for CSS only when no prop does the job.
@@ -24,13 +30,21 @@ A prop keeps the component inside the system. It also keeps both themes, the thr
 Components accept `className`. Your class is added after Aurea's own classes, never in place of them.
 
 ```tsx
-<Button variant="primary" className="checkout-save">Save</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return <Button variant="primary" className="checkout-save">Save</Button>;
+}
 ```
 
 The button above renders `class="btn btn-primary checkout-save"`. Components also accept `style` for inline values:
 
 ```tsx
-<Card style={{maxInlineSize: "32rem"}}>Summary</Card>
+import {Card} from "@aurea-uds/react";
+
+export function Example() {
+  return <Card style={{maxInlineSize: "32rem"}}>Summary</Card>;
+}
 ```
 
 ## How your CSS wins
@@ -101,15 +115,25 @@ Some components wrap a native element and use its own state. A `Switch` is a che
 `size` and other scale props take a responsive value. Give a `base` and the steps that change it. The `viewport` steps react to the window width:
 
 ```tsx
-<Button size={{base: "sm", viewport: {md: "lg"}}}>Save</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return <Button size={{base: "sm", viewport: {md: "lg"}}}>Save</Button>;
+}
 ```
 
 The `container` steps react to the width of the nearest `ContainerScope` instead. Use them for a component that lives in panels of different widths:
 
 ```tsx
-<ContainerScope>
-  <Button size={{base: "sm", container: {md: "lg"}}}>Save</Button>
-</ContainerScope>
+import {Button, ContainerScope} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ContainerScope>
+      <Button size={{base: "sm", container: {md: "lg"}}}>Save</Button>
+    </ContainerScope>
+  );
+}
 ```
 
 | Step | Viewport from | Container from |

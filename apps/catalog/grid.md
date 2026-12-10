@@ -9,11 +9,17 @@ import {Grid} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Grid>
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
+import {Card, Grid} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Grid>
+      <Card>One</Card>
+      <Card>Two</Card>
+      <Card>Three</Card>
+    </Grid>
+  );
+}
 ```
 
 ## Examples
@@ -23,21 +29,29 @@ import {Grid} from "@aurea-uds/react";
 The space between the cells, from the density scale: tight, normal or loose.
 
 ```tsx
-<Grid gap="tight">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
-<Grid gap="normal">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
-<Grid gap="loose">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
+import {Card, Grid} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Grid gap="tight">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+      <Grid gap="normal">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+      <Grid gap="loose">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+    </>
+  );
+}
 ```
 
 ### Gap from the spacing scale
@@ -45,76 +59,84 @@ The space between the cells, from the density scale: tight, normal or loose.
 gap also takes any step of the spacing scale that already exists, from "05" (2) to "24" (96) — the name of the step is the name of the token.
 
 ```tsx
-<Grid min="xs" gap="05">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
-<Grid min="xs" gap="1">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
-<Grid min="xs" gap="2">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
-<Grid min="xs" gap="3">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
-<Grid min="xs" gap="4">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
-<Grid min="xs" gap="5">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
-<Grid min="xs" gap="6">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
-<Grid min="xs" gap="7">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
-<Grid min="xs" gap="8">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
-<Grid min="xs" gap="10">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
-<Grid min="xs" gap="12">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
-<Grid min="xs" gap="16">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
-<Grid min="xs" gap="20">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
-<Grid min="xs" gap="24">
-  <Card>One</Card>
-  <Card>Two</Card>
-  <Card>Three</Card>
-</Grid>
+import {Card, Grid} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Grid min="xs" gap="05">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+      <Grid min="xs" gap="1">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+      <Grid min="xs" gap="2">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+      <Grid min="xs" gap="3">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+      <Grid min="xs" gap="4">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+      <Grid min="xs" gap="5">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+      <Grid min="xs" gap="6">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+      <Grid min="xs" gap="7">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+      <Grid min="xs" gap="8">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+      <Grid min="xs" gap="10">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+      <Grid min="xs" gap="12">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+      <Grid min="xs" gap="16">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+      <Grid min="xs" gap="20">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+      <Grid min="xs" gap="24">
+        <Card>One</Card>
+        <Card>Two</Card>
+        <Card>Three</Card>
+      </Grid>
+    </>
+  );
+}
 ```
 
 ### The native name: minColumnWidth
@@ -122,8 +144,16 @@ gap also takes any step of the spacing scale that already exists, from "05" (2) 
 minColumnWidth is the native package's name for min, and the same grid comes out: by name, as a CSS length, or as a number of pixels. min keeps working; with both, minColumnWidth wins.
 
 ```tsx
-<Grid minColumnWidth="sm">…</Grid>
-<Grid minColumnWidth={160}>…</Grid>
+import {Grid} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Grid minColumnWidth="sm">…</Grid>
+      <Grid minColumnWidth={160}>…</Grid>
+    </>
+  );
+}
 ```
 
 ## API Reference

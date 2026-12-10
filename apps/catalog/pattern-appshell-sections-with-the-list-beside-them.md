@@ -5,27 +5,33 @@
 ## Usage
 
 ```tsx
-import {AppShell, Sidebar, Badge} from "@aurea-uds/react";
+import {AppShell, Badge, Sidebar} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AppShell
-  layout="sidebar"
-  themeToggle={false}
-  sidebarCollapsible
-  sidebarPanel="docked"
-  brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" />}
-  navItems={[
-    {id: "home", label: "Home", icon: "house", items: [
-      {id: "overview", label: "Overview", icon: "squares-four", href: "/"},
-      {id: "orders", label: "Orders", icon: "receipt", href: "/orders"},
-    ]},
-    {id: "dashboard", label: "Dashboard", icon: "chart-bar", items: [
-      {id: "analytics", label: "Analytics", icon: "chart-line", href: "/analytics"},
-    ]},
-  ]}
-  currentNavId="orders"
->
-  <h1>Orders</h1>
-</AppShell>
+import {AppShell, Icon, Sidebar} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      layout="sidebar"
+      themeToggle={false}
+      sidebarCollapsible
+      sidebarPanel="docked"
+      brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" />}
+      navItems={[
+        {id: "home", label: "Home", icon: "house", items: [
+          {id: "overview", label: "Overview", icon: "squares-four", href: "/"},
+          {id: "orders", label: "Orders", icon: "receipt", href: "/orders"},
+        ]},
+        {id: "dashboard", label: "Dashboard", icon: "chart-bar", items: [
+          {id: "analytics", label: "Analytics", icon: "chart-line", href: "/analytics"},
+        ]},
+      ]}
+      currentNavId="orders"
+    >
+      <h1>Orders</h1>
+    </AppShell>
+  );
+}
 ```

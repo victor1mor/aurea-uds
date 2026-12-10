@@ -9,10 +9,18 @@ import {IconButton} from "@aurea-uds/react";
 ```
 
 ```tsx
-<IconButton icon="pencil-simple" label="Edit" />
-<IconButton icon="copy" label="Duplicate" variant="outline" />
-<IconButton icon="gear" label="Settings" variant="secondary" />
-<IconButton icon="trash" label="Delete" variant="danger-ghost" />
+import {IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <IconButton icon="pencil-simple" label="Edit" />
+      <IconButton icon="copy" label="Duplicate" variant="outline" />
+      <IconButton icon="gear" label="Settings" variant="secondary" />
+      <IconButton icon="trash" label="Delete" variant="danger-ghost" />
+    </>
+  );
+}
 ```
 
 - label is required, not optional: the API refuses to let you ship a nameless control.
@@ -32,11 +40,19 @@ import {IconButton} from "@aurea-uds/react";
 Five square targets. The glyph keeps its own scale; the box grows with the density token.
 
 ```tsx
-<IconButton icon="plus" label="Add" size="xs" />
-<IconButton icon="plus" label="Add" size="sm" />
-<IconButton icon="plus" label="Add" />
-<IconButton icon="plus" label="Add" size="lg" />
-<IconButton icon="plus" label="Add" size="xl" />
+import {IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <IconButton icon="plus" label="Add" size="xs" />
+      <IconButton icon="plus" label="Add" size="sm" />
+      <IconButton icon="plus" label="Add" />
+      <IconButton icon="plus" label="Add" size="lg" />
+      <IconButton icon="plus" label="Add" size="xl" />
+    </>
+  );
+}
 ```
 
 ### With tooltip
@@ -44,9 +60,15 @@ Five square targets. The glyph keeps its own scale; the box grows with the densi
 When the glyph is not self-evident, the tooltip says the same words as the label — never different ones. Point at the button, or reach it with Tab, to see the balloon.
 
 ```tsx
-<Tooltip content="Duplicate">
-  <IconButton icon="copy" label="Duplicate" />
-</Tooltip>
+import {IconButton, Tooltip} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Tooltip content="Duplicate">
+      <IconButton icon="copy" label="Duplicate" />
+    </Tooltip>
+  );
+}
 ```
 
 ### Toggle
@@ -54,8 +76,16 @@ When the glyph is not self-evident, the tooltip says the same words as the label
 An icon button that stays on (a pinned view, a muted channel, a starred row) is a Toggle with only an icon.
 
 ```tsx
-<Toggle icon="star" label="Star" variant="ghost" defaultPressed />
-<Toggle icon="push-pin" label="Pin" variant="ghost" />
+import {Toggle} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Toggle icon="star" label="Star" variant="ghost" defaultPressed />
+      <Toggle icon="push-pin" label="Pin" variant="ghost" />
+    </>
+  );
+}
 ```
 
 ### Loading and disabled
@@ -63,8 +93,16 @@ An icon button that stays on (a pinned view, a muted channel, a starred row) is 
 Busy replaces the glyph with the spinner and sets aria-busy; disabled keeps the target in place.
 
 ```tsx
-<IconButton icon="floppy-disk" label="Save" loading />
-<IconButton icon="floppy-disk" label="Save" disabled />
+import {IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <IconButton icon="floppy-disk" label="Save" loading />
+      <IconButton icon="floppy-disk" label="Save" disabled />
+    </>
+  );
+}
 ```
 
 ### Row of actions
@@ -72,11 +110,17 @@ Busy replaces the glyph with the spinner and sets aria-busy; disabled keeps the 
 Grouped, they get one accessible name for the set — the classic end of a table row.
 
 ```tsx
-<ButtonGroup label="Row actions">
-  <IconButton icon="eye" label="Open" />
-  <IconButton icon="pencil-simple" label="Edit" />
-  <IconButton icon="trash" label="Delete" variant="danger-ghost" />
-</ButtonGroup>
+import {ButtonGroup, IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ButtonGroup label="Row actions">
+      <IconButton icon="eye" label="Open" />
+      <IconButton icon="pencil-simple" label="Edit" />
+      <IconButton icon="trash" label="Delete" variant="danger-ghost" />
+    </ButtonGroup>
+  );
+}
 ```
 
 ### Appearances
@@ -84,12 +128,20 @@ Grouped, they get one accessible name for the set — the classic end of a table
 How much weight the circle carries, from the fill to the bare glyph. nav is the navigation item.
 
 ```tsx
-<IconButton icon="star" label="Appearance solid" appearance="solid" />
-<IconButton icon="star" label="Appearance soft" appearance="soft" />
-<IconButton icon="star" label="Appearance outline" appearance="outline" />
-<IconButton icon="star" label="Appearance ghost" appearance="ghost" />
-<IconButton icon="star" label="Appearance link" appearance="link" />
-<IconButton icon="star" label="Appearance nav" appearance="nav" />
+import {IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <IconButton icon="star" label="Appearance solid" appearance="solid" />
+      <IconButton icon="star" label="Appearance soft" appearance="soft" />
+      <IconButton icon="star" label="Appearance outline" appearance="outline" />
+      <IconButton icon="star" label="Appearance ghost" appearance="ghost" />
+      <IconButton icon="star" label="Appearance link" appearance="link" />
+      <IconButton icon="star" label="Appearance nav" appearance="nav" />
+    </>
+  );
+}
 ```
 
 ### Tones
@@ -97,12 +149,20 @@ How much weight the circle carries, from the fill to the bare glyph. nav is the 
 What the colour means; every tone works with every appearance. Here, solid.
 
 ```tsx
-<IconButton icon="star" label="Tone neutral" appearance="solid" tone="neutral" />
-<IconButton icon="star" label="Tone brand" appearance="solid" tone="brand" />
-<IconButton icon="star" label="Tone info" appearance="solid" tone="info" />
-<IconButton icon="star" label="Tone success" appearance="solid" tone="success" />
-<IconButton icon="star" label="Tone warning" appearance="solid" tone="warning" />
-<IconButton icon="star" label="Tone danger" appearance="solid" tone="danger" />
+import {IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <IconButton icon="star" label="Tone neutral" appearance="solid" tone="neutral" />
+      <IconButton icon="star" label="Tone brand" appearance="solid" tone="brand" />
+      <IconButton icon="star" label="Tone info" appearance="solid" tone="info" />
+      <IconButton icon="star" label="Tone success" appearance="solid" tone="success" />
+      <IconButton icon="star" label="Tone warning" appearance="solid" tone="warning" />
+      <IconButton icon="star" label="Tone danger" appearance="solid" tone="danger" />
+    </>
+  );
+}
 ```
 
 ### Every shortcut
@@ -110,21 +170,29 @@ What the colour means; every tone works with every appearance. Here, solid.
 variant is the short name for an (appearance, tone) pair — the same list as Button.
 
 ```tsx
-<IconButton icon="star" label="Variant primary" variant="primary" />
-<IconButton icon="star" label="Variant secondary" variant="secondary" />
-<IconButton icon="star" label="Variant tertiary" variant="tertiary" />
-<IconButton icon="star" label="Variant outline" variant="outline" />
-<IconButton icon="star" label="Variant ghost" variant="ghost" />
-<IconButton icon="star" label="Variant link" variant="link" />
-<IconButton icon="star" label="Variant nav" variant="nav" />
-<IconButton icon="star" label="Variant primary-outline" variant="primary-outline" />
-<IconButton icon="star" label="Variant primary-ghost" variant="primary-ghost" />
-<IconButton icon="star" label="Variant link-primary" variant="link-primary" />
-<IconButton icon="star" label="Variant danger" variant="danger" />
-<IconButton icon="star" label="Variant danger-soft" variant="danger-soft" />
-<IconButton icon="star" label="Variant danger-outline" variant="danger-outline" />
-<IconButton icon="star" label="Variant danger-ghost" variant="danger-ghost" />
-<IconButton icon="star" label="Variant link-danger" variant="link-danger" />
+import {IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <IconButton icon="star" label="Variant primary" variant="primary" />
+      <IconButton icon="star" label="Variant secondary" variant="secondary" />
+      <IconButton icon="star" label="Variant tertiary" variant="tertiary" />
+      <IconButton icon="star" label="Variant outline" variant="outline" />
+      <IconButton icon="star" label="Variant ghost" variant="ghost" />
+      <IconButton icon="star" label="Variant link" variant="link" />
+      <IconButton icon="star" label="Variant nav" variant="nav" />
+      <IconButton icon="star" label="Variant primary-outline" variant="primary-outline" />
+      <IconButton icon="star" label="Variant primary-ghost" variant="primary-ghost" />
+      <IconButton icon="star" label="Variant link-primary" variant="link-primary" />
+      <IconButton icon="star" label="Variant danger" variant="danger" />
+      <IconButton icon="star" label="Variant danger-soft" variant="danger-soft" />
+      <IconButton icon="star" label="Variant danger-outline" variant="danger-outline" />
+      <IconButton icon="star" label="Variant danger-ghost" variant="danger-ghost" />
+      <IconButton icon="star" label="Variant link-danger" variant="link-danger" />
+    </>
+  );
+}
 ```
 
 ### Every size
@@ -132,11 +200,19 @@ variant is the short name for an (appearance, tone) pair — the same list as Bu
 The control scale; on a touch screen every size keeps a 44 target.
 
 ```tsx
-<IconButton icon="star" label="Size xs" size="xs" />
-<IconButton icon="star" label="Size sm" size="sm" />
-<IconButton icon="star" label="Size md" size="md" />
-<IconButton icon="star" label="Size lg" size="lg" />
-<IconButton icon="star" label="Size xl" size="xl" />
+import {IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <IconButton icon="star" label="Size xs" size="xs" />
+      <IconButton icon="star" label="Size sm" size="sm" />
+      <IconButton icon="star" label="Size md" size="md" />
+      <IconButton icon="star" label="Size lg" size="lg" />
+      <IconButton icon="star" label="Size xl" size="xl" />
+    </>
+  );
+}
 ```
 
 ### Finishes
@@ -144,8 +220,16 @@ The control scale; on a touch screen every size keeps a 44 target.
 The Button's finishes, chosen by the app: glow under the primary one, ring around a soft-filled one.
 
 ```tsx
-<IconButton icon="plus" label="Add" variant="primary" glow />
-<IconButton icon="star" label="Favourite" appearance="soft" tone="brand" ring />
+import {IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <IconButton icon="plus" label="Add" variant="primary" glow />
+      <IconButton icon="star" label="Favourite" appearance="soft" tone="brand" ring />
+    </>
+  );
+}
 ```
 
 ## API Reference

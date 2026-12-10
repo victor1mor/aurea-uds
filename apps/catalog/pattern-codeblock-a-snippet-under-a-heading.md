@@ -9,9 +9,15 @@ import {Card, CodeBlock} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <h3>Set the theme from the server</h3>
-  <p className="muted">Write it on the root element so the first paint is already right.</p>
-  <CodeBlock language="tsx" copyable>{snippet}</CodeBlock>
-</Card>
+import {Card, CodeBlock} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <h3>Set the theme from the server</h3>
+      <p className="muted">Write it on the root element so the first paint is already right.</p>
+      <CodeBlock language="tsx" copyable>{snippet}</CodeBlock>
+    </Card>
+  );
+}
 ```

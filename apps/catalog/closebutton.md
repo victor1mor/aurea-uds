@@ -9,7 +9,11 @@ import {CloseButton} from "@aurea-uds/react";
 ```
 
 ```tsx
-<CloseButton onClick={close} />
+import {CloseButton} from "@aurea-uds/react";
+
+export function Example() {
+  return <CloseButton onClick={close} />;
+}
 ```
 
 - The accessible name comes by itself; pass `label` to say what closes when a screen has more than one.
@@ -29,13 +33,19 @@ import {CloseButton} from "@aurea-uds/react";
 At the end of a card's title row. The `label` says what closes.
 
 ```tsx
-<Card>
-  <div style={{display: "flex", alignItems: "center", justifyContent: "space-between"}}>
-    <strong>Backup finished</strong>
-    <CloseButton label="Close notice" onClick={close} />
-  </div>
-  <Text color="muted">Photos were saved at 22:40.</Text>
-</Card>
+import {Card, CloseButton, Text} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <div style={{display: "flex", alignItems: "center", justifyContent: "space-between"}}>
+        <strong>Backup finished</strong>
+        <CloseButton label="Close notice" onClick={close} />
+      </div>
+      <Text color="muted">Photos were saved at 22:40.</Text>
+    </Card>
+  );
+}
 ```
 
 ### Disabled
@@ -43,7 +53,11 @@ At the end of a card's title row. The `label` says what closes.
 When closing is not possible yet — while a save is still running, for example.
 
 ```tsx
-<CloseButton disabled />
+import {CloseButton} from "@aurea-uds/react";
+
+export function Example() {
+  return <CloseButton disabled />;
+}
 ```
 
 ## API Reference

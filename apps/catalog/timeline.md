@@ -9,10 +9,16 @@ import {Timeline} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Timeline items={[
-  {title: "Created", description: "by Curator", time: "09:00"},
-  {title: "Shipped", time: "14:20"},
-]} />
+import {Timeline} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Timeline items={[
+      {title: "Created", description: "by Curator", time: "09:00"},
+      {title: "Shipped", time: "14:20"},
+    ]} />
+  );
+}
 ```
 
 ## Examples
@@ -22,10 +28,16 @@ import {Timeline} from "@aurea-uds/react";
 icon puts a glyph in a round frame in place of the dot; trailing goes to the right of the title; between is written beside the line, up to the next event.
 
 ```tsx
-<Timeline items={[
-  {title: "Report sent", icon: <Icon name="upload-simple" />, time: "Oct 1", trailing: "$1,240", between: "6 days later"},
-  {title: "Approved", icon: <Icon name="check-circle" />, tone: "success", time: "Oct 7", trailing: <Badge tone="success">Paid</Badge>},
-]} />
+import {Badge, Icon, Timeline} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Timeline items={[
+      {title: "Report sent", icon: <Icon name="upload-simple" />, time: "Oct 1", trailing: "$1,240", between: "6 days later"},
+      {title: "Approved", icon: <Icon name="check-circle" />, tone: "success", time: "Oct 7", trailing: <Badge tone="success">Paid</Badge>},
+    ]} />
+  );
+}
 ```
 
 ### Tones
@@ -33,14 +45,20 @@ icon puts a glyph in a round frame in place of the dot; trailing goes to the rig
 The colour of the icon's frame, with the Badge's words. Without an icon, tone does nothing.
 
 ```tsx
-<Timeline items={[
-  {title: "tone neutral", icon: <Icon name="info" />, tone: "neutral"},
-  {title: "tone primary", icon: <Icon name="info" />, tone: "primary"},
-  {title: "tone info", icon: <Icon name="info" />, tone: "info"},
-  {title: "tone success", icon: <Icon name="info" />, tone: "success"},
-  {title: "tone warning", icon: <Icon name="info" />, tone: "warning"},
-  {title: "tone danger", icon: <Icon name="info" />, tone: "danger"},
-]} />
+import {Icon, Timeline} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Timeline items={[
+      {title: "tone neutral", icon: <Icon name="info" />, tone: "neutral"},
+      {title: "tone primary", icon: <Icon name="info" />, tone: "primary"},
+      {title: "tone info", icon: <Icon name="info" />, tone: "info"},
+      {title: "tone success", icon: <Icon name="info" />, tone: "success"},
+      {title: "tone warning", icon: <Icon name="info" />, tone: "warning"},
+      {title: "tone danger", icon: <Icon name="info" />, tone: "danger"},
+    ]} />
+  );
+}
 ```
 
 ## API Reference

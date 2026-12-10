@@ -9,12 +9,18 @@ import {ContainerScope} from "@aurea-uds/react";
 ```
 
 ```tsx
-<ContainerScope>
-  <Toolbar orientation={{base: "vertical", container: {sm: "horizontal"}}}>
-    <Button>Save</Button>
-    <Button>Discard</Button>
-  </Toolbar>
-</ContainerScope>
+import {Button, ContainerScope, Toolbar} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ContainerScope>
+      <Toolbar orientation={{base: "vertical", container: {sm: "horizontal"}}}>
+        <Button>Save</Button>
+        <Button>Discard</Button>
+      </Toolbar>
+    </ContainerScope>
+  );
+}
 ```
 
 ## API Reference

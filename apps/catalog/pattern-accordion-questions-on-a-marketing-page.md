@@ -9,12 +9,18 @@ import {Accordion} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Accordion items={[
-  {id: "ship", title: "How do I ship it?",
-   content: "Install the three packages and import the CSS. Nothing to configure."},
-  {id: "theme", title: "Can I match my brand?",
-   content: "Every visual value is a token. Override the ones you need."},
-  {id: "a11y", title: "Is it accessible?",
-   content: "Keyboard and ARIA come from the engine; contrast is gated in CI."},
-]} />
+import {Accordion} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Accordion items={[
+      {id: "ship", title: "How do I ship it?",
+       content: "Install the three packages and import the CSS. Nothing to configure."},
+      {id: "theme", title: "Can I match my brand?",
+       content: "Every visual value is a token. Override the ones you need."},
+      {id: "a11y", title: "Is it accessible?",
+       content: "Keyboard and ARIA come from the engine; contrast is gated in CI."},
+    ]} />
+  );
+}
 ```

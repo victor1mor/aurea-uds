@@ -5,13 +5,19 @@ Title, status and time on one line, aligned on their centres rather than their b
 ## Usage
 
 ```tsx
-import {Cluster, Status, Avatar} from "@aurea-uds/react";
+import {Avatar, Cluster, Status} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Cluster>
-  <strong>Nightly sweep</strong>
-  <Status variant="success">Succeeded</Status>
-  <span className="muted">1m 48s</span>
-</Cluster>
+import {Cluster, Status} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Cluster>
+      <strong>Nightly sweep</strong>
+      <Status variant="success">Succeeded</Status>
+      <span className="muted">1m 48s</span>
+    </Cluster>
+  );
+}
 ```

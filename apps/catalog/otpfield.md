@@ -9,8 +9,16 @@ import {OTPField} from "@aurea-uds/react";
 ```
 
 ```tsx
-<OTPField length={6} label="Verification code" />
-<OTPField length={6} groupSize={3} label="Verification code, in two groups" />
+import {OTPField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <OTPField length={6} label="Verification code" />
+      <OTPField length={6} groupSize={3} label="Verification code, in two groups" />
+    </>
+  );
+}
 ```
 
 ## Examples
@@ -20,8 +28,16 @@ import {OTPField} from "@aurea-uds/react";
 primary is the field on the page; secondary is the one inside a card or a dialog, a step darker.
 
 ```tsx
-<OTPField length={6} variant="primary" label="Code, primary" />
-<OTPField length={6} variant="secondary" label="Code, secondary" />
+import {OTPField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <OTPField length={6} variant="primary" label="Code, primary" />
+      <OTPField length={6} variant="secondary" label="Code, secondary" />
+    </>
+  );
+}
 ```
 
 ### With an error
@@ -29,9 +45,15 @@ primary is the field on the page; secondary is the one inside a card or a dialog
 Inside a Field with error, every box turns red, adds the label to its name and reads the message. Outside a Field, pass aria-invalid.
 
 ```tsx
-<Field label="Verification code" error="That code did not match">
-  <OTPField length={6} defaultValue="123" />
-</Field>
+import {Field, OTPField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Verification code" error="That code did not match">
+      <OTPField length={6} defaultValue="123" />
+    </Field>
+  );
+}
 ```
 
 ## API Reference

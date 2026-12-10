@@ -5,11 +5,17 @@ A cluster of badges is the shape a filter list and a tag list share. The primiti
 ## Usage
 
 ```tsx
-import {Cluster, Badge} from "@aurea-uds/react";
+import {Badge, Cluster} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Cluster>
-  {tags.map(t => <Badge key={t}>{t}</Badge>)}
-</Cluster>
+import {Badge, Cluster} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Cluster>
+      {tags.map(t => <Badge key={t}>{t}</Badge>)}
+    </Cluster>
+  );
+}
 ```

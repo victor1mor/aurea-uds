@@ -9,9 +9,16 @@ import {DatePicker} from "@aurea-uds/react/calendar";
 ```
 
 ```tsx
-<Field label="Check-in">
-  <DatePicker defaultValue={new Date(2026, 7, 12)} minimumDate={new Date(2026, 7, 6)} name="checkin" />
-</Field>
+import {Field} from "@aurea-uds/react";
+import {DatePicker} from "@aurea-uds/react/calendar";
+
+export function Example() {
+  return (
+    <Field label="Check-in">
+      <DatePicker defaultValue={new Date(2026, 7, 12)} minimumDate={new Date(2026, 7, 6)} name="checkin" />
+    </Field>
+  );
+}
 ```
 
 - The same name and props as the native DatePicker: value, onChange, minimumDate, maximumDate, disabled, size, format, placeholder, icon.
@@ -33,9 +40,16 @@ import {DatePicker} from "@aurea-uds/react/calendar";
 The first pick is one end and the second the other, in any order.
 
 ```tsx
-<Field label="Stay">
-  <DatePicker range defaultValue={{from: new Date(2026, 7, 12), to: new Date(2026, 7, 18)}} name="stay" />
-</Field>
+import {Field} from "@aurea-uds/react";
+import {DatePicker} from "@aurea-uds/react/calendar";
+
+export function Example() {
+  return (
+    <Field label="Stay">
+      <DatePicker range defaultValue={{from: new Date(2026, 7, 12), to: new Date(2026, 7, 18)}} name="stay" />
+    </Field>
+  );
+}
 ```
 
 ### A time
@@ -43,9 +57,16 @@ The first pick is one end and the second the other, in any order.
 mode="time" asks for the time instead of the date: the hour and minute typed in parts, with no calendar. The value is a Date, as in the native DatePicker.
 
 ```tsx
-<Field label="Pickup">
-  <DatePicker mode="time" defaultValue={new Date(2026, 7, 12, 15, 30)} />
-</Field>
+import {Field} from "@aurea-uds/react";
+import {DatePicker} from "@aurea-uds/react/calendar";
+
+export function Example() {
+  return (
+    <Field label="Pickup">
+      <DatePicker mode="time" defaultValue={new Date(2026, 7, 12, 15, 30)} />
+    </Field>
+  );
+}
 ```
 
 ### Another language
@@ -54,10 +75,16 @@ The trigger and the calendar change language together.
 
 ```tsx
 import {ptBR} from "react-day-picker/locale";
+import {Field} from "@aurea-uds/react";
+import {DatePicker} from "@aurea-uds/react/calendar";
 
-<Field label="Check-in">
-  <DatePicker locale={ptBR} defaultValue={new Date(2026, 7, 12)} />
-</Field>
+export function Example() {
+  return (
+    <Field label="Check-in">
+      <DatePicker locale={ptBR} defaultValue={new Date(2026, 7, 12)} />
+    </Field>
+  );
+}
 ```
 
 ### Sizes
@@ -65,15 +92,24 @@ import {ptBR} from "react-day-picker/locale";
 The field height, on the same scale as Select and Input. md is the default.
 
 ```tsx
-<Field label="Small">
-  <DatePicker size="sm" defaultValue={new Date(2026, 7, 12)} />
-</Field>
-<Field label="Medium">
-  <DatePicker defaultValue={new Date(2026, 7, 12)} />
-</Field>
-<Field label="Large">
-  <DatePicker size="lg" defaultValue={new Date(2026, 7, 12)} />
-</Field>
+import {Field} from "@aurea-uds/react";
+import {DatePicker} from "@aurea-uds/react/calendar";
+
+export function Example() {
+  return (
+    <>
+      <Field label="Small">
+        <DatePicker size="sm" defaultValue={new Date(2026, 7, 12)} />
+      </Field>
+      <Field label="Medium">
+        <DatePicker defaultValue={new Date(2026, 7, 12)} />
+      </Field>
+      <Field label="Large">
+        <DatePicker size="lg" defaultValue={new Date(2026, 7, 12)} />
+      </Field>
+    </>
+  );
+}
 ```
 
 ## API Reference

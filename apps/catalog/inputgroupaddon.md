@@ -9,8 +9,16 @@ import {InputGroupAddon} from "@aurea-uds/react";
 ```
 
 ```tsx
-<InputGroupAddon side="start" layout="inline"><Icon name="magnifying-glass" /></InputGroupAddon>
-<InputGroupAddon side="end" layout="inline">.00</InputGroupAddon>
+import {Icon, InputGroupAddon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <InputGroupAddon side="start" layout="inline"><Icon name="magnifying-glass" /></InputGroupAddon>
+      <InputGroupAddon side="end" layout="inline">.00</InputGroupAddon>
+    </>
+  );
+}
 ```
 
 ## Examples
@@ -20,10 +28,16 @@ import {InputGroupAddon} from "@aurea-uds/react";
 layout="block" puts the addon on its own line above the control instead of beside it.
 
 ```tsx
-<InputGroup>
-  <InputGroupAddon side="start" layout="block">Search the reports</InputGroupAddon>
-  <Input placeholder="Search" aria-label="Search the reports" />
-</InputGroup>
+import {Input, InputGroup, InputGroupAddon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <InputGroup>
+      <InputGroupAddon side="start" layout="block">Search the reports</InputGroupAddon>
+      <Input placeholder="Search" aria-label="Search the reports" />
+    </InputGroup>
+  );
+}
 ```
 
 ## API Reference

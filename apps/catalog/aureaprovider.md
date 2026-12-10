@@ -9,9 +9,17 @@ import {AureaProvider} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AureaProvider spriteUrl="/assets/aurea-icons.svg" direction="ltr" strings={{close: "Fechar"}}>
-  <App />
-</AureaProvider>
+import {AureaProvider} from "@aurea-uds/react";
+// Your app's own components (not part of Aurea): replace with yours.
+import {App} from "./your-app";
+
+export function Example() {
+  return (
+    <AureaProvider spriteUrl="/assets/aurea-icons.svg" direction="ltr" strings={{close: "Fechar"}}>
+      <App />
+    </AureaProvider>
+  );
+}
 ```
 
 ## Examples
@@ -21,12 +29,20 @@ import {AureaProvider} from "@aurea-uds/react";
 defaultTheme seeds the theme and lets the user change it; theme controls it from your state. "system" follows the computer and keeps following it. The switch below is this site's own provider, live.
 
 ```tsx
-<AureaProvider defaultTheme="light">…</AureaProvider>
-<AureaProvider defaultTheme="dark">…</AureaProvider>
-<AureaProvider defaultTheme="system">…</AureaProvider>
-<AureaProvider theme="light" onThemePreferenceChange={setTheme}>…</AureaProvider>
-<AureaProvider theme="dark" onThemePreferenceChange={setTheme}>…</AureaProvider>
-<AureaProvider theme="system" onThemePreferenceChange={setTheme}>…</AureaProvider>
+import {AureaProvider} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <AureaProvider defaultTheme="light">…</AureaProvider>
+      <AureaProvider defaultTheme="dark">…</AureaProvider>
+      <AureaProvider defaultTheme="system">…</AureaProvider>
+      <AureaProvider theme="light" onThemePreferenceChange={setTheme}>…</AureaProvider>
+      <AureaProvider theme="dark" onThemePreferenceChange={setTheme}>…</AureaProvider>
+      <AureaProvider theme="system" onThemePreferenceChange={setTheme}>…</AureaProvider>
+    </>
+  );
+}
 ```
 
 ### Brand
@@ -34,18 +50,26 @@ defaultTheme seeds the theme and lets the user change it; theme controls it from
 brand sets the palette — one of the twelve brands, the same names as the native provider and as data-brand. The provider writes data-brand on <html>; without brand it leaves the document alone, so a data-brand written by hand still works. A brand changes color only. The control below sets this page's brand, live, through a provider.
 
 ```tsx
-<AureaProvider brand="ember">…</AureaProvider>
-<AureaProvider brand="sun">…</AureaProvider>
-<AureaProvider brand="honey">…</AureaProvider>
-<AureaProvider brand="orange">…</AureaProvider>
-<AureaProvider brand="magenta">…</AureaProvider>
-<AureaProvider brand="violet">…</AureaProvider>
-<AureaProvider brand="indigo">…</AureaProvider>
-<AureaProvider brand="cobalt">…</AureaProvider>
-<AureaProvider brand="cyan">…</AureaProvider>
-<AureaProvider brand="turquoise">…</AureaProvider>
-<AureaProvider brand="emerald">…</AureaProvider>
-<AureaProvider brand="lime">…</AureaProvider>
+import {AureaProvider} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <AureaProvider brand="ember">…</AureaProvider>
+      <AureaProvider brand="sun">…</AureaProvider>
+      <AureaProvider brand="honey">…</AureaProvider>
+      <AureaProvider brand="orange">…</AureaProvider>
+      <AureaProvider brand="magenta">…</AureaProvider>
+      <AureaProvider brand="violet">…</AureaProvider>
+      <AureaProvider brand="indigo">…</AureaProvider>
+      <AureaProvider brand="cobalt">…</AureaProvider>
+      <AureaProvider brand="cyan">…</AureaProvider>
+      <AureaProvider brand="turquoise">…</AureaProvider>
+      <AureaProvider brand="emerald">…</AureaProvider>
+      <AureaProvider brand="lime">…</AureaProvider>
+    </>
+  );
+}
 ```
 
 ### Density
@@ -53,12 +77,20 @@ brand sets the palette — one of the twelve brands, the same names as the nativ
 The same two forms for the density: defaultDensity seeds it, density controls it. The control below changes this site's density, live — every control on the page follows.
 
 ```tsx
-<AureaProvider defaultDensity="compact">…</AureaProvider>
-<AureaProvider defaultDensity="comfortable">…</AureaProvider>
-<AureaProvider defaultDensity="spacious">…</AureaProvider>
-<AureaProvider density="compact" onDensityChange={setDensity}>…</AureaProvider>
-<AureaProvider density="comfortable" onDensityChange={setDensity}>…</AureaProvider>
-<AureaProvider density="spacious" onDensityChange={setDensity}>…</AureaProvider>
+import {AureaProvider} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <AureaProvider defaultDensity="compact">…</AureaProvider>
+      <AureaProvider defaultDensity="comfortable">…</AureaProvider>
+      <AureaProvider defaultDensity="spacious">…</AureaProvider>
+      <AureaProvider density="compact" onDensityChange={setDensity}>…</AureaProvider>
+      <AureaProvider density="comfortable" onDensityChange={setDensity}>…</AureaProvider>
+      <AureaProvider density="spacious" onDensityChange={setDensity}>…</AureaProvider>
+    </>
+  );
+}
 ```
 
 ### Direction
@@ -66,9 +98,15 @@ The same two forms for the density: defaultDensity seeds it, density controls it
 direction="rtl" tells the engine that the inline axis runs right to left, so popups and arrow keys mirror. The CSS mirrors on its own from the dir attribute — the box below is a dir="rtl" page in miniature.
 
 ```tsx
-<html dir="rtl">
-  <AureaProvider direction="rtl">…</AureaProvider>
-</html>
+import {AureaProvider} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <html dir="rtl">
+      <AureaProvider direction="rtl">…</AureaProvider>
+    </html>
+  );
+}
 ```
 
 ### Where the toasts appear
@@ -76,12 +114,20 @@ direction="rtl" tells the engine that the inline axis runs right to left, so pop
 toastPlacement picks one of six places for the messages of useToast(). bottom, the middle of the bottom edge, is the default — and the one this site uses: the button shows it.
 
 ```tsx
-<AureaProvider toastPlacement="top-start">…</AureaProvider>
-<AureaProvider toastPlacement="top">…</AureaProvider>
-<AureaProvider toastPlacement="top-end">…</AureaProvider>
-<AureaProvider toastPlacement="bottom-start">…</AureaProvider>
-<AureaProvider toastPlacement="bottom">…</AureaProvider>
-<AureaProvider toastPlacement="bottom-end">…</AureaProvider>
+import {AureaProvider} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <AureaProvider toastPlacement="top-start">…</AureaProvider>
+      <AureaProvider toastPlacement="top">…</AureaProvider>
+      <AureaProvider toastPlacement="top-end">…</AureaProvider>
+      <AureaProvider toastPlacement="bottom-start">…</AureaProvider>
+      <AureaProvider toastPlacement="bottom">…</AureaProvider>
+      <AureaProvider toastPlacement="bottom-end">…</AureaProvider>
+    </>
+  );
+}
 ```
 
 ## API Reference

@@ -9,13 +9,19 @@ import {AppShell} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AppShell
-  brand={<strong>Acme</strong>}
-  navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a><a href="/archive">Archive</a></nav>}
-  topbar={<Button variant="primary" size="sm">New</Button>}
->
-  <h1>Inbox</h1>
-</AppShell>
+import {AppShell, Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      brand={<strong>Acme</strong>}
+      navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a><a href="/archive">Archive</a></nav>}
+      topbar={<Button variant="primary" size="sm">New</Button>}
+    >
+      <h1>Inbox</h1>
+    </AppShell>
+  );
+}
 ```
 
 ## Examples
@@ -25,17 +31,23 @@ import {AppShell} from "@aurea-uds/react";
 layout="docs" is the arrangement of this site: one block in the middle of the screen with the sidebar, the text and the table of contents. Here the sidebar, the content and the aside have no box (plain).
 
 ```tsx
-<AppShell
-  layout="docs"
-  sidebarVariant="plain"
-  contentVariant="plain"
-  asideVariant="plain"
-  brand={<strong>Acme</strong>}
-  navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
-  aside={<p>On this page</p>}
->
-  <h1>Inbox</h1>
-</AppShell>
+import {AppShell} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      layout="docs"
+      sidebarVariant="plain"
+      contentVariant="plain"
+      asideVariant="plain"
+      brand={<strong>Acme</strong>}
+      navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
+      aside={<p>On this page</p>}
+    >
+      <h1>Inbox</h1>
+    </AppShell>
+  );
+}
 ```
 
 ### A floating aside, and the scrollbar always on
@@ -43,16 +55,22 @@ layout="docs" is the arrangement of this site: one block in the middle of the sc
 asideVariant="floating" puts the right column in a card of its own; sidebarScrollbar="visible" keeps the sidebar's scrollbar showing, instead of only under the pointer.
 
 ```tsx
-<AppShell
-  layout="app"
-  asideVariant="floating"
-  sidebarScrollbar="visible"
-  brand={<strong>Acme</strong>}
-  navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
-  aside={<p>On this page</p>}
->
-  <h1>Inbox</h1>
-</AppShell>
+import {AppShell} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      layout="app"
+      asideVariant="floating"
+      sidebarScrollbar="visible"
+      brand={<strong>Acme</strong>}
+      navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
+      aside={<p>On this page</p>}
+    >
+      <h1>Inbox</h1>
+    </AppShell>
+  );
+}
 ```
 
 ### The top bar that turns solid when scrolled
@@ -60,16 +78,22 @@ asideVariant="floating" puts the right column in a card of its own; sidebarScrol
 topbarScrollEffect="solid": once the page scrolls a little, the top bar takes the solid card colour, on a spring; with topbarBlurred, it stops blurring. Back at the top, it undoes. Scroll inside the frame.
 
 ```tsx
-<AppShell
-  layout="app"
-  topbarVariant="flush"
-  topbarScrollEffect="solid"
-  brand={<strong>Acme</strong>}
-  navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
-  aside={<p>On this page</p>}
->
-  <h1>Inbox</h1>
-</AppShell>
+import {AppShell} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      layout="app"
+      topbarVariant="flush"
+      topbarScrollEffect="solid"
+      brand={<strong>Acme</strong>}
+      navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
+      aside={<p>On this page</p>}
+    >
+      <h1>Inbox</h1>
+    </AppShell>
+  );
+}
 ```
 
 ### The top bar that folds when scrolled
@@ -77,16 +101,22 @@ topbarScrollEffect="solid": once the page scrolls a little, the top bar takes th
 topbarScrollEffect="compact": once the page scrolls a little, the top bar folds to the smaller height, on a spring; back at the top, it unfolds. Scroll inside the frame.
 
 ```tsx
-<AppShell
-  layout="app"
-  topbarVariant="flush"
-  topbarScrollEffect="compact"
-  brand={<strong>Acme</strong>}
-  navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
-  aside={<p>On this page</p>}
->
-  <h1>Inbox</h1>
-</AppShell>
+import {AppShell} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      layout="app"
+      topbarVariant="flush"
+      topbarScrollEffect="compact"
+      brand={<strong>Acme</strong>}
+      navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
+      aside={<p>On this page</p>}
+    >
+      <h1>Inbox</h1>
+    </AppShell>
+  );
+}
 ```
 
 ### A flush aside
@@ -94,16 +124,22 @@ topbarScrollEffect="compact": once the page scrolls a little, the top bar folds 
 asideVariant="flush" glues the right column to the edge of the window, like the flush sidebar.
 
 ```tsx
-<AppShell
-  layout="app"
-  asideVariant="flush"
-  sidebarVariant="flush"
-  brand={<strong>Acme</strong>}
-  navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
-  aside={<p>On this page</p>}
->
-  <h1>Inbox</h1>
-</AppShell>
+import {AppShell} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      layout="app"
+      asideVariant="flush"
+      sidebarVariant="flush"
+      brand={<strong>Acme</strong>}
+      navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
+      aside={<p>On this page</p>}
+    >
+      <h1>Inbox</h1>
+    </AppShell>
+  );
+}
 ```
 
 ### The pill on top
@@ -111,16 +147,22 @@ asideVariant="flush" glues the right column to the edge of the window, like the 
 topbarVariant="pill" puts the top bar in a capsule that floats over the page, as wide as the block; with layout="docs" the columns sit 28 apart and the aside is as tall as what it shows. topbarBlurred blurs what scrolls under the capsule.
 
 ```tsx
-<AppShell
-  layout="docs"
-  topbarVariant="pill"
-  sidebarIndicator="segment-dot"
-  brand={<strong>Acme</strong>}
-  navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
-  aside={<p>On this page</p>}
->
-  <h1>Inbox</h1>
-</AppShell>
+import {AppShell} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      layout="docs"
+      topbarVariant="pill"
+      sidebarIndicator="segment-dot"
+      brand={<strong>Acme</strong>}
+      navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
+      aside={<p>On this page</p>}
+    >
+      <h1>Inbox</h1>
+    </AppShell>
+  );
+}
 ```
 
 ### High contrast and large text
@@ -128,19 +170,25 @@ topbarVariant="pill" puts the top bar in a capsule that floats over the page, as
 highContrast draws an outline on fields, cards and buttons, darkens the supporting text and underlines links; textSize="lg" makes every text step 2px larger and the medium control 44px tall. Both mark the page root, so menus and dialogs match.
 
 ```tsx
-<AppShell
-  highContrast
-  textSize="lg"
-  brand={<strong>Acme</strong>}
-  navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
->
-  <h1>Inbox</h1>
-  <Field label="Search the inbox">
-    <Input placeholder="Sender or subject" />
-  </Field>
-  <p>Read the <Link href="/help">inbox guide</Link>.</p>
-  <Button variant="primary">New message</Button>
-</AppShell>
+import {AppShell, Button, Field, Input, Link} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      highContrast
+      textSize="lg"
+      brand={<strong>Acme</strong>}
+      navigation={<nav aria-label="Contents"><a href="/inbox" aria-current="page">Inbox</a></nav>}
+    >
+      <h1>Inbox</h1>
+      <Field label="Search the inbox">
+        <Input placeholder="Sender or subject" />
+      </Field>
+      <p>Read the <Link href="/help">inbox guide</Link>.</p>
+      <Button variant="primary">New message</Button>
+    </AppShell>
+  );
+}
 ```
 
 ## API Reference

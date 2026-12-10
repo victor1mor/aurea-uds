@@ -27,12 +27,19 @@ Version 0.76.0 removes a short list of old names, ahead of 1.0. Each one had bee
 
 With `pressed`, the button only paints the on state and you keep the state yourself. `Toggle` keeps the state, reports each change and requires an accessible name when it shows only an icon.
 
-```jsx
-<Button pressed={on} onPress={() => setOn(!on)}>Bold</Button>
+```tsx
+import {Button} from "@aurea-uds/react";
+
+// Before — removed in 0.76.0, no longer compiles:
+// <Button pressed={on} onPress={() => setOn(!on)}>Bold</Button>
 ```
 
 ```tsx
-<Toggle pressed={on} onPressedChange={setOn}>Bold</Toggle>
+import {Toggle} from "@aurea-uds/react";
+
+export function Example() {
+  return <Toggle pressed={on} onPressedChange={setOn}>Bold</Toggle>;
+}
 ```
 
 ## The yellow text color
@@ -76,10 +83,16 @@ What stays the same: with nothing for the sidebar (no `navItems`, `navigation` o
 
 To keep the frame you had, pass the old values:
 
-```jsx
-<AppShell layout="app" sidebarCollapsible={false} themeToggle={false} brand={brand} navItems={items}>
-  {children}
-</AppShell>
+```tsx
+import {AppShell} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell layout="app" sidebarCollapsible={false} themeToggle={false} brand={brand} navItems={items}>
+      {children}
+    </AppShell>
+  );
+}
 ```
 
 If you already used `layout="sidebar"` with the floating sidebar, add `sidebarVariant="floating"`. If you already put a `ThemeToggle` in `topbarActions`, pass `themeToggle={false}`, or you get two.

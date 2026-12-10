@@ -9,8 +9,14 @@ import {Toolbar, ToolbarButton} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Toolbar label="Formatting">
-  <ToolbarButton pressed leadingIcon="text-b">Bold</ToolbarButton>
-  <ToolbarButton leadingIcon="text-italic">Italic</ToolbarButton>
-</Toolbar>
+import {Toolbar, ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar label="Formatting">
+      <ToolbarButton pressed leadingIcon="text-b">Bold</ToolbarButton>
+      <ToolbarButton leadingIcon="text-italic">Italic</ToolbarButton>
+    </Toolbar>
+  );
+}
 ```

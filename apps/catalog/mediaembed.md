@@ -9,12 +9,18 @@ import {MediaEmbed} from "@aurea-uds/react";
 ```
 
 ```tsx
-<MediaEmbed
-  src="https://www.youtube.com/embed/VIDEO_ID"
-  title="Official trailer"
-  poster="/trailers/cover.jpg"
-  href="https://www.youtube.com/watch?v=VIDEO_ID"
-/>
+import {MediaEmbed} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <MediaEmbed
+      src="https://www.youtube.com/embed/VIDEO_ID"
+      title="Official trailer"
+      poster="/trailers/cover.jpg"
+      href="https://www.youtube.com/watch?v=VIDEO_ID"
+    />
+  );
+}
 ```
 
 ## Examples
@@ -24,11 +30,17 @@ import {MediaEmbed} from "@aurea-uds/react";
 A poster taller than it is wide — a video shot upright on a phone — is shown whole, with a blurred copy of it filling the frame behind. A landscape poster fills the frame.
 
 ```tsx
-<MediaEmbed
-  src="https://www.youtube.com/embed/VIDEO_ID"
-  title="Behind the scenes"
-  poster="/shorts/cover.jpg"
-/>
+import {MediaEmbed} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <MediaEmbed
+      src="https://www.youtube.com/embed/VIDEO_ID"
+      title="Behind the scenes"
+      poster="/shorts/cover.jpg"
+    />
+  );
+}
 ```
 
 ## API Reference

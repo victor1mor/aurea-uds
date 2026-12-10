@@ -9,9 +9,25 @@ import {usePortalContainer} from "@aurea-uds/react";
 ```
 
 ```tsx
-// Configurado UMA vez, no provider — não é prop de componente.
-<AureaProvider portalContainer={ref.current}>…</AureaProvider>
+import {useRef, type ReactNode} from "react";
+import {createPortal} from "react-dom";
+import {AureaProvider, usePortalContainer} from "@aurea-uds/react";
 
-// E lido por quem monta um popup próprio, para cair no mesmo lugar:
-const container = usePortalContainer();
+// Your own popup lands in the same node as every Aurea popup.
+function MyPopup({children}: {children: ReactNode}) {
+  const container = usePortalContainer();
+  return createPortal(children, container ?? document.body);
+}
+
+export function App() {
+  const layer = useRef<HTMLDivElement>(null);
+  return (
+    <>
+      <AureaProvider portalContainer={layer.current}>
+        <MyPopup>Hello</MyPopup>
+      </AureaProvider>
+      <div ref={layer} />
+    </>
+  );
+}
 ```

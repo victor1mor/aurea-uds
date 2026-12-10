@@ -15,9 +15,17 @@ cp node_modules/@aurea-uds/icons/dist/aurea-icons.svg public/
 Then tell the provider where it is, once:
 
 ```tsx
-<AureaProvider spriteUrl="/aurea-icons.svg">
-  <App />
-</AureaProvider>
+import {AureaProvider} from "@aurea-uds/react";
+// Your app's own components (not part of Aurea): replace with yours.
+import {App} from "./your-app";
+
+export function Example() {
+  return (
+    <AureaProvider spriteUrl="/aurea-icons.svg">
+      <App />
+    </AureaProvider>
+  );
+}
 ```
 
 The default is `/aurea-icons.svg`, which only works when the app is served from the root of the domain. Under any other path, set `spriteUrl`, or every icon of every component fails without an error. If your bundler emits the file, pass the URL it gives you. A page that inlines the symbols itself passes `spriteUrl=""`, so the reference stays local.
@@ -27,18 +35,28 @@ The default is `/aurea-icons.svg`, which only works when the app is served from 
 `Icon` draws one glyph. Its size follows the icon scale (`sm`, `md`, `lg`, `xl`), which stays the same in every density. It takes the color of the text around it, unless you pass `color` (`<Icon name="check-circle" color="var(--success-400)" />`).
 
 ```tsx
-<Cluster>
-  <Icon name="house" />
-  <Icon name="house" weight="fill" />
-  <Icon name="bell" size="lg" />
-  <Icon name="bell" size="lg" weight="fill" />
-</Cluster>
+import {Cluster, Icon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Cluster>
+      <Icon name="house" />
+      <Icon name="house" weight="fill" />
+      <Icon name="bell" size="lg" />
+      <Icon name="bell" size="lg" weight="fill" />
+    </Cluster>
+  );
+}
 ```
 
 An `Icon` is decorative by default: it renders with `aria-hidden="true"`. The meaning goes in text next to it, or in the `label` of an `IconButton`. When the icon stands alone and carries meaning, give it a `label`: it becomes an image with that name (`<Icon name="warning" label="Needs attention" />`).
 
 ```tsx
-<IconButton icon="gear" label="Settings" />
+import {IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return <IconButton icon="gear" label="Settings" />;
+}
 ```
 
 Most components take an icon by name too: `leadingIcon` and `trailingIcon` on `Button`, `icon` on `IconButton` and on navigation items, `leadingIcon` on menu items.
@@ -54,7 +72,10 @@ Most components take an icon by name too: `leadingIcon` and `trailingIcon` on `B
 The name is the Phosphor name, exactly as Phosphor writes it. TypeScript checks it in `Icon` and in the props that take an icon. A wrong name does not compile:
 
 ```tsx
+import {Icon} from "@aurea-uds/react";
+
 const right = <Icon name="caret-down" />;
+
 // @ts-expect-error: the Phosphor name is caret-down
 const wrong = <Icon name="chevron-down" />;
 ```
@@ -71,6 +92,7 @@ There are two ways to add a glyph that the set does not have, such as your logo.
 
 ```tsx
 import type {SVGAttributes} from "react";
+import {Button} from "@aurea-uds/react";
 
 function Router(props: SVGAttributes<SVGSVGElement>) {
   return (
@@ -81,7 +103,9 @@ function Router(props: SVGAttributes<SVGSVGElement>) {
   );
 }
 
-<Button leadingIcon={Router}>Add router</Button>
+export function Example() {
+  return <Button leadingIcon={Router}>Add router</Button>;
+}
 ```
 
 ### Add names to a sprite
@@ -89,11 +113,15 @@ function Router(props: SVGAttributes<SVGSVGElement>) {
 If you serve your own sprite, declare its names once. From then on they type-check like the Phosphor names:
 
 ```tsx
+import {Icon} from "@aurea-uds/react";
+
 declare module "@aurea-uds/react" {
   interface AureaIconNames { brand: true }
 }
 
-<Icon name="brand" />
+export function Example() {
+  return <Icon name="brand" />;
+}
 ```
 
 The symbol id in the sprite is `i-` followed by the name. To mix two sprites on one page, pass `spriteUrl` on the single `Icon` that reads the second one.
@@ -115,12 +143,18 @@ Without React, point straight at the symbol. The id is `i-` plus the name, and `
 import House from "@aurea-uds/native/icons/house";
 import HouseFill from "@aurea-uds/native/icons/house-fill";
 import {AureaProvider, criarRegistroDeIcones} from "@aurea-uds/native";
+// Your app's own components (not part of Aurea): replace with yours.
+import {App} from "./your-app";
 
-const ICONS = criarRegistroDeIcones({house: House, "house-fill": HouseFill});
+export function Example() {
+  const ICONS = criarRegistroDeIcones({house: House, "house-fill": HouseFill});
 
-<AureaProvider icons={ICONS}>
-  <App />
-</AureaProvider>
+  return (
+    <AureaProvider icons={ICONS}>
+      <App />
+    </AureaProvider>
+  );
+}
 ```
 
 Components look icons up by name in this registry. Register the filled form under the `-fill` key; when it is missing, the regular form is drawn. A name that is not registered draws nothing, and a warning names it during development.

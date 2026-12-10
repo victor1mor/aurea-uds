@@ -9,7 +9,15 @@ import {KPI} from "@aurea-uds/react";
 ```
 
 ```tsx
-<KPI label="Revenue" value="$48.2k" trend="+12%" />
-<KPI label="Churn" value="1.8%" trend="-0.3%" />
-<KPI label="Seats" value="312" trend="+18" />
+import {KPI} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <KPI label="Revenue" value="$48.2k" trend="+12%" />
+      <KPI label="Churn" value="1.8%" trend="-0.3%" />
+      <KPI label="Seats" value="312" trend="+18" />
+    </>
+  );
+}
 ```

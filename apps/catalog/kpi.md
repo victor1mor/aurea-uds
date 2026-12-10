@@ -9,7 +9,11 @@ import {KPI} from "@aurea-uds/react";
 ```
 
 ```tsx
-<KPI label="Revenue" value="$48.2k" trend="+12% vs last month" />
+import {KPI} from "@aurea-uds/react";
+
+export function Example() {
+  return <KPI label="Revenue" value="$48.2k" trend="+12% vs last month" />;
+}
 ```
 
 ## Examples
@@ -19,11 +23,17 @@ import {KPI} from "@aurea-uds/react";
 countUp rolls the number up from zero the first time it is on screen; side by side, each starts a moment after the one before. The screen reader always hears the value.
 
 ```tsx
-<Grid min="sm">
-  <KPI countUp label="Customers" value="12,480" />
-  <KPI countUp label="Revenue" value="$98.3k" />
-  <KPI countUp label="Satisfaction" value="97%" />
-</Grid>
+import {Grid, KPI} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Grid min="sm">
+      <KPI countUp label="Customers" value="12,480" />
+      <KPI countUp label="Revenue" value="$98.3k" />
+      <KPI countUp label="Satisfaction" value="97%" />
+    </Grid>
+  );
+}
 ```
 
 ### Tones
@@ -31,9 +41,17 @@ countUp rolls the number up from zero the first time it is on screen; side by si
 What the change means, apart from its direction: a cost going up is bad news, so the tone is set by you, not guessed.
 
 ```tsx
-<KPI label="Revenue" value="$48.2k" trend="+12% vs last month" direction="up" tone="neutral" />
-<KPI label="Revenue" value="$48.2k" trend="+12% vs last month" direction="up" tone="success" />
-<KPI label="Revenue" value="$48.2k" trend="+12% vs last month" direction="up" tone="danger" />
+import {KPI} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <KPI label="Revenue" value="$48.2k" trend="+12% vs last month" direction="up" tone="neutral" />
+      <KPI label="Revenue" value="$48.2k" trend="+12% vs last month" direction="up" tone="success" />
+      <KPI label="Revenue" value="$48.2k" trend="+12% vs last month" direction="up" tone="danger" />
+    </>
+  );
+}
 ```
 
 ### Brand, with bars
@@ -41,11 +59,17 @@ What the change means, apart from its direction: a cost going up is bad news, so
 variant="brand" is the yellow card; bars puts a bar per period under the number. Each bar is a button: hover, focus or click chooses it, and the reading above says its label and value.
 
 ```tsx
-<KPI variant="brand" label="Revenue" value="$48.2k" trend="+12%" direction="up" bars={[
-  {label: "Jan", value: "$31k", amount: 31}, {label: "Feb", value: "$35k", amount: 35},
-  {label: "Mar", value: "$33k", amount: 33}, {label: "Apr", value: "$40k", amount: 40},
-  {label: "May", value: "$44k", amount: 44}, {label: "Jun", value: "$48.2k", amount: 48.2},
-]} />
+import {KPI} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <KPI variant="brand" label="Revenue" value="$48.2k" trend="+12%" direction="up" bars={[
+      {label: "Jan", value: "$31k", amount: 31}, {label: "Feb", value: "$35k", amount: 35},
+      {label: "Mar", value: "$33k", amount: 33}, {label: "Apr", value: "$40k", amount: 40},
+      {label: "May", value: "$44k", amount: 44}, {label: "Jun", value: "$48.2k", amount: 48.2},
+    ]} />
+  );
+}
 ```
 
 ### Numbers that roll
@@ -53,7 +77,11 @@ variant="brand" is the yellow card; bars puts a bar per period under the number.
 A text or number value rolls when it changes: each digit turns the way the number moved, and the digits stop from left to right. From 9,999 to 10,000 a new column opens. At rest it is the same text, and the screen reader hears the value, never the reels.
 
 ```tsx
-<KPI label="Revenue" value={"$" + revenue.toLocaleString("en-US")} trend="+12% vs last month" direction="up" />
+import {KPI} from "@aurea-uds/react";
+
+export function Example() {
+  return <KPI label="Revenue" value={"$" + revenue.toLocaleString("en-US")} trend="+12% vs last month" direction="up" />;
+}
 ```
 
 ## API Reference

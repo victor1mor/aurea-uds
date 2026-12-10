@@ -48,7 +48,7 @@ export default function componente(site, f, i) {
   const frase = resto.find(e => e.type === "p");
   const caixa = resto.find(e => ehCaixa(e));
   const pontos = resto.find(e => e.type === "ul");
-  const linhaDoImport = texto(codigoDoImport) || `import {${f.name}} from "@aurea-uds/react";`;
+  const linhaDoImport = texto(codigoDoImport) || site.importDe(f.name);
   const pacote = (linhaDoImport.match(/from\s+"([^"]+)"/) || [])[1] || "@aurea-uds/react";
   const lede = texto(achar(raiz, e => e.props?.className === "page-lede")) || f.summary;
   const exemplos = filhos(exemplosSec).filter(e => e.props?.className === "example").map(e => {
@@ -152,16 +152,22 @@ function palcoDeTestes(site, f, linhaDoImport) {
   let ordem = null;
   if (daPeca.length) {
     // VARIANT: as do exemplo principal (com o rótulo de cada uma), ou as da ficha.
-    const doExemplo = [...new Map(daPeca.filter(e => typeof e.props.variant === "string").map(e => [e.props.variant, e])).entries()];
-    const variacoes = nomeDaProp("variant") ? (doExemplo.length > 1 ? doExemplo : (f.variants || []).map(v => [v, daPeca[0]])).slice(0, MAX_VARIACOES) : [];
-    const tamanhos = nomeDaProp("size") ? (f.sizes || []) : [];
-    // Só a prop do TIPO certo: o `loading` do `Image` é "lazy" | "eager", não um estado.
+    // A escala mora na prop que a ficha diz (`variantProp`, `sizeProp`): o `surface` da `Section`, o `mode` do `AccessGate`.
+    // Antes o palco escrevia sempre `variant=` e `size=`, e a `Section` saía com `variant="background"`, que o tipo recusa
+    // (AUR-013, a auditoria da Codex, 10/12/2026).
+    const pV = f.variantProp || "variant", pT = f.sizeProp || "size";
+    const doExemplo = [...new Map(daPeca.filter(e => typeof e.props[pV] === "string").map(e => [e.props[pV], e])).entries()];
+    const variacoes = nomeDaProp(pV) ? (doExemplo.length > 1 ? doExemplo : (f.variants || []).map(v => [v, daPeca[0]])).slice(0, MAX_VARIACOES) : [];
+    const tamanhos = nomeDaProp(pT) ? (f.sizes || []) : [];
+    // Só a prop do TIPO certo: o `loading` do `Image` é "lazy" | "eager", não um estado. E só a que existe NA WEB: o
+    // `invalid` do `Input` é do nativo ("Native only" na ficha), e na web ele ia para o DOM (AUR-013).
     let estados = ESTADOS.filter(([n, valor]) => { const t = String(nomeDaProp(n)?.type || "");
+      if (/^Native only/i.test(String(nomeDaProp(n)?.description || ""))) return false;
       return valor === "boolean" ? /^boolean$/.test(t.trim()) : /Icon/.test(t); });
     const conta = () => Math.max(variacoes.length, 1) * Math.max(tamanhos.length, 1) * 2 ** estados.length;
     while (conta() > MAX_FORMAS && estados.length) estados = estados.slice(0, -1);
-    const padraoDoTamanho = nomeDaProp("size")?.default;
-    const tamanhoInicial = tamanhos.includes(daPeca[0].props.size) ? daPeca[0].props.size : tamanhos.includes(padraoDoTamanho) ? padraoDoTamanho : tamanhos[0];
+    const padraoDoTamanho = nomeDaProp(pT)?.default;
+    const tamanhoInicial = tamanhos.includes(daPeca[0].props[pT]) ? daPeca[0].props[pT] : tamanhos.includes(padraoDoTamanho) ? padraoDoTamanho : tamanhos[0];
     if (variacoes.length > 1) escolhas.push({id: "variant", rotulo: "Variant", valores: variacoes.map(([v]) => v)});
     if (tamanhos.length > 1) escolhas.push({id: "size", rotulo: "Size", valores: tamanhos, inicial: tamanhoInicial});
     const listaV = variacoes.length ? variacoes : [[null, daPeca[0]]];
@@ -172,13 +178,20 @@ function palcoDeTestes(site, f, linhaDoImport) {
     try {
       for (const [v, el] of listaV) for (const t of listaT) for (let bits = 0; bits < 2 ** estados.length; bits++) {
         const props = {};
-        if (v != null) props.variant = v;
-        if (t != null) props.size = t;
+        if (v != null) props[pV] = v;
+        if (t != null) props[pT] = t;
+        // O ramo do tipo que pede uma prop (o cartão `interactive` só existe com `render`, o `brand` com `action`).
+        Object.assign(props, RAMOS[f.name]?.[v]?.(site) || {});
         estados.forEach(([n, valor], k) => { if (bits & (1 << k)) props[n] = valor === "boolean" ? true : valor; });
         const elemento = site.h(el.type, {...el.props, ...props, key: undefined});
         const chave = [v ?? "", t ?? "", ...estados.map((_, k) => (bits & (1 << k)) ? 1 : 0)].join("|");
+        // O arquivo inteiro (AUR-013): o import de cada peça que o código usa, pela porta dela, e a função que devolve.
+        const {codigo, usados: todosOsUsados} = codigoDe(f, el, props, site.nomeDoComponente);
+        const doReact = todosOsUsados.filter(n => n.startsWith("type ")).map(n => n.slice(5));
+        const usados = todosOsUsados.filter(n => !n.startsWith("type "));
         formas.push({chave, html: desenhar(site, elemento, `palco-${slug(f.name)}-${formas.length}-`),
-          codigo: `${linhaDoImport}\n\n${codigoDe(f, el, props)}`});
+          codigo: `${doReact.length ? `import type {${doReact.join(", ")}} from "react";\n` : ""}${site.importsDe(usados, "web", f.name)}\n\nexport function Example() {\n  return ${codigo.includes("\n")
+            ? `(\n    ${codigo.replace(/\n/g, "\n    ")}\n  )` : codigo};\n}`});
       }
     } catch { formas = []; }
     if (formas.length) {
@@ -220,22 +233,93 @@ function palcoDeTestes(site, f, linhaDoImport) {
       dangerouslySetInnerHTML: {__html: JSON.stringify(ordem).replace(/</g, "\\u003c")}}) : null);
 }
 
-// O código de uma forma, como o consumidor escreveria: as props simples do exemplo e as escolhidas; o padrão da ficha não
-// se escreve (a não ser a variante, como no desenho).
-function codigoDe(f, el, escolhidas) {
-  const padrao = Object.fromEntries((f.props || []).map(p => [p.name, p.default]));
+// O código de uma forma, como o consumidor escreveria: TODAS as props do exemplo e as escolhidas; o padrão da ficha não se
+// escreve (a não ser a variante, como no desenho).
+//
+// AUR-013 (a auditoria da Codex, 10/12/2026): antes só saíam as props simples (texto, número, `true`); a lista (`items`), o
+// objeto, a peça (`trigger={<Button>}`), a função e o filho que é peça sumiam, e o código que o Copy entregava não compilava
+// (79 de 734 formas: `items` faltando, texto onde a peça exige um elemento). Agora o valor inteiro vira código: a peça vira
+// JSX pelo nome que o pacote exporta, a lista e o objeto viram literal, o `on…` vira `() => {}`. O que não tem como virar
+// código (uma peça interna do site) vira uma variável com o nome da prop — o dado do app, declarado como contexto.
+export function codigoDe(f, el, escolhidas, nomeDe) {
+  // A variante (a prop dela) sempre se escreve, como no desenho; o resto, só quando foge do padrão.
+  const padrao = Object.fromEntries((f.props || []).filter(p => p.name !== (f.variantProp || "variant")).map(p => [p.name, p.default]));
   const props = {...el.props, ...escolhidas};
-  const attrs = Object.entries(props).filter(([k, v]) => k !== "children" && k !== "key"
-    && !(k !== "variant" && padrao[k] != null && String(v) === String(padrao[k]))).map(([k, v]) =>
-    typeof v === "string" ? ` ${k}="${v}"` : v === true ? ` ${k}` : typeof v === "number" ? ` ${k}={${v}}` : null).filter(Boolean).join("");
-  const c = props.children;
-  const dentro = c == null || c === false ? "" : typeof c === "string" || typeof c === "number" ? String(c)
-    : Array.isArray(c) && c.every(x => typeof x === "string" || typeof x === "number") ? c.join("") : "…";
-  return dentro ? `<${f.name}${attrs}>${dentro}</${f.name}>` : `<${f.name}${attrs} />`;
+  const usados = new Set([f.name]);
+  const codigo = elementoEmJsx(f.name, props, padrao, nomeDe, usados, 0);
+  return {codigo, usados: [...usados]};
+}
+const IDENT = /^[A-Za-z_$][\w$]*$/;
+const recuo = n => "  ".repeat(n);
+// Um valor qualquer como expressão de código. `null` quando não dá (a peça interna do site, um símbolo).
+function valorEmCodigo(v, nomeDe, usados, nivel) {
+  if (v === null) return "null";
+  if (v === undefined) return "undefined";
+  if (typeof v === "string") return JSON.stringify(v);
+  if (typeof v === "number" || typeof v === "boolean") return String(v);
+  if (typeof v === "function") return null;
+  if (Array.isArray(v)) {
+    const partes = v.map(x => valorEmCodigo(x, nomeDe, usados, nivel + 1));
+    if (partes.some(x => x == null)) return null;
+    const curto = `[${partes.join(", ")}]`;
+    return curto.length <= 72 && !curto.includes("\n") ? curto : `[\n${partes.map(x => recuo(nivel + 1) + x).join(",\n")},\n${recuo(nivel)}]`;
+  }
+  if (typeof v === "object" && v.$$typeof) {
+    const nome = typeof v.type === "string" ? v.type : nomeDe(v.type);
+    if (!nome) return null;
+    return elementoEmJsx(nome, v.props || {}, {}, nomeDe, usados, nivel);
+  }
+  if (typeof v === "object" && Object.getPrototypeOf(v) === Object.prototype) {
+    const partes = [];
+    for (const [k, x] of Object.entries(v)) {
+      if (x === undefined) continue;
+      const c = typeof x === "function" ? (/^on[A-Z]/.test(k) ? "() => {}" : null) : valorEmCodigo(x, nomeDe, usados, nivel + 1);
+      if (c == null) return null;
+      partes.push(`${IDENT.test(k) ? k : JSON.stringify(k)}: ${c}`);
+    }
+    const curto = `{${partes.join(", ")}}`;
+    return curto.length <= 72 && !curto.includes("\n") ? curto : `{\n${partes.map(x => recuo(nivel + 1) + x).join(",\n")},\n${recuo(nivel)}}`;
+  }
+  return null;
+}
+function elementoEmJsx(nome, props, padrao, nomeDe, usados, nivel) {
+  if (/^[A-Z]/.test(nome)) usados.add(nome.split(".")[0]);
+  const attrs = [];
+  for (const [k, v] of Object.entries(props)) {
+    if (k === "children" || k === "key" || k === "ref" || v === undefined) continue;
+    if (padrao[k] != null && String(v) === String(padrao[k])) continue;
+    if (v === true) { attrs.push(k); continue; }
+    if (typeof v === "string" && !/["\n{}<>]/.test(v)) { attrs.push(`${k}="${v}"`); continue; }
+    if (typeof v === "function") { attrs.push(`${k}={${/^on[A-Z]/.test(k) ? "() => {}" : k}}`); continue; }
+    const c = valorEmCodigo(v, nomeDe, usados, nivel + 1);
+    // O `style` com variável CSS (`--carousel-slide`) só compila com `as CSSProperties` (o tipo do React não conhece o nome).
+    if (k === "style" && c && v && typeof v === "object" && Object.keys(v).some(n => n.startsWith("--"))) { usados.add("type CSSProperties"); attrs.push(`${k}={${c} as CSSProperties}`); continue; }
+    attrs.push(`${k}={${c ?? k}}`);
+  }
+  const filhos = [props.children].flat(Infinity).filter(c => c != null && c !== false && c !== true && c !== "");
+  const dentro = filhos.map(c => typeof c === "string" || typeof c === "number" ? (/[{}<>]/.test(String(c)) ? `{${JSON.stringify(String(c))}}` : String(c))
+    : (valorEmCodigo(c, nomeDe, usados, nivel + 1) ?? "{children}"));
+  const abre = attrs.join(" ");
+  const longo = abre.length > 60 || abre.includes("\n");
+  const cabeca = longo ? `<${nome}\n${attrs.map(a => recuo(nivel + 1) + a).join("\n")}\n${recuo(nivel)}` : `<${nome}${abre ? " " + abre : ""}`;
+  if (!dentro.length) return `${cabeca}${longo ? "" : " "}/>`;
+  const curto = dentro.every(d => !d.includes("\n")) && dentro.join("").length <= 48 && !longo;
+  return curto ? `${cabeca}>${dentro.join("")}</${nome}>`
+    : `${cabeca}>\n${dentro.map(d => recuo(nivel + 1) + d).join("\n")}\n${recuo(nivel)}</${nome}>`;
 }
 
 // ── a Styling Reference: cada grupo de nomes, em chips que copiam ──
 const MAX_TOKENS = 12;
+// As props que um ramo do tipo exige e o exemplo principal não traz: o `Card variant="interactive"` só compila com
+// `render` (a peça que navega), o `brand` com `action` (AUR-013). O palco desenha e escreve a forma com elas.
+const RAMOS = {
+  // O `mode="disable"` do `AccessGate` só existe com `reason` (a dica que diz por que está desligado).
+  AccessGate: {disable: () => ({reason: "Only editors can publish."})},
+  Card: {
+    interactive: ({h}) => ({render: h("a", {href: "#"})}),
+    brand: ({h, A}) => ({action: h(A.Button, null, "Get started")}),
+  },
+};
 function referencia(site, f) {
   const {h, Fragment, A} = site;
   const cap = k => k[0].toUpperCase() + k.slice(1);

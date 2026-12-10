@@ -9,15 +9,19 @@ import {BottomNav} from "@aurea-uds/react";
 ```
 
 ```tsx
-const items: SidebarItem[] = [
-  {id: "garage", label: "Garage", icon: "car", href: "/"},
-  {id: "fuel", label: "Fuel", icon: "gas-pump", href: "/fuel",
-    badge: <Badge size="xs" variant="danger" emphasis="solid">3</Badge>},
-  {id: "service", label: "Service", icon: "wrench", href: "/service"},
-  {id: "me", label: "Profile", icon: "user", href: "/me"},
-];
+import {Badge, BottomNav, SidebarItem} from "@aurea-uds/react";
 
-<BottomNav variant="edge" label="Garage" current={route} items={items} />
+export function Example() {
+  const items: SidebarItem[] = [
+    {id: "garage", label: "Garage", icon: "car", href: "/"},
+    {id: "fuel", label: "Fuel", icon: "gas-pump", href: "/fuel",
+      badge: <Badge size="xs" variant="danger" emphasis="solid">3</Badge>},
+    {id: "service", label: "Service", icon: "wrench", href: "/service"},
+    {id: "me", label: "Profile", icon: "user", href: "/me"},
+  ];
+
+  return <BottomNav variant="edge" label="Garage" current={route} items={items} />;
+}
 ```
 
 - TWO AXES, and they do not mix. `variant` says where the bar sits — `edge` against the screen, `floating` as a loose pill. `indicator` says what SHAPE marks the current item. The meaning never changes with the shape: current is always gold.
@@ -49,7 +53,11 @@ const items: SidebarItem[] = [
 The bar floats, and the current item gets a soft brand-tinted container around icon and label. The lightest of the filled indicators.
 
 ```tsx
-<BottomNav indicator="subtle" label="Garage" current={route} items={items} />
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return <BottomNav indicator="subtle" label="Garage" current={route} items={items} />;
+}
 ```
 
 ### Floating pill — the same container, fully rounded
@@ -57,7 +65,11 @@ The bar floats, and the current item gets a soft brand-tinted container around i
 Identical to subtle except for the radius. Nothing else changes, which is the point of separating layout from indicator.
 
 ```tsx
-<BottomNav indicator="pill" label="Garage" current={route} items={items} />
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return <BottomNav indicator="pill" label="Garage" current={route} items={items} />;
+}
 ```
 
 ### Floating circle — the fill wraps only the icon
@@ -65,7 +77,11 @@ Identical to subtle except for the radius. Nothing else changes, which is the po
 The label stays below the circle, outside it. This is what a messaging app does, and it is the shape that survives long names.
 
 ```tsx
-<BottomNav indicator="circle" label="Garage" current={route} items={items} />
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return <BottomNav indicator="circle" label="Garage" current={route} items={items} />;
+}
 ```
 
 ### Floating circle raised — depth instead of colour
@@ -73,7 +89,11 @@ The label stays below the circle, outside it. This is what a messaging app does,
 The circle becomes a surface of its own, lifted off the bar. The only indicator that separates by elevation rather than by fill.
 
 ```tsx
-<BottomNav indicator="circle-raised" label="Garage" current={route} items={items} />
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return <BottomNav indicator="circle-raised" label="Garage" current={route} items={items} />;
+}
 ```
 
 ### Floating circle bold — solid gold
@@ -81,7 +101,11 @@ The circle becomes a surface of its own, lifted off the bar. The only indicator 
 The only indicator that fills with the brand colour, so it is the only one that flips the whole foreground — icon, label and counter inside the shape.
 
 ```tsx
-<BottomNav indicator="circle-bold" label="Garage" current={route} items={items} />
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return <BottomNav indicator="circle-bold" label="Garage" current={route} items={items} />;
+}
 ```
 
 ### Floating circle subtle — a ring, no fill
@@ -89,7 +113,11 @@ The only indicator that fills with the brand colour, so it is the only one that 
 A soft disc behind the icon frame (no line since 0.34.0). It marks position without adding mass, which is what a navigation bar wants.
 
 ```tsx
-<BottomNav indicator="circle-outline" label="Garage" current={route} items={items} />
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return <BottomNav indicator="circle-outline" label="Garage" current={route} items={items} />;
+}
 ```
 
 ### Floating capsule — a wide pill behind the icon
@@ -97,7 +125,11 @@ A soft disc behind the icon frame (no line since 0.34.0). It marks position with
 A 56 × 32 gold capsule behind the icon only, the active indicator of the design reference. The label stays below it, so the shape never stretches with a long name.
 
 ```tsx
-<BottomNav indicator="capsule" label="Garage" current={route} items={items} />
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return <BottomNav indicator="capsule" label="Garage" current={route} items={items} />;
+}
 ```
 
 ### Floating expand — only the current item says its name
@@ -105,7 +137,11 @@ A 56 × 32 gold capsule behind the icon only, the active indicator of the design
 The other items show the icon alone; the current one becomes a gold capsule with the name beside the icon. Its slot is fixed, so the bar never changes size.
 
 ```tsx
-<BottomNav indicator="expand" label="Garage" current={route} items={items} />
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return <BottomNav indicator="expand" label="Garage" current={route} items={items} />;
+}
 ```
 
 ### A dot, when there is no number
@@ -113,15 +149,21 @@ The other items show the icon alone; the current one becomes a gold capsule with
 An empty badge is the plain dot that means "something new". It has no accessible name — there is nothing to read — so put the meaning in the label.
 
 ```tsx
-<BottomNav
-  variant="edge"
-  label="Garage"
-  current={route}
-  items={[
-    {id: "garage", label: "Garage", icon: "car", href: "/"},
-    {id: "fuel", label: <>Fuel <span className="sr-only">(new)</span></>, icon: "gas-pump", href: "/fuel", badge: ""},
-  ]}
-/>
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <BottomNav
+      variant="edge"
+      label="Garage"
+      current={route}
+      items={[
+        {id: "garage", label: "Garage", icon: "car", href: "/"},
+        {id: "fuel", label: <>Fuel <span className="sr-only">(new)</span></>, icon: "gas-pump", href: "/fuel", badge: ""},
+      ]}
+    />
+  );
+}
 ```
 
 ### Driven by a router
@@ -129,15 +171,21 @@ An empty badge is the plain dot that means "something new". It has no accessible
 An item without href is a <button>. Same skin, same aria-current — what changes is who performs the navigation. Three to five destinations is the range this component is for; with two, a segmented control usually says it better.
 
 ```tsx
-<BottomNav
-  label="Garage router"
-  current={route}
-  items={[
-    {id: "garage", label: "Garage", icon: "car", onClick: () => go("/")},
-    {id: "fuel", label: "Fuel", icon: "gas-pump", onClick: () => go("/fuel")},
-    {id: "service", label: "Service", icon: "wrench", onClick: () => go("/service")},
-  ]}
-/>
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <BottomNav
+      label="Garage router"
+      current={route}
+      items={[
+        {id: "garage", label: "Garage", icon: "car", onClick: () => go("/")},
+        {id: "fuel", label: "Fuel", icon: "gas-pump", onClick: () => go("/fuel")},
+        {id: "service", label: "Service", icon: "wrench", onClick: () => go("/service")},
+      ]}
+    />
+  );
+}
 ```
 
 ### Disabled item
@@ -145,16 +193,22 @@ An item without href is a <button>. Same skin, same aria-current — what change
 disabled on an item dims it and shows the not-allowed cursor; a tap does nothing. Like the unavailable row of NavList and the disabled tab, it becomes a <button aria-disabled> — a disabled link does not exist in HTML — and stays in the Tab order, so keyboard users know it is there.
 
 ```tsx
-<BottomNav
-  label="Garage disabled"
-  current={route}
-  items={[
-    {id: "garage", label: "Garage", icon: "car", href: "/"},
-    {id: "fuel", label: "Fuel", icon: "gas-pump", href: "/fuel"},
-    {id: "service", label: "Service", icon: "wrench", href: "/service", disabled: true},
-    {id: "me", label: "Profile", icon: "user", href: "/me"},
-  ]}
-/>
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <BottomNav
+      label="Garage disabled"
+      current={route}
+      items={[
+        {id: "garage", label: "Garage", icon: "car", href: "/"},
+        {id: "fuel", label: "Fuel", icon: "gas-pump", href: "/fuel"},
+        {id: "service", label: "Service", icon: "wrench", href: "/service", disabled: true},
+        {id: "me", label: "Profile", icon: "user", href: "/me"},
+      ]}
+    />
+  );
+}
 ```
 
 ### Content width — the pill as wide as its items
@@ -162,7 +216,11 @@ disabled on an item dims it and shows the not-allowed cursor; a tap does nothing
 width="content" sizes the floating pill to its items and centres it, instead of spanning the screen. It only applies while the bar floats; the edge bar stays as wide as the screen.
 
 ```tsx
-<BottomNav width="content" indicator="capsule" label="Garage content" current={route} items={items} />
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return <BottomNav width="content" indicator="capsule" label="Garage content" current={route} items={items} />;
+}
 ```
 
 ### The four older names
@@ -170,10 +228,18 @@ width="content" sizes the floating pill to its items and centres it, instead of 
 flat, surface, pill and dock still work and map onto the pair: flat is edge with no indicator, surface and dock are floating with the circle, pill is floating with the pill. They are deprecated — write variant and indicator instead.
 
 ```tsx
-<BottomNav variant="flat" label="Garage flat" current={route} items={items} />
-<BottomNav variant="surface" label="Garage surface" current={route} items={items} />
-<BottomNav variant="pill" label="Garage pill" current={route} items={items} />
-<BottomNav variant="dock" label="Garage dock" current={route} items={items} />
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <BottomNav variant="flat" label="Garage flat" current={route} items={items} />
+      <BottomNav variant="surface" label="Garage surface" current={route} items={items} />
+      <BottomNav variant="pill" label="Garage pill" current={route} items={items} />
+      <BottomNav variant="dock" label="Garage dock" current={route} items={items} />
+    </>
+  );
+}
 ```
 
 ### The colour of the current item
@@ -181,12 +247,20 @@ flat, surface, pill and dock still work and map onto the pair: flat is edge with
 currentStyle (ADR-0084) — indicator picks the shape, currentStyle the colour; here on the capsule. current (the default), neutral, contrast, brand, ring and plain. Floating and edge bars alike.
 
 ```tsx
-<BottomNav indicator="capsule" currentStyle="current" label="Garage" current={route} items={items} />
-<BottomNav indicator="capsule" currentStyle="neutral" label="Garage" current={route} items={items} />
-<BottomNav indicator="capsule" currentStyle="contrast" label="Garage" current={route} items={items} />
-<BottomNav indicator="capsule" currentStyle="brand" label="Garage" current={route} items={items} />
-<BottomNav indicator="capsule" currentStyle="ring" label="Garage" current={route} items={items} />
-<BottomNav indicator="capsule" currentStyle="plain" label="Garage" current={route} items={items} />
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <BottomNav indicator="capsule" currentStyle="current" label="Garage" current={route} items={items} />
+      <BottomNav indicator="capsule" currentStyle="neutral" label="Garage" current={route} items={items} />
+      <BottomNav indicator="capsule" currentStyle="contrast" label="Garage" current={route} items={items} />
+      <BottomNav indicator="capsule" currentStyle="brand" label="Garage" current={route} items={items} />
+      <BottomNav indicator="capsule" currentStyle="ring" label="Garage" current={route} items={items} />
+      <BottomNav indicator="capsule" currentStyle="plain" label="Garage" current={route} items={items} />
+    </>
+  );
+}
 ```
 
 ### The current item in yellow and white
@@ -194,9 +268,17 @@ currentStyle (ADR-0084) — indicator picks the shape, currentStyle the colour; 
 brand-white (it fails WCAG — white on the yellow measures 1.91:1), white-ring and brand-gradient (the one gradient in a navigation component).
 
 ```tsx
-<BottomNav indicator="capsule" currentStyle="brand-white" label="Garage" current={route} items={items} />
-<BottomNav indicator="capsule" currentStyle="white-ring" label="Garage" current={route} items={items} />
-<BottomNav indicator="capsule" currentStyle="brand-gradient" label="Garage" current={route} items={items} />
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <BottomNav indicator="capsule" currentStyle="brand-white" label="Garage" current={route} items={items} />
+      <BottomNav indicator="capsule" currentStyle="white-ring" label="Garage" current={route} items={items} />
+      <BottomNav indicator="capsule" currentStyle="brand-gradient" label="Garage" current={route} items={items} />
+    </>
+  );
+}
 ```
 
 ### The whole bar in yellow
@@ -204,10 +286,18 @@ brand-white (it fails WCAG — white on the yellow measures 1.91:1), white-ring 
 Every icon and label in ink; the current item marked by bar-ink, bar-ring, bar-plain or bar-light.
 
 ```tsx
-<BottomNav indicator="capsule" currentStyle="bar-ink" label="Garage" current={route} items={items} />
-<BottomNav indicator="capsule" currentStyle="bar-ring" label="Garage" current={route} items={items} />
-<BottomNav indicator="capsule" currentStyle="bar-plain" label="Garage" current={route} items={items} />
-<BottomNav indicator="capsule" currentStyle="bar-light" label="Garage" current={route} items={items} />
+import {BottomNav} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <BottomNav indicator="capsule" currentStyle="bar-ink" label="Garage" current={route} items={items} />
+      <BottomNav indicator="capsule" currentStyle="bar-ring" label="Garage" current={route} items={items} />
+      <BottomNav indicator="capsule" currentStyle="bar-plain" label="Garage" current={route} items={items} />
+      <BottomNav indicator="capsule" currentStyle="bar-light" label="Garage" current={route} items={items} />
+    </>
+  );
+}
 ```
 
 ## API Reference

@@ -43,6 +43,7 @@ Load the fonts, then the Aurea CSS, and put a theme on `<html>`.
 ```tsx
 import "@aurea-uds/fonts/css"; // before the core
 import "@aurea-uds/core/css";
+
 ```
 
 ```html
@@ -76,9 +77,17 @@ A brand is a second palette. It is set with `data-brand`, next to `data-theme`.
 In React, the provider can write it for you, with the same names:
 
 ```tsx
-<AureaProvider brand="cobalt">
-  <App />
-</AureaProvider>
+import {AureaProvider} from "@aurea-uds/react";
+// Your app's own components (not part of Aurea): replace with yours.
+import {App} from "./your-app";
+
+export function Example() {
+  return (
+    <AureaProvider brand="cobalt">
+      <App />
+    </AureaProvider>
+  );
+}
 ```
 
 - **A brand changes color only.** Type, radius, density, space and icons stay Aurea's in every brand.

@@ -188,6 +188,7 @@ export function useDeslize(ref, seletor, chave, { manterFundo = false } = {}) {
         a.onfinish = () => { encerra(); };
     }, [chave]);
 }
+/** The accessible reordering protocol of `SortableList` and `BlockEditor`, for a list of your own: keyboard, pointer and announcements. */
 export function useReorder({ count, order, onReorder, rowSelector, handleSelector }) {
     const s = useAureaStrings();
     const ref = useRef(null);
@@ -355,5 +356,5 @@ export function useReorder({ count, order, onReorder, rowSelector, handleSelecto
             mao.current = { linha, y0: e.clientY, topo0: linha.offsetTop, y: e.clientY };
         }
     };
-    return { ref, pego, aviso, teclado, ponteiroBaixo, ponteiroMove, ponteiroSolta };
+    return { ref, grabbed: pego, announcement: aviso, onHandleKeyDown: teclado, onHandlePointerDown: ponteiroBaixo, onPointerMove: ponteiroMove, onPointerUp: ponteiroSolta };
 }

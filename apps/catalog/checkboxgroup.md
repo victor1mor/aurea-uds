@@ -9,11 +9,17 @@ import {CheckboxGroup, Checkbox} from "@aurea-uds/react";
 ```
 
 ```tsx
-<CheckboxGroup label="Your interests" description="Choose all that apply" name="interests">
-  <Checkbox label="Coding" value="coding" description="Building software" />
-  <Checkbox label="Design" value="design" description="Creating interfaces" />
-  <Checkbox label="Writing" value="writing" description="Content creation" />
-</CheckboxGroup>
+import {Checkbox, CheckboxGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <CheckboxGroup label="Your interests" description="Choose all that apply" name="interests">
+      <Checkbox label="Coding" value="coding" description="Building software" />
+      <Checkbox label="Design" value="design" description="Creating interfaces" />
+      <Checkbox label="Writing" value="writing" description="Content creation" />
+    </CheckboxGroup>
+  );
+}
 ```
 
 - role="group" named by the label; the description and the error are read with it.
@@ -31,10 +37,16 @@ import {CheckboxGroup, Checkbox} from "@aurea-uds/react";
 The error closes the group, and every checkbox is marked invalid.
 
 ```tsx
-<CheckboxGroup label="Notifications" required error="Pick at least one channel">
-  <Checkbox label="E-mail" value="email" />
-  <Checkbox label="SMS" value="sms" />
-</CheckboxGroup>
+import {Checkbox, CheckboxGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <CheckboxGroup label="Notifications" required error="Pick at least one channel">
+      <Checkbox label="E-mail" value="email" />
+      <Checkbox label="SMS" value="sms" />
+    </CheckboxGroup>
+  );
+}
 ```
 
 ## API Reference

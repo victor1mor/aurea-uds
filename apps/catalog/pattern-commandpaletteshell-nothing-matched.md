@@ -9,9 +9,18 @@ import {CommandPaletteShell, EmptyState} from "@aurea-uds/react";
 ```
 
 ```tsx
-<CommandPaletteShell open={open} query={query} onQueryChange={setQuery}>
-  {shown.length
-    ? <div className="menu">{shown.map(renderCommand)}</div>
-    : <EmptyState icon="magnifying-glass" title="No command matches" description="Try a shorter word." />}
-</CommandPaletteShell>
+import {useState} from "react";
+import {CommandPaletteShell, EmptyState} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <CommandPaletteShell open={open} query={query} onQueryChange={setQuery}>
+      {shown.length
+        ? <div className="menu">{shown.map(renderCommand)}</div>
+        : <EmptyState icon="magnifying-glass" title="No command matches" description="Try a shorter word." />}
+    </CommandPaletteShell>
+  );
+}
 ```

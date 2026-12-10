@@ -9,6 +9,12 @@ import {SegmentedControl, Table} from "@aurea-uds/react";
 ```
 
 ```tsx
-<SegmentedControl label="View" value="table"
-  items={[{value:"table",label:"Table"},{value:"cards",label:"Cards"}]} onChange={setView} />
+import {SegmentedControl} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <SegmentedControl label="View" value="table"
+      items={[{value:"table",label:"Table"},{value:"cards",label:"Cards"}]} onChange={setView} />
+  );
+}
 ```

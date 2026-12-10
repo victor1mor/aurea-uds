@@ -9,9 +9,15 @@ import {Collapsible} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Collapsible trigger="Advanced options" defaultOpen>
-  <p>Everything here is optional.</p>
-</Collapsible>
+import {Collapsible} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Collapsible trigger="Advanced options" defaultOpen>
+      <p>Everything here is optional.</p>
+    </Collapsible>
+  );
+}
 ```
 
 ## API Reference

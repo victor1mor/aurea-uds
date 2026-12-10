@@ -5,19 +5,24 @@ Inbox, case history, SLA and escalation: the identity of the case and the channe
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Status, SegmentedControl, DataGrid, Badge, MessageList, MessageComposer, Button} from "@aurea-uds/react";
+import {Avatar, Badge, Button, Card, Code, Heading, Icon, MessageComposer, MessageList, SegmentedControl, Separator, Status, Text} from "@aurea-uds/react";
+import {DataGrid} from "@aurea-uds/react/data-grid";
 ```
 
 ```tsx
 import {useState} from "react";
-import {Badge, Button, Card, Heading, MessageComposer, MessageList, SegmentedControl, Separator, Status, Text} from "@aurea-uds/react";
+import {Badge, Button, Card, Heading, MessageComposer, MessageList, SegmentedControl, Separator, Status, Text,
+  type BadgeVariant} from "@aurea-uds/react";
 import {DataGrid} from "@aurea-uds/react/data-grid";
 
+type Case = {id: string; subject: string; customer: string; sla: string; tone: BadgeVariant; state: string};
+
 export function Inbox({initialCases, initialThreads}) {
-  const [cases, setCases] = useState(initialCases);
+  const [cases, setCases] = useState<Case[]>(initialCases);
   const [threads, setThreads] = useState(initialThreads);
   const [openId, setOpenId] = useState(initialCases[0].id);
-  const current = cases.find(c => c.id === openId);
+  const [queue, setQueue] = useState("All");
+  const current = cases.find(c => c.id === openId) ?? cases[0];
   const setState = (id, state) => setCases(cs => cs.map(c => c.id === id ? {...c, state} : c));
   const reply = (id, body) => {
     setThreads(t => ({...t, [id]: [...t[id], {id: crypto.randomUUID(), author: "You", direction: "outgoing", body}]}));
@@ -28,7 +33,7 @@ export function Inbox({initialCases, initialThreads}) {
     <Card>
       <header><Heading level={3}>Inbox</Heading> <Status variant="warning">3 open</Status></header>
       <Separator />
-      <SegmentedControl label="Queue" items={[{value: "All", label: "All"}, {value: "Open", label: "Open"}]} />
+      <SegmentedControl label="Queue" value={queue} onChange={setQueue} items={[{value: "All", label: "All"}, {value: "Open", label: "Open"}]} />
       <DataGrid
         label="Cases" data={cases} getRowId={c => c.id} filterable
         columns={[

@@ -5,11 +5,17 @@ Inside a Field with `error`, the field turns red like every other field — the 
 ## Usage
 
 ```tsx
-import {NumberField, Field} from "@aurea-uds/react";
+import {Field, NumberField} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Seats" error="Pick at least one seat">
-  <NumberField defaultValue={0} min={0} />
-</Field>
+import {Field, NumberField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Seats" error="Pick at least one seat">
+      <NumberField defaultValue={0} min={0} />
+    </Field>
+  );
+}
 ```

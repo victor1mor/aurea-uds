@@ -5,7 +5,7 @@ Tasks, notes and calendar: offline editing is recoverable and navigating never d
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Status, Switch, ProgressCircle, DataList, Banner, Field, Input, Button, Checkbox, SortableList} from "@aurea-uds/react";
+import {Avatar, Banner, Button, Card, Checkbox, Code, DataList, Field, Heading, Icon, Input, ProgressCircle, Separator, SortableList, Status, Switch, Text} from "@aurea-uds/react";
 ```
 
 ```tsx

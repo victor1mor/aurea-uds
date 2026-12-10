@@ -5,7 +5,7 @@ A device fleet: telemetry, commands and calibration. An unsafe command is gated;
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Status, Button, RadioGroup, Radio, DataList, Banner, Alert, KPI, Progress, Slider, Switch, Timeline, ConfirmDialog} from "@aurea-uds/react";
+import {Alert, Avatar, Banner, Button, Card, Code, ConfirmDialog, DataList, Heading, Icon, KPI, Progress, Radio, RadioGroup, Separator, Slider, Status, Switch, Text, Timeline} from "@aurea-uds/react";
 ```
 
 ```tsx
@@ -40,7 +40,7 @@ export function Device({fleet, limit, calibrate}) {
 
       <div>
         <RadioGroup label="Device" labelHidden value={id} onValueChange={setId}>
-          {Object.entries(fleet).map(([key, x]) => <Radio key={key} value={key} label={x.name} description={x.state} />)}
+          {Object.keys(fleet).map(key => <Radio key={key} value={key} label={fleet[key].name} description={fleet[key].state} />)}
         </RadioGroup>
       </div>
 

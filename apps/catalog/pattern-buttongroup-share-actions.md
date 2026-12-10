@@ -9,9 +9,15 @@ import {ButtonGroup, IconButton} from "@aurea-uds/react";
 ```
 
 ```tsx
-<ButtonGroup label="Share">
-  <IconButton icon="link-simple" label="Copy link" />
-  <IconButton icon="envelope-simple" label="Send by e-mail" />
-  <IconButton icon="download" label="Download" />
-</ButtonGroup>
+import {ButtonGroup, IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ButtonGroup label="Share">
+      <IconButton icon="link-simple" label="Copy link" />
+      <IconButton icon="envelope-simple" label="Send by e-mail" />
+      <IconButton icon="download" label="Download" />
+    </ButtonGroup>
+  );
+}
 ```

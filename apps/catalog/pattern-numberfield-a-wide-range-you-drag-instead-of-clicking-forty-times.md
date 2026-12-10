@@ -9,5 +9,9 @@ import {NumberField} from "@aurea-uds/react";
 ```
 
 ```tsx
-<NumberField label="Opacity" defaultValue={80} min={0} max={100} scrubbable />
+import {NumberField} from "@aurea-uds/react";
+
+export function Example() {
+  return <NumberField label="Opacity" defaultValue={80} min={0} max={100} scrubbable />;
+}
 ```

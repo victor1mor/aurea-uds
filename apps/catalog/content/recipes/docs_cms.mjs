@@ -49,6 +49,7 @@ export function ArticleEditor({article, save, publish}) {
   const [title, setTitle] = useState(article.title);
   const [body, setBody] = useState(article.body);
   const [tags, setTags] = useState(article.tags);
+  const [tab, setTab] = useState("write");
   const words = body.trim().split(/\\s+/).length;
 
   return (
@@ -60,7 +61,7 @@ export function ArticleEditor({article, save, publish}) {
       </header>
       <Separator />
 
-      <Tabs label="Article" panel="plain" tabs={[
+      <Tabs label="Article" value={tab} onChange={setTab} panel="plain" tabs={[
         {id: "write", label: "Write", content: (
           <>
             <Field label="Title"><Input value={title} onChange={e => setTitle(e.target.value)} /></Field>

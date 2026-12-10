@@ -9,11 +9,17 @@ import {Form, Field, Input, Button} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Form errors={errors} onSubmit={values => save(values)}>
-  <Field label="E-mail" name="email"><Input name="email" type="email" /></Field>
-  <Field label="Display name" name="nickname"><Input name="nickname" /></Field>
-  <Button type="submit" variant="primary">Save</Button>
-</Form>
+import {Button, Field, Form, Input} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Form errors={errors} onSubmit={values => save(values)}>
+      <Field label="E-mail" name="email"><Input name="email" type="email" /></Field>
+      <Field label="Display name" name="nickname"><Input name="nickname" /></Field>
+      <Button type="submit" variant="primary">Save</Button>
+    </Form>
+  );
+}
 ```
 
 ## API Reference

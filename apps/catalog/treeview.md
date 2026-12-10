@@ -9,18 +9,24 @@ import {TreeView} from "@aurea-uds/react";
 ```
 
 ```tsx
-<TreeView
-  label="Files"
-  defaultExpandedIds={["src"]}
-  onSelect={node => open(node.id)}
-  items={[
-    {id: "src", label: "src", children: [
-      {id: "index", label: "index.tsx"},
-      {id: "tokens", label: "tokens.css"},
-    ]},
-    {id: "readme", label: "README.md"},
-  ]}
-/>
+import {TreeView} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <TreeView
+      label="Files"
+      defaultExpandedIds={["src"]}
+      onSelect={node => open(node.id)}
+      items={[
+        {id: "src", label: "src", children: [
+          {id: "index", label: "index.tsx"},
+          {id: "tokens", label: "tokens.css"},
+        ]},
+        {id: "readme", label: "README.md"},
+      ]}
+    />
+  );
+}
 ```
 
 ## Examples
@@ -30,18 +36,24 @@ import {TreeView} from "@aurea-uds/react";
 disabled on a node dims it, shows the not-allowed cursor and leaves it grey under the mouse; it cannot be selected, opened or closed. The arrows still reach it (aria-disabled), like the unavailable row of NavList and the disabled tab, so keyboard users know it is there.
 
 ```tsx
-<TreeView
-  label="Project files"
-  defaultExpandedIds={["src"]}
-  items={[
-    {id: "src", label: "src", children: [
-      {id: "index", label: "index.tsx"},
-      {id: "secrets", label: "secrets.env", disabled: true},
-    ]},
-    {id: "build", label: "build", disabled: true, children: [{id: "out", label: "out.js"}]},
-    {id: "readme", label: "README.md"},
-  ]}
-/>
+import {TreeView} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <TreeView
+      label="Project files"
+      defaultExpandedIds={["src"]}
+      items={[
+        {id: "src", label: "src", children: [
+          {id: "index", label: "index.tsx"},
+          {id: "secrets", label: "secrets.env", disabled: true},
+        ]},
+        {id: "build", label: "build", disabled: true, children: [{id: "out", label: "out.js"}]},
+        {id: "readme", label: "README.md"},
+      ]}
+    />
+  );
+}
 ```
 
 ## API Reference

@@ -5,20 +5,26 @@ Pass `topbar` and the bar comes back over the content column only, with the coll
 ## Usage
 
 ```tsx
-import {AppShell, Sidebar, SearchField} from "@aurea-uds/react";
+import {AppShell, SearchField, Sidebar} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AppShell
-  layout="sidebar"
-  sidebarVariant="flush"
-  sidebarCollapsible
-  brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />}
-  topbar={<strong>Reports</strong>}
-  topbarActions={<SearchField aria-label="Search" placeholder="Search…" />}
-  navItems={items}
-  currentNavId="reports"
->
-  <h1>Reports</h1>
-</AppShell>
+import {AppShell, SearchField, Sidebar} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      layout="sidebar"
+      sidebarVariant="flush"
+      sidebarCollapsible
+      brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />}
+      topbar={<strong>Reports</strong>}
+      topbarActions={<SearchField aria-label="Search" placeholder="Search…" />}
+      navItems={items}
+      currentNavId="reports"
+    >
+      <h1>Reports</h1>
+    </AppShell>
+  );
+}
 ```

@@ -9,13 +9,21 @@ import {AccessGate} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AccessGate allowed={can("publish")}>
-  <Button variant="primary">Publish</Button>
-</AccessGate>
+import {AccessGate, Button} from "@aurea-uds/react";
 
-<AccessGate allowed={can("publish")} mode="disable" reason="Only an editor can publish">
-  <Button variant="primary">Publish</Button>
-</AccessGate>
+export function Example() {
+  return (
+    <>
+      <AccessGate allowed={can("publish")}>
+        <Button variant="primary">Publish</Button>
+      </AccessGate>
+      
+      <AccessGate allowed={can("publish")} mode="disable" reason="Only an editor can publish">
+        <Button variant="primary">Publish</Button>
+      </AccessGate>
+    </>
+  );
+}
 ```
 
 ## API Reference

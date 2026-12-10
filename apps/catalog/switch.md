@@ -9,9 +9,17 @@ import {Switch} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Switch label="Email notifications" defaultChecked />
-<Switch label="Weekly digest" />
-<Switch label="Mentions only" />
+import {Switch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Switch label="Email notifications" defaultChecked />
+      <Switch label="Weekly digest" />
+      <Switch label="Mentions only" />
+    </>
+  );
+}
 ```
 
 - role="switch": announced as on/off, which is what an immediate setting is.
@@ -29,11 +37,17 @@ import {Switch} from "@aurea-uds/react";
 Inside a Card, with the section title above: the setting reads as part of that area.
 
 ```tsx
-<Card>
-  <strong>Notifications</strong>
-  <Switch label="Email" defaultChecked />
-  <Switch label="Push" />
-</Card>
+import {Card, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <strong>Notifications</strong>
+      <Switch label="Email" defaultChecked />
+      <Switch label="Push" />
+    </Card>
+  );
+}
 ```
 
 ### With a description, and the switch at the end
@@ -41,9 +55,17 @@ Inside a Card, with the section title above: the setting reads as part of that a
 The muted line under the name, and indicatorPlacement="end" to put the switch after the text — the reference's notification setting.
 
 ```tsx
-<Switch label="Allow notifications" description="Receive push notifications" defaultChecked />
-<Switch label="Allow notifications" description="Receive push notifications" defaultChecked
-  indicatorPlacement="end" />
+import {Switch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Switch label="Allow notifications" description="Receive push notifications" defaultChecked />
+      <Switch label="Allow notifications" description="Receive push notifications" defaultChecked
+        indicatorPlacement="end" />
+    </>
+  );
+}
 ```
 
 ### Controlled, with true or false
@@ -51,9 +73,14 @@ The muted line under the name, and indicatorPlacement="end" to put the switch af
 onCheckedChange hands the app the new value, true or false — the same name on the web and in React Native. onChange still works and still receives the input event.
 
 ```tsx
-const [alerts, setAlerts] = useState(true);
+import {useState} from "react";
+import {Switch} from "@aurea-uds/react";
 
-<Switch label="Price alerts" checked={alerts} onCheckedChange={setAlerts} />
+export function Example() {
+  const [alerts, setAlerts] = useState(true);
+
+  return <Switch label="Price alerts" checked={alerts} onCheckedChange={setAlerts} />;
+}
 ```
 
 ### Without a visible label
@@ -61,7 +88,11 @@ const [alerts, setAlerts] = useState(true);
 When the name is already on screen beside it, labelHidden keeps it for the screen reader only.
 
 ```tsx
-<Switch label="Dark mode" labelHidden defaultChecked />
+import {Switch} from "@aurea-uds/react";
+
+export function Example() {
+  return <Switch label="Dark mode" labelHidden defaultChecked />;
+}
 ```
 
 ### Disabled
@@ -69,8 +100,16 @@ When the name is already on screen beside it, labelHidden keeps it for the scree
 Locked by the plan or by permission — the state stays visible, the control does not.
 
 ```tsx
-<Switch label="Audit log" disabled />
-<Switch label="SSO" defaultChecked disabled />
+import {Switch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Switch label="Audit log" disabled />
+      <Switch label="SSO" defaultChecked disabled />
+    </>
+  );
+}
 ```
 
 ### Sizes
@@ -78,9 +117,17 @@ Locked by the plan or by permission — the state stays visible, the control doe
 The system's size step — sm, md and lg, the same scale as the fields beside it. md is the default.
 
 ```tsx
-<Switch label="Compact mode" defaultChecked size="sm" />
-<Switch label="Sound effects" defaultChecked />
-<Switch label="Large text" defaultChecked size="lg" />
+import {Switch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Switch label="Compact mode" defaultChecked size="sm" />
+      <Switch label="Sound effects" defaultChecked />
+      <Switch label="Large text" defaultChecked size="lg" />
+    </>
+  );
+}
 ```
 
 ### Where the switch sits on a long label
@@ -88,8 +135,16 @@ The system's size step — sm, md and lg, the same scale as the fields beside it
 align: center, the default, centres the switch on the whole block; start puts it at the top, beside the first line. It only changes when the text runs to more than one line. The same prop as the native package.
 
 ```tsx
-<Switch label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
-<Switch align="start" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+import {Switch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Switch label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+      <Switch align="start" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+    </>
+  );
+}
 ```
 
 ## API Reference

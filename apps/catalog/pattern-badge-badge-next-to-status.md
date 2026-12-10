@@ -9,6 +9,14 @@ import {Badge, Status} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Badge>api</Badge>
-<Status variant="online">operational</Status>
+import {Badge, Status} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Badge>api</Badge>
+      <Status variant="online">operational</Status>
+    </>
+  );
+}
 ```

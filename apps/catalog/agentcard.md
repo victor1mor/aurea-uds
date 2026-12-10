@@ -9,13 +9,19 @@ import {AgentCard} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AgentCard
-  name="Curator"
-  model="opus-5"
-  state="running"
-  description="Keeps the reference library tidy."
-  capabilities={[{name: "search", icon: "magnifying-glass"}, {name: "summarise"}]}
-/>
+import {AgentCard} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AgentCard
+      name="Curator"
+      model="opus-5"
+      state="running"
+      description="Keeps the reference library tidy."
+      capabilities={[{name: "search", icon: "magnifying-glass"}, {name: "summarise"}]}
+    />
+  );
+}
 ```
 
 ## Examples
@@ -25,12 +31,20 @@ import {AgentCard} from "@aurea-uds/react";
 The state is a word on the card, not only a colour: idle, running, thinking, paused, error, completed.
 
 ```tsx
-<AgentCard name="Curator" model="opus-5" state="idle" />
-<AgentCard name="Curator" model="opus-5" state="running" />
-<AgentCard name="Curator" model="opus-5" state="thinking" />
-<AgentCard name="Curator" model="opus-5" state="paused" />
-<AgentCard name="Curator" model="opus-5" state="error" />
-<AgentCard name="Curator" model="opus-5" state="completed" />
+import {AgentCard} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <AgentCard name="Curator" model="opus-5" state="idle" />
+      <AgentCard name="Curator" model="opus-5" state="running" />
+      <AgentCard name="Curator" model="opus-5" state="thinking" />
+      <AgentCard name="Curator" model="opus-5" state="paused" />
+      <AgentCard name="Curator" model="opus-5" state="error" />
+      <AgentCard name="Curator" model="opus-5" state="completed" />
+    </>
+  );
+}
 ```
 
 ## API Reference

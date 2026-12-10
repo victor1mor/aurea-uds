@@ -5,15 +5,22 @@ Chart is the frame, not the drawing: it carries the accessible name, the sizing 
 ## Usage
 
 ```tsx
-import {Chart} from "@aurea-uds/react";
+import {Chart} from "@aurea-uds/react/chart";
 ```
 
 ```tsx
-<Chart label="Runs per month">
-  <AreaChart data={data}>
-    <CartesianGrid vertical={false} />
-    <XAxis dataKey="month" tickLine={false} axisLine={false} />
-    <Area dataKey="runs" name="Runs" stroke="var(--chart-2)" fill="var(--chart-2)" fillOpacity={0.15} />
-  </AreaChart>
-</Chart>
+import {Chart} from "@aurea-uds/react/chart";
+import {Area, AreaChart, CartesianGrid, XAxis} from "recharts";
+
+export function Example() {
+  return (
+    <Chart label="Runs per month">
+      <AreaChart data={data}>
+        <CartesianGrid vertical={false} />
+        <XAxis dataKey="month" tickLine={false} axisLine={false} />
+        <Area dataKey="runs" name="Runs" stroke="var(--chart-2)" fill="var(--chart-2)" fillOpacity={0.15} />
+      </AreaChart>
+    </Chart>
+  );
+}
 ```

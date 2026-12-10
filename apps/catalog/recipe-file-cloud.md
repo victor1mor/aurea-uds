@@ -5,7 +5,8 @@ Browse, transfer and restore files with verifiable integrity.
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Status, TreeView, DataList, Progress, Button, DataGrid, FileInput} from "@aurea-uds/react";
+import {Avatar, Button, Card, Code, DataList, FileInput, Heading, Icon, Progress, Separator, Status, Text, TreeView} from "@aurea-uds/react";
+import {DataGrid} from "@aurea-uds/react/data-grid";
 ```
 
 ```tsx
@@ -13,10 +14,12 @@ import {useState} from "react";
 import {Button, Card, Code, DataList, FileInput, Heading, Progress, Separator, Status, TreeView} from "@aurea-uds/react";
 import {DataGrid} from "@aurea-uds/react/data-grid";
 
+type FileRow = {id: string; folder: string; name: string; size?: string; state: string; sum?: string; progress?: number};
+
 export function Files({folders, initialFiles, put}) {
   const [folder, setFolder] = useState(folders[0].id);
-  const [files, setFiles] = useState(initialFiles);
-  const [selected, setSelected] = useState(null);
+  const [files, setFiles] = useState<FileRow[]>(initialFiles);
+  const [selected, setSelected] = useState<string | null>(null);
   const inFolder = files.filter(f => f.folder === folder);
   const file = files.find(f => f.id === selected);
 

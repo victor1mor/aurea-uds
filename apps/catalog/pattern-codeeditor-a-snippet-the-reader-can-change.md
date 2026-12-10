@@ -5,11 +5,19 @@ An editor, not a code block: the reader types. Use it where the change is the po
 ## Usage
 
 ```tsx
-import {CodeEditor} from "@aurea-uds/react";
+import {CodeEditor} from "@aurea-uds/react/code-editor";
 ```
 
 ```tsx
-<CodeEditor defaultValue={`select count(*)
-from runs
-where status = 'failed'`} />
+import {CodeEditor} from "@aurea-uds/react/code-editor";
+
+export function Example() {
+  return (
+    <>
+      <CodeEditor defaultValue={`select count(*)
+      from runs
+      where status = 'failed'`} />
+    </>
+  );
+}
 ```

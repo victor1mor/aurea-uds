@@ -5,17 +5,20 @@ Multi-tenant admin panel: navigate, list, create/edit records, settings and role
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Status, Button, Progress, SegmentedControl, DataGrid, Dialog, Field, Input, Select} from "@aurea-uds/react";
+import {Avatar, Button, Card, Code, Dialog, Field, Heading, Icon, Input, Progress, SegmentedControl, Select, Separator, Status, Text} from "@aurea-uds/react";
+import {DataGrid} from "@aurea-uds/react/data-grid";
 ```
 
 ```tsx
 import {useState} from "react";
 import {Avatar, Button, Card, Code, Dialog, Field, Heading, Icon, Input, Progress, SegmentedControl, Select,
   Separator, Status, Text} from "@aurea-uds/react";
-import {DataGrid} from "@aurea-uds/react/data-grid";
+import {DataGrid, type ColumnDef} from "@aurea-uds/react/data-grid";
+
+type Member = {id: string; name: string; email: string; role: string; state: string};
 
 const tone = {Active: "success", Invited: "info", Suspended: "warning"};
-const columns = [
+const columns: ColumnDef<Member>[] = [
   {accessorKey: "name", header: "Member",
     cell: ({row}) => (
       <>

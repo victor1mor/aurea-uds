@@ -9,19 +9,25 @@ import {Header} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Header
-  variant="flush"
-  divider
-  maxWidth="xl"
-  brand={<strong>Acme</strong>}
-  items={[
-    {id: "home", label: "Home", href: "/"},
-    {id: "pricing", label: "Pricing", href: "/pricing"},
-    {id: "docs", label: "Docs", href: "/docs"},
-  ]}
-  current="pricing"
-  actions={<Button variant="primary" size="sm">Sign up</Button>}
-/>
+import {Button, Header} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Header
+      variant="flush"
+      divider
+      maxWidth="xl"
+      brand={<strong>Acme</strong>}
+      items={[
+        {id: "home", label: "Home", href: "/"},
+        {id: "pricing", label: "Pricing", href: "/pricing"},
+        {id: "docs", label: "Docs", href: "/docs"},
+      ]}
+      current="pricing"
+      actions={<Button variant="primary" size="sm">Sign up</Button>}
+    />
+  );
+}
 ```
 
 ## Examples
@@ -31,9 +37,17 @@ import {Header} from "@aurea-uds/react";
 floating is a detached card; flush merges into the page and frames the window; pill is a capsule floating over the content.
 
 ```tsx
-<Header brand={<strong>Acme</strong>} variant="floating" />
-<Header brand={<strong>Acme</strong>} variant="flush" />
-<Header brand={<strong>Acme</strong>} variant="pill" />
+import {Header} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Header brand={<strong>Acme</strong>} variant="floating" />
+      <Header brand={<strong>Acme</strong>} variant="flush" />
+      <Header brand={<strong>Acme</strong>} variant="pill" />
+    </>
+  );
+}
 ```
 
 ### Content widths
@@ -41,13 +55,21 @@ floating is a detached card; flush merges into the page and frames the window; p
 How far the bar's content grows, on the Container's scale, so the bar lines up with the page below it.
 
 ```tsx
-<Header variant="flush" brand={<strong>Acme</strong>} maxWidth="sm" />
-<Header variant="flush" brand={<strong>Acme</strong>} maxWidth="md" />
-<Header variant="flush" brand={<strong>Acme</strong>} maxWidth="lg" />
-<Header variant="flush" brand={<strong>Acme</strong>} maxWidth="xl" />
-<Header variant="flush" brand={<strong>Acme</strong>} maxWidth="2xl" />
-<Header variant="flush" brand={<strong>Acme</strong>} maxWidth="docs" />
-<Header variant="flush" brand={<strong>Acme</strong>} maxWidth="full" />
+import {Header} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Header variant="flush" brand={<strong>Acme</strong>} maxWidth="sm" />
+      <Header variant="flush" brand={<strong>Acme</strong>} maxWidth="md" />
+      <Header variant="flush" brand={<strong>Acme</strong>} maxWidth="lg" />
+      <Header variant="flush" brand={<strong>Acme</strong>} maxWidth="xl" />
+      <Header variant="flush" brand={<strong>Acme</strong>} maxWidth="2xl" />
+      <Header variant="flush" brand={<strong>Acme</strong>} maxWidth="docs" />
+      <Header variant="flush" brand={<strong>Acme</strong>} maxWidth="full" />
+    </>
+  );
+}
 ```
 
 ### A wide pill that blurs
@@ -55,7 +77,11 @@ How far the bar's content grows, on the Container's scale, so the bar lines up w
 On the pill, maxWidth makes the capsule itself as wide as the Container, and blurred lets what scrolls under it show through, blurred. With reduced transparency, or no blur in the browser, the fill is solid.
 
 ```tsx
-<Header variant="pill" maxWidth="full" blurred brand={<strong>Acme</strong>} />
+import {Header} from "@aurea-uds/react";
+
+export function Example() {
+  return <Header variant="pill" maxWidth="full" blurred brand={<strong>Acme</strong>} />;
+}
 ```
 
 ### Links at the start
@@ -63,15 +89,21 @@ On the pill, maxWidth makes the capsule itself as wide as the Container, and blu
 itemsJustify="start" puts the links right after the brand; end, the default, puts them just before the actions.
 
 ```tsx
-<Header
-  variant="flush"
-  brand={<strong>Acme</strong>}
-  items={[{id: "home", label: "Home", href: "/"}, {id: "docs", label: "Docs", href: "/docs"}]}
-  current="home"
-  itemsJustify="start"
-  navLabel="Links at the start"
-  menuId="header-start-menu"
-/>
+import {Header} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Header
+      variant="flush"
+      brand={<strong>Acme</strong>}
+      items={[{id: "home", label: "Home", href: "/"}, {id: "docs", label: "Docs", href: "/docs"}]}
+      current="home"
+      itemsJustify="start"
+      navLabel="Links at the start"
+      menuId="header-start-menu"
+    />
+  );
+}
 ```
 
 ### The side space of the flush bar
@@ -79,9 +111,17 @@ itemsJustify="start" puts the links right after the brand; end, the default, put
 inset sets the space on the sides of the flush bar: bar, the usual 20; page, the 16 of the page content, so the title lines up with the text below; none, for a bar already inside padded content. The same prop as the native package.
 
 ```tsx
-<Header variant="flush" inset="bar" brand={<strong>Acme</strong>} />
-<Header variant="flush" inset="page" brand={<strong>Acme</strong>} />
-<Header variant="flush" inset="none" brand={<strong>Acme</strong>} />
+import {Header} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Header variant="flush" inset="bar" brand={<strong>Acme</strong>} />
+      <Header variant="flush" inset="page" brand={<strong>Acme</strong>} />
+      <Header variant="flush" inset="none" brand={<strong>Acme</strong>} />
+    </>
+  );
+}
 ```
 
 ## API Reference

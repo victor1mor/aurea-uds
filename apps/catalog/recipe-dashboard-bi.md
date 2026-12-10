@@ -5,7 +5,9 @@ Reading metrics: KPIs, time series, segmentation and drilldown down to the data 
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Heading, Status, SegmentedControl, Button, KPI, Chart, DataGrid} from "@aurea-uds/react";
+import {Avatar, Button, Card, Heading, Icon, KPI, SegmentedControl, Separator, Status, Text} from "@aurea-uds/react";
+import {Chart} from "@aurea-uds/react/chart";
+import {DataGrid} from "@aurea-uds/react/data-grid";
 ```
 
 ```tsx

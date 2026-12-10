@@ -9,8 +9,16 @@ import {Accordion} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Accordion items={[
-  {id: "retry", title: "Retries and timeouts", content: <RetryForm />},
-  {id: "net", title: "Network and proxy", content: <NetworkForm />},
-]} />
+import {Accordion} from "@aurea-uds/react";
+// Your app's own components (not part of Aurea): replace with yours.
+import {NetworkForm, RetryForm} from "./your-app";
+
+export function Example() {
+  return (
+    <Accordion items={[
+      {id: "retry", title: "Retries and timeouts", content: <RetryForm />},
+      {id: "net", title: "Network and proxy", content: <NetworkForm />},
+    ]} />
+  );
+}
 ```

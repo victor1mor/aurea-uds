@@ -9,5 +9,9 @@ import {PasswordField} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Password"><PasswordField autoComplete="current-password" /></Field>
+import {Field, PasswordField} from "@aurea-uds/react";
+
+export function Example() {
+  return <Field label="Password"><PasswordField autoComplete="current-password" /></Field>;
+}
 ```

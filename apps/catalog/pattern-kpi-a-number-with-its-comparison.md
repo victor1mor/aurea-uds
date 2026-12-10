@@ -9,5 +9,9 @@ import {KPI} from "@aurea-uds/react";
 ```
 
 ```tsx
-<KPI label="Runs" value="1,284" trend="+12% vs last week" />
+import {KPI} from "@aurea-uds/react";
+
+export function Example() {
+  return <KPI label="Runs" value="1,284" trend="+12% vs last week" />;
+}
 ```

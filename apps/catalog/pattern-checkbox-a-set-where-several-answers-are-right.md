@@ -9,10 +9,16 @@ import {Checkbox} from "@aurea-uds/react";
 ```
 
 ```tsx
-<fieldset>
-  <legend>Notify me about</legend>
-  <Checkbox label="Failed runs" />
-  <Checkbox label="New members" />
-  <Checkbox label="Weekly summary" />
-</fieldset>
+import {Checkbox} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <fieldset>
+      <legend>Notify me about</legend>
+      <Checkbox label="Failed runs" />
+      <Checkbox label="New members" />
+      <Checkbox label="Weekly summary" />
+    </fieldset>
+  );
+}
 ```

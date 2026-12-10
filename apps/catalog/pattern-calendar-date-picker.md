@@ -5,11 +5,19 @@ In a form, DatePicker is this already. Underneath it is a trigger plus a popover
 ## Usage
 
 ```tsx
-import {Button, Popover, Calendar} from "@aurea-uds/react";
+import {Button, Popover} from "@aurea-uds/react";
+import {Calendar} from "@aurea-uds/react/calendar";
 ```
 
 ```tsx
-<Popover trigger={<Button leadingIcon="calendar">12 August 2026</Button>}>
-  <Calendar mode="single" selected={date} onSelect={setDate} />
-</Popover>
+import {Button, Popover} from "@aurea-uds/react";
+import {Calendar} from "@aurea-uds/react/calendar";
+
+export function Example() {
+  return (
+    <Popover trigger={<Button leadingIcon="calendar">12 August 2026</Button>}>
+      <Calendar mode="single" selected={date} onSelect={setDate} />
+    </Popover>
+  );
+}
 ```

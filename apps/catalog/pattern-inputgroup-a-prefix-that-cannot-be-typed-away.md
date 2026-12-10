@@ -5,12 +5,18 @@ The scheme and host are fixed; only the path is the user's. Showing them as an a
 ## Usage
 
 ```tsx
-import {InputGroup, InputGroupAddon, Input} from "@aurea-uds/react";
+import {Input, InputGroup, InputGroupAddon} from "@aurea-uds/react";
 ```
 
 ```tsx
-<InputGroup>
-  <InputGroupAddon side="start" layout="inline">aureauds.dev/</InputGroupAddon>
-  <Input aria-label="Path" defaultValue="components/button" />
-</InputGroup>
+import {Input, InputGroup, InputGroupAddon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <InputGroup>
+      <InputGroupAddon side="start" layout="inline">aureauds.dev/</InputGroupAddon>
+      <Input aria-label="Path" defaultValue="components/button" />
+    </InputGroup>
+  );
+}
 ```

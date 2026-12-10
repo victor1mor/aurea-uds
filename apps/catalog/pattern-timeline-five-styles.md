@@ -9,9 +9,17 @@ import {Timeline} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Timeline variant="default" items={events} />
-<Timeline variant="ring" items={events} />
-<Timeline variant="latest" items={events} />
-<Timeline variant="time" items={events} />
-<Timeline variant="contrast" items={events} />
+import {Timeline} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Timeline variant="default" items={events} />
+      <Timeline variant="ring" items={events} />
+      <Timeline variant="latest" items={events} />
+      <Timeline variant="time" items={events} />
+      <Timeline variant="contrast" items={events} />
+    </>
+  );
+}
 ```

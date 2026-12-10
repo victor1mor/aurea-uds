@@ -18,8 +18,9 @@
       real.setAttribute("class", "icon" + (estado.tamanho === "md" ? "" : " icon-" + estado.tamanho));
     }
     if (px) px.textContent = PX[estado.tamanho] + "px";
-    if (linha) linha.textContent = "<Icon name=\"" + estado.nome + "\"" + (estado.peso === "fill" ? " weight=\"fill\"" : "") +
-      " size=\"" + estado.tamanho + "\" />";
+    // O arquivo inteiro, como a página o monta (`icons.mjs`, AUR-010): o import, a função e a peça.
+    if (linha) linha.textContent = "import {Icon} from \"@aurea-uds/react\";\n\nexport function Example() {\n  return <Icon name=\"" +
+      estado.nome + "\"" + (estado.peso === "fill" ? " weight=\"fill\"" : "") + " size=\"" + estado.tamanho + "\" />;\n}";
   }
   D.grupoDeBotoes(mesa.querySelector(".icons-grade"), function (ligados) {
     if (ligados[0]) { estado.nome = ligados[0].querySelector(".icons-ladrilho-dentro > span").textContent; desenhar(); }

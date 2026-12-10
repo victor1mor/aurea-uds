@@ -9,7 +9,13 @@ import {Card, Timeline} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <Timeline items={[{title:"Created",time:"09:00"},{title:"Shipped",time:"14:20"}]} />
-</Card>
+import {Card, Timeline} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <Timeline items={[{title:"Created",time:"09:00"},{title:"Shipped",time:"14:20"}]} />
+    </Card>
+  );
+}
 ```

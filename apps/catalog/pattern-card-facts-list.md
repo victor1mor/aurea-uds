@@ -9,7 +9,13 @@ import {Card, DataList} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <DataList items={[{term:"Plan",value:"Pro"},{term:"Seats",value:"12"}]} />
-</Card>
+import {Card, DataList} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <DataList items={[{term:"Plan",value:"Pro"},{term:"Seats",value:"12"}]} />
+    </Card>
+  );
+}
 ```

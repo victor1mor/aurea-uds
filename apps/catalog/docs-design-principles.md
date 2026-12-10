@@ -67,9 +67,17 @@ See [Colors](./docs-colors.html) and [Theming](./docs-theming.html).
 A button has two independent axes. `appearance` says how it is drawn. `tone` says what it means.
 
 ```tsx
-<Button appearance="solid" tone="brand">Save</Button>
-<Button appearance="outline" tone="neutral">Edit</Button>
-<Button appearance="ghost" tone="danger" leadingIcon="trash">Delete</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button appearance="solid" tone="brand">Save</Button>
+      <Button appearance="outline" tone="neutral">Edit</Button>
+      <Button appearance="ghost" tone="danger" leadingIcon="trash">Delete</Button>
+    </>
+  );
+}
 ```
 
 | Axis | Values |

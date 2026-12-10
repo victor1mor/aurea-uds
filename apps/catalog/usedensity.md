@@ -9,15 +9,21 @@ import {useDensity} from "@aurea-uds/react";
 ```
 
 ```tsx
-const {density, setDensity} = useDensity();
+import {AureaDensity, SegmentedControl, useDensity} from "@aurea-uds/react";
 
-<SegmentedControl
-  value={density ?? "comfortable"}
-  onChange={(v) => setDensity(v as AureaDensity)}
-  items={[
-    {value: "compact", label: "Compact"},
-    {value: "comfortable", label: "Comfortable"},
-    {value: "spacious", label: "Spacious"},
-  ]}
-/>
+export function Example() {
+  const {density, setDensity} = useDensity();
+
+  return (
+    <SegmentedControl
+      value={density ?? "comfortable"}
+      onChange={(v) => setDensity(v as AureaDensity)}
+      items={[
+        {value: "compact", label: "Compact"},
+        {value: "comfortable", label: "Comfortable"},
+        {value: "spacious", label: "Spacious"},
+      ]}
+    />
+  );
+}
 ```

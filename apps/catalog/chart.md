@@ -9,13 +9,20 @@ import {Chart} from "@aurea-uds/react/chart";
 ```
 
 ```tsx
-<Chart label="Runs per month">
-  <AreaChart data={data}>
-    <CartesianGrid vertical={false} />
-    <XAxis dataKey="month" tickLine={false} axisLine={false} />
-    <Area dataKey="runs" name="Runs" stroke="var(--chart-2)" fill="var(--chart-2)" fillOpacity={0.15} />
-  </AreaChart>
-</Chart>
+import {Chart} from "@aurea-uds/react/chart";
+import {Area, AreaChart, CartesianGrid, XAxis} from "recharts";
+
+export function Example() {
+  return (
+    <Chart label="Runs per month">
+      <AreaChart data={data}>
+        <CartesianGrid vertical={false} />
+        <XAxis dataKey="month" tickLine={false} axisLine={false} />
+        <Area dataKey="runs" name="Runs" stroke="var(--chart-2)" fill="var(--chart-2)" fillOpacity={0.15} />
+      </AreaChart>
+    </Chart>
+  );
+}
 ```
 
 ## Examples
@@ -25,9 +32,16 @@ import {Chart} from "@aurea-uds/react/chart";
 A Sankey wears the Aurea ramp and grows in from the middle; when the data change, the ribbons change shape. particles adds dots that run along each ribbon at one speed — they stop off screen and do not exist with reduced motion.
 
 ```tsx
-<Chart label="Where visits go" particles>
-  <Sankey data={{nodes, links}} nodePadding={24} />
-</Chart>
+import {Chart} from "@aurea-uds/react/chart";
+import {Sankey} from "recharts";
+
+export function Example() {
+  return (
+    <Chart label="Where visits go" particles>
+      <Sankey data={{nodes, links}} nodePadding={24} />
+    </Chart>
+  );
+}
 ```
 
 ## API Reference

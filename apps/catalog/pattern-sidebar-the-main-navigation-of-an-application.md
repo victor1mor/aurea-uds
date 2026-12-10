@@ -9,13 +9,19 @@ import {Sidebar} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Sidebar
-  label="Main"
-  current="runs"
-  items={[
-    {id: "overview", label: "Overview", icon: "squares-four", href: "#"},
-    {id: "runs", label: "Runs", icon: "play", href: "#"},
-    {id: "members", label: "Members", icon: "users", href: "#"},
-  ]}
-/>
+import {Sidebar} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Sidebar
+      label="Main"
+      current="runs"
+      items={[
+        {id: "overview", label: "Overview", icon: "squares-four", href: "#"},
+        {id: "runs", label: "Runs", icon: "play", href: "#"},
+        {id: "members", label: "Members", icon: "users", href: "#"},
+      ]}
+    />
+  );
+}
 ```

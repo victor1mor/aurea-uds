@@ -5,7 +5,7 @@ Content authoring: edit, version, publish. Draft and published are distinct, vis
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Status, Button, DataList, Timeline, Tabs, Field, Input, Textarea, Prose, TagGroup} from "@aurea-uds/react";
+import {Avatar, Button, Card, Code, DataList, Field, Heading, Icon, Input, Prose, Separator, Status, Tabs, TagGroup, Text, Textarea, Timeline} from "@aurea-uds/react";
 ```
 
 ```tsx
@@ -16,6 +16,7 @@ export function ArticleEditor({article, save, publish}) {
   const [title, setTitle] = useState(article.title);
   const [body, setBody] = useState(article.body);
   const [tags, setTags] = useState(article.tags);
+  const [tab, setTab] = useState("write");
   const words = body.trim().split(/\s+/).length;
 
   return (
@@ -27,7 +28,7 @@ export function ArticleEditor({article, save, publish}) {
       </header>
       <Separator />
 
-      <Tabs label="Article" panel="plain" tabs={[
+      <Tabs label="Article" value={tab} onChange={setTab} panel="plain" tabs={[
         {id: "write", label: "Write", content: (
           <>
             <Field label="Title"><Input value={title} onChange={e => setTitle(e.target.value)} /></Field>

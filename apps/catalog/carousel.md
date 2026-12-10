@@ -9,12 +9,19 @@ import {Carousel} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Carousel label="Product photos" style={{"--carousel-slide": "50%"} as CSSProperties}>
-  <Card>Front</Card>
-  <Card>Back</Card>
-  <Card>In use</Card>
-  <Card>Packaging</Card>
-</Carousel>
+import {CSSProperties} from "react";
+import {Card, Carousel} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Carousel label="Product photos" style={{"--carousel-slide": "50%"} as CSSProperties}>
+      <Card>Front</Card>
+      <Card>Back</Card>
+      <Card>In use</Card>
+      <Card>Packaging</Card>
+    </Carousel>
+  );
+}
 ```
 
 ## Examples
@@ -24,11 +31,17 @@ import {Carousel} from "@aurea-uds/react";
 autoplay moves to the next slide on its own — true is 6 s a slide, a number is the milliseconds. The current dot drains with the time left. It stops under the pointer, with the keyboard on the dots, off screen and with the Pause button. With reduced motion it does not rotate.
 
 ```tsx
-<Carousel label="Product photos" autoplay={5000}>
-  <Card>Front</Card>
-  <Card>Back</Card>
-  <Card>In use</Card>
-</Carousel>
+import {Card, Carousel} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Carousel label="Product photos" autoplay={5000}>
+      <Card>Front</Card>
+      <Card>Back</Card>
+      <Card>In use</Card>
+    </Carousel>
+  );
+}
 ```
 
 ## API Reference

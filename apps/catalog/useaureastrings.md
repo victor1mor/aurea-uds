@@ -9,7 +9,11 @@ import {useAureaStrings} from "@aurea-uds/react";
 ```
 
 ```tsx
-const s = useAureaStrings();
+import {useAureaStrings} from "@aurea-uds/react";
 
-<p>{s.loading}</p>   // "Loading" — or your own dictionary
+export function Example() {
+  const s = useAureaStrings();
+
+  return <p>{s.loading}</p>   // "Loading" — or your own dictionary;
+}
 ```

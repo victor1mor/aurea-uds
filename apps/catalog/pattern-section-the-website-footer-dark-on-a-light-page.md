@@ -9,13 +9,19 @@ import {Section} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Section
-  variant="footer"
-  theme="dark"
-  spacing="sm"
-  brand={<strong>Acme</strong>}
-  links={columns}
-  legal="© 2026 Acme. All rights reserved."
-  navLabel="Footer"
-/>
+import {Section} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Section
+      variant="footer"
+      theme="dark"
+      spacing="sm"
+      brand={<strong>Acme</strong>}
+      links={columns}
+      legal="© 2026 Acme. All rights reserved."
+      navLabel="Footer"
+    />
+  );
+}
 ```

@@ -9,10 +9,16 @@ import {MessageList} from "@aurea-uds/react";
 ```
 
 ```tsx
-<MessageList messages={[
-  {id: "1", author: "Analyst", time: "09:12", body: "The sweep is green.", avatar: {fallback: "AN"}},
-  {id: "2", author: "You", time: "09:14", body: "Shipping it.", status: {label: "sent", variant: "success"}},
-]} />
+import {MessageList} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <MessageList messages={[
+      {id: "1", author: "Analyst", time: "09:12", body: "The sweep is green.", avatar: {fallback: "AN"}},
+      {id: "2", author: "You", time: "09:14", body: "Shipping it.", status: {label: "sent", variant: "success"}},
+    ]} />
+  );
+}
 ```
 
 ## Examples
@@ -22,10 +28,18 @@ import {MessageList} from "@aurea-uds/react";
 When the conversation scrolls inside a box and the latest message leaves the view, a round button appears at the bottom and takes you back to it. It takes no space, so showing it never moves a message.
 
 ```tsx
-{/* A box that scrolls takes the keyboard: tabIndex and a name. */}
-<div role="region" aria-label="Conversation history" tabIndex={0} style={{blockSize: 280, overflow: "auto"}}>
-  <MessageList messages={messages} />
-</div>
+import {MessageList} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      {/* A box that scrolls takes the keyboard: tabIndex and a name. */}
+      <div role="region" aria-label="Conversation history" tabIndex={0} style={{blockSize: 280, overflow: "auto"}}>
+        <MessageList messages={messages} />
+      </div>
+    </>
+  );
+}
 ```
 
 ### A reply that streams in
@@ -33,10 +47,16 @@ When the conversation scrolls inside a box and the latest message leaves the vie
 While streaming is true and the body is text, each new chunk fades in and the text already on screen stays still. When it turns false, the reply is one text again. thinking shows the working shimmer above it.
 
 ```tsx
-<MessageList messages={[
-  {id: "1", author: "You", direction: "outgoing", body: "Summarize the report."},
-  {id: "2", author: "Analyst", direction: "incoming", body: partial, streaming: !done, thinking: !partial},
-]} />
+import {MessageList} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <MessageList messages={[
+      {id: "1", author: "You", direction: "outgoing", body: "Summarize the report."},
+      {id: "2", author: "Analyst", direction: "incoming", body: partial, streaming: !done, thinking: !partial},
+    ]} />
+  );
+}
 ```
 
 ### Reactions
@@ -44,11 +64,17 @@ While streaming is true and the body is text, each new chunk fades in and the te
 Reactions are pills under the bubble. A new one grows in and the count rolls. With onReact, each is a toggle button; aria-pressed says whether you reacted.
 
 ```tsx
-<MessageList
-  messages={[{id: "1", author: "Analyst", body: "The sweep is green.",
-    reactions: [{id: "up", emoji: "👍", label: "Thumbs up", count: 3, selected: true}]}]}
-  onReact={(message, reaction) => toggle(message.id, reaction.id)}
-/>
+import {MessageList} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <MessageList
+      messages={[{id: "1", author: "Analyst", body: "The sweep is green.",
+        reactions: [{id: "up", emoji: "👍", label: "Thumbs up", count: 3, selected: true}]}]}
+      onReact={(message, reaction) => toggle(message.id, reaction.id)}
+    />
+  );
+}
 ```
 
 ### Parts that fold
@@ -56,10 +82,16 @@ Reactions are pills under the bubble. A new one grows in and the count rolls. Wi
 A <details> inside a message (the reasoning, a tool's output) opens by height on the smooth spring.
 
 ```tsx
-<MessageList messages={[{id: "1", author: "Analyst", body: <>
-  <details><summary>Thought for 4 seconds</summary><p>Checked the three files first.</p></details>
-  <p>All three files agree.</p>
-</>}]} />
+import {MessageList} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <MessageList messages={[{id: "1", author: "Analyst", body: <>
+      <details><summary>Thought for 4 seconds</summary><p>Checked the three files first.</p></details>
+      <p>All three files agree.</p>
+    </>}]} />
+  );
+}
 ```
 
 ## API Reference

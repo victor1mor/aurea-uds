@@ -9,14 +9,25 @@ import {CommandPalette} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Button leadingIcon="magnifying-glass" kbd="⌘K" onClick={() => setOpen(true)}>Search</Button>
+import {useState} from "react";
+import {Button, CommandPalette} from "@aurea-uds/react";
 
-<CommandPalette open={open} onClose={() => setOpen(false)} items={[
-  {id: "button", label: "Button", icon: "squares-four", group: "Components", run: () => go("/button")},
-  {id: "close", label: "CloseButton", icon: "squares-four", group: "Components", run: () => go("/close-button")},
-  {id: "theme", label: "Toggle theme", icon: "moon", kbd: "⌘T", group: "Actions", run: toggleTheme},
-]} />
-// Items with a group come together under its title; the line under the list teaches the keys.
+export function Example() {
+  const [open, setOpen] = useState(false);
+  // Items with a group come together under its title; the line under the list teaches the keys.
+
+  return (
+    <>
+      <Button leadingIcon="magnifying-glass" kbd="⌘K" onClick={() => setOpen(true)}>Search</Button>
+      
+      <CommandPalette open={open} onClose={() => setOpen(false)} items={[
+        {id: "button", label: "Button", icon: "squares-four", group: "Components", run: () => go("/button")},
+        {id: "close", label: "CloseButton", icon: "squares-four", group: "Components", run: () => go("/close-button")},
+        {id: "theme", label: "Toggle theme", icon: "moon", kbd: "⌘T", group: "Actions", run: toggleTheme},
+      ]} />
+    </>
+  );
+}
 ```
 
 ## Examples
@@ -26,10 +37,19 @@ import {CommandPalette} from "@aurea-uds/react";
 size="lg" is the site search: a 1024 window, a 52 field with Esc inside, the filters you pass, group titles with their count, items with a tinted icon circle and a description, the preview of the active item beside the list (it goes below 1240), and your footer next to the keys.
 
 ```tsx
-<CommandPalette size="lg" open={open} onClose={close} items={[
-  {id: "button", label: "Button", description: "The action a person takes.", icon: "cursor-click", tone: "blue", group: "Components", run},
-  {id: "theme", label: "Theming", description: "Brands, themes and densities.", icon: "palette", tone: "green", group: "Getting Started", run},
-]} preview={(item) => <p>{item.description}</p>} footer={<Badge>Web</Badge>} />
+import {useState} from "react";
+import {Badge, CommandPalette} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <CommandPalette size="lg" open={open} onClose={close} items={[
+      {id: "button", label: "Button", description: "The action a person takes.", icon: "cursor-click", tone: "blue", group: "Components", run},
+      {id: "theme", label: "Theming", description: "Brands, themes and densities.", icon: "palette", tone: "green", group: "Getting Started", run},
+    ]} preview={(item) => <p>{item.description}</p>} footer={<Badge>Web</Badge>} />
+  );
+}
 ```
 
 ### Disabled item
@@ -37,11 +57,20 @@ size="lg" is the site search: a 1024 window, a 52 field with Esc inside, the fil
 disabled on an item keeps it in the list, dimmed, with the not-allowed cursor: neither a click nor Enter runs it. Use it for a command that exists but does not apply right now.
 
 ```tsx
-<CommandPalette open={open} onClose={close} items={[
-  {id: "new", label: "New document", icon: "file-text", kbd: "N", run},
-  {id: "delete", label: "Delete", icon: "trash", kbd: "Del", disabled: true, run},
-  {id: "duplicate", label: "Duplicate", icon: "copy", kbd: "D", run},
-]} />
+import {useState} from "react";
+import {CommandPalette} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <CommandPalette open={open} onClose={close} items={[
+      {id: "new", label: "New document", icon: "file-text", kbd: "N", run},
+      {id: "delete", label: "Delete", icon: "trash", kbd: "Del", disabled: true, run},
+      {id: "duplicate", label: "Duplicate", icon: "copy", kbd: "D", run},
+    ]} />
+  );
+}
 ```
 
 ## API Reference

@@ -5,11 +5,19 @@ On a narrow screen the page shows two items, picked with two selects above the t
 ## Usage
 
 ```tsx
-import {Table, Field, Select, Badge} from "@aurea-uds/react";
+import {Badge, Field, Select, Table} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Compare"><Select value={a} onValueChange={setA}>…</Select></Field>
-<Field label="With"><Select value={b} onValueChange={setB}>…</Select></Field>
-<Table caption="Compare models" fit>…two columns…</Table>
+import {Field, Select, Table} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Field label="Compare"><Select value={a} onValueChange={setA}>…</Select></Field>
+      <Field label="With"><Select value={b} onValueChange={setB}>…</Select></Field>
+      <Table caption="Compare models" fit>…two columns…</Table>
+    </>
+  );
+}
 ```

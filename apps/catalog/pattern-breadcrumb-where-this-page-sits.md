@@ -9,9 +9,15 @@ import {Breadcrumb} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Breadcrumb items={[
-  {label: "Components", href: "./index.html"},
-  {label: "Actions", href: "./index.html#actions"},
-  {label: "Button"},
-]} />
+import {Breadcrumb} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Breadcrumb items={[
+      {label: "Components", href: "./index.html"},
+      {label: "Actions", href: "./index.html#actions"},
+      {label: "Button"},
+    ]} />
+  );
+}
 ```

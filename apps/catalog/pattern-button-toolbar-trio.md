@@ -9,7 +9,15 @@ import {Button} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Button variant="ghost">Copy</Button>
-<Button variant="ghost">Duplicate</Button>
-<Button variant="ghost">Archive</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button variant="ghost">Copy</Button>
+      <Button variant="ghost">Duplicate</Button>
+      <Button variant="ghost">Archive</Button>
+    </>
+  );
+}
 ```

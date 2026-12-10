@@ -9,19 +9,25 @@ import {AppShell, Sidebar} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AppShell
-  layout="sidebar"
-  sidebarVariant="floating"
-  themeToggle={false}
-  sidebarCollapsible="capsule"
-  defaultSidebarCollapsed
-  brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" />}
-  navItems={items}
-  currentNavId="tasks"
->
-  <div style={{display: "flex", alignItems: "center", gap: "var(--space-3)"}}>
-    <AppShell.SidebarToggle />
-    <h1>Tasks</h1>
-  </div>
-</AppShell>
+import {AppShell, Icon, Sidebar} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      layout="sidebar"
+      sidebarVariant="floating"
+      themeToggle={false}
+      sidebarCollapsible="capsule"
+      defaultSidebarCollapsed
+      brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" />}
+      navItems={items}
+      currentNavId="tasks"
+    >
+      <div style={{display: "flex", alignItems: "center", gap: "var(--space-3)"}}>
+        <AppShell.SidebarToggle />
+        <h1>Tasks</h1>
+      </div>
+    </AppShell>
+  );
+}
 ```

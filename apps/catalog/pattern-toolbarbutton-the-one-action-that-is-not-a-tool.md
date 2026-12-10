@@ -9,10 +9,16 @@ import {Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Toolbar label="Draft">
-  <ToolbarButton leadingIcon="floppy-disk">Save</ToolbarButton>
-  <ToolbarButton leadingIcon="eye">Preview</ToolbarButton>
-  <ToolbarSeparator />
-  <ToolbarButton variant="primary">Publish</ToolbarButton>
-</Toolbar>
+import {Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar label="Draft">
+      <ToolbarButton leadingIcon="floppy-disk">Save</ToolbarButton>
+      <ToolbarButton leadingIcon="eye">Preview</ToolbarButton>
+      <ToolbarSeparator />
+      <ToolbarButton variant="primary">Publish</ToolbarButton>
+    </Toolbar>
+  );
+}
 ```

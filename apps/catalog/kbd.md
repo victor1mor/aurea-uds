@@ -9,7 +9,15 @@ import {Kbd} from "@aurea-uds/react";
 ```
 
 ```tsx
-Press <Kbd>⌘</Kbd> <Kbd>K</Kbd> to search.
+import {Kbd} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      Press <Kbd>⌘</Kbd> <Kbd>K</Kbd> to search.
+    </>
+  );
+}
 ```
 
 ## API Reference

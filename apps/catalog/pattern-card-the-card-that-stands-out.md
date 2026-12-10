@@ -5,15 +5,21 @@ The main card of a screen. In the light theme it is the dark theme's card; in th
 ## Usage
 
 ```tsx
-import {Card, Badge} from "@aurea-uds/react";
+import {Badge, Card} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card variant="contrast">
-  <div className="cluster" style={{justifyContent:"space-between"}}>
-    <strong>Main vehicle</strong>
-    <Badge size="xs" variant="success">UP TO DATE</Badge>
-  </div>
-  <p>18,420 km</p>
-</Card>
+import {Badge, Card} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card variant="contrast">
+      <div className="cluster" style={{justifyContent:"space-between"}}>
+        <strong>Main vehicle</strong>
+        <Badge size="xs" variant="success">UP TO DATE</Badge>
+      </div>
+      <p>18,420 km</p>
+    </Card>
+  );
+}
 ```

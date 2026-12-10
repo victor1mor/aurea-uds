@@ -78,7 +78,7 @@ export default function blocks(site) {
             h("div", {className: "blk-usa-lista"}, ...usa.map(u => fichas.some(f => f.name === u)
               ? h("a", {key: u, className: "blk-chip", href: `./${slug(u)}.html`}, u) : h("span", {key: u, className: "blk-chip"}, u)))) : null,
           h("div", {className: "blk-usa"}, h("p", {className: "comp-rotulo"}, "Import"),
-            h(A.CodeBlock, {language: "tsx", copyable: true}, `import {${usa.filter(u => fichas.some(f => f.name === u)).join(", ")}} from "@aurea-uds/react";`)),
+            h(A.CodeBlock, {language: "tsx", copyable: true}, site.importLine(usa))),
           h("div", {className: "blk-botoes"},
             h(A.Button, {variant: "primary", href: `./${b.slug}.html`, trailingIcon: "arrow-right"}, "Open the block page"),
             h(A.Button, {variant: "tertiary", type: "button", "data-blk-proximo": proximo.slug}, "Next block"))))];

@@ -9,10 +9,16 @@ import {TableOfContents} from "@aurea-uds/react";
 ```
 
 ```tsx
-<TableOfContents items={[
-  {id: "install", label: "Installation"},
-  {id: "usage", label: "Usage"},
-  {id: "props", label: "Props", sub: true},
-  {id: "a11y", label: "Accessibility"},
-]} />
+import {TableOfContents} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <TableOfContents items={[
+      {id: "install", label: "Installation"},
+      {id: "usage", label: "Usage"},
+      {id: "props", label: "Props", sub: true},
+      {id: "a11y", label: "Accessibility"},
+    ]} />
+  );
+}
 ```

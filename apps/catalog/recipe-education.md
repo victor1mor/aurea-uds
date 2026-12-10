@@ -5,7 +5,7 @@ Lessons, assessment and progress: progress is readable without relying on color 
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Status, Button, Progress, DataList, Stepper, Accordion, RadioGroup, Radio, Alert} from "@aurea-uds/react";
+import {Accordion, Alert, Avatar, Button, Card, Code, DataList, Heading, Icon, Progress, Radio, RadioGroup, Separator, Status, Stepper, Text} from "@aurea-uds/react";
 ```
 
 ```tsx

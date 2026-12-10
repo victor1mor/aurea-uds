@@ -9,5 +9,9 @@ import {Badge} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Badge variant="primary">v1.7.0</Badge>
+import {Badge} from "@aurea-uds/react";
+
+export function Example() {
+  return <Badge variant="primary">v1.7.0</Badge>;
+}
 ```

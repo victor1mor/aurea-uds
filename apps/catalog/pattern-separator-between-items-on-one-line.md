@@ -9,11 +9,17 @@ import {Cluster, Separator} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Cluster>
-  <span>12 components</span>
-  <Separator orientation="vertical" />
-  <span>186 patterns</span>
-  <Separator orientation="vertical" />
-  <span>Apache-2.0</span>
-</Cluster>
+import {Cluster, Separator} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Cluster>
+      <span>12 components</span>
+      <Separator orientation="vertical" />
+      <span>186 patterns</span>
+      <Separator orientation="vertical" />
+      <span>Apache-2.0</span>
+    </Cluster>
+  );
+}
 ```

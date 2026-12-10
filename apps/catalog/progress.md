@@ -9,8 +9,16 @@ import {Progress} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Progress value={64} label="Uploading" />
-<Progress label="Counting files" />
+import {Progress} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Progress value={64} label="Uploading" />
+      <Progress label="Counting files" />
+    </>
+  );
+}
 ```
 
 - No value, no aria-valuenow: the bar never announces a 0% it does not mean.
@@ -28,8 +36,16 @@ import {Progress} from "@aurea-uds/react";
 Speed, time left, bytes — small, muted, with figures of equal width so the numbers do not jitter.
 
 ```tsx
-<Progress value={64} label="Uploading" detail="2.3 MB/s · 12 s left" />
-<Progress label="Counting files" detail="1,204 files" />
+import {Progress} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Progress value={64} label="Uploading" detail="2.3 MB/s · 12 s left" />
+      <Progress label="Counting files" detail="1,204 files" />
+    </>
+  );
+}
 ```
 
 ### Tone
@@ -37,10 +53,18 @@ Speed, time left, bytes — small, muted, with figures of equal width so the num
 What the colour means. Paused is neutral; failed is danger.
 
 ```tsx
-<Progress value={40} label="Paused" tone="neutral" detail="Paused" />
-<Progress value={100} label="Done" tone="success" detail="Done" />
-<Progress value={72} label="Disk" tone="warning" detail="72% full" />
-<Progress value={58} label="Upload" tone="danger" detail="Failed at 58%" />
+import {Progress} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Progress value={40} label="Paused" tone="neutral" detail="Paused" />
+      <Progress value={100} label="Done" tone="success" detail="Done" />
+      <Progress value={72} label="Disk" tone="warning" detail="72% full" />
+      <Progress value={58} label="Upload" tone="danger" detail="Failed at 58%" />
+    </>
+  );
+}
 ```
 
 ### Info
@@ -48,7 +72,11 @@ What the colour means. Paused is neutral; failed is danger.
 For work that is neither good nor bad news — a sync, an import. Without a tone the bar is the brand's.
 
 ```tsx
-<Progress value={45} label="Import" tone="info" detail="450 of 1,000 rows" />
+import {Progress} from "@aurea-uds/react";
+
+export function Example() {
+  return <Progress value={45} label="Import" tone="info" detail="450 of 1,000 rows" />;
+}
 ```
 
 ### Track sizes
@@ -56,9 +84,17 @@ For work that is neither good nor bad news — a sync, an import. Without a tone
 The track is 4, 8 or 12 thick — the reference library's. md is the default.
 
 ```tsx
-<Progress value={60} label="Small track" showLabel size="sm" />
-<Progress value={60} label="Medium track" showLabel />
-<Progress value={60} label="Large track" showLabel size="lg" />
+import {Progress} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Progress value={60} label="Small track" showLabel size="sm" />
+      <Progress value={60} label="Medium track" showLabel />
+      <Progress value={60} label="Large track" showLabel size="lg" />
+    </>
+  );
+}
 ```
 
 ## API Reference

@@ -9,15 +9,21 @@ import {DataGrid} from "@aurea-uds/react/data-grid";
 ```
 
 ```tsx
-<DataGrid
-  label="Members"
-  filterable
-  data={[{name: "Messenger", role: "Owner"}, {name: "Analyst", role: "Editor"}]}
-  columns={[
-    {accessorKey: "name", header: "Name"},
-    {accessorKey: "role", header: "Role"},
-  ]}
-/>
+import {DataGrid} from "@aurea-uds/react/data-grid";
+
+export function Example() {
+  return (
+    <DataGrid
+      label="Members"
+      filterable
+      data={[{name: "Messenger", role: "Owner"}, {name: "Analyst", role: "Editor"}]}
+      columns={[
+        {accessorKey: "name", header: "Name"},
+        {accessorKey: "role", header: "Role"},
+      ]}
+    />
+  );
+}
 ```
 
 ## Examples
@@ -27,15 +33,23 @@ import {DataGrid} from "@aurea-uds/react/data-grid";
 loading and error replace the rows; the other states keep the rows you already had and put the notice above them.
 
 ```tsx
-<DataGrid label="Members, loading" data={members} columns={columns} state="loading" />
-<DataGrid label="Members, error" data={members} columns={columns} state="error" />
-<DataGrid label="Members, stale" data={members} columns={columns} state="stale" />
-<DataGrid label="Members, partial" data={members} columns={columns} state="partial" />
-<DataGrid label="Members, degraded" data={members} columns={columns} state="degraded" />
-<DataGrid label="Members, offline" data={members} columns={columns} state="offline" />
-<DataGrid label="Members, waiting_user" data={members} columns={columns} state="waiting_user" />
-<DataGrid label="Members, waiting_approval" data={members} columns={columns} state="waiting_approval" />
-<DataGrid label="Members, waiting_dependency" data={members} columns={columns} state="waiting_dependency" />
+import {DataGrid} from "@aurea-uds/react/data-grid";
+
+export function Example() {
+  return (
+    <>
+      <DataGrid label="Members, loading" data={members} columns={columns} state="loading" />
+      <DataGrid label="Members, error" data={members} columns={columns} state="error" />
+      <DataGrid label="Members, stale" data={members} columns={columns} state="stale" />
+      <DataGrid label="Members, partial" data={members} columns={columns} state="partial" />
+      <DataGrid label="Members, degraded" data={members} columns={columns} state="degraded" />
+      <DataGrid label="Members, offline" data={members} columns={columns} state="offline" />
+      <DataGrid label="Members, waiting_user" data={members} columns={columns} state="waiting_user" />
+      <DataGrid label="Members, waiting_approval" data={members} columns={columns} state="waiting_approval" />
+      <DataGrid label="Members, waiting_dependency" data={members} columns={columns} state="waiting_dependency" />
+    </>
+  );
+}
 ```
 
 ### Dividers
@@ -43,7 +57,11 @@ loading and error replace the rows; the other states keep the rows you already h
 dividers draws a light line between the body rows, none after the last — the frame stays.
 
 ```tsx
-<DataGrid label="Members, with dividers" dividers data={members} columns={columns} />
+import {DataGrid} from "@aurea-uds/react/data-grid";
+
+export function Example() {
+  return <DataGrid label="Members, with dividers" dividers data={members} columns={columns} />;
+}
 ```
 
 ### Fit
@@ -51,7 +69,11 @@ dividers draws a light line between the body rows, none after the last — the f
 fit drops the 720 minimum that makes a wide grid scroll sideways — for a grid of a few columns in a narrow column of text. The same fit as Table.
 
 ```tsx
-<DataGrid label="Members, fitted" fit data={members} columns={columns} />
+import {DataGrid} from "@aurea-uds/react/data-grid";
+
+export function Example() {
+  return <DataGrid label="Members, fitted" fit data={members} columns={columns} />;
+}
 ```
 
 ### Header pinned to the page
@@ -59,7 +81,11 @@ fit drops the 720 minimum that makes a wide grid scroll sideways — for a grid 
 stickyHeader="page" keeps the header under whatever stays fixed at the top of the page while the page scrolls — no box with its own scroll. stickyHeader alone pins it inside a box with a ceiling instead.
 
 ```tsx
-<DataGrid label="Devices, header pinned to the page" stickyHeader="page" data={devices} columns={columns} />
+import {DataGrid} from "@aurea-uds/react/data-grid";
+
+export function Example() {
+  return <DataGrid label="Devices, header pinned to the page" stickyHeader="page" data={devices} columns={columns} />;
+}
 ```
 
 ## API Reference

@@ -9,9 +9,15 @@ import {PasswordField} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Password">
-  <PasswordField autoComplete="new-password" />
-</Field>
+import {Field, PasswordField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Password">
+      <PasswordField autoComplete="new-password" />
+    </Field>
+  );
+}
 ```
 
 ## Examples
@@ -21,9 +27,17 @@ import {PasswordField} from "@aurea-uds/react";
 The control sizes; the show/hide button keeps a 44 target on touch at every size.
 
 ```tsx
-<PasswordField aria-label="Password" size="sm" />
-<PasswordField aria-label="Password" size="md" />
-<PasswordField aria-label="Password" size="lg" />
+import {PasswordField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <PasswordField aria-label="Password" size="sm" />
+      <PasswordField aria-label="Password" size="md" />
+      <PasswordField aria-label="Password" size="lg" />
+    </>
+  );
+}
 ```
 
 ### Shown from outside
@@ -31,15 +45,24 @@ The control sizes; the show/hide button keeps a 44 target on touch at every size
 visible and onVisibleChange let the app decide: one "show both passwords" box opens the password and its confirmation together, and the eye of either field still works — it calls onVisibleChange. Without visible, defaultVisible seeds it as always.
 
 ```tsx
-const [visible, setVisible] = useState(false);
+import {useState} from "react";
+import {Checkbox, Field, PasswordField} from "@aurea-uds/react";
 
-<Field label="New password">
-  <PasswordField autoComplete="new-password" visible={visible} onVisibleChange={setVisible} />
-</Field>
-<Field label="Confirm password">
-  <PasswordField autoComplete="new-password" visible={visible} onVisibleChange={setVisible} />
-</Field>
-<Checkbox label="Show both passwords" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
+export function Example() {
+  const [visible, setVisible] = useState(false);
+
+  return (
+    <>
+      <Field label="New password">
+        <PasswordField autoComplete="new-password" visible={visible} onVisibleChange={setVisible} />
+      </Field>
+      <Field label="Confirm password">
+        <PasswordField autoComplete="new-password" visible={visible} onVisibleChange={setVisible} />
+      </Field>
+      <Checkbox label="Show both passwords" checked={visible} onChange={(e) => setVisible(e.target.checked)} />
+    </>
+  );
+}
 ```
 
 ### A glyph in front, tidy on leaving
@@ -47,9 +70,15 @@ const [visible, setVisible] = useState(false);
 leading puts a drawing before the field, inside the same box, as on native. formatOnBlur rewrites the text when the focus leaves — here it trims the spaces a paste brings along. When the password shows, a slash draws itself over the eye; hiding erases it, faster.
 
 ```tsx
-<Field label="Password">
-  <PasswordField leading={<Icon name="lock" />} formatOnBlur={(text) => text.trim()} />
-</Field>
+import {Field, Icon, PasswordField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Password">
+      <PasswordField leading={<Icon name="lock" />} formatOnBlur={(text) => text.trim()} />
+    </Field>
+  );
+}
 ```
 
 ## API Reference

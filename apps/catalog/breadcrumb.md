@@ -9,11 +9,17 @@ import {Breadcrumb} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Breadcrumb items={[
-  {label: "Home", href: "/"},
-  {label: "Patterns", href: "/patterns"},
-  {label: "QR code"},
-]} />
+import {Breadcrumb} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Breadcrumb items={[
+      {label: "Home", href: "/"},
+      {label: "Patterns", href: "/patterns"},
+      {label: "QR code"},
+    ]} />
+  );
+}
 ```
 
 ## API Reference

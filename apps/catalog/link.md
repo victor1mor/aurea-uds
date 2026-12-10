@@ -9,8 +9,16 @@ import {Link} from "@aurea-uds/react";
 ```
 
 ```tsx
-<p>Read the <Link href="/terms">terms of use</Link> before you sign.</p>
-<Link href="/pricing">See the plans</Link>
+import {Link} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <p>Read the <Link href="/terms">terms of use</Link> before you sign.</p>
+      <Link href="/pricing">See the plans</Link>
+    </>
+  );
+}
 ```
 
 - A real <a href> — the browser opens it in a new tab, copies it, and a search engine follows it.
@@ -32,8 +40,16 @@ import {Link} from "@aurea-uds/react";
 The arrow says it leaves the site; the disabled one does not go anywhere.
 
 ```tsx
-<Link href="https://example.com" external>Documentation</Link>
-<Link href="/export" disabled>Export (no permission)</Link>
+import {Link} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Link href="https://example.com" external>Documentation</Link>
+      <Link href="/export" disabled>Export (no permission)</Link>
+    </>
+  );
+}
 ```
 
 ## API Reference

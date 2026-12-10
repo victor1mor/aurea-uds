@@ -9,8 +9,16 @@ import {Label} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Label htmlFor="workspace">Workspace</Label>
-<Input id="workspace" defaultValue="acme" />
+import {Input, Label} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Label htmlFor="workspace">Workspace</Label>
+      <Input id="workspace" defaultValue="acme" />
+    </>
+  );
+}
 ```
 
 ## Examples
@@ -20,8 +28,16 @@ import {Label} from "@aurea-uds/react";
 trailing puts something at the other end of the label — "Optional", a character count. The same prop as the native package.
 
 ```tsx
-<Label htmlFor="bio" trailing={<span className="muted">Optional</span>}>Bio</Label>
-<Input id="bio" />
+import {Input, Label} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Label htmlFor="bio" trailing={<span className="muted">Optional</span>}>Bio</Label>
+      <Input id="bio" />
+    </>
+  );
+}
 ```
 
 ## API Reference

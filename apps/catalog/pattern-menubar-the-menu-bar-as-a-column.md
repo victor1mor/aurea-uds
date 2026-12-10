@@ -9,8 +9,14 @@ import {Menubar} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Menubar label="Tools" orientation="vertical" menus={[
-  {label: "File", items: [{label: "New file"}, {label: "Open…"}]},
-  {label: "Selection", items: [{label: "Select all"}, {label: "Expand"}]},
-]} />
+import {Menubar} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Menubar label="Tools" orientation="vertical" menus={[
+      {label: "File", items: [{label: "New file"}, {label: "Open…"}]},
+      {label: "Selection", items: [{label: "Select all"}, {label: "Expand"}]},
+    ]} />
+  );
+}
 ```

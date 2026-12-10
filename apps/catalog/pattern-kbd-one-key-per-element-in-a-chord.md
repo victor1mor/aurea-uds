@@ -9,7 +9,13 @@ import {Kbd} from "@aurea-uds/react";
 ```
 
 ```tsx
-<span className="cluster">
-  <Kbd>⌘</Kbd><Kbd>⇧</Kbd><Kbd>P</Kbd>
-</span>
+import {Kbd} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <span className="cluster">
+      <Kbd>⌘</Kbd><Kbd>⇧</Kbd><Kbd>P</Kbd>
+    </span>
+  );
+}
 ```

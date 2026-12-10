@@ -9,11 +9,20 @@ import {CommandPaletteShell, Kbd} from "@aurea-uds/react";
 ```
 
 ```tsx
-<CommandPaletteShell open={open} query={query} onQueryChange={setQuery}>
-  <div className="menu">
-    <button className="menu-item" type="button">Go to Button<Kbd>G B</Kbd></button>
-    <button className="menu-item" type="button">Toggle theme<Kbd>T</Kbd></button>
-    <button className="menu-item" type="button">Open settings<Kbd>,</Kbd></button>
-  </div>
-</CommandPaletteShell>
+import {useState} from "react";
+import {Button, CommandPaletteShell, Kbd, Toggle} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <CommandPaletteShell open={open} query={query} onQueryChange={setQuery}>
+      <div className="menu">
+        <button className="menu-item" type="button">Go to Button<Kbd>G B</Kbd></button>
+        <button className="menu-item" type="button">Toggle theme<Kbd>T</Kbd></button>
+        <button className="menu-item" type="button">Open settings<Kbd>,</Kbd></button>
+      </div>
+    </CommandPaletteShell>
+  );
+}
 ```

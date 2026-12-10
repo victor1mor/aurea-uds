@@ -9,11 +9,19 @@ import {Alert} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Alert variant="info" title="Heads up">Contextual information.</Alert>
-<Alert variant="danger" title="Upload failed">The file exceeds 10 MB.</Alert>
-<Alert title="You have 2 credits left" action={<Button variant="tertiary">Upgrade</Button>}>
-  Get a paid plan for more credits
-</Alert>
+import {Alert, Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Alert variant="info" title="Heads up">Contextual information.</Alert>
+      <Alert variant="danger" title="Upload failed">The file exceeds 10 MB.</Alert>
+      <Alert title="You have 2 credits left" action={<Button variant="tertiary">Upgrade</Button>}>
+        Get a paid plan for more credits
+      </Alert>
+    </>
+  );
+}
 ```
 
 ## Examples
@@ -23,11 +31,19 @@ import {Alert} from "@aurea-uds/react";
 How serious it is. danger interrupts the screen reader (role=alert); the others wait for a pause (role=status).
 
 ```tsx
-<Alert variant="info">A info alert.</Alert>
-<Alert variant="success">A success alert.</Alert>
-<Alert variant="warning">A warning alert.</Alert>
-<Alert variant="danger">A danger alert.</Alert>
-<Alert variant="accent">A accent alert.</Alert>
+import {Alert} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Alert variant="info">A info alert.</Alert>
+      <Alert variant="success">A success alert.</Alert>
+      <Alert variant="warning">A warning alert.</Alert>
+      <Alert variant="danger">A danger alert.</Alert>
+      <Alert variant="accent">A accent alert.</Alert>
+    </>
+  );
+}
 ```
 
 ### Appearance
@@ -35,8 +51,16 @@ How serious it is. danger interrupts the screen reader (role=alert); the others 
 card is the card surface, the default. soft fills the alert with the state colour at 14%, with no shadow and the body at 16 in the text colour.
 
 ```tsx
-<Alert appearance="card">A card alert.</Alert>
-<Alert appearance="soft">A soft alert.</Alert>
+import {Alert} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Alert appearance="card">A card alert.</Alert>
+      <Alert appearance="soft">A soft alert.</Alert>
+    </>
+  );
+}
 ```
 
 ### Every state
@@ -44,13 +68,21 @@ card is the card surface, the default. soft fills the alert with the state colou
 What is happening, apart from how serious it is. Without children, the alert says the state in words of its own.
 
 ```tsx
-<Alert state="stale" />
-<Alert state="partial" />
-<Alert state="degraded" />
-<Alert state="offline" />
-<Alert state="waiting_user" />
-<Alert state="waiting_approval" />
-<Alert state="waiting_dependency" />
+import {Alert} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Alert state="stale" />
+      <Alert state="partial" />
+      <Alert state="degraded" />
+      <Alert state="offline" />
+      <Alert state="waiting_user" />
+      <Alert state="waiting_approval" />
+      <Alert state="waiting_dependency" />
+    </>
+  );
+}
 ```
 
 ## API Reference

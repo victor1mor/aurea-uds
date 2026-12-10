@@ -9,13 +9,19 @@ import {Separator} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <Stack>
-    <p>Account</p>
-    <Separator />
-    <p>Billing</p>
-  </Stack>
-</Card>
+import {Card, Separator, Stack} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <Stack>
+        <p>Account</p>
+        <Separator />
+        <p>Billing</p>
+      </Stack>
+    </Card>
+  );
+}
 ```
 
 - It is a native <hr> and ships NO JavaScript. The role comes from the element, not from an attribute — an <hr> already carries role="separator" implicitly, and writing it would be redundant ARIA. The APG's own warning is that no ARIA beats bad ARIA.
@@ -35,13 +41,19 @@ import {Separator} from "@aurea-uds/react";
 The vertical rule stretches to the tallest sibling. Useful between counts, authors, timestamps — the places a bullet would go.
 
 ```tsx
-<Cluster>
-  <span>12 open</span>
-  <Separator orientation="vertical" />
-  <span>4 closed</span>
-  <Separator orientation="vertical" />
-  <span>updated today</span>
-</Cluster>
+import {Cluster, Separator} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Cluster>
+      <span>12 open</span>
+      <Separator orientation="vertical" />
+      <span>4 closed</span>
+      <Separator orientation="vertical" />
+      <span>updated today</span>
+    </Cluster>
+  );
+}
 ```
 
 ### With a label
@@ -49,11 +61,17 @@ The vertical rule stretches to the tallest sibling. Useful between counts, autho
 A text in the middle of the line — "or continue with" on a sign-in screen. The two halves stretch, and the screen reader reads only the text. With a label the line is always horizontal. The same prop as the native package.
 
 ```tsx
-<Stack>
-  <Button>Sign in</Button>
-  <Separator label="or continue with" />
-  <Button appearance="outline">Email link</Button>
-</Stack>
+import {Button, Separator, Stack} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Stack>
+      <Button>Sign in</Button>
+      <Separator label="or continue with" />
+      <Button appearance="outline">Email link</Button>
+    </Stack>
+  );
+}
 ```
 
 ### Spacing
@@ -61,15 +79,21 @@ A text in the middle of the line — "or continue with" on a sign-in screen. The
 The space on both sides of the line, in the three steps of the layout gap. none, the default, leaves the spacing to the parent; on a vertical separator the space goes to the sides.
 
 ```tsx
-<Card>
-  <p>Account</p>
-  <Separator spacing="tight" />
-  <p>Billing</p>
-  <Separator spacing="normal" />
-  <p>Team</p>
-  <Separator spacing="loose" />
-  <p>Security</p>
-</Card>
+import {Card, Separator} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <p>Account</p>
+      <Separator spacing="tight" />
+      <p>Billing</p>
+      <Separator spacing="normal" />
+      <p>Team</p>
+      <Separator spacing="loose" />
+      <p>Security</p>
+    </Card>
+  );
+}
 ```
 
 ## API Reference

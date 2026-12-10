@@ -9,18 +9,24 @@ import {Section} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Section theme="dark" aria-labelledby="t-app">
-  <Container>
-    <Grid columns={12}>
-      <Grid.Item span={{base: "12", viewport: {md: "7"}}}>
-        <Heading id="t-app" level={2}>A dark band</Heading>
-      </Grid.Item>
-      <Grid.Item span={{base: "12", viewport: {md: "5"}}}>
-        <Button variant="primary-outline">Its own theme</Button>
-      </Grid.Item>
-    </Grid>
-  </Container>
-</Section>
+import {Button, Container, Grid, Heading, Section} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Section theme="dark" aria-labelledby="t-app">
+      <Container>
+        <Grid columns={12}>
+          <Grid.Item span={{base: "12", viewport: {md: "7"}}}>
+            <Heading id="t-app" level={2}>A dark band</Heading>
+          </Grid.Item>
+          <Grid.Item span={{base: "12", viewport: {md: "5"}}}>
+            <Button variant="primary-outline">Its own theme</Button>
+          </Grid.Item>
+        </Grid>
+      </Container>
+    </Section>
+  );
+}
 ```
 
 ## Examples
@@ -30,9 +36,17 @@ import {Section} from "@aurea-uds/react";
 The band's background: the page's (the default), a card surface, or the recessed inset one.
 
 ```tsx
-<Section spacing="sm" surface="background"><Container>surface background</Container></Section>
-<Section spacing="sm" surface="card"><Container>surface card</Container></Section>
-<Section spacing="sm" surface="inset"><Container>surface inset</Container></Section>
+import {Container, Section} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Section spacing="sm" surface="background"><Container>surface background</Container></Section>
+      <Section spacing="sm" surface="card"><Container>surface card</Container></Section>
+      <Section spacing="sm" surface="inset"><Container>surface inset</Container></Section>
+    </>
+  );
+}
 ```
 
 ### A theme for the band
@@ -40,8 +54,16 @@ The band's background: the page's (the default), a card surface, or the recessed
 The band takes its own theme, whatever the page's: a dark band in a light page, or the other way round.
 
 ```tsx
-<Section spacing="sm" theme="light"><Container>theme light</Container></Section>
-<Section spacing="sm" theme="dark"><Container>theme dark</Container></Section>
+import {Container, Section} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Section spacing="sm" theme="light"><Container>theme light</Container></Section>
+      <Section spacing="sm" theme="dark"><Container>theme dark</Container></Section>
+    </>
+  );
+}
 ```
 
 ### Footer widths
@@ -49,13 +71,21 @@ The band takes its own theme, whatever the page's: a dark band in a light page, 
 On the footer, how far the content grows, on the Container's scale. inline is the one-line footer.
 
 ```tsx
-<Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="sm" />
-<Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="md" />
-<Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="lg" />
-<Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="xl" />
-<Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="2xl" />
-<Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="docs" />
-<Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="full" />
+import {Section} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="sm" />
+      <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="md" />
+      <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="lg" />
+      <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="xl" />
+      <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="2xl" />
+      <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="docs" />
+      <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="full" />
+    </>
+  );
+}
 ```
 
 ### An opening that rises
@@ -63,10 +93,16 @@ On the footer, how far the content grows, on the Container's scale. inline is th
 With reveal, on load the eyebrow, title, description and actions rise in reading order, and the media after them. They rise from behind a line, without fading, and the media settles from a slight 3D tilt. With reduced motion, the opening appears still.
 
 ```tsx
-<Section variant="hero" reveal titleAs="h2" title="Reports, ready by nine"
-  description="Every team gets its numbers before the first meeting."
-  actions={<Button variant="primary">Get started</Button>}
-  media={<Card>…</Card>} />
+import {Button, Card, Section} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Section variant="hero" reveal titleAs="h2" title="Reports, ready by nine"
+      description="Every team gets its numbers before the first meeting."
+      actions={<Button variant="primary">Get started</Button>}
+      media={<Card>…</Card>} />
+  );
+}
 ```
 
 ### An opening further down
@@ -74,7 +110,11 @@ With reveal, on load the eyebrow, title, description and actions rise in reading
 On the hero, the title is the page's h1 by default; titleAs="h2" when the band opens a section further down the page.
 
 ```tsx
-<Section variant="hero" spacing="sm" title="Reports, ready by nine" description="Every team gets its numbers before the first meeting." titleAs="h2" />
+import {Section} from "@aurea-uds/react";
+
+export function Example() {
+  return <Section variant="hero" spacing="sm" title="Reports, ready by nine" description="Every team gets its numbers before the first meeting." titleAs="h2" />;
+}
 ```
 
 ## API Reference

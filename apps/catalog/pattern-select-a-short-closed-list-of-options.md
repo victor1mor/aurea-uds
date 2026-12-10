@@ -5,15 +5,21 @@ The native select is the right answer more often than it gets used: it is the co
 ## Usage
 
 ```tsx
-import {Select, Field} from "@aurea-uds/react";
+import {Field, Select} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Visibility">
-  <Select defaultValue="team">
-    <option value="private">Only me</option>
-    <option value="team">My team</option>
-    <option value="public">Anyone with the link</option>
-  </Select>
-</Field>
+import {Field, Select} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Visibility">
+      <Select defaultValue="team">
+        <option value="private">Only me</option>
+        <option value="team">My team</option>
+        <option value="public">Anyone with the link</option>
+      </Select>
+    </Field>
+  );
+}
 ```

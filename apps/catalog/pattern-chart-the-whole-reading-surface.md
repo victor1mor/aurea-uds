@@ -5,18 +5,25 @@ Grid, axis, legend and tooltip on one chart — the assembled form, so the piece
 ## Usage
 
 ```tsx
-import {Chart, ChartLegend, ChartTooltip} from "@aurea-uds/react";
+import {Chart, ChartLegend, ChartTooltip} from "@aurea-uds/react/chart";
 ```
 
 ```tsx
-<Chart label="Runs and errors per month">
-  <AreaChart data={data}>
-    <CartesianGrid vertical={false} />
-    <XAxis dataKey="month" tickLine={false} axisLine={false} />
-    <Area dataKey="runs" name="Runs" stroke="var(--chart-2)" fill="var(--chart-2)" fillOpacity={0.15} />
-    <Area dataKey="errors" name="Errors" stroke="var(--chart-4)" fill="var(--chart-4)" fillOpacity={0.15} />
-    <ChartTooltip />
-    <ChartLegend />
-  </AreaChart>
-</Chart>
+import {Chart, ChartLegend, ChartTooltip} from "@aurea-uds/react/chart";
+import {Area, AreaChart, CartesianGrid, XAxis} from "recharts";
+
+export function Example() {
+  return (
+    <Chart label="Runs and errors per month">
+      <AreaChart data={data}>
+        <CartesianGrid vertical={false} />
+        <XAxis dataKey="month" tickLine={false} axisLine={false} />
+        <Area dataKey="runs" name="Runs" stroke="var(--chart-2)" fill="var(--chart-2)" fillOpacity={0.15} />
+        <Area dataKey="errors" name="Errors" stroke="var(--chart-4)" fill="var(--chart-4)" fillOpacity={0.15} />
+        <ChartTooltip />
+        <ChartLegend />
+      </AreaChart>
+    </Chart>
+  );
+}
 ```

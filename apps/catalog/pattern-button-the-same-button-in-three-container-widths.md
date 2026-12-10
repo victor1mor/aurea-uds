@@ -9,9 +9,15 @@ import {Button} from "@aurea-uds/react";
 ```
 
 ```tsx
-<div className="container-scope">
-  <Button size={{base: "xs", container: {xs: "sm", sm: "md", md: "lg"}}}>
-    Publish
-  </Button>
-</div>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <div className="container-scope">
+      <Button size={{base: "xs", container: {xs: "sm", sm: "md", md: "lg"}}}>
+        Publish
+      </Button>
+    </div>
+  );
+}
 ```

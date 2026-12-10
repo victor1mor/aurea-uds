@@ -9,8 +9,16 @@ import {Skeleton} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Skeleton style={{height: "0.875rem", width: "70%"}} />
-<Skeleton style={{height: "0.875rem", width: "90%"}} />
+import {Skeleton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Skeleton style={{height: "0.875rem", width: "70%"}} />
+      <Skeleton style={{height: "0.875rem", width: "90%"}} />
+    </>
+  );
+}
 ```
 
 ## Examples
@@ -20,8 +28,16 @@ import {Skeleton} from "@aurea-uds/react";
 pulse breathes while loading; none stays still — and with reduced motion, pulse stays still too.
 
 ```tsx
-<Skeleton style={{height: "0.875rem", width: "70%"}} animation="pulse" />
-<Skeleton style={{height: "0.875rem", width: "70%"}} animation="none" />
+import {Skeleton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Skeleton style={{height: "0.875rem", width: "70%"}} animation="pulse" />
+      <Skeleton style={{height: "0.875rem", width: "70%"}} animation="none" />
+    </>
+  );
+}
 ```
 
 ### Size and corner as props
@@ -29,9 +45,17 @@ pulse breathes while loading; none stays still — and with reduced motion, puls
 width, height and radius size the box without writing style. On the web the size is a CSS length (a token, rem or a percentage) and the corner is an Aurea corner — control, the capsule; card. The native package takes numbers. The same prop as the native package.
 
 ```tsx
-<Skeleton width="var(--space-12)" height="var(--space-12)" radius="control" />
-<Skeleton width="60%" height="0.875rem" />
-<Skeleton height="var(--space-24)" radius="card" />
+import {Skeleton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Skeleton width="var(--space-12)" height="var(--space-12)" radius="control" />
+      <Skeleton width="60%" height="0.875rem" />
+      <Skeleton height="var(--space-24)" radius="card" />
+    </>
+  );
+}
 ```
 
 ### The real content takes its place
@@ -39,9 +63,15 @@ width, height and radius size the box without writing style. On the web the size
 isLoading={false} swaps the box for the children, in the same place. The same prop as the native package.
 
 ```tsx
-<Skeleton isLoading={loading} width="60%" height="0.875rem">
-  <p>Twelve new messages since yesterday.</p>
-</Skeleton>
+import {Skeleton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Skeleton isLoading={loading} width="60%" height="0.875rem">
+      <p>Twelve new messages since yesterday.</p>
+    </Skeleton>
+  );
+}
 ```
 
 ## API Reference

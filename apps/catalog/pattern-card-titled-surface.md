@@ -9,8 +9,14 @@ import {Card} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <strong>Billing</strong>
-  <p className="muted">Invoices and payment method.</p>
-</Card>
+import {Card} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <strong>Billing</strong>
+      <p className="muted">Invoices and payment method.</p>
+    </Card>
+  );
+}
 ```

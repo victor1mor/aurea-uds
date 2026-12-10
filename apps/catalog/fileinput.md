@@ -9,9 +9,15 @@ import {FileInput} from "@aurea-uds/react";
 ```
 
 ```tsx
-<FileInput label="Attachments" hint="PDF or PNG, up to 5 MB"
-  accept=".pdf,.png" maxSize={5 * 1024 * 1024} multiple
-  onFilesChange={setFiles} />
+import {FileInput} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <FileInput label="Attachments" hint="PDF or PNG, up to 5 MB"
+      accept=".pdf,.png" maxSize={5 * 1024 * 1024} multiple
+      onFilesChange={setFiles} />
+  );
+}
 ```
 
 - accept and maxSize are enforced on drop as well as on pick — the dialog filter is not a guarantee.
@@ -33,10 +39,16 @@ import {FileInput} from "@aurea-uds/react";
 With upload() it owns progress, cancel and retry for each file.
 
 ```tsx
-<FileInput label="Import" accept=".csv" maxSize={2000000}
-  upload={async (file, {onProgress, signal}) => {
-    await put(file, {onProgress, signal});
-  }} />
+import {FileInput} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <FileInput label="Import" accept=".csv" maxSize={2000000}
+      upload={async (file, {onProgress, signal}) => {
+        await put(file, {onProgress, signal});
+      }} />
+  );
+}
 ```
 
 ### A queue that survived the page
@@ -44,12 +56,18 @@ With upload() it owns progress, cancel and retry for each file.
 initialQueue restores the receipt of what failed — and offers no retry, because a file that came back from storage has no bytes to send.
 
 ```tsx
-<FileInput
-  label="Attachments"
-  initialQueue={[
-    {id: "f0", name: "contacts.csv", bytes: 84210, status: "error", progress: 0.42},
-  ]}
-  onQueueChange={save} />
+import {FileInput} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <FileInput
+      label="Attachments"
+      initialQueue={[
+        {id: "f0", name: "contacts.csv", bytes: 84210, status: "error", progress: 0.42},
+      ]}
+      onQueueChange={save} />
+  );
+}
 ```
 
 ### One file only
@@ -57,7 +75,11 @@ initialQueue restores the receipt of what failed — and offers no retry, becaus
 Without multiple, a new pick replaces the previous file instead of stacking.
 
 ```tsx
-<FileInput label="Avatar" accept="image/png,image/jpeg" maxSize={512000} />
+import {FileInput} from "@aurea-uds/react";
+
+export function Example() {
+  return <FileInput label="Avatar" accept="image/png,image/jpeg" maxSize={512000} />;
+}
 ```
 
 ### At most three files
@@ -65,7 +87,11 @@ Without multiple, a new pick replaces the previous file instead of stacking.
 max is the most the field holds: extra files are cut, and when it is full the drop area hides — removing a file brings it back. A new row opens with a spring.
 
 ```tsx
-<FileInput label="Photos" accept="image/*" multiple max={3} />
+import {FileInput} from "@aurea-uds/react";
+
+export function Example() {
+  return <FileInput label="Photos" accept="image/*" multiple max={3} />;
+}
 ```
 
 ### With an error
@@ -73,9 +99,15 @@ max is the most the field holds: extra files are cut, and when it is full the dr
 Inside a Field with error, the drop area turns red like every other field and a screen reader hears "invalid". Outside a Field, pass aria-invalid. A refused file still turns it red on its own.
 
 ```tsx
-<Field label="Proof of address" error="Attach a document">
-  <FileInput accept=".pdf" />
-</Field>
+import {Field, FileInput} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Proof of address" error="Attach a document">
+      <FileInput accept=".pdf" />
+    </Field>
+  );
+}
 ```
 
 ### Disabled
@@ -83,7 +115,11 @@ Inside a Field with error, the drop area turns red like every other field and a 
 disabled fades the drop area, keeps the file picker closed and refuses a dropped file. A screen reader hears the file input as unavailable.
 
 ```tsx
-<FileInput label="Attachments" hint="Available after you save the draft" disabled />
+import {FileInput} from "@aurea-uds/react";
+
+export function Example() {
+  return <FileInput label="Attachments" hint="Available after you save the draft" disabled />;
+}
 ```
 
 ## API Reference

@@ -9,28 +9,34 @@ import {MediaPlayerShell} from "@aurea-uds/react";
 ```
 
 ```tsx
-<MediaPlayerShell role="group" aria-label="Camera 3">
-  <div className="media-viewport">
-    <div className="media-placeholder"><Icon name="video-camera" /><strong>Standing by</strong></div>
-  </div>
-  <div className="media-overlay-title">
-    <div><strong>Camera 3</strong><span>Loading dock</span></div>
-    <Badge variant="danger">on air</Badge>
-  </div>
-  <div className="media-controls">
-    <div className="media-control-row">
-      <div className="media-control-group">
-        <button className="media-control" type="button" aria-label="Play"><Icon name="play" /></button>
-        {/* sem barra de busca: ao vivo não tem para onde voltar */}
-        <span className="media-time">LIVE</span>
+import {Badge, Icon, MediaPlayerShell} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <MediaPlayerShell role="group" aria-label="Camera 3">
+      <div className="media-viewport">
+        <div className="media-placeholder"><Icon name="video-camera" /><strong>Standing by</strong></div>
       </div>
-      <div className="media-control-group">
-        <button className="media-control" type="button" aria-label="Mute"><Icon name="speaker-high" /></button>
-        <button className="media-control" type="button" aria-label="Full screen"><Icon name="arrows-out" /></button>
+      <div className="media-overlay-title">
+        <div><strong>Camera 3</strong><span>Loading dock</span></div>
+        <Badge variant="danger">on air</Badge>
       </div>
-    </div>
-  </div>
-</MediaPlayerShell>
+      <div className="media-controls">
+        <div className="media-control-row">
+          <div className="media-control-group">
+            <button className="media-control" type="button" aria-label="Play"><Icon name="play" /></button>
+            {/* sem barra de busca: ao vivo não tem para onde voltar */}
+            <span className="media-time">LIVE</span>
+          </div>
+          <div className="media-control-group">
+            <button className="media-control" type="button" aria-label="Mute"><Icon name="speaker-high" /></button>
+            <button className="media-control" type="button" aria-label="Full screen"><Icon name="arrows-out" /></button>
+          </div>
+        </div>
+      </div>
+    </MediaPlayerShell>
+  );
+}
 ```
 
 ## API Reference

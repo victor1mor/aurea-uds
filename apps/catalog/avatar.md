@@ -9,10 +9,18 @@ import {Avatar} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Avatar fallback="AU" />
-<Avatar fallback="VM" size="lg" />
-<Avatar fallback="B" tone="info" emphasis="soft" />
-<Avatar fallback={<Icon name="floppy-disk" />} tone="warning" emphasis="soft" />
+import {Avatar, Icon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Avatar fallback="AU" />
+      <Avatar fallback="VM" size="lg" />
+      <Avatar fallback="B" tone="info" emphasis="soft" />
+      <Avatar fallback={<Icon name="floppy-disk" />} tone="warning" emphasis="soft" />
+    </>
+  );
+}
 ```
 
 ## Examples
@@ -22,12 +30,20 @@ import {Avatar} from "@aurea-uds/react";
 The colour of the fallback, with soft emphasis: the tone tints the circle and the letters stay readable.
 
 ```tsx
-<Avatar fallback="AU" emphasis="soft" tone="neutral" />
-<Avatar fallback="AU" emphasis="soft" tone="brand" />
-<Avatar fallback="AU" emphasis="soft" tone="info" />
-<Avatar fallback="AU" emphasis="soft" tone="success" />
-<Avatar fallback="AU" emphasis="soft" tone="warning" />
-<Avatar fallback="AU" emphasis="soft" tone="danger" />
+import {Avatar} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Avatar fallback="AU" emphasis="soft" tone="neutral" />
+      <Avatar fallback="AU" emphasis="soft" tone="brand" />
+      <Avatar fallback="AU" emphasis="soft" tone="info" />
+      <Avatar fallback="AU" emphasis="soft" tone="success" />
+      <Avatar fallback="AU" emphasis="soft" tone="warning" />
+      <Avatar fallback="AU" emphasis="soft" tone="danger" />
+    </>
+  );
+}
 ```
 
 ### Sizes
@@ -35,9 +51,17 @@ The colour of the fallback, with soft emphasis: the tone tints the circle and th
 Three sizes from the control scale.
 
 ```tsx
-<Avatar fallback="AU" size="sm" />
-<Avatar fallback="AU" size="md" />
-<Avatar fallback="AU" size="lg" />
+import {Avatar} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Avatar fallback="AU" size="sm" />
+      <Avatar fallback="AU" size="md" />
+      <Avatar fallback="AU" size="lg" />
+    </>
+  );
+}
 ```
 
 ## API Reference

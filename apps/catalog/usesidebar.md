@@ -9,6 +9,8 @@ import {useSidebar} from "@aurea-uds/react";
 ```
 
 ```tsx
+import {Button, Sidebar, useSidebar} from "@aurea-uds/react";
+
 function FocusMode() {
   const sidebar = useSidebar();
   if (!sidebar) return null;
@@ -19,7 +21,11 @@ function FocusMode() {
   );
 }
 
-<Sidebar.Provider>
-  <FocusMode />
-</Sidebar.Provider>
+export function Example() {
+  return (
+    <Sidebar.Provider>
+      <FocusMode />
+    </Sidebar.Provider>
+  );
+}
 ```

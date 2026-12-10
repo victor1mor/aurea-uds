@@ -5,14 +5,22 @@
 ## Usage
 
 ```tsx
-import {Stepper, Alert} from "@aurea-uds/react";
+import {Alert, Stepper} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Stepper label="Deploy" items={[
-  {label: "Build", state: "done"},
-  {label: "Test", state: "error"},
-  {label: "Release"},
-]} />
-<Alert variant="danger" title="Tests failed">Two suites did not pass.</Alert>
+import {Alert, Stepper} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Stepper label="Deploy" items={[
+        {label: "Build", state: "done"},
+        {label: "Test", state: "error"},
+        {label: "Release"},
+      ]} />
+      <Alert variant="danger" title="Tests failed">Two suites did not pass.</Alert>
+    </>
+  );
+}
 ```

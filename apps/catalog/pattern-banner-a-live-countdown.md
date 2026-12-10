@@ -9,7 +9,13 @@ import {Banner} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Banner variant="success" title="Launch week" countdown={saleEnds} onCountdownEnd={hideSale}>
-  The sale ends in
-</Banner>
+import {Banner} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Banner variant="success" title="Launch week" countdown={saleEnds} onCountdownEnd={hideSale}>
+      The sale ends in
+    </Banner>
+  );
+}
 ```

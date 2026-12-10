@@ -9,12 +9,18 @@ import {MediaPlayer} from "@aurea-uds/react";
 ```
 
 ```tsx
-<MediaPlayer
-  kind="audio"
-  src="/media/episode-14.mp3"
-  title="Episode 14"
-  subtitle="Measuring instead of counting"
-/>
+import {MediaPlayer} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <MediaPlayer
+      kind="audio"
+      src="/media/episode-14.mp3"
+      title="Episode 14"
+      subtitle="Measuring instead of counting"
+    />
+  );
+}
 ```
 
 ## API Reference

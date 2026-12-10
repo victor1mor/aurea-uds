@@ -9,5 +9,9 @@ import {Badge} from "@aurea-uds/react";
 ```
 
 ```tsx
-<span>Unread <Badge>24</Badge></span>
+import {Badge} from "@aurea-uds/react";
+
+export function Example() {
+  return <span>Unread <Badge>24</Badge></span>;
+}
 ```

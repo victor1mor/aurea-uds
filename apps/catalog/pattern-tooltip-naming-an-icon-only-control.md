@@ -5,11 +5,17 @@ The IconButton already carries its accessible name; the tip is what shows that n
 ## Usage
 
 ```tsx
-import {Tooltip, IconButton} from "@aurea-uds/react";
+import {IconButton, Tooltip} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Tooltip content="Export as CSV">
-  <IconButton icon="download" label="Export as CSV" />
-</Tooltip>
+import {IconButton, Tooltip} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Tooltip content="Export as CSV">
+      <IconButton icon="download" label="Export as CSV" />
+    </Tooltip>
+  );
+}
 ```

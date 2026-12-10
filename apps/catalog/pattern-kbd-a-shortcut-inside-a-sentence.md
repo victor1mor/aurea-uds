@@ -9,5 +9,9 @@ import {Kbd} from "@aurea-uds/react";
 ```
 
 ```tsx
-<p>Press <Kbd>Esc</Kbd> to close, or <Kbd>⌘</Kbd> <Kbd>K</Kbd> to search.</p>
+import {Kbd} from "@aurea-uds/react";
+
+export function Example() {
+  return <p>Press <Kbd>Esc</Kbd> to close, or <Kbd>⌘</Kbd> <Kbd>K</Kbd> to search.</p>;
+}
 ```

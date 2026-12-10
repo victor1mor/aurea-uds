@@ -9,8 +9,14 @@ import {Alert, Button} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Alert variant="danger" title="Upload failed">
-  The connection dropped at 40%.
-  <Button variant="outline">Retry</Button>
-</Alert>
+import {Alert, Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Alert variant="danger" title="Upload failed">
+      The connection dropped at 40%.
+      <Button variant="outline">Retry</Button>
+    </Alert>
+  );
+}
 ```

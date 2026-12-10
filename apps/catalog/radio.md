@@ -9,9 +9,17 @@ import {Radio} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Radio name="billing" label="Monthly" defaultChecked />
-<Radio name="billing" label="Yearly" />
-<Radio name="billing" label="Lifetime" />
+import {Radio} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Radio name="billing" label="Monthly" defaultChecked />
+      <Radio name="billing" label="Yearly" />
+      <Radio name="billing" label="Lifetime" />
+    </>
+  );
+}
 ```
 
 - The shared name is what makes a group. Same name, one choice; different names, no group at all.
@@ -31,8 +39,16 @@ import {Radio} from "@aurea-uds/react";
 The muted line under each name, as the Checkbox has. For a named group with an error, use RadioGroup.
 
 ```tsx
-<Radio name="plan" label="Basic" description="For one person" defaultChecked />
-<Radio name="plan" label="Pro" description="For a small team" />
+import {Radio} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Radio name="plan" label="Basic" description="For one person" defaultChecked />
+      <Radio name="plan" label="Pro" description="For a small team" />
+    </>
+  );
+}
 ```
 
 ### With a disabled option
@@ -40,8 +56,16 @@ The muted line under each name, as the Checkbox has. For a named group with an e
 The unavailable choice keeps its place, so the list never reorders under the arrows.
 
 ```tsx
-<Radio name="region" label="Europe" defaultChecked />
-<Radio name="region" label="South America" disabled />
+import {Radio} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Radio name="region" label="Europe" defaultChecked />
+      <Radio name="region" label="South America" disabled />
+    </>
+  );
+}
 ```
 
 ### Inside a Field
@@ -49,9 +73,15 @@ The unavailable choice keeps its place, so the list never reorders under the arr
 The Field names the question; each Radio names an answer.
 
 ```tsx
-<Field label="Visibility" hint="Who can open this workspace">
-  <div className="stack">…radios…</div>
-</Field>
+import {Field} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Visibility" hint="Who can open this workspace">
+      <div className="stack">…radios…</div>
+    </Field>
+  );
+}
 ```
 
 ### Sizes
@@ -59,9 +89,17 @@ The Field names the question; each Radio names an answer.
 The system's size step — sm, md and lg, the same scale as the fields beside it. md is the default.
 
 ```tsx
-<Radio name="size" label="Small" size="sm" />
-<Radio name="size" label="Medium" defaultChecked />
-<Radio name="size" label="Large" size="lg" />
+import {Radio} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Radio name="size" label="Small" size="sm" />
+      <Radio name="size" label="Medium" defaultChecked />
+      <Radio name="size" label="Large" size="lg" />
+    </>
+  );
+}
 ```
 
 ### Where the dot sits on a long label
@@ -69,8 +107,16 @@ The system's size step — sm, md and lg, the same scale as the fields beside it
 align: start, the default on the web, centres the dot on the first line; center centres it on the whole block. It only changes when the text runs to more than one line. The same prop as the native package.
 
 ```tsx
-<Radio name="digest" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
-<Radio name="digest" align="center" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+import {Radio} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Radio name="digest" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+      <Radio name="digest" align="center" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+    </>
+  );
+}
 ```
 
 ## API Reference

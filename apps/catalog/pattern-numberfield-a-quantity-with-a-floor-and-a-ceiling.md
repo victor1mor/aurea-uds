@@ -9,5 +9,9 @@ import {NumberField} from "@aurea-uds/react";
 ```
 
 ```tsx
-<NumberField label="Retries" defaultValue={3} min={0} max={10} step={1} />
+import {NumberField} from "@aurea-uds/react";
+
+export function Example() {
+  return <NumberField label="Retries" defaultValue={3} min={0} max={10} step={1} />;
+}
 ```

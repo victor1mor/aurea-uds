@@ -25,9 +25,34 @@ import {serialize} from "./token-value.mjs";
 import {medirCatalogo, medirNativo, MODELO_DA_RODADA} from "./catalogo-fiel.mjs";
 import {lerDoc, lerLinha, paraTexto} from "./docs-markdown.mjs";
 import {linearSrgbParaHex, oklchParaLinearSrgb} from "./cor-oklch.mjs";
+import {portasDaWeb, portasDoNativo, linhasDeImport} from "./portas-dos-exemplos.mjs";
+import {pedacos as pedacosDoTrecho, GANCHOS_DO_REACT, TIPOS_DO_REACT} from "./exemplos-compilam.mjs";
 // A aba "Components" da vitrine do Início (15/10/2026): o MESMO arquivo que o `home.js` deixa vivo.
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+// A PORTA DE CADA NOME (AUR-009 e AUR-010, a auditoria da Codex, 10/12/2026): o import que o site escreve sai do que o
+// pacote MONTADO exporta, porta por porta — o `Chart` de `/chart`, o `PhotoInput` de `/system`, o `XAxis` do `recharts`,
+// o `View` do `react-native` e a peça do app de `./your-app`, com a linha que diz que é do app.
+const PORTAS = {web: await portasDaWeb(root), nativo: portasDoNativo(root)};
+// O import de uma lista de nomes. Nome que nenhuma porta exporta e que não é peça do app PARA a montagem: é o defeito
+// que a auditoria achou (o import de um nome que o pacote não tem), e não pode sair no site.
+function importsDe(nomes, alvo, onde) {
+  const {linhas, faltam} = linhasDeImport(nomes, PORTAS[alvo]);
+  if (faltam.length) throw new Error(`${onde}: o exemplo usa ${faltam.join(", ")}, que nenhuma porta do pacote exporta `
+    + "e não está em PECAS_DO_APP (scripts/portas-dos-exemplos.mjs). Ou o nome está errado, ou é uma peça do app.");
+  return linhas.join("\n");
+}
+// O nome que o pacote exporta para um tipo de peça (`A.Button` → "Button", `A.Grid.Item` → "Grid.Item"): o código do
+// Playground escreve a peça pelo nome de quem a importa (AUR-013).
+const NOMES_DAS_PECAS = new Map();
+for (const [n, v] of Object.entries(A)) {
+  if (!/^[A-Z]/.test(n) || v == null || (typeof v !== "function" && typeof v !== "object")) continue;
+  if (!NOMES_DAS_PECAS.has(v)) NOMES_DAS_PECAS.set(v, n);
+  for (const [m, w] of Object.entries(v)) if (/^[A-Z]/.test(m) && w && (typeof w === "function" || typeof w === "object") && !NOMES_DAS_PECAS.has(w)) NOMES_DAS_PECAS.set(w, `${n}.${m}`);
+}
+const nomeDoComponente = tipo => NOMES_DAS_PECAS.get(tipo) ?? null;
+// A porta de UM nome da Aurea (a linha de import da página do componente e do gancho).
+const importDe = (nome, alvo = "web") => importsDe([nome], alvo, nome);
 // write() em vez de writeFileSync direto: no Windows o antivírus/indexador ainda segura o
 // arquivo que o build anterior acabou de escrever, e a próxima geração morre com
 // UNKNOWN/errno -4094 (auditoria 26/07/2026, A7 — reproduzido aqui em build consecutivo).
@@ -388,14 +413,81 @@ let uid = 0;
 // O ARQUIVO INTEIRO (ADR-0089, como na referência): o código de um exemplo que é só JSX ganha o `import` das peças que ele
 // usa e a função que o devolve. Código que já traz `import`, ou que não começa por uma tag, sai como está.
 function arquivoInteiro(code, pacote) {
-  if (!code || /^\s*import\s/m.test(code) || !/^\s*</.test(code)) return code;
-  const pecas = [...new Set([...code.matchAll(/<([A-Z][A-Za-z0-9]*)/g)].map(m => m[1]))].sort();
-  let corpo = code.trim().split("\n");
-  // Mais de uma peça solta (cada uma começando na margem, ou uma expressão `{…}` ao lado) não é um `return` válido: o arquivo as embrulha num fragmento,
-  // como se escreve em React — sem isso, quem copiasse levaria código que não compila (e as cores se perdiam).
-  if (corpo.filter(l => /^(<(?!\/)|\{)/.test(l)).length > 1) corpo = ["<>", ...corpo.map(l => `  ${l}`), "</>"];
+  if (!code) return code;
+  // Os imports que o autor escreveu ficam, no topo (AUR-010: "preservar as importações escritas pelo autor"). Se ele já
+  // importa da Aurea, o trecho é dele inteiro e sai como está; se só importa de fora (o CodeMirror, o `./router`), as
+  // peças da Aurea que ele usa ganham o import delas.
+  const linhasDoAutor = [], resto = [];
+  // O import que ocupa várias linhas vai inteiro: ele termina na linha com o `from "…"` (ou no `import "…"`).
+  const fimDoImport = x => /from\s+["'][^"']+["'];?\s*$|^import\s+["'][^"']+["'];?\s*$/.test(x.replace(/\s*\/\/.*$/, ""));
+  const todas = code.replace(/\r\n/g, "\n").split("\n");
+  for (let i = 0; i < todas.length; i++) {
+    const l = todas[i];
+    if (resto.length === 0 && /^import\s/.test(l)) {
+      let inteiro = l;
+      while (!fimDoImport(inteiro) && i + 1 < todas.length) inteiro += "\n" + todas[++i];
+      linhasDoAutor.push(inteiro);
+    } else if (resto.length === 0 && linhasDoAutor.length && !l.trim()) linhasDoAutor.push(l);
+    else resto.push(l);
+  }
+  // O import no meio do trecho (dois arquivos num bloco) é do autor, inteiro.
+  if (/^\s*import\s/m.test(resto.join("\n"))) return code;
+  const importadosPeloAutor = new Set(linhasDoAutor.flatMap(l => [...l.matchAll(/\b([A-Za-z_$][\w$]*)\b(?=\s*[,}]|\s+from)/g)].map(m => m[1])));
+  const doAutor = linhasDoAutor.filter(l => l.trim());
+  code = resto.join("\n");
+  // O alvo vem do pacote da página (o nativo ou a web); a porta de cada peça, do mapa (AUR-009/AUR-010).
+  const alvo = /@aurea-uds\/native/.test(pacote || "") ? "nativo" : "web";
+  // Os pedaços do trecho, pela mesma regra da trava 1: as declarações (`const [v, setV] = useState(…)`), os comandos e o
+  // JSX (também o texto com uma peça dentro: "Press <Kbd>K</Kbd>"). Antes só o trecho que COMEÇAVA por uma tag virava
+  // arquivo; o que começava por uma declaração saía sem import e sem função (AUR-010, a auditoria da Codex, 10/12/2026).
+  // A expressão que abre com `{` na margem (`{open && (…)}`) também é JSX.
+  const ps = pedacosDoTrecho(code.trim()).map(p => p.tipo === "comando" && /^\{/.test(p.linhas.find(l => !/^\/\//.test(l)) || "") ? {...p, tipo: "jsx"} : p);
+  const jsx = ps.filter(p => p.tipo === "jsx");
+  // A função, o tipo e a classe do exemplo ficam no topo do arquivo; a constante e o comando, dentro do componente.
+  const noTopo = p => p.tipo === "declaracao" && /^(?:export\s+)?(?:default\s+)?(?:async\s+)?(?:function|type|interface|class|enum|declare)\b/.test(p.linhas.find(l => !/^\/\//.test(l)) || "");
+  const junta = p => p.linhas.join("\n").replace(/\s+$/, "");
+  const topo = ps.filter(noTopo).map(junta);
+  const dentro = ps.filter(p => p.tipo !== "jsx" && !noTopo(p)).map(junta);
+  // O comentário de linha dentro do JSX vira `{/* … */}` (um `//` ali é texto na tela, e quebra o arquivo).
+  let corpo = jsx.map(junta).join("\n").split("\n").map(l => l.replace(/^(\s*)\/\/\s?(.*)$/, "$1{/* $2 */}"));
+  // Mais de uma peça solta (cada uma começando na margem, uma expressão `{…}` ao lado, ou texto com peça dentro) não é um
+  // `return` válido: o arquivo as embrulha num fragmento, como se escreve em React.
+  if (corpo.filter(l => /^\S/.test(l) && !/^(?:[)\]}>]|\/>|<\/)/.test(l)).length > 1 || !/^\s*</.test(corpo[0])) corpo = ["<>", ...corpo.map(l => `  ${l}`), "</>"];
   const volta = corpo.length === 1 ? [`  return ${corpo[0]};`] : ["  return (", ...corpo.map(l => `    ${l}`), "  );"];
-  return [`import {${pecas.join(", ")}} from "${pacote}";`, "", "export function Example() {", ...volta, "}"].join("\n");
+  const texto = code;
+  // Os nomes: as peças (tags) e todo nome solto que uma porta exporta ou que é gancho do React — menos o que o próprio
+  // trecho declara (`function FocusMode`, `const toast`).
+  const declarados = new Set([...texto.matchAll(/(?:function|class|const|let|var|type|interface)\s+([A-Za-z_$][\w$]*)/g)].map(m => m[1]));
+  for (const m of texto.matchAll(/(?:const|let|var)\s*[\[{]([^\]}=]*)[\]}]\s*=/g)) for (const n of m[1].split(",")) { const x = n.split(":").pop().trim(); if (x) declarados.add(x); }
+  // A tag, e não o argumento de tipo (`useRef<HTMLDivElement>`): antes do `<` de uma tag não vem nome.
+  const tags = [...texto.matchAll(/(?<![\w$])<([A-Z][A-Za-z0-9]*)/g)].map(m => m[1]);
+  const soltos = [...texto.matchAll(/(?<![.\w$"'`])([A-Za-z_$][\w$]*)\b(?!\s*:(?!:))/g)].map(m => m[1])
+    .filter(n => PORTAS[alvo].has(n) || GANCHOS_DO_REACT.includes(n) || TIPOS_DO_REACT.includes(n));
+  // O estado `open` que o exemplo de janela usa e não declara (`open={open}`, `setOpen(true)`): no navegador `open` é a
+  // função `window.open`, e o código copiado não compilava (AUR-013). O arquivo declara o estado, como o app faria.
+  const estados = [];
+  if (!declarados.has("open") && /\bopen=\{open\}|\bsetOpen\s*\(/.test(texto)) {
+    estados.push("const [open, setOpen] = useState(false);");
+    declarados.add("open"); declarados.add("setOpen"); soltos.push("useState");
+  }
+  dentro.unshift(...estados);
+  const doReact = [...new Set(soltos.filter(n => GANCHOS_DO_REACT.includes(n) || TIPOS_DO_REACT.includes(n)))].filter(n => !declarados.has(n) && !importadosPeloAutor.has(n)).sort();
+  const pecas = [...new Set([...tags, ...soltos.filter(n => !doReact.includes(n) && !GANCHOS_DO_REACT.includes(n) && !TIPOS_DO_REACT.includes(n))])]
+    .filter(n => !declarados.has(n)).sort();
+  const imports = [...doAutor, doReact.length ? `import {${doReact.join(", ")}} from "react";` : null,
+    importsDe(pecas.filter(n => !importadosPeloAutor.has(n)), alvo, `o exemplo\n${code}`)].filter(Boolean);
+  // O trecho que já é um módulo (`export function`, `export default`): fica como o autor escreveu, com os imports completos.
+  if (/^export\s/m.test(code)) return [...imports, "", code.trim()].join("\n");
+  // Sem JSX: o trecho é de chamadas (`toast.add(…)`) ou de gancho (`useResponsiveValue(…)`). Com gancho, ele vive dentro
+  // de um componente; sem gancho, fica no módulo. Os dois com os imports.
+  if (!jsx.length) {
+    const corpoSo = ps.map(junta).join("\n\n");
+    if (!/(?<![\w$.])use[A-Z]\w*\s*[<(]/.test(corpoSo)) return [...imports, "", corpoSo].join("\n");
+    return [...imports, "", ...(topo.length ? [topo.join("\n\n"), ""] : []), "export function Example() {",
+      ...dentro.flatMap(d => d.split("\n").map(l => l ? `  ${l}` : l)), "", "  return null;", "}"].join("\n");
+  }
+  return [...imports, "", ...(topo.length ? [topo.join("\n\n"), ""] : []), "export function Example() {",
+    ...dentro.flatMap(d => d.split("\n").map(l => l ? `  ${l}` : l)), ...(dentro.length ? [""] : []), ...volta, "}"].join("\n");
 }
 function demoBlock(render, code, anchor, vivo = null, pacote = "@aurea-uds/react") {
   code = arquivoInteiro(code, pacote);
@@ -538,10 +630,15 @@ function itemPage({title, lede, pills = [], demo, imports, points = [], related 
 // O markdown de uma página de item: o mesmo conteúdo, em texto que se cola num editor ou num agente.
 function paraMarkdown({title, lede, imports, demo, points = [], exemplos = [], props = []}) {
   const bloco = (codigo, lang = "tsx") => `\`\`\`${lang}\n${codigo}\n\`\`\``;
-  return [`# ${title}`, lede, "## Usage", bloco(imports), demo?.code ? bloco(demo.code) : null,
+  // O "Copy Markdown" entrega o MESMO código que a caixa (AUR-010, a auditoria da Codex, 10/12/2026): o exemplo que é só
+  // JSX vira o arquivo inteiro, com os imports de cada peça pela porta dela — antes ia só o JSX, e o único import da página
+  // era o da linha de cima.
+  const pacote = (String(imports || "").match(/from "([^"]+)"/) || [])[1];
+  const arquivo = codigo => arquivoInteiro(codigo, pacote);
+  return [`# ${title}`, lede, "## Usage", bloco(imports), demo?.code ? bloco(arquivo(demo.code)) : null,
     ...points.map(p => `- ${p}`),
     exemplos.length ? "## Examples" : null,
-    ...exemplos.flatMap(e => [`### ${e.title}`, e.description || null, e.code ? bloco(e.code) : null]),
+    ...exemplos.flatMap(e => [`### ${e.title}`, e.description || null, e.code ? bloco(arquivo(e.code)) : null]),
     props.length ? "## API Reference" : null,
     props.length ? ["| Prop | Type | Default | Description |", "|---|---|---|---|",
       ...props.map(p => `| \`${p.name}\` | \`${String(p.type).replace(/\|/g, "\\|")}\` | ${p.default || "—"} | ${String(p.description || "").replace(/\|/g, "\\|").replace(/\n/g, " ")} |`)].join("\n") : null,
@@ -696,7 +793,7 @@ function componentPage(f, i) {
     // O starter também pode declarar o import: módulos de motor opcional moram em subpath próprio
     // desde a Fase 9, e a página tem de ensinar o import que funciona, não o do barril — que para
     // eles não existe.
-    imports: c?.install || bruto.install || `import {${f.name}} from "@aurea-uds/react";`,
+    imports: c?.install || bruto.install || importDe(f.name),
     points: c?.features || [],
     related: usa.map(rc => [rc, fichas.some(x => x.name === rc) ? `./${slug(rc)}.html` : null, resumoDe(rc)]),
     extras: [
@@ -737,7 +834,7 @@ function componentPage(f, i) {
     ],
     ...vizinhos(f.kind === "hook" ? "hooks" : "components", `${slug(f.name)}.html`),
     markdown: paraMarkdown({title: f.name, lede: c?.description || f.summary,
-      imports: c?.install || bruto.install || `import {${f.name}} from "@aurea-uds/react";`,
+      imports: c?.install || bruto.install || importDe(f.name),
       demo: main, points: c?.features || [], exemplos, props: f.props || []}),
   });
 }
@@ -887,7 +984,10 @@ const arquivoDoDoc = nome => nome === "introduction" ? "getting-started.html" : 
 const docs = DOCS.flatMap(g => g.paginas).map(nome => {
   const caminho = join(docsDir, `${nome}.md`);
   if (!existsSync(caminho)) throw new Error(`a área Getting Started lista "${nome}", e não existe content/docs/${nome}.md`);
-  const texto = readFileSync(caminho, "utf8");
+  // O código das páginas de guia é o mesmo arquivo inteiro dos exemplos (AUR-010, a auditoria da Codex, 10/12/2026): o
+  // bloco `tsx` que é só JSX ganha o import de cada peça pela porta dela e a função — na caixa e no "Copy Markdown".
+  const texto = readFileSync(caminho, "utf8").replace(/^```(tsx|ts)\n([\s\S]*?)^```/gm,
+    (todo, lingua, corpo) => `\`\`\`${lingua}\n${arquivoInteiro(corpo.replace(/\n$/, ""), /@aurea-uds\/native|from "react-native"/.test(corpo) ? "@aurea-uds/native" : "@aurea-uds/react")}\n\`\`\``);
   return {nome, arquivo: arquivoDoDoc(nome), texto, ...lerDoc(texto, `content/docs/${nome}.md`)};
 });
 // Arquivo na pasta que o menu não lista é página que ninguém acha — e que a contagem não vê.
@@ -1169,7 +1269,7 @@ function nativePage(nome) {
     title: nome, lede: c.description || ficha?.summary || "",
     pills: [["Source", "code", `${REPO}/blob/main/packages/native/src/${peca.module}.tsx`]],
     demo: {code: principal.code, description: principal.description, render: previaNativa(nome, 0)},
-    imports: c.install || `import {${nome}} from "@aurea-uds/native";`,
+    imports: c.install || importDe(nome, "nativo"),
     extras: [exemplos, api],
     ...vizinhos("native", paginaNativa(nome)),
   });
@@ -1308,8 +1408,8 @@ const relacionados = list => [...new Set(list || [])].map(u => {
   const f = fichas.find(x => x.name === u);
   return [u, f ? `./${slug(u)}.html` : null, f?.summary || null];
 });
-const importLine = list => `import {${[...new Set(list || [])]
-  .filter(u => fichas.some(x => x.name === u)).join(", ")}} from "@aurea-uds/react";`;
+// As peças que um padrão, um bloco ou uma receita usa, cada uma pela porta dela (AUR-009: o `Chart` saía da raiz).
+const importLine = list => importsDe([...new Set(list || [])].filter(u => fichas.some(x => x.name === u)), "web", `importLine(${(list || []).join(", ")})`);
 
 function patternPage(p, i) {
   return itemPage({
@@ -2926,7 +3026,7 @@ const siteBPaginas = {};
 for (const f of existsSync(join(siteBDir, "paginas")) ? readdirSync(join(siteBDir, "paginas")).filter(f => f.endsWith(".mjs")).sort() : [])
   siteBPaginas[f.replace(/\.mjs$/, "")] = (await import(pathToFileURL(join(siteBDir, "paginas", f)).href)).default;
 // As ferramentas que uma página do site B usa — as mesmas das páginas de hoje.
-const site = {h, Fragment, A, REPO, SITE, NOVA_ABA, slug, alfabetico, pedacos, lerLinha, linhaMd, paraTexto, paraMarkdown, acoesDaPagina,
+const site = {importLine, importDe, importsDe, nomeDoComponente, arquivoInteiro, h, Fragment, A, REPO, SITE, NOVA_ABA, slug, alfabetico, pedacos, lerLinha, linhaMd, paraTexto, paraMarkdown, acoesDaPagina,
   cabecaDaPagina, anteriorProximo, textoParaCopiar, vizinhos, demoBlock, blocoDeTile, secaoB, identidade, razaoDoTexto,
   contrasteEntre, hexDoToken, tokensDoc, fichas, docs, DOCS, releases, patterns, blocks, archetypeIds, recipeTitle, contract,
   nativos, paginaNativa, componentsIndex, docPage, componentPage, releasesPage, releasePage, patternsIndex,

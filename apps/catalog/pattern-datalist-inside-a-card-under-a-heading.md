@@ -5,13 +5,19 @@ The shape a detail panel repeats: a title that names the record and the list tha
 ## Usage
 
 ```tsx
-import {Card, DataList, Button} from "@aurea-uds/react";
+import {Button, Card, DataList} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <h3>Invoice AU-2026-0184</h3>
-  <DataList items={fields} />
-  <Button variant="secondary" size="sm" leadingIcon="download">Download PDF</Button>
-</Card>
+import {Button, Card, DataList} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <h3>Invoice AU-2026-0184</h3>
+      <DataList items={fields} />
+      <Button variant="secondary" size="sm" leadingIcon="download">Download PDF</Button>
+    </Card>
+  );
+}
 ```

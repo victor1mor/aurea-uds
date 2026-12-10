@@ -9,15 +9,23 @@ import {Tabs} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Tabs
-  label="Report"
-  activateOnFocus={false}
-  value={tab}
-  onChange={setTab}
-  tabs={[
-    {id: "summary", label: "Summary", content: <Summary />},
-    {id: "runs", label: "Runs", content: <Runs />},
-    {id: "audit", label: "Audit log", content: <AuditLog />},
-  ]}
-/>
+import {Tabs} from "@aurea-uds/react";
+// Your app's own components (not part of Aurea): replace with yours.
+import {AuditLog, Runs, Summary} from "./your-app";
+
+export function Example() {
+  return (
+    <Tabs
+      label="Report"
+      activateOnFocus={false}
+      value={tab}
+      onChange={setTab}
+      tabs={[
+        {id: "summary", label: "Summary", content: <Summary />},
+        {id: "runs", label: "Runs", content: <Runs />},
+        {id: "audit", label: "Audit log", content: <AuditLog />},
+      ]}
+    />
+  );
+}
 ```

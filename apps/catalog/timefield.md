@@ -9,9 +9,15 @@ import {TimeField} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Alarm">
-  <TimeField defaultValue="07:30" name="alarm" />
-</Field>
+import {Field, TimeField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Alarm">
+      <TimeField defaultValue="07:30" name="alarm" />
+    </Field>
+  );
+}
 ```
 
 - The value is hh:mm in 24 hours, the same as Input type="time", whatever clock is shown.
@@ -31,9 +37,15 @@ import {TimeField} from "@aurea-uds/react";
 hourCycle={24} drops the AM/PM part.
 
 ```tsx
-<Field label="Departure">
-  <TimeField hourCycle={24} defaultValue="18:45" />
-</Field>
+import {Field, TimeField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Departure">
+      <TimeField hourCycle={24} defaultValue="18:45" />
+    </Field>
+  );
+}
 ```
 
 ### With an error
@@ -41,9 +53,15 @@ hourCycle={24} drops the AM/PM part.
 Inside a Field with error, the field turns red and the error is read with it.
 
 ```tsx
-<Field label="Pickup time" error="Choose a time">
-  <TimeField />
-</Field>
+import {Field, TimeField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Pickup time" error="Choose a time">
+      <TimeField />
+    </Field>
+  );
+}
 ```
 
 ### Sizes
@@ -51,15 +69,23 @@ Inside a Field with error, the field turns red and the error is read with it.
 The field height, on the same scale as Input. md is the default.
 
 ```tsx
-<Field label="Small">
-  <TimeField size="sm" defaultValue="09:00" />
-</Field>
-<Field label="Medium">
-  <TimeField defaultValue="09:00" />
-</Field>
-<Field label="Large">
-  <TimeField size="lg" defaultValue="09:00" />
-</Field>
+import {Field, TimeField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Field label="Small">
+        <TimeField size="sm" defaultValue="09:00" />
+      </Field>
+      <Field label="Medium">
+        <TimeField defaultValue="09:00" />
+      </Field>
+      <Field label="Large">
+        <TimeField size="lg" defaultValue="09:00" />
+      </Field>
+    </>
+  );
+}
 ```
 
 ## API Reference

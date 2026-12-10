@@ -9,9 +9,17 @@ import {Icon} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Icon name="magnifying-glass" />
-<Icon name="plus" size="lg" />
-<Icon name="check" size="xl" />
+import {Icon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Icon name="magnifying-glass" />
+      <Icon name="plus" size="lg" />
+      <Icon name="check" size="xl" />
+    </>
+  );
+}
 ```
 
 ## Examples
@@ -21,9 +29,17 @@ import {Icon} from "@aurea-uds/react";
 regular is the line icon; bold is heavier for small sizes; fill is the solid shape the chosen item uses.
 
 ```tsx
-<Icon name="star" weight="regular" />
-<Icon name="star" weight="bold" />
-<Icon name="star" weight="fill" />
+import {Icon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Icon name="star" weight="regular" />
+      <Icon name="star" weight="bold" />
+      <Icon name="star" weight="fill" />
+    </>
+  );
+}
 ```
 
 ### Sizes
@@ -31,10 +47,18 @@ regular is the line icon; bold is heavier for small sizes; fill is the solid sha
 From the icon scale; the icon follows the text size when no size is given.
 
 ```tsx
-<Icon name="star" size="sm" />
-<Icon name="star" size="md" />
-<Icon name="star" size="lg" />
-<Icon name="star" size="xl" />
+import {Icon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Icon name="star" size="sm" />
+      <Icon name="star" size="md" />
+      <Icon name="star" size="lg" />
+      <Icon name="star" size="xl" />
+    </>
+  );
+}
 ```
 
 ### Colour and a name
@@ -42,8 +66,16 @@ From the icon scale; the icon follows the text size when no size is given.
 color paints the drawing; without it, it takes the colour of the text around. label gives the icon a name for the screen reader — without it the icon is decorative and hidden, which is right when text beside it says the same thing. The same prop as the native package.
 
 ```tsx
-<Icon name="check-circle" color="var(--success-400)" label="Passed" />
-<Icon name="warning" color="var(--warning-400)" label="Needs attention" />
+import {Icon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Icon name="check-circle" color="var(--success-400)" label="Passed" />
+      <Icon name="warning" color="var(--warning-400)" label="Needs attention" />
+    </>
+  );
+}
 ```
 
 ## API Reference

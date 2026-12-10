@@ -5,11 +5,20 @@ snapPoints makes the bottom drawer rest at a peek and at a taller height: drag t
 ## Usage
 
 ```tsx
-import {Drawer, Button} from "@aurea-uds/react";
+import {Button, Drawer} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Drawer open={open} onClose={close} title="Filters" snapPoints={[0.4, 0.85]}>
-  …
-</Drawer>
+import {useState} from "react";
+import {Drawer} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Drawer open={open} onClose={close} title="Filters" snapPoints={[0.4, 0.85]}>
+      …
+    </Drawer>
+  );
+}
 ```

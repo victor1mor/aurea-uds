@@ -9,11 +9,17 @@ import {useTheme} from "@aurea-uds/react";
 ```
 
 ```tsx
-const {theme, toggleTheme} = useTheme();
+import {IconButton, useTheme} from "@aurea-uds/react";
 
-<IconButton
-  icon={theme === "light" ? "moon" : "sun"}
-  label={theme === "light" ? "Switch to dark" : "Switch to light"}
-  onClick={toggleTheme}
-/>
+export function Example() {
+  const {theme, toggleTheme} = useTheme();
+
+  return (
+    <IconButton
+      icon={theme === "light" ? "moon" : "sun"}
+      label={theme === "light" ? "Switch to dark" : "Switch to light"}
+      onClick={toggleTheme}
+    />
+  );
+}
 ```

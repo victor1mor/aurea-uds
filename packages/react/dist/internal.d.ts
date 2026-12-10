@@ -42,19 +42,35 @@ export declare function tempoDoToken(el: Element, duracao: string, curva: string
 export declare function useDeslize(ref: React.RefObject<HTMLElement | null>, seletor: string, chave: unknown, { manterFundo }?: {
     manterFundo?: boolean;
 }): void;
-export interface Reordenavel<E extends HTMLElement> {
+/** What `useReorder` returns: the list ref, the grabbed index, the live-region text and the handle/row handlers. */
+export interface ReorderState<E extends HTMLElement> {
+    /** Put on the list element: rows and handles are found inside it. */
     ref: React.RefObject<E | null>;
-    pego: number | null;
-    aviso: string;
-    teclado: (e: React.KeyboardEvent<HTMLButtonElement>, i: number) => void;
-    ponteiroBaixo: (e: React.PointerEvent<HTMLButtonElement>, i: number) => void;
-    ponteiroMove: (e: React.PointerEvent) => void;
-    ponteiroSolta: () => void;
+    /** Index of the grabbed item, or `null`. */
+    grabbed: number | null;
+    /** The text to render in a `role="status"` live region: every grab, move, drop and cancel is announced. */
+    announcement: string;
+    /** On the handle: Space/Enter grabs and drops, arrows move, Escape cancels. */
+    onHandleKeyDown: (e: React.KeyboardEvent<HTMLButtonElement>, index: number) => void;
+    /** On the handle: starts a pointer drag (mouse, touch, pen). */
+    onHandlePointerDown: (e: React.PointerEvent<HTMLButtonElement>, index: number) => void;
+    /** On the handle: follows the pointer while dragging. */
+    onPointerMove: (e: React.PointerEvent) => void;
+    /** On the handle, for `pointerup` and `pointercancel`: drops the item. */
+    onPointerUp: () => void;
 }
-export declare function useReorder<E extends HTMLElement>({ count, order, onReorder, rowSelector, handleSelector }: {
+/** The options of `useReorder`. */
+export interface ReorderOptions {
+    /** How many items the list has. */
     count: number;
+    /** The current collection (any value that changes when the order changes): focus follows the moved item. */
     order: unknown;
+    /** Called with the old and the new index of the moved item: apply the new order to your state. */
     onReorder: (from: number, to: number) => void;
+    /** CSS selector of a row, inside the list. */
     rowSelector: string;
+    /** CSS selector of a row's drag handle (a `<button>`), inside the list. */
     handleSelector: string;
-}): Reordenavel<E>;
+}
+/** The accessible reordering protocol of `SortableList` and `BlockEditor`, for a list of your own: keyboard, pointer and announcements. */
+export declare function useReorder<E extends HTMLElement>({ count, order, onReorder, rowSelector, handleSelector }: ReorderOptions): ReorderState<E>;

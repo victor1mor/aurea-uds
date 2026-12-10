@@ -9,9 +9,15 @@ import {Input} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <Field label="Project name"><Input variant="secondary" placeholder="Aurea" /></Field>
-</Card>
+import {Card, Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <Field label="Project name"><Input variant="secondary" placeholder="Aurea" /></Field>
+    </Card>
+  );
+}
 ```
 
 - Native attributes pass through: type, required, pattern, min, max, step, autoComplete, inputMode.
@@ -33,9 +39,17 @@ import {Input} from "@aurea-uds/react";
 Three steps, and they are the SAME steps as the button: a sm field and a sm button on one row measure the same, in all three densities. md is the default and needs no prop.
 
 ```tsx
-<Input size="sm" placeholder="Small" />
-<Input placeholder="Medium (default)" />
-<Input size="lg" placeholder="Large" />
+import {Input} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Input size="sm" placeholder="Small" />
+      <Input placeholder="Medium (default)" />
+      <Input size="lg" placeholder="Large" />
+    </>
+  );
+}
 ```
 
 ### Text
@@ -43,7 +57,11 @@ Three steps, and they are the SAME steps as the button: a sm field and a sm butt
 The plain case. The placeholder is an example of the value, never a stand-in for the label.
 
 ```tsx
-<Field label="Full name"><Input placeholder="Ada Lovelace" /></Field>
+import {Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  return <Field label="Full name"><Input placeholder="Ada Lovelace" /></Field>;
+}
 ```
 
 ### Types
@@ -51,9 +69,17 @@ The plain case. The placeholder is an example of the value, never a stand-in for
 Email, password and number, all native — the keyboard on a phone changes with the type.
 
 ```tsx
-<Input type="email" autoComplete="email" />
-<Input type="password" autoComplete="current-password" />
-<Input type="number" min={1} max={99} />
+import {Input} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Input type="email" autoComplete="email" />
+      <Input type="password" autoComplete="current-password" />
+      <Input type="number" min={1} max={99} />
+    </>
+  );
+}
 ```
 
 ### Date and time
@@ -61,8 +87,17 @@ Email, password and number, all native — the keyboard on a phone changes with 
 The date is DatePicker, the field that opens the Aurea calendar. The time is typed: the arrows step each part, and no browser window opens.
 
 ```tsx
-<Field label="Starts"><DatePicker defaultValue={new Date(2026, 6, 24)} /></Field>
-<Field label="At"><Input type="time" defaultValue="09:00" /></Field>
+import {Field, Input} from "@aurea-uds/react";
+import {DatePicker} from "@aurea-uds/react/calendar";
+
+export function Example() {
+  return (
+    <>
+      <Field label="Starts"><DatePicker defaultValue={new Date(2026, 6, 24)} /></Field>
+      <Field label="At"><Input type="time" defaultValue="09:00" /></Field>
+    </>
+  );
+}
 ```
 
 ### Formatting a plate or a document
@@ -70,14 +105,20 @@ The date is DatePicker, the field that opens the Aurea calendar. The time is typ
 formatOnBlur normalises the value after focus leaves — it never masks while you type. A live mask makes the screen reader announce what was typed while the field shows something else; the US federal design system ships its input mask with a recorded WCAG 2.1 AA failure, and one of the references dropped masked date fields for the same reason. Type and paste freely; the formatted text becomes the field's own value, so there is nothing painted over it and nothing hidden from a form.
 
 ```tsx
-const plate = v => {
-  const raw = v.toUpperCase().replace(/[^A-Z0-9]/g, "");
-  return raw.length > 3 ? `${raw.slice(0, 3)}-${raw.slice(3, 7)}` : raw;
-};
+import {Field, Input} from "@aurea-uds/react";
 
-<Field label="Plate" hint="Type it however you like — it tidies up when you leave">
-  <Input formatOnBlur={plate} defaultValue="ABC-1D23" />
-</Field>
+export function Example() {
+  const plate = v => {
+    const raw = v.toUpperCase().replace(/[^A-Z0-9]/g, "");
+    return raw.length > 3 ? `${raw.slice(0, 3)}-${raw.slice(3, 7)}` : raw;
+  };
+
+  return (
+    <Field label="Plate" hint="Type it however you like — it tidies up when you leave">
+      <Input formatOnBlur={plate} defaultValue="ABC-1D23" />
+    </Field>
+  );
+}
 ```
 
 ### Disabled and read-only
@@ -85,8 +126,16 @@ const plate = v => {
 Disabled is not submitted and is skipped by the keyboard; read-only is submitted and still reachable.
 
 ```tsx
-<Input defaultValue="Pro" disabled />
-<Input defaultValue="acme-42" readOnly />
+import {Input} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Input defaultValue="Pro" disabled />
+      <Input defaultValue="acme-42" readOnly />
+    </>
+  );
+}
 ```
 
 ## API Reference

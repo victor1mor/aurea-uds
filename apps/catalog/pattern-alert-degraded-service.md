@@ -9,7 +9,13 @@ import {Banner} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Banner variant="warning" title="Degraded performance" onDismiss={close}>
-  Search is slower than usual while we reindex.
-</Banner>
+import {Banner} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Banner variant="warning" title="Degraded performance" onDismiss={close}>
+      Search is slower than usual while we reindex.
+    </Banner>
+  );
+}
 ```

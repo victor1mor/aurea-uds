@@ -5,12 +5,21 @@ The row stays on screen and the detail slides in beside it — the reason to pic
 ## Usage
 
 ```tsx
-import {Drawer, Button, Field} from "@aurea-uds/react";
+import {Button, Drawer, Field} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Drawer open={open} onClose={close} side="right" title="Run #4821">
-  <Field label="Status"><Input readOnly value="waiting_approval" /></Field>
-  <Field label="Started"><Input readOnly value="14:31" /></Field>
-</Drawer>
+import {useState} from "react";
+import {Drawer, Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <Drawer open={open} onClose={close} side="right" title="Run #4821">
+      <Field label="Status"><Input readOnly value="waiting_approval" /></Field>
+      <Field label="Started"><Input readOnly value="14:31" /></Field>
+    </Drawer>
+  );
+}
 ```

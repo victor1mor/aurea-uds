@@ -19,7 +19,8 @@
     "selected",
     "focus",
     "hover",
-    "disabled"
+    "disabled",
+    "sliding"
   ],
   "tokens": [
     "--foreground",

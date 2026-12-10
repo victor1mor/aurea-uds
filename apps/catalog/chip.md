@@ -9,11 +9,17 @@ import {Chip} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Cluster>
-  <Chip tone="success">Paid</Chip>
-  <Chip tone="primary" emphasis="solid">New</Chip>
-  <Chip tone="blue">Design</Chip>
-</Cluster>
+import {Chip, Cluster} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Cluster>
+      <Chip tone="success">Paid</Chip>
+      <Chip tone="primary" emphasis="solid">New</Chip>
+      <Chip tone="blue">Design</Chip>
+    </Cluster>
+  );
+}
 ```
 
 ## API Reference

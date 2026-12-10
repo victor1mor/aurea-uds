@@ -9,16 +9,24 @@ import {Stepper} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Stepper label="Publish" orientation="horizontal" items={[
-  {label: "Account", state: "done"},
-  {label: "Content", state: "active"},
-  {label: "Review"},
-]} />
-<Stepper label="Publish" orientation="vertical" items={[
-  {label: "Account", state: "done"},
-  {label: "Profile", state: "done"},
-  {label: "Content", state: "active"},
-  {label: "Schedule"},
-  {label: "Review", optional: "Optional"},
-]} />
+import {Stepper} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Stepper label="Publish" orientation="horizontal" items={[
+        {label: "Account", state: "done"},
+        {label: "Content", state: "active"},
+        {label: "Review"},
+      ]} />
+      <Stepper label="Publish" orientation="vertical" items={[
+        {label: "Account", state: "done"},
+        {label: "Profile", state: "done"},
+        {label: "Content", state: "active"},
+        {label: "Schedule"},
+        {label: "Review", optional: "Optional"},
+      ]} />
+    </>
+  );
+}
 ```

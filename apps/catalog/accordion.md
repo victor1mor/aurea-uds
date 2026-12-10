@@ -9,10 +9,16 @@ import {Accordion} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Accordion items={[
-  {id: "ship", title: "How do I install it?", content: "Install the packages…"},
-  {id: "theme", title: "Can I change the colours?", content: "Every visual value is a token…"},
-]} />
+import {Accordion} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Accordion items={[
+      {id: "ship", title: "How do I install it?", content: "Install the packages…"},
+      {id: "theme", title: "Can I change the colours?", content: "Every visual value is a token…"},
+    ]} />
+  );
+}
 ```
 
 - No box around it: a hairline between the items, none after the last.
@@ -36,7 +42,11 @@ import {Accordion} from "@aurea-uds/react";
 In a card, with the line at 94% and the hover on the neutral fill.
 
 ```tsx
-<Accordion variant="surface" items={items} />
+import {Accordion} from "@aurea-uds/react";
+
+export function Example() {
+  return <Accordion variant="surface" items={items} />;
+}
 ```
 
 ### Several open
@@ -44,7 +54,11 @@ In a card, with the line at 94% and the hover on the neutral fill.
 multiple keeps each item independent.
 
 ```tsx
-<Accordion multiple defaultValue={["ship", "native"]} items={items} />
+import {Accordion} from "@aurea-uds/react";
+
+export function Example() {
+  return <Accordion multiple defaultValue={["ship", "native"]} items={items} />;
+}
 ```
 
 ### Controlled
@@ -52,9 +66,14 @@ multiple keeps each item independent.
 value and onValueChange put the open items in your state. A click does not open or close by itself: it calls onValueChange with the new list, and the accordion follows value. The same props as the native package.
 
 ```tsx
-const [open, setOpen] = useState(["theme"]);
+import {useState} from "react";
+import {Accordion} from "@aurea-uds/react";
 
-<Accordion multiple items={items} value={open} onValueChange={setOpen} />
+export function Example() {
+  const [open, setOpen] = useState(["theme"]);
+
+  return <Accordion multiple items={items} value={open} onValueChange={setOpen} />;
+}
 ```
 
 ### Plus, large
@@ -62,7 +81,11 @@ const [open, setOpen] = useState(["theme"]);
 indicator="plus" swaps the arrow for a plus in a circle, which turns into a yellow × when the item opens; size="lg" is the 60-tall row with body-size text. One accordion per question, as in a FAQ.
 
 ```tsx
-<Accordion variant="surface" indicator="plus" size="lg" defaultValue={["ship"]} items={[item]} />
+import {Accordion} from "@aurea-uds/react";
+
+export function Example() {
+  return <Accordion variant="surface" indicator="plus" size="lg" defaultValue={["ship"]} items={[item]} />;
+}
 ```
 
 ### On its side
@@ -70,9 +93,15 @@ indicator="plus" swaps the arrow for a plus in a circle, which turns into a yell
 orientation="horizontal" stands the items side by side, each a card; a closed one is 104 wide and the open one takes the rest. One is always open. The height is the parent's; under a 47.5rem container it becomes the upright accordion.
 
 ```tsx
-<div style={{blockSize: "20rem"}}>
-  <Accordion orientation="horizontal" defaultValue={["ship"]} items={items} />
-</div>
+import {Accordion} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <div style={{blockSize: "20rem"}}>
+      <Accordion orientation="horizontal" defaultValue={["ship"]} items={items} />
+    </div>
+  );
+}
 ```
 
 ## API Reference

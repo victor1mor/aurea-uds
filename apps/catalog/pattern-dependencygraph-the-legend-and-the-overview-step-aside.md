@@ -5,22 +5,29 @@ On a large map the legend and the overview cover the devices in the bottom corne
 ## Usage
 
 ```tsx
-import {DependencyGraph} from "@aurea-uds/react";
+import {DependencyGraph} from "@aurea-uds/react/graph";
 ```
 
 ```tsx
-<DependencyGraph
-  orientation="vertical"
-  layout="layered"
-  rootId="internet"
-  edgeShape="step"
-  controls
-  legend
-  legendCollapsible       // the Legend button, in the bottom-left corner
-  minimap
-  minimapToggle           // the overview button, beside the zoom buttons
-  defaultMinimapOpen={false}
-  nodes={nodes}
-  edges={edges}
-/>
+import {DependencyGraph} from "@aurea-uds/react/graph";
+import {Legend} from "recharts";
+
+export function Example() {
+  return (
+    <DependencyGraph
+      orientation="vertical"
+      layout="layered"
+      rootId="internet"
+      edgeShape="step"
+      controls
+      legend
+      legendCollapsible       // the Legend button, in the bottom-left corner
+      minimap
+      minimapToggle           // the overview button, beside the zoom buttons
+      defaultMinimapOpen={false}
+      nodes={nodes}
+      edges={edges}
+    />
+  );
+}
 ```

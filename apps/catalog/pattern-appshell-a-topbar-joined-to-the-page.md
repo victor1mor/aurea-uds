@@ -9,13 +9,19 @@ import {AppShell, SearchField} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AppShell
-  layout="app"
-  topbarVariant="flush"
-  brand={<strong>Acme</strong>}
-  navigation={<nav aria-label="Sections">…</nav>}
-  topbar={<SearchField aria-label="Search" placeholder="Search…" />}
->
-  <h1>Reports</h1>
-</AppShell>
+import {AppShell, SearchField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      layout="app"
+      topbarVariant="flush"
+      brand={<strong>Acme</strong>}
+      navigation={<nav aria-label="Sections">…</nav>}
+      topbar={<SearchField aria-label="Search" placeholder="Search…" />}
+    >
+      <h1>Reports</h1>
+    </AppShell>
+  );
+}
 ```

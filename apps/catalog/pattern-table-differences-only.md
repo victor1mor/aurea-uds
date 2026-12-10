@@ -5,12 +5,20 @@ A switch hides the rows that are the same for every item — the page marks them
 ## Usage
 
 ```tsx
-import {Table, Switch, Badge} from "@aurea-uds/react";
+import {Badge, Switch, Table} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Switch label="Differences only" checked={only} onChange={e => setOnly(e.target.checked)} />
-<Table caption="Compare models" differencesOnly={only}>
-  …<tr data-same><th scope="row">Fuel</th><td>Flex</td><td>Flex</td><td>Flex</td></tr>…
-</Table>
+import {Switch, Table} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Switch label="Differences only" checked={only} onChange={e => setOnly(e.target.checked)} />
+      <Table caption="Compare models" differencesOnly={only}>
+        …<tr data-same><th scope="row">Fuel</th><td>Flex</td><td>Flex</td><td>Flex</td></tr>…
+      </Table>
+    </>
+  );
+}
 ```

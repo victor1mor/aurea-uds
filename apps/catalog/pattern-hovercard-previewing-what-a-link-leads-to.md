@@ -5,13 +5,19 @@
 ## Usage
 
 ```tsx
-import {HoverCard, Badge} from "@aurea-uds/react";
+import {Badge, HoverCard} from "@aurea-uds/react";
 ```
 
 ```tsx
-<HoverCard side="top" trigger={<a href="/runs/8814">Run #8814</a>}>
-  <strong>Nightly sweep</strong>
-  <p className="muted">Finished 09:13 · 1m 48s · 0 errors</p>
-  <Badge variant="success">Succeeded</Badge>
-</HoverCard>
+import {Badge, HoverCard} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <HoverCard side="top" trigger={<a href="/runs/8814">Run #8814</a>}>
+      <strong>Nightly sweep</strong>
+      <p className="muted">Finished 09:13 · 1m 48s · 0 errors</p>
+      <Badge variant="success">Succeeded</Badge>
+    </HoverCard>
+  );
+}
 ```

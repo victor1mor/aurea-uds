@@ -9,18 +9,24 @@ import {Toolbar, ToolbarGroup, ToolbarButton} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Toolbar label="Formatting">
-  <ToolbarGroup label="Style">
-    <ToolbarButton pressed>Bold</ToolbarButton>
-    <ToolbarButton>Italic</ToolbarButton>
-  </ToolbarGroup>
-  <ToolbarSeparator />
-  <ToolbarGroup label="Align">
-    <ToolbarButton>Left</ToolbarButton>
-    <ToolbarButton>Center</ToolbarButton>
-    <ToolbarButton>Right</ToolbarButton>
-  </ToolbarGroup>
-</Toolbar>
+import {Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar label="Formatting">
+      <ToolbarGroup label="Style">
+        <ToolbarButton pressed>Bold</ToolbarButton>
+        <ToolbarButton>Italic</ToolbarButton>
+      </ToolbarGroup>
+      <ToolbarSeparator />
+      <ToolbarGroup label="Align">
+        <ToolbarButton>Left</ToolbarButton>
+        <ToolbarButton>Center</ToolbarButton>
+        <ToolbarButton>Right</ToolbarButton>
+      </ToolbarGroup>
+    </Toolbar>
+  );
+}
 ```
 
 - Groups by intent — style, align, history — so a long bar reads as a few short lists.
@@ -38,11 +44,17 @@ import {Toolbar, ToolbarGroup, ToolbarButton} from "@aurea-uds/react";
 In a vertical toolbar the groups stack and the separator turns with the axis.
 
 ```tsx
-<Toolbar orientation="vertical" label="Tools">
-  <ToolbarGroup label="Draw">…</ToolbarGroup>
-  <ToolbarSeparator />
-  <ToolbarGroup label="View">…</ToolbarGroup>
-</Toolbar>
+import {Toolbar, ToolbarGroup, ToolbarSeparator} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar orientation="vertical" label="Tools">
+      <ToolbarGroup label="Draw">…</ToolbarGroup>
+      <ToolbarSeparator />
+      <ToolbarGroup label="View">…</ToolbarGroup>
+    </Toolbar>
+  );
+}
 ```
 
 ## API Reference

@@ -2041,7 +2041,7 @@ export function BlockEditor({blocks,onReorder,onRemove,label,className,...props}
     <ol ref={r.ref} className={cx("block-editor",className)} aria-label={label??s.blockEditorLabel} {...props}>
       {blocks.map((b,i)=>{
         const kid=`${bid}k${i}`,hid=`${bid}h${i}`,rid=`${bid}r${i}`;
-        return <li key={b.id} className="block-item" data-grabbed={r.pego===i||undefined}>
+        return <li key={b.id} className="block-item" data-grabbed={r.grabbed===i||undefined}>
           {/* O conteúdo do bloco é do consumidor e é conteúdo de FLUXO — figura, legenda, campo.
               Por isso ele mora num `<div>` dentro do `<li>`, e não no `<span>` que a
               `SortableList` usa: `<span>` só aceita conteúdo de frase, e uma `<figure>` ali
@@ -2051,9 +2051,9 @@ export function BlockEditor({blocks,onReorder,onRemove,label,className,...props}
             {/* Os dois botões são nomeados pelo próprio texto MAIS o rótulo do bloco: sai
                 "Reordenar, Imagem 2 de 5, botão", sem o consumidor mandar o texto duas vezes. */}
             <button type="button" id={hid} className="block-handle" aria-labelledby={`${hid} ${kid}`}
-              aria-describedby={`${bid}ajuda`} aria-pressed={r.pego===i}
-              onKeyDown={e=>r.teclado(e,i)} onPointerDown={e=>r.ponteiroBaixo(e,i)}
-              onPointerMove={r.ponteiroMove} onPointerUp={r.ponteiroSolta} onPointerCancel={r.ponteiroSolta}>
+              aria-describedby={`${bid}ajuda`} aria-pressed={r.grabbed===i}
+              onKeyDown={e=>r.onHandleKeyDown(e,i)} onPointerDown={e=>r.onHandlePointerDown(e,i)}
+              onPointerMove={r.onPointerMove} onPointerUp={r.onPointerUp} onPointerCancel={r.onPointerUp}>
               <Icon name="dots-six"/><span className="sr-only">{s.sortableHandle}</span>
             </button>
             {onRemove&&<button type="button" id={rid} className="block-remove" aria-labelledby={`${rid} ${kid}`}
@@ -2069,7 +2069,7 @@ export function BlockEditor({blocks,onReorder,onRemove,label,className,...props}
       })}
     </ol>
     <span id={`${bid}ajuda`} className="sr-only">{s.sortableHelp}</span>
-    <div role="status" aria-live="polite" className="sr-only">{r.aviso}</div>
+    <div role="status" aria-live="polite" className="sr-only">{r.announcement}</div>
   </>;
 }
 

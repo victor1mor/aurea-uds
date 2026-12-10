@@ -62,12 +62,12 @@ export default {
   uses: ["Card", "Avatar", "Icon", "Text", "Code", "Heading", "AgentStatus", "Button", "MessageList", "MessageComposer",
     "HumanApproval", "TraceTimeline", "DataList", "CostMeter", "Separator"],
   code: `import {useState} from "react";
-import {AgentStatus, Avatar, Button, Card, Code, CostMeter, DataList, Heading, HumanApproval, Icon, MessageComposer,
+import {type AgentState, AgentStatus, Avatar, Button, Card, Code, CostMeter, DataList, Heading, HumanApproval, Icon, MessageComposer,
   MessageList, Separator, Text, TraceTimeline} from "@aurea-uds/react";
 
 export function AgentConsole({run, turns, spans, spend}) {
-  const [state, setState] = useState("paused");
-  const [decision, setDecision] = useState();
+  const [state, setState] = useState<AgentState>("paused");
+  const [decision, setDecision] = useState<"approved" | "denied">();
   const [messages, setMessages] = useState(turns);
   const say = (author, body) => setMessages(m => [...m, {id: String(m.length + 1), author, body}]);
   const deny = () => { setDecision("denied"); setState("idle"); };

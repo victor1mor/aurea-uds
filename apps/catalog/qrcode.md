@@ -9,9 +9,17 @@ import {QRCode} from "@aurea-uds/react/qrcode";
 ```
 
 ```tsx
-<QRCode value="https://aureauds.dev" size="sm" />
-<QRCode value="https://aureauds.dev" size="md" />
-<QRCode value="https://aureauds.dev" size="lg" />
+import {QRCode} from "@aurea-uds/react/qrcode";
+
+export function Example() {
+  return (
+    <>
+      <QRCode value="https://aureauds.dev" size="sm" />
+      <QRCode value="https://aureauds.dev" size="md" />
+      <QRCode value="https://aureauds.dev" size="lg" />
+    </>
+  );
+}
 ```
 
 ## API Reference

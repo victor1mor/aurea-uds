@@ -5,16 +5,25 @@
 ## Usage
 
 ```tsx
-import {Collapsible, Button} from "@aurea-uds/react";
+import {Button, Collapsible} from "@aurea-uds/react";
 ```
 
 ```tsx
-const [open, setOpen] = useState(false);
+import {useState} from "react";
+import {Button, CodeBlock, Collapsible} from "@aurea-uds/react";
 
-<Button size="sm" variant="ghost" onClick={() => setOpen(o => !o)}>
-  {open ? "Collapse all" : "Expand all"}
-</Button>
-<Collapsible trigger="Environment" open={open} onOpenChange={setOpen}>
-  <CodeBlock>{env}</CodeBlock>
-</Collapsible>
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button size="sm" variant="ghost" onClick={() => setOpen(o => !o)}>
+        {open ? "Collapse all" : "Expand all"}
+      </Button>
+      <Collapsible trigger="Environment" open={open} onOpenChange={setOpen}>
+        <CodeBlock>{env}</CodeBlock>
+      </Collapsible>
+    </>
+  );
+}
 ```

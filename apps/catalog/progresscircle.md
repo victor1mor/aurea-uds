@@ -9,9 +9,17 @@ import {ProgressCircle} from "@aurea-uds/react";
 ```
 
 ```tsx
-<ProgressCircle label="Uploading" value={60} size="sm" />
-<ProgressCircle label="Uploading" value={60} />
-<ProgressCircle label="Uploading" value={60} size="lg" />
+import {ProgressCircle} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ProgressCircle label="Uploading" value={60} size="sm" />
+      <ProgressCircle label="Uploading" value={60} />
+      <ProgressCircle label="Uploading" value={60} size="lg" />
+    </>
+  );
+}
 ```
 
 - role="progressbar" with aria-valuenow, min and max; indeterminate leaves the values out.
@@ -29,9 +37,17 @@ import {ProgressCircle} from "@aurea-uds/react";
 The tone says how it is going; without a value, it spins.
 
 ```tsx
-<ProgressCircle label="Backup" value={100} tone="success" />
-<ProgressCircle label="Storage" value={92} tone="warning" />
-<ProgressCircle label="Loading" />
+import {ProgressCircle} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ProgressCircle label="Backup" value={100} tone="success" />
+      <ProgressCircle label="Storage" value={92} tone="warning" />
+      <ProgressCircle label="Loading" />
+    </>
+  );
+}
 ```
 
 ### Every tone
@@ -39,12 +55,20 @@ The tone says how it is going; without a value, it spins.
 The same closed list as Progress. Brand is the default; paused is neutral, failed is danger, and info is for work that is neither good nor bad news.
 
 ```tsx
-<ProgressCircle label="Publishing" value={60} />
-<ProgressCircle label="Paused" value={40} tone="neutral" />
-<ProgressCircle label="Backup" value={100} tone="success" />
-<ProgressCircle label="Storage" value={92} tone="warning" />
-<ProgressCircle label="Failed upload" value={30} tone="danger" />
-<ProgressCircle label="Sync" value={50} tone="info" />
+import {ProgressCircle} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ProgressCircle label="Publishing" value={60} />
+      <ProgressCircle label="Paused" value={40} tone="neutral" />
+      <ProgressCircle label="Backup" value={100} tone="success" />
+      <ProgressCircle label="Storage" value={92} tone="warning" />
+      <ProgressCircle label="Failed upload" value={30} tone="danger" />
+      <ProgressCircle label="Sync" value={50} tone="info" />
+    </>
+  );
+}
 ```
 
 ## API Reference

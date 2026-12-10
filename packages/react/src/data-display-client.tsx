@@ -95,14 +95,14 @@ export function SortableList({items,onReorder,label,className,...props}:Sortable
     <ul ref={r.ref} className={cx("sortable-list",className)} aria-label={label??s.sortableLabel} {...props}>
       {items.map((it,i)=>{
         const lid=`${bid}l${i}`,hid=`${bid}h${i}`;
-        return <li key={it.id} className="sortable-item" data-grabbed={r.pego===i||undefined}>
+        return <li key={it.id} className="sortable-item" data-grabbed={r.grabbed===i||undefined}>
           {/* `aria-labelledby` aponta para a própria alça E para o rótulo da linha: sai
               "Reordenar, Segundo item, botão" sem obrigar o consumidor a mandar o texto duas
               vezes. O rótulo é ReactNode — extrair string dele seria adivinhar. */}
           <button type="button" id={hid} className="sortable-handle" aria-labelledby={`${hid} ${lid}`}
-            aria-describedby={`${bid}ajuda`} aria-pressed={r.pego===i}
-            onKeyDown={e=>r.teclado(e,i)} onPointerDown={e=>r.ponteiroBaixo(e,i)}
-            onPointerMove={r.ponteiroMove} onPointerUp={r.ponteiroSolta} onPointerCancel={r.ponteiroSolta}>
+            aria-describedby={`${bid}ajuda`} aria-pressed={r.grabbed===i}
+            onKeyDown={e=>r.onHandleKeyDown(e,i)} onPointerDown={e=>r.onHandlePointerDown(e,i)}
+            onPointerMove={r.onPointerMove} onPointerUp={r.onPointerUp} onPointerCancel={r.onPointerUp}>
             <Icon name="dots-six"/><span className="sr-only">{s.sortableHandle}</span>
           </button>
           <span id={lid} className="sortable-label">{it.label}</span>
@@ -112,6 +112,6 @@ export function SortableList({items,onReorder,label,className,...props}:Sortable
     <span id={`${bid}ajuda`} className="sr-only">{s.sortableHelp}</span>
     {/* A região viva é `polite` e não `assertive`: mover item não é emergência, e interromper a
         leitura a cada seta seria pior que não anunciar. */}
-    <div role="status" aria-live="polite" className="sr-only">{r.aviso}</div>
+    <div role="status" aria-live="polite" className="sr-only">{r.announcement}</div>
   </>;
 }

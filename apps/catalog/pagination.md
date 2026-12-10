@@ -9,7 +9,11 @@ import {Pagination} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Pagination label="Search results" page={page} total={12} onPageChange={setPage} />
+import {Pagination} from "@aurea-uds/react";
+
+export function Example() {
+  return <Pagination label="Search results" page={page} total={12} onPageChange={setPage} />;
+}
 ```
 
 - Numbers by default: the first, the last, the current one and one on each side (siblings).
@@ -31,7 +35,11 @@ import {Pagination} from "@aurea-uds/react";
 The line on the left says what the pages hold.
 
 ```tsx
-<Pagination label="Orders" page={1} total={10} summary="1 to 5 of 50 orders" onPageChange={setPage} />
+import {Pagination} from "@aurea-uds/react";
+
+export function Example() {
+  return <Pagination label="Orders" page={1} total={10} summary="1 to 5 of 50 orders" onPageChange={setPage} />;
+}
 ```
 
 ### Simple
@@ -39,7 +47,11 @@ The line on the left says what the pages hold.
 Only previous and next — for an article split into parts.
 
 ```tsx
-<Pagination variant="simple" label="Article parts" page={2} total={4} onPageChange={setPage} />
+import {Pagination} from "@aurea-uds/react";
+
+export function Example() {
+  return <Pagination variant="simple" label="Article parts" page={2} total={4} onPageChange={setPage} />;
+}
 ```
 
 ### Links
@@ -47,7 +59,11 @@ Only previous and next — for an article split into parts.
 With href each page is a real link, which a search engine follows and a person can open in a new tab.
 
 ```tsx
-<Pagination label="Blog posts" page={2} total={6} href={(p) => `/blog?page=${p}`} />
+import {Pagination} from "@aurea-uds/react";
+
+export function Example() {
+  return <Pagination label="Blog posts" page={2} total={6} href={(p) => `/blog?page=${p}`} />;
+}
 ```
 
 ### Compact
@@ -55,7 +71,11 @@ With href each page is a real link, which a search engine follows and a person c
 The look up to 0.31.0, for a tight toolbar.
 
 ```tsx
-<Pagination variant="compact" label="Log entries" page={3} total={12} onPageChange={setPage} />
+import {Pagination} from "@aurea-uds/react";
+
+export function Example() {
+  return <Pagination variant="compact" label="Log entries" page={3} total={12} onPageChange={setPage} />;
+}
 ```
 
 ## API Reference

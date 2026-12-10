@@ -9,5 +9,9 @@ import {CodeBlock} from "@aurea-uds/react";
 ```
 
 ```tsx
-<CodeBlock>{stderr}</CodeBlock>
+import {CodeBlock} from "@aurea-uds/react";
+
+export function Example() {
+  return <CodeBlock>{stderr}</CodeBlock>;
+}
 ```

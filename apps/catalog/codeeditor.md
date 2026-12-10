@@ -10,12 +10,17 @@ import {CodeEditor} from "@aurea-uds/react/code-editor";
 
 ```tsx
 import {javascript} from "@codemirror/lang-javascript";
+import {CodeEditor} from "@aurea-uds/react/code-editor";
 
-<CodeEditor
-  defaultValue={'const total = items.reduce((n, i) => n + i.price, 0);'}
-  extensions={[javascript()]}
-  onChange={setSource}
-/>
+export function Example() {
+  return (
+    <CodeEditor
+      defaultValue={'const total = items.reduce((n, i) => n + i.price, 0);'}
+      extensions={[javascript()]}
+      onChange={setSource}
+    />
+  );
+}
 ```
 
 ## API Reference
