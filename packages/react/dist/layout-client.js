@@ -8,7 +8,7 @@ import { Separator as BaseSeparator } from "@base-ui/react/separator";
 import { cx, useAureaStrings } from "./internal.js";
 import { useResponsiveValue } from "./responsivo-runtime.js";
 import { ESCALA } from "./escala.js";
-import { IconButton } from "./actions.js";
+import { IconButton, ThemeToggle } from "./actions.js";
 import { molaDoToken, podeAnimar, pxDoToken } from "./vida-client.js";
 import { Icon } from "./system.js";
 import { Sidebar, Header } from "./navigation.js";
@@ -134,6 +134,9 @@ const SHELL_NAV_ID = "aurea-shell-nav";
 // referência, e o índice, que abaixo de 1280 é a gaveta da barra do índice, volta a ser coluna em 1280 (`ESCALA.xl`): cada
 // gaveta fecha no corte DELA.
 const SHELL_TOC_ID = "aurea-shell-toc";
+// A coluna da direita fora do `docs` (o lote 156): um id dela, para não herdar o da lateral (o provedor do recolher dá o dele a
+// toda `Sidebar` que não diz o seu).
+const SHELL_ASIDE_ID = "aurea-shell-aside";
 function useGavetaFechaNoDesktop(docs = false) {
     useEffect(() => {
         if (typeof window === "undefined" || typeof window.matchMedia !== "function")
@@ -222,20 +225,27 @@ function useModoNaRaiz(atributo, valor) {
             raiz.setAttribute(atributo, antes); };
     }, [atributo, valor]);
 }
-export function AppShell({ brand, navigation, navItems, currentNavId, navLabel, topbar, topbarVariant = "floating", topbarDivider, topbarTabs, topbarCurrentTab, topbarTabsLabel, topbarTabsEnd, topbarActions, topbarBlurred, topbarScrollEffect, layout = "app", sidebarVariant, sidebarScrollbar, sidebarFooter, sidebarCollapsed, sidebarCollapsible, sidebarToggle = "edge", sidebarShortcut = true, sidebarIndicator, sidebarPanel, sidebarContrast, defaultSidebarCollapsed, onSidebarCollapsedChange, contentVariant = "surface", highContrast, textSize, aside, asideLabel, asideVariant, children, className, ...props }) {
+export function AppShell({ brand, navigation, navItems, currentNavId, navLabel, topbar, topbarVariant = "floating", topbarDivider, topbarTabs, topbarCurrentTab, topbarTabsLabel, topbarTabsEnd, topbarActions, themeToggle = true, topbarBlurred, topbarScrollEffect, layout, sidebarVariant, sidebarScrollbar, sidebarFooter, sidebarCollapsed, sidebarCollapsible, sidebarToggle = "edge", sidebarShortcut = true, sidebarIndicator, sidebarPanel, sidebarContrast, defaultSidebarCollapsed, onSidebarCollapsedChange, contentVariant = "surface", highContrast, textSize, aside, asideLabel, asideVariant, children, className, ...props }) {
     const s = useAureaStrings();
     useModoNaRaiz("data-contrast", highContrast ? "high" : undefined);
     useModoNaRaiz("data-text", textSize === "lg" ? "lg" : undefined);
-    const docs = layout === "docs", lateral = layout === "sidebar";
+    // O PADRÃO NOVO (o lote 156, a B aprovada pelo Victor em 09/12/2026): a lateral até o topo. Sem nada para a lateral, a de
+    // sempre (o SYL-01 de 24/11/2026: sem itens, sem lateral — e no `"sidebar"` a lateral levaria só a marca).
+    const nadaNaLateral = navigation == null && !navItems?.length && sidebarFooter == null;
+    const arranjo = layout ?? (nadaNaLateral ? "app" : "sidebar");
+    const docs = arranjo === "docs", lateral = arranjo === "sidebar";
     useGavetaFechaNoDesktop(docs);
     // SEM ITENS, SEM LATERAL (SYL-01, decidido pelo Victor na bancada de 24/11/2026; 0 de 8 referências desenham lateral
     // vazia). Sem `navItems`, sem `navigation` e sem `sidebarFooter`, a lateral era uma caixa vazia ao lado do conteúdo. Agora
     // ela não se desenha, nem o botão da gaveta nem o de recolher (não há o que abrir), e o conteúdo ocupa a largura. No
     // `layout="sidebar"` a lateral leva a marca, e por isso continua.
-    const semLateral = !lateral && navigation == null && !navItems?.length && sidebarFooter == null;
+    const semLateral = !lateral && nadaNaLateral;
     const controlado = sidebarCollapsed !== undefined;
-    // O jeito de recolher (4-A): `true` é a trilha de sempre.
-    const forma = semLateral ? undefined : sidebarCollapsible === true ? "icon" : sidebarCollapsible || undefined;
+    // O jeito de recolher (4-A): `true` é a trilha de sempre. O BOTÃO JÁ VEM (o lote 156): sem `sidebarCollapsible`, ligado —
+    // menos no `"docs"` (a documentação não recolhe) e quando o app controla o `sidebarCollapsed` com o botão dele (o AN-01:
+    // quem já recolhe por conta própria não ganha um segundo botão).
+    const recolherPedido = sidebarCollapsible ?? (!docs && !controlado);
+    const forma = semLateral ? undefined : recolherPedido === true ? "icon" : recolherPedido || undefined;
     const recolhe = !!forma;
     // `null` = ninguém escolheu, e vale a largura.
     const [escolha, setEscolha] = useState(defaultSidebarCollapsed ?? null);
@@ -286,12 +296,16 @@ export function AppShell({ brand, navigation, navItems, currentNavId, navLabel, 
     const topo = useRef(null);
     useTopoQueRola(topo, topbarScrollEffect);
     useTracoDaAreaQueAnda(topo, topbarCurrentTab);
+    // A PONTA DA BARRA: o que o app passa e, depois, a chave de claro e escuro (o lote 156: ela já vem).
+    const ponta = themeToggle ? _jsxs(_Fragment, { children: [topbarActions, _jsx(ThemeToggle, { ...(docs ? { size: "sm" } : {}) })] }) : topbarActions;
+    // A lateral de canto é o padrão no `"sidebar"` (a B): encostada, do alto até embaixo. A flutuante continua na variante.
+    const variante = sidebarVariant ?? (lateral ? "flush" : undefined);
     const botaoDaGaveta = _jsx(IconButton, { className: "nav-toggle", icon: "list", label: s.navigationToggle, popoverTarget: SHELL_NAV_ID, ...(docs ? { size: "sm" } : {}) });
-    return _jsx("div", { "data-contrast": highContrast ? "high" : undefined, "data-text": textSize === "lg" ? "lg" : undefined, className: cx("app-shell", layout === "docs" && "app-shell-docs", lateral && "app-shell-lateral", !lateral && topbarVariant === "flush" && "app-shell-flush", !lateral && topbarVariant === "pill" && "app-shell-pill", recolhe && "app-shell-collapsible", semLateral && "app-shell-no-sidebar", aside != null && "app-shell-with-aside", className), ...props, children: _jsxs(ProvedorDaLateral, { ligado: recolhe, collapsed: efetiva, onCollapsedChange: definir, collapsible: forma, shortcut: sidebarShortcut, children: [_jsx("a", { className: "skip-link", href: `#${SHELL_MAIN_ID}`, children: s.skipToContent }), !lateral && _jsxs(Header, { ref: topo, "data-scroll-effect": topbarScrollEffect, variant: topbarVariant, divider: topbarDivider, tabs: topbarTabs, currentTab: topbarCurrentTab, tabsLabel: topbarTabsLabel, tabsEnd: topbarTabsEnd, ...(docs ? { maxWidth: "docs", ...(topbarVariant === "pill" ? {} : { size: "sm" }) } : topbarVariant === "pill" ? { maxWidth: "full" } : {}), blurred: topbarBlurred, brand: _jsxs(_Fragment, { children: [!docs && !semLateral && botaoDaGaveta, recolhe && sidebarToggle !== "none" && _jsx(AppShellSidebarToggle, { ...(docs ? { size: "sm" } : {}) }), brand] }), actions: topbarActions != null ? _jsxs(_Fragment, { children: [topbarActions, docs && !semLateral && botaoDaGaveta] }) : undefined, children: [topbar, docs && !semLateral && topbarActions == null && botaoDaGaveta] }), !semLateral && _jsx(Sidebar, { id: SHELL_NAV_ID, popover: "auto", variant: sidebarVariant, scrollbar: sidebarScrollbar, collapsed: efetiva, collapsible: forma, indicator: sidebarIndicator, panel: sidebarPanel, contrast: sidebarContrast, items: navItems, current: currentNavId, label: navLabel, onToggle: focoDaGaveta, header: lateral ? brand : undefined, footer: sidebarFooter, children: navigation }), docs && aside != null && _jsx("div", { className: "docs-toc-bar", children: _jsxs("button", { type: "button", className: "docs-toc-toggle", popoverTarget: SHELL_TOC_ID, children: [_jsx(Icon, { name: "list-bullets" }), _jsx("span", { className: "docs-toc-current", "data-toc-current": "", children: asideLabel ?? s.tocLabel }), _jsx(Icon, { name: "caret-down" })] }) }), lateral
-                    ? _jsxs("div", { className: "app-shell-column", children: [topbar != null || topbarActions != null
-                                ? _jsx(Header, { ref: topo, "data-scroll-effect": topbarScrollEffect, variant: "flush", size: "sm", divider: topbarDivider, brand: _jsxs(_Fragment, { children: [botaoDaGaveta, sidebarToggle !== "none" && _jsx(AppShellSidebarToggle, {})] }), actions: topbarActions, children: topbar })
+    return _jsx("div", { "data-contrast": highContrast ? "high" : undefined, "data-text": textSize === "lg" ? "lg" : undefined, className: cx("app-shell", docs && "app-shell-docs", lateral && "app-shell-lateral", !lateral && topbarVariant === "flush" && "app-shell-flush", !lateral && topbarVariant === "pill" && "app-shell-pill", recolhe && "app-shell-collapsible", semLateral && "app-shell-no-sidebar", aside != null && "app-shell-with-aside", className), ...props, children: _jsxs(ProvedorDaLateral, { ligado: recolhe, collapsed: efetiva, onCollapsedChange: definir, collapsible: forma, shortcut: sidebarShortcut, children: [_jsx("a", { className: "skip-link", href: `#${SHELL_MAIN_ID}`, children: s.skipToContent }), !lateral && _jsxs(Header, { ref: topo, "data-scroll-effect": topbarScrollEffect, variant: topbarVariant, divider: topbarDivider, tabs: topbarTabs, currentTab: topbarCurrentTab, tabsLabel: topbarTabsLabel, tabsEnd: topbarTabsEnd, ...(docs ? { maxWidth: "docs", ...(topbarVariant === "pill" ? {} : { size: "sm" }) } : topbarVariant === "pill" ? { maxWidth: "full" } : {}), blurred: topbarBlurred, brand: _jsxs(_Fragment, { children: [!docs && !semLateral && botaoDaGaveta, recolhe && sidebarToggle !== "none" && _jsx(AppShellSidebarToggle, { ...(docs ? { size: "sm" } : {}) }), brand] }), actions: ponta != null ? _jsxs(_Fragment, { children: [ponta, docs && !semLateral && botaoDaGaveta] }) : undefined, children: [topbar, docs && !semLateral && ponta == null && botaoDaGaveta] }), !semLateral && _jsx(Sidebar, { id: SHELL_NAV_ID, popover: "auto", variant: variante, scrollbar: sidebarScrollbar, collapsed: efetiva, collapsible: forma, indicator: sidebarIndicator, panel: sidebarPanel, contrast: sidebarContrast, items: navItems, current: currentNavId, label: navLabel, onToggle: focoDaGaveta, header: lateral ? brand : undefined, footer: sidebarFooter, children: navigation }), docs && aside != null && _jsx("div", { className: "docs-toc-bar", children: _jsxs("button", { type: "button", className: "docs-toc-toggle", popoverTarget: SHELL_TOC_ID, children: [_jsx(Icon, { name: "list-bullets" }), _jsx("span", { className: "docs-toc-current", "data-toc-current": "", children: asideLabel ?? s.tocLabel }), _jsx(Icon, { name: "caret-down" })] }) }), lateral
+                    ? _jsxs("div", { className: "app-shell-column", children: [topbar != null || ponta != null
+                                ? _jsx(Header, { ref: topo, "data-scroll-effect": topbarScrollEffect, variant: "flush", size: "sm", divider: topbarDivider, brand: _jsxs(_Fragment, { children: [botaoDaGaveta, recolhe && sidebarToggle !== "none" && _jsx(AppShellSidebarToggle, {})] }), actions: ponta, children: topbar })
                                 : _jsxs("div", { className: "app-shell-narrow-bar", children: [botaoDaGaveta, brand] }), _jsx("main", { id: SHELL_MAIN_ID, tabIndex: -1, className: cx("content", contentVariant === "plain" && "content-plain"), children: children })] })
-                    : _jsx("main", { id: SHELL_MAIN_ID, tabIndex: -1, className: cx("content", contentVariant === "plain" && "content-plain"), children: children }), aside != null && _jsx(Sidebar, { placement: "right", variant: asideVariant ?? sidebarVariant, className: "app-shell-aside", "aria-label": asideLabel ?? s.tocLabel, ...(docs ? { id: SHELL_TOC_ID, popover: "auto", onToggle: focoDaGaveta } : {}), children: aside })] }) });
+                    : _jsx("main", { id: SHELL_MAIN_ID, tabIndex: -1, className: cx("content", contentVariant === "plain" && "content-plain"), children: children }), aside != null && _jsx(Sidebar, { placement: "right", variant: asideVariant ?? variante, className: "app-shell-aside", "aria-label": asideLabel ?? s.tocLabel, collapsed: false, ...(docs ? { id: SHELL_TOC_ID, popover: "auto", onToggle: focoDaGaveta } : { id: SHELL_ASIDE_ID }), children: aside })] }) });
 }
 AppShell.SidebarToggle = AppShellSidebarToggle;
 // `label` (o lote 128, 01/12/2026, a paridade com o nativo — `layout.tsx`): um texto NO MEIO da linha, "ou entre com", numa

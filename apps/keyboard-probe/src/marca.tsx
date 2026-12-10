@@ -87,7 +87,7 @@ function Quadro() {
     {q.get("fix") === "1" && <style>{PROPOSTA}</style>}
     <style>{`#prumo { position:fixed; inset-block:0; inline-size:0; border-inline-start:2px dashed #ff2d6f; z-index:9999; pointer-events:none; }
       .bench-c { padding:var(--space-6); } .bench-c h1 { margin:0; font-size:var(--text-2xl); }`}</style>
-    <AppShell layout="sidebar" brand={brand} sidebarFooter={footer} {...p}><div className="bench-c"><h1>Image notes</h1></div></AppShell>
+    <AppShell layout="sidebar" sidebarVariant="floating" sidebarCollapsible={false} themeToggle={false} brand={brand} sidebarFooter={footer} {...p}><div className="bench-c"><h1>Image notes</h1></div></AppShell>
     {q.get("prumo") !== "0" && <div id="prumo" />}
   </>;
 }

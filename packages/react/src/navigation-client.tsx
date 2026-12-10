@@ -765,6 +765,10 @@ export type SidebarPlacement="left"|"right";
 // `Sidebar.Nav`, `Sidebar.Show`) sabem se a lateral está recolhida por este contexto, interno: o estado de recolher
 // com gancho, para o app, é o 4-B.
 const SidebarContext=React.createContext<{collapsed:boolean;current?:string}>({collapsed:false});
+// DENTRO DE UMA LATERAL (o lote 156): a `Sidebar` liga para os filhos. A de dentro (a que o app põe na `navigation` do shell)
+// não entra no estado do provedor — nem o `id`, nem o recolhido. Antes, ela pegava o `aurea-shell-nav` (dois no documento) e
+// recolhia junto. (A coluna da direita do `AppShell` caía no mesmo defeito; o shell passa a ela o `id` e o `collapsed`.)
+const DentroDeUmaLateral=React.createContext(false);
 // OS JEITOS DE RECOLHER (4-A, as quinze laterais). `icon`, o padrão: a trilha de ícones de sempre. `capsule`: a trilha com o
 // canto de cápsula (as 3, 5, 9, 10 e 14 das quinze). `offcanvas`: recolhida, a lateral sai da tela no computador (as 2 e 4) —
 // o nome da referência, que tem os mesmos `icon` e `offcanvas`.
@@ -887,6 +891,20 @@ function useLateralQueDobra(aside:React.RefObject<HTMLElement|null>,recolhida:bo
     return ()=>a.cancel();
   },[recolhida]);
 }
+// A LARGURA DA BARRA DO MEIO (09/12/2026, o Victor: "pode, conserte os três"). Com o topo e o pé fixos, quando o meio
+// (`.sidebar-body`) rola, a barra tira lugar dele, e a lista acabava antes da caixa da pessoa. A lateral mede o que a barra
+// ocupa (a largura do meio menos a de dentro) e escreve em `--sidebar-scrollbar`; o CSS recua o topo e o pé o mesmo tanto.
+// Sem rolar (ou recolhida, onde a barra não ocupa lugar), a medida é 0 e a propriedade sai.
+function useBarraDoMeio(aside:React.RefObject<HTMLElement|null>,ligado:boolean){
+  React.useEffect(()=>{
+    const el=aside.current;if(!ligado||!el||typeof ResizeObserver==="undefined")return;
+    const meio=el.querySelector<HTMLElement>(":scope > .sidebar-body");if(!meio)return;
+    const medir=()=>{const w=meio.offsetWidth-meio.clientWidth;
+      if(w>0)el.style.setProperty("--sidebar-scrollbar",`${w}px`);else el.style.removeProperty("--sidebar-scrollbar")};
+    const ro=new ResizeObserver(medir);ro.observe(meio);medir();
+    return()=>{ro.disconnect();el.style.removeProperty("--sidebar-scrollbar")};
+  },[ligado]);
+}
 /** A ordem dos itens da lateral, numa linha (os ids, os de dentro também): muda quando o app reordena, tira ou põe um item. */
 const ordemDosItens=(items:SidebarEntry[]|undefined):string=>(items??[]).map(e=>e==="separator"?"|":`${e.id}(${ordemDosItens(e.items)})`).join(",");
 export function Sidebar({items,current,collapsed,collapsible,indicator="brand",panel,contrast=false,variant="floating",placement="left",scrollbar="hover",label,header,footer,children,className,onClick,id,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{items?:SidebarEntry[];current?:string;collapsed?:boolean;variant?:SidebarVariant;placement?:SidebarPlacement;scrollbar?:SidebarScrollbar;label?:string;
@@ -907,8 +925,12 @@ export function Sidebar({items,current,collapsed,collapsible,indicator="brand",p
   footer?:ReactNode}){
 const s=useAureaStrings();
 const baseId=React.useId();
-// Dentro de um provedor, a lateral segue o estado dele; a prop escrita ganha (quem escreveu as duas quis a prop).
-const estado=React.useContext(SidebarStateContext);
+// Dentro de um provedor, a lateral segue o estado dele; a prop escrita ganha (quem escreveu as duas quis a prop). A de dentro de
+// outra lateral fica fora dele (o lote 156). A da direita segue o provedor como qualquer outra — uma lateral só, à direita, é a
+// principal do app; a coluna da direita do `AppShell` é que diz `collapsed={false}` e o `id` dela.
+const doProvedor=React.useContext(SidebarStateContext);
+const aninhada=React.useContext(DentroDeUmaLateral);
+const estado=aninhada?null:doProvedor;
 const recolhida=collapsed??estado?.collapsed??false;
 const forma=collapsible??estado?.collapsible??"icon";
 const meu=useRef<HTMLElement|null>(null);
@@ -930,6 +952,7 @@ useSobeQuandoMuda(tituloDoPainel,panel?(secoes.find(x=>x.id===escolhida)??secoes
 // OS ITENS REORDENAM COM MOVIMENTO (o lote 149: os favoritos que o app reordena, o item que entra): quando a lista muda, cada
 // item que ficou anda do lugar de antes ao novo com a mola firme, e o que chega aparece no lugar.
 useLinhasQueDeslizam(meu,ordemDosItens(items),".sidebar-list > li");
+useBarraDoMeio(meu,partes&&!panel);
 if(panel){
   const secao=secoes.find(x=>x.id===escolhida)??secoes[0];
   const painelId=baseId.replace(/:/g,"")+"-painel";
@@ -938,16 +961,16 @@ if(panel){
     ?<SidebarSectionFlyout sec={sec} ctx={ctxTrilha}/>
     :<SidebarSectionButton sec={sec} ctx={ctxTrilha} aberta={sec.id===secao?.id} painelId={painelId} recolhida={recolhida} onEscolher={()=>{setEscolhida(sec.id);if(recolhida)estado?.setCollapsed(false)}}/>}</li>)}</ul></nav>;
   return <aside id={id??estado?.id} className={cx("sidebar",variant!=="floating"&&`sidebar-${variant}`,`sidebar-panel-${panel}`,contrast&&"sidebar-contrast",recolhida&&"sidebar-collapsed",indicator!=="brand"&&`sidebar-indicator-${indicator}`,placement==="right"&&"sidebar-right",scrollbar==="visible"&&"sidebar-scrollbar-visible",className)} data-placement={placement} {...(contrast?{"data-theme":"dark"}:null)} onClick={e=>{onClick?.(e);fecharGavetaAoEscolher(e)}} {...props} ref={juntarRef}>
-  <div className="sidebar-rail-box"><SidebarContext.Provider value={naTrilha}>{header!=null&&<div className="sidebar-header">{header}</div>}<div className="sidebar-body">{trilha}{children}</div>{footer!=null&&<div className="sidebar-footer">{footer}</div>}</SidebarContext.Provider></div>
+  <div className="sidebar-rail-box"><DentroDeUmaLateral.Provider value={true}><SidebarContext.Provider value={naTrilha}>{header!=null&&<div className="sidebar-header">{header}</div>}<div className="sidebar-body">{trilha}{children}</div>{footer!=null&&<div className="sidebar-footer">{footer}</div>}</SidebarContext.Provider></DentroDeUmaLateral.Provider></div>
   {panel==="docked"&&secao&&<div className="sidebar-panel" id={painelId} hidden={recolhida}><p ref={tituloDoPainel} className="sidebar-panel-title" id={painelId+"-titulo"}>{secao.label}</p><nav className="sidebar-nav" aria-labelledby={painelId+"-titulo"}>{sidebarList(secao.items??[],{baseId,current,collapsed:false})}</nav></div>}
   </aside>;
 }
 return <aside id={id??estado?.id} className={cx("sidebar",variant!=="floating"&&`sidebar-${variant}`,contrast&&"sidebar-contrast",recolhida&&"sidebar-collapsed",forma!=="icon"&&`sidebar-collapse-${forma}`,indicator!=="brand"&&`sidebar-indicator-${indicator}`,placement==="right"&&"sidebar-right",scrollbar==="visible"&&"sidebar-scrollbar-visible",partes&&"sidebar-with-parts",className)} data-placement={placement} {...(contrast?{"data-theme":"dark"}:null)} onClick={e=>{onClick?.(e);fecharGavetaAoEscolher(e)}} {...props} ref={juntarRef}>
-<SidebarContext.Provider value={contexto}>
+<DentroDeUmaLateral.Provider value={true}><SidebarContext.Provider value={contexto}>
 {partes
 ?<>{header!=null&&<div className="sidebar-header">{header}</div>}<div className="sidebar-body">{lista}{children}</div>{footer!=null&&<div className="sidebar-footer">{footer}</div>}</>
 :<>{lista}{children}</>}
-</SidebarContext.Provider>
+</SidebarContext.Provider></DentroDeUmaLateral.Provider>
 </aside>}
 // As partes moram LOGO DEPOIS da lateral (as funções sobem no módulo): assim a leitura do check 46 alcança, a partir da
 // `Sidebar`, os ícones fixos delas — o `sidebar-simple` do `Sidebar.Toggle` ficava sem ficha que o alcançasse.

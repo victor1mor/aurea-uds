@@ -1,6 +1,6 @@
 {
   "name": "@aurea-uds/react",
-  "version": "0.112.0",
+  "version": "0.113.0",
   "description": "The Aurea UDS React components. Import @aurea-uds/fonts/css and @aurea-uds/core/css with them.",
   "keywords": [
     "aurea",
@@ -148,7 +148,7 @@
     "codemirror": "^6.0.2",
     "elkjs": "^0.12.0",
     "modern-screenshot": "^4.7.0",
-    "qr": "^0.6.0",
+    "qr": "^0.6.0 || ^0.7.0",
     "react": ">=19",
     "react-day-picker": "^10.0.1",
     "react-dom": ">=19",
@@ -222,7 +222,7 @@
     "@lezer/json": "^1.0.3",
     "@tanstack/react-table": "9.3.1",
     "codemirror": "^6.0.2",
-    "qr": "^0.6.0",
+    "qr": "^0.7.2",
     "react": "^19.2.0",
     "react-day-picker": "^10.0.1",
     "react-dom": "^19.2.0",

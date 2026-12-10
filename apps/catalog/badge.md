@@ -62,7 +62,7 @@ Over `max` it reads `99+`. Zero hides itself unless you ask for it — that is t
 Pass the thing being decorated as children. The count goes in ITS accessible name; the badge itself is hidden from screen readers.
 
 ```tsx
-<Badge anchor="top-end" count={8} emphasis="solid" variant="danger">
+<Badge anchor="top-end" anchorShape="circle" count={8} emphasis="solid" variant="danger">
   <IconButton icon="bell" label="Notifications, 8 unread" />
 </Badge>
 ```

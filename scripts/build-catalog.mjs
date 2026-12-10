@@ -26,7 +26,6 @@ import {medirCatalogo, medirNativo, MODELO_DA_RODADA} from "./catalogo-fiel.mjs"
 import {lerDoc, lerLinha, paraTexto} from "./docs-markdown.mjs";
 import {linearSrgbParaHex, oklchParaLinearSrgb} from "./cor-oklch.mjs";
 // A aba "Components" da vitrine do Início (15/10/2026): o MESMO arquivo que o `home.js` deixa vivo.
-import {VitrineComponentes} from "../apps/catalog/live/vitrine-componentes.mjs";
 
 const root = join(dirname(fileURLToPath(import.meta.url)), "..");
 // write() em vez de writeFileSync direto: no Windows o antivírus/indexador ainda segura o
@@ -811,7 +810,7 @@ function componentsIndex(lado = "web") {
           h("span", {className: "cat-chave", inert: true}, h(A.Switch, {label: "Live", labelHidden: true, defaultChecked: true, tabIndex: -1})), "Live"))),
       h("div", {className: "intro-peca cat-peca-3", "data-fundo": "0.9"}, h("div", {className: "intro-boia"},
         h(A.Card, {className: "intro-cartao intro-cartao-capsula cat-capsula"},
-          h("span", {className: "cat-visto"}, h(A.Icon, {name: "check"})), `${fams.length} families`)))));
+          h("span", {className: "cat-visto"}, h(A.Icon, {name: "check", size: "sm"})), `${fams.length} families`)))));
   const cartao = (f, fam, k) => {
     const previa = f.previa(), selo = nativo ? null : seloDe(f.name);
     return h(A.Card, {key: f.name, variant: "interactive", lift: true, render: h("div"), className: "cat-cartao",
@@ -843,53 +842,6 @@ function componentsIndex(lado = "web") {
       h(A.EmptyState, {framed: true, icon: "magnifying-glass", titleAs: "h2", title: h("span", {"data-cat-vazio-titulo": ""}, "No component found"),
         description: "Try a shorter word, or look through the families on the left.",
         action: h(A.Button, {variant: "primary", type: "button", "data-cat-limpar": ""}, "Clear the search")})));
-  return {node, toc: []};
-}
-
-// ── Início (index.html) ──────────────────────────────────────────────────────
-// Como o início da referência: o título centralizado em duas linhas (a segunda esmaecida), o texto,
-// dois botões, e uma vitrine grande. A primeira aba é a "Components" da referência (15/10/2026): as peças soltas, em três
-// colunas (`apps/catalog/live/vitrine-componentes.mjs`), pronta aqui e viva no `home.js`. As outras são os BLOCOS da
-// própria Aurea — na referência, os modelos de tela.
-const VITRINE = ["block-sign-in-panel", "block-stats-row", "block-members-table", "block-settings-form"];
-function homePage() {
-  const blocos = VITRINE.map(s => blocks.find(b => b.slug === s)).filter(Boolean).map((b, n) => ({slug: b.slug, name: b.name,
-    html: b.prerender ? preRenderizado[b.slug]
-      : renderToStaticMarkup(h(A.AureaProvider, {spriteUrl: ""}, b.render()), {identifierPrefix: `vit-${n + 1}-`})}));
-  const escolhidos = [{slug: "components", name: "Components", vivo: true,
-    html: renderToStaticMarkup(h(A.AureaProvider, {spriteUrl: ""}, h(VitrineComponentes)), {identifierPrefix: "vit-0-"})}, ...blocos];
-  const aba = (b, n) => h("button", {key: b.slug, type: "button", role: "tab", id: `vit-${n}`, "data-panel": b.slug,
-    className: n === 0 ? "active" : undefined, "aria-selected": n === 0 ? "true" : "false",
-    "aria-controls": `vit-${n}-panel`, tabIndex: n === 0 ? 0 : -1}, b.name);
-  const node = h("div", {className: "home"},
-    // A abertura é a peça da Aurea (GAR-21, 19/10/2026): a `Section` com `variant="hero"`, centrada. Os vãos e o texto são
-    // os do início da referência (estão na peça); o título segue a escala decidida pelo Victor — 36, 60 e 72 com a largura
-    // da faixa —, e não mais o 30/36/48 da referência.
-    h(A.Section, {variant: "hero", align: "center", className: "home-hero",
-      // O selo é um LINK para o que mudou, com o foguete, sem borda e com o fundo clarinho — como o da referência
-      // (15/10/2026). O `Badge` com `emphasis="flat"` (o tom clarinho, sem a linha) e o ícone no encaixe `leading`.
-      eyebrow: h("a", {className: "home-selo", href: `${REPO}/blob/main/CHANGELOG.md`, ...NOVA_ABA},
-        h(A.Badge, {tone: "primary", emphasis: "flat", leading: h(A.Icon, {name: "rocket"})}, `Aurea v${VERSAO} — what's new`)),
-      title: h(Fragment, null, "One design system.", h("br"), h("span", null, "Web and native, one look.")),
-      description: "Aurea is a design system with two outputs: the web, in React and CSS, and mobile, in React Native. The look is one, and it does not change from one side to the other — with contrast measured in every theme.",
-      actions: h(Fragment, null,
-        h(A.Button, {variant: "primary", href: "./getting-started.html"}, "Get started"),
-        h(A.Button, {variant: "outline", href: "./components.html"}, "View components"))},
-      // Como a da referência (o Victor, 15/10/2026: "mude para igual a deles"): o link para o repositório, em letra 12.
-      // Sem o número de estrelas: ele muda sozinho, e a página é gerada e conferida pela CI — o número escrito nela
-      // ficaria velho, e buscado na montagem faria a página mudar a cada estrela.
-      // Com o logo oficial do GitHub na frente, em 16, como a da referência (15/10/2026).
-      h("a", {className: "home-nota", href: REPO, ...NOVA_ABA}, h(A.Icon, {name: GitHub, size: "sm"}), "Open source on GitHub")),
-    h("section", {className: "home-vitrine", "aria-label": "Showcase"},
-      // As abas só a partir de 1024, como na referência: abaixo disso ela mostra só a primeira vitrine (`hide-below-lg`).
-      h("div", {className: "segmented home-abas hide-below-lg", role: "tablist", "aria-label": "Showcase"}, ...escolhidos.map(aba)),
-      // A caixa é o `Card variant="outline"`: da cor da página, só com a linha em volta, como a da
-      // referência (o Victor, 13/10/2026). O componente, e não uma regra do site. O conteúdo vai CENTRADO dentro dela,
-      // como na referência (15/10/2026) — pelo miolo do site, sem mexer no cartão.
-      ...escolhidos.map((b, n) => h(A.Card, {key: b.slug, variant: "outline", className: "home-painel", role: "tabpanel", id: `vit-${n}-panel`,
-        "aria-labelledby": `vit-${n}`, "data-panel": b.slug, "data-aurea-tabpanel": "", tabIndex: 0, hidden: n !== 0 ? true : undefined},
-        // `data-vitrine-componentes`: o lugar que o `home.js` troca pela vitrine viva.
-        h("div", {className: "home-painel-miolo", "data-vitrine-componentes": b.vivo ? "" : undefined, dangerouslySetInnerHTML: {__html: b.html}})))));
   return {node, toc: []};
 }
 
@@ -1076,7 +1028,7 @@ const contrasteEntre = (a, b) => { const [x, y] = [luminanciaRelativa(a), lumina
 // O número da peça "Text" da abertura é medido nos tokens de hoje (o texto sobre o fundo, nos dois temas).
 const razaoDoTexto = tema => contrasteEntre(hexDoToken(tokensDoc.theme[tema].foreground), hexDoToken(tokensDoc.theme[tema].background)).toFixed(2);
 const linhaMd = (texto, chave) => pedacos(lerLinha(texto, "introdução"), chave);
-const blocoDeTile = (icone, cor, extra = "") => h("span", {className: `intro-tile ${extra}`.trim(), "data-cor": cor}, h(A.Icon, {name: icone}));
+const blocoDeTile = (icone, cor, extra = "", tamanho) => h("span", {className: `intro-tile ${extra}`.trim(), "data-cor": cor}, h(A.Icon, {name: icone, size: tamanho}));
 const secaoB = (id, num, olho, titulo, ...filhos) => h("section", {className: "intro-sec", id, key: id},
   h("p", {className: "intro-olho"}, `${num} · ${olho}`), h("h2", {className: "intro-h2"}, titulo), ...filhos);
 function introducaoB(doc) {
@@ -1159,7 +1111,7 @@ function introducaoB(doc) {
             h(Fragment, null, h(A.Icon, {name: "house", size: "xl"}), h(A.Icon, {name: "house", weight: "fill", size: "xl", className: "intro-icone-cheio"}))))),
       secaoB("packages", "03", "The packages", "Seven packages, one version.",
         h("div", {className: "intro-grade-2"}, ...pacotes.map(([nome, texto], n) => h(A.Card, {key: nome, className: "intro-pacote"},
-          h("div", {className: "intro-pacote-topo"}, blocoDeTile("cube", coresDosPacotes[n], "intro-tile-sm"), h("span", {className: "intro-pacote-nome"}, nome)),
+          h("div", {className: "intro-pacote-topo"}, blocoDeTile("cube", coresDosPacotes[n], "intro-tile-sm", "sm"), h("span", {className: "intro-pacote-nome"}, nome)),
           h("p", null, texto),
           // A linha de instalar do desenho: o comando numa cápsula com o fundo da página, e o "Copy" na ponta.
           h("div", {className: "intro-instalar"}, h("code", null, `pnpm add ${nome}`),
@@ -1716,7 +1668,7 @@ const alfabetico = list => [...list].sort((a, b) => a.name.localeCompare(b.name)
 const GRUPOS_DOCS_B = {overview: ["compass", "blue"], handbook: ["book-open", "orange"], agents: ["robot", "green"]};
 const nomeDoGrupoB = (n, rotulo, [icone, cor]) => h(Fragment, null,
   h("span", {className: "site-grupo-num"}, String(n).padStart(2, "0")),
-  h("span", {className: "site-grupo-tile", "data-cor": cor}, h(A.Icon, {name: icone})),
+  h("span", {className: "site-grupo-tile", "data-cor": cor}, h(A.Icon, {name: icone, size: "sm"})),
   h("span", {className: "site-grupo-nome"}, rotulo));
 const menuDocs = () => DOCS.map((g, n) => ({id: g.id, label: nomeDoGrupoB(n + 1, g.label, GRUPOS_DOCS_B[g.id]), collapsible: true,
   items: g.paginas.map(nome => docs.find(d => d.nome === nome)).map(d => item(d.title, d.arquivo))}));
@@ -1776,7 +1728,7 @@ const comIcone = cmp => {
   const ficha = fichas.find(f => f.name === cmp);
   const cat = ficha?.category || "Utilities";
   return h(Fragment, null, h("span", {className: "site-grupo-tile site-item-tile", "data-cor": corDaFamilia(cat), "aria-hidden": "true"},
-    h(A.Icon, {name: ficha?.icon || ICONE_DA_FAMILIA[cat] || "cube"})), cmp);
+    h(A.Icon, {name: ficha?.icon || ICONE_DA_FAMILIA[cat] || "cube", size: "sm"})), cmp);
 };
 const menuPatterns = (aqui = "patterns.html") => {
   const doAqui = patterns.find(p => `${p.slug}.html` === aqui);
@@ -1983,6 +1935,9 @@ function shell(activeHref, inner, section = "components") {
       // A LATERAL DO SITE B: o bloco de canto 22 (a `Sidebar` flutuante, a de sempre da Aurea), com o item atual na
       // cápsula levantada e o ponto amarelo (`segment-dot`, ADR-0082).
       topbarVariant: "pill", topbarBlurred: true, contentVariant: "plain", layout: "docs", sidebarIndicator: "segment-dot",
+      // O PADRÃO NOVO DO SHELL (o lote 156, 0.113.0) traz o botão de recolher e a chave de tema; o site tem a dele (no alto
+      // da gaveta e na pílula) e não recolhe a lateral: os dois desligados, e o site fica como era.
+      sidebarCollapsible: false, themeToggle: false,
       className: `site-shell site-area-${section}${["tokens", "patterns", "blocks", "releases"].includes(section) ? " site-area-mono" : ""}`,
       // A chave claro/escuro no alto da gaveta do celular, como a da referência (lote U, 19/10/2026): no topo ela não cabe.
       // A ORDEM É A DO HTML (31/10/2026): a chave Web | Native e as áreas da gaveta vêm ANTES da lista, e a lista é a
@@ -1998,7 +1953,7 @@ function shell(activeHref, inner, section = "components") {
       // `TableOfContents`, protótipo) e o "Back to top" no pé.
       ...(toc.length ? {aside: h(Fragment, null,
         h(A.TableOfContents, {items: toc, progress: true, indicator: "segment"}),
-        h("a", {className: "site-toc-topo", href: "#"}, h(A.Icon, {name: "arrow-up"}), "Back to top")),
+        h("a", {className: "site-toc-topo", href: "#"}, h(A.Icon, {name: "arrow-up", size: "sm"}), "Back to top")),
         asideLabel: "On this page"} : {})},
       node),
     rodapeDoSite(), avisoDeNovaAba()));
@@ -2090,7 +2045,7 @@ const chrome = `
 .demo:has(.demo-frame) { height:var(--demo-height); }
 .demo:has(.demo-frame[data-altura="conteudo"]) { height:auto; }
 .demo-frame[data-altura="conteudo"] { flex:none; }
-.demo { --demo-height:clamp(14rem, calc(100dvh - 19rem), 32rem); min-height:var(--demo-height); display:flex; flex-direction:column; padding:0; border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); overflow:hidden; }
+.demo { --demo-height:clamp(calc(var(--space-16) * 3 + var(--space-8)), calc(100dvh - var(--space-16) * 4 - var(--space-12)), calc(var(--space-16) * 8)); min-height:var(--demo-height); display:flex; flex-direction:column; padding:0; border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); overflow:hidden; }
 /* As abas (.demo-tabs), os painéis (.demo-panel) e o código (.demo-code) do demo são os do core (a peça
    CodeBlock preview): o site não repete as regras deles (a trava do site, lote T, 17/10/2026). */
 .demo-lede { margin:0 0 var(--space-3); }
@@ -2158,7 +2113,7 @@ const chrome = `
    num invólucro (".btn-kbds"): é ELE que vai para a ponta — a regra só na tecla parou de alcançar (o Victor viu). */
 .site-search > .kbd, .site-search > .btn-kbds { margin-inline-start:auto; }
 /* "Related Components" em cartões, e o "All Components" em grade de 3, como a referência. */
-.related-grid, .cat-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, 15rem), 1fr)); gap:var(--space-4); }
+.related-grid, .cat-grid { display:grid; grid-template-columns:repeat(auto-fill, minmax(min(100%, calc(var(--space-16) * 4 - var(--space-4))), 1fr)); gap:var(--space-4); }
 .cat-grid { gap:var(--space-10) var(--space-4); }
 .related-card { display:grid; gap:var(--space-1); padding:var(--space-4); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:inherit; text-decoration:none; }
 @media (hover:hover) { a.related-card:hover { border-color:transparent; } }
@@ -2179,35 +2134,32 @@ const chrome = `
 /* Sem o índice da direita (o desenho não tem): a página ocupa também a coluna dele, e o bloco não para nos 900 do texto. */
 @media (min-width:80em) { .site-shell:has(.cat-b) > .content.content { grid-column:3 / 5; } }
 .app-shell-docs > .content > .cat-b { max-inline-size:none; }
-.cat-vista .segmented :is(button,a) { display:inline-flex; align-items:center; gap:var(--space-2); }
-.cat-vista .segmented .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 /* O trilho no --fill-1 (no claro, o --fill-2 deixava o "List" a menos de 4,5:1 — o mesmo achado da chave Web | Native). */
 .cat-vista .segmented { background:var(--fill-1); }
 .cat-palco { min-block-size:calc(var(--space-12) * 6 + var(--space-3)); }
 .cat-palco-texto { inline-size:64%; }
 .cat-busca { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-3); margin-block-start:var(--space-6); }
 /* A busca um pouco mais estreita que a do desenho (o Victor, 01/11/2026): cresce até 25rem (400). */
-.cat-campo { flex:0 1 25rem; min-inline-size:0; }
+.cat-campo { flex:0 1 calc(var(--space-20) * 5); min-inline-size:0; }
 .cat-pecas { inset-inline-start:66%; }
 .cat-peca-1 { inset-inline-start:4%; inset-block-start:9%; } .cat-peca-1 > .intro-boia { rotate:-6deg; }
 .cat-peca-2 { inset-inline-end:4%; inset-block-start:38%; } .cat-peca-2 > .intro-boia { rotate:5deg; animation-delay:-3s; }
 .cat-peca-3 { inset-inline-start:0; inset-block-start:68%; } .cat-peca-3 > .intro-boia { rotate:2deg; animation-delay:-5s; }
 .cat-numerao { display:flex; align-items:baseline; gap:var(--space-2); padding:var(--space-3) var(--space-5); border-radius:var(--radius-card);
   background:var(--primary); color:var(--primary-foreground); box-shadow:var(--shadow-md); font-weight:var(--weight-semibold); font-size:var(--text-sm); }
-.cat-numerao b { font-family:var(--font-code); font-size:var(--text-5xl); line-height:1; letter-spacing:-.05em; }
+.cat-numerao b { font-family:var(--font-code); font-size:var(--text-5xl); line-height:1; letter-spacing:calc(var(--tracking-tight) * 5); }
 .cat-capsula { display:flex; align-items:center; gap:var(--space-2); font-weight:var(--weight-semibold); font-size:var(--text-sm); }
 .cat-chave { display:inline-flex; }
 .cat-visto { display:grid; place-items:center; inline-size:var(--space-6); block-size:var(--space-6); border-radius:var(--radius-full); background:var(--primary); color:var(--primary-foreground); }
-.cat-visto .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 .cat-conta { margin:var(--space-4) var(--space-1) 0; font-family:var(--font-code); font-size:var(--text-sm); color:var(--muted-foreground); }
 .cat-conta b { color:var(--foreground); font-weight:var(--weight-medium); }
 /* AS FAMÍLIAS: o número, o ladrilho na cor da categoria, o nome e a contagem; a grade de quatro. */
 .cat-familia { padding-block-start:var(--space-10); scroll-margin-block-start:var(--space-24); }
 .cat-familia[hidden] { display:none; }
 .cat-familia-topo { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-3); margin-block-end:var(--space-4); }
-.cat-familia-num { font-family:var(--font-code); font-weight:var(--weight-semibold); font-size:var(--text-3xl); line-height:1; letter-spacing:-.04em; color:var(--muted-foreground); }
+.cat-familia-num { font-family:var(--font-code); font-weight:var(--weight-semibold); font-size:var(--text-3xl); line-height:1; letter-spacing:calc(var(--tracking-tight) * 4); color:var(--muted-foreground); }
 .cat-familia-tile { inline-size:var(--space-10); block-size:var(--space-10); }
-.cat-familia-topo h2 { margin:0; font-family:var(--font-heading); font-size:var(--text-2xl); font-weight:var(--weight-bold); letter-spacing:-.02em; }
+.cat-familia-topo h2 { margin:0; font-family:var(--font-heading); font-size:var(--text-2xl); font-weight:var(--weight-bold); letter-spacing:calc(var(--tracking-tight) * 2); }
 .cat-familia-conta { font-family:var(--font-code); font-size:var(--text-xs); color:var(--muted-foreground); }
 .cat-cartoes { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:var(--space-3); }
 /* A BUSCA DO SITE B (0.54.0, aprovada pela bancada em 01/11/2026, o item 2): o arranjo do SITE em volta da
@@ -2215,11 +2167,10 @@ const chrome = `
    extranegrito, o texto 18, o endereço em mono e o "Open the page"), as sugestões numa linha própria acima das teclas, e a
    chave "Components for" na ponta do pé. */
 .site-busca-filtros { flex-wrap:wrap; }
-.site-busca-filtros .badge { margin-inline-start:var(--space-2); }
+.site-busca-conta { margin-inline-start:var(--space-2); }
 .site-busca-previa { display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-4); min-inline-size:0; }
 .site-busca-area { gap:var(--space-2); background:var(--card); padding-inline:var(--space-1) var(--space-3); block-size:var(--space-8); }
 .command-item-tile.site-busca-tile { inline-size:var(--space-6); block-size:var(--space-6); }
-.site-busca-tile .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 .site-busca-titulo { margin:0; font-family:var(--font-heading); font-size:var(--text-3xl); font-weight:var(--weight-extrabold); line-height:var(--leading-tight); }
 .site-busca-texto { margin:0; font-size:var(--text-lg); color:var(--muted-foreground); }
 .site-busca-end { font-family:var(--font-code); font-size:var(--text-sm); overflow-wrap:anywhere; }
@@ -2237,7 +2188,7 @@ const chrome = `
   row-gap:var(--space-3); padding:var(--space-2) var(--space-2) var(--space-3); }
 .cat-cartao > .badge { max-inline-size:100%; overflow:hidden; }
 .cat-cartao[hidden] { display:none; }
-.cat-previa { position:relative; contain:paint; grid-column:1 / -1; display:grid; place-items:center; block-size:8.5rem; overflow:hidden; border-radius:var(--radius-lg); background:var(--background); }
+.cat-previa { position:relative; contain:paint; grid-column:1 / -1; display:grid; place-items:center; block-size:calc(var(--space-16) * 2 + var(--space-2)); overflow:hidden; border-radius:var(--radius-lg); background:var(--background); }
 /* O "TORTO" (o item 7, efeito do site): a prévia inclinada; com o mouse no cartão, endireita, cresce e sobe. */
 .cat-previa-torta { display:flex; align-items:center; justify-content:center; zoom:.8; transform:rotate(-3deg) scale(.96); transition:transform var(--duration-slow) var(--ease-emphasized); }
 @media (hover:hover) { .cat-cartao:hover .cat-previa-torta { transform:translateY(calc(-1 * var(--space-05))) scale(1.06); } }
@@ -2282,32 +2233,14 @@ const chrome = `
   /* No celular, como o desenho: as peças que flutuam saem (e a página não rola de lado). */
   .cat-pecas { display:none; }
 }
-/* O Início: o título centralizado em duas linhas (a segunda esmaecida), o texto, dois botões e a vitrine. */
+/* O Início (o do site B mora em site-b/paginas/inicio.mjs): a raiz da página. */
 .site-home main { display:grid; justify-items:center; padding:var(--space-12) var(--space-4); }
-/* A vitrine com os 1200 da referência (15/10/2026): o 1280 da escala menos o --space-20. */
-.home { display:grid; gap:var(--space-12); width:min(100%, calc(var(--breakpoint-xl) - var(--space-20))); }
-/* A abertura é a Section variant="hero" (GAR-21, 19/10/2026): os vãos, o texto e o título moram na peça. Aqui fica só
-   o que é do Início: sem o respiro de faixa (o .home já dá o vão até a vitrine), a segunda linha do título no cinza da
-   Aurea (7,3:1 — a da referência apaga até ~4,4:1, e a Aurea é de baixa visão) e a nota de 12 com o logo do GitHub. */
-.home-hero.section { padding-block:0; }
-/* O Início não é uma faixa de ponta a ponta: ele mora dentro do miolo do site, que já tem a margem do lado. Sem isto o
-   Container da faixa somava outros 16 de cada lado, e no celular o texto ficava com 311 em vez dos 343 da página. */
-.home-hero > .container { padding-inline:0; }
-.home-hero .section-hero-title span { color:var(--muted-foreground); }
-.home-nota { display:inline-flex; align-items:center; gap:var(--space-2); color:var(--muted-foreground); font-size:var(--text-xs); line-height:var(--space-4); text-decoration:none; }
-@media (hover:hover) { .home-nota:hover { color:var(--foreground); } }
-.home-selo { display:inline-flex; border-radius:var(--radius-control); text-decoration:none; }
-/* O conteúdo da vitrine centrado na caixa, com os 32 de respiro da referência em cima e embaixo (16 do cartão + 16). */
-.home-painel-miolo { display:flex; justify-content:center; padding-block:var(--space-4); }
 /* O logo do GitHub só em preto ou branco, os oficiais (a regra do GitHub): branco no escuro, preto no claro. */
 .site-github-ink { fill:var(--white); }
 [data-theme="light"] .site-github-ink { fill:var(--black); }
 /* No alto contraste do sistema (06/11/2026, a auditoria externa A-015): o preto do claro some no fundo preto do sistema.
    O logo pinta na cor do texto do sistema — a mesma de tudo em volta, em toda marca (a Ember também: "Ember entra"). */
 @media (forced-colors:active) { .site-github-ink { fill:CanvasText; } }
-.home-vitrine { display:grid; gap:var(--space-4); }
-/* As abas no CANTO, como na referência: começam na borda da caixa de baixo, 8 para dentro (o Victor, 14/10/2026). */
-.home-abas { justify-self:start; margin-inline-start:var(--space-2); }
 /* O "Theme" só de ícone abaixo de 1024. */
 .site-so-estreito { display:none !important; }
 /* O celular do arranjo de documentação (lote U, 19/10/2026): a lupa no lugar da busca larga, e a chave de tema no alto da
@@ -2512,7 +2445,6 @@ const chrome = `
 .site-shell .site-plataforma .segmented a { flex:1 1 0; gap:calc(var(--space-1) + var(--space-05));
   padding-inline:calc(var(--space-3) + var(--space-05)); font-size:var(--text-sm); font-weight:var(--weight-semibold); }
 .site-shell .site-plataforma .segmented a.active { color:var(--primary-emphasis); }
-.site-shell .site-plataforma .segmented .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 .site-shell > .sidebar .sidebar-nav { gap:0; }
 .site-shell > .sidebar .sidebar-nav > .sidebar-list { gap:calc(var(--space-1) + var(--space-05)); }
 .site-shell > .sidebar .sidebar-group-head { margin:0; }
@@ -2523,7 +2455,6 @@ const chrome = `
 .site-shell > .sidebar .sidebar-group-caret { color:var(--muted-foreground); opacity:1; }
 .site-shell .site-grupo-num { inline-size:var(--space-5); margin:0; line-height:normal; }
 .site-shell .site-grupo-tile { margin:0; }
-.site-shell .site-grupo-tile .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 .site-shell .site-grupo-nome { font-size:var(--text-sm); line-height:normal; }
 .site-shell > .sidebar .sidebar-group-list > .sidebar-list { gap:var(--space-05); padding-inline-start:calc(var(--space-7) + var(--space-05));
   margin-block-end:calc(var(--space-1) + var(--space-05)); }
@@ -2547,7 +2478,6 @@ const chrome = `
 /* A LATERAL QUE ACOMPANHA (Patterns, o lote 118): os padrões do componente da página abertos embaixo dele, com o recuo da
    lista de um grupo de Components; e o componente marcado (a letra do texto, forte), sem a cápsula, que é do padrão atual. */
 .site-shell .site-grupo-tile.site-item-tile { inline-size:var(--space-6); block-size:var(--space-6); margin-inline-end:calc(var(--space-2) + var(--space-05)); }
-.site-shell .site-item-tile .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 /* Os padrões abertos são a lista de um grupo de Components: o mesmo recuo (30), e a cápsula e o texto dos itens os de lá
    (o Victor, 28/11/2026: "não está como a sidebar das outras páginas"). A coluna da lista é minmax(0, 1fr): sem isso, a
    coluna da grade esticava até o nome inteiro do padrão, a cápsula do escolhido passava da borda e a lateral rolava de lado
@@ -2563,7 +2493,6 @@ const chrome = `
 .site-shell .toc-progress-value { line-height:normal; }
 .site-shell > .app-shell-aside .toc a { min-block-size:var(--control-h-lg); padding:0 calc(var(--space-3) + var(--space-05)); border:0; border-radius:var(--radius-full); font-size:var(--text-sm); }
 .site-shell .site-toc-topo { min-block-size:var(--control-h-lg); margin-block-start:var(--space-2); gap:var(--space-2); padding-inline:calc(var(--space-3) + var(--space-05)); }
-.site-shell .site-toc-topo .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 
 /* A abertura: o palco de 380; a trilha a 14 dos lados; o resumo em 20; os botões de 44, a 26 do texto, 10 entre eles. */
 .intro-palco { min-block-size:calc(var(--space-12) * 8 - var(--space-1)); }
@@ -2600,7 +2529,6 @@ const chrome = `
 .intro-identidade-desenho[data-jeito="coluna"] { gap:calc(var(--space-2) + var(--space-05)); }
 .intro-identidade-desenho[data-jeito="metades"] { gap:0; }
 .intro-identidade-desenho > .icon { inline-size:var(--space-10); block-size:var(--space-10); }
-.intro-pacote .intro-tile .icon { inline-size:var(--icon-sm); block-size:var(--icon-sm); }
 .intro-pacote { gap:calc(var(--space-2) + var(--space-05));
   padding:calc(var(--space-4) + var(--space-05) - var(--border-width)) calc(var(--space-4) + var(--space-05) - var(--border-width)) calc(var(--space-3) + var(--space-05) - var(--border-width)); }
 .intro-instalar { padding-inline-start:calc(var(--space-3) + var(--space-05)); }
@@ -2647,68 +2575,6 @@ const chrome = `
   .intro-palco { padding:calc(var(--space-6) + var(--space-1)) var(--space-5); }
   .intro-pecas { gap:calc(var(--space-3) + var(--space-05)); margin-block-start:calc(var(--space-6) + var(--space-1)); }
 }
-/* A aba "Components" (15/10/2026), na composição da vitrine da referência, lida no código dela: três colunas de até 360
-   (o --breakpoint-2xs), 32 entre elas e 40 entre as peças de cada uma; no celular uma coluna só, a do meio primeiro;
-   de 768 a 1023, duas, com os cartões da direita embaixo das duas. As larguras dela: 256 nos campos (o --space-16
-   vezes 4), 280 no código, 320 no cartão de conta (o --space-20 vezes 4). O que é DESTA composição mora aqui; as peças
-   são as da Aurea, sem nada por cima. */
-.vit-c { display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; gap:var(--space-8); width:100%; }
-.vit-col { display:flex; flex-direction:column; align-items:center; gap:var(--space-10); width:100%; max-width:var(--breakpoint-2xs); }
-.vit-col-a { order:2; } .vit-col-b { order:1; }
-.vit-col-c { order:3; display:grid; grid-template-columns:minmax(0,1fr); justify-items:center; align-self:start; gap:var(--space-5); }
-/* A largura e o teto SEPARADOS: com "min(100%, …)" a porcentagem se resolvia contra a própria coluna, que se mede pelo
-   conteúdo — e os campos saíam com 249, e não 256 (medido, 15/10/2026). */
-.vit-256 { width:calc(var(--space-16) * 4); max-width:100%; }
-.vit-largo { width:100%; }
-.vit-apagado { margin:0; color:var(--muted-foreground); font-size:var(--text-sm); line-height:var(--space-5); }
-.vit-forte { display:inline-flex; align-items:center; gap:var(--space-05); margin:0; font-size:var(--text-sm); font-weight:var(--weight-semibold); line-height:var(--space-5); }
-.vit-controles { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:var(--space-8); }
-.vit-controles .radio-group-items { gap:var(--space-8); }
-.vit-preco { padding-inline:var(--space-1); }
-.vit-rotulo { display:inline-flex; align-items:center; gap:calc(var(--space-1) + var(--space-05)); }
-.vit-lista .list-box { padding:var(--space-2); }
-.vit-codigo { display:flex; flex-direction:column; align-items:flex-start; gap:var(--space-2); width:calc(var(--space-16) * 4 + var(--space-6)); max-width:100%; }
-.vit-codigo-topo { display:flex; flex-direction:column; gap:var(--space-1); }
-.vit-reenviar { display:flex; align-items:center; gap:var(--space-1); padding:var(--space-1) var(--space-1) 0; }
-.vit-botoes { display:grid; grid-template-columns:repeat(3, auto); column-gap:var(--space-3); row-gap:var(--space-2); }
-.vit-perfil { flex-direction:row; align-items:center; gap:var(--space-3); }
-.vit-perfil-nome { display:flex; flex-direction:column; }
-.vit-selo { color:var(--primary-emphasis); }
-.vit-bio { margin:0; font-size:var(--text-sm); font-weight:var(--weight-medium); line-height:var(--space-5); }
-.vit-bio .icon { display:inline-block; vertical-align:text-bottom; }
-.vit-numeros { color:var(--muted-foreground); font-size:var(--text-sm); }
-.vit-numeros strong { color:var(--foreground); font-weight:var(--weight-semibold); }
-.vit-avisos { padding:var(--space-4); }
-.vit-avisos .switch { gap:var(--space-8); }
-.vit-cartao { position:relative; padding:var(--space-5); }
-.vit-fechar { position:absolute; inset-block-start:var(--space-3); inset-inline-end:var(--space-3); }
-.vit-conta { width:calc(var(--space-20) * 4); max-width:100%; }
-.vit-conta-topo { align-items:center; gap:var(--space-2); }
-.vit-conta-corpo { gap:var(--space-2); }
-.vit-nota { margin:0; color:var(--muted-foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); line-height:var(--space-5); text-align:center; text-wrap:balance; }
-.vit-ou { display:flex; align-items:center; gap:var(--space-2); padding-block:var(--space-2); color:var(--muted-foreground); font-size:var(--text-xs); font-weight:var(--weight-medium); text-transform:uppercase; }
-.vit-ou > .separator { flex:1; width:auto; }
-.vit-grupos { display:flex; flex-wrap:wrap; justify-content:space-between; gap:var(--space-4); width:100%; }
-.vit-grupo { flex:1; }
-.vit-grupo .card-content { align-items:flex-start; }
-.vit-por { gap:var(--space-2); color:var(--muted-foreground); font-size:var(--text-xs); }
-.vit-salvar { width:100%; }
-.vit-salvar .card-header { align-items:flex-start; gap:var(--space-2); padding-inline:var(--space-1); }
-.vit-salvar .card-footer { flex-wrap:nowrap; padding-inline:var(--space-05); }
-@media (min-width:48em) {
-  .vit-c { grid-template-columns:repeat(2, auto); width:fit-content; max-width:100%; }
-  .vit-col-a { order:1; } .vit-col-b { order:2; }
-  .vit-col-c { grid-column:span 2; grid-template-columns:repeat(2, minmax(0,1fr)); max-width:none; }
-  .vit-col-c > .vit-conta { grid-row:span 2; }
-}
-@media (min-width:64em) {
-  .vit-c { grid-template-columns:repeat(3, auto); }
-  .vit-col-c { grid-column:auto; grid-template-columns:minmax(0,1fr); max-width:var(--breakpoint-2xs); }
-  .vit-col-c > .vit-conta { grid-row:auto; }
-}
-/* O cartão de salvar com 340 nas telas largas, como o dela (o 360 menos o --space-5): é ele que dá a largura da coluna.
-   Ela troca em 1200; aqui, no ponto da escala mais perto, o 1280. */
-@media (min-width:80em) { .vit-salvar { width:calc(var(--breakpoint-2xs) - var(--space-5)); } }
 `;
 
 // O catálogo NÃO tem comportamento próprio: abas (setas/Home/End), copiar e o índice que
@@ -2739,7 +2605,10 @@ const ajustaMoldura = f => {
     const o = doc.defaultView.getComputedStyle(e).overflowY;
     if ((o !== "auto" && o !== "scroll") || !e.clientHeight) continue;
     const s = e.scrollHeight - e.clientHeight;
-    if (s <= 1) continue;
+    // A lista que parou de passar perde o histórico (09/12/2026): a lateral com topo e pé que cabia aberta e, recolhida,
+    // passou de novo (a pessoa empilhada é mais alta) era tomada por "lista de altura própria" — a moldura tinha crescido
+    // por uma sobra antiga, e a nova não era menor — e o último item ficava escondido embaixo da pessoa.
+    if (s <= 1) { sobraDeAntes.delete(e); continue; }
     const a = sobraDeAntes.get(e);
     if (a && alto > a.alto && s >= a.s) { listaPropria.add(e); continue; }
     sobraDeAntes.set(e, {alto, s});
@@ -3060,7 +2929,7 @@ for (const f of existsSync(join(siteBDir, "paginas")) ? readdirSync(join(siteBDi
 const site = {h, Fragment, A, REPO, SITE, NOVA_ABA, slug, alfabetico, pedacos, lerLinha, linhaMd, paraTexto, paraMarkdown, acoesDaPagina,
   cabecaDaPagina, anteriorProximo, textoParaCopiar, vizinhos, demoBlock, blocoDeTile, secaoB, identidade, razaoDoTexto,
   contrasteEntre, hexDoToken, tokensDoc, fichas, docs, DOCS, releases, patterns, blocks, archetypeIds, recipeTitle, contract,
-  nativos, paginaNativa, componentsIndex, homePage, docPage, componentPage, releasesPage, releasePage, patternsIndex,
+  nativos, paginaNativa, componentsIndex, docPage, componentPage, releasesPage, releasePage, patternsIndex,
   patternPage, blocksIndex, blockPage, recipesIndex, recipePage, hooksPage, tokensPage, introducaoB};
 const pagina = (chave, padrao, ...args) => siteBPaginas[chave] ? siteBPaginas[chave](site, ...args) : padrao(...args);
 
@@ -3068,7 +2937,7 @@ const pagina = (chave, padrao, ...args) => siteBPaginas[chave] ? siteBPaginas[ch
 // ADR-0067: o `index.html` é o Início; o catálogo de componentes mora em `components.html`; a
 // instalação, uma vez, em `getting-started.html`.
 const paginas = [
-  ["index.html", pageHtml("Aurea Universal Design System", null, pagina("inicio", homePage), "home")],
+  ["index.html", pageHtml("Aurea Universal Design System", null, pagina("inicio", () => { throw new Error("o Início é o do site B: falta apps/catalog/site-b/paginas/inicio.mjs"); }), "home")],
   ...docs.map(d => [d.arquivo, pageHtml(d.title, d.arquivo, pagina(d.nome, d.nome === "introduction" ? introducaoB : docPage, d), "start")]),
   ["releases.html", pageHtml("All Releases", "releases.html", pagina("releases", releasesPage), "releases")],
   ["saude.html", pageHtml("Health", "saude.html", saudePage(), "releases")],

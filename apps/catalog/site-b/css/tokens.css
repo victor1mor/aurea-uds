@@ -11,7 +11,7 @@
   backdrop-filter:blur(var(--space-3)); box-shadow:var(--shadow-sm); }
 .tk-busca { flex:1 1 calc(var(--space-12) * 6); min-inline-size:0; }
 .tk-tema { display:inline-flex; align-items:center; gap:var(--space-2); margin-inline-start:auto; }
-.tk-tema-rotulo { font-family:var(--font-code); font-size:var(--text-xs); letter-spacing:.06em; text-transform:uppercase; color:var(--muted-foreground); }
+.tk-tema-rotulo { font-family:var(--font-code); font-size:var(--text-xs); letter-spacing:var(--tracking-wider); text-transform:uppercase; color:var(--muted-foreground); }
 .tk-estado { margin:0 var(--space-2); font-family:var(--font-code); font-size:var(--text-xs); color:var(--muted-foreground); }
 
 /* As amostras: um escopo com o tema de "Values for" (o fundo é o da página daquele tema, para a cor se ler). */

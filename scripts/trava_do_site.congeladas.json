@@ -1,0 +1,743 @@
+{
+ "_leia": "A LISTA CONGELADA da trava do site (scripts/trava_do_site.py, check 52 do validate.py). Decisão do Victor, 09/12/2026, na bancada do lote 154: \"Lista congelada\". O que o site escrevia por cima das peças da Aurea nesse dia, por grupo, com o motivo. A lista SÓ ENCOLHE: linha nova só com decisão do Victor registrada; linha que não casa com nada reprova. Chave: o arquivo, o seletor e os NOMES das propriedades (o valor pode mudar; propriedade nova é ajuste novo). Desde 09/12/2026 a trava lê também o site B (site-b/css e as páginas): um grupo por arquivo (\"Sim, vigiar tudo\").",
+ "grupos": {
+  "appshell": {
+   "motivo": "O AppShell do site: onde o conteúdo fica e as cores do palco. O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026). Na bancada do lote 154 (09/12/2026) ele confirmou que o de hoje \"é o correto visualmente\" e escolheu \"Lista congelada\". Sai daqui quando virar opção da peça na Aurea.",
+   "regras": [
+    "scripts/build-catalog.mjs · .site-shell:has(.cat-b) > .content.content {grid-column}",
+    "scripts/build-catalog.mjs · .site-shell {--docs-sidebar-width, --sidebar, --site-palco}",
+    "scripts/build-catalog.mjs · [data-theme=\"light\"] .site-shell {--site-palco}",
+    "scripts/build-catalog.mjs · .site-shell > .app-shell-aside {gap, padding}",
+    "scripts/build-catalog.mjs · .site-shell {--docs-sidebar-width}",
+    "scripts/build-catalog.mjs · .app-shell-docs.app-shell-pill > .content.content {padding}"
+   ]
+  },
+  "aviso": {
+   "motivo": "O aviso (Alert) da Introduction: o recheio maior e o ícone de 20. O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026). Na bancada do lote 154 (09/12/2026) ele confirmou que o de hoje \"é o correto visualmente\" e escolheu \"Lista congelada\". Sai daqui quando virar opção da peça na Aurea.",
+   "regras": [
+    "scripts/build-catalog.mjs · .intro-nota {gap, grid-template-columns, line-height, margin-block-start, padding}",
+    "scripts/build-catalog.mjs · .intro-nota > .icon {block-size, inline-size, margin}"
+   ]
+  },
+  "botoes-da-introduction": {
+   "motivo": "Os botões da Introduction: o botão branco com sombra e o grupo junto dele. O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026). Na bancada do lote 154 (09/12/2026) ele confirmou que o de hoje \"é o correto visualmente\" e escolheu \"Lista congelada\". Sai daqui quando virar opção da peça na Aurea.",
+   "regras": [
+    "scripts/build-catalog.mjs · .intro-acoes > .cluster {gap}",
+    "scripts/build-catalog.mjs · .intro-acoes .btn {--step-h, font-weight}",
+    "scripts/build-catalog.mjs · .intro-acoes .btn .icon {block-size, inline-size}",
+    "scripts/build-catalog.mjs · .intro-acoes > .cluster > .btn {background, box-shadow, padding-inline}",
+    "scripts/build-catalog.mjs · .intro-acoes .btn-group {background, border-radius, box-shadow}",
+    "scripts/build-catalog.mjs · .intro-acoes .btn-group > .btn {background, padding-inline}",
+    "scripts/build-catalog.mjs · .intro-acoes .btn-group > .btn-icon {inline-size, padding-inline}",
+    "scripts/build-catalog.mjs · .intro-instalar .btn {--step-h, font-weight, padding-inline}"
+   ]
+  },
+  "caixa-de-exemplo": {
+   "motivo": "A caixa de exemplo (a do CodeBlock com prévia): cresce com o exemplo, a moldura sem recheio. O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026). Na bancada do lote 154 (09/12/2026) ele confirmou que o de hoje \"é o correto visualmente\" e escolheu \"Lista congelada\". Sai daqui quando virar opção da peça na Aurea.",
+   "regras": [
+    "scripts/build-catalog.mjs · .demo:has(.demo-frame) {height}",
+    "scripts/build-catalog.mjs · .demo:has(.demo-frame[data-altura=\"conteudo\"]) {height}",
+    "scripts/build-catalog.mjs · .demo {--demo-height, background, border, border-radius, display, flex-direction, min-height, overflow, padding}",
+    "scripts/build-catalog.mjs · .demo-panel:has(> .demo-frame) {padding}"
+   ]
+  },
+  "cartoes": {
+   "motivo": "Os cartões do site B (o catálogo e a Introduction): o recheio e o cartão que sobe com o mouse. O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026). Na bancada do lote 154 (09/12/2026) ele confirmou que o de hoje \"é o correto visualmente\" e escolheu \"Lista congelada\". Sai daqui quando virar opção da peça na Aurea.",
+   "regras": [
+    "scripts/build-catalog.mjs · .cat-capsula {align-items, display, font-size, font-weight, gap}",
+    "scripts/build-catalog.mjs · .cat-cartao {align-items, column-gap, display, grid-template-columns, min-inline-size, padding, position, row-gap}",
+    "scripts/build-catalog.mjs · [data-vista=\"list\"] .cat-cartao {border-radius, grid-template-columns, min-block-size, padding}",
+    "scripts/build-catalog.mjs · [data-vista=\"list\"] .cat-cartao.card-lift:hover {transform}",
+    "scripts/build-catalog.mjs · .cat-vazio {margin-block-start, padding}",
+    "scripts/build-catalog.mjs · .intro-cartao {align-items, background, box-shadow, display, gap, padding}",
+    "scripts/build-catalog.mjs · .intro-cartao-capsula {border-radius, padding}",
+    "scripts/build-catalog.mjs · .intro-motivo {display, flex-direction, gap, padding, transition}",
+    "scripts/build-catalog.mjs · .intro-ajuda {display, flex-direction, gap, padding, transition}",
+    "scripts/build-catalog.mjs · .intro-motivo:hover {box-shadow, translate}",
+    "scripts/build-catalog.mjs · .intro-ajuda:hover {box-shadow, translate}",
+    "scripts/build-catalog.mjs · .intro-identidade {display, flex-direction, gap, padding}",
+    "scripts/build-catalog.mjs · .intro-mini-contorno {block-size, border-radius, inline-size, min-block-size, padding}",
+    "scripts/build-catalog.mjs · .intro-pacote {display, flex-direction, gap, padding}",
+    "scripts/build-catalog.mjs · .intro-ajuda {color, text-decoration}",
+    "scripts/build-catalog.mjs · .intro-motivo {transition}",
+    "scripts/build-catalog.mjs · .intro-ajuda {transition}",
+    "scripts/build-catalog.mjs · .intro-cartao {padding}",
+    "scripts/build-catalog.mjs · .intro-cartao-capsula {padding}",
+    "scripts/build-catalog.mjs · .intro-peca-3 .intro-cartao {gap}",
+    "scripts/build-catalog.mjs · .intro-peca-4 .intro-cartao {gap}",
+    "scripts/build-catalog.mjs · .intro-motivo {gap, padding}",
+    "scripts/build-catalog.mjs · .intro-ajuda {gap, padding}",
+    "scripts/build-catalog.mjs · .intro-identidade {gap, padding}",
+    "scripts/build-catalog.mjs · .intro-pacote {gap, padding}"
+   ]
+  },
+  "controles-estaticos": {
+   "motivo": "Marcação da peça da Aurea (as classes do core) escrita à mão: a página é estática, carrega só o aurea.js/search.js, e a peça funciona sem React (o motivo original da regra 4). O botão \"Expand code\" da caixa de exemplo empilhada. Também o Grade | Lista do catálogo (o grupo de dois botões com aria-pressed).",
+   "controles": [
+    "scripts/build-catalog.mjs · demo-stacked-toggle",
+    "scripts/build-catalog.mjs · h(A.Icon, {name: \"squares-four\"}), \"Grid\")",
+    "scripts/build-catalog.mjs · h(A.Icon, {name: \"list-bullets\"}), \"List\")"
+   ]
+  },
+  "icone": {
+   "motivo": "O ícone: a seta que aparece com o mouse, o giro, a cor, o tamanho fora da escala. O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026). Na bancada do lote 154 (09/12/2026) ele confirmou que o de hoje \"é o correto visualmente\" e escolheu \"Lista congelada\". Sai daqui quando virar opção da peça na Aurea.",
+   "regras": [
+    "scripts/build-catalog.mjs · .cat-seta {color, margin-inline-end, opacity, transition}",
+    "scripts/build-catalog.mjs · .cat-cartao:hover .cat-seta {opacity, translate}",
+    "scripts/build-catalog.mjs · .cat-mais [aria-expanded=\"true\"] .icon {rotate}",
+    "scripts/build-catalog.mjs · [data-vista=\"list\"] .cat-seta {opacity}",
+    "scripts/build-catalog.mjs · .intro-icone-cheio {color}",
+    "scripts/build-catalog.mjs · .intro-identidade-desenho > .icon {block-size, inline-size}"
+   ]
+  },
+  "indice": {
+   "motivo": "O índice da direita (TableOfContents): itens de 40, em cápsula. O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026). Na bancada do lote 154 (09/12/2026) ele confirmou que o de hoje \"é o correto visualmente\" e escolheu \"Lista congelada\". Sai daqui quando virar opção da peça na Aurea.",
+   "regras": [
+    "scripts/build-catalog.mjs · .site-shell > .app-shell-aside .toc {gap, padding}",
+    "scripts/build-catalog.mjs · .site-shell > .app-shell-aside .toc-label {color, font-size, font-weight, gap, margin, padding}",
+    "scripts/build-catalog.mjs · .site-shell .toc-progress-value {line-height}",
+    "scripts/build-catalog.mjs · .site-shell > .app-shell-aside .toc a {border, border-radius, font-size, min-block-size, padding}"
+   ]
+  },
+  "ladrilho-da-busca": {
+   "motivo": "O ladrilho da busca (CommandPalette): o de 24. O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026). Na bancada do lote 154 (09/12/2026) ele confirmou que o de hoje \"é o correto visualmente\" e escolheu \"Lista congelada\". Sai daqui quando virar opção da peça na Aurea.",
+   "regras": [
+    "scripts/build-catalog.mjs · .command-item-tile.site-busca-tile {block-size, inline-size}"
+   ]
+  },
+  "lateral": {
+   "motivo": "A lateral (Sidebar): itens de 40, o recuo da documentação, o grupo com ladrilho. O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026). Na bancada do lote 154 (09/12/2026) ele confirmou que o de hoje \"é o correto visualmente\" e escolheu \"Lista congelada\". Sai daqui quando virar opção da peça na Aurea.",
+   "regras": [
+    "scripts/build-catalog.mjs · .site-shell > .sidebar:not(.app-shell-aside) {gap, padding}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar .sidebar-nav {gap}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar .sidebar-nav > .sidebar-list {gap}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar .sidebar-group-head {margin}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar .sidebar-group-toggle {border-radius, color, gap, inline-size, margin, min-block-size, padding-inline}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar .sidebar-group-toggle > span {align-items, display, gap}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar .sidebar-group-toggle:hover {background}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar .sidebar-group-caret {color, opacity}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar .sidebar-group-list > .sidebar-list {gap, margin-block-end, padding-inline-start}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar .sidebar-item {border-radius, color, font-size, font-weight, gap, min-block-size, padding}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar .sidebar-item[aria-current] {color, font-weight, padding-inline-start}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar .sidebar-item[aria-current] > .sidebar-label::before {margin-inline}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar .sidebar-item:not([aria-current]):not(:has(.site-mes-n)) {padding-inline-start}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar .sidebar-item[aria-current]:has(.site-mes-n) {padding-inline-start}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar .sidebar-group-toggle {padding-inline-start}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar p.sidebar-group-label {margin-inline}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar .sidebar-sub {display, gap, grid-template-columns, padding-inline-start}",
+    "scripts/build-catalog.mjs · .site-shell > .sidebar li:has(> .sidebar-sub .sidebar-item[aria-current]) > .sidebar-item {color, font-weight}"
+   ]
+  },
+  "segmented": {
+   "motivo": "O SegmentedControl do site: as áreas, Web | Native, Grade | Lista. O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026). Na bancada do lote 154 (09/12/2026) ele confirmou que o de hoje \"é o correto visualmente\" e escolheu \"Lista congelada\". Sai daqui quando virar opção da peça na Aurea.",
+   "regras": [
+    "scripts/build-catalog.mjs · .cat-vista .segmented {background}",
+    "scripts/build-catalog.mjs · .site-areas .segmented {flex-wrap}",
+    "scripts/build-catalog.mjs · .site-areas .segmented a {white-space}",
+    "scripts/build-catalog.mjs · .site-shell .site-areas .segmented {background, border, gap, padding}",
+    "scripts/build-catalog.mjs · .site-shell .site-areas .segmented a {font-size, padding-inline}",
+    "scripts/build-catalog.mjs · .site-shell .site-areas .segmented a.active {color, font-weight}",
+    "scripts/build-catalog.mjs · .site-shell .site-plataforma .segmented {background, border, gap, padding}",
+    "scripts/build-catalog.mjs · [data-theme=\"light\"] .site-shell .site-plataforma .segmented {background}",
+    "scripts/build-catalog.mjs · .site-shell .site-plataforma .segmented a {flex, font-size, font-weight, gap, padding-inline}",
+    "scripts/build-catalog.mjs · .site-shell .site-plataforma .segmented a.active {color}",
+    "scripts/build-catalog.mjs · .site-shell .site-areas .segmented a {padding-inline}"
+   ]
+  },
+  "selo": {
+   "motivo": "O selo (Badge): em letra de código e o do cartão do catálogo. O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026). Na bancada do lote 154 (09/12/2026) ele confirmou que o de hoje \"é o correto visualmente\" e escolheu \"Lista congelada\". Sai daqui quando virar opção da peça na Aurea.",
+   "regras": [
+    "scripts/build-catalog.mjs · .cat-cartao > .badge {max-inline-size, overflow}",
+    "scripts/build-catalog.mjs · .intro-razao {font-family}",
+    "scripts/build-catalog.mjs · .intro-razao {font-weight, line-height, min-block-size, padding}"
+   ]
+  },
+  "site-b/comum/grupo-5.mjs": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "controles": [
+    "apps/catalog/site-b/comum/grupo-5.mjs · ...itens.map(([valor, texto]) => h(\"button\", {key: valor, type: \"button\", \"data-valor\": valor, className: valor === ativo ? \"active\" : undefined,"
+   ]
+  },
+  "site-b/css/_docs-b.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/_docs-b.css · .docb-tabela .table-rows tbody tr:nth-child(odd) > td {background}",
+    "apps/catalog/site-b/css/_docs-b.css · .docb-tabela .table-rows td {font-size}",
+    "apps/catalog/site-b/css/_docs-b.css · .docb-tabela .table-rows tbody td:first-child {padding-inline-start}",
+    "apps/catalog/site-b/css/_docs-b.css · .docb-link {align-items, color, display, flex-direction, gap, min-block-size, padding, text-decoration}",
+    "apps/catalog/site-b/css/_docs-b.css · .docb-link-seta {color, flex, margin-inline-start}",
+    "apps/catalog/site-b/css/_docs-b.css · .docb-amarela {font-family}",
+    "apps/catalog/site-b/css/_docs-b.css · .docb-palco .docb-amarela {overflow-wrap, white-space}"
+   ],
+   "medidas": [
+    "apps/catalog/site-b/css/_docs-b.css · .docb-corpo :is(.docb-p, .docb-lista, .docb-aviso, .docb-tabela, .docb-h3) code · .875em",
+    "apps/catalog/site-b/css/_docs-b.css · .docb-tabela caption · 1px"
+   ]
+  },
+  "site-b/css/_getting-started.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/_getting-started.css · .gs-coluna {align-items, flex-direction, gap}",
+    "apps/catalog/site-b/css/_getting-started.css · .gs-tabela .table-wrap {margin}",
+    "apps/catalog/site-b/css/_getting-started.css · .gs-link {align-items, color, display, gap, min-block-size, padding, text-decoration}",
+    "apps/catalog/site-b/css/_getting-started.css · .gs-link-seta {color, flex, margin-inline-start}",
+    "apps/catalog/site-b/css/_getting-started.css · .gs-cartao {display, gap, padding}"
+   ],
+   "medidas": [
+    "apps/catalog/site-b/css/_getting-started.css · .gs-tabela caption · 1px"
+   ]
+  },
+  "site-b/css/_grupo-1.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/_grupo-1.css · .g1-acoes > .btn {box-shadow}",
+    "apps/catalog/site-b/css/_grupo-1.css · .g1-acoes .btn-group {box-shadow}",
+    "apps/catalog/site-b/css/_grupo-1.css · .g1-acoes .btn-group {border-radius}",
+    "apps/catalog/site-b/css/_grupo-1.css · .g1-selo-mono {direction, font-family, font-size, font-weight, unicode-bidi}",
+    "apps/catalog/site-b/css/_grupo-1.css · .g1-caminho-seta {color}",
+    "apps/catalog/site-b/css/_grupo-1.css · .site-shell:has(.g1-largo) > .content.content {grid-column}"
+   ]
+  },
+  "site-b/css/_larga.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/_larga.css · .site-shell:has(> .content [data-pagina-larga]) > .sidebar.app-shell-aside {display}",
+    "apps/catalog/site-b/css/_larga.css · .demo:has(> .tela-cheia-abrir) {position}",
+    "apps/catalog/site-b/css/_larga.css · [data-pagina-larga-ligada] .demo-panel {--demo-limite}"
+   ]
+  },
+  "site-b/css/_moldura.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/_moldura.css · .site-area-mono .sidebar-group-label {color, font-family, font-size, font-weight, letter-spacing, text-transform}",
+    "apps/catalog/site-b/css/_moldura.css · [data-theme=\"dark\"] .sidebar-item[aria-current]:not([data-theme=\"light\"] *) {--muted-foreground}",
+    "apps/catalog/site-b/css/_moldura.css · [data-theme=\"dark\"] .sidebar-item[aria-current][data-theme=\"light\"] [data-theme=\"dark\"] * {--muted-foreground}",
+    "apps/catalog/site-b/css/_moldura.css · .sidebar-indicator-segment-dot .sidebar-item[aria-current] > .sidebar-label:has(.site-mes-n)::before {content}"
+   ]
+  },
+  "site-b/css/accessibility.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/accessibility.css · .acc-capsula {padding}",
+    "apps/catalog/site-b/css/accessibility.css · .acc-area {color, display, flex-direction, gap, padding, text-decoration}",
+    "apps/catalog/site-b/css/accessibility.css · .acc-area-quem {align-self, margin-block-start, text-align}",
+    "apps/catalog/site-b/css/accessibility.css · .acc-fonte {display, flex-direction, gap, padding}",
+    "apps/catalog/site-b/css/accessibility.css · .acc-digitos {display, flex-direction, padding}",
+    "apps/catalog/site-b/css/accessibility.css · .acc-razao {display, flex-direction, gap, padding}",
+    "apps/catalog/site-b/css/accessibility.css · .acc-amostra .acc-anel {outline, outline-offset, pointer-events}",
+    "apps/catalog/site-b/css/accessibility.css · .acc-concessao {margin-block-start, padding}",
+    "apps/catalog/site-b/css/accessibility.css · .acc-marcas .acc-campo-anel {inline-size, outline, outline-offset}",
+    "apps/catalog/site-b/css/accessibility.css · .acc-caixa[data-acc-toque] .tag-remove {position}",
+    "apps/catalog/site-b/css/accessibility.css · .acc-caixa[data-acc-toque][data-mostrar=\"true\"] .tag-remove::after {background, block-size, border-radius, content, inline-size, inset-block-start, inset-inline-start, pointer-events, position, translate}",
+    "apps/catalog/site-b/css/accessibility.css · .acc-reflow-regua .slider-output {display}",
+    "apps/catalog/site-b/css/accessibility.css · .acc-reflow-cartao {overflow-wrap, padding}",
+    "apps/catalog/site-b/css/accessibility.css · .acc-area-quem.badge {block-size, line-height, max-inline-size, min-block-size, padding-block, white-space}"
+   ],
+   "medidas": [
+    "apps/catalog/site-b/css/accessibility.css · .acc-fonte code, .acc-razao code, .acc-concessao p code · .86em"
+   ]
+  },
+  "site-b/css/agent-skills.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/agent-skills.css · .skills-onde > .radio-group-cards {margin-block-start}",
+    "apps/catalog/site-b/css/agent-skills.css · .skills-onde .radio strong {font-family, font-size, font-weight}",
+    "apps/catalog/site-b/css/agent-skills.css · .skills-onde .radio .muted {display, font-size, line-height, margin-block-start}",
+    "apps/catalog/site-b/css/agent-skills.css · .skills-gatilhos .tag-label {font-family, font-size}",
+    "apps/catalog/site-b/css/agent-skills.css · .skills-gatilhos .tag {max-inline-size}",
+    "apps/catalog/site-b/css/agent-skills.css · .skills-gatilhos .tag-label {overflow-wrap, white-space}",
+    "apps/catalog/site-b/css/agent-skills.css · .skills-pedido-icone .icon {block-size, inline-size}",
+    "apps/catalog/site-b/css/agent-skills.css · .skills-dentro {display, flex-direction, gap, padding}",
+    "apps/catalog/site-b/css/agent-skills.css · .skills-arvore {padding}",
+    "apps/catalog/site-b/css/agent-skills.css · .skills-arvore-lista .icon {block-size, flex, inline-size}",
+    "apps/catalog/site-b/css/agent-skills.css · .skills-onde .radio-group-cards {grid-auto-columns, grid-auto-flow}"
+   ]
+  },
+  "site-b/css/agents-md.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/agents-md.css · .agents-pergunta {align-items, display, flex-direction, gap, padding}",
+    "apps/catalog/site-b/css/agents-md.css · .agents-pergunta .g5-segmentos {flex-wrap}"
+   ]
+  },
+  "site-b/css/animation.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/animation.css · .animation-mini .popover[data-fechada] {visibility}",
+    "apps/catalog/site-b/css/animation.css · .animation-balao .popover {--transform-origin, max-inline-size}",
+    "apps/catalog/site-b/css/animation.css · .animation-ancora {cursor, pointer-events}",
+    "apps/catalog/site-b/css/animation.css · .animation-so-esmaece .popover[data-starting-style] {opacity, scale}",
+    "apps/catalog/site-b/css/animation.css · .animation-so-esmaece .popover[data-ending-style] {opacity, scale}",
+    "apps/catalog/site-b/css/animation.css · .animation-tokens .table-rows td:last-child {text-align}"
+   ]
+  },
+  "site-b/css/blocks.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/blocks.css · .blk-mini {background, block-size, box-shadow, inline-size, overflow, padding}",
+    "apps/catalog/site-b/css/blocks.css · .blk-cartao {display, flex-direction, gap, min-inline-size, padding}",
+    "apps/catalog/site-b/css/blocks.css · .blk-cartao[data-aberto] {background, box-shadow}",
+    "apps/catalog/site-b/css/blocks.css · .blk-atalho {align-items, background, display, flex-direction, gap, padding}",
+    "apps/catalog/site-b/css/blocks.css · .sk-play .icon {block-size, inline-size}"
+   ]
+  },
+  "site-b/css/celular.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/celular.css · html[data-site-menu] .site-shell .nav-toggle {display}",
+    "apps/catalog/site-b/css/celular.css · .drawer-bottom:has(.site-menu-corpo) .dialog-heading {font-family, font-size, font-weight}",
+    "apps/catalog/site-b/css/celular.css · .site-menu-busca.btn {color, font-size, font-weight, justify-content}",
+    "apps/catalog/site-b/css/celular.css · .site-menu-marcas .btn {gap, justify-content, min-inline-size}",
+    "apps/catalog/site-b/css/celular.css · .command-overlay:has(.command-palette-lg) {grid-template-columns, padding, place-items}",
+    "apps/catalog/site-b/css/celular.css · .command-palette-lg {align-self, border-radius, grid-template-columns, grid-template-rows, inline-size, max-block-size, min-inline-size, overflow, padding, position}",
+    "apps/catalog/site-b/css/celular.css · .command-palette-lg .command-field {block-size, margin-inline-end}",
+    "apps/catalog/site-b/css/celular.css · .command-palette-lg .command-field > .kbd {display}",
+    "apps/catalog/site-b/css/celular.css · .command-palette-lg .command-body {min-block-size, overflow-y, overscroll-behavior, padding-block-end}",
+    "apps/catalog/site-b/css/celular.css · .command-palette-lg .command-item-description {-webkit-box-orient, -webkit-line-clamp, display, white-space}",
+    "apps/catalog/site-b/css/celular.css · .command-palette-lg .command-item-enter {display}",
+    "apps/catalog/site-b/css/celular.css · .command-palette-lg .command-foot {display}",
+    "apps/catalog/site-b/css/celular.css · .command-palette-lg .command-shortcuts {display}"
+   ]
+  },
+  "site-b/css/colors.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/colors.css · .co-estado {display, flex-direction, gap, padding}"
+   ]
+  },
+  "site-b/css/componente.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/componente.css · .comp-teste {background, box-shadow, display, flex-direction, gap, min-inline-size, padding}",
+    "apps/catalog/site-b/css/componente.css · .comp-escolha .segmented {max-inline-size}",
+    "apps/catalog/site-b/css/componente.css · .comp-teste-ir {align-items, align-self, display, font-size, font-weight, gap}",
+    "apps/catalog/site-b/css/componente.css · .comp-b .demo:not(:has(.demo-frame), .demo-stacked) {min-block-size}",
+    "apps/catalog/site-b/css/componente.css · .comp-b .demo:not(:has(.demo-frame), .demo-stacked) > .demo-panel[data-panel=\"preview\"] {min-block-size}",
+    "apps/catalog/site-b/css/componente.css · .comp-exemplo .accordion-title {min-inline-size}",
+    "apps/catalog/site-b/css/componente.css · .comp-exemplo .accordion-content {padding-block-end, padding-inline}",
+    "apps/catalog/site-b/css/componente.css · .comp-prop {display, gap, grid-template-columns, padding}",
+    "apps/catalog/site-b/css/componente.css · .comp-prop-mais {margin-inline-start, vertical-align}",
+    "apps/catalog/site-b/css/componente.css · .comp-rel {display, flex-direction, gap, padding, position}",
+    "apps/catalog/site-b/css/componente.css · .comp-prop {grid-template-columns}"
+   ],
+   "medidas": [
+    "apps/catalog/site-b/css/componente.css · .comp-prop-texto code · .9em"
+   ]
+  },
+  "site-b/css/composition.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/composition.css · .composition-jeito {color, display, flex-direction, gap, padding, text-decoration}",
+    "apps/catalog/site-b/css/composition.css · .composition-controles .composition-codigo {background, border-radius}",
+    "apps/catalog/site-b/css/composition.css · .composition-codigo .code-block {overflow-wrap, white-space}",
+    "apps/catalog/site-b/css/composition.css · .composition-controles .toggle-group {flex-wrap}",
+    "apps/catalog/site-b/css/composition.css · .composition-zona {font-family, font-size, font-weight, min-inline-size}",
+    "apps/catalog/site-b/css/composition.css · .composition-render > .badge {align-self}",
+    "apps/catalog/site-b/css/composition.css · .composition-categorias .toggle-group {flex-wrap}"
+   ]
+  },
+  "site-b/css/dark-mode.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/dark-mode.css · .dark-mode-faixa {font-size}",
+    "apps/catalog/site-b/css/dark-mode.css · .dark-mode-contraste {font-size}"
+   ]
+  },
+  "site-b/css/density.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/density.css · .density-barra {block-size, border-radius}"
+   ],
+   "medidas": [
+    "apps/catalog/site-b/css/density.css · .density-membros caption · 1px",
+    "apps/catalog/site-b/css/density.css · .density-tabela caption · 1px"
+   ]
+  },
+  "site-b/css/design-principles.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/design-principles.css · .dp-mapa-item {color, display, flex-direction, gap, min-block-size, padding, text-decoration}",
+    "apps/catalog/site-b/css/design-principles.css · .dp-salvar.dp-foco-ligado {outline, outline-offset}"
+   ]
+  },
+  "site-b/css/frameworks.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/frameworks.css · .fw-peca-uso {padding-inline}",
+    "apps/catalog/site-b/css/frameworks.css · .fw-peca-arquivo {padding-inline}",
+    "apps/catalog/site-b/css/frameworks.css · .fw-prova {align-items, display, gap, padding}",
+    "apps/catalog/site-b/css/frameworks.css · .fw-escolha > .radio-group-cards {gap}",
+    "apps/catalog/site-b/css/frameworks.css · .fw-escolha .radio {min-block-size}",
+    "apps/catalog/site-b/css/frameworks.css · .fw-escolha .radio > span:last-child {align-self, display, min-inline-size}",
+    "apps/catalog/site-b/css/frameworks.css · .fw-lado {padding}",
+    "apps/catalog/site-b/css/frameworks.css · .fw-tag {font-family}",
+    "apps/catalog/site-b/css/frameworks.css · .fw-escolha > .radio-group-cards {grid-auto-flow, grid-template-columns}",
+    "apps/catalog/site-b/css/frameworks.css · .fw-prova {flex-wrap}"
+   ]
+  },
+  "site-b/css/grupo-5.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/grupo-5.css · .g5 .alert code {background, border-radius, font-family, font-size, font-weight, padding, white-space}",
+    "apps/catalog/site-b/css/grupo-5.css · .g5-capsula-mono {padding}",
+    "apps/catalog/site-b/css/grupo-5.css · .g5-cartao {display, flex-direction, gap, padding}",
+    "apps/catalog/site-b/css/grupo-5.css · .g5-link {align-items, color, display, flex-direction, gap, min-block-size, padding, text-decoration}",
+    "apps/catalog/site-b/css/grupo-5.css · .g5-segmentos {gap}",
+    "apps/catalog/site-b/css/grupo-5.css · .g5-segmentos.segmented-vertical {padding}",
+    "apps/catalog/site-b/css/grupo-5.css · .g5-segmentos.segmented-vertical > button {justify-content, line-height, padding-inline, text-align}",
+    "apps/catalog/site-b/css/grupo-5.css · .g5 .alert code {overflow-wrap, white-space}"
+   ],
+   "medidas": [
+    "apps/catalog/site-b/css/grupo-5.css · .g5 :is(.g5-p, .g5-ul, .g5-ol, .g5-h3, .g5-cartao p, .alert) code · .86em"
+   ]
+  },
+  "site-b/css/hooks.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/hooks.css · .site-shell:has(.hk-b) > .content.content {grid-column}",
+    "apps/catalog/site-b/css/hooks.css · .hk-atalho.btn {--btn-fg, background, box-shadow, color, font-family, font-size, font-weight, padding-inline}",
+    "apps/catalog/site-b/css/hooks.css · .hk-aviso {align-items}",
+    "apps/catalog/site-b/css/hooks.css · .hk-fonte.badge {block-size, font-family, max-inline-size, min-block-size, overflow-wrap, white-space}",
+    "apps/catalog/site-b/css/hooks.css · .hk-codigo.card {align-content, display, gap, min-inline-size, padding}",
+    "apps/catalog/site-b/css/hooks.css · .hk-teste.card {align-content, display, gap, min-inline-size, padding}",
+    "apps/catalog/site-b/css/hooks.css · .hk-lateral .sidebar {block-size, margin, max-block-size, position}",
+    "apps/catalog/site-b/css/hooks.css · .hk-menu.menu {max-inline-size}",
+    "apps/catalog/site-b/css/hooks.css · .hk-sprite-tile .icon {block-size, inline-size}",
+    "apps/catalog/site-b/css/hooks.css · .hk-nota.card {display, flex-direction, gap}"
+   ]
+  },
+  "site-b/css/icons.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/icons.css · .icons-ladrilho {min-block-size, min-inline-size}",
+    "apps/catalog/site-b/css/icons.css · .icons-veredito > .badge {margin-inline-start}"
+   ]
+  },
+  "site-b/css/inicio.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/inicio.css · .inicio-versao {font-family}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-flutua {background, box-shadow}",
+    "apps/catalog/site-b/css/inicio.css · [data-theme=\"dark\"] .inicio-flutua:not([data-theme=\"light\"] *) {--muted-foreground}",
+    "apps/catalog/site-b/css/inicio.css · [data-theme=\"dark\"] .inicio-teste:not([data-theme=\"light\"] *) {--muted-foreground}",
+    "apps/catalog/site-b/css/inicio.css · [data-theme=\"dark\"] .inicio-baralho-lista .active:not([data-theme=\"light\"] *) {--muted-foreground}",
+    "apps/catalog/site-b/css/inicio.css · [data-theme=\"dark\"] .inicio-baralho-lista .active[data-theme=\"light\"] [data-theme=\"dark\"] * {--muted-foreground}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-capsula {align-items, border-radius, display, gap, padding}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-aviso {font-size, font-weight, padding-inline, white-space}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-chave {flex, font-size, font-weight}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-selo {block-size, color, inline-size, margin-inline-start, vertical-align}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-sec-lado .inicio-mais {align-items, display, font-weight, min-block-size}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-familias .accordion-title {display}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-carta {block-size, box-shadow, inset-block-start, inset-inline, overflow, padding, position, transform-origin, transition}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-carta[data-pos=\"0\"] {transform, z-index}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-carta[data-pos=\"1\"] {transform, z-index}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-carta[data-pos=\"2\"] {transform, z-index}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-carta[data-pos=\"3\"] {opacity, transform, z-index}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-carta {transition}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-teste {background, box-shadow, display, flex-direction, gap, padding}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-marcas {flex-wrap, gap}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-marca {gap, padding-inline}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-visto {color, visibility}",
+    "apps/catalog/site-b/css/inicio.css · [aria-pressed=\"true\"] .inicio-visto {visibility}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-carta {inset-inline, padding}"
+   ],
+   "medidas": [
+    "apps/catalog/site-b/css/inicio.css · .inicio-lede · 31em",
+    "apps/catalog/site-b/css/inicio.css · .inicio-selo · 15em",
+    "apps/catalog/site-b/css/inicio.css · .inicio-sec-p · 26em",
+    "apps/catalog/site-b/css/inicio.css · .inicio-membros caption · 1px"
+   ]
+  },
+  "site-b/css/llms-txt.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/llms-txt.css · .llms-cartoes > .radio-group-cards {margin-block-start}",
+    "apps/catalog/site-b/css/llms-txt.css · .llms-cartoes .radio > span {display, flex-direction, gap, min-inline-size}",
+    "apps/catalog/site-b/css/llms-txt.css · .llms-cartoes .radio > span > br {display}",
+    "apps/catalog/site-b/css/llms-txt.css · .llms-selo {font-family, font-weight}",
+    "apps/catalog/site-b/css/llms-txt.css · .llms-cartoes .radio .muted {font-size, line-height}",
+    "apps/catalog/site-b/css/llms-txt.css · .llms-espiada .code-block-title {align-items, display, flex-wrap, gap, inline-size}",
+    "apps/catalog/site-b/css/llms-txt.css · .llms-espiada .code-block-head {flex-wrap}",
+    "apps/catalog/site-b/css/llms-txt.css · .llms-paginas {flex-wrap, margin-block-start}",
+    "apps/catalog/site-b/css/llms-txt.css · .llms-conversao-seta {color}",
+    "apps/catalog/site-b/css/llms-txt.css · .llms-qual-pergunta {display, flex-direction, gap, padding}",
+    "apps/catalog/site-b/css/llms-txt.css · .llms-cartoes .radio-group-cards {grid-auto-columns, grid-auto-flow}",
+    "apps/catalog/site-b/css/llms-txt.css · .llms-conversao-seta {justify-self, rotate}",
+    "apps/catalog/site-b/css/llms-txt.css · .llms-endereco > .btn {block-size, max-inline-size, min-inline-size, white-space}"
+   ]
+  },
+  "site-b/css/migration.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/migration.css · .mg-passo {align-items, display, flex-direction, gap, padding}",
+    "apps/catalog/site-b/css/migration.css · .mg-nota {display, flex-direction, gap, padding}",
+    "apps/catalog/site-b/css/migration.css · .mg-item {align-items, display, font-size, gap, line-height, padding}",
+    "apps/catalog/site-b/css/migration.css · .mg-item-tile .icon {block-size, inline-size}"
+   ],
+   "medidas": [
+    "apps/catalog/site-b/css/migration.css · .mg-passo code, .mg-item code · .86em"
+   ]
+  },
+  "site-b/css/pattern.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/pattern.css · .item-b .demo:not(:has(.demo-frame), .demo-stacked) {min-block-size}",
+    "apps/catalog/site-b/css/pattern.css · .item-b .demo:not(:has(.demo-frame), .demo-stacked) > .demo-panel[data-panel=\"preview\"] {min-block-size}"
+   ]
+  },
+  "site-b/css/patterns.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/patterns.css · .pat-mini {align-items, background, box-shadow, display, flex-direction, gap, max-inline-size, padding}",
+    "apps/catalog/site-b/css/patterns.css · .pat-cartao {align-items, display, flex-direction, gap, padding, position}"
+   ]
+  },
+  "site-b/css/quick-start.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/quick-start.css · .qs-peca-comando {max-inline-size, padding-inline-end}",
+    "apps/catalog/site-b/css/quick-start.css · .qs-alvos .radio {align-items}",
+    "apps/catalog/site-b/css/quick-start.css · .qs-ordem-item {align-items, display, gap, padding}",
+    "apps/catalog/site-b/css/quick-start.css · .qs-atributo {padding}",
+    "apps/catalog/site-b/css/quick-start.css · .qs-valor {font-family}",
+    "apps/catalog/site-b/css/quick-start.css · .qs-alvos > .radio-group-cards {grid-auto-flow}"
+   ]
+  },
+  "site-b/css/recipe.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/recipe.css · .rcp-padrao {display, flex-direction, gap}",
+    "apps/catalog/site-b/css/recipe.css · .rcp-inv {align-items, display, gap}",
+    "apps/catalog/site-b/css/recipe.css · .rcp-estados {display, gap, list-style, margin, padding}",
+    "apps/catalog/site-b/css/recipe.css · .rcp-estado-nome {font-family, justify-self}"
+   ]
+  },
+  "site-b/css/recipes.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/recipes.css · .rcs-cartao {display, flex-direction, gap, min-inline-size, padding, position}"
+   ]
+  },
+  "site-b/css/release.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/release.css · .rel-nota {margin-block-start, padding}",
+    "apps/catalog/site-b/css/release.css · .rel-nota {padding}"
+   ]
+  },
+  "site-b/css/releases.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/releases.css · .rel-ultima {box-shadow, display, gap, grid-template-columns, margin-block-start, padding}",
+    "apps/catalog/site-b/css/releases.css · .rel-ultima {align-items, grid-template-columns}",
+    "apps/catalog/site-b/css/releases.css · .rel-ler {align-items, display, font-weight, gap}",
+    "apps/catalog/site-b/css/releases.css · .rel-linha {align-items, color, display, gap, grid-template-columns, min-block-size, padding, text-decoration}",
+    "apps/catalog/site-b/css/releases.css · .rel-seta {color, justify-self}",
+    "apps/catalog/site-b/css/releases.css · .rel-linha {grid-template-columns, padding, row-gap}"
+   ]
+  },
+  "site-b/css/roadmap.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/roadmap.css · .rm-peca-semver {padding-inline}",
+    "apps/catalog/site-b/css/roadmap.css · .rm-promessa {display, flex-direction, gap, padding, scroll-margin-block-start}",
+    "apps/catalog/site-b/css/roadmap.css · .rm-feito {align-items, display, font-size, gap, line-height, padding}",
+    "apps/catalog/site-b/css/roadmap.css · .rm-feito-tile .icon {block-size, inline-size}",
+    "apps/catalog/site-b/css/roadmap.css · .rm-etapa {align-items, display, gap, grid-template-columns, margin-block-start, padding}",
+    "apps/catalog/site-b/css/roadmap.css · .rm-nao {display, flex-direction, gap, padding}",
+    "apps/catalog/site-b/css/roadmap.css · .rm-nao-tile .icon {block-size, inline-size}",
+    "apps/catalog/site-b/css/roadmap.css · .rm-pedido {align-items, display, gap, grid-template-columns, margin-block-start, padding}",
+    "apps/catalog/site-b/css/roadmap.css · .rm-pedido {grid-template-columns}",
+    "apps/catalog/site-b/css/roadmap.css · .rm-pedido {justify-items}"
+   ]
+  },
+  "site-b/css/rtl.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/rtl.css · .rtl-fica {display, flex-direction, gap, padding}"
+   ]
+  },
+  "site-b/css/showcase.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/showcase.css · .sc-area {display, inline-size, text-align}",
+    "apps/catalog/site-b/css/showcase.css · .sc-painel {display, flex-direction, gap, padding}",
+    "apps/catalog/site-b/css/showcase.css · .sc-tema .btn {margin-inline-start, vertical-align}",
+    "apps/catalog/site-b/css/showcase.css · .sc-seu {align-items, background, display, gap, grid-template-columns, margin-block-start, padding}",
+    "apps/catalog/site-b/css/showcase.css · .sc-seu {grid-template-columns}"
+   ]
+  },
+  "site-b/css/styling.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/styling.css · .styling-degrau-cartao {color, display, flex-direction, gap, inline-size, padding, text-decoration}",
+    "apps/catalog/site-b/css/styling.css · .styling-degrau-1 .styling-degrau-cartao {min-block-size}",
+    "apps/catalog/site-b/css/styling.css · .styling-degrau-2 .styling-degrau-cartao {min-block-size}",
+    "apps/catalog/site-b/css/styling.css · .styling-degrau-3 .styling-degrau-cartao {min-block-size}",
+    "apps/catalog/site-b/css/styling.css · .styling-degrau-4 .styling-degrau-cartao {min-block-size}",
+    "apps/catalog/site-b/css/styling.css · .styling-classe-nome {font-family}",
+    "apps/catalog/site-b/css/styling.css · .styling-camada {align-items, display, flex-direction, font-family, font-size, gap, justify-content, padding}",
+    "apps/catalog/site-b/css/styling.css · .styling-regua .slider-output {display}",
+    "apps/catalog/site-b/css/styling.css · .styling-degrau-vw {font-family, font-size, justify-content, white-space}"
+   ]
+  },
+  "site-b/css/theming.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/theming.css · .th-cor {--th-cor, --th-tinta}",
+    "apps/catalog/site-b/css/theming.css · [data-theme=\"light\"] .th-cor {--th-cor, --th-tinta}",
+    "apps/catalog/site-b/css/theming.css · .th-controles {display, flex-direction, gap, padding}",
+    "apps/catalog/site-b/css/theming.css · .th-marcas-botoes {display, flex-wrap, gap}",
+    "apps/catalog/site-b/css/theming.css · .th-marcas-botoes > .toggle {gap, padding-inline}",
+    "apps/catalog/site-b/css/theming.css · .th-previa-cartao {display, flex-direction, gap}",
+    "apps/catalog/site-b/css/theming.css · .th-previa-cartao .switch {justify-content}",
+    "apps/catalog/site-b/css/theming.css · .th-sufixo {display, flex-direction, gap, padding}",
+    "apps/catalog/site-b/css/theming.css · .th-marcas > .radio-group-cards {gap, grid-template-columns}",
+    "apps/catalog/site-b/css/theming.css · .th-marcas > .radio-group-cards > .radio {padding}",
+    "apps/catalog/site-b/css/theming.css · .th-marcas > .radio-group-cards {grid-template-columns}",
+    "apps/catalog/site-b/css/theming.css · .th-controles .segmented {flex-wrap, max-inline-size}"
+   ]
+  },
+  "site-b/css/tokens.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/tokens.css · .site-shell:has(.tk-b) > .content.content {grid-column}",
+    "apps/catalog/site-b/css/tokens.css · .tk-guia.btn {background, box-shadow}",
+    "apps/catalog/site-b/css/tokens.css · .tk-densidade-select > .select {inline-size}",
+    "apps/catalog/site-b/css/tokens.css · .tk.card {align-items, display, flex-direction, gap, text-align}",
+    "apps/catalog/site-b/css/tokens.css · .tk-escala.card {display, gap}",
+    "apps/catalog/site-b/css/tokens.css · .tk-marca.card {align-items, gap, text-align}",
+    "apps/catalog/site-b/css/tokens.css · .tk-raio-cartao.card {align-items, text-align}",
+    "apps/catalog/site-b/css/tokens.css · .tk-linhas.card {display, gap}",
+    "apps/catalog/site-b/css/tokens.css · .tk-sombras.card {display, gap, grid-template-columns, padding}",
+    "apps/catalog/site-b/css/tokens.css · .tk-sombra.card {justify-content, min-block-size}",
+    "apps/catalog/site-b/css/tokens.css · .tk-painel.card {display, gap}",
+    "apps/catalog/site-b/css/tokens.css · .tk-camada.btn {font-family, font-size, inline-size}",
+    "apps/catalog/site-b/css/tokens.css · .tk-camada.btn > span {display, flex, gap, justify-content}",
+    "apps/catalog/site-b/css/tokens.css · .tk-peso.card {align-items, padding}",
+    "apps/catalog/site-b/css/tokens.css · .tk-vazio .empty-title {font-family, font-size, font-weight}",
+    "apps/catalog/site-b/css/tokens.css · .tk-sombras.card {grid-template-columns}"
+   ]
+  },
+  "site-b/css/versioning.css": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "regras": [
+    "apps/catalog/site-b/css/versioning.css · .vs-numero {align-items, display, flex-direction, gap, padding}",
+    "apps/catalog/site-b/css/versioning.css · .vs-nota {display, flex-direction, gap, padding, scroll-margin-block-start}",
+    "apps/catalog/site-b/css/versioning.css · .vs-item {align-items, display, font-size, gap, line-height, padding}",
+    "apps/catalog/site-b/css/versioning.css · .vs-item-tile .icon {block-size, inline-size}",
+    "apps/catalog/site-b/css/versioning.css · .vs-passo {align-items, display, gap, grid-template-columns, padding}"
+   ],
+   "medidas": [
+    "apps/catalog/site-b/css/versioning.css · .vs-item code · .86em"
+   ]
+  },
+  "site-b/paginas/_getting-started/comum.mjs": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "controles": [
+    "apps/catalog/site-b/paginas/_getting-started/comum.mjs · return h(\"button\", {key: valor, type: \"button\", \"data-valor\": valor, className: valor === ativo ? \"active\" : undefined,"
+   ]
+  },
+  "site-b/paginas/animation.mjs": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "controles": [
+    "apps/catalog/site-b/paginas/animation.mjs · ...[[\"off\", \"Off\"], [\"on\", \"On\"]].map(([v, rotulo]) => h(\"button\", {key: v, type: \"button\", \"data-an-reduz\": v,"
+   ]
+  },
+  "site-b/paginas/colors.mjs": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "controles": [
+    "apps/catalog/site-b/paginas/colors.mjs · ...papeis.map(p => h(\"button\", {key: p.nome, type: \"button\", className: \"co-papel\", \"aria-pressed\": p === escolhido ? \"true\" : \"false\","
+   ]
+  },
+  "site-b/paginas/componente.mjs": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "controles": [
+    "apps/catalog/site-b/paginas/componente.mjs · const chip = (t, mais) => h(\"button\", {key: t, type: \"button\", className: \"comp-chip\", \"data-copiar\": t, \"aria-label\": `Copy ${t}`,"
+   ]
+  },
+  "site-b/paginas/dark-mode.mjs": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "controles": [
+    "apps/catalog/site-b/paginas/dark-mode.mjs · ...[[\"light\", \"Light\"], [\"dark\", \"Dark\"]].map(([v, rotulo]) => h(\"button\", {key: v, type: \"button\", \"data-dm-simula\": v,"
+   ]
+  },
+  "site-b/paginas/hooks.mjs": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "controles": [
+    "apps/catalog/site-b/paginas/hooks.mjs · ...[\"compact\", \"comfortable\", \"spacious\"].map(d => h(\"button\", {key: d, type: \"button\", \"data-hk-densidade\": d,",
+    "apps/catalog/site-b/paginas/hooks.mjs · ...[\"/aurea-icons.svg\", \"/other-sprite.svg\"].map((u, n) => h(\"button\", {key: u, type: \"button\", \"data-hk-sprite\": u,"
+   ]
+  },
+  "site-b/paginas/llms-txt.mjs": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "controles": [
+    "apps/catalog/site-b/paginas/llms-txt.mjs · ...PAGINAS.map((p, n) => h(\"button\", {key: p, type: \"button\", className: \"btn btn-tertiary toggle\", \"data-valor\": p,"
+   ]
+  },
+  "site-b/paginas/styling.mjs": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "controles": [
+    "apps/catalog/site-b/paginas/styling.mjs · h(\"p\", {className: \"styling-marcacao\", \"aria-live\": \"polite\"}, \"<button class=\\\"toggle\\\"\", h(\"span\", {className: \"styling-atributo\"}), \">\"));"
+   ]
+  },
+  "site-b/paginas/theming.mjs": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "controles": [
+    "apps/catalog/site-b/paginas/theming.mjs · ...marcas.map(m => h(\"button\", {key: m.id, type: \"button\", className: \"btn btn-tertiary toggle th-cor\", \"data-pressed-style\": \"contrast\","
+   ]
+  },
+  "site-b/paginas/tokens.mjs": {
+   "motivo": "O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026): o que esta parte do site escreve por cima das peças da Aurea. A trava não lia este arquivo até o lote 154 (o ponto cego achado em 09/12/2026); o Victor: \"Sim, vigiar tudo\" — a mesma lista congelada. Sai daqui quando virar opção da peça ou token na Aurea.",
+   "controles": [
+    "apps/catalog/site-b/paginas/tokens.mjs · render: h(\"button\", {type: \"button\"}), \"data-tk\": nome, \"data-tk-tipo\": tipo(nome), \"aria-label\": `Copy var(--${nome})`, ...extra},",
+    "apps/catalog/site-b/paginas/tokens.mjs · const linha = (nome, meio, classe = \"\") => h(\"button\", {key: nome, type: \"button\", className: `tk-linha ${classe}`.trim(), \"data-tk\": nome, \"data-tk-tipo\": tipo(nome),",
+    "apps/catalog/site-b/paginas/tokens.mjs · h(\"button\", {type: \"button\", \"data-tk-tema\": \"dark\", className: \"active\", \"aria-pressed\": \"true\"}, \"Dark\"),",
+    "apps/catalog/site-b/paginas/tokens.mjs · h(\"button\", {type: \"button\", \"data-tk-tema\": \"light\", \"aria-pressed\": \"false\"}, \"Light\"))));",
+    "apps/catalog/site-b/paginas/tokens.mjs · h(\"div\", {className: \"tk-escala-passos\"}, ...passos.map(p => h(\"button\", {key: p, type: \"button\", className: \"tk-passo\", \"data-tk\": `${base}-${p}`, \"data-tk-tipo\": tipo(`${base}-${p}`),",
+    "apps/catalog/site-b/paginas/tokens.mjs · render: h(\"button\", {type: \"button\"}), \"data-tk-copia\": m.id ? `data-brand=\"${m.id}\"` : \"(no data-brand)\", \"data-tk-tipo\": \"color\", \"aria-label\": `Copy the ${m.nome} brand`},",
+    "apps/catalog/site-b/paginas/tokens.mjs · ...[\"compact\", \"comfortable\", \"spacious\"].map(d => h(\"button\", {key: d, type: \"button\", \"data-tk-densidade\": d,",
+    "apps/catalog/site-b/paginas/tokens.mjs · h(\"select\", {className: \"select select-lg\", \"aria-label\": \"Density\", \"data-tk-densidade-select\": \"\", defaultValue: \"comfortable\"},",
+    "apps/catalog/site-b/paginas/tokens.mjs · h(\"button\", {type: \"button\", className: \"tk-mov-nome\", \"data-tk\": n, \"data-tk-tipo\": tipo(n), \"aria-label\": `Copy var(--${n})`},",
+    "apps/catalog/site-b/paginas/tokens.mjs · render: h(\"button\", {type: \"button\"}), \"data-tk\": `weight-${n}`, \"data-tk-tipo\": tipo(`weight-${n}`), \"aria-label\": `Copy var(--weight-${n})`},"
+   ]
+  },
+  "status-no-chip": {
+   "motivo": "O Status dentro do chip da página de peça: o rótulo que corta com reticências. O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026). Na bancada do lote 154 (09/12/2026) ele confirmou que o de hoje \"é o correto visualmente\" e escolheu \"Lista congelada\". Sai daqui quando virar opção da peça na Aurea.",
+   "regras": [
+    "scripts/build-catalog.mjs · .chip-status .status {font, line-height, min-width}",
+    "scripts/build-catalog.mjs · .chip-status .status-label {min-width, overflow, text-overflow}"
+   ]
+  },
+  "topo-em-pilula": {
+   "motivo": "O topo em pílula: o botão de busca com as teclas, a chave de tema, o GitHub, os botões do celular. O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026). Na bancada do lote 154 (09/12/2026) ele confirmou que o de hoje \"é o correto visualmente\" e escolheu \"Lista congelada\". Sai daqui quando virar opção da peça na Aurea.",
+   "regras": [
+    "scripts/build-catalog.mjs · .site-search {flex, justify-content}",
+    "scripts/build-catalog.mjs · .site-search > .kbd {margin-inline-start}",
+    "scripts/build-catalog.mjs · .site-search > .btn-kbds {margin-inline-start}",
+    "scripts/build-catalog.mjs · .site-shell > .topbar-pill > .topbar-inner {gap, padding-inline}",
+    "scripts/build-catalog.mjs · .site-shell .site-search {--step-h, background, color, font-size, font-weight, gap, padding-inline}",
+    "scripts/build-catalog.mjs · .site-shell .site-search > .btn-kbds {gap, margin}",
+    "scripts/build-catalog.mjs · .site-shell .site-search .kbd {background, block-size, color, font-family, font-size, font-weight, inline-size, min-inline-size, padding-inline}",
+    "scripts/build-catalog.mjs · .site-shell .site-actions .site-theme .btn {--step-h, background, inline-size}",
+    "scripts/build-catalog.mjs · .site-shell .site-actions .site-theme .btn .icon {block-size, inline-size}",
+    "scripts/build-catalog.mjs · .site-shell .site-actions a[aria-label=\"GitHub\"] .icon {block-size, inline-size}",
+    "scripts/build-catalog.mjs · .site-shell .site-actions .theme-switch {background, border, gap, padding}",
+    "scripts/build-catalog.mjs · .site-shell .site-actions .theme-switch-option {block-size, inline-size}",
+    "scripts/build-catalog.mjs · .site-shell .site-search > .btn-kbds {display}",
+    "scripts/build-catalog.mjs · .site-shell .site-search {gap, inline-size, justify-content, padding-inline}",
+    "scripts/build-catalog.mjs · .site-shell > .topbar-pill > .topbar-inner {gap}",
+    "scripts/build-catalog.mjs · .site-shell .site-so-celular {--step-h, background, border-radius, inline-size, padding-inline}",
+    "scripts/build-catalog.mjs · .site-shell .site-so-celular .icon {block-size, inline-size}",
+    "scripts/build-catalog.mjs · .site-shell .nav-toggle {--step-h, inline-size}"
+   ]
+  },
+  "vazio-da-busca": {
+   "motivo": "O vazio da busca (EmptyState): o título maior e o texto de 16. O desenho do site B, aprovado pelo Victor olhando (01 a 07/11/2026). Na bancada do lote 154 (09/12/2026) ele confirmou que o de hoje \"é o correto visualmente\" e escolheu \"Lista congelada\". Sai daqui quando virar opção da peça na Aurea.",
+   "regras": [
+    "scripts/build-catalog.mjs · .cat-vazio .empty-title {font-family, font-size, font-weight}",
+    "scripts/build-catalog.mjs · .cat-vazio .empty-state p {font-size}"
+   ]
+  }
+ }
+}

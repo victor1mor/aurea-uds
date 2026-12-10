@@ -28,7 +28,7 @@
   },
   "packages": {
     "@aurea-uds/contracts": {
-      "version": "0.112.0",
+      "version": "0.113.0",
       "license": "Apache-2.0",
       "dependencies": [],
       "optionalPeers": [],
@@ -38,7 +38,7 @@
       ]
     },
     "@aurea-uds/core": {
-      "version": "0.112.0",
+      "version": "0.113.0",
       "license": "Apache-2.0",
       "dependencies": [],
       "optionalPeers": [],
@@ -48,7 +48,7 @@
       ]
     },
     "@aurea-uds/fonts": {
-      "version": "0.112.0",
+      "version": "0.113.0",
       "license": "OFL-1.1",
       "dependencies": [],
       "optionalPeers": [],
@@ -58,7 +58,7 @@
       ]
     },
     "@aurea-uds/icons": {
-      "version": "0.112.0",
+      "version": "0.113.0",
       "license": "Apache-2.0",
       "dependencies": [],
       "optionalPeers": [],
@@ -68,7 +68,7 @@
       ]
     },
     "@aurea-uds/native": {
-      "version": "0.112.0",
+      "version": "0.113.0",
       "license": "Apache-2.0",
       "dependencies": [
         "@aurea-uds/tokens"
@@ -87,7 +87,7 @@
       ]
     },
     "@aurea-uds/react": {
-      "version": "0.112.0",
+      "version": "0.113.0",
       "license": "Apache-2.0",
       "dependencies": [
         "@base-ui/react"
@@ -139,7 +139,7 @@
       ]
     },
     "@aurea-uds/tokens": {
-      "version": "0.112.0",
+      "version": "0.113.0",
       "license": "Apache-2.0",
       "dependencies": [],
       "optionalPeers": [],
@@ -321,13 +321,13 @@
     "fichas": 140,
     "fichas_so_nativo": 12,
     "hooks": 12,
-    "paginas_total": 680,
+    "paginas_total": 682,
     "paginas": {
       "component": 231,
-      "pattern": 244,
+      "pattern": 245,
       "block": 15,
       "recipe": 23,
-      "doc": 156,
+      "doc": 157,
       "area": 11
     },
     "conteudo_rico": 46,
@@ -347,7 +347,7 @@
       "Ready": 52,
       "Stable": 110
     },
-    "testes_unit": 3219,
+    "testes_unit": 3256,
     "componentes_citados_no_teste": 162,
     "specs_visuais": 136,
     "baselines": 48,
@@ -359,7 +359,7 @@
     "token_sem_uso": 45
   },
   "gates": {
-    "validate": 47,
+    "validate": 48,
     "playwrightSpecs": 136
   }
 }

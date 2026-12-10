@@ -112,8 +112,8 @@ function Busca() {
     placeholder: `Search ${todas.length} pages — components, patterns, blocks, recipes…`, label: "Search the site",
     filters: h(ToggleGroup, {label: "Filter", detached: true, pressedStyle: "contrast", className: "site-busca-filtros",
       value: [filtro], onValueChange: (v: string[]) => setFiltro(v[0] ?? "all")},
-      h(Toggle, {value: "all", size: "lg"}, "All", h(Badge, {size: "sm"}, String(todas.length))),
-      ...grupos.map((g) => h(Toggle, {key: g, value: g, size: "lg"}, g, h(Badge, {size: "sm"}, String(todas.filter((e) => e.group === g).length))))),
+      h(Toggle, {value: "all", size: "lg"}, "All", h(Badge, {size: "sm", className: "site-busca-conta"}, String(todas.length))),
+      ...grupos.map((g) => h(Toggle, {key: g, value: g, size: "lg"}, g, h(Badge, {size: "sm", className: "site-busca-conta"}, String(todas.filter((e) => e.group === g).length))))),
     preview: (item: {label: string; group?: string; description?: string; icon?: string; tone?: string; href?: string}) =>
       h("div", {className: "site-busca-previa"},
         h(Badge, {className: "site-busca-area"}, h("span", {className: "command-item-tile site-busca-tile", "data-tone": item.tone},

@@ -12,6 +12,7 @@ import {AppShell, Button} from "@aurea-uds/react";
 const [collapsed, setCollapsed] = useState(true);
 
 <AppShell
+  layout="app"
   brand={<strong>Acme</strong>}
   navigation={<nav aria-label="Sections">…</nav>}
   sidebarCollapsed={collapsed}

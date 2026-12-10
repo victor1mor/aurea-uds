@@ -54,7 +54,7 @@ function Linha() {
 
 function Preso() {
   useEffect(() => { if (q.get("rolar")) scrollTo(0, Number(q.get("rolar"))); }, []);
-  return <AppShell layout="sidebar" brand={<strong>Rede</strong>} navItems={[{id: "d", label: "Devices", icon: "desktop-tower", href: "#"}]}
+  return <AppShell layout="sidebar" sidebarVariant="floating" sidebarCollapsible={false} themeToggle={false} brand={<strong>Rede</strong>} navItems={[{id: "d", label: "Devices", icon: "desktop-tower", href: "#"}]}
     currentNavId="d" topbar={<strong>{forma === "hoje" ? "HOJE — a caixa de 540 com rolagem própria" : "PROPOSTA — o cabeçalho preso ao topo da página"}</strong>}>
     <Card>
       <Heading level={2}>Devices</Heading>

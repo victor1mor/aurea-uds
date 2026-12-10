@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.113.0
+
+December 9, 2026
+
+A new AppShell default — the sidebar from top to bottom, the collapse button and the light/dark switch in the top bar — an aligned sidebar, and the documentation site checked on every change.
+
+[Read full release notes →](https://aureauds.dev/release-v0-113-0.md)
+
 ## v0.112.0
 
 December 9, 2026

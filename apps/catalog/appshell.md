@@ -44,6 +44,7 @@ asideVariant="floating" puts the right column in a card of its own; sidebarScrol
 
 ```tsx
 <AppShell
+  layout="app"
   asideVariant="floating"
   sidebarScrollbar="visible"
   brand={<strong>Acme</strong>}
@@ -60,6 +61,7 @@ topbarScrollEffect="solid": once the page scrolls a little, the top bar takes th
 
 ```tsx
 <AppShell
+  layout="app"
   topbarVariant="flush"
   topbarScrollEffect="solid"
   brand={<strong>Acme</strong>}
@@ -76,6 +78,7 @@ topbarScrollEffect="compact": once the page scrolls a little, the top bar folds 
 
 ```tsx
 <AppShell
+  layout="app"
   topbarVariant="flush"
   topbarScrollEffect="compact"
   brand={<strong>Acme</strong>}
@@ -92,6 +95,7 @@ asideVariant="flush" glues the right column to the edge of the window, like the 
 
 ```tsx
 <AppShell
+  layout="app"
   asideVariant="flush"
   sidebarVariant="flush"
   brand={<strong>Acme</strong>}
@@ -143,8 +147,8 @@ highContrast draws an outline on fields, cards and buttons, darkens the supporti
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `brand` | `ReactNode` | — | Logotype and product name. Lives in the topbar, beside the navigation toggle. With layout="sidebar" it lives at the top of the sidebar instead (a Sidebar.Brand fits there). |
-| `navigation` | `ReactNode` | — | The sidebar content, usually a <nav>. The shell never invents one, so the landmark and its label are yours. With no navigation, no navItems and no sidebarFooter, the shell draws no sidebar at all (no empty panel, no drawer or collapse button) and the content takes the full width — except in layout="sidebar", where the sidebar holds the brand. |
+| `brand` | `ReactNode` | — | Logotype and product name. By default it lives at the top of the sidebar (a Sidebar.Brand fits there); with layout="app" or "docs" it lives in the topbar, beside the navigation toggle. |
+| `navigation` | `ReactNode` | — | The sidebar content, usually a <nav>. The shell never invents one, so the landmark and its label are yours. With no navigation, no navItems and no sidebarFooter, the shell draws no sidebar at all (no empty panel, no drawer or collapse button), the arrangement falls back to layout="app" and the content takes the full width — except when you pass layout="sidebar" yourself, where the sidebar holds the brand. |
 | `navItems` | `SidebarEntry[]` | — | The sidebar list, handed to the Sidebar the shell already creates — same shape as Sidebar items. Use this instead of passing a second <Sidebar> as navigation: that nests two panels, two borders and two 22px radii, and the inner one clips its text. When navigation is also given, the list comes first. |
 | `currentNavId` | `string` | — | The id of the current item in navItems. Marked with aria-current="page" and the selected skin. |
 | `navLabel` | `string` | — | Accessible name of the <nav> built from navItems. Falls back to the sidebarLabel string. |
@@ -152,12 +156,12 @@ highContrast draws an outline on fields, cards and buttons, darkens the supporti
 | `topbarVariant` | `"floating" \| "flush" \| "pill"` | "floating" | Skin of the topbar. flush removes the outer gap, and the sidebar rises to meet it; pill is a capsule that floats over the page, as wide as the block, and with layout="docs" the columns sit 28 apart. |
 | `topbarBlurred` | `boolean` | false | The top bar's background blurs what scrolls under it — the Header's blurred, on flush and pill. |
 | `topbarScrollEffect` | `solid \| compact` | — | The top bar reacts to scrolling: once the page (the window or the shell's main) has scrolled past --space-4, solid makes the bar's background solid (the card colour; topbarBlurred stops blurring) and compact folds the bar to the smaller height of Header size="sm". The change springs; back at the top, it undoes. Without it, the bar does not change. Only in the AppShell: a standalone Header is plain markup and runs no code. |
-| `sidebarVariant` | `"floating" \| "flush" \| "plain"` | "floating" | Skin of the sidebar, forwarded to it. flush is the one exception this design system makes to its floating surfaces: the panel sits against the edges, takes the full height and is separated from the content by a single rule. Without this prop the variant would be unreachable for anyone composing through the shell, which is the normal path. |
+| `sidebarVariant` | `"floating" \| "flush" \| "plain"` | "flush" with layout="sidebar"; "floating" otherwise | Skin of the sidebar, forwarded to it. flush is the one exception this design system makes to its floating surfaces: the panel sits against the edges and takes the full height; it is the default of the default arrangement (layout="sidebar"). floating keeps the card radius and the margin around it. Without this prop the variant would be unreachable for anyone composing through the shell, which is the normal path. |
 | `sidebarScrollbar` | `hover \| visible` | hover | The left sidebar's scrollbar, forwarded to it: hover (light, shown with the pointer over it, with focus inside and on touch screens) or visible (always on screen). |
 | `sidebarFooter` | `ReactNode` | — | The fixed bottom of the sidebar (Sidebar footer): the person and the sign-out (Sidebar.User), a short list (Sidebar.Nav). Only the list in the middle scrolls. Works in every layout. |
 | `AppShell.SidebarToggle` | `component` | — | The collapse button of layout="sidebar": the bare icon button with the sidebar glyph, placed 12 from the page title. With a topbar the shell puts it first in the bar; without one, place it beside your own title. It renders nothing without sidebarCollapsible, and hides below 1024, where the drawer button opens the sidebar. |
-| `sidebarCollapsed` | `boolean` | false | Narrows the sidebar panel to --sidebar-rail. A floating panel keeps its two outer margins in the grid track; flush uses the token as the raw track width. Controlled by you, like the palette's open: the shell does not decide when to collapse. Without sidebarCollapsible it draws no button; with it, the button calls onSidebarCollapsedChange and you decide. Below 1024px the drawer is never a rail, controlled or not: collapsed inside the drawer it was a column of unnamed icons. |
-| `sidebarCollapsible` | `boolean \| "icon" \| "capsule" \| "offcanvas"` | false | Draws the collapse button in the top bar, before the brand (the same Sidebar.Toggle as in layout="sidebar"; hidden below 1024px, where the drawer button opens the sidebar), and turns the sidebar into the rail on its own between 1024 and 1279px. Off by default: without it the shell is exactly the one before, and an app that already drives sidebarCollapsed with its own button does not get a second one. Behaviour read from the sidebar that one of the references uses (the main reference library has no app frame). It also names HOW the sidebar collapses: true or "icon" (the rail), "capsule" (the rail with the capsule radius) or "offcanvas" (the sidebar leaves the screen and the track goes to zero). The shell then puts the sidebar in a Sidebar.Provider, so Sidebar.Toggle and useSidebar work anywhere inside it. |
+| `sidebarCollapsed` | `boolean` | false | Narrows the sidebar panel to --sidebar-rail. A floating panel keeps its two outer margins in the grid track; flush uses the token as the raw track width. Controlled by you, like the palette's open: the shell does not decide when to collapse. Controlled and without sidebarCollapsible, the shell draws no button of its own; with it, the button calls onSidebarCollapsedChange and you decide. Below 1024px the drawer is never a rail, controlled or not: collapsed inside the drawer it was a column of unnamed icons. |
+| `sidebarCollapsible` | `boolean \| "icon" \| "capsule" \| "offcanvas"` | true (except with layout="docs", or when you control sidebarCollapsed) | Draws the collapse button in the top bar — at the start of the content bar with layout="sidebar", before the brand with layout="app" (the same Sidebar.Toggle; hidden below 1024px, where the drawer button opens the sidebar) — and turns the sidebar into the rail on its own between 1024 and 1279px. On by default, as the rail of icons. Off by default with layout="docs", and when you control sidebarCollapsed (an app that already drives it with its own button does not get a second one). Pass false to drop the button and the automatic rail. Also takes the way to collapse: icon (the rail), capsule, offcanvas. |
 | `sidebarToggle` | `"edge" \| "none"` | edge | Where the shell puts its collapse button. edge: in the top bar, before the brand (in layout="sidebar", at the start of the content bar). none: the shell puts none, and the app places Sidebar.Toggle where it wants — inside the sidebar next to the brand, or as a row at the bottom. |
 | `sidebarShortcut` | `boolean` | true | Ctrl+B (Cmd+B on a Mac) collapses and expands the sidebar; below 1024 it opens and closes the drawer. On with sidebarCollapsible, as in the reference. It does not act while the person is typing in a field. |
 | `sidebarIndicator` | `"brand" \| "segment" \| "segment-dot" \| "segment-line" \| "subtle"` | brand | How the current item of the sidebar is drawn — the indicator of the Sidebar: brand (the default), segment, segment-dot, segment-line or subtle. |
@@ -169,7 +173,7 @@ highContrast draws an outline on fields, cards and buttons, darkens the supporti
 | `onSidebarCollapsedChange` | `(collapsed: boolean) => void` | — | Called on every change — the button, or the width crossing 1280px. Keeping the preference is the app's job, as before. |
 | `children` | `ReactNode` | — | Page content. Rendered inside the <main> the shell owns. |
 | `topbarDivider` | `boolean` | false | Passes Topbar's `divider` to the flush bar the shell builds. |
-| `layout` | `"app" \| "docs" \| "sidebar"` | "app" | The arrangement. docs is the one of the reference documentation: one block of 1400 in the middle of the screen with the sidebar (220), the text and, from 1280 up, the table of contents (240 at the start of a 268 column); the bar on top is the small one, on the same block. Both columns start 16 below the bar and stop 32 above the bottom of the screen; inside the sidebar, 16 on both sides and 8 inside each item; the table of contents shows no scrollbar. From 768 up the sidebar is a column; below, it is a drawer that opens from the end of the bar, where its button goes (after the bar's actions). Below 1280 the table of contents is a sticky bar under the top bar, 40 high, with the name of the section in view; it opens the list as a drawer. On a phone the text keeps 24 from the edge and 32 below that bar. "sidebar": the sidebar runs from the top of the window to the bottom, with the brand at its top (the sidebar header); the topbar exists only when you pass `topbar` or `topbarActions`, and then it sits over the content column alone. With sidebarVariant, floating or flush. The collapse button is AppShell.SidebarToggle, beside the page title. |
+| `layout` | `"app" \| "docs" \| "sidebar"` | "sidebar" ("app" when there is nothing for the sidebar) | The arrangement. sidebar (the default): the sidebar runs from the top to the bottom of the window with the brand at its top; the top bar sits over the content alone, at the same height as the brand, with the collapse button first and the light/dark switch last, its ends lined up with the edges of the content card. With nothing for the sidebar (no navItems, navigation or sidebarFooter) the default is app. app (the default of earlier versions): the bar spans the window with the brand, and the sidebar starts below it. docs is the one of the reference documentation: one block of 1400 in the middle of the screen with the sidebar (220), the text and, from 1280 up, the table of contents (240 at the start of a 268 column); the bar on top is the small one, on the same block. Both columns start 16 below the bar and stop 32 above the bottom of the screen; inside the sidebar, 16 on both sides and 8 inside each item; the table of contents shows no scrollbar. From 768 up the sidebar is a column; below, it is a drawer that opens from the end of the bar, where its button goes (after the bar's actions). Below 1280 the table of contents is a sticky bar under the top bar, 40 high, with the name of the section in view; it opens the list as a drawer. On a phone the text keeps 24 from the edge and 32 below that bar. "sidebar": the sidebar runs from the top of the window to the bottom, with the brand at its top (the sidebar header); the topbar exists only when you pass `topbar` or `topbarActions`, and then it sits over the content column alone. With sidebarVariant, floating or flush. The collapse button is AppShell.SidebarToggle, beside the page title. |
 | `topbarTabs` | `HeaderTab[]` | — | The second row of the bar on top: the site's areas, forwarded as the Header's tabs. |
 | `topbarCurrentTab` | `string` | — | The id of the current area, forwarded as the Header's currentTab. |
 | `topbarTabsLabel` | `string` | "Sections" | The accessible name of the second row, forwarded as the Header's tabsLabel. |
@@ -178,4 +182,5 @@ highContrast draws an outline on fields, cards and buttons, darkens the supporti
 | `asideLabel` | `string` | strings.tocLabel | The right column's name for screen readers. |
 | `asideVariant` | `"floating" \| "flush" \| "plain"` | sidebarVariant | Skin of the right-hand column. Without it, the same as the left sidebar. plain removes the box — the items sit loose on the page, like a documentation page's "On this page". |
 | `topbarTabsEnd` | `ReactNode` | — | The end of the areas row (the Header's tabsEnd): the Web \| Native switch of a documentation site. |
-| `topbarActions` | `ReactNode` | — | The far end of the topbar, away from the brand and from topbar: the theme switch, the account, notifications. It is the Header's actions. With layout="sidebar" the content bar also appears when only this is passed; with layout="docs" the drawer button stays last, after them. |
+| `topbarActions` | `ReactNode` | — | The far end of the topbar, away from the brand and from topbar: the account, notifications. It is the Header's actions; the light/dark switch comes after it (themeToggle). With layout="sidebar" the content bar appears when this, topbar or themeToggle is there; with layout="docs" the drawer button stays last, after them. |
+| `themeToggle` | `boolean` | true | The light/dark switch at the far end of the top bar (a ThemeToggle, after topbarActions). On by default. Pass false when the app already puts its own switch in the bar (otherwise there are two) or places it elsewhere, such as the person's menu. |

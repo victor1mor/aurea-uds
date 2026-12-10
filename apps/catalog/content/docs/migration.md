@@ -1,6 +1,6 @@
 ---
 title: Migration
-description: The old names removed in 0.76.0 and the DataGrid move to TanStack Table 9 in 0.83.0, ahead of 1.0, and how to move before you upgrade.
+description: The old names removed in 0.76.0, the DataGrid move to TanStack Table 9 in 0.83.0 and the new AppShell default in 0.113.0, ahead of 1.0, and how to move before you upgrade.
 icon: arrow-fat-lines-up
 sources: none
 ---
@@ -63,6 +63,29 @@ From 0.83.0, `DataGrid` runs on TanStack Table 9 instead of 8. The grid looks an
 5. If a cell or header you render reads `table.getIsSomeRowsSelected()`, it now means "at least one row", including when every row is selected. For a mixed state, add `&& !table.getIsAllRowsSelected()`. The grid's own "select all" box already does this.
 
 Shift-clicking a row's box still selects only that row, as before.
+
+## The AppShell default (0.113.0)
+
+From 0.113.0, an `AppShell` with no arrangement props draws a different frame. Nothing stops compiling, but the screen changes:
+
+| What | Before 0.113.0 | From 0.113.0 |
+|---|---|---|
+| Arrangement (`layout`) | `"app"`: the bar spans the window with the brand, and the sidebar starts below it | `"sidebar"`: the sidebar runs from the top to the bottom with the brand at its top, and the bar sits over the content alone |
+| Sidebar skin with `layout="sidebar"` | floating, with the card radius and a margin around it | flush: against the edges, full height |
+| Collapse button (`sidebarCollapsible`) | none, unless you asked for it | in the top bar, collapsing to a rail of icons |
+| Light/dark switch (`themeToggle`) | none, unless you put one in `topbarActions` | at the far end of the top bar |
+
+What stays the same: with nothing for the sidebar (no `navItems`, `navigation` or `sidebarFooter`) the arrangement is still `"app"`, with no sidebar. `layout="docs"` does not collapse by default. If you control `sidebarCollapsed` with your own button, the shell does not add a second one. There is still no line under the top bar (`topbarDivider` turns one on).
+
+To keep the frame you had, pass the old values:
+
+```jsx
+<AppShell layout="app" sidebarCollapsible={false} themeToggle={false} brand={brand} navItems={items}>
+  {children}
+</AppShell>
+```
+
+If you already used `layout="sidebar"` with the floating sidebar, add `sidebarVariant="floating"`. If you already put a `ThemeToggle` in `topbarActions`, pass `themeToggle={false}`, or you get two.
 
 ## Old names that stay
 

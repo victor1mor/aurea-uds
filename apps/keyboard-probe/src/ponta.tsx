@@ -32,7 +32,7 @@ function Banco() {
       <AppShell key={moldura + dir} layout={moldura}
         brand={moldura === "sidebar" ? <Sidebar.Brand logo="R" name="Rede" description="Network" /> : <strong>Rede</strong>}
         navItems={[...ITENS]} currentNavId="dispositivos" sidebarCollapsible
-        sidebarVariant={lateral === "flush" ? "flush" : undefined}
+        sidebarVariant={lateral === "flush" ? "flush" : "floating"} themeToggle={false}
         sidebarFooter={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
           action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
         topbar={barra === "ponta" ? undefined : <strong>Devices</strong>}

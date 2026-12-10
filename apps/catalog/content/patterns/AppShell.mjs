@@ -58,10 +58,44 @@ const nav = (...itens) => h(NavComAtual, {className: "doc-nav", label: "Sections
   atual: (itens.find(([, atual]) => atual) || [])[0], classeAtiva: "active"});
 
 export default [
+  // O PADRÃO (o lote 156, 0.113.0 — a B aprovada pelo Victor em 09/12/2026): nenhuma prop do arranjo. A lateral de canto do alto
+  // até embaixo, a marca no topo dela, o botão de recolher no começo da barra de cima, a chave de tema na ponta e sem linha
+  // embaixo da barra. O sino leva o selo no jeito de peça redonda (`anchorShape="circle"`), aprovado na mesma bancada.
+  {
+    variant: "Default",
+    name: "The frame of a whole application",
+    description: "With no arrangement props, the sidebar runs from the top to the bottom of the window with the brand at its top and the person at its bottom; the button that collapses it to a rail of icons comes first in the top bar, and the light/dark switch comes last. The top bar sits over the content alone, with no line under it. It owns the page landmarks — one per document, never nested.",
+    uses: ["AppShell", "Sidebar", "Avatar", "Badge", "Breadcrumb", "IconButton"],
+    embed: true,
+    layoutProprio: true,
+    tituloProprio: true,
+    code: `<AppShell
+  brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />}
+  navItems={items}
+  currentNavId="tasks"
+  sidebarFooter={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin" />}
+  topbar={<Breadcrumb items={[{label: "Acme", href: "/"}, {label: "Tasks"}]} />}
+  topbarActions={
+    <Badge anchor="top-end" anchorShape="circle" count={4} tone="danger" emphasis="solid">
+      <IconButton icon="bell" label="Notifications, 4 new" />
+    </Badge>
+  }
+>
+  <h1>Tasks</h1>
+</AppShell>`,
+    render: () => h(AppShellVivo, {
+      brand: h(A.Sidebar.Brand, {logo: "A", name: "Acme", description: "Workspace"}),
+      navItems: ITENS, currentNavId: "tasks",
+      sidebarFooter: h(A.Sidebar.User, {avatar: h(A.Avatar, {fallback: "KM", alt: ""}), name: "Kate Moore", description: "Admin"}),
+      topbar: h(A.Breadcrumb, {items: [{label: "Acme", href: "#"}, {label: "Tasks"}]}),
+      topbarActions: h(A.Badge, {anchor: "top-end", anchorShape: "circle", count: 4, tone: "danger", emphasis: "solid"},
+        h(A.IconButton, {icon: "bell", label: "Notifications, 4 new"})),
+    }, h("h1", null, "Tasks"), h("p", {className: "muted"}, "Three tasks are due this week.")),
+  },
   {
     variant: "Floating",
-    name: "The frame of a whole application",
-    description: "Brand and global actions on the topbar, the sections on the sidebar, the screen in the middle. It is the only component that owns page landmarks — one per document, never nested — and it emits the skip link for free, which is what closes WCAG 2.4.1 without the consumer writing anything.",
+    name: "The bar across the window",
+    description: "`layout=\"app\"` is the arrangement that was the default in earlier versions: the bar spans the window with the brand and the global actions, and the sidebar starts below it. It is the only component that owns page landmarks — one per document, never nested — and it emits the skip link for free, which is what closes WCAG 2.4.1 without the consumer writing anything.",
     uses: ["AppShell", "Button", "IconButton"],
     embed: true,
     // O AppShell é dono do <main>, do <header> e do <h1> DO DOCUMENTO, e o cabeçalho deste
@@ -71,6 +105,7 @@ export default [
     layoutProprio: true,
     tituloProprio: true,
     code: `<AppShell
+  layout="app"
   brand={<strong>Acme</strong>}
   navigation={<nav aria-label="Sections"><a href="/inbox" aria-current="page">Inbox</a><a href="/archive">Archive</a></nav>}
   topbar={<><IconButton icon="bell" label="Notifications" /><Button variant="primary" size="sm">New</Button></>}
@@ -79,6 +114,7 @@ export default [
   <p>Nothing needs your attention.</p>
 </AppShell>`,
     render: () => h(AppShellVivo, {
+      layout: "app",
       brand: h("strong", null, "Acme"),
       navigation: nav(["Inbox", true], ["Archive"], ["Settings"]),
       topbar: h("div", {style: {display: "flex", gap: "var(--space-2)", alignItems: "center"}},
@@ -99,6 +135,7 @@ export default [
     layoutProprio: true,
     tituloProprio: true,
     code: `<AppShell
+  layout="app"
   topbarVariant="flush"
   brand={<strong>Acme</strong>}
   navigation={<nav aria-label="Sections">…</nav>}
@@ -107,6 +144,7 @@ export default [
   <h1>Reports</h1>
 </AppShell>`,
     render: () => h(AppShellVivo, {
+      layout: "app",
       topbarVariant: "flush",
       brand: h("strong", null, "Acme"),
       navigation: nav(["Overview"], ["Reports", true], ["Exports"]),
@@ -129,6 +167,7 @@ export default [
     code: `const [collapsed, setCollapsed] = useState(true);
 
 <AppShell
+  layout="app"
   brand={<strong>Acme</strong>}
   navigation={<nav aria-label="Sections">…</nav>}
   sidebarCollapsed={collapsed}
@@ -137,6 +176,7 @@ export default [
   <h1>Editor</h1>
 </AppShell>`,
     render: () => h(AppShellVivo, {
+      layout: "app",
       brand: h("strong", null, "Acme"),
       sidebarCollapsed: true,
       navigation: nav(["Editor", true], ["Preview"], ["Publish"]),
@@ -156,6 +196,7 @@ export default [
     tituloProprio: true,
     code: `<AppShell
   layout="sidebar"
+  themeToggle={false}
   sidebarVariant="flush"
   sidebarCollapsible
   brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />}
@@ -170,7 +211,7 @@ export default [
   </div>
 </AppShell>`,
     render: () => h(AppShellVivo, {
-      layout: "sidebar", sidebarVariant: "flush", sidebarCollapsible: true,
+      layout: "sidebar", themeToggle: false, sidebarVariant: "flush", sidebarCollapsible: true,
       brand: h(A.Sidebar.Brand, {logo: "A", name: "Acme", description: "Workspace"}),
       sidebarFooter: h(A.Sidebar.User, {avatar: h(A.Avatar, {fallback: "KM", alt: ""}), name: "Kate Moore", description: "Admin",
         action: h(A.IconButton, {icon: "sign-out", label: "Log out", size: "sm"})}),
@@ -224,6 +265,8 @@ export default [
     tituloProprio: true,
     code: `<AppShell
   layout="sidebar"
+  sidebarVariant="floating"
+  themeToggle={false}
   sidebarCollapsible="capsule"
   defaultSidebarCollapsed
   brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" />}
@@ -236,7 +279,7 @@ export default [
   </div>
 </AppShell>`,
     render: () => h(AppShellVivo, {
-      layout: "sidebar", sidebarCollapsible: "capsule", defaultSidebarCollapsed: true,
+      layout: "sidebar", sidebarVariant: "floating", themeToggle: false, sidebarCollapsible: "capsule", defaultSidebarCollapsed: true,
       brand: h(A.Sidebar.Brand, {variant: "plain", logo: h(A.Icon, {name: "cube"}), name: "Acme"}),
       navItems: ITENS, currentNavId: "tasks",
     }, titulo("Tasks"), h("p", {className: "muted"}, "Three tasks are due this week.")),
@@ -251,6 +294,7 @@ export default [
     tituloProprio: true,
     code: `<AppShell
   layout="sidebar"
+  themeToggle={false}
   sidebarVariant="flush"
   sidebarCollapsible="offcanvas"
   brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" />}
@@ -263,7 +307,7 @@ export default [
   </div>
 </AppShell>`,
     render: () => h(AppShellVivo, {
-      layout: "sidebar", sidebarVariant: "flush", sidebarCollapsible: "offcanvas",
+      layout: "sidebar", themeToggle: false, sidebarVariant: "flush", sidebarCollapsible: "offcanvas",
       brand: h(A.Sidebar.Brand, {variant: "plain", logo: h(A.Icon, {name: "cube"}), name: "Acme"}),
       navItems: ITENS, currentNavId: "docs",
     }, titulo("Docs"), h("p", {className: "muted"}, "Press the button beside the title to hide and bring back the sidebar.")),
@@ -278,6 +322,7 @@ export default [
     tituloProprio: true,
     code: `<AppShell
   layout="sidebar"
+  themeToggle={false}
   sidebarVariant="flush"
   sidebarCollapsible="icon"
   sidebarToggle="none"
@@ -288,7 +333,7 @@ export default [
   <h1>Schedule</h1>
 </AppShell>`,
     render: () => h(AppShellVivo, {
-      layout: "sidebar", sidebarVariant: "flush", sidebarCollapsible: "icon", sidebarToggle: "none",
+      layout: "sidebar", themeToggle: false, sidebarVariant: "flush", sidebarCollapsible: "icon", sidebarToggle: "none",
       brand: h(A.Sidebar.Brand, {variant: "plain", logo: h(A.Icon, {name: "cube"}), name: "Acme", action: h(A.Sidebar.Toggle, null)}),
       navItems: ITENS, currentNavId: "schedule",
     }, h("h1", null, "Schedule"), h("p", {className: "muted"}, "The button lives in the sidebar, next to the brand.")),
@@ -303,6 +348,7 @@ export default [
     tituloProprio: true,
     code: `<AppShell
   layout="sidebar"
+  themeToggle={false}
   sidebarCollapsible
   sidebarPanel="docked"
   brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" />}
@@ -320,7 +366,7 @@ export default [
   <h1>Orders</h1>
 </AppShell>`,
     render: () => h(AppShellVivo, {
-      layout: "sidebar", sidebarCollapsible: true, sidebarPanel: "docked",
+      layout: "sidebar", themeToggle: false, sidebarCollapsible: true, sidebarPanel: "docked",
       brand: h(A.Sidebar.Brand, {variant: "plain", logo: h(A.Icon, {name: "cube"}), name: "Acme"}),
       navItems: SECOES, currentNavId: "orders",
     }, titulo("Orders"), h("p", {className: "muted"}, "Pick a section on the rail: its list opens beside it.")),
@@ -335,6 +381,8 @@ export default [
     tituloProprio: true,
     code: `<AppShell
   layout="sidebar"
+  sidebarCollapsible={false}
+  themeToggle={false}
   sidebarPanel="overlay"
   brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" />}
   navItems={sections}
@@ -343,7 +391,7 @@ export default [
   <h1>Orders</h1>
 </AppShell>`,
     render: () => h(AppShellVivo, {
-      layout: "sidebar", sidebarPanel: "overlay",
+      layout: "sidebar", sidebarCollapsible: false, themeToggle: false, sidebarPanel: "overlay",
       brand: h(A.Sidebar.Brand, {variant: "plain", logo: h(A.Icon, {name: "cube"}), name: "Acme"}),
       navItems: SECOES, currentNavId: "orders",
     }, h("h1", null, "Orders"), h("p", {className: "muted"}, "Press an icon on the rail: its list opens over the page.")),

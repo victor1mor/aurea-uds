@@ -3,7 +3,7 @@ import { type Orientation, type Responsive } from "./pure.js";
 import { type IconButtonProps } from "./actions.js";
 import { type HeaderVariant, type HeaderTab, type SidebarVariant, type SidebarScrollbar, type SidebarEntry, type SidebarCollapsible, type SidebarIndicator } from "./navigation.js";
 declare function AppShellSidebarToggle(props: Omit<IconButtonProps, "icon" | "label" | "onClick" | "variant">): React.JSX.Element;
-export declare function AppShell({ brand, navigation, navItems, currentNavId, navLabel, topbar, topbarVariant, topbarDivider, topbarTabs, topbarCurrentTab, topbarTabsLabel, topbarTabsEnd, topbarActions, topbarBlurred, topbarScrollEffect, layout, sidebarVariant, sidebarScrollbar, sidebarFooter, sidebarCollapsed, sidebarCollapsible, sidebarToggle, sidebarShortcut, sidebarIndicator, sidebarPanel, sidebarContrast, defaultSidebarCollapsed, onSidebarCollapsedChange, contentVariant, highContrast, textSize, aside, asideLabel, asideVariant, children, className, ...props }: HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement> & {
+export declare function AppShell({ brand, navigation, navItems, currentNavId, navLabel, topbar, topbarVariant, topbarDivider, topbarTabs, topbarCurrentTab, topbarTabsLabel, topbarTabsEnd, topbarActions, themeToggle, topbarBlurred, topbarScrollEffect, layout, sidebarVariant, sidebarScrollbar, sidebarFooter, sidebarCollapsed, sidebarCollapsible, sidebarToggle, sidebarShortcut, sidebarIndicator, sidebarPanel, sidebarContrast, defaultSidebarCollapsed, onSidebarCollapsedChange, contentVariant, highContrast, textSize, aside, asideLabel, asideVariant, children, className, ...props }: HTMLAttributes<HTMLDivElement> & RefAttributes<HTMLDivElement> & {
     brand: ReactNode;
     navigation?: ReactNode;
     navItems?: SidebarEntry[];
@@ -13,7 +13,10 @@ export declare function AppShell({ brand, navigation, navItems, currentNavId, na
     topbarVariant?: HeaderVariant;
     topbarDivider?: boolean;
     sidebarVariant?: SidebarVariant;
-    /** O arranjo (lote T, 17/10/2026): `"app"` (o padrão, o de sempre) ou `"docs"`, o da documentação da referência — um
+    /** O arranjo. **O PADRÃO É `"sidebar"`** (o lote 156, 09/12/2026, a B aprovada pelo Victor): a lateral de canto do alto até
+     *  embaixo, a marca no topo dela, o botão de recolher no começo da barra de cima e a chave de tema na ponta. Sem lateral
+     *  (nem `navItems`, nem `navigation`, nem `sidebarFooter`), o padrão é `"app"`. Antes do lote 156, o padrão era `"app"` sempre.
+     *  (lote T, 17/10/2026): `"app"` (a barra de cima atravessando a tela, a lateral embaixo) ou `"docs"`, o da documentação da referência — um
      *  bloco CENTRALIZADO de 1400 com a lateral de 220, o texto e o índice de 268 (de 1280 para cima), a barra de cima de 56
      *  com a linha das áreas (`topbarTabs`) embaixo. A lateral fica onde a variante dela mandar (`plain`: sem caixa).
      *  `"sidebar"` (MNT-34, 0.42.0): a lateral até o topo, com a marca (`brand`) no topo dela; a barra de cima só existe se o
@@ -34,6 +37,9 @@ export declare function AppShell({ brand, navigation, navItems, currentNavId, na
      *  conta, o sino. É o `actions` do `Header`. No `layout="sidebar"` a barra do conteúdo passa a existir também quando o app
      *  passa só isto; no `"docs"`, o botão da gaveta continua o último, depois delas. */
     topbarActions?: ReactNode;
+    /** A CHAVE DE CLARO E ESCURO NA PONTA DA BARRA (o lote 156): o shell põe a `ThemeToggle` depois do `topbarActions`. Padrão:
+     *  ligada. `false` tira — para o app que já põe a dele (sem isso, saem duas) ou que a põe noutro lugar (no menu da pessoa). */
+    themeToggle?: boolean;
     /** O site B (30/10/2026): o fundo da barra de cima que EMBAÇA o que passa por baixo — o `blurred` do `Header`, na
      *  `flush` e na `pill`. */
     topbarBlurred?: boolean;
@@ -53,9 +59,12 @@ export declare function AppShell({ brand, navigation, navItems, currentNavId, na
     /** 0.32.0: a variante da coluna da direita. Padrão: a mesma da esquerda (`sidebarVariant`). `plain`
      *  tira a caixa — os itens soltos na página, como no "On this page" da documentação da referência. */
     asideVariant?: SidebarVariant;
-    /** A lateral em trilha de ícones. Controlado: quem passa decide (e o `onSidebarCollapsedChange` avisa). */
+    /** A lateral em trilha de ícones. Controlado: quem passa decide (e o `onSidebarCollapsedChange` avisa). Controlado e sem
+     *  `sidebarCollapsible`, o shell não põe o botão dele: o app tem o seu. */
     sidebarCollapsed?: boolean;
-    /** AN-01: o botão de recolher na junção do menu com o conteúdo, e a trilha sozinha entre 1024 e 1279 de largura.
+    /** O BOTÃO DE RECOLHER JÁ VEM (o lote 156): padrão ligado (`true`, a trilha de ícones), menos no `layout="docs"` e quando o
+     *  app controla o `sidebarCollapsed` com o próprio botão. `false` tira o botão e a trilha automática.
+     *  AN-01: o botão de recolher na junção do menu com o conteúdo, e a trilha sozinha entre 1024 e 1279 de largura.
      *  Desde o bloco 2 (4-A), também o JEITO de recolher: `true` ou `"icon"` (a trilha), `"capsule"` (a trilha em cápsula) ou
      *  `"offcanvas"` (a lateral sai da tela). */
     sidebarCollapsible?: boolean | SidebarCollapsible;

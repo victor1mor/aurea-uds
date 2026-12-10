@@ -47,7 +47,8 @@ describe("MNT-37 · a ponta da barra de cima", () => {
 
   it("o arranjo de sempre: a ponta no encaixe do `Header`, depois do `topbar`", () => {
     janela(1280);
-    const {container} = shell({topbar: <span data-secoes="">Seções</span>, topbarActions: tema});
+    // `layout="app"`: desde o lote 156 o padrão é a lateral até o topo; o arranjo de sempre se diz.
+    const {container} = shell({layout: "app", topbar: <span data-secoes="">Seções</span>, topbarActions: tema});
     const barra = container.querySelector(".app-shell > header.topbar")!;
     expect(barra.querySelector(":scope > .topbar-actions [data-tema]")).not.toBeNull();
     expect(barra.lastElementChild).toHaveClass("topbar-actions");
@@ -73,10 +74,11 @@ describe("MNT-37 · a ponta da barra de cima", () => {
 
   it("sem a ponta, nada muda: sem encaixe, a faixa estreita no `sidebar` e a gaveta solta no fim da barra do `docs`", () => {
     janela(1280);
-    const lateral = shell({layout: "sidebar"}).container;
+    // "Sem a ponta" é sem nada na ponta: desde o lote 156 a chave de tema vem sozinha nela (`themeToggle`), e se desliga.
+    const lateral = shell({layout: "sidebar", themeToggle: false}).container;
     expect(lateral.querySelector(".topbar")).toBeNull();
     expect(lateral.querySelector(".app-shell-column > .app-shell-narrow-bar")).not.toBeNull();
-    const docs = shell({layout: "docs"}).container;
+    const docs = shell({layout: "docs", themeToggle: false}).container;
     // No `docs` a barra tem a largura do bloco: o miolo mora no `.topbar-inner`.
     const barra = docs.querySelector(".app-shell > header.topbar > .topbar-inner")!;
     expect(barra.querySelector(".topbar-actions")).toBeNull();

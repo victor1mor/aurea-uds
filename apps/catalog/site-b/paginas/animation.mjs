@@ -106,7 +106,7 @@ export default function animation(site, doc) {
   // A tabela como `DataGrid` (S-02, 05/11/2026): o nome é o `label`; o "Play" continua em cada fileira.
   const tabelaTokens = h("div", {key: "tokens", className: "docb-tabela docb-grade animation-tokens"},
     gradeDoSite({label: "Motion tokens table",
-      cabecalho: [...tokens.cabecalho.map((c) => g.textoDe(c)), {texto: "Try it", classe: "animation-escondido", ordenar: false}],
+      cabecalho: [...tokens.cabecalho.map((c) => g.textoDe(c)), {texto: "Try it", classe: "sr-only", ordenar: false}],
       linhas: tokens.linhas.map((l) => {
         const nome = g.textoDe(l[0]);
         const duracao = nome.startsWith("--duration");

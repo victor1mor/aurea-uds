@@ -460,8 +460,8 @@ importers:
         specifier: ^6.0.2
         version: 6.0.2
       qr:
-        specifier: ^0.6.0
-        version: 0.6.0
+        specifier: ^0.7.2
+        version: 0.7.2
       react:
         specifier: ^19.2.0
         version: 19.2.7
@@ -3409,8 +3409,8 @@ packages:
     resolution: {integrity: sha512-vYt7UD1U9Wg6138shLtLOvdAu+8DsC/ilFtEVHcH+wydcSpNE20AfSOduf6MkRFahL5FY7X1oU7nKVZFtfq8Fg==}
     engines: {node: '>=6'}
 
-  qr@0.6.0:
-    resolution: {integrity: sha512-P23VoX7SipHALdiIYG+D+LT/6n22dNKwV92FAb3d+Nlki/5WisSsfLt0UDFz2XEBtuwrECTznvu+chKKFCSYhA==}
+  qr@0.7.2:
+    resolution: {integrity: sha512-yovYRuacJBJkG9fWSwcB2bKZhr58c04DpOXguDU+rAAoJZdi6/J3DtlomkKqdd1MutIptIK+kigWmT7LKz8y7A==}
     engines: {node: '>= 20.19.0'}
 
   range-parser@1.2.1:
@@ -7450,7 +7450,7 @@ snapshots:
 
   punycode@2.3.1: {}
 
-  qr@0.6.0: {}
+  qr@0.7.2: {}
 
   range-parser@1.2.1: {}
 

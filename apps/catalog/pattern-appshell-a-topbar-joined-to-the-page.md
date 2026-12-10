@@ -10,6 +10,7 @@ import {AppShell, SearchField} from "@aurea-uds/react";
 
 ```tsx
 <AppShell
+  layout="app"
   topbarVariant="flush"
   brand={<strong>Acme</strong>}
   navigation={<nav aria-label="Sections">…</nav>}

@@ -20,8 +20,9 @@ describe("bloco 2 · sem nada novo, a lateral é a de sempre (controle)", () => 
     expect(aside.className).toBe("sidebar");
     expect(aside.querySelectorAll("ul.sidebar-list")).toHaveLength(1);
   });
-  test("o AppShell sem sidebarCollapsible não põe provedor: o Sidebar.Toggle não desenha nada", () => {
-    const {container} = wrap(<AppShell brand={<b>A</b>} navItems={ITENS}><Sidebar.Toggle /></AppShell>);
+  // Desde o lote 156 o botão de recolher vem por padrão: o "sem" se diz com `false`.
+  test("o AppShell com sidebarCollapsible={false} não põe provedor: o Sidebar.Toggle não desenha nada", () => {
+    const {container} = wrap(<AppShell sidebarCollapsible={false} brand={<b>A</b>} navItems={ITENS}><Sidebar.Toggle /></AppShell>);
     expect(container.querySelector(".sidebar-collapse-trigger")).toBeNull();
   });
 });
