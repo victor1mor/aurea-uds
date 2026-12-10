@@ -574,7 +574,9 @@ export function Heading({level=1,align,color,tone,weight,truncate,numeric,classN
 export interface ParagraphProps extends Omit<HTMLAttributes<HTMLParagraphElement>,"color">,RefAttributes<HTMLParagraphElement>,TypographyBase{size?:ParagraphSize}
 export function Paragraph({size="base",align,color,tone,weight,truncate,numeric,className,...props}:ParagraphProps){return <p className={tipografia(size==="base"?"body":`body-${size}`,{align,color,tone,weight,truncate,numeric},className)} {...props}/>}
 export interface CodeProps extends Omit<HTMLAttributes<HTMLElement>,"color">,RefAttributes<HTMLElement>,TypographyBase{}
-export function Code({align,color,tone,weight,truncate,className,...props}:CodeProps){return <code className={tipografia("code",{align,color,tone,weight,truncate},className)} {...props}/>}
+// O `numeric` do `Code` (achado do lote A da auditoria da Codex, 10/12/2026): o tipo o aceitava (`TypographyBase`) e a
+// função não o tirava das props — ele ia para o HTML como atributo e o React avisava. Agora ele faz o que faz no `Text`.
+export function Code({align,color,tone,weight,truncate,numeric,className,...props}:CodeProps){return <code className={tipografia("code",{align,color,tone,weight,truncate,numeric},className)} {...props}/>}
 
 // ── Feedback ─────────────────────────────────────────────────────────────────────────────────
 // ── BADGE ────────────────────────────────────────────────────────────────────────────────────

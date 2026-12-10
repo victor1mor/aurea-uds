@@ -81,6 +81,25 @@ export function Example() {
 }
 ```
 
+### Numbers and long values
+
+numeric marks a figure, as on Text. Code is already set in IBM Plex Mono, whose digits share one width, so it looks the same; the prop is there so the four text pieces take the same props. truncate cuts a long value with an ellipsis instead of breaking the line.
+
+```tsx
+import {Code, Paragraph, Stack} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Stack gap="tight">
+      <Paragraph>Bundle size: <Code numeric>118.5 KB</Code></Paragraph>
+      <div style={{maxInlineSize: 240}}>
+        <Code truncate>sha256-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08</Code>
+      </div>
+    </Stack>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

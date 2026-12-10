@@ -911,6 +911,26 @@ export default {
         Comp: A.Code, nome: "Code", prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `tone-${v}`, coluna: true}),
       eixo({titulo: "Alignment", descricao: "start and end follow the writing direction, so the same value mirrors in a right-to-left page.",
         Comp: A.Code, nome: "Code", prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `align-${v}`, coluna: true}),
+      // O `numeric` e o `truncate` do `Code` (a auditoria da Codex, 10/12/2026: nenhum exemplo os mostrava, e o `numeric`
+      // nem funcionava — ia para o HTML).
+      {
+        title: "Numbers and long values",
+        description: "numeric marks a figure, as on Text. Code is already set in IBM Plex Mono, whose digits share one "
+          + "width, so it looks the same; the prop is there so the four text pieces take the same props. truncate cuts a "
+          + "long value with an ellipsis instead of breaking the line.",
+        code: [
+          '<Stack gap="tight">',
+          '  <Paragraph>Bundle size: <Code numeric>118.5 KB</Code></Paragraph>',
+          '  <div style={{maxInlineSize: 240}}>',
+          '    <Code truncate>sha256-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08</Code>',
+          '  </div>',
+          '</Stack>',
+        ].join("\n"),
+        render: () => h(A.Stack, {gap: "tight"},
+          h(A.Paragraph, null, "Bundle size: ", h(A.Code, {numeric: true}, "118.5 KB")),
+          h("div", {style: {maxInlineSize: 240}},
+            h(A.Code, {truncate: true}, "sha256-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"))),
+      },
     ],
   },
   // O carrossel (L1) não tem motor, e esta página é a prova: o catálogo é HTML ESTÁTICO, sem uma
