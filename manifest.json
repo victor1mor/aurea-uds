@@ -321,6 +321,10 @@
     "fichas": 140,
     "fichas_so_nativo": 12,
     "hooks": 12,
+    "membros_compostos": {
+      "native": 5,
+      "web": 15
+    },
     "paginas_total": 682,
     "paginas": {
       "component": 231,
@@ -330,25 +334,63 @@
       "doc": 157,
       "area": 11
     },
-    "conteudo_rico": 46,
-    "starters": 106,
+    "conteudo_rico": {
+      "web": 46,
+      "so_nativo": 12,
+      "hook": 0
+    },
+    "starters": {
+      "web": 94,
+      "so_nativo": 0,
+      "hook": 12
+    },
     "receitas_com_preview": 23,
     "patterns_content": 80,
     "blocks_content": 2,
     "receitas": 23,
-    "props": 152,
-    "variants": 35,
-    "sizes": 44,
-    "states": 140,
-    "tokens_ficha": 141,
-    "apg": 160,
+    "cobertura": {
+      "props": {
+        "web": 140,
+        "so_nativo": 12,
+        "hook": 0
+      },
+      "variants": {
+        "web": 35,
+        "so_nativo": 0,
+        "hook": 0
+      },
+      "sizes": {
+        "web": 44,
+        "so_nativo": 0,
+        "hook": 0
+      },
+      "states": {
+        "web": 119,
+        "so_nativo": 12,
+        "hook": 9
+      },
+      "tokens": {
+        "web": 138,
+        "so_nativo": 0,
+        "hook": 3
+      },
+      "apg": {
+        "web": 136,
+        "so_nativo": 12,
+        "hook": 12
+      }
+    },
     "maturidade": {
       "Deprecated": 2,
       "Ready": 52,
       "Stable": 110
     },
-    "testes_unit": 3256,
-    "componentes_citados_no_teste": 162,
+    "testes_unit": 3279,
+    "componentes_citados_no_teste": {
+      "web": 140,
+      "so_nativo": 12,
+      "hook": 10
+    },
     "specs_visuais": 136,
     "baselines": 48,
     "baselines_linux": 24,
