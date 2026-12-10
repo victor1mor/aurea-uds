@@ -93,6 +93,27 @@ diverge. Two tokens with the same number written by hand diverge the day one of 
 
 ---
 
+## References in the JSON file
+
+`@aurea-uds/tokens/json` is the source file, in DTCG 2025.10 (`$value`, `$type`, `$description`, `$extensions`). Its
+references follow **Aurea's reference profile**: `{muted-foreground}` names the token's *leaf*, not its path from the
+root, and it resolves in the context of the token that holds it — the same order the CSS cascade gives the selectors:
+
+| Step | Where the leaf is looked for |
+|---|---|
+| 1 | the group the token is in: a theme, a brand inside a theme, a density, a text size |
+| 2 | inside a brand, the theme with the same name (`brand.ember.dark` falls back to `theme.dark`) |
+| 3 | `base` |
+| 4 | a `base` token whose target exists only per theme resolves inside each theme: `text-muted` is `{muted-foreground}`, which is defined in `theme.dark` and `theme.light`, as `var()` does in CSS |
+
+A generic DTCG reader that resolves `{group.token}` from the root will not find these targets. To read the file
+outside Aurea, resolve references with the order above, or use the generated outputs — `@aurea-uds/tokens/css` and
+`@aurea-uds/tokens/native` — where every reference is already resolved. The profile is also written in the file
+itself, in `$extensions["ui.aurea"].references`, and a test checks that every reference resolves by it and gives the
+same value the native output publishes, per theme and per brand.
+
+---
+
 ## Cascade
 
 `packages/core/dist/aurea.css` wraps the tokens **and** the component CSS in `@layer aurea`. The

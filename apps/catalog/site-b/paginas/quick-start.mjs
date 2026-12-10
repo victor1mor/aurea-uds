@@ -3,7 +3,21 @@
 // cada parte leva ao passo e fica verde quando ele é marcado); os passos com o "Mark as done" (`Checkbox variant="pill"
 // tone="success"`, o ITEM 4) e o código com o nome do arquivo (`CodeBlock filename`, o ITEM 6). O comportamento (o alvo,
 // o gerenciador, os passos feitos) está em `site-b/js/quick-start.js`.
+import {readFileSync} from "node:fs";
 import {ferramentas} from "./_getting-started/comum.mjs";
+
+// AUR-015 (auditoria da Codex, 10/12/2026): a página dizia "React Native 0.76 or newer" desde a 0.7.0, e o pacote passou a
+// pedir `>=0.82` na 0.110.0 — o texto escrito à mão envelheceu sem ninguém ver. Agora as versões mínimas saem do
+// `peerDependencies` do pacote publicado; um formato que não seja `>=N` ou `>=N.M` para a montagem em vez de mentir.
+const pedeDoPacote = (pacote, peer) => {
+  const pkg = JSON.parse(readFileSync(new URL(`../../../../packages/${pacote}/package.json`, import.meta.url), "utf8"));
+  const faixa = pkg.peerDependencies?.[peer];
+  const m = /^>=(\d+(?:\.\d+)?)$/.exec(faixa ?? "");
+  if (!m) throw new Error(`quick-start: o peer ${peer} de @aurea-uds/${pacote} é "${faixa}", e a página só sabe escrever ">=N" ou ">=N.M"`);
+  return m[1];
+};
+const MINIMO = {react: pedeDoPacote("react", "react"), reactDom: pedeDoPacote("react", "react-dom"),
+  reactNative: pedeDoPacote("native", "react-native"), reactNoNativo: pedeDoPacote("native", "react")};
 
 const PACOTES = {web: "@aurea-uds/react @aurea-uds/core @aurea-uds/fonts @aurea-uds/icons", native: "@aurea-uds/native react-native-svg react-native-safe-area-context"};
 const ADD = {pnpm: "pnpm add ", npm: "npm install ", yarn: "yarn add ", bun: "bun add "};
@@ -74,11 +88,11 @@ export default function quickStart(site, doc) {
     barra(web, "web"), barra(nativo, "native"),
     g.secao(s("Requirements").id, "Before you start", "Requirements",
       so("web", h("div", {className: "gs-grade-2"},
-        req("React 19 or newer", "With `react-dom` 19 or newer. Components take `ref` as a plain prop, which is React 19 behavior.", "atom", "blue"),
+        req(`React ${MINIMO.react} or newer`, `With \`react-dom\` ${MINIMO.reactDom} or newer. Components take \`ref\` as a plain prop, which is React 19 behavior.`, "atom", "blue"),
         req("A bundler that reads exports", "One that reads the `exports` map of a package and imports CSS files, such as Vite or Next.js. The packages are ESM.", "package", "green"))),
       so("native", h("div", {className: "gs-grade-2"},
-        req("React 19 or newer", "The same React version as the web.", "atom", "blue"),
-        req("React Native 0.76 or newer", "Do not install `@aurea-uds/react` or `@aurea-uds/core` in a React Native app.", "device-mobile", "orange")))),
+        req(`React ${MINIMO.reactNoNativo} or newer`, "The same React version as the web.", "atom", "blue"),
+        req(`React Native ${MINIMO.reactNative} or newer`, "Do not install `@aurea-uds/react` or `@aurea-uds/core` in a React Native app.", "device-mobile", "orange")))),
     secaoPasso("install", "Install", 1, "both",
       h("div", {"data-qs-instalar": "", "data-web": PACOTES.web, "data-native": PACOTES.native}, g.codigo(comando("web"), "Terminal", "bash")),
       so("web", g.p(pInstalarWeb.texto, "iw")),

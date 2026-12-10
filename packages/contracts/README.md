@@ -28,6 +28,24 @@ compiler, not by guesswork. Editing it by hand is exactly the defect it exists t
 It lets a tool answer "which variants does this component accept?" without reading our code or trusting
 our prose — and it is what each component's record is checked against, so the two never drift apart.
 
+### What you can import, and what is internal
+
+The surface is read from every file the compiler emits, and some of those files are not entry points of the
+package. So the surface also says, read from the `exports` map of `package.json` and the declarations each entry
+point re-exports:
+
+| Field | What it says |
+|---|---|
+| `entryPoints` | For each entry point (`@aurea-uds/react`, `@aurea-uds/react/actions`, …), the components and hooks it exports — the import that works |
+| `internal` | Components and hooks that no entry point exports, as `module#Name`. They are implementation details, outside the contract: do not import them |
+| `entryPoints` on a component | The entry points that export it. Empty, with `internal: true`, when none does |
+| `members` on a component | Its compound members, reached through it and not imported on their own: `Card.Header`, `Sidebar.Brand` |
+| `entryPoint` on a module | The entry point whose file is this module, or `null` |
+| `requiredInSomeForms` on a prop | The props type is a union of forms, and the prop is required only in some of them (the `action` of a `brand` card). A prop with `optional: false` is required in every form |
+
+The same file for React Native, `api-surface-native.json`, ships in this package and is read by the catalog; it has
+no entry point of its own yet. If you need it, open an issue asking for one.
+
 ## What is not here
 
 The component records live in the repository, not in this package. They generate the catalog and let the

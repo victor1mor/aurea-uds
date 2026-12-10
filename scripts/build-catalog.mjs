@@ -1257,8 +1257,11 @@ function nativePage(nome) {
     // A `DataGrid` (S-02, 05/11/2026).
     gradeDoSite({label: `${nome} props`, cabecalho: ["Prop", "Type", "Description"],
       linhas: peca.props.map(p => [h("code", null, p.name + (p.optional ? "" : " *")), h("code", null, tipo(p)),
-        // a frase do NATIVO (`api` no arquivo de exemplos) ganha da da web: onde o nativo é diferente, ela diz o dele
-        c.api?.[p.name] || descricaoDaWeb[p.name] || "—"])}))};
+        // a frase do NATIVO (`api` no arquivo de exemplos) ganha da da web: onde o nativo é diferente, ela diz o dele.
+        // AUR-014 (10/12/2026): a prop obrigatória só numa das formas do tipo (o `action` do `Card` com `variant="brand"`)
+        // não leva o `*`, que quer dizer "sempre"; a descrição diz que ela depende da forma.
+        (p.requiredInSomeForms ? "Required in some forms of the props, not always. " : "")
+          + (c.api?.[p.name] || descricaoDaWeb[p.name] || "—")])}))};
   const exemplos = resto.length ? {id: "examples", label: "Examples",
     toc: resto.map(ex => ({id: slug(ex.title), label: ex.title, sub: true})),
     node: h("section", {className: "block", id: "examples"}, h("h2", null, "Examples"),
@@ -1817,7 +1820,7 @@ const TIPOS_DE_TOKEN = (() => {
 const menuTokens = (aqui = "tokens.html") => [{id: "overview", label: "Overview", items: [item("All Tokens", "tokens.html")]},
   {id: "by-type", label: "By $type", items: TIPOS_DE_TOKEN.map(([tipo, n]) => filtro(tipo, tipo, n, "tokens.html", aqui))},
   {id: "on-this-page", label: "On this page", items: [["Color roles", "color-roles"], ["Status scales", "status-scales"], ["Brands", "brands"],
-    ["Radius", "radius"], ["Space", "space"], ["Type", "type"], ["Controls and density", "controls"], ["Motion", "motion"], ["Shadow", "shadow"],
+    ["Radius", "radius"], ["Space", "space"], ["Type", "type"], ["Controls and density", "density"], ["Motion", "motion"], ["Shadow", "shadow"],
     ["Numbers", "numbers"]].map(([l, id]) => ancora(l, id))}];
 // A LATERAL QUE ACOMPANHA (o Victor, 27/11/2026, o lote 118, "ok" à proposta): um "All" só no alto ("All patterns", que
 // era o "All Patterns" do Overview e o "All components" do filtro); e, na página de um padrão, o componente dele marcado,
@@ -2959,8 +2962,14 @@ const indiceDaBusca = [
   {label: "All Releases", href: "releases.html", group: "Releases", description: "Every update to Aurea: what is new, what changed, what was fixed and what broke."},
   {label: "Health", href: "saude.html", group: "Releases"},
   ...releases.map(r => ({label: r.title, href: r.arquivo, group: "Releases", description: resumo(r.description)})),
-  ...alfabetico(fichas.filter(f => f.kind !== "hook")).map(f => ({label: f.name, href: `${slug(f.name)}.html`, group: "Components", description: resumo(f.summary), icon: f.icon,
-    ...(nativos.includes(f.name) ? {native: paginaNativa(f.name)} : null)})),
+  // AUR-006 (auditoria da Codex, 10/12/2026): os componentes são a UNIÃO da web e do nativo. Até a 0.113.0 a lista saía só
+  // das fichas da web, e as 12 peças que só existem no nativo (`Screen`, `BottomSheet`…) tinham página e não tinham
+  // entrada. A só do nativo leva `only: "native"`, e a busca a mostra só com a chave em Native (`live/busca-plataforma.ts`).
+  ...alfabetico([...fichas.filter(f => f.kind !== "hook"),
+    ...nativos.filter(n => !fichas.some(f => f.name === n)).map(n => ({...todasAsFichas.find(f => f.name === n), name: n, soNativo: true}))])
+    .map(f => ({label: f.name, href: f.soNativo ? paginaNativa(f.name) : `${slug(f.name)}.html`, group: "Components",
+      description: resumo(f.summary ?? nativo.conteudo[f.name]?.description), icon: f.icon,
+      ...(nativos.includes(f.name) ? {native: paginaNativa(f.name)} : null), ...(f.soNativo ? {only: "native"} : null)})),
   ...alfabetico(fichas.filter(f => f.kind === "hook")).map(f => ({label: f.name, href: `${slug(f.name)}.html`, group: "Hooks", description: resumo(f.summary), icon: f.icon})),
   ...patterns.map(p => ({label: `${p.component} · ${p.name}`, href: `${p.slug}.html`, group: "Patterns", description: resumo(p.description)})),
   ...blocks.map(b => ({label: b.name, href: `${b.slug}.html`, group: "Blocks", description: resumo(b.description)})),

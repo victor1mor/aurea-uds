@@ -95,13 +95,13 @@
     },
     {
       "name": "xChannel",
-      "type": "ColorChannel",
+      "type": "Exclude<ColorChannel, \"alpha\">",
       "default": "saturation (HSB, HSL) · red (RGB)",
       "description": "The channel across."
     },
     {
       "name": "yChannel",
-      "type": "ColorChannel",
+      "type": "Exclude<ColorChannel, \"alpha\">",
       "default": "brightness (HSB) · lightness (HSL) · green (RGB)",
       "description": "The channel up."
     },

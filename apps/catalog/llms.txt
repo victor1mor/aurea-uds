@@ -472,6 +472,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Observability · ops](https://aureauds.dev/recipe-observability-ops.md)
 
 ## Releases
+- [v0.114.0](https://aureauds.dev/release-v0-114-0.md): Two hooks that were documented and never exported now are, every code sample on the site compiles as copied, and native search finds the native-only pages.
 - [v0.113.0](https://aureauds.dev/release-v0-113-0.md): A new AppShell default — the sidebar from top to bottom, the collapse button and the light/dark switch in the top bar — an aligned sidebar, and the documentation site checked on every change.
 - [v0.112.0](https://aureauds.dev/release-v0-112-0.md): The last motion effects — cost segments as bars, a native quick look from a card, a tilted hero image that settles, a ring on the hovered avatar, and a Write button that grows into its dialog.
 - [v0.111.0](https://aureauds.dev/release-v0-111-0.md): The rest of the motion effects across text fields, choice fields, buttons and navigation, notices and overlays, charts and tables, and agents and chat — with the new options some of them need.

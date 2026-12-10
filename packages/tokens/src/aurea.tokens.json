@@ -1,5 +1,5 @@
 {
-  "$description": "Aurea design tokens — DTCG 2025.10. Single source of truth; build-tokens.mjs emits CSS.",
+  "$description": "Aurea design tokens — DTCG 2025.10. Single source of truth; build-tokens.mjs emits CSS. References follow the Aurea reference profile: {name} names the token leaf, resolved by context, not a path from the root. See $extensions[\"ui.aurea\"].references.",
   "$extensions": {
     "ui.aurea": {
       "version": "1.7.0",
@@ -42,6 +42,16 @@
         "brand.lime.dark": "[data-brand=\"lime\"][data-theme=\"dark\"]",
         "brand.lime.light": "[data-brand=\"lime\"][data-theme=\"light\"]",
         "textSize.lg": "[data-text=\"lg\"]"
+      },
+      "references": {
+        "syntax": "leaf-name",
+        "summary": "A reference {name} names the LEAF of the target token, not its path from the root. It resolves in the context of the token that holds it, in the order the CSS cascade gives the selectors above. A generic DTCG reader that resolves {group.token} from the root will not find these targets: resolve with this order, or read the generated outputs (@aurea-uds/tokens/css, @aurea-uds/tokens/native), where every reference is already resolved.",
+        "order": [
+          "the group the token is in (a theme, a brand inside a theme, a density, a text size)",
+          "inside a brand, the theme with the same name (brand.<name>.dark falls back to theme.dark)",
+          "base",
+          "a base token whose target exists only per theme (text-muted -> {muted-foreground}) resolves inside each theme, as var() does in CSS"
+        ]
       }
     }
   },
