@@ -56,7 +56,8 @@ describe("AUR-012 — os links de âncora dos menus do site levam a uma seção 
     // A prova tem de ter lido os menus de verdade: com o seletor errado, zero links passaria calado.
     expect(links).toBeGreaterThan(2000);
     expect(quebradas).toEqual([]);
-  });
+    // lê as 682 páginas: 1,3 s sozinha, 6 s com a suíte inteira e a máquina carregada — o prazo de 5 s não basta
+  }, 30_000);
 
   test("a página de tokens: \"Controls and density\" leva à seção da densidade", () => {
     const html = readFileSync(join(SITE, "tokens.html"), "utf8");

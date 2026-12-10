@@ -385,11 +385,11 @@
       "Ready": 52,
       "Stable": 110
     },
-    "testes_unit": 3279,
+    "testes_unit": 3289,
     "componentes_citados_no_teste": {
       "web": 140,
       "so_nativo": 12,
-      "hook": 10
+      "hook": 11
     },
     "specs_visuais": 136,
     "baselines": 48,
