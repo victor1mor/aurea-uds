@@ -454,6 +454,114 @@ for (const file of files) {
   };
 }
 
+// ── A PROJEÇÃO PÚBLICA: de que porta do pacote cada peça se importa (AUR-007, auditoria da Codex, 10/12/2026) ─────────
+// Os `modules` acima são os ARQUIVOS da emissão do tsc, e vários deles não são porta do pacote (`internal`, os
+// `*-client`, os `vida-*`): até a 0.113.0 a superfície listava `AncoraDoSelo` e os hooks do `internal` ao lado do
+// `Button`, e uma ferramenta não tinha como saber o que se importa e o que é detalhe interno. Agora a projeção sai do
+// `exports` do `package.json` do próprio pacote e das declarações que cada porta reexporta (`export *`, `export {…}
+// from`), sem lista escrita à mão: cada componente diz `entryPoints` (as portas que o exportam), o que não sai por
+// porta nenhuma leva `internal: true`, e o membro composto (`Card.Header`, `RadioGroup.Item`) aparece em `members` do
+// componente de que faz parte.
+const PKG_DIR = path.dirname(DIST);
+const pacote = JSON.parse(fs.readFileSync(path.join(PKG_DIR, "package.json"), "utf8"));
+const semComentario = (txt) => txt.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/[^\n]*$/gm, "");
+const moduloDe = (arquivo) => path.relative(DIST, arquivo).replace(/\\/g, "/").replace(/\.d\.ts$/, "");
+const exportsLidos = new Map();
+
+/** Os VALORES que um `.d.ts` exporta: nome público -> {modulo, nome} de onde ele foi declarado. Tipo não entra. */
+function exportsDe(arquivo, pilha = new Set()) {
+  if (exportsLidos.has(arquivo)) return exportsLidos.get(arquivo);
+  if (pilha.has(arquivo) || !fs.existsSync(arquivo)) return new Map();
+  pilha.add(arquivo);
+  const src = semComentario(fs.readFileSync(arquivo, "utf8"));
+  const alvoDe = (spec) => path.join(path.dirname(arquivo), spec.replace(/\.js$/, ".d.ts"));
+  const modulo = moduloDe(arquivo);
+  const DECL = /^(export\s+)?declare\s+(?:function|const|let|var|class|enum)\s+([A-Za-z_$][\w$]*)/gm;
+  const locais = new Set();
+  const out = new Map();
+  for (const m of src.matchAll(DECL)) { locais.add(m[2]); if (m[1]) out.set(m[2], {modulo, nome: m[2]}); }
+  const padrao = /^export\s+default\s+([A-Za-z_$][\w$]*)\s*;/m.exec(src);
+  if (padrao && locais.has(padrao[1])) out.set("default", {modulo, nome: padrao[1]});
+  // `export {a, b as c} from "./x.js"` e `export {a}` (de um `declare` sem export); `export type {…}` e `type a` ficam fora
+  for (const m of src.matchAll(/^export\s+(type\s+)?\{([^}]*)\}\s*(?:from\s+"([^"]+)")?/gm)) {
+    if (m[1]) continue;
+    const origem = m[3] ? exportsDe(alvoDe(m[3]), pilha) : null;
+    for (const parte of m[2].split(",").map((x) => x.trim()).filter(Boolean)) {
+      const nomes = /^([\w$]+)(?:\s+as\s+([\w$]+))?$/.exec(parte);
+      if (!nomes) continue;                      // `type X`
+      const [, original, publico = original] = nomes;
+      const achado = origem ? origem.get(original) : locais.has(original) ? {modulo, nome: original} : null;
+      if (achado) out.set(publico, achado);
+    }
+  }
+  // `export *` não leva o `default` e não passa por cima de um nome já exportado com nome
+  for (const m of src.matchAll(/^export\s+\*\s+from\s+"([^"]+)"/gm))
+    for (const [k, v] of exportsDe(alvoDe(m[1]), pilha)) if (k !== "default" && !out.has(k)) out.set(k, v);
+  pilha.delete(arquivo);
+  exportsLidos.set(arquivo, out);
+  return out;
+}
+
+const portas = {};
+for (const [spec, alvo] of Object.entries(pacote.exports ?? {})) {
+  const tipos = typeof alvo === "object" ? alvo.types : null;
+  if (!tipos || spec.includes("*")) continue;     // `./css`, `./json` e as portas com `*` (um ícone por arquivo)
+  portas[spec === "." ? pacote.name : `${pacote.name}/${spec.slice(2)}`] = {arquivo: path.join(PKG_DIR, tipos), nomes: exportsDe(path.join(PKG_DIR, tipos))};
+}
+const portasDe = new Map();                       // "modulo#Nome" -> portas que o exportam
+for (const [porta, {nomes}] of Object.entries(portas))
+  for (const [publico, o] of nomes) {
+    if (publico !== o.nome) continue;             // exportado com outro nome: é outra peça para quem importa
+    const k = `${o.modulo}#${o.nome}`;
+    if (!portasDe.has(k)) portasDe.set(k, []);
+    portasDe.get(k).push(porta);
+  }
+
+/** Os membros compostos declarados num módulo: `namespace Card { export { CardHeader as Header } }` (web) e
+ *  `const RadioGroup: typeof Raiz & { Item: typeof … }` (nativo). */
+function membrosDe(mod) {
+  const src = semComentario(fs.readFileSync(path.join(DIST, `${mod}.d.ts`), "utf8"));
+  const out = {};
+  for (const m of src.matchAll(/^export\s+declare\s+namespace\s+([A-Z][\w$]*)\s*\{/gm)) {
+    const corpo = balanced(src, src.indexOf("{", m.index + m[0].length - 1), "{", "}");
+    out[m[1]] = [...corpo.matchAll(/export\s*\{\s*[\w$]+\s+as\s+([\w$]+)\s*\}/g)].map((x) => x[1]);
+  }
+  for (const m of src.matchAll(/^export\s+declare\s+const\s+([A-Z][\w$]*)\s*:\s*typeof\s+[\w$]+\s*&\s*\{/gm)) {
+    const corpo = balanced(src, src.indexOf("{", m.index + m[0].length - 1), "{", "}");
+    out[m[1]] = parseMembers(corpo).map((p) => p.name);
+  }
+  return out;
+}
+
+const entryPoints = {};
+const internos = {components: [], hooks: []};
+for (const [porta, {arquivo, nomes}] of Object.entries(portas)) {
+  const mod = moduloDe(arquivo);
+  entryPoints[porta] = {module: modules[mod] ? mod : null, components: [], hooks: [], otherValues: 0};
+}
+for (const [mod, m] of Object.entries(modules)) {
+  const membros = membrosDe(mod);
+  m.entryPoint = Object.entries(portas).find(([, p]) => moduloDe(p.arquivo) === mod)?.[0] ?? null;
+  for (const c of m.components) {
+    const lista = portasDe.get(`${mod}#${c.name}`) ?? [];
+    c.entryPoints = lista;
+    if (!lista.length) { c.internal = true; internos.components.push(`${mod}#${c.name}`); }
+    if (membros[c.name]?.length) c.members = membros[c.name];
+    for (const porta of lista) entryPoints[porta].components.push(c.name);
+  }
+  for (const h of m.hooks) {
+    const lista = portasDe.get(`${mod}#${h}`) ?? [];
+    if (!lista.length) internos.hooks.push(`${mod}#${h}`);
+    for (const porta of lista) entryPoints[porta].hooks.push(h);
+  }
+}
+for (const [porta, {nomes}] of Object.entries(portas)) {
+  const e = entryPoints[porta];
+  e.components = [...new Set(e.components)].sort((a, b) => a.localeCompare(b));
+  e.hooks = [...new Set(e.hooks)].sort((a, b) => a.localeCompare(b));
+  e.otherValues = [...nomes.keys()].filter((n) => n !== "default" && !e.components.includes(n) && !e.hooks.includes(n)).length;
+}
+
 const allComponents = Object.entries(modules).flatMap(([mod, m]) =>
   m.components.map((c) => ({...c, module: mod})));
 
@@ -469,7 +577,15 @@ const out = {
     hooks: Object.values(modules).flatMap((m) => m.hooks).length,
     aliasesLiterais: Object.values(aliases).filter((a) => a.union).length,
     propsDistintas: new Set(allComponents.flatMap((c) => c.props.map((p) => p.name))).size,
+    componentesPublicos: allComponents.filter((c) => !c.internal).length,
+    componentesInternos: internos.components.length,
+    hooksInternos: internos.hooks.length,
   },
+  _projecao: "entryPoints: o que cada porta do package.json exporta (o import que funciona). internal: o que nenhuma " +
+    "porta exporta — detalhe de implementação, fora do contrato. Em cada componente, entryPoints diz de onde ele se " +
+    "importa e members, os membros compostos (Card.Header).",
+  entryPoints,
+  internal: internos,
   aliases,
   modules,
 };

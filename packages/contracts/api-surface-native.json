@@ -7,7 +7,190 @@
     "componentes": 95,
     "hooks": 48,
     "aliasesLiterais": 76,
-    "propsDistintas": 245
+    "propsDistintas": 245,
+    "componentesPublicos": 81,
+    "componentesInternos": 14,
+    "hooksInternos": 40
+  },
+  "_projecao": "entryPoints: o que cada porta do package.json exporta (o import que funciona). internal: o que nenhuma porta exporta — detalhe de implementação, fora do contrato. Em cada componente, entryPoints diz de onde ele se importa e members, os membros compostos (Card.Header).",
+  "entryPoints": {
+    "@aurea-uds/native": {
+      "module": "index",
+      "components": [
+        "Accordion",
+        "Alert",
+        "AUREA_UNIVERSAL_STATES",
+        "AureaProvider",
+        "Avatar",
+        "Badge",
+        "BottomNav",
+        "BottomNavProvider",
+        "BottomSheet",
+        "Button",
+        "Card",
+        "Chart",
+        "ChartLegend",
+        "Checkbox",
+        "Chip",
+        "CloseButton",
+        "Cluster",
+        "Code",
+        "Combobox",
+        "ConfirmDialog",
+        "DataList",
+        "DataState",
+        "Dialog",
+        "Drawer",
+        "DropdownMenu",
+        "EmptyState",
+        "Field",
+        "Form",
+        "Gallery",
+        "Grid",
+        "Header",
+        "Heading",
+        "Icon",
+        "IconButton",
+        "ICONE_DA_VARIANTE",
+        "IconRegistryProvider",
+        "Image",
+        "Input",
+        "InputGroup",
+        "InputGroupAddon",
+        "KeyboardAvoiding",
+        "KPI",
+        "Label",
+        "LinkButton",
+        "NavList",
+        "NumberField",
+        "OTPField",
+        "Paragraph",
+        "PasswordField",
+        "Popover",
+        "PressableFeedback",
+        "Progress",
+        "Radio",
+        "RadioGroup",
+        "Screen",
+        "ScrollShadow",
+        "SearchField",
+        "SegmentedControl",
+        "Select",
+        "Separator",
+        "Skeleton",
+        "SkeletonGroup",
+        "Slider",
+        "Spinner",
+        "Stack",
+        "Status",
+        "Stepper",
+        "Switch",
+        "Table",
+        "Tabs",
+        "TagGroup",
+        "Text",
+        "Textarea",
+        "ThemeToggle",
+        "Timeline",
+        "Toast",
+        "ToastHost",
+        "Topbar"
+      ],
+      "hooks": [
+        "useAureaStrings",
+        "useAureaTheme",
+        "useAureaTokens",
+        "useBottomNavSpace",
+        "useCampo",
+        "useGrupoDeCampo",
+        "useReduceMotion",
+        "useToast"
+      ],
+      "otherValues": 12
+    },
+    "@aurea-uds/native/system": {
+      "module": "sistema",
+      "components": [
+        "DatePicker",
+        "PhotoInput"
+      ],
+      "hooks": [],
+      "otherValues": 0
+    },
+    "@aurea-uds/native/system/file": {
+      "module": "arquivo",
+      "components": [
+        "FileInput"
+      ],
+      "hooks": [],
+      "otherValues": 2
+    },
+    "@aurea-uds/native/icons": {
+      "module": null,
+      "components": [],
+      "hooks": [],
+      "otherValues": 2867
+    }
+  },
+  "internal": {
+    "components": [
+      "deslize#IndicadorQueDesliza",
+      "estilos#REACAO_AO_TOQUE",
+      "giro#AnelQueGira",
+      "icon-names#NOMES_BOLD",
+      "icon-names#NOMES_PHOSPHOR",
+      "midia#FotoAmpliada",
+      "moldura#IconeEmMoldura",
+      "rolagem#FilaRolante",
+      "screen#RecuoDaFolha",
+      "theme#ForaDaMarca",
+      "theme#TemaDentro",
+      "vida#NumeroQueRola",
+      "vida#TextoBrilhando",
+      "vida#TextoQueTroca"
+    ],
+    "hooks": [
+      "altocontraste#useRegraDoAltoContraste",
+      "barranav#useAnotarBottomNav",
+      "contraste#useMaisContraste",
+      "deslize#useFilaQueDesliza",
+      "feedback#usePulsoDoEsqueleto",
+      "feedback#useFaseDoEsqueleto",
+      "movimento#useMarcarPrimeiraTela",
+      "screen#useRecuoDoSistema",
+      "superficie#useNaSuperficie",
+      "theme#useAltoContraste",
+      "theme#useDirecaoRtl",
+      "theme#useSobreAMarca",
+      "theme#useTokensDoApp",
+      "theme#usePeleSobreAMarca",
+      "vida-dados#useDadosQueAndam",
+      "vida-dados#useTendenciaQueEntra",
+      "vida-dados#useNovidadeQueEntra",
+      "vida-graficos#usePosicaoQueDesliza",
+      "vida-graficos#useLinhasQueDeslizam",
+      "vida-graficos#useContagemQueComeca",
+      "vida-graficos#useTrilhaQueSeDesenha",
+      "vida#useLarguraQueAcompanha",
+      "vida#useAlturaQueAbre",
+      "vida#useCaixaQueFecha",
+      "vida#useSegurar",
+      "vida#useAlturaQueSegue",
+      "vida#useEntradaDeLado",
+      "vida#useEntradaQueAssenta",
+      "vida#useJanelaQueNasce",
+      "vida#useSobeQuandoMuda",
+      "vida#useMarcaQueEntra",
+      "vida#useEntradaNova",
+      "vida#useValorQueChega",
+      "vida#useIconeQueTroca",
+      "vida#useCorQueMuda",
+      "vida#useCaixaQueAbre",
+      "vida#useMarcaQueSai",
+      "vida#useLugarQueDesliza",
+      "vida#useSobeQuandoEscolhido",
+      "vida#useForcaQueVolta"
+    ]
   },
   "aliases": {
     "AureaButtonAppearance": {
@@ -2528,6 +2711,9 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -2571,6 +2757,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -2681,6 +2870,9 @@
               "values": null,
               "requiredInSomeForms": true
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -2779,6 +2971,9 @@
               "type": "AureaShareData",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -2828,18 +3023,23 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "altocontraste": {
       "components": [],
       "hooks": [
         "useRegraDoAltoContraste"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "arquivo": {
       "components": [
@@ -2914,11 +3114,15 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native/system/file"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/native/system/file"
     },
     "barranav": {
       "components": [
@@ -2933,6 +3137,9 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
@@ -2940,7 +3147,8 @@
         "useBottomNavSpace",
         "useAnotarBottomNav"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "busca": {
       "components": [
@@ -3067,6 +3275,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -3150,11 +3361,15 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "chart": {
       "components": [
@@ -3251,6 +3466,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -3282,18 +3500,23 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "contraste": {
       "components": [],
       "hooks": [
         "useMaisContraste"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "data": {
       "components": [
@@ -3330,6 +3553,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -3406,6 +3632,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -3443,11 +3672,15 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "deslize": {
       "components": [
@@ -3480,13 +3713,16 @@
               "type": "React.ReactNode",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [
         "useFilaQueDesliza"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "display": {
       "components": [
@@ -3557,6 +3793,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -3686,6 +3925,9 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -3815,6 +4057,9 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -3894,6 +4139,9 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -3937,11 +4185,15 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "escolha": {
       "components": [
@@ -4004,6 +4256,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -4122,6 +4377,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -4230,11 +4488,15 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "estilos": {
       "components": [
@@ -4242,11 +4504,14 @@
           "name": "REACAO_AO_TOQUE",
           "kind": "const",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "exibicao": {
       "components": [
@@ -4333,6 +4598,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -4370,6 +4638,14 @@
               "type": "StyleProp<ViewStyle>",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
+          ],
+          "members": [
+            "Scale",
+            "Highlight",
+            "Ripple"
           ]
         },
         {
@@ -4433,6 +4709,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -4479,11 +4758,18 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
+          ],
+          "members": [
+            "Item"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "feedback": {
       "components": [
@@ -4557,6 +4843,9 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -4629,6 +4918,9 @@
               "type": "(error: unknown, info: React.ErrorInfo) => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -4692,13 +4984,19 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
           "name": "ICONE_DA_VARIANTE",
           "kind": "const",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [
+            "@aurea-uds/native"
+          ]
         },
         {
           "name": "Progress",
@@ -4748,6 +5046,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -4806,6 +5107,9 @@
                 "none"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -4847,6 +5151,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
@@ -4854,7 +5161,8 @@
         "usePulsoDoEsqueleto",
         "useFaseDoEsqueleto"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "giro": {
       "components": [
@@ -4893,11 +5201,14 @@
               "type": "string",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "icon-names": {
       "components": [
@@ -4905,17 +5216,22 @@
           "name": "NOMES_BOLD",
           "kind": "const",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "NOMES_PHOSPHOR",
           "kind": "const",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "icon": {
       "components": [
@@ -4964,6 +5280,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -4983,16 +5302,21 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "index": {
       "components": [],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/native"
     },
     "inputs": {
       "components": [
@@ -5085,6 +5409,9 @@
                 "success"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -5138,6 +5465,9 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -5151,6 +5481,9 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -5278,6 +5611,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -5307,6 +5643,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -5320,6 +5659,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -5339,6 +5681,9 @@
               "type": "number",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -5358,6 +5703,9 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -5482,6 +5830,9 @@
               "type": "AureaIconRegistry",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -5556,6 +5907,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -5627,6 +5981,12 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
+          ],
+          "members": [
+            "Item"
           ]
         },
         {
@@ -5721,6 +6081,9 @@
                 "emphasis"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -5786,6 +6149,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -5866,6 +6232,9 @@
               "type": "(checked: boolean) => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -5999,6 +6368,9 @@
               "type": "number",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
@@ -6006,7 +6378,8 @@
         "useCampo",
         "useGrupoDeCampo"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "layout": {
       "components": [
@@ -6083,6 +6456,9 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -6124,6 +6500,9 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -6143,6 +6522,9 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -6165,6 +6547,9 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -6200,11 +6585,15 @@
                 "between"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "menu": {
       "components": [
@@ -6254,6 +6643,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -6302,11 +6694,15 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "midia": {
       "components": [
@@ -6351,7 +6747,9 @@
               "type": "string",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "Gallery",
@@ -6412,6 +6810,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -6496,11 +6897,15 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "moldura": {
       "components": [
@@ -6546,11 +6951,14 @@
               "type": "string",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "movimento": {
       "components": [],
@@ -6558,7 +6966,8 @@
         "useReduceMotion",
         "useMarcarPrimeiraTela"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "navigation": {
       "components": [
@@ -6639,6 +7048,9 @@
                 "bar-light"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -6678,6 +7090,9 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -6712,6 +7127,9 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -6780,6 +7198,9 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -6839,6 +7260,9 @@
                 "plain"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -6878,11 +7302,15 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "numero": {
       "components": [
@@ -7009,11 +7437,15 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "overlays": {
       "components": [
@@ -7088,6 +7520,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -7149,6 +7584,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -7210,6 +7648,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -7268,11 +7709,15 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "rolagem": {
       "components": [
@@ -7321,11 +7766,14 @@
               "type": "boolean",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "screen": {
       "components": [
@@ -7340,7 +7788,9 @@
               "type": "boolean",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "Screen",
@@ -7399,13 +7849,17 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [
         "useRecuoDoSistema"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "sistema": {
       "components": [
@@ -7493,6 +7947,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native/system"
           ]
         },
         {
@@ -7575,11 +8032,15 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native/system"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/native/system"
     },
     "strings": {
       "components": [
@@ -7587,18 +8048,23 @@
           "name": "AUREA_UNIVERSAL_STATES",
           "kind": "const",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [
+            "@aurea-uds/native"
+          ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "superficie": {
       "components": [],
       "hooks": [
         "useNaSuperficie"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "text": {
       "components": [
@@ -7650,6 +8116,9 @@
               "type": "React.ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -7713,6 +8182,9 @@
                 "h6"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -7773,6 +8245,9 @@
                 "body-xs"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -7890,11 +8365,15 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "theme": {
       "components": [
@@ -8020,6 +8499,9 @@
               "type": "(d: AureaDensity) => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -8033,7 +8515,9 @@
               "type": "React.ReactNode",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "TemaDentro",
@@ -8055,7 +8539,9 @@
               "type": "React.ReactNode",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [
@@ -8068,7 +8554,8 @@
         "useTokensDoApp",
         "usePeleSobreAMarca"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "toast": {
       "components": [
@@ -8095,6 +8582,9 @@
               "type": "LugarNaPilha",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         },
         {
@@ -8138,18 +8628,23 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/native"
           ]
         }
       ],
       "hooks": [
         "useToast"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "tokens": {
       "components": [],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "vida-dados": {
       "components": [],
@@ -8158,7 +8653,8 @@
         "useTendenciaQueEntra",
         "useNovidadeQueEntra"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "vida-graficos": {
       "components": [],
@@ -8168,7 +8664,8 @@
         "useContagemQueComeca",
         "useTrilhaQueSeDesenha"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "vida": {
       "components": [
@@ -8201,7 +8698,9 @@
               "type": "() => void",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "TextoBrilhando",
@@ -8214,7 +8713,9 @@
               "type": "(camada: \"base\" | \"faixa\" | \"parado\") => React.ReactElement",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "TextoQueTroca",
@@ -8239,7 +8740,9 @@
               "type": "1 | -1",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [
@@ -8263,7 +8766,8 @@
         "useSobeQuandoEscolhido",
         "useForcaQueVolta"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     }
   }
 }

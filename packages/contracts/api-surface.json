@@ -7,7 +7,527 @@
     "componentes": 163,
     "hooks": 53,
     "aliasesLiterais": 132,
-    "propsDistintas": 480
+    "propsDistintas": 480,
+    "componentesPublicos": 142,
+    "componentesInternos": 21,
+    "hooksInternos": 44
+  },
+  "_projecao": "entryPoints: o que cada porta do package.json exporta (o import que funciona). internal: o que nenhuma porta exporta — detalhe de implementação, fora do contrato. Em cada componente, entryPoints diz de onde ele se importa e members, os membros compostos (Card.Header).",
+  "entryPoints": {
+    "@aurea-uds/react": {
+      "module": "index",
+      "components": [
+        "AccessGate",
+        "Accordion",
+        "AgentCard",
+        "AgentInspector",
+        "AgentStatus",
+        "Alert",
+        "AppShell",
+        "AspectRatio",
+        "AureaProvider",
+        "AutomationCard",
+        "Avatar",
+        "AvatarGroup",
+        "Badge",
+        "Banner",
+        "BlockEditor",
+        "BottomNav",
+        "Breadcrumb",
+        "Button",
+        "ButtonGroup",
+        "Card",
+        "Carousel",
+        "Checkbox",
+        "CheckboxGroup",
+        "Chip",
+        "CloseButton",
+        "Cluster",
+        "Code",
+        "CodeBlock",
+        "Collapsible",
+        "ColorArea",
+        "ColorField",
+        "ColorPicker",
+        "ColorSwatch",
+        "Combobox",
+        "CommandPalette",
+        "CommandPaletteShell",
+        "ConfirmDialog",
+        "Container",
+        "ContainerScope",
+        "ContextMenu",
+        "CostMeter",
+        "DataList",
+        "DataState",
+        "DateField",
+        "Dialog",
+        "Drawer",
+        "DropdownMenu",
+        "EmptyState",
+        "ESCALA",
+        "ESCALA_CONTAINER",
+        "EventStream",
+        "Field",
+        "FileInput",
+        "Form",
+        "Gallery",
+        "Grid",
+        "Header",
+        "Heading",
+        "HealthMatrix",
+        "HoverCard",
+        "HumanApproval",
+        "Icon",
+        "IconButton",
+        "Image",
+        "Input",
+        "InputGroup",
+        "InputGroupAddon",
+        "InterAgentMessage",
+        "InvocationPanel",
+        "Kbd",
+        "KPI",
+        "Label",
+        "Link",
+        "ListBox",
+        "LogStream",
+        "MediaEmbed",
+        "MediaPlayer",
+        "MediaPlayerShell",
+        "MemoryLedger",
+        "Menubar",
+        "MessageComposer",
+        "MessageList",
+        "ModelUsage",
+        "MultiCombobox",
+        "NavList",
+        "NotificationCenter",
+        "NumberField",
+        "OTPField",
+        "Pagination",
+        "Paragraph",
+        "PasswordField",
+        "Popover",
+        "Progress",
+        "ProgressCircle",
+        "Prose",
+        "Radio",
+        "RadioGroup",
+        "Range",
+        "SearchField",
+        "Section",
+        "SegmentedControl",
+        "Select",
+        "Separator",
+        "Sidebar",
+        "Skeleton",
+        "Slider",
+        "SortableList",
+        "Spinner",
+        "Stack",
+        "Status",
+        "Stepper",
+        "Switch",
+        "Table",
+        "TableOfContents",
+        "Tabs",
+        "TagGroup",
+        "TaskQueue",
+        "Text",
+        "Textarea",
+        "ThemeToggle",
+        "TimeField",
+        "Timeline",
+        "Toggle",
+        "ToggleGroup",
+        "Toolbar",
+        "ToolbarButton",
+        "ToolbarGroup",
+        "ToolbarSeparator",
+        "ToolPermission",
+        "Tooltip",
+        "Topbar",
+        "TraceTimeline",
+        "TreeView"
+      ],
+      "hooks": [
+        "useAureaStrings",
+        "useAureaTheme",
+        "useDensity",
+        "useResponsiveValue",
+        "useSidebar",
+        "useSpriteUrl",
+        "useTheme",
+        "useToast",
+        "useValorResponsivo"
+      ],
+      "otherValues": 14
+    },
+    "@aurea-uds/react/actions": {
+      "module": "actions",
+      "components": [
+        "Button",
+        "ButtonGroup",
+        "CloseButton",
+        "IconButton",
+        "ThemeToggle",
+        "Toggle",
+        "ToggleGroup",
+        "Toolbar",
+        "ToolbarButton",
+        "ToolbarGroup",
+        "ToolbarSeparator"
+      ],
+      "hooks": [],
+      "otherValues": 1
+    },
+    "@aurea-uds/react/inputs": {
+      "module": "inputs",
+      "components": [
+        "BlockEditor",
+        "Checkbox",
+        "CheckboxGroup",
+        "ColorArea",
+        "ColorField",
+        "ColorPicker",
+        "Combobox",
+        "DateField",
+        "Field",
+        "FileInput",
+        "Form",
+        "Input",
+        "InputGroup",
+        "InputGroupAddon",
+        "Label",
+        "ListBox",
+        "MultiCombobox",
+        "NumberField",
+        "OTPField",
+        "PasswordField",
+        "Radio",
+        "RadioGroup",
+        "Range",
+        "SearchField",
+        "SegmentedControl",
+        "Select",
+        "Slider",
+        "Switch",
+        "TagGroup",
+        "Textarea",
+        "TimeField"
+      ],
+      "hooks": [],
+      "otherValues": 1
+    },
+    "@aurea-uds/react/navigation": {
+      "module": "navigation",
+      "components": [
+        "BottomNav",
+        "Breadcrumb",
+        "CommandPalette",
+        "CommandPaletteShell",
+        "Header",
+        "NavList",
+        "Pagination",
+        "Sidebar",
+        "Stepper",
+        "TableOfContents",
+        "Tabs",
+        "Topbar",
+        "TreeView"
+      ],
+      "hooks": [
+        "useSidebar"
+      ],
+      "otherValues": 0
+    },
+    "@aurea-uds/react/overlays": {
+      "module": "overlays",
+      "components": [
+        "AccessGate",
+        "ConfirmDialog",
+        "ContextMenu",
+        "Dialog",
+        "Drawer",
+        "DropdownMenu",
+        "HoverCard",
+        "Menubar",
+        "Popover",
+        "Tooltip"
+      ],
+      "hooks": [],
+      "otherValues": 0
+    },
+    "@aurea-uds/react/disclosure": {
+      "module": "disclosure",
+      "components": [
+        "Accordion",
+        "Collapsible"
+      ],
+      "hooks": [],
+      "otherValues": 0
+    },
+    "@aurea-uds/react/feedback": {
+      "module": "feedback",
+      "components": [
+        "Alert",
+        "Badge",
+        "Banner",
+        "Chip",
+        "DataState",
+        "EmptyState",
+        "NotificationCenter",
+        "Progress",
+        "Skeleton",
+        "Spinner",
+        "Status"
+      ],
+      "hooks": [],
+      "otherValues": 1
+    },
+    "@aurea-uds/react/data-display": {
+      "module": "data-display",
+      "components": [
+        "Code",
+        "DataList",
+        "Heading",
+        "Kbd",
+        "KPI",
+        "Paragraph",
+        "Prose",
+        "SortableList",
+        "Table",
+        "Text",
+        "Timeline"
+      ],
+      "hooks": [],
+      "otherValues": 0
+    },
+    "@aurea-uds/react/identity": {
+      "module": "identity",
+      "components": [
+        "Avatar",
+        "AvatarGroup"
+      ],
+      "hooks": [],
+      "otherValues": 0
+    },
+    "@aurea-uds/react/media": {
+      "module": "media",
+      "components": [
+        "Carousel",
+        "Gallery",
+        "Image",
+        "MediaEmbed",
+        "MediaPlayer",
+        "MediaPlayerShell"
+      ],
+      "hooks": [],
+      "otherValues": 1
+    },
+    "@aurea-uds/react/code": {
+      "module": "code",
+      "components": [
+        "CodeBlock",
+        "LogStream"
+      ],
+      "hooks": [],
+      "otherValues": 0
+    },
+    "@aurea-uds/react/communication": {
+      "module": "communication",
+      "components": [
+        "MessageComposer",
+        "MessageList"
+      ],
+      "hooks": [],
+      "otherValues": 0
+    },
+    "@aurea-uds/react/layout": {
+      "module": "layout",
+      "components": [
+        "AppShell",
+        "AspectRatio",
+        "Card",
+        "Cluster",
+        "Container",
+        "Grid",
+        "Section",
+        "Separator",
+        "Stack"
+      ],
+      "hooks": [],
+      "otherValues": 0
+    },
+    "@aurea-uds/react/system": {
+      "module": "system",
+      "components": [
+        "AureaProvider",
+        "Icon"
+      ],
+      "hooks": [
+        "useAureaTheme",
+        "useToast"
+      ],
+      "otherValues": 0
+    },
+    "@aurea-uds/react/code-editor": {
+      "module": "code-editor",
+      "components": [
+        "CodeEditor"
+      ],
+      "hooks": [],
+      "otherValues": 2
+    },
+    "@aurea-uds/react/code-highlight": {
+      "module": "code-highlight",
+      "components": [],
+      "hooks": [],
+      "otherValues": 2
+    },
+    "@aurea-uds/react/data-grid": {
+      "module": "data-grid",
+      "components": [
+        "DataGrid"
+      ],
+      "hooks": [],
+      "otherValues": 0
+    },
+    "@aurea-uds/react/qrcode": {
+      "module": "qrcode",
+      "components": [
+        "QRCode"
+      ],
+      "hooks": [],
+      "otherValues": 0
+    },
+    "@aurea-uds/react/chart": {
+      "module": "chart",
+      "components": [
+        "Chart",
+        "ChartLegend",
+        "ChartTooltip"
+      ],
+      "hooks": [],
+      "otherValues": 0
+    },
+    "@aurea-uds/react/calendar": {
+      "module": "calendar",
+      "components": [
+        "Calendar",
+        "DatePicker"
+      ],
+      "hooks": [],
+      "otherValues": 0
+    },
+    "@aurea-uds/react/graph": {
+      "module": "graph",
+      "components": [
+        "DependencyGraph"
+      ],
+      "hooks": [],
+      "otherValues": 0
+    },
+    "@aurea-uds/react/graph-worker": {
+      "module": "graph-worker",
+      "components": [],
+      "hooks": [],
+      "otherValues": 0
+    },
+    "@aurea-uds/react/agents": {
+      "module": "agents",
+      "components": [
+        "AgentCard",
+        "AgentInspector",
+        "AgentStatus",
+        "AutomationCard",
+        "CostMeter",
+        "EventStream",
+        "HealthMatrix",
+        "HumanApproval",
+        "InterAgentMessage",
+        "InvocationPanel",
+        "MemoryLedger",
+        "ModelUsage",
+        "TaskQueue",
+        "ToolPermission",
+        "TraceTimeline"
+      ],
+      "hooks": [],
+      "otherValues": 0
+    }
+  },
+  "internal": {
+    "components": [
+      "color#COLOR_CHANNELS",
+      "escala#PONTOS_CONTAINER_DESC",
+      "escala#PONTOS_DESC",
+      "icon-names#NOMES_BOLD",
+      "icon-names#NOMES_PHOSPHOR",
+      "molas#MOLAS",
+      "vida-agentes-client#RotuloQueEntra",
+      "vida-agentes-client#TextoQueChega",
+      "vida-client#EsqueletoQueRevela",
+      "vida-client#NumeroQueRola",
+      "vida-client#TextoQueTroca",
+      "vida-conteudo-client#AncoraDoSelo",
+      "vida-conteudo-client#PilhaDeRetratos",
+      "vida-conteudo-client#SeloQueTroca",
+      "vida-dados-client#TendenciaQueEntra",
+      "vida-dados-client#TrilhaQueRecebe",
+      "vida-graficos-client#ContagemQueComeca",
+      "vida-graficos-client#FitaQueCresce",
+      "vida-graficos-client#LinhaQueAnda",
+      "vida-graficos-client#NoQueCresce",
+      "vida-graficos-client#ParticulasDoFluxo"
+    ],
+    "hooks": [
+      "internal#useDeslize",
+      "internal#useReorder",
+      "internal#usePortalContainer",
+      "vida-agentes-client#useListaQueRecebe",
+      "vida-agentes-client#useDetalhesQueAbrem",
+      "vida-agentes-client#useEstadoQueTroca",
+      "vida-agentes-client#useDecisaoQueSobe",
+      "vida-agentes-client#usePontosQueSeApagam",
+      "vida-agentes-client#useConectoresDoRastro",
+      "vida-agentes-client#useDestaqueDaSaude",
+      "vida-client#useLarguraComMola",
+      "vida-client#useIconesQueTrocam",
+      "vida-client#useSegurar",
+      "vida-client#useSliderElastico",
+      "vida-client#useAlturaComMola",
+      "vida-client#useFilaQueAnda",
+      "vida-client#useDestaqueQueDesliza",
+      "vida-client#useSobeQuandoMuda",
+      "vida-client#useTrocaDoIcone",
+      "vida-client#useValorQueChega",
+      "vida-client#useVistoQueSeDesenha",
+      "vida-client#useDestaqueAcompanhaALargura",
+      "vida-client#useTomQueMuda",
+      "vida-client#useMomentoDoIcone",
+      "vida-client#useTelaEstreita",
+      "vida-client#useFolhaQueArrasta",
+      "vida-client#useLinhasQueDeslizam",
+      "vida-client#useTamanhoComMola",
+      "vida-client#useCartaoSeguido",
+      "vida-client#useListaComSaida",
+      "vida-client#useRegiaoQueRevela",
+      "vida-client#useRelogioDoAnel",
+      "vida-client#useDestaqueDoRadio",
+      "vida-client#useSaltoComMola",
+      "vida-client#useForcaNoLimite",
+      "vida-client#useImpulso",
+      "vida-dados-client#useLinhasQueDeslizam",
+      "vida-graficos-client#useEscolhidoQueViaja",
+      "vida-graficos-client#useSelecaoQueSalta",
+      "vida-graficos-client#useColunaEmDestaque",
+      "vida-graficos-client#useNumerosQueRolam",
+      "vida-graficos-client#useVistosQueEntram",
+      "vida-graficos-client#useTrilhaQueSeDesenha",
+      "vida-graficos-client#useJanelaQueNasce"
+    ]
   },
   "aliases": {
     "ButtonVariant": {
@@ -3195,6 +3715,10 @@
               "type": "string | false",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/actions"
           ]
         },
         {
@@ -3269,6 +3793,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/actions"
           ]
         },
         {
@@ -3294,6 +3822,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/actions"
           ]
         },
         {
@@ -3475,6 +4007,10 @@
               "type": "AureaIcon",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/actions"
           ]
         },
         {
@@ -3525,6 +4061,10 @@
                 "none"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/actions"
           ]
         },
         {
@@ -3630,6 +4170,10 @@
               "values": null,
               "requiredInSomeForms": true
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/actions"
           ]
         },
         {
@@ -3727,6 +4271,10 @@
                 "brand"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/actions"
           ]
         },
         {
@@ -3768,6 +4316,10 @@
                 "brand"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/actions"
           ]
         },
         {
@@ -3953,6 +4505,10 @@
                 "brand"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/actions"
           ]
         },
         {
@@ -3966,17 +4522,26 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/actions"
           ]
         },
         {
           "name": "ToolbarSeparator",
           "kind": "function",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/actions"
+          ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/actions"
     },
     "agents": {
       "components": [
@@ -4034,6 +4599,10 @@
               "type": "ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/agents"
           ]
         },
         {
@@ -4053,6 +4622,10 @@
               "type": "Array<{ label: string; items: Array<{ term: string; value: ReactNode; }>; }>",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/agents"
           ]
         },
         {
@@ -4079,6 +4652,10 @@
               "type": "ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/agents"
           ]
         },
         {
@@ -4149,6 +4726,10 @@
               "type": "ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/agents"
           ]
         },
         {
@@ -4219,6 +4800,10 @@
               "type": "number[]",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/agents"
           ]
         },
         {
@@ -4256,6 +4841,10 @@
               "type": "() => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/agents"
           ]
         },
         {
@@ -4287,6 +4876,10 @@
               "type": "(id: string) => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/agents"
           ]
         },
         {
@@ -4355,6 +4948,10 @@
               "type": "() => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/agents"
           ]
         },
         {
@@ -4374,6 +4971,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/agents"
           ]
         },
         {
@@ -4411,6 +5012,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/agents"
           ]
         },
         {
@@ -4436,6 +5041,10 @@
               "type": "React.RefObject<HTMLElement | null>",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/agents"
           ]
         },
         {
@@ -4477,6 +5086,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/agents"
           ]
         },
         {
@@ -4502,6 +5115,10 @@
               "type": "(task: QueueTask) => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/agents"
           ]
         },
         {
@@ -4527,6 +5144,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/agents"
           ]
         },
         {
@@ -4552,11 +5173,16 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/agents"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/agents"
     },
     "calendar": {
       "components": [
@@ -4571,6 +5197,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react/calendar"
           ]
         },
         {
@@ -4707,11 +5336,15 @@
               "type": "(d: Date) => void | (r: DateRange) => void | (d: Date) => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react/calendar"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/calendar"
     },
     "chart": {
       "components": [
@@ -4744,23 +5377,33 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react/chart"
           ]
         },
         {
           "name": "ChartLegend",
           "kind": "function",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [
+            "@aurea-uds/react/chart"
+          ]
         },
         {
           "name": "ChartTooltip",
           "kind": "function",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [
+            "@aurea-uds/react/chart"
+          ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/chart"
     },
     "code-client": {
       "components": [
@@ -4856,11 +5499,16 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/code"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "code-editor": {
       "components": [
@@ -4905,21 +5553,27 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react/code-editor"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/code-editor"
     },
     "code-highlight": {
       "components": [],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/code-highlight"
     },
     "code": {
       "components": [],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/code"
     },
     "color": {
       "components": [
@@ -4927,11 +5581,14 @@
           "name": "COLOR_CHANNELS",
           "kind": "const",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "communication": {
       "components": [
@@ -5024,6 +5681,10 @@
               "type": "() => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/communication"
           ]
         },
         {
@@ -5097,11 +5758,16 @@
               "type": "(message: ChatMessage, reaction: ChatReaction) => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/communication"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/communication"
     },
     "data-display-client": {
       "components": [
@@ -5128,6 +5794,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/data-display"
           ]
         },
         {
@@ -5192,16 +5862,22 @@
               "type": "number",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/data-display"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "data-display": {
       "components": [],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/data-display"
     },
     "data-grid": {
       "components": [
@@ -5460,11 +6136,15 @@
               "type": "(rows: T[], scope: { count: number; filtered: boolean; selected: boolean; }) => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react/data-grid"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/data-grid"
     },
     "date-field": {
       "components": [
@@ -5555,6 +6235,10 @@
               "type": "(date: Date | null) => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -5650,11 +6334,16 @@
               "type": "12 | 24",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "disclosure": {
       "components": [
@@ -5735,6 +6424,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/disclosure"
           ]
         },
         {
@@ -5784,11 +6477,16 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/disclosure"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/disclosure"
     },
     "escala": {
       "components": [
@@ -5796,29 +6494,40 @@
           "name": "ESCALA",
           "kind": "const",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [
+            "@aurea-uds/react"
+          ]
         },
         {
           "name": "ESCALA_CONTAINER",
           "kind": "const",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [
+            "@aurea-uds/react"
+          ]
         },
         {
           "name": "PONTOS_CONTAINER_DESC",
           "kind": "const",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "PONTOS_DESC",
           "kind": "const",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "feedback-client": {
       "components": [
@@ -5887,6 +6596,10 @@
               "type": "ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/feedback"
           ]
         },
         {
@@ -6001,6 +6714,10 @@
               "type": "() => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/feedback"
           ]
         },
         {
@@ -6073,6 +6790,10 @@
               "type": "(error: unknown, info: React.ErrorInfo) => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/feedback"
           ]
         },
         {
@@ -6135,6 +6856,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/feedback"
           ]
         },
         {
@@ -6183,6 +6908,10 @@
                 "left"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/feedback"
           ]
         },
         {
@@ -6213,6 +6942,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/feedback"
           ]
         },
         {
@@ -6251,16 +6984,22 @@
                 "degraded"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/feedback"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "feedback": {
       "components": [],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/feedback"
     },
     "file-input": {
       "components": [
@@ -6389,21 +7128,28 @@
               "type": "(files: File[]) => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "graph-geometria": {
       "components": [],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "graph-worker": {
       "components": [],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/graph-worker"
     },
     "graph": {
       "components": [
@@ -6666,11 +7412,15 @@
               "type": "() => Worker",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react/graph"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/graph"
     },
     "icon-names": {
       "components": [
@@ -6678,17 +7428,22 @@
           "name": "NOMES_BOLD",
           "kind": "const",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "NOMES_PHOSPHOR",
           "kind": "const",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "identity-client": {
       "components": [
@@ -6753,21 +7508,28 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/identity"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "identity": {
       "components": [],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/identity"
     },
     "index": {
       "components": [],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react"
     },
     "inputs-client": {
       "components": [
@@ -6800,6 +7562,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -6861,6 +7627,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -6978,6 +7748,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -7131,6 +7905,10 @@
               "type": "boolean | \"true\" | \"false\"",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -7213,6 +7991,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -7356,6 +8138,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -7430,6 +8216,10 @@
                 "lg"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -7449,6 +8239,10 @@
               "type": "(values: Record<string, unknown>) => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -7481,6 +8275,10 @@
                 "secondary"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -7534,6 +8332,10 @@
               "type": "(id: string) => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -7643,6 +8445,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -7783,6 +8589,10 @@
                 "lg"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -7883,6 +8693,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -7930,6 +8744,10 @@
               "type": "(visible: boolean) => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -8031,6 +8849,13 @@
                 "none"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
+          ],
+          "members": [
+            "Item"
           ]
         },
         {
@@ -8084,6 +8909,10 @@
               "type": "(query: string) => void",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -8184,6 +9013,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -8255,6 +9088,10 @@
               "type": "AureaIcon | false",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -8411,6 +9248,10 @@
                 "hsb"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -8513,16 +9354,22 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "inputs": {
       "components": [],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/inputs"
     },
     "internal": {
       "components": [],
@@ -8535,7 +9382,8 @@
         "useDensity",
         "usePortalContainer"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "layout-client": {
       "components": [
@@ -8794,6 +9642,13 @@
                 "lg"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/layout"
+          ],
+          "members": [
+            "SidebarToggle"
           ]
         },
         {
@@ -8827,16 +9682,22 @@
               "type": "ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/layout"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "layout": {
       "components": [],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/layout"
     },
     "markup": {
       "components": [
@@ -8851,6 +9712,10 @@
               "type": "number",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/layout"
           ]
         },
         {
@@ -8898,6 +9763,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/identity"
           ]
         },
         {
@@ -9072,6 +9941,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/feedback"
           ]
         },
         {
@@ -9116,6 +9989,18 @@
               "type": "never",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/layout"
+          ],
+          "members": [
+            "Media",
+            "Header",
+            "Title",
+            "Description",
+            "Content",
+            "Footer"
           ]
         },
         {
@@ -9183,6 +10068,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -9357,6 +10246,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/feedback"
           ]
         },
         {
@@ -9416,6 +10309,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/layout"
           ]
         },
         {
@@ -9483,6 +10380,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/data-display"
           ]
         },
         {
@@ -9587,6 +10488,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react"
           ]
         },
         {
@@ -9608,6 +10512,10 @@
                 "full"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/layout"
           ]
         },
         {
@@ -9631,6 +10539,10 @@
                 "inline"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/data-display"
           ]
         },
         {
@@ -9680,6 +10592,13 @@
               "type": "number",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/layout"
+          ],
+          "members": [
+            "Item"
           ]
         },
         {
@@ -9823,6 +10742,10 @@
               "type": "ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/navigation"
           ]
         },
         {
@@ -9896,6 +10819,10 @@
               "type": "HeadingLevel",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/data-display"
           ]
         },
         {
@@ -9925,6 +10852,10 @@
                 "lg"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -9950,13 +10881,21 @@
                 "block"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
           "name": "Kbd",
           "kind": "function",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/data-display"
+          ]
         },
         {
           "name": "KPI",
@@ -10035,6 +10974,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/data-display"
           ]
         },
         {
@@ -10054,6 +10997,10 @@
               "type": "ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -10079,6 +11026,9 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react"
           ]
         },
         {
@@ -10092,13 +11042,21 @@
               "type": "Array<{ time?: string; level?: string; text: string; }>",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/code"
           ]
         },
         {
           "name": "MediaPlayerShell",
           "kind": "function",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/media"
+          ]
         },
         {
           "name": "Paragraph",
@@ -10175,6 +11133,10 @@
                 "xs"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/data-display"
           ]
         },
         {
@@ -10241,6 +11203,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/feedback"
           ]
         },
         {
@@ -10295,13 +11261,20 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react"
           ]
         },
         {
           "name": "Prose",
           "kind": "function",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/data-display"
+          ]
         },
         {
           "name": "Radio",
@@ -10345,6 +11318,10 @@
                 "start"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -10361,6 +11338,10 @@
                 "vertical"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -10507,6 +11488,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/layout"
           ]
         },
         {
@@ -10551,6 +11536,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/feedback"
           ]
         },
         {
@@ -10604,6 +11593,10 @@
                 "between"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/layout"
           ]
         },
         {
@@ -10663,6 +11656,10 @@
                 "start"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -10795,6 +11792,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/data-display"
           ]
         },
         {
@@ -10821,6 +11822,10 @@
                 "secondary"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/inputs"
           ]
         },
         {
@@ -10846,6 +11851,10 @@
                 "contrast"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/data-display"
           ]
         },
         {
@@ -10989,11 +11998,16 @@
               "type": "ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/navigation"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "media-client": {
       "components": [
@@ -11032,6 +12046,10 @@
               "type": "boolean | number",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/media"
           ]
         },
         {
@@ -11120,6 +12138,10 @@
               "type": "number | string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/media"
           ]
         },
         {
@@ -11174,6 +12196,10 @@
               "type": "AureaIcon | false",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/media"
           ]
         },
         {
@@ -11217,6 +12243,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/media"
           ]
         },
         {
@@ -11245,16 +12275,22 @@
               "type": "ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/media"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "media": {
       "components": [],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/media"
     },
     "molas": {
       "components": [
@@ -11262,11 +12298,14 @@
           "name": "MOLAS",
           "kind": "const",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "navigation-client": {
       "components": [
@@ -11351,6 +12390,10 @@
                 "bar-light"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/navigation"
           ]
         },
         {
@@ -11370,6 +12413,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/navigation"
           ]
         },
         {
@@ -11440,6 +12487,10 @@
               "type": "ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/navigation"
           ]
         },
         {
@@ -11483,6 +12534,10 @@
               "type": "ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/navigation"
           ]
         },
         {
@@ -11517,6 +12572,10 @@
               "type": "ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/navigation"
           ]
         },
         {
@@ -11582,6 +12641,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/navigation"
           ]
         },
         {
@@ -11690,6 +12753,18 @@
               "type": "ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/navigation"
+          ],
+          "members": [
+            "Brand",
+            "User",
+            "Nav",
+            "Show",
+            "Provider",
+            "Toggle"
           ]
         },
         {
@@ -11764,6 +12839,10 @@
               "type": "ReactNode",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/navigation"
           ]
         },
         {
@@ -11805,6 +12884,10 @@
                 "track"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/navigation"
           ]
         },
         {
@@ -11885,6 +12968,10 @@
                 "end"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/navigation"
           ]
         },
         {
@@ -11934,18 +13021,24 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/navigation"
           ]
         }
       ],
       "hooks": [
         "useSidebar"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "navigation": {
       "components": [],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/navigation"
     },
     "overlays": {
       "components": [
@@ -11989,6 +13082,10 @@
               "values": null,
               "requiredInSomeForms": true
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/overlays"
           ]
         },
         {
@@ -12074,6 +13171,10 @@
                 "bottom"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/overlays"
           ]
         },
         {
@@ -12105,6 +13206,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/overlays"
           ]
         },
         {
@@ -12203,6 +13308,10 @@
               "type": "React.RefObject<HTMLElement | null>",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/overlays"
           ]
         },
         {
@@ -12269,6 +13378,10 @@
               "type": "DrawerSnapPoint",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/overlays"
           ]
         },
         {
@@ -12321,6 +13434,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/overlays"
           ]
         },
         {
@@ -12351,6 +13468,10 @@
                 "left"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/overlays"
           ]
         },
         {
@@ -12403,6 +13524,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/overlays"
           ]
         },
         {
@@ -12445,6 +13570,10 @@
               "type": "boolean",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/overlays"
           ]
         },
         {
@@ -12493,16 +13622,22 @@
               "type": "number",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/overlays"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/overlays"
     },
     "pure": {
       "components": [],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "qrcode": {
       "components": [
@@ -12545,11 +13680,15 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react/qrcode"
           ]
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/qrcode"
     },
     "responsivo-runtime": {
       "components": [
@@ -12570,6 +13709,9 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react"
           ]
         }
       ],
@@ -12577,7 +13719,8 @@
         "useResponsiveValue",
         "useValorResponsivo"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "system": {
       "components": [
@@ -12709,6 +13852,10 @@
                 "lime"
               ]
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/system"
           ]
         },
         {
@@ -12761,6 +13908,10 @@
               "type": "string",
               "values": null
             }
+          ],
+          "entryPoints": [
+            "@aurea-uds/react",
+            "@aurea-uds/react/system"
           ]
         }
       ],
@@ -12768,7 +13919,8 @@
         "useAureaTheme",
         "useToast"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": "@aurea-uds/react/system"
     },
     "vida-agentes-client": {
       "components": [
@@ -12795,7 +13947,9 @@
               "type": "React.ReactNode",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "TextoQueChega",
@@ -12814,7 +13968,9 @@
               "type": "boolean",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [
@@ -12826,7 +13982,8 @@
         "useConectoresDoRastro",
         "useDestaqueDaSaude"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "vida-client": {
       "components": [
@@ -12853,7 +14010,9 @@
               "type": "React.ReactNode",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "NumeroQueRola",
@@ -12887,7 +14046,9 @@
               "type": "() => void",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "TextoQueTroca",
@@ -12906,7 +14067,9 @@
               "type": "1 | -1",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [
@@ -12937,7 +14100,8 @@
         "useForcaNoLimite",
         "useImpulso"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "vida-conteudo-client": {
       "components": [
@@ -12958,7 +14122,9 @@
               "type": "React.ReactElement | null",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "PilhaDeRetratos",
@@ -12983,7 +14149,9 @@
               "type": "string",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "SeloQueTroca",
@@ -13002,11 +14170,14 @@
               "type": "boolean",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "vida-dados-client": {
       "components": [
@@ -13043,7 +14214,9 @@
               "type": "ReactNode",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "TrilhaQueRecebe",
@@ -13068,13 +14241,16 @@
               "type": "ReactNode",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [
         "useLinhasQueDeslizam"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     },
     "vida-graficos-client": {
       "components": [
@@ -13095,31 +14271,41 @@
               "type": "(texto: string) => React.ReactElement",
               "values": null
             }
-          ]
+          ],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "FitaQueCresce",
           "kind": "function",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "LinhaQueAnda",
           "kind": "function",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "NoQueCresce",
           "kind": "function",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [],
+          "internal": true
         },
         {
           "name": "ParticulasDoFluxo",
           "kind": "function",
           "propsType": null,
-          "props": []
+          "props": [],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [
@@ -13131,7 +14317,8 @@
         "useTrilhaQueSeDesenha",
         "useJanelaQueNasce"
       ],
-      "clientDirective": false
+      "clientDirective": false,
+      "entryPoint": null
     }
   }
 }
