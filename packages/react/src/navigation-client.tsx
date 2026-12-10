@@ -830,7 +830,11 @@ return <SidebarStateContext.Provider value={estado}>{children}</SidebarStateCont
 // do título (1 e 12) ou dentro da lateral, ao lado da marca (13 a 15). `item`: uma linha da lista, "Recolher o menu", no pé da
 // lateral (a 11). Fora de um provedor, não desenha nada.
 // O `variant` aqui é o jeito do botão ("icon" ou "item"); a aparência é sempre a do botão fantasma, como o das quinze.
-function SidebarToggle({variant="icon",className,onClick,...props}:Omit<IconButtonProps,"icon"|"label"|"variant"|"children">&{variant?:"icon"|"item"}){
+// O que o botão de recolher NÃO aceita (a auditoria da Codex; o Victor, 10/12/2026: "Tirar do tipo nos dois"): ele é um botão
+// que recolhe a lateral — não é link (`href`, `target`, `rel`, `download`), não ocupa a largura nem cresce na fileira
+// (`fullWidth`, `grow`, `keepWidth`) e não fica ocupado (`loading`). O `AppShell.SidebarToggle` usa a mesma lista.
+type ForaDoBotaoDeRecolher="href"|"target"|"rel"|"download"|"fullWidth"|"grow"|"keepWidth"|"loading";
+function SidebarToggle({variant="icon",className,onClick,...props}:Omit<IconButtonProps,"icon"|"label"|"variant"|"children"|ForaDoBotaoDeRecolher>&{variant?:"icon"|"item"}){
 const estado=React.useContext(SidebarStateContext);
 const {collapsed}=React.useContext(SidebarContext);
 const s=useAureaStrings();
@@ -839,7 +843,7 @@ const rotulo=estado.collapsed?s.sidebarExpand:s.sidebarCollapse;
 const comum={"aria-expanded":!estado.collapsed,"aria-controls":estado.id,onClick:(e:React.MouseEvent<HTMLButtonElement>)=>{onClick?.(e);if(!e.defaultPrevented)estado.toggle()}};
 if(variant==="item"){
   // A linha é um botão do HTML: o que só o `IconButton` entende (tamanho, aparência, ocupado) não passa para ele.
-  const {size:_t,appearance:_a,tone:_o,loading:_l,leadingIcon:_li,trailingIcon:_ti,href:_h,fullWidth:_f,quiet:_q,grow:_g,render:_r,target:_tg,rel:_rl,download:_d,share:_s,kbd:_k,...html}=props;
+  const {size:_t,appearance:_a,tone:_o,leadingIcon:_li,trailingIcon:_ti,quiet:_q,render:_r,share:_s,kbd:_k,...html}=props;
   const linha=<button type="button" {...html} {...comum} className={cx("sidebar-item","sidebar-toggle-item",className)}><Icon name="sidebar-simple"/><span className={cx("sidebar-label",collapsed&&"sr-only")}>{rotulo}</span></button>;
   return collapsed?<Tooltip content={rotulo} side="right">{linha}</Tooltip>:linha;
 }

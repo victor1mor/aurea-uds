@@ -744,10 +744,6 @@ function SidebarProvider({ collapsed, defaultCollapsed = false, onCollapsedChang
     const estado = React.useMemo(() => ({ collapsed: valor, setCollapsed, toggle, collapsible, id: id ?? "aurea-sidebar" + gerado.replace(/:/g, "") }), [valor, setCollapsed, toggle, collapsible, id, gerado]);
     return _jsx(SidebarStateContext.Provider, { value: estado, children: children });
 }
-// O BOTÃO DE RECOLHER EM QUALQUER LUGAR (4-B). `icon`: o botão de ícone das quinze (o desenho de lateral, sem fundo) — ao lado
-// do título (1 e 12) ou dentro da lateral, ao lado da marca (13 a 15). `item`: uma linha da lista, "Recolher o menu", no pé da
-// lateral (a 11). Fora de um provedor, não desenha nada.
-// O `variant` aqui é o jeito do botão ("icon" ou "item"); a aparência é sempre a do botão fantasma, como o das quinze.
 function SidebarToggle({ variant = "icon", className, onClick, ...props }) {
     const estado = React.useContext(SidebarStateContext);
     const { collapsed } = React.useContext(SidebarContext);
@@ -759,7 +755,7 @@ function SidebarToggle({ variant = "icon", className, onClick, ...props }) {
             estado.toggle(); } };
     if (variant === "item") {
         // A linha é um botão do HTML: o que só o `IconButton` entende (tamanho, aparência, ocupado) não passa para ele.
-        const { size: _t, appearance: _a, tone: _o, loading: _l, leadingIcon: _li, trailingIcon: _ti, href: _h, fullWidth: _f, quiet: _q, grow: _g, render: _r, target: _tg, rel: _rl, download: _d, share: _s, kbd: _k, ...html } = props;
+        const { size: _t, appearance: _a, tone: _o, leadingIcon: _li, trailingIcon: _ti, quiet: _q, render: _r, share: _s, kbd: _k, ...html } = props;
         const linha = _jsxs("button", { type: "button", ...html, ...comum, className: cx("sidebar-item", "sidebar-toggle-item", className), children: [_jsx(Icon, { name: "sidebar-simple" }), _jsx("span", { className: cx("sidebar-label", collapsed && "sr-only"), children: rotulo })] });
         return collapsed ? _jsx(Tooltip, { content: rotulo, side: "right", children: linha }) : linha;
     }

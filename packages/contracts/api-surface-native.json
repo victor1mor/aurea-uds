@@ -6295,12 +6295,6 @@
               "values": null
             },
             {
-              "name": "secureTextEntry",
-              "optional": true,
-              "type": "boolean",
-              "values": null
-            },
-            {
               "name": "autoCapitalize",
               "optional": true,
               "type": "\"none\" | \"sentences\" | \"words\" | \"characters\"",
@@ -6327,12 +6321,6 @@
               "name": "onFocus",
               "optional": true,
               "type": "() => void",
-              "values": null
-            },
-            {
-              "name": "multiline",
-              "optional": true,
-              "type": "boolean",
               "values": null
             },
             {

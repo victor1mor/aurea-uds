@@ -190,7 +190,8 @@ function useLargura(query:string){
 // dele — o mesmo botão serve ao lado do título, dentro da lateral (ao lado da marca) e no pé, como linha.
 function ProvedorDaLateral({ligado,children,...p}:{ligado:boolean;collapsed:boolean;onCollapsedChange:(v:boolean)=>void;collapsible?:SidebarCollapsible;shortcut:boolean;children?:ReactNode}){
   return ligado?<Sidebar.Provider id={SHELL_NAV_ID} {...p}>{children}</Sidebar.Provider>:<>{children}</>}
-function AppShellSidebarToggle(props:Omit<IconButtonProps,"icon"|"label"|"onClick"|"variant">){return <Sidebar.Toggle {...props}/>}
+// Sem as props de link, de largura e de espera, como o `Sidebar.Toggle` (o Victor, 10/12/2026: "Tirar do tipo nos dois").
+function AppShellSidebarToggle(props:Omit<IconButtonProps,"icon"|"label"|"onClick"|"variant"|"href"|"target"|"rel"|"download"|"fullWidth"|"grow"|"keepWidth"|"loading">){return <Sidebar.Toggle {...props}/>}
 // O modo de leitura (o alto contraste, o texto grande) também na RAIZ da página (ADR-0090): menus, janelas e avisos abrem
 // fora do `AppShell`, presos ao fim do documento, e sem isto sairiam sem o modo. Devolve a raiz como estava ao sair.
 function useModoNaRaiz(atributo:string,valor:string|undefined){
