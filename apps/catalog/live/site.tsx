@@ -26,7 +26,7 @@ import {ChavesDeTema, ProvedorDoSite, TemaDoTopo} from "./tema";
 // A setinha do "Copy Markdown" (SITE-06, 18/10/2026), sob o mesmo provedor.
 import {AcoesDaPagina} from "./acoes";
 
-type Entrada = {label: string; href: string; group: string; description?: string; icon?: string; native?: string};
+import {destinoNaPlataforma, type EntradaDaBusca as Entrada} from "./busca-plataforma";
 declare global {interface Window {AUREA_SEARCH?: Entrada[]}}
 
 function Busca() {
@@ -92,11 +92,13 @@ function Busca() {
   }, [aberta]);
   const sugestoes = useMemo(() => [...todas.filter((e) => e.group === "Pages"),
     ...todas.filter((e) => e.group === "Getting Started").slice(0, 5)], [todas]);
-  const visiveis = useMemo(() => filtro === "all" && vazio ? sugestoes : todas.filter((e) => filtro === "all" || e.group === filtro),
-    [todas, filtro, vazio, sugestoes]);
+  // AUR-006: a peça sem página na plataforma escolhida (a só do nativo, com a chave em Web) sai da lista.
+  const visiveis = useMemo(() => filtro === "all" && vazio ? sugestoes
+    : todas.filter((e) => (filtro === "all" || e.group === filtro) && destinoNaPlataforma(e, plataforma) !== null),
+    [todas, filtro, vazio, sugestoes, plataforma]);
   // O `id` vem da posição na lista INTEIRA, para o mesmo item ter o mesmo `id` nas sugestões e nos resultados.
   const itens = useMemo(() => visiveis.map((e) => { const i = todas.indexOf(e);
-    const destino = plataforma === "native" && e.native ? e.native : e.href;
+    const destino = destinoNaPlataforma(e, plataforma) ?? e.href;
     return {id: `${e.group}-${i}`, label: e.label, group: e.group, description: e.description,
       icon: (e.icon ?? ICONE_DO_GRUPO[e.group] ?? "file") as never, tone: COR_DO_GRUPO[e.group] as never, href: destino,
       run: () => { location.href = `./${destino}`; }};

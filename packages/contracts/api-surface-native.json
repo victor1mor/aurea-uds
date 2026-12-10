@@ -2669,15 +2669,17 @@
             },
             {
               "name": "name",
-              "optional": false,
+              "optional": true,
               "type": "AureaIcon | undefined",
-              "values": null
+              "values": null,
+              "requiredInSomeForms": true
             },
             {
               "name": "icon",
-              "optional": false,
+              "optional": true,
               "type": "undefined | AureaIcon",
-              "values": null
+              "values": null,
+              "requiredInSomeForms": true
             }
           ]
         },
@@ -6033,7 +6035,7 @@
             },
             {
               "name": "variant",
-              "optional": false,
+              "optional": true,
               "type": "\"brand\" | Exclude<AureaCardVariant, \"brand\"> | Exclude<AureaCardVariant, \"brand\">",
               "values": [
                 "base",
@@ -6045,25 +6047,29 @@
                 "outline",
                 "raised",
                 "selected"
-              ]
+              ],
+              "requiredInSomeForms": true
             },
             {
               "name": "action",
-              "optional": false,
+              "optional": true,
               "type": "React.ReactNode | never | never",
-              "values": null
+              "values": null,
+              "requiredInSomeForms": true
             },
             {
               "name": "onPress",
-              "optional": false,
+              "optional": true,
               "type": "undefined | () => void",
-              "values": null
+              "values": null,
+              "requiredInSomeForms": true
             },
             {
               "name": "accessibilityLabel",
-              "optional": false,
+              "optional": true,
               "type": "string",
-              "values": null
+              "values": null,
+              "requiredInSomeForms": true
             },
             {
               "name": "disabled",

@@ -96,6 +96,40 @@ function parseMembers(body) {
   return props;
 }
 
+/** O bloco `{` em `i` é uma das formas de uma união? Devolve `{uniao, forma}` (a posição do `(` que abre a união e o número
+ *  da forma, contado pelos `|` de profundidade zero dentro dele), ou `null` para o bloco que vale sempre (`A & {…}`).
+ *  AUR-014: sem isto, as formas de `Base & ({variant?: …} | {variant: "brand"; action: …})` viravam uma lista só. */
+function formaDaUniao(corpo, i) {
+  let nivel = 0;
+  for (let j = i - 1; j >= 0; j--) {
+    const ch = corpo[j];
+    if ("})]".includes(ch) || (ch === ">" && corpo[j - 1] !== "=")) nivel++;
+    else if ("{[<".includes(ch)) { if (nivel === 0) return null; nivel--; }
+    else if (ch === "(") {
+      if (nivel > 0) { nivel--; continue; }
+      const grupo = balanced(corpo, j, "(", ")");
+      let forma = 0, prof = 0;
+      for (let k = j + 1; k < i; k++) {
+        const c = corpo[k];
+        if ("{([<".includes(c)) prof++;
+        else if ("})]".includes(c) || (c === ">" && corpo[k - 1] !== "=")) prof--;
+        else if (c === "|" && prof === 0) forma++;
+      }
+      // um `(…)` sem `|` de profundidade zero não é união: o bloco vale sempre
+      // quantas formas a união tem — uma forma que não é bloco (`(A | {…})`) conta, e entra na soma sem props
+      let barras = 0; prof = 0;
+      for (let k = 1; k < grupo.length - 1; k++) {
+        const c = grupo[k];
+        if ("{([<".includes(c)) prof++;
+        else if ("})]".includes(c) || (c === ">" && grupo[k - 1] !== "=")) prof--;
+        else if (c === "|" && prof === 0) barras++;
+      }
+      return barras ? {uniao: j, forma, total: barras + 1} : null;
+    }
+  }
+  return null;
+}
+
 const modules = {};
 const aliases = {};             // nome do tipo -> união literal
 const interfaces = {};          // nome da interface -> {props, extends, module}
@@ -140,7 +174,10 @@ for (const file of files) {
       for (let j = 0; j < corpo.length; j++) {
         if (corpo[j] !== "{") continue;
         const bloco = balanced(corpo, j, "{", "}");
-        props.push(...parseMembers(bloco));
+        // AUR-014: o bloco que é uma das FORMAS de uma união (`Base & ({…} | {…})`) leva o número da união e o da forma,
+        // para a soma saber quantas formas existem e em quais a prop é obrigatória.
+        const ramo = formaDaUniao(corpo, j);
+        props.push(...parseMembers(bloco).map((p) => (ramo ? {...p, ...ramo} : p)));
         j += bloco.length - 1;
       }
       const pais = [...corpo.matchAll(/(?:^|&)\s*([A-Za-z_$][\w$]*)\s*(?=&|$)/g)].map((x) => x[1]);
@@ -273,27 +310,64 @@ function resolveProps(name, seen = new Set()) {
   //
   // Isto vai se repetir. A união discriminada é o mecanismo do `G-API-02` para exigir, no TIPO, o
   // que hoje se pede em prosa — e o próximo a usá-la é o `items | children` do Menu.
-  const own = somarRamos(iface.props.map((p) => ({...p, values: expand(p.type)})));
+  const own = somarPorForma(iface.props.map((p) => ({...p, values: expand(p.type)})));
   const names = new Set(own.map((p) => p.name));
   return [...inherited.filter((p) => !names.has(p.name)), ...own];
 }
 
 // A soma dos ramos, separada para servir aos dois lugares onde uma união aparece: dentro de um tipo
 // (`CardProps`, acima) e direto no parâmetro do componente (`Base & (A | B)`, abaixo).
-function somarRamos(cru) {
+//
+// `ramos` é uma lista de FORMAS, cada uma a lista das props dela (AUR-014, auditoria da Codex, 10/12/2026). Até a 0.113.0
+// a soma recebia as formas já misturadas numa lista só, e uma prop ficava obrigatória se fosse obrigatória em QUALQUER
+// forma: o `Card` do nativo publicava `variant`, `action`, `onPress` e `accessibilityLabel` como obrigatórias, e o
+// TypeScript aceita o cartão comum sem nenhuma delas. Pelo compilador, a prop só é obrigatória sempre quando está em
+// TODAS as formas e é obrigatória em todas. A que é obrigatória só em algumas sai opcional, com `requiredInSomeForms`.
+function somarRamos(ramos) {
   const porNome = new Map();
-  for (const p of cru) {
-    const antes = porNome.get(p.name);
-    if (!antes) { porNome.set(p.name, {...p}); continue; }
-    // valores: a união dos ramos. Tipo: os dois, para o relatório não esconder a forma real.
-    const vals = [...(antes.values ?? []), ...(p.values ?? [])];
-    antes.values = vals.length ? [...new Set(vals)].sort() : null;
-    if (antes.type !== p.type) antes.type = `${antes.type} | ${p.type}`;
-    // opcional só onde é opcional em TODOS os ramos — num deles obrigatória, o consumidor
-    // precisa fornecê-la em algum caminho.
-    antes.optional = antes.optional && p.optional;
+  ramos.forEach((ramo, i) => {
+    for (const p of ramo) {
+      const antes = porNome.get(p.name);
+      if (!antes) {
+        porNome.set(p.name, {...p, formas: new Set([i]), obrigatoriaEm: new Set(p.optional ? [] : [i])});
+        continue;
+      }
+      // valores: a união dos ramos. Tipo: os dois, para o relatório não esconder a forma real.
+      const vals = [...(antes.values ?? []), ...(p.values ?? [])];
+      antes.values = vals.length ? [...new Set(vals)].sort() : null;
+      if (antes.type !== p.type) antes.type = `${antes.type} | ${p.type}`;
+      antes.formas.add(i);
+      if (!p.optional) antes.obrigatoriaEm.add(i);
+    }
+  });
+  return [...porNome.values()].map(({formas, obrigatoriaEm, uniao, forma, total, ...p}) => {
+    const sempre = formas.size === ramos.length && obrigatoriaEm.size === ramos.length;
+    return {...p, optional: !sempre, ...(!sempre && obrigatoriaEm.size ? {requiredInSomeForms: true} : {})};
+  });
+}
+
+// As props de UMA interface (ou de um alias com blocos), cada uma marcada com a união e a forma de onde veio
+// (`formaDaUniao`). As que valem sempre passam direto; as de cada união se somam por forma.
+function somarPorForma(props) {
+  const sempre = [], unioes = new Map();
+  for (const p of props) {
+    if (p.uniao === undefined) { const {uniao, forma, total, ...limpa} = p; sempre.push(limpa); continue; }
+    const formas = unioes.get(p.uniao) ?? new Map(Array.from({length: p.total}, (_, n) => [n, []]));
+    unioes.set(p.uniao, formas);
+    if (!formas.has(p.forma)) formas.set(p.forma, []);
+    formas.get(p.forma).push(p);
   }
-  return [...porNome.values()];
+  // Uma prop repetida fora de união (o que o leitor não sabe separar) segue a regra de antes, para não perder valores.
+  const saida = somarRamos([sempre]).map((p) => ({...p}));
+  for (const [, formas] of [...unioes].sort((a, b) => a[0] - b[0])) {
+    for (const p of somarRamos([...formas].sort((a, b) => a[0] - b[0]).map(([, lista]) => lista))) {
+      const igual = saida.find((x) => x.name === p.name);
+      if (!igual) { saida.push(p); continue; }
+      const vals = [...(igual.values ?? []), ...(p.values ?? [])];
+      igual.values = vals.length ? [...new Set(vals)].sort() : null;
+    }
+  }
+  return saida;
 }
 
 // Passo 2 — componentes exportados por módulo.
@@ -332,7 +406,7 @@ for (const file of files) {
     // SOMAM, com a mesma regra da união dentro de um tipo (`somarRamos`).
     else if (bare && aliases[bare]) {
       const ramos = aliases[bare].raw.split("|").map((r) => /^\s*([A-Za-z_$][\w$]*)\s*$/.exec(r)?.[1]).filter((r) => r && interfaces[r]);
-      if (ramos.length) { propsName = bare; props = somarRamos(ramos.flatMap((r) => resolveProps(r))); }
+      if (ramos.length) { propsName = bare; props = somarRamos(ramos.map((r) => resolveProps(r))); }
     }
     for (const piece of typeText.split("&")) {
       const n = /^\s*([A-Za-z_$][\w$]*)\s*$/.exec(piece)?.[1];
@@ -344,7 +418,7 @@ for (const file of files) {
       const uniao = /^\s*\(([\s\S]+)\)\s*$/.exec(piece)?.[1];
       if (uniao) {
         const ramos = uniao.split("|").map((r) => /^\s*([A-Za-z_$][\w$]*)/.exec(r)?.[1]).filter((r) => r && interfaces[r]);
-        props.push(...somarRamos(ramos.flatMap((r) => resolveProps(r))));
+        props.push(...somarRamos(ramos.map((r) => resolveProps(r))));
       }
     }
     const braceAt = typeText.indexOf("{");

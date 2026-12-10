@@ -3618,15 +3618,17 @@
             },
             {
               "name": "children",
-              "optional": false,
+              "optional": true,
               "type": "ToggleChildren | never",
-              "values": null
+              "values": null,
+              "requiredInSomeForms": true
             },
             {
               "name": "label",
-              "optional": false,
+              "optional": true,
               "type": "string",
-              "values": null
+              "values": null,
+              "requiredInSomeForms": true
             }
           ]
         },
@@ -4672,18 +4674,20 @@
             },
             {
               "name": "range",
-              "optional": false,
+              "optional": true,
               "type": "false | true | false",
-              "values": null
+              "values": null,
+              "requiredInSomeForms": true
             },
             {
               "name": "mode",
-              "optional": false,
+              "optional": true,
               "type": "\"date\" | \"time\"",
               "values": [
                 "date",
                 "time"
-              ]
+              ],
+              "requiredInSomeForms": true
             },
             {
               "name": "value",
@@ -8383,7 +8387,7 @@
             },
             {
               "name": "channel",
-              "optional": false,
+              "optional": true,
               "type": "undefined | ColorChannel",
               "values": [
                 "alpha",
@@ -8394,7 +8398,8 @@
                 "lightness",
                 "red",
                 "saturation"
-              ]
+              ],
+              "requiredInSomeForms": true
             },
             {
               "name": "colorSpace",
@@ -9076,7 +9081,7 @@
           "props": [
             {
               "name": "variant",
-              "optional": false,
+              "optional": true,
               "type": "\"base\" | \"raised\" | \"inset\" | \"outline\" | \"selected\" | \"danger\" | \"contrast\" | \"brand\" | \"interactive\"",
               "values": [
                 "base",
@@ -9088,19 +9093,22 @@
                 "outline",
                 "raised",
                 "selected"
-              ]
+              ],
+              "requiredInSomeForms": true
             },
             {
               "name": "render",
-              "optional": false,
+              "optional": true,
               "type": "ReactElement | never | ReactElement",
-              "values": null
+              "values": null,
+              "requiredInSomeForms": true
             },
             {
               "name": "action",
-              "optional": false,
+              "optional": true,
               "type": "never | ReactNode | never",
-              "values": null
+              "values": null,
+              "requiredInSomeForms": true
             },
             {
               "name": "onPress",
@@ -9496,27 +9504,31 @@
             },
             {
               "name": "color",
-              "optional": false,
+              "optional": true,
               "type": "string",
-              "values": null
+              "values": null,
+              "requiredInSomeForms": true
             },
             {
               "name": "label",
-              "optional": false,
+              "optional": true,
               "type": "string",
-              "values": null
+              "values": null,
+              "requiredInSomeForms": true
             },
             {
               "name": "options",
-              "optional": false,
+              "optional": true,
               "type": "readonly (string | ColorSwatchOption)[]",
-              "values": null
+              "values": null,
+              "requiredInSomeForms": true
             },
             {
               "name": "name",
-              "optional": false,
+              "optional": true,
               "type": "string",
-              "values": null
+              "values": null,
+              "requiredInSomeForms": true
             },
             {
               "name": "value",
@@ -11956,12 +11968,13 @@
             },
             {
               "name": "mode",
-              "optional": false,
+              "optional": true,
               "type": "\"hide\" | \"disable\"",
               "values": [
                 "disable",
                 "hide"
-              ]
+              ],
+              "requiredInSomeForms": true
             },
             {
               "name": "fallback",
@@ -11971,9 +11984,10 @@
             },
             {
               "name": "reason",
-              "optional": false,
+              "optional": true,
               "type": "never | ReactNode",
-              "values": null
+              "values": null,
+              "requiredInSomeForms": true
             }
           ]
         },

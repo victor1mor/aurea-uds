@@ -85,8 +85,8 @@ Two areas per colour space, so each channel shows up across and up. In each area
 | `onValueChange` | `(value: string) => void` | — | Called on every step with #rrggbb. |
 | `onValueCommitted` | `(value: string) => void` | — | Called when the pointer is released and on every key — the moment to save. |
 | `colorSpace` | `"hsb" \| "hsl" \| "rgb"` | "hsb" | The colour space of the area. Without it, the one the channels ask for. |
-| `xChannel` | `ColorChannel` | saturation (HSB, HSL) · red (RGB) | The channel across. |
-| `yChannel` | `ColorChannel` | brightness (HSB) · lightness (HSL) · green (RGB) | The channel up. |
+| `xChannel` | `Exclude<ColorChannel, "alpha">` | saturation (HSB, HSL) · red (RGB) | The channel across. |
+| `yChannel` | `Exclude<ColorChannel, "alpha">` | brightness (HSB) · lightness (HSL) · green (RGB) | The channel up. |
 | `showDots` | `boolean` | false | A grid of dots over the area, as in the reference — it helps to see the position. |
 | `disabled` | `boolean` | false | The area does not move. |
 | `name` | `string` | — | Sends the colour with a form, as #rrggbb. |
