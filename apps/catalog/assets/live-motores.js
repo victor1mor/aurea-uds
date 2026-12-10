@@ -3584,10 +3584,7 @@ export function MeterApp({online, save}) {
           <Heading level={1}>New reading</Heading>
           {!online && <Banner variant="warning" title="Offline">Saved on this phone, queued to send.</Banner>}
           <NumberField label="Meter reading (m³)" value={value} onValueChange={setValue} step={0.1} min={0} />
-          <Button variant="primary" fullWidth disabled={value === null} onClick={async () => {
-            if (value === null) return;
-            if (online) await save(value); else setQueue(q => [...q, value]);
-          }}>Save reading</Button>
+          <Button variant="primary" fullWidth disabled={value === null} onClick={() => value !== null && (online ? save(value) : setQueue(q => [...q, value]))}>Save reading</Button>
         </>
       )}
       {tab === "sync" && (queue.length
