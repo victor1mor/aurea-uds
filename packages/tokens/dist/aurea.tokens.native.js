@@ -1193,13 +1193,13 @@ export const themes = {
       "oklch": null
     },
     "oracle300": {
-      "hex": "#4589d2",
-      "p3": "color(display-p3 0.2706 0.5373 0.8235)",
+      "hex": "#0c37c4",
+      "p3": "color(display-p3 0.0471 0.2157 0.7686)",
       "oklch": null
     },
     "oracle400": {
-      "hex": "#246cdf",
-      "p3": "color(display-p3 0.1412 0.4235 0.8745)",
+      "hex": "#0c37c4",
+      "p3": "color(display-p3 0.0471 0.2157 0.7686)",
       "oklch": null
     },
     "selection": {
@@ -2259,14 +2259,14 @@ export const brands = {
         "oklch": "oklch(0.526 0.1106 235)"
       },
       "oracle300": {
-        "hex": "#f76500",
-        "p3": "color(display-p3 0.8989 0.4331 0.1717)",
-        "oklch": "oklch(0.682 0.197 44.5)"
+        "hex": "#0891c9",
+        "p3": "color(display-p3 0.2534 0.5599 0.7674)",
+        "oklch": "oklch(0.62 0.13 235)"
       },
       "oracle400": {
-        "hex": "#ecbd3a",
-        "p3": "color(display-p3 0.8981 0.7499 0.332)",
-        "oklch": "oklch(0.82 0.15 88)"
+        "hex": "#0891c9",
+        "p3": "color(display-p3 0.2534 0.5599 0.7674)",
+        "oklch": "oklch(0.62 0.13 235)"
       },
       "selection": {
         "hex": "#ffecd8",

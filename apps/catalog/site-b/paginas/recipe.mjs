@@ -85,7 +85,9 @@ export default function recipe(site, id, arquetipo, i, ids) {
     n ? h(A.Badge, {size: "lg", className: "rcp-estado-nome"}, n) : null, h("span", {className: "rcp-estado-texto"}, md(r, `s${k}`)))));
 
   // As peças que a receita usa: as do import (o `importLine` do gerador já deixa só as que têm ficha).
-  const usa = ((/import \{([^}]*)\}/.exec(codigoDoImport ? texto(codigoDoImport) : "") || [])[1] || "")
+  // TODAS as linhas de import: a peça de porta própria (`DataGrid` de `/data-grid`, `Chart` de `/chart`) vem numa linha à parte
+  // desde a auditoria da Codex (AUR-009), e ler só a primeira tirava a peça da conta e dos relacionados.
+  const usa = [...String(codigoDoImport ? texto(codigoDoImport) : "").matchAll(/import \{([^}]*)\}/g)].map(m => m[1]).join(",")
     .split(",").map(s => s.trim()).filter(n => fichas.some(f => f.name === n));
   const rel = (achar(raiz, e => e.type === "section" && e.props?.id === "related") ? usa : [])
     .map(n => fichas.find(f => f.name === n)).filter(Boolean);

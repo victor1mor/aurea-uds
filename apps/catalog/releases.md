@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.114.0
+
+December 10, 2026
+
+Two hooks that were documented and never exported now are, every code sample on the site compiles as copied, and native search finds the native-only pages.
+
+[Read full release notes →](https://aureauds.dev/release-v0-114-0.md)
+
 ## v0.113.0
 
 December 9, 2026

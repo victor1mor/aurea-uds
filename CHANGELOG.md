@@ -524,6 +524,52 @@ como deveria funcionar"*.
 
 ---
 
+## [0.114.0] — 2026-12-10
+
+**A leva das correções da auditoria independente da Codex** (10/12/2026; os relatórios e a devolutiva ficam fora do
+repositório, na pasta da auditoria): o lote A (o import que o site ensina existe, e o texto do botão Copy compila — AUR-001,
+AUR-009, AUR-010 e AUR-013) e o lote B (os achados sem mudança de aparência — AUR-004 a AUR-008, AUR-011, AUR-012, AUR-014 e
+AUR-015). Nenhuma peça muda na tela. O que muda aparência (AUR-002, AUR-003, as lacunas de exemplo) e o site montado do npm
+(AUR-016) vêm depois, com bancada.
+
+### Adicionado
+
+- **`usePortalContainer` e `useReorder` saem pela porta raiz do `@aurea-uds/react`** (web). Os dois estavam no contrato
+  publicado desde a 0.6.0, com ficha e página, e nunca tinham saído: o import do guia dava "não existe". O `useReorder` abre
+  com os nomes em inglês (o Victor, 10/12/2026: *"Vira público, em inglês"*): `ref`, `grabbed`, `announcement`,
+  `onHandleKeyDown`, `onHandlePointerDown`, `onPointerMove`, `onPointerUp`, e os tipos `ReorderState` e `ReorderOptions`.
+- **A trava do Copy** (`scripts/copy-compila.mjs`, na CI): empacota os sete pacotes, instala num projeto fora do repositório
+  e compila o texto EXATO de cada botão Copy, de cada forma do Playground e de cada "Copy Markdown" do site; importa cada
+  peça pelo Node ESM; trechos plantados reprovam a cada rodada. Na 0.113.0, 988 textos falhavam; agora, nenhum.
+
+### Corrigido
+
+- **O import de cada exemplo sai pela porta que o pacote exporta** (o site): o `Chart` de `/chart`, a `DataGrid` de
+  `/data-grid`, o `PhotoInput` do nativo de `/system`, as peças do motor de gráfico do `recharts`, o `View` do
+  `react-native`, e a peça do app de `./your-app`, com uma linha que diz que é do app. O mapa é um só
+  (`scripts/portas-dos-exemplos.mjs`), lido pelo gerador e pelas duas travas. O exemplo que começa por declaração, o texto
+  com peça dentro, as páginas de guia, o "Copy Markdown" e a página Hooks saem como arquivo inteiro.
+- **O código do Playground compila** (o site): escreve todas as props do exemplo (lista, objeto, peça, função), a escala na
+  prop que a ficha diz (`surface` na `Section`, `orientation` no `ToggleGroup` e na `Toolbar`) e a prop que o ramo do tipo
+  exige (`Card interactive`, `Card brand`, `AccessGate mode="disable"`); o estado `invalid`, que só existe no nativo, sai do
+  Playground web do `Input`.
+- **O `useDeslize` é interno** e perde a ficha e a página; o estado `sliding` passa às fichas do `SegmentedControl` e do
+  `Tabs`.
+- **Os tokens do nativo seguem a cascata do CSS** (o lote B): no tema claro e nas marcas sobre ele, `oracle-300` e
+  `oracle-400` davam o `chart-1` e o `chart-2`; agora dão o `chart-4`, como o CSS. Nenhuma peça do nativo usa os dois.
+- **A busca do site acha as 12 páginas que só existem no nativo** (`Screen`, `BottomSheet`, `PhotoInput`…), no modo Native.
+- **O `ColorArea`** diz na ficha que `xChannel` e `yChannel` não aceitam `alpha`; a tabela do `Card` do nativo diz em que
+  ramo cada prop é obrigatória; o Quick Start diz a versão mínima do React Native que o pacote pede (0.82), lida do
+  `peerDependencies`; o link "Controls and density" da página de tokens aponta para a seção certa.
+- **A superfície de API** (`@aurea-uds/contracts`) é projetada pelos pontos de entrada do `exports`: cada nome diz por qual
+  porta sai, e o que é interno vem marcado (`internal`). O JSON de tokens documenta como as referências se resolvem.
+- **O `STATE.md` conta por espécie** (componente, gancho, ficha do nativo, membro composto): nenhum número passa da população.
+
+### Medido, sem mudança
+
+- **A carga das páginas** (o lote B, AUR-008): Início 0,92 MB, Button 1,29 MB, DataGrid 2,10 MB de subrecursos
+  comprimidos (10 rodadas a frio, Chromium 149). O orçamento fica para o Victor decidir.
+
 ## [0.113.0] — 2026-12-09
 
 **A leva de 09/12/2026, antes da auditoria da 1.0:** o padrão novo do `AppShell` (o lote 156, a B que o Victor escolheu na

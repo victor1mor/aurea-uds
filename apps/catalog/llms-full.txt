@@ -1221,7 +1221,7 @@ The `@aurea-uds/tokens` package ships the same tokens in three forms.
 | Import | What it is |
 |---|---|
 | `@aurea-uds/tokens/css` | The CSS custom properties alone, without the component styles |
-| `@aurea-uds/tokens/json` | The DTCG source file |
+| `@aurea-uds/tokens/json` | The DTCG source file, with Aurea's reference profile: `{name}` names the token, resolved by theme, brand and density (see the tokens package README) |
 | `@aurea-uds/tokens/native` | The JavaScript module that the React Native package reads |
 
 You do not need `@aurea-uds/tokens/css` if you load `@aurea-uds/core/css`: the core already includes the tokens.
@@ -6514,8 +6514,8 @@ export function Example() {
 | `onValueChange` | `(value: string) => void` | — | Called on every step with #rrggbb. |
 | `onValueCommitted` | `(value: string) => void` | — | Called when the pointer is released and on every key — the moment to save. |
 | `colorSpace` | `"hsb" \| "hsl" \| "rgb"` | "hsb" | The colour space of the area. Without it, the one the channels ask for. |
-| `xChannel` | `ColorChannel` | saturation (HSB, HSL) · red (RGB) | The channel across. |
-| `yChannel` | `ColorChannel` | brightness (HSB) · lightness (HSL) · green (RGB) | The channel up. |
+| `xChannel` | `Exclude<ColorChannel, "alpha">` | saturation (HSB, HSL) · red (RGB) | The channel across. |
+| `yChannel` | `Exclude<ColorChannel, "alpha">` | brightness (HSB) · lightness (HSL) · green (RGB) | The channel up. |
 | `showDots` | `boolean` | false | A grid of dots over the area, as in the reference — it helps to see the position. |
 | `disabled` | `boolean` | false | The area does not move. |
 | `name` | `string` | — | Sends the colour with a form, as #rrggbb. |
@@ -26629,10 +26629,7 @@ export function MeterApp({online, save}) {
           <Heading level={1}>New reading</Heading>
           {!online && <Banner variant="warning" title="Offline">Saved on this phone, queued to send.</Banner>}
           <NumberField label="Meter reading (m³)" value={value} onValueChange={setValue} step={0.1} min={0} />
-          <Button variant="primary" fullWidth disabled={value === null} onClick={async () => {
-            if (value === null) return;
-            if (online) await save(value); else setQueue(q => [...q, value]);
-          }}>Save reading</Button>
+          <Button variant="primary" fullWidth disabled={value === null} onClick={() => value !== null && (online ? save(value) : setQueue(q => [...q, value]))}>Save reading</Button>
         </>
       )}
       {tab === "sync" && (queue.length
@@ -26862,6 +26859,46 @@ export function OnCall({incident, services, latency, events: initialEvents, tail
     </Card>
   );
 }
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-114-0.html">
+# v0.114.0
+
+Two hooks that were documented and never exported now are, every code sample on the site compiles as copied, and native search finds the native-only pages.
+
+## Added
+
+- `usePortalContainer` and `useReorder` are exported from `@aurea-uds/react`. Both were documented but not importable. `useReorder` returns `ref`, `grabbed`, `announcement`, `onHandleKeyDown`, `onHandlePointerDown`, `onPointerMove` and `onPointerUp`; its types are `ReorderState` and `ReorderOptions`.
+
+## Fixed
+
+- Native tokens follow the CSS cascade: in the light theme, `oracle-300` and `oracle-400` now resolve to `chart-4`, as in CSS. No native component uses them.
+- `@aurea-uds/contracts`: the API surface lists, for every name, the entry point it is imported from, and marks internal names.
+- The tokens JSON documents how its references resolve.
+
+## Site
+
+- Every code sample imports each component from the entry point that exports it (`@aurea-uds/react/chart`, `@aurea-uds/react/data-grid`, `@aurea-uds/native/system`…). Your app's own components come from `./your-app`, with a comment that says so.
+- The Copy button, every Playground variation and Copy Markdown give a complete file that compiles against the published packages. This is now checked on every change.
+- The Playground writes every prop of the example, so the copied code compiles.
+- Search finds the native-only pages in Native mode.
+- The Quick Start states the React Native version the package requires (0.82 or newer).
+- `ColorArea`'s `xChannel` and `yChannel` do not accept `alpha`, and the page says so.
+- The `useDeslize` page is gone: it is internal and was never exported.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.114.0 @aurea-uds/core@0.114.0 @aurea-uds/fonts@0.114.0 @aurea-uds/icons@0.114.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.114.0
 ```
 </page>
 

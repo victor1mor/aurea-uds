@@ -38,7 +38,8 @@ export default function recipes(site) {
     const pagina = site.recipePage(id, arquetipos[id], i, ids).node;
     const painel = achar(pagina, e => e.props?.["data-panel"] === "preview" && e.props?.dangerouslySetInnerHTML);
     // As peças que a receita usa (o import da página dela), para a busca achar "DataGrid", "HumanApproval"…
-    const usa = ((/import \{([^}]*)\}/.exec(texto(achar(pagina, e => String(e.props?.className ?? "").includes("usage-import")))) || [])[1] || "")
+    // Todas as linhas de import (a peça de porta própria vem numa linha à parte — AUR-009).
+    const usa = [...String(texto(achar(pagina, e => String(e.props?.className ?? "").includes("usage-import")))).matchAll(/import \{([^}]*)\}/g)].map(m => m[1]).join(",")
       .split(",").map(x => x.trim()).filter(Boolean);
     return {id, nome: recipeTitle(id), texto: aberturaDe(id), padroes: arquetipos[id].patterns || [],
       foco: (arquetipos[id].capabilities || []).slice(0, 4), href: `./recipe-${slug(id)}.html`, html: painel?.props.dangerouslySetInnerHTML.__html || "", usa};
