@@ -5,7 +5,7 @@ Canvas, assets, versions and comments: every canvas operation has an outline alt
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Status, Button, RadioGroup, Radio, DataList, Image, ColorSwatch, MessageList, MessageComposer} from "@aurea-uds/react";
+import {Avatar, Button, Card, Code, ColorSwatch, DataList, Heading, Icon, Image, MessageComposer, MessageList, Radio, RadioGroup, Separator, Status, Text} from "@aurea-uds/react";
 ```
 
 ```tsx

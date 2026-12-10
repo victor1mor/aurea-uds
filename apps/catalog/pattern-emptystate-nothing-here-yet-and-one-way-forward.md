@@ -5,14 +5,20 @@ The empty state of a new account is not an error: it says what will appear and o
 ## Usage
 
 ```tsx
-import {EmptyState, Button} from "@aurea-uds/react";
+import {Button, EmptyState} from "@aurea-uds/react";
 ```
 
 ```tsx
-<EmptyState
-  icon="rocket"
-  title="No runs yet"
-  description="Start one and it will show up here with its logs and timings."
-  action={<Button variant="primary">Start a run</Button>}
-/>
+import {Button, EmptyState} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <EmptyState
+      icon="rocket"
+      title="No runs yet"
+      description="Start one and it will show up here with its logs and timings."
+      action={<Button variant="primary">Start a run</Button>}
+    />
+  );
+}
 ```

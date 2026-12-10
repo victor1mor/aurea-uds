@@ -9,8 +9,14 @@ import {Card, Kbd} from "@aurea-uds/react";
 ```
 
 ```tsx
-<div className="menu">
-  <button className="menu-item" type="button">New run<Kbd>N</Kbd></button>
-  <button className="menu-item" type="button">Search<Kbd>/</Kbd></button>
-</div>
+import {Kbd} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <div className="menu">
+      <button className="menu-item" type="button">New run<Kbd>N</Kbd></button>
+      <button className="menu-item" type="button">Search<Kbd>/</Kbd></button>
+    </div>
+  );
+}
 ```

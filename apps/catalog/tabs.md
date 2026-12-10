@@ -9,7 +9,11 @@ import {Tabs} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Tabs label="Report" value={tab} onChange={setTab} tabs={tabs} />
+import {Tabs} from "@aurea-uds/react";
+
+export function Example() {
+  return <Tabs label="Report" value={tab} onChange={setTab} tabs={tabs} />;
+}
 ```
 
 - The track has 4 of padding; each tab is 32 high, 16 on each side, medium weight.
@@ -27,7 +31,11 @@ import {Tabs} from "@aurea-uds/react";
 No track: a line under the list, and the chosen tab marked by the selected line.
 
 ```tsx
-<Tabs variant="secondary" label="Report" value={tab} onChange={setTab} tabs={tabs} panel="plain" />
+import {Tabs} from "@aurea-uds/react";
+
+export function Example() {
+  return <Tabs variant="secondary" label="Report" value={tab} onChange={setTab} tabs={tabs} panel="plain" />;
+}
 ```
 
 ### A tab you cannot choose
@@ -35,7 +43,11 @@ No track: a line under the list, and the chosen tab marked by the selected line.
 disabled on a tab dims it and it does not open; the arrows still reach it, so it can be found. With the pointer over a tab that is not chosen, its label takes the text colour.
 
 ```tsx
-<Tabs label="Report" value={tab} onChange={setTab} tabs={[...tabs, {id: "archive", label: "Archive", content: "…", disabled: true}]} />
+import {Tabs} from "@aurea-uds/react";
+
+export function Example() {
+  return <Tabs label="Report" value={tab} onChange={setTab} tabs={[...tabs, {id: "archive", label: "Archive", content: "…", disabled: true}]} />;
+}
 ```
 
 ### Where the row sits
@@ -43,9 +55,17 @@ disabled on a tab dims it and it does not open; the arrows still reach it, so it
 justify places the row of tabs when it fits on the line: start (the default), center or end. Only on the capsule row — the secondary row fills the line. The same prop as the native package.
 
 ```tsx
-<Tabs justify="start" label="Report" value={tab} onChange={setTab} tabs={tabs} />
-<Tabs justify="center" label="Report" value={tab} onChange={setTab} tabs={tabs} />
-<Tabs justify="end" label="Report" value={tab} onChange={setTab} tabs={tabs} />
+import {Tabs} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Tabs justify="start" label="Report" value={tab} onChange={setTab} tabs={tabs} />
+      <Tabs justify="center" label="Report" value={tab} onChange={setTab} tabs={tabs} />
+      <Tabs justify="end" label="Report" value={tab} onChange={setTab} tabs={tabs} />
+    </>
+  );
+}
 ```
 
 ## API Reference

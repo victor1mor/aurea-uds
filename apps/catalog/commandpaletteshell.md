@@ -9,14 +9,25 @@ import {CommandPaletteShell} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Button leadingIcon="magnifying-glass" onClick={() => setOpen(true)}>Open palette</Button>
+import {useState} from "react";
+import {Button, CommandPaletteShell, Toggle} from "@aurea-uds/react";
 
-<CommandPaletteShell open={open} query={query} onQueryChange={setQuery} onClose={() => setOpen(false)}>
-  <div className="menu">
-    <button className="menu-item" type="button">Go to Button</button>
-    <button className="menu-item" type="button">Toggle theme</button>
-  </div>
-</CommandPaletteShell>
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button leadingIcon="magnifying-glass" onClick={() => setOpen(true)}>Open palette</Button>
+      
+      <CommandPaletteShell open={open} query={query} onQueryChange={setQuery} onClose={() => setOpen(false)}>
+        <div className="menu">
+          <button className="menu-item" type="button">Go to Button</button>
+          <button className="menu-item" type="button">Toggle theme</button>
+        </div>
+      </CommandPaletteShell>
+    </>
+  );
+}
 ```
 
 ## API Reference

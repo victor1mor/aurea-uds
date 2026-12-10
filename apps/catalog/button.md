@@ -9,12 +9,20 @@ import {Button} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Button variant="primary">Publish</Button>
-<Button variant="secondary">Edit</Button>
-<Button variant="tertiary">Cancel</Button>
-<Button variant="outline">Preview</Button>
-<Button variant="ghost">Skip</Button>
-<Button variant="danger">Delete</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button variant="primary">Publish</Button>
+      <Button variant="secondary">Edit</Button>
+      <Button variant="tertiary">Cancel</Button>
+      <Button variant="outline">Preview</Button>
+      <Button variant="ghost">Skip</Button>
+      <Button variant="danger">Delete</Button>
+    </>
+  );
+}
 ```
 
 - Variants over two axes — appearance (solid, outline, ghost, link) and tone (neutral, brand, destructive) — plus secondary, the neutral fill with the emphasis label (the brand colour in the dark theme, the text colour in the light one).
@@ -40,11 +48,19 @@ import {Button} from "@aurea-uds/react";
 Five heights from density tokens. On a coarse pointer every size floors at 44px, so xs never becomes an impossible target.
 
 ```tsx
-<Button size="xs">Extra small</Button>
-<Button size="sm">Small</Button>
-<Button>Medium</Button>
-<Button size="lg">Large</Button>
-<Button size="xl">Extra large</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button size="xs">Extra small</Button>
+      <Button size="sm">Small</Button>
+      <Button>Medium</Button>
+      <Button size="lg">Large</Button>
+      <Button size="xl">Extra large</Button>
+    </>
+  );
+}
 ```
 
 ### Destructive hierarchy
@@ -52,9 +68,17 @@ Five heights from density tokens. On a coarse pointer every size floors at 44px,
 Deleting is not always the loudest action on the screen. Same tone, three weights.
 
 ```tsx
-<Button variant="danger">Delete</Button>
-<Button variant="danger-outline">Delete</Button>
-<Button variant="danger-ghost">Delete</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button variant="danger">Delete</Button>
+      <Button variant="danger-outline">Delete</Button>
+      <Button variant="danger-ghost">Delete</Button>
+    </>
+  );
+}
 ```
 
 ### Soft
@@ -62,9 +86,17 @@ Deleting is not always the loudest action on the screen. Same tone, three weight
 The pale fill of the tone with the tone's letter — the reference's soft button. danger-soft is the shortcut for the destructive one that should not shout.
 
 ```tsx
-<Button appearance="soft" tone="brand">Upgrade</Button>
-<Button appearance="soft" tone="success">Approve</Button>
-<Button variant="danger-soft">Remove</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button appearance="soft" tone="brand">Upgrade</Button>
+      <Button appearance="soft" tone="success">Approve</Button>
+      <Button variant="danger-soft">Remove</Button>
+    </>
+  );
+}
 ```
 
 ### Quiet
@@ -72,7 +104,11 @@ The pale fill of the tone with the tone's letter — the reference's soft button
 The muted letter, one step smaller: a secondary control that sits beside the main ones without competing, like the Theme button at the top of this site.
 
 ```tsx
-<Button size="sm" quiet leadingIcon="paint-bucket">Theme</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return <Button size="sm" quiet leadingIcon="paint-bucket">Theme</Button>;
+}
 ```
 
 ### Finishes
@@ -80,10 +116,18 @@ The muted letter, one step smaller: a secondary control that sits beside the mai
 Two finishes the app chooses — nothing changes unless asked. glow puts a soft glow in the button's own colour under the primary button; ring draws the tone at 30% around a soft-filled button (soft and outline). Focus is still the ring of every button.
 
 ```tsx
-<Button variant="primary" glow>Get started</Button>
-<Button appearance="soft" tone="brand" ring>Upgrade</Button>
-<Button appearance="soft" tone="success" ring>Approve</Button>
-<Button variant="danger-outline" ring>Remove</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button variant="primary" glow>Get started</Button>
+      <Button appearance="soft" tone="brand" ring>Upgrade</Button>
+      <Button appearance="soft" tone="success" ring>Approve</Button>
+      <Button variant="danger-outline" ring>Remove</Button>
+    </>
+  );
+}
 ```
 
 ### Finishes for a whole area
@@ -91,12 +135,18 @@ Two finishes the app chooses — nothing changes unless asked. glow puts a soft 
 The same attributes on a container — or on <html> — turn a finish on for every button inside; the button with its own prop wins, so glow={false} or ring={false} takes one out.
 
 ```tsx
-<div data-glow="true" data-ring="true">
-  <Button variant="primary">Save</Button>
-  <Button appearance="soft" tone="brand">With ring</Button>
-  <Button appearance="soft" tone="brand" ring={false}>Without ring</Button>
-  <Button variant="primary" glow={false}>Without glow</Button>
-</div>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <div data-glow="true" data-ring="true">
+      <Button variant="primary">Save</Button>
+      <Button appearance="soft" tone="brand">With ring</Button>
+      <Button appearance="soft" tone="brand" ring={false}>Without ring</Button>
+      <Button variant="primary" glow={false}>Without glow</Button>
+    </div>
+  );
+}
 ```
 
 ### Link appearance
@@ -104,9 +154,17 @@ The same attributes on a container — or on <html> — turn a finish on for eve
 Text with no capsule, for inline actions. The underline is there at rest — revealing it on hover would hide the affordance.
 
 ```tsx
-<Button variant="link">Learn more</Button>
-<Button variant="link-primary">Upgrade plan</Button>
-<Button variant="link-danger">Delete account</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button variant="link">Learn more</Button>
+      <Button variant="link-primary">Upgrade plan</Button>
+      <Button variant="link-danger">Delete account</Button>
+    </>
+  );
+}
 ```
 
 ### Loading
@@ -114,7 +172,11 @@ Text with no capsule, for inline actions. The underline is there at rest — rev
 Busy and blocked, with the label kept: aria-busy is set and the spinner replaces nothing.
 
 ```tsx
-<Button variant="primary" loading>Publishing…</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return <Button variant="primary" loading>Publishing…</Button>;
+}
 ```
 
 ### Loading text, or a circle
@@ -122,8 +184,16 @@ Busy and blocked, with the label kept: aria-busy is set and the spinner replaces
 loadingText is the label while busy: a string takes the place of the children (only the letters that change rise in, and the width follows on a spring); false folds the button into a circle with only the spinner, and the screen reader still hears its name. Press them.
 
 ```tsx
-<Button loading={saving} loadingText="Saving…">Save</Button>
-<Button loading={sending} loadingText={false} trailingIcon="arrow-right">Send the order</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button loading={saving} loadingText="Saving…">Save</Button>
+      <Button loading={sending} loadingText={false} trailingIcon="arrow-right">Send the order</Button>
+    </>
+  );
+}
 ```
 
 ### Disabled
@@ -131,9 +201,17 @@ loadingText is the label while busy: a string takes the place of the children (o
 Unavailable, not hidden — the reason has to be reachable somewhere on the screen.
 
 ```tsx
-<Button variant="primary" disabled>Publish</Button>
-<Button disabled>Save draft</Button>
-<Button variant="outline" disabled>Preview</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button variant="primary" disabled>Publish</Button>
+      <Button disabled>Save draft</Button>
+      <Button variant="outline" disabled>Preview</Button>
+    </>
+  );
+}
 ```
 
 ### With icons
@@ -141,9 +219,17 @@ Unavailable, not hidden — the reason has to be reachable somewhere on the scre
 Glyphs on either side. The icon never replaces the label — it repeats it.
 
 ```tsx
-<Button leadingIcon="plus">New item</Button>
-<Button variant="outline" trailingIcon="caret-down">Sort by</Button>
-<Button variant="danger" leadingIcon="trash">Delete</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button leadingIcon="plus">New item</Button>
+      <Button variant="outline" trailingIcon="caret-down">Sort by</Button>
+      <Button variant="danger" leadingIcon="trash">Delete</Button>
+    </>
+  );
+}
 ```
 
 ### With shortcut
@@ -151,9 +237,17 @@ Glyphs on either side. The icon never replaces the label — it repeats it.
 The key that fires it, shown and announced: kbd renders a Kbd inside the button and sets aria-keyshortcuts. Pass a list for a combination: one cap per key, and the reader hears Control+K.
 
 ```tsx
-<Button variant="primary" kbd="⌘K">Command</Button>
-<Button variant="outline" kbd="/">Search</Button>
-<Button leadingIcon="magnifying-glass" kbd={["Ctrl", "K"]}>Search</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button variant="primary" kbd="⌘K">Command</Button>
+      <Button variant="outline" kbd="/">Search</Button>
+      <Button leadingIcon="magnifying-glass" kbd={["Ctrl", "K"]}>Search</Button>
+    </>
+  );
+}
 ```
 
 ### As a link
@@ -161,7 +255,11 @@ The key that fires it, shown and announced: kbd renders a Kbd inside the button 
 With href it renders an anchor wearing the same skin: a button that navigates is a link, and the reader announces it as one.
 
 ```tsx
-<Button variant="outline" href="/docs" trailingIcon="arrow-right">Read the docs</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return <Button variant="outline" href="/docs" trailingIcon="arrow-right">Read the docs</Button>;
+}
 ```
 
 ### Share
@@ -169,8 +267,16 @@ With href it renders an anchor wearing the same skin: a button that navigates is
 share asks the browser whether it can share this link — feature detection, not device guessing. On a phone (and in Chrome, Edge or Safari on a computer) the device's share sheet opens, and closing it is not an error. Where the browser cannot share, the link is copied and "Link copied" appears under the button, at the button's own size. If copying fails, the link is shown selected for Ctrl+C.
 
 ```tsx
-<Button share={{url: "https://example.com/report", title: "Weekly report"}} leadingIcon="share-network">Share</Button>
-<IconButton icon="share-network" label="Share link" variant="secondary" share={{url: "https://example.com/report"}} />
+import {Button, IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button share={{url: "https://example.com/report", title: "Weekly report"}} leadingIcon="share-network">Share</Button>
+      <IconButton icon="share-network" label="Share link" variant="secondary" share={{url: "https://example.com/report"}} />
+    </>
+  );
+}
 ```
 
 ### Full width
@@ -178,7 +284,11 @@ share asks the browser whether it can share this link — feature detection, not
 Stretched to the container for a form footer or a narrow screen — only the width changes.
 
 ```tsx
-<Button variant="primary" fullWidth>Continue</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return <Button variant="primary" fullWidth>Continue</Button>;
+}
 ```
 
 ### Brand hierarchy
@@ -186,9 +296,17 @@ Stretched to the container for a form footer or a narrow screen — only the wid
 The brand tone in three weights, like the destructive one: the fill for the main action, the outline and the ghost for brand actions that should not compete with it.
 
 ```tsx
-<Button variant="primary">Upgrade</Button>
-<Button variant="primary-outline">Compare plans</Button>
-<Button variant="primary-ghost">See pricing</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button variant="primary">Upgrade</Button>
+      <Button variant="primary-outline">Compare plans</Button>
+      <Button variant="primary-ghost">See pricing</Button>
+    </>
+  );
+}
 ```
 
 ### Navigation item
@@ -196,8 +314,16 @@ The brand tone in three weights, like the destructive one: the fill for the main
 nav is an appearance of its own, not a tone: a navigation item, muted at rest. variant="nav" is the shortcut for appearance="nav" with the neutral tone, so the two below draw the same.
 
 ```tsx
-<Button variant="nav">Overview</Button>
-<Button appearance="nav">Reports</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button variant="nav">Overview</Button>
+      <Button appearance="nav">Reports</Button>
+    </>
+  );
+}
 ```
 
 ### A label that changes
@@ -205,16 +331,23 @@ nav is an appearance of its own, not a tone: a navigation item, muted at rest. v
 When the label changes, only the letters that change rise in from a blur, the width follows on a spring, the arrow leaves forward, the spinner grows in and the check draws itself. Nothing to switch on: change the children and the icons. With reduced motion, it all changes at once.
 
 ```tsx
-const [state, setState] = useState("idle");
+import {useState} from "react";
+import {Button} from "@aurea-uds/react";
 
-<Button
-  loading={state === "busy"}
-  leadingIcon={state === "done" ? "check" : undefined}
-  trailingIcon={state === "idle" ? "arrow-right" : undefined}
-  onPress={publish}
->
-  {state === "idle" ? "Publish" : state === "busy" ? "Publishing" : "Published"}
-</Button>
+export function Example() {
+  const [state, setState] = useState("idle");
+
+  return (
+    <Button
+      loading={state === "busy"}
+      leadingIcon={state === "done" ? "check" : undefined}
+      trailingIcon={state === "idle" ? "arrow-right" : undefined}
+      onPress={publish}
+    >
+      {state === "idle" ? "Publish" : state === "busy" ? "Publishing" : "Published"}
+    </Button>
+  );
+}
 ```
 
 ### Hold to confirm
@@ -222,16 +355,23 @@ const [state, setState] = useState("idle");
 With onHoldConfirm the button acts only after it is held for holdDuration (1200 ms by default) — mouse, finger, Space or Enter. It fills while held; let go early and it springs back with a shake. A plain click does nothing, and the screen reader hears how to use it.
 
 ```tsx
-const [deleted, setDeleted] = useState(false);
+import {useState} from "react";
+import {Button} from "@aurea-uds/react";
 
-<Button
-  variant="danger-soft"
-  leadingIcon={deleted ? "check" : "trash"}
-  holdConfirmed={deleted}
-  onHoldConfirm={() => setDeleted(true)}
->
-  {deleted ? "Deleted" : "Hold to delete"}
-</Button>
+export function Example() {
+  const [deleted, setDeleted] = useState(false);
+
+  return (
+    <Button
+      variant="danger-soft"
+      leadingIcon={deleted ? "check" : "trash"}
+      holdConfirmed={deleted}
+      onHoldConfirm={() => setDeleted(true)}
+    >
+      {deleted ? "Deleted" : "Hold to delete"}
+    </Button>
+  );
+}
 ```
 
 ### Keep the width
@@ -239,11 +379,18 @@ const [deleted, setDeleted] = useState(false);
 With keepWidth the button never gets narrower than it has been: the label changes and the width stays, so the form around it does not move. A wider label grows on the spring.
 
 ```tsx
-const [done, setDone] = useState(false);
+import {useState} from "react";
+import {Button} from "@aurea-uds/react";
 
-<Button variant="primary" keepWidth onPress={() => setDone(true)}>
-  {done ? "Done" : "Subscribe"}
-</Button>
+export function Example() {
+  const [done, setDone] = useState(false);
+
+  return (
+    <Button variant="primary" keepWidth onPress={() => setDone(true)}>
+      {done ? "Done" : "Subscribe"}
+    </Button>
+  );
+}
 ```
 
 ## API Reference

@@ -9,10 +9,16 @@ import {TraceTimeline} from "@aurea-uds/react";
 ```
 
 ```tsx
-<TraceTimeline spans={[
-  {id: "1", label: "invoke", start: 0, end: 900},
-  {id: "2", label: "retrieve", start: 40, end: 380, depth: 1, kind: "tool"},
-]} />
+import {TraceTimeline} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <TraceTimeline spans={[
+      {id: "1", label: "invoke", start: 0, end: 900},
+      {id: "2", label: "retrieve", start: 40, end: 380, depth: 1, kind: "tool"},
+    ]} />
+  );
+}
 ```
 
 ## Examples
@@ -22,11 +28,17 @@ import {TraceTimeline} from "@aurea-uds/react";
 active marks the span still running: its leading edge is square and shines, and when it ends the corner rounds off. connectors links each nested span to the one it came from; a new one draws in from the top.
 
 ```tsx
-<TraceTimeline connectors spans={[
-  {id: "1", label: "invoke", start: 0, end: 900},
-  {id: "2", label: "retrieve", start: 40, end: 380, depth: 1},
-  {id: "3", label: "generate", start: 400, end: 700, depth: 1, active: true},
-]} />
+import {TraceTimeline} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <TraceTimeline connectors spans={[
+      {id: "1", label: "invoke", start: 0, end: 900},
+      {id: "2", label: "retrieve", start: 40, end: 380, depth: 1},
+      {id: "3", label: "generate", start: 400, end: 700, depth: 1, active: true},
+    ]} />
+  );
+}
 ```
 
 ## API Reference

@@ -9,11 +9,17 @@ import {RadioGroup, Radio} from "@aurea-uds/react";
 ```
 
 ```tsx
-<RadioGroup label="Plan" description="You can change it later" name="plan" defaultValue="pro">
-  <Radio value="basic" label="Basic" description="For one person" />
-  <Radio value="pro" label="Pro" description="For a small team" />
-  <Radio value="business" label="Business" description="For the whole company" />
-</RadioGroup>
+import {Radio, RadioGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <RadioGroup label="Plan" description="You can change it later" name="plan" defaultValue="pro">
+      <Radio value="basic" label="Basic" description="For one person" />
+      <Radio value="pro" label="Pro" description="For a small team" />
+      <Radio value="business" label="Business" description="For the whole company" />
+    </RadioGroup>
+  );
+}
 ```
 
 - role="radiogroup" named by the label; the description and the error are read with it.
@@ -31,11 +37,17 @@ import {RadioGroup, Radio} from "@aurea-uds/react";
 The options in a row, 16 apart.
 
 ```tsx
-<RadioGroup label="Size" orientation="horizontal" defaultValue="m">
-  <Radio value="s" label="Small" />
-  <Radio value="m" label="Medium" />
-  <Radio value="l" label="Large" />
-</RadioGroup>
+import {Radio, RadioGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <RadioGroup label="Size" orientation="horizontal" defaultValue="m">
+      <Radio value="s" label="Small" />
+      <Radio value="m" label="Medium" />
+      <Radio value="l" label="Large" />
+    </RadioGroup>
+  );
+}
 ```
 
 ### Disabled
@@ -43,10 +55,16 @@ The options in a row, 16 apart.
 No option can be chosen.
 
 ```tsx
-<RadioGroup label="Delivery" disabled defaultValue="standard">
-  <Radio value="standard" label="Standard" />
-  <Radio value="express" label="Express" />
-</RadioGroup>
+import {Radio, RadioGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <RadioGroup label="Delivery" disabled defaultValue="standard">
+      <Radio value="standard" label="Standard" />
+      <Radio value="express" label="Express" />
+    </RadioGroup>
+  );
+}
 ```
 
 ### Cards
@@ -54,15 +72,23 @@ No option can be chosen.
 variant="card" makes each option a whole card; the chosen one rises with a shadow. With indicatorPlacement="none" the dot goes, and the card alone shows the choice.
 
 ```tsx
-<RadioGroup label="Framework" variant="card" orientation="horizontal" defaultValue="vite">
-  <Radio value="vite" label="Vite" description="A single-page app" />
-  <Radio value="next" label="Next.js" description="Server components" />
-  <Radio value="expo" label="Expo" description="iOS and Android" />
-</RadioGroup>
-<RadioGroup label="Theme" variant="card" indicatorPlacement="none" orientation="horizontal" defaultValue="gold">
-  <Radio value="gold" label="Aurea Gold" />
-  <Radio value="ember" label="Aurea Ember" />
-</RadioGroup>
+import {Radio, RadioGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <RadioGroup label="Framework" variant="card" orientation="horizontal" defaultValue="vite">
+        <Radio value="vite" label="Vite" description="A single-page app" />
+        <Radio value="next" label="Next.js" description="Server components" />
+        <Radio value="expo" label="Expo" description="iOS and Android" />
+      </RadioGroup>
+      <RadioGroup label="Theme" variant="card" indicatorPlacement="none" orientation="horizontal" defaultValue="gold">
+        <Radio value="gold" label="Aurea Gold" />
+        <Radio value="ember" label="Aurea Ember" />
+      </RadioGroup>
+    </>
+  );
+}
 ```
 
 ### With an error
@@ -70,10 +96,16 @@ variant="card" makes each option a whole card; the chosen one rises with a shado
 The error closes the group, and every option is marked invalid.
 
 ```tsx
-<RadioGroup label="Payment" required error="Choose how to pay">
-  <Radio value="card" label="Card" />
-  <Radio value="pix" label="Pix" />
-</RadioGroup>
+import {Radio, RadioGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <RadioGroup label="Payment" required error="Choose how to pay">
+      <Radio value="card" label="Card" />
+      <Radio value="pix" label="Pix" />
+    </RadioGroup>
+  );
+}
 ```
 
 ### The dot at the end
@@ -81,10 +113,16 @@ The error closes the group, and every option is marked invalid.
 indicatorPlacement="end" puts the dot at the end of the row and the name at the start — in the list and on cards. The value of the native package.
 
 ```tsx
-<RadioGroup label="Delivery" name="delivery" defaultValue="standard" indicatorPlacement="end">
-  <Radio value="standard" label="Standard" description="Three to five days" />
-  <Radio value="express" label="Express" description="Tomorrow" />
-</RadioGroup>
+import {Radio, RadioGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <RadioGroup label="Delivery" name="delivery" defaultValue="standard" indicatorPlacement="end">
+      <Radio value="standard" label="Standard" description="Three to five days" />
+      <Radio value="express" label="Express" description="Tomorrow" />
+    </RadioGroup>
+  );
+}
 ```
 
 ## API Reference

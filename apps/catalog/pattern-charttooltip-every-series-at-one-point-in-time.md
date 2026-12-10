@@ -5,17 +5,24 @@ With more than one series the tooltip becomes a small table: the label is the po
 ## Usage
 
 ```tsx
-import {Chart, ChartTooltip} from "@aurea-uds/react";
+import {Chart, ChartTooltip} from "@aurea-uds/react/chart";
 ```
 
 ```tsx
-<Chart label="Runs and errors">
-  <BarChart data={data}>
-    <CartesianGrid vertical={false} />
-    <XAxis dataKey="month" tickLine={false} axisLine={false} />
-    <Bar dataKey="runs" name="Runs" fill="var(--chart-2)" />
-    <Bar dataKey="errors" name="Errors" fill="var(--chart-4)" />
-    <ChartTooltip />
-  </BarChart>
-</Chart>
+import {Chart, ChartTooltip} from "@aurea-uds/react/chart";
+import {Bar, BarChart, CartesianGrid, XAxis} from "recharts";
+
+export function Example() {
+  return (
+    <Chart label="Runs and errors">
+      <BarChart data={data}>
+        <CartesianGrid vertical={false} />
+        <XAxis dataKey="month" tickLine={false} axisLine={false} />
+        <Bar dataKey="runs" name="Runs" fill="var(--chart-2)" />
+        <Bar dataKey="errors" name="Errors" fill="var(--chart-4)" />
+        <ChartTooltip />
+      </BarChart>
+    </Chart>
+  );
+}
 ```

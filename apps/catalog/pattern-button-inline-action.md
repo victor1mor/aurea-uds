@@ -9,5 +9,9 @@ import {Button} from "@aurea-uds/react";
 ```
 
 ```tsx
-<p>Storage is nearly full. <Button variant="link-primary">Upgrade plan</Button></p>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return <p>Storage is nearly full. <Button variant="link-primary">Upgrade plan</Button></p>;
+}
 ```

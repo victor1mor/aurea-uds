@@ -9,15 +9,26 @@ import {Drawer} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Button onClick={() => setOpen(true)}>Edit member</Button>
+import {useState} from "react";
+import {Button, Drawer, Field, Input} from "@aurea-uds/react";
 
-<Drawer open={open} onClose={() => setOpen(false)} title="Edit member" side="right"
-  footer={<Button variant="primary">Save</Button>}>
-  <Field label="Name"><Input defaultValue="Analyst" /></Field>
-</Drawer>
+export function Example() {
+  const [open, setOpen] = useState(false);
 
-// On a phone, the panel that rises from the bottom (swipe down to close):
-<Drawer open={open} onClose={() => setOpen(false)} title="Filters" side="bottom">…</Drawer>
+  return (
+    <>
+      <Button onClick={() => setOpen(true)}>Edit member</Button>
+      
+      <Drawer open={open} onClose={() => setOpen(false)} title="Edit member" side="right"
+        footer={<Button variant="primary">Save</Button>}>
+        <Field label="Name"><Input defaultValue="Analyst" /></Field>
+      </Drawer>
+      
+      {/* On a phone, the panel that rises from the bottom (swipe down to close): */}
+      <Drawer open={open} onClose={() => setOpen(false)} title="Filters" side="bottom">…</Drawer>
+    </>
+  );
+}
 ```
 
 ## Examples
@@ -27,10 +38,21 @@ import {Drawer} from "@aurea-uds/react";
 Which edge the panel comes from. bottom is the sheet that rises on a phone, with a 32 corner.
 
 ```tsx
-<Drawer open={open} onClose={close} title="Side right" side="right">…</Drawer>
-<Drawer open={open} onClose={close} title="Side left" side="left">…</Drawer>
-<Drawer open={open} onClose={close} title="Side top" side="top">…</Drawer>
-<Drawer open={open} onClose={close} title="Side bottom" side="bottom">…</Drawer>
+import {useState} from "react";
+import {Drawer} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Drawer open={open} onClose={close} title="Side right" side="right">…</Drawer>
+      <Drawer open={open} onClose={close} title="Side left" side="left">…</Drawer>
+      <Drawer open={open} onClose={close} title="Side top" side="top">…</Drawer>
+      <Drawer open={open} onClose={close} title="Side bottom" side="bottom">…</Drawer>
+    </>
+  );
+}
 ```
 
 ### Content that scrolls on its own
@@ -38,10 +60,21 @@ Which edge the panel comes from. bottom is the sheet that rises on a phone, with
 scroll, on by default, makes the body scroll. Turn it off when the content already scrolls by itself: the body hands it the height that is left, and there is only one scrollbar. The same prop as the native package.
 
 ```tsx
-<Drawer open={open} onClose={close} side="right" title="Activity">{lines}</Drawer>
-<Drawer open={open} onClose={close} side="right" title="Activity" scroll={false}>
-  <div role="region" aria-label="Activity" tabIndex={0} style={{overflowY: "auto"}}>{lines}</div>
-</Drawer>
+import {useState} from "react";
+import {Drawer} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Drawer open={open} onClose={close} side="right" title="Activity">{lines}</Drawer>
+      <Drawer open={open} onClose={close} side="right" title="Activity" scroll={false}>
+        <div role="region" aria-label="Activity" tabIndex={0} style={{overflowY: "auto"}}>{lines}</div>
+      </Drawer>
+    </>
+  );
+}
 ```
 
 ## API Reference

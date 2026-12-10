@@ -9,7 +9,12 @@ import {Toggle} from "@aurea-uds/react";
 ```
 
 ```tsx
-const [starred, setStarred] = useState(true);
+import {useState} from "react";
+import {Toggle} from "@aurea-uds/react";
 
-<Toggle icon="star" label="Star this row" variant="ghost" pressed={starred} onPressedChange={setStarred} />
+export function Example() {
+  const [starred, setStarred] = useState(true);
+
+  return <Toggle icon="star" label="Star this row" variant="ghost" pressed={starred} onPressedChange={setStarred} />;
+}
 ```

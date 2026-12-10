@@ -9,9 +9,15 @@ import {Tooltip} from "@aurea-uds/react";
 ```
 
 ```tsx
-<th>
-  <Tooltip side="right" content="95th percentile over the last 7 days">
-    <abbr>P95</abbr>
-  </Tooltip>
-</th>
+import {Tooltip} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <th>
+      <Tooltip side="right" content="95th percentile over the last 7 days">
+        <abbr>P95</abbr>
+      </Tooltip>
+    </th>
+  );
+}
 ```

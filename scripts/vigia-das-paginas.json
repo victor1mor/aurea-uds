@@ -33,7 +33,7 @@
     "css:--danger-*": "52f064fa71c0a64f"
   },
   "composition": {
-    "ts:Card": "3d828b1181f99c24",
+    "ts:Card": "44f241e93f6f188f",
     "ts:Header": "8489886ec8972af4",
     "ts:AppShell": "3490ab957d00d908",
     "ts:RadioGroup": "e41a28ca2959cf20"

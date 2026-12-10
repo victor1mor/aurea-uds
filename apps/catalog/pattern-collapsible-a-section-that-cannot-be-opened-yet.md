@@ -9,7 +9,13 @@ import {Collapsible} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Collapsible trigger="Billing history" disabled>
-  <p>Available once the first invoice is issued.</p>
-</Collapsible>
+import {Collapsible} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Collapsible trigger="Billing history" disabled>
+      <p>Available once the first invoice is issued.</p>
+    </Collapsible>
+  );
+}
 ```

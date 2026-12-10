@@ -1020,7 +1020,7 @@ export function Actions() {
   {code}
 </CodeBlock>`,
         render: () => h("div", {style: wide}, h(A.CodeBlock, {language: "tsx", copyable: true, lineNumbers: true, highlight: highlightCode, wrap: true},
-          `import {Button} from "@aurea-uds/react";\n\nexport function Save({onSave, disabled}: {onSave: () => void; disabled?: boolean}) {\n  return <Button tone="primary" onPress={onSave} disabled={disabled} aria-describedby="save-help">Save changes</Button>;\n}`)),
+          `import {Button} from "@aurea-uds/react";\n\nexport function Save({onSave, disabled}: {onSave: () => void; disabled?: boolean}) {\n  return <Button onPress={onSave} disabled={disabled} aria-describedby="save-help">Save changes</Button>;\n}`)),
       },
       {
         title: "Highlighted lines and diff",
@@ -1047,7 +1047,7 @@ export function Actions() {
   {code}
 </CodeBlock>`,
         render: () => h("div", {style: wide}, h(A.CodeBlock, {language: "tsx", copyable: true, lineNumbers: true, highlight: highlightCode, maxLines: 8},
-          `import {Card, KPI, Stack} from "@aurea-uds/react";\n\nconst items = [\n  {label: "Sales", value: 128400},\n  {label: "Orders", value: 1204},\n  {label: "Customers", value: 342},\n  {label: "Returns", value: 12},\n];\n\nexport function Overview() {\n  return (\n    <Stack gap="lg">\n      {items.map((i) => (\n        <Card key={i.label}>\n          <KPI label={i.label} value={i.value} />\n        </Card>\n      ))}\n    </Stack>\n  );\n}`)),
+          `import {Card, KPI, Stack} from "@aurea-uds/react";\n\nconst items = [\n  {label: "Sales", value: 128400},\n  {label: "Orders", value: 1204},\n  {label: "Customers", value: 342},\n  {label: "Returns", value: 12},\n];\n\nexport function Overview() {\n  return (\n    <Stack gap="loose">\n      {items.map((i) => (\n        <Card key={i.label}>\n          <KPI label={i.label} value={i.value} />\n        </Card>\n      ))}\n    </Stack>\n  );\n}`)),
       },
     ],
   },
@@ -2626,13 +2626,31 @@ export function Actions() {
 />`,
     render: () => h(A.IconButton, {icon: "sun", label: "Switch to dark"}),
   },
+  // O código é um arquivo inteiro, com os imports (AUR-001, a auditoria da Codex, 10/12/2026): o gancho nunca tinha saído
+  // pela porta do pacote, e o exemplo antigo nem importava.
   usePortalContainer: {
-    code: `// Configurado UMA vez, no provider — não é prop de componente.
-<AureaProvider portalContainer={ref.current}>…</AureaProvider>
+    code: `import {useRef, type ReactNode} from "react";
+import {createPortal} from "react-dom";
+import {AureaProvider, usePortalContainer} from "@aurea-uds/react";
 
-// E lido por quem monta um popup próprio, para cair no mesmo lugar:
-const container = usePortalContainer();`,
-    render: () => h("p", {className: "muted"}, "Sem valor, todo popup monta no document.body."),
+// Your own popup lands in the same node as every Aurea popup.
+function MyPopup({children}: {children: ReactNode}) {
+  const container = usePortalContainer();
+  return createPortal(children, container ?? document.body);
+}
+
+export function App() {
+  const layer = useRef<HTMLDivElement>(null);
+  return (
+    <>
+      <AureaProvider portalContainer={layer.current}>
+        <MyPopup>Hello</MyPopup>
+      </AureaProvider>
+      <div ref={layer} />
+    </>
+  );
+}`,
+    render: () => h("p", {className: "muted"}, "Without portalContainer, every popup mounts into document.body."),
   },
   // O ESTADO DA LATERAL (o bloco 2, 0.44.0): o gancho dentro de um `Sidebar.Provider`. A prévia mostra o estado e o muda.
   useSidebar: {
@@ -2652,22 +2670,44 @@ const container = usePortalContainer();`,
     note: "The state lives in Sidebar.Provider (or in an AppShell with sidebarCollapsible). Ctrl+B toggles it too, except while you type in a field.",
     render: () => h(A.Sidebar.Provider, {shortcut: false}, h(UsaLateral)),
   },
-  useDeslize: {
-    code: `const fila = useRef(null);
-useDeslize(fila, ".active", valor);
-
-// Na troca, o escolhido desliza do item de antes até o novo, com o tempo dos tokens;
-// em repouso, ele continua se pintando como sempre. Com "reduzir movimento", troca de uma vez.
-<div ref={fila} className="segmented">{/* os itens, o escolhido com .active */}</div>`,
-    render: () => h("p", {className: "muted"}, "O escolhido que desliza no SegmentedControl e no Tabs."),
-  },
   useReorder: {
-    code: `const {itens, aoSoltar, propsDoItem} = useReorder(lista, setLista);
+    code: `import {useState} from "react";
+import {Icon, useReorder} from "@aurea-uds/react";
 
-// Reordenar sem ponteiro: pegar (Space), mover (setas), soltar (Space),
-// cancelar (Escape) — e cada passo é anunciado por live region.
-<ul>{itens.map((it, i) => <li key={it.id} {...propsDoItem(i)}>{it.label}</li>)}</ul>`,
-    render: () => h("p", {className: "muted"}, "O protocolo de reordenação que o SortableList e o BlockEditor compartilham."),
+export function Playlist() {
+  const [songs, setSongs] = useState(["Intro", "Verse", "Chorus"]);
+  const list = useReorder<HTMLUListElement>({
+    count: songs.length,
+    order: songs,
+    rowSelector: "li",
+    handleSelector: "button",
+    onReorder: (from, to) => setSongs((s) => {
+      const next = [...s];
+      next.splice(to, 0, ...next.splice(from, 1));
+      return next;
+    }),
+  });
+  // Grab with Space, move with the arrows, drop with Space, cancel with Escape:
+  // every step is announced in the live region.
+  return (
+    <>
+      <ul ref={list.ref}>
+        {songs.map((song, i) => (
+          <li key={song}>
+            <button type="button" aria-label={\`Move \${song}\`} aria-pressed={list.grabbed === i}
+              onKeyDown={(e) => list.onHandleKeyDown(e, i)} onPointerDown={(e) => list.onHandlePointerDown(e, i)}
+              onPointerMove={list.onPointerMove} onPointerUp={list.onPointerUp} onPointerCancel={list.onPointerUp}>
+              <Icon name="dots-six-vertical" />
+            </button>
+            {song}
+          </li>
+        ))}
+      </ul>
+      <div role="status" aria-live="polite" className="sr-only">{list.announcement}</div>
+    </>
+  );
+}`,
+    render: () => h("p", {className: "muted"}, "The reordering protocol that SortableList and BlockEditor share, for a list of your own."),
   },
   useTheme: {
     code: `const {theme, toggleTheme} = useTheme();

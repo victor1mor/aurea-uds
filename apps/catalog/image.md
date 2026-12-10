@@ -9,9 +9,17 @@ import {Image} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Image src="/photo.jpg" alt="The product, from the front" ratio="16/9" />
-<Image src="/photo.jpg" alt="The same photo, uncropped" ratio="1/1" fit="contain" />
-<Image src="/home.png" srcDark="/home-dark.png" alt="The app's home screen" frame="phone" />
+import {Image} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Image src="/photo.jpg" alt="The product, from the front" ratio="16/9" />
+      <Image src="/photo.jpg" alt="The same photo, uncropped" ratio="1/1" fit="contain" />
+      <Image src="/home.png" srcDark="/home-dark.png" alt="The app's home screen" frame="phone" />
+    </>
+  );
+}
 ```
 
 ## Examples
@@ -21,9 +29,17 @@ import {Image} from "@aurea-uds/react";
 fallback is what shows in place of an image that did not load; fallbackIcon changes the drawing of the usual stand-in, or false leaves the box empty. The box keeps the alt as its name. The same prop as the native package.
 
 ```tsx
-<Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon="users-three" />
-<Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallback={<span>No photo yet</span>} />
-<Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon={false} />
+import {Image} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon="users-three" />
+      <Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallback={<span>No photo yet</span>} />
+      <Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon={false} />
+    </>
+  );
+}
 ```
 
 ## API Reference

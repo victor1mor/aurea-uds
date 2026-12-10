@@ -9,15 +9,24 @@ import {Tabs} from "@aurea-uds/react";
 ```
 
 ```tsx
-const [tab, setTab] = useState("preview");
+import {useState} from "react";
+import {Code, Tabs} from "@aurea-uds/react";
+// Your app's own components (not part of Aurea): replace with yours.
+import {Preview} from "./your-app";
 
-<Tabs
-  label="Component view"
-  value={tab}
-  onChange={setTab}
-  tabs={[
-    {id: "preview", label: "Preview", content: <Preview />},
-    {id: "code", label: "Code", content: <Code />},
-  ]}
-/>
+export function Example() {
+  const [tab, setTab] = useState("preview");
+
+  return (
+    <Tabs
+      label="Component view"
+      value={tab}
+      onChange={setTab}
+      tabs={[
+        {id: "preview", label: "Preview", content: <Preview />},
+        {id: "code", label: "Code", content: <Code />},
+      ]}
+    />
+  );
+}
 ```

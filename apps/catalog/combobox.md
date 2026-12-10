@@ -9,9 +9,17 @@ import {Combobox} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Combobox size="sm" aria-label="Small" placeholder="Small" items={items} />
-<Combobox aria-label="Medium" placeholder="Medium (default)" items={items} />
-<Combobox size="lg" aria-label="Large" placeholder="Large" items={items} />
+import {Combobox} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Combobox size="sm" aria-label="Small" placeholder="Small" items={items} />
+      <Combobox aria-label="Medium" placeholder="Medium (default)" items={items} />
+      <Combobox size="lg" aria-label="Large" placeholder="Large" items={items} />
+    </>
+  );
+}
 ```
 
 - Base UI underneath: arrows move, Enter picks, Escape closes, and focus returns where it came from.
@@ -35,11 +43,18 @@ import {Combobox} from "@aurea-uds/react";
 One option out of many, with the list filtering as you type.
 
 ```tsx
-const [value, setValue] = useState<ComboboxOption | null>(null);
+import {useState} from "react";
+import {Combobox, ComboboxOption} from "@aurea-uds/react";
 
-<Combobox label="Component" placeholder="Search…" value={value}
-  onValueChange={setValue}
-  items={[{value: "button", label: "Button"}, {value: "badge", label: "Badge"}]} />
+export function Example() {
+  const [value, setValue] = useState<ComboboxOption | null>(null);
+
+  return (
+    <Combobox label="Component" placeholder="Search…" value={value}
+      onValueChange={setValue}
+      items={[{value: "button", label: "Button"}, {value: "badge", label: "Badge"}]} />
+  );
+}
 ```
 
 ### Options with a description
@@ -47,13 +62,17 @@ const [value, setValue] = useState<ComboboxOption | null>(null);
 description puts a second, quieter line under the label, and the screen reader hears it as the option's description; the filter still looks only at the label. disabled shows an option that cannot be picked.
 
 ```tsx
-const plans = [
-  {value: "free", label: "Free", description: "One project, community support"},
-  {value: "team", label: "Team", description: "Unlimited projects, shared billing"},
-  {value: "enterprise", label: "Enterprise", description: "Talk to sales first", disabled: true},
-];
+import {Combobox} from "@aurea-uds/react";
 
-<Combobox label="Plan" placeholder="Search…" items={plans} />
+export function Example() {
+  const plans = [
+    {value: "free", label: "Free", description: "One project, community support"},
+    {value: "team", label: "Team", description: "Unlimited projects, shared billing"},
+    {value: "enterprise", label: "Enterprise", description: "Talk to sales first", disabled: true},
+  ];
+
+  return <Combobox label="Plan" placeholder="Search…" items={plans} />;
+}
 ```
 
 ### Inside a Field
@@ -61,9 +80,15 @@ const plans = [
 The Field names the question; the Combobox holds the answer.
 
 ```tsx
-<Field label="Assignee" hint="Who picks this up">
-  <Combobox items={people} value={who} onValueChange={setWho} />
-</Field>
+import {Combobox, Field} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Assignee" hint="Who picks this up">
+      <Combobox items={people} value={who} onValueChange={setWho} />
+    </Field>
+  );
+}
 ```
 
 ### In a form
@@ -71,11 +96,17 @@ The Field names the question; the Combobox holds the answer.
 With a name, the chosen option goes out with the form as its value; required stops an empty submit and is announced; defaultValue starts it chosen, with no state in the app.
 
 ```tsx
-<form action="/assign">
-  <Field label="Assignee" required>
-    <Combobox name="assignee" items={people} defaultValue={people[1]} />
-  </Field>
-</form>
+import {Combobox, Field} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <form action="/assign">
+      <Field label="Assignee" required>
+        <Combobox name="assignee" items={people} defaultValue={people[1]} />
+      </Field>
+    </form>
+  );
+}
 ```
 
 ### Remote search
@@ -83,12 +114,19 @@ With a name, the chosen option goes out with the form as its value; required sto
 With onSearchChange the app searches and Aurea draws what arrives, without filtering it again; it is called after searchDelay (250 ms by default; 0 calls on every letter). loading shows the wait in place of the empty message, searchPlaceholder is the hint while the list is open, and onEndReached says the end of the list was reached — where a remote catalogue pages.
 
 ```tsx
-const [items, setItems] = useState(fruits);
-const [searching, setSearching] = useState(false);
+import {useState} from "react";
+import {Combobox} from "@aurea-uds/react";
 
-<Combobox label="Fruit (remote)" items={items}
-  onSearchChange={search} loading={searching}
-  placeholder="Pick a fruit" searchPlaceholder="Search the catalogue" />
+export function Example() {
+  const [items, setItems] = useState(fruits);
+  const [searching, setSearching] = useState(false);
+
+  return (
+    <Combobox label="Fruit (remote)" items={items}
+      onSearchChange={search} loading={searching}
+      placeholder="Pick a fruit" searchPlaceholder="Search the catalogue" />
+  );
+}
 ```
 
 ### Without the clear button
@@ -96,7 +134,11 @@ const [searching, setSearching] = useState(false);
 clearable={false} takes the x away, for a choice that must always have a value.
 
 ```tsx
-<Combobox label="Plan" items={plans} defaultValue={plans[0]} clearable={false} />
+import {Combobox} from "@aurea-uds/react";
+
+export function Example() {
+  return <Combobox label="Plan" items={plans} defaultValue={plans[0]} clearable={false} />;
+}
 ```
 
 ### Disabled
@@ -104,7 +146,11 @@ clearable={false} takes the x away, for a choice that must always have a value.
 The field and both buttons go down together — a locked field that still opens is not locked.
 
 ```tsx
-<Combobox label="Component" placeholder="Search…" items={items} disabled />
+import {Combobox} from "@aurea-uds/react";
+
+export function Example() {
+  return <Combobox label="Component" placeholder="Search…" items={items} disabled />;
+}
 ```
 
 ## API Reference

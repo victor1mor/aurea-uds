@@ -9,5 +9,9 @@ import {Button} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Button appearance="link" tone="info">Why is this blocked?</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return <Button appearance="link" tone="info">Why is this blocked?</Button>;
+}
 ```

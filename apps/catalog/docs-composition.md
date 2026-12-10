@@ -9,17 +9,23 @@ Aurea components fit together in a few fixed ways. A component can have parts, t
 Some components come in parts that you arrange yourself. The parts hang from the main component, with a dot.
 
 ```tsx
-<Card>
-  <Card.Header>
-    <Card.Title>Weekly report</Card.Title>
-    <Card.Description>Sent every Monday at 9:00.</Card.Description>
-  </Card.Header>
-  <Card.Content>12 people receive it.</Card.Content>
-  <Card.Footer>
-    <Button variant="primary">Edit</Button>
-    <Button>Pause</Button>
-  </Card.Footer>
-</Card>
+import {Button, Card} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <Card.Header>
+        <Card.Title>Weekly report</Card.Title>
+        <Card.Description>Sent every Monday at 9:00.</Card.Description>
+      </Card.Header>
+      <Card.Content>12 people receive it.</Card.Content>
+      <Card.Footer>
+        <Button variant="primary">Edit</Button>
+        <Button>Pause</Button>
+      </Card.Footer>
+    </Card>
+  );
+}
 ```
 
 | Component | Parts |
@@ -35,17 +41,25 @@ Each part is optional. Use the ones you need, in the order the design asks for. 
 Many components take other elements through named props. The component places them and spaces them; you choose what goes in.
 
 ```tsx
-<AppShell
-  brand={<strong>Acme</strong>}
-  navItems={[
-    {id: "home", label: "Home", href: "/", icon: "house"},
-    {id: "reports", label: "Reports", href: "/reports", icon: "chart-bar"},
-  ]}
-  currentNavId="reports"
-  topbar={<SearchField aria-label="Search" placeholder="Search" />}
->
-  <Reports />
-</AppShell>
+import {AppShell, SearchField} from "@aurea-uds/react";
+// Your app's own components (not part of Aurea): replace with yours.
+import {Reports} from "./your-app";
+
+export function Example() {
+  return (
+    <AppShell
+      brand={<strong>Acme</strong>}
+      navItems={[
+        {id: "home", label: "Home", href: "/", icon: "house"},
+        {id: "reports", label: "Reports", href: "/reports", icon: "chart-bar"},
+      ]}
+      currentNavId="reports"
+      topbar={<SearchField aria-label="Search" placeholder="Search" />}
+    >
+      <Reports />
+    </AppShell>
+  );
+}
 ```
 
 | Component | Slots |
@@ -62,13 +76,19 @@ Many components take other elements through named props. The component places th
 Navigation and lists take an `items` array and draw the markup themselves: `Sidebar`, `Header`, `Breadcrumb`, `Timeline`, `Accordion`, `TreeView` and others. You pass data, Aurea keeps the structure, the keyboard behavior and the current-item marker right.
 
 ```tsx
-<Breadcrumb
-  items={[
-    {label: "Home", href: "/"},
-    {label: "Reports", href: "/reports"},
-    {label: "Weekly"},
-  ]}
-/>
+import {Breadcrumb} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Breadcrumb
+      items={[
+        {label: "Home", href: "/"},
+        {label: "Reports", href: "/reports"},
+        {label: "Weekly"},
+      ]}
+    />
+  );
+}
 ```
 
 ## The render prop
@@ -77,10 +97,15 @@ A button that navigates should be your router's link, not a `button` with a clic
 
 ```tsx
 import {RouterLink} from "./router";
+import {Button} from "@aurea-uds/react";
 
-<Button variant="primary" leadingIcon="chart-bar" render={<RouterLink to="/reports" />}>
-  Reports
-</Button>
+export function Example() {
+  return (
+    <Button variant="primary" leadingIcon="chart-bar" render={<RouterLink to="/reports" />}>
+      Reports
+    </Button>
+  );
+}
 ```
 
 The element receives the classes, the content (icons, text, shortcut) and the attributes of the button. The destination stays yours. When the button is disabled or loading, the click is blocked on your element too.
@@ -93,9 +118,17 @@ These accept `render`:
 - `Image`.
 
 ```tsx
-<Card variant="interactive" render={<RouterLink to="/reports/weekly" />}>
-  <Card.Title>Weekly report</Card.Title>
-</Card>
+import {Card} from "@aurea-uds/react";
+// Your app's own components (not part of Aurea): replace with yours.
+import {RouterLink} from "./your-app";
+
+export function Example() {
+  return (
+    <Card variant="interactive" render={<RouterLink to="/reports/weekly" />}>
+      <Card.Title>Weekly report</Card.Title>
+    </Card>
+  );
+}
 ```
 
 Follow two rules so behavior and accessibility stay right:
@@ -126,6 +159,7 @@ Everything is exported from `@aurea-uds/react`. The same components are also gro
 ```tsx
 import {Button, IconButton} from "@aurea-uds/react/actions";
 import {Input, Select} from "@aurea-uds/react/inputs";
+
 ```
 
 The categories are `actions`, `inputs`, `navigation`, `overlays`, `disclosure`, `feedback`, `data-display`, `identity`, `media`, `code`, `communication`, `layout`, `system` and `agents`. The package is tree-shaken either way. The categories help you read and adopt Aurea one area at a time.

@@ -9,7 +9,13 @@ import {Alert} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Alert variant="info" title="Heads up">
-  Changes apply to every member of the workspace.
-</Alert>
+import {Alert} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Alert variant="info" title="Heads up">
+      Changes apply to every member of the workspace.
+    </Alert>
+  );
+}
 ```

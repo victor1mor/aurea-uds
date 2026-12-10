@@ -9,9 +9,15 @@ import {Banner} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Banner variant="success" title="Saved" icon="check" onDismiss={() => setShown(false)}>
-  Your changes are live.
-</Banner>
+import {Banner} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Banner variant="success" title="Saved" icon="check" onDismiss={() => setShown(false)}>
+      Your changes are live.
+    </Banner>
+  );
+}
 ```
 
 ## Examples
@@ -21,10 +27,18 @@ import {Banner} from "@aurea-uds/react";
 The same live-region rule as Alert: danger interrupts, the others wait. The cookie notice, consent, has a page of its own on the site.
 
 ```tsx
-<Banner variant="info">A info banner.</Banner>
-<Banner variant="success">A success banner.</Banner>
-<Banner variant="warning">A warning banner.</Banner>
-<Banner variant="danger">A danger banner.</Banner>
+import {Banner} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Banner variant="info">A info banner.</Banner>
+      <Banner variant="success">A success banner.</Banner>
+      <Banner variant="warning">A warning banner.</Banner>
+      <Banner variant="danger">A danger banner.</Banner>
+    </>
+  );
+}
 ```
 
 ### Every state
@@ -32,13 +46,21 @@ The same live-region rule as Alert: danger interrupts, the others wait. The cook
 The condition, apart from the severity. Without a variant, the state picks it; without children, it supplies the message.
 
 ```tsx
-<Banner state="stale" />
-<Banner state="partial" />
-<Banner state="degraded" />
-<Banner state="offline" />
-<Banner state="waiting_user" />
-<Banner state="waiting_approval" />
-<Banner state="waiting_dependency" />
+import {Banner} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Banner state="stale" />
+      <Banner state="partial" />
+      <Banner state="degraded" />
+      <Banner state="offline" />
+      <Banner state="waiting_user" />
+      <Banner state="waiting_approval" />
+      <Banner state="waiting_dependency" />
+    </>
+  );
+}
 ```
 
 ## API Reference

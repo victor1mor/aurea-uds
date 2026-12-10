@@ -9,11 +9,17 @@ import {ButtonGroup, Button} from "@aurea-uds/react";
 ```
 
 ```tsx
-<ButtonGroup label="Range">
-  <Button>Day</Button>
-  <Button>Week</Button>
-  <Button>Month</Button>
-</ButtonGroup>
+import {Button, ButtonGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ButtonGroup label="Range">
+      <Button>Day</Button>
+      <Button>Week</Button>
+      <Button>Month</Button>
+    </ButtonGroup>
+  );
+}
 ```
 
 - role="group" with an accessible name: a set with no name is a pile of buttons to a screen reader.
@@ -37,11 +43,17 @@ import {ButtonGroup, Button} from "@aurea-uds/react";
 The glyph repeats the verb of each button; the group still reads as one unit.
 
 ```tsx
-<ButtonGroup label="Export">
-  <Button leadingIcon="download">Download</Button>
-  <Button leadingIcon="share">Share</Button>
-  <Button leadingIcon="link-simple">Copy link</Button>
-</ButtonGroup>
+import {Button, ButtonGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ButtonGroup label="Export">
+      <Button leadingIcon="download">Download</Button>
+      <Button leadingIcon="share">Share</Button>
+      <Button leadingIcon="link-simple">Copy link</Button>
+    </ButtonGroup>
+  );
+}
 ```
 
 ### Variant and size from the group
@@ -49,11 +61,17 @@ The glyph repeats the verb of each button; the group still reads as one unit.
 Set once on the group; every button follows. Here the outline look in the small size.
 
 ```tsx
-<ButtonGroup label="Zoom" variant="outline" size="sm">
-  <Button leadingIcon="minus">Out</Button>
-  <Button>100%</Button>
-  <Button leadingIcon="plus">In</Button>
-</ButtonGroup>
+import {Button, ButtonGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ButtonGroup label="Zoom" variant="outline" size="sm">
+      <Button leadingIcon="minus">Out</Button>
+      <Button>100%</Button>
+      <Button leadingIcon="plus">In</Button>
+    </ButtonGroup>
+  );
+}
 ```
 
 ### Detached
@@ -61,11 +79,17 @@ Set once on the group; every button follows. Here the outline look in the small 
 Loose pills with a small gap, for buttons that belong together but are not one control.
 
 ```tsx
-<ButtonGroup label="Actions" detached>
-  <Button>Duplicate</Button>
-  <Button>Move</Button>
-  <Button>Archive</Button>
-</ButtonGroup>
+import {Button, ButtonGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ButtonGroup label="Actions" detached>
+      <Button>Duplicate</Button>
+      <Button>Move</Button>
+      <Button>Archive</Button>
+    </ButtonGroup>
+  );
+}
 ```
 
 ### Single selection
@@ -73,8 +97,14 @@ Loose pills with a small gap, for buttons that belong together but are not one c
 The same job with the right component: SegmentedControl carries one value and one tab stop.
 
 ```tsx
-<SegmentedControl label="View" value="board" onChange={setView}
-  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
+import {SegmentedControl} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <SegmentedControl label="View" value="board" onChange={setView}
+      items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
+  );
+}
 ```
 
 ### Disabled item
@@ -82,11 +112,17 @@ The same job with the right component: SegmentedControl carries one value and on
 One unavailable option does not disable the set, and it keeps its place so the row never shifts.
 
 ```tsx
-<ButtonGroup label="Plan">
-  <Button>Monthly</Button>
-  <Button>Yearly</Button>
-  <Button disabled>Lifetime</Button>
-</ButtonGroup>
+import {Button, ButtonGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ButtonGroup label="Plan">
+      <Button>Monthly</Button>
+      <Button>Yearly</Button>
+      <Button disabled>Lifetime</Button>
+    </ButtonGroup>
+  );
+}
 ```
 
 ### Every variant
@@ -94,21 +130,29 @@ One unavailable option does not disable the set, and it keeps its place so the r
 Any Button variant, set once on the group. The joined capsule and the hairline between the buttons stay the same; only the weight and the tone change.
 
 ```tsx
-<ButtonGroup label="Primary" variant="primary"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Secondary" variant="secondary"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Tertiary" variant="tertiary"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Outline" variant="outline"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Ghost" variant="ghost"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Primary outline" variant="primary-outline"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Primary ghost" variant="primary-ghost"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Danger" variant="danger"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Danger outline" variant="danger-outline"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Danger ghost" variant="danger-ghost"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Danger soft" variant="danger-soft"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Link" variant="link"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Link primary" variant="link-primary"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Link danger" variant="link-danger"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Nav" variant="nav"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+import {Button, ButtonGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ButtonGroup label="Primary" variant="primary"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Secondary" variant="secondary"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Tertiary" variant="tertiary"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Outline" variant="outline"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Ghost" variant="ghost"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Primary outline" variant="primary-outline"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Primary ghost" variant="primary-ghost"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Danger" variant="danger"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Danger outline" variant="danger-outline"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Danger ghost" variant="danger-ghost"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Danger soft" variant="danger-soft"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Link" variant="link"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Link primary" variant="link-primary"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Link danger" variant="link-danger"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Nav" variant="nav"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+    </>
+  );
+}
 ```
 
 ### Every size
@@ -116,11 +160,19 @@ Any Button variant, set once on the group. The joined capsule and the hairline b
 The five button heights, from the density tokens. The group passes the size to every button inside.
 
 ```tsx
-<ButtonGroup label="Extra small" size="xs"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Small" size="sm"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Medium" size="md"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Large" size="lg"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-<ButtonGroup label="Extra large" size="xl"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+import {Button, ButtonGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ButtonGroup label="Extra small" size="xs"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Small" size="sm"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Medium" size="md"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Large" size="lg"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Extra large" size="xl"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+    </>
+  );
+}
 ```
 
 ### Vertical
@@ -128,11 +180,17 @@ The five button heights, from the density tokens. The group passes the size to e
 The same buttons stacked. Visual only: the order, the semantics and the Tab stops do not change.
 
 ```tsx
-<ButtonGroup label="Align" orientation="vertical">
-  <Button>Top</Button>
-  <Button>Middle</Button>
-  <Button>Bottom</Button>
-</ButtonGroup>
+import {Button, ButtonGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ButtonGroup label="Align" orientation="vertical">
+      <Button>Top</Button>
+      <Button>Middle</Button>
+      <Button>Bottom</Button>
+    </ButtonGroup>
+  );
+}
 ```
 
 ## API Reference

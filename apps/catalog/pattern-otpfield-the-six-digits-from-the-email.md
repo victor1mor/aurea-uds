@@ -9,5 +9,9 @@ import {OTPField} from "@aurea-uds/react";
 ```
 
 ```tsx
-<OTPField label="Verification code" length={6} onValueChange={check} />
+import {OTPField} from "@aurea-uds/react";
+
+export function Example() {
+  return <OTPField label="Verification code" length={6} onValueChange={check} />;
+}
 ```

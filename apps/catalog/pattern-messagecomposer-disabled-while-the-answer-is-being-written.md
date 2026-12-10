@@ -9,5 +9,9 @@ import {MessageComposer} from "@aurea-uds/react";
 ```
 
 ```tsx
-<MessageComposer disabled={pending} placeholder="Waiting for a reply…" onSend={post} />
+import {MessageComposer} from "@aurea-uds/react";
+
+export function Example() {
+  return <MessageComposer disabled={pending} placeholder="Waiting for a reply…" onSend={post} />;
+}
 ```

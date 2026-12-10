@@ -9,8 +9,14 @@ import {SegmentedControl} from "@aurea-uds/react";
 ```
 
 ```tsx
-<SegmentedControl label="View" value={view} onChange={setView}
-  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
+import {SegmentedControl} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <SegmentedControl label="View" value={view} onChange={setView}
+      items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
+  );
+}
 ```
 
 - One value, controlled by design: one-of-many always has an owner.
@@ -30,8 +36,14 @@ import {SegmentedControl} from "@aurea-uds/react";
 disabled on an item dims that segment and it does not take the choice; the arrows skip it. With the pointer over a segment that is not chosen, its label takes the text colour.
 
 ```tsx
-<SegmentedControl label="View" value={view} onChange={setView}
-  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}, {value: "map", label: "Map", disabled: true}]} />
+import {SegmentedControl} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <SegmentedControl label="View" value={view} onChange={setView}
+      items={[{value: "list", label: "List"}, {value: "board", label: "Board"}, {value: "map", label: "Map", disabled: true}]} />
+  );
+}
 ```
 
 ### Time range
@@ -39,8 +51,14 @@ disabled on an item dims that segment and it does not take the choice; the arrow
 Three spans over the same chart — the classic dashboard header.
 
 ```tsx
-<SegmentedControl label="Range" value="7d" onChange={setRange}
-  items={[{value: "24h", label: "24h"}, {value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}]} />
+import {SegmentedControl} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <SegmentedControl label="Range" value="7d" onChange={setRange}
+      items={[{value: "24h", label: "24h"}, {value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}]} />
+  );
+}
 ```
 
 ### The ceiling
@@ -48,6 +66,8 @@ Three spans over the same chart — the classic dashboard header.
 Five is the limit. At this width it already asks to become a Select — which is the signal to switch.
 
 ```tsx
+import {Select} from "@aurea-uds/react";
+
 // five options: still a track. six: use Select.
 ```
 
@@ -56,11 +76,19 @@ Five is the limit. At this width it already asks to become a Select — which is
 sm (34) is the low capsule of a documentation switch; md (40), the default, is the control height; lg (44) and xl (48) are the tall capsules — the Web | Native switch and the area switch of this site; 2xl (56) has 48 segments.
 
 ```tsx
-<SegmentedControl size="sm" label="View" value={view} onChange={setView} items={views} />
-<SegmentedControl size="md" label="View" value={view} onChange={setView} items={views} />
-<SegmentedControl size="lg" label="View" value={view} onChange={setView} items={views} />
-<SegmentedControl size="xl" label="View" value={view} onChange={setView} items={views} />
-<SegmentedControl size="2xl" label="View" value={view} onChange={setView} items={views} />
+import {SegmentedControl} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <SegmentedControl size="sm" label="View" value={view} onChange={setView} items={views} />
+      <SegmentedControl size="md" label="View" value={view} onChange={setView} items={views} />
+      <SegmentedControl size="lg" label="View" value={view} onChange={setView} items={views} />
+      <SegmentedControl size="xl" label="View" value={view} onChange={setView} items={views} />
+      <SegmentedControl size="2xl" label="View" value={view} onChange={setView} items={views} />
+    </>
+  );
+}
 ```
 
 ### As navigation
@@ -68,10 +96,16 @@ sm (34) is the low capsule of a documentation switch; md (40), the default, is t
 With href on every item it is a <nav> of links: going to another page is navigation, and the current one is marked with aria-current="page" — like the Web | Native switch of this site.
 
 ```tsx
-<SegmentedControl size="sm" label="Platform" value="web" items={[
-  {value: "web", label: "Web", href: "/button.html"},
-  {value: "native", label: "Native", href: "/native-button.html"},
-]} />
+import {SegmentedControl} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <SegmentedControl size="sm" label="Platform" value="web" items={[
+      {value: "web", label: "Web", href: "/button.html"},
+      {value: "native", label: "Native", href: "/native-button.html"},
+    ]} />
+  );
+}
 ```
 
 ### With icons
@@ -79,15 +113,23 @@ With href on every item it is a <nav> of links: going to another page is navigat
 An icon on each item, 8 before the label; the selected one switches to the filled form by itself. size="2xl" is one step taller: 48 segments, 20 icons, 16 letters.
 
 ```tsx
-<SegmentedControl label="View" value={view} onChange={setView} items={[
-  {value: "grid", label: "Grid", icon: "squares-four"},
-  {value: "list", label: "List", icon: "list"},
-]} />
-<SegmentedControl size="2xl" label="Section" value={section} onChange={setSection} items={[
-  {value: "home", label: "Home", icon: "house"},
-  {value: "alerts", label: "Alerts", icon: "bell"},
-  {value: "settings", label: "Settings", icon: "gear"},
-]} />
+import {SegmentedControl} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <SegmentedControl label="View" value={view} onChange={setView} items={[
+        {value: "grid", label: "Grid", icon: "squares-four"},
+        {value: "list", label: "List", icon: "list"},
+      ]} />
+      <SegmentedControl size="2xl" label="Section" value={section} onChange={setSection} items={[
+        {value: "home", label: "Home", icon: "house"},
+        {value: "alerts", label: "Alerts", icon: "bell"},
+        {value: "settings", label: "Settings", icon: "gear"},
+      ]} />
+    </>
+  );
+}
 ```
 
 ### Wrapping and vertical
@@ -95,8 +137,16 @@ An icon on each item, 8 before the label; the selected one switches to the fille
 wrap lets a long set break onto more lines, and the track takes the card radius (22). orientation="vertical" stands it up, each segment the full width.
 
 ```tsx
-<SegmentedControl wrap label="Principle" value={p} onChange={setP} items={principles} />
-<SegmentedControl orientation="vertical" label="Reader" value={r} onChange={setR} items={readers} />
+import {SegmentedControl} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <SegmentedControl wrap label="Principle" value={p} onChange={setP} items={principles} />
+      <SegmentedControl orientation="vertical" label="Reader" value={r} onChange={setR} items={readers} />
+    </>
+  );
+}
 ```
 
 ### The colour of the selected segment
@@ -104,13 +154,21 @@ wrap lets a long set break onto more lines, and the track takes the card radius 
 selectedStyle (ADR-0084): current — the raised capsule with the yellow line, the default — neutral, contrast (graphite), brand (yellow), ring (a yellow ring) and dot (a yellow dot before the label; its place is kept in every segment, so the width does not jump) and emphasis (the raised capsule with the emphasis letter, no line).
 
 ```tsx
-<SegmentedControl selectedStyle="current" label="View" value={view} onChange={setView} items={views} />
-<SegmentedControl selectedStyle="neutral" label="View" value={view} onChange={setView} items={views} />
-<SegmentedControl selectedStyle="contrast" label="View" value={view} onChange={setView} items={views} />
-<SegmentedControl selectedStyle="brand" label="View" value={view} onChange={setView} items={views} />
-<SegmentedControl selectedStyle="ring" label="View" value={view} onChange={setView} items={views} />
-<SegmentedControl selectedStyle="dot" label="View" value={view} onChange={setView} items={views} />
-<SegmentedControl selectedStyle="emphasis" label="View" value={view} onChange={setView} items={views} />
+import {SegmentedControl} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <SegmentedControl selectedStyle="current" label="View" value={view} onChange={setView} items={views} />
+      <SegmentedControl selectedStyle="neutral" label="View" value={view} onChange={setView} items={views} />
+      <SegmentedControl selectedStyle="contrast" label="View" value={view} onChange={setView} items={views} />
+      <SegmentedControl selectedStyle="brand" label="View" value={view} onChange={setView} items={views} />
+      <SegmentedControl selectedStyle="ring" label="View" value={view} onChange={setView} items={views} />
+      <SegmentedControl selectedStyle="dot" label="View" value={view} onChange={setView} items={views} />
+      <SegmentedControl selectedStyle="emphasis" label="View" value={view} onChange={setView} items={views} />
+    </>
+  );
+}
 ```
 
 ### Where the control sits
@@ -118,12 +176,20 @@ selectedStyle (ADR-0084): current — the raised capsule with the yellow line, t
 justify places the control when it fits on the line: start (the default), center or end. With fullWidth it fills the line, and justify has no effect. The same prop as the native package.
 
 ```tsx
-<SegmentedControl justify="start" label="View" value={view} onChange={setView}
-  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
-<SegmentedControl justify="center" label="View" value={view} onChange={setView}
-  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
-<SegmentedControl justify="end" label="View" value={view} onChange={setView}
-  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
+import {SegmentedControl} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <SegmentedControl justify="start" label="View" value={view} onChange={setView}
+        items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
+      <SegmentedControl justify="center" label="View" value={view} onChange={setView}
+        items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
+      <SegmentedControl justify="end" label="View" value={view} onChange={setView}
+        items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />
+    </>
+  );
+}
 ```
 
 ### A badge, and a price that rolls
@@ -131,14 +197,22 @@ justify places the control when it fits on the line: start (the default), center
 badge puts a badge after the option's name; when the option is selected, it takes the success tone and its text changes to selectedBadge. rollingBadge makes the badge's digits roll to the new amount (the same roll as the KPI number) — the price of a billing switch. The same props as the native package.
 
 ```tsx
-<SegmentedControl label="Billing" value={plan} onChange={setPlan} items={[
-  {value: "monthly", label: "Monthly"},
-  {value: "yearly", label: "Yearly", badge: "Save 20%", selectedBadge: "You save $144"},
-]} />
-<SegmentedControl label="Price" value={plan} onChange={setPlan} items={[
-  {value: "monthly", label: "Monthly", badge: "$59/mo"},
-  {value: "yearly", label: "Yearly", badge: "$708/yr", selectedBadge: "$564/yr", rollingBadge: true},
-]} />
+import {SegmentedControl} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <SegmentedControl label="Billing" value={plan} onChange={setPlan} items={[
+        {value: "monthly", label: "Monthly"},
+        {value: "yearly", label: "Yearly", badge: "Save 20%", selectedBadge: "You save $144"},
+      ]} />
+      <SegmentedControl label="Price" value={plan} onChange={setPlan} items={[
+        {value: "monthly", label: "Monthly", badge: "$59/mo"},
+        {value: "yearly", label: "Yearly", badge: "$708/yr", selectedBadge: "$564/yr", rollingBadge: true},
+      ]} />
+    </>
+  );
+}
 ```
 
 ### The whole control unavailable
@@ -146,8 +220,14 @@ badge puts a badge after the option's name; when the option is selected, it take
 disabled on the control dims every segment, and none can be chosen; the screen reader hears them as unavailable. One segment alone uses disabled on its item. The same prop as the native package.
 
 ```tsx
-<SegmentedControl disabled label="View" value="list"
-  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}, {value: "table", label: "Table"}]} />
+import {SegmentedControl} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <SegmentedControl disabled label="View" value="list"
+      items={[{value: "list", label: "List"}, {value: "board", label: "Board"}, {value: "table", label: "Table"}]} />
+  );
+}
 ```
 
 ## API Reference

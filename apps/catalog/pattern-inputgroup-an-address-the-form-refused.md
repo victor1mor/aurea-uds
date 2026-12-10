@@ -5,14 +5,20 @@ Inside a Field with `error`, the whole group turns red — the border in the col
 ## Usage
 
 ```tsx
-import {InputGroup, InputGroupAddon, Input, Field} from "@aurea-uds/react";
+import {Field, Input, InputGroup, InputGroupAddon} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Website" error="Enter a full address">
-  <InputGroup>
-    <InputGroupAddon>https://</InputGroupAddon>
-    <Input defaultValue="example" />
-  </InputGroup>
-</Field>
+import {Field, Input, InputGroup, InputGroupAddon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Website" error="Enter a full address">
+      <InputGroup>
+        <InputGroupAddon>https://</InputGroupAddon>
+        <Input defaultValue="example" />
+      </InputGroup>
+    </Field>
+  );
+}
 ```

@@ -9,12 +9,18 @@ import {Prose} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Prose>
-  <h2>The joke tax</h2>
-  <p>The king thought long and hard, and finally came up with <a href="#">a plan</a>.</p>
-  <blockquote>Everyone enjoys a good joke, so it is only fair that they pay.</blockquote>
-  <ul><li>Puns: 5 coins</li><li>One-liners: 20 coins</li></ul>
-</Prose>
+import {Prose} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Prose>
+      <h2>The joke tax</h2>
+      <p>The king thought long and hard, and finally came up with <a href="#">a plan</a>.</p>
+      <blockquote>Everyone enjoys a good joke, so it is only fair that they pay.</blockquote>
+      <ul><li>Puns: 5 coins</li><li>One-liners: 20 coins</li></ul>
+    </Prose>
+  );
+}
 ```
 
 ## API Reference

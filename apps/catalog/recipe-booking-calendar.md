@@ -5,7 +5,8 @@ Book a time slot: availability, customer details, payment and confirmation.
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Heading, Badge, Calendar, RadioGroup, Radio, Field, Input, DataList, Button, Alert} from "@aurea-uds/react";
+import {Alert, Avatar, Badge, Button, Card, DataList, Field, Heading, Icon, Input, Radio, RadioGroup, Separator, Text} from "@aurea-uds/react";
+import {Calendar} from "@aurea-uds/react/calendar";
 ```
 
 ```tsx
@@ -29,7 +30,7 @@ export function Booking({slotsFor, timeZone, today}) {
       {booked && <Alert variant="success" title="You are booked">{format(day)} at {time}.</Alert>}
 
       <Calendar mode="single" label="Day" selected={day}
-        onSelect={d => { setDay(d); setTime(slotsFor(d)[0]); }}
+        onSelect={d => { if (!d) return; setDay(d); setTime(slotsFor(d)[0]); }}
         disabled={[{before: today}, {dayOfWeek: [0, 6]}]} />
       <RadioGroup label={`Free on ${format(day)}`} variant="card" value={time} onValueChange={setTime}>
         {slotsFor(day).map(t => <Radio key={t} value={t} label={t} description="30 min" />)}

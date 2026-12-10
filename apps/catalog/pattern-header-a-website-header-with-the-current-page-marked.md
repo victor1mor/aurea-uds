@@ -5,19 +5,25 @@ The same list the Sidebar and the BottomNav take goes in items, and current mark
 ## Usage
 
 ```tsx
-import {Header, Button} from "@aurea-uds/react";
+import {Button, Header} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Header
-  variant="flush"
-  divider
-  maxWidth="xl"
-  brand={<strong>Acme</strong>}
-  items={items}
-  current="pricing"
-  navLabel="Main"
-  menuLabel="Menu"
-  actions={<Button variant="primary" size="sm">Sign up</Button>}
-/>
+import {Button, Header} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Header
+      variant="flush"
+      divider
+      maxWidth="xl"
+      brand={<strong>Acme</strong>}
+      items={items}
+      current="pricing"
+      navLabel="Main"
+      menuLabel="Menu"
+      actions={<Button variant="primary" size="sm">Sign up</Button>}
+    />
+  );
+}
 ```

@@ -9,9 +9,18 @@ import {Toggle} from "@aurea-uds/react";
 ```
 
 ```tsx
-const [starred, setStarred] = useState(true);
-const [archived, setArchived] = useState(false);
+import {useState} from "react";
+import {Toggle} from "@aurea-uds/react";
 
-<Toggle pressed={starred} onPressedChange={setStarred} icon="star">Starred</Toggle>
-<Toggle pressed={archived} onPressedChange={setArchived}>Archived</Toggle>
+export function Example() {
+  const [starred, setStarred] = useState(true);
+  const [archived, setArchived] = useState(false);
+
+  return (
+    <>
+      <Toggle pressed={starred} onPressedChange={setStarred} icon="star">Starred</Toggle>
+      <Toggle pressed={archived} onPressedChange={setArchived}>Archived</Toggle>
+    </>
+  );
+}
 ```

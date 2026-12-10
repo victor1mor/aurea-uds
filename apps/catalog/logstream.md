@@ -9,11 +9,17 @@ import {LogStream} from "@aurea-uds/react";
 ```
 
 ```tsx
-<LogStream lines={[
-  {time: "09:14:02", text: "build started"},
-  {time: "09:14:07", level: "warn", text: "2 baselines missing for linux"},
-  {time: "09:14:09", level: "error", text: "exit 1"},
-]} />
+import {LogStream} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <LogStream lines={[
+      {time: "09:14:02", text: "build started"},
+      {time: "09:14:07", level: "warn", text: "2 baselines missing for linux"},
+      {time: "09:14:09", level: "error", text: "exit 1"},
+    ]} />
+  );
+}
 ```
 
 ## API Reference

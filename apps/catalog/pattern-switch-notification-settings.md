@@ -9,10 +9,16 @@ import {Card, Switch} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <strong>Notifications</strong>
-  <Switch label="Email" defaultChecked />
-  <Switch label="Push" />
-  <Switch label="Weekly digest" defaultChecked />
-</Card>
+import {Card, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <strong>Notifications</strong>
+      <Switch label="Email" defaultChecked />
+      <Switch label="Push" />
+      <Switch label="Weekly digest" defaultChecked />
+    </Card>
+  );
+}
 ```

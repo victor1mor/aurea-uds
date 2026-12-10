@@ -9,10 +9,16 @@ import {Field, Select} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Plan">
-  <Select defaultValue="pro">
-    <option value="free">Free</option>
-    <option value="pro">Pro</option>
-  </Select>
-</Field>
+import {Field, Select} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Plan">
+      <Select defaultValue="pro">
+        <option value="free">Free</option>
+        <option value="pro">Pro</option>
+      </Select>
+    </Field>
+  );
+}
 ```

@@ -9,8 +9,14 @@ import {Checkbox} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Checkbox label="Public workspace"
-  description="Anyone with the link can read it." />
+import {Checkbox} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Checkbox label="Public workspace"
+      description="Anyone with the link can read it." />
+  );
+}
 ```
 
 - The label is part of the target: clicking the words toggles it, which matters on a phone.
@@ -30,9 +36,17 @@ import {Checkbox} from "@aurea-uds/react";
 Many-of-many. Each one is independent — for one-of-many use Radio.
 
 ```tsx
-<Checkbox label="Email" defaultChecked />
-<Checkbox label="Push" />
-<Checkbox label="Weekly digest" defaultChecked />
+import {Checkbox} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Checkbox label="Email" defaultChecked />
+      <Checkbox label="Push" />
+      <Checkbox label="Weekly digest" defaultChecked />
+    </>
+  );
+}
 ```
 
 ### Hidden label
@@ -40,7 +54,11 @@ Many-of-many. Each one is independent — for one-of-many use Radio.
 A table selection column: the per-row name stays for the reader, off screen, so the column stays narrow.
 
 ```tsx
-<Checkbox label="Select Analyst" labelHidden />
+import {Checkbox} from "@aurea-uds/react";
+
+export function Example() {
+  return <Checkbox label="Select Analyst" labelHidden />;
+}
 ```
 
 ### Indeterminate
@@ -48,13 +66,20 @@ A table selection column: the per-row name stays for the reader, off screen, so 
 Some, not all: the box shows a dash and a screen reader hears "mixed". The app decides — a click checks or clears it, and the app says whether it stays indeterminate.
 
 ```tsx
-const rows = ["Ingest", "Embed", "Index"];
-const [selected, setSelected] = useState(["Ingest"]);
-const all = selected.length === rows.length;
+import {useState} from "react";
+import {Checkbox} from "@aurea-uds/react";
 
-<Checkbox label="Select all" checked={all}
-  indeterminate={selected.length > 0 && !all}
-  onChange={() => setSelected(all ? [] : rows)} />
+export function Example() {
+  const rows = ["Ingest", "Embed", "Index"];
+  const [selected, setSelected] = useState(["Ingest"]);
+  const all = selected.length === rows.length;
+
+  return (
+    <Checkbox label="Select all" checked={all}
+      indeterminate={selected.length > 0 && !all}
+      onChange={() => setSelected(all ? [] : rows)} />
+  );
+}
 ```
 
 ### Disabled
@@ -62,8 +87,16 @@ const all = selected.length === rows.length;
 Unavailable but still readable — the reason belongs somewhere on the screen.
 
 ```tsx
-<Checkbox label="Audit log" disabled />
-<Checkbox label="SSO" defaultChecked disabled />
+import {Checkbox} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Checkbox label="Audit log" disabled />
+      <Checkbox label="SSO" defaultChecked disabled />
+    </>
+  );
+}
 ```
 
 ### Sizes
@@ -71,9 +104,17 @@ Unavailable but still readable — the reason belongs somewhere on the screen.
 The system's size step — sm, md and lg, the same scale as the fields beside it. md is the default.
 
 ```tsx
-<Checkbox label="Compact rows" defaultChecked size="sm" />
-<Checkbox label="Comfortable rows" defaultChecked />
-<Checkbox label="Spacious rows" defaultChecked size="lg" />
+import {Checkbox} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Checkbox label="Compact rows" defaultChecked size="sm" />
+      <Checkbox label="Comfortable rows" defaultChecked />
+      <Checkbox label="Spacious rows" defaultChecked size="lg" />
+    </>
+  );
+}
 ```
 
 ### Pill
@@ -81,9 +122,17 @@ The system's size step — sm, md and lg, the same scale as the fields beside it
 variant="pill" puts a capsule around the box and the label — the whole capsule is the target, 44 tall (36 with size="md"). tone="success" turns a checked one green: done.
 
 ```tsx
-<Checkbox variant="pill" label="Mark as done" />
-<Checkbox variant="pill" tone="success" label="Done" defaultChecked />
-<Checkbox variant="pill" size="md" label="Smaller" />
+import {Checkbox} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Checkbox variant="pill" label="Mark as done" />
+      <Checkbox variant="pill" tone="success" label="Done" defaultChecked />
+      <Checkbox variant="pill" size="md" label="Smaller" />
+    </>
+  );
+}
 ```
 
 ### Where the box sits on a long label
@@ -91,8 +140,16 @@ variant="pill" puts a capsule around the box and the label — the whole capsule
 align: start, the default on the web, centres the box on the first line; center centres it on the whole block. It only changes when the text runs to more than one line. The same prop as the native package.
 
 ```tsx
-<Checkbox label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
-<Checkbox align="center" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+import {Checkbox} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Checkbox label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+      <Checkbox align="center" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
+    </>
+  );
+}
 ```
 
 ## API Reference

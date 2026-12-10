@@ -91,7 +91,9 @@ export default function hooks(site) {
 
   // O código do desenho: o rótulo em mono maiúsculo e o "Copy" (o botão neutro) numa linha, e o código numa caixa mais escura
   // que o cartão, canto 16. O copiar é o do core (`data-aurea-copy`, o mesmo do `CodeBlock`).
-  const blocoDeCodigo = (rotulo, nome, codigo) => h("div", {className: "hk-bloco", "data-aurea-copy-scope": ""},
+  // A língua do bloco (AUR-010, a auditoria da Codex, 10/12/2026): o exemplo é TypeScript e sai como arquivo inteiro, com
+  // os imports; a assinatura é um RESUMO da API (`toast.add({title, …}) // → id`), e não código para colar — é texto.
+  const blocoDeCodigo = (rotulo, nome, codigo, lingua) => h("div", {className: "hk-bloco", "data-aurea-copy-scope": "", "data-language": lingua},
     h("div", {className: "hk-bloco-cabeca"}, h("p", {className: "hk-cap"}, rotulo),
       h(A.Button, {variant: "tertiary", size: "md", type: "button", "data-aurea-copy": "", "aria-label": `Copy the ${nome} ${rotulo.toLowerCase()}`}, "Copy")),
     h("pre", {className: "hk-caixa", tabIndex: 0}, h("code", null, codigo)));
@@ -103,7 +105,7 @@ export default function hooks(site) {
       h(A.Button, {variant: "tertiary", size: "md", href: `./${slug(g.name)}.html`, trailingIcon: "arrow-up-right", className: "hk-pagina"}, "Hook page")),
     h("p", {className: "hk-texto"}, g.lede),
     h("div", {className: "hk-grade"},
-      h(A.Card, {className: "hk-codigo"}, blocoDeCodigo("Signature", g.name, g.signature), blocoDeCodigo("Example", g.name, g.example)),
+      h(A.Card, {className: "hk-codigo"}, blocoDeCodigo("Signature", g.name, g.signature, "text"), blocoDeCodigo("Example", g.name, site.arquivoInteiro(g.example, "@aurea-uds/react"), "tsx")),
       DEMOS[g.name] ? DEMOS[g.name]() : null),
     h("div", {className: "hk-notas"}, ...g.notes.map(([t, v]) => h(A.Card, {key: t, className: "hk-nota"}, h("h3", null, t), h("p", null, v)))));
 
@@ -117,7 +119,7 @@ export default function hooks(site) {
       h("span", {className: "hk-abrir"}, "Open the hook page ", h(A.Icon, {name: "arrow-right", size: "sm"}))))));
 
   const markdown = ["# Hooks", "", `${HOOKS.length} public hooks.`, "",
-    ...HOOKS.flatMap(g => [`## ${g.name}`, "", `Source: \`${g.source}\``, "", g.lede, "", "```tsx", g.signature, "```", "", "```tsx", g.example, "```", "",
+    ...HOOKS.flatMap(g => [`## ${g.name}`, "", `Source: \`${g.source}\``, "", g.lede, "", "```text", g.signature, "```", "", "```tsx", site.arquivoInteiro(g.example, "@aurea-uds/react"), "```", "",
       ...g.notes.map(([t, v]) => `- **${t}** — ${v}`), ""]),
     "## More hooks", "", ...outros.map(f => `- [${f.name}](${slug(f.name)}.md): ${f.summary || ""}`)].join("\n");
 

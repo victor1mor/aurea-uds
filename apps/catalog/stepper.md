@@ -9,12 +9,18 @@ import {Stepper} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Stepper label="Publishing" items={[
-  {label: "Configure", state: "done"},
-  {label: "Permissions", state: "done"},
-  {label: "Validation", state: "error"},
-  {label: "Publish", optional: "Optional"},
-]} />
+import {Stepper} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Stepper label="Publishing" items={[
+      {label: "Configure", state: "done"},
+      {label: "Permissions", state: "done"},
+      {label: "Validation", state: "error"},
+      {label: "Publish", optional: "Optional"},
+    ]} />
+  );
+}
 ```
 
 ## Examples
@@ -24,12 +30,19 @@ import {Stepper} from "@aurea-uds/react";
 children is the content of the current step, under the steps — a form in several steps. Going forward, the new content comes in from the end of the line; going back, from the start; and the frame springs to the new height. A step note (optional) that changes rises in.
 
 ```tsx
-const [step, setStep] = useState(0);
+import {useState} from "react";
+import {Stepper} from "@aurea-uds/react";
 
-<Stepper label="Sign-up" items={steps.map((label, n) => ({label,
-  state: n < step ? "done" : n === step ? "active" : "default"}))}>
-  {step === 0 ? <p>Your account</p> : step === 1 ? <p>Your address</p> : <p>Review and send</p>}
-</Stepper>
+export function Example() {
+  const [step, setStep] = useState(0);
+
+  return (
+    <Stepper label="Sign-up" items={steps.map((label, n) => ({label,
+      state: n < step ? "done" : n === step ? "active" : "default"}))}>
+      {step === 0 ? <p>Your account</p> : step === 1 ? <p>Your address</p> : <p>Review and send</p>}
+    </Stepper>
+  );
+}
 ```
 
 ### Disabled step
@@ -37,12 +50,18 @@ const [step, setStep] = useState(0);
 disabled on a step dims it and shows the not-allowed cursor; a click does nothing. A step with onPress or href becomes a <button aria-disabled> — a disabled link does not exist in HTML — and stays in the Tab order, like the disabled tab and the unavailable row of NavList.
 
 ```tsx
-<Stepper label="Publishing" items={[
-  {label: "Configure", state: "done", onPress: () => go(0)},
-  {label: "Permissions", state: "active", onPress: () => go(1)},
-  {label: "Review", onPress: () => go(2)},
-  {label: "Publish", onPress: () => go(3), disabled: true},
-]} />
+import {Stepper} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Stepper label="Publishing" items={[
+      {label: "Configure", state: "done", onPress: () => go(0)},
+      {label: "Permissions", state: "active", onPress: () => go(1)},
+      {label: "Review", onPress: () => go(2)},
+      {label: "Publish", onPress: () => go(3), disabled: true},
+    ]} />
+  );
+}
 ```
 
 ### Path
@@ -50,12 +69,18 @@ disabled on a step dims it and shows the not-allowed cursor; a click does nothin
 variant="path" is a path you choose on: big numbered dots on one thick rail, the chosen one inverted and larger, and two ends that do not click. On a narrow container, four per row and no rail.
 
 ```tsx
-<Stepper variant="path" label="Before 1.0" startContent="0.x" endContent="1.0" items={[
-  {label: "Finish the open requests", onClick: () => {}},
-  {label: "Review every component", state: "active", onClick: () => {}},
-  {label: "Run on iOS devices", onClick: () => {}},
-  {label: "An independent audit", onClick: () => {}},
-]} />
+import {Stepper} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Stepper variant="path" label="Before 1.0" startContent="0.x" endContent="1.0" items={[
+      {label: "Finish the open requests", onClick: () => {}},
+      {label: "Review every component", state: "active", onClick: () => {}},
+      {label: "Run on iOS devices", onClick: () => {}},
+      {label: "An independent audit", onClick: () => {}},
+    ]} />
+  );
+}
 ```
 
 ### Bar
@@ -63,12 +88,18 @@ variant="path" is a path you choose on: big numbered dots on one thick rail, the
 variant="bar" is progress in parts: each part is the link to its step and turns green when the step is done. startContent names the bar; endContent counts, and is announced when it changes.
 
 ```tsx
-<Stepper variant="bar" label="Setup progress" startContent="Your setup" endContent="2 of 4 done" items={[
-  {label: "Install, done", state: "done", href: "#install"},
-  {label: "Import the styles, done", state: "done", href: "#styles"},
-  {label: "Add the provider", href: "#provider"},
-  {label: "Your first component", href: "#first"},
-]} />
+import {Stepper} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Stepper variant="bar" label="Setup progress" startContent="Your setup" endContent="2 of 4 done" items={[
+      {label: "Install, done", state: "done", href: "#install"},
+      {label: "Import the styles, done", state: "done", href: "#styles"},
+      {label: "Add the provider", href: "#provider"},
+      {label: "Your first component", href: "#first"},
+    ]} />
+  );
+}
 ```
 
 ### Your own done and error marks
@@ -76,16 +107,24 @@ variant="bar" is progress in parts: each part is the link to its step and turns 
 doneIcon and errorIcon change the drawing of a finished step and of a step with an error — a sprite name or the app's own drawing. false shows the number instead. The same prop as the native package.
 
 ```tsx
-<Stepper label="Release" doneIcon="seal-check" errorIcon="warning" items={[
-  {label: "Build", state: "done"},
-  {label: "Tests", state: "error"},
-  {label: "Publish"},
-]} />
-<Stepper label="Release" doneIcon={false} errorIcon={false} items={[
-  {label: "Build", state: "done"},
-  {label: "Tests", state: "error"},
-  {label: "Publish"},
-]} />
+import {Stepper} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Stepper label="Release" doneIcon="seal-check" errorIcon="warning" items={[
+        {label: "Build", state: "done"},
+        {label: "Tests", state: "error"},
+        {label: "Publish"},
+      ]} />
+      <Stepper label="Release" doneIcon={false} errorIcon={false} items={[
+        {label: "Build", state: "done"},
+        {label: "Tests", state: "error"},
+        {label: "Publish"},
+      ]} />
+    </>
+  );
+}
 ```
 
 ## API Reference

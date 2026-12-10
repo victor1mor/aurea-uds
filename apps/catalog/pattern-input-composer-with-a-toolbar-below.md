@@ -5,15 +5,21 @@ One box, text on top and controls underneath. The addon takes a whole line inste
 ## Usage
 
 ```tsx
-import {InputGroup, Textarea, Button} from "@aurea-uds/react";
+import {Button, InputGroup, Textarea} from "@aurea-uds/react";
 ```
 
 ```tsx
-<InputGroup>
-  <Textarea rows={2} placeholder="Ask anything…" aria-label="Prompt" />
-  <InputGroupAddon side="end" layout="block">
-    <Button variant="ghost" size="sm">Attach</Button>
-    <Button variant="primary" size="sm">Send</Button>
-  </InputGroupAddon>
-</InputGroup>
+import {Button, InputGroup, InputGroupAddon, Textarea} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <InputGroup>
+      <Textarea rows={2} placeholder="Ask anything…" aria-label="Prompt" />
+      <InputGroupAddon side="end" layout="block">
+        <Button variant="ghost" size="sm">Attach</Button>
+        <Button variant="primary" size="sm">Send</Button>
+      </InputGroupAddon>
+    </InputGroup>
+  );
+}
 ```

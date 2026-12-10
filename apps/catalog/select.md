@@ -9,9 +9,17 @@ import {Select, Field} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Select size="sm">…</Select>
-<Select>…</Select>
-<Select size="lg">…</Select>
+import {Select} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Select size="sm">…</Select>
+      <Select>…</Select>
+      <Select size="lg">…</Select>
+    </>
+  );
+}
 ```
 
 - Native <select>: the option list is the platform's own, on every device, with no JS to load.
@@ -31,13 +39,19 @@ import {Select, Field} from "@aurea-uds/react";
 Short list, one value. The Field names the question.
 
 ```tsx
-<Field label="Plan">
-  <Select defaultValue="pro">
-    <option value="free">Free</option>
-    <option value="pro">Pro</option>
-    <option value="scale">Scale</option>
-  </Select>
-</Field>
+import {Field, Select} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Plan">
+      <Select defaultValue="pro">
+        <option value="free">Free</option>
+        <option value="pro">Pro</option>
+        <option value="scale">Scale</option>
+      </Select>
+    </Field>
+  );
+}
 ```
 
 ### Grouped options
@@ -45,10 +59,16 @@ Short list, one value. The Field names the question.
 optgroup sections a long list; the browser reads the group name before the options.
 
 ```tsx
-<Select defaultValue="fra">
-  <optgroup label="Europe"><option value="fra">Paris</option></optgroup>
-  <optgroup label="Americas"><option value="gru">São Paulo</option></optgroup>
-</Select>
+import {Select} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Select defaultValue="fra">
+      <optgroup label="Europe"><option value="fra">Paris</option></optgroup>
+      <optgroup label="Americas"><option value="gru">São Paulo</option></optgroup>
+    </Select>
+  );
+}
 ```
 
 ### Disabled
@@ -56,8 +76,16 @@ optgroup sections a long list; the browser reads the group name before the optio
 The whole field, or a single option that exists but cannot be picked yet.
 
 ```tsx
-<Select disabled defaultValue="pro">…</Select>
-<option value="lifetime" disabled>Lifetime (soon)</option>
+import {Select} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Select disabled defaultValue="pro">…</Select>
+      <option value="lifetime" disabled>Lifetime (soon)</option>
+    </>
+  );
+}
 ```
 
 ### Your own arrow, or none
@@ -65,8 +93,16 @@ The whole field, or a single option that exists but cannot be picked yet.
 chevron puts a sprite name or the app's own drawing in place of the usual arrow, in the muted colour; false leaves the trigger with no arrow. The same prop as the native package.
 
 ```tsx
-<Field label="Sort by"><Select chevron="sort-ascending">…</Select></Field>
-<Field label="Sort by"><Select chevron={false}>…</Select></Field>
+import {Field, Select} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Field label="Sort by"><Select chevron="sort-ascending">…</Select></Field>
+      <Field label="Sort by"><Select chevron={false}>…</Select></Field>
+    </>
+  );
+}
 ```
 
 ## API Reference

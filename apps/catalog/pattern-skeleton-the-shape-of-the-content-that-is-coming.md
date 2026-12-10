@@ -9,9 +9,15 @@ import {Skeleton} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <Skeleton style={{height: 20, width: "40%"}} />
-  <Skeleton style={{height: 14}} />
-  <Skeleton style={{height: 14, width: "80%"}} />
-</Card>
+import {Card, Skeleton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <Skeleton style={{height: 20, width: "40%"}} />
+      <Skeleton style={{height: 14}} />
+      <Skeleton style={{height: 14, width: "80%"}} />
+    </Card>
+  );
+}
 ```

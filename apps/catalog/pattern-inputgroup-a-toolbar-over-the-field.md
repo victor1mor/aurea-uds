@@ -5,16 +5,22 @@
 ## Usage
 
 ```tsx
-import {InputGroup, InputGroupAddon, Textarea, IconButton} from "@aurea-uds/react";
+import {IconButton, InputGroup, InputGroupAddon, Textarea} from "@aurea-uds/react";
 ```
 
 ```tsx
-<InputGroup>
-  <InputGroupAddon side="start" layout="block">
-    <IconButton icon="text-b" label="Bold" size="sm" />
-    <IconButton icon="text-italic" label="Italic" size="sm" />
-    <IconButton icon="link" label="Link" size="sm" />
-  </InputGroupAddon>
-  <Textarea aria-label="Notes" rows={3} defaultValue="" />
-</InputGroup>
+import {IconButton, InputGroup, InputGroupAddon, Textarea} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <InputGroup>
+      <InputGroupAddon side="start" layout="block">
+        <IconButton icon="text-b" label="Bold" size="sm" />
+        <IconButton icon="text-italic" label="Italic" size="sm" />
+        <IconButton icon="link" label="Link" size="sm" />
+      </InputGroupAddon>
+      <Textarea aria-label="Notes" rows={3} defaultValue="" />
+    </InputGroup>
+  );
+}
 ```

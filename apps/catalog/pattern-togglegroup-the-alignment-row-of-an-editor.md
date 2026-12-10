@@ -5,13 +5,19 @@ Arrow keys walk the group and only one alignment can be true at a time. With mul
 ## Usage
 
 ```tsx
-import {ToggleGroup, Toggle} from "@aurea-uds/react";
+import {Toggle, ToggleGroup} from "@aurea-uds/react";
 ```
 
 ```tsx
-<ToggleGroup label="Alignment" defaultValue={["left"]}>
-  <Toggle value="left" icon="text-align-left" label="Align left" />
-  <Toggle value="center" icon="text-align-center" label="Center" />
-  <Toggle value="right" icon="text-align-right" label="Align right" />
-</ToggleGroup>
+import {Toggle, ToggleGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ToggleGroup label="Alignment" defaultValue={["left"]}>
+      <Toggle value="left" icon="text-align-left" label="Align left" />
+      <Toggle value="center" icon="text-align-center" label="Center" />
+      <Toggle value="right" icon="text-align-right" label="Align right" />
+    </ToggleGroup>
+  );
+}
 ```

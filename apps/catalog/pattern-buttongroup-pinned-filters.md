@@ -5,15 +5,22 @@ Many-of-many is a ToggleGroup with multiple: each button is its own toggle, so t
 ## Usage
 
 ```tsx
-import {ToggleGroup, Toggle} from "@aurea-uds/react";
+import {Toggle, ToggleGroup} from "@aurea-uds/react";
 ```
 
 ```tsx
-const [on, setOn] = useState(["starred", "shared"]);
+import {useState} from "react";
+import {Toggle, ToggleGroup} from "@aurea-uds/react";
 
-<ToggleGroup label="Filters" multiple value={on} onValueChange={setOn}>
-  <Toggle value="starred">Starred</Toggle>
-  <Toggle value="archived">Archived</Toggle>
-  <Toggle value="shared">Shared</Toggle>
-</ToggleGroup>
+export function Example() {
+  const [on, setOn] = useState(["starred", "shared"]);
+
+  return (
+    <ToggleGroup label="Filters" multiple value={on} onValueChange={setOn}>
+      <Toggle value="starred">Starred</Toggle>
+      <Toggle value="archived">Archived</Toggle>
+      <Toggle value="shared">Shared</Toggle>
+    </ToggleGroup>
+  );
+}
 ```

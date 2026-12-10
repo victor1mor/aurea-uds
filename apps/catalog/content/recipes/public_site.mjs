@@ -61,7 +61,7 @@ import {Alert, Badge, Button, Card, Field, Heading, Input, SegmentedControl, Tex
 export function HomePage({plans, subscribe}) {
   const [period, setPeriod] = useState("monthly");
   const [email, setEmail] = useState("");
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
   return (

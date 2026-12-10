@@ -5,11 +5,17 @@ Rows set the starting height, not the limit. The field keeps the pill radius of 
 ## Usage
 
 ```tsx
-import {Textarea, Field} from "@aurea-uds/react";
+import {Field, Textarea} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Description" hint="Markdown is supported">
-  <Textarea rows={4} placeholder="What does this project do?" />
-</Field>
+import {Field, Textarea} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Description" hint="Markdown is supported">
+      <Textarea rows={4} placeholder="What does this project do?" />
+    </Field>
+  );
+}
 ```

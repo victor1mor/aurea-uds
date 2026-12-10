@@ -9,5 +9,9 @@ import {Field, Input} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Workspace id" hint="Copyable, not editable"><Input defaultValue="acme-42" readOnly /></Field>
+import {Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  return <Field label="Workspace id" hint="Copyable, not editable"><Input defaultValue="acme-42" readOnly /></Field>;
+}
 ```

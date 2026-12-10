@@ -9,8 +9,14 @@ import {Table} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Table caption="Workspace members">
-  <thead><tr><th>Name</th><th>Plan</th></tr></thead>
-  <tbody>…</tbody>
-</Table>
+import {Table} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Table caption="Workspace members">
+      <thead><tr><th>Name</th><th>Plan</th></tr></thead>
+      <tbody>…</tbody>
+    </Table>
+  );
+}
 ```

@@ -38,6 +38,7 @@ import re
 import collections
 import fnmatch
 import sys
+import cobertura_por_especie  # AUR-005: a contagem por espécie (mora em scripts/, ao lado deste arquivo)
 
 root = Path(__file__).resolve().parents[1]
 errors = []
@@ -924,6 +925,10 @@ NAO_HOOK_PUBLICO |= {"usePontosQueSeApagam", "useConectoresDoRastro", "useDestaq
 # mola, a alça que força na ponta e o impulso ao soltar (do `RadioGroup` e do `Slider`). Mesma regra: base interna do
 # `vida-client.tsx`, fora do barril e do `exports`; o movimento é da peça, sem prop.
 NAO_HOOK_PUBLICO |= {"useDestaqueDoRadio", "useSaltoComMola", "useForcaNoLimite", "useImpulso"}
+# A auditoria da Codex (AUR-001, 10/12/2026): o `useDeslize` é interno desde que nasceu (a 0.58.0 o diz "interno") e tinha
+# ficha e página pública, com um import que não existia. A ficha saiu; o estado que ele pinta (`sliding`) passou às fichas
+# do `SegmentedControl` e do `Tabs`, as peças que a ficha dele citava.
+NAO_HOOK_PUBLICO |= {"useDeslize"}
 faltando = exported - fichas - NAO_COMPONENTE
 if faltando:
     errors.append(f"registry: {len(faltando)} componente(s) sem ficha: {', '.join(sorted(faltando))}")
@@ -2302,16 +2307,23 @@ def project_state():
     # Idem a contagem de test(): conta CHAMADAS no fonte, não casos executados. Um teste
     # dirigido por tabela faz uma chamada e gera N casos (ref.test.tsx: 1 → 31). O rótulo
     # publicado diz exatamente isso; medir caso executado exigiria rodar o vitest.
-    cited = sum(1 for c in reg
-                if re.search(r"(?<![A-Za-z0-9])" + re.escape(c) + r"(?![A-Za-z0-9])", unit_src))
+    cited = {c for c in reg
+             if re.search(r"(?<![A-Za-z0-9])" + re.escape(c) + r"(?![A-Za-z0-9])", unit_src)}
+    # AUR-005 (auditoria da Codex, 10/12/2026): cada numerador se conta DENTRO da população da sua espécie — componente
+    # da web, peça só do nativo, hook — e o membro composto tem a contagem dele. O "152 de 140" somava as três espécies
+    # no numerador e contava só a primeira no denominador (`scripts/cobertura_por_especie.py`).
+    cob = cobertura_por_especie.cobertura(
+        list(reg.values()), citados=cited,
+        # a página da web tem o conteúdo em `content/<Nome>.mjs`; a peça só do nativo tem só a página do nativo, com o
+        # conteúdo em `content/native/<Nome>.mjs` (o da peça que tem as duas páginas não conta aqui: é a outra página)
+        conteudo_proprio={p.stem for p in content.glob("*.mjs") if not p.name.startswith("_")}
+        | {p.stem for p in (content / "native").glob("*.mjs") if p.stem in reg and _so_nativo(reg[p.stem])},
+        starters=set(_starters or []), membros=cobertura_por_especie.membros_compostos(root))
     snaps = list((root / "tests/visual").rglob("*.png"))
     # 271 declarações emitidas são 185 NOMES: theme.dark, theme.light e as 3 densidades
     # redeclaram nomes de base. O denominador honesto é o de nomes distintos.
     token_names = set(DEF_RE.findall(tokens_css))
     core_vars = set(re.findall(r"var\((--[a-z0-9-]+)", core_src))
-
-    def com(field):
-        return sum(1 for f in reg.values() if f.get(field))
 
     return {
         # `exported` traz TODO export em PascalCase, e dois deles são os contextos React que o
@@ -2327,30 +2339,26 @@ def project_state():
         # — reprovaria por um motivo falso.
         # E conta só as da WEB: a peça só do nativo (`_so_nativo`, bloco 1 — 23/10/2026) tem ficha e não é componente
         # do pacote da web; ela tem a contagem dela, logo abaixo.
-        "fichas": sum(1 for f in reg.values() if f.get("kind", "component") != "hook" and not _so_nativo(f)),
-        "fichas_so_nativo": sum(1 for f in reg.values() if _so_nativo(f)),
-        "hooks": sum(1 for f in reg.values() if f.get("kind") == "hook"),
+        "fichas": cob["populacao"]["web"],
+        "fichas_so_nativo": cob["populacao"]["so_nativo"],
+        "hooks": cob["populacao"]["hook"],
+        "membros_compostos": cob["membros"],
         "paginas_total": len(pages),
         "paginas": kind,
         # `_` no começo não é conteúdo de componente: _starters.mjs e _recipes.mjs são as duas
         # fontes coletivas criadas na Fase 7. Contá-las como "componente com conteúdo próprio"
         # inflaria justamente o número que o achado I1 nasceu para manter honesto.
-        "conteudo_rico": len([p for p in content.glob("*.mjs") if not p.name.startswith("_")]),
-        "starters": len(_starters or []),
+        "conteudo_rico": cob["conteudo_proprio"],
+        "starters": cob["starters"],
         "receitas_com_preview": len(_recipes or []),
         "patterns_content": len(list((content / "patterns").glob("*.mjs"))),
         "blocks_content": len(list((content / "blocks").glob("*.mjs"))),
         "receitas": sum(1 for p in (root / "patterns").glob("*.md") if p.name != "README.md"),
-        "props": com("props"),
-        "variants": com("variants"),
-        "sizes": com("sizes"),
-        "states": com("states"),
-        "tokens_ficha": com("tokens"),
-        "apg": sum(1 for f in reg.values() if f.get("a11y", {}).get("apg")),
+        "cobertura": cob["campos"],
         "maturidade": {m: sum(1 for f in reg.values() if f["maturity"] == m)
                        for m in sorted({f["maturity"] for f in reg.values()})},
         "testes_unit": len(re.findall(r"\b(?:it|test)\(", unit_src)),
-        "componentes_citados_no_teste": cited,
+        "componentes_citados_no_teste": cob["citados"],
         "specs_visuais": len(list((root / "tests/visual").glob("*.spec.ts"))),
         "baselines": len(snaps),
         "baselines_linux": sum(1 for p in snaps if p.name.endswith("-linux.png")),
@@ -2374,9 +2382,9 @@ def render_readme_block(s):
             f"{p['doc']} documentation and "
             f"{p['area']} area index pages — from {s['fichas']} component records. "
             f"Every page has the same core: breadcrumb, preview, the code that produces it, installation, "
-            f"provenance and previous/next. {s['conteudo_rico']} components have hand-written content; "
-            f"the other {s['starters']} have a starter — the real preview and the code, without extra "
-            f"examples yet. {s['props']} components publish the props table.\n")
+            f"provenance and previous/next. {s['conteudo_rico']['web']} components have hand-written content; "
+            f"the other {s['starters']['web']} have a starter — the real preview and the code, without extra "
+            f"examples yet. {s['cobertura']['props']['web']} components publish the props table.\n")
 
 
 def _frase_m8(s):
@@ -2387,11 +2395,24 @@ def _frase_m8(s):
     É o achado I1 de novo, uma camada abaixo: o NÚMERO era gerado, a FRASE sobre o número não.
     Quem só gera o número ainda deixa a prosa mentir.
     """
-    if s["props"] < s["fichas"]:
-        return (f"O contrato de API está publicado em {s['props']} de {s['fichas']} fichas: é o "
+    if s["cobertura"]["props"]["web"] < s["fichas"]:
+        return (f"O contrato de API está publicado em {s['cobertura']['props']['web']} de {s['fichas']} fichas: é o "
                 f"achado **M8**, que segue aberto.")
     return (f"O contrato de API está publicado nas {s['fichas']}: o achado **M8** fechou na "
             f"Parte E do [`PLANO-1.0.md`](PLANO-1.0.md).")
+
+
+_POPULACAO = (("web", "fichas"), ("so_nativo", "fichas_so_nativo"), ("hook", "hooks"))
+
+
+def _fracoes(s, por_especie, sep=" | "):
+    """As três frações de uma métrica, cada uma dentro da população da sua espécie (AUR-005)."""
+    rotulos = {"web": "web ", "so_nativo": "só nativo ", "hook": "hooks "} if sep != " | " else {}
+    return sep.join(f"{rotulos.get(e, '')}{por_especie[e]} de {s[chave]}" for e, chave in _POPULACAO)
+
+
+def _linhas_por_especie(s, campos):
+    return "\n".join(f"| {rotulo} | {_fracoes(s, s['cobertura'][campo])} |" for rotulo, campo in campos)
 
 
 def render_state_md(s):
@@ -2413,8 +2434,10 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 | Métrica | Valor |
 |---|---|
 | Componentes exportados por `@aurea-uds/react` | {s['componentes']} |
-| Fichas de registry | {s['fichas']} |
+| Fichas de componente da web | {s['fichas']} |
+| Fichas de peça só do nativo | {s['fichas_so_nativo']} |
 | Hooks públicos com ficha | {s['hooks']} |
+| Membros compostos (`Card.Header`, `RadioGroup.Item`…), sem ficha própria | web {s['membros_compostos']['web']} · nativo {s['membros_compostos']['native']} |
 | Maturidade declarada nas fichas | {mat} |
 | Receitas de arquétipo (`patterns/*.md`) | {s['receitas']} |
 | Classes declaradas no CSS do core | {s['classes_core']} |
@@ -2442,27 +2465,29 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 
 ## Cobertura das fichas
 
-| Campo | Fichas que declaram |
-|---|---|
-| `props` (contrato de API publicado) | {s['props']} de {s['fichas']} |
-| `variants` | {s['variants']} de {s['fichas']} |
-| `sizes` | {s['sizes']} de {s['fichas']} |
-| `states` | {s['states']} de {s['fichas']} |
-| `tokens` | {s['tokens_ficha']} de {s['fichas']} |
-| `a11y.apg` | {s['apg']} de {s['fichas']} |
+Cada fração conta dentro da sua espécie: o numerador e o denominador são o mesmo conjunto de fichas.
+O membro composto não tem ficha própria: a documentação dele é a do componente de que faz parte.
+
+| Campo | Componentes da web | Peças só do nativo | Hooks |
+|---|---|---|---|
+{_linhas_por_especie(s, (("`props` (contrato de API publicado)", "props"), ("`variants`", "variants"), ("`sizes`", "sizes"),
+                         ("`states`", "states"), ("`tokens`", "tokens"), ("`a11y.apg`", "apg")))}
 
 ## Conteúdo do catálogo
 
+| Origem | Componentes da web | Peças só do nativo | Hooks |
+|---|---|---|---|
+| Com conteúdo próprio | {_fracoes(s, s['conteudo_rico'])} |
+| Com starter (preview + código mínimos) | {_fracoes(s, s['starters'])} |
+
 | Origem | Arquivos |
 |---|---|
-| Componentes com conteúdo próprio | {s['conteudo_rico']} de {s['fichas']} |
-| Componentes com starter (preview + código mínimos) | {s['starters']} de {s['fichas']} |
 | Patterns com conteúdo | {s['patterns_content']} |
 | Blocks com conteúdo | {s['blocks_content']} |
 | Receitas com preview | {s['receitas_com_preview']} de {s['receitas']} |
 
 Todo item tem preview e código — é o núcleo do modelo de página decidido na
-[ADR-0001](decisions/0001-modelo-de-pagina-do-catalogo.md). Os {s['starters']} componentes de
+[ADR-0001](decisions/0001-modelo-de-pagina-do-catalogo.md). Os {s['starters']['web']} componentes de
 starter têm o mínimo do modelo e ainda não têm `features` nem `examples`. {_frase_m8(s)}
 
 ## Garantias automáticas
@@ -2470,7 +2495,7 @@ starter têm o mínimo do modelo e ainda não têm `features` nem `examples`. {_
 | Métrica | Valor |
 |---|---|
 | Chamadas de `test()` nos testes unitários | {s['testes_unit']} |
-| Componentes citados nos testes unitários | {s['componentes_citados_no_teste']} de {s['fichas']} |
+| Fichas citadas nos testes unitários | {_fracoes(s, s['componentes_citados_no_teste'], " · ")} |
 | Specs de navegador (Playwright) | {s['specs_visuais']} |
 | Baselines de screenshot no repositório | {s['baselines']} |
 | Baselines `-linux.png` (o que a CI compara) | {s['baselines_linux']} |
@@ -2511,6 +2536,9 @@ if state["componentes"] != state["fichas"]:
 
 state_md = render_state_md(state)
 readme_block = render_readme_block(state)
+# AUR-005: a fração publicada não passa da sua população. O "152 de 140" de até a 0.113.0 reprovaria aqui.
+for _acima in cobertura_por_especie.numeradores_acima(state_md):
+    errors.append(f"STATE.md: numerador acima da população — {_acima}")
 
 
 # ── 20. manifesto do projeto: gerado, nunca escrito ────────────────────────

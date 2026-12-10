@@ -9,10 +9,16 @@ import {ModelUsage} from "@aurea-uds/react";
 ```
 
 ```tsx
-<ModelUsage metric="tokens" entries={[
-  {id: "1", model: "opus", provider: "anthropic", tokens: 1_840_000},
-  {id: "2", model: "haiku", provider: "anthropic", tokens: 620_000},
-]} />
+import {ModelUsage} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ModelUsage metric="tokens" entries={[
+      {id: "1", model: "opus", provider: "anthropic", tokens: 1_840_000},
+      {id: "2", model: "haiku", provider: "anthropic", tokens: 620_000},
+    ]} />
+  );
+}
 ```
 
 ## Examples
@@ -22,9 +28,17 @@ import {ModelUsage} from "@aurea-uds/react";
 Which measure the bars compare: tokens, cost or requests. The rows sort by the one in view.
 
 ```tsx
-<ModelUsage label="Model usage, tokens" entries={entries} metric="tokens" />
-<ModelUsage label="Model usage, cost" entries={entries} metric="cost" />
-<ModelUsage label="Model usage, requests" entries={entries} metric="requests" />
+import {ModelUsage} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ModelUsage label="Model usage, tokens" entries={entries} metric="tokens" />
+      <ModelUsage label="Model usage, cost" entries={entries} metric="cost" />
+      <ModelUsage label="Model usage, requests" entries={entries} metric="requests" />
+    </>
+  );
+}
 ```
 
 ## API Reference

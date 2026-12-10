@@ -9,23 +9,31 @@ import {AutomationCard} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AutomationCard
-  name="Nightly reindex"
-  trigger="Every day at 02:00 UTC"
-  action="Run the indexer on changed documents"
-  enabled
-  onToggle={setEnabled}
-  lastRun="yesterday, 02:00"
-  lastResult="success"
-/>
-<AutomationCard
-  name="Purge stale drafts"
-  trigger="On draft older than 30 days"
-  action="Move it to the archive"
-  onToggle={setEnabled}
-  lastRun="6 days ago"
-  lastResult="failure"
-/>
+import {AutomationCard} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <AutomationCard
+        name="Nightly reindex"
+        trigger="Every day at 02:00 UTC"
+        action="Run the indexer on changed documents"
+        enabled
+        onToggle={setEnabled}
+        lastRun="yesterday, 02:00"
+        lastResult="success"
+      />
+      <AutomationCard
+        name="Purge stale drafts"
+        trigger="On draft older than 30 days"
+        action="Move it to the archive"
+        onToggle={setEnabled}
+        lastRun="6 days ago"
+        lastResult="failure"
+      />
+    </>
+  );
+}
 ```
 
 ## API Reference

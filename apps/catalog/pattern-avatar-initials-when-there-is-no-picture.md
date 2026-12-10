@@ -9,6 +9,14 @@ import {Avatar} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Avatar fallback="AN" alt="Analyst" />
-<Avatar src="/people/curator.jpg" alt="Curator" size="lg" />
+import {Avatar} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Avatar fallback="AN" alt="Analyst" />
+      <Avatar src="/people/curator.jpg" alt="Curator" size="lg" />
+    </>
+  );
+}
 ```

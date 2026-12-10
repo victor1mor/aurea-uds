@@ -5,7 +5,7 @@ Landing, docs, blog and portfolio: public content that reads without login and c
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Status, Button, DataList, Badge, SegmentedControl, Field, Input, Alert} from "@aurea-uds/react";
+import {Alert, Avatar, Badge, Button, Card, Code, DataList, Field, Heading, Icon, Input, SegmentedControl, Separator, Status, Text} from "@aurea-uds/react";
 ```
 
 ```tsx
@@ -15,7 +15,7 @@ import {Alert, Badge, Button, Card, Field, Heading, Input, SegmentedControl, Tex
 export function HomePage({plans, subscribe}) {
   const [period, setPeriod] = useState("monthly");
   const [email, setEmail] = useState("");
-  const [error, setError] = useState(null);
+  const [error, setError] = useState<string | null>(null);
   const [done, setDone] = useState(false);
 
   return (

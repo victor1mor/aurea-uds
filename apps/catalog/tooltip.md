@@ -9,14 +9,22 @@ import {Tooltip} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Tooltip content="Copy to clipboard" side="top">
-  <IconButton icon="copy" label="Copy" />
-</Tooltip>
+import {IconButton, Tooltip} from "@aurea-uds/react";
 
-// with the arrow; on plain text the trigger becomes focusable by itself
-<Tooltip content="Monthly recurring revenue" arrow>
-  <span>MRR</span>
-</Tooltip>
+export function Example() {
+  return (
+    <>
+      <Tooltip content="Copy to clipboard" side="top">
+        <IconButton icon="copy" label="Copy" />
+      </Tooltip>
+      
+      {/* with the arrow; on plain text the trigger becomes focusable by itself */}
+      <Tooltip content="Monthly recurring revenue" arrow>
+        <span>MRR</span>
+      </Tooltip>
+    </>
+  );
+}
 ```
 
 ## Examples
@@ -26,10 +34,18 @@ import {Tooltip} from "@aurea-uds/react";
 Which side of the trigger it opens on. When there is no room on that side, it flips to the opposite one.
 
 ```tsx
-<Tooltip content="Opens on the top" side="top"><Button variant="outline">Side top</Button></Tooltip>
-<Tooltip content="Opens on the right" side="right"><Button variant="outline">Side right</Button></Tooltip>
-<Tooltip content="Opens on the bottom" side="bottom"><Button variant="outline">Side bottom</Button></Tooltip>
-<Tooltip content="Opens on the left" side="left"><Button variant="outline">Side left</Button></Tooltip>
+import {Button, Tooltip} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Tooltip content="Opens on the top" side="top"><Button variant="outline">Side top</Button></Tooltip>
+      <Tooltip content="Opens on the right" side="right"><Button variant="outline">Side right</Button></Tooltip>
+      <Tooltip content="Opens on the bottom" side="bottom"><Button variant="outline">Side bottom</Button></Tooltip>
+      <Tooltip content="Opens on the left" side="left"><Button variant="outline">Side left</Button></Tooltip>
+    </>
+  );
+}
 ```
 
 ## API Reference

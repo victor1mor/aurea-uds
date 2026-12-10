@@ -9,19 +9,25 @@ import {TreeView} from "@aurea-uds/react";
 ```
 
 ```tsx
-<TreeView
-  label="Files"
-  defaultExpandedIds={["packages", "react"]}
-  onSelect={node => open(node.id)}
-  items={[
-    {id: "packages", label: "packages", children: [
-      {id: "react", label: "react", children: [
-        {id: "index", label: "index.tsx"},
-        {id: "inputs", label: "inputs.tsx"},
-      ]},
-      {id: "core", label: "core"},
-    ]},
-    {id: "readme", label: "README.md"},
-  ]}
-/>
+import {TreeView} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <TreeView
+      label="Files"
+      defaultExpandedIds={["packages", "react"]}
+      onSelect={node => open(node.id)}
+      items={[
+        {id: "packages", label: "packages", children: [
+          {id: "react", label: "react", children: [
+            {id: "index", label: "index.tsx"},
+            {id: "inputs", label: "inputs.tsx"},
+          ]},
+          {id: "core", label: "core"},
+        ]},
+        {id: "readme", label: "README.md"},
+      ]}
+    />
+  );
+}
 ```

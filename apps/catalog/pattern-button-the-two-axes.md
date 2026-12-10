@@ -9,6 +9,14 @@ import {Button} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Button appearance="outline" tone="danger">Delete</Button>
-<Button variant="danger-outline">Delete</Button>  {/* o mesmo */}
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Button appearance="outline" tone="danger">Delete</Button>
+      <Button variant="danger-outline">Delete</Button>  {/* o mesmo */}
+    </>
+  );
+}
 ```

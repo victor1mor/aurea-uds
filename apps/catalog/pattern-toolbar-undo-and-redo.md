@@ -9,8 +9,14 @@ import {Toolbar, ToolbarButton} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Toolbar label="History">
-  <ToolbarButton leadingIcon="arrow-counter-clockwise" disabled>Undo</ToolbarButton>
-  <ToolbarButton leadingIcon="arrow-clockwise">Redo</ToolbarButton>
-</Toolbar>
+import {Toolbar, ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar label="History">
+      <ToolbarButton leadingIcon="arrow-counter-clockwise" disabled>Undo</ToolbarButton>
+      <ToolbarButton leadingIcon="arrow-clockwise">Redo</ToolbarButton>
+    </Toolbar>
+  );
+}
 ```

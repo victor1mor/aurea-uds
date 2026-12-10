@@ -9,11 +9,18 @@ import {MultiCombobox} from "@aurea-uds/react";
 ```
 
 ```tsx
-const [tags, setTags] = useState<ComboboxOption[]>([]);
+import {useState} from "react";
+import {ComboboxOption, MultiCombobox} from "@aurea-uds/react";
 
-<MultiCombobox label="Tags" placeholder="Add a tag…" value={tags}
-  onValueChange={setTags}
-  items={[{value: "a11y", label: "Accessibility"}, {value: "perf", label: "Performance"}]} />
+export function Example() {
+  const [tags, setTags] = useState<ComboboxOption[]>([]);
+
+  return (
+    <MultiCombobox label="Tags" placeholder="Add a tag…" value={tags}
+      onValueChange={setTags}
+      items={[{value: "a11y", label: "Accessibility"}, {value: "perf", label: "Performance"}]} />
+  );
+}
 ```
 
 - Selected options live as removable chips in the field, each with its own remove control.
@@ -35,9 +42,15 @@ const [tags, setTags] = useState<ComboboxOption[]>([]);
 You own the query; the component shows the state of it.
 
 ```tsx
-<MultiCombobox label="People" loading={isFetching}
-  onInputChange={q => search(q)}
-  items={results} value={picked} onValueChange={setPicked} />
+import {MultiCombobox} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <MultiCombobox label="People" loading={isFetching}
+      onInputChange={q => search(q)}
+      items={results} value={picked} onValueChange={setPicked} />
+  );
+}
 ```
 
 ### Grouped options
@@ -45,12 +58,16 @@ You own the query; the component shows the state of it.
 Sections with headings, for a list long enough to need them.
 
 ```tsx
-const items = [
-  {label: "Actions", items: [{value: "button", label: "Button"}]},
-  {label: "Inputs", items: [{value: "input", label: "Input"}]},
-];
+import {MultiCombobox} from "@aurea-uds/react";
 
-<MultiCombobox label="Components" items={items} value={picked} onValueChange={setPicked} />
+export function Example() {
+  const items = [
+    {label: "Actions", items: [{value: "button", label: "Button"}]},
+    {label: "Inputs", items: [{value: "input", label: "Input"}]},
+  ];
+
+  return <MultiCombobox label="Components" items={items} value={picked} onValueChange={setPicked} />;
+}
 ```
 
 ### In a form
@@ -58,9 +75,15 @@ const items = [
 With a name, each chosen option goes out with the form as its own value; required stops a submit with none; defaultValue starts with chips, with no state in the app.
 
 ```tsx
-<form action="/label">
-  <MultiCombobox label="Tags" name="tags" required items={tags} defaultValue={[tags[0]]} />
-</form>
+import {MultiCombobox} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <form action="/label">
+      <MultiCombobox label="Tags" name="tags" required items={tags} defaultValue={[tags[0]]} />
+    </form>
+  );
+}
 ```
 
 ### Disabled
@@ -68,7 +91,11 @@ With a name, each chosen option goes out with the form as its own value; require
 The chips stay readable, and nothing can be added or removed.
 
 ```tsx
-<MultiCombobox label="Tags" items={tags} value={picked} disabled />
+import {MultiCombobox} from "@aurea-uds/react";
+
+export function Example() {
+  return <MultiCombobox label="Tags" items={tags} value={picked} disabled />;
+}
 ```
 
 ## API Reference

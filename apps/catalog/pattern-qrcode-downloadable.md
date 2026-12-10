@@ -5,10 +5,20 @@ The code plus the action that takes it away — the pattern from the target imag
 ## Usage
 
 ```tsx
-import {QRCode, Button} from "@aurea-uds/react";
+import {Button} from "@aurea-uds/react";
+import {QRCode} from "@aurea-uds/react/qrcode";
 ```
 
 ```tsx
-<QRCode value="https://aureauds.dev" />
-<Button variant="outline" leadingIcon="download">Download</Button>
+import {Button} from "@aurea-uds/react";
+import {QRCode} from "@aurea-uds/react/qrcode";
+
+export function Example() {
+  return (
+    <>
+      <QRCode value="https://aureauds.dev" />
+      <Button variant="outline" leadingIcon="download">Download</Button>
+    </>
+  );
+}
 ```

@@ -66,6 +66,20 @@ jobs:
       - name: Os exemplos compilam (a trava 1)
         run: node scripts/exemplos-compilam.mjs
 
+      # A trava do Copy (a auditoria da Codex, 10/12/2026 — AUR-001, AUR-009, AUR-010, AUR-013): o texto EXATO que cada
+      # botão Copy, cada forma do Playground e cada "Copy Markdown" do site entrega compila contra os sete tarballs
+      # empacotados agora, instalados num projeto fora do repositório; e cada peça importada existe pelo Node ESM.
+      - name: O Copy compila contra os tarballs
+        run: node scripts/copy-compila.mjs --saida "$RUNNER_TEMP/copy-compila.json"
+
+      - name: Relatório do Copy
+        if: always()
+        uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
+        with:
+          name: copy-compila
+          path: ${{ runner.temp }}/copy-compila.json
+          if-no-files-found: ignore
+
       # Critério 26 do QUALITY.md e condição 1 da ADR-0010: só `dist/` entra no tarball.
       # Era conferência à mão até 31/07/2026. Roda DEPOIS do build porque mede o que sairia
       # publicado, e o que sairia depende do build.

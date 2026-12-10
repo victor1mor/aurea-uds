@@ -9,7 +9,11 @@ import {Slider} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Slider label="Volume" defaultValue={40} />
+import {Slider} from "@aurea-uds/react";
+
+export function Example() {
+  return <Slider label="Volume" defaultValue={40} />;
+}
 ```
 
 - The label names the thumbs; with two values, thumbLabels gives each one its own name.
@@ -33,8 +37,14 @@ import {Slider} from "@aurea-uds/react";
 Pass a list: two thumbs, and the fill between them. Each thumb has its own name.
 
 ```tsx
-<Slider label="Price" defaultValue={[200, 800]} min={0} max={1000} step={50}
-  thumbLabels={["Minimum", "Maximum"]} format={{style: "currency", currency: "BRL"}} locale="pt-BR" />
+import {Slider} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Slider label="Price" defaultValue={[200, 800]} min={0} max={1000} step={50}
+      thumbLabels={["Minimum", "Maximum"]} format={{style: "currency", currency: "BRL"}} locale="pt-BR" />
+  );
+}
 ```
 
 ### Formatted
@@ -42,7 +52,11 @@ Pass a list: two thumbs, and the fill between them. Each thumb has its own name.
 A percentage, written by Intl. The stored value stays the raw number.
 
 ```tsx
-<Slider label="Discount" defaultValue={0.25} min={0} max={1} step={0.05} format={{style: "percent"}} />
+import {Slider} from "@aurea-uds/react";
+
+export function Example() {
+  return <Slider label="Discount" defaultValue={0.25} min={0} max={1} step={0.05} format={{style: "percent"}} />;
+}
 ```
 
 ### Vertical
@@ -50,7 +64,11 @@ A percentage, written by Intl. The stored value stays the raw number.
 Value on top, track in the middle, label below. The height is --range-vertical-size.
 
 ```tsx
-<Slider label="Level" orientation="vertical" defaultValue={60} />
+import {Slider} from "@aurea-uds/react";
+
+export function Example() {
+  return <Slider label="Level" orientation="vertical" defaultValue={60} />;
+}
 ```
 
 ### Colour track
@@ -58,7 +76,11 @@ Value on top, track in the middle, label below. The height is --range-vertical-s
 The hue, from 0 to 360 degrees. The screen reader hears the colour's name with the number.
 
 ```tsx
-<Slider label="Hue" channel="hue" defaultValue="hsl(210, 100%, 50%)" />
+import {Slider} from "@aurea-uds/react";
+
+export function Example() {
+  return <Slider label="Hue" channel="hue" defaultValue="hsl(210, 100%, 50%)" />;
+}
 ```
 
 ### Colour track, disabled
@@ -66,7 +88,11 @@ The hue, from 0 to 360 degrees. The screen reader hears the colour's name with t
 Unavailable, not hidden.
 
 ```tsx
-<Slider label="Hue" channel="hue" defaultValue="hsl(120, 100%, 40%)" disabled />
+import {Slider} from "@aurea-uds/react";
+
+export function Example() {
+  return <Slider label="Hue" channel="hue" defaultValue="hsl(120, 100%, 40%)" disabled />;
+}
 ```
 
 ### Colour track, vertical
@@ -74,8 +100,16 @@ Unavailable, not hidden.
 Standing up, like the number slider.
 
 ```tsx
-<Slider label="Hue" channel="hue" orientation="vertical" defaultValue="hsl(280, 90%, 55%)" />
-<Slider label="Brightness" channel="brightness" orientation="vertical" defaultValue="hsl(280, 90%, 55%)" />
+import {Slider} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Slider label="Hue" channel="hue" orientation="vertical" defaultValue="hsl(280, 90%, 55%)" />
+      <Slider label="Brightness" channel="brightness" orientation="vertical" defaultValue="hsl(280, 90%, 55%)" />
+    </>
+  );
+}
 ```
 
 ### Colour track with the value
@@ -83,10 +117,19 @@ Standing up, like the number slider.
 Controlled: the value is the colour, and onValueChange gives the hex.
 
 ```tsx
-const [colour, setColour] = useState("hsl(30, 100%, 50%)");
+import {useState} from "react";
+import {ColorSwatch, Slider} from "@aurea-uds/react";
 
-<Slider label="Hue" channel="hue" value={colour} onValueChange={setColour} />
-<ColorSwatch color={colour} label="The colour" />
+export function Example() {
+  const [colour, setColour] = useState("hsl(30, 100%, 50%)");
+
+  return (
+    <>
+      <Slider label="Hue" channel="hue" value={colour} onValueChange={setColour} />
+      <ColorSwatch color={colour} label="The colour" />
+    </>
+  );
+}
 ```
 
 ### HSL channels
@@ -94,11 +137,20 @@ const [colour, setColour] = useState("hsl(30, 100%, 50%)");
 Three tracks share one colour: each one is painted with the other two.
 
 ```tsx
-const [colour, setColour] = useState("hsl(200, 80%, 50%)");
+import {useState} from "react";
+import {Slider} from "@aurea-uds/react";
 
-<Slider label="Hue" channel="hue" colorSpace="hsl" value={colour} onValueChange={setColour} />
-<Slider label="Saturation" channel="saturation" colorSpace="hsl" value={colour} onValueChange={setColour} />
-<Slider label="Lightness" channel="lightness" value={colour} onValueChange={setColour} />
+export function Example() {
+  const [colour, setColour] = useState("hsl(200, 80%, 50%)");
+
+  return (
+    <>
+      <Slider label="Hue" channel="hue" colorSpace="hsl" value={colour} onValueChange={setColour} />
+      <Slider label="Saturation" channel="saturation" colorSpace="hsl" value={colour} onValueChange={setColour} />
+      <Slider label="Lightness" channel="lightness" value={colour} onValueChange={setColour} />
+    </>
+  );
+}
 ```
 
 ### Transparency
@@ -106,9 +158,14 @@ const [colour, setColour] = useState("hsl(200, 80%, 50%)");
 The alpha track, from transparent to solid, over a checkerboard. With transparency, the hex has eight digits.
 
 ```tsx
-const [colour, setColour] = useState("rgba(4, 133, 247, 0.6)");
+import {useState} from "react";
+import {Slider} from "@aurea-uds/react";
 
-<Slider label="Alpha" channel="alpha" value={colour} onValueChange={setColour} />
+export function Example() {
+  const [colour, setColour] = useState("rgba(4, 133, 247, 0.6)");
+
+  return <Slider label="Alpha" channel="alpha" value={colour} onValueChange={setColour} />;
+}
 ```
 
 ### RGB channels
@@ -116,11 +173,20 @@ const [colour, setColour] = useState("rgba(4, 133, 247, 0.6)");
 Red, green and blue, from 0 to 255.
 
 ```tsx
-const [colour, setColour] = useState("rgb(240, 194, 0)");
+import {useState} from "react";
+import {Slider} from "@aurea-uds/react";
 
-<Slider label="Red" channel="red" value={colour} onValueChange={setColour} />
-<Slider label="Green" channel="green" value={colour} onValueChange={setColour} />
-<Slider label="Blue" channel="blue" value={colour} onValueChange={setColour} />
+export function Example() {
+  const [colour, setColour] = useState("rgb(240, 194, 0)");
+
+  return (
+    <>
+      <Slider label="Red" channel="red" value={colour} onValueChange={setColour} />
+      <Slider label="Green" channel="green" value={colour} onValueChange={setColour} />
+      <Slider label="Blue" channel="blue" value={colour} onValueChange={setColour} />
+    </>
+  );
+}
 ```
 
 ### Elastic
@@ -128,7 +194,11 @@ const [colour, setColour] = useState("rgb(240, 194, 0)");
 elastic: pull past either end and the track stretches like rubber, then springs back with your release speed; the thumb swells under the finger and a value tag sways with the speed. Home and End at an end give a pull that comes back. One value, horizontal.
 
 ```tsx
-<Slider label="Volume" defaultValue={40} elastic />
+import {Slider} from "@aurea-uds/react";
+
+export function Example() {
+  return <Slider label="Volume" defaultValue={40} elastic />;
+}
 ```
 
 ### Disabled
@@ -136,7 +206,11 @@ elastic: pull past either end and the track stretches like rubber, then springs 
 Unavailable, not hidden.
 
 ```tsx
-<Slider label="Brightness" defaultValue={70} disabled />
+import {Slider} from "@aurea-uds/react";
+
+export function Example() {
+  return <Slider label="Brightness" defaultValue={70} disabled />;
+}
 ```
 
 ### One colour space for a whole picker
@@ -144,13 +218,22 @@ Unavailable, not hidden.
 colorSpace="rgb" on every track of a picker: red, green and blue are RGB channels already, and beside them a hue track reads rgb as hsb. So one value serves every track, and the picker passes it once.
 
 ```tsx
-const [colour, setColour] = useState("rgb(4, 133, 247)");
+import {useState} from "react";
+import {ColorSwatch, Slider} from "@aurea-uds/react";
 
-<Slider label="Hue" channel="hue" colorSpace="rgb" value={colour} onValueChange={setColour} />
-<Slider label="Red" channel="red" colorSpace="rgb" value={colour} onValueChange={setColour} />
-<Slider label="Green" channel="green" colorSpace="rgb" value={colour} onValueChange={setColour} />
-<Slider label="Blue" channel="blue" colorSpace="rgb" value={colour} onValueChange={setColour} />
-<ColorSwatch color={colour} label="The colour" />
+export function Example() {
+  const [colour, setColour] = useState("rgb(4, 133, 247)");
+
+  return (
+    <>
+      <Slider label="Hue" channel="hue" colorSpace="rgb" value={colour} onValueChange={setColour} />
+      <Slider label="Red" channel="red" colorSpace="rgb" value={colour} onValueChange={setColour} />
+      <Slider label="Green" channel="green" colorSpace="rgb" value={colour} onValueChange={setColour} />
+      <Slider label="Blue" channel="blue" colorSpace="rgb" value={colour} onValueChange={setColour} />
+      <ColorSwatch color={colour} label="The colour" />
+    </>
+  );
+}
 ```
 
 ## API Reference

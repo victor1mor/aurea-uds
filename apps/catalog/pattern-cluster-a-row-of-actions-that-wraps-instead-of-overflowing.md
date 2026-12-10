@@ -5,13 +5,19 @@ Buttons side by side with the gap of the system, and a wrap that happens before 
 ## Usage
 
 ```tsx
-import {Cluster, Button} from "@aurea-uds/react";
+import {Button, Cluster} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Cluster>
-  <Button variant="primary">Save changes</Button>
-  <Button variant="secondary">Save as draft</Button>
-  <Button variant="ghost">Discard</Button>
-</Cluster>
+import {Button, Cluster} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Cluster>
+      <Button variant="primary">Save changes</Button>
+      <Button variant="secondary">Save as draft</Button>
+      <Button variant="ghost">Discard</Button>
+    </Cluster>
+  );
+}
 ```

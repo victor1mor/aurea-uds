@@ -9,9 +9,17 @@ import {Textarea, Field} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Textarea size="sm" />
-<Textarea />
-<Textarea size="lg" />
+import {Textarea} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Textarea size="sm" />
+      <Textarea />
+      <Textarea size="lg" />
+    </>
+  );
+}
 ```
 
 - rows sets the visible height; the user can still drag it taller and we do not fight that.
@@ -29,9 +37,15 @@ import {Textarea, Field} from "@aurea-uds/react";
 Three visible lines and a note about what belongs there.
 
 ```tsx
-<Field label="Description" hint="Shown to every member.">
-  <Textarea rows={3} />
-</Field>
+import {Field, Textarea} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Description" hint="Shown to every member.">
+      <Textarea rows={3} />
+    </Field>
+  );
+}
 ```
 
 ### With a limit
@@ -39,9 +53,15 @@ Three visible lines and a note about what belongs there.
 maxLength is enforced by the browser; say the number in the hint so it is not a surprise.
 
 ```tsx
-<Field label="Summary" hint="Up to 140 characters">
-  <Textarea rows={2} maxLength={140} />
-</Field>
+import {Field, Textarea} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Summary" hint="Up to 140 characters">
+      <Textarea rows={2} maxLength={140} />
+    </Field>
+  );
+}
 ```
 
 ### With error
@@ -49,7 +69,11 @@ maxLength is enforced by the browser; say the number in the hint so it is not a 
 Rejected content: the message is the accessible description and marks the field invalid; the label stays the name.
 
 ```tsx
-<Field label="Reason" error="Tell us a bit more."><Textarea rows={2} /></Field>
+import {Field, Textarea} from "@aurea-uds/react";
+
+export function Example() {
+  return <Field label="Reason" error="Tell us a bit more."><Textarea rows={2} /></Field>;
+}
 ```
 
 ### Read-only
@@ -57,7 +81,11 @@ Rejected content: the message is the accessible description and marks the field 
 Selectable and copyable, not editable — for a log or a generated snippet you must not lose.
 
 ```tsx
-<Textarea rows={3} readOnly defaultValue={log} />
+import {Textarea} from "@aurea-uds/react";
+
+export function Example() {
+  return <Textarea rows={3} readOnly defaultValue={log} />;
+}
 ```
 
 ### Secondary, in a card
@@ -65,9 +93,15 @@ Selectable and copyable, not editable — for a log or a generated snippet you m
 variant="secondary" is the neutral fill, for a text area inside a card — the same two variants as Input.
 
 ```tsx
-<Card>
-  <Field label="Notes"><Textarea variant="secondary" rows={3} /></Field>
-</Card>
+import {Card, Field, Textarea} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <Field label="Notes"><Textarea variant="secondary" rows={3} /></Field>
+    </Card>
+  );
+}
 ```
 
 ## API Reference

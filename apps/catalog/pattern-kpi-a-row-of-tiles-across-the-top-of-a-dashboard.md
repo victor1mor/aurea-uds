@@ -9,9 +9,15 @@ import {KPI} from "@aurea-uds/react";
 ```
 
 ```tsx
-<div className="grid">
-  <KPI label="Runs" value="1,284" trend="+12%" />
-  <KPI label="Success rate" value="98.7%" trend="+0.4pt" />
-  <KPI label="P95 latency" value="1.8s" trend="−4%" />
-</div>
+import {KPI} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <div className="grid">
+      <KPI label="Runs" value="1,284" trend="+12%" />
+      <KPI label="Success rate" value="98.7%" trend="+0.4pt" />
+      <KPI label="P95 latency" value="1.8s" trend="−4%" />
+    </div>
+  );
+}
 ```

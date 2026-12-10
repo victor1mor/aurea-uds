@@ -9,11 +9,17 @@ import {TableOfContents} from "@aurea-uds/react";
 ```
 
 ```tsx
-<TableOfContents label="On this page" current="preview" items={[
-  {id: "preview", label: "Preview"},
-  {id: "installation", label: "Installation"},
-  {id: "reference", label: "Reference"},
-]} />
+import {TableOfContents} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <TableOfContents label="On this page" current="preview" items={[
+      {id: "preview", label: "Preview"},
+      {id: "installation", label: "Installation"},
+      {id: "reference", label: "Reference"},
+    ]} />
+  );
+}
 ```
 
 ## Examples
@@ -23,7 +29,11 @@ import {TableOfContents} from "@aurea-uds/react";
 progress puts a ring in place of the heading icon, with how much of the page has been read, in ring and number; indicator="segment" raises the current item in a capsule, like the Sidebar's.
 
 ```tsx
-<TableOfContents progress indicator="segment" current="preview" items={items} />
+import {TableOfContents} from "@aurea-uds/react";
+
+export function Example() {
+  return <TableOfContents progress indicator="segment" current="preview" items={items} />;
+}
 ```
 
 ### The reading line
@@ -31,11 +41,17 @@ progress puts a ring in place of the heading icon, with how much of the page has
 indicator="track" draws a track beside the headings that bends where a heading is nested (sub) and fills as the page is read, with its tip marked; each section fills from its heading to the next. It follows the scroll on a spring, and stays out of the screen reader.
 
 ```tsx
-<TableOfContents indicator="track" items={[
-  {id: "install", label: "Installation"},
-  {id: "web", label: "On the web", sub: true},
-  {id: "usage", label: "Usage"},
-]} />
+import {TableOfContents} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <TableOfContents indicator="track" items={[
+      {id: "install", label: "Installation"},
+      {id: "web", label: "On the web", sub: true},
+      {id: "usage", label: "Usage"},
+    ]} />
+  );
+}
 ```
 
 ## API Reference

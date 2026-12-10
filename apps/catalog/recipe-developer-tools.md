@@ -5,7 +5,8 @@ Dev IDE/platform: workspace, files, editor, terminal, tests, builds and artifact
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Status, Button, TreeView, DataList, CodeBlock, CodeEditor, LogStream} from "@aurea-uds/react";
+import {Avatar, Button, Card, Code, CodeBlock, DataList, Heading, Icon, LogStream, Separator, Status, Text, TreeView} from "@aurea-uds/react";
+import {CodeEditor} from "@aurea-uds/react/code-editor";
 ```
 
 ```tsx
@@ -13,17 +14,19 @@ import {useState} from "react";
 import {Button, Card, CodeBlock, DataList, Heading, LogStream, Separator, Status, TreeView} from "@aurea-uds/react";
 import {CodeEditor} from "@aurea-uds/react/code-editor";
 
+type LogLine = {time?: string; level?: string; text: string};
+
 export function Workbench({files, tree, runTests}) {
   const [open, setOpen] = useState(Object.keys(files)[0]);
   const [editing, setEditing] = useState(false);
-  const [lines, setLines] = useState([]);
+  const [lines, setLines] = useState<LogLine[]>([]);
 
   return (
     <Card>
       <header>
         <Heading level={3}>{open}</Heading> <Status variant={editing ? "warning" : "success"}>{editing ? "Editing" : "Saved"}</Status>
         <Button variant="secondary" onClick={() => setEditing(e => !e)}>{editing ? "Done" : "Edit"}</Button>
-        <Button variant="primary" leadingIcon="play" onClick={async () => setLines(l => [...l, ...await runTests()])}>Run tests</Button>
+        <Button variant="primary" leadingIcon="play" onClick={async () => { const next = await runTests(); setLines(l => [...l, ...next]); }}>Run tests</Button>
       </header>
       <Separator />
 

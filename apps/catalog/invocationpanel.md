@@ -9,12 +9,18 @@ import {InvocationPanel} from "@aurea-uds/react";
 ```
 
 ```tsx
-<InvocationPanel
-  title="Summarise the changelog"
-  input="Summarise the last 20 entries."
-  steps={[{id: "1", label: "read", detail: "20 entries", state: "done"}]}
-  output="Three themes: performance, a11y, packaging."
-/>
+import {InvocationPanel} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <InvocationPanel
+      title="Summarise the changelog"
+      input="Summarise the last 20 entries."
+      steps={[{id: "1", label: "read", detail: "20 entries", state: "done"}]}
+      output="Three themes: performance, a11y, packaging."
+    />
+  );
+}
 ```
 
 ## Examples
@@ -24,16 +30,22 @@ import {InvocationPanel} from "@aurea-uds/react";
 state="pending" is a step that has not started: its text is dimmed. A step without a state is still done, as always — pass pending for the ones still waiting.
 
 ```tsx
-<InvocationPanel
-  title="Draft the release note"
-  running
-  steps={[
-    {id: "1", label: "read", detail: "20 entries", state: "done"},
-    {id: "2", label: "cluster", state: "running"},
-    {id: "3", label: "write the summary", state: "pending"},
-    {id: "4", label: "check the links", state: "pending"},
-  ]}
-/>
+import {InvocationPanel} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <InvocationPanel
+      title="Draft the release note"
+      running
+      steps={[
+        {id: "1", label: "read", detail: "20 entries", state: "done"},
+        {id: "2", label: "cluster", state: "running"},
+        {id: "3", label: "write the summary", state: "pending"},
+        {id: "4", label: "check the links", state: "pending"},
+      ]}
+    />
+  );
+}
 ```
 
 ## API Reference

@@ -9,8 +9,14 @@ import {Button} from "@aurea-uds/react";
 ```
 
 ```tsx
-<div className="cluster">
-  <Button variant="ghost">Cancel</Button>
-  <Button variant="primary">Confirm</Button>
-</div>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <div className="cluster">
+      <Button variant="ghost">Cancel</Button>
+      <Button variant="primary">Confirm</Button>
+    </div>
+  );
+}
 ```

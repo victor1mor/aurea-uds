@@ -5,11 +5,19 @@ From and to in ONE field: DatePicker with range opens the Aurea calendar, the fi
 ## Usage
 
 ```tsx
-import {Field, DatePicker} from "@aurea-uds/react";
+import {Field} from "@aurea-uds/react";
+import {DatePicker} from "@aurea-uds/react/calendar";
 ```
 
 ```tsx
-<Field label="Period">
-  <DatePicker range defaultValue={{from: new Date(2026, 6, 1), to: new Date(2026, 6, 24)}} name="period" />
-</Field>
+import {Field} from "@aurea-uds/react";
+import {DatePicker} from "@aurea-uds/react/calendar";
+
+export function Example() {
+  return (
+    <Field label="Period">
+      <DatePicker range defaultValue={{from: new Date(2026, 6, 1), to: new Date(2026, 6, 24)}} name="period" />
+    </Field>
+  );
+}
 ```

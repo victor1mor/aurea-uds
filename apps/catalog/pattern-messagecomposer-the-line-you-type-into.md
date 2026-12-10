@@ -9,10 +9,16 @@ import {MessageComposer} from "@aurea-uds/react";
 ```
 
 ```tsx
-<MessageComposer
-  label="Message"
-  placeholder="Message the team…"
-  sendLabel="Send"
-  onSend={text => post(text)}
-/>
+import {MessageComposer} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <MessageComposer
+      label="Message"
+      placeholder="Message the team…"
+      sendLabel="Send"
+      onSend={text => post(text)}
+    />
+  );
+}
 ```

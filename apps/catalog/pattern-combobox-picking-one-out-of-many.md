@@ -9,17 +9,24 @@ import {Combobox} from "@aurea-uds/react";
 ```
 
 ```tsx
-const [zone, setZone] = useState<ComboboxOption | null>(null);
+import {useState} from "react";
+import {Combobox, ComboboxOption} from "@aurea-uds/react";
 
-<Combobox
-  label="Time zone"
-  placeholder="Start typing a city…"
-  value={zone}
-  onValueChange={setZone}
-  items={[
-    {value: "sao_paulo", label: "America/Sao_Paulo"},
-    {value: "lisbon", label: "Europe/Lisbon"},
-    {value: "tokyo", label: "Asia/Tokyo"},
-  ]}
-/>
+export function Example() {
+  const [zone, setZone] = useState<ComboboxOption | null>(null);
+
+  return (
+    <Combobox
+      label="Time zone"
+      placeholder="Start typing a city…"
+      value={zone}
+      onValueChange={setZone}
+      items={[
+        {value: "sao_paulo", label: "America/Sao_Paulo"},
+        {value: "lisbon", label: "Europe/Lisbon"},
+        {value: "tokyo", label: "Asia/Tokyo"},
+      ]}
+    />
+  );
+}
 ```

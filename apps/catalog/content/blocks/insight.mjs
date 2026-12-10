@@ -1729,7 +1729,7 @@ const actions = allowedFrom(flow.state);   // idle -> ["run"]
   </div>
 
   <div className="grid" style={{gridTemplateColumns:"1fr auto"}}>
-    <div role="group" aria-label="Run history"><DataList items={history} /></div>
+    <div role="group" aria-label="Run history"><DataList items={runHistory} /></div>
     {/* "undo redo and versioning cover structural edits" — they exist always, beside whatever
         the transition table permits right now */}
     <div role="group" aria-label="Actions">

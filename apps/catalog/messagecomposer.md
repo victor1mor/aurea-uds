@@ -9,11 +9,17 @@ import {MessageComposer} from "@aurea-uds/react";
 ```
 
 ```tsx
-<MessageComposer
-  icon="chat"
-  placeholder="Message the team…"
-  onSend={text => send(text)}
-/>
+import {MessageComposer} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <MessageComposer
+      icon="chat"
+      placeholder="Message the team…"
+      onSend={text => send(text)}
+    />
+  );
+}
 ```
 
 ## Examples
@@ -23,11 +29,17 @@ import {MessageComposer} from "@aurea-uds/react";
 While generating is true and onStop is given, the send button becomes the stop button. It is the same button, so focus is kept; the arrow morphs into the square. Send something to see it.
 
 ```tsx
-<MessageComposer
-  onSend={text => ask(text)}
-  generating={generating}
-  onStop={() => stop()}
-/>
+import {MessageComposer} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <MessageComposer
+      onSend={text => ask(text)}
+      generating={generating}
+      onStop={() => stop()}
+    />
+  );
+}
 ```
 
 ## API Reference

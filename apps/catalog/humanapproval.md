@@ -9,13 +9,19 @@ import {HumanApproval} from "@aurea-uds/react";
 ```
 
 ```tsx
-<HumanApproval
-  title="Delete 12 archived records"
-  risk="high"
-  details={[{term: "Table", value: "invoices"}, {term: "Rows", value: "12"}]}
-  onApprove={() => {}}
-  onDeny={() => {}}
-/>
+import {HumanApproval} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <HumanApproval
+      title="Delete 12 archived records"
+      risk="high"
+      details={[{term: "Table", value: "invoices"}, {term: "Rows", value: "12"}]}
+      onApprove={() => {}}
+      onDeny={() => {}}
+    />
+  );
+}
 ```
 
 ## Examples
@@ -25,9 +31,17 @@ import {HumanApproval} from "@aurea-uds/react";
 How much the action can break. The word goes on the card; the colour only repeats it.
 
 ```tsx
-<HumanApproval title="Send the weekly report (low risk)" risk="low" />
-<HumanApproval title="Send the weekly report (medium risk)" risk="medium" />
-<HumanApproval title="Send the weekly report (high risk)" risk="high" />
+import {HumanApproval} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <HumanApproval title="Send the weekly report (low risk)" risk="low" />
+      <HumanApproval title="Send the weekly report (medium risk)" risk="medium" />
+      <HumanApproval title="Send the weekly report (high risk)" risk="high" />
+    </>
+  );
+}
 ```
 
 ### Decided
@@ -35,8 +49,16 @@ How much the action can break. The word goes on the card; the colour only repeat
 Once decided, the pair of buttons becomes the result instead of disappearing, so the trace of the choice stays.
 
 ```tsx
-<HumanApproval title="Send the weekly report (approved)" risk="low" decision="approved" />
-<HumanApproval title="Send the weekly report (denied)" risk="low" decision="denied" />
+import {HumanApproval} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <HumanApproval title="Send the weekly report (approved)" risk="low" decision="approved" />
+      <HumanApproval title="Send the weekly report (denied)" risk="low" decision="denied" />
+    </>
+  );
+}
 ```
 
 ## API Reference

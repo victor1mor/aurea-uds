@@ -9,13 +9,19 @@ import {Calendar} from "@aurea-uds/react/calendar";
 ```
 
 ```tsx
-<Calendar
-  mode="range"
-  label="Stay"
-  defaultMonth={new Date(2026, 7, 1)}
-  selected={{from: new Date(2026, 7, 12), to: new Date(2026, 7, 18)}}
-  disabled={{before: new Date(2026, 7, 6)}}
-/>
+import {Calendar} from "@aurea-uds/react/calendar";
+
+export function Example() {
+  return (
+    <Calendar
+      mode="range"
+      label="Stay"
+      defaultMonth={new Date(2026, 7, 1)}
+      selected={{from: new Date(2026, 7, 12), to: new Date(2026, 7, 18)}}
+      disabled={{before: new Date(2026, 7, 6)}}
+    />
+  );
+}
 ```
 
 ## API Reference

@@ -5,11 +5,11 @@ An audio/video library with queue, playlists, tracks and chapters. A library act
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Badge, Button, DataList, SortableList, MediaPlayer, ListBox} from "@aurea-uds/react";
+import {Avatar, Badge, Button, Card, Code, DataList, Heading, Icon, ListBox, MediaPlayer, Separator, SortableList, Text} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {useState} from "react";
+import {useState, type CSSProperties} from "react";
 import {Badge, Button, Card, DataList, Heading, ListBox, MediaPlayer, Separator, SortableList} from "@aurea-uds/react";
 
 export function Player({episodes, chapters}) {
@@ -27,7 +27,7 @@ export function Player({episodes, chapters}) {
       </header>
       <Separator />
 
-      <div style={{"--media-ar": "auto", "--media-h": "12rem"}}>
+      <div style={{"--media-ar": "auto", "--media-h": "12rem"} as CSSProperties}>
         <MediaPlayer kind="audio" src={playing.src} poster={playing.cover} title={playing.title} subtitle={playing.show} />
       </div>
       <ListBox label="Chapters" selectionMode="single" value={[chapter]} onValueChange={v => v[0] && setChapter(v[0])}

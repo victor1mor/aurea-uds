@@ -9,10 +9,16 @@ import {HealthMatrix} from "@aurea-uds/react";
 ```
 
 ```tsx
-<HealthMatrix entries={[
-  {id: "1", name: "API", state: "operational"},
-  {id: "2", name: "Workers", state: "degraded"},
-]} />
+import {HealthMatrix} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <HealthMatrix entries={[
+      {id: "1", name: "API", state: "operational"},
+      {id: "2", name: "Workers", state: "degraded"},
+    ]} />
+  );
+}
 ```
 
 ## Examples
@@ -22,14 +28,20 @@ import {HealthMatrix} from "@aurea-uds/react";
 With selectedId the chosen cell is tinted, and the highlight glides to the next one. onSelect makes each cell a toggle button. When the chosen entry has latency, its line shows under the grid and morphs between components.
 
 ```tsx
-<HealthMatrix
-  selectedId={selected}
-  onSelect={setSelected}
-  entries={[
-    {id: "api", name: "API", state: "operational", latency: [120, 140, 130, 180]},
-    {id: "db", name: "Database", state: "degraded", latency: [40, 300, 260, 60]},
-  ]}
-/>
+import {HealthMatrix} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <HealthMatrix
+      selectedId={selected}
+      onSelect={setSelected}
+      entries={[
+        {id: "api", name: "API", state: "operational", latency: [120, 140, 130, 180]},
+        {id: "db", name: "Database", state: "degraded", latency: [40, 300, 260, 60]},
+      ]}
+    />
+  );
+}
 ```
 
 ## API Reference

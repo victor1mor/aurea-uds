@@ -9,7 +9,11 @@ import {CostMeter} from "@aurea-uds/react";
 ```
 
 ```tsx
-<CostMeter spent={84.2} limit={100} softLimit={80} period="This month" />
+import {CostMeter} from "@aurea-uds/react";
+
+export function Example() {
+  return <CostMeter spent={84.2} limit={100} softLimit={80} period="This month" />;
+}
 ```
 
 ## Examples
@@ -19,7 +23,11 @@ import {CostMeter} from "@aurea-uds/react";
 history is the cumulative spend over the period. It becomes the line under the number; with limit, its height is the share of it. When a point arrives, only the new stretch draws.
 
 ```tsx
-<CostMeter label="Spend this month" spent={30} limit={100} history={[4, 11, 19, 30]} period="This month" />
+import {CostMeter} from "@aurea-uds/react";
+
+export function Example() {
+  return <CostMeter label="Spend this month" spent={30} limit={100} history={[4, 11, 19, 30]} period="This month" />;
+}
 ```
 
 ### Segments as bars
@@ -27,12 +35,18 @@ history is the cumulative spend over the period. It becomes the line under the n
 segmentsLayout="bars" gives each segment a bar, and the bars fill one after another when the meter appears. The largest segment fills its bar; the others are in proportion to it. With reduced motion, they appear full.
 
 ```tsx
-<CostMeter spent={72.3} limit={100} period="This month" segmentsLayout="bars" segments={[
-  {id: "m", label: "Models", amount: 41.2},
-  {id: "s", label: "Search", amount: 18.6},
-  {id: "st", label: "Storage", amount: 9.4},
-  {id: "e", label: "Email", amount: 3.1},
-]} />
+import {CostMeter} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <CostMeter spent={72.3} limit={100} period="This month" segmentsLayout="bars" segments={[
+      {id: "m", label: "Models", amount: 41.2},
+      {id: "s", label: "Search", amount: 18.6},
+      {id: "st", label: "Storage", amount: 9.4},
+      {id: "e", label: "Email", amount: 3.1},
+    ]} />
+  );
+}
 ```
 
 ## API Reference

@@ -9,5 +9,9 @@ import {CodeBlock} from "@aurea-uds/react";
 ```
 
 ```tsx
-<CodeBlock language="bash" copyable>pnpm add @aurea-uds/react @aurea-uds/core</CodeBlock>
+import {CodeBlock} from "@aurea-uds/react";
+
+export function Example() {
+  return <CodeBlock language="bash" copyable>pnpm add @aurea-uds/react @aurea-uds/core</CodeBlock>;
+}
 ```

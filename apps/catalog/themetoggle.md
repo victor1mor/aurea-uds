@@ -9,7 +9,11 @@ import {ThemeToggle} from "@aurea-uds/react";
 ```
 
 ```tsx
-<ThemeToggle />
+import {ThemeToggle} from "@aurea-uds/react";
+
+export function Example() {
+  return <ThemeToggle />;
+}
 ```
 
 ## Examples
@@ -19,7 +23,11 @@ import {ThemeToggle} from "@aurea-uds/react";
 mode="light-dark-system" is the switch at the top of this site: three choices in one capsule, and "System" follows the computer. It is a radio group named "Theme": Tab enters on the chosen one, the arrows move and choose.
 
 ```tsx
-<ThemeToggle mode="light-dark-system" />
+import {ThemeToggle} from "@aurea-uds/react";
+
+export function Example() {
+  return <ThemeToggle mode="light-dark-system" />;
+}
 ```
 
 ### How the new theme arrives
@@ -27,9 +35,17 @@ mode="light-dark-system" is the switch at the top of this site: three choices in
 transition="reveal" (the default) grows the new theme from the button in a circle across the page; "eclipse" crosses it from left to right; "none" switches at once. The sun and the moon swap with a turn. It uses the browser's view transition; without it, or with reduced motion, the switch is immediate.
 
 ```tsx
-<ThemeToggle transition="reveal" />
-<ThemeToggle transition="eclipse" />
-<ThemeToggle transition="none" />
+import {ThemeToggle} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ThemeToggle transition="reveal" />
+      <ThemeToggle transition="eclipse" />
+      <ThemeToggle transition="none" />
+    </>
+  );
+}
 ```
 
 ### Sizes
@@ -37,11 +53,19 @@ transition="reveal" (the default) grows the new theme from the button in a circl
 The control sizes, from xs to xl; on a touch screen every size floors at 44.
 
 ```tsx
-<ThemeToggle size="xs" />
-<ThemeToggle size="sm" />
-<ThemeToggle size="md" />
-<ThemeToggle size="lg" />
-<ThemeToggle size="xl" />
+import {ThemeToggle} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ThemeToggle size="xs" />
+      <ThemeToggle size="sm" />
+      <ThemeToggle size="md" />
+      <ThemeToggle size="lg" />
+      <ThemeToggle size="xl" />
+    </>
+  );
+}
 ```
 
 ## API Reference

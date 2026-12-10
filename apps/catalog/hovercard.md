@@ -9,10 +9,16 @@ import {HoverCard} from "@aurea-uds/react";
 ```
 
 ```tsx
-<HoverCard trigger={<Button variant="link" href="#curator">Curator</Button>}>
-  <strong>Curator</strong>
-  <p className="muted">Reviews and files what comes in.</p>
-</HoverCard>
+import {Button, HoverCard} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <HoverCard trigger={<Button variant="link" href="#curator">Curator</Button>}>
+      <strong>Curator</strong>
+      <p className="muted">Reviews and files what comes in.</p>
+    </HoverCard>
+  );
+}
 ```
 
 ## Examples
@@ -22,10 +28,18 @@ import {HoverCard} from "@aurea-uds/react";
 Which side of the trigger it opens on. When there is no room on that side, it flips to the opposite one.
 
 ```tsx
-<HoverCard side="top" trigger={<Button variant="link" href="#side-top">Side top</Button>}>…</HoverCard>
-<HoverCard side="right" trigger={<Button variant="link" href="#side-right">Side right</Button>}>…</HoverCard>
-<HoverCard side="bottom" trigger={<Button variant="link" href="#side-bottom">Side bottom</Button>}>…</HoverCard>
-<HoverCard side="left" trigger={<Button variant="link" href="#side-left">Side left</Button>}>…</HoverCard>
+import {Button, HoverCard} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <HoverCard side="top" trigger={<Button variant="link" href="#side-top">Side top</Button>}>…</HoverCard>
+      <HoverCard side="right" trigger={<Button variant="link" href="#side-right">Side right</Button>}>…</HoverCard>
+      <HoverCard side="bottom" trigger={<Button variant="link" href="#side-bottom">Side bottom</Button>}>…</HoverCard>
+      <HoverCard side="left" trigger={<Button variant="link" href="#side-left">Side left</Button>}>…</HoverCard>
+    </>
+  );
+}
 ```
 
 ## API Reference

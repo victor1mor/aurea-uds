@@ -89,7 +89,7 @@ export function Device({fleet, limit, calibrate}) {
 
       <div>
         <RadioGroup label="Device" labelHidden value={id} onValueChange={setId}>
-          {Object.entries(fleet).map(([key, x]) => <Radio key={key} value={key} label={x.name} description={x.state} />)}
+          {Object.keys(fleet).map(key => <Radio key={key} value={key} label={fleet[key].name} description={fleet[key].state} />)}
         </RadioGroup>
       </div>
 

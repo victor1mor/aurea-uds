@@ -9,12 +9,18 @@ import {AvatarGroup} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AvatarGroup max={3} total={9} label="Reviewers">
-  <Avatar fallback="AM" />
-  <Avatar fallback="CT" />
-  <Avatar fallback="RS" />
-  <Avatar fallback="JP" />
-</AvatarGroup>
+import {Avatar, AvatarGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AvatarGroup max={3} total={9} label="Reviewers">
+      <Avatar fallback="AM" />
+      <Avatar fallback="CT" />
+      <Avatar fallback="RS" />
+      <Avatar fallback="JP" />
+    </AvatarGroup>
+  );
+}
 ```
 
 ## Examples
@@ -24,21 +30,29 @@ import {AvatarGroup} from "@aurea-uds/react";
 The size reaches every avatar in the group and the counter at the end.
 
 ```tsx
-<AvatarGroup max={3} total={9} label="Reviewers" size="sm">
-  <Avatar fallback="AM" />
-  <Avatar fallback="CT" />
-  <Avatar fallback="RS" />
-</AvatarGroup>
-<AvatarGroup max={3} total={9} label="Reviewers" size="md">
-  <Avatar fallback="AM" />
-  <Avatar fallback="CT" />
-  <Avatar fallback="RS" />
-</AvatarGroup>
-<AvatarGroup max={3} total={9} label="Reviewers" size="lg">
-  <Avatar fallback="AM" />
-  <Avatar fallback="CT" />
-  <Avatar fallback="RS" />
-</AvatarGroup>
+import {Avatar, AvatarGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <AvatarGroup max={3} total={9} label="Reviewers" size="sm">
+        <Avatar fallback="AM" />
+        <Avatar fallback="CT" />
+        <Avatar fallback="RS" />
+      </AvatarGroup>
+      <AvatarGroup max={3} total={9} label="Reviewers" size="md">
+        <Avatar fallback="AM" />
+        <Avatar fallback="CT" />
+        <Avatar fallback="RS" />
+      </AvatarGroup>
+      <AvatarGroup max={3} total={9} label="Reviewers" size="lg">
+        <Avatar fallback="AM" />
+        <Avatar fallback="CT" />
+        <Avatar fallback="RS" />
+      </AvatarGroup>
+    </>
+  );
+}
 ```
 
 ## API Reference

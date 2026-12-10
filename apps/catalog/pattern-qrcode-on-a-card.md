@@ -5,12 +5,20 @@ Framed for sharing: a floating surface, the code, and what it points to written 
 ## Usage
 
 ```tsx
-import {Card, QRCode, Badge} from "@aurea-uds/react";
+import {Badge, Card} from "@aurea-uds/react";
+import {QRCode} from "@aurea-uds/react/qrcode";
 ```
 
 ```tsx
-<Card>
-  <QRCode value="https://aureauds.dev" size="sm" />
-  <Badge>aureauds.dev</Badge>
-</Card>
+import {Badge, Card} from "@aurea-uds/react";
+import {QRCode} from "@aurea-uds/react/qrcode";
+
+export function Example() {
+  return (
+    <Card>
+      <QRCode value="https://aureauds.dev" size="sm" />
+      <Badge>aureauds.dev</Badge>
+    </Card>
+  );
+}
 ```

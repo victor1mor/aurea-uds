@@ -9,14 +9,20 @@ import {NavList} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <NavList items={[
-    {id: "profile", label: "Profile", description: "Name, photo, handle", icon: "user", href: "/profile"},
-    {id: "alerts", label: "Notifications", description: "Push, email", icon: "bell", value: "On", href: "/alerts"},
-    {id: "plan", label: "Plan", icon: "wallet", value: <Badge size="xs">Free</Badge>, href: "/plan"},
-    {id: "sync", label: "Sync", icon: "cloud", value: <Status variant="success">Live</Status>, href: "/sync"},
-  ]} />
-</Card>
+import {Badge, Card, NavList, Status} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <NavList items={[
+        {id: "profile", label: "Profile", description: "Name, photo, handle", icon: "user", href: "/profile"},
+        {id: "alerts", label: "Notifications", description: "Push, email", icon: "bell", value: "On", href: "/alerts"},
+        {id: "plan", label: "Plan", icon: "wallet", value: <Badge size="xs">Free</Badge>, href: "/plan"},
+        {id: "sync", label: "Sync", icon: "cloud", value: <Status variant="success">Live</Status>, href: "/sync"},
+      ]} />
+    </Card>
+  );
+}
 ```
 
 - It is a plain <ul> of links — NOT a landmark. Sidebar and BottomNav are app chrome and live in a <nav>; this is content inside the page, and a third <nav> on one screen only adds noise for anyone navigating by landmark.
@@ -42,14 +48,20 @@ import {NavList} from "@aurea-uds/react";
 AN-04: a photo at the start, in place of the icon, and small signs before the value — pinned, muted. Each sign has a name the screen reader reads; it is not drawn.
 
 ```tsx
-<Card>
-  <NavList items={[
-    {id: "ana", label: "Ana", description: "See you tomorrow", avatar: {src: ana, fallback: "AN"},
-      indicators: [{icon: "push-pin", label: "Pinned"}], value: <Badge size="xs">3</Badge>, href: "/chat/ana"},
-    {id: "team", label: "Design team", description: "Bia: the new deck is up", avatar: {fallback: "DT"},
-      indicators: [{icon: "bell-slash", label: "Muted"}], href: "/chat/team"},
-  ]} />
-</Card>
+import {Badge, Card, NavList} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <NavList items={[
+        {id: "ana", label: "Ana", description: "See you tomorrow", avatar: {src: ana, fallback: "AN"},
+          indicators: [{icon: "push-pin", label: "Pinned"}], value: <Badge size="xs">3</Badge>, href: "/chat/ana"},
+        {id: "team", label: "Design team", description: "Bia: the new deck is up", avatar: {fallback: "DT"},
+          indicators: [{icon: "bell-slash", label: "Muted"}], href: "/chat/team"},
+      ]} />
+    </Card>
+  );
+}
 ```
 
 ### Just label and chevron
@@ -57,13 +69,19 @@ AN-04: a photo at the start, in place of the icon, and small signs before the va
 The second line, the value and the icon are all optional. A row that only goes somewhere carries only the name and the arrow.
 
 ```tsx
-<Card>
-  <NavList items={[
-    {id: "terms", label: "Terms of service", href: "/terms"},
-    {id: "privacy", label: "Privacy", href: "/privacy"},
-    {id: "about", label: "About", href: "/about"},
-  ]} />
-</Card>
+import {Card, NavList} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <NavList items={[
+        {id: "terms", label: "Terms of service", href: "/terms"},
+        {id: "privacy", label: "Privacy", href: "/privacy"},
+        {id: "about", label: "About", href: "/about"},
+      ]} />
+    </Card>
+  );
+}
 ```
 
 ### Rows that act, and rows that cannot
@@ -71,13 +89,19 @@ The second line, the value and the icon are all optional. A row that only goes s
 No href means the row is a <button> — and it carries NO chevron, because the arrow promises the row opens something and signing out opens nothing. A disabled row is a button too (a disabled link does not exist in HTML) and it stays focusable, so a keyboard user still hears that it is unavailable.
 
 ```tsx
-<Card>
-  <NavList items={[
-    {id: "export", label: "Export data", description: "Sends a copy by email", icon: "download", onClick: startExport},
-    {id: "beta", label: "Beta features", description: "Not on your plan", icon: "lightning", disabled: true},
-    {id: "out", label: "Sign out", icon: "sign-out", onClick: signOut},
-  ]} />
-</Card>
+import {Card, NavList} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <NavList items={[
+        {id: "export", label: "Export data", description: "Sends a copy by email", icon: "download", onClick: startExport},
+        {id: "beta", label: "Beta features", description: "Not on your plan", icon: "lightning", disabled: true},
+        {id: "out", label: "Sign out", icon: "sign-out", onClick: signOut},
+      ]} />
+    </Card>
+  );
+}
 ```
 
 ### Large, with the current row
@@ -85,11 +109,17 @@ No href means the row is a <button> — and it carries NO chevron, because the a
 size="lg" is the phone menu: 56 capsule rows, the icon in a 40 circle tinted by tone, 18 letters. current marks the row of the page you are on — the fill, aria-current="page" — and currentLabel puts a badge where the arrow was.
 
 ```tsx
-<NavList size="lg" currentLabel="You are here" items={[
-  {id: "start", label: "Getting Started", icon: "book-open", tone: "green", href: "/getting-started"},
-  {id: "components", label: "Components", icon: "squares-four", tone: "blue", href: "/components"},
-  {id: "patterns", label: "Patterns", icon: "puzzle-piece", tone: "orange", href: "/patterns", current: true},
-]} />
+import {NavList} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <NavList size="lg" currentLabel="You are here" items={[
+      {id: "start", label: "Getting Started", icon: "book-open", tone: "green", href: "/getting-started"},
+      {id: "components", label: "Components", icon: "squares-four", tone: "blue", href: "/components"},
+      {id: "patterns", label: "Patterns", icon: "puzzle-piece", tone: "orange", href: "/patterns", current: true},
+    ]} />
+  );
+}
 ```
 
 ### Your own arrow, or none
@@ -97,8 +127,16 @@ size="lg" is the phone menu: 56 capsule rows, the icon in a 40 circle tinted by 
 chevron changes the "this opens" arrow at the end of a row with a destination — a sprite name or the app's own drawing — and false removes it. The same prop as the native package.
 
 ```tsx
-<NavList chevron="arrow-up-right" items={[{id: "docs", label: "Documentation", icon: "book-open", href: "/docs"}]} />
-<NavList chevron={false} items={[{id: "docs", label: "Documentation", icon: "book-open", href: "/docs"}]} />
+import {NavList} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <NavList chevron="arrow-up-right" items={[{id: "docs", label: "Documentation", icon: "book-open", href: "/docs"}]} />
+      <NavList chevron={false} items={[{id: "docs", label: "Documentation", icon: "book-open", href: "/docs"}]} />
+    </>
+  );
+}
 ```
 
 ## API Reference

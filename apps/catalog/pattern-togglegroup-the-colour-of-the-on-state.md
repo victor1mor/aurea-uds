@@ -5,20 +5,28 @@ pressedStyle on the group colours every pressed toggle inside (ADR-0084): brand 
 ## Usage
 
 ```tsx
-import {ToggleGroup, Toggle} from "@aurea-uds/react";
+import {Toggle, ToggleGroup} from "@aurea-uds/react";
 ```
 
 ```tsx
-<ToggleGroup label="Alignment" defaultValue={["left"]} pressedStyle="brand">
-  <Toggle value="left" icon="text-align-left" label="Align left" />
-  <Toggle value="center" icon="text-align-center" label="Center" />
-</ToggleGroup>
-<ToggleGroup label="Alignment" defaultValue={["left"]} pressedStyle="neutral">
-  <Toggle value="left" icon="text-align-left" label="Align left" />
-  <Toggle value="center" icon="text-align-center" label="Center" />
-</ToggleGroup>
-<ToggleGroup label="Alignment" defaultValue={["left"]} pressedStyle="contrast">
-  <Toggle value="left" icon="text-align-left" label="Align left" />
-  <Toggle value="center" icon="text-align-center" label="Center" />
-</ToggleGroup>
+import {Toggle, ToggleGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ToggleGroup label="Alignment" defaultValue={["left"]} pressedStyle="brand">
+        <Toggle value="left" icon="text-align-left" label="Align left" />
+        <Toggle value="center" icon="text-align-center" label="Center" />
+      </ToggleGroup>
+      <ToggleGroup label="Alignment" defaultValue={["left"]} pressedStyle="neutral">
+        <Toggle value="left" icon="text-align-left" label="Align left" />
+        <Toggle value="center" icon="text-align-center" label="Center" />
+      </ToggleGroup>
+      <ToggleGroup label="Alignment" defaultValue={["left"]} pressedStyle="contrast">
+        <Toggle value="left" icon="text-align-left" label="Align left" />
+        <Toggle value="center" icon="text-align-center" label="Center" />
+      </ToggleGroup>
+    </>
+  );
+}
 ```

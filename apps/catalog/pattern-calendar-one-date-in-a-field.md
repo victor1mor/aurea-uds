@@ -5,9 +5,15 @@ One plain date in a form: DatePicker is the field that opens this calendar, in e
 ## Usage
 
 ```tsx
-import {Field, DatePicker} from "@aurea-uds/react";
+import {Field} from "@aurea-uds/react";
+import {DatePicker} from "@aurea-uds/react/calendar";
 ```
 
 ```tsx
-<Field label="Invoice date"><DatePicker defaultValue={new Date(2026, 7, 12)} name="invoice" /></Field>
+import {Field} from "@aurea-uds/react";
+import {DatePicker} from "@aurea-uds/react/calendar";
+
+export function Example() {
+  return <Field label="Invoice date"><DatePicker defaultValue={new Date(2026, 7, 12)} name="invoice" /></Field>;
+}
 ```

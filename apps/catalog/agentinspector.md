@@ -9,10 +9,16 @@ import {AgentInspector} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AgentInspector
-  title="Curator"
-  sections={[{label: "Configuration", items: [{term: "Model", value: "opus-5"}]}]}
-/>
+import {AgentInspector} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AgentInspector
+      title="Curator"
+      sections={[{label: "Configuration", items: [{term: "Model", value: "opus-5"}]}]}
+    />
+  );
+}
 ```
 
 ## API Reference

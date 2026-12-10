@@ -5,14 +5,20 @@ The same three containers, now with one piece from each family. Control, mark an
 ## Usage
 
 ```tsx
-import {Button, Checkbox, Switch, Avatar} from "@aurea-uds/react";
+import {Avatar, Button, Checkbox, Switch} from "@aurea-uds/react";
 ```
 
 ```tsx
-<div className="container-scope">
-  <Button leadingIcon="plus" size={{base: "xs", container: {xs: "sm", sm: "md", md: "lg"}}}>Add</Button>
-  <Checkbox label="Include drafts" size={{base: "sm", container: {sm: "md", md: "lg"}}} />
-  <Switch label="Live" size={{base: "sm", container: {sm: "md", md: "lg"}}} />
-  <Avatar fallback="AB" size={{base: "sm", container: {sm: "md", md: "lg"}}} />
-</div>
+import {Avatar, Button, Checkbox, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <div className="container-scope">
+      <Button leadingIcon="plus" size={{base: "xs", container: {xs: "sm", sm: "md", md: "lg"}}}>Add</Button>
+      <Checkbox label="Include drafts" size={{base: "sm", container: {sm: "md", md: "lg"}}} />
+      <Switch label="Live" size={{base: "sm", container: {sm: "md", md: "lg"}}} />
+      <Avatar fallback="AB" size={{base: "sm", container: {sm: "md", md: "lg"}}} />
+    </div>
+  );
+}
 ```

@@ -5,13 +5,19 @@ A disabled button says no and not why, and a disabled element does not receive f
 ## Usage
 
 ```tsx
-import {Tooltip, Button} from "@aurea-uds/react";
+import {Button, Tooltip} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Tooltip content="Add a payment method first">
-  <span tabIndex={0}>
-    <Button variant="primary" disabled>Publish</Button>
-  </span>
-</Tooltip>
+import {Button, Tooltip} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Tooltip content="Add a payment method first">
+      <span tabIndex={0}>
+        <Button variant="primary" disabled>Publish</Button>
+      </span>
+    </Tooltip>
+  );
+}
 ```

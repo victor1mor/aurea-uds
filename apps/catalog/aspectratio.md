@@ -9,9 +9,15 @@ import {AspectRatio} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AspectRatio ratio={16 / 9}>
-  <img src="/cover.jpg" alt="" />
-</AspectRatio>
+import {AspectRatio} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AspectRatio ratio={16 / 9}>
+      <img src="/cover.jpg" alt="" />
+    </AspectRatio>
+  );
+}
 ```
 
 ## API Reference

@@ -5,12 +5,18 @@ Visible so the value is known, disabled so it cannot be flipped — with the rea
 ## Usage
 
 ```tsx
-import {Switch, Badge} from "@aurea-uds/react";
+import {Badge, Switch} from "@aurea-uds/react";
 ```
 
 ```tsx
-<div className="cluster" style={{justifyContent: "space-between"}}>
-  <Switch label="Audit log" disabled />
-  <Badge variant="primary">Scale</Badge>
-</div>
+import {Badge, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <div className="cluster" style={{justifyContent: "space-between"}}>
+      <Switch label="Audit log" disabled />
+      <Badge variant="primary">Scale</Badge>
+    </div>
+  );
+}
 ```

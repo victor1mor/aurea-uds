@@ -9,5 +9,9 @@ import {Field, Input} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Seats" hint="1 to 99"><Input type="number" min={1} max={99} defaultValue={12} /></Field>
+import {Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  return <Field label="Seats" hint="1 to 99"><Input type="number" min={1} max={99} defaultValue={12} /></Field>;
+}
 ```

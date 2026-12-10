@@ -65,7 +65,7 @@ export function Booking({slotsFor, timeZone, today}) {
       {booked && <Alert variant="success" title="You are booked">{format(day)} at {time}.</Alert>}
 
       <Calendar mode="single" label="Day" selected={day}
-        onSelect={d => { setDay(d); setTime(slotsFor(d)[0]); }}
+        onSelect={d => { if (!d) return; setDay(d); setTime(slotsFor(d)[0]); }}
         disabled={[{before: today}, {dayOfWeek: [0, 6]}]} />
       <RadioGroup label={\`Free on \${format(day)}\`} variant="card" value={time} onValueChange={setTime}>
         {slotsFor(day).map(t => <Radio key={t} value={t} label={t} description="30 min" />)}

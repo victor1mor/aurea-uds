@@ -9,10 +9,16 @@ import {Stepper} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Stepper label="Onboarding" items={[
-  {label: "Account", state: "done"},
-  {label: "Team", state: "done", optional: "Skipped"},
-  {label: "Import data", state: "active", optional: "Optional"},
-  {label: "Finish"},
-]} />
+import {Stepper} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Stepper label="Onboarding" items={[
+      {label: "Account", state: "done"},
+      {label: "Team", state: "done", optional: "Skipped"},
+      {label: "Import data", state: "active", optional: "Optional"},
+      {label: "Finish"},
+    ]} />
+  );
+}
 ```

@@ -9,10 +9,16 @@ import {ToolPermission} from "@aurea-uds/react";
 ```
 
 ```tsx
-<ToolPermission tools={[
-  {id: "1", name: "read", scope: "/docs", permission: "always"},
-  {id: "2", name: "write", scope: "/docs", permission: "ask"},
-]} />
+import {ToolPermission} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ToolPermission tools={[
+      {id: "1", name: "read", scope: "/docs", permission: "always"},
+      {id: "2", name: "write", scope: "/docs", permission: "ask"},
+    ]} />
+  );
+}
 ```
 
 ## API Reference

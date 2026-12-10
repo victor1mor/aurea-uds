@@ -58,8 +58,8 @@ import {Alert, Badge, Banner, BottomNav, Button, EmptyState, Heading, NumberFiel
 // 320px is the target, not the exception: one column, the action full width, touch targets never under 44px.
 export function MeterApp({online, save}) {
   const [tab, setTab] = useState("new");
-  const [value, setValue] = useState(41.2);
-  const [queue, setQueue] = useState([]);
+  const [value, setValue] = useState<number | null>(41.2);
+  const [queue, setQueue] = useState<number[]>([]);
 
   return (
     <>
@@ -68,7 +68,7 @@ export function MeterApp({online, save}) {
           <Heading level={1}>New reading</Heading>
           {!online && <Banner variant="warning" title="Offline">Saved on this phone, queued to send.</Banner>}
           <NumberField label="Meter reading (m³)" value={value} onValueChange={setValue} step={0.1} min={0} />
-          <Button variant="primary" fullWidth onClick={async () => online ? save(value) : setQueue(q => [...q, value])}>Save reading</Button>
+          <Button variant="primary" fullWidth disabled={value === null} onClick={() => value !== null && (online ? save(value) : setQueue(q => [...q, value]))}>Save reading</Button>
         </>
       )}
       {tab === "sync" && (queue.length

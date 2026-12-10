@@ -9,24 +9,31 @@ import {BlockEditor} from "@aurea-uds/react";
 ```
 
 ```tsx
-const [blocks, setBlocks] = useState([
-  {id: "t", kind: "Heading", children: <h2>The joke tax</h2>},
-  {id: "p", kind: "Text", children: <Textarea aria-label="Paragraph" defaultValue="…" />},
-  {id: "i", kind: "Image", children: (
-    <figure><Image src={photo} alt="The king" ratio="16/9" /><figcaption>The king</figcaption></figure>
-  )},
-]);
+import {useState} from "react";
+import {BlockEditor, Image, Textarea} from "@aurea-uds/react";
 
-<BlockEditor
-  label="Article"
-  blocks={blocks}
-  onReorder={(from, to) => setBlocks(prev => {
-    const next = [...prev];
-    next.splice(to, 0, ...next.splice(from, 1));
-    return next;
-  })}
-  onRemove={i => setBlocks(prev => prev.filter((_, n) => n !== i))}
-/>
+export function Example() {
+  const [blocks, setBlocks] = useState([
+    {id: "t", kind: "Heading", children: <h2>The joke tax</h2>},
+    {id: "p", kind: "Text", children: <Textarea aria-label="Paragraph" defaultValue="…" />},
+    {id: "i", kind: "Image", children: (
+      <figure><Image src={photo} alt="The king" ratio="16/9" /><figcaption>The king</figcaption></figure>
+    )},
+  ]);
+
+  return (
+    <BlockEditor
+      label="Article"
+      blocks={blocks}
+      onReorder={(from, to) => setBlocks(prev => {
+        const next = [...prev];
+        next.splice(to, 0, ...next.splice(from, 1));
+        return next;
+      })}
+      onRemove={i => setBlocks(prev => prev.filter((_, n) => n !== i))}
+    />
+  );
+}
 ```
 
 ## API Reference

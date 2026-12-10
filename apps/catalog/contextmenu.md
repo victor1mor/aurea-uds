@@ -9,13 +9,19 @@ import {ContextMenu} from "@aurea-uds/react";
 ```
 
 ```tsx
-<ContextMenu label="Row actions" items={[
-  {label: "Rename", leadingIcon: "pencil-simple"},
-  "separator",
-  {label: "Delete", leadingIcon: "trash"},
-]}>
-  <Card>Right-click me, or focus and press Shift+F10.</Card>
-</ContextMenu>
+import {Card, ContextMenu} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ContextMenu label="Row actions" items={[
+      {label: "Rename", leadingIcon: "pencil-simple"},
+      "separator",
+      {label: "Delete", leadingIcon: "trash"},
+    ]}>
+      <Card>Right-click me, or focus and press Shift+F10.</Card>
+    </ContextMenu>
+  );
+}
 ```
 
 ## API Reference

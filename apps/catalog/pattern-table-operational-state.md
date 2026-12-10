@@ -5,9 +5,13 @@ A Status per row instead of a coloured cell: the condition is spelled out, not e
 ## Usage
 
 ```tsx
-import {Table, Status} from "@aurea-uds/react";
+import {Status, Table} from "@aurea-uds/react";
 ```
 
 ```tsx
-<td><Status variant="online">online</Status></td>
+import {Status} from "@aurea-uds/react";
+
+export function Example() {
+  return <td><Status variant="online">online</Status></td>;
+}
 ```

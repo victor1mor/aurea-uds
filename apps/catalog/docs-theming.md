@@ -43,6 +43,7 @@ Load the fonts, then the Aurea CSS, and put a theme on `<html>`.
 ```tsx
 import "@aurea-uds/fonts/css"; // before the core
 import "@aurea-uds/core/css";
+
 ```
 
 ```html
@@ -76,9 +77,17 @@ A brand is a second palette. It is set with `data-brand`, next to `data-theme`.
 In React, the provider can write it for you, with the same names:
 
 ```tsx
-<AureaProvider brand="cobalt">
-  <App />
-</AureaProvider>
+import {AureaProvider} from "@aurea-uds/react";
+// Your app's own components (not part of Aurea): replace with yours.
+import {App} from "./your-app";
+
+export function Example() {
+  return (
+    <AureaProvider brand="cobalt">
+      <App />
+    </AureaProvider>
+  );
+}
 ```
 
 - **A brand changes color only.** Type, radius, density, space and icons stay Aurea's in every brand.
@@ -160,7 +169,7 @@ The `@aurea-uds/tokens` package ships the same tokens in three forms.
 | Import | What it is |
 |---|---|
 | `@aurea-uds/tokens/css` | The CSS custom properties alone, without the component styles |
-| `@aurea-uds/tokens/json` | The DTCG source file |
+| `@aurea-uds/tokens/json` | The DTCG source file, with Aurea's reference profile: `{name}` names the token, resolved by theme, brand and density (see the tokens package README) |
 | `@aurea-uds/tokens/native` | The JavaScript module that the React Native package reads |
 
 You do not need `@aurea-uds/tokens/css` if you load `@aurea-uds/core/css`: the core already includes the tokens.

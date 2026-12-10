@@ -27,6 +27,7 @@ import {readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync}
 import {join, dirname} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {execFileSync} from "node:child_process";
+import {nomesDoDts, portasDaWeb, portasDoNativo, PECAS_DO_APP, MODULOS_DE_FORA} from "./portas-dos-exemplos.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const C = join(raiz, "apps/catalog/content");
@@ -76,73 +77,25 @@ export async function trechos() {
 }
 
 // ── 2. os nomes que cada porta exporta ───────────────────────────────────────────────────────────────────────────────
-// Os nomes de um `.d.ts`, valores e tipos, pelos três jeitos de exportar: `export interface X`, `export {X, type Y}` e
-// `export * from "./z.js"` (seguido até o fim).
-export function nomesDoDts(dts, vistos = new Set()) {
-  if (vistos.has(dts) || !existsSync(dts)) return [];
-  vistos.add(dts);
-  const t = readFileSync(dts, "utf8"), out = [];
-  // Só o `export` no começo da linha: o de dentro de um `namespace` (`Grid.Item`, `Sidebar.Brand`) é parte da peça.
-  for (const m of t.matchAll(/^export (?:declare )?(?:const|function|class|type|interface|enum) (\w+)/gm)) out.push(m[1]);
-  for (const m of t.matchAll(/^export (?:type )?\{([^}]*)\}/gm)) for (const p of m[1].split(",")) {
-    const n = p.trim().replace(/^type\s+/, "").split(/\s+as\s+/).pop().trim();
-    if (/^[A-Za-z_]\w*$/.test(n)) out.push(n);
-  }
-  for (const m of t.matchAll(/^export \* from ["'](\.[^"']+)["']/gm)) out.push(...nomesDoDts(join(dirname(dts), m[1].replace(/\.js$/, ".d.ts")), vistos));
-  return out;
-}
-async function portas(pacote, mapa) {
-  const pj = JSON.parse(readFileSync(join(raiz, "packages", pacote, "package.json"), "utf8"));
-  const out = new Map();
-  for (const [sub, alvo] of Object.entries(pj.exports)) {
-    const js = typeof alvo === "string" ? alvo : alvo.import;
-    if (!js?.endsWith(".js") || sub.includes("*") || /worker/.test(sub)) continue;
-    const espec = pj.name + sub.slice(1);
-    let nomes = [];
-    try { nomes = Object.keys(await import(pathToFileURL(join(raiz, "packages", pacote, js)).href)); }
-    catch { nomes = [...readFileSync(join(raiz, "packages", pacote, js.replace(/\.js$/, ".d.ts")), "utf8").matchAll(/export (?:declare )?(?:const|function|class) (\w+)/g)].map((m) => m[1]); }
-    for (const n of nomes) if (!out.has(n) || sub === ".") out.set(n, espec);
-    // E os TIPOS que a porta publica (`SidebarItem`, `ComboboxOption`): o exemplo tipado os usa como um app usaria.
-    for (const n of nomesDoDts(join(raiz, "packages", pacote, js.replace(/\.js$/, ".d.ts")))) if (!out.has(n)) out.set(n, espec);
-  }
-  for (const [n, e] of Object.entries(mapa || {})) if (!out.has(n)) out.set(n, e);
-  return out;
-}
+// Os nomes de cada porta (`nomesDoDts`, `portasDoPacote`) moram em `portas-dos-exemplos.mjs` desde a auditoria da Codex
+// (10/12/2026): o gerador do site lê o MESMO mapa para escrever o import que o botão Copy entrega.
+export {nomesDoDts};
 
 // ── 3. o trecho vira arquivo ─────────────────────────────────────────────────────────────────────────────────────────
-const GANCHOS_DO_REACT = ["useState", "useEffect", "useRef", "useMemo", "useCallback", "useId", "useReducer", "useTransition", "useDeferredValue", "useContext", "useLayoutEffect"];
-const TIPOS_DO_REACT = ["CSSProperties", "ReactNode", "ReactElement"];
+export const GANCHOS_DO_REACT = ["useState", "useEffect", "useRef", "useMemo", "useCallback", "useId", "useReducer", "useTransition", "useDeferredValue", "useContext", "useLayoutEffect"];
+export const TIPOS_DO_REACT = ["CSSProperties", "ReactNode", "ReactElement"];
 const DECLARACAO = /^(?:async\s+)?(?:function|const|let|var|type|interface|class|enum|declare)\b/;
 // Globais do navegador que um exemplo usa como VARIÁVEL dele (`open={open}`, `items={history}`): sem a declaração o nome
 // existe (é o `window.open`), e o tipo do navegador vira erro falso. Usado e não declarado no trecho, vira `any`.
 const GLOBAIS_DO_NAVEGADOR = ["open", "close", "name", "status", "history", "location", "event", "origin", "length", "parent",
   "top", "self", "print", "focus", "blur", "find", "stop", "scroll", "screen", "closed", "frames", "content"];
-// As peças DO APP que um exemplo usa de propósito (o seu formulário, a sua tela, o seu roteador) — viram
-// `(props: any) => any`. Peça em maiúscula FORA desta lista que nenhum pacote exporta é DEFEITO: o nome errado de uma
-// peça da Aurea. Nome que nenhum trecho usa mais reprova (a lista não envelhece calada).
-export const PECAS_DO_APP = {
-  App: "o app de quem usa", Home: "uma tela do app",
-  Screen: "uma tela do app, no Quick Start e no README (o navegador tem um `Screen` global: sem a declaração, ele não falta)",
-  Reports: "uma tela do app", Space: "o conteúdo do app", Balance: "um pedaço do app que pode quebrar",
-  Profile: "o conteúdo de uma aba", Notifications: "o conteúdo de uma aba", Billing: "o conteúdo de uma aba",
-  Summary: "o conteúdo de uma aba", Runs: "o conteúdo de uma aba", AuditLog: "o conteúdo de uma aba", Preview: "o conteúdo de uma aba",
-  RetryForm: "o formulário do app, dentro do acordeão", NetworkForm: "o formulário do app, dentro do acordeão",
-  InvoiceSkeleton: "o esqueleto que o app desenha", InvoiceTable: "a tabela que o app desenha",
-  RouterLink: "o link do roteador do app",
-  Controls: "a peça que o exemplo de cima da página define (AureaProvider do nativo)",
-};
-// Módulos DE FORA que um exemplo importa de propósito: viram `declare module`. Linha que nenhum trecho usa reprova.
-export const MODULOS_DE_FORA = {
-  "next-themes": "a biblioteca de tema do Next.js, na página Dark Mode",
-  "expo-font": "o carregador de fontes do Expo, no Quick Start do nativo",
-  "./router": "o roteador do app, na página Composition",
-  "@codemirror/lang-javascript": "a língua do editor, que o app instala",
-};
+// As peças DO APP e os módulos DE FORA também moram em `portas-dos-exemplos.mjs` (o gerador do site lê as mesmas).
+export {PECAS_DO_APP, MODULOS_DE_FORA};
 const usadosDoApp = new Set(), usadosDeFora = new Set();
 // Uma linha na coluna 0 abre um pedaço: DECLARAÇÃO (`const`, `function`…), JSX (começa com `<`, ou é texto com uma tag
 // dentro: "Press <Kbd>K</Kbd>") ou COMANDO (`toast.add(…)`, `if (…) return`). Linha recuada ou em branco continua o pedaço.
 // Comentário na coluna 0 vai com o pedaço que vem depois dele.
-function pedacos(texto) {
+export function pedacos(texto) {
   const out = [];
   let atual = null, comentarios = [], crases = 0;
   for (const l of texto.split("\n")) {
@@ -276,7 +229,6 @@ export const PLANTADOS = {
 export async function medir() {
   const lidos = await trechos();
   const web = [...lidos.web, ...PLANTADOS.web], nativo = [...lidos.nativo, ...PLANTADOS.nativo];
-  const pacoteDe = (p) => join(raiz, "packages", p, "dist");
   const base = {strict: true, jsx: "react-jsx", module: "esnext", moduleResolution: "bundler", target: "es2022", noEmit: true,
     skipLibCheck: true, allowJs: false, esModuleInterop: true, noImplicitAny: false, noUncheckedSideEffectImports: false, lib: ["es2023", "dom", "dom.iterable"]};
   // Todo pacote da Aurea, por porta, pelo `exports` dele: o exemplo importa `@aurea-uds/fonts/native` como um app.
@@ -288,18 +240,9 @@ export async function medir() {
       if (tipos) caminhos[p.name + sub.slice(1)] = [join(dirname(pj), tipos)];
     }
   }
-  const exWeb = await portas("react", {});
-  const recharts = Object.keys(await import("recharts")).filter((n) => /^[A-Z]/.test(n));
-  for (const n of recharts) if (!exWeb.has(n)) exWeb.set(n, "recharts");
+  const exWeb = await portasDaWeb(raiz);
   const errosWeb = await rodada("web", web, exWeb, {compilerOptions: {...base, paths: caminhos}});
-  const exNat = new Map();
-  for (const [porta, dts] of [["@aurea-uds/native", "index.d.ts"], ["@aurea-uds/native/system", "sistema.d.ts"], ["@aurea-uds/native/system/file", "arquivo.d.ts"]]) {
-    for (const n of nomesDoDts(join(pacoteDe("native"), dts))) if (!exNat.has(n)) exNat.set(n, porta);
-  }
-  // As peças do React Native que o exemplo do nativo usa sem importar (`View`, `ScrollView`): do `react-native` e da
-  // área segura. A peça da Aurea com o mesmo nome (`Text`) ganha.
-  for (const n of ["View", "ScrollView", "FlatList", "SectionList", "Pressable", "TextInput", "StyleSheet", "Platform", "Dimensions", "KeyboardAvoidingView"]) if (!exNat.has(n)) exNat.set(n, "react-native");
-  for (const n of ["SafeAreaProvider", "SafeAreaView", "useSafeAreaInsets"]) if (!exNat.has(n)) exNat.set(n, "react-native-safe-area-context");
+  const exNat = portasDoNativo(raiz);
   const errosNat = await rodada("nativo", nativo, exNat, {compilerOptions: {...base, lib: ["es2023"], types: [],
     paths: {...caminhos, "react": [join(raiz, "node_modules/@types/react")]}}});
   const todos = [...errosWeb, ...errosNat];

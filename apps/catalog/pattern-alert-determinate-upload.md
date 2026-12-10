@@ -9,5 +9,9 @@ import {Progress} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Progress value={64} label="Uploading" />
+import {Progress} from "@aurea-uds/react";
+
+export function Example() {
+  return <Progress value={64} label="Uploading" />;
+}
 ```

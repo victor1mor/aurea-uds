@@ -9,10 +9,16 @@ import {TaskQueue} from "@aurea-uds/react";
 ```
 
 ```tsx
-<TaskQueue tasks={[
-  {id: "1", title: "Index the archive", state: "running", progress: 0.4},
-  {id: "2", title: "Rebuild the sitemap", state: "queued", priority: "high"},
-]} />
+import {TaskQueue} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <TaskQueue tasks={[
+      {id: "1", title: "Index the archive", state: "running", progress: 0.4},
+      {id: "2", title: "Rebuild the sitemap", state: "queued", priority: "high"},
+    ]} />
+  );
+}
 ```
 
 ## API Reference

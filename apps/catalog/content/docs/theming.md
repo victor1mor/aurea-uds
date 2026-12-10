@@ -165,7 +165,7 @@ The `@aurea-uds/tokens` package ships the same tokens in three forms.
 | Import | What it is |
 |---|---|
 | `@aurea-uds/tokens/css` | The CSS custom properties alone, without the component styles |
-| `@aurea-uds/tokens/json` | The DTCG source file |
+| `@aurea-uds/tokens/json` | The DTCG source file, with Aurea's reference profile: `{name}` names the token, resolved by theme, brand and density (see the tokens package README) |
 | `@aurea-uds/tokens/native` | The JavaScript module that the React Native package reads |
 
 You do not need `@aurea-uds/tokens/css` if you load `@aurea-uds/core/css`: the core already includes the tokens.

@@ -5,29 +5,35 @@ The View menu of any application: things that toggle, things that are mutually e
 ## Usage
 
 ```tsx
-import {DropdownMenu, Button} from "@aurea-uds/react";
+import {Button, DropdownMenu} from "@aurea-uds/react";
 ```
 
 ```tsx
-<DropdownMenu
-  label="View"
-  trigger={<Button variant="ghost">View</Button>}
-  items={[
-    {kind: "checkbox", label: "Sidebar", defaultChecked: true,
-      onCheckedChange: (on) => setSidebar(on)},
-    {kind: "checkbox", label: "Ruler"},
-    "separator",
-    {kind: "radiogroup", label: "Sort by", defaultValue: "name",
-      onValueChange: setSort, items: [
-        {value: "name", label: "Name"},
-        {value: "date", label: "Date modified"},
-      ]},
-    "separator",
-    {kind: "submenu", label: "Export", leadingIcon: "download", items: [
-      {label: "PDF"},
-      {label: "CSV"},
-    ]},
-    {kind: "link", label: "Documentation", href: "/docs"},
-  ]}
-/>
+import {Button, DropdownMenu} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <DropdownMenu
+      label="View"
+      trigger={<Button variant="ghost">View</Button>}
+      items={[
+        {kind: "checkbox", label: "Sidebar", defaultChecked: true,
+          onCheckedChange: (on) => setSidebar(on)},
+        {kind: "checkbox", label: "Ruler"},
+        "separator",
+        {kind: "radiogroup", label: "Sort by", defaultValue: "name",
+          onValueChange: setSort, items: [
+            {value: "name", label: "Name"},
+            {value: "date", label: "Date modified"},
+          ]},
+        "separator",
+        {kind: "submenu", label: "Export", leadingIcon: "download", items: [
+          {label: "PDF"},
+          {label: "CSV"},
+        ]},
+        {kind: "link", label: "Documentation", href: "/docs"},
+      ]}
+    />
+  );
+}
 ```

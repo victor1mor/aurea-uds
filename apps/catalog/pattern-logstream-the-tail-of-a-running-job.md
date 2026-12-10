@@ -9,10 +9,16 @@ import {LogStream} from "@aurea-uds/react";
 ```
 
 ```tsx
-<LogStream lines={[
-  {time: "14:32:01", level: "info", text: "task#4821 accepted"},
-  {time: "14:32:02", level: "info", text: "model loaded"},
-  {time: "14:32:04", level: "warn", text: "external tool requires approval"},
-  {time: "14:32:08", level: "error", text: "scope invoke:external denied"},
-]} />
+import {LogStream} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <LogStream lines={[
+      {time: "14:32:01", level: "info", text: "task#4821 accepted"},
+      {time: "14:32:02", level: "info", text: "model loaded"},
+      {time: "14:32:04", level: "warn", text: "external tool requires approval"},
+      {time: "14:32:08", level: "error", text: "scope invoke:external denied"},
+    ]} />
+  );
+}
 ```

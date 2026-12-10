@@ -5,7 +5,7 @@ Conversations, threads and feed: presence and read are signals, not permissions.
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Status, NotificationCenter, ListBox, DataList, MessageList, Button, MessageComposer} from "@aurea-uds/react";
+import {Avatar, Button, Card, Code, DataList, Heading, Icon, ListBox, MessageComposer, MessageList, NotificationCenter, Separator, Status, Text} from "@aurea-uds/react";
 ```
 
 ```tsx

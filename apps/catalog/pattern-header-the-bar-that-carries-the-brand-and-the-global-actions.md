@@ -9,8 +9,14 @@ import {Header, IconButton} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Header brand={<strong>Aurea UDS</strong>}>
-  <SearchField aria-label="Search" placeholder="Search…" />
-  <IconButton icon="sun" label="Switch to light" onClick={toggleTheme} />
-</Header>
+import {Header, IconButton, SearchField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Header brand={<strong>Aurea UDS</strong>}>
+      <SearchField aria-label="Search" placeholder="Search…" />
+      <IconButton icon="sun" label="Switch to light" onClick={toggleTheme} />
+    </Header>
+  );
+}
 ```

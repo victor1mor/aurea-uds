@@ -5,7 +5,8 @@ A visual flow builder: nodes and edges, runs with history, version comparison. A
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Status, Switch, Button, DependencyGraph, DataList, Badge, LogStream} from "@aurea-uds/react";
+import {Avatar, Badge, Button, Card, Code, DataList, Heading, Icon, LogStream, Separator, Status, Switch, Text} from "@aurea-uds/react";
+import {DependencyGraph} from "@aurea-uds/react/graph";
 ```
 
 ```tsx
@@ -26,7 +27,7 @@ export function Automation({flow, steps, edges, runLog, run}) {
         <Heading level={3}>{flow.name}</Heading> <Status variant={enabled ? "success" : "neutral"}>{enabled ? "On" : "Off"}</Status>
         <Switch label="Enabled" checked={enabled} onChange={e => setEnabled(e.target.checked)} />
         <Button variant="primary" leadingIcon="play" disabled={!enabled}
-          onClick={async () => setLines(l => [...l, ...await run()])}>Run now</Button>
+          onClick={async () => { const next = await run(); setLines(l => [...l, ...next]); }}>Run now</Button>
       </header>
       <Separator />
 

@@ -5,24 +5,30 @@
 ## Usage
 
 ```tsx
-import {AppShell, Sidebar, Avatar, IconButton} from "@aurea-uds/react";
+import {AppShell, Avatar, IconButton, Sidebar} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AppShell
-  layout="sidebar"
-  themeToggle={false}
-  sidebarVariant="flush"
-  sidebarCollapsible
-  brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />}
-  sidebarFooter={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
-    action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
-  navItems={items}
-  currentNavId="reports"
->
-  <div style={{display: "flex", alignItems: "center", gap: "var(--space-3)"}}>
-    <AppShell.SidebarToggle />
-    <h1>Reports</h1>
-  </div>
-</AppShell>
+import {AppShell, Avatar, IconButton, Sidebar} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      layout="sidebar"
+      themeToggle={false}
+      sidebarVariant="flush"
+      sidebarCollapsible
+      brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />}
+      sidebarFooter={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin"
+        action={<IconButton icon="sign-out" label="Log out" size="sm" />} />}
+      navItems={items}
+      currentNavId="reports"
+    >
+      <div style={{display: "flex", alignItems: "center", gap: "var(--space-3)"}}>
+        <AppShell.SidebarToggle />
+        <h1>Reports</h1>
+      </div>
+    </AppShell>
+  );
+}
 ```

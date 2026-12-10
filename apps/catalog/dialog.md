@@ -9,19 +9,30 @@ import {Dialog} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Button variant="danger" onClick={() => setOpen(true)}>Delete project</Button>
+import {useState} from "react";
+import {Button, Dialog} from "@aurea-uds/react";
 
-<Dialog
-  open={open}
-  onClose={() => setOpen(false)}
-  title="Delete project"
-  icon="trash"
-  iconTone="danger"
-  footer={<><Button variant="tertiary" onClick={() => setOpen(false)}>Cancel</Button>
-    <Button variant="danger" onClick={remove}>Delete</Button></>}
->
-  This removes every component and token in it. It cannot be undone.
-</Dialog>
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Button variant="danger" onClick={() => setOpen(true)}>Delete project</Button>
+      
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Delete project"
+        icon="trash"
+        iconTone="danger"
+        footer={<><Button variant="tertiary" onClick={() => setOpen(false)}>Cancel</Button>
+          <Button variant="danger" onClick={remove}>Delete</Button></>}
+      >
+        This removes every component and token in it. It cannot be undone.
+      </Dialog>
+    </>
+  );
+}
 ```
 
 ## Examples
@@ -31,10 +42,21 @@ import {Dialog} from "@aurea-uds/react";
 auto, the default, sits at the bottom on a phone (where the thumb is) and in the centre from 640 up. bottom, center and top fix it in one place on every screen.
 
 ```tsx
-<Dialog open={open} onClose={close} title="Placement auto" placement="auto">…</Dialog>
-<Dialog open={open} onClose={close} title="Placement bottom" placement="bottom">…</Dialog>
-<Dialog open={open} onClose={close} title="Placement center" placement="center">…</Dialog>
-<Dialog open={open} onClose={close} title="Placement top" placement="top">…</Dialog>
+import {useState} from "react";
+import {Dialog} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Dialog open={open} onClose={close} title="Placement auto" placement="auto">…</Dialog>
+      <Dialog open={open} onClose={close} title="Placement bottom" placement="bottom">…</Dialog>
+      <Dialog open={open} onClose={close} title="Placement center" placement="center">…</Dialog>
+      <Dialog open={open} onClose={close} title="Placement top" placement="top">…</Dialog>
+    </>
+  );
+}
 ```
 
 ### Sizes
@@ -42,12 +64,23 @@ auto, the default, sits at the bottom on a phone (where the thumb is) and in the
 The width: xs 320, sm 384, md 448 (the default), lg 512, xl 1024 and full, the whole screen.
 
 ```tsx
-<Dialog open={open} onClose={close} title="Size xs" size="xs">…</Dialog>
-<Dialog open={open} onClose={close} title="Size sm" size="sm">…</Dialog>
-<Dialog open={open} onClose={close} title="Size md" size="md">…</Dialog>
-<Dialog open={open} onClose={close} title="Size lg" size="lg">…</Dialog>
-<Dialog open={open} onClose={close} title="Size xl" size="xl">…</Dialog>
-<Dialog open={open} onClose={close} title="Size full" size="full">…</Dialog>
+import {useState} from "react";
+import {Dialog} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Dialog open={open} onClose={close} title="Size xs" size="xs">…</Dialog>
+      <Dialog open={open} onClose={close} title="Size sm" size="sm">…</Dialog>
+      <Dialog open={open} onClose={close} title="Size md" size="md">…</Dialog>
+      <Dialog open={open} onClose={close} title="Size lg" size="lg">…</Dialog>
+      <Dialog open={open} onClose={close} title="Size xl" size="xl">…</Dialog>
+      <Dialog open={open} onClose={close} title="Size full" size="full">…</Dialog>
+    </>
+  );
+}
 ```
 
 ### Icon tones
@@ -55,12 +88,23 @@ The width: xs 320, sm 384, md 448 (the default), lg 512, xl 1024 and full, the w
 The colour of the circle behind the icon: the state colours, or brand.
 
 ```tsx
-<Dialog open={open} onClose={close} title="Icon tone neutral" icon="info" iconTone="neutral">…</Dialog>
-<Dialog open={open} onClose={close} title="Icon tone brand" icon="info" iconTone="brand">…</Dialog>
-<Dialog open={open} onClose={close} title="Icon tone info" icon="info" iconTone="info">…</Dialog>
-<Dialog open={open} onClose={close} title="Icon tone success" icon="info" iconTone="success">…</Dialog>
-<Dialog open={open} onClose={close} title="Icon tone warning" icon="info" iconTone="warning">…</Dialog>
-<Dialog open={open} onClose={close} title="Icon tone danger" icon="info" iconTone="danger">…</Dialog>
+import {useState} from "react";
+import {Dialog} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Dialog open={open} onClose={close} title="Icon tone neutral" icon="info" iconTone="neutral">…</Dialog>
+      <Dialog open={open} onClose={close} title="Icon tone brand" icon="info" iconTone="brand">…</Dialog>
+      <Dialog open={open} onClose={close} title="Icon tone info" icon="info" iconTone="info">…</Dialog>
+      <Dialog open={open} onClose={close} title="Icon tone success" icon="info" iconTone="success">…</Dialog>
+      <Dialog open={open} onClose={close} title="Icon tone warning" icon="info" iconTone="warning">…</Dialog>
+      <Dialog open={open} onClose={close} title="Icon tone danger" icon="info" iconTone="danger">…</Dialog>
+    </>
+  );
+}
 ```
 
 ### Content that scrolls on its own
@@ -68,10 +112,21 @@ The colour of the circle behind the icon: the state colours, or brand.
 scroll, on by default, makes the body scroll with the title and the footer held in place. Turn it off when the content already scrolls by itself — a long list, a conversation: the body hands it the height that is left, and there is only one scrollbar. The same prop as the native package.
 
 ```tsx
-<Dialog open={open} onClose={close} title="Activity">{lines}</Dialog>
-<Dialog open={open} onClose={close} title="Activity" scroll={false}>
-  <div role="region" aria-label="Activity" tabIndex={0} style={{overflowY: "auto"}}>{lines}</div>
-</Dialog>
+import {useState} from "react";
+import {Dialog} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+
+  return (
+    <>
+      <Dialog open={open} onClose={close} title="Activity">{lines}</Dialog>
+      <Dialog open={open} onClose={close} title="Activity" scroll={false}>
+        <div role="region" aria-label="Activity" tabIndex={0} style={{overflowY: "auto"}}>{lines}</div>
+      </Dialog>
+    </>
+  );
+}
 ```
 
 ### Born from a card (a quick look)
@@ -79,10 +134,20 @@ scroll, on by default, makes the body scroll with the title and the footer held 
 origin is the ref of the element the dialog is born from. On open, the dialog leaves the card's box and grows to its place; on close, it goes back into the card. With reduced motion it opens as usual.
 
 ```tsx
-const card = useRef<HTMLDivElement>(null);
+import {useRef, useState} from "react";
+import {Card, Dialog} from "@aurea-uds/react";
 
-<Card ref={card} variant="interactive" render={<button type="button" />} onPress={() => setOpen(true)}>…</Card>
-<Dialog open={open} onClose={() => setOpen(false)} title="Arc chair" origin={card}>…</Dialog>
+export function Example() {
+  const [open, setOpen] = useState(false);
+  const card = useRef<HTMLDivElement>(null);
+
+  return (
+    <>
+      <Card ref={card} variant="interactive" render={<button type="button" />} onPress={() => setOpen(true)}>…</Card>
+      <Dialog open={open} onClose={() => setOpen(false)} title="Arc chair" origin={card}>…</Dialog>
+    </>
+  );
+}
 ```
 
 ## API Reference

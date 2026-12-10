@@ -9,6 +9,14 @@ import {Toggle} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Toggle icon="text-b" label="Bold" defaultPressed />
-<Toggle icon="text-italic" label="Italic" />
+import {Toggle} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Toggle icon="text-b" label="Bold" defaultPressed />
+      <Toggle icon="text-italic" label="Italic" />
+    </>
+  );
+}
 ```

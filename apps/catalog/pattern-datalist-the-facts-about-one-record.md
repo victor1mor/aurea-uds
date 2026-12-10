@@ -9,10 +9,16 @@ import {DataList} from "@aurea-uds/react";
 ```
 
 ```tsx
-<DataList items={[
-  {term: "Status", value: "Succeeded"},
-  {term: "Started", value: "21 Aug 2026, 09:12"},
-  {term: "Duration", value: "1m 48s"},
-  {term: "Triggered by", value: "Curator"},
-]} />
+import {DataList} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <DataList items={[
+      {term: "Status", value: "Succeeded"},
+      {term: "Started", value: "21 Aug 2026, 09:12"},
+      {term: "Duration", value: "1m 48s"},
+      {term: "Triggered by", value: "Curator"},
+    ]} />
+  );
+}
 ```

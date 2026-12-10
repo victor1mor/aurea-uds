@@ -9,5 +9,9 @@ import {Button, Icon} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Button variant="primary" leadingIcon="plus">New invoice</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return <Button variant="primary" leadingIcon="plus">New invoice</Button>;
+}
 ```

@@ -9,8 +9,14 @@ import {Collapsible, Field, Input, Switch} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Collapsible trigger="Advanced">
-  <Field label="Timeout (ms)"><Input defaultValue="30000" inputMode="numeric" /></Field>
-  <Switch label="Retry on failure" defaultChecked />
-</Collapsible>
+import {Collapsible, Field, Input, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Collapsible trigger="Advanced">
+      <Field label="Timeout (ms)"><Input defaultValue="30000" inputMode="numeric" /></Field>
+      <Switch label="Retry on failure" defaultChecked />
+    </Collapsible>
+  );
+}
 ```

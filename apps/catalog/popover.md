@@ -9,14 +9,20 @@ import {Popover} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Popover
-  title="Filters"
-  arrow
-  trigger={<Button variant="outline">Filters</Button>}
->
-  <Checkbox label="Only mine" />
-  <Checkbox label="Archived" />
-</Popover>
+import {Button, Checkbox, Popover} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Popover
+      title="Filters"
+      arrow
+      trigger={<Button variant="outline">Filters</Button>}
+    >
+      <Checkbox label="Only mine" />
+      <Checkbox label="Archived" />
+    </Popover>
+  );
+}
 ```
 
 ## Examples
@@ -26,10 +32,18 @@ import {Popover} from "@aurea-uds/react";
 Which side of the trigger it opens on. When there is no room on that side, it flips to the opposite one.
 
 ```tsx
-<Popover title="Side top" side="top" arrow trigger={<Button variant="outline">Side top</Button>}>…</Popover>
-<Popover title="Side right" side="right" arrow trigger={<Button variant="outline">Side right</Button>}>…</Popover>
-<Popover title="Side bottom" side="bottom" arrow trigger={<Button variant="outline">Side bottom</Button>}>…</Popover>
-<Popover title="Side left" side="left" arrow trigger={<Button variant="outline">Side left</Button>}>…</Popover>
+import {Button, Popover} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Popover title="Side top" side="top" arrow trigger={<Button variant="outline">Side top</Button>}>…</Popover>
+      <Popover title="Side right" side="right" arrow trigger={<Button variant="outline">Side right</Button>}>…</Popover>
+      <Popover title="Side bottom" side="bottom" arrow trigger={<Button variant="outline">Side bottom</Button>}>…</Popover>
+      <Popover title="Side left" side="left" arrow trigger={<Button variant="outline">Side left</Button>}>…</Popover>
+    </>
+  );
+}
 ```
 
 ## API Reference

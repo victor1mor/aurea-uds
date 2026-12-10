@@ -9,9 +9,15 @@ import {TagGroup} from "@aurea-uds/react";
 ```
 
 ```tsx
-<TagGroup label="Topics" selectionMode="multiple" defaultSelectedKeys={["travel"]}
-  items={[{id: "news", label: "News"}, {id: "travel", label: "Travel"},
-    {id: "gaming", label: "Gaming"}, {id: "shopping", label: "Shopping"}]} />
+import {TagGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <TagGroup label="Topics" selectionMode="multiple" defaultSelectedKeys={["travel"]}
+      items={[{id: "news", label: "News"}, {id: "travel", label: "Travel"},
+        {id: "gaming", label: "Gaming"}, {id: "shopping", label: "Shopping"}]} />
+  );
+}
 ```
 
 - selectionMode none, single or multiple; the selected tag is in the light yellow wash.
@@ -31,8 +37,14 @@ import {TagGroup} from "@aurea-uds/react";
 The X removes; so does Delete on the active tag.
 
 ```tsx
-<TagGroup label="Filters" items={filters} onRemove={(ids) => setFilters(f => f.filter(x => !ids.includes(x.id)))}
-  description="Remove a filter to widen the search" />
+import {TagGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <TagGroup label="Filters" items={filters} onRemove={(ids) => setFilters(f => f.filter(x => !ids.includes(x.id)))}
+      description="Remove a filter to widen the search" />
+  );
+}
 ```
 
 ### Single selection
@@ -40,12 +52,16 @@ The X removes; so does Delete on the active tag.
 One at a time: picking a tag releases the one before. Picking the same tag again clears it.
 
 ```tsx
-const topics = [
-  {id: "news", label: "News"}, {id: "travel", label: "Travel"},
-  {id: "gaming", label: "Gaming"}, {id: "shopping", label: "Shopping"},
-];
+import {TagGroup} from "@aurea-uds/react";
 
-<TagGroup label="Section" selectionMode="single" defaultSelectedKeys={["news"]} items={topics} />
+export function Example() {
+  const topics = [
+    {id: "news", label: "News"}, {id: "travel", label: "Travel"},
+    {id: "gaming", label: "Gaming"}, {id: "shopping", label: "Shopping"},
+  ];
+
+  return <TagGroup label="Section" selectionMode="single" defaultSelectedKeys={["news"]} items={topics} />;
+}
 ```
 
 ### Sizes
@@ -53,14 +69,22 @@ const topics = [
 20, 24 and 32 high — the reference library's tag. md is the default.
 
 ```tsx
-const topics = [
-  {id: "news", label: "News"}, {id: "travel", label: "Travel"},
-  {id: "gaming", label: "Gaming"}, {id: "shopping", label: "Shopping"},
-];
+import {TagGroup} from "@aurea-uds/react";
 
-<TagGroup label="Small tags" size="sm" items={topics} />
-<TagGroup label="Medium tags" size="md" items={topics} />
-<TagGroup label="Large tags" size="lg" items={topics} />
+export function Example() {
+  const topics = [
+    {id: "news", label: "News"}, {id: "travel", label: "Travel"},
+    {id: "gaming", label: "Gaming"}, {id: "shopping", label: "Shopping"},
+  ];
+
+  return (
+    <>
+      <TagGroup label="Small tags" size="sm" items={topics} />
+      <TagGroup label="Medium tags" size="md" items={topics} />
+      <TagGroup label="Large tags" size="lg" items={topics} />
+    </>
+  );
+}
 ```
 
 ### On a grey surface
@@ -68,14 +92,20 @@ const topics = [
 On a grey surface the neutral tag disappears into it. variant="surface" fills the tags with the card colour instead.
 
 ```tsx
-const topics = [
-  {id: "news", label: "News"}, {id: "travel", label: "Travel"},
-  {id: "gaming", label: "Gaming"}, {id: "shopping", label: "Shopping"},
-];
+import {Card, TagGroup} from "@aurea-uds/react";
 
-<Card variant="inset">
-  <TagGroup label="Saved topics" variant="surface" items={topics} />
-</Card>
+export function Example() {
+  const topics = [
+    {id: "news", label: "News"}, {id: "travel", label: "Travel"},
+    {id: "gaming", label: "Gaming"}, {id: "shopping", label: "Shopping"},
+  ];
+
+  return (
+    <Card variant="inset">
+      <TagGroup label="Saved topics" variant="surface" items={topics} />
+    </Card>
+  );
+}
 ```
 
 ## API Reference

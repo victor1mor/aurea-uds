@@ -9,9 +9,17 @@ import {Badge} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Badge variant="success">Ready</Badge>
-<Badge variant="success" emphasis="outline">Ready</Badge>
-<Badge variant="success" emphasis="solid">Ready</Badge>
+import {Badge} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Badge variant="success">Ready</Badge>
+      <Badge variant="success" emphasis="outline">Ready</Badge>
+      <Badge variant="success" emphasis="solid">Ready</Badge>
+    </>
+  );
+}
 ```
 
 - Three emphases — `soft` (the tinted pill), `outline`, and `solid`. All 36 combinations of variant × emphasis × theme were measured for contrast; the lowest is 5.6:1.
@@ -33,8 +41,16 @@ import {Badge} from "@aurea-uds/react";
 The soft tone without the line around it — the reference's release badge at the top of this site.
 
 ```tsx
-<Badge tone="primary" emphasis="flat" leading={<Icon name="rocket" />}>What's new</Badge>
-<Badge tone="success" emphasis="flat">Ready</Badge>
+import {Badge, Icon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Badge tone="primary" emphasis="flat" leading={<Icon name="rocket" />}>What's new</Badge>
+      <Badge tone="success" emphasis="flat">Ready</Badge>
+    </>
+  );
+}
 ```
 
 ### Sizes, and what goes inside
@@ -42,9 +58,17 @@ The soft tone without the line around it — the reference's release badge at th
 A status dot, a round picture, or a glyph before and after the text.
 
 ```tsx
-<Badge size="sm" dot variant="success">Online</Badge>
-<Badge size="md" image="/ana.jpg" imageAlt="">Ana</Badge>
-<Badge size="lg" trailing={<Icon name="arrow-right" />}>Next</Badge>
+import {Badge, Icon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Badge size="sm" dot variant="success">Online</Badge>
+      <Badge size="md" image="/ana.jpg" imageAlt="">Ana</Badge>
+      <Badge size="lg" trailing={<Icon name="arrow-right" />}>Next</Badge>
+    </>
+  );
+}
 ```
 
 ### Counting, and the ceiling
@@ -52,9 +76,17 @@ A status dot, a round picture, or a glyph before and after the text.
 Over `max` it reads `99+`. Zero hides itself unless you ask for it — that is the same rule the reference implementations settled on.
 
 ```tsx
-<Badge count={5} emphasis="solid" variant="danger" />
-<Badge count={100} emphasis="solid" variant="danger" />
-<Badge count={1000} max={999} emphasis="solid" variant="danger" />
+import {Badge} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Badge count={5} emphasis="solid" variant="danger" />
+      <Badge count={100} emphasis="solid" variant="danger" />
+      <Badge count={1000} max={999} emphasis="solid" variant="danger" />
+    </>
+  );
+}
 ```
 
 ### anchor — the counter on the corner
@@ -62,9 +94,15 @@ Over `max` it reads `99+`. Zero hides itself unless you ask for it — that is t
 Pass the thing being decorated as children. The count goes in ITS accessible name; the badge itself is hidden from screen readers.
 
 ```tsx
-<Badge anchor="top-end" anchorShape="circle" count={8} emphasis="solid" variant="danger">
-  <IconButton icon="bell" label="Notifications, 8 unread" />
-</Badge>
+import {Badge, IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Badge anchor="top-end" anchorShape="circle" count={8} emphasis="solid" variant="danger">
+      <IconButton icon="bell" label="Notifications, 8 unread" />
+    </Badge>
+  );
+}
 ```
 
 ### anchorShape — square corner, or round
@@ -72,9 +110,15 @@ Pass the thing being decorated as children. The count goes in ITS accessible nam
 On a circle the badge is pulled 14% back into the corner. Without that it floats off the edge, which is the giveaway of a counter glued on by hand.
 
 ```tsx
-<Badge anchor="bottom-end" anchorShape="circle" dot variant="success">
-  <Avatar alt="Ana Prado" fallback="AP" />
-</Badge>
+import {Avatar, Badge} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Badge anchor="bottom-end" anchorShape="circle" dot variant="success">
+      <Avatar alt="Ana Prado" fallback="AP" />
+    </Badge>
+  );
+}
 ```
 
 ### Every tone
@@ -82,24 +126,32 @@ On a circle the badge is pulled 14% back into the corner. Without that it floats
 Six tones that carry meaning, four for the state of a job, and eight category colours that mark a group and say nothing about health. There is no yellow: it belongs to the brand. Pair the colour with a word.
 
 ```tsx
-<Badge tone="neutral">Neutral</Badge>
-<Badge tone="primary">Primary</Badge>
-<Badge tone="info">Info</Badge>
-<Badge tone="success">Success</Badge>
-<Badge tone="warning">Warning</Badge>
-<Badge tone="danger">Danger</Badge>
-<Badge tone="running">Running</Badge>
-<Badge tone="paused">Paused</Badge>
-<Badge tone="offline">Offline</Badge>
-<Badge tone="review">In review</Badge>
-<Badge tone="red">Red</Badge>
-<Badge tone="orange">Orange</Badge>
-<Badge tone="green">Green</Badge>
-<Badge tone="teal">Teal</Badge>
-<Badge tone="cyan">Cyan</Badge>
-<Badge tone="blue">Blue</Badge>
-<Badge tone="violet">Violet</Badge>
-<Badge tone="pink">Pink</Badge>
+import {Badge} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Badge tone="neutral">Neutral</Badge>
+      <Badge tone="primary">Primary</Badge>
+      <Badge tone="info">Info</Badge>
+      <Badge tone="success">Success</Badge>
+      <Badge tone="warning">Warning</Badge>
+      <Badge tone="danger">Danger</Badge>
+      <Badge tone="running">Running</Badge>
+      <Badge tone="paused">Paused</Badge>
+      <Badge tone="offline">Offline</Badge>
+      <Badge tone="review">In review</Badge>
+      <Badge tone="red">Red</Badge>
+      <Badge tone="orange">Orange</Badge>
+      <Badge tone="green">Green</Badge>
+      <Badge tone="teal">Teal</Badge>
+      <Badge tone="cyan">Cyan</Badge>
+      <Badge tone="blue">Blue</Badge>
+      <Badge tone="violet">Violet</Badge>
+      <Badge tone="pink">Pink</Badge>
+    </>
+  );
+}
 ```
 
 ### Four sizes
@@ -107,10 +159,18 @@ Six tones that carry meaning, four for the state of a job, and eight category co
 `xs` is 16 high and borderless: the counter that rides on an icon, the one BottomNav asks for. `md` is the default.
 
 ```tsx
-<Badge tone="primary" emphasis="solid" size="xs">3</Badge>
-<Badge tone="primary" emphasis="solid" size="sm">Small</Badge>
-<Badge tone="primary" emphasis="solid" size="md">Medium</Badge>
-<Badge tone="primary" emphasis="solid" size="lg">Large</Badge>
+import {Badge} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Badge tone="primary" emphasis="solid" size="xs">3</Badge>
+      <Badge tone="primary" emphasis="solid" size="sm">Small</Badge>
+      <Badge tone="primary" emphasis="solid" size="md">Medium</Badge>
+      <Badge tone="primary" emphasis="solid" size="lg">Large</Badge>
+    </>
+  );
+}
 ```
 
 ### anchor — all four corners
@@ -118,18 +178,26 @@ Six tones that carry meaning, four for the state of a job, and eight category co
 The counter hangs off any corner of the thing it decorates. Each count lives in the accessible name of the button; the badge stays hidden from screen readers.
 
 ```tsx
-<Badge anchor="top-start" count={2} emphasis="solid" tone="danger">
-  <IconButton icon="bell" label="Alerts, 2 unread" />
-</Badge>
-<Badge anchor="top-end" count={8} emphasis="solid" tone="danger">
-  <IconButton icon="bell" label="Notifications, 8 unread" />
-</Badge>
-<Badge anchor="bottom-start" count={1} emphasis="solid" tone="danger">
-  <IconButton icon="bell" label="Reminders, 1 due" />
-</Badge>
-<Badge anchor="bottom-end" count={5} emphasis="solid" tone="danger">
-  <IconButton icon="bell" label="Mentions, 5 new" />
-</Badge>
+import {Badge, IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Badge anchor="top-start" count={2} emphasis="solid" tone="danger">
+        <IconButton icon="bell" label="Alerts, 2 unread" />
+      </Badge>
+      <Badge anchor="top-end" count={8} emphasis="solid" tone="danger">
+        <IconButton icon="bell" label="Notifications, 8 unread" />
+      </Badge>
+      <Badge anchor="bottom-start" count={1} emphasis="solid" tone="danger">
+        <IconButton icon="bell" label="Reminders, 1 due" />
+      </Badge>
+      <Badge anchor="bottom-end" count={5} emphasis="solid" tone="danger">
+        <IconButton icon="bell" label="Mentions, 5 new" />
+      </Badge>
+    </>
+  );
+}
 ```
 
 ### fit — as wide as the text
@@ -137,10 +205,16 @@ The counter hangs off any corner of the thing it decorates. Each count lives in 
 Inside a column a badge follows the column's width. `fit="content"` keeps it as wide as its text and leaves the row alone.
 
 ```tsx
-<Stack>
-  <Badge tone="info">Follows the column</Badge>
-  <Badge tone="info" fit="content">As wide as its text</Badge>
-</Stack>
+import {Badge, Stack} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Stack>
+      <Badge tone="info">Follows the column</Badge>
+      <Badge tone="info" fit="content">As wide as its text</Badge>
+    </Stack>
+  );
+}
 ```
 
 ### ring — a finish
@@ -148,15 +222,23 @@ Inside a column a badge follows the column's width. `fit="content"` keeps it as 
 A finish the app chooses: the tone at 30% around a badge that is not solid, inside the edge, so the size never changes. data-ring="true" on a container turns it on for every badge inside, and ring={false} takes one out.
 
 ```tsx
-<Badge tone="primary" ring>Brand</Badge>
-<Badge tone="success" ring>Paid</Badge>
-<Badge tone="danger" ring>Overdue</Badge>
-<Badge tone="info" emphasis="outline" ring>New</Badge>
+import {Badge} from "@aurea-uds/react";
 
-<div data-ring="true">
-  <Badge tone="warning">Review</Badge>
-  <Badge tone="warning" ring={false}>Without ring</Badge>
-</div>
+export function Example() {
+  return (
+    <>
+      <Badge tone="primary" ring>Brand</Badge>
+      <Badge tone="success" ring>Paid</Badge>
+      <Badge tone="danger" ring>Overdue</Badge>
+      <Badge tone="info" emphasis="outline" ring>New</Badge>
+      
+      <div data-ring="true">
+        <Badge tone="warning">Review</Badge>
+        <Badge tone="warning" ring={false}>Without ring</Badge>
+      </div>
+    </>
+  );
+}
 ```
 
 ## API Reference

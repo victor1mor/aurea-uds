@@ -9,14 +9,20 @@ import {DropdownMenu, IconButton} from "@aurea-uds/react";
 ```
 
 ```tsx
-<DropdownMenu
-  label="Row actions"
-  trigger={<IconButton icon="dots-three" label="Row actions" />}
-  items={[
-    {label: "Rename", leadingIcon: "pencil-simple"},
-    {label: "Duplicate", leadingIcon: "copy"},
-    "separator",
-    {label: "Delete", leadingIcon: "trash"},
-  ]}
-/>
+import {DropdownMenu, IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <DropdownMenu
+      label="Row actions"
+      trigger={<IconButton icon="dots-three" label="Row actions" />}
+      items={[
+        {label: "Rename", leadingIcon: "pencil-simple"},
+        {label: "Duplicate", leadingIcon: "copy"},
+        "separator",
+        {label: "Delete", leadingIcon: "trash"},
+      ]}
+    />
+  );
+}
 ```

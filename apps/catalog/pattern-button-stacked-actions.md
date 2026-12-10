@@ -5,13 +5,19 @@ A vertical group for a menu of actions on a card or in a side panel. The buttons
 ## Usage
 
 ```tsx
-import {ButtonGroup, Button} from "@aurea-uds/react";
+import {Button, ButtonGroup} from "@aurea-uds/react";
 ```
 
 ```tsx
-<ButtonGroup orientation="vertical" label="Item actions">
-  <Button variant="outline">Duplicate</Button>
-  <Button variant="outline">Archive item</Button>
-  <Button variant="danger-outline">Delete</Button>
-</ButtonGroup>
+import {Button, ButtonGroup} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ButtonGroup orientation="vertical" label="Item actions">
+      <Button variant="outline">Duplicate</Button>
+      <Button variant="outline">Archive item</Button>
+      <Button variant="danger-outline">Delete</Button>
+    </ButtonGroup>
+  );
+}
 ```

@@ -9,7 +9,11 @@ import {Range, Field} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Volume"><Range defaultValue={60} /></Field>
+import {Field, Range} from "@aurea-uds/react";
+
+export function Example() {
+  return <Field label="Volume"><Range defaultValue={60} /></Field>;
+}
 ```
 
 - For the drawn slider — label and value on top, the fill, a range of two thumbs, formatted values — use Slider. Range is the browser's own control, with the change event.
@@ -31,10 +35,16 @@ import {Range, Field} from "@aurea-uds/react";
 When the exact value matters, the slider sets it and the field states it.
 
 ```tsx
-<div className="cluster">
-  <Range min={0} max={100} defaultValue={72} />
-  <Input type="number" defaultValue={72} min={0} max={100} />
-</div>
+import {Input, Range} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <div className="cluster">
+      <Range min={0} max={100} defaultValue={72} />
+      <Input type="number" defaultValue={72} min={0} max={100} />
+    </div>
+  );
+}
 ```
 
 ### Steps
@@ -42,7 +52,11 @@ When the exact value matters, the slider sets it and the field states it.
 A coarse step turns a continuous line into a small set of allowed values.
 
 ```tsx
-<Range min={0} max={4} step={1} defaultValue={2} />
+import {Range} from "@aurea-uds/react";
+
+export function Example() {
+  return <Range min={0} max={4} step={1} defaultValue={2} />;
+}
 ```
 
 ### Disabled
@@ -50,7 +64,11 @@ A coarse step turns a continuous line into a small set of allowed values.
 Locked value: still readable, not draggable.
 
 ```tsx
-<Range defaultValue={30} disabled />
+import {Range} from "@aurea-uds/react";
+
+export function Example() {
+  return <Range defaultValue={30} disabled />;
+}
 ```
 
 ### Vertical
@@ -58,7 +76,11 @@ Locked value: still readable, not draggable.
 orientation="vertical" stands the slider up, for a level or a mixer. Its height is --range-vertical-size.
 
 ```tsx
-<Field label="Level"><Range orientation="vertical" defaultValue={40} /></Field>
+import {Field, Range} from "@aurea-uds/react";
+
+export function Example() {
+  return <Field label="Level"><Range orientation="vertical" defaultValue={40} /></Field>;
+}
 ```
 
 ## API Reference

@@ -9,13 +9,21 @@ import {CommandPaletteShell, Kbd} from "@aurea-uds/react";
 ```
 
 ```tsx
-const shown = commands.filter(c => c.label.toLowerCase().includes(query.toLowerCase()));
+import {useState} from "react";
+import {CommandPaletteShell} from "@aurea-uds/react";
 
-<CommandPaletteShell open={open} query={query} onQueryChange={setQuery}>
-  <div className="menu">
-    {shown.map(c => (
-      <button key={c.id} className="menu-item" type="button" onClick={c.run}>{c.label}</button>
-    ))}
-  </div>
-</CommandPaletteShell>
+export function Example() {
+  const [open, setOpen] = useState(false);
+  const shown = commands.filter(c => c.label.toLowerCase().includes(query.toLowerCase()));
+
+  return (
+    <CommandPaletteShell open={open} query={query} onQueryChange={setQuery}>
+      <div className="menu">
+        {shown.map(c => (
+          <button key={c.id} className="menu-item" type="button" onClick={c.run}>{c.label}</button>
+        ))}
+      </div>
+    </CommandPaletteShell>
+  );
+}
 ```

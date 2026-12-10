@@ -5,7 +5,8 @@ Routes, layers and tracking on the map: every selection mirrors a list and offli
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Status, Button, DataList, Alert, KPI, Stepper, DataGrid} from "@aurea-uds/react";
+import {Alert, Avatar, Button, Card, Code, DataList, Heading, Icon, KPI, Separator, Status, Stepper, Text} from "@aurea-uds/react";
+import {DataGrid} from "@aurea-uds/react/data-grid";
 ```
 
 ```tsx
@@ -13,8 +14,10 @@ import {useState} from "react";
 import {Alert, Button, Card, DataList, Heading, KPI, Separator, Status, Stepper} from "@aurea-uds/react";
 import {DataGrid} from "@aurea-uds/react/data-grid";
 
+type Stop = {id: string; stop: string; address: string; eta: string; note?: string};
+
 // The map is the other half. This list is its mirror: selecting a stop here selects it there.
-export function Route({stops}) {
+export function Route({stops}: {stops: Stop[]}) {
   const [done, setDone] = useState(2);
   const [selected, setSelected] = useState(stops[done].id);
   const stop = stops.find(s => s.id === selected);
@@ -37,7 +40,7 @@ export function Route({stops}) {
         columns={[{accessorKey: "stop", header: "Stop"}, {accessorKey: "address", header: "Address"}, {accessorKey: "eta", header: "ETA"}]} />
 
       <div>
-        <DataList items={[{term: "Address", value: stop.address}, {term: "Note", value: stop.note}]} />
+        <DataList items={[{term: "Address", value: stop?.address}, {term: "Note", value: stop?.note}]} />
         <Alert variant="warning" title="Position 3 min old">The ETA uses the last known position.</Alert>
       </div>
     </Card>

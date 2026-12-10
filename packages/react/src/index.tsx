@@ -30,6 +30,13 @@
 // chamável dos dois lados. É a mesma razão do `cx`, uma camada acima.
 export {cx, defaultStrings, ptBR, defaultSpriteUrl, gridStateToParams, gridStateFromParams, screenStateToParams, screenStateFromParams, universalStates, stateSeverity, type AureaStrings, type AureaTheme, type AureaThemePreference, type AureaDensity, type AureaBrand, type GridState, type ScreenState, type UniversalState} from "./pure.js";
 export {useAureaStrings, useSpriteUrl, useTheme, useDensity} from "./internal.js";
+// O `usePortalContainer` (AUR-001, a auditoria da Codex, 10/12/2026): declarado parte do contrato publicado desde a 0.6.0,
+// com ficha e página, e nunca saído por esta porta — o import do guia dava "não existe". Ele lê o nó que o
+// `AureaProvider portalContainer` configura, para o app montar o próprio popup no mesmo lugar.
+export {usePortalContainer} from "./internal.js";
+// O `useReorder` (AUR-001; o Victor, 10/12/2026: "Vira público, em inglês"): o protocolo de reordenar da `SortableList` e
+// do `BlockEditor`, para a lista do app. Mesma razão do `usePortalContainer`: estava no contrato e não saía.
+export {useReorder, type ReorderState, type ReorderOptions} from "./internal.js";
 // O EIXO RESPONSIVO (G-AXIS-04/06) — os tipos e a escala saem do `pure.js`, que não tem a
 // diretiva, pela mesma razão do `gridStateToParams` logo acima: resolver um valor responsivo é
 // computação de string, e o servidor precisa dela para emitir a classe certa no HTML.

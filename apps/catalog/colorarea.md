@@ -9,7 +9,11 @@ import {ColorArea} from "@aurea-uds/react";
 ```
 
 ```tsx
-<ColorArea defaultValue="#0485f7" aria-label="Fill" />
+import {ColorArea} from "@aurea-uds/react";
+
+export function Example() {
+  return <ColorArea defaultValue="#0485f7" aria-label="Fill" />;
+}
 ```
 
 - The value is hex (#rrggbb), like the browser's colour input: value, defaultValue, onValueChange, onValueCommitted.
@@ -31,7 +35,11 @@ import {ColorArea} from "@aurea-uds/react";
 showDots: a grid of dots over the area.
 
 ```tsx
-<ColorArea defaultValue="#7c3aed" showDots aria-label="Fill" />
+import {ColorArea} from "@aurea-uds/react";
+
+export function Example() {
+  return <ColorArea defaultValue="#7c3aed" showDots aria-label="Fill" />;
+}
 ```
 
 ### Colour spaces and channels
@@ -39,9 +47,17 @@ showDots: a grid of dots over the area.
 Any pair of channels, and the third one stays fixed: hue and saturation in HSL, red and blue in RGB, hue and brightness in HSB.
 
 ```tsx
-<ColorArea colorSpace="hsl" xChannel="hue" yChannel="saturation" defaultValue="hsl(200, 80%, 50%)" aria-label="HSL" />
-<ColorArea colorSpace="rgb" xChannel="red" yChannel="blue" defaultValue="rgb(120, 40, 220)" aria-label="RGB" />
-<ColorArea xChannel="hue" yChannel="brightness" defaultValue="#16a34a" aria-label="HSB" />
+import {ColorArea} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ColorArea colorSpace="hsl" xChannel="hue" yChannel="saturation" defaultValue="hsl(200, 80%, 50%)" aria-label="HSL" />
+      <ColorArea colorSpace="rgb" xChannel="red" yChannel="blue" defaultValue="rgb(120, 40, 220)" aria-label="RGB" />
+      <ColorArea xChannel="hue" yChannel="brightness" defaultValue="#16a34a" aria-label="HSB" />
+    </>
+  );
+}
 ```
 
 ### Disabled
@@ -49,7 +65,11 @@ Any pair of channels, and the third one stays fixed: hue and saturation in HSL, 
 The area does not move, and the keyboard skips it.
 
 ```tsx
-<ColorArea defaultValue="#e11d48" disabled aria-label="Fill" />
+import {ColorArea} from "@aurea-uds/react";
+
+export function Example() {
+  return <ColorArea defaultValue="#e11d48" disabled aria-label="Fill" />;
+}
 ```
 
 ### With the value
@@ -57,10 +77,19 @@ The area does not move, and the keyboard skips it.
 Controlled: the swatch and the code follow the area.
 
 ```tsx
-const [colour, setColour] = useState("#0485f7");
+import {useState} from "react";
+import {ColorArea, ColorSwatch} from "@aurea-uds/react";
 
-<ColorArea value={colour} onValueChange={setColour} aria-label="Accent" />
-<ColorSwatch color={colour} label="Accent" />
+export function Example() {
+  const [colour, setColour] = useState("#0485f7");
+
+  return (
+    <>
+      <ColorArea value={colour} onValueChange={setColour} aria-label="Accent" />
+      <ColorSwatch color={colour} label="Accent" />
+    </>
+  );
+}
 ```
 
 ### Every channel on each axis
@@ -68,12 +97,20 @@ const [colour, setColour] = useState("#0485f7");
 Two areas per colour space, so each channel shows up across and up. In each area the channel left out is the one that stays fixed.
 
 ```tsx
-<ColorArea colorSpace="hsb" xChannel="saturation" yChannel="brightness" defaultValue="#0485f7" aria-label="HSB, saturation and brightness" />
-<ColorArea colorSpace="hsb" xChannel="brightness" yChannel="hue" defaultValue="#0485f7" aria-label="HSB, brightness and hue" />
-<ColorArea colorSpace="hsl" xChannel="saturation" yChannel="lightness" defaultValue="#16a34a" aria-label="HSL, saturation and lightness" />
-<ColorArea colorSpace="hsl" xChannel="lightness" yChannel="hue" defaultValue="#16a34a" aria-label="HSL, lightness and hue" />
-<ColorArea colorSpace="rgb" xChannel="green" yChannel="red" defaultValue="#e11d48" aria-label="RGB, green and red" />
-<ColorArea colorSpace="rgb" xChannel="blue" yChannel="green" defaultValue="#e11d48" aria-label="RGB, blue and green" />
+import {ColorArea} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ColorArea colorSpace="hsb" xChannel="saturation" yChannel="brightness" defaultValue="#0485f7" aria-label="HSB, saturation and brightness" />
+      <ColorArea colorSpace="hsb" xChannel="brightness" yChannel="hue" defaultValue="#0485f7" aria-label="HSB, brightness and hue" />
+      <ColorArea colorSpace="hsl" xChannel="saturation" yChannel="lightness" defaultValue="#16a34a" aria-label="HSL, saturation and lightness" />
+      <ColorArea colorSpace="hsl" xChannel="lightness" yChannel="hue" defaultValue="#16a34a" aria-label="HSL, lightness and hue" />
+      <ColorArea colorSpace="rgb" xChannel="green" yChannel="red" defaultValue="#e11d48" aria-label="RGB, green and red" />
+      <ColorArea colorSpace="rgb" xChannel="blue" yChannel="green" defaultValue="#e11d48" aria-label="RGB, blue and green" />
+    </>
+  );
+}
 ```
 
 ## API Reference
@@ -85,8 +122,8 @@ Two areas per colour space, so each channel shows up across and up. In each area
 | `onValueChange` | `(value: string) => void` | — | Called on every step with #rrggbb. |
 | `onValueCommitted` | `(value: string) => void` | — | Called when the pointer is released and on every key — the moment to save. |
 | `colorSpace` | `"hsb" \| "hsl" \| "rgb"` | "hsb" | The colour space of the area. Without it, the one the channels ask for. |
-| `xChannel` | `ColorChannel` | saturation (HSB, HSL) · red (RGB) | The channel across. |
-| `yChannel` | `ColorChannel` | brightness (HSB) · lightness (HSL) · green (RGB) | The channel up. |
+| `xChannel` | `Exclude<ColorChannel, "alpha">` | saturation (HSB, HSL) · red (RGB) | The channel across. |
+| `yChannel` | `Exclude<ColorChannel, "alpha">` | brightness (HSB) · lightness (HSL) · green (RGB) | The channel up. |
 | `showDots` | `boolean` | false | A grid of dots over the area, as in the reference — it helps to see the position. |
 | `disabled` | `boolean` | false | The area does not move. |
 | `name` | `string` | — | Sends the colour with a form, as #rrggbb. |

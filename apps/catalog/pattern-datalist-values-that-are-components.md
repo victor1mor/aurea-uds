@@ -5,13 +5,19 @@
 ## Usage
 
 ```tsx
-import {DataList, Status, Avatar, Badge} from "@aurea-uds/react";
+import {Avatar, Badge, DataList, Status} from "@aurea-uds/react";
 ```
 
 ```tsx
-<DataList items={[
-  {term: "Result", value: <Status variant="success">Succeeded</Status>},
-  {term: "Owner", value: <Avatar fallback="AN" size="sm" />},
-  {term: "Version", value: <Badge>v1.4.0</Badge>},
-]} />
+import {Avatar, Badge, DataList, Status} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <DataList items={[
+      {term: "Result", value: <Status variant="success">Succeeded</Status>},
+      {term: "Owner", value: <Avatar fallback="AN" size="sm" />},
+      {term: "Version", value: <Badge>v1.4.0</Badge>},
+    ]} />
+  );
+}
 ```

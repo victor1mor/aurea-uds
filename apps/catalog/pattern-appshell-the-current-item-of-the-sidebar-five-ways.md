@@ -5,17 +5,12 @@
 ## Usage
 
 ```tsx
-import {AppShell, Sidebar, RadioGroup} from "@aurea-uds/react";
+import {AppShell, RadioGroup, Sidebar} from "@aurea-uds/react";
 ```
 
 ```tsx
-const ways = [
-  {label: "Brand", sidebarIndicator: "brand"},
-  {label: "Segment", sidebarIndicator: "segment"},
-  {label: "Dot", sidebarIndicator: "segment-dot"},
-  {label: "Line", sidebarIndicator: "segment-line"},
-  {label: "Subtle", sidebarIndicator: "subtle"},
-] as const;
+import {useState} from "react";
+import {AppShell, Icon, Radio, RadioGroup, Sidebar} from "@aurea-uds/react";
 
 function Shell() {
   const [way, setWay] = useState<(typeof ways)[number]>(ways[1]);
@@ -36,5 +31,15 @@ function Shell() {
   );
 }
 
-<Shell />
+export function Example() {
+  const ways = [
+    {label: "Brand", sidebarIndicator: "brand"},
+    {label: "Segment", sidebarIndicator: "segment"},
+    {label: "Dot", sidebarIndicator: "segment-dot"},
+    {label: "Line", sidebarIndicator: "segment-line"},
+    {label: "Subtle", sidebarIndicator: "subtle"},
+  ] as const;
+
+  return <Shell />;
+}
 ```

@@ -5,12 +5,18 @@
 ## Usage
 
 ```tsx
-import {Timeline, Status} from "@aurea-uds/react";
+import {Status, Timeline} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Timeline items={[
-  {title: <>Deploy <Status variant="success">succeeded</Status></>, time: "03:14"},
-  {title: <>Rollback <Status variant="warning">manual</Status></>, time: "04:02"},
-]} />
+import {Status, Timeline} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Timeline items={[
+      {title: <>Deploy <Status variant="success">succeeded</Status></>, time: "03:14"},
+      {title: <>Rollback <Status variant="warning">manual</Status></>, time: "04:02"},
+    ]} />
+  );
+}
 ```

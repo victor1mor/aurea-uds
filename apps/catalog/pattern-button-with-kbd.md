@@ -9,5 +9,9 @@ import {Button, Kbd} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Button variant="primary" kbd="⌘K">Command</Button>
+import {Button} from "@aurea-uds/react";
+
+export function Example() {
+  return <Button variant="primary" kbd="⌘K">Command</Button>;
+}
 ```

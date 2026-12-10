@@ -9,15 +9,22 @@ import {AppShell, Button} from "@aurea-uds/react";
 ```
 
 ```tsx
-const [collapsed, setCollapsed] = useState(true);
+import {useState} from "react";
+import {AppShell, Button, Toggle} from "@aurea-uds/react";
 
-<AppShell
-  layout="app"
-  brand={<strong>Acme</strong>}
-  navigation={<nav aria-label="Sections">…</nav>}
-  sidebarCollapsed={collapsed}
-  topbar={<Button size="sm" variant="ghost" onClick={() => setCollapsed(c => !c)}>Toggle</Button>}
->
-  <h1>Editor</h1>
-</AppShell>
+export function Example() {
+  const [collapsed, setCollapsed] = useState(true);
+
+  return (
+    <AppShell
+      layout="app"
+      brand={<strong>Acme</strong>}
+      navigation={<nav aria-label="Sections">…</nav>}
+      sidebarCollapsed={collapsed}
+      topbar={<Button size="sm" variant="ghost" onClick={() => setCollapsed(c => !c)}>Toggle</Button>}
+    >
+      <h1>Editor</h1>
+    </AppShell>
+  );
+}
 ```

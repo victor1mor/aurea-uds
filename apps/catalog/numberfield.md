@@ -9,15 +9,23 @@ import {NumberField} from "@aurea-uds/react";
 ```
 
 ```tsx
-<NumberField defaultValue={1} min={0} max={99} label="Quantity" />
+import {NumberField} from "@aurea-uds/react";
 
-<NumberField
-  label="Price"
-  name="price"
-  defaultValue={1234.5}
-  format={{style: "currency", currency: "BRL"}}
-  locale="pt-BR"
-/>
+export function Example() {
+  return (
+    <>
+      <NumberField defaultValue={1} min={0} max={99} label="Quantity" />
+      
+      <NumberField
+        label="Price"
+        name="price"
+        defaultValue={1234.5}
+        format={{style: "currency", currency: "BRL"}}
+        locale="pt-BR"
+      />
+    </>
+  );
+}
 ```
 
 ## Examples
@@ -27,9 +35,17 @@ import {NumberField} from "@aurea-uds/react";
 The field's step, as on native. The digits roll when the buttons, the arrow keys, the wheel or the drag change the number — never while typing.
 
 ```tsx
-<NumberField defaultValue={8} min={0} max={99} label="Quantity" size="sm" />
-<NumberField defaultValue={8} min={0} max={99} label="Quantity" size="md" />
-<NumberField defaultValue={8} min={0} max={99} label="Quantity" size="lg" />
+import {NumberField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <NumberField defaultValue={8} min={0} max={99} label="Quantity" size="sm" />
+      <NumberField defaultValue={8} min={0} max={99} label="Quantity" size="md" />
+      <NumberField defaultValue={8} min={0} max={99} label="Quantity" size="lg" />
+    </>
+  );
+}
 ```
 
 ### Drag to change
@@ -37,8 +53,16 @@ The field's step, as on native. The digits roll when the buttons, the arrow keys
 scrubbable adds a handle you pull to change the value; scrubDirection says which way. The buttons and the keys keep working.
 
 ```tsx
-<NumberField scrubbable defaultValue={50} min={0} max={100} label="Opacity" scrubDirection="horizontal" />
-<NumberField scrubbable defaultValue={50} min={0} max={100} label="Opacity" scrubDirection="vertical" />
+import {NumberField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <NumberField scrubbable defaultValue={50} min={0} max={100} label="Opacity" scrubDirection="horizontal" />
+      <NumberField scrubbable defaultValue={50} min={0} max={100} label="Opacity" scrubDirection="vertical" />
+    </>
+  );
+}
 ```
 
 ### With an error
@@ -46,9 +70,15 @@ scrubbable adds a handle you pull to change the value; scrubDirection says which
 Inside a Field with error, the field turns red, is named by the label and reads the message. Outside a Field, pass aria-invalid.
 
 ```tsx
-<Field label="Seats" error="Pick at least one seat">
-  <NumberField defaultValue={0} min={0} />
-</Field>
+import {Field, NumberField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Seats" error="Pick at least one seat">
+      <NumberField defaultValue={0} min={0} />
+    </Field>
+  );
+}
 ```
 
 ## API Reference

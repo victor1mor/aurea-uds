@@ -9,11 +9,19 @@ import {ColorSwatch} from "@aurea-uds/react";
 ```
 
 ```tsx
-<ColorSwatch color="#f0c200" size="xs" label="Aurea yellow" />
-<ColorSwatch color="#f0c200" size="sm" label="Aurea yellow" />
-<ColorSwatch color="#f0c200" label="Aurea yellow" />
-<ColorSwatch color="#f0c200" size="lg" label="Aurea yellow" />
-<ColorSwatch color="#f0c200" size="xl" label="Aurea yellow" />
+import {ColorSwatch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ColorSwatch color="#f0c200" size="xs" label="Aurea yellow" />
+      <ColorSwatch color="#f0c200" size="sm" label="Aurea yellow" />
+      <ColorSwatch color="#f0c200" label="Aurea yellow" />
+      <ColorSwatch color="#f0c200" size="lg" label="Aurea yellow" />
+      <ColorSwatch color="#f0c200" size="xl" label="Aurea yellow" />
+    </>
+  );
+}
 ```
 
 - Any CSS colour: hex, oklch(), or a token such as var(--primary).
@@ -33,9 +41,17 @@ import {ColorSwatch} from "@aurea-uds/react";
 Tokens work too; the ring keeps the background colour visible.
 
 ```tsx
-<ColorSwatch color="var(--primary)" label="Primary" />
-<ColorSwatch color="var(--success)" label="Success" />
-<ColorSwatch color="var(--background)" label="Background" />
+import {ColorSwatch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ColorSwatch color="var(--primary)" label="Primary" />
+      <ColorSwatch color="var(--success)" label="Success" />
+      <ColorSwatch color="var(--background)" label="Background" />
+    </>
+  );
+}
 ```
 
 ### Pick from a palette
@@ -43,18 +59,24 @@ Tokens work too; the ring keeps the background colour visible.
 options turns the swatch into a group to pick one colour. The chosen one gets the ring in its own colour and a check in the ink that contrasts most.
 
 ```tsx
-<ColorSwatch
-  name="accent"
-  label="Accent colour"
-  defaultValue="#0485f7"
-  options={[
-    {color: "#0485f7", label: "Ocean"},
-    {color: "#16a34a", label: "Forest"},
-    {color: "#f0c200", label: "Aurea yellow"},
-    {color: "#e11d48", label: "Ruby"},
-    {color: "#7c3aed", label: "Violet"},
-  ]}
-/>
+import {ColorSwatch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ColorSwatch
+      name="accent"
+      label="Accent colour"
+      defaultValue="#0485f7"
+      options={[
+        {color: "#0485f7", label: "Ocean"},
+        {color: "#16a34a", label: "Forest"},
+        {color: "#f0c200", label: "Aurea yellow"},
+        {color: "#e11d48", label: "Ruby"},
+        {color: "#7c3aed", label: "Violet"},
+      ]}
+    />
+  );
+}
 ```
 
 ### Transparency
@@ -62,10 +84,18 @@ options turns the swatch into a group to pick one colour. The chosen one gets th
 A colour with alpha below 1 — hex of eight digits, rgba(), hsla() — shows the checkerboard underneath.
 
 ```tsx
-<ColorSwatch color="#0485f7" label="Solid" />
-<ColorSwatch color="#0485f7aa" label="Two thirds" />
-<ColorSwatch color="rgba(4, 133, 247, 0.35)" label="A third" />
-<ColorSwatch color="#0485f700" label="Transparent" />
+import {ColorSwatch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ColorSwatch color="#0485f7" label="Solid" />
+      <ColorSwatch color="#0485f7aa" label="Two thirds" />
+      <ColorSwatch color="rgba(4, 133, 247, 0.35)" label="A third" />
+      <ColorSwatch color="#0485f700" label="Transparent" />
+    </>
+  );
+}
 ```
 
 ### A name for the screen reader
@@ -73,8 +103,16 @@ A colour with alpha below 1 — hex of eight digits, rgba(), hsla() — shows th
 The swatch is an image. label names it; without it, the screen reader reads the colour's code.
 
 ```tsx
-<ColorSwatch color="#16a34a" label="Forest green" />
-<ColorSwatch color="#16a34a" />
+import {ColorSwatch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ColorSwatch color="#16a34a" label="Forest green" />
+      <ColorSwatch color="#16a34a" />
+    </>
+  );
+}
 ```
 
 ### Options in sizes
@@ -82,9 +120,17 @@ The swatch is an image. label names it; without it, the screen reader reads the 
 The group takes the same five sizes.
 
 ```tsx
-<ColorSwatch size="sm" name="small" label="Small" defaultValue="#0485f7" options={options} />
-<ColorSwatch name="medium" label="Medium" defaultValue="#0485f7" options={options} />
-<ColorSwatch size="xl" name="large" label="Large" defaultValue="#0485f7" options={options} />
+import {ColorSwatch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ColorSwatch size="sm" name="small" label="Small" defaultValue="#0485f7" options={options} />
+      <ColorSwatch name="medium" label="Medium" defaultValue="#0485f7" options={options} />
+      <ColorSwatch size="xl" name="large" label="Large" defaultValue="#0485f7" options={options} />
+    </>
+  );
+}
 ```
 
 ### A colour you cannot pick
@@ -92,12 +138,18 @@ The group takes the same five sizes.
 disabled on one option: the others stay available. disabled on the group turns off all of them.
 
 ```tsx
-<ColorSwatch name="plan" label="Plan colour" defaultValue="#0485f7" options={[
-    {color: "#0485f7", label: "Ocean"},
-    {color: "#16a34a", label: "Forest"},
-    {color: "#f0c200", label: "Aurea yellow", disabled: true},
-    {color: "#e11d48", label: "Ruby"},
-  ]} />
+import {ColorSwatch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ColorSwatch name="plan" label="Plan colour" defaultValue="#0485f7" options={[
+        {color: "#0485f7", label: "Ocean"},
+        {color: "#16a34a", label: "Forest"},
+        {color: "#f0c200", label: "Aurea yellow", disabled: true},
+        {color: "#e11d48", label: "Ruby"},
+      ]} />
+  );
+}
 ```
 
 ### In a column
@@ -105,14 +157,20 @@ disabled on one option: the others stay available. disabled on the group turns o
 layout="stack": one under the other.
 
 ```tsx
-<ColorSwatch layout="stack" name="stack" label="Status colour" defaultValue="#16a34a"
-  options={[
-    {color: "#0485f7", label: "Ocean"},
-    {color: "#16a34a", label: "Forest"},
-    {color: "#f0c200", label: "Aurea yellow"},
-    {color: "#e11d48", label: "Ruby"},
-    {color: "#7c3aed", label: "Violet"},
-  ]} />
+import {ColorSwatch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ColorSwatch layout="stack" name="stack" label="Status colour" defaultValue="#16a34a"
+      options={[
+        {color: "#0485f7", label: "Ocean"},
+        {color: "#16a34a", label: "Forest"},
+        {color: "#f0c200", label: "Aurea yellow"},
+        {color: "#e11d48", label: "Ruby"},
+        {color: "#7c3aed", label: "Violet"},
+      ]} />
+  );
+}
 ```
 
 ### Starting value
@@ -120,8 +178,16 @@ layout="stack": one under the other.
 defaultValue picks one when the page opens; without it, none is picked.
 
 ```tsx
-<ColorSwatch name="start" label="Theme colour" defaultValue="#7c3aed" options={options} />
-<ColorSwatch name="none" label="No colour yet" options={options} />
+import {ColorSwatch} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <ColorSwatch name="start" label="Theme colour" defaultValue="#7c3aed" options={options} />
+      <ColorSwatch name="none" label="No colour yet" options={options} />
+    </>
+  );
+}
 ```
 
 ### Options with the value
@@ -129,16 +195,23 @@ defaultValue picks one when the page opens; without it, none is picked.
 Controlled: onChange is the browser's event, as in Radio — event.target.value is the colour.
 
 ```tsx
-const [colour, setColour] = useState("#e11d48");
+import {useState} from "react";
+import {ColorSwatch} from "@aurea-uds/react";
 
-<ColorSwatch name="label-colour" label="Label colour" value={colour}
-  onChange={(e) => setColour(e.target.value)} options={[
-    {color: "#0485f7", label: "Ocean"},
-    {color: "#16a34a", label: "Forest"},
-    {color: "#f0c200", label: "Aurea yellow"},
-    {color: "#e11d48", label: "Ruby"},
-    {color: "#7c3aed", label: "Violet"},
-  ]} />
+export function Example() {
+  const [colour, setColour] = useState("#e11d48");
+
+  return (
+    <ColorSwatch name="label-colour" label="Label colour" value={colour}
+      onChange={(e) => setColour(e.target.value)} options={[
+        {color: "#0485f7", label: "Ocean"},
+        {color: "#16a34a", label: "Forest"},
+        {color: "#f0c200", label: "Aurea yellow"},
+        {color: "#e11d48", label: "Ruby"},
+        {color: "#7c3aed", label: "Violet"},
+      ]} />
+  );
+}
 ```
 
 ### Another mark
@@ -146,8 +219,14 @@ const [colour, setColour] = useState("#e11d48");
 indicator replaces the check on the chosen colour; it gets the ink that contrasts most.
 
 ```tsx
-<ColorSwatch name="favourite" label="Favourite colour" defaultValue="#e11d48"
-  indicator={<Icon name="heart" />} options={options} />
+import {ColorSwatch, Icon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <ColorSwatch name="favourite" label="Favourite colour" defaultValue="#e11d48"
+      indicator={<Icon name="heart" />} options={options} />
+  );
+}
 ```
 
 ## API Reference

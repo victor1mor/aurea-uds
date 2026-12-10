@@ -9,7 +9,13 @@ import {Field, Select} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Time zone" hint="used in reports" orientation="horizontal" error="Unknown zone">
-  <Select aria-label="Time zone">…</Select>
-</Field>
+import {Field, Select} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Time zone" hint="used in reports" orientation="horizontal" error="Unknown zone">
+      <Select aria-label="Time zone">…</Select>
+    </Field>
+  );
+}
 ```

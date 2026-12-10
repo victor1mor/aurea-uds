@@ -9,11 +9,17 @@ import {MediaPlayer} from "@aurea-uds/react";
 ```
 
 ```tsx
-<MediaPlayer
-  kind="video"
-  title="Aurea in ninety seconds"
-  subtitle="Product tour · 1:30"
-  poster="/poster.jpg"
-  src="/tour.mp4"
-/>
+import {MediaPlayer} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <MediaPlayer
+      kind="video"
+      title="Aurea in ninety seconds"
+      subtitle="Product tour · 1:30"
+      poster="/poster.jpg"
+      src="/tour.mp4"
+    />
+  );
+}
 ```

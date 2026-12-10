@@ -9,17 +9,24 @@ import {MultiCombobox} from "@aurea-uds/react";
 ```
 
 ```tsx
-const [tags, setTags] = useState<ComboboxOption[]>([]);
+import {useState} from "react";
+import {ComboboxOption, MultiCombobox} from "@aurea-uds/react";
 
-<MultiCombobox
-  label="Labels"
-  placeholder="Add a label…"
-  value={tags}
-  onValueChange={setTags}
-  items={[
-    {value: "bug", label: "bug"},
-    {value: "docs", label: "documentation"},
-    {value: "a11y", label: "accessibility"},
-  ]}
-/>
+export function Example() {
+  const [tags, setTags] = useState<ComboboxOption[]>([]);
+
+  return (
+    <MultiCombobox
+      label="Labels"
+      placeholder="Add a label…"
+      value={tags}
+      onValueChange={setTags}
+      items={[
+        {value: "bug", label: "bug"},
+        {value: "docs", label: "documentation"},
+        {value: "a11y", label: "accessibility"},
+      ]}
+    />
+  );
+}
 ```

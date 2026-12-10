@@ -5,17 +5,24 @@ Stacking hides which band is which, so the legend stops being optional: it is th
 ## Usage
 
 ```tsx
-import {Chart, ChartLegend} from "@aurea-uds/react";
+import {Chart, ChartLegend} from "@aurea-uds/react/chart";
 ```
 
 ```tsx
-<Chart label="Runs by outcome">
-  <BarChart data={data}>
-    <CartesianGrid vertical={false} />
-    <XAxis dataKey="month" tickLine={false} axisLine={false} />
-    <Bar dataKey="runs" name="Succeeded" stackId="a" fill="var(--chart-2)" />
-    <Bar dataKey="errors" name="Failed" stackId="a" fill="var(--chart-4)" />
-    <ChartLegend />
-  </BarChart>
-</Chart>
+import {Chart, ChartLegend} from "@aurea-uds/react/chart";
+import {Bar, BarChart, CartesianGrid, XAxis} from "recharts";
+
+export function Example() {
+  return (
+    <Chart label="Runs by outcome">
+      <BarChart data={data}>
+        <CartesianGrid vertical={false} />
+        <XAxis dataKey="month" tickLine={false} axisLine={false} />
+        <Bar dataKey="runs" name="Succeeded" stackId="a" fill="var(--chart-2)" />
+        <Bar dataKey="errors" name="Failed" stackId="a" fill="var(--chart-4)" />
+        <ChartLegend />
+      </BarChart>
+    </Chart>
+  );
+}
 ```

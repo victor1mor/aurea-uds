@@ -5,7 +5,7 @@ Cart, order, payment and reconciliation: a consequential write is idempotent and
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Status, Button, DataList, Timeline, ConfirmDialog} from "@aurea-uds/react";
+import {Avatar, Button, Card, Code, ConfirmDialog, DataList, Heading, Icon, Separator, Status, Text, Timeline} from "@aurea-uds/react";
 ```
 
 ```tsx

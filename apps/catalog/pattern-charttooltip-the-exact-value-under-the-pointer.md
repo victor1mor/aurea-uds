@@ -5,15 +5,22 @@ An area chart shows a shape, not a number; the tooltip is where the number lives
 ## Usage
 
 ```tsx
-import {Chart, ChartTooltip} from "@aurea-uds/react";
+import {Chart, ChartTooltip} from "@aurea-uds/react/chart";
 ```
 
 ```tsx
-<Chart label="Runs per month">
-  <AreaChart data={data}>
-    <XAxis dataKey="month" tickLine={false} axisLine={false} />
-    <Area dataKey="runs" name="Runs" stroke="var(--chart-2)" fill="var(--chart-2)" fillOpacity={0.15} />
-    <ChartTooltip />
-  </AreaChart>
-</Chart>
+import {Chart, ChartTooltip} from "@aurea-uds/react/chart";
+import {Area, AreaChart, XAxis} from "recharts";
+
+export function Example() {
+  return (
+    <Chart label="Runs per month">
+      <AreaChart data={data}>
+        <XAxis dataKey="month" tickLine={false} axisLine={false} />
+        <Area dataKey="runs" name="Runs" stroke="var(--chart-2)" fill="var(--chart-2)" fillOpacity={0.15} />
+        <ChartTooltip />
+      </AreaChart>
+    </Chart>
+  );
+}
 ```

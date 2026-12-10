@@ -86,11 +86,19 @@ On the web, keyboard behaviour comes from Base UI. Aurea does not reimplement it
 Components wire names, descriptions and states themselves.
 
 ```tsx
-<Field label="Email" hint="We never share it." error="Enter a valid address.">
-  <Input type="email" />
-</Field>
+import {Field, IconButton, Input} from "@aurea-uds/react";
 
-<IconButton icon="trash" label="Delete" />
+export function Example() {
+  return (
+    <>
+      <Field label="Email" hint="We never share it." error="Enter a valid address.">
+        <Input type="email" />
+      </Field>
+      
+      <IconButton icon="trash" label="Delete" />
+    </>
+  );
+}
 ```
 
 - `Field` connects the label, the hint and the error to the control, and marks it invalid when there is an error.
@@ -105,7 +113,9 @@ Every built-in label (close, loading, pagination, skip to content) comes from a 
 ```tsx
 import {AureaProvider, ptBR} from "@aurea-uds/react";
 
-<AureaProvider strings={ptBR}>{app}</AureaProvider>
+export function Example() {
+  return <AureaProvider strings={ptBR}>{app}</AureaProvider>;
+}
 ```
 
 ## Motion
@@ -116,8 +126,12 @@ import {AureaProvider, ptBR} from "@aurea-uds/react";
 ```tsx
 import {useReduceMotion} from "@aurea-uds/native";
 
-const reduce = useReduceMotion();
-if (reduce !== false) return; // skip the animation until we know it is allowed
+export function Example() {
+  const reduce = useReduceMotion();
+  if (reduce !== false) return; // skip the animation until we know it is allowed
+
+  return null;
+}
 ```
 
 See [Animation](./docs-animation.html).

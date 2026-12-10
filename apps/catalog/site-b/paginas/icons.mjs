@@ -33,7 +33,9 @@ export default function icons(site, doc) {
   // THE ICON COMPONENT: a mesa de experimentar, no lugar do exemplo do `.md`.
   const ic = g.secao("the-icon-component");
   const exemplo = ic.blocos.find(b => b.tipo === "codigo");
-  const linha = "<Icon name=\"house\" size=\"md\" />";
+  // O arquivo inteiro, com o import (AUR-010, a auditoria da Codex, 10/12/2026): o Copy entregava só a linha da peça. O
+  // `site-b/js/icons.js` reescreve a MESMA forma quando o nome, o peso ou o tamanho mudam.
+  const linha = site.arquivoInteiro("<Icon name=\"house\" size=\"md\" />", "@aurea-uds/react");
   const mesa = h("div", {key: "mesa", className: "icons-mesa"},
     h("div", {className: "docb-caixa icons-controles"},
       h("p", {className: "docb-rotulo", id: "icons-nome"}, "name"),

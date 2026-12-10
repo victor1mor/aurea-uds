@@ -9,10 +9,16 @@ import {InputGroup} from "@aurea-uds/react";
 ```
 
 ```tsx
-<InputGroup>
-  <InputGroupAddon>https://</InputGroupAddon>
-  <Input placeholder="acme.dev" />
-</InputGroup>
+import {Input, InputGroup, InputGroupAddon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <InputGroup>
+      <InputGroupAddon>https://</InputGroupAddon>
+      <Input placeholder="acme.dev" />
+    </InputGroup>
+  );
+}
 ```
 
 ## Examples
@@ -22,12 +28,18 @@ import {InputGroup} from "@aurea-uds/react";
 Inside a Field with error, the whole group turns red and the field in the middle is named by the label and reads the message. Outside a Field, pass aria-invalid.
 
 ```tsx
-<Field label="Website" error="Enter a full address">
-  <InputGroup>
-    <InputGroupAddon>https://</InputGroupAddon>
-    <Input defaultValue="example" />
-  </InputGroup>
-</Field>
+import {Field, Input, InputGroup, InputGroupAddon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Website" error="Enter a full address">
+      <InputGroup>
+        <InputGroupAddon>https://</InputGroupAddon>
+        <Input defaultValue="example" />
+      </InputGroup>
+    </Field>
+  );
+}
 ```
 
 ### Size and disabled from the group
@@ -35,22 +47,30 @@ Inside a Field with error, the whole group turns red and the field in the middle
 size and disabled on the group reach the field and the buttons inside, as on native — what a field or a button says itself wins.
 
 ```tsx
-<InputGroup size="sm">
-  <InputGroupAddon>https://</InputGroupAddon>
-  <Input placeholder="acme.dev" aria-label="Domain, small" />
-</InputGroup>
-<InputGroup size="md">
-  <InputGroupAddon>https://</InputGroupAddon>
-  <Input placeholder="acme.dev" aria-label="Domain, medium" />
-</InputGroup>
-<InputGroup size="lg">
-  <InputGroupAddon>https://</InputGroupAddon>
-  <Input placeholder="acme.dev" aria-label="Domain" />
-</InputGroup>
-<InputGroup disabled>
-  <Input defaultValue="you@acme.dev" aria-label="E-mail" />
-  <InputGroupAddon side="end" layout="inline"><Button variant="ghost" size="sm" onClick={copy}>Copy</Button></InputGroupAddon>
-</InputGroup>
+import {Button, Input, InputGroup, InputGroupAddon} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <InputGroup size="sm">
+        <InputGroupAddon>https://</InputGroupAddon>
+        <Input placeholder="acme.dev" aria-label="Domain, small" />
+      </InputGroup>
+      <InputGroup size="md">
+        <InputGroupAddon>https://</InputGroupAddon>
+        <Input placeholder="acme.dev" aria-label="Domain, medium" />
+      </InputGroup>
+      <InputGroup size="lg">
+        <InputGroupAddon>https://</InputGroupAddon>
+        <Input placeholder="acme.dev" aria-label="Domain" />
+      </InputGroup>
+      <InputGroup disabled>
+        <Input defaultValue="you@acme.dev" aria-label="E-mail" />
+        <InputGroupAddon side="end" layout="inline"><Button variant="ghost" size="sm" onClick={copy}>Copy</Button></InputGroupAddon>
+      </InputGroup>
+    </>
+  );
+}
 ```
 
 ## API Reference

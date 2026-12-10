@@ -9,12 +9,19 @@ import {SegmentedControl} from "@aurea-uds/react";
 ```
 
 ```tsx
-const [range, setRange] = useState("7d");
+import {useState} from "react";
+import {SegmentedControl} from "@aurea-uds/react";
 
-<SegmentedControl
-  label="Range"
-  value={range}
-  onChange={setRange}
-  items={[{value: "24h", label: "24h"}, {value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}]}
-/>
+export function Example() {
+  const [range, setRange] = useState("7d");
+
+  return (
+    <SegmentedControl
+      label="Range"
+      value={range}
+      onChange={setRange}
+      items={[{value: "24h", label: "24h"}, {value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}]}
+    />
+  );
+}
 ```

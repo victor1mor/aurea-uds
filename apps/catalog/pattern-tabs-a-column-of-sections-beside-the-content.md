@@ -9,15 +9,23 @@ import {Tabs} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Tabs
-  orientation="vertical"
-  label="Settings"
-  value={section}
-  onChange={setSection}
-  tabs={[
-    {id: "profile", label: "Profile", content: <Profile />},
-    {id: "notifications", label: "Notifications", content: <Notifications />},
-    {id: "billing", label: "Billing and invoices", content: <Billing />},
-  ]}
-/>
+import {Tabs} from "@aurea-uds/react";
+// Your app's own components (not part of Aurea): replace with yours.
+import {Billing, Notifications, Profile} from "./your-app";
+
+export function Example() {
+  return (
+    <Tabs
+      orientation="vertical"
+      label="Settings"
+      value={section}
+      onChange={setSection}
+      tabs={[
+        {id: "profile", label: "Profile", content: <Profile />},
+        {id: "notifications", label: "Notifications", content: <Notifications />},
+        {id: "billing", label: "Billing and invoices", content: <Billing />},
+      ]}
+    />
+  );
+}
 ```

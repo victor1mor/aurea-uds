@@ -9,7 +9,13 @@ import {Banner} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Banner variant="warning" title="Reduced capacity">
-  Runs are queueing. Scheduled jobs may start late until 18:00 UTC.
-</Banner>
+import {Banner} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Banner variant="warning" title="Reduced capacity">
+      Runs are queueing. Scheduled jobs may start late until 18:00 UTC.
+    </Banner>
+  );
+}
 ```

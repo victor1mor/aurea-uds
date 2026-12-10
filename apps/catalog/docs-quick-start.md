@@ -24,6 +24,7 @@ Import the fonts **before** the core. The core embeds no font.
 ```tsx
 import "@aurea-uds/fonts/css";
 import "@aurea-uds/core/css";
+
 ```
 
 Put these two lines once, in the entry file of your app (for example `src/main.tsx` in Vite, or `app/layout.tsx` in Next.js).
@@ -34,6 +35,8 @@ Wrap the app in `AureaProvider`. It hands out the default sentences, tells the c
 
 ```tsx
 import {AureaProvider} from "@aurea-uds/react";
+// Your app's own components (not part of Aurea): replace with yours.
+import {Screen} from "./your-app";
 
 export default function App() {
   return <AureaProvider><Screen /></AureaProvider>;
@@ -45,8 +48,14 @@ The default sentences are in English. For Portuguese, pass the table that ships 
 ```tsx
 import {AureaProvider, ptBR} from "@aurea-uds/react";
 
-<AureaProvider strings={ptBR}>…</AureaProvider>
-<AureaProvider strings={{close: "Fechar"}}>…</AureaProvider>
+export function Example() {
+  return (
+    <>
+      <AureaProvider strings={ptBR}>…</AureaProvider>
+      <AureaProvider strings={{close: "Fechar"}}>…</AureaProvider>
+    </>
+  );
+}
 ```
 
 ## Set up the icons
@@ -56,7 +65,11 @@ The icons are one static SVG sprite. Copy `node_modules/@aurea-uds/icons/dist/au
 By default the components look for it at `/aurea-icons.svg`, which only works when the app is served at the root of the domain. If yours is not, set the address once in the provider:
 
 ```tsx
-<AureaProvider spriteUrl="/assets/aurea-icons.svg">…</AureaProvider>
+import {AureaProvider} from "@aurea-uds/react";
+
+export function Example() {
+  return <AureaProvider spriteUrl="/assets/aurea-icons.svg">…</AureaProvider>;
+}
 ```
 
 Without the sprite, every icon of every component fails silently. More in [Icons](./docs-icons.html).
@@ -66,7 +79,9 @@ Without the sprite, every icon of every component fails silently. More in [Icons
 ```tsx
 import {Button} from "@aurea-uds/react";
 
-<Button variant="primary">Save</Button>
+export function Example() {
+  return <Button variant="primary">Save</Button>;
+}
 ```
 
 Every component is also available by category, for example `@aurea-uds/react/actions` or `@aurea-uds/react/inputs`. Browse them all in [Components](./components.html).

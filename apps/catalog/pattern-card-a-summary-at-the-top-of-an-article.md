@@ -5,24 +5,30 @@ Three short points before the long text, for the reader who has thirty seconds. 
 ## Usage
 
 ```tsx
-import {Card, Stack, Cluster, Icon} from "@aurea-uds/react";
+import {Card, Cluster, Icon, Stack} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <Stack gap="tight">
-    <h2>In 30 seconds</h2>
-    <Stack gap="tight" role="list">
-      <Cluster role="listitem" gap="tight" align="start" wrap={false}>
-        <Icon name="check" />The new model arrives in March.
-      </Cluster>
-      <Cluster role="listitem" gap="tight" align="start" wrap={false}>
-        <Icon name="check" />It costs 6% more than the current one.
-      </Cluster>
-      <Cluster role="listitem" gap="tight" align="start" wrap={false}>
-        <Icon name="check" />Orders open next week.
-      </Cluster>
-    </Stack>
-  </Stack>
-</Card>
+import {Card, Cluster, Icon, Stack} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <Stack gap="tight">
+        <h2>In 30 seconds</h2>
+        <Stack gap="tight" role="list">
+          <Cluster role="listitem" gap="tight" align="start" wrap={false}>
+            <Icon name="check" />The new model arrives in March.
+          </Cluster>
+          <Cluster role="listitem" gap="tight" align="start" wrap={false}>
+            <Icon name="check" />It costs 6% more than the current one.
+          </Cluster>
+          <Cluster role="listitem" gap="tight" align="start" wrap={false}>
+            <Icon name="check" />Orders open next week.
+          </Cluster>
+        </Stack>
+      </Stack>
+    </Card>
+  );
+}
 ```

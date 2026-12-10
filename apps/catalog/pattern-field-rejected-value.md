@@ -9,7 +9,13 @@ import {Field, Input} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Slug" error="Already taken.">
-  <Input defaultValue="button" />
-</Field>
+import {Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Slug" error="Already taken.">
+      <Input defaultValue="button" />
+    </Field>
+  );
+}
 ```

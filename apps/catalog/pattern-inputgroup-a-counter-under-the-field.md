@@ -9,8 +9,14 @@ import {InputGroup, InputGroupAddon, Textarea} from "@aurea-uds/react";
 ```
 
 ```tsx
-<InputGroup>
-  <Textarea aria-label="Summary" rows={3} value={text} onChange={e => setText(e.target.value)} />
-  <InputGroupAddon side="end" layout="block">{text.length} / 280</InputGroupAddon>
-</InputGroup>
+import {InputGroup, InputGroupAddon, Textarea} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <InputGroup>
+      <Textarea aria-label="Summary" rows={3} value={text} onChange={e => setText(e.target.value)} />
+      <InputGroupAddon side="end" layout="block">{text.length} / 280</InputGroupAddon>
+    </InputGroup>
+  );
+}
 ```

@@ -9,7 +9,11 @@ import {useSpriteUrl} from "@aurea-uds/react";
 ```
 
 ```tsx
-const url = useSpriteUrl();
+import {useSpriteUrl} from "@aurea-uds/react";
 
-<svg><use href={`${url}#i-caret-down`} /></svg>
+export function Example() {
+  const url = useSpriteUrl();
+
+  return <svg><use href={`${url}#i-caret-down`} /></svg>;
+}
 ```

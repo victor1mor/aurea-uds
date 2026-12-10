@@ -9,9 +9,17 @@ import {Spinner} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Spinner size="sm" />
-<Spinner label="Loading results" />
-<Spinner size="lg" />
+import {Spinner} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Spinner size="sm" />
+      <Spinner label="Loading results" />
+      <Spinner size="lg" />
+    </>
+  );
+}
 ```
 
 ## Examples
@@ -21,10 +29,18 @@ import {Spinner} from "@aurea-uds/react";
 Four sizes; the label is what the screen reader says.
 
 ```tsx
-<Spinner label="Loading" size="sm" />
-<Spinner label="Loading" size="md" />
-<Spinner label="Loading" size="lg" />
-<Spinner label="Loading" size="xl" />
+import {Spinner} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Spinner label="Loading" size="sm" />
+      <Spinner label="Loading" size="md" />
+      <Spinner label="Loading" size="lg" />
+      <Spinner label="Loading" size="xl" />
+    </>
+  );
+}
 ```
 
 ## API Reference

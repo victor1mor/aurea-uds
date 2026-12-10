@@ -9,5 +9,9 @@ import {LogStream} from "@aurea-uds/react";
 ```
 
 ```tsx
-<LogStream lines={stdout.map(text => ({text}))} />
+import {LogStream} from "@aurea-uds/react";
+
+export function Example() {
+  return <LogStream lines={stdout.map(text => ({text}))} />;
+}
 ```

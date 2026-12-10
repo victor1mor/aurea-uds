@@ -9,14 +9,20 @@ import {NotificationCenter} from "@aurea-uds/react";
 ```
 
 ```tsx
-<NotificationCenter
-  label="Notifications"
-  onMarkAllRead={markAll}
-  onItemClick={item => go(item.id)}
-  items={[
-    {id: "1", title: "Build passed", time: "2m", group: "Today"},
-    {id: "2", title: "Analyst finished the sweep", time: "1h", group: "Today"},
-    {id: "3", title: "New member joined", time: "2d", group: "Earlier", read: true},
-  ]}
-/>
+import {NotificationCenter} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <NotificationCenter
+      label="Notifications"
+      onMarkAllRead={markAll}
+      onItemClick={item => go(item.id)}
+      items={[
+        {id: "1", title: "Build passed", time: "2m", group: "Today"},
+        {id: "2", title: "Analyst finished the sweep", time: "1h", group: "Today"},
+        {id: "3", title: "New member joined", time: "2d", group: "Earlier", read: true},
+      ]}
+    />
+  );
+}
 ```

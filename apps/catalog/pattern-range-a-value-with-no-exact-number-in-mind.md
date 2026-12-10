@@ -5,11 +5,17 @@ A slider is for approximate values — volume, opacity, a threshold nobody types
 ## Usage
 
 ```tsx
-import {Range, Field} from "@aurea-uds/react";
+import {Field, Range} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Similarity threshold" hint="Higher matches fewer, more confident results">
-  <Range min={0} max={100} defaultValue={72} />
-</Field>
+import {Field, Range} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Similarity threshold" hint="Higher matches fewer, more confident results">
+      <Range min={0} max={100} defaultValue={72} />
+    </Field>
+  );
+}
 ```

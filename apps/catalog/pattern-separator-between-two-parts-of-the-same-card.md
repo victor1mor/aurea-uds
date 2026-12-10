@@ -5,13 +5,19 @@ The line says "the section above is finished" without spending a heading on it. 
 ## Usage
 
 ```tsx
-import {Card, Separator, DataList, Button} from "@aurea-uds/react";
+import {Button, Card, DataList, Separator} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <DataList items={fields} />
-  <Separator />
-  <Button variant="ghost" size="sm">Edit details</Button>
-</Card>
+import {Button, Card, DataList, Separator} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <DataList items={fields} />
+      <Separator />
+      <Button variant="ghost" size="sm">Edit details</Button>
+    </Card>
+  );
+}
 ```

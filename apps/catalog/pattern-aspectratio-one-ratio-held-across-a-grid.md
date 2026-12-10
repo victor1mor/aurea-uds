@@ -9,11 +9,17 @@ import {AspectRatio} from "@aurea-uds/react";
 ```
 
 ```tsx
-<div className="grid">
-  {items.map(i => (
-    <AspectRatio key={i.id} ratio={4 / 3}>
-      <img src={i.cover} alt="" />
-    </AspectRatio>
-  ))}
-</div>
+import {AspectRatio} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <div className="grid">
+      {items.map(i => (
+        <AspectRatio key={i.id} ratio={4 / 3}>
+          <img src={i.cover} alt="" />
+        </AspectRatio>
+      ))}
+    </div>
+  );
+}
 ```

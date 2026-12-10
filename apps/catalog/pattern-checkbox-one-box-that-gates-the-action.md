@@ -9,8 +9,14 @@ import {Checkbox} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Checkbox
-  label="Send me release notes"
-  description="About once a month. You can turn this off any time."
-/>
+import {Checkbox} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Checkbox
+      label="Send me release notes"
+      description="About once a month. You can turn this off any time."
+    />
+  );
+}
 ```

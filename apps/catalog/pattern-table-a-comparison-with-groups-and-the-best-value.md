@@ -5,20 +5,26 @@ Items are columns, specs are rows. Each group of rows is a <tbody> that opens wi
 ## Usage
 
 ```tsx
-import {Table, Badge} from "@aurea-uds/react";
+import {Badge, Table} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Table caption="Compare models" stickyHeader stickyFirstColumn>
-  <thead><tr><th scope="col">Spec</th><th scope="col">Model A</th>…</tr></thead>
-  <tbody>
-    <tr><th scope="rowgroup" colSpan={4}>Engine</th></tr>
-    <tr>
-      <th scope="row">Power</th>
-      <td>120 hp</td>
-      <td data-best>150 hp <Badge>Best</Badge></td>
-      <td>110 hp</td>
-    </tr>
-  </tbody>
-</Table>
+import {Badge, Table} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Table caption="Compare models" stickyHeader stickyFirstColumn>
+      <thead><tr><th scope="col">Spec</th><th scope="col">Model A</th>…</tr></thead>
+      <tbody>
+        <tr><th scope="rowgroup" colSpan={4}>Engine</th></tr>
+        <tr>
+          <th scope="row">Power</th>
+          <td>120 hp</td>
+          <td data-best>150 hp <Badge>Best</Badge></td>
+          <td>110 hp</td>
+        </tr>
+      </tbody>
+    </Table>
+  );
+}
 ```

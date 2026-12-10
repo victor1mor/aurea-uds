@@ -5,9 +5,13 @@ Round modules and eyes without touching scannability: quiet zone kept, contrast 
 ## Usage
 
 ```tsx
-import {QRCode} from "@aurea-uds/react";
+import {QRCode} from "@aurea-uds/react/qrcode";
 ```
 
 ```tsx
-<QRCode value="https://aureauds.dev" />
+import {QRCode} from "@aurea-uds/react/qrcode";
+
+export function Example() {
+  return <QRCode value="https://aureauds.dev" />;
+}
 ```

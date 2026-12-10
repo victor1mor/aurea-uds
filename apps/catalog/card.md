@@ -9,19 +9,25 @@ import {Card} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <Card.Header>
-    <Card.Title>A floating surface</Card.Title>
-    <Card.Description>Radius 22px, no line, no shadow stack.</Card.Description>
-  </Card.Header>
-  <Card.Content>
-    <p>The parts are optional: a card can hold anything.</p>
-  </Card.Content>
-  <Card.Footer>
-    <Button variant="primary">Save</Button>
-    <Button>Cancel</Button>
-  </Card.Footer>
-</Card>
+import {Button, Card} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <Card.Header>
+        <Card.Title>A floating surface</Card.Title>
+        <Card.Description>Radius 22px, no line, no shadow stack.</Card.Description>
+      </Card.Header>
+      <Card.Content>
+        <p>The parts are optional: a card can hold anything.</p>
+      </Card.Content>
+      <Card.Footer>
+        <Button variant="primary">Save</Button>
+        <Button>Cancel</Button>
+      </Card.Footer>
+    </Card>
+  );
+}
 ```
 
 ## Examples
@@ -31,15 +37,23 @@ import {Card} from "@aurea-uds/react";
 base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand colour, always with its button (action), the same as fill="brand" (the native name).
 
 ```tsx
-<Card variant="base">variant base</Card>
-<Card variant="raised">variant raised</Card>
-<Card variant="interactive" render={<a href="#" />}>variant interactive</Card>
-<Card variant="inset">variant inset</Card>
-<Card variant="outline">variant outline</Card>
-<Card variant="selected">variant selected</Card>
-<Card variant="danger">variant danger</Card>
-<Card variant="contrast">variant contrast</Card>
-<Card variant="brand" action={<Button tone="neutral">Upgrade</Button>}>variant brand</Card>
+import {Button, Card} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Card variant="base">variant base</Card>
+      <Card variant="raised">variant raised</Card>
+      <Card variant="interactive" render={<a href="#" />}>variant interactive</Card>
+      <Card variant="inset">variant inset</Card>
+      <Card variant="outline">variant outline</Card>
+      <Card variant="selected">variant selected</Card>
+      <Card variant="danger">variant danger</Card>
+      <Card variant="contrast">variant contrast</Card>
+      <Card variant="brand" action={<Button tone="neutral">Upgrade</Button>}>variant brand</Card>
+    </>
+  );
+}
 ```
 
 ### Brand fill
@@ -47,10 +61,16 @@ base is the floating surface, with the small surface shadow (every card has it, 
 fill="brand" paints the whole card in the brand colour, with the ink on top — for the one card that leads a row.
 
 ```tsx
-<Card fill="brand">
-  <Card.Title>Props</Card.Title>
-  <Card.Description>appearance, tone, variant, size</Card.Description>
-</Card>
+import {Card} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card fill="brand">
+      <Card.Title>Props</Card.Title>
+      <Card.Description>appearance, tone, variant, size</Card.Description>
+    </Card>
+  );
+}
 ```
 
 ### A clickable card you cannot open yet
@@ -58,10 +78,16 @@ fill="brand" paints the whole card in the brand colour, with the ink on top — 
 disabled on the interactive card dims it, the press does nothing and a link does not navigate; the screen reader hears it as unavailable, and it stays in the Tab order. The same prop as the native package.
 
 ```tsx
-<Card variant="interactive" disabled render={<a href="/reports" />}>
-  <strong>Reports</strong>
-  <p>Available on the Team plan.</p>
-</Card>
+import {Card} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card variant="interactive" disabled render={<a href="/reports" />}>
+      <strong>Reports</strong>
+      <p>Available on the Team plan.</p>
+    </Card>
+  );
+}
 ```
 
 ## API Reference

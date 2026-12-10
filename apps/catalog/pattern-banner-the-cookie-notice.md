@@ -5,21 +5,27 @@ variant="consent" asks before setting cookies that are not necessary: reject the
 ## Usage
 
 ```tsx
-import {Banner, Dialog, Switch, Link} from "@aurea-uds/react";
+import {Banner, Dialog, Link, Switch} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Banner
-  variant="consent"
-  categories={[
-    {id: "necessary", label: "Necessary", description: "Sign-in, the cart, your cookie choice.", required: true},
-    {id: "analytics", label: "Analytics", description: "Visits counted without saying who you are."},
-    {id: "marketing", label: "Marketing", description: "Ads for what you saw here, on other sites."},
-  ]}
-  value={stored}
-  onConsent={(choice) => store(choice)}
-  onDismiss={() => setShown(false)}
->
-  <p>We use necessary cookies to make this site work and, if you allow it, others to measure visits and show ads. <Link href="/privacy">Privacy policy</Link>.</p>
-</Banner>
+import {Banner, Link} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Banner
+      variant="consent"
+      categories={[
+        {id: "necessary", label: "Necessary", description: "Sign-in, the cart, your cookie choice.", required: true},
+        {id: "analytics", label: "Analytics", description: "Visits counted without saying who you are."},
+        {id: "marketing", label: "Marketing", description: "Ads for what you saw here, on other sites."},
+      ]}
+      value={stored}
+      onConsent={(choice) => store(choice)}
+      onDismiss={() => setShown(false)}
+    >
+      <p>We use necessary cookies to make this site work and, if you allow it, others to measure visits and show ads. <Link href="/privacy">Privacy policy</Link>.</p>
+    </Banner>
+  );
+}
 ```

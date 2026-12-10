@@ -5,11 +5,19 @@
 ## Usage
 
 ```tsx
-import {AspectRatio, QRCode} from "@aurea-uds/react";
+import {AspectRatio} from "@aurea-uds/react";
+import {QRCode} from "@aurea-uds/react/qrcode";
 ```
 
 ```tsx
-<AspectRatio ratio={1}>
-  <QRCode value="https://aureauds.dev" />
-</AspectRatio>
+import {AspectRatio} from "@aurea-uds/react";
+import {QRCode} from "@aurea-uds/react/qrcode";
+
+export function Example() {
+  return (
+    <AspectRatio ratio={1}>
+      <QRCode value="https://aureauds.dev" />
+    </AspectRatio>
+  );
+}
 ```

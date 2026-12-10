@@ -5,22 +5,28 @@ With no arrangement props, the sidebar runs from the top to the bottom of the wi
 ## Usage
 
 ```tsx
-import {AppShell, Sidebar, Avatar, Badge, Breadcrumb, IconButton} from "@aurea-uds/react";
+import {AppShell, Avatar, Badge, Breadcrumb, IconButton, Sidebar} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AppShell
-  brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />}
-  navItems={items}
-  currentNavId="tasks"
-  sidebarFooter={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin" />}
-  topbar={<Breadcrumb items={[{label: "Acme", href: "/"}, {label: "Tasks"}]} />}
-  topbarActions={
-    <Badge anchor="top-end" anchorShape="circle" count={4} tone="danger" emphasis="solid">
-      <IconButton icon="bell" label="Notifications, 4 new" />
-    </Badge>
-  }
->
-  <h1>Tasks</h1>
-</AppShell>
+import {AppShell, Avatar, Badge, Breadcrumb, IconButton, Sidebar} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />}
+      navItems={items}
+      currentNavId="tasks"
+      sidebarFooter={<Sidebar.User avatar={<Avatar fallback="KM" alt="" />} name="Kate Moore" description="Admin" />}
+      topbar={<Breadcrumb items={[{label: "Acme", href: "/"}, {label: "Tasks"}]} />}
+      topbarActions={
+        <Badge anchor="top-end" anchorShape="circle" count={4} tone="danger" emphasis="solid">
+          <IconButton icon="bell" label="Notifications, 4 new" />
+        </Badge>
+      }
+    >
+      <h1>Tasks</h1>
+    </AppShell>
+  );
+}
 ```

@@ -9,9 +9,15 @@ import {DateField} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Date of birth">
-  <DateField defaultValue={new Date(1990, 4, 21)} name="birth" />
-</Field>
+import {DateField, Field} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Date of birth">
+      <DateField defaultValue={new Date(1990, 4, 21)} name="birth" />
+    </Field>
+  );
+}
 ```
 
 - Each part is a spinbutton: ArrowUp and ArrowDown step it and wrap, Home and End go to the ends, Backspace erases.
@@ -31,9 +37,15 @@ import {DateField} from "@aurea-uds/react";
 The parts follow the order of the language: day, month and year in Brazilian Portuguese.
 
 ```tsx
-<Field label="Vencimento">
-  <DateField locale="pt-BR" defaultValue={new Date(2026, 11, 3)} />
-</Field>
+import {DateField, Field} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Vencimento">
+      <DateField locale="pt-BR" defaultValue={new Date(2026, 11, 3)} />
+    </Field>
+  );
+}
 ```
 
 ### With an error
@@ -41,9 +53,15 @@ The parts follow the order of the language: day, month and year in Brazilian Por
 Inside a Field with error, the field turns red and the error is read with it.
 
 ```tsx
-<Field label="Expiry date" error="Enter the expiry date">
-  <DateField />
-</Field>
+import {DateField, Field} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Expiry date" error="Enter the expiry date">
+      <DateField />
+    </Field>
+  );
+}
 ```
 
 ### Sizes
@@ -51,15 +69,23 @@ Inside a Field with error, the field turns red and the error is read with it.
 The field height, on the same scale as Input. md is the default.
 
 ```tsx
-<Field label="Small">
-  <DateField size="sm" defaultValue={new Date(2026, 7, 12)} />
-</Field>
-<Field label="Medium">
-  <DateField defaultValue={new Date(2026, 7, 12)} />
-</Field>
-<Field label="Large">
-  <DateField size="lg" defaultValue={new Date(2026, 7, 12)} />
-</Field>
+import {DateField, Field} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Field label="Small">
+        <DateField size="sm" defaultValue={new Date(2026, 7, 12)} />
+      </Field>
+      <Field label="Medium">
+        <DateField defaultValue={new Date(2026, 7, 12)} />
+      </Field>
+      <Field label="Large">
+        <DateField size="lg" defaultValue={new Date(2026, 7, 12)} />
+      </Field>
+    </>
+  );
+}
 ```
 
 ### Disabled
@@ -67,9 +93,15 @@ The field height, on the same scale as Input. md is the default.
 No part takes focus.
 
 ```tsx
-<Field label="Start date">
-  <DateField defaultValue={new Date(2026, 7, 12)} disabled />
-</Field>
+import {DateField, Field} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Start date">
+      <DateField defaultValue={new Date(2026, 7, 12)} disabled />
+    </Field>
+  );
+}
 ```
 
 ## API Reference

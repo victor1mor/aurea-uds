@@ -9,21 +9,28 @@ import {SortableList} from "@aurea-uds/react";
 ```
 
 ```tsx
-const [items, setItems] = useState([
-  {id: "a", label: "Draft"},
-  {id: "b", label: "In review"},
-  {id: "c", label: "Published"},
-]);
+import {useState} from "react";
+import {SortableList} from "@aurea-uds/react";
 
-<SortableList
-  label="Pipeline stages"
-  items={items}
-  onReorder={(from, to) => setItems(prev => {
-    const next = [...prev];
-    next.splice(to, 0, ...next.splice(from, 1));
-    return next;
-  })}
-/>
+export function Example() {
+  const [items, setItems] = useState([
+    {id: "a", label: "Draft"},
+    {id: "b", label: "In review"},
+    {id: "c", label: "Published"},
+  ]);
+
+  return (
+    <SortableList
+      label="Pipeline stages"
+      items={items}
+      onReorder={(from, to) => setItems(prev => {
+        const next = [...prev];
+        next.splice(to, 0, ...next.splice(from, 1));
+        return next;
+      })}
+    />
+  );
+}
 ```
 
 ## API Reference

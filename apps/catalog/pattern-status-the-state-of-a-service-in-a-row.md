@@ -9,7 +9,15 @@ import {Status} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Status variant="online">Running</Status>
-<Status variant="offline">Stopped</Status>
-<Status>Unknown</Status>
+import {Status} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Status variant="online">Running</Status>
+      <Status variant="offline">Stopped</Status>
+      <Status>Unknown</Status>
+    </>
+  );
+}
 ```

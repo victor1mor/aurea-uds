@@ -9,5 +9,9 @@ import {SearchField} from "@aurea-uds/react";
 ```
 
 ```tsx
-<SearchField aria-label="Filter members" placeholder="Filter members…" onChange={setQuery} />
+import {SearchField} from "@aurea-uds/react";
+
+export function Example() {
+  return <SearchField aria-label="Filter members" placeholder="Filter members…" onChange={setQuery} />;
+}
 ```

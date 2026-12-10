@@ -74,10 +74,12 @@ export default {
   uses: ["Card", "Separator", "Avatar", "Icon", "Text", "Code", "Heading", "Status", "Button", "KPI", "DataGrid", "Badge", "Dialog", "Field", "Input", "NumberField", "Select"],
   code: `import {useState} from "react";
 import {Avatar, Badge, Button, Card, Dialog, Field, Heading, Input, KPI, NumberField, Select, Separator, Status, Text} from "@aurea-uds/react";
-import {DataGrid} from "@aurea-uds/react/data-grid";
+import {DataGrid, type ColumnDef} from "@aurea-uds/react/data-grid";
+
+type Deal = {id: string; deal: string; stage: string; owner: string; amount: number; close: string};
 
 const tone = {Lead: "neutral", Qualified: "info", Proposal: "violet", Negotiation: "warning", Won: "success", Lost: "danger"};
-const columns = [
+const columns: ColumnDef<Deal>[] = [
   {accessorKey: "deal", header: "Deal"},
   {accessorKey: "stage", header: "Stage", cell: ({getValue}) => <Badge tone={tone[getValue()]}>{getValue()}</Badge>},
   {accessorKey: "owner", header: "Owner", cell: ({getValue}) => <><Avatar size="sm" fallback={getValue().slice(0, 2)} /> {getValue()}</>},
@@ -111,7 +113,7 @@ export function Pipeline({initial}) {
       <Dialog open={open} onClose={() => setOpen(false)} title="New deal" size="sm"
         footer={<Button variant="primary" onClick={() => { setDeals(d => [...d, {...draft, id: crypto.randomUUID()}]); setOpen(false); }}>Add deal</Button>}>
         <Field label="Deal"><Input value={draft.deal} onChange={e => setDraft({...draft, deal: e.target.value})} /></Field>
-        <NumberField label="Amount" value={draft.amount} onValueChange={amount => setDraft({...draft, amount})}
+        <NumberField label="Amount" value={draft.amount} onValueChange={amount => setDraft({...draft, amount: amount ?? 0})}
           format={{style: "currency", currency: "USD", maximumFractionDigits: 0}} />
         <Field label="Stage">
           <Select items={["Lead", "Qualified", "Proposal", "Negotiation"].map(v => ({value: v, label: v}))}

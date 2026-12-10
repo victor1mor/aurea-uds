@@ -9,10 +9,16 @@ import {Radio} from "@aurea-uds/react";
 ```
 
 ```tsx
-<fieldset>
-  <legend>Density</legend>
-  <Radio name="density" label="Compact" />
-  <Radio name="density" label="Comfortable" defaultChecked />
-  <Radio name="density" label="Spacious" />
-</fieldset>
+import {Radio} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <fieldset>
+      <legend>Density</legend>
+      <Radio name="density" label="Compact" />
+      <Radio name="density" label="Comfortable" defaultChecked />
+      <Radio name="density" label="Spacious" />
+    </fieldset>
+  );
+}
 ```

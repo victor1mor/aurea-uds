@@ -9,11 +9,17 @@ import {Menubar} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Menubar label="Main" menus={[
-  {label: "File", items: [{label: "New"}, {label: "Open"}, "separator", {label: "Quit"}]},
-  {label: "Edit", items: [{label: "Undo"}, {label: "Redo"}]},
-  {label: "View", items: [{label: "Zoom in"}, {label: "Zoom out"}]},
-]} />
+import {Menubar} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Menubar label="Main" menus={[
+      {label: "File", items: [{label: "New"}, {label: "Open"}, "separator", {label: "Quit"}]},
+      {label: "Edit", items: [{label: "Undo"}, {label: "Redo"}]},
+      {label: "View", items: [{label: "Zoom in"}, {label: "Zoom out"}]},
+    ]} />
+  );
+}
 ```
 
 ## API Reference

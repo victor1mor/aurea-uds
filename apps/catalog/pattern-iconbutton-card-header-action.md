@@ -5,14 +5,20 @@ One glyph in the corner of a surface: the title keeps the space, the action keep
 ## Usage
 
 ```tsx
-import {Card, IconButton, Badge} from "@aurea-uds/react";
+import {Badge, Card, IconButton} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <div className="cluster" style={{justifyContent: "space-between"}}>
-    <strong>Webhooks <Badge>3</Badge></strong>
-    <IconButton icon="plus" label="New webhook" />
-  </div>
-</Card>
+import {Badge, Card, IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <div className="cluster" style={{justifyContent: "space-between"}}>
+        <strong>Webhooks <Badge>3</Badge></strong>
+        <IconButton icon="plus" label="New webhook" />
+      </div>
+    </Card>
+  );
+}
 ```

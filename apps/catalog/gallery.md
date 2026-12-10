@@ -9,13 +9,19 @@ import {Gallery} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Gallery
-  label="Product photos"
-  items={photos}
-  selected={chosen}
-  onSelect={setChosen}
-  zoom
-/>
+import {Gallery} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Gallery
+      label="Product photos"
+      items={photos}
+      selected={chosen}
+      onSelect={setChosen}
+      zoom
+    />
+  );
+}
 ```
 
 ## Examples
@@ -25,13 +31,19 @@ import {Gallery} from "@aurea-uds/react";
 With selectionMode="multiple" every tile is a toggle: click to add or remove it, in the order chosen.
 
 ```tsx
-<Gallery
-  label="Photos to share"
-  items={photos}
-  selectionMode="multiple"
-  selectedIds={chosen}
-  onSelectionChange={setChosen}
-/>
+import {Gallery} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Gallery
+      label="Photos to share"
+      items={photos}
+      selectionMode="multiple"
+      selectedIds={chosen}
+      onSelectionChange={setChosen}
+    />
+  );
+}
 ```
 
 ### Tile width
@@ -39,7 +51,11 @@ With selectionMode="multiple" every tile is a toggle: click to add or remove it,
 minTileWidth sets how narrow a tile can get before the grid drops a column — a number is pixels, text is any CSS length. 8rem (128) by default, the same as native.
 
 ```tsx
-<Gallery label="Product photos" items={photos} ratio="16/9" minTileWidth={200} />
+import {Gallery} from "@aurea-uds/react";
+
+export function Example() {
+  return <Gallery label="Product photos" items={photos} ratio="16/9" minTileWidth={200} />;
+}
 ```
 
 ## API Reference

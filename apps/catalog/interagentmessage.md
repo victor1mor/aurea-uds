@@ -9,12 +9,18 @@ import {InterAgentMessage} from "@aurea-uds/react";
 ```
 
 ```tsx
-<InterAgentMessage messages={[
-  {id: "1", from: "Curator", to: "Writer", kind: "handoff",
-   body: "Draft ready for review.", time: "10:02"},
-  {id: "2", from: "Orchestrator", kind: "broadcast",
-   body: "Rate limit reached, pausing.", time: "10:04"},
-]} />
+import {InterAgentMessage} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <InterAgentMessage messages={[
+      {id: "1", from: "Curator", to: "Writer", kind: "handoff",
+       body: "Draft ready for review.", time: "10:02"},
+      {id: "2", from: "Orchestrator", kind: "broadcast",
+       body: "Rate limit reached, pausing.", time: "10:04"},
+    ]} />
+  );
+}
 ```
 
 ## API Reference

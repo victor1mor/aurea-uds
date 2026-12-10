@@ -9,10 +9,16 @@ import {AspectRatio, Card} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Card>
-  <AspectRatio ratio={16 / 9}>
-    <img src={cover} alt="" style={{width: "100%", height: "100%", objectFit: "cover"}} />
-  </AspectRatio>
-  <strong>Design tokens, end to end</strong>
-</Card>
+import {AspectRatio, Card} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card>
+      <AspectRatio ratio={16 / 9}>
+        <img src={cover} alt="" style={{width: "100%", height: "100%", objectFit: "cover"}} />
+      </AspectRatio>
+      <strong>Design tokens, end to end</strong>
+    </Card>
+  );
+}
 ```

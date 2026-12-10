@@ -5,7 +5,8 @@ Telemetry, logs, alerts and remediation: a live update is pausable and remediati
 ## Usage
 
 ```tsx
-import {Card, Separator, Avatar, Icon, Text, Code, Heading, Status, Button, DataList, Link, EventStream, Alert, KPI, Chart, HealthMatrix, LogStream} from "@aurea-uds/react";
+import {Alert, Avatar, Button, Card, Code, DataList, EventStream, Heading, HealthMatrix, Icon, KPI, Link, LogStream, Separator, Status, Text} from "@aurea-uds/react";
+import {Chart} from "@aurea-uds/react/chart";
 ```
 
 ```tsx

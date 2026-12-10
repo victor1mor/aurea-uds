@@ -5,19 +5,25 @@
 ## Usage
 
 ```tsx
-import {AppShell, Sidebar, Badge} from "@aurea-uds/react";
+import {AppShell, Badge, Sidebar} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AppShell
-  layout="sidebar"
-  sidebarCollapsible={false}
-  themeToggle={false}
-  sidebarPanel="overlay"
-  brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" />}
-  navItems={sections}
-  currentNavId="orders"
->
-  <h1>Orders</h1>
-</AppShell>
+import {AppShell, Icon, Sidebar} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      layout="sidebar"
+      sidebarCollapsible={false}
+      themeToggle={false}
+      sidebarPanel="overlay"
+      brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" />}
+      navItems={sections}
+      currentNavId="orders"
+    >
+      <h1>Orders</h1>
+    </AppShell>
+  );
+}
 ```

@@ -9,11 +9,17 @@ import {Toolbar, ToolbarSeparator} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Toolbar label="Formatting">
-  <ToolbarButton>Bold</ToolbarButton>
-  <ToolbarSeparator />
-  <ToolbarButton>Left</ToolbarButton>
-</Toolbar>
+import {Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar label="Formatting">
+      <ToolbarButton>Bold</ToolbarButton>
+      <ToolbarSeparator />
+      <ToolbarButton>Left</ToolbarButton>
+    </Toolbar>
+  );
+}
 ```
 
 - Reads the toolbar's orientation: a vertical line between columns, a horizontal one between rows.
@@ -31,11 +37,17 @@ import {Toolbar, ToolbarSeparator} from "@aurea-uds/react";
 The same component in a vertical toolbar: it becomes a horizontal rule, without a prop.
 
 ```tsx
-<Toolbar orientation="vertical" label="Tools">
-  <ToolbarButton>Select</ToolbarButton>
-  <ToolbarSeparator />
-  <ToolbarButton>Erase</ToolbarButton>
-</Toolbar>
+import {Select, Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Toolbar orientation="vertical" label="Tools">
+      <ToolbarButton>Select</ToolbarButton>
+      <ToolbarSeparator />
+      <ToolbarButton>Erase</ToolbarButton>
+    </Toolbar>
+  );
+}
 ```
 
 ## API Reference

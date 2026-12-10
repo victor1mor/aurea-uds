@@ -9,10 +9,16 @@ import {EventStream} from "@aurea-uds/react";
 ```
 
 ```tsx
-<EventStream events={[
-  {id: "1", title: "Run started", time: "10:02", group: "Today"},
-  {id: "2", title: "Tool denied", time: "10:04", severity: "danger"},
-]} />
+import {EventStream} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <EventStream events={[
+      {id: "1", title: "Run started", time: "10:02", group: "Today"},
+      {id: "2", title: "Tool denied", time: "10:04", severity: "danger"},
+    ]} />
+  );
+}
 ```
 
 ## Examples
@@ -22,11 +28,17 @@ import {EventStream} from "@aurea-uds/react";
 pendingCount new events wait behind a button above the list, so nothing slides under the reader. The button opens its own row; pressing it calls onShowPending, and the app puts them on top.
 
 ```tsx
-<EventStream
-  events={events}
-  pendingCount={waiting.length}
-  onShowPending={() => showWaiting()}
-/>
+import {EventStream} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <EventStream
+      events={events}
+      pendingCount={waiting.length}
+      onShowPending={() => showWaiting()}
+    />
+  );
+}
 ```
 
 ### Unread events
@@ -34,10 +46,16 @@ pendingCount new events wait behind a button above the list, so nothing slides u
 An unread event has a dot in the brand color at the end of its row. When several are marked read at once, a hairline sweeps down the list and each dot lets go as it passes.
 
 ```tsx
-<EventStream events={[
-  {id: "1", title: "Run started", time: "10:02", unread: true},
-  {id: "2", title: "Index rebuilt", time: "10:03", unread: true},
-]} />
+import {EventStream} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <EventStream events={[
+      {id: "1", title: "Run started", time: "10:02", unread: true},
+      {id: "2", title: "Index rebuilt", time: "10:03", unread: true},
+    ]} />
+  );
+}
 ```
 
 ## API Reference

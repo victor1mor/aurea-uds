@@ -9,13 +9,19 @@ import {Table} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Table caption="Team">
-  <thead><tr><th>Name</th><th>Role</th></tr></thead>
-  <tbody>
-    <tr><td>Messenger</td><td>Owner</td></tr>
-    <tr><td>Analyst</td><td>Editor</td></tr>
-  </tbody>
-</Table>
+import {Table} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Table caption="Team">
+      <thead><tr><th>Name</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td>Messenger</td><td>Owner</td></tr>
+        <tr><td>Analyst</td><td>Editor</td></tr>
+      </tbody>
+    </Table>
+  );
+}
 ```
 
 ## Examples
@@ -25,13 +31,19 @@ import {Table} from "@aurea-uds/react";
 highlightColumn gives one column the highlight; when it changes, the highlight glides to the new one. Say which one is chosen in text too — here, a Badge in the header. The checks draw in when the table comes into view, and a cell marked data-roll rolls its price when it changes.
 
 ```tsx
-<Table caption="Plans" fit highlightColumn={plan}>
-  <thead><tr><th>Feature</th><th>Basic</th><th>Team</th><th>Business <Badge>Chosen</Badge></th></tr></thead>
-  <tbody>
-    <tr><th scope="row">Price a month</th><td data-roll>{price.basic}</td><td data-roll>{price.team}</td><td data-roll>{price.business}</td></tr>
-    <tr><th scope="row">Single sign-on</th><td>—</td><td>—</td><td><Icon name="check" label="Yes" /></td></tr>
-  </tbody>
-</Table>
+import {Badge, Icon, Table} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Table caption="Plans" fit highlightColumn={plan}>
+      <thead><tr><th>Feature</th><th>Basic</th><th>Team</th><th>Business <Badge>Chosen</Badge></th></tr></thead>
+      <tbody>
+        <tr><th scope="row">Price a month</th><td data-roll>{price.basic}</td><td data-roll>{price.team}</td><td data-roll>{price.business}</td></tr>
+        <tr><th scope="row">Single sign-on</th><td>—</td><td>—</td><td><Icon name="check" label="Yes" /></td></tr>
+      </tbody>
+    </Table>
+  );
+}
 ```
 
 ### Rows
@@ -39,14 +51,20 @@ highlightColumn gives one column the highlight; when it changes, the highlight g
 variant="rows" drops the frame: each row is a capsule, 4 apart, grey on hover; the row the app marked with data-selected is yellow. It fits the width.
 
 ```tsx
-<Table variant="rows" caption="Members">
-  <thead><tr><th>Name</th><th>Role</th></tr></thead>
-  <tbody>
-    <tr><td>Messenger</td><td>Owner</td></tr>
-    <tr data-selected=""><td>Analyst</td><td>Editor</td></tr>
-    <tr><td>Curator</td><td>Viewer</td></tr>
-  </tbody>
-</Table>
+import {Table} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Table variant="rows" caption="Members">
+      <thead><tr><th>Name</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td>Messenger</td><td>Owner</td></tr>
+        <tr data-selected=""><td>Analyst</td><td>Editor</td></tr>
+        <tr><td>Curator</td><td>Viewer</td></tr>
+      </tbody>
+    </Table>
+  );
+}
 ```
 
 ### Striped
@@ -54,14 +72,20 @@ variant="rows" drops the frame: each row is a capsule, 4 apart, grey on hover; t
 striped gives every other body row a fill — the 1st, the 3rd — so the eye can follow a row across a wide table. It works with both variants; in rows, the striped row takes the 16 corner.
 
 ```tsx
-<Table variant="rows" striped caption="The three attributes">
-  <thead><tr><th>Attribute</th><th>Values</th></tr></thead>
-  <tbody>
-    <tr><td>data-theme</td><td>light, dark</td></tr>
-    <tr><td>data-density</td><td>compact, comfortable, spacious</td></tr>
-    <tr><td>data-brand</td><td>ember, sun, honey…</td></tr>
-  </tbody>
-</Table>
+import {Table} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Table variant="rows" striped caption="The three attributes">
+      <thead><tr><th>Attribute</th><th>Values</th></tr></thead>
+      <tbody>
+        <tr><td>data-theme</td><td>light, dark</td></tr>
+        <tr><td>data-density</td><td>compact, comfortable, spacious</td></tr>
+        <tr><td>data-brand</td><td>ember, sun, honey…</td></tr>
+      </tbody>
+    </Table>
+  );
+}
 ```
 
 ### Dividers
@@ -69,14 +93,20 @@ striped gives every other body row a fill — the 1st, the 3rd — so the eye ca
 dividers draws a light line between the body rows, none after the last — the frame stays and nothing moves. Without it, the rows are told apart by the white of the cells alone.
 
 ```tsx
-<Table dividers caption="Team, with dividers">
-  <thead><tr><th>Name</th><th>Role</th></tr></thead>
-  <tbody>
-    <tr><td>Messenger</td><td>Owner</td></tr>
-    <tr><td>Analyst</td><td>Editor</td></tr>
-    <tr><td>Curator</td><td>Viewer</td></tr>
-  </tbody>
-</Table>
+import {Table} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Table dividers caption="Team, with dividers">
+      <thead><tr><th>Name</th><th>Role</th></tr></thead>
+      <tbody>
+        <tr><td>Messenger</td><td>Owner</td></tr>
+        <tr><td>Analyst</td><td>Editor</td></tr>
+        <tr><td>Curator</td><td>Viewer</td></tr>
+      </tbody>
+    </Table>
+  );
+}
 ```
 
 ## API Reference

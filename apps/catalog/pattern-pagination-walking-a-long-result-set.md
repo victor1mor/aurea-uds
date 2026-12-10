@@ -9,7 +9,12 @@ import {Pagination} from "@aurea-uds/react";
 ```
 
 ```tsx
-const [page, setPage] = useState(1);
+import {useState} from "react";
+import {Pagination} from "@aurea-uds/react";
 
-<Pagination page={page} total={12} onPageChange={setPage} />
+export function Example() {
+  const [page, setPage] = useState(1);
+
+  return <Pagination page={page} total={12} onPageChange={setPage} />;
+}
 ```

@@ -96,6 +96,40 @@ function parseMembers(body) {
   return props;
 }
 
+/** O bloco `{` em `i` é uma das formas de uma união? Devolve `{uniao, forma}` (a posição do `(` que abre a união e o número
+ *  da forma, contado pelos `|` de profundidade zero dentro dele), ou `null` para o bloco que vale sempre (`A & {…}`).
+ *  AUR-014: sem isto, as formas de `Base & ({variant?: …} | {variant: "brand"; action: …})` viravam uma lista só. */
+function formaDaUniao(corpo, i) {
+  let nivel = 0;
+  for (let j = i - 1; j >= 0; j--) {
+    const ch = corpo[j];
+    if ("})]".includes(ch) || (ch === ">" && corpo[j - 1] !== "=")) nivel++;
+    else if ("{[<".includes(ch)) { if (nivel === 0) return null; nivel--; }
+    else if (ch === "(") {
+      if (nivel > 0) { nivel--; continue; }
+      const grupo = balanced(corpo, j, "(", ")");
+      let forma = 0, prof = 0;
+      for (let k = j + 1; k < i; k++) {
+        const c = corpo[k];
+        if ("{([<".includes(c)) prof++;
+        else if ("})]".includes(c) || (c === ">" && corpo[k - 1] !== "=")) prof--;
+        else if (c === "|" && prof === 0) forma++;
+      }
+      // um `(…)` sem `|` de profundidade zero não é união: o bloco vale sempre
+      // quantas formas a união tem — uma forma que não é bloco (`(A | {…})`) conta, e entra na soma sem props
+      let barras = 0; prof = 0;
+      for (let k = 1; k < grupo.length - 1; k++) {
+        const c = grupo[k];
+        if ("{([<".includes(c)) prof++;
+        else if ("})]".includes(c) || (c === ">" && grupo[k - 1] !== "=")) prof--;
+        else if (c === "|" && prof === 0) barras++;
+      }
+      return barras ? {uniao: j, forma, total: barras + 1} : null;
+    }
+  }
+  return null;
+}
+
 const modules = {};
 const aliases = {};             // nome do tipo -> união literal
 const interfaces = {};          // nome da interface -> {props, extends, module}
@@ -140,7 +174,10 @@ for (const file of files) {
       for (let j = 0; j < corpo.length; j++) {
         if (corpo[j] !== "{") continue;
         const bloco = balanced(corpo, j, "{", "}");
-        props.push(...parseMembers(bloco));
+        // AUR-014: o bloco que é uma das FORMAS de uma união (`Base & ({…} | {…})`) leva o número da união e o da forma,
+        // para a soma saber quantas formas existem e em quais a prop é obrigatória.
+        const ramo = formaDaUniao(corpo, j);
+        props.push(...parseMembers(bloco).map((p) => (ramo ? {...p, ...ramo} : p)));
         j += bloco.length - 1;
       }
       const pais = [...corpo.matchAll(/(?:^|&)\s*([A-Za-z_$][\w$]*)\s*(?=&|$)/g)].map((x) => x[1]);
@@ -273,27 +310,64 @@ function resolveProps(name, seen = new Set()) {
   //
   // Isto vai se repetir. A união discriminada é o mecanismo do `G-API-02` para exigir, no TIPO, o
   // que hoje se pede em prosa — e o próximo a usá-la é o `items | children` do Menu.
-  const own = somarRamos(iface.props.map((p) => ({...p, values: expand(p.type)})));
+  const own = somarPorForma(iface.props.map((p) => ({...p, values: expand(p.type)})));
   const names = new Set(own.map((p) => p.name));
   return [...inherited.filter((p) => !names.has(p.name)), ...own];
 }
 
 // A soma dos ramos, separada para servir aos dois lugares onde uma união aparece: dentro de um tipo
 // (`CardProps`, acima) e direto no parâmetro do componente (`Base & (A | B)`, abaixo).
-function somarRamos(cru) {
+//
+// `ramos` é uma lista de FORMAS, cada uma a lista das props dela (AUR-014, auditoria da Codex, 10/12/2026). Até a 0.113.0
+// a soma recebia as formas já misturadas numa lista só, e uma prop ficava obrigatória se fosse obrigatória em QUALQUER
+// forma: o `Card` do nativo publicava `variant`, `action`, `onPress` e `accessibilityLabel` como obrigatórias, e o
+// TypeScript aceita o cartão comum sem nenhuma delas. Pelo compilador, a prop só é obrigatória sempre quando está em
+// TODAS as formas e é obrigatória em todas. A que é obrigatória só em algumas sai opcional, com `requiredInSomeForms`.
+function somarRamos(ramos) {
   const porNome = new Map();
-  for (const p of cru) {
-    const antes = porNome.get(p.name);
-    if (!antes) { porNome.set(p.name, {...p}); continue; }
-    // valores: a união dos ramos. Tipo: os dois, para o relatório não esconder a forma real.
-    const vals = [...(antes.values ?? []), ...(p.values ?? [])];
-    antes.values = vals.length ? [...new Set(vals)].sort() : null;
-    if (antes.type !== p.type) antes.type = `${antes.type} | ${p.type}`;
-    // opcional só onde é opcional em TODOS os ramos — num deles obrigatória, o consumidor
-    // precisa fornecê-la em algum caminho.
-    antes.optional = antes.optional && p.optional;
+  ramos.forEach((ramo, i) => {
+    for (const p of ramo) {
+      const antes = porNome.get(p.name);
+      if (!antes) {
+        porNome.set(p.name, {...p, formas: new Set([i]), obrigatoriaEm: new Set(p.optional ? [] : [i])});
+        continue;
+      }
+      // valores: a união dos ramos. Tipo: os dois, para o relatório não esconder a forma real.
+      const vals = [...(antes.values ?? []), ...(p.values ?? [])];
+      antes.values = vals.length ? [...new Set(vals)].sort() : null;
+      if (antes.type !== p.type) antes.type = `${antes.type} | ${p.type}`;
+      antes.formas.add(i);
+      if (!p.optional) antes.obrigatoriaEm.add(i);
+    }
+  });
+  return [...porNome.values()].map(({formas, obrigatoriaEm, uniao, forma, total, ...p}) => {
+    const sempre = formas.size === ramos.length && obrigatoriaEm.size === ramos.length;
+    return {...p, optional: !sempre, ...(!sempre && obrigatoriaEm.size ? {requiredInSomeForms: true} : {})};
+  });
+}
+
+// As props de UMA interface (ou de um alias com blocos), cada uma marcada com a união e a forma de onde veio
+// (`formaDaUniao`). As que valem sempre passam direto; as de cada união se somam por forma.
+function somarPorForma(props) {
+  const sempre = [], unioes = new Map();
+  for (const p of props) {
+    if (p.uniao === undefined) { const {uniao, forma, total, ...limpa} = p; sempre.push(limpa); continue; }
+    const formas = unioes.get(p.uniao) ?? new Map(Array.from({length: p.total}, (_, n) => [n, []]));
+    unioes.set(p.uniao, formas);
+    if (!formas.has(p.forma)) formas.set(p.forma, []);
+    formas.get(p.forma).push(p);
   }
-  return [...porNome.values()];
+  // Uma prop repetida fora de união (o que o leitor não sabe separar) segue a regra de antes, para não perder valores.
+  const saida = somarRamos([sempre]).map((p) => ({...p}));
+  for (const [, formas] of [...unioes].sort((a, b) => a[0] - b[0])) {
+    for (const p of somarRamos([...formas].sort((a, b) => a[0] - b[0]).map(([, lista]) => lista))) {
+      const igual = saida.find((x) => x.name === p.name);
+      if (!igual) { saida.push(p); continue; }
+      const vals = [...(igual.values ?? []), ...(p.values ?? [])];
+      igual.values = vals.length ? [...new Set(vals)].sort() : null;
+    }
+  }
+  return saida;
 }
 
 // Passo 2 — componentes exportados por módulo.
@@ -332,7 +406,7 @@ for (const file of files) {
     // SOMAM, com a mesma regra da união dentro de um tipo (`somarRamos`).
     else if (bare && aliases[bare]) {
       const ramos = aliases[bare].raw.split("|").map((r) => /^\s*([A-Za-z_$][\w$]*)\s*$/.exec(r)?.[1]).filter((r) => r && interfaces[r]);
-      if (ramos.length) { propsName = bare; props = somarRamos(ramos.flatMap((r) => resolveProps(r))); }
+      if (ramos.length) { propsName = bare; props = somarRamos(ramos.map((r) => resolveProps(r))); }
     }
     for (const piece of typeText.split("&")) {
       const n = /^\s*([A-Za-z_$][\w$]*)\s*$/.exec(piece)?.[1];
@@ -344,7 +418,7 @@ for (const file of files) {
       const uniao = /^\s*\(([\s\S]+)\)\s*$/.exec(piece)?.[1];
       if (uniao) {
         const ramos = uniao.split("|").map((r) => /^\s*([A-Za-z_$][\w$]*)/.exec(r)?.[1]).filter((r) => r && interfaces[r]);
-        props.push(...somarRamos(ramos.flatMap((r) => resolveProps(r))));
+        props.push(...somarRamos(ramos.map((r) => resolveProps(r))));
       }
     }
     const braceAt = typeText.indexOf("{");
@@ -380,6 +454,114 @@ for (const file of files) {
   };
 }
 
+// ── A PROJEÇÃO PÚBLICA: de que porta do pacote cada peça se importa (AUR-007, auditoria da Codex, 10/12/2026) ─────────
+// Os `modules` acima são os ARQUIVOS da emissão do tsc, e vários deles não são porta do pacote (`internal`, os
+// `*-client`, os `vida-*`): até a 0.113.0 a superfície listava `AncoraDoSelo` e os hooks do `internal` ao lado do
+// `Button`, e uma ferramenta não tinha como saber o que se importa e o que é detalhe interno. Agora a projeção sai do
+// `exports` do `package.json` do próprio pacote e das declarações que cada porta reexporta (`export *`, `export {…}
+// from`), sem lista escrita à mão: cada componente diz `entryPoints` (as portas que o exportam), o que não sai por
+// porta nenhuma leva `internal: true`, e o membro composto (`Card.Header`, `RadioGroup.Item`) aparece em `members` do
+// componente de que faz parte.
+const PKG_DIR = path.dirname(DIST);
+const pacote = JSON.parse(fs.readFileSync(path.join(PKG_DIR, "package.json"), "utf8"));
+const semComentario = (txt) => txt.replace(/\/\*[\s\S]*?\*\//g, "").replace(/^\s*\/\/[^\n]*$/gm, "");
+const moduloDe = (arquivo) => path.relative(DIST, arquivo).replace(/\\/g, "/").replace(/\.d\.ts$/, "");
+const exportsLidos = new Map();
+
+/** Os VALORES que um `.d.ts` exporta: nome público -> {modulo, nome} de onde ele foi declarado. Tipo não entra. */
+function exportsDe(arquivo, pilha = new Set()) {
+  if (exportsLidos.has(arquivo)) return exportsLidos.get(arquivo);
+  if (pilha.has(arquivo) || !fs.existsSync(arquivo)) return new Map();
+  pilha.add(arquivo);
+  const src = semComentario(fs.readFileSync(arquivo, "utf8"));
+  const alvoDe = (spec) => path.join(path.dirname(arquivo), spec.replace(/\.js$/, ".d.ts"));
+  const modulo = moduloDe(arquivo);
+  const DECL = /^(export\s+)?declare\s+(?:function|const|let|var|class|enum)\s+([A-Za-z_$][\w$]*)/gm;
+  const locais = new Set();
+  const out = new Map();
+  for (const m of src.matchAll(DECL)) { locais.add(m[2]); if (m[1]) out.set(m[2], {modulo, nome: m[2]}); }
+  const padrao = /^export\s+default\s+([A-Za-z_$][\w$]*)\s*;/m.exec(src);
+  if (padrao && locais.has(padrao[1])) out.set("default", {modulo, nome: padrao[1]});
+  // `export {a, b as c} from "./x.js"` e `export {a}` (de um `declare` sem export); `export type {…}` e `type a` ficam fora
+  for (const m of src.matchAll(/^export\s+(type\s+)?\{([^}]*)\}\s*(?:from\s+"([^"]+)")?/gm)) {
+    if (m[1]) continue;
+    const origem = m[3] ? exportsDe(alvoDe(m[3]), pilha) : null;
+    for (const parte of m[2].split(",").map((x) => x.trim()).filter(Boolean)) {
+      const nomes = /^([\w$]+)(?:\s+as\s+([\w$]+))?$/.exec(parte);
+      if (!nomes) continue;                      // `type X`
+      const [, original, publico = original] = nomes;
+      const achado = origem ? origem.get(original) : locais.has(original) ? {modulo, nome: original} : null;
+      if (achado) out.set(publico, achado);
+    }
+  }
+  // `export *` não leva o `default` e não passa por cima de um nome já exportado com nome
+  for (const m of src.matchAll(/^export\s+\*\s+from\s+"([^"]+)"/gm))
+    for (const [k, v] of exportsDe(alvoDe(m[1]), pilha)) if (k !== "default" && !out.has(k)) out.set(k, v);
+  pilha.delete(arquivo);
+  exportsLidos.set(arquivo, out);
+  return out;
+}
+
+const portas = {};
+for (const [spec, alvo] of Object.entries(pacote.exports ?? {})) {
+  const tipos = typeof alvo === "object" ? alvo.types : null;
+  if (!tipos || spec.includes("*")) continue;     // `./css`, `./json` e as portas com `*` (um ícone por arquivo)
+  portas[spec === "." ? pacote.name : `${pacote.name}/${spec.slice(2)}`] = {arquivo: path.join(PKG_DIR, tipos), nomes: exportsDe(path.join(PKG_DIR, tipos))};
+}
+const portasDe = new Map();                       // "modulo#Nome" -> portas que o exportam
+for (const [porta, {nomes}] of Object.entries(portas))
+  for (const [publico, o] of nomes) {
+    if (publico !== o.nome) continue;             // exportado com outro nome: é outra peça para quem importa
+    const k = `${o.modulo}#${o.nome}`;
+    if (!portasDe.has(k)) portasDe.set(k, []);
+    portasDe.get(k).push(porta);
+  }
+
+/** Os membros compostos declarados num módulo: `namespace Card { export { CardHeader as Header } }` (web) e
+ *  `const RadioGroup: typeof Raiz & { Item: typeof … }` (nativo). */
+function membrosDe(mod) {
+  const src = semComentario(fs.readFileSync(path.join(DIST, `${mod}.d.ts`), "utf8"));
+  const out = {};
+  for (const m of src.matchAll(/^export\s+declare\s+namespace\s+([A-Z][\w$]*)\s*\{/gm)) {
+    const corpo = balanced(src, src.indexOf("{", m.index + m[0].length - 1), "{", "}");
+    out[m[1]] = [...corpo.matchAll(/export\s*\{\s*[\w$]+\s+as\s+([\w$]+)\s*\}/g)].map((x) => x[1]);
+  }
+  for (const m of src.matchAll(/^export\s+declare\s+const\s+([A-Z][\w$]*)\s*:\s*typeof\s+[\w$]+\s*&\s*\{/gm)) {
+    const corpo = balanced(src, src.indexOf("{", m.index + m[0].length - 1), "{", "}");
+    out[m[1]] = parseMembers(corpo).map((p) => p.name);
+  }
+  return out;
+}
+
+const entryPoints = {};
+const internos = {components: [], hooks: []};
+for (const [porta, {arquivo, nomes}] of Object.entries(portas)) {
+  const mod = moduloDe(arquivo);
+  entryPoints[porta] = {module: modules[mod] ? mod : null, components: [], hooks: [], otherValues: 0};
+}
+for (const [mod, m] of Object.entries(modules)) {
+  const membros = membrosDe(mod);
+  m.entryPoint = Object.entries(portas).find(([, p]) => moduloDe(p.arquivo) === mod)?.[0] ?? null;
+  for (const c of m.components) {
+    const lista = portasDe.get(`${mod}#${c.name}`) ?? [];
+    c.entryPoints = lista;
+    if (!lista.length) { c.internal = true; internos.components.push(`${mod}#${c.name}`); }
+    if (membros[c.name]?.length) c.members = membros[c.name];
+    for (const porta of lista) entryPoints[porta].components.push(c.name);
+  }
+  for (const h of m.hooks) {
+    const lista = portasDe.get(`${mod}#${h}`) ?? [];
+    if (!lista.length) internos.hooks.push(`${mod}#${h}`);
+    for (const porta of lista) entryPoints[porta].hooks.push(h);
+  }
+}
+for (const [porta, {nomes}] of Object.entries(portas)) {
+  const e = entryPoints[porta];
+  e.components = [...new Set(e.components)].sort((a, b) => a.localeCompare(b));
+  e.hooks = [...new Set(e.hooks)].sort((a, b) => a.localeCompare(b));
+  e.otherValues = [...nomes.keys()].filter((n) => n !== "default" && !e.components.includes(n) && !e.hooks.includes(n)).length;
+}
+
 const allComponents = Object.entries(modules).flatMap(([mod, m]) =>
   m.components.map((c) => ({...c, module: mod})));
 
@@ -395,7 +577,15 @@ const out = {
     hooks: Object.values(modules).flatMap((m) => m.hooks).length,
     aliasesLiterais: Object.values(aliases).filter((a) => a.union).length,
     propsDistintas: new Set(allComponents.flatMap((c) => c.props.map((p) => p.name))).size,
+    componentesPublicos: allComponents.filter((c) => !c.internal).length,
+    componentesInternos: internos.components.length,
+    hooksInternos: internos.hooks.length,
   },
+  _projecao: "entryPoints: o que cada porta do package.json exporta (o import que funciona). internal: o que nenhuma " +
+    "porta exporta — detalhe de implementação, fora do contrato. Em cada componente, entryPoints diz de onde ele se " +
+    "importa e members, os membros compostos (Card.Header).",
+  entryPoints,
+  internal: internos,
   aliases,
   modules,
 };

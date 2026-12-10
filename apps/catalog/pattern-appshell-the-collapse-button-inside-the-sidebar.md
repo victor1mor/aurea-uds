@@ -9,16 +9,22 @@ import {AppShell, Sidebar} from "@aurea-uds/react";
 ```
 
 ```tsx
-<AppShell
-  layout="sidebar"
-  themeToggle={false}
-  sidebarVariant="flush"
-  sidebarCollapsible="icon"
-  sidebarToggle="none"
-  brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" action={<Sidebar.Toggle />} />}
-  navItems={items}
-  currentNavId="schedule"
->
-  <h1>Schedule</h1>
-</AppShell>
+import {AppShell, Icon, Sidebar} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <AppShell
+      layout="sidebar"
+      themeToggle={false}
+      sidebarVariant="flush"
+      sidebarCollapsible="icon"
+      sidebarToggle="none"
+      brand={<Sidebar.Brand variant="plain" logo={<Icon name="cube" />} name="Acme" action={<Sidebar.Toggle />} />}
+      navItems={items}
+      currentNavId="schedule"
+    >
+      <h1>Schedule</h1>
+    </AppShell>
+  );
+}
 ```

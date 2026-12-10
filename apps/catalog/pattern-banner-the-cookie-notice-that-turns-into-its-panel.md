@@ -9,7 +9,13 @@ import {Banner, Switch} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Banner variant="consent" preferences="inline" categories={categories} onConsent={store}>
-  <p>We use necessary cookies to make this site work and, if you allow it, others to measure visits.</p>
-</Banner>
+import {Banner} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Banner variant="consent" preferences="inline" categories={categories} onConsent={store}>
+      <p>We use necessary cookies to make this site work and, if you allow it, others to measure visits.</p>
+    </Banner>
+  );
+}
 ```

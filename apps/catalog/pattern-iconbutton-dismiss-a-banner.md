@@ -9,5 +9,9 @@ import {IconButton} from "@aurea-uds/react";
 ```
 
 ```tsx
-<IconButton icon="x" label="Dismiss" variant="ghost" size="sm" />
+import {IconButton} from "@aurea-uds/react";
+
+export function Example() {
+  return <IconButton icon="x" label="Dismiss" variant="ghost" size="sm" />;
+}
 ```

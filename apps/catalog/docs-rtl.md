@@ -10,26 +10,40 @@ Aurea supports right-to-left writing, such as Arabic and Hebrew. The stylesheet 
 2. Pass `direction="rtl"` to `AureaProvider`. This tells the components that place popups and read arrow keys.
 
 ```tsx
-<html lang="ar" dir="rtl">
-  <body>
-    <AureaProvider direction="rtl">
-      <App />
-    </AureaProvider>
-  </body>
-</html>
+import {AureaProvider} from "@aurea-uds/react";
+// Your app's own components (not part of Aurea): replace with yours.
+import {App} from "./your-app";
+
+export function Example() {
+  return (
+    <html lang="ar" dir="rtl">
+      <body>
+        <AureaProvider direction="rtl">
+          <App />
+        </AureaProvider>
+      </body>
+    </html>
+  );
+}
 ```
 
 Set `lang` to the language of the page as well. Screen readers need it.
 
 ```tsx
-<div dir="rtl">
-  <Timeline
-    items={[
-      {title: "Created", description: "Draft opened", time: "10:02"},
-      {title: "Reviewed", time: "11:40"},
-    ]}
-  />
-</div>
+import {Timeline} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <div dir="rtl">
+      <Timeline
+        items={[
+          {title: "Created", description: "Draft opened", time: "10:02"},
+          {title: "Reviewed", time: "11:40"},
+        ]}
+      />
+    </div>
+  );
+}
 ```
 
 ## What each setting does

@@ -5,17 +5,24 @@
 ## Usage
 
 ```tsx
-import {Chart, ChartLegend} from "@aurea-uds/react";
+import {Chart, ChartLegend} from "@aurea-uds/react/chart";
 ```
 
 ```tsx
-<Chart label="Runs and errors">
-  <BarChart data={data}>
-    <XAxis dataKey="month" tickLine={false} axisLine={false} />
-    <YAxis width={32} tickLine={false} axisLine={false} />
-    <Bar dataKey="runs" name="Runs" fill="var(--chart-2)" />
-    <Bar dataKey="errors" name="Errors" fill="var(--chart-4)" />
-    <ChartLegend verticalAlign="top" />
-  </BarChart>
-</Chart>
+import {Chart, ChartLegend} from "@aurea-uds/react/chart";
+import {Bar, BarChart, XAxis, YAxis} from "recharts";
+
+export function Example() {
+  return (
+    <Chart label="Runs and errors">
+      <BarChart data={data}>
+        <XAxis dataKey="month" tickLine={false} axisLine={false} />
+        <YAxis width={32} tickLine={false} axisLine={false} />
+        <Bar dataKey="runs" name="Runs" fill="var(--chart-2)" />
+        <Bar dataKey="errors" name="Errors" fill="var(--chart-4)" />
+        <ChartLegend verticalAlign="top" />
+      </BarChart>
+    </Chart>
+  );
+}
 ```

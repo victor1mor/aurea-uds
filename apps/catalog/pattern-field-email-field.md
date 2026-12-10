@@ -9,7 +9,13 @@ import {Field, Input} from "@aurea-uds/react";
 ```
 
 ```tsx
-<Field label="Email" hint="We never share it.">
-  <Input type="email" placeholder="you@example.com" />
-</Field>
+import {Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Field label="Email" hint="We never share it.">
+      <Input type="email" placeholder="you@example.com" />
+    </Field>
+  );
+}
 ```

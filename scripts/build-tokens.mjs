@@ -185,12 +185,19 @@ function resolve(valor, grupo, base, tolerante = false) {
 function grupoNativo(grupo, base, {tolerante = false, extras = {}} = {}) {
   const fora = {}, tracking = {}, breakpoints = {}, camadas = {}, adiados = [];
   const vistos = new Map();
-  for (const [nome, tok] of Object.entries({...grupo, ...extras})) {
+  // O próprio grupo GANHA dos `extras` (os adiados do `base`), como na cascata do CSS: o seletor do tema vem por cima do
+  // `:root`. Até a 0.113.0 a ordem era a contrária, e o `oracle-300`/`oracle-400` que o tema claro redefine
+  // (`{chart-4}`) saía no nativo com o valor do `base` (`{chart-1}`/`{chart-2}`) — o CSS e o nativo discordavam. Achado
+  // pela prova de equivalência do AUR-004 (`tests/unit/tokens-referencias.test.tsx`), 10/12/2026.
+  // (A ORDEM das chaves continua a de antes, com os adiados no fim: muda só quem ganha.)
+  const doGrupo = {...extras, ...grupo};
+  for (const nome of Object.keys({...grupo, ...extras})) {
+    const tok = doGrupo[nome];
     if (nome.startsWith("$")) continue;
     const chave = camel(nome);
     if (vistos.has(chave)) throw new Error(`colisão de nome em camelCase: ${nome} e ${vistos.get(chave)}`);
     vistos.set(chave, nome);
-    const v = resolve(tok.$value, {...grupo, ...extras}, base, tolerante);
+    const v = resolve(tok.$value, doGrupo, base, tolerante);
     if (v === DEPENDE_DE_TEMA) { adiados.push(nome); continue; }
     let destino = fora, saida;
     switch (tok.$type) {
