@@ -1,6 +1,6 @@
 // O IconButton do nativo no site (bloco 1, o 5-A — 23/10/2026). Todo valor das props do tipo em exemplo.
 import {createElement as h, useState} from "react";
-import {IconButton} from "../../../../packages/native/dist/index.js";
+import {IconButton, Switch, Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 const linha = {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-3)"};
@@ -10,6 +10,25 @@ function Favorito() {
   const [on, setOn] = useState(false);
   return h(IconButton, {name: "star", label: "Favourite", pressed: on,
     appearance: on ? "solid" : "ghost", tone: on ? "brand" : "neutral", onPress: () => setOn(v => !v)});
+}
+
+// Os acabamentos (lote C3, 11/12/2026): o brilho no botão cheio da marca e o fio no de fundo suave, ligados e desligados
+// pelas chaves; os dois botões agem.
+function Acabamentos() {
+  const [brilho, setBrilho] = useState(true);
+  const [fio, setFio] = useState(true);
+  const [enviados, setEnviados] = useState(0);
+  const [fav, setFav] = useState(false);
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start"}},
+    h("div", {style: linha},
+      h(Switch, {label: "Glow", checked: brilho, onCheckedChange: setBrilho}),
+      h(Switch, {label: "Ring", checked: fio, onCheckedChange: setFio})),
+    h("div", {style: linha},
+      h(IconButton, {name: "upload-simple", label: "Send", appearance: "solid", tone: "brand", glow: brilho,
+        onPress: () => setEnviados((n) => n + 1)}),
+      h(IconButton, {name: "star", label: "Favourite", appearance: "outline", tone: "brand", ring: fio,
+        pressed: fav, onPress: () => setFav((v) => !v)})),
+    h(Text, {size: "sm", tone: "muted"}, `Sent ${enviados} ${enviados === 1 ? "time" : "times"} · ${fav ? "In favourites" : "Not in favourites"}`));
 }
 
 export default {
@@ -63,6 +82,16 @@ export default {
   onPress={() => setOn(v => !v)}
 />`,
       render: () => h(Favorito),
+    },
+    {
+      title: "Glow and ring",
+      description: "Finishes the app chooses. glow lights the solid brand button from below; ring draws the tone at 30% around the outline one, inside the edge. On any other look they draw nothing.",
+      code: `<Switch label="Glow" checked={glow} onCheckedChange={setGlow} />
+<Switch label="Ring" checked={ring} onCheckedChange={setRing} />
+<IconButton name="upload-simple" label="Send" appearance="solid" tone="brand" glow={glow} onPress={send} />
+<IconButton name="star" label="Favourite" appearance="outline" tone="brand"
+  ring={ring} pressed={fav} onPress={() => setFav((v) => !v)} />`,
+      render: () => h(Acabamentos),
     },
     {
       title: "Sharing",

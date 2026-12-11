@@ -15,6 +15,20 @@ function ComInterruptor() {
   ]});
 }
 
+// As cores de categoria do círculo (lote C3, 11/12/2026): o menu grande do celular, e o toque marca a linha da tela atual.
+const MENU = [
+  {id: "messages", label: "Messages", icon: "chat-circle", tone: "teal"},
+  {id: "photos", label: "Photos", icon: "image", tone: "pink"},
+  {id: "calendar", label: "Calendar", icon: "calendar", tone: "red"},
+  {id: "contacts", label: "Contacts", icon: "users", tone: "cyan"},
+  {id: "security", label: "Security", icon: "lock", tone: "violet"},
+];
+function MenuDeCores() {
+  const [atual, setAtual] = useState("messages");
+  return h(NavList, {size: "lg", currentLabel: "Open", items: MENU.map((it) => ({...it, current: it.id === atual,
+    onPress: () => setAtual(it.id)}))});
+}
+
 export default {
   install: 'import {NavList} from "@aurea-uds/native";',
   api: {
@@ -113,6 +127,19 @@ export default {
         {id: "reports", label: "Reports", icon: "chart-bar", tone: "green", onPress: nada},
         {id: "alerts", label: "Alerts", icon: "bell", tone: "orange", onPress: nada},
       ]})),
+    },
+    {
+      title: "Every category colour",
+      description: "On the large list each row can tint its icon circle with one of the Badge's category colours — the meaning stays in the label. Tap a row: it becomes the current one.",
+      code: `const [screen, setScreen] = useState("messages");
+<NavList size="lg" currentLabel="Open" items={([
+  {id: "messages", label: "Messages", icon: "chat-circle", tone: "teal"},
+  {id: "photos", label: "Photos", icon: "image", tone: "pink"},
+  {id: "calendar", label: "Calendar", icon: "calendar", tone: "red"},
+  {id: "contacts", label: "Contacts", icon: "users", tone: "cyan"},
+  {id: "security", label: "Security", icon: "lock", tone: "violet"},
+] as const).map((it) => ({...it, current: it.id === screen, onPress: () => setScreen(it.id)}))} />`,
+      render: () => h("div", {style: largo}, h(MenuDeCores)),
     },
   ],
 };
