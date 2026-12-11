@@ -23,6 +23,9 @@ import {AreaChart, Area, BarChart, Bar, CartesianGrid, XAxis, Sankey} from "rech
 import {row, wide} from "./_starters.mjs";
 import {ComValor} from "./_estado.mjs";
 import {cada, eixo} from "./_eixos.mjs";
+// Auditoria Codex, lote C2 (11/12/2026): os exemplos que funcionam como num app — o mapa, a grade, o gráfico e o QR.
+import {MapaDeLeitura, MapaDeArrumar, MapaComPainelFechado, MapaGrande, GradeNoServidor, GradeDeColunas,
+  FluxoComPontos, QRDeCorrecao} from "./_motores-vivos.mjs";
 
 // O mapa dos exemplos de arranjo (bloco 1, o catálogo fiel — 23/10/2026): o mesmo do principal, com um galho a mais,
 // para a árvore e o círculo terem o que abrir.
@@ -67,13 +70,16 @@ export default {
         description: "A Sankey wears the Aurea ramp and grows in from the middle; when the data change, the ribbons change "
           + "shape. particles adds dots that run along each ribbon at one speed — they stop off screen and do not exist with "
           + "reduced motion.",
-        code: `<Chart label="Where visits go" particles>
-  <Sankey data={{nodes, links}} nodePadding={24} />
-</Chart>`,
-        render: () => h(Chart, {label: "Where visits go", particles: true},
-          h(Sankey, {data: {nodes: [{name: "Visits"}, {name: "Sign-up"}, {name: "Left"}, {name: "Bought"}, {name: "Gave up"}],
-            links: [{source: 0, target: 1, value: 60}, {source: 0, target: 2, value: 40}, {source: 1, target: 3, value: 35},
-              {source: 1, target: 4, value: 25}]}, nodePadding: 24, margin: {top: 8, bottom: 8, left: 8, right: 8}})),
+        // Auditoria Codex, lote C2, grupo W8 (11/12/2026): a semana troca os dados e a chave tira os pontos (`particles`).
+        code: `const [week, setWeek] = useState("This week");
+const [moving, setMoving] = useState(true);
+
+<SegmentedControl label="Week" value={week} onChange={setWeek} items={weeks} />
+<Chart label={\`Where visits go, \${week}\`} particles={moving}>
+  <Sankey data={{nodes, links: linksOf(week)}} nodePadding={24} />
+</Chart>
+<Switch label="Moving dots" checked={moving} onCheckedChange={setMoving} />`,
+        render: () => h(FluxoComPontos),
       },
     ],
   },
@@ -195,6 +201,44 @@ const [locked, setLocked] = useState(true);
           data: ["core-sw-01", "core-sw-02", "edge-rt-01", "edge-rt-02", "ap-floor-1", "ap-floor-2"].map((name, i) => ({name, uptime: `${i * 7 + 1} d`})),
           columns: [{accessorKey: "name", header: "Device"}, {accessorKey: "uptime", header: "Uptime"}]})),
       },
+      // Auditoria Codex, lote C2, grupo W7 (11/12/2026): a grade do servidor e as colunas da pessoa, como num app.
+      {
+        title: "The server sorts, filters and pages",
+        description: "With manualSorting, manualFiltering and manualPagination the grid does none of it in memory: it reports "
+          + "the header click, the search and the page, the app asks the server, and data is the one page that comes back. "
+          + "rowCount is the total, so the pagination knows how many pages exist. Sort by Amount, search for a client, turn the page.",
+        code: `const [sorting, setSorting] = useState<{id: string; desc: boolean}[]>([]);
+const [filter, setFilter] = useState("");
+const [page, setPage] = useState(1);
+const {rows, total} = useInvoices({sorting, filter, page, pageSize: 8}); // your request
+
+<DataGrid
+  label="Invoices" data={rows} columns={columns}
+  rowCount={total} pageSize={8} filterable
+  manualSorting manualFiltering manualPagination
+  sorting={sorting} onSortingChange={setSorting}
+  globalFilter={filter} onGlobalFilterChange={(f) => { setFilter(f); setPage(1); }}
+  page={page} onPageChange={setPage}
+/>`,
+        render: () => h(GradeNoServidor),
+      },
+      {
+        title: "Columns the reader picks and widens",
+        description: "hideableColumns adds the picker that turns columns off and on. resizableColumns adds a handle at the end "
+          + "of each header: drag it, or focus it and press the arrows, 16 px a press. Each one is on a switch.",
+        code: `const [choose, setChoose] = useState(true);
+const [resize, setResize] = useState(true);
+
+<DataGrid
+  label="Devices" data={devices} columns={columns}
+  hideableColumns={choose}
+  resizableColumns={resize}
+  onColumnVisibilityChange={(visibility) => save(visibility)}
+/>
+<Switch label="Choose columns" checked={choose} onCheckedChange={setChoose} />
+<Switch label="Resize columns" checked={resize} onCheckedChange={setResize} />`,
+        render: () => h(GradeDeColunas),
+      },
     ],
   },
   DependencyGraph: {
@@ -246,6 +290,87 @@ const [locked, setLocked] = useState(true);
         valores: ["lg"], estilo: {display: "grid", width: "100%"},
         codigo: v => `<DependencyGraph textSize="${v}" nodes={nodes} edges={edges} height="18rem" />`,
         peca: v => h(DependencyGraph, {textSize: v, height: "18rem", nodes: NOS, edges: LINHAS})}),
+      // Auditoria Codex, lote C2, grupo W6 (11/12/2026): o mapa que liga e desliga, como num app.
+      {
+        title: "Switch what the reader sees",
+        description: "An office network with each reading aid on a switch. legend explains the drawing of the lines; "
+          + "groupParallel joins the two cables between the internet and the firewall into one line with its count; "
+          + "highlightNeighbors lights the chosen device and what touches it — pick another device; highContrast draws every "
+          + "line and border in the text colour, twice as thick.",
+        code: `const [selected, setSelected] = useState<string | null>("core");
+const [legend, setLegend] = useState(true);
+const [grouped, setGrouped] = useState(true);
+const [neighbours, setNeighbours] = useState(true);
+const [contrast, setContrast] = useState(false);
+
+<DependencyGraph
+  label="Office network" orientation="vertical" rootId="internet" edgeShape="step"
+  nodes={nodes} edges={edges}
+  selectedId={selected} onSelect={setSelected}
+  legend={legend}
+  groupParallel={grouped}
+  highlightNeighbors={neighbours}
+  highContrast={contrast}
+/>
+<Switch label="Legend" checked={legend} onCheckedChange={setLegend} />
+<Switch label="Join repeated cables" checked={grouped} onCheckedChange={setGrouped} />
+<Switch label="Light the neighbours" checked={neighbours} onCheckedChange={setNeighbours} />
+<Switch label="High contrast" checked={contrast} onCheckedChange={setContrast} />`,
+        render: () => h(MapaDeLeitura),
+      },
+      {
+        title: "Arrange the map",
+        description: "editable is the arrange mode: drag a device, draw a lasso, align and undo from the toolbar. grid makes "
+          + "a moved device snap to 16 px steps — turn it off to place it freely. connectable shows the handles: drag from one "
+          + "device to another and onConnect gets the new cable. collapsible gives each switch the button that closes what "
+          + "hangs from it.",
+        code: `const [edges, setEdges] = useState(cables);
+const [editing, setEditing] = useState(true);
+const [snap, setSnap] = useState(true);
+const [linking, setLinking] = useState(false);
+
+<DependencyGraph
+  label="Office network, to arrange" orientation="vertical" rootId="internet"
+  nodes={nodes} edges={edges} legend collapsible
+  editable={editing}
+  grid={snap}
+  connectable={linking}
+  onConnect={({from, to}) => setEdges([...edges, {from, to, legend: "Copper"}])}
+  onLayoutChange={(layout) => save(layout)}
+/>
+<Switch label="Arrange" checked={editing} onCheckedChange={setEditing} />
+<Switch label="Snap to the grid" checked={snap} onCheckedChange={setSnap} />
+<Switch label="Draw new cables" checked={linking} onCheckedChange={setLinking} />`,
+        render: () => h(MapaDeArrumar),
+      },
+      {
+        title: "The legend starts closed",
+        description: "With legendCollapsible, defaultLegendOpen={false} starts the legend as its button only — press Legend "
+          + "to open it. defaultMinimapOpen starts the overview shown; turn the switch off and minimapToggle={false} takes "
+          + "its button away, so the overview stays on screen.",
+        code: `const [button, setButton] = useState(true);
+
+<DependencyGraph
+  label="Office network, panels tucked away" orientation="vertical" rootId="internet"
+  nodes={nodes} edges={edges} controls
+  legend legendCollapsible defaultLegendOpen={false}
+  minimap minimapToggle={button} defaultMinimapOpen
+/>
+<Switch label="Overview button" checked={button} onCheckedChange={setButton} />`,
+        render: () => h(MapaComPainelFechado),
+      },
+      {
+        title: "A very large map",
+        description: "Eight floors of eight desks, 73 devices. visibleOnly draws only what is on screen — zoom in and drag "
+          + "the map, and the devices are drawn as they arrive.",
+        code: `<DependencyGraph
+  label="Building network, 73 devices" orientation="vertical" rootId="core"
+  nodes={devices} edges={cables}
+  controls minimap
+  visibleOnly
+/>`,
+        render: () => h(MapaGrande),
+      },
     ],
   },
   QRCode: {
@@ -264,5 +389,22 @@ const [locked, setLocked] = useState(true);
         h("div", {key: tam, style: {display: "grid", gap: "var(--space-2)", justifyItems: "center"}},
           h(QRCode, {value: "https://aureauds.dev", size: tam}),
           h("span", {className: "muted"}, `${tam} · ${medida}`)))),
+    examples: [
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): os quatro níveis de correção, para o endereço que a pessoa escreve.
+      {
+        title: "Error correction",
+        description: "ecc is how much of the code can be dirty or covered and still scan: low 7%, medium 15%, quartile 25% "
+          + "(the default here, because round dots cover less than squares) and high 30%. More correction means more dots. "
+          + "Type another link and the four codes follow; scan any of them.",
+        code: `const [link, setLink] = useState("https://aureauds.dev");
+
+<Input aria-label="Link" value={link} onChange={(e) => setLink(e.target.value)} />
+<QRCode value={link} ecc="low" label={\`\${link}, low correction\`} />
+<QRCode value={link} ecc="medium" label={\`\${link}, medium correction\`} />
+<QRCode value={link} ecc="quartile" label={\`\${link}, quartile correction\`} />
+<QRCode value={link} ecc="high" label={\`\${link}, high correction\`} />`,
+        render: () => h(QRDeCorrecao),
+      },
+    ],
   },
 };

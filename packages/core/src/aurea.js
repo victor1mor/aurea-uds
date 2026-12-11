@@ -25,14 +25,20 @@
     }
   }
 
+  // A lista de abas que uma peça cuida (as `Tabs` e a caixa Preview/Code do `CodeBlock`, no React) sai marcada com
+  // `data-aurea-managed`, e este script a deixa em paz: ele é para a marcação pura. Sem a marca, ele tomava conta de toda
+  // lista da página — a seta dava a volta mesmo com `loopFocus={false}`, o clique marcava a aba desligada como escolhida
+  // e, na caixa Preview/Code, a seta andava duas vezes (a auditoria da Codex, lote C2, 11/12/2026).
+  var cuidada = function (el) { return !!(el.closest && el.closest('[role="tablist"][data-aurea-managed]')); };
+
   document.addEventListener("click", function (event) {
     var tab = event.target.closest && event.target.closest('[role="tab"]');
-    if (tab) activateTab(tab);
+    if (tab && !cuidada(tab)) activateTab(tab);
   });
 
   document.addEventListener("keydown", function (event) {
     var list = event.target.closest && event.target.closest('[role="tablist"]');
-    if (!list) return;
+    if (!list || list.hasAttribute("data-aurea-managed")) return;
     var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
     var current = tabs.indexOf(document.activeElement);
     if (current < 0) return;

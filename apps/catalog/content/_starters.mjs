@@ -36,6 +36,9 @@ import {cada, eixo} from "./_eixos.mjs";
 import {Pedido, CodigoDeVerificacao, SenhaNova} from "./_campos-vivos.mjs";
 // Auditoria Codex, lote C, grupos W4 e W5 (11/12/2026): o leiaute e o texto que funcionam como num app.
 import {VitrineDeProdutos, DozeColunas, FotoAteABorda, ListaDeArtigos, PagamentoRecusado, PlanosQueSobem, BuscaVazia, AlinhamentoDoTexto, PerfilCarregando, ColunaEstreita, ColunaDeValores} from "./_leiaute-vivo.mjs";
+// Auditoria Codex, lote C2, grupos W7 e W8 (11/12/2026): as listas que carregam, os avisos e a navegação, funcionando.
+import {ConversaLonga, GaleriaQueCarrega, PainelQueAguenta, EventosAoVivo} from "./_listas-vivas.mjs";
+import {FaixaSemControles, CarrosselSozinho, PaletaSemDica, JanelaQueSegura, VideoParado, BarraDeMenus, BuscaQueEspera} from "./_avisos-vivos.mjs";
 
 // O lote 124 — os números que rolam no KPI, e o brilho de "trabalhando" no Text, com o botão que liga e desliga.
 function KPIQueRola() {
@@ -544,6 +547,22 @@ export default {
         estilo: {display: "grid", gap: "var(--space-3)", ...wide}, filho: (v) => `A ${v} banner.`}),
       eixo({titulo: "Every state", descricao: "The condition, apart from the severity. Without a variant, the state picks it; without children, it supplies the message.",
         Comp: A.Banner, nome: "Banner", prop: "state", valores: ["stale", "partial", "degraded", "offline", "waiting_user", "waiting_approval", "waiting_dependency"], estilo: {display: "grid", gap: "var(--space-3)", ...wide}}),
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "An announcement bar without the buttons",
+        description: "messages takes turns, one at a time, every interval. controls={false} drops previous, pause and next — for a short bar of two or three messages. It still stops under the pointer and while the keyboard is inside it. Turn the switch on to get the buttons back.",
+        code: `const [withControls, setWithControls] = useState(false);
+
+<Banner
+  variant="info"
+  icon="megaphone"
+  messages={["Free shipping on orders over $50.", "New: pay in three instalments.", "Support is open until 10 pm."]}
+  interval={4000}
+  controls={withControls}
+/>
+<Switch label="Previous, pause and next" checked={withControls} onCheckedChange={setWithControls} />`,
+        render: () => h(FaixaSemControles),
+      },
     ],
   },
   Breadcrumb: {
@@ -743,6 +762,25 @@ export default {
         render: () => h("div", {style: {width: "100%"}},
           h(A.Gallery, {label: "Wide product photos", ratio: "16/9", minTileWidth: 200,
             items: ["Front", "Back", "In use"].map(t => ({id: "w-" + t.toLowerCase().replace(" ", ""), src: FOTO, alt: t, caption: t}))})),
+      },
+      // Auditoria Codex, lote C2, grupo W7 (11/12/2026): a galeria que carrega ao chegar no fim.
+      {
+        title: "Loading more at the end",
+        description: "hasMore puts a row after the last photo; when it scrolls into view, onReachEnd asks for the next eight and "
+          + "loading shows the spinner while they come. Scroll the album to the end until all 24 are in.",
+        code: `const [shown, setShown] = useState(8);
+const [loading, setLoading] = useState(false);
+
+<div role="region" aria-label="Album, scrolls inside" tabIndex={0} style={{blockSize: "18rem", overflow: "auto"}}>
+  <Gallery
+    label="Album"
+    items={photos.slice(0, shown)}
+    hasMore={shown < photos.length}
+    loading={loading}
+    onReachEnd={() => loadEight(setShown, setLoading)}
+  />
+</div>`,
+        render: () => h(GaleriaQueCarrega),
       },
     ],
   },
@@ -1078,6 +1116,25 @@ export default {
               h(A.Card, {key: i}, h("div", {style: stack},
                 h("strong", null, t), h("span", {className: "muted"}, `Photo ${i + 1}`)))))),
       },
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "Without arrows or dots",
+        description: "controls={false} takes the arrows away and indicators={false} the dots: the slides still scroll with a swipe, the wheel and the arrow keys on the track. autoplay rotates every 6 s — only while the dots are there, because the pause lives beside them. Try each switch.",
+        code: `const [arrows, setArrows] = useState(false);
+const [dots, setDots] = useState(false);
+const [rotating, setRotating] = useState(false);
+
+<Carousel label="Product photos, swipe" controls={arrows} indicators={dots} autoplay={rotating}>
+  <Card>Front</Card>
+  <Card>Back</Card>
+  <Card>In use</Card>
+  <Card>Packaging</Card>
+</Carousel>
+<Switch label="Arrows" checked={arrows} onCheckedChange={setArrows} />
+<Switch label="Dots" checked={dots} onCheckedChange={setDots} />
+<Switch label="Rotate" checked={rotating} onCheckedChange={setRotating} />`,
+        render: () => h(CarrosselSozinho),
+      },
     ],
   },
   // Mês fixo (agosto de 2026) e não "hoje": preview de página estática que muda sozinha faz o
@@ -1256,6 +1313,22 @@ export function Actions() {
 ]} />`,
         render: () => h(AbrePaletaDesativada),
       },
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "Without the keys line",
+        description: "shortcuts={false} drops the line under the list that teaches the arrows, Enter and Escape — for an app where people already know them, or on a phone. The keys still work. Open it with the switch off, then on.",
+        code: `const [open, setOpen] = useState(false);
+const [hints, setHints] = useState(false);
+
+<Button leadingIcon="magnifying-glass" onPress={() => setOpen(true)}>Search</Button>
+<Switch label="Teach the keys" checked={hints} onCheckedChange={setHints} />
+<CommandPalette open={open} onClose={() => setOpen(false)} shortcuts={hints} items={[
+  {id: "new", label: "New document", icon: "file-text", run: newDocument},
+  {id: "share", label: "Share", icon: "share-network", run: share},
+  {id: "theme", label: "Toggle theme", icon: "moon", run: toggleTheme},
+]} />`,
+        render: () => h(PaletaSemDica),
+      },
     ],
   },
   CommandPaletteShell: {
@@ -1329,6 +1402,23 @@ export function Actions() {
         Comp: A.DataState, nome: "DataState", prop: "state", valores: ["loading", "error", "empty", ...["stale", "partial", "degraded", "offline", "waiting_user", "waiting_approval", "waiting_dependency"]], coluna: true,
         estilo: {display: "grid", gap: "var(--space-4)", ...wide},
         filho: () => ({codigo: "<p>120 rows</p>", elemento: h("p", null, "120 rows")})}),
+      // Auditoria Codex, lote C2, grupo W7 (11/12/2026): a região que segura o próprio erro.
+      {
+        title: "A region that catches its own error",
+        description: "Send broken data and the revenue card throws while it draws. With catchErrors, only that region turns "
+          + "into the error face, with Try again — send good data and try again. Turn the switch off and catchErrors={false} "
+          + "lets the error go up to the app's own boundary: the whole dashboard goes.",
+        code: `const [data, setData] = useState({revenue: 1280.5});
+const [protect, setProtect] = useState(true);
+
+<DataState catchErrors={protect} onCatch={(error) => report(error)}>
+  <Text type="h4">Revenue: \${data.revenue.toFixed(2)}</Text>
+</DataState>
+<Button variant="secondary" onPress={() => setData(brokenResponse)}>Send broken data</Button>
+<Button variant="secondary" onPress={() => setData(goodResponse)}>Send good data</Button>
+<Switch label="Catch errors in the revenue card" checked={protect} onCheckedChange={setProtect} />`,
+        render: () => h(PainelQueAguenta),
+      },
     ],
   },
   Dialog: {
@@ -1378,6 +1468,25 @@ export function Actions() {
 <Card ref={card} variant="interactive" render={<button type="button" />} onPress={() => setOpen(true)}>…</Card>
 <Dialog open={open} onClose={() => setOpen(false)} title="Arc chair" origin={card}>…</Dialog>`,
         render: () => h(OlhadaRapida),
+      },
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "It cannot close mid-operation",
+        description: "Start the export: while it runs, dismissible={false} holds the window — Escape and a click outside do nothing, and the X is disabled instead of hidden, so the header does not move. When it ends, the window closes as usual.",
+        code: `const [running, setRunning] = useState(false);
+
+<Button onPress={() => setOpen(true)}>Export the report</Button>
+<Dialog
+  open={open} onClose={() => setOpen(false)} title="Export the report" icon="download-simple"
+  dismissible={!running}
+  footer={<>
+    <Button variant="tertiary" disabled={running} onPress={() => setOpen(false)}>Cancel</Button>
+    <Button variant="primary" loading={running} onPress={startExport}>Start the export</Button>
+  </>}
+>
+  <Progress value={done} label="Export" showValue />
+</Dialog>`,
+        render: () => h(JanelaQueSegura),
       },
     ],
   },
@@ -1876,6 +1985,22 @@ export function Actions() {
         render: () => h("div", {style: {width: "min(28rem,100%)"}},
           h(A.MediaEmbed, {src: "https://www.youtube.com/embed/VIDEO_ID", title: "Behind the scenes", poster: CAPA_EM_PE})),
       },
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "Open the player without playing",
+        description: "With a poster, the click loads the player and, by default, asks it to play: the person already asked. autoplay={false} loads it stopped, for a page where the sound would surprise. Press the cover and read the address the player gets; turn the switch on and press it again.",
+        code: `const [playAtOnce, setPlayAtOnce] = useState(false);
+
+<MediaEmbed
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="Product tour"
+  poster="/tours/cover.jpg"
+  href="https://www.youtube.com/watch?v=VIDEO_ID"
+  autoplay={playAtOnce}
+/>
+<Switch label="Start playing after the click" checked={playAtOnce} onCheckedChange={setPlayAtOnce} />`,
+        render: () => h(VideoParado),
+      },
     ],
   },
   MediaPlayerShell: {
@@ -2015,6 +2140,31 @@ export function Actions() {
         render: () => h("div", {style: wide}, h(A.MessageList, {label: "Folding parts", messages: [{id: "1", author: "Analyst", avatar: {fallback: "AN"},
           body: h(Fragment, null, h("details", null, h("summary", null, "Thought for 4 seconds"), h("p", null, "Checked the three files first.")),
             h("p", null, "All three files agree."))}]})),
+      },
+      // Auditoria Codex, lote C2, grupo W7 (11/12/2026): a janela que desliza, como num app.
+      {
+        title: "A long conversation, loaded in parts",
+        description: "The app keeps at most 30 of 60 messages. Scroll up: hasMoreBefore puts a row on top, onReachStart loads "
+          + "ten older ones and loadingBefore shows the spinner while they come — the message you were reading stays put. "
+          + "Past 30, the app drops the newest; hasMoreAfter, onReachEnd and loadingAfter bring them back at the bottom.",
+        code: `const [range, setRange] = useState([41, 60]);
+const [loadingBefore, setLoadingBefore] = useState(false);
+const [loadingAfter, setLoadingAfter] = useState(false);
+const [first, last] = range;
+
+<div role="region" aria-label="Long conversation" tabIndex={0} style={{blockSize: "20rem", overflow: "auto"}}>
+  <MessageList
+    label="Long conversation"
+    messages={messagesBetween(first, last)}
+    hasMoreBefore={first > 1}
+    loadingBefore={loadingBefore}
+    onReachStart={() => loadOlder(setRange, setLoadingBefore)}
+    hasMoreAfter={last < 60}
+    loadingAfter={loadingAfter}
+    onReachEnd={() => loadNewer(setRange, setLoadingAfter)}
+  />
+</div>`,
+        render: () => h(ConversaLonga),
       },
     ],
   },
@@ -2216,6 +2366,21 @@ export function Actions() {
   {id: "2", title: "Index rebuilt", time: "10:03", unread: true},
 ]} />`,
         render: () => h(Lidos152),
+      },
+      // Auditoria Codex, lote C2, grupo W7 (11/12/2026): acompanhar o que chega, por uma chave.
+      {
+        title: "Following what arrives",
+        description: "With follow, the list scrolls to each new event — only the box it lives in, never the page around it. "
+          + "It is off by default on purpose: someone reading the middle of the list is not dragged down. Press the button "
+          + "with the switch off, then on.",
+        code: `const [following, setFollowing] = useState(false);
+
+<div role="region" aria-label="Event history" tabIndex={0} style={{blockSize: "14rem", overflow: "auto"}}>
+  <EventStream label="Deploy events" events={events} follow={following} />
+</div>
+<Button variant="secondary" onPress={addEvent}>An event arrives</Button>
+<Switch label="Follow new events" checked={following} onCheckedChange={setFollowing} />`,
+        render: () => h(EventosAoVivo),
       },
     ],
   },
@@ -2756,6 +2921,25 @@ export function Actions() {
         {label: "View", items: [{label: "Zoom in"}, {label: "Zoom out"}]},
       ],
     }),
+    examples: [
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "A bar that leaves the page usable",
+        description: "modal={false}: with a menu open, the document below still takes clicks and typing — open Edit and click the text. loopFocus={false}: the arrows stop at File and at Insert instead of going round. Each item does what it says.",
+        code: `const [text, setText] = useState("Meeting notes");
+
+<Menubar label="Editor" modal={false} loopFocus={false} menus={[
+  {label: "File", items: [{label: "New", onPress: () => setText("")},
+    {label: "Duplicate", onPress: () => setText(text + "\\n" + text)}]},
+  {label: "Edit", items: [{label: "Uppercase", onPress: () => setText(text.toUpperCase())},
+    {label: "Lowercase", onPress: () => setText(text.toLowerCase())}]},
+  {label: "Insert", items: [{label: "Date", onPress: () => setText(text + "\\n11 Dec 2026")},
+    {label: "Signature", onPress: () => setText(text + "\\n— Kate")}]},
+]} />
+<Textarea aria-label="Document" value={text} onChange={(e) => setText(e.target.value)} rows={4} />`,
+        render: () => h(BarraDeMenus),
+      },
+    ],
   },
 
   AspectRatio: {
@@ -3178,6 +3362,19 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
     examples: [
       eixo({titulo: "Sizes", descricao: "Four sizes; the label is what the screen reader says.", Comp: A.Spinner, nome: "Spinner",
         prop: "size", valores: ["sm", "md", "lg", "xl"], base: {label: "Loading"}}),
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "Decorative, beside words that already say it",
+        description: "When a text next to it already says what is being waited for, decorative hides the spinner from screen readers, so the wait is not announced twice. Type a city.",
+        code: `const [busy, setBusy] = useState(false);
+
+<Input aria-label="City" placeholder="Search a city…" value={query} onChange={(e) => search(e.target.value)} />
+<Cluster gap="tight" aria-live="polite">
+  {busy && <Spinner decorative size="sm" />}
+  <Text color="muted">{busy ? "Searching…" : \`\${found.length} cities\`}</Text>
+</Cluster>`,
+        render: () => h(BuscaQueEspera),
+      },
     ],
   },
   // O segundo campo é o item L6 do lado do número: moeda sem biblioteca de moeda. O motor formata
