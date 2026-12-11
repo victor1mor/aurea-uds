@@ -324,10 +324,10 @@
       "native": 5,
       "web": 15
     },
-    "paginas_total": 682,
+    "paginas_total": 683,
     "paginas": {
       "component": 230,
-      "pattern": 245,
+      "pattern": 246,
       "block": 15,
       "recipe": 23,
       "doc": 158,

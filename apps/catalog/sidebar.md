@@ -565,6 +565,62 @@ export function Example() {
 }
 ```
 
+### The collapse button in every look
+
+Sidebar.Toggle takes the looks of IconButton: appearance, tone, size, glow, ring and quiet. Every button here collapses the sidebar — they all read the same Sidebar.Provider. Flip the switches to see glow, ring and quiet.
+
+```tsx
+import {useState} from "react";
+import {Cluster, Header, Sidebar, Stack, Switch, Text, useResponsiveValue} from "@aurea-uds/react";
+
+export function Example() {
+  const [glow, setGlow] = useState(true);
+  const [ring, setRing] = useState(false);
+  const [quiet, setQuiet] = useState(false);
+  const isPhone = useResponsiveValue({base: "phone", viewport: {md: "wide"}}, "phone") === "phone";
+
+  return (
+    <Sidebar.Provider defaultCollapsed={isPhone}>
+      <div style={{display: "flex", height: "100vh"}}>
+        <Sidebar label="Components" current="button" items={items} />
+        <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
+          <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+          <Stack gap="normal">
+            <Cluster>
+              <Sidebar.Toggle appearance="soft" />
+              <Sidebar.Toggle appearance="solid" />
+              <Sidebar.Toggle appearance="outline" />
+              <Sidebar.Toggle appearance="link" />
+              <Sidebar.Toggle appearance="nav" />
+            </Cluster>
+            <Cluster>
+              <Sidebar.Toggle appearance="soft" tone="brand" />
+              <Sidebar.Toggle appearance="soft" tone="info" />
+              <Sidebar.Toggle appearance="soft" tone="success" />
+              <Sidebar.Toggle appearance="soft" tone="warning" />
+              <Sidebar.Toggle appearance="soft" tone="danger" />
+            </Cluster>
+            <Cluster>
+              <Sidebar.Toggle appearance="soft" size="xs" />
+              <Sidebar.Toggle appearance="soft" size="sm" />
+              <Sidebar.Toggle appearance="soft" size="md" />
+              <Sidebar.Toggle appearance="soft" size="lg" />
+              <Sidebar.Toggle appearance="soft" size="xl" />
+            </Cluster>
+            <Sidebar.Toggle appearance="soft" tone="brand" glow={glow} ring={ring} quiet={quiet} />
+            <Cluster>
+              <Switch label="glow" checked={glow} onCheckedChange={setGlow} />
+              <Switch label="ring" checked={ring} onCheckedChange={setRing} />
+              <Switch label="quiet" checked={quiet} onCheckedChange={setQuiet} />
+            </Cluster>
+          </Stack>
+        </main>
+      </div>
+    </Sidebar.Provider>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

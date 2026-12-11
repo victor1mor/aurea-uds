@@ -36,12 +36,12 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 | Tipo de página | Quantidade |
 |---|---|
 | Componente | 230 |
-| Pattern | 245 |
+| Pattern | 246 |
 | Block | 15 |
 | Recipe | 23 |
 | Documentação | 158 |
 | Índice de área | 11 |
-| **Total** | **682** |
+| **Total** | **683** |
 
 ## Cobertura das fichas
 
