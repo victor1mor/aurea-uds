@@ -35,7 +35,7 @@ import {cada, eixo} from "./_eixos.mjs";
 // Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
 import {Pedido, CodigoDeVerificacao, SenhaNova} from "./_campos-vivos.mjs";
 // Auditoria Codex, lote C2, grupos W7 e W8 (11/12/2026): as listas que carregam, os avisos e a navegação, funcionando.
-import {ConversaLonga, GaleriaQueCarrega, PainelQueAguenta} from "./_listas-vivas.mjs";
+import {ConversaLonga, GaleriaQueCarrega, PainelQueAguenta, EventosAoVivo} from "./_listas-vivas.mjs";
 import {FaixaSemControles, CarrosselSozinho, PaletaSemDica, JanelaQueSegura, VideoParado, BarraDeMenus, BuscaQueEspera} from "./_avisos-vivos.mjs";
 
 // O lote 124 — os números que rolam no KPI, e o brilho de "trabalhando" no Text, com o botão que liga e desliga.
@@ -2199,6 +2199,21 @@ const [first, last] = range;
   {id: "2", title: "Index rebuilt", time: "10:03", unread: true},
 ]} />`,
         render: () => h(Lidos152),
+      },
+      // Auditoria Codex, lote C2, grupo W7 (11/12/2026): acompanhar o que chega, por uma chave.
+      {
+        title: "Following what arrives",
+        description: "With follow, the list scrolls to each new event — only the box it lives in, never the page around it. "
+          + "It is off by default on purpose: someone reading the middle of the list is not dragged down. Press the button "
+          + "with the switch off, then on.",
+        code: `const [following, setFollowing] = useState(false);
+
+<div role="region" aria-label="Event history" tabIndex={0} style={{blockSize: "14rem", overflow: "auto"}}>
+  <EventStream label="Deploy events" events={events} follow={following} />
+</div>
+<Button variant="secondary" onPress={addEvent}>An event arrives</Button>
+<Switch label="Follow new events" checked={following} onCheckedChange={setFollowing} />`,
+        render: () => h(EventosAoVivo),
       },
     ],
   },

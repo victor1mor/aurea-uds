@@ -2,10 +2,10 @@
 //
 // A regra do Victor de 09/12/2026: o exemplo do site funciona como num app. Aqui moram as peças vivas dos exemplos novos das
 // listas que carregam por partes: a conversa longa que traz as antigas em cima e as recentes embaixo, a galeria que carrega
-// ao chegar no fim e a região que segura o próprio erro. O "servidor" é de
+// ao chegar no fim, a região que segura o próprio erro e o fluxo de eventos que acompanha o que chega. O "servidor" é de
 // mentira (uma espera curta), e o resto é a peça de verdade. O código de cada exemplo mora na página dele (`_starters.mjs`).
 import {Component, createElement as h, useState} from "react";
-import {Button, Cluster, DataState, Gallery, MessageList, Stack, Switch, Text} from "../../../packages/react/dist/index.js";
+import {Button, Cluster, DataState, EventStream, Gallery, MessageList, Stack, Switch, Text} from "../../../packages/react/dist/index.js";
 
 const largo = {width: "min(var(--demo-limite, 30rem),100%)"};
 const caixa = (rotulo, altura, ...filhos) => h("div", {role: "region", "aria-label": rotulo, tabIndex: 0,
@@ -87,4 +87,23 @@ export function PainelQueAguenta() {
       h(Button, {variant: "secondary", onPress: () => setData({revenue: "n/a"})}, "Send broken data"),
       h(Button, {variant: "secondary", onPress: bom}, "Send good data")),
     h(Switch, {label: "Catch errors in the revenue card", checked: protect, onCheckedChange: setProtect}));
+}
+
+// ── EventStream: acompanhar o que chega ─────────────────────────────────────────────────────────────────────────────────
+const EVENTOS = [["Deploy started", "info"], ["Tests passed", "success"], ["Cache warmed", "success"],
+  ["Disk at 80%", "warning"], ["Health check failed", "danger"], ["Health check recovered", "success"]];
+export function EventosAoVivo() {
+  const [events, setEvents] = useState(() => Array.from({length: 6}, (_, i) =>
+    ({id: String(i + 1), title: EVENTOS[i % 6][0], severity: EVENTOS[i % 6][1], time: `10:0${i}`})));
+  // Começa desligado: ligado na abertura, a peça rolaria a página até o exemplo antes de a pessoa chegar nele.
+  const [following, setFollowing] = useState(false);
+  const chega = () => setEvents((atual) => {
+    const n = atual.length;
+    return [...atual, {id: String(n + 1), title: EVENTOS[n % 6][0], severity: EVENTOS[n % 6][1], time: `10:${String(n).padStart(2, "0")}`}];
+  });
+  return h(Stack, {gap: "normal", style: largo},
+    caixa("Event history", "14rem", h(EventStream, {label: "Deploy events", events, follow: following})),
+    h(Cluster, null,
+      h(Button, {variant: "secondary", onPress: chega}, "An event arrives"),
+      h(Switch, {label: "Follow new events", checked: following, onCheckedChange: setFollowing})));
 }

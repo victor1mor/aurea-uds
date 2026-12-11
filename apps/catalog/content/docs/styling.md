@@ -153,7 +153,8 @@ The stylesheet works without React. Load the fonts first, then the core, and wri
 
 The core also ships a small script, `@aurea-uds/core/js`. It is safe on any page and adds a few behaviors to plain markup:
 
-- arrow keys, Home and End on an element with `role="tablist"`;
+- arrow keys, Home and End on an element with `role="tablist"` — except a list a component already manages, marked
+  `data-aurea-managed` (the React `Tabs` and the Preview/Code box of `CodeBlock`), which keeps its own keys;
 - copy to the clipboard for any trigger marked `data-aurea-copy`;
 - `window.Aurea.setTheme`, `window.Aurea.setDensity` and `window.Aurea.toggleTheme`, which write the `data-theme` and `data-density` attributes;
 - `window.Aurea.showToast` for a toast.

@@ -3,11 +3,11 @@
 // A regra do Victor de 09/12/2026: o exemplo do site funciona como num app. Aqui moram as peças vivas dos exemplos novos do
 // grupo W8: o sino que esvazia, a faixa de anúncios sem os botões, o carrossel sem setas nem pontos, a busca rápida sem a
 // linha das teclas, a janela que não fecha no meio de uma exportação, o vídeo que não começa sozinho, a barra de menus que
-// deixa a página usável, o envio com a porcentagem e a busca com a rodinha decorativa. O
+// deixa a página usável, o envio com a porcentagem, a busca com a rodinha decorativa e as abas que param nas pontas. O
 // código de cada exemplo mora na página dele.
 import {createElement as h, Fragment, useEffect, useRef, useState} from "react";
 import {Badge, Banner, Button, Card, Carousel, Cluster, CommandPalette, Dialog, IconButton, Input, MediaEmbed, Menubar,
-  Progress, Spinner, Stack, Switch, Text, Textarea} from "../../../packages/react/dist/index.js";
+  Progress, Spinner, Stack, Switch, Tabs, Text, Textarea} from "../../../packages/react/dist/index.js";
 
 const largo = {width: "min(var(--demo-limite, 30rem),100%)"};
 const espera = (ms, fazer) => setTimeout(fazer, ms);
@@ -171,4 +171,18 @@ export function BuscaQueEspera() {
     h(Cluster, {gap: "tight", "aria-live": "polite"},
       busy ? h(Spinner, {decorative: true, size: "sm"}) : null,
       h(Text, {color: "muted"}, busy ? "Searching…" : `${found.length} cities: ${found.join(", ") || "none"}.`)));
+}
+
+// ── Tabs: as setas param na primeira e na última ──────────────────────────────────────────────────────────────────────────
+const PASSOS = [
+  {id: "account", label: "Account", content: "Your name and email."},
+  {id: "billing", label: "Billing", content: "The card and the address on the invoice."},
+  {id: "review", label: "Review", content: "Everything above, to confirm."},
+];
+export function AbasSemVolta() {
+  const [tab, setTab] = useState("account");
+  const [wrap, setWrap] = useState(false);
+  return h(Stack, {gap: "normal", style: largo},
+    h(Tabs, {label: "Sign-up steps", value: tab, onChange: setTab, tabs: PASSOS, loopFocus: wrap}),
+    h(Switch, {label: "Wrap around at the ends", checked: wrap, onCheckedChange: setWrap}));
 }
