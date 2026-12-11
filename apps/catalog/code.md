@@ -100,6 +100,28 @@ export function Example() {
 }
 ```
 
+### Figures that line up, switched live
+
+numeric gives every digit the same width, so values in a column line up; numeric={false}, the default, lets each digit take its own width. Turn it off and watch the column move.
+
+```tsx
+import {useState} from "react";
+import {Code, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [aligned, setAligned] = useState(true);
+
+  return (
+    <>
+      <Code numeric={aligned}>#1041 · 1,118.00</Code>
+      <Code numeric={aligned}>#1042 · 74.50</Code>
+      <Code numeric={aligned}>#1043 · 9,001.11</Code>
+      <Switch label="Same-width figures" checked={aligned} onCheckedChange={setAligned} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

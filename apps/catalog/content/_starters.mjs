@@ -34,6 +34,8 @@ const AppShellVivo = (p) => h(ComAtual, {componente: A.AppShell, valor: "current
 import {cada, eixo} from "./_eixos.mjs";
 // Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
 import {Pedido, CodigoDeVerificacao, SenhaNova} from "./_campos-vivos.mjs";
+// Auditoria Codex, lote C, grupos W4 e W5 (11/12/2026): o leiaute e o texto que funcionam como num app.
+import {VitrineDeProdutos, DozeColunas, FotoAteABorda, ListaDeArtigos, PagamentoRecusado, PlanosQueSobem, BuscaVazia, AlinhamentoDoTexto, PerfilCarregando, ColunaEstreita, ColunaDeValores} from "./_leiaute-vivo.mjs";
 
 // O lote 124 — os números que rolam no KPI, e o brilho de "trabalhando" no Text, com o botão que liga e desliga.
 function KPIQueRola() {
@@ -601,6 +603,62 @@ export default {
           h(A.Card, {variant: "interactive", render: h("a", {href: "#reports"})}, h("strong", null, "Projects"), h("p", {className: "muted", style: {margin: 0}}, "Open the list.")),
           h(A.Card, {variant: "interactive", disabled: true, render: h("a", {href: "#reports"})}, h("strong", null, "Reports"), h("p", {className: "muted", style: {margin: 0}}, "Available on the Team plan."))),
       },
+      {
+        title: "A photo to the edge",
+        description: "padding=\"none\" lets the media reach the edges; the 22 corner stays and clips it. Like the photo.",
+        code: `const [liked, setLiked] = useState(false);
+
+<Card padding="none">
+  <Card.Media><img src={photo} alt="A mountain lake at dawn" /></Card.Media>
+  <Cluster>
+    <Text weight="semibold">Lake Tahoe, 6:10</Text>
+    <IconButton icon="heart" label={liked ? "Unlike" : "Like"} onPress={() => setLiked(!liked)} />
+  </Cluster>
+</Card>`,
+        render: () => h(FotoAteABorda),
+      },
+      {
+        title: "A list with the photo beside",
+        description: "orientation=\"horizontal\" puts Card.Media on the left at thumbnail width and the content beside it — a list of articles. Save one for later.",
+        code: `<Card orientation="horizontal">
+  <Card.Media><img src={thumbnail} alt="" /></Card.Media>
+  <Stack gap="tight">
+    <Text weight="semibold">Packing for a week of rain</Text>
+    <Text color="muted">6 min read</Text>
+    <Button size="sm" appearance="soft" onPress={save}>{saved ? "Saved" : "Save for later"}</Button>
+  </Stack>
+</Card>`,
+        render: () => h(ListaDeArtigos),
+      },
+      {
+        title: "A danger stroke on top",
+        description: "accent=\"danger\" draws the red stroke over a declined payment; the title still says what happened, so the colour adds nothing a reader needs. Try again: the stroke turns to success.",
+        code: `const [state, setState] = useState("failed");
+
+{state === "paid" ? (
+  <Card accent="success">
+    <Text weight="semibold">Payment received</Text>
+  </Card>
+) : (
+  <Card accent="danger">
+    <Text weight="semibold">The payment was declined</Text>
+    <Button variant="primary" loading={state === "busy"} onPress={retry}>Try again</Button>
+  </Card>
+)}`,
+        render: () => h(PagamentoRecusado),
+      },
+      {
+        title: "Cards that rise",
+        description: "lift, with variant=\"interactive\": the card rises on hover instead of changing its fill. Point at a plan and choose it.",
+        code: `const [plan, setPlan] = useState("");
+
+<Grid min="xs">
+  <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Starter")} />}>Starter · $0</Card>
+  <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Team")} />}>Team · $12</Card>
+  <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Business")} />}>Business · $29</Card>
+</Grid>`,
+        render: () => h(PlanosQueSobem),
+      },
     ],
   },
   // Image (L4). A foto é um SVG em data URI porque o catálogo é HTML gerado e COMMITADO: preview
@@ -857,6 +915,19 @@ export default {
         code: `<Text italic>An aside, in italic</Text>`,
         render: () => h(A.Text, {italic: true}, "An aside, in italic"),
       },
+      {
+        title: "Cut with an ellipsis",
+        description: "truncate keeps the text on one line and cuts it with an ellipsis when the column is too narrow. Turn the narrow column on and off.",
+        code: `const [narrow, setNarrow] = useState(true);
+
+<Switch label="Narrow column" checked={narrow} onCheckedChange={setNarrow} />
+<Card style={{width: narrow ? "14rem" : "100%"}}>
+  <Heading level={3} truncate>Quarterly report for the finance team</Heading>
+  <Paragraph truncate>Sent by Writer on Monday, with the figures of every store.</Paragraph>
+  <Text truncate color="muted" title={fileName}>{fileName}</Text>
+</Card>`,
+        render: () => h(ColunaEstreita),
+      },
     ],
   },
   Heading: {
@@ -880,6 +951,19 @@ export default {
         Comp: A.Heading, nome: "Heading", base: {level: 3}, prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `Heading, ${v}`, coluna: true}),
       eixo({titulo: "Alignment", descricao: "start and end follow the writing direction, so the same value mirrors in a right-to-left page.",
         Comp: A.Heading, nome: "Heading", base: {level: 3}, prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `Heading, ${v}`, coluna: true}),
+      {
+        title: "Cut with an ellipsis",
+        description: "truncate keeps the text on one line and cuts it with an ellipsis when the column is too narrow. Turn the narrow column on and off.",
+        code: `const [narrow, setNarrow] = useState(true);
+
+<Switch label="Narrow column" checked={narrow} onCheckedChange={setNarrow} />
+<Card style={{width: narrow ? "14rem" : "100%"}}>
+  <Heading level={3} truncate>Quarterly report for the finance team</Heading>
+  <Paragraph truncate>Sent by Writer on Monday, with the figures of every store.</Paragraph>
+  <Text truncate color="muted" title={fileName}>{fileName}</Text>
+</Card>`,
+        render: () => h(ColunaEstreita),
+      },
     ],
   },
   Paragraph: {
@@ -899,6 +983,19 @@ export default {
         Comp: A.Paragraph, nome: "Paragraph", prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `A paragraph in ${v}.`, coluna: true}),
       eixo({titulo: "Alignment", descricao: "start and end follow the writing direction, so the same value mirrors in a right-to-left page.",
         Comp: A.Paragraph, nome: "Paragraph", prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `A paragraph aligned to ${v}: the weekly report is ready for review, with the figures rounded to the nearest unit and the notes at the end.`, coluna: true}),
+      {
+        title: "Cut with an ellipsis",
+        description: "truncate keeps the text on one line and cuts it with an ellipsis when the column is too narrow. Turn the narrow column on and off.",
+        code: `const [narrow, setNarrow] = useState(true);
+
+<Switch label="Narrow column" checked={narrow} onCheckedChange={setNarrow} />
+<Card style={{width: narrow ? "14rem" : "100%"}}>
+  <Heading level={3} truncate>Quarterly report for the finance team</Heading>
+  <Paragraph truncate>Sent by Writer on Monday, with the figures of every store.</Paragraph>
+  <Text truncate color="muted" title={fileName}>{fileName}</Text>
+</Card>`,
+        render: () => h(ColunaEstreita),
+      },
     ],
   },
   Code: {
@@ -932,6 +1029,17 @@ export default {
           h(A.Paragraph, null, "Bundle size: ", h(A.Code, {numeric: true}, "118.5 KB")),
           h("div", {style: {maxInlineSize: 240}},
             h(A.Code, {truncate: true}, "sha256-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"))),
+      },
+      {
+        title: "Figures that line up, switched live",
+        description: "numeric gives every digit the same width, so values in a column line up; numeric={false}, the default, lets each digit take its own width. Turn it off and watch the column move.",
+        code: `const [aligned, setAligned] = useState(true);
+
+<Code numeric={aligned}>#1041 · 1,118.00</Code>
+<Code numeric={aligned}>#1042 · 74.50</Code>
+<Code numeric={aligned}>#1043 · 9,001.11</Code>
+<Switch label="Same-width figures" checked={aligned} onCheckedChange={setAligned} />`,
+        render: () => h(ColunaDeValores),
       },
     ],
   },
@@ -1455,6 +1563,20 @@ export function Actions() {
       eixo({titulo: "The title's tag", descricao: "The heading level belongs to the page, not to the component: h3 by default, the level that fits where it sits, or p when it is not a heading at all.",
         Comp: A.EmptyState, nome: "EmptyState", prop: "titleAs", valores: ["h3", "h4", "p"], base: {title: "No results", description: "Try a different filter."},
         estilo: {display: "grid", gap: "var(--space-4)", ...wide}}),
+      {
+        title: "A search with no results, framed",
+        description: "framed puts the icon inside a round frame of 64, as the native package does by default. Clear the filters, then filter again.",
+        code: `const [filtered, setFiltered] = useState(true);
+
+{filtered ? (
+  <EmptyState framed icon="magnifying-glass" titleAs="h3" title="No projects match"
+    description="Nothing is tagged “Archived” and “Urgent” at the same time."
+    action={<Button variant="primary" onPress={() => setFiltered(false)}>Clear the filters</Button>} />
+) : (
+  <Button onPress={() => setFiltered(true)}>Filter again</Button>
+)}`,
+        render: () => h(BuscaVazia),
+      },
     ],
   },
   Form: {
@@ -1505,10 +1627,55 @@ export function Actions() {
         description: "minColumnWidth is the native package's name for min, and the same grid comes out: by name, as a CSS "
           + "length, or as a number of pixels. min keeps working; with both, minColumnWidth wins.",
         code: `<Grid minColumnWidth="sm">…</Grid>
-<Grid minColumnWidth={160}>…</Grid>`,
+<Grid minColumnWidth={160}>…</Grid>
+<Grid minColumnWidth="lg">…</Grid>`,
+        // `lg` (20rem) também (auditoria Codex, lote C, grupo W4, 11/12/2026): a lacuna do nome do nativo no maior passo.
         render: () => h("div", {style: {display: "grid", gap: "var(--space-6)", ...wide}},
           h(A.Grid, {minColumnWidth: "sm"}, ...["One", "Two", "Three", "Four"].map(t => h(A.Card, {key: t, variant: "inset"}, t))),
-          h(A.Grid, {minColumnWidth: 160}, ...["One", "Two", "Three", "Four"].map(t => h(A.Card, {key: t, variant: "inset"}, t)))),
+          h(A.Grid, {minColumnWidth: 160}, ...["One", "Two", "Three", "Four"].map(t => h(A.Card, {key: t, variant: "inset"}, t))),
+          h(A.Grid, {minColumnWidth: "lg"}, ...["One", "Two", "Three", "Four"].map(t => h(A.Card, {key: t, variant: "inset"}, t)))),
+      },
+      {
+        title: "Cards that never get narrower than 20rem",
+        description: "min=\"lg\" makes every column at least 20rem: four products sit in a row on a wide screen and stack on a phone, without a breakpoint. Add a few to the cart; widen and narrow the window.",
+        code: `const [cart, setCart] = useState(0);
+
+<Grid min="lg">
+  {products.map((p) => (
+    <Card key={p.name}>
+      <Text weight="semibold">{p.name}</Text>
+      <Text color="muted">\${p.price}</Text>
+      <Button size="sm" onPress={() => setCart(cart + 1)}>Add to cart</Button>
+    </Card>
+  ))}
+</Grid>
+<Text>Cart: {cart} items.</Text>`,
+        render: () => h(VitrineDeProdutos),
+      },
+      {
+        title: "The twelve columns",
+        description: "With columns={12}, each Grid.Item takes span columns of the twelve. Choose a layout for the main area and the side panel; below, every split of the twelve.",
+        code: `const [split, setSplit] = useState<GridSpan>("8");
+
+<SegmentedControl label="Layout" value={split} onChange={(v) => setSplit(v as GridSpan)} items={layouts} />
+<Grid columns={12}>
+  <Grid.Item span={split}>Main</Grid.Item>
+  <Grid.Item span={String(12 - Number(split)) as GridSpan}>Side</Grid.Item>
+</Grid>
+
+<Grid columns={12}>
+  <Grid.Item span="8">8</Grid.Item>
+  <Grid.Item span="4">4</Grid.Item>
+  <Grid.Item span="9">9</Grid.Item>
+  <Grid.Item span="3">3</Grid.Item>
+  <Grid.Item span="10">10</Grid.Item>
+  <Grid.Item span="2">2</Grid.Item>
+  <Grid.Item span="11">11</Grid.Item>
+  <Grid.Item span="1">1</Grid.Item>
+  <Grid.Item span="6">6</Grid.Item>
+  <Grid.Item span="6">6</Grid.Item>
+</Grid>`,
+        render: () => h(DozeColunas),
       },
     ],
   },
@@ -2270,6 +2437,20 @@ export function Actions() {
 </Skeleton>`,
         render: () => h(EsqueletoQueCarrega),
       },
+      {
+        title: "Loading, with the small corner",
+        description: "radius=\"sm\" is the usual corner of a line of text; isLoading swaps the box for the real content when it arrives. Press Reload.",
+        code: `const [loading, setLoading] = useState(false);
+
+<Skeleton isLoading={loading} radius="sm" width="60%">
+  <Text weight="semibold">Kate Moore</Text>
+</Skeleton>
+<Skeleton isLoading={loading} radius="sm" width="90%">
+  <Text color="muted">Product designer in Lisbon.</Text>
+</Skeleton>
+<Button size="sm" onPress={reload} disabled={loading}>Reload</Button>`,
+        render: () => h(PerfilCarregando),
+      },
     ],
   },
   Stack: {
@@ -2970,6 +3151,19 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
       eixo({titulo: "Sizes", descricao: "The size reaches every toggle in the group.", Comp: A.ToggleGroup, nome: "ToggleGroup",
         prop: "size", valores: ["sm", "md", "lg", "xl"], base: {label: "Text style", multiple: true, defaultValue: ["bold"]}, coluna: true,
         filho: () => TRES_ESTILOS}),
+      {
+        title: "Filling the panel",
+        description: "fullWidth fills the parent's width and shares it equally between the toggles. Choose an alignment.",
+        code: `const [align, setAlign] = useState<("start" | "center" | "end")[]>(["start"]);
+
+<ToggleGroup label="Alignment" fullWidth value={align} onValueChange={(v) => setAlign(v as typeof align)}>
+  <Toggle value="start">Left</Toggle>
+  <Toggle value="center">Centre</Toggle>
+  <Toggle value="end">Right</Toggle>
+</ToggleGroup>
+<Text align={align[0]} style={{display: "block"}}>The quarterly report is ready.</Text>`,
+        render: () => h(AlinhamentoDoTexto),
+      },
     ],
   },
 

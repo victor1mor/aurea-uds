@@ -5373,6 +5373,99 @@ export function Example() {
 }
 ```
 
+### A photo to the edge
+
+padding="none" lets the media reach the edges; the 22 corner stays and clips it. Like the photo.
+
+```tsx
+import {useState} from "react";
+import {Card, Cluster, IconButton, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [liked, setLiked] = useState(false);
+
+  return (
+    <Card padding="none">
+      <Card.Media><img src={photo} alt="A mountain lake at dawn" /></Card.Media>
+      <Cluster>
+        <Text weight="semibold">Lake Tahoe, 6:10</Text>
+        <IconButton icon="heart" label={liked ? "Unlike" : "Like"} onPress={() => setLiked(!liked)} />
+      </Cluster>
+    </Card>
+  );
+}
+```
+
+### A list with the photo beside
+
+orientation="horizontal" puts Card.Media on the left at thumbnail width and the content beside it — a list of articles. Save one for later.
+
+```tsx
+import {Button, Card, Stack, Text} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card orientation="horizontal">
+      <Card.Media><img src={thumbnail} alt="" /></Card.Media>
+      <Stack gap="tight">
+        <Text weight="semibold">Packing for a week of rain</Text>
+        <Text color="muted">6 min read</Text>
+        <Button size="sm" appearance="soft" onPress={save}>{saved ? "Saved" : "Save for later"}</Button>
+      </Stack>
+    </Card>
+  );
+}
+```
+
+### A danger stroke on top
+
+accent="danger" draws the red stroke over a declined payment; the title still says what happened, so the colour adds nothing a reader needs. Try again: the stroke turns to success.
+
+```tsx
+import {useState} from "react";
+import {Button, Card, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [state, setState] = useState("failed");
+
+  return (
+    <>
+      {state === "paid" ? (
+        <Card accent="success">
+          <Text weight="semibold">Payment received</Text>
+        </Card>
+      ) : (
+        <Card accent="danger">
+          <Text weight="semibold">The payment was declined</Text>
+          <Button variant="primary" loading={state === "busy"} onPress={retry}>Try again</Button>
+        </Card>
+      )}
+    </>
+  );
+}
+```
+
+### Cards that rise
+
+lift, with variant="interactive": the card rises on hover instead of changing its fill. Point at a plan and choose it.
+
+```tsx
+import {useState} from "react";
+import {Card, Grid} from "@aurea-uds/react";
+
+export function Example() {
+  const [plan, setPlan] = useState("");
+
+  return (
+    <Grid min="xs">
+      <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Starter")} />}>Starter · $0</Card>
+      <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Team")} />}>Team · $12</Card>
+      <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Business")} />}>Business · $29</Card>
+    </Grid>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -6263,6 +6356,28 @@ export function Example() {
         <Code truncate>sha256-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08</Code>
       </div>
     </Stack>
+  );
+}
+```
+
+### Figures that line up, switched live
+
+numeric gives every digit the same width, so values in a column line up; numeric={false}, the default, lets each digit take its own width. Turn it off and watch the column move.
+
+```tsx
+import {useState} from "react";
+import {Code, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [aligned, setAligned] = useState(true);
+
+  return (
+    <>
+      <Code numeric={aligned}>#1041 · 1,118.00</Code>
+      <Code numeric={aligned}>#1042 · 74.50</Code>
+      <Code numeric={aligned}>#1043 · 9,001.11</Code>
+      <Switch label="Same-width figures" checked={aligned} onCheckedChange={setAligned} />
+    </>
   );
 }
 ```
@@ -9157,6 +9272,31 @@ export function Example() {
 }
 ```
 
+### A search with no results, framed
+
+framed puts the icon inside a round frame of 64, as the native package does by default. Clear the filters, then filter again.
+
+```tsx
+import {useState} from "react";
+import {Button, EmptyState} from "@aurea-uds/react";
+
+export function Example() {
+  const [filtered, setFiltered] = useState(true);
+
+  return (
+    <>
+      {filtered ? (
+        <EmptyState framed icon="magnifying-glass" titleAs="h3" title="No projects match"
+          description="Nothing is tagged “Archived” and “Urgent” at the same time."
+          action={<Button variant="primary" onPress={() => setFiltered(false)}>Clear the filters</Button>} />
+      ) : (
+        <Button onPress={() => setFiltered(true)}>Filter again</Button>
+      )}
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -9871,6 +10011,71 @@ export function Example() {
     <>
       <Grid minColumnWidth="sm">…</Grid>
       <Grid minColumnWidth={160}>…</Grid>
+      <Grid minColumnWidth="lg">…</Grid>
+    </>
+  );
+}
+```
+
+### Cards that never get narrower than 20rem
+
+min="lg" makes every column at least 20rem: four products sit in a row on a wide screen and stack on a phone, without a breakpoint. Add a few to the cart; widen and narrow the window.
+
+```tsx
+import {useState} from "react";
+import {Button, Card, Grid, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [cart, setCart] = useState(0);
+
+  return (
+    <>
+      <Grid min="lg">
+        {products.map((p) => (
+          <Card key={p.name}>
+            <Text weight="semibold">{p.name}</Text>
+            <Text color="muted">${p.price}</Text>
+            <Button size="sm" onPress={() => setCart(cart + 1)}>Add to cart</Button>
+          </Card>
+        ))}
+      </Grid>
+      <Text>Cart: {cart} items.</Text>
+    </>
+  );
+}
+```
+
+### The twelve columns
+
+With columns={12}, each Grid.Item takes span columns of the twelve. Choose a layout for the main area and the side panel; below, every split of the twelve.
+
+```tsx
+import {useState} from "react";
+import {Grid, GridSpan, SegmentedControl} from "@aurea-uds/react";
+
+export function Example() {
+  const [split, setSplit] = useState<GridSpan>("8");
+
+  return (
+    <>
+      <SegmentedControl label="Layout" value={split} onChange={(v) => setSplit(v as GridSpan)} items={layouts} />
+      <Grid columns={12}>
+        <Grid.Item span={split}>Main</Grid.Item>
+        <Grid.Item span={String(12 - Number(split)) as GridSpan}>Side</Grid.Item>
+      </Grid>
+      
+      <Grid columns={12}>
+        <Grid.Item span="8">8</Grid.Item>
+        <Grid.Item span="4">4</Grid.Item>
+        <Grid.Item span="9">9</Grid.Item>
+        <Grid.Item span="3">3</Grid.Item>
+        <Grid.Item span="10">10</Grid.Item>
+        <Grid.Item span="2">2</Grid.Item>
+        <Grid.Item span="11">11</Grid.Item>
+        <Grid.Item span="1">1</Grid.Item>
+        <Grid.Item span="6">6</Grid.Item>
+        <Grid.Item span="6">6</Grid.Item>
+      </Grid>
     </>
   );
 }
@@ -10129,6 +10334,30 @@ export function Example() {
       <Heading level={3} align="center">Heading, center</Heading>
       <Heading level={3} align="end">Heading, end</Heading>
       <Heading level={3} align="justify">Heading, justify</Heading>
+    </>
+  );
+}
+```
+
+### Cut with an ellipsis
+
+truncate keeps the text on one line and cuts it with an ellipsis when the column is too narrow. Turn the narrow column on and off.
+
+```tsx
+import {useState} from "react";
+import {Card, Heading, Paragraph, Switch, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [narrow, setNarrow] = useState(true);
+
+  return (
+    <>
+      <Switch label="Narrow column" checked={narrow} onCheckedChange={setNarrow} />
+      <Card style={{width: narrow ? "14rem" : "100%"}}>
+        <Heading level={3} truncate>Quarterly report for the finance team</Heading>
+        <Paragraph truncate>Sent by Writer on Monday, with the figures of every store.</Paragraph>
+        <Text truncate color="muted" title={fileName}>{fileName}</Text>
+      </Card>
     </>
   );
 }
@@ -12883,6 +13112,30 @@ export function Example() {
 }
 ```
 
+### Cut with an ellipsis
+
+truncate keeps the text on one line and cuts it with an ellipsis when the column is too narrow. Turn the narrow column on and off.
+
+```tsx
+import {useState} from "react";
+import {Card, Heading, Paragraph, Switch, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [narrow, setNarrow] = useState(true);
+
+  return (
+    <>
+      <Switch label="Narrow column" checked={narrow} onCheckedChange={setNarrow} />
+      <Card style={{width: narrow ? "14rem" : "100%"}}>
+        <Heading level={3} truncate>Quarterly report for the finance team</Heading>
+        <Paragraph truncate>Sent by Writer on Monday, with the figures of every store.</Paragraph>
+        <Text truncate color="muted" title={fileName}>{fileName}</Text>
+      </Card>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -14312,6 +14565,27 @@ export function Example() {
 }
 ```
 
+### Filling a card
+
+fullWidth fills the row: each segment grows from its own label and never shrinks below it. Switch the calendar view.
+
+```tsx
+import {useState} from "react";
+import {SegmentedControl, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [view, setView] = useState("week");
+
+  return (
+    <>
+      <SegmentedControl label="Calendar view" fullWidth value={view} onChange={setView}
+        items={[{value: "day", label: "Day"}, {value: "week", label: "Week"}, {value: "month", label: "Month"}]} />
+      <Text>{counts[view]}</Text>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -15315,6 +15589,31 @@ export function Example() {
     <Skeleton isLoading={loading} width="60%" height="0.875rem">
       <p>Twelve new messages since yesterday.</p>
     </Skeleton>
+  );
+}
+```
+
+### Loading, with the small corner
+
+radius="sm" is the usual corner of a line of text; isLoading swaps the box for the real content when it arrives. Press Reload.
+
+```tsx
+import {useState} from "react";
+import {Button, Skeleton, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [loading, setLoading] = useState(false);
+
+  return (
+    <>
+      <Skeleton isLoading={loading} radius="sm" width="60%">
+        <Text weight="semibold">Kate Moore</Text>
+      </Skeleton>
+      <Skeleton isLoading={loading} radius="sm" width="90%">
+        <Text color="muted">Product designer in Lisbon.</Text>
+      </Skeleton>
+      <Button size="sm" onPress={reload} disabled={loading}>Reload</Button>
+    </>
   );
 }
 ```
@@ -16974,6 +17273,30 @@ export function Example() {
 }
 ```
 
+### Cut with an ellipsis
+
+truncate keeps the text on one line and cuts it with an ellipsis when the column is too narrow. Turn the narrow column on and off.
+
+```tsx
+import {useState} from "react";
+import {Card, Heading, Paragraph, Switch, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [narrow, setNarrow] = useState(true);
+
+  return (
+    <>
+      <Switch label="Narrow column" checked={narrow} onCheckedChange={setNarrow} />
+      <Card style={{width: narrow ? "14rem" : "100%"}}>
+        <Heading level={3} truncate>Quarterly report for the finance team</Heading>
+        <Paragraph truncate>Sent by Writer on Monday, with the figures of every store.</Paragraph>
+        <Text truncate color="muted" title={fileName}>{fileName}</Text>
+      </Card>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -17648,6 +17971,30 @@ export function Example() {
         <Toggle value="italic">Italic</Toggle>
         <Toggle value="underline">Underline</Toggle>
       </ToggleGroup>
+    </>
+  );
+}
+```
+
+### Filling the panel
+
+fullWidth fills the parent's width and shares it equally between the toggles. Choose an alignment.
+
+```tsx
+import {useState} from "react";
+import {Text, Toggle, ToggleGroup} from "@aurea-uds/react";
+
+export function Example() {
+  const [align, setAlign] = useState<("start" | "center" | "end")[]>(["start"]);
+
+  return (
+    <>
+      <ToggleGroup label="Alignment" fullWidth value={align} onValueChange={(v) => setAlign(v as typeof align)}>
+        <Toggle value="start">Left</Toggle>
+        <Toggle value="center">Centre</Toggle>
+        <Toggle value="end">Right</Toggle>
+      </ToggleGroup>
+      <Text align={align[0]} style={{display: "block"}}>The quarterly report is ready.</Text>
     </>
   );
 }
