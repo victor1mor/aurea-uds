@@ -32,6 +32,8 @@ import {ComAtual, ComIndice, ComOrdem, ComTrilha, ComValor, NavComAtual} from ".
 const AppShellVivo = (p) => h(ComAtual, {componente: A.AppShell, valor: "currentNavId", lista: "navItems", ...p});
 // O exemplo de cada valor de variação, com o código e a peça da mesma lista (bloco 1, o catálogo fiel — 23/10/2026).
 import {cada, eixo} from "./_eixos.mjs";
+// Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
+import {Pedido, CodigoDeVerificacao, SenhaNova} from "./_campos-vivos.mjs";
 
 // O lote 124 — os números que rolam no KPI, e o brilho de "trabalhando" no Text, com o botão que liga e desliga.
 function KPIQueRola() {
@@ -2928,6 +2930,15 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
         render: () => h("div", {style: {width: "min(320px, 100%)"}},
           h(A.Field, {label: "Password"}, h(A.PasswordField, {leading: h(A.Icon, {name: "lock"}), formatOnBlur: (t) => t.trim(), defaultValue: "  correct-horse  "}))),
       },
+      {
+        title: "Shown from the start",
+        description: "defaultVisible starts with the password showing, for a new password the person is choosing; the eye still hides it.",
+        code: `<Field label="New password" hint="Shown while you type it; the eye hides it.">
+  <PasswordField defaultVisible autoComplete="new-password" />
+</Field>
+<Button type="submit" variant="primary">Save the password</Button>`,
+        render: () => h(SenhaNova),
+      },
     ],
   },
 
@@ -3010,6 +3021,27 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
 </Field>`,
         render: () => h(A.Field, {label: "Seats", error: "Pick at least one seat"}, h(A.NumberField, {defaultValue: 0, min: 0})),
       },
+      {
+        title: "Required, read only and turned off, in an order",
+        description: "required keeps the form from going without a quantity; readOnly shows a number the person cannot change — the total follows the quantity, and its − and + stay still; disabled turns a field off until something else allows it. Fill in the quantity, turn the coupon on, and place the order.",
+        code: `const [qty, setQty] = useState<number | null>(null);
+const [coupon, setCoupon] = useState(false);
+
+<form onSubmit={placeOrder}>
+  <Field label="Quantity" required>
+    <NumberField name="qty" required min={1} max={20} value={qty} onValueChange={setQty} />
+  </Field>
+  <Field label="Total" hint="$12 each. It follows the quantity.">
+    <NumberField readOnly value={(qty ?? 0) * 12} format={{style: "currency", currency: "USD"}} locale="en-US" />
+  </Field>
+  <Switch label="I have a coupon" checked={coupon} onCheckedChange={setCoupon} />
+  <Field label="Discount (%)">
+    <NumberField disabled={!coupon} defaultValue={10} min={0} max={50} />
+  </Field>
+  <Button type="submit" variant="primary">Place the order</Button>
+</form>`,
+        render: () => h(Pedido),
+      },
     ],
   },
   // 0.33.0: o segundo com `groupSize`, o tracinho do 3 + 3 da referência.
@@ -3036,6 +3068,21 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
 </Field>`,
         render: () => h(A.Field, {label: "Verification code", error: "That code did not match"},
           h(A.OTPField, {length: 6, defaultValue: "123"})),
+      },
+      {
+        title: "Required, hidden and turned off while checking",
+        description: "required keeps the form from going without the code; mask hides the digits like a password; disabled holds the boxes while the code is checked. Type six digits and verify.",
+        code: `const [code, setCode] = useState("");
+const [hidden, setHidden] = useState(true);
+const [checking, setChecking] = useState(false);
+
+<form onSubmit={verify}>
+  <OTPField length={6} label="Verification code" required mask={hidden} disabled={checking}
+    value={code} onValueChange={setCode} />
+  <Switch label="Hide the code" checked={hidden} onCheckedChange={setHidden} />
+  <Button type="submit" variant="primary" loading={checking}>Verify</Button>
+</form>`,
+        render: () => h(CodigoDeVerificacao),
       },
     ],
   },

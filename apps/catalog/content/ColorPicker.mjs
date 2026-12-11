@@ -2,6 +2,8 @@
 // da moldura, e a área, a trilha, as amostras e o campo do código funcionam.
 import {createElement as h, useState} from "react";
 import {ColorArea, ColorField, ColorPicker, Select, Slider} from "../../../packages/react/dist/index.js";
+// Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
+import {CorTravada} from "./_campos-vivos.mjs";
 
 const PALETA = [
   {color: "#0485f7", label: "Ocean"}, {color: "#16a34a", label: "Forest"}, {color: "#f0c200", label: "Aurea yellow"},
@@ -120,6 +122,17 @@ const channels: Record<ColorSpace, ColorChannel[]> = {hsb: ["hue", "saturation",
 </ColorPicker>`,
       embed: true,
       render: () => h(ComTrilhas),
+    },
+    {
+      title: "Locked",
+      description: "disabled: the trigger does not open. Unlock the brand colour, pick another, and lock it again.",
+      code: `const [colour, setColour] = useState("#0485f7");
+const [locked, setLocked] = useState(true);
+
+<ColorPicker label="Brand colour" value={colour} onValueChange={setColour} disabled={locked} />
+<Switch label="Lock the brand colour" checked={locked} onCheckedChange={setLocked} />`,
+      embed: true,
+      render: () => h(CorTravada),
     },
   ],
 };

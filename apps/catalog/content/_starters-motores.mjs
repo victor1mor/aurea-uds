@@ -4,8 +4,17 @@
 // O gerador junta os dois arquivos — para ele é uma lista só — e a página de um componente DAQUI carrega o
 // `assets/live-motores.js`, que traz os motores; as outras carregam o `assets/live.js`, leve. Componente novo com motor
 // opcional entra AQUI, e não no `_starters.mjs`.
-import {createElement as h} from "react";
+import {createElement as h, useState} from "react";
 import {CodeEditor} from "../../../packages/react/dist/code-editor.js";
+import {Stack, Switch} from "../../../packages/react/dist/index.js";
+
+// Auditoria Codex, lote C, grupo W3 (11/12/2026): o editor que trava e destrava sem perder o texto (`readOnly`).
+function EditorQueTrava() {
+  const [locked, setLocked] = useState(true);
+  return h(Stack, {gap: "normal", style: wide},
+    h(CodeEditor, {defaultValue: "const total = items.reduce((n, i) => n + i.price, 0);", readOnly: locked}),
+    h(Switch, {label: "Read only", checked: locked, onCheckedChange: setLocked}));
+}
 import {DataGrid} from "../../../packages/react/dist/data-grid.js";
 import {QRCode} from "../../../packages/react/dist/qrcode.js";
 import {DependencyGraph} from "../../../packages/react/dist/graph.js";
@@ -120,6 +129,20 @@ export default {
 />`,
     render: () => h("div", {style: wide}, h(CodeEditor,
       {defaultValue: "const total = items.reduce((n, i) => n + i.price, 0);"})),
+    examples: [
+      {
+        title: "Read only, switched live",
+        description: "readOnly stops typing and keeps everything else: the text, the selection, the history and the copy. "
+          + "Turning it off and on does not rebuild the editor. Try to type, then turn Read only off.",
+        code: `import {javascript} from "@codemirror/lang-javascript";
+
+const [locked, setLocked] = useState(true);
+
+<CodeEditor defaultValue={source} extensions={[javascript()]} readOnly={locked} />
+<Switch label="Read only" checked={locked} onCheckedChange={setLocked} />`,
+        render: () => h(EditorQueTrava),
+      },
+    ],
   },
   DataGrid: {
     install: 'import {DataGrid} from "@aurea-uds/react/data-grid";',

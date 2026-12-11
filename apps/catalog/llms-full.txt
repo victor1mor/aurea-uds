@@ -6440,6 +6440,30 @@ export function Example() {
 }
 ```
 
+## Examples
+
+### Read only, switched live
+
+readOnly stops typing and keeps everything else: the text, the selection, the history and the copy. Turning it off and on does not rebuild the editor. Try to type, then turn Read only off.
+
+```tsx
+import {javascript} from "@codemirror/lang-javascript";
+import {useState} from "react";
+import {Switch} from "@aurea-uds/react";
+import {CodeEditor} from "@aurea-uds/react/code-editor";
+
+export function Example() {
+  const [locked, setLocked] = useState(true);
+
+  return (
+    <>
+      <CodeEditor defaultValue={source} extensions={[javascript()]} readOnly={locked} />
+      <Switch label="Read only" checked={locked} onCheckedChange={setLocked} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -7048,6 +7072,27 @@ export function Example() {
 }
 ```
 
+### Locked
+
+disabled: the trigger does not open. Unlock the brand colour, pick another, and lock it again.
+
+```tsx
+import {useState} from "react";
+import {ColorPicker, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [colour, setColour] = useState("#0485f7");
+  const [locked, setLocked] = useState(true);
+
+  return (
+    <>
+      <ColorPicker label="Brand colour" value={colour} onValueChange={setColour} disabled={locked} />
+      <Switch label="Lock the brand colour" checked={locked} onCheckedChange={setLocked} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -7471,6 +7516,30 @@ import {Combobox} from "@aurea-uds/react";
 
 export function Example() {
   return <Combobox label="Component" placeholder="Search…" items={items} disabled />;
+}
+```
+
+### Required, with the error outside a Field
+
+The form will not continue without a country. Outside a Field the app passes aria-invalid and points aria-describedby at its own message, so the field turns red and the reader hears why. Press Continue with the field empty, then pick one.
+
+```tsx
+import {useState} from "react";
+import {Button, Combobox, ComboboxOption, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [country, setCountry] = useState<ComboboxOption | null>(null);
+  const [tried, setTried] = useState(false);
+  const missing = tried && !country;
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); setTried(true); }}>
+      <Combobox label="Ship to" placeholder="Search a country…" items={countries} value={country}
+        onValueChange={setCountry} aria-invalid={missing} aria-describedby="ship-error" />
+      {missing && <Text id="ship-error" tone="danger">Pick a country to ship to.</Text>}
+      <Button type="submit" variant="primary">Continue</Button>
+    </form>
+  );
 }
 ```
 
@@ -8436,6 +8505,35 @@ export function Example() {
 }
 ```
 
+### A filter bar of dates
+
+icon={false} drops the calendar icon in a tight row; disabled turns both off when any date will do; aria-invalid turns the end red while it comes before the start, and aria-describedby reads why. Move the end after the start, then turn Any date on.
+
+```tsx
+import {useState} from "react";
+import {Cluster, Switch, Text} from "@aurea-uds/react";
+import {DatePicker} from "@aurea-uds/react/calendar";
+
+export function Example() {
+  const [from, setFrom] = useState<Date | undefined>(new Date(2026, 7, 12));
+  const [to, setTo] = useState<Date | undefined>(new Date(2026, 7, 9));
+  const [anyDate, setAnyDate] = useState(false);
+  const wrong = !anyDate && !!from && !!to && to < from;
+
+  return (
+    <>
+      <Cluster>
+        <DatePicker aria-label="From" icon={false} disabled={anyDate} value={from} onChange={setFrom} />
+        <DatePicker aria-label="To" icon={false} disabled={anyDate} value={to} onChange={setTo}
+          aria-invalid={wrong} aria-describedby="dates-error" />
+      </Cluster>
+      {wrong && <Text id="dates-error" tone="danger">The end comes before the start.</Text>}
+      <Switch label="Any date" checked={anyDate} onCheckedChange={setAnyDate} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -9279,6 +9377,40 @@ export function Example() {
 }
 ```
 
+### Labels beside the field
+
+With orientation="horizontal", labelWidth="auto" sizes the label column to that field's own label — right for a field on its own. Fields stacked in a form line up only with a width they share, here var(--space-16), instead of the 12rem token. Edit and send either form.
+
+```tsx
+import {useState} from "react";
+import {Button, Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  const [joined, setJoined] = useState(false);
+
+  return (
+    <>
+      <form onSubmit={(e) => { e.preventDefault(); setJoined(true); }}>
+        <Field label="Email" orientation="horizontal" labelWidth="auto">
+          <Input type="email" defaultValue="kate@example.com" />
+        </Field>
+        <Button type="submit" variant="primary">{joined ? "Subscribed" : "Subscribe"}</Button>
+      </form>
+      
+      <form onSubmit={save}>
+        <Field label="Name" orientation="horizontal" labelWidth="var(--space-16)">
+          <Input defaultValue="Kate Moore" />
+        </Field>
+        <Field label="City" orientation="horizontal" labelWidth="var(--space-16)">
+          <Input defaultValue="Lisbon" />
+        </Field>
+        <Button type="submit" variant="primary">Save</Button>
+      </form>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -9419,6 +9551,27 @@ import {FileInput} from "@aurea-uds/react";
 
 export function Example() {
   return <FileInput label="Attachments" hint="Available after you save the draft" disabled />;
+}
+```
+
+### Thumbnails and checksums
+
+preview shows a thumbnail of each image in the place of the document icon; checksum computes the SHA-256 of each file in the browser and shows its first eight digits. Choose a few images.
+
+```tsx
+import {useState} from "react";
+import {FileInput, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [files, setFiles] = useState<File[]>([]);
+
+  return (
+    <>
+      <FileInput label="Photos" hint="Images, up to 5 MB each" accept="image/*" multiple
+        maxSize={5 * 1024 * 1024} preview checksum onFilesChange={setFiles} />
+      <Text color="muted">{files.length ? `${files.length} ready to send.` : "Nothing chosen yet."}</Text>
+    </>
+  );
 }
 ```
 
@@ -12044,6 +12197,30 @@ export function Example() {
 }
 ```
 
+### At least one, with the error outside a Field
+
+The same route as Combobox: aria-invalid and aria-describedby go to the input, where the reader announces them. Press Save with nothing chosen, then add a topic.
+
+```tsx
+import {useState} from "react";
+import {Button, ComboboxOption, MultiCombobox, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [topics, setTopics] = useState<ComboboxOption[]>([]);
+  const [tried, setTried] = useState(false);
+  const missing = tried && topics.length === 0;
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); setTried(true); }}>
+      <MultiCombobox label="Topics you follow" placeholder="Add a topic…" items={allTopics} value={topics}
+        onValueChange={setTopics} aria-invalid={missing} aria-describedby="topics-error" />
+      {missing && <Text id="topics-error" tone="danger">Pick at least one topic.</Text>}
+      <Button type="submit" variant="primary">Save</Button>
+    </form>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -12366,6 +12543,36 @@ export function Example() {
 }
 ```
 
+### Required, read only and turned off, in an order
+
+required keeps the form from going without a quantity; readOnly shows a number the person cannot change — the total follows the quantity, and its − and + stay still; disabled turns a field off until something else allows it. Fill in the quantity, turn the coupon on, and place the order.
+
+```tsx
+import {useState} from "react";
+import {Button, Field, NumberField, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [qty, setQty] = useState<number | null>(null);
+  const [coupon, setCoupon] = useState(false);
+
+  return (
+    <form onSubmit={placeOrder}>
+      <Field label="Quantity" required>
+        <NumberField name="qty" required min={1} max={20} value={qty} onValueChange={setQty} />
+      </Field>
+      <Field label="Total" hint="$12 each. It follows the quantity.">
+        <NumberField readOnly value={(qty ?? 0) * 12} format={{style: "currency", currency: "USD"}} locale="en-US" />
+      </Field>
+      <Switch label="I have a coupon" checked={coupon} onCheckedChange={setCoupon} />
+      <Field label="Discount (%)">
+        <NumberField disabled={!coupon} defaultValue={10} min={0} max={50} />
+      </Field>
+      <Button type="submit" variant="primary">Place the order</Button>
+    </form>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -12443,6 +12650,30 @@ export function Example() {
     <Field label="Verification code" error="That code did not match">
       <OTPField length={6} defaultValue="123" />
     </Field>
+  );
+}
+```
+
+### Required, hidden and turned off while checking
+
+required keeps the form from going without the code; mask hides the digits like a password; disabled holds the boxes while the code is checked. Type six digits and verify.
+
+```tsx
+import {useState} from "react";
+import {Button, OTPField, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [code, setCode] = useState("");
+  const [hidden, setHidden] = useState(true);
+  const [checking, setChecking] = useState(false);
+
+  return (
+    <form onSubmit={verify}>
+      <OTPField length={6} label="Verification code" required mask={hidden} disabled={checking}
+        value={code} onValueChange={setCode} />
+      <Switch label="Hide the code" checked={hidden} onCheckedChange={setHidden} />
+      <Button type="submit" variant="primary" loading={checking}>Verify</Button>
+    </form>
   );
 }
 ```
@@ -12746,6 +12977,25 @@ export function Example() {
     <Field label="Password">
       <PasswordField leading={<Icon name="lock" />} formatOnBlur={(text) => text.trim()} />
     </Field>
+  );
+}
+```
+
+### Shown from the start
+
+defaultVisible starts with the password showing, for a new password the person is choosing; the eye still hides it.
+
+```tsx
+import {Button, Field, PasswordField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Field label="New password" hint="Shown while you type it; the eye hides it.">
+        <PasswordField defaultVisible autoComplete="new-password" />
+      </Field>
+      <Button type="submit" variant="primary">Save the password</Button>
+    </>
   );
 }
 ```
@@ -13216,6 +13466,33 @@ export function Example() {
 }
 ```
 
+### A column of choices in a table
+
+labelHidden keeps each label for the screen reader and out of sight: the row already says what the radio picks. Choose a shipping option; the total follows.
+
+```tsx
+import {useState} from "react";
+import {Radio, Table} from "@aurea-uds/react";
+
+export function Example() {
+  const [ship, setShip] = useState("std");
+
+  return (
+    <Table fit caption="Shipping options">
+      <thead><tr><th><span className="sr-only">Choose</span></th><th>Shipping</th><th>Arrives</th><th>Price</th></tr></thead>
+      <tbody>
+        {options.map((o) => (
+          <tr key={o.id}>
+            <td><Radio name="shipping" value={o.id} label={o.name} labelHidden checked={ship === o.id} onChange={() => setShip(o.id)} /></td>
+            <td>{o.name}</td><td>{o.arrives}</td><td>{o.price}</td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -13354,6 +13631,31 @@ export function Example() {
       <Radio value="standard" label="Standard" description="Three to five days" />
       <Radio value="express" label="Express" description="Tomorrow" />
     </RadioGroup>
+  );
+}
+```
+
+### A scale of bare options
+
+labelHidden on each RadioGroup.Item keeps the number for the screen reader; the ends of the scale are written once, under the row. Choose a number.
+
+```tsx
+import {useState} from "react";
+import {Cluster, RadioGroup, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [score, setScore] = useState("");
+
+  return (
+    <>
+      <RadioGroup label="How easy was the setup?" orientation="horizontal" value={score} onValueChange={setScore}>
+        {["1", "2", "3", "4", "5"].map((n) => <RadioGroup.Item key={n} value={n} label={n} labelHidden />)}
+      </RadioGroup>
+      <Cluster style={{justifyContent: "space-between"}}>
+        <Text color="muted">Very hard</Text>
+        <Text color="muted">Very easy</Text>
+      </Cluster>
+    </>
   );
 }
 ```
@@ -14136,6 +14438,29 @@ export function Example() {
       <Field label="Sort by"><Select chevron="sort-ascending">…</Select></Field>
       <Field label="Sort by"><Select chevron={false}>…</Select></Field>
     </>
+  );
+}
+```
+
+### Required in a form
+
+required: the form will not submit until a plan is chosen — press Subscribe with nothing chosen, then choose one.
+
+```tsx
+import {useState} from "react";
+import {Button, Field, Select} from "@aurea-uds/react";
+
+export function Example() {
+  const [plan, setPlan] = useState("");
+
+  return (
+    <form onSubmit={subscribe}>
+      <Field label="Plan" required>
+        <Select name="plan" required placeholder="Choose a plan" value={plan} onValueChange={setPlan}
+          items={[{value: "free", label: "Free"}, {value: "pro", label: "Pro"}, {value: "scale", label: "Scale"}]} />
+      </Field>
+      <Button type="submit" variant="primary">Subscribe</Button>
+    </form>
   );
 }
 ```
@@ -16961,6 +17286,28 @@ export function Example() {
 }
 ```
 
+### Turned off by another choice
+
+disabled: no part of the field takes focus or changes. Here All day turns the time off; turn it on and off.
+
+```tsx
+import {useState} from "react";
+import {Field, Switch, TimeField} from "@aurea-uds/react";
+
+export function Example() {
+  const [allDay, setAllDay] = useState(false);
+
+  return (
+    <>
+      <Switch label="All day" checked={allDay} onCheckedChange={setAllDay} />
+      <Field label="Starts at">
+        <TimeField defaultValue="09:30" disabled={allDay} name="starts" />
+      </Field>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -17171,6 +17518,30 @@ export function Example() {
       </Toggle>
       <Toggle area label="Light"><Icon name="sun" /> Light</Toggle>
       <Toggle area="pill" variant="ghost">Sidebar</Toggle>
+    </>
+  );
+}
+```
+
+### Turned off while the document is locked
+
+disabled ignores the press and dims the toggle, keeping its place in the row. Make the text bold, then lock the document.
+
+```tsx
+import {useState} from "react";
+import {Switch, Toggle, ToggleGroup} from "@aurea-uds/react";
+
+export function Example() {
+  const [style, setStyle] = useState<string[]>([]);
+  const [locked, setLocked] = useState(false);
+
+  return (
+    <>
+      <ToggleGroup label="Text style" multiple value={style} onValueChange={setStyle}>
+        <Toggle value="bold" disabled={locked}>Bold</Toggle>
+        <Toggle value="italic" disabled={locked}>Italic</Toggle>
+      </ToggleGroup>
+      <Switch label="Lock the document" checked={locked} onCheckedChange={setLocked} />
     </>
   );
 }

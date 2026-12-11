@@ -88,6 +88,28 @@ export function Example() {
 }
 ```
 
+### Turned off by another choice
+
+disabled: no part of the field takes focus or changes. Here All day turns the time off; turn it on and off.
+
+```tsx
+import {useState} from "react";
+import {Field, Switch, TimeField} from "@aurea-uds/react";
+
+export function Example() {
+  const [allDay, setAllDay] = useState(false);
+
+  return (
+    <>
+      <Switch label="All day" checked={allDay} onCheckedChange={setAllDay} />
+      <Field label="Starts at">
+        <TimeField defaultValue="09:30" disabled={allDay} name="starts" />
+      </Field>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
