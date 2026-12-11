@@ -3689,6 +3689,10 @@ img,svg { display:block; }
 /* xs e xl também precisam de largura: sem isto a altura mudava e a largura ficava na do
    md, e o alvo só-ícone deixava de ser quadrado (achado na onda Actions, 24/07). */
 .btn-icon.btn-xl { width:var(--control-h-xl); }
+/* A largura inteira vence também no botão só de ícone (auditoria Codex, lote C, grupo W2 — o Victor, 11/12/2026, "Aprovo
+   tudo"): o `.btn-icon` acima vinha depois do `.btn-block` e o deixava com 36. Na referência a largura inteira vem depois
+   do só-ícone, e vence. Fica DEPOIS das larguras de cada tamanho, para vencer todas. */
+.btn-icon.btn-block { width:100%; }
 /* CloseButton (HER-12, 0.32.0) — o botão de fechar da referência, quase idêntico: 24 × 24, o X de
    16 no cinza neutro, esmaecido; escurece com o mouse (o `--secondary-hover` do `.btn-tertiary`) e
    encolhe para 93% ao apertar, como o dela. O canto é o nosso: círculo cheio. O tamanho do X vai no

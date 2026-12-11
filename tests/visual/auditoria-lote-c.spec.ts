@@ -107,3 +107,34 @@ test("o Playground do Input oferece aria-invalid, e o campo fica com erro", asyn
   await expect(palco.locator("input:not([type=checkbox])").first()).toHaveAttribute("aria-invalid", "true");
   await expect(palco).toContainText("aria-invalid");
 });
+
+// O GRUPO W2 (11/12/2026, o Victor: "Aprovo tudo"): o `IconButton` com `fullWidth` ocupa a linha. Era 36 em qualquer
+// largura — o `.btn-icon` vinha depois do `.btn-block` no CSS. Em cada tamanho, porque cada um tem a sua largura.
+// Provado contra o defeito: com `SITE` no site de antes do grupo W2, as larguras saem 26 a 50 (36 no md) e o teste reprova.
+test("W2: o IconButton com fullWidth ocupa a linha, em todo tamanho", async ({page}) => {
+  await page.goto(`${SITE}/iconbutton.html`);
+  const larguras = await page.evaluate(() => {
+    const caixa = document.createElement("div"); caixa.style.cssText = "width:300px"; document.body.prepend(caixa);
+    return ["", "btn-xs", "btn-sm", "btn-lg", "btn-xl"].map((t) => {
+      const b = document.createElement("button"); b.className = `btn btn-primary btn-icon btn-block ${t}`.trim(); caixa.append(b);
+      return Math.round(b.getBoundingClientRect().width);
+    });
+  });
+  expect(larguras).toEqual([300, 300, 300, 300, 300]);
+});
+
+test("W2: no exemplo do IconButton, o Send ocupa a linha do cartão e os três de anexo dividem a fileira", async ({page}) => {
+  await page.goto(`${SITE}/iconbutton.html`);
+  const det = page.locator("details.accordion-item").filter({has: page.locator("summary b", {hasText: /^Wide icon buttons$/})}).first();
+  await det.evaluate((d) => { (d as HTMLDetailsElement).open = true; });
+  const painel = det.locator("[data-vivo]").first();
+  await painel.scrollIntoViewIfNeeded();
+  await expect(painel).toHaveAttribute("data-ligada", "sim");
+  const enviar = painel.getByRole("button", {name: "Send"});
+  const fila = await painel.locator(".cluster").first().boundingBox();
+  expect((await enviar.boundingBox())!.width).toBeCloseTo(fila!.width, 0);
+  const anexos = await Promise.all(["Take a photo", "Pick an image", "Record audio"].map(async (n) => (await painel.getByRole("button", {name: n}).boundingBox())!.width));
+  expect(Math.max(...anexos) - Math.min(...anexos)).toBeLessThan(1);
+  await painel.getByRole("button", {name: "Take a photo"}).click();
+  await expect(painel).toContainText("Camera opened.");
+});

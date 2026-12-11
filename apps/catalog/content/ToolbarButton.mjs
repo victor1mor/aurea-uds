@@ -1,6 +1,8 @@
 import {createElement as h} from "react";
 import {Toolbar, ToolbarButton, ToolbarSeparator} from "../../../packages/react/dist/index.js";
 import {cada} from "./_eixos.mjs";
+// Auditoria Codex, lote C, grupo W2 (11/12/2026): o editor, a barra do painel estreito, os acabamentos e o link, funcionando.
+import {BarraDoEditor, BarraDaLista, AcabamentosDaBarra, LeitorDaBarra, DESCRICAO_DO_LEITOR} from "./_botoes-vivos.mjs";
 
 export default {
   description:
@@ -107,5 +109,81 @@ export default {
       valores: ["brand", "neutral", "contrast"],
       codigo: v => `<ToolbarButton pressed pressedStyle="${v}">Bold</ToolbarButton>`,
       peca: v => h(Toolbar, {label: `Format, ${v}`}, h(ToolbarButton, {pressed: true, pressedStyle: v}, "Bold"))}),
+    {
+      title: "An editor bar",
+      description: "pressed={bold} is the on state, and it starts off; Save goes busy with loadingText={false} and folds "
+        + "into a circle with only the spinner; Send keeps its width when the label gets shorter (keepWidth), and Copy, "
+        + "with keepWidth={false}, follows its label. Press them.",
+      code: `const [bold, setBold] = useState(false);
+const [italic, setItalic] = useState(false);
+
+<Toolbar label="Editor">
+  <ToolbarButton pressed={bold} onPress={() => setBold(!bold)}>Bold</ToolbarButton>
+  <ToolbarButton pressed={italic} onPress={() => setItalic(!italic)}>Italic</ToolbarButton>
+  <ToolbarSeparator />
+  <ToolbarButton loading={saving} loadingText={false} leadingIcon="floppy-disk" onPress={save}>Save</ToolbarButton>
+  <ToolbarButton variant="primary" keepWidth onPress={send}>{sent ? "Sent" : "Send to review"}</ToolbarButton>
+  <ToolbarButton appearance="soft" keepWidth={false} onPress={copy}>{copied ? "Copied" : "Copy the link"}</ToolbarButton>
+</Toolbar>
+<Text style={{fontWeight: bold ? 700 : 400, fontStyle: italic ? "italic" : "normal"}}>The quarterly report is ready.</Text>`,
+      render: () => h(BarraDoEditor),
+    },
+    {
+      title: "A bar in a narrow panel",
+      description: "grow shares the bar equally between the buttons that grow, and fullWidth takes the whole line. "
+        + "Add and remove fruit, then save.",
+      code: `const [items, setItems] = useState(["Apples"]);
+const [saved, setSaved] = useState(false);
+
+<Card>
+  <Stack gap="normal">
+    <Toolbar label="List">
+      <ToolbarButton grow leadingIcon="plus" onPress={add}>Add</ToolbarButton>
+      <ToolbarButton grow leadingIcon="trash" onPress={removeLast}>Remove</ToolbarButton>
+    </Toolbar>
+    <Text>{items.length ? items.join(", ") : "The list is empty."}</Text>
+    <Toolbar label="Save">
+      <ToolbarButton fullWidth variant="primary" onPress={() => setSaved(true)}>{saved ? "Saved" : "Save the list"}</ToolbarButton>
+    </Toolbar>
+  </Stack>
+</Card>`,
+      render: () => h(BarraDaLista),
+    },
+    {
+      title: "Finishes and quiet",
+      description: "The Button's finishes, chosen by the app: glow under the primary button, ring around a soft-filled "
+        + "one; quiet mutes the label one step smaller. Flip the switches; glow={false} and ring={false} take them off.",
+      code: `const [glow, setGlow] = useState(true);
+const [ring, setRing] = useState(true);
+const [quiet, setQuiet] = useState(false);
+
+<Toolbar label="Finishes">
+  <ToolbarButton variant="primary" glow={glow} onPress={publish}>Publish</ToolbarButton>
+  <ToolbarButton appearance="soft" tone="brand" ring={ring} onPress={share}>Share</ToolbarButton>
+  <ToolbarButton quiet={quiet} leadingIcon="gear" onPress={openSettings}>Settings</ToolbarButton>
+</Toolbar>
+<Switch label="glow" checked={glow} onCheckedChange={setGlow} />
+<Switch label="ring" checked={ring} onCheckedChange={setRing} />
+<Switch label="quiet" checked={quiet} onCheckedChange={setQuiet} />`,
+      render: () => h(AcabamentosDaBarra),
+    },
+    {
+      title: "Where a link opens",
+      description: DESCRICAO_DO_LEITOR,
+      code: `const [save, setSave] = useState(true);
+const next = "?page=2";
+
+<Toolbar label="Report">
+  <ToolbarButton href={next} target="_self">Next page</ToolbarButton>
+  <ToolbarButton href={next} target="_blank">New tab</ToolbarButton>
+  <ToolbarButton href={next} target="_parent">Page around</ToolbarButton>
+  <ToolbarButton href={next} target="_top">Whole window</ToolbarButton>
+  <ToolbarSeparator />
+  <ToolbarButton href="../llms.txt" target="_blank" download={save} leadingIcon="download-simple">Docs as text</ToolbarButton>
+</Toolbar>
+<Switch label="Save the file instead of opening it" checked={save} onCheckedChange={setSave} />`,
+      embed: true,
+      render: () => h(LeitorDaBarra),
+    },
   ],
 };
