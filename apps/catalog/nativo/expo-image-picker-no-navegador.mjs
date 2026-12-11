@@ -3,7 +3,17 @@
 // `capture` na câmera), que é o que a versão web da própria biblioteca faz; só as quatro funções que o `PhotoInput` chama.
 // O navegador sempre libera (não há o "negado" do aparelho), e a foto não traz a data (`takenAt` vazio): a página diz.
 const concedido = {granted: true, canAskAgain: true, status: "granted", expires: "never"};
-export const getCameraPermissionsAsync = async () => concedido;
+// O "negado de vez" do aparelho, simulado (lote C3, 11/12/2026): o exemplo do `offerSettings={false}` pede que a PRÓXIMA
+// pergunta responda como o sistema que já não pergunta mais (`canAskAgain: false`). Uma vez só; depois, o navegador volta
+// a liberar, e nenhum outro exemplo da página vê a recusa.
+const negadoDeVez = {granted: false, canAskAgain: false, status: "denied", expires: "never"};
+let recusarNaProxima = false;
+export const recusarAProximaDeVez = () => { recusarNaProxima = true; };
+export const getCameraPermissionsAsync = async () => {
+  if (!recusarNaProxima) return concedido;
+  recusarNaProxima = false;
+  return negadoDeVez;
+};
 export const requestCameraPermissionsAsync = async () => concedido;
 function escolher({capture = false, allowsMultipleSelection = false} = {}) {
   return new Promise((resolver) => {

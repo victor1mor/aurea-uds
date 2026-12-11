@@ -15,6 +15,13 @@ function Campo({rotulo, inicio, props}) {
   return h(Field, {label: rotulo}, h(DatePicker, {value: data, onChange: setData, ...props}));
 }
 
+// Sem o ícone (lote C3, 11/12/2026): o gatilho continua abrindo o calendário; a frase embaixo acompanha a data.
+function Lembrete() {
+  const [data, setData] = useState(new Date(2026, 9, 23));
+  return h(Field, {label: "Remind me on", hint: `Reminder set for ${curta(data)}.`},
+    h(DatePicker, {value: data, onChange: setData, icon: false, format: curta}));
+}
+
 export default {
   install: 'import {DatePicker} from "@aurea-uds/native/system";',
   description: "A field that opens the platform's own date or time picker: Aurea draws the trigger, the calendar is the system's — and in the browser, the browser's. One date, no range. It lives in @aurea-uds/native/system, with @react-native-community/datetimepicker as an optional peer.",
@@ -63,6 +70,16 @@ export default {
 </Field>`,
       render: () => h("div", {style: largura}, h(Campo, {rotulo: "Delivery", inicio: undefined,
         props: {minimumDate: new Date(2026, 9, 24), maximumDate: new Date(2026, 10, 30), format: curta, placeholder: "Choose a delivery day"}})),
+    },
+    {
+      title: "Without the icon",
+      description: "icon={false} removes the calendar at the end; the whole trigger still opens the picker.",
+      code: `const [day, setDay] = useState(new Date(2026, 9, 23));
+const short = (d: Date) => d.toLocaleDateString("en-GB", {day: "numeric", month: "short", year: "numeric"});
+<Field label="Remind me on" hint={\`Reminder set for \${short(day)}.\`}>
+  <DatePicker value={day} onChange={setDay} icon={false} format={short} />
+</Field>`,
+      render: () => h("div", {style: largura}, h(Lembrete)),
     },
     {
       title: "Disabled",
