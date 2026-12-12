@@ -131,6 +131,40 @@ export function Example() {
 }
 ```
 
+### Labels beside the field
+
+With orientation="horizontal", labelWidth="auto" sizes the label column to that field's own label — right for a field on its own. Fields stacked in a form line up only with a width they share, here var(--space-16), instead of the 12rem token. Edit and send either form.
+
+```tsx
+import {useState} from "react";
+import {Button, Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  const [joined, setJoined] = useState(false);
+
+  return (
+    <>
+      <form onSubmit={(e) => { e.preventDefault(); setJoined(true); }}>
+        <Field label="Email" orientation="horizontal" labelWidth="auto">
+          <Input type="email" defaultValue="kate@example.com" />
+        </Field>
+        <Button type="submit" variant="primary">{joined ? "Subscribed" : "Subscribe"}</Button>
+      </form>
+      
+      <form onSubmit={save}>
+        <Field label="Name" orientation="horizontal" labelWidth="var(--space-16)">
+          <Input defaultValue="Kate Moore" />
+        </Field>
+        <Field label="City" orientation="horizontal" labelWidth="var(--space-16)">
+          <Input defaultValue="Lisbon" />
+        </Field>
+        <Button type="submit" variant="primary">Save</Button>
+      </form>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

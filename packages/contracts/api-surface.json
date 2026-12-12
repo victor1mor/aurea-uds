@@ -3805,12 +3805,6 @@
           "propsType": "CloseButtonProps",
           "props": [
             {
-              "name": "keepWidth",
-              "optional": true,
-              "type": "boolean",
-              "values": null
-            },
-            {
               "name": "onPress",
               "optional": true,
               "type": "(e: React.MouseEvent<HTMLButtonElement>) => void",
@@ -3924,12 +3918,6 @@
               "values": null
             },
             {
-              "name": "keepWidth",
-              "optional": true,
-              "type": "boolean",
-              "values": null
-            },
-            {
               "name": "quiet",
               "optional": true,
               "type": "boolean",
@@ -4029,18 +4017,6 @@
                 "lg",
                 "xl"
               ]
-            },
-            {
-              "name": "keepWidth",
-              "optional": true,
-              "type": "boolean",
-              "values": null
-            },
-            {
-              "name": "grow",
-              "optional": true,
-              "type": "boolean",
-              "values": null
             },
             {
               "name": "mode",

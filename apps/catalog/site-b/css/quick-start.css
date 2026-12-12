@@ -40,6 +40,12 @@
 .qs-valores { display:flex; flex-wrap:wrap; gap:calc(var(--space-1) + var(--space-05)); margin-block-start:var(--space-3); }
 .qs-valor { font-family:var(--font-code); }
 
+/* No celular, a barra das etapas desce para uma linha só dela — isso é da peça (`Stepper variant="bar"`, AUR-003). A
+   faixa do site troca a cápsula pelo canto do cartão, porque passa a ter duas linhas. */
+@media (width < 48em) {
+  .qs-setup { border-radius:var(--radius-card); }
+}
+
 @media (width < 56.25em) {
   .qs-trilho { flex-direction:column; align-items:stretch; }
   .qs-alvos { flex-basis:auto; }

@@ -13,6 +13,7 @@
 import {readFileSync, existsSync} from "node:fs";
 import {join, dirname} from "node:path";
 import {pathToFileURL} from "node:url";
+import {doPacote} from "./aurea-instalada.mjs";
 
 // As peças DO APP que um exemplo usa de propósito (o seu formulário, a sua tela, o seu roteador). No código que se copia
 // elas saem num import à parte, de `./your-app`, com uma linha que diz que são do app — e não da Aurea. Peça em
@@ -66,17 +67,17 @@ export function nomesDoDts(dts, vistos = new Set()) {
 // O mapa nome → porta de um pacote, pelo `exports` dele. Os VALORES vêm do módulo montado (o que existe de verdade em
 // tempo de execução); os TIPOS, do `.d.ts` da mesma porta. A porta raiz ganha quando o nome sai por mais de uma.
 export async function portasDoPacote(raiz, pacote) {
-  const pj = JSON.parse(readFileSync(join(raiz, "packages", pacote, "package.json"), "utf8"));
+  const pj = JSON.parse(readFileSync(doPacote(raiz, pacote, "package.json"), "utf8"));
   const out = new Map();
   for (const [sub, alvo] of Object.entries(pj.exports)) {
     const js = typeof alvo === "string" ? alvo : alvo.import;
     if (!js?.endsWith(".js") || sub.includes("*") || /worker/.test(sub)) continue;
     const espec = pj.name + sub.slice(1);
     let nomes = [];
-    try { nomes = Object.keys(await import(pathToFileURL(join(raiz, "packages", pacote, js)).href)); }
-    catch { nomes = [...readFileSync(join(raiz, "packages", pacote, js.replace(/\.js$/, ".d.ts")), "utf8").matchAll(/export (?:declare )?(?:const|function|class) (\w+)/g)].map((m) => m[1]); }
+    try { nomes = Object.keys(await import(pathToFileURL(doPacote(raiz, pacote, js)).href)); }
+    catch { nomes = [...readFileSync(doPacote(raiz, pacote, js.replace(/\.js$/, ".d.ts")), "utf8").matchAll(/export (?:declare )?(?:const|function|class) (\w+)/g)].map((m) => m[1]); }
     for (const n of nomes) if (!out.has(n) || sub === ".") out.set(n, espec);
-    for (const n of nomesDoDts(join(raiz, "packages", pacote, js.replace(/\.js$/, ".d.ts")))) if (!out.has(n)) out.set(n, espec);
+    for (const n of nomesDoDts(doPacote(raiz, pacote, js.replace(/\.js$/, ".d.ts")))) if (!out.has(n)) out.set(n, espec);
   }
   return out;
 }
@@ -94,7 +95,7 @@ export async function portasDaWeb(raiz) {
 // depois o React Native e a área segura.
 export function portasDoNativo(raiz) {
   const mapa = new Map();
-  const dist = join(raiz, "packages/native/dist");
+  const dist = doPacote(raiz, "native", "dist");
   for (const [porta, dts] of [["@aurea-uds/native", "index.d.ts"], ["@aurea-uds/native/system", "sistema.d.ts"], ["@aurea-uds/native/system/file", "arquivo.d.ts"]]) {
     for (const n of nomesDoDts(join(dist, dts))) if (!mapa.has(n)) mapa.set(n, porta);
   }

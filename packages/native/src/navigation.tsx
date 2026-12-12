@@ -30,7 +30,7 @@
 // deste módulo — a de acessibilidade, logo abaixo.
 import * as React from "react";
 import {
-  Animated, Easing, Pressable, View, type ImageSourcePropType, type StyleProp, type ViewProps, type ViewStyle} from "react-native";
+  Animated, Easing, Pressable, View, useWindowDimensions, type ImageSourcePropType, type StyleProp, type ViewProps, type ViewStyle} from "react-native";
 import {SafeAreaInsetsContext, initialWindowMetrics} from "react-native-safe-area-context";
 
 import {useAnotarBottomNav} from "./barranav.js";
@@ -401,6 +401,10 @@ const folha = criarFolha((t: AureaTokens) => ({
   // `space3` no `--fill-2`, 6 (`space1` + `space05`) entre elas, a feita no `success400`.
   barraDeEtapas: {flexDirection: "row", alignItems: "center", gap: t.size.space4},
   partesDaBarra: {flex: 1, flexDirection: "row", gap: t.size.space1 + t.size.space05},
+  // No celular, a barra numa linha só dela: o nome e a conta em cima, a 12 (`space3`) da barra (a web: `row-gap`).
+  barraEmPilha: {gap: t.size.space3},
+  topoDaBarra: {flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: t.size.space4},
+  partesEmLinha: {flexDirection: "row", gap: t.size.space1 + t.size.space05},
   itemDaBarra: {flex: 1},
   toqueDaBarra: {minHeight: t.size.targetMin, justifyContent: "center"},
   parteDaBarra: {height: t.size.space3, ...canto(t.size.radiusFull), backgroundColor: preenchimento(t, 2)},
@@ -1114,6 +1118,7 @@ export function Stepper({
   const rtl = useDirecaoRtl();
   const vidas = useEtapasVivas(items.map((it) => it.state ?? "default"));
   const [largura, setLargura] = React.useState(0);
+  const janela = useWindowDimensions().width;
   if (variant === "path") {
     const comPontas = (startContent != null ? 1 : 0) + (endContent != null ? 1 : 0);
     const colunas = items.length + comPontas;
@@ -1169,11 +1174,20 @@ export function Stepper({
     );
   }
   if (variant === "bar") {
-    return (
-      <View style={[s.barraDeEtapas, style]} {...rest}>
-        {startContent != null && (typeof startContent === "string"
-          ? <Text size="sm" weight={600} numberOfLines={1}>{startContent}</Text> : startContent)}
-        <View accessibilityRole="list" accessibilityLabel={label ?? strings.stepperLabel} style={s.partesDaBarra}>
+    // No celular (abaixo do `breakpointMd`, os 48em da web), a barra desce para uma linha só dela, com o nome e a conta em
+    // cima (AUR-003; o Victor, 10/12/2026: "Na peça, para todos"). Ao lado do nome e da conta, cada parte ficava estreita
+    // demais para o dedo.
+    const emPilha = janela < breakpoints.breakpointMd;
+    const nome = startContent != null && (typeof startContent === "string"
+      ? <Text size="sm" weight={600} numberOfLines={1}>{startContent}</Text> : startContent);
+    const conta = endContent != null && (
+      <View accessibilityLiveRegion="polite">
+        {typeof endContent === "string" || typeof endContent === "number"
+          ? <Text size="xs" font="code" weight={600} numberOfLines={1}>{endContent}</Text> : endContent}
+      </View>
+    );
+    const lista = (
+        <View accessibilityRole="list" accessibilityLabel={label ?? strings.stepperLabel} style={emPilha ? s.partesEmLinha : s.partesDaBarra}>
           {items.map((it, n) => {
             const st = it.state ?? "default";
             const parte = <View style={[s.parteDaBarra, st === "done" && {backgroundColor: t.color.success400}]} />;
@@ -1201,12 +1215,18 @@ export function Stepper({
             );
           })}
         </View>
-        {endContent != null && (
-          <View accessibilityLiveRegion="polite">
-            {typeof endContent === "string" || typeof endContent === "number"
-              ? <Text size="xs" font="code" weight={600} numberOfLines={1}>{endContent}</Text> : endContent}
-          </View>
-        )}
+    );
+    if (emPilha) return (
+      <View style={[s.barraEmPilha, style]} {...rest}>
+        {(nome || conta) && <View style={s.topoDaBarra}>{nome}{conta}</View>}
+        {lista}
+      </View>
+    );
+    return (
+      <View style={[s.barraDeEtapas, style]} {...rest}>
+        {nome}
+        {lista}
+        {conta}
       </View>
     );
   }

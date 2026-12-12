@@ -11,12 +11,18 @@
 // `validate.py`, que roda antes, na CI.
 import {createHash} from "node:crypto";
 import {cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from "node:fs";
-import {dirname, join, relative} from "node:path";
+import {dirname, join, relative, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const origem = join(raiz, "apps", "catalog");
-const destino = join(raiz, "site-dist");
+// `--destino <pasta>`: outra pasta no lugar de `site-dist/` (a prova de paridade do AUR-016 monta duas lado a lado).
+const argDestino = process.argv.indexOf("--destino");
+const destino = argDestino > 0 ? resolve(process.argv[argDestino + 1]) : join(raiz, "site-dist");
+// A AUREA DE QUE O SITE FOI FEITO (AUR-016, 10/12/2026): `/aurea-pacotes.json` diz a versão e de onde a Aurea veio. Com
+// `--prova <arquivo>` (o que o `scripts/site-do-pacote.mjs` escreve), os sete pacotes, o sha256 e o resumo do registro;
+// sem ela, o site é o do checkout, e o arquivo diz isso.
+const argProva = process.argv.indexOf("--prova");
 
 /** Recurso de outro endereço numa página ou folha (o mesmo do check 45): o que a trava recusa. Link (<a href>) não conta. */
 export function recursosExternos(texto) {
@@ -130,6 +136,9 @@ if (isMain && conferir > 0) {
   // E os cabeçalhos de segurança, com o resumo de cada script embutido das páginas que vão sair (`cabecalhos`, acima).
   const htmls = arquivos(destino).filter((f) => f.endsWith(".html")).map((f) => readFileSync(f, "utf8"));
   writeFileSync(join(destino, "_headers"), cabecalhos(resumosDosScripts(htmls)));
+  const prova = argProva > 0 ? JSON.parse(readFileSync(resolve(process.argv[argProva + 1]), "utf8"))
+    : {origem: "checkout", versao: JSON.parse(readFileSync(join(raiz, "packages/react/package.json"), "utf8")).version};
+  writeFileSync(join(destino, "aurea-pacotes.json"), JSON.stringify(prova, null, 2) + "\n");
 
   const todos = arquivos(destino);
   const maus = [];
@@ -144,5 +153,5 @@ if (isMain && conferir > 0) {
     console.error("montar-site: sem index.html — a raiz do site sairia vazia");
     process.exit(1);
   }
-  console.log(`montar-site: ${todos.length} arquivos em site-dist/`);
+  console.log(`montar-site: ${todos.length} arquivos em ${relative(raiz, destino) || destino}/`);
 }

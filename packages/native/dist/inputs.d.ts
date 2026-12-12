@@ -157,7 +157,7 @@ export interface InputProps extends Omit<TextInputProps, "style" | "editable" | 
  * campo ativo.
  */
 export declare function Input({ value, defaultValue, onChangeText, placeholder, disabled, size, keyboardType, secureTextEntry, autoCapitalize, formatOnBlur, onBlur, onFocus, multiline, variant, invalid, style, testID, ...rest }: InputProps): React.JSX.Element;
-export interface TextareaProps extends InputProps {
+export interface TextareaProps extends Omit<InputProps, "multiline" | "secureTextEntry"> {
     /** Linhas visíveis. Vira altura mínima, porque no RN não há `rows`. */
     rows?: number;
 }

@@ -1,5 +1,7 @@
 import {createElement as h} from "react";
 import {MultiCombobox} from "../../../packages/react/dist/index.js";
+// Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
+import {AssuntosObrigatorios} from "./_campos-vivos.mjs";
 
 const stack = {display: "grid", gap: "var(--space-4)", width: "min(460px, 100%)"};
 const tags = [
@@ -94,6 +96,21 @@ export default {
       code: '<MultiCombobox label="Tags" items={tags} value={picked} disabled />',
       render: () => h("div", {style: stack},
         h(MultiCombobox, {label: "Tags", items: tags, value: [tags[0], tags[1]], disabled: true})),
+    },
+    {
+      title: "At least one, with the error outside a Field",
+      description: "The same route as Combobox: aria-invalid and aria-describedby go to the input, where the reader announces them. Press Save with nothing chosen, then add a topic.",
+      code: `const [topics, setTopics] = useState<ComboboxOption[]>([]);
+const [tried, setTried] = useState(false);
+const missing = tried && topics.length === 0;
+
+<form onSubmit={(e) => { e.preventDefault(); setTried(true); }}>
+  <MultiCombobox label="Topics you follow" placeholder="Add a topic…" items={allTopics} value={topics}
+    onValueChange={setTopics} aria-invalid={missing} aria-describedby="topics-error" />
+  {missing && <Text id="topics-error" tone="danger">Pick at least one topic.</Text>}
+  <Button type="submit" variant="primary">Save</Button>
+</form>`,
+      render: () => h(AssuntosObrigatorios),
     },
   ],
 };

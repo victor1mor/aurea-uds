@@ -84,6 +84,30 @@ export function Example() {
 }
 ```
 
+### Filling the panel
+
+fullWidth fills the parent's width and shares it equally between the toggles. Choose an alignment.
+
+```tsx
+import {useState} from "react";
+import {Text, Toggle, ToggleGroup} from "@aurea-uds/react";
+
+export function Example() {
+  const [align, setAlign] = useState<("start" | "center" | "end")[]>(["start"]);
+
+  return (
+    <>
+      <ToggleGroup label="Alignment" fullWidth value={align} onValueChange={(v) => setAlign(v as typeof align)}>
+        <Toggle value="start">Left</Toggle>
+        <Toggle value="center">Centre</Toggle>
+        <Toggle value="end">Right</Toggle>
+      </ToggleGroup>
+      <Text align={align[0]} style={{display: "block"}}>The quarterly report is ready.</Text>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

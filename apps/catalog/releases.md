@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.115.0
+
+December 12, 2026
+
+The horizontal Toolbar stays on one line and moves what does not fit into a More menu, the step bar gets 44-pixel touch targets, and every component variation on the site now has a working example.
+
+[Read full release notes →](https://aureauds.dev/release-v0-115-0.md)
+
 ## v0.114.0
 
 December 10, 2026

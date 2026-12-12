@@ -74,6 +74,31 @@ export function Example() {
 }
 ```
 
+### Loading, with the small corner
+
+radius="sm" is the usual corner of a line of text; isLoading swaps the box for the real content when it arrives. Press Reload.
+
+```tsx
+import {useState} from "react";
+import {Button, Skeleton, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [loading, setLoading] = useState(false);
+
+  return (
+    <>
+      <Skeleton isLoading={loading} radius="sm" width="60%">
+        <Text weight="semibold">Kate Moore</Text>
+      </Skeleton>
+      <Skeleton isLoading={loading} radius="sm" width="90%">
+        <Text color="muted">Product designer in Lisbon.</Text>
+      </Skeleton>
+      <Button size="sm" onPress={reload} disabled={loading}>Reload</Button>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

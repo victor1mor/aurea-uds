@@ -1,11 +1,22 @@
 // O LinkButton do nativo no site (bloco 1, o 5-A — 23/10/2026): o botão-texto que encosta na margem, rodando pelo
 // `react-native-web`. Todo valor das props do tipo em exemplo (`api-surface-native.json`).
-import {createElement as h} from "react";
+import {createElement as h, useRef, useState} from "react";
 import {LinkButton, Stack, Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 const TONS = ["neutral", "brand", "info", "success", "warning", "danger"];
 const TAMANHOS = ["xs", "sm", "md", "lg", "xl"];
+
+// Segurar para confirmar (lote C3, 11/12/2026), o mesmo do Button: o toque sozinho não faz nada; segurado até o fim, age,
+// e o `holdConfirmed` controlado esvazia o botão de novo depois de um tempo.
+function Sair() {
+  const [saiu, setSaiu] = useState(false);
+  const relogio = useRef(null);
+  return h(Stack, {align: "start"},
+    h(LinkButton, {tone: "danger", leadingIcon: saiu ? "check" : "sign-out", holdConfirmed: saiu,
+      onHoldConfirm: () => { setSaiu(true); clearTimeout(relogio.current); relogio.current = setTimeout(() => setSaiu(false), 2600); }},
+      saiu ? "Signed out" : "Hold to sign out"));
+}
 
 export default {
   install: 'import {LinkButton} from "@aurea-uds/native";',
@@ -21,6 +32,8 @@ export default {
     icons: "A local icon registry, for when the provider's lacks a glyph.",
     pressed: "The state of a toggle, announced to the screen reader.",
     share: "What to share on the touch: {url?, title?, text?}. On a phone it opens the system share sheet.",
+    onHoldConfirm: "Hold to confirm, as on the Button: the touch alone does nothing; held for holdDuration, it runs and the phone vibrates.",
+    holdConfirmed: "The confirmed state, controlled: false empties the button again. Without it, the button confirms once.",
   },
   examples: [
     {
@@ -45,6 +58,15 @@ export default {
       render: () => h("div", {style: {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-4)"}},
         h(LinkButton, {leadingIcon: "arrow-left", onPress: () => {}}, "Back to the list"),
         h(LinkButton, {tone: "brand", trailingIcon: "arrow-right", onPress: () => {}}, "See every plan")),
+    },
+    {
+      title: "Hold to confirm",
+      description: "onHoldConfirm: the fill grows while the finger holds; let go early and it springs back. holdConfirmed, controlled, empties it again.",
+      code: `<LinkButton tone="danger" leadingIcon={out ? "check" : "sign-out"}
+  holdConfirmed={out} onHoldConfirm={() => setOut(true)}>
+  {out ? "Signed out" : "Hold to sign out"}
+</LinkButton>`,
+      render: () => h(Sair),
     },
   ],
 };

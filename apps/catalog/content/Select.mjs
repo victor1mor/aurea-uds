@@ -1,5 +1,7 @@
 import {createElement as h} from "react";
 import {Select, Field} from "../../../packages/react/dist/index.js";
+// Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
+import {PlanoObrigatorio} from "./_campos-vivos.mjs";
 
 const stack = {display: "grid", gap: "var(--space-4)", width: "min(420px, 100%)"};
 
@@ -96,6 +98,20 @@ export default {
           items: [{value: "new", label: "Newest first"}, {value: "old", label: "Oldest first"}]})),
         h(Field, {label: "Sort by (no arrow)"}, h(Select, {chevron: false, defaultValue: "new",
           items: [{value: "new", label: "Newest first"}, {value: "old", label: "Oldest first"}]}))),
+    },
+    {
+      title: "Required in a form",
+      description: "required: the form will not submit until a plan is chosen — press Subscribe with nothing chosen, then choose one.",
+      code: `const [plan, setPlan] = useState("");
+
+<form onSubmit={subscribe}>
+  <Field label="Plan" required>
+    <Select name="plan" required placeholder="Choose a plan" value={plan} onValueChange={setPlan}
+      items={[{value: "free", label: "Free"}, {value: "pro", label: "Pro"}, {value: "scale", label: "Scale"}]} />
+  </Field>
+  <Button type="submit" variant="primary">Subscribe</Button>
+</form>`,
+      render: () => h(PlanoObrigatorio),
     },
   ],
 };
