@@ -169,3 +169,83 @@ test("a barra em pé não muda: sem o More e sem a linha única", async ({page: 
   await expect(tb.locator(".toolbar-more")).toHaveCount(0);
   expect(await tb.evaluate((t) => getComputedStyle(t).flexDirection)).toBe("column");
 });
+
+// O PLAYGROUND (a revalidação da Codex da 0.115.0, 12/12/2026): o palco de testes da página troca a peça por uma cópia
+// nova do `<template>` a cada escolha. A barra deitada que voltava depois da em pé NÃO ganhava o "More": o `aurea.js` só
+// ligava as barras que existiam ao abrir a página, e a cópia nova quebrava em duas linhas (88 de altura, sem o botão).
+// A recarga escondia o defeito. Agora o `aurea.js` liga também a barra que entra depois, e desliga a que sai — a prova
+// conta os ouvintes de `resize` e os observadores vivos: alternar não pode acumular nada.
+// Provado contra o defeito: com o `aurea.js` da 0.115.0, a primeira volta para "horizontal" reprova (sem `data-overflow`).
+for (const largura of [320, 390]) {
+  test(`o Playground, a ${largura}: deitada → em pé → deitada, três vezes, com o More e sem acumular ouvintes`, async ({page: p}) => {
+    await p.addInitScript(() => {
+      const w = window as unknown as {__vivos: {resize: number; mo: number; ro: number}};
+      w.__vivos = {resize: 0, mo: 0, ro: 0};
+      const add = window.addEventListener, rem = window.removeEventListener;
+      const ouvintes = new Set<unknown>();
+      window.addEventListener = function (this: Window, tipo: string, f: unknown, o?: unknown) {
+        if (tipo === "resize" && !ouvintes.has(f)) { ouvintes.add(f); w.__vivos.resize++; }
+        return (add as (...a: unknown[]) => void).call(this ?? window, tipo, f, o);
+      } as typeof window.addEventListener;
+      window.removeEventListener = function (this: Window, tipo: string, f: unknown, o?: unknown) {
+        if (tipo === "resize" && ouvintes.delete(f)) w.__vivos.resize--;
+        return (rem as (...a: unknown[]) => void).call(this ?? window, tipo, f, o);
+      } as typeof window.removeEventListener;
+      const vivos = new WeakSet<object>();
+      for (const [nome, chave] of [["MutationObserver", "mo"], ["ResizeObserver", "ro"]] as const) {
+        const proto = (window as unknown as Record<string, {prototype: {observe: (...a: unknown[]) => void; disconnect: () => void}}>)[nome].prototype;
+        const observe = proto.observe, disconnect = proto.disconnect;
+        proto.observe = function (this: object, ...a: unknown[]) {
+          if (!vivos.has(this)) { vivos.add(this); w.__vivos[chave]++; }
+          return observe.apply(this, a);
+        };
+        proto.disconnect = function (this: object) {
+          if (vivos.has(this)) { vivos.delete(this); w.__vivos[chave]--; }
+          return disconnect.apply(this);
+        };
+      }
+    });
+    // A prévia flutua no palco; com "menos movimento" ela para, e o teste mira nela (como a sonda da Codex).
+    await p.emulateMedia({reducedMotion: "reduce"});
+    const erros: string[] = [];
+    p.on("pageerror", (e) => erros.push(e.message));
+    await p.setViewportSize({width: largura, height: 844});
+    await p.goto(`${CATALOGO}/toolbar.html`, {waitUntil: "networkidle"});
+    const palco = p.locator("[data-comp-palco]").first();
+    const tb = palco.locator("[data-comp-peca] .toolbar").first();
+    const escolher = async (v: string) => {
+      await palco.locator('[data-comp-escolha="variant"] [role="radio"]', {hasText: new RegExp(`^${v}$`)}).click();
+      await expect(tb).toHaveAttribute("data-orientation", v);
+    };
+    const deitadaCerta = async () => {
+      await expect(tb).toHaveAttribute("data-overflow", "menu");
+      await expect.poll(() => medir(tb).then((m) => m.linhas)).toBe(1);
+      const m = await medir(tb);
+      expect(m.dentro, "a barra fica dentro da caixa").toBe(true);
+      expect(m.fora, "nesta largura algum botão sai").toBeGreaterThan(0);
+      expect(m.maisVisivel, "o More aparece").toBe(true);
+      await expect(tb.locator(".toolbar-more"), "um More só").toHaveCount(1);
+      // A prévia continua inerte (ninguém aperta nada no palco).
+      expect(await tb.evaluate((t) => !!t.closest("[inert]"))).toBe(true);
+    };
+    await tb.scrollIntoViewIfNeeded();
+    expect(erros, "nenhum erro na página").toEqual([]);
+    await deitadaCerta();
+    const vivos = () => p.evaluate(() => ({...(window as unknown as {__vivos: object}).__vivos}));
+    const noComeco = await vivos();
+    for (let volta = 0; volta < 3; volta++) {
+      await escolher("vertical");
+      // A em pé fica como sempre: sem o More e em coluna.
+      await expect(tb).not.toHaveAttribute("data-overflow", "menu");
+      await expect(tb.locator(".toolbar-more")).toHaveCount(0);
+      expect(await tb.evaluate((t) => getComputedStyle(t).flexDirection)).toBe("column");
+      await escolher("horizontal");
+      await deitadaCerta();
+      // A barra que saiu se desliga: a conta volta à do começo, a cada volta.
+      await expect.poll(vivos).toEqual(noComeco);
+    }
+    // Um menu do More só, no máximo, e nenhum sobrando na página.
+    expect(await p.locator('body > .menu[role="menu"]').count()).toBeLessThanOrEqual(1);
+    expect(erros, "nenhum erro na página").toEqual([]);
+  });
+}

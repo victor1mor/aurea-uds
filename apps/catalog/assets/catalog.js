@@ -584,7 +584,7 @@
       cancelAnimationFrame(quadro);
       quadro = requestAnimationFrame(function () {
         // A barra que saiu da página (a parte viva do site a trocou pela do React) não se mede mais.
-        if (!tb.isConnected) { if (ro) ro.disconnect(); window.removeEventListener("resize", refazer); return; }
+        if (!tb.isConnected) { var d = desligarDa.get(tb); if (d) d(); return; }
         // Com o foco no "More" ou o menu aberto, a medida espera (ela esconde o botão por um instante, e ele perderia o foco).
         if (menu || document.activeElement === mais) { adiada = true; return; }
         medirTransbordo(tb, mais);
@@ -594,17 +594,61 @@
     var ro = typeof ResizeObserver === "function" ? new ResizeObserver(refazer) : null;
     if (ro) ro.observe(caixaQueLimita(tb));
     window.addEventListener("resize", refazer);
-    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", refazer);
+    var fontes = document.fonts && document.fonts.addEventListener ? document.fonts : null;
+    if (fontes) fontes.addEventListener("loadingdone", refazer);
     // O texto grande, o alto contraste e a densidade, marcados na raiz, mudam a largura dos botões.
-    if (typeof MutationObserver === "function") new MutationObserver(refazer).observe(root, {attributes: true, attributeFilter: ["data-text", "data-contrast", "data-density", "data-brand", "class", "style"]});
+    var naRaiz = typeof MutationObserver === "function" ? new MutationObserver(refazer) : null;
+    if (naRaiz) naRaiz.observe(root, {attributes: true, attributeFilter: ["data-text", "data-contrast", "data-density", "data-brand", "class", "style"]});
+    // A barra que sai da página se desliga INTEIRA: nenhum ouvinte e nenhum observador sobra (o Playground do site troca a
+    // barra a cada escolha, e cada troca deixava os da anterior vivos).
+    desligarDa.set(tb, function () {
+      cancelAnimationFrame(quadro);
+      fechar(false);
+      if (ro) ro.disconnect();
+      if (naRaiz) naRaiz.disconnect();
+      window.removeEventListener("resize", refazer);
+      if (fontes) fontes.removeEventListener("loadingdone", refazer);
+      desligarDa.delete(tb);
+    });
     medirTransbordo(tb, mais);
   }
-  function initBarras() {
-    var barras = document.querySelectorAll('.toolbar:not([data-overflow]):not([data-orientation="vertical"])');
+  // A REVALIDAÇÃO DA CODEX (0.115.0, 12/12/2026): a barra que ENTRA DEPOIS de a página abrir também ganha o "More". O
+  // Playground do site troca a prévia por uma cópia nova a cada escolha, e a barra deitada que voltava depois da em pé
+  // quebrava em duas linhas, sem o botão — só a recarga a consertava. O mesmo vale para o app que monta a marcação pura
+  // depois do carregamento. A barra que sai se desliga (`desligarDa`).
+  var SELETOR_DA_BARRA = '.toolbar:not([data-overflow]):not([data-orientation="vertical"])';
+  var desligarDa = typeof WeakMap === "function" ? new WeakMap() : {set: function () {}, get: function () {}, has: function () { return false; }, "delete": function () {}};
+  function initBarras(dentro) {
+    var alvo = dentro && dentro.nodeType === 1 ? dentro : document;
+    if (alvo !== document && alvo.matches(SELETOR_DA_BARRA)) barraComMenu(alvo);
+    var barras = alvo.querySelectorAll(SELETOR_DA_BARRA);
     for (var b = 0; b < barras.length; b++) barraComMenu(barras[b]);
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initBarras);
-  else initBarras();
+  function barrasQueSairam(no) {
+    var lista = no.classList && no.classList.contains("toolbar") ? [no] : [];
+    var dentro = no.getElementsByClassName ? no.getElementsByClassName("toolbar") : [];
+    for (var i = 0; i < dentro.length; i++) lista.push(dentro[i]);
+    for (var j = 0; j < lista.length; j++) {
+      var desligar = desligarDa.get(lista[j]);
+      if (desligar && !lista[j].isConnected) desligar();
+    }
+  }
+  function vigiarBarras() {
+    initBarras();
+    if (typeof MutationObserver !== "function") return;
+    new MutationObserver(function (mudancas) {
+      for (var m = 0; m < mudancas.length; m++) {
+        var saiu = mudancas[m].removedNodes, entrou = mudancas[m].addedNodes;
+        for (var i = 0; i < saiu.length; i++) if (saiu[i].nodeType === 1) barrasQueSairam(saiu[i]);
+        for (var k = 0; k < entrou.length; k++) {
+          var no = entrou[k];
+          if (no.nodeType === 1 && no.isConnected && (no.classList.contains("toolbar") || no.getElementsByClassName("toolbar").length)) initBarras(no);
+        }
+      }
+    }).observe(root, {childList: true, subtree: true});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", vigiarBarras);
+  else vigiarBarras();
 
   window.Aurea = {
     setTheme: function (theme) { root.dataset.theme = theme; },
