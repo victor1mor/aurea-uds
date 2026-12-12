@@ -79,7 +79,9 @@ export function PagamentoRecusado() {
 const PLANOS = [["Starter", "$0"], ["Team", "$12"], ["Business", "$29"]];
 export function PlanosQueSobem() {
   const [plan, setPlan] = useState("");
-  return h(Stack, {gap: "normal", style: {width: "100%"}},
+  // Três colunas que enchem a linha (3 × 8rem do `min="xs"` e os vãos cabem em 28rem): numa caixa mais larga, a grade abria
+  // uma quarta coluna vazia e os planos saíam encostados à esquerda (a prova da peça no centro, 12/12/2026).
+  return h(Stack, {gap: "normal", style: {width: "min(28rem, 100%)"}},
     h(Grid, {min: "xs"}, ...PLANOS.map(([name, price]) => h(Card, {key: name, variant: "interactive", lift: true, render: h("button", {type: "button", onClick: () => setPlan(name)})},
       h(Text, {weight: "semibold"}, name), h(Text, {color: "muted"}, `${price} a month`)))),
     h(Text, {"aria-live": "polite"}, plan ? `${plan} chosen.` : "Point at a plan, then choose it."));

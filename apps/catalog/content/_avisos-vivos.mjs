@@ -59,7 +59,8 @@ export function PaletaSemDica() {
   const [hints, setHints] = useState(false);
   const [ran, setRan] = useState("");
   const rodar = (o) => () => { setOpen(false); setRan(`Ran: ${o}.`); };
-  return h(Stack, {gap: "normal", style: largo},
+  // No centro da caixa, como as outras paletas da página (a prova da peça no centro, 12/12/2026).
+  return h(Stack, {gap: "normal", align: "center", style: largo},
     h(Cluster, null,
       h(Button, {leadingIcon: "magnifying-glass", onPress: () => setOpen(true)}, "Search"),
       h(Switch, {label: "Teach the keys", checked: hints, onCheckedChange: setHints})),
