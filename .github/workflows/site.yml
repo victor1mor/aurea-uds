@@ -1,14 +1,25 @@
 name: Site
 
-# Publica o catálogo em aureauds.dev (Cloudflare) depois de CADA rodada da CI no `main`. O site é sempre o do último
-# `main` VERDE: uma CI vermelha não publica código reprovado. Mas a página `saude.html` é publicada MESMO vermelha
-# (decisão do Victor, 19/10/2026): quando a rodada falha, monta-se o último commit verde e só a saúde traz a rodada nova.
-# Também dá para disparar à mão.
+# Publica o catálogo em aureauds.dev (Cloudflare). DESDE O AUR-016 (a auditoria da Codex, 10/12/2026; o Victor: "Pode,
+# com um ajuste: mantenha o botão manual do site"), o site sai DEPOIS do npm e é montado DO npm: a Aurea das páginas e
+# das partes vivas é a dos sete pacotes publicados, instalados numa pasta (`scripts/site-do-pacote.mjs`), e não a do
+# checkout — e o checkout tem a Aurea apagada antes da montagem, para não haver como ler dela. Quem escolhe a versão e o
+# commit é o `scripts/site-qual.mjs`:
+#   • automático — depois de cada CI do `main` (para a página de saúde) e a cada 30 min (para pegar a versão que o
+#     Victor acabou de aprovar no npm): a versão `latest` do npm, no commit que a atestação do npm diz ter publicado;
+#     se o site no ar já é dessa versão, fica o commit dele. O relógio só publica quando há versão nova;
+#   • à mão (Actions → Site → Run workflow), para conserto só de site: o último commit verde do `main`, com a versão
+#     que ele declara. Só publica se ela já está no npm; se não está, para e diz por quê.
+# Antes (até a 0.113.0), o site saía na hora em que a CI do `main` ficava verde, com a Aurea do próprio commit.
+# A página `saude.html` continua trazendo a rodada nova da CI mesmo vermelha (decisão do Victor, 19/10/2026).
 on:
   workflow_run:
     workflows: [CI]
     types: [completed]
     branches: [main]
+  schedule:
+    # a cada 30 min (UTC; o GitHub pode atrasar a rodada): é o que publica a versão nova depois da aprovação no npm
+    - cron: "*/30 * * * *"
   workflow_dispatch:
 
 permissions:
@@ -22,43 +33,63 @@ concurrency:
 
 jobs:
   publicar:
-    if: ${{ github.event_name == 'workflow_dispatch' || github.event.workflow_run.event == 'push' }}
+    if: ${{ github.event_name != 'workflow_run' || github.event.workflow_run.event == 'push' }}
     runs-on: ubuntu-latest
     steps:
-      - name: Qual commit publicar (o que a CI aprovou, ou o último verde)
-        id: commit
-        env:
-          GH_TOKEN: ${{ github.token }}
-          EVENTO: ${{ github.event_name }}
-          CONCLUSAO: ${{ github.event.workflow_run.conclusion }}
-          APROVADO: ${{ github.event.workflow_run.head_sha || github.sha }}
-          REPO: ${{ github.repository }}
-        # O DISPARO À MÃO também publica só o verde (06/11/2026, a auditoria externa A-012): antes ele publicava o `main`
-        # do momento, sem olhar a CI — um commit reprovado ia ao ar. Agora o disparo à mão cai no mesmo caminho da rodada
-        # vermelha: o último commit do `main` que a CI aprovou.
-        run: |
-          if [ "$EVENTO" != "workflow_dispatch" ] && [ "$CONCLUSAO" = "success" ]; then
-            echo "sha=$APROVADO" >> "$GITHUB_OUTPUT"
-          else
-            verde=$(gh api "repos/$REPO/actions/workflows/ci.yml/runs?branch=main&event=push&status=success&per_page=1" --jq '.workflow_runs[0].head_sha')
-            # sem verde achado, o checkout com `ref` vazio pegaria o `main` do momento — o que esta guarda existe para impedir
-            if [ -z "$verde" ] || [ "$verde" = "null" ]; then echo "Nenhum commit verde no main: nada é publicado."; exit 1; fi
-            if [ "$EVENTO" = "workflow_dispatch" ]; then echo "Disparo à mão: o site é o do último verde, $verde."
-            else echo "A rodada falhou ($CONCLUSAO): o site é o do último verde, $verde; só a saúde traz a rodada nova."; fi
-            echo "sha=$verde" >> "$GITHUB_OUTPUT"
-          fi
+      # A regra da escolha mora no `main` (este checkout); o site é montado em `alvo/`, no commit escolhido.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
-          # o commit que a CI aprovou (ou o último verde), não o que o `main` virou depois
-          ref: ${{ steps.commit.outputs.sha }}
-          # o passo de publicar não precisa da chave do git
           persist-credentials: false
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
-      - name: Montar site-dist (só o catálogo gerado; recusa recurso de fora)
-        run: node scripts/montar-site.mjs
+      - name: Qual versão e qual commit (a Aurea sempre do npm)
+        id: qual
+        env:
+          EVENTO: ${{ github.event_name }}
+          REPO: ${{ github.repository }}
+          GH_TOKEN: ${{ github.token }}
+        run: node scripts/site-qual.mjs
+
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        if: steps.qual.outputs.pular != 'true'
+        with:
+          ref: ${{ steps.qual.outputs.sha }}
+          path: alvo
+          persist-credentials: false
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+        if: steps.qual.outputs.pular != 'true'
+        with:
+          package_json_file: alvo/package.json
+      - name: Dependências de fora (as do pnpm-lock.yaml do commit)
+        if: steps.qual.outputs.pular != 'true'
+        working-directory: alvo
+        run: pnpm install --frozen-lockfile
+
+      - name: Montar site-dist com a Aurea do npm
+        if: steps.qual.outputs.pular != 'true'
+        working-directory: alvo
+        env:
+          VERSAO: ${{ steps.qual.outputs.versao }}
+          SHA: ${{ steps.qual.outputs.sha }}
+        run: |
+          if [ -f scripts/site-do-pacote.mjs ]; then
+            # a Aurea do checkout sai: a montagem só pode ler a do npm (arquivo que o pacote não tem PARA a montagem)
+            rm -rf packages/core/dist packages/fonts/dist packages/fonts/files packages/icons/dist packages/native/dist \
+              packages/native/icons packages/react/dist packages/tokens/dist \
+              packages/contracts/aurea.contract.json packages/contracts/api-surface.json packages/contracts/api-surface-native.json
+            node scripts/site-do-pacote.mjs --npm "$VERSAO" --pasta "$RUNNER_TEMP/aurea-site"
+            node scripts/montar-site.mjs --prova "$RUNNER_TEMP/aurea-site/aurea-pacotes.json"
+          else
+            # A TRANSIÇÃO: o commit é de antes do AUR-016 (a 0.113.0 e anteriores). O `apps/catalog` dele é o que foi
+            # publicado — o lote D provou, byte a byte, que a 0.113.0 montada do npm sai igual a ele.
+            echo "O commit $SHA é de antes do site montado do npm: o site é o apps/catalog commitado dele (a Aurea $VERSAO)."
+            node scripts/montar-site.mjs
+            printf '{\n  "origem": "checkout",\n  "versao": "%s",\n  "commitDoSite": "%s"\n}\n' "$VERSAO" "$SHA" > site-dist/aurea-pacotes.json
+          fi
       - name: A saúde, com as 30 últimas rodadas da CI (mesmo vermelhas)
+        if: steps.qual.outputs.pular != 'true'
+        working-directory: alvo
         env:
           GH_TOKEN: ${{ github.token }}
           GITHUB_REPOSITORY: ${{ github.repository }}
@@ -69,9 +100,28 @@ jobs:
             echo "O commit publicado é de antes da página de saúde: nada a preencher."
           fi
       - name: Publicar na Cloudflare
+        if: steps.qual.outputs.pular != 'true'
+        working-directory: alvo
         env:
           CLOUDFLARE_API_TOKEN: ${{ secrets.CLOUDFLARE_API_TOKEN }}
           CLOUDFLARE_ACCOUNT_ID: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
         run: npx --yes wrangler@4.146.0 deploy
       - name: Conferir o site publicado (nem a Cloudflare põe script de fora)
+        if: steps.qual.outputs.pular != 'true'
+        working-directory: alvo
         run: node scripts/montar-site.mjs --conferir https://aureauds.dev/
+      - name: Conferir a Aurea do site publicado (a versão e o commit escolhidos)
+        if: steps.qual.outputs.pular != 'true'
+        env:
+          VERSAO: ${{ steps.qual.outputs.versao }}
+          SHA: ${{ steps.qual.outputs.sha }}
+        run: |
+          for tentativa in 1 2 3 4 5 6 7 8; do
+            no_ar=$(curl -fsS -H "Cache-Control: no-cache" "https://aureauds.dev/aurea-pacotes.json?t=$(date +%s)" || true)
+            if echo "$no_ar" | node -e 'let t="";process.stdin.on("data",d=>t+=d).on("end",()=>{const j=JSON.parse(t);process.exit(j.versao===process.env.VERSAO&&j.commitDoSite===process.env.SHA?0:1)})'; then
+              echo "aureauds.dev: a Aurea $VERSAO, commit $SHA"; exit 0
+            fi
+            sleep 15
+          done
+          echo "::error::aureauds.dev/aurea-pacotes.json não diz a versão $VERSAO e o commit $SHA: $no_ar"
+          exit 1

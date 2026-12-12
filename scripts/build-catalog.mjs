@@ -26,6 +26,8 @@ import {medirCatalogo, medirNativo, MODELO_DA_RODADA} from "./catalogo-fiel.mjs"
 import {lerDoc, lerLinha, paraTexto} from "./docs-markdown.mjs";
 import {linearSrgbParaHex, oklchParaLinearSrgb} from "./cor-oklch.mjs";
 import {portasDaWeb, portasDoNativo, linhasDeImport} from "./portas-dos-exemplos.mjs";
+// AUR-016: com `AUREA_SITE_PACOTES`, a Aurea vem do pacote instalado (o `scripts/aurea-instalada.mjs`), e não do checkout.
+import {daAurea} from "./aurea-instalada.mjs";
 import {pedacos as pedacosDoTrecho, GANCHOS_DO_REACT, TIPOS_DO_REACT} from "./exemplos-compilam.mjs";
 // A aba "Components" da vitrine do Início (15/10/2026): o MESMO arquivo que o `home.js` deixa vivo.
 
@@ -132,7 +134,7 @@ const MAT = {Stable: "success", Universal: "primary", Ready: "info", Draft: "war
 
 // ── O SITE NO MOLDE DA DOCUMENTAÇÃO DA REFERÊNCIA (ADR-0067, 13/10/2026) ──────────
 // A versão no topo, o endereço do código-fonte nas pílulas, e os selos do menu — tudo dos DADOS.
-const VERSAO = JSON.parse(readFileSync(join(root, "packages/react/package.json"), "utf8")).version;
+const VERSAO = JSON.parse(readFileSync(daAurea("react", "package.json"), "utf8")).version;
 const REPO = "https://github.com/victor1mor/aurea-uds";
 // O endereço do site publicado: os textos para assistentes de IA (SITE-06) são lidos FORA dele.
 const SITE = "https://aureauds.dev";
@@ -250,7 +252,7 @@ if (fiel.erros.length) throw new Error(`o catálogo deixou de ser fiel — ${fie
 // sua página, com a peça RODANDO (o `react-native-web`, com o "pode" das 14:56) e a API lida dos tipos do pacote.
 // O desenho vem do `.nativo/ssr.mjs` (montado pelo Vite antes desta montagem: `vite.nativo-ssr.config.ts`).
 const nativo = await import(pathToFileURL(join(outDir, ".nativo/ssr.mjs")).href);
-const superficieNativa = JSON.parse(readFileSync(join(root, "packages/contracts/api-surface-native.json"), "utf8"));
+const superficieNativa = JSON.parse(readFileSync(daAurea("contracts", "api-surface-native.json"), "utf8"));
 const pecasNativas = new Map(Object.entries(superficieNativa.modules)
   .flatMap(([mod, m]) => m.components.map(c => [c.name, {...c, module: mod}])));
 const nativos = Object.keys(nativo.conteudo).sort((a, b) => a.localeCompare(b));
@@ -1505,8 +1507,8 @@ function patternsIndex() {
 // vocabulário: "Patterns" no topo são os GRANULARES (componente→variante→composição); os do
 // contrato são patterns de arquitetura, e por isso moram dentro de Recipes, que é o que eles
 // compõem. Um nome, um sentido.
-const contract = JSON.parse(readFileSync(join(root, "packages/contracts/aurea.contract.json"), "utf8"));
-const tokensDoc = JSON.parse(readFileSync(join(root, "packages/tokens/src/aurea.tokens.json"), "utf8"));
+const contract = JSON.parse(readFileSync(daAurea("contracts", "aurea.contract.json"), "utf8"));
+const tokensDoc = JSON.parse(readFileSync(daAurea("tokens", "src", "aurea.tokens.json"), "utf8"));
 
 function patternCards(group) {
   return h("div", {className: "grid"}, ...Object.entries(group).map(([name, p]) =>
@@ -2073,10 +2075,10 @@ function rodapeDoSite() {
 }
 
 // ── assets: catalog.css (fontes+core+chrome) e catalog.js (abas+tema) ─────────
-const fontsCss = readFileSync(join(root, "packages/fonts/dist/fonts.css"), "utf8")
+const fontsCss = readFileSync(daAurea("fonts", "dist", "fonts.css"), "utf8")
   .replace(/url\("\.\.\/files\/([^"]+)"\)/g, (_, file) =>
-    `url("data:font/woff2;base64,${readFileSync(join(root, "packages/fonts/files", file)).toString("base64")}")`);
-const coreCss = readFileSync(join(root, "packages/core/dist/aurea.css"), "utf8");
+    `url("data:font/woff2;base64,${readFileSync(daAurea("fonts", "files", file)).toString("base64")}")`);
+const coreCss = readFileSync(daAurea("core", "dist", "aurea.css"), "utf8");
 // A folha ESTRUTURAL do motor de grafo, exatamente como o `install` do DependencyGraph manda o
 // consumidor fazer — e o catálogo É um consumidor. Só o `base.css`: o `style.css` é a identidade
 // deles (raio 3px, #1a192b, sombras) e nunca entra. Sem isto, `.react-flow__node` não é
@@ -2084,7 +2086,7 @@ const coreCss = readFileSync(join(root, "packages/core/dist/aurea.css"), "utf8")
 // anterior — medido no navegador em 09/08/2026, e foi o que sobrou depois de o SSR já estar
 // certo. Ela entra ANTES da camada `aurea` para que o nosso token continue mandando na cor.
 const grafoCss = readFileSync(join(root, "node_modules/@xyflow/react/dist/base.css"), "utf8");
-const sprite = readFileSync(join(root, "packages/icons/dist/aurea-icons.svg"), "utf8");
+const sprite = readFileSync(daAurea("icons", "dist", "aurea-icons.svg"), "utf8");
 // O sprite embutido leva os glifos que as páginas REALMENTE usam — e agora isso é MEDIDO no
 // HTML emitido (`#i-<nome>`), não uma lista escrita à mão. A lista à mão desatualizava sozinha:
 // um exemplo novo com ícone fora dela renderizava um <use> para um símbolo inexistente, ou
@@ -2685,7 +2687,7 @@ const chrome = `
 // O catálogo NÃO tem comportamento próprio: abas (setas/Home/End), copiar e o índice que
 // se marca sozinho vêm do aurea.js do core, o mesmo que qualquer consumidor carrega. O que
 // sobra aqui é a cola do tema, e ela chama window.Aurea.toggleTheme().
-const coreJs = readFileSync(join(root, "packages/core/dist/aurea.js"), "utf8");
+const coreJs = readFileSync(daAurea("core", "dist", "aurea.js"), "utf8");
 const catalogJs = `${coreJs}
 // O preview que mora em documento próprio (iframe) não herda o tema: cada documento tem o seu
 // data-theme. Ele pede o tema ao carregar, e recebe de novo a cada troca.
@@ -3078,7 +3080,7 @@ const paginas = [
   const faces = nativo.FACES.map(f => `@font-face{font-family:"${f.nome}";src:url("./fonts/${f.arquivo}") format("woff2");`
     + `font-weight:${f.peso};font-style:normal;font-display:swap}`);
   for (const arquivo of new Set(nativo.FACES.map(f => f.arquivo)))
-    writeFileSync(join(outDir, "assets/fonts", arquivo), readFileSync(join(root, "packages/fonts/files", arquivo)));
+    writeFileSync(join(outDir, "assets/fonts", arquivo), readFileSync(daAurea("fonts", "files", arquivo)));
   write(join(outDir, "assets/native.css"), [
     "/* GERADO por scripts/build-catalog.mjs — a folha das páginas do nativo (bloco 1, o 5-A). Não editar. */",
     ...faces,
