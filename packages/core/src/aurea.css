@@ -1652,6 +1652,10 @@ img,svg { display:block; }
 /* xs e xl também precisam de largura: sem isto a altura mudava e a largura ficava na do
    md, e o alvo só-ícone deixava de ser quadrado (achado na onda Actions, 24/07). */
 .btn-icon.btn-xl { width:var(--control-h-xl); }
+/* A largura inteira vence também no botão só de ícone (auditoria Codex, lote C, grupo W2 — o Victor, 11/12/2026, "Aprovo
+   tudo"): o `.btn-icon` acima vinha depois do `.btn-block` e o deixava com 36. Na referência a largura inteira vem depois
+   do só-ícone, e vence. Fica DEPOIS das larguras de cada tamanho, para vencer todas. */
+.btn-icon.btn-block { width:100%; }
 /* CloseButton (HER-12, 0.32.0) — o botão de fechar da referência, quase idêntico: 24 × 24, o X de
    16 no cinza neutro, esmaecido; escurece com o mouse (o `--secondary-hover` do `.btn-tertiary`) e
    encolhe para 93% ao apertar, como o dela. O canto é o nosso: círculo cheio. O tamanho do X vai no
@@ -1747,6 +1751,20 @@ img,svg { display:block; }
 .toolbar-brand .btn { --btn-bg:var(--control-thumb); --btn-fg:var(--primary-foreground); background:var(--btn-bg); color:var(--btn-fg); }
 @media (hover:hover) { .toolbar-brand .btn:hover:not(:disabled) { --btn-bg:color-mix(in oklab,var(--control-thumb) 88%,var(--primary-foreground)); } }
 .toolbar-group { display:flex; align-items:center; gap:var(--space-1); }
+/* A BARRA QUE NÃO CABE (a auditoria da Codex, lote C, 11/12/2026 — o Victor: *"O menu Mais"*): a barra que o script mede
+   (`data-overflow="menu"`, posto pelo componente React e pelo `aurea.js`) fica numa linha só, sem espremer nada; quem não
+   cabe sai (`data-overflowing`) e vai ao menu do botão de três pontinhos (`.toolbar-more`). Sem script, a barra quebra a
+   linha como antes. A barra em pé não muda. */
+.toolbar[data-overflow="menu"]:not([data-orientation="vertical"]) { flex-wrap:nowrap; min-inline-size:0; }
+.toolbar[data-overflow="menu"]:not([data-orientation="vertical"]) > *,.toolbar[data-overflow="menu"]:not([data-orientation="vertical"]) .toolbar-group > * { flex-shrink:0; }
+.toolbar[data-overflow="menu"]:not([data-orientation="vertical"]) > :not(button,a,.toolbar-group,.toolbar-sep) { white-space:nowrap; }
+/* Com `!important`, como o `[hidden]` lá em cima: o `display` do botão (`.btn`, `.btn-icon`) não pode trazer de volta o que
+   saiu da barra. */
+.toolbar [data-overflowing] { display:none!important; }
+/* O botão de três pontinhos é o último da barra e nunca encolhe: é por ele que se chega ao que saiu. */
+.toolbar-more { flex:none; }
+/* O ícone do botão, copiado para o item do menu: a caixa some e o desenho fica, como o ícone de qualquer item. */
+.toolbar-more-icon { display:contents; }
 /* O separador da barra (o Victor, 14/11/2026, *"Pode (Recomendado)"*): era da altura do botão (36), com 4 a mais de cada
    lado (12 com o vão da barra). Agora é o da referência: metade da altura do botão, no meio, e só o vão da barra (8) de
    cada lado. A barra em pé (abaixo) não mudou. */
@@ -3117,6 +3135,20 @@ img,svg { display:block; }
 .stepper-bar > .stepper > .step { flex:1; display:flex; }
 .stepper-bar > .stepper > .step:before { content:none; }
 .stepper-bar > .stepper > .step > .step-trigger { inline-size:100%; block-size:var(--space-3); border-radius:var(--radius-full); background:var(--fill-2); transition:background-color var(--duration-base); }
+/* O toque da barra (AUR-003, a auditoria da Codex, 10/12/2026): a parte que se vê tem 12 de altura, e o toque tinha os
+   mesmos 12. O toque passa a ter a altura do alvo (--target-min, 44, como o `toqueDaBarra` do nativo) e cobre metade do vão
+   de cada lado, sem cobrir a vizinha; a parte que se vê não muda. */
+.stepper-bar > .stepper > .step > .step-trigger { position:relative; }
+.stepper-bar > .stepper > .step > .step-trigger::after { content:""; position:absolute;
+  inset-block:calc((var(--space-3) - var(--target-min)) / 2); inset-inline:calc((var(--space-1) + var(--space-05)) / -2); }
+/* No celular a barra desce para uma linha só dela (AUR-003; o Victor, 10/12/2026: "Na peça, para todos"): ao lado do nome
+   e da conta, cada parte tinha 13,5 de largura em 390 e 1,8 em 320; na linha de baixo, 48 e 36. O nome e a conta ficam em
+   cima, a conta na ponta. A ordem no HTML não muda (nome, lista, conta). */
+@media (width < 48em) {
+  .stepper-bar { flex-wrap:wrap; row-gap:var(--space-3); }
+  .stepper-bar > .stepper { order:1; flex-basis:100%; }
+  .stepper-bar > .stepper-bar-count { margin-inline-start:auto; }
+}
 @media (hover:hover) { .stepper-bar > .stepper > .step > .step-trigger:hover { background:var(--fill-3); } }
 .stepper-bar > .stepper > .step-done > .step-trigger { background:var(--success-400); }
 .stepper-bar-count { flex:none; font-family:var(--font-code); font-weight:var(--weight-semibold); font-size:var(--text-sm); white-space:nowrap; }
@@ -5861,7 +5893,8 @@ button.graph-node-body { cursor:pointer; }
 .graph-node[data-shape="cloud"] .graph-node-has-icon { grid-template-columns:auto auto; justify-content:center; }
 .graph-node[data-shape="cloud"][data-selected] .graph-node-cloud path,.graph-node[data-shape="cloud"][data-focused] .graph-node-cloud path { stroke:var(--primary); }
 .dependency-graph[data-contrast="high"] .graph-node-cloud path { stroke:var(--foreground); stroke-width:calc(var(--border-width) * 2); }
-/* A BARRA do modo de arrumar quebra em mais linhas quando a tela é estreita. */
+/* A BARRA do modo de arrumar cabe no mapa, com 16 de cada lado: numa linha só, e o que não cabe vai ao menu "More" da
+   `Toolbar` (o lote C da auditoria, 11/12/2026). Até então ela quebrava em mais linhas quando o mapa era estreito. */
 .graph-toolbar { max-inline-size:calc(100% - var(--space-8)); }
 /* OS RÓTULOS QUE SOMEM (MNT-12.5): o que encosta noutro, pela prioridade (o graph.tsx mede e marca),
    e o texto das linhas inteiro quando a câmera está longe — a 60%, a letra viraria um risco. */

@@ -58,6 +58,32 @@ export function Example() {
 }
 ```
 
+### Loading more at the end
+
+hasMore puts a row after the last photo; when it scrolls into view, onReachEnd asks for the next eight and loading shows the spinner while they come. Scroll the album to the end until all 24 are in.
+
+```tsx
+import {useState} from "react";
+import {Gallery} from "@aurea-uds/react";
+
+export function Example() {
+  const [shown, setShown] = useState(8);
+  const [loading, setLoading] = useState(false);
+
+  return (
+    <div role="region" aria-label="Album, scrolls inside" tabIndex={0} style={{blockSize: "18rem", overflow: "auto"}}>
+      <Gallery
+        label="Album"
+        items={photos.slice(0, shown)}
+        hasMore={shown < photos.length}
+        loading={loading}
+        onReachEnd={() => loadEight(setShown, setLoading)}
+      />
+    </div>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

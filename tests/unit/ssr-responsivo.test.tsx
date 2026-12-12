@@ -73,9 +73,17 @@ test("valor SIMPLES não assina nada — nem matchMedia, nem observer", () => {
   (window as any).ResizeObserver = class { constructor() { ro(); } observe() {} unobserve() {} disconnect() {} };
   const div = document.createElement("div");
   document.body.appendChild(div);
-  act(() => { guardar(createRoot(div)).render(comProvider(<Toolbar label="t"><Button>a</Button></Toolbar>)); });
+  // A barra EM PÉ: o valor simples não assina nada. (Até 11/12/2026 era a barra deitada; desde o menu "More" — a auditoria
+  // da Codex, lote C — a deitada mede o próprio espaço com UM observador, que não é do sistema responsivo: o caso abaixo.)
+  act(() => { guardar(createRoot(div)).render(comProvider(<Toolbar label="t" orientation="vertical"><Button>a</Button></Toolbar>)); });
   expect(mm, "valor simples não pode chamar matchMedia").not.toHaveBeenCalled();
   expect(ro, "valor simples não pode criar ResizeObserver").not.toHaveBeenCalled();
+  // A barra DEITADA, com valor simples: nada do sistema responsivo (nenhum `matchMedia`), e um observador só — o do "More".
+  const div2 = document.createElement("div");
+  document.body.appendChild(div2);
+  act(() => { guardar(createRoot(div2)).render(comProvider(<Toolbar label="t2"><Button>a</Button></Toolbar>)); });
+  expect(mm, "valor simples não pode chamar matchMedia").not.toHaveBeenCalled();
+  expect(ro, "a barra deitada cria um ResizeObserver só, o do menu More").toHaveBeenCalledTimes(1);
   (window as any).ResizeObserver = original;
   mm.mockRestore();
 });

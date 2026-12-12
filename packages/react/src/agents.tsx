@@ -276,6 +276,17 @@ export interface StreamEvent{id:string;title:ReactNode;time?:ReactNode;severity?
    *  uma linha fina desce pela lista e apaga os pontos. */
   unread?:boolean}
 
+// Leva o fim da lista à vista rolando SÓ a caixa que rola mais perto dela; sem caixa, a página (o `follow` do EventStream).
+function rolarAteOFim(f:HTMLElement|null){
+  if(!f)return;
+  let caixa:HTMLElement|null=null;
+  for(let p=f.parentElement;p&&p!==document.body&&p!==document.documentElement;p=p.parentElement){
+    const o=getComputedStyle(p).overflowY;if(o==="auto"||o==="scroll"||o==="overlay"){caixa=p;break}}
+  if(!caixa){f.scrollIntoView({block:"end"});return}
+  const r=caixa.getBoundingClientRect();
+  caixa.scrollTop+=f.getBoundingClientRect().bottom-(r.top+caixa.clientTop+caixa.clientHeight);
+}
+
 // EventStream — o que aconteceu, em ordem, ao vivo.
 //
 // NÃO é o `LogStream`, e a diferença é de PAPEL, não de aparência: `role="log"` é para
@@ -306,7 +317,10 @@ export function EventStream({events,label,follow,pendingCount,onShowPending,clas
   // "Seguir o fim" é o comportamento que distingue um fluxo ao vivo de uma lista: sem
   // ele, quem está lendo o topo perde o que chega. Com ele E sem controle, quem está
   // lendo o MEIO é arrastado para baixo — por isso é uma prop, e não o default.
-  React.useEffect(()=>{if(follow)fim.current?.scrollIntoView({block:"end"})},[events.length,follow]);
+  // Rola SÓ a caixa que rola mais perto da lista (a auditoria da Codex, lote C2, 11/12/2026): o `scrollIntoView` de antes
+  // rolava todas as caixas acima do fim, a página inclusive — numa caixa de 14rem, cada evento novo puxava a página 675.
+  // Sem caixa nenhuma, quem rola é a própria página, como antes.
+  React.useEffect(()=>{if(follow)rolarAteOFim(fim.current)},[events.length,follow]);
   const grupos=events.reduce<Array<{nome?:string;itens:StreamEvent[]}>>((acc,e)=>{
     const ultimo=acc[acc.length-1];
     if(ultimo&&ultimo.nome===e.group)ultimo.itens.push(e);else acc.push({nome:e.group,itens:[e]});

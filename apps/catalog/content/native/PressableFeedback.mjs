@@ -2,7 +2,7 @@
 // peça inteira encolhe um pouco com o dedo em cima; dentro dele, o realce, a onda e a escala num filho só.
 // Toque e segure em cada cartão para ver: na imagem parada nada se mexe.
 import {createElement as h, useState} from "react";
-import {Card, PressableFeedback, Text, useAureaTokens} from "../../../../packages/native/dist/index.js";
+import {Card, PressableFeedback, Switch, Text, useAureaTokens} from "../../../../packages/native/dist/index.js";
 
 const grade = {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(14rem, 1fr))", gap: "var(--space-3)", width: "100%"};
 
@@ -14,6 +14,21 @@ function Tocavel({nome, props, partes = () => null, filho}) {
   return h(PressableFeedback, {style: {borderRadius: t.size.radiusCard}, accessibilityLabel: nome,
     onPress: () => setToques((n) => n + 1), ...props},
     filho ? filho(conteudo) : conteudo, partes());
+}
+
+// Uma parte de cada vez (lote C3, 11/12/2026): a chave do app liga e desliga a onda e a escala de dentro. Com
+// `animation={false}` a parte fica montada e parada; o toque continua contando.
+function PartesPorChave() {
+  const [onda, setOnda] = useState(true);
+  const [escala, setEscala] = useState(true);
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", width: "100%"}},
+    h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-4)"}},
+      h(Switch, {label: "Ripple", checked: onda, onCheckedChange: setOnda}),
+      h(Switch, {label: "Scale", checked: escala, onCheckedChange: setEscala})),
+    h("div", {style: grade},
+      h(Tocavel, {nome: onda ? "Ripple on" : "Ripple off", partes: () => h(PressableFeedback.Ripple, {animation: onda})}),
+      h(Tocavel, {nome: escala ? "Scale on" : "Scale off", props: {animation: false},
+        filho: (c) => h(PressableFeedback.Scale, {animation: escala}, c)})));
 }
 
 export default {
@@ -68,6 +83,22 @@ export default {
       render: () => h("div", {style: grade},
         h(Tocavel, {nome: "Scale on the child", props: {animation: false}, filho: (c) => h(PressableFeedback.Scale, null, c)}),
         h(Tocavel, {nome: "Everything off", props: {animation: "disable-all"}, partes: () => h(PressableFeedback.Highlight)})),
+    },
+    {
+      title: "One part at a time",
+      description: "Each part has its own animation: false keeps it mounted and still, and the touch still counts. Here the app's settings turn the ripple and the inner scale off — press each card with the switches on and off.",
+      code: `const [ripple, setRipple] = useState(true);
+const [scale, setScale] = useState(true);
+<Switch label="Ripple" checked={ripple} onCheckedChange={setRipple} />
+<Switch label="Scale" checked={scale} onCheckedChange={setScale} />
+<PressableFeedback onPress={open} style={{borderRadius: t.size.radiusCard}}>
+  <Card>…</Card>
+  <PressableFeedback.Ripple animation={ripple} />
+</PressableFeedback>
+<PressableFeedback animation={false} onPress={open} style={{borderRadius: t.size.radiusCard}}>
+  <PressableFeedback.Scale animation={scale}><Card>…</Card></PressableFeedback.Scale>
+</PressableFeedback>`,
+      render: () => h(PartesPorChave),
     },
     {
       title: "Disabled",

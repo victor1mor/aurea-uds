@@ -113,30 +113,40 @@ export function Example() {
 
 ### Every shortcut
 
-The same variant shortcuts as Button.
+The same variant shortcuts as Button, one toolbar per family.
 
 ```tsx
-import {Toolbar, ToolbarButton} from "@aurea-uds/react";
+import {Stack, Toolbar, ToolbarButton} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Toolbar label="Every shortcut">
-      <ToolbarButton variant="primary">primary</ToolbarButton>
-      <ToolbarButton variant="secondary">secondary</ToolbarButton>
-      <ToolbarButton variant="tertiary">tertiary</ToolbarButton>
-      <ToolbarButton variant="outline">outline</ToolbarButton>
-      <ToolbarButton variant="ghost">ghost</ToolbarButton>
-      <ToolbarButton variant="link">link</ToolbarButton>
-      <ToolbarButton variant="nav">nav</ToolbarButton>
-      <ToolbarButton variant="primary-outline">primary-outline</ToolbarButton>
-      <ToolbarButton variant="primary-ghost">primary-ghost</ToolbarButton>
-      <ToolbarButton variant="link-primary">link-primary</ToolbarButton>
-      <ToolbarButton variant="danger">danger</ToolbarButton>
-      <ToolbarButton variant="danger-soft">danger-soft</ToolbarButton>
-      <ToolbarButton variant="danger-outline">danger-outline</ToolbarButton>
-      <ToolbarButton variant="danger-ghost">danger-ghost</ToolbarButton>
-      <ToolbarButton variant="link-danger">link-danger</ToolbarButton>
-    </Toolbar>
+    <Stack gap="normal">
+      <Toolbar label="Neutral">
+        <ToolbarButton variant="primary">primary</ToolbarButton>
+        <ToolbarButton variant="secondary">secondary</ToolbarButton>
+        <ToolbarButton variant="tertiary">tertiary</ToolbarButton>
+        <ToolbarButton variant="outline">outline</ToolbarButton>
+      </Toolbar>
+      <Toolbar label="Neutral, quiet">
+        <ToolbarButton variant="ghost">ghost</ToolbarButton>
+        <ToolbarButton variant="link">link</ToolbarButton>
+        <ToolbarButton variant="nav">nav</ToolbarButton>
+      </Toolbar>
+      <Toolbar label="Brand">
+        <ToolbarButton variant="primary-outline">primary-outline</ToolbarButton>
+        <ToolbarButton variant="primary-ghost">primary-ghost</ToolbarButton>
+        <ToolbarButton variant="link-primary">link-primary</ToolbarButton>
+      </Toolbar>
+      <Toolbar label="Danger">
+        <ToolbarButton variant="danger">danger</ToolbarButton>
+        <ToolbarButton variant="danger-soft">danger-soft</ToolbarButton>
+        <ToolbarButton variant="danger-outline">danger-outline</ToolbarButton>
+      </Toolbar>
+      <Toolbar label="Danger, quiet">
+        <ToolbarButton variant="danger-ghost">danger-ghost</ToolbarButton>
+        <ToolbarButton variant="link-danger">link-danger</ToolbarButton>
+      </Toolbar>
+    </Stack>
   );
 }
 ```
@@ -174,6 +184,119 @@ export function Example() {
       <ToolbarButton pressed pressedStyle="brand">Bold</ToolbarButton>
       <ToolbarButton pressed pressedStyle="neutral">Bold</ToolbarButton>
       <ToolbarButton pressed pressedStyle="contrast">Bold</ToolbarButton>
+    </>
+  );
+}
+```
+
+### An editor bar
+
+pressed={bold} is the on state, and it starts off; Save goes busy with loadingText={false} and folds into a circle with only the spinner; Send keeps its width when the label gets shorter (keepWidth), and Copy, with keepWidth={false}, follows its label. Press them.
+
+```tsx
+import {useState} from "react";
+import {Text, Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
+
+export function Example() {
+  const [bold, setBold] = useState(false);
+  const [italic, setItalic] = useState(false);
+
+  return (
+    <>
+      <Toolbar label="Editor">
+        <ToolbarButton pressed={bold} onPress={() => setBold(!bold)}>Bold</ToolbarButton>
+        <ToolbarButton pressed={italic} onPress={() => setItalic(!italic)}>Italic</ToolbarButton>
+        <ToolbarSeparator />
+        <ToolbarButton loading={saving} loadingText={false} leadingIcon="floppy-disk" onPress={save}>Save</ToolbarButton>
+        <ToolbarButton variant="primary" keepWidth onPress={send}>{sent ? "Sent" : "Send to review"}</ToolbarButton>
+        <ToolbarButton appearance="soft" keepWidth={false} onPress={copy}>{copied ? "Copied" : "Copy the link"}</ToolbarButton>
+      </Toolbar>
+      <Text style={{fontWeight: bold ? 700 : 400, fontStyle: italic ? "italic" : "normal"}}>The quarterly report is ready.</Text>
+    </>
+  );
+}
+```
+
+### A bar in a narrow panel
+
+grow shares the bar equally between the buttons that grow, and fullWidth takes the whole line. Add and remove fruit, then save.
+
+```tsx
+import {useState} from "react";
+import {Card, Stack, Text, Toolbar, ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  const [items, setItems] = useState(["Apples"]);
+  const [saved, setSaved] = useState(false);
+
+  return (
+    <Card>
+      <Stack gap="normal">
+        <Toolbar label="List">
+          <ToolbarButton grow leadingIcon="plus" onPress={add}>Add</ToolbarButton>
+          <ToolbarButton grow leadingIcon="trash" onPress={removeLast}>Remove</ToolbarButton>
+        </Toolbar>
+        <Text>{items.length ? items.join(", ") : "The list is empty."}</Text>
+        <Toolbar label="Save">
+          <ToolbarButton fullWidth variant="primary" onPress={() => setSaved(true)}>{saved ? "Saved" : "Save the list"}</ToolbarButton>
+        </Toolbar>
+      </Stack>
+    </Card>
+  );
+}
+```
+
+### Finishes and quiet
+
+The Button's finishes, chosen by the app: glow under the primary button, ring around a soft-filled one; quiet mutes the label one step smaller. Flip the switches; glow={false} and ring={false} take them off.
+
+```tsx
+import {useState} from "react";
+import {Switch, Toolbar, ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  const [glow, setGlow] = useState(true);
+  const [ring, setRing] = useState(true);
+  const [quiet, setQuiet] = useState(false);
+
+  return (
+    <>
+      <Toolbar label="Finishes">
+        <ToolbarButton variant="primary" glow={glow} onPress={publish}>Publish</ToolbarButton>
+        <ToolbarButton appearance="soft" tone="brand" ring={ring} onPress={share}>Share</ToolbarButton>
+        <ToolbarButton quiet={quiet} leadingIcon="gear" onPress={openSettings}>Settings</ToolbarButton>
+      </Toolbar>
+      <Switch label="glow" checked={glow} onCheckedChange={setGlow} />
+      <Switch label="ring" checked={ring} onCheckedChange={setRing} />
+      <Switch label="quiet" checked={quiet} onCheckedChange={setQuiet} />
+    </>
+  );
+}
+```
+
+### Where a link opens
+
+A report in a frame of its own, like a widget inside a page. target says where the link opens: _self here in the frame, _blank in a new tab, _parent and _top in place of this documentation page (with one frame the two do the same; they differ only when frames are nested). download saves the file instead of opening it: turn the switch off and the same link opens it in a new tab.
+
+```tsx
+import {useState} from "react";
+import {Switch, Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
+
+export function Example() {
+  const [save, setSave] = useState(true);
+  const next = "?page=2";
+
+  return (
+    <>
+      <Toolbar label="Report">
+        <ToolbarButton href={next} target="_self">Next page</ToolbarButton>
+        <ToolbarButton href={next} target="_blank">New tab</ToolbarButton>
+        <ToolbarButton href={next} target="_parent">Page around</ToolbarButton>
+        <ToolbarButton href={next} target="_top">Whole window</ToolbarButton>
+        <ToolbarSeparator />
+        <ToolbarButton href="../llms.txt" target="_blank" download={save} leadingIcon="download-simple">Docs as text</ToolbarButton>
+      </Toolbar>
+      <Switch label="Save the file instead of opening it" checked={save} onCheckedChange={setSave} />
     </>
   );
 }

@@ -20,6 +20,29 @@ function Campo({rotulo, props}) {
     h(Combobox, {items: FRUTAS, value: escolhido, onValueChange: setEscolhido, placeholder: "Pick a fruit", ...props}));
 }
 
+// O plano da conta (lote C3, 11/12/2026): o plano que saiu de linha continua no gatilho — o `value` é o item inteiro, com
+// `disabled: true` —, mas na lista ele não se escolhe de novo. `clearable={false}`: a conta sempre tem um plano.
+const PLANOS = [
+  {value: "basic", label: "Basic", description: "1 person", disabled: false},
+  {value: "team", label: "Team", description: "Up to 10 people", disabled: false},
+  {value: "legacy", label: "Legacy 2019", description: "No longer offered", disabled: true},
+];
+function Plano() {
+  const [plano, setPlano] = useState(PLANOS[2]);
+  return h(Field, {label: "Plan", hint: plano.disabled ? "This plan is no longer offered."
+    : `Moved to ${plano.label}.`},
+    h(Combobox, {items: PLANOS, value: plano, onValueChange: setPlano, clearable: false}));
+}
+
+// O gatilho e a folha sem os glifos, e a folha que não se arrasta: fecha escolhendo ou tocando fora.
+const AEROPORTOS = ["Lisbon", "Madrid", "Paris", "Rome", "Berlin", "Dublin"].map((c) => ({value: c.toLowerCase(), label: c}));
+function Aeroporto() {
+  const [escolhido, setEscolhido] = useState(null);
+  return h(Field, {label: "Flying to", hint: escolhido ? `Flights to ${escolhido.label}.` : "Pick a city."},
+    h(Combobox, {items: AEROPORTOS, value: escolhido, onValueChange: setEscolhido, placeholder: "City",
+      chevron: false, searchIcon: false, draggable: false}));
+}
+
 // A busca remota de mentira: a lista chega 400 ms depois, e `loading` mostra a espera.
 function Remoto() {
   const [escolhido, setEscolhido] = useState(null);
@@ -91,6 +114,30 @@ export default {
     onSearchChange={search} loading={searching} placeholder="Search the catalogue" />
 </Field>`,
       render: () => h("div", {style: largura}, h(Remoto)),
+    },
+    {
+      title: "An option that is no longer offered",
+      description: "The account is on a plan that was retired: the item stays on the trigger, and in the list it cannot be chosen again. Pick another plan and the old one is gone for good. clearable={false}: the account always has a plan.",
+      code: `const plans = [
+  {value: "basic", label: "Basic", description: "1 person", disabled: false},
+  {value: "team", label: "Team", description: "Up to 10 people", disabled: false},
+  {value: "legacy", label: "Legacy 2019", description: "No longer offered", disabled: true},
+];
+// What the account had before the plan was retired.
+const [plan, setPlan] = useState<AureaComboboxItem | null>(plans[2]);
+<Field label="Plan" hint={plan?.disabled ? "This plan is no longer offered." : \`Moved to \${plan?.label}.\`}>
+  <Combobox items={plans} value={plan} onValueChange={setPlan} clearable={false} />
+</Field>`,
+      render: () => h("div", {style: largura}, h(Plano)),
+    },
+    {
+      title: "A plain trigger, a still sheet",
+      description: "chevron={false} and searchIcon={false} drop the arrow and the magnifier. draggable={false} keeps the sheet still: it closes by choosing or by tapping outside. On the iPhone the drag is the only gesture that closes, so turn it off only with a reason.",
+      code: `<Field label="Flying to" hint={city ? \`Flights to \${city.label}.\` : "Pick a city."}>
+  <Combobox items={cities} value={city} onValueChange={setCity} placeholder="City"
+    chevron={false} searchIcon={false} draggable={false} />
+</Field>`,
+      render: () => h("div", {style: largura}, h(Aeroporto)),
     },
     {
       title: "Disabled",

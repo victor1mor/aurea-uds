@@ -324,10 +324,10 @@
       "native": 5,
       "web": 15
     },
-    "paginas_total": 682,
+    "paginas_total": 683,
     "paginas": {
       "component": 230,
-      "pattern": 245,
+      "pattern": 246,
       "block": 15,
       "recipe": 23,
       "doc": 158,
@@ -364,7 +364,7 @@
         "hook": 0
       },
       "states": {
-        "web": 119,
+        "web": 120,
         "so_nativo": 12,
         "hook": 8
       },
@@ -384,16 +384,16 @@
       "Ready": 51,
       "Stable": 110
     },
-    "testes_unit": 3293,
+    "testes_unit": 3299,
     "componentes_citados_no_teste": {
       "web": 140,
       "so_nativo": 12,
       "hook": 11
     },
-    "specs_visuais": 136,
+    "specs_visuais": 140,
     "baselines": 48,
     "baselines_linux": 24,
-    "classes_core": 1285,
+    "classes_core": 1287,
     "token_declaracoes": 1914,
     "token_nomes": 247,
     "token_usados": 202,
@@ -401,6 +401,6 @@
   },
   "gates": {
     "validate": 48,
-    "playwrightSpecs": 136
+    "playwrightSpecs": 140
   }
 }

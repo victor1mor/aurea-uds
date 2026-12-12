@@ -1,11 +1,27 @@
 // 0.32.0, ADR-0068 — o `DatePicker` da web. As prévias são VIVAS (`embed`): o gatilho abre o calendário de
 // verdade dentro da moldura, e é isso que a varredura mede (o clique, o foco no dia, o Esc).
-import {createElement as h} from "react";
-import {Field} from "../../../packages/react/dist/index.js";
+import {createElement as h, useState} from "react";
+import {Cluster, Field, Stack, Switch, Text} from "../../../packages/react/dist/index.js";
 import {DatePicker} from "../../../packages/react/dist/calendar.js";
 import {ptBR} from "react-day-picker/locale";
 
 const coluna = {display: "grid", gap: "var(--space-4)", width: "min(100%, 20rem)"};
+
+// Auditoria Codex, lote C, grupo W3 (11/12/2026): a faixa de filtro que funciona — os dois campos sem o ícone (`icon={false}`),
+// desligados por "Any date" (`disabled`) e o fim antes do começo em erro (`aria-invalid`, com a frase dele).
+function FaixaDeDatas() {
+  const [from, setFrom] = useState(new Date(2026, 7, 12));
+  const [to, setTo] = useState(new Date(2026, 7, 9));
+  const [anyDate, setAnyDate] = useState(false);
+  const wrong = !anyDate && !!from && !!to && to < from;
+  return h(Stack, {gap: "normal", style: {width: "min(100%, 26rem)"}},
+    h(Cluster, null,
+      h(DatePicker, {"aria-label": "From", icon: false, disabled: anyDate, value: from, onChange: setFrom}),
+      h(DatePicker, {"aria-label": "To", icon: false, disabled: anyDate, value: to, onChange: setTo,
+        "aria-invalid": wrong, "aria-describedby": "dates-error"})),
+    wrong ? h(Text, {id: "dates-error", tone: "danger"}, "The end comes before the start.") : null,
+    h(Switch, {label: "Any date", checked: anyDate, onCheckedChange: setAnyDate}));
+}
 // Os três tamanhos, cada campo com o rótulo próprio: o código e o desenho saem desta lista.
 const TAMANHOS = [["sm", "Small"], ["md", "Medium"], ["lg", "Large"]];
 
@@ -81,6 +97,26 @@ export default {
       render: () => h("div", {style: coluna}, ...TAMANHOS.map(([size, label]) =>
         h(Field, {key: size, label},
           h(DatePicker, {...(size === "md" ? {} : {size}), defaultValue: new Date(2026, 7, 12)})))),
+    },
+    {
+      title: "A filter bar of dates",
+      description: "icon={false} drops the calendar icon in a tight row; disabled turns both off when any date will do; "
+        + "aria-invalid turns the end red while it comes before the start, and aria-describedby reads why. Move the end "
+        + "after the start, then turn Any date on.",
+      code: `const [from, setFrom] = useState<Date | undefined>(new Date(2026, 7, 12));
+const [to, setTo] = useState<Date | undefined>(new Date(2026, 7, 9));
+const [anyDate, setAnyDate] = useState(false);
+const wrong = !anyDate && !!from && !!to && to < from;
+
+<Cluster>
+  <DatePicker aria-label="From" icon={false} disabled={anyDate} value={from} onChange={setFrom} />
+  <DatePicker aria-label="To" icon={false} disabled={anyDate} value={to} onChange={setTo}
+    aria-invalid={wrong} aria-describedby="dates-error" />
+</Cluster>
+{wrong && <Text id="dates-error" tone="danger">The end comes before the start.</Text>}
+<Switch label="Any date" checked={anyDate} onCheckedChange={setAnyDate} />`,
+      embed: true,
+      render: () => h(FaixaDeDatas),
     },
   ],
 };

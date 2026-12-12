@@ -529,7 +529,10 @@ export function LinkButton(props: LinkButtonProps) {
 // (R-11: toda prop de ícone aceita o `AureaIcon`). O `ThemeToggle` herda daqui.
 // Sem `loading` (0.80.0): ele entrou só no `Button`; o botão só de ícone não desenha a rodinha, e a prop não aparece onde
 // não desenha nada.
-export interface IconButtonBase extends Omit<ButtonProps, "children" | "leadingIcon" | "trailingIcon" | "leading" | "trailing" | "fullWidth" | "loading" | "loadingText"> {
+// Sem o SEGURAR PARA CONFIRMAR (auditoria Codex, lote C — o Victor, 11/12/2026: "Tirar do tipo"): o `onHoldConfirm`, o
+// `holdDuration` e o `holdConfirmed` chegavam pelo `ButtonProps` e o botão redondo não os usava — segurar não enchia, e o
+// toque agia na hora. Como na web (`IconButtonProps` já os omite). O `ThemeToggle` herda daqui.
+export interface IconButtonBase extends Omit<ButtonProps, "children" | "leadingIcon" | "trailingIcon" | "leading" | "trailing" | "fullWidth" | "loading" | "loadingText" | "onHoldConfirm" | "holdDuration" | "holdConfirmed"> {
   /** **Obrigatório**: um botão que só tem glifo não tem texto para o leitor de tela anunciar. */
   label: string;
 }

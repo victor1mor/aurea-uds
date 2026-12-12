@@ -2815,24 +2815,6 @@
               "values": null
             },
             {
-              "name": "onHoldConfirm",
-              "optional": true,
-              "type": "() => void",
-              "values": null
-            },
-            {
-              "name": "holdDuration",
-              "optional": true,
-              "type": "number",
-              "values": null
-            },
-            {
-              "name": "holdConfirmed",
-              "optional": true,
-              "type": "boolean",
-              "values": null
-            },
-            {
               "name": "share",
               "optional": true,
               "type": "AureaShareData",
@@ -3001,24 +2983,6 @@
             },
             {
               "name": "pressed",
-              "optional": true,
-              "type": "boolean",
-              "values": null
-            },
-            {
-              "name": "onHoldConfirm",
-              "optional": true,
-              "type": "() => void",
-              "values": null
-            },
-            {
-              "name": "holdDuration",
-              "optional": true,
-              "type": "number",
-              "values": null
-            },
-            {
-              "name": "holdConfirmed",
               "optional": true,
               "type": "boolean",
               "values": null
@@ -6295,12 +6259,6 @@
               "values": null
             },
             {
-              "name": "secureTextEntry",
-              "optional": true,
-              "type": "boolean",
-              "values": null
-            },
-            {
               "name": "autoCapitalize",
               "optional": true,
               "type": "\"none\" | \"sentences\" | \"words\" | \"characters\"",
@@ -6327,12 +6285,6 @@
               "name": "onFocus",
               "optional": true,
               "type": "() => void",
-              "values": null
-            },
-            {
-              "name": "multiline",
-              "optional": true,
-              "type": "boolean",
               "values": null
             },
             {

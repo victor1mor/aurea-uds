@@ -51,6 +51,13 @@ describe("B-02 · web · Heading, Paragraph e Code", () => {
     expect(e.tagName).toBe("CODE");
     expect(e.className).toBe("typography typography-code");
   });
+  // O lote C da auditoria da Codex (10/12/2026): o `Code` aceitava `numeric` pelo tipo e o deixava ir para o HTML, com o
+  // aviso do React. Provado contra o defeito: com o `Code` de antes, a classe falta e o atributo aparece.
+  it("Code: numeric vira a classe, como no Text, e não vai para o HTML", () => {
+    const e = el(<Code numeric>118.5 KB</Code>);
+    expect(e.classList.contains("typography-numeric")).toBe(true);
+    expect(e.hasAttribute("numeric")).toBe(false);
+  });
   it("o ref chega no elemento", () => {
     const r = React.createRef<HTMLHeadingElement>();
     render(<Heading level={2} ref={r}>x</Heading>);

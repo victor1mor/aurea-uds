@@ -43,8 +43,10 @@ function CaixaDeExemplo({preview,codigo,className}:{preview:React.ReactNode;codi
   const botao=(a:"preview"|"code",rotulo:string)=><button type="button" role="tab" id={`${id}-${a}`} ref={a==="preview"?refPrevia:refCodigo}
     className={aba===a?"active":undefined} aria-selected={aba===a} aria-controls={`${id}-${a}-panel`} tabIndex={aba===a?0:-1}
     onClick={()=>setAba(a)} onKeyDown={tecla}>{rotulo}</button>;
+  // `data-aurea-managed`: a fileira é do React, e o `aurea.js` do core não mexe nela — sem a marca, a seta andava duas vezes
+  // (a escolhida ia para Code e o foco voltava para Preview; a auditoria da Codex, lote C2, 11/12/2026).
   return <div className={cx("demo code-preview",className)}>
-    <div className="demo-tabs"><div className="segmented" role="tablist">{botao("preview",s.codeBlockPreview)}{botao("code",s.codeBlockCode)}</div></div>
+    <div className="demo-tabs"><div className="segmented" role="tablist" data-aurea-managed="">{botao("preview",s.codeBlockPreview)}{botao("code",s.codeBlockCode)}</div></div>
     <div className="demo-panel" data-panel="preview" role="tabpanel" id={`${id}-preview-panel`} aria-labelledby={`${id}-preview`} tabIndex={0} hidden={aba!=="preview"}>{preview}</div>
     <div className="demo-panel demo-code" data-panel="code" role="tabpanel" id={`${id}-code-panel`} aria-labelledby={`${id}-code`} tabIndex={0} hidden={aba!=="code"}>{codigo}</div>
   </div>;

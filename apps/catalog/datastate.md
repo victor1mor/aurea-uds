@@ -50,6 +50,31 @@ export function Example() {
 }
 ```
 
+### A region that catches its own error
+
+Send broken data and the revenue card throws while it draws. With catchErrors, only that region turns into the error face, with Try again — send good data and try again. Turn the switch off and catchErrors={false} lets the error go up to the app's own boundary: the whole dashboard goes.
+
+```tsx
+import {useState} from "react";
+import {Button, DataState, Switch, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [data, setData] = useState({revenue: 1280.5});
+  const [protect, setProtect] = useState(true);
+
+  return (
+    <>
+      <DataState catchErrors={protect} onCatch={(error) => report(error)}>
+        <Text type="h4">Revenue: ${data.revenue.toFixed(2)}</Text>
+      </DataState>
+      <Button variant="secondary" onPress={() => setData(brokenResponse)}>Send broken data</Button>
+      <Button variant="secondary" onPress={() => setData(goodResponse)}>Send good data</Button>
+      <Switch label="Catch errors in the revenue card" checked={protect} onCheckedChange={setProtect} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

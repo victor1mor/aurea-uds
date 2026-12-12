@@ -119,6 +119,33 @@ export function Example() {
 }
 ```
 
+### A column of choices in a table
+
+labelHidden keeps each label for the screen reader and out of sight: the row already says what the radio picks. Choose a shipping option; the total follows.
+
+```tsx
+import {useState} from "react";
+import {Radio, Table} from "@aurea-uds/react";
+
+export function Example() {
+  const [ship, setShip] = useState("std");
+
+  return (
+    <Table fit caption="Shipping options">
+      <thead><tr><th><span className="sr-only">Choose</span></th><th>Shipping</th><th>Arrives</th><th>Price</th></tr></thead>
+      <tbody>
+        {options.map((o) => (
+          <tr key={o.id}>
+            <td><Radio name="shipping" value={o.id} label={o.name} labelHidden checked={ship === o.id} onChange={() => setShip(o.id)} /></td>
+            <td>{o.name}</td><td>{o.arrives}</td><td>{o.price}</td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

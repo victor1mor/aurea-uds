@@ -122,6 +122,27 @@ export function Example() {
 }
 ```
 
+### Thumbnails and checksums
+
+preview shows a thumbnail of each image in the place of the document icon; checksum computes the SHA-256 of each file in the browser and shows its first eight digits. Choose a few images.
+
+```tsx
+import {useState} from "react";
+import {FileInput, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [files, setFiles] = useState<File[]>([]);
+
+  return (
+    <>
+      <FileInput label="Photos" hint="Images, up to 5 MB each" accept="image/*" multiple
+        maxSize={5 * 1024 * 1024} preview checksum onFilesChange={setFiles} />
+      <Text color="muted">{files.length ? `${files.length} ready to send.` : "Nothing chosen yet."}</Text>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

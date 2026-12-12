@@ -3,7 +3,7 @@
 // Todo valor das props do tipo em exemplo (`api-surface-native.json`).
 import {createElement as h, useState} from "react";
 import {SafeAreaInsetsContext} from "react-native-safe-area-context";
-import {BottomNav} from "../../../../packages/native/dist/index.js";
+import {BottomNav, Button} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 // A barra lê a folga do sistema (`useSafeAreaInsets`), que pede um provedor de área segura — no app, o `expo-router` e
@@ -36,6 +36,21 @@ function Tela({nome = "Main menu", desativado, ...props}) {
       h(BottomNav, {label: nome, current: aba, items, ...props}))));
 }
 
+// O ponto de "tem novidade" (lote C3, 11/12/2026): `badge: true` desenha o ponto; abrir a aba apaga, e o botão de baixo
+// traz uma novidade de novo, como o app faria quando chega algo.
+function ComPonto() {
+  const [aba, setAba] = useState("home");
+  const [novo, setNovo] = useState(true);
+  const items = ITENS.map((it) => it.id !== "saved" ? {...it, onPress: () => setAba(it.id)}
+    : {...it, badge: novo, onPress: () => { setAba("saved"); setNovo(false); }});
+  return h("div", {style: {width: "min(26rem, 100%)", display: "grid", gap: "var(--space-3)", justifyItems: "start"}},
+    h(Button, {size: "sm", appearance: "outline", leadingIcon: "heart", disabled: novo,
+      onPress: () => { setNovo(true); if (aba === "saved") setAba("home"); }}, "Save something new"),
+    h("div", {style: {width: "100%"}}, h(SafeAreaInsetsContext.Provider, {value: SEM_FOLGA},
+      h("div", {style: {display: "flex", flexDirection: "column", position: "relative", height: 120, justifyContent: "flex-end"}},
+        h(BottomNav, {label: "Main menu, new in Saved", current: aba, items})))));
+}
+
 export default {
   install: 'import {BottomNav} from "@aurea-uds/native";',
   api: {
@@ -63,6 +78,19 @@ export default {
   {id: "profile", label: "Profile", icon: "user", onPress: () => go("profile")},
 ]} />`,
       render: () => h(Tela, {desativado: "saved", nome: "Main menu, disabled tab"}),
+    },
+    {
+      title: "A dot for something new",
+      description: "badge: true draws a dot instead of a number — something new, with no count. Open the tab and the app clears it; save something new and it comes back.",
+      code: `const [newSaved, setNewSaved] = useState(true);
+<BottomNav label="Main menu" current={tab} items={[
+  {id: "home", label: "Home", icon: "house", onPress: () => go("home")},
+  {id: "alerts", label: "Alerts", icon: "bell", badge: 3, onPress: () => go("alerts")},
+  {id: "saved", label: "Saved", icon: "heart", badge: newSaved,
+   onPress: () => { go("saved"); setNewSaved(false); }},
+  {id: "profile", label: "Profile", icon: "user", onPress: () => go("profile")},
+]} />`,
+      render: () => h(ComPonto),
     },
     cada({titulo: "Variants", descricao: "floating flies over the screen as a pill; edge lies against the bottom edge, in the flow.",
       valores: ["floating", "edge"], estilo: coluna,

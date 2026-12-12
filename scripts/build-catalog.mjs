@@ -2529,8 +2529,10 @@ const chrome = `
   background:var(--fill-2); color:var(--muted-foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); }
 .site-shell .site-search > span:not([class]) { margin-inline-end:calc(var(--space-3) + var(--space-05)); }
 .site-shell .site-search > .btn-kbds { gap:var(--space-2); margin:0; }
+/* AUR-002 (a auditoria da Codex, 10/12/2026): a letra apagada sobre os dois fundos somados (o do botão e o da tecla) dava
+   3,86:1 no escuro e 4,15:1 no claro; na cor do texto, 8,89 a 12,85 nas duas marcas e nos dois temas, e a tecla continua. */
 .site-shell .site-search .kbd { inline-size:auto; min-inline-size:0; block-size:calc(var(--space-5) + var(--space-05));
-  padding-inline:calc(var(--space-2) - var(--space-05) / 2); background:var(--fill-2); color:var(--muted-foreground);
+  padding-inline:calc(var(--space-2) - var(--space-05) / 2); background:var(--fill-2); color:var(--foreground);
   font-family:var(--font-code); font-size:var(--text-xs); font-weight:var(--weight-medium); }
 .site-shell .site-actions :is(.site-theme .btn, a[aria-label="GitHub"]) { --step-h:var(--target-min); inline-size:var(--target-min); background:transparent; }
 .site-shell .site-actions :is(.site-theme .btn, a[aria-label="GitHub"]) .icon { inline-size:var(--icon-md); block-size:var(--icon-md); }

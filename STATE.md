@@ -20,7 +20,7 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 | Membros compostos (`Card.Header`, `RadioGroup.Item`…), sem ficha própria | web 15 · nativo 5 |
 | Maturidade declarada nas fichas | Deprecated 2 · Ready 51 · Stable 110 |
 | Receitas de arquétipo (`patterns/*.md`) | 23 |
-| Classes declaradas no CSS do core | 1285 |
+| Classes declaradas no CSS do core | 1287 |
 
 ## Tokens
 
@@ -36,12 +36,12 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 | Tipo de página | Quantidade |
 |---|---|
 | Componente | 230 |
-| Pattern | 245 |
+| Pattern | 246 |
 | Block | 15 |
 | Recipe | 23 |
 | Documentação | 158 |
 | Índice de área | 11 |
-| **Total** | **682** |
+| **Total** | **683** |
 
 ## Cobertura das fichas
 
@@ -53,7 +53,7 @@ O membro composto não tem ficha própria: a documentação dele é a do compone
 | `props` (contrato de API publicado) | 140 de 140 | 12 de 12 | 0 de 11 |
 | `variants` | 35 de 140 | 0 de 12 | 0 de 11 |
 | `sizes` | 44 de 140 | 0 de 12 | 0 de 11 |
-| `states` | 119 de 140 | 12 de 12 | 8 de 11 |
+| `states` | 120 de 140 | 12 de 12 | 8 de 11 |
 | `tokens` | 138 de 140 | 0 de 12 | 3 de 11 |
 | `a11y.apg` | 136 de 140 | 12 de 12 | 11 de 11 |
 
@@ -78,9 +78,9 @@ starter têm o mínimo do modelo e ainda não têm `features` nem `examples`. O 
 
 | Métrica | Valor |
 |---|---|
-| Chamadas de `test()` nos testes unitários | 3293 |
+| Chamadas de `test()` nos testes unitários | 3299 |
 | Fichas citadas nos testes unitários | web 140 de 140 · só nativo 12 de 12 · hooks 11 de 11 |
-| Specs de navegador (Playwright) | 136 |
+| Specs de navegador (Playwright) | 140 |
 | Baselines de screenshot no repositório | 48 |
 | Baselines `-linux.png` (o que a CI compara) | 24 |
 
