@@ -156,6 +156,10 @@ The core also ships a small script, `@aurea-uds/core/js`. It is safe on any page
 - arrow keys, Home and End on an element with `role="tablist"` — except a list a component already manages, marked
   `data-aurea-managed` (the React `Tabs` and the Preview/Code box of `CodeBlock`), which keeps its own keys;
 - copy to the clipboard for any trigger marked `data-aurea-copy`;
+- a horizontal `.toolbar` stays on one line: what does not fit moves to a More menu at the end (a button with three dots).
+  The script adds the button, or uses a `.toolbar-more` button already in the markup; `data-more-label` on the toolbar
+  names it ("More" without it). A toolbar the React `Toolbar` already measures carries `data-overflow` and is left alone.
+  Without the script, the toolbar wraps as before;
 - `window.Aurea.setTheme`, `window.Aurea.setDensity` and `window.Aurea.toggleTheme`, which write the `data-theme` and `data-density` attributes;
 - `window.Aurea.showToast` for a toast.
 

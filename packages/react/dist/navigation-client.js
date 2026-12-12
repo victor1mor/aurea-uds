@@ -224,7 +224,9 @@ export function Tabs({ tabs, value, onChange, label, orientation, activateOnFocu
         else
             entrarDeLado(painel, rtl ? -lado : lado, 0);
     }, [value]);
-    return _jsxs(BaseTabs.Root, { ref: ancora, value: value, onValueChange: v => onChange(String(v)), orientation: resolvida, className: "tabs-root", children: [_jsx(BaseTabs.List, { ref: lista, className: cx("tabs", variant === "secondary" && "tabs-secondary", variant !== "secondary" && resolvida !== "vertical" && justify !== "start" && `tabs-justify-${justify}`), "aria-label": label ?? s.tabsLabel, activateOnFocus: activateOnFocus, loopFocus: loopFocus, children: tabs.map(t => _jsx(BaseTabs.Tab, { value: t.id, className: "tab", disabled: t.disabled, children: t.label }, t.id)) }), tabs.map(t => _jsx(BaseTabs.Panel, { value: t.id, className: panel === "plain" ? "tabs-panel" : "card card-inset", tabIndex: 0, children: t.content }, t.id))] });
+    // `data-aurea-managed`: a lista é do motor, e o `aurea.js` do core não mexe nela — sem a marca, ele dava a volta na seta
+    // mesmo com `loopFocus={false}` e marcava a aba desligada como escolhida no clique (a auditoria da Codex, lote C2, 11/12/2026).
+    return _jsxs(BaseTabs.Root, { ref: ancora, value: value, onValueChange: v => onChange(String(v)), orientation: resolvida, className: "tabs-root", children: [_jsx(BaseTabs.List, { ref: lista, "data-aurea-managed": "", className: cx("tabs", variant === "secondary" && "tabs-secondary", variant !== "secondary" && resolvida !== "vertical" && justify !== "start" && `tabs-justify-${justify}`), "aria-label": label ?? s.tabsLabel, activateOnFocus: activateOnFocus, loopFocus: loopFocus, children: tabs.map(t => _jsx(BaseTabs.Tab, { value: t.id, className: "tab", disabled: t.disabled, children: t.label }, t.id)) }), tabs.map(t => _jsx(BaseTabs.Panel, { value: t.id, className: panel === "plain" ? "tabs-panel" : "card card-inset", tabIndex: 0, children: t.content }, t.id))] });
 }
 function paginasVisiveis(page, total, siblings) {
     if (total <= 5 + siblings * 2)

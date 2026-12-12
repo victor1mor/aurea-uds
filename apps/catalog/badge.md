@@ -241,6 +241,32 @@ export function Example() {
 }
 ```
 
+### A count that empties
+
+The count disappears at zero; showZero keeps a 0 on the bell. invisible hides the count without moving the bell — for do not disturb, or while the count is loading. Press the bell to read them all, and add some more.
+
+```tsx
+import {useState} from "react";
+import {Badge, Button, IconButton, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [unread, setUnread] = useState(3);
+  const [zero, setZero] = useState(false);
+  const [quiet, setQuiet] = useState(false);
+
+  return (
+    <>
+      <Badge anchor="top-end" count={unread} max={99} showZero={zero} invisible={quiet}>
+        <IconButton icon="bell" variant="secondary" label={`Notifications, ${unread} unread`} onPress={() => setUnread(0)} />
+      </Badge>
+      <Button variant="secondary" size="sm" onPress={() => setUnread(unread + 1)}>A notification arrives</Button>
+      <Switch label="Show zero" checked={zero} onCheckedChange={setZero} />
+      <Switch label="Do not disturb" checked={quiet} onCheckedChange={setQuiet} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

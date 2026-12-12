@@ -159,7 +159,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Timeline](https://aureauds.dev/timeline.md): Chronological sequence of events.
 - [Toggle](https://aureauds.dev/toggle.md): Two-state button that stays pressed, for a setting you flip in place.
 - [ToggleGroup](https://aureauds.dev/togglegroup.md): Several toggles sharing one state, with arrow-key navigation between them.
-- [Toolbar](https://aureauds.dev/toolbar.md): Container of actions with roving-tabindex keyboard navigation.
+- [Toolbar](https://aureauds.dev/toolbar.md): Container of actions with roving-tabindex keyboard navigation. Horizontal, it stays on one line: what does not fit moves to a More menu at the end.
 - [ToolbarButton](https://aureauds.dev/toolbarbutton.md): Button tuned for use inside a Toolbar.
 - [ToolbarGroup](https://aureauds.dev/toolbargroup.md): Structural grouping of toolbar items.
 - [ToolbarSeparator](https://aureauds.dev/toolbarseparator.md): Visual divider between toolbar groups.

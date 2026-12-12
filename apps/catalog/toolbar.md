@@ -145,7 +145,7 @@ export function Example() {
 |---|---|---|---|
 | `orientation` | `horizontal \| vertical` | horizontal | Vertical stacks the buttons and swaps which arrows navigate. |
 | `label` | `string` | Toolbar | Accessible name of the toolbar. Two toolbars on a page must not share one. |
-| `children` | `ReactNode` | — | ToolbarButton, ToolbarGroup and ToolbarSeparator. |
+| `children` | `ReactNode` | — | ToolbarButton, ToolbarGroup and ToolbarSeparator. On a horizontal toolbar, the buttons that do not fit leave it, from the end, and go to the More menu (three dots): each keeps its icon, its name, its disabled state and, for a pressed ToolbarButton, a check. A separator or group left empty leaves with them. With more room, they come back. |
 | `className` | `string` | — | Extra classes on the surface. |
 | `pressedStyle` | `"brand" \| "neutral" \| "contrast"` | "brand" | The colour of the ON state: brand — the yellow of the primary button, the default — neutral (grey) or contrast (graphite, inverted). Written as data-pressed-style; the same attribute on a container, or on <html>, sets it for every pressed button inside, and a button's own value wins. With the system's "increase contrast", neutral gets a 3:1 outline. For every pressed ToolbarButton inside; each may set its own. |
 | `tone` | `"default" \| "brand"` | "default" | brand is the yellow selection bar ("3 selected", Clear, Remove): the brand yellow, 52 tall, the text in the ink at 600, the ends apart, and the buttons inside white with the ink. |

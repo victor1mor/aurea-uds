@@ -4303,6 +4303,20 @@ img,svg { display:block; }
 .toolbar-brand .btn { --btn-bg:var(--control-thumb); --btn-fg:var(--primary-foreground); background:var(--btn-bg); color:var(--btn-fg); }
 @media (hover:hover) { .toolbar-brand .btn:hover:not(:disabled) { --btn-bg:color-mix(in oklab,var(--control-thumb) 88%,var(--primary-foreground)); } }
 .toolbar-group { display:flex; align-items:center; gap:var(--space-1); }
+/* A BARRA QUE NÃO CABE (a auditoria da Codex, lote C, 11/12/2026 — o Victor: *"O menu Mais"*): a barra que o script mede
+   (`data-overflow="menu"`, posto pelo componente React e pelo `aurea.js`) fica numa linha só, sem espremer nada; quem não
+   cabe sai (`data-overflowing`) e vai ao menu do botão de três pontinhos (`.toolbar-more`). Sem script, a barra quebra a
+   linha como antes. A barra em pé não muda. */
+.toolbar[data-overflow="menu"]:not([data-orientation="vertical"]) { flex-wrap:nowrap; min-inline-size:0; }
+.toolbar[data-overflow="menu"]:not([data-orientation="vertical"]) > *,.toolbar[data-overflow="menu"]:not([data-orientation="vertical"]) .toolbar-group > * { flex-shrink:0; }
+.toolbar[data-overflow="menu"]:not([data-orientation="vertical"]) > :not(button,a,.toolbar-group,.toolbar-sep) { white-space:nowrap; }
+/* Com `!important`, como o `[hidden]` lá em cima: o `display` do botão (`.btn`, `.btn-icon`) não pode trazer de volta o que
+   saiu da barra. */
+.toolbar [data-overflowing] { display:none!important; }
+/* O botão de três pontinhos é o último da barra e nunca encolhe: é por ele que se chega ao que saiu. */
+.toolbar-more { flex:none; }
+/* O ícone do botão, copiado para o item do menu: a caixa some e o desenho fica, como o ícone de qualquer item. */
+.toolbar-more-icon { display:contents; }
 /* O separador da barra (o Victor, 14/11/2026, *"Pode (Recomendado)"*): era da altura do botão (36), com 4 a mais de cada
    lado (12 com o vão da barra). Agora é o da referência: metade da altura do botão, no meio, e só o vão da barra (8) de
    cada lado. A barra em pé (abaixo) não mudou. */
@@ -8443,7 +8457,8 @@ button.graph-node-body { cursor:pointer; }
 .graph-node[data-shape="cloud"] .graph-node-has-icon { grid-template-columns:auto auto; justify-content:center; }
 .graph-node[data-shape="cloud"][data-selected] .graph-node-cloud path,.graph-node[data-shape="cloud"][data-focused] .graph-node-cloud path { stroke:var(--primary); }
 .dependency-graph[data-contrast="high"] .graph-node-cloud path { stroke:var(--foreground); stroke-width:calc(var(--border-width) * 2); }
-/* A BARRA do modo de arrumar quebra em mais linhas quando a tela é estreita. */
+/* A BARRA do modo de arrumar cabe no mapa, com 16 de cada lado: numa linha só, e o que não cabe vai ao menu "More" da
+   `Toolbar` (o lote C da auditoria, 11/12/2026). Até então ela quebrava em mais linhas quando o mapa era estreito. */
 .graph-toolbar { max-inline-size:calc(100% - var(--space-8)); }
 /* OS RÓTULOS QUE SOMEM (MNT-12.5): o que encosta noutro, pela prioridade (o graph.tsx mede e marca),
    e o texto das linhas inteiro quando a câmera está longe — a 60%, a letra viraria um risco. */

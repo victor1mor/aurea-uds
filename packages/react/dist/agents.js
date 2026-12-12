@@ -137,6 +137,25 @@ export function ToolPermission({ tools, onChange, label, className, ...props }) 
     const opcoes = [{ value: "ask", label: s.permissionAsk }, { value: "always", label: s.permissionAlways }, { value: "never", label: s.permissionNever }];
     return _jsx("section", { className: cx("card", "tool-permission", className), "aria-label": label ?? s.permissionLabel, ...props, children: _jsx("ul", { className: "tool-permission-list", children: tools.map(t => _jsxs("li", { className: "tool-permission-item", children: [_jsxs("div", { className: "tool-permission-id", children: [_jsx("strong", { children: t.name }), t.scope && _jsx("code", { className: "tool-permission-scope", children: t.scope }), t.description && _jsx("span", { className: "hint", children: t.description })] }), _jsx(SegmentedControl, { items: opcoes, value: t.permission, label: `${t.name}${t.scope ? " " + t.scope : ""}`, onChange: v => onChange?.(t.id, v) })] }, t.id)) }) });
 }
+// Leva o fim da lista à vista rolando SÓ a caixa que rola mais perto dela; sem caixa, a página (o `follow` do EventStream).
+function rolarAteOFim(f) {
+    if (!f)
+        return;
+    let caixa = null;
+    for (let p = f.parentElement; p && p !== document.body && p !== document.documentElement; p = p.parentElement) {
+        const o = getComputedStyle(p).overflowY;
+        if (o === "auto" || o === "scroll" || o === "overlay") {
+            caixa = p;
+            break;
+        }
+    }
+    if (!caixa) {
+        f.scrollIntoView({ block: "end" });
+        return;
+    }
+    const r = caixa.getBoundingClientRect();
+    caixa.scrollTop += f.getBoundingClientRect().bottom - (r.top + caixa.clientTop + caixa.clientHeight);
+}
 // EventStream — o que aconteceu, em ordem, ao vivo.
 //
 // NÃO é o `LogStream`, e a diferença é de PAPEL, não de aparência: `role="log"` é para
@@ -165,8 +184,11 @@ export function EventStream({ events, label, follow, pendingCount, onShowPending
     // "Seguir o fim" é o comportamento que distingue um fluxo ao vivo de uma lista: sem
     // ele, quem está lendo o topo perde o que chega. Com ele E sem controle, quem está
     // lendo o MEIO é arrastado para baixo — por isso é uma prop, e não o default.
+    // Rola SÓ a caixa que rola mais perto da lista (a auditoria da Codex, lote C2, 11/12/2026): o `scrollIntoView` de antes
+    // rolava todas as caixas acima do fim, a página inclusive — numa caixa de 14rem, cada evento novo puxava a página 675.
+    // Sem caixa nenhuma, quem rola é a própria página, como antes.
     React.useEffect(() => { if (follow)
-        fim.current?.scrollIntoView({ block: "end" }); }, [events.length, follow]);
+        rolarAteOFim(fim.current); }, [events.length, follow]);
     const grupos = events.reduce((acc, e) => {
         const ultimo = acc[acc.length - 1];
         if (ultimo && ultimo.nome === e.group)

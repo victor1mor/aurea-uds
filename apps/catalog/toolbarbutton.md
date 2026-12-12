@@ -113,30 +113,40 @@ export function Example() {
 
 ### Every shortcut
 
-The same variant shortcuts as Button.
+The same variant shortcuts as Button, one toolbar per family.
 
 ```tsx
-import {Toolbar, ToolbarButton} from "@aurea-uds/react";
+import {Stack, Toolbar, ToolbarButton} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Toolbar label="Every shortcut">
-      <ToolbarButton variant="primary">primary</ToolbarButton>
-      <ToolbarButton variant="secondary">secondary</ToolbarButton>
-      <ToolbarButton variant="tertiary">tertiary</ToolbarButton>
-      <ToolbarButton variant="outline">outline</ToolbarButton>
-      <ToolbarButton variant="ghost">ghost</ToolbarButton>
-      <ToolbarButton variant="link">link</ToolbarButton>
-      <ToolbarButton variant="nav">nav</ToolbarButton>
-      <ToolbarButton variant="primary-outline">primary-outline</ToolbarButton>
-      <ToolbarButton variant="primary-ghost">primary-ghost</ToolbarButton>
-      <ToolbarButton variant="link-primary">link-primary</ToolbarButton>
-      <ToolbarButton variant="danger">danger</ToolbarButton>
-      <ToolbarButton variant="danger-soft">danger-soft</ToolbarButton>
-      <ToolbarButton variant="danger-outline">danger-outline</ToolbarButton>
-      <ToolbarButton variant="danger-ghost">danger-ghost</ToolbarButton>
-      <ToolbarButton variant="link-danger">link-danger</ToolbarButton>
-    </Toolbar>
+    <Stack gap="normal">
+      <Toolbar label="Neutral">
+        <ToolbarButton variant="primary">primary</ToolbarButton>
+        <ToolbarButton variant="secondary">secondary</ToolbarButton>
+        <ToolbarButton variant="tertiary">tertiary</ToolbarButton>
+        <ToolbarButton variant="outline">outline</ToolbarButton>
+      </Toolbar>
+      <Toolbar label="Neutral, quiet">
+        <ToolbarButton variant="ghost">ghost</ToolbarButton>
+        <ToolbarButton variant="link">link</ToolbarButton>
+        <ToolbarButton variant="nav">nav</ToolbarButton>
+      </Toolbar>
+      <Toolbar label="Brand">
+        <ToolbarButton variant="primary-outline">primary-outline</ToolbarButton>
+        <ToolbarButton variant="primary-ghost">primary-ghost</ToolbarButton>
+        <ToolbarButton variant="link-primary">link-primary</ToolbarButton>
+      </Toolbar>
+      <Toolbar label="Danger">
+        <ToolbarButton variant="danger">danger</ToolbarButton>
+        <ToolbarButton variant="danger-soft">danger-soft</ToolbarButton>
+        <ToolbarButton variant="danger-outline">danger-outline</ToolbarButton>
+      </Toolbar>
+      <Toolbar label="Danger, quiet">
+        <ToolbarButton variant="danger-ghost">danger-ghost</ToolbarButton>
+        <ToolbarButton variant="link-danger">link-danger</ToolbarButton>
+      </Toolbar>
+    </Stack>
   );
 }
 ```

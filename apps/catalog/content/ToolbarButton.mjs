@@ -1,6 +1,15 @@
 import {createElement as h} from "react";
-import {Toolbar, ToolbarButton, ToolbarSeparator} from "../../../packages/react/dist/index.js";
+import {Stack, Toolbar, ToolbarButton, ToolbarSeparator} from "../../../packages/react/dist/index.js";
 import {cada} from "./_eixos.mjs";
+
+// Os atalhos de variante do "Every shortcut", em famílias que cabem numa barra.
+const FAMILIAS = [
+  ["Neutral", ["primary", "secondary", "tertiary", "outline"]],
+  ["Neutral, quiet", ["ghost", "link", "nav"]],
+  ["Brand", ["primary-outline", "primary-ghost", "link-primary"]],
+  ["Danger", ["danger", "danger-soft", "danger-outline"]],
+  ["Danger, quiet", ["danger-ghost", "link-danger"]],
+];
 // Auditoria Codex, lote C, grupo W2 (11/12/2026): o editor, a barra do painel estreito, os acabamentos e o link, funcionando.
 import {BarraDoEditor, BarraDaLista, AcabamentosDaBarra, LeitorDaBarra, DESCRICAO_DO_LEITOR} from "./_botoes-vivos.mjs";
 
@@ -84,14 +93,21 @@ export default {
       },
       {
         title: "Every shortcut",
-        description: "The same variant shortcuts as Button.",
+        // Uma barra por família (o lote C da auditoria, 11/12/2026): desde o menu "More", uma barra deitada fica numa linha
+        // só e manda ao menu o que não cabe — os 15 numa barra só sumiam no menu, e a vitrine deixava de mostrar as cores.
+        description: "The same variant shortcuts as Button, one toolbar per family.",
         code: [
-          '<Toolbar label="Every shortcut">',
-          ...["primary", "secondary", "tertiary", "outline", "ghost", "link", "nav", "primary-outline", "primary-ghost", "link-primary", "danger", "danger-soft", "danger-outline", "danger-ghost", "link-danger"].map(v => `  <ToolbarButton variant="${v}">${v}</ToolbarButton>`),
-          '</Toolbar>',
+          '<Stack gap="normal">',
+          ...FAMILIAS.flatMap(([nome, vs]) => [
+            `  <Toolbar label="${nome}">`,
+            ...vs.map(v => `    <ToolbarButton variant="${v}">${v}</ToolbarButton>`),
+            '  </Toolbar>',
+          ]),
+          '</Stack>',
         ].join("\n"),
-        render: () => h(Toolbar, {label: "Every shortcut"},
-          ...["primary", "secondary", "tertiary", "outline", "ghost", "link", "nav", "primary-outline", "primary-ghost", "link-primary", "danger", "danger-soft", "danger-outline", "danger-ghost", "link-danger"].map(v => h(ToolbarButton, {key: v, variant: v}, v))),
+        render: () => h(Stack, {gap: "normal"},
+          ...FAMILIAS.map(([nome, vs]) => h(Toolbar, {key: nome, label: nome},
+            ...vs.map(v => h(ToolbarButton, {key: v, variant: v}, v))))),
       },
       {
         title: "Every size",
