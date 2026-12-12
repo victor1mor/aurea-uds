@@ -31,6 +31,7 @@ date: 2026-12-12
 
 ## fixed
 
+- the buttons of a `toolbar` with `tone=&quot;brand&quot;` are readable in every brand and theme, on hover and in high contrast: a white background with the dark ink of the brand. before, the text could disappear (white on white in ember light, faint on hover in dark themes).
 - `iconbutton` with `fullwidth` now fills the row.
 - `tabs` with `loopfocus={false}` stop at the first and last tab, also on pages that load `@aurea-uds/core/js`. clicking a disabled tab no longer selects it. in a `codeblock` with a preview, the arrow keys move focus and selection together.
 - `eventstream` with `follow` scrolls only its own container, never the page.

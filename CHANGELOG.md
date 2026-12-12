@@ -560,6 +560,11 @@ olhando as propostas (*"O menu Mais"*).
 
 ### Corrigido
 
+- **A barra amarela de seleção** (`Toolbar tone="brand"`, web) tinha os botões no branco dos controles com a letra feita
+  para ficar sobre a cor da marca: na Ember clara, branco sobre branco; com o mouse em cima, a letra quase sumia (Ember
+  escura e Gold escura); no alto contraste, nas duas marcas, tinta sobre tinta. Agora o fundo é o `--white` e a letra o
+  `--brand-yellow-ink`; com o mouse em cima, o branco a 88% com a tinta. Na Gold clara, parado, nada muda. Aprovado pelo
+  Victor na bancada, Gold e Ember, claro e escuro, normal e alto contraste (*"Pode levar"*, 12/12/2026).
 - **O `IconButton` com `fullWidth`** (web) ficava com 36 de largura; agora enche a linha.
 - **As `Tabs` com `loopFocus={false}`** param na primeira e na última aba, também nas páginas que carregam o
   `@aurea-uds/core/js`; o clique numa aba desligada não a marca mais como escolhida; no `CodeBlock` com prévia, a seta leva
