@@ -3782,11 +3782,17 @@ img,svg { display:block; }
 /* A BARRA AMARELA (`Toolbar tone="brand"`, o site B — a seleção em lote da página inicial, aprovada pela bancada em
    01/11/2026, o D-7.7, a forma B): o amarelo da marca, 52 de altura (`--control-h-xl` + 2), 16 antes e 4 depois, o texto
    na tinta, 600, o que vem antes e o que vem depois nas pontas; os botões de dentro BRANCOS (as marcas dos controles) com a
-   tinta. Sem `brand`, a barra de sempre. */
+   tinta. Sem `brand`, a barra de sempre.
+   OS BOTÕES BRANCOS SE LEEM EM TODA MARCA E MODO (a auditoria da Codex, lote C, 12/12/2026 — o Victor, olhando a bancada:
+   *"Pode levar"*): o fundo é o BRANCO de verdade (`--white`) e a letra, a TINTA da marca (`--brand-yellow-ink`), como o
+   item "white-ring" da barra de baixo. Eram o branco dos controles (`--control-thumb`) e a letra "sobre a marca"
+   (`--primary-foreground`): na Ember clara essa letra é branca (branco sobre branco); no alto contraste o branco dos
+   controles vira a tinta (tinta sobre tinta, nas duas marcas); e com o mouse em cima a regra do `.btn-ghost` trocava a letra
+   (a Gold escura e a Ember escura quase sumiam). Na Gold, parado e sem modo de contraste, o desenho é o mesmo de antes. */
 .toolbar.toolbar-brand { box-shadow:none; justify-content:space-between; min-block-size:calc(var(--control-h-xl) + var(--space-05)); padding:0 var(--space-1) 0 var(--space-4);
   background:var(--primary); color:var(--primary-foreground); font-weight:var(--weight-semibold); }
-.toolbar-brand .btn { --btn-bg:var(--control-thumb); --btn-fg:var(--primary-foreground); background:var(--btn-bg); color:var(--btn-fg); }
-@media (hover:hover) { .toolbar-brand .btn:hover:not(:disabled) { --btn-bg:color-mix(in oklab,var(--control-thumb) 88%,var(--primary-foreground)); } }
+.toolbar-brand .btn { --btn-bg:var(--white); --btn-fg:var(--brand-yellow-ink); background:var(--btn-bg); color:var(--btn-fg); }
+@media (hover:hover) { .toolbar-brand .btn:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:color-mix(in oklab,var(--white) 88%,var(--brand-yellow-ink)); --btn-fg:var(--brand-yellow-ink); } }
 .toolbar-group { display:flex; align-items:center; gap:var(--space-1); }
 /* A BARRA QUE NÃO CABE (a auditoria da Codex, lote C, 11/12/2026 — o Victor: *"O menu Mais"*): a barra que o script mede
    (`data-overflow="menu"`, posto pelo componente React e pelo `aurea.js`) fica numa linha só, sem espremer nada; quem não

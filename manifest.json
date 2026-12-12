@@ -390,7 +390,7 @@
       "so_nativo": 12,
       "hook": 11
     },
-    "specs_visuais": 140,
+    "specs_visuais": 141,
     "baselines": 48,
     "baselines_linux": 24,
     "classes_core": 1287,
@@ -401,6 +401,6 @@
   },
   "gates": {
     "validate": 48,
-    "playwrightSpecs": 140
+    "playwrightSpecs": 141
   }
 }
