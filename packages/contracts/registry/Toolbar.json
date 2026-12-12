@@ -32,7 +32,8 @@
     "--primary",
     "--primary-foreground",
     "--control-h-xl",
-    "--control-thumb"
+    "--white",
+    "--brand-yellow-ink"
   ],
   "a11y": {
     "role": "toolbar",
