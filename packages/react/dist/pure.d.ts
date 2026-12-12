@@ -49,6 +49,7 @@ export interface AureaStrings {
     commandHintClose: string;
     dismissNotification: string;
     toolbarLabel: string;
+    toolbarMore: string;
     loading: string;
     otpDigit: string;
     stepperLabel: string;

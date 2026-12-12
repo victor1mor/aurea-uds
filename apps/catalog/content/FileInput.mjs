@@ -1,5 +1,7 @@
 import {createElement as h} from "react";
 import {Field, FileInput} from "../../../packages/react/dist/index.js";
+// Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
+import {FotosComConferencia} from "./_campos-vivos.mjs";
 
 const stack = {display: "grid", gap: "var(--space-4)", width: "min(480px, 100%)"};
 // Fila RESTAURADA: é o único estado de transferência que uma página estática pode mostrar sem
@@ -106,6 +108,16 @@ export default {
       code: '<FileInput label="Attachments" hint="Available after you save the draft" disabled />',
       render: () => h("div", {style: stack},
         h(FileInput, {label: "Attachments", hint: "Available after you save the draft", disabled: true})),
+    },
+    {
+      title: "Thumbnails and checksums",
+      description: "preview shows a thumbnail of each image in the place of the document icon; checksum computes the SHA-256 of each file in the browser and shows its first eight digits. Choose a few images.",
+      code: `const [files, setFiles] = useState<File[]>([]);
+
+<FileInput label="Photos" hint="Images, up to 5 MB each" accept="image/*" multiple
+  maxSize={5 * 1024 * 1024} preview checksum onFilesChange={setFiles} />
+<Text color="muted">{files.length ? \`\${files.length} ready to send.\` : "Nothing chosen yet."}</Text>`,
+      render: () => h(FotosComConferencia),
     },
   ],
 };

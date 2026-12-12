@@ -63,6 +63,32 @@ export function Example() {
 }
 ```
 
+### An announcement bar without the buttons
+
+messages takes turns, one at a time, every interval. controls={false} drops previous, pause and next — for a short bar of two or three messages. It still stops under the pointer and while the keyboard is inside it. Turn the switch on to get the buttons back.
+
+```tsx
+import {useState} from "react";
+import {Banner, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [withControls, setWithControls] = useState(false);
+
+  return (
+    <>
+      <Banner
+        variant="info"
+        icon="megaphone"
+        messages={["Free shipping on orders over $50.", "New: pay in three instalments.", "Support is open until 10 pm."]}
+        interval={4000}
+        controls={withControls}
+      />
+      <Switch label="Previous, pause and next" checked={withControls} onCheckedChange={setWithControls} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

@@ -81,6 +81,36 @@ export function Example() {
 }
 ```
 
+### Required, read only and turned off, in an order
+
+required keeps the form from going without a quantity; readOnly shows a number the person cannot change — the total follows the quantity, and its − and + stay still; disabled turns a field off until something else allows it. Fill in the quantity, turn the coupon on, and place the order.
+
+```tsx
+import {useState} from "react";
+import {Button, Field, NumberField, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [qty, setQty] = useState<number | null>(null);
+  const [coupon, setCoupon] = useState(false);
+
+  return (
+    <form onSubmit={placeOrder}>
+      <Field label="Quantity" required>
+        <NumberField name="qty" required min={1} max={20} value={qty} onValueChange={setQty} />
+      </Field>
+      <Field label="Total" hint="$12 each. It follows the quantity.">
+        <NumberField readOnly value={(qty ?? 0) * 12} format={{style: "currency", currency: "USD"}} locale="en-US" />
+      </Field>
+      <Switch label="I have a coupon" checked={coupon} onCheckedChange={setCoupon} />
+      <Field label="Discount (%)">
+        <NumberField disabled={!coupon} defaultValue={10} min={0} max={50} />
+      </Field>
+      <Button type="submit" variant="primary">Place the order</Button>
+    </form>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

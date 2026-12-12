@@ -2,6 +2,8 @@ import {createElement as h} from "react";
 import {ButtonGroup, Button, SegmentedControl} from "../../../packages/react/dist/index.js";
 import {ComValor} from "./_estado.mjs";
 import {jsxProp} from "./_eixos.mjs";
+// Auditoria Codex, lote C, grupo W2 (11/12/2026): o grupo que enche o cartão, funcionando.
+import {PaginadorDeDias} from "./_botoes-vivos.mjs";
 
 const row = {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-2)"};
 const coluna = {display: "grid", gap: "var(--space-3)", justifyItems: "start"};
@@ -139,6 +141,26 @@ export default {
       ].join("\n"),
       render: () => h(ButtonGroup, {label: "Align", orientation: "vertical"},
         h(Button, null, "Top"), h(Button, null, "Middle"), h(Button, null, "Bottom")),
+    },
+    {
+      title: "Filling the card",
+      description: "fullWidth stretches the group to its container and shares the width equally — a day pager at the "
+        + "top of a card. Press the buttons; turn the switch off and the group hugs its buttons again.",
+      code: `const [day, setDay] = useState(0);
+const [wide, setWide] = useState(true);
+
+<Card>
+  <Stack gap="normal">
+    <Text type="h6">{day === 0 ? "Today" : day > 0 ? \`Today + \${day}\` : \`Today − \${-day}\`}</Text>
+    <ButtonGroup label="Day" fullWidth={wide}>
+      <Button leadingIcon="caret-left" onPress={() => setDay(day - 1)}>Previous</Button>
+      <Button onPress={() => setDay(0)}>Today</Button>
+      <Button trailingIcon="caret-right" onPress={() => setDay(day + 1)}>Next</Button>
+    </ButtonGroup>
+    <Switch label="Fill the width" checked={wide} onCheckedChange={setWide} />
+  </Stack>
+</Card>`,
+      render: () => h(PaginadorDeDias),
     },
   ],
 };

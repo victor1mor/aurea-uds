@@ -22,6 +22,32 @@ export function Example() {
 }
 ```
 
+## Examples
+
+### Error correction
+
+ecc is how much of the code can be dirty or covered and still scan: low 7%, medium 15%, quartile 25% (the default here, because round dots cover less than squares) and high 30%. More correction means more dots. Type another link and the four codes follow; scan any of them.
+
+```tsx
+import {useState} from "react";
+import {Input} from "@aurea-uds/react";
+import {QRCode} from "@aurea-uds/react/qrcode";
+
+export function Example() {
+  const [link, setLink] = useState("https://aureauds.dev");
+
+  return (
+    <>
+      <Input aria-label="Link" value={link} onChange={(e) => setLink(e.target.value)} />
+      <QRCode value={link} ecc="low" label={`${link}, low correction`} />
+      <QRCode value={link} ecc="medium" label={`${link}, medium correction`} />
+      <QRCode value={link} ecc="quartile" label={`${link}, quartile correction`} />
+      <QRCode value={link} ecc="high" label={`${link}, high correction`} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

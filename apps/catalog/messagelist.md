@@ -94,6 +94,37 @@ export function Example() {
 }
 ```
 
+### A long conversation, loaded in parts
+
+The app keeps at most 30 of 60 messages. Scroll up: hasMoreBefore puts a row on top, onReachStart loads ten older ones and loadingBefore shows the spinner while they come — the message you were reading stays put. Past 30, the app drops the newest; hasMoreAfter, onReachEnd and loadingAfter bring them back at the bottom.
+
+```tsx
+import {useState} from "react";
+import {MessageList} from "@aurea-uds/react";
+
+export function Example() {
+  const [range, setRange] = useState([41, 60]);
+  const [loadingBefore, setLoadingBefore] = useState(false);
+  const [loadingAfter, setLoadingAfter] = useState(false);
+  const [first, last] = range;
+
+  return (
+    <div role="region" aria-label="Long conversation" tabIndex={0} style={{blockSize: "20rem", overflow: "auto"}}>
+      <MessageList
+        label="Long conversation"
+        messages={messagesBetween(first, last)}
+        hasMoreBefore={first > 1}
+        loadingBefore={loadingBefore}
+        onReachStart={() => loadOlder(setRange, setLoadingBefore)}
+        hasMoreAfter={last < 60}
+        loadingAfter={loadingAfter}
+        onReachEnd={() => loadNewer(setRange, setLoadingAfter)}
+      />
+    </div>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

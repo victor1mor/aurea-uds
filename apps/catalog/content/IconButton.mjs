@@ -1,6 +1,8 @@
 import {createElement as h} from "react";
 import {IconButton, Tooltip, ButtonGroup, Toggle} from "../../../packages/react/dist/index.js";
 import {cada} from "./_eixos.mjs";
+// Auditoria Codex, lote C, grupo W2 (11/12/2026): o link, o largo e os acabamentos, funcionando.
+import {LeitorDeIcones, BarraDeAnexos, AcabamentosDosIcones, DESCRICAO_DO_LEITOR} from "./_botoes-vivos.mjs";
 
 // A fileira que quebra centraliza cada linha, como a do `_eixos.mjs` (bloco 1, 23/10/2026).
 const row = {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: "var(--space-2)"};
@@ -129,6 +131,61 @@ export default {
         render: () => h("div", {style: row},
           h(IconButton, {icon: "plus", label: "Add", variant: "primary", glow: true}),
           h(IconButton, {icon: "star", label: "Favourite", appearance: "soft", tone: "brand", ring: true})),
+      },
+      {
+        title: "Finishes for a whole area",
+        description: "data-glow and data-ring on a container turn a finish on for every button inside; the button with "
+          + "its own prop wins, so glow={false} or ring={false} keeps one out. quiet mutes the glyph. Press the buttons "
+          + "and flip the switches.",
+        code: `const [glow, setGlow] = useState(true);
+const [ring, setRing] = useState(true);
+
+<Cluster data-glow={String(glow)} data-ring={String(ring)}>
+  <IconButton variant="primary" icon="plus" label="Add" onPress={add} />
+  <IconButton appearance="soft" tone="brand" icon="star" label="Favourite" onPress={favourite} />
+  <IconButton appearance="soft" tone="brand" ring={false} icon="bell" label="Alerts" onPress={alerts} />
+  <IconButton variant="primary" glow={false} icon="check" label="Done" onPress={done} />
+  <IconButton quiet icon="gear" label="Settings" onPress={openSettings} />
+</Cluster>
+<Switch label="Glow in the area" checked={glow} onCheckedChange={setGlow} />
+<Switch label="Ring in the area" checked={ring} onCheckedChange={setRing} />`,
+        render: () => h(AcabamentosDosIcones),
+      },
+      {
+        title: "Wide icon buttons",
+        description: "grow shares a row equally between icon buttons, and fullWidth takes the whole line — the attach "
+          + "row and the send button of a chat on a phone. The glyph stays in the middle. Press them.",
+        code: `const [last, setLast] = useState("Nothing attached yet.");
+
+<Card>
+  <Stack gap="normal">
+    <Text color="muted">{last}</Text>
+    <Cluster>
+      <IconButton grow variant="secondary" icon="camera" label="Take a photo" onPress={() => setLast("Camera opened.")} />
+      <IconButton grow variant="secondary" icon="image" label="Pick an image" onPress={() => setLast("Gallery opened.")} />
+      <IconButton grow variant="secondary" icon="microphone" label="Record audio" onPress={() => setLast("Recording…")} />
+    </Cluster>
+    <IconButton fullWidth variant="primary" icon="paper-plane-tilt" label="Send" onPress={() => setLast("Sent.")} />
+  </Stack>
+</Card>`,
+        render: () => h(BarraDeAnexos),
+      },
+      {
+        title: "Where a link opens",
+        description: DESCRICAO_DO_LEITOR,
+        code: `const [save, setSave] = useState(true);
+const next = "?page=2";
+
+<Cluster>
+  <IconButton href={next} target="_self" icon="caret-right" label="Next page" />
+  <IconButton href={next} target="_blank" icon="arrow-square-out" label="In a new tab" />
+  <IconButton href={next} target="_parent" icon="arrow-up-left" label="On the page around" />
+  <IconButton href={next} target="_top" icon="arrows-out" label="In the whole window" />
+  <IconButton href="../llms.txt" target="_blank" download={save} icon="download-simple" label="The docs as text" />
+</Cluster>
+<Switch label="Save the file instead of opening it" checked={save} onCheckedChange={setSave} />`,
+        embed: true,
+        render: () => h(LeitorDeIcones),
       },
   ],
 };

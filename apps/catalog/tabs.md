@@ -68,6 +68,27 @@ export function Example() {
 }
 ```
 
+### Arrows that stop at the ends
+
+loopFocus={false}: on the last tab the right arrow stays there, instead of going back to the first — for steps that have an order. Click a tab and use the arrows; turn the switch on to wrap around.
+
+```tsx
+import {useState} from "react";
+import {Switch, Tabs} from "@aurea-uds/react";
+
+export function Example() {
+  const [tab, setTab] = useState("account");
+  const [wrap, setWrap] = useState(false);
+
+  return (
+    <>
+      <Tabs label="Sign-up steps" value={tab} onChange={setTab} tabs={steps} loopFocus={wrap} />
+      <Switch label="Wrap around at the ends" checked={wrap} onCheckedChange={setWrap} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

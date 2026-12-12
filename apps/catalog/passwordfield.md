@@ -81,6 +81,25 @@ export function Example() {
 }
 ```
 
+### Shown from the start
+
+defaultVisible starts with the password showing, for a new password the person is choosing; the eye still hides it.
+
+```tsx
+import {Button, Field, PasswordField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Field label="New password" hint="Shown while you type it; the eye hides it.">
+        <PasswordField defaultVisible autoComplete="new-password" />
+      </Field>
+      <Button type="submit" variant="primary">Save the password</Button>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

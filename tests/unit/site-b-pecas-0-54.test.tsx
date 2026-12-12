@@ -252,7 +252,10 @@ describe("Accordion de lado, KPI amarelo com barras, Table em cápsulas, Toolbar
     const [brand, comum] = [...container.querySelectorAll(".toolbar")];
     expect(brand.className).toContain("toolbar-brand");
     expect(comum.className).not.toContain("toolbar-brand");
-    expect(regra(".toolbar-brand .btn")).toContain("--btn-bg:var(--control-thumb)");
+    // Os botões BRANCOS de verdade com a letra na TINTA (12/12/2026, o lote C da auditoria): eram o branco dos controles,
+    // que vira a tinta no alto contraste, e a letra "sobre a marca", branca na Ember clara.
+    expect(regra(".toolbar-brand .btn")).toContain("--btn-bg:var(--white)");
+    expect(regra(".toolbar-brand .btn")).toContain("--btn-fg:var(--brand-yellow-ink)");
   });
 });
 

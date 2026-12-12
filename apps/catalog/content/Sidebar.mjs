@@ -1,5 +1,5 @@
 import {createElement as h, Fragment, useEffect, useRef, useState} from "react";
-import {Sidebar, Badge, Avatar, IconButton, Kbd, SearchField, Header, Text, Icon, useSidebar} from "../../../packages/react/dist/index.js";
+import {Sidebar, Badge, Avatar, IconButton, Kbd, SearchField, Header, Text, Icon, useSidebar, useResponsiveValue, Stack, Cluster, Switch} from "../../../packages/react/dist/index.js";
 import {ComAtual} from "./_estado.mjs";
 // O atual que o clique move (06/11/2026): o exemplo guarda o atual, como a rota do app guardaria — ver `ComAtual`.
 const SidebarVivo = (p) => h(ComAtual, {componente: Sidebar, ...p});
@@ -155,6 +155,68 @@ function CincoJeitos() {
         // item de cada uma (124 em 94 — a varredura de 06/11/2026; o Victor viu o antes e a proposta: "Pode")
         style: {position: "static", height: "auto", maxHeight: "none", margin: 0}}))));
 }
+
+// O BOTÃO DE RECOLHER EM CADA JEITO (a auditoria da Codex, 10/12/2026: 19 valores do `Sidebar.Toggle` sem exemplo próprio). O
+// mesmo app em miniatura; no conteúdo, uma fileira por eixo — a aparência, o tom e o tamanho —, e cada botão recolhe a lateral
+// de verdade (todos leem o mesmo `Sidebar.Provider`). O brilho, o fio e o `quiet` ligam e desligam por chave, ao vivo.
+const APARENCIAS = ["soft", "solid", "outline", "link", "nav"];
+const TONS = ["brand", "info", "success", "warning", "danger"];
+const TAMANHOS = ["xs", "sm", "md", "lg", "xl"];
+const fileira = (rotulo, botoes) => h(Stack, {gap: "tight"}, h(Text, {type: "body-sm", color: "muted"}, rotulo), h(Cluster, null, ...botoes));
+function CadaJeito() {
+  const [glow, setGlow] = useState(true);
+  const [ring, setRing] = useState(false);
+  const [quiet, setQuiet] = useState(false);
+  const lateral = h(SidebarVivo, {label: "Components looks", current: "button", items: ITENS});
+  const conteudo = h("main", {style: {flex: "1 1 0", minWidth: 0, overflow: "hidden"}}, barraDoApp(),
+    h("div", {style: {padding: "var(--space-4)"}}, h(Stack, {gap: "normal"},
+      fileira("Appearance", APARENCIAS.map((v) => h(Sidebar.Toggle, {key: v, appearance: v}))),
+      fileira("Tone", TONS.map((v) => h(Sidebar.Toggle, {key: v, appearance: "soft", tone: v}))),
+      fileira("Size", TAMANHOS.map((v) => h(Sidebar.Toggle, {key: v, appearance: "soft", size: v}))),
+      fileira("Finish", [h(Sidebar.Toggle, {key: "f", appearance: "soft", tone: "brand", glow, ring, quiet})]),
+      h(Cluster, null,
+        h(Switch, {label: "glow", checked: glow, onCheckedChange: setGlow}),
+        h(Switch, {label: "ring", checked: ring, onCheckedChange: setRing}),
+        h(Switch, {label: "quiet", checked: quiet, onCheckedChange: setQuiet})))));
+  return h("div", {style: {display: "flex", height: "100vh", "--background": "var(--surface-inset)", "--topbar-height": "0px"}},
+    lateral, conteudo, h(AvisaAMoldura, null));
+}
+// No celular a lateral começa recolhida: aberta, ela deixava uns 80 de largura para as fileiras, e os nomes saíam cortados.
+function CadaJeitoNoProvedor() {
+  const tela = useResponsiveValue({base: "phone", viewport: {md: "wide"}}, "phone");
+  return h(Sidebar.Provider, {key: tela, defaultCollapsed: tela === "phone"}, h(CadaJeito));
+}
+const linhaDeBotoes = (valores, props) => valores.map((v) => `          <Sidebar.Toggle ${props(v)} />`).join("\n");
+const CODIGO_CADA_JEITO = `const [glow, setGlow] = useState(true);
+const [ring, setRing] = useState(false);
+const [quiet, setQuiet] = useState(false);
+const isPhone = useResponsiveValue({base: "phone", viewport: {md: "wide"}}, "phone") === "phone";
+
+<Sidebar.Provider defaultCollapsed={isPhone}>
+  <div style={{display: "flex", height: "100vh"}}>
+    <Sidebar label="Components" current="button" items={items} />
+    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
+      <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+      <Stack gap="normal">
+        <Cluster>
+${linhaDeBotoes(APARENCIAS, (v) => `appearance="${v}"`)}
+        </Cluster>
+        <Cluster>
+${linhaDeBotoes(TONS, (v) => `appearance="soft" tone="${v}"`)}
+        </Cluster>
+        <Cluster>
+${linhaDeBotoes(TAMANHOS, (v) => `appearance="soft" size="${v}"`)}
+        </Cluster>
+        <Sidebar.Toggle appearance="soft" tone="brand" glow={glow} ring={ring} quiet={quiet} />
+        <Cluster>
+          <Switch label="glow" checked={glow} onCheckedChange={setGlow} />
+          <Switch label="ring" checked={ring} onCheckedChange={setRing} />
+          <Switch label="quiet" checked={quiet} onCheckedChange={setQuiet} />
+        </Cluster>
+      </Stack>
+    </main>
+  </div>
+</Sidebar.Provider>`;
 
 export default {
   description:
@@ -531,6 +593,15 @@ export default {
       embed: true,
       layoutProprio: true,
       render: () => app({label: "Teams", current: "catalog", items: TIMES}),
+    },
+    {
+      title: "The collapse button in every look",
+      description: "Sidebar.Toggle takes the looks of IconButton: appearance, tone, size, glow, ring and quiet. Every button "
+        + "here collapses the sidebar — they all read the same Sidebar.Provider. Flip the switches to see glow, ring and quiet.",
+      code: CODIGO_CADA_JEITO,
+      embed: true,
+      layoutProprio: true,
+      render: () => h(CadaJeitoNoProvedor),
     },
   ],
 };

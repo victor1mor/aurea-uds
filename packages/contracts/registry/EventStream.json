@@ -66,7 +66,7 @@
       "name": "follow",
       "type": "boolean",
       "default": "false",
-      "description": "Scrolls to the newest event. Opt-in, and deliberately so: without it whoever is reading the top misses what arrives, but WITH it and no control, whoever is reading the middle gets dragged down."
+      "description": "Scrolls to the newest event — only the nearest box that scrolls, never the page around it (the page itself only when there is no such box). Opt-in, and deliberately so: without it whoever is reading the top misses what arrives, but WITH it and no control, whoever is reading the middle gets dragged down."
     },
     {
       "name": "pendingCount",

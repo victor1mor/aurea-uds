@@ -2,6 +2,8 @@
 // na parte de verdade — a hora depois sobe de baixo, a de antes desce de cima.
 import {createElement as h} from "react";
 import {Field, TimeField} from "../../../packages/react/dist/index.js";
+// Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
+import {EventoDoDiaInteiro} from "./_campos-vivos.mjs";
 
 const coluna = {display: "grid", gap: "var(--space-4)", width: "min(100%, 20rem)"};
 const TAMANHOS = [["sm", "Small"], ["md", "Medium"], ["lg", "Large"]];
@@ -57,6 +59,18 @@ export default {
       embed: true,
       render: () => h("div", {style: coluna}, ...TAMANHOS.map(([size, label]) =>
         h(Field, {key: size, label}, h(TimeField, {...(size === "md" ? {} : {size}), defaultValue: "09:00"})))),
+    },
+    {
+      title: "Turned off by another choice",
+      description: "disabled: no part of the field takes focus or changes. Here All day turns the time off; turn it on and off.",
+      code: `const [allDay, setAllDay] = useState(false);
+
+<Switch label="All day" checked={allDay} onCheckedChange={setAllDay} />
+<Field label="Starts at">
+  <TimeField defaultValue="09:30" disabled={allDay} name="starts" />
+</Field>`,
+      embed: true,
+      render: () => h(EventoDoDiaInteiro),
     },
   ],
 };

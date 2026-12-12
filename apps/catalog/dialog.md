@@ -150,6 +150,36 @@ export function Example() {
 }
 ```
 
+### It cannot close mid-operation
+
+Start the export: while it runs, dismissible={false} holds the window — Escape and a click outside do nothing, and the X is disabled instead of hidden, so the header does not move. When it ends, the window closes as usual.
+
+```tsx
+import {useState} from "react";
+import {Button, Dialog, Progress} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+  const [running, setRunning] = useState(false);
+
+  return (
+    <>
+      <Button onPress={() => setOpen(true)}>Export the report</Button>
+      <Dialog
+        open={open} onClose={() => setOpen(false)} title="Export the report" icon="download-simple"
+        dismissible={!running}
+        footer={<>
+          <Button variant="tertiary" disabled={running} onPress={() => setOpen(false)}>Cancel</Button>
+          <Button variant="primary" loading={running} onPress={startExport}>Start the export</Button>
+        </>}
+      >
+        <Progress value={done} label="Export" showValue />
+      </Dialog>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

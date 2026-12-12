@@ -3,13 +3,14 @@
 // do registry — a taxonomia já existia e é gateada. A ordem de import entre eles é um DAG:
 // internal → system → actions → feedback → inputs → navigation → layout → data-display → resto.
 import React, {useRef, forwardRef, cloneElement, type ButtonHTMLAttributes, type HTMLAttributes, type ReactElement, type RefAttributes} from "react";
-import {molaDoToken, podeAnimar, useIconesQueTrocam, useLarguraComMola, useSegurar, useTomQueMuda, TextoQueTroca} from "./vida-client.js";
+import {molaDoToken, podeAnimar, useDestaqueQueDesliza, useIconesQueTrocam, useLarguraComMola, useSegurar, useTomQueMuda, TextoQueTroca} from "./vida-client.js";
 import {classesResponsivas, ehResponsivo, juntarToque, peleDoEixo, soOValor, valorBase, type Orientation, type Responsive} from "./pure.js";
 import {useResponsiveValue} from "./responsivo-runtime.js";
 import {Toolbar as BaseToolbar} from "@base-ui/react/toolbar";
+import {Menu as BaseMenu} from "@base-ui/react/menu";
 import {Toggle as BaseToggle} from "@base-ui/react/toggle";
 import {ToggleGroup as BaseToggleGroup} from "@base-ui/react/toggle-group";
-import {cx, useAureaStrings, useDeslize, DentroDoProviderContext, avisosAncorados, type AureaStrings} from "./internal.js";
+import {cx, useAureaStrings, useDeslize, usePortalContainer, DentroDoProviderContext, avisosAncorados, type AureaStrings} from "./internal.js";
 import {Kbd} from "./markup.js";
 import {Icon, useAureaTheme, type IconName, type AureaIcon} from "./system.js";
 
@@ -369,7 +370,9 @@ return <BaseToggle id={id} value={value} disabled={disabled} pressed={pressed} d
 // O ícone do `IconButton` aceita também o DESENHO do app (15/10/2026), como o `Icon` (MNT-02, 0.30.0) e o
 // `IconButton` do nativo (R-11): a marca de um serviço, um glifo que o Phosphor não tem.
 // O segurar (o lote 124) é do `Button` de texto: o botão só de ícone, e quem herda dele, não o tem.
-export interface IconButtonProps extends Omit<ButtonProps,"children"|"onHoldConfirm"|"holdDuration"|"holdConfirmed"|"loadingText"|"leading"|"trailing">{label:string;icon:AureaIcon}
+// Sem `keepWidth` (auditoria Codex, lote C, grupo W2 — o Victor, 11/12/2026: "Aprovo tudo", tirar do tipo): o botão só de
+// ícone é redondo e não tem texto que troca, então a largura que fica não fazia nada. Vale também para o `ThemeToggle`.
+export interface IconButtonProps extends Omit<ButtonProps,"children"|"onHoldConfirm"|"holdDuration"|"holdConfirmed"|"loadingText"|"leading"|"trailing"|"keepWidth">{label:string;icon:AureaIcon}
 // default ghost (não secondary): um ícone-ação solto — hambúrguer, tema, fechar — é sem
 // caixa por convenção (pedido do Victor: hambúrguer sem borda). Quem quer a caixa passa
 // variant. Alinha o React ao HTML dos docs, onde .btn-icon já é transparente.
@@ -382,7 +385,7 @@ export const IconButton=forwardRef<HTMLButtonElement,IconButtonProps>(function I
 // dela). O nome acessível vem sozinho ("Close"/"Fechar"), e quem fecha outra coisa diz o quê
 // (`label="Fechar aviso"`). No toque, a área continua de 44 (`--target-min`) sem o círculo crescer.
 // Fechado como o dela: sem cor, tamanho nem ícone de fora — `children` troca o X, como lá.
-export interface CloseButtonProps extends Omit<ButtonProps,"onHoldConfirm"|"holdDuration"|"holdConfirmed"|"loadingText"|"quiet"|"variant"|"appearance"|"tone"|"size"|"loading"|"leadingIcon"|"trailingIcon"|"leading"|"trailing"|"href"|"target"|"rel"|"download"|"render"|"kbd"|"fullWidth"|"grow"|"share"|"glow"|"ring">{
+export interface CloseButtonProps extends Omit<ButtonProps,"onHoldConfirm"|"holdDuration"|"holdConfirmed"|"loadingText"|"quiet"|"variant"|"appearance"|"tone"|"size"|"loading"|"leadingIcon"|"trailingIcon"|"leading"|"trailing"|"href"|"target"|"rel"|"download"|"render"|"kbd"|"fullWidth"|"grow"|"share"|"glow"|"ring"|"keepWidth">{
   /** O nome que o leitor de tela anuncia. Padrão: a frase `close` ("Close"/"Fechar"). */
   label?:string}
 export const CloseButton=forwardRef<HTMLButtonElement,CloseButtonProps>(function CloseButton({label,className,children,...props},ref){
@@ -395,8 +398,9 @@ export const CloseButton=forwardRef<HTMLButtonElement,CloseButtonProps>(function
 // combinações se enxergam (tinta escura sobre o claro, o amarelo da marca sobre o escuro), e é por
 // isso que não existe a combinação inversa. Quem troca é o `useAureaTheme`, com ou sem provider.
 // Fechado como a referência faria: tamanho e desligado. Sem cor (variant, appearance, tone) — a cor é a
-// do glifo, e é a razão de a peça existir —, sem link, sem atalho e sem ícone extra.
-export interface ThemeToggleProps extends Omit<IconButtonProps,"quiet"|"icon"|"label"|"onClick"|"onPress"|"variant"|"appearance"|"tone"|"href"|"target"|"rel"|"download"|"render"|"kbd"|"loading"|"leadingIcon"|"trailingIcon"|"leading"|"trailing"|"fullWidth"|"share"|"glow"|"ring">{
+// do glifo, e é a razão de a peça existir —, sem link, sem atalho e sem ícone extra. Sem `grow` também (auditoria Codex,
+// lote C, grupo W2, 11/12/2026): crescer fazia do botão redondo uma área larga e vazia, com o glifo no meio.
+export interface ThemeToggleProps extends Omit<IconButtonProps,"quiet"|"icon"|"label"|"onClick"|"onPress"|"variant"|"appearance"|"tone"|"href"|"target"|"rel"|"download"|"render"|"kbd"|"loading"|"leadingIcon"|"trailingIcon"|"leading"|"trailing"|"fullWidth"|"grow"|"share"|"glow"|"ring">{
   /** `"light-dark"` (o padrão): o botão que alterna. `"light-dark-system"` (15/10/2026): a chave de três posições do
    *  topo da referência — claro, escuro e sistema (seguir o do computador, e mudar junto). */
   mode?:"light-dark"|"light-dark-system";
@@ -560,13 +564,129 @@ const semFundo=(cor:string)=>{const c=cor.split(" ").join("");return c==="transp
 // `pressedStyle` (ADR-0084): a cor do ligado de todos os botões de dentro; cada um pode trocar a sua.
 // `tone="brand"` (o site B — a barra de seleção da página inicial, aprovada pela bancada em 01/11/2026, o D-7.7, a forma B):
 // a barra AMARELA, de 52, o texto na tinta, 600, e os botões de dentro BRANCOS com a tinta. Sem `tone`, a barra de sempre.
-export function Toolbar({orientation,label,className,pressedStyle,tone="default",...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{orientation?:Responsive<Orientation>;label?:string;pressedStyle?:TogglePressedStyle;
+// A BARRA QUE NÃO CABE (a auditoria da Codex, lote C, 11/12/2026 — o Victor, olhando a bancada: *"O menu Mais"*). A barra
+// deitada fica SEMPRE numa linha só, na cápsula. O que não cabe sai dela e vai para o botão de três pontinhos no fim
+// ("More"), que abre o menu da Aurea com o ícone e o nome de cada um; com mais espaço, os botões voltam. Antes ela quebrava
+// a linha DENTRO da cápsula, que virava uma caixa alta com o resto embaixo (o mapa da página do `DependencyGraph`, a barra
+// amarela de seleção, as vitrines das páginas). É o que fazem as referências que tratam o "não cabe" (Primer, React
+// Spectrum, Fluent, Carbon); a principal e a nº 1 nunca quebram a linha.
+// Quem não cabe continua na página, escondido (`data-overflowing`): o motor pula nas setas o que não está à vista, e o item
+// do menu aperta o botão de verdade — a ação, o desligado e o ligado (`aria-pressed`) são os do botão.
+// O ESPAÇO da barra: ela nunca passa da borda de dentro da caixa mais próxima que corta ou rola (a moldura de um exemplo,
+// o mapa) — sem caixa, a página. Sem isso, a barra de uma linha empurraria o pai que cresce com ela (a coluna centrada de
+// um exemplo), e a caixa de fora rolaria.
+// O `aurea.js` faz o mesmo cálculo na marcação pura (a barra sem a marca `data-overflow`, como as vitrines do site).
+const ITENS_DA_BARRA="button:not(.toolbar-more),a[href]";
+function caixaQueLimita(tb:HTMLElement):HTMLElement{
+  const doc=tb.ownerDocument,win=doc.defaultView;
+  for(let c=tb.parentElement;c&&c!==doc.body&&c!==doc.documentElement;c=c.parentElement){
+    if(win&&win.getComputedStyle(c).overflowX!=="visible")return c}
+  return doc.documentElement;
+}
+// O separador e o grupo que ficaram sem nada à vista depois deles saem junto.
+function arrumarSobras(tb:HTMLElement,mais:HTMLElement){
+  for(const g of tb.querySelectorAll<HTMLElement>(".toolbar-group")){
+    if([...g.querySelectorAll(ITENS_DA_BARRA)].some(b=>!b.hasAttribute("data-overflowing")))g.removeAttribute("data-overflowing");
+    else g.setAttribute("data-overflowing","")}
+  let depois=false;const filhos=[...tb.children].filter(c=>c!==mais);
+  for(let i=filhos.length-1;i>=0;i--){const c=filhos[i];
+    if(c.classList.contains("toolbar-sep")){if(depois)c.removeAttribute("data-overflowing");else c.setAttribute("data-overflowing","");continue}
+    if(!c.hasAttribute("data-overflowing"))depois=true}
+}
+/** Quantos botões foram para o menu "More" (zero: todos cabem). Sem o botão "More" na página ainda (ele só existe quando
+ *  algum botão sai), devolve 1 quando não cabe: o componente o desenha e mede de novo, já com ele. */
+function medirTransbordo(tb:HTMLElement,mais:HTMLElement|null):number{
+  for(const el of tb.querySelectorAll("[data-overflowing]"))el.removeAttribute("data-overflowing");
+  if(mais)mais.hidden=true;tb.style.maxInlineSize="";
+  const caixa=caixaQueLimita(tb),win=tb.ownerDocument.defaultView;
+  if(win){const cs=win.getComputedStyle(caixa),r=caixa.getBoundingClientRect();
+    const raiz=caixa===tb.ownerDocument.documentElement;
+    const esquerda=raiz?0:r.left+caixa.clientLeft+parseFloat(cs.paddingLeft);
+    const dentro=caixa.clientWidth-(raiz?0:parseFloat(cs.paddingLeft)+parseFloat(cs.paddingRight));
+    const t=tb.getBoundingClientRect();
+    if(t.right>esquerda+dentro+0.5||t.left<esquerda-0.5)tb.style.maxInlineSize=`${Math.max(0,Math.floor(dentro-Math.max(0,t.left-esquerda)))}px`}
+  if(tb.scrollWidth<=tb.clientWidth+1)return 0;
+  if(!mais)return 1;
+  mais.hidden=false;
+  const itens=[...tb.querySelectorAll<HTMLElement>(ITENS_DA_BARRA)];let n=0;
+  for(let i=itens.length-1;i>=0&&tb.scrollWidth>tb.clientWidth+1;i--){itens[i].setAttribute("data-overflowing","");n++;arrumarSobras(tb,mais)}
+  return n;
+}
+interface ItemFora{el:HTMLElement;nome:string;icone:Element|null;desligado:boolean;ligado:boolean|null}
+function lerFora(tb:HTMLElement):ItemFora[]{
+  return [...tb.querySelectorAll<HTMLElement>(ITENS_DA_BARRA)].filter(el=>el.hasAttribute("data-overflowing")).map(el=>{
+    const p=el.getAttribute("aria-pressed");
+    return {el,nome:el.getAttribute("aria-label")||el.textContent?.trim()||"",icone:el.querySelector("svg"),
+      desligado:(el as HTMLButtonElement).disabled||el.getAttribute("aria-disabled")==="true",ligado:p==null?null:p==="true"}});
+}
+// O ícone do botão de verdade, copiado para o item do menu (o nó, nunca o texto do HTML).
+function IconeDoBotao({icone}:{icone:Element|null}){
+  return icone?<span className="toolbar-more-icon" aria-hidden="true" ref={el=>{if(el&&!el.firstChild)el.appendChild(icone.cloneNode(true))}}/>:null;
+}
+function PopupDoMais({label,children}:{label:string;children:React.ReactNode}){
+  const ref=useRef<HTMLDivElement>(null);useDestaqueQueDesliza(ref);
+  return <BaseMenu.Popup ref={ref} className="menu" aria-label={label} data-menu-vida="">{children}</BaseMenu.Popup>;
+}
+const BotaoMais=forwardRef<HTMLButtonElement,{barra:React.RefObject<HTMLDivElement|null>;label:string}>(function BotaoMais({barra,label},ref){
+  const portal=usePortalContainer();
+  const [itens,setItens]=React.useState<ItemFora[]>([]);
+  const reler=()=>{if(barra.current)setItens(lerFora(barra.current))};
+  return <BaseMenu.Root onOpenChange={aberto=>{if(aberto)reler()}}>
+    <BaseToolbar.Button ref={ref}
+      render={<BaseMenu.Trigger render={<Button variant="ghost" className="btn-icon toolbar-more" aria-label={label}/>}/>}>
+      <Icon name="dots-three"/></BaseToolbar.Button>
+    <BaseMenu.Portal container={portal}><BaseMenu.Positioner className="positioner" side="bottom" align="end" sideOffset={6}>
+      <PopupDoMais label={label}>{itens.map((x,i)=>x.ligado==null
+        ?<BaseMenu.Item key={i} className="menu-item" disabled={x.desligado} onClick={()=>x.el.click()}><IconeDoBotao icone={x.icone}/>{x.nome}</BaseMenu.Item>
+        // O botão de ligar (negrito, itálico) vira o item de marcar, com o visto; o menu fica aberto, como no menu da Aurea.
+        :<BaseMenu.CheckboxItem key={i} className="menu-item" disabled={x.desligado} checked={x.ligado}
+          onCheckedChange={()=>{x.el.click();requestAnimationFrame(reler)}}>
+          <span className="menu-mark" aria-hidden="true"><BaseMenu.CheckboxItemIndicator><Icon name="check" size="sm"/></BaseMenu.CheckboxItemIndicator></span>
+          <IconeDoBotao icone={x.icone}/>{x.nome}</BaseMenu.CheckboxItem>)}</PopupDoMais>
+    </BaseMenu.Positioner></BaseMenu.Portal></BaseMenu.Root>;
+});
+export function Toolbar({orientation,label,className,pressedStyle,tone="default",children,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{orientation?:Responsive<Orientation>;label?:string;pressedStyle?:TogglePressedStyle;
   /** `brand`: a barra amarela da seleção em lote ("3 selected", "Clear", "Remove"), com os botões brancos. */
   tone?:"default"|"brand"}){
 const s=useAureaStrings();
 const ancora=useRef<HTMLDivElement|null>(null);
 const resolvida=useResponsiveValue(orientation,"horizontal",ancora);
-return <BaseToolbar.Root ref={ancora} orientation={resolvida} aria-label={label??s.toolbarLabel} data-pressed-style={pressedStyle} className={cx("toolbar",tone==="brand"&&"toolbar-brand",className)} {...props}/>}
+const deitada=resolvida!=="vertical";
+const mais=useRef<HTMLButtonElement|null>(null);
+const [fora,setFora]=React.useState(0);
+React.useLayoutEffect(()=>{
+  const tb=ancora.current;
+  if(!tb||!deitada)return;
+  const win=tb.ownerDocument.defaultView;if(!win)return;
+  tb.setAttribute("data-overflow","menu");
+  let quadro=0,adiada=false;
+  const medir=()=>setFora(medirTransbordo(tb,mais.current));
+  // Com o foco no "More" ou o menu aberto, a medida ESPERA: ela esconde o botão por um instante para ver se tudo cabe, e
+  // um botão escondido perde o foco — o Esc que fecha o menu devolveria o foco a nada. Ela roda quando o foco sai.
+  const ocupado=()=>{const m=mais.current;return !!m&&(m===tb.ownerDocument.activeElement||m.getAttribute("aria-expanded")==="true")};
+  const refazer=()=>{win.cancelAnimationFrame(quadro);quadro=win.requestAnimationFrame(()=>{if(ocupado()){adiada=true;return}medir()})};
+  const saiu=()=>{if(adiada){adiada=false;refazer()}};
+  tb.addEventListener("focusout",saiu);
+  medir();
+  // Mede de novo quando muda o espaço (a caixa, a janela), o que está dentro (um botão que entra, um texto que muda), o
+  // tamanho da letra e a densidade (atributos da raiz) e quando a fonte termina de chegar.
+  const ro=typeof ResizeObserver==="function"?new ResizeObserver(refazer):null;
+  ro?.observe(caixaQueLimita(tb));
+  const mo=new MutationObserver(refazer);mo.observe(tb,{childList:true,subtree:true,characterData:true});
+  const raiz=new MutationObserver(refazer);raiz.observe(tb.ownerDocument.documentElement,{attributes:true,attributeFilter:["data-text","data-contrast","data-density","data-brand","class","style"]});
+  win.addEventListener("resize",refazer);
+  const fontes=tb.ownerDocument.fonts;fontes?.addEventListener?.("loadingdone",refazer);
+  return ()=>{win.cancelAnimationFrame(quadro);tb.removeEventListener("focusout",saiu);ro?.disconnect();mo.disconnect();raiz.disconnect();win.removeEventListener("resize",refazer);
+    fontes?.removeEventListener?.("loadingdone",refazer);
+    tb.removeAttribute("data-overflow");tb.style.maxInlineSize="";
+    for(const el of tb.querySelectorAll("[data-overflowing]"))el.removeAttribute("data-overflowing");setFora(0)};
+},[deitada]);
+// O "More" só existe quando algum botão saiu. Quando ele aparece, a barra mede de novo, já com ele, antes de pintar.
+const comMais=deitada&&fora>0;
+React.useLayoutEffect(()=>{const tb=ancora.current;if(comMais&&tb&&mais.current)setFora(medirTransbordo(tb,mais.current))},[comMais]);
+// `data-more-label`: o nome do "More" no idioma do app, para o `aurea.js` usar na barra que sai do servidor e não acende.
+return <BaseToolbar.Root ref={ancora} orientation={resolvida} aria-label={label??s.toolbarLabel} data-pressed-style={pressedStyle} data-more-label={deitada?s.toolbarMore:undefined} className={cx("toolbar",tone==="brand"&&"toolbar-brand",className)} {...props}>
+  {children}{comMais&&<BotaoMais ref={mais} barra={ancora} label={s.toolbarMore}/>}</BaseToolbar.Root>}
 export function ToolbarGroup({label,className,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{label?:string}){return <BaseToolbar.Group aria-label={label} className={cx("toolbar-group",className)} {...props}/>}
 export function ToolbarSeparator({className,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>){return <BaseToolbar.Separator className={cx("toolbar-sep",className)} {...props}/>}
 // Sem `share` (GAR-14): o caminho pelo motor da barra não foi provado — entra quando for medido.

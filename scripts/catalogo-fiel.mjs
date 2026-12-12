@@ -15,6 +15,7 @@
 import {readdirSync, readFileSync, existsSync} from "node:fs";
 import {join, resolve} from "node:path";
 import {pathToFileURL} from "node:url";
+import {doPacote} from "./aurea-instalada.mjs";
 
 // A linha-modelo da tabela das rodadas da `saude.html`: o gerador a escreve, e a publicação (`saude-rodadas.mjs`) a copia
 // para cada rodada da CI trocando estes textos.
@@ -61,7 +62,7 @@ export async function medirCatalogo(raiz) {
 
   const erros = [];
   // 1. o que o pacote exporta tem ficha e página
-  const web = await import(pathToFileURL(join(raiz, "packages/react/dist/index.js")).href);
+  const web = await import(pathToFileURL(doPacote(raiz, "react", "dist", "index.js")).href);
   const nomes = new Set(fichas.map((f) => f.name));
   const exportados = Object.keys(web).filter((n) => /^use[A-Z]/.test(n)
     || (/^[A-Z]/.test(n) && (typeof web[n] === "function" || (web[n] && typeof web[n] === "object" && "$$typeof" in web[n]))));
@@ -117,7 +118,7 @@ export const PORTAS_DO_NATIVO = ["index.d.ts", "sistema.d.ts", "arquivo.d.ts"];
 export function exportadosDoNativo(raiz) {
   const nomes = new Set();
   for (const porta of PORTAS_DO_NATIVO) {
-    const texto = readFileSync(join(raiz, "packages/native/dist", porta), "utf8");
+    const texto = readFileSync(doPacote(raiz, "native", "dist", porta), "utf8");
     for (const m of texto.matchAll(/export\s*\{([^}]*)\}/g))
       for (const n of m[1].split(",").map((x) => x.trim().split(/\s+as\s+/).pop()).filter(Boolean)) if (/^[A-Z]/.test(n)) nomes.add(n);
     for (const m of texto.matchAll(/export declare (?:function|const) ([A-Z]\w*)/g)) nomes.add(m[1]);
@@ -128,7 +129,7 @@ export function exportadosDoNativo(raiz) {
 export const ehConstante = (nome) => /^[A-Z][A-Z0-9]*_[A-Z0-9_]+$/.test(nome);
 
 export function medirNativo(raiz, conteudo) {
-  const superficie = JSON.parse(readFileSync(join(raiz, "packages/contracts/api-surface-native.json"), "utf8"));
+  const superficie = JSON.parse(readFileSync(doPacote(raiz, "contracts", "api-surface-native.json"), "utf8"));
   const peca = {};
   for (const m of Object.values(superficie.modules)) for (const c of m.components) peca[c.name] ??= c;
   const nomes = exportadosDoNativo(raiz);

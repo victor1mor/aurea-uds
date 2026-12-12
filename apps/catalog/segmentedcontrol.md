@@ -230,6 +230,27 @@ export function Example() {
 }
 ```
 
+### Filling a card
+
+fullWidth fills the row: each segment grows from its own label and never shrinks below it. Switch the calendar view.
+
+```tsx
+import {useState} from "react";
+import {SegmentedControl, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [view, setView] = useState("week");
+
+  return (
+    <>
+      <SegmentedControl label="Calendar view" fullWidth value={view} onChange={setView}
+        items={[{value: "day", label: "Day"}, {value: "week", label: "Week"}, {value: "month", label: "Month"}]} />
+      <Text>{counts[view]}</Text>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

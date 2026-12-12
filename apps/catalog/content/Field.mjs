@@ -1,5 +1,7 @@
 import {createElement as h} from "react";
 import {Field, Input, Select, Textarea, Switch, Range} from "../../../packages/react/dist/index.js";
+// Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
+import {RotulosAoLado} from "./_campos-vivos.mjs";
 
 const stack = {display: "grid", gap: "var(--space-4)", width: "min(420px, 100%)"};
 
@@ -103,6 +105,29 @@ export default {
       render: () => h("div", {style: {...stack, width: "min(520px, 100%)"}},
         h(Field, {label: "Display name", orientation: "horizontal"}, h(Input, {defaultValue: "Ana Prado"})),
         h(Field, {label: "Handle", orientation: "horizontal", error: "Already taken."}, h(Input, {defaultValue: "ana"}))),
+    },
+    {
+      title: "Labels beside the field",
+      description: "With orientation=\"horizontal\", labelWidth=\"auto\" sizes the label column to that field's own label — right for a field on its own. Fields stacked in a form line up only with a width they share, here var(--space-16), instead of the 12rem token. Edit and send either form.",
+      code: `const [joined, setJoined] = useState(false);
+
+<form onSubmit={(e) => { e.preventDefault(); setJoined(true); }}>
+  <Field label="Email" orientation="horizontal" labelWidth="auto">
+    <Input type="email" defaultValue="kate@example.com" />
+  </Field>
+  <Button type="submit" variant="primary">{joined ? "Subscribed" : "Subscribe"}</Button>
+</form>
+
+<form onSubmit={save}>
+  <Field label="Name" orientation="horizontal" labelWidth="var(--space-16)">
+    <Input defaultValue="Kate Moore" />
+  </Field>
+  <Field label="City" orientation="horizontal" labelWidth="var(--space-16)">
+    <Input defaultValue="Lisbon" />
+  </Field>
+  <Button type="submit" variant="primary">Save</Button>
+</form>`,
+      render: () => h(RotulosAoLado),
     },
   ],
 };

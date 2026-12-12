@@ -183,7 +183,8 @@ declare function SidebarProvider({ collapsed, defaultCollapsed, onCollapsedChang
     id?: string;
     children?: ReactNode;
 }): React.JSX.Element;
-declare function SidebarToggle({ variant, className, onClick, ...props }: Omit<IconButtonProps, "icon" | "label" | "variant" | "children"> & {
+type ForaDoBotaoDeRecolher = "href" | "target" | "rel" | "download" | "fullWidth" | "grow" | "keepWidth" | "loading";
+declare function SidebarToggle({ variant, className, onClick, ...props }: Omit<IconButtonProps, "icon" | "label" | "variant" | "children" | ForaDoBotaoDeRecolher> & {
     variant?: "icon" | "item";
 }): React.JSX.Element | null;
 export declare function Sidebar({ items, current, collapsed, collapsible, indicator, panel, contrast, variant, placement, scrollbar, label, header, footer, children, className, onClick, id, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {

@@ -125,6 +125,31 @@ export function Example() {
 }
 ```
 
+### A scale of bare options
+
+labelHidden on each RadioGroup.Item keeps the number for the screen reader; the ends of the scale are written once, under the row. Choose a number.
+
+```tsx
+import {useState} from "react";
+import {Cluster, RadioGroup, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [score, setScore] = useState("");
+
+  return (
+    <>
+      <RadioGroup label="How easy was the setup?" orientation="horizontal" value={score} onValueChange={setScore}>
+        {["1", "2", "3", "4", "5"].map((n) => <RadioGroup.Item key={n} value={n} label={n} labelHidden />)}
+      </RadioGroup>
+      <Cluster style={{justifyContent: "space-between"}}>
+        <Text color="muted">Very hard</Text>
+        <Text color="muted">Very easy</Text>
+      </Cluster>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

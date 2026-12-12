@@ -43,6 +43,29 @@ export function Example() {
 }
 ```
 
+### Decorative, beside words that already say it
+
+When a text next to it already says what is being waited for, decorative hides the spinner from screen readers, so the wait is not announced twice. Type a city.
+
+```tsx
+import {useState} from "react";
+import {Cluster, Input, Spinner, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <>
+      <Input aria-label="City" placeholder="Search a city…" value={query} onChange={(e) => search(e.target.value)} />
+      <Cluster gap="tight" aria-live="polite">
+        {busy && <Spinner decorative size="sm" />}
+        <Text color="muted">{busy ? "Searching…" : `${found.length} cities`}</Text>
+      </Cluster>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

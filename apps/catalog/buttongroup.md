@@ -193,6 +193,34 @@ export function Example() {
 }
 ```
 
+### Filling the card
+
+fullWidth stretches the group to its container and shares the width equally — a day pager at the top of a card. Press the buttons; turn the switch off and the group hugs its buttons again.
+
+```tsx
+import {useState} from "react";
+import {Button, ButtonGroup, Card, Stack, Switch, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [day, setDay] = useState(0);
+  const [wide, setWide] = useState(true);
+
+  return (
+    <Card>
+      <Stack gap="normal">
+        <Text type="h6">{day === 0 ? "Today" : day > 0 ? `Today + ${day}` : `Today − ${-day}`}</Text>
+        <ButtonGroup label="Day" fullWidth={wide}>
+          <Button leadingIcon="caret-left" onPress={() => setDay(day - 1)}>Previous</Button>
+          <Button onPress={() => setDay(0)}>Today</Button>
+          <Button trailingIcon="caret-right" onPress={() => setDay(day + 1)}>Next</Button>
+        </ButtonGroup>
+        <Switch label="Fill the width" checked={wide} onCheckedChange={setWide} />
+      </Stack>
+    </Card>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

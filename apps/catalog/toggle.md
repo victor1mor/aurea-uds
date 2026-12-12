@@ -120,6 +120,30 @@ export function Example() {
 }
 ```
 
+### Turned off while the document is locked
+
+disabled ignores the press and dims the toggle, keeping its place in the row. Make the text bold, then lock the document.
+
+```tsx
+import {useState} from "react";
+import {Switch, Toggle, ToggleGroup} from "@aurea-uds/react";
+
+export function Example() {
+  const [style, setStyle] = useState<string[]>([]);
+  const [locked, setLocked] = useState(false);
+
+  return (
+    <>
+      <ToggleGroup label="Text style" multiple value={style} onValueChange={setStyle}>
+        <Toggle value="bold" disabled={locked}>Bold</Toggle>
+        <Toggle value="italic" disabled={locked}>Italic</Toggle>
+      </ToggleGroup>
+      <Switch label="Lock the document" checked={locked} onCheckedChange={setLocked} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

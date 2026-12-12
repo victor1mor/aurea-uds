@@ -97,6 +97,26 @@ export function Example() {
 }
 ```
 
+### The percentage on show
+
+showValue writes the value above the end of the bar ("48%") when there is no detail. Press Upload.
+
+```tsx
+import {useState} from "react";
+import {Button, Progress} from "@aurea-uds/react";
+
+export function Example() {
+  const [value, setValue] = useState(0);
+
+  return (
+    <>
+      <Progress value={value} label="Uploading photos.zip" showValue />
+      <Button variant="primary" loading={value > 0 && value < 100} onPress={startUpload}>Upload</Button>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

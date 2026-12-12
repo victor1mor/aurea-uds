@@ -22,6 +22,35 @@ export function Example() {
 }
 ```
 
+## Examples
+
+### A bar that leaves the page usable
+
+modal={false}: with a menu open, the document below still takes clicks and typing — open Edit and click the text. loopFocus={false}: the arrows stop at File and at Insert instead of going round. Each item does what it says.
+
+```tsx
+import {useState} from "react";
+import {Menubar, Textarea} from "@aurea-uds/react";
+
+export function Example() {
+  const [text, setText] = useState("Meeting notes");
+
+  return (
+    <>
+      <Menubar label="Editor" modal={false} loopFocus={false} menus={[
+        {label: "File", items: [{label: "New", onPress: () => setText("")},
+          {label: "Duplicate", onPress: () => setText(text + "\n" + text)}]},
+        {label: "Edit", items: [{label: "Uppercase", onPress: () => setText(text.toUpperCase())},
+          {label: "Lowercase", onPress: () => setText(text.toLowerCase())}]},
+        {label: "Insert", items: [{label: "Date", onPress: () => setText(text + "\n11 Dec 2026")},
+          {label: "Signature", onPress: () => setText(text + "\n— Kate")}]},
+      ]} />
+      <Textarea aria-label="Document" value={text} onChange={(e) => setText(e.target.value)} rows={4} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

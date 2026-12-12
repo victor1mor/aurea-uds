@@ -3,7 +3,7 @@
   "category": "Layout",
   "layer": "Composite",
   "maturity": "Stable",
-  "summary": "Container of actions with roving-tabindex keyboard navigation.",
+  "summary": "Container of actions with roving-tabindex keyboard navigation. Horizontal, it stays on one line: what does not fit moves to a More menu at the end.",
   "icon": "gear",
   "platforms": {
     "web": "stable",
@@ -18,7 +18,11 @@
   "responsive": {
     "orientation": "behavioral"
   },
-  "states": [],
+  "states": [
+    "default",
+    "overflow",
+    "overflowing"
+  ],
   "tokens": [
     "--border",
     "--radius-control",
@@ -28,7 +32,8 @@
     "--primary",
     "--primary-foreground",
     "--control-h-xl",
-    "--control-thumb"
+    "--white",
+    "--brand-yellow-ink"
   ],
   "a11y": {
     "role": "toolbar",
@@ -45,7 +50,10 @@
   },
   "dependencies": {
     "engine": "@base-ui/react",
-    "icons": []
+    "icons": [
+      "dots-three",
+      "check"
+    ]
   },
   "related": {
     "components": [
@@ -74,7 +82,7 @@
       "name": "children",
       "type": "ReactNode",
       "default": "—",
-      "description": "ToolbarButton, ToolbarGroup and ToolbarSeparator."
+      "description": "ToolbarButton, ToolbarGroup and ToolbarSeparator. On a horizontal toolbar, the buttons that do not fit leave it, from the end, and go to the More menu (three dots): each keeps its icon, its name, its disabled state and, for a pressed ToolbarButton, a check. A separator or group left empty leaves with them. With more room, they come back."
     },
     {
       "name": "className",

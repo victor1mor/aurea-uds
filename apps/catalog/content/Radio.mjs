@@ -1,5 +1,7 @@
 import {createElement as h} from "react";
 import {Radio, Field} from "../../../packages/react/dist/index.js";
+// Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
+import {TabelaDeFrete} from "./_campos-vivos.mjs";
 
 // `maxWidth`, e não `width` (21/10/2026): a caixa encolhe até a peça e o painel a centraliza (ver o Checkbox.mjs).
 const stack = {display: "grid", gap: "var(--space-2)", maxWidth: "min(420px, 100%)"};
@@ -91,6 +93,24 @@ export default {
       render: () => h("div", {style: {...stack, maxWidth: "min(20rem, 100%)"}},
         h(Radio, {name: "lote130-digest", label: "Send me the weekly summary of what changed in every project I follow, including the ones I only read."}),
         h(Radio, {name: "lote130-digest", align: "center", label: "Send me the weekly summary of what changed in every project I follow, including the ones I only read."})),
+    },
+    {
+      title: "A column of choices in a table",
+      description: "labelHidden keeps each label for the screen reader and out of sight: the row already says what the radio picks. Choose a shipping option; the total follows.",
+      code: `const [ship, setShip] = useState("std");
+
+<Table fit caption="Shipping options">
+  <thead><tr><th><span className="sr-only">Choose</span></th><th>Shipping</th><th>Arrives</th><th>Price</th></tr></thead>
+  <tbody>
+    {options.map((o) => (
+      <tr key={o.id}>
+        <td><Radio name="shipping" value={o.id} label={o.name} labelHidden checked={ship === o.id} onChange={() => setShip(o.id)} /></td>
+        <td>{o.name}</td><td>{o.arrives}</td><td>{o.price}</td>
+      </tr>
+    ))}
+  </tbody>
+</Table>`,
+      render: () => h(TabelaDeFrete),
     },
   ],
 };

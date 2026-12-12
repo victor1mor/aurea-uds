@@ -209,6 +209,7 @@ function useLargura(query) {
 function ProvedorDaLateral({ ligado, children, ...p }) {
     return ligado ? _jsx(Sidebar.Provider, { id: SHELL_NAV_ID, ...p, children: children }) : _jsx(_Fragment, { children: children });
 }
+// Sem as props de link, de largura e de espera, como o `Sidebar.Toggle` (o Victor, 10/12/2026: "Tirar do tipo nos dois").
 function AppShellSidebarToggle(props) { return _jsx(Sidebar.Toggle, { ...props }); }
 // O modo de leitura (o alto contraste, o texto grande) também na RAIZ da página (ADR-0090): menus, janelas e avisos abrem
 // fora do `AppShell`, presos ao fim do documento, e sem isto sairiam sem o modo. Devolve a raiz como estava ao sair.

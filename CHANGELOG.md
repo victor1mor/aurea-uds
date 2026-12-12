@@ -524,6 +524,68 @@ como deveria funcionar"*.
 
 ---
 
+## [0.115.0] — 2026-12-12
+
+**A segunda leva das correções da auditoria independente da Codex** (10 a 12/12/2026; os relatórios e a devolutiva ficam
+fora do repositório, na pasta da auditoria): o lote C (o que muda aparência — AUR-002, AUR-003, os três itens parados do lote
+A e as lacunas de exemplo do catálogo, com o C2 na web e o C3 no nativo) e o lote D (o site montado do npm — AUR-016). Cada
+mudança de aparência foi aprovada pelo Victor na bancada (Gold e Ember, claro e escuro); a barra de ferramentas, escolhida
+olhando as propostas (*"O menu Mais"*).
+
+### ⚠ Pode quebrar a compilação
+
+- **`toolbarMore`**, frase nova no `AureaStrings` da web ("More" / "Mais"): quem monta o `AureaStrings` inteiro à mão
+  precisa dela.
+- **`Sidebar.Toggle` e `AppShell.SidebarToggle`** (web) deixam de aceitar `href`, `target`, `rel`, `download`, `fullWidth`,
+  `grow`, `keepWidth` e `loading` (o Victor, 10/12/2026: *"Tirar do tipo nos dois"*). O botão de recolher não é link, não
+  ocupa a largura e não fica ocupado; para um link ou um botão largo, `IconButton` ou `Button`.
+- **`IconButton` e `CloseButton`** (web) deixam de aceitar `keepWidth`, e o **`ThemeToggle`** (web) deixa de aceitar
+  `keepWidth` e `grow`: redondos e sem texto que troca, não faziam nada.
+- **`IconButton` e `ThemeToggle`** (nativo) deixam de aceitar `onHoldConfirm`, `holdDuration` e `holdConfirmed`: segurar
+  não enchia, e o toque agia na hora (*"Tirar do tipo"*, 11/12/2026). Como na web.
+- **`Textarea`** (nativo) deixa de aceitar `multiline` e `secureTextEntry`. A caixa alta é sempre de várias linhas (o
+  `multiline` já era ignorado); para uma linha, `Input`; para senha, `PasswordField`.
+
+### Mudado
+
+- **A `Toolbar` deitada fica sempre numa linha só** (web). O que não cabe sai do fim para o começo e vai para o botão de
+  três pontinhos ("More"), que abre o menu da Aurea com o ícone e o nome de cada um; com mais espaço, os botões voltam. O
+  botão só existe quando algo saiu. O item do menu aperta o botão de verdade; o desligado vem desligado; o botão de ligar
+  vira item de marcar. As setas pulam o que saiu. A barra em pé não muda. Antes, a barra quebrava a linha dentro da
+  cápsula (o mapa de rede com 2 linhas a 1280 e 3 a 390, a barra amarela de seleção). O `@aurea-uds/core/js` faz a mesma
+  conta para a barra de HTML puro (`data-more-label` dá o nome do botão); sem o script, a barra quebra como antes.
+- **O `Stepper variant="bar"`**: o toque de cada etapa passa a 44 de altura (a barra que se vê continua com 12), como o
+  nativo já tinha; abaixo de 48em a barra desce para uma linha só dela, com o nome e a conta em cima — na web e no nativo
+  (abaixo do `breakpointMd`). Em 390, o toque de cada etapa do Quick Start passa de 13,5 × 12 para 54 × 44.
+
+### Corrigido
+
+- **A barra amarela de seleção** (`Toolbar tone="brand"`, web) tinha os botões no branco dos controles com a letra feita
+  para ficar sobre a cor da marca: na Ember clara, branco sobre branco; com o mouse em cima, a letra quase sumia (Ember
+  escura e Gold escura); no alto contraste, nas duas marcas, tinta sobre tinta. Agora o fundo é o `--white` e a letra o
+  `--brand-yellow-ink`; com o mouse em cima, o branco a 88% com a tinta. Na Gold clara, parado, nada muda. Aprovado pelo
+  Victor na bancada, Gold e Ember, claro e escuro, normal e alto contraste (*"Pode levar"*, 12/12/2026).
+- **O `IconButton` com `fullWidth`** (web) ficava com 36 de largura; agora enche a linha.
+- **As `Tabs` com `loopFocus={false}`** param na primeira e na última aba, também nas páginas que carregam o
+  `@aurea-uds/core/js`; o clique numa aba desligada não a marca mais como escolhida; no `CodeBlock` com prévia, a seta leva
+  o foco e a escolha juntos. A lista de abas que uma peça cuida sai com `data-aurea-managed`, e o script do core a deixa
+  em paz.
+- **O `EventStream` com `follow`** rola só a caixa onde a lista está, nunca a página em volta.
+- **O `Code` com `numeric`** (web) passa a classe, como o `Text` (o atributo ia para o HTML, com o aviso do React).
+
+### Site
+
+- **Toda variação de peça tem um exemplo que funciona** (as lacunas do catálogo da auditoria): o botão de recolher em cada
+  aparência, tom e tamanho; os botões com link, largura, ocupado e acabamentos; os campos obrigatórios, desligados, só
+  leitura e com erro; o leiaute e o texto; o mapa de rede, as listas que carregam e os avisos; e, no nativo, os campos de
+  escolha, os botões, a navegação e a imagem. O `Chip` fecha pela página do `Badge` (é o mesmo componente).
+- **O atalho Ctrl K** do topo na cor do texto (era 3,86:1 a 4,18:1; agora 8,89:1 a 12,85:1).
+- O exemplo do `NavList` desenha o ponto verde que o código mostra; o Playground oferece `aria-invalid` no lugar do
+  `invalid` só do nativo.
+- **O site sai depois do npm, montado do npm** (AUR-016): o automático publica a versão `latest` do npm, no commit que a
+  atestação do npm diz ter publicado; o manual (com o botão de sempre) publica o último verde do `main` só se os sete
+  pacotes dele estão no npm. O site diz de que Aurea foi feito em `/aurea-pacotes.json` (origem, versão, sha256, commit).
+
 ## [0.114.0] — 2026-12-10
 
 **A leva das correções da auditoria independente da Codex** (10/12/2026; os relatórios e a devolutiva ficam fora do

@@ -44,6 +44,35 @@ export function Example() {
 }
 ```
 
+### Without arrows or dots
+
+controls={false} takes the arrows away and indicators={false} the dots: the slides still scroll with a swipe, the wheel and the arrow keys on the track. autoplay rotates every 6 s — only while the dots are there, because the pause lives beside them. Try each switch.
+
+```tsx
+import {useState} from "react";
+import {Card, Carousel, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [arrows, setArrows] = useState(false);
+  const [dots, setDots] = useState(false);
+  const [rotating, setRotating] = useState(false);
+
+  return (
+    <>
+      <Carousel label="Product photos, swipe" controls={arrows} indicators={dots} autoplay={rotating}>
+        <Card>Front</Card>
+        <Card>Back</Card>
+        <Card>In use</Card>
+        <Card>Packaging</Card>
+      </Carousel>
+      <Switch label="Arrows" checked={arrows} onCheckedChange={setArrows} />
+      <Switch label="Dots" checked={dots} onCheckedChange={setDots} />
+      <Switch label="Rotate" checked={rotating} onCheckedChange={setRotating} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

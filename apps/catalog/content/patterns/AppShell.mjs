@@ -57,6 +57,40 @@ const titulo = (texto) => h("div", {style: {display: "flex", alignItems: "center
 const nav = (...itens) => h(NavComAtual, {className: "doc-nav", label: "Sections", itens: itens.map(([rotulo]) => ({rotulo})),
   atual: (itens.find(([, atual]) => atual) || [])[0], classeAtiva: "active"});
 
+// O BOTÃO DE RECOLHER DO SHELL EM CADA JEITO (a auditoria da Codex, 10/12/2026: 19 valores do `AppShell.SidebarToggle` sem
+// exemplo próprio). O app de `layout="sidebar"`; ao lado do título, o botão de sempre; embaixo, uma fileira por eixo — a
+// aparência, o tom e o tamanho —, e cada botão recolhe a lateral de verdade. O brilho, o fio e o `quiet` ligam por chave.
+const APARENCIAS = ["soft", "solid", "outline", "link", "nav"];
+const TONS = ["brand", "info", "success", "warning", "danger"];
+const TAMANHOS = ["xs", "sm", "md", "lg", "xl"];
+const fileira = (rotulo, botoes) => h(A.Stack, {gap: "tight"}, h(A.Text, {type: "body-sm", color: "muted"}, rotulo), h(A.Cluster, null, ...botoes));
+function BotaoEmCadaJeito() {
+  const [glow, setGlow] = useState(true);
+  const [ring, setRing] = useState(false);
+  const [quiet, setQuiet] = useState(false);
+  // Abaixo de 1024 o `AppShell.SidebarToggle` some (lá quem abre a lateral é o botão da gaveta): as fileiras ficariam só com
+  // o nome. Na tela estreita, o exemplo diz isso no lugar delas.
+  const tela = A.useResponsiveValue({base: "estreita", viewport: {lg: "larga"}}, "estreita");
+  const fileiras = tela === "estreita"
+    ? h(A.Text, {type: "body-sm", color: "muted"}, "The collapse button shows from 1024 px up. Below that, the menu button opens the sidebar as a drawer.")
+    : h(A.Stack, {gap: "normal"},
+      fileira("Appearance", APARENCIAS.map((v) => h(A.AppShell.SidebarToggle, {key: v, appearance: v}))),
+      fileira("Tone", TONS.map((v) => h(A.AppShell.SidebarToggle, {key: v, appearance: "soft", tone: v}))),
+      fileira("Size", TAMANHOS.map((v) => h(A.AppShell.SidebarToggle, {key: v, appearance: "soft", size: v}))),
+      fileira("Finish", [h(A.AppShell.SidebarToggle, {key: "f", appearance: "soft", tone: "brand", glow, ring, quiet})]),
+      h(A.Cluster, null,
+        h(A.Switch, {label: "glow", checked: glow, onCheckedChange: setGlow}),
+        h(A.Switch, {label: "ring", checked: ring, onCheckedChange: setRing}),
+        h(A.Switch, {label: "quiet", checked: quiet, onCheckedChange: setQuiet})));
+  return h(AppShellVivo, {layout: "sidebar", themeToggle: false, sidebarVariant: "flush", sidebarCollapsible: true,
+    brand: h(A.Sidebar.Brand, {logo: "A", name: "Acme", description: "Workspace"}),
+    navItems: [{id: "overview", label: "Overview", icon: "house", href: "#"}, {id: "reports", label: "Reports", icon: "file-text", href: "#"}],
+    currentNavId: "reports"},
+  h("div", {style: {display: "flex", alignItems: "center", gap: "var(--space-3)"}}, h(A.AppShell.SidebarToggle, null), h("h1", {style: {margin: 0}}, "Reports")),
+  fileiras);
+}
+const linhaDeBotoes = (valores, props) => valores.map((v) => `      <AppShell.SidebarToggle ${props(v)} />`).join("\n");
+
 export default [
   // O PADRÃO (o lote 156, 0.113.0 — a B aprovada pelo Victor em 09/12/2026): nenhuma prop do arranjo. A lateral de canto do alto
   // até embaixo, a marca no topo dela, o botão de recolher no começo da barra de cima, a chave de tema na ponta e sem linha
@@ -220,6 +254,44 @@ export default [
       currentNavId: "reports",
     }, h("div", {style: {display: "flex", alignItems: "center", gap: "var(--space-3)"}}, h(A.AppShell.SidebarToggle, null), h("h1", {style: {margin: 0}}, "Reports")),
       h("p", {className: "muted"}, "Six months of runs, by outcome.")),
+  },
+  {
+    variant: "Sidebar to the top, every collapse button",
+    name: "The collapse button in every look",
+    description: "`AppShell.SidebarToggle` takes the looks of IconButton: appearance, tone, size, glow, ring and quiet. Every button here collapses the sidebar. Flip the switches to see glow, ring and quiet.",
+    uses: ["AppShell", "Sidebar", "Stack", "Cluster", "Switch"],
+    embed: true,
+    layoutProprio: true,
+    tituloProprio: true,
+    code: `const [glow, setGlow] = useState(true);
+const [ring, setRing] = useState(false);
+const [quiet, setQuiet] = useState(false);
+
+<AppShell layout="sidebar" themeToggle={false} sidebarVariant="flush" sidebarCollapsible
+  brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />} navItems={navItems} currentNavId="reports">
+  <div style={{display: "flex", alignItems: "center", gap: "var(--space-3)"}}>
+    <AppShell.SidebarToggle />
+    <h1>Reports</h1>
+  </div>
+  <Stack gap="normal">
+    <Cluster>
+${linhaDeBotoes(APARENCIAS, (v) => `appearance="${v}"`)}
+    </Cluster>
+    <Cluster>
+${linhaDeBotoes(TONS, (v) => `appearance="soft" tone="${v}"`)}
+    </Cluster>
+    <Cluster>
+${linhaDeBotoes(TAMANHOS, (v) => `appearance="soft" size="${v}"`)}
+    </Cluster>
+    <AppShell.SidebarToggle appearance="soft" tone="brand" glow={glow} ring={ring} quiet={quiet} />
+    <Cluster>
+      <Switch label="glow" checked={glow} onCheckedChange={setGlow} />
+      <Switch label="ring" checked={ring} onCheckedChange={setRing} />
+      <Switch label="quiet" checked={quiet} onCheckedChange={setQuiet} />
+    </Cluster>
+  </Stack>
+</AppShell>`,
+    render: () => h(BotaoEmCadaJeito),
   },
   {
     variant: "Sidebar to the top, with a bar",

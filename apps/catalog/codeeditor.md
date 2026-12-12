@@ -23,6 +23,30 @@ export function Example() {
 }
 ```
 
+## Examples
+
+### Read only, switched live
+
+readOnly stops typing and keeps everything else: the text, the selection, the history and the copy. Turning it off and on does not rebuild the editor. Try to type, then turn Read only off.
+
+```tsx
+import {javascript} from "@codemirror/lang-javascript";
+import {useState} from "react";
+import {Switch} from "@aurea-uds/react";
+import {CodeEditor} from "@aurea-uds/react/code-editor";
+
+export function Example() {
+  const [locked, setLocked] = useState(true);
+
+  return (
+    <>
+      <CodeEditor defaultValue={source} extensions={[javascript()]} readOnly={locked} />
+      <Switch label="Read only" checked={locked} onCheckedChange={setLocked} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

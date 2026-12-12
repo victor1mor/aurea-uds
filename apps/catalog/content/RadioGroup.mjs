@@ -1,5 +1,7 @@
 import {createElement as h} from "react";
 import {RadioGroup, Radio} from "../../../packages/react/dist/index.js";
+// Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
+import {EscalaDeNota} from "./_campos-vivos.mjs";
 
 // Os exemplos são os da documentação da referência (15/10/2026): básico com descrições, na horizontal, desligado e com
 // erro. As opções são o `Radio` de sempre — `RadioGroup.Item` é ele, como no nativo.
@@ -111,6 +113,20 @@ export default {
         h(RadioGroup, {label: "Delivery, on cards", name: "lote130-delivery-cards", defaultValue: "standard", variant: "card", indicatorPlacement: "end"},
           h(Radio, {value: "standard", label: "Standard", description: "Three to five days"}),
           h(Radio, {value: "express", label: "Express", description: "Tomorrow"}))),
+    },
+    {
+      title: "A scale of bare options",
+      description: "labelHidden on each RadioGroup.Item keeps the number for the screen reader; the ends of the scale are written once, under the row. Choose a number.",
+      code: `const [score, setScore] = useState("");
+
+<RadioGroup label="How easy was the setup?" orientation="horizontal" value={score} onValueChange={setScore}>
+  {["1", "2", "3", "4", "5"].map((n) => <RadioGroup.Item key={n} value={n} label={n} labelHidden />)}
+</RadioGroup>
+<Cluster style={{justifyContent: "space-between"}}>
+  <Text color="muted">Very hard</Text>
+  <Text color="muted">Very easy</Text>
+</Cluster>`,
+      render: () => h(EscalaDeNota),
     },
   ],
 };

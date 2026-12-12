@@ -43,6 +43,32 @@ export function Example() {
 }
 ```
 
+### Open the player without playing
+
+With a poster, the click loads the player and, by default, asks it to play: the person already asked. autoplay={false} loads it stopped, for a page where the sound would surprise. Press the cover and read the address the player gets; turn the switch on and press it again.
+
+```tsx
+import {useState} from "react";
+import {MediaEmbed, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [playAtOnce, setPlayAtOnce] = useState(false);
+
+  return (
+    <>
+      <MediaEmbed
+        src="https://www.youtube.com/embed/VIDEO_ID"
+        title="Product tour"
+        poster="/tours/cover.jpg"
+        href="https://www.youtube.com/watch?v=VIDEO_ID"
+        autoplay={playAtOnce}
+      />
+      <Switch label="Start playing after the click" checked={playAtOnce} onCheckedChange={setPlayAtOnce} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

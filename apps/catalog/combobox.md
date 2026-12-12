@@ -153,6 +153,30 @@ export function Example() {
 }
 ```
 
+### Required, with the error outside a Field
+
+The form will not continue without a country. Outside a Field the app passes aria-invalid and points aria-describedby at its own message, so the field turns red and the reader hears why. Press Continue with the field empty, then pick one.
+
+```tsx
+import {useState} from "react";
+import {Button, Combobox, ComboboxOption, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [country, setCountry] = useState<ComboboxOption | null>(null);
+  const [tried, setTried] = useState(false);
+  const missing = tried && !country;
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); setTried(true); }}>
+      <Combobox label="Ship to" placeholder="Search a country…" items={countries} value={country}
+        onValueChange={setCountry} aria-invalid={missing} aria-describedby="ship-error" />
+      {missing && <Text id="ship-error" tone="danger">Pick a country to ship to.</Text>}
+      <Button type="submit" variant="primary">Continue</Button>
+    </form>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

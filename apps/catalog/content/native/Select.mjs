@@ -24,6 +24,14 @@ function Campo({rotulo, inicio, props, campo}) {
     h(Select, {items: UNIDADES, value: valor, onChange: setValor, placeholder: "Pick a unit", ...props}));
 }
 
+// Sem a seta (lote C3, 11/12/2026): o gatilho continua abrindo a folha; a frase embaixo acompanha a escolha.
+const MOEDAS = [{value: "EUR", label: "Euro (EUR)"}, {value: "USD", label: "US dollar (USD)"}, {value: "BRL", label: "Real (BRL)"}];
+function Moeda() {
+  const [moeda, setMoeda] = useState("EUR");
+  return h(Field, {label: "Currency", hint: `Prices show in ${moeda}.`},
+    h(Select, {items: MOEDAS, value: moeda, onChange: setMoeda, chevron: false}));
+}
+
 export default {
   install: 'import {Select} from "@aurea-uds/native";',
   api: {
@@ -56,6 +64,15 @@ export default {
   <Select items={${ITENS_DO_CODIGO.replace(/\n/g, "\n  ")}} value={unit} onChange={setUnit} placeholder="Pick a unit" />
 </Field>`,
       render: () => h("div", {style: largura}, h(Campo, {rotulo: "Unit"})),
+    },
+    {
+      title: "Without the arrow",
+      description: "chevron={false} removes the arrow; the whole trigger still opens the sheet.",
+      code: `const [currency, setCurrency] = useState("EUR");
+<Field label="Currency" hint={\`Prices show in \${currency}.\`}>
+  <Select items={currencies} value={currency} onChange={setCurrency} chevron={false} />
+</Field>`,
+      render: () => h("div", {style: largura}, h(Moeda)),
     },
     {
       title: "States",

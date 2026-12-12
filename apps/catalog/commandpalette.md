@@ -73,6 +73,32 @@ export function Example() {
 }
 ```
 
+### Without the keys line
+
+shortcuts={false} drops the line under the list that teaches the arrows, Enter and Escape — for an app where people already know them, or on a phone. The keys still work. Open it with the switch off, then on.
+
+```tsx
+import {useState} from "react";
+import {Button, CommandPalette, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+  const [hints, setHints] = useState(false);
+
+  return (
+    <>
+      <Button leadingIcon="magnifying-glass" onPress={() => setOpen(true)}>Search</Button>
+      <Switch label="Teach the keys" checked={hints} onCheckedChange={setHints} />
+      <CommandPalette open={open} onClose={() => setOpen(false)} shortcuts={hints} items={[
+        {id: "new", label: "New document", icon: "file-text", run: newDocument},
+        {id: "share", label: "Share", icon: "share-network", run: share},
+        {id: "theme", label: "Toggle theme", icon: "moon", run: toggleTheme},
+      ]} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

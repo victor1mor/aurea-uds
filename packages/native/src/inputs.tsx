@@ -660,7 +660,9 @@ export function Input({
   );
 }
 
-export interface TextareaProps extends InputProps {
+// Sem as props de uma linha só (a auditoria da Codex; o Victor, 10/12/2026: "Tirar do tipo nos dois"): a caixa alta é sempre
+// de várias linhas (`multiline` era ignorado aqui) e não esconde o texto como senha (`secureTextEntry`).
+export interface TextareaProps extends Omit<InputProps, "multiline" | "secureTextEntry"> {
   /** Linhas visíveis. Vira altura mínima, porque no RN não há `rows`. */
   rows?: number;
 }

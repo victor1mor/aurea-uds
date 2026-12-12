@@ -90,6 +90,99 @@ export function Example() {
 }
 ```
 
+### A photo to the edge
+
+padding="none" lets the media reach the edges; the 22 corner stays and clips it. Like the photo.
+
+```tsx
+import {useState} from "react";
+import {Card, Cluster, IconButton, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [liked, setLiked] = useState(false);
+
+  return (
+    <Card padding="none">
+      <Card.Media><img src={photo} alt="A mountain lake at dawn" /></Card.Media>
+      <Cluster>
+        <Text weight="semibold">Lake Tahoe, 6:10</Text>
+        <IconButton icon="heart" label={liked ? "Unlike" : "Like"} onPress={() => setLiked(!liked)} />
+      </Cluster>
+    </Card>
+  );
+}
+```
+
+### A list with the photo beside
+
+orientation="horizontal" puts Card.Media on the left at thumbnail width and the content beside it — a list of articles. Save one for later.
+
+```tsx
+import {Button, Card, Stack, Text} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card orientation="horizontal">
+      <Card.Media><img src={thumbnail} alt="" /></Card.Media>
+      <Stack gap="tight">
+        <Text weight="semibold">Packing for a week of rain</Text>
+        <Text color="muted">6 min read</Text>
+        <Button size="sm" appearance="soft" onPress={save}>{saved ? "Saved" : "Save for later"}</Button>
+      </Stack>
+    </Card>
+  );
+}
+```
+
+### A danger stroke on top
+
+accent="danger" draws the red stroke over a declined payment; the title still says what happened, so the colour adds nothing a reader needs. Try again: the stroke turns to success.
+
+```tsx
+import {useState} from "react";
+import {Button, Card, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [state, setState] = useState("failed");
+
+  return (
+    <>
+      {state === "paid" ? (
+        <Card accent="success">
+          <Text weight="semibold">Payment received</Text>
+        </Card>
+      ) : (
+        <Card accent="danger">
+          <Text weight="semibold">The payment was declined</Text>
+          <Button variant="primary" loading={state === "busy"} onPress={retry}>Try again</Button>
+        </Card>
+      )}
+    </>
+  );
+}
+```
+
+### Cards that rise
+
+lift, with variant="interactive": the card rises on hover instead of changing its fill. Point at a plan and choose it.
+
+```tsx
+import {useState} from "react";
+import {Card, Grid} from "@aurea-uds/react";
+
+export function Example() {
+  const [plan, setPlan] = useState("");
+
+  return (
+    <Grid min="xs">
+      <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Starter")} />}>Starter · $0</Card>
+      <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Team")} />}>Team · $12</Card>
+      <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Business")} />}>Business · $29</Card>
+    </Grid>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

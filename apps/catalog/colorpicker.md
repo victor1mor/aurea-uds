@@ -115,6 +115,27 @@ export function Example() {
 }
 ```
 
+### Locked
+
+disabled: the trigger does not open. Unlock the brand colour, pick another, and lock it again.
+
+```tsx
+import {useState} from "react";
+import {ColorPicker, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [colour, setColour] = useState("#0485f7");
+  const [locked, setLocked] = useState(true);
+
+  return (
+    <>
+      <ColorPicker label="Brand colour" value={colour} onValueChange={setColour} disabled={locked} />
+      <Switch label="Lock the brand colour" checked={locked} onCheckedChange={setLocked} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

@@ -30,7 +30,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 // A semântica veio do FONTE (`navigation-client.tsx`), e é dela que sai a decisão mais importante
 // deste módulo — a de acessibilidade, logo abaixo.
 import * as React from "react";
-import { Animated, Easing, Pressable, View } from "react-native";
+import { Animated, Easing, Pressable, View, useWindowDimensions } from "react-native";
 import { SafeAreaInsetsContext, initialWindowMetrics } from "react-native-safe-area-context";
 import { useAnotarBottomNav } from "./barranav.js";
 import { Avatar, Badge, coresDaCategoria } from "./display.js";
@@ -391,6 +391,10 @@ const folha = criarFolha((t) => ({
     // `space3` no `--fill-2`, 6 (`space1` + `space05`) entre elas, a feita no `success400`.
     barraDeEtapas: { flexDirection: "row", alignItems: "center", gap: t.size.space4 },
     partesDaBarra: { flex: 1, flexDirection: "row", gap: t.size.space1 + t.size.space05 },
+    // No celular, a barra numa linha só dela: o nome e a conta em cima, a 12 (`space3`) da barra (a web: `row-gap`).
+    barraEmPilha: { gap: t.size.space3 },
+    topoDaBarra: { flexDirection: "row", alignItems: "center", justifyContent: "space-between", gap: t.size.space4 },
+    partesEmLinha: { flexDirection: "row", gap: t.size.space1 + t.size.space05 },
     itemDaBarra: { flex: 1 },
     toqueDaBarra: { minHeight: t.size.targetMin, justifyContent: "center" },
     parteDaBarra: { height: t.size.space3, ...canto(t.size.radiusFull), backgroundColor: preenchimento(t, 2) },
@@ -785,6 +789,7 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
     const rtl = useDirecaoRtl();
     const vidas = useEtapasVivas(items.map((it) => it.state ?? "default"));
     const [largura, setLargura] = React.useState(0);
+    const janela = useWindowDimensions().width;
     if (variant === "path") {
         const comPontas = (startContent != null ? 1 : 0) + (endContent != null ? 1 : 0);
         const colunas = items.length + comPontas;
@@ -807,22 +812,31 @@ export function Stepper({ items, label, variant = "default", orientation = "hori
                 }), endContent != null && ponta(endContent, false)] }));
     }
     if (variant === "bar") {
-        return (_jsxs(View, { style: [s.barraDeEtapas, style], ...rest, children: [startContent != null && (typeof startContent === "string"
-                    ? _jsx(Text, { size: "sm", weight: 600, numberOfLines: 1, children: startContent }) : startContent), _jsx(View, { accessibilityRole: "list", accessibilityLabel: label ?? strings.stepperLabel, style: s.partesDaBarra, children: items.map((it, n) => {
-                        const st = it.state ?? "default";
-                        const parte = _jsx(View, { style: [s.parteDaBarra, st === "done" && { backgroundColor: t.color.success400 }] });
-                        const nome = typeof it.label === "string" ? it.label : undefined;
-                        // O alvo do toque tem 44 de altura (`targetMin`), com a parte de `space3` no meio — o recheio fica DENTRO do que se
-                        // toca, sem `hitSlop` (que o leitor de tela do Android não enxerga), como as abas do lote 121.
-                        const estiloDoItem = [s.itemDaBarra, it.disabled && { opacity: t.size.opacityDisabled }];
-                        // Sem toque, o nome e o estado ficam no ITEM da lista (que tem papel): um `div` sem papel não pode ter nome (o axe,
-                        // `aria-prohibited-attr`, achou na CI do pedido #195). Os dois caminhos são dois `View` separados: o item marcado
-                        // como elemento de acessibilidade nunca tem o `Pressable` dentro (no iPhone ele sumiria — o check 43).
-                        if (!it.onPress)
-                            return (_jsx(View, { role: "listitem", style: estiloDoItem, accessible: true, accessibilityLabel: nome, ...estadoAcessivel({ selected: st === "active" }, "step"), children: _jsx(View, { style: s.toqueDaBarra, children: parte }) }, n));
-                        return (_jsx(View, { role: "listitem", style: estiloDoItem, children: _jsx(Pressable, { onPress: it.disabled ? undefined : it.onPress, disabled: it.disabled, accessibilityRole: "button", accessibilityLabel: nome, ...estadoAcessivel({ selected: st === "active", disabled: it.disabled || undefined }, "step"), style: s.toqueDaBarra, children: parte }) }, n));
-                    }) }), endContent != null && (_jsx(View, { accessibilityLiveRegion: "polite", children: typeof endContent === "string" || typeof endContent === "number"
-                        ? _jsx(Text, { size: "xs", font: "code", weight: 600, numberOfLines: 1, children: endContent }) : endContent }))] }));
+        // No celular (abaixo do `breakpointMd`, os 48em da web), a barra desce para uma linha só dela, com o nome e a conta em
+        // cima (AUR-003; o Victor, 10/12/2026: "Na peça, para todos"). Ao lado do nome e da conta, cada parte ficava estreita
+        // demais para o dedo.
+        const emPilha = janela < breakpoints.breakpointMd;
+        const nome = startContent != null && (typeof startContent === "string"
+            ? _jsx(Text, { size: "sm", weight: 600, numberOfLines: 1, children: startContent }) : startContent);
+        const conta = endContent != null && (_jsx(View, { accessibilityLiveRegion: "polite", children: typeof endContent === "string" || typeof endContent === "number"
+                ? _jsx(Text, { size: "xs", font: "code", weight: 600, numberOfLines: 1, children: endContent }) : endContent }));
+        const lista = (_jsx(View, { accessibilityRole: "list", accessibilityLabel: label ?? strings.stepperLabel, style: emPilha ? s.partesEmLinha : s.partesDaBarra, children: items.map((it, n) => {
+                const st = it.state ?? "default";
+                const parte = _jsx(View, { style: [s.parteDaBarra, st === "done" && { backgroundColor: t.color.success400 }] });
+                const nome = typeof it.label === "string" ? it.label : undefined;
+                // O alvo do toque tem 44 de altura (`targetMin`), com a parte de `space3` no meio — o recheio fica DENTRO do que se
+                // toca, sem `hitSlop` (que o leitor de tela do Android não enxerga), como as abas do lote 121.
+                const estiloDoItem = [s.itemDaBarra, it.disabled && { opacity: t.size.opacityDisabled }];
+                // Sem toque, o nome e o estado ficam no ITEM da lista (que tem papel): um `div` sem papel não pode ter nome (o axe,
+                // `aria-prohibited-attr`, achou na CI do pedido #195). Os dois caminhos são dois `View` separados: o item marcado
+                // como elemento de acessibilidade nunca tem o `Pressable` dentro (no iPhone ele sumiria — o check 43).
+                if (!it.onPress)
+                    return (_jsx(View, { role: "listitem", style: estiloDoItem, accessible: true, accessibilityLabel: nome, ...estadoAcessivel({ selected: st === "active" }, "step"), children: _jsx(View, { style: s.toqueDaBarra, children: parte }) }, n));
+                return (_jsx(View, { role: "listitem", style: estiloDoItem, children: _jsx(Pressable, { onPress: it.disabled ? undefined : it.onPress, disabled: it.disabled, accessibilityRole: "button", accessibilityLabel: nome, ...estadoAcessivel({ selected: st === "active", disabled: it.disabled || undefined }, "step"), style: s.toqueDaBarra, children: parte }) }, n));
+            }) }));
+        if (emPilha)
+            return (_jsxs(View, { style: [s.barraEmPilha, style], ...rest, children: [(nome || conta) && _jsxs(View, { style: s.topoDaBarra, children: [nome, conta] }), lista] }));
+        return (_jsxs(View, { style: [s.barraDeEtapas, style], ...rest, children: [nome, lista, conta] }));
     }
     const emPe = orientation === "vertical";
     const comQuadro = children != null;

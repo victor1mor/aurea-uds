@@ -393,6 +393,59 @@ export function Example() {
 }
 ```
 
+### Where a link opens
+
+A report in a frame of its own, like a widget inside a page. target says where the link opens: _self here in the frame, _blank in a new tab, _parent and _top in place of this documentation page (with one frame the two do the same; they differ only when frames are nested). download saves the file instead of opening it: turn the switch off and the same link opens it in a new tab.
+
+```tsx
+import {useState} from "react";
+import {Button, Cluster, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [save, setSave] = useState(true);
+  const next = "?page=2";
+
+  return (
+    <>
+      <Cluster>
+        <Button href={next} target="_self" trailingIcon="caret-right">Next page</Button>
+        <Button href={next} target="_blank" trailingIcon="arrow-square-out">In a new tab</Button>
+        <Button href={next} target="_parent">On the page around</Button>
+        <Button href={next} target="_top">In the whole window</Button>
+        <Button href="../llms.txt" target="_blank" download={save} leadingIcon="download-simple">The docs as text</Button>
+      </Cluster>
+      <Switch label="Save the file instead of opening it" checked={save} onCheckedChange={setSave} />
+    </>
+  );
+}
+```
+
+### Two answers that share the row
+
+grow gives each button an equal share of the row, whatever the length of its label: the two answers to one question weigh the same. Press one.
+
+```tsx
+import {useState} from "react";
+import {Button, Card, Cluster, Stack, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [answer, setAnswer] = useState("");
+
+  return (
+    <Card>
+      <Stack gap="normal">
+        <Text type="h6">Discard the draft?</Text>
+        <Text color="muted">{answer || "The changes since 10:40 will be lost."}</Text>
+        <Cluster>
+          <Button grow onPress={() => setAnswer("Kept. Keep writing.")}>Keep editing</Button>
+          <Button grow variant="danger" onPress={() => setAnswer("Discarded.")}>Discard</Button>
+        </Cluster>
+      </Stack>
+    </Card>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

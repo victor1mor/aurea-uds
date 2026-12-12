@@ -314,7 +314,7 @@ export interface ParagraphProps extends Omit<HTMLAttributes<HTMLParagraphElement
 export declare function Paragraph({ size, align, color, tone, weight, truncate, numeric, className, ...props }: ParagraphProps): React.JSX.Element;
 export interface CodeProps extends Omit<HTMLAttributes<HTMLElement>, "color">, RefAttributes<HTMLElement>, TypographyBase {
 }
-export declare function Code({ align, color, tone, weight, truncate, className, ...props }: CodeProps): React.JSX.Element;
+export declare function Code({ align, color, tone, weight, truncate, numeric, className, ...props }: CodeProps): React.JSX.Element;
 export type BadgeEmphasis = "soft" | "solid" | "outline" | "flat";
 export type BadgeSize = "xs" | "sm" | "md" | "lg";
 export type BadgePlacement = "top-end" | "top-start" | "bottom-end" | "bottom-start";

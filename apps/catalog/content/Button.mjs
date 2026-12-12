@@ -13,6 +13,8 @@
 // API na ficha, um exemplo por recurso, nada prometido na Features que não tenha exemplo.
 import {createElement as h, useState} from "react";
 import {Button, IconButton} from "../../../packages/react/dist/index.js";
+// Auditoria Codex, lote C, grupo W2 (11/12/2026): o link que abre onde diz e o botão que cresce, funcionando.
+import {LeitorDeBotoes, DescartarRascunho, DESCRICAO_DO_LEITOR} from "./_botoes-vivos.mjs";
 
 const row = {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-2)"};
 
@@ -336,6 +338,41 @@ export default {
   {done ? "Done" : "Subscribe"}
 </Button>`,
       render: () => h(Assinar),
+    },
+    {
+      title: "Where a link opens",
+      description: DESCRICAO_DO_LEITOR,
+      code: `const [save, setSave] = useState(true);
+const next = "?page=2";
+
+<Cluster>
+  <Button href={next} target="_self" trailingIcon="caret-right">Next page</Button>
+  <Button href={next} target="_blank" trailingIcon="arrow-square-out">In a new tab</Button>
+  <Button href={next} target="_parent">On the page around</Button>
+  <Button href={next} target="_top">In the whole window</Button>
+  <Button href="../llms.txt" target="_blank" download={save} leadingIcon="download-simple">The docs as text</Button>
+</Cluster>
+<Switch label="Save the file instead of opening it" checked={save} onCheckedChange={setSave} />`,
+      embed: true,
+      render: () => h(LeitorDeBotoes),
+    },
+    {
+      title: "Two answers that share the row",
+      description: "grow gives each button an equal share of the row, whatever the length of its label: the two answers "
+        + "to one question weigh the same. Press one.",
+      code: `const [answer, setAnswer] = useState("");
+
+<Card>
+  <Stack gap="normal">
+    <Text type="h6">Discard the draft?</Text>
+    <Text color="muted">{answer || "The changes since 10:40 will be lost."}</Text>
+    <Cluster>
+      <Button grow onPress={() => setAnswer("Kept. Keep writing.")}>Keep editing</Button>
+      <Button grow variant="danger" onPress={() => setAnswer("Discarded.")}>Discard</Button>
+    </Cluster>
+  </Stack>
+</Card>`,
+      render: () => h(DescartarRascunho),
     },
   ],
 };

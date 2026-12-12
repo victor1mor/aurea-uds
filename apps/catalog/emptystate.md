@@ -65,6 +65,31 @@ export function Example() {
 }
 ```
 
+### A search with no results, framed
+
+framed puts the icon inside a round frame of 64, as the native package does by default. Clear the filters, then filter again.
+
+```tsx
+import {useState} from "react";
+import {Button, EmptyState} from "@aurea-uds/react";
+
+export function Example() {
+  const [filtered, setFiltered] = useState(true);
+
+  return (
+    <>
+      {filtered ? (
+        <EmptyState framed icon="magnifying-glass" titleAs="h3" title="No projects match"
+          description="Nothing is tagged “Archived” and “Urgent” at the same time."
+          action={<Button variant="primary" onPress={() => setFiltered(false)}>Clear the filters</Button>} />
+      ) : (
+        <Button onPress={() => setFiltered(true)}>Filter again</Button>
+      )}
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

@@ -1,5 +1,7 @@
 import {createElement as h, useRef, useState} from "react";
 import {Combobox, Field} from "../../../packages/react/dist/index.js";
+// Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
+import {PaisObrigatorio} from "./_campos-vivos.mjs";
 
 const stack = {display: "grid", gap: "var(--space-4)", width: "min(420px, 100%)"};
 const components = [
@@ -167,6 +169,21 @@ export default {
       code: '<Combobox label="Component" placeholder="Search…" items={items} disabled />',
       render: () => h("div", {style: stack},
         h(Combobox, {label: "Component", placeholder: "Search…", items: components, disabled: true})),
+    },
+    {
+      title: "Required, with the error outside a Field",
+      description: "The form will not continue without a country. Outside a Field the app passes aria-invalid and points aria-describedby at its own message, so the field turns red and the reader hears why. Press Continue with the field empty, then pick one.",
+      code: `const [country, setCountry] = useState<ComboboxOption | null>(null);
+const [tried, setTried] = useState(false);
+const missing = tried && !country;
+
+<form onSubmit={(e) => { e.preventDefault(); setTried(true); }}>
+  <Combobox label="Ship to" placeholder="Search a country…" items={countries} value={country}
+    onValueChange={setCountry} aria-invalid={missing} aria-describedby="ship-error" />
+  {missing && <Text id="ship-error" tone="danger">Pick a country to ship to.</Text>}
+  <Button type="submit" variant="primary">Continue</Button>
+</form>`,
+      render: () => h(PaisObrigatorio),
     },
   ],
 };

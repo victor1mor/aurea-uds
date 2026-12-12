@@ -232,6 +232,88 @@ export function Example() {
 }
 ```
 
+### Finishes for a whole area
+
+data-glow and data-ring on a container turn a finish on for every button inside; the button with its own prop wins, so glow={false} or ring={false} keeps one out. quiet mutes the glyph. Press the buttons and flip the switches.
+
+```tsx
+import {useState} from "react";
+import {Cluster, IconButton, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [glow, setGlow] = useState(true);
+  const [ring, setRing] = useState(true);
+
+  return (
+    <>
+      <Cluster data-glow={String(glow)} data-ring={String(ring)}>
+        <IconButton variant="primary" icon="plus" label="Add" onPress={add} />
+        <IconButton appearance="soft" tone="brand" icon="star" label="Favourite" onPress={favourite} />
+        <IconButton appearance="soft" tone="brand" ring={false} icon="bell" label="Alerts" onPress={alerts} />
+        <IconButton variant="primary" glow={false} icon="check" label="Done" onPress={done} />
+        <IconButton quiet icon="gear" label="Settings" onPress={openSettings} />
+      </Cluster>
+      <Switch label="Glow in the area" checked={glow} onCheckedChange={setGlow} />
+      <Switch label="Ring in the area" checked={ring} onCheckedChange={setRing} />
+    </>
+  );
+}
+```
+
+### Wide icon buttons
+
+grow shares a row equally between icon buttons, and fullWidth takes the whole line — the attach row and the send button of a chat on a phone. The glyph stays in the middle. Press them.
+
+```tsx
+import {useState} from "react";
+import {Card, Cluster, IconButton, Stack, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [last, setLast] = useState("Nothing attached yet.");
+
+  return (
+    <Card>
+      <Stack gap="normal">
+        <Text color="muted">{last}</Text>
+        <Cluster>
+          <IconButton grow variant="secondary" icon="camera" label="Take a photo" onPress={() => setLast("Camera opened.")} />
+          <IconButton grow variant="secondary" icon="image" label="Pick an image" onPress={() => setLast("Gallery opened.")} />
+          <IconButton grow variant="secondary" icon="microphone" label="Record audio" onPress={() => setLast("Recording…")} />
+        </Cluster>
+        <IconButton fullWidth variant="primary" icon="paper-plane-tilt" label="Send" onPress={() => setLast("Sent.")} />
+      </Stack>
+    </Card>
+  );
+}
+```
+
+### Where a link opens
+
+A report in a frame of its own, like a widget inside a page. target says where the link opens: _self here in the frame, _blank in a new tab, _parent and _top in place of this documentation page (with one frame the two do the same; they differ only when frames are nested). download saves the file instead of opening it: turn the switch off and the same link opens it in a new tab.
+
+```tsx
+import {useState} from "react";
+import {Cluster, IconButton, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [save, setSave] = useState(true);
+  const next = "?page=2";
+
+  return (
+    <>
+      <Cluster>
+        <IconButton href={next} target="_self" icon="caret-right" label="Next page" />
+        <IconButton href={next} target="_blank" icon="arrow-square-out" label="In a new tab" />
+        <IconButton href={next} target="_parent" icon="arrow-up-left" label="On the page around" />
+        <IconButton href={next} target="_top" icon="arrows-out" label="In the whole window" />
+        <IconButton href="../llms.txt" target="_blank" download={save} icon="download-simple" label="The docs as text" />
+      </Cluster>
+      <Switch label="Save the file instead of opening it" checked={save} onCheckedChange={setSave} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -258,4 +340,3 @@ export function Example() {
 | `quiet` | `boolean` | false | Less weight: muted text one step smaller — the Button's quiet. |
 | `glow` | `boolean` | — | A finish the app chooses: under the primary button, a soft glow in its own colour at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web and native. |
 | `ring` | `boolean` | — | A finish the app chooses: around a soft-filled button (soft and outline appearances), its tone at 30%, inside the edge. It is a line — the named exception to "no line", only when chosen. Writes data-ring, with the same container rule as glow. On native, the outline appearance (the tone at 16%). On any other button it draws nothing. |
-| `keepWidth` | `boolean` | false | From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum). |

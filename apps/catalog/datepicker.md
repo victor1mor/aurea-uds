@@ -112,6 +112,35 @@ export function Example() {
 }
 ```
 
+### A filter bar of dates
+
+icon={false} drops the calendar icon in a tight row; disabled turns both off when any date will do; aria-invalid turns the end red while it comes before the start, and aria-describedby reads why. Move the end after the start, then turn Any date on.
+
+```tsx
+import {useState} from "react";
+import {Cluster, Switch, Text} from "@aurea-uds/react";
+import {DatePicker} from "@aurea-uds/react/calendar";
+
+export function Example() {
+  const [from, setFrom] = useState<Date | undefined>(new Date(2026, 7, 12));
+  const [to, setTo] = useState<Date | undefined>(new Date(2026, 7, 9));
+  const [anyDate, setAnyDate] = useState(false);
+  const wrong = !anyDate && !!from && !!to && to < from;
+
+  return (
+    <>
+      <Cluster>
+        <DatePicker aria-label="From" icon={false} disabled={anyDate} value={from} onChange={setFrom} />
+        <DatePicker aria-label="To" icon={false} disabled={anyDate} value={to} onChange={setTo}
+          aria-invalid={wrong} aria-describedby="dates-error" />
+      </Cluster>
+      {wrong && <Text id="dates-error" tone="danger">The end comes before the start.</Text>}
+      <Switch label="Any date" checked={anyDate} onCheckedChange={setAnyDate} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

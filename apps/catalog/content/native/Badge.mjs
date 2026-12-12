@@ -1,9 +1,49 @@
 // O Badge do nativo no site (bloco 1, o 5-A — 23/10/2026). Todo valor das props do tipo em exemplo.
-import {createElement as h} from "react";
-import {Badge, IconButton} from "../../../../packages/native/dist/index.js";
+import {createElement as h, useRef, useState} from "react";
+import {Avatar, Badge, Button, IconButton, Switch} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 const TONS = ["neutral", "primary", "info", "success", "warning", "danger", "red", "orange", "green", "teal", "cyan", "blue", "violet", "pink"];
+
+const fila = {display: "flex", gap: "var(--space-3)", flexWrap: "wrap", alignItems: "center"};
+
+// O ponto (lote C3, 11/12/2026): a presença troca com a chave. Sem texto, o selo vira o ponto — aqui preso à foto, que diz
+// o estado ao leitor de tela (o selo preso é desenho).
+function Presenca() {
+  const [online, setOnline] = useState(true);
+  const tom = online ? "success" : "neutral";
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start"}},
+    h(Switch, {label: "Online", checked: online, onCheckedChange: setOnline}),
+    h("div", {style: fila},
+      h(Badge, {tone: tom, dot: true}, online ? "Online" : "Away"),
+      h(Badge, {anchor: "bottom-end", tone: tom, dot: true},
+        h(Avatar, {fallback: "AL", alt: online ? "Ana Lima, online" : "Ana Lima, away"}))));
+}
+
+// O zero (o selo preso): com showZero={false} (o padrão) o selo some quando a caixa esvazia; com showZero ele diz "0".
+function Caixa() {
+  const [novas, setNovas] = useState(2);
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start"}},
+    h("div", {style: fila},
+      h(Badge, {anchor: "top-end", count: novas, showZero: false, tone: "danger", emphasis: "solid"},
+        h(IconButton, {name: "bell", label: `Notifications, ${novas} new`, onPress: () => setNovas(0)})),
+      h(Badge, {anchor: "top-end", count: novas, showZero: true, tone: "info", emphasis: "solid"},
+        h(IconButton, {name: "envelope-simple", label: `Inbox, ${novas} unread`, onPress: () => setNovas(0)}))),
+    h("div", {style: fila},
+      h(Button, {size: "sm", onPress: () => setNovas((n) => n + 1)}, "New message"),
+      h(Button, {size: "sm", appearance: "outline", onPress: () => setNovas(0)}, "Read all")));
+}
+
+// Escondido enquanto a contagem carrega: o selo some sem mover o sino.
+function Carregando() {
+  const [carregando, setCarregando] = useState(false);
+  const relogio = useRef(null);
+  const atualizar = () => { setCarregando(true); clearTimeout(relogio.current); relogio.current = setTimeout(() => setCarregando(false), 1500); };
+  return h("div", {style: fila},
+    h(Badge, {anchor: "top-end", count: 4, invisible: carregando, tone: "danger", emphasis: "solid"},
+      h(IconButton, {name: "envelope-simple", label: carregando ? "Mail, counting" : "Mail, 4 new", onPress: atualizar})),
+    h(Button, {size: "sm", appearance: "outline", loading: carregando, onPress: atualizar}, carregando ? "Refreshing" : "Refresh"));
+}
 
 export default {
   install: 'import {Badge} from "@aurea-uds/native";',
@@ -33,6 +73,42 @@ export default {
       valores: ["top-end", "top-start", "bottom-end", "bottom-start"],
       codigo: v => `<Badge anchor="${v}" count={3} tone="danger" emphasis="solid">\n  <IconButton name="star" label="Starred, 3 new" />\n</Badge>`,
       peca: v => h(Badge, {anchor: v, count: 3, tone: "danger", emphasis: "solid"}, h(IconButton, {name: "star", label: `Starred, 3 new (${v})`}))}),
+    {
+      title: "A dot",
+      description: "dot draws the state dot before the text. With no text, the badge becomes the dot — here on a photo, whose name tells the screen reader the state.",
+      code: `const [online, setOnline] = useState(true);
+<Switch label="Online" checked={online} onCheckedChange={setOnline} />
+<Badge tone={online ? "success" : "neutral"} dot>{online ? "Online" : "Away"}</Badge>
+<Badge anchor="bottom-end" tone={online ? "success" : "neutral"} dot>
+  <Avatar fallback="AL" alt={online ? "Ana Lima, online" : "Ana Lima, away"} />
+</Badge>`,
+      render: () => h(Presenca),
+    },
+    {
+      title: "Counting down to zero",
+      description: "On a corner, a count of 0 hides the badge — showZero={false} is the default. With showZero it says 0. Add messages, then read them all.",
+      code: `const [unread, setUnread] = useState(2);
+<Badge anchor="top-end" count={unread} showZero={false} tone="danger" emphasis="solid">
+  <IconButton name="bell" label={\`Notifications, \${unread} new\`} onPress={() => setUnread(0)} />
+</Badge>
+<Badge anchor="top-end" count={unread} showZero tone="info" emphasis="solid">
+  <IconButton name="envelope-simple" label={\`Inbox, \${unread} unread\`} onPress={() => setUnread(0)} />
+</Badge>
+<Button size="sm" onPress={() => setUnread((n) => n + 1)}>New message</Button>
+<Button size="sm" appearance="outline" onPress={() => setUnread(0)}>Read all</Button>`,
+      render: () => h(Caixa),
+    },
+    {
+      title: "Hidden while it loads",
+      description: "invisible hides the badge on the corner without moving what it decorates — here, while the count refreshes.",
+      code: `<Badge anchor="top-end" count={4} invisible={refreshing} tone="danger" emphasis="solid">
+  <IconButton name="envelope-simple" label={refreshing ? "Mail, counting" : "Mail, 4 new"} onPress={refresh} />
+</Badge>
+<Button size="sm" appearance="outline" loading={refreshing} onPress={refresh}>
+  {refreshing ? "Refreshing" : "Refresh"}
+</Button>`,
+      render: () => h(Carregando),
+    },
     {
       title: "ring — a finish",
       description: "A finish the app chooses, the same as the web: the tone at 30% around a badge that is not solid, inside the edge, so the size never changes.",

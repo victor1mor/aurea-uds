@@ -1,6 +1,8 @@
 import {createElement as h} from "react";
 import {Tabs} from "../../../packages/react/dist/index.js";
 import {ComValor} from "./_estado.mjs";
+// Auditoria Codex, lote C2, grupo W8 (11/12/2026): as abas que param nas pontas, funcionando.
+import {AbasSemVolta} from "./_avisos-vivos.mjs";
 
 const wide = {width: "100%", maxWidth: "var(--demo-limite, 32rem)"};
 const ABAS = [
@@ -52,5 +54,16 @@ export default {
       render: () => h("div", {style: {...wide, display: "grid", gap: "var(--space-6)"}},
         ...["start", "center", "end"].map(v => h(ComValor, {key: v, componente: Tabs, justify: v, label: `Report, ${v}`, value: "overview", tabs: ABAS}))),
     },
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "Arrows that stop at the ends",
+        description: "loopFocus={false}: on the last tab the right arrow stays there, instead of going back to the first — for steps that have an order. Click a tab and use the arrows; turn the switch on to wrap around.",
+        code: `const [tab, setTab] = useState("account");
+const [wrap, setWrap] = useState(false);
+
+<Tabs label="Sign-up steps" value={tab} onChange={setTab} tabs={steps} loopFocus={wrap} />
+<Switch label="Wrap around at the ends" checked={wrap} onCheckedChange={setWrap} />`,
+        render: () => h(AbasSemVolta),
+      },
   ],
 };

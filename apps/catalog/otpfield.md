@@ -56,6 +56,30 @@ export function Example() {
 }
 ```
 
+### Required, hidden and turned off while checking
+
+required keeps the form from going without the code; mask hides the digits like a password; disabled holds the boxes while the code is checked. Type six digits and verify.
+
+```tsx
+import {useState} from "react";
+import {Button, OTPField, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [code, setCode] = useState("");
+  const [hidden, setHidden] = useState(true);
+  const [checking, setChecking] = useState(false);
+
+  return (
+    <form onSubmit={verify}>
+      <OTPField length={6} label="Verification code" required mask={hidden} disabled={checking}
+        value={code} onValueChange={setCode} />
+      <Switch label="Hide the code" checked={hidden} onCheckedChange={setHidden} />
+      <Button type="submit" variant="primary" loading={checking}>Verify</Button>
+    </form>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

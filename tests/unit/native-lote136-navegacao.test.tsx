@@ -10,7 +10,7 @@ import {render} from "@testing-library/react";
 import {describe, expect, it} from "vitest";
 import * as React from "react";
 import {act} from "react";
-import {StyleSheet, __configsDeAnimacao, __definirReduceMotion, __instancias} from "./native-stubs/react-native";
+import {StyleSheet, __configsDeAnimacao, __definirLargura, __definirReduceMotion, __instancias} from "./native-stubs/react-native";
 import {AureaProvider, NavList, Stepper, Tabs, Text, resolverTokens} from "../../packages/native/src/index.js";
 import {misturaOpaca} from "../../packages/native/src/estilos.js";
 
@@ -98,6 +98,24 @@ describe("Stepper · o caminho e a barra (a paridade com a web)", () => {
     const aviso = __instancias("View").find((p) => p.accessibilityLiveRegion === "polite");
     expect(aviso).toBeTruthy();
     expect(textos()).toEqual(expect.arrayContaining(["Curso", "1 de 3"]));
+  });
+  // AUR-003 (a auditoria da Codex; o Victor, 10/12/2026: "Na peça, para todos", e a bancada, "Aprovado"): no celular, abaixo
+  // do `breakpointMd` (768), a barra desce para uma linha só dela, com o nome e a conta em cima; numa tela larga, fica na
+  // linha. Provado contra o defeito: com o `Stepper` de antes, a linha do nome e da conta não existe em 360.
+  const listaDaBarra = () => __instancias("View").find((p) => p.accessibilityRole === "list")!;
+  const linhaDoNomeEDaConta = () => __instancias("View").map(plano).find((e) => e.flexDirection === "row" && e.justifyContent === "space-between");
+  it("bar: no celular (360), a barra numa linha só dela, com o nome e a conta em cima", () => {
+    __definirLargura(360);
+    render(<AureaProvider><Stepper label="Curso" variant="bar" startContent="Curso" endContent="1 de 3" items={itens} /></AureaProvider>);
+    expect(linhaDoNomeEDaConta()).toBeTruthy();
+    expect(plano(listaDaBarra()).flex).toBeUndefined();
+    expect(textos()).toEqual(expect.arrayContaining(["Curso", "1 de 3"]));
+  });
+  it("bar: numa tela larga (1024), a barra na mesma linha do nome e da conta, como antes", () => {
+    __definirLargura(1024);
+    render(<AureaProvider><Stepper label="Curso" variant="bar" startContent="Curso" endContent="1 de 3" items={itens} /></AureaProvider>);
+    expect(linhaDoNomeEDaConta()).toBeUndefined();
+    expect(plano(listaDaBarra()).flex).toBe(1);
   });
 });
 

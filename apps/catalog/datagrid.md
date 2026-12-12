@@ -88,6 +88,61 @@ export function Example() {
 }
 ```
 
+### The server sorts, filters and pages
+
+With manualSorting, manualFiltering and manualPagination the grid does none of it in memory: it reports the header click, the search and the page, the app asks the server, and data is the one page that comes back. rowCount is the total, so the pagination knows how many pages exist. Sort by Amount, search for a client, turn the page.
+
+```tsx
+import {useState} from "react";
+import {DataGrid} from "@aurea-uds/react/data-grid";
+
+export function Example() {
+  const [sorting, setSorting] = useState<{id: string; desc: boolean}[]>([]);
+  const [filter, setFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const {rows, total} = useInvoices({sorting, filter, page, pageSize: 8}); // your request
+
+  return (
+    <DataGrid
+      label="Invoices" data={rows} columns={columns}
+      rowCount={total} pageSize={8} filterable
+      manualSorting manualFiltering manualPagination
+      sorting={sorting} onSortingChange={setSorting}
+      globalFilter={filter} onGlobalFilterChange={(f) => { setFilter(f); setPage(1); }}
+      page={page} onPageChange={setPage}
+    />
+  );
+}
+```
+
+### Columns the reader picks and widens
+
+hideableColumns adds the picker that turns columns off and on. resizableColumns adds a handle at the end of each header: drag it, or focus it and press the arrows, 16 px a press. Each one is on a switch.
+
+```tsx
+import {useState} from "react";
+import {Switch} from "@aurea-uds/react";
+import {DataGrid} from "@aurea-uds/react/data-grid";
+
+export function Example() {
+  const [choose, setChoose] = useState(true);
+  const [resize, setResize] = useState(true);
+
+  return (
+    <>
+      <DataGrid
+        label="Devices" data={devices} columns={columns}
+        hideableColumns={choose}
+        resizableColumns={resize}
+        onColumnVisibilityChange={(visibility) => save(visibility)}
+      />
+      <Switch label="Choose columns" checked={choose} onCheckedChange={setChoose} />
+      <Switch label="Resize columns" checked={resize} onCheckedChange={setResize} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

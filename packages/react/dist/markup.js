@@ -184,7 +184,9 @@ export function Text({ type = "body", align, color, tone, weight, truncate, nume
 // O nível decide o elemento E o tamanho, como na referência: um `h2` tem a cara de título 2.
 export function Heading({ level = 1, align, color, tone, weight, truncate, numeric, className, ...props }) { const Tag = `h${level}`; return _jsx(Tag, { className: tipografia(`h${level}`, { align, color, tone, weight, truncate, numeric }, className), ...props }); }
 export function Paragraph({ size = "base", align, color, tone, weight, truncate, numeric, className, ...props }) { return _jsx("p", { className: tipografia(size === "base" ? "body" : `body-${size}`, { align, color, tone, weight, truncate, numeric }, className), ...props }); }
-export function Code({ align, color, tone, weight, truncate, className, ...props }) { return _jsx("code", { className: tipografia("code", { align, color, tone, weight, truncate }, className), ...props }); }
+// O `numeric` do `Code` (achado do lote A da auditoria da Codex, 10/12/2026): o tipo o aceitava (`TypographyBase`) e a
+// função não o tirava das props — ele ia para o HTML como atributo e o React avisava. Agora ele faz o que faz no `Text`.
+export function Code({ align, color, tone, weight, truncate, numeric, className, ...props }) { return _jsx("code", { className: tipografia("code", { align, color, tone, weight, truncate, numeric }, className), ...props }); }
 // `max` com `+` é o idioma universal do contador (três das referências o usam). Exportada porque quem
 // escreve o nome acessível precisa do MESMO texto — "99+ unread" tem de bater com o que se vê.
 export function formatBadgeCount(count, max = 99) { return count > max ? `${max}+` : String(count); }

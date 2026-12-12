@@ -64,6 +64,121 @@ export function Example() {
 }
 ```
 
+### Switch what the reader sees
+
+An office network with each reading aid on a switch. legend explains the drawing of the lines; groupParallel joins the two cables between the internet and the firewall into one line with its count; highlightNeighbors lights the chosen device and what touches it — pick another device; highContrast draws every line and border in the text colour, twice as thick.
+
+```tsx
+import {useState} from "react";
+import {Switch} from "@aurea-uds/react";
+import {DependencyGraph} from "@aurea-uds/react/graph";
+
+export function Example() {
+  const [selected, setSelected] = useState<string | null>("core");
+  const [legend, setLegend] = useState(true);
+  const [grouped, setGrouped] = useState(true);
+  const [neighbours, setNeighbours] = useState(true);
+  const [contrast, setContrast] = useState(false);
+
+  return (
+    <>
+      <DependencyGraph
+        label="Office network" orientation="vertical" rootId="internet" edgeShape="step"
+        nodes={nodes} edges={edges}
+        selectedId={selected} onSelect={setSelected}
+        legend={legend}
+        groupParallel={grouped}
+        highlightNeighbors={neighbours}
+        highContrast={contrast}
+      />
+      <Switch label="Legend" checked={legend} onCheckedChange={setLegend} />
+      <Switch label="Join repeated cables" checked={grouped} onCheckedChange={setGrouped} />
+      <Switch label="Light the neighbours" checked={neighbours} onCheckedChange={setNeighbours} />
+      <Switch label="High contrast" checked={contrast} onCheckedChange={setContrast} />
+    </>
+  );
+}
+```
+
+### Arrange the map
+
+editable is the arrange mode: drag a device, draw a lasso, align and undo from the toolbar. grid makes a moved device snap to 16 px steps — turn it off to place it freely. connectable shows the handles: drag from one device to another and onConnect gets the new cable. collapsible gives each switch the button that closes what hangs from it.
+
+```tsx
+import {useState} from "react";
+import {Switch} from "@aurea-uds/react";
+import {DependencyGraph} from "@aurea-uds/react/graph";
+
+export function Example() {
+  const [edges, setEdges] = useState(cables);
+  const [editing, setEditing] = useState(true);
+  const [snap, setSnap] = useState(true);
+  const [linking, setLinking] = useState(false);
+
+  return (
+    <>
+      <DependencyGraph
+        label="Office network, to arrange" orientation="vertical" rootId="internet"
+        nodes={nodes} edges={edges} legend collapsible
+        editable={editing}
+        grid={snap}
+        connectable={linking}
+        onConnect={({from, to}) => setEdges([...edges, {from, to, legend: "Copper"}])}
+        onLayoutChange={(layout) => save(layout)}
+      />
+      <Switch label="Arrange" checked={editing} onCheckedChange={setEditing} />
+      <Switch label="Snap to the grid" checked={snap} onCheckedChange={setSnap} />
+      <Switch label="Draw new cables" checked={linking} onCheckedChange={setLinking} />
+    </>
+  );
+}
+```
+
+### The legend starts closed
+
+With legendCollapsible, defaultLegendOpen={false} starts the legend as its button only — press Legend to open it. defaultMinimapOpen starts the overview shown; turn the switch off and minimapToggle={false} takes its button away, so the overview stays on screen.
+
+```tsx
+import {useState} from "react";
+import {Switch} from "@aurea-uds/react";
+import {DependencyGraph} from "@aurea-uds/react/graph";
+
+export function Example() {
+  const [button, setButton] = useState(true);
+
+  return (
+    <>
+      <DependencyGraph
+        label="Office network, panels tucked away" orientation="vertical" rootId="internet"
+        nodes={nodes} edges={edges} controls
+        legend legendCollapsible defaultLegendOpen={false}
+        minimap minimapToggle={button} defaultMinimapOpen
+      />
+      <Switch label="Overview button" checked={button} onCheckedChange={setButton} />
+    </>
+  );
+}
+```
+
+### A very large map
+
+Eight floors of eight desks, 73 devices. visibleOnly draws only what is on screen — zoom in and drag the map, and the devices are drawn as they arrive.
+
+```tsx
+import {DependencyGraph} from "@aurea-uds/react/graph";
+
+export function Example() {
+  return (
+    <DependencyGraph
+      label="Building network, 73 devices" orientation="vertical" rootId="core"
+      nodes={devices} edges={cables}
+      controls minimap
+      visibleOnly
+    />
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

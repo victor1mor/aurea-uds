@@ -32,14 +32,23 @@ export function Example() {
 A Sankey wears the Aurea ramp and grows in from the middle; when the data change, the ribbons change shape. particles adds dots that run along each ribbon at one speed — they stop off screen and do not exist with reduced motion.
 
 ```tsx
+import {useState} from "react";
+import {SegmentedControl, Switch} from "@aurea-uds/react";
 import {Chart} from "@aurea-uds/react/chart";
 import {Sankey} from "recharts";
 
 export function Example() {
+  const [week, setWeek] = useState("This week");
+  const [moving, setMoving] = useState(true);
+
   return (
-    <Chart label="Where visits go" particles>
-      <Sankey data={{nodes, links}} nodePadding={24} />
-    </Chart>
+    <>
+      <SegmentedControl label="Week" value={week} onChange={setWeek} items={weeks} />
+      <Chart label={`Where visits go, ${week}`} particles={moving}>
+        <Sankey data={{nodes, links: linksOf(week)}} nodePadding={24} />
+      </Chart>
+      <Switch label="Moving dots" checked={moving} onCheckedChange={setMoving} />
+    </>
   );
 }
 ```

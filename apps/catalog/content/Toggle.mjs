@@ -1,6 +1,8 @@
 import {createElement as h} from "react";
 import {Toggle} from "../../../packages/react/dist/index.js";
 import {eixo, cada} from "./_eixos.mjs";
+// Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
+import {FormatacaoTravada} from "./_campos-vivos.mjs";
 
 const row = {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-2)"};
 
@@ -88,6 +90,19 @@ export default {
           h("span", {style: {display: "block", blockSize: "var(--space-16)", borderRadius: "var(--radius-lg)", background: "var(--card)"}})),
         h(Toggle, {area: true, label: "Light", style: {inlineSize: "8rem"}}, h("span", {style: {display: "grid", justifyItems: "center", gap: "var(--space-2)", padding: "var(--space-3)"}}, "Light")),
         h(Toggle, {area: "pill", variant: "ghost"}, h("span", {style: {paddingInline: "var(--space-3)"}}, "Sidebar"))),
+    },
+    {
+      title: "Turned off while the document is locked",
+      description: "disabled ignores the press and dims the toggle, keeping its place in the row. Make the text bold, then lock the document.",
+      code: `const [style, setStyle] = useState<string[]>([]);
+const [locked, setLocked] = useState(false);
+
+<ToggleGroup label="Text style" multiple value={style} onValueChange={setStyle}>
+  <Toggle value="bold" disabled={locked}>Bold</Toggle>
+  <Toggle value="italic" disabled={locked}>Italic</Toggle>
+</ToggleGroup>
+<Switch label="Lock the document" checked={locked} onCheckedChange={setLocked} />`,
+      render: () => h(FormatacaoTravada),
     },
   ],
 };

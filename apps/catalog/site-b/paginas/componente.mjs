@@ -161,9 +161,13 @@ function palcoDeTestes(site, f, linhaDoImport) {
     const tamanhos = nomeDaProp(pT) ? (f.sizes || []) : [];
     // Só a prop do TIPO certo: o `loading` do `Image` é "lazy" | "eager", não um estado. E só a que existe NA WEB: o
     // `invalid` do `Input` é do nativo ("Native only" na ficha), e na web ele ia para o DOM (AUR-013).
-    let estados = ESTADOS.filter(([n, valor]) => { const t = String(nomeDaProp(n)?.type || "");
-      if (/^Native only/i.test(String(nomeDaProp(n)?.description || ""))) return false;
-      return valor === "boolean" ? /^boolean$/.test(t.trim()) : /Icon/.test(t); });
+    // Na web, o erro de um campo é o `aria-invalid` do HTML (ADR-0094): quando o `invalid` da ficha é só do nativo, o palco
+    // oferece o `aria-invalid` no lugar dele, e o campo fica vermelho como os outros com erro (o lote C da auditoria da
+    // Codex, 10/12/2026: o `Input` tinha perdido o estado de erro do Playground).
+    let estados = ESTADOS.flatMap(([n, valor]) => { const t = String(nomeDaProp(n)?.type || "");
+      if (/^Native only/i.test(String(nomeDaProp(n)?.description || "")))
+        return n === "invalid" && /^boolean$/.test(t.trim()) ? [["aria-invalid", "boolean"]] : [];
+      return (valor === "boolean" ? /^boolean$/.test(t.trim()) : /Icon/.test(t)) ? [[n, valor]] : []; });
     const conta = () => Math.max(variacoes.length, 1) * Math.max(tamanhos.length, 1) * 2 ** estados.length;
     while (conta() > MAX_FORMAS && estados.length) estados = estados.slice(0, -1);
     const padraoDoTamanho = nomeDaProp(pT)?.default;

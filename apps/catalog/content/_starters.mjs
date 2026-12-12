@@ -32,6 +32,13 @@ import {ComAtual, ComIndice, ComOrdem, ComTrilha, ComValor, NavComAtual} from ".
 const AppShellVivo = (p) => h(ComAtual, {componente: A.AppShell, valor: "currentNavId", lista: "navItems", ...p});
 // O exemplo de cada valor de variação, com o código e a peça da mesma lista (bloco 1, o catálogo fiel — 23/10/2026).
 import {cada, eixo} from "./_eixos.mjs";
+// Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
+import {Pedido, CodigoDeVerificacao, SenhaNova} from "./_campos-vivos.mjs";
+// Auditoria Codex, lote C, grupos W4 e W5 (11/12/2026): o leiaute e o texto que funcionam como num app.
+import {VitrineDeProdutos, DozeColunas, FotoAteABorda, ListaDeArtigos, PagamentoRecusado, PlanosQueSobem, BuscaVazia, AlinhamentoDoTexto, PerfilCarregando, ColunaEstreita, ColunaDeValores} from "./_leiaute-vivo.mjs";
+// Auditoria Codex, lote C2, grupos W7 e W8 (11/12/2026): as listas que carregam, os avisos e a navegação, funcionando.
+import {ConversaLonga, GaleriaQueCarrega, PainelQueAguenta, EventosAoVivo} from "./_listas-vivas.mjs";
+import {FaixaSemControles, CarrosselSozinho, PaletaSemDica, JanelaQueSegura, VideoParado, BarraDeMenus, BuscaQueEspera} from "./_avisos-vivos.mjs";
 
 // O lote 124 — os números que rolam no KPI, e o brilho de "trabalhando" no Text, com o botão que liga e desliga.
 function KPIQueRola() {
@@ -540,6 +547,22 @@ export default {
         estilo: {display: "grid", gap: "var(--space-3)", ...wide}, filho: (v) => `A ${v} banner.`}),
       eixo({titulo: "Every state", descricao: "The condition, apart from the severity. Without a variant, the state picks it; without children, it supplies the message.",
         Comp: A.Banner, nome: "Banner", prop: "state", valores: ["stale", "partial", "degraded", "offline", "waiting_user", "waiting_approval", "waiting_dependency"], estilo: {display: "grid", gap: "var(--space-3)", ...wide}}),
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "An announcement bar without the buttons",
+        description: "messages takes turns, one at a time, every interval. controls={false} drops previous, pause and next — for a short bar of two or three messages. It still stops under the pointer and while the keyboard is inside it. Turn the switch on to get the buttons back.",
+        code: `const [withControls, setWithControls] = useState(false);
+
+<Banner
+  variant="info"
+  icon="megaphone"
+  messages={["Free shipping on orders over $50.", "New: pay in three instalments.", "Support is open until 10 pm."]}
+  interval={4000}
+  controls={withControls}
+/>
+<Switch label="Previous, pause and next" checked={withControls} onCheckedChange={setWithControls} />`,
+        render: () => h(FaixaSemControles),
+      },
     ],
   },
   Breadcrumb: {
@@ -598,6 +621,62 @@ export default {
         render: () => h("div", {style: {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(12rem, 1fr))", gap: "var(--space-4)", ...wide}},
           h(A.Card, {variant: "interactive", render: h("a", {href: "#reports"})}, h("strong", null, "Projects"), h("p", {className: "muted", style: {margin: 0}}, "Open the list.")),
           h(A.Card, {variant: "interactive", disabled: true, render: h("a", {href: "#reports"})}, h("strong", null, "Reports"), h("p", {className: "muted", style: {margin: 0}}, "Available on the Team plan."))),
+      },
+      {
+        title: "A photo to the edge",
+        description: "padding=\"none\" lets the media reach the edges; the 22 corner stays and clips it. Like the photo.",
+        code: `const [liked, setLiked] = useState(false);
+
+<Card padding="none">
+  <Card.Media><img src={photo} alt="A mountain lake at dawn" /></Card.Media>
+  <Cluster>
+    <Text weight="semibold">Lake Tahoe, 6:10</Text>
+    <IconButton icon="heart" label={liked ? "Unlike" : "Like"} onPress={() => setLiked(!liked)} />
+  </Cluster>
+</Card>`,
+        render: () => h(FotoAteABorda),
+      },
+      {
+        title: "A list with the photo beside",
+        description: "orientation=\"horizontal\" puts Card.Media on the left at thumbnail width and the content beside it — a list of articles. Save one for later.",
+        code: `<Card orientation="horizontal">
+  <Card.Media><img src={thumbnail} alt="" /></Card.Media>
+  <Stack gap="tight">
+    <Text weight="semibold">Packing for a week of rain</Text>
+    <Text color="muted">6 min read</Text>
+    <Button size="sm" appearance="soft" onPress={save}>{saved ? "Saved" : "Save for later"}</Button>
+  </Stack>
+</Card>`,
+        render: () => h(ListaDeArtigos),
+      },
+      {
+        title: "A danger stroke on top",
+        description: "accent=\"danger\" draws the red stroke over a declined payment; the title still says what happened, so the colour adds nothing a reader needs. Try again: the stroke turns to success.",
+        code: `const [state, setState] = useState("failed");
+
+{state === "paid" ? (
+  <Card accent="success">
+    <Text weight="semibold">Payment received</Text>
+  </Card>
+) : (
+  <Card accent="danger">
+    <Text weight="semibold">The payment was declined</Text>
+    <Button variant="primary" loading={state === "busy"} onPress={retry}>Try again</Button>
+  </Card>
+)}`,
+        render: () => h(PagamentoRecusado),
+      },
+      {
+        title: "Cards that rise",
+        description: "lift, with variant=\"interactive\": the card rises on hover instead of changing its fill. Point at a plan and choose it.",
+        code: `const [plan, setPlan] = useState("");
+
+<Grid min="xs">
+  <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Starter")} />}>Starter · $0</Card>
+  <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Team")} />}>Team · $12</Card>
+  <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Business")} />}>Business · $29</Card>
+</Grid>`,
+        render: () => h(PlanosQueSobem),
       },
     ],
   },
@@ -683,6 +762,25 @@ export default {
         render: () => h("div", {style: {width: "100%"}},
           h(A.Gallery, {label: "Wide product photos", ratio: "16/9", minTileWidth: 200,
             items: ["Front", "Back", "In use"].map(t => ({id: "w-" + t.toLowerCase().replace(" ", ""), src: FOTO, alt: t, caption: t}))})),
+      },
+      // Auditoria Codex, lote C2, grupo W7 (11/12/2026): a galeria que carrega ao chegar no fim.
+      {
+        title: "Loading more at the end",
+        description: "hasMore puts a row after the last photo; when it scrolls into view, onReachEnd asks for the next eight and "
+          + "loading shows the spinner while they come. Scroll the album to the end until all 24 are in.",
+        code: `const [shown, setShown] = useState(8);
+const [loading, setLoading] = useState(false);
+
+<div role="region" aria-label="Album, scrolls inside" tabIndex={0} style={{blockSize: "18rem", overflow: "auto"}}>
+  <Gallery
+    label="Album"
+    items={photos.slice(0, shown)}
+    hasMore={shown < photos.length}
+    loading={loading}
+    onReachEnd={() => loadEight(setShown, setLoading)}
+  />
+</div>`,
+        render: () => h(GaleriaQueCarrega),
       },
     ],
   },
@@ -855,6 +953,19 @@ export default {
         code: `<Text italic>An aside, in italic</Text>`,
         render: () => h(A.Text, {italic: true}, "An aside, in italic"),
       },
+      {
+        title: "Cut with an ellipsis",
+        description: "truncate keeps the text on one line and cuts it with an ellipsis when the column is too narrow. Turn the narrow column on and off.",
+        code: `const [narrow, setNarrow] = useState(true);
+
+<Switch label="Narrow column" checked={narrow} onCheckedChange={setNarrow} />
+<Card style={{width: narrow ? "14rem" : "100%"}}>
+  <Heading level={3} truncate>Quarterly report for the finance team</Heading>
+  <Paragraph truncate>Sent by Writer on Monday, with the figures of every store.</Paragraph>
+  <Text truncate color="muted" title={fileName}>{fileName}</Text>
+</Card>`,
+        render: () => h(ColunaEstreita),
+      },
     ],
   },
   Heading: {
@@ -878,6 +989,19 @@ export default {
         Comp: A.Heading, nome: "Heading", base: {level: 3}, prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `Heading, ${v}`, coluna: true}),
       eixo({titulo: "Alignment", descricao: "start and end follow the writing direction, so the same value mirrors in a right-to-left page.",
         Comp: A.Heading, nome: "Heading", base: {level: 3}, prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `Heading, ${v}`, coluna: true}),
+      {
+        title: "Cut with an ellipsis",
+        description: "truncate keeps the text on one line and cuts it with an ellipsis when the column is too narrow. Turn the narrow column on and off.",
+        code: `const [narrow, setNarrow] = useState(true);
+
+<Switch label="Narrow column" checked={narrow} onCheckedChange={setNarrow} />
+<Card style={{width: narrow ? "14rem" : "100%"}}>
+  <Heading level={3} truncate>Quarterly report for the finance team</Heading>
+  <Paragraph truncate>Sent by Writer on Monday, with the figures of every store.</Paragraph>
+  <Text truncate color="muted" title={fileName}>{fileName}</Text>
+</Card>`,
+        render: () => h(ColunaEstreita),
+      },
     ],
   },
   Paragraph: {
@@ -897,6 +1021,19 @@ export default {
         Comp: A.Paragraph, nome: "Paragraph", prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `A paragraph in ${v}.`, coluna: true}),
       eixo({titulo: "Alignment", descricao: "start and end follow the writing direction, so the same value mirrors in a right-to-left page.",
         Comp: A.Paragraph, nome: "Paragraph", prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `A paragraph aligned to ${v}: the weekly report is ready for review, with the figures rounded to the nearest unit and the notes at the end.`, coluna: true}),
+      {
+        title: "Cut with an ellipsis",
+        description: "truncate keeps the text on one line and cuts it with an ellipsis when the column is too narrow. Turn the narrow column on and off.",
+        code: `const [narrow, setNarrow] = useState(true);
+
+<Switch label="Narrow column" checked={narrow} onCheckedChange={setNarrow} />
+<Card style={{width: narrow ? "14rem" : "100%"}}>
+  <Heading level={3} truncate>Quarterly report for the finance team</Heading>
+  <Paragraph truncate>Sent by Writer on Monday, with the figures of every store.</Paragraph>
+  <Text truncate color="muted" title={fileName}>{fileName}</Text>
+</Card>`,
+        render: () => h(ColunaEstreita),
+      },
     ],
   },
   Code: {
@@ -911,6 +1048,37 @@ export default {
         Comp: A.Code, nome: "Code", prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `tone-${v}`, coluna: true}),
       eixo({titulo: "Alignment", descricao: "start and end follow the writing direction, so the same value mirrors in a right-to-left page.",
         Comp: A.Code, nome: "Code", prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `align-${v}`, coluna: true}),
+      // O `numeric` e o `truncate` do `Code` (a auditoria da Codex, 10/12/2026: nenhum exemplo os mostrava, e o `numeric`
+      // nem funcionava — ia para o HTML).
+      {
+        title: "Numbers and long values",
+        description: "numeric marks a figure, as on Text. Code is already set in IBM Plex Mono, whose digits share one "
+          + "width, so it looks the same; the prop is there so the four text pieces take the same props. truncate cuts a "
+          + "long value with an ellipsis instead of breaking the line.",
+        code: [
+          '<Stack gap="tight">',
+          '  <Paragraph>Bundle size: <Code numeric>118.5 KB</Code></Paragraph>',
+          '  <div style={{maxInlineSize: 240}}>',
+          '    <Code truncate>sha256-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08</Code>',
+          '  </div>',
+          '</Stack>',
+        ].join("\n"),
+        render: () => h(A.Stack, {gap: "tight"},
+          h(A.Paragraph, null, "Bundle size: ", h(A.Code, {numeric: true}, "118.5 KB")),
+          h("div", {style: {maxInlineSize: 240}},
+            h(A.Code, {truncate: true}, "sha256-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08"))),
+      },
+      {
+        title: "Figures that line up, switched live",
+        description: "numeric gives every digit the same width, so values in a column line up; numeric={false}, the default, lets each digit take its own width. Turn it off and watch the column move.",
+        code: `const [aligned, setAligned] = useState(true);
+
+<Code numeric={aligned}>#1041 · 1,118.00</Code>
+<Code numeric={aligned}>#1042 · 74.50</Code>
+<Code numeric={aligned}>#1043 · 9,001.11</Code>
+<Switch label="Same-width figures" checked={aligned} onCheckedChange={setAligned} />`,
+        render: () => h(ColunaDeValores),
+      },
     ],
   },
   // O carrossel (L1) não tem motor, e esta página é a prova: o catálogo é HTML ESTÁTICO, sem uma
@@ -947,6 +1115,25 @@ export default {
             ...["Front", "Back", "In use"].map((t, i) =>
               h(A.Card, {key: i}, h("div", {style: stack},
                 h("strong", null, t), h("span", {className: "muted"}, `Photo ${i + 1}`)))))),
+      },
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "Without arrows or dots",
+        description: "controls={false} takes the arrows away and indicators={false} the dots: the slides still scroll with a swipe, the wheel and the arrow keys on the track. autoplay rotates every 6 s — only while the dots are there, because the pause lives beside them. Try each switch.",
+        code: `const [arrows, setArrows] = useState(false);
+const [dots, setDots] = useState(false);
+const [rotating, setRotating] = useState(false);
+
+<Carousel label="Product photos, swipe" controls={arrows} indicators={dots} autoplay={rotating}>
+  <Card>Front</Card>
+  <Card>Back</Card>
+  <Card>In use</Card>
+  <Card>Packaging</Card>
+</Carousel>
+<Switch label="Arrows" checked={arrows} onCheckedChange={setArrows} />
+<Switch label="Dots" checked={dots} onCheckedChange={setDots} />
+<Switch label="Rotate" checked={rotating} onCheckedChange={setRotating} />`,
+        render: () => h(CarrosselSozinho),
       },
     ],
   },
@@ -1126,6 +1313,22 @@ export function Actions() {
 ]} />`,
         render: () => h(AbrePaletaDesativada),
       },
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "Without the keys line",
+        description: "shortcuts={false} drops the line under the list that teaches the arrows, Enter and Escape — for an app where people already know them, or on a phone. The keys still work. Open it with the switch off, then on.",
+        code: `const [open, setOpen] = useState(false);
+const [hints, setHints] = useState(false);
+
+<Button leadingIcon="magnifying-glass" onPress={() => setOpen(true)}>Search</Button>
+<Switch label="Teach the keys" checked={hints} onCheckedChange={setHints} />
+<CommandPalette open={open} onClose={() => setOpen(false)} shortcuts={hints} items={[
+  {id: "new", label: "New document", icon: "file-text", run: newDocument},
+  {id: "share", label: "Share", icon: "share-network", run: share},
+  {id: "theme", label: "Toggle theme", icon: "moon", run: toggleTheme},
+]} />`,
+        render: () => h(PaletaSemDica),
+      },
     ],
   },
   CommandPaletteShell: {
@@ -1199,6 +1402,23 @@ export function Actions() {
         Comp: A.DataState, nome: "DataState", prop: "state", valores: ["loading", "error", "empty", ...["stale", "partial", "degraded", "offline", "waiting_user", "waiting_approval", "waiting_dependency"]], coluna: true,
         estilo: {display: "grid", gap: "var(--space-4)", ...wide},
         filho: () => ({codigo: "<p>120 rows</p>", elemento: h("p", null, "120 rows")})}),
+      // Auditoria Codex, lote C2, grupo W7 (11/12/2026): a região que segura o próprio erro.
+      {
+        title: "A region that catches its own error",
+        description: "Send broken data and the revenue card throws while it draws. With catchErrors, only that region turns "
+          + "into the error face, with Try again — send good data and try again. Turn the switch off and catchErrors={false} "
+          + "lets the error go up to the app's own boundary: the whole dashboard goes.",
+        code: `const [data, setData] = useState({revenue: 1280.5});
+const [protect, setProtect] = useState(true);
+
+<DataState catchErrors={protect} onCatch={(error) => report(error)}>
+  <Text type="h4">Revenue: \${data.revenue.toFixed(2)}</Text>
+</DataState>
+<Button variant="secondary" onPress={() => setData(brokenResponse)}>Send broken data</Button>
+<Button variant="secondary" onPress={() => setData(goodResponse)}>Send good data</Button>
+<Switch label="Catch errors in the revenue card" checked={protect} onCheckedChange={setProtect} />`,
+        render: () => h(PainelQueAguenta),
+      },
     ],
   },
   Dialog: {
@@ -1248,6 +1468,25 @@ export function Actions() {
 <Card ref={card} variant="interactive" render={<button type="button" />} onPress={() => setOpen(true)}>…</Card>
 <Dialog open={open} onClose={() => setOpen(false)} title="Arc chair" origin={card}>…</Dialog>`,
         render: () => h(OlhadaRapida),
+      },
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "It cannot close mid-operation",
+        description: "Start the export: while it runs, dismissible={false} holds the window — Escape and a click outside do nothing, and the X is disabled instead of hidden, so the header does not move. When it ends, the window closes as usual.",
+        code: `const [running, setRunning] = useState(false);
+
+<Button onPress={() => setOpen(true)}>Export the report</Button>
+<Dialog
+  open={open} onClose={() => setOpen(false)} title="Export the report" icon="download-simple"
+  dismissible={!running}
+  footer={<>
+    <Button variant="tertiary" disabled={running} onPress={() => setOpen(false)}>Cancel</Button>
+    <Button variant="primary" loading={running} onPress={startExport}>Start the export</Button>
+  </>}
+>
+  <Progress value={done} label="Export" showValue />
+</Dialog>`,
+        render: () => h(JanelaQueSegura),
       },
     ],
   },
@@ -1433,6 +1672,20 @@ export function Actions() {
       eixo({titulo: "The title's tag", descricao: "The heading level belongs to the page, not to the component: h3 by default, the level that fits where it sits, or p when it is not a heading at all.",
         Comp: A.EmptyState, nome: "EmptyState", prop: "titleAs", valores: ["h3", "h4", "p"], base: {title: "No results", description: "Try a different filter."},
         estilo: {display: "grid", gap: "var(--space-4)", ...wide}}),
+      {
+        title: "A search with no results, framed",
+        description: "framed puts the icon inside a round frame of 64, as the native package does by default. Clear the filters, then filter again.",
+        code: `const [filtered, setFiltered] = useState(true);
+
+{filtered ? (
+  <EmptyState framed icon="magnifying-glass" titleAs="h3" title="No projects match"
+    description="Nothing is tagged “Archived” and “Urgent” at the same time."
+    action={<Button variant="primary" onPress={() => setFiltered(false)}>Clear the filters</Button>} />
+) : (
+  <Button onPress={() => setFiltered(true)}>Filter again</Button>
+)}`,
+        render: () => h(BuscaVazia),
+      },
     ],
   },
   Form: {
@@ -1483,10 +1736,55 @@ export function Actions() {
         description: "minColumnWidth is the native package's name for min, and the same grid comes out: by name, as a CSS "
           + "length, or as a number of pixels. min keeps working; with both, minColumnWidth wins.",
         code: `<Grid minColumnWidth="sm">…</Grid>
-<Grid minColumnWidth={160}>…</Grid>`,
+<Grid minColumnWidth={160}>…</Grid>
+<Grid minColumnWidth="lg">…</Grid>`,
+        // `lg` (20rem) também (auditoria Codex, lote C, grupo W4, 11/12/2026): a lacuna do nome do nativo no maior passo.
         render: () => h("div", {style: {display: "grid", gap: "var(--space-6)", ...wide}},
           h(A.Grid, {minColumnWidth: "sm"}, ...["One", "Two", "Three", "Four"].map(t => h(A.Card, {key: t, variant: "inset"}, t))),
-          h(A.Grid, {minColumnWidth: 160}, ...["One", "Two", "Three", "Four"].map(t => h(A.Card, {key: t, variant: "inset"}, t)))),
+          h(A.Grid, {minColumnWidth: 160}, ...["One", "Two", "Three", "Four"].map(t => h(A.Card, {key: t, variant: "inset"}, t))),
+          h(A.Grid, {minColumnWidth: "lg"}, ...["One", "Two", "Three", "Four"].map(t => h(A.Card, {key: t, variant: "inset"}, t)))),
+      },
+      {
+        title: "Cards that never get narrower than 20rem",
+        description: "min=\"lg\" makes every column at least 20rem: four products sit in a row on a wide screen and stack on a phone, without a breakpoint. Add a few to the cart; widen and narrow the window.",
+        code: `const [cart, setCart] = useState(0);
+
+<Grid min="lg">
+  {products.map((p) => (
+    <Card key={p.name}>
+      <Text weight="semibold">{p.name}</Text>
+      <Text color="muted">\${p.price}</Text>
+      <Button size="sm" onPress={() => setCart(cart + 1)}>Add to cart</Button>
+    </Card>
+  ))}
+</Grid>
+<Text>Cart: {cart} items.</Text>`,
+        render: () => h(VitrineDeProdutos),
+      },
+      {
+        title: "The twelve columns",
+        description: "With columns={12}, each Grid.Item takes span columns of the twelve. Choose a layout for the main area and the side panel; below, every split of the twelve.",
+        code: `const [split, setSplit] = useState<GridSpan>("8");
+
+<SegmentedControl label="Layout" value={split} onChange={(v) => setSplit(v as GridSpan)} items={layouts} />
+<Grid columns={12}>
+  <Grid.Item span={split}>Main</Grid.Item>
+  <Grid.Item span={String(12 - Number(split)) as GridSpan}>Side</Grid.Item>
+</Grid>
+
+<Grid columns={12}>
+  <Grid.Item span="8">8</Grid.Item>
+  <Grid.Item span="4">4</Grid.Item>
+  <Grid.Item span="9">9</Grid.Item>
+  <Grid.Item span="3">3</Grid.Item>
+  <Grid.Item span="10">10</Grid.Item>
+  <Grid.Item span="2">2</Grid.Item>
+  <Grid.Item span="11">11</Grid.Item>
+  <Grid.Item span="1">1</Grid.Item>
+  <Grid.Item span="6">6</Grid.Item>
+  <Grid.Item span="6">6</Grid.Item>
+</Grid>`,
+        render: () => h(DozeColunas),
       },
     ],
   },
@@ -1687,6 +1985,22 @@ export function Actions() {
         render: () => h("div", {style: {width: "min(28rem,100%)"}},
           h(A.MediaEmbed, {src: "https://www.youtube.com/embed/VIDEO_ID", title: "Behind the scenes", poster: CAPA_EM_PE})),
       },
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "Open the player without playing",
+        description: "With a poster, the click loads the player and, by default, asks it to play: the person already asked. autoplay={false} loads it stopped, for a page where the sound would surprise. Press the cover and read the address the player gets; turn the switch on and press it again.",
+        code: `const [playAtOnce, setPlayAtOnce] = useState(false);
+
+<MediaEmbed
+  src="https://www.youtube.com/embed/VIDEO_ID"
+  title="Product tour"
+  poster="/tours/cover.jpg"
+  href="https://www.youtube.com/watch?v=VIDEO_ID"
+  autoplay={playAtOnce}
+/>
+<Switch label="Start playing after the click" checked={playAtOnce} onCheckedChange={setPlayAtOnce} />`,
+        render: () => h(VideoParado),
+      },
     ],
   },
   MediaPlayerShell: {
@@ -1826,6 +2140,31 @@ export function Actions() {
         render: () => h("div", {style: wide}, h(A.MessageList, {label: "Folding parts", messages: [{id: "1", author: "Analyst", avatar: {fallback: "AN"},
           body: h(Fragment, null, h("details", null, h("summary", null, "Thought for 4 seconds"), h("p", null, "Checked the three files first.")),
             h("p", null, "All three files agree."))}]})),
+      },
+      // Auditoria Codex, lote C2, grupo W7 (11/12/2026): a janela que desliza, como num app.
+      {
+        title: "A long conversation, loaded in parts",
+        description: "The app keeps at most 30 of 60 messages. Scroll up: hasMoreBefore puts a row on top, onReachStart loads "
+          + "ten older ones and loadingBefore shows the spinner while they come — the message you were reading stays put. "
+          + "Past 30, the app drops the newest; hasMoreAfter, onReachEnd and loadingAfter bring them back at the bottom.",
+        code: `const [range, setRange] = useState([41, 60]);
+const [loadingBefore, setLoadingBefore] = useState(false);
+const [loadingAfter, setLoadingAfter] = useState(false);
+const [first, last] = range;
+
+<div role="region" aria-label="Long conversation" tabIndex={0} style={{blockSize: "20rem", overflow: "auto"}}>
+  <MessageList
+    label="Long conversation"
+    messages={messagesBetween(first, last)}
+    hasMoreBefore={first > 1}
+    loadingBefore={loadingBefore}
+    onReachStart={() => loadOlder(setRange, setLoadingBefore)}
+    hasMoreAfter={last < 60}
+    loadingAfter={loadingAfter}
+    onReachEnd={() => loadNewer(setRange, setLoadingAfter)}
+  />
+</div>`,
+        render: () => h(ConversaLonga),
       },
     ],
   },
@@ -2027,6 +2366,21 @@ export function Actions() {
   {id: "2", title: "Index rebuilt", time: "10:03", unread: true},
 ]} />`,
         render: () => h(Lidos152),
+      },
+      // Auditoria Codex, lote C2, grupo W7 (11/12/2026): acompanhar o que chega, por uma chave.
+      {
+        title: "Following what arrives",
+        description: "With follow, the list scrolls to each new event — only the box it lives in, never the page around it. "
+          + "It is off by default on purpose: someone reading the middle of the list is not dragged down. Press the button "
+          + "with the switch off, then on.",
+        code: `const [following, setFollowing] = useState(false);
+
+<div role="region" aria-label="Event history" tabIndex={0} style={{blockSize: "14rem", overflow: "auto"}}>
+  <EventStream label="Deploy events" events={events} follow={following} />
+</div>
+<Button variant="secondary" onPress={addEvent}>An event arrives</Button>
+<Switch label="Follow new events" checked={following} onCheckedChange={setFollowing} />`,
+        render: () => h(EventosAoVivo),
       },
     ],
   },
@@ -2247,6 +2601,20 @@ export function Actions() {
   <p>Twelve new messages since yesterday.</p>
 </Skeleton>`,
         render: () => h(EsqueletoQueCarrega),
+      },
+      {
+        title: "Loading, with the small corner",
+        description: "radius=\"sm\" is the usual corner of a line of text; isLoading swaps the box for the real content when it arrives. Press Reload.",
+        code: `const [loading, setLoading] = useState(false);
+
+<Skeleton isLoading={loading} radius="sm" width="60%">
+  <Text weight="semibold">Kate Moore</Text>
+</Skeleton>
+<Skeleton isLoading={loading} radius="sm" width="90%">
+  <Text color="muted">Product designer in Lisbon.</Text>
+</Skeleton>
+<Button size="sm" onPress={reload} disabled={loading}>Reload</Button>`,
+        render: () => h(PerfilCarregando),
       },
     ],
   },
@@ -2553,6 +2921,25 @@ export function Actions() {
         {label: "View", items: [{label: "Zoom in"}, {label: "Zoom out"}]},
       ],
     }),
+    examples: [
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "A bar that leaves the page usable",
+        description: "modal={false}: with a menu open, the document below still takes clicks and typing — open Edit and click the text. loopFocus={false}: the arrows stop at File and at Insert instead of going round. Each item does what it says.",
+        code: `const [text, setText] = useState("Meeting notes");
+
+<Menubar label="Editor" modal={false} loopFocus={false} menus={[
+  {label: "File", items: [{label: "New", onPress: () => setText("")},
+    {label: "Duplicate", onPress: () => setText(text + "\\n" + text)}]},
+  {label: "Edit", items: [{label: "Uppercase", onPress: () => setText(text.toUpperCase())},
+    {label: "Lowercase", onPress: () => setText(text.toLowerCase())}]},
+  {label: "Insert", items: [{label: "Date", onPress: () => setText(text + "\\n11 Dec 2026")},
+    {label: "Signature", onPress: () => setText(text + "\\n— Kate")}]},
+]} />
+<Textarea aria-label="Document" value={text} onChange={(e) => setText(e.target.value)} rows={4} />`,
+        render: () => h(BarraDeMenus),
+      },
+    ],
   },
 
   AspectRatio: {
@@ -2908,6 +3295,15 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
         render: () => h("div", {style: {width: "min(320px, 100%)"}},
           h(A.Field, {label: "Password"}, h(A.PasswordField, {leading: h(A.Icon, {name: "lock"}), formatOnBlur: (t) => t.trim(), defaultValue: "  correct-horse  "}))),
       },
+      {
+        title: "Shown from the start",
+        description: "defaultVisible starts with the password showing, for a new password the person is choosing; the eye still hides it.",
+        code: `<Field label="New password" hint="Shown while you type it; the eye hides it.">
+  <PasswordField defaultVisible autoComplete="new-password" />
+</Field>
+<Button type="submit" variant="primary">Save the password</Button>`,
+        render: () => h(SenhaNova),
+      },
     ],
   },
 
@@ -2939,6 +3335,19 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
       eixo({titulo: "Sizes", descricao: "The size reaches every toggle in the group.", Comp: A.ToggleGroup, nome: "ToggleGroup",
         prop: "size", valores: ["sm", "md", "lg", "xl"], base: {label: "Text style", multiple: true, defaultValue: ["bold"]}, coluna: true,
         filho: () => TRES_ESTILOS}),
+      {
+        title: "Filling the panel",
+        description: "fullWidth fills the parent's width and shares it equally between the toggles. Choose an alignment.",
+        code: `const [align, setAlign] = useState<("start" | "center" | "end")[]>(["start"]);
+
+<ToggleGroup label="Alignment" fullWidth value={align} onValueChange={(v) => setAlign(v as typeof align)}>
+  <Toggle value="start">Left</Toggle>
+  <Toggle value="center">Centre</Toggle>
+  <Toggle value="end">Right</Toggle>
+</ToggleGroup>
+<Text align={align[0]} style={{display: "block"}}>The quarterly report is ready.</Text>`,
+        render: () => h(AlinhamentoDoTexto),
+      },
     ],
   },
 
@@ -2953,6 +3362,19 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
     examples: [
       eixo({titulo: "Sizes", descricao: "Four sizes; the label is what the screen reader says.", Comp: A.Spinner, nome: "Spinner",
         prop: "size", valores: ["sm", "md", "lg", "xl"], base: {label: "Loading"}}),
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "Decorative, beside words that already say it",
+        description: "When a text next to it already says what is being waited for, decorative hides the spinner from screen readers, so the wait is not announced twice. Type a city.",
+        code: `const [busy, setBusy] = useState(false);
+
+<Input aria-label="City" placeholder="Search a city…" value={query} onChange={(e) => search(e.target.value)} />
+<Cluster gap="tight" aria-live="polite">
+  {busy && <Spinner decorative size="sm" />}
+  <Text color="muted">{busy ? "Searching…" : \`\${found.length} cities\`}</Text>
+</Cluster>`,
+        render: () => h(BuscaQueEspera),
+      },
     ],
   },
   // O segundo campo é o item L6 do lado do número: moeda sem biblioteca de moeda. O motor formata
@@ -2990,6 +3412,27 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
 </Field>`,
         render: () => h(A.Field, {label: "Seats", error: "Pick at least one seat"}, h(A.NumberField, {defaultValue: 0, min: 0})),
       },
+      {
+        title: "Required, read only and turned off, in an order",
+        description: "required keeps the form from going without a quantity; readOnly shows a number the person cannot change — the total follows the quantity, and its − and + stay still; disabled turns a field off until something else allows it. Fill in the quantity, turn the coupon on, and place the order.",
+        code: `const [qty, setQty] = useState<number | null>(null);
+const [coupon, setCoupon] = useState(false);
+
+<form onSubmit={placeOrder}>
+  <Field label="Quantity" required>
+    <NumberField name="qty" required min={1} max={20} value={qty} onValueChange={setQty} />
+  </Field>
+  <Field label="Total" hint="$12 each. It follows the quantity.">
+    <NumberField readOnly value={(qty ?? 0) * 12} format={{style: "currency", currency: "USD"}} locale="en-US" />
+  </Field>
+  <Switch label="I have a coupon" checked={coupon} onCheckedChange={setCoupon} />
+  <Field label="Discount (%)">
+    <NumberField disabled={!coupon} defaultValue={10} min={0} max={50} />
+  </Field>
+  <Button type="submit" variant="primary">Place the order</Button>
+</form>`,
+        render: () => h(Pedido),
+      },
     ],
   },
   // 0.33.0: o segundo com `groupSize`, o tracinho do 3 + 3 da referência.
@@ -3016,6 +3459,21 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
 </Field>`,
         render: () => h(A.Field, {label: "Verification code", error: "That code did not match"},
           h(A.OTPField, {length: 6, defaultValue: "123"})),
+      },
+      {
+        title: "Required, hidden and turned off while checking",
+        description: "required keeps the form from going without the code; mask hides the digits like a password; disabled holds the boxes while the code is checked. Type six digits and verify.",
+        code: `const [code, setCode] = useState("");
+const [hidden, setHidden] = useState(true);
+const [checking, setChecking] = useState(false);
+
+<form onSubmit={verify}>
+  <OTPField length={6} label="Verification code" required mask={hidden} disabled={checking}
+    value={code} onValueChange={setCode} />
+  <Switch label="Hide the code" checked={hidden} onCheckedChange={setHidden} />
+  <Button type="submit" variant="primary" loading={checking}>Verify</Button>
+</form>`,
+        render: () => h(CodigoDeVerificacao),
       },
     ],
   },

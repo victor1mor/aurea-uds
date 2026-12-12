@@ -25,14 +25,20 @@
     }
   }
 
+  // A lista de abas que uma peça cuida (as `Tabs` e a caixa Preview/Code do `CodeBlock`, no React) sai marcada com
+  // `data-aurea-managed`, e este script a deixa em paz: ele é para a marcação pura. Sem a marca, ele tomava conta de toda
+  // lista da página — a seta dava a volta mesmo com `loopFocus={false}`, o clique marcava a aba desligada como escolhida
+  // e, na caixa Preview/Code, a seta andava duas vezes (a auditoria da Codex, lote C2, 11/12/2026).
+  var cuidada = function (el) { return !!(el.closest && el.closest('[role="tablist"][data-aurea-managed]')); };
+
   document.addEventListener("click", function (event) {
     var tab = event.target.closest && event.target.closest('[role="tab"]');
-    if (tab) activateTab(tab);
+    if (tab && !cuidada(tab)) activateTab(tab);
   });
 
   document.addEventListener("keydown", function (event) {
     var list = event.target.closest && event.target.closest('[role="tablist"]');
-    if (!list) return;
+    if (!list || list.hasAttribute("data-aurea-managed")) return;
     var tabs = Array.prototype.slice.call(list.querySelectorAll('[role="tab"]'));
     var current = tabs.indexOf(document.activeElement);
     if (current < 0) return;
@@ -469,6 +475,136 @@
     schedule();
     return toast;
   }
+
+  // A BARRA QUE NÃO CABE, na marcação pura (a auditoria da Codex, lote C, 11/12/2026 — o Victor: "O menu Mais"). A mesma
+  // conta do componente React (`Toolbar`, em actions.tsx): a barra deitada fica numa linha só; o que não cabe sai
+  // (`data-overflowing`) e vai ao menu do botão de três pontinhos no fim. Vale para a barra SEM a marca `data-overflow` —
+  // a do React se marca e cuida de si. O botão vem do HTML (`.toolbar-more`, como o React o escreve no servidor) ou nasce
+  // aqui, com o nome de `data-more-label` ("More" sem ele).
+  var ITENS_DA_BARRA = "button:not(.toolbar-more),a[href]";
+  var TRES_PONTOS = '<svg aria-hidden="true" class="icon" viewBox="0 0 256 256" fill="currentColor"><path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/></svg>';
+  function caixaQueLimita(tb) {
+    for (var c = tb.parentElement; c && c !== document.body && c !== root; c = c.parentElement) {
+      if (getComputedStyle(c).overflowX !== "visible") return c;
+    }
+    return root;
+  }
+  function arrumarSobras(tb, mais) {
+    var grupos = tb.querySelectorAll(".toolbar-group");
+    for (var g = 0; g < grupos.length; g++) {
+      var algum = Array.prototype.some.call(grupos[g].querySelectorAll(ITENS_DA_BARRA), function (b) { return !b.hasAttribute("data-overflowing"); });
+      if (algum) grupos[g].removeAttribute("data-overflowing"); else grupos[g].setAttribute("data-overflowing", "");
+    }
+    var depois = false;
+    var filhos = Array.prototype.filter.call(tb.children, function (c) { return c !== mais; });
+    for (var i = filhos.length - 1; i >= 0; i--) {
+      var c = filhos[i];
+      if (c.classList.contains("toolbar-sep")) { if (depois) c.removeAttribute("data-overflowing"); else c.setAttribute("data-overflowing", ""); continue; }
+      if (!c.hasAttribute("data-overflowing")) depois = true;
+    }
+  }
+  function medirTransbordo(tb, mais) {
+    var marcados = tb.querySelectorAll("[data-overflowing]");
+    for (var k = 0; k < marcados.length; k++) marcados[k].removeAttribute("data-overflowing");
+    mais.hidden = true; tb.style.maxInlineSize = "";
+    var caixa = caixaQueLimita(tb), cs = getComputedStyle(caixa), r = caixa.getBoundingClientRect(), raiz = caixa === root;
+    var esquerda = raiz ? 0 : r.left + caixa.clientLeft + parseFloat(cs.paddingLeft);
+    var dentro = caixa.clientWidth - (raiz ? 0 : parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight));
+    var t = tb.getBoundingClientRect();
+    if (t.right > esquerda + dentro + 0.5 || t.left < esquerda - 0.5) tb.style.maxInlineSize = Math.max(0, Math.floor(dentro - Math.max(0, t.left - esquerda))) + "px";
+    if (tb.scrollWidth <= tb.clientWidth + 1) return 0;
+    mais.hidden = false;
+    var itens = tb.querySelectorAll(ITENS_DA_BARRA), n = 0;
+    for (var i = itens.length - 1; i >= 0 && tb.scrollWidth > tb.clientWidth + 1; i--) { itens[i].setAttribute("data-overflowing", ""); n++; arrumarSobras(tb, mais); }
+    return n;
+  }
+  function barraComMenu(tb) {
+    var mais = tb.querySelector(".toolbar-more");
+    if (!mais) {
+      mais = document.createElement("button");
+      mais.type = "button"; mais.className = "btn btn-ghost btn-icon toolbar-more";
+      mais.setAttribute("aria-label", tb.getAttribute("data-more-label") || "More");
+      mais.innerHTML = "<span>" + TRES_PONTOS + "</span>";
+      tb.appendChild(mais);
+    }
+    mais.setAttribute("aria-haspopup", "menu"); mais.setAttribute("aria-expanded", "false");
+    tb.setAttribute("data-overflow", "menu");
+    var menu = null;
+    function fechar(devolver) {
+      if (!menu) return;
+      menu.remove(); menu = null; mais.setAttribute("aria-expanded", "false");
+      document.removeEventListener("pointerdown", fora, true);
+      if (devolver) mais.focus();
+    }
+    function fora(e) { if (menu && !menu.contains(e.target) && !mais.contains(e.target)) fechar(false); }
+    function abrir() {
+      menu = document.createElement("div");
+      menu.className = "menu"; menu.setAttribute("role", "menu"); menu.setAttribute("aria-label", mais.getAttribute("aria-label"));
+      menu.style.position = "fixed";
+      var itens = tb.querySelectorAll(ITENS_DA_BARRA);
+      Array.prototype.forEach.call(itens, function (b) {
+        if (!b.hasAttribute("data-overflowing")) return;
+        var it = document.createElement("button");
+        it.type = "button"; it.className = "menu-item"; it.tabIndex = -1;
+        var p = b.getAttribute("aria-pressed");
+        it.setAttribute("role", p == null ? "menuitem" : "menuitemcheckbox");
+        if (p != null) it.setAttribute("aria-checked", p === "true" ? "true" : "false");
+        var svg = b.querySelector("svg"); if (svg) it.appendChild(svg.cloneNode(true));
+        it.appendChild(document.createTextNode(b.getAttribute("aria-label") || (b.textContent || "").trim()));
+        var off = b.disabled || b.getAttribute("aria-disabled") === "true";
+        if (off) { it.setAttribute("aria-disabled", "true"); it.setAttribute("data-disabled", ""); }
+        it.addEventListener("click", function () {
+          if (off) return;
+          b.click();
+          if (p == null) fechar(true); else it.setAttribute("aria-checked", b.getAttribute("aria-pressed") === "true" ? "true" : "false");
+        });
+        menu.appendChild(it);
+      });
+      menu.addEventListener("keydown", function (e) {
+        var its = Array.prototype.slice.call(menu.querySelectorAll(".menu-item"));
+        var i = its.indexOf(document.activeElement);
+        if (e.key === "ArrowDown") { e.preventDefault(); its[(i + 1) % its.length].focus(); }
+        else if (e.key === "ArrowUp") { e.preventDefault(); its[(i - 1 + its.length) % its.length].focus(); }
+        else if (e.key === "Home") { e.preventDefault(); its[0].focus(); }
+        else if (e.key === "End") { e.preventDefault(); its[its.length - 1].focus(); }
+        else if (e.key === "Escape") { e.preventDefault(); fechar(true); }
+        else if (e.key === "Tab") { fechar(false); }
+      });
+      document.body.appendChild(menu);
+      var rb = mais.getBoundingClientRect();
+      menu.style.top = (rb.bottom + 6) + "px";
+      menu.style.left = Math.max(8, Math.min(rb.right - menu.offsetWidth, window.innerWidth - menu.offsetWidth - 8)) + "px";
+      mais.setAttribute("aria-expanded", "true");
+      document.addEventListener("pointerdown", fora, true);
+      var primeiro = menu.querySelector(".menu-item"); if (primeiro) primeiro.focus();
+    }
+    mais.addEventListener("click", function () { if (menu) fechar(true); else abrir(); });
+    var quadro = 0, adiada = false;
+    function refazer() {
+      cancelAnimationFrame(quadro);
+      quadro = requestAnimationFrame(function () {
+        // A barra que saiu da página (a parte viva do site a trocou pela do React) não se mede mais.
+        if (!tb.isConnected) { if (ro) ro.disconnect(); window.removeEventListener("resize", refazer); return; }
+        // Com o foco no "More" ou o menu aberto, a medida espera (ela esconde o botão por um instante, e ele perderia o foco).
+        if (menu || document.activeElement === mais) { adiada = true; return; }
+        medirTransbordo(tb, mais);
+      });
+    }
+    mais.addEventListener("focusout", function () { if (adiada && !menu) { adiada = false; refazer(); } });
+    var ro = typeof ResizeObserver === "function" ? new ResizeObserver(refazer) : null;
+    if (ro) ro.observe(caixaQueLimita(tb));
+    window.addEventListener("resize", refazer);
+    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", refazer);
+    // O texto grande, o alto contraste e a densidade, marcados na raiz, mudam a largura dos botões.
+    if (typeof MutationObserver === "function") new MutationObserver(refazer).observe(root, {attributes: true, attributeFilter: ["data-text", "data-contrast", "data-density", "data-brand", "class", "style"]});
+    medirTransbordo(tb, mais);
+  }
+  function initBarras() {
+    var barras = document.querySelectorAll('.toolbar:not([data-overflow]):not([data-orientation="vertical"])');
+    for (var b = 0; b < barras.length; b++) barraComMenu(barras[b]);
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initBarras);
+  else initBarras();
 
   window.Aurea = {
     setTheme: function (theme) { root.dataset.theme = theme; },

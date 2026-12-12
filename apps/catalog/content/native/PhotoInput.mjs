@@ -2,9 +2,10 @@
 // No aparelho, o toque pede a câmera ou a galeria ao sistema (expo-image-picker); no navegador, a biblioteca abre o
 // seletor de arquivos do navegador (no celular, com a câmera). Cada exemplo guarda as próprias fotos.
 import {createElement as h, useState} from "react";
-import {Field, Text} from "../../../../packages/native/dist/index.js";
+import {Button, Field, Text} from "../../../../packages/native/dist/index.js";
 import {PhotoInput} from "../../../../packages/native/dist/sistema.js";
 import {cada} from "../_eixos.mjs";
+import {recusarAProximaDeVez} from "../../nativo/expo-image-picker-no-navegador.mjs";
 
 // As "fotos" são desenhos em data URI, como as do site: a página não busca imagem na rede.
 const foto = (fundo, sol) => ({uri: "data:image/svg+xml," + encodeURIComponent(
@@ -29,6 +30,28 @@ function ComData() {
     fotos.length > 0 && h(Text, {size: "xs", tone: "muted"}, `Taken: ${datas.join(" · ")}`));
 }
 
+// A recusa de vez, com a história do próprio app (lote C3, 11/12/2026): `offerSettings={false}` tira o botão das
+// configurações do aviso, e o `onPermissionDenied` conta o caminho. O navegador sempre libera a câmera: o botão de cima
+// faz a PRÓXIMA pergunta responder como o aparelho que já não pergunta mais.
+function Recusada() {
+  const [fotos, setFotos] = useState([]);
+  const [negada, setNegada] = useState(false);
+  const [armada, setArmada] = useState(false);
+  return h("div", {style: coluna},
+    h(Button, {size: "sm", appearance: "outline", disabled: armada,
+      onPress: () => { recusarAProximaDeVez(); setArmada(true); }},
+      armada ? "The next tap is refused" : "Simulate: the camera was refused for good"),
+    h(Field, {label: "Receipt"}, h(PhotoInput, {value: fotos, onChange: setFotos, offerSettings: false,
+      onPermissionDenied: () => { setNegada(true); setArmada(false); }})),
+    negada && h(Text, {size: "sm", tone: "muted"}, "To attach a photo, turn the camera on in Settings → Privacy → Camera."));
+}
+
+// Sem o glifo: o ladrilho vazio, com o nome do Field.
+function SemGlifo() {
+  const [fotos, setFotos] = useState([]);
+  return h(Field, {label: "Cover photo"}, h(PhotoInput, {value: fotos, onChange: setFotos, source: "library", addIcon: false}));
+}
+
 export default {
   install: 'import {PhotoInput} from "@aurea-uds/native/system";',
   description: "The photo attachment: a button that asks the phone for the camera or the gallery, and square thumbnails that open the photo large and have an X to remove it. It lives in @aurea-uds/native/system, with expo-image-picker as an optional peer.",
@@ -38,7 +61,7 @@ export default {
     max: "How many photos fit. 1 by default. The add button goes away at the limit, instead of staying lit and doing nothing.",
     source: "camera (the default) or library, the gallery. From the gallery several photos come at once when more than one fits. For both, draw two PhotoInputs.",
     disabled: "Nothing is added or removed; a photo still opens, because looking changes nothing.",
-    offerSettings: "When the camera was denied for good, the warning offers a button to the app's settings. On by default. The browser always grants, so it never shows here.",
+    offerSettings: "When the camera was denied for good, the warning offers a button to the app's settings. On by default. The browser always grants; the example below simulates the refusal.",
     onPermissionDenied: "Called when the camera permission is denied — to tell a story of your own.",
     exif: "Reads from the EXIF the date the photo was taken and hands it in takenAt. Off by default: reading it costs. The browser version of the picker has no EXIF, so takenAt stays empty here.",
     addIcon: "The glyph of the add button, camera by default; false removes it.",
@@ -75,6 +98,25 @@ export default {
 </Field>
 {photos.map((p) => p.takenAt?.toLocaleString())}`,
       render: () => h(ComData),
+    },
+    {
+      title: "Refused for good, in your own words",
+      description: "When the phone no longer asks, the warning offers the app's settings. offerSettings={false} takes that button out, and onPermissionDenied lets the app tell its own path. The browser always grants: the first button makes the next tap answer like a phone that was refused.",
+      code: `const [denied, setDenied] = useState(false);
+<Field label="Receipt">
+  <PhotoInput value={photos} onChange={setPhotos} offerSettings={false}
+    onPermissionDenied={() => setDenied(true)} />
+</Field>
+{denied && <Text size="sm" tone="muted">To attach a photo, turn the camera on in Settings → Privacy → Camera.</Text>}`,
+      render: () => h(Recusada),
+    },
+    {
+      title: "Without the glyph",
+      description: "addIcon={false} leaves the add tile empty; its name still comes from the Field.",
+      code: `<Field label="Cover photo">
+  <PhotoInput value={photos} onChange={setPhotos} source="library" addIcon={false} />
+</Field>`,
+      render: () => h(SemGlifo),
     },
     {
       title: "Disabled",

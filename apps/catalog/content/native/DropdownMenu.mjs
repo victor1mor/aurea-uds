@@ -77,6 +77,26 @@ export default {
         ]})),
     },
     {
+      title: "Links",
+      description: "A link item opens its address — on a phone through Linking; here, in a new tab. It closes the menu, like an action (closeOnClick: true is the default); closeOnClick: false keeps the menu open, to open the next link. Only https:, mailto: and tel: addresses open.",
+      code: `<DropdownMenu
+  label="Help"
+  trigger={<Button appearance="outline" leadingIcon="info">Help</Button>}
+  items={[
+    {kind: "link", label: "Getting started", href: "https://aureauds.dev/getting-started", closeOnClick: true},
+    {kind: "link", label: "Release notes", href: "https://aureauds.dev/releases", closeOnClick: false},
+    {kind: "link", label: "This component", href: "https://aureauds.dev/native-dropdownmenu", closeOnClick: false},
+  ]}
+/>`,
+      render: () => h("div", {style: {display: "flex"}}, h(DropdownMenu, {label: "Help",
+        trigger: h(Button, {appearance: "outline", leadingIcon: "info"}, "Help"),
+        items: [
+          {kind: "link", label: "Getting started", href: "https://aureauds.dev/getting-started", closeOnClick: true},
+          {kind: "link", label: "Release notes", href: "https://aureauds.dev/releases", closeOnClick: false},
+          {kind: "link", label: "This component", href: "https://aureauds.dev/native-dropdownmenu", closeOnClick: false},
+        ]})),
+    },
+    {
       title: "Groups and submenus",
       description: "A group is a labelled section, and its label is not an item. A submenu opens in place, inside the same panel; the rest of the menu dims while it is open.",
       code: `<DropdownMenu

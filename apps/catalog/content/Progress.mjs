@@ -1,5 +1,7 @@
 import {createElement as h} from "react";
 import {Progress} from "../../../packages/react/dist/index.js";
+// Auditoria Codex, lote C2, grupo W8 (11/12/2026): o envio com a porcentagem, funcionando.
+import {EnvioComPorcentagem} from "./_avisos-vivos.mjs";
 
 // A largura do exemplo de antes (`_starters.mjs`, `wide`): a barra de uma tela, não a da página.
 const col = {display: "grid", gap: "var(--space-5)", width: "min(30rem,100%)"};
@@ -69,5 +71,15 @@ export default {
       render: () => h("div", {style: col}, ...SIZES.map(([size, label]) =>
         h(Progress, {key: size, value: 60, label, showLabel: true, ...(size === "md" ? {} : {size})}))),
     },
+      // Auditoria Codex, lote C2, grupo W8 (11/12/2026): o exemplo que funciona como num app.
+      {
+        title: "The percentage on show",
+        description: "showValue writes the value above the end of the bar (\"48%\") when there is no detail. Press Upload.",
+        code: `const [value, setValue] = useState(0);
+
+<Progress value={value} label="Uploading photos.zip" showValue />
+<Button variant="primary" loading={value > 0 && value < 100} onPress={startUpload}>Upload</Button>`,
+        render: () => h(EnvioComPorcentagem),
+      },
   ],
 };

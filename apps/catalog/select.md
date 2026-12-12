@@ -105,6 +105,29 @@ export function Example() {
 }
 ```
 
+### Required in a form
+
+required: the form will not submit until a plan is chosen — press Subscribe with nothing chosen, then choose one.
+
+```tsx
+import {useState} from "react";
+import {Button, Field, Select} from "@aurea-uds/react";
+
+export function Example() {
+  const [plan, setPlan] = useState("");
+
+  return (
+    <form onSubmit={subscribe}>
+      <Field label="Plan" required>
+        <Select name="plan" required placeholder="Choose a plan" value={plan} onValueChange={setPlan}
+          items={[{value: "free", label: "Free"}, {value: "pro", label: "Pro"}, {value: "scale", label: "Scale"}]} />
+      </Field>
+      <Button type="submit" variant="primary">Subscribe</Button>
+    </form>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

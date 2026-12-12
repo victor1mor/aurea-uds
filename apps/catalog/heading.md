@@ -89,6 +89,30 @@ export function Example() {
 }
 ```
 
+### Cut with an ellipsis
+
+truncate keeps the text on one line and cuts it with an ellipsis when the column is too narrow. Turn the narrow column on and off.
+
+```tsx
+import {useState} from "react";
+import {Card, Heading, Paragraph, Switch, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [narrow, setNarrow] = useState(true);
+
+  return (
+    <>
+      <Switch label="Narrow column" checked={narrow} onCheckedChange={setNarrow} />
+      <Card style={{width: narrow ? "14rem" : "100%"}}>
+        <Heading level={3} truncate>Quarterly report for the finance team</Heading>
+        <Paragraph truncate>Sent by Writer on Monday, with the figures of every store.</Paragraph>
+        <Text truncate color="muted" title={fileName}>{fileName}</Text>
+      </Card>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

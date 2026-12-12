@@ -1653,8 +1653,13 @@ The stylesheet works without React. Load the fonts first, then the core, and wri
 
 The core also ships a small script, `@aurea-uds/core/js`. It is safe on any page and adds a few behaviors to plain markup:
 
-- arrow keys, Home and End on an element with `role="tablist"`;
+- arrow keys, Home and End on an element with `role="tablist"` — except a list a component already manages, marked
+  `data-aurea-managed` (the React `Tabs` and the Preview/Code box of `CodeBlock`), which keeps its own keys;
 - copy to the clipboard for any trigger marked `data-aurea-copy`;
+- a horizontal `.toolbar` stays on one line: what does not fit moves to a More menu at the end (a button with three dots).
+  The script adds the button, or uses a `.toolbar-more` button already in the markup; `data-more-label` on the toolbar
+  names it ("More" without it). A toolbar the React `Toolbar` already measures carries `data-overflow` and is left alone.
+  Without the script, the toolbar wraps as before;
 - `window.Aurea.setTheme`, `window.Aurea.setDensity` and `window.Aurea.toggleTheme`, which write the `data-theme` and `data-density` attributes;
 - `window.Aurea.showToast` for a toast.
 
@@ -4008,6 +4013,32 @@ export function Example() {
 }
 ```
 
+### A count that empties
+
+The count disappears at zero; showZero keeps a 0 on the bell. invisible hides the count without moving the bell — for do not disturb, or while the count is loading. Press the bell to read them all, and add some more.
+
+```tsx
+import {useState} from "react";
+import {Badge, Button, IconButton, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [unread, setUnread] = useState(3);
+  const [zero, setZero] = useState(false);
+  const [quiet, setQuiet] = useState(false);
+
+  return (
+    <>
+      <Badge anchor="top-end" count={unread} max={99} showZero={zero} invisible={quiet}>
+        <IconButton icon="bell" variant="secondary" label={`Notifications, ${unread} unread`} onPress={() => setUnread(0)} />
+      </Badge>
+      <Button variant="secondary" size="sm" onPress={() => setUnread(unread + 1)}>A notification arrives</Button>
+      <Switch label="Show zero" checked={zero} onCheckedChange={setZero} />
+      <Switch label="Do not disturb" checked={quiet} onCheckedChange={setQuiet} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -4090,6 +4121,32 @@ export function Example() {
       <Banner state="waiting_user" />
       <Banner state="waiting_approval" />
       <Banner state="waiting_dependency" />
+    </>
+  );
+}
+```
+
+### An announcement bar without the buttons
+
+messages takes turns, one at a time, every interval. controls={false} drops previous, pause and next — for a short bar of two or three messages. It still stops under the pointer and while the keyboard is inside it. Turn the switch on to get the buttons back.
+
+```tsx
+import {useState} from "react";
+import {Banner, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [withControls, setWithControls] = useState(false);
+
+  return (
+    <>
+      <Banner
+        variant="info"
+        icon="megaphone"
+        messages={["Free shipping on orders over $50.", "New: pay in three instalments.", "Support is open until 10 pm."]}
+        interval={4000}
+        controls={withControls}
+      />
+      <Switch label="Previous, pause and next" checked={withControls} onCheckedChange={setWithControls} />
     </>
   );
 }
@@ -4911,6 +4968,59 @@ export function Example() {
 }
 ```
 
+### Where a link opens
+
+A report in a frame of its own, like a widget inside a page. target says where the link opens: _self here in the frame, _blank in a new tab, _parent and _top in place of this documentation page (with one frame the two do the same; they differ only when frames are nested). download saves the file instead of opening it: turn the switch off and the same link opens it in a new tab.
+
+```tsx
+import {useState} from "react";
+import {Button, Cluster, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [save, setSave] = useState(true);
+  const next = "?page=2";
+
+  return (
+    <>
+      <Cluster>
+        <Button href={next} target="_self" trailingIcon="caret-right">Next page</Button>
+        <Button href={next} target="_blank" trailingIcon="arrow-square-out">In a new tab</Button>
+        <Button href={next} target="_parent">On the page around</Button>
+        <Button href={next} target="_top">In the whole window</Button>
+        <Button href="../llms.txt" target="_blank" download={save} leadingIcon="download-simple">The docs as text</Button>
+      </Cluster>
+      <Switch label="Save the file instead of opening it" checked={save} onCheckedChange={setSave} />
+    </>
+  );
+}
+```
+
+### Two answers that share the row
+
+grow gives each button an equal share of the row, whatever the length of its label: the two answers to one question weigh the same. Press one.
+
+```tsx
+import {useState} from "react";
+import {Button, Card, Cluster, Stack, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [answer, setAnswer] = useState("");
+
+  return (
+    <Card>
+      <Stack gap="normal">
+        <Text type="h6">Discard the draft?</Text>
+        <Text color="muted">{answer || "The changes since 10:40 will be lost."}</Text>
+        <Cluster>
+          <Button grow onPress={() => setAnswer("Kept. Keep writing.")}>Keep editing</Button>
+          <Button grow variant="danger" onPress={() => setAnswer("Discarded.")}>Discard</Button>
+        </Cluster>
+      </Stack>
+    </Card>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -5143,6 +5253,34 @@ export function Example() {
 }
 ```
 
+### Filling the card
+
+fullWidth stretches the group to its container and shares the width equally — a day pager at the top of a card. Press the buttons; turn the switch off and the group hugs its buttons again.
+
+```tsx
+import {useState} from "react";
+import {Button, ButtonGroup, Card, Stack, Switch, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [day, setDay] = useState(0);
+  const [wide, setWide] = useState(true);
+
+  return (
+    <Card>
+      <Stack gap="normal">
+        <Text type="h6">{day === 0 ? "Today" : day > 0 ? `Today + ${day}` : `Today − ${-day}`}</Text>
+        <ButtonGroup label="Day" fullWidth={wide}>
+          <Button leadingIcon="caret-left" onPress={() => setDay(day - 1)}>Previous</Button>
+          <Button onPress={() => setDay(0)}>Today</Button>
+          <Button trailingIcon="caret-right" onPress={() => setDay(day + 1)}>Next</Button>
+        </ButtonGroup>
+        <Switch label="Fill the width" checked={wide} onCheckedChange={setWide} />
+      </Stack>
+    </Card>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -5292,6 +5430,99 @@ export function Example() {
 }
 ```
 
+### A photo to the edge
+
+padding="none" lets the media reach the edges; the 22 corner stays and clips it. Like the photo.
+
+```tsx
+import {useState} from "react";
+import {Card, Cluster, IconButton, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [liked, setLiked] = useState(false);
+
+  return (
+    <Card padding="none">
+      <Card.Media><img src={photo} alt="A mountain lake at dawn" /></Card.Media>
+      <Cluster>
+        <Text weight="semibold">Lake Tahoe, 6:10</Text>
+        <IconButton icon="heart" label={liked ? "Unlike" : "Like"} onPress={() => setLiked(!liked)} />
+      </Cluster>
+    </Card>
+  );
+}
+```
+
+### A list with the photo beside
+
+orientation="horizontal" puts Card.Media on the left at thumbnail width and the content beside it — a list of articles. Save one for later.
+
+```tsx
+import {Button, Card, Stack, Text} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Card orientation="horizontal">
+      <Card.Media><img src={thumbnail} alt="" /></Card.Media>
+      <Stack gap="tight">
+        <Text weight="semibold">Packing for a week of rain</Text>
+        <Text color="muted">6 min read</Text>
+        <Button size="sm" appearance="soft" onPress={save}>{saved ? "Saved" : "Save for later"}</Button>
+      </Stack>
+    </Card>
+  );
+}
+```
+
+### A danger stroke on top
+
+accent="danger" draws the red stroke over a declined payment; the title still says what happened, so the colour adds nothing a reader needs. Try again: the stroke turns to success.
+
+```tsx
+import {useState} from "react";
+import {Button, Card, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [state, setState] = useState("failed");
+
+  return (
+    <>
+      {state === "paid" ? (
+        <Card accent="success">
+          <Text weight="semibold">Payment received</Text>
+        </Card>
+      ) : (
+        <Card accent="danger">
+          <Text weight="semibold">The payment was declined</Text>
+          <Button variant="primary" loading={state === "busy"} onPress={retry}>Try again</Button>
+        </Card>
+      )}
+    </>
+  );
+}
+```
+
+### Cards that rise
+
+lift, with variant="interactive": the card rises on hover instead of changing its fill. Point at a plan and choose it.
+
+```tsx
+import {useState} from "react";
+import {Card, Grid} from "@aurea-uds/react";
+
+export function Example() {
+  const [plan, setPlan] = useState("");
+
+  return (
+    <Grid min="xs">
+      <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Starter")} />}>Starter · $0</Card>
+      <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Team")} />}>Team · $12</Card>
+      <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Business")} />}>Business · $29</Card>
+    </Grid>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -5362,6 +5593,35 @@ export function Example() {
 }
 ```
 
+### Without arrows or dots
+
+controls={false} takes the arrows away and indicators={false} the dots: the slides still scroll with a swipe, the wheel and the arrow keys on the track. autoplay rotates every 6 s — only while the dots are there, because the pause lives beside them. Try each switch.
+
+```tsx
+import {useState} from "react";
+import {Card, Carousel, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [arrows, setArrows] = useState(false);
+  const [dots, setDots] = useState(false);
+  const [rotating, setRotating] = useState(false);
+
+  return (
+    <>
+      <Carousel label="Product photos, swipe" controls={arrows} indicators={dots} autoplay={rotating}>
+        <Card>Front</Card>
+        <Card>Back</Card>
+        <Card>In use</Card>
+        <Card>Packaging</Card>
+      </Carousel>
+      <Switch label="Arrows" checked={arrows} onCheckedChange={setArrows} />
+      <Switch label="Dots" checked={dots} onCheckedChange={setDots} />
+      <Switch label="Rotate" checked={rotating} onCheckedChange={setRotating} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -5409,14 +5669,23 @@ export function Example() {
 A Sankey wears the Aurea ramp and grows in from the middle; when the data change, the ribbons change shape. particles adds dots that run along each ribbon at one speed — they stop off screen and do not exist with reduced motion.
 
 ```tsx
+import {useState} from "react";
+import {SegmentedControl, Switch} from "@aurea-uds/react";
 import {Chart} from "@aurea-uds/react/chart";
 import {Sankey} from "recharts";
 
 export function Example() {
+  const [week, setWeek] = useState("This week");
+  const [moving, setMoving] = useState(true);
+
   return (
-    <Chart label="Where visits go" particles>
-      <Sankey data={{nodes, links}} nodePadding={24} />
-    </Chart>
+    <>
+      <SegmentedControl label="Week" value={week} onChange={setWeek} items={weeks} />
+      <Chart label={`Where visits go, ${week}`} particles={moving}>
+        <Sankey data={{nodes, links: linksOf(week)}} nodePadding={24} />
+      </Chart>
+      <Switch label="Moving dots" checked={moving} onCheckedChange={setMoving} />
+    </>
   );
 }
 ```
@@ -5861,7 +6130,6 @@ export function Example() {
 | `onPress` | `(e: MouseEvent) => void` | — | What closing does — the same name on the web and on native. onClick still works, as an alias; with both, both run, onPress first. |
 | `onClick` | `MouseEventHandler` | — | An alias of onPress, kept for compatibility. |
 | `disabled` | `boolean` | false | Disables the button; it leaves the focus order. |
-| `keepWidth` | `boolean` | false | From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum). |
 </page>
 
 <page url="https://aureauds.dev/cluster.html">
@@ -6168,6 +6436,47 @@ export function Example() {
 }
 ```
 
+### Numbers and long values
+
+numeric marks a figure, as on Text. Code is already set in IBM Plex Mono, whose digits share one width, so it looks the same; the prop is there so the four text pieces take the same props. truncate cuts a long value with an ellipsis instead of breaking the line.
+
+```tsx
+import {Code, Paragraph, Stack} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Stack gap="tight">
+      <Paragraph>Bundle size: <Code numeric>118.5 KB</Code></Paragraph>
+      <div style={{maxInlineSize: 240}}>
+        <Code truncate>sha256-9f86d081884c7d659a2feaa0c55ad015a3bf4f1b2b0b822cd15d6c15b0f00a08</Code>
+      </div>
+    </Stack>
+  );
+}
+```
+
+### Figures that line up, switched live
+
+numeric gives every digit the same width, so values in a column line up; numeric={false}, the default, lets each digit take its own width. Turn it off and watch the column move.
+
+```tsx
+import {useState} from "react";
+import {Code, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [aligned, setAligned] = useState(true);
+
+  return (
+    <>
+      <Code numeric={aligned}>#1041 · 1,118.00</Code>
+      <Code numeric={aligned}>#1042 · 74.50</Code>
+      <Code numeric={aligned}>#1043 · 9,001.11</Code>
+      <Switch label="Same-width figures" checked={aligned} onCheckedChange={setAligned} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -6337,6 +6646,30 @@ export function Example() {
       extensions={[javascript()]}
       onChange={setSource}
     />
+  );
+}
+```
+
+## Examples
+
+### Read only, switched live
+
+readOnly stops typing and keeps everything else: the text, the selection, the history and the copy. Turning it off and on does not rebuild the editor. Try to type, then turn Read only off.
+
+```tsx
+import {javascript} from "@codemirror/lang-javascript";
+import {useState} from "react";
+import {Switch} from "@aurea-uds/react";
+import {CodeEditor} from "@aurea-uds/react/code-editor";
+
+export function Example() {
+  const [locked, setLocked] = useState(true);
+
+  return (
+    <>
+      <CodeEditor defaultValue={source} extensions={[javascript()]} readOnly={locked} />
+      <Switch label="Read only" checked={locked} onCheckedChange={setLocked} />
+    </>
   );
 }
 ```
@@ -6949,6 +7282,27 @@ export function Example() {
 }
 ```
 
+### Locked
+
+disabled: the trigger does not open. Unlock the brand colour, pick another, and lock it again.
+
+```tsx
+import {useState} from "react";
+import {ColorPicker, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [colour, setColour] = useState("#0485f7");
+  const [locked, setLocked] = useState(true);
+
+  return (
+    <>
+      <ColorPicker label="Brand colour" value={colour} onValueChange={setColour} disabled={locked} />
+      <Switch label="Lock the brand colour" checked={locked} onCheckedChange={setLocked} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -7375,6 +7729,30 @@ export function Example() {
 }
 ```
 
+### Required, with the error outside a Field
+
+The form will not continue without a country. Outside a Field the app passes aria-invalid and points aria-describedby at its own message, so the field turns red and the reader hears why. Press Continue with the field empty, then pick one.
+
+```tsx
+import {useState} from "react";
+import {Button, Combobox, ComboboxOption, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [country, setCountry] = useState<ComboboxOption | null>(null);
+  const [tried, setTried] = useState(false);
+  const missing = tried && !country;
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); setTried(true); }}>
+      <Combobox label="Ship to" placeholder="Search a country…" items={countries} value={country}
+        onValueChange={setCountry} aria-invalid={missing} aria-describedby="ship-error" />
+      {missing && <Text id="ship-error" tone="danger">Pick a country to ship to.</Text>}
+      <Button type="submit" variant="primary">Continue</Button>
+    </form>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -7475,6 +7853,32 @@ export function Example() {
       {id: "delete", label: "Delete", icon: "trash", kbd: "Del", disabled: true, run},
       {id: "duplicate", label: "Duplicate", icon: "copy", kbd: "D", run},
     ]} />
+  );
+}
+```
+
+### Without the keys line
+
+shortcuts={false} drops the line under the list that teaches the arrows, Enter and Escape — for an app where people already know them, or on a phone. The keys still work. Open it with the switch off, then on.
+
+```tsx
+import {useState} from "react";
+import {Button, CommandPalette, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+  const [hints, setHints] = useState(false);
+
+  return (
+    <>
+      <Button leadingIcon="magnifying-glass" onPress={() => setOpen(true)}>Search</Button>
+      <Switch label="Teach the keys" checked={hints} onCheckedChange={setHints} />
+      <CommandPalette open={open} onClose={() => setOpen(false)} shortcuts={hints} items={[
+        {id: "new", label: "New document", icon: "file-text", run: newDocument},
+        {id: "share", label: "Share", icon: "share-network", run: share},
+        {id: "theme", label: "Toggle theme", icon: "moon", run: toggleTheme},
+      ]} />
+    </>
   );
 }
 ```
@@ -7930,6 +8334,61 @@ export function Example() {
 }
 ```
 
+### The server sorts, filters and pages
+
+With manualSorting, manualFiltering and manualPagination the grid does none of it in memory: it reports the header click, the search and the page, the app asks the server, and data is the one page that comes back. rowCount is the total, so the pagination knows how many pages exist. Sort by Amount, search for a client, turn the page.
+
+```tsx
+import {useState} from "react";
+import {DataGrid} from "@aurea-uds/react/data-grid";
+
+export function Example() {
+  const [sorting, setSorting] = useState<{id: string; desc: boolean}[]>([]);
+  const [filter, setFilter] = useState("");
+  const [page, setPage] = useState(1);
+  const {rows, total} = useInvoices({sorting, filter, page, pageSize: 8}); // your request
+
+  return (
+    <DataGrid
+      label="Invoices" data={rows} columns={columns}
+      rowCount={total} pageSize={8} filterable
+      manualSorting manualFiltering manualPagination
+      sorting={sorting} onSortingChange={setSorting}
+      globalFilter={filter} onGlobalFilterChange={(f) => { setFilter(f); setPage(1); }}
+      page={page} onPageChange={setPage}
+    />
+  );
+}
+```
+
+### Columns the reader picks and widens
+
+hideableColumns adds the picker that turns columns off and on. resizableColumns adds a handle at the end of each header: drag it, or focus it and press the arrows, 16 px a press. Each one is on a switch.
+
+```tsx
+import {useState} from "react";
+import {Switch} from "@aurea-uds/react";
+import {DataGrid} from "@aurea-uds/react/data-grid";
+
+export function Example() {
+  const [choose, setChoose] = useState(true);
+  const [resize, setResize] = useState(true);
+
+  return (
+    <>
+      <DataGrid
+        label="Devices" data={devices} columns={columns}
+        hideableColumns={choose}
+        resizableColumns={resize}
+        onColumnVisibilityChange={(visibility) => save(visibility)}
+      />
+      <Switch label="Choose columns" checked={choose} onCheckedChange={setChoose} />
+      <Switch label="Resize columns" checked={resize} onCheckedChange={setResize} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -8076,6 +8535,31 @@ export function Example() {
       <DataState state="waiting_user"><p>120 rows</p></DataState>
       <DataState state="waiting_approval"><p>120 rows</p></DataState>
       <DataState state="waiting_dependency"><p>120 rows</p></DataState>
+    </>
+  );
+}
+```
+
+### A region that catches its own error
+
+Send broken data and the revenue card throws while it draws. With catchErrors, only that region turns into the error face, with Try again — send good data and try again. Turn the switch off and catchErrors={false} lets the error go up to the app's own boundary: the whole dashboard goes.
+
+```tsx
+import {useState} from "react";
+import {Button, DataState, Switch, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [data, setData] = useState({revenue: 1280.5});
+  const [protect, setProtect] = useState(true);
+
+  return (
+    <>
+      <DataState catchErrors={protect} onCatch={(error) => report(error)}>
+        <Text type="h4">Revenue: ${data.revenue.toFixed(2)}</Text>
+      </DataState>
+      <Button variant="secondary" onPress={() => setData(brokenResponse)}>Send broken data</Button>
+      <Button variant="secondary" onPress={() => setData(goodResponse)}>Send good data</Button>
+      <Switch label="Catch errors in the revenue card" checked={protect} onCheckedChange={setProtect} />
     </>
   );
 }
@@ -8337,6 +8821,35 @@ export function Example() {
 }
 ```
 
+### A filter bar of dates
+
+icon={false} drops the calendar icon in a tight row; disabled turns both off when any date will do; aria-invalid turns the end red while it comes before the start, and aria-describedby reads why. Move the end after the start, then turn Any date on.
+
+```tsx
+import {useState} from "react";
+import {Cluster, Switch, Text} from "@aurea-uds/react";
+import {DatePicker} from "@aurea-uds/react/calendar";
+
+export function Example() {
+  const [from, setFrom] = useState<Date | undefined>(new Date(2026, 7, 12));
+  const [to, setTo] = useState<Date | undefined>(new Date(2026, 7, 9));
+  const [anyDate, setAnyDate] = useState(false);
+  const wrong = !anyDate && !!from && !!to && to < from;
+
+  return (
+    <>
+      <Cluster>
+        <DatePicker aria-label="From" icon={false} disabled={anyDate} value={from} onChange={setFrom} />
+        <DatePicker aria-label="To" icon={false} disabled={anyDate} value={to} onChange={setTo}
+          aria-invalid={wrong} aria-describedby="dates-error" />
+      </Cluster>
+      {wrong && <Text id="dates-error" tone="danger">The end comes before the start.</Text>}
+      <Switch label="Any date" checked={anyDate} onCheckedChange={setAnyDate} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -8427,6 +8940,121 @@ import {DependencyGraph} from "@aurea-uds/react/graph";
 
 export function Example() {
   return <DependencyGraph textSize="lg" nodes={nodes} edges={edges} height="18rem" />;
+}
+```
+
+### Switch what the reader sees
+
+An office network with each reading aid on a switch. legend explains the drawing of the lines; groupParallel joins the two cables between the internet and the firewall into one line with its count; highlightNeighbors lights the chosen device and what touches it — pick another device; highContrast draws every line and border in the text colour, twice as thick.
+
+```tsx
+import {useState} from "react";
+import {Switch} from "@aurea-uds/react";
+import {DependencyGraph} from "@aurea-uds/react/graph";
+
+export function Example() {
+  const [selected, setSelected] = useState<string | null>("core");
+  const [legend, setLegend] = useState(true);
+  const [grouped, setGrouped] = useState(true);
+  const [neighbours, setNeighbours] = useState(true);
+  const [contrast, setContrast] = useState(false);
+
+  return (
+    <>
+      <DependencyGraph
+        label="Office network" orientation="vertical" rootId="internet" edgeShape="step"
+        nodes={nodes} edges={edges}
+        selectedId={selected} onSelect={setSelected}
+        legend={legend}
+        groupParallel={grouped}
+        highlightNeighbors={neighbours}
+        highContrast={contrast}
+      />
+      <Switch label="Legend" checked={legend} onCheckedChange={setLegend} />
+      <Switch label="Join repeated cables" checked={grouped} onCheckedChange={setGrouped} />
+      <Switch label="Light the neighbours" checked={neighbours} onCheckedChange={setNeighbours} />
+      <Switch label="High contrast" checked={contrast} onCheckedChange={setContrast} />
+    </>
+  );
+}
+```
+
+### Arrange the map
+
+editable is the arrange mode: drag a device, draw a lasso, align and undo from the toolbar. grid makes a moved device snap to 16 px steps — turn it off to place it freely. connectable shows the handles: drag from one device to another and onConnect gets the new cable. collapsible gives each switch the button that closes what hangs from it.
+
+```tsx
+import {useState} from "react";
+import {Switch} from "@aurea-uds/react";
+import {DependencyGraph} from "@aurea-uds/react/graph";
+
+export function Example() {
+  const [edges, setEdges] = useState(cables);
+  const [editing, setEditing] = useState(true);
+  const [snap, setSnap] = useState(true);
+  const [linking, setLinking] = useState(false);
+
+  return (
+    <>
+      <DependencyGraph
+        label="Office network, to arrange" orientation="vertical" rootId="internet"
+        nodes={nodes} edges={edges} legend collapsible
+        editable={editing}
+        grid={snap}
+        connectable={linking}
+        onConnect={({from, to}) => setEdges([...edges, {from, to, legend: "Copper"}])}
+        onLayoutChange={(layout) => save(layout)}
+      />
+      <Switch label="Arrange" checked={editing} onCheckedChange={setEditing} />
+      <Switch label="Snap to the grid" checked={snap} onCheckedChange={setSnap} />
+      <Switch label="Draw new cables" checked={linking} onCheckedChange={setLinking} />
+    </>
+  );
+}
+```
+
+### The legend starts closed
+
+With legendCollapsible, defaultLegendOpen={false} starts the legend as its button only — press Legend to open it. defaultMinimapOpen starts the overview shown; turn the switch off and minimapToggle={false} takes its button away, so the overview stays on screen.
+
+```tsx
+import {useState} from "react";
+import {Switch} from "@aurea-uds/react";
+import {DependencyGraph} from "@aurea-uds/react/graph";
+
+export function Example() {
+  const [button, setButton] = useState(true);
+
+  return (
+    <>
+      <DependencyGraph
+        label="Office network, panels tucked away" orientation="vertical" rootId="internet"
+        nodes={nodes} edges={edges} controls
+        legend legendCollapsible defaultLegendOpen={false}
+        minimap minimapToggle={button} defaultMinimapOpen
+      />
+      <Switch label="Overview button" checked={button} onCheckedChange={setButton} />
+    </>
+  );
+}
+```
+
+### A very large map
+
+Eight floors of eight desks, 73 devices. visibleOnly draws only what is on screen — zoom in and drag the map, and the devices are drawn as they arrive.
+
+```tsx
+import {DependencyGraph} from "@aurea-uds/react/graph";
+
+export function Example() {
+  return (
+    <DependencyGraph
+      label="Building network, 73 devices" orientation="vertical" rootId="core"
+      nodes={devices} edges={cables}
+      controls minimap
+      visibleOnly
+    />
+  );
 }
 ```
 
@@ -8624,6 +9252,36 @@ export function Example() {
     <>
       <Card ref={card} variant="interactive" render={<button type="button" />} onPress={() => setOpen(true)}>…</Card>
       <Dialog open={open} onClose={() => setOpen(false)} title="Arc chair" origin={card}>…</Dialog>
+    </>
+  );
+}
+```
+
+### It cannot close mid-operation
+
+Start the export: while it runs, dismissible={false} holds the window — Escape and a click outside do nothing, and the X is disabled instead of hidden, so the header does not move. When it ends, the window closes as usual.
+
+```tsx
+import {useState} from "react";
+import {Button, Dialog, Progress} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+  const [running, setRunning] = useState(false);
+
+  return (
+    <>
+      <Button onPress={() => setOpen(true)}>Export the report</Button>
+      <Dialog
+        open={open} onClose={() => setOpen(false)} title="Export the report" icon="download-simple"
+        dismissible={!running}
+        footer={<>
+          <Button variant="tertiary" disabled={running} onPress={() => setOpen(false)}>Cancel</Button>
+          <Button variant="primary" loading={running} onPress={startExport}>Start the export</Button>
+        </>}
+      >
+        <Progress value={done} label="Export" showValue />
+      </Dialog>
     </>
   );
 }
@@ -8960,6 +9618,31 @@ export function Example() {
 }
 ```
 
+### A search with no results, framed
+
+framed puts the icon inside a round frame of 64, as the native package does by default. Clear the filters, then filter again.
+
+```tsx
+import {useState} from "react";
+import {Button, EmptyState} from "@aurea-uds/react";
+
+export function Example() {
+  const [filtered, setFiltered] = useState(true);
+
+  return (
+    <>
+      {filtered ? (
+        <EmptyState framed icon="magnifying-glass" titleAs="h3" title="No projects match"
+          description="Nothing is tagged “Archived” and “Urgent” at the same time."
+          action={<Button variant="primary" onPress={() => setFiltered(false)}>Clear the filters</Button>} />
+      ) : (
+        <Button onPress={() => setFiltered(true)}>Filter again</Button>
+      )}
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -9034,12 +9717,35 @@ export function Example() {
 }
 ```
 
+### Following what arrives
+
+With follow, the list scrolls to each new event — only the box it lives in, never the page around it. It is off by default on purpose: someone reading the middle of the list is not dragged down. Press the button with the switch off, then on.
+
+```tsx
+import {useState} from "react";
+import {Button, EventStream, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [following, setFollowing] = useState(false);
+
+  return (
+    <>
+      <div role="region" aria-label="Event history" tabIndex={0} style={{blockSize: "14rem", overflow: "auto"}}>
+        <EventStream label="Deploy events" events={events} follow={following} />
+      </div>
+      <Button variant="secondary" onPress={addEvent}>An event arrives</Button>
+      <Switch label="Follow new events" checked={following} onCheckedChange={setFollowing} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `events` | `StreamEvent[]` | — | Consecutive events sharing a `group` are rendered under one heading. This is NOT LogStream, and the difference is the ROLE, not the look: `role="log"` is for text output that piles up; an event has structure — title, time, severity — so it is `role="feed"`. An event may be unread: a dot in the brand color at the end of the row, and "Unread" for screen readers. When two or more stop being unread at once (mark all as read), a hairline sweeps down the list and each dot lets go as it passes. |
-| `follow` | `boolean` | false | Scrolls to the newest event. Opt-in, and deliberately so: without it whoever is reading the top misses what arrives, but WITH it and no control, whoever is reading the middle gets dragged down. |
+| `follow` | `boolean` | false | Scrolls to the newest event — only the nearest box that scrolls, never the page around it (the page itself only when there is no such box). Opt-in, and deliberately so: without it whoever is reading the top misses what arrives, but WITH it and no control, whoever is reading the middle gets dragged down. |
 | `pendingCount` | `number` | 0 | How many new events wait behind a button above the list (the app holds them). The button opens its own row when it appears, so no event is covered; the count rolls. |
 | `onShowPending` | `() => void` | — | The new-events button was pressed: the app puts the waiting events at the top, and they slide in. |
 | `label` | `string` | "Events" | Accessible name of the feed. |
@@ -9175,6 +9881,40 @@ export function Example() {
     <>
       <Field label="Display name" orientation="horizontal"><Input defaultValue="Ana Prado" /></Field>
       <Field label="Handle" orientation="horizontal" error="Already taken."><Input defaultValue="ana" /></Field>
+    </>
+  );
+}
+```
+
+### Labels beside the field
+
+With orientation="horizontal", labelWidth="auto" sizes the label column to that field's own label — right for a field on its own. Fields stacked in a form line up only with a width they share, here var(--space-16), instead of the 12rem token. Edit and send either form.
+
+```tsx
+import {useState} from "react";
+import {Button, Field, Input} from "@aurea-uds/react";
+
+export function Example() {
+  const [joined, setJoined] = useState(false);
+
+  return (
+    <>
+      <form onSubmit={(e) => { e.preventDefault(); setJoined(true); }}>
+        <Field label="Email" orientation="horizontal" labelWidth="auto">
+          <Input type="email" defaultValue="kate@example.com" />
+        </Field>
+        <Button type="submit" variant="primary">{joined ? "Subscribed" : "Subscribe"}</Button>
+      </form>
+      
+      <form onSubmit={save}>
+        <Field label="Name" orientation="horizontal" labelWidth="var(--space-16)">
+          <Input defaultValue="Kate Moore" />
+        </Field>
+        <Field label="City" orientation="horizontal" labelWidth="var(--space-16)">
+          <Input defaultValue="Lisbon" />
+        </Field>
+        <Button type="submit" variant="primary">Save</Button>
+      </form>
     </>
   );
 }
@@ -9323,6 +10063,27 @@ export function Example() {
 }
 ```
 
+### Thumbnails and checksums
+
+preview shows a thumbnail of each image in the place of the document icon; checksum computes the SHA-256 of each file in the browser and shows its first eight digits. Choose a few images.
+
+```tsx
+import {useState} from "react";
+import {FileInput, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [files, setFiles] = useState<File[]>([]);
+
+  return (
+    <>
+      <FileInput label="Photos" hint="Images, up to 5 MB each" accept="image/*" multiple
+        maxSize={5 * 1024 * 1024} preview checksum onFilesChange={setFiles} />
+      <Text color="muted">{files.length ? `${files.length} ready to send.` : "Nothing chosen yet."}</Text>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -9442,6 +10203,32 @@ import {Gallery} from "@aurea-uds/react";
 
 export function Example() {
   return <Gallery label="Product photos" items={photos} ratio="16/9" minTileWidth={200} />;
+}
+```
+
+### Loading more at the end
+
+hasMore puts a row after the last photo; when it scrolls into view, onReachEnd asks for the next eight and loading shows the spinner while they come. Scroll the album to the end until all 24 are in.
+
+```tsx
+import {useState} from "react";
+import {Gallery} from "@aurea-uds/react";
+
+export function Example() {
+  const [shown, setShown] = useState(8);
+  const [loading, setLoading] = useState(false);
+
+  return (
+    <div role="region" aria-label="Album, scrolls inside" tabIndex={0} style={{blockSize: "18rem", overflow: "auto"}}>
+      <Gallery
+        label="Album"
+        items={photos.slice(0, shown)}
+        hasMore={shown < photos.length}
+        loading={loading}
+        onReachEnd={() => loadEight(setShown, setLoading)}
+      />
+    </div>
+  );
 }
 ```
 
@@ -9619,6 +10406,71 @@ export function Example() {
     <>
       <Grid minColumnWidth="sm">…</Grid>
       <Grid minColumnWidth={160}>…</Grid>
+      <Grid minColumnWidth="lg">…</Grid>
+    </>
+  );
+}
+```
+
+### Cards that never get narrower than 20rem
+
+min="lg" makes every column at least 20rem: four products sit in a row on a wide screen and stack on a phone, without a breakpoint. Add a few to the cart; widen and narrow the window.
+
+```tsx
+import {useState} from "react";
+import {Button, Card, Grid, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [cart, setCart] = useState(0);
+
+  return (
+    <>
+      <Grid min="lg">
+        {products.map((p) => (
+          <Card key={p.name}>
+            <Text weight="semibold">{p.name}</Text>
+            <Text color="muted">${p.price}</Text>
+            <Button size="sm" onPress={() => setCart(cart + 1)}>Add to cart</Button>
+          </Card>
+        ))}
+      </Grid>
+      <Text>Cart: {cart} items.</Text>
+    </>
+  );
+}
+```
+
+### The twelve columns
+
+With columns={12}, each Grid.Item takes span columns of the twelve. Choose a layout for the main area and the side panel; below, every split of the twelve.
+
+```tsx
+import {useState} from "react";
+import {Grid, GridSpan, SegmentedControl} from "@aurea-uds/react";
+
+export function Example() {
+  const [split, setSplit] = useState<GridSpan>("8");
+
+  return (
+    <>
+      <SegmentedControl label="Layout" value={split} onChange={(v) => setSplit(v as GridSpan)} items={layouts} />
+      <Grid columns={12}>
+        <Grid.Item span={split}>Main</Grid.Item>
+        <Grid.Item span={String(12 - Number(split)) as GridSpan}>Side</Grid.Item>
+      </Grid>
+      
+      <Grid columns={12}>
+        <Grid.Item span="8">8</Grid.Item>
+        <Grid.Item span="4">4</Grid.Item>
+        <Grid.Item span="9">9</Grid.Item>
+        <Grid.Item span="3">3</Grid.Item>
+        <Grid.Item span="10">10</Grid.Item>
+        <Grid.Item span="2">2</Grid.Item>
+        <Grid.Item span="11">11</Grid.Item>
+        <Grid.Item span="1">1</Grid.Item>
+        <Grid.Item span="6">6</Grid.Item>
+        <Grid.Item span="6">6</Grid.Item>
+      </Grid>
     </>
   );
 }
@@ -9877,6 +10729,30 @@ export function Example() {
       <Heading level={3} align="center">Heading, center</Heading>
       <Heading level={3} align="end">Heading, end</Heading>
       <Heading level={3} align="justify">Heading, justify</Heading>
+    </>
+  );
+}
+```
+
+### Cut with an ellipsis
+
+truncate keeps the text on one line and cuts it with an ellipsis when the column is too narrow. Turn the narrow column on and off.
+
+```tsx
+import {useState} from "react";
+import {Card, Heading, Paragraph, Switch, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [narrow, setNarrow] = useState(true);
+
+  return (
+    <>
+      <Switch label="Narrow column" checked={narrow} onCheckedChange={setNarrow} />
+      <Card style={{width: narrow ? "14rem" : "100%"}}>
+        <Heading level={3} truncate>Quarterly report for the finance team</Heading>
+        <Paragraph truncate>Sent by Writer on Monday, with the figures of every store.</Paragraph>
+        <Text truncate color="muted" title={fileName}>{fileName}</Text>
+      </Card>
     </>
   );
 }
@@ -10416,6 +11292,88 @@ export function Example() {
 }
 ```
 
+### Finishes for a whole area
+
+data-glow and data-ring on a container turn a finish on for every button inside; the button with its own prop wins, so glow={false} or ring={false} keeps one out. quiet mutes the glyph. Press the buttons and flip the switches.
+
+```tsx
+import {useState} from "react";
+import {Cluster, IconButton, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [glow, setGlow] = useState(true);
+  const [ring, setRing] = useState(true);
+
+  return (
+    <>
+      <Cluster data-glow={String(glow)} data-ring={String(ring)}>
+        <IconButton variant="primary" icon="plus" label="Add" onPress={add} />
+        <IconButton appearance="soft" tone="brand" icon="star" label="Favourite" onPress={favourite} />
+        <IconButton appearance="soft" tone="brand" ring={false} icon="bell" label="Alerts" onPress={alerts} />
+        <IconButton variant="primary" glow={false} icon="check" label="Done" onPress={done} />
+        <IconButton quiet icon="gear" label="Settings" onPress={openSettings} />
+      </Cluster>
+      <Switch label="Glow in the area" checked={glow} onCheckedChange={setGlow} />
+      <Switch label="Ring in the area" checked={ring} onCheckedChange={setRing} />
+    </>
+  );
+}
+```
+
+### Wide icon buttons
+
+grow shares a row equally between icon buttons, and fullWidth takes the whole line — the attach row and the send button of a chat on a phone. The glyph stays in the middle. Press them.
+
+```tsx
+import {useState} from "react";
+import {Card, Cluster, IconButton, Stack, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [last, setLast] = useState("Nothing attached yet.");
+
+  return (
+    <Card>
+      <Stack gap="normal">
+        <Text color="muted">{last}</Text>
+        <Cluster>
+          <IconButton grow variant="secondary" icon="camera" label="Take a photo" onPress={() => setLast("Camera opened.")} />
+          <IconButton grow variant="secondary" icon="image" label="Pick an image" onPress={() => setLast("Gallery opened.")} />
+          <IconButton grow variant="secondary" icon="microphone" label="Record audio" onPress={() => setLast("Recording…")} />
+        </Cluster>
+        <IconButton fullWidth variant="primary" icon="paper-plane-tilt" label="Send" onPress={() => setLast("Sent.")} />
+      </Stack>
+    </Card>
+  );
+}
+```
+
+### Where a link opens
+
+A report in a frame of its own, like a widget inside a page. target says where the link opens: _self here in the frame, _blank in a new tab, _parent and _top in place of this documentation page (with one frame the two do the same; they differ only when frames are nested). download saves the file instead of opening it: turn the switch off and the same link opens it in a new tab.
+
+```tsx
+import {useState} from "react";
+import {Cluster, IconButton, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [save, setSave] = useState(true);
+  const next = "?page=2";
+
+  return (
+    <>
+      <Cluster>
+        <IconButton href={next} target="_self" icon="caret-right" label="Next page" />
+        <IconButton href={next} target="_blank" icon="arrow-square-out" label="In a new tab" />
+        <IconButton href={next} target="_parent" icon="arrow-up-left" label="On the page around" />
+        <IconButton href={next} target="_top" icon="arrows-out" label="In the whole window" />
+        <IconButton href="../llms.txt" target="_blank" download={save} icon="download-simple" label="The docs as text" />
+      </Cluster>
+      <Switch label="Save the file instead of opening it" checked={save} onCheckedChange={setSave} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -10442,7 +11400,6 @@ export function Example() {
 | `quiet` | `boolean` | false | Less weight: muted text one step smaller — the Button's quiet. |
 | `glow` | `boolean` | — | A finish the app chooses: under the primary button, a soft glow in its own colour at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web and native. |
 | `ring` | `boolean` | — | A finish the app chooses: around a soft-filled button (soft and outline appearances), its tone at 30%, inside the edge. It is a line — the named exception to "no line", only when chosen. Writes data-ring, with the same container rule as glow. On native, the outline appearance (the tone at 16%). On any other button it draws nothing. |
-| `keepWidth` | `boolean` | false | From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum). |
 </page>
 
 <page url="https://aureauds.dev/image.html">
@@ -11331,6 +12288,32 @@ export function Example() {
 }
 ```
 
+### Open the player without playing
+
+With a poster, the click loads the player and, by default, asks it to play: the person already asked. autoplay={false} loads it stopped, for a page where the sound would surprise. Press the cover and read the address the player gets; turn the switch on and press it again.
+
+```tsx
+import {useState} from "react";
+import {MediaEmbed, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [playAtOnce, setPlayAtOnce] = useState(false);
+
+  return (
+    <>
+      <MediaEmbed
+        src="https://www.youtube.com/embed/VIDEO_ID"
+        title="Product tour"
+        poster="/tours/cover.jpg"
+        href="https://www.youtube.com/watch?v=VIDEO_ID"
+        autoplay={playAtOnce}
+      />
+      <Switch label="Start playing after the click" checked={playAtOnce} onCheckedChange={setPlayAtOnce} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -11515,6 +12498,35 @@ export function Example() {
 }
 ```
 
+## Examples
+
+### A bar that leaves the page usable
+
+modal={false}: with a menu open, the document below still takes clicks and typing — open Edit and click the text. loopFocus={false}: the arrows stop at File and at Insert instead of going round. Each item does what it says.
+
+```tsx
+import {useState} from "react";
+import {Menubar, Textarea} from "@aurea-uds/react";
+
+export function Example() {
+  const [text, setText] = useState("Meeting notes");
+
+  return (
+    <>
+      <Menubar label="Editor" modal={false} loopFocus={false} menus={[
+        {label: "File", items: [{label: "New", onPress: () => setText("")},
+          {label: "Duplicate", onPress: () => setText(text + "\n" + text)}]},
+        {label: "Edit", items: [{label: "Uppercase", onPress: () => setText(text.toUpperCase())},
+          {label: "Lowercase", onPress: () => setText(text.toLowerCase())}]},
+        {label: "Insert", items: [{label: "Date", onPress: () => setText(text + "\n11 Dec 2026")},
+          {label: "Signature", onPress: () => setText(text + "\n— Kate")}]},
+      ]} />
+      <Textarea aria-label="Document" value={text} onChange={(e) => setText(e.target.value)} rows={4} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -11690,6 +12702,37 @@ export function Example() {
 }
 ```
 
+### A long conversation, loaded in parts
+
+The app keeps at most 30 of 60 messages. Scroll up: hasMoreBefore puts a row on top, onReachStart loads ten older ones and loadingBefore shows the spinner while they come — the message you were reading stays put. Past 30, the app drops the newest; hasMoreAfter, onReachEnd and loadingAfter bring them back at the bottom.
+
+```tsx
+import {useState} from "react";
+import {MessageList} from "@aurea-uds/react";
+
+export function Example() {
+  const [range, setRange] = useState([41, 60]);
+  const [loadingBefore, setLoadingBefore] = useState(false);
+  const [loadingAfter, setLoadingAfter] = useState(false);
+  const [first, last] = range;
+
+  return (
+    <div role="region" aria-label="Long conversation" tabIndex={0} style={{blockSize: "20rem", overflow: "auto"}}>
+      <MessageList
+        label="Long conversation"
+        messages={messagesBetween(first, last)}
+        hasMoreBefore={first > 1}
+        loadingBefore={loadingBefore}
+        onReachStart={() => loadOlder(setRange, setLoadingBefore)}
+        hasMoreAfter={last < 60}
+        loadingAfter={loadingAfter}
+        onReachEnd={() => loadNewer(setRange, setLoadingAfter)}
+      />
+    </div>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -11861,6 +12904,30 @@ import {MultiCombobox} from "@aurea-uds/react";
 
 export function Example() {
   return <MultiCombobox label="Tags" items={tags} value={picked} disabled />;
+}
+```
+
+### At least one, with the error outside a Field
+
+The same route as Combobox: aria-invalid and aria-describedby go to the input, where the reader announces them. Press Save with nothing chosen, then add a topic.
+
+```tsx
+import {useState} from "react";
+import {Button, ComboboxOption, MultiCombobox, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [topics, setTopics] = useState<ComboboxOption[]>([]);
+  const [tried, setTried] = useState(false);
+  const missing = tried && topics.length === 0;
+
+  return (
+    <form onSubmit={(e) => { e.preventDefault(); setTried(true); }}>
+      <MultiCombobox label="Topics you follow" placeholder="Add a topic…" items={allTopics} value={topics}
+        onValueChange={setTopics} aria-invalid={missing} aria-describedby="topics-error" />
+      {missing && <Text id="topics-error" tone="danger">Pick at least one topic.</Text>}
+      <Button type="submit" variant="primary">Save</Button>
+    </form>
+  );
 }
 ```
 
@@ -12186,6 +13253,36 @@ export function Example() {
 }
 ```
 
+### Required, read only and turned off, in an order
+
+required keeps the form from going without a quantity; readOnly shows a number the person cannot change — the total follows the quantity, and its − and + stay still; disabled turns a field off until something else allows it. Fill in the quantity, turn the coupon on, and place the order.
+
+```tsx
+import {useState} from "react";
+import {Button, Field, NumberField, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [qty, setQty] = useState<number | null>(null);
+  const [coupon, setCoupon] = useState(false);
+
+  return (
+    <form onSubmit={placeOrder}>
+      <Field label="Quantity" required>
+        <NumberField name="qty" required min={1} max={20} value={qty} onValueChange={setQty} />
+      </Field>
+      <Field label="Total" hint="$12 each. It follows the quantity.">
+        <NumberField readOnly value={(qty ?? 0) * 12} format={{style: "currency", currency: "USD"}} locale="en-US" />
+      </Field>
+      <Switch label="I have a coupon" checked={coupon} onCheckedChange={setCoupon} />
+      <Field label="Discount (%)">
+        <NumberField disabled={!coupon} defaultValue={10} min={0} max={50} />
+      </Field>
+      <Button type="submit" variant="primary">Place the order</Button>
+    </form>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -12263,6 +13360,30 @@ export function Example() {
     <Field label="Verification code" error="That code did not match">
       <OTPField length={6} defaultValue="123" />
     </Field>
+  );
+}
+```
+
+### Required, hidden and turned off while checking
+
+required keeps the form from going without the code; mask hides the digits like a password; disabled holds the boxes while the code is checked. Type six digits and verify.
+
+```tsx
+import {useState} from "react";
+import {Button, OTPField, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [code, setCode] = useState("");
+  const [hidden, setHidden] = useState(true);
+  const [checking, setChecking] = useState(false);
+
+  return (
+    <form onSubmit={verify}>
+      <OTPField length={6} label="Verification code" required mask={hidden} disabled={checking}
+        value={code} onValueChange={setCode} />
+      <Switch label="Hide the code" checked={hidden} onCheckedChange={setHidden} />
+      <Button type="submit" variant="primary" loading={checking}>Verify</Button>
+    </form>
   );
 }
 ```
@@ -12472,6 +13593,30 @@ export function Example() {
 }
 ```
 
+### Cut with an ellipsis
+
+truncate keeps the text on one line and cuts it with an ellipsis when the column is too narrow. Turn the narrow column on and off.
+
+```tsx
+import {useState} from "react";
+import {Card, Heading, Paragraph, Switch, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [narrow, setNarrow] = useState(true);
+
+  return (
+    <>
+      <Switch label="Narrow column" checked={narrow} onCheckedChange={setNarrow} />
+      <Card style={{width: narrow ? "14rem" : "100%"}}>
+        <Heading level={3} truncate>Quarterly report for the finance team</Heading>
+        <Paragraph truncate>Sent by Writer on Monday, with the figures of every store.</Paragraph>
+        <Text truncate color="muted" title={fileName}>{fileName}</Text>
+      </Card>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -12566,6 +13711,25 @@ export function Example() {
     <Field label="Password">
       <PasswordField leading={<Icon name="lock" />} formatOnBlur={(text) => text.trim()} />
     </Field>
+  );
+}
+```
+
+### Shown from the start
+
+defaultVisible starts with the password showing, for a new password the person is choosing; the eye still hides it.
+
+```tsx
+import {Button, Field, PasswordField} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <>
+      <Field label="New password" hint="Shown while you type it; the eye hides it.">
+        <PasswordField defaultVisible autoComplete="new-password" />
+      </Field>
+      <Button type="submit" variant="primary">Save the password</Button>
+    </>
   );
 }
 ```
@@ -12742,6 +13906,26 @@ export function Example() {
 }
 ```
 
+### The percentage on show
+
+showValue writes the value above the end of the bar ("48%") when there is no detail. Press Upload.
+
+```tsx
+import {useState} from "react";
+import {Button, Progress} from "@aurea-uds/react";
+
+export function Example() {
+  const [value, setValue] = useState(0);
+
+  return (
+    <>
+      <Progress value={value} label="Uploading photos.zip" showValue />
+      <Button variant="primary" loading={value > 0 && value < 100} onPress={startUpload}>Upload</Button>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -12903,6 +14087,32 @@ export function Example() {
 }
 ```
 
+## Examples
+
+### Error correction
+
+ecc is how much of the code can be dirty or covered and still scan: low 7%, medium 15%, quartile 25% (the default here, because round dots cover less than squares) and high 30%. More correction means more dots. Type another link and the four codes follow; scan any of them.
+
+```tsx
+import {useState} from "react";
+import {Input} from "@aurea-uds/react";
+import {QRCode} from "@aurea-uds/react/qrcode";
+
+export function Example() {
+  const [link, setLink] = useState("https://aureauds.dev");
+
+  return (
+    <>
+      <Input aria-label="Link" value={link} onChange={(e) => setLink(e.target.value)} />
+      <QRCode value={link} ecc="low" label={`${link}, low correction`} />
+      <QRCode value={link} ecc="medium" label={`${link}, medium correction`} />
+      <QRCode value={link} ecc="quartile" label={`${link}, quartile correction`} />
+      <QRCode value={link} ecc="high" label={`${link}, high correction`} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -13032,6 +14242,33 @@ export function Example() {
       <Radio name="digest" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
       <Radio name="digest" align="center" label="Send me the weekly summary of what changed in every project I follow, including the ones I only read." />
     </>
+  );
+}
+```
+
+### A column of choices in a table
+
+labelHidden keeps each label for the screen reader and out of sight: the row already says what the radio picks. Choose a shipping option; the total follows.
+
+```tsx
+import {useState} from "react";
+import {Radio, Table} from "@aurea-uds/react";
+
+export function Example() {
+  const [ship, setShip] = useState("std");
+
+  return (
+    <Table fit caption="Shipping options">
+      <thead><tr><th><span className="sr-only">Choose</span></th><th>Shipping</th><th>Arrives</th><th>Price</th></tr></thead>
+      <tbody>
+        {options.map((o) => (
+          <tr key={o.id}>
+            <td><Radio name="shipping" value={o.id} label={o.name} labelHidden checked={ship === o.id} onChange={() => setShip(o.id)} /></td>
+            <td>{o.name}</td><td>{o.arrives}</td><td>{o.price}</td>
+          </tr>
+        ))}
+      </tbody>
+    </Table>
   );
 }
 ```
@@ -13174,6 +14411,31 @@ export function Example() {
       <Radio value="standard" label="Standard" description="Three to five days" />
       <Radio value="express" label="Express" description="Tomorrow" />
     </RadioGroup>
+  );
+}
+```
+
+### A scale of bare options
+
+labelHidden on each RadioGroup.Item keeps the number for the screen reader; the ends of the scale are written once, under the row. Choose a number.
+
+```tsx
+import {useState} from "react";
+import {Cluster, RadioGroup, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [score, setScore] = useState("");
+
+  return (
+    <>
+      <RadioGroup label="How easy was the setup?" orientation="horizontal" value={score} onValueChange={setScore}>
+        {["1", "2", "3", "4", "5"].map((n) => <RadioGroup.Item key={n} value={n} label={n} labelHidden />)}
+      </RadioGroup>
+      <Cluster style={{justifyContent: "space-between"}}>
+        <Text color="muted">Very hard</Text>
+        <Text color="muted">Very easy</Text>
+      </Cluster>
+    </>
   );
 }
 ```
@@ -13830,6 +15092,27 @@ export function Example() {
 }
 ```
 
+### Filling a card
+
+fullWidth fills the row: each segment grows from its own label and never shrinks below it. Switch the calendar view.
+
+```tsx
+import {useState} from "react";
+import {SegmentedControl, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [view, setView] = useState("week");
+
+  return (
+    <>
+      <SegmentedControl label="Calendar view" fullWidth value={view} onChange={setView}
+        items={[{value: "day", label: "Day"}, {value: "week", label: "Week"}, {value: "month", label: "Month"}]} />
+      <Text>{counts[view]}</Text>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -13956,6 +15239,29 @@ export function Example() {
       <Field label="Sort by"><Select chevron="sort-ascending">…</Select></Field>
       <Field label="Sort by"><Select chevron={false}>…</Select></Field>
     </>
+  );
+}
+```
+
+### Required in a form
+
+required: the form will not submit until a plan is chosen — press Subscribe with nothing chosen, then choose one.
+
+```tsx
+import {useState} from "react";
+import {Button, Field, Select} from "@aurea-uds/react";
+
+export function Example() {
+  const [plan, setPlan] = useState("");
+
+  return (
+    <form onSubmit={subscribe}>
+      <Field label="Plan" required>
+        <Select name="plan" required placeholder="Choose a plan" value={plan} onValueChange={setPlan}
+          items={[{value: "free", label: "Free"}, {value: "pro", label: "Pro"}, {value: "scale", label: "Scale"}]} />
+      </Field>
+      <Button type="submit" variant="primary">Subscribe</Button>
+    </form>
   );
 }
 ```
@@ -14655,6 +15961,62 @@ export function Example() {
 }
 ```
 
+### The collapse button in every look
+
+Sidebar.Toggle takes the looks of IconButton: appearance, tone, size, glow, ring and quiet. Every button here collapses the sidebar — they all read the same Sidebar.Provider. Flip the switches to see glow, ring and quiet.
+
+```tsx
+import {useState} from "react";
+import {Cluster, Header, Sidebar, Stack, Switch, Text, useResponsiveValue} from "@aurea-uds/react";
+
+export function Example() {
+  const [glow, setGlow] = useState(true);
+  const [ring, setRing] = useState(false);
+  const [quiet, setQuiet] = useState(false);
+  const isPhone = useResponsiveValue({base: "phone", viewport: {md: "wide"}}, "phone") === "phone";
+
+  return (
+    <Sidebar.Provider defaultCollapsed={isPhone}>
+      <div style={{display: "flex", height: "100vh"}}>
+        <Sidebar label="Components" current="button" items={items} />
+        <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
+          <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
+          <Stack gap="normal">
+            <Cluster>
+              <Sidebar.Toggle appearance="soft" />
+              <Sidebar.Toggle appearance="solid" />
+              <Sidebar.Toggle appearance="outline" />
+              <Sidebar.Toggle appearance="link" />
+              <Sidebar.Toggle appearance="nav" />
+            </Cluster>
+            <Cluster>
+              <Sidebar.Toggle appearance="soft" tone="brand" />
+              <Sidebar.Toggle appearance="soft" tone="info" />
+              <Sidebar.Toggle appearance="soft" tone="success" />
+              <Sidebar.Toggle appearance="soft" tone="warning" />
+              <Sidebar.Toggle appearance="soft" tone="danger" />
+            </Cluster>
+            <Cluster>
+              <Sidebar.Toggle appearance="soft" size="xs" />
+              <Sidebar.Toggle appearance="soft" size="sm" />
+              <Sidebar.Toggle appearance="soft" size="md" />
+              <Sidebar.Toggle appearance="soft" size="lg" />
+              <Sidebar.Toggle appearance="soft" size="xl" />
+            </Cluster>
+            <Sidebar.Toggle appearance="soft" tone="brand" glow={glow} ring={ring} quiet={quiet} />
+            <Cluster>
+              <Switch label="glow" checked={glow} onCheckedChange={setGlow} />
+              <Switch label="ring" checked={ring} onCheckedChange={setRing} />
+              <Switch label="quiet" checked={quiet} onCheckedChange={setQuiet} />
+            </Cluster>
+          </Stack>
+        </main>
+      </div>
+    </Sidebar.Provider>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -14754,6 +16116,31 @@ export function Example() {
     <Skeleton isLoading={loading} width="60%" height="0.875rem">
       <p>Twelve new messages since yesterday.</p>
     </Skeleton>
+  );
+}
+```
+
+### Loading, with the small corner
+
+radius="sm" is the usual corner of a line of text; isLoading swaps the box for the real content when it arrives. Press Reload.
+
+```tsx
+import {useState} from "react";
+import {Button, Skeleton, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [loading, setLoading] = useState(false);
+
+  return (
+    <>
+      <Skeleton isLoading={loading} radius="sm" width="60%">
+        <Text weight="semibold">Kate Moore</Text>
+      </Skeleton>
+      <Skeleton isLoading={loading} radius="sm" width="90%">
+        <Text color="muted">Product designer in Lisbon.</Text>
+      </Skeleton>
+      <Button size="sm" onPress={reload} disabled={loading}>Reload</Button>
+    </>
   );
 }
 ```
@@ -15120,6 +16507,29 @@ export function Example() {
       <Spinner label="Loading" size="md" />
       <Spinner label="Loading" size="lg" />
       <Spinner label="Loading" size="xl" />
+    </>
+  );
+}
+```
+
+### Decorative, beside words that already say it
+
+When a text next to it already says what is being waited for, decorative hides the spinner from screen readers, so the wait is not announced twice. Type a city.
+
+```tsx
+import {useState} from "react";
+import {Cluster, Input, Spinner, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [busy, setBusy] = useState(false);
+
+  return (
+    <>
+      <Input aria-label="City" placeholder="Search a city…" value={query} onChange={(e) => search(e.target.value)} />
+      <Cluster gap="tight" aria-live="polite">
+        {busy && <Spinner decorative size="sm" />}
+        <Text color="muted">{busy ? "Searching…" : `${found.length} cities`}</Text>
+      </Cluster>
     </>
   );
 }
@@ -16027,6 +17437,27 @@ export function Example() {
 }
 ```
 
+### Arrows that stop at the ends
+
+loopFocus={false}: on the last tab the right arrow stays there, instead of going back to the first — for steps that have an order. Click a tab and use the arrows; turn the switch on to wrap around.
+
+```tsx
+import {useState} from "react";
+import {Switch, Tabs} from "@aurea-uds/react";
+
+export function Example() {
+  const [tab, setTab] = useState("account");
+  const [wrap, setWrap] = useState(false);
+
+  return (
+    <>
+      <Tabs label="Sign-up steps" value={tab} onChange={setTab} tabs={steps} loopFocus={wrap} />
+      <Switch label="Wrap around at the ends" checked={wrap} onCheckedChange={setWrap} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -16413,6 +17844,30 @@ export function Example() {
 }
 ```
 
+### Cut with an ellipsis
+
+truncate keeps the text on one line and cuts it with an ellipsis when the column is too narrow. Turn the narrow column on and off.
+
+```tsx
+import {useState} from "react";
+import {Card, Heading, Paragraph, Switch, Text} from "@aurea-uds/react";
+
+export function Example() {
+  const [narrow, setNarrow] = useState(true);
+
+  return (
+    <>
+      <Switch label="Narrow column" checked={narrow} onCheckedChange={setNarrow} />
+      <Card style={{width: narrow ? "14rem" : "100%"}}>
+        <Heading level={3} truncate>Quarterly report for the finance team</Heading>
+        <Paragraph truncate>Sent by Writer on Monday, with the figures of every store.</Paragraph>
+        <Text truncate color="muted" title={fileName}>{fileName}</Text>
+      </Card>
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -16631,9 +18086,7 @@ export function Example() {
 | `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl"` | "md" | The IconButton size. The button is round, like every icon-only button. |
 | `disabled` | `boolean` | false | Blocks the switch. |
 | `className` | `string` | — | Added to the button. |
-| `grow` | `boolean` | false | Inherited from Button: the button takes the free space of its row. |
 | `transition` | `reveal \| eclipse \| none` | reveal | Web only. How the new theme arrives: `reveal` grows from the button in a circle across the page; `eclipse` crosses the page from left to right; `none` switches at once. Uses the browser's view transition; without it, or with reduced motion, the switch is immediate. Only the toggle button (mode `light-dark`). On both platforms the sun and moon swap with a turn on the firm spring. |
-| `keepWidth` | `boolean` | false | From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum). |
 </page>
 
 <page url="https://aureauds.dev/timefield.html">
@@ -16721,6 +18174,28 @@ export function Example() {
       </Field>
       <Field label="Large">
         <TimeField size="lg" defaultValue="09:00" />
+      </Field>
+    </>
+  );
+}
+```
+
+### Turned off by another choice
+
+disabled: no part of the field takes focus or changes. Here All day turns the time off; turn it on and off.
+
+```tsx
+import {useState} from "react";
+import {Field, Switch, TimeField} from "@aurea-uds/react";
+
+export function Example() {
+  const [allDay, setAllDay] = useState(false);
+
+  return (
+    <>
+      <Switch label="All day" checked={allDay} onCheckedChange={setAllDay} />
+      <Field label="Starts at">
+        <TimeField defaultValue="09:30" disabled={allDay} name="starts" />
       </Field>
     </>
   );
@@ -16942,6 +18417,30 @@ export function Example() {
 }
 ```
 
+### Turned off while the document is locked
+
+disabled ignores the press and dims the toggle, keeping its place in the row. Make the text bold, then lock the document.
+
+```tsx
+import {useState} from "react";
+import {Switch, Toggle, ToggleGroup} from "@aurea-uds/react";
+
+export function Example() {
+  const [style, setStyle] = useState<string[]>([]);
+  const [locked, setLocked] = useState(false);
+
+  return (
+    <>
+      <ToggleGroup label="Text style" multiple value={style} onValueChange={setStyle}>
+        <Toggle value="bold" disabled={locked}>Bold</Toggle>
+        <Toggle value="italic" disabled={locked}>Italic</Toggle>
+      </ToggleGroup>
+      <Switch label="Lock the document" checked={locked} onCheckedChange={setLocked} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -17043,6 +18542,30 @@ export function Example() {
         <Toggle value="italic">Italic</Toggle>
         <Toggle value="underline">Underline</Toggle>
       </ToggleGroup>
+    </>
+  );
+}
+```
+
+### Filling the panel
+
+fullWidth fills the parent's width and shares it equally between the toggles. Choose an alignment.
+
+```tsx
+import {useState} from "react";
+import {Text, Toggle, ToggleGroup} from "@aurea-uds/react";
+
+export function Example() {
+  const [align, setAlign] = useState<("start" | "center" | "end")[]>(["start"]);
+
+  return (
+    <>
+      <ToggleGroup label="Alignment" fullWidth value={align} onValueChange={(v) => setAlign(v as typeof align)}>
+        <Toggle value="start">Left</Toggle>
+        <Toggle value="center">Centre</Toggle>
+        <Toggle value="end">Right</Toggle>
+      </ToggleGroup>
+      <Text align={align[0]} style={{display: "block"}}>The quarterly report is ready.</Text>
     </>
   );
 }
@@ -17215,7 +18738,7 @@ export function Example() {
 |---|---|---|---|
 | `orientation` | `horizontal \| vertical` | horizontal | Vertical stacks the buttons and swaps which arrows navigate. |
 | `label` | `string` | Toolbar | Accessible name of the toolbar. Two toolbars on a page must not share one. |
-| `children` | `ReactNode` | — | ToolbarButton, ToolbarGroup and ToolbarSeparator. |
+| `children` | `ReactNode` | — | ToolbarButton, ToolbarGroup and ToolbarSeparator. On a horizontal toolbar, the buttons that do not fit leave it, from the end, and go to the More menu (three dots): each keeps its icon, its name, its disabled state and, for a pressed ToolbarButton, a check. A separator or group left empty leaves with them. With more room, they come back. |
 | `className` | `string` | — | Extra classes on the surface. |
 | `pressedStyle` | `"brand" \| "neutral" \| "contrast"` | "brand" | The colour of the ON state: brand — the yellow of the primary button, the default — neutral (grey) or contrast (graphite, inverted). Written as data-pressed-style; the same attribute on a container, or on <html>, sets it for every pressed button inside, and a button's own value wins. With the system's "increase contrast", neutral gets a 3:1 outline. For every pressed ToolbarButton inside; each may set its own. |
 | `tone` | `"default" \| "brand"` | "default" | brand is the yellow selection bar ("3 selected", Clear, Remove): the brand yellow, 52 tall, the text in the ink at 600, the ends apart, and the buttons inside white with the ink. |
@@ -17337,30 +18860,40 @@ export function Example() {
 
 ### Every shortcut
 
-The same variant shortcuts as Button.
+The same variant shortcuts as Button, one toolbar per family.
 
 ```tsx
-import {Toolbar, ToolbarButton} from "@aurea-uds/react";
+import {Stack, Toolbar, ToolbarButton} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Toolbar label="Every shortcut">
-      <ToolbarButton variant="primary">primary</ToolbarButton>
-      <ToolbarButton variant="secondary">secondary</ToolbarButton>
-      <ToolbarButton variant="tertiary">tertiary</ToolbarButton>
-      <ToolbarButton variant="outline">outline</ToolbarButton>
-      <ToolbarButton variant="ghost">ghost</ToolbarButton>
-      <ToolbarButton variant="link">link</ToolbarButton>
-      <ToolbarButton variant="nav">nav</ToolbarButton>
-      <ToolbarButton variant="primary-outline">primary-outline</ToolbarButton>
-      <ToolbarButton variant="primary-ghost">primary-ghost</ToolbarButton>
-      <ToolbarButton variant="link-primary">link-primary</ToolbarButton>
-      <ToolbarButton variant="danger">danger</ToolbarButton>
-      <ToolbarButton variant="danger-soft">danger-soft</ToolbarButton>
-      <ToolbarButton variant="danger-outline">danger-outline</ToolbarButton>
-      <ToolbarButton variant="danger-ghost">danger-ghost</ToolbarButton>
-      <ToolbarButton variant="link-danger">link-danger</ToolbarButton>
-    </Toolbar>
+    <Stack gap="normal">
+      <Toolbar label="Neutral">
+        <ToolbarButton variant="primary">primary</ToolbarButton>
+        <ToolbarButton variant="secondary">secondary</ToolbarButton>
+        <ToolbarButton variant="tertiary">tertiary</ToolbarButton>
+        <ToolbarButton variant="outline">outline</ToolbarButton>
+      </Toolbar>
+      <Toolbar label="Neutral, quiet">
+        <ToolbarButton variant="ghost">ghost</ToolbarButton>
+        <ToolbarButton variant="link">link</ToolbarButton>
+        <ToolbarButton variant="nav">nav</ToolbarButton>
+      </Toolbar>
+      <Toolbar label="Brand">
+        <ToolbarButton variant="primary-outline">primary-outline</ToolbarButton>
+        <ToolbarButton variant="primary-ghost">primary-ghost</ToolbarButton>
+        <ToolbarButton variant="link-primary">link-primary</ToolbarButton>
+      </Toolbar>
+      <Toolbar label="Danger">
+        <ToolbarButton variant="danger">danger</ToolbarButton>
+        <ToolbarButton variant="danger-soft">danger-soft</ToolbarButton>
+        <ToolbarButton variant="danger-outline">danger-outline</ToolbarButton>
+      </Toolbar>
+      <Toolbar label="Danger, quiet">
+        <ToolbarButton variant="danger-ghost">danger-ghost</ToolbarButton>
+        <ToolbarButton variant="link-danger">link-danger</ToolbarButton>
+      </Toolbar>
+    </Stack>
   );
 }
 ```
@@ -17398,6 +18931,119 @@ export function Example() {
       <ToolbarButton pressed pressedStyle="brand">Bold</ToolbarButton>
       <ToolbarButton pressed pressedStyle="neutral">Bold</ToolbarButton>
       <ToolbarButton pressed pressedStyle="contrast">Bold</ToolbarButton>
+    </>
+  );
+}
+```
+
+### An editor bar
+
+pressed={bold} is the on state, and it starts off; Save goes busy with loadingText={false} and folds into a circle with only the spinner; Send keeps its width when the label gets shorter (keepWidth), and Copy, with keepWidth={false}, follows its label. Press them.
+
+```tsx
+import {useState} from "react";
+import {Text, Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
+
+export function Example() {
+  const [bold, setBold] = useState(false);
+  const [italic, setItalic] = useState(false);
+
+  return (
+    <>
+      <Toolbar label="Editor">
+        <ToolbarButton pressed={bold} onPress={() => setBold(!bold)}>Bold</ToolbarButton>
+        <ToolbarButton pressed={italic} onPress={() => setItalic(!italic)}>Italic</ToolbarButton>
+        <ToolbarSeparator />
+        <ToolbarButton loading={saving} loadingText={false} leadingIcon="floppy-disk" onPress={save}>Save</ToolbarButton>
+        <ToolbarButton variant="primary" keepWidth onPress={send}>{sent ? "Sent" : "Send to review"}</ToolbarButton>
+        <ToolbarButton appearance="soft" keepWidth={false} onPress={copy}>{copied ? "Copied" : "Copy the link"}</ToolbarButton>
+      </Toolbar>
+      <Text style={{fontWeight: bold ? 700 : 400, fontStyle: italic ? "italic" : "normal"}}>The quarterly report is ready.</Text>
+    </>
+  );
+}
+```
+
+### A bar in a narrow panel
+
+grow shares the bar equally between the buttons that grow, and fullWidth takes the whole line. Add and remove fruit, then save.
+
+```tsx
+import {useState} from "react";
+import {Card, Stack, Text, Toolbar, ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  const [items, setItems] = useState(["Apples"]);
+  const [saved, setSaved] = useState(false);
+
+  return (
+    <Card>
+      <Stack gap="normal">
+        <Toolbar label="List">
+          <ToolbarButton grow leadingIcon="plus" onPress={add}>Add</ToolbarButton>
+          <ToolbarButton grow leadingIcon="trash" onPress={removeLast}>Remove</ToolbarButton>
+        </Toolbar>
+        <Text>{items.length ? items.join(", ") : "The list is empty."}</Text>
+        <Toolbar label="Save">
+          <ToolbarButton fullWidth variant="primary" onPress={() => setSaved(true)}>{saved ? "Saved" : "Save the list"}</ToolbarButton>
+        </Toolbar>
+      </Stack>
+    </Card>
+  );
+}
+```
+
+### Finishes and quiet
+
+The Button's finishes, chosen by the app: glow under the primary button, ring around a soft-filled one; quiet mutes the label one step smaller. Flip the switches; glow={false} and ring={false} take them off.
+
+```tsx
+import {useState} from "react";
+import {Switch, Toolbar, ToolbarButton} from "@aurea-uds/react";
+
+export function Example() {
+  const [glow, setGlow] = useState(true);
+  const [ring, setRing] = useState(true);
+  const [quiet, setQuiet] = useState(false);
+
+  return (
+    <>
+      <Toolbar label="Finishes">
+        <ToolbarButton variant="primary" glow={glow} onPress={publish}>Publish</ToolbarButton>
+        <ToolbarButton appearance="soft" tone="brand" ring={ring} onPress={share}>Share</ToolbarButton>
+        <ToolbarButton quiet={quiet} leadingIcon="gear" onPress={openSettings}>Settings</ToolbarButton>
+      </Toolbar>
+      <Switch label="glow" checked={glow} onCheckedChange={setGlow} />
+      <Switch label="ring" checked={ring} onCheckedChange={setRing} />
+      <Switch label="quiet" checked={quiet} onCheckedChange={setQuiet} />
+    </>
+  );
+}
+```
+
+### Where a link opens
+
+A report in a frame of its own, like a widget inside a page. target says where the link opens: _self here in the frame, _blank in a new tab, _parent and _top in place of this documentation page (with one frame the two do the same; they differ only when frames are nested). download saves the file instead of opening it: turn the switch off and the same link opens it in a new tab.
+
+```tsx
+import {useState} from "react";
+import {Switch, Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
+
+export function Example() {
+  const [save, setSave] = useState(true);
+  const next = "?page=2";
+
+  return (
+    <>
+      <Toolbar label="Report">
+        <ToolbarButton href={next} target="_self">Next page</ToolbarButton>
+        <ToolbarButton href={next} target="_blank">New tab</ToolbarButton>
+        <ToolbarButton href={next} target="_parent">Page around</ToolbarButton>
+        <ToolbarButton href={next} target="_top">Whole window</ToolbarButton>
+        <ToolbarSeparator />
+        <ToolbarButton href="../llms.txt" target="_blank" download={save} leadingIcon="download-simple">Docs as text</ToolbarButton>
+      </Toolbar>
+      <Switch label="Save the file instead of opening it" checked={save} onCheckedChange={setSave} />
     </>
   );
 }
@@ -18535,6 +20181,68 @@ export function Example() {
         <AppShell.SidebarToggle />
         <h1>Reports</h1>
       </div>
+    </AppShell>
+  );
+}
+```
+</page>
+
+<page url="https://aureauds.dev/pattern-appshell-the-collapse-button-in-every-look.html">
+# The collapse button in every look
+
+`AppShell.SidebarToggle` takes the looks of IconButton: appearance, tone, size, glow, ring and quiet. Every button here collapses the sidebar. Flip the switches to see glow, ring and quiet.
+
+## Usage
+
+```tsx
+import {AppShell, Cluster, Sidebar, Stack, Switch} from "@aurea-uds/react";
+```
+
+```tsx
+import {useState} from "react";
+import {AppShell, Cluster, Sidebar, Stack, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [glow, setGlow] = useState(true);
+  const [ring, setRing] = useState(false);
+  const [quiet, setQuiet] = useState(false);
+
+  return (
+    <AppShell layout="sidebar" themeToggle={false} sidebarVariant="flush" sidebarCollapsible
+      brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />} navItems={navItems} currentNavId="reports">
+      <div style={{display: "flex", alignItems: "center", gap: "var(--space-3)"}}>
+        <AppShell.SidebarToggle />
+        <h1>Reports</h1>
+      </div>
+      <Stack gap="normal">
+        <Cluster>
+          <AppShell.SidebarToggle appearance="soft" />
+          <AppShell.SidebarToggle appearance="solid" />
+          <AppShell.SidebarToggle appearance="outline" />
+          <AppShell.SidebarToggle appearance="link" />
+          <AppShell.SidebarToggle appearance="nav" />
+        </Cluster>
+        <Cluster>
+          <AppShell.SidebarToggle appearance="soft" tone="brand" />
+          <AppShell.SidebarToggle appearance="soft" tone="info" />
+          <AppShell.SidebarToggle appearance="soft" tone="success" />
+          <AppShell.SidebarToggle appearance="soft" tone="warning" />
+          <AppShell.SidebarToggle appearance="soft" tone="danger" />
+        </Cluster>
+        <Cluster>
+          <AppShell.SidebarToggle appearance="soft" size="xs" />
+          <AppShell.SidebarToggle appearance="soft" size="sm" />
+          <AppShell.SidebarToggle appearance="soft" size="md" />
+          <AppShell.SidebarToggle appearance="soft" size="lg" />
+          <AppShell.SidebarToggle appearance="soft" size="xl" />
+        </Cluster>
+        <AppShell.SidebarToggle appearance="soft" tone="brand" glow={glow} ring={ring} quiet={quiet} />
+        <Cluster>
+          <Switch label="glow" checked={glow} onCheckedChange={setGlow} />
+          <Switch label="ring" checked={ring} onCheckedChange={setRing} />
+          <Switch label="quiet" checked={quiet} onCheckedChange={setQuiet} />
+        </Cluster>
+      </Stack>
     </AppShell>
   );
 }
@@ -26859,6 +28567,53 @@ export function OnCall({incident, services, latency, events: initialEvents, tail
     </Card>
   );
 }
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-115-0.html">
+# v0.115.0
+
+The horizontal Toolbar stays on one line and moves what does not fit into a More menu, the step bar gets 44-pixel touch targets, and every component variation on the site now has a working example.
+
+## Breaking (types)
+
+- `toolbarMore` is a new key in `AureaStrings` ("More"). If you build the whole strings object yourself, add it.
+- `Sidebar.Toggle` and `AppShell.SidebarToggle` no longer accept `href`, `target`, `rel`, `download`, `fullWidth`, `grow`, `keepWidth` or `loading`. The collapse button is not a link, does not stretch and does not show a busy state. Use `IconButton` or `Button` for those.
+- `IconButton` and `CloseButton` no longer accept `keepWidth`; `ThemeToggle` no longer accepts `keepWidth` or `grow`. They had no effect on a round button.
+- Native: `IconButton` and `ThemeToggle` no longer accept `onHoldConfirm`, `holdDuration` or `holdConfirmed`. They had no effect: the press acted at once.
+- Native: `Textarea` no longer accepts `multiline` or `secureTextEntry`. It is always multi-line; use `Input` for one line and `PasswordField` for passwords.
+
+## Changed
+
+- The horizontal `Toolbar` always stays on one line. Buttons that do not fit move, from the end, into a "More" menu that lists each one with its icon and name; they come back when there is room. The button appears only when something has moved. A toggle button becomes a checkable menu item, and arrow keys skip the hidden buttons. The vertical `Toolbar` is unchanged. `@aurea-uds/core/js` does the same for plain-HTML toolbars; `data-more-label` names the button.
+- `Stepper` with `variant="bar"`: each step has a 44-pixel touch target (the visible bar stays 12 pixels tall). On narrow screens the bar moves to its own line under the title and the count, on web and native.
+
+## Fixed
+
+- The buttons of a `Toolbar` with `tone="brand"` are readable in every brand and theme, on hover and in high contrast: a white background with the dark ink of the brand. Before, the text could disappear (white on white in Ember light, faint on hover in dark themes).
+- `IconButton` with `fullWidth` now fills the row.
+- `Tabs` with `loopFocus={false}` stop at the first and last tab, also on pages that load `@aurea-uds/core/js`. Clicking a disabled tab no longer selects it. In a `CodeBlock` with a preview, the arrow keys move focus and selection together.
+- `EventStream` with `follow` scrolls only its own container, never the page.
+- `Code` with `numeric` applies the class instead of passing an unknown attribute to the HTML.
+
+## Site
+
+- Every component variation has a working example you can try, on web and native.
+- The Ctrl K hint in the search button is easier to read.
+- The site is now built from the packages published on npm, and `/aurea-pacotes.json` says which version it was built from.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.115.0 @aurea-uds/core@0.115.0 @aurea-uds/fonts@0.115.0 @aurea-uds/icons@0.115.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.115.0
 ```
 </page>
 

@@ -2,6 +2,8 @@ import {createElement as h} from "react";
 import {SegmentedControl} from "../../../packages/react/dist/index.js";
 import {ComValor} from "./_estado.mjs";
 import {cada} from "./_eixos.mjs";
+// Auditoria Codex, lote C, grupo W4 (11/12/2026): o controle de largura inteira que funciona.
+import {VistaDoCalendario} from "./_leiaute-vivo.mjs";
 
 const stack = {display: "grid", gap: "var(--space-4)", justifyItems: "center"};
 
@@ -166,6 +168,16 @@ export default {
   items={[{value: "list", label: "List"}, {value: "board", label: "Board"}, {value: "table", label: "Table"}]} />`,
       render: () => h("div", {style: stack}, h(SegmentedControl, {disabled: true, label: "View, unavailable", value: "list",
         items: [{value: "list", label: "List"}, {value: "board", label: "Board"}, {value: "table", label: "Table"}]})),
+    },
+    {
+      title: "Filling a card",
+      description: "fullWidth fills the row: each segment grows from its own label and never shrinks below it. Switch the calendar view.",
+      code: `const [view, setView] = useState("week");
+
+<SegmentedControl label="Calendar view" fullWidth value={view} onChange={setView}
+  items={[{value: "day", label: "Day"}, {value: "week", label: "Week"}, {value: "month", label: "Month"}]} />
+<Text>{counts[view]}</Text>`,
+      render: () => h(VistaDoCalendario),
     },
   ],
 };
