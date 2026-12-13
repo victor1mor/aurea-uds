@@ -529,6 +529,9 @@
       mais.innerHTML = "<span>" + TRES_PONTOS + "</span>";
       tb.appendChild(mais);
     }
+    // O "More" que veio do HTML do app volta como estava quando a barra se desliga: escondido ou não, e com os atributos de
+    // antes (a revalidação da Codex da 0.115.1-b: posto em pé, ele ficava à vista com o `aria-haspopup` e sem ação).
+    var doApp = criado ? null : {hidden: mais.hidden, haspopup: mais.getAttribute("aria-haspopup"), expanded: mais.getAttribute("aria-expanded")};
     mais.setAttribute("aria-haspopup", "menu"); mais.setAttribute("aria-expanded", "false");
     tb.setAttribute("data-overflow", "menu");
     var menu = null;
@@ -590,9 +593,13 @@
         if (!tb.isConnected) { var d = desligarDa.get(tb); if (d) d(); return; }
         // Com o foco no "More" ou o menu aberto, a medida espera (ela esconde o botão por um instante, e ele perderia o foco).
         if (menu || document.activeElement === mais) { adiada = true; return; }
-        medirTransbordo(tb, mais);
+        medir();
       });
     }
+    // A largura que a PRÓPRIA barra pôs (`max-inline-size`), guardada para a desmontagem soltar só ela: a que o app escreveu
+    // depois fica.
+    var larguraPosta = "";
+    function medir() { medirTransbordo(tb, mais); larguraPosta = tb.style.maxInlineSize; }
     function aoSair() { if (adiada && !menu) { adiada = false; refazer(); } }
     mais.addEventListener("focusout", aoSair);
     var ro = typeof ResizeObserver === "function" ? new ResizeObserver(refazer) : null;
@@ -606,8 +613,8 @@
     // A barra que sai da página se desliga INTEIRA: nenhum ouvinte e nenhum observador sobra (o Playground do site troca a
     // barra a cada escolha, e cada troca deixava os da anterior vivos).
     // A barra que sai da página se desliga inteira e VOLTA AO ESTADO DE ANTES DE LIGAR (a revalidação da Codex da 0.115.1):
-    // sem a marca `data-overflow`, sem os botões escondidos, sem a largura presa e sem os ouvintes do "More" (o que nasceu
-    // aqui sai junto). Assim o MESMO nó, recolocado noutro lugar, liga de novo e mede o lugar novo — antes, a marca que
+    // sem a marca `data-overflow`, sem os botões escondidos, sem a largura que ELA pôs e sem os ouvintes do "More" (o que nasceu
+    // aqui sai junto; o do app volta como estava). Assim o MESMO nó, recolocado noutro lugar, liga de novo e mede o lugar novo — antes, a marca que
     // ficava o fazia parecer já ligado, e ele ficava sem observador.
     desligarDa.set(tb, function () {
       cancelAnimationFrame(quadro);
@@ -620,12 +627,17 @@
       mais.removeEventListener("focusout", aoSair);
       var marcados = tb.querySelectorAll("[data-overflowing]");
       for (var k = 0; k < marcados.length; k++) marcados[k].removeAttribute("data-overflowing");
-      tb.style.maxInlineSize = "";
+      if (tb.style.maxInlineSize === larguraPosta) tb.style.maxInlineSize = "";
       tb.removeAttribute("data-overflow");
       if (criado) mais.remove();
+      else {
+        mais.hidden = doApp.hidden;
+        if (doApp.haspopup == null) mais.removeAttribute("aria-haspopup"); else mais.setAttribute("aria-haspopup", doApp.haspopup);
+        if (doApp.expanded == null) mais.removeAttribute("aria-expanded"); else mais.setAttribute("aria-expanded", doApp.expanded);
+      }
       desligarDa.delete(tb);
     });
-    medirTransbordo(tb, mais);
+    medir();
   }
   // A REVALIDAÇÃO DA CODEX (0.115.0, 12/12/2026): a barra que ENTRA DEPOIS de a página abrir também ganha o "More". O
   // Playground do site troca a prévia por uma cópia nova a cada escolha, e a barra deitada que voltava depois da em pé

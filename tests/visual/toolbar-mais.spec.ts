@@ -340,3 +340,78 @@ for (const menuAberto of [false, true]) {
     expect(erros, "nenhum erro na página").toEqual([]);
   });
 }
+
+// AS DUAS GUARDAS DA DESMONTAGEM (a revalidação da Codex do candidato 0.115.1-b, 13/12/2026), no cenário dela: a barra
+// do Core (`aurea.css` e `aurea.js` do pacote) numa caixa de 145, com quatro itens e um "More" ESCRITO NO HTML pelo app,
+// escondido (`hidden`), e uma caixa larga de 500.
+//   1. O "More" do app: o Core o mostra e o liga; desligado (a barra movida e posta em pé na mesma tarefa), o nó do app
+//      fica e volta como estava — escondido, sem o `aria-haspopup` e o `aria-expanded` que o Core pôs. O "More" que o
+//      Core cria continua saindo junto (a prova da reinserção, acima).
+//   2. A largura: a barra que sai solta só a restrição que ELA pôs (`max-inline-size`); o valor que o app escreveu depois
+//      de ligar fica. Sem valor do app, a largura medida na caixa velha não fica presa ao nó.
+// Provado contra o defeito: no `97d48054d`, o "More" fica à vista com `aria-haspopup="menu"` e o clique não abre nada, e
+// o `max-inline-size: 320px` do app some.
+const GUARDAS = (estilo = "") => `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/packages/core/dist/aurea.css"></head><body>
+<div id="small" style="width:145px;overflow:hidden"><div id="bar" role="toolbar" class="toolbar" style="${estilo}">${
+  Array.from({length: 4}, (_, i) => `<button type="button" class="btn" style="min-inline-size:62px">Item ${i + 1}</button>`).join("")}<button id="more" type="button" class="btn btn-ghost btn-icon toolbar-more" hidden aria-label="More">...</button></div></div>
+<div id="large" style="width:500px;overflow:hidden"></div><script src="/packages/core/dist/aurea.js"></script></body></html>`;
+async function abrirGuardas(p: Page, estilo = "") {
+  await p.unroute("**/apps/catalog/__guardas.html");
+  await p.route("**/apps/catalog/__guardas.html", (r) => r.fulfill({contentType: "text/html", body: GUARDAS(estilo)}));
+  await p.setViewportSize({width: 960, height: 650});
+  await p.goto("/apps/catalog/__guardas.html", {waitUntil: "load"});
+  await p.waitForFunction(() => document.querySelector("#bar[data-overflow=menu]") && document.querySelector("[data-overflowing]"));
+  await p.evaluate(() => { const w = window as unknown as {__barra: Element; __mais: Element}; w.__barra = document.querySelector("#bar")!; w.__mais = document.querySelector("#more")!; });
+}
+const quadros = (p: Page) => p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(ok)))));
+const doMais = (p: Page) => p.evaluate(() => {
+  const w = window as unknown as {__barra: HTMLElement; __mais: HTMLElement};
+  const b = document.querySelector<HTMLElement>("#bar")!, m = b.querySelector<HTMLElement>("#more")!;
+  return {mesmaBarra: b === w.__barra, mesmoMais: m === w.__mais, escondido: m.hidden, visivel: m.getBoundingClientRect().width > 0,
+    haspopup: m.getAttribute("aria-haspopup"), expanded: m.getAttribute("aria-expanded"), marcada: b.getAttribute("data-overflow"),
+    fora: b.querySelectorAll("[data-overflowing]").length, mais: b.querySelectorAll(".toolbar-more").length, menus: document.querySelectorAll(".menu").length};
+});
+
+test("o More escrito no HTML pelo app: a barra posta em pé na mesma tarefa o devolve escondido e sem o menu do Core", async ({page: p}) => {
+  const erros: string[] = [];
+  p.on("pageerror", (e) => erros.push(e.message));
+  await abrirGuardas(p);
+  expect(await doMais(p)).toMatchObject({escondido: false, visivel: true, haspopup: "menu", marcada: "menu"});
+  await p.evaluate(() => { const b = document.querySelector<HTMLElement>("#bar")!; b.dataset.orientation = "vertical"; document.querySelector("#large")!.appendChild(b); });
+  await quadros(p);
+  expect(await doMais(p)).toMatchObject({mesmaBarra: true, mesmoMais: true, escondido: true, visivel: false, haspopup: null,
+    expanded: null, marcada: null, fora: 0, mais: 1, menus: 0});
+  expect(erros).toEqual([]);
+});
+
+test("o More escrito no HTML pelo app: a barra movida deitada para a caixa larga liga de novo com o mesmo botão, escondido", async ({page: p}) => {
+  await abrirGuardas(p);
+  await p.evaluate(() => document.querySelector("#large")!.appendChild(document.querySelector("#bar")!));
+  await quadros(p);
+  expect(await doMais(p)).toMatchObject({mesmaBarra: true, mesmoMais: true, escondido: true, haspopup: "menu", marcada: "menu", fora: 0, mais: 1});
+  // E continua medindo: a caixa estreita de novo mostra o More, que abre o menu.
+  await p.evaluate(() => { (document.querySelector("#large") as HTMLElement).style.width = "145px"; });
+  await expect.poll(() => doMais(p).then((m) => [m.visivel, m.fora > 0])).toEqual([true, true]);
+  await p.locator("#more").click();
+  await expect(p.getByRole("menu", {name: "More"})).toBeVisible();
+});
+
+test("a largura que o app escreve depois de ligar fica quando a barra sai; a que o Core pôs, sai", async ({page: p}) => {
+  await abrirGuardas(p);
+  // Com a do app: gravada depois de ligar e a barra retirada na mesma tarefa.
+  await p.evaluate(() => { const b = document.querySelector<HTMLElement>("#bar")!; b.style.maxInlineSize = "320px"; b.remove(); });
+  await quadros(p);
+  expect(await p.evaluate(() => (window as unknown as {__barra: HTMLElement}).__barra.style.maxInlineSize)).toBe("320px");
+  // Sem a do app: a página de novo, e nada escrito em `max-inline-size`. A barra tem a largura do conteúdo (maior que a
+  // caixa de 145), e o Core a restringe; essa largura sai com a barra, e o nó recolocado na caixa larga não fica preso a ela.
+  await abrirGuardas(p, "inline-size:max-content");
+  const posta = await p.evaluate(() => document.querySelector<HTMLElement>("#bar")!.style.maxInlineSize);
+  expect(posta, "o Core restringe a largura na caixa de 145 (sem isso a prova não mede nada)").toMatch(/px$/);
+  await p.evaluate(() => document.querySelector("#bar")!.remove());
+  await quadros(p);
+  expect(await p.evaluate(() => (window as unknown as {__barra: HTMLElement}).__barra.style.maxInlineSize)).toBe("");
+  await p.evaluate(() => document.querySelector("#large")!.appendChild((window as unknown as {__barra: Element}).__barra));
+  await quadros(p);
+  expect(await doMais(p)).toMatchObject({fora: 0, escondido: true, marcada: "menu"});
+  expect(await p.evaluate(() => document.querySelector<HTMLElement>("#bar")!.style.maxInlineSize)).not.toBe(posta);
+});
