@@ -17,9 +17,12 @@ test("o Chip: os 18 tons e a contagem que some, mostra o zero e se esconde", asy
   await expect(tons.locator(".badge")).toHaveCount(18);
   await p.locator("summary", {hasText: "A count on the corner"}).click();
   const ex = p.locator(".comp-exemplo").filter({has: p.locator("summary", {hasText: "A count on the corner"})});
+  // Rola até a CAIXA do exemplo, que fica; o que está dentro dela é trocado quando a parte viva acende (o botão achado
+  // antes sai da página no meio da rolagem — a CI do pedido #209 reprovou assim). Só depois de acesa se acha o botão.
+  const vivo = ex.locator("[data-vivo]").first();
+  await vivo.scrollIntoViewIfNeeded();
+  await expect(vivo).toHaveAttribute("data-ligada", "sim");
   const botao = ex.getByRole("button", {name: /^Orders, \d+ to ship$/});
-  await botao.scrollIntoViewIfNeeded();
-  await expect(ex.locator("[data-vivo]").first()).toHaveAttribute("data-ligada", "sim");
   const numero = ex.locator(".badge-overlay");
   await expect(numero).toHaveText("2");
   await ex.getByRole("button", {name: "An order arrives"}).click();

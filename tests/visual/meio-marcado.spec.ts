@@ -15,10 +15,12 @@ test("o meio-marcado tem o fundo do marcado, o tracinho, e a linha não pula", a
   await page.goto("/apps/catalog/checkbox.html", {waitUntil: "networkidle"});
   // O exemplo mora num <details> fechado, e a caixa só acende perto da tela: abre o exemplo, rola até o desenho pronto,
   // e só então espera a parte viva.
-  await page.locator("details", {has: page.locator("summary", {hasText: "Indeterminate"})}).evaluate((d) => { (d as HTMLDetailsElement).open = true; });
-  await page.getByRole("checkbox", {name: "Select all"}).first().scrollIntoViewIfNeeded();
-  const caixa = page.locator('[data-ligada="sim"]', {has: page.getByRole("checkbox", {name: "Select all"})});
-  await expect(caixa).toBeAttached({timeout: 15000});
+  const exemplo = page.locator("details", {has: page.locator("summary", {hasText: "Indeterminate"})});
+  await exemplo.evaluate((d) => { (d as HTMLDetailsElement).open = true; });
+  // Rola até a CAIXA do exemplo, que fica; a caixinha de dentro é trocada quando a parte viva acende.
+  const caixa = exemplo.locator("[data-vivo]").first();
+  await caixa.scrollIntoViewIfNeeded();
+  await expect(caixa).toHaveAttribute("data-ligada", "sim", {timeout: 15000});
   const todos = caixa.getByRole("checkbox", {name: "Select all"});
   const linha = caixa.getByRole("checkbox", {name: "Ingest"});
 
