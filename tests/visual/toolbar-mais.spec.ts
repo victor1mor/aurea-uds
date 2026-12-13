@@ -415,3 +415,48 @@ test("a largura que o app escreve depois de ligar fica quando a barra sai; a que
   expect(await doMais(p)).toMatchObject({fora: 0, escondido: true, marcada: "menu"});
   expect(await p.evaluate(() => document.querySelector<HTMLElement>("#bar")!.style.maxInlineSize)).not.toBe(posta);
 });
+
+// AS DUAS GUARDAS, segunda rodada (a revalidação da Codex do candidato 0.115.1-c, 13/12/2026): a desmontagem devolve só o
+// que ainda é do Core.
+//   1. O "More" do app: com o menu fechado, o app escreve `aria-haspopup="dialog"` no botão e põe a barra em pé na mesma
+//      tarefa. O atributo do app fica; o `hidden` e o `aria-expanded`, que ainda têm o valor do Core, voltam aos de antes;
+//      o botão é o mesmo e o ouvinte do app continua.
+//   2. A largura: o Core pôs `max-inline-size: 145px`, o app regrava `145px !important` e tira a barra. O valor e a
+//      prioridade do app ficam.
+// Provado contra o defeito: no `5ba823269`, o `aria-haspopup` do app some e o `145px !important` sai.
+test("o More do app: o aria-haspopup que o app escreve depois de ligar fica; o hidden e o aria-expanded do Core voltam", async ({page: p}) => {
+  const erros: string[] = [];
+  p.on("pageerror", (e) => erros.push(e.message));
+  await abrirGuardas(p);
+  await p.evaluate(() => { const w = window as unknown as {__cliques: number}; w.__cliques = 0; document.querySelector("#more")!.addEventListener("click", () => { w.__cliques++; }); });
+  expect(await doMais(p)).toMatchObject({escondido: false, haspopup: "menu", expanded: "false"});
+  await p.evaluate(() => {
+    const b = document.querySelector<HTMLElement>("#bar")!;
+    b.querySelector("#more")!.setAttribute("aria-haspopup", "dialog");
+    b.dataset.orientation = "vertical"; document.querySelector("#large")!.appendChild(b);
+  });
+  await quadros(p);
+  expect(await doMais(p)).toMatchObject({mesmaBarra: true, mesmoMais: true, escondido: true, haspopup: "dialog", expanded: null,
+    marcada: null, fora: 0, mais: 1, menus: 0});
+  // O ouvinte do app continua; o do Core, não (o clique não abre o menu).
+  await p.evaluate(() => document.querySelector<HTMLElement>("#more")!.click());
+  expect(await p.evaluate(() => (window as unknown as {__cliques: number}).__cliques)).toBe(1);
+  expect(await p.evaluate(() => document.querySelectorAll(".menu").length)).toBe(0);
+  expect(erros).toEqual([]);
+});
+
+test("a largura: o 145px !important que o app regrava depois do Core fica, com a prioridade; o 145px do Core sai", async ({page: p}) => {
+  await abrirGuardas(p, "inline-size:max-content");
+  const posta = await p.evaluate(() => document.querySelector<HTMLElement>("#bar")!.style.maxInlineSize);
+  expect(posta, "o Core restringe a largura na caixa de 145").toBe("145px");
+  await p.evaluate(() => { const b = document.querySelector<HTMLElement>("#bar")!; b.style.setProperty("max-inline-size", "145px", "important"); b.remove(); });
+  await quadros(p);
+  expect(await p.evaluate(() => { const b = (window as unknown as {__barra: HTMLElement}).__barra; return [b.style.getPropertyValue("max-inline-size"), b.style.getPropertyPriority("max-inline-size")]; }))
+    .toEqual(["145px", "important"]);
+  // A do Core, sem nada do app, sai.
+  await abrirGuardas(p, "inline-size:max-content");
+  expect(await p.evaluate(() => document.querySelector<HTMLElement>("#bar")!.style.maxInlineSize)).toBe("145px");
+  await p.evaluate(() => document.querySelector("#bar")!.remove());
+  await quadros(p);
+  expect(await p.evaluate(() => (window as unknown as {__barra: HTMLElement}).__barra.style.maxInlineSize)).toBe("");
+});

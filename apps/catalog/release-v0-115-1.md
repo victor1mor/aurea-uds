@@ -4,7 +4,7 @@ A plain-HTML Toolbar added after the page loads gets its More menu, and the Chip
 
 ## Fixed
 
-- `@aurea-uds/core/js`: a horizontal plain-HTML `Toolbar` added to the page after it loads now also stays on one line and gets its "More" menu. A toolbar removed from the page releases its listeners and observers, closes its menu and returns to its initial state, so the same element put back elsewhere measures its new place again. A "More" button written in your HTML is kept and restored as it was (hidden state and ARIA attributes), and a `max-inline-size` you set yourself is left alone.
+- `@aurea-uds/core/js`: a horizontal plain-HTML `Toolbar` added to the page after it loads now also stays on one line and gets its "More" menu. A toolbar removed from the page releases its listeners and observers, closes its menu and returns to its initial state, so the same element put back elsewhere measures its new place again. A "More" button written in your HTML is kept and restored as it was (hidden state and ARIA attributes) unless you changed them after it started, and a `max-inline-size` you set yourself, `!important` included, is left alone.
 
 ## Site
 

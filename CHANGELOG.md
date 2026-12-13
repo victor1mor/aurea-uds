@@ -548,7 +548,9 @@ ficam fora do repositório, na pasta da auditoria). Cada falha foi reproduzida a
 - **A desmontagem da `Toolbar` de marcação pura respeita o que é do app** (`@aurea-uds/core/js`; achado na revalidação da
   Codex do candidato 0.115.1-b). O "More" escrito no HTML pelo app volta como estava — escondido ou não, sem o
   `aria-haspopup` e o `aria-expanded` que o Core pôs; antes, posta em pé, a barra deixava o botão à vista e sem ação. E a
-  barra que sai solta só o `max-inline-size` que ela mesma pôs: o valor que o app escreveu depois de ligar fica.
+  barra que sai solta só o `max-inline-size` que ela mesma pôs: o valor que o app escreveu depois de ligar fica. E só volta
+  ao de antes o que ainda tem o valor do Core (a revalidação do candidato 0.115.1-c): o `aria-haspopup` que o app escreve
+  no "More" depois de ligar fica, e o `max-inline-size` que o app regrava com `!important` fica, com a prioridade.
 
 ### Site
 

@@ -598,8 +598,9 @@
     }
     // A largura que a PRÓPRIA barra pôs (`max-inline-size`), guardada para a desmontagem soltar só ela: a que o app escreveu
     // depois fica.
-    var larguraPosta = "";
-    function medir() { medirTransbordo(tb, mais); larguraPosta = tb.style.maxInlineSize; }
+    // E o `hidden` que ela deu ao "More" — o que o app mudar depois também fica (a revalidação da 0.115.1-c).
+    var larguraPosta = "", escondidoPosto = mais.hidden;
+    function medir() { medirTransbordo(tb, mais); larguraPosta = tb.style.maxInlineSize; escondidoPosto = mais.hidden; }
     function aoSair() { if (adiada && !menu) { adiada = false; refazer(); } }
     mais.addEventListener("focusout", aoSair);
     var ro = typeof ResizeObserver === "function" ? new ResizeObserver(refazer) : null;
@@ -627,13 +628,15 @@
       mais.removeEventListener("focusout", aoSair);
       var marcados = tb.querySelectorAll("[data-overflowing]");
       for (var k = 0; k < marcados.length; k++) marcados[k].removeAttribute("data-overflowing");
-      if (tb.style.maxInlineSize === larguraPosta) tb.style.maxInlineSize = "";
+      // O Core escreve sem `!important`: o mesmo valor com a prioridade é do app (a revalidação da 0.115.1-c).
+      if (tb.style.maxInlineSize === larguraPosta && !tb.style.getPropertyPriority("max-inline-size")) tb.style.maxInlineSize = "";
       tb.removeAttribute("data-overflow");
       if (criado) mais.remove();
       else {
-        mais.hidden = doApp.hidden;
-        if (doApp.haspopup == null) mais.removeAttribute("aria-haspopup"); else mais.setAttribute("aria-haspopup", doApp.haspopup);
-        if (doApp.expanded == null) mais.removeAttribute("aria-expanded"); else mais.setAttribute("aria-expanded", doApp.expanded);
+        // Volta ao de antes só o que ainda tem o valor do Core; o que o app escreveu depois de ligar fica.
+        if (mais.hidden === escondidoPosto) mais.hidden = doApp.hidden;
+        if (mais.getAttribute("aria-haspopup") === "menu") { if (doApp.haspopup == null) mais.removeAttribute("aria-haspopup"); else mais.setAttribute("aria-haspopup", doApp.haspopup); }
+        if (mais.getAttribute("aria-expanded") === "false") { if (doApp.expanded == null) mais.removeAttribute("aria-expanded"); else mais.setAttribute("aria-expanded", doApp.expanded); }
       }
       desligarDa.delete(tb);
     });
