@@ -538,6 +538,13 @@ ficam fora do repositório, na pasta da auditoria). Cada falha foi reproduzida a
   consertava. Agora a barra que entra também se liga, e a que sai se desliga inteira (o ouvinte de `resize`, os
   observadores, o menu aberto). A prova (`toolbar-mais.spec.ts`) alterna três vezes e conta os ouvintes e os observadores
   vivos; reprova sem a limpeza (13 contra 12). A barra em pé e a do React não mudam.
+- **A mesma `Toolbar` de marcação pura, tirada e recolocada, mede o lugar novo** (`@aurea-uds/core/js`; achado na
+  revalidação da Codex do candidato 0.115.1). A barra que saía se desligava, mas ficava marcada com `data-overflow`: o mesmo
+  nó, recolocado noutro lugar, parecia já ligado e ficava sem observador — as três ações que tinham ido ao "More" a 145
+  continuavam lá a 500, mesmo redimensionando. Agora a barra que sai volta ao estado de antes de ligar (sem a marca, sem os
+  botões escondidos, sem o "More" que o `aurea.js` criou e sem os ouvintes dele), e liga de novo quando volta — também
+  quando é movida na mesma tarefa. A prova tira e recoloca o mesmo nó três vezes, com o menu aberto e fechado, e conta os
+  ouvintes e os observadores.
 
 ### Site
 

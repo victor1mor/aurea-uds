@@ -520,6 +520,8 @@
   }
   function barraComMenu(tb) {
     var mais = tb.querySelector(".toolbar-more");
+    // O "More" que nasce aqui sai com a barra (`desligarDa`); o que veio no HTML fica.
+    var criado = !mais;
     if (!mais) {
       mais = document.createElement("button");
       mais.type = "button"; mais.className = "btn btn-ghost btn-icon toolbar-more";
@@ -578,7 +580,8 @@
       document.addEventListener("pointerdown", fora, true);
       var primeiro = menu.querySelector(".menu-item"); if (primeiro) primeiro.focus();
     }
-    mais.addEventListener("click", function () { if (menu) fechar(true); else abrir(); });
+    function aoClicar() { if (menu) fechar(true); else abrir(); }
+    mais.addEventListener("click", aoClicar);
     var quadro = 0, adiada = false;
     function refazer() {
       cancelAnimationFrame(quadro);
@@ -590,7 +593,8 @@
         medirTransbordo(tb, mais);
       });
     }
-    mais.addEventListener("focusout", function () { if (adiada && !menu) { adiada = false; refazer(); } });
+    function aoSair() { if (adiada && !menu) { adiada = false; refazer(); } }
+    mais.addEventListener("focusout", aoSair);
     var ro = typeof ResizeObserver === "function" ? new ResizeObserver(refazer) : null;
     if (ro) ro.observe(caixaQueLimita(tb));
     window.addEventListener("resize", refazer);
@@ -601,6 +605,10 @@
     if (naRaiz) naRaiz.observe(root, {attributes: true, attributeFilter: ["data-text", "data-contrast", "data-density", "data-brand", "class", "style"]});
     // A barra que sai da página se desliga INTEIRA: nenhum ouvinte e nenhum observador sobra (o Playground do site troca a
     // barra a cada escolha, e cada troca deixava os da anterior vivos).
+    // A barra que sai da página se desliga inteira e VOLTA AO ESTADO DE ANTES DE LIGAR (a revalidação da Codex da 0.115.1):
+    // sem a marca `data-overflow`, sem os botões escondidos, sem a largura presa e sem os ouvintes do "More" (o que nasceu
+    // aqui sai junto). Assim o MESMO nó, recolocado noutro lugar, liga de novo e mede o lugar novo — antes, a marca que
+    // ficava o fazia parecer já ligado, e ele ficava sem observador.
     desligarDa.set(tb, function () {
       cancelAnimationFrame(quadro);
       fechar(false);
@@ -608,6 +616,13 @@
       if (naRaiz) naRaiz.disconnect();
       window.removeEventListener("resize", refazer);
       if (fontes) fontes.removeEventListener("loadingdone", refazer);
+      mais.removeEventListener("click", aoClicar);
+      mais.removeEventListener("focusout", aoSair);
+      var marcados = tb.querySelectorAll("[data-overflowing]");
+      for (var k = 0; k < marcados.length; k++) marcados[k].removeAttribute("data-overflowing");
+      tb.style.maxInlineSize = "";
+      tb.removeAttribute("data-overflow");
+      if (criado) mais.remove();
       desligarDa.delete(tb);
     });
     medirTransbordo(tb, mais);
@@ -624,27 +639,37 @@
     var barras = alvo.querySelectorAll(SELETOR_DA_BARRA);
     for (var b = 0; b < barras.length; b++) barraComMenu(barras[b]);
   }
-  function barrasQueSairam(no) {
+  // A barra ligada que saiu se desliga. Se ela já voltou (o mesmo nó, movido na mesma tarefa), entra na lista para ligar de
+  // novo, no lugar novo.
+  function barrasQueSairam(no, voltaram) {
     var lista = no.classList && no.classList.contains("toolbar") ? [no] : [];
     var dentro = no.getElementsByClassName ? no.getElementsByClassName("toolbar") : [];
     for (var i = 0; i < dentro.length; i++) lista.push(dentro[i]);
     for (var j = 0; j < lista.length; j++) {
       var desligar = desligarDa.get(lista[j]);
-      if (desligar && !lista[j].isConnected) desligar();
+      if (!desligar) continue;
+      desligar();
+      if (lista[j].isConnected) voltaram.push(lista[j]);
     }
   }
   function vigiarBarras() {
     initBarras();
     if (typeof MutationObserver !== "function") return;
     new MutationObserver(function (mudancas) {
+      var voltaram = [];
+      // Primeiro todas as saídas, depois as entradas: um nó movido sai e entra no mesmo lote.
       for (var m = 0; m < mudancas.length; m++) {
-        var saiu = mudancas[m].removedNodes, entrou = mudancas[m].addedNodes;
-        for (var i = 0; i < saiu.length; i++) if (saiu[i].nodeType === 1) barrasQueSairam(saiu[i]);
+        var saiu = mudancas[m].removedNodes;
+        for (var i = 0; i < saiu.length; i++) if (saiu[i].nodeType === 1) barrasQueSairam(saiu[i], voltaram);
+      }
+      for (var n = 0; n < mudancas.length; n++) {
+        var entrou = mudancas[n].addedNodes;
         for (var k = 0; k < entrou.length; k++) {
           var no = entrou[k];
           if (no.nodeType === 1 && no.isConnected && (no.classList.contains("toolbar") || no.getElementsByClassName("toolbar").length)) initBarras(no);
         }
       }
+      for (var v = 0; v < voltaram.length; v++) if (voltaram[v].isConnected) initBarras(voltaram[v]);
     }).observe(root, {childList: true, subtree: true});
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", vigiarBarras);
