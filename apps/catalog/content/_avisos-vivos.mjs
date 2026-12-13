@@ -35,12 +35,13 @@ export function PedidosComChip() {
   const [itens, setItens] = useState(2);
   const [zero, setZero] = useState(false);
   const [escondido, setEscondido] = useState(false);
-  return h(Stack, {gap: "normal", style: largo},
+  // No centro da caixa (a prova `moldura-da-previa`): a peça e os controles na largura deles.
+  return h(Stack, {gap: "normal", align: "center", style: largo},
     h(Cluster, {gap: "loose"},
       h(Chip, {anchor: "top-end", count: itens, showZero: zero, invisible: escondido, tone: "primary", emphasis: "solid"},
         h(IconButton, {icon: "package", variant: "secondary", label: `Orders, ${itens} to ship`})),
       h(Text, {color: "muted", "aria-live": "polite"}, itens ? `${itens} to ship.` : "Nothing to ship.")),
-    h(Cluster, null,
+    h(Cluster, {justify: "center"},
       h(Button, {variant: "secondary", size: "sm", onPress: () => setItens((n) => n + 1)}, "An order arrives"),
       h(Button, {variant: "secondary", size: "sm", onPress: () => setItens(0)}, "Ship them all"),
       h(Switch, {label: "Show zero", checked: zero, onCheckedChange: setZero}),
