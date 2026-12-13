@@ -38,7 +38,7 @@ import {Pedido, CodigoDeVerificacao, SenhaNova} from "./_campos-vivos.mjs";
 import {VitrineDeProdutos, DozeColunas, FotoAteABorda, ListaDeArtigos, PagamentoRecusado, PlanosQueSobem, BuscaVazia, AlinhamentoDoTexto, PerfilCarregando, ColunaEstreita, ColunaDeValores} from "./_leiaute-vivo.mjs";
 // Auditoria Codex, lote C2, grupos W7 e W8 (11/12/2026): as listas que carregam, os avisos e a navegação, funcionando.
 import {ConversaLonga, GaleriaQueCarrega, PainelQueAguenta, EventosAoVivo} from "./_listas-vivas.mjs";
-import {FaixaSemControles, CarrosselSozinho, PaletaSemDica, JanelaQueSegura, VideoParado, BarraDeMenus, BuscaQueEspera} from "./_avisos-vivos.mjs";
+import {FaixaSemControles, CarrosselSozinho, PaletaSemDica, JanelaQueSegura, VideoParado, BarraDeMenus, BuscaQueEspera, PedidosComChip} from "./_avisos-vivos.mjs";
 
 // O lote 124 — os números que rolam no KPI, e o brilho de "trabalhando" no Text, com o botão que liga e desliga.
 function KPIQueRola() {
@@ -60,6 +60,12 @@ function TextoQueBrilha() {
 // A fileira que quebra centraliza cada linha, como a `linha` do `_eixos.mjs` (bloco 1, 23/10/2026).
 export const row = {display: "flex", flexWrap: "wrap", alignItems: "center", justifyContent: "center", gap: "var(--space-3)"};
 const stack = {display: "grid", gap: "var(--space-3)"};
+// Os 18 tons do Chip em três grupos, na ordem da ficha (o exemplo próprio do Chip; o código e o desenho saem daqui).
+const CHIP_GRUPOS = [
+  {nome: "How things are", tons: [["neutral", "Draft"], ["primary", "New"], ["info", "Note"], ["success", "Paid"], ["warning", "Due soon"], ["danger", "Overdue"]]},
+  {nome: "What a process is doing", tons: [["running", "Running"], ["paused", "Paused"], ["offline", "Offline"], ["review", "In review"]]},
+  {nome: "Categories", tons: [["red", "Billing"], ["orange", "Support"], ["green", "Growth"], ["teal", "Data"], ["cyan", "Infra"], ["blue", "Design"], ["violet", "Research"], ["pink", "Brand"]]},
+];
 // O LIMITE DA PEÇA NA CAIXA (06/11/2026): `--demo-limite`, 30rem na largura normal; no modo "Full width" o site o põe
 // em 100% (`_tela-cheia.js`), e a peça ocupa a caixa — antes a caixa crescia e a peça ficava nos 480 (o desenho do
 // FigCraft aprovado pelo Victor). O número continua aqui como reserva: fora do site, nada muda.
@@ -1248,6 +1254,48 @@ export function Actions() {
 </Cluster>`,
     render: () => h(A.Cluster, null, h(A.Chip, {tone: "success"}, "Paid"),
       h(A.Chip, {tone: "primary", emphasis: "solid"}, "New"), h(A.Chip, {tone: "blue"}, "Design")),
+    // Os exemplos PRÓPRIOS do Chip (a revalidação da Codex da 0.115.0, 12/12/2026): antes, os tons e a contagem só
+    // apareciam na página do Badge. Aqui, com o nome Chip: os 18 tons em três grupos e a contagem no canto que some no
+    // zero, mostra o zero e se esconde.
+    examples: [
+      {
+        title: "Every tone, in three groups",
+        description: "Six tones say how things are, four say what a process is doing, and eight are categories with no "
+          + "meaning of their own. The word inside carries the meaning, never the colour alone.",
+        code: `<Stack gap="normal">
+  <Cluster>
+    ${CHIP_GRUPOS[0].tons.map(([t, n]) => `<Chip tone="${t}">${n}</Chip>`).join("\n    ")}
+  </Cluster>
+  <Cluster>
+    ${CHIP_GRUPOS[1].tons.map(([t, n]) => `<Chip tone="${t}">${n}</Chip>`).join("\n    ")}
+  </Cluster>
+  <Cluster>
+    ${CHIP_GRUPOS[2].tons.map(([t, n]) => `<Chip tone="${t}">${n}</Chip>`).join("\n    ")}
+  </Cluster>
+</Stack>`,
+        render: () => h(A.Stack, {gap: "normal"}, ...CHIP_GRUPOS.map((g) => h(A.Stack, {key: g.nome, gap: "tight"},
+          h(A.Text, {color: "muted", size: "sm"}, g.nome),
+          h(A.Cluster, null, ...g.tons.map(([t, n]) => h(A.Chip, {key: t, tone: t}, n)))))),
+      },
+      {
+        title: "A count on the corner: zero, and hidden",
+        description: "With anchor, the chip is the count on the corner of something else. It disappears at zero; "
+          + "showZero keeps a 0. invisible hides the count without moving the button — while it loads, for example. "
+          + "Add orders, ship them all, and turn the two switches.",
+        code: `const [items, setItems] = useState(2);
+const [zero, setZero] = useState(false);
+const [hidden, setHidden] = useState(false);
+
+<Chip anchor="top-end" count={items} showZero={zero} invisible={hidden} tone="primary" emphasis="solid">
+  <IconButton icon="package" variant="secondary" label={\`Orders, \${items} to ship\`} />
+</Chip>
+<Button variant="secondary" size="sm" onPress={() => setItems((n) => n + 1)}>An order arrives</Button>
+<Button variant="secondary" size="sm" onPress={() => setItems(0)}>Ship them all</Button>
+<Switch label="Show zero" checked={zero} onCheckedChange={setZero} />
+<Switch label="Hide the count" checked={hidden} onCheckedChange={setHidden} />`,
+        render: () => h(PedidosComChip),
+      },
+    ],
   },
   Cluster: {
     code: `<Cluster>
