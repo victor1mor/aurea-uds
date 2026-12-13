@@ -524,6 +524,45 @@ como deveria funcionar"*.
 
 ---
 
+## [0.115.1] — 2026-12-13
+
+**As correções da revalidação independente da Codex da 0.115.0** (12 e 13/12/2026; o relatório, a matriz e a devolutiva
+ficam fora do repositório, na pasta da auditoria). Cada falha foi reproduzida antes da mudança, com a prova que reprova na
+0.115.0 e passa aqui.
+
+### Corrigido
+
+- **A `Toolbar` de marcação pura que entra DEPOIS de a página abrir ganha o "More"** (`@aurea-uds/core/js`). O `aurea.js`
+  ligava o menu só nas barras que existiam ao abrir. O palco de testes do site troca a prévia a cada escolha, e a barra
+  deitada que voltava depois da em pé ficava em duas linhas (88 de altura, a 320 e a 390), sem o botão; só a recarga
+  consertava. Agora a barra que entra também se liga, e a que sai se desliga inteira (o ouvinte de `resize`, os
+  observadores, o menu aberto). A prova (`toolbar-mais.spec.ts`) alterna três vezes e conta os ouvintes e os observadores
+  vivos; reprova sem a limpeza (13 contra 12). A barra em pé e a do React não mudam.
+
+### Site
+
+- **A página do `Chip` com os exemplos dela**: os 18 tons em três grupos e a contagem no canto de um botão, que some no zero,
+  mostra o zero (`showZero`) e se esconde sem mover o botão (`invisible`). Antes, esses valores só apareciam na página do
+  `Badge`. Aprovado pelo Victor na bancada (*"Só o Chip"*). As outras páginas mudam só na numeração dos exemplos.
+
+### Ferramentas (não vão nos pacotes)
+
+- **A montagem do site pelos pacotes e a trava do Copy numa pasta com espaço, no Windows** (`scripts/executar.mjs`): o pnpm
+  e o npm rodavam com `shell: true`, que junta os argumentos sem aspas, e o caminho `C:\Problemas aurea\…` chegava partido.
+  Medido numa cópia da 0.115.0 numa pasta com espaço, com os `dist` escondidos: pelos tarballs e pelo npm, 1.502 arquivos e
+  os 17 comparados iguais aos da produção.
+- **O teste no Android volta a rodar**: a conferência das props do app de prova (`apps/native-smoke/conferir-props.mjs`)
+  reprovava desde a 0.62.0, porque `CheckboxProps` e `IconButtonProps` viraram `type` composto; o `rodar.mjs` parava no
+  passo 2. E a tela de abertura ganha os blocos da barra de etapas e da data.
+
+### Fica aberto
+
+- **O foco do `DatePicker` do nativo no navegador** (o campo invisível por cima do gatilho). A borda de foco foi mostrada na
+  bancada e não foi aprovada; o Victor pediu o calendário da própria Aurea no lugar do calendário do navegador. As cinco
+  exceções continuam na lista do alto contraste.
+
+---
+
 ## [0.115.0] — 2026-12-12
 
 **A segunda leva das correções da auditoria independente da Codex** (10 a 12/12/2026; os relatórios e a devolutiva ficam
