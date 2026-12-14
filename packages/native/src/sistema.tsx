@@ -44,6 +44,8 @@ import {FotoAmpliada, Image} from "./midia.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
 import {useEntradaNova, TextoQueTroca} from "./vida.js";
+import {useCamada, CamadaPresa} from "./menu.js";
+import {CalendarioDoNavegador} from "./calendario.js";
 import type {AureaTokens} from "./tokens.js";
 
 const folha = criarFolha((t: AureaTokens) => ({
@@ -237,6 +239,19 @@ export function DatePicker({
     style,
   ];
 
+  // O AUR-017 (o DP-CAL-NATIVO, 14/12/2026): NO NAVEGADOR, a data abre o CALENDÁRIO DA AUREA, na janela presa ao gatilho
+  // — e não mais o do navegador, por um campo invisível por cima do gatilho (o E16). O gatilho é a parada de Tab, com o
+  // foco à vista, e o Enter e o Espaço abrem. A hora (`mode="time"`) continua no campo do navegador, logo abaixo.
+  if (Platform.OS === "web" && mode === "date") {
+    return (
+      <DataNoNavegador pele={pele} rotulo={campo?.label} texto={value ? texto : vazio} descricao={campo?.hint}
+        invalido={!!campo?.invalido} inativo={!!inativo} value={value} minimumDate={minimumDate} maximumDate={maximumDate}
+        onChange={onChange} testID={testID}>
+        {conteudo}
+      </DataNoNavegador>
+    );
+  }
+
   if (Platform.OS === "web") {
     // O gatilho vira só desenho: sem toque, fora do Tab e escondido do leitor de tela. Quem recebe
     // o toque, o foco e o nome é o campo do navegador, por cima dele.
@@ -299,6 +314,40 @@ export function DatePicker({
           onChange={receber}
         />
       )}
+    </>
+  );
+}
+
+/**
+ * O `DatePicker` de data NO NAVEGADOR (o AUR-017): o gatilho da Aurea abre o calendário da Aurea na janela presa a ele (a
+ * mesma do `Popover`). Escolher fecha a janela e devolve o foco ao gatilho; o Esc e o clique fora fecham sem escolher.
+ * A data nova guarda a hora que o `value` já tinha (como o seletor do aparelho).
+ */
+function DataNoNavegador({pele, rotulo, texto, descricao, invalido, inativo, value, minimumDate, maximumDate, onChange, testID, children}: {
+  pele: StyleProp<ViewStyle>; rotulo?: string; texto: string; descricao?: string; invalido: boolean; inativo: boolean;
+  value?: Date; minimumDate?: Date; maximumDate?: Date; onChange?: (d: Date) => void; testID?: string; children: React.ReactNode;
+}) {
+  const gatilho = (
+    <Pressable testID={testID} disabled={inativo} role="button" aria-haspopup="dialog"
+      accessibilityLabel={rotulo ? `${rotulo}, ${texto}` : texto} accessibilityHint={descricao}
+      aria-invalid={invalido || undefined} {...estadoAcessivel({disabled: inativo})} style={pele}>
+      {children}
+    </Pressable>
+  );
+  const c = useCamada(gatilho);
+  return (
+    <>
+      {c.gatilho}
+      <CamadaPresa c={c} side="bottom" label={rotulo ?? texto} testID={testID ? `${testID}-calendario` : undefined}>
+        <CalendarioDoNavegador valor={value} minimo={minimumDate} maximo={maximumDate}
+          testID={testID ? `${testID}-grade` : undefined}
+          aoEscolher={(dia) => {
+            const d = new Date((value ?? new Date()).getTime());
+            d.setFullYear(dia.getFullYear(), dia.getMonth(), dia.getDate());
+            c.fechar();
+            onChange?.(d);
+          }} />
+      </CamadaPresa>
     </>
   );
 }

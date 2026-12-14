@@ -72,6 +72,8 @@
       "dist/barranav.js",
       "dist/busca.d.ts",
       "dist/busca.js",
+      "dist/calendario.d.ts",
+      "dist/calendario.js",
       "dist/chart.d.ts",
       "dist/chart.js",
       "dist/contraste.d.ts",
