@@ -15,9 +15,32 @@ import type {Page} from "@playwright/test";
 // aqui custa uma página.
 export const QUEDA_DO_WEBKIT = /WebKit encountered an internal error/;
 
-type Navegavel = Pick<Page, "goto">;
+type Navegavel = Pick<Page, "goto"> & Partial<Pick<Page, "route" | "unroute">>;
+
+// A PÁGINA 404 COMO O SITE A SERVE (AUR-016, decisão do Victor de 14/12/2026: "Testar como no site"). A `404.html` leva
+// `<base href="/">`, porque a Cloudflare a serve em QUALQUER endereço (/a/b/c) e os caminhos dela têm de sair da raiz do
+// site. No servidor dos testes o site mora em `/apps/catalog/`, e sem isto a página abria sem a folha. Enquanto a 404 está
+// aberta, e só os pedidos que saem DELA, a raiz vira `/apps/catalog/` — como na Cloudflare, onde a raiz é o site. A página
+// continua passando por TODAS as cobranças da varredura; nenhuma outra página tem o caminho trocado (um caminho errado
+// noutra página continua dando 404 e reprovando).
+const RAIZ_DO_SITE = "/apps/catalog/";
+const PAGINA_404 = /\/404\.html$/;
+const naRaizDoSite = new WeakSet<object>();
+const comoNoSite = (rota: Parameters<Parameters<Page["route"]>[1]>[0]) => {
+  const pedido = rota.request(), de = pedido.frame()?.url() ?? "";
+  const alvo = new URL(pedido.url());
+  if (!PAGINA_404.test(new URL(de || pedido.url()).pathname) || alvo.pathname.startsWith(RAIZ_DO_SITE)
+    || alvo.origin !== new URL(de || pedido.url()).origin) return rota.fallback();
+  alvo.pathname = RAIZ_DO_SITE + alvo.pathname.replace(/^\//, "");
+  return rota.continue({url: alvo.toString()});
+};
 
 export async function abrir(page: Navegavel, url: string, aviso?: (texto: string) => void): Promise<void> {
+  if (page.route && page.unroute) {
+    const e404 = PAGINA_404.test(url);
+    if (e404 && !naRaizDoSite.has(page)) { await page.route("**/*", comoNoSite); naRaizDoSite.add(page); }
+    if (!e404 && naRaizDoSite.has(page)) { await page.unroute("**/*", comoNoSite); naRaizDoSite.delete(page); }
+  }
   try {
     await page.goto(url);
   } catch (e) {

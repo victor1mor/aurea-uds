@@ -3157,7 +3157,9 @@ const paginas = [
 // (/a/b/c), e por isso leva `<base href="/">`: os endereços relativos do site saem da raiz. E carrega a busca, não a
 // vitrine do Início.
 function paginaQueNaoExiste() {
-  const corpo = h("div", {className: "site-404"}, h(A.EmptyState, {icon: "compass", title: "This page does not exist",
+  // O h1 da página (decisão do Victor, 14/12/2026: "h1 escondido"): só para o leitor de tela; o título que se vê é o do
+  // `EmptyState`, que passa a h2 por baixo dele. A tela não muda, e nenhuma peça muda.
+  const corpo = h("div", {className: "site-404"}, h("h1", {className: "sr-only"}, "Page not found"), h(A.EmptyState, {icon: "compass", titleAs: "h2", title: "This page does not exist",
     description: "The address may be mistyped, or the page moved. Search the site, or start from one of these.",
     action: h(A.Cluster, {justify: "center"},
       h(A.Button, {variant: "primary", href: "./index.html"}, "Go to the home page"),
