@@ -22,7 +22,6 @@
 import {createElement as h, Fragment, useEffect, useRef, useState} from "react";
 import * as A from "../../../packages/react/dist/index.js";
 // As cores do código, para o exemplo do `CodeBlock` (lote V, 20/10/2026).
-import {highlightCode} from "../../../packages/react/dist/code-highlight.js";
 // Os módulos de motor opcional vêm por subpath — o catálogo consome a biblioteca como um
 // consumidor consome, e é assim que se descobre se a fronteira da Fase 9 é usável. Os pesados (gráficos, editor,
 // grade, mapa, QR) moram no `_starters-motores.mjs` desde 21/10/2026; aqui fica o calendário, que é leve.
@@ -1163,86 +1162,6 @@ const [rotating, setRotating] = useState(false);
       defaultMonth: MES_FIXO, today: MES_FIXO,
       selected: {from: new Date(2026, 7, 12), to: new Date(2026, 7, 18)},
       disabled: {before: new Date(2026, 7, 6)}}),
-  },
-  CodeBlock: {
-    description: "Code to read and copy. With lineNumbers, the number of each line; with highlight, the colors — pass "
-      + "highlightCode from @aurea-uds/react/code-highlight (its grammars are optional peers). Without them, plain text.",
-    code: `import {CodeBlock} from "@aurea-uds/react";
-import {highlightCode} from "@aurea-uds/react/code-highlight";
-
-<CodeBlock language="tsx" copyable lineNumbers highlight={highlightCode}>
-  {code}
-</CodeBlock>`,
-    render: () => h("div", {style: wide}, h(A.CodeBlock, {language: "tsx", copyable: true, lineNumbers: true, highlight: highlightCode},
-      `import {Button} from "@aurea-uds/react";
-
-// Saves the draft, then goes back.
-export function Actions() {
-  return <Button variant="primary" size="sm">Save</Button>;
-}`)),
-    examples: [
-      {
-        title: "With a file name",
-        description: "filename puts a head on the block: the file name on the left and, with copyable, Copy written out " +
-          "(it turns to Copied). The block becomes a card, and a long line wraps instead of scrolling.",
-        code: `<CodeBlock filename="terminal" language="bash" copyable>
-  pnpm add @aurea-uds/react @aurea-uds/core @aurea-uds/fonts @aurea-uds/icons
-</CodeBlock>`,
-        render: () => h("div", {style: wide}, h(A.CodeBlock, {filename: "terminal", language: "bash", copyable: true},
-          "pnpm add @aurea-uds/react @aurea-uds/core @aurea-uds/fonts @aurea-uds/icons")),
-      },
-      {
-        title: "Example box",
-        description: "preview turns the block into an example box. previewLayout=\"tabs\" (the default) switches between Preview " +
-          "and Code; previewLayout=\"stacked\" puts the example on top and the code under it, collapsed past five lines with " +
-          "Expand code.",
-        code: `<CodeBlock language="tsx" copyable lineNumbers preview={<Button variant="primary">Save</Button>} previewLayout="stacked">
-  {code}
-</CodeBlock>`,
-        render: () => h("div", {style: {...wide, display: "grid", gap: "var(--space-4)"}},
-          ...["tabs", "stacked"].map(v => h(A.CodeBlock, {key: v, language: "tsx", copyable: true, lineNumbers: true, highlight: highlightCode, previewLayout: v,
-            preview: h(A.Button, {variant: "primary"}, "Save")},
-            `import {Button} from "@aurea-uds/react";\n\nexport function Example() {\n  return (\n    <Button variant="primary">Save</Button>\n  );\n}`))),
-      },
-      // As três variações do lote 125 (30/11/2026 — a bancada, o Victor: "Aprovo as três").
-      {
-        title: "Wrap long lines",
-        description: "wrap makes a long line wrap instead of scrolling sideways. With lineNumbers, the rest of the line starts " +
-          "under the code, not under the number. A block with filename wraps by default; wrap={false} makes it scroll.",
-        code: `<CodeBlock language="tsx" copyable lineNumbers highlight={highlightCode} wrap>
-  {code}
-</CodeBlock>`,
-        render: () => h("div", {style: wide}, h(A.CodeBlock, {language: "tsx", copyable: true, lineNumbers: true, highlight: highlightCode, wrap: true},
-          `import {Button} from "@aurea-uds/react";\n\nexport function Save({onSave, disabled}: {onSave: () => void; disabled?: boolean}) {\n  return <Button onPress={onSave} disabled={disabled} aria-describedby="save-help">Save changes</Button>;\n}`)),
-      },
-      {
-        title: "Highlighted lines and diff",
-        description: "highlightedLines calls out lines with a light fill in the brand color and a bar at the start. diff marks " +
-          "the lines that were removed (red, −) and added (green, +). Lines count from 1. The sign is not copied, and screen " +
-          "readers hear Removed line and Added line.",
-        code: `<CodeBlock language="tsx" lineNumbers highlight={highlightCode} highlightedLines={[4]}>
-  {code}
-</CodeBlock>
-<CodeBlock language="tsx" lineNumbers highlight={highlightCode} diff={{removed: [5], added: [6]}}>
-  {code}
-</CodeBlock>`,
-        render: () => h("div", {style: {...wide, display: "grid", gap: "var(--space-4)"}},
-          h(A.CodeBlock, {language: "tsx", lineNumbers: true, highlight: highlightCode, highlightedLines: [4]},
-            `import {KPI} from "@aurea-uds/react";\n\nexport function Total({items}: {items: Item[]}) {\n  const sum = items.reduce((t, i) => t + i.price, 0);\n  return <KPI label="Total" value={sum} />;\n}`),
-          h(A.CodeBlock, {language: "tsx", lineNumbers: true, highlight: highlightCode, diff: {removed: [5], added: [6]}},
-            `import {KPI} from "@aurea-uds/react";\n\nexport function Total({items}: {items: Item[]}) {\n  const sum = items.reduce((t, i) => t + i.price, 0);\n  return <KPI label="Total" value={sum} />;\n  return <KPI label="Total" value={sum} format="currency" />;\n}`)),
-      },
-      {
-        title: "Collapse long code",
-        description: "maxLines shows only that many lines, fading out, with Expand code at the bottom (Collapse code once open). " +
-          "Shorter code shows in full, without the button.",
-        code: `<CodeBlock language="tsx" copyable lineNumbers highlight={highlightCode} maxLines={8}>
-  {code}
-</CodeBlock>`,
-        render: () => h("div", {style: wide}, h(A.CodeBlock, {language: "tsx", copyable: true, lineNumbers: true, highlight: highlightCode, maxLines: 8},
-          `import {Card, KPI, Stack} from "@aurea-uds/react";\n\nconst items = [\n  {label: "Sales", value: 128400},\n  {label: "Orders", value: 1204},\n  {label: "Customers", value: 342},\n  {label: "Returns", value: 12},\n];\n\nexport function Overview() {\n  return (\n    <Stack gap="loose">\n      {items.map((i) => (\n        <Card key={i.label}>\n          <KPI label={i.label} value={i.value} />\n        </Card>\n      ))}\n    </Stack>\n  );\n}`)),
-      },
-    ],
   },
   Chip: {
     description: "Another name for Badge: the same component, the same props, the same look. "
