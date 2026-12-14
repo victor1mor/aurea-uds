@@ -29,19 +29,26 @@ async function moldura(p: Page, arq: string) {
   return {el, f};
 }
 
-/** Todo dia do mês na tela: dentro da moldura, e o ponto do meio dele, na página, é a própria moldura. */
+/** Todo dia do mês na tela: dentro da moldura, e o ponto do meio dele, na página, é a própria moldura.
+ *  A moldura CRESCE depois de o calendário abrir (o tamanho novo chega por mensagem da página de dentro, ADR-0093): a
+ *  conta se refaz até a moldura terminar de crescer, no tempo do `expect` (decisão do Victor, 14/12/2026: "Pode esperar
+ *  crescer"; a CI mediu antes do crescimento e acusou os dias de baixo). A exigência é a mesma: se a moldura não crescer,
+ *  os dias de baixo continuam fora e a prova reprova. */
 async function diasDentro(p: Page, el: Locator, f: FrameLocator) {
-  const caixa = (await el.boundingBox())!;
   const dias = await f.locator(".date-picker-popover td:not([data-outside]) button").all();
   expect(dias.length).toBeGreaterThan(27);
-  const fora: string[] = [];
-  for (const d of dias) {
-    const b = (await d.boundingBox())!;
-    const dentro = b.y >= caixa.y && b.y + b.height <= caixa.y + caixa.height;
-    const quem = await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName ?? null, [b.x + b.width / 2, b.y + b.height / 2]);
-    if (!dentro || quem !== "IFRAME") fora.push(`${await d.textContent()} (y ${Math.round(b.y - caixa.y)}, ponto: ${quem})`);
-  }
-  expect(fora, "dias fora da moldura ou sem clique").toEqual([]);
+  const contarFora = async () => {
+    const caixa = (await el.boundingBox())!;
+    const fora: string[] = [];
+    for (const d of dias) {
+      const b = (await d.boundingBox())!;
+      const dentro = b.y >= caixa.y && b.y + b.height <= caixa.y + caixa.height;
+      const quem = await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName ?? null, [b.x + b.width / 2, b.y + b.height / 2]);
+      if (!dentro || quem !== "IFRAME") fora.push(`${await d.textContent()} (y ${Math.round(b.y - caixa.y)}, ponto: ${quem})`);
+    }
+    return fora;
+  };
+  await expect.poll(contarFora, {message: "dias fora da moldura ou sem clique"}).toEqual([]);
 }
 
 const abrirCalendario = async (f: FrameLocator) => {
