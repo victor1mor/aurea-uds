@@ -147,6 +147,15 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       await abrir(page, q);
       const PONTAS = `(() => { const c = ${em("carrossel", ".carousel")}; return [getComputedStyle(c, "::before").opacity, getComputedStyle(c, "::after").opacity,
         getComputedStyle(c, "::after").backdropFilter]; })()`;
+      // O navegador SEM linha do tempo de rolagem (o Firefox 151, medido em 14/12/2026: `CSS.supports("animation-timeline:
+      // scroll()")` falso) fica com o corte de antes, como o core escreve: nenhuma faixa, nenhuma máscara na trilha. A prova
+      // confere ESSE caminho ali, e o embaçado onde ele existe (o Chromium e o WebKit) — o critério de antes não muda.
+      if (!(await page.evaluate(() => CSS.supports("animation-timeline:scroll()")))) {
+        expect(await page.evaluate(`(() => { const c = ${em("carrossel", ".carousel")}, t = c.querySelector(".carousel-track");
+          return [getComputedStyle(c, "::before").content, getComputedStyle(c, "::after").content, getComputedStyle(t).maskImage]; })()`))
+          .toEqual(["none", "none", "none"]);
+        return;
+      }
       expect(await page.evaluate(PONTAS)).toEqual(["0", "1", "blur(4px)"]);
       await page.evaluate(`(() => { const t = ${em("carrossel", ".carousel-track")}; t.style.scrollBehavior = "auto"; t.scrollLeft = t.scrollWidth; })()`);
       await expect.poll(() => page.evaluate(PONTAS)).toEqual(["1", "0", "blur(4px)"]);
