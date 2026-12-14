@@ -1,5 +1,5 @@
 import {createElement as h} from "react";
-import {IconButton, ButtonGroup, Card, Badge, Toolbar, ToolbarSeparator, Toggle} from "../../../../packages/react/dist/index.js";
+import {IconButton, ButtonGroup, Card, Badge, Toolbar, ToolbarButton, ToolbarSeparator, Toggle} from "../../../../packages/react/dist/index.js";
 
 const row = {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-2)"};
 const between = {...row, justifyContent: "space-between", width: "min(420px,100%)"};
@@ -56,20 +56,22 @@ export default [
     variant: "Outline",
     name: "Canvas controls",
     description: "Zoom and fit in a toolbar: one tab stop for the set, a name for each glyph.",
-    uses: ["Toolbar", "IconButton", "ToolbarSeparator"],
+    uses: ["Toolbar", "ToolbarButton", "IconButton", "ToolbarSeparator"],
+    // Cada botão entra pelo `ToolbarButton` (a reauditoria da Codex da 0.115.1, a mesma causa do AUR-019): solto na barra,
+    // ele era uma parada de Tab a mais e as setas não andavam.
     code: [
       '<Toolbar label="Canvas">',
-      '  <IconButton icon="magnifying-glass-plus" label="Zoom in" variant="outline" />',
-      '  <IconButton icon="magnifying-glass-minus" label="Zoom out" variant="outline" />',
+      '  <ToolbarButton variant="outline" render={<IconButton icon="magnifying-glass-plus" label="Zoom in" variant="outline" />} />',
+      '  <ToolbarButton variant="outline" render={<IconButton icon="magnifying-glass-minus" label="Zoom out" variant="outline" />} />',
       '  <ToolbarSeparator />',
-      '  <IconButton icon="arrows-in-simple" label="Fit to screen" variant="outline" />',
+      '  <ToolbarButton variant="outline" render={<IconButton icon="arrows-in-simple" label="Fit to screen" variant="outline" />} />',
       '</Toolbar>',
     ].join("\n"),
     render: () => h(Toolbar, {label: "Canvas"},
-      h(IconButton, {icon: "magnifying-glass-plus", label: "Zoom in", variant: "outline"}),
-      h(IconButton, {icon: "magnifying-glass-minus", label: "Zoom out", variant: "outline"}),
+      h(ToolbarButton, {variant: "outline", render: h(IconButton, {icon: "magnifying-glass-plus", label: "Zoom in", variant: "outline"})}),
+      h(ToolbarButton, {variant: "outline", render: h(IconButton, {icon: "magnifying-glass-minus", label: "Zoom out", variant: "outline"})}),
       h(ToolbarSeparator),
-      h(IconButton, {icon: "arrows-in-simple", label: "Fit to screen", variant: "outline"})),
+      h(ToolbarButton, {variant: "outline", render: h(IconButton, {icon: "arrows-in-simple", label: "Fit to screen", variant: "outline"})})),
   },
   {
     variant: "Danger",
