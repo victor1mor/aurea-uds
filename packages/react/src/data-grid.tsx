@@ -5,7 +5,7 @@
 // SUBPATH PRÓPRIO (ver ./qrcode): é o único componente que precisa do @tanstack/react-table,
 // que é peer OPCIONAL. Table, DataList, KPI e Timeline ficam em /data-display sem essa conta.
 import React, {type InputHTMLAttributes, type RefAttributes} from "react";
-import {useTable, tableFeatures, rowSortingFeature, columnFilteringFeature, globalFilteringFeature, columnFacetingFeature, rowPaginationFeature, rowSelectionFeature, columnVisibilityFeature, columnSizingFeature, columnResizingFeature, createSortedRowModel, createFilteredRowModel, createPaginatedRowModel, createFacetedRowModel, createFacetedUniqueValues, filterFns, sortFns, flexRender, type Column, type ColumnDef as ColumnDefDoMotor, type FilterFn, type RowData, type SortingState, type RowSelectionState, type ColumnFiltersState, type ColumnVisibilityState, type ColumnSizingState, type PaginationState, type Updater} from "@tanstack/react-table";
+import {useTable, tableFeatures, rowSortingFeature, columnFilteringFeature, globalFilteringFeature, columnFacetingFeature, rowPaginationFeature, rowSelectionFeature, columnVisibilityFeature, columnSizingFeature, columnResizingFeature, createSortedRowModel, createFilteredRowModel, createPaginatedRowModel, createFacetedRowModel, createFacetedUniqueValues, filterFns, sortFns, flexRender, type Column, type ColumnDef as ColumnDefDoMotor, type CreatedFilterFn, type CreatedSortFn, type RowModel, type Table as TabelaDoMotor, type TableFeature, type TableFeatures, type FilterFn, type RowData, type SortingState, type RowSelectionState, type ColumnFiltersState, type ColumnVisibilityState, type ColumnSizingState, type PaginationState, type Updater} from "@tanstack/react-table";
 import {cx, useAureaStrings, stateSeverity, type UniversalState} from "./internal.js";
 import {useDirection} from "@base-ui/react/direction-provider";
 import {proprio} from "./pure.js";
@@ -36,7 +36,26 @@ export type VisibilityState=ColumnVisibilityState;
 // A paginação e as facetas ficam SEMPRE registradas: o conjunto não pode mudar entre uma renderização e outra. Sem
 // `pageSize`, a grade diz ao motor `manualPagination` (ele devolve as linhas sem cortar), que é o que a 8 fazia sem o
 // `getPaginationRowModel`. A faceta só varre os dados quando uma coluna pede a contagem.
-const recursosDaGrade=tableFeatures({
+// O TIPO ESCRITO (14/12/2026, a reauditoria): sem ele, o `tsc` escrevia no `data-grid.d.ts` o tipo inferido, com um
+// `import("…")` por item — e o nome do módulo em cada um saía do jeito que as pastas estavam instaladas: na instalação
+// padrão do pnpm, `@tanstack/react-table`; com o armazém virtual fora do projeto, `@tanstack/table-core`, um pacote que
+// quem instala a Aurea não tem direto. O tipo é o mesmo que o motor devolve (o `tableFeatures` confere a atribuição);
+// escrito com os nomes do `@tanstack/react-table`, a declaração publicada sai igual em qualquer instalação.
+type ModeloDaGrade=(table:TabelaDoMotor<any,any>)=>()=>RowModel<any,any>;
+type FiltrosDaGrade={[K in "arrIncludes"|"arrIncludesAll"|"arrHas"|"arrIncludesSome"|"between"|"betweenInclusive"|"empty"|"endsWith"|
+  "equals"|"equalsString"|"equalsStringSensitive"|"inDateRange"|"inNumberRange"|"includesString"|"includesStringSensitive"|
+  "notEmpty"|"startsWith"|"weakEquals"]:CreatedFilterFn<any,any>};
+type OrdensDaGrade={[K in "alphanumeric"|"alphanumericCaseSensitive"|"basic"|"datetime"|"text"|"textCaseSensitive"]:CreatedSortFn<any,any>};
+type RecursosDaGrade={
+  columnFilteringFeature:TableFeature;globalFilteringFeature:TableFeature;columnFacetingFeature:TableFeature;
+  rowSortingFeature:TableFeature;rowPaginationFeature:TableFeature;rowSelectionFeature:TableFeature;
+  columnVisibilityFeature:TableFeature;columnSizingFeature:TableFeature;columnResizingFeature:TableFeature;
+  filteredRowModel:ModeloDaGrade;sortedRowModel:ModeloDaGrade;paginatedRowModel:ModeloDaGrade;
+  facetedRowModel:(table:TabelaDoMotor<any,any>,columnId:string)=>()=>RowModel<any,any>;
+  facetedUniqueValues:(table:TabelaDoMotor<TableFeatures,any>,columnId:string)=>()=>Map<any,number>;
+  filterFns:FiltrosDaGrade;sortFns:OrdensDaGrade;
+};
+const recursosDaGrade:RecursosDaGrade=tableFeatures({
   columnFilteringFeature,globalFilteringFeature,columnFacetingFeature,rowSortingFeature,rowPaginationFeature,
   rowSelectionFeature,columnVisibilityFeature,columnSizingFeature,columnResizingFeature,
   filteredRowModel:createFilteredRowModel(),sortedRowModel:createSortedRowModel(),paginatedRowModel:createPaginatedRowModel(),
