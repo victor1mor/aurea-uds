@@ -38,7 +38,11 @@ overrides:
   # que o @expo/code-signing-certificates pede. So' devDependencies do @aurea-uds/native (> expo >
   # @expo/cli); nenhum tarball a contem. Com isto sai o aceite de 01/10/2026 (GHSA-86w9-cpqp-85rv, a
   # faixa dele e' <=1.4.0), como o registro dele previa.
-  node-forge: '^1.4.2'
+  # 14/12/2026 (a reauditoria, AUR-022): mais cinco na mesma linha, ate' a 1.4.3 (GHSA-6889-vf6x-f3g5 e
+  # GHSA-w73w-hhm4-q25p, `low`; GHSA-w4xr-hqv8-ch44, GHSA-j8rw-jp99-435v e GHSA-6cv4-p8m7-4r25, moderados),
+  # lidos em `gh api advisories/<id>`. A 1.4.4 corrige todos; a ultima e' a 1.4.5 (medido com `npm view`),
+  # e cabe no `^1.4.0` que o @expo/code-signing-certificates 0.0.6 pede. Continua so' FERRAMENTA.
+  node-forge: '^1.4.5'
   # GHSA-6j4f-fj2g-mc7p e GHSA-qhr7-859c-m2p7 (altos, 30/09/2026): brace-expansion >=4.0.0
   # <5.0.11. Chega por UM caminho, de ferramenta — @aurea-uds/native (devDependencies) >
   # @react-native-community/datetimepicker > expo > @expo/cli > ... > minimatch 10 > brace-expansion.
@@ -87,7 +91,11 @@ overrides:
   # `.pattern`, `.negate` e `.match` — tudo continua na 14 e na 11 (lido nas declaracoes publicadas delas). O que a 14 e
   # a 11 tiraram (`makeRe`, `Minimatch#regexp`, `walk()` devolvendo Set) ninguem daqui usa. Saem quando o Expo pedir as
   # versoes corrigidas sozinho.
-  'glob@>=9.0.0 <14.0.2': '^14.0.2'
+  # 14/12/2026 (a reauditoria): dois moderados novos, GHSA-qxr8-q827-836c (glob >=13.0.5 <=14.0.5, o `ignore` sem o
+  # limite de expansao de chaves) e GHSA-c6wh-w8c3-cv3g (glob <=14.0.5, o `ignore` absoluto ignorado quando o
+  # `root`/`cwd` tem chaves), lidos em `gh api advisories/<id>`. A 14.0.6 corrige os dois; o teto subiu de <14.0.2 para
+  # <14.0.6 e o alvo para ^14.0.6 — a mesma linha 14 que este override ja' punha (na arvore so' havia a 14.0.3).
+  'glob@>=9.0.0 <14.0.6': '^14.0.6'
   # 01/12/2026: GHSA-cf2h-pxjq-68xw (high, publicado em 01/12 as 18:00 UTC; reprovou a auditoria do `main` sem nenhuma
   # dependencia nossa mudar): minimatch >=11.0.0 <=11.0.6 compila em tempo quadratico um padrao longo com curingas (uma
   # regressao da 11.0.0). Lido na pagina do alerta (`gh api advisories/GHSA-cf2h-pxjq-68xw`): 11.0.7 e' a corrigida.
@@ -110,6 +118,12 @@ overrides:
   # maior. Saem quando os de cima pedirem as corrigidas sozinhos.
   'ws@>=7.0.0 <7.5.14': '^7.5.14'
   'ws@>=8.0.0 <8.23.0': '^8.23.0'
+  # 14/12/2026 (a reauditoria): GHSA-6jpm-p5cq-9q44 (moderado, publicado em 01/12): terser >=5.0.0 <5.51.3 deixa vazar o
+  # `sourcesContent` do mapa de entrada. Lido em `gh api advisories/GHSA-6jpm-p5cq-9q44`; a 5.51.3 corrige, a ultima e' a
+  # 5.51.4 (medido com `npm view`). Na arvore so' a 5.51.2, por FERRAMENTA: o vite (que o tem como par opcional) e o
+  # metro-minify-terser (o empacotador do React Native, pelas devDependencies do nativo e pelo catalogo). Nenhum pacote
+  # da Aurea passa pelo terser: os sete saem do `tsc` e de copia. Mesma linha 5, dentro do `^5.x` de quem pede.
+  'terser@>=5.0.0 <5.51.3': '^5.51.3'
 
 auditConfig:
   # SEM ACEITE NENHUM desde 06/11/2026 (a auditoria externa, A-004). Os tres que havia morreram, cada um medido:
@@ -122,4 +136,16 @@ auditConfig:
   # Sobra um aviso `low` (deepmerge, GHSA-gcqx-w48m-w2h4, sem correcao publicada), so' de ferramenta (> expo >
   # @expo/config) — abaixo do `--audit-level=high` da CI, entao nao precisa de aceite.
   # Alerta novo sem correcao volta para ca', com o registro como os de antes: o que e', por onde chega, por que aceitar.
-  ignoreGhsas: []
+  #
+  # 14/12/2026 (a reauditoria) — SOBRA, sem aceite e sem esconder (moderados, abaixo do `--audit-level=high` da CI, que
+  # continua os mostrando): tres do css-what <8.1.0 (GHSA-4x64-245j-54h4, GHSA-2xp8-p559-r942, GHSA-9j36-46c5-8qff,
+  # publicados em 10/12/2026). Chega pelo react-native-svg > css-select 5 > css-what 6 — e o react-native-svg e' PAR do
+  # @aurea-uds/native, entao chega tambem ao app de quem o usa. Nao ha correcao compativel: a 8.1.0 e' so' ESM
+  # (`"type": "module"`) e o css-select 5, que o pede `^6`, e' CommonJS; o css-select que aceita a 8 e' o 7, e o
+  # react-native-svg mais novo (15.16.2, medido com `npm view`) continua pedindo `css-select ^5.1.0`. Forcar a 8 trocaria
+  # duas versoes maiores por baixo do react-native-svg. O css-what so' roda no modulo `css` do react-native-svg (`SvgCss`,
+  # `SvgCssUri`, `inlineStyles`), que o @aurea-uds/native nao importa (nenhum uso no `packages/native/src`), e nenhum
+  # pacote do site o leva (as folhas `live*.js` nao tem o codigo dele). Sai quando o react-native-svg pedir o css-select 7.
+
+minimumReleaseAgeExclude:
+  - node-forge@1.4.5

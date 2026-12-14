@@ -2,6 +2,7 @@ import {test, expect, type Page} from "@playwright/test";
 import {createElement as el} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import * as A from "../../packages/react/dist/index.js";
+import {MEIA_UNIDADE_DE_LEIAUTE, desvio} from "./subpixel";
 
 // AN-07 · o `Progress` sem total, com apoio e com tom — 03/10/2026. Um consumidor novo mediu:
 // trabalho que ainda está contando os arquivos aparecia como 0%, como se estivesse parado.
@@ -68,19 +69,37 @@ test("Progress sem total, com menos movimento: a barra inteira, apagada, parada"
   expect(m.animacoes).toBe(0);
 });
 
+const medirApoio = (p: Page) => p.evaluate(() => {
+  const apoio = document.querySelector(".progress-detail")!, trilho = document.querySelector(".progress")!;
+  const a = apoio.getBoundingClientRect(), t = trilho.getBoundingClientRect(), s = getComputedStyle(apoio);
+  return {direita: [a.right, t.right], vao: t.top - a.bottom, letra: s.fontSize, numeros: s.fontVariantNumeric,
+    trilho: t.height, preenchido: document.querySelector(".progress > span")!.getBoundingClientRect().width / t.width};
+});
+
 test("Progress: o apoio no alto à direita, a 4 do trilho, em algarismos de largura igual", async ({page: p, baseURL}) => {
   await abrir(p, baseURL, "apoio", barra({value: 64, label: "Enviando", detail: "2,3 MB/s · 12 s"}));
-  const m = await p.evaluate(() => {
-    const apoio = document.querySelector(".progress-detail")!, trilho = document.querySelector(".progress")!;
-    const a = apoio.getBoundingClientRect(), t = trilho.getBoundingClientRect(), s = getComputedStyle(apoio);
-    return {direita: [a.right, t.right], vao: t.top - a.bottom, letra: s.fontSize, numeros: s.fontVariantNumeric,
-      trilho: t.height, preenchido: document.querySelector(".progress > span")!.getBoundingClientRect().width / t.width};
-  });
-  expect(m.direita[0]).toBe(m.direita[1]);
+  const m = await medirApoio(p);
+  // a mesma borda: no Firefox, 360 contra 360,00001525878906 (o resto da conversão, `subpixel.ts`)
+  expect(desvio(m.direita[0], m.direita[1])).toBeLessThan(MEIA_UNIDADE_DE_LEIAUTE);
   expect(m.vao).toBe(4);
   expect(m.letra).toBe("14px");
   expect(m.numeros).toBe("tabular-nums");
   // E o trilho continua o de antes.
   expect(m.trilho).toBe(8);
   expect(m.preenchido).toBeCloseTo(0.64, 2);
+});
+
+// A prova de que a tolerância de cima não esconde desvio: o apoio deslocado 1 px (o que se vê) e 1/64 de px (a menor
+// diferença que o Chromium e o WebKit desenham; no Firefox, 1/60) reprova a mesma conta. Sem deslocar, ela passa.
+test("Progress: a medida da borda do apoio reprova um desvio de 1 px e de uma unidade de leiaute", async ({page: p, baseURL}) => {
+  await abrir(p, baseURL, "apoio-desvio", barra({value: 64, label: "Enviando", detail: "2,3 MB/s · 12 s"}));
+  const conta = async (px: number) => {
+    await p.evaluate((px) => { (document.querySelector(".progress-detail") as HTMLElement).style.translate = `${-px}px 0`; }, px);
+    const m = await medirApoio(p);
+    return desvio(m.direita[0], m.direita[1]);
+  };
+  expect(await conta(0)).toBeLessThan(MEIA_UNIDADE_DE_LEIAUTE);
+  expect(await conta(1)).toBeGreaterThanOrEqual(MEIA_UNIDADE_DE_LEIAUTE);
+  expect(await conta(1 / 64)).toBeGreaterThanOrEqual(MEIA_UNIDADE_DE_LEIAUTE);
+  expect(await conta(1 / 60)).toBeGreaterThanOrEqual(MEIA_UNIDADE_DE_LEIAUTE);
 });

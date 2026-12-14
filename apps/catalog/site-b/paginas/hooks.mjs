@@ -93,10 +93,12 @@ export default function hooks(site) {
   // que o cartão, canto 16. O copiar é o do core (`data-aurea-copy`, o mesmo do `CodeBlock`).
   // A língua do bloco (AUR-010, a auditoria da Codex, 10/12/2026): o exemplo é TypeScript e sai como arquivo inteiro, com
   // os imports; a assinatura é um RESUMO da API (`toast.add({title, …}) // → id`), e não código para colar — é texto.
-  const blocoDeCodigo = (rotulo, nome, codigo, lingua) => h("div", {className: "hk-bloco", "data-aurea-copy-scope": "", "data-language": lingua},
-    h("div", {className: "hk-bloco-cabeca"}, h("p", {className: "hk-cap"}, rotulo),
-      h(A.Button, {variant: "tertiary", size: "md", type: "button", "data-aurea-copy": "", "aria-label": `Copy the ${nome} ${rotulo.toLowerCase()}`}, "Copy")),
-    h("pre", {className: "hk-caixa", tabIndex: 0}, h("code", null, codigo)));
+  // AUR-016 (P6, bancada de 14/12/2026): a caixa do código é o `CodeBlock` da Aurea (com o copiar e a língua dele), e não um
+  // <pre> com o botão do lado escrito à mão. O rótulo continua em cima.
+  const blocoDeCodigo = (rotulo, nome, codigo, lingua) => h("div", {className: "hk-bloco", "data-language": lingua},
+    h("p", {className: "hk-cap"}, rotulo),
+    // `wrap`: a caixa é estreita (meia coluna), e a linha longa rolando de lado passava por baixo do botão de copiar.
+    h(A.CodeBlock, {language: lingua, copyable: true, wrap: true}, codigo));
   const secao = (g, n) => h("section", {key: g.name, className: "hk-sec", id: g.name, "aria-labelledby": `${g.name}-h`},
     h("div", {className: "hk-cabeca"},
       h("span", {className: "cat-familia-num"}, num(n)),
