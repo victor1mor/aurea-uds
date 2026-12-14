@@ -39,6 +39,10 @@ import {VitrineDeProdutos, DozeColunas, FotoAteABorda, ListaDeArtigos, Pagamento
 // Auditoria Codex, lote C2, grupos W7 e W8 (11/12/2026): as listas que carregam, os avisos e a navegação, funcionando.
 import {ConversaLonga, GaleriaQueCarrega, PainelQueAguenta, EventosAoVivo} from "./_listas-vivas.mjs";
 import {FaixaSemControles, CarrosselSozinho, PaletaSemDica, JanelaQueSegura, VideoParado, BarraDeMenus, BuscaQueEspera, PedidosComChip} from "./_avisos-vivos.mjs";
+// O botão de recolher em todos os jeitos (a reauditoria da Codex da 0.115.1, as 43 linhas só em composição): o padrão do
+// AppShell entra também na página do próprio AppShell, onde se procura o `AppShell.SidebarToggle`.
+import PADROES_DO_SHELL from "./patterns/AppShell.mjs";
+const BOTAO_EM_CADA_JEITO = PADROES_DO_SHELL.find((p) => p.name === "The collapse button in every look");
 
 // O lote 124 — os números que rolam no KPI, e o brilho de "trabalhando" no Text, com o botão que liga e desliga.
 function KPIQueRola() {
@@ -453,6 +457,10 @@ export default {
           h(A.Field, {label: "Search the inbox"}, h(A.Input, {placeholder: "Sender or subject"})),
           h("p", null, "Read the ", h(A.Link, {href: "#"}, "inbox guide"), "."),
           h(A.Button, {variant: "primary"}, "New message")),
+      },
+      {
+        title: BOTAO_EM_CADA_JEITO.name, description: BOTAO_EM_CADA_JEITO.description.replace(/`/g, ""), code: BOTAO_EM_CADA_JEITO.code,
+        embed: true, layoutProprio: true, tituloProprio: true, render: BOTAO_EM_CADA_JEITO.render,
       },
     ],
   },
@@ -3002,8 +3010,8 @@ const [first, last] = range;
   ContainerScope: {
     code: `<ContainerScope>
   <Toolbar orientation={{base: "vertical", container: {sm: "horizontal"}}}>
-    <Button>Save</Button>
-    <Button>Discard</Button>
+    <ToolbarButton variant="primary">Save</ToolbarButton>
+    <ToolbarButton variant="primary">Discard</ToolbarButton>
   </Toolbar>
 </ContainerScope>`,
     // Dois contêineres lado a lado, MESMA viewport: é o que a primitive existe para permitir, e
@@ -3012,7 +3020,8 @@ const [first, last] = range;
       ...[220, 480].map((w) => h(A.ContainerScope, {key: w, style: {inlineSize: w, padding: "var(--space-3)",
         background: "var(--surface-2)", borderRadius: "var(--radius-lg)"}},
         h(A.Toolbar, {label: `Actions, ${w}`, orientation: {base: "vertical", container: {sm: "horizontal"}}},
-          h(A.Button, null, "Save"), h(A.Button, null, "Discard"))))),
+          // Pelo `ToolbarButton` (a mesma causa do AUR-019, a reauditoria da 0.115.1): soltos, eram duas paradas de Tab.
+          h(A.ToolbarButton, {variant: "primary"}, "Save"), h(A.ToolbarButton, {variant: "primary"}, "Discard"))))),
   },
 
   useResponsiveValue: {

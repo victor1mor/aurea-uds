@@ -2,7 +2,7 @@
 // rodando pelo `react-native-web`. Os exemplos mostram todo valor das props do tipo (`api-surface-native.json`).
 import {createElement as h, useState} from "react";
 import {View} from "react-native";
-import {Button} from "../../../../packages/native/dist/index.js";
+import {Button, Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 const linha = {flexDirection: "row", flexWrap: "wrap", alignItems: "center", gap: 12};
@@ -19,6 +19,18 @@ function Segurar() {
   const [feito, setFeito] = useState(false);
   return h(Button, {appearance: "outline", tone: "danger", leadingIcon: feito ? "check" : "trash", holdConfirmed: feito,
     onHoldConfirm: () => { setFeito(true); setTimeout(() => setFeito(false), 2600); }}, feito ? "Deleted" : "Hold to delete");
+}
+
+// O botão de ligar (`pressed`, a reauditoria da Codex da 0.115.1): um começa ligado (`true`), o outro desligado (`false`);
+// o toque troca, e o leitor de tela ouve "pressed" ou "not pressed".
+function Ligar() {
+  const [bold, setBold] = useState(true);
+  const [italic, setItalic] = useState(false);
+  return h(View, {style: {gap: 12}},
+    emLinha([
+      h(Button, {key: "b", pressed: bold, leadingIcon: bold ? "check" : undefined, onPress: () => setBold(!bold)}, "Bold"),
+      h(Button, {key: "i", pressed: italic, leadingIcon: italic ? "check" : undefined, onPress: () => setItalic(!italic)}, "Italic")]),
+    h(Text, {tone: "muted"}, `Bold is ${bold ? "on" : "off"}. Italic is ${italic ? "on" : "off"}.`));
 }
 
 // O texto do ocupado (o lote 149), igual ao da web.
@@ -111,6 +123,16 @@ export default {
   {idle ? "Publish" : busy ? "Publishing" : "Published"}
 </Button>`,
       render: () => h(Publicar),
+    },
+    {
+      title: "On and off",
+      description: "pressed makes it a toggle: true is on, false is off, and the screen reader says which. Bold starts on, Italic off; a tap flips each one. Without a tone, a toggle stays neutral.",
+      code: `const [bold, setBold] = useState(true);
+const [italic, setItalic] = useState(false);
+
+<Button pressed={bold} leadingIcon={bold ? "check" : undefined} onPress={() => setBold(!bold)}>Bold</Button>
+<Button pressed={italic} leadingIcon={italic ? "check" : undefined} onPress={() => setItalic(!italic)}>Italic</Button>`,
+      render: () => h(Ligar),
     },
     {
       title: "Hold to confirm",
