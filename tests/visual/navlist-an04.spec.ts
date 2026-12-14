@@ -16,7 +16,9 @@ test("NavList: a foto no começo, os sinais antes do valor, e o nome inteiro par
     {id: "bia", label: "Bia", description: "Tudo certo", href: "#bia", avatar: {fallback: "BI"}}]})));
   const url = `${baseURL}/__navlist-an04`;
   await p.route(url, r => r.fulfill({contentType: "text/html; charset=utf-8",
-    body: `<!doctype html><html data-theme="dark"><head>
+    // O `<meta charset>` também (14/12/2026): o WebKit do Linux leu o corpo atendido pela prova como Latin-1, apesar do
+    // `charset` do cabeçalho, e o nome saía "AtÃ© amanhÃ£" — a página de prova, não a peça.
+    body: `<!doctype html><html data-theme="dark"><head><meta charset="utf-8">
       <link rel="stylesheet" href="/packages/fonts/dist/fonts.css">
       <link rel="stylesheet" href="/packages/core/dist/aurea.css"></head>
       <body style="width:360px">${lista}</body></html>`}));
