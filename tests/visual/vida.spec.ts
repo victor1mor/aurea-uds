@@ -103,7 +103,9 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       await page.mouse.move(trilho.x + trilho.width + 80, alca.y + alca.height / 2, {steps: 12}); await page.waitForTimeout(150);
       const escala = await page.locator(".slider-elastic .slider-track").evaluate((t) => t.style.scale);
       expect(Number(escala.split(" ")[0])).toBeGreaterThan(1.02);
-      expect(await page.locator(".slider-elastic .slider-tag").evaluate((t) => getComputedStyle(t).opacity)).toBe("1");
+      // a etiqueta aparece por uma transição de opacidade: o WebKit leu "0.99999" no fim dela (a rodada semanal de
+      // 14/12/2026). Espera-se a etiqueta INTEIRA, ainda com o trilho esticado (o mouse continua apertado).
+      await expect.poll(() => page.locator(".slider-elastic .slider-tag").evaluate((t) => getComputedStyle(t).opacity)).toBe("1");
       // o valor de verdade é o do motor: a alça foi à ponta, e o trilho esticado não o passa do máximo
       expect(await page.locator(".slider-elastic input[type=range]").evaluate((i: HTMLInputElement) => [i.value, i.max])).toEqual(["100", "100"]);
       // soltar FORA da peça (a 80 da ponta) também solta o elástico: o trilho volta ao repouso e a peça deixa de arrastar
