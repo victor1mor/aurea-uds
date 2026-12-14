@@ -25,17 +25,6 @@ export type {SortingState, RowSelectionState, ColumnFiltersState, ColumnSizingSt
 // A 9 chama este de `ColumnVisibilityState`; o nome que a Aurea publicou fica, com a mesma forma (`Record<string, boolean>`).
 export type VisibilityState=ColumnVisibilityState;
 
-// C-14 (o lote 111, 26/11/2026): o motor passou da TanStack Table 8 para a 9 (9.3.1), antes da 1.0, porque o `ColumnDef`
-// dele é fronteira pública da grade. Na 9 cada tabela diz QUAIS recursos usa (`tableFeatures`), e os tipos levam esse
-// conjunto como primeiro parâmetro (`ColumnDef<TFeatures, TData, TValue>`). O conjunto da grade é UM só e fixo — é o que
-// ela usava na 8, recurso por recurso —, e o `ColumnDef` que a Aurea entrega já vem com ele: o app continua escrevendo
-// `ColumnDef<Linha>`. Os registros inteiros de `filterFns` e `sortFns` entram porque, na 9, uma função escolhida pelo
-// NOME só existe se estiver registrada: o `"auto"` do filtro de coluna (medido: sem o registro, o filtro de texto não
-// deixa passar nada) e todo nome que o app escreve na coluna (`filterFn: "equals"`, `sortFn: "alphanumeric"`).
-//
-// A paginação e as facetas ficam SEMPRE registradas: o conjunto não pode mudar entre uma renderização e outra. Sem
-// `pageSize`, a grade diz ao motor `manualPagination` (ele devolve as linhas sem cortar), que é o que a 8 fazia sem o
-// `getPaginationRowModel`. A faceta só varre os dados quando uma coluna pede a contagem.
 // O TIPO ESCRITO (14/12/2026, a reauditoria): sem ele, o `tsc` escrevia no `data-grid.d.ts` o tipo inferido, com um
 // `import("…")` por item — e o nome do módulo em cada um saía do jeito que as pastas estavam instaladas: na instalação
 // padrão do pnpm, `@tanstack/react-table`; com o armazém virtual fora do projeto, `@tanstack/table-core`, um pacote que
@@ -55,6 +44,17 @@ type RecursosDaGrade={
   facetedUniqueValues:(table:TabelaDoMotor<TableFeatures,any>,columnId:string)=>()=>Map<any,number>;
   filterFns:FiltrosDaGrade;sortFns:OrdensDaGrade;
 };
+// C-14 (o lote 111, 26/11/2026): o motor passou da TanStack Table 8 para a 9 (9.3.1), antes da 1.0, porque o `ColumnDef`
+// dele é fronteira pública da grade. Na 9 cada tabela diz QUAIS recursos usa (`tableFeatures`), e os tipos levam esse
+// conjunto como primeiro parâmetro (`ColumnDef<TFeatures, TData, TValue>`). O conjunto da grade é UM só e fixo — é o que
+// ela usava na 8, recurso por recurso —, e o `ColumnDef` que a Aurea entrega já vem com ele: o app continua escrevendo
+// `ColumnDef<Linha>`. Os registros inteiros de `filterFns` e `sortFns` entram porque, na 9, uma função escolhida pelo
+// NOME só existe se estiver registrada: o `"auto"` do filtro de coluna (medido: sem o registro, o filtro de texto não
+// deixa passar nada) e todo nome que o app escreve na coluna (`filterFn: "equals"`, `sortFn: "alphanumeric"`).
+//
+// A paginação e as facetas ficam SEMPRE registradas: o conjunto não pode mudar entre uma renderização e outra. Sem
+// `pageSize`, a grade diz ao motor `manualPagination` (ele devolve as linhas sem cortar), que é o que a 8 fazia sem o
+// `getPaginationRowModel`. A faceta só varre os dados quando uma coluna pede a contagem.
 const recursosDaGrade:RecursosDaGrade=tableFeatures({
   columnFilteringFeature,globalFilteringFeature,columnFacetingFeature,rowSortingFeature,rowPaginationFeature,
   rowSelectionFeature,columnVisibilityFeature,columnSizingFeature,columnResizingFeature,
