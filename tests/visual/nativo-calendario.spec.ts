@@ -5,7 +5,7 @@ import {test, expect, type Page, type Locator} from "@playwright/test";
 // controle fechado tinha duas paradas de Tab, e a do campo invisível não mostrava o foco (opacidade 0), nem nas cores
 // forçadas. Aqui, usado como numa página: o Tab e o Shift+Tab, o foco à vista, abrir pelo teclado e pelo clique, andar
 // pelos dias, escolher, cancelar, o Esc e a volta do foco, os limites, os tamanhos, o desativado, o toque; na Gold e na
-// Ember, no claro e no escuro; e o foco nas cores forçadas.
+// Ember, no claro e no escuro; e o foco nas cores forçadas. E a hora, com o seletor da Aurea (o Victor, 14/12/2026).
 // Provado contra o defeito: com o `sistema.tsx` da 0.115.1 montado, todos reprovam (o gatilho não é botão e o Tab cai no
 // campo invisível).
 
@@ -76,6 +76,9 @@ for (const {marca, tema} of COMBINACOES) {
       await expect(gatilho).toHaveAttribute("aria-expanded", "true");
       await expect.poll(async () => (await foco(p))?.nome).toMatch(/October 23, 2026/);
       expect((await foco(p))?.visivel, "o foco à vista no dia").toBe(true);
+      // a grade é UMA parada de Tab: só o dia da vez está no Tab (as setas andam pelos outros)
+      expect(await p.evaluate(() => [...document.querySelectorAll('[role="grid"] [role="button"]')]
+        .filter((e) => (e as HTMLElement).tabIndex >= 0).map((e) => e.getAttribute("aria-label")))).toEqual([expect.stringMatching(/October 23, 2026/)]);
       // as setas andam um dia e uma semana; PageDown e PageUp, um mês; Home e End, a semana
       await p.keyboard.press("ArrowRight");
       await expect.poll(async () => (await foco(p))?.nome).toMatch(/October 24, 2026/);
@@ -188,14 +191,69 @@ test("o desativado fica fora do Tab e não abre", async ({page: p}) => {
   expect(erros).toEqual([]);
 });
 
-test("os modos: a data abre o calendário da Aurea; a hora continua no campo do navegador", async ({page: p}) => {
+test("os modos: a data abre o calendário da Aurea, e a hora o seletor de hora da Aurea", async ({page: p}) => {
   const {ex, erros} = await abrir(p, "modes");
   await ex.getByRole("button", {name: /^Start date, /}).click();
   await expect(grade(p)).toBeVisible();
   await p.keyboard.press("Escape");
   await expect(grade(p)).toHaveCount(0);
-  await expect(ex.locator('input[type="time"]')).toHaveCount(1);
-  await expect(ex.locator('input[type="date"]')).toHaveCount(0);
+  await expect(ex.locator("input")).toHaveCount(0);
+  expect(erros).toEqual([]);
+});
+
+// A HORA (o Victor, 14/12/2026: *"Seletor da Aurea"*): o gatilho é UMA parada de Tab, com o foco à vista; abre com o foco
+// na hora escolhida; as setas andam, o Enter escolhe; a hora deixa a janela aberta, o minuto escolhe e fecha; o foco volta.
+test("a hora: uma parada de Tab com o foco à vista; o teclado e o clique escolhem a hora e o minuto", async ({page: p}) => {
+  const {ex, erros} = await abrir(p, "modes");
+  const gatilho = ex.getByRole("button", {name: /^Start time, /});
+  await expect(gatilho).toHaveAttribute("aria-label", /9:30 AM$/);
+  await gatilho.focus();
+  await p.keyboard.press("Shift+Tab");
+  await p.keyboard.press("Tab");
+  const f = await foco(p);
+  expect(f?.nome).toMatch(/^Start time, /);
+  expect(f?.visivel, "o foco à vista no gatilho da hora").toBe(true);
+  await p.keyboard.press("Tab");
+  expect((await foco(p))?.nome).not.toMatch(/^Start time, /);
+  await p.keyboard.press("Shift+Tab");
+  // Enter abre, com o foco na hora 9
+  await p.keyboard.press("Enter");
+  const horas = p.getByRole("listbox", {name: "Hour"}), minutos = p.getByRole("listbox", {name: "Minute"});
+  await expect(horas).toBeVisible();
+  await expect.poll(async () => (await foco(p))?.nome).toBe("9");
+  expect((await foco(p))?.visivel, "o foco à vista na hora").toBe(true);
+  // cada coluna é UMA parada de Tab: só a opção da vez está no Tab
+  expect(await p.evaluate(() => [...document.querySelectorAll('[role="listbox"]')].map((l) => [...l.querySelectorAll('[role="option"]')]
+    .filter((e) => (e as HTMLElement).tabIndex >= 0).map((e) => e.textContent)))).toEqual([["9"], ["30"], ["AM"]]);
+  // a seta de baixo leva ao 10, o Enter escolhe: o gatilho já diz 10:30, e a janela fica aberta
+  await p.keyboard.press("ArrowDown");
+  await expect.poll(async () => (await foco(p))?.nome).toBe("10");
+  await p.keyboard.press("Enter");
+  await expect(gatilho).toHaveAttribute("aria-label", /10:30 AM$/);
+  await expect(horas).toBeVisible();
+  // o Tab vai à coluna do minuto, no 30; a seta de baixo duas vezes leva ao 40; o Enter escolhe e fecha
+  await p.keyboard.press("Tab");
+  await expect.poll(async () => (await foco(p))?.nome).toBe("30");
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("Enter");
+  await expect(horas).toHaveCount(0);
+  await expect(gatilho).toHaveAttribute("aria-label", /10:40 AM$/);
+  await expect.poll(async () => (await foco(p))?.nome).toMatch(/^Start time, 10:40 AM$/);
+  // o clique: PM e o minuto 15
+  await gatilho.click();
+  await p.getByRole("listbox", {name: "AM/PM"}).getByRole("option", {name: "PM"}).click();
+  await expect(gatilho).toHaveAttribute("aria-label", /10:40 PM$/);
+  await minutos.getByRole("option", {name: "15"}).click();
+  await expect(horas).toHaveCount(0);
+  await expect(gatilho).toHaveAttribute("aria-label", /10:15 PM$/);
+  // o Esc fecha sem escolher
+  await gatilho.click();
+  await expect(horas).toBeVisible();
+  await p.keyboard.press("Escape");
+  await expect(horas).toHaveCount(0);
+  await expect(gatilho).toHaveAttribute("aria-label", /10:15 PM$/);
+  await expect.poll(async () => (await foco(p))?.nome).toMatch(/^Start time, /);
   expect(erros).toEqual([]);
 });
 
@@ -228,6 +286,17 @@ test.describe("cores forçadas", () => {
     await p.keyboard.press("Tab");
     expect((await foco(p))?.visivel).toBe(true);
     await p.screenshot({path: test.info().outputPath("foco-gatilho-cores-forcadas.png")});
+    // o gatilho da hora também
+    const hora = p.locator("#modes .nativo-previa").getByRole("button", {name: /^Start time, /});
+    await hora.scrollIntoViewIfNeeded();
+    await hora.focus();
+    await p.keyboard.press("Shift+Tab");
+    await p.keyboard.press("Tab");
+    expect((await foco(p))?.nome).toMatch(/^Start time, /);
+    expect((await foco(p))?.visivel, "o foco à vista no gatilho da hora").toBe(true);
+    await p.screenshot({path: test.info().outputPath("foco-hora-cores-forcadas.png")});
+    await g.scrollIntoViewIfNeeded();
+    await g.focus();
     await p.keyboard.press("Enter");
     await expect.poll(async () => (await foco(p))?.nome).toMatch(/October 23, 2026/);
     expect((await foco(p))?.visivel).toBe(true);

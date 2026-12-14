@@ -48,6 +48,10 @@ describe("AUR-017 · no navegador, a data abre o calendário da Aurea", () => {
     expect(String(grade["aria-label"])).toMatch(/2026/);
     expect(dia(2026, 10, 23).focusable, "o escolhido é a parada de Tab da grade").toBe(true);
     expect(dia(2026, 10, 22).focusable).toBe(false);
+    // e o `tabIndex` explícito: no navegador, o `react-native-web` não tira do Tab só pelo `focusable={false}` (medido:
+    // os 42 dias ficavam no Tab)
+    expect(dia(2026, 10, 23).tabIndex).toBe(0);
+    expect(dia(2026, 10, 22).tabIndex).toBe(-1);
     const celula = __instancias("View").filter((v) => v.role === "gridcell" && v["aria-selected"] === true);
     expect(celula.length, "um dia escolhido").toBeGreaterThan(0);
     expect(__aberturas, "o seletor da biblioteca não entra no navegador").toHaveLength(0);
@@ -86,5 +90,41 @@ describe("AUR-017 · no navegador, a data abre o calendário da Aurea", () => {
     expect(g.accessibilityHint, "o erro do Field chega ao leitor de tela").toBe("Data vencida");
     render(<Envolve><DatePicker testID="x" disabled /></Envolve>);
     expect(ultimo("x").disabled).toBe(true);
+  });
+
+  // A hora (o Victor, 14/12/2026: *"Seletor da Aurea"*): o mesmo gatilho abre o seletor de hora da Aurea (\`relogio.tsx\`).
+  it("mode=time: o gatilho é um botão que abre o seletor; a hora escolhida guarda o dia; o minuto fecha", () => {
+    const mudar = vi.fn();
+    const {container} = render(<Envolve><DatePicker testID="d" mode="time" value={new Date(2026, 8, 8, 9, 30)} onChange={mudar} /></Envolve>);
+    expect(container.querySelector("input"), "nenhum campo do navegador").toBeNull();
+    expect(ultimo("d").role).toBe("button");
+    expect(ultimo("d")["aria-haspopup"]).toBe("dialog");
+    abrir();
+    const listas = __instancias("View").filter((v) => v.role === "listbox");
+    expect(listas.length, "a hora e o minuto (e AM/PM no relógio de 12 horas)").toBeGreaterThanOrEqual(2);
+    // a hora escolhida (9) é a parada de Tab da coluna dela, marcada
+    const hora9 = ultimo("d-horas-hora-9");
+    expect(hora9["aria-selected"]).toBe(true);
+    expect(hora9.focusable).toBe(true);
+    expect(hora9.tabIndex).toBe(0);
+    expect(ultimo("d-horas-hora-8").tabIndex, "uma parada de Tab por coluna").toBe(-1);
+    // escolher a hora 10 (de manhã, como o valor): o valor muda e a janela fica aberta
+    act(() => { (ultimo("d-horas-hora-10").onPress as () => void)(); });
+    expect(mudar).toHaveBeenCalledTimes(1);
+    let d: Date = mudar.mock.calls[0][0];
+    expect([d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()]).toEqual([2026, 8, 8, 10, 30]);
+    expect(ultimo("d")["aria-expanded"], "a hora não fecha").toBe(true);
+    // o minuto muda e fecha
+    act(() => { (ultimo("d-horas-minuto-45").onPress as () => void)(); });
+    d = mudar.mock.calls[1][0];
+    expect([d.getDate(), d.getHours(), d.getMinutes()]).toEqual([8, 9, 45]);
+    expect(ultimo("d")["aria-expanded"], "o minuto fecha").toBe(false);
+  });
+
+  it("mode=time: o minuto do valor fora dos 5 em 5 também aparece, escolhido", () => {
+    render(<Envolve><DatePicker testID="d" mode="time" value={new Date(2026, 8, 8, 9, 32)} /></Envolve>);
+    abrir();
+    expect(ultimo("d-horas-minuto-32")["aria-selected"]).toBe(true);
+    expect(ultimo("d-horas-minuto-30")["aria-selected"]).toBe(false);
   });
 });

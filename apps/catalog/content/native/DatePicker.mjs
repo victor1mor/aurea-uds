@@ -1,7 +1,7 @@
 // O DatePicker do nativo no site (bloco 1, o grupo 1 — 23/10/2026). Todo valor das props do tipo em exemplo.
 // No aparelho o toque abre o diálogo do sistema; no navegador (`react-native-web`), a data abre o calendário da Aurea (o
-// AUR-017, 14/12/2026 — era o do próprio navegador, por um campo invisível por cima do gatilho, o E16) e a hora continua no
-// campo do navegador. Cada exemplo guarda a própria data.
+// AUR-017, 14/12/2026 — era o do próprio navegador, por um campo invisível por cima do gatilho, o E16) e a hora o seletor
+// de hora da Aurea. Cada exemplo guarda a própria data.
 import {createElement as h, useState} from "react";
 import {Field} from "../../../../packages/native/dist/index.js";
 import {DatePicker} from "../../../../packages/native/dist/sistema.js";
@@ -25,7 +25,7 @@ function Lembrete() {
 
 export default {
   install: 'import {DatePicker} from "@aurea-uds/native/system";',
-  description: "A field that opens the platform's own date or time picker: Aurea draws the trigger, the calendar is the system's — and in the browser, a date opens Aurea's own calendar. One date, no range. It lives in @aurea-uds/native/system, with @react-native-community/datetimepicker as an optional peer.",
+  description: "A field that opens the platform's own date or time picker: Aurea draws the trigger, the calendar is the system's — and in the browser, Aurea's own calendar or time picker. One date, no range. It lives in @aurea-uds/native/system, with @react-native-community/datetimepicker as an optional peer.",
   api: {
     value: "The chosen date (controlled). There is no range on native: one Date.",
     onChange: "Called with the picked Date. The system dialog closes on its own; cancelling it calls nothing.",
@@ -38,7 +38,7 @@ export default {
     size: "The field height, the same steps as Select and Input: 40, 48 and 56.",
     disabled: "The trigger does not open.",
     style: "Added to the trigger, after the Aurea skin.",
-    testID: "The id for tests. In the browser, a date's calendar window gets the same id with -calendario, and a time's field the same id with -campo.",
+    testID: "The id for tests. In the browser, the window that opens gets the same id with -calendario (a date) or -relogio (a time).",
   },
   examples: [
     {

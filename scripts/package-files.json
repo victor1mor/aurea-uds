@@ -118,6 +118,8 @@
       "dist/numero.js",
       "dist/overlays.d.ts",
       "dist/overlays.js",
+      "dist/relogio.d.ts",
+      "dist/relogio.js",
       "dist/rolagem.d.ts",
       "dist/rolagem.js",
       "dist/screen.d.ts",

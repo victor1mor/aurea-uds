@@ -46,6 +46,7 @@ import {useAureaStrings, useAureaTokens} from "./theme.js";
 import {useEntradaNova, TextoQueTroca} from "./vida.js";
 import {useCamada, CamadaPresa} from "./menu.js";
 import {CalendarioDoNavegador} from "./calendario.js";
+import {RelogioDoNavegador} from "./relogio.js";
 import type {AureaTokens} from "./tokens.js";
 
 const folha = criarFolha((t: AureaTokens) => ({
@@ -55,9 +56,6 @@ const folha = criarFolha((t: AureaTokens) => ({
     ...canto(t.size.radiusControl),
   },
   invalido: contornoDeErro(t),
-  // No navegador o texto e o ícone vão numa caixa escondida do leitor de tela (E16): a mesma
-  // fileira do gatilho, ocupando a largura dele.
-  mioloWeb: {flex: 1, flexDirection: "row", alignItems: "center", justifyContent: "space-between"},
   desabilitado: {opacity: t.size.opacityDisabled},
   // R-22 (02/10/2026), a "B" da prancha: miniatura QUADRADA de 64 — o `Avatar` `lg` da
   // referência, e a medida que o botão de pôr foto passou a ter também (era 72, número à mão) — e o X
@@ -89,44 +87,11 @@ const folha = criarFolha((t: AureaTokens) => ({
 const foraDoX = (t: AureaTokens) =>
   (t.size.touchControlHSm + Math.max(t.size.touchControlHSm, t.size.targetMin)) / 2;
 
-// E16 (09/10/2026) · NO NAVEGADOR, o calendário "deles" é o do NAVEGADOR. A biblioteca de data não
-// tem versão web: o arquivo genérico dela devolve `null` e só avisa no console — tocar no campo não
-// abria nada (achado do app rodando no `react-native-web`). A saída é o `<input type="date">` do
-// próprio navegador, INVISÍVEL e POR CIMA do nosso gatilho: a pele continua a nossa, o toque cai no
-// campo do navegador, e é ele que o leitor de tela anuncia. Por cima, e não escondido e aberto por
-// código, porque o `showPicker()` não existe no Safari do iPhone (dados de compatibilidade do MDN,
-// 8.1.5): lá quem abre o seletor é o toque no próprio campo. No computador, o clique chama o
-// `showPicker()` (Chrome e Edge 99, Firefox 101, Safari 17.4).
-// E o ícone de calendário do próprio campo, esticado sobre ele inteiro: o clique vira um clique de
-// verdade no ícone, e o navegador abre o seletor SEM o `showPicker()`. É o que vale dentro de uma
-// página de outro endereço (moldura), onde o Chrome recusa o `showPicker()` — medido: "called from
-// cross-origin iframe". O pseudo-elemento só existe no Chrome, no Edge e no Safari; o Firefox já
-// abre o seletor no clique. O React 19 (o mínimo do pacote) põe a regra no topo da página UMA vez.
-const REGRA_DO_CAMPO_WEB = "input[data-aurea-campo-data]::-webkit-calendar-picker-indicator{"
-  + "position:absolute;top:0;left:0;width:100%;height:100%;margin:0;padding:0;opacity:0;cursor:pointer}";
-const doisDigitos = (n: number) => String(n).padStart(2, "0");
-/** A data no formato do campo do navegador: `AAAA-MM-DD` (data) ou `HH:MM` (hora), no fuso local. */
-const paraCampoWeb = (d: Date, mode: "date" | "time") => mode === "time"
-  ? `${doisDigitos(d.getHours())}:${doisDigitos(d.getMinutes())}`
-  : `${d.getFullYear()}-${doisDigitos(d.getMonth() + 1)}-${doisDigitos(d.getDate())}`;
-/**
- * O texto do campo de volta para `Date`, mexendo só no que o campo escolhe: a data mantém a hora de
- * `base`, e a hora mantém a data — como o seletor do aparelho, que parte do `value` (ou de agora).
- * Texto incompleto ou vazio (a pessoa apagou) não vira data: `undefined`, e `onChange` não é chamado.
- */
-const doCampoWeb = (texto: string, mode: "date" | "time", base: Date): Date | undefined => {
-  const d = new Date(base.getTime());
-  if (mode === "time") {
-    const m = /^(\d{2}):(\d{2})/.exec(texto);
-    if (!m) return undefined;
-    d.setHours(Number(m[1]), Number(m[2]), 0, 0);
-    return d;
-  }
-  const m = /^(\d{4})-(\d{2})-(\d{2})$/.exec(texto);
-  if (!m) return undefined;
-  d.setFullYear(Number(m[1]), Number(m[2]) - 1, Number(m[3]));
-  return d;
-};
+// E16 (09/10/2026) → AUR-017 (14/12/2026). No navegador a biblioteca de data não tem versão: o arquivo genérico dela devolve
+// `null`. Até a 0.115.1, a saída era o `<input type="date">` (ou `time`) do navegador, INVISÍVEL e por cima do nosso
+// gatilho — o que deixava duas paradas de Tab e a do campo sem foco à vista. Agora a data abre o calendário da Aurea
+// (`calendario.tsx`) e a hora o seletor da Aurea (`relogio.tsx`), na janela presa ao gatilho (o Victor, 12 a 14/12/2026:
+// *"eu quero nosso próprio"*, *"Só no navegador"*, *"Seletor da Aurea"*).
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // DatePicker
@@ -239,55 +204,16 @@ export function DatePicker({
     style,
   ];
 
-  // O AUR-017 (o DP-CAL-NATIVO, 14/12/2026): NO NAVEGADOR, a data abre o CALENDÁRIO DA AUREA, na janela presa ao gatilho
-  // — e não mais o do navegador, por um campo invisível por cima do gatilho (o E16). O gatilho é a parada de Tab, com o
-  // foco à vista, e o Enter e o Espaço abrem. A hora (`mode="time"`) continua no campo do navegador, logo abaixo.
-  if (Platform.OS === "web" && mode === "date") {
+  // O AUR-017 (o DP-CAL-NATIVO, 14/12/2026): NO NAVEGADOR, a data abre o CALENDÁRIO DA AUREA e a hora o SELETOR DA AUREA,
+  // na janela presa ao gatilho — e não mais o campo do navegador invisível por cima do gatilho (o E16). O gatilho é a
+  // parada de Tab, com o foco à vista, e o Enter e o Espaço abrem.
+  if (Platform.OS === "web") {
     return (
-      <DataNoNavegador pele={pele} rotulo={campo?.label} texto={value ? texto : vazio} descricao={campo?.hint}
+      <SeletorNoNavegador mode={mode} pele={pele} rotulo={campo?.label} texto={value ? texto : vazio} descricao={campo?.hint}
         invalido={!!campo?.invalido} inativo={!!inativo} value={value} minimumDate={minimumDate} maximumDate={maximumDate}
         onChange={onChange} testID={testID}>
         {conteudo}
-      </DataNoNavegador>
-    );
-  }
-
-  if (Platform.OS === "web") {
-    // O gatilho vira só desenho: sem toque, fora do Tab e escondido do leitor de tela. Quem recebe
-    // o toque, o foco e o nome é o campo do navegador, por cima dele.
-    const campoDoNavegador = React.createElement("input", {
-      type: mode === "time" ? "time" : "date",
-      value: value ? paraCampoWeb(value, mode) : "",
-      min: minimumDate && mode === "date" ? paraCampoWeb(minimumDate, mode) : undefined,
-      max: maximumDate && mode === "date" ? paraCampoWeb(maximumDate, mode) : undefined,
-      disabled: inativo,
-      "aria-label": campo?.label ?? (value ? texto : vazio),
-      "aria-invalid": campo?.invalido || undefined,
-      "aria-description": campo?.hint,
-      "data-testid": testID ? `${testID}-campo` : undefined,
-      "data-aurea-campo-data": "",
-      onChange: (e: {currentTarget: {value: string}}) => {
-        const data = doCampoWeb(e.currentTarget.value, mode, value ?? new Date());
-        if (data) onChange?.(data);
-      },
-      onClick: (e: {currentTarget: {showPicker?: () => void}}) => {
-        // Sem `showPicker` (Safari do iPhone) o próprio toque já abriu o seletor; e ele pode
-        // recusar (página dentro de outra), caso em que o campo continua lá, focado.
-        try { e.currentTarget.showPicker?.(); } catch { /* o toque no campo basta */ }
-      },
-      style: {
-        position: "absolute", top: 0, left: 0, width: "100%", height: "100%", margin: 0,
-        padding: 0, border: 0, opacity: 0, cursor: inativo ? "default" : "pointer",
-        // O calendário do navegador segue o tema da Aurea, e não o do sistema operacional.
-        colorScheme: t.theme,
-      },
-    });
-    return (
-      <Pressable testID={testID} disabled={inativo} focusable={false} style={pele}>
-        <View importantForAccessibility="no-hide-descendants" style={s.mioloWeb}>{conteudo}</View>
-        {React.createElement("style", {href: "aurea-campo-data", precedence: "default"}, REGRA_DO_CAMPO_WEB)}
-        {campoDoNavegador}
-      </Pressable>
+      </SeletorNoNavegador>
     );
   }
 
@@ -319,13 +245,15 @@ export function DatePicker({
 }
 
 /**
- * O `DatePicker` de data NO NAVEGADOR (o AUR-017): o gatilho da Aurea abre o calendário da Aurea na janela presa a ele (a
- * mesma do `Popover`). Escolher fecha a janela e devolve o foco ao gatilho; o Esc e o clique fora fecham sem escolher.
- * A data nova guarda a hora que o `value` já tinha (como o seletor do aparelho).
+ * O `DatePicker` NO NAVEGADOR (o AUR-017): o gatilho da Aurea abre, na janela presa a ele (a mesma do `Popover`), o
+ * calendário da Aurea (data) ou o seletor de hora da Aurea (hora). Escolher o dia — ou o minuto — fecha a janela e devolve
+ * o foco ao gatilho; o Esc e o clique fora fecham sem escolher. A data nova guarda a hora que o `value` já tinha, e a hora
+ * nova guarda o dia (como o seletor do aparelho).
  */
-function DataNoNavegador({pele, rotulo, texto, descricao, invalido, inativo, value, minimumDate, maximumDate, onChange, testID, children}: {
-  pele: StyleProp<ViewStyle>; rotulo?: string; texto: string; descricao?: string; invalido: boolean; inativo: boolean;
-  value?: Date; minimumDate?: Date; maximumDate?: Date; onChange?: (d: Date) => void; testID?: string; children: React.ReactNode;
+function SeletorNoNavegador({mode, pele, rotulo, texto, descricao, invalido, inativo, value, minimumDate, maximumDate, onChange, testID, children}: {
+  mode: "date" | "time"; pele: StyleProp<ViewStyle>; rotulo?: string; texto: string; descricao?: string; invalido: boolean;
+  inativo: boolean; value?: Date; minimumDate?: Date; maximumDate?: Date; onChange?: (d: Date) => void; testID?: string;
+  children: React.ReactNode;
 }) {
   const gatilho = (
     <Pressable testID={testID} disabled={inativo} role="button" aria-haspopup="dialog"
@@ -338,15 +266,18 @@ function DataNoNavegador({pele, rotulo, texto, descricao, invalido, inativo, val
   return (
     <>
       {c.gatilho}
-      <CamadaPresa c={c} side="bottom" label={rotulo ?? texto} testID={testID ? `${testID}-calendario` : undefined}>
-        <CalendarioDoNavegador valor={value} minimo={minimumDate} maximo={maximumDate}
-          testID={testID ? `${testID}-grade` : undefined}
-          aoEscolher={(dia) => {
-            const d = new Date((value ?? new Date()).getTime());
-            d.setFullYear(dia.getFullYear(), dia.getMonth(), dia.getDate());
-            c.fechar();
-            onChange?.(d);
-          }} />
+      <CamadaPresa c={c} side="bottom" label={rotulo ?? texto} testID={testID ? `${testID}-${mode === "time" ? "relogio" : "calendario"}` : undefined}>
+        {mode === "time"
+          ? <RelogioDoNavegador valor={value} testID={testID ? `${testID}-horas` : undefined}
+              aoEscolher={(d, fechar) => { if (fechar) c.fechar(); onChange?.(d); }} />
+          : <CalendarioDoNavegador valor={value} minimo={minimumDate} maximo={maximumDate}
+              testID={testID ? `${testID}-grade` : undefined}
+              aoEscolher={(dia) => {
+                const d = new Date((value ?? new Date()).getTime());
+                d.setFullYear(dia.getFullYear(), dia.getMonth(), dia.getDate());
+                c.fechar();
+                onChange?.(d);
+              }} />}
       </CamadaPresa>
     </>
   );

@@ -32,88 +32,19 @@ afterEach(() => {
   delete (HTMLInputElement.prototype as unknown as {showPicker?: () => void}).showPicker;
 });
 
-// O AUR-017 (o DP-CAL-NATIVO, 14/12/2026 — a ordem do Victor: *"eu quero nosso próprio"*, *"Só no navegador"*): a DATA
-// deixou de abrir o calendário do navegador. O campo invisível por cima do gatilho ficou SÓ na hora (`mode="time"`); a data
-// abre o calendário da Aurea (\`native-aur017-calendario-web.test.tsx\`). Os testes do campo de data, daqui, passaram para
-// a hora — o mesmo contrato, no modo que ainda o usa.
-describe("E16 · no navegador, a HORA no campo do navegador por cima do nosso gatilho", () => {
-  it("mode=time: existe um campo de hora, e o toque não monta o seletor da biblioteca", () => {
-    const {container} = render(<Envolve><DatePicker mode="time" /></Envolve>);
-    const c = campo(container);
-    expect(c, "o campo do navegador").not.toBeNull();
-    expect(c!.type).toBe("time");
-    fireEvent.click(c!);
-    expect(__aberturas, "o seletor da biblioteca (que no navegador é nulo)").toHaveLength(0);
-  });
-
-  it("o clique abre o seletor do navegador (showPicker), e uma recusa dele não quebra nada", () => {
-    const {container} = render(<Envolve><DatePicker mode="time" /></Envolve>);
-    fireEvent.click(campo(container)!);
-    expect(showPicker).toHaveBeenCalledTimes(1);
-    showPicker.mockImplementation(() => { throw new DOMException("bloqueado", "NotAllowedError"); });
-    expect(() => fireEvent.click(campo(container)!)).not.toThrow();
-  });
-
-  it("sem showPicker (o Safari do iPhone), o clique não quebra: o toque no campo já abre", () => {
-    delete (HTMLInputElement.prototype as unknown as {showPicker?: () => void}).showPicker;
-    const {container} = render(<Envolve><DatePicker mode="time" /></Envolve>);
-    expect(() => fireEvent.click(campo(container)!)).not.toThrow();
-  });
-
-  it("o campo cobre o gatilho inteiro e é invisível; o gatilho fica só como desenho", () => {
-    const {container} = render(<Envolve><DatePicker mode="time" testID="d" /></Envolve>);
-    const s = campo(container)!.style;
-    expect([s.position, s.top, s.left, s.width, s.height, s.opacity]).toEqual(["absolute", "0px", "0px", "100%", "100%", "0"]);
-    const gatilho = __instancias("Pressable").find((p) => p.testID === "d")!;
-    expect(gatilho.onPress, "o toque é do campo, não do gatilho").toBeUndefined();
-    expect(gatilho.focusable, "um ponto de Tab só: o campo").toBe(false);
-    expect(gatilho.accessibilityRole, "o gatilho não se anuncia como botão").toBeUndefined();
-  });
-
-  // Dentro de uma página de outro endereço (moldura), o Chrome recusa o `showPicker()` — medido na
-  // bancada: "called from cross-origin iframe". A saída é o ícone do próprio campo esticado sobre
-  // ele: o clique é no ícone, e o navegador abre sem pedir licença. Medido na bancada: com a regra,
-  // o seletor abre dentro da moldura; sem ela, não. Aqui se cobra que a regra e a marca existam.
-  it("a regra do ícone esticado existe e pega o campo (para abrir também dentro de moldura)", () => {
-    const {container} = render(<Envolve><DatePicker mode="time" /></Envolve>);
-    expect(campo(container)!.hasAttribute("data-aurea-campo-data")).toBe(true);
-    const regra = [...document.querySelectorAll("style")].map((e) => e.textContent ?? "").join("\n");
-    expect(regra).toMatch(/input\[data-aurea-campo-data\]::-webkit-calendar-picker-indicator\{[^}]*position:absolute[^}]*width:100%[^}]*height:100%/);
-  });
-
-  it("mode=time: o valor no formato do campo, e escolher a hora mantém a data", () => {
-    const mudar = vi.fn();
-    const {container} = render(<Envolve><DatePicker mode="time" value={new Date(2026, 8, 8, 9, 0)} onChange={mudar} /></Envolve>);
-    const c = campo(container)!;
-    expect(c.type).toBe("time");
-    expect(c.value).toBe("09:00");
-    fireEvent.change(c, {target: {value: "18:45"}});
-    const d: Date = mudar.mock.calls[0][0];
-    expect([d.getFullYear(), d.getMonth(), d.getDate(), d.getHours(), d.getMinutes()]).toEqual([2026, 8, 8, 18, 45]);
-  });
-
-  it("apagar o campo NÃO grava hora", () => {
-    const mudar = vi.fn();
-    const {container} = render(<Envolve><DatePicker mode="time" value={new Date(2026, 8, 8, 9, 0)} onChange={mudar} /></Envolve>);
-    fireEvent.change(campo(container)!, {target: {value: ""}});
-    expect(mudar).not.toHaveBeenCalled();
-  });
-
-  it("o nome e o erro vêm do Field; inativo desliga o campo; inválido é anunciado", () => {
-    const {container} = render(<Envolve><Field label="Horário" error="Fora do expediente"><DatePicker mode="time" /></Field></Envolve>);
-    const c = campo(container)!;
-    expect(c.getAttribute("aria-label")).toBe("Horário");
-    expect(c.getAttribute("aria-invalid")).toBe("true");
-    expect(c.getAttribute("aria-description"), "o erro do Field chega ao leitor de tela").toBe("Fora do expediente");
-    const {container: c2} = render(<Envolve><DatePicker mode="time" disabled /></Envolve>);
-    expect(campo(c2)!.disabled).toBe(true);
-  });
-
-  it("o seletor de hora do navegador segue o tema da Aurea", () => {
-    const {container} = render(<Envolve theme="light"><DatePicker mode="time" /></Envolve>);
-    expect(campo(container)!.style.colorScheme).toBe("light");
-    const {container: c2} = render(<Envolve theme="dark"><DatePicker mode="time" /></Envolve>);
-    expect(campo(c2)!.style.colorScheme).toBe("dark");
+// O AUR-017 (o DP-CAL-NATIVO, 14/12/2026 — a ordem do Victor: *"eu quero nosso próprio"*, *"Só no navegador"*, e para a hora,
+// *"Seletor da Aurea"*): no navegador, NENHUM campo do navegador por cima do gatilho, nem na data nem na hora. A data abre o
+// calendário da Aurea e a hora o seletor da Aurea (\`native-aur017-calendario-web.test.tsx\`).
+describe("E16 → AUR-017 · no navegador, nenhum campo do navegador por cima do gatilho", () => {
+  it("nem na data nem na hora; o toque não monta o seletor da biblioteca", () => {
+    for (const mode of ["date", "time"] as const) {
+      const {container, unmount} = render(<Envolve><DatePicker mode={mode} /></Envolve>);
+      expect(campo(container), `nenhum campo do navegador (${mode})`).toBeNull();
+      expect(document.querySelector("style[href='aurea-campo-data']"), "a regra do campo do navegador saiu").toBeNull();
+      expect(showPicker).not.toHaveBeenCalled();
+      expect(__aberturas).toHaveLength(0);
+      unmount();
+    }
   });
 });
 

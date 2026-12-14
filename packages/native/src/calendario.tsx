@@ -206,7 +206,7 @@ export function CalendarioDoNavegador({valor, minimo, maximo, aoEscolher, testID
                 <View key={chave(d)} {...({role: "gridcell"} as object)} aria-selected={escolhido} style={s.celula}>
                   <Pressable
                     ref={(n) => { if (n) dias.current.set(chave(d), n as unknown as {focus?: () => void}); else dias.current.delete(chave(d)); }}
-                    role="button" focusable={focavel} disabled={bloqueado} aria-disabled={bloqueado}
+                    role="button" focusable={focavel} tabIndex={focavel ? 0 : -1} disabled={bloqueado} aria-disabled={bloqueado}
                     accessibilityLabel={d.toLocaleDateString(undefined, {weekday: "long", year: "numeric", month: "long", day: "numeric"})}
                     aria-current={deHoje ? "date" : undefined}
                     onPress={() => aoEscolher(d)}
