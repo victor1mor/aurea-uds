@@ -425,9 +425,17 @@ export function useSliderElastico(raiz:React.RefObject<HTMLElement|null>,ativo:b
       amostras.push({x:sobra,t:performance.now()});if(amostras.length>5)amostras.shift();
       desenhar();acordar();
     };
-    const descer=(e:PointerEvent)=>{if(e.button!==0)return;arrastando=true;amostras=[];pararVolta?.();el.setAttribute("data-elastic-dragging","");acordar();mover(e)};
+    // O arrasto se ouve no DOCUMENTO, enquanto dura (como o motor faz). Na raiz ele só chegava enquanto o ponteiro estava
+    // dentro dela, ou com o ponteiro preso ao controle — e o motor só prende quando o `pointerId` não é 0: no Firefox o
+    // mouse é o ponteiro 0, nada se prendia, e o trilho não esticava nem soltava fora da peça (o AUR-021, 14/12/2026).
+    const doc=el.ownerDocument;
+    const ouvirArrasto=(ligar:boolean)=>{
+      const f=ligar?doc.addEventListener.bind(doc):doc.removeEventListener.bind(doc);
+      f("pointermove",mover,true);f("pointerup",soltar,true);f("pointercancel",soltar,true);
+    };
+    const descer=(e:PointerEvent)=>{if(e.button!==0)return;arrastando=true;amostras=[];pararVolta?.();el.setAttribute("data-elastic-dragging","");ouvirArrasto(true);acordar();mover(e)};
     const soltar=()=>{
-      if(!arrastando)return;arrastando=false;el.removeAttribute("data-elastic-dragging");
+      if(!arrastando)return;arrastando=false;el.removeAttribute("data-elastic-dragging");ouvirArrasto(false);
       const a=amostras[0],b=amostras[amostras.length-1];
       const vel=a&&b&&b.t>a.t?((b.x-a.x)/(b.t-a.t))*1000:0;amostras=[];
       if(sobra!==0){pararVolta?.();pararVolta=animarMola(sobra,0,"elastic",(o)=>{sobra=o;desenhar();acordar()},{v:vel*0.25,eps:0.05})}
@@ -442,13 +450,11 @@ export function useSliderElastico(raiz:React.RefObject<HTMLElement|null>,ativo:b
     };
     const mudou=()=>acordar();
     controle.addEventListener("pointerdown",descer);
-    el.addEventListener("pointermove",mover);
-    el.addEventListener("pointerup",soltar);el.addEventListener("pointercancel",soltar);el.addEventListener("lostpointercapture",soltar,true);
+    el.addEventListener("lostpointercapture",soltar,true);
     el.addEventListener("keydown",tecla,true);el.addEventListener("input",mudou,true);el.addEventListener("keyup",mudou,true);
     const vigia=new MutationObserver(mudou);vigia.observe(alca,{attributes:true,attributeFilter:["style"]});
     return ()=>{
-      controle.removeEventListener("pointerdown",descer);el.removeEventListener("pointermove",mover);
-      el.removeEventListener("pointerup",soltar);el.removeEventListener("pointercancel",soltar);el.removeEventListener("lostpointercapture",soltar,true);
+      controle.removeEventListener("pointerdown",descer);ouvirArrasto(false);el.removeEventListener("lostpointercapture",soltar,true);
       el.removeEventListener("keydown",tecla,true);el.removeEventListener("input",mudou,true);el.removeEventListener("keyup",mudou,true);
       vigia.disconnect();cancelAnimationFrame(laco);pararVolta?.();
     };

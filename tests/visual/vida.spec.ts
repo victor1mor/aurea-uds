@@ -104,8 +104,13 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       const escala = await page.locator(".slider-elastic .slider-track").evaluate((t) => t.style.scale);
       expect(Number(escala.split(" ")[0])).toBeGreaterThan(1.02);
       expect(await page.locator(".slider-elastic .slider-tag").evaluate((t) => getComputedStyle(t).opacity)).toBe("1");
+      // o valor de verdade é o do motor: a alça foi à ponta, e o trilho esticado não o passa do máximo
+      expect(await page.locator(".slider-elastic input[type=range]").evaluate((i: HTMLInputElement) => [i.value, i.max])).toEqual(["100", "100"]);
+      // soltar FORA da peça (a 80 da ponta) também solta o elástico: o trilho volta ao repouso e a peça deixa de arrastar
       await page.mouse.up(); await page.waitForTimeout(1400);
       expect(await page.locator(".slider-elastic .slider-track").evaluate((t) => t.style.scale)).toBe("");
+      expect(await page.locator(".slider-elastic").evaluate((s) => s.hasAttribute("data-elastic-dragging"))).toBe(false);
+      expect(await page.locator(".slider-elastic input[type=range]").evaluate((i: HTMLInputElement) => i.value)).toBe("100");
     });
 
     test("o tema atravessa a tela pela transição de página, e o clique do mouse troca", async ({page}) => {
@@ -150,6 +155,16 @@ test.describe("com menos movimento", () => {
     await page.locator('[data-teste="revelar"]').click();
     expect(await page.evaluate(() => document.documentElement.hasAttribute("data-aurea-theme-transition"))).toBe(false);
     expect(await page.locator('[data-teste="brilho"]').evaluate((el) => getComputedStyle(el).animationName)).toBe("none");
+    // o slider elástico: puxado além da ponta, o trilho NÃO estica, e o valor vai ao máximo do mesmo jeito
+    const alca = (await page.locator(".slider-elastic .slider-thumb").boundingBox())!;
+    const trilho = (await page.locator(".slider-elastic .slider-track").boundingBox())!;
+    await page.mouse.move(alca.x + alca.width / 2, alca.y + alca.height / 2); await page.mouse.down();
+    await page.mouse.move(trilho.x + trilho.width + 80, alca.y + alca.height / 2, {steps: 12}); await page.waitForTimeout(150);
+    expect(await page.locator(".slider-elastic").evaluate((s) => s.hasAttribute("data-elastic-dragging"))).toBe(true);
+    expect(await page.locator(".slider-elastic .slider-track").evaluate((t) => t.style.scale)).toBe("");
+    await page.mouse.up();
+    expect(await page.locator(".slider-elastic").evaluate((s) => s.hasAttribute("data-elastic-dragging"))).toBe(false);
+    expect(await page.locator(".slider-elastic input[type=range]").evaluate((i: HTMLInputElement) => i.value)).toBe("100");
     const b = page.locator('[data-teste="segurar"]'); const r = (await b.boundingBox())!;
     await page.mouse.move(r.x + r.width / 2, r.y + r.height / 2); await page.mouse.down(); await page.waitForTimeout(500);
     expect(Number(await b.evaluate((el) => el.style.getPropertyValue("--hold")))).toBeGreaterThan(0.25);
