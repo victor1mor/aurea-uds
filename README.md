@@ -213,7 +213,7 @@ The numbers below are generated from the repository; the full figures are in [ST
 ## Repository layout
 
 - `apps/catalog`: the documentation site, **generated** from the registry by `scripts/build-catalog.mjs`;
-- `packages/tokens`: the tokens in the DTCG 2025.10 format and the generated CSS;
+- `packages/tokens`: the tokens in the DTCG 2025.10 format, with Aurea's reference profile (see its README), and the generated CSS;
 - `packages/fonts`: Inter, Sora and IBM Plex Mono (WOFF2) and `fonts.css`; and, for React Native, the same three as static TTF, one file per weight;
 - `packages/contracts`: the project contract and the registry (one record per component);
 - `packages/core`: the generated CSS (tokens and components) and the plain JavaScript behaviour;

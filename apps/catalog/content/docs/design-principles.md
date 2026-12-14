@@ -17,7 +17,7 @@ Where the identity and legibility pull in different directions, the trade-off is
 
 ### 2. Tokens are the single source
 
-Every colour, radius, font, weight, line height and space comes from a token. The tokens live in one file in the DTCG format (`$value` and `$type`). The CSS is one output of that file. The object the native package reads is another.
+Every colour, radius, font, weight, line height and space comes from a token. The tokens live in one file in the DTCG format (`$value` and `$type`), with Aurea's reference profile. The CSS is one output of that file. The object the native package reads is another.
 
 A raw number in a component is treated as a defect. The build ratchets raw pixel, radius, font and weight values, so a new one fails.
 

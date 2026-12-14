@@ -5,7 +5,7 @@ icon: palette
 sources: css:--primary*, css:--card*, css:--success*, css:--fill-2-solid, pkg:tokens, ts:AureaProvider
 ---
 
-Aurea's look comes from tokens. The tokens live in one file, in the DTCG format, and a build turns them into CSS custom properties for the web and a JavaScript module for React Native.
+Aurea's look comes from tokens. The tokens live in one file, in the DTCG format with Aurea's reference profile (see below), and a build turns them into CSS custom properties for the web and a JavaScript module for React Native.
 
 Components never hold a color or a size of their own. They read the tokens. Change a token and every component that uses it follows.
 

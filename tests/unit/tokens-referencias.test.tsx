@@ -13,7 +13,7 @@
 //
 // A prova: (a) a regra escrita resolve as 102 referências; (b) o valor que ela dá é o que o pacote publica no alvo
 // nativo (`dist/aurea.tokens.native.js`), tema por tema, marca por marca; (c) o arquivo e o README dizem a regra.
-import {readFileSync} from "node:fs";
+import {readdirSync, readFileSync} from "node:fs";
 import {join} from "node:path";
 import {pathToFileURL} from "node:url";
 
@@ -104,5 +104,23 @@ describe("AUR-004 — as referências do JSON de tokens seguem o perfil document
     expect(readme).toMatch(/\{muted-foreground\}/);
     const tema = readFileSync(join(RAIZ, "apps/catalog/content/docs/theming.md"), "utf8");
     expect(tema).toMatch(/`@aurea-uds\/tokens\/json` \| The DTCG source file, with Aurea's reference profile/);
+  });
+
+  // A reauditoria de 14/12/2026: o README do pacote dizia o perfil, mas o README do repositório, a descrição do pacote no
+  // npm e quatro páginas do site diziam só "DTCG" — o que promete que qualquer leitor do formato resolve o arquivo, e ele
+  // não resolve (a primeira prova acima). Todo texto público que chama o arquivo de DTCG diz, na mesma linha, o perfil.
+  test("todo texto público que chama o arquivo de tokens de DTCG diz, junto, o perfil de referências da Aurea", () => {
+    const textos: Record<string, string> = {
+      "README.md": readFileSync("README.md", "utf8"),
+      "packages/tokens/README.md": readFileSync("packages/tokens/README.md", "utf8"),
+      "packages/tokens/package.json (description)": JSON.parse(readFileSync("packages/tokens/package.json", "utf8")).description,
+    };
+    for (const f of readdirSync("apps/catalog/content/docs").filter((f) => f.endsWith(".md")))
+      textos[`apps/catalog/content/docs/${f}`] = readFileSync(join("apps/catalog/content/docs", f), "utf8");
+    const sem: string[] = [];
+    for (const [arquivo, texto] of Object.entries(textos))
+      for (const linha of texto.split("\n"))
+        if (/\bDTCG\b/.test(linha) && !/generic DTCG reader/.test(linha) && !/reference profile/.test(linha)) sem.push(`${arquivo}: ${linha.slice(0, 90)}`);
+    expect(sem).toEqual([]);
   });
 });
