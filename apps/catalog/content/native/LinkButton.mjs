@@ -24,8 +24,8 @@ function Ligar() {
   const [notify, setNotify] = useState(false);
   const [starred, setStarred] = useState(true);
   return h(Stack, {align: "start"},
-    h(LinkButton, {pressed: notify, leadingIcon: notify ? "bell-fill" : "bell", onPress: () => setNotify(!notify)}, "Notify me"),
-    h(LinkButton, {pressed: starred, leadingIcon: starred ? "star-fill" : "star", onPress: () => setStarred(!starred)}, "Star"),
+    h(LinkButton, {pressed: notify, leadingIcon: "bell", onPress: () => setNotify(!notify)}, "Notify me"),
+    h(LinkButton, {pressed: starred, leadingIcon: "star", onPress: () => setStarred(!starred)}, "Star"),
     h(Text, {tone: "muted"}, `Notify me is ${notify ? "on" : "off"}. Star is ${starred ? "on" : "off"}.`));
 }
 
@@ -77,8 +77,8 @@ export default {
 const [starred, setStarred] = useState(true);
 
 <Stack align="start">
-  <LinkButton pressed={notify} leadingIcon={notify ? "bell-fill" : "bell"} onPress={() => setNotify(!notify)}>Notify me</LinkButton>
-  <LinkButton pressed={starred} leadingIcon={starred ? "star-fill" : "star"} onPress={() => setStarred(!starred)}>Star</LinkButton>
+  <LinkButton pressed={notify} leadingIcon="bell" onPress={() => setNotify(!notify)}>Notify me</LinkButton>
+  <LinkButton pressed={starred} leadingIcon="star" onPress={() => setStarred(!starred)}>Star</LinkButton>
 </Stack>`,
       render: () => h(Ligar),
     },
