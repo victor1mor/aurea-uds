@@ -530,7 +530,8 @@ function demoBlock(render, code, anchor, vivo = null, pacote = "@aurea-uds/react
       previewHtml ? null : h("span", {style: muted}, "Interactive — see the code.")),
     code ? h("div", {className: "demo-panel demo-code", "data-panel": "code", id: `${id}-code-panel`},
       h(A.CodeBlock, {language: "tsx", copyable: true, lineNumbers: true, highlight: highlightCode}, code),
-      dobra ? h("button", {type: "button", className: "btn btn-tertiary btn-sm demo-stacked-toggle", "data-aurea-code-expand": "",
+      // AUR-016 (P3, bancada de 14/12/2026): o botão é o `Button` da Aurea, e não a marcação dele escrita à mão.
+      dobra ? h(A.Button, {variant: "tertiary", size: "sm", className: "demo-stacked-toggle", "data-aurea-code-expand": "",
         "aria-expanded": "false", "aria-controls": `${id}-code-panel`, "data-label-expand": "Expand code", "data-label-collapse": "Collapse code"},
         "Expand code") : null) : null);
 }
@@ -2058,7 +2059,8 @@ function shell(activeHref, inner, section = "components") {
       // `TableOfContents`, protótipo) e o "Back to top" no pé.
       ...(toc.length ? {aside: h(Fragment, null,
         h(A.TableOfContents, {items: toc, progress: true, indicator: "segment"}),
-        h("a", {className: "site-toc-topo", href: "#"}, h(A.Icon, {name: "arrow-up", size: "sm"}), "Back to top")),
+        // AUR-016 (P2, bancada de 14/12/2026): o `Button` terciário da Aurea, com o ícone na frente.
+        h(A.Button, {variant: "tertiary", size: "lg", leadingIcon: "arrow-up", href: "#", className: "site-toc-topo"}, "Back to top")),
         asideLabel: "On this page"} : {})},
       node),
     rodapeDoSite(), avisoDeNovaAba()));
@@ -2070,8 +2072,11 @@ function rodapeDoSite() {
     // "Site footer", e não "Footer" (31/10/2026): a página do rodapé de exemplo tem o próprio menu "Footer", e dois
     // menus com o mesmo nome confundem o leitor de tela (o axe pegou: `landmark-unique`).
     h("nav", {className: "site-rodape-links", "aria-label": "Site footer"},
-      h("a", {href: `${REPO}/blob/main/CHANGELOG.md`, ...NOVA_ABA}, "Changelog"), h("a", {href: `${REPO}/blob/main/LICENSE`, ...NOVA_ABA}, "License"),
-      h("a", {href: REPO, ...NOVA_ABA}, "GitHub")));
+      // AUR-016 (P1, bancada de 14/12/2026): cada link é o `Button` terciário da Aurea (o mesmo de pílula com fundo ao passar
+      // o mouse que o rodapé desenhava à mão), abrindo noutra aba como antes.
+      h(A.Button, {variant: "tertiary", size: "lg", href: `${REPO}/blob/main/CHANGELOG.md`, ...NOVA_ABA}, "Changelog"),
+      h(A.Button, {variant: "tertiary", size: "lg", href: `${REPO}/blob/main/LICENSE`, ...NOVA_ABA}, "License"),
+      h(A.Button, {variant: "tertiary", size: "lg", href: REPO, ...NOVA_ABA}, "GitHub")));
 }
 
 // ── assets: catalog.css (fontes+core+chrome) e catalog.js (abas+tema) ─────────
@@ -2393,17 +2398,14 @@ const chrome = `
 .site-shell { --docs-sidebar-width:calc(var(--docs-toc-width) + var(--space-7)); --site-palco:var(--card); --sidebar:var(--site-palco); }
 [data-theme="light"] .site-shell { --site-palco:var(--secondary); }
 /* O "Back to top" no pé do índice. */
-.site-toc-topo { display:flex; align-items:center; gap:var(--space-2); min-block-size:var(--space-10); margin-block-start:var(--space-2);
-  padding-inline:var(--space-3); border-radius:var(--radius-full); color:var(--muted-foreground); font-size:var(--text-sm); text-decoration:none; }
-@media (hover:hover) { .site-toc-topo:hover { background:var(--fill-1); color:var(--foreground); } }
+.site-toc-topo { align-self:flex-start; margin-block-start:var(--space-2); }
+/* A página que não existe (AUR-016, P8): o EmptyState no meio do bloco, com ar em cima e embaixo. */
+.site-404 { display:grid; place-items:center; min-block-size:60dvh; padding:var(--space-16) var(--space-6); }
 /* O RODAPÉ DO SITE B: o texto à esquerda, os links à direita, na largura do bloco. */
 .site-rodape { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-4); max-inline-size:var(--docs-width);
   margin-inline:auto; padding:calc(var(--space-12) + var(--space-2)) var(--space-4) var(--space-10); color:var(--muted-foreground); font-size:var(--text-sm); }
 .site-rodape p { margin:0; }
 .site-rodape-links { display:flex; gap:var(--space-1); }
-.site-rodape-links a { display:inline-flex; align-items:center; min-block-size:calc(var(--space-10) + var(--space-1)); padding-inline:var(--space-3);
-  border-radius:var(--radius-full); color:inherit; text-decoration:none; }
-@media (hover:hover) { .site-rodape-links a:hover { background:var(--fill-2); color:var(--foreground); } }
 /* A INTRODUCTION DO SITE B: a abertura num palco (a cor do cartão, canto 22), com quatro peças que flutuam. */
 .intro-palco { position:relative; overflow:hidden; min-block-size:calc(var(--space-12) * 8); padding:var(--space-10) calc(var(--space-10) + var(--space-1));
   border-radius:var(--radius-card); background:var(--site-palco); color:var(--card-foreground); }
@@ -2599,7 +2601,7 @@ const chrome = `
   color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-semibold); }
 .site-shell .toc-progress-value { line-height:normal; }
 .site-shell > .app-shell-aside .toc a { min-block-size:var(--control-h-lg); padding:0 calc(var(--space-3) + var(--space-05)); border:0; border-radius:var(--radius-full); font-size:var(--text-sm); }
-.site-shell .site-toc-topo { min-block-size:var(--control-h-lg); margin-block-start:var(--space-2); gap:var(--space-2); padding-inline:calc(var(--space-3) + var(--space-05)); }
+
 
 /* A abertura: o palco de 380; a trilha a 14 dos lados; o resumo em 20; os botões de 44, a 26 do texto, 10 entre eles. */
 .intro-palco { min-block-size:calc(var(--space-12) * 8 - var(--space-1)); }
@@ -3069,7 +3071,24 @@ const paginas = [
     pageHtml(recipeTitle(id), `recipe-${slug(id)}.html`, pagina("recipe", recipePage, id, contract.applicationPatterns.archetypes[id], i, archetypeIds), "recipes")]),
   ...ordered.map((f, i) => [`${slug(f.name)}.html`, pageHtml(f.name, `${slug(f.name)}.html`, pagina("componente", componentPage, f, i),
     f.kind === "hook" ? "hooks" : "components")]),
+  ["404.html", paginaQueNaoExiste()],
 ];
+
+// A PÁGINA QUE NÃO EXISTE (AUR-016, P8, bancada de 14/12/2026): o endereço errado respondia um 404 com o corpo vazio, sem
+// caminho de volta. Agora a Cloudflare serve esta página (`not_found_handling: "404-page"`, no `wrangler.jsonc`) com o
+// topo do site, a busca e o `EmptyState` da Aurea, com os dois caminhos mais comuns. Ela responde em QUALQUER endereço
+// (/a/b/c), e por isso leva `<base href="/">`: os endereços relativos do site saem da raiz. E carrega a busca, não a
+// vitrine do Início.
+function paginaQueNaoExiste() {
+  const corpo = h("div", {className: "site-404"}, h(A.EmptyState, {icon: "compass", title: "This page does not exist",
+    description: "The address may be mistyped, or the page moved. Search the site, or start from one of these.",
+    action: h(A.Cluster, {justify: "center"},
+      h(A.Button, {variant: "primary", href: "./index.html"}, "Go to the home page"),
+      h(A.Button, {variant: "secondary", href: "./components.html"}, "Browse components"))}));
+  return pageHtml("Page not found", null, corpo, "home")
+    .replace("<head>\n", '<head>\n<base href="/">\n')
+    .replace('<script src="./assets/home.js" defer></script>', '<script src="./assets/search.js" defer></script>');
+}
 
 // A FOLHA DO NATIVO (bloco 1, o 5-A): as regras das peças que o `react-native-web` gerou ao desenhar as páginas acima,
 // as fontes com o nome que o nativo pede (ver `apps/catalog/nativo/moldura.mjs`) e a troca dos dois desenhos pelo tema.

@@ -7,7 +7,9 @@
   "name": "aurea-uds",
   "compatibility_date": "2026-10-01",
   "assets": {
-    "directory": "./site-dist"
+    "directory": "./site-dist",
+    // O endereço que não existe responde o `404.html` do site (status 404), com o caminho de volta (AUR-016, P8).
+    "not_found_handling": "404-page"
   },
   "routes": [
     {"pattern": "aureauds.dev", "custom_domain": true},
