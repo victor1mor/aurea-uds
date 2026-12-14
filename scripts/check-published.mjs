@@ -21,10 +21,22 @@
 //   node scripts/check-published.mjs 0.1.0     # uma versão qualquer — é assim que a prova
 //                                              # contra o defeito roda: a 0.1.0 REPROVA
 //   node scripts/check-published.mjs --keep    # não apaga a pasta temporária
+//   node scripts/check-published.mjs --tarballs <pasta>
+//                                              # os TARBALLS de uma pasta (o candidato, antes de
+//                                              # publicar), no lugar do registro — ver abaixo
 //
 // Não roda no `validate.py` e não roda na CI: precisa de rede e de uma versão já publicada.
 // É um controle de DEPOIS do publish.
+//
+// COM `--tarballs` (14/12/2026, o AUR-022) é o controle de ANTES: a mesma prova, com os pacotes
+// `@aurea-uds/*` vindos dos `.tgz` da pasta (os que `pnpm pack` gera de cada pacote). Todo
+// `@aurea-uds/*` — os pedidos e os de dentro deles, como o `tokens` do `native` — é forçado para o
+// arquivo (`overrides`), e o que se instalou é conferido contra ele: nada de link, a versão do
+// arquivo e o MESMO conteúdo (o `integrity` da instalação é o sha512 do `.tgz`). O resto (Next,
+// Vite, React) vem do registro, como para quem instala. A versão de um tarball pode ser igual à
+// publicada, e é por isso que a conferência é pelo conteúdo, não pelo número.
 
+import {createHash} from "node:crypto";
 import {execFileSync} from "node:child_process";
 import fs from "node:fs";
 import os from "node:os";
@@ -33,7 +45,28 @@ import path from "node:path";
 const root = path.resolve(import.meta.dirname, "..");
 const args = process.argv.slice(2);
 const keep = args.includes("--keep");
-const versao = args.find((a) => !a.startsWith("--"))
+const iTar = args.indexOf("--tarballs");
+const pastaTar = iTar >= 0 ? path.resolve(args[iTar + 1] ?? "") : null;
+if (iTar >= 0 && (!args[iTar + 1] || !fs.existsSync(pastaTar))) {
+  console.error("--tarballs pede a pasta com os .tgz");
+  process.exit(2);
+}
+// Os tarballs: o nome do pacote, a versão e o sha512 de cada `.tgz` (lidos do `package.json` de dentro, não do nome do
+// arquivo). Sem `--tarballs`, vazio.
+const tarballs = new Map();
+if (pastaTar) {
+  for (const f of fs.readdirSync(pastaTar).filter((f) => f.endsWith(".tgz"))) {
+    const arq = path.join(pastaTar, f);
+    const pj = JSON.parse(execFileSync("tar", ["-xOzf", f, "package/package.json"], {cwd: pastaTar, encoding: "utf8"}));
+    const sha = "sha512-" + createHash("sha512").update(fs.readFileSync(arq)).digest("base64");
+    tarballs.set(pj.name, {arq, versao: pj.version, sha, spec: "file:" + arq.replaceAll("\\", "/")});
+  }
+  if (!tarballs.has("@aurea-uds/react") || !tarballs.has("@aurea-uds/core")) {
+    console.error(`--tarballs: a pasta ${pastaTar} não tem o react e o core`);
+    process.exit(2);
+  }
+}
+const versao = pastaTar ? tarballs.get("@aurea-uds/react").versao : args.find((a) => !a.startsWith("--"))
   ?? JSON.parse(fs.readFileSync(path.join(root, "packages/react/package.json"), "utf8")).version;
 
 // PROVADO CONTRA O DEFEITO, e a prova precisou de três camadas — 12/08/2026.
@@ -125,7 +158,7 @@ function causaProvavel(e) {
 
 const falhas = [];
 const tmp = fs.mkdtempSync(path.join(os.tmpdir(), "aurea-publicado-"));
-console.log(`versao sob teste: ${versao}`);
+console.log(`versao sob teste: ${versao}${pastaTar ? ` (os tarballs de ${pastaTar})` : " (do registro)"}`);
 console.log(`pasta temporaria: ${tmp}\n`);
 
 try {
@@ -142,7 +175,20 @@ try {
       falhas.push(`${nome}: nenhum "workspace:*" no package.json — o script pararia de testar o registro sem avisar`);
       continue;
     }
-    fs.writeFileSync(pjPath, pjTxt.replaceAll('"workspace:*"', `"${versao}"`));
+    if (pastaTar) {
+      // cada `workspace:*` vira o arquivo do pacote, e todo `@aurea-uds/*` de dentro também (`overrides`)
+      const pj = JSON.parse(pjTxt);
+      for (const grupo of ["dependencies", "devDependencies"])
+        for (const [n, v] of Object.entries(pj[grupo] ?? {}))
+          if (v === "workspace:*") {
+            if (!tarballs.has(n)) { falhas.push(`${nome}: nenhum tarball de ${n} em ${pastaTar}`); continue; }
+            pj[grupo][n] = tarballs.get(n).spec;
+          }
+      pj.overrides = Object.fromEntries([...tarballs].map(([n, t]) => [n, t.spec]));
+      fs.writeFileSync(pjPath, JSON.stringify(pj, null, 2) + "\n");
+    } else {
+      fs.writeFileSync(pjPath, pjTxt.replaceAll('"workspace:*"', `"${versao}"`));
+    }
 
     try {
       rodar("npm install --no-audit --no-fund --loglevel=error", alvo);
@@ -161,6 +207,33 @@ try {
       }
       const v = JSON.parse(fs.readFileSync(path.join(dentro, "package.json"), "utf8")).version;
       if (v !== versao) falhas.push(`${nome}: ${p} instalou ${v}, pedimos ${versao}`);
+    }
+    if (pastaTar) {
+      // o MESMO conteúdo do arquivo: o que a instalação gravou (de onde veio e o sha512) contra o `.tgz`. E nenhum
+      // `@aurea-uds/*` da árvore inteira veio de outro lugar (o registro, uma versão antiga, um link).
+      const trava = JSON.parse(fs.readFileSync(path.join(alvo, "package-lock.json"), "utf8")).packages ?? {};
+      const resolvidos = [];
+      for (const [onde, info] of Object.entries(trava)) {
+        const n = onde.replace(/^.*node_modules\//, "");
+        if (!n.startsWith("@aurea-uds/")) continue;
+        const t = tarballs.get(n);
+        if (!t) { falhas.push(`${nome}: ${onde} não tem tarball na pasta (veio de ${info.resolved ?? "?"})`); continue; }
+        if (info.link) falhas.push(`${nome}: ${onde} é LINK (${info.resolved})`);
+        if (info.integrity !== t.sha) falhas.push(`${nome}: ${onde} tem integrity ${info.integrity}, o tarball é ${t.sha}`);
+        if (info.version !== t.versao) falhas.push(`${nome}: ${onde} é ${info.version}, o tarball é ${t.versao}`);
+        resolvidos.push(`${onde} ${info.version} <- ${info.resolved}`);
+      }
+      // e onde o Node resolve cada um, de dentro do app (o caminho real, fora do repositório)
+      // (o `core` não tem entrada "."; o caminho dele é o do CSS publicado)
+      for (const p of ["@aurea-uds/react", "@aurea-uds/react/disclosure", "@aurea-uds/core/css", "@aurea-uds/core/js"]) {
+        const url = execFileSync(process.execPath, ["--input-type=module", "-e", `console.log(import.meta.resolve(${JSON.stringify(p)}))`],
+          {cwd: alvo, encoding: "utf8"}).trim();
+        const real = fs.realpathSync(new URL(url));
+        if (!real.startsWith(path.join(fs.realpathSync(alvo), "node_modules")))
+          falhas.push(`${nome}: ${p} resolve FORA do app: ${real}`);
+        resolvidos.push(`${p} -> ${real}`);
+      }
+      console.log(resolvidos.map((r) => `    ${r}`).join("\n"));
     }
 
     try {
@@ -187,7 +260,7 @@ try {
         : "";
       if (!bundle.includes(agulha)) falhas.push(`${nome}: nenhum bundle contém ${JSON.stringify(agulha)} — ${prova}`);
     }
-    console.log(`    ok — instalou do registro, construiu e o HTML prova ${app.exige.length} coisas`);
+    console.log(`    ok — instalou ${pastaTar ? "dos tarballs" : "do registro"}, construiu (saída 0) e o HTML prova ${app.exige.length} coisas`);
   }
 } finally {
   if (keep) console.log(`\n(--keep) pasta mantida: ${tmp}`);
@@ -199,4 +272,6 @@ if (falhas.length) {
   for (const f of falhas) console.error(`- ${f}`);
   process.exit(1);
 }
-console.log(`\npublicado: OK — a ${versao} instala do npm e funciona nos dois lados da fronteira`);
+console.log(pastaTar
+  ? `\ntarballs: OK — a ${versao} dos arquivos de ${pastaTar} instala e funciona nos dois lados da fronteira`
+  : `\npublicado: OK — a ${versao} instala do npm e funciona nos dois lados da fronteira`);
