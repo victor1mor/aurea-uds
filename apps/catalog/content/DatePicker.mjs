@@ -18,7 +18,7 @@ function FaixaDeDatas() {
     h(Cluster, null,
       h(DatePicker, {"aria-label": "From", icon: false, disabled: anyDate, value: from, onChange: setFrom}),
       h(DatePicker, {"aria-label": "To", icon: false, disabled: anyDate, value: to, onChange: setTo,
-        "aria-invalid": wrong, "aria-describedby": "dates-error"})),
+        "aria-invalid": wrong, "aria-describedby": wrong ? "dates-error" : undefined})),
     wrong ? h(Text, {id: "dates-error", tone: "danger"}, "The end comes before the start.") : null,
     h(Switch, {label: "Any date", checked: anyDate, onCheckedChange: setAnyDate}));
 }
@@ -111,7 +111,7 @@ const wrong = !anyDate && !!from && !!to && to < from;
 <Cluster>
   <DatePicker aria-label="From" icon={false} disabled={anyDate} value={from} onChange={setFrom} />
   <DatePicker aria-label="To" icon={false} disabled={anyDate} value={to} onChange={setTo}
-    aria-invalid={wrong} aria-describedby="dates-error" />
+    aria-invalid={wrong} aria-describedby={wrong ? "dates-error" : undefined} />
 </Cluster>
 {wrong && <Text id="dates-error" tone="danger">The end comes before the start.</Text>}
 <Switch label="Any date" checked={anyDate} onCheckedChange={setAnyDate} />`,

@@ -733,6 +733,17 @@ parent.postMessage({aureaThemeRequest: 1}, "*");
     new ResizeObserver(pede).observe(raiz);
     new MutationObserver(pede).observe(raiz, {attributes: true, attributeFilter: ["data-ligada"]});
   }
+  // A JANELINHA QUE ABRE POR CIMA (o AUR-018, 14/12/2026). O calendário, o menu, a lista do campo de escolha moram num
+  // posicionador fora do fluxo (\`.positioner\`): abrir um não muda o tamanho de nada, e a página não ficava sabendo. Sem
+  // lugar embaixo, o posicionador vira para CIMA e sai pelo topo da moldura (o dia 6 a −66, numa moldura de 270), onde o
+  // clique cai na página. Avisa quando um posicionador entra, sai ou é posto no lugar, uma vez por quadro.
+  let quadro = 0;
+  const pedeNoQuadro = () => { if (!quadro) quadro = requestAnimationFrame(() => { quadro = 0; pede(); }); };
+  new MutationObserver(registros => {
+    if (registros.some(r => r.type === "childList"
+      ? [...r.addedNodes, ...r.removedNodes].some(n => n.nodeType === 1 && (n.matches(".positioner") || n.querySelector(".positioner")))
+      : r.target.matches(".positioner"))) pedeNoQuadro();
+  }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["style", "data-side"]});
 })();
 </script></body>
 </html>
@@ -2700,12 +2711,78 @@ addEventListener("message", e => { if (e.data && e.data.aureaThemeRequest) espel
 // que rola numa altura PRÓPRIA (a moldura cresceu e a sobra dela não diminuiu) sai da conta, ou a moldura cresceria sem fim.
 // Só a moldura desta página que mandou o aviso; em file:// o documento é de outra origem e a moldura fica como está.
 const listaPropria = new WeakSet(), sobraDeAntes = new WeakMap();
+// A JANELINHA QUE ABRE POR CIMA (o AUR-018, 14/12/2026): o posicionador de uma janelinha aberta (o calendário, o menu, a
+// lista) que passa do TOPO da moldura não entra no \`scrollHeight\` — o documento só rola para baixo. Sem lugar embaixo, a
+// janelinha virava para cima e os dias de cima ficavam fora da moldura, sem clique. A moldura cresce até ela caber EMBAIXO
+// do gatilho (e o que passar embaixo); com o lugar novo, o motor da janelinha a põe embaixo. O que cresce vira um
+// recuo embaixo do documento da moldura: a peça, que fica no CENTRO da moldura, não desce junto (sem o recuo, cada passo a
+// descia metade do que crescia, e a moldura de 270 chegava a 810). Ao fechar, a moldura e o documento voltam ao que eram
+// antes de abrir. Só enquanto a janelinha está aberta; o resto da regra não muda.
+const antesDaJanela = new WeakMap();
+// A conta não depende de quantas vezes se mede: a janelinha que ainda está em cima (o motor só a muda de lado no quadro
+// seguinte) dá a mesma altura na segunda medida. Para a de cima, a altura que a põe EMBAIXO: o fim do gatilho (o que está
+// aberto, \`[data-popup-open]\` ou \`aria-expanded="true"\`), a mesma distância que ela guarda dele, a altura dela e a mesma
+// distância de novo até a borda (a folga que o motor pede para escolher o lado de baixo).
+const alturaDaJanela = doc => {
+  const altura = doc.documentElement.clientHeight, largura = doc.documentElement.clientWidth;
+  let precisa = 0, aberta = false, falta = 0;
+  for (const e of doc.querySelectorAll(".positioner")) {
+    const r = e.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    aberta = true;
+    // E NA LARGURA: numa tela estreita a moldura (261 a 375 de tela) fica mais estreita que o calendário (276) — o motor
+    // aperta a janelinha à largura que sobra, o conteúdo passa dela, e a última coluna de dias saía pela direita.
+    falta = Math.max(falta, Math.max(0, -r.left) + Math.max(0, r.left + Math.max(r.width, e.scrollWidth) - largura),
+      e.scrollWidth - r.width);
+    if (r.top >= 0 && r.bottom <= altura) continue;
+    const gatilho = r.top < 0 && [...doc.querySelectorAll("[data-popup-open],[aria-expanded='true']")]
+      .map(g => g.getBoundingClientRect()).filter(g => g.top >= r.bottom - 1).sort((x, y) => x.top - y.top)[0];
+    precisa = Math.max(precisa, gatilho ? gatilho.bottom + 2 * (gatilho.top - r.bottom) + r.height
+      : altura + Math.max(0, -r.top) + Math.max(0, r.bottom - altura));
+  }
+  return {precisa, aberta, falta};
+};
 const ajustaMoldura = f => {
   if (f.dataset.altura === "fixa") return;
   let doc;
   try { doc = f.contentDocument; } catch (err) { return; }
   const alto = f.clientHeight;
   if (!doc || !doc.body || !alto) return;
+  const janela = alturaDaJanela(doc);
+  const guardar = () => { if (!antesDaJanela.has(f)) antesDaJanela.set(f, {bloco: f.style.blockSize, altura: f.dataset.altura, alto,
+    recuo: doc.body.style.paddingBlockEnd, largura: f.style.inlineSize, margem: f.style.marginInline, alarga: 0}); return antesDaJanela.get(f); };
+  // Na largura, a moldura toma o recheio da caixa do exemplo (40 de cada lado, no arranjo empilhado), e só o que falta;
+  // nunca devolve enquanto a janelinha está aberta (a medida seguinte, já com o lugar, diz que não falta nada).
+  if (janela.falta > 1) {
+    const antes = guardar();
+    const recheio = parseFloat(getComputedStyle(f.parentElement).paddingInlineStart) || 0;
+    const alarga = Math.min(recheio, antes.alarga + Math.ceil(janela.falta));
+    if (alarga > antes.alarga) {
+      antes.alarga = alarga;
+      f.style.marginInline = -alarga + "px";
+      f.style.inlineSize = "calc(100% + " + 2 * alarga + "px)";
+    }
+  }
+  if (janela.precisa > alto + 1) {
+    const antes = guardar();
+    const cresce = Math.ceil(janela.precisa) - antes.alto;
+    doc.body.style.paddingBlockEnd = cresce + "px";
+    f.style.blockSize = antes.alto + cresce + "px";
+    f.dataset.altura = "conteudo";
+    return;
+  }
+  if (!janela.aberta && antesDaJanela.has(f)) {
+    const antes = antesDaJanela.get(f);
+    antesDaJanela.delete(f);
+    doc.body.style.paddingBlockEnd = antes.recuo;
+    f.style.blockSize = antes.bloco;
+    f.style.inlineSize = antes.largura;
+    f.style.marginInline = antes.margem;
+    if (antes.altura === undefined) delete f.dataset.altura; else f.dataset.altura = antes.altura;
+    // e mede de novo com a altura de antes: o conteúdo pode ter crescido enquanto a janelinha estava aberta
+    requestAnimationFrame(() => ajustaMoldura(f));
+    return;
+  }
   let sobra = 0;
   for (const e of doc.body.querySelectorAll("*")) {
     if (listaPropria.has(e)) continue;

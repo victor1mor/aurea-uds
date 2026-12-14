@@ -3,17 +3,10 @@
 // está no documento de decisões dele, fora do repositório). A lista só DIMINUI: a varredura reprova a reprovação nova e
 // também a exceção que deixou de reprovar. Medidas no Chromium em duas rodadas completas, com a mesma lista.
 export const CONHECIDAS_CORES_FORCADAS: readonly string[] = [
-  // O FOCO que some no nativo, no navegador (8) — o grupo 6 do lote 110: some também FORA do alto contraste (o campo
-  // invisível do `DatePicker` por cima do gatilho, o campo escondido do `OTPField`, a área que rola do `Screen`). Mudar
-  // isso muda o modo normal, e vai ao Victor com imagem, num lote à parte.
-  // O "Remind me on" é um EXEMPLO novo (o lote C3 da auditoria, 11/12/2026: o `DatePicker` sem o ícone) com o MESMO
-  // defeito do campo invisível; a única entrada que cresceu a lista, por decisão do Victor (12/12/2026, *"Entra na
-  // lista"*), até o lote à parte que conserta o foco do `DatePicker` do nativo.
-  "native-datepicker.html · foco · input \"Date (sm)\"",
-  "native-datepicker.html · foco · input \"Delivery\"",
-  "native-datepicker.html · foco · input \"Due date\"",
-  "native-datepicker.html · foco · input \"Remind me on\"",
-  "native-datepicker.html · foco · input \"Start date\"",
+  // O FOCO que some no nativo, no navegador — o grupo 6 do lote 110: some também FORA do alto contraste (o campo escondido
+  // do `OTPField`, a área que rola do `Screen`). Mudar isso muda o modo normal, e vai ao Victor com imagem, num lote à parte.
+  // As 5 do `DatePicker` de DATA (o campo invisível por cima do gatilho) saíram no AUR-017 (14/12/2026): a data abre o
+  // calendário da Aurea, e o gatilho é a parada de Tab, com o foco à vista.
   "native-otpfield.html · foco · input.css-11aywtz.r-6taxm2 \"Card PIN\"",
   "native-otpfield.html · foco · input.css-11aywtz.r-6taxm2 \"Code sent by SMS\"",
   "native-screen.html · foco · div.css-g5y9jx.r-150rngu \"FuelTollsParkingLunchHot\"",

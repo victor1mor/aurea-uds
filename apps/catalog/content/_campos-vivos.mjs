@@ -24,7 +24,7 @@ export function PaisObrigatorio() {
   return cartao("24rem", h("form", {onSubmit: enviar(() => { setTried(true); setSent(!!country); })},
     h(Stack, {gap: "normal"},
       h(Combobox, {label: "Ship to", placeholder: "Search a country…", items: PAISES, value: country,
-        onValueChange: (v) => { setCountry(v); setSent(false); }, "aria-invalid": missing, "aria-describedby": "ship-error"}),
+        onValueChange: (v) => { setCountry(v); setSent(false); }, "aria-invalid": missing, "aria-describedby": missing ? "ship-error" : undefined}),
       missing ? h(Text, {id: "ship-error", tone: "danger"}, "Pick a country to ship to.") : null,
       h(Button, {type: "submit", variant: "primary"}, "Continue"),
       sent ? h(Text, {"aria-live": "polite"}, `Shipping to ${country.label}.`) : null)));
@@ -40,7 +40,7 @@ export function AssuntosObrigatorios() {
   return cartao("26rem", h("form", {onSubmit: enviar(() => setTried(true))},
     h(Stack, {gap: "normal"},
       h(MultiCombobox, {label: "Topics you follow", placeholder: "Add a topic…", items: ASSUNTOS, value: topics,
-        onValueChange: setTopics, "aria-invalid": missing, "aria-describedby": "topics-error"}),
+        onValueChange: setTopics, "aria-invalid": missing, "aria-describedby": missing ? "topics-error" : undefined}),
       missing ? h(Text, {id: "topics-error", tone: "danger"}, "Pick at least one topic.") : null,
       h(Button, {type: "submit", variant: "primary"}, "Save"),
       tried && !missing ? h(Text, {"aria-live": "polite"}, `Following ${topics.length} topic${topics.length > 1 ? "s" : ""}.`) : null)));

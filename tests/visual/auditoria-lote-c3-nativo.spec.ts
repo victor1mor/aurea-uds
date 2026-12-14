@@ -76,7 +76,13 @@ for (const {marca, tema} of COMBINACOES) {
       const {ex, erros} = await abrir(p, "native-datepicker", "without-the-icon", marca, tema);
       await ve(ex, "Reminder set for 23 Oct 2026.");
       await expect(ex.locator("svg")).toHaveCount(0);
-      await ex.locator('input[type="date"]').fill("2026-11-05");
+      // O AUR-017 (14/12/2026): no navegador a data abre o calendário da Aurea (era o campo de data do navegador, por cima
+      // do gatilho). A data nova se escolhe nele, pelo teclado (sem depender da língua do navegador): o clique abre com o
+      // foco no 23 de outubro; PageDown leva ao 23 de novembro; duas semanas e quatro dias para trás, o dia 5; Enter escolhe.
+      await ex.getByRole("button", {name: /^Remind me on, /}).click();
+      // o foco chega ao dia escolhido quando a janela se põe no lugar
+      await expect.poll(() => p.evaluate(() => !!document.activeElement?.closest('[role="grid"]'))).toBe(true);
+      for (const tecla of ["PageDown", "ArrowUp", "ArrowUp", "ArrowLeft", "ArrowLeft", "ArrowLeft", "ArrowLeft", "Enter"]) await p.keyboard.press(tecla);
       await ve(ex, "Reminder set for 5 Nov 2026.");
       expect(erros).toEqual([]);
     });
