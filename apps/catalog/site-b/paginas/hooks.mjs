@@ -36,10 +36,12 @@ export default function hooks(site) {
           h("span", null, h("b", null, "Saved"), h("br"), h("span", {className: "hk-apagado"}, "Two files uploaded.")))))));
 
   // O "Try it" de cada hook: o que a demonstração mostra (o `hooks.js` dá vida).
-  const caixaDeTeste = (titulo, dica, ...filhos) => h(A.Card, {className: "hk-teste"},
+  // O corpo do cartão é o contêiner da regra de largura (`.hk-teste-corpo`, no `hooks.css`): medido pelo cartão, a demo da
+  // lateral empilha quando ele é estreito. Num elemento do site, e não no `.card`, para não restilizar a peça da Aurea.
+  const caixaDeTeste = (titulo, dica, ...filhos) => h(A.Card, {className: "hk-teste"}, h("div", {className: "hk-teste-corpo"},
     h("div", {className: "hk-teste-topo"}, h("span", {className: "hk-teste-nome"}, h("span", {className: "hk-ponto", "aria-hidden": "true"}), titulo),
       h("span", {className: "hk-teste-dica"}, dica)),
-    ...filhos);
+    ...filhos));
   const ITENS_DA_LATERAL = [{id: "overview", label: "Overview", icon: "house", href: "#useSidebar-demo"},
     {id: "projects", label: "Projects", icon: "folder", href: "#useSidebar-demo"},
     {id: "members", label: "Members", icon: "users", href: "#useSidebar-demo"},
