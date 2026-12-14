@@ -83,9 +83,36 @@ const RN = (() => {
   return props;
 })();
 
+// O CAMPO DE TEXTO DO REACT NATIVE (a reauditoria da Codex da 0.115.1, 14/12/2026: o `Input` ficava "sem gate"). O
+// `InputProps` herda de `Omit<TextInputProps, ...>`, e o `TextInputProps` do RN 0.87 é a soma de três objetos
+// (`TextInputIOSProps`, `TextInputAndroidProps`, `TextInputBaseProps`) sobre o `ViewProps`. Como as bases acima, os
+// nomes são COLHIDOS do arquivo instalado, não escritos aqui — e só desses três blocos, não dos tipos de evento.
+const RN_TEXTO = (() => {
+  const props = new Set();
+  let txt;
+  try {
+    const req = createRequire(import.meta.url);
+    txt = readFileSync(join(dirname(req.resolve("react-native/package.json", {paths: [join(raiz, "packages", "native")]})),
+      "types_generated", "Libraries", "Components", "TextInput", "TextInput.flow.d.ts"), "utf-8");
+  } catch { return props; }
+  for (const bloco of ["TextInputIOSProps", "TextInputAndroidProps", "TextInputBaseProps"]) {
+    const ini = txt.search(new RegExp(`type ${bloco} = Readonly<\\{`));
+    if (ini < 0) continue;
+    const fim = txt.indexOf("\n}>;", ini);
+    for (const m of txt.slice(ini, fim < 0 ? undefined : fim).matchAll(/^\s{2}(?:readonly\s+)?(\w+)\??\s*[:?]/gm)) props.add(m[1]);
+  }
+  return props;
+})();
+
 // Sem as bases do RN o gate cobriria menos da metade e sairia verde. Parar é a única resposta
 // honesta: 14 componentes "sem gate" numa saída verde foi exatamente o que aconteceu na
 // primeira versão deste arquivo.
+// O mesmo para o campo de texto: sem os três blocos lidos, o `Input` voltaria a passar sem conferência.
+if (RN_TEXTO.size < 40) {
+  console.error(`props: REPROVADO — as props do TextInput do react-native nao foram lidas (${RN_TEXTO.size} props). `
+    + "O caminho de `TextInput.flow.d.ts` ou o nome dos blocos mudou, e sem elas o gate nao cobre o `Input`.");
+  process.exit(1);
+}
 if (RN.size < 40) {
   console.error(`props: REPROVADO — as bases do react-native nao foram lidas (${RN.size} props). `
     + "O caminho de `types_generated/` mudou, e sem elas o gate nao cobre quem herda de ViewProps.");
@@ -110,7 +137,9 @@ for (const m of MODULOS) {
     const corpo = txt.slice(re.lastIndex, i - 1);
     const props = new Set();
     for (const p of corpo.matchAll(/^\s{2}(?:readonly\s+)?(\w+)\??\s*:/gm)) props.add(p[1]);
-    interfaces.set(mt[1], {props, herda: (mt[2] ?? "").trim()});
+    // O comentário dentro do `extends` sai antes de ler a herança: o `() => void` de um comentário do `Omit` do
+    // `InputProps` fechava o `<` cedo, a vírgula seguinte partia a base, e o `Input` ficava "sem gate".
+    interfaces.set(mt[1], {props, herda: (mt[2] ?? "").replace(/\/\*[\s\S]*?\*\//g, "").replace(/\/\/[^\n]*/g, "").trim()});
   }
   // `export type CheckboxProps = ControleProps;` — alias puro, e o `Checkbox` inteiro depende dele.
   for (const a of txt.matchAll(/export type (\w+)\s*=\s*(\w+)\s*;/g)) alias.set(a[1], a[2]);
@@ -198,7 +227,14 @@ const propsDe = (nome, vistos = new Set()) => {
     // `ViewProps`/`PressableProps` e as bases de acessibilidade do RN entram pela lista lida do
     // pacote instalado; qualquer outra coisa de fora deixa a interface ABERTA, e isso é dito.
     if (!interfaces.has(base) && !alias.has(base)) {
-      if (RN.size > 0 && /Props$/.test(base)) { for (const p of RN) saida.add(p); continue; }
+      // O `Omit` vale também sobre a base do RN: antes, o nome tirado pela interface da Aurea (o `accessibilityLabel` do
+      // `Input`) voltava pelo superconjunto do RN e passava.
+      if (RN.size > 0 && /Props$/.test(base)) {
+        const tirarRN = om ? new Set([...om[2].matchAll(/"([^"]+)"/g)].map((x) => x[1])) : new Set();
+        for (const p of RN) if (!tirarRN.has(p)) saida.add(p);
+        if (base === "TextInputProps") for (const p of RN_TEXTO) if (!tirarRN.has(p)) saida.add(p);
+        continue;
+      }
       aberta = true; continue;
     }
     const herdado = propsDe(base, vistos);
@@ -244,7 +280,8 @@ const TAGS = {
 // `children` e `key` não moram nas interfaces — são do React, e valem em todo elemento.
 const DO_REACT = new Set(["key", "ref", "children"]);
 
-const app = readFileSync(join(raiz, "apps", "native-smoke", "App.js"), "utf-8");
+// `AUREA_APP_JS`: outro arquivo no lugar do `App.js` — só para a prova do próprio gate (`tests/unit/native-smoke-conferir-props.test.tsx`).
+const app = readFileSync(process.env.AUREA_APP_JS || join(raiz, "apps", "native-smoke", "App.js"), "utf-8");
 const erros = [];
 const abertas = [];
 
