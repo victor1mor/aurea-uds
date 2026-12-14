@@ -324,14 +324,14 @@
       "native": 5,
       "web": 15
     },
-    "paginas_total": 685,
+    "paginas_total": 686,
     "paginas": {
       "component": 230,
       "pattern": 246,
       "block": 15,
       "recipe": 23,
       "doc": 160,
-      "area": 11
+      "area": 12
     },
     "conteudo_rico": {
       "web": 46,
@@ -384,13 +384,13 @@
       "Ready": 51,
       "Stable": 110
     },
-    "testes_unit": 3322,
+    "testes_unit": 3341,
     "componentes_citados_no_teste": {
       "web": 140,
       "so_nativo": 12,
       "hook": 11
     },
-    "specs_visuais": 142,
+    "specs_visuais": 148,
     "baselines": 48,
     "baselines_linux": 24,
     "classes_core": 1287,
@@ -401,6 +401,6 @@
   },
   "gates": {
     "validate": 48,
-    "playwrightSpecs": 142
+    "playwrightSpecs": 148
   }
 }

@@ -13,7 +13,7 @@ On the web, the interactive behavior comes from [Base UI](https://base-ui.com): 
 
 **One look, two platforms.** The web and the native packages share the same tokens. A button on a phone and a button in a browser have the same color, shape and spacing.
 
-**Every value is a token.** Color, radius, type and space come from tokens in the DTCG format, and the components read their values from them.
+**Every value is a token.** Color, radius, type and space come from tokens in the DTCG format (with Aurea's reference profile), and the components read their values from them.
 
 **Two themes, three densities.** Light and dark are equal citizens. Each one comes in compact, comfortable and spacious.
 
@@ -37,7 +37,7 @@ On the web, the interactive behavior comes from [Base UI](https://base-ui.com): 
 | `@aurea-uds/core` | The CSS (tokens and components) and a small plain-JavaScript behavior layer |
 | `@aurea-uds/fonts` | Inter, Sora and IBM Plex Mono for the web, and the files for React Native |
 | `@aurea-uds/icons` | The Phosphor icon sprite |
-| `@aurea-uds/tokens` | The tokens in DTCG format, as CSS, JSON and a native module |
+| `@aurea-uds/tokens` | The tokens in DTCG format (Aurea's reference profile), as CSS, JSON and a native module |
 | `@aurea-uds/native` | The React Native components |
 | `@aurea-uds/contracts` | The contract and the API surface of every component |
 
@@ -228,7 +228,7 @@ Where the identity and legibility pull in different directions, the trade-off is
 
 ### 2. Tokens are the single source
 
-Every colour, radius, font, weight, line height and space comes from a token. The tokens live in one file in the DTCG format (`$value` and `$type`). The CSS is one output of that file. The object the native package reads is another.
+Every colour, radius, font, weight, line height and space comes from a token. The tokens live in one file in the DTCG format (`$value` and `$type`), with Aurea's reference profile. The CSS is one output of that file. The object the native package reads is another.
 
 A raw number in a component is treated as a defect. The build ratchets raw pixel, radius, font and weight values, so a new one fails.
 
@@ -801,7 +801,7 @@ The color roles of Aurea, what each one is for, and their values in the light an
 
 Aurea names colors by role, not by hue. A component asks for "the card" or "the text on the primary button", and each theme answers with its own value.
 
-Every role is a CSS custom property. The values come from the token file (DTCG format) and are written in hex or OKLCH. The same roles exist in React Native, with camelCase names.
+Every role is a CSS custom property. The values come from the token file (DTCG format, with Aurea's reference profile) and are written in hex or OKLCH. The same roles exist in React Native, with camelCase names.
 
 The page always has a theme: `data-theme="light"` or `data-theme="dark"` on `<html>`. Without it, the page follows the computer's light or dark setting, and is light when the computer says nothing. See [Dark Mode](./docs-dark-mode.html).
 
@@ -1054,7 +1054,7 @@ The yellow is Aurea's identity and stays the same in every theme. Another palett
 
 How Aurea's tokens become CSS custom properties, the three attributes that switch them, and how to change a value.
 
-Aurea's look comes from tokens. The tokens live in one file, in the DTCG format, and a build turns them into CSS custom properties for the web and a JavaScript module for React Native.
+Aurea's look comes from tokens. The tokens live in one file, in the DTCG format with Aurea's reference profile (see below), and a build turns them into CSS custom properties for the web and a JavaScript module for React Native.
 
 Components never hold a color or a size of their own. They read the tokens. Change a token and every component that uses it follows.
 
@@ -3330,6 +3330,60 @@ export function Example() {
       </Field>
       <p>Read the <Link href="/help">inbox guide</Link>.</p>
       <Button variant="primary">New message</Button>
+    </AppShell>
+  );
+}
+```
+
+### The collapse button in every look
+
+AppShell.SidebarToggle takes the looks of IconButton: appearance, tone, size, glow, ring and quiet. Every button here collapses the sidebar. Flip the switches to see glow, ring and quiet.
+
+```tsx
+import {useState} from "react";
+import {AppShell, Cluster, Sidebar, Stack, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [glow, setGlow] = useState(true);
+  const [ring, setRing] = useState(false);
+  const [quiet, setQuiet] = useState(false);
+
+  return (
+    <AppShell layout="sidebar" themeToggle={false} sidebarVariant="flush" sidebarCollapsible
+      brand={<Sidebar.Brand logo="A" name="Acme" description="Workspace" />} navItems={navItems} currentNavId="reports">
+      <div style={{display: "flex", alignItems: "center", gap: "var(--space-3)"}}>
+        <AppShell.SidebarToggle />
+        <h1>Reports</h1>
+      </div>
+      <Stack gap="normal">
+        <Cluster>
+          <AppShell.SidebarToggle appearance="soft" />
+          <AppShell.SidebarToggle appearance="solid" />
+          <AppShell.SidebarToggle appearance="outline" />
+          <AppShell.SidebarToggle appearance="link" />
+          <AppShell.SidebarToggle appearance="nav" />
+        </Cluster>
+        <Cluster>
+          <AppShell.SidebarToggle appearance="soft" tone="brand" />
+          <AppShell.SidebarToggle appearance="soft" tone="info" />
+          <AppShell.SidebarToggle appearance="soft" tone="success" />
+          <AppShell.SidebarToggle appearance="soft" tone="warning" />
+          <AppShell.SidebarToggle appearance="soft" tone="danger" />
+        </Cluster>
+        <Cluster>
+          <AppShell.SidebarToggle appearance="soft" size="xs" />
+          <AppShell.SidebarToggle appearance="soft" size="sm" />
+          <AppShell.SidebarToggle appearance="soft" size="md" />
+          <AppShell.SidebarToggle appearance="soft" size="lg" />
+          <AppShell.SidebarToggle appearance="soft" size="xl" />
+        </Cluster>
+        <AppShell.SidebarToggle appearance="soft" tone="brand" glow={glow} ring={ring} quiet={quiet} />
+        <Cluster>
+          <Switch label="glow" checked={glow} onCheckedChange={setGlow} />
+          <Switch label="ring" checked={ring} onCheckedChange={setRing} />
+          <Switch label="quiet" checked={quiet} onCheckedChange={setQuiet} />
+        </Cluster>
+      </Stack>
     </AppShell>
   );
 }
@@ -7813,7 +7867,7 @@ export function Example() {
   return (
     <form onSubmit={(e) => { e.preventDefault(); setTried(true); }}>
       <Combobox label="Ship to" placeholder="Search a country…" items={countries} value={country}
-        onValueChange={setCountry} aria-invalid={missing} aria-describedby="ship-error" />
+        onValueChange={setCountry} aria-invalid={missing} aria-describedby={missing ? "ship-error" : undefined} />
       {missing && <Text id="ship-error" tone="danger">Pick a country to ship to.</Text>}
       <Button type="submit" variant="primary">Continue</Button>
     </form>
@@ -8183,14 +8237,14 @@ import {ContainerScope} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {Button, ContainerScope, Toolbar} from "@aurea-uds/react";
+import {ContainerScope, Toolbar, ToolbarButton} from "@aurea-uds/react";
 
 export function Example() {
   return (
     <ContainerScope>
       <Toolbar orientation={{base: "vertical", container: {sm: "horizontal"}}}>
-        <Button>Save</Button>
-        <Button>Discard</Button>
+        <ToolbarButton variant="primary">Save</ToolbarButton>
+        <ToolbarButton variant="primary">Discard</ToolbarButton>
       </Toolbar>
     </ContainerScope>
   );
@@ -8909,7 +8963,7 @@ export function Example() {
       <Cluster>
         <DatePicker aria-label="From" icon={false} disabled={anyDate} value={from} onChange={setFrom} />
         <DatePicker aria-label="To" icon={false} disabled={anyDate} value={to} onChange={setTo}
-          aria-invalid={wrong} aria-describedby="dates-error" />
+          aria-invalid={wrong} aria-describedby={wrong ? "dates-error" : undefined} />
       </Cluster>
       {wrong && <Text id="dates-error" tone="danger">The end comes before the start.</Text>}
       <Switch label="Any date" checked={anyDate} onCheckedChange={setAnyDate} />
@@ -12991,7 +13045,7 @@ export function Example() {
   return (
     <form onSubmit={(e) => { e.preventDefault(); setTried(true); }}>
       <MultiCombobox label="Topics you follow" placeholder="Add a topic…" items={allTopics} value={topics}
-        onValueChange={setTopics} aria-invalid={missing} aria-describedby="topics-error" />
+        onValueChange={setTopics} aria-invalid={missing} aria-describedby={missing ? "topics-error" : undefined} />
       {missing && <Text id="topics-error" tone="danger">Pick at least one topic.</Text>}
       <Button type="submit" variant="primary">Save</Button>
     </form>
@@ -18725,12 +18779,16 @@ export function Example() {
 Glyph actions still need names: each one carries its label, the bar carries its own.
 
 ```tsx
-import {IconButton, Toolbar, ToolbarButton} from "@aurea-uds/react";
+import {IconButton, Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
 
 export function Example() {
   return (
     <Toolbar label="Canvas">
       <ToolbarButton render={<IconButton icon="arrow-counter-clockwise" label="Undo" />} />
+      <ToolbarButton render={<IconButton icon="arrow-clockwise" label="Redo" />} />
+      <ToolbarSeparator />
+      <ToolbarButton render={<IconButton icon="magnifying-glass-plus" label="Zoom in" />} />
+      <ToolbarButton render={<IconButton icon="magnifying-glass-minus" label="Zoom out" />} />
     </Toolbar>
   );
 }
@@ -23666,19 +23724,19 @@ Zoom and fit in a toolbar: one tab stop for the set, a name for each glyph.
 ## Usage
 
 ```tsx
-import {IconButton, Toolbar, ToolbarSeparator} from "@aurea-uds/react";
+import {IconButton, Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {IconButton, Toolbar, ToolbarSeparator} from "@aurea-uds/react";
+import {IconButton, Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
 
 export function Example() {
   return (
     <Toolbar label="Canvas">
-      <IconButton icon="magnifying-glass-plus" label="Zoom in" variant="outline" />
-      <IconButton icon="magnifying-glass-minus" label="Zoom out" variant="outline" />
+      <ToolbarButton variant="outline" render={<IconButton icon="magnifying-glass-plus" label="Zoom in" variant="outline" />} />
+      <ToolbarButton variant="outline" render={<IconButton icon="magnifying-glass-minus" label="Zoom out" variant="outline" />} />
       <ToolbarSeparator />
-      <IconButton icon="arrows-in-simple" label="Fit to screen" variant="outline" />
+      <ToolbarButton variant="outline" render={<IconButton icon="arrows-in-simple" label="Fit to screen" variant="outline" />} />
     </Toolbar>
   );
 }
@@ -26244,19 +26302,19 @@ Search on one side, actions on the other — the bar that heads a collection.
 ## Usage
 
 ```tsx
-import {Card, IconButton, SearchField, Toolbar} from "@aurea-uds/react";
+import {Card, IconButton, SearchField, Toolbar, ToolbarButton} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {IconButton, SearchField, Toolbar} from "@aurea-uds/react";
+import {IconButton, SearchField, Toolbar, ToolbarButton} from "@aurea-uds/react";
 
 export function Example() {
   return (
     <div className="cluster" style={{justifyContent: "space-between"}}>
       <SearchField placeholder="Filter rows…" />
       <Toolbar label="Table actions">
-        <IconButton icon="funnel" label="Filter" />
-        <IconButton icon="download" label="Export" />
+        <ToolbarButton render={<IconButton icon="funnel" label="Filter" />} />
+        <ToolbarButton render={<IconButton icon="download" label="Export" />} />
       </Toolbar>
     </div>
   );
@@ -26272,19 +26330,19 @@ A column of tools beside a canvas: up and down navigate, the separator turns wit
 ## Usage
 
 ```tsx
-import {IconButton, Toolbar, ToolbarSeparator} from "@aurea-uds/react";
+import {IconButton, Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {IconButton, Toolbar, ToolbarSeparator} from "@aurea-uds/react";
+import {IconButton, Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
 
 export function Example() {
   return (
     <Toolbar orientation="vertical" label="Tools">
-      <IconButton icon="pencil-simple" label="Draw" />
-      <IconButton icon="image" label="Place image" />
+      <ToolbarButton render={<IconButton icon="pencil-simple" label="Draw" />} />
+      <ToolbarButton render={<IconButton icon="image" label="Place image" />} />
       <ToolbarSeparator />
-      <IconButton icon="trash" label="Erase" variant="danger-ghost" />
+      <ToolbarButton variant="danger-ghost" render={<IconButton icon="trash" label="Erase" variant="danger-ghost" />} />
     </Toolbar>
   );
 }

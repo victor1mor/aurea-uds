@@ -85,8 +85,12 @@ describe("2 · o DatePicker no modo hora escreve a hora e pede um horário", () 
 
   it("no navegador, o nome do campo vazio também é o do horário", () => {
     __definirPlataforma("web");
-    const {container} = render(<Envolve><DatePicker mode="time" /></Envolve>);
-    expect(container.querySelector("input")?.getAttribute("aria-label")).toBe("Pick a time");
+    render(<Envolve><DatePicker mode="time" /></Envolve>);
+    // Desde a AUR-017 (reauditoria de 14/12/2026), no navegador o gatilho abre o seletor de hora da Aurea, e o campo do
+    // navegador saiu. O nome do gatilho vazio continua o do horário, e nunca o da data.
+    const nomes = __instancias("Pressable").map((p) => p.accessibilityLabel).filter(Boolean);
+    expect(nomes).toContain("Pick a time");
+    expect(nomes).not.toContain("Pick a date");
   });
 
   it("o modo data continua igual", () => {

@@ -169,7 +169,7 @@ export function Example() {
   return (
     <form onSubmit={(e) => { e.preventDefault(); setTried(true); }}>
       <Combobox label="Ship to" placeholder="Search a country…" items={countries} value={country}
-        onValueChange={setCountry} aria-invalid={missing} aria-describedby="ship-error" />
+        onValueChange={setCountry} aria-invalid={missing} aria-describedby={missing ? "ship-error" : undefined} />
       {missing && <Text id="ship-error" tone="danger">Pick a country to ship to.</Text>}
       <Button type="submit" variant="primary">Continue</Button>
     </form>

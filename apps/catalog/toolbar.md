@@ -64,12 +64,16 @@ export function Example() {
 Glyph actions still need names: each one carries its label, the bar carries its own.
 
 ```tsx
-import {IconButton, Toolbar, ToolbarButton} from "@aurea-uds/react";
+import {IconButton, Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
 
 export function Example() {
   return (
     <Toolbar label="Canvas">
       <ToolbarButton render={<IconButton icon="arrow-counter-clockwise" label="Undo" />} />
+      <ToolbarButton render={<IconButton icon="arrow-clockwise" label="Redo" />} />
+      <ToolbarSeparator />
+      <ToolbarButton render={<IconButton icon="magnifying-glass-plus" label="Zoom in" />} />
+      <ToolbarButton render={<IconButton icon="magnifying-glass-minus" label="Zoom out" />} />
     </Toolbar>
   );
 }
