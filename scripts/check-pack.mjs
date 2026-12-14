@@ -29,7 +29,7 @@ const PACOTES = ["contracts", "core", "fonts", "icons", "native", "react", "toke
 // de fora para o shell interpretar.
 const CMD = "npm pack --dry-run --json";
 
-// ── uma dobra, e só uma: os 5146 arquivos gerados de `@aurea-uds/native/icons` ──────────
+// ── uma dobra, e só uma: os arquivos gerados de `@aurea-uds/native/icons` (5738 na 0.115.1) ──────────
 // Acrescentada em 02/09/2026, no Lote 0 do NATIVE.md. Listar um a um poria ~5000 linhas neste
 // baseline, e o custo não é o tamanho do arquivo: é que uma versão nova do Carbon viraria um diff
 // de milhares de linhas que ninguém lê de verdade — e um baseline que ninguém lê não é gate, é
@@ -46,6 +46,10 @@ const CMD = "npm pack --dry-run --json";
 const DOBRA = {"@aurea-uds/native": "icons/"};
 
 const medido = {};
+// O TOTAL DE ARQUIVOS de cada tarball, contado antes da dobra (14/12/2026, a reauditoria): a linha de "OK" dizia
+// `native:83` — as 82 entradas listadas mais a linha dobrada —, e quem lia entendia 83 arquivos onde o tarball tem 5820.
+// A dobra continua só no baseline; a contagem impressa é a do tarball, com o quanto dela está dobrado.
+const totais = {};
 for (const p of PACOTES) {
   const nome = `@aurea-uds/${p}`;
   const dir = join(root, "packages", p);
@@ -53,20 +57,25 @@ for (const p of PACOTES) {
   const [info] = JSON.parse(saida);
   const arquivos = info.files.map(f => f.path).sort();
   const prefixo = DOBRA[nome];
+  totais[nome] = {arquivos: arquivos.length, dobrados: prefixo ? arquivos.filter(f => f.startsWith(prefixo)).length : 0};
   medido[nome] = prefixo
     ? [...arquivos.filter(f => !f.startsWith(prefixo)),
        `${prefixo}* (${arquivos.filter(f => f.startsWith(prefixo)).length} arquivos gerados)`]
     : arquivos;
 }
 
+// `native:5820 (5738 em icons/, numa linha)`: o número é o de arquivos do tarball; o parêntese diz quantos o baseline dobra.
+const resumo = () => Object.entries(totais).map(([k, t]) =>
+  `${k.split("/")[1]}:${t.arquivos}${t.dobrados ? ` (${t.dobrados} em ${DOBRA[k]}, numa linha)` : ""}`).join(" ");
+
 if (process.argv.includes("--write")) {
   const doc = existsSync(BASE) ? JSON.parse(readFileSync(BASE, "utf8")) : {};
   doc._porque = "O que CADA pacote publicaria. Publicar e' definitivo, entao o conteudo do tarball nao pode ser surpresa. Gerado chamando `npm pack --dry-run` — quem decide o conteudo e' o npm, e o gate le a decisao dele em vez de reimplementa-la. Um arquivo novo (ou um que sumiu) reprova ate' alguem regravar este baseline de proposito.";
   doc._como_regerar = "node scripts/check-pack.mjs --write";
-  doc._regra = "Fora de dist/, so' entra o que o npm poe sozinho (LICENSE, README, package.json), o NOTICE do Carbon (obrigacao da Apache-2.0), o JSON de tokens em src/ (a origem DTCG e' o produto, nao um resto de build) e os binarios do pacote de fontes — os woff2 do alvo web e os ttf do alvo nativo, que o React Native exige porque nao le woff2. Os 5146 arquivos gerados de `native/icons` entram DOBRADOS numa linha com a contagem: o conteudo deles e' cobrado pelo check 38 do validador, contra o sprite da web, que e' criterio mais forte que uma lista congelada.";
+  doc._regra = "Fora de dist/, so' entra o que o npm poe sozinho (LICENSE, README, package.json), o NOTICE do Carbon (obrigacao da Apache-2.0), o JSON de tokens em src/ (a origem DTCG e' o produto, nao um resto de build) e os binarios do pacote de fontes — os woff2 do alvo web e os ttf do alvo nativo, que o React Native exige porque nao le woff2. Os arquivos gerados de `native/icons` entram DOBRADOS numa linha com a contagem: o conteudo deles e' cobrado pelo check 38 do validador, contra o sprite da web, que e' criterio mais forte que uma lista congelada.";
   doc.pacotes = medido;
   writeFileSync(BASE, JSON.stringify(doc, null, 2) + "\n", "utf8");
-  console.log("pack: baseline regravado —", Object.entries(medido).map(([k, v]) => `${k.split("/")[1]}:${v.length}`).join(" "));
+  console.log("pack: baseline regravado —", resumo());
   process.exit(0);
 }
 
@@ -145,4 +154,4 @@ if (erros.length) {
   console.error("pack: FALHOU\n- " + erros.join("\n- "));
   process.exit(1);
 }
-console.log("pack: OK —", Object.entries(medido).map(([k, v]) => `${k.split("/")[1]}:${v.length}`).join(" "));
+console.log("pack: OK —", resumo());
