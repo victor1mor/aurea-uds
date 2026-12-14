@@ -520,6 +520,8 @@
   }
   function barraComMenu(tb) {
     var mais = tb.querySelector(".toolbar-more");
+    // O "More" que nasce aqui sai com a barra (`desligarDa`); o que veio no HTML fica.
+    var criado = !mais;
     if (!mais) {
       mais = document.createElement("button");
       mais.type = "button"; mais.className = "btn btn-ghost btn-icon toolbar-more";
@@ -527,6 +529,9 @@
       mais.innerHTML = "<span>" + TRES_PONTOS + "</span>";
       tb.appendChild(mais);
     }
+    // O "More" que veio do HTML do app volta como estava quando a barra se desliga: escondido ou não, e com os atributos de
+    // antes (a revalidação da Codex da 0.115.1-b: posto em pé, ele ficava à vista com o `aria-haspopup` e sem ação).
+    var doApp = criado ? null : {hidden: mais.hidden, haspopup: mais.getAttribute("aria-haspopup"), expanded: mais.getAttribute("aria-expanded")};
     mais.setAttribute("aria-haspopup", "menu"); mais.setAttribute("aria-expanded", "false");
     tb.setAttribute("data-overflow", "menu");
     var menu = null;
@@ -578,33 +583,112 @@
       document.addEventListener("pointerdown", fora, true);
       var primeiro = menu.querySelector(".menu-item"); if (primeiro) primeiro.focus();
     }
-    mais.addEventListener("click", function () { if (menu) fechar(true); else abrir(); });
+    function aoClicar() { if (menu) fechar(true); else abrir(); }
+    mais.addEventListener("click", aoClicar);
     var quadro = 0, adiada = false;
     function refazer() {
       cancelAnimationFrame(quadro);
       quadro = requestAnimationFrame(function () {
         // A barra que saiu da página (a parte viva do site a trocou pela do React) não se mede mais.
-        if (!tb.isConnected) { if (ro) ro.disconnect(); window.removeEventListener("resize", refazer); return; }
+        if (!tb.isConnected) { var d = desligarDa.get(tb); if (d) d(); return; }
         // Com o foco no "More" ou o menu aberto, a medida espera (ela esconde o botão por um instante, e ele perderia o foco).
         if (menu || document.activeElement === mais) { adiada = true; return; }
-        medirTransbordo(tb, mais);
+        medir();
       });
     }
-    mais.addEventListener("focusout", function () { if (adiada && !menu) { adiada = false; refazer(); } });
+    // A largura que a PRÓPRIA barra pôs (`max-inline-size`), guardada para a desmontagem soltar só ela: a que o app escreveu
+    // depois fica.
+    // E o `hidden` que ela deu ao "More" — o que o app mudar depois também fica (a revalidação da 0.115.1-c).
+    var larguraPosta = "", escondidoPosto = mais.hidden;
+    function medir() { medirTransbordo(tb, mais); larguraPosta = tb.style.maxInlineSize; escondidoPosto = mais.hidden; }
+    function aoSair() { if (adiada && !menu) { adiada = false; refazer(); } }
+    mais.addEventListener("focusout", aoSair);
     var ro = typeof ResizeObserver === "function" ? new ResizeObserver(refazer) : null;
     if (ro) ro.observe(caixaQueLimita(tb));
     window.addEventListener("resize", refazer);
-    if (document.fonts && document.fonts.addEventListener) document.fonts.addEventListener("loadingdone", refazer);
+    var fontes = document.fonts && document.fonts.addEventListener ? document.fonts : null;
+    if (fontes) fontes.addEventListener("loadingdone", refazer);
     // O texto grande, o alto contraste e a densidade, marcados na raiz, mudam a largura dos botões.
-    if (typeof MutationObserver === "function") new MutationObserver(refazer).observe(root, {attributes: true, attributeFilter: ["data-text", "data-contrast", "data-density", "data-brand", "class", "style"]});
-    medirTransbordo(tb, mais);
+    var naRaiz = typeof MutationObserver === "function" ? new MutationObserver(refazer) : null;
+    if (naRaiz) naRaiz.observe(root, {attributes: true, attributeFilter: ["data-text", "data-contrast", "data-density", "data-brand", "class", "style"]});
+    // A barra que sai da página se desliga INTEIRA: nenhum ouvinte e nenhum observador sobra (o Playground do site troca a
+    // barra a cada escolha, e cada troca deixava os da anterior vivos).
+    // A barra que sai da página se desliga inteira e VOLTA AO ESTADO DE ANTES DE LIGAR (a revalidação da Codex da 0.115.1):
+    // sem a marca `data-overflow`, sem os botões escondidos, sem a largura que ELA pôs e sem os ouvintes do "More" (o que nasceu
+    // aqui sai junto; o do app volta como estava). Assim o MESMO nó, recolocado noutro lugar, liga de novo e mede o lugar novo — antes, a marca que
+    // ficava o fazia parecer já ligado, e ele ficava sem observador.
+    desligarDa.set(tb, function () {
+      cancelAnimationFrame(quadro);
+      fechar(false);
+      if (ro) ro.disconnect();
+      if (naRaiz) naRaiz.disconnect();
+      window.removeEventListener("resize", refazer);
+      if (fontes) fontes.removeEventListener("loadingdone", refazer);
+      mais.removeEventListener("click", aoClicar);
+      mais.removeEventListener("focusout", aoSair);
+      var marcados = tb.querySelectorAll("[data-overflowing]");
+      for (var k = 0; k < marcados.length; k++) marcados[k].removeAttribute("data-overflowing");
+      // O Core escreve sem `!important`: o mesmo valor com a prioridade é do app (a revalidação da 0.115.1-c).
+      if (tb.style.maxInlineSize === larguraPosta && !tb.style.getPropertyPriority("max-inline-size")) tb.style.maxInlineSize = "";
+      tb.removeAttribute("data-overflow");
+      if (criado) mais.remove();
+      else {
+        // Volta ao de antes só o que ainda tem o valor do Core; o que o app escreveu depois de ligar fica.
+        if (mais.hidden === escondidoPosto) mais.hidden = doApp.hidden;
+        if (mais.getAttribute("aria-haspopup") === "menu") { if (doApp.haspopup == null) mais.removeAttribute("aria-haspopup"); else mais.setAttribute("aria-haspopup", doApp.haspopup); }
+        if (mais.getAttribute("aria-expanded") === "false") { if (doApp.expanded == null) mais.removeAttribute("aria-expanded"); else mais.setAttribute("aria-expanded", doApp.expanded); }
+      }
+      desligarDa.delete(tb);
+    });
+    medir();
   }
-  function initBarras() {
-    var barras = document.querySelectorAll('.toolbar:not([data-overflow]):not([data-orientation="vertical"])');
+  // A REVALIDAÇÃO DA CODEX (0.115.0, 12/12/2026): a barra que ENTRA DEPOIS de a página abrir também ganha o "More". O
+  // Playground do site troca a prévia por uma cópia nova a cada escolha, e a barra deitada que voltava depois da em pé
+  // quebrava em duas linhas, sem o botão — só a recarga a consertava. O mesmo vale para o app que monta a marcação pura
+  // depois do carregamento. A barra que sai se desliga (`desligarDa`).
+  var SELETOR_DA_BARRA = '.toolbar:not([data-overflow]):not([data-orientation="vertical"])';
+  var desligarDa = typeof WeakMap === "function" ? new WeakMap() : {set: function () {}, get: function () {}, has: function () { return false; }, "delete": function () {}};
+  function initBarras(dentro) {
+    var alvo = dentro && dentro.nodeType === 1 ? dentro : document;
+    if (alvo !== document && alvo.matches(SELETOR_DA_BARRA)) barraComMenu(alvo);
+    var barras = alvo.querySelectorAll(SELETOR_DA_BARRA);
     for (var b = 0; b < barras.length; b++) barraComMenu(barras[b]);
   }
-  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", initBarras);
-  else initBarras();
+  // A barra ligada que saiu se desliga. Se ela já voltou (o mesmo nó, movido na mesma tarefa), entra na lista para ligar de
+  // novo, no lugar novo.
+  function barrasQueSairam(no, voltaram) {
+    var lista = no.classList && no.classList.contains("toolbar") ? [no] : [];
+    var dentro = no.getElementsByClassName ? no.getElementsByClassName("toolbar") : [];
+    for (var i = 0; i < dentro.length; i++) lista.push(dentro[i]);
+    for (var j = 0; j < lista.length; j++) {
+      var desligar = desligarDa.get(lista[j]);
+      if (!desligar) continue;
+      desligar();
+      if (lista[j].isConnected) voltaram.push(lista[j]);
+    }
+  }
+  function vigiarBarras() {
+    initBarras();
+    if (typeof MutationObserver !== "function") return;
+    new MutationObserver(function (mudancas) {
+      var voltaram = [];
+      // Primeiro todas as saídas, depois as entradas: um nó movido sai e entra no mesmo lote.
+      for (var m = 0; m < mudancas.length; m++) {
+        var saiu = mudancas[m].removedNodes;
+        for (var i = 0; i < saiu.length; i++) if (saiu[i].nodeType === 1) barrasQueSairam(saiu[i], voltaram);
+      }
+      for (var n = 0; n < mudancas.length; n++) {
+        var entrou = mudancas[n].addedNodes;
+        for (var k = 0; k < entrou.length; k++) {
+          var no = entrou[k];
+          if (no.nodeType === 1 && no.isConnected && (no.classList.contains("toolbar") || no.getElementsByClassName("toolbar").length)) initBarras(no);
+        }
+      }
+      for (var v = 0; v < voltaram.length; v++) if (voltaram[v].isConnected) initBarras(voltaram[v]);
+    }).observe(root, {childList: true, subtree: true});
+  }
+  if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", vigiarBarras);
+  else vigiarBarras();
 
   window.Aurea = {
     setTheme: function (theme) { root.dataset.theme = theme; },

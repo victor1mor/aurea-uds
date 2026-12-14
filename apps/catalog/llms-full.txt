@@ -6037,6 +6037,74 @@ export function Example() {
 }
 ```
 
+## Examples
+
+### Every tone, in three groups
+
+Six tones say how things are, four say what a process is doing, and eight are categories with no meaning of their own. The word inside carries the meaning, never the colour alone.
+
+```tsx
+import {Chip, Cluster, Stack} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Stack gap="normal">
+      <Cluster>
+        <Chip tone="neutral">Draft</Chip>
+        <Chip tone="primary">New</Chip>
+        <Chip tone="info">Note</Chip>
+        <Chip tone="success">Paid</Chip>
+        <Chip tone="warning">Due soon</Chip>
+        <Chip tone="danger">Overdue</Chip>
+      </Cluster>
+      <Cluster>
+        <Chip tone="running">Running</Chip>
+        <Chip tone="paused">Paused</Chip>
+        <Chip tone="offline">Offline</Chip>
+        <Chip tone="review">In review</Chip>
+      </Cluster>
+      <Cluster>
+        <Chip tone="red">Billing</Chip>
+        <Chip tone="orange">Support</Chip>
+        <Chip tone="green">Growth</Chip>
+        <Chip tone="teal">Data</Chip>
+        <Chip tone="cyan">Infra</Chip>
+        <Chip tone="blue">Design</Chip>
+        <Chip tone="violet">Research</Chip>
+        <Chip tone="pink">Brand</Chip>
+      </Cluster>
+    </Stack>
+  );
+}
+```
+
+### A count on the corner: zero, and hidden
+
+With anchor, the chip is the count on the corner of something else. It disappears at zero; showZero keeps a 0. invisible hides the count without moving the button — while it loads, for example. Add orders, ship them all, and turn the two switches.
+
+```tsx
+import {useState} from "react";
+import {Button, Chip, IconButton, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [items, setItems] = useState(2);
+  const [zero, setZero] = useState(false);
+  const [hidden, setHidden] = useState(false);
+
+  return (
+    <>
+      <Chip anchor="top-end" count={items} showZero={zero} invisible={hidden} tone="primary" emphasis="solid">
+        <IconButton icon="package" variant="secondary" label={`Orders, ${items} to ship`} />
+      </Chip>
+      <Button variant="secondary" size="sm" onPress={() => setItems((n) => n + 1)}>An order arrives</Button>
+      <Button variant="secondary" size="sm" onPress={() => setItems(0)}>Ship them all</Button>
+      <Switch label="Show zero" checked={zero} onCheckedChange={setZero} />
+      <Switch label="Hide the count" checked={hidden} onCheckedChange={setHidden} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |
@@ -28567,6 +28635,34 @@ export function OnCall({incident, services, latency, events: initialEvents, tail
     </Card>
   );
 }
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-115-1.html">
+# v0.115.1
+
+A plain-HTML Toolbar added after the page loads gets its More menu, and the Chip page has its own examples.
+
+## Fixed
+
+- `@aurea-uds/core/js`: a horizontal plain-HTML `Toolbar` added to the page after it loads now also stays on one line and gets its "More" menu. A toolbar removed from the page releases its listeners and observers, closes its menu and returns to its initial state, so the same element put back elsewhere measures its new place again. A "More" button written in your HTML is kept and restored as it was (hidden state and ARIA attributes) unless you changed them after it started, and a `max-inline-size` you set yourself, `!important` included, is left alone.
+
+## Site
+
+- The `Chip` page has its own examples: all 18 tones in three groups, and a count on the corner of a button that hides at zero, shows zero with `showZero` and hides with `invisible` without moving the button.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.115.1 @aurea-uds/core@0.115.1 @aurea-uds/fonts@0.115.1 @aurea-uds/icons@0.115.1
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.115.1
 ```
 </page>
 

@@ -25,6 +25,7 @@ import {readdirSync, readFileSync, writeFileSync, mkdirSync, rmSync, existsSync,
 import {join, dirname, basename, resolve} from "node:path";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {execFileSync} from "node:child_process";
+import {executar} from "./executar.mjs";
 import {createHash} from "node:crypto";
 import {tmpdir} from "node:os";
 import {createRequire} from "node:module";
@@ -35,8 +36,8 @@ import {GANCHOS_DO_REACT} from "./exemplos-compilam.mjs";
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const PASTA = resolve(arg("--pasta") || join(tmpdir(), "aurea-copy-compila"));
-const WIN = process.platform === "win32";
-const roda = (cmd, args, cwd) => execFileSync(cmd, args, {cwd, encoding: "utf8", stdio: "pipe", shell: WIN, maxBuffer: 1 << 28});
+// `executar` (scripts/executar.mjs): no Windows, a pasta dos tarballs com espaço vai entre aspas ao pnpm.
+const roda = (cmd, args, cwd) => executar(cmd, args, {cwd, encoding: "utf8", stdio: "pipe", maxBuffer: 1 << 28});
 const sha256 = (f) => createHash("sha256").update(readFileSync(f)).digest("hex");
 
 // ── 1. os tarballs ───────────────────────────────────────────────────────────────────────────────────────────────────

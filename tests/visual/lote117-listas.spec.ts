@@ -56,10 +56,13 @@ test("o item de uma linha é cápsula; a linha alta fica com o canto de superfí
 test("a busca de comandos: o item desativado fica apagado e não executa", async ({page}) => {
   await page.goto("/apps/catalog/commandpalette.html", {waitUntil: "networkidle"});
   // O exemplo mora num <details> fechado, e a caixa só acende perto da tela.
-  await page.locator("details", {has: page.locator("summary", {hasText: "Disabled item"})}).evaluate((d) => { (d as HTMLDetailsElement).open = true; });
-  const botao = page.getByRole("button", {name: "Search, with a disabled item"});
-  await botao.scrollIntoViewIfNeeded();
-  await expect(page.locator('[data-ligada="sim"]', {has: botao})).toBeAttached({timeout: 15000});
+  const exemplo = page.locator("details", {has: page.locator("summary", {hasText: "Disabled item"})});
+  await exemplo.evaluate((d) => { (d as HTMLDetailsElement).open = true; });
+  // Rola até a CAIXA do exemplo, que fica; o botão de dentro é trocado quando a parte viva acende.
+  const vivo = exemplo.locator("[data-vivo]").first();
+  await vivo.scrollIntoViewIfNeeded();
+  await expect(vivo).toHaveAttribute("data-ligada", "sim", {timeout: 15000});
+  const botao = vivo.getByRole("button", {name: "Search, with a disabled item"});
   await botao.click();
   const dialogo = page.getByRole("dialog");
   const apagar = dialogo.getByRole("option", {name: /Delete/});

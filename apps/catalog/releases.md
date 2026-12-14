@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.115.1
+
+December 13, 2026
+
+A plain-HTML Toolbar added after the page loads gets its More menu, and the Chip page has its own examples.
+
+[Read full release notes →](https://aureauds.dev/release-v0-115-1.md)
+
 ## v0.115.0
 
 December 12, 2026

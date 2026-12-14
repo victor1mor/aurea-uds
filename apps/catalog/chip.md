@@ -22,6 +22,74 @@ export function Example() {
 }
 ```
 
+## Examples
+
+### Every tone, in three groups
+
+Six tones say how things are, four say what a process is doing, and eight are categories with no meaning of their own. The word inside carries the meaning, never the colour alone.
+
+```tsx
+import {Chip, Cluster, Stack} from "@aurea-uds/react";
+
+export function Example() {
+  return (
+    <Stack gap="normal">
+      <Cluster>
+        <Chip tone="neutral">Draft</Chip>
+        <Chip tone="primary">New</Chip>
+        <Chip tone="info">Note</Chip>
+        <Chip tone="success">Paid</Chip>
+        <Chip tone="warning">Due soon</Chip>
+        <Chip tone="danger">Overdue</Chip>
+      </Cluster>
+      <Cluster>
+        <Chip tone="running">Running</Chip>
+        <Chip tone="paused">Paused</Chip>
+        <Chip tone="offline">Offline</Chip>
+        <Chip tone="review">In review</Chip>
+      </Cluster>
+      <Cluster>
+        <Chip tone="red">Billing</Chip>
+        <Chip tone="orange">Support</Chip>
+        <Chip tone="green">Growth</Chip>
+        <Chip tone="teal">Data</Chip>
+        <Chip tone="cyan">Infra</Chip>
+        <Chip tone="blue">Design</Chip>
+        <Chip tone="violet">Research</Chip>
+        <Chip tone="pink">Brand</Chip>
+      </Cluster>
+    </Stack>
+  );
+}
+```
+
+### A count on the corner: zero, and hidden
+
+With anchor, the chip is the count on the corner of something else. It disappears at zero; showZero keeps a 0. invisible hides the count without moving the button — while it loads, for example. Add orders, ship them all, and turn the two switches.
+
+```tsx
+import {useState} from "react";
+import {Button, Chip, IconButton, Switch} from "@aurea-uds/react";
+
+export function Example() {
+  const [items, setItems] = useState(2);
+  const [zero, setZero] = useState(false);
+  const [hidden, setHidden] = useState(false);
+
+  return (
+    <>
+      <Chip anchor="top-end" count={items} showZero={zero} invisible={hidden} tone="primary" emphasis="solid">
+        <IconButton icon="package" variant="secondary" label={`Orders, ${items} to ship`} />
+      </Chip>
+      <Button variant="secondary" size="sm" onPress={() => setItems((n) => n + 1)}>An order arrives</Button>
+      <Button variant="secondary" size="sm" onPress={() => setItems(0)}>Ship them all</Button>
+      <Switch label="Show zero" checked={zero} onCheckedChange={setZero} />
+      <Switch label="Hide the count" checked={hidden} onCheckedChange={setHidden} />
+    </>
+  );
+}
+```
+
 ## API Reference
 
 | Prop | Type | Default | Description |

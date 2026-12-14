@@ -859,6 +859,9 @@ function SmokeDoLote7({ir}) {
           09/09/2026.
         </Text>
 
+        {/* ── A auditoria da Codex, o candidato da revalidação da 0.115.0 (12/12/2026) ── */}
+        <BlocoAuditoria0115 t={t} />
+
         {/* ── 1 ─────────────────────────────────────────────────────────── */}
         <Bloco t={t} n="1" titulo="O motor do aparelho formata como o nosso?"
           criterio={"Esta pergunta NÃO tem toque — ela é leitura, e é a mais barata das oito.\n\n"
@@ -2184,6 +2187,30 @@ function Blocos0121({t}) {
             <Card key={n}><Text style={{color: t.color.foreground, fontSize: t.size.textSm}}>{n}</Text></Card>
           ))}
         </Grid>
+      </Bloco>
+    </>
+  );
+}
+
+// A AUDITORIA DA CODEX (o candidato da revalidação da 0.115.0, 12/12/2026): as duas peças do nativo que mudaram desde
+// a 0.113.0 e que só o aparelho mostra. A barra do `Stepper` (lote C, na 0.115.0) desce para uma linha só dela no
+// celular; o foco novo do `DatePicker` é SÓ do navegador — no Android o toque abre o diálogo do sistema, como antes.
+function BlocoAuditoria0115({t}) {
+  const [data, setData] = React.useState(undefined);
+  return (
+    <>
+      <Bloco t={t} n="A1" titulo="A barra de etapas fica numa linha só dela?"
+        criterio={"Em cima, \"Cadastro\" à esquerda e \"2 de 3\" à direita; embaixo, a barra em TRÊS partes, "
+          + "da largura toda, com a primeira verde. Nada cortado, nada saindo da tela."}>
+        <Stepper variant="bar" label="Etapas do cadastro" startContent="Cadastro" endContent="2 de 3"
+          items={[{label: "Dados", state: "done"}, {label: "Foto", state: "active"}, {label: "Revisar"}]} />
+      </Bloco>
+      <Bloco t={t} n="A2" titulo="A data abre o calendário do Android?"
+        criterio={"Toque no campo: abre o calendário do PRÓPRIO Android. Escolha um dia e confirme: o campo "
+          + "mostra a data. Cancele uma vez: o campo NÃO muda. (A borda de foco nova é só do navegador.)"}>
+        <Field label="Lembrar em">
+          <DatePicker value={data} onChange={setData} icon={null} />
+        </Field>
       </Bloco>
     </>
   );

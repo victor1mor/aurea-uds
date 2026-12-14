@@ -129,6 +129,56 @@ for (const m of MODULOS) {
     for (const q of txt.slice(rt.lastIndex, i - 1).matchAll(/^\s{2}(?:readonly\s+)?(\w+)\??\s*:/gm)) props.add(q[1]);
     if (!interfaces.has(ta[1])) interfaces.set(ta[1], {props, herda: ""});
   }
+  // `export type IconButtonProps = IconButtonBase & ({name: ...} | {icon: ...})` e `type CheckboxProps = ControleProps &
+  // {...}` — o tipo COMPOSTO, com `&` e `|` (a revalidação da Codex da 0.115.0, 12/12/2026). Desde a 0.62.0 as duas
+  // props deixaram de ser `interface`, este gate não as achava e REPROVAVA no passo 2 do `rodar.mjs` — o teste no
+  // Android parava antes de empacotar. Os nomes de cada objeto literal valem (a união é permissiva de propósito: o gate
+  // pega o NOME errado, não a combinação), e cada base nomeada entra como herança.
+  const rc = /(?:export\s+)?type\s+(\w+)(?:<[^>]*>)?\s*=/g;
+  let tc;
+  while ((tc = rc.exec(txt))) {
+    if (interfaces.has(tc[1]) || alias.has(tc[1])) continue;
+    let i = rc.lastIndex, nivel = 0;
+    while (i < txt.length && !(nivel === 0 && txt[i] === ";")) {
+      if ("{(<".includes(txt[i])) nivel++;
+      else if ("})>".includes(txt[i]) && txt[i - 1] !== "=") nivel--;
+      i++;
+    }
+    const lido = tipoComposto(txt.slice(rc.lastIndex, i));
+    if (lido) interfaces.set(tc[1], lido);
+  }
+}
+
+/** O lado direito de um `type` composto: as props dos objetos literais e as bases nomeadas. `null` se não é composto. */
+function tipoComposto(rhs) {
+  const props = new Set(), bases = [];
+  let nivel = 0, termo = "", composto = false;
+  const fechaTermo = () => {
+    const t = termo.trim(); termo = "";
+    if (!t) return;
+    if (t.startsWith("(")) { const dentro = tipoComposto(t.slice(1, -1)); if (dentro) { for (const p of dentro.props) props.add(p); bases.push(...partirHeranca(dentro.herda)); } return; }
+    if (t.startsWith("{")) {
+      // só o primeiro nível do objeto: `nome?:` logo depois de `{`, `;`, `,` ou de uma quebra de linha
+      let n = 0, atual = "";
+      for (const c of t.slice(1, -1)) {
+        if ("{(<[".includes(c)) n++; else if ("})>]".includes(c)) n--;
+        if (n === 0 && (c === ";" || c === "," || c === "\n")) { const m = /^\s*(?:readonly\s+)?(\w+)\??\s*:/.exec(atual); if (m) props.add(m[1]); atual = ""; continue; }
+        atual += c;
+      }
+      const m = /^\s*(?:readonly\s+)?(\w+)\??\s*:/.exec(atual); if (m) props.add(m[1]);
+      return;
+    }
+    if (/^[A-Z]\w*(<[\s\S]*>)?$/.test(t)) bases.push(t);
+  };
+  for (let k = 0; k < rhs.length; k++) {
+    const c = rhs[k];
+    if ("{(<".includes(c)) nivel++;
+    else if ("})>".includes(c) && rhs[k - 1] !== "=") nivel--;
+    if (nivel === 0 && (c === "&" || c === "|")) { composto = true; fechaTermo(); continue; }
+    termo += c;
+  }
+  fechaTermo();
+  return composto ? {props, herda: bases.join(", ")} : null;
 }
 
 // Devolve `{props, aberta}`. `aberta` é o caso honesto: a interface herda de algo que não mora

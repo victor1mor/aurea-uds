@@ -18,14 +18,15 @@ import {existsSync, mkdirSync, readdirSync, readFileSync, rmSync, writeFileSync}
 import {tmpdir} from "node:os";
 import {dirname, join, resolve, sep} from "node:path";
 import {fileURLToPath} from "node:url";
-import {execFileSync} from "node:child_process";
+import {executar} from "./executar.mjs";
 import {gunzipSync} from "node:zlib";
 import {PACOTES, RAIZ} from "./aurea-instalada.mjs";
 
 const arg = (n) => { const i = process.argv.indexOf(n); return i > 0 ? process.argv[i + 1] : null; };
 const tem = (n) => process.argv.includes(n);
-const WIN = process.platform === "win32";
-const roda = (cmd, args, opcoes = {}) => execFileSync(cmd, args, {encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], shell: WIN && cmd !== "git", maxBuffer: 1 << 28, ...opcoes});
+// `executar` (scripts/executar.mjs): no Windows, os caminhos com espaço vão entre aspas ao pnpm e ao npm — sem isso a
+// montagem parava numa pasta como `C:\Problemas aurea\...` (a revalidação da Codex da 0.115.0).
+const roda = (cmd, args, opcoes = {}) => executar(cmd, args, {encoding: "utf8", stdio: ["ignore", "pipe", "inherit"], maxBuffer: 1 << 28, ...opcoes});
 const resumo = (alg, buf) => createHash(alg).update(buf).digest(alg === "sha512" ? "base64" : "hex");
 
 /** Desempacota um tarball do npm (`package/…`) numa pasta. Tar comum (ustar), com os nomes longos do pax e do GNU. */
@@ -128,7 +129,7 @@ if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1
     const env = {...process.env, AUREA_SITE_PACOTES: pasta};
     const passo = (rotulo, cmd, args, cwd) => {
       console.log(`site-do-pacote: ${rotulo}`);
-      execFileSync(cmd, args, {cwd, env, stdio: "inherit", shell: WIN && cmd !== process.execPath});
+      executar(cmd, args, {cwd, env, stdio: "inherit"});
     };
     const catalogo = join(RAIZ, "apps", "catalog");
     passo("o desenho do nativo (vite, .nativo/ssr.mjs)", "pnpm", ["--dir", catalogo, "build:nativo-ssr"], RAIZ);

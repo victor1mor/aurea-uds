@@ -169,3 +169,294 @@ test("a barra em pé não muda: sem o More e sem a linha única", async ({page: 
   await expect(tb.locator(".toolbar-more")).toHaveCount(0);
   expect(await tb.evaluate((t) => getComputedStyle(t).flexDirection)).toBe("column");
 });
+
+// O PLAYGROUND (a revalidação da Codex da 0.115.0, 12/12/2026): o palco de testes da página troca a peça por uma cópia
+// nova do `<template>` a cada escolha. A barra deitada que voltava depois da em pé NÃO ganhava o "More": o `aurea.js` só
+// ligava as barras que existiam ao abrir a página, e a cópia nova quebrava em duas linhas (88 de altura, sem o botão).
+// A recarga escondia o defeito. Agora o `aurea.js` liga também a barra que entra depois, e desliga a que sai — a prova
+// conta os ouvintes de `resize` e os observadores vivos: alternar não pode acumular nada.
+// Provado contra o defeito: com o `aurea.js` da 0.115.0, a primeira volta para "horizontal" reprova (sem `data-overflow`).
+// A 480 tudo cabe: o More fica escondido, e a barra continua ligada (a revalidação da 0.115.1 pediu as três larguras).
+for (const largura of [320, 390, 480]) {
+  const sai = largura < 480;
+  test(`o Playground, a ${largura}: deitada → em pé → deitada, três vezes, ${sai ? "com o More" : "sem o More (tudo cabe)"} e sem acumular ouvintes`, async ({page: p}) => {
+    await p.addInitScript(() => {
+      const w = window as unknown as {__vivos: {resize: number; mo: number; ro: number}};
+      w.__vivos = {resize: 0, mo: 0, ro: 0};
+      const add = window.addEventListener, rem = window.removeEventListener;
+      const ouvintes = new Set<unknown>();
+      window.addEventListener = function (this: Window, tipo: string, f: unknown, o?: unknown) {
+        if (tipo === "resize" && !ouvintes.has(f)) { ouvintes.add(f); w.__vivos.resize++; }
+        return (add as (...a: unknown[]) => void).call(this ?? window, tipo, f, o);
+      } as typeof window.addEventListener;
+      window.removeEventListener = function (this: Window, tipo: string, f: unknown, o?: unknown) {
+        if (tipo === "resize" && ouvintes.delete(f)) w.__vivos.resize--;
+        return (rem as (...a: unknown[]) => void).call(this ?? window, tipo, f, o);
+      } as typeof window.removeEventListener;
+      const vivos = new WeakSet<object>();
+      for (const [nome, chave] of [["MutationObserver", "mo"], ["ResizeObserver", "ro"]] as const) {
+        const proto = (window as unknown as Record<string, {prototype: {observe: (...a: unknown[]) => void; disconnect: () => void}}>)[nome].prototype;
+        const observe = proto.observe, disconnect = proto.disconnect;
+        proto.observe = function (this: object, ...a: unknown[]) {
+          if (!vivos.has(this)) { vivos.add(this); w.__vivos[chave]++; }
+          return observe.apply(this, a);
+        };
+        proto.disconnect = function (this: object) {
+          if (vivos.has(this)) { vivos.delete(this); w.__vivos[chave]--; }
+          return disconnect.apply(this);
+        };
+      }
+    });
+    // A prévia flutua no palco; com "menos movimento" ela para, e o teste mira nela (como a sonda da Codex).
+    await p.emulateMedia({reducedMotion: "reduce"});
+    const erros: string[] = [];
+    p.on("pageerror", (e) => erros.push(e.message));
+    await p.setViewportSize({width: largura, height: 844});
+    await p.goto(`${CATALOGO}/toolbar.html`, {waitUntil: "networkidle"});
+    const palco = p.locator("[data-comp-palco]").first();
+    const tb = palco.locator("[data-comp-peca] .toolbar").first();
+    const escolher = async (v: string) => {
+      await palco.locator('[data-comp-escolha="variant"] [role="radio"]', {hasText: new RegExp(`^${v}$`)}).click();
+      await expect(tb).toHaveAttribute("data-orientation", v);
+    };
+    const deitadaCerta = async () => {
+      await expect(tb).toHaveAttribute("data-overflow", "menu");
+      await expect.poll(() => medir(tb).then((m) => m.linhas)).toBe(1);
+      const m = await medir(tb);
+      expect(m.dentro, "a barra fica dentro da caixa").toBe(true);
+      if (sai) {
+        expect(m.fora, "nesta largura algum botão sai").toBeGreaterThan(0);
+        expect(m.maisVisivel, "o More aparece").toBe(true);
+      } else {
+        expect(m.fora, "a 480 tudo cabe").toBe(0);
+        expect(m.maisVisivel, "o More fica escondido").toBe(false);
+      }
+      await expect(tb.locator(".toolbar-more"), "um More só").toHaveCount(1);
+      // A prévia continua inerte (ninguém aperta nada no palco).
+      expect(await tb.evaluate((t) => !!t.closest("[inert]"))).toBe(true);
+    };
+    await tb.scrollIntoViewIfNeeded();
+    expect(erros, "nenhum erro na página").toEqual([]);
+    await deitadaCerta();
+    const vivos = () => p.evaluate(() => ({...(window as unknown as {__vivos: object}).__vivos}));
+    const noComeco = await vivos();
+    for (let volta = 0; volta < 3; volta++) {
+      await escolher("vertical");
+      // A em pé fica como sempre: sem o More e em coluna.
+      await expect(tb).not.toHaveAttribute("data-overflow", "menu");
+      await expect(tb.locator(".toolbar-more")).toHaveCount(0);
+      expect(await tb.evaluate((t) => getComputedStyle(t).flexDirection)).toBe("column");
+      await escolher("horizontal");
+      await deitadaCerta();
+      // A barra que saiu se desliga: a conta volta à do começo, a cada volta.
+      await expect.poll(vivos).toEqual(noComeco);
+    }
+    // Um menu do More só, no máximo, e nenhum sobrando na página.
+    expect(await p.locator('body > .menu[role="menu"]').count()).toBeLessThanOrEqual(1);
+    expect(erros, "nenhum erro na página").toEqual([]);
+  });
+}
+
+// A MESMA BARRA, TIRADA E RECOLOCADA (a revalidação da Codex da 0.115.1, 13/12/2026). A barra de marcação pura que saía da
+// página se desligava, mas continuava marcada com `data-overflow`: recolocada (o mesmo nó, noutro lugar), o `aurea.js` a
+// tratava como já ligada, e ela ficava sem observador — os botões que tinham ido ao "More" a 145 continuavam lá a 500,
+// mesmo redimensionando a janela. Agora a barra que sai volta ao estado de antes de ligar (sem a marca, sem o "More" que o
+// `aurea.js` criou, sem os ouvintes do botão) e, recolocada, liga de novo e mede o lugar novo. O cenário é o da Codex: a
+// barra no HTML desde a carga, numa caixa de 145, com três ações.
+// Provado contra o defeito: no `aurea.js` do candidato 0.115.1 (`23a0f5912`), recolocada a 500, as três ações seguem no
+// "More" e o teste reprova.
+const REINSERCAO = `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="assets/catalog.css"></head><body>
+<div id="caixa" style="position:fixed;top:110px;right:40px;width:145px;z-index:10000;"><div class="toolbar" role="toolbar" aria-label="Reinsercao" data-orientation="horizontal" data-more-label="More"><button class="btn btn-ghost">Action one</button><button class="btn btn-ghost">Action two</button><button class="btn btn-ghost">Action three</button></div></div>
+<script src="assets/catalog.js"></script></body></html>`;
+
+for (const menuAberto of [false, true]) {
+  test(`a mesma barra de marcação pura, tirada e recolocada, mede o lugar novo (menu ${menuAberto ? "aberto" : "fechado"} ao tirar)`, async ({page: p}) => {
+    await p.addInitScript(() => {
+      const w = window as unknown as {__vivos: {resize: number; mo: number; ro: number}};
+      w.__vivos = {resize: 0, mo: 0, ro: 0};
+      const add = window.addEventListener, rem = window.removeEventListener;
+      const ouvintes = new Set<unknown>();
+      window.addEventListener = function (this: Window, tipo: string, f: unknown, o?: unknown) {
+        if (tipo === "resize" && !ouvintes.has(f)) { ouvintes.add(f); w.__vivos.resize++; }
+        return (add as (...a: unknown[]) => void).call(this ?? window, tipo, f, o);
+      } as typeof window.addEventListener;
+      window.removeEventListener = function (this: Window, tipo: string, f: unknown, o?: unknown) {
+        if (tipo === "resize" && ouvintes.delete(f)) w.__vivos.resize--;
+        return (rem as (...a: unknown[]) => void).call(this ?? window, tipo, f, o);
+      } as typeof window.removeEventListener;
+      const vivos = new WeakSet<object>();
+      for (const [nome, chave] of [["MutationObserver", "mo"], ["ResizeObserver", "ro"]] as const) {
+        const proto = (window as unknown as Record<string, {prototype: {observe: (...a: unknown[]) => void; disconnect: () => void}}>)[nome].prototype;
+        const observe = proto.observe, disconnect = proto.disconnect;
+        proto.observe = function (this: object, ...a: unknown[]) { if (!vivos.has(this)) { vivos.add(this); w.__vivos[chave]++; } return observe.apply(this, a); };
+        proto.disconnect = function (this: object) { if (vivos.has(this)) { vivos.delete(this); w.__vivos[chave]--; } return disconnect.apply(this); };
+      }
+    });
+    await p.route("**/apps/catalog/__reinsercao.html", (r) => r.fulfill({contentType: "text/html", body: REINSERCAO}));
+    const erros: string[] = [];
+    p.on("pageerror", (e) => erros.push(e.message));
+    await p.setViewportSize({width: 960, height: 700});
+    await p.goto(`${CATALOGO}/__reinsercao.html`, {waitUntil: "networkidle"});
+    const tb = p.locator(".toolbar").first();
+    const vivos = () => p.evaluate(() => ({...(window as unknown as {__vivos: {resize: number; mo: number; ro: number}}).__vivos}));
+    const estado = () => tb.evaluate((t) => {
+      const mais = t.querySelector<HTMLElement>(".toolbar-more");
+      return {fora: t.querySelectorAll("button[data-overflowing]").length, mais: t.querySelectorAll(".toolbar-more").length,
+        maisVisivel: !!mais && !mais.hidden && mais.getClientRects().length > 0, marcada: t.getAttribute("data-overflow")};
+    });
+    await expect(tb).toHaveAttribute("data-overflow", "menu");
+    await expect.poll(estado).toMatchObject({fora: 3, mais: 1, maisVisivel: true});
+    const ligada = await vivos();
+    // O mesmo nó, a mesma caixa: o teste guarda a identidade.
+    await p.evaluate(() => { (window as unknown as {__barra: Element}).__barra = document.querySelector(".toolbar")!; });
+    for (let volta = 0; volta < 3; volta++) {
+      if (menuAberto) {
+        await tb.locator(".toolbar-more").click();
+        await expect(p.getByRole("menu", {name: "More"})).toBeVisible();
+      }
+      // Tirar: o menu fecha, e a instância solta o ouvinte de resize, o ResizeObserver e o observador da raiz.
+      await p.evaluate(() => document.getElementById("caixa")!.remove());
+      await expect(p.locator('body > .menu[role="menu"]')).toHaveCount(0);
+      await expect.poll(vivos).toEqual({resize: ligada.resize - 1, mo: ligada.mo - 1, ro: ligada.ro - 1});
+      // Recolocar o MESMO nó numa caixa de 500: tudo cabe, as ações voltam e o More some.
+      await p.evaluate(() => { const c = document.createElement("div"); c.id = "caixa"; c.style.cssText = "position:fixed;top:110px;right:40px;width:500px;z-index:10000;"; document.body.append(c); c.append((window as unknown as {__barra: Element}).__barra); });
+      expect(await p.evaluate(() => document.querySelector(".toolbar") === (window as unknown as {__barra: Element}).__barra), "o mesmo nó").toBe(true);
+      await expect.poll(estado).toMatchObject({fora: 0, maisVisivel: false, marcada: "menu"});
+      expect((await estado()).mais, "um More só, no máximo").toBeLessThanOrEqual(1);
+      await expect.poll(vivos).toEqual(ligada);
+      // E continua medindo: a caixa estreita de novo leva as ações ao More; larga, elas voltam.
+      await p.evaluate(() => { document.getElementById("caixa")!.style.width = "145px"; window.dispatchEvent(new Event("resize")); });
+      await expect.poll(estado).toMatchObject({fora: 3, mais: 1, maisVisivel: true});
+      await p.evaluate(() => { document.getElementById("caixa")!.style.width = "500px"; window.dispatchEvent(new Event("resize")); });
+      await expect.poll(estado).toMatchObject({fora: 0, maisVisivel: false});
+      // Para a próxima volta: a caixa estreita outra vez, com as três no More.
+      await p.evaluate(() => { document.getElementById("caixa")!.style.width = "145px"; window.dispatchEvent(new Event("resize")); });
+      await expect.poll(estado).toMatchObject({fora: 3, mais: 1, maisVisivel: true});
+    }
+    // Mover direto (tirar e pôr na mesma tarefa) também liga de novo, medindo o lugar novo.
+    await p.evaluate(() => { const c = document.createElement("div"); c.style.cssText = "position:fixed;top:300px;right:40px;width:500px;"; document.body.append(c); c.append((window as unknown as {__barra: Element}).__barra); });
+    await expect.poll(estado).toMatchObject({fora: 0, maisVisivel: false, marcada: "menu"});
+    await expect.poll(vivos).toEqual(ligada);
+    expect(erros, "nenhum erro na página").toEqual([]);
+  });
+}
+
+// AS DUAS GUARDAS DA DESMONTAGEM (a revalidação da Codex do candidato 0.115.1-b, 13/12/2026), no cenário dela: a barra
+// do Core (`aurea.css` e `aurea.js` do pacote) numa caixa de 145, com quatro itens e um "More" ESCRITO NO HTML pelo app,
+// escondido (`hidden`), e uma caixa larga de 500.
+//   1. O "More" do app: o Core o mostra e o liga; desligado (a barra movida e posta em pé na mesma tarefa), o nó do app
+//      fica e volta como estava — escondido, sem o `aria-haspopup` e o `aria-expanded` que o Core pôs. O "More" que o
+//      Core cria continua saindo junto (a prova da reinserção, acima).
+//   2. A largura: a barra que sai solta só a restrição que ELA pôs (`max-inline-size`); o valor que o app escreveu depois
+//      de ligar fica. Sem valor do app, a largura medida na caixa velha não fica presa ao nó.
+// Provado contra o defeito: no `97d48054d`, o "More" fica à vista com `aria-haspopup="menu"` e o clique não abre nada, e
+// o `max-inline-size: 320px` do app some.
+const GUARDAS = (estilo = "") => `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/packages/core/dist/aurea.css"></head><body>
+<div id="small" style="width:145px;overflow:hidden"><div id="bar" role="toolbar" class="toolbar" style="${estilo}">${
+  Array.from({length: 4}, (_, i) => `<button type="button" class="btn" style="min-inline-size:62px">Item ${i + 1}</button>`).join("")}<button id="more" type="button" class="btn btn-ghost btn-icon toolbar-more" hidden aria-label="More">...</button></div></div>
+<div id="large" style="width:500px;overflow:hidden"></div><script src="/packages/core/dist/aurea.js"></script></body></html>`;
+async function abrirGuardas(p: Page, estilo = "") {
+  await p.unroute("**/apps/catalog/__guardas.html");
+  await p.route("**/apps/catalog/__guardas.html", (r) => r.fulfill({contentType: "text/html", body: GUARDAS(estilo)}));
+  await p.setViewportSize({width: 960, height: 650});
+  await p.goto("/apps/catalog/__guardas.html", {waitUntil: "load"});
+  await p.waitForFunction(() => document.querySelector("#bar[data-overflow=menu]") && document.querySelector("[data-overflowing]"));
+  await p.evaluate(() => { const w = window as unknown as {__barra: Element; __mais: Element}; w.__barra = document.querySelector("#bar")!; w.__mais = document.querySelector("#more")!; });
+}
+const quadros = (p: Page) => p.evaluate(() => new Promise((ok) => requestAnimationFrame(() => requestAnimationFrame(() => requestAnimationFrame(ok)))));
+const doMais = (p: Page) => p.evaluate(() => {
+  const w = window as unknown as {__barra: HTMLElement; __mais: HTMLElement};
+  const b = document.querySelector<HTMLElement>("#bar")!, m = b.querySelector<HTMLElement>("#more")!;
+  return {mesmaBarra: b === w.__barra, mesmoMais: m === w.__mais, escondido: m.hidden, visivel: m.getBoundingClientRect().width > 0,
+    haspopup: m.getAttribute("aria-haspopup"), expanded: m.getAttribute("aria-expanded"), marcada: b.getAttribute("data-overflow"),
+    fora: b.querySelectorAll("[data-overflowing]").length, mais: b.querySelectorAll(".toolbar-more").length, menus: document.querySelectorAll(".menu").length};
+});
+
+test("o More escrito no HTML pelo app: a barra posta em pé na mesma tarefa o devolve escondido e sem o menu do Core", async ({page: p}) => {
+  const erros: string[] = [];
+  p.on("pageerror", (e) => erros.push(e.message));
+  await abrirGuardas(p);
+  expect(await doMais(p)).toMatchObject({escondido: false, visivel: true, haspopup: "menu", marcada: "menu"});
+  await p.evaluate(() => { const b = document.querySelector<HTMLElement>("#bar")!; b.dataset.orientation = "vertical"; document.querySelector("#large")!.appendChild(b); });
+  await quadros(p);
+  expect(await doMais(p)).toMatchObject({mesmaBarra: true, mesmoMais: true, escondido: true, visivel: false, haspopup: null,
+    expanded: null, marcada: null, fora: 0, mais: 1, menus: 0});
+  expect(erros).toEqual([]);
+});
+
+test("o More escrito no HTML pelo app: a barra movida deitada para a caixa larga liga de novo com o mesmo botão, escondido", async ({page: p}) => {
+  await abrirGuardas(p);
+  await p.evaluate(() => document.querySelector("#large")!.appendChild(document.querySelector("#bar")!));
+  await quadros(p);
+  expect(await doMais(p)).toMatchObject({mesmaBarra: true, mesmoMais: true, escondido: true, haspopup: "menu", marcada: "menu", fora: 0, mais: 1});
+  // E continua medindo: a caixa estreita de novo mostra o More, que abre o menu.
+  await p.evaluate(() => { (document.querySelector("#large") as HTMLElement).style.width = "145px"; });
+  await expect.poll(() => doMais(p).then((m) => [m.visivel, m.fora > 0])).toEqual([true, true]);
+  await p.locator("#more").click();
+  await expect(p.getByRole("menu", {name: "More"})).toBeVisible();
+});
+
+test("a largura que o app escreve depois de ligar fica quando a barra sai; a que o Core pôs, sai", async ({page: p}) => {
+  await abrirGuardas(p);
+  // Com a do app: gravada depois de ligar e a barra retirada na mesma tarefa.
+  await p.evaluate(() => { const b = document.querySelector<HTMLElement>("#bar")!; b.style.maxInlineSize = "320px"; b.remove(); });
+  await quadros(p);
+  expect(await p.evaluate(() => (window as unknown as {__barra: HTMLElement}).__barra.style.maxInlineSize)).toBe("320px");
+  // Sem a do app: a página de novo, e nada escrito em `max-inline-size`. A barra tem a largura do conteúdo (maior que a
+  // caixa de 145), e o Core a restringe; essa largura sai com a barra, e o nó recolocado na caixa larga não fica preso a ela.
+  await abrirGuardas(p, "inline-size:max-content");
+  const posta = await p.evaluate(() => document.querySelector<HTMLElement>("#bar")!.style.maxInlineSize);
+  expect(posta, "o Core restringe a largura na caixa de 145 (sem isso a prova não mede nada)").toMatch(/px$/);
+  await p.evaluate(() => document.querySelector("#bar")!.remove());
+  await quadros(p);
+  expect(await p.evaluate(() => (window as unknown as {__barra: HTMLElement}).__barra.style.maxInlineSize)).toBe("");
+  await p.evaluate(() => document.querySelector("#large")!.appendChild((window as unknown as {__barra: Element}).__barra));
+  await quadros(p);
+  expect(await doMais(p)).toMatchObject({fora: 0, escondido: true, marcada: "menu"});
+  expect(await p.evaluate(() => document.querySelector<HTMLElement>("#bar")!.style.maxInlineSize)).not.toBe(posta);
+});
+
+// AS DUAS GUARDAS, segunda rodada (a revalidação da Codex do candidato 0.115.1-c, 13/12/2026): a desmontagem devolve só o
+// que ainda é do Core.
+//   1. O "More" do app: com o menu fechado, o app escreve `aria-haspopup="dialog"` no botão e põe a barra em pé na mesma
+//      tarefa. O atributo do app fica; o `hidden` e o `aria-expanded`, que ainda têm o valor do Core, voltam aos de antes;
+//      o botão é o mesmo e o ouvinte do app continua.
+//   2. A largura: o Core pôs `max-inline-size: 145px`, o app regrava `145px !important` e tira a barra. O valor e a
+//      prioridade do app ficam.
+// Provado contra o defeito: no `5ba823269`, o `aria-haspopup` do app some e o `145px !important` sai.
+test("o More do app: o aria-haspopup que o app escreve depois de ligar fica; o hidden e o aria-expanded do Core voltam", async ({page: p}) => {
+  const erros: string[] = [];
+  p.on("pageerror", (e) => erros.push(e.message));
+  await abrirGuardas(p);
+  await p.evaluate(() => { const w = window as unknown as {__cliques: number}; w.__cliques = 0; document.querySelector("#more")!.addEventListener("click", () => { w.__cliques++; }); });
+  expect(await doMais(p)).toMatchObject({escondido: false, haspopup: "menu", expanded: "false"});
+  await p.evaluate(() => {
+    const b = document.querySelector<HTMLElement>("#bar")!;
+    b.querySelector("#more")!.setAttribute("aria-haspopup", "dialog");
+    b.dataset.orientation = "vertical"; document.querySelector("#large")!.appendChild(b);
+  });
+  await quadros(p);
+  expect(await doMais(p)).toMatchObject({mesmaBarra: true, mesmoMais: true, escondido: true, haspopup: "dialog", expanded: null,
+    marcada: null, fora: 0, mais: 1, menus: 0});
+  // O ouvinte do app continua; o do Core, não (o clique não abre o menu).
+  await p.evaluate(() => document.querySelector<HTMLElement>("#more")!.click());
+  expect(await p.evaluate(() => (window as unknown as {__cliques: number}).__cliques)).toBe(1);
+  expect(await p.evaluate(() => document.querySelectorAll(".menu").length)).toBe(0);
+  expect(erros).toEqual([]);
+});
+
+test("a largura: o 145px !important que o app regrava depois do Core fica, com a prioridade; o 145px do Core sai", async ({page: p}) => {
+  await abrirGuardas(p, "inline-size:max-content");
+  const posta = await p.evaluate(() => document.querySelector<HTMLElement>("#bar")!.style.maxInlineSize);
+  expect(posta, "o Core restringe a largura na caixa de 145").toBe("145px");
+  await p.evaluate(() => { const b = document.querySelector<HTMLElement>("#bar")!; b.style.setProperty("max-inline-size", "145px", "important"); b.remove(); });
+  await quadros(p);
+  expect(await p.evaluate(() => { const b = (window as unknown as {__barra: HTMLElement}).__barra; return [b.style.getPropertyValue("max-inline-size"), b.style.getPropertyPriority("max-inline-size")]; }))
+    .toEqual(["145px", "important"]);
+  // A do Core, sem nada do app, sai.
+  await abrirGuardas(p, "inline-size:max-content");
+  expect(await p.evaluate(() => document.querySelector<HTMLElement>("#bar")!.style.maxInlineSize)).toBe("145px");
+  await p.evaluate(() => document.querySelector("#bar")!.remove());
+  await quadros(p);
+  expect(await p.evaluate(() => (window as unknown as {__barra: HTMLElement}).__barra.style.maxInlineSize)).toBe("");
+});

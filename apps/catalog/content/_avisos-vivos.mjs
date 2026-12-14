@@ -6,7 +6,7 @@
 // deixa a página usável, o envio com a porcentagem, a busca com a rodinha decorativa e as abas que param nas pontas. O
 // código de cada exemplo mora na página dele.
 import {createElement as h, Fragment, useEffect, useRef, useState} from "react";
-import {Badge, Banner, Button, Card, Carousel, Cluster, CommandPalette, Dialog, IconButton, Input, MediaEmbed, Menubar,
+import {Badge, Banner, Button, Card, Carousel, Chip, Cluster, CommandPalette, Dialog, IconButton, Input, MediaEmbed, Menubar,
   Progress, Spinner, Stack, Switch, Tabs, Text, Textarea} from "../../../packages/react/dist/index.js";
 
 const largo = {width: "min(var(--demo-limite, 30rem),100%)"};
@@ -27,6 +27,25 @@ export function SinoDeAvisos() {
       h(Button, {variant: "secondary", size: "sm", onPress: () => setUnread((n) => n + 1)}, "A notification arrives"),
       h(Switch, {label: "Show zero", checked: zero, onCheckedChange: setZero}),
       h(Switch, {label: "Do not disturb", checked: quiet, onCheckedChange: setQuiet})));
+}
+
+// ── Chip: os pedidos que contam, mostram o zero e escondem o número (a revalidação da Codex da 0.115.0, 12/12/2026) ──────────
+// O `showZero` e o `invisible` só valem para o chip PRESO (`anchor`): é o número no canto de outra coisa.
+export function PedidosComChip() {
+  const [itens, setItens] = useState(2);
+  const [zero, setZero] = useState(false);
+  const [escondido, setEscondido] = useState(false);
+  // No centro da caixa (a prova `moldura-da-previa`): a peça e os controles na largura deles.
+  return h(Stack, {gap: "normal", align: "center", style: largo},
+    h(Cluster, {gap: "loose"},
+      h(Chip, {anchor: "top-end", count: itens, showZero: zero, invisible: escondido, tone: "primary", emphasis: "solid"},
+        h(IconButton, {icon: "package", variant: "secondary", label: `Orders, ${itens} to ship`})),
+      h(Text, {color: "muted", "aria-live": "polite"}, itens ? `${itens} to ship.` : "Nothing to ship.")),
+    h(Cluster, {justify: "center"},
+      h(Button, {variant: "secondary", size: "sm", onPress: () => setItens((n) => n + 1)}, "An order arrives"),
+      h(Button, {variant: "secondary", size: "sm", onPress: () => setItens(0)}, "Ship them all"),
+      h(Switch, {label: "Show zero", checked: zero, onCheckedChange: setZero}),
+      h(Switch, {label: "Hide the count", checked: escondido, onCheckedChange: setEscondido})));
 }
 
 // ── Banner: a faixa de anúncios sem os botões de anterior, pausa e próximo ───────────────────────────────────────────────
