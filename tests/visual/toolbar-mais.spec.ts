@@ -74,7 +74,12 @@ test("o mapa, a 390: mais da metade dos botões vai ao More, e o item do menu ag
   await expect(menu).toBeVisible();
   // O último da barra é o "Rearrange": o item do menu aperta o botão de verdade, que está escondido na barra.
   await tb.locator('button[aria-label="Rearrange"]').evaluate((b) => b.addEventListener("click", () => b.setAttribute("data-prova-apertado", "")));
-  await menu.getByRole("menuitem", {name: "Rearrange"}).click();
+  // O item entra com a cascata do menu (`data-menu-vida`, opacidade 0 até aparecer): clica-se no que já se vê. No WebKit
+  // do Linux (a rodada semanal da 0.116.0) o clique saía com o item ainda a 0 e o menu se mexendo — o toque descia no
+  // item e subia noutro lugar, e o clique não valia.
+  const item = menu.getByRole("menuitem", {name: "Rearrange"});
+  await expect.poll(() => item.evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+  await item.click();
   await expect(menu).toBeHidden();
   await expect(tb.locator('button[aria-label="Rearrange"]')).toHaveAttribute("data-prova-apertado", "");
 });
