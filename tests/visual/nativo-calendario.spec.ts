@@ -204,6 +204,25 @@ test("os modos: a data abre o calendário da Aurea, e a hora o seletor de hora d
 // A HORA (o Victor, 14/12/2026: *"Seletor da Aurea"*): o gatilho é UMA parada de Tab, com o foco à vista; abre com o foco
 // na hora escolhida; as setas andam, o Enter escolhe; a hora deixa a janela aberta, o minuto escolhe e fecha; o foco volta.
 test("a hora: uma parada de Tab com o foco à vista; o teclado e o clique escolhem a hora e o minuto", async ({page: p}) => {
+  // O REGISTRO DA CONVERSA (14/12/2026): a CI do #210 reprovou esta prova algumas vezes, e só lá e no Linux carregado —
+  // o retrato mostrava a janela aberta de novo depois do clique no minuto. Cada toque, tecla, foco e o abrir e fechar do
+  // gatilho ficam anotados com a hora; o registro só aparece se a prova reprovar. Nenhuma exigência muda.
+  await p.addInitScript(() => {
+    const w = window as unknown as {__registro: unknown[]}; w.__registro = []; const t0 = performance.now();
+    const anotar = (...x: unknown[]) => w.__registro.push([Math.round(performance.now() - t0), ...x]);
+    for (const ev of ["pointerdown", "pointerup", "click", "keydown", "keyup", "focusin"]) document.addEventListener(ev, (e) => {
+      const el = e.target as HTMLElement;
+      anotar(ev, (e as KeyboardEvent).key ?? "", el.getAttribute?.("aria-label") ?? el.getAttribute?.("role") ?? el.tagName, (el.textContent ?? "").slice(0, 12));
+    }, true);
+    const vigiar = () => { const g = document.querySelector('[aria-label^="Start time, "]'); if (!g) { setTimeout(vigiar, 100); return; }
+      new MutationObserver(() => anotar("gatilho", g.getAttribute("aria-expanded"), g.getAttribute("aria-label"))).observe(g, {attributes: true, attributeFilter: ["aria-expanded", "aria-label"]}); };
+    addEventListener("DOMContentLoaded", vigiar);
+  });
+  const registro = () => p.evaluate(() => (window as unknown as {__registro: unknown[]}).__registro.slice(-60)).catch(() => []);
+  try { await aHora(p); } catch (e) { console.log("REGISTRO-DA-HORA", JSON.stringify(await registro())); throw e; }
+});
+
+async function aHora(p: Page) {
   const {ex, erros} = await abrir(p, "modes");
   const gatilho = ex.getByRole("button", {name: /^Start time, /});
   await expect(gatilho).toHaveAttribute("aria-label", /9:30 AM$/);
@@ -255,7 +274,7 @@ test("a hora: uma parada de Tab com o foco à vista; o teclado e o clique escolh
   await expect(gatilho).toHaveAttribute("aria-label", /10:15 PM$/);
   await expect.poll(async () => (await foco(p))?.nome).toMatch(/^Start time, /);
   expect(erros).toEqual([]);
-});
+}
 
 test.describe("toque", () => {
   test.use({hasTouch: true, viewport: {width: 390, height: 844}});
