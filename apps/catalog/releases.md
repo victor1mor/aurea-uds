@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.116.0
+
+December 15, 2026
+
+The native DatePicker opens Aurea's own calendar and time picker in the browser, and the elastic Slider stretches in Firefox.
+
+[Read full release notes →](https://aureauds.dev/release-v0-116-0.md)
+
 ## v0.115.1
 
 December 13, 2026

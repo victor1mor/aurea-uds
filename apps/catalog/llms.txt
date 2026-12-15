@@ -473,6 +473,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Observability · ops](https://aureauds.dev/recipe-observability-ops.md)
 
 ## Releases
+- [v0.116.0](https://aureauds.dev/release-v0-116-0.md): The native DatePicker opens Aurea's own calendar and time picker in the browser, and the elastic Slider stretches in Firefox.
 - [v0.115.1](https://aureauds.dev/release-v0-115-1.md): A plain-HTML Toolbar added after the page loads gets its More menu, and the Chip page has its own examples.
 - [v0.115.0](https://aureauds.dev/release-v0-115-0.md): The horizontal Toolbar stays on one line and moves what does not fit into a More menu, the step bar gets 44-pixel touch targets, and every component variation on the site now has a working example.
 - [v0.114.0](https://aureauds.dev/release-v0-114-0.md): Two hooks that were documented and never exported now are, every code sample on the site compiles as copied, and native search finds the native-only pages.
