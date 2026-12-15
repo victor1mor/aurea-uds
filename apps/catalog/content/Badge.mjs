@@ -177,7 +177,8 @@ export default {
   <Badge tone="warning">Review</Badge>
   <Badge tone="warning" ring={false}>Without ring</Badge>
 </div>`,
-      render: () => h(Stack, null,
+      // As duas filas no meio da caixa, como os outros exemplos (a reauditoria de 14/12/2026: encostadas à esquerda).
+      render: () => h(Stack, {align: "center"},
         h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-2)"}},
           h(Badge, {tone: "primary", ring: true}, "Brand"), h(Badge, {tone: "success", ring: true}, "Paid"),
           h(Badge, {tone: "danger", ring: true}, "Overdue"), h(Badge, {tone: "info", emphasis: "outline", ring: true}, "New")),
