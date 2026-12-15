@@ -262,7 +262,12 @@ test.describe("nativo", () => {
       const c = (await b.boundingBox())!;
       await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
       await p.mouse.down();
-      const t = await b.evaluate((el) => [...el.querySelectorAll("*")].map((e) => getComputedStyle(e).transform).filter((x) => x !== "none"));
+      // Cada transformação vem com QUEM a tem (a marca, o estilo escrito na peça e quanto tempo depois do toque): a CI
+      // do #210 acusou uma escala 1 que não se reproduz fora dela, e o retrato da falha precisa dizer de onde ela vem.
+      const t = await b.evaluate((el) => [...el.querySelectorAll("*")].map((e) => {
+        const x = getComputedStyle(e).transform;
+        return x === "none" ? null : `${x} · ${e.tagName.toLowerCase()}.${[...e.classList].slice(0, 3).join(".")} · style="${(e as HTMLElement).style.cssText.slice(0, 120)}"`;
+      }).filter((x) => x !== null));
       await p.mouse.up();
       return t;
     };
