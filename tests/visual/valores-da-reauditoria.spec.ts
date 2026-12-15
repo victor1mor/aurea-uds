@@ -266,7 +266,10 @@ test.describe("nativo", () => {
       // do #210 acusou uma escala 1 que não se reproduz fora dela, e o retrato da falha precisa dizer de onde ela vem.
       const t = await b.evaluate((el) => [...el.querySelectorAll("*")].map((e) => {
         const x = getComputedStyle(e).transform;
-        return x === "none" ? null : `${x} · ${e.tagName.toLowerCase()}.${[...e.classList].slice(0, 3).join(".")} · style="${(e as HTMLElement).style.cssText.slice(0, 120)}"`;
+        if (x === "none") return null;
+        const anims = e.getAnimations().map((a) => `${a.constructor.name}:${(a as CSSAnimation).animationName ?? (a as CSSTransition).transitionProperty ?? ""}:${a.playState}`);
+        const attrs = [...e.attributes].filter((a) => a.name !== "class" && a.name !== "style").map((a) => `${a.name}=${a.value.slice(0, 30)}`);
+        return `${x} · ${e.tagName.toLowerCase()}.${[...e.classList].slice(0, 3).join(".")} · style="${(e as HTMLElement).style.cssText.slice(0, 120)}" · anims=[${anims}] · attrs=[${attrs}] · ${Math.round(performance.now())}ms`;
       }).filter((x) => x !== null));
       await p.mouse.up();
       return t;
