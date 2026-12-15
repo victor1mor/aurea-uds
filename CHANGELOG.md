@@ -568,8 +568,8 @@ passa aqui. As mudanças de tela foram aprovadas pelo Victor na bancada, em Gold
   código só às páginas que o usam (a página da `DataGrid`: 2,40 MB → 1,98 MB).
 - **Exemplos novos**: ligar e desligar (`pressed`) no `Button`, no `LinkButton` e no `ThemeToggle` do nativo; o botão de
   recolher em todos os jeitos na página do `AppShell`; a barra de ícones da `Toolbar` e três padrões vizinhos pelo
-  `ToolbarButton`. No `Badge`, o exemplo "ring" com as duas filas no meio, e no do nativo, "Hidden while it loads", a carta
-  que não anda ao tocar "Refresh".
+  `ToolbarButton`. No `Badge`, os exemplos "ring" e "A count that empties" no meio da caixa (no segundo, o sino sozinho em cima,
+  e ele não anda quando o texto muda), e no do nativo, "Hidden while it loads", a carta que não anda ao tocar "Refresh".
 
 ---
 

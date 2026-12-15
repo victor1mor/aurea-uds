@@ -17,13 +17,14 @@ export function SinoDeAvisos() {
   const [unread, setUnread] = useState(3);
   const [zero, setZero] = useState(false);
   const [quiet, setQuiet] = useState(false);
-  return h(Stack, {gap: "normal", style: largo},
-    h(Cluster, {gap: "loose"},
-      h(Badge, {anchor: "top-end", count: unread, max: 99, showZero: zero, invisible: quiet},
-        h(IconButton, {icon: "bell", variant: "secondary", label: `Notifications, ${unread} unread`,
-          onPress: () => setUnread(0)})),
-      h(Text, {color: "muted", "aria-live": "polite"}, unread ? `${unread} unread. Press the bell to read them.` : "All read.")),
-    h(Cluster, null,
+  // Cada fila no meio da caixa, o sino sozinho na de cima (a bancada de 15/12/2026): na mesma fila do texto, centralizada,
+  // o sino andaria quando o texto muda de tamanho; alinhada à esquerda, a peça ficava 12 fora do centro da caixa.
+  return h(Stack, {gap: "normal", align: "center", style: largo},
+    h(Badge, {anchor: "top-end", count: unread, max: 99, showZero: zero, invisible: quiet},
+      h(IconButton, {icon: "bell", variant: "secondary", label: `Notifications, ${unread} unread`,
+        onPress: () => setUnread(0)})),
+    h(Text, {color: "muted", "aria-live": "polite", style: {textAlign: "center"}}, unread ? `${unread} unread. Press the bell to read them.` : "All read."),
+    h(Cluster, {justify: "center"},
       h(Button, {variant: "secondary", size: "sm", onPress: () => setUnread((n) => n + 1)}, "A notification arrives"),
       h(Switch, {label: "Show zero", checked: zero, onCheckedChange: setZero}),
       h(Switch, {label: "Do not disturb", checked: quiet, onCheckedChange: setQuiet})));

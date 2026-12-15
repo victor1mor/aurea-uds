@@ -28718,6 +28718,7 @@ The native DatePicker opens Aurea's own calendar and time picker in the browser,
 - A popover opened inside an example box now fits in it: the box grows while the popover is open and shrinks back when it closes.
 - The error message in the `DatePicker`, `Combobox` and `MultiCombobox` examples is referenced only while it is on screen.
 - Pages load less: the graph layout engine loads only on the `DependencyGraph` page, and the code editor only on the pages that use it.
+- The `Badge` examples "ring" and "A count that empties" sit in the middle of their box; in the second, the bell stays put when the text changes.
 - New examples: on and off (`pressed`) for the native `Button`, `LinkButton` and `ThemeToggle`; the collapse button in every layout on the `AppShell` page; and the icon-only `Toolbar` built with `ToolbarButton`.
 
 ## Update
