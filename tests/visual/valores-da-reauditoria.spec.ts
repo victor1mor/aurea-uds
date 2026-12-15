@@ -259,6 +259,12 @@ test.describe("nativo", () => {
     // A escala: com o dedo em cima, a parte de dentro encolhe só ligada.
     const apertado = async (nome: string) => {
       const b = onda(nome);
+      // A troca de antes termina primeiro (decisão do Victor, 14/12/2026: "Pode esperar a transição"). Com "menos
+      // movimento", o site dá 0,01 ms a toda transição; ao desligar a escala, a "escala 1" sai com essa transição, e a CI
+      // do #210 apertou antes de o navegador desenhar o quadro seguinte — o retrato mostrou `CSSTransition:transform:running`
+      // numa div sem estilo escrito. A exigência é a mesma: durante o toque, nenhuma transformação.
+      await b.evaluate((el) => Promise.all([el, ...el.querySelectorAll("*")].flatMap((e) => e.getAnimations())
+        .map((a) => a.finished.catch(() => undefined))));
       const c = (await b.boundingBox())!;
       await p.mouse.move(c.x + c.width / 2, c.y + c.height / 2);
       await p.mouse.down();
