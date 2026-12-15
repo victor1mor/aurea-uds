@@ -117,7 +117,7 @@ function Coluna({ nome, opcoes, atual, escolher, primeira, testID }) {
             agir[e.key]();
         },
     };
-    return (_jsxs(View, { style: s.coluna, children: [_jsx(View, { style: s.nome, children: _jsx(Text, { size: "xs", weight: 500, tone: "muted", "aria-hidden": true, children: nome }) }), _jsx(ScrollView, { ref: rolagem, style: s.lista, showsVerticalScrollIndicator: false, children: _jsx(View, { ...{ role: "listbox" }, "aria-label": nome, ...aoTeclar, children: opcoes.map((o, i) => {
+    return (_jsxs(View, { style: s.coluna, children: [_jsx(View, { style: s.nome, children: _jsx(Text, { size: "xs", weight: 500, tone: "muted", "aria-hidden": true, children: nome }) }), _jsx(ScrollView, { ref: rolagem, style: s.lista, showsVerticalScrollIndicator: false, ...{ tabIndex: -1 }, children: _jsx(View, { ...{ role: "listbox" }, "aria-label": nome, ...aoTeclar, children: opcoes.map((o, i) => {
                         const escolhida = o.valor === atual;
                         return (_jsx(Pressable, { ref: (n) => { if (n)
                                 opcoesRef.current.set(i, n);

@@ -15,7 +15,9 @@ const ALVOS: Array<[string, string, string]> = [
 test("o cartão ganha o canto contínuo, e a cápsula fica redonda", async ({page: p, baseURL}) => {
   const url = `${baseURL}/__canto-continuo`;
   await p.route(url, r => r.fulfill({contentType: "text/html; charset=utf-8",
-    body: `<!doctype html><html data-theme="light"><head>
+    // O `<meta charset>` vai no documento (a rodada semanal da 0.116.0): o WebKit não lê o charset do cabeçalho da
+    // resposta interceptada e decodificava "cartão" como "cartÃ£o" — a prova não achava o cartão.
+    body: `<!doctype html><html data-theme="light"><head><meta charset="utf-8">
       <link rel="stylesheet" href="/packages/core/dist/aurea.css"></head>
       <body>${ALVOS.map(([nome, html]) => `<div data-nome="${nome}">${html}</div>`).join("")}</body></html>`}));
   await p.goto(url, {waitUntil: "networkidle"});
