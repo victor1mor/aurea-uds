@@ -38,10 +38,18 @@ async function diasDentro(p: Page, el: Locator, f: FrameLocator) {
   const dias = await f.locator(".date-picker-popover td:not([data-outside]) button").all();
   expect(dias.length).toBeGreaterThan(27);
   const contarFora = async () => {
-    const caixa = (await el.boundingBox())!;
     const fora: string[] = [];
     for (const d of dias) {
-      const b = (await d.boundingBox())!;
+      // Fora da parte visível da PÁGINA, rola a página até o dia, como a pessoa faria (decisão do Victor, 14/12/2026:
+      // "Pode rolar até o dia"). Só a página rola: a moldura não é rolada por dentro, então um dia cortado pela moldura
+      // continua fora dela e reprova.
+      let b = (await d.boundingBox())!;
+      const alturaDaTela = await p.evaluate(() => innerHeight);
+      if (b.y < 0 || b.y + b.height > alturaDaTela) {
+        await p.evaluate((dy) => window.scrollBy({top: dy, behavior: "instant"}), b.y + b.height / 2 - alturaDaTela / 2);
+        b = (await d.boundingBox())!;
+      }
+      const caixa = (await el.boundingBox())!;
       const dentro = b.y >= caixa.y && b.y + b.height <= caixa.y + caixa.height;
       const quem = await p.evaluate(([x, y]) => document.elementFromPoint(x, y)?.tagName ?? null, [b.x + b.width / 2, b.y + b.height / 2]);
       if (!dentro || quem !== "IFRAME") fora.push(`${await d.textContent()} (y ${Math.round(b.y - caixa.y)}, ponto: ${quem})`);
