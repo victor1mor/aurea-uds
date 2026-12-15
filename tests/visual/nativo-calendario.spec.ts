@@ -266,9 +266,11 @@ async function aHora(p: Page) {
   await minutos.getByRole("option", {name: "15"}).click();
   await expect(horas).toHaveCount(0);
   await expect(gatilho).toHaveAttribute("aria-label", /10:15 PM$/);
-  // o Esc fecha sem escolher
+  // o Esc fecha sem escolher. Antes, o foco entra na janela, na hora da vez (o registro da CI do #210, 15/12/2026: o Esc
+  // saía 13 ms depois do clique, com a janela já à vista e o foco ainda no gatilho, e não chegava a ela).
   await gatilho.click();
   await expect(horas).toBeVisible();
+  await expect.poll(async () => (await foco(p))?.nome, "o clique leva o foco à hora da vez").toBe("10");
   await p.keyboard.press("Escape");
   await expect(horas).toHaveCount(0);
   await expect(gatilho).toHaveAttribute("aria-label", /10:15 PM$/);
