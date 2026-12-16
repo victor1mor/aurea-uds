@@ -168,6 +168,11 @@ const ESCALA_DOS_ROTULOS=0.6;
 // A margem que o motor põe em volta do mapa ao caber na tela (o padrão do `fitView` dele, 10%).
 const MARGEM_DO_MOTOR=0.1;
 const ESCALA_MINIMA=0.1;
+// O MAPA NÃO NASCE COM O NÓ MENOR QUE O ALVO DE TOQUE (o axe em 375 da reauditoria de 14/12/2026, `target-size`): ao caber na
+// tela, o motor encolhia o mapa até 0,33 numa tela de 375, e o corpo do nó (57 de altura sem zoom) ficava com 19 — abaixo dos
+// 24 do WCAG 2.5.8. Ao abrir e no "caber na tela", a escala não desce de 24/57 ≈ 0,45; o mapa que não cabe se arrasta, e
+// os botões de zoom continuam indo até 0,1.
+const ESCALA_DO_ALVO=0.45;
 // O VÃO ENTRE COLUNAS CRESCE COM O RÓTULO (A-09, 23/09/2026). Com o rótulo legível, a primeira
 // imagem mostrou o que o preto escondia: "Te1/1/1 ↔ Te1/0/1" é mais largo que 90px e entrava por
 // baixo dos nós. O layout roda também no servidor, onde não há texto para medir, então a largura
@@ -1498,7 +1503,7 @@ export function DependencyGraph({nodes,edges,label,selectedId,onSelect,connectab
               data-text={textSize==="md"?undefined:textSize} data-contrast={highContrast?"high":undefined} data-editable={editavel||undefined}
               role="group" aria-label={label??s.graphLabel} {...props} onKeyDown={aoTeclarNoMapa}>
     <span className="sr-only" role="status" aria-live="polite">{aviso}</span>
-    <ReactFlowProvider initialNodes={nosDoMotor} initialEdges={arestasDoMotor} fitView
+    <ReactFlowProvider initialNodes={nosDoMotor} initialEdges={arestasDoMotor} fitView initialFitViewOptions={{minZoom:ESCALA_DO_ALVO}}
                        initialWidth={automatico.extensao.larg} initialHeight={automatico.extensao.alt}>
     {/* `elementsSelectable` fica FALSO no mapa de leitura: ele acende a seleção do MOTOR nas arestas
         também, e com ela o `cursor:pointer` que o `base.css` deles põe — uma promessa de clique que a
@@ -1507,7 +1512,7 @@ export function DependencyGraph({nodes,edges,label,selectedId,onSelect,connectab
         (rodada 2) escolher é o trabalho, e ele liga. O `Delete` do motor fica DESLIGADO nos dois: quem
         apaga nó é o app, que é o dono dos dados. */}
     <ReactFlow nodes={nosVivos} onNodesChange={aoMudarNos} edges={arestasDoMotor} nodeTypes={TIPOS} edgeTypes={TIPOS_DE_ARESTA}
-               fitView proOptions={{hideAttribution:false}} minZoom={ESCALA_MINIMA}
+               fitView fitViewOptions={{minZoom:ESCALA_DO_ALVO}} proOptions={{hideAttribution:false}} minZoom={ESCALA_MINIMA}
                nodesDraggable={editavel||!!onNodeMove} nodesConnectable={!!connectable}
                elementsSelectable={editavel} nodesFocusable={editavel} edgesFocusable={!!onEdgeSelect} disableKeyboardA11y={!editavel}
                selectionOnDrag={editavel} panOnDrag={editavel?BOTOES_DE_ARRASTAR:true} selectionMode={SelectionMode.Partial}
@@ -1628,7 +1633,7 @@ function Comandos({raiz,teclado,focusId,pedidoDeCaber,controls,minimapa,apiRef,l
     return ()=>ro.disconnect();
   },[editavel,controls]);
   const margem=React.useMemo(()=>reserva?{top:`${reserva}px` as const,right:MARGEM_DO_MOTOR,bottom:MARGEM_DO_MOTOR,left:MARGEM_DO_MOTOR}:MARGEM_DO_MOTOR,[reserva]);
-  const caber=React.useCallback((duration=duracao())=>void rf.fitView({padding:margem,duration}),[rf,margem]);
+  const caber=React.useCallback((duration=duracao())=>void rf.fitView({padding:margem,duration,minZoom:ESCALA_DO_ALVO}),[rf,margem]);
   // O primeiro "caber" é o do motor, antes de a reserva existir: quando os nós estão medidos e a reserva
   // chega, ele cabe de novo, uma vez. Depois disso, a barra que aparece ou some (ligar o modo de arrumar)
   // DESCE o mapa o tanto dela, sem mexer no zoom que a pessoa escolheu.

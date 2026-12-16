@@ -6564,7 +6564,7 @@ button.tag-main { cursor:pointer; }
    peso médio esmaecido, com 8 embaixo; o dia de 36 redondo, em 14 peso médio; HOJE no clarinho (o "soft"
    dela), o escolhido no amarelo cheio, o de fora do mês esmaecido a meia força, o desligado riscado. */
 .calendar nav { position:absolute; inset-block-start:0; inset-inline-end:0; display:flex; }
-.calendar nav button { display:inline-flex; align-items:center; justify-content:center; width:var(--space-6); height:var(--space-6); padding:0; border:0; border-radius:var(--radius-full); background:transparent; color:var(--primary-emphasis); cursor:pointer; }@supports (corner-shape: superellipse(2)){.calendar nav button{corner-shape:round}}
+.calendar nav button { display:inline-flex; align-items:center; justify-content:center; width:var(--control-h-md); height:var(--control-h-md); padding:0; border:0; border-radius:var(--radius-full); background:transparent; color:var(--primary-emphasis); cursor:pointer; }@supports (corner-shape: superellipse(2)){.calendar nav button{corner-shape:round}}
 @media (hover:hover) { .calendar nav button:hover:not(:disabled):not([aria-disabled="true"]) { background:var(--secondary); } }
 .calendar nav button:active:not(:disabled):not([aria-disabled="true"]) { transform:scale(.95); }
 .calendar nav button:disabled { opacity:var(--opacity-disabled); cursor:not-allowed; }

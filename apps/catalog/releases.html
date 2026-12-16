@@ -22,6 +22,10 @@ date: 2026-12-15
 - `@aurea-uds/react`: the elastic `slider` now stretches in firefox, and releasing the pointer outside the slider ends the drag.
 - `@aurea-uds/core/js`: the plain-html `toolbar` only restores the &quot;more&quot; button&#x27;s `aria-expanded` if it still holds the value the toolbar set, and it respects a `max-inline-size` you set yourself (another value or `!important`) when it measures again.
 - `@aurea-uds/react`: the `datagrid` type declarations no longer depend on how your package manager laid out the installed packages. the feature types are now written with names from `@tanstack/react-table`, and the filter names you can use are unchanged.
+- `@aurea-uds/core`: the month arrows of the `calendar` are now the size of a day cell, so they meet the 24 × 24 minimum touch target on narrow screens.
+- `@aurea-uds/react`: the `dependencygraph` no longer zooms out below 0.45 when it opens or fits the screen, so each node stays at least 24 tall; a map that does not fit can be dragged, and the zoom buttons still go down to 0.1.
+- `@aurea-uds/react`: the `logstream` can receive keyboard focus, so a scrolling log can be scrolled without a mouse.
+- `@aurea-uds/react`: the narrow bar of the `appshell` (no `topbar`, below 1024) is a `&lt;header&gt;`, so the brand in it sits inside a page landmark.
 
 ## changed
 

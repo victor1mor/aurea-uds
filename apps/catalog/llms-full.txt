@@ -28707,6 +28707,10 @@ The native DatePicker opens Aurea's own calendar and time picker in the browser,
 - `@aurea-uds/react`: the elastic `Slider` now stretches in Firefox, and releasing the pointer outside the slider ends the drag.
 - `@aurea-uds/core/js`: the plain-HTML `Toolbar` only restores the "More" button's `aria-expanded` if it still holds the value the toolbar set, and it respects a `max-inline-size` you set yourself (another value or `!important`) when it measures again.
 - `@aurea-uds/react`: the `DataGrid` type declarations no longer depend on how your package manager laid out the installed packages. The feature types are now written with names from `@tanstack/react-table`, and the filter names you can use are unchanged.
+- `@aurea-uds/core`: the month arrows of the `Calendar` are now the size of a day cell, so they meet the 24 × 24 minimum touch target on narrow screens.
+- `@aurea-uds/react`: the `DependencyGraph` no longer zooms out below 0.45 when it opens or fits the screen, so each node stays at least 24 tall; a map that does not fit can be dragged, and the zoom buttons still go down to 0.1.
+- `@aurea-uds/react`: the `LogStream` can receive keyboard focus, so a scrolling log can be scrolled without a mouse.
+- `@aurea-uds/react`: the narrow bar of the `AppShell` (no `topbar`, below 1024) is a `<header>`, so the brand in it sits inside a page landmark.
 
 ## Changed
 

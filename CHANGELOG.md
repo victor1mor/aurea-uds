@@ -548,6 +548,14 @@ passa aqui. As mudanças de tela foram aprovadas pelo Victor na bancada, em Gold
 - **A declaração da `DataGrid` não depende de como o app instalou os pacotes** (`@aurea-uds/react`). O tipo dos recursos da
   grade saía com um `import()` por item, e o nome do módulo vinha das pastas instaladas — numa instalação, um pacote que o
   app não tem. O tipo agora é escrito com os nomes do `@tanstack/react-table`; os nomes de filtro aceitos não mudam.
+- **O alvo de toque nas telas estreitas** (`@aurea-uds/core`, `@aurea-uds/react`; o axe em 320, 375 e 768). As setas de
+  mudar o mês do `Calendar` passam de 24 ao tamanho da casa do dia (`--control-h-md`), como na referência; antes, coladas
+  e com uma faixa coberta, ficavam abaixo de 24 × 24. O `DependencyGraph` ao abrir e no "caber na tela" não encolhe além de
+  0,45, onde o nó tem 24 de altura (numa tela de 375 ele ia a 0,33, com o nó a 19); o que não cabe se arrasta, e os botões
+  de zoom continuam indo até 0,1. Aprovado pelo Victor na bancada.
+- **O `LogStream` recebe o foco do teclado** (`tabIndex={0}`), para o registro que rola se rolar sem mouse.
+- **A barra estreita do `AppShell`** (sem `topbar`, abaixo de 1024) é um `<header>`, como o `Header` do outro ramo: a marca
+  fica numa região da página para o leitor de tela.
 
 ### Mudado
 
