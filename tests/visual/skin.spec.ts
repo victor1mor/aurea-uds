@@ -2285,8 +2285,10 @@ for (const theme of ["dark", "light"] as const) {
     }
     // 20. As setas do mês ficam NA LINHA do mês. Sem a âncora do `.calendar-months` elas
     //     caem numa fileira própria acima, e o cabeçalho vira duas linhas.
-    // 0.32.0: o botão de 24 da referência (era o controle pequeno, 32).
-    expect(m.calendar.navBtn.w, "a seta mede 24").toBe(24);
+    // 0.32.0: o botão de 24 da referência (era o controle pequeno, 32). → 0.116.0 (o axe em 375 e 768, aprovado pelo Victor
+    // na bancada de 16/12/2026): o tamanho da casa do dia (`--control-h-md`, 36), como na referência nº 1 — com 24, coladas
+    // e com uma faixa coberta, as setas ficavam abaixo do alvo de toque de 24 × 24.
+    expect(m.calendar.navBtn.w, "a seta mede 36, a casa do dia").toBe(36);
     expect(m.calendar.navNaLinhaDoMes, "as setas ficam na linha do nome do mês").toBe(true);
     // 21. Sidebar (Parte B, B1): a lista que o componente não tinha. Sem as regras, um <ul>
     //     cru com bolinha e 40px de recuo, e o item sem caixa nenhuma.
