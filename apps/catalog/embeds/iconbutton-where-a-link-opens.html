@@ -40,6 +40,17 @@ parent.postMessage({aureaThemeRequest: 1}, "*");
     new ResizeObserver(pede).observe(raiz);
     new MutationObserver(pede).observe(raiz, {attributes: true, attributeFilter: ["data-ligada"]});
   }
+  // A JANELINHA QUE ABRE POR CIMA (o AUR-018, 14/12/2026). O calendário, o menu, a lista do campo de escolha moram num
+  // posicionador fora do fluxo (`.positioner`): abrir um não muda o tamanho de nada, e a página não ficava sabendo. Sem
+  // lugar embaixo, o posicionador vira para CIMA e sai pelo topo da moldura (o dia 6 a −66, numa moldura de 270), onde o
+  // clique cai na página. Avisa quando um posicionador entra, sai ou é posto no lugar, uma vez por quadro.
+  let quadro = 0;
+  const pedeNoQuadro = () => { if (!quadro) quadro = requestAnimationFrame(() => { quadro = 0; pede(); }); };
+  new MutationObserver(registros => {
+    if (registros.some(r => r.type === "childList"
+      ? [...r.addedNodes, ...r.removedNodes].some(n => n.nodeType === 1 && (n.matches(".positioner") || n.querySelector(".positioner")))
+      : r.target.matches(".positioner"))) pedeNoQuadro();
+  }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["style", "data-side"]});
 })();
 </script></body>
 </html>

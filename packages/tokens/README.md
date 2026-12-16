@@ -95,7 +95,7 @@ diverge. Two tokens with the same number written by hand diverge the day one of 
 
 ## References in the JSON file
 
-`@aurea-uds/tokens/json` is the source file, in DTCG 2025.10 (`$value`, `$type`, `$description`, `$extensions`). Its
+`@aurea-uds/tokens/json` is the source file, in DTCG 2025.10 (`$value`, `$type`, `$description`, `$extensions`) with Aurea's reference profile. Its
 references follow **Aurea's reference profile**: `{muted-foreground}` names the token's *leaf*, not its path from the
 root, and it resolves in the context of the token that holds it — the same order the CSS cascade gives the selectors:
 

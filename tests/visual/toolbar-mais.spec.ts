@@ -74,7 +74,12 @@ test("o mapa, a 390: mais da metade dos botões vai ao More, e o item do menu ag
   await expect(menu).toBeVisible();
   // O último da barra é o "Rearrange": o item do menu aperta o botão de verdade, que está escondido na barra.
   await tb.locator('button[aria-label="Rearrange"]').evaluate((b) => b.addEventListener("click", () => b.setAttribute("data-prova-apertado", "")));
-  await menu.getByRole("menuitem", {name: "Rearrange"}).click();
+  // O item entra com a cascata do menu (`data-menu-vida`, opacidade 0 até aparecer): clica-se no que já se vê. No WebKit
+  // do Linux (a rodada semanal da 0.116.0) o clique saía com o item ainda a 0 e o menu se mexendo — o toque descia no
+  // item e subia noutro lugar, e o clique não valia.
+  const item = menu.getByRole("menuitem", {name: "Rearrange"});
+  await expect.poll(() => item.evaluate((e) => getComputedStyle(e).opacity)).toBe("1");
+  await item.click();
   await expect(menu).toBeHidden();
   await expect(tb.locator('button[aria-label="Rearrange"]')).toHaveAttribute("data-prova-apertado", "");
 });
@@ -351,13 +356,13 @@ for (const menuAberto of [false, true]) {
 //      de ligar fica. Sem valor do app, a largura medida na caixa velha não fica presa ao nó.
 // Provado contra o defeito: no `97d48054d`, o "More" fica à vista com `aria-haspopup="menu"` e o clique não abre nada, e
 // o `max-inline-size: 320px` do app some.
-const GUARDAS = (estilo = "") => `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/packages/core/dist/aurea.css"></head><body>
+const GUARDAS = (estilo = "", atributosDoMais = "") => `<!doctype html><html><head><meta charset="utf-8"><link rel="stylesheet" href="/packages/core/dist/aurea.css"></head><body>
 <div id="small" style="width:145px;overflow:hidden"><div id="bar" role="toolbar" class="toolbar" style="${estilo}">${
-  Array.from({length: 4}, (_, i) => `<button type="button" class="btn" style="min-inline-size:62px">Item ${i + 1}</button>`).join("")}<button id="more" type="button" class="btn btn-ghost btn-icon toolbar-more" hidden aria-label="More">...</button></div></div>
+  Array.from({length: 4}, (_, i) => `<button type="button" class="btn" style="min-inline-size:62px">Item ${i + 1}</button>`).join("")}<button id="more" type="button" class="btn btn-ghost btn-icon toolbar-more" hidden aria-label="More"${atributosDoMais}>...</button></div></div>
 <div id="large" style="width:500px;overflow:hidden"></div><script src="/packages/core/dist/aurea.js"></script></body></html>`;
-async function abrirGuardas(p: Page, estilo = "") {
+async function abrirGuardas(p: Page, estilo = "", atributosDoMais = "") {
   await p.unroute("**/apps/catalog/__guardas.html");
-  await p.route("**/apps/catalog/__guardas.html", (r) => r.fulfill({contentType: "text/html", body: GUARDAS(estilo)}));
+  await p.route("**/apps/catalog/__guardas.html", (r) => r.fulfill({contentType: "text/html", body: GUARDAS(estilo, atributosDoMais)}));
   await p.setViewportSize({width: 960, height: 650});
   await p.goto("/apps/catalog/__guardas.html", {waitUntil: "load"});
   await p.waitForFunction(() => document.querySelector("#bar[data-overflow=menu]") && document.querySelector("[data-overflowing]"));
@@ -459,4 +464,125 @@ test("a largura: o 145px !important que o app regrava depois do Core fica, com a
   await p.evaluate(() => document.querySelector("#bar")!.remove());
   await quadros(p);
   expect(await p.evaluate(() => (window as unknown as {__barra: HTMLElement}).__barra.style.maxInlineSize)).toBe("");
+});
+
+// OS DOIS LIMITES DA REAUDITORIA DA CODEX (0.115.1, 14/12/2026). O que o Core controla enquanto a barra está ligada e o
+// que ele devolve ao app quando a solta:
+//   1. O `aria-expanded` do "More". Enquanto a barra está ligada, ele é do Core: abrir escreve "true", fechar escreve
+//      "false" (um botão de menu diz se o menu está aberto). Ao SOLTAR a barra (tirada, posta em pé, levada a outra caixa),
+//      o Core não escreve mais nada: se o valor ainda é o que ele pôs, volta ao do HTML do app; se o app o tirou ou trocou,
+//      fica o do app. Antes, a desmontagem com o menu aberto escrevia "false" e depois o trocava pelo do HTML — a remoção
+//      do app se perdia.
+//   2. O `max-inline-size` da barra. O Core só mexe na largura que ELE pôs. Se o app escreveu outra (com ou sem
+//      `!important`, antes de ligar ou durante), a medida seguinte (o redimensionamento) respeita a do app e conta o que
+//      cabe dentro dela; se o app a apaga, o Core volta a medir a caixa. Antes, a medida seguinte apagava a do app.
+// Provado contra o defeito: no `dcd79fe57`, o `aria-expanded="false"` do HTML volta depois de o app o tirar com o menu
+// aberto, e o `200px` (com ou sem `!important`) some no primeiro redimensionamento.
+const estadoDoMais = (p: Page) => p.evaluate(() => {
+  const m = (window as unknown as {__mais: HTMLElement}).__mais;
+  return {expanded: m.getAttribute("aria-expanded"), haspopup: m.getAttribute("aria-haspopup"), escondido: m.hidden, menus: document.querySelectorAll(".menu").length,
+    ligada: (window as unknown as {__barra: HTMLElement}).__barra.getAttribute("data-overflow")};
+});
+async function abrirMenuDoMais(p: Page) {
+  await p.locator("#more").click();
+  await expect(p.getByRole("menu", {name: "More"})).toBeVisible();
+  expect(await estadoDoMais(p)).toMatchObject({expanded: "true", menus: 1});
+}
+
+test("aria-expanded: durante o uso é do Core — o app o tira com o menu aberto, e o fechamento (Esc) escreve \"false\"", async ({page: p}) => {
+  await abrirGuardas(p, "", ' aria-expanded="false"');
+  await abrirMenuDoMais(p);
+  await p.evaluate(() => document.querySelector("#more")!.removeAttribute("aria-expanded"));
+  await p.keyboard.press("Escape");
+  expect(await estadoDoMais(p)).toMatchObject({expanded: "false", haspopup: "menu", menus: 0, ligada: "menu"});
+  await expect(p.locator("#more")).toBeFocused();
+  // E continua abrindo, com o estado certo.
+  await abrirMenuDoMais(p);
+});
+
+const SOLTAR = {
+  "tirada da página": () => { document.querySelector("#bar")!.remove(); },
+  "posta em pé noutra caixa": () => { const b = document.querySelector<HTMLElement>("#bar")!; b.dataset.orientation = "vertical"; document.querySelector("#large")!.appendChild(b); },
+} as const;
+for (const [como, soltar] of Object.entries(SOLTAR)) {
+  test(`aria-expanded: o app o tira com o menu aberto e a barra é ${como} — fica sem o atributo, e nada do Core sobra`, async ({page: p}) => {
+    const erros: string[] = [];
+    p.on("pageerror", (e) => erros.push(e.message));
+    await abrirGuardas(p, "", ' aria-expanded="false"');
+    await abrirMenuDoMais(p);
+    await p.evaluate(() => document.querySelector("#more")!.removeAttribute("aria-expanded"));
+    await p.evaluate(soltar);
+    await quadros(p);
+    expect(await estadoDoMais(p)).toEqual({expanded: null, haspopup: null, escondido: true, menus: 0, ligada: null});
+    expect(erros).toEqual([]);
+  });
+}
+
+test("aria-expanded e aria-haspopup=\"dialog\": o app troca os dois com o menu aberto e tira a barra — os dois ficam como o app deixou", async ({page: p}) => {
+  await abrirGuardas(p, "", ' aria-expanded="false"');
+  await abrirMenuDoMais(p);
+  await p.evaluate(() => { const m = document.querySelector("#more")!; m.setAttribute("aria-haspopup", "dialog"); m.setAttribute("aria-expanded", "false"); document.querySelector("#bar")!.remove(); });
+  await quadros(p);
+  // O "false" que o app escreveu com o menu aberto (o Core tinha posto "true") é do app.
+  expect(await estadoDoMais(p)).toEqual({expanded: "false", haspopup: "dialog", escondido: true, menus: 0, ligada: null});
+});
+
+test("aria-expanded: sem mudança do app, a barra tirada com o menu aberto volta ao do HTML; recolocada deitada, o Core o controla de novo", async ({page: p}) => {
+  await abrirGuardas(p, "", ' aria-expanded="false"');
+  await abrirMenuDoMais(p);
+  await p.evaluate(() => document.querySelector("#bar")!.remove());
+  await quadros(p);
+  expect(await estadoDoMais(p)).toEqual({expanded: "false", haspopup: null, escondido: true, menus: 0, ligada: null});
+  // O mesmo nó, de volta deitado numa caixa estreita: liga de novo, e o menu abre com o aria-expanded do Core.
+  await p.evaluate(() => { const l = document.querySelector<HTMLElement>("#large")!; l.style.width = "145px"; l.appendChild((window as unknown as {__barra: Element}).__barra); });
+  await expect.poll(() => estadoDoMais(p).then((m) => [m.ligada, m.escondido])).toEqual(["menu", false]);
+  await abrirMenuDoMais(p);
+  await p.keyboard.press("Escape");
+  expect(await estadoDoMais(p)).toMatchObject({expanded: "false", menus: 0});
+});
+
+const larguraDaBarra = (p: Page) => p.evaluate(() => {
+  const b = (window as unknown as {__barra: HTMLElement}).__barra;
+  return {valor: b.style.getPropertyValue("max-inline-size"), prioridade: b.style.getPropertyPriority("max-inline-size"),
+    largura: b.getBoundingClientRect().width, fora: b.querySelectorAll("[data-overflowing]").length,
+    maisVisivel: (window as unknown as {__mais: HTMLElement}).__mais.getBoundingClientRect().width > 0};
+});
+for (const prioridade of ["", "important"] as const) {
+  test(`max-inline-size: o 200px${prioridade ? " !important" : ""} que o app escreve antes de um redimensionamento fica, e a medida conta dentro dele`, async ({page: p}) => {
+    await abrirGuardas(p, "inline-size:max-content");
+    expect((await larguraDaBarra(p)).valor, "o Core restringe a largura na caixa de 145").toBe("145px");
+    await p.evaluate((pr) => document.querySelector<HTMLElement>("#bar")!.style.setProperty("max-inline-size", "200px", pr), prioridade);
+    // O redimensionamento: a caixa cresce a 600 e o Core mede de novo.
+    await p.evaluate(() => { (document.querySelector("#small") as HTMLElement).style.width = "600px"; });
+    await quadros(p); await quadros(p);
+    const l = await larguraDaBarra(p);
+    expect(l).toMatchObject({valor: "200px", prioridade, maisVisivel: true});
+    expect(l.largura).toBeLessThanOrEqual(200.5);
+    expect(l.fora, "4 itens de 62 não cabem em 200: parte vai ao More").toBeGreaterThan(0);
+    // O More continua funcionando dentro da largura do app.
+    await abrirMenuDoMais(p);
+    await p.keyboard.press("Escape");
+    // Outro redimensionamento (a janela), e a barra tirada: a do app fica, com a prioridade.
+    await p.setViewportSize({width: 900, height: 650});
+    await quadros(p);
+    expect(await larguraDaBarra(p)).toMatchObject({valor: "200px", prioridade});
+    await p.evaluate(() => document.querySelector("#bar")!.remove());
+    await quadros(p);
+    expect(await larguraDaBarra(p)).toMatchObject({valor: "200px", prioridade});
+  });
+}
+
+test("max-inline-size: o que o app escreveu no HTML antes de ligar fica; apagado pelo app, o Core volta a medir a caixa", async ({page: p}) => {
+  await abrirGuardas(p, "inline-size:max-content;max-inline-size:220px");
+  expect(await larguraDaBarra(p)).toMatchObject({valor: "220px", prioridade: ""});
+  await p.evaluate(() => { (document.querySelector("#small") as HTMLElement).style.width = "180px"; });
+  await quadros(p); await quadros(p);
+  expect((await larguraDaBarra(p)).valor).toBe("220px");
+  // O app apaga a dele: a próxima medida é do Core, na caixa de 180.
+  await p.evaluate(() => { document.querySelector<HTMLElement>("#bar")!.style.removeProperty("max-inline-size"); (document.querySelector("#small") as HTMLElement).style.width = "170px"; });
+  await expect.poll(() => larguraDaBarra(p).then((l) => l.valor)).toBe("170px");
+  // E essa, do Core, sai com a barra.
+  await p.evaluate(() => document.querySelector("#bar")!.remove());
+  await quadros(p);
+  expect((await larguraDaBarra(p)).valor).toBe("");
 });

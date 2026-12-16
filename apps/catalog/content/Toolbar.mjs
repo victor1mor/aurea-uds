@@ -61,17 +61,24 @@ export default {
     {
       title: "Icon only",
       description: "Glyph actions still need names: each one carries its label, the bar carries its own.",
+      // A prévia é o código que se copia (a reauditoria da Codex da 0.115.1, AUR-019): cada ícone entra pelo `ToolbarButton`
+      // (`render`), que o põe na ordem das setas da barra. Com o `IconButton` solto, eram quatro paradas de Tab e as setas
+      // não andavam.
       code: [
         '<Toolbar label="Canvas">',
         '  <ToolbarButton render={<IconButton icon="arrow-counter-clockwise" label="Undo" />} />',
+        '  <ToolbarButton render={<IconButton icon="arrow-clockwise" label="Redo" />} />',
+        '  <ToolbarSeparator />',
+        '  <ToolbarButton render={<IconButton icon="magnifying-glass-plus" label="Zoom in" />} />',
+        '  <ToolbarButton render={<IconButton icon="magnifying-glass-minus" label="Zoom out" />} />',
         '</Toolbar>',
       ].join("\n"),
       render: () => h(Toolbar, {label: "Canvas"},
-        h(IconButton, {icon: "arrow-counter-clockwise", label: "Undo"}),
-        h(IconButton, {icon: "arrow-clockwise", label: "Redo"}),
+        h(ToolbarButton, {render: h(IconButton, {icon: "arrow-counter-clockwise", label: "Undo"})}),
+        h(ToolbarButton, {render: h(IconButton, {icon: "arrow-clockwise", label: "Redo"})}),
         h(ToolbarSeparator),
-        h(IconButton, {icon: "magnifying-glass-plus", label: "Zoom in"}),
-        h(IconButton, {icon: "magnifying-glass-minus", label: "Zoom out"})),
+        h(ToolbarButton, {render: h(IconButton, {icon: "magnifying-glass-plus", label: "Zoom in"})}),
+        h(ToolbarButton, {render: h(IconButton, {icon: "magnifying-glass-minus", label: "Zoom out"})})),
     },
     {
       title: "With a disabled action",

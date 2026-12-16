@@ -263,7 +263,7 @@ export function AvatarGroup({ children, max, total, label, size, className }) {
 // modificador nenhum. Os dois testes do `grade-do-core.test.tsx` pegaram os dois lados.
 //
 // `<time>` fica: é a semântica certa para a hora, e o core casa pela CLASSE, não pela tag.
-export function LogStream({ lines }) { return _jsx("div", { className: "log-stream", role: "log", "aria-live": "polite", children: lines.map((l, n) => _jsxs("div", { className: "log-line", children: [_jsx("time", { className: "log-time", children: l.time }), _jsx("span", { className: cx("log-level", l.level && l.level.toLowerCase()), children: l.level }), _jsx("span", { children: l.text })] }, n)) }); }
+export function LogStream({ lines }) { return _jsx("div", { className: "log-stream", role: "log", "aria-live": "polite", tabIndex: 0, children: lines.map((l, n) => _jsxs("div", { className: "log-line", children: [_jsx("time", { className: "log-time", children: l.time }), _jsx("span", { className: cx("log-level", l.level && l.level.toLowerCase()), children: l.level }), _jsx("span", { children: l.text })] }, n)) }); }
 // ── Media ────────────────────────────────────────────────────────────────────────────────────
 export function MediaPlayerShell({ children, className, ...props }) { return _jsx("div", { className: cx("media-player", className), ...props, children: children }); }
 // O item da barra e o do painel são o MESMO elemento com a mesma pele: o atual é o atual nos dois.

@@ -19,22 +19,27 @@ async function abrir(p: Page, tema: "light" | "dark") {
 
 /** A cor calculada de um token (ou de qualquer cor), no tema do documento e NORMALIZADA: o mesmo branco sai
  *  `oklch(1 0 0)` de um token e `rgb(255, 255, 255)` de uma peça — os dois passam por `color-mix` em sRGB. */
-const token = (p: Page, valor: string) => p.evaluate((v) => {
+// E pelo MESMO caminho da propriedade medida (14/12/2026): o WebKit guarda a cor do sublinhado em 8 bits, e o
+// marca-texto saía 0,451 de opacidade na peça (115/255) contra 0,450 do token — a mesma cor, por dois caminhos. Com
+// `prop`, o token primeiro passa pela MESMA propriedade (e se arredonda como a da peça) e só depois pela normalização.
+const token = (p: Page, valor: string, prop = "color") => p.evaluate(([v, prop]) => {
   const caixa = document.createElement("span");
-  caixa.style.color = `color-mix(in srgb, ${v} 100%, transparent)`;
   document.querySelector("main")!.append(caixa);
+  let cru = v;
+  if (prop !== "color") { caixa.style.setProperty(prop, v); cru = getComputedStyle(caixa).getPropertyValue(prop); }
+  caixa.style.color = `color-mix(in srgb, ${cru} 100%, transparent)`;
   // Três casas: o branco do `oklch(1 0 0)` volta 0,999871 da conversão, e o da peça, 1.
   const cor = getComputedStyle(caixa).color.replace(/-?\d+(\.\d+)?(e-?\d+)?/g, (n) => (Math.round(Number(n) * 1000) / 1000).toFixed(3));
   caixa.remove();
   return cor;
-}, valor);
+}, [valor, prop] as const);
 
 /** Uma propriedade calculada de uma peça (ou do pseudoelemento dela); as de cor saem normalizadas, como o `token`. */
 const DE_COR = /color$/;
 const estilo = async (p: Page, prova: string, prop: string, pseudo?: string) => {
   const v = await p.locator(`[data-prova="${prova}"]`).first().evaluate((el, [prop, pseudo]) =>
     getComputedStyle(el, pseudo || undefined).getPropertyValue(prop), [prop, pseudo ?? ""] as const);
-  return DE_COR.test(prop) ? token(p, v) : v;
+  return DE_COR.test(prop) ? token(p, v, prop) : v;
 };
 /** A cor de um seletor qualquer (ou do pseudoelemento dele), normalizada. */
 const corDe = async (p: Page, seletor: string, prop: string, pseudo?: string) =>
@@ -72,17 +77,17 @@ test("o link: no claro, o marca-texto; a variação e o escuro, o sublinhado ama
   for (const prova of ["link-prosa", "link-componente", "texto-link"]) {
     expect(await estilo(p, prova, "color"), `${prova}: a letra é o texto`).toBe(await token(p, "var(--foreground)"));
     expect(await estilo(p, prova, "text-decoration-line"), prova).toBe("underline");
-    expect(await estilo(p, prova, "text-decoration-color"), `${prova}: a faixa`).toBe(await token(p, "var(--link-mark)"));
+    expect(await estilo(p, prova, "text-decoration-color"), `${prova}: a faixa`).toBe(await token(p, "var(--link-mark)", "text-decoration-color"));
     expect(parseFloat(await estilo(p, prova, "text-underline-offset")), `${prova}: a faixa sobe para trás das letras`).toBeLessThan(0);
   }
-  expect(await estilo(p, "link-variacao", "text-decoration-color")).toBe(await token(p, "var(--primary)"));
+  expect(await estilo(p, "link-variacao", "text-decoration-color")).toBe(await token(p, "var(--primary)", "text-decoration-color"));
   expect(await estilo(p, "link-variacao", "text-decoration-thickness")).toBe("2px");
   // O link de navegação não ganha o marca-texto (fica com o sublinhado de fábrica do navegador, fino e na cor da letra).
   expect(await estilo(p, "link-nav", "text-decoration-color"), "o link de navegação não ganha marca-texto").not.toBe(await token(p, "var(--link-mark)"));
   expect(await estilo(p, "link-nav", "text-decoration-thickness"), "nem a espessura dele").toBe("auto");
   await abrir(p, "dark");
   expect(await estilo(p, "link-prosa", "color")).toBe(await token(p, "var(--primary)"));
-  expect(await estilo(p, "link-prosa", "text-decoration-color")).toBe(await token(p, "var(--primary)"));
+  expect(await estilo(p, "link-prosa", "text-decoration-color")).toBe(await token(p, "var(--primary)", "text-decoration-color"));
   expect(await estilo(p, "link-prosa", "text-decoration-thickness")).toBe("2px");
 });
 

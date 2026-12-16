@@ -503,15 +503,17 @@
       if (!c.hasAttribute("data-overflowing")) depois = true;
     }
   }
-  function medirTransbordo(tb, mais) {
+  // `larguraDoApp`: o app escreveu a largura da barra (`max-inline-size`) — a medida a respeita e conta o que cabe nela.
+  function medirTransbordo(tb, mais, larguraDoApp) {
     var marcados = tb.querySelectorAll("[data-overflowing]");
     for (var k = 0; k < marcados.length; k++) marcados[k].removeAttribute("data-overflowing");
-    mais.hidden = true; tb.style.maxInlineSize = "";
+    mais.hidden = true;
+    if (!larguraDoApp) tb.style.maxInlineSize = "";
     var caixa = caixaQueLimita(tb), cs = getComputedStyle(caixa), r = caixa.getBoundingClientRect(), raiz = caixa === root;
     var esquerda = raiz ? 0 : r.left + caixa.clientLeft + parseFloat(cs.paddingLeft);
     var dentro = caixa.clientWidth - (raiz ? 0 : parseFloat(cs.paddingLeft) + parseFloat(cs.paddingRight));
     var t = tb.getBoundingClientRect();
-    if (t.right > esquerda + dentro + 0.5 || t.left < esquerda - 0.5) tb.style.maxInlineSize = Math.max(0, Math.floor(dentro - Math.max(0, t.left - esquerda))) + "px";
+    if (!larguraDoApp && (t.right > esquerda + dentro + 0.5 || t.left < esquerda - 0.5)) tb.style.maxInlineSize = Math.max(0, Math.floor(dentro - Math.max(0, t.left - esquerda))) + "px";
     if (tb.scrollWidth <= tb.clientWidth + 1) return 0;
     mais.hidden = false;
     var itens = tb.querySelectorAll(ITENS_DA_BARRA), n = 0;
@@ -532,12 +534,19 @@
     // O "More" que veio do HTML do app volta como estava quando a barra se desliga: escondido ou não, e com os atributos de
     // antes (a revalidação da Codex da 0.115.1-b: posto em pé, ele ficava à vista com o `aria-haspopup` e sem ação).
     var doApp = criado ? null : {hidden: mais.hidden, haspopup: mais.getAttribute("aria-haspopup"), expanded: mais.getAttribute("aria-expanded")};
-    mais.setAttribute("aria-haspopup", "menu"); mais.setAttribute("aria-expanded", "false");
+    // O `aria-expanded` é do Core ENQUANTO a barra está ligada (um botão de menu diz se o menu está aberto): abrir escreve
+    // "true", fechar escreve "false", mesmo que o app o tenha tirado. `expandidoPosto` guarda o último que ele escreveu, para
+    // a desmontagem devolver ao app só o que ainda é do Core (a reauditoria da Codex da 0.115.1, 14/12/2026).
+    var expandidoPosto = "false";
+    function marcarAberto(v) { mais.setAttribute("aria-expanded", v); expandidoPosto = v; }
+    mais.setAttribute("aria-haspopup", "menu"); marcarAberto("false");
     tb.setAttribute("data-overflow", "menu");
     var menu = null;
-    function fechar(devolver) {
+    // `soltando`: a barra está sendo desligada — o menu sai, mas o Core não escreve mais nada no botão.
+    function fechar(devolver, soltando) {
       if (!menu) return;
-      menu.remove(); menu = null; mais.setAttribute("aria-expanded", "false");
+      menu.remove(); menu = null;
+      if (!soltando) marcarAberto("false");
       document.removeEventListener("pointerdown", fora, true);
       if (devolver) mais.focus();
     }
@@ -579,7 +588,7 @@
       var rb = mais.getBoundingClientRect();
       menu.style.top = (rb.bottom + 6) + "px";
       menu.style.left = Math.max(8, Math.min(rb.right - menu.offsetWidth, window.innerWidth - menu.offsetWidth - 8)) + "px";
-      mais.setAttribute("aria-expanded", "true");
+      marcarAberto("true");
       document.addEventListener("pointerdown", fora, true);
       var primeiro = menu.querySelector(".menu-item"); if (primeiro) primeiro.focus();
     }
@@ -599,8 +608,20 @@
     // A largura que a PRÓPRIA barra pôs (`max-inline-size`), guardada para a desmontagem soltar só ela: a que o app escreveu
     // depois fica.
     // E o `hidden` que ela deu ao "More" — o que o app mudar depois também fica (a revalidação da 0.115.1-c).
+    // A largura do app vale também ENTRE as medidas (a reauditoria da 0.115.1, 14/12/2026): o valor que não é o último do
+    // Core (outro número, ou o `!important`, que o Core nunca escreve), escrito no HTML antes de ligar ou durante, é do app,
+    // e a medida seguinte o respeita. `larguraPosta` é `null` enquanto a largura é do app; se o app a apaga, volta ao Core.
     var larguraPosta = "", escondidoPosto = mais.hidden;
-    function medir() { medirTransbordo(tb, mais); larguraPosta = tb.style.maxInlineSize; escondidoPosto = mais.hidden; }
+    function larguraEDoApp() {
+      var v = tb.style.maxInlineSize;
+      if (tb.style.getPropertyPriority("max-inline-size")) return true;
+      return larguraPosta === null ? v !== "" : v !== larguraPosta;
+    }
+    function medir() {
+      var doApp = larguraEDoApp();
+      medirTransbordo(tb, mais, doApp);
+      larguraPosta = doApp ? null : tb.style.maxInlineSize; escondidoPosto = mais.hidden;
+    }
     function aoSair() { if (adiada && !menu) { adiada = false; refazer(); } }
     mais.addEventListener("focusout", aoSair);
     var ro = typeof ResizeObserver === "function" ? new ResizeObserver(refazer) : null;
@@ -619,7 +640,7 @@
     // ficava o fazia parecer já ligado, e ele ficava sem observador.
     desligarDa.set(tb, function () {
       cancelAnimationFrame(quadro);
-      fechar(false);
+      fechar(false, true);
       if (ro) ro.disconnect();
       if (naRaiz) naRaiz.disconnect();
       window.removeEventListener("resize", refazer);
@@ -629,14 +650,14 @@
       var marcados = tb.querySelectorAll("[data-overflowing]");
       for (var k = 0; k < marcados.length; k++) marcados[k].removeAttribute("data-overflowing");
       // O Core escreve sem `!important`: o mesmo valor com a prioridade é do app (a revalidação da 0.115.1-c).
-      if (tb.style.maxInlineSize === larguraPosta && !tb.style.getPropertyPriority("max-inline-size")) tb.style.maxInlineSize = "";
+      if (larguraPosta !== null && tb.style.maxInlineSize === larguraPosta && !tb.style.getPropertyPriority("max-inline-size")) tb.style.maxInlineSize = "";
       tb.removeAttribute("data-overflow");
       if (criado) mais.remove();
       else {
         // Volta ao de antes só o que ainda tem o valor do Core; o que o app escreveu depois de ligar fica.
         if (mais.hidden === escondidoPosto) mais.hidden = doApp.hidden;
         if (mais.getAttribute("aria-haspopup") === "menu") { if (doApp.haspopup == null) mais.removeAttribute("aria-haspopup"); else mais.setAttribute("aria-haspopup", doApp.haspopup); }
-        if (mais.getAttribute("aria-expanded") === "false") { if (doApp.expanded == null) mais.removeAttribute("aria-expanded"); else mais.setAttribute("aria-expanded", doApp.expanded); }
+        if (mais.getAttribute("aria-expanded") === expandidoPosto) { if (doApp.expanded == null) mais.removeAttribute("aria-expanded"); else mais.setAttribute("aria-expanded", doApp.expanded); }
       }
       desligarDa.delete(tb);
     });
@@ -715,12 +736,78 @@ addEventListener("message", e => { if (e.data && e.data.aureaThemeRequest) espel
 // que rola numa altura PRÓPRIA (a moldura cresceu e a sobra dela não diminuiu) sai da conta, ou a moldura cresceria sem fim.
 // Só a moldura desta página que mandou o aviso; em file:// o documento é de outra origem e a moldura fica como está.
 const listaPropria = new WeakSet(), sobraDeAntes = new WeakMap();
+// A JANELINHA QUE ABRE POR CIMA (o AUR-018, 14/12/2026): o posicionador de uma janelinha aberta (o calendário, o menu, a
+// lista) que passa do TOPO da moldura não entra no `scrollHeight` — o documento só rola para baixo. Sem lugar embaixo, a
+// janelinha virava para cima e os dias de cima ficavam fora da moldura, sem clique. A moldura cresce até ela caber EMBAIXO
+// do gatilho (e o que passar embaixo); com o lugar novo, o motor da janelinha a põe embaixo. O que cresce vira um
+// recuo embaixo do documento da moldura: a peça, que fica no CENTRO da moldura, não desce junto (sem o recuo, cada passo a
+// descia metade do que crescia, e a moldura de 270 chegava a 810). Ao fechar, a moldura e o documento voltam ao que eram
+// antes de abrir. Só enquanto a janelinha está aberta; o resto da regra não muda.
+const antesDaJanela = new WeakMap();
+// A conta não depende de quantas vezes se mede: a janelinha que ainda está em cima (o motor só a muda de lado no quadro
+// seguinte) dá a mesma altura na segunda medida. Para a de cima, a altura que a põe EMBAIXO: o fim do gatilho (o que está
+// aberto, `[data-popup-open]` ou `aria-expanded="true"`), a mesma distância que ela guarda dele, a altura dela e a mesma
+// distância de novo até a borda (a folga que o motor pede para escolher o lado de baixo).
+const alturaDaJanela = doc => {
+  const altura = doc.documentElement.clientHeight, largura = doc.documentElement.clientWidth;
+  let precisa = 0, aberta = false, falta = 0;
+  for (const e of doc.querySelectorAll(".positioner")) {
+    const r = e.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    aberta = true;
+    // E NA LARGURA: numa tela estreita a moldura (261 a 375 de tela) fica mais estreita que o calendário (276) — o motor
+    // aperta a janelinha à largura que sobra, o conteúdo passa dela, e a última coluna de dias saía pela direita.
+    falta = Math.max(falta, Math.max(0, -r.left) + Math.max(0, r.left + Math.max(r.width, e.scrollWidth) - largura),
+      e.scrollWidth - r.width);
+    if (r.top >= 0 && r.bottom <= altura) continue;
+    const gatilho = r.top < 0 && [...doc.querySelectorAll("[data-popup-open],[aria-expanded='true']")]
+      .map(g => g.getBoundingClientRect()).filter(g => g.top >= r.bottom - 1).sort((x, y) => x.top - y.top)[0];
+    precisa = Math.max(precisa, gatilho ? gatilho.bottom + 2 * (gatilho.top - r.bottom) + r.height
+      : altura + Math.max(0, -r.top) + Math.max(0, r.bottom - altura));
+  }
+  return {precisa, aberta, falta};
+};
 const ajustaMoldura = f => {
   if (f.dataset.altura === "fixa") return;
   let doc;
   try { doc = f.contentDocument; } catch (err) { return; }
   const alto = f.clientHeight;
   if (!doc || !doc.body || !alto) return;
+  const janela = alturaDaJanela(doc);
+  const guardar = () => { if (!antesDaJanela.has(f)) antesDaJanela.set(f, {bloco: f.style.blockSize, altura: f.dataset.altura, alto,
+    recuo: doc.body.style.paddingBlockEnd, largura: f.style.inlineSize, margem: f.style.marginInline, alarga: 0}); return antesDaJanela.get(f); };
+  // Na largura, a moldura toma o recheio da caixa do exemplo (40 de cada lado, no arranjo empilhado), e só o que falta;
+  // nunca devolve enquanto a janelinha está aberta (a medida seguinte, já com o lugar, diz que não falta nada).
+  if (janela.falta > 1) {
+    const antes = guardar();
+    const recheio = parseFloat(getComputedStyle(f.parentElement).paddingInlineStart) || 0;
+    const alarga = Math.min(recheio, antes.alarga + Math.ceil(janela.falta));
+    if (alarga > antes.alarga) {
+      antes.alarga = alarga;
+      f.style.marginInline = -alarga + "px";
+      f.style.inlineSize = "calc(100% + " + 2 * alarga + "px)";
+    }
+  }
+  if (janela.precisa > alto + 1) {
+    const antes = guardar();
+    const cresce = Math.ceil(janela.precisa) - antes.alto;
+    doc.body.style.paddingBlockEnd = cresce + "px";
+    f.style.blockSize = antes.alto + cresce + "px";
+    f.dataset.altura = "conteudo";
+    return;
+  }
+  if (!janela.aberta && antesDaJanela.has(f)) {
+    const antes = antesDaJanela.get(f);
+    antesDaJanela.delete(f);
+    doc.body.style.paddingBlockEnd = antes.recuo;
+    f.style.blockSize = antes.bloco;
+    f.style.inlineSize = antes.largura;
+    f.style.marginInline = antes.margem;
+    if (antes.altura === undefined) delete f.dataset.altura; else f.dataset.altura = antes.altura;
+    // e mede de novo com a altura de antes: o conteúdo pode ter crescido enquanto a janelinha estava aberta
+    requestAnimationFrame(() => ajustaMoldura(f));
+    return;
+  }
   let sobra = 0;
   for (const e of doc.body.querySelectorAll("*")) {
     if (listaPropria.has(e)) continue;

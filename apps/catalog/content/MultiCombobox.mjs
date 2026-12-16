@@ -106,7 +106,7 @@ const missing = tried && topics.length === 0;
 
 <form onSubmit={(e) => { e.preventDefault(); setTried(true); }}>
   <MultiCombobox label="Topics you follow" placeholder="Add a topic…" items={allTopics} value={topics}
-    onValueChange={setTopics} aria-invalid={missing} aria-describedby="topics-error" />
+    onValueChange={setTopics} aria-invalid={missing} aria-describedby={missing ? "topics-error" : undefined} />
   {missing && <Text id="topics-error" tone="danger">Pick at least one topic.</Text>}
   <Button type="submit" variant="primary">Save</Button>
 </form>`,

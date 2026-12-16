@@ -5,19 +5,19 @@ A column of tools beside a canvas: up and down navigate, the separator turns wit
 ## Usage
 
 ```tsx
-import {IconButton, Toolbar, ToolbarSeparator} from "@aurea-uds/react";
+import {IconButton, Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {IconButton, Toolbar, ToolbarSeparator} from "@aurea-uds/react";
+import {IconButton, Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
 
 export function Example() {
   return (
     <Toolbar orientation="vertical" label="Tools">
-      <IconButton icon="pencil-simple" label="Draw" />
-      <IconButton icon="image" label="Place image" />
+      <ToolbarButton render={<IconButton icon="pencil-simple" label="Draw" />} />
+      <ToolbarButton render={<IconButton icon="image" label="Place image" />} />
       <ToolbarSeparator />
-      <IconButton icon="trash" label="Erase" variant="danger-ghost" />
+      <ToolbarButton variant="danger-ghost" render={<IconButton icon="trash" label="Erase" variant="danger-ghost" />} />
     </Toolbar>
   );
 }

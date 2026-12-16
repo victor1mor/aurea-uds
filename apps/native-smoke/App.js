@@ -1636,7 +1636,8 @@ function Bloco0320({t}) {
         <Button tone="brand">Salvar</Button>
         <Button size="lg">Grande</Button>
       </View>
-      <Input placeholder="E-mail" accessibilityLabel="E-mail" />
+      {/* O nome do campo vem do `Field` (o `Input` não aceita `accessibilityLabel`: o que se passava aqui era descartado). */}
+      <Field label="E-mail"><Input placeholder="E-mail" /></Field>
       <View style={fila}>
         <Checkbox label="Lembrar" checked={marca} onChange={setMarca} />
         <Switch label="Avisos" checked={liga} onChange={setLiga} />
@@ -1659,7 +1660,7 @@ function Bloco0320({t}) {
       </View>
       <Dialog open={janela === "dialog"} title="Renomear o projeto" onClose={() => setJanela(null)}
         footer={<Button tone="brand" onPress={() => setJanela(null)}>Salvar</Button>}>
-        <Input placeholder="Relatórios" accessibilityLabel="Nome" />
+        <Field label="Nome"><Input placeholder="Relatórios" /></Field>
       </Dialog>
       <Drawer open={janela === "drawer"} title="Filtros" onClose={() => setJanela(null)}>
         <AText>O título de 18, peso médio, e o X no canto.</AText>

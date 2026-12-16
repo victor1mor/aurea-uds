@@ -162,7 +162,9 @@ function posicionar(a, c, W, H, r, d, pedido) {
  * React 19 a `ref` é prop). Um gatilho que a engula ainda abre: cai no `currentTarget` do toque e,
  * sem ele, no PONTO do dedo — o painel abre onde a pessoa tocou, em vez de não abrir.
  */
-function useCamada(trigger, aoFecharTambem) {
+// Exportados para o `DatePicker` no navegador (o AUR-017, `sistema.tsx`), que abre o calendário da Aurea na MESMA janela
+// presa ao gatilho. Internos: o `index.ts` não os reexporta, e o `menu` não está no `exports` do pacote.
+export function useCamada(trigger, aoFecharTambem) {
     const [aberto, setAberto] = React.useState(false);
     const [ancora, setAncora] = React.useState(null);
     const [tamanho, setTamanho] = React.useState(null);
@@ -243,7 +245,7 @@ const SEM_RECUO = { top: 0, right: 0, bottom: 0, left: 0 };
  * primeiro — se o fim da animação não chegar, o relógio fecha; (3) com "reduzir movimento" (ou sem resposta do
  * sistema), some na hora, como antes; (4) reabrir no meio da saída cancela a saída.
  */
-function CamadaPresa({ c, side, seta = false, menu = false, label, testID, children }) {
+export function CamadaPresa({ c, side, seta = false, menu = false, label, testID, children }) {
     // A camada sai do fluxo: o FUNDO é pintado com os tokens do APP (ADR-0063 — ver `useTokensDoApp`).
     // O texto e o ícone de dentro leem o tema do app sozinhos, porque estão dentro do `ForaDaMarca`.
     const tf = useTokensDoApp();

@@ -15,7 +15,7 @@ On the web, the interactive behavior comes from [Base UI](https://base-ui.com): 
 
 **One look, two platforms.** The web and the native packages share the same tokens. A button on a phone and a button in a browser have the same color, shape and spacing.
 
-**Every value is a token.** Color, radius, type and space come from tokens in the DTCG format, and the components read their values from them.
+**Every value is a token.** Color, radius, type and space come from tokens in the DTCG format (with Aurea's reference profile), and the components read their values from them.
 
 **Two themes, three densities.** Light and dark are equal citizens. Each one comes in compact, comfortable and spacious.
 
@@ -39,7 +39,7 @@ On the web, the interactive behavior comes from [Base UI](https://base-ui.com): 
 | `@aurea-uds/core` | The CSS (tokens and components) and a small plain-JavaScript behavior layer |
 | `@aurea-uds/fonts` | Inter, Sora and IBM Plex Mono for the web, and the files for React Native |
 | `@aurea-uds/icons` | The Phosphor icon sprite |
-| `@aurea-uds/tokens` | The tokens in DTCG format, as CSS, JSON and a native module |
+| `@aurea-uds/tokens` | The tokens in DTCG format (Aurea's reference profile), as CSS, JSON and a native module |
 | `@aurea-uds/native` | The React Native components |
 | `@aurea-uds/contracts` | The contract and the API surface of every component |
 

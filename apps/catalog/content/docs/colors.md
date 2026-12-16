@@ -7,7 +7,7 @@ sources: css:--primary*, css:--secondary*, css:--card*, css:--fill-*, css:--fore
 
 Aurea names colors by role, not by hue. A component asks for "the card" or "the text on the primary button", and each theme answers with its own value.
 
-Every role is a CSS custom property. The values come from the token file (DTCG format) and are written in hex or OKLCH. The same roles exist in React Native, with camelCase names.
+Every role is a CSS custom property. The values come from the token file (DTCG format, with Aurea's reference profile) and are written in hex or OKLCH. The same roles exist in React Native, with camelCase names.
 
 The page always has a theme: `data-theme="light"` or `data-theme="dark"` on `<html>`. Without it, the page follows the computer's light or dark setting, and is light when the computer says nothing. See [Dark Mode](./docs-dark-mode.html).
 

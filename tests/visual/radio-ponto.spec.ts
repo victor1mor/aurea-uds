@@ -12,7 +12,15 @@ import {test, expect, type Page} from "@playwright/test";
 // de desenhar da referência; no Chrome e no Safari a bolinha fica no centro exato em todo zoom, e no Firefox, a 100%.
 async function desvio(page: Page) {
   const alvo = page.locator(".demo-panel .radio input:checked + .control-mark").first();
-  const png = (await alvo.screenshot()).toString("base64");
+  // A foto vai com 3 pontos de margem em volta da caixa (a reauditoria de 14/12/2026): recortada rente, no WebKit a 150% a
+  // primeira coluna saía de outra cor, e a conta do círculo pendia para o lado.
+  // A parte viva do exemplo troca a marcação estática no lugar: a posição se lê da caixa que ficou.
+  const painel = page.locator(".demo-panel[data-vivo]").filter({has: page.locator(".radio input:checked")}).first();
+  await painel.scrollIntoViewIfNeeded();
+  await expect(painel).toHaveAttribute("data-ligada", "sim");
+  await alvo.scrollIntoViewIfNeeded();
+  const r = (await alvo.boundingBox())!;
+  const png = (await page.screenshot({clip: {x: r.x - 3, y: r.y - 3, width: r.width + 6, height: r.height + 6}})).toString("base64");
   return page.evaluate(async ([b64, k]) => {
     const img = new Image(); img.src = "data:image/png;base64," + b64; await img.decode();
     const c = document.createElement("canvas"); c.width = img.width; c.height = img.height;
@@ -20,7 +28,13 @@ async function desvio(page: Page) {
     const d = x.getImageData(0, 0, c.width, c.height).data;
     const px = (i: number, j: number) => { const o = (j * c.width + i) * 4; return [d[o], d[o + 1], d[o + 2]]; };
     const dist = (a: number[], b: number[]) => Math.hypot(a[0] - b[0], a[1] - b[1], a[2] - b[2]);
-    const pagina = px(0, 0);
+    // A cor da página é a MAIS COMUM na borda da foto, e não a do canto (a reauditoria de 14/12/2026): no tema claro o
+    // rádio do exemplo mora num cartão cinza, e no WebKit a 150% o canto da foto saía branco, de fora dele — a conta do
+    // círculo pendia 0,57 para o lado com a bolinha no centro (a foto ampliada mostra).
+    const contagem = new Map<string, {n: number; cor: number[]}>();
+    for (let i = 0; i < c.width; i++) for (const j of [0, c.height - 1]) { const cor = px(i, j), k = cor.join(); contagem.set(k, {n: (contagem.get(k)?.n ?? 0) + 1, cor}); }
+    for (let j = 0; j < c.height; j++) for (const i of [0, c.width - 1]) { const cor = px(i, j), k = cor.join(); contagem.set(k, {n: (contagem.get(k)?.n ?? 0) + 1, cor}); }
+    const pagina = [...contagem.values()].sort((a, b) => b.n - a.n)[0].cor;
     let s1 = 0, x1 = 0, y1 = 0;
     for (let j = 0; j < c.height; j++) for (let i = 0; i < c.width; i++) {
       const w = Math.min(1, dist(px(i, j), pagina) / 60); s1 += w; x1 += w * (i + 0.5); y1 += w * (j + 0.5);

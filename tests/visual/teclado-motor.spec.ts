@@ -1,4 +1,4 @@
-import {test, expect} from "@playwright/test";
+import {test, expect, type Page} from "@playwright/test";
 import {readFileSync} from "node:fs";
 
 // G-A11Y-04, segunda metade — o teclado que o MOTOR entrega.
@@ -26,6 +26,22 @@ import {readFileSync} from "node:fs";
 // o componente entrega**, e não pode declarar tecla que não faz nada.
 
 const APP = "/apps/keyboard-probe/out/index.html";
+
+// O VÍDEO DO `MediaEmbed` SE SERVE AQUI (o AUR-023, 14/12/2026). O banco usa `https://example.invalid/embed` — o `.invalid`
+// é reservado e nunca resolve, para a prova não depender de rede. Mas o navegador não deixa o quadro vazio: o Firefox
+// carrega nele a SUA página de erro de rede, e o código dela levantou `ReferenceError: RPMGetBoolPref is not defined` (a
+// pilha: `chrome://global/content/aboutNetErrorHelpers.mjs:41`), que reprovava a medição por um erro do navegador, não
+// do banco. A prova agora responde ela mesma a esse endereço, com uma página local fixa: nenhuma rede, o mesmo resultado
+// nos três motores, e o quadro carrega de verdade.
+const EMBED_LOCAL = "<!doctype html><html lang=\"en\"><title>Embed</title><p data-embed-local>local</p></html>";
+const servirEmbedLocal = (page: Page) =>
+  page.route("https://example.invalid/**", (r) => r.fulfill({contentType: "text/html; charset=utf-8", body: EMBED_LOCAL}));
+
+// O erro de página com a ORIGEM: nome, mensagem, pilha e os quadros abertos quando ele veio. Sem isto, o relatório dizia
+// só a mensagem, e não dava para saber se o erro era do banco, da peça ou de um quadro do próprio navegador.
+const comOrigem = (page: Page, e: Error) =>
+  `${e.name}: ${e.message}\n  pilha: ${(e.stack ?? "(sem pilha)").split("\n").join(" | ")}` +
+  `\n  quadros: ${page.frames().map((f) => f.url() || "(vazio)").join(" , ")}`;
 const ficha = (n: string) =>
   JSON.parse(readFileSync(`packages/contracts/registry/${n}.json`, "utf8"));
 
@@ -244,7 +260,8 @@ for (const banco of BANCOS) {
     const nPartidas = banco.deTambem === undefined ? 1 : 2;
     test.setTimeout(Math.max(30_000, CANDIDATAS.length * nPartidas * (2 * espera + 1_500)));
     const erros: string[] = [];
-    page.on("pageerror", e => erros.push(String(e)));
+    page.on("pageerror", e => erros.push(comOrigem(page, e)));
+    await servirEmbedLocal(page);
     await page.goto(APP);
     const raiz = `[data-probe="${banco.probe}"]`;
     await expect(page.locator(raiz)).toBeVisible();
@@ -380,5 +397,24 @@ for (const banco of BANCOS) {
       // A isenção é declarada, não silenciosa: ela aparece no relatório toda vez.
       console.log(`  ${banco.probe}: limiar dispensado — ${banco.efeitoForaDoDOM}`);
     }
+  });
+}
+
+// O `MediaEmbed` com o quadro local: Enter e Espaço trocam a fachada pelo quadro, o foco vai para ele, e a página que ele
+// carrega é a servida pela prova (o endereço de verdade, nenhuma rede). E nenhum erro de página, com a origem se houver.
+for (const tecla of ["Enter", "Space"] as const) {
+  test(`MediaEmbed: ${tecla} troca a fachada pelo quadro, e o quadro carrega a página local`, async ({page}) => {
+    const erros: string[] = [];
+    page.on("pageerror", e => erros.push(comOrigem(page, e)));
+    await servirEmbedLocal(page);
+    await page.goto(APP);
+    const fachada = page.locator('[data-probe="MediaEmbed"] button').first();
+    await fachada.focus();
+    await page.keyboard.press(tecla);
+    const quadro = page.locator('[data-probe="MediaEmbed"] iframe');
+    await expect(quadro).toHaveAttribute("src", /^https:\/\/example\.invalid\/embed/);
+    await expect(quadro).toBeFocused();
+    await expect(page.frameLocator('[data-probe="MediaEmbed"] iframe').locator("[data-embed-local]")).toHaveText("local");
+    expect(erros, `erro de página: ${erros.join(" · ")}`).toEqual([]);
   });
 }

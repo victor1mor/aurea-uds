@@ -781,7 +781,7 @@ export function AvatarGroup({children,max,total,label,size,className}:{children:
 // modificador nenhum. Os dois testes do `grade-do-core.test.tsx` pegaram os dois lados.
 //
 // `<time>` fica: é a semântica certa para a hora, e o core casa pela CLASSE, não pela tag.
-export function LogStream({lines}:{lines:Array<{time?:string;level?:string;text:string}>}){return <div className="log-stream" role="log" aria-live="polite">{lines.map((l,n)=><div key={n} className="log-line"><time className="log-time">{l.time}</time><span className={cx("log-level",l.level&&l.level.toLowerCase())}>{l.level}</span><span>{l.text}</span></div>)}</div>}
+export function LogStream({lines}:{lines:Array<{time?:string;level?:string;text:string}>}){return <div className="log-stream" role="log" aria-live="polite" tabIndex={0}>{lines.map((l,n)=><div key={n} className="log-line"><time className="log-time">{l.time}</time><span className={cx("log-level",l.level&&l.level.toLowerCase())}>{l.level}</span><span>{l.text}</span></div>)}</div>}
 
 // ── Media ────────────────────────────────────────────────────────────────────────────────────
 export function MediaPlayerShell({children,className,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>){return <div className={cx("media-player",className)} {...props}>{children}</div>}

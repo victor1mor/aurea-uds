@@ -207,13 +207,13 @@ python -m http.server 8123
 The numbers below are generated from the repository; the full figures are in [STATE.md](STATE.md).
 
 <!-- state:begin -->
-685 pages generated — 230 component, 246 pattern, 15 block, 23 recipe, 160 documentation and 11 area index pages — from 140 component records. Every page has the same core: breadcrumb, preview, the code that produces it, installation, provenance and previous/next. 46 components have hand-written content; the other 94 have a starter — the real preview and the code, without extra examples yet. 140 components publish the props table.
+687 pages generated — 230 component, 246 pattern, 15 block, 23 recipe, 161 documentation and 12 area index pages — from 140 component records. Every page has the same core: breadcrumb, preview, the code that produces it, installation, provenance and previous/next. 46 components have hand-written content; the other 94 have a starter — the real preview and the code, without extra examples yet. 140 components publish the props table.
 <!-- state:end -->
 
 ## Repository layout
 
 - `apps/catalog`: the documentation site, **generated** from the registry by `scripts/build-catalog.mjs`;
-- `packages/tokens`: the tokens in the DTCG 2025.10 format and the generated CSS;
+- `packages/tokens`: the tokens in the DTCG 2025.10 format, with Aurea's reference profile (see its README), and the generated CSS;
 - `packages/fonts`: Inter, Sora and IBM Plex Mono (WOFF2) and `fonts.css`; and, for React Native, the same three as static TTF, one file per weight;
 - `packages/contracts`: the project contract and the registry (one record per component);
 - `packages/core`: the generated CSS (tokens and components) and the plain JavaScript behaviour;

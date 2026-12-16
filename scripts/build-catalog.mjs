@@ -67,6 +67,15 @@ const importDe = (nome, alvo = "web") => importsDe([nome], alvo, nome);
 // dividem um diretório só).
 const escritos = new Set();
 
+// O ITEM ESCOLHIDO NO TAB, NA MARCAÇÃO ESTÁTICA (a reauditoria de 14/12/2026, o axe em 320 e 375): o motor só escolhe
+// qual item de um grupo de setas (as abas, os segmentos, os rádios) recebe o Tab quando a peça acende no navegador; no
+// desenho do servidor, todos saem com `tabindex="-1"`. A caixa do exemplo acende só perto da tela, e até lá o grupo
+// ficava fora do Tab — numa tela estreita, a fila que rola de lado sem nada focável (`scrollable-region-focusable`).
+// O item que o motor marca como o da vez (`data-composite-item-active`) sai com `tabindex="0"`, como fica depois de acender.
+function tabNoEscolhido(html) {
+  return html.replace(/<[a-z]+\b[^>]*\bdata-composite-item-active=""[^>]*>/g, (tag) => tag.replace(/\btabindex="-1"/, 'tabindex="0"'));
+}
+
 function write(file, data) {
   if (escritos.has(file)) throw new Error(`slug repetido: ${file} seria escrito duas vezes nesta geração`);
   escritos.add(file);
@@ -507,7 +516,7 @@ function demoBlock(render, code, anchor, vivo = null, pacote = "@aurea-uds/react
   // o KPI não tem) derrubou o build e a única pista era "Objects are not valid as a React child" —
   // 296 páginas e nenhuma delas nomeada.
   if (render) {
-    try { previewHtml = renderToStaticMarkup(h(A.AureaProvider, {spriteUrl: ""}, render()), {identifierPrefix: `${id}-`}); }
+    try { previewHtml = tabNoEscolhido(renderToStaticMarkup(h(A.AureaProvider, {spriteUrl: ""}, render()), {identifierPrefix: `${id}-`})); }
     catch (e) { e.message = `demo que estourou:\n${code || "(sem código)"}\n\n${e.message}`; throw e; }
   }
   // Sem código, o bloco é o painel puro (modelo da referência). As abas Preview | Code saíram com a caixa empilhada
@@ -530,7 +539,8 @@ function demoBlock(render, code, anchor, vivo = null, pacote = "@aurea-uds/react
       previewHtml ? null : h("span", {style: muted}, "Interactive — see the code.")),
     code ? h("div", {className: "demo-panel demo-code", "data-panel": "code", id: `${id}-code-panel`},
       h(A.CodeBlock, {language: "tsx", copyable: true, lineNumbers: true, highlight: highlightCode}, code),
-      dobra ? h("button", {type: "button", className: "btn btn-tertiary btn-sm demo-stacked-toggle", "data-aurea-code-expand": "",
+      // AUR-016 (P3, bancada de 14/12/2026): o botão é o `Button` da Aurea, e não a marcação dele escrita à mão.
+      dobra ? h(A.Button, {variant: "tertiary", size: "sm", className: "demo-stacked-toggle", "data-aurea-code-expand": "",
         "aria-expanded": "false", "aria-controls": `${id}-code-panel`, "data-label-expand": "Expand code", "data-label-collapse": "Collapse code"},
         "Expand code") : null) : null);
 }
@@ -733,6 +743,17 @@ parent.postMessage({aureaThemeRequest: 1}, "*");
     new ResizeObserver(pede).observe(raiz);
     new MutationObserver(pede).observe(raiz, {attributes: true, attributeFilter: ["data-ligada"]});
   }
+  // A JANELINHA QUE ABRE POR CIMA (o AUR-018, 14/12/2026). O calendário, o menu, a lista do campo de escolha moram num
+  // posicionador fora do fluxo (\`.positioner\`): abrir um não muda o tamanho de nada, e a página não ficava sabendo. Sem
+  // lugar embaixo, o posicionador vira para CIMA e sai pelo topo da moldura (o dia 6 a −66, numa moldura de 270), onde o
+  // clique cai na página. Avisa quando um posicionador entra, sai ou é posto no lugar, uma vez por quadro.
+  let quadro = 0;
+  const pedeNoQuadro = () => { if (!quadro) quadro = requestAnimationFrame(() => { quadro = 0; pede(); }); };
+  new MutationObserver(registros => {
+    if (registros.some(r => r.type === "childList"
+      ? [...r.addedNodes, ...r.removedNodes].some(n => n.nodeType === 1 && (n.matches(".positioner") || n.querySelector(".positioner")))
+      : r.target.matches(".positioner"))) pedeNoQuadro();
+  }).observe(document.body, {childList: true, subtree: true, attributes: true, attributeFilter: ["style", "data-side"]});
 })();
 </script></body>
 </html>
@@ -2058,7 +2079,8 @@ function shell(activeHref, inner, section = "components") {
       // `TableOfContents`, protótipo) e o "Back to top" no pé.
       ...(toc.length ? {aside: h(Fragment, null,
         h(A.TableOfContents, {items: toc, progress: true, indicator: "segment"}),
-        h("a", {className: "site-toc-topo", href: "#"}, h(A.Icon, {name: "arrow-up", size: "sm"}), "Back to top")),
+        // AUR-016 (P2, bancada de 14/12/2026): o `Button` terciário da Aurea, com o ícone na frente.
+        h(A.Button, {variant: "tertiary", size: "lg", leadingIcon: "arrow-up", href: "#", className: "site-toc-topo"}, "Back to top")),
         asideLabel: "On this page"} : {})},
       node),
     rodapeDoSite(), avisoDeNovaAba()));
@@ -2070,8 +2092,11 @@ function rodapeDoSite() {
     // "Site footer", e não "Footer" (31/10/2026): a página do rodapé de exemplo tem o próprio menu "Footer", e dois
     // menus com o mesmo nome confundem o leitor de tela (o axe pegou: `landmark-unique`).
     h("nav", {className: "site-rodape-links", "aria-label": "Site footer"},
-      h("a", {href: `${REPO}/blob/main/CHANGELOG.md`, ...NOVA_ABA}, "Changelog"), h("a", {href: `${REPO}/blob/main/LICENSE`, ...NOVA_ABA}, "License"),
-      h("a", {href: REPO, ...NOVA_ABA}, "GitHub")));
+      // AUR-016 (P1, bancada de 14/12/2026): cada link é o `Button` terciário da Aurea (o mesmo de pílula com fundo ao passar
+      // o mouse que o rodapé desenhava à mão), abrindo noutra aba como antes.
+      h(A.Button, {variant: "tertiary", size: "lg", href: `${REPO}/blob/main/CHANGELOG.md`, ...NOVA_ABA}, "Changelog"),
+      h(A.Button, {variant: "tertiary", size: "lg", href: `${REPO}/blob/main/LICENSE`, ...NOVA_ABA}, "License"),
+      h(A.Button, {variant: "tertiary", size: "lg", href: REPO, ...NOVA_ABA}, "GitHub")));
 }
 
 // ── assets: catalog.css (fontes+core+chrome) e catalog.js (abas+tema) ─────────
@@ -2393,17 +2418,14 @@ const chrome = `
 .site-shell { --docs-sidebar-width:calc(var(--docs-toc-width) + var(--space-7)); --site-palco:var(--card); --sidebar:var(--site-palco); }
 [data-theme="light"] .site-shell { --site-palco:var(--secondary); }
 /* O "Back to top" no pé do índice. */
-.site-toc-topo { display:flex; align-items:center; gap:var(--space-2); min-block-size:var(--space-10); margin-block-start:var(--space-2);
-  padding-inline:var(--space-3); border-radius:var(--radius-full); color:var(--muted-foreground); font-size:var(--text-sm); text-decoration:none; }
-@media (hover:hover) { .site-toc-topo:hover { background:var(--fill-1); color:var(--foreground); } }
+.site-toc-topo { align-self:flex-start; margin-block-start:var(--space-2); }
+/* A página que não existe (AUR-016, P8): o EmptyState no meio do bloco, com ar em cima e embaixo. */
+.site-404 { display:grid; place-items:center; min-block-size:60dvh; padding:var(--space-16) var(--space-6); }
 /* O RODAPÉ DO SITE B: o texto à esquerda, os links à direita, na largura do bloco. */
 .site-rodape { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-4); max-inline-size:var(--docs-width);
   margin-inline:auto; padding:calc(var(--space-12) + var(--space-2)) var(--space-4) var(--space-10); color:var(--muted-foreground); font-size:var(--text-sm); }
 .site-rodape p { margin:0; }
 .site-rodape-links { display:flex; gap:var(--space-1); }
-.site-rodape-links a { display:inline-flex; align-items:center; min-block-size:calc(var(--space-10) + var(--space-1)); padding-inline:var(--space-3);
-  border-radius:var(--radius-full); color:inherit; text-decoration:none; }
-@media (hover:hover) { .site-rodape-links a:hover { background:var(--fill-2); color:var(--foreground); } }
 /* A INTRODUCTION DO SITE B: a abertura num palco (a cor do cartão, canto 22), com quatro peças que flutuam. */
 .intro-palco { position:relative; overflow:hidden; min-block-size:calc(var(--space-12) * 8); padding:var(--space-10) calc(var(--space-10) + var(--space-1));
   border-radius:var(--radius-card); background:var(--site-palco); color:var(--card-foreground); }
@@ -2599,7 +2621,7 @@ const chrome = `
   color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-semibold); }
 .site-shell .toc-progress-value { line-height:normal; }
 .site-shell > .app-shell-aside .toc a { min-block-size:var(--control-h-lg); padding:0 calc(var(--space-3) + var(--space-05)); border:0; border-radius:var(--radius-full); font-size:var(--text-sm); }
-.site-shell .site-toc-topo { min-block-size:var(--control-h-lg); margin-block-start:var(--space-2); gap:var(--space-2); padding-inline:calc(var(--space-3) + var(--space-05)); }
+
 
 /* A abertura: o palco de 380; a trilha a 14 dos lados; o resumo em 20; os botões de 44, a 26 do texto, 10 entre eles. */
 .intro-palco { min-block-size:calc(var(--space-12) * 8 - var(--space-1)); }
@@ -2700,12 +2722,78 @@ addEventListener("message", e => { if (e.data && e.data.aureaThemeRequest) espel
 // que rola numa altura PRÓPRIA (a moldura cresceu e a sobra dela não diminuiu) sai da conta, ou a moldura cresceria sem fim.
 // Só a moldura desta página que mandou o aviso; em file:// o documento é de outra origem e a moldura fica como está.
 const listaPropria = new WeakSet(), sobraDeAntes = new WeakMap();
+// A JANELINHA QUE ABRE POR CIMA (o AUR-018, 14/12/2026): o posicionador de uma janelinha aberta (o calendário, o menu, a
+// lista) que passa do TOPO da moldura não entra no \`scrollHeight\` — o documento só rola para baixo. Sem lugar embaixo, a
+// janelinha virava para cima e os dias de cima ficavam fora da moldura, sem clique. A moldura cresce até ela caber EMBAIXO
+// do gatilho (e o que passar embaixo); com o lugar novo, o motor da janelinha a põe embaixo. O que cresce vira um
+// recuo embaixo do documento da moldura: a peça, que fica no CENTRO da moldura, não desce junto (sem o recuo, cada passo a
+// descia metade do que crescia, e a moldura de 270 chegava a 810). Ao fechar, a moldura e o documento voltam ao que eram
+// antes de abrir. Só enquanto a janelinha está aberta; o resto da regra não muda.
+const antesDaJanela = new WeakMap();
+// A conta não depende de quantas vezes se mede: a janelinha que ainda está em cima (o motor só a muda de lado no quadro
+// seguinte) dá a mesma altura na segunda medida. Para a de cima, a altura que a põe EMBAIXO: o fim do gatilho (o que está
+// aberto, \`[data-popup-open]\` ou \`aria-expanded="true"\`), a mesma distância que ela guarda dele, a altura dela e a mesma
+// distância de novo até a borda (a folga que o motor pede para escolher o lado de baixo).
+const alturaDaJanela = doc => {
+  const altura = doc.documentElement.clientHeight, largura = doc.documentElement.clientWidth;
+  let precisa = 0, aberta = false, falta = 0;
+  for (const e of doc.querySelectorAll(".positioner")) {
+    const r = e.getBoundingClientRect();
+    if (!r.width || !r.height) continue;
+    aberta = true;
+    // E NA LARGURA: numa tela estreita a moldura (261 a 375 de tela) fica mais estreita que o calendário (276) — o motor
+    // aperta a janelinha à largura que sobra, o conteúdo passa dela, e a última coluna de dias saía pela direita.
+    falta = Math.max(falta, Math.max(0, -r.left) + Math.max(0, r.left + Math.max(r.width, e.scrollWidth) - largura),
+      e.scrollWidth - r.width);
+    if (r.top >= 0 && r.bottom <= altura) continue;
+    const gatilho = r.top < 0 && [...doc.querySelectorAll("[data-popup-open],[aria-expanded='true']")]
+      .map(g => g.getBoundingClientRect()).filter(g => g.top >= r.bottom - 1).sort((x, y) => x.top - y.top)[0];
+    precisa = Math.max(precisa, gatilho ? gatilho.bottom + 2 * (gatilho.top - r.bottom) + r.height
+      : altura + Math.max(0, -r.top) + Math.max(0, r.bottom - altura));
+  }
+  return {precisa, aberta, falta};
+};
 const ajustaMoldura = f => {
   if (f.dataset.altura === "fixa") return;
   let doc;
   try { doc = f.contentDocument; } catch (err) { return; }
   const alto = f.clientHeight;
   if (!doc || !doc.body || !alto) return;
+  const janela = alturaDaJanela(doc);
+  const guardar = () => { if (!antesDaJanela.has(f)) antesDaJanela.set(f, {bloco: f.style.blockSize, altura: f.dataset.altura, alto,
+    recuo: doc.body.style.paddingBlockEnd, largura: f.style.inlineSize, margem: f.style.marginInline, alarga: 0}); return antesDaJanela.get(f); };
+  // Na largura, a moldura toma o recheio da caixa do exemplo (40 de cada lado, no arranjo empilhado), e só o que falta;
+  // nunca devolve enquanto a janelinha está aberta (a medida seguinte, já com o lugar, diz que não falta nada).
+  if (janela.falta > 1) {
+    const antes = guardar();
+    const recheio = parseFloat(getComputedStyle(f.parentElement).paddingInlineStart) || 0;
+    const alarga = Math.min(recheio, antes.alarga + Math.ceil(janela.falta));
+    if (alarga > antes.alarga) {
+      antes.alarga = alarga;
+      f.style.marginInline = -alarga + "px";
+      f.style.inlineSize = "calc(100% + " + 2 * alarga + "px)";
+    }
+  }
+  if (janela.precisa > alto + 1) {
+    const antes = guardar();
+    const cresce = Math.ceil(janela.precisa) - antes.alto;
+    doc.body.style.paddingBlockEnd = cresce + "px";
+    f.style.blockSize = antes.alto + cresce + "px";
+    f.dataset.altura = "conteudo";
+    return;
+  }
+  if (!janela.aberta && antesDaJanela.has(f)) {
+    const antes = antesDaJanela.get(f);
+    antesDaJanela.delete(f);
+    doc.body.style.paddingBlockEnd = antes.recuo;
+    f.style.blockSize = antes.bloco;
+    f.style.inlineSize = antes.largura;
+    f.style.marginInline = antes.margem;
+    if (antes.altura === undefined) delete f.dataset.altura; else f.dataset.altura = antes.altura;
+    // e mede de novo com a altura de antes: o conteúdo pode ter crescido enquanto a janelinha estava aberta
+    requestAnimationFrame(() => ajustaMoldura(f));
+    return;
+  }
   let sobra = 0;
   for (const e of doc.body.querySelectorAll("*")) {
     if (listaPropria.has(e)) continue;
@@ -3069,7 +3157,26 @@ const paginas = [
     pageHtml(recipeTitle(id), `recipe-${slug(id)}.html`, pagina("recipe", recipePage, id, contract.applicationPatterns.archetypes[id], i, archetypeIds), "recipes")]),
   ...ordered.map((f, i) => [`${slug(f.name)}.html`, pageHtml(f.name, `${slug(f.name)}.html`, pagina("componente", componentPage, f, i),
     f.kind === "hook" ? "hooks" : "components")]),
+  ["404.html", paginaQueNaoExiste()],
 ];
+
+// A PÁGINA QUE NÃO EXISTE (AUR-016, P8, bancada de 14/12/2026): o endereço errado respondia um 404 com o corpo vazio, sem
+// caminho de volta. Agora a Cloudflare serve esta página (`not_found_handling: "404-page"`, no `wrangler.jsonc`) com o
+// topo do site, a busca e o `EmptyState` da Aurea, com os dois caminhos mais comuns. Ela responde em QUALQUER endereço
+// (/a/b/c), e por isso leva `<base href="/">`: os endereços relativos do site saem da raiz. E carrega a busca, não a
+// vitrine do Início.
+function paginaQueNaoExiste() {
+  // O h1 da página (decisão do Victor, 14/12/2026: "h1 escondido"): só para o leitor de tela; o título que se vê é o do
+  // `EmptyState`, que passa a h2 por baixo dele. A tela não muda, e nenhuma peça muda.
+  const corpo = h("div", {className: "site-404"}, h("h1", {className: "sr-only"}, "Page not found"), h(A.EmptyState, {icon: "compass", titleAs: "h2", title: "This page does not exist",
+    description: "The address may be mistyped, or the page moved. Search the site, or start from one of these.",
+    action: h(A.Cluster, {justify: "center"},
+      h(A.Button, {variant: "primary", href: "./index.html"}, "Go to the home page"),
+      h(A.Button, {variant: "secondary", href: "./components.html"}, "Browse components"))}));
+  return pageHtml("Page not found", null, corpo, "home")
+    .replace("<head>\n", '<head>\n<base href="/">\n')
+    .replace('<script src="./assets/home.js" defer></script>', '<script src="./assets/search.js" defer></script>');
+}
 
 // A FOLHA DO NATIVO (bloco 1, o 5-A): as regras das peças que o `react-native-web` gerou ao desenhar as páginas acima,
 // as fontes com o nome que o nativo pede (ver `apps/catalog/nativo/moldura.mjs`) e a troca dos dois desenhos pelo tema.

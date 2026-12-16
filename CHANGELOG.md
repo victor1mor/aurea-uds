@@ -524,6 +524,63 @@ como deveria funcionar"*.
 
 ---
 
+## [0.116.0] — 2026-12-15
+
+**As correções da reauditoria independente da Codex da 0.115.1** (14/12/2026; o relatório e as provas ficam fora do
+repositório, na pasta da auditoria). Cada falha foi reproduzida antes da mudança, com a prova que reprova na 0.115.1 e
+passa aqui. As mudanças de tela foram aprovadas pelo Victor na bancada, em Gold e Ember, claro e escuro.
+
+### Corrigido
+
+- **No navegador, o `DatePicker` do nativo abre o calendário e o seletor de hora da Aurea** (`@aurea-uds/native/system`,
+  AUR-017). Antes ele punha o campo de data ou de hora do navegador, invisível, por cima do gatilho: duas paradas de Tab no
+  mesmo controle, e a do campo sem foco à vista, também nas cores forçadas. Agora o gatilho é uma parada de Tab só, com o
+  foco à vista, e abre na janela presa a ele o calendário (as setas, Home e End, PageUp e PageDown, Enter, o Esc com o foco
+  de volta, o mínimo e o máximo, a escrita da direita para a esquerda) ou as colunas da hora e do minuto (o minuto de 5 em
+  5, AM e PM no relógio de 12 horas; escolher o minuto fecha). Cada coluna e a grade dos dias são uma parada de Tab. No
+  Android e no iPhone continua o diálogo do sistema.
+- **O `Slider` elástico estica no Firefox** (`@aurea-uds/react`, AUR-021). O arrasto se ouvia na raiz da peça, e no Firefox
+  o mouse é o ponteiro 0, que o motor não prende ao controle: fora da peça nenhum movimento chegava, o trilho não esticava
+  e soltar fora deixava a peça arrastando. Agora o arrasto se ouve no documento enquanto dura.
+- **A `Toolbar` de marcação pura separa o que ela controla do que devolve ao app** (`@aurea-uds/core/js`). Durante o uso, o
+  `aria-expanded` do "More" é do Core; ao soltar a barra, ele volta ao valor do HTML só se ainda tem o último valor do Core.
+  A largura máxima que não é a última do Core (outro número ou `!important`) é do app, e a medida seguinte a respeita.
+- **A declaração da `DataGrid` não depende de como o app instalou os pacotes** (`@aurea-uds/react`). O tipo dos recursos da
+  grade saía com um `import()` por item, e o nome do módulo vinha das pastas instaladas — numa instalação, um pacote que o
+  app não tem. O tipo agora é escrito com os nomes do `@tanstack/react-table`; os nomes de filtro aceitos não mudam.
+- **O alvo de toque nas telas estreitas** (`@aurea-uds/core`, `@aurea-uds/react`; o axe em 320, 375 e 768). As setas de
+  mudar o mês do `Calendar` passam de 24 ao tamanho da casa do dia (`--control-h-md`), como na referência; antes, coladas
+  e com uma faixa coberta, ficavam abaixo de 24 × 24. O `DependencyGraph` ao abrir e no "caber na tela" não encolhe além de
+  0,45, onde o nó tem 24 de altura (numa tela de 375 ele ia a 0,33, com o nó a 19); o que não cabe se arrasta, e os botões
+  de zoom continuam indo até 0,1. Aprovado pelo Victor na bancada.
+- **O `LogStream` recebe o foco do teclado** (`tabIndex={0}`), para o registro que rola se rolar sem mouse.
+- **A barra estreita do `AppShell`** (sem `topbar`, abaixo de 1024) é um `<header>`, como o `Header` do outro ramo: a marca
+  fica numa região da página para o leitor de tela.
+
+### Mudado
+
+- **A descrição do `@aurea-uds/tokens` diz o perfil de referências** (AUR-004): o arquivo de tokens segue o DTCG com o
+  perfil de referências da Aurea (as referências se resolvem por tema, marca e densidade). Nenhum valor muda.
+
+### Site
+
+- **O site usa a Aurea no que faltava** (AUR-016): o rodapé, o "Back to top" e o "Expand code" com o `Button`; os códigos da
+  página Hooks com o `CodeBlock`; e um endereço que não existe mostra uma página com o topo do site e dois caminhos de volta
+  (antes, uma página em branco). A caixa "Try it" do `useSidebar` cabe no cartão.
+- **A janelinha aberta dentro de uma caixa de exemplo cabe nela** (AUR-018): o calendário do `DatePicker`, a escolha de cor
+  e o campo de data saíam pelo topo da caixa, e o clique caía na página. A caixa cresce enquanto a janelinha está aberta e
+  volta ao fechar.
+- **A frase de erro só é citada enquanto aparece** (AUR-020), nos exemplos do `DatePicker`, do `Combobox` e do
+  `MultiCombobox`.
+- **As páginas carregam menos** (AUR-008): o motor de arrumar do mapa só vai à página do `DependencyGraph`, e o editor de
+  código só às páginas que o usam (a página da `DataGrid`: 2,40 MB → 1,98 MB).
+- **Exemplos novos**: ligar e desligar (`pressed`) no `Button`, no `LinkButton` e no `ThemeToggle` do nativo; o botão de
+  recolher em todos os jeitos na página do `AppShell`; a barra de ícones da `Toolbar` e três padrões vizinhos pelo
+  `ToolbarButton`. No `Badge`, os exemplos "ring" e "A count that empties" no meio da caixa (no segundo, o sino sozinho em cima,
+  e ele não anda quando o texto muda), e no do nativo, "Hidden while it loads", a carta que não anda ao tocar "Refresh".
+
+---
+
 ## [0.115.1] — 2026-12-13
 
 **As correções da revalidação independente da Codex da 0.115.0** (12 e 13/12/2026; o relatório, a matriz e a devolutiva

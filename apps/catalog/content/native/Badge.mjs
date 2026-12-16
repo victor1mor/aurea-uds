@@ -39,7 +39,9 @@ function Carregando() {
   const [carregando, setCarregando] = useState(false);
   const relogio = useRef(null);
   const atualizar = () => { setCarregando(true); clearTimeout(relogio.current); relogio.current = setTimeout(() => setCarregando(false), 1500); };
-  return h("div", {style: fila},
+  // Uma largura fixa, com a fila no começo dela (a reauditoria de 14/12/2026): o "Refresh" vira "Refreshing", fica mais
+  // largo, e numa fila centralizada levava o botão da carta 21 para o lado — o exemplo promete que ele não se move.
+  return h("div", {style: {...fila, width: "min(16rem, 100%)", justifyContent: "flex-start"}},
     h(Badge, {anchor: "top-end", count: 4, invisible: carregando, tone: "danger", emphasis: "solid"},
       h(IconButton, {name: "envelope-simple", label: carregando ? "Mail, counting" : "Mail, 4 new", onPress: atualizar})),
     h(Button, {size: "sm", appearance: "outline", loading: carregando, onPress: atualizar}, carregando ? "Refreshing" : "Refresh"));

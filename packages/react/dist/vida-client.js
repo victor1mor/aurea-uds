@@ -597,13 +597,24 @@ export function useSliderElastico(raiz, ativo) {
             desenhar();
             acordar();
         };
+        // O arrasto se ouve no DOCUMENTO, enquanto dura (como o motor faz). Na raiz ele só chegava enquanto o ponteiro estava
+        // dentro dela, ou com o ponteiro preso ao controle — e o motor só prende quando o `pointerId` não é 0: no Firefox o
+        // mouse é o ponteiro 0, nada se prendia, e o trilho não esticava nem soltava fora da peça (o AUR-021, 14/12/2026).
+        const doc = el.ownerDocument;
+        const ouvirArrasto = (ligar) => {
+            const f = ligar ? doc.addEventListener.bind(doc) : doc.removeEventListener.bind(doc);
+            f("pointermove", mover, true);
+            f("pointerup", soltar, true);
+            f("pointercancel", soltar, true);
+        };
         const descer = (e) => { if (e.button !== 0)
-            return; arrastando = true; amostras = []; pararVolta?.(); el.setAttribute("data-elastic-dragging", ""); acordar(); mover(e); };
+            return; arrastando = true; amostras = []; pararVolta?.(); el.setAttribute("data-elastic-dragging", ""); ouvirArrasto(true); acordar(); mover(e); };
         const soltar = () => {
             if (!arrastando)
                 return;
             arrastando = false;
             el.removeAttribute("data-elastic-dragging");
+            ouvirArrasto(false);
             const a = amostras[0], b = amostras[amostras.length - 1];
             const vel = a && b && b.t > a.t ? ((b.x - a.x) / (b.t - a.t)) * 1000 : 0;
             amostras = [];
@@ -626,9 +637,6 @@ export function useSliderElastico(raiz, ativo) {
         };
         const mudou = () => acordar();
         controle.addEventListener("pointerdown", descer);
-        el.addEventListener("pointermove", mover);
-        el.addEventListener("pointerup", soltar);
-        el.addEventListener("pointercancel", soltar);
         el.addEventListener("lostpointercapture", soltar, true);
         el.addEventListener("keydown", tecla, true);
         el.addEventListener("input", mudou, true);
@@ -637,9 +645,7 @@ export function useSliderElastico(raiz, ativo) {
         vigia.observe(alca, { attributes: true, attributeFilter: ["style"] });
         return () => {
             controle.removeEventListener("pointerdown", descer);
-            el.removeEventListener("pointermove", mover);
-            el.removeEventListener("pointerup", soltar);
-            el.removeEventListener("pointercancel", soltar);
+            ouvirArrasto(false);
             el.removeEventListener("lostpointercapture", soltar, true);
             el.removeEventListener("keydown", tecla, true);
             el.removeEventListener("input", mudou, true);

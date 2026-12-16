@@ -3,14 +3,14 @@
   "_regra": "Quando isto e a ficha do registry discordam, isto ganha: veio do compilador. O check 26 do validate.py reprova a divergência.",
   "schemaVersion": "1.0",
   "totals": {
-    "modulos": 39,
-    "componentes": 95,
-    "hooks": 48,
+    "modulos": 41,
+    "componentes": 98,
+    "hooks": 49,
     "aliasesLiterais": 76,
-    "propsDistintas": 245,
+    "propsDistintas": 252,
     "componentesPublicos": 81,
-    "componentesInternos": 14,
-    "hooksInternos": 40
+    "componentesInternos": 17,
+    "hooksInternos": 41
   },
   "_projecao": "entryPoints: o que cada porta do package.json exporta (o import que funciona). internal: o que nenhuma porta exporta — detalhe de implementação, fora do contrato. Em cada componente, entryPoints diz de onde ele se importa e members, os membros compostos (Card.Header).",
   "entryPoints": {
@@ -134,13 +134,16 @@
   },
   "internal": {
     "components": [
+      "calendario#CalendarioDoNavegador",
       "deslize#IndicadorQueDesliza",
       "estilos#REACAO_AO_TOQUE",
       "giro#AnelQueGira",
       "icon-names#NOMES_BOLD",
       "icon-names#NOMES_PHOSPHOR",
+      "menu#CamadaPresa",
       "midia#FotoAmpliada",
       "moldura#IconeEmMoldura",
+      "relogio#RelogioDoNavegador",
       "rolagem#FilaRolante",
       "screen#RecuoDaFolha",
       "theme#ForaDaMarca",
@@ -156,6 +159,7 @@
       "deslize#useFilaQueDesliza",
       "feedback#usePulsoDoEsqueleto",
       "feedback#useFaseDoEsqueleto",
+      "menu#useCamada",
       "movimento#useMarcarPrimeiraTela",
       "screen#useRecuoDoSistema",
       "superficie#useNaSuperficie",
@@ -3329,6 +3333,52 @@
           "entryPoints": [
             "@aurea-uds/native"
           ]
+        }
+      ],
+      "hooks": [],
+      "clientDirective": false,
+      "entryPoint": null
+    },
+    "calendario": {
+      "components": [
+        {
+          "name": "CalendarioDoNavegador",
+          "kind": "function",
+          "propsType": "CalendarioDoNavegadorProps",
+          "props": [
+            {
+              "name": "valor",
+              "optional": true,
+              "type": "Date",
+              "values": null
+            },
+            {
+              "name": "minimo",
+              "optional": true,
+              "type": "Date",
+              "values": null
+            },
+            {
+              "name": "maximo",
+              "optional": true,
+              "type": "Date",
+              "values": null
+            },
+            {
+              "name": "aoEscolher",
+              "optional": false,
+              "type": "(dia: Date) => void",
+              "values": null
+            },
+            {
+              "name": "testID",
+              "optional": true,
+              "type": "string",
+              "values": null
+            }
+          ],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [],
@@ -6550,6 +6600,62 @@
     "menu": {
       "components": [
         {
+          "name": "CamadaPresa",
+          "kind": "function",
+          "propsType": "CamadaProps",
+          "props": [
+            {
+              "name": "c",
+              "optional": false,
+              "type": "Camada",
+              "values": null
+            },
+            {
+              "name": "side",
+              "optional": false,
+              "type": "AureaOverlaySide",
+              "values": [
+                "top",
+                "right",
+                "bottom",
+                "left"
+              ]
+            },
+            {
+              "name": "seta",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "menu",
+              "optional": true,
+              "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "label",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "testID",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "children",
+              "optional": true,
+              "type": "React.ReactNode",
+              "values": null
+            }
+          ],
+          "entryPoints": [],
+          "internal": true
+        },
+        {
           "name": "DropdownMenu",
           "kind": "function",
           "propsType": "DropdownMenuProps",
@@ -6652,7 +6758,9 @@
           ]
         }
       ],
-      "hooks": [],
+      "hooks": [
+        "useCamada"
+      ],
       "clientDirective": false,
       "entryPoint": null
     },
@@ -7665,6 +7773,40 @@
           "entryPoints": [
             "@aurea-uds/native"
           ]
+        }
+      ],
+      "hooks": [],
+      "clientDirective": false,
+      "entryPoint": null
+    },
+    "relogio": {
+      "components": [
+        {
+          "name": "RelogioDoNavegador",
+          "kind": "function",
+          "propsType": "RelogioDoNavegadorProps",
+          "props": [
+            {
+              "name": "valor",
+              "optional": true,
+              "type": "Date",
+              "values": null
+            },
+            {
+              "name": "aoEscolher",
+              "optional": false,
+              "type": "(d: Date, fechar: boolean) => void",
+              "values": null
+            },
+            {
+              "name": "testID",
+              "optional": true,
+              "type": "string",
+              "values": null
+            }
+          ],
+          "entryPoints": [],
+          "internal": true
         }
       ],
       "hooks": [],

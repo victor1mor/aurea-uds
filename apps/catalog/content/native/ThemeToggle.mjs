@@ -17,6 +17,13 @@ function ComTema({children}) {
     h(Card, null, h(Cluster, null, children), h(Text, {tone: "muted"}, `This box is ${efetivo}.`))));
 }
 
+// O tema escuro anunciado como ligado (`pressed`, a reauditoria da Codex da 0.115.1): `true` na caixa escura, `false` na
+// clara. Lê o tema do provedor da caixa, onde ela está.
+function Anunciado() {
+  const escuro = useAureaTheme().theme === "dark";
+  return h(ThemeToggle, {pressed: escuro});
+}
+
 export default {
   install: 'import {ThemeToggle} from "@aurea-uds/native";',
   api: {
@@ -32,6 +39,15 @@ export default {
   <ThemeToggle />
 </AureaProvider>`,
       render: () => h(ComTema, null, h(ThemeToggle)),
+    },
+    {
+      title: "Announced as on or off",
+      description: "pressed adds the toggle state for the screen reader: here it is true while the box is dark and false while it is light. A tap flips the box, and the state with it.",
+      code: `function DarkToggle() {
+  const {theme} = useAureaTheme();
+  return <ThemeToggle pressed={theme === "dark"} />;
+}`,
+      render: () => h(ComTema, null, h(Anunciado)),
     },
     {
       title: "Sizes",

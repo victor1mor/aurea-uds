@@ -91,18 +91,21 @@ test("S-10 · `stickyHeader=\"page\"`: uma rolagem só, e o cabeçalho embaixo d
   await p.setViewportSize({width: 1280, height: 663});
   await p.goto(`${APP}?caso=preso&forma=proposta`, {waitUntil: "networkidle"});
   expect((await cabecalho(p)).rolaPorDentro, "a caixa não rola por dentro").toBe(false);
-  await p.evaluate(() => scrollTo(0, 600));
-  await p.waitForFunction(() => document.querySelector<HTMLElement>("thead th")!.style.translate !== "");
+  // A rolagem SEM animação (14/12/2026, a rodada semanal): a página do banco tem `scroll-behavior:smooth`, e o `scrollTo`
+  // animava a página até o 600; a medida saía no meio do caminho (o Firefox leu o cabeçalho em 0 e em 47, no lugar do
+  // 72). O que se mede aqui é onde o cabeçalho PARA; o salto direto chega ao mesmo lugar, sem depender do relógio.
+  await p.evaluate(() => scrollTo({top: 600, behavior: "instant"}));
+  await p.waitForFunction(() => Math.round(scrollY) === 600 && document.querySelector<HTMLElement>("thead th")!.style.translate !== "");
   const meio = await cabecalho(p);
   // S-12 (14/11/2026): abaixo da barra rente, a faixa do vão (16, com a lateral até o topo) — o cabeçalho para embaixo dela.
   expect(meio.th, JSON.stringify(meio)).toBe(meio.barra + 16);
   // No fim da página, o cabeçalho para acima da última fileira — não a cobre.
-  await p.evaluate(() => scrollTo(0, document.documentElement.scrollHeight));
+  await p.evaluate(() => scrollTo({top: document.documentElement.scrollHeight, behavior: "instant"}));
   await p.waitForTimeout(100);
   const fim = await cabecalho(p);
   expect(fim.fundoTh, JSON.stringify(fim)).toBeLessThanOrEqual(fim.ultima);
   // E voltando ao topo, ele volta ao lugar dele.
-  await p.evaluate(() => scrollTo(0, 0));
+  await p.evaluate(() => scrollTo({top: 0, behavior: "instant"}));
   await p.waitForFunction(() => document.querySelector<HTMLElement>("thead th")!.style.translate === "");
 });
 

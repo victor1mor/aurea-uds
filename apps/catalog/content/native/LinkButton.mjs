@@ -18,6 +18,17 @@ function Sair() {
       saiu ? "Signed out" : "Hold to sign out"));
 }
 
+// O botão-texto de ligar (`pressed`, a reauditoria da Codex da 0.115.1): "Notify me" começa desligado (`false`), "Star" ligado
+// (`true`); o toque troca, e o leitor de tela ouve "pressed" ou "not pressed".
+function Ligar() {
+  const [notify, setNotify] = useState(false);
+  const [starred, setStarred] = useState(true);
+  return h(Stack, {align: "start"},
+    h(LinkButton, {pressed: notify, leadingIcon: "bell", onPress: () => setNotify(!notify)}, "Notify me"),
+    h(LinkButton, {pressed: starred, leadingIcon: "star", onPress: () => setStarred(!starred)}, "Star"),
+    h(Text, {tone: "muted"}, `Notify me is ${notify ? "on" : "off"}. Star is ${starred ? "on" : "off"}.`));
+}
+
 export default {
   install: 'import {LinkButton} from "@aurea-uds/native";',
   description: "A text button with no box and no inset, lined up with the text around it. The drawing loses the padding; the touch target keeps its 44 height.",
@@ -58,6 +69,18 @@ export default {
       render: () => h("div", {style: {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-4)"}},
         h(LinkButton, {leadingIcon: "arrow-left", onPress: () => {}}, "Back to the list"),
         h(LinkButton, {tone: "brand", trailingIcon: "arrow-right", onPress: () => {}}, "See every plan")),
+    },
+    {
+      title: "On and off",
+      description: "pressed makes the text button a toggle: true is on, false is off, and the screen reader says which. Notify me starts off, Star on; a tap flips each one.",
+      code: `const [notify, setNotify] = useState(false);
+const [starred, setStarred] = useState(true);
+
+<Stack align="start">
+  <LinkButton pressed={notify} leadingIcon="bell" onPress={() => setNotify(!notify)}>Notify me</LinkButton>
+  <LinkButton pressed={starred} leadingIcon="star" onPress={() => setStarred(!starred)}>Star</LinkButton>
+</Stack>`,
+      render: () => h(Ligar),
     },
     {
       title: "Hold to confirm",

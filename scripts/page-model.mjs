@@ -97,7 +97,9 @@ export const AREA_PAGES = ["index.html", "components.html", "getting-started.htm
   // A saúde (o 1-F, bloco 1 — 23/10/2026): os números da biblioteca, medidos — página de leitura, não item.
   "saude.html",
   // O índice do nativo (bloco 1, o 5-A): a lista das peças do `@aurea-uds/native`.
-  "native.html"];
+  "native.html",
+  // A página que não existe (AUR-016, 14/12/2026): o caminho de volta de um endereço errado — não é item.
+  "404.html"];
 // As páginas da área Getting Started (lote U, SITE-03): texto, como as da documentação da referência — não são item
 // (não têm preview e código obrigatórios). A primeira é o `getting-started.html`, que já está na lista acima.
 // E as notas de versão da área Releases (lote U, 19/10/2026), uma página por versão: texto também, com o mesmo leitor.

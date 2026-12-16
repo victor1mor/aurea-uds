@@ -1,7 +1,7 @@
 {
   "_porque": "O que CADA pacote publicaria. Publicar e' definitivo, entao o conteudo do tarball nao pode ser surpresa. Gerado chamando `npm pack --dry-run` — quem decide o conteudo e' o npm, e o gate le a decisao dele em vez de reimplementa-la. Um arquivo novo (ou um que sumiu) reprova ate' alguem regravar este baseline de proposito.",
   "_como_regerar": "node scripts/check-pack.mjs --write",
-  "_regra": "Fora de dist/, so' entra o que o npm poe sozinho (LICENSE, README, package.json), o NOTICE do Carbon (obrigacao da Apache-2.0), o JSON de tokens em src/ (a origem DTCG e' o produto, nao um resto de build) e os binarios do pacote de fontes — os woff2 do alvo web e os ttf do alvo nativo, que o React Native exige porque nao le woff2. Os 5146 arquivos gerados de `native/icons` entram DOBRADOS numa linha com a contagem: o conteudo deles e' cobrado pelo check 38 do validador, contra o sprite da web, que e' criterio mais forte que uma lista congelada.",
+  "_regra": "Fora de dist/, so' entra o que o npm poe sozinho (LICENSE, README, package.json), o NOTICE do Carbon (obrigacao da Apache-2.0), o JSON de tokens em src/ (a origem DTCG e' o produto, nao um resto de build) e os binarios do pacote de fontes — os woff2 do alvo web e os ttf do alvo nativo, que o React Native exige porque nao le woff2. Os arquivos gerados de `native/icons` entram DOBRADOS numa linha com a contagem: o conteudo deles e' cobrado pelo check 38 do validador, contra o sprite da web, que e' criterio mais forte que uma lista congelada.",
   "pacotes": {
     "@aurea-uds/contracts": [
       "LICENSE",
@@ -72,6 +72,8 @@
       "dist/barranav.js",
       "dist/busca.d.ts",
       "dist/busca.js",
+      "dist/calendario.d.ts",
+      "dist/calendario.js",
       "dist/chart.d.ts",
       "dist/chart.js",
       "dist/contraste.d.ts",
@@ -116,6 +118,8 @@
       "dist/numero.js",
       "dist/overlays.d.ts",
       "dist/overlays.js",
+      "dist/relogio.d.ts",
+      "dist/relogio.js",
       "dist/rolagem.d.ts",
       "dist/rolagem.js",
       "dist/screen.d.ts",

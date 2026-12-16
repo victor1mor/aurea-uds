@@ -1,7 +1,58 @@
 import * as React from "react";
+import { type LayoutChangeEvent } from "react-native";
 import { type AureaIcon } from "./icon.js";
 /** O lado do gatilho onde a camada abre. FÍSICO, como o `OverlaySide` da web. */
 export type AureaOverlaySide = "top" | "right" | "bottom" | "left";
+type Retangulo = {
+    x: number;
+    y: number;
+    width: number;
+    height: number;
+};
+type Tamanho = {
+    width: number;
+    height: number;
+};
+interface Camada {
+    aberto: boolean;
+    ancora: Retangulo | null;
+    tamanho: Tamanho | null;
+    fechar: () => void;
+    aoMedirPainel: (e: LayoutChangeEvent) => void;
+    gatilho: React.ReactElement;
+}
+/**
+ * O gatilho da web é um ELEMENTO (`render={trigger}` no Base UI); aqui ele é clonado com o toque que
+ * abre, a REF que mede e o estado `expanded` — o toque do app continua valendo, depois do nosso.
+ *
+ * ⚠ **A medida vem da ref**, e o `Button` e o `IconButton` da Aurea a levam até o `Pressable` (no
+ * React 19 a `ref` é prop). Um gatilho que a engula ainda abre: cai no `currentTarget` do toque e,
+ * sem ele, no PONTO do dedo — o painel abre onde a pessoa tocou, em vez de não abrir.
+ */
+export declare function useCamada(trigger: React.ReactElement, aoFecharTambem?: () => void): Camada;
+interface CamadaProps {
+    c: Camada;
+    side: AureaOverlaySide;
+    seta?: boolean;
+    menu?: boolean;
+    label?: string;
+    testID?: string;
+    children?: React.ReactNode;
+}
+/**
+ * A entrada é a da referência: o painel nasce invisível, é MEDIDO, vai para o lugar e só então
+ * aparece — opacidade de 0 a 1, escala de 0,97 a 1 e um passo de 8 vindo do gatilho, no `durationBase`
+ * (a dela é 200; a escala de duração da Aurea tem 180).
+ *
+ * A SAÍDA SE APAGA (o Victor, 24/11/2026: *"Se apaga rápido"*, como a web — `.menu[data-ending-style]` e
+ * `.popover[data-ending-style]`): o painel volta a 0 de opacidade e a 0,97 de escala no `durationFast`, e só então o
+ * `Modal` some. Antes, ele sumia na hora. ⚠ **Esperar a animação não pode deixar uma camada invisível prendendo o
+ * toque** (o cuidado anotado em outubro): (1) durante a saída nada dentro dela recebe toque (`pointerEvents="none"`);
+ * (2) o `Modal` some no fim da animação OU no relógio de garantia (`durationBase`, maior que a saída), o que vier
+ * primeiro — se o fim da animação não chegar, o relógio fecha; (3) com "reduzir movimento" (ou sem resposta do
+ * sistema), some na hora, como antes; (4) reabrir no meio da saída cancela a saída.
+ */
+export declare function CamadaPresa({ c, side, seta, menu, label, testID, children }: CamadaProps): React.JSX.Element;
 export interface PopoverProps {
     /** O elemento que abre — um `Button`, um `IconButton`. O toque dele continua valendo. */
     trigger: React.ReactElement;

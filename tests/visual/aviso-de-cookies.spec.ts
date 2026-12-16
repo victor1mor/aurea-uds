@@ -94,13 +94,16 @@ test("pelo teclado: o Tab passa pelos três botões, na ordem do guia", async ({
   await expect(aviso(p)).toBeVisible();
   // O primeiro Tab cai no link da política, dentro do texto; depois, os três botões. No WebKit o Tab não passa por link
   // nenhum (a preferência do Safari, medida no `site-gar01-06.spec.ts` em 07/10/2026): lá a conta começa nos botões.
-  const esperado = ["Privacy policy", "Reject non-essential cookies", "Accept all cookies", "Choose cookies"].slice(browserName === "webkit" ? 1 : 0);
+  // MAS o WebKit do Linux (o do contêiner da CI) passa por link, como o Chromium e o Firefox (medido na rodada semanal de
+  // 14/12/2026): no WebKit, o link pode vir ou não, e o que se cobra são os três botões, na ordem, logo depois.
+  const esperado = ["Privacy policy", "Reject non-essential cookies", "Accept all cookies", "Choose cookies"];
   const nomes: string[] = [];
   for (let n = 0; n < esperado.length; n++) {
     await p.keyboard.press("Tab");
     nomes.push(await p.evaluate(() => document.activeElement?.textContent ?? ""));
   }
-  expect(nomes).toEqual(esperado);
+  if (browserName === "webkit" && nomes[0] !== "Privacy policy") expect(nomes.slice(0, 3)).toEqual(esperado.slice(1));
+  else expect(nomes).toEqual(esperado);
 });
 
 test("no celular: uma coluna, sem rolar de lado", async ({page: p}) => {
