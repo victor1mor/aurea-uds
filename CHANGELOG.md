@@ -526,6 +526,9 @@ como deveria funcionar"*.
 
 ## [0.116.0] — 2026-12-15
 
+✅ **Publicada em 16/12/2026, entre 12:00 e 12:02 (Brasília, medido no npm: `native` às 12:00, depois `react`, `contracts`, `core`, `fonts`, `icons` e `tokens` às 12:02), pela publicação em etapa, da junção do
+pedido #210** (`78ab75d5`).
+
 **As correções da reauditoria independente da Codex da 0.115.1** (14/12/2026; o relatório e as provas ficam fora do
 repositório, na pasta da auditoria). Cada falha foi reproduzida antes da mudança, com a prova que reprova na 0.115.1 e
 passa aqui. As mudanças de tela foram aprovadas pelo Victor na bancada, em Gold e Ember, claro e escuro.
@@ -583,6 +586,9 @@ passa aqui. As mudanças de tela foram aprovadas pelo Victor na bancada, em Gold
 
 ## [0.115.1] — 2026-12-13
 
+✅ **Publicada em 14/12/2026, às 08:24 (Brasília, medido no npm: `native`, `react`, `contracts`, `core`, `fonts`, `icons` e `tokens` às 08:24), pela publicação em etapa, da junção do
+pedido #209** (`dcd79fe5`).
+
 **As correções da revalidação independente da Codex da 0.115.0** (12 e 13/12/2026; o relatório, a matriz e a devolutiva
 ficam fora do repositório, na pasta da auditoria). Cada falha foi reproduzida antes da mudança, com a prova que reprova na
 0.115.0 e passa aqui.
@@ -634,6 +640,9 @@ ficam fora do repositório, na pasta da auditoria). Cada falha foi reproduzida a
 ---
 
 ## [0.115.0] — 2026-12-12
+
+✅ **Publicada em 12/12/2026, entre 13:43 e 13:45 (Brasília, medido no npm: `native` e `react` às 13:43, depois `contracts`, `core`, `fonts` e `icons` às 13:44, `tokens` às 13:45), pela publicação em etapa, da junção do
+pedido #208** (`6b15ae13`).
 
 **A segunda leva das correções da auditoria independente da Codex** (10 a 12/12/2026; os relatórios e a devolutiva ficam
 fora do repositório, na pasta da auditoria): o lote C (o que muda aparência — AUR-002, AUR-003, os três itens parados do lote
@@ -697,6 +706,9 @@ olhando as propostas (*"O menu Mais"*).
 
 ## [0.114.0] — 2026-12-10
 
+✅ **Publicada em 10/12/2026, entre 21:59 e 22:00 (Brasília, medido no npm: `native`, `react` e `contracts` às 21:59, depois `core`, `tokens`, `fonts` e `icons` às 22:00), pela publicação em etapa, da junção do
+pedido #207** (`3e005df4`).
+
 **A leva das correções da auditoria independente da Codex** (10/12/2026; os relatórios e a devolutiva ficam fora do
 repositório, na pasta da auditoria): o lote A (o import que o site ensina existe, e o texto do botão Copy compila — AUR-001,
 AUR-009, AUR-010 e AUR-013) e o lote B (os achados sem mudança de aparência — AUR-004 a AUR-008, AUR-011, AUR-012, AUR-014 e
@@ -742,6 +754,9 @@ AUR-015). Nenhuma peça muda na tela. O que muda aparência (AUR-002, AUR-003, a
   comprimidos (10 rodadas a frio, Chromium 149). O orçamento fica para o Victor decidir.
 
 ## [0.113.0] — 2026-12-09
+
+✅ **Publicada em 10/12/2026, entre 04:45 e 04:46 (Brasília, medido no npm: `tokens`, `react`, `native`, `fonts` e `icons` às 04:45, depois `contracts` e `core` às 04:46), pela publicação em etapa, da junção do
+pedido #206** (`7ee66c46`). Leva a 0.112.0 junto.
 
 **A leva de 09/12/2026, antes da auditoria da 1.0:** o padrão novo do `AppShell` (o lote 156, a B que o Victor escolheu na
 bancada funcional — *"B aprovado"* —, [ADR-0097](decisions/0097-o-padrao-novo-do-appshell.md)), os consertos da lateral que
@@ -801,6 +816,8 @@ pendências técnicas (o lote 155) e a página de acessibilidade que diz a WCAG 
 
 ## [0.112.0] — 2026-12-09
 
+✅ **Não saiu sozinha: foi publicada dentro da 0.113.0**, em 10/12/2026, entre 04:45 e 04:46 (Brasília, medido no npm).
+
 **O lote 153: os últimos efeitos do kit, depois da 0.111.0.** O que a conferência de 05/12/2026 achou pela metade (o
 "Escrever" da lateral e a inclinação da abertura) e as três coisas que uma sessão tinha deixado de fora sem perguntar ao
 Victor — o gasto em barras, a olhada rápida no celular e o anel do retrato. Tudo visto na bancada funcional, hoje ×
@@ -834,6 +851,9 @@ a, b e c sim"*). A regra de movimento é a da ADR-0096: tempo e curva só dos to
 ---
 
 ## [0.111.0] — 2026-12-05
+
+✅ **Publicada em 05/12/2026, entre 12:41 e 12:42 (Brasília, medido no npm: `native`, `react` e `contracts` às 12:41, depois `core`, `fonts`, `icons` e `tokens` às 12:42), pela publicação em etapa, da junção do
+pedido #204** (`55b46d64`).
 
 **A leva 147 a 152: o resto dos efeitos do kit, tudo.** Os efeitos que faltavam nas peças que já existem, inclusive os que
 pedem uma opção nova na peça (o Victor, 04/12/2026: *"vamos fazer tudo"* e *"sim, abra as seis com tudo"*), em seis lotes
@@ -970,6 +990,9 @@ movimento nada se move.
 
 ## [0.110.0] — 2026-12-04
 
+✅ **Publicada em 04/12/2026, entre 17:49 e 17:50 (Brasília, medido no npm: `native`, `react`, `contracts` e `core` às 17:49, depois `fonts`, `icons` e `tokens` às 17:50), pela publicação em etapa, da junção do
+pedido #203** (`92333d6b`).
+
 **O lote 146: as últimas medidas antes da auditoria da 1.0.** O que faltava das 47 diferenças de medida de 24/11/2026
 (decididas pelo Victor: *"Sim, antes da 1.0"*, pela maioria das referências, peça a peça), a versão mínima do React Native
 no celular e a folha compactada (o item "CSS sem minificar" da distribuição, aprovado em 24/11/2026). Cada medida contada no
@@ -1020,6 +1043,9 @@ proposta, na Gold e na Ember, nos dois temas (*"Aprovado"*, com as três recomen
 - O validador (check 6) refaz a folha compactada chamando o mesmo `scripts/compactar-css.mjs`.
 
 ## [0.109.0] — 2026-12-04
+
+✅ **Publicada em 04/12/2026, entre 12:36 e 12:37 (Brasília, medido no npm: `native`, `react`, `contracts` e `core` às 12:36, depois `fonts`, `icons` e `tokens` às 12:37), pela publicação em etapa, da junção do
+pedido #202** (`74afe13e`).
 
 **A leva 143 a 145: a paridade nos dois sentidos e a borda que não empurra.** O lote 143 (o que só a web tinha vai ao
 nativo), o lote 144 (o que só o nativo tinha vai à web) e o lote 145 (a borda transparente do "sem linha" deixa de somar 1
@@ -1093,6 +1119,9 @@ dois temas (*"Bancada Aprovada"*, 04/12/2026).
 
 ## [0.108.0] — 2026-12-03
 
+✅ **Publicada em 03/12/2026, entre 21:01 e 21:03 (Brasília, medido no npm: `native`, `react`, `contracts` e `core` às 21:01, depois `fonts` às 21:02, `icons` e `tokens` às 21:03), pela publicação em etapa, da junção do
+pedido #201** (`8db6e082`). Leva da 0.101.0 à 0.107.0 junto.
+
 **O lote 140: as listas com vida** (o 1.0-G, a onda 3) **e o `Combobox` da web igual ao do nativo** (o C9 que faltava). O
 `Select`, o `Combobox`, o `MultiCombobox` e a `ListBox` ganham o movimento dos tokens de mola (ADR-0096), na web e no
 nativo, usando a vida do menu do lote 137 e a fila do lote 139. Visto pelo Victor na bancada funcional, hoje × proposta, na
@@ -1140,6 +1169,8 @@ ver bancada nehuma"*).
 
 ## [0.107.0] — 2026-12-03
 
+✅ **Não saiu sozinha: foi publicada dentro da 0.108.0**, em 03/12/2026, entre 21:01 e 21:03 (Brasília, medido no npm).
+
 **O lote 141: as provas que reprovavam às vezes na CI, consertadas na causa.** Quatro provas de navegador reprovavam de vez
 em quando nos pedidos #187, #189, #190 e #191, e a causa de cada uma foi achada e medida no contêiner da CI (a mesma imagem
 do `ci.yml`, em fila e em paralelo). Nenhuma prova antiga mudou: nenhuma espera a mais, nenhuma nova tentativa, nada tirado
@@ -1178,6 +1209,8 @@ da CI. Visto pelo Victor na bancada funcional, hoje × proposta, na Gold e na Em
 ---
 
 ## [0.106.0] — 2026-12-03
+
+✅ **Não saiu sozinha: foi publicada dentro da 0.108.0**, em 03/12/2026, entre 21:01 e 21:03 (Brasília, medido no npm).
 
 **O lote 138c: os agentes com vida** (o 1.0-G, a onda 3, no grupo dos agentes e dos blocos de página). As dez peças de agente
 que já existiam se mexem quando o dado muda depois de montado, com os tokens de mola (ADR-0096); a seta do botão inclina com o
@@ -1223,6 +1256,8 @@ aprovado"*, 03/12/2026). A 0.105.0 é do lote 142 (pedido #200).
 
 ## [0.105.0] — 2026-12-03
 
+✅ **Não saiu sozinha: foi publicada dentro da 0.108.0**, em 03/12/2026, entre 21:01 e 21:03 (Brasília, medido no npm).
+
 **O lote 142: o que o Victor decidiu na bancada das decisões paradas.** Quatro itens: o nome com descrição do rádio e da
 chave igual ao da caixa de marcar; o brilho de "trabalhando" de volta, com a letra no texto de apoio; o `Accordion` com a
 pergunta como título; e o número que rola sem o "0" no meio do giro. Visto pelo Victor na bancada funcional, hoje ×
@@ -1257,6 +1292,8 @@ proposta, na Gold e na Ember, nos dois temas, com e sem "menos movimento" (*"Pod
 ---
 
 ## [0.104.0] — 2026-12-03
+
+✅ **Não saiu sozinha: foi publicada dentro da 0.108.0**, em 03/12/2026, entre 21:01 e 21:03 (Brasília, medido no npm).
 
 **O lote 138b: os dados com vida** (o 1.0-G, a onda 3, no grupo Dados). As peças de dados que já existiam ganham o movimento
 dos tokens de mola (ADR-0096), na web e no nativo; o nativo ganha a tabela listrada e a de fileiras, e o número com o cartão
@@ -1307,6 +1344,8 @@ temas, com e sem "menos movimento": *"aprovo todas as bancadas"* (03/12/2026). A
 ---
 
 ## [0.103.0] — 2026-12-03
+
+✅ **Não saiu sozinha: foi publicada dentro da 0.108.0**, em 03/12/2026, entre 21:01 e 21:03 (Brasília, medido no npm).
 
 **O lote 139: os campos de escolha com vida** (o 1.0-G, a onda 3). A caixa de marcar, as opções, a chave, as etiquetas, o
 calendário, a escolha de data, a cor, o arquivo e a foto ganham o movimento dos tokens de mola (ADR-0096), na web e no
@@ -1367,6 +1406,8 @@ Visto pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, no
 
 ## [0.102.0] — 2026-12-03
 
+✅ **Não saiu sozinha: foi publicada dentro da 0.108.0**, em 03/12/2026, entre 21:01 e 21:03 (Brasília, medido no npm).
+
 **O lote 138a: o conteúdo com vida** (o 1.0-G, a onda 3, no grupo Conteúdo). As peças de conteúdo que já existiam ganham o
 movimento dos tokens de mola (ADR-0096), na web e no nativo; o cartão ganha a sombra fina e o nome do nativo para o cartão
 amarelo. Visto pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos dois temas, com e sem "menos
@@ -1423,6 +1464,8 @@ bancada, *"Sim, sombra em todos"* e *"Nome do celular na web"*.
 
 ## [0.101.0] — 2026-12-03
 
+✅ **Não saiu sozinha: foi publicada dentro da 0.108.0**, em 03/12/2026, entre 21:01 e 21:03 (Brasília, medido no npm).
+
 **O lote 137: o que abre por cima, com vida** (o 1.0-G, a onda 3). Os menus, as janelas, as janelinhas, a dica, os avisos de
 progresso e o estado vazio que já existiam ganham o movimento dos tokens de mola (ADR-0096), na web e no nativo; o ícone de
 um botão se transforma quando troca; e o `Button` da web e o `EmptyState` do nativo ganham o que o outro alvo já tinha.
@@ -1478,6 +1521,9 @@ Visto pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, no
 ---
 
 ## [0.100.0] — 2026-12-02
+
+✅ **Publicada em 03/12/2026, entre 06:43 e 06:45 (Brasília, medido no npm: `native` e `react` às 06:43, depois `tokens`, `icons` e `contracts` às 06:44, `core` e `fonts` às 06:45), pela publicação em etapa, da junção do
+pedido #195** (`d6c166fc`). Leva a 0.99.0 junto.
 
 **O lote 136: a navegação com vida e a paridade do nativo** (o 1.0-G, a onda 3, no grupo Navegação). As peças de navegação
 que já existiam ganham o movimento dos tokens de mola (ADR-0096), na web e no nativo, e o nativo ganha o que a web já tinha
@@ -1550,6 +1596,8 @@ temas, com e sem "menos movimento" (*"Pode, aprovado"*, 02/12/2026).
 
 ## [0.99.0] — 2026-12-02
 
+✅ **Não saiu sozinha: foi publicada dentro da 0.100.0**, em 03/12/2026, entre 06:43 e 06:45 (Brasília, medido no npm).
+
 **O lote 135: os campos de texto com vida** (o 1.0-G, a onda 3, o grupo Campos; a regra de movimento da
 [ADR-0096](decisions/0096-as-molas-e-a-regra-de-movimento-nova.md), sem exceção nova). Cinco peças da web e quatro do
 nativo, e a paridade dos campos — aprovadas pelo Victor na bancada funcional, hoje × proposta, rodando, na Gold e na Ember,
@@ -1589,6 +1637,9 @@ movimento, nada se move; em repouso, o HTML é o de antes.
 ---
 
 ## [0.98.0] — 2026-12-02
+
+✅ **Publicada em 02/12/2026, entre 18:09 e 18:10 (Brasília, medido no npm: `native`, `react` e `contracts` às 18:09, depois `core`, `fonts`, `icons` e `tokens` às 18:10), pela publicação em etapa, da junção do
+pedido #192** (`01a2e736`). Leva a 0.96.0 e a 0.97.0 junto.
 
 **O lote 134: as lacunas da web de A a K** (a regra do Victor de 24/11/2026: os DEFEITOS antes da 1.0; e as 47 diferenças
 de medida, também antes da 1.0, pela maioria das referências, na revisão peça a peça). Aprovado pelo Victor na bancada
@@ -1652,6 +1703,8 @@ publicado de hoje.
 
 ## [0.97.0] — 2026-12-02
 
+✅ **Não saiu sozinha: foi publicada dentro da 0.98.0**, em 02/12/2026, entre 18:09 e 18:10 (Brasília, medido no npm).
+
 **O lote 133: o item do menu do nativo em cápsula** (o AUD-1, a pergunta à parte "a cápsula nas linhas que nunca foram
 cápsula"). As seis linhas que ficaram fora do "Aprovo a cápsula" de 27/11/2026 foram medidas e contadas nas referências, e
 vistas pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, nos dois temas (01/12/2026).
@@ -1675,6 +1728,8 @@ vistas pelo Victor na bancada funcional, hoje × proposta, na Gold e na Ember, n
   texto a 16. Com o canto de 16 de antes, reprova.
 
 ## [0.96.0] — 2026-12-01
+
+✅ **Não saiu sozinha: foi publicada dentro da 0.98.0**, em 02/12/2026, entre 18:09 e 18:10 (Brasília, medido no npm).
 
 **O lote 132: os efeitos com vida nas peças que já existem, a primeira leva** (o 1.0-G, a onda 3; a regra de movimento da
 [ADR-0096](decisions/0096-as-molas-e-a-regra-de-movimento-nova.md), sem exceção nova). Oito peças da web e quatro do
@@ -1731,6 +1786,9 @@ só dos tokens (as molas `--spring-*` e `t.spring`); com menos movimento, nada s
 
 ## [0.95.0] — 2026-12-01
 
+✅ **Publicada em 02/12/2026, entre 17:32 e 17:33 (Brasília, medido no npm: `native`, `react` e `contracts` às 17:32, depois `core`, `fonts`, `icons` e `tokens` às 17:33), pela publicação em etapa, da junção do
+pedido #189** (`33f460c5`).
+
 **O lote 131: as medidas, a primeira leva** (a linha "Lacunas do nativo" do STATUS: as 47 diferenças de MEDIDA, decididas
 pelo Victor em 24/11/2026 — *"Sim, antes da 1.0"*, pela maioria das referências, peça a peça). Catorze medidas de campos,
 menus e janelinhas, cada uma contada nas referências (a fila inteira e as grandes do mercado, lidas no código publicado) e
@@ -1776,6 +1834,9 @@ dois temas (01/12/2026: *"Pode, aprovado"*). As outras 33 ficam para as próxima
 - A trava dos números escritos à mão (`raw-px-baseline.json`) baixa de 30 para 25 no `aurea.css`.
 
 ## [0.94.0] — 2026-12-01
+
+✅ **Publicada em 02/12/2026, entre 08:55 e 08:59 (Brasília, medido no npm: `native`, `react` e `contracts` às 08:55, depois `core` e `fonts` às 08:56, `icons` e `tokens` às 08:59), pela publicação em etapa, da junção do
+pedido #190** (`aaa21976`).
 
 **O lote 130: web e nativo iguais, a parte 3** (a regra do Victor de 24/11/2026, a linha "O que o nativo tem e a web não" do
 STATUS e a seção 3 do inventário: o que só o nativo tem vai à web, com o nome do nativo, e o nome antigo da web fica como
