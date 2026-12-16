@@ -17,6 +17,19 @@ em inglês e ficam como estão: são registro.
 
 ## [Unreleased]
 
+### As dependências de ferramenta: vite e semver (16/12/2026)
+
+- **O `vite` de desenvolvimento sobe de 8.1.6 para 8.4.4** (catálogo, `keyboard-probe` e `proof-client`; o Victor: *"Pode,
+  vite 8.4.4"*). Um alerta crítico (GHSA-p4f5-76q4-ffq7, o servidor de desenvolvimento exposto na rede deixa rodar código,
+  faixa 8.0.0 a 8.1.6) estava aberto no Dependabot; a 8.1.7 corrige, e a 8.4.4 é a última da linha 8 (medido com
+  `npm view`). Só ferramenta: nenhum pacote publicado usa o `vite`. As cinco folhas do site que ele monta
+  (`home.js`, `live.js`, `live-motores.js`, `live-nativo.js`, `search.js`) saem regeradas pelo empacotador novo, de 0,3% a
+  3,5% menores; as provas de navegador da CI conferem que o site funciona igual.
+- **O `semver` corrigido por override** (GHSA-rfgr-cjwv-66j6, moderado): 6.3.2 e 7.8.6, na mesma linha de quem pede (o
+  Babel, o Expo, o React Native e o `next` do `proof-server`). Só ferramenta.
+- Sobram os três moderados do `css-what`, sem correção compatível (o registro de 14/12/2026 no `pnpm-workspace.yaml`).
+- Não muda nenhum pacote publicado.
+
 ### O registro da 0.92.0 e da 0.93.0 (01/12/2026)
 
 - **As duas publicadas, cada uma sozinha, pela publicação em etapa** (Brasília, medido no npm): a 0.92.0 em 01/12/2026,
