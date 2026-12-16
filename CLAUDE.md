@@ -254,6 +254,30 @@ Victor a versão mais nova no começo da sessão**: ela é atualizada pela sess�
 | `0.91.0` | O lote 126, a borda que soma 1: o recheio do campo e do menu desconta a espessura da borda transparente — o texto do campo a 12, o item do menu a 20 e a janelinha a 16, como os tokens mandam (eram 13, 21 e 17), web e nativo; a borda fica, para o foco, o erro e o alto contraste — pedido #185. **Publicada em 01/12/2026** (entre 05:54 e 05:55, Brasília, medido no npm), pela publicação em etapa |
 | `0.92.0` | O lote 127, três defeitos de CSS: o tema dentro do tema (o campo do escuro → claro → escuro e do `Card variant="contrast"` não some mais, D19), o recorte de 2 entre as fotos do `AvatarGroup` e 104 números escritos à mão que viram o token de mesmo valor (D13), sem mudar a tela — pedido #186. **Publicada em 01/12/2026** (entre 14:10 e 14:14, Brasília, medido no npm), pela publicação em etapa |
 | `0.93.0` | O lote 128, web e nativo iguais, a parte 2: o `Avatar` do nativo com `tone` e `emphasis="soft"`, o `Accordion` da web controlado (`value`, `onValueChange`) e o `Separator` da web com `label` — pedido #187. **Publicada em 01/12/2026** (entre 17:24 e 17:25, Brasília, medido no npm), pela publicação em etapa |
+| `0.94.0` | O lote 130, web e nativo iguais (parte 3): o que só o nativo tinha vai à web, com o nome do nativo — quinze itens, como `Tabs justify`, `Stepper doneIcon`, `Skeleton isLoading` e `Grid minColumnWidth` — pedido #190. **Publicada em 02/12/2026** (entre 08:55 e 08:59, Brasília, medido no npm), pela publicação em etapa. |
+| `0.95.0` | O lote 131, as medidas, a primeira leva: catorze medidas de campos, menus e janelinhas, pela maioria das referências — pedido #189. **Publicada em 02/12/2026** (entre 17:32 e 17:33, Brasília, medido no npm), pela publicação em etapa. |
+| `0.96.0` | O lote 132, os efeitos com vida, a primeira leva: oito peças da web e quatro do nativo com as molas ([ADR-0096](decisions/0096-as-molas-e-a-regra-de-movimento-nova.md)) — pedido #191. **Não saiu sozinha**: foi publicada dentro da `0.98.0` |
+| `0.97.0` | O lote 133: o item do menu do nativo em cápsula — pedido #193. **Não saiu sozinha**: foi publicada dentro da `0.98.0` |
+| `0.98.0` | O lote 134: as lacunas da web de A a K — pedido #192. **Publicada em 02/12/2026** (entre 18:09 e 18:10, Brasília, medido no npm), pela publicação em etapa. Leva a `0.96.0` e a `0.97.0` junto. |
+| `0.99.0` | O lote 135: os campos de texto com vida — pedido #194. **Não saiu sozinha**: foi publicada dentro da `0.100.0` |
+| `0.100.0` | O lote 136: a navegação com vida, e o nativo com o que a web já tinha nas etapas e na lista de destinos — pedido #195. **Publicada em 03/12/2026** (entre 06:43 e 06:45, Brasília, medido no npm), pela publicação em etapa. Leva a `0.99.0` junto. |
+| `0.101.0` | O lote 137: o que abre por cima com vida — os menus, as janelas, as janelinhas, a dica e os avisos — pedido #196. **Não saiu sozinha**: foi publicada dentro da `0.108.0` |
+| `0.102.0` | O lote 138a: o conteúdo com vida; o cartão com a sombra fina — pedido #197. **Não saiu sozinha**: foi publicada dentro da `0.108.0` |
+| `0.103.0` | O lote 139: os campos de escolha com vida; o `DateField` e o `TimeField` chegam (web) — na leva do pedido #201. **Não saiu sozinha**: foi publicada dentro da `0.108.0` |
+| `0.104.0` | O lote 138b: os dados com vida; no nativo, a tabela listrada e a de fileiras — na leva do pedido #201. **Não saiu sozinha**: foi publicada dentro da `0.108.0` |
+| `0.105.0` | O lote 142, as decisões paradas: o nome com descrição do rádio e da chave, o brilho de "trabalhando", o `Accordion` com título e o número que rola sem o "0" — na leva do pedido #201. **Não saiu sozinha**: foi publicada dentro da `0.108.0` |
+| `0.106.0` | O lote 138c: os agentes com vida — na leva do pedido #201. **Não saiu sozinha**: foi publicada dentro da `0.108.0` |
+| `0.107.0` | O lote 141: as provas que reprovavam às vezes na CI, consertadas na causa — na leva do pedido #201. **Não saiu sozinha**: foi publicada dentro da `0.108.0` |
+| `0.108.0` | O lote 140: as listas com vida, e o `Combobox` da web igual ao do nativo — pedido #201. **Publicada em 03/12/2026** (entre 21:01 e 21:03, Brasília, medido no npm), pela publicação em etapa. Leva da `0.101.0` à `0.107.0` junto. |
+| `0.109.0` | A leva 143 a 145: a paridade nos dois sentidos e a borda transparente que deixa de somar 1 nas peças que faltavam — pedido #202. **Publicada em 04/12/2026** (entre 12:36 e 12:37, Brasília, medido no npm), pela publicação em etapa. |
+| `0.110.0` | O lote 146: as últimas medidas, o React Native mínimo no celular e a folha compactada — pedido #203. **Publicada em 04/12/2026** (entre 17:49 e 17:50, Brasília, medido no npm), pela publicação em etapa. |
+| `0.111.0` | A leva 147 a 152: o resto dos efeitos do kit nas peças que já existem — pedido #204. **Publicada em 05/12/2026** (entre 12:41 e 12:42, Brasília, medido no npm), pela publicação em etapa. |
+| `0.112.0` | O lote 153: os últimos efeitos do kit — o "Escrever" da lateral, a inclinação da abertura, o `CostMeter` em barras, a olhada rápida do nativo e o anel do retrato — pedido #205. **Não saiu sozinha**: foi publicada dentro da `0.113.0` |
+| `0.113.0` | A leva de 09/12/2026: o padrão novo do `AppShell` ([ADR-0097](decisions/0097-o-padrao-novo-do-appshell.md)), os consertos da lateral, a trava do site e a página de acessibilidade com a WCAG 2.2 — pedido #206. **Publicada em 10/12/2026** (entre 04:45 e 04:46, Brasília, medido no npm), pela publicação em etapa. Leva a `0.112.0` junto. |
+| `0.114.0` | As correções da auditoria independente da Codex, a primeira leva (os lotes A e B, sem mudança na tela) — pedido #207. **Publicada em 10/12/2026** (entre 21:59 e 22:00, Brasília, medido no npm), pela publicação em etapa. |
+| `0.115.0` | As correções da auditoria independente da Codex, a segunda leva (o lote C, o que muda aparência, e o lote D, o site montado do npm) — pedido #208. **Publicada em 12/12/2026** (entre 13:43 e 13:45, Brasília, medido no npm), pela publicação em etapa. |
+| `0.115.1` | As correções da revalidação independente da Codex da 0.115.0 — pedido #209. **Publicada em 14/12/2026** (às 08:24, Brasília, medido no npm), pela publicação em etapa. |
+| `0.116.0` | As correções da reauditoria independente da Codex da 0.115.1; entre elas, o `DatePicker` do nativo no navegador com o calendário e o seletor de hora da Aurea — pedido #210. **Publicada em 16/12/2026** (entre 12:00 e 12:02, Brasília, medido no npm), pela publicação em etapa. |
 O detalhe de cada versão está no [`CHANGELOG.md`](CHANGELOG.md).
 
 **A fila inteira, com a pesquisa de como as referências fazem cada item, está fora do
@@ -1250,6 +1274,32 @@ referências). Peça ao Victor o documento de achados mais novo para conferir se
    o `Separator` da web com texto no meio. ⚠ **O achado de antes do lote, sem mexer:** o `Avatar` neutro do nativo sai
    transparente na Ember (claro e escuro). **Publicada em 01/12/2026** (entre 17:24 e 17:25, Brasília, medido no npm), pela
    publicação em etapa, da junção do pedido #187. O registro entrou no lote 130.
+93. **`0.94.0`** — o lote 130 (a regra de 24/11/2026: o que só o nativo tem vai à web, com o nome do nativo); a bancada funcional, *"restante esta aprovado"*. **Publicada em 02/12/2026** (entre 08:55 e 08:59, Brasília, medido no npm), pela publicação em etapa, da
+   junção do pedido #190. O registro entrou no pedido do registro de 16/12/2026. O detalhe está no `CHANGELOG.md`.
+94. **`0.95.0`** — o lote 131, a primeira leva das 47 diferenças de medida (*"Sim, antes da 1.0"*, 24/11/2026); a bancada funcional, *"Pode, aprovado"*. **Publicada em 02/12/2026** (entre 17:32 e 17:33, Brasília, medido no npm), pela publicação em etapa, da
+   junção do pedido #189. O registro entrou no pedido do registro de 16/12/2026. O detalhe está no `CHANGELOG.md`.
+95. **`0.98.0`** — os lotes 132 (os efeitos com vida, a primeira leva), 133 (o item do menu do nativo em cápsula) e 134 (as lacunas da web de A a K), cada um aprovado na sua bancada funcional. **Publicada em 02/12/2026** (entre 18:09 e 18:10, Brasília, medido no npm), pela publicação em etapa, da
+   junção do pedido #192. Leva a `0.96.0` e a `0.97.0` junto. O registro entrou no pedido do registro de 16/12/2026. O detalhe está no `CHANGELOG.md`.
+96. **`0.100.0`** — os lotes 135 (os campos de texto com vida) e 136 (a navegação com vida), cada um aprovado na sua bancada funcional. **Publicada em 03/12/2026** (entre 06:43 e 06:45, Brasília, medido no npm), pela publicação em etapa, da
+   junção do pedido #195. Leva a `0.99.0` junto. O registro entrou no pedido do registro de 16/12/2026. O detalhe está no `CHANGELOG.md`.
+97. **`0.108.0`** — a leva 103 a 108, a primeira de "uma versão e um pedido por leva" (o Victor, 04/12/2026: *"Sim, uma só"*): os lotes 137 a 142, a onda 3 do 1.0-G e as decisões paradas, cada lote aprovado na sua bancada funcional. **Publicada em 03/12/2026** (entre 21:01 e 21:03, Brasília, medido no npm), pela publicação em etapa, da
+   junção do pedido #201. Leva da `0.101.0` à `0.107.0` junto. O registro entrou no pedido do registro de 16/12/2026. O detalhe está no `CHANGELOG.md`.
+98. **`0.109.0`** — a leva 143 a 145: a paridade nos dois sentidos e a borda transparente que deixa de somar 1 (*"Bancada Aprovada"*). **Publicada em 04/12/2026** (entre 12:36 e 12:37, Brasília, medido no npm), pela publicação em etapa, da
+   junção do pedido #202. O registro entrou no pedido do registro de 16/12/2026. O detalhe está no `CHANGELOG.md`.
+99. **`0.110.0`** — o lote 146: as últimas medidas, o React Native 0.82 como mínimo e o `aurea.min.css` (*"Aprovado"*). **Publicada em 04/12/2026** (entre 17:49 e 17:50, Brasília, medido no npm), pela publicação em etapa, da
+   junção do pedido #203. O registro entrou no pedido do registro de 16/12/2026. O detalhe está no `CHANGELOG.md`.
+100. **`0.111.0`** — a leva 147 a 152: o resto dos efeitos do kit nas peças que já existem (*"vamos fazer tudo"*; *"bancada aprovada"*). **Publicada em 05/12/2026** (entre 12:41 e 12:42, Brasília, medido no npm), pela publicação em etapa, da
+   junção do pedido #204. O registro entrou no pedido do registro de 16/12/2026. O detalhe está no `CHANGELOG.md`.
+101. **`0.113.0`** — a leva de 09/12/2026, antes da auditoria da 1.0: o lote 153 (os últimos efeitos do kit, a `0.112.0`, *"pode, aprovo os dois; a, b e c sim"*), o padrão novo do `AppShell` ([ADR-0097](decisions/0097-o-padrao-novo-do-appshell.md), *"B aprovado"*), a trava do site e as pendências técnicas. **Publicada em 10/12/2026** (entre 04:45 e 04:46, Brasília, medido no npm), pela publicação em etapa, da
+   junção do pedido #206. Leva a `0.112.0` junto. O registro entrou no pedido do registro de 16/12/2026. O detalhe está no `CHANGELOG.md`.
+102. **`0.114.0`** — as correções da auditoria independente da Codex, a primeira leva — os lotes A e B, sem mudança na tela. **Publicada em 10/12/2026** (entre 21:59 e 22:00, Brasília, medido no npm), pela publicação em etapa, da
+   junção do pedido #207. O registro entrou no pedido do registro de 16/12/2026. O detalhe está no `CHANGELOG.md`.
+103. **`0.115.0`** — as correções da auditoria independente da Codex, a segunda leva — o lote C (o que muda aparência, aprovado na bancada) e o lote D (o site montado do npm). **Publicada em 12/12/2026** (entre 13:43 e 13:45, Brasília, medido no npm), pela publicação em etapa, da
+   junção do pedido #208. O registro entrou no pedido do registro de 16/12/2026. O detalhe está no `CHANGELOG.md`.
+104. **`0.115.1`** — as correções da revalidação independente da Codex da 0.115.0. **Publicada em 14/12/2026** (às 08:24, Brasília, medido no npm), pela publicação em etapa, da
+   junção do pedido #209. O registro entrou no pedido do registro de 16/12/2026. O detalhe está no `CHANGELOG.md`.
+105. **`0.116.0`** — as correções da reauditoria independente da Codex da 0.115.1; o `DatePicker` do nativo, no navegador, abre o calendário e o seletor de hora da Aurea (*"eu quero nosso próprio"*, 12/12/2026). **Publicada em 16/12/2026** (entre 12:00 e 12:02, Brasília, medido no npm), pela publicação em etapa, da
+   junção do pedido #210. O registro entrou no pedido do registro de 16/12/2026. O detalhe está no `CHANGELOG.md`.
 
 **Juntar (06/10/2026):** o Victor autorizou a sessão a juntar os pedidos #45, #43 e #44 quando a CI
 de cada um ficasse verde, nessa ordem. Autorização daquela noite, para aqueles pedidos; publicar
