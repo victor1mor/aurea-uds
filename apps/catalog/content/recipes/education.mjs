@@ -29,7 +29,7 @@ function Lesson() {
       h(Propriedades, {key: "i", titulo: "Course", itens: [{term: "Teacher", value: "Curator"}, {term: "Level", value: "Beginner"}, {term: "Certificate", value: "At 5 of 5"}]})],
     rodape: "A lesson closes only after its question is answered right; the answer explains itself either way."},
     // Cinco aulas não cabem lado a lado num celular: o caminho rola no próprio lugar em vez de passar da caixa.
-    h(Grupo, {titulo: "Lessons"}, h("div", {style: {minInlineSize: 0, overflowX: "auto"}},
+    h(Grupo, {titulo: "Lessons"}, h("div", {style: {minInlineSize: 0, overflowX: "auto"}, tabIndex: 0, role: "region", "aria-label": "Lessons"},
       h(A.Stepper, {label: "Lessons", items: AULAS.map((a, i) => ({label: a, state: i < feitas ? "done" : i === atual ? "active" : "default"}))}))),
     h(A.Accordion, {variant: "surface", defaultValue: ["a"], items: CONTEUDO}),
     h(Grupo, {titulo: "Check your understanding"},

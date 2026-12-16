@@ -67,6 +67,15 @@ const importDe = (nome, alvo = "web") => importsDe([nome], alvo, nome);
 // dividem um diretório só).
 const escritos = new Set();
 
+// O ITEM ESCOLHIDO NO TAB, NA MARCAÇÃO ESTÁTICA (a reauditoria de 14/12/2026, o axe em 320 e 375): o motor só escolhe
+// qual item de um grupo de setas (as abas, os segmentos, os rádios) recebe o Tab quando a peça acende no navegador; no
+// desenho do servidor, todos saem com `tabindex="-1"`. A caixa do exemplo acende só perto da tela, e até lá o grupo
+// ficava fora do Tab — numa tela estreita, a fila que rola de lado sem nada focável (`scrollable-region-focusable`).
+// O item que o motor marca como o da vez (`data-composite-item-active`) sai com `tabindex="0"`, como fica depois de acender.
+function tabNoEscolhido(html) {
+  return html.replace(/<[a-z]+\b[^>]*\bdata-composite-item-active=""[^>]*>/g, (tag) => tag.replace(/\btabindex="-1"/, 'tabindex="0"'));
+}
+
 function write(file, data) {
   if (escritos.has(file)) throw new Error(`slug repetido: ${file} seria escrito duas vezes nesta geração`);
   escritos.add(file);
@@ -507,7 +516,7 @@ function demoBlock(render, code, anchor, vivo = null, pacote = "@aurea-uds/react
   // o KPI não tem) derrubou o build e a única pista era "Objects are not valid as a React child" —
   // 296 páginas e nenhuma delas nomeada.
   if (render) {
-    try { previewHtml = renderToStaticMarkup(h(A.AureaProvider, {spriteUrl: ""}, render()), {identifierPrefix: `${id}-`}); }
+    try { previewHtml = tabNoEscolhido(renderToStaticMarkup(h(A.AureaProvider, {spriteUrl: ""}, render()), {identifierPrefix: `${id}-`})); }
     catch (e) { e.message = `demo que estourou:\n${code || "(sem código)"}\n\n${e.message}`; throw e; }
   }
   // Sem código, o bloco é o painel puro (modelo da referência). As abas Preview | Code saíram com a caixa empilhada
