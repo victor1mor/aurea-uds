@@ -72,13 +72,13 @@
   },
   "devDependencies": {
     "@phosphor-icons/core": "2.1.1",
-    "@react-native-community/datetimepicker": "9.1.0",
+    "@react-native-community/datetimepicker": "9.3.1",
     "expo-document-picker": "57.0.3",
     "expo-image-picker": "57.0.15",
     "react": "^19.3.1",
     "react-native": "^0.87.1",
-    "react-native-safe-area-context": "^5.9.1",
-    "react-native-svg": "^15.15.5"
+    "react-native-safe-area-context": "^5.11.1",
+    "react-native-svg": "^15.16.2"
   },
   "peerDependenciesMeta": {
     "@react-native-community/datetimepicker": {
