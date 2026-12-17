@@ -2961,7 +2961,8 @@ for (const theme of ["dark", "light"] as const) {
     expect(e.agentes.barraErro, "e a barra que falhou não se confunde com a que passou").not.toBe(e.agentes.barraOk);
     expect(e.agentes.saudeColunas, "a matriz de saúde é grade de VÁRIAS colunas, não uma lista").toBeGreaterThan(1);
     expect(e.agentes.ordemBotoes, "negar vem ANTES de aprovar: a ação destrutiva não é a primeira do foco").toEqual(["Deny", "Approve"]);
-    expect(e.agentes.acoesFim, "e as duas ficam no fim da linha, longe do texto que se acabou de ler").toBe("flex-end");
+    // O Chromium 160 (Playwright 1.66, 17/12/2026) escreve `flex-end` como `flow-end` no estilo calculado; é o mesmo valor.
+    expect(e.agentes.acoesFim, "e as duas ficam no fim da linha, longe do texto que se acabou de ler").toMatch(/^(flex|flow)-end$/);
     expect(e.agentes.escopoVisivel, "o escopo da ferramenta é VISÍVEL — conceder /etc achando que é /docs é o defeito").toBe(true);
     expect(e.agentes.escopoFonte, "e sai na monoespaçada do sistema, porque caminho não é prosa").toBe(e.agentes.monoToken);
     expect(e.agentes.permLinha, "nome e escolha na mesma linha").toBe("flex");
@@ -3202,7 +3203,7 @@ for (const theme of ["dark", "light"] as const) {
     // ~~e é mais estreito que o Dialog~~ → lote 134 (01/12/2026): a MESMA largura (7 de 8 referências; a principal, 448).
     expect(e.confirmDialog.largura, "e tem a largura do Dialog")
       .toBe(e.confirmDialog.larguraDoDialog);
-    expect(e.confirmDialog.rodapeAlinha, "o rodapé alinha ao fim").toBe("flex-end");
+    expect(e.confirmDialog.rodapeAlinha, "o rodapé alinha ao fim").toMatch(/^(flex|flow)-end$/);
     expect(e.confirmDialog.rodapeGap, "com respiro entre os dois botões").toBeGreaterThan(0);
     expect(e.drawer.pos, "o Drawer é fixed").toBe("fixed");
     expect(e.drawer.colaNaDireita, "e cola na borda direita — é o que o torna gaveta").toBe(true);

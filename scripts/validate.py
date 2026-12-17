@@ -3302,7 +3302,12 @@ if _ws.is_file() and _lock.is_file():
 # Provado contra o defeito: pondo `accessibilityRole="status"` de volta, ele reprova.
 _nrn41 = root / "packages/native/node_modules/react-native"
 _nsrc41 = root / "packages/native/src"
-_dts41 = _nrn41 / "Libraries/Components/View/ViewAccessibility.d.ts"
+# 17/12/2026: o react-native 0.88 passou a publicar os tipos em `types_generated/` (a API TypeScript estrita virou o
+# padrao; o `package.json` dele aponta para la'), com aspas duplas. Le-se o arquivo para onde o pacote aponta, e o
+# caminho antigo (ate' a 0.87) continua valendo para quem tiver um react-native anterior instalado.
+_dts41 = next((_c for _c in (_nrn41 / "types_generated/Libraries/Components/View/ViewAccessibility.d.ts",
+                             _nrn41 / "Libraries/Components/View/ViewAccessibility.d.ts") if _c.is_file()),
+              _nrn41 / "types_generated/Libraries/Components/View/ViewAccessibility.d.ts")
 # ⚠ QUEM DECIDE A QUEDA É ESTE ARQUIVO, não o `.d.ts`. O `AccessibilityRole.fromValue()`
 # (`ReactAccessibilityDelegate.kt:511`) percorre o enum e **lança** `IllegalArgumentException` em
 # qualquer string que não esteja nele. O TypeScript é informação; o Kotlin é a sentença.
@@ -3326,7 +3331,7 @@ if _nsrc41.is_dir():
                           "kt`. **Isso é o gate cego, não o RN errado** — conserte a leitura "
                           "antes de seguir")
         else:
-            _ts41 = set(re.findall(r"'([^']+)'", _m41.group(1)))
+            _ts41 = set(re.findall(r"['\"]([^'\"]+)['\"]", _m41.group(1)))
             _and41 = {_w.strip().lower()
                       for _w in _mk41.group(1).replace("\n", "").split(",") if _w.strip()}
             # 🔴 **AS DUAS LISTAS NÃO SÃO A MESMA, e descobrir isso foi o segundo achado do dia.**
