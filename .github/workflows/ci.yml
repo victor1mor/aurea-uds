@@ -194,7 +194,7 @@ jobs:
     # gate deixou de depender da CI estar paga. A tag acompanha a versão do @playwright/test do
     # package.json — subir uma sem a outra troca a rasterização e reprova tudo.
     container:
-      image: mcr.microsoft.com/playwright:v1.61.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --user 1001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -303,7 +303,7 @@ jobs:
         parte: [1, 2, 3]
     # A mesma imagem do `visual` (ver o porquê lá): ela já traz os três navegadores.
     container: &varredura-conteiner
-      image: mcr.microsoft.com/playwright:v1.61.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --user 1001
     steps: &varredura-passos
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -412,7 +412,7 @@ jobs:
         parte: [1, 2, 3, 4]
     # A mesma imagem do `visual` (ver o porquê lá).
     container:
-      image: mcr.microsoft.com/playwright:v1.61.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --user 1001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -457,7 +457,7 @@ jobs:
     # gate deixou de depender da CI estar paga. A tag acompanha a versão do @playwright/test do
     # package.json — subir uma sem a outra troca a rasterização e reprova tudo.
     container:
-      image: mcr.microsoft.com/playwright:v1.61.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --user 1001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

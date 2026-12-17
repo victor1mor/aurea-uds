@@ -540,6 +540,13 @@ A fronteira nova é mais estreita, não mais larga:
 
 ## Versões, medidas em 03/09/2026
 
+> **17/12/2026 — o app foi para o Expo SDK 58.** As versões do `package.json` são as que o
+> `bundledNativeModules.json` do `expo@58.1.4` fixa (lido no pacote): react-native **0.88.2**, react **19.3.0**,
+> `react-native-safe-area-context` **~5.11.1**, `react-native-svg` **15.16.0**, `@react-native-community/datetimepicker`
+> **9.2.1** e os `expo-*` na linha 58. O react-native 0.89 fica para o SDK 59 (em teste em 17/12/2026). ⚠ O Expo Go do
+> celular precisa ser o do SDK 58, e esta troca **não foi rodada num aparelho** — o teste é da sessão do app. O que
+> está abaixo é o registro de 03/09/2026, com as versões de então.
+
 O `expo install --fix` alinhou o SDK 57 para **react-native 0.86.3** e **react 19.2.3** — o RN
 `0.87.1` que o `@aurea-uds/native` traz como devDependency de typecheck está **à frente** do que o
 Expo estável usa. Não é conflito: o peer do pacote é `>=0.76`.

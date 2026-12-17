@@ -3923,7 +3923,7 @@ button.tag-main { cursor:pointer; }
    (`--text-xs`). Pedido de um consumidor com baixa visão: a regra é CSS e vence o `tick` do motor,
    então o app não tinha como aumentar sem sobrescrever a Aurea. Agora pede no contêiner — por
    exemplo `--chart-text: var(--text-sm)` —, o mesmo idioma de válvula do `--datagrid-max-h`. */
-.chart svg line { stroke:var(--border); } .chart svg text { fill:var(--muted-foreground); font-size:var(--chart-text,var(--text-xs)); }
+.chart svg line { stroke:var(--border); } .chart svg text { fill:var(--muted-foreground) !important; font-size:var(--chart-text,var(--text-xs)); }
 .chart-tooltip { display:grid; gap:var(--space-1); pointer-events:none; } .chart-tooltip strong { color:var(--foreground); font-weight:var(--weight-medium); }
 .chart-tooltip b { margin-inline-start:auto; color:var(--foreground); font-variant-numeric:tabular-nums; }
 .chart-legend { display:flex; flex-wrap:wrap; justify-content:center; gap:var(--space-1) var(--space-4); margin:0; padding:0; list-style:none; }

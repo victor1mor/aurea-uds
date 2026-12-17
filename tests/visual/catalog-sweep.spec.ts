@@ -2,6 +2,7 @@ import {test, expect} from "@playwright/test";
 import {cantoContinuo} from "./canto";
 import {readdirSync, readFileSync} from "node:fs";
 import {join} from "node:path";
+import {caminhoDoAxe} from "./axe";
 // O MESMO dado que o gerador consome (ADR-0001, Fase 7). Um gate que declarasse suas próprias
 // seções seria um segundo modelo escondido — e é a divergência que o achado I2 mediu.
 import {allowed, required, SELECTOR, pageType} from "../../scripts/page-model.mjs";
@@ -36,7 +37,7 @@ const avisar = (texto: string) => {
 
 // A escala de pontos de quebra travada pelo gate do projeto, mais os dois extremos reais de celular.
 const WIDTHS = [320, 375, 640, 768, 1024, 1280, 1536];
-const AXE = join(process.cwd(), "node_modules/.pnpm/axe-core@4.10.2/node_modules/axe-core/axe.min.js");
+const AXE = caminhoDoAxe;
 
 // EM BLOCOS (lote 129, 01/12/2026): cada teste abaixo roda uma vez por bloco de páginas (`blocos.ts`), para o `--shard`
 // da CI espalhar a varredura por várias máquinas. Dentro do bloco, `PAGES` é a lista do bloco — o corpo dos testes é o

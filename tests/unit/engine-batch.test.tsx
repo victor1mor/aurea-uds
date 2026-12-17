@@ -314,7 +314,11 @@ test("AspectRatio: a proporção vai para o CSS, não para um padding calculado"
   const caixa = container.querySelector(".aspect-ratio") as HTMLElement;
   // O navegador serializa `aspect-ratio: 1.777…` como `1.777… / 1`, que é a forma canônica da
   // propriedade. Comparar com o número cru reprovaria por causa da serialização, não do valor.
-  expect(caixa.style.aspectRatio.startsWith(String(16 / 9))).toBe(true);
+  // O jsdom 31 (17/12/2026) escreve como o navegador: `1.77778 / 1`, com 6 algarismos. Compara-se o NÚMERO, nessa
+  // precisão, e o `/ 1` do fim — ainda reprova um padding calculado (sem `aspect-ratio`) e uma proporção errada.
+  const [antes, depois] = caixa.style.aspectRatio.split("/").map(s => s.trim());
+  expect(Number(antes)).toBeCloseTo(16 / 9, 5);
+  expect(depois).toBe("1");
   // `min-width:0` é o que impede a caixa de estourar a coluna de um grid — o defeito que quem
   // escreve isso à mão esquece.
   expect(css.replace(/\/\*[\s\S]*?\*\//g, "")).toMatch(/\.aspect-ratio\s*\{[^}]*min-inline-size:0/);

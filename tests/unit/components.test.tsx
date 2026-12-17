@@ -2914,7 +2914,7 @@ describe("Image — a caixa é reservada antes do byte (L4)", () => {
   test("a proporção vai inline, que é o que reserva a caixa", () => {
     const {container} = wrap(<Image src={UM_PIXEL} alt="Front" ratio="16/9" />);
     const img = container.querySelector("img")!;
-    expect(img.style.aspectRatio).toBe("16/9");
+    expect(img.style.aspectRatio).toBe("16 / 9");
     expect(img).toHaveClass("image");
   });
 
@@ -2948,7 +2948,7 @@ describe("Image — a caixa é reservada antes do byte (L4)", () => {
     const caixa = screen.getByRole("img", {name: "The product, from the front"});
     expect(caixa).toHaveClass("image-broken");
     // A caixa quebrada reserva o MESMO espaço: sem isto a página salta justamente no caso de erro.
-    expect((caixa as HTMLElement).style.aspectRatio).toBe("16/9");
+    expect((caixa as HTMLElement).style.aspectRatio).toBe("16 / 9");
   });
 
   test("o onError do consumidor continua sendo chamado", () => {
@@ -2966,7 +2966,7 @@ describe("Image — a caixa é reservada antes do byte (L4)", () => {
     const img = container.querySelector("img")!;
     expect(img).toHaveAttribute("data-framework");
     expect(img).toHaveClass("image");
-    expect(img.style.aspectRatio).toBe("4/5");
+    expect(img.style.aspectRatio).toBe("4 / 5");
   });
 });
 

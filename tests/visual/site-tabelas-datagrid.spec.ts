@@ -1,5 +1,6 @@
 import {test, expect, type Page} from "@playwright/test";
 import {join} from "node:path";
+import {caminhoDoAxe} from "./axe";
 
 // S-02 (05/11/2026) — as tabelas do site são `DataGrid` (o Victor: "tudo que existe no site de table vira datagrid"; a
 // imagem da Styling com `fit`: "Pode, com fit"). Medido no site montado, na tela do Victor (1280 × 663):
@@ -11,7 +12,7 @@ import {join} from "node:path";
 //   • o "Play" do Animation continua andando a bolinha DEPOIS de a grade acender (o clique é ouvido pela página).
 // Provado contra o defeito: com o site montado da `claude/lote-paralelo` (9226a24b), as páginas não têm grade nenhuma.
 const SITE = process.env.SITE ?? "/apps/catalog";
-const AXE = join(process.cwd(), "node_modules/.pnpm/axe-core@4.10.2/node_modules/axe-core/axe.min.js");
+const AXE = caminhoDoAxe;
 
 async function abrir(p: Page, pagina: string, tema: "light" | "dark" = "light") {
   await p.setViewportSize({width: 1280, height: 663});
