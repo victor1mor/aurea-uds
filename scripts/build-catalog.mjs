@@ -359,6 +359,17 @@ if (paraPreRender.length) {
     observe(el) { this.cb([{contentRect: {width: 640, height: 220}, target: el}], this); }
     unobserve() {} disconnect() {}
   };
+  // O recharts 3.11 (17/12/2026) deixou de ler o tamanho do aviso do ResizeObserver: o aviso só diz QUANDO medir, e a
+  // medida sai do próprio elemento (`clientWidth`/`clientHeight`, em `useElementSize`). O jsdom não faz leiaute e
+  // devolve 0, e o gráfico não desenhava (o guarda abaixo reprovou). A caixa de medição do motor ganha a MESMA medida
+  // que o calço acima já dava (640 × 220) — só ela, para não mudar a medida de nenhuma outra peça pré-renderizada.
+  for (const [lado, valor] of [["clientWidth", 640], ["clientHeight", 220]]) {
+    const original = Object.getOwnPropertyDescriptor(dom.window.Element.prototype, lado);
+    Object.defineProperty(dom.window.HTMLElement.prototype, lado, {
+      configurable: true,
+      get() { return this.classList?.contains("recharts-responsive-container") ? valor : original.get.call(this); },
+    });
+  }
   // Sem `act` e sem IS_REACT_ACT_ENVIRONMENT de propósito: isto não é um teste, é uma
   // montagem real. Ligar o modo de teste faria o React avisar "update was not wrapped in
   // act(...)" a cada quadro da animação de entrada do motor — 27 avisos num build de 3

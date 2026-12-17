@@ -21,6 +21,18 @@ if (!("ResizeObserver" in globalThis)) {
   } as unknown as typeof ResizeObserver;
 }
 
+// O recharts 3.11 (17/12/2026) deixou de ler o tamanho do aviso do ResizeObserver: a medida sai do próprio elemento
+// (`clientWidth`/`clientHeight`), e o jsdom, que não faz leiaute, devolve 0 — o gráfico não desenhava. A caixa de
+// medição do motor ganha a MESMA medida que o calço acima já dava (640 × 320), e só ela; o resto continua com o 0 do
+// jsdom. É o mesmo calço do `build-catalog.mjs`, pela mesma razão.
+for (const [lado, valor] of [["clientWidth", 640], ["clientHeight", 320]] as const) {
+  const original = Object.getOwnPropertyDescriptor(Element.prototype, lado)!;
+  Object.defineProperty(HTMLElement.prototype, lado, {
+    configurable: true,
+    get(this: HTMLElement) { return this.classList?.contains("recharts-responsive-container") ? valor : original.get!.call(this); },
+  });
+}
+
 // O jsdom 31.1 (17/12/2026) passou a ter `matchMedia` de verdade, com a janela de 1024 × 768 e o mouse ligado. Até a 29
 // ele não tinha, e toda peça caía no caminho de "sem `matchMedia`" (o de largura grande, sem menos movimento). Com ele, a
 // `AppShell` dos testes passou a se ver numa tela de 1024 e a trocar de modo — o teste mudava de assunto sem ninguém ver.

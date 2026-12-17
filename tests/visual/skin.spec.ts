@@ -99,7 +99,9 @@ const CORPO = renderToStaticMarkup(P(h("div", null,
   h("div", {key: "ch", className: "chart"},
     h("svg", {viewBox: "0 0 300 120"},
       h("line", {x1: 10, x2: 290, y1: 30, y2: 30, stroke: "#ccc"}),
-      h("text", {x: 10, y: 110, fill: "#666", fontSize: 12}, "Jan"))),
+      // O recharts 3.11 (17/12/2026) escreve a cor do rótulo TAMBÉM em linha (`style="fill: rgb(102, 102, 102)"`, lido no
+      // chart.html montado), e estilo em linha vence a regra do core sem `!important` — o rótulo voltava ao #666.
+      h("text", {x: 10, y: 110, fill: "#666", fontSize: 12, style: {fill: "rgb(102, 102, 102)"}}, "Jan"))),
   // O conteúdo do tooltip e da legenda, copiado da montagem real (apps/catalog/chart*.html).
   h("div", {key: "ct", className: "tooltip chart-tooltip"},
     h("strong", null, "Apr"),
