@@ -37,8 +37,12 @@ const CASOS: Array<{ficha: string; html: string; alvo: string; reset: string;
   // com a pele da casa. O teclado dele é medido no `teclado-motor.spec.ts`, com os outros motores.
   {
     ficha: "Radio",
-    html: `<fieldset id=g><input type=radio name=r id=alvo checked>` +
-          `<input type=radio name=r><input type=radio name=r></fieldset>`,
+    // A medição parte do rádio do MEIO (17/12/2026). Nas pontas, a seta que aponta para fora só anda se o navegador "der a
+    // volta" até a outra ponta, e isso é escolha de cada navegador: o WebKit 27 deixou de dar a volta (medido na CI, o
+    // rádio 1 com seta para cima fica no 1), o Chromium dá. Do meio, as quatro setas andam nos três — e é isso que a ficha
+    // promete. O teclado-motor.spec.ts parte do meio pelo mesmo motivo (o `de`).
+    html: `<fieldset id=g><input type=radio name=r>` +
+          `<input type=radio name=r id=alvo checked><input type=radio name=r></fieldset>`,
     alvo: "#alvo", reset: `el.checked = true`,
     ler: `[...document.querySelectorAll("input[name=r]")].findIndex(e => e.checked)`,
     teclas: ["ArrowUp", "ArrowDown", "ArrowLeft", "ArrowRight"],

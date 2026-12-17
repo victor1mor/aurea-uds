@@ -6,6 +6,7 @@
 // escolhido nem latência, o gasto não tinha linha, a memória não saía do campo, o retrato não dizia o nome, a seta do código
 // não existia, a abertura e o botão que guarda a largura não existiam. E com "menos movimento", nada disso anda.
 import {expect, test, type Page} from "@playwright/test";
+import {QUADROS_DO_WEBKIT_27} from "./webkit-27";
 
 const BANCO = "/apps/keyboard-probe/out/agentes.html";
 const abrir = async (page: Page, reduzir = false) => {
@@ -155,7 +156,8 @@ test.describe("lote 152 · os agentes, a conversa e os blocos com vida", () => {
     expect(v.at(-1)).toBe("1.00");
   });
 
-  test("a saúde: o destaque desliza até o escolhido, e a linha de latência muda de forma", async ({page}) => {
+  test("a saúde: o destaque desliza até o escolhido, e a linha de latência muda de forma", async ({page, browserName}) => {
+    test.fixme(browserName === "webkit", QUADROS_DO_WEBKIT_27);
     await abrir(page);
     const sel = page.locator('[data-teste="c152-saude"] .health-cell[data-selected]');
     await expect(sel).toContainText("API");
@@ -175,7 +177,8 @@ test.describe("lote 152 · os agentes, a conversa e os blocos com vida", () => {
     expect(distintos(await tr), "o traço anda").toBeGreaterThan(3);
   });
 
-  test("a memória nova sai do campo e desliza até o lugar", async ({page}) => {
+  test("a memória nova sai do campo e desliza até o lugar", async ({page, browserName}) => {
+    test.fixme(browserName === "webkit", QUADROS_DO_WEBKIT_27);
     await abrir(page);
     await page.locator('[data-teste="c152-lembra"]').scrollIntoViewIfNeeded();
     const ys = porQuadro<[number, number]>(page, 900, `(() => { const c = ${em("c152-memoria", "[data-copia]")}; const i = ${em("c152-memoria", "input")};
