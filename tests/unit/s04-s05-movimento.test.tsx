@@ -139,7 +139,7 @@ describe("S-05 · o arrasto anda (web)", () => {
     render(<Lista />);
     fireEvent.pointerDown(alca("Backlog"), {pointerId: 1, button: 0, clientY: 10});
     fireEvent.pointerMove(alca("Backlog"), {pointerId: 1, clientY: 20});
-    expect(linha("Backlog").style.translate).toBe("0 10px");
+    expect(linha("Backlog").style.translate).toBe("0px 10px");
     expect(linha("Backlog").hasAttribute("data-dragging")).toBe(true);
   });
 
@@ -150,7 +150,7 @@ describe("S-05 · o arrasto anda (web)", () => {
     fireEvent.pointerMove(alca("Backlog"), {pointerId: 1, clientY: 65});
     // Backlog foi para o 2º lugar (topo 50): 65 − 10 − 50 = 5.
     expect(screen.getAllByRole("listitem").map((l) => l.textContent)).toEqual([expect.stringContaining("To do"), expect.stringContaining("Backlog"), expect.stringContaining("Doing")]);
-    expect(linha("Backlog").style.translate).toBe("0 5px");
+    expect(linha("Backlog").style.translate).toBe("0px 5px");
     const vizinha = gravadas.find((g) => g.el === linha("To do"));
     expect(vizinha, "a vizinha desliza do lugar de antes").toBeDefined();
     expect(vizinha!.quadros[0].transform).toBe("translateY(50px)");

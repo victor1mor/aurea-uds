@@ -245,7 +245,7 @@ describe("GAR-15 · a moldura de celular", () => {
     const img = moldura.querySelector("img.image")!;
     expect(img).not.toHaveClass("vitrine");
     expect(img).toHaveAttribute("alt", "Tela do app");
-    expect((img as HTMLElement).style.aspectRatio).toBe("9/19.5");
+    expect((img as HTMLElement).style.aspectRatio).toBe("9 / 19.5");
   });
   test("srcDark: as duas capturas, cada uma marcada com o seu tema", () => {
     const {container} = render(<Image src="/claro.png" srcDark="/escuro.png" alt="Tela do app" frame="phone"/>);
@@ -261,7 +261,7 @@ describe("GAR-15 · a moldura de celular", () => {
     expect(container.querySelector(".image-frame")).toBeNull();
     const img = container.querySelector("img")!;
     expect(img.className).toBe("image x");
-    expect(img.style.aspectRatio).toBe("16/9");
+    expect(img.style.aspectRatio).toBe("16 / 9");
   });
   test("a pele: canto da folha, recheio de token, e o canto de dentro acompanha", () => {
     const m = regra(".image-frame-phone");

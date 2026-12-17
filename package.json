@@ -52,7 +52,7 @@
     "@xyflow/react": "^12.12.1",
     "elkjs": "^0.12.2",
     "jest-axe": "^10.0.0",
-    "jsdom": "^29.1.1",
+    "jsdom": "^31.3.0",
     "modern-screenshot": "^4.7.0",
     "postcss": "8.5.35",
     "react": "19.3.1",

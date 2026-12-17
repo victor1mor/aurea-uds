@@ -21,6 +21,14 @@ if (!("ResizeObserver" in globalThis)) {
   } as unknown as typeof ResizeObserver;
 }
 
+// O jsdom 31.1 (17/12/2026) passou a ter `matchMedia` de verdade, com a janela de 1024 × 768 e o mouse ligado. Até a 29
+// ele não tinha, e toda peça caía no caminho de "sem `matchMedia`" (o de largura grande, sem menos movimento). Com ele, a
+// `AppShell` dos testes passou a se ver numa tela de 1024 e a trocar de modo — o teste mudava de assunto sem ninguém ver.
+// O ambiente de unidade volta a ser o de antes: sem `matchMedia`. Quem precisa dele continua o pondo no próprio arquivo
+// (`vi.stubGlobal` ou `window.matchMedia =`), e o ponto de quebra de verdade se mede no navegador (`tests/visual/`).
+delete (window as {matchMedia?: unknown}).matchMedia;
+delete (Object.getPrototypeOf(window) as {matchMedia?: unknown}).matchMedia;
+
 // GATE — o Base UI reclama no console e ninguém ouvia (11/08/2026).
 //
 // O motor valida no DOM MONTADO: `useButton` compara a tag que saiu do `render` com o que o

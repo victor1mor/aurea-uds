@@ -13,18 +13,6 @@ packages:
   - '!apps/native-smoke'
 
 overrides:
-  # CVE GHSA-4cwx-7wf7-3272 (alto): undici >=7.0.0 <7.29.0 vaza informacao entre
-  # usuarios e trava no parse. Chega por jsdom, que e' dependencia de TESTE — nao
-  # sai em pacote publicado. Mas o gate de auditoria da CI bloqueia em `high`, e
-  # esta' certo: divida de seguranca conhecida nao dorme no repositorio.
-  # 7.29.0 e' o patch e cabe no `^7.25.0` que o jsdom pede — sem bump maior.
-  # Sai quando o jsdom subir sozinho para a linha 8.x.
-  # 30/09/2026: mais dois `high` na mesma linha (GHSA-rfgv-xxqx-mfg5 e GHSA-w293-vg96-wgc3),
-  # corrigidos na 7.29.1. Continua cabendo no `^7.25.0` do jsdom.
-  # 25/10/2026: GHSA-xjj6-f33q-929c (alto, publicado em 23/10 depois da CI do pedido #95; o `main`
-  # reprovou na junção), negacao de servico com muitos `content-encoding`. Corrigido na 7.30.1, que
-  # cabe no `^7.25.0` do jsdom 29.1.1 (medido com `npm view`).
-  undici: '^7.30.1'
   # GHSA-2v37-7h3g-55p8 (alto): nanoid <3.3.17 entra em laco infinito quando um
   # gerador customizado recebe size zero. NAO veio do @xyflow/react — medido com
   # `pnpm why nanoid` em 09/08/2026: os dois caminhos sao postcss, um por vite

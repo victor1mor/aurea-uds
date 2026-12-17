@@ -24,9 +24,9 @@ describe("N-10 · MediaEmbed: vídeo de terceiro na moldura da Aurea", () => {
   test("a proporção é reservada antes de qualquer coisa carregar (16/9 por padrão, trocável)", () => {
     const {container, rerender} = wrap(<MediaEmbed src={YT} title="T" />);
     const caixa = () => container.querySelector(".media-embed-frame") as HTMLElement;
-    expect(caixa().style.aspectRatio).toBe("16/9");
+    expect(caixa().style.aspectRatio).toBe("16 / 9");
     rerender(<AureaProvider><MediaEmbed src={YT} title="T" ratio="4/3" /></AureaProvider>);
-    expect(caixa().style.aspectRatio).toBe("4/3");
+    expect(caixa().style.aspectRatio).toBe("4 / 3");
   });
 
   test("com poster: NADA do terceiro carrega até o clique — só a fachada, que é um botão com nome", () => {
