@@ -40,7 +40,7 @@ jobs:
     # A mesma imagem da CI de todo pedido (ver o porquê no job `visual` do `ci.yml`): ela já traz os três navegadores,
     # e as fotos de base `-linux` só batem com ela.
     container:
-      image: mcr.microsoft.com/playwright:v1.61.1-noble
+      image: mcr.microsoft.com/playwright:v1.66.0-noble
       options: --user 1001
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1

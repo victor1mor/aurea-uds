@@ -448,7 +448,7 @@ de 260 para 261). As `-win32.png` já foram regravadas; as `-linux.png` não.
 máquina do Victor, e o caminho é reprodutível. Comando, para a próxima sessão:
 
 ```bash
-podman run --rm -e CI=true -v "$PWD:/work" -w /work   mcr.microsoft.com/playwright:v1.61.1-noble   bash -lc 'ln -sf /usr/bin/python3 /usr/local/bin/python && corepack enable &&             pnpm install --frozen-lockfile && pnpm build &&             pnpm exec playwright test --update-snapshots'
+podman run --rm -e CI=true -v "$PWD:/work" -w /work   mcr.microsoft.com/playwright:v1.66.0-noble   bash -lc 'ln -sf /usr/bin/python3 /usr/local/bin/python && corepack enable &&             pnpm install --frozen-lockfile && pnpm build &&             pnpm exec playwright test --update-snapshots'
 ```
 
 Depois: conferir SEM `--update-snapshots` (tem de dar 87/87), confirmar que **só** `-linux.png`
@@ -476,7 +476,7 @@ mudança de ALTURA (4156 → 4175px), que rasterização não produz.
 **E a causa raiz estava no `ci.yml`, não na máquina:** os jobs visuais rodavam em `ubuntu-latest`
 **puro**, então a referência de pixel era a imagem de VM daquele runner, que ninguém tem em casa.
 Os dois jobs (`visual` e `visual-update`) passaram a declarar
-`container: mcr.microsoft.com/playwright:v1.61.1-noble` com `options: --user 1001` — o padrão que
+`container: mcr.microsoft.com/playwright:v1.66.0-noble` com `options: --user 1001` — o padrão que
 a documentação oficial do Playwright indica **justamente** para captura de tela e regressão
 visual (conferido em 08/08/2026 em playwright.dev/docs/ci, não de memória).
 
@@ -1246,12 +1246,12 @@ Medições independentes da auditoria que seguem válidas: contraste com 0 viola
 >
 > **O procedimento, e ele vale para qualquer regravação futura:** empacotar só o necessário
 > (`apps/catalog`, `packages/*/dist`, o spec, as baselines, `playwright.config.ts`), mandar por
-> **scp**, e rodar de dentro de `mcr.microsoft.com/playwright:v1.61.1-noble` por **podman
+> **scp**, e rodar de dentro de `mcr.microsoft.com/playwright:v1.66.0-noble` por **podman
 > rootless**. As armadilhas, todas medidas hoje:
 >
 > - o `webServer` chama `python` e a imagem só tem `python3` → symlink em `/usr/local/bin/python`;
 > - a imagem **não traz** `@playwright/test`. Instalar os devDeps do repositório seria baixar
->   recharts/codemirror/react à toa — um `package.json` mínimo com `@playwright/test@1.61.1` (a
+>   recharts/codemirror/react à toa — um `package.json` mínimo com `@playwright/test@1.66.0` (a
 >   MESMA versão do repositório) basta, e é o que faz o runner casar com `/ms-playwright`;
 > - a VM começou sem podman, sem git, sem node, com o usuário fora do sudoers e o `apt` apontando
 >   para o DVD de instalação (`cdrom://`). Root resolveu as três coisas.
@@ -1265,7 +1265,7 @@ Medições independentes da auditoria que seguem válidas: contraste com 0 viola
 > - **✅ As baselines `-linux`.** Vinham sendo empilhadas como "dívida declarada" sessão após
 >   sessão. O Victor tem uma **máquina Linux na rede local** dedicada a isso e avisou "pela
 >   milionésima vez". As 22 foram regravadas de dentro da imagem fixada
->   (`mcr.microsoft.com/playwright:v1.61.1-noble`, por **podman** — a máquina não tem docker), com
+>   (`mcr.microsoft.com/playwright:v1.66.0-noble`, por **podman** — a máquina não tem docker), com
 >   o código indo por **git bundle** porque o push segue suspenso. **Só 8 mudaram**; as outras 14
 >   saíram byte a byte idênticas, o que prova que o contêiner reproduz. **O acesso à máquina não
 >   entra neste repositório** — está com o Victor, e a regra virou global, fora daqui.
