@@ -83,6 +83,6 @@ export default defineConfig({
   projects: [
     {name: "chromium", testIgnore: PROVAS ? NOUTRO_JOB : undefined, grepInvert: SEM_AS_DE_FORA, use: {...devices["Desktop Chrome"]}},
     {name: "firefox", testIgnore: PIXEL, grepInvert: SEM_AS_DE_FORA, use: {...devices["Desktop Firefox"]}},
-    {name: "webkit", testIgnore: PIXEL, grepInvert: SEM_AS_DE_FORA, use: {...devices["Desktop Safari"]}},
+    {name: "webkit", testIgnore: PIXEL, grepInvert: SEM_AS_DE_FORA, use: {...devices["Desktop Safari"], ...(process.env.AUREA_COM_TELA ? {headless: false} : {})}},
   ],
 });

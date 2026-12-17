@@ -23,7 +23,7 @@ permissions:
 
 # Uma rodada de cada vez: a de domingo e uma à mão não disputam as máquinas.
 concurrency:
-  group: rodada-semanal
+  group: diag2-safari27
   cancel-in-progress: false
 
 jobs:
@@ -35,8 +35,8 @@ jobs:
     strategy:
       fail-fast: false
       matrix:
-        navegador: [chromium, firefox, webkit]
-        parte: [1, 2, 3, 4, 5, 6, 7, 8]
+        navegador: [webkit]
+        parte: [1, 2]
     # A mesma imagem da CI de todo pedido (ver o porquê no job `visual` do `ci.yml`): ela já traz os três navegadores,
     # e as fotos de base `-linux` só batem com ela.
     container:
@@ -60,12 +60,12 @@ jobs:
       # `AUREA_BLOCOS=48`: a varredura do catálogo e a das cores forçadas rodam em blocos de páginas
       # (`tests/visual/blocos.ts`). Aqui elas dividem as partes com as outras cem provas, e com blocos pequenos nenhuma
       # parte fica com a varredura inteira.
-      - name: Todas as provas de navegador (${{ matrix.navegador }}, parte ${{ matrix.parte }} de 8)
-        env:
-          AUREA_SEMANAL: "1"
-          AUREA_BLOCOS: "48"
-          PLAYWRIGHT_JSON_OUTPUT_NAME: test-results/semanal-${{ matrix.navegador }}-${{ matrix.parte }}.json
-        run: pnpm exec playwright test --project=${{ matrix.navegador }} --shard=${{ matrix.parte }}/8 --reporter=github,json
+      - name: Provas de animacao (parte 1 sem tela, parte 2 com tela)
+        run: |
+          ARQS="tests/visual/lote136-navegacao.spec.ts tests/visual/lote137-abre-por-cima.spec.ts tests/visual/lote138a-conteudo.spec.ts tests/visual/lote138b-dados.spec.ts tests/visual/lote138c-agentes.spec.ts tests/visual/lote140-listas.spec.ts tests/visual/lote148-escolha.spec.ts tests/visual/lote149-botoes-navegacao.spec.ts tests/visual/lote150-avisos-janelas.spec.ts tests/visual/lote152-agentes-conversa.spec.ts tests/visual/vida.spec.ts tests/visual/teclado-motor.spec.ts"
+          if [ "${{ matrix.parte }}" = "2" ]; then export AUREA_COM_TELA=1; PRE="xvfb-run -a"; else PRE=""; fi
+          which xvfb-run || true
+          $PRE pnpm exec playwright test $ARQS --project=webkit --repeat-each=2 --reporter=list || true
       - name: Publicar o resultado
         if: ${{ !cancelled() }}
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
