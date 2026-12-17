@@ -5,6 +5,7 @@
 // ícone de tocar trocava seco, a mensagem nova aparecia pronta, a faixa de "respondendo" e o código abriam de uma vez, e a
 // galeria não conhecia `minTileWidth`. E com "menos movimento", nada disso anda.
 import {expect, test, type Page} from "@playwright/test";
+import {QUADROS_DO_WEBKIT_27} from "./webkit-27";
 
 const BANCO = "/apps/keyboard-probe/out/conteudo.html";
 // A foto e o vídeo que DEMORAM: o banco os pede em `/teste-138a/`, e a prova atende com 900 ms de atraso.
@@ -103,7 +104,8 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       expect(distintos(s.map((x) => x[1])), JSON.stringify(s.slice(0, 6))).toBeGreaterThan(3);
     });
 
-    test("cartão: com o mouse em cima, sobe com a mola e a foto se aproxima", async ({page}) => {
+    test("cartão: com o mouse em cima, sobe com a mola e a foto se aproxima", async ({page, browserName}) => {
+      test.fixme(browserName === "webkit", QUADROS_DO_WEBKIT_27);
       await abrir(page, q);
       const TOPO = `Math.round(${em("cartao", ".card")}.getBoundingClientRect().top * 10) / 10`;
       const gravando = porQuadro<number>(page, 900, TOPO);

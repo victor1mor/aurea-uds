@@ -1,5 +1,6 @@
 import {test, expect, type Page} from "@playwright/test";
 import {readFileSync} from "node:fs";
+import {QUADRO_DO_VIDEO_NO_WEBKIT_27} from "./webkit-27";
 
 // G-A11Y-04, segunda metade — o teclado que o MOTOR entrega.
 //
@@ -219,7 +220,10 @@ const FOTO = `(sel) => {
   // A PEÇA DE PASSAGEM do deslize (S-04, a classe selection-indicator) entra na fila durante a troca e sai sozinha no
   // fim: enquanto existe, empurra o índice do foco em 1. Medido em 05/11/2026 — o Tabs "respondia" a sete teclas
   // inertes porque a peça saía entre a foto de antes e a de depois. Marcador transitório, como os de baixo: fora da foto.
-  const passagem = (el) => !!el.closest(".selection-indicator");
+  // E a cópia do dígito que SOBE no OTPField (a classe otp-slot-rise, o lote 135), que existe só enquanto a animação roda:
+  // medido no WebKit 27.2 em 17/12/2026 — ela e a marca da casa saíam entre as duas fotos, e o ArrowDown, que não faz nada,
+  // saía como tecla que age.
+  const passagem = (el) => !!el.closest(".selection-indicator,.otp-slot-rise");
   const todos = [...document.querySelectorAll("*")].filter((el) => !passagem(el));
   const partes = [
     "foco:" + (ativo ? todos.indexOf(ativo) + ":" + ativo.tagName + "#" + (ativo.id || "") +
@@ -237,7 +241,7 @@ const FOTO = `(sel) => {
       // transitório não é estado, e uma foto que os inclui fotografa o relógio.
       // (sem crase neste bloco: ele vive dentro de um template literal.)
       if ((a.name.startsWith("aria-") || a.name.startsWith("data-")) &&
-          !/^data-(starting|ending)-style$|^data-sliding$/.test(a.name)) partes.push(el.tagName + a.name + "=" + a.value);
+          !/^data-(starting|ending)-style$|^data-sliding$|^data-rising$/.test(a.name)) partes.push(el.tagName + a.name + "=" + a.value);
     }
     if ("value" in el) partes.push(el.tagName + ":v=" + el.value);
     if ("checked" in el) partes.push(el.tagName + ":c=" + el.checked);
@@ -403,7 +407,7 @@ for (const banco of BANCOS) {
 // O `MediaEmbed` com o quadro local: Enter e Espaço trocam a fachada pelo quadro, o foco vai para ele, e a página que ele
 // carrega é a servida pela prova (o endereço de verdade, nenhuma rede). E nenhum erro de página, com a origem se houver.
 for (const tecla of ["Enter", "Space"] as const) {
-  test(`MediaEmbed: ${tecla} troca a fachada pelo quadro, e o quadro carrega a página local`, async ({page}) => {
+  test(`MediaEmbed: ${tecla} troca a fachada pelo quadro, e o quadro carrega a página local`, async ({page, browserName}) => {
     const erros: string[] = [];
     page.on("pageerror", e => erros.push(comOrigem(page, e)));
     await servirEmbedLocal(page);
@@ -414,7 +418,9 @@ for (const tecla of ["Enter", "Space"] as const) {
     const quadro = page.locator('[data-probe="MediaEmbed"] iframe');
     await expect(quadro).toHaveAttribute("src", /^https:\/\/example\.invalid\/embed/);
     await expect(quadro).toBeFocused();
-    await expect(page.frameLocator('[data-probe="MediaEmbed"] iframe').locator("[data-embed-local]")).toHaveText("local");
+    // A página de dentro do quadro: exceção declarada no WebKit 27.2 (`webkit-27.ts`), e ela aparece no relatório.
+    if (browserName === "webkit") test.info().annotations.push({type: "exceção do WebKit 27.2", description: QUADRO_DO_VIDEO_NO_WEBKIT_27});
+    else await expect(page.frameLocator('[data-probe="MediaEmbed"] iframe').locator("[data-embed-local]")).toHaveText("local");
     expect(erros, `erro de página: ${erros.join(" · ")}`).toEqual([]);
   });
 }

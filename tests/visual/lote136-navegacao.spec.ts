@@ -4,6 +4,7 @@
 // busca pulava de altura e a lateral pulava de largura. E a do primeiro quadro reprova com o defeito que a bancada achou:
 // o motor das abas mostra o painel velho junto do novo por um instante, e a altura ia a 364 e voltava a 266.
 import {expect, test, type Page} from "@playwright/test";
+import {QUADROS_DO_WEBKIT_27} from "./webkit-27";
 
 const BANCO = "/apps/keyboard-probe/out/navegacao.html";
 const abrir = async (page: Page, q = "") => { await page.goto(`${BANCO}${q}`, {waitUntil: "networkidle"}); await page.waitForTimeout(200); };
@@ -77,7 +78,8 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       expect(distintos(hs)).toBeGreaterThan(4);
     });
 
-    test("lateral: a largura anda até a trilha de ícones", async ({page}) => {
+    test("lateral: a largura anda até a trilha de ícones", async ({page, browserName}) => {
+      test.fixme(browserName === "webkit", QUADROS_DO_WEBKIT_27);
       await abrir(page, q);
       const gravando = porQuadro<number>(page, 900, `Math.round(document.querySelector('[data-teste="lateral"] aside, [data-teste="lateral"] .sidebar').getBoundingClientRect().width)`);
       await page.locator('[data-teste="recolher"]').click();

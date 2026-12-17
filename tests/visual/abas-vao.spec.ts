@@ -58,6 +58,14 @@ for (const {tema, marca} of CASOS) {
     await preparar(p, "native-tabs.html", tema, marca);
     // A medida vale para a peça ACESA (o `react-native-web` depois de carregar), não para o HTML de antes dela.
     await p.waitForLoadState("networkidle");
+    // E a página ASSENTADA (17/12/2026): no WebKit 27.2, a rede pára antes de o `react-native-web` terminar de trocar as
+    // peças, e por um instante a página tem as filas em dobro, metade com tamanho zero (medido na CI: 17 filas, vão 0;
+    // 1,5 s depois, 9 filas, todas com 8). Espera-se até nenhuma fila ter tamanho zero — por relógio, não por quadro, porque
+    // o WebKit 27.2 do Linux às vezes deixa de desenhar quadros sozinho.
+    await p.waitForFunction(() => {
+      const filas = [...document.querySelectorAll("[role=tablist]")];
+      return filas.length > 0 && filas.every((l) => l.getBoundingClientRect().height > 0);
+    }, undefined, {polling: 100, timeout: 10_000});
     const vaos = await p.evaluate(() => [...document.querySelectorAll("[role=tablist]")].map((l) => {
       // O painel do nativo é o irmão do rolador que guarda a fila; o vão sai da borda de baixo do rolador (na secundária, o
       // fio de ponta a ponta mora nele, 1 abaixo da fila).

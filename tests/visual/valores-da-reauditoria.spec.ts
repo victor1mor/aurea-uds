@@ -56,7 +56,11 @@ test.describe("web", () => {
     const caixa = (await regiao.boundingBox())!;
     await p.mouse.move(caixa.x + caixa.width / 2, caixa.y + caixa.height / 2);
     // Um passo de rodinha por vez, como a mão: um puxão grande passa pelo topo enquanto a leva anterior ainda carrega.
-    await expect.poll(async () => { await p.mouse.wheel(0, -500); return estado.innerText(); }, {timeout: 30000, intervals: [400]})
+    // 1,5 s entre os passos (17/12/2026): com 0,4 s, no WebKit 27.2, a lista chegava ao topo antes de a leva carregar, a
+    // rodinha passava para a página, e o WebKit mandava os passos seguintes à página (medido na CI). Com 1,5 s, o WebKit e
+    // o Chromium chegam à mensagem 1.
+    test.setTimeout(60_000);
+    await expect.poll(async () => { await p.mouse.wheel(0, -500); return estado.innerText(); }, {timeout: 45000, intervals: [1500]})
       .toMatch(/^On screen: messages 1 to \d+ of 60\.$/);
     // hasMoreBefore=false: nenhum marcador no topo (o de baixo continua, porque há mais embaixo).
     const marcadores = await regiao.locator(".message-more").evaluateAll((ms) => ms.map((m) => {
