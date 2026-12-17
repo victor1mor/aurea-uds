@@ -1,5 +1,6 @@
 import {test, expect} from "@playwright/test";
 import {join} from "node:path";
+import {caminhoDoAxe} from "./axe";
 import {esperarTransicoes} from "./esperar-transicoes";
 
 // AS 13 MARCAS (passo C das cores, 28/10/2026). As 11 da paleta da 1.0 viraram oficiais com o sim do Victor, e a proposta
@@ -16,7 +17,7 @@ import {esperarTransicoes} from "./esperar-transicoes";
 // Provado contra o defeito (28/10/2026): com as 11 marcas nos tokens e o core como estava, reprovou em três bancos — o
 // segmento aceso e o `.eyebrow` do escuro no primário puro (1,56:1 na Cobalt a 4,3:1 na Cyan) e o selo cheio da marca no
 // acento (1,12:1 na Sun do claro, 2,25:1 na Cobalt do escuro). Com a regra do escuro e o selo cheio no primário, passa.
-const AXE = join(process.cwd(), "node_modules/.pnpm/axe-core@4.10.2/node_modules/axe-core/axe.min.js");
+const AXE = caminhoDoAxe;
 const BANCOS = ["paleta", "estilos"] as const;
 export const MARCAS_NOVAS = ["sun", "honey", "orange", "magenta", "violet", "indigo", "cobalt", "cyan", "turquoise", "emerald", "lime"];
 const LETRA_ESCURA = new Set(["", "sun", "honey", "orange", "cyan", "turquoise", "emerald", "lime"]);
