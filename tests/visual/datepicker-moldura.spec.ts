@@ -66,9 +66,14 @@ const abrirCalendario = async (f: FrameLocator) => {
 const dia = (f: FrameLocator, n: number) => f.locator(".date-picker-popover td:not([data-outside]) button").filter({hasText: new RegExp(`^${n}$`)});
 const valor = (f: FrameLocator) => f.locator('input[type="hidden"]').inputValue();
 
-for (const {largura, altura} of [{largura: 1280, altura: 900}, {largura: 375, altura: 812}]) {
-  test.describe(`na página, ${largura} × ${altura}`, () => {
-    test.use({viewport: {width: largura, height: altura}});
+// A reauditoria da Codex de 21/12/2026: o AUR-028 (em 320 a última coluna do intervalo ficava com o centro fora da moldura,
+// e o 15 não recebia o clique pelo centro) e o AUR-029 (com menos movimento, a moldura ficava alta depois de fechar, 485 numa
+// de 270). As duas larguras de antes, com o movimento de sempre; e 375 e 320 com menos movimento. Provado contra o defeito:
+// com o site montado da 39607a7, os testes de 320 (o dia sem clique) e os de menos movimento (a moldura não volta) reprovam.
+for (const {largura, altura, movimento} of [{largura: 1280, altura: 900, movimento: "no-preference"}, {largura: 375, altura: 812, movimento: "no-preference"},
+  {largura: 375, altura: 812, movimento: "reduce"}, {largura: 320, altura: 900, movimento: "reduce"}] as const) {
+  test.describe(`na página, ${largura} × ${altura}${movimento === "reduce" ? ", com menos movimento" : ""}`, () => {
+    test.use({viewport: {width: largura, height: altura}, reducedMotion: movimento});
 
     test("uma data: começo, meio e fim do mês com clique; o Esc devolve o foco; a moldura volta ao tamanho", async ({page: p}) => {
       await p.goto("/apps/catalog/datepicker.html", {waitUntil: "load"});
@@ -96,6 +101,7 @@ for (const {largura, altura} of [{largura: 1280, altura: 900}, {largura: 375, al
     test("o intervalo: 11–15, o calendário aberto depois do primeiro dia, e a troca para 20–24", async ({page: p}) => {
       await p.goto("/apps/catalog/datepicker.html", {waitUntil: "load"});
       const {el, f} = await moldura(p, INTERVALO);
+      const {height: antes, width: largura0} = (await el.boundingBox())!;
       await abrirCalendario(f);
       await diasDentro(p, el, f);
       await dia(f, 11).click();
@@ -111,6 +117,9 @@ for (const {largura, altura} of [{largura: 1280, altura: 900}, {largura: 375, al
       await expect(f.locator(".date-picker-popover")).toHaveCount(0);
       expect(await valor(f)).toBe("2026-08-20/2026-08-24");
       await expect(f.locator("button.date-picker-trigger")).toBeFocused();
+      await expect.poll(async () => (await el.boundingBox())!.height, "a moldura volta à altura de antes").toBe(antes);
+      await expect.poll(async () => (await el.boundingBox())!.width, "e à largura de antes").toBe(largura0);
+      expect(await p.evaluate(() => document.documentElement.scrollWidth - document.documentElement.clientWidth), "nada rola de lado").toBe(0);
     });
   });
 }

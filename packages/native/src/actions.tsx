@@ -489,7 +489,9 @@ function CorpoDoBotao({
         {segurar
           // A janela do cheio tem a largura do botão e CORRE da esquerda (−largura) até o lugar (0); o conteúdo dentro
           // dela anda ao contrário, e por isso fica parado na tela. Só `transform`: anda no motor do aparelho.
-          ? <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+          // `aria-hidden` (o AUR-026): no navegador as duas props do aparelho não escondem, e o nome do botão saía em dobro
+          // ("Hold to delete Hold to delete") — a cópia do cheio entrava na conta. No aparelho, o mesmo que as duas.
+          ? <Animated.View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden
               style={{position: "absolute", left: 0, top: 0, bottom: 0, width: larguraDaCaixa, overflow: "hidden", backgroundColor: corDoCheio.fundo,
                 transform: [{translateX: segurar.progresso.interpolate({inputRange: [0, 1], outputRange: [-larguraDaCaixa, 0]})}]}}>
               <Animated.View style={[s.caixa, caixa, {width: larguraDaCaixa, backgroundColor: "transparent",
@@ -499,7 +501,7 @@ function CorpoDoBotao({
             </Animated.View>
           : null}
         {largura.copia
-          ? <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"
+          ? <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants" aria-hidden
               style={{position: "absolute", left: 0, top: 0, width: 10000, opacity: 0, flexDirection: "row"}}>
               <View onLayout={largura.aoMedirCopia} style={[s.caixa, caixa, formaDoCirculo, {alignSelf: "flex-start"}]}>{largura.copia}</View>
             </View>

@@ -11,7 +11,7 @@
 //
 // Quem pediu menos movimento vê a troca de uma vez (`useReduceMotion`), e, enquanto o sistema não respondeu, também.
 import * as React from "react";
-import {Animated, Easing, Vibration, View, type LayoutChangeEvent, type StyleProp, type TextStyle, type ViewStyle} from "react-native";
+import {Animated, Easing, Platform, Vibration, View, type LayoutChangeEvent, type StyleProp, type TextStyle, type ViewStyle} from "react-native";
 import {estadoAcessivel} from "./estilos.js";
 import {driverNativo, jaNaTela, useReduceMotion} from "./movimento.js";
 import {useAureaTokens} from "./theme.js";
@@ -68,16 +68,24 @@ export function TextoQueTroca({children, render, sentido = 1}: {children: string
     return () => a.stop();
   }, [troca, valores, t.size.durationSlow, t.easing.easeEmphasized]);
   if (!troca) return render(children);
+  // NO NAVEGADOR, O TEXTO É LIDO INTEIRO (o AUR-026, a reauditoria da Codex de 21/12/2026): na troca, cada letra é um
+  // pedaço, e o nome do botão saía soletrado ("D e l e t e d"). As letras ficam escondidas da árvore de acessibilidade e o
+  // texto inteiro fica nela uma vez, recortado num ponto (fora do desenho). No aparelho nada muda.
+  const letras = [...troca.para].map((ch, i) => (
+    <Animated.View key={i} style={{opacity: valores[i], transform: [{translateY: valores[i].interpolate({inputRange: [0, 1], outputRange: [6 * sentido, 0]})}]}}>
+      {render(ch, true)}
+    </Animated.View>
+  ));
+  if (Platform.OS !== "web") return <View style={{flexDirection: "row"}}>{letras}</View>;
   return (
     <View style={{flexDirection: "row"}}>
-      {[...troca.para].map((ch, i) => (
-        <Animated.View key={i} style={{opacity: valores[i], transform: [{translateY: valores[i].interpolate({inputRange: [0, 1], outputRange: [6 * sentido, 0]})}]}}>
-          {render(ch, true)}
-        </Animated.View>
-      ))}
+      <View style={{flexDirection: "row"}} aria-hidden>{letras}</View>
+      <View style={TEXTO_SO_PARA_LEITURA}>{render(troca.para)}</View>
     </View>
   );
 }
+// O texto que só a árvore de acessibilidade lê: um ponto recortado, fora do fluxo (o `sr-only` do navegador).
+const TEXTO_SO_PARA_LEITURA = {position: "absolute", width: 1, height: 1, overflow: "hidden", opacity: 0} as const;
 
 /**
  * A LARGURA ACOMPANHA, COM MOLA. Quando `chave` muda, a caixa guarda a largura de antes, mede a nova numa cópia invisível
