@@ -7571,7 +7571,11 @@ button.tag-main { cursor:pointer; }
 /* A janela abraça o calendário (o `.popover` tem um piso de largura para texto, e aqui não há texto). E é UMA
    superfície só, como na referência: a janela tem o fundo, a sombra e o canto, com recheio 12 (o `p-3` dela); o
    calendário de dentro perde a moldura própria — antes saía caixa dentro de caixa (visto em 13/10/2026). */
-.date-picker-popover { min-width:0; padding:calc(var(--space-3) - var(--border-width)); }
+/* E a largura máxima é o espaço que o motor mede como disponível (`--available-width`, do posicionador da Base UI), e não
+   a tela menos 16 de cada lado do `.popover`: o calendário tem largura fixa (sete colunas de 36) e não quebra linha. Numa
+   tela de 286 (a moldura do exemplo, a 320 de tela) o limite da tela dava 254, e a grade (274) passava da janela — o AUR-028,
+   a reauditoria da Codex de 21/12/2026. Sem o motor (sem a variável), vale o limite do `.popover`. */
+.date-picker-popover { min-width:0; max-width:var(--available-width,calc(100vw - 2 * var(--space-4))); padding:calc(var(--space-3) - var(--border-width)); }
 .date-picker-popover > .calendar { padding:0; border:0; border-radius:0; background:transparent; }
 .select-value { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .select-value[data-placeholder] { color:var(--muted-foreground); }
@@ -9296,11 +9300,6 @@ button.graph-node-body { cursor:pointer; }
    o próprio arranjo (a lateral, o AppShell) e quem traz o h1 do documento (a abertura de página, que rola dentro da
    moldura — centralizada, ela passava 372 da caixa por cima, onde a rolagem não alcança). */
 .embed-doc { min-height:100dvh; display:flex; flex-direction:column; background:var(--surface-inset); }
-/* A JANELINHA NA MOLDURA (o AUR-028, a reauditoria da Codex de 21/12/2026). O core limita a janelinha a `100vw` menos 16
-   de cada lado — a margem da TELA do celular. Dentro da moldura, o `100vw` é a largura da moldura, e não a da tela: numa
-   moldura de 286 (a de 320 de tela) o calendário (274) ficava limitado a 254, e a grade passava da caixa dele. Na moldura, a
-   margem é a pequena da escala; na tela de verdade, a do core continua. */
-.embed-doc .popover { max-width:calc(100vw - 2 * var(--space-1)); }
 .example { display:grid; gap:var(--space-3); margin-top:var(--space-5); }
 .example h3 { margin:0; font-family:var(--font-heading); font-size:var(--text-xl); line-height:var(--text-xl-leading); font-weight:var(--weight-semibold); }
 .facts { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--space-3) var(--space-5); margin:0; }

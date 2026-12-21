@@ -7056,7 +7056,11 @@ button.tag-main { cursor:pointer; }
 /* A janela abraça o calendário (o `.popover` tem um piso de largura para texto, e aqui não há texto). E é UMA
    superfície só, como na referência: a janela tem o fundo, a sombra e o canto, com recheio 12 (o `p-3` dela); o
    calendário de dentro perde a moldura própria — antes saía caixa dentro de caixa (visto em 13/10/2026). */
-.date-picker-popover { min-width:0; padding:calc(var(--space-3) - var(--border-width)); }
+/* E a largura máxima é o espaço que o motor mede como disponível (`--available-width`, do posicionador da Base UI), e não
+   a tela menos 16 de cada lado do `.popover`: o calendário tem largura fixa (sete colunas de 36) e não quebra linha. Numa
+   tela de 286 (a moldura do exemplo, a 320 de tela) o limite da tela dava 254, e a grade (274) passava da janela — o AUR-028,
+   a reauditoria da Codex de 21/12/2026. Sem o motor (sem a variável), vale o limite do `.popover`. */
+.date-picker-popover { min-width:0; max-width:var(--available-width,calc(100vw - 2 * var(--space-4))); padding:calc(var(--space-3) - var(--border-width)); }
 .date-picker-popover > .calendar { padding:0; border:0; border-radius:0; background:transparent; }
 .select-value { flex:1; min-width:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; }
 .select-value[data-placeholder] { color:var(--muted-foreground); }
