@@ -9296,6 +9296,11 @@ button.graph-node-body { cursor:pointer; }
    o próprio arranjo (a lateral, o AppShell) e quem traz o h1 do documento (a abertura de página, que rola dentro da
    moldura — centralizada, ela passava 372 da caixa por cima, onde a rolagem não alcança). */
 .embed-doc { min-height:100dvh; display:flex; flex-direction:column; background:var(--surface-inset); }
+/* A JANELINHA NA MOLDURA (o AUR-028, a reauditoria da Codex de 21/12/2026). O core limita a janelinha a `100vw` menos 16
+   de cada lado — a margem da TELA do celular. Dentro da moldura, o `100vw` é a largura da moldura, e não a da tela: numa
+   moldura de 286 (a de 320 de tela) o calendário (274) ficava limitado a 254, e a grade passava da caixa dele. Na moldura, a
+   margem é a pequena da escala; na tela de verdade, a do core continua. */
+.embed-doc .popover { max-width:calc(100vw - 2 * var(--space-1)); }
 .example { display:grid; gap:var(--space-3); margin-top:var(--space-5); }
 .example h3 { margin:0; font-family:var(--font-heading); font-size:var(--text-xl); line-height:var(--text-xl-leading); font-weight:var(--weight-semibold); }
 .facts { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--space-3) var(--space-5); margin:0; }

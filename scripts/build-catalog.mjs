@@ -2201,6 +2201,11 @@ const chrome = `
    o próprio arranjo (a lateral, o AppShell) e quem traz o h1 do documento (a abertura de página, que rola dentro da
    moldura — centralizada, ela passava 372 da caixa por cima, onde a rolagem não alcança). */
 .embed-doc { min-height:100dvh; display:flex; flex-direction:column; background:var(--surface-inset); }
+/* A JANELINHA NA MOLDURA (o AUR-028, a reauditoria da Codex de 21/12/2026). O core limita a janelinha a \`100vw\` menos 16
+   de cada lado — a margem da TELA do celular. Dentro da moldura, o \`100vw\` é a largura da moldura, e não a da tela: numa
+   moldura de 286 (a de 320 de tela) o calendário (274) ficava limitado a 254, e a grade passava da caixa dele. Na moldura, a
+   margem é a pequena da escala; na tela de verdade, a do core continua. */
+.embed-doc .popover { max-width:calc(100vw - 2 * var(--space-1)); }
 .example { display:grid; gap:var(--space-3); margin-top:var(--space-5); }
 .example h3 { margin:0; font-family:var(--font-heading); font-size:var(--text-xl); line-height:var(--text-xl-leading); font-weight:var(--weight-semibold); }
 .facts { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--space-3) var(--space-5); margin:0; }
@@ -2775,36 +2780,38 @@ const ajustaMoldura = f => {
   if (!doc || !doc.body || !alto) return;
   const janela = alturaDaJanela(doc);
   const guardar = () => { if (!antesDaJanela.has(f)) antesDaJanela.set(f, {bloco: f.style.blockSize, altura: f.dataset.altura, alto,
-    recuo: doc.body.style.paddingBlockEnd, largura: f.style.inlineSize, margem: f.style.marginInline, alarga: 0, cortes: null,
-    larguraDoDoc: doc.documentElement.clientWidth, ateABorda: (r => Math.max(0, Math.floor(Math.min(r.left,
-      document.documentElement.clientWidth - r.right))))(f.getBoundingClientRect())}); return antesDaJanela.get(f); };
+    recuo: doc.body.style.paddingBlockEnd, largura: f.style.inlineSize, margem: f.style.marginInline, alarga: 0,
+    larguraDoDoc: doc.documentElement.clientWidth, cartao: 0, margemDoCartao: f.closest(".demo")?.style.marginInline,
+    // o cartão alarga no máximo até as bordas da caixa em volta dele (a do exemplo), e nunca passa da página
+    ateABorda: (c => { if (!c) return 0; const r = c.getBoundingClientRect(), p = c.parentElement.getBoundingClientRect();
+      return Math.max(0, Math.floor(Math.min(r.left - Math.max(p.left, 0), Math.min(p.right, document.documentElement.clientWidth) - r.right))); })(
+      f.closest(".demo"))}); return antesDaJanela.get(f); };
   // Na largura, a moldura toma o recheio da caixa do exemplo (40 de cada lado, no arranjo empilhado), e só o que falta;
   // nunca devolve enquanto a janelinha está aberta (a medida seguinte, já com o lugar, diz que não falta nada).
   if (janela.falta > 1) {
     const antes = guardar();
     const recheio = parseFloat(getComputedStyle(f.parentElement).paddingInlineStart) || 0;
     let alarga = Math.min(recheio, antes.alarga + Math.ceil(janela.falta));
-    // ALÉM DO CARTÃO (o AUR-028, a reauditoria da Codex de 21/12/2026): em 320 o recheio inteiro dá à moldura 270, e o
-    // calendário pede 276 e a folga do motor (o \`collisionPadding\` padrão da Base UI 1.9.0, 5) — a última coluna de dias
-    // saía pela direita, com o centro fora da moldura. Quando o recheio já foi todo e o desenho da janelinha ainda passa da
-    // borda do documento, a moldura passa da borda do cartão o quanto ele passa (a medida vai a zero quando cabe: não soma
-    // sem fim), sem passar da borda da página (nada rola de lado); o cartão e a caixa da prévia deixam de cortá-la enquanto
-    // a janelinha está aberta, sem crescer junto (\`min-width:0\`). Ao fechar, tudo volta. Até o recheio, a conta é a de sempre.
-    // A conta é contra a largura PEDIDA (a de antes de abrir e o que já se alargou), e não contra a medida: logo depois de a
-    // moldura alargar, a moldura e o documento de dentro ainda dizem a largura de antes (245 numa moldura que vai a 325,
-    // medido no Chromium) — somar contra essa medida alargava a cada aviso, até a borda da página. E só depois de o recheio
-    // inteiro já ter sido pedido. O desenho fica no mesmo lugar do documento quando a moldura alarga (a peça está a um
-    // recheio fixo da borda da esquerda): cada lado alarga a metade do que passa.
-    const passa = Math.ceil(Math.max(0, janela.direita + 5 - (antes.larguraDoDoc + 2 * antes.alarga)) / 2);
-    if (antes.alarga >= recheio && passa > 0) alarga = Math.max(alarga, Math.min(antes.ateABorda, antes.alarga + passa));
     if (alarga > antes.alarga) {
       antes.alarga = alarga;
       f.style.marginInline = -alarga + "px";
       f.style.inlineSize = "calc(100% + " + 2 * alarga + "px)";
-      if (alarga > recheio && !antes.cortes) {
-        antes.cortes = [f.parentElement, f.parentElement.parentElement].filter(Boolean).map(e => [e, e.style.overflow, e.style.minWidth]);
-        for (const [e] of antes.cortes) { e.style.overflow = "visible"; e.style.minWidth = "0"; }
-      }
+    }
+    // O CARTÃO ALARGA (o AUR-028, a reauditoria da Codex de 21/12/2026): em 320 o recheio inteiro dá à moldura 270, e o
+    // calendário pede 276 e a folga do motor (o \`collisionPadding\` padrão da Base UI 1.9.0, 5 de cada lado) — a última
+    // coluna de dias saía pela direita, com o centro fora da moldura. Quando o recheio já foi todo e o desenho da janelinha
+    // ainda passa da borda do documento, o CARTÃO do exemplo inteiro alarga por igual dos dois lados o que falta (as bordas
+    // ficam retas de cima a baixo), no máximo até as bordas da caixa em volta dele e sem passar da página (nada rola de
+    // lado). Ao fechar, ele volta.
+    // A conta é contra a largura PEDIDA, e não contra a medida: logo depois de alargar, a moldura e o documento de dentro
+    // ainda dizem a largura de antes (245 numa moldura que vai a 325, medido no Chromium) — somar contra essa medida
+    // alargava a cada aviso. O desenho fica no mesmo lugar do documento quando a moldura alarga (a peça está a um recheio
+    // fixo da borda da esquerda): cada lado alarga a metade do que passa.
+    const cartao = f.closest(".demo");
+    const passa = Math.ceil(Math.max(0, janela.direita + 5 - (antes.larguraDoDoc + 2 * (antes.alarga + antes.cartao))) / 2);
+    if (cartao && antes.alarga >= recheio && passa > 0) {
+      const novo = Math.min(antes.ateABorda, antes.cartao + passa);
+      if (novo > antes.cartao) { antes.cartao = novo; cartao.style.marginInline = -novo + "px"; }
     }
   }
   if (janela.precisa > alto + 1) {
@@ -2822,7 +2829,7 @@ const ajustaMoldura = f => {
     f.style.blockSize = antes.bloco;
     f.style.inlineSize = antes.largura;
     f.style.marginInline = antes.margem;
-    if (antes.cortes) for (const [e, o, m] of antes.cortes) { e.style.overflow = o; e.style.minWidth = m; }
+    if (antes.cartao) f.closest(".demo").style.marginInline = antes.margemDoCartao ?? "";
     if (antes.altura === undefined) delete f.dataset.altura; else f.dataset.altura = antes.altura;
     // e mede de novo com a altura de antes: o conteúdo pode ter crescido enquanto a janelinha estava aberta
     requestAnimationFrame(() => ajustaMoldura(f));
