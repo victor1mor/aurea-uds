@@ -107,6 +107,12 @@ for (const {largura, altura, movimento} of [{largura: 1280, altura: 900, movimen
       await dia(f, 11).click();
       await expect(f.locator(".date-picker-popover table"), "o primeiro dia não fecha").toBeVisible();
       await diasDentro(p, el, f);
+      // E alinhado (o AUR-028, 21/12/2026): a moldura nunca passa da borda do cartão do exemplo, e o cartão não passa da
+      // caixa em volta dele — a primeira versão do conserto passava, e a tela ficava torta.
+      expect(await el.evaluate((m) => { const r = m.getBoundingClientRect(), c = m.closest(".demo")!.getBoundingClientRect(),
+        q = m.closest(".demo")!.parentElement!.getBoundingClientRect();
+        return r.left >= c.left - 0.5 && r.right <= c.right + 0.5 && c.left >= q.left - 0.5 && c.right <= q.right + 0.5; }),
+        "a moldura dentro do cartão, e o cartão dentro da caixa").toBe(true);
       await dia(f, 15).click();
       await expect(f.locator(".date-picker-popover")).toHaveCount(0);
       expect(await valor(f)).toBe("2026-08-11/2026-08-15");
