@@ -24,7 +24,7 @@
 // altura da barra de status. É pergunta para o `apps/native-smoke`, não para o dublê.
 import * as React from "react";
 import {
-  Animated, Easing, Linking, Modal, Pressable, ScrollView, View, useWindowDimensions,
+  Animated, Easing, Linking, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions,
   type GestureResponderEvent, type LayoutChangeEvent,
 } from "react-native";
 import Svg, {Path} from "react-native-svg";
@@ -385,10 +385,16 @@ export function CamadaPresa({c, side, seta = false, menu = false, label, testID,
     // Antes de medido, invisível: é a medida dele que diz onde ele vai.
     : {opacity: 0};
 
+  // O NOME DA JANELA (o AUR-025, a reauditoria da Codex de 21/12/2026): no navegador, o `Modal` do react-native-web é quem
+  // tem o papel `dialog` (com `aria-modal`), e o rótulo ficava só no painel de dentro — a janela do calendário e a do relógio
+  // do `DatePicker` não tinham nome, e o axe acusava `aria-dialog-name`. O rótulo vai também para o `Modal`, que o repassa ao
+  // elemento do `dialog`. Só no navegador (no aparelho o `Modal` não tem esse papel, e nada muda) e só fora do menu (o menu
+  // tem o papel e o nome dele no painel).
+  const nomeDaJanela: object = Platform.OS === "web" && !menu && label ? {"aria-label": label} : {};
   return (
     <ForaDaMarca>
     <Modal visible={c.aberto || saindo} transparent animationType="none" statusBarTranslucent
-           navigationBarTranslucent onRequestClose={c.fechar} testID={testID}>
+           navigationBarTranslucent onRequestClose={c.fechar} testID={testID} {...nomeDaJanela}>
       {c.aberto || saindo ? (
         <View style={s.camada} pointerEvents={saindo ? "none" : "auto"}>
           {/* O fundo é transparente, como o da referência: o painel não escurece a tela. Ele só

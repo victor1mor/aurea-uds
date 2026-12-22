@@ -24,7 +24,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 // do Android (o padrão das versões novas) contam; num app sem ela, o painel pode sair deslocado pela
 // altura da barra de status. É pergunta para o `apps/native-smoke`, não para o dublê.
 import * as React from "react";
-import { Animated, Easing, Linking, Modal, Pressable, ScrollView, View, useWindowDimensions, } from "react-native";
+import { Animated, Easing, Linking, Modal, Platform, Pressable, ScrollView, View, useWindowDimensions, } from "react-native";
 import Svg, { Path } from "react-native-svg";
 import { SafeAreaInsetsContext, initialWindowMetrics } from "react-native-safe-area-context";
 import { canto, criarFolha, estadoAcessivel, dentroDaBorda, letraDoToken } from "./estilos.js";
@@ -345,7 +345,13 @@ export function CamadaPresa({ c, side, seta = false, menu = false, label, testID
         }
         // Antes de medido, invisível: é a medida dele que diz onde ele vai.
         : { opacity: 0 };
-    return (_jsx(ForaDaMarca, { children: _jsx(Modal, { visible: c.aberto || saindo, transparent: true, animationType: "none", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: c.fechar, testID: testID, children: c.aberto || saindo ? (_jsxs(View, { style: s.camada, pointerEvents: saindo ? "none" : "auto", children: [_jsx(Pressable, { style: s.fundoDeToque, onPress: saindo ? undefined : c.fechar, accessible: false, testID: testID ? `${testID}-fundo` : undefined }), _jsxs(Animated.View, { testID: testID ? `${testID}-painel` : undefined, onLayout: saindo ? undefined : c.aoMedirPainel, onAccessibilityEscape: saindo ? undefined : c.fechar, pointerEvents: pos && !saindo ? "auto" : "none", accessibilityRole: menu ? "menu" : undefined, accessibilityLabel: label, style: [
+    // O NOME DA JANELA (o AUR-025, a reauditoria da Codex de 21/12/2026): no navegador, o `Modal` do react-native-web é quem
+    // tem o papel `dialog` (com `aria-modal`), e o rótulo ficava só no painel de dentro — a janela do calendário e a do relógio
+    // do `DatePicker` não tinham nome, e o axe acusava `aria-dialog-name`. O rótulo vai também para o `Modal`, que o repassa ao
+    // elemento do `dialog`. Só no navegador (no aparelho o `Modal` não tem esse papel, e nada muda) e só fora do menu (o menu
+    // tem o papel e o nome dele no painel).
+    const nomeDaJanela = Platform.OS === "web" && !menu && label ? { "aria-label": label } : {};
+    return (_jsx(ForaDaMarca, { children: _jsx(Modal, { visible: c.aberto || saindo, transparent: true, animationType: "none", statusBarTranslucent: true, navigationBarTranslucent: true, onRequestClose: c.fechar, testID: testID, ...nomeDaJanela, children: c.aberto || saindo ? (_jsxs(View, { style: s.camada, pointerEvents: saindo ? "none" : "auto", children: [_jsx(Pressable, { style: s.fundoDeToque, onPress: saindo ? undefined : c.fechar, accessible: false, testID: testID ? `${testID}-fundo` : undefined }), _jsxs(Animated.View, { testID: testID ? `${testID}-painel` : undefined, onLayout: saindo ? undefined : c.aoMedirPainel, onAccessibilityEscape: saindo ? undefined : c.fechar, pointerEvents: pos && !saindo ? "auto" : "none", accessibilityRole: menu ? "menu" : undefined, accessibilityLabel: label, style: [
                             s.painel, menu ? s.painelMenu : s.painelPopover,
                             { left: recuo.left, top: recuo.top,
                                 maxWidth: W - recuo.left - recuo.right, maxHeight: H - recuo.top - recuo.bottom },

@@ -335,11 +335,13 @@ function CorpoDoBotao({ children, appearance: aparenciaPedida, tone: tomPedido, 
         ], ...rest, children: _jsxs(CaixaDoBotao, { onLayout: (e) => { largura.aoMedir(e); setLarguraDaCaixa(e.nativeEvent.layout.width); }, style: [s.caixa, caixa, fundoQueMuda !== caixa.backgroundColor ? { backgroundColor: fundoQueMuda } : null, formaDoCirculo, acabamento, largura.estilo, segurar && { overflow: "hidden", transform: [{ translateX: segurar.balanco }] }], ...marcaDoAcabamento, children: [linha(corDoTexto, true), fantasmas, segurar
                     // A janela do cheio tem a largura do botão e CORRE da esquerda (−largura) até o lugar (0); o conteúdo dentro
                     // dela anda ao contrário, e por isso fica parado na tela. Só `transform`: anda no motor do aparelho.
-                    ? _jsx(Animated.View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: { position: "absolute", left: 0, top: 0, bottom: 0, width: larguraDaCaixa, overflow: "hidden", backgroundColor: corDoCheio.fundo,
+                    // `aria-hidden` (o AUR-026): no navegador as duas props do aparelho não escondem, e o nome do botão saía em dobro
+                    // ("Hold to delete Hold to delete") — a cópia do cheio entrava na conta. No aparelho, o mesmo que as duas.
+                    ? _jsx(Animated.View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", "aria-hidden": true, style: { position: "absolute", left: 0, top: 0, bottom: 0, width: larguraDaCaixa, overflow: "hidden", backgroundColor: corDoCheio.fundo,
                             transform: [{ translateX: segurar.progresso.interpolate({ inputRange: [0, 1], outputRange: [-larguraDaCaixa, 0] }) }] }, children: _jsx(Animated.View, { style: [s.caixa, caixa, { width: larguraDaCaixa, backgroundColor: "transparent",
                                     transform: [{ translateX: segurar.progresso.interpolate({ inputRange: [0, 1], outputRange: [larguraDaCaixa, 0] }) }] }], children: linha(corDoCheio.texto, false) }) })
                     : null, largura.copia
-                    ? _jsx(View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", style: { position: "absolute", left: 0, top: 0, width: 10000, opacity: 0, flexDirection: "row" }, children: _jsx(View, { onLayout: largura.aoMedirCopia, style: [s.caixa, caixa, formaDoCirculo, { alignSelf: "flex-start" }], children: largura.copia }) })
+                    ? _jsx(View, { pointerEvents: "none", accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants", "aria-hidden": true, style: { position: "absolute", left: 0, top: 0, width: 10000, opacity: 0, flexDirection: "row" }, children: _jsx(View, { onLayout: largura.aoMedirCopia, style: [s.caixa, caixa, formaDoCirculo, { alignSelf: "flex-start" }], children: largura.copia }) })
                     : null] }) }));
 }
 /** Botão-texto sem recuo nem caixa, alinhado com o texto em volta. O `LinkButton` da referência. */

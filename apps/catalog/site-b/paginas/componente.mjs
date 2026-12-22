@@ -8,7 +8,7 @@
 // anterior e o próximo.
 //
 // Os hooks (a área Hooks) passam por aqui também (a chave "componente"); eles não têm desenho B e continuam como eram.
-import {abertura, secao, anteriorProximo, achar, todos, filhos, texto, desenhar, porExtenso, dois, exemploPrincipal, cartaoRelacionado} from "./_grupo-1.mjs";
+import {abertura, secao, anteriorProximo, achar, todos, filhos, texto, desenharCopia, porExtenso, dois, exemploPrincipal, cartaoRelacionado} from "./_grupo-1.mjs";
 
 const MATURIDADE = {Stable: "success", Universal: "primary", Ready: "info", Draft: "warning", Deprecated: "danger"};
 // Os estados que o palco liga e desliga, quando a ficha tem a prop (na ordem do desenho: loading, disabled, leadingIcon).
@@ -158,6 +158,14 @@ function palcoDeTestes(site, f, linhaDoImport) {
     const pV = f.variantProp || "variant", pT = f.sizeProp || "size";
     const doExemplo = [...new Map(daPeca.filter(e => typeof e.props[pV] === "string").map(e => [e.props[pV], e])).entries()];
     const variacoes = nomeDaProp(pV) ? (doExemplo.length > 1 ? doExemplo : (f.variants || []).map(v => [v, daPeca[0]])).slice(0, MAX_VARIACOES) : [];
+    // A variante que vem da FICHA numa peça cujo exemplo fixa outra prop do MESMO eixo (o AUR-036, a reauditoria da Codex de
+    // 21/12/2026): o exemplo principal do `Chip` é `<Chip tone="success">`, o `tone` vence o `variant` (a precedência pública
+    // do `Badge`), e as oito escolhas do Playground saíam verdes, com o código `tone="success" variant="danger"`. Essa prop
+    // (a que guarda um dos valores da própria escala de variantes) sai da forma; a escolhida é a única fonte do tom.
+    const doMesmoEixo = doExemplo.length > 1 || variacoes.length < 2 ? [] : Object.keys(daPeca[0].props).filter(n => n !== pV && n !== pT
+      && typeof daPeca[0].props[n] === "string" && (f.variants || []).includes(daPeca[0].props[n]));
+    const semOMesmoEixo = el => doMesmoEixo.length
+      ? {...el, props: Object.fromEntries(Object.entries(el.props).filter(([n]) => !doMesmoEixo.includes(n)))} : el;
     const tamanhos = nomeDaProp(pT) ? (f.sizes || []) : [];
     // Só a prop do TIPO certo: o `loading` do `Image` é "lazy" | "eager", não um estado. E só a que existe NA WEB: o
     // `invalid` do `Input` é do nativo ("Native only" na ficha), e na web ele ia para o DOM (AUR-013).
@@ -180,7 +188,8 @@ function palcoDeTestes(site, f, linhaDoImport) {
       estados: estados.map(([n]) => n)};
     // Cada combinação dos estados é um número: o bit n liga o estado n.
     try {
-      for (const [v, el] of listaV) for (const t of listaT) for (let bits = 0; bits < 2 ** estados.length; bits++) {
+      for (const [v, daLista] of listaV) for (const t of listaT) for (let bits = 0; bits < 2 ** estados.length; bits++) {
+        const el = v != null ? semOMesmoEixo(daLista) : daLista;
         const props = {};
         if (v != null) props[pV] = v;
         if (t != null) props[pT] = t;
@@ -193,7 +202,7 @@ function palcoDeTestes(site, f, linhaDoImport) {
         const {codigo, usados: todosOsUsados} = codigoDe(f, el, props, site.nomeDoComponente);
         const doReact = todosOsUsados.filter(n => n.startsWith("type ")).map(n => n.slice(5));
         const usados = todosOsUsados.filter(n => !n.startsWith("type "));
-        formas.push({chave, html: desenhar(site, elemento, `palco-${slug(f.name)}-${formas.length}-`),
+        formas.push({chave, html: desenharCopia(site, elemento, `palco-${slug(f.name)}-${formas.length}-`),
           codigo: `${doReact.length ? `import type {${doReact.join(", ")}} from "react";\n` : ""}${site.importsDe(usados, "web", f.name)}\n\nexport function Example() {\n  return ${codigo.includes("\n")
             ? `(\n    ${codigo.replace(/\n/g, "\n    ")}\n  )` : codigo};\n}`});
       }
@@ -205,7 +214,7 @@ function palcoDeTestes(site, f, linhaDoImport) {
     }
   }
   // Sem formas: a peça do exemplo principal, parada (o vivo dela está no Usage).
-  const parada = !formas.length && arvore ? (() => { try { return desenhar(site, arvore, `palco-${slug(f.name)}-`); } catch { return null; } })() : null;
+  const parada = !formas.length && arvore ? (() => { try { return desenharCopia(site, arvore, `palco-${slug(f.name)}-`); } catch { return null; } })() : null;
   // A peça do palco é uma CÓPIA da do Usage, e fica parada (`inert`): sem isso o leitor de tela ouviria duas vezes a mesma
   // região, o mesmo nome (o axe pegou na `Table`). A viva, com o código inteiro, está no Usage, logo abaixo. Sem formas, o
   // código é só o import (um gatilho de janela parado aqui, com o código da janela, pareceria quebrado).

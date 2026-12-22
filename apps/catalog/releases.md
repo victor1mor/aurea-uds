@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.116.1
+
+December 22, 2026
+
+The native DatePicker and hold-to-confirm button are named correctly in the browser, the web calendar fits narrow spaces, and chart labels keep their colour with Recharts 3.11.
+
+[Read full release notes →](https://aureauds.dev/release-v0-116-1.md)
+
 ## v0.116.0
 
 December 15, 2026

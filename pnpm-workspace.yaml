@@ -92,6 +92,13 @@ overrides:
   # uma, dentro do `^6` e do `^7` de quem pede. Saem quando os de cima pedirem as corrigidas sozinhos.
   'semver@>=6.0.0 <6.3.2': '^6.3.2'
   'semver@>=7.0.0 <7.8.6': '^7.8.6'
+  # 22/12/2026: GHSA-rwwr-mcmf-whxp (high; a faixa mudou em 21/12 e reprovou a CI do pedido #216 sem nenhuma dependencia
+  # nossa mudar): plist <5.0.1 le um arquivo binario pequeno em recursao sem limite e derruba o Node. Lido em
+  # `gh api advisories/GHSA-rwwr-mcmf-whxp`. Na arvore so' a 3.1.1, por um caminho e so' de FERRAMENTA: @aurea-uds/native
+  # (devDependencies) > expo > @expo/config-plugins > xcode > simple-plist 1.3.1, que pede `^3.0.5`; nenhum tarball a
+  # contem (`pnpm audit --prod` da zero). E' salto de versao maior e a 5 e' so' ESM: medido no Node 24, o simple-plist
+  # (CommonJS) a carrega com `require` e le, escreve e le de volta o mesmo conteudo. Sai quando o de cima pedir a corrigida.
+  'plist@<5.0.1': '^5.0.1'
 
 auditConfig:
   # SEM ACEITE NENHUM desde 06/11/2026 (a auditoria externa, A-004). Os tres que havia morreram, cada um medido:

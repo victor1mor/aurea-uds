@@ -47,6 +47,26 @@ export const texto = el => el == null || el === false ? "" : typeof el === "stri
 export const desenhar = (site, elemento, prefixo) => renderToStaticMarkup(
   site.h(site.A.AureaProvider, {spriteUrl: ""}, elemento), {identifierPrefix: prefixo});
 
+// A CÓPIA PARADA (inerte) de uma peça leva `id` PRÓPRIOS (o AUR-024, a reauditoria da Codex de 21/12/2026). O `id` que a
+// peça escreve fixo — o painel do menu do `Header` (`aurea-header-menu`), a gaveta do `AppShell` — saía igual na cópia do
+// Playground e na peça viva do Usage; o documento tem um `id` só por nome, e o gatilho vivo (`popovertarget`) achava o
+// painel da CÓPIA, que vem antes: abria o painel inerte, o Tab caía fora e o Pricing não recebia o clique. Aqui cada `id` da
+// cópia ganha o prefixo dela, e as referências DENTRO da cópia acompanham — a cópia continua coerente, e a peça viva fica
+// com o `id` que o consumidor escreveu.
+const REFERE_ID = ["for", "popovertarget", "commandfor", "aria-controls", "aria-labelledby", "aria-describedby", "aria-owns",
+  "aria-activedescendant", "aria-details", "aria-errormessage", "aria-flowto", "list", "form", "headers"];
+export function isolarIds(html, prefixo) {
+  const ids = new Set([...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]).filter(id => !id.startsWith(prefixo)));
+  if (!ids.size) return html;
+  const novo = id => ids.has(id) ? prefixo + id : id;
+  return html.replace(new RegExp(`\\s(id|${REFERE_ID.join("|")})="([^"]*)"`, "g"),
+    (_, nome, valor) => ` ${nome}="${nome === "id" ? novo(valor) : valor.split(/\s+/).map(novo).join(" ")}"`)
+    // e o que aponta por `#`: o degradê e a máscara do SVG (`url(#…)`) e o `href="#…"` de dentro da cópia
+    .replace(/url\(#([^)"']+)\)/g, (m, id) => ids.has(id) ? `url(#${prefixo}${id})` : m)
+    .replace(/(\s(?:xlink:)?href)="#([^"]+)"/g, (m, nome, id) => ids.has(id) ? `${nome}="#${prefixo}${id}"` : m);
+}
+export const desenharCopia = (site, elemento, prefixo) => isolarIds(desenhar(site, elemento, prefixo), prefixo);
+
 // O número por extenso do título ("Fourteen ways to use it."), como no desenho.
 const EXTENSO = ["Zero", "One", "Two", "Three", "Four", "Five", "Six", "Seven", "Eight", "Nine", "Ten", "Eleven", "Twelve",
   "Thirteen", "Fourteen", "Fifteen", "Sixteen", "Seventeen", "Eighteen", "Nineteen", "Twenty"];
@@ -123,7 +143,7 @@ export function cartaoRelacionado(site, r) {
   const {h, A, slug} = site;
   const ex = exemploPrincipal(r.name);
   let previa = null;
-  try { previa = ex?.render && !ex.embed && !ex.prerender ? desenhar(site, ex.render(), `rel-${slug(r.name)}-`) : null; } catch { previa = null; }
+  try { previa = ex?.render && !ex.embed && !ex.prerender ? desenharCopia(site, ex.render(), `rel-${slug(r.name)}-`) : null; } catch { previa = null; }
   // O link cobre o cartão por um pseudo-elemento (como o da All Components): a peça de verdade, com botões, não pode
   // morar DENTRO de um <a>.
   return h(A.Card, {key: r.name, variant: "interactive", lift: true, className: "comp-rel", render: h("div")},
