@@ -278,6 +278,7 @@ Victor a versão mais nova no começo da sessão**: ela é atualizada pela sess�
 | `0.115.0` | As correções da auditoria independente da Codex, a segunda leva (o lote C, o que muda aparência, e o lote D, o site montado do npm) — pedido #208. **Publicada em 12/12/2026** (entre 13:43 e 13:45, Brasília, medido no npm), pela publicação em etapa. |
 | `0.115.1` | As correções da revalidação independente da Codex da 0.115.0 — pedido #209. **Publicada em 14/12/2026** (às 08:24, Brasília, medido no npm), pela publicação em etapa. |
 | `0.116.0` | As correções da reauditoria independente da Codex da 0.115.1; entre elas, o `DatePicker` do nativo no navegador com o calendário e o seletor de hora da Aurea — pedido #210. **Publicada em 16/12/2026** (entre 12:00 e 12:02, Brasília, medido no npm), pela publicação em etapa. |
+| `0.116.1` | As seis correções da reauditoria independente da Codex de 21/12/2026 (AUR-024, 025, 026, 028, 029 e 036), revalidadas por ela antes de publicar, e a cor dos rótulos do gráfico com o Recharts 3.11 — pedido #216. **Publicada em 22/12/2026** (entre 11:38 e 11:39, Brasília, medido no npm), pela publicação em etapa. |
 O detalhe de cada versão está no [`CHANGELOG.md`](CHANGELOG.md).
 
 **A fila inteira, com a pesquisa de como as referências fazem cada item, está fora do
@@ -1300,6 +1301,12 @@ referências). Peça ao Victor o documento de achados mais novo para conferir se
    junção do pedido #209. O registro entrou no pedido do registro de 16/12/2026. O detalhe está no `CHANGELOG.md`.
 105. **`0.116.0`** — as correções da reauditoria independente da Codex da 0.115.1; o `DatePicker` do nativo, no navegador, abre o calendário e o seletor de hora da Aurea (*"eu quero nosso próprio"*, 12/12/2026). **Publicada em 16/12/2026** (entre 12:00 e 12:02, Brasília, medido no npm), pela publicação em etapa, da
    junção do pedido #210. O registro entrou no pedido do registro de 16/12/2026. O detalhe está no `CHANGELOG.md`.
+106. **`0.116.1`** — as seis correções da reauditoria independente da Codex de 21/12/2026, revalidadas por ela no candidato
+   `7ffea18`. ⚠ **As lições:** (1) dentro de uma moldura (`iframe`), `100vw` e `100dvh` são os da moldura, e logo depois de ela mudar
+   de tamanho o documento de dentro ainda mede o de antes — a conta usa o tamanho pedido, não o medido; (2) o site não estiliza
+   por dentro de uma peça (o check 52): a causa do calendário cortado estava no core; (3) um alerta de segurança novo reprovou a
+   CI entre o preparo e o pedido (o `plist`): corrigido por override, com os sete tarballs byte a byte iguais. **Publicada em
+   22/12/2026** (entre 11:38 e 11:39, Brasília, medido no npm), pela publicação em etapa, da junção do pedido #216.
 
 **Juntar (06/10/2026):** o Victor autorizou a sessão a juntar os pedidos #45, #43 e #44 quando a CI
 de cada um ficasse verde, nessa ordem. Autorização daquela noite, para aqueles pedidos; publicar
