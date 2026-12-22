@@ -39,9 +39,9 @@ as etapas; aqui ficam os números — e eles são medidos, não escritos.
 | Pattern | 246 |
 | Block | 15 |
 | Recipe | 23 |
-| Documentação | 161 |
+| Documentação | 162 |
 | Índice de área | 12 |
-| **Total** | **687** |
+| **Total** | **688** |
 
 ## Cobertura das fichas
 

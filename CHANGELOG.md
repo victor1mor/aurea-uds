@@ -537,6 +537,36 @@ como deveria funcionar"*.
 
 ---
 
+## [0.116.1] — 2026-12-22
+
+**As seis correções da reauditoria independente da Codex da 0.116.0** (21/12/2026; o relatório e as provas ficam fora do
+repositório, na pasta da auditoria), revalidadas por ela no candidato `7ffea18`, e a cor dos rótulos do gráfico com o Recharts
+3.11. Só correção: nenhuma prop, token ou nome muda.
+
+### Corrigido
+
+- **A janela do DatePicker do nativo tem nome no navegador** (`@aurea-uds/native/system`, AUR-025). O elemento com o papel
+  `dialog` é o que o `react-native-web` cria, e o rótulo ficava só no painel de dentro: a janela do calendário e a do relógio
+  saíam sem nome. Agora ela leva o nome do campo. No Android e no iPhone nada muda.
+- **O botão de segurar é lido uma vez no navegador** (`@aurea-uds/native`, AUR-026: o Button e o LinkButton com
+  `onHoldConfirm`). O nome saía em dobro ("Hold to delete Hold to delete") e, na troca do texto, soletrado. As cópias que são
+  só desenho saem da leitura. No Android e no iPhone nada muda.
+- **O calendário do DatePicker da web cabe no espaço que há** (`@aurea-uds/core`, AUR-028). A janela dele era limitada à
+  largura da tela menos 32, e numa área estreita a última coluna de dias ficava para fora. Agora o limite é o espaço que o
+  motor mede como disponível (`--available-width`). Numa tela comum nada muda: ele já cabia.
+- **A cor dos rótulos do Chart com o Recharts 3.11** (`@aurea-uds/core`, AUR-027). O Recharts 3.11 escreve a cor do rótulo do
+  eixo em linha, e ela vencia a da Aurea: no escuro, o contraste caía de 7,76 para 3,47. A regra do core volta a valer. Para
+  trocar a cor, o app muda `--muted-foreground` no contêiner do gráfico; uma regra com `!important` direto no texto do eixo
+  não vence mais a do core.
+
+### Site
+
+- **O menu do celular no exemplo do Header abre na barra da pessoa** (AUR-024). A cópia parada do Playground tinha o mesmo
+  `id` da peça viva, e o botão abria o painel da cópia.
+- **A caixa de exemplo do calendário volta ao tamanho ao fechar**, também com menos movimento (AUR-029), e em 320 ela alarga
+  alinhada enquanto o calendário está aberto (AUR-028).
+- **O Playground do Chip mostra cada variante com a cor dela** (AUR-036), e o código copiado não leva mais o tom do exemplo.
+
 ## [0.116.0] — 2026-12-15
 
 ✅ **Publicada em 16/12/2026, entre 12:00 e 12:02 (Brasília, medido no npm: `native` às 12:00, depois `react`, `contracts`, `core`, `fonts`, `icons` e `tokens` às 12:02), pela publicação em etapa, da junção do
