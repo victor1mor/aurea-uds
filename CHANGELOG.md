@@ -17,6 +17,15 @@ em inglês e ficam como estão: são registro.
 
 ## [Unreleased]
 
+### O registro da 0.116.1 e o `plist` corrigido (22/12/2026)
+
+- **A 0.116.1 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #216: nenhum
+  componente e nenhuma frase novos.
+- **O `plist` corrigido por override** (GHSA-rwwr-mcmf-whxp, alto): da 3.1.1 à 5.2.2. O alerta reprovou a CI do pedido #216 sem
+  nenhuma dependência nossa mudar. Só ferramenta (o Expo, pelas `devDependencies` do nativo); os sete tarballs saíram byte a
+  byte iguais.
+- Não muda nenhum pacote publicado.
+
 ### As dependências de ferramenta: vite e semver (16/12/2026)
 
 - **O `vite` de desenvolvimento sobe de 8.1.6 para 8.4.4** (catálogo, `keyboard-probe` e `proof-client`; o Victor: *"Pode,
@@ -538,6 +547,9 @@ como deveria funcionar"*.
 ---
 
 ## [0.116.1] — 2026-12-22
+
+✅ **Publicada em 22/12/2026, entre 11:38 e 11:39 (Brasília, medido no npm: `native` às 11:38, depois `react`, `contracts`, `core`,
+`fonts`, `icons` e `tokens` às 11:39), pela publicação em etapa, da junção do pedido #216** (`c4430453`).
 
 **As seis correções da reauditoria independente da Codex da 0.116.0** (21/12/2026; o relatório e as provas ficam fora do
 repositório, na pasta da auditoria), revalidadas por ela no candidato `7ffea18`, e a cor dos rótulos do gráfico com o Recharts
