@@ -99,9 +99,16 @@ overrides:
   # contem (`pnpm audit --prod` da zero). E' salto de versao maior e a 5 e' so' ESM: medido no Node 24, o simple-plist
   # (CommonJS) a carrega com `require` e le, escreve e le de volta o mesmo conteudo. Sai quando o de cima pedir a corrigida.
   'plist@<5.0.1': '^5.0.1'
+  # 23/12/2026: GHSA-mc5p-3gj7-h877 (high, publicado em 22/12): es-toolkit >=1.26.0 <1.53.1, a funcao `template` do
+  # `es-toolkit/compat` monta codigo com opcoes de quem a chama. Lido em `gh api advisories/GHSA-mc5p-3gj7-h877`. Na arvore
+  # so' a 1.50.0, pelo recharts 3.11.3 (o motor do Chart, par opcional do @aurea-uds/react), que pede `^1.39.3`. O recharts
+  # nao importa o `template` (medido no codigo publicado dele), e o site nao o leva. Mesma linha 1, dentro da faixa de quem
+  # pede: a instalacao nova de um app ja recebe a corrigida. Sai quando o recharts pedir a corrigida sozinho.
+  'es-toolkit@>=1.26.0 <1.53.1': '^1.53.1'
 
 auditConfig:
-  # SEM ACEITE NENHUM desde 06/11/2026 (a auditoria externa, A-004). Os tres que havia morreram, cada um medido:
+  # SEM ACEITE NENHUM de 06/11/2026 a 23/12/2026 (a auditoria externa, A-004); os dois do domutils
+  # estao no fim deste bloco. Os tres que havia antes morreram, cada um medido:
   #   • image-size (GHSA-w3rx-r6r6-pgpr e GHSA-5p2g-fcmc-qvqq, `high`, aceitos em 02/09/2026 porque nao havia versao
   #     corrigida): o `metro` 0.87.1 em diante nao usa mais o `image-size`, e o React Native pede `metro ^0.87.0` — o
   #     `pnpm update metro` subiu para a 0.87.3 dentro da faixa, e o `image-size` saiu da arvore (`pnpm-lock.yaml`);
@@ -121,6 +128,19 @@ auditConfig:
   # duas versoes maiores por baixo do react-native-svg. O css-what so' roda no modulo `css` do react-native-svg (`SvgCss`,
   # `SvgCssUri`, `inlineStyles`), que o @aurea-uds/native nao importa (nenhum uso no `packages/native/src`), e nenhum
   # pacote do site o leva (as folhas `live*.js` nao tem o codigo dele). Sai quando o react-native-svg pedir o css-select 7.
+  #
+  # 23/12/2026 — ACEITE de dois `high` do domutils <=4.0.2, publicados em 22/12. E' o mesmo
+  # caminho do css-what acima: react-native-svg > css-select 5 > domutils 3.2.2.
+  #   • GHSA-42h4-gpjh-8xhf: `removeSubsets()` em tempo quadratico com muitos nos.
+  #   • GHSA-67qx-9g9r-35qr: `getFeed()` multiplica as midias de um RSS com itens aninhados.
+  # Por que aceitar, e nao override: o proprio alerta diz que nao ha correcao para a linha 3; a 4.1.0 e' so' ESM e pede o
+  # domhandler 6, e o css-select 5 pede `domutils ^3.0.1` e `domhandler ^5.0.2`. Por que nao alcanca a Aurea: o css-select so' roda
+  # no modulo `css` do react-native-svg (`src/css/css.tsx`), que o @aurea-uds/native nao importa, e nenhum `live*.js` do
+  # site leva o codigo dele. Os quatro moderados do domutils continuam a mostra, sem aceite. Sai quando o react-native-svg
+  # pedir o css-select 7.
+  ignoreGhsas:
+    - GHSA-42h4-gpjh-8xhf
+    - GHSA-67qx-9g9r-35qr
 
 minimumReleaseAgeExclude:
   - node-forge@1.4.5

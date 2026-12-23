@@ -3238,6 +3238,10 @@ _SAIDA = {
     # braces, achado em 03/10/2026: só ferramenta de desenvolvimento (micromatch > braces).
     # Medido no mesmo dia: "patched: none", faixa <=3.0.3, e a 3.0.3 é a última publicada.
     "GHSA-vfj7-8cjw-p6xm": ("braces", (3, 0, 4)),
+    # domutils, aceitos em 23/12/2026: react-native-svg > css-select 5 > domutils 3.2.2. O alerta diz que não há
+    # correção para a linha 3; a faixa é <=4.0.2 e a 4.1.0 corrige. Saem quando o react-native-svg pedir o css-select 7.
+    "GHSA-42h4-gpjh-8xhf": ("domutils", (4, 1, 0)),
+    "GHSA-67qx-9g9r-35qr": ("domutils", (4, 1, 0)),
 }
 _ws = root / "pnpm-workspace.yaml"
 _lock = root / "pnpm-lock.yaml"
