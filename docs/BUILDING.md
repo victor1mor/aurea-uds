@@ -182,7 +182,8 @@ pnpm exec playwright test <os testes do lote> --project=chromium
 - O envio e o `gh` usam a conta do projeto **só no comando**, sem trocar a conta ativa da máquina.
 - Abra o pedido para o `main`, ligue o conserto automático da CI (Auto-fix) e a junção automática (`merge`). O GitHub
   junta quando as seis verificações passam.
-- ⚠ **Juntar publica o site.** Por isso a aparência é aprovada pelo Victor **antes** do pedido.
+- ⚠ **Juntar não publica o site**: ele sai da última versão do npm (`CLAUDE.md`, seção 4). Mas o que entra no `main` sai na
+  próxima versão — por isso a aparência é aprovada pelo Victor **antes** do pedido.
 - Mudou o número da versão ou uma peça na foto do catálogo: as fotos `-linux` vencem. Gere pela CI
   (`gh workflow run CI --ref <branch> -f update_snapshots=true`) ou na máquina Linux, **olhe cada foto que mudou** e
   commite só essas.
