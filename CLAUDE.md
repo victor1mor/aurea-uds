@@ -1382,10 +1382,18 @@ no git.
 
 ## 4. Publicar e empurrar
 
-- **O site `aureauds.dev` é o catálogo, e publica sozinho** (decisão do Victor, 01/10/2026). Depois
-  da CI verde no `main`, o `.github/workflows/site.yml` monta `site-dist/` (`scripts/montar-site.mjs`)
-  e manda para a Cloudflare (Workers, plano gratuito). Os segredos `CLOUDFLARE_API_TOKEN` e
-  `CLOUDFLARE_ACCOUNT_ID` vivem só nas configurações do GitHub; **nunca** na conversa nem em arquivo.
+- **O site `aureauds.dev` é o catálogo, e publica sozinho** (decisão do Victor, 01/10/2026). ~~Depois
+  da CI verde no `main`, com o que está no `main`.~~ → **O SITE SAI DA ÚLTIMA VERSÃO PUBLICADA NO NPM** (o AUR-016,
+  desde a 0.115.0): **juntar no `main` NÃO muda o site.** O `.github/workflows/site.yml` monta `site-dist/`
+  (`scripts/montar-site.mjs`) com os sete pacotes do npm, no commit que publicou essa versão, e manda para a
+  Cloudflare (Workers, plano gratuito). Os segredos `CLOUDFLARE_API_TOKEN` e `CLOUDFLARE_ACCOUNT_ID` vivem só nas
+  configurações do GitHub; **nunca** na conversa nem em arquivo.
+  - **Quando ele roda:** a cada 30 min (pega a versão que o Victor acabou de aprovar no npm) e depois de cada CI do
+    `main`. ⚠ Sem versão nova, a rodada termina verde e o conteúdo é o MESMO — só a página de saúde pode mudar.
+    Rodada verde não prova que a mudança está no ar.
+  - **Conserto só do site, sem versão nova:** à mão, Actions → Site → Run workflow. Leva o último commit verde do `main`,
+    e só se a versão que ele declara já estiver no npm.
+  - **O que está no ar se confere** em `https://aureauds.dev/aurea-pacotes.json` (a versão e o commit).
   - **A trava** (ordem do Victor, 01/10/2026): o site é feito **só com a Aurea**. O check 45
     reprova importação de fora (vale o que o `@aurea-uds/react` declara) e recurso de outro
     endereço. Peça que falta no site se cria **na Aurea**, nunca no site.
@@ -1428,12 +1436,14 @@ no git.
     exigindo o "pode" do Victor para AQUELE pedido.~~ → **A sessão liga a junção automática, sem perguntar, no
     pedido que ela abriu e cujo conteúdo o Victor JÁ APROVOU OLHANDO** (na bancada ou pela imagem) — ordem do
     Victor, 05/11/2026, 21:00 (*"aceito"*, à proposta "só em pedido cujo conteúdo você já aprovou olhando"). Junção
-    do merge comum (`merge`), como as de antes. ⚠ Juntar no `main` PUBLICA O SITE: pedido com qualquer coisa que
-    ele ainda não viu continua perguntando. **Publicar no npm continua só dele.**
+    do merge comum (`merge`), como as de antes. ~~⚠ Juntar no `main` PUBLICA O SITE~~ → ⚠ o que
+    entra no `main` vai para o npm e para o site na próxima versão: pedido com qualquer coisa que ele ainda não viu
+    continua perguntando. **Publicar no npm continua só dele.**
     → **A SESSÃO JUNTA, de agora em diante** (ordem do Victor, 09/11/2026, por volta das 16:20, Brasília: *"você pode
     juntar tambem eu autorizo de agora em diante"*): no pedido que ela abrir, liga a junção automática (`merge`) logo
-    depois do Auto-fix, e o GitHub junta quando a CI fica verde. ⚠ Juntar continua PUBLICANDO O SITE — por isso a
-    aparência é aprovada pelo Victor, olhando, ANTES do pedido (seção 3); a autorização de juntar não troca isso.
+    depois do Auto-fix, e o GitHub junta quando a CI fica verde. ~~⚠ Juntar continua PUBLICANDO O SITE~~ → ⚠ juntar
+    não publica o site (seção 4, no começo), mas o que entrou sai na próxima versão — por isso a aparência é aprovada pelo
+    Victor, olhando, ANTES do pedido (seção 3); a autorização de juntar não troca isso.
     **Publicar no npm continua só dele.**
   - **O Auto-fix (consertar a CI que reprovou) liga sempre**, em todo pedido que a sessão abrir, sem perguntar
     (o Victor, 05/11/2026: *"você sempre pode Liga o Auto-fix para consertar a CI se ela reprovar! qualquer que
