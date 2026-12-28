@@ -220,7 +220,7 @@ function usePresoNaPagina(ligado:boolean,grade:React.RefObject<HTMLTableElement|
     const vigia=typeof ResizeObserver==="undefined"?null:new ResizeObserver(pedir);vigia?.observe(tabela);
     return()=>{cancelAnimationFrame(quadro);removeEventListener("scroll",pedir,{capture:true});removeEventListener("resize",pedir);vigia?.disconnect();
       for(const th of tabela.querySelectorAll<HTMLElement>("thead th"))th.style.translate="";};
-  // `montagem`: a linha aberta do painel de detalhe muda o lugar da tabela na árvore, e a tabela nasce de novo.
+  // `montagem`: o que muda o desenho da tabela de uma vez (o painel de detalhe que abre) e pede uma medida nova.
   },[ligado,grade,montagem]);
 }
 export function DataGrid<T extends RowData>({data,columns,label,filterable,pageSize,selectable,onSelectionChange,getRowId,className,sorting:sortingProp,onSortingChange,globalFilter:globalFilterProp,onGlobalFilterChange,page,onPageChange,rowSelection:rowSelectionProp,onRowSelectionChange,manualSorting,manualFiltering,manualPagination,rowCount,filters,columnFilters:columnFiltersProp,onColumnFiltersChange,bulkActions,stickyHeader,dividers,fit,hideableColumns,columnVisibility:columnVisibilityProp,onColumnVisibilityChange,resizableColumns,columnSizing:columnSizingProp,onColumnSizingChange,state,stateMessage,renderDetail,detailRowId:detailRowIdProp,onDetailRowIdChange,onExport}:{data:T[];columns:Array<ColumnDef<T,any>>;label?:string;filterable?:boolean;pageSize?:number;selectable?:boolean;onSelectionChange?:(rows:T[])=>void;getRowId?:(row:T,index:number)=>string;className?:string;sorting?:SortingState;onSortingChange?:(sorting:SortingState)=>void;globalFilter?:string;onGlobalFilterChange?:(filter:string)=>void;page?:number;onPageChange?:(page:number)=>void;rowSelection?:RowSelectionState;onRowSelectionChange?:(selection:RowSelectionState)=>void;manualSorting?:boolean;manualFiltering?:boolean;manualPagination?:boolean;rowCount?:number;filters?:GridFilterSpec[];columnFilters?:ColumnFiltersState;onColumnFiltersChange?:(filters:ColumnFiltersState)=>void;bulkActions?:Array<{id:string;label:string;icon?:IconName;onAction:(rows:T[],clear:()=>void)=>void}>;stickyHeader?:boolean|"page";dividers?:boolean;fit?:boolean;hideableColumns?:boolean;columnVisibility?:VisibilityState;onColumnVisibilityChange?:(v:VisibilityState)=>void;resizableColumns?:boolean;columnSizing?:ColumnSizingState;onColumnSizingChange?:(s:ColumnSizingState)=>void;state?:"loading"|"error"|UniversalState;stateMessage?:string;renderDetail?:(row:T)=>React.ReactNode;detailRowId?:string|null;onDetailRowIdChange?:(id:string|null)=>void;onExport?:(rows:T[],scope:{count:number;filtered:boolean;selected:boolean})=>void}){
@@ -259,25 +259,42 @@ export function DataGrid<T extends RowData>({data,columns,label,filterable,pageS
     if(!getRowId&&Object.keys(rowSelection).length){setRowSelection({});onSelectionChange?.([])}
   },[data]);
   const facetIds=React.useMemo(()=>new Set((filters??[]).filter(f=>f.facet).map(f=>f.column)),[filters]);
-  const allColumns=React.useMemo<Array<ColumnDef<T,any>>>(()=>{
-    const comFn:Array<ColumnDef<T,any>>=columns.map(c=>{const id=(c as {id?:string;accessorKey?:string}).id??(c as {accessorKey?:string}).accessorKey;
-      return id&&facetIds.has(id)?{...c,filterFn:facetFilterFn}:c});
+  // AS DUAS COLUNAS QUE A GRADE CRIA SÃO AS MESMAS ENTRE UM DESENHO E OUTRO (item 14, 27/12/2026). O `header` e o `cell`
+  // em função são montados como componentes: função nova é peça nova, e a caixinha ou o botão com o foco morriam. Era o
+  // que acontecia com o app que escreve `columns={[…]}` na própria linha. Por isso elas dependem só das frases (texto).
+  const colunaDeSelecao=React.useMemo<ColumnDef<T,any>>(()=>({
+    id:"select",enableSorting:false,meta:{label:s.dataGridSelectRow},
     // O tracinho é "alguma, mas não todas". Na 9, `getIsSomeRowsSelected` quer dizer "pelo menos uma" (com todas
     // marcadas também), e sozinho ele punha o tracinho por cima do visto — o `&&!getIsAllRowsSelected()` volta à 8.
-    return selectable?[{
-      id:"select",enableSorting:false,meta:{label:s.dataGridSelectRow},
-      header:({table})=><GridCheck label={s.dataGridSelectAll} checked={table.getIsAllRowsSelected()} indeterminate={table.getIsSomeRowsSelected()&&!table.getIsAllRowsSelected()} onChange={table.getToggleAllRowsSelectedHandler()}/>,
-      cell:({row})=><GridCheck label={s.dataGridSelectRow} checked={row.getIsSelected()} disabled={!row.getCanSelect()} onChange={row.getToggleSelectedHandler()}/>,
-    },...comFn]:comFn;
-  },[selectable,columns,s,facetIds]);
+    header:({table})=><GridCheck label={s.dataGridSelectAll} checked={table.getIsAllRowsSelected()} indeterminate={table.getIsSomeRowsSelected()&&!table.getIsAllRowsSelected()} onChange={table.getToggleAllRowsSelectedHandler()}/>,
+    cell:({row})=><GridCheck label={s.dataGridSelectRow} checked={row.getIsSelected()} disabled={!row.getCanSelect()} onChange={row.getToggleSelectedHandler()}/>,
+  }),[s.dataGridSelectRow,s.dataGridSelectAll]);
+  // A regra da faceta vai também às colunas DE DENTRO de um grupo: sem ela o motor filtrava por "contém".
+  const allColumns=React.useMemo<Array<ColumnDef<T,any>>>(()=>{
+    const comFiltro=(c:ColumnDef<T,any>):ColumnDef<T,any>=>{
+      const d=c as {id?:string;accessorKey?:string;columns?:Array<ColumnDef<T,any>>};
+      if(d.columns)return {...c,columns:d.columns.map(comFiltro)} as ColumnDef<T,any>;
+      const id=d.id??d.accessorKey;
+      return id&&facetIds.has(id)?{...c,filterFn:facetFilterFn}:c;
+    };
+    const comFn=columns.map(comFiltro);
+    return selectable?[colunaDeSelecao,...comFn]:comFn;
+  },[selectable,columns,facetIds,colunaDeSelecao]);
   // F9: o gatilho do detalhe é uma COLUNA com botão por linha, no molde da coluna de
   // seleção — e não um <tr> clicável. Linha não é foco de teclado, e transformá-la em
-  // alvo exige inventar papel, tabindex e tecla; um <button> já é tudo isso.
-  const colunas=React.useMemo<Array<ColumnDef<T,any>>>(()=>renderDetail?[...allColumns,{
+  // alvo exige inventar papel, tabindex e tecla; um <button> já é tudo isso. Ele sai do Tab, como as caixinhas: quem o
+  // alcança é o `Enter` na célula. A linha aberta chega por uma referência, para a coluna não nascer de novo a cada toque.
+  const detalhe=React.useRef({aberta:detailRowId,abrir:setDetailRowId});
+  detalhe.current={aberta:detailRowId,abrir:setDetailRowId};
+  const colunaDeDetalhe=React.useMemo<ColumnDef<T,any>>(()=>({
     id:"detail",enableSorting:false,enableHiding:false,header:()=>null,meta:{label:s.dataGridDetails},
-    cell:({row})=><IconButton icon={rtl?"caret-left":"caret-right"} label={s.dataGridDetails} size="sm" variant="ghost"
-      aria-expanded={detailRowId===row.id} onClick={()=>setDetailRowId(detailRowId===row.id?null:row.id)}/>,
-  }]:allColumns,[allColumns,renderDetail,detailRowId,s,rtl]);
+    cell:({row})=>{const {aberta,abrir}=detalhe.current;
+      return <IconButton tabIndex={-1} icon={rtl?"caret-left":"caret-right"} label={s.dataGridDetails} size="sm" variant="ghost"
+        aria-expanded={aberta===row.id} onClick={()=>abrir(aberta===row.id?null:row.id)}/>},
+  }),[s.dataGridDetails,rtl]);
+  const comDetalhe=!!renderDetail;
+  const colunas=React.useMemo<Array<ColumnDef<T,any>>>(()=>comDetalhe?[...allColumns,colunaDeDetalhe]:allColumns,
+    [allColumns,comDetalhe,colunaDeDetalhe]);
   // A função acima precisa da tabela, e a tabela é o que esta chamada devolve: a referência fecha o
   // círculo. Ela é lida só quando o motor filtra, que é sempre depois da primeira montagem.
   const tabelaRef=React.useRef<ReturnType<typeof useTable<DataGridFeatures,T>>|null>(null);
@@ -378,6 +395,13 @@ export function DataGrid<T extends RowData>({data,columns,label,filterable,pageS
   // NA VERTICAL, A COLUNA É A QUE SE VÊ, e não a posição da célula na linha: num cabeçalho agrupado uma célula cobre
   // várias colunas. A coluna fica lembrada enquanto a célula do foco a cobre — subir ao grupo e descer volta à mesma.
   const coluna=React.useRef(0);
+  // Conferido na chegada do foco E na hora da tecla: as colunas podem mudar com o foco parado, e uma tecla que não
+  // andou não leva a coluna com ela.
+  const lembrar=(celula:HTMLTableCellElement)=>{
+    let inicio=0;
+    for(const antes of Array.from((celula.parentElement as HTMLTableRowElement).cells).slice(0,celula.cellIndex))inicio+=antes.colSpan;
+    if(coluna.current<inicio||coluna.current>=inicio+celula.colSpan)coluna.current=inicio;
+  };
   const naColuna=(r:number)=>{
     const linhas=grade.current!.rows;
     const celulas=linhas[Math.max(0,Math.min(r,linhas.length-1))].cells;
@@ -393,9 +417,36 @@ export function DataGrid<T extends RowData>({data,columns,label,filterable,pageS
     const nr=Math.max(0,Math.min(r,linhas.length-1));
     const nc=Math.max(0,Math.min(c,linhas[nr].cells.length-1));
     const alvo=linhas[nr].cells[nc];
-    if(!alvo.hasAttribute("tabindex"))return; // a célula de esqueleto não recebe o foco, e a parada fica onde está
+    // a célula de esqueleto não recebe o foco (e a parada fica onde está); sem coluna à vista, a linha não tem célula
+    if(!alvo?.hasAttribute("tabindex"))return;
     setFoco({r:nr,c:nc});
     alvo.focus();
+  };
+  // A PARADA DE TAB É A CÉLULA DO FOCO, também depois de um desenho: ligar os filtros ou os grupos, ordenar ou tirar linhas
+  // de cima muda a célula do foco de lugar sem o foco "chegar" de novo.
+  React.useLayoutEffect(()=>{
+    const celula=(document.activeElement as HTMLElement|null)?.closest("th,td") as HTMLTableCellElement|null;
+    if(!celula||!grade.current?.contains(celula))return;
+    const r=(celula.parentElement as HTMLTableRowElement).rowIndex,c=celula.cellIndex;
+    if(r!==foco.r||c!==foco.c)setFoco({r,c});
+  });
+  // O ESC NUM CAMPO DE LISTA FECHADO é da grade: o motor do campo apagaria o valor escolhido. Com a lista aberta, é dele.
+  const escDoCampo=(e:React.KeyboardEvent<HTMLTableElement>)=>{
+    const alvo=e.target as HTMLElement;
+    if(e.key!=="Escape"||alvo.getAttribute("role")!=="combobox"||alvo.getAttribute("aria-expanded")==="true")return;
+    const celula=alvo.closest("th,td") as HTMLTableCellElement|null;
+    if(!celula||celula===alvo||!grade.current?.contains(celula))return;
+    e.preventDefault();e.stopPropagation();
+    irPara((celula.parentElement as HTMLTableRowElement).rowIndex,celula.cellIndex);
+  };
+  // O TOQUE NUM CONTROLE DENTRO DA CÉLULA QUE É A PARADA DE TAB: o motor dos campos trata tudo o que está dentro de um
+  // `tabindex` diferente de -1 como já clicável, e a etiqueta do filtro deixava de abrir a lista. Enquanto o toque passa,
+  // a célula fica em -1 (continua focável) e volta logo depois.
+  const apertou=(e:React.MouseEvent<HTMLTableElement>)=>{
+    const celula=(e.target as HTMLElement).closest<HTMLElement>("th,td");
+    if(!celula||celula===e.target||!grade.current?.contains(celula)||celula.tabIndex!==0)return;
+    celula.tabIndex=-1;
+    setTimeout(()=>{if(!grade.current?.querySelector('th[tabindex="0"],td[tabindex="0"]'))celula.tabIndex=0});
   };
   const teclado=(e:React.KeyboardEvent<HTMLTableElement>)=>{
     const alvo=e.target as HTMLElement;
@@ -407,9 +458,11 @@ export function DataGrid<T extends RowData>({data,columns,label,filterable,pageS
     // no `Space` dos bancos com <input> (`digitaTexto`).
     const dentro=alvo!==celula;
     if(dentro){
-      if(e.key==="Escape"){e.preventDefault();irPara(r,c)}
+      // O Esc que a grade usa não sobe: num `Dialog` ou `Drawer`, ele fechava a janela junto.
+      if(e.key==="Escape"){e.preventDefault();e.stopPropagation();irPara(r,c)}
       return;
     }
+    lembrar(celula);
     // O SALTO DE PÁGINA é de 10 linhas e é ARBITRÁRIO com aval: a APG diz "um número de linhas
     // definido pelo autor". 10 é o que cabe numa tela sem passar do fim na maioria das grades.
     const salto=10;
@@ -428,8 +481,11 @@ export function DataGrid<T extends RowData>({data,columns,label,filterable,pageS
       // ENTRAR NA CÉLULA. Se ela não tem widget, não há o que fazer e a tecla segue seu caminho
       // (um `Enter` numa célula de texto não deve engolir nada).
       case "Enter":case "F2":{
-        const w=celula.querySelector<HTMLElement>(
-          "button:not([disabled]),a[href],input:not([disabled]),select:not([disabled]),textarea:not([disabled])");
+        const todos=Array.from(celula.querySelectorAll<HTMLElement>(
+          "button:not([disabled]),a[href],input:not([disabled]):not([type=hidden]):not([aria-hidden=true]),select:not([disabled]):not([aria-hidden=true]),textarea:not([disabled])"));
+        // Um valor escolhido no filtro de lista tem o botão de tirar ANTES do campo: o `Enter` vai para o campo, e não
+        // para o botão, onde o `Enter` seguinte apagava o filtro.
+        const w=todos.find(x=>!x.closest(".combobox-chip"))??todos[0];
         if(w){e.preventDefault();w.focus()}
         break;
       }
@@ -441,10 +497,28 @@ export function DataGrid<T extends RowData>({data,columns,label,filterable,pageS
     const celula=(e.target as HTMLElement).closest("th,td") as HTMLTableCellElement|null;
     if(celula&&grade.current?.contains(celula)){
       setFoco({r:(celula.parentElement as HTMLTableRowElement).rowIndex,c:celula.cellIndex});
-      let inicio=0;
-      for(const antes of Array.from((celula.parentElement as HTMLTableRowElement).cells).slice(0,celula.cellIndex))inicio+=antes.colSpan;
-      if(coluna.current<inicio||coluna.current>=inicio+celula.colSpan)coluna.current=inicio;
+      lembrar(celula);
     }
+  };
+  // A ALÇA NO TECLADO faz o que o arrasto faz: reparte o passo pelas colunas que o cabeçalho cobre, na proporção delas, e
+  // cada uma para no menor e no maior tamanho que ela tem. O `id` de um grupo não vai para o app.
+  const redimensionar=(h:ReturnType<typeof table.getHeaderGroups>[number]["headers"][number],passo:number)=>{
+    const total=h.getSize();
+    const parte=total?Math.max(passo/total,-.999999):0;
+    const tamanhos:ColumnSizingState={...columnSizing};
+    for(const folha of h.getLeafHeaders().filter(l=>!l.subHeaders.length)){
+      const {minSize=20,maxSize=Number.MAX_SAFE_INTEGER}=folha.column.columnDef;
+      const t=folha.column.getSize();
+      tamanhos[folha.column.id]=Math.round(Math.min(Math.max(t+t*parte,minSize),maxSize)*100)/100;
+    }
+    setColumnSizing(tamanhos);
+  };
+  // O PAINEL FECHADO PELO TECLADO devolve o foco à célula de onde ele abriu; o X morre junto com o painel.
+  const fecharDetalhe=(peloTeclado:boolean)=>{
+    const ri=rows.findIndex(x=>x.id===detailRowId);
+    const linha=grade.current?.tBodies[0]?.rows[ri];
+    setDetailRowId(null);
+    if(peloTeclado&&linha)irPara(nCab+ri,linha.cells.length-1);
   };
   const rove=(r:number,c:number)=>eff.r===r&&eff.c===c?0:-1;
   const sortIcon=(dir:false|"asc"|"desc")=>dir==="asc"?"caret-up":dir==="desc"?"caret-down":"caret-up-down";
@@ -518,6 +592,7 @@ export function DataGrid<T extends RowData>({data,columns,label,filterable,pageS
   // de cima para baixo, e o cabeçalho anda com a PÁGINA até encostar embaixo do que fica parado no topo dela (a barra do
   // `AppShell`, o cabeçalho do site). Só com CSS não dá: a caixa rola de lado, e um elemento grudento gruda no contêiner de
   // rolagem mais próximo — a caixa, não a página. Então o deslocamento é medido aqui, a cada rolagem.
+  // O painel de detalhe muda a largura da tabela: o `detailRowId` faz medir de novo.
   usePresoNaPagina(stickyHeader==="page",grade,detailRowId);
   return <div className={cx("datagrid",stickyHeader===true&&"datagrid-sticky",stickyHeader==="page"&&"datagrid-sticky-page",dividers&&"datagrid-dividers",fit&&"datagrid-fit",className)} data-state={state}>
     {emLote.length>0&&<Toolbar label={s.dataGridBulkLabel}>
@@ -533,11 +608,9 @@ export function DataGrid<T extends RowData>({data,columns,label,filterable,pageS
     {controles.length>1?<Cluster>{controles}</Cluster>:controles[0]??null}
     {recado&&<Alert variant={state==="error"?"danger":universal?stateSeverity(universal):"warning"}>{recado}</Alert>}
     {(() => {
-      // F9: o embrulho de duas colunas só existe COM o painel aberto — fechado, a
-      // marcação é a de sempre. É a lição do F7: não mudar a estrutura de quem não
-      // pediu nada. A largura do painel é `--datagrid-detail-w`, e quem decide se
-      // ele cabe é a largura da GRADE, não a da janela: por isso `@container`, no
-      // precedente do MediaPlayer.
+      // F9: as duas colunas só existem COM o painel aberto. É a lição do F7: não mudar o
+      // desenho de quem não pediu nada. A largura do painel é `--datagrid-detail-w`, e a
+      // decisão de caber é pela largura da JANELA (ver `.datagrid-split` na folha).
       const linhaAberta=detailRowId!=null?table.getRowModel().rows.find(r=>r.id===detailRowId):undefined;
       // A REGIÃO DE ROLAGEM PERDEU O `tabIndex={0}` que o `Table` mantém, e a diferença é o
       // motivo de a regra existir: `scrollable-region-focusable` do axe cobra que um contêiner
@@ -549,10 +622,10 @@ export function DataGrid<T extends RowData>({data,columns,label,filterable,pageS
       {/* `aria-rowcount`/`aria-colcount` só aparecem quando há PAGINAÇÃO, e é aí que eles
           significam alguma coisa: o DOM tem uma página, o conjunto tem mais. Sem paginação, o
           que está no DOM é o total, e declarar o óbvio é ruído para o leitor de tela.
-          O `+1` conta a linha de cabeçalho, como a especificação manda. */}
-      <table ref={grade} role="grid" aria-label={label??s.tableLabel} onKeyDown={teclado}
-        onFocus={focoEntrou}
-        aria-rowcount={pageSize!=null?table.getPreFilteredRowModel().rows.length+1:undefined}
+          A conta soma TODAS as linhas do cabeçalho (grupos, títulos e filtros), como a especificação manda. */}
+      <table ref={grade} role="grid" aria-label={label??s.tableLabel} onKeyDown={teclado} onKeyDownCapture={escDoCampo}
+        onFocus={focoEntrou} onMouseDownCapture={apertou}
+        aria-rowcount={pageSize!=null?table.getPreFilteredRowModel().rows.length+nCab:undefined}
         aria-colcount={pageSize!=null?nColunas:undefined}>
         <thead>{grupos.map((hg,hi)=><tr key={hg.id}>{hg.headers.map((h,ci)=>{
           const dir=h.column.getIsSorted();
@@ -563,11 +636,11 @@ export function DataGrid<T extends RowData>({data,columns,label,filterable,pageS
             {/* A alça é um <button> e não um <div>: arrastar com o mouse é o que o motor
                 entrega, e teclado é o que ele NÃO entrega. Coluna que só se redimensiona
                 com mouse é funcionalidade que exclui — as setas movem 16px por toque. */}
-            {resizableColumns&&h.column.getCanResize()&&<button type="button" className="datagrid-resizer"
+            {resizableColumns&&!h.isPlaceholder&&h.column.getCanResize()&&<button type="button" className="datagrid-resizer"
               aria-label={`${s.dataGridResize}: ${nomeDaColuna(h.column)}`}
               onMouseDown={h.getResizeHandler()} onTouchStart={h.getResizeHandler()}
               onKeyDown={e=>{const d=(e.key==="ArrowLeft"?-16:e.key==="ArrowRight"?16:0)*(rtl?-1:1);if(!d)return;e.preventDefault();
-                setColumnSizing({...columnSizing,[h.column.id]:Math.max(40,h.column.getSize()+d)})}}/>}
+                redimensionar(h,d)}}/>}
           </th>;
         })}</tr>)}
         {!!filters?.length&&<tr className="datagrid-filters">{table.getVisibleLeafColumns().map((col,ci)=>{
@@ -590,15 +663,17 @@ export function DataGrid<T extends RowData>({data,columns,label,filterable,pageS
       </table>
     </div>
       );
-      if(!renderDetail||!linhaAberta)return tabela;
-      return <div className="datagrid-split">
+      if(!renderDetail)return tabela;
+      // A TABELA FICA NO MESMO LUGAR DA ÁRVORE, com e sem o painel: trocar o embrulho a montava de novo, o foco caía
+      // no corpo da página e a rolagem voltava ao começo (item 14). Fechado, o embrulho não tem caixa (`contents`).
+      return <div className={linhaAberta?"datagrid-split":undefined} style={linhaAberta?undefined:{display:"contents"}}>
         {tabela}
-        <aside className="datagrid-detail" aria-label={s.dataGridDetailPanel}>
+        {linhaAberta&&<aside className="datagrid-detail" aria-label={s.dataGridDetailPanel}>
           <div className="datagrid-detail-head">
-            <IconButton icon="x" label={s.close} size="sm" variant="ghost" onClick={()=>setDetailRowId(null)}/>
+            <IconButton icon="x" label={s.close} size="sm" variant="ghost" onClick={e=>fecharDetalhe(e.detail===0)}/>
           </div>
           {renderDetail(linhaAberta.original)}
-        </aside>
+        </aside>}
       </div>;
     })()}
     {paginated&&table.getPageCount()>1&&<Pagination page={pageIndex+1} total={table.getPageCount()} onPageChange={p=>table.setPageIndex(p-1)}/>}
