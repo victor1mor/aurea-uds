@@ -5,12 +5,12 @@
   "totals": {
     "modulos": 41,
     "componentes": 98,
-    "hooks": 49,
+    "hooks": 50,
     "aliasesLiterais": 76,
     "propsDistintas": 252,
     "componentesPublicos": 81,
     "componentesInternos": 17,
-    "hooksInternos": 41
+    "hooksInternos": 42
   },
   "_projecao": "entryPoints: o que cada porta do package.json exporta (o import que funciona). internal: o que nenhuma porta exporta — detalhe de implementação, fora do contrato. Em cada componente, entryPoints diz de onde ele se importa e members, os membros compostos (Card.Header).",
   "entryPoints": {
@@ -157,6 +157,7 @@
       "barranav#useAnotarBottomNav",
       "contraste#useMaisContraste",
       "deslize#useFilaQueDesliza",
+      "display#useFalhaDaFoto",
       "feedback#usePulsoDoEsqueleto",
       "feedback#useFaseDoEsqueleto",
       "menu#useCamada",
@@ -4205,7 +4206,9 @@
           ]
         }
       ],
-      "hooks": [],
+      "hooks": [
+        "useFalhaDaFoto"
+      ],
       "clientDirective": false,
       "entryPoint": null
     },
@@ -7965,7 +7968,7 @@
             {
               "name": "value",
               "optional": true,
-              "type": "Date",
+              "type": "Date | null",
               "values": null
             },
             {

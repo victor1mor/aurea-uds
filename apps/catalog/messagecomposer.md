@@ -26,7 +26,7 @@ export function Example() {
 
 ### Send becomes stop
 
-While generating is true and onStop is given, the send button becomes the stop button. It is the same button, so focus is kept; the arrow morphs into the square. Send something to see it.
+While generating is true and onStop is given, the send button becomes the stop button. It is the same button; the arrow morphs into the square. Send something to see it.
 
 ```tsx
 import {MessageComposer} from "@aurea-uds/react";
@@ -57,6 +57,6 @@ export function Example() {
 | `onCancelReply` | `() => void` | — | The X on the quote, and Escape in the field. The app clears replyTo. |
 | `editing` | `{id: string; body: string} \| null` | — | Edit mode: the old text fills the field, Send becomes Save, and the id goes out in onSend as editingId. When editing ends, the field is cleared — the old text does not stay as a draft. |
 | `onCancelEdit` | `() => void` | — | The X on the quote, and Escape in the field. The app clears editing. |
-| `generating` | `boolean` | false | The reply is being generated. With onStop, the send button becomes the stop button — the same button, so focus is kept; the icon morphs from the arrow to the square. |
-| `onStop` | `() => void` | — | Stop the reply. Only shown while generating. |
+| `generating` | `boolean` | false | The reply is being generated. With onStop, the send button becomes the stop button — the same button; the icon morphs from the arrow to the square. A press counts for what the button showed when it began, so a press aimed at Stop does not send: if the button changed in the meantime, nothing happens, and for half a second after Stop turns back into Send, presses on it are ignored. Enter in the field still sends, except for a second press within half a second of stopping from the keyboard. When the button turns disabled while it holds keyboard focus, focus moves to the field. |
+| `onStop` | `() => void` | — | Stop the reply. Only shown while generating. A second press within half a second of one that counted is ignored, so a double click does not stop twice, nor stop the reply it has just asked for. |
 | `className` | `string` | — | On the <form>. |

@@ -100,7 +100,9 @@ const foraDoX = (t) => (t.size.touchControlHSm + Math.max(t.size.touchControlHSm
  *
  * Um app que não soubesse disso escreveria o caminho do Android e veria nada acontecer no iPhone.
  */
-export function DatePicker({ value, onChange, mode = "date", minimumDate, maximumDate, disabled, size, format, placeholder, icon = "calendar", style, testID, }) {
+export function DatePicker({ value: doApp, onChange, mode = "date", minimumDate, maximumDate, disabled, size, format, placeholder, icon = "calendar", style, testID, }) {
+    // O calendário, o relógio e o seletor do aparelho não recebem `null`: daqui para baixo, o vazio é um só.
+    const value = doApp ?? undefined;
     const t = useAureaTokens();
     // ADR-0078: dentro de uma superfície branca o campo volta ao cinza.
     const naSuperficie = useNaSuperficie();

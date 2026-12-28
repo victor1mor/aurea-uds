@@ -358,3 +358,23 @@ export function useReorder({ count, order, onReorder, rowSelector, handleSelecto
     };
     return { ref, grabbed: pego, announcement: aviso, onHandleKeyDown: teclado, onHandlePointerDown: ponteiroBaixo, onPointerMove: ponteiroMove, onPointerUp: ponteiroSolta };
 }
+// Kbd SAIU daqui no item O1 e foi para o `markup.tsx`. Ele morava neste arquivo por dependência
+// (o Button precisa dele) e agora mora lá pela mesma razão, virada regra: marcação pura mora no
+// módulo sem diretiva. A reexportação de compatibilidade que ficou aqui saiu em 16/08/2026: os
+// dois consumidores internos (`actions` e `navigation`) importam do `markup.js` direto, e daqui
+// — que tem a diretiva — o `Kbd` voltaria a ser referência de cliente.
+// A PÁGINA PRONTA DO SERVIDOR (27/12/2026): a foto pode ter falhado antes de o React ligar o `onError`, e o aviso não volta.
+// Manda-se o aviso de novo, no próprio `<img>`: a peça e o app passam pelo caminho de sempre. `complete` sem largura é
+// quebrada (a preguiçosa que não começou não está `complete`); o `decode` poupa o desenho sem medida própria, que carrega e
+// há navegador que meça zero. Se o endereço mudou no meio, o aviso é do navegador. A foto que ACABOU de
+// falhar ainda tem o aviso do navegador na fila: ele passa na frente (o `setTimeout`), e o daqui só vai se ele não veio —
+// é o mesmo que segura o segundo, quando o efeito roda duas vezes (StrictMode).
+export function avisarSeJaQuebrou(img) {
+    if (!img?.complete || img.naturalWidth || !(img.hasAttribute("src") || img.hasAttribute("srcset")))
+        return;
+    const era = img.getAttribute("src");
+    let veio = false;
+    img.addEventListener("error", () => { veio = true; }, { once: true });
+    img.decode?.().catch(() => setTimeout(() => { if (!veio && img.isConnected && img.complete && !img.naturalWidth && img.getAttribute("src") === era)
+        img.dispatchEvent(new Event("error")); }));
+}

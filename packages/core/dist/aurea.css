@@ -3442,7 +3442,7 @@ img,svg { display:block; }
 .btn :where(.icon:not(.icon-sm,.icon-lg,.icon-xl)) { --step-icon:var(--icon-md); }
 @media (min-width:40em) { .btn :where(.icon:not(.icon-sm,.icon-lg,.icon-xl)) { --step-icon:var(--icon-sm); } }
 .btn-sm :where(.icon:not(.icon-lg,.icon-xl)),.btn-xs :where(.icon:not(.icon-lg,.icon-xl)) { --step-icon:var(--icon-sm); }
-@media (hover:hover) { .btn:hover:not(:disabled):not([aria-disabled="true"]) { transform:none; } } .btn:active:not(:disabled) { transform:scale(.97); opacity:.9; }
+@media (hover:hover) { .btn:hover:not(:disabled):not([aria-disabled="true"]) { transform:none; } } .btn:active:not(:disabled,[aria-disabled="true"]) { transform:scale(.97); opacity:.9; }
 /* Duas formas de "não dá para fazer isto", e a diferença é QUEM alcança a explicação.
    `:disabled` tira o controle da ordem de foco — medido em 13/08/2026: quem usa teclado nunca
    chega nele, então uma dica pendurada ali não é lida por ninguém. O embrulho de <span> que uma
@@ -3452,6 +3452,9 @@ img,svg { display:block; }
 /* Lote 134 (01/12/2026): o botão desligado no token de desligado, 0,5 — era 0,45 escrito à mão. Das referências que
    apagam o botão desligado pela transparência, 3 de 3 usam 0,5; a `NavList` acompanha. */
 .btn:disabled,.btn[aria-disabled="true"] { opacity:var(--opacity-disabled); cursor:not-allowed; }
+/* O ocupado é `aria-disabled` (item 15b), para não perder o foco. No alto contraste do Windows o navegador pinta só o
+   `disabled` de cinza; a regra devolve o cinza ao ocupado, que continua com a mesma aparência de antes. */
+@media (forced-colors:active) { .btn[aria-busy="true"][aria-disabled="true"] { color:GrayText; } .btn[aria-busy="true"][aria-disabled="true"]:not([aria-pressed="true"]) { border-color:GrayText; } }
 /* ── AS PEÇAS COM VIDA (o lote 124, ADR-0096) ───────────────────────────────────────────────────────────────────────
    O botão que se transforma: o aperto vai com a mola firme (`--spring-firm`, a duração e a curva juntas); o texto troca
    pelo `TextoQueTroca` (as letras só viram pedaços DURANTE a troca); o ícone que sai vira um fantasma no lugar dele. */
@@ -3552,9 +3555,9 @@ img,svg { display:block; }
    Nada de novo aqui: mesma receita do par `danger-*` logo abaixo, com o token do outro tom, e o
    texto em `--primary` já era precedente do `.btn-link-primary`. */
 .btn-primary-outline { --btn-bg:transparent; --btn-fg:var(--primary-emphasis); --btn-border:var(--primary-emphasis); }
-@media (hover:hover) { .btn-primary-outline:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--primary) 14%, transparent); } }
+@media (hover:hover) { .btn-primary-outline:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--primary) 14%, transparent); } }
 .btn-primary-ghost { --btn-bg:transparent; --btn-fg:var(--primary-emphasis); --btn-border:transparent; }
-@media (hover:hover) { .btn-primary-ghost:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--primary) 14%, transparent); } }
+@media (hover:hover) { .btn-primary-ghost:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--primary) 14%, transparent); } }
 .btn-danger-outline { --btn-bg:transparent; --btn-fg:var(--danger-400); --btn-border:var(--danger-400); }
 @media (hover:hover) { .btn-danger-outline:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--destructive) 14%, transparent); } }
 .btn-danger-ghost { --btn-bg:transparent; --btn-fg:var(--danger-400); --btn-border:transparent; }
@@ -3602,7 +3605,7 @@ img,svg { display:block; }
    "ativa", porque ele também anuncia "página atual" pro leitor de tela. O traço é
    ::after, pill, alinhado ao padding do texto; posição pelo eixo bloco (não espelha RTL). */
 .btn-nav { --btn-bg:transparent; --btn-fg:var(--muted-foreground); --btn-border:transparent; }
-@media (hover:hover) { .btn-nav:hover:not(:disabled) { --btn-fg:var(--foreground); } }
+@media (hover:hover) { .btn-nav:hover:not(:disabled,[aria-disabled="true"]) { --btn-fg:var(--foreground); } }
 /* O bloco do TOM mora aqui, e o lugar é a correção de um defeito medido no navegador em
    21/08/2026: escrito logo abaixo das variantes de `link`, ele perdia por ORDEM DE ORIGEM
    para `.btn-nav`, que vem depois e tem a mesma especificidade — `nav`+success saía cinza.
@@ -3624,47 +3627,47 @@ img,svg { display:block; }
    para `var(--brand-yellow)` no escuro — a MESMA cor de `--primary`, dE=0.001. O token ganhou
    identidade própria em âmbar, escolhida por otimização (G-TOKEN-02). */
 .btn-solid.btn-tone-success { --btn-bg:var(--success); --btn-fg:var(--success-foreground); --btn-border:transparent; }
-@media (hover:hover) { .btn-solid.btn-tone-success:hover:not(:disabled) { --btn-bg:var(--success-hover); --btn-fg:var(--success-foreground); } }
+@media (hover:hover) { .btn-solid.btn-tone-success:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:var(--success-hover); --btn-fg:var(--success-foreground); } }
 .btn-solid.btn-tone-info { --btn-bg:var(--info); --btn-fg:var(--info-foreground); --btn-border:transparent; }
-@media (hover:hover) { .btn-solid.btn-tone-info:hover:not(:disabled) { --btn-bg:var(--info-hover); --btn-fg:var(--info-foreground); } }
+@media (hover:hover) { .btn-solid.btn-tone-info:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:var(--info-hover); --btn-fg:var(--info-foreground); } }
 .btn-solid.btn-tone-warning { --btn-bg:var(--warning); --btn-fg:var(--warning-foreground); --btn-border:transparent; }
-@media (hover:hover) { .btn-solid.btn-tone-warning:hover:not(:disabled) { --btn-bg:var(--warning-hover); --btn-fg:var(--warning-foreground); } }
+@media (hover:hover) { .btn-solid.btn-tone-warning:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:var(--warning-hover); --btn-fg:var(--warning-foreground); } }
 /* e o mesmo tom SEM caixa: contorno, fantasma, link e navegação. ⚠ Desde a 0.27.0 (ADR-0061) o
    token de tom (`--success`) é o FUNDO cheio — a mesma cor funda nos dois temas —, e não serve
    de letra no escuro. Letra, ícone, borda e barra sobre a superfície usam o par de letra
    (`--success-400`, `--info-400`, `--warning-400`, `--danger-400`), que cada tema ajusta. */
 .btn-tone-brand { --btn-fg:var(--primary-emphasis); }
-@media (hover:hover) { .btn-tone-brand:hover:not(:disabled) { --btn-fg:var(--primary-emphasis); } }
+@media (hover:hover) { .btn-tone-brand:hover:not(:disabled,[aria-disabled="true"]) { --btn-fg:var(--primary-emphasis); } }
 .btn-outline.btn-tone-brand { --btn-border:var(--primary-emphasis); }
-@media (hover:hover) { .btn-tone-brand:not(.btn-link):hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--primary) 14%, transparent); } }
+@media (hover:hover) { .btn-tone-brand:not(.btn-link):hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--primary) 14%, transparent); } }
 .btn-tone-danger { --btn-fg:var(--danger-400); }
-@media (hover:hover) { .btn-tone-danger:hover:not(:disabled) { --btn-fg:var(--danger-400); } }
+@media (hover:hover) { .btn-tone-danger:hover:not(:disabled,[aria-disabled="true"]) { --btn-fg:var(--danger-400); } }
 [data-theme="light"] .btn-tone-danger:where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-fg:var(--danger-400); }
 @media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-tone-danger:where(:not([data-theme],[data-theme] *)){ --btn-fg:var(--danger-400); }}
-@media (hover:hover) { [data-theme="light"] .btn-tone-danger:hover:not(:disabled):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-fg:var(--danger-400); }
-@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-tone-danger:hover:not(:disabled):where(:not([data-theme],[data-theme] *)){ --btn-fg:var(--danger-400); }} }
+@media (hover:hover) { [data-theme="light"] .btn-tone-danger:hover:not(:disabled,[aria-disabled="true"]):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-fg:var(--danger-400); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-tone-danger:hover:not(:disabled,[aria-disabled="true"]):where(:not([data-theme],[data-theme] *)){ --btn-fg:var(--danger-400); }} }
 .btn-outline.btn-tone-danger { --btn-border:var(--danger-400); }
-@media (hover:hover) { .btn-tone-danger:not(.btn-link):hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--destructive) 14%, transparent); } }
+@media (hover:hover) { .btn-tone-danger:not(.btn-link):hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--destructive) 14%, transparent); } }
 .btn-tone-success { --btn-fg:var(--success-400); }
-@media (hover:hover) { .btn-tone-success:hover:not(:disabled) { --btn-fg:var(--success-400); } }
+@media (hover:hover) { .btn-tone-success:hover:not(:disabled,[aria-disabled="true"]) { --btn-fg:var(--success-400); } }
 .btn-outline.btn-tone-success { --btn-border:var(--success-400); }
-@media (hover:hover) { .btn-tone-success:not(.btn-link):not(.btn-solid):not(.btn-soft):not(.btn-outline):hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--success) 14%, transparent); } }
+@media (hover:hover) { .btn-tone-success:not(.btn-link):not(.btn-solid):not(.btn-soft):not(.btn-outline):hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--success) 14%, transparent); } }
 .btn-tone-info { --btn-fg:var(--info-400); }
-@media (hover:hover) { .btn-tone-info:hover:not(:disabled) { --btn-fg:var(--info-400); } }
+@media (hover:hover) { .btn-tone-info:hover:not(:disabled,[aria-disabled="true"]) { --btn-fg:var(--info-400); } }
 .btn-outline.btn-tone-info { --btn-border:var(--info-400); }
-@media (hover:hover) { .btn-tone-info:not(.btn-link):not(.btn-solid):not(.btn-soft):not(.btn-outline):hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--info) 14%, transparent); } }
+@media (hover:hover) { .btn-tone-info:not(.btn-link):not(.btn-solid):not(.btn-soft):not(.btn-outline):hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--info) 14%, transparent); } }
 .btn-tone-warning { --btn-fg:var(--warning-400); }
-@media (hover:hover) { .btn-tone-warning:hover:not(:disabled) { --btn-fg:var(--warning-400); } }
+@media (hover:hover) { .btn-tone-warning:hover:not(:disabled,[aria-disabled="true"]) { --btn-fg:var(--warning-400); } }
 .btn-outline.btn-tone-warning { --btn-border:var(--warning-400); }
-@media (hover:hover) { .btn-tone-warning:not(.btn-link):not(.btn-solid):not(.btn-soft):not(.btn-outline):hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--warning) 14%, transparent); } }
+@media (hover:hover) { .btn-tone-warning:not(.btn-link):not(.btn-solid):not(.btn-soft):not(.btn-outline):hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--warning) 14%, transparent); } }
 /* appearance="soft" (15/10/2026, o "danger-soft" da referência): o fundo clarinho do tom e a letra do tom (a letra é a
    do tom, das regras acima). Em repouso, a tinta que os botões sem caixa usam no hover (14%); no hover, 22%. O neutro
    é o fundo --muted com a letra normal. */
 .btn-soft { --btn-border:transparent; }
 .btn-soft.btn-tone-neutral { --btn-bg:var(--muted); --btn-fg:var(--foreground); }
-@media (hover:hover) { .btn-soft.btn-tone-neutral:hover:not(:disabled) { --btn-bg:var(--secondary-hover); } }
+@media (hover:hover) { .btn-soft.btn-tone-neutral:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:var(--secondary-hover); } }
 .btn-soft.btn-tone-brand { --btn-bg:color-mix(in oklab, var(--primary) 14%, transparent); }
-@media (hover:hover) { .btn-soft.btn-tone-brand:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--primary) 22%, transparent); } }
+@media (hover:hover) { .btn-soft.btn-tone-brand:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--primary) 22%, transparent); } }
 /* Os quatro tons de estado no fundo clarinho do próprio tom (`--{tom}-bg`, o dos avisos), e 8% do tom com o mouse em
    cima (15/10/2026): com o tom a 14% e 22% por cima da página, o rótulo `info` caía a 4,10:1 parado e 3,69:1 com o
    mouse no claro, e o vermelho e o verde a 4,42 e 4,23 com o mouse. Medido: assim o pior é o `info` do claro, 5,08
@@ -3672,13 +3675,13 @@ img,svg { display:block; }
 /* E o suave fica FORA das regras gerais de mouse dos tons (`:not(.btn-soft)` nelas): sendo mais fortes, elas pintavam o
    suave com o tom a 14% por cima da página, e a regra de mouse dele nunca valia — o teste do mouse em cima pegou. */
 .btn-soft.btn-tone-danger { --btn-bg:var(--danger-bg); }
-@media (hover:hover) { .btn-soft.btn-tone-danger:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--destructive) 8%, var(--danger-bg)); } }
+@media (hover:hover) { .btn-soft.btn-tone-danger:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--destructive) 8%, var(--danger-bg)); } }
 .btn-soft.btn-tone-success { --btn-bg:var(--success-bg); }
-@media (hover:hover) { .btn-soft.btn-tone-success:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--success) 8%, var(--success-bg)); } }
+@media (hover:hover) { .btn-soft.btn-tone-success:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--success) 8%, var(--success-bg)); } }
 .btn-soft.btn-tone-warning { --btn-bg:var(--warning-bg); }
-@media (hover:hover) { .btn-soft.btn-tone-warning:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--warning) 8%, var(--warning-bg)); } }
+@media (hover:hover) { .btn-soft.btn-tone-warning:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--warning) 8%, var(--warning-bg)); } }
 .btn-soft.btn-tone-info { --btn-bg:var(--info-bg); }
-@media (hover:hover) { .btn-soft.btn-tone-info:hover:not(:disabled) { --btn-bg:color-mix(in oklab, var(--info) 8%, var(--info-bg)); } }
+@media (hover:hover) { .btn-soft.btn-tone-info:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--info) 8%, var(--info-bg)); } }
 @media (hover:hover) { .btn-nav:hover:not(:disabled):not([aria-disabled="true"]) { --btn-fg:var(--foreground); } }
 /* O botão só de ícone é REDONDO, em todos os tamanhos — decisão do Victor, 25/09/2026
    (ADR-0052). Era um quadrado de canto 10px (6px nos dois menores). A referência faz o
@@ -3701,7 +3704,7 @@ img,svg { display:block; }
    altura mínima (regra do `pointer:coarse`, mais abaixo). */
 .close-button { --btn-fg:var(--muted-foreground); position:relative; flex:none; inline-size:var(--space-6); block-size:var(--space-6); min-inline-size:0; min-block-size:0; padding:0; border-radius:var(--radius-full); }@supports (corner-shape: superellipse(2)){.close-button{corner-shape:round}}
 .close-button .icon { --step-icon:var(--icon-sm); }
-.close-button:active:not(:disabled) { transform:scale(.93); }
+.close-button:active:not(:disabled,[aria-disabled="true"]) { transform:scale(.93); }
 @media (pointer:coarse) { .close-button::before { content:""; position:absolute; inset:calc((var(--space-6) - var(--target-min)) / 2); border-radius:var(--radius-full); }@supports (corner-shape: superellipse(2)){.close-button::before{corner-shape:round}} }
 /* ThemeToggle (25/09/2026): a cor no ícone mostra o tema para onde se vai. No claro a LUA, na tinta
    do texto; no escuro o SOL, no amarelo da marca — as duas combinações se enxergam, e é por isso
@@ -3760,7 +3763,7 @@ img,svg { display:block; }
 :is(.btn-group:not(.btn-group-detached),.toggle-group:not(.toggle-group-detached)) > .btn:where(:not(:has(~ .btn))) { border-end-end-radius:var(--radius-full); border-start-end-radius:var(--btn-group-h); border-end-start-radius:var(--btn-group-v); }@supports (corner-shape: superellipse(2)){:is(.btn-group:not(.btn-group-detached),.toggle-group:not(.toggle-group-detached)) > .btn:where(:not(:has(~ .btn))){corner-shape:round}}
 :is(.btn-group:not(.btn-group-detached),.toggle-group:not(.toggle-group-detached)) > .btn:where(:not(.btn ~ .btn):not(:has(~ .btn))) { border-radius:var(--radius-full); }@supports (corner-shape: superellipse(2)){:is(.btn-group:not(.btn-group-detached),.toggle-group:not(.toggle-group-detached)) > .btn:where(:not(.btn ~ .btn):not(:has(~ .btn))){corner-shape:round}}
 :is(.btn-group:not(.btn-group-detached),.toggle-group:not(.toggle-group-detached)) > .btn ~ .btn::before { content:""; position:absolute; inset-inline-start:var(--btn-group-sep-i); inset-block-start:var(--btn-group-sep-b); inline-size:var(--btn-group-sep-w); block-size:var(--btn-group-sep-h); border-radius:var(--radius-full); background:currentColor; opacity:.15; pointer-events:none; }@supports (corner-shape: superellipse(2)){:is(.btn-group:not(.btn-group-detached),.toggle-group:not(.toggle-group-detached)) > .btn ~ .btn::before{corner-shape:round}}
-:is(.btn-group:not(.btn-group-detached),.toggle-group:not(.toggle-group-detached)) > .btn:active:not(:disabled) { transform:none; }
+:is(.btn-group:not(.btn-group-detached),.toggle-group:not(.toggle-group-detached)) > .btn:active:not(:disabled,[aria-disabled="true"]) { transform:none; }
 :is(.btn-group:not(.btn-group-detached),.toggle-group:not(.toggle-group-detached)) > .btn-outline:where(:has(~ .btn)) { border-inline-end-width:var(--btn-group-bi); border-block-end-width:var(--btn-group-bb); }
 :is(.btn-group:not(.btn-group-detached),.toggle-group:not(.toggle-group-detached)) > .btn-outline:where(.btn ~ .btn) { border-inline-start-width:var(--btn-group-bi); border-block-start-width:var(--btn-group-bb); }
 /* o anel de foco de um botão do meio fica por cima dos vizinhos, e não por baixo */
@@ -4383,6 +4386,13 @@ img,svg { display:block; }
 .date-field-literal { white-space:pre; }
 .date-field-value { display:inline-block; min-inline-size:2ch; text-align:center; }
 .date-field-segment-year .date-field-value { min-inline-size:4ch; }
+/* No alto contraste o navegador troca também o `caret-color`, e a parte, que é editável, ganhava um cursor piscando (medido
+   em 28/12/2026). Ela sai da troca e recebe à mão o que a troca dava: a cor do sistema no texto, sem o fundo da escolha. */
+@media (forced-colors:active) {
+  .date-field-segment { forced-color-adjust:none; }
+  .date-field-segment,.date-field-segment[data-placeholder] { color:CanvasText; }
+  .date-field-segment:focus { background:transparent; }
+}
 /* ── O LOTE 148 (os campos de escolha, a leva 147 a 152 — o resto dos efeitos do kit; ADR-0096) ───────────────────────
    Tempo e curva só de token; com menos movimento, a regra global corta a transição e o JavaScript pergunta antes.
    • O DESTAQUE DO RÁDIO (`RadioGroup` em lista): a linha escolhida ganha o fundo suave (o texto a 6%, `--fill-1`), que sai
@@ -4847,7 +4857,10 @@ img,svg { display:block; }
 .card-content { display:flex; flex-direction:column; gap:var(--space-1); }
 .card-footer { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
 :is(.card-header,.card-content,.card-footer) + :is(.card-header,.card-content,.card-footer) { margin-block-start:var(--space-3); }
-.card-media > :is(img,video,.image) { display:block; width:100%; }
+.card-media > :is(img,video,.image) { width:100%; }
+/* O `display` não vai para o substituto nem para a captura do escuro: aqui ele ganhava deles (o desenho subia, e no tema claro
+   as duas capturas apareciam). O `:where` mantém a força da regra para a foto comum. */
+.card-media > :is(img,video,.image):where(:not(.image-broken,.image-theme-dark)) { display:block; }
 .card:not(.card-horizontal) > .card-media:first-child { margin:calc((var(--card-pad) - var(--border-width)) * -1) calc((var(--card-pad) - var(--border-width)) * -1) var(--card-pad); border-radius:calc(var(--radius-card) - var(--border-width)) calc(var(--radius-card) - var(--border-width)) 0 0; }@supports (corner-shape: superellipse(2)){.card:not(.card-horizontal) > .card-media:first-child{corner-shape:superellipse(1.65);border-radius:calc(calc(var(--radius-card) - var(--border-width)) * 1.5) calc(calc(var(--radius-card) - var(--border-width)) * 1.5) 0 0}}
 .card-flush:not(.card-horizontal) > .card-media:first-child { margin:0; }
 .card-horizontal { display:grid; grid-template-columns:var(--space-24) minmax(0,1fr); align-items:start; column-gap:var(--space-4); }
@@ -6221,6 +6234,9 @@ button.tag-main { cursor:pointer; }
 @media (prefers-color-scheme: dark){:where(:root):not([data-theme]) .image-theme-dark:where(:not([data-theme],[data-theme] *)){ display:block; }}
 [data-theme="dark"] .image-theme-light:where(:not([data-theme="light"],[data-theme="light"] *),[data-theme="light"] [data-theme="dark"] :not([data-theme="light"],[data-theme="light"] [data-theme="dark"] [data-theme="light"] *),[data-theme="light"] [data-theme="dark"] [data-theme="light"] [data-theme="dark"] :not([data-theme="light"])) { display:none; }
 @media (prefers-color-scheme: dark){:where(:root):not([data-theme]) .image-theme-light:where(:not([data-theme],[data-theme] *)){ display:none; }}
+/* O substituto da captura do escuro continua em grade, com o desenho no meio: o `display:block` de cima ganhava do `.image-broken`. */
+[data-theme="dark"] .image-broken.image-theme-dark:where(:not([data-theme="light"],[data-theme="light"] *),[data-theme="light"] [data-theme="dark"] :not([data-theme="light"],[data-theme="light"] [data-theme="dark"] [data-theme="light"] *),[data-theme="light"] [data-theme="dark"] [data-theme="light"] [data-theme="dark"] :not([data-theme="light"])) { display:grid; }
+@media (prefers-color-scheme: dark){:where(:root):not([data-theme]) .image-broken.image-theme-dark:where(:not([data-theme],[data-theme] *)){ display:grid; }}
 
 /* VÍDEO INCORPORADO (achado N-10, 24/09/2026). A caixa é a mesma superfície do `.media-player` —
    raio de cartão, borda e o fundo `--media-canvas` —, então um trailer do YouTube e um vídeo
@@ -7312,8 +7328,10 @@ button.notification-item { cursor:pointer; }
    selecionada usa data-selected (o estado acessível é o checkbox da linha).
    Espaço novo tokenizado. */
 .datagrid { display:grid; gap:var(--space-3); }
-.datagrid > .table-wrap:focus-visible { outline:var(--focus-width) solid var(--focus-strong); outline-offset:calc(-1 * var(--focus-width)); box-shadow:none; }
+.datagrid .table-wrap:focus-visible { outline:var(--focus-width) solid var(--focus-strong); outline-offset:calc(-1 * var(--focus-width)); box-shadow:none; }
 .datagrid > .pagination { justify-self:end; }
+/* O embrulho da tabela e do painel existe sempre (trocá-lo montava a tabela de novo); sem painel aberto, ele não tem caixa. */
+.datagrid-frame { display:contents; }
 /* Fix aditivo: os 34px dos botões numéricos do .pagination esmagavam os botões
    de TEXTO (Anterior/Próxima) do Pagination React. Não muda os numéricos. */
 /* text-transform/letter-spacing: o UA reseta nos <button>; herdar explícito
@@ -7363,6 +7381,11 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
    alvo estreito de propósito, porque largo demais rouba o clique do cabeçalho
    ordenável que está ao lado. O `th` precisa de `position:relative` para ancorá-la. */
 .datagrid thead th:has(> .datagrid-resizer) { position:relative; }
+/* Com o cabeçalho preso, a célula com alça também prende: sem isto o `relative` de cima ganhava, e um pedaço do cabeçalho
+   subia com as linhas. O `sticky` ancora a alça do mesmo jeito. */
+.datagrid-sticky thead th:has(> .datagrid-resizer) { position:sticky; }
+/* A célula vazia acima de uma coluna sem grupo não tem alça, e continua sem o fio, como quando tinha. */
+.table-wrap thead th.datagrid-nohandle::after { content:none; }
 /* A alça de largura toma o lugar do fio entre as colunas, como na referência. */
 .table-wrap thead th:has(> .datagrid-resizer)::after { content:none; }
 .datagrid-resizer { position:absolute; inset-block:0; inset-inline-end:0; inline-size:var(--space-1); padding:0; border:0; background:none; cursor:col-resize; touch-action:none; }
@@ -8233,25 +8256,25 @@ button.graph-node-body { cursor:pointer; }
 .btn-outline.btn-tone-info { --btn-bg:color-mix(in oklab,var(--info) 16%,transparent); }
 .btn-outline.btn-tone-warning { --btn-bg:color-mix(in oklab,var(--warning) 16%,transparent); }
 @media (hover:hover) { .btn-outline.btn-tone-danger:hover:not(:disabled):not([aria-disabled="true"]),.btn-danger-outline:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:color-mix(in oklab,var(--destructive) 22%,transparent); } }
-@media (hover:hover) { .btn-outline.btn-tone-success:hover:not(:disabled) { --btn-bg:color-mix(in oklab,var(--success) 22%,transparent); } }
-@media (hover:hover) { .btn-outline.btn-tone-info:hover:not(:disabled) { --btn-bg:color-mix(in oklab,var(--info) 22%,transparent); } }
-@media (hover:hover) { .btn-outline.btn-tone-warning:hover:not(:disabled) { --btn-bg:color-mix(in oklab,var(--warning) 22%,transparent); } }
+@media (hover:hover) { .btn-outline.btn-tone-success:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab,var(--success) 22%,transparent); } }
+@media (hover:hover) { .btn-outline.btn-tone-info:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab,var(--info) 22%,transparent); } }
+@media (hover:hover) { .btn-outline.btn-tone-warning:hover:not(:disabled,[aria-disabled="true"]) { --btn-bg:color-mix(in oklab,var(--warning) 22%,transparent); } }
 [data-theme="light"] .btn-outline.btn-tone-danger:where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])),[data-theme="light"] .btn-danger-outline:where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-fg:color-mix(in oklab,var(--danger-400) 80%,var(--foreground)); }
 @media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-danger:where(:not([data-theme],[data-theme] *)),:where(:root):not([data-theme]) .btn-danger-outline:where(:not([data-theme],[data-theme] *)){ --btn-fg:color-mix(in oklab,var(--danger-400) 80%,var(--foreground)); }}
-@media (hover:hover) { [data-theme="light"] .btn-outline.btn-tone-danger:hover:not(:disabled):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])),[data-theme="light"] .btn-danger-outline:hover:not(:disabled):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-fg:color-mix(in oklab,var(--danger-400) 80%,var(--foreground)); }
-@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-danger:hover:not(:disabled):where(:not([data-theme],[data-theme] *)),:where(:root):not([data-theme]) .btn-danger-outline:hover:not(:disabled):where(:not([data-theme],[data-theme] *)){ --btn-fg:color-mix(in oklab,var(--danger-400) 80%,var(--foreground)); }} }
+@media (hover:hover) { [data-theme="light"] .btn-outline.btn-tone-danger:hover:not(:disabled,[aria-disabled="true"]):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])),[data-theme="light"] .btn-danger-outline:hover:not(:disabled,[aria-disabled="true"]):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-fg:color-mix(in oklab,var(--danger-400) 80%,var(--foreground)); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-danger:hover:not(:disabled,[aria-disabled="true"]):where(:not([data-theme],[data-theme] *)),:where(:root):not([data-theme]) .btn-danger-outline:hover:not(:disabled,[aria-disabled="true"]):where(:not([data-theme],[data-theme] *)){ --btn-fg:color-mix(in oklab,var(--danger-400) 80%,var(--foreground)); }} }
 [data-theme="light"] .btn-outline.btn-tone-success:where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-fg:color-mix(in oklab,var(--success-400) 80%,var(--foreground)); }
 @media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-success:where(:not([data-theme],[data-theme] *)){ --btn-fg:color-mix(in oklab,var(--success-400) 80%,var(--foreground)); }}
-@media (hover:hover) { [data-theme="light"] .btn-outline.btn-tone-success:hover:not(:disabled):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-fg:color-mix(in oklab,var(--success-400) 80%,var(--foreground)); }
-@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-success:hover:not(:disabled):where(:not([data-theme],[data-theme] *)){ --btn-fg:color-mix(in oklab,var(--success-400) 80%,var(--foreground)); }} }
+@media (hover:hover) { [data-theme="light"] .btn-outline.btn-tone-success:hover:not(:disabled,[aria-disabled="true"]):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-fg:color-mix(in oklab,var(--success-400) 80%,var(--foreground)); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-success:hover:not(:disabled,[aria-disabled="true"]):where(:not([data-theme],[data-theme] *)){ --btn-fg:color-mix(in oklab,var(--success-400) 80%,var(--foreground)); }} }
 [data-theme="light"] .btn-outline.btn-tone-info:where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-fg:color-mix(in oklab,var(--info-400) 80%,var(--foreground)); }
 @media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-info:where(:not([data-theme],[data-theme] *)){ --btn-fg:color-mix(in oklab,var(--info-400) 80%,var(--foreground)); }}
-@media (hover:hover) { [data-theme="light"] .btn-outline.btn-tone-info:hover:not(:disabled):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-fg:color-mix(in oklab,var(--info-400) 80%,var(--foreground)); }
-@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-info:hover:not(:disabled):where(:not([data-theme],[data-theme] *)){ --btn-fg:color-mix(in oklab,var(--info-400) 80%,var(--foreground)); }} }
+@media (hover:hover) { [data-theme="light"] .btn-outline.btn-tone-info:hover:not(:disabled,[aria-disabled="true"]):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-fg:color-mix(in oklab,var(--info-400) 80%,var(--foreground)); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-info:hover:not(:disabled,[aria-disabled="true"]):where(:not([data-theme],[data-theme] *)){ --btn-fg:color-mix(in oklab,var(--info-400) 80%,var(--foreground)); }} }
 [data-theme="light"] .btn-outline.btn-tone-warning:where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-fg:color-mix(in oklab,var(--warning-400) 80%,var(--foreground)); }
 @media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-warning:where(:not([data-theme],[data-theme] *)){ --btn-fg:color-mix(in oklab,var(--warning-400) 80%,var(--foreground)); }}
-@media (hover:hover) { [data-theme="light"] .btn-outline.btn-tone-warning:hover:not(:disabled):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-fg:color-mix(in oklab,var(--warning-400) 80%,var(--foreground)); }
-@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-warning:hover:not(:disabled):where(:not([data-theme],[data-theme] *)){ --btn-fg:color-mix(in oklab,var(--warning-400) 80%,var(--foreground)); }} }
+@media (hover:hover) { [data-theme="light"] .btn-outline.btn-tone-warning:hover:not(:disabled,[aria-disabled="true"]):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { --btn-fg:color-mix(in oklab,var(--warning-400) 80%,var(--foreground)); }
+@media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) .btn-outline.btn-tone-warning:hover:not(:disabled,[aria-disabled="true"]):where(:not([data-theme],[data-theme] *)){ --btn-fg:color-mix(in oklab,var(--warning-400) 80%,var(--foreground)); }} }
 .code-block,.log-stream,.dropzone,.file-item,.agent-cap { background-color:var(--fill-2); }
 /* O selo de CONTORNO, sem a linha, ganha o acento a 16%, e a letra vai 20% para a cor do texto, nos dois temas (a regra
    da "C" dos botões): com a letra de sempre, o verde caía a 3,79:1 no claro e o `success` a 4,15:1 no escuro, dentro do

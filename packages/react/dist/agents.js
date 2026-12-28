@@ -156,6 +156,14 @@ function rolarAteOFim(f) {
     const r = caixa.getBoundingClientRect();
     caixa.scrollTop += f.getBoundingClientRect().bottom - (r.top + caixa.clientTop + caixa.clientHeight);
 }
+// Um evento do `EventStream`. O `id` do HTML que dá nome ao artigo é gerado aqui (`useId`), e não sai do `id` do app: duas
+// listas com o evento "1" trocavam os nomes, e um `id` com espaço virava duas referências quebradas. O `id` do app segue em
+// `data-event-id` (o que o `onReadChange` e os pontos que se apagam usam).
+function EventItem({ e }) {
+    const s = useAureaStrings();
+    const nome = React.useId();
+    return _jsxs("article", { className: "event-item", "data-severity": e.severity ?? "info", "data-unread": e.unread || undefined, "data-event-id": e.unread != null ? e.id : undefined, "aria-labelledby": nome, children: [_jsx("span", { className: "event-dot", "aria-hidden": "true" }), _jsxs("div", { className: "event-body", children: [_jsxs("span", { id: nome, children: [e.unread && _jsxs("span", { className: "sr-only", children: [s.notificationUnread, " "] }), e.title] }), e.detail && _jsx("span", { className: "hint", children: e.detail })] }), e.time && _jsx("time", { className: "event-time", children: e.time }), e.unread && _jsx("span", { className: "event-unread", "aria-hidden": "true" })] });
+}
 // EventStream — o que aconteceu, em ordem, ao vivo.
 //
 // NÃO é o `LogStream`, e a diferença é de PAPEL, não de aparência: `role="log"` é para
@@ -203,7 +211,7 @@ export function EventStream({ events, label, follow, pendingCount, onShowPending
     // prévia do catálogo parou de sair vazia. Agora cada grupo é um feed com NOME próprio (a data),
     // o rótulo deixou de ser título de nível fixo, e sem agrupamento nenhum o feed único continua
     // se chamando como o componente todo.
-    return _jsxs("section", { ref: juntar, className: cx("event-stream", className), "aria-label": label ?? s.eventStreamLabel, "aria-busy": follow || undefined, ...props, children: [temEspera && _jsx("div", { ref: espera, className: "event-pending", children: _jsxs(Button, { variant: "secondary", size: "sm", leadingIcon: "arrow-up", onPress: onShowPending, children: [_jsx(NumeroQueRola, { children: String(pendingCount) }), "\u00A0", s.eventStreamNew] }) }), grupos.map((g, gi) => _jsxs(React.Fragment, { children: [g.nome && _jsx("p", { className: "event-group", children: g.nome }), _jsx("div", { className: "event-group-feed", role: "feed", "aria-label": g.nome ?? label ?? s.eventStreamLabel, children: g.itens.map(e => _jsxs("article", { className: "event-item", "data-severity": e.severity ?? "info", "data-unread": e.unread || undefined, "data-event-id": e.unread != null ? e.id : undefined, "aria-labelledby": `ev-${e.id}`, children: [_jsx("span", { className: "event-dot", "aria-hidden": "true" }), _jsxs("div", { className: "event-body", children: [_jsxs("span", { id: `ev-${e.id}`, children: [e.unread && _jsxs("span", { className: "sr-only", children: [s.notificationUnread, " "] }), e.title] }), e.detail && _jsx("span", { className: "hint", children: e.detail })] }), e.time && _jsx("time", { className: "event-time", children: e.time }), e.unread && _jsx("span", { className: "event-unread", "aria-hidden": "true" })] }, e.id)) })] }, g.nome ?? gi)), _jsx("div", { ref: fim })] });
+    return _jsxs("section", { ref: juntar, className: cx("event-stream", className), "aria-label": label ?? s.eventStreamLabel, "aria-busy": follow || undefined, ...props, children: [temEspera && _jsx("div", { ref: espera, className: "event-pending", children: _jsxs(Button, { variant: "secondary", size: "sm", leadingIcon: "arrow-up", onPress: onShowPending, children: [_jsx(NumeroQueRola, { children: String(pendingCount) }), "\u00A0", s.eventStreamNew] }) }), grupos.map((g, gi) => _jsxs(React.Fragment, { children: [g.nome && _jsx("p", { className: "event-group", children: g.nome }), _jsx("div", { className: "event-group-feed", role: "feed", "aria-label": g.nome ?? label ?? s.eventStreamLabel, children: g.itens.map(e => _jsx(EventItem, { e: e }, e.id)) })] }, g.nome ?? gi)), _jsx("div", { ref: fim })] });
 }
 // TraceTimeline — quanto cada passo demorou, em cascata.
 //

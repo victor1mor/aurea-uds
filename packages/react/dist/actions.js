@@ -105,6 +105,34 @@ async function compartilhar(botao, dados, s, dentroDoProvider) {
     }
 }
 const GrupoDeBotoesContext = React.createContext(null);
+// OCUPADO OU INERTE: O BOTÃO FICA NO FOCO, E NADA QUE O ACIONE PASSA (item 15b, 28/12/2026). O `disabled` do HTML barrava
+// tudo de graça, mas tirava o foco; o `aria-disabled` não barra nada, quem barra é a peça. Vale para o que o app pôs e para o
+// que outra peça pôs (o gatilho de um menu abre no `mousedown` e nas setas, não no clique). O foco, o passar o mouse (a dica
+// que explica) e as teclas de sair e de andar continuam passando.
+const barrar = (e) => { e.preventDefault(); e.stopPropagation(); };
+// Acionam: Enter e Espaço (o clique), as setas de cima e de baixo (abrem o menu e a lista) e as letras (escolhem na lista
+// fechada). Tab, Esc, as setas dos lados e os atalhos com Ctrl, Alt ou ⌘ passam.
+const aciona = (e) => e.key === "Enter" || e.key === " " || e.key === "ArrowUp" || e.key === "ArrowDown"
+    || (e.key.length === 1 && !e.ctrlKey && !e.metaKey && !e.altKey);
+function inertes(p) {
+    const d = p;
+    const tecla = (deApp) => (e) => {
+        if (!aciona(e)) {
+            deApp?.(e);
+            return;
+        }
+        // Enter e Espaço: sem a ação do navegador (o clique, o envio do formulário) e sem subir para a linha em volta.
+        if (e.key === "Enter" || e.key === " ")
+            barrar(e);
+    };
+    return { onClick: barrar, onClickCapture: barrar, onDoubleClick: undefined, onDoubleClickCapture: undefined, onAuxClick: undefined,
+        onAuxClickCapture: undefined, onMouseDown: undefined, onMouseDownCapture: undefined, onMouseUp: undefined, onMouseUpCapture: undefined,
+        onPointerDown: undefined, onPointerDownCapture: undefined, onPointerUp: undefined, onPointerUpCapture: undefined,
+        onTouchStart: undefined, onTouchStartCapture: undefined, onTouchEnd: undefined, onTouchEndCapture: undefined, onKeyPress: undefined,
+        onKeyDown: tecla(d.onKeyDown), onKeyDownCapture: d.onKeyDownCapture && tecla(d.onKeyDownCapture),
+        onKeyUp: tecla(d.onKeyUp), onKeyUpCapture: d.onKeyUpCapture && tecla(d.onKeyUpCapture) };
+}
+const semAviso = () => () => { };
 // type="button" por default: o default do HTML é submit, e um "Cancelar"/"Remover"
 // dentro de <form> dispararia a ação principal (auditoria 18/07/2026, ALTO 1).
 // Quem quer submeter passa type="submit" explícito (como o MessageComposer faz).
@@ -171,7 +199,7 @@ export const Button = forwardRef(function Button({ variant: variantPedida, appea
     useTomQueMuda(raiz, pele);
     // SEGURAR PARA CONFIRMAR (o lote 124): com `onHoldConfirm`, o clique não age — a ação só vem depois de segurar
     // `holdDuration` ms. O cheio é uma cópia do conteúdo, na cor cheia, recortada até onde o tempo chegou (`--hold`).
-    const segurar = useSegurar(raiz, { ativo: !!onHoldConfirm && !disabled && !loading, duracao: holdDuration, aoConfirmar: onHoldConfirm, confirmado: holdConfirmed });
+    const segurar = useSegurar(raiz, { ativo: !!onHoldConfirm && !disabled && !loading && !(ariaDisabled === true || ariaDisabled === "true"), duracao: holdDuration, aoConfirmar: onHoldConfirm, confirmado: holdConfirmed });
     const idDaDica = React.useId();
     // No círculo, só a rodinha (os ícones, o atalho e os encaixes saem; o nome fica para o leitor de tela).
     const inner = circulo ? _jsxs(_Fragment, { children: [_jsx("span", { className: "spinner" }), _jsx("span", { className: "sr-only", children: children })] }) : _jsxs(_Fragment, { children: [leading, loading ? _jsx("span", { className: "spinner" }) : leadingIcon && _jsx(Icon, { name: leadingIcon }), (temConteudo || !loading || trocaOcupado) && (texto !== null ? _jsx(TextoQueTroca, { children: texto }) : _jsx("span", { children: children })), typeof kbd === "string" ? (kbd && _jsx(Kbd, { className: "btn-kbd", children: kbd })) : kbd && kbd.length > 0 && _jsx("span", { className: "btn-kbds", children: kbd.map((k, i) => _jsx(Kbd, { className: "btn-kbd", children: k }, i)) }), trailingIcon && _jsx(Icon, { name: trailingIcon }), trailing] });
@@ -182,8 +210,30 @@ export const Button = forwardRef(function Button({ variant: variantPedida, appea
     // com tabIndex -1, medido). Com `aria-disabled` o botão continua focável e anunciado como
     // desabilitado, e é ESTE componente que tem de barrar a ativação — o atributo é só semântica.
     // Mesmo remendo do AUD-0004, que já barrava o link desabilitado; aqui ele alcança o <button>.
+    // OCUPADO é o mesmo caso (item 15b): com `disabled`, o botão em foco jogava o foco no corpo da página, e não o trazia de
+    // volta. Por isso o ocupado é `aria-disabled`, e não `disabled`. Antes de o React ligar os avisos (a página pronta do
+    // servidor) ele continua `disabled`: ali não há quem barre o clique, e um `submit` enviaria o formulário.
     const inerte = ariaDisabled === true || ariaDisabled === "true";
     const off = disabled || loading;
+    const hidratado = React.useSyncExternalStore(semAviso, () => true, () => false);
+    const ocupado = !!loading && !disabled;
+    const preso = !disabled && (!!loading || inerte);
+    // A TECLA QUE ATRAVESSA O OCUPADO NÃO AGE DE NOVO: o Enter segurado repete o clique, e o botão que volta a tempo de receber a
+    // repetição salvaria outra vez. Só vale para quem usa `loading`.
+    const atravessou = useRef(false);
+    React.useLayoutEffect(() => { if (loading)
+        atravessou.current = true; }, [loading]);
+    const umaVezPorTecla = loading === undefined ? undefined : (e) => {
+        if (e.key === "Enter") {
+            if (!e.repeat)
+                atravessou.current = false;
+            else if (atravessou.current) {
+                e.preventDefault();
+                return;
+            }
+        }
+        props.onKeyDown?.(e);
+    };
     const shared = { "aria-keyshortcuts": atalhoAnunciado(kbd), "aria-busy": loading || undefined,
         "data-glow": glow === undefined ? undefined : String(glow), "data-ring": ring === undefined ? undefined : String(ring) };
     // GAR-14: o `share` emite a mesma marcação que o `aurea.js` lê ([data-aurea-share]) — o catálogo
@@ -208,21 +258,21 @@ export const Button = forwardRef(function Button({ variant: variantPedida, appea
     // nativo já barra o evento — por isso a correção mora só aqui.
     // Os dois handlers de click saem de `props`: no React, onClickCapture roda antes do onClick e
     // também precisa ser barrado. `stopPropagation` evita o handler de bolha em um ancestral.
-    const bloqueia = (e) => { e.preventDefault(); e.stopPropagation(); };
-    const eventos = (off || inerte) ? { onClick: bloqueia, onClickCapture: bloqueia } : { onClick: onClick, onClickCapture: onClickCapture };
+    const eventos = (off || inerte) ? inertes(props) : { onClick: onClick, onClickCapture: onClickCapture };
     // M-01: com `render`, o elemento de quem chama é o botão. Os atributos dele vêm por cima dos nossos
     // (como no `fundirRender`), a classe soma, o conteúdo é o do botão — e, desativado ou carregando,
     // o bloqueio vem POR ÚLTIMO: nenhum `onClick` do elemento passa.
     if (render) {
         const dele = (render.props ?? {});
-        return cloneElement(render, { ref: juntarRef, ...shared, ...props, ...dele, className: cx(cls, dele.className), ...((off || inerte) ? { "aria-disabled": true, onClick: bloqueia, onClickCapture: bloqueia } : { onClick: dele.onClick ?? onClick, onClickCapture: dele.onClickCapture ?? onClickCapture }), children: inner });
+        return cloneElement(render, { ref: juntarRef, ...shared, ...props, ...dele, className: cx(cls, dele.className), ...((off || inerte) ? { "aria-disabled": true, ...inertes({ ...props, ...dele }) } : { onClick: dele.onClick ?? onClick, onClickCapture: dele.onClickCapture ?? onClickCapture, ...(umaVezPorTecla && !dele.onKeyDown && { onKeyDown: umaVezPorTecla }) }), children: inner });
     }
     if (href !== undefined)
         return _jsx("a", { ref: juntarRef, className: cls, target: target, rel: rel, download: download, ...shared, ...props, ...(off ? { "aria-disabled": true } : { href }), ...eventos, children: inner });
     // A dica ("pressione e segure") fica FORA do botão: dentro, ela entraria no nome dele.
+    const estado = { disabled: disabled || (!!loading && !hidratado), "aria-disabled": inerte || ocupado || undefined };
     if (onHoldConfirm)
-        return _jsxs(_Fragment, { children: [_jsxs("button", { ref: juntarRef, type: type, className: cx(cls, "btn-hold"), disabled: off, "aria-disabled": inerte || undefined, "aria-describedby": cx(idDaDica, props["aria-describedby"]), ...shared, ...props, ...(inerte ? {} : segurar), onClick: (e) => e.preventDefault(), children: [inner, _jsx("span", { className: "btn-hold-fill", "aria-hidden": "true", children: inner })] }), _jsx("span", { id: idDaDica, className: "sr-only", children: s.holdToConfirm })] });
-    return _jsx("button", { ref: juntarRef, type: type, className: cls, disabled: off, "aria-disabled": inerte || undefined, ...shared, ...marcaDoShare, ...(inerte ? { onClick: bloqueia, onClickCapture: bloqueia } : { onClick: aoClicarNoShare, onClickCapture }), ...props, children: inner });
+        return _jsxs(_Fragment, { children: [_jsxs("button", { ref: juntarRef, type: type, className: cx(cls, "btn-hold"), ...estado, "aria-describedby": cx(idDaDica, props["aria-describedby"]), ...shared, ...props, ...(preso ? inertes(props) : segurar), onClick: preso ? barrar : (e) => e.preventDefault(), children: [inner, _jsx("span", { className: "btn-hold-fill", "aria-hidden": "true", children: inner })] }), _jsx("span", { id: idDaDica, className: "sr-only", children: s.holdToConfirm })] });
+    return _jsx("button", { ref: juntarRef, type: type, className: cls, ...estado, ...shared, ...marcaDoShare, onClick: aoClicarNoShare, onClickCapture: onClickCapture, ...props, ...(preso ? inertes(props) : umaVezPorTecla && { onKeyDown: umaVezPorTecla }), children: inner });
 });
 function temConteudoVisivel(children) {
     const itens = React.Children.toArray(children);

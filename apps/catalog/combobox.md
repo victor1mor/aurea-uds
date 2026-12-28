@@ -182,7 +182,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `items` | `ComboboxOption[] \| ComboboxOptGroup[]` | — | The options, as data: {value, label, description?, disabled?} (description is a second, quieter line under the label, read as the option's description; disabled shows an option that cannot be picked) — or groups of them, {label, items}. Grouping is the engine's own shape: the same `items` prop takes either, and the kind is read from the first element. Do not mix flat with grouped. On native, the sheet follows the filtered list's height with the smooth spring instead of jumping. |
-| `value` | `ComboboxOption \| null` | — | The selected option, or null. |
+| `value` | `ComboboxOption \| null` | — | The selected option, or null. It is recognised by its value: an equal option built again (a reloaded list, a server answer, saved data, an object written inline) counts as the same one, and the field shows the label you pass here. Give each option its own value. |
 | `onValueChange` | `(v) => void` | — | Fires with the chosen option. |
 | `defaultValue` | `ComboboxOption \| null` | — | The option chosen at the start, without state in the app (uncontrolled). Use value + onValueChange to control it instead. |
 | `name` | `string` | — | Identifies the field when a form is submitted: the chosen option goes out as its value, under this name. |
@@ -202,4 +202,5 @@ export function Example() {
 | `className` | `string` | — | Merged onto the field wrapper, not onto the input. |
 | `aria-describedby` | `string` | — | Goes to the input, which is the focusable node. It is spelled out because this component unpacks a fixed list of props and silently drops anything else — that is what kept Field from reaching the input (AUD-0001). |
 | `aria-invalid` | `boolean \| "true" \| "false"` | — | Same route and same reason as aria-describedby: the input carries it, the wrapper would not announce it. |
+| `aria-labelledby` | `string` | — | Id of a name already written on screen. It wins over label and aria-label, and the field keeps that name while the list is open. Inside a Field it arrives on its own. |
 | `aria-label` | `string` | — | Accessible name when there is no visible label — a filter in a grid without labels. With `label`, prefer `label`. |

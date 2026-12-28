@@ -145,8 +145,8 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` | `Date \| DateRange` | — | The chosen date (controlled). With range, {from, to}. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one. |
-| `defaultValue` | `Date \| DateRange` | — | The starting date when you do not control it. |
+| `value` | `Date \| DateRange \| null` | — | The chosen date (controlled). With range, {from, to}. null is empty, and it is how you clear the field from outside (a Clear button sets null). undefined clears it too once your app has sent a value; on the web, if your app never sent one, the component keeps what was picked in it. With range and a value your app controls, keep every change you receive, including the one that only has the start: if you store null or undefined instead, the second end never arrives, and if you keep the previous range, the second day comes paired with the previous start. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one. |
+| `defaultValue` | `Date \| DateRange \| null` | — | The starting date when you do not control it. |
 | `onChange` | `(value) => void` | — | Called on every pick. A single date closes the calendar; a range closes on the second pick. |
 | `range` | `boolean` | false | Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days. |
 | `mode` | `"date" \| "time"` | "date" | time asks for the time instead of the date: the hour and minute typed in parts (the TimeField), with no calendar, and the value a Date as in the native package. |
@@ -156,7 +156,7 @@ export function Example() {
 | `locale` | `DayPickerLocale` | English | The language of the trigger AND the calendar, together: the object from react-day-picker/locale (import {ptBR} from "react-day-picker/locale"), the same one Calendar takes. It never comes from the environment, so the server and the browser write the same text. |
 | `placeholder` | `string` | strings.datePlaceholder | The text of the empty trigger. With range, strings.dateRangePlaceholder. |
 | `icon` | `IconName \| false` | "calendar" | The icon at the end of the trigger; false removes it. |
-| `name` | `string` | — | Sends the value with a form: yyyy-mm-dd, from the LOCAL date; a range goes as yyyy-mm-dd/yyyy-mm-dd, the ISO 8601 interval. |
+| `name` | `string` | — | Sends the value with a form: yyyy-mm-dd, from the LOCAL date; a range goes as yyyy-mm-dd/yyyy-mm-dd, the ISO 8601 interval. A disabled picker is not sent. |
 | `size` | `Responsive<sm \| md \| lg>` | md | The field height, the same scale as Select and Input. |
 | `disabled` | `boolean` | false | The trigger does not open. |
 | `id` | `string` | — | Id of the TRIGGER, which is the focusable node — it is what a <label htmlFor> points at. Inside a Field, the Field gives it one. |

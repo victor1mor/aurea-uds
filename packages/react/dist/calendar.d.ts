@@ -35,14 +35,14 @@ export interface DatePickerBase {
 export type DatePickerProps = DatePickerBase & ({
     range?: false;
     mode?: "date";
-    value?: Date;
-    defaultValue?: Date;
+    value?: Date | null;
+    defaultValue?: Date | null;
     onChange?: (d: Date) => void;
 } | {
     range: true;
     mode?: "date";
-    value?: DateRange;
-    defaultValue?: DateRange;
+    value?: DateRange | null;
+    defaultValue?: DateRange | null;
     onChange?: (r: DateRange) => void;
 } | 
 /** `mode="time"` (o lote 139 — o nome do nativo): a HORA, digitada por partes (o `TimeField`), sem calendário. O valor
@@ -50,8 +50,8 @@ export type DatePickerProps = DatePickerBase & ({
 {
     range?: false;
     mode: "time";
-    value?: Date;
-    defaultValue?: Date;
+    value?: Date | null;
+    defaultValue?: Date | null;
     onChange?: (d: Date) => void;
 });
 export declare function DatePicker(props: DatePickerProps): React.JSX.Element;

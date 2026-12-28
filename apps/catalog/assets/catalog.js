@@ -57,8 +57,8 @@
   // marcação (o React, o catálogo) pode mandar o seu pelo atributo `data-aurea-*` de cada gatilho.
   var PT = /^pt/i.test(root.lang || "");
   var TEXTO = PT
-    ? {copied: "Copiado", linkCopied: "Link copiado", linkCopyFailed: "Não deu para copiar. Copie o link abaixo."}
-    : {copied: "Copied", linkCopied: "Link copied", linkCopyFailed: "Could not copy. Copy the link below."};
+    ? {copied: "Copiado", linkCopied: "Link copiado", linkCopyFailed: "Não deu para copiar. Copie o link abaixo.", dismissNotification: "Dispensar notificação", toolbarMore: "Mais"}
+    : {copied: "Copied", linkCopied: "Link copied", linkCopyFailed: "Could not copy. Copy the link below.", dismissNotification: "Dismiss notification", toolbarMore: "More"};
 
   // GAR-14 (0.28.0) · UMA região de status, montada cedo, para os avisos que não têm outra voz.
   // Região que nasce junto com o texto nem sempre é lida; a que já existe, é (WCAG 4.1.3, a
@@ -415,9 +415,9 @@
     };
     if (desktop.addEventListener) desktop.addEventListener("change", aoSubir);
     // No `layout="docs"` (lote U) a lateral é coluna desde 768 e o índice desde 1280: cada gaveta fecha no corte DELA.
-    // 768 e 1280 são o `--breakpoint-md` e o `--breakpoint-xl`, os cortes do arranjo na folha.
-    var cortes = [["(min-width: 768px)", ".app-shell-docs > .sidebar[popover]:not(.app-shell-aside)"],
-      ["(min-width: 1280px)", ".app-shell-docs > .sidebar.app-shell-aside[popover]"]];
+    // 48em e 80em são o `--breakpoint-md` e o `--breakpoint-xl` (÷ 16), os cortes do arranjo na folha — em `em`, como ela.
+    var cortes = [["(min-width: 48em)", ".app-shell-docs > .sidebar[popover]:not(.app-shell-aside)"],
+      ["(min-width: 80em)", ".app-shell-docs > .sidebar.app-shell-aside[popover]"]];
     cortes.forEach(function (par) {
       var mq = window.matchMedia(par[0]);
       if (!mq.addEventListener) return;
@@ -456,7 +456,7 @@
     var close = document.createElement("button");
     close.type = "button";
     close.className = "btn btn-ghost btn-icon btn-sm";
-    close.setAttribute("aria-label", "Dispensar notificação");
+    close.setAttribute("aria-label", TEXTO.dismissNotification);
     close.textContent = "×";
     toast.appendChild(body);
     toast.appendChild(close);
@@ -480,7 +480,7 @@
   // conta do componente React (`Toolbar`, em actions.tsx): a barra deitada fica numa linha só; o que não cabe sai
   // (`data-overflowing`) e vai ao menu do botão de três pontinhos no fim. Vale para a barra SEM a marca `data-overflow` —
   // a do React se marca e cuida de si. O botão vem do HTML (`.toolbar-more`, como o React o escreve no servidor) ou nasce
-  // aqui, com o nome de `data-more-label` ("More" sem ele).
+  // aqui, com o nome de `data-more-label` (sem ele, "More" ou "Mais", pela língua da página).
   var ITENS_DA_BARRA = "button:not(.toolbar-more),a[href]";
   var TRES_PONTOS = '<svg aria-hidden="true" class="icon" viewBox="0 0 256 256" fill="currentColor"><path d="M140,128a12,12,0,1,1-12-12A12,12,0,0,1,140,128Zm56-12a12,12,0,1,0,12,12A12,12,0,0,0,196,116ZM60,116a12,12,0,1,0,12,12A12,12,0,0,0,60,116Z"/></svg>';
   function caixaQueLimita(tb) {
@@ -527,7 +527,7 @@
     if (!mais) {
       mais = document.createElement("button");
       mais.type = "button"; mais.className = "btn btn-ghost btn-icon toolbar-more";
-      mais.setAttribute("aria-label", tb.getAttribute("data-more-label") || "More");
+      mais.setAttribute("aria-label", tb.getAttribute("data-more-label") || TEXTO.toolbarMore);
       mais.innerHTML = "<span>" + TRES_PONTOS + "</span>";
       tb.appendChild(mais);
     }

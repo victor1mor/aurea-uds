@@ -3,7 +3,8 @@ import { type StyleProp, type ViewStyle } from "react-native";
 import { type AureaIcon } from "./icon.js";
 import { type AureaFieldSize } from "./inputs.js";
 export interface DatePickerProps {
-    value?: Date;
+    /** `null` e `undefined` são o campo vazio (o `null` é o nome da web para "o app limpou"). */
+    value?: Date | null;
     onChange?: (d: Date) => void;
     /** Padrão: a data de hoje, quando o diálogo abre sem valor. */
     mode?: "date" | "time";
@@ -35,7 +36,7 @@ export interface DatePickerProps {
  *
  * Um app que não soubesse disso escreveria o caminho do Android e veria nada acontecer no iPhone.
  */
-export declare function DatePicker({ value, onChange, mode, minimumDate, maximumDate, disabled, size, format, placeholder, icon, style, testID, }: DatePickerProps): React.JSX.Element;
+export declare function DatePicker({ value: doApp, onChange, mode, minimumDate, maximumDate, disabled, size, format, placeholder, icon, style, testID, }: DatePickerProps): React.JSX.Element;
 export type AureaPhoto = {
     uri: string;
     width?: number;
