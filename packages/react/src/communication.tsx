@@ -438,22 +438,29 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
   // foco não se perde na troca.
   const envio=React.useRef<HTMLButtonElement|null>(null);
   const parando=!!generating&&!!onStop;
-  // PARAR NUNCA ENVIA: o app pode desligar o `generating` dentro do próprio clique, e aí este botão já é `type="submit"` quando
-  // o navegador termina o clique, e o formulário iria com o rascunho. O `preventDefault` corta o envio deste clique (mouse,
-  // Enter, Espaço e toque viram clique) e vem antes do `onStop`, para valer mesmo se ele lançar um erro.
-  // E vale para o GESTO INTEIRO: o resto do clique duplo, do toque duplo e a tecla segurada não enviam nem param de novo. No
-  // mouse quem conta é o navegador (`detail`); na tecla, o `repeat`. No toque e na caneta há também um prazo de 500 ms: o
-  // Chromium só conta o segundo toque até uns 400 ms, e o que o Safari do iPhone informa não foi confirmado.
-  const parouEm=React.useRef<number|null>(null);
-  const semMouse=React.useRef(false);
-  const apertar=(e:React.MouseEvent)=>{
-    const mesmoGesto=parouEm.current!==null&&(e.detail>1||(e.detail===1&&semMouse.current&&e.timeStamp-parouEm.current<500));
-    parouEm.current=mesmoGesto||parando?e.timeStamp:null;
-    if(mesmoGesto||parando)e.preventDefault();
-    if(!mesmoGesto&&parando)onStop?.();
+  // PARAR NUNCA ENVIA. Por 500 ms depois de um aperto em Parar, e depois que o botão deixa de ser Parar por qualquer motivo,
+  // um aperto nele não envia nem para: é o que ainda mirava o Parar (clique ou toque duplo, duas batidas na tecla, a resposta
+  // que acabou sozinha). Os apertos ignorados não renovam o prazo. O Enter no CAMPO passa: o navegador o entrega a este botão
+  // como um clique sem contagem, com o foco fora dele. Tecla segurada nunca envia (o `repeat`, no formulário).
+  const guardaDesde=React.useRef(-Infinity);
+  const eraParar=React.useRef(parando);
+  React.useLayoutEffect(()=>{if(eraParar.current&&!parando)guardaDesde.current=performance.now();eraParar.current=parando},[parando]);
+  const apertar=(e:React.MouseEvent<HTMLButtonElement>)=>{
+    const noBotao=e.detail>0||document.activeElement===e.currentTarget;
+    if(noBotao&&e.timeStamp-guardaDesde.current<500){e.preventDefault();return}
+    if(!parando)return;
+    // O app pode desligar o `generating` dentro do próprio clique, e o botão já seria `type="submit"` quando o navegador
+    // terminasse o clique. Vem antes do `onStop`, para valer mesmo se ele lançar um erro.
+    e.preventDefault();
+    guardaDesde.current=e.timeStamp;
+    // Pelo teclado, com o campo vazio, o botão vai ficar desativado e o foco se perderia.
+    if(vazio&&e.detail===0&&noBotao)campo.current?.focus();
+    onStop?.();
   };
   const temFaixa=!!citacao||(podeAnexar&&(anexos.length>0||recusados.length>0));
-  return <form className={cx("message-composer",className)} onSubmit={submit}>
+  // A repetição do Enter segurado não envia nem aperta nada, esteja o foco onde estiver (o foco pode mudar com a tecla embaixo:
+  // uma edição que começa, o X de um anexo).
+  return <form className={cx("message-composer",className)} onSubmit={submit} onKeyDown={e=>{if(e.repeat&&e.key==="Enter")e.preventDefault()}}>
     {/* No `.input-wrap` o vão de 40px antes do texto era INCONDICIONAL, e o ícone aqui é
         opcional — então um composer sem ícone abria um buraco. Com o grupo não existe vão sem
         adorno, porque o adorno é um item de flex e não um glifo posicionado por cima. */}
@@ -477,8 +484,7 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
     {podeAnexar&&<input ref={seletor} type="file" hidden accept={opcoes?.accept} multiple={opcoes?.multiple!==false} onChange={e=>escolher(e.target.files)}/>}
     <IconButton ref={envio} type={parando?"button":"submit"} variant="primary"
       icon={parando?"stop":editing?"check":"paper-plane-tilt"} label={parando?s.chatStop:editing?s.chatSave:(sendLabel??s.chatSend)}
-      disabled={parando?false:disabled||vazio} onPress={apertar} onPointerDown={e=>{semMouse.current=e.pointerType!=="mouse"}}
-      onKeyDown={e=>{if(e.repeat&&e.key==="Enter"&&parouEm.current!==null)e.preventDefault()}}/>
+      disabled={parando?false:disabled||vazio} onPress={apertar}/>
     {podeAnexar&&<span className="sr-only" role="status" aria-live="polite">{aviso}</span>}
   </form>;
 }

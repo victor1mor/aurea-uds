@@ -3,7 +3,7 @@
 // troca, a tarefa que chega, o passo novo, a decisão, o evento novo, a barra que cresce, a célula que troca, o uso que muda,
 // o gasto que sobe, a memória que chega e o filtro que fecha os vãos; e o botão de chamada com a seta que inclina.
 // `?tema=dark&marca=ember` escolhem o tema e a marca. E desde o lote 152, um caso por efeito dele (no fim).
-import {StrictMode, useRef, useState} from "react";
+import {StrictMode, useEffect, useRef, useState} from "react";
 import {createRoot} from "react-dom/client";
 import {AgentStatus, AureaProvider, Button, CostMeter, EventStream, HealthMatrix, HumanApproval, InvocationPanel, MemoryLedger,
   ModelUsage, TaskQueue, TraceTimeline, Code, type AgentState, type HealthState, type MemoryRecord, type QueueTask,
@@ -119,13 +119,26 @@ function Compositor() {
 }
 // PARAR NUNCA ENVIA (o item 11 da verificação de 27/12/2026), prova em `tests/visual/parar-nao-envia.spec.ts`. O que parou e o
 // que foi enviado ficam escritos na tela. Sem `espera`, o app desliga o `generating` no próprio clique (o que o exemplo do site
-// faz); com `espera`, só depois. `parado`: começa sem resposta sendo gerada. `gera`: enviar começa a geração.
-function PararSemEnviar({id, espera, parado, gera}: {id: string; espera?: number; parado?: boolean; gera?: boolean}) {
+// faz); com `espera`, só depois. `parado`: começa sem resposta sendo gerada. `gera`: enviar começa a geração. `anexa`: com o
+// clipe. O evento `parar:<id>` faz o que o app faz SEM um aperto no botão: a resposta acaba (`fim`), outra começa (`gerar`),
+// uma edição começa (`editar`).
+function PararSemEnviar({id, espera, parado, gera, anexa}: {id: string; espera?: number; parado?: boolean; gera?: boolean; anexa?: boolean}) {
   const [gerando, setGerando] = useState(!parado);
   const [paradas, setParadas] = useState(0);
   const [enviados, setEnviados] = useState<string[]>([]);
+  const [edicao, setEdicao] = useState<{id: string; body: string} | null>(null);
   const parar = () => { setParadas((x) => x + 1); if (espera === undefined) setGerando(false); else window.setTimeout(() => setGerando(false), espera); };
-  return <Caixa id={id}><MessageComposer generating={gerando} onStop={parar} onSend={(t) => { setEnviados((x) => [...x, t]); if (gera) setGerando(true); }} />
+  useEffect(() => {
+    const porFora = (e: Event) => {
+      const o = (e as CustomEvent<string>).detail;
+      if (o === "editar") setEdicao({id: "m1", body: "an older message"});
+      else setGerando(o === "gerar");
+    };
+    window.addEventListener(`parar:${id}`, porFora);
+    return () => window.removeEventListener(`parar:${id}`, porFora);
+  }, [id]);
+  return <Caixa id={id}><MessageComposer generating={gerando} onStop={parar} attach={anexa} editing={edicao} onCancelEdit={() => setEdicao(null)}
+    onSend={(t) => { setEnviados((x) => [...x, t]); if (gera) setGerando(true); }} />
     <output data-teste={`${id}-log`}>{JSON.stringify({parou: paradas, enviados})}</output></Caixa>;
 }
 function EventosNovos() {
@@ -192,7 +205,7 @@ createRoot(document.getElementById("root")!).render(<StrictMode>
       <Conversa /><Compositor /><EventosNovos /><RastroVivo /><SaudeEscolhida /><GastoLinha /><MemoriaDoCampo /><Indicador />
       <Retratos /><CodigoRecolhido /><Abertura /><Rodape />
       <PararSemEnviar id="parar-no-clique" /><PararSemEnviar id="parar-depois" espera={150} />
-      <PararSemEnviar id="enviar-so" parado /><PararSemEnviar id="enviar-e-gerar" parado gera />
+      <PararSemEnviar id="enviar-so" parado /><PararSemEnviar id="enviar-e-gerar" parado gera /><PararSemEnviar id="com-anexo" parado anexa />
     </main>
   </AureaProvider>
 </StrictMode>);
