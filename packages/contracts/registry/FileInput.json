@@ -134,7 +134,7 @@
       "name": "onQueueChange",
       "type": "(queue: FileQueueItem[]) => void",
       "default": "—",
-      "description": "Fires on every change to the queue, in serialisable form. Where you persist it — local storage, a server, nowhere — is yours, the same boundary the grid draws for its URL state."
+      "description": "Fires once per change to the queue, in serialisable form, and it is safe to store the queue in your component state from it. It is not called for the uploads the component cancels when it leaves the page, so what you stored is the queue as it was; if the component was only hidden (React Activity), it reports once when it shows again. Where you persist it — local storage, a server, nowhere — is yours, the same boundary the grid draws for its URL state."
     },
     {
       "name": "preview",
