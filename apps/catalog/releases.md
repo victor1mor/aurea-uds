@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.117.0
+
+December 28, 2026
+
+Forms send what was chosen, dates can be typed on a phone, comboboxes match by value, and a loading button keeps its focus.
+
+[Read full release notes →](https://aureauds.dev/release-v0-117-0.md)
+
 ## v0.116.1
 
 December 22, 2026
