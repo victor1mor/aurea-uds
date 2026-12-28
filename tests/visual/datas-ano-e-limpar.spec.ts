@@ -4,6 +4,8 @@
 // 1920 enquanto se digitava 2026, a seta no ano vazio dava 0001 ou 9999 e o formulário do `DatePicker` escrevia o ano 26 sem
 // os zeros. Os casos do `null` passam antes e depois: o que faltava nele era o TIPO (a sonda
 // `tests/unit/tipos-web/datepicker-vazio.tsx`). O `undefined` DEPOIS de um valor limpa, como o `null`.
+// ⚠ As partes são `contentEditable` (o item 10): o foco vai pelo `el.focus()` do navegador. O `locator.focus()` da ferramenta
+// TIRA o foco antes de focar um campo editável, e para a peça isso é sair do campo (nenhum clique, Tab ou seta faz isso).
 import {expect, test, type Locator, type Page} from "@playwright/test";
 
 const BANCO = "/apps/keyboard-probe/out/datas.html";
@@ -17,7 +19,7 @@ const ano = (b: Locator) => b.locator('[data-type="year"]');
 
 /** Digita mês e dia (a ordem do inglês) e deixa o foco no ano. */
 async function mesEDia(page: Page, b: Locator) {
-  await b.locator('[data-type="month"]').focus();
+  await b.locator('[data-type="month"]').evaluate((el: HTMLElement) => el.focus());
   await page.keyboard.type("1215");
   await expect(ano(b)).toBeFocused();
 }
@@ -64,7 +66,7 @@ for (const nome of ["controlado", "solto"]) {
         await expect(app(b)).toHaveText(`${hoje}-12-15`);
         expect(await enviado(b)).toBe(`${hoje}-12-15`);
         // e daí em diante a seta anda de um em um
-        await ano(b).focus();
+        await ano(b).evaluate((el: HTMLElement) => el.focus());
         await page.keyboard.press(tecla);
         await expect(ano(b)).toHaveText(String(hoje + (tecla === "ArrowUp" ? 1 : -1)));
       });
@@ -156,7 +158,7 @@ test("o formulário do DatePicker escreve o ano com quatro algarismos", async ({
 const parte = (b: Locator, tipo: "day" | "month" | "year") => b.locator(`[data-type="${tipo}"]`);
 const escondido = (b: Locator) => b.locator('input[type="hidden"][name="data"]');
 async function digitar(page: Page, b: Locator, tipo: "day" | "month" | "year", digitos: string) {
-  await parte(b, tipo).focus();
+  await parte(b, tipo).evaluate((el: HTMLElement) => el.focus());
   await page.keyboard.type(digitos);
 }
 /** Dia e mês na ordem da língua, cada um na sua parte. */
@@ -168,7 +170,7 @@ async function diaEMes(page: Page, b: Locator, locale: string, d: string, m: str
 /** Tecla por tecla no ano: o dia na tela, o que o formulário tem e o que o app recebeu por último. */
 async function anoPorTecla(page: Page, b: Locator, digitos: string) {
   const dias: string[] = [], formulario: string[] = [], recebidos: string[] = [];
-  await parte(b, "year").focus();
+  await parte(b, "year").evaluate((el: HTMLElement) => el.focus());
   for (const d of digitos) {
     await page.keyboard.press(d);
     dias.push((await parte(b, "day").textContent()) ?? "");
@@ -251,7 +253,7 @@ for (const locale of ["pt-BR", "en-US"]) {
         await expect(parte(b, "day")).toHaveText("28");
         await expect(app(b)).toHaveText(/2024-2-28$/);
         await digitar(page, b, "day", "29");
-        await parte(b, "month").focus();
+        await parte(b, "month").evaluate((el: HTMLElement) => el.focus());
         await page.keyboard.press("ArrowDown");
         await expect(app(b)).toHaveText(/2024-1-29$/);
       });
@@ -297,7 +299,7 @@ for (const nome of ["controlado", "solto"]) {
 test("DatePicker de hora: o app limpa com null", async ({page}) => {
   const b = bloco(page, "hora");
   for (const [h, m] of [["09", "45"], ["11", "05"]]) {
-    await b.locator('[data-type="hour"]').focus();
+    await b.locator('[data-type="hour"]').evaluate((el: HTMLElement) => el.focus());
     await page.keyboard.type(`${h}${m}a`);
     await expect(app(b)).toHaveText(`${Number(h)}:${Number(m)}`);
     await limpar(b);
@@ -353,7 +355,7 @@ test.describe("enquanto se digita, a tela guarda o que foi escrito", () => {
 
   test("en-US, 02 31 2024 em sequência termina em 29/02/2024", async ({page}) => {
     const b = bloco(page, "solto");
-    await parte(b, "month").focus();
+    await parte(b, "month").evaluate((el: HTMLElement) => el.focus());
     await page.keyboard.type("02312024");
     await expect(b.locator(".date-field-value")).toHaveText(["02", "29", "2024"]);
     expect(await enviado(b)).toBe("2024-02-29");
@@ -361,7 +363,7 @@ test.describe("enquanto se digita, a tela guarda o que foi escrito", () => {
 
   test("o dia só se acerta ao sair do CAMPO; o app recebe o que existe e o leitor de tela o máximo do mês", async ({page}) => {
     const b = bloco(page, "solto");
-    await parte(b, "month").focus();
+    await parte(b, "month").evaluate((el: HTMLElement) => el.focus());
     await page.keyboard.type("04152026");
     await digitar(page, b, "day", "31");
     await expect(parte(b, "day")).toHaveText("31");
@@ -369,7 +371,7 @@ test.describe("enquanto se digita, a tela guarda o que foi escrito", () => {
     await expect(app(b)).toHaveText(/2026-4-30$/);
     await expect(escondido(b)).toHaveValue("2026-04-30");
     // andar entre as partes não é sair
-    await parte(b, "day").focus();
+    await parte(b, "day").evaluate((el: HTMLElement) => el.focus());
     await page.keyboard.press("ArrowRight");
     await page.keyboard.press("ArrowLeft");
     await expect(parte(b, "day")).toHaveText("31");
@@ -379,11 +381,11 @@ test.describe("enquanto se digita, a tela guarda o que foi escrito", () => {
 
   test("a primeira seta acerta o dia, contando do máximo do mês", async ({page}) => {
     const b = bloco(page, "solto");
-    await parte(b, "month").focus();
+    await parte(b, "month").evaluate((el: HTMLElement) => el.focus());
     await page.keyboard.type("04152026");
     await digitar(page, b, "day", "31");
     // o foco segue no campo (no ano): o dia continua o que se escreveu até a seta
-    await parte(b, "day").focus();
+    await parte(b, "day").evaluate((el: HTMLElement) => el.focus());
     await expect(parte(b, "day")).toHaveText("31");
     await page.keyboard.press("ArrowDown");
     await expect(parte(b, "day")).toHaveText("30");
@@ -396,7 +398,7 @@ test.describe("o app começa sem valor: uma memória só", () => {
 
   test("DateField: 29/02/2024 fica 29, e o limpar com undefined limpa", async ({page}) => {
     const b = bloco(page, "sem-valor");
-    await parte(b, "day").focus();
+    await parte(b, "day").evaluate((el: HTMLElement) => el.focus());
     await page.keyboard.type("29022024");
     await expect(b.locator(".date-field-value")).toHaveText(["29", "02", "2024"]);
     await limpar(b);
@@ -407,9 +409,9 @@ test.describe("o app começa sem valor: uma memória só", () => {
 
   test("TimeField: o limpar com undefined limpa", async ({page}) => {
     const b = bloco(page, "hora-sem-valor");
-    await b.locator('[data-type="hour"]').focus();
+    await b.locator('[data-type="hour"]').evaluate((el: HTMLElement) => el.focus());
     await page.keyboard.type("0945a");
-    await b.locator('[data-type="minute"]').focus();
+    await b.locator('[data-type="minute"]').evaluate((el: HTMLElement) => el.focus());
     await page.keyboard.press("ArrowUp");
     await limpar(b);
     await expect(app(b)).toHaveText("undefined");
@@ -465,9 +467,9 @@ test("zero à esquerda e Backspace: o zero é vazio, nunca o ano 0", async ({pag
 test("DatePicker de hora: com uma parte apagada, o null do app limpa tudo", async ({page}) => {
   await page.goto(BANCO, {waitUntil: "networkidle"});
   const b = bloco(page, "hora");
-  await b.locator('[data-type="hour"]').focus();
+  await b.locator('[data-type="hour"]').evaluate((el: HTMLElement) => el.focus());
   await page.keyboard.type("0945a");
-  await b.locator('[data-type="hour"]').focus();
+  await b.locator('[data-type="hour"]').evaluate((el: HTMLElement) => el.focus());
   await page.keyboard.press("Backspace");
   await limpar(b);
   await expect(app(b)).toHaveText("null");
@@ -532,7 +534,7 @@ test.describe("undefined depois de um valor limpa", () => {
 
   test("DatePicker de hora que começa sem valor", async ({page}) => {
     const b = bloco(page, "u-relogio-vazio");
-    await b.locator('[data-type="hour"]').focus();
+    await b.locator('[data-type="hour"]').evaluate((el: HTMLElement) => el.focus());
     await page.keyboard.type("0945a");
     await expect(app(b)).toHaveText("9:45");
     await limpar(b);
@@ -542,14 +544,14 @@ test.describe("undefined depois de um valor limpa", () => {
   // o `onChange={(d) => setData(d ?? undefined)}`: apagar uma parte manda `undefined`, e o resto fica na tela
   test("apagar uma parte não limpa as outras, mesmo com o app devolvendo undefined", async ({page}) => {
     const data = bloco(page, "u-data");
-    await data.locator('[data-type="day"]').focus();
+    await data.locator('[data-type="day"]').evaluate((el: HTMLElement) => el.focus());
     await page.keyboard.press("Backspace");
     await expect(app(data)).toHaveText("undefined");
     await expect(data.locator(".date-field-value")).toHaveText(["12", "––", "2026"]);
     await page.keyboard.type("21");
     await expect(app(data)).toHaveText("2026-12-21");
     const hora = bloco(page, "u-hora");
-    await hora.locator('[data-type="minute"]').focus();
+    await hora.locator('[data-type="minute"]').evaluate((el: HTMLElement) => el.focus());
     await page.keyboard.press("Backspace");
     await expect(app(hora)).toHaveText("undefined");
     await expect(hora.locator(".date-field-value")).toHaveText(["09", "––", "AM"]);
