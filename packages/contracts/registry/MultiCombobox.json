@@ -76,13 +76,13 @@
       "name": "value",
       "type": "ComboboxOption[]",
       "default": "—",
-      "description": "The selected options, as chips inside the field."
+      "description": "The selected options, as chips inside the field. They are recognised by their value: an equal option built again (a reloaded list, a server answer, saved data) shows as selected, picking it again removes it, and it is not added a second time. Give each option its own value. Pressing the text of a chip opens the list."
     },
     {
       "name": "onValueChange",
       "type": "(v) => void",
       "default": "—",
-      "description": "Fires with the new selection."
+      "description": "Fires with the new selection. Escape with the list closed does not clear it: the key passes on, so it can close the dialog around the field."
     },
     {
       "name": "defaultValue",
@@ -161,6 +161,12 @@
       "type": "boolean | \"true\" | \"false\"",
       "default": "—",
       "description": "Same route and same reason as aria-describedby: the input carries it, the wrapper would not announce it."
+    },
+    {
+      "name": "aria-labelledby",
+      "type": "string",
+      "default": "—",
+      "description": "Id of a name already written on screen. It wins over label and aria-label, and the field keeps that name while the list is open. Inside a Field it arrives on its own."
     },
     {
       "name": "aria-label",
