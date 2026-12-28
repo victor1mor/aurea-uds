@@ -192,19 +192,48 @@ function Cores() {
   </Caso>;
 }
 
+/** `?servidor=linha|estado`: o servidor recusa sempre com a mesma frase, com `errors` escrito na linha ou guardado em
+ *  estado; `atraso` é quanto ele demora, e `enviando=1` redesenha a tela na hora do envio. */
 function ErroNaLinha() {
   const [cidade, setCidade] = useState("x");
-  const [resposta, setResposta] = useState<number | null>(null);
+  const [outro, setOutro] = useState("");
+  const [resposta, setResposta] = useState(0);
+  const [guardado, setGuardado] = useState<Record<string, string>>();
+  const [, setEnviando] = useState(false);
+  const [, setDesenho] = useState(0);
+  const modo = q.get("servidor");
   return (
     <Form
       // o jeito mais comum: o objeto escrito na própria linha, novo a cada desenho
-      errors={q.get("servidor") ? (resposta ? {cidade: "server: cidade"} : undefined) : {cidade: "server: cidade"}}
-      onSubmit={(v) => { guardar(v); if (q.get("servidor")) setTimeout(() => setResposta((n) => (n ?? 0) + 1), 50); }}
+      errors={modo === "estado" ? guardado : modo ? (resposta ? {cidade: "server: cidade"} : undefined) : {cidade: "server: cidade"}}
+      onSubmit={(v) => {
+        guardar(v);
+        if (!modo) return;
+        if (q.get("enviando")) setEnviando(true);
+        setTimeout(() => { setEnviando(false); setResposta((n) => n + 1); setGuardado({cidade: "server: cidade"}); }, Number(q.get("atraso") ?? 50));
+      }}
     >
       <T id="cidade"><Field label="City" name="cidade"><Input value={cidade} onChange={(e) => setCidade(e.target.value)} /></Field></T>
+      <T id="outro"><Field label="Other" name="outro"><Input value={outro} onChange={(e) => setOutro(e.target.value)} /></Field></T>
+      <Button onClick={() => setDesenho((n) => n + 1)}>Redraw</Button>
       <Button type="submit">Send</Button>
     </Form>
   );
+}
+
+/** O envio nativo (`new FormData(form)`): o campo escondido de um controle desligado não vai. */
+function EnvioNativo() {
+  return <Caso>
+    <Field label="a" name="corCampo" disabled><ColorField defaultValue="#ff0000" /></Field>
+    <ColorField aria-label="off" name="corOff" defaultValue="#ff0000" disabled />
+    <ColorPicker label="off picker" name="seletorOff" defaultValue="#ff0000" disabled />
+    <ColorArea aria-label="off area" name="areaOff" defaultValue="#ff0000" disabled />
+    <Slider channel="hue" label="off hue" name="canalOff" defaultValue="#ff0000" disabled />
+    <ColorField aria-label="on" name="corOn" defaultValue="#ff0000" />
+    <ColorPicker label="on picker" name="seletorOn" defaultValue="#ff0000" />
+    <ColorArea aria-label="on area" name="areaOn" defaultValue="#ff0000" />
+    <Slider channel="hue" label="on hue" name="canalOn" defaultValue="#ff0000" />
+  </Caso>;
 }
 
 function Dicas() {
@@ -260,6 +289,7 @@ export const CASOS: Record<string, () => ReactNode> = {
   "grupo-entrada": () => <GrupoEntrada />,
   cores: () => <Cores />,
   "na-linha": () => <ErroNaLinha />,
+  nativo: () => <EnvioNativo />,
   dicas: () => <Dicas />,
   filhos: () => <Filhos />,
   "do-app": () => <DoApp />,

@@ -208,7 +208,7 @@ function AreaDeCor({cor,onCor,space,x:canalX,y:canalY,showDots,disabled,name,id,
           onBlur={(e)=>{if(!caixa.current?.contains(e.relatedTarget as Node|null)){setFocado(null);setPeloPonteiro(false);}}}/>;
       })}
     </div>
-    {name&&<input type="hidden" name={name} value={corToHex(cor)}/>}
+    {name&&<input type="hidden" name={name} value={corToHex(cor)} disabled={disabled}/>}
   </div>;
 }
 
@@ -250,7 +250,7 @@ function TrilhaDeCor({cor,onCor,channel,colorSpace,label,labelHidden,showValue=t
         <BaseSlider.Thumb className="slider-thumb" aria-labelledby={idDoRotulo} getAriaValueText={(_f:string,n:number)=>falado(n)}/>
       </BaseSlider.Track>
     </BaseSlider.Control>
-    {name&&<input type="hidden" name={name} value={corToHex(cor)}/>}
+    {name&&<input type="hidden" name={name} value={corToHex(cor)} disabled={disabled}/>}
   </BaseSlider.Root>;
 }
 
@@ -835,18 +835,19 @@ export function Form({errors,onSubmit,children,className,...props}:Omit<React.Fo
     onSubmit(valores);
   }:undefined;
   // O motor acende o erro de novo a cada objeto NOVO, e `errors={{…}}` escrito na linha é novo a cada desenho: com campo
-  // controlado, o envio nunca mais passava. Aqui o que conta é o conteúdo. Depois de um envio que passou, o próximo
-  // objeto vale mesmo com o mesmo texto (o servidor recusou de novo) — até a pessoa mexer num campo.
-  const erros=React.useRef<{chegou?:typeof errors;entrega?:typeof errors;assinatura:string;enviou:boolean}>({assinatura:"",enviou:false}).current;
+  // controlado, o envio nunca mais passava. Aqui o mesmo conteúdo só vale de novo DEPOIS de um envio que passou (o
+  // servidor recusou outra vez). O desenho que a própria digitação provoca não é a resposta dele: não gasta essa vez.
+  const erros=React.useRef<{chegou?:typeof errors;entrega?:typeof errors;assinatura:string;enviou:boolean;digitando:boolean}>({assinatura:"",enviou:false,digitando:false}).current;
   if(errors!==erros.chegou){
     const assinatura=errors?JSON.stringify(Object.entries(errors).sort(([a],[b])=>a<b?-1:1)):"";
-    if(assinatura!==erros.assinatura||erros.enviou){erros.entrega=errors;erros.assinatura=assinatura;erros.enviou=false}
-    erros.chegou=errors;
+    const mudou=assinatura!==erros.assinatura;
+    if(mudou||(erros.enviou&&!erros.digitando)){erros.entrega=errors;erros.assinatura=assinatura;erros.enviou=false}
+    if(mudou||!erros.digitando)erros.chegou=errors;
   }
-  const mexeu=<E,>(doApp?:(e:E)=>void)=>(e:E)=>{erros.enviou=false;doApp?.(e)};
+  const digitou=<E,>(doApp?:(e:E)=>void)=>(e:E)=>{erros.digitando=true;setTimeout(()=>{erros.digitando=false});doApp?.(e)};
   return <LeitoresDoForm.Provider value={leitores}>
     <BaseForm errors={erros.entrega} onFormSubmit={enviar} onSubmit={()=>{erros.enviou=true}} className={cx("form",className)} {...props}
-      onInputCapture={mexeu(props.onInputCapture)} onChangeCapture={mexeu(props.onChangeCapture)}>{children}</BaseForm>
+      onInputCapture={digitou(props.onInputCapture)} onChangeCapture={digitou(props.onChangeCapture)}>{children}</BaseForm>
   </LeitoresDoForm.Provider>;
 }
 // `formatOnBlur` é a metade de TEXTO do item L6 (máscara no campo), e a decisão de NÃO mascarar
@@ -1611,7 +1612,7 @@ export function ColorField({value,defaultValue,onValueChange,onValueCommitted,ch
       role={canal?"spinbutton":undefined} aria-valuenow={canal?v:undefined} aria-valuemin={faixa?.min} aria-valuemax={faixa?.max}
       aria-valuetext={canal?`${formatChannel(canal,v)}, ${colorName(hsbToRgb(cor),s)}`:undefined}
       {...aria} onChange={(e)=>setRascunho(e.target.value)} onBlur={confirmar} onKeyDown={aoTeclar}/>
-    {name&&<input type="hidden" name={name} value={vazio?"":corToHex(cor)}/>}
+    {name&&<input type="hidden" name={name} value={vazio?"":corToHex(cor)} disabled={disabled}/>}
   </InputGroup>;
 }
 
@@ -1678,7 +1679,7 @@ export function ColorPicker({label,value,defaultValue,onValueChange,onValueCommi
       <ColorSwatch color={hex} aria-hidden="true"/>
       <span>{label}</span>
     </BasePopover.Trigger>
-    {name&&<input type="hidden" name={name} value={hex}/>}
+    {name&&<input type="hidden" name={name} value={hex} disabled={disabled}/>}
     <BasePopover.Portal container={portal}>
       <BasePopover.Positioner className="positioner" side="bottom" align="start" sideOffset={6}>
         <BasePopover.Popup ref={janela} className="popover color-picker-popover" aria-label={label}>

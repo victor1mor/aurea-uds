@@ -169,19 +169,53 @@ test("10: as peças que não são campo não quebram com `name`", async ({page})
 test("11: `errors` escrito na linha: depois de mudar o campo, o formulário volta a enviar", async ({page}) => {
   await abrir(page, "na-linha");
   await expect(no(page, "cidade").locator(".field-error")).toHaveText("server: cidade");
-  await no(page, "cidade").locator("input").fill("Recife");
-  await expect(no(page, "cidade").locator(".field-error")).toHaveCount(0);
-  expect(await enviar(page)).toEqual({cidade: "Recife"});
-});
-
-test("11: o servidor que devolve a mesma frase de novo volta a acendê-la", async ({page}) => {
-  await abrir(page, "na-linha", "&servidor=1");
   for (const valor of ["Recife", "Natal"]) {
     await no(page, "cidade").locator("input").fill(valor);
     await expect(no(page, "cidade").locator(".field-error")).toHaveCount(0);
-    expect(await enviar(page)).toEqual({cidade: valor});
-    await expect(no(page, "cidade").locator(".field-error")).toHaveText("server: cidade");
+    if (valor === "Recife") await page.getByRole("button", {name: "Redraw"}).click(); // sem envio no meio, não reacende
+    await expect(no(page, "cidade").locator(".field-error")).toHaveCount(0);
+    expect(await enviar(page)).toEqual({cidade: valor, outro: ""});
   }
+});
+
+for (const [titulo, consulta] of [
+  ["na linha", "&servidor=linha"],
+  ["em estado", "&servidor=estado"],
+  ["na linha, mexendo noutro campo enquanto ele não responde", "&servidor=linha&atraso=700"],
+  ["em estado, mexendo noutro campo enquanto ele não responde", "&servidor=estado&atraso=700"],
+  ["na linha, com a tela redesenhada no envio", "&servidor=linha&atraso=700&enviando=1"],
+] as const) {
+  test(`11: o servidor que recusa duas vezes com a mesma frase a acende nas duas — ${titulo}`, async ({page}) => {
+    await abrir(page, "na-linha", consulta);
+    const erro = no(page, "cidade").locator(".field-error");
+    for (const valor of ["Recife", "Natal"]) {
+      await no(page, "cidade").locator("input").fill(valor);
+      await expect(erro).toHaveCount(0);
+      expect((await enviar(page)).cidade).toBe(valor);
+      if (consulta.includes("atraso")) await no(page, "outro").locator("input").fill(`durante ${valor}`);
+      await expect(erro).toHaveText("server: cidade");
+      await page.waitForTimeout(900); // a resposta já chegou: a frase continua
+      await expect(erro).toHaveText("server: cidade");
+    }
+    // apagada pela pessoa, e sem envio novo, não volta com um redesenho
+    await no(page, "cidade").locator("input").fill("Olinda");
+    await no(page, "outro").locator("input").fill("depois");
+    await page.getByRole("button", {name: "Redraw"}).click();
+    await expect(erro).toHaveCount(0);
+  });
+}
+
+test("6: no envio nativo, o campo escondido do controle desligado não vai", async ({page}) => {
+  await abrir(page, "nativo");
+  const chaves = (await page.locator("form").evaluate((f) => [...new FormData(f as HTMLFormElement).keys()])).sort();
+  expect(chaves).toEqual(["areaOn", "canalOn", "corOn", "seletorOn"]);
+});
+
+test("6: no envio nativo, nenhum dos outros controles desligados vai", async ({page}) => {
+  await abrir(page, "desligados");
+  const chaves = await page.locator("form").evaluate((f) => [...new FormData(f as HTMLFormElement).keys()]);
+  // a data e a hora escrevem o campo escondido noutro arquivo (item 10 da mesma verificação)
+  expect(chaves.filter((k) => !/^(data|escolha)F?$/.test(k))).toEqual(["vivo"]);
 });
 
 test("12 e 15: com `hint`, a dica e a frase do servidor chegam ao nó que recebe o foco", async ({page}) => {
