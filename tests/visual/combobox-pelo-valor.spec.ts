@@ -312,7 +312,7 @@ test("Esc na `DataGrid`: o seletor de colunas e o filtro ficam como estavam", as
   await campo(filtro).press("Escape");
   await expect(etiquetas(filtro)).toHaveCount(1);
   await expect(grade.getByRole("gridcell", {name: "Messenger"})).toHaveCount(0);
-  // a célula da linha de filtros não recebe foco (já era assim): ele fica no campo
-  await expect(campo(filtro)).toBeFocused();
+  // e o foco volta à célula do filtro (a regra da grade: o Esc num campo de dentro volta à célula)
+  await expect(grade.locator(":focus").filter({has: page.getByRole("combobox", {name: "Name filter"})})).toHaveCount(1);
   expect(erros).toEqual([]);
 });
