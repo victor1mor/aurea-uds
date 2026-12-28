@@ -95,10 +95,15 @@ describe("Button — API do exemplar", () => {
   });
 
   test("loading bloqueia e marca aria-busy, mantendo o rótulo", () => {
-    wrap(<Button loading>Publishing…</Button>);
+    const toque = vi.fn();
+    wrap(<Button loading onPress={toque}>Publishing…</Button>);
     const el = screen.getByRole("button", {name: "Publishing…"});
-    expect(el).toBeDisabled();
+    // Item 15b (28/12/2026): ocupado é `aria-disabled`, e não `disabled`, para não perder o foco; quem barra é o botão.
+    expect(el).not.toBeDisabled();
+    expect(el).toHaveAttribute("aria-disabled", "true");
     expect(el).toHaveAttribute("aria-busy", "true");
+    fireEvent.click(el);
+    expect(toque).not.toHaveBeenCalled();
   });
 
   // 🔴 01/10/2026, achado pelo Victor no aureauds.dev: ocupado, o `IconButton` mostrava a rodinha E
