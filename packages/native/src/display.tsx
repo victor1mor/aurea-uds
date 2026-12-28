@@ -578,15 +578,29 @@ const peleDoAvatar = (t: AureaTokens, tone: AureaAvatarTone, soft: boolean):
 
 // O ENDEREÇO DE UMA FOTO (27/12/2026): o conteúdo da `source`, e não o objeto — `source={{uri}}` escrito na tela é um objeto
 // novo a cada desenho, e quem seguia o objeto recomeçava sem nada ter mudado. Entra tudo o que muda o pedido (o endereço, os
-// cabeçalhos). Do `Avatar` e da `Image`; não sai pelo barril.
-export const enderecoDaFoto = (source: unknown): string =>
-  typeof source === "string" ? source : JSON.stringify(source) ?? "";
-/** A marca de foto que falhou vale para o ENDEREÇO que falhou; com outro, recomeça no mesmo desenho. */
-export function useFalhaDaFoto(endereco: string): [boolean, () => void] {
-  const [falha, setFalha] = React.useState({endereco, falhou: false});
-  const outro = falha.endereco !== endereco;
-  if (outro) setFalha({endereco, falhou: false});
-  return [!outro && falha.falhou, () => setFalha({endereco, falhou: true})];
+// cabeçalhos), comparado valor a valor: juntar num texto só copiaria a foto inteira (em base64) a cada desenho.
+// Do `Avatar` e da `Image`; nada disto sai pelo barril.
+const mesmaFoto = (a: unknown, b: unknown): boolean => {
+  if (Object.is(a, b)) return true;
+  if (typeof a !== "object" || typeof b !== "object" || !a || !b) return false;
+  const chaves = Object.keys(a);
+  return chaves.length === Object.keys(b).length
+    && chaves.every((k) => mesmaFoto((a as Record<string, unknown>)[k], (b as Record<string, unknown>)[k]));
+};
+/** `""`, `{uri: ""}` e `{uri: undefined}` são não ter foto. O `require()` (um número) e a lista de fontes contam. */
+export const temFoto = (source: unknown): boolean =>
+  typeof source === "string" ? source !== ""
+    : typeof source === "number" || Array.isArray(source) || !!(source as {uri?: string} | null | undefined)?.uri;
+/**
+ * A marca de foto que falhou vale para o ENDEREÇO que falhou; com outro, recomeça no mesmo desenho. Ficar sem endereço não é
+ * endereço novo: o substituto continua. O terceiro valor conta os endereços, e serve de `key` sem copiar a foto.
+ */
+export function useFalhaDaFoto(source: unknown): [boolean, () => void, number] {
+  const [falha, setFalha] = React.useState({source, falhou: false, vez: 0});
+  const outra = temFoto(source) && !mesmaFoto(source, falha.source);
+  const vez = outra ? falha.vez + 1 : falha.vez;
+  if (outra) setFalha({source, falhou: false, vez});
+  return [!outra && falha.falhou, () => setFalha({source, falhou: true, vez}), vez];
 }
 
 /**
@@ -600,8 +614,8 @@ export function Avatar({source, alt, fallback, size = "md", tone = "neutral", em
   const t = useAureaTokens();
   const s = folha(t);
   // O endereço novo merece uma tentativa nova — é o `useEffect([src])` do `identity-client.tsx`.
-  const endereco = enderecoDaFoto(source);
-  const [falhou, falhar] = useFalhaDaFoto(endereco);
+  const [falhou, falhar, vez] = useFalhaDaFoto(source);
+  const tem = temFoto(source);
   // A FOTO QUE SURGE (o lote 138a, ADR-0096): a foto que demora a chegar aparece de transparente para inteira, no tempo e
   // na curva de quem abre (`durationSlow`, `easeEmphasized`). A que chega na hora (a do cache, antes do tempo curto)
   // aparece de uma vez, como antes. Sem o borrão da web: o iPhone não tem desfoque (ver o `vida.tsx`). Com menos
@@ -612,10 +626,10 @@ export function Avatar({source, alt, fallback, size = "md", tone = "neutral", em
   const carregou = React.useRef(false);
   React.useLayoutEffect(() => {
     pedida.current = Date.now(); carregou.current = false;
-    surge.setValue(reduzir === false && source ? 0 : 1);
-  }, [endereco]);
+    surge.setValue(reduzir === false && tem ? 0 : 1);
+  }, [vez, tem]);
   // Na montagem o sistema ainda não respondeu: a foto que ainda não chegou se esconde quando ele responde "pode mover".
-  React.useLayoutEffect(() => { if (reduzir === false && source && !carregou.current) surge.setValue(0); }, [reduzir]);
+  React.useLayoutEffect(() => { if (reduzir === false && tem && !carregou.current) surge.setValue(0); }, [reduzir]);
   const chegou = () => {
     carregou.current = true;
     if (reduzir !== false || Date.now() - pedida.current < t.size.durationFast) { surge.setValue(1); return; }
@@ -624,7 +638,7 @@ export function Avatar({source, alt, fallback, size = "md", tone = "neutral", em
   };
 
   const lado = LADO_DO_AVATAR(t, size);
-  const fonte = typeof source === "string" ? {uri: source} : source;
+  const fonte = !tem ? undefined : typeof source === "string" ? {uri: source} : source;
   const pele = peleDoAvatar(t, tone, emphasis === "soft");
 
   return (
@@ -636,7 +650,7 @@ export function Avatar({source, alt, fallback, size = "md", tone = "neutral", em
       style={[s.avatar, {width: lado, height: lado}, pele.fundo ? {backgroundColor: pele.fundo} : null, style]}>
       {fonte && !falhou
         // Um elemento por endereço: a foto escondida só volta pelo `onLoad`, e um elemento novo sempre o manda.
-        ? <Animated.Image key={endereco} source={fonte} style={[s.imagem, {opacity: surge}]} fadeDuration={0} onLoad={chegou}
+        ? <Animated.Image key={vez} source={fonte} style={[s.imagem, {opacity: surge}]} fadeDuration={0} onLoad={chegou}
             onError={() => { surge.setValue(1); falhar(); }} />
         : typeof fallback === "string"
           // As iniciais da referência: 12 · 14 · 16 em peso médio (eram 14 ou 16, em negrito), com

@@ -49,7 +49,7 @@ export default {
     fallback: "What shows in the reserved box when the bitmap never arrives. Without it, the image glyph.",
     fallbackIcon: "The glyph of the fallback, image by default. Register it, or pass false.",
     render: "Draws another image component with our skin — expo-image, for its disk cache. It receives source, style, onError and the accessible name; fit is not translated for it, so write its own prop (contentFit).",
-    onError: "Called when the bitmap fails, as the fallback takes its place. A new source gets a new try.",
+    onError: "Called when the bitmap fails, as the fallback takes its place. A new address gets a new try; to try the same address again, give the image a new key.",
     sourceDark: "The capture for the dark theme: in the dark theme this one shows, in the light one, source.",
     style: "Style of the box — of the frame, with frame=\"phone\".",
     testID: "Test id of the image (of the frame, with frame).",
@@ -85,7 +85,7 @@ export default {
     },
     {
       title: "When the picture does not arrive",
-      description: "The reserved box stays, with the image glyph in it. fallbackIcon={false} leaves the box empty. A new source gets a new try: press Try again.",
+      description: "The reserved box stays, with the image glyph in it. fallbackIcon={false} leaves the box empty. A new address gets a new try: press Try again, which changes the address.",
       code: `<Image source={photo} alt="The product, from the front" ratio="1/1" onError={countFailure} />
 <Image source={photo} alt="The product, from the side" ratio="1/1" fallbackIcon={false} />
 <Button size="sm" appearance="outline" onPress={retry}>Try again</Button>`,

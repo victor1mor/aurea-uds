@@ -1,8 +1,8 @@
 // A FOTO QUANDO O ENDEREÇO MUDA, no nativo (27/12/2026, o item 13 da prontidão da 1.0; o par de
-// `tests/visual/midia-troca.spec.ts`, da web). O nativo já tentava de novo com um endereço novo — é o que três destes
-// testes guardam, e eles passam também com o código de antes. O defeito dele era o avesso: a marca de quebrada recomeçava
-// pela IDENTIDADE da `source`, e não pelo endereço. Com `source={{uri}}` escrito na tela, cada redesenho tentava a foto
-// quebrada outra vez, e o substituto piscava.
+// `tests/visual/midia-troca.spec.ts`, da web). O nativo já tentava de novo com um endereço novo, e parte destes testes
+// guarda isso (passam também com o código de antes). O defeito dele era o avesso: a marca de quebrada recomeçava pela
+// IDENTIDADE da `source`, e não pelo endereço. Com `source={{uri}}` escrito na tela, cada redesenho tentava a foto quebrada
+// outra vez, e o substituto piscava.
 import {render, act} from "@testing-library/react";
 import {afterEach, describe, expect, it, vi} from "vitest";
 import * as React from "react";
@@ -127,5 +127,59 @@ describe("Avatar nativo: a foto e a marca de quebrada seguem o endereço", () =>
     const antes = __instancias("Image").length;
     r.rerender(tela("http://x/a.jpg", "nova"));
     expect(__instancias("Image").length).toBeGreaterThan(antes);
+  });
+});
+
+// A AUDITORIA DO ITEM 13 (27/12/2026): o endereço vazio, o custo de comparar e o nó por endereço.
+describe("endereço vazio e foto em base64", () => {
+  for (const [nome, vazia] of [['""', ""], ['{uri: ""}', {uri: ""}], ["{uri: undefined}", {uri: undefined}]] as const) {
+    it(`Avatar com \`source\` ${nome} mostra as iniciais`, () => {
+      const r = render(<Envolve><Avatar source={vazia as never} alt="Ana" fallback="AN" /></Envolve>);
+      expect(__instancias("Image")).toHaveLength(0);
+      expect(r.container.textContent).toContain("AN");
+    });
+  }
+
+  it("Image: depois da falha, o endereço tirado não troca o substituto por uma foto vazia", () => {
+    const tela = (uri: string) => <Envolve><Image source={{uri}} alt="a" fallback={<></>} /></Envolve>;
+    const r = render(tela("http://x/a.jpg"));
+    falhar();
+    const antes = pedidos().length;
+    r.rerender(tela(""));
+    expect(pedidos()).toHaveLength(antes);
+    r.rerender(tela("http://x/b.jpg"));
+    expect(pedidos().at(-1)).toBe("http://x/b.jpg");
+  });
+
+  for (const [nome, peca] of [
+    ["Image", (source: {uri: string}, n: number) => <Image source={source} alt={`a${n}`} />],
+    ["Avatar", (source: {uri: string}, n: number) => <Avatar source={source} alt={`a${n}`} fallback="AN" />],
+  ] as const) {
+    it(`${nome}: redesenhar com uma foto em base64 não a copia`, () => {
+      const foto = "data:image/png;base64," + "A".repeat(100_000);
+      const r = render(<Envolve>{peca({uri: foto}, 0)}</Envolve>);
+      let maior = 0;
+      const juntar = Array.prototype.join, escrever = JSON.stringify;
+      vi.spyOn(Array.prototype, "join").mockImplementation(function (this: unknown[], s?: string) {
+        const x = juntar.call(this, s); maior = Math.max(maior, x.length); return x;
+      });
+      vi.spyOn(JSON, "stringify").mockImplementation((...a: Parameters<typeof JSON.stringify>) => {
+        const x = escrever(...a); maior = Math.max(maior, x?.length ?? 0); return x;
+      });
+      r.rerender(<Envolve>{peca({uri: foto}, 1)}</Envolve>);
+      vi.restoreAllMocks();
+      expect(maior).toBeLessThan(foto.length);
+    });
+  }
+
+  it("Avatar: outro cabeçalho no mesmo endereço monta um nó de imagem novo; redesenhar não", () => {
+    const tela = (chave: string) => <Envolve><Avatar source={{uri: "http://x/a.jpg", headers: {Authorization: chave}}} alt="Ana" /></Envolve>;
+    const r = render(tela("velha"));
+    const no = () => r.container.querySelector('[data-rn="Image"]');
+    const primeiro = no();
+    r.rerender(tela("velha"));
+    expect(no()).toBe(primeiro);
+    r.rerender(tela("nova"));
+    expect(no()).not.toBe(primeiro);
   });
 });

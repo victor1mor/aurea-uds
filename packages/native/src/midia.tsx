@@ -13,8 +13,8 @@
 // SUBSTITUTO quando eles nunca chegam"*. O `Image` cru do RN não faz nenhuma das duas.
 //
 // E o custo de não fazê-las já está pago e registrado nesta casa: o `Avatar` foi medido em
-// 31/07/2026 com `src` quebrado e **não caía no substituto**. O conserto virou o `useEffect` por
-// `source` do `display.tsx:283-284`. Mandar cada tela do app reescrever isso é devolver ao
+// 31/07/2026 com `src` quebrado e **não caía no substituto**. O conserto é a marca de foto que falhou, que segue o
+// ENDEREÇO (`useFalhaDaFoto`, no `display.tsx`). Mandar cada tela do app reescrever isso é devolver ao
 // consumidor o problema que o design system existe para resolver — e é a terceira vez que esta
 // casa corrigiria a mesma coisa em três lugares (a regra do `CLAUDE.md` sobre correção local).
 //
@@ -40,7 +40,7 @@ import {
   Image as ImageRN, Platform, Pressable, View,
   type ImageSourcePropType, type ImageStyle, type StyleProp, type ViewStyle,
 } from "react-native";
-import {enderecoDaFoto, useFalhaDaFoto} from "./display.js";
+import {useFalhaDaFoto} from "./display.js";
 import {canto, criarFolha, estadoAcessivel, dentroDaBorda} from "./estilos.js";
 import {Icon, type AureaIcon} from "./icon.js";
 import {Grid} from "./layout.js";
@@ -161,10 +161,10 @@ export function Image({
   // O tema é do provider, então aqui basta escolher a fonte — não há duas imagens como na web.
   const source = t.theme === "dark" && sourceDark ? sourceDark : fonteClara;
 
-  // A `source` nova merece uma tentativa nova, e sem ela uma URL quebrada deixa um buraco permanente mesmo depois de o app
+  // O endereço novo merece uma tentativa nova, e sem ela uma URL quebrada deixa um buraco permanente mesmo depois de o app
   // trocar a foto. A marca segue o ENDEREÇO, a mesma do `Avatar`: com `source={{uri}}` escrito na tela, cada redesenho
   // tentava a foto quebrada outra vez, e o substituto piscava.
-  const [quebrou, falhar] = useFalhaDaFoto(enderecoDaFoto(source));
+  const [quebrou, falhar] = useFalhaDaFoto(source);
 
   const proporcao = razao(ratio);
   const caixa = [
