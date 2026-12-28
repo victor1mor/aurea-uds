@@ -3,9 +3,10 @@
 // troca, a tarefa que chega, o passo novo, a decisão, o evento novo, a barra que cresce, a célula que troca, o uso que muda,
 // o gasto que sobe, a memória que chega e o filtro que fecha os vãos; e o botão de chamada com a seta que inclina.
 // `?tema=dark&marca=ember` escolhem o tema e a marca. E desde o lote 152, um caso por efeito dele (no fim).
-import {StrictMode, useRef, useState} from "react";
+import {StrictMode, useEffect, useLayoutEffect, useRef, useState} from "react";
+import {createPortal} from "react-dom";
 import {createRoot} from "react-dom/client";
-import {AgentStatus, AureaProvider, Button, CostMeter, EventStream, HealthMatrix, HumanApproval, InvocationPanel, MemoryLedger,
+import {AgentStatus, AureaProvider, Button, ConfirmDialog, CostMeter, EventStream, HealthMatrix, HumanApproval, InvocationPanel, MemoryLedger,
   ModelUsage, TaskQueue, TraceTimeline, Code, type AgentState, type HealthState, type MemoryRecord, type QueueTask,
   type StreamEvent, MessageList, MessageComposer, KPI, AvatarGroup, Avatar, CodeBlock, Section, Badge, type ChatMessage,
   type ChatReaction, type TraceSpan, type HealthEntry} from "@aurea-uds/react";
@@ -117,6 +118,62 @@ function Compositor() {
   return <Caixa id="c152-compositor"><B id="c152-gerar" t="Start generating" f={() => setGerando(true)} />
     <MessageComposer onSend={() => setGerando(true)} generating={gerando} onStop={() => setGerando(false)} /></Caixa>;
 }
+// PARAR NUNCA ENVIA (o item 11 da verificação de 27/12/2026), prova em `tests/visual/parar-nao-envia.spec.ts`. O que parou e o
+// que foi enviado ficam escritos na tela. Sem `espera`, o app desliga o `generating` no próprio clique (o que o exemplo do site
+// faz); com `espera`, só depois. `parado`: começa sem resposta sendo gerada. `gera`: enviar começa a geração. `anexa`: com o
+// clipe. O evento `parar:<id>` faz o que o app faz SEM um aperto no botão: a resposta acaba (`fim`), outra começa (`gerar`),
+// uma edição começa (`editar`), a moldura nasce (`nascer`). `quebra`: o `onStop` do app desliga a geração e lança um erro.
+// `trava`: o app desativa a peça enquanto gera. `pergunta`: parar abre uma confirmação. `edita`: parar abre a última pergunta
+// para editar. `prende`: quando a resposta acaba, o desenho prende a tela por esse tempo. `onde`: a peça num shadow root, ou
+// numa moldura (`iframe`) que nasce depois da página.
+type Parada = {id: string; espera?: number; parado?: boolean; gera?: boolean; anexa?: boolean; quebra?: boolean; trava?: boolean;
+  pergunta?: boolean; edita?: boolean; prende?: number; onde?: "sombra" | "quadro"};
+function Fora({onde, nasceu, children}: {onde?: "sombra" | "quadro"; nasceu: boolean; children: React.ReactNode}) {
+  const caixa = useRef<HTMLDivElement>(null);
+  const [alvo, setAlvo] = useState<Element | DocumentFragment | null>(null);
+  useEffect(() => { if (onde === "sombra") setAlvo(caixa.current!.shadowRoot ?? caixa.current!.attachShadow({mode: "open"})); }, [onde]);
+  if (!onde) return <>{children}</>;
+  return <div ref={caixa}>
+    {onde === "quadro" && nasceu && <iframe title="Composer" srcDoc="<body></body>" style={{inlineSize: "100%", blockSize: 80}} onLoad={(e) => setAlvo(e.currentTarget.contentDocument!.body)} />}
+    {alvo && createPortal(children, alvo)}
+  </div>;
+}
+function PararSemEnviar({id, espera, parado, gera, anexa, quebra, trava, pergunta, edita, prende, onde}: Parada) {
+  const [gerando, setGerando] = useState(!parado);
+  const [paradas, setParadas] = useState(0);
+  const [enviados, setEnviados] = useState<string[]>([]);
+  const [edicao, setEdicao] = useState<{id: string; body: string} | null>(null);
+  const [perguntando, setPerguntando] = useState(false);
+  const [nasceu, setNasceu] = useState(false);
+  const desligar = () => { if (espera === undefined) setGerando(false); else window.setTimeout(() => setGerando(false), espera); };
+  const parar = () => {
+    setParadas((x) => x + 1);
+    if (pergunta) { setPerguntando(true); return; }
+    desligar();
+    if (edita) setEdicao({id: "m1", body: "an older message"});
+    if (quebra) throw new Error("onStop do app falhou");
+  };
+  useEffect(() => {
+    const porFora = (e: Event) => {
+      const o = (e as CustomEvent<string>).detail;
+      if (o === "editar") setEdicao({id: "m1", body: "an older message"});
+      else if (o === "nascer") setNasceu(true);
+      else setGerando(o === "gerar");
+    };
+    window.addEventListener(`parar:${id}`, porFora);
+    return () => window.removeEventListener(`parar:${id}`, porFora);
+  }, [id]);
+  // o desenho da resposta final, pesado: o navegador só pinta quando isto acaba
+  const antes = useRef(gerando);
+  useLayoutEffect(() => {
+    if (prende && antes.current && !gerando) { const ate = Date.now() + prende; while (Date.now() < ate); }
+    antes.current = gerando;
+  }, [gerando, prende]);
+  return <Caixa id={id}><Fora onde={onde} nasceu={nasceu}><MessageComposer generating={gerando} onStop={parar} attach={anexa} editing={edicao} onCancelEdit={() => setEdicao(null)}
+    disabled={trava && gerando} onSend={(t) => { setEnviados((x) => [...x, t]); if (gera) setGerando(true); }} /></Fora>
+    {pergunta && <ConfirmDialog open={perguntando} title="Stop the reply?" description="The text so far is kept." confirmLabel="Stop it" onCancel={() => setPerguntando(false)} onConfirm={() => { setPerguntando(false); desligar(); }} />}
+    <output data-teste={`${id}-log`}>{JSON.stringify({parou: paradas, enviados})}</output></Caixa>;
+}
 function EventosNovos() {
   const [ev, setEv] = useState<StreamEvent[]>([{id: "a", title: "Deploy started", unread: true}, {id: "b", title: "Tests passed", unread: true}, {id: "c", title: "Image built", unread: true}]);
   const [espera, setEspera] = useState(0);
@@ -180,6 +237,11 @@ createRoot(document.getElementById("root")!).render(<StrictMode>
       <Estado /><Fila /><Execucao /><Aprovacao /><Eventos /><Rastro /><Saude /><Uso /><Gasto /><Memoria /><Chamada />
       <Conversa /><Compositor /><EventosNovos /><RastroVivo /><SaudeEscolhida /><GastoLinha /><MemoriaDoCampo /><Indicador />
       <Retratos /><CodigoRecolhido /><Abertura /><Rodape />
+      <PararSemEnviar id="parar-no-clique" /><PararSemEnviar id="parar-depois" espera={150} />
+      <PararSemEnviar id="enviar-so" parado /><PararSemEnviar id="enviar-e-gerar" parado gera /><PararSemEnviar id="com-anexo" parado anexa />
+      <PararSemEnviar id="parar-com-erro" quebra /><PararSemEnviar id="parar-travado" trava />
+      <PararSemEnviar id="parar-pergunta" pergunta /><PararSemEnviar id="parar-edita" edita /><PararSemEnviar id="tela-presa" prende={1500} />
+      <PararSemEnviar id="parar-na-sombra" onde="sombra" /><PararSemEnviar id="parar-no-quadro" onde="quadro" />
     </main>
   </AureaProvider>
 </StrictMode>);
