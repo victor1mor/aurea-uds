@@ -33,5 +33,6 @@ export default defineConfig({
   // etiquetas, a data, o intervalo, a cor, o slider e o selo do segmento (`escolha.html`). E desde 27/12/2026, o da mídia quando o endereço muda: o tocador e as fotos (`midia.html`).
   build: {outDir: "out", emptyOutDir: true, rollupOptions: {input: {index: "index.html", shell: "shell.html", "lote-h": "lote-h.html", rede: "rede.html", rede2: "rede2.html", rede3: "rede3.html", rede4: "rede4.html", rede5: "rede5.html", "lote-u": "lote-u.html", lateral: "lateral.html", paleta: "paleta.html", estilos: "estilos.html", contraste: "contraste.html", ponta: "ponta.html", tabelas: "tabelas.html", acessibilidade: "acessibilidade.html", movimento: "movimento.html", independentes: "independentes.html", toque: "toque.html", marca: "marca.html", vida: "vida.html", navegacao: "navegacao.html", "abre-por-cima": "abre-por-cima.html", conteudo: "conteudo.html", dados: "dados.html", agentes: "agentes.html", listas: "listas.html", "botoes-navegacao": "botoes-navegacao.html", "avisos-janelas": "avisos-janelas.html", escolha: "escolha.html", midia: "midia.html",
     "grade-teclado": "grade-teclado.html",
-    datas: "datas.html"}}},
+    datas: "datas.html",
+    formulario: "formulario.html"}}},
 });

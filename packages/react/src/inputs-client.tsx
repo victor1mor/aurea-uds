@@ -2,8 +2,9 @@
 // Fase 9 (achado A5): este arquivo saiu do index.tsx de 970 linhas. Um módulo por categoria
 // do registry — a taxonomia já existia e é gateada. A ordem de import entre eles é um DAG:
 // internal → system → actions → feedback → inputs → navigation → layout → data-display → resto.
+import {flushSync} from "react-dom";
 import React, {forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes, type RefAttributes, type ReactNode, type ReactElement} from "react";
-import {valorBase, peleDoEixo, soOValor, type Responsive} from "./pure.js";
+import {valorBase, peleDoEixo, type Responsive} from "./pure.js";
 import {Combobox as BaseCombobox} from "@base-ui/react/combobox";
 import {Select as BaseSelect} from "@base-ui/react/select";
 import {Form as BaseForm} from "@base-ui/react/form";
@@ -23,9 +24,9 @@ import {Popover as BasePopover} from "@base-ui/react/popover";
 // diretiva — são marcação, e quem escuta `onChange` é o consumidor. Voltam IMPORTADOS e não só
 // reexportados porque o `ehControle` do `Field` compara por IDENTIDADE de referência: dois
 // objetos diferentes com o mesmo nome quebrariam o rótulo do campo em silêncio.
-import {Textarea, Checkbox, Radio, Switch, Range, InputGroup, InputGroupAddon, ColorSwatch, Kbd, Badge, type ColorSwatchOption, type FieldSize, type FieldVariant} from "./markup.js";
+import {Textarea, Checkbox, Radio, Switch, Range, InputGroup, InputGroupAddon, ColorSwatch, Kbd, Badge, Stack, Cluster, Grid, Container, Card, type ColorSwatchOption, type FieldSize, type FieldVariant} from "./markup.js";
 import {Icon, type IconName, type AureaIcon} from "./system.js";
-import {IconButton} from "./actions.js";
+import {IconButton, Toggle} from "./actions.js";
 // O lote 140 (as listas com vida): a entrada e o destaque do menu (o lote 137), a altura que acompanha, o nome que chega,
 // o escolhido que sobe ao campo e o visto que se desenha.
 import {useDestaqueQueDesliza, useAlturaComMola, useValorQueChega, useVistoQueSeDesenha, subirAoCampo, useDestaqueAcompanhaALargura} from "./vida-client.js";
@@ -71,6 +72,10 @@ function corDoTexto(texto:string|undefined,anterior?:Cor):Cor{
  *  ("com campos", "com trilhas" — os exemplos da referência). */
 const CorDoSeletor=React.createContext<{cor:Cor;mudar:(c:Cor,fim:boolean)=>void}|null>(null);
 
+/** Como a peça diz ao `Form` que a pessoa mudou o valor. Os eventos do navegador não bastam: o arrasto, o impulso do
+ *  `Slider` e a escolha do `Select` ao soltar o mouse não passam por tecla, clique nem digitação. */
+const MudouNaTela=React.createContext<(()=>void)|null>(null);
+
 /** O estado de cor das peças: a cor de dentro por dentro, hex por fora. Controlado, se o hex que chega é o que a peça
  *  acabou de mandar, a cor de dentro vale (com o matiz); se é outro, vira cor guardando o matiz de antes no cinza.
  *  Dentro de um `ColorPicker`, a peça sem valor próprio usa a cor DELE. */
@@ -85,7 +90,8 @@ function useCor(value:string|undefined,defaultValue:string|undefined,onValueChan
     cor=mesmo?ultimo.current:corDoTexto(value,ultimo.current);
   }
   ultimo.current=cor;
-  const avisar=(novo:Cor,fim:boolean)=>{const h=corToHex(novo);onValueChange?.(h);if(fim)onValueCommitted?.(h);};
+  const mexeu=React.useContext(MudouNaTela);
+  const avisar=(novo:Cor,fim:boolean)=>{const h=corToHex(novo);mexeu?.();onValueChange?.(h);if(fim)onValueCommitted?.(h);};
   if(doSeletor&&value===undefined&&defaultValue===undefined)return [doSeletor.cor,(novo,fim)=>{doSeletor.mudar(novo,fim);avisar(novo,fim);}];
   const mudar=(novo:Cor,fim:boolean)=>{
     ultimo.current=novo;
@@ -208,7 +214,7 @@ function AreaDeCor({cor,onCor,space,x:canalX,y:canalY,showDots,disabled,name,id,
           onBlur={(e)=>{if(!caixa.current?.contains(e.relatedTarget as Node|null)){setFocado(null);setPeloPonteiro(false);}}}/>;
       })}
     </div>
-    {name&&<input type="hidden" name={name} value={corToHex(cor)}/>}
+    {name&&<input type="hidden" name={name} value={corToHex(cor)} disabled={disabled}/>}
   </div>;
 }
 
@@ -250,7 +256,7 @@ function TrilhaDeCor({cor,onCor,channel,colorSpace,label,labelHidden,showValue=t
         <BaseSlider.Thumb className="slider-thumb" aria-labelledby={idDoRotulo} getAriaValueText={(_f:string,n:number)=>falado(n)}/>
       </BaseSlider.Track>
     </BaseSlider.Control>
-    {name&&<input type="hidden" name={name} value={corToHex(cor)}/>}
+    {name&&<input type="hidden" name={name} value={corToHex(cor)} disabled={disabled}/>}
   </BaseSlider.Root>;
 }
 
@@ -578,9 +584,9 @@ export interface FieldProps extends HTMLAttributes<HTMLDivElement>,RefAttributes
 // LIMITE DECLARADO, e é o que faz o clone falhar em silêncio: componente que destrincha uma
 // lista fixa de props DESCARTA o que for injetado. `Input`, `Select`, `Textarea`, `Range` e
 // `Switch` espalham `...props` e recebem tudo. `Combobox` e `MultiCombobox` não espalhavam, e
-// por isso ganharam `aria-describedby`/`aria-invalid` explícitos abaixo. Os outros
-// (`NumberField`, `OTPField`, `SegmentedControl`, `Toggle`) têm rótulo próprio e não são filhos
-// de `Field` — a ficha diz quais são.
+// por isso ganharam `aria-describedby`/`aria-invalid` explícitos abaixo. O `NumberField`, o `OTPField`, o `InputGroup`
+// e o `FileInput` não recebem `<label for>`: o `Field` liga rótulo e frase ao campo de dentro (`ligavel`, na função).
+// `SegmentedControl`, `Toggle`, `ListBox`, `TagGroup` e `ColorArea` não são controles de `Field` — a ficha diz quais são.
 // As tags que o HTML permite associar a um `<label>`. Fora desta lista (e fora dos nossos
 // componentes), o filho é layout e o Field vira grupo — ver o comentário dentro da função.
 const TAGS_ROTULAVEIS=new Set(["input","select","textarea","button","meter","output","progress"]);
@@ -602,7 +608,157 @@ function elementoRotulavel(tipo:ReactElement["type"]):boolean{
     // os que moram fora do pacote principal e se registraram (o `DatePicker`, 0.32.0)
     ||(typeof tipo==="function"&&controlesRotulaveis.has(tipo));
 }
-export function Field({label,hint,description,error,children,className,id,name,orientation,labelWidth,style,required,disabled,size,...props}:FieldProps){
+// ── O ENVIO COM `name` (item 8 da verificação de 27/12/2026 e a auditoria dele) ────────────────────────────────────
+// Com `name`, o controle do `Field` se liga ao motor (`Field.Control`), que é o que lhe entrega o erro do servidor. Mas o
+// motor só sabe ler o `.value` de um campo de texto. Por isso o `Form`, antes de entregar, pergunta a cada `Field` o que
+// está no NÓ (`valorNoNo`) — no nó, e não pelo nome da peça, para o controle embrulhado pelo app dar o mesmo resultado.
+type Leitor={nome:string;ler:()=>unknown;temFrase:()=>boolean};
+const LeitoresDoForm=React.createContext<Set<Leitor>|null>(null);
+const FORA_DO_ENVIO=Symbol(); // controle desligado não vai, como no HTML
+const SEM_CORRECAO=Symbol();  // fica o valor que o motor já leu
+const juntarIds=(...ids:unknown[])=>[...new Set(ids.filter(Boolean).join(" ").split(" ").filter(Boolean))].join(" ")||undefined;
+type CampoNativo=HTMLInputElement|HTMLTextAreaElement|HTMLSelectElement;
+// pelo nome da tag, e não por `instanceof`: o nó de um `iframe` ou de uma janela solta é de outra classe
+const ehCampoNativo=(n:unknown):n is CampoNativo=>!!n&&/^(INPUT|TEXTAREA|SELECT)$/.test((n as Element).nodeName);
+const porNaRef=(ref:unknown,n:unknown):unknown=>typeof ref==="function"?ref(n):ref?void((ref as {current:unknown}).current=n):undefined;
+
+/** A `ref` de quem usa junto com a da peça; a que devolve a limpeza (React 19) continua devolvendo. */
+const comRef=<T,>(daPeca:(n:T|null)=>void,deFora:unknown)=>(n:T|null)=>{daPeca(n);const limpar=porNaRef(deFora,n);
+  if(typeof limpar==="function")return ()=>{daPeca(null);limpar()}};
+
+/** O que o envio leva deste `Field`. `doMotor`: o valor é o estado do motor (`Select`, combobox, código), não o nó. */
+function valorNoNo(raiz:HTMLElement,desligado:boolean,ordem:readonly string[],nome:string,daRef:CampoNativo|null,caixaDeTexto:boolean):unknown{
+  const todos=[...raiz.querySelectorAll<HTMLInputElement>("input,textarea,select")];
+  const comNome=todos.filter(e=>e.name===nome&&!e.closest(".input-group-addon")); // no adorno mora a unidade, não o valor
+  const meio=caixaDeTexto||!comNome.length?raiz.querySelector<HTMLInputElement>('.input-group > :is(input,textarea):not([type="hidden"]):not([aria-hidden="true"])'):null;
+  const campos=daRef&&raiz.contains(daRef)?[daRef as HTMLInputElement]:meio?[meio]:comNome.length?comNome:todos.filter(e=>!raiz.contains(e.closest(".label")));
+  if(desligado||(campos.length>0&&campos.every(e=>e.matches(":disabled"))))return FORA_DO_ENVIO;
+  const marcavel=(e:HTMLInputElement)=>e.checked&&!e.matches(":disabled");
+  if(raiz.querySelector(".checkbox-group")){ // na ordem em que se escolheu; o marcado fora dela entra no fim
+    const marcadas=campos.filter(e=>e.type==="checkbox"&&marcavel(e)).map(e=>e.value);
+    return [...ordem.filter(v=>marcadas.includes(v)),...marcadas.filter(v=>!ordem.includes(v))];
+  }
+  if(campos.some(e=>e.type==="radio"))return campos.find(e=>e.type==="radio"&&marcavel(e))?.value??null;
+  if(campos.length===1&&campos[0]!.type==="checkbox")return campos[0]!.checked;
+  const numero=campos.find(e=>e.matches('.number-field ~ input[type="number"]')); // o motor o põe ao lado
+  if(numero)return numero.value===""?null:Number(numero.value);
+  const alcas=campos.filter(e=>e.matches('.slider input[type="range"],input.range'));
+  if(alcas.length)return alcas.length===1?Number(alcas[0]!.value):alcas.map(a=>Number(a.value));
+  // O combobox e o código embrulhados pelo app: o motor escreve o valor em campos escondidos com o nome do `Field`.
+  if(raiz.querySelector(".combobox-chips"))return campos.filter(e=>e.type==="hidden"&&e.name).map(e=>e.value);
+  const doMotorEscondido=campos.find(e=>e.type==="text"&&e.name&&e.getAttribute("aria-hidden")==="true");
+  if(doMotorEscondido)return doMotorEscondido.value;
+  const texto=campos.filter(e=>!["hidden","file","checkbox","radio","range"].includes(e.type)&&e.getAttribute("aria-hidden")!=="true");
+  if(texto.length===1)return texto[0]!.value;
+  // a data, a hora e o seletor de cor não têm campo visível: o valor é o do campo escondido
+  const escondido=campos.find(e=>e.type==="hidden");
+  return escondido&&!texto.length?escondido.value:SEM_CORRECAO;
+}
+
+/** Liga o controle do `Field` com `name` ao motor e ao envio do `Form`. Sem `name`, devolve o controle como veio. */
+function useEnvioDoCampo({name,unico,controle,daCasa,disabled,descritoFinal,ref}:{name:string|undefined;
+  unico:ReactElement<Record<string,unknown>>|null;controle:ReactNode;
+  /** Controle da Aurea (ou tag nativa) que o `Field` já conhece e já clonou. */
+  daCasa:boolean;disabled:boolean|undefined;descritoFinal:string;ref:React.Ref<HTMLDivElement>|undefined}){
+  const leitores=React.useContext(LeitoresDoForm);
+  const raiz=React.useRef<HTMLDivElement|null>(null);
+  const ler=React.useRef<(raiz:HTMLElement)=>unknown>(()=>SEM_CORRECAO);
+  const ordem=React.useRef<readonly string[]|null>(null);
+  // Para o erro do servidor sumir, o motor precisa saber que o campo MUDOU: a pessoa mexeu nele e o que ele avisa é
+  // diferente do que tinha avisado. Só o aviso não basta: o componente do app que o faz ao montar, ou a cada desenho,
+  // apagava a frase sozinho ou entrava em laço. E é NA HORA do aviso, antes de o app redesenhar: um instante depois, o
+  // apagamento vinha por cima do erro que o app acabara de mandar de novo.
+  const [mudancas,setMudancas]=React.useState(0);
+  const mexida=React.useRef(false);
+  const aviso=React.useRef<string|undefined>(undefined);
+  const mexeu=React.useContext(MudouNaTela);
+  const mudou=(...args:unknown[])=>{
+    if(args.length){const a=args[0] as {target?:{value?:unknown;checked?:unknown}}|null;
+      let agora:string|undefined;
+      try{agora=JSON.stringify(a&&typeof a==="object"&&"target" in a?[a.target?.value,a.target?.checked]:a,
+        (_,v)=>v&&typeof v==="object"&&"lastModified" in v?[v.name,v.size,v.lastModified]:v)}
+      catch{agora=`${Math.random()}`} // o aviso do app que não vira texto conta como mudança
+      const era=aviso.current;aviso.current=agora;
+      if(agora===era)return}
+    if(mexida.current){mexeu?.();setMudancas(n=>n+1)}
+  };
+  const avisar=React.useRef(mudou);avisar.current=mudou;
+  // a mesma função em todo desenho: o componente do app que a põe na lista de um efeito não dispara de novo por ela
+  const doFilho=React.useRef<((...a:unknown[])=>void)|undefined>(undefined);doFilho.current=unico?.props.onChange as ((...a:unknown[])=>void)|undefined;
+  const aoMudar=React.useCallback((...args:unknown[])=>{doFilho.current?.(...args);avisar.current(...args)},[]);
+  // o que a pessoa faz dentro da caixa do `Field` (os eventos das janelas que ele abre também sobem até aqui)
+  const naRaiz=(deFora:HTMLAttributes<HTMLDivElement>):HTMLAttributes<HTMLDivElement>=>{
+    const pessoa=<E,>(doApp?:(e:E)=>void)=>(e:E)=>{mexida.current=true;doApp?.(e)};
+    return {onPointerDownCapture:pessoa(deFora.onPointerDownCapture),onKeyDownCapture:pessoa(deFora.onKeyDownCapture),
+      onInputCapture:pessoa(deFora.onInputCapture),onDropCapture:pessoa(deFora.onDropCapture),
+      onChange:e=>{mexida.current=true;deFora.onChange?.(e);avisar.current()}};
+  };
+  const frase=React.useRef<HTMLDivElement|null>(null); // a frase de erro, quando está na tela
+  const juntarRaiz=React.useMemo(()=>comRef<HTMLDivElement>(n=>{raiz.current=n},ref),[ref]);
+  // A `ref` do motor só recebe campo nativo: com um `<div>` na mão ele lia `validity` de um `<div>` e quebrava.
+  const refDoMotor=React.useRef<unknown>(null);
+  const refDoFilho=unico?.props.ref;
+  const noDaRef=React.useRef<CampoNativo|null>(null);
+  const ligarNo=React.useCallback((n:unknown)=>{
+    noDaRef.current=ehCampoNativo(n)?n:null;
+    porNaRef(refDoMotor.current,n===null||ehCampoNativo(n)?n:null);
+    const limpar=porNaRef(refDoFilho,n);
+    if(typeof limpar==="function")return ()=>{porNaRef(refDoMotor.current,null);limpar()};
+  },[refDoFilho]);
+  React.useLayoutEffect(()=>{
+    if(!name||!leitores)return;
+    const leitor:Leitor={nome:name,ler:()=>raiz.current?ler.current(raiz.current):SEM_CORRECAO,temFrase:()=>!!frase.current};
+    leitores.add(leitor);
+    return ()=>{leitores.delete(leitor)};
+  },[name,leitores]);
+
+  const tipo=unico?.type;
+  // UM controle: uma tag de formulário ou um componente que não seja das peças que não são campo. Com dois filhos, nenhum,
+  // uma caixa de leiaute ou uma dessas peças, o `name` não embrulha nada.
+  const umControle=!!unico&&typeof tipo!=="symbol"&&(typeof tipo==="string"?["input","textarea","select"].includes(tipo)
+    :!([ColorArea,SegmentedControl,ListBox,TagGroup,Toggle,Stack,Cluster,Grid,Container,Card] as unknown[]).includes(tipo));
+  if(!name||!umControle){ler.current=()=>SEM_CORRECAO;return {controleFinal:controle,refDaRaiz:name?juntarRaiz:ref,frase,naRaiz:undefined}}
+
+  ler.current=(no)=>valorNoNo(no,!!(daCasa?unico!.props.disabled??disabled:unico!.props.disabled),
+    ([unico!.props.value,ordem.current,unico!.props.defaultValue].find(Array.isArray)??[]) as readonly string[],
+    (unico!.props.name as string|undefined)??name,noDaRef.current,tipo===InputGroup);
+  const filho=(daCasa?controle:unico) as ReactElement<Record<string,unknown>>;
+  // o `Select` se registra sozinho no motor; só falta o `name`, que também vai no evento do `onChange` dele
+  if(tipo===Select)return {controleFinal:React.cloneElement(filho,{name:filho.props.name??name}),refDaRaiz:juntarRaiz,frase,naRaiz:undefined};
+
+  // Os campos de texto, a caixa, a chave e os controles do motor recebem o motor inteiro, como o HTML deles aguenta.
+  if(typeof tipo==="string"||([Input,Textarea,PasswordField,SearchField,Range,NumberField,OTPField,Slider,Combobox,MultiCombobox,Checkbox,Switch] as unknown[]).includes(tipo)){
+    // O `aria-describedby` vai pelo `Field.Control`, e não no elemento: no elemento ele apagava o id da frase que o motor
+    // soma, e com `hint` ou `description` o erro do servidor ficava na tela e fora do leitor de tela.
+    const pelaRegra=daCasa&&!!descritoFinal;
+    let elemento=filho;
+    if(pelaRegra){
+      const semDescricao:Record<string,unknown>={...filho.props,key:filho.key};
+      delete semDescricao["aria-describedby"];
+      elemento=React.createElement(filho.type as React.ElementType,semDescricao);
+    }
+    return {controleFinal:<BaseField.Control {...(pelaRegra?{"aria-describedby":descritoFinal}:null)} render={elemento}/>,
+      refDaRaiz:juntarRaiz,frase,naRaiz:undefined};
+  }
+
+  // O resto (data, hora, arquivo, grupos, rádio, cor, `InputGroup` e o controle embrulhado pelo app) recebe do motor só o
+  // inválido e a frase. O `onChange` do motor não: ele lê o evento de um campo de texto. Quem avisa a mudança, para o
+  // erro do servidor sumir, é o `value` do `Field.Control` (ver `mudou`, acima).
+  const doApp=filho.props.onValueChange as ((v:unknown)=>void)|undefined;
+  return {refDaRaiz:juntarRaiz,frase,naRaiz,controleFinal:<BaseField.Control value={mudancas?String(mudancas):""} render={(recebido)=>{
+    const p=recebido as unknown as Record<string,unknown>;
+    refDoMotor.current=p.ref;
+    const invalido=filho.props["aria-invalid"]??p["aria-invalid"];
+    const descrito=juntarIds(filho.props["aria-describedby"],p["aria-describedby"]);
+    return React.cloneElement(filho,{
+      id:filho.props.id??p.id,name:filho.props.name??name,ref:ligarNo,
+      ...(invalido!==undefined?{"aria-invalid":invalido}:null),...(descrito?{"aria-describedby":descrito}:null),
+      onChange:aoMudar,
+      ...(([CheckboxGroup,ColorField,ColorPicker] as unknown[]).includes(tipo)
+        ?{onValueChange:(v:unknown)=>{if(tipo===CheckboxGroup)ordem.current=v as string[];doApp?.(v);mudou(v)}}:null)});
+  }}/>};
+}
+export function Field({label,hint,description,error,children,className,id,name,orientation,labelWidth,style,required,disabled,size,ref,...props}:FieldProps){
   const auto=React.useId();
   // Fragment não cria nó no DOM. Um Fragment com um só controle é só sintaxe; com vários,
   // Field precisa voltar para grupo em vez de pendurar `htmlFor` num id que nunca existirá.
@@ -663,13 +819,13 @@ export function Field({label,hint,description,error,children,className,id,name,o
   const controle=rotulavel?React.cloneElement(unico!,{...doCampo,...injecao}):ligavel?React.cloneElement(unico!,{...doCampo,...ligacao}):children;
   // a descrição mora no nó FOCAL quando existe um; sem filho único, no grupo — que é o que sobra
   // para anunciar. Nos dois lugares seria anunciar duas vezes.
-  // Com `name`, o filho passa a ser o CONTROLE do motor: é isso que faz o `aria-invalid` e o
-  // `aria-describedby` do erro externo chegarem ao nó focal. Medido em 13/08/2026 — sem este
-  // embrulho o `Field.Root` recebe o erro e não tem a quem entregá-lo, e o campo fica válido na
-  // árvore de acessibilidade enquanto a frase de erro aparece na tela. Pior que não mostrar.
-  const controleFinal=name?<BaseField.Control render={controle as ReactElement}/>:controle;
+  // Com `name`, o erro que o `Form` recebe de fora tem de chegar ao nó focal (`aria-invalid` e a frase): só o `Field.Root`
+  // com a frase na tela deixava o campo vermelho e válido para o leitor de tela (medido em 13/08/2026). Quem faz essa
+  // ligação, por tipo de controle, e quem diz o valor no envio é o `useEnvioDoCampo`, antes do `Field`.
+  const {controleFinal,refDaRaiz,frase,naRaiz}=useEnvioDoCampo({name,unico,controle,daCasa:rotulavel||ligavel,disabled,descritoFinal,ref});
   const estilo=labelWidth?{...style,"--field-label-width":labelWidth==="auto"?"max-content":labelWidth} as React.CSSProperties:style;
-  const corpo=<div className={cx("field",peleDoEixo("field",orientation,"vertical","field"),className)} {...(nomeAqui||nomeLigado?{}:{role:"group","aria-labelledby":idRotulo,...(rotulavel||ligavel?{}:{"aria-describedby":descrito})})} style={estilo} {...props}>
+  const corpo=<div ref={refDaRaiz} className={cx("field",peleDoEixo("field",orientation,"vertical","field"),className)} {...(nomeAqui||nomeLigado?{}:{role:"group","aria-labelledby":idRotulo,...(rotulavel||ligavel?{}:{"aria-describedby":descrito})})} style={estilo} {...props}
+    {...naRaiz?.(props)}>
     <span className="label">
       {/* O `<label>` tem `for` E `id` (0.32.0, como o rótulo da biblioteca de acessibilidade do mercado): o `id`
           deixa outra parte do controle apontar para ele — a janela do `DatePicker` se chama pelo rótulo. */}
@@ -685,7 +841,7 @@ export function Field({label,hint,description,error,children,className,id,name,o
         este nó que o motor preenche. Sem `name` ele não existe, e o `Field` continua sendo o de
         antes byte a byte: a mudança é aditiva de propósito, porque a semântica deste componente
         foi paga com auditoria (AUD-0001) e não se mexe nela para acrescentar recurso. */}
-    {name&&<BaseField.Error className="field-error"/>}
+    {name&&<BaseField.Error ref={frase} className="field-error"/>}
   </div>;
   // `Field.Root` do motor entra SÓ quando há `name`: é ele que liga o campo à chave de `errors`
   // do formulário. Ele não desenha nada — é contexto — então a pele não muda.
@@ -705,8 +861,98 @@ export function Field({label,hint,description,error,children,className,id,name,o
 //
 // O que a Aurea entrega: a pele, o `name` ligando campo a erro, e o envio com os valores já
 // coletados. O que ela NÃO entrega, e não vai: schema, regra, resolver, estado de campo.
+/** O foco vai ao primeiro campo com a frase ou inválido, na ordem da tela, como o motor faz. */
+function focarRecusa(form:HTMLFormElement){
+  const serve=(e:Element)=>e.matches('input:not([type="hidden"]),select,textarea,button,[tabindex]')&&!e.matches('[aria-hidden="true"],[tabindex="-1"],:disabled');
+  const dentro=(no:Element)=>[no,...no.querySelectorAll<HTMLElement>("*")].find(serve) as HTMLElement|undefined;
+  for(const no of form.querySelectorAll('.field,[aria-invalid="true"]')){
+    const campo=no.classList.contains("field");
+    if(campo&&!no.querySelector(":scope>.field-error"))continue;
+    const invalido=campo?no.querySelector('[aria-invalid="true"]'):no;
+    const alvo=(invalido&&dentro(invalido))||(campo?dentro(no):undefined);
+    if(!alvo)continue;
+    alvo.focus();
+    if(alvo.tagName==="INPUT")(alvo as HTMLInputElement).select();
+    return;
+  }
+}
 export function Form({errors,onSubmit,children,className,...props}:Omit<React.FormHTMLAttributes<HTMLFormElement>,"onSubmit">&RefAttributes<HTMLFormElement>&{errors?:Record<string,string|string[]>;onSubmit?:(values:Record<string,unknown>)=>void}){
-  return <BaseForm errors={errors} onFormSubmit={onSubmit?(v:Record<string,unknown>)=>onSubmit(v):undefined} className={cx("form",className)} {...props}>{children}</BaseForm>;
+  // Os valores que o motor não sabe ler: ver `valorNoNo`, antes do `Field`. Dois `Field` com o mesmo nome: o desligado
+  // nunca apaga o valor do ligado.
+  const [leitores]=React.useState(()=>new Set<Leitor>());
+  const enviar=onSubmit?(v:Record<string,unknown>)=>{
+    const lidos=new Map<string,unknown>();
+    leitores.forEach(l=>{const lido=l.ler();if(lido!==FORA_DO_ENVIO||!lidos.has(l.nome))lidos.set(l.nome,lido)});
+    const valores={...v};
+    lidos.forEach((lido,nome)=>{
+      if(lido===FORA_DO_ENVIO)delete valores[nome];else if(lido!==SEM_CORRECAO)valores[nome]=lido;
+    });
+    onSubmit(valores);
+  }:undefined;
+  // O ERRO QUE VEIO DE UM ENVIO NÃO SEGURA O PRÓXIMO. O motor segura o envio enquanto houver erro de fora, e com `errors={{…}}`
+  // escrito na linha (um objeto novo a cada desenho) ele nunca mais passava. Quem sabe se o valor novo serve é o app: ao
+  // enviar de novo, a resposta do envio anterior sai da frente, o app é chamado, e a frase que ainda estava na tela volta, com
+  // o foco no campo, até ele dizer outra coisa. O erro que o app mostra enquanto a pessoa MEXE (a conferência dele) segura,
+  // como sempre. E a frase segue sempre o app: aqui não se compara texto para escondê-la, só para saber de onde ela veio.
+  const conta=React.useRef({textos:{} as Record<string,string>,respostas:new Set<string>(),passou:false,mexendo:false,quadro:0,
+    enviado:false,focar:undefined as HTMLFormElement|undefined,voltam:undefined as typeof errors}).current;
+  const [soltos,setSoltos]=React.useState<{de:typeof errors;ficam:typeof errors}>();
+  React.useLayoutEffect(()=>{
+    const textos:Record<string,string>={};
+    for(const [nome,erro] of Object.entries(errors??{})){
+      const texto=[erro].flat().join("\n");
+      if(!texto)continue;
+      textos[nome]=texto;
+      if(texto===conta.textos[nome])continue;
+      // só é resposta a frase que apareceu DEPOIS de um envio que passou; a que já estava lá segura o envio, como sempre
+      if(conta.passou&&!conta.mexendo)conta.respostas.add(nome);else conta.respostas.delete(nome);
+    }
+    conta.respostas.forEach(nome=>{if(!Object.hasOwn(textos,nome))conta.respostas.delete(nome)});
+    conta.textos=textos;
+  },[errors,conta]);
+  const osQue=(fica:(nome:string)=>boolean)=>Object.fromEntries(Object.entries(errors??{}).filter(([nome])=>fica(nome)));
+  // `mexendo` só acaba depois do próximo quadro, e não no primeiro desenho: a conferência do app num efeito vem no desenho
+  // seguinte, e a do arrasto o React desenha depois do evento. Quem liga é o evento do navegador E a peça da Aurea que
+  // mudou de valor (`MudouNaTela`): arrastar, o impulso e soltar um arquivo não têm tecla nem clique.
+  const mexeu=React.useCallback(()=>{
+    conta.mexendo=true;cancelAnimationFrame(conta.quadro);
+    conta.quadro=requestAnimationFrame(()=>setTimeout(()=>{conta.mexendo=false}));
+  },[conta]);
+  const mexendo=(aviso:"onInputCapture"|"onChangeCapture"|"onBlurCapture"|"onClickCapture"|"onKeyDownCapture"|"onDropCapture")=>({[aviso]:(e:never)=>{
+    mexeu();(props[aviso] as ((e:never)=>void)|undefined)?.(e)}});
+  // O motor leva o foco à recusa que chega depois do envio, na primeira vez que `errors` muda. Quando a frase volta a ele
+  // no próprio envio (abaixo), essa volta gasta a vez, e quem leva o foco é daqui, com a mesma regra.
+  React.useEffect(()=>{
+    const form=conta.focar;
+    conta.focar=undefined;
+    // no passo seguinte: o motor só acende o campo no desenho que vem depois deste
+    if(form&&Object.values(errors??{}).some(e=>[e].flat().join("")))setTimeout(()=>focarRecusa(form));
+  },[errors,conta]);
+  return <LeitoresDoForm.Provider value={leitores}><MudouNaTela.Provider value={mexeu}>
+    <BaseForm errors={soltos&&soltos.de===errors?soltos.ficam:errors} onFormSubmit={enviar} className={cx("form",className)} {...props}
+      {...mexendo("onInputCapture")} {...mexendo("onChangeCapture")} {...mexendo("onBlurCapture")} {...mexendo("onClickCapture")} {...mexendo("onKeyDownCapture")}
+      {...mexendo("onDropCapture")}
+      onSubmitCapture={(e:React.FormEvent<HTMLFormElement>)=>{
+        conta.mexendo=false;conta.voltam=undefined;conta.enviado=false;conta.focar=undefined;
+        if(conta.respostas.size){
+          // o que a pessoa já apagou mexendo no campo não volta
+          const nomes=[...leitores];
+          const apagado=(nome:string)=>nomes.some(l=>l.nome===nome)&&!nomes.some(l=>l.nome===nome&&l.temFrase());
+          const voltam=osQue(nome=>!apagado(nome));
+          conta.voltam=voltam;
+          flushSync(()=>setSoltos({de:errors,ficam:osQue(nome=>!apagado(nome)&&!conta.respostas.has(nome))}));
+          // O formulário segurou o envio (outro campo): o app não foi chamado, e a tela volta ao que era. A janela é a
+          // última a ouvir o envio, depois do motor.
+          e.currentTarget.ownerDocument.defaultView?.addEventListener("submit",()=>{
+            if(!conta.enviado)setSoltos({de:errors,ficam:voltam});
+          },{once:true});
+        }
+        props.onSubmitCapture?.(e as never)}}
+      onSubmit={(e:React.FormEvent<HTMLFormElement>)=>{
+        conta.passou=true;conta.enviado=true;
+        if(conta.voltam){conta.focar=e.currentTarget;setSoltos({de:errors,ficam:conta.voltam})}
+      }}>{children}</BaseForm>
+  </MudouNaTela.Provider></LeitoresDoForm.Provider>;
 }
 // `formatOnBlur` é a metade de TEXTO do item L6 (máscara no campo), e a decisão de NÃO mascarar
 // enquanto se digita é pesquisada, não preferida — três medições independentes, em 15/08/2026:
@@ -794,7 +1040,7 @@ export function SearchField({icon="magnifying-glass",className,size,width,onChan
   const campo=React.useRef<HTMLInputElement|null>(null);
   const [temTexto,setTemTexto]=React.useState(()=>String(props.defaultValue??"")!=="");
   const cheio=props.value!==undefined?String(props.value??"")!=="":temTexto;
-  const ligarRef=(el:HTMLInputElement|null)=>{campo.current=el;if(typeof ref==="function")ref(el);else if(ref)(ref as React.RefObject<HTMLInputElement|null>).current=el;};
+  const ligarRef=comRef<HTMLInputElement>(el=>{campo.current=el},ref);
   const limpar=()=>{const el=campo.current;if(!el)return;
     Object.getOwnPropertyDescriptor(HTMLInputElement.prototype,"value")?.set?.call(el,"");
     el.dispatchEvent(new Event("input",{bubbles:true}));el.focus();};
@@ -877,7 +1123,8 @@ const rolo=useNumeroQueRolaNoCampo(grupo);
 const forcar=useNumeroQueForca(grupo);
 const apertar=useSegurarQueAcelera(forcar);
 const noLimite=(lado:1|-1)=>!!grupo.current?.querySelector(lado>0?".number-field-increment":".number-field-decrement")?.hasAttribute("data-disabled");
-return <BaseNumberField.Root id={id} name={name} value={value} defaultValue={defaultValue} onValueChange={(v:number|null,d:{reason?:string})=>{rolo.aoMudar(d?.reason);onValueChange?.(v)}} min={min} max={max} step={step} format={format} locale={locale} disabled={disabled} readOnly={readOnly} required={required} className={cx("number-field",className)}>
+const mexeu=React.useContext(MudouNaTela);
+return <BaseNumberField.Root id={id} name={name} value={value} defaultValue={defaultValue} onValueChange={(v:number|null,d:{reason?:string})=>{rolo.aoMudar(d?.reason);mexeu?.();onValueChange?.(v)}} min={min} max={max} step={step} format={format} locale={locale} disabled={disabled} readOnly={readOnly} required={required} className={cx("number-field",className)}>
 {/* o degrau vai no GRUPO (o lote 135): a altura é dele, e as variáveis do degrau não passam de pai para filho */}
 <BaseNumberField.Group ref={grupo} className={cx("number-field-group",peleDoEixo("number-field",size))} data-rolling={rolo.rolando||undefined}
   // o botão do limite: o motor o deixa `disabled` (o React não entrega o toque a ele), e o toque sobe até aqui — o número força
@@ -924,7 +1171,7 @@ export interface CheckboxGroupProps extends Omit<HTMLAttributes<HTMLDivElement>,
   name?:string;disabled?:boolean;
   /** O asterisco no rótulo, como o `Field`. */
   required?:boolean}
-export function CheckboxGroup({label,description,error,value,defaultValue,onValueChange,name,disabled,required,children,className,...props}:CheckboxGroupProps){
+export function CheckboxGroup({label,description,error,value,defaultValue,onValueChange,name,disabled,required,children,className,"aria-describedby":descritoDeFora,...props}:CheckboxGroupProps){
   const auto=React.useId();
   const [proprio,setProprio]=React.useState<readonly string[]>(defaultValue??[]);
   const marcados=value??proprio;
@@ -941,9 +1188,11 @@ export function CheckboxGroup({label,description,error,value,defaultValue,onValu
     const v=p.value;
     return React.cloneElement(filho as ReactElement<Record<string,unknown>>,{checked:marcados.includes(v),name:name??(filho.props as {name?:string}).name,
       disabled:p.disabled??disabled,...(error?{"aria-invalid":true}:null),
+      // o erro que veio do `Form` (o inválido de fora): a frase também é lida na opção que recebe o foco
+      ...(props["aria-invalid"]&&descritoDeFora?{"aria-describedby":juntarIds((p as {"aria-describedby"?:string})["aria-describedby"],descritoDeFora)}:null),
       onChange:(e:React.ChangeEvent<HTMLInputElement>)=>{p.onChange?.(e);trocar(v,e.currentTarget.checked)}});
   });
-  return <div role="group" aria-labelledby={idRotulo} aria-describedby={[idDescricao,idErro].filter(Boolean).join(" ")||undefined}
+  return <div role="group" aria-labelledby={idRotulo} aria-describedby={juntarIds(idDescricao,idErro,descritoDeFora)}
     className={cx("checkbox-group",className)} {...props}>
     <span className="label" id={idRotulo}><span>{label}{required?<span className="label-required" aria-hidden="true">*</span>:null}</span></span>
     {description&&<span className="field-description" id={idDescricao}>{description}</span>}
@@ -977,7 +1226,7 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>,"de
   /** Onde fica a bolinha: `start` (o padrão) ou `end`, no fim da linha (o lote 130, 01/12/2026 — o valor do nativo). `none`
    *  tira a bolinha — só no `card`, em que o cartão inteiro já mostra a escolha. */
   indicatorPlacement?:"start"|"end"|"none"}
-export function RadioGroup({label,labelHidden,description,error,value,defaultValue,onValueChange,name,disabled,invalid,orientation="vertical",required,variant="list",indicatorPlacement="start",children,className,ref,...props}:RadioGroupProps){
+export function RadioGroup({label,labelHidden,description,error,value,defaultValue,onValueChange,name,disabled,invalid,orientation="vertical",required,variant="list",indicatorPlacement="start",children,className,ref,"aria-describedby":descritoDeFora,...props}:RadioGroupProps){
   const auto=React.useId();
   const [proprio,setProprio]=React.useState<string|undefined>(defaultValue);
   const escolhido=value??proprio;
@@ -985,7 +1234,7 @@ export function RadioGroup({label,labelHidden,description,error,value,defaultVal
   // firme. O cartão de escolha não usa: ele sobe (o lote 139).
   const grupo=React.useRef<HTMLDivElement|null>(null);
   useDestaqueDoRadio(grupo,escolhido,variant!=="card");
-  const juntar=React.useCallback((n:HTMLDivElement|null)=>{grupo.current=n;if(typeof ref==="function")ref(n);else if(ref)(ref as React.RefObject<HTMLDivElement|null>).current=n},[ref]);
+  const juntar=React.useMemo(()=>comRef<HTMLDivElement>(n=>{grupo.current=n},ref),[ref]);
   const idRotulo=`${auto}-label`,idDescricao=description?`${auto}-description`:undefined,idErro=error?`${auto}-error`:undefined;
   const opcoes=React.Children.map(children,filho=>{
     if(!React.isValidElement(filho))return filho;
@@ -994,10 +1243,12 @@ export function RadioGroup({label,labelHidden,description,error,value,defaultVal
     const v=p.value;
     return React.cloneElement(filho as ReactElement<Record<string,unknown>>,{checked:escolhido===v,name:name??auto,required,
       disabled:p.disabled??disabled,...(error||invalid?{"aria-invalid":true}:null),
+      // o erro que veio do `Form`: a frase também é lida na opção que recebe o foco
+      ...(props["aria-invalid"]&&descritoDeFora?{"aria-describedby":juntarIds((p as {"aria-describedby"?:string})["aria-describedby"],descritoDeFora)}:null),
       onChange:(e:React.ChangeEvent<HTMLInputElement>)=>{p.onChange?.(e);if(!e.currentTarget.checked)return;
         if(value===undefined)setProprio(v);onValueChange?.(v)}});
   });
-  return <div ref={juntar} role="radiogroup" aria-labelledby={idRotulo} aria-describedby={[idDescricao,idErro].filter(Boolean).join(" ")||undefined}
+  return <div ref={juntar} role="radiogroup" aria-labelledby={idRotulo} aria-describedby={juntarIds(idDescricao,idErro,descritoDeFora)}
     aria-orientation={orientation} aria-required={required||undefined} aria-invalid={error||invalid?true:undefined}
     className={cx("radio-group",orientation==="horizontal"&&"radio-group-horizontal",labelHidden&&"radio-group-bare",
       variant==="card"&&indicatorPlacement==="none"&&"radio-group-indicator-none",indicatorPlacement==="end"&&"radio-group-indicator-end",className)} {...props}>
@@ -1304,7 +1555,8 @@ function SliderDeNumero<V extends number|readonly number[]>({label,labelHidden,v
   const [interno,setInterno]=React.useState<number|readonly number[]>(()=>(defaultValue as number|readonly number[]|undefined)??min??0);
   const atualV=(controlado?value:interno) as number|readonly number[]|undefined;
   const vivo=React.useRef(atualV);vivo.current=atualV;
-  const mudar=(v:number|readonly number[])=>{if(!controlado)setInterno(v);onValueChange?.(v as V)};
+  const mexeu=React.useContext(MudouNaTela);
+  const mudar=(v:number|readonly number[])=>{if(!controlado)setInterno(v);mexeu?.();onValueChange?.(v as V)};
   const [arrastando,setArrastando]=React.useState(false);
   const [andando,setAndando]=React.useState(false);
   const segurar=React.useRef(false);
@@ -1322,7 +1574,7 @@ function SliderDeNumero<V extends number|readonly number[]>({label,labelHidden,v
     pararImpulso.current?.();setAndando(true);
     let ultimo=de;
     pararImpulso.current=animarMola(de,alvo,"smooth",(x)=>{const n=noPasso(x);if(n!==ultimo){ultimo=n;mudar(n)}},
-      {eps:passo/20,aoFim:()=>{pararImpulso.current=null;setAndando(false);if(ultimo!==alvo)mudar(alvo);onValueCommitted?.(alvo as V)}});
+      {eps:passo/20,aoFim:()=>{pararImpulso.current=null;setAndando(false);if(ultimo!==alvo)mudar(alvo);mexeu?.();onValueCommitted?.(alvo as V)}});
   });
   const aoApertar=()=>{
     pararImpulso.current?.();pararImpulso.current=null;setAndando(false);setArrastando(true);
@@ -1331,7 +1583,7 @@ function SliderDeNumero<V extends number|readonly number[]>({label,labelHidden,v
   };
   const rolar=!arrastando&&!andando;
   return <BaseSlider.Root ref={raiz} id={id} name={name} aria-labelledby={idDoRotulo} aria-disabled={disabled||undefined} value={atualV} defaultValue={undefined}
-    onValueChange={(v:unknown)=>mudar(v as number|readonly number[])} onValueCommitted={(v:unknown)=>{if(segurar.current){segurar.current=false;return}onValueCommitted?.(v as V)}}
+    onValueChange={(v:unknown)=>mudar(v as number|readonly number[])} onValueCommitted={(v:unknown)=>{if(segurar.current){segurar.current=false;return}mexeu?.();onValueCommitted?.(v as V)}}
     onPointerDown={aoApertar}
     min={min} max={max} step={step} largeStep={largeStep} orientation={orientation} disabled={disabled} format={format} locale={locale}
     className={cx("slider",elastico&&"slider-elastic",className)}>
@@ -1466,7 +1718,7 @@ export function ColorField({value,defaultValue,onValueChange,onValueCommitted,ch
       role={canal?"spinbutton":undefined} aria-valuenow={canal?v:undefined} aria-valuemin={faixa?.min} aria-valuemax={faixa?.max}
       aria-valuetext={canal?`${formatChannel(canal,v)}, ${colorName(hsbToRgb(cor),s)}`:undefined}
       {...aria} onChange={(e)=>setRascunho(e.target.value)} onBlur={confirmar} onKeyDown={aoTeclar}/>
-    {name&&<input type="hidden" name={name} value={vazio?"":corToHex(cor)}/>}
+    {name&&<input type="hidden" name={name} value={vazio?"":corToHex(cor)} disabled={disabled}/>}
   </InputGroup>;
 }
 
@@ -1501,7 +1753,8 @@ export interface ColorPickerProps{
   /** Vai no formulário como hex. */
   name?:string;
   id?:string;className?:string}
-export function ColorPicker({label,value,defaultValue,onValueChange,onValueCommitted,swatches,variant="full",children,disabled,name,id,className}:ColorPickerProps){
+export function ColorPicker({label,value,defaultValue,onValueChange,onValueCommitted,swatches,variant="full",children,disabled,name,id,className,...resto}:ColorPickerProps){
+  // a frase de erro, mandada pelo `Field` com `name`; o `aria-invalid` fica de fora: pintaria o rótulo do campo
   const s=useAureaStrings();
   const portal=usePortalContainer();
   const idGrupo=React.useId();
@@ -1529,11 +1782,11 @@ export function ColorPicker({label,value,defaultValue,onValueChange,onValueCommi
   return <BasePopover.Root modal="trap-focus">
     {/* O nome inteiro no `aria-label`, começando pelo texto que se vê (WCAG 2.5.3): com a cor num texto escondido,
         os navegadores punham um espaço antes da vírgula ("Brand colour , vivid blue") — medido nos três. */}
-    <BasePopover.Trigger ref={gatilho} disabled={disabled} id={id} aria-label={`${label}, ${nome}`} className={cx("color-picker-trigger",className)}>
+    <BasePopover.Trigger ref={gatilho} disabled={disabled} id={id} aria-label={`${label}, ${nome}`} aria-describedby={(resto as {"aria-describedby"?:string})["aria-describedby"]} className={cx("color-picker-trigger",className)}>
       <ColorSwatch color={hex} aria-hidden="true"/>
       <span>{label}</span>
     </BasePopover.Trigger>
-    {name&&<input type="hidden" name={name} value={hex}/>}
+    {name&&<input type="hidden" name={name} value={hex} disabled={disabled}/>}
     <BasePopover.Portal container={portal}>
       <BasePopover.Positioner className="positioner" side="bottom" align="start" sideOffset={6}>
         <BasePopover.Popup ref={janela} className="popover color-picker-popover" aria-label={label}>
@@ -1820,9 +2073,10 @@ export function Combobox({items,value,defaultValue,onValueChange,name,required,p
     relogio.current=setTimeout(()=>{relogio.current=null;busca.current?.(v)},searchDelay);
   };
   // O lote 140: o escolhido sobe ao campo, saindo do borrão (só quando a pessoa escolhe uma opção).
+  const mexeu=React.useContext(MudouNaTela);
   const aoEscolher=(v:ComboboxOption|null,d:{reason:string})=>{
     if(v&&d.reason==="item-press")subirAoCampo(campo.current,v.label);
-    onValueChange?.(v);
+    mexeu?.();onValueChange?.(v);
   };
   return <BaseCombobox.Root items={items} value={value} defaultValue={defaultValue} onValueChange={aoEscolher} name={name} required={required} disabled={disabled} itemToStringLabel={(i:ComboboxOption)=>i.label} itemToStringValue={(i:ComboboxOption)=>i.value}
     filter={onSearchChange?null:undefined} onInputValueChange={aoDigitar} onOpenChange={(o:boolean)=>setAberto(o)}>
@@ -1875,7 +2129,8 @@ export function MultiCombobox({items,value,defaultValue,onValueChange,name,requi
   const inputId=id??autoId;
   const [texto,setTexto]=React.useState("");
   const etiquetas=React.useRef<HTMLDivElement>(null);
-  return <BaseCombobox.Root multiple items={items} value={value} defaultValue={defaultValue} onValueChange={soOValor(onValueChange)} name={name} required={required} disabled={disabled} itemToStringLabel={(i:ComboboxOption)=>i.label} itemToStringValue={(i:ComboboxOption)=>i.value} filter={onInputChange?null:undefined} onInputValueChange={(v:string,d:{reason:string})=>{setTexto(v);if(onInputChange&&d.reason!=="item-press")onInputChange(v)}}>
+  const mexeu=React.useContext(MudouNaTela);
+  return <BaseCombobox.Root multiple items={items} value={value} defaultValue={defaultValue} onValueChange={(v:ComboboxOption[])=>{mexeu?.();onValueChange?.(v)}} name={name} required={required} disabled={disabled} itemToStringLabel={(i:ComboboxOption)=>i.label} itemToStringValue={(i:ComboboxOption)=>i.value} filter={onInputChange?null:undefined} onInputValueChange={(v:string,d:{reason:string})=>{setTexto(v);if(onInputChange&&d.reason!=="item-press")onInputChange(v)}}>
     <div className={cx("field",className)}>
       {label&&<label className="label" htmlFor={inputId}>{label}</label>}
       <BaseCombobox.InputGroup className="combobox-multi">
@@ -1965,9 +2220,11 @@ export const Select=forwardRef<HTMLButtonElement,SelectProps>(function Select({i
   const [interno,setInterno]=React.useState<string|null|undefined>(inicial);
   const nome=React.useRef<HTMLSpanElement>(null);
   useValorQueChega(nome,value!==undefined?value:interno,planas.map(o=>o.value));
+  const mexeu=React.useContext(MudouNaTela);
   const mudar=(v:string|null)=>{
     setInterno(v);
     const valor=v??"";
+    mexeu?.();
     onValueChange?.(valor);
     onChange?.({target:{value:valor,name},currentTarget:{value:valor,name}});
   };
@@ -2116,7 +2373,7 @@ export function PasswordField({className,size,defaultVisible=false,visible,onVis
     return ()=>a.cancel();
   },[visivel]);
   const {ref:refDeFora,...resto}=props as typeof props&{ref?:React.Ref<HTMLInputElement>};
-  const ligar=(el:HTMLInputElement|null)=>{campo.current=el;if(typeof refDeFora==="function")refDeFora(el);else if(refDeFora)(refDeFora as React.RefObject<HTMLInputElement|null>).current=el};
+  const ligar=comRef<HTMLInputElement>(el=>{campo.current=el},refDeFora);
   return <InputGroup className={className}>
     {leading!=null&&<InputGroupAddon>{leading}</InputGroupAddon>}
     {/* O DEGRAU SAI COMO CLASSE, e não pela prop `size` do `Input`. Hoje os dois dariam no
