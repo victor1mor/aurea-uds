@@ -1,5 +1,5 @@
 // A SONDA DE TIPO do `DatePicker` vazio — o item 12 da verificação da 1.0, 27/12/2026: `null` é o vazio que o app controla,
-// na data e no intervalo (é com ele que se limpa). Compilada pelo `tsc` de verdade (o `icone-nome.test.tsx` compila esta
+// na data, no intervalo e na hora (é com ele que se limpa). Compilada pelo `tsc` de verdade (o `icone-nome.test.tsx` compila esta
 // pasta inteira). Provado contra o defeito: com os tipos de antes, os `null` de `bons` não compilam (TS2322).
 import {DatePicker} from "../../../packages/react/src/calendar.js";
 
@@ -9,6 +9,8 @@ export const bons = (
     <DatePicker defaultValue={null} />
     <DatePicker range value={null} onChange={(r) => r.from} />
     <DatePicker range defaultValue={null} />
+    <DatePicker mode="time" value={null} onChange={(d) => d.getTime()} />
+    <DatePicker mode="time" defaultValue={null} />
     {/* o que já compilava continua */}
     <DatePicker value={new Date()} />
     <DatePicker value={undefined} />

@@ -145,3 +145,158 @@ test.describe("DatePicker: o app limpa com null", () => {
 test("o formulário do DatePicker escreve o ano com quatro algarismos", async ({page}) => {
   expect(await enviado(bloco(page, "antigo"))).toBe("0026-12-15");
 });
+
+// ── O 29 DE FEVEREIRO (a auditoria do item 12) ──────────────────────────────────────────────────────────────────────────
+// Ao digitar o "2" de 2024 o ano vale 2 por um instante, e o dia descia para 28 e não voltava: 29/02/2024 gravava 28/02.
+const parte = (b: Locator, tipo: "day" | "month" | "year") => b.locator(`[data-type="${tipo}"]`);
+const escondido = (b: Locator) => b.locator('input[type="hidden"][name="data"]');
+async function digitar(page: Page, b: Locator, tipo: "day" | "month" | "year", digitos: string) {
+  await parte(b, tipo).focus();
+  await page.keyboard.type(digitos);
+}
+/** Dia e mês na ordem da língua, cada um na sua parte. */
+async function diaEMes(page: Page, b: Locator, locale: string, d: string, m: string) {
+  for (const [tipo, valor] of locale === "pt-BR" ? [["day", d], ["month", m]] as const : [["month", m], ["day", d]] as const) {
+    await digitar(page, b, tipo, valor);
+  }
+}
+/** Tecla por tecla no ano: o dia na tela, o que o formulário tem e o que o app recebeu por último. */
+async function anoPorTecla(page: Page, b: Locator, digitos: string) {
+  const dias: string[] = [], formulario: string[] = [], recebidos: string[] = [];
+  await parte(b, "year").focus();
+  for (const d of digitos) {
+    await page.keyboard.press(d);
+    dias.push((await parte(b, "day").textContent()) ?? "");
+    formulario.push(await escondido(b).inputValue());
+    recebidos.push(((await app(b).textContent()) ?? "").split(" ").at(-1) ?? "");
+  }
+  return {dias, formulario, recebidos};
+}
+
+for (const locale of ["pt-BR", "en-US"]) {
+  for (const nome of ["controlado", "solto"]) {
+    test.describe(`29 de fevereiro · ${locale} · ${nome}`, () => {
+      test.beforeEach(async ({page}) => { await page.goto(`${BANCO}?locale=${locale}`, {waitUntil: "networkidle"}); });
+
+      test("29/02/2024 fica 29, e o dia não troca de número enquanto se digita o ano", async ({page}) => {
+        const b = bloco(page, nome);
+        await diaEMes(page, b, locale, "29", "02");
+        const r = await anoPorTecla(page, b, "2024");
+        expect(r.dias).toEqual(["29", "29", "29", "29"]);
+        // o app e o formulário: sempre uma data que existe, com o ano da tela (o 20 e o 2024 são bissextos)
+        expect(r.formulario).toEqual(["0002-02-28", "0020-02-29", "0202-02-28", "2024-02-29"]);
+        expect(r.recebidos).toEqual(["2-2-28", "20-2-29", "202-2-28", "2024-2-29"]);
+        await parte(b, "year").blur();
+        await expect(parte(b, "day")).toHaveText("29");
+        expect(await enviado(b)).toBe("2024-02-29");
+      });
+
+      test("29/02/2023 termina em 28, só quando o ano fica completo", async ({page}) => {
+        const b = bloco(page, nome);
+        await diaEMes(page, b, locale, "29", "02");
+        const r = await anoPorTecla(page, b, "2023");
+        expect(r.dias).toEqual(["29", "29", "29", "28"]);
+        expect(r.recebidos.at(-1)).toBe("2023-2-28");
+        expect(await enviado(b)).toBe("2023-02-28");
+      });
+
+      for (const [ano2, dia, iso] of [["24", "29", "0024-02-29"], ["23", "28", "0023-02-28"]] as const) {
+        test(`"${ano2}" e sair do campo: o dia é ${dia}`, async ({page}) => {
+          const b = bloco(page, nome);
+          await diaEMes(page, b, locale, "29", "02");
+          const r = await anoPorTecla(page, b, ano2);
+          expect(r.dias).toEqual(["29", "29"]);
+          await parte(b, "year").blur();
+          await expect(parte(b, "day")).toHaveText(dia);
+          await expect(app(b)).toHaveText(new RegExp(`${Number(ano2)}-2-${dia}$`));
+          expect(await enviado(b)).toBe(iso);
+        });
+      }
+
+      test("31/02/2024 termina em 29", async ({page}) => {
+        const b = bloco(page, nome);
+        // o dia antes do mês: com o mês já em fevereiro, a parte do dia só aceita até 29
+        await digitar(page, b, "day", "31");
+        await digitar(page, b, "month", "02");
+        const r = await anoPorTecla(page, b, "2024");
+        expect(r.dias).toEqual(["31", "31", "31", "29"]);
+        expect(r.recebidos.at(-1)).toBe("2024-2-29");
+        expect(await enviado(b)).toBe("2024-02-29");
+      });
+
+      test("apagar um algarismo do ano também não troca o dia", async ({page}) => {
+        const b = bloco(page, nome);
+        await diaEMes(page, b, locale, "29", "02");
+        await digitar(page, b, "year", "202");
+        await page.keyboard.press("Backspace");
+        await expect(parte(b, "year")).toHaveText("0020");
+        await page.keyboard.type("24");
+        await expect(parte(b, "year")).toHaveText("2024");
+        await expect(parte(b, "day")).toHaveText("29");
+        expect(await enviado(b)).toBe("2024-02-29");
+      });
+
+      test("as setas no ano e no mês continuam como eram", async ({page}) => {
+        const b = bloco(page, nome);
+        await diaEMes(page, b, locale, "29", "02");
+        await digitar(page, b, "year", "2024");
+        await page.keyboard.press("ArrowUp");
+        await expect(parte(b, "day")).toHaveText("28");
+        await page.keyboard.press("ArrowDown");
+        await expect(parte(b, "day")).toHaveText("28");
+        await expect(app(b)).toHaveText(/2024-2-28$/);
+        await digitar(page, b, "day", "29");
+        await parte(b, "month").focus();
+        await page.keyboard.press("ArrowDown");
+        await expect(app(b)).toHaveText(/2024-1-29$/);
+      });
+    });
+  }
+}
+
+test.describe("29 de fevereiro · o valor que vem do app", () => {
+  test("um valor novo manda, mesmo com o ano ainda em digitação", async ({page}) => {
+    await page.goto(`${BANCO}?locale=pt-BR`, {waitUntil: "networkidle"});
+    const b = bloco(page, "controlado");
+    await diaEMes(page, b, "pt-BR", "29", "02");
+    await digitar(page, b, "year", "20");
+    await b.getByRole("button", {name: "Other record"}).click();
+    await expect(b.locator(".date-field-value")).toHaveText(["15", "03", "2010"]);
+    await expect(parte(b, "year")).toBeFocused();
+    expect(await enviado(b)).toBe("2010-03-15");
+  });
+});
+
+// Com o ano primeiro (ja-JP), completar o ano leva o foco ao mês no mesmo toque de tecla: a saída do ano não pode desfazer
+// o que o último algarismo acabou de fazer.
+for (const nome of ["controlado", "solto"]) {
+  test(`29 de fevereiro · ano primeiro (ja-JP) · ${nome}: trocar o ano de uma data pronta`, async ({page}) => {
+    await page.goto(`${BANCO}?locale=ja-JP`, {waitUntil: "networkidle"});
+    const b = bloco(page, nome);
+    await digitar(page, b, "year", "2024");
+    await digitar(page, b, "month", "02");
+    await digitar(page, b, "day", "29");
+    await digitar(page, b, "year", "2028");
+    await expect(parte(b, "month")).toBeFocused();
+    await expect(parte(b, "day")).toHaveText("29");
+    expect(await enviado(b)).toBe("2028-02-29");
+    await digitar(page, b, "year", "2023");
+    await expect(parte(b, "day")).toHaveText("28");
+    await expect(parte(b, "year")).toHaveText("2023");
+    expect(await enviado(b)).toBe("2023-02-28");
+  });
+}
+
+// ── A HORA QUE SE LIMPA ────────────────────────────────────────────────────────────────────────────────────────────────
+test("DatePicker de hora: o app limpa com null", async ({page}) => {
+  const b = bloco(page, "hora");
+  for (const [h, m] of [["09", "45"], ["11", "05"]]) {
+    await b.locator('[data-type="hour"]').focus();
+    await page.keyboard.type(`${h}${m}a`);
+    await expect(app(b)).toHaveText(`${Number(h)}:${Number(m)}`);
+    await limpar(b);
+    await expect(app(b)).toHaveText("null");
+    await expect(b.locator(".date-field-segment[data-placeholder]")).toHaveCount(3);
+    expect(await enviado(b)).toBe("");
+  }
+});

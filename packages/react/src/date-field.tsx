@@ -50,14 +50,16 @@ const dataDe = (ano: number, mes: number, dia: number) => {
   d.setFullYear(ano, mes - 1, dia);
   return d;
 };
+type Valores = Partial<Record<Tipo, number | null>>;
+/** A data que EXISTE: o dia que passa do fim do mês (31/02, ou 29/02 fora do ano bissexto) desce ao último dia dele. */
+const queExiste = (v: Valores): Valores => v.day != null && v.month != null && v.year != null && v.day > diasNoMes(v.year, v.month)
+  ? {...v, day: diasNoMes(v.year, v.month)} : v;
 const nomeDaParte = (locale: string, tipo: Tipo) => {
   try { return new Intl.DisplayNames(locale, {type: "dateTimeField"}).of(tipo === "dayPeriod" ? "dayPeriod" : tipo) ?? tipo; }
   catch { return tipo; }
 };
 const comZeros = (n: number, tipo: Tipo) => tipo === "year" ? String(n).padStart(4, "0") : String(n).padStart(2, "0");
 const vazioDe = (tipo: Tipo) => tipo === "year" ? "––––" : "––";
-
-type Valores = Partial<Record<Tipo, number | null>>;
 
 /** A parte que ROLA quando a seta a muda: o número novo entra do lado do sentido, com a mola firme. */
 function useRolar(ref: React.RefObject<HTMLElement | null>, chave: unknown, sentido: React.RefObject<number>) {
@@ -71,9 +73,10 @@ function useRolar(ref: React.RefObject<HTMLElement | null>, chave: unknown, sent
   }, [chave]);
 }
 
-function Segmento({parte, valor, locale, periodos, desativado, invalido, aoMudar, aoAndar, rtl, primeiro}: {
+function Segmento({parte, valor, locale, periodos, desativado, invalido, aoMudar, aoAndar, aoSair, rtl, primeiro}: {
   parte: Parte; valor: number | null | undefined; locale: string; periodos: [string, string]; desativado?: boolean;
-  invalido?: boolean; aoMudar: (v: number | null, completa: boolean, sentido: number) => void; aoAndar: (d: 1 | -1) => void;
+  invalido?: boolean; aoMudar: (v: number | null, completa: boolean, sentido: number, digitando?: boolean) => void;
+  aoAndar: (d: 1 | -1) => void; aoSair?: () => void;
   rtl: boolean; primeiro?: React.Ref<HTMLSpanElement>}) {
   const ref = React.useRef<HTMLSpanElement | null>(null);
   const texto = React.useRef<HTMLSpanElement | null>(null);
@@ -103,7 +106,7 @@ function Segmento({parte, valor, locale, periodos, desativado, invalido, aoMudar
       e.preventDefault();
       const resto = digitado.current ? digitado.current.slice(0, -1) : "";
       digitado.current = resto;
-      aoMudar(resto ? Number(resto) : null, false, 0);
+      aoMudar(resto ? Number(resto) : null, false, 0, true);
       if (!resto && valor == null && e.key === "Backspace") aoAndar(-1);
     } else if (tipo === "dayPeriod" && /^[ap]$/i.test(e.key)) {
       e.preventDefault();
@@ -118,7 +121,7 @@ function Segmento({parte, valor, locale, periodos, desativado, invalido, aoMudar
       const cheia = s.length >= String(max).length || n * 10 > max;
       if (cheia) digitado.current = "";
       // Enquanto digita, o zero de quem só começou (o "0" do "05") fica como texto; o valor entra quando dá número.
-      aoMudar(n >= min || !cheia ? (n === 0 && min > 0 ? null : n) : min, cheia, 0);
+      aoMudar(n >= min || !cheia ? (n === 0 && min > 0 ? null : n) : min, cheia, 0, !cheia);
     }
   };
   const nome = nomeDaParte(locale, tipo);
@@ -133,7 +136,7 @@ function Segmento({parte, valor, locale, periodos, desativado, invalido, aoMudar
     aria-label={nome} aria-valuemin={min} aria-valuemax={max} aria-valuenow={valor ?? undefined}
     aria-valuetext={falado ?? ""} aria-disabled={desativado || undefined} aria-invalid={invalido || undefined}
     inputMode={tipo === "dayPeriod" ? undefined : "numeric"} onKeyDown={aoTeclar}
-    onBlur={() => { digitado.current = ""; }}>
+    onBlur={() => { digitado.current = ""; aoSair?.(); }}>
     <span ref={texto} className="date-field-value">{mostra}</span>
   </span>;
 }
@@ -155,8 +158,9 @@ interface Comum {
 }
 
 /** O motor: as partes, o foco entre elas e o valor montado quando todas estão preenchidas. */
-function CampoPorPartes({hora, hora12, valores, aoMudar, campo, props}: {
-  hora: boolean; hora12?: boolean; valores: Valores; aoMudar: (v: Valores) => void; campo: string; props: Comum}) {
+function CampoPorPartes({hora, hora12, valores, aoMudar, aoSairDoAno, campo, props}: {
+  hora: boolean; hora12?: boolean; valores: Valores; aoMudar: (v: Valores, digitandoOAno: boolean) => void;
+  aoSairDoAno?: () => void; campo: string; props: Comum}) {
   const {locale = "en-US", disabled, size, name, id, className} = props;
   const lista = React.useMemo(() => pedacos(locale, hora, hora12), [locale, hora, hora12]);
   const periodos = React.useMemo((): [string, string] => {
@@ -186,10 +190,13 @@ function CampoPorPartes({hora, hora12, valores, aoMudar, campo, props}: {
     }}>
     {lista.map((p, i) => "literal" in p
       ? <span key={i} className="date-field-literal" aria-hidden="true">{p.literal}</span>
-      : <Segmento key={p.parte.tipo} parte={p.parte.tipo === "day" ? {...p.parte, max: diasNoMes(valores.year ?? null, valores.month ?? null)} : p.parte}
+      : <Segmento key={p.parte.tipo} parte={p.parte.tipo === "day" ? {...p.parte,
+            // com o ano ainda em digitação, o dia escrito pode passar do fim do mês do ano da vez: o máximo o acompanha
+            max: Math.max(diasNoMes(valores.year ?? null, valores.month ?? null), valores.year != null ? valores.day ?? 0 : 0)} : p.parte}
           valor={valores[p.parte.tipo]} locale={locale} periodos={periodos} desativado={disabled} invalido={invalido} rtl={rtl}
-          aoMudar={(v, completa) => {
-            aoMudar({...valores, [p.parte.tipo]: v});
+          aoSair={p.parte.tipo === "year" ? aoSairDoAno : undefined}
+          aoMudar={(v, completa, _sentido, digitando) => {
+            aoMudar({...valores, [p.parte.tipo]: v}, p.parte.tipo === "year" && !!digitando);
             if (completa) andar(segmentos()[partes.indexOf(p.parte)] ?? null, 1);
           }}
           aoAndar={d => andar(segmentos()[partes.indexOf(p.parte)] ?? null, d)} />)}
@@ -219,23 +226,32 @@ export function DateField(props: DateFieldProps) {
   if (controlado && props.value !== ultimo.current) {
     ultimo.current = props.value;
     const de = daData(props.value);
-    if (props.value || Object.values(partesDoControlado).every(v => v != null)) setPartesDoControlado(de);
+    // O app que devolve a data que acabou de receber, no meio da digitação do ano, não apaga o dia escrito; uma data
+    // DIFERENTE da que está na tela manda em tudo.
+    const tela = queExiste(partesDoControlado);
+    const eco = !!props.value && tela.day === de.day && tela.month === de.month && tela.year === de.year;
+    if (!eco && (props.value || Object.values(partesDoControlado).every(v => v != null))) setPartesDoControlado(de);
   }
   const valores = controlado ? partesDoControlado : interno;
-  const mudar = (v: Valores) => {
-    const {day, month, year} = v;
+  const guardar = controlado ? setPartesDoControlado : setInterno;
+  const mudar = (v: Valores, digitandoOAno: boolean) => {
+    const {day, month, year} = queExiste(v);
     const completa = day != null && month != null && year != null;
-    const dia = completa ? Math.min(day!, diasNoMes(year!, month!)) : day;
-    const fixo = {...v, day: dia};
-    if (controlado) setPartesDoControlado(fixo); else setInterno(fixo);
+    // ENQUANTO SE DIGITA O ANO, o dia na tela fica o que a pessoa escreveu (no "2" de 2024 o ano vale 2, e o 29/02 descia
+    // para 28 para sempre). O app e o formulário recebem sempre uma data que existe; o dia se acerta com os quatro
+    // algarismos, ao sair do ano ou na primeira mudança que não seja digitar o ano.
+    guardar(digitandoOAno ? v : queExiste(v));
     const antes = valores.day != null && valores.month != null && valores.year != null;
-    if (completa) props.onChange?.(dataDe(year!, month!, dia!));
+    if (completa) props.onChange?.(dataDe(year!, month!, day!));
     else if (antes) props.onChange?.(null);
   };
-  const {day, month, year} = valores;
+  // Pela função do estado: a saída do ano pode vir no mesmo toque de tecla que o completou (ano antes do mês), com os
+  // valores deste desenho já velhos.
+  const aoSairDoAno = () => guardar(queExiste);
+  const {day, month, year} = queExiste(valores);
   const campo = day != null && month != null && year != null
     ? `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}` : "";
-  return <CampoPorPartes hora={false} valores={valores} aoMudar={mudar} campo={campo} props={props} />;
+  return <CampoPorPartes hora={false} valores={valores} aoMudar={mudar} aoSairDoAno={aoSairDoAno} campo={campo} props={props} />;
 }
 
 // ── TimeField ──────────────────────────────────────────────────────────────────────────────────────────────────────────

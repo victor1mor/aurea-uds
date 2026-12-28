@@ -213,7 +213,7 @@ export type DatePickerProps = DatePickerBase & (
   {range: true; mode?: "date"; value?: DateRange | null; defaultValue?: DateRange | null; onChange?: (r: DateRange) => void} |
   /** `mode="time"` (o lote 139 — o nome do nativo): a HORA, digitada por partes (o `TimeField`), sem calendário. O valor
    *  é um `Date`: a hora e o minuto mudam, o dia fica o do `value` (ou o de hoje). */
-  {range?: false; mode: "time"; value?: Date; defaultValue?: Date; onChange?: (d: Date) => void});
+  {range?: false; mode: "time"; value?: Date | null; defaultValue?: Date | null; onChange?: (d: Date) => void});
 
 // A data do formulário pela data LOCAL: `toISOString` passa por UTC e, à noite no Brasil, daria o dia seguinte. O ano vai
 // com quatro algarismos, como no `DateField`: o ano 26 é "0026".
@@ -224,7 +224,7 @@ const dataIso = (d: Date) => `${String(d.getFullYear()).padStart(4, "0")}-${Stri
 const formatoPadrao = (d: Date, locale?: DayPickerLocale) =>
   d.toLocaleDateString(locale?.code ?? "en-US", {day: "numeric", month: "short", year: "numeric"});
 
-const horaDe = (d: Date | undefined) => d ? `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` : undefined;
+const horaDe = (d: Date | null | undefined) => d ? `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` : undefined;
 /** O `DatePicker mode="time"`: o `TimeField`, com o valor em `Date` como no nativo. O nome do `Field` chega pelo `<label for>`. */
 function HoraDoDatePicker(props: DatePickerProps & {mode: "time"}) {
   const {value, defaultValue, onChange, locale, disabled, size, name, id, className} = props;
@@ -234,7 +234,7 @@ function HoraDoDatePicker(props: DatePickerProps & {mode: "time"}) {
     const l = typeof document === "undefined" ? null : document.querySelector<HTMLLabelElement>(`label[for="${CSS.escape(meuId)}"]`);
     setRotulo(l?.id || undefined);
   }, [meuId]);
-  const [interno, setInterno] = React.useState<Date | undefined>(defaultValue);
+  const [interno, setInterno] = React.useState<Date | undefined>(defaultValue ?? undefined);
   const base = value !== undefined ? value : interno;
   return <TimeField id={meuId} locale={locale?.code} disabled={disabled} size={size} name={name} className={className}
     value={value !== undefined ? horaDe(value) ?? null : undefined} defaultValue={horaDe(defaultValue) ?? null}

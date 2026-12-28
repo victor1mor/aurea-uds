@@ -2,7 +2,10 @@
 // `tests/visual/datas-ano-e-limpar.spec.ts`: o que a tela mostra, o que o app recebe e o que o formulário envia.
 //   • `DateField` controlado e solto — o app escreve o ano CRU (`getFullYear()`), para 26 e 1926 não se confundirem;
 //   • `DatePicker` (data e intervalo), começando vazio e começando com data, com o botão "Limpar" do app;
-//   • um `DatePicker` com o ano 26, para ver o que o formulário envia.
+//   • um `DatePicker` com o ano 26, para ver o que o formulário envia;
+//   • a hora (`mode="time"`) com o mesmo "Limpar";
+//   • o "Other record": um valor NOVO do app sem o foco sair do campo (o 29 de fevereiro).
+// `?locale=pt-BR` (ou `ja-JP`) troca a língua dos `DateField`.
 import {StrictMode, useState, type FormEvent, type ReactNode} from "react";
 import {createRoot} from "react-dom/client";
 import {AureaProvider, Button, DateField} from "@aurea-uds/react";
@@ -10,6 +13,7 @@ import {DatePicker} from "@aurea-uds/react/calendar";
 import "@aurea-uds/core/css";
 
 const SPRITE = new URL("../../../packages/icons/dist/aurea-icons.svg", location.href).href;
+const LINGUA = new URLSearchParams(location.search).get("locale") ?? "en-US";
 const texto = (d: Date | null | undefined) => d ? `${d.getFullYear()}-${d.getMonth() + 1}-${d.getDate()}` : String(d);
 type Faixa = {from: Date | undefined; to?: Date};
 const faixa = (r: Faixa | null | undefined) => r ? `${texto(r.from)}/${texto(r.to)}` : String(r);
@@ -33,8 +37,10 @@ function Campo({controlado}: {controlado: boolean}) {
   const [data, setData] = useState<Date | null>(null);
   const [recebido, setRecebido] = useState<string[]>([]);
   return <Caso nome={controlado ? "controlado" : "solto"} app={recebido.join(" ")}>
-    <DateField aria-label="Date" name="data" {...(controlado ? {value: data} : null)}
+    <DateField aria-label="Date" name="data" locale={LINGUA} {...(controlado ? {value: data} : null)}
       onChange={(d) => { setData(d); setRecebido((x) => [...x, texto(d)]); }} />
+    {/* o `preventDefault` no mouse deixa o foco onde está: o valor novo chega com o ano ainda em digitação */}
+    {controlado && <button type="button" onMouseDown={(e) => e.preventDefault()} onClick={() => setData(new Date(2010, 2, 15))}>Other record</button>}
   </Caso>;
 }
 
@@ -63,6 +69,14 @@ function ComUndefined() {
   </Caso>;
 }
 
+function Hora() {
+  const [hora, setHora] = useState<Date | null>(null);
+  return <Caso nome="hora" app={hora ? `${hora.getHours()}:${hora.getMinutes()}` : String(hora)}>
+    <DatePicker mode="time" aria-label="Time" name="data" value={hora} onChange={setHora} />
+    <Button variant="secondary" onClick={() => setHora(null)}>Clear</Button>
+  </Caso>;
+}
+
 function Antigo() {
   const d = new Date(2000, 11, 15);
   d.setFullYear(26);
@@ -81,6 +95,7 @@ createRoot(document.getElementById("root")!).render(
         <Intervalo nome="intervalo-cheio" inicio={{from: new Date(2026, 11, 8), to: new Date(2026, 11, 11)}} />
         <ComUndefined />
         <Antigo />
+        <Hora />
       </main>
     </AureaProvider>
   </StrictMode>,
