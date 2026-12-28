@@ -35,5 +35,6 @@ export default defineConfig({
     "grade-teclado": "grade-teclado.html",
     datas: "datas.html",
     formulario: "formulario.html",
-    ocupado: "ocupado.html"}}},
+    ocupado: "ocupado.html",
+    combobox: "combobox.html"}}},
 });

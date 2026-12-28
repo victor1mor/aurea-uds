@@ -789,6 +789,9 @@ export function Field({label,hint,description,error,children,className,id,name,o
   // `data-invalid` e SEM `aria-invalid`, ou seja, vermelho na tela e válido para o leitor de
   // tela — que é o pior dos dois mundos.
   const injecao:Record<string,unknown>={id:idControle};
+  // o `Combobox` e o `MultiCombobox` recebem o rótulo também por `aria-labelledby`: com a lista aberta o motor esconde o
+  // `<label for>` do leitor de tela (item 9 da verificação de 27/12/2026)
+  if(nomeAqui&&(unico!.type===Combobox||unico!.type===MultiCombobox))injecao["aria-labelledby"]=idRotulo;
   const descritoFinal=[unico?.props["aria-describedby"],descrito].filter(Boolean).join(" ");
   if(descritoFinal)injecao["aria-describedby"]=descritoFinal;
   const invalidoFinal=error?true:unico?.props["aria-invalid"];
@@ -2023,6 +2026,32 @@ function PopupDoCombobox({texto,quantos,carregando,onEndReached,children}:{texto
   return <BaseCombobox.Popup ref={ref} className="menu combobox-popup" data-menu-vida="" onScroll={onEndReached?conferirFim:undefined}>{children}</BaseCombobox.Popup>;
 }
 const quantasOpcoes=(items:ComboboxOption[]|ComboboxOptGroup[])=>ehAgrupado(items)?items.reduce((n,g)=>n+g.items.length,0):items.length;
+// A OPÇÃO SE RECONHECE PELO `value`, e não pelo objeto (item 9 da verificação de 27/12/2026): a lista recriada a cada
+// desenho, a resposta da busca e a escolha salva são objetos novos da MESMA opção. Sem isto nada aparecia marcado e, no
+// `MultiCombobox`, clicar duas vezes punha duas etiquetas iguais.
+const mesmaOpcao=(opcao:ComboboxOption,escolhida:ComboboxOption)=>opcao.value===escolhida.value;
+// E a escolha escrita na própria linha (`value={{value,label}}`) é um objeto novo a cada desenho, que o motor lia como
+// troca: o texto que a pessoa digitava na busca voltava ao rótulo. Enquanto o conteúdo for o mesmo, vale o objeto de
+// antes. No `Combobox`, depois de a pessoa escolher ou limpar pelo "x" (`vez`), vale o que o app mandar, para o que ele
+// recusou voltar à tela; esvaziar o campo digitando não conta, ou a resposta da busca apagava o que se digita em seguida.
+const mesmoConteudo=(a:unknown,b:unknown):boolean=>Object.is(a,b)||(!!a&&!!b&&typeof a==="object"&&typeof b==="object"
+  &&Object.keys(a).length===Object.keys(b).length&&Object.keys(a).every(k=>Object.is((a as Record<string,unknown>)[k],(b as Record<string,unknown>)[k])));
+function useMesmaEscolha<T>(valor:T,vez=0):T{
+  const [guardada,setGuardada]=React.useState(()=>({valor,vez}));
+  const igual=guardada.vez===vez&&(Array.isArray(valor)&&Array.isArray(guardada.valor)
+    ?valor.length===guardada.valor.length&&valor.every((v,i)=>mesmoConteudo(v,(guardada.valor as unknown[])[i]))
+    :mesmoConteudo(valor,guardada.valor));
+  if(igual)return guardada.valor;
+  setGuardada({valor,vez});
+  return valor;
+}
+// O NOME DO CAMPO COM A LISTA ABERTA: o motor põe `aria-hidden` em tudo o que está fora dela, também no `<label for>`, e o
+// campo ficava sem nome. O `aria-labelledby` vale mesmo apontando para o escondido. O nome que o app deu continua ganhando,
+// e sem nada a apontar o atributo nem vai (um `undefined` escrito apagaria o que o motor liga).
+const nomeDoCampo=(deFora:string|undefined,aria:string|undefined,doRotulo:string|undefined)=>{
+  const ids=deFora??(aria?undefined:doRotulo);
+  return ids?{"aria-labelledby":ids}:null;
+};
 // `aria-describedby` e `aria-invalid` são explícitos e não caem em `...props` por acidente: este
 // componente destrincha uma lista fixa, então o que não está aqui é DESCARTADO em silêncio — e era
 // exatamente isso que fazia o `Field` não alcançar o input do Combobox (AUD-0001, 12/08/2026).
@@ -2030,7 +2059,7 @@ const quantasOpcoes=(items:ComboboxOption[]|ComboboxOptGroup[])=>ehAgrupado(item
 // `disabled` vai na ROOT, não no Input: `Input`, `Trigger`, `Clear` e `ChipRemove` leem todos o
 // mesmo `selectors.disabled` do store do Base UI (@base-ui/react 1.6.0). Desabilitar o Input
 // deixaria os dois botões vivos — abrir a lista de um campo desabilitado é o defeito, não o texto.
-export function Combobox({items,value,defaultValue,onValueChange,name,required,placeholder,label,empty,disabled,size,id,className,"aria-describedby":descrito,"aria-invalid":invalido,"aria-label":rotulo,
+export function Combobox({items,value,defaultValue,onValueChange,name,required,placeholder,label,empty,disabled,size,id,className,"aria-describedby":descrito,"aria-invalid":invalido,"aria-label":rotulo,"aria-labelledby":rotuladoPor,
   onSearchChange,searchDelay=250,loading,onEndReached,searchPlaceholder,clearable=true}:{items:ComboboxOption[]|ComboboxOptGroup[];empty?:ReactNode;value?:ComboboxOption|null;defaultValue?:ComboboxOption|null;onValueChange?:(v:ComboboxOption|null)=>void;
   /** O que a pessoa digitou, depois da espera (`searchDelay`) — o mesmo nome do nativo (o lote 140, a paridade). **Com esta
    *  prop, a Aurea não filtra**: `items` é a lista que o app já buscou (o catálogo remoto). */
@@ -2051,11 +2080,16 @@ export function Combobox({items,value,defaultValue,onValueChange,name,required,p
   name?:string;required?:boolean;placeholder?:string;label?:ReactNode;disabled?:boolean;size?:Responsive<FieldSize>;id?:string;className?:string;"aria-describedby"?:string;"aria-invalid"?:boolean|"true"|"false";
   /** C-01 (24/09/2026): nome para o leitor de tela quando não há `label` visível — um filtro numa
    *  grade sem rótulos. Vai direto para o campo. Com `label`, prefira o `label`. */
-  "aria-label"?:string}){
+  "aria-label"?:string;
+  /** O nome que já está escrito na tela, pelo `id` dele; ganha do `label` e do `aria-label`. */
+  "aria-labelledby"?:string}){
   const s=useAureaStrings();
   const portal=usePortalContainer();
   const autoId=React.useId();
   const inputId=id??autoId;
+  const idDoRotulo=label?`${autoId}-rotulo`:undefined;
+  const vez=React.useRef(0);
+  const escolhida=useMesmaEscolha(value,vez.current);
   const campo=React.useRef<HTMLInputElement>(null);
   const [texto,setTexto]=React.useState("");
   const [aberto,setAberto]=React.useState(false);
@@ -2076,16 +2110,17 @@ export function Combobox({items,value,defaultValue,onValueChange,name,required,p
   const mexeu=React.useContext(MudouNaTela);
   const aoEscolher=(v:ComboboxOption|null,d:{reason:string})=>{
     if(v&&d.reason==="item-press")subirAoCampo(campo.current,v.label);
+    if(d.reason!=="input-clear")vez.current++;
     mexeu?.();onValueChange?.(v);
   };
-  return <BaseCombobox.Root items={items} value={value} defaultValue={defaultValue} onValueChange={aoEscolher} name={name} required={required} disabled={disabled} itemToStringLabel={(i:ComboboxOption)=>i.label} itemToStringValue={(i:ComboboxOption)=>i.value}
+  return <BaseCombobox.Root items={items} value={escolhida} defaultValue={defaultValue} onValueChange={aoEscolher} name={name} required={required} disabled={disabled} itemToStringLabel={(i:ComboboxOption)=>i.label} itemToStringValue={(i:ComboboxOption)=>i.value} isItemEqualToValue={mesmaOpcao}
     filter={onSearchChange?null:undefined} onInputValueChange={aoDigitar} onOpenChange={(o:boolean)=>setAberto(o)}>
     <div className={cx("field",className)}>
       {/* <label> nativo, não Combobox.Label: este associa ao TRIGGER, deixando o
           input sem nome acessível e sobrescrevendo o aria-label do botão. */}
-      {label&&<label className="label" htmlFor={inputId}>{label}</label>}
+      {label&&<label className="label" id={idDoRotulo} htmlFor={inputId}>{label}</label>}
       <BaseCombobox.InputGroup className="combobox-group">
-        <BaseCombobox.Input ref={campo} id={inputId} placeholder={aberto&&searchPlaceholder!=null?searchPlaceholder:placeholder} className={cx("input",peleDoEixo("input",size))} aria-describedby={descrito} aria-invalid={invalido} aria-label={rotulo}/>
+        <BaseCombobox.Input ref={campo} id={inputId} placeholder={aberto&&searchPlaceholder!=null?searchPlaceholder:placeholder} className={cx("input",peleDoEixo("input",size))} aria-describedby={descrito} aria-invalid={invalido} aria-label={rotulo} {...nomeDoCampo(rotuladoPor,rotulo,idDoRotulo)}/>
         <span className="combobox-actions">
           {clearable&&<BaseCombobox.Clear render={<IconButton variant="ghost" size="sm" icon="x" label={s.comboboxClear} className="combobox-clear"/>}/>}
           <BaseCombobox.Trigger render={<IconButton variant="ghost" size="sm" icon="caret-down" label={s.comboboxOpen}/>}/>
@@ -2115,26 +2150,49 @@ export function Combobox({items,value,defaultValue,onValueChange,name,required,p
 // mudam. Não desenha nada.
 const ENTRADA_DA_ETIQUETA:Keyframe[]=[{scale:".9",opacity:0,filter:"blur(5px)"},{scale:"1",opacity:1,filter:"blur(0)"}];
 function FilaDeEtiquetas({raiz,chave}:{raiz:React.RefObject<HTMLElement|null>;chave:string}){useFilaQueAnda(raiz,chave,ENTRADA_DA_ETIQUETA);return null}
-export function MultiCombobox({items,value,defaultValue,onValueChange,name,required,onInputChange,loading,placeholder,label,empty,disabled,id,className,"aria-describedby":descrito,"aria-invalid":invalido,"aria-label":rotulo}:{items:ComboboxOption[]|ComboboxOptGroup[];empty?:ReactNode;value?:ComboboxOption[];defaultValue?:ComboboxOption[];onValueChange?:(v:ComboboxOption[])=>void;
+export function MultiCombobox({items,value,defaultValue,onValueChange,name,required,onInputChange,loading,placeholder,label,empty,disabled,id,className,"aria-describedby":descrito,"aria-invalid":invalido,"aria-label":rotulo,"aria-labelledby":rotuladoPor}:{items:ComboboxOption[]|ComboboxOptGroup[];empty?:ReactNode;value?:ComboboxOption[];defaultValue?:ComboboxOption[];onValueChange?:(v:ComboboxOption[])=>void;
   /** O formulário (0.81.0; um defeito medido em 24/11/2026: num `<form>` comum o que a pessoa escolheu não ia junto).
    *  `name` cria, pelo motor, um campo escondido por opção escolhida, cada um com o `value` dela; `required` não deixa
    *  enviar sem nenhuma (e o leitor de tela ouve "obrigatório"); `defaultValue` são as opções do começo, sem estado no app. */
   name?:string;required?:boolean;onInputChange?:(query:string)=>void;loading?:boolean;placeholder?:string;label?:ReactNode;disabled?:boolean;id?:string;className?:string;"aria-describedby"?:string;"aria-invalid"?:boolean|"true"|"false";
   /** C-01 (24/09/2026): nome para o leitor de tela quando não há `label` visível — um filtro numa
    *  grade sem rótulos. Vai direto para o campo. Com `label`, prefira o `label`. */
-  "aria-label"?:string}){
+  "aria-label"?:string;
+  /** O nome que já está escrito na tela, pelo `id` dele; ganha do `label` e do `aria-label`. */
+  "aria-labelledby"?:string}){
   const s=useAureaStrings();
   const portal=usePortalContainer();
   const autoId=React.useId();
   const inputId=id??autoId;
+  const idDoRotulo=label?`${autoId}-rotulo`:undefined;
+  const escolhidas=useMesmaEscolha(value);
   const [texto,setTexto]=React.useState("");
+  const [aberta,setAberta]=React.useState(false);
+  const campo=React.useRef<HTMLInputElement>(null);
   const etiquetas=React.useRef<HTMLDivElement>(null);
   const mexeu=React.useContext(MudouNaTela);
-  return <BaseCombobox.Root multiple items={items} value={value} defaultValue={defaultValue} onValueChange={(v:ComboboxOption[])=>{mexeu?.();onValueChange?.(v)}} name={name} required={required} disabled={disabled} itemToStringLabel={(i:ComboboxOption)=>i.label} itemToStringValue={(i:ComboboxOption)=>i.value} filter={onInputChange?null:undefined} onInputValueChange={(v:string,d:{reason:string})=>{setTexto(v);if(onInputChange&&d.reason!=="item-press")onInputChange(v)}}>
+  // Esc com a lista FECHADA: o motor apagaria todas as escolhas (no seletor de colunas da `DataGrid`, o segundo Esc
+  // escondia todas). Aqui não se apaga, e a tecla segue para quem está em volta (o `Dialog` fecha). Com a lista aberta o
+  // Esc nem passa por aqui: ele só a fecha.
+  const aoEscolher=(v:ComboboxOption[],d:{reason:string;cancel():void;allowPropagation():void})=>{
+    if(d.reason==="escape-key"){d.cancel();d.allowPropagation();return}
+    mexeu?.();onValueChange?.(v);
+  };
+  // O TEXTO DA ETIQUETA ABRE A LISTA. O motor procura em volta um ancestral com `tabindex` e, achando o painel das `Tabs`,
+  // a `Table` ou a célula da `DataGrid`, toma o clique por de outro controle — e nada acontecia. Só a etiqueta é tratada
+  // aqui; o "x" dela, o campo, o resto da caixa e o botão direito continuam do motor.
+  const apertarEtiqueta=(e:React.MouseEvent&{preventBaseUIHandler():void})=>{
+    const alvo=e.target as Element;
+    if(e.button!==0||alvo===e.currentTarget||alvo.closest("button,input"))return;
+    e.preventBaseUIHandler();e.preventDefault();
+    if(disabled)return;
+    campo.current?.focus({preventScroll:true});setAberta(true);
+  };
+  return <BaseCombobox.Root multiple items={items} value={escolhidas} defaultValue={defaultValue} onValueChange={aoEscolher} open={aberta} onOpenChange={(o:boolean)=>setAberta(o)} name={name} required={required} disabled={disabled} itemToStringLabel={(i:ComboboxOption)=>i.label} itemToStringValue={(i:ComboboxOption)=>i.value} isItemEqualToValue={mesmaOpcao} filter={onInputChange?null:undefined} onInputValueChange={(v:string,d:{reason:string})=>{setTexto(v);if(onInputChange&&d.reason!=="item-press")onInputChange(v)}}>
     <div className={cx("field",className)}>
-      {label&&<label className="label" htmlFor={inputId}>{label}</label>}
+      {label&&<label className="label" id={idDoRotulo} htmlFor={inputId}>{label}</label>}
       <BaseCombobox.InputGroup className="combobox-multi">
-        <BaseCombobox.Chips ref={etiquetas} className="combobox-chips">
+        <BaseCombobox.Chips ref={etiquetas} className="combobox-chips" onMouseDown={apertarEtiqueta}>
           <BaseCombobox.Value>
             {(selected:ComboboxOption[])=><>
               <FilaDeEtiquetas raiz={etiquetas} chave={selected.map((i)=>i.value).join("\u0000")}/>
@@ -2142,7 +2200,7 @@ export function MultiCombobox({items,value,defaultValue,onValueChange,name,requi
                 {item.label}
                 <BaseCombobox.ChipRemove className="combobox-chip-remove" aria-label={`${s.comboboxRemove} ${item.label}`}><Icon name="x" size="sm"/></BaseCombobox.ChipRemove>
               </BaseCombobox.Chip>)}
-              <BaseCombobox.Input id={inputId} placeholder={selected.length?undefined:placeholder} className="combobox-chip-input" aria-describedby={descrito} aria-invalid={invalido} aria-label={rotulo}/>
+              <BaseCombobox.Input ref={campo} id={inputId} placeholder={selected.length?undefined:placeholder} className="combobox-chip-input" aria-describedby={descrito} aria-invalid={invalido} aria-label={rotulo} {...nomeDoCampo(rotuladoPor,rotulo,idDoRotulo)}/>
             </>}
           </BaseCombobox.Value>
         </BaseCombobox.Chips>
