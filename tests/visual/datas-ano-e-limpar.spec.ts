@@ -33,6 +33,13 @@ async function digitarAno(page: Page, b: Locator, digitos: string) {
   return visto;
 }
 
+// A página rola na hora: com a rolagem suave, no Firefox e com a máquina cheia, a ferramenta de teste ainda rolava entre o apertar e
+// o soltar do botão, e o clique caía no dia vizinho (medido em 28/12/2026; com o mouse puro, sem rolagem, nenhum clique se perde).
+test.beforeEach(async ({page}) => {
+  await page.addInitScript(() => addEventListener("DOMContentLoaded", () => {
+    document.documentElement.style.setProperty("scroll-behavior", "auto", "important");
+  }));
+});
 test.beforeEach(async ({page}) => { await page.goto(BANCO, {waitUntil: "networkidle"}); });
 
 for (const nome of ["controlado", "solto"]) {
