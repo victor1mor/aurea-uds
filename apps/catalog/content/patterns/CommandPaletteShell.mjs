@@ -3,79 +3,115 @@
 // Parte da cobertura do `G-COMP-01`: 77 dos 90 componentes tinham ZERO composição resolvida,
 // contra cobertura total em duas das referências. O alvo é nenhum componente em zero.
 //
-// O shell é NÃO-MODAL de propósito: `open` e `query` são do consumidor, e não há contenção de
-// foco. Declarar `aria-modal` sem conter o foco é pior que não declarar nenhum dos dois — quem
-// quer paleta modal põe esta dentro de um Dialog. Está no starter e vale para todo pattern daqui.
+// A casca é uma JANELA (a do motor, desde 14/10/2026): `open` e `query` são do consumidor, e o `onClose` é quem fecha.
+// Os três exemplos abrem por um botão. Aqui já se desenhou a paleta com `open` fixo, dentro de uma moldura com
+// `transform` que a segurava; quando ela virou janela solta da página, a moldura deixou de segurar e as três páginas
+// passaram a abrir cobertas, sem saída (27/12/2026). Exemplo de janela nunca nasce aberto.
 //
 // `.menu`/`.menu-item` como filhos: a lista de resultados ainda não é componente da Aurea (é o
 // mesmo achado A8 do link de navegação lateral). O código mostra o que o consumidor escreve hoje.
-import {createElement as h} from "react";
+import {createElement as h, Fragment, useEffect, useState} from "react";
 import * as A from "../../../../packages/react/dist/index.js";
 
-// A `.command-overlay` é `position:fixed; inset:0; z-index:var(--z-modal)`. Sem um bloco
-// contentor ela resolve contra o VIEWPORT: a prévia cobria a página inteira, com scrim e blur, e
-// como o HTML é estático não havia estado para fechá-la — a página do padrão ficava impossível de
-// usar. `transform` cria o bloco contentor (é o que a CSS Transforms §3 manda) e o `fixed` passa a
-// resolver contra esta caixa. `overflow:hidden` porque o overlay tem `padding-top:var(--space-16)`
-// e sem teto ele empurraria a caixa. Nada muda no componente — o que se conserta é a MOLDURA.
-//
-// Isto JÁ ESTAVA RESOLVIDO no starter deste mesmo componente, a dois diretórios daqui, e o merge
-// das duas linhagens juntou o padrão de um lado com a solução do outro sem elas se encontrarem.
-// A varredura do catálogo pegou as três prévias em 29/08/2026.
-const caixa = {width: "min(680px,100%)", position: "relative", height: "17rem",
-  overflow: "hidden", transform: "translateZ(0)", borderRadius: "var(--radius-card)"};
-const item = (rotulo, atalho) => h("button", {key: rotulo, className: "menu-item", type: "button"},
-  h("span", null, rotulo), atalho ? h(A.Kbd, null, atalho) : null);
+const comandos = [
+  {label: "Go to Button", keys: "G B"},
+  {label: "Toggle theme", keys: "T"},
+  {label: "Theme: system"},
+  {label: "Open settings", keys: ","},
+];
+
+// O que os três exemplos fazem, uma vez só. O código mostrado em cada um diz o mesmo, por extenso.
+// `inicial` é o texto com que a paleta abre; `atalho` liga o Ctrl J (⌘J) — o Ctrl K já é a busca deste site.
+function Paleta({rotulo, inicial = "", atalho = false}) {
+  const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState(inicial);
+  const abre = () => { setQuery(inicial); setOpen(true); };
+  const fecha = () => setOpen(false);
+  useEffect(() => {
+    if (!atalho) return undefined;
+    const tecla = (e) => {
+      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "j") { e.preventDefault(); abre(); }
+    };
+    document.addEventListener("keydown", tecla);
+    return () => document.removeEventListener("keydown", tecla);
+  }, []);
+  const mostrados = comandos.filter((c) => c.label.toLowerCase().includes(query.toLowerCase()));
+  return h(Fragment, null,
+    h(A.Button, {kbd: atalho ? "Ctrl J" : undefined, onClick: abre}, rotulo),
+    h(A.CommandPaletteShell, {open, query, onQueryChange: setQuery, onClose: fecha},
+      mostrados.length
+        ? h("div", {className: "menu"}, ...mostrados.map((c) =>
+          h("button", {key: c.label, className: "menu-item", type: "button", onClick: fecha},
+            h("span", null, c.label), c.keys ? h(A.Kbd, null, c.keys) : null)))
+        : h(A.EmptyState, {titleAs: "p", icon: "magnifying-glass", title: "No command matches",
+          description: "Try a shorter word."})));
+}
+
+// O código de cada exemplo: o mesmo arquivo, trocando o texto de partida e o botão.
+const codigo = ({inicial, botao, antes = ""}) => `const [open, setOpen] = useState(false);
+const [query, setQuery] = useState("${inicial}");
+const commands = [
+  {label: "Go to Button", keys: "G B"},
+  {label: "Toggle theme", keys: "T"},
+  {label: "Theme: system"},
+  {label: "Open settings", keys: ","},
+];
+const shown = commands.filter(c => c.label.toLowerCase().includes(query.toLowerCase()));
+const openPalette = () => { setQuery("${inicial}"); setOpen(true); };
+const close = () => setOpen(false);
+${antes}
+${botao}
+
+<CommandPaletteShell open={open} query={query} onQueryChange={setQuery} onClose={close}>
+  {shown.length
+    ? <div className="menu">
+        {shown.map(c => (
+          <button key={c.label} className="menu-item" type="button" onClick={close}>
+            <span>{c.label}</span>{c.keys && <Kbd>{c.keys}</Kbd>}
+          </button>
+        ))}
+      </div>
+    : <EmptyState titleAs="p" icon="magnifying-glass" title="No command matches" description="Try a shorter word." />}
+</CommandPaletteShell>`;
+
+const ATALHO = `
+useEffect(() => {
+  const onKeyDown = (event: KeyboardEvent) => {
+    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "j") {
+      event.preventDefault();
+      openPalette();
+    }
+  };
+  document.addEventListener("keydown", onKeyDown);
+  return () => document.removeEventListener("keydown", onKeyDown);
+}, []);
+`;
+
+const usa = ["CommandPaletteShell", "Button", "Kbd", "EmptyState"];
 
 export default [
   {
     variant: "Open",
     name: "Every command on one keystroke",
-    description: "The palette is the keyboard route to anything the application can do. The field takes focus on open and the list narrows as you type, so the whole interaction is one gesture — never a menu you have to find first.",
-    uses: ["CommandPaletteShell", "Kbd"],
-    code: `<CommandPaletteShell open={open} query={query} onQueryChange={setQuery}>
-  <div className="menu">
-    <button className="menu-item" type="button">Go to Button<Kbd>G B</Kbd></button>
-    <button className="menu-item" type="button">Toggle theme<Kbd>T</Kbd></button>
-    <button className="menu-item" type="button">Open settings<Kbd>,</Kbd></button>
-  </div>
-</CommandPaletteShell>`,
-    render: () => h("div", {style: caixa}, h(A.CommandPaletteShell,
-      {open: true, query: "", onQueryChange: () => {}},
-      h("div", {className: "menu"},
-        item("Go to Button", "G B"), item("Toggle theme", "T"), item("Open settings", ",")))),
+    description: "The palette is the keyboard route to anything the application can do. Ctrl J (⌘J on a Mac) opens it, the field takes focus and the list narrows as you type, so the whole interaction is one gesture — never a menu you have to find first.",
+    uses: usa,
+    code: codigo({inicial: "", antes: ATALHO, botao: `<Button kbd="Ctrl J" onClick={openPalette}>Open palette</Button>`}),
+    render: () => h(Paleta, {rotulo: "Open palette", atalho: true}),
   },
   {
     variant: "Filtered",
     name: "Results narrowed by what was typed",
     description: "Filtering is the consumer's job, not the shell's: it holds `query` and decides what matches. Keeping it outside is what lets the same palette search components, files or an API — the shell never assumes the shape of what it is searching.",
-    uses: ["CommandPaletteShell", "Kbd"],
-    code: `const shown = commands.filter(c => c.label.toLowerCase().includes(query.toLowerCase()));
-
-<CommandPaletteShell open={open} query={query} onQueryChange={setQuery}>
-  <div className="menu">
-    {shown.map(c => (
-      <button key={c.id} className="menu-item" type="button" onClick={c.run}>{c.label}</button>
-    ))}
-  </div>
-</CommandPaletteShell>`,
-    render: () => h("div", {style: caixa}, h(A.CommandPaletteShell,
-      {open: true, query: "theme", onQueryChange: () => {}},
-      h("div", {className: "menu"}, item("Toggle theme", "T"), item("Theme: system")))),
+    uses: usa,
+    code: codigo({inicial: "theme", botao: `<Button onClick={openPalette}>Search for “theme”</Button>`}),
+    render: () => h(Paleta, {rotulo: "Search for “theme”", inicial: "theme"}),
   },
   {
     variant: "Empty",
     name: "Nothing matched",
     description: "The one state a palette must not skip. A list that simply vanishes reads as a broken palette; EmptyState says the search ran and found nothing, which is a different fact and the one the reader needs.",
-    uses: ["CommandPaletteShell", "EmptyState"],
-    code: `<CommandPaletteShell open={open} query={query} onQueryChange={setQuery}>
-  {shown.length
-    ? <div className="menu">{shown.map(renderCommand)}</div>
-    : <EmptyState icon="magnifying-glass" title="No command matches" description="Try a shorter word." />}
-</CommandPaletteShell>`,
-    render: () => h("div", {style: caixa}, h(A.CommandPaletteShell,
-      {open: true, query: "zzz", onQueryChange: () => {}},
-      h(A.EmptyState, {titleAs: "p", icon: "magnifying-glass", title: "No command matches",
-        description: "Try a shorter word."}))),
+    uses: usa,
+    code: codigo({inicial: "invoice", botao: `<Button onClick={openPalette}>Search for “invoice”</Button>`}),
+    render: () => h(Paleta, {rotulo: "Search for “invoice”", inicial: "invoice"}),
   },
 ];
