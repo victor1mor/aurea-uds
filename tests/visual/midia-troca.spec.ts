@@ -456,6 +456,30 @@ test.describe("MediaPlayer: o `autoPlay` e o `muted` na troca de tipo", () => {
     await andando(page, "sem-gesto");
   });
 
+  test("vídeo mudo → outro endereço com som, sem gesto: o botão vai a Play, e um aperto toca", async ({page}) => {
+    await abrir(page, "?sem-gesto=3");
+    await page.waitForTimeout(4500);
+    await expect(de(page, "sem-gesto").locator('[data-teste="antes"]')).toHaveText("tocando mudo");
+    await expect(botaoDe(page, "sem-gesto")).toHaveAccessibleName("Play");
+    expect(await midiaDe(page, "sem-gesto").evaluate((v: HTMLMediaElement) => [v.paused, v.muted, v.currentSrc.split("/").pop()])).toEqual([true, false, "faixa-b.wav"]);
+    await botaoDe(page, "sem-gesto").click();
+    await andando(page, "sem-gesto");
+    await expect(botaoDe(page, "sem-gesto")).toHaveAccessibleName("Pause");
+  });
+
+  // O primeiro elemento é recusado por ter saído da página (não por barrado), e a recusa dele chega depois do "play" do
+  // segundo: quem a ouvisse deixava o botão em Play com o som tocando.
+  test("com autoPlay, duas trocas de tipo seguidas: o botão termina em Pause, com o som tocando", async ({page}) => {
+    await abrir(page, "?auto=1");
+    await aperta(page, "kind-lenta");
+    await expect(de(page, "troca").locator("video")).toHaveCount(1);
+    await aperta(page, "trocar-kind");
+    await expect(de(page, "troca").locator("audio")).toHaveCount(1);
+    await andando(page, "troca");
+    expect(await muda(page, "troca")).toBe(false);
+    await expect(botaoDe(page, "troca")).toHaveAccessibleName("Pause");
+  });
+
   test("`<track default>`: o botão diz \"Hide captions\", e desliga a legenda", async ({page}) => {
     await abrir(page);
     const b = de(page, "legendas").getByRole("button", {name: "Hide captions"});

@@ -7,6 +7,7 @@ import * as React from "react";
 import {hydrateRoot} from "react-dom/client";
 import {renderToString} from "react-dom/server";
 import {AureaProvider, Image, MediaPlayer} from "../../packages/react/src/index.js";
+import {avisarSeJaQuebrou} from "../../packages/react/src/internal.js";
 
 const Envolve = ({children}: {children: React.ReactNode}) => <AureaProvider>{children}</AureaProvider>;
 const falhar = (c: HTMLElement) => fireEvent.error(c.querySelector("img")!);
@@ -26,6 +27,12 @@ describe("Image: comparar o endereço não copia a foto", () => {
     conversoes = 0;
     r.rerender(tela(1));
     r.rerender(tela(2));
+    expect(conversoes).toBe(0);
+    // e com a foto quebrada, que é quando os endereços se comparam
+    r.container.querySelectorAll("img").forEach((i) => fireEvent.error(i));
+    conversoes = 0;
+    r.rerender(tela(3));
+    expect(quebrada(r.container)).toBe(true);
     expect(conversoes).toBe(0);
   });
 });
@@ -131,6 +138,7 @@ async function doServidor(arvore: React.ReactElement, antes: (c: HTMLElement) =>
   antes(c);
   let raiz!: ReturnType<typeof hydrateRoot>;
   await act(async () => { raiz = hydrateRoot(c, arvore); });
+  await act(async () => { await new Promise((ok) => setTimeout(ok, 30)); });   // o aviso mandado de novo espera a vez dele
   return {c, sair: () => { act(() => raiz.unmount()); c.remove(); }};
 }
 // Sem aviso nenhum: o `muted` e o `volume` de verdade do jsdom mandam `volumechange` depois, e a peça ouviria por ele.
@@ -183,4 +191,86 @@ describe("Image na página pronta do servidor: a que já falhou", () => {
     expect(p.c.querySelector("img")!.getAttribute("src")).toBe("/a.jpg");
     p.sair();
   });
+});
+
+// A foto que ACABOU de falhar, num app comum: `complete` sem largura, e o aviso do navegador ainda na fila quando o efeito da
+// peça roda. Se a peça mandar o dela, o app ouve duas vezes, e quem passa para a próxima foto da lista no `onError` pula a
+// reserva boa. O navegador de mentira não tem essa fila: aqui o aviso é disparado depois das promessas, como lá.
+describe("Image: a falha que o navegador ainda vai avisar", () => {
+  const P = HTMLImageElement.prototype;
+  const nomes = ["complete", "naturalWidth", "decode"] as const;
+  const antes = nomes.map((n) => [n, Object.getOwnPropertyDescriptor(P, n)] as const);
+  afterEach(() => { for (const [n, d] of antes) if (d) Object.defineProperty(P, n, d); else delete (P as unknown as Record<string, unknown>)[n]; });
+
+  it("chega ao app uma vez só", async () => {
+    Object.defineProperty(P, "complete", {configurable: true, get: () => true});
+    Object.defineProperty(P, "naturalWidth", {configurable: true, get: () => 0});
+    Object.defineProperty(P, "decode", {configurable: true, value: () => Promise.reject(new Error("x"))});
+    const erro = vi.fn();
+    const r = render(<Envolve><Image src="/a.jpg" alt="a" onError={erro} /></Envolve>);
+    const img = r.container.querySelector("img")!;
+    for (let i = 0; i < 5; i++) await Promise.resolve();      // só as promessas; nenhuma volta nova do navegador
+    fireEvent.error(img);                                     // o aviso do navegador, que já estava na fila
+    await act(async () => { await new Promise((ok) => setTimeout(ok, 30)); });
+    expect(erro).toHaveBeenCalledTimes(1);
+    expect(quebrada(r.container)).toBe(true);
+  });
+
+  // Na tela, o substituto costuma tirar o `<img>` antes; quando ele demora a sair, só o aviso ouvido segura o segundo.
+  it("com o `<img>` ainda na página, o aviso que o navegador já mandou basta", async () => {
+    const img = document.createElement("img");
+    img.setAttribute("src", "/a.jpg");
+    Object.defineProperties(img, {complete: {value: true}, naturalWidth: {value: 0}, decode: {value: () => Promise.reject(new Error("x"))}});
+    document.body.append(img);
+    let avisos = 0;
+    img.addEventListener("error", () => { avisos++; });
+    avisarSeJaQuebrou(img);
+    for (let i = 0; i < 5; i++) await Promise.resolve();
+    img.dispatchEvent(new Event("error"));
+    await new Promise((ok) => setTimeout(ok, 30));
+    expect(avisos).toBe(1);
+    img.remove();
+  });
+});
+
+describe("Image: a captura escura e o `sizes`", () => {
+  // como a `Image` de um framework: monta o `srcSet` a partir do `sizes`, e sem ele baixa o arquivo grande
+  const Quadro = ({src, sizes, srcSet, ...p}: React.ImgHTMLAttributes<HTMLImageElement>) =>
+    <img {...p} src={src} sizes={sizes} srcSet={srcSet ?? `${src}?w=${sizes ? 100 : 1600} ${sizes ? 100 : 1600}w`} />;
+
+  it("leva o `sizes`, e não o `srcSet` da clara", () => {
+    const r = render(<Envolve><Image alt="a" src="/a.jpg" srcDark="/b.jpg" sizes="100px" render={<Quadro />} /></Envolve>);
+    const escura = r.container.querySelector("img.image-theme-dark")!;
+    expect(escura.getAttribute("sizes")).toBe("100px");
+    expect(escura.getAttribute("srcset")).toBe("/b.jpg?w=100 100w");
+    const outra = render(<Envolve><Image alt="b" src="/a.jpg" srcSet="/a.jpg 100w" srcDark="/b.jpg" sizes="100px" /></Envolve>);
+    expect(outra.container.querySelector("img.image-theme-dark")!.hasAttribute("srcset")).toBe(false);
+  });
+});
+
+describe("MediaPlayer: a troca de faixa com `autoPlay` só pergunta ao navegador quando há som", () => {
+  it("muda, o começo é dele (que espera a mídia aparecer na tela); com som, o `play()` é quem conta", () => {
+    const tocar = vi.spyOn(HTMLMediaElement.prototype, "play").mockResolvedValue(undefined);
+    const tela = (src: string, muted: boolean) => <Envolve><MediaPlayer src={src} autoPlay muted={muted} /></Envolve>;
+    const r = render(tela("/a.wav", true));
+    r.rerender(tela("/b.wav", true));
+    expect(tocar).not.toHaveBeenCalled();
+    r.rerender(tela("/c.wav", false));
+    expect(tocar).toHaveBeenCalledTimes(1);
+  });
+});
+
+describe("MediaPlayer: o `muted` que vale na troca de tipo é o do desenho anterior, não o da montagem", () => {
+  type Passo = ["audio" | "video", boolean];
+  const tela = ([kind, muted]: Passo) => <React.StrictMode><Envolve><MediaPlayer kind={kind} src="/a.wav" muted={muted} /></Envolve></React.StrictMode>;
+  for (const [nome, segundo] of [["na segunda troca de tipo", "video"], ["depois de o app mudar no mesmo elemento", "audio"]] as const) {
+    it(`${nome}: o app manda igual, a pessoa ligou o som, e a escolha dela continua`, () => {
+      const r = render(tela(["audio", false]));
+      r.rerender(tela([segundo, true]));
+      const meio = () => r.container.querySelector<HTMLMediaElement>("audio, video")!;
+      meio().muted = false;
+      r.rerender(tela([segundo === "video" ? "audio" : "video", true]));
+      expect(meio().muted).toBe(false);
+    });
+  }
 });

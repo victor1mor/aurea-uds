@@ -166,6 +166,7 @@ function AvisosDoServidor() {
 /**
  * A TROCA SEM GESTO (`?sem-gesto=1` ou `=2`): a página troca sozinha, depois de um tempo, sem ninguém clicar — é quando o
  * navegador barra o `autoPlay` com som. 1: vídeo mudo tocando → áudio com som. 2: áudio parado → vídeo mudo com `autoPlay`.
+ * 3: vídeo mudo tocando → o mesmo vídeo, outro endereço, com som.
  */
 function SemGesto({caso}: {caso: string}) {
   const [depois, setDepois] = useState(false);
@@ -179,10 +180,10 @@ function SemGesto({caso}: {caso: string}) {
     }, 2500);
     return () => clearTimeout(t);
   }, []);
-  const video = caso === "1" ? !depois : depois;
+  const video = caso === "3" || (caso === "1" ? !depois : depois);
   return <div data-teste="sem-gesto" ref={caixa} style={{maxWidth: 480}}>
-    <MediaPlayer kind={video ? "video" : "audio"} src="/teste-midia/faixa-a.wav" title="No gesture"
-      autoPlay={caso === "1" || depois} muted={caso === "1" ? !depois : depois ? true : undefined} />
+    <MediaPlayer kind={video ? "video" : "audio"} src={caso === "3" && depois ? "/teste-midia/faixa-b.wav" : "/teste-midia/faixa-a.wav"} title="No gesture"
+      autoPlay={caso !== "2" || depois} muted={caso !== "2" ? !depois : depois ? true : undefined} />
     <span data-teste="antes">{antes}</span>
   </div>;
 }

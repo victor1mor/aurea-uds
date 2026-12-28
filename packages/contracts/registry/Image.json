@@ -58,7 +58,7 @@
       "name": "alt",
       "type": "string",
       "default": "—",
-      "description": "Accessible name. It survives the broken state: the fallback box keeps role=\"img\" with this text, which is what the browser's broken-image glyph throws away. With alt=\"\" the picture is decoration, and the stand-in is hidden from the screen reader."
+      "description": "Accessible name. It survives the broken state: the fallback box keeps role=\"img\" with this text, which is what the browser's broken-image glyph throws away. With alt=\"\" the picture is decoration: the stand-in is not announced as an image, and what you put in fallback is still read."
     },
     {
       "name": "ratio",
@@ -94,7 +94,7 @@
       "name": "srcDark",
       "type": "string",
       "default": "—",
-      "description": "The capture for the dark theme. Under data-theme=\"dark\" this one shows, and under data-theme=\"light\" src does; with no data-theme on the page, the system theme decides. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. Each capture fails on its own: the stand-in shows only in the theme whose capture did not load, and when both fail there is a single stand-in. The dark capture does not take the srcSet or sizes of src. On native the same prop is sourceDark (the native Image takes source)."
+      "description": "The capture for the dark theme. Under data-theme=\"dark\" this one shows, and under data-theme=\"light\" src does; with no data-theme on the page, the system theme decides. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. Each capture fails on its own: the stand-in shows only in the theme whose capture did not load, and when both fail there is a single stand-in. The dark capture does not take the srcSet of src. On native the same prop is sourceDark (the native Image takes source)."
     },
     {
       "name": "fallback",

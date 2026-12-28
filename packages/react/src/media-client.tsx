@@ -98,6 +98,9 @@ export function MediaPlayer({kind="video",src,poster,title,subtitle,className,ch
   // O ELEMENTO É DA PEÇA E DO APP (27/12/2026): o `ref` do app tomava o lugar do de dentro, e nenhum botão funcionava. E o
   // `kind` trocado cria OUTRO elemento: o volume da pessoa vai para ele, e o resto volta ao começo, como numa faixa nova.
   const ultimo=React.useRef<HTMLVideoElement|null>(null);
+  // Com `autoPlay`, o botão fica como está (a falha o devolve a Play). Se o navegador barrar o começo com SOM, nenhum aviso vem:
+  // o `play()` é quem conta. Muda, o começo é dele: ele não barra, e espera a mídia aparecer na tela.
+  const perguntar=(el:HTMLVideoElement)=>{if(!el.muted)el.play()?.catch((e:{name?:string})=>{if(e?.name==="NotAllowedError"&&mediaRef.current===el)setPlaying(false)})};
   // o `muted` que o app mandava no desenho anterior (o efeito roda depois de o `ref` do elemento novo ligar)
   const mudoDoApp=React.useRef(false);
   React.useLayoutEffect(()=>{mudoDoApp.current=!!rest.muted});
@@ -111,10 +114,7 @@ export function MediaPlayer({kind="video",src,poster,title,subtitle,className,ch
         // o app mudou o `muted` junto com o tipo: vale o dele; não mudou: continua o que a pessoa escolheu
         if(el.muted===mudoDoApp.current)el.muted=antes.muted;
         setCurrent(0);setDuration(0);setBuffered(0);setHasCaptions(false);setCaptionsOn(false);
-        // Com `autoPlay`, o botão fica como está (a falha o devolve a Play). Se o navegador barrar o começo, nenhum aviso
-        // vem: o `play()` é quem conta.
-        if(!el.autoplay)setPlaying(false);
-        else el.play()?.catch((e:{name?:string})=>{if(e?.name==="NotAllowedError"&&mediaRef.current===el)setPlaying(false)});
+        if(!el.autoplay)setPlaying(false);else perguntar(el);
       }
     }
     if(typeof refDoApp==="function"){const limpar=refDoApp(el);if(typeof limpar==="function")return()=>{mediaRef.current=null;limpar()}}
@@ -123,6 +123,7 @@ export function MediaPlayer({kind="video",src,poster,title,subtitle,className,ch
   const faixa=React.useRef(src);
   React.useLayoutEffect(()=>{
     if(faixa.current===src)return;faixa.current=src;
+    const el=mediaRef.current;if(src&&el?.autoplay)perguntar(el);
     const caixa=boxRef.current;if(!podeAnimar(caixa))return;
     const t=tempoDaFolha(caixa,"slow","emphasized");
     const tela=caixa.querySelector<HTMLElement>(".media-viewport > :is(video,.media-placeholder)");
@@ -287,15 +288,14 @@ export interface ImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElemen
   /** O desenho do substituto: um nome do sprite, o desenho do app, ou `false` para a caixa vazia. Padrão: `image`. */
   fallbackIcon?:AureaIcon|false}
 // A MARCA DE FOTO QUEBRADA VALE PARA O ENDEREÇO QUE FALHOU (27/12/2026): ela só ligava, e a foto continuava no substituto com
-// um endereço novo e bom. Com outro endereço ela recomeça, no mesmo render — o substituto velho não aparece nem por um quadro.
-// Ficar SEM endereço não é endereço novo: o app tirou a foto que falhou, e o substituto continua. O endereço se compara parte
-// a parte: juntar num texto só copiaria a foto inteira (em base64) a cada desenho.
+// um endereço novo e bom. Guarda-se o endereço que falhou: com outro, a marca sai no mesmo render — o substituto velho não
+// aparece nem por um quadro. Ficar SEM endereço não é endereço novo: o app tirou a foto que falhou, e o substituto continua.
+// Enquanto a foto está boa nada se compara: uma foto em base64 são milhões de letras a cada desenho.
 function useFalhou(partes:unknown[]):[boolean,()=>void]{
-  const [estado,setEstado]=React.useState({partes,falhou:false});
-  const outro=partes.some(p=>p!=="")&&partes.some((p,i)=>p!==estado.partes[i]);
-  if(outro)setEstado({partes,falhou:false});
-  // a falha que chega atrasada, de um endereço que já saiu, não marca o novo
-  return [!outro&&estado.falhou,()=>setEstado(e=>partes.every((p,i)=>p===e.partes[i])?{partes,falhou:true}:e)];
+  const [ruim,setRuim]=React.useState<unknown[]|null>(null);
+  const falhou=!!ruim&&(partes.every(p=>p==="")||partes.every((p,i)=>p===ruim[i]));
+  if(ruim&&!falhou)setRuim(null);
+  return [falhou,()=>setRuim(partes)];
 }
 // O `src` da `Image` de um framework pode ser um objeto (o arquivo importado): o endereço é o `src` de dentro dele.
 const enderecoDe=(...fontes:unknown[])=>fontes.map(f=>(typeof f==="object"&&f?(f as {src?:unknown}).src:f)??"");
@@ -326,7 +326,7 @@ export function Image({ratio,fit,alt,className,style,render,onError,frame,srcDar
   // A captura do escuro é o MESMO elemento com outra fonte — o hook roda sempre (a ordem dos hooks
   // não pode mudar entre renders) e só sai na página quando há `srcDark`.
   const escuro=useRender({defaultTagName:"img",render,ref:fotoEscura,
-    props:{loading:"lazy" as const,decoding:"async" as const,...props,src:srcDark,srcSet:undefined,sizes:undefined,alt,
+    props:{loading:"lazy" as const,decoding:"async" as const,...props,src:srcDark,srcSet:undefined,alt,
       className:classeDaImagem("dark"),style:daImagem,onError:aoFalhar(falharEscura)}});
   // `role="img"` com `aria-label={alt}`: a caixa de erro continua sendo a imagem para quem usa
   // leitor de tela, com o mesmo texto alternativo. Sem isso o `alt` some junto com o `<img>`. Sem texto (`alt=""`, a foto de
