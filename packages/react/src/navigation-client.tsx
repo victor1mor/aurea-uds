@@ -649,7 +649,7 @@ export interface SidebarItem{id:string;label:ReactNode;href?:string;icon?:IconNa
 /** A lista da lateral: os itens e, entre eles, `"separator"` — a divisória entre seções (4-E). Sem linha (ADR-0072): é um vão.
  *  A lista se parte nela em duas, como os grupos da referência, que se separam fora da lista. */
 export type SidebarEntry=SidebarItem|"separator";
-type SidebarCtx={baseId:string;current?:string;collapsed?:boolean};
+type SidebarCtx={current?:string;collapsed?:boolean};
 // A DIVISÓRIA PARTE A LISTA (4-E, 25/10/2026). Na referência ela mora ENTRE grupos, fora das listas — então aqui cada trecho
 // entre duas divisórias é uma lista própria, e a divisória é um vão entre elas. Um `<li>` vazio de papel apagado no meio da
 // lista confundiria a conta de itens do leitor de tela ("3 de 9").
@@ -658,17 +658,19 @@ const trechos:SidebarItem[][]=[[]];
 for(const e of entradas)e==="separator"?trechos.push([]):trechos[trechos.length-1].push(e);
 const listas=trechos.filter(t=>t.length>0);
 const ul=(itens:SidebarItem[],k:number)=><ul key={k} className={cx("sidebar-list",sub&&"sidebar-sub")} aria-labelledby={labelledBy}>
-{itens.map(it=>sidebarEntry(it,ctx))}
+{itens.map(it=><SidebarRow key={it.id} it={it} ctx={ctx}/>)}
 </ul>;
 return listas.length<2?ul(listas[0]??[],0):<>{listas.map((t,k)=><React.Fragment key={k}>{k>0&&<div className="sidebar-separator" aria-hidden="true"/>}{ul(t,k)}</React.Fragment>)}</>;
 }
-function sidebarEntry(it:SidebarItem,ctx:SidebarCtx):ReactElement{
-const lid=ctx.baseId+it.id;
+// Uma linha da lateral. O `id` do HTML (o que dá nome à sublista e ao grupo) é gerado aqui, e não sai do `id` do app: um `id`
+// com espaço virava duas referências quebradas, e a lista ficava sem nome.
+function SidebarRow({it,ctx}:{it:SidebarItem;ctx:SidebarCtx}):ReactElement{
+const lid=React.useId();
 const filhos=it.items?.length?it.items:undefined;
 // Rótulo escondido vira `.sr-only` em vez de sumir do DOM: na lateral recolhida o item
 // continua tendo nome para quem usa leitor de tela. Ícone sozinho não nomeia nada.
 const oculto=(no:ReactNode)=>ctx.collapsed?<span className="sr-only">{no}</span>:no;
-if(filhos&&!it.href&&!juntarToque(it.onPress,it.onClick)&&!it.render)return <SidebarGroup key={it.id} item={it} filhos={filhos} lid={lid} ctx={ctx}/>;
+if(filhos&&!it.href&&!juntarToque(it.onPress,it.onClick)&&!it.render)return <SidebarGroup item={it} filhos={filhos} lid={lid} ctx={ctx}/>;
 const ativo=it.id===ctx.current;
 // O item escolhido desenha o ícone CHEIO (ADR-0053). Com `avatar`, a foto toma o lugar do ícone (4-E).
 // A CONTAGEM QUE ROLA (o lote 149): o `badge` que é só um número ("4", 12) é a contagem do item — os não lidos —, e ela rola
@@ -690,7 +692,7 @@ const alvo=it.disabled
 // A SUBLISTA SOME NA TRILHA (2-A, o achado 13 do item 106): recolhido, o subitem sem ícone virava um botão vazio. A
 // referência esconde a sublista quando a lateral recolhe; o item pai continua, com o nome na dica.
 const acao=it.action!=null&&!ctx.collapsed;
-return <li key={it.id} className={cx(acao&&"sidebar-item-with-action")}>
+return <li className={cx(acao&&"sidebar-item-with-action")}>
 {ctx.collapsed?<Tooltip content={it.label} side="right">{alvo}</Tooltip>:alvo}
 {acao&&<span className="sidebar-item-action">{it.action}</span>}
 {filhos&&!ctx.collapsed&&sidebarList(filhos,ctx,true,lid)}
@@ -863,7 +865,7 @@ return <Tooltip content={sec.label} side="right"><button type="button" className
 function SidebarSectionFlyout({sec,ctx}:{sec:SidebarItem;ctx:SidebarCtx}){
 const portal=usePortalContainer();
 const atual=contem(sec,ctx.current);
-const tituloId=ctx.baseId+sec.id+"-titulo";
+const tituloId=React.useId();
 return <BasePopover.Root>
 <Tooltip content={sec.label} side="right"><BasePopover.Trigger render={<button type="button" className="sidebar-item" aria-current={atual?"true":undefined}/>}>
 {sec.avatar?<Avatar src={sec.avatar.src} fallback={sec.avatar.fallback} className="sidebar-avatar"/>:sec.icon&&<Icon name={sec.icon} weight={atual?"fill":undefined}/>}<span className="sidebar-label sr-only">{sec.label}</span></BasePopover.Trigger></Tooltip>
@@ -945,7 +947,7 @@ useLateralQueDobra(meu,recolhida,forma!=="offcanvas",placement==="right");
 // atendidos aqui, como no `TableOfContents`.
 const refDele=(props as {ref?:React.Ref<HTMLElement>}).ref;
 const juntarRef=(n:HTMLElement|null)=>{meu.current=n;if(typeof refDele==="function")refDele(n);else if(refDele)(refDele as React.RefObject<HTMLElement|null>).current=n};
-const lista=items&&items.length>0&&<nav className="sidebar-nav" aria-label={label??s.sidebarLabel}>{sidebarList(items,{baseId,current,collapsed:recolhida})}</nav>;
+const lista=items&&items.length>0&&<nav className="sidebar-nav" aria-label={label??s.sidebarLabel}>{sidebarList(items,{current,collapsed:recolhida})}</nav>;
 const partes=header!=null||footer!=null;
 const contexto=React.useMemo(()=>({collapsed:recolhida,current}),[recolhida,current]);
 const secoes=panel?(items??[]).filter((it):it is SidebarItem=>it!=="separator"):[];
@@ -962,13 +964,13 @@ useBarraDoMeio(meu,partes&&!panel);
 if(panel){
   const secao=secoes.find(x=>x.id===escolhida)??secoes[0];
   const painelId=baseId.replace(/:/g,"")+"-painel";
-  const ctxTrilha={baseId,current,collapsed:true};
+  const ctxTrilha={current,collapsed:true};
   const trilha=<nav className="sidebar-nav" aria-label={label??s.sidebarLabel}><ul className="sidebar-list">{secoes.map(sec=><li key={sec.id}>{panel==="overlay"
     ?<SidebarSectionFlyout sec={sec} ctx={ctxTrilha}/>
     :<SidebarSectionButton sec={sec} ctx={ctxTrilha} aberta={sec.id===secao?.id} painelId={painelId} recolhida={recolhida} onEscolher={()=>{setEscolhida(sec.id);if(recolhida)estado?.setCollapsed(false)}}/>}</li>)}</ul></nav>;
   return <aside id={id??estado?.id} className={cx("sidebar",variant!=="floating"&&`sidebar-${variant}`,`sidebar-panel-${panel}`,contrast&&"sidebar-contrast",recolhida&&"sidebar-collapsed",indicator!=="brand"&&`sidebar-indicator-${indicator}`,placement==="right"&&"sidebar-right",scrollbar==="visible"&&"sidebar-scrollbar-visible",className)} data-placement={placement} {...(contrast?{"data-theme":"dark"}:null)} onClick={e=>{onClick?.(e);fecharGavetaAoEscolher(e)}} {...props} ref={juntarRef}>
   <div className="sidebar-rail-box"><DentroDeUmaLateral.Provider value={true}><SidebarContext.Provider value={naTrilha}>{header!=null&&<div className="sidebar-header">{header}</div>}<div className="sidebar-body">{trilha}{children}</div>{footer!=null&&<div className="sidebar-footer">{footer}</div>}</SidebarContext.Provider></DentroDeUmaLateral.Provider></div>
-  {panel==="docked"&&secao&&<div className="sidebar-panel" id={painelId} hidden={recolhida}><p ref={tituloDoPainel} className="sidebar-panel-title" id={painelId+"-titulo"}>{secao.label}</p><nav className="sidebar-nav" aria-labelledby={painelId+"-titulo"}>{sidebarList(secao.items??[],{baseId,current,collapsed:false})}</nav></div>}
+  {panel==="docked"&&secao&&<div className="sidebar-panel" id={painelId} hidden={recolhida}><p ref={tituloDoPainel} className="sidebar-panel-title" id={painelId+"-titulo"}>{secao.label}</p><nav className="sidebar-nav" aria-labelledby={painelId+"-titulo"}>{sidebarList(secao.items??[],{current,collapsed:false})}</nav></div>}
   </aside>;
 }
 return <aside id={id??estado?.id} className={cx("sidebar",variant!=="floating"&&`sidebar-${variant}`,contrast&&"sidebar-contrast",recolhida&&"sidebar-collapsed",forma!=="icon"&&`sidebar-collapse-${forma}`,indicator!=="brand"&&`sidebar-indicator-${indicator}`,placement==="right"&&"sidebar-right",scrollbar==="visible"&&"sidebar-scrollbar-visible",partes&&"sidebar-with-parts",className)} data-placement={placement} {...(contrast?{"data-theme":"dark"}:null)} onClick={e=>{onClick?.(e);fecharGavetaAoEscolher(e)}} {...props} ref={juntarRef}>
@@ -1011,8 +1013,7 @@ return <div className={cx("sidebar-user",className)} {...props}>
 /** Uma segunda lista com a pele da lateral (a do pé: Suporte, Ajustes). `label` é obrigatório: duas listas com o mesmo nome confundem o leitor de tela. */
 function SidebarNav({items,current,label,className,...props}:Omit<HTMLAttributes<HTMLElement>,"children">&{items:SidebarEntry[];current?:string;label:string}){
 const ctx=React.useContext(SidebarContext);
-const baseId=React.useId();
-return <nav className={cx("sidebar-nav",className)} aria-label={label} {...props}>{sidebarList(items,{baseId,current:current??ctx.current,collapsed:ctx.collapsed})}</nav>}
+return <nav className={cx("sidebar-nav",className)} aria-label={label} {...props}>{sidebarList(items,{current:current??ctx.current,collapsed:ctx.collapsed})}</nav>}
 /** O que só aparece com a lateral aberta (`when="expanded"`: a busca, o cartão de destaque) ou só recolhida (`when="collapsed"`: o botão da lupa). */
 function SidebarShow({when,children}:{when:"expanded"|"collapsed";children?:ReactNode}){
 const {collapsed}=React.useContext(SidebarContext);
