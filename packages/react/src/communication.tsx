@@ -441,7 +441,17 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
   // PARAR NUNCA ENVIA: o app pode desligar o `generating` dentro do próprio clique, e aí este botão já é `type="submit"` quando
   // o navegador termina o clique, e o formulário iria com o rascunho. O `preventDefault` corta o envio deste clique (mouse,
   // Enter, Espaço e toque viram clique) e vem antes do `onStop`, para valer mesmo se ele lançar um erro.
-  const parar=(e:React.MouseEvent)=>{e.preventDefault();onStop?.()};
+  // E vale para o GESTO INTEIRO: o resto do clique duplo, do toque duplo e a tecla segurada não enviam nem param de novo. No
+  // mouse quem conta é o navegador (`detail`); na tecla, o `repeat`. No toque e na caneta há também um prazo de 500 ms: o
+  // Chromium só conta o segundo toque até uns 400 ms, e o que o Safari do iPhone informa não foi confirmado.
+  const parouEm=React.useRef<number|null>(null);
+  const semMouse=React.useRef(false);
+  const apertar=(e:React.MouseEvent)=>{
+    const mesmoGesto=parouEm.current!==null&&(e.detail>1||(e.detail===1&&semMouse.current&&e.timeStamp-parouEm.current<500));
+    parouEm.current=mesmoGesto||parando?e.timeStamp:null;
+    if(mesmoGesto||parando)e.preventDefault();
+    if(!mesmoGesto&&parando)onStop?.();
+  };
   const temFaixa=!!citacao||(podeAnexar&&(anexos.length>0||recusados.length>0));
   return <form className={cx("message-composer",className)} onSubmit={submit}>
     {/* No `.input-wrap` o vão de 40px antes do texto era INCONDICIONAL, e o ícone aqui é
@@ -467,7 +477,8 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
     {podeAnexar&&<input ref={seletor} type="file" hidden accept={opcoes?.accept} multiple={opcoes?.multiple!==false} onChange={e=>escolher(e.target.files)}/>}
     <IconButton ref={envio} type={parando?"button":"submit"} variant="primary"
       icon={parando?"stop":editing?"check":"paper-plane-tilt"} label={parando?s.chatStop:editing?s.chatSave:(sendLabel??s.chatSend)}
-      disabled={parando?false:disabled||vazio} onPress={parando?parar:undefined}/>
+      disabled={parando?false:disabled||vazio} onPress={apertar} onPointerDown={e=>{semMouse.current=e.pointerType!=="mouse"}}
+      onKeyDown={e=>{if(e.repeat&&e.key==="Enter"&&parouEm.current!==null)e.preventDefault()}}/>
     {podeAnexar&&<span className="sr-only" role="status" aria-live="polite">{aviso}</span>}
   </form>;
 }

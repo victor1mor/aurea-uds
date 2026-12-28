@@ -117,15 +117,15 @@ function Compositor() {
   return <Caixa id="c152-compositor"><B id="c152-gerar" t="Start generating" f={() => setGerando(true)} />
     <MessageComposer onSend={() => setGerando(true)} generating={gerando} onStop={() => setGerando(false)} /></Caixa>;
 }
-// PARAR NUNCA ENVIA (o item 11 da verificação de 27/12/2026), prova em `tests/visual/parar-nao-envia.spec.ts`. A resposta já
-// está sendo gerada, e o que foi enviado fica escrito na tela. Sem `espera`, o app desliga o `generating` no próprio clique
-// (o que o exemplo do site faz); com `espera`, só depois.
-function PararSemEnviar({id, espera}: {id: string; espera?: number}) {
-  const [gerando, setGerando] = useState(true);
+// PARAR NUNCA ENVIA (o item 11 da verificação de 27/12/2026), prova em `tests/visual/parar-nao-envia.spec.ts`. O que parou e o
+// que foi enviado ficam escritos na tela. Sem `espera`, o app desliga o `generating` no próprio clique (o que o exemplo do site
+// faz); com `espera`, só depois. `parado`: começa sem resposta sendo gerada. `gera`: enviar começa a geração.
+function PararSemEnviar({id, espera, parado, gera}: {id: string; espera?: number; parado?: boolean; gera?: boolean}) {
+  const [gerando, setGerando] = useState(!parado);
   const [paradas, setParadas] = useState(0);
   const [enviados, setEnviados] = useState<string[]>([]);
   const parar = () => { setParadas((x) => x + 1); if (espera === undefined) setGerando(false); else window.setTimeout(() => setGerando(false), espera); };
-  return <Caixa id={id}><MessageComposer generating={gerando} onStop={parar} onSend={(t) => setEnviados((x) => [...x, t])} />
+  return <Caixa id={id}><MessageComposer generating={gerando} onStop={parar} onSend={(t) => { setEnviados((x) => [...x, t]); if (gera) setGerando(true); }} />
     <output data-teste={`${id}-log`}>{JSON.stringify({parou: paradas, enviados})}</output></Caixa>;
 }
 function EventosNovos() {
@@ -192,6 +192,7 @@ createRoot(document.getElementById("root")!).render(<StrictMode>
       <Conversa /><Compositor /><EventosNovos /><RastroVivo /><SaudeEscolhida /><GastoLinha /><MemoriaDoCampo /><Indicador />
       <Retratos /><CodigoRecolhido /><Abertura /><Rodape />
       <PararSemEnviar id="parar-no-clique" /><PararSemEnviar id="parar-depois" espera={150} />
+      <PararSemEnviar id="enviar-so" parado /><PararSemEnviar id="enviar-e-gerar" parado gera />
     </main>
   </AureaProvider>
 </StrictMode>);
