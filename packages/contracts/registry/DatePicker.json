@@ -72,7 +72,7 @@
       "name": "value",
       "type": "Date | DateRange | null",
       "default": "—",
-      "description": "The chosen date (controlled). With range, {from, to}. null is empty, and it is how you clear the field from outside (a Clear button sets null). undefined clears it too once your app has sent a value; if your app never sent one, the component keeps what was picked in it. With range and a value your app controls, keep every change you receive, including the one that only has the start, or the second end never arrives. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one."
+      "description": "The chosen date (controlled). With range, {from, to}. null is empty, and it is how you clear the field from outside (a Clear button sets null). undefined clears it too once your app has sent a value; on the web, if your app never sent one, the component keeps what was picked in it. With range and a value your app controls, keep every change you receive, including the one that only has the start, or the second end never arrives. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one."
     },
     {
       "name": "defaultValue",
