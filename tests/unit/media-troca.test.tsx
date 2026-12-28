@@ -133,6 +133,7 @@ async function doServidor(arvore: React.ReactElement, antes: (c: HTMLElement) =>
   await act(async () => { raiz = hydrateRoot(c, arvore); });
   return {c, sair: () => { act(() => raiz.unmount()); c.remove(); }};
 }
+// Sem aviso nenhum: o `muted` e o `volume` de verdade do jsdom mandam `volumechange` depois, e a peça ouviria por ele.
 const fingir = (el: Element, o: Record<string, unknown>) => {
   for (const [nome, value] of Object.entries(o)) Object.defineProperty(el, nome, {value, configurable: true});
 };
@@ -141,13 +142,13 @@ describe("MediaPlayer na página pronta do servidor: o que o elemento já tinha"
   const arvore = <Envolve><MediaPlayer kind="audio" src="/a.wav" /></Envolve>;
 
   it("o mudo, sem os metadados ainda", async () => {
-    const p = await doServidor(arvore, (c) => { c.querySelector("audio")!.muted = true; });
+    const p = await doServidor(arvore, (c) => fingir(c.querySelector("audio")!, {muted: true}));
     expect(screen.queryByRole("button", {name: "Unmute"})).not.toBeNull();
     p.sair();
   });
 
   it("o volume, sem os metadados ainda", async () => {
-    const p = await doServidor(arvore, (c) => { c.querySelector("audio")!.volume = 0.3; });
+    const p = await doServidor(arvore, (c) => fingir(c.querySelector("audio")!, {volume: 0.3}));
     expect(p.c.querySelector<HTMLInputElement>(".media-volume")!.value).toBe("30");
     p.sair();
   });
