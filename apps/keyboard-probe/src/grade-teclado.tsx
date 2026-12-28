@@ -7,12 +7,13 @@
 // Os casos da auditoria: `detalhe=1` (painel em qualquer forma), `desiguais=1` e `limites=1` (larguras), `invertida=1`
 // (o grupo por último), `preso=1|pagina` (cabeçalho preso), `pontos=1` (colunas sem id simples), `servidor=1`
 // (paginação no servidor), `longo=1` (texto que dobra), `excluir=1` (o filtro do app), `fecha=busca|confirma|tarde` (o
-// app que decide para onde vai o foco ao fechar) e `celula=editor|motor|aninhada` (controles do app dentro da célula).
+// app que decide para onde vai o foco ao fechar), `celula=editor|motor|aninhada|menu` (controles do app dentro da célula)
+// e `botao=1` (com `app=1`, um botão do app em cada linha).
 // Quem mede é o `tests/visual/datagrid-teclado.spec.ts`.
-import {StrictMode, useRef, useState} from "react";
+import {StrictMode, useRef, useState, type ReactNode} from "react";
 import {createRoot} from "react-dom/client";
 import {Checkbox} from "@base-ui/react/checkbox";
-import {AureaProvider, Button, Combobox, ConfirmDialog, Dialog, Drawer, MultiCombobox, Select} from "@aurea-uds/react";
+import {AureaProvider, Button, Combobox, ConfirmDialog, ContextMenu, Dialog, Drawer, MultiCombobox, Select, Tooltip} from "@aurea-uds/react";
 import {DataGrid} from "@aurea-uds/react/data-grid";
 import "@aurea-uds/core/css";
 
@@ -66,11 +67,21 @@ function Editor({nome, qual}: {nome: string; qual: "select" | "combobox" | "mult
 }
 const DENTRO = [NAME, {id: "inner", header: "History", cell: () => <DataGrid label="History" data={DADOS.slice(0, 3)}
   columns={[{accessorKey: "kind", header: "Past kind"}, {accessorKey: "runs", header: "Past runs"}]} />}];
+// Um controle do app com uma caixa focável em volta dele: o menu de contexto e a dica de um botão desativado.
+const aperta = (qual: string) => () => { document.body.dataset.apertou = qual; };
+const COM_MENU = (dentro: ReactNode) => <ContextMenu label="Row actions" items={[{label: "Rename", onSelect: aperta("rename")}]}>{dentro}</ContextMenu>;
+const MENUS = [NAME,
+  {id: "open", header: "Open", cell: () => COM_MENU(<Button size="sm" onClick={aperta("open")}>Open</Button>)},
+  {id: "link", header: "Link", cell: () => COM_MENU(<a href="#docs">Docs</a>)},
+  {id: "why", header: "Why", cell: () => <>
+    <Tooltip content="No permission"><span tabIndex={0}><Button size="sm" disabled>Delete</Button></span></Tooltip>
+    <Button size="sm" onClick={aperta("edit")}>Edit</Button></>}];
 const CELULAS: Record<string, unknown[]> = {
   editor: [NAME, ...([["priority", "Priority", "combobox"], ["level", "Level", "select"], ["tags", "Tags", "multi"]] as const).map(
     ([id, header, qual]) => ({id, header, cell: ({row}: {row: {original: Agente}}) => <Editor nome={row.original.name} qual={qual} />}))],
   motor: [NAME, {id: "done", header: "Done", cell: () => <Checkbox.Root aria-label="Done" data-teste="motor"><Checkbox.Indicator>x</Checkbox.Indicator></Checkbox.Root>}],
   aninhada: DENTRO,
+  menu: MENUS,
 };
 
 const grupos = forma === "grupos" || forma === "ambos";
@@ -123,8 +134,9 @@ function App() {
       <Liga qual="filtros" /><Liga qual="grupos" /><Liga qual="selecao" /><Liga qual="detalhe" /><Liga qual="invertido" /><Liga qual="semTopo" />
     </div>
     <DataGrid label="Agents" data={linhas} getRowId={(r: Agente) => r.name} stickyHeader={preso === "pagina" ? "page" : undefined}
-      columns={liga.grupos ? [{header: "Identity", columns: [{accessorKey: "name", header: "Name"}, {accessorKey: "kind", header: "Kind"}]}, {accessorKey: "runs", header: "Runs"}]
-        : [{accessorKey: "name", header: "Name"}, {accessorKey: "kind", header: "Kind"}, {accessorKey: "runs", header: "Runs"}]}
+      columns={[...(liga.grupos ? [{header: "Identity", columns: [{accessorKey: "name", header: "Name"}, {accessorKey: "kind", header: "Kind"}]}, {accessorKey: "runs", header: "Runs"}]
+        : [{accessorKey: "name", header: "Name"}, {accessorKey: "kind", header: "Kind"}, {accessorKey: "runs", header: "Runs"}]),
+        ...(q.get("botao") ? [{id: "open", header: "Open", cell: () => <Button size="sm">Open</Button>}] : [])]}
       filters={liga.filtros ? [{column: "name", label: "Name"}] : undefined}
       selectable={liga.selecao} onSelectionChange={(r) => setMarcadas(r.length)}
       renderDetail={liga.detalhe ? (r: Agente) => <p>Detail of {r.name}</p> : undefined} />

@@ -463,14 +463,16 @@ test("ligar ou desligar o detalhe depois não monta a tabela de novo", async ({p
   expect(await p.locator(".datagrid > div").first().getAttribute("style")).toBeNull();
 });
 
-test("com o cabeçalho preso à página, ligar o detalhe não o solta", async ({page: p}) => {
-  await abrir(p, "app=1&preso=pagina");
+// com um botão por linha, ligar o detalhe não muda a altura das linhas: nada mais pede a medida nova
+for (const botao of [0, 1]) test(`com o cabeçalho preso à página, ligar o detalhe não o solta · botão por linha: ${botao}`, async ({page: p}) => {
+  await abrir(p, `app=1&preso=pagina${botao ? "&botao=1" : ""}`);
   await p.locator("[data-teste=detalhe]").click();
   await p.evaluate(() => scrollTo(0, 600));
   const presos = () => p.locator("thead th").evaluateAll((ths) => ths.map((th) => (th as HTMLElement).style.translate !== ""));
-  await expect.poll(presos).toEqual([true, true, true, true]); // seleção e três colunas
+  const colunas = 4 + botao; // seleção, três colunas e a do botão
+  await expect.poll(presos).toEqual(Array(colunas).fill(true));
   await p.locator("[data-teste=detalhe]").dispatchEvent("click");
-  await expect.poll(presos).toEqual([true, true, true, true, true]);
+  await expect.poll(presos).toEqual(Array(colunas + 1).fill(true));
 });
 
 test("o Esc num Combobox, Select ou MultiCombobox de uma célula do corpo chega ao app", async ({page: p}) => {
@@ -547,6 +549,7 @@ for (const toque of [false, true]) test.describe(toque ? "X no toque" : "X no mo
 });
 
 test("uma grade dentro de outra: o clique e as setas ficam na de dentro", async ({page: p}) => {
+  const fora = () => p.getByRole("grid", {name: "Agents"}).evaluate((t) => t.querySelectorAll(':scope > * > tr > [tabindex="0"]').length);
   await p.setViewportSize({width: 1280, height: 800});
   await p.goto(`${APP}?celula=aninhada`, {waitUntil: "networkidle"});
   const dentro = p.getByRole("grid", {name: "History"}).first();
@@ -558,6 +561,44 @@ test("uma grade dentro de outra: o clique e as setas ficam na de dentro", async 
   await p.keyboard.press("ArrowRight");
   expect(await dentro.evaluate((t) => [t.contains(document.activeElement), (document.activeElement as HTMLTableCellElement).cellIndex])).toEqual([true, 1]);
   expect(await paradas()).toBe(1);
+  // o segundo clique, já com a célula de fora como a parada dela
+  await dentro.getByRole("gridcell").nth(1).click();
+  await p.waitForTimeout(50);
+  expect([await paradas(), await fora()], "uma parada na de dentro e uma na de fora").toEqual([1, 1]);
+});
+
+for (const [nome, passos, alvo, feito] of [["botão com menu de contexto", 1, "button:Open", "open"], ["link com menu de contexto", 2, "link:Docs", ""],
+  ["dica de um botão desativado", 3, "button:Edit", "edit"]] as const) {
+  test(`o Enter na célula vai ao controle, e não à caixa focável em volta · ${nome}`, async ({page: p}) => {
+    await abrir(p, "celula=menu");
+    await celulaDe(p, "Messenger 1").click();
+    for (let i = 0; i < passos; i++) await p.keyboard.press("ArrowRight");
+    await p.keyboard.press("Enter");
+    const [papel, rotulo] = alvo.split(":") as ["button" | "link", string];
+    await expect(p.getByRole(papel, {name: rotulo}).first()).toBeFocused();
+    await p.keyboard.press("Enter");
+    if (feito) expect(await p.evaluate(() => document.body.dataset.apertou)).toBe(feito);
+    else await expect.poll(() => p.evaluate(() => location.hash)).toBe("#docs");
+    await expect(p.getByRole("menu")).toHaveCount(0);
+  });
+}
+
+test("a alça no teclado guarda a largura que a pessoa já deu às outras colunas", async ({page: p}) => {
+  await abrir(p, "forma=simples&alca=1");
+  for (const coluna of ["Name", "Kind"]) {
+    await p.getByRole("button", {name: `Resize column: ${coluna}`}).focus();
+    await p.keyboard.press("ArrowRight");
+  }
+  expect(await p.evaluate(() => Object.keys(JSON.parse(document.body.dataset.larguras ?? "{}")))).toEqual(["name", "kind"]);
+});
+
+test("numa janela, com o app que fecha o detalhe depois, o foco volta à célula", async ({page: p}) => {
+  await abrir(p, "detalhe=1&fecha=tarde&dentro=dialog");
+  await detalhes(p).nth(3).click();
+  await fechar(p).focus();
+  await p.keyboard.press("Enter");
+  await expect(painel(p)).toHaveCount(0);
+  await expect(detalhes(p).nth(3).locator("xpath=ancestor::td[1]")).toBeFocused();
 });
 
 test("abrir o painel não faz as linhas deslizarem", async ({page: p}) => {

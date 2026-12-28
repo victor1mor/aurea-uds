@@ -554,8 +554,10 @@ export function DataGrid<T extends RowData>({data,columns,label,filterable,pageS
         const todos=Array.from(celula.querySelectorAll<HTMLElement>(
           'button:not([disabled]),a[href],input:not([disabled]):not([type=hidden]):not([aria-hidden=true]),select:not([disabled]):not([aria-hidden=true]),textarea:not([disabled]),[tabindex="0"]:not([data-disabled])'));
         // Um valor escolhido no filtro de lista tem o botão de tirar ANTES do campo: o `Enter` vai para o campo, e não
-        // para o botão, onde o `Enter` seguinte apagava o filtro.
-        const w=todos.find(x=>!x.closest(".combobox-chip"))??todos[0];
+        // para o botão, onde o `Enter` seguinte apagava o filtro. E os controles de verdade vêm antes: a caixa focável em
+        // volta de um botão (o menu de contexto, a dica de um botão desativado) não toma o lugar dele.
+        const fora=todos.filter(x=>!x.closest(".combobox-chip"));
+        const w=fora.find(x=>x.matches("button,a[href],input,select,textarea"))??fora[0]??todos[0];
         if(w){e.preventDefault();w.focus()}
         break;
       }
