@@ -438,6 +438,10 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
   // foco não se perde na troca.
   const envio=React.useRef<HTMLButtonElement|null>(null);
   const parando=!!generating&&!!onStop;
+  // PARAR NUNCA ENVIA: o app pode desligar o `generating` dentro do próprio clique, e aí este botão já é `type="submit"` quando
+  // o navegador termina o clique, e o formulário iria com o rascunho. O `preventDefault` corta o envio deste clique (mouse,
+  // Enter, Espaço e toque viram clique) e vem antes do `onStop`, para valer mesmo se ele lançar um erro.
+  const parar=(e:React.MouseEvent)=>{e.preventDefault();onStop?.()};
   const temFaixa=!!citacao||(podeAnexar&&(anexos.length>0||recusados.length>0));
   return <form className={cx("message-composer",className)} onSubmit={submit}>
     {/* No `.input-wrap` o vão de 40px antes do texto era INCONDICIONAL, e o ícone aqui é
@@ -463,7 +467,7 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
     {podeAnexar&&<input ref={seletor} type="file" hidden accept={opcoes?.accept} multiple={opcoes?.multiple!==false} onChange={e=>escolher(e.target.files)}/>}
     <IconButton ref={envio} type={parando?"button":"submit"} variant="primary"
       icon={parando?"stop":editing?"check":"paper-plane-tilt"} label={parando?s.chatStop:editing?s.chatSave:(sendLabel??s.chatSend)}
-      disabled={parando?false:disabled||vazio} onPress={parando?onStop:undefined}/>
+      disabled={parando?false:disabled||vazio} onPress={parando?parar:undefined}/>
     {podeAnexar&&<span className="sr-only" role="status" aria-live="polite">{aviso}</span>}
   </form>;
 }
