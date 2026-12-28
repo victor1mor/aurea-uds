@@ -5,8 +5,9 @@
 //
 // A casca é uma JANELA (a do motor, desde 15/10/2026): `open` e `query` são do consumidor, e o `onClose` é quem fecha.
 // Os três exemplos abrem por um botão. Aqui já se desenhou a paleta com `open` fixo, dentro de uma moldura com
-// `transform` que a segurava; quando ela virou janela solta da página, a moldura deixou de segurar e as três páginas
-// passaram a abrir cobertas, sem saída (27/12/2026). Exemplo de janela nunca nasce aberto.
+// `transform` que a segurava; quando ela virou janela solta da página, a moldura deixou de segurar e a caixa do exemplo
+// ficou vazia. Na 0.43.0 (25/10/2026) as caixas dos padrões começaram a acender, e as três páginas passaram a abrir
+// cobertas, sem saída. Exemplo de janela nunca nasce aberto.
 //
 // `.menu`/`.menu-item` como filhos: a lista de resultados ainda não é componente da Aurea (é o
 // mesmo achado A8 do link de navegação lateral). O código mostra o que o consumidor escreve hoje.
@@ -36,6 +37,7 @@ function Paleta({rotulo, inicial = "", atalho = false}) {
     const tecla = (e) => {
       if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "j") return;
       e.preventDefault();
+      if (e.repeat) return;
       if (open) fecha(); else abre();
     };
     document.addEventListener("keydown", tecla);
@@ -93,6 +95,7 @@ useEffect(() => {
   const onKeyDown = (event: KeyboardEvent) => {
     if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== "j") return;
     event.preventDefault();
+    if (event.repeat) return;
     if (open) close();
     else openPalette();
   };

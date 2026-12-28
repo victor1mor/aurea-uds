@@ -1,9 +1,12 @@
 // NENHUMA PÁGINA DO SITE ABRE COBERTA (27/12/2026, item 35 da verificação da prontidão da 1.0). Três páginas de padrão da
-// `CommandPaletteShell` desenhavam a paleta com `open` fixo: desde que ela virou janela do motor (15/10/2026), a moldura
-// que a segurava deixou de segurar, e a página abria atrás de uma janela que nem o Esc nem o clique fora fechavam.
+// `CommandPaletteShell` desenhavam a paleta com `open` fixo. Quando ela virou janela do motor (15/10/2026), a caixa do
+// exemplo ficou vazia; na 0.43.0 (25/10/2026) as caixas dos padrões começaram a acender, e as páginas passaram a abrir
+// atrás de uma janela que nem o Esc nem o clique fora fechavam.
 //
-// Duas provas: toda página que MOSTRA uma peça de janela abre descoberta (a lista se monta sozinha, pelo conteúdo das
-// páginas), e nas três da paleta a janela abre pelo botão, fecha por três caminhos e devolve o foco.
+// O que se prova: toda página que MOSTRA uma peça de janela abre descoberta (a lista se monta sozinha, pelo conteúdo das
+// páginas); nas três da paleta a janela abre pelo botão, fecha por três caminhos, devolve o foco e cada comando faz o
+// que diz; e o atalho do primeiro exemplo (só Ctrl J e ⌘J, a página segura a tecla, a mesma tecla fecha e a tecla
+// segurada não fica abrindo e fechando).
 import {readdirSync, readFileSync} from "node:fs";
 import {join} from "node:path";
 import {expect, test, type Page} from "@playwright/test";
@@ -64,6 +67,17 @@ const TRES = [
   {pagina: "results-narrowed-by-what-was-typed", botao: /^Search for “theme”$/, busca: "theme", linhas: ["Toggle themeT", "Theme: system"]},
   {pagina: "nothing-matched", botao: /^Search for “invoice”$/, busca: "invoice", linhas: []},
 ];
+
+// Anota, a cada `J` apertado, se a página segurou a tecla (`preventDefault`): o `window` a recebe depois do `document`.
+// Sem segurar, o Ctrl J vai para o navegador (no Chrome, abre os downloads).
+async function anotaJ(page: Page) {
+  await page.evaluate(() => {
+    const w = window as unknown as {j: boolean[]};
+    w.j = [];
+    window.addEventListener("keydown", (e) => { if (e.code === "KeyJ") w.j.push(e.defaultPrevented); });
+  });
+}
+const anotados = (page: Page) => page.evaluate(() => (window as unknown as {j: boolean[]}).j);
 
 async function abreAPagina(page: Page, pagina: string) {
   await page.goto(`/apps/catalog/pattern-commandpaletteshell-${pagina}.html`);
@@ -161,17 +175,12 @@ test("o botão anuncia o atalho como uma combinação, e a frase do alto não di
 
 test("Shift ou Alt junto não abrem, e a tecla fica para o navegador", async ({page}) => {
   await abreAPagina(page, "every-command-on-one-keystroke");
-  // Anota se a página segurou a tecla (`preventDefault`): o `window` recebe o evento depois do `document`.
-  await page.evaluate(() => {
-    const w = window as unknown as {seguradas: string[]};
-    w.seguradas = [];
-    window.addEventListener("keydown", (e) => { if (e.defaultPrevented) w.seguradas.push(e.code); });
-  });
+  await anotaJ(page);
   for (const tecla of ["Control+Shift+J", "Meta+Shift+J", "Control+Alt+j", "Meta+Alt+j"]) {
     await page.keyboard.press(tecla);
     await expect(page.getByRole("dialog")).toHaveCount(0);
   }
-  expect(await page.evaluate(() => (window as unknown as {seguradas: string[]}).seguradas)).toEqual([]);
+  expect(await anotados(page)).toEqual([false, false, false, false]);
 });
 
 test("a mesma tecla fecha a paleta, e a próxima abertura começa do zero", async ({page}) => {
@@ -187,8 +196,22 @@ test("a mesma tecla fecha a paleta, e a próxima abertura começa do zero", asyn
   await expect(janela.getByRole("searchbox")).toHaveValue("");
 });
 
+test("segurar o Ctrl J abre uma vez só, e a tecla repetida não vai para o navegador", async ({page}) => {
+  await abreAPagina(page, "every-command-on-one-keystroke");
+  await anotaJ(page);
+  await page.keyboard.down("Control");
+  // O segundo `down` da mesma tecla sai com `repeat`, como a tecla segurada. São quatro: se cada um trocasse o estado,
+  // a paleta terminaria fechada.
+  for (let i = 0; i < 4; i++) await page.keyboard.down("j");
+  await page.keyboard.up("j");
+  await page.keyboard.up("Control");
+  await expect(page.getByRole("dialog")).toHaveCount(1);
+  expect(await anotados(page)).toEqual([true, true, true, true]);
+});
+
 test("Ctrl J e ⌘J abrem a paleta, e o Ctrl K continua sendo a busca do site", async ({page}) => {
   await abreAPagina(page, "every-command-on-one-keystroke");
+  await anotaJ(page);
   const janela = page.getByRole("dialog");
   for (const tecla of ["Control+j", "Meta+j"]) {
     await page.keyboard.press(tecla);
@@ -197,6 +220,7 @@ test("Ctrl J e ⌘J abrem a paleta, e o Ctrl K continua sendo a busca do site", 
     await page.keyboard.press("Escape");
     await expect(janela).toHaveCount(0);
   }
+  expect(await anotados(page)).toEqual([true, true]);
   await page.keyboard.press("Control+k");
   await expect(janela).toHaveCount(1);
   await expect(janela).toHaveClass(/command-palette-lg/);
