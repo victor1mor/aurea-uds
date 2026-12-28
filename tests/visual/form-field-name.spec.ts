@@ -31,9 +31,9 @@ async function escolherRio(page: Page, gatilho: Locator) {
 // o campo invisível da caixa e do rádio cobre o rótulo inteiro: clica-se no rótulo, como a pessoa
 const opcao = (page: Page, campo: string, nome: string) => no(page, campo).locator("label").filter({hasText: new RegExp(`^${nome}$`)});
 
-// Os que o motor lê (texto, número, combobox) continuam como estavam; os demais passam a chegar com o valor real.
+// Texto e combobox continuam como estavam; número, faixa e deslizante chegam número; os demais, com o valor real.
 const DE_PARTIDA = {
-  input: "ana", textarea: "oi", senha: "s3", busca: "rua", numero: "3", otp: "1234", faixa: "40", deslizante: "30",
+  input: "ana", textarea: "oi", senha: "s3", busca: "rua", numero: 3, otp: "1234", faixa: 40, deslizante: 30,
   cor: "#ff0000", combo: "apple", multi: ["banana"],
   select: "sp", selectControlado: "sp", selectVazio: "",
   caixa: false, caixaMarcada: true, caixaValor: false, chave: false, chaveLigada: true,
@@ -46,9 +46,7 @@ const DE_PARTIDA = {
 test("sem mexer, o envio traz o valor de cada controle, e o desligado não vai", async ({page}) => {
   const erros = await abrir(page);
   const enviado = await enviar(page);
-  // `null` do Combobox sem escolha é o que o motor entrega: confere-se só que a chave veio vazia
-  expect(["", null]).toContain(enviado.comboDica);
-  expect({...enviado, comboDica: ""}).toEqual(DE_PARTIDA);
+  expect(enviado).toEqual(DE_PARTIDA);
   for (const n of ["desligadaCaixa", "desligadaData", "desligadoRadio", "desligadoGrupo"]) expect(Object.keys(enviado)).not.toContain(n);
   expect(erros).toEqual([]);
 });
@@ -98,7 +96,7 @@ test("marcar, desmarcar, escolher e apagar: o envio acompanha, sem exceção", a
 
   const enviado = await enviar(page);
   expect(enviado).toMatchObject({
-    input: "bia", numero: 4, faixa: "55", deslizante: 31, cor: "#00ff00", combo: "cherry", multi: ["banana", "cherry"],
+    input: "bia", numero: 4, faixa: 55, deslizante: 31, cor: "#00ff00", combo: "cherry", multi: ["banana", "cherry"],
     select: "rj", selectControlado: "rj", selectVazio: "rj",
     caixa: true, caixaMarcada: false, caixaValor: true, chave: true, chaveLigada: false,
     data: "", dataVazia: "2027-03-15", horaVazia: "09:30", escolheData: "2026-12-15",

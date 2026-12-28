@@ -1,0 +1,266 @@
+// Os casos da auditoria do item 8 (27/12/2026), um por `?caso=`: o que o `Form` entrega com o controle embrulhado pelo
+// app, repetido, desligado, trocado, carregando ou com o erro escrito na própria linha.
+import {useState, type ComponentProps, type ReactNode} from "react";
+import {
+  Button, Checkbox, CheckboxGroup, ColorArea, ColorField, ColorPicker, Combobox, DateField, Field, FileInput, Form, Input,
+  InputGroup, InputGroupAddon, ListBox, NumberField, OTPField, Radio, RadioGroup, Range, SegmentedControl, Select, Slider,
+  MultiCombobox, Stack, Switch, TagGroup, TimeField, Toggle,
+} from "@aurea-uds/react";
+import {DatePicker} from "@aurea-uds/react/calendar";
+
+const q = new URLSearchParams(location.search);
+const CIDADES = [{value: "sp", label: "Sao Paulo"}, {value: "rj", label: "Rio"}];
+const FRUTAS = [{value: "apple", label: "Apple"}, {value: "banana", label: "Banana"}];
+const DIA = new Date(2026, 11, 27);
+
+type Mundo = {__envios?: string[]; __avisos?: unknown[]};
+const avisar = (...x: unknown[]) => { ((window as unknown as Mundo).__avisos ||= []).push(x); };
+const guardar = (v: Record<string, unknown>) => {
+  ((window as unknown as Mundo).__envios ||= []).push(JSON.stringify(v, (_, x) => (x === undefined ? "__undefined__" : x)));
+};
+
+/** Um `Form` com o botão de enviar; `?erros=a,b` liga o erro do servidor nesses nomes. */
+function Caso({children, erros}: {children: ReactNode; erros?: Record<string, string>}) {
+  const pedidos = q.get("erros")?.split(",");
+  const [fixos] = useState(() => erros ?? (pedidos ? Object.fromEntries(pedidos.map((n) => [n, `server: ${n}`])) : undefined));
+  return <Form errors={fixos} onSubmit={guardar}>{children}<Button type="submit">Send</Button></Form>;
+}
+const T = ({id, children}: {id: string; children: ReactNode}) => <div data-teste={id}>{children}</div>;
+
+const MinhaCaixa = (p: ComponentProps<typeof Checkbox>) => <Checkbox {...p} />;
+const MinhaChave = (p: ComponentProps<typeof Switch>) => <Switch {...p} />;
+const MeuCampo = () => <Input defaultValue="txt" />;
+const MeuNumero = () => <NumberField defaultValue={2} />;
+const MeuCombo = () => <Combobox label="wrapped" items={FRUTAS} defaultValue={FRUTAS[0]} />;
+const MeuMulti = () => <MultiCombobox label="wrapped many" items={FRUTAS} defaultValue={[FRUTAS[1]!]} />;
+const MeuCodigo = () => <OTPField length={3} defaultValue="123" />;
+const MeuComboVazio = () => <Combobox label="empty" items={FRUTAS} />;
+const MeuMultiVazio = () => <MultiCombobox label="empty many" items={FRUTAS} />;
+
+// como um app embrulha: as props que chegam seguem para a peça
+type Repasse = Record<string, unknown>;
+const MeuRadio = (p: Repasse) => <RadioGroup {...p} label="mine r"><Radio value="a" label="ra" /><Radio value="b" label="rb" /></RadioGroup>;
+const MeuGrupo = (p: Repasse) => <CheckboxGroup {...p} label="mine g" defaultValue={["y"]}><Checkbox value="x" label="gx" /><Checkbox value="y" label="gy" /></CheckboxGroup>;
+const MinhaCor = (p: Repasse) => <ColorField {...p} defaultValue="#ff0000" />;
+const MeuSeletor = (p: Repasse) => <ColorPicker {...p} label="mine p" defaultValue="#00ff00" />;
+const MinhaEntrada = (p: Repasse) => <InputGroup {...p}><InputGroupAddon>@</InputGroupAddon><Input defaultValue="g" /></InputGroup>;
+
+/** O grupo, a cor e a entrada embrulhados, com o erro do servidor: mudar apaga a frase e o valor é o da tela. */
+function MeusGrupos() {
+  return <Caso>
+    <T id="radio"><Field label="h" name="radio"><MeuRadio /></Field></T>
+    <T id="grupo"><Field label="i" name="grupo"><MeuGrupo /></Field></T>
+    <T id="cor"><Field label="j" name="cor"><MinhaCor /></Field></T>
+    <T id="seletor"><Field label="k" name="seletor"><MeuSeletor /></Field></T>
+    <T id="entrada"><Field label="l" name="entrada"><MinhaEntrada /></Field></T>
+  </Caso>;
+}
+
+function MeusControles() {
+  return <Caso>
+    <Field label="a" name="campo"><MeuCampo /></Field>
+    <Field label="b" name="numero"><MeuNumero /></Field>
+    <Field label="c" name="combo"><MeuCombo /></Field>
+    <Field label="d" name="multi"><MeuMulti /></Field>
+    <Field label="e" name="codigo"><MeuCodigo /></Field>
+    <Field label="f" name="comboVazio"><MeuComboVazio /></Field>
+    <Field label="g" name="multiVazio"><MeuMultiVazio /></Field>
+  </Caso>;
+}
+
+function NomeDoSelect() {
+  return <Caso>
+    <T id="cidade"><Field label="City" name="cidade">
+      <Select items={CIDADES} placeholder="Pick" onChange={(e) => avisar("select", (e.target as {name?: string}).name, e.target.value)} />
+    </Field></T>
+  </Caso>;
+}
+
+function GrupoForaDeOrdem() {
+  const [fase, setFase] = useState<"a" | "b" | "fora">("a");
+  return <Caso>
+    <T id="grupo"><Field label="Extras" name="extras">
+      {fase === "a" ? <CheckboxGroup key="a" label="Items" defaultValue={["x"]}><Checkbox value="x" label="X" /><Checkbox value="y" label="Y" /></CheckboxGroup>
+        : fase === "b" ? <CheckboxGroup key="b" label="Items" defaultValue={["z"]}><Checkbox value="z" label="Z" /></CheckboxGroup>
+        : <span>gone</span>}
+    </Field></T>
+    <Button onClick={() => setFase("b")}>Swap</Button>
+    <Button onClick={() => setFase("fora")}>Remove</Button>
+    <Button onClick={() => setFase("a")}>Bring back</Button>
+    <Button type="reset">Reset</Button>
+  </Caso>;
+}
+
+function RadioComErro() {
+  return <Caso>
+    <T id="radio"><Field label="Plan" name="plano">
+      <RadioGroup label="Kind" error="Pick one"><Radio value="a" label="A" /></RadioGroup>
+    </Field></T>
+  </Caso>;
+}
+
+function OpcaoDescrita() {
+  return <Caso>
+    <span id="d-radio">radio own text</span><span id="d-caixa">box own text</span>
+    <T id="radio"><Field label="Plan" name="plano">
+      <RadioGroup label="Kind"><Radio value="a" label="A" aria-describedby="d-radio" /></RadioGroup>
+    </Field></T>
+    <T id="grupo"><Field label="Extras" name="extras">
+      <CheckboxGroup label="Items"><Checkbox value="x" label="X" aria-describedby="d-caixa" /></CheckboxGroup>
+    </Field></T>
+  </Caso>;
+}
+
+function MesmoNome() {
+  return <Caso>
+    <Field label="On" name="doc"><Input defaultValue="vivo" /></Field>
+    <Field label="Off" name="doc"><Input defaultValue="morto" disabled /></Field>
+    <Field label="On box" name="ok"><Checkbox label="yes" defaultChecked /></Field>
+    <Field label="Off box" name="ok"><Checkbox label="no" disabled /></Field>
+  </Caso>;
+}
+
+function campos(sufixo: string, desligado: boolean) {
+  const d = desligado || undefined;
+  return <>
+    <Field label="input" name={`input${sufixo}`}><Input defaultValue="a" disabled={d} /></Field>
+    <Field label="number" name={`numero${sufixo}`}><NumberField defaultValue={1} disabled={d} /></Field>
+    <Field label="otp" name={`otp${sufixo}`}><OTPField length={2} defaultValue="12" disabled={d} /></Field>
+    <Field label="range" name={`faixa${sufixo}`}><Range defaultValue={1} disabled={d} /></Field>
+    <Field label="slider" name={`deslizante${sufixo}`}><Slider label="S" defaultValue={1} disabled={d} /></Field>
+    <Field label="color" name={`cor${sufixo}`}><ColorField defaultValue="#ff0000" disabled={d} /></Field>
+    <Field label="picker" name={`seletor${sufixo}`}><ColorPicker label="Brand" defaultValue="#ff0000" disabled={d} /></Field>
+    <Field label="combo" name={`combo${sufixo}`}><Combobox label="c" items={FRUTAS} defaultValue={FRUTAS[0]} disabled={d} /></Field>
+    <Field label="select" name={`select${sufixo}`}><Select items={CIDADES} defaultValue="sp" disabled={d} /></Field>
+    <Field label="group" name={`entrada${sufixo}`}><InputGroup disabled={d}><InputGroupAddon>@</InputGroupAddon><Input defaultValue="g" /></InputGroup></Field>
+    <Field label="box" name={`caixa${sufixo}`}><Checkbox label="b" disabled={d} /></Field>
+    <Field label="date" name={`data${sufixo}`}><DateField defaultValue={DIA} disabled={d} /></Field>
+    <Field label="pick" name={`escolha${sufixo}`}><DatePicker defaultValue={DIA} disabled={d} /></Field>
+    <Field label="radios" name={`radio${sufixo}`}><RadioGroup label="rg" defaultValue="a" disabled={d}><Radio value="a" label="ra" /></RadioGroup></Field>
+  </>;
+}
+function Desligados() {
+  return <Caso>
+    <div data-teste="por-prop">{campos("", true)}</div>
+    <fieldset disabled data-teste="fieldset">{campos("F", false)}</fieldset>
+    <Field label="alive" name="vivo"><Input defaultValue="ok" readOnly /></Field>
+  </Caso>;
+}
+
+function Numeros() {
+  return <Caso>
+    <T id="n"><Field label="n" name="n"><NumberField defaultValue={3} /></Field></T>
+    <T id="vazio"><Field label="empty" name="vazio"><NumberField /></Field></T>
+    <T id="moeda"><Field label="money" name="moeda"><NumberField defaultValue={9.5} format={{style: "currency", currency: "USD"}} /></Field></T>
+    <T id="s"><Field label="s" name="s"><Slider label="one" defaultValue={30} /></Field></T>
+    <T id="s2"><Field label="s2" name="s2"><Slider label="two" defaultValue={[20, 60]} /></Field></T>
+    <T id="f"><Field label="f" name="f"><Range defaultValue={40} /></Field></T>
+  </Caso>;
+}
+
+function Embrulhados() {
+  return <Caso>
+    <T id="minha"><Field label="a" name="minha"><MinhaCaixa label="Mine" /></Field></T>
+    <T id="chave"><Field label="b" name="chave"><MinhaChave label="Wrapped switch" /></Field></T>
+    <T id="crua"><Field label="c" name="crua"><input type="checkbox" value="v" /></Field></T>
+    <T id="solto"><Field label="d" name="solto"><Radio value="v" label="Lone" /></Field></T>
+    <T id="obrigatoria"><Field label="e" name="obrigatoria"><MinhaCaixa label="Required" required /></Field></T>
+  </Caso>;
+}
+
+function GrupoEntrada() {
+  return <Caso>
+    <T id="g"><Field label="Handle" name="apelido" hint="Help group">
+      <InputGroup><InputGroupAddon>@</InputGroupAddon><Input /></InputGroup>
+    </Field></T>
+    <T id="moeda"><Field label="Price" name="preco">
+      <InputGroup><Input defaultValue="10" /><InputGroupAddon side="end"><Select items={CIDADES} defaultValue="rj" aria-label="unit" /></InputGroupAddon></InputGroup>
+    </Field></T>
+  </Caso>;
+}
+
+function Cores() {
+  const [seg, setSeg] = useState("um");
+  return <Caso>
+    <T id="cor"><Field label="Color" name="cor"><ColorField defaultValue="#ff0000" /></Field></T>
+    <T id="seletor"><Field label="Picker" name="seletor"><ColorPicker label="Brand" defaultValue="#00ff00" swatches={["#0000ff"]} /></Field></T>
+    <T id="area"><Field label="Area" name="area"><ColorArea aria-label="area" defaultValue="#ff0000" /></Field></T>
+    <T id="segmento"><Field label="Seg" name="segmento"><SegmentedControl label="seg" value={seg} onChange={setSeg} items={[{value: "um", label: "One"}, {value: "dois", label: "Two"}]} /></Field></T>
+    <T id="lista"><Field label="List" name="lista"><ListBox label="lb" items={[{id: "i1", label: "Item 1"}, {id: "i2", label: "Item 2"}]} /></Field></T>
+    <T id="tags"><Field label="Tags" name="tags"><TagGroup label="tg" selectionMode="single" items={[{id: "t1", label: "Tag 1"}]} /></Field></T>
+    <T id="liga"><Field label="Toggle" name="liga"><Toggle label="Bold" /></Field></T>
+  </Caso>;
+}
+
+function ErroNaLinha() {
+  const [cidade, setCidade] = useState("x");
+  const [resposta, setResposta] = useState<number | null>(null);
+  return (
+    <Form
+      // o jeito mais comum: o objeto escrito na própria linha, novo a cada desenho
+      errors={q.get("servidor") ? (resposta ? {cidade: "server: cidade"} : undefined) : {cidade: "server: cidade"}}
+      onSubmit={(v) => { guardar(v); if (q.get("servidor")) setTimeout(() => setResposta((n) => (n ?? 0) + 1), 50); }}
+    >
+      <T id="cidade"><Field label="City" name="cidade"><Input value={cidade} onChange={(e) => setCidade(e.target.value)} /></Field></T>
+      <Button type="submit">Send</Button>
+    </Form>
+  );
+}
+
+function Dicas() {
+  return <Caso>
+    <T id="otp"><Field label="Code" name="otp" hint="hint otp" description="desc otp"><OTPField length={2} /></Field></T>
+    <T id="numero"><Field label="Number" name="numero" hint="hint numero"><NumberField /></Field></T>
+    <T id="g"><Field label="Group" name="g" hint="hint g"><InputGroup><Input /></InputGroup></Field></T>
+    <T id="data"><Field label="Date" name="data" hint="hint data"><DateField /></Field></T>
+    <T id="hora"><Field label="Time" name="hora" hint="hint hora"><TimeField /></Field></T>
+    <T id="escolha"><Field label="Pick" name="escolha" hint="hint escolha"><DatePicker /></Field></T>
+    <T id="arquivo"><Field label="File" name="arquivo" hint="hint arquivo"><FileInput /></Field></T>
+  </Caso>;
+}
+
+function Filhos() {
+  const [carregou, setCarregou] = useState(false);
+  return <Caso>
+    <T id="dois"><Field label="Two" name="dois"><Input defaultValue="1" aria-label="um" /><Input defaultValue="2" aria-label="dois" /></Field></T>
+    <T id="falso"><Field label="Cond" name="falso">{false && <span>x</span>}<Input defaultValue="um so" /></Field></T>
+    <T id="carregando"><Field label="Loading" name="carregando">{carregou ? <Input defaultValue="chegou" /> : null}</Field></T>
+    <T id="leiaute"><Field label="Layout" name="leiaute"><Stack><Input aria-label="tres" /><Input aria-label="quatro" /></Stack></Field></T>
+    <Button onClick={() => setCarregou(true)}>Load</Button>
+  </Caso>;
+}
+
+function DoApp() {
+  return <Caso>
+    <T id="caixa"><Field label="a" name="caixa"><Checkbox label="Box" onChange={(e) => avisar("caixa", e.target.checked)} /></Field></T>
+    <T id="radio"><Field label="b" name="radio">
+      <RadioGroup label="Radio kind" onValueChange={(v) => avisar("radio", v)}><Radio value="a" label="A" onChange={() => avisar("opcao")} /></RadioGroup>
+    </Field></T>
+    <T id="grupo"><Field label="c" name="grupo">
+      <CheckboxGroup label="Group kind" onValueChange={(v) => avisar("grupo", v)}><Checkbox value="x" label="X" /></CheckboxGroup>
+    </Field></T>
+    <T id="data"><Field label="d" name="data"><DateField onChange={(d) => avisar("data", d?.getFullYear() ?? null)} /></Field></T>
+    <T id="hora"><Field label="e" name="hora"><TimeField onChange={(t) => avisar("hora", t)} /></Field></T>
+    <T id="cor"><Field label="f" name="cor"><ColorField onValueChange={(c) => avisar("cor", c)} /></Field></T>
+    <T id="arquivo"><Field label="g" name="arquivo"><FileInput onChange={(a) => avisar("arquivo", a.length)} /></Field></T>
+  </Caso>;
+}
+
+export const CASOS: Record<string, () => ReactNode> = {
+  "nome-do-select": () => <NomeDoSelect />,
+  grupo: () => <GrupoForaDeOrdem />,
+  "radio-com-erro": () => <RadioComErro />,
+  "opcao-descrita": () => <OpcaoDescrita />,
+  "mesmo-nome": () => <MesmoNome />,
+  desligados: () => <Desligados />,
+  numeros: () => <Numeros />,
+  embrulhados: () => <Embrulhados />,
+  "meus-controles": () => <MeusControles />,
+  "meus-grupos": () => <MeusGrupos />,
+  "grupo-entrada": () => <GrupoEntrada />,
+  cores: () => <Cores />,
+  "na-linha": () => <ErroNaLinha />,
+  dicas: () => <Dicas />,
+  filhos: () => <Filhos />,
+  "do-app": () => <DoApp />,
+};

@@ -1,7 +1,7 @@
 // O BANCO DO FORMULÁRIO (item 8 da verificação de 27/12/2026): um `Form` com um `Field` COM `name` para cada controle
 // da Aurea que se usa dentro dele, para a prova `tests/visual/form-field-name.spec.ts` medir o que chega no `onSubmit`,
 // a lista do `Select` e o erro do servidor no nó que recebe o foco.
-// `?erros=1` liga um erro do servidor em cada campo; `?erros=a,b` só nesses.
+// `?erros=1` liga um erro do servidor em cada campo; `?erros=a,b` só nesses. `?caso=` troca o formulário (`formulario-casos.tsx`).
 import {StrictMode, useState} from "react";
 import {createRoot} from "react-dom/client";
 import {
@@ -11,6 +11,7 @@ import {
 import {DatePicker} from "@aurea-uds/react/calendar";
 import {FileInput} from "@aurea-uds/react";
 import "@aurea-uds/core/css";
+import {CASOS} from "./formulario-casos";
 
 const q = new URLSearchParams(location.search);
 const SPRITE = new URL("../../../packages/icons/dist/aurea-icons.svg", location.href).href;
@@ -113,7 +114,7 @@ function Banco() {
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AureaProvider spriteUrl={SPRITE} defaultTheme="light">
-      <Banco />
+      {q.get("caso") ? <main style={{padding: 24, maxWidth: 420}}>{CASOS[q.get("caso")!]!()}</main> : <Banco />}
     </AureaProvider>
   </StrictMode>,
 );
