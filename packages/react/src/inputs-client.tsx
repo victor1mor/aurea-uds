@@ -897,7 +897,7 @@ export function Form({errors,onSubmit,children,className,...props}:Omit<React.Fo
   // enviar de novo, a resposta do envio anterior sai da frente, o app é chamado, e a frase que ainda estava na tela volta, com
   // o foco no campo, até ele dizer outra coisa. O erro que o app mostra enquanto a pessoa MEXE (a conferência dele) segura,
   // como sempre. E a frase segue sempre o app: aqui não se compara texto para escondê-la, só para saber de onde ela veio.
-  const conta=React.useRef({textos:{} as Record<string,string>,respostas:new Set<string>(),passou:false,mexendo:false,quadro:0,
+  const conta=React.useRef({textos:{} as Record<string,string>,respostas:new Set<string>(),passou:false,mexendo:false,quadro:0,espera:0,
     enviado:false,focar:undefined as HTMLFormElement|undefined,voltam:undefined as typeof errors}).current;
   const [soltos,setSoltos]=React.useState<{de:typeof errors;ficam:typeof errors}>();
   React.useLayoutEffect(()=>{
@@ -928,15 +928,26 @@ export function Form({errors,onSubmit,children,className,...props}:Omit<React.Fo
   React.useEffect(()=>{
     const form=conta.focar;
     conta.focar=undefined;
-    // no passo seguinte: o motor só acende o campo no desenho que vem depois deste
-    if(form&&Object.values(errors??{}).some(e=>[e].flat().join("")))setTimeout(()=>focarRecusa(form));
-  },[errors,conta]);
+    if(!form||!Object.keys(conta.textos).length)return;
+    // O motor só troca as frases num desenho depois deste, e quanto depois depende da máquina: no passo seguinte a frase velha às
+    // vezes ainda estava na tela, e o foco ia ao campo dela (medido em 28/12/2026: 5 em 12). Espera-se cada campo mostrar o que
+    // o app disse, por até um terço de segundo; se nesse meio-tempo a pessoa levou o foco a outro lugar, ele fica com ela.
+    const estava=form.ownerDocument.activeElement;
+    const tentar=(faltam:number)=>{conta.espera=window.setTimeout(()=>{
+      if(form.ownerDocument.activeElement!==estava)return;
+      const prontos=[...leitores].every(l=>l.temFrase()===Object.hasOwn(conta.textos,l.nome));
+      if(prontos||!faltam)focarRecusa(form);else tentar(faltam-1);
+    },faltam===20?0:16)};
+    clearTimeout(conta.espera);
+    tentar(20);
+  },[errors,conta,leitores]);
+  React.useEffect(()=>()=>clearTimeout(conta.espera),[conta]);
   return <LeitoresDoForm.Provider value={leitores}><MudouNaTela.Provider value={mexeu}>
     <BaseForm errors={soltos&&soltos.de===errors?soltos.ficam:errors} onFormSubmit={enviar} className={cx("form",className)} {...props}
       {...mexendo("onInputCapture")} {...mexendo("onChangeCapture")} {...mexendo("onBlurCapture")} {...mexendo("onClickCapture")} {...mexendo("onKeyDownCapture")}
       {...mexendo("onDropCapture")}
       onSubmitCapture={(e:React.FormEvent<HTMLFormElement>)=>{
-        conta.mexendo=false;conta.voltam=undefined;conta.enviado=false;conta.focar=undefined;
+        conta.mexendo=false;conta.voltam=undefined;conta.enviado=false;conta.focar=undefined;clearTimeout(conta.espera);
         if(conta.respostas.size){
           // o que a pessoa já apagou mexendo no campo não volta
           const nomes=[...leitores];

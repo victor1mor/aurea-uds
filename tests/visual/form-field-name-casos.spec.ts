@@ -206,6 +206,21 @@ for (const modo of ["estado", "linha"]) {
   });
 }
 
+// A recusa que troca de campo a cada envio: o foco vai ao campo da frase NOVA, e não ao da que ainda está saindo da tela (28/12/2026: com a
+// espera de um passo só, ia ao campo velho perto de metade das vezes).
+test("a recusa que passa de um campo a outro leva o foco ao campo novo, todas as vezes", async ({page}) => {
+  const alvos = ["mail", "fone", "mail", "fone", "mail", "fone", "mail", "fone", "mail", "fone"];
+  await abrir(page, "recusa", `&modo=estado&erros=${alvos.join(",")}`);
+  const foi: string[] = [];
+  for (const alvo of alvos) {
+    await page.getByRole("button", {name: "Send"}).click();
+    await expect(no(page, alvo).locator(".field-error")).toHaveText(`server: ${alvo}`);
+    await page.waitForTimeout(400);
+    foi.push(await page.evaluate(() => (document.activeElement as HTMLInputElement).name));
+  }
+  expect(foi).toEqual(alvos);
+});
+
 for (const modo of ["estado", "linha"]) {
   test(`o envio que o formulário segura não apaga as frases do servidor (${modo})`, async ({page}) => {
     await abrir(page, "recusa", `&modo=${modo}&erros=mail%2Bfone`);
