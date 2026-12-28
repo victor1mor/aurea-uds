@@ -52,7 +52,7 @@
       "name": "src",
       "type": "string",
       "default": "—",
-      "description": "The image. Every <img> attribute is forwarded, srcset and sizes included — the point of this component is not to wrap them, it is to reserve the box around them."
+      "description": "The image. Every <img> attribute is forwarded, srcset and sizes included — the point of this component is not to wrap them, it is to reserve the box around them. A new address is tried again after a failed one; if it fails too, the stand-in comes back."
     },
     {
       "name": "alt",
@@ -94,7 +94,7 @@
       "name": "srcDark",
       "type": "string",
       "default": "—",
-      "description": "The capture for the dark theme. A page under data-theme=\"dark\" shows this one; otherwise, src. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. On native the same prop is sourceDark (the native Image takes source)."
+      "description": "The capture for the dark theme. A page under data-theme=\"dark\" shows this one; otherwise, src. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. Each capture fails on its own: a dark one that does not load leaves the light one in place. On native the same prop is sourceDark (the native Image takes source)."
     },
     {
       "name": "fallback",

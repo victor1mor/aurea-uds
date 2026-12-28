@@ -1,0 +1,69 @@
+// A FOTO QUANDO O ENDEREÇO MUDA, no nativo (27/12/2026, o item 13 da prontidão da 1.0; o par de
+// `tests/visual/midia-troca.spec.ts`, da web). O nativo já tentava de novo com um endereço novo — é o que três destes
+// testes guardam, e eles passam também com o código de antes. O defeito dele era o avesso: a marca de quebrada recomeçava
+// pela IDENTIDADE da `source`, e não pelo endereço. Com `source={{uri}}` escrito na tela, cada redesenho tentava a foto
+// quebrada outra vez, e o substituto piscava.
+import {render, act} from "@testing-library/react";
+import {describe, expect, it} from "vitest";
+import * as React from "react";
+import {__instancias} from "./native-stubs/react-native";
+import {AureaProvider, Gallery, Image, criarRegistroDeIcones} from "../../packages/native/src/index.js";
+
+const Glifo = () => null;
+const ICONES = criarRegistroDeIcones({image: Glifo});
+const Envolve = ({children, theme}: {children: React.ReactNode; theme?: "light" | "dark"}) =>
+  <AureaProvider icons={ICONES} theme={theme}>{children}</AureaProvider>;
+
+/** Os endereços que o primitivo de imagem recebeu, na ordem — uma entrada por desenho do bitmap. */
+const pedidos = () => __instancias("Image").map((p) => (p.source as {uri: string}).uri);
+const falhar = () => act(() => { (__instancias("Image").at(-1)!.onError as () => void)(); });
+
+describe("Image nativa: a marca de quebrada segue o endereço", () => {
+  it("redesenhar com o mesmo endereço (um `{uri}` novo a cada vez) não tenta a foto outra vez", () => {
+    const tela = () => <Envolve><Image source={{uri: "http://x/a.jpg"}} alt="a" /></Envolve>;
+    const r = render(tela());
+    falhar();
+    const antes = pedidos().length;
+    r.rerender(tela());
+    r.rerender(tela());
+    expect(pedidos()).toHaveLength(antes);
+  });
+
+  it("um endereço novo tenta de novo; o novo que também falha volta ao substituto", () => {
+    const tela = (uri: string) => <Envolve><Image source={{uri}} alt="a" /></Envolve>;
+    const r = render(tela("http://x/a.jpg"));
+    falhar();
+    r.rerender(tela("http://x/b.jpg"));
+    expect(pedidos().at(-1)).toBe("http://x/b.jpg");
+    falhar();
+    const antes = pedidos().length;
+    r.rerender(tela("http://x/b.jpg"));
+    expect(pedidos()).toHaveLength(antes);
+  });
+
+  it("o mesmo endereço com outro cabeçalho (a chave renovada) tenta de novo", () => {
+    const tela = (chave: string) => <Envolve><Image source={{uri: "http://x/a.jpg", headers: {Authorization: chave}}} alt="a" /></Envolve>;
+    const r = render(tela("velha"));
+    falhar();
+    const antes = pedidos().length;
+    r.rerender(tela("nova"));
+    expect(pedidos().length).toBeGreaterThan(antes);
+  });
+
+  it("a escura que falhou não esconde a clara na troca de tema", () => {
+    const tela = (theme: "light" | "dark") =>
+      <Envolve theme={theme}><Image source="http://x/clara.jpg" sourceDark="http://x/escura.jpg" alt="a" /></Envolve>;
+    const r = render(tela("dark"));
+    falhar();
+    r.rerender(tela("light"));
+    expect(pedidos().at(-1)).toBe("http://x/clara.jpg");
+  });
+
+  it("Gallery: a foto do mesmo id aparece quando o endereço muda", () => {
+    const tela = (source: string) => <Envolve><Gallery items={[{id: "f1", source, alt: "a"}]} /></Envolve>;
+    const r = render(tela("http://x/a.jpg"));
+    falhar();
+    r.rerender(tela("http://x/b.jpg"));
+    expect(pedidos().at(-1)).toBe("http://x/b.jpg");
+  });
+});

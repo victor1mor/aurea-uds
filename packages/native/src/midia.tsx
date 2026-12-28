@@ -157,13 +157,16 @@ export function Image({
 }: ImageProps) {
   const t = useAureaTokens();
   const s = folha(t);
-  const [quebrou, setQuebrou] = React.useState(false);
   // O tema é do provider, então aqui basta escolher a fonte — não há duas imagens como na web.
   const source = t.theme === "dark" && sourceDark ? sourceDark : fonteClara;
 
-  // A `source` nova merece uma tentativa nova — é a mesma linha do `Avatar` (`display.tsx:283`),
-  // e sem ela uma URL quebrada deixa um buraco permanente mesmo depois de o app trocar a foto.
-  React.useEffect(() => { setQuebrou(false); }, [source]);
+  // A `source` nova merece uma tentativa nova, e sem ela uma URL quebrada deixa um buraco permanente mesmo depois de o app
+  // trocar a foto. A marca segue o ENDEREÇO, e não a identidade do objeto (27/12/2026): com `source={{uri}}` escrito na tela,
+  // cada redesenho tentava a foto quebrada outra vez, e o substituto piscava. E recomeça no mesmo render, como na web.
+  const endereco = JSON.stringify(source);
+  const [falha, setFalha] = React.useState({endereco, quebrou: false});
+  if (falha.endereco !== endereco) setFalha({endereco, quebrou: false});
+  const quebrou = falha.endereco === endereco && falha.quebrou;
 
   const proporcao = razao(ratio);
   const caixa = [
@@ -191,7 +194,7 @@ export function Image({
   const comuns = {
     source: fonteDaImagem(source),
     style: caixa,
-    onError: () => { setQuebrou(true); onError?.(); },
+    onError: () => { setFalha({endereco, quebrou: true}); onError?.(); },
     // `alt=""` é decorativo explícito: some da árvore em vez de entrar com nome vazio.
     accessible: alt !== "",
     accessibilityRole: alt !== "" ? ("image" as const) : undefined,
