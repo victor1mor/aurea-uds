@@ -287,6 +287,23 @@ function rolarAteOFim(f:HTMLElement|null){
   caixa.scrollTop+=f.getBoundingClientRect().bottom-(r.top+caixa.clientTop+caixa.clientHeight);
 }
 
+// Um evento do `EventStream`. O `id` do HTML que dá nome ao artigo é gerado aqui (`useId`), e não sai do `id` do app: duas
+// listas com o evento "1" trocavam os nomes, e um `id` com espaço virava duas referências quebradas. O `id` do app segue em
+// `data-event-id` (o que o `onReadChange` e os pontos que se apagam usam).
+function EventItem({e}:{e:StreamEvent}){
+  const s=useAureaStrings();
+  const nome=React.useId();
+  return <article className="event-item" data-severity={e.severity??"info"} data-unread={e.unread||undefined} data-event-id={e.unread!=null?e.id:undefined} aria-labelledby={nome}>
+    <span className="event-dot" aria-hidden="true"/>
+    <div className="event-body">
+      <span id={nome}>{e.unread&&<span className="sr-only">{s.notificationUnread} </span>}{e.title}</span>
+      {e.detail&&<span className="hint">{e.detail}</span>}
+    </div>
+    {e.time&&<time className="event-time">{e.time}</time>}
+    {e.unread&&<span className="event-unread" aria-hidden="true"/>}
+  </article>;
+}
+
 // EventStream — o que aconteceu, em ordem, ao vivo.
 //
 // NÃO é o `LogStream`, e a diferença é de PAPEL, não de aparência: `role="log"` é para
@@ -339,15 +356,7 @@ export function EventStream({events,label,follow,pendingCount,onShowPending,clas
     {grupos.map((g,gi)=><React.Fragment key={g.nome??gi}>
       {g.nome&&<p className="event-group">{g.nome}</p>}
       <div className="event-group-feed" role="feed" aria-label={g.nome??label??s.eventStreamLabel}>
-        {g.itens.map(e=><article key={e.id} className="event-item" data-severity={e.severity??"info"} data-unread={e.unread||undefined} data-event-id={e.unread!=null?e.id:undefined} aria-labelledby={`ev-${e.id}`}>
-          <span className="event-dot" aria-hidden="true"/>
-          <div className="event-body">
-            <span id={`ev-${e.id}`}>{e.unread&&<span className="sr-only">{s.notificationUnread} </span>}{e.title}</span>
-            {e.detail&&<span className="hint">{e.detail}</span>}
-          </div>
-          {e.time&&<time className="event-time">{e.time}</time>}
-          {e.unread&&<span className="event-unread" aria-hidden="true"/>}
-        </article>)}
+        {g.itens.map(e=><EventItem key={e.id} e={e}/>)}
       </div>
     </React.Fragment>)}
     <div ref={fim}/>
