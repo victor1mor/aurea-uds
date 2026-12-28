@@ -3,7 +3,7 @@
 // Parte da cobertura do `G-COMP-01`: 77 dos 90 componentes tinham ZERO composição resolvida,
 // contra cobertura total em duas das referências. O alvo é nenhum componente em zero.
 //
-// A casca é uma JANELA (a do motor, desde 14/10/2026): `open` e `query` são do consumidor, e o `onClose` é quem fecha.
+// A casca é uma JANELA (a do motor, desde 15/10/2026): `open` e `query` são do consumidor, e o `onClose` é quem fecha.
 // Os três exemplos abrem por um botão. Aqui já se desenhou a paleta com `open` fixo, dentro de uma moldura com
 // `transform` que a segurava; quando ela virou janela solta da página, a moldura deixou de segurar e as três páginas
 // passaram a abrir cobertas, sem saída (27/12/2026). Exemplo de janela nunca nasce aberto.
@@ -13,35 +13,42 @@
 import {createElement as h, Fragment, useEffect, useState} from "react";
 import * as A from "../../../../packages/react/dist/index.js";
 
-const comandos = [
-  {label: "Go to Button", keys: "G B"},
-  {label: "Toggle theme", keys: "T"},
-  {label: "Theme: system"},
-  {label: "Open settings", keys: ","},
-];
-
 // O que os três exemplos fazem, uma vez só. O código mostrado em cada um diz o mesmo, por extenso.
 // `inicial` é o texto com que a paleta abre; `atalho` liga o Ctrl J (⌘J) — o Ctrl K já é a busca deste site.
 function Paleta({rotulo, inicial = "", atalho = false}) {
   const [open, setOpen] = useState(false);
   const [query, setQuery] = useState(inicial);
+  const [pagina, setPagina] = useState("Home");
+  const [tema, setTema] = useState("light");
+  // O que cada comando faz: muda o estado deste "app" de exemplo, nunca o tema nem o endereço do site.
+  const comandos = [
+    {label: "Go to Button", keys: "G B", run: () => setPagina("Button")},
+    {label: "Toggle theme", keys: "T", run: () => setTema((t) => (t === "dark" ? "light" : "dark"))},
+    {label: "Theme: system", run: () => setTema("system")},
+    {label: "Open settings", keys: ",", run: () => setPagina("Settings")},
+  ];
+  const termo = query.trim().toLowerCase();
+  const mostrados = comandos.filter((c) => c.label.toLowerCase().includes(termo));
   const abre = () => { setQuery(inicial); setOpen(true); };
   const fecha = () => setOpen(false);
   useEffect(() => {
     if (!atalho) return undefined;
     const tecla = (e) => {
-      if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === "j") { e.preventDefault(); abre(); }
+      if (!(e.ctrlKey || e.metaKey) || e.shiftKey || e.altKey || e.key.toLowerCase() !== "j") return;
+      e.preventDefault();
+      if (open) fecha(); else abre();
     };
     document.addEventListener("keydown", tecla);
     return () => document.removeEventListener("keydown", tecla);
-  }, []);
-  const mostrados = comandos.filter((c) => c.label.toLowerCase().includes(query.toLowerCase()));
+  }, [atalho, open]);
   return h(Fragment, null,
-    h(A.Button, {kbd: atalho ? "Ctrl J" : undefined, onClick: abre}, rotulo),
+    h(A.Stack, {align: "center"},
+      h(A.Button, {kbd: atalho ? ["Ctrl", "J"] : undefined, onClick: abre}, rotulo),
+      h("p", {role: "status"}, `Page: ${pagina}, theme: ${tema}`)),
     h(A.CommandPaletteShell, {open, query, onQueryChange: setQuery, onClose: fecha},
       mostrados.length
         ? h("div", {className: "menu"}, ...mostrados.map((c) =>
-          h("button", {key: c.label, className: "menu-item", type: "button", onClick: fecha},
+          h("button", {key: c.label, className: "menu-item", type: "button", onClick: () => { fecha(); c.run(); }},
             h("span", null, c.label), c.keys ? h(A.Kbd, null, c.keys) : null)))
         : h(A.EmptyState, {titleAs: "p", icon: "magnifying-glass", title: "No command matches",
           description: "Try a shorter word."})));
@@ -50,23 +57,30 @@ function Paleta({rotulo, inicial = "", atalho = false}) {
 // O código de cada exemplo: o mesmo arquivo, trocando o texto de partida e o botão.
 const codigo = ({inicial, botao, antes = ""}) => `const [open, setOpen] = useState(false);
 const [query, setQuery] = useState("${inicial}");
+const [page, setPage] = useState("Home");
+const [theme, setTheme] = useState("light");
+// What each command does. Swap these for your router, your theme and your settings screen.
 const commands = [
-  {label: "Go to Button", keys: "G B"},
-  {label: "Toggle theme", keys: "T"},
-  {label: "Theme: system"},
-  {label: "Open settings", keys: ","},
+  {label: "Go to Button", keys: "G B", run: () => setPage("Button")},
+  {label: "Toggle theme", keys: "T", run: () => setTheme(t => t === "dark" ? "light" : "dark")},
+  {label: "Theme: system", run: () => setTheme("system")},
+  {label: "Open settings", keys: ",", run: () => setPage("Settings")},
 ];
-const shown = commands.filter(c => c.label.toLowerCase().includes(query.toLowerCase()));
+const term = query.trim().toLowerCase();
+const shown = commands.filter(c => c.label.toLowerCase().includes(term));
 const openPalette = () => { setQuery("${inicial}"); setOpen(true); };
 const close = () => setOpen(false);
 ${antes}
-${botao}
+<Stack align="center">
+  ${botao}
+  <p role="status">Page: {page}, theme: {theme}</p>
+</Stack>
 
 <CommandPaletteShell open={open} query={query} onQueryChange={setQuery} onClose={close}>
   {shown.length
     ? <div className="menu">
         {shown.map(c => (
-          <button key={c.label} className="menu-item" type="button" onClick={close}>
+          <button key={c.label} className="menu-item" type="button" onClick={() => { close(); c.run(); }}>
             <span>{c.label}</span>{c.keys && <Kbd>{c.keys}</Kbd>}
           </button>
         ))}
@@ -77,25 +91,25 @@ ${botao}
 const ATALHO = `
 useEffect(() => {
   const onKeyDown = (event: KeyboardEvent) => {
-    if ((event.ctrlKey || event.metaKey) && event.key.toLowerCase() === "j") {
-      event.preventDefault();
-      openPalette();
-    }
+    if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== "j") return;
+    event.preventDefault();
+    if (open) close();
+    else openPalette();
   };
   document.addEventListener("keydown", onKeyDown);
   return () => document.removeEventListener("keydown", onKeyDown);
-}, []);
+}, [open]);
 `;
 
-const usa = ["CommandPaletteShell", "Button", "Kbd", "EmptyState"];
+const usa = ["CommandPaletteShell", "Button", "Stack", "Kbd", "EmptyState"];
 
 export default [
   {
     variant: "Open",
     name: "Every command on one keystroke",
-    description: "The palette is the keyboard route to anything the application can do. Ctrl J (⌘J on a Mac) opens it, the field takes focus and the list narrows as you type, so the whole interaction is one gesture — never a menu you have to find first.",
+    description: "The palette is the keyboard route to anything the application can do. A keyboard shortcut opens it, the field takes focus and the list narrows as you type, so the whole interaction is one gesture — never a menu you have to find first.",
     uses: usa,
-    code: codigo({inicial: "", antes: ATALHO, botao: `<Button kbd="Ctrl J" onClick={openPalette}>Open palette</Button>`}),
+    code: codigo({inicial: "", antes: ATALHO, botao: `<Button kbd={["Ctrl", "J"]} onClick={openPalette}>Open palette</Button>`}),
     render: () => h(Paleta, {rotulo: "Open palette", atalho: true}),
   },
   {

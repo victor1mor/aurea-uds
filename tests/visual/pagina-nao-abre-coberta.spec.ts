@@ -1,5 +1,5 @@
 // NENHUMA PÁGINA DO SITE ABRE COBERTA (27/12/2026, item 35 da verificação da prontidão da 1.0). Três páginas de padrão da
-// `CommandPaletteShell` desenhavam a paleta com `open` fixo: desde que ela virou janela do motor (14/10/2026), a moldura
+// `CommandPaletteShell` desenhavam a paleta com `open` fixo: desde que ela virou janela do motor (15/10/2026), a moldura
 // que a segurava deixou de segurar, e a página abria atrás de uma janela que nem o Esc nem o clique fora fechavam.
 //
 // Duas provas: toda página que MOSTRA uma peça de janela abre descoberta (a lista se monta sozinha, pelo conteúdo das
@@ -112,6 +112,80 @@ for (const {pagina, botao, busca, linhas} of TRES) {
     await expect(janela.getByRole("searchbox")).toHaveValue(busca);
   });
 }
+
+// O que o exemplo mostra junto do botão: o estado do "app" dele, que cada comando muda. O leitor de tela ouve (`status`).
+const estado = (page: Page) => page.locator("#preview [data-vivo]").getByRole("status");
+
+for (const {pagina, botao} of TRES) {
+  test(`escolher um comando faz o que ele diz, sem mexer na página: ${pagina}`, async ({page}) => {
+    await abreAPagina(page, pagina);
+    const janela = page.getByRole("dialog");
+    const tema = () => page.evaluate(() => document.documentElement.dataset.theme);
+    const antes = await tema(), endereco = page.url();
+    await expect(estado(page)).toHaveText("Page: Home, theme: light");
+    for (const [comando, depois] of [
+      ["Toggle theme", "Page: Home, theme: dark"],
+      ["Theme: system", "Page: Home, theme: system"],
+      ["Go to Button", "Page: Button, theme: system"],
+      ["Open settings", "Page: Settings, theme: system"],
+    ]) {
+      await page.locator("#preview").getByRole("button", {name: botao}).click();
+      await janela.getByRole("searchbox").fill(comando);
+      await janela.getByRole("button", {name: new RegExp(`^${comando}`)}).click();
+      await expect(janela).toHaveCount(0);
+      await expect(estado(page)).toHaveText(depois);
+    }
+    expect(await tema()).toBe(antes);
+    expect(page.url()).toBe(endereco);
+  });
+
+  test(`espaço nas pontas do que se digita não esconde o comando: ${pagina}`, async ({page}) => {
+    await abreAPagina(page, pagina);
+    const janela = page.getByRole("dialog");
+    await page.locator("#preview").getByRole("button", {name: botao}).click();
+    for (const digitado of ["theme ", " theme", "  "]) {
+      await janela.getByRole("searchbox").fill(digitado);
+      await expect(janela.locator(".menu-item")).toHaveCount(digitado.trim() ? 2 : 4);
+      await expect(janela.getByText("No command matches")).toHaveCount(0);
+    }
+  });
+}
+
+test("o botão anuncia o atalho como uma combinação, e a frase do alto não diz a tecla", async ({page}) => {
+  await abreAPagina(page, "every-command-on-one-keystroke");
+  const abre = page.locator("#preview").getByRole("button", {name: /^Open palette/});
+  await expect(abre).toHaveAttribute("aria-keyshortcuts", "Control+J");
+  await expect(abre.locator("kbd")).toHaveText(["Ctrl", "J"]);
+  await expect(page.locator(".intro-lede")).not.toContainText(/Ctrl|⌘/);
+});
+
+test("Shift ou Alt junto não abrem, e a tecla fica para o navegador", async ({page}) => {
+  await abreAPagina(page, "every-command-on-one-keystroke");
+  // Anota se a página segurou a tecla (`preventDefault`): o `window` recebe o evento depois do `document`.
+  await page.evaluate(() => {
+    const w = window as unknown as {seguradas: string[]};
+    w.seguradas = [];
+    window.addEventListener("keydown", (e) => { if (e.defaultPrevented) w.seguradas.push(e.code); });
+  });
+  for (const tecla of ["Control+Shift+J", "Meta+Shift+J", "Control+Alt+j", "Meta+Alt+j"]) {
+    await page.keyboard.press(tecla);
+    await expect(page.getByRole("dialog")).toHaveCount(0);
+  }
+  expect(await page.evaluate(() => (window as unknown as {seguradas: string[]}).seguradas)).toEqual([]);
+});
+
+test("a mesma tecla fecha a paleta, e a próxima abertura começa do zero", async ({page}) => {
+  await abreAPagina(page, "every-command-on-one-keystroke");
+  const janela = page.getByRole("dialog");
+  for (const tecla of ["Control+j", "Meta+j"]) {
+    await page.keyboard.press(tecla);
+    await janela.getByRole("searchbox").fill("sett");
+    await page.keyboard.press(tecla);
+    await expect(janela).toHaveCount(0);
+  }
+  await page.keyboard.press("Control+j");
+  await expect(janela.getByRole("searchbox")).toHaveValue("");
+});
 
 test("Ctrl J e ⌘J abrem a paleta, e o Ctrl K continua sendo a busca do site", async ({page}) => {
   await abreAPagina(page, "every-command-on-one-keystroke");
