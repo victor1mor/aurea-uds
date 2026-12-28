@@ -5268,8 +5268,10 @@ button.notification-item { cursor:pointer; }
    selecionada usa data-selected (o estado acessível é o checkbox da linha).
    Espaço novo tokenizado. */
 .datagrid { display:grid; gap:var(--space-3); }
-.datagrid > .table-wrap:focus-visible { outline:var(--focus-width) solid var(--focus-strong); outline-offset:calc(-1 * var(--focus-width)); box-shadow:none; }
+.datagrid .table-wrap:focus-visible { outline:var(--focus-width) solid var(--focus-strong); outline-offset:calc(-1 * var(--focus-width)); box-shadow:none; }
 .datagrid > .pagination { justify-self:end; }
+/* O embrulho da tabela e do painel existe sempre (trocá-lo montava a tabela de novo); sem painel aberto, ele não tem caixa. */
+.datagrid-frame { display:contents; }
 /* Fix aditivo: os 34px dos botões numéricos do .pagination esmagavam os botões
    de TEXTO (Anterior/Próxima) do Pagination React. Não muda os numéricos. */
 /* text-transform/letter-spacing: o UA reseta nos <button>; herdar explícito
@@ -5319,6 +5321,11 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
    alvo estreito de propósito, porque largo demais rouba o clique do cabeçalho
    ordenável que está ao lado. O `th` precisa de `position:relative` para ancorá-la. */
 .datagrid thead th:has(> .datagrid-resizer) { position:relative; }
+/* Com o cabeçalho preso, a célula com alça também prende: sem isto o `relative` de cima ganhava, e um pedaço do cabeçalho
+   subia com as linhas. O `sticky` ancora a alça do mesmo jeito. */
+.datagrid-sticky thead th:has(> .datagrid-resizer) { position:sticky; }
+/* A célula vazia acima de uma coluna sem grupo não tem alça, e continua sem o fio, como quando tinha. */
+.table-wrap thead th.datagrid-nohandle::after { content:none; }
 /* A alça de largura toma o lugar do fio entre as colunas, como na referência. */
 .table-wrap thead th:has(> .datagrid-resizer)::after { content:none; }
 .datagrid-resizer { position:absolute; inset-block:0; inset-inline-end:0; inline-size:var(--space-1); padding:0; border:0; background:none; cursor:col-resize; touch-action:none; }
