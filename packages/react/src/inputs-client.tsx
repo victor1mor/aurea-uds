@@ -873,7 +873,7 @@ export function Form({errors,onSubmit,children,className,...props}:Omit<React.Fo
   // enviar de novo, a resposta do envio anterior sai da frente, o app é chamado, e a frase que ainda estava na tela volta, com
   // o foco no campo, até ele dizer outra coisa. O erro que o app mostra enquanto a pessoa MEXE (a conferência dele) segura,
   // como sempre. E a frase segue sempre o app: aqui não se compara texto para escondê-la, só para saber de onde ela veio.
-  const conta=React.useRef({textos:{} as Record<string,string>,respostas:new Set<string>(),montou:false,passou:false,mexendo:false,voltam:undefined as typeof errors}).current;
+  const conta=React.useRef({textos:{} as Record<string,string>,respostas:new Set<string>(),passou:false,mexendo:false,voltam:undefined as typeof errors}).current;
   const [soltos,setSoltos]=React.useState<{de:typeof errors;ficam:typeof errors}>();
   React.useLayoutEffect(()=>{
     const textos:Record<string,string>={};
@@ -882,13 +882,12 @@ export function Form({errors,onSubmit,children,className,...props}:Omit<React.Fo
       if(!texto)continue;
       textos[nome]=texto;
       if(texto===conta.textos[nome])continue;
-      // o que já estava lá quando o formulário apareceu também é resposta (a tela que sai enquanto envia, e volta com o erro)
-      if(!conta.montou||(conta.passou&&!conta.mexendo))conta.respostas.add(nome);else conta.respostas.delete(nome);
+      // só é resposta a frase que apareceu DEPOIS de um envio que passou; a que já estava lá segura o envio, como sempre
+      if(conta.passou&&!conta.mexendo)conta.respostas.add(nome);else conta.respostas.delete(nome);
     }
     conta.respostas.forEach(nome=>{if(!Object.hasOwn(textos,nome))conta.respostas.delete(nome)});
     conta.textos=textos;
   },[errors,conta]);
-  React.useLayoutEffect(()=>{conta.montou=true},[conta]);
   const osQue=(fica:(nome:string)=>boolean)=>Object.fromEntries(Object.entries(errors??{}).filter(([nome])=>fica(nome)));
   // `mexendo` só acaba no relógio da própria tecla, e não no primeiro desenho: a conferência do app num efeito vem no
   // desenho seguinte, e é dela também.

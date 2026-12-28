@@ -419,7 +419,18 @@ function LinhaEmEstado() {
   </Form>;
 }
 
+/** O app que confere a cada tecla e mostra a frase desde que o formulário abre. */
+function ConfereDesdeAAbertura() {
+  const [cor, setCor] = useState("ab"), [plano, setPlano] = useState("a");
+  return <Form errors={{...(cor.length < 5 ? {cor: "Too short"} : {}), ...(plano !== "c" ? {plano: "Pick c"} : {})}} onSubmit={guardar}>
+    <T id="cor"><Field label="Color" name="cor"><Input value={cor} onChange={(e) => setCor(e.target.value)} /></Field></T>
+    <T id="plano"><Field label="Plan" name="plano"><RadioGroup label="Plan" value={plano} onValueChange={setPlano}>{["a", "b", "c"].map((v) => <Radio key={v} value={v} label={v} />)}</RadioGroup></Field></T>
+    <Button type="submit">Send</Button>
+  </Form>;
+}
+
 export const CASOS: Record<string, () => ReactNode> = {
+  "desde-a-abertura": () => <ConfereDesdeAAbertura />,
   "linha-em-estado": () => <LinhaEmEstado />,
   quadro: () => <NoQuadro />,
   embrulhos: () => <Embrulhos />,

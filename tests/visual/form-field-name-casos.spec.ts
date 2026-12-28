@@ -166,15 +166,21 @@ test("10: as peças que não são campo não quebram com `name`", async ({page})
   expect(erros).toEqual([]);
 });
 
-test("11: `errors` escrito na linha: depois de mudar o campo, o formulário volta a enviar", async ({page}) => {
-  await abrir(page, "na-linha");
-  await expect(no(page, "cidade").locator(".field-error")).toHaveText("server: cidade");
-  for (const valor of ["Recife", "Natal"]) {
-    await no(page, "cidade").locator("input").fill(valor);
-    // escrita na linha, a frase fica enquanto o app a mandar — e não segura o envio
-    await expect(no(page, "cidade").locator(".field-error")).toHaveText("server: cidade");
-    expect(await enviar(page)).toEqual({cidade: valor, outro: ""});
-  }
+test("11: a frase que já estava lá quando o formulário abriu segura o envio, e a conferência a cada tecla também", async ({page}) => {
+  await abrir(page, "desde-a-abertura");
+  const send = page.getByRole("button", {name: "Send"});
+  const recusa = async () => { await send.click(); await page.waitForTimeout(400); expect(await envios(page)).toBe(0); };
+  await recusa(); // sem mexer em nada
+  await no(page, "cor").locator("input").fill("abcd"); // ainda curto: a mesma frase desde a abertura
+  await opcao(page, "plano", "c").click();
+  await expect(no(page, "cor").locator(".field-error")).toHaveText("Too short");
+  await recusa();
+  await no(page, "cor").locator("input").fill("abcde");
+  await opcao(page, "plano", "b").click();
+  await expect(no(page, "plano").locator(".field-error")).toHaveText("Pick c");
+  await recusa();
+  await opcao(page, "plano", "c").click();
+  expect(await enviar(page)).toEqual({cor: "abcde", plano: "c"});
 });
 
 for (const [titulo, consulta] of [
@@ -425,6 +431,7 @@ test("`ColorPicker`: abrir a janela não tira a cor do envio, a área muda o val
   expect(await descricao(botao)).toBe("server: seletor");
   // sem `name`, o `Field` segue como era: o botão não ganha descrição
   await expect(no(page, "sem-nome").locator("button.color-picker-trigger")).not.toHaveAttribute("aria-describedby", /./);
+  await abrir(page, "cores"); // sem o erro: a frase de abertura seguraria o envio
   await botao.click();
   await page.keyboard.press("Escape");
   expect((await enviar(page)).seletor).toBe("#00ff00");
