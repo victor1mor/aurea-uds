@@ -128,7 +128,7 @@
       "name": "generating",
       "type": "boolean",
       "default": "false",
-      "description": "The reply is being generated. With onStop, the send button becomes the stop button — the same button, so focus is kept; the icon morphs from the arrow to the square."
+      "description": "The reply is being generated. With onStop, the send button becomes the stop button — the same button; the icon morphs from the arrow to the square. Focus stays on it, except when the reply is stopped from the keyboard with an empty field: the button turns disabled, so focus moves to the field."
     },
     {
       "name": "onStop",

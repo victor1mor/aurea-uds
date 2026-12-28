@@ -3,7 +3,8 @@
 // navegador terminar o clique, e o formulário ia com o que a pessoa estava escrevendo. E um aperto que mirava o Parar pode cair
 // no botão que já é o de enviar (clique duplo, toque duplo, duas batidas na tecla, a resposta que acaba sozinha). A regra: meio
 // segundo de guarda no botão depois de um aperto em Parar, e depois que ele deixa de ser Parar; o Enter no campo passa; tecla
-// segurada nunca envia. Só o navegador mostra isso (o jsdom não prova clique, teclado nem envio de formulário). Banco:
+// segurada nunca envia. Aqui está o que o navegador mostra: o primeiro aperto, o teclado, o toque e os tempos; a regra do meio
+// segundo tem também um teste curto no jsdom (`tests/unit/parar-nao-envia.test.tsx`). Banco:
 // `apps/keyboard-probe/agentes.html`, os casos `parar-*` e vizinhos; e o exemplo "Send becomes stop" do site.
 import {expect, test, type CDPSession, type Locator, type Page} from "@playwright/test";
 
@@ -72,6 +73,19 @@ const FORMAS: Record<string, (page: Page, botao: Locator) => Promise<void>> = {
   "o toque": async (_page, botao) => { await botao.tap(); },
 };
 
+// O `onStop` do app pode falhar: o corte do envio vem antes dele, e o rascunho fica mesmo assim.
+test("o onStop do app lança um erro: o rascunho fica", async ({page}) => {
+  const erros: string[] = [];
+  page.on("pageerror", (e) => erros.push(e.message));
+  const {campo, botao, esperado} = await abrir(page, "parar-com-erro");
+  await botao.click();
+  await expect(botao).toHaveAccessibleName("Send");
+  await page.waitForTimeout(300);
+  expect(erros, "o erro do app aconteceu de verdade").toContain("onStop do app falhou");
+  await esperado(1, []);
+  await expect(campo).toHaveValue(RASCUNHO);
+});
+
 // ── O GESTO INTEIRO: o que ainda é o aperto que mirava o Parar. ────────────────────────────────────────────────────────────
 type Gesto = {cdp?: true; fazer: (page: Page, botao: Locator) => Promise<void>};
 const comHora = (fazer: (cdp: CDPSession, x: number, y: number, t: number, botao: Locator) => Promise<void>): Gesto => ({
@@ -83,7 +97,7 @@ const GESTOS: Record<string, Gesto> = {
   "clique duplo devagar (300 ms)": comHora(async (cdp, x, y, t) => { await clicarEm(cdp, x, y, t); await clicarEm(cdp, x, y, t + 0.3, 2); }),
   // a mão que treme: o segundo clique anda uns pixels, e o navegador conta dois cliques soltos (1 e 1)
   "clique duplo com a mão que anda": comHora(async (cdp, x, y, t) => { await clicarEm(cdp, x - 3, y, t); await clicarEm(cdp, x + 3, y, t + 0.15); }),
-  "toque duplo": {fazer: async (page, botao) => { const c = await centro(botao); await page.touchscreen.tap(...c); await page.touchscreen.tap(...c); }},
+  "toque duplo": comHora(async (cdp, x, y, t) => { await tocarEm(cdp, x, y, t); await tocarEm(cdp, x, y, t + 0.15); }),
   "toque duplo devagar (450 ms)": comHora(async (cdp, x, y, t) => { await tocarEm(cdp, x, y, t); await tocarEm(cdp, x, y, t + 0.45); }),
   "duas batidas no Enter": comHora(async (cdp, _x, _y, t, botao) => { await botao.focus(); await teclarEm(cdp, "Enter", t); await teclarEm(cdp, "Enter", t + 0.15); }),
   "duas batidas no Espaço": comHora(async (cdp, _x, _y, t, botao) => { await botao.focus(); await teclarEm(cdp, "Space", t); await teclarEm(cdp, "Space", t + 0.15); }),

@@ -121,13 +121,17 @@ function Compositor() {
 // que foi enviado ficam escritos na tela. Sem `espera`, o app desliga o `generating` no próprio clique (o que o exemplo do site
 // faz); com `espera`, só depois. `parado`: começa sem resposta sendo gerada. `gera`: enviar começa a geração. `anexa`: com o
 // clipe. O evento `parar:<id>` faz o que o app faz SEM um aperto no botão: a resposta acaba (`fim`), outra começa (`gerar`),
-// uma edição começa (`editar`).
-function PararSemEnviar({id, espera, parado, gera, anexa}: {id: string; espera?: number; parado?: boolean; gera?: boolean; anexa?: boolean}) {
+// uma edição começa (`editar`). `quebra`: o `onStop` do app desliga a geração e lança um erro.
+function PararSemEnviar({id, espera, parado, gera, anexa, quebra}: {id: string; espera?: number; parado?: boolean; gera?: boolean; anexa?: boolean; quebra?: boolean}) {
   const [gerando, setGerando] = useState(!parado);
   const [paradas, setParadas] = useState(0);
   const [enviados, setEnviados] = useState<string[]>([]);
   const [edicao, setEdicao] = useState<{id: string; body: string} | null>(null);
-  const parar = () => { setParadas((x) => x + 1); if (espera === undefined) setGerando(false); else window.setTimeout(() => setGerando(false), espera); };
+  const parar = () => {
+    setParadas((x) => x + 1);
+    if (espera === undefined) setGerando(false); else window.setTimeout(() => setGerando(false), espera);
+    if (quebra) throw new Error("onStop do app falhou");
+  };
   useEffect(() => {
     const porFora = (e: Event) => {
       const o = (e as CustomEvent<string>).detail;
@@ -206,6 +210,7 @@ createRoot(document.getElementById("root")!).render(<StrictMode>
       <Retratos /><CodigoRecolhido /><Abertura /><Rodape />
       <PararSemEnviar id="parar-no-clique" /><PararSemEnviar id="parar-depois" espera={150} />
       <PararSemEnviar id="enviar-so" parado /><PararSemEnviar id="enviar-e-gerar" parado gera /><PararSemEnviar id="com-anexo" parado anexa />
+      <PararSemEnviar id="parar-com-erro" quebra />
     </main>
   </AureaProvider>
 </StrictMode>);
