@@ -429,7 +429,49 @@ function ConfereDesdeAAbertura() {
   </Form>;
 }
 
+/** O servidor recusa: a N-ésima resposta acende os campos do N-ésimo item de `?erros=` (`mail+fone,fone`).
+ *  `?modo=linha` manda o objeto escrito na própria linha. */
+function Recusa() {
+  const alvos = (q.get("erros") ?? "mail").split(",");
+  const [erros, setErros] = useState<Record<string, string>>();
+  const [vez, setVez] = useState(0);
+  return <Form errors={q.get("modo") === "linha" && erros ? {...erros} : erros} onSubmit={(v) => {
+    guardar(v);
+    setTimeout(() => { setVez(vez + 1); setErros(Object.fromEntries((alvos[vez] ?? alvos.at(-1)!).split("+").map((n) => [n, `server: ${n}`]))); }, 120);
+  }}>
+    <T id="nome"><Field label="Name" name="nome" required><Input defaultValue="Ana" /></Field></T>
+    <T id="mail"><Field label="E-mail" name="mail"><Input defaultValue="ana@x" /></Field></T>
+    <T id="fone"><Field label="Phone" name="fone"><Input defaultValue="1" /></Field></T>
+    <Button type="submit">Send</Button>
+  </Form>;
+}
+
+const SliderDoApp = (p: ComponentProps<typeof Slider<number>>) => <Slider {...p} />;
+
+/** A conferência do app a cada mudança de valor, com a peça que muda por gesto. `?peca=`; `?modo=efeito` confere depois. */
+function Gesto() {
+  const peca = q.get("peca") ?? "desliza";
+  const [v, setV] = useState<any>(peca === "cor" ? "#ff0000" : peca === "arquivo" ? [] : peca === "numero" ? 5 : 40);
+  const conferir = () => ({desliza: v > 50, embrulhado: v > 50, cor: v !== "#ff0000", numero: v > 7, arquivo: v.length > 0} as Record<string, boolean>)[peca]
+    ? {x: "Not allowed"} : undefined;
+  const [guardado, setGuardado] = useState(conferir);
+  useEffect(() => { setGuardado(conferir()); }, [v]);
+  const peças: Record<string, ReactNode> = {
+    desliza: <Slider label="s" value={v} onValueChange={setV} />,
+    embrulhado: <SliderDoApp label="s" value={v} onValueChange={setV} />,
+    cor: <ColorPicker label="p" value={v} onValueChange={setV} />,
+    numero: <NumberField value={v} onValueChange={setV} />,
+    arquivo: <FileInput onChange={setV} />,
+  };
+  return <Form errors={q.get("modo") === "efeito" ? guardado : conferir()} onSubmit={guardar}>
+    <T id="x"><Field label="X" name="x">{peças[peca]}</Field></T>
+    <Button type="submit">Send</Button>
+  </Form>;
+}
+
 export const CASOS: Record<string, () => ReactNode> = {
+  recusa: () => <Recusa />,
+  gesto: () => <Gesto />,
   "desde-a-abertura": () => <ConfereDesdeAAbertura />,
   "linha-em-estado": () => <LinhaEmEstado />,
   quadro: () => <NoQuadro />,

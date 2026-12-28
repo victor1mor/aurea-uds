@@ -4,7 +4,7 @@
 // internal → system → actions → feedback → inputs → navigation → layout → data-display → resto.
 import {flushSync} from "react-dom";
 import React, {forwardRef, type ButtonHTMLAttributes, type HTMLAttributes, type InputHTMLAttributes, type SelectHTMLAttributes, type TextareaHTMLAttributes, type RefAttributes, type ReactNode, type ReactElement} from "react";
-import {valorBase, peleDoEixo, soOValor, type Responsive} from "./pure.js";
+import {valorBase, peleDoEixo, type Responsive} from "./pure.js";
 import {Combobox as BaseCombobox} from "@base-ui/react/combobox";
 import {Select as BaseSelect} from "@base-ui/react/select";
 import {Form as BaseForm} from "@base-ui/react/form";
@@ -72,6 +72,10 @@ function corDoTexto(texto:string|undefined,anterior?:Cor):Cor{
  *  ("com campos", "com trilhas" — os exemplos da referência). */
 const CorDoSeletor=React.createContext<{cor:Cor;mudar:(c:Cor,fim:boolean)=>void}|null>(null);
 
+/** Como a peça diz ao `Form` que a pessoa mudou o valor. Os eventos do navegador não bastam: o arrasto, o impulso do
+ *  `Slider` e a escolha do `Select` ao soltar o mouse não passam por tecla, clique nem digitação. */
+const MudouNaTela=React.createContext<(()=>void)|null>(null);
+
 /** O estado de cor das peças: a cor de dentro por dentro, hex por fora. Controlado, se o hex que chega é o que a peça
  *  acabou de mandar, a cor de dentro vale (com o matiz); se é outro, vira cor guardando o matiz de antes no cinza.
  *  Dentro de um `ColorPicker`, a peça sem valor próprio usa a cor DELE. */
@@ -86,7 +90,8 @@ function useCor(value:string|undefined,defaultValue:string|undefined,onValueChan
     cor=mesmo?ultimo.current:corDoTexto(value,ultimo.current);
   }
   ultimo.current=cor;
-  const avisar=(novo:Cor,fim:boolean)=>{const h=corToHex(novo);onValueChange?.(h);if(fim)onValueCommitted?.(h);};
+  const mexeu=React.useContext(MudouNaTela);
+  const avisar=(novo:Cor,fim:boolean)=>{const h=corToHex(novo);mexeu?.();onValueChange?.(h);if(fim)onValueCommitted?.(h);};
   if(doSeletor&&value===undefined&&defaultValue===undefined)return [doSeletor.cor,(novo,fim)=>{doSeletor.mudar(novo,fim);avisar(novo,fim);}];
   const mudar=(novo:Cor,fim:boolean)=>{
     ultimo.current=novo;
@@ -666,6 +671,7 @@ function useEnvioDoCampo({name,unico,controle,daCasa,disabled,descritoFinal,ref}
   const [mudancas,setMudancas]=React.useState(0);
   const mexida=React.useRef(false);
   const aviso=React.useRef<string|undefined>(undefined);
+  const mexeu=React.useContext(MudouNaTela);
   const mudou=(...args:unknown[])=>{
     if(args.length){const a=args[0] as {target?:{value?:unknown;checked?:unknown}}|null;
       let agora:string|undefined;
@@ -674,7 +680,7 @@ function useEnvioDoCampo({name,unico,controle,daCasa,disabled,descritoFinal,ref}
       catch{agora=`${Math.random()}`} // o aviso do app que não vira texto conta como mudança
       const era=aviso.current;aviso.current=agora;
       if(agora===era)return}
-    if(mexida.current)setMudancas(n=>n+1);
+    if(mexida.current){mexeu?.();setMudancas(n=>n+1)}
   };
   const avisar=React.useRef(mudou);avisar.current=mudou;
   // a mesma função em todo desenho: o componente do app que a põe na lista de um efeito não dispara de novo por ela
@@ -855,6 +861,21 @@ export function Field({label,hint,description,error,children,className,id,name,o
 //
 // O que a Aurea entrega: a pele, o `name` ligando campo a erro, e o envio com os valores já
 // coletados. O que ela NÃO entrega, e não vai: schema, regra, resolver, estado de campo.
+/** O foco vai ao primeiro campo com a frase ou inválido, na ordem da tela, como o motor faz. */
+function focarRecusa(form:HTMLFormElement){
+  const serve=(e:Element)=>e.matches('input:not([type="hidden"]),select,textarea,button,[tabindex]')&&!e.matches('[aria-hidden="true"],[tabindex="-1"],:disabled');
+  const dentro=(no:Element)=>[no,...no.querySelectorAll<HTMLElement>("*")].find(serve) as HTMLElement|undefined;
+  for(const no of form.querySelectorAll('.field,[aria-invalid="true"]')){
+    const campo=no.classList.contains("field");
+    if(campo&&!no.querySelector(":scope>.field-error"))continue;
+    const invalido=campo?no.querySelector('[aria-invalid="true"]'):no;
+    const alvo=(invalido&&dentro(invalido))||(campo?dentro(no):undefined);
+    if(!alvo)continue;
+    alvo.focus();
+    if(alvo.tagName==="INPUT")(alvo as HTMLInputElement).select();
+    return;
+  }
+}
 export function Form({errors,onSubmit,children,className,...props}:Omit<React.FormHTMLAttributes<HTMLFormElement>,"onSubmit">&RefAttributes<HTMLFormElement>&{errors?:Record<string,string|string[]>;onSubmit?:(values:Record<string,unknown>)=>void}){
   // Os valores que o motor não sabe ler: ver `valorNoNo`, antes do `Field`. Dois `Field` com o mesmo nome: o desligado
   // nunca apaga o valor do ligado.
@@ -873,7 +894,8 @@ export function Form({errors,onSubmit,children,className,...props}:Omit<React.Fo
   // enviar de novo, a resposta do envio anterior sai da frente, o app é chamado, e a frase que ainda estava na tela volta, com
   // o foco no campo, até ele dizer outra coisa. O erro que o app mostra enquanto a pessoa MEXE (a conferência dele) segura,
   // como sempre. E a frase segue sempre o app: aqui não se compara texto para escondê-la, só para saber de onde ela veio.
-  const conta=React.useRef({textos:{} as Record<string,string>,respostas:new Set<string>(),passou:false,mexendo:false,voltam:undefined as typeof errors}).current;
+  const conta=React.useRef({textos:{} as Record<string,string>,respostas:new Set<string>(),passou:false,mexendo:false,quadro:0,
+    enviado:false,focar:undefined as HTMLFormElement|undefined,voltam:undefined as typeof errors}).current;
   const [soltos,setSoltos]=React.useState<{de:typeof errors;ficam:typeof errors}>();
   React.useLayoutEffect(()=>{
     const textos:Record<string,string>={};
@@ -889,23 +911,48 @@ export function Form({errors,onSubmit,children,className,...props}:Omit<React.Fo
     conta.textos=textos;
   },[errors,conta]);
   const osQue=(fica:(nome:string)=>boolean)=>Object.fromEntries(Object.entries(errors??{}).filter(([nome])=>fica(nome)));
-  // `mexendo` só acaba no relógio da própria tecla, e não no primeiro desenho: a conferência do app num efeito vem no
-  // desenho seguinte, e é dela também.
-  const mexendo=(aviso:"onInputCapture"|"onChangeCapture"|"onBlurCapture"|"onClickCapture"|"onKeyDownCapture")=>({[aviso]:(e:never)=>{
-    conta.mexendo=true;setTimeout(()=>{conta.mexendo=false});(props[aviso] as ((e:never)=>void)|undefined)?.(e)}});
-  return <LeitoresDoForm.Provider value={leitores}>
+  // `mexendo` só acaba depois do próximo quadro, e não no primeiro desenho: a conferência do app num efeito vem no desenho
+  // seguinte, e a do arrasto o React desenha depois do evento. Quem liga é o evento do navegador E a peça da Aurea que
+  // mudou de valor (`MudouNaTela`): arrastar, o impulso e soltar um arquivo não têm tecla nem clique.
+  const mexeu=React.useCallback(()=>{
+    conta.mexendo=true;cancelAnimationFrame(conta.quadro);
+    conta.quadro=requestAnimationFrame(()=>setTimeout(()=>{conta.mexendo=false}));
+  },[conta]);
+  const mexendo=(aviso:"onInputCapture"|"onChangeCapture"|"onBlurCapture"|"onClickCapture"|"onKeyDownCapture"|"onDropCapture")=>({[aviso]:(e:never)=>{
+    mexeu();(props[aviso] as ((e:never)=>void)|undefined)?.(e)}});
+  // O motor leva o foco à recusa que chega depois do envio, na primeira vez que `errors` muda. Quando a frase volta a ele
+  // no próprio envio (abaixo), essa volta gasta a vez, e quem leva o foco é daqui, com a mesma regra.
+  React.useEffect(()=>{
+    const form=conta.focar;
+    conta.focar=undefined;
+    // no passo seguinte: o motor só acende o campo no desenho que vem depois deste
+    if(form&&Object.values(errors??{}).some(e=>[e].flat().join("")))setTimeout(()=>focarRecusa(form));
+  },[errors,conta]);
+  return <LeitoresDoForm.Provider value={leitores}><MudouNaTela.Provider value={mexeu}>
     <BaseForm errors={soltos&&soltos.de===errors?soltos.ficam:errors} onFormSubmit={enviar} className={cx("form",className)} {...props}
       {...mexendo("onInputCapture")} {...mexendo("onChangeCapture")} {...mexendo("onBlurCapture")} {...mexendo("onClickCapture")} {...mexendo("onKeyDownCapture")}
+      {...mexendo("onDropCapture")}
       onSubmitCapture={(e:React.FormEvent<HTMLFormElement>)=>{
-        conta.mexendo=false;conta.voltam=undefined;
+        conta.mexendo=false;conta.voltam=undefined;conta.enviado=false;conta.focar=undefined;
         if(conta.respostas.size){
-          const acesos=new Set([...leitores].filter(l=>l.temFrase()).map(l=>l.nome));
-          conta.voltam=osQue(nome=>!conta.respostas.has(nome)||acesos.has(nome));
-          flushSync(()=>setSoltos({de:errors,ficam:osQue(nome=>!conta.respostas.has(nome))}));
+          // o que a pessoa já apagou mexendo no campo não volta
+          const nomes=[...leitores];
+          const apagado=(nome:string)=>nomes.some(l=>l.nome===nome)&&!nomes.some(l=>l.nome===nome&&l.temFrase());
+          const voltam=osQue(nome=>!apagado(nome));
+          conta.voltam=voltam;
+          flushSync(()=>setSoltos({de:errors,ficam:osQue(nome=>!apagado(nome)&&!conta.respostas.has(nome))}));
+          // O formulário segurou o envio (outro campo): o app não foi chamado, e a tela volta ao que era. A janela é a
+          // última a ouvir o envio, depois do motor.
+          e.currentTarget.ownerDocument.defaultView?.addEventListener("submit",()=>{
+            if(!conta.enviado)setSoltos({de:errors,ficam:voltam});
+          },{once:true});
         }
         props.onSubmitCapture?.(e as never)}}
-      onSubmit={()=>{conta.passou=true;if(conta.voltam)setSoltos({de:errors,ficam:conta.voltam})}}>{children}</BaseForm>
-  </LeitoresDoForm.Provider>;
+      onSubmit={(e:React.FormEvent<HTMLFormElement>)=>{
+        conta.passou=true;conta.enviado=true;
+        if(conta.voltam){conta.focar=e.currentTarget;setSoltos({de:errors,ficam:conta.voltam})}
+      }}>{children}</BaseForm>
+  </MudouNaTela.Provider></LeitoresDoForm.Provider>;
 }
 // `formatOnBlur` é a metade de TEXTO do item L6 (máscara no campo), e a decisão de NÃO mascarar
 // enquanto se digita é pesquisada, não preferida — três medições independentes, em 15/08/2026:
@@ -1076,7 +1123,8 @@ const rolo=useNumeroQueRolaNoCampo(grupo);
 const forcar=useNumeroQueForca(grupo);
 const apertar=useSegurarQueAcelera(forcar);
 const noLimite=(lado:1|-1)=>!!grupo.current?.querySelector(lado>0?".number-field-increment":".number-field-decrement")?.hasAttribute("data-disabled");
-return <BaseNumberField.Root id={id} name={name} value={value} defaultValue={defaultValue} onValueChange={(v:number|null,d:{reason?:string})=>{rolo.aoMudar(d?.reason);onValueChange?.(v)}} min={min} max={max} step={step} format={format} locale={locale} disabled={disabled} readOnly={readOnly} required={required} className={cx("number-field",className)}>
+const mexeu=React.useContext(MudouNaTela);
+return <BaseNumberField.Root id={id} name={name} value={value} defaultValue={defaultValue} onValueChange={(v:number|null,d:{reason?:string})=>{rolo.aoMudar(d?.reason);mexeu?.();onValueChange?.(v)}} min={min} max={max} step={step} format={format} locale={locale} disabled={disabled} readOnly={readOnly} required={required} className={cx("number-field",className)}>
 {/* o degrau vai no GRUPO (o lote 135): a altura é dele, e as variáveis do degrau não passam de pai para filho */}
 <BaseNumberField.Group ref={grupo} className={cx("number-field-group",peleDoEixo("number-field",size))} data-rolling={rolo.rolando||undefined}
   // o botão do limite: o motor o deixa `disabled` (o React não entrega o toque a ele), e o toque sobe até aqui — o número força
@@ -1507,7 +1555,8 @@ function SliderDeNumero<V extends number|readonly number[]>({label,labelHidden,v
   const [interno,setInterno]=React.useState<number|readonly number[]>(()=>(defaultValue as number|readonly number[]|undefined)??min??0);
   const atualV=(controlado?value:interno) as number|readonly number[]|undefined;
   const vivo=React.useRef(atualV);vivo.current=atualV;
-  const mudar=(v:number|readonly number[])=>{if(!controlado)setInterno(v);onValueChange?.(v as V)};
+  const mexeu=React.useContext(MudouNaTela);
+  const mudar=(v:number|readonly number[])=>{if(!controlado)setInterno(v);mexeu?.();onValueChange?.(v as V)};
   const [arrastando,setArrastando]=React.useState(false);
   const [andando,setAndando]=React.useState(false);
   const segurar=React.useRef(false);
@@ -1525,7 +1574,7 @@ function SliderDeNumero<V extends number|readonly number[]>({label,labelHidden,v
     pararImpulso.current?.();setAndando(true);
     let ultimo=de;
     pararImpulso.current=animarMola(de,alvo,"smooth",(x)=>{const n=noPasso(x);if(n!==ultimo){ultimo=n;mudar(n)}},
-      {eps:passo/20,aoFim:()=>{pararImpulso.current=null;setAndando(false);if(ultimo!==alvo)mudar(alvo);onValueCommitted?.(alvo as V)}});
+      {eps:passo/20,aoFim:()=>{pararImpulso.current=null;setAndando(false);if(ultimo!==alvo)mudar(alvo);mexeu?.();onValueCommitted?.(alvo as V)}});
   });
   const aoApertar=()=>{
     pararImpulso.current?.();pararImpulso.current=null;setAndando(false);setArrastando(true);
@@ -1534,7 +1583,7 @@ function SliderDeNumero<V extends number|readonly number[]>({label,labelHidden,v
   };
   const rolar=!arrastando&&!andando;
   return <BaseSlider.Root ref={raiz} id={id} name={name} aria-labelledby={idDoRotulo} aria-disabled={disabled||undefined} value={atualV} defaultValue={undefined}
-    onValueChange={(v:unknown)=>mudar(v as number|readonly number[])} onValueCommitted={(v:unknown)=>{if(segurar.current){segurar.current=false;return}onValueCommitted?.(v as V)}}
+    onValueChange={(v:unknown)=>mudar(v as number|readonly number[])} onValueCommitted={(v:unknown)=>{if(segurar.current){segurar.current=false;return}mexeu?.();onValueCommitted?.(v as V)}}
     onPointerDown={aoApertar}
     min={min} max={max} step={step} largeStep={largeStep} orientation={orientation} disabled={disabled} format={format} locale={locale}
     className={cx("slider",elastico&&"slider-elastic",className)}>
@@ -2024,9 +2073,10 @@ export function Combobox({items,value,defaultValue,onValueChange,name,required,p
     relogio.current=setTimeout(()=>{relogio.current=null;busca.current?.(v)},searchDelay);
   };
   // O lote 140: o escolhido sobe ao campo, saindo do borrão (só quando a pessoa escolhe uma opção).
+  const mexeu=React.useContext(MudouNaTela);
   const aoEscolher=(v:ComboboxOption|null,d:{reason:string})=>{
     if(v&&d.reason==="item-press")subirAoCampo(campo.current,v.label);
-    onValueChange?.(v);
+    mexeu?.();onValueChange?.(v);
   };
   return <BaseCombobox.Root items={items} value={value} defaultValue={defaultValue} onValueChange={aoEscolher} name={name} required={required} disabled={disabled} itemToStringLabel={(i:ComboboxOption)=>i.label} itemToStringValue={(i:ComboboxOption)=>i.value}
     filter={onSearchChange?null:undefined} onInputValueChange={aoDigitar} onOpenChange={(o:boolean)=>setAberto(o)}>
@@ -2079,7 +2129,8 @@ export function MultiCombobox({items,value,defaultValue,onValueChange,name,requi
   const inputId=id??autoId;
   const [texto,setTexto]=React.useState("");
   const etiquetas=React.useRef<HTMLDivElement>(null);
-  return <BaseCombobox.Root multiple items={items} value={value} defaultValue={defaultValue} onValueChange={soOValor(onValueChange)} name={name} required={required} disabled={disabled} itemToStringLabel={(i:ComboboxOption)=>i.label} itemToStringValue={(i:ComboboxOption)=>i.value} filter={onInputChange?null:undefined} onInputValueChange={(v:string,d:{reason:string})=>{setTexto(v);if(onInputChange&&d.reason!=="item-press")onInputChange(v)}}>
+  const mexeu=React.useContext(MudouNaTela);
+  return <BaseCombobox.Root multiple items={items} value={value} defaultValue={defaultValue} onValueChange={(v:ComboboxOption[])=>{mexeu?.();onValueChange?.(v)}} name={name} required={required} disabled={disabled} itemToStringLabel={(i:ComboboxOption)=>i.label} itemToStringValue={(i:ComboboxOption)=>i.value} filter={onInputChange?null:undefined} onInputValueChange={(v:string,d:{reason:string})=>{setTexto(v);if(onInputChange&&d.reason!=="item-press")onInputChange(v)}}>
     <div className={cx("field",className)}>
       {label&&<label className="label" htmlFor={inputId}>{label}</label>}
       <BaseCombobox.InputGroup className="combobox-multi">
@@ -2169,9 +2220,11 @@ export const Select=forwardRef<HTMLButtonElement,SelectProps>(function Select({i
   const [interno,setInterno]=React.useState<string|null|undefined>(inicial);
   const nome=React.useRef<HTMLSpanElement>(null);
   useValorQueChega(nome,value!==undefined?value:interno,planas.map(o=>o.value));
+  const mexeu=React.useContext(MudouNaTela);
   const mudar=(v:string|null)=>{
     setInterno(v);
     const valor=v??"";
+    mexeu?.();
     onValueChange?.(valor);
     onChange?.({target:{value:valor,name},currentTarget:{value:valor,name}});
   };

@@ -183,6 +183,103 @@ test("11: a frase que já estava lá quando o formulário abriu segura o envio, 
   expect(await enviar(page)).toEqual({cor: "abcde", plano: "c"});
 });
 
+// ── A terceira volta da auditoria (28/12/2026): o foco, as frases e o gesto, como na publicada ─────────────────────
+
+for (const modo of ["estado", "linha"]) {
+  test(`toda recusa que chega depois de um envio leva o foco ao campo com erro (${modo})`, async ({page}) => {
+    await abrir(page, "recusa", `&modo=${modo}&erros=mail,mail,mail,fone`);
+    const mail = no(page, "mail").locator("input"), fone = no(page, "fone").locator("input");
+    const send = page.getByRole("button", {name: "Send"});
+    const recusado = async (n: number, campo: typeof mail) => { await expect.poll(() => envios(page)).toBe(n); await expect(campo).toBeFocused(); };
+    await send.click();
+    await recusado(1, mail);
+    await mail.fill("b");
+    await send.click();
+    await expect(no(page, "mail").locator(".field-error")).toHaveText("server: mail");
+    await recusado(2, mail);
+    await send.click(); // sem mexer: a mesma frase de novo
+    await page.waitForTimeout(300);
+    await recusado(3, mail);
+    await send.click(); // sem mexer, e a recusa passa para outro campo
+    await expect(no(page, "fone").locator(".field-error")).toHaveText("server: fone");
+    await recusado(4, fone);
+  });
+}
+
+for (const modo of ["estado", "linha"]) {
+  test(`o envio que o formulário segura não apaga as frases do servidor (${modo})`, async ({page}) => {
+    await abrir(page, "recusa", `&modo=${modo}&erros=mail%2Bfone`);
+    const send = page.getByRole("button", {name: "Send"});
+    const frase = (n: string) => no(page, n).locator(".field-error");
+    await send.click();
+    await expect(frase("fone")).toHaveText("server: fone");
+    await no(page, "nome").locator("input").fill("");
+    await send.click();
+    await page.waitForTimeout(300);
+    expect(await envios(page)).toBe(1);
+    await expect(no(page, "nome").locator("input")).toBeFocused();
+    await expect(frase("mail")).toHaveText("server: mail");
+    await expect(frase("fone")).toHaveText("server: fone");
+    await expect(no(page, "mail").locator("input")).toHaveAttribute("aria-invalid", "true");
+    await no(page, "nome").locator("input").fill("Bia");
+    await send.click();
+    await expect.poll(() => envios(page)).toBe(2);
+  });
+}
+
+const centro = async (alvo: Locator, fx = 0.5) => { const b = (await alvo.boundingBox())!; return {x: b.x + b.width * fx, y: b.y + b.height / 2}; };
+const arrastarDevagar = async (page: Page, de: {x: number; y: number}, dx: number) => {
+  await page.mouse.move(de.x, de.y);
+  await page.mouse.down();
+  for (let i = 1; i <= 5; i++) { await page.waitForTimeout(60); await page.mouse.move(de.x + (dx * i) / 5, de.y); }
+  await page.waitForTimeout(150);
+  await page.mouse.up();
+};
+const trilha = (page: Page) => no(page, "x").locator(".slider-control, .slider-track").first();
+const GESTOS: [string, string, (page: Page) => Promise<unknown>][] = [
+  ["`Slider`, clique na trilha", "&peca=desliza", async (page) => { const p = await centro(trilha(page), 0.85); await page.mouse.click(p.x, p.y); }],
+  ["`Slider`, arrastado devagar", "&peca=desliza", async (page) => arrastarDevagar(page, await centro(no(page, "x").locator(".slider-thumb")), 120)],
+  ["`Slider` embrulhado pelo app", "&peca=embrulhado", async (page) => arrastarDevagar(page, await centro(no(page, "x").locator(".slider-thumb")), 120)],
+  ["`Slider`, com a conferência num efeito", "&peca=desliza&modo=efeito", async (page) => arrastarDevagar(page, await centro(no(page, "x").locator(".slider-thumb")), 120)],
+  ["`Slider`, arrastado com o dedo", "&peca=desliza", async (page) => {
+    const {x, y} = await centro(no(page, "x").locator(".slider-thumb"));
+    const cdp = await page.context().newCDPSession(page);
+    await cdp.send("Input.dispatchTouchEvent", {type: "touchStart", touchPoints: [{x, y}]});
+    for (let i = 1; i <= 5; i++) { await page.waitForTimeout(60); await cdp.send("Input.dispatchTouchEvent", {type: "touchMove", touchPoints: [{x: x + i * 24, y}]}); }
+    await cdp.send("Input.dispatchTouchEvent", {type: "touchEnd", touchPoints: []});
+  }],
+  ["a área de cor do `ColorPicker`, arrastada", "&peca=cor", async (page) => {
+    await no(page, "x").locator("button.color-picker-trigger").click();
+    const area = page.locator(".color-picker-popover .color-area").first();
+    await page.waitForTimeout(400);
+    await arrastarDevagar(page, await centro(area, 0.6), -60);
+    await page.keyboard.press("Escape");
+  }],
+  ["`NumberField`, o botão de somar segurado", "&peca=numero", async (page) => {
+    const p = await centro(no(page, "x").locator("button").last());
+    await page.mouse.move(p.x, p.y);
+    await page.mouse.down();
+    await page.waitForTimeout(900);
+    await page.mouse.up();
+  }],
+  ["`FileInput`, um arquivo solto na área", "&peca=arquivo", async (page) => {
+    const dados = await page.evaluateHandle(() => { const d = new DataTransfer(); d.items.add(new File(["x"], "a.txt", {type: "text/plain"})); return d; });
+    await no(page, "x").locator(".dropzone").dispatchEvent("drop", {dataTransfer: dados});
+  }],
+];
+for (const [titulo, consulta, gesto] of GESTOS) {
+  test(`a frase que o app mostra depois de um envio bom segura o próximo: ${titulo}`, async ({page}) => {
+    await abrir(page, "gesto", consulta);
+    await enviar(page);
+    await gesto(page);
+    await expect(no(page, "x").locator(".field-error")).toHaveText("Not allowed");
+    await page.waitForTimeout(400); // o que se prova é um envio que NÃO acontece
+    await page.getByRole("button", {name: "Send"}).click();
+    await page.waitForTimeout(400);
+    expect(await envios(page)).toBe(1);
+  });
+}
+
 for (const [titulo, consulta] of [
   ["na linha", "&servidor=linha"],
   ["em estado", "&servidor=estado"],
