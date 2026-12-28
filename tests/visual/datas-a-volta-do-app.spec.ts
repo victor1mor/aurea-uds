@@ -363,3 +363,31 @@ test("a letra do nome na língua continua valendo · el-GR (π.μ. e μ.μ.)", a
     await expect(app(b)).toHaveText(valor);
   }
 });
+
+// ── A SETA COM O APP QUE REDESENHA E RESPONDE DEPOIS ─────────────────────────────────────────────────────────────────────
+// o valor velho volta à tela na hora; quando a resposta chega ela aparece, com o foco ainda dentro
+for (const [jeito, nome] of [["salvando", "em 60 ms"], ["salvando-lento", "em 200 ms"]]) {
+  test(`setas com o app que redesenha e responde ${nome}: cada uma aparece, e três somam três`, async ({page}) => {
+    const b = await abrir(page, "data", jeito);
+    await parte(b, "day").focus();
+    for (const dia of ["16", "17", "18"]) {
+      await page.keyboard.press("ArrowUp");
+      await expect(app(b)).toHaveText(`2026-4-${dia}`);
+      await expect(parte(b, "day")).toHaveText(dia);
+      await expect(formulario(b)).toHaveValue(`2026-04-${dia}`);
+    }
+    await expect(parte(b, "day")).toBeFocused();
+  });
+}
+
+// a data pela metade também fica quando o app tinha recusado antes
+test("a data pela metade continua na tela quando o app tinha recusado", async ({page}) => {
+  const b = await abrir(page, "data", "filtro-null");
+  await parte(b, "year").focus();
+  await page.keyboard.type("20");
+  await expect(app(b)).toHaveText("null");
+  await parte(b, "day").focus();
+  await page.keyboard.press("Backspace");
+  await sair(page);
+  await expect(tela(b)).toHaveText(["––", "04", "0020"]);
+});

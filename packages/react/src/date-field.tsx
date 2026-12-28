@@ -84,6 +84,8 @@ function useRolar(ref: React.RefObject<HTMLElement | null>, chave: unknown, sent
  *     o servidor): a tela fica, e se acerta ao sair se ele parar aí;
  *  4. a mesma data num objeto novo → com o foco dentro, nada; com o foco fora, vale a do app;
  *  5. o resto → o app trocou por conta própria: a tela é a dele, e os algarismos recomeçam.
+ *  Quando o valor do app vai para a tela, o assunto acabou: o campo esquece o que mandou (senão a resposta atrasada, depois de
+ *  o valor velho ter aparecido, parece a segunda resposta e não aparece).
  *  Tudo em ESTADO: um desenho que o React joga fora (Suspense, `startTransition`) não deixa rastro. */
 type Memoria = {tela: Valores; objeto: unknown; chave: string | null | undefined; mandados: (string | null)[]; voltaram: number;
   rastro: number; digitando: boolean; difere: boolean; emUso: boolean; trocas: number};
@@ -98,14 +100,14 @@ function useMemoria({objeto, chave: bruta, daProp, comeco, texto}: {objeto: unkn
   const chave = bruta === undefined && m.chave !== undefined ? null : bruta;
   if (objeto !== m.objeto) {
     const veio = chave ?? null, i = m.mandados.indexOf(veio, m.voltaram), falta = m.voltaram < m.mandados.length;
-    const doApp: Memoria = {...m, objeto, chave, tela: daProp(), voltaram: m.mandados.length, difere: false};
+    const doApp: Memoria = {...m, objeto, chave, tela: daProp(), mandados: [], voltaram: 0, difere: false};
     setM(i >= 0 ? {...m, objeto, chave, voltaram: i + 1, rastro: m.rastro + 1, difere: false}
       : falta ? (chave && !m.digitando ? doApp
         : {...m, objeto, chave, voltaram: chave === m.chave ? m.voltaram : m.mandados.length, difere: true})
       : m.mandados.includes(veio) ? {...m, objeto, chave, difere: veio !== texto(m.tela)}
       : m.rastro ? (chave && !m.digitando ? doApp : {...m, objeto, chave, difere: true})
       : chave && chave === m.chave && m.emUso ? {...m, objeto}
-      : {...doApp, mandados: [], voltaram: 0, trocas: m.trocas + 1});
+      : {...doApp, trocas: m.trocas + 1});
   }
   React.useLayoutEffect(() => { algarismos.current = ""; }, [m.trocas]);
   React.useEffect(() => {
