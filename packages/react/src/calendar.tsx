@@ -208,14 +208,16 @@ export interface DatePickerBase {
   "aria-invalid"?: boolean | "true" | "false";
 }
 export type DatePickerProps = DatePickerBase & (
-  {range?: false; mode?: "date"; value?: Date; defaultValue?: Date; onChange?: (d: Date) => void} |
-  {range: true; mode?: "date"; value?: DateRange; defaultValue?: DateRange; onChange?: (r: DateRange) => void} |
+  // `null` é o VAZIO que o app controla (é com ele que se limpa); `undefined` deixa a peça guardar a escolha.
+  {range?: false; mode?: "date"; value?: Date | null; defaultValue?: Date | null; onChange?: (d: Date) => void} |
+  {range: true; mode?: "date"; value?: DateRange | null; defaultValue?: DateRange | null; onChange?: (r: DateRange) => void} |
   /** `mode="time"` (o lote 139 — o nome do nativo): a HORA, digitada por partes (o `TimeField`), sem calendário. O valor
    *  é um `Date`: a hora e o minuto mudam, o dia fica o do `value` (ou o de hoje). */
   {range?: false; mode: "time"; value?: Date; defaultValue?: Date; onChange?: (d: Date) => void});
 
-// A data do formulário pela data LOCAL: `toISOString` passa por UTC e, à noite no Brasil, daria o dia seguinte.
-const dataIso = (d: Date) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// A data do formulário pela data LOCAL: `toISOString` passa por UTC e, à noite no Brasil, daria o dia seguinte. O ano vai
+// com quatro algarismos, como no `DateField`: o ano 26 é "0026".
+const dataIso = (d: Date) => `${String(d.getFullYear()).padStart(4, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 // A língua vem do `locale`, a MESMA que o calendário usa, e nunca do ambiente: com a língua do ambiente, o
 // servidor escrevia "12 de ago. de 2026" e o navegador "Aug 12, 2026" — medido em 13/10/2026, erro de
 // hidratação 418 no catálogo. Sem `locale`, inglês, como o motor (a regra da casa do `agents.tsx`: padrão fixo).
@@ -259,8 +261,9 @@ function DataDoDatePicker(props: DatePickerProps) {
   const cliques = React.useRef(0);
   const gatilho = React.useRef<HTMLButtonElement>(null);
   const [idDoRotulo, setIdDoRotulo] = React.useState<string>();
-  const [interno, setInterno] = React.useState<Date | DateRange | undefined>(props.defaultValue);
-  const valor = props.value !== undefined ? props.value : interno;
+  const [interno, setInterno] = React.useState<Date | DateRange | undefined>(props.defaultValue ?? undefined);
+  // O `null` do app vence o que a peça guardou (limpa); daqui para baixo, o vazio é um só.
+  const valor = (props.value !== undefined ? props.value : interno) ?? undefined;
   const formatar = format ?? ((d: Date) => formatoPadrao(d, locale));
   // FECHA UM INSTANTE DEPOIS DE ESCOLHER (o lote 139): o tempo base da folha, para a escolha que desliza assentar à vista
   // antes de a janela sair. Com menos movimento (ou sem a folha), fecha na hora, como antes.

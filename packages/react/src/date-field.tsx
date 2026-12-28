@@ -44,6 +44,12 @@ function pedacos(locale: string, hora: boolean, hora12: boolean | undefined): Pe
   return lista;
 }
 const diasNoMes = (ano: number | null, mes: number | null) => mes == null ? 31 : new Date(ano ?? 2000, mes, 0).getDate();
+/** A data das três partes. O `new Date(ano, …)` soma 1900 a todo ano de 0 a 99 — "26" virava 1926 —; o `setFullYear` não. */
+const dataDe = (ano: number, mes: number, dia: number) => {
+  const d = new Date(ano, mes - 1, dia);
+  d.setFullYear(ano, mes - 1, dia);
+  return d;
+};
 const nomeDaParte = (locale: string, tipo: Tipo) => {
   try { return new Intl.DisplayNames(locale, {type: "dateTimeField"}).of(tipo === "dayPeriod" ? "dayPeriod" : tipo) ?? tipo; }
   catch { return tipo; }
@@ -78,7 +84,9 @@ function Segmento({parte, valor, locale, periodos, desativado, invalido, aoMudar
   const passo = (d: 1 | -1) => {
     digitado.current = "";
     const de = valor ?? (d > 0 ? max : min);
-    const novo = de + d > max ? min : de + d < min ? max : de + d;
+    // O ANO VAZIO parte do ano de hoje, como no campo de data do navegador (dando a volta, a seta dava 0001 ou 9999).
+    const novo = valor == null && tipo === "year" ? Math.min(max, Math.max(min, new Date().getFullYear()))
+      : de + d > max ? min : de + d < min ? max : de + d;
     sentido.current = d;
     aoMudar(novo, false, d);
   };
@@ -221,7 +229,7 @@ export function DateField(props: DateFieldProps) {
     const fixo = {...v, day: dia};
     if (controlado) setPartesDoControlado(fixo); else setInterno(fixo);
     const antes = valores.day != null && valores.month != null && valores.year != null;
-    if (completa) props.onChange?.(new Date(year!, month! - 1, dia!));
+    if (completa) props.onChange?.(dataDe(year!, month!, dia!));
     else if (antes) props.onChange?.(null);
   };
   const {day, month, year} = valores;

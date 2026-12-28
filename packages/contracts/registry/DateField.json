@@ -46,7 +46,7 @@
       "Backspace",
       "Tab"
     ],
-    "keyboardNote": "Measured in a browser on 03/12/2026 (Chromium, real key presses on the field, lote 139 bench): ArrowUp and ArrowDown step the focused part and wrap (month 1 -> 12 -> 11); Home and End go to its minimum and maximum; typing a number fills the part and, once it is full, focus moves to the next part; Backspace erases, and on an empty part goes back to the previous one; ArrowLeft and ArrowRight move between the parts (reversed in right-to-left writing); each part is a Tab stop. The same rules are covered in tests/unit/lote139-escolha.test.tsx."
+    "keyboardNote": "Measured in a browser on 03/12/2026 (Chromium, real key presses on the field, lote 139 bench): ArrowUp and ArrowDown step the focused part and wrap (month 1 -> 12 -> 11), and on an empty year either arrow starts at the current year (tests/visual/datas-ano-e-limpar.spec.ts);Home and End go to its minimum and maximum; typing a number fills the part and, once it is full, focus moves to the next part; Backspace erases, and on an empty part goes back to the previous one; ArrowLeft and ArrowRight move between the parts (reversed in right-to-left writing); each part is a Tab stop. The same rules are covered in tests/unit/lote139-escolha.test.tsx."
   },
   "dependencies": {
     "engine": "none",
@@ -80,7 +80,7 @@
       "name": "onChange",
       "type": "(date: Date | null) => void",
       "default": "—",
-      "description": "Called with the date once day, month and year are all filled, and with null when one of them is erased."
+      "description": "Called with the date once day, month and year are all filled, and with null when one of them is erased. Like the browser's date input, it is called on each digit of the year, so it receives the years 2, 20 and 202 before 2026; the year is the one on screen, and two digits are not expanded (26 is the year 0026)."
     },
     {
       "name": "locale",
