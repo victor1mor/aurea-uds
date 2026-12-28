@@ -54,6 +54,9 @@ for (const theme of ["dark", "light"] as const) {
           const selo = p.locator(".inicio-palco .inicio-versao");
           await expect(selo).toHaveText(`v${VERSAO}`);
           await selo.evaluate((el) => { el.textContent = "v0.0.0"; });
+          // O MASCOTE FORA DA FOTO (28/12/2026): ele anda pela abertura, e cada captura o pegaria noutro lugar. Quem o
+          // prova é o `site-mascote.spec.ts`.
+          await p.addStyleTag({content: ".mascote,.mascote-cauda,.mascote-faisca,.mascote-botao{display:none}"});
         }
         // A FOTO MAIOR QUE A TELA (14/10/2026): a seção dos tokens passou de 16.198 para 19.595px com o site novo, e a
         // CI não conseguiu duas capturas iguais seguidas — uma saía cortada (as duas idênticas até a linha 18.857,
