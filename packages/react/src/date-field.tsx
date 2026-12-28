@@ -54,8 +54,6 @@ type Valores = Partial<Record<Tipo, number | null>>;
 /** A data que EXISTE: o dia que passa do fim do mês (31/02, ou 29/02 fora do ano bissexto) desce ao último dia dele. */
 const queExiste = (v: Valores): Valores => v.day != null && v.month != null && v.year != null && v.day > diasNoMes(v.year, v.month)
   ? {...v, day: diasNoMes(v.year, v.month)} : v;
-/** A data como texto, para comparar pelo que ela É (o app pode mandar um objeto novo a cada desenho). */
-const chaveDe = (v: Valores) => `${v.year}-${v.month}-${v.day}`;
 const nomeDaParte = (locale: string, tipo: Tipo) => {
   try { return new Intl.DisplayNames(locale, {type: "dateTimeField"}).of(tipo === "dayPeriod" ? "dayPeriod" : tipo) ?? tipo; }
   catch { return tipo; }
@@ -75,19 +73,44 @@ function useRolar(ref: React.RefObject<HTMLElement | null>, chave: unknown, sent
   }, [chave]);
 }
 
-/** Os algarismos que se estão digitando. Eles RECOMEÇAM quando o app troca o valor por conta própria; a resposta dele a
- *  uma tecla (no mesmo desenho) e um valor que o campo já mandou (o app que responde com atraso) não são isso. */
-function useDigitacao(doApp: string | null | undefined) {
+/** QUEM MANDA NA TELA: a pessoa enquanto digita, o app quando troca o valor por conta própria. O campo anota o que mandou
+ *  e o app ainda não devolveu (`esperando`, com o `null` também). Quando o valor do app muda:
+ *  1. é um dos que esperam → é a resposta, na hora ou atrasada: a tela e os algarismos ficam como estão;
+ *  2. há algo esperando e veio OUTRA coisa → o app recusou ou acertou: digitando, a tela fica como a pessoa escreveu e se
+ *     acerta com o app ao sair do campo (o formulário leva desde já o do app, até ele devolver o que se escreveu); com
+ *     seta, Home ou End, aparece na hora. Se o valor do app é o MESMO de antes (só o objeto é novo: o app que redesenha
+ *     ao marcar "salvando"), a resposta ainda pode vir, e o que espera continua esperando;
+ *  3. a mesma data num objeto novo, sem nada esperando → com o foco dentro, nada; com o foco fora, vale a do app;
+ *  4. o resto → o app trocou por conta própria: a tela é a dele, e os algarismos recomeçam.
+ *  Tudo em ESTADO: um desenho que o React joga fora (Suspense, `startTransition`) não deixa rastro. */
+type Memoria = {tela: Valores; objeto: unknown; chave: string | null | undefined; esperando: (string | null)[];
+  digitando: boolean; difere: boolean; emUso: boolean; trocas: number};
+function useMemoria({objeto, chave: bruta, daProp, comeco, texto}: {objeto: unknown; chave: string | null | undefined;
+  daProp: () => Valores; comeco: () => Valores; texto: (v: Valores) => string | null}) {
+  const [m, setM] = React.useState<Memoria>(() => ({tela: comeco(), objeto, chave: bruta, esperando: [], digitando: false,
+    difere: false, emUso: false, trocas: 0}));
   const algarismos = React.useRef("");
-  const respondendo = React.useRef(false);
-  const mandados = React.useRef(new Set<string>());
-  React.useLayoutEffect(() => {
-    if (!respondendo.current && !(doApp && mandados.current.has(doApp))) algarismos.current = "";
-  }, [doApp]);
-  React.useLayoutEffect(() => { respondendo.current = false; });
-  return {algarismos,
-    mandar: (valor: string | null) => { respondendo.current = true; if (valor) mandados.current.add(valor); },
-    esquecer: () => mandados.current.clear()};
+  // `undefined` DEPOIS de um valor é o app limpando, como o `null`; sem nunca ter mandado valor, a peça guarda o dela.
+  const chave = bruta === undefined && m.chave !== undefined ? null : bruta;
+  if (objeto !== m.objeto) {
+    const i = m.esperando.indexOf(chave ?? null);
+    const doApp: Memoria = {...m, objeto, chave, tela: daProp(), esperando: [], difere: false};
+    setM(i >= 0 ? {...m, objeto, chave, esperando: m.esperando.slice(i + 1), difere: false}
+      : m.esperando.length ? (chave && !m.digitando ? doApp
+        : {...m, objeto, chave, esperando: chave === m.chave ? m.esperando : [], difere: true})
+      : chave && chave === m.chave && m.emUso ? {...m, objeto}
+      : {...doApp, trocas: m.trocas + 1});
+  }
+  React.useLayoutEffect(() => { algarismos.current = ""; }, [m.trocas]);
+  return {tela: m.tela, algarismos,
+    campo: (m.difere ? m.chave : texto(m.tela)) ?? "",
+    /** A tecla: o que fica na tela e o que se manda ao app (`undefined`: nada). O `difere` não muda aqui: o app que recusa
+     *  de novo devolve o mesmo valor, sem desenho nenhum, e o formulário continua levando o dele. */
+    escrever: (tela: Valores, digitando: boolean, mandou: string | null | undefined) => setM(x =>
+      ({...x, tela, digitando, esperando: mandou === undefined ? x.esperando : [...x.esperando, mandou]})),
+    entrar: () => setM(x => x.emUso ? x : {...x, emUso: true}),
+    sair: () => setM(x => ({...x, emUso: false, esperando: [], difere: false,
+      tela: x.difere && (x.chave || texto(x.tela)) ? daProp() : queExiste(x.tela)}))};
 }
 
 function Segmento({parte, limite = parte.max, valor, locale, periodos, desativado, invalido, algarismos, aoMudar, aoAndar, rtl, primeiro}: {
@@ -177,9 +200,10 @@ interface Comum {
 }
 
 /** O motor: as partes, o foco entre elas e o valor montado quando todas estão preenchidas. */
-function CampoPorPartes({hora, hora12, valores, algarismos, aoMudar, aoSairDoCampo, campo, props}: {
+function CampoPorPartes({hora, hora12, valores, algarismos, aoMudar, aoEntrar, aoSairDoCampo, campo, props}: {
   hora: boolean; hora12?: boolean; valores: Valores; algarismos: React.RefObject<string>;
-  aoMudar: (v: Valores, digitando: boolean) => void; aoSairDoCampo: () => void; campo: string; props: Comum}) {
+  aoMudar: (v: Valores, digitando: boolean, fechouOAno: boolean) => void; aoEntrar: () => void; aoSairDoCampo: () => void; campo: string;
+  props: Comum}) {
   const {locale = "en-US", disabled, size, name, id, className} = props;
   const lista = React.useMemo(() => pedacos(locale, hora, hora12), [locale, hora, hora12]);
   const periodos = React.useMemo((): [string, string] => {
@@ -199,7 +223,7 @@ function CampoPorPartes({hora, hora12, valores, algarismos, aoMudar, aoSairDoCam
   return <div ref={raiz} role="group" id={id} aria-label={props["aria-label"]} aria-labelledby={props["aria-labelledby"]}
     aria-describedby={props["aria-describedby"]} aria-disabled={disabled || undefined} aria-invalid={invalido || undefined}
     data-disabled={disabled ? "" : undefined}
-    onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) aoSairDoCampo(); }}
+    onFocus={aoEntrar} onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) aoSairDoCampo(); }}
     className={cx("input", "date-field", peleDoEixo("input", size), className)}
     onMouseDown={e => {
       // Clicar no campo fora das partes leva o foco à primeira vazia (ou à primeira), como nas referências.
@@ -214,8 +238,8 @@ function CampoPorPartes({hora, hora12, valores, algarismos, aoMudar, aoSairDoCam
           limite={p.parte.tipo === "day" ? diasNoMes(valores.year ?? null, valores.month ?? null) : undefined}
           valor={valores[p.parte.tipo]} locale={locale} periodos={periodos} desativado={disabled} invalido={invalido} rtl={rtl}
           aoMudar={(v, completa, _sentido, digitando) => {
-            // O ano com os quatro algarismos fecha a digitação: aí o dia se acerta na tela.
-            aoMudar({...valores, [p.parte.tipo]: v}, !!digitando && !(p.parte.tipo === "year" && completa));
+            // O ano com os quatro algarismos: aí o dia se acerta na tela. Para o app continua sendo digitação, e não uma seta.
+            aoMudar({...valores, [p.parte.tipo]: v}, !!digitando, !!digitando && p.parte.tipo === "year" && completa);
             if (completa) andar(segmentos()[partes.indexOf(p.parte)] ?? null, 1);
           }}
           aoAndar={d => andar(segmentos()[partes.indexOf(p.parte)] ?? null, d)} />)}
@@ -239,38 +263,25 @@ const daData = (d: Date | null | undefined): Valores => d ? {day: d.getDate(), m
  * vencimento); para escolher num calendário, o `DatePicker`.
  */
 export function DateField(props: DateFieldProps) {
-  const doApp = props.value === undefined ? undefined : props.value === null ? null : chaveDe(daData(props.value));
+  const texto = (v: Valores) => {
+    const {day, month, year} = queExiste(v);
+    return day != null && month != null && year != null
+      ? `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}` : null;
+  };
   // UMA memória só, controlado ou não: o que está na tela.
-  const [valores, setValores] = React.useState<Valores>(() => daData(props.value !== undefined ? props.value : props.defaultValue));
-  // O valor anterior do app mora em ESTADO: um desenho que o React joga fora (Suspense, `startTransition`) não o anota.
-  const [anterior, setAnterior] = React.useState(doApp);
-  if (doApp !== anterior) {
-    setAnterior(doApp);
-    // O app que devolve a data que acabou de receber não apaga o que está escrito (o 31/04 que ainda se digita); uma data
-    // DIFERENTE da que está na tela manda em tudo, e o `null` limpa a data que estava completa. `undefined` DEPOIS de uma
-    // data é o app limpando, como o `null`; sem nunca ter mandado data, a peça guarda a dela.
-    const eco = !!props.value && chaveDe(queExiste(valores)) === doApp;
-    const manda = doApp !== undefined || !!anterior;
-    if (manda && !eco && (props.value || Object.values(valores).every(v => v != null))) setValores(daData(props.value));
-  }
-  const {algarismos, mandar, esquecer} = useDigitacao(doApp);
-  const mudar = (v: Valores, digitando: boolean) => {
-    const existe = queExiste(v);
-    const {day, month, year} = existe;
-    const completa = day != null && month != null && year != null;
+  const {tela, algarismos, campo, escrever, entrar, sair} = useMemoria({objeto: props.value, texto,
+    chave: props.value ? texto(daData(props.value)) : props.value, daProp: () => daData(props.value),
+    comeco: () => daData(props.value !== undefined ? props.value : props.defaultValue)});
+  const mudar = (v: Valores, digitando: boolean, fechouOAno: boolean) => {
+    const existe = queExiste(v), agora = texto(existe), avisa = agora !== null || texto(tela) !== null;
     // ENQUANTO SE DIGITA, a tela guarda o que a pessoa escreveu: o mês e o ano que estão nela podem ser os de antes (o
     // "31" por cima de 15/04 descia para 30, e o "29/02/2024" por cima de 2026 para 28). O app e o formulário recebem
     // sempre uma data que existe; o dia se acerta com o ano inteiro, ao sair do campo ou na primeira seta.
-    setValores(digitando ? v : existe);
-    const antes = valores.day != null && valores.month != null && valores.year != null;
-    if (completa) { mandar(chaveDe(existe)); props.onChange?.(dataDe(year!, month!, day!)); }
-    else if (antes) { mandar(null); props.onChange?.(null); }
+    escrever(digitando && !fechouOAno ? v : existe, digitando, avisa && props.onChange ? agora : undefined);
+    if (avisa) props.onChange?.(agora ? dataDe(existe.year!, existe.month!, existe.day!) : null);
   };
-  const sair = () => { setValores(queExiste); esquecer(); };
-  const {day, month, year} = queExiste(valores);
-  const campo = day != null && month != null && year != null
-    ? `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}` : "";
-  return <CampoPorPartes hora={false} valores={valores} algarismos={algarismos} aoMudar={mudar} aoSairDoCampo={sair} campo={campo} props={props} />;
+  return <CampoPorPartes hora={false} valores={tela} algarismos={algarismos} aoMudar={mudar} aoEntrar={entrar}
+    aoSairDoCampo={sair} campo={campo} props={props} />;
 }
 
 // ── TimeField ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -298,32 +309,25 @@ const doze = (locale: string, ciclo?: 12 | 24) => ciclo ? ciclo === 12
 export function TimeField(props: TimeFieldProps) {
   const locale = props.locale ?? "en-US";
   const em12 = doze(locale, props.hourCycle);
-  // Uma memória só e o valor anterior em estado, como no `DateField`.
-  const [valores, setValores] = React.useState<Valores>(() => daHora(props.value !== undefined ? props.value : props.defaultValue, em12));
-  const [anterior, setAnterior] = React.useState(props.value);
-  if (props.value !== anterior) {
-    setAnterior(props.value);
-    // O `DatePicker mode="time"` manda `limparSempre` (de dentro, fora do tipo): lá a hora apagada não chega ao app, e
-    // todo `null` dele é um "limpar" — também o da hora que ficou pela metade. `undefined` DEPOIS de uma hora limpa como
-    // o `null`.
-    const {limparSempre} = props as {limparSempre?: boolean};
-    const manda = props.value !== undefined || !!anterior;
-    if (manda && (props.value || limparSempre || (valores.hour != null && valores.minute != null))) setValores(daHora(props.value, em12));
-  }
-  const {algarismos, mandar, esquecer} = useDigitacao(props.value);
   const texto = (v: Valores) => {
     if (v.hour == null || v.minute == null || (em12 && v.dayPeriod == null)) return null;
     const h = em12 ? (v.hour % 12) + (v.dayPeriod ? 12 : 0) : v.hour;
     return `${String(h).padStart(2, "0")}:${String(v.minute).padStart(2, "0")}`;
   };
-  const mudar = (v: Valores) => {
-    setValores(v);
-    const agora = texto(v), antes = texto(valores);
-    if (agora) { mandar(agora); props.onChange?.(agora); }
-    else if (antes) { mandar(null); props.onChange?.(null); }
+  // O `DatePicker mode="time"` manda `limparSempre` (de dentro, fora do tipo): lá a hora apagada não chega ao app, e o
+  // campo não espera resposta dela — todo `null` dele é um "limpar".
+  const {limparSempre} = props as {limparSempre?: boolean};
+  // Uma memória só, como no `DateField`.
+  const {tela, algarismos, campo, escrever, entrar, sair} = useMemoria({objeto: props.value, texto,
+    chave: props.value ? texto(daHora(props.value, em12)) : props.value, daProp: () => daHora(props.value, em12),
+    comeco: () => daHora(props.value !== undefined ? props.value : props.defaultValue, em12)});
+  const mudar = (v: Valores, digitando: boolean) => {
+    const agora = texto(v), avisa = agora !== null || texto(tela) !== null;
+    escrever(v, digitando, avisa && props.onChange && (agora || !limparSempre) ? agora : undefined);
+    if (avisa) props.onChange?.(agora);
   };
-  return <CampoPorPartes hora hora12={props.hourCycle ? props.hourCycle === 12 : undefined} valores={valores} algarismos={algarismos}
-    aoMudar={mudar} aoSairDoCampo={esquecer} campo={texto(valores) ?? ""} props={{...props, locale}} />;
+  return <CampoPorPartes hora hora12={props.hourCycle ? props.hourCycle === 12 : undefined} valores={tela}
+    algarismos={algarismos} aoMudar={mudar} aoEntrar={entrar} aoSairDoCampo={sair} campo={campo} props={{...props, locale}} />;
 }
 
 // Dentro de um `Field`, o rótulo, a dica, a frase de erro e o inválido chegam ao grupo das partes (`aria-labelledby`,

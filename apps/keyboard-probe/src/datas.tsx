@@ -7,11 +7,12 @@
 //   • o "Other record": um valor NOVO do app sem o foco sair do campo (o 29 de fevereiro);
 //   • o "Limpar" com `undefined`, começando com valor e sem, e as peças desligadas no envio nativo do formulário.
 // `?locale=pt-BR` (ou `ja-JP`) troca a língua dos `DateField`; `?varredura` mostra só o campo da varredura, que a prova
-// remonta por cima de uma data (`window.sobre`).
+// remonta por cima de uma data (`window.sobre`); `?volta=<peça>&app=<jeito>` mostra uma peça só, com o app que guarda
+// desse jeito (a prova `datas-a-volta-do-app.spec.ts`).
 import {StrictMode, Suspense, startTransition, use, useEffect, useState, type FormEvent, type ReactNode} from "react";
 import {flushSync} from "react-dom";
 import {createRoot} from "react-dom/client";
-import {AureaProvider, Button, DateField, Field, Form, TimeField} from "@aurea-uds/react";
+import {AureaProvider, Button, DateField, TimeField, type DateFieldProps} from "@aurea-uds/react";
 import {DatePicker} from "@aurea-uds/react/calendar";
 import "@aurea-uds/core/css";
 
@@ -191,20 +192,81 @@ function Registro() {
   </div>;
 }
 
-/** O erro do servidor num formulário da Aurea, com a hora: o app tira o erro quando o `onChange` chega. */
-function ErroDoServidor() {
-  const [hora, setHora] = useState(() => new Date(2026, 11, 27, 10, 45));
-  const [erros, setErros] = useState<Record<string, string>>({time: "That slot is taken"});
-  const [enviado, setEnviado] = useState("");
-  return <div data-teste="erro">
-    <Form errors={erros} onSubmit={(v) => setEnviado(JSON.stringify(v))}>
-      <Field name="time" label="Slot"><DatePicker mode="time" name="time" value={hora} onChange={(d) => { setHora(d); setErros({}); }} /></Field>
-      <button type="submit">Save</button>
-    </Form>
-    <output data-teste="app">{`${hora.getHours()}:${hora.getMinutes()}`}</output>
-    <output data-teste="enviado">{enviado}</output>
-  </div>;
+// ── A VOLTA DO APP: uma peça só, e o app que guarda o que ela manda de um jeito (`?app=`) ─────────────────────────────
+const APP = new URLSearchParams(location.search).get("app") ?? "na-hora";
+const MINIMO = new Date(2027, 0, 10);
+
+/** O `onChange` do app, do jeito de `?app=`. */
+function guardador<T extends Date | string>(set: (v: T | null | undefined) => void, base: T) {
+  const depois = (ms: number, d: T | null) => { setTimeout(() => set(d), ms); };
+  return (d: T | null) => {
+    switch (APP) {
+      case "transicao": return startTransition(() => set(d));
+      case "await": case "salvando": return depois(60, d);
+      case "lento": return depois(200, d);
+      case "ignora": return;
+      case "ignora-nulo": if (d !== null) set(d); return;
+      case "minimo": return set(d && new Date(Math.max(+d, +MINIMO)) as T);
+      case "minimo-mesmo-objeto": return set(d && +d < +MINIMO ? MINIMO as T : d);
+      case "hoje": return set(d ?? new Date(base) as T);
+      case "filtro-null": return set(d instanceof Date && d.getFullYear() < 1900 ? null : d);
+      case "filtro-undefined": return set(d instanceof Date && d.getFullYear() >= 1900 ? d : undefined);
+      case "comercial": return set(typeof d === "string" && d >= "08:00" && d <= "18:00" ? d : undefined);
+      case "segundos": return set(d && `${d}:00` as T);
+      case "segundos-transicao": return startTransition(() => set(d && `${d}:00` as T));
+      default: return set(d);
+    }
+  };
 }
+
+/** O invólucro que ESPELHA o valor num estado, por efeito: o campo recebe a resposta um desenho depois. */
+function DataEspelhada({value, onChange, ...resto}: DateFieldProps) {
+  const [local, setLocal] = useState(value);
+  useEffect(() => setLocal(value), [value]);
+  return <DateField {...resto} value={local} onChange={onChange} />;
+}
+
+function Botoes<T>({set, igual}: {set: (v: T | null | undefined) => void; igual: () => T}) {
+  return <>
+    <Button variant="secondary" onClick={() => set(null)}>Empty with null</Button>
+    <Button variant="secondary" onClick={() => set(undefined)}>Empty with undefined</Button>
+    <Button variant="secondary" onClick={() => set(igual())}>Undo</Button>
+  </>;
+}
+
+function VoltaData() {
+  const [base] = useState(() => APP.startsWith("minimo") ? new Date(MINIMO) : new Date(2026, 3, 15));
+  const [data, setData] = useState<Date | null | undefined>(base);
+  const Peca = APP === "espelho" ? DataEspelhada : DateField;
+  // "salvando": o app redesenha na hora (com o valor velho, num objeto novo a cada desenho) e guarda depois.
+  const [, setSalvando] = useState(0);
+  const guarda = guardador<Date>(setData, base);
+  return <Caso nome="volta" app={texto(data)}>
+    <Peca aria-label="Date" name="data" locale={LINGUA} value={APP === "salvando" ? data && new Date(+data) : data}
+      onChange={(d) => { setSalvando((n) => n + 1); guarda(d); }} />
+    <Botoes set={setData} igual={() => new Date(base)} />
+  </Caso>;
+}
+
+function VoltaHora() {
+  const base = APP.startsWith("segundos") ? "14:00:00" : "14:00";
+  const [hora, setHora] = useState<string | null | undefined>(base);
+  return <Caso nome="volta" app={String(hora)}>
+    <TimeField aria-label="Time" name="data" locale={LINGUA} value={hora} onChange={guardador<string>(setHora, base)} />
+    <Botoes set={setHora} igual={() => base} />
+  </Caso>;
+}
+
+/** Duas contas que vencem no mesmo dia; o app só lê o campo no envio. */
+function Contas() {
+  const [datas] = useState(() => [new Date(2026, 3, 15), new Date(2026, 3, 15)]);
+  const [n, setN] = useState(0);
+  return <Caso nome="volta" app={`${n + 1}: ${texto(datas[n])}`}>
+    <DateField aria-label="Due" name="data" locale={LINGUA} value={datas[n]} onChange={() => {}} />
+    <Button variant="secondary" onClick={() => setN(1 - n)}>Next account</Button>
+  </Caso>;
+}
+const VOLTA = {data: VoltaData, hora: VoltaHora, contas: Contas}[new URLSearchParams(location.search).get("volta") ?? ""];
 
 // A VARREDURA: o campo remontado por cima de uma data, para a prova digitar outra em cima.
 type Alvo = {vez: number; base: Date; controlado: boolean};
@@ -228,7 +290,7 @@ const VARREDURA = new URLSearchParams(location.search).has("varredura");
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AureaProvider spriteUrl={SPRITE} defaultTheme="light">
-      {VARREDURA ? <Varredura /> : <main style={{display: "grid", gap: 32, padding: 32, maxWidth: 480}}>
+      {VOLTA ? <main style={{padding: 32, maxWidth: 480}}><VOLTA /></main> : VARREDURA ? <Varredura /> : <main style={{display: "grid", gap: 32, padding: 32, maxWidth: 480}}>
         <Campo controlado />
         <Campo controlado={false} />
         <Uma nome="data-vazia" inicio={null} />
@@ -241,7 +303,6 @@ createRoot(document.getElementById("root")!).render(
         <SemValor />
         <Soma1900 />
         <Registro />
-        <ErroDoServidor />
         <LimpaComUndefined />
         <Desligados />
       </main>}
