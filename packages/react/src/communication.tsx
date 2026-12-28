@@ -438,29 +438,67 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
   // foco não se perde na troca.
   const envio=React.useRef<HTMLButtonElement|null>(null);
   const parando=!!generating&&!!onStop;
-  // PARAR NUNCA ENVIA. Por 500 ms depois de um aperto em Parar, e depois que o botão deixa de ser Parar por qualquer motivo,
-  // um aperto nele não envia nem para: é o que ainda mirava o Parar (clique ou toque duplo, duas batidas na tecla, a resposta
-  // que acabou sozinha). Os apertos ignorados não renovam o prazo. O Enter no CAMPO passa: o navegador o entrega a este botão
-  // como um clique sem contagem, com o foco fora dele. Tecla segurada nunca envia (o `repeat`, no formulário).
-  const guardaDesde=React.useRef(-Infinity);
-  const eraParar=React.useRef(parando);
-  React.useLayoutEffect(()=>{if(eraParar.current&&!parando)guardaDesde.current=performance.now();eraParar.current=parando},[parando]);
+  // PARAR NUNCA ENVIA: um aperto vale pelo que a pessoa VIA quando ele começou — o botão já pintado, quando o dedo ou a tecla
+  // desceu —, e não pelo que o botão virou no meio. (1) Trocou debaixo do dedo (a resposta acabou): nada. (2) O Enviar que está
+  // na tela há menos de meio segundo, no lugar do Parar: quem aperta ainda mirava o Parar, e não envia. (3) A segunda batida, a
+  // menos de meio segundo de um aperto que valeu, não para: o clique duplo em Enviar não derruba a resposta que acabou de
+  // pedir, nem o de Parar a seguinte. Fora disso, Parar para sempre. As horas são todas do mesmo relógio (o `timeStamp` do evento
+  // conta da janela onde o botão está, que pode ser outra).
+  const visto=React.useRef({parando,desde:-Infinity});
+  const aperto=React.useRef<{parando:boolean;cedo:boolean;hora:number;tecla:boolean}|null>(null);
+  const valeu=React.useRef(-Infinity);
+  const parouNaTecla=React.useRef(-Infinity);
+  const peloPonteiro=React.useRef(false);
+  const enterNoCampo=React.useRef(false);
+  const comecar=(tecla:boolean)=>{const hora=performance.now();return aperto.current={parando:visto.current.parando,cedo:hora-visto.current.desde<500,hora,tecla}};
+  React.useLayoutEffect(()=>{
+    const b=envio.current,janela=b?.ownerDocument.defaultView;
+    if(!janela||visto.current.parando===parando)return;
+    const id=janela.requestAnimationFrame(()=>{visto.current={parando,desde:performance.now()}});
+    return()=>janela.cancelAnimationFrame(id);
+  },[parando]);
+  // O botão se apaga com o foco nele (parou ou enviou pelo teclado, ou a resposta acabou, e o campo está vazio): o foco vai ao
+  // campo, em vez de se perder. Pelo dedo ou pelo mouse, não: no celular, abriria o teclado.
+  const apagado=!parando&&(!!disabled||vazio);
+  React.useLayoutEffect(()=>{
+    const b=envio.current;
+    if(apagado&&b&&!peloPonteiro.current&&(b.getRootNode() as Document|ShadowRoot).activeElement===b)campo.current?.focus();
+  },[apagado]);
   const apertar=(e:React.MouseEvent<HTMLButtonElement>)=>{
-    const noBotao=e.detail>0||document.activeElement===e.currentTarget;
-    if(noBotao&&e.timeStamp-guardaDesde.current<500){e.preventDefault();return}
-    if(!parando)return;
+    const comecou=aperto.current;aperto.current=null;
+    // O Enter no CAMPO: o navegador o entrega a este botão como um clique. Ele é um envio, e passa.
+    const doCampo=enterNoCampo.current&&e.detail===0&&!comecou;enterNoCampo.current=false;
+    if(doCampo&&!parando)return;
+    const a=comecou&&comecou.tecla===(e.detail===0)?comecou:comecar(false);aperto.current=null;
+    if(a.parando!==parando||(!parando&&a.cedo)){e.preventDefault();return}
+    if(!parando){valeu.current=a.hora;return}
     // O app pode desligar o `generating` dentro do próprio clique, e o botão já seria `type="submit"` quando o navegador
     // terminasse o clique. Vem antes do `onStop`, para valer mesmo se ele lançar um erro.
     e.preventDefault();
-    guardaDesde.current=e.timeStamp;
-    // Pelo teclado, com o campo vazio, o botão vai ficar desativado e o foco se perderia.
-    if(vazio&&e.detail===0&&noBotao)campo.current?.focus();
+    if(a.hora-valeu.current<500)return;
+    valeu.current=a.hora;
+    if(a.tecla)parouNaTecla.current=a.hora;
     onStop?.();
   };
+  const noBotao=(e:{target:EventTarget})=>!!envio.current?.contains(e.target as Node);
+  const teclar=(e:React.KeyboardEvent)=>{
+    // A repetição do Enter segurado não envia nem aperta nada, esteja o foco onde estiver (o foco pode mudar com a tecla
+    // embaixo: uma edição que começa, o X de um anexo).
+    if(e.repeat){if(e.key==="Enter")e.preventDefault();return}
+    // Outra tecla no meio: já não é a segunda batida.
+    if(e.key!=="Enter"&&e.key!==" "){parouNaTecla.current=-Infinity;return}
+    if(noBotao(e)){peloPonteiro.current=false;comecar(true)}
+    else if(e.target===campo.current){
+      // Um aperto no botão que não virou clique (arrastado para fora, ou o foco saiu com o Espaço apertado) não vale mais.
+      aperto.current=null;
+      // A segunda batida em Parar que cai no campo (o foco foi para ele) não envia nem escreve.
+      if(performance.now()-parouNaTecla.current<500&&(e.key==="Enter"||!text))e.preventDefault();
+      else enterNoCampo.current=e.key==="Enter";
+    }
+  };
   const temFaixa=!!citacao||(podeAnexar&&(anexos.length>0||recusados.length>0));
-  // A repetição do Enter segurado não envia nem aperta nada, esteja o foco onde estiver (o foco pode mudar com a tecla embaixo:
-  // uma edição que começa, o X de um anexo).
-  return <form className={cx("message-composer",className)} onSubmit={submit} onKeyDown={e=>{if(e.repeat&&e.key==="Enter")e.preventDefault()}}>
+  return <form className={cx("message-composer",className)} onSubmit={submit} onKeyDown={teclar} onKeyUp={()=>{enterNoCampo.current=false}}
+    onPointerDown={e=>{if(noBotao(e)){peloPonteiro.current=true;comecar(false)}}} onBlur={e=>{if(noBotao(e))peloPonteiro.current=false}}>
     {/* No `.input-wrap` o vão de 40px antes do texto era INCONDICIONAL, e o ícone aqui é
         opcional — então um composer sem ícone abria um buraco. Com o grupo não existe vão sem
         adorno, porque o adorno é um item de flex e não um glifo posicionado por cima. */}
@@ -478,13 +516,13 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
         </ul>}
         {podeAnexar&&recusados.map((r,n)=><span key={n} className="field-error">{r.reason}: {r.name}</span>)}
       </div>}
-      <input ref={campo} className="input" value={text} disabled={disabled} placeholder={placeholder} aria-label={label??s.chatMessage} onChange={e=>setText(e.target.value)} onKeyDown={aoTeclar}/>
+      <input ref={campo} className="input" value={text} disabled={disabled} placeholder={placeholder} aria-label={label??s.chatMessage} onChange={e=>{parouNaTecla.current=-Infinity;setText(e.target.value)}} onKeyDown={aoTeclar}/>
       {podeAnexar&&<InputGroupAddon side="end"><IconButton variant="ghost" size="sm" icon="paperclip" label={s.chatAttach} disabled={disabled} onClick={()=>seletor.current?.click()}/></InputGroupAddon>}
     </InputGroup>
     {podeAnexar&&<input ref={seletor} type="file" hidden accept={opcoes?.accept} multiple={opcoes?.multiple!==false} onChange={e=>escolher(e.target.files)}/>}
     <IconButton ref={envio} type={parando?"button":"submit"} variant="primary"
       icon={parando?"stop":editing?"check":"paper-plane-tilt"} label={parando?s.chatStop:editing?s.chatSave:(sendLabel??s.chatSend)}
-      disabled={parando?false:disabled||vazio} onPress={apertar}/>
+      disabled={apagado} onPress={apertar}/>
     {podeAnexar&&<span className="sr-only" role="status" aria-live="polite">{aviso}</span>}
   </form>;
 }

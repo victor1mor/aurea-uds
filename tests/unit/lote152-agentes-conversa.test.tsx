@@ -8,7 +8,7 @@
 //     o pedaço que esmaece no tempo da folha, a seta do código e a abertura que sobe sem esmaecer.
 // O movimento se mede no navegador, em `tests/visual/lote152-agentes-conversa.spec.ts`.
 // Provado contra o defeito: com o pacote de antes (a 0.110.0), os blocos "com as opções novas" e "as regras" reprovam.
-import {fireEvent, render} from "@testing-library/react";
+import {act, fireEvent, render} from "@testing-library/react";
 import {describe, expect, it, vi} from "vitest";
 import * as React from "react";
 import {readFileSync} from "node:fs";
@@ -64,7 +64,7 @@ describe("com as opções novas", () => {
     rerender(<AureaProvider><MessageList messages={[{id: "1", body: "The report is ready", streaming: false}]} /></AureaProvider>);
     expect(container.querySelector(".message-bubble")!.innerHTML).toBe("The report is ready");
   });
-  it("o compositor: gerando, o mesmo botão vira o de parar", () => {
+  it("o compositor: gerando, o mesmo botão vira o de parar", async () => {
     const parar = vi.fn();
     const {container, rerender} = com(<MessageComposer onSend={() => {}} />);
     const antes = container.querySelector("form > .btn")!;
@@ -75,6 +75,8 @@ describe("com as opções novas", () => {
     expect(depois.getAttribute("aria-label")).toBe("Stop");
     expect(depois.type).toBe("button");
     expect(depois.disabled).toBe(false);
+    // um quadro: o aperto vale pelo que o botão já mostrava (o item 11)
+    await act(() => new Promise<void>((pronto) => { document.defaultView!.requestAnimationFrame(() => pronto()); }));
     fireEvent.click(depois);
     expect(parar).toHaveBeenCalledTimes(1);
   });

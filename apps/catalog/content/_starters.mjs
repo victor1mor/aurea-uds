@@ -2047,8 +2047,8 @@ const [protect, setProtect] = useState(true);
     examples: [
       {
         title: "Send becomes stop",
-        description: "While generating is true and onStop is given, the send button becomes the stop button. It is the same button, "
-          + "so focus is kept; the arrow morphs into the square. Send something to see it.",
+        description: "While generating is true and onStop is given, the send button becomes the stop button. It is the same button; "
+          + "the arrow morphs into the square. Send something to see it.",
         code: `<MessageComposer
   onSend={text => ask(text)}
   generating={generating}
