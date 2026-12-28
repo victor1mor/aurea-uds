@@ -602,8 +602,38 @@ function elementoRotulavel(tipo:ReactElement["type"]):boolean{
     // os que moram fora do pacote principal e se registraram (o `DatePicker`, 0.32.0)
     ||(typeof tipo==="function"&&controlesRotulaveis.has(tipo));
 }
-export function Field({label,hint,description,error,children,className,id,name,orientation,labelWidth,style,required,disabled,size,...props}:FieldProps){
+// O `name` COM TODO CONTROLE (item 8 da verificação de 27/12/2026). Com `name`, o `Field` embrulhava qualquer filho no
+// `Field.Control` do motor, que é o controle de TEXTO: ele lê o `.value` do nó (a caixa chegava sempre "on", marcada ou
+// não), não lê nó nenhum (data, hora e grupos chegavam `undefined`) e passa o `onChange` dele ao filho, que o chama com o
+// que quiser (o `Select` com um evento montado à mão, o `DateField` com uma data) — e o motor quebrava. Agora:
+//  • o `Select` não leva embrulho: o motor dele já se registra no `Field.Root` com o valor real;
+//  • o `DatePicker`, o `DateField`, o `TimeField` e o `FileInput` recebem do motor só o inválido e a frase, nunca o `onChange`;
+//  • a caixa, a chave e os grupos ficam como estavam, e o `Form` corrige o VALOR com o que o motor entregaria nas
+//    peças dele: `true`/`false`, o valor escolhido ou `null`, a lista marcada; a data e a hora, o texto do campo escondido.
+type Correcao=(valores:Record<string,unknown>)=>void;
+const CorrecoesDoForm=React.createContext<Set<Correcao>|null>(null);
+const FORA_DO_ENVIO=Symbol(); // o desligado não vai, como nos controles do motor
+const SEM_CORRECAO=Symbol();  // fica o valor que o motor já leu
+const juntarIds=(...ids:unknown[])=>[...new Set(ids.filter(Boolean).join(" ").split(" ").filter(Boolean))].join(" ")||undefined;
+export function Field({label,hint,description,error,children,className,id,name,orientation,labelWidth,style,required,disabled,size,ref,...props}:FieldProps){
   const auto=React.useId();
+  const correcoes=React.useContext(CorrecoesDoForm);
+  const raiz=React.useRef<HTMLDivElement|null>(null);
+  const leitura=React.useRef<(raiz:HTMLElement)=>unknown>(()=>SEM_CORRECAO);
+  const marcadosDoGrupo=React.useRef<readonly string[]|null>(null); // o `CheckboxGroup`, na ordem em que se escolheu
+  const [mudancas,setMudancas]=React.useState(0); // o `DatePicker`, o `DateField`, o `TimeField` e o `FileInput`
+  const juntarRaiz=React.useCallback((n:HTMLDivElement|null)=>{raiz.current=n;
+    if(typeof ref==="function")return ref(n);if(ref)(ref as React.RefObject<HTMLDivElement|null>).current=n},[ref]);
+  React.useLayoutEffect(()=>{
+    if(!name||!correcoes)return;
+    const corrigir:Correcao=(valores)=>{
+      if(!Object.hasOwn(valores,name)||!raiz.current)return;
+      const v=leitura.current(raiz.current);
+      if(v===FORA_DO_ENVIO)delete valores[name];else if(v!==SEM_CORRECAO)valores[name]=v;
+    };
+    correcoes.add(corrigir);
+    return ()=>{correcoes.delete(corrigir)};
+  },[name,correcoes]);
   // Fragment não cria nó no DOM. Um Fragment com um só controle é só sintaxe; com vários,
   // Field precisa voltar para grupo em vez de pendurar `htmlFor` num id que nunca existirá.
   const unico=filhoUnico(children);
@@ -667,9 +697,57 @@ export function Field({label,hint,description,error,children,className,id,name,o
   // `aria-describedby` do erro externo chegarem ao nó focal. Medido em 13/08/2026 — sem este
   // embrulho o `Field.Root` recebe o erro e não tem a quem entregá-lo, e o campo fica válido na
   // árvore de acessibilidade enquanto a frase de erro aparece na tela. Pior que não mostrar.
-  const controleFinal=name?<BaseField.Control render={controle as ReactElement}/>:controle;
+  // Quem tem `name` — e como o valor chega (ver `CorrecoesDoForm`, acima).
+  const tipo=unico?.type;
+  const soValor=typeof tipo==="function"&&(controlesRotulaveis.has(tipo)||controlesQueRecebemOErro.has(tipo));
+  // Estes e os dois grupos não têm UM campo nativo com o valor: o motor não recebe o nó (a `ref`). Com o `<div>` na mão
+  // ele lia `validity` de um `<div>` e quebrava ao clicar numa opção com o erro do servidor aceso.
+  const semNo=soValor||tipo===RadioGroup||tipo===CheckboxGroup;
+  let controleFinal=controle;
+  if(name&&semNo){
+    const filho=(soValor?controle:unico) as ReactElement<Record<string,unknown>>;
+    const doApp=filho.props.onValueChange as ((v:unknown)=>void)|undefined;
+    // `value` no `Field.Control` é só o sinal de "mudou": é o que apaga o erro do servidor, como nos controles do motor.
+    controleFinal=<BaseField.Control value={mudancas?String(mudancas):""} render={(doMotor)=>{const p=doMotor as Record<string,unknown>;
+      return React.cloneElement(filho,{
+        id:filho.props.id??p.id,name:filho.props.name??name,
+        "aria-invalid":filho.props["aria-invalid"]??p["aria-invalid"],
+        "aria-describedby":juntarIds(filho.props["aria-describedby"],p["aria-describedby"]),
+        onChange:(...args:unknown[])=>{(filho.props.onChange as ((...a:unknown[])=>void)|undefined)?.(...args);setMudancas(n=>n+1)},
+        // o `CheckboxGroup` guarda a lista na ordem em que se escolheu
+        ...(tipo===CheckboxGroup?{onValueChange:(v:string[])=>{marcadosDoGrupo.current=v;doApp?.(v)}}:null)})}}/>;
+  }else if(name&&tipo!==Select){
+    let filho=controle as ReactElement<Record<string,unknown>>;
+    // O `aria-describedby` vai pelo `Field.Control`, e não no elemento: no elemento ele apagava o id da frase que o motor
+    // soma, e com `hint` ou `description` o erro do servidor ficava na tela e fora do leitor de tela.
+    if(rotulavel&&descritoFinal){
+      const semDescricao:Record<string,unknown>={...filho.props,key:filho.key};
+      delete semDescricao["aria-describedby"];
+      filho=React.createElement(unico!.type as React.ElementType,semDescricao);
+    }
+    controleFinal=<BaseField.Control {...(rotulavel&&descritoFinal?{"aria-describedby":descritoFinal}:null)} render={filho}/>;
+  }
+  if(name){
+    const desligado=!!(rotulavel||ligavel?unico!.props.disabled??disabled:unico?.props.disabled);
+    leitura.current=(no)=>{
+      if(tipo===Checkbox||tipo===Switch){
+        const caixa=no.querySelector<HTMLInputElement>('input[type="checkbox"]');
+        return !caixa?SEM_CORRECAO:caixa.matches(":disabled")?FORA_DO_ENVIO:caixa.checked;
+      }
+      if(tipo===RadioGroup)return desligado?FORA_DO_ENVIO:no.querySelector<HTMLInputElement>('input[type="radio"]:checked:not(:disabled)')?.value??null;
+      if(tipo===CheckboxGroup){
+        if(desligado)return FORA_DO_ENVIO;
+        const marcadas=new Set([...no.querySelectorAll<HTMLInputElement>('input[type="checkbox"]:checked:not(:disabled)')].map(i=>i.value));
+        const ordem=(unico!.props.value??marcadosDoGrupo.current??unico!.props.defaultValue??[]) as readonly string[];
+        return ordem.filter(v=>marcadas.has(v));
+      }
+      if(!soValor)return SEM_CORRECAO;
+      const escondido=no.querySelector<HTMLInputElement>('input[type="hidden"]'); // o `FileInput` não tem: fica como o motor leu
+      return !escondido?SEM_CORRECAO:desligado?FORA_DO_ENVIO:escondido.value;
+    };
+  }
   const estilo=labelWidth?{...style,"--field-label-width":labelWidth==="auto"?"max-content":labelWidth} as React.CSSProperties:style;
-  const corpo=<div className={cx("field",peleDoEixo("field",orientation,"vertical","field"),className)} {...(nomeAqui||nomeLigado?{}:{role:"group","aria-labelledby":idRotulo,...(rotulavel||ligavel?{}:{"aria-describedby":descrito})})} style={estilo} {...props}>
+  const corpo=<div ref={name?juntarRaiz:ref} className={cx("field",peleDoEixo("field",orientation,"vertical","field"),className)} {...(nomeAqui||nomeLigado?{}:{role:"group","aria-labelledby":idRotulo,...(rotulavel||ligavel?{}:{"aria-describedby":descrito})})} style={estilo} {...props}>
     <span className="label">
       {/* O `<label>` tem `for` E `id` (0.32.0, como o rótulo da biblioteca de acessibilidade do mercado): o `id`
           deixa outra parte do controle apontar para ele — a janela do `DatePicker` se chama pelo rótulo. */}
@@ -706,7 +784,12 @@ export function Field({label,hint,description,error,children,className,id,name,o
 // O que a Aurea entrega: a pele, o `name` ligando campo a erro, e o envio com os valores já
 // coletados. O que ela NÃO entrega, e não vai: schema, regra, resolver, estado de campo.
 export function Form({errors,onSubmit,children,className,...props}:Omit<React.FormHTMLAttributes<HTMLFormElement>,"onSubmit">&RefAttributes<HTMLFormElement>&{errors?:Record<string,string|string[]>;onSubmit?:(values:Record<string,unknown>)=>void}){
-  return <BaseForm errors={errors} onFormSubmit={onSubmit?(v:Record<string,unknown>)=>onSubmit(v):undefined} className={cx("form",className)} {...props}>{children}</BaseForm>;
+  // Os valores que o motor não sabe ler (ver `CorrecoesDoForm`, antes do `Field`) são corrigidos antes de o app receber.
+  const [correcoes]=React.useState(()=>new Set<Correcao>());
+  const enviar=onSubmit?(v:Record<string,unknown>)=>{const valores={...v};correcoes.forEach(c=>c(valores));onSubmit(valores)}:undefined;
+  return <CorrecoesDoForm.Provider value={correcoes}>
+    <BaseForm errors={errors} onFormSubmit={enviar} className={cx("form",className)} {...props}>{children}</BaseForm>
+  </CorrecoesDoForm.Provider>;
 }
 // `formatOnBlur` é a metade de TEXTO do item L6 (máscara no campo), e a decisão de NÃO mascarar
 // enquanto se digita é pesquisada, não preferida — três medições independentes, em 15/08/2026:
@@ -924,7 +1007,7 @@ export interface CheckboxGroupProps extends Omit<HTMLAttributes<HTMLDivElement>,
   name?:string;disabled?:boolean;
   /** O asterisco no rótulo, como o `Field`. */
   required?:boolean}
-export function CheckboxGroup({label,description,error,value,defaultValue,onValueChange,name,disabled,required,children,className,...props}:CheckboxGroupProps){
+export function CheckboxGroup({label,description,error,value,defaultValue,onValueChange,name,disabled,required,children,className,"aria-describedby":descritoDeFora,...props}:CheckboxGroupProps){
   const auto=React.useId();
   const [proprio,setProprio]=React.useState<readonly string[]>(defaultValue??[]);
   const marcados=value??proprio;
@@ -941,9 +1024,11 @@ export function CheckboxGroup({label,description,error,value,defaultValue,onValu
     const v=p.value;
     return React.cloneElement(filho as ReactElement<Record<string,unknown>>,{checked:marcados.includes(v),name:name??(filho.props as {name?:string}).name,
       disabled:p.disabled??disabled,...(error?{"aria-invalid":true}:null),
+      // o erro que veio do `Form` (o inválido de fora): a frase também é lida na opção que recebe o foco
+      ...(props["aria-invalid"]&&descritoDeFora?{"aria-describedby":descritoDeFora}:null),
       onChange:(e:React.ChangeEvent<HTMLInputElement>)=>{p.onChange?.(e);trocar(v,e.currentTarget.checked)}});
   });
-  return <div role="group" aria-labelledby={idRotulo} aria-describedby={[idDescricao,idErro].filter(Boolean).join(" ")||undefined}
+  return <div role="group" aria-labelledby={idRotulo} aria-describedby={juntarIds(idDescricao,idErro,descritoDeFora)}
     className={cx("checkbox-group",className)} {...props}>
     <span className="label" id={idRotulo}><span>{label}{required?<span className="label-required" aria-hidden="true">*</span>:null}</span></span>
     {description&&<span className="field-description" id={idDescricao}>{description}</span>}
@@ -977,7 +1062,7 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>,"de
   /** Onde fica a bolinha: `start` (o padrão) ou `end`, no fim da linha (o lote 130, 01/12/2026 — o valor do nativo). `none`
    *  tira a bolinha — só no `card`, em que o cartão inteiro já mostra a escolha. */
   indicatorPlacement?:"start"|"end"|"none"}
-export function RadioGroup({label,labelHidden,description,error,value,defaultValue,onValueChange,name,disabled,invalid,orientation="vertical",required,variant="list",indicatorPlacement="start",children,className,ref,...props}:RadioGroupProps){
+export function RadioGroup({label,labelHidden,description,error,value,defaultValue,onValueChange,name,disabled,invalid,orientation="vertical",required,variant="list",indicatorPlacement="start",children,className,ref,"aria-describedby":descritoDeFora,...props}:RadioGroupProps){
   const auto=React.useId();
   const [proprio,setProprio]=React.useState<string|undefined>(defaultValue);
   const escolhido=value??proprio;
@@ -994,10 +1079,12 @@ export function RadioGroup({label,labelHidden,description,error,value,defaultVal
     const v=p.value;
     return React.cloneElement(filho as ReactElement<Record<string,unknown>>,{checked:escolhido===v,name:name??auto,required,
       disabled:p.disabled??disabled,...(error||invalid?{"aria-invalid":true}:null),
+      // o erro que veio do `Form`: a frase também é lida na opção que recebe o foco
+      ...(props["aria-invalid"]&&descritoDeFora?{"aria-describedby":descritoDeFora}:null),
       onChange:(e:React.ChangeEvent<HTMLInputElement>)=>{p.onChange?.(e);if(!e.currentTarget.checked)return;
         if(value===undefined)setProprio(v);onValueChange?.(v)}});
   });
-  return <div ref={juntar} role="radiogroup" aria-labelledby={idRotulo} aria-describedby={[idDescricao,idErro].filter(Boolean).join(" ")||undefined}
+  return <div ref={juntar} role="radiogroup" aria-labelledby={idRotulo} aria-describedby={juntarIds(idDescricao,idErro,descritoDeFora)}
     aria-orientation={orientation} aria-required={required||undefined} aria-invalid={error||invalid?true:undefined}
     className={cx("radio-group",orientation==="horizontal"&&"radio-group-horizontal",labelHidden&&"radio-group-bare",
       variant==="card"&&indicatorPlacement==="none"&&"radio-group-indicator-none",indicatorPlacement==="end"&&"radio-group-indicator-end",className)} {...props}>

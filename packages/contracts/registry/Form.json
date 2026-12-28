@@ -52,7 +52,7 @@
       "name": "onSubmit",
       "type": "(values) => void",
       "default": "—",
-      "description": "Fires with the collected values, already gathered from the named controls. The native submit is prevented for you."
+      "description": "Fires with the collected values, keyed by each Field's name. The native submit is prevented for you. What each control inside a named Field delivers: Input, Textarea, PasswordField, SearchField, OTPField, ColorField and Range — the text; NumberField and a single-thumb Slider — a number once the person changes it, and text while untouched, so convert it before use; Select and Combobox — the chosen item's value, \"\" with nothing chosen; MultiCombobox — a list; Checkbox and Switch — true or false, never the value attribute; RadioGroup — the chosen value, or null; CheckboxGroup — a list of the checked values, in the order they were chosen; DateField and DatePicker — \"yyyy-mm-dd\" (a range: \"yyyy-mm-dd/yyyy-mm-dd\"); TimeField and DatePicker mode=\"time\" — \"hh:mm\"; an empty date or time — \"\". A disabled Checkbox, Switch, RadioGroup, CheckboxGroup, date or time control is left out. FileInput delivers nothing here: read its files from onFilesChange."
     },
     {
       "name": "children",
