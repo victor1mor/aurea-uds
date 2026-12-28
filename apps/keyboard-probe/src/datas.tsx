@@ -5,10 +5,12 @@
 //   • um `DatePicker` com o ano 26, para ver o que o formulário envia;
 //   • a hora (`mode="time"`) com o mesmo "Limpar";
 //   • o "Other record": um valor NOVO do app sem o foco sair do campo (o 29 de fevereiro).
-// `?locale=pt-BR` (ou `ja-JP`) troca a língua dos `DateField`.
-import {StrictMode, useState, type FormEvent, type ReactNode} from "react";
+// `?locale=pt-BR` (ou `ja-JP`) troca a língua dos `DateField`; `?varredura` mostra só o campo da varredura, que a prova
+// remonta por cima de uma data (`window.sobre`).
+import {StrictMode, Suspense, startTransition, use, useEffect, useState, type FormEvent, type ReactNode} from "react";
+import {flushSync} from "react-dom";
 import {createRoot} from "react-dom/client";
-import {AureaProvider, Button, DateField} from "@aurea-uds/react";
+import {AureaProvider, Button, DateField, Field, Form, TimeField} from "@aurea-uds/react";
 import {DatePicker} from "@aurea-uds/react/calendar";
 import "@aurea-uds/core/css";
 
@@ -83,10 +85,90 @@ function Antigo() {
   return <Caso nome="antigo" app={texto(d)}><DatePicker aria-label="Date" name="data" value={d} /></Caso>;
 }
 
+/** O app que começa SEM valor (`useState<Date>()`) e limpa com `undefined`. */
+function SemValor() {
+  const [data, setData] = useState<Date>();
+  const [hora, setHora] = useState<string>();
+  return <>
+    <Caso nome="sem-valor" app={texto(data)}>
+      <DateField aria-label="Date" name="data" locale={LINGUA} value={data} onChange={(d) => setData(d ?? undefined)} />
+      <Button variant="secondary" onClick={() => setData(undefined)}>Clear</Button>
+    </Caso>
+    <Caso nome="hora-sem-valor" app={String(hora)}>
+      <TimeField aria-label="Time" name="data" value={hora} onChange={(h) => setHora(h ?? undefined)} />
+      <Button variant="secondary" onClick={() => setHora(undefined)}>Clear</Button>
+    </Caso>
+  </>;
+}
+
+/** O app que soma 1900 ao ano curto por conta própria: o que se digita não pode recomeçar a cada resposta dele. */
+function Soma1900() {
+  const [data, setData] = useState<Date | null>(null);
+  return <Caso nome="soma1900" app={texto(data)}>
+    <DateField aria-label="Date" name="data" value={data} onChange={(d) => {
+      if (d && d.getFullYear() < 100) { const c = new Date(d); c.setFullYear(d.getFullYear() + 1900); setData(c); }
+      else setData(d);
+    }} />
+  </Caso>;
+}
+
+// Outro registro, com um vizinho que carrega por Suspense: o React desenha, joga o desenho fora e desenha de novo.
+const DATAS = [new Date(2026, 3, 15), new Date(2027, 7, 20)];
+const HORAS = ["09:45", "18:30"];
+const detalhes = new Map<number, Promise<string>>();
+function detalhe(n: number) {
+  if (!detalhes.has(n)) detalhes.set(n, new Promise((ok) => setTimeout(() => ok(`record ${n + 1}`), 300)));
+  return detalhes.get(n)!;
+}
+function Detalhe({n}: {n: number}) { return <p data-teste="detalhe">{use(detalhe(n))}</p>; }
+function Registro() {
+  const [n, setN] = useState(0);
+  return <div data-teste="registro">
+    <div data-teste="registro-data"><DateField aria-label="Due" name="due" value={DATAS[n]} /></div>
+    <div data-teste="registro-hora"><TimeField aria-label="At" name="at" value={HORAS[n]} /></div>
+    <Suspense fallback={<p>loading</p>}><Detalhe n={n} /></Suspense>
+    <button type="button" onClick={() => startTransition(() => setN(1))}>Next record</button>
+  </div>;
+}
+
+/** O erro do servidor num formulário da Aurea, com a hora: o app tira o erro quando o `onChange` chega. */
+function ErroDoServidor() {
+  const [hora, setHora] = useState(() => new Date(2026, 11, 27, 10, 45));
+  const [erros, setErros] = useState<Record<string, string>>({time: "That slot is taken"});
+  const [enviado, setEnviado] = useState("");
+  return <div data-teste="erro">
+    <Form errors={erros} onSubmit={(v) => setEnviado(JSON.stringify(v))}>
+      <Field name="time" label="Slot"><DatePicker mode="time" name="time" value={hora} onChange={(d) => { setHora(d); setErros({}); }} /></Field>
+      <button type="submit">Save</button>
+    </Form>
+    <output data-teste="app">{`${hora.getHours()}:${hora.getMinutes()}`}</output>
+    <output data-teste="enviado">{enviado}</output>
+  </div>;
+}
+
+// A VARREDURA: o campo remontado por cima de uma data, para a prova digitar outra em cima.
+type Alvo = {vez: number; base: Date; controlado: boolean};
+declare global { interface Window { sobre: (ano: number, mes: number, dia: number, controlado: boolean) => void } }
+function CampoAlvo({base, controlado}: {base: Date; controlado: boolean}) {
+  const [data, setData] = useState<Date | null>(base);
+  return <div data-teste="alvo">
+    <DateField aria-label="Date" name="data" locale={LINGUA} {...(controlado ? {value: data} : {defaultValue: base})} onChange={setData} />
+    <output>{texto(data)}</output>
+  </div>;
+}
+function Varredura() {
+  const [alvo, setAlvo] = useState<Alvo | null>(null);
+  useEffect(() => {
+    window.sobre = (ano, mes, dia, controlado) => flushSync(() => setAlvo((a) => ({vez: (a?.vez ?? 0) + 1, base: new Date(ano, mes - 1, dia), controlado})));
+  }, []);
+  return alvo && <CampoAlvo key={alvo.vez} base={alvo.base} controlado={alvo.controlado} />;
+}
+const VARREDURA = new URLSearchParams(location.search).has("varredura");
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AureaProvider spriteUrl={SPRITE} defaultTheme="light">
-      <main style={{display: "grid", gap: 32, padding: 32, maxWidth: 480}}>
+      {VARREDURA ? <Varredura /> : <main style={{display: "grid", gap: 32, padding: 32, maxWidth: 480}}>
         <Campo controlado />
         <Campo controlado={false} />
         <Uma nome="data-vazia" inicio={null} />
@@ -96,7 +178,11 @@ createRoot(document.getElementById("root")!).render(
         <ComUndefined />
         <Antigo />
         <Hora />
-      </main>
+        <SemValor />
+        <Soma1900 />
+        <Registro />
+        <ErroDoServidor />
+      </main>}
     </AureaProvider>
   </StrictMode>,
 );

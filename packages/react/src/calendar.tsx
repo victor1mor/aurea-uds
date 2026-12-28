@@ -236,7 +236,7 @@ function HoraDoDatePicker(props: DatePickerProps & {mode: "time"}) {
   }, [meuId]);
   const [interno, setInterno] = React.useState<Date | undefined>(defaultValue ?? undefined);
   const base = value !== undefined ? value : interno;
-  return <TimeField id={meuId} locale={locale?.code} disabled={disabled} size={size} name={name} className={className}
+  return <TimeField {...{limparSempre: true}} id={meuId} locale={locale?.code} disabled={disabled} size={size} name={name} className={className}
     value={value !== undefined ? horaDe(value) ?? null : undefined} defaultValue={horaDe(defaultValue) ?? null}
     aria-label={props["aria-label"]} aria-labelledby={props["aria-labelledby"] ?? rotulo}
     aria-describedby={props["aria-describedby"]} aria-invalid={props["aria-invalid"]}

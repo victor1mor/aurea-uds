@@ -80,7 +80,7 @@
       "name": "onChange",
       "type": "(date: Date | null) => void",
       "default": "—",
-      "description": "Called with the date once day, month and year are all filled, and with null when one of them is erased. Like the browser's date input, it is called on each digit of the year, so it receives the years 2, 20 and 202 before 2026; the year is the one on screen, and two digits are not expanded (26 is the year 0026). While the year is being typed, the day on screen stays as typed and the app and the form get a date that exists (29 February of the year 2 arrives as the 28th); the day settles when the year has four digits or focus leaves it, so 29/02/2024 stays 29 and 29/02/2023 ends at 28."
+      "description": "Called with the date once day, month and year are all filled, and with null when one of them is erased. Like the browser's date input, it is called on each digit of the year, so it receives the years 2, 20 and 202 before 2026; the year is the one on screen, and two digits are not expanded (26 is the year 0026). While any part is being typed, the screen keeps what was typed (a day up to 31 in any month) and the app and the form get a date that exists (31 April arrives as the 30th); the day settles when the year gets its four digits, when focus leaves the field, or on the first up or down arrow, so 29/02/2024 stays 29 and 29/02/2023 ends at 28. When your app changes the value on its own, what was being typed starts over."
     },
     {
       "name": "locale",

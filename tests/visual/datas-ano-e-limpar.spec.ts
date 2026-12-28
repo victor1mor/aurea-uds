@@ -215,7 +215,7 @@ for (const locale of ["pt-BR", "en-US"]) {
 
       test("31/02/2024 termina em 29", async ({page}) => {
         const b = bloco(page, nome);
-        // o dia antes do mês: com o mês já em fevereiro, a parte do dia só aceita até 29
+        // o dia antes do mês (a ordem contrária está em "POR CIMA de uma data")
         await digitar(page, b, "day", "31");
         await digitar(page, b, "month", "02");
         const r = await anoPorTecla(page, b, "2024");
@@ -299,4 +299,170 @@ test("DatePicker de hora: o app limpa com null", async ({page}) => {
     await expect(b.locator(".date-field-segment[data-placeholder]")).toHaveCount(3);
     expect(await enviado(b)).toBe("");
   }
+});
+
+// ── POR CIMA DE UMA DATA (a revisão do item 12) ─────────────────────────────────────────────────────────────────────────
+// O máximo do dia vinha do mês que ainda estava na tela: por cima de 15/04, digitar 31/05 gravava 10/05. A varredura digita
+// TODAS as datas de 2028 (bissexto) por cima de três datas, com as teclas simuladas dentro da página.
+type Data3 = [number, number, number];
+const BASES: Data3[] = [[2026, 4, 15], [2026, 2, 10], [2026, 12, 31]];
+for (const locale of ["pt-BR", "en-US"]) {
+  test(`varredura: todas as datas de 2028 por cima de 15/04, 10/02 e 31/12 · ${locale}`, async ({page}) => {
+    test.setTimeout(600_000);
+    await page.goto(`${BANCO}?varredura&locale=${locale}`, {waitUntil: "networkidle"});
+    const erradas = await page.evaluate(async ({bases, diaPrimeiro}) => {
+      const volta = () => new Promise<void>((ok) => { const c = new MessageChannel(); c.port1.onmessage = () => ok(); c.port2.postMessage(0); });
+      const dois = (n: number) => String(n).padStart(2, "0");
+      const erradas: string[] = [];
+      for (const controlado of [true, false]) {
+        for (const [ba, bm, bd] of bases) {
+          for (let d = new Date(2028, 0, 1); d.getFullYear() === 2028; d.setDate(d.getDate() + 1)) {
+            const [a, m, dia] = [d.getFullYear(), d.getMonth() + 1, d.getDate()];
+            window.sobre(ba, bm, bd, controlado);
+            await volta();
+            const alvo = document.querySelector('[data-teste="alvo"]')!;
+            alvo.querySelector<HTMLElement>(`[data-type="${diaPrimeiro ? "day" : "month"}"]`)!.focus();
+            await volta();
+            const teclas = (diaPrimeiro ? dois(dia) + dois(m) : dois(m) + dois(dia)) + a;
+            for (const key of teclas) {
+              document.activeElement!.dispatchEvent(new KeyboardEvent("keydown", {key, bubbles: true, cancelable: true}));
+              await volta();
+            }
+            const parte = (t: string) => alvo.querySelector(`[data-type="${t}"]`)!.textContent;
+            const tem = `${parte("day")}/${parte("month")}/${parte("year")} app ${alvo.querySelector("output")!.textContent} form ${alvo.querySelector<HTMLInputElement>('input[type="hidden"]')!.value}`;
+            const certo = `${dois(dia)}/${dois(m)}/${a} app ${a}-${m}-${dia} form ${a}-${dois(m)}-${dois(dia)}`;
+            if (tem !== certo) erradas.push(`${controlado ? "controlado" : "solto"} sobre ${bd}/${bm}: ${dois(dia)}/${dois(m)} deu ${tem}`);
+          }
+        }
+      }
+      return erradas;
+    }, {bases: BASES, diaPrimeiro: locale === "pt-BR"});
+    expect(erradas.slice(0, 6), `${erradas.length} datas erradas`).toEqual([]);
+    expect(erradas.length).toBe(0);
+  });
+}
+
+test.describe("enquanto se digita, a tela guarda o que foi escrito", () => {
+  test.beforeEach(async ({page}) => { await page.goto(`${BANCO}?locale=en-US`, {waitUntil: "networkidle"}); });
+
+  test("en-US, 02 31 2024 em sequência termina em 29/02/2024", async ({page}) => {
+    const b = bloco(page, "solto");
+    await parte(b, "month").focus();
+    await page.keyboard.type("02312024");
+    await expect(b.locator(".date-field-value")).toHaveText(["02", "29", "2024"]);
+    expect(await enviado(b)).toBe("2024-02-29");
+  });
+
+  test("o dia só se acerta ao sair do CAMPO; o app recebe o que existe e o leitor de tela o máximo do mês", async ({page}) => {
+    const b = bloco(page, "solto");
+    await parte(b, "month").focus();
+    await page.keyboard.type("04152026");
+    await digitar(page, b, "day", "31");
+    await expect(parte(b, "day")).toHaveText("31");
+    await expect(parte(b, "day")).toHaveAttribute("aria-valuemax", "30");
+    await expect(app(b)).toHaveText(/2026-4-30$/);
+    await expect(escondido(b)).toHaveValue("2026-04-30");
+    // andar entre as partes não é sair
+    await parte(b, "day").focus();
+    await page.keyboard.press("ArrowRight");
+    await page.keyboard.press("ArrowLeft");
+    await expect(parte(b, "day")).toHaveText("31");
+    await parte(b, "day").blur();
+    await expect(parte(b, "day")).toHaveText("30");
+  });
+
+  test("a primeira seta acerta o dia, contando do máximo do mês", async ({page}) => {
+    const b = bloco(page, "solto");
+    await parte(b, "month").focus();
+    await page.keyboard.type("04152026");
+    await digitar(page, b, "day", "31");
+    // o foco segue no campo (no ano): o dia continua o que se escreveu até a seta
+    await parte(b, "day").focus();
+    await expect(parte(b, "day")).toHaveText("31");
+    await page.keyboard.press("ArrowDown");
+    await expect(parte(b, "day")).toHaveText("30");
+    await expect(app(b)).toHaveText(/2026-4-30$/);
+  });
+});
+
+test.describe("o app começa sem valor: uma memória só", () => {
+  test.beforeEach(async ({page}) => { await page.goto(`${BANCO}?locale=pt-BR`, {waitUntil: "networkidle"}); });
+
+  test("DateField: 29/02/2024 fica 29, e o limpar com undefined guarda o que está na tela", async ({page}) => {
+    const b = bloco(page, "sem-valor");
+    await parte(b, "day").focus();
+    await page.keyboard.type("29022024");
+    await expect(b.locator(".date-field-value")).toHaveText(["29", "02", "2024"]);
+    await limpar(b);
+    await expect(app(b)).toHaveText("undefined");
+    await expect(b.locator(".date-field-value")).toHaveText(["29", "02", "2024"]);
+    expect(await enviado(b)).toBe("2024-02-29");
+  });
+
+  test("TimeField: o limpar com undefined guarda o que está na tela", async ({page}) => {
+    const b = bloco(page, "hora-sem-valor");
+    await b.locator('[data-type="hour"]').focus();
+    await page.keyboard.type("0945a");
+    await b.locator('[data-type="minute"]').focus();
+    await page.keyboard.press("ArrowUp");
+    await limpar(b);
+    await expect(app(b)).toHaveText("undefined");
+    await expect(b.locator(".date-field-value")).toHaveText(["09", "46", "AM"]);
+    expect(await enviado(b)).toBe("09:46");
+  });
+});
+
+test("outro registro carregando ao lado (Suspense): o campo mostra o registro novo", async ({page}) => {
+  await page.goto(BANCO, {waitUntil: "networkidle"});
+  const b = bloco(page, "registro");
+  await expect(b.locator('[data-teste="detalhe"]')).toHaveText("record 1");
+  await b.getByRole("button", {name: "Next record"}).click();
+  await expect(b.locator('[data-teste="detalhe"]')).toHaveText("record 2");
+  await expect(bloco(page, "registro-data").locator(".date-field-value")).toHaveText(["08", "20", "2027"]);
+  await expect(bloco(page, "registro-data").locator('input[type="hidden"]')).toHaveValue("2027-08-20");
+  await expect(bloco(page, "registro-hora").locator(".date-field-value")).toHaveText(["06", "30", "PM"]);
+  await expect(bloco(page, "registro-hora").locator('input[type="hidden"]')).toHaveValue("18:30");
+});
+
+test("o app troca o valor com o foco no ano: o que se digitava recomeça", async ({page}) => {
+  await page.goto(BANCO, {waitUntil: "networkidle"});
+  const b = bloco(page, "controlado");
+  await mesEDia(page, b);
+  await page.keyboard.type("20");
+  await b.getByRole("button", {name: "Other record"}).click();
+  await expect(ano(b)).toHaveText("2010");
+  expect(await digitarAno(page, b, "2025")).toEqual(["0002", "0020", "0202", "2025"]);
+  expect(await enviado(b)).toBe("2025-03-15");
+});
+
+test("o app que soma 1900 por conta própria: o ano digitado não recomeça a cada resposta dele", async ({page}) => {
+  await page.goto(BANCO, {waitUntil: "networkidle"});
+  const b = bloco(page, "soma1900");
+  await mesEDia(page, b);
+  await page.keyboard.type("2026");
+  await expect(ano(b)).toHaveText("2026");
+  expect(await enviado(b)).toBe("2026-12-15");
+});
+
+test("zero à esquerda e Backspace: o zero é vazio, nunca o ano 0", async ({page}) => {
+  await page.goto(BANCO, {waitUntil: "networkidle"});
+  const b = bloco(page, "solto");
+  await mesEDia(page, b);
+  await page.keyboard.type("02");
+  await page.keyboard.press("Backspace");
+  await expect(ano(b)).toHaveText("––––");
+  await expect(app(b)).toHaveText("2-12-15 null");
+  expect(await enviado(b)).toBe("");
+});
+
+test("DatePicker de hora: com uma parte apagada, o null do app limpa tudo", async ({page}) => {
+  await page.goto(BANCO, {waitUntil: "networkidle"});
+  const b = bloco(page, "hora");
+  await b.locator('[data-type="hour"]').focus();
+  await page.keyboard.type("0945a");
+  await b.locator('[data-type="hour"]').focus();
+  await page.keyboard.press("Backspace");
+  await limpar(b);
+  await expect(app(b)).toHaveText("null");
+  await expect(b.locator(".date-field-segment[data-placeholder]")).toHaveCount(3);
 });

@@ -54,6 +54,8 @@ type Valores = Partial<Record<Tipo, number | null>>;
 /** A data que EXISTE: o dia que passa do fim do mês (31/02, ou 29/02 fora do ano bissexto) desce ao último dia dele. */
 const queExiste = (v: Valores): Valores => v.day != null && v.month != null && v.year != null && v.day > diasNoMes(v.year, v.month)
   ? {...v, day: diasNoMes(v.year, v.month)} : v;
+/** A data como texto, para comparar pelo que ela É (o app pode mandar um objeto novo a cada desenho). */
+const chaveDe = (v: Valores) => `${v.year}-${v.month}-${v.day}`;
 const nomeDaParte = (locale: string, tipo: Tipo) => {
   try { return new Intl.DisplayNames(locale, {type: "dateTimeField"}).of(tipo === "dayPeriod" ? "dayPeriod" : tipo) ?? tipo; }
   catch { return tipo; }
@@ -73,23 +75,39 @@ function useRolar(ref: React.RefObject<HTMLElement | null>, chave: unknown, sent
   }, [chave]);
 }
 
-function Segmento({parte, valor, locale, periodos, desativado, invalido, aoMudar, aoAndar, aoSair, rtl, primeiro}: {
-  parte: Parte; valor: number | null | undefined; locale: string; periodos: [string, string]; desativado?: boolean;
-  invalido?: boolean; aoMudar: (v: number | null, completa: boolean, sentido: number, digitando?: boolean) => void;
-  aoAndar: (d: 1 | -1) => void; aoSair?: () => void;
-  rtl: boolean; primeiro?: React.Ref<HTMLSpanElement>}) {
+/** Os algarismos que se estão digitando. Eles RECOMEÇAM quando o app troca o valor por conta própria; a resposta dele a
+ *  uma tecla (no mesmo desenho) e um valor que o campo já mandou (o app que responde com atraso) não são isso. */
+function useDigitacao(doApp: string | null | undefined) {
+  const algarismos = React.useRef("");
+  const respondendo = React.useRef(false);
+  const mandados = React.useRef(new Set<string>());
+  React.useLayoutEffect(() => {
+    if (!respondendo.current && !(doApp && mandados.current.has(doApp))) algarismos.current = "";
+  }, [doApp]);
+  React.useLayoutEffect(() => { respondendo.current = false; });
+  return {algarismos,
+    mandar: (valor: string | null) => { respondendo.current = true; if (valor) mandados.current.add(valor); },
+    esquecer: () => mandados.current.clear()};
+}
+
+function Segmento({parte, limite = parte.max, valor, locale, periodos, desativado, invalido, algarismos, aoMudar, aoAndar, rtl, primeiro}: {
+  parte: Parte; limite?: number; valor: number | null | undefined; locale: string; periodos: [string, string]; desativado?: boolean;
+  invalido?: boolean; algarismos: React.RefObject<string>;
+  aoMudar: (v: number | null, completa: boolean, sentido: number, digitando?: boolean) => void;
+  aoAndar: (d: 1 | -1) => void; rtl: boolean; primeiro?: React.Ref<HTMLSpanElement>}) {
   const ref = React.useRef<HTMLSpanElement | null>(null);
   const texto = React.useRef<HTMLSpanElement | null>(null);
-  const digitado = React.useRef("");
   const sentido = React.useRef(0);
   useRolar(texto, valor, sentido);
   const {tipo, min, max} = parte;
+  // `limite` é o máximo que EXISTE (o do mês, no dia): vale para as setas, o End e o leitor de tela. O `max` é o que se
+  // DIGITA — o dia aceita até 31 em qualquer mês, porque o mês e o ano da tela podem ainda ser os de antes.
   const passo = (d: 1 | -1) => {
-    digitado.current = "";
-    const de = valor ?? (d > 0 ? max : min);
+    algarismos.current = "";
+    const de = valor ?? (d > 0 ? limite : min);
     // O ANO VAZIO parte do ano de hoje, como no campo de data do navegador (dando a volta, a seta dava 0001 ou 9999).
     const novo = valor == null && tipo === "year" ? Math.min(max, Math.max(min, new Date().getFullYear()))
-      : de + d > max ? min : de + d < min ? max : de + d;
+      : de + d > limite ? min : de + d < min ? limite : de + d;
     sentido.current = d;
     aoMudar(novo, false, d);
   };
@@ -98,15 +116,16 @@ function Segmento({parte, valor, locale, periodos, desativado, invalido, aoMudar
     const frente = rtl ? "ArrowLeft" : "ArrowRight", tras = rtl ? "ArrowRight" : "ArrowLeft";
     if (e.key === "ArrowUp") { e.preventDefault(); passo(1); }
     else if (e.key === "ArrowDown") { e.preventDefault(); passo(-1); }
-    else if (e.key === "Home") { e.preventDefault(); digitado.current = ""; aoMudar(min, false, 0); }
-    else if (e.key === "End") { e.preventDefault(); digitado.current = ""; aoMudar(max, false, 0); }
+    else if (e.key === "Home") { e.preventDefault(); algarismos.current = ""; aoMudar(min, false, 0); }
+    else if (e.key === "End") { e.preventDefault(); algarismos.current = ""; aoMudar(limite, false, 0); }
     else if (e.key === frente) { e.preventDefault(); aoAndar(1); }
     else if (e.key === tras) { e.preventDefault(); aoAndar(-1); }
     else if (e.key === "Backspace" || e.key === "Delete") {
       e.preventDefault();
-      const resto = digitado.current ? digitado.current.slice(0, -1) : "";
-      digitado.current = resto;
-      aoMudar(resto ? Number(resto) : null, false, 0, true);
+      const resto = algarismos.current.slice(0, -1);
+      algarismos.current = resto;
+      // O zero que sobra é vazio, como ao digitar: não há dia 0, mês 0 nem ano 0.
+      aoMudar(resto && (Number(resto) >= min) ? Number(resto) : null, false, 0, true);
       if (!resto && valor == null && e.key === "Backspace") aoAndar(-1);
     } else if (tipo === "dayPeriod" && /^[ap]$/i.test(e.key)) {
       e.preventDefault();
@@ -114,14 +133,14 @@ function Segmento({parte, valor, locale, periodos, desativado, invalido, aoMudar
       aoMudar(alvo, true, 0);
     } else if (tipo !== "dayPeriod" && /^\d$/.test(e.key)) {
       e.preventDefault();
-      let s = digitado.current + e.key;
+      let s = algarismos.current + e.key;
       if (Number(s) > max) s = e.key;
-      digitado.current = s;
+      algarismos.current = s;
       const n = Number(s);
       const cheia = s.length >= String(max).length || n * 10 > max;
-      if (cheia) digitado.current = "";
+      if (cheia) algarismos.current = "";
       // Enquanto digita, o zero de quem só começou (o "0" do "05") fica como texto; o valor entra quando dá número.
-      aoMudar(n >= min || !cheia ? (n === 0 && min > 0 ? null : n) : min, cheia, 0, !cheia);
+      aoMudar(n >= min || !cheia ? (n === 0 && min > 0 ? null : n) : min, cheia, 0, true);
     }
   };
   const nome = nomeDaParte(locale, tipo);
@@ -133,10 +152,10 @@ function Segmento({parte, valor, locale, periodos, desativado, invalido, aoMudar
   };
   return <span ref={juntar} role="spinbutton" tabIndex={desativado ? -1 : 0} className={cx("date-field-segment", tipo === "year" && "date-field-segment-year")}
     data-type={tipo} data-placeholder={valor == null ? "" : undefined}
-    aria-label={nome} aria-valuemin={min} aria-valuemax={max} aria-valuenow={valor ?? undefined}
+    aria-label={nome} aria-valuemin={min} aria-valuemax={limite} aria-valuenow={valor ?? undefined}
     aria-valuetext={falado ?? ""} aria-disabled={desativado || undefined} aria-invalid={invalido || undefined}
     inputMode={tipo === "dayPeriod" ? undefined : "numeric"} onKeyDown={aoTeclar}
-    onBlur={() => { digitado.current = ""; aoSair?.(); }}>
+    onBlur={() => { algarismos.current = ""; }}>
     <span ref={texto} className="date-field-value">{mostra}</span>
   </span>;
 }
@@ -158,9 +177,9 @@ interface Comum {
 }
 
 /** O motor: as partes, o foco entre elas e o valor montado quando todas estão preenchidas. */
-function CampoPorPartes({hora, hora12, valores, aoMudar, aoSairDoAno, campo, props}: {
-  hora: boolean; hora12?: boolean; valores: Valores; aoMudar: (v: Valores, digitandoOAno: boolean) => void;
-  aoSairDoAno?: () => void; campo: string; props: Comum}) {
+function CampoPorPartes({hora, hora12, valores, algarismos, aoMudar, aoSairDoCampo, campo, props}: {
+  hora: boolean; hora12?: boolean; valores: Valores; algarismos: React.RefObject<string>;
+  aoMudar: (v: Valores, digitando: boolean) => void; aoSairDoCampo: () => void; campo: string; props: Comum}) {
   const {locale = "en-US", disabled, size, name, id, className} = props;
   const lista = React.useMemo(() => pedacos(locale, hora, hora12), [locale, hora, hora12]);
   const periodos = React.useMemo((): [string, string] => {
@@ -180,6 +199,7 @@ function CampoPorPartes({hora, hora12, valores, aoMudar, aoSairDoAno, campo, pro
   return <div ref={raiz} role="group" id={id} aria-label={props["aria-label"]} aria-labelledby={props["aria-labelledby"]}
     aria-describedby={props["aria-describedby"]} aria-disabled={disabled || undefined} aria-invalid={invalido || undefined}
     data-disabled={disabled ? "" : undefined}
+    onBlur={e => { if (!e.currentTarget.contains(e.relatedTarget as Node | null)) aoSairDoCampo(); }}
     className={cx("input", "date-field", peleDoEixo("input", size), className)}
     onMouseDown={e => {
       // Clicar no campo fora das partes leva o foco à primeira vazia (ou à primeira), como nas referências.
@@ -190,13 +210,12 @@ function CampoPorPartes({hora, hora12, valores, aoMudar, aoSairDoAno, campo, pro
     }}>
     {lista.map((p, i) => "literal" in p
       ? <span key={i} className="date-field-literal" aria-hidden="true">{p.literal}</span>
-      : <Segmento key={p.parte.tipo} parte={p.parte.tipo === "day" ? {...p.parte,
-            // com o ano ainda em digitação, o dia escrito pode passar do fim do mês do ano da vez: o máximo o acompanha
-            max: Math.max(diasNoMes(valores.year ?? null, valores.month ?? null), valores.year != null ? valores.day ?? 0 : 0)} : p.parte}
+      : <Segmento key={p.parte.tipo} parte={p.parte} algarismos={algarismos}
+          limite={p.parte.tipo === "day" ? diasNoMes(valores.year ?? null, valores.month ?? null) : undefined}
           valor={valores[p.parte.tipo]} locale={locale} periodos={periodos} desativado={disabled} invalido={invalido} rtl={rtl}
-          aoSair={p.parte.tipo === "year" ? aoSairDoAno : undefined}
           aoMudar={(v, completa, _sentido, digitando) => {
-            aoMudar({...valores, [p.parte.tipo]: v}, p.parte.tipo === "year" && !!digitando);
+            // O ano com os quatro algarismos fecha a digitação: aí o dia se acerta na tela.
+            aoMudar({...valores, [p.parte.tipo]: v}, !!digitando && !(p.parte.tipo === "year" && completa));
             if (completa) andar(segmentos()[partes.indexOf(p.parte)] ?? null, 1);
           }}
           aoAndar={d => andar(segmentos()[partes.indexOf(p.parte)] ?? null, d)} />)}
@@ -219,39 +238,36 @@ const daData = (d: Date | null | undefined): Valores => d ? {day: d.getDate(), m
  * vencimento); para escolher num calendário, o `DatePicker`.
  */
 export function DateField(props: DateFieldProps) {
-  const [interno, setInterno] = React.useState<Valores>(() => daData(props.defaultValue));
-  const controlado = props.value !== undefined;
-  const [partesDoControlado, setPartesDoControlado] = React.useState<Valores>(() => daData(props.value));
-  const ultimo = React.useRef(props.value);
-  if (controlado && props.value !== ultimo.current) {
-    ultimo.current = props.value;
-    const de = daData(props.value);
-    // O app que devolve a data que acabou de receber, no meio da digitação do ano, não apaga o dia escrito; uma data
-    // DIFERENTE da que está na tela manda em tudo.
-    const tela = queExiste(partesDoControlado);
-    const eco = !!props.value && tela.day === de.day && tela.month === de.month && tela.year === de.year;
-    if (!eco && (props.value || Object.values(partesDoControlado).every(v => v != null))) setPartesDoControlado(de);
+  const doApp = props.value === undefined ? undefined : props.value === null ? null : chaveDe(daData(props.value));
+  // UMA memória só, controlado ou não: o que está na tela. Com `value={undefined}` a peça guarda o que está nela.
+  const [valores, setValores] = React.useState<Valores>(() => daData(props.value !== undefined ? props.value : props.defaultValue));
+  // O valor anterior do app mora em ESTADO: um desenho que o React joga fora (Suspense, `startTransition`) não o anota.
+  const [anterior, setAnterior] = React.useState(doApp);
+  if (doApp !== anterior) {
+    setAnterior(doApp);
+    // O app que devolve a data que acabou de receber não apaga o que está escrito (o 31/04 que ainda se digita); uma data
+    // DIFERENTE da que está na tela manda em tudo, e o `null` limpa a data que estava completa.
+    const eco = !!props.value && chaveDe(queExiste(valores)) === doApp;
+    if (doApp !== undefined && !eco && (props.value || Object.values(valores).every(v => v != null))) setValores(daData(props.value));
   }
-  const valores = controlado ? partesDoControlado : interno;
-  const guardar = controlado ? setPartesDoControlado : setInterno;
-  const mudar = (v: Valores, digitandoOAno: boolean) => {
-    const {day, month, year} = queExiste(v);
+  const {algarismos, mandar, esquecer} = useDigitacao(doApp);
+  const mudar = (v: Valores, digitando: boolean) => {
+    const existe = queExiste(v);
+    const {day, month, year} = existe;
     const completa = day != null && month != null && year != null;
-    // ENQUANTO SE DIGITA O ANO, o dia na tela fica o que a pessoa escreveu (no "2" de 2024 o ano vale 2, e o 29/02 descia
-    // para 28 para sempre). O app e o formulário recebem sempre uma data que existe; o dia se acerta com os quatro
-    // algarismos, ao sair do ano ou na primeira mudança que não seja digitar o ano.
-    guardar(digitandoOAno ? v : queExiste(v));
+    // ENQUANTO SE DIGITA, a tela guarda o que a pessoa escreveu: o mês e o ano que estão nela podem ser os de antes (o
+    // "31" por cima de 15/04 descia para 30, e o "29/02/2024" por cima de 2026 para 28). O app e o formulário recebem
+    // sempre uma data que existe; o dia se acerta com o ano inteiro, ao sair do campo ou na primeira seta.
+    setValores(digitando ? v : existe);
     const antes = valores.day != null && valores.month != null && valores.year != null;
-    if (completa) props.onChange?.(dataDe(year!, month!, day!));
-    else if (antes) props.onChange?.(null);
+    if (completa) { mandar(chaveDe(existe)); props.onChange?.(dataDe(year!, month!, day!)); }
+    else if (antes) { mandar(null); props.onChange?.(null); }
   };
-  // Pela função do estado: a saída do ano pode vir no mesmo toque de tecla que o completou (ano antes do mês), com os
-  // valores deste desenho já velhos.
-  const aoSairDoAno = () => guardar(queExiste);
+  const sair = () => { setValores(queExiste); esquecer(); };
   const {day, month, year} = queExiste(valores);
   const campo = day != null && month != null && year != null
     ? `${String(year).padStart(4, "0")}-${String(month).padStart(2, "0")}-${String(day).padStart(2, "0")}` : "";
-  return <CampoPorPartes hora={false} valores={valores} aoMudar={mudar} aoSairDoAno={aoSairDoAno} campo={campo} props={props} />;
+  return <CampoPorPartes hora={false} valores={valores} algarismos={algarismos} aoMudar={mudar} aoSairDoCampo={sair} campo={campo} props={props} />;
 }
 
 // ── TimeField ──────────────────────────────────────────────────────────────────────────────────────────────────────────
@@ -279,28 +295,30 @@ const doze = (locale: string, ciclo?: 12 | 24) => ciclo ? ciclo === 12
 export function TimeField(props: TimeFieldProps) {
   const locale = props.locale ?? "en-US";
   const em12 = doze(locale, props.hourCycle);
-  const [interno, setInterno] = React.useState<Valores>(() => daHora(props.defaultValue, em12));
-  const controlado = props.value !== undefined;
-  const [partesDoControlado, setPartesDoControlado] = React.useState<Valores>(() => daHora(props.value, em12));
-  const ultimo = React.useRef(props.value);
-  if (controlado && props.value !== ultimo.current) {
-    ultimo.current = props.value;
-    if (props.value || (partesDoControlado.hour != null && partesDoControlado.minute != null)) setPartesDoControlado(daHora(props.value, em12));
+  // Uma memória só e o valor anterior em estado, como no `DateField`.
+  const [valores, setValores] = React.useState<Valores>(() => daHora(props.value !== undefined ? props.value : props.defaultValue, em12));
+  const [anterior, setAnterior] = React.useState(props.value);
+  if (props.value !== anterior) {
+    setAnterior(props.value);
+    // O `DatePicker mode="time"` manda `limparSempre` (de dentro, fora do tipo): lá a hora apagada não chega ao app, e
+    // todo `null` dele é um "limpar" — também o da hora que ficou pela metade.
+    const {limparSempre} = props as {limparSempre?: boolean};
+    if (props.value !== undefined && (props.value || limparSempre || (valores.hour != null && valores.minute != null))) setValores(daHora(props.value, em12));
   }
-  const valores = controlado ? partesDoControlado : interno;
+  const {algarismos, mandar, esquecer} = useDigitacao(props.value);
   const texto = (v: Valores) => {
     if (v.hour == null || v.minute == null || (em12 && v.dayPeriod == null)) return null;
     const h = em12 ? (v.hour % 12) + (v.dayPeriod ? 12 : 0) : v.hour;
     return `${String(h).padStart(2, "0")}:${String(v.minute).padStart(2, "0")}`;
   };
   const mudar = (v: Valores) => {
-    if (controlado) setPartesDoControlado(v); else setInterno(v);
+    setValores(v);
     const agora = texto(v), antes = texto(valores);
-    if (agora) props.onChange?.(agora);
-    else if (antes) props.onChange?.(null);
+    if (agora) { mandar(agora); props.onChange?.(agora); }
+    else if (antes) { mandar(null); props.onChange?.(null); }
   };
-  return <CampoPorPartes hora hora12={props.hourCycle ? props.hourCycle === 12 : undefined} valores={valores} aoMudar={mudar}
-    campo={texto(valores) ?? ""} props={{...props, locale}} />;
+  return <CampoPorPartes hora hora12={props.hourCycle ? props.hourCycle === 12 : undefined} valores={valores} algarismos={algarismos}
+    aoMudar={mudar} aoSairDoCampo={esquecer} campo={texto(valores) ?? ""} props={{...props, locale}} />;
 }
 
 // Dentro de um `Field`, o rótulo, a dica, a frase de erro e o inválido chegam ao grupo das partes (`aria-labelledby`,
