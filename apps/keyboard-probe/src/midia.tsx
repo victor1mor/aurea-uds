@@ -5,7 +5,7 @@
 import {StrictMode, useCallback, useEffect, useRef, useState} from "react";
 import {createRoot, hydrateRoot} from "react-dom/client";
 import {renderToString} from "react-dom/server";
-import {AureaProvider, Button, Card, Gallery, Image, MediaPlayer} from "@aurea-uds/react";
+import {AureaProvider, Avatar, Button, Card, Gallery, Image, MediaPlayer} from "@aurea-uds/react";
 import "@aurea-uds/core/css";
 
 const q = new URLSearchParams(location.search);
@@ -26,12 +26,41 @@ function Player() {
   </div>;
 }
 
-/** A troca de áudio para vídeo, com o mesmo tocador. */
+/** A troca de áudio para vídeo, com o mesmo tocador; e a troca com um arquivo que demora, ou que não vem. */
 function Troca() {
-  const [kind, setKind] = useState<"audio" | "video">("audio");
+  const [{kind, faixa}, setMidia] = useState<{kind: "audio" | "video"; faixa: string}>({kind: "audio", faixa: "faixa-a"});
   return <div data-teste="troca" style={{display: "grid", gap: 8, maxWidth: 480}}>
-    <MediaPlayer kind={kind} src="/teste-midia/faixa-a.wav" title="Audio or video" />
-    <B id="trocar-kind" t="Audio or video" f={() => setKind((k) => (k === "audio" ? "video" : "audio"))} />
+    <MediaPlayer kind={kind} src={`/teste-midia/${faixa}.wav`} title="Audio or video" autoPlay={auto} />
+    <div style={{display: "flex", gap: 8}}>
+      <B id="trocar-kind" t="Audio or video" f={() => setMidia((m) => ({...m, kind: m.kind === "audio" ? "video" : "audio"}))} />
+      <B id="kind-lenta" t="Slow video" f={() => setMidia({kind: "video", faixa: "lenta"})} />
+      <B id="kind-ruim" t="Broken video" f={() => setMidia({kind: "video", faixa: "ruim"})} />
+    </div>
+  </div>;
+}
+
+/** A legenda que já vem ligada (`<track default>`). */
+function Legenda() {
+  return <div data-teste="legendas" style={{maxWidth: 480}}>
+    <MediaPlayer src="/teste-midia/faixa-a.wav" title="Captions"><track default kind="subtitles" srcLang="en" src="/teste-midia/legenda.vtt" /></MediaPlayer>
+  </div>;
+}
+
+/** A captura clara com `srcSet`, e a escura. */
+function Dupla() {
+  return <div data-teste="dupla" style={{width: 200}}>
+    <Image src="/teste-midia/boa-1.svg" srcSet="/teste-midia/boa-1.svg 1x, /teste-midia/boa-2x.svg 2x" srcDark="/teste-midia/boa-escuro.svg" alt="Both themes" ratio="1/1" />
+  </div>;
+}
+
+/** Quantas vezes o `onError` do app é chamado numa montagem comum, e ao montar outra vez o mesmo endereço. */
+function Conta() {
+  const [vez, setVez] = useState(0);
+  const [avisos, setAvisos] = useState(0);
+  return <div data-teste="conta" style={{width: 200, display: "grid", gap: 8}}>
+    <Image key={vez} src="data:image/png;base64,AAAA" alt="Counted" loading="eager" ratio="1/1" onError={() => setAvisos((n) => n + 1)} />
+    <span data-teste="avisos">{avisos}</span>
+    <B id="montar" t="Mount again" f={() => setVez((v) => v + 1)} />
   </div>;
 }
 
@@ -93,6 +122,8 @@ function Foto() {
 function Enfeite() {
   return <div style={{width: 320, display: "grid", gap: 8}}>
     <div data-teste="enfeite"><Image src="/teste-midia/ruim-enfeite.svg" alt="" ratio="1/1" /></div>
+    <div data-teste="enfeite-botao"><Image src="/teste-midia/ruim-botao.svg" alt="" ratio="1/1" fallback={<button type="button">Try the photo again</button>} /></div>
+    <div data-teste="sem-alt"><Image src="/teste-midia/ruim-semalt.svg" ratio="1/1" fallback={<button type="button">Send the photo again</button>} /></div>
     <div data-teste="legenda"><Gallery label="With captions" items={[{id: "c1", src: "/teste-midia/ruim-legenda.svg", alt: "Photo 2", caption: "Lobby"}]} /></div>
   </div>;
 }
@@ -118,6 +149,44 @@ function FotoDoServidor() {
   </div>;
 }
 
+/** A foto que falhou antes de acender: o aviso chega ao app, a reserva entra, o retrato cai nas iniciais. */
+function AvisosDoServidor() {
+  const [reserva, setReserva] = useState("/teste-midia/ruim-reserva.svg");
+  const [n, setN] = useState({reserva: 0, comLoad: 0});
+  return <div data-teste="ssr-aviso" style={{width: 200, display: "grid", gap: 8}}>
+    <Image src={reserva} alt="With a backup" loading="eager" ratio="1/1" onError={() => { setN((v) => ({...v, reserva: v.reserva + 1})); setReserva("/teste-midia/boa-1.svg"); }} />
+    <Image src="/teste-midia/ruim-comload.svg" alt="With onLoad" loading="eager" ratio="1/1" onLoad={() => {}} onError={() => setN((v) => ({...v, comLoad: v.comLoad + 1}))} />
+    <Image src="/teste-midia/boa-galeria.svg" srcDark="/teste-midia/ruim-escuro-ssr.svg" alt="Dark broken" loading="eager" ratio="1/1" />
+    <Avatar src="/teste-midia/ruim-avatar.svg" alt="Ana" fallback="AN" />
+    <span data-teste="avisos-reserva">{n.reserva}</span>
+    <span data-teste="avisos-load">{n.comLoad}</span>
+  </div>;
+}
+
+/**
+ * A TROCA SEM GESTO (`?sem-gesto=1` ou `=2`): a página troca sozinha, depois de um tempo, sem ninguém clicar — é quando o
+ * navegador barra o `autoPlay` com som. 1: vídeo mudo tocando → áudio com som. 2: áudio parado → vídeo mudo com `autoPlay`.
+ */
+function SemGesto({caso}: {caso: string}) {
+  const [depois, setDepois] = useState(false);
+  const [antes, setAntes] = useState("");
+  const caixa = useRef<HTMLDivElement>(null);
+  useEffect(() => {
+    const t = setTimeout(() => {
+      const m = caixa.current!.querySelector<HTMLMediaElement>("audio, video")!;
+      setAntes(`${m.paused ? "parado" : "tocando"} ${m.muted ? "mudo" : "com som"}`);
+      setDepois(true);
+    }, 2500);
+    return () => clearTimeout(t);
+  }, []);
+  const video = caso === "1" ? !depois : depois;
+  return <div data-teste="sem-gesto" ref={caixa} style={{maxWidth: 480}}>
+    <MediaPlayer kind={video ? "video" : "audio"} src="/teste-midia/faixa-a.wav" title="No gesture"
+      autoPlay={caso === "1" || depois} muted={caso === "1" ? !depois : depois ? true : undefined} />
+    <span data-teste="antes">{antes}</span>
+  </div>;
+}
+
 const raiz = document.getElementById("root")!;
 const pagina = (conteudo: React.ReactNode) => <StrictMode>
   <AureaProvider spriteUrl={SPRITE}>
@@ -126,13 +195,16 @@ const pagina = (conteudo: React.ReactNode) => <StrictMode>
 </StrictMode>;
 
 const ssr = q.get("ssr");
-if (ssr) {
-  const arvore = pagina(ssr === "foto" ? <FotoDoServidor /> : <MediaPlayer kind="audio" src="/teste-midia/faixa-a.wav" title="From the server" autoPlay={auto} />);
+const semGesto = q.get("sem-gesto");
+if (semGesto) {
+  createRoot(raiz).render(pagina(<SemGesto caso={semGesto} />));
+} else if (ssr) {
+  const arvore = pagina(ssr === "foto" ? <FotoDoServidor /> : ssr === "aviso" ? <AvisosDoServidor /> : <MediaPlayer kind="audio" src="/teste-midia/faixa-a.wav" title="From the server" autoPlay={auto} />);
   const botao = (nome: string, f: () => void) => {
     const b = document.createElement("button"); b.textContent = nome; b.onclick = f; document.body.prepend(b);
   };
   botao("Light up", () => { hydrateRoot(raiz, arvore); });
   botao("Server page", () => { raiz.innerHTML = renderToString(arvore); });
 } else {
-  createRoot(raiz).render(pagina(<><Player /><Foto /><Galeria /><Troca /><ComRef /><Fontes /><Enfeite /></>));
+  createRoot(raiz).render(pagina(<><Player /><Foto /><Galeria /><Troca /><ComRef /><Fontes /><Enfeite /><Legenda /><Dupla /><Conta /></>));
 }

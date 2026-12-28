@@ -181,7 +181,7 @@ export function Image({
   if (quebrou) {
     return moldar(
       <View testID={frame ? undefined : testID} style={[caixa, s.quebrada]}
-            accessible accessibilityRole="image" accessibilityLabel={alt || undefined}>
+            accessible={!!alt} accessibilityRole={alt ? "image" : undefined} accessibilityLabel={alt || undefined}>
         {fallback ?? (fallbackIcon
           ? <Icon name={fallbackIcon} size="lg" color={t.color.mutedForeground} />
           : null)}

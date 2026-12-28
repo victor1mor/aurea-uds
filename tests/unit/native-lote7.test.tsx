@@ -647,7 +647,7 @@ describe("Image — reservar a caixa e cair para o substituto", () => {
   });
 
   // DEFEITO: uma URL quebrada deixa um buraco cinza PERMANENTE, mesmo depois de o app trocar a
-  // foto. É a mesma linha que o `Avatar` precisou (`display.tsx:283`).
+  // foto. A marca de quebrada é a mesma do `Avatar` (`useFalhaDaFoto`, no `display.tsx`).
   it("`source` nova merece uma tentativa nova", async () => {
     const tela = render(
       <Envolve><Image source="http://x/a.jpg" alt="a" testID="im" /></Envolve>);

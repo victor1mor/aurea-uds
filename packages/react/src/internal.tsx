@@ -341,3 +341,15 @@ export function useReorder<E extends HTMLElement>({count,order,onReorder,rowSele
 // módulo sem diretiva. A reexportação de compatibilidade que ficou aqui saiu em 16/08/2026: os
 // dois consumidores internos (`actions` e `navigation`) importam do `markup.js` direto, e daqui
 // — que tem a diretiva — o `Kbd` voltaria a ser referência de cliente.
+
+// A PÁGINA PRONTA DO SERVIDOR (27/12/2026): a foto pode ter falhado antes de o React ligar o `onError`, e o aviso não volta.
+// Manda-se o aviso de novo, no próprio `<img>`: a peça e o app passam pelo caminho de sempre. `complete` sem largura é
+// quebrada (a preguiçosa que não começou não está `complete`); o `decode` poupa o desenho sem medida própria, que carrega e
+// há navegador que meça zero. Uma vez por elemento; se o endereço mudou no meio, o aviso é do navegador.
+const fotosOlhadas=new WeakSet<HTMLImageElement>();
+export function avisarSeJaQuebrou(img:HTMLImageElement|null){
+  if(!img?.complete||img.naturalWidth||fotosOlhadas.has(img)||!(img.hasAttribute("src")||img.hasAttribute("srcset")))return;
+  fotosOlhadas.add(img);
+  const era=img.getAttribute("src");
+  img.decode?.().catch(()=>{if(img.isConnected&&img.complete&&!img.naturalWidth&&img.getAttribute("src")===era)img.dispatchEvent(new Event("error"))});
+}

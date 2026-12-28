@@ -19,7 +19,7 @@ function wav(segundos: number): Buffer {
 }
 const svg = (largura: number) => `<svg xmlns="http://www.w3.org/2000/svg" width="${largura}" height="${largura}"><rect width="100%" height="100%" fill="#7a3bd8"/></svg>`;
 // A largura natural diz QUAL foto chegou. O que começa por "ruim" responde 404.
-const LARGURA: Record<string, number> = {"boa-1": 111, "boa-escuro": 222, "boa-galeria": 133};
+const LARGURA: Record<string, number> = {"boa-2x": 444, "boa-1": 111, "boa-escuro": 222, "boa-galeria": 133};
 // Um desenho sem `width` nem `height`: carrega, e há navegador que responda largura natural zero para ele.
 const SEM_MEDIDA = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#7a3bd8"/></svg>';
 
@@ -29,6 +29,7 @@ async function abrir(page: Page, q = "") {
     const [base, ext] = nome.split(".");
     if (base.startsWith("ruim")) return r.fulfill({status: 404, body: ""});
     if (base === "lenta") await new Promise((ok) => setTimeout(ok, 1500));
+    if (ext === "vtt") return r.fulfill({contentType: "text/vtt", body: "WEBVTT\n\n00:00.000 --> 00:30.000\nHello\n"});
     if (ext === "wav") {
       // Com pedaços (`Range`): sem eles o navegador não deixa pular no áudio.
       const tudo = wav(base === "faixa-a" ? 30 : 20), pedido = r.request().headers()["range"]?.match(/bytes=(\d+)-(\d*)/);
@@ -278,7 +279,7 @@ test.describe("MediaPlayer: várias `<source>`, o `ref` do app e a troca de áud
     await abrir(page);
     await de(page, "troca").locator(".media-volume").fill("40");
     await botaoDe(page, "troca").click();
-    await andando(page, "troca");
+    await expect(de(page, "troca").locator(".media-time")).toHaveText("0:01 / 0:30");
     await aperta(page, "trocar-kind");
     await expect(de(page, "troca").locator("video")).toHaveCount(1);
     await expect(botaoDe(page, "troca")).toHaveAccessibleName("Play");
@@ -392,6 +393,7 @@ test.describe("Image: o endereço tirado, as duas capturas e o enfeite", () => {
 
   test("a foto quebrada sem texto (`alt=\"\"`) é enfeite: o axe não acusa imagem sem nome", async ({page}) => {
     await abrir(page);
+    for (const t of ["enfeite", "legenda"]) await de(page, t).scrollIntoViewIfNeeded();
     for (const t of ["enfeite", "legenda"]) await expect(de(page, t).locator(".image-broken")).toHaveCount(1);
     await page.addScriptTag({path: caminhoDoAxe});
     const achados = await page.evaluate(async () => {
@@ -400,7 +402,124 @@ test.describe("Image: o endereço tirado, as duas capturas e o enfeite", () => {
       return r.violations.map((v) => v.id);
     });
     expect(achados).toEqual([]);
-    await expect(de(page, "enfeite").locator(".image-broken")).toHaveAttribute("aria-hidden", "true");
+    await expect(de(page, "enfeite").locator(".image-broken > .icon")).toHaveAttribute("aria-hidden", "true");
     await expect(de(page, "legenda").getByText("Lobby")).toBeVisible();
+  });
+});
+
+// ── A SEGUNDA VOLTA DA AUDITORIA (28/12/2026): o que o conserto tinha quebrado, e o mesmo defeito ao lado ─────────────────
+
+const muda = (page: Page, teste: string) => midiaDe(page, teste).evaluate((m: HTMLMediaElement) => m.muted);
+
+test.describe("MediaPlayer: o `autoPlay` e o `muted` na troca de tipo", () => {
+  for (const [nome, passo, fim] of [["arquivo lento", "kind-lenta", "Pause"], ["mesmo arquivo", "trocar-kind", "Pause"]] as const) {
+    test(`com autoPlay, ${nome}: o botão fica em Pause o tempo todo`, async ({page}) => {
+      await abrir(page, "?auto=1");
+      await expect.poll(() => midiaDe(page, "troca").evaluate((a: HTMLMediaElement) => a.readyState)).toBe(4);
+      await page.waitForTimeout(200);
+      if (await midiaDe(page, "troca").evaluate((a: HTMLMediaElement) => a.paused)) await botaoDe(page, "troca").click();
+      await andando(page, "troca");
+      await anotarNomes(page, "troca");
+      await aperta(page, passo);
+      await expect(de(page, "troca").locator("video")).toHaveCount(1);
+      await andando(page, "troca");
+      expect(await nomes(page)).toEqual([]);
+      await expect(botaoDe(page, "troca")).toHaveAccessibleName(fim);
+    });
+  }
+
+  test("com autoPlay, o vídeo que não vem deixa o botão em Play", async ({page}) => {
+    await abrir(page, "?auto=1");
+    await expect.poll(() => midiaDe(page, "troca").evaluate((a: HTMLMediaElement) => a.readyState)).toBe(4);
+    await page.waitForTimeout(200);
+    if (await midiaDe(page, "troca").evaluate((a: HTMLMediaElement) => a.paused)) await botaoDe(page, "troca").click();
+    await andando(page, "troca");
+    await aperta(page, "kind-ruim");
+    await expect(botaoDe(page, "troca")).toHaveAccessibleName("Play");
+  });
+
+  // Sem gesto: nada de clicar nem de perguntar à página antes da troca (o `evaluate` da prova conta como gesto).
+  test("vídeo mudo → áudio com som, sem gesto: o navegador barra, e o botão não fica preso em Pause", async ({page}) => {
+    await abrir(page, "?sem-gesto=1");
+    await page.waitForTimeout(4500);
+    await expect(de(page, "sem-gesto").locator('[data-teste="antes"]')).toHaveText("tocando mudo");
+    await expect(botaoDe(page, "sem-gesto")).toHaveAccessibleName("Play");
+    expect(await muda(page, "sem-gesto")).toBe(false);   // o app mandou `muted={false}`
+  });
+
+  test("áudio sem `muted` → vídeo com `muted autoPlay`, sem gesto: começa mudo", async ({page}) => {
+    await abrir(page, "?sem-gesto=2");
+    await page.waitForTimeout(4500);
+    await expect(botaoDe(page, "sem-gesto")).toHaveAccessibleName("Pause");
+    expect(await muda(page, "sem-gesto")).toBe(true);
+    await andando(page, "sem-gesto");
+  });
+
+  test("`<track default>`: o botão diz \"Hide captions\", e desliga a legenda", async ({page}) => {
+    await abrir(page);
+    const b = de(page, "legendas").getByRole("button", {name: "Hide captions"});
+    await expect(b).toHaveAttribute("aria-pressed", "true");
+    await b.click();
+    await expect.poll(() => midiaDe(page, "legendas").evaluate((v: HTMLMediaElement) => v.textTracks[0].mode)).toBe("hidden");
+    await expect(de(page, "legendas").getByRole("button", {name: "Show captions"})).toHaveCount(1);
+  });
+});
+
+test.describe("Image: o enfeite com conteúdo do app, e o aviso de uma foto só", () => {
+  test("`alt` vazio ou ausente: o botão do `fallback` continua no leitor de tela", async ({page}) => {
+    await abrir(page);
+    for (const t of ["enfeite-botao", "sem-alt"]) await de(page, t).scrollIntoViewIfNeeded();
+    await expect(de(page, "enfeite-botao").getByRole("button", {name: "Try the photo again"})).toHaveCount(1);
+    await expect(de(page, "sem-alt").getByRole("button", {name: "Send the photo again"})).toHaveCount(1);
+    await expect(de(page, "enfeite-botao").getByRole("img")).toHaveCount(0);
+    await page.addScriptTag({path: caminhoDoAxe});
+    const achados = await page.evaluate(async () => {
+      const axe = (window as unknown as {axe: {run: (c: unknown, o: unknown) => Promise<{violations: {id: string}[]}>}}).axe;
+      const r = await axe.run({include: ['[data-teste="enfeite-botao"]', '[data-teste="sem-alt"]']}, {resultTypes: ["violations"], rules: {region: {enabled: false}}});
+      return r.violations.map((v) => v.id);
+    });
+    expect(achados).toEqual([]);
+  });
+
+  test("montagem comum: o `onError` é chamado uma vez, também no endereço que o navegador já viu quebrado", async ({page}) => {
+    await abrir(page);
+    await expect(de(page, "conta").locator('[data-teste="avisos"]')).toHaveText("1");
+    await aperta(page, "montar");
+    await expect(de(page, "conta").locator('[data-teste="avisos"]')).toHaveText("2");
+    await page.waitForTimeout(400);
+    await expect(de(page, "conta").locator('[data-teste="avisos"]')).toHaveText("2");
+  });
+});
+
+test.describe("a escura não leva o `srcSet` da clara", () => {
+  test.use({deviceScaleFactor: 2});
+  test("em tela 2x, o tema escuro mostra a escura", async ({page}) => {
+    await abrir(page);
+    await de(page, "dupla").scrollIntoViewIfNeeded();
+    const qual = () => de(page, "dupla").locator("img").evaluateAll((l) => (l as HTMLImageElement[]).filter((i) => getComputedStyle(i).display !== "none").map((i) => i.currentSrc.split("/").pop()));
+    await expect.poll(qual).toEqual(["boa-2x.svg"]);
+    await tema(page, "dark");
+    await expect.poll(qual).toEqual(["boa-escuro.svg"]);
+  });
+});
+
+test.describe("a página pronta do servidor: o aviso da foto que já tinha falhado", () => {
+  test("o `onError` do app é chamado uma vez, a reserva entra, o retrato cai nas iniciais", async ({page}) => {
+    const erros = await doServidor(page, "?ssr=aviso", async () => {
+      await expect.poll(() => page.locator("#root img").evaluateAll((l) => (l as HTMLImageElement[]).every((i) => i.complete))).toBe(true);
+    });
+    const c = page.locator('[data-teste="ssr-aviso"]');
+    await expect(c.locator('img[alt="With a backup"]')).toHaveAttribute("src", /boa-1\.svg$/);
+    await expect.poll(() => c.locator('img[alt="With a backup"]').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(111);
+    await expect(c.locator('[data-teste="avisos-reserva"]')).toHaveText("1");
+    await expect(c.locator('[data-teste="avisos-load"]')).toHaveText("1");
+    await expect(c.locator(".avatar")).toHaveText("AN");
+    await expect(c.locator(".avatar img")).toHaveCount(0);
+    await page.waitForTimeout(500);
+    await expect(c.locator('[data-teste="avisos-reserva"]')).toHaveText("1");
+    await expect(c.locator('[data-teste="avisos-load"]')).toHaveText("1");
+    await page.evaluate(() => { document.documentElement.dataset.theme = "dark"; });
+    await expect(c.locator(".image-broken.image-theme-dark")).toBeVisible();
+    expect(erros).toEqual([]);
   });
 });

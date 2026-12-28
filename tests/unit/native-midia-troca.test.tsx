@@ -183,3 +183,14 @@ describe("endereço vazio e foto em base64", () => {
     expect(no()).not.toBe(primeiro);
   });
 });
+
+describe("Image nativa quebrada sem texto", () => {
+  it('com `alt=""`, a caixa não é imagem, e o `fallback` do app continua', () => {
+    const r = render(<Envolve><Image source="http://x/a.jpg" alt="" testID="im" fallback={<>retry</>} /></Envolve>);
+    falhar();
+    const caixa = __instancias("View").filter((p) => p.testID === "im").at(-1)!;
+    expect(caixa.accessible).toBe(false);
+    expect(caixa.accessibilityRole).toBeUndefined();
+    expect(r.container.textContent).toContain("retry");
+  });
+});
