@@ -1,11 +1,12 @@
 // Os casos da auditoria do item 8 (27/12/2026), um por `?caso=`: o que o `Form` entrega com o controle embrulhado pelo
 // app, repetido, desligado, trocado, carregando ou com o erro escrito na própria linha.
-import {useState, type ComponentProps, type ReactNode} from "react";
+import {useEffect, useMemo, useState, type ComponentProps, type ReactNode, type Ref} from "react";
 import {
   Button, Checkbox, CheckboxGroup, ColorArea, ColorField, ColorPicker, Combobox, DateField, Field, FileInput, Form, Input,
-  InputGroup, InputGroupAddon, ListBox, NumberField, OTPField, Radio, RadioGroup, Range, SegmentedControl, Select, Slider,
-  MultiCombobox, Stack, Switch, TagGroup, TimeField, Toggle,
+  InputGroup, InputGroupAddon, ListBox, NumberField, OTPField, PasswordField, Radio, RadioGroup, Range, SearchField, SegmentedControl, Select, Slider,
+  MultiCombobox, Stack, Switch, TagGroup, Textarea, TimeField, Toggle,
 } from "@aurea-uds/react";
+import {createPortal} from "react-dom";
 import {DatePicker} from "@aurea-uds/react/calendar";
 
 const q = new URLSearchParams(location.search);
@@ -184,6 +185,7 @@ function Cores() {
   return <Caso>
     <T id="cor"><Field label="Color" name="cor"><ColorField defaultValue="#ff0000" /></Field></T>
     <T id="seletor"><Field label="Picker" name="seletor"><ColorPicker label="Brand" defaultValue="#00ff00" swatches={["#0000ff"]} /></Field></T>
+    <T id="sem-nome"><Field label="No name" hint="pick one"><ColorPicker label="Plain" defaultValue="#112233" /></Field></T>
     <T id="area"><Field label="Area" name="area"><ColorArea aria-label="area" defaultValue="#ff0000" /></Field></T>
     <T id="segmento"><Field label="Seg" name="segmento"><SegmentedControl label="seg" value={seg} onChange={setSeg} items={[{value: "um", label: "One"}, {value: "dois", label: "Two"}]} /></Field></T>
     <T id="lista"><Field label="List" name="lista"><ListBox label="lb" items={[{id: "i1", label: "Item 1"}, {id: "i2", label: "Item 2"}]} /></Field></T>
@@ -275,7 +277,158 @@ function DoApp() {
   </Caso>;
 }
 
+// ── a segunda volta da auditoria: comparado com a versão publicada ──────────────────────────────────────────────────
+// Toda peça dentro de um componente do app, que repassa as props que recebe.
+type P = Record<string, unknown>;
+const EMBRULHOS: Record<string, (p: P) => ReactNode> = {
+  input: (p) => <Input {...p} defaultValue="txt" />,
+  texto: (p) => <Textarea {...p} defaultValue="area" />,
+  senha: (p) => <PasswordField {...p} defaultValue="pw" />,
+  busca: (p) => <SearchField {...p} defaultValue="find" />,
+  numero: (p) => <NumberField {...p} defaultValue={1234} />,
+  codigo: (p) => <OTPField {...p} length={3} defaultValue="123" />,
+  faixa: (p) => <Range {...p} defaultValue={40} />,
+  desliza: (p) => <Slider {...p} label="one" defaultValue={30} />,
+  desliza2: (p) => <Slider {...p} label="two" defaultValue={[20, 60]} />,
+  cor: (p) => <ColorField {...p} defaultValue="#ff0000" />,
+  seletor: (p) => <ColorPicker {...p} label="picker" defaultValue="#00ff00" />,
+  combo: (p) => <Combobox {...p} label="c" items={FRUTAS} defaultValue={FRUTAS[0]} />,
+  multi: (p) => <MultiCombobox {...p} label="m" items={FRUTAS} defaultValue={[FRUTAS[1]!]} />,
+  entrada: (p) => <InputGroup {...p}><InputGroupAddon>@</InputGroupAddon><Input defaultValue="g" /></InputGroup>,
+  preco: (p) => <InputGroup {...p}><InputGroupAddon><Select items={CIDADES} defaultValue="rj" aria-label="unit" /></InputGroupAddon><Input defaultValue="10" aria-label="amount" /></InputGroup>,
+  caixa: (p) => <Checkbox {...p} label="box" defaultChecked />,
+  chave: (p) => <Switch {...p} label="switch" />,
+  radio: (p) => <Radio {...p} value="v" label="lone" />,
+  radios: (p) => <RadioGroup {...p} label="group r" defaultValue="a"><Radio value="a" label="ra" /><Radio value="b" label="rb" /></RadioGroup>,
+  caixas: (p) => <CheckboxGroup {...p} label="group c" defaultValue={["x"]}><Checkbox value="x" label="gx" /></CheckboxGroup>,
+};
+function Embrulhos() {
+  return <Caso>{Object.entries(EMBRULHOS).map(([nome, Meu]) => <T id={nome} key={nome}><Field label={nome} name={nome}><Meu /></Field></T>)}</Caso>;
+}
+
+// Componentes do app com mais de um campo dentro, e campos que moram onde não deviam contar.
+const Telefone = (p: P) => <div><Select items={[{value: "+55", label: "+55"}]} defaultValue="+55" aria-label="country" /><Input {...p} defaultValue="999" /></div>;
+const Endereco = (p: P) => <div><input type="hidden" value="codigo" /><Input {...p} defaultValue="Main St" /></div>;
+const Etiquetas = ({name}: {name?: string}) => <div><input aria-label="new tag" defaultValue="half" /><input type="hidden" name={name} value="a,b" /></div>;
+function Juntas() {
+  return <Caso>
+    <Field label="a" name="telefone"><Telefone /></Field>
+    <Field label="b" name="endereco"><Endereco /></Field>
+    <Field label="c" name="etiquetas"><Etiquetas /></Field>
+    <T id="outro"><Field label="d" name="outro"><RadioGroup label="why" defaultValue="o"><Radio value="p" label="Price" /><Radio value="o" label="Other" /><Input aria-label="which" defaultValue="too heavy" /></RadioGroup></Field></T>
+    <Field label="e" name="rotulo"><Checkbox defaultChecked label={<>Warn in <input aria-label="days" defaultValue="3" /> days</>} /></Field>
+    <Field label="f" name="moeda"><InputGroup><Select items={CIDADES} defaultValue="rj" aria-label="unit in" /><Input defaultValue="10" aria-label="amount in" /></InputGroup></Field>
+    <Field label="g" name="dica" hint={<input aria-label="in the hint" defaultValue="hint value" />}><Input defaultValue="main" /></Field>
+    <Field label="h" name="dataDica" hint={<input aria-label="hint date" defaultValue="hint value" />}><DateField defaultValue={DIA} /></Field>
+    <Field label="i" name="radioDesligado"><RadioGroup label="plan" defaultValue="b"><Radio value="a" label="A" /><Radio value="b" label="B" disabled /></RadioGroup></Field>
+    <Field label="j" name="caixaDesligada"><CheckboxGroup label="extras" defaultValue={["x", "y"]}><Checkbox value="x" label="X" /><Checkbox value="y" label="Y" disabled /></CheckboxGroup></Field>
+  </Caso>;
+}
+
+// O app guarda a lista de outro jeito (texto) e o passa como `value` para o componente dele.
+function Dias({value, ...p}: {value: string}) {
+  return <CheckboxGroup {...p} label="Days" value={value.split(",")}><Checkbox value="mon" label="Mon" /><Checkbox value="tue" label="Tue" /></CheckboxGroup>;
+}
+function GrupoTexto() {
+  return <Caso><Field label="Days" name="dias"><Dias value="mon" /></Field></Caso>;
+}
+
+// A `ref` de função que devolve a limpeza (React 19).
+function RefLimpeza() {
+  const medir = (el: HTMLElement | null) => { el!.dataset.ref = "1"; return () => { delete el!.dataset.ref; }; };
+  const [ver, setVer] = useState(true);
+  const r = medir as Ref<never>;
+  return <Caso>
+    {ver && <>
+      <T id="field"><Field label="a" name="a" ref={r}><Input defaultValue="1" /></Field></T>
+      <T id="radios"><RadioGroup label="rg" ref={r}><Radio value="a" label="A" /></RadioGroup></T>
+      <T id="busca"><SearchField aria-label="search" ref={r} /></T>
+      <T id="senha"><PasswordField aria-label="pass" ref={r} /></T>
+    </>}
+    <Button onClick={() => setVer((v) => !v)}>Toggle</Button>
+  </Caso>;
+}
+
+// Dois `Field` com o mesmo nome, o segundo desligado, nas peças que o motor conhece.
+function MesmoNomeMotor() {
+  return <Caso>
+    <Field label="a" name="combo"><Combobox label="on" items={FRUTAS} defaultValue={FRUTAS[0]} /></Field>
+    <Field label="b" name="combo"><Combobox label="off" items={FRUTAS} defaultValue={FRUTAS[1]} disabled /></Field>
+    <Field label="c" name="multi"><MultiCombobox label="on m" items={FRUTAS} defaultValue={[FRUTAS[0]!]} /></Field>
+    <Field label="d" name="multi"><MultiCombobox label="off m" items={FRUTAS} defaultValue={[FRUTAS[1]!]} disabled /></Field>
+    <Field label="e" name="codigo"><OTPField length={2} defaultValue="11" /></Field>
+    <Field label="f" name="codigo"><OTPField length={2} defaultValue="22" disabled /></Field>
+    <Field label="g" name="cidade"><Select items={CIDADES} defaultValue="sp" /></Field>
+    <fieldset disabled><Field label="h" name="cidade"><Select items={CIDADES} defaultValue="rj" /></Field></fieldset>
+  </Caso>;
+}
+
+/** Um componente do app que guarda o valor e o avisa num efeito. `?jeito=montagem`: avisa só ao montar e ao mudar;
+ *  `sem-lista`: o efeito sem lista de dependências. */
+function Avisa({onChange, ...p}: {onChange?: (v: string) => void}) {
+  const [v, setV] = useState("abc");
+  const semLista = q.get("jeito") === "sem-lista";
+  useEffect(() => { onChange?.(v); }, semLista ? undefined : [v, onChange]);
+  return <Input {...p} value={v} onChange={(e) => setV(e.target.value)} />;
+}
+function AvisaNoEfeito() {
+  const Meu = q.get("peca") === "grupo" ? AvisaEmCaixa : Avisa;
+  return <Caso><T id="meu"><Field label="Mine" name="meu"><Meu /></Field></T></Caso>;
+}
+function AvisaEmCaixa(p: {onChange?: (v: string) => void}) {
+  return <div><Avisa {...p} /></div>;
+}
+
+/** O app confere o que se digita: no próprio desenho (`?modo=desenho`), ou num efeito, depois do primeiro envio. */
+function Conferencia() {
+  const [senha, setSenha] = useState("");
+  const [repete, setRepete] = useState("");
+  const [guardado, setGuardado] = useState<Record<string, string>>({});
+  const conferir = () => (senha === repete ? {} : {repete: "Passwords differ"}) as Record<string, string>;
+  const noDesenho = useMemo(conferir, [senha, repete]);
+  const modo = q.get("modo") ?? "desenho";
+  useEffect(() => { if (modo === "efeito") setGuardado(conferir()); }, [senha, repete]);
+  return <>
+    <Form errors={modo === "efeito" ? guardado : noDesenho} onSubmit={guardar}>
+      <T id="senha"><Field label="Password" name="senha"><Input value={senha} onChange={(e) => setSenha(e.target.value)} /></Field></T>
+      <T id="repete"><Field label="Again" name="repete"><Input value={repete} onChange={(e) => setRepete(e.target.value)} /></Field></T>
+      <Button type="submit">Save</Button>
+    </Form>
+  </>;
+}
+
+/** O formulário desenhado dentro de um `iframe`: outro documento, com as suas próprias classes de nó. */
+function NoQuadro() {
+  const [alvo, setAlvo] = useState<HTMLElement | null>(null);
+  return <>
+    <iframe title="form frame" style={{width: 460, height: 700}} ref={(f) => { if (f && !alvo) setAlvo(f.contentDocument!.body); }} />
+    {alvo && createPortal(<Caso>
+      <T id="obrigatoria"><Field label="a" name="obrigatoria"><MinhaCaixa label="Required" required /></Field></T>
+      <T id="arquivo"><Field label="b" name="arquivo"><FileInput /></Field></T>
+    </Caso>, alvo)}
+  </>;
+}
+
+/** O erro escrito na própria linha, com o valor em estado: o app redesenha, e manda o erro de novo, a cada mudança. */
+function LinhaEmEstado() {
+  const [nome, setNome] = useState("Ana"), [motivo, setMotivo] = useState("price"), [aviso, setAviso] = useState(false);
+  return <Form errors={{nome: "server: nome", motivo: "server: motivo", aviso: "server: aviso"}}>
+    <T id="nome"><Field label="a" name="nome"><Input value={nome} onChange={(e) => setNome(e.target.value)} /></Field></T>
+    <T id="motivo"><Field label="b" name="motivo"><RadioGroup label="Why" value={motivo} onValueChange={setMotivo}><Radio value="price" label="price" /><Radio value="other" label="other" /></RadioGroup></Field></T>
+    <T id="aviso"><Field label="c" name="aviso"><Checkbox label="Remind me" checked={aviso} onChange={(e) => setAviso(e.target.checked)} /></Field></T>
+  </Form>;
+}
+
 export const CASOS: Record<string, () => ReactNode> = {
+  "linha-em-estado": () => <LinhaEmEstado />,
+  quadro: () => <NoQuadro />,
+  embrulhos: () => <Embrulhos />,
+  juntas: () => <Juntas />,
+  "grupo-texto": () => <GrupoTexto />,
+  "ref-limpeza": () => <RefLimpeza />,
+  "mesmo-nome-motor": () => <MesmoNomeMotor />,
+  "avisa-no-efeito": () => <AvisaNoEfeito />,
+  conferencia: () => <Conferencia />,
   "nome-do-select": () => <NomeDoSelect />,
   grupo: () => <GrupoForaDeOrdem />,
   "radio-com-erro": () => <RadioComErro />,
