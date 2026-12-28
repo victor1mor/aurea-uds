@@ -439,3 +439,299 @@ test("o Page Up chega ao cabeçalho agrupado, e descer volta à mesma coluna", a
   await p.keyboard.press("ArrowDown");
   expect(await conferir(p, "descida")).toMatchObject({r: 1, coluna: 1});
 });
+
+// ── A última volta da auditoria (28/12/2026): o que os consertos tiraram da versão publicada, e os vizinhos ──
+
+const painel = (p: Page) => p.getByRole("complementary", {name: "Row detail"});
+const detalhes = (p: Page) => p.getByRole("button", {name: "Details", exact: true});
+const fechar = (p: Page) => painel(p).getByRole("button", {name: "Close"});
+const celulaDe = (p: Page, texto: string) => p.getByRole("gridcell", {name: texto, exact: true});
+
+test("ligar ou desligar o detalhe depois não monta a tabela de novo", async ({page: p}) => {
+  await abrir(p, "app=1");
+  const tabela = p.getByRole("grid");
+  await tabela.evaluate((t) => { t.dataset.marca = "a mesma"; });
+  await p.locator("[data-teste=filtros]").click();
+  await p.getByRole("textbox", {name: "Filter Name"}).pressSequentially("Writer");
+  for (const vez of ["desliga", "liga"]) {
+    await p.locator("[data-teste=detalhe]").click();
+    await expect(tabela, vez).toHaveAttribute("data-marca", "a mesma");
+    await expect(p.getByRole("textbox", {name: "Filter Name"}), vez).toBeFocused();
+    await expect(p.getByRole("textbox", {name: "Filter Name"}), vez).toHaveValue("Writer");
+  }
+  // o embrulho não usa `style` na linha, que uma página com `style-src 'self'` recusa
+  expect(await p.locator(".datagrid > div").first().getAttribute("style")).toBeNull();
+});
+
+test("com o cabeçalho preso à página, ligar o detalhe não o solta", async ({page: p}) => {
+  await abrir(p, "app=1&preso=pagina");
+  await p.locator("[data-teste=detalhe]").click();
+  await p.evaluate(() => scrollTo(0, 600));
+  const presos = () => p.locator("thead th").evaluateAll((ths) => ths.map((th) => (th as HTMLElement).style.translate !== ""));
+  await expect.poll(presos).toEqual([true, true, true, true]); // seleção e três colunas
+  await p.locator("[data-teste=detalhe]").dispatchEvent("click");
+  await expect.poll(presos).toEqual([true, true, true, true, true]);
+});
+
+test("o Esc num Combobox, Select ou MultiCombobox de uma célula do corpo chega ao app", async ({page: p}) => {
+  await abrir(p, "celula=editor");
+  const cancelou = () => p.evaluate(() => document.body.dataset.cancelou ?? "0");
+  for (const [nome, vezes, c] of [["Priority of Messenger 1", "1", 1], ["Level of Messenger 1", "2", 2], ["Tags of Messenger 1", "3", 3]] as const) {
+    await celulaDe(p, "Messenger 1").click();
+    for (let i = 0; i < c; i++) await p.keyboard.press("ArrowRight");
+    await p.keyboard.press("Enter");
+    await expect(p.getByRole("combobox", {name: nome, exact: true})).toBeFocused();
+    await p.keyboard.press("Escape");
+    await expect.poll(cancelou).toBe(vezes);
+    expect(await conferir(p, nome)).toMatchObject({c, celula: true});
+  }
+});
+
+test("com grupos, alças e cabeçalho preso, o cabeçalho inteiro fica no topo", async ({page: p}) => {
+  await abrir(p, "forma=grupos&alca=1&preso=1");
+  await p.locator(".table-wrap").evaluate((w) => w.scrollTo(0, 300));
+  const topos = await p.locator(".table-wrap").evaluate((w) => Array.from(w.querySelectorAll("thead th"),
+    (th) => Math.round(th.getBoundingClientRect().top - w.getBoundingClientRect().top)));
+  expect(topos, "a distância de cada célula do cabeçalho ao topo da caixa").toEqual(topos.map(() => 0));
+});
+
+test("o filtro do app numa coluna dentro de um grupo vale; sem ele, o da grade", async ({page: p}) => {
+  await abrir(p, "forma=ambos&estado=1&excluir=1");
+  await filtro(p, "Kind").click();
+  await p.getByRole("option", {name: /^active/}).click();
+  await p.keyboard.press("Escape");
+  await expect(p.locator("[role=grid] tbody tr")).toHaveCount(12);
+  expect(new Set(await p.locator("[role=grid] tbody td:nth-child(2)").allInnerTexts())).toEqual(new Set(["inactive"]));
+});
+
+test("fechar o painel não tira o foco de onde o app o pôs", async ({page: p}) => {
+  await abrir(p, "detalhe=1&fecha=busca");
+  await detalhes(p).nth(3).click();
+  await fechar(p).focus();
+  await p.keyboard.press("Enter");
+  await expect(painel(p)).toHaveCount(0);
+  await p.waitForTimeout(100);
+  await expect(p.getByRole("textbox", {name: "App search"})).toBeFocused();
+});
+
+test("o app que pergunta antes de fechar fica com o foco, e depois ele volta à célula", async ({page: p}) => {
+  await abrir(p, "detalhe=1&fecha=confirma");
+  await detalhes(p).nth(3).click();
+  await fechar(p).focus();
+  await p.keyboard.press("Enter");
+  const pergunta = p.getByRole("alertdialog");
+  await expect(pergunta).toBeVisible();
+  await p.waitForTimeout(100);
+  await expect(pergunta.locator(":focus")).toHaveCount(1);
+  await pergunta.getByRole("button", {name: "Close it"}).focus();
+  await p.keyboard.press("Enter");
+  await expect(painel(p)).toHaveCount(0);
+  await expect(pergunta).toHaveCount(0);
+  await expect.poll(async () => (await foco(p)).r).toBe(4);
+  expect(await conferir(p, "depois da pergunta")).toMatchObject({c: 3, celula: true});
+});
+
+for (const toque of [false, true]) test.describe(toque ? "X no toque" : "X no mouse", () => {
+  test.use({hasTouch: toque});
+  for (const app of ["", "&fecha=tarde"]) test(`o X devolve o foco à célula sem rolar · ${toque ? "toque" : "mouse"}${app}`, async ({page: p}) => {
+    await abrir(p, `detalhe=1${app}`);
+    await detalhes(p).nth(13).click();
+    await expect(painel(p)).toBeVisible();
+    await p.evaluate(() => scrollTo(0, 0));
+    await (toque ? fechar(p).tap() : fechar(p).click());
+    await expect(painel(p)).toHaveCount(0);
+    await expect.poll(async () => (await foco(p)).r).toBe(14);
+    expect(await conferir(p, "depois do X")).toMatchObject({c: 3, celula: true});
+    expect(await p.evaluate(() => scrollY)).toBe(0);
+  });
+});
+
+test("uma grade dentro de outra: o clique e as setas ficam na de dentro", async ({page: p}) => {
+  await p.setViewportSize({width: 1280, height: 800});
+  await p.goto(`${APP}?celula=aninhada`, {waitUntil: "networkidle"});
+  const dentro = p.getByRole("grid", {name: "History"}).first();
+  const paradas = () => dentro.evaluate((t) => t.querySelectorAll('th[tabindex="0"],td[tabindex="0"]').length);
+  await dentro.getByRole("gridcell").first().click();
+  await p.waitForTimeout(50);
+  expect(await paradas(), "a de dentro continua no Tab").toBe(1);
+  await p.keyboard.press("ArrowDown");
+  await p.keyboard.press("ArrowRight");
+  expect(await dentro.evaluate((t) => [t.contains(document.activeElement), (document.activeElement as HTMLTableCellElement).cellIndex])).toEqual([true, 1]);
+  expect(await paradas()).toBe(1);
+});
+
+test("abrir o painel não faz as linhas deslizarem", async ({page: p}) => {
+  await abrir(p, "detalhe=1&longo=1");
+  await p.setViewportSize({width: 1100, height: 800});
+  const alturas = () => p.locator("tbody tr").first().evaluate((tr) => (tr as HTMLElement).offsetHeight);
+  await celulaDe(p, "reader").first().click(); // a pessoa já mexeu: sem isto nada desliza
+  const antes = await alturas();
+  await detalhes(p).first().click();
+  const animadas = await p.locator("tbody tr").evaluateAll((trs) => trs.filter((tr) => tr.getAnimations().length).length);
+  expect(await alturas(), "o caso só vale se a largura nova dobra o texto").toBeGreaterThan(antes);
+  expect(animadas).toBe(0);
+});
+
+test("segurar o Enter no X ou na célula não abre e fecha o painel sem parar", async ({page: p}) => {
+  await abrir(p, "detalhe=1");
+  const segurar = async () => { for (let i = 0; i < 4; i++) await p.keyboard.down("Enter"); await p.keyboard.up("Enter"); };
+  await detalhes(p).nth(1).click();
+  await fechar(p).focus();
+  await segurar();
+  await p.waitForTimeout(100);
+  await expect(painel(p)).toHaveCount(0);
+  await p.keyboard.press("Escape");
+  await celulaDe(p, "Curator 3").click();
+  await p.keyboard.press("End");
+  await segurar();
+  await expect(detalhes(p).nth(2)).toBeFocused();
+  await expect(painel(p)).toHaveCount(0);
+});
+
+test("uma tecla que não andou não muda a coluna: Home no próprio grupo e Ctrl+End carregando", async ({page: p}) => {
+  await abrir(p, "forma=grupos");
+  await celulaDe(p, "reader").first().click();
+  await p.keyboard.press("PageUp");
+  await p.keyboard.press("Home");
+  await p.keyboard.press("ArrowDown");
+  expect(await conferir(p, "descida")).toMatchObject({r: 1, coluna: 1});
+  await abrir(p, "forma=grupos&carregando=1");
+  await p.getByRole("columnheader", {name: "Name", exact: true}).click({position: {x: 5, y: 5}});
+  await p.keyboard.press("Control+End");
+  await p.keyboard.press("ArrowUp");
+  await p.keyboard.press("ArrowDown");
+  expect(await conferir(p, "subida e descida")).toMatchObject({r: 1, coluna: 0});
+});
+
+test("o Enter na célula entra numa caixinha do motor usada pelo app", async ({page: p}) => {
+  await abrir(p, "celula=motor");
+  await celulaDe(p, "Messenger 1").click();
+  await p.keyboard.press("ArrowRight");
+  await p.keyboard.press("Enter");
+  const caixa = p.getByRole("checkbox", {name: "Done"}).first();
+  await expect(caixa).toBeFocused();
+  await p.keyboard.press("Space");
+  await expect(caixa).toBeChecked();
+});
+
+test("a célula vazia do cabeçalho não ganha divisória quando há alças", async ({page: p}) => {
+  // o grupo por último: a célula vazia fica antes dele, onde a divisória apareceria
+  await abrir(p, "forma=grupos&alca=1&invertida=1");
+  const vazia = p.locator("thead tr").first().locator("th").first();
+  await expect(vazia).toBeEmpty();
+  expect(await vazia.evaluate((th) => getComputedStyle(th, "::after").content)).toBe("none");
+});
+
+test("o filtro de lista vale na coluna com ponto no nome e na coluna sem id", async ({page: p}) => {
+  await abrir(p, "pontos=1&estado=1");
+  const linhas = p.locator("[role=grid] tbody tr");
+  const marcar = async (campo: string, nome: RegExp) => {
+    await p.getByRole("combobox", {name: `Filter ${campo}`}).click();
+    await p.getByRole("option", {name: nome}).click();
+    await p.keyboard.press("Escape");
+    await expect(p.getByRole("listbox")).toHaveCount(0);
+  };
+  await marcar("Kind", /^active/);
+  await expect(linhas).toHaveCount(13);
+  await abrir(p, "pontos=1&estado=1");
+  await marcar("Seen", /^seen/);
+  await expect(linhas).toHaveCount(13);
+});
+
+for (const dentro of ["dialog", "drawer", "shadow"]) {
+  test(`numa janela ou num shadow root, o X devolve o foco à célula · ${dentro}`, async ({page: p}) => {
+    await p.setViewportSize({width: 1280, height: 800});
+    await p.goto(`${APP}?detalhe=1&dentro=${dentro}`, {waitUntil: "networkidle"});
+    await detalhes(p).nth(3).click();
+    await fechar(p).focus();
+    await p.keyboard.press("Enter");
+    await expect(painel(p)).toHaveCount(0);
+    await p.waitForTimeout(100);
+    await expect(detalhes(p).nth(3).locator("xpath=ancestor::td[1]")).toBeFocused();
+  });
+}
+
+test("no documento de um iframe, o X devolve o foco à célula e a parada acompanha", async ({page: p}) => {
+  await p.setViewportSize({width: 1280, height: 800});
+  await p.goto(`${APP}?detalhe=1&dentro=iframe`, {waitUntil: "networkidle"});
+  const quadro = p.frameLocator("iframe");
+  const botao = quadro.getByRole("button", {name: "Details", exact: true}).nth(3);
+  await botao.click();
+  await quadro.getByRole("complementary", {name: "Row detail"}).getByRole("button", {name: "Close"}).focus();
+  await p.keyboard.press("Enter");
+  await expect(quadro.getByRole("complementary", {name: "Row detail"})).toHaveCount(0);
+  await expect(botao.locator("xpath=ancestor::td[1]")).toBeFocused();
+  await expect(quadro.locator('[role=grid] th[tabindex="0"], [role=grid] td[tabindex="0"]')).toHaveCount(1);
+});
+
+test("com o servidor paginando, aria-rowcount conta o total dele", async ({page: p}) => {
+  await abrir(p, "servidor=1");
+  await expect(p.getByRole("grid")).toHaveAttribute("aria-rowcount", "501");
+});
+
+test("em janela estreita, abrir o detalhe traz o botão com o foco à vista", async ({page: p}) => {
+  await abrir(p, "detalhe=1");
+  await p.setViewportSize({width: 900, height: 800});
+  await celulaDe(p, "Curator 3").click();
+  await p.keyboard.press("End");
+  await p.keyboard.press("Enter");
+  await p.keyboard.press("Enter");
+  await expect(painel(p)).toBeVisible();
+  const aVista = () => detalhes(p).nth(2).evaluate((b) => {
+    const r = b.getBoundingClientRect(), w = b.closest(".table-wrap")!.getBoundingClientRect();
+    return r.left >= w.left - 1 && r.right <= w.right + 1;
+  });
+  await expect.poll(aVista).toBe(true);
+});
+
+test("num shadow root, a parada também segue o foco", async ({page: p}) => {
+  await abrir(p, "app=1&dentro=shadow");
+  await celulaDe(p, "Writer 4").click();
+  await p.locator("[data-teste=filtros]").click();
+  expect(await p.evaluate(() => {
+    const sombra = document.getElementById("root")!.shadowRoot!;
+    const paradas = sombra.querySelectorAll('[role=grid] th[tabindex="0"], [role=grid] td[tabindex="0"]');
+    return [paradas.length, paradas[0] === sombra.activeElement, sombra.activeElement?.textContent];
+  })).toEqual([1, true, "Writer 4"]);
+});
+
+// ── as quatro provas que deixavam o defeito passar ──
+
+test("Home e End num grupo levam a coluna junto", async ({page: p}) => {
+  await abrir(p, "forma=grupos");
+  await p.getByRole("columnheader", {name: "Kind", exact: true}).click({position: {x: 5, y: 5}});
+  await p.keyboard.press("Control+Home");
+  await p.keyboard.press("ArrowDown");
+  expect(await conferir(p, "Home")).toMatchObject({r: 1, coluna: 0});
+  await abrir(p, "forma=grupos&invertida=1");
+  await p.getByRole("columnheader").first().click({position: {x: 5, y: 5}});
+  await p.keyboard.press("End");
+  await p.keyboard.press("ArrowDown");
+  expect(await conferir(p, "End")).toMatchObject({r: 1, coluna: 2});
+});
+
+test("com filtros, o X volta à linha certa", async ({page: p}) => {
+  await abrir(p, "forma=filtros&detalhe=1");
+  await detalhes(p).nth(3).click();
+  await fechar(p).focus();
+  await p.keyboard.press("Enter");
+  await expect.poll(async () => (await foco(p)).r).toBe(5);
+  expect(await conferir(p, "depois do X")).toMatchObject({c: 3, celula: true});
+});
+
+test("a alça do grupo reparte na proporção das larguras", async ({page: p}) => {
+  await abrir(p, "forma=grupos&alca=1&desiguais=1");
+  await p.getByRole("button", {name: "Resize column: Identity"}).focus();
+  await p.keyboard.press("ArrowRight");
+  expect(await p.evaluate(() => JSON.parse(document.body.dataset.larguras ?? "{}"))).toEqual({name: 210.67, kind: 105.33});
+});
+
+test("a alça no teclado para no mínimo e no máximo que a coluna tem", async ({page: p}) => {
+  await abrir(p, "forma=simples&alca=1&limites=1");
+  await p.getByRole("button", {name: "Resize column: Name"}).focus();
+  const nome = () => p.evaluate(() => JSON.parse(document.body.dataset.larguras ?? "{}").name);
+  for (let i = 0; i < 12; i++) await p.keyboard.press("ArrowLeft");
+  expect(await nome()).toBe(100);
+  for (let i = 0; i < 12; i++) await p.keyboard.press("ArrowRight");
+  expect(await nome()).toBe(180);
+});
