@@ -172,7 +172,7 @@
       "name": "loading",
       "type": "boolean",
       "default": "false",
-      "description": "Shows the spinner in place of the leading icon, sets aria-busy and blocks interaction. The label stays. On native the same: the spinner takes the icon colour and size, the press is blocked and the screen reader hears busy."
+      "description": "Shows the spinner in place of the leading icon, sets aria-busy and blocks interaction. The label stays. On the web a busy button KEEPS FOCUS: it is aria-disabled, not disabled, and the component blocks every activation (click, Enter, Space, form submission, onPress, onHoldConfirm and whatever a menu or dialog trigger puts on it); hover and focus still reach a Tooltip. In tests, expect aria-disabled=\"true\", not toBeDisabled(). Only the server-rendered HTML, before React hydrates, uses disabled. On native the same: the spinner takes the icon colour and size, the press is blocked and the screen reader hears busy."
     },
     {
       "name": "loadingText",
@@ -190,7 +190,7 @@
       "name": "aria-disabled",
       "type": "boolean",
       "default": "—",
-      "description": "Inert but REACHABLE: the control keeps its place in the tab order and announces itself as disabled, and this component blocks activation — the attribute is semantics only, so leaving it to the browser would announce \"disabled\" on a button that still acts. Use it when there IS a why to tell, and put the why in a Tooltip, which now reaches. There is no permission component in Aurea and there will not be one: hiding an action is {can ? … : …} in your own code, and hiding a button is not security."
+      "description": "Inert but REACHABLE: the control keeps its place in the tab order and announces itself as disabled, and this component blocks activation — click, Enter, Space, pointer and mouse handlers, and the arrow keys and typing a menu or select trigger listens to; Tab, Escape and the side arrows still pass. The attribute is semantics only, so leaving it to the browser would announce \"disabled\" on a button that still acts.Use it when there IS a why to tell, and put the why in a Tooltip, which now reaches. There is no permission component in Aurea and there will not be one: hiding an action is {can ? … : …} in your own code, and hiding a button is not security."
     },
     {
       "name": "leadingIcon",

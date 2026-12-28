@@ -330,6 +330,9 @@ export function useSegurar(ref:React.RefObject<HTMLElement|null>,{ativo,duracao,
     if(confirmado===true&&!s.feito){s.feito=true;pintar(1)}
   },[confirmado]);
   useLayoutEffect(()=>()=>{cancelAnimationFrame(estado.current.raf);estado.current.parar?.()},[]);
+  // Desativado no meio do segurar (ocupado, desligado, inerte): o tempo para, o cheio volta e a ação não sai (item 15b).
+  useLayoutEffect(()=>{const s=estado.current;if(ativo||!s.segurando)return;
+    s.segurando=false;cancelAnimationFrame(s.raf);aoMudarRef.current?.(false);pintar(0)},[ativo]);
   if(!ativo)return null;
   const tique=(t:number)=>{
     const s=estado.current;if(!s.segurando)return;

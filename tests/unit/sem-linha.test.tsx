@@ -82,6 +82,10 @@ const PROP_CSS = /(?<![\w-])(border(?:-(?:top|right|bottom|left|block|inline)(?:
 // 3:1 da WCAG 1.4.11. Fora dessa preferência, o mesmo contorno reprova.
 const LINHA_PERMITIDA_CSS: {seletor: string; prop: string; valor?: string; media?: string}[] = [
   {seletor: ".card-outline", prop: "border-color"},
+  // O BOTÃO OCUPADO NO ALTO CONTRASTE DO WINDOWS (item 15b, 28/12/2026): ele deixou de ser `:disabled` para não perder o
+  // foco, e o navegador pintava de cinza a borda do desativado. Não é linha nova: é a mesma pintura de antes, só ali.
+  {seletor: '.btn[aria-busy="true"][aria-disabled="true"]:not([aria-pressed="true"])', prop: "border-color",
+    valor: "GrayText", media: "@media (forced-colors:active)"},
   // A LINHA ENTRE AS FILEIRAS (MNT-38, `dividers` na `Table` e na `DataGrid`, aprovada em 05/11/2026): só quando o app
   // escolhe, só a cor da borda de baixo que já existe, e só com a linha clara (o texto a 10%). A Ember fica fora.
   {seletor: ':is(.table.table-dividers:not(.table-rows),.datagrid-dividers .table-wrap table) tbody tr:not(:last-child) > :is(td,th):where(:not([data-brand="ember"] *))',
