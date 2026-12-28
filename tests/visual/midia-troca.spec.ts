@@ -4,6 +4,7 @@
 //     tocar (o navegador manda `emptied` na troca, e nenhum `pause`);
 //   · a `Image` e a `Gallery`, depois de uma foto que falhou, continuavam no substituto com um endereço novo e bom.
 import {expect, test, type Page} from "@playwright/test";
+import {caminhoDoAxe} from "./axe.js";
 
 const BANCO = "/apps/keyboard-probe/out/midia.html";
 
@@ -19,6 +20,8 @@ function wav(segundos: number): Buffer {
 const svg = (largura: number) => `<svg xmlns="http://www.w3.org/2000/svg" width="${largura}" height="${largura}"><rect width="100%" height="100%" fill="#7a3bd8"/></svg>`;
 // A largura natural diz QUAL foto chegou. O que começa por "ruim" responde 404.
 const LARGURA: Record<string, number> = {"boa-1": 111, "boa-escuro": 222, "boa-galeria": 133};
+// Um desenho sem `width` nem `height`: carrega, e há navegador que responda largura natural zero para ele.
+const SEM_MEDIDA = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 10 10"><rect width="10" height="10" fill="#7a3bd8"/></svg>';
 
 async function abrir(page: Page, q = "") {
   await page.route("**/teste-midia/**", async (r) => {
@@ -26,8 +29,14 @@ async function abrir(page: Page, q = "") {
     const [base, ext] = nome.split(".");
     if (base.startsWith("ruim")) return r.fulfill({status: 404, body: ""});
     if (base === "lenta") await new Promise((ok) => setTimeout(ok, 1500));
-    if (ext === "wav") return r.fulfill({contentType: "audio/wav", body: wav(base === "faixa-a" ? 30 : 20)});
-    return r.fulfill({contentType: "image/svg+xml", body: svg(LARGURA[base] ?? 50)});
+    if (ext === "wav") {
+      // Com pedaços (`Range`): sem eles o navegador não deixa pular no áudio.
+      const tudo = wav(base === "faixa-a" ? 30 : 20), pedido = r.request().headers()["range"]?.match(/bytes=(\d+)-(\d*)/);
+      if (!pedido) return r.fulfill({contentType: "audio/wav", headers: {"Accept-Ranges": "bytes"}, body: tudo});
+      const de = Number(pedido[1]), ate = pedido[2] ? Number(pedido[2]) : tudo.length - 1;
+      return r.fulfill({status: 206, contentType: "audio/wav", headers: {"Accept-Ranges": "bytes", "Content-Range": `bytes ${de}-${ate}/${tudo.length}`}, body: tudo.subarray(de, ate + 1)});
+    }
+    return r.fulfill({contentType: "image/svg+xml", body: base === "semmedida" ? SEM_MEDIDA : svg(LARGURA[base] ?? 50)});
   });
   await page.goto(`${BANCO}${q}`, {waitUntil: "networkidle"});
 }
@@ -169,7 +178,7 @@ test.describe("Image e Gallery: o endereço novo", () => {
   const desvios = (page: Page, teste: string) => page.locator(`[data-teste="${teste}"]`).evaluate((c) =>
     [...c.querySelectorAll<HTMLElement>(".image-broken")].filter((e) => getComputedStyle(e).display !== "none").map((e) => {
       const a = e.getBoundingClientRect(), i = e.firstElementChild!.getBoundingClientRect();
-      return [Math.round(i.left + i.width / 2 - a.left - a.width / 2), Math.round(i.top + i.height / 2 - a.top - a.height / 2)];
+      return [Math.abs(Math.round(i.left + i.width / 2 - a.left - a.width / 2)), Math.abs(Math.round(i.top + i.height / 2 - a.top - a.height / 2))];
     }));
   for (const falha of FALHAS) {
     test(`srcDark, ${falha.nome}: o desenho do substituto fica no meio da caixa, em todo tema`, async ({page}) => {
@@ -180,10 +189,11 @@ test.describe("Image e Gallery: o endereço novo", () => {
         await page.evaluate((t) => {
           const por = (e: Element, v: string | null) => v ? e.setAttribute("data-theme", v) : e.removeAttribute("data-theme");
           por(document.documentElement, t.pagina);
-          for (const c of document.querySelectorAll('[data-teste="caixa"], [data-teste="moldura"]')) por(c, t.faixa);
+          for (const c of document.querySelectorAll('[data-teste="caixa"], [data-teste="moldura"], [data-teste="cartao"]')) por(c, t.faixa);
         }, t);
+        // As duas quebradas são um substituto só, que vale nos dois temas.
         const esperado = (falha.quebradas as readonly string[]).includes(t.vale) ? [[0, 0]] : [];
-        for (const caixaDe of ["caixa", "moldura"]) await expect.poll(() => desvios(page, caixaDe), `${t.nome}, ${caixaDe}`).toEqual(esperado);
+        for (const caixaDe of ["caixa", "moldura", "cartao"]) await expect.poll(() => desvios(page, caixaDe), `${t.nome}, ${caixaDe}`).toEqual(esperado);
       }
     });
   }
@@ -209,5 +219,188 @@ test.describe("Image e Gallery: o endereço novo", () => {
     await expect.poll(() => visto(page, g)).toBe("substituto");
     await aperta(page, "galeria-boa");
     await expect.poll(() => visto(page, g)).toBe("133");
+  });
+});
+
+// ── A AUDITORIA DO ITEM 13 (27/12/2026): o que a mesma peça ainda deixava quebrado, ao lado do conserto ──────────────────
+
+const de = (page: Page, teste: string) => page.locator(`[data-teste="${teste}"]`);
+const botaoDe = (page: Page, teste: string) => de(page, teste).locator(".media-control-group button").first();
+const midiaDe = (page: Page, teste: string) => de(page, teste).locator("audio, video");
+const andando = (page: Page, teste: string) => expect.poll(() => midiaDe(page, teste).evaluate((a: HTMLMediaElement) => !a.paused && a.currentTime > 0.3)).toBe(true);
+/** Guarda todo nome que o botão de tocar tiver daqui em diante. */
+const anotarNomes = (page: Page, teste: string) => botaoDe(page, teste).evaluate((b) => {
+  const w = window as unknown as {nomes: string[]}; w.nomes = [];
+  new MutationObserver(() => w.nomes.push(b.getAttribute("aria-label")!)).observe(b, {attributes: true, attributeFilter: ["aria-label"]});
+});
+const nomes = (page: Page) => page.evaluate(() => (window as unknown as {nomes: string[]}).nomes);
+
+test.describe("MediaPlayer: várias `<source>`, o `ref` do app e a troca de áudio para vídeo", () => {
+  test("com autoPlay, a primeira `<source>` quebrada não faz o botão piscar Play", async ({page}) => {
+    await abrir(page, "?auto=1");
+    await expect.poll(() => midiaDe(page, "fontes").evaluate((a: HTMLMediaElement) => a.readyState)).toBe(4);
+    await page.waitForTimeout(200);
+    if (await midiaDe(page, "fontes").evaluate((a: HTMLMediaElement) => a.paused)) await botaoDe(page, "fontes").click();
+    await andando(page, "fontes");
+    await anotarNomes(page, "fontes");
+    await aperta(page, "primeira-ruim");
+    await expect.poll(() => midiaDe(page, "fontes").evaluate((a: HTMLMediaElement) => a.currentSrc.split("/").pop())).toBe("faixa-b.wav");
+    await andando(page, "fontes");
+    expect(await nomes(page)).toEqual([]);
+    await expect(botaoDe(page, "fontes")).toHaveAccessibleName("Pause");
+  });
+
+  test("com todas as `<source>` quebradas, o botão volta a Play", async ({page}) => {
+    await abrir(page, "?auto=1");
+    await expect.poll(() => midiaDe(page, "fontes").evaluate((a: HTMLMediaElement) => a.readyState)).toBe(4);
+    await page.waitForTimeout(200);
+    if (await midiaDe(page, "fontes").evaluate((a: HTMLMediaElement) => a.paused)) await botaoDe(page, "fontes").click();
+    await andando(page, "fontes");
+    await aperta(page, "todas-ruins");
+    await expect(botaoDe(page, "fontes")).toHaveAccessibleName("Play");
+  });
+
+  test("o `ref` do app recebe o elemento, e os botões continuam funcionando", async ({page}) => {
+    await abrir(page);
+    await botaoDe(page, "com-ref").click();
+    await andando(page, "com-ref");
+    await expect(botaoDe(page, "com-ref")).toHaveAccessibleName("Pause");
+    await aperta(page, "ler-ref");
+    await expect(de(page, "ref-visto")).toContainText("AUDIO");
+    // Redesenhar (o tempo anda) não desliga e liga o `ref` do app outra vez.
+    const antes = await de(page, "ref-visto").textContent();
+    await page.waitForTimeout(600);
+    await aperta(page, "ler-ref");
+    expect(await de(page, "ref-visto").textContent()).toBe(antes);
+  });
+
+  test("trocar de áudio para vídeo tocando: Play, 0:00, um aperto toca, e o volume continua", async ({page}) => {
+    await abrir(page);
+    await de(page, "troca").locator(".media-volume").fill("40");
+    await botaoDe(page, "troca").click();
+    await andando(page, "troca");
+    await aperta(page, "trocar-kind");
+    await expect(de(page, "troca").locator("video")).toHaveCount(1);
+    await expect(botaoDe(page, "troca")).toHaveAccessibleName("Play");
+    await expect(de(page, "troca").locator(".media-time")).toHaveText("0:00 / 0:30");
+    await expect(de(page, "troca").locator(".media-volume")).toHaveValue("40");
+    expect(await midiaDe(page, "troca").evaluate((v: HTMLMediaElement) => v.volume)).toBeCloseTo(0.4, 5);
+    await botaoDe(page, "troca").click();
+    await andando(page, "troca");
+    await expect(botaoDe(page, "troca")).toHaveAccessibleName("Pause");
+  });
+});
+
+/** A página pronta do servidor: põe o HTML, espera `pronto`, acende. */
+async function doServidor(page: Page, q: string, pronto: () => Promise<void>) {
+  const erros: string[] = [];
+  page.on("console", (m) => { if (m.type() === "error" && !/Failed to load resource/.test(m.text())) erros.push(m.text()); });
+  await abrir(page, q);
+  await page.getByRole("button", {name: "Server page"}).click();
+  await pronto();
+  await page.getByRole("button", {name: "Light up"}).click();
+  return erros;
+}
+
+test.describe("a página pronta do servidor", () => {
+  const audio = (page: Page) => page.locator("#root audio");
+  const tocarBotao = (page: Page) => page.locator("#root .media-control-group button").first();
+
+  test("MediaPlayer que já carregou: o tempo e o volume aparecem ao acender", async ({page}) => {
+    const erros = await doServidor(page, "?ssr=player", async () => {
+      await expect.poll(() => audio(page).evaluate((a: HTMLAudioElement) => a.readyState)).toBeGreaterThan(0);
+      await audio(page).evaluate((a: HTMLAudioElement) => { a.volume = 0.3; a.currentTime = 4; });
+      await expect.poll(() => audio(page).evaluate((a: HTMLAudioElement) => a.currentTime)).toBe(4);
+      await page.waitForTimeout(300);
+    });
+    await expect(page.locator("#root .media-time")).toHaveText("0:04 / 0:30");
+    await expect(page.locator("#root .media-volume")).toHaveValue("30");
+    await expect(tocarBotao(page)).toHaveAccessibleName("Play");
+    expect(erros).toEqual([]);
+  });
+
+  test("MediaPlayer com autoPlay já tocando: o botão é Pause, e pausa", async ({page}) => {
+    await doServidor(page, "?ssr=player&auto=1", async () => {
+      await expect.poll(() => audio(page).evaluate((a: HTMLAudioElement) => a.readyState)).toBe(4);
+      if (await audio(page).evaluate((a: HTMLAudioElement) => a.paused)) await audio(page).evaluate((a: HTMLAudioElement) => a.play());
+      await page.waitForTimeout(300);
+    });
+    await expect(tocarBotao(page)).toHaveAccessibleName("Pause");
+    await tocarBotao(page).click();
+    await expect.poll(() => audio(page).evaluate((a: HTMLAudioElement) => a.paused)).toBe(true);
+    await expect(tocarBotao(page)).toHaveAccessibleName("Play");
+  });
+
+  test("Image que falhou antes de acender ganha o substituto; a boa, a sem medida e a preguiçosa ficam", async ({page}) => {
+    const erros = await doServidor(page, "?ssr=foto", async () => {
+      await expect.poll(() => page.locator("#root img").evaluateAll((l) => (l as HTMLImageElement[]).slice(0, 3).every((i) => i.complete))).toBe(true);
+    });
+    const caixaDe = page.locator('[data-teste="ssr-foto"]');
+    await expect(caixaDe.locator(".image-broken")).toHaveCount(1);
+    await expect(caixaDe.getByRole("img", {name: "Broken before"})).toHaveClass(/image-broken/);
+    await page.waitForTimeout(400);
+    await expect(caixaDe.locator("img")).toHaveCount(3);
+    await caixaDe.locator('img[alt="Lazy, not started"]').scrollIntoViewIfNeeded();
+    await expect.poll(() => caixaDe.locator('img[alt="Lazy, not started"]').evaluate((i: HTMLImageElement) => i.naturalWidth)).toBe(222);
+    await expect(caixaDe.locator(".image-broken")).toHaveCount(1);
+    expect(erros).toEqual([]);
+  });
+});
+
+test.describe("Image: o endereço tirado, as duas capturas e o enfeite", () => {
+  for (const [nome, passo] of [["sem endereço", "sem"], ["com endereço vazio", "vazio"]] as const) {
+    test(`depois da falha, o app deixa a foto ${nome}: o substituto e o \`fallback\` dele continuam`, async ({page}) => {
+      await abrir(page);
+      await aperta(page, "proprio");
+      await expect.poll(() => visto(page)).toBe("substituto");
+      await aperta(page, passo);
+      await aperta(page, "de-novo");
+      await expect(caixa(page).locator("img")).toHaveCount(0);
+      await expect(caixa(page).locator("#sem-foto")).toHaveCount(1);
+      await aperta(page, "boa");               // e um endereço de verdade tenta de novo
+      await expect.poll(() => visto(page)).toBe("111");
+    });
+  }
+
+  test("as duas capturas quebradas: um substituto só, e o `fallback` do app uma vez", async ({page}) => {
+    await abrir(page);
+    await aperta(page, "proprio");
+    await aperta(page, "escuro-ruim");
+    for (const t of ["dark", "light"] as const) {
+      await tema(page, t);
+      await expect(caixa(page).locator(".image-broken")).toHaveCount(1);
+      await expect(caixa(page).locator("#sem-foto")).toHaveCount(1);
+      await expect(caixa(page).locator("#sem-foto")).toBeVisible();
+    }
+    await aperta(page, "boa");                  // a clara volta, a escura continua no substituto
+    await tema(page, "light");
+    await expect.poll(() => visto(page)).toBe("111");
+    await tema(page, "dark");
+    await expect.poll(() => visto(page)).toBe("substituto");
+  });
+
+  test("dentro do Card.Media: uma foto só em cada tema", async ({page}) => {
+    await abrir(page);
+    await aperta(page, "boa");
+    await aperta(page, "escuro-bom");
+    const c = '[data-teste="cartao"]';
+    await tema(page, "light");
+    await expect.poll(() => visto(page, c)).toBe("111");
+    await tema(page, "dark");
+    await expect.poll(() => visto(page, c)).toBe("222");
+  });
+
+  test("a foto quebrada sem texto (`alt=\"\"`) é enfeite: o axe não acusa imagem sem nome", async ({page}) => {
+    await abrir(page);
+    for (const t of ["enfeite", "legenda"]) await expect(de(page, t).locator(".image-broken")).toHaveCount(1);
+    await page.addScriptTag({path: caminhoDoAxe});
+    const achados = await page.evaluate(async () => {
+      const axe = (window as unknown as {axe: {run: (c: unknown, o: unknown) => Promise<{violations: {id: string}[]}>}}).axe;
+      const r = await axe.run({include: ['[data-teste="enfeite"]', '[data-teste="legenda"]']}, {resultTypes: ["violations"], rules: {region: {enabled: false}}});
+      return r.violations.map((v) => v.id);
+    });
+    expect(achados).toEqual([]);
+    await expect(de(page, "enfeite").locator(".image-broken")).toHaveAttribute("aria-hidden", "true");
+    await expect(de(page, "legenda").getByText("Lobby")).toBeVisible();
   });
 });

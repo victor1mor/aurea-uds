@@ -84,7 +84,7 @@
       "name": "src",
       "type": "string",
       "default": "—",
-      "description": "The media. Any <video> attribute is accepted and forwarded. Changing it sets the time back to zero and the button back to \"Play\"; with autoPlay the new one starts on its own."
+      "description": "The media. Any <video> attribute is accepted and forwarded. Changing it sets the time back to zero and the button back to \"Play\"; with autoPlay the new one starts on its own. Changing kind while it plays does the same, and the volume stays."
     },
     {
       "name": "kind",

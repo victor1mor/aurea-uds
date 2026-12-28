@@ -2802,7 +2802,10 @@ img,svg { display:block; }
 .card-content { display:flex; flex-direction:column; gap:var(--space-1); }
 .card-footer { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
 :is(.card-header,.card-content,.card-footer) + :is(.card-header,.card-content,.card-footer) { margin-block-start:var(--space-3); }
-.card-media > :is(img,video,.image) { display:block; width:100%; }
+.card-media > :is(img,video,.image) { width:100%; }
+/* O `display` não vai para o substituto nem para a captura do escuro: aqui ele ganhava deles (o desenho subia, e no tema claro
+   as duas capturas apareciam). O `:where` mantém a força da regra para a foto comum. */
+.card-media > :is(img,video,.image):where(:not(.image-broken,.image-theme-dark)) { display:block; }
 .card:not(.card-horizontal) > .card-media:first-child { margin:calc((var(--card-pad) - var(--border-width)) * -1) calc((var(--card-pad) - var(--border-width)) * -1) var(--card-pad); border-radius:calc(var(--radius-card) - var(--border-width)) calc(var(--radius-card) - var(--border-width)) 0 0; }
 .card-flush:not(.card-horizontal) > .card-media:first-child { margin:0; }
 .card-horizontal { display:grid; grid-template-columns:var(--space-24) minmax(0,1fr); align-items:start; column-gap:var(--space-4); }
