@@ -15,7 +15,7 @@ const linha = {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "va
 export default {
   install: 'import {Avatar} from "@aurea-uds/native";',
   api: {
-    source: "The picture: a URL or a require() of a local asset, the two forms of the React Native Image. If it fails to load, the fallback shows, and it tries again when source changes.",
+    source: "The picture: a URL or a require() of a local asset, the two forms of the React Native Image. If it fails to load, the fallback shows, and a different source is tried: another address, or the same one with other headers. To try the very same source again, give the avatar a new key. An empty address shows the fallback.",
     alt: "What the screen reader says. Empty by default, which makes the avatar decorative — right when the name is already beside it.",
     size: "sm is 40, md 48 and lg 64 — the touch scale of the native package.",
     tone: "The colour of the fallback letters — what they mean: neutral, brand, info, success, warning or danger, the same names as the web. An icon in the fallback keeps the colour you give it.",

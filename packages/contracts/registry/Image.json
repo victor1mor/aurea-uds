@@ -52,13 +52,13 @@
       "name": "src",
       "type": "string",
       "default": "—",
-      "description": "The image. Every <img> attribute is forwarded, srcset and sizes included — the point of this component is not to wrap them, it is to reserve the box around them."
+      "description": "The image. Every <img> attribute is forwarded, srcset and sizes included — the point of this component is not to wrap them, it is to reserve the box around them. After a failure the stand-in stays while the address is the same, and also if you take the address away; a different address is loaded. To try the same address once more, give the image a new key. If your onError sets another address, stop after a few: each address that fails calls it again."
     },
     {
       "name": "alt",
       "type": "string",
       "default": "—",
-      "description": "Accessible name. It survives the broken state: the fallback box keeps role=\"img\" with this text, which is what the browser's broken-image glyph throws away."
+      "description": "Accessible name. It survives the broken state: the fallback box keeps role=\"img\" with this text, which is what the browser's broken-image glyph throws away. With alt=\"\" the picture is decoration: the stand-in is not announced as an image, and what you put in fallback is still read."
     },
     {
       "name": "ratio",
@@ -94,7 +94,7 @@
       "name": "srcDark",
       "type": "string",
       "default": "—",
-      "description": "The capture for the dark theme. A page under data-theme=\"dark\" shows this one; otherwise, src. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. On native the same prop is sourceDark (the native Image takes source)."
+      "description": "The capture for the dark theme. Under data-theme=\"dark\" this one shows, and under data-theme=\"light\" src does; with no data-theme on the page, the system theme decides. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. Each capture fails on its own: the stand-in shows only in the theme whose capture did not load, and when both fail there is a single stand-in. The dark capture does not take the srcSet of src. On native the same prop is sourceDark (the native Image takes source)."
     },
     {
       "name": "fallback",

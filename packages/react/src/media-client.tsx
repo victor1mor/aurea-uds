@@ -4,7 +4,7 @@
 // internal → system → actions → feedback → inputs → navigation → layout → data-display → resto.
 import React, {type HTMLAttributes, type RefAttributes, type ReactNode} from "react";
 import {useRender} from "@base-ui/react/use-render";
-import {cx, useAureaStrings} from "./internal.js";
+import {avisarSeJaQuebrou, cx, useAureaStrings} from "./internal.js";
 import {useDirection} from "@base-ui/react/direction-provider";
 import {Icon, type AureaIcon} from "./system.js";
 import {IconButton} from "./actions.js";
@@ -37,7 +37,7 @@ export interface MediaPlayerProps extends Omit<React.VideoHTMLAttributes<HTMLVid
 // Os handlers de mídia do consumidor são COMPOSTOS com os internos (não podem
 // sobrescrevê-los: um onPlay externo silenciaria o estado playing e o botão
 // ficaria em "Reproduzir" — auditoria 18/07/2026, MÉDIO 2).
-export function MediaPlayer({kind="video",src,poster,title,subtitle,className,children,onClick,onPlay,onPause,onEnded,onTimeUpdate,onLoadedMetadata,onDurationChange,onProgress,onVolumeChange,...rest}:MediaPlayerProps){
+export function MediaPlayer({kind="video",src,poster,title,subtitle,className,children,onClick,onPlay,onPause,onEnded,onTimeUpdate,onLoadedMetadata,onDurationChange,onProgress,onVolumeChange,onEmptied,onError,ref:refDoApp,...rest}:MediaPlayerProps){
   const s=useAureaStrings();
   const boxRef=React.useRef<HTMLDivElement>(null);
   const mediaRef=React.useRef<HTMLVideoElement>(null);
@@ -56,7 +56,12 @@ export function MediaPlayer({kind="video",src,poster,title,subtitle,className,ch
   const m=()=>mediaRef.current;
   // ramifica pelo estado sincronizado (playing), não por el.paused: playing vem dos
   // eventos play/pause e não fica atrás do elemento (nem preso, como no jsdom).
-  const togglePlay=()=>{const el=m();if(!el)return;if(playing)el.pause();else{const p=el.play();if(p)p.catch(()=>{})}};
+  // Pausar um elemento JÁ parado (a faixa do `autoPlay` ainda carregando) não manda `pause`: o estado se acerta aqui.
+  const togglePlay=()=>{const el=m();if(!el)return;if(playing){el.pause();if(el.paused)setPlaying(false)}else{const p=el.play();if(p)p.catch(()=>{})}};
+  // A FAIXA NOVA (27/12/2026): trocar o `src` faz o navegador mandar `emptied` e NENHUM `pause` — o botão ficava preso em
+  // "Pause", e nenhum aperto voltava a tocar. O tempo volta a zero e o botão a Play. Com `autoPlay`, o `play` vem em seguida e
+  // o botão fica como está, sem piscar; se a faixa nova não carregar, o `error` o devolve a Play.
+  const esvaziar=()=>{const el=m();setCurrent(0);setDuration(0);setBuffered(0);if(el&&!el.autoplay)setPlaying(false)};
   const skip=(d:number)=>{const el=m();if(el){pular();el.currentTime=Math.max(0,Math.min(el.currentTime+d,el.duration||Infinity))}};
   // seek/setVol/mute atualizam o estado na hora (input controlado responsivo) e o
   // elemento; os eventos de mídia reconfirmam depois (idempotente) e cobrem mudanças
@@ -73,7 +78,7 @@ export function MediaPlayer({kind="video",src,poster,title,subtitle,className,ch
   const toggleFullscreen=()=>{if(document.fullscreenElement)document.exitFullscreen?.();else boxRef.current?.requestFullscreen?.()};
   const syncVol=()=>{const el=m();if(el){setVolume(el.volume);setMuted(el.muted)}};
   const syncBuf=()=>{const el=m();if(el&&el.buffered.length)setBuffered(el.buffered.end(el.buffered.length-1))};
-  const onMeta=()=>{const el=m();if(el){setDuration(el.duration);setHasCaptions(el.textTracks.length>0);syncVol()}};
+  const onMeta=()=>{const el=m();if(el){setDuration(el.duration);setHasCaptions(el.textTracks.length>0);setCaptionsOn(el.textTracks[0]?.mode==="showing");syncVol()}};
   const playedPct=duration>0?Math.min(100,(current/duration)*100):0;
   const bufferedPct=duration>0?Math.min(100,(buffered/duration)*100):0;
   const volPct=muted?0:Math.round(volume*100);
@@ -84,9 +89,41 @@ export function MediaPlayer({kind="video",src,poster,title,subtitle,className,ch
   const tocar=React.useRef<HTMLButtonElement>(null);
   const tocou=React.useRef(playing);
   React.useLayoutEffect(()=>{if(tocou.current===playing)return;tocou.current=playing;entrarDoBorrao(tocar.current?.querySelector(".icon"),0)},[playing]);
+  // A PÁGINA PRONTA DO SERVIDOR (27/12/2026): a mídia pode ter carregado, e com `autoPlay` começado, antes de o React ligar
+  // os avisos — e eles não voltam. Ao montar, o estado sai do próprio elemento. Acender não é uma troca: o ícone não se mexe.
+  React.useEffect(()=>{const el=m();if(!el)return;
+    const toca=!el.paused&&!el.ended;tocou.current=toca;
+    setPlaying(toca);setCurrent(el.currentTime);syncVol();syncBuf();if(el.readyState>=1)onMeta();
+  },[]);
+  // O ELEMENTO É DA PEÇA E DO APP (27/12/2026): o `ref` do app tomava o lugar do de dentro, e nenhum botão funcionava. E o
+  // `kind` trocado cria OUTRO elemento: o volume da pessoa vai para ele, e o resto volta ao começo, como numa faixa nova.
+  const ultimo=React.useRef<HTMLVideoElement|null>(null);
+  // Com `autoPlay`, o botão fica como está (a falha o devolve a Play). Se o navegador barrar o começo com SOM, nenhum aviso vem:
+  // o `play()` é quem conta. Muda, o começo é dele: ele não barra, e espera a mídia aparecer na tela.
+  const perguntar=(el:HTMLVideoElement)=>{if(!el.muted)el.play()?.catch((e:{name?:string})=>{if(e?.name==="NotAllowedError"&&mediaRef.current===el)setPlaying(false)})};
+  // o `muted` que o app mandava no desenho anterior (o efeito roda depois de o `ref` do elemento novo ligar)
+  const mudoDoApp=React.useRef(false);
+  React.useLayoutEffect(()=>{mudoDoApp.current=!!rest.muted});
+  const ligar=React.useCallback((el:HTMLVideoElement|null)=>{
+    mediaRef.current=el;
+    const antes=ultimo.current;
+    if(el){
+      ultimo.current=el;
+      if(antes&&antes!==el){
+        el.volume=antes.volume;
+        // o app mudou o `muted` junto com o tipo: vale o dele; não mudou: continua o que a pessoa escolheu
+        if(el.muted===mudoDoApp.current)el.muted=antes.muted;
+        setCurrent(0);setDuration(0);setBuffered(0);setHasCaptions(false);setCaptionsOn(false);
+        if(!el.autoplay)setPlaying(false);else perguntar(el);
+      }
+    }
+    if(typeof refDoApp==="function"){const limpar=refDoApp(el);if(typeof limpar==="function")return()=>{mediaRef.current=null;limpar()}}
+    else if(refDoApp)(refDoApp as React.RefObject<HTMLVideoElement|null>).current=el;
+  },[refDoApp]);
   const faixa=React.useRef(src);
   React.useLayoutEffect(()=>{
     if(faixa.current===src)return;faixa.current=src;
+    const el=mediaRef.current;if(src&&el?.autoplay)perguntar(el);
     const caixa=boxRef.current;if(!podeAnimar(caixa))return;
     const t=tempoDaFolha(caixa,"slow","emphasized");
     const tela=caixa.querySelector<HTMLElement>(".media-viewport > :is(video,.media-placeholder)");
@@ -101,7 +138,10 @@ export function MediaPlayer({kind="video",src,poster,title,subtitle,className,ch
           No áudio não há alternância por clique (o elemento não tem superfície), e o callback
           simplesmente NÃO era recomposto: sumia. O tipo prometia `onClick` (herda de
           VideoHTMLAttributes) e o áudio nunca entregava. Agora o áudio repassa o original. */}
-      <MediaTag ref={mediaRef} src={src} {...rest} {...(kind==="video"?{poster,playsInline:true,className:"media-fill",onClick:(e:React.MouseEvent<HTMLVideoElement>)=>{onClick?.(e);togglePlay()}}:{onClick})}
+      <MediaTag ref={ligar} src={src} {...rest} {...(kind==="video"?{poster,playsInline:true,className:"media-fill",onClick:(e:React.MouseEvent<HTMLVideoElement>)=>{onClick?.(e);togglePlay()}}:{onClick})}
+        onEmptied={(e:React.SyntheticEvent<HTMLVideoElement>)=>{esvaziar();onEmptied?.(e)}} onError={(e:React.SyntheticEvent<HTMLVideoElement>)=>{const el=m();
+          // O erro de cada `<source>` sobe até aqui, no meio da troca: só a falha de TODAS (`networkState` 3) para o tocador.
+          if(el&&(el.networkState===3||(e.target===el&&el.paused)))setPlaying(false);onError?.(e)}}
         onPlay={(e:React.SyntheticEvent<HTMLVideoElement>)=>{setPlaying(true);onPlay?.(e)}} onPause={(e:React.SyntheticEvent<HTMLVideoElement>)=>{setPlaying(false);onPause?.(e)}} onEnded={(e:React.SyntheticEvent<HTMLVideoElement>)=>{setPlaying(false);onEnded?.(e)}}
         onTimeUpdate={(e:React.SyntheticEvent<HTMLVideoElement>)=>{const el=m();if(el)setCurrent(el.currentTime);onTimeUpdate?.(e)}}
         onLoadedMetadata={(e:React.SyntheticEvent<HTMLVideoElement>)=>{onMeta();onLoadedMetadata?.(e)}} onDurationChange={(e:React.SyntheticEvent<HTMLVideoElement>)=>{const el=m();if(el)setDuration(el.duration);onDurationChange?.(e)}}
@@ -247,8 +287,23 @@ export interface ImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElemen
   fallback?:ReactNode;
   /** O desenho do substituto: um nome do sprite, o desenho do app, ou `false` para a caixa vazia. Padrão: `image`. */
   fallbackIcon?:AureaIcon|false}
+// A MARCA DE FOTO QUEBRADA VALE PARA O ENDEREÇO QUE FALHOU (27/12/2026): ela só ligava, e a foto continuava no substituto com
+// um endereço novo e bom. Guarda-se o endereço que falhou: com outro, a marca sai no mesmo render — o substituto velho não
+// aparece nem por um quadro. Ficar SEM endereço não é endereço novo: o app tirou a foto que falhou, e o substituto continua.
+// Enquanto a foto está boa nada se compara: uma foto em base64 são milhões de letras a cada desenho.
+function useFalhou(partes:unknown[]):[boolean,()=>void]{
+  const [ruim,setRuim]=React.useState<unknown[]|null>(null);
+  const falhou=!!ruim&&(partes.every(p=>p==="")||partes.every((p,i)=>p===ruim[i]));
+  if(ruim&&!falhou)setRuim(null);
+  return [falhou,()=>setRuim(partes)];
+}
+// O `src` da `Image` de um framework pode ser um objeto (o arquivo importado): o endereço é o `src` de dentro dele.
+const enderecoDe=(...fontes:unknown[])=>fontes.map(f=>(typeof f==="object"&&f?(f as {src?:unknown}).src:f)??"");
 export function Image({ratio,fit,alt,className,style,render,onError,frame,srcDark,fallback,fallbackIcon,...props}:ImageProps){
-  const [quebrou,setQuebrou]=React.useState(false);
+  // Cada captura falha sozinha: a escura que não veio não derruba a clara, e a troca de tema mostra a que existe.
+  const doRender=(render?.props as {src?:unknown}|undefined)?.src;
+  const [quebrouClara,falharClara]=useFalhou(enderecoDe(props.src,props.srcSet,doRender));
+  const [quebrouEscura,falharEscura]=useFalhou(enderecoDe(srcDark,doRender));
   // A proporção vai INLINE e só quando existe. Declará-la no core com fallback `auto` custou uma
   // medição em 15/08/2026: `auto` vence o `aspect-ratio: auto <width>/<height>` que o navegador
   // deriva dos atributos, e uma imagem com `width`/`height` e sem `ratio` saía com altura ZERO —
@@ -257,25 +312,30 @@ export function Image({ratio,fit,alt,className,style,render,onError,frame,srcDar
   // Com moldura, o `style` e a classe do consumidor vão para ela; a captura fica só com a proporção.
   const daImagem=frame?(ratio?{aspectRatio:ratio}:undefined):estilo;
   const classeDaImagem=(tema?:"light"|"dark")=>cx("image",fit==="contain"&&"image-contain",srcDark&&tema&&`image-theme-${tema}`,!frame&&className);
-  const aoFalhar=(e:React.SyntheticEvent<HTMLImageElement>)=>{setQuebrou(true);onError?.(e)};
+  const aoFalhar=(falhar:()=>void)=>(e:React.SyntheticEvent<HTMLImageElement>)=>{falhar();onError?.(e)};
+  const fotoClara=React.useRef<HTMLImageElement>(null),fotoEscura=React.useRef<HTMLImageElement>(null);
+  React.useEffect(()=>{avisarSeJaQuebrou(fotoClara.current);avisarSeJaQuebrou(fotoEscura.current)},[]);
   // O hook roda SEMPRE, antes de qualquer saída antecipada — trocar a ordem dos hooks entre
   // renders é o que o React proíbe, e o ramo do erro é uma saída antecipada.
-  const elemento=useRender({defaultTagName:"img",render,
+  const elemento=useRender({defaultTagName:"img",render,ref:fotoClara,
     // Os defaults vêm ANTES do spread do consumidor, e a ordem foi corrigida por um teste que
     // reprovou: escritos depois, `loading="eager"` numa imagem de topo de página era engolido pelo
     // nosso `lazy` — o componente prometia default e entregava imposição.
     props:{loading:"lazy" as const,decoding:"async" as const,...props,alt,
-      className:classeDaImagem("light"),style:daImagem,onError:aoFalhar}});
+      className:classeDaImagem("light"),style:daImagem,onError:aoFalhar(falharClara)}});
   // A captura do escuro é o MESMO elemento com outra fonte — o hook roda sempre (a ordem dos hooks
   // não pode mudar entre renders) e só sai na página quando há `srcDark`.
-  const escuro=useRender({defaultTagName:"img",render,
-    props:{loading:"lazy" as const,decoding:"async" as const,...props,src:srcDark,alt,
-      className:classeDaImagem("dark"),style:daImagem,onError:aoFalhar}});
+  const escuro=useRender({defaultTagName:"img",render,ref:fotoEscura,
+    props:{loading:"lazy" as const,decoding:"async" as const,...props,src:srcDark,srcSet:undefined,alt,
+      className:classeDaImagem("dark"),style:daImagem,onError:aoFalhar(falharEscura)}});
   // `role="img"` com `aria-label={alt}`: a caixa de erro continua sendo a imagem para quem usa
-  // leitor de tela, com o mesmo texto alternativo. Sem isso o `alt` some junto com o `<img>`.
-  const conteudo=quebrou
-    ?<span className={cx("image","image-broken",fit==="contain"&&"image-contain",!frame&&className)} style={daImagem} role="img" aria-label={alt}>{fallback??(fallbackIcon===false?null:<Icon name={fallbackIcon??"image"}/>)}</span>
-    :srcDark?<>{elemento}{escuro}</>:elemento;
+  // leitor de tela, com o mesmo texto alternativo. Sem isso o `alt` some junto com o `<img>`. Sem texto (`alt=""`, a foto de
+  // enfeite), ela não é imagem: o nosso desenho já é `aria-hidden`, e o que o app põe no `fallback` continua no leitor.
+  const substituto=(tema?:"light"|"dark")=><span className={cx("image","image-broken",fit==="contain"&&"image-contain",srcDark&&tema&&`image-theme-${tema}`,!frame&&className)} style={daImagem} {...(alt?{role:"img","aria-label":alt}:null)}>{fallback??(fallbackIcon===false?null:<Icon name={fallbackIcon??"image"}/>)}</span>;
+  const clara=quebrouClara?substituto("light"):elemento;
+  // As DUAS quebradas são um substituto só, sem tema: o `fallback` do app não se desenha duas vezes (os `id` repetiriam).
+  const ambas=quebrouClara&&quebrouEscura;
+  const conteudo=srcDark?<>{ambas?substituto():clara}{ambas?null:quebrouEscura?substituto("dark"):escuro}</>:clara;
   if(!frame)return conteudo;
   return <span className={cx("image-frame",`image-frame-${frame}`,className)} style={style}>{conteudo}</span>;
 }
