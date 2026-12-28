@@ -136,6 +136,30 @@ function periodoDaTecla(tecla: string, [manha, tarde]: [string, string]): number
   return k === "a" ? 0 : k === "p" ? 1 : undefined;
 }
 
+// ── O TECLADO DA TELA ────────────────────────────────────────────────────────────────────────────────────────────────
+// Cada parte é `contentEditable` (é o que faz o teclado do celular abrir), no jeito da biblioteca de acessibilidade do
+// mercado: a tecla física continua no `onKeyDown`, que a cancela; o que não veio por ela chega pelo `beforeinput`, e o HTML
+// que o React desenhou nunca muda.
+
+/** Onde a parte está. No servidor e na hidratação ela não é editável: o que se escrevesse antes de o React ligar os avisos
+ *  entraria no HTML dela. No iPhone e no iPad o VoiceOver não alcança o `spinbutton`: lá ela é um campo de texto. */
+type Onde = "servidor" | "ios" | "outro";
+const nadaAvisa = () => () => {};
+const ondeEstou = (): Onde => /^(iPhone|iPad|iPod)/.test(navigator.platform)
+  || (/^Mac/.test(navigator.platform) && navigator.maxTouchPoints > 1) ? "ios" : "outro";
+const noServidor = (): Onde => "servidor";
+
+/** O cursor RECOLHIDO no fim da parte: sem ele o navegador não entrega o texto nem o apagar, e sobre texto selecionado o
+ *  Android abre composição. Ao entrar, sempre; depois, só se a seleção está dentro da parte e saiu do lugar. A seleção é a
+ *  da raiz da parte (um shadow root) ou a da janela dela (um `iframe`). */
+function recolher(el: HTMLElement, sempre: boolean) {
+  const raiz = el.getRootNode() as Node & {getSelection?: () => Selection | null};
+  const s = raiz.getSelection?.() ?? el.ownerDocument.getSelection();
+  if (!s || (!sempre && (!el.contains(s.anchorNode)
+    || (s.isCollapsed && s.anchorNode === el && s.anchorOffset === el.childNodes.length)))) return;
+  s.collapse(el, el.childNodes.length);
+}
+
 function Segmento({parte, limite = parte.max, valor, locale, periodos, desativado, invalido, algarismos, aoMudar, aoAndar, rtl, primeiro}: {
   parte: Parte; limite?: number; valor: number | null | undefined; locale: string; periodos: [string, string]; desativado?: boolean;
   invalido?: boolean; algarismos: React.RefObject<string>;
@@ -157,8 +181,39 @@ function Segmento({parte, limite = parte.max, valor, locale, periodos, desativad
     sentido.current = d;
     aoMudar(novo, false, d);
   };
+  // O TEXTO que chega à parte, venha de onde vier. Os algarismos entram um a um até a parte encher, e o que sobra não vaza
+  // para a vizinha; o AM/PM aceita o nome inteiro ou a letra.
+  const escrever = (entrada: string) => {
+    if (tipo === "dayPeriod") {
+      const nomeado = periodos.findIndex(p => p.toLowerCase() === entrada.toLowerCase());
+      const periodo = nomeado >= 0 ? nomeado : periodoDaTecla(entrada, periodos);
+      if (periodo !== undefined) aoMudar(periodo, true, 0);
+      return;
+    }
+    if (!/^\d+$/.test(entrada)) return;
+    let s = algarismos.current, n = 0, cheia = false;
+    for (const d of entrada) {
+      s += d;
+      if (Number(s) > max) s = d;
+      n = Number(s);
+      cheia = s.length >= String(max).length || n * 10 > max;
+      if (cheia) break;
+    }
+    algarismos.current = cheia ? "" : s;
+    // Enquanto digita, o zero de quem só começou (o "0" do "05") fica como texto; o valor entra quando dá número.
+    aoMudar(n >= min || !cheia ? (n === 0 && min > 0 ? null : n) : min, cheia, 0, true);
+  };
+  const apagar = (paraTras: boolean) => {
+    const resto = algarismos.current.slice(0, -1);
+    algarismos.current = resto;
+    // O zero que sobra é vazio, como ao digitar: não há dia 0, mês 0 nem ano 0.
+    aoMudar(resto && (Number(resto) >= min) ? Number(resto) : null, false, 0, true);
+    if (!resto && valor == null && paraTras) aoAndar(-1);
+  };
   const aoTeclar = (e: React.KeyboardEvent<HTMLSpanElement>) => {
     if (desativado) return;
+    // Com Ctrl, Cmd ou Alt é atalho, não digitação (o AltGr escreve).
+    const atalho = (e.ctrlKey || e.metaKey || e.altKey) && !e.getModifierState("AltGraph");
     const frente = rtl ? "ArrowLeft" : "ArrowRight", tras = rtl ? "ArrowRight" : "ArrowLeft";
     if (e.key === "ArrowUp") { e.preventDefault(); passo(1); }
     else if (e.key === "ArrowDown") { e.preventDefault(); passo(-1); }
@@ -166,26 +221,10 @@ function Segmento({parte, limite = parte.max, valor, locale, periodos, desativad
     else if (e.key === "End") { e.preventDefault(); algarismos.current = ""; aoMudar(limite, false, 0); }
     else if (e.key === frente) { e.preventDefault(); aoAndar(1); }
     else if (e.key === tras) { e.preventDefault(); aoAndar(-1); }
-    else if (e.key === "Backspace" || e.key === "Delete") {
+    else if (e.key === "Backspace" || e.key === "Delete") { e.preventDefault(); apagar(e.key === "Backspace"); }
+    else if (!atalho && (tipo === "dayPeriod" ? periodoDaTecla(e.key, periodos) !== undefined : /^\d$/.test(e.key))) {
       e.preventDefault();
-      const resto = algarismos.current.slice(0, -1);
-      algarismos.current = resto;
-      // O zero que sobra é vazio, como ao digitar: não há dia 0, mês 0 nem ano 0.
-      aoMudar(resto && (Number(resto) >= min) ? Number(resto) : null, false, 0, true);
-      if (!resto && valor == null && e.key === "Backspace") aoAndar(-1);
-    } else if (tipo === "dayPeriod" && periodoDaTecla(e.key, periodos) !== undefined) {
-      e.preventDefault();
-      aoMudar(periodoDaTecla(e.key, periodos)!, true, 0);
-    } else if (tipo !== "dayPeriod" && /^\d$/.test(e.key)) {
-      e.preventDefault();
-      let s = algarismos.current + e.key;
-      if (Number(s) > max) s = e.key;
-      algarismos.current = s;
-      const n = Number(s);
-      const cheia = s.length >= String(max).length || n * 10 > max;
-      if (cheia) algarismos.current = "";
-      // Enquanto digita, o zero de quem só começou (o "0" do "05") fica como texto; o valor entra quando dá número.
-      aoMudar(n >= min || !cheia ? (n === 0 && min > 0 ? null : n) : min, cheia, 0, true);
+      escrever(e.key);
     }
   };
   const nome = nomeDaParte(locale, tipo);
@@ -195,13 +234,94 @@ function Segmento({parte, limite = parte.max, valor, locale, periodos, desativad
     ref.current = el;
     if (typeof primeiro === "function") primeiro(el); else if (primeiro) (primeiro as React.RefObject<HTMLSpanElement | null>).current = el;
   };
-  return <span ref={juntar} role="spinbutton" tabIndex={desativado ? -1 : 0} className={cx("date-field-segment", tipo === "year" && "date-field-segment-year")}
+
+  const onde = React.useSyncExternalStore(nadaAvisa, ondeEstou, noServidor);
+  const editavel = !desativado && onde !== "servidor";
+  const ios = onde === "ios";
+  // O texto da composição que a parte já recebeu, e se o teclado começou outra desde então.
+  const composto = React.useRef({dado: "", nova: false});
+  const esquecer = () => { composto.current = {dado: "", nova: false}; };
+  const soltar = React.useRef<() => void>(undefined);
+  const entrar = (el: HTMLSpanElement) => {
+    soltar.current?.();
+    const doc = el.ownerDocument;
+    const vigiar = () => recolher(el, false);
+    doc.addEventListener("selectionchange", vigiar);
+    soltar.current = () => doc.removeEventListener("selectionchange", vigiar);
+    recolher(el, true);
+  };
+  React.useEffect(() => () => soltar.current?.(), []);
+  // A página do servidor: o foco que chegou antes de o React ligar os avisos.
+  React.useLayoutEffect(() => {
+    const el = ref.current;
+    if (editavel && el && (el.getRootNode() as Document).activeElement === el) entrar(el);
+  }, [editavel]);
+  // Os avisos do próprio navegador (o `onBeforeInput` do React não diz o `inputType`), refeitos a cada desenho.
+  const desenhado = React.useRef(mostra);
+  React.useLayoutEffect(() => {
+    desenhado.current = mostra;
+    const el = ref.current, filho = texto.current;
+    if (!editavel || !el || !filho) return;
+    // O que o teclado conseguiu mexer no HTML volta: o `<span>` que rola, e só ele, com o texto do React.
+    const restaurar = () => {
+      if (el.childNodes.length !== 1 || el.firstChild !== filho) el.replaceChildren(filho);
+      if (filho.textContent !== desenhado.current) filho.textContent = desenhado.current;
+    };
+    // Devolver o HTML encerra a composição, e há dois teclados: o que guarda o que já compôs manda tudo de novo ("1",
+    // "12": entra só o que é novo) e o que recomeça manda só o último ("1", "2"). O mesmo texto de novo é outra tecla se
+    // veio numa composição nova, e é só a confirmação se não veio. A que encolhe é o apagar do teclado.
+    const daComposicao = (dado: string) => {
+      const {dado: antes, nova} = composto.current;
+      composto.current = {dado, nova: false};
+      if (dado.length < antes.length && antes.startsWith(dado)) return apagar(true);
+      const novo = dado.length > antes.length && dado.startsWith(antes) ? dado.slice(antes.length) : dado !== antes || nova ? dado : "";
+      if (novo) escrever(novo);
+    };
+    const antesDeEntrar = (e: InputEvent) => {
+      // A composição não se cancela: entra pelo `input`, depois de o HTML voltar.
+      if (e.inputType === "insertCompositionText") return;
+      e.preventDefault();
+      // O fim da composição (no Safari) repete o que ela já entregou.
+      if (e.inputType === "insertFromComposition") return daComposicao(e.data ?? "");
+      if (e.inputType.startsWith("delete")) {
+        // recortar, arrastar e o desfazer da composição não são o apagar
+        if (/^delete(Content|Word|SoftLine|HardLine|EntireSoftLine)/.test(e.inputType)) apagar(e.inputType !== "deleteContentForward");
+        return;
+      }
+      const chegou = (e.data ?? e.dataTransfer?.getData("text/plain") ?? "").trim();
+      if (chegou) escrever(chegou);
+    };
+    const depoisDeEntrar = (e: Event) => {
+      restaurar();
+      const {inputType, data} = e as InputEvent;
+      if (inputType === "insertCompositionText") daComposicao(data ?? "");
+    };
+    const comecar = () => { composto.current.nova = true; };
+    const terminar = () => { esquecer(); restaurar(); };
+    el.addEventListener("beforeinput", antesDeEntrar);
+    el.addEventListener("input", depoisDeEntrar);
+    el.addEventListener("compositionstart", comecar);
+    el.addEventListener("compositionend", terminar);
+    return () => {
+      el.removeEventListener("beforeinput", antesDeEntrar);
+      el.removeEventListener("input", depoisDeEntrar);
+      el.removeEventListener("compositionstart", comecar);
+      el.removeEventListener("compositionend", terminar);
+    };
+  });
+
+  return <span ref={juntar} role={ios ? "textbox" : "spinbutton"} tabIndex={desativado ? -1 : 0}
+    className={cx("date-field-segment", tipo === "year" && "date-field-segment-year")}
     data-type={tipo} data-placeholder={valor == null ? "" : undefined}
-    aria-label={nome} aria-valuemin={min} aria-valuemax={limite} aria-valuenow={valor ?? undefined}
-    aria-valuetext={falado ?? ""} aria-disabled={desativado || undefined} aria-invalid={invalido || undefined}
+    aria-label={nome} aria-valuemin={ios ? undefined : min} aria-valuemax={ios ? undefined : limite}
+    aria-valuenow={ios ? undefined : valor ?? undefined} aria-valuetext={ios ? undefined : falado ?? ""}
+    aria-disabled={desativado || undefined} aria-invalid={invalido || undefined}
     inputMode={tipo === "dayPeriod" ? undefined : "numeric"} onKeyDown={aoTeclar}
-    onBlur={() => { algarismos.current = ""; }}>
-    <span ref={texto} className="date-field-value">{mostra}</span>
+    contentEditable={editavel || undefined} suppressContentEditableWarning spellCheck={false} autoCorrect="off" autoCapitalize="off"
+    onFocus={e => { if (editavel) entrar(e.currentTarget); }}
+    onBlur={() => { algarismos.current = ""; esquecer(); soltar.current?.(); }}>
+    {/* No iPhone o valor do campo de texto é o texto dele: os traços do vazio são desenho. */}
+    <span ref={texto} className="date-field-value" aria-hidden={ios && valor == null ? true : undefined}>{mostra}</span>
   </span>;
 }
 

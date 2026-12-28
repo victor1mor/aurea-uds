@@ -2343,6 +2343,13 @@ img,svg { display:block; }
 .date-field-literal { white-space:pre; }
 .date-field-value { display:inline-block; min-inline-size:2ch; text-align:center; }
 .date-field-segment-year .date-field-value { min-inline-size:4ch; }
+/* No alto contraste o navegador troca também o `caret-color`, e a parte, que é editável, ganhava um cursor piscando (medido
+   em 28/12/2026). Ela sai da troca e recebe à mão o que a troca dava: a cor do sistema no texto, sem o fundo da escolha. */
+@media (forced-colors:active) {
+  .date-field-segment { forced-color-adjust:none; }
+  .date-field-segment,.date-field-segment[data-placeholder] { color:CanvasText; }
+  .date-field-segment:focus { background:transparent; }
+}
 /* ── O LOTE 148 (os campos de escolha, a leva 147 a 152 — o resto dos efeitos do kit; ADR-0096) ───────────────────────
    Tempo e curva só de token; com menos movimento, a regra global corta a transição e o JavaScript pergunta antes.
    • O DESTAQUE DO RÁDIO (`RadioGroup` em lista): a linha escolhida ganha o fundo suave (o texto a 6%, `--fill-1`), que sai

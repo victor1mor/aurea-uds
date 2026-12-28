@@ -10,7 +10,7 @@
 // remonta por cima de uma data (`window.sobre`); `?volta=<peça>&app=<jeito>` mostra uma peça só, com o app que guarda
 // desse jeito (a prova `datas-a-volta-do-app.spec.ts`).
 import {StrictMode, Suspense, startTransition, use, useEffect, useState, type FormEvent, type ReactNode} from "react";
-import {flushSync} from "react-dom";
+import {createPortal, flushSync} from "react-dom";
 import {createRoot} from "react-dom/client";
 import {AureaProvider, Button, DateField, TimeField, type DateFieldProps} from "@aurea-uds/react";
 import {DatePicker} from "@aurea-uds/react/calendar";
@@ -333,10 +333,31 @@ function Varredura() {
 }
 const VARREDURA = new URLSearchParams(location.search).has("varredura");
 
+/** `?fora=sombra|quadro`: o campo desenhado noutro documento — dentro de um shadow root, ou num `iframe` (a prova
+ *  `datas-no-celular.spec.ts`: a seleção e o foco são os da janela e da raiz da parte, nunca os da página). */
+function Fora({onde}: {onde: string}) {
+  const [alvo, setAlvo] = useState<Element | DocumentFragment | null>(null);
+  const [data, setData] = useState<Date | null>(null);
+  const montar = (el: HTMLElement | null) => {
+    if (!el || alvo) return;
+    if (onde === "sombra") return setAlvo(el.shadowRoot ?? el.attachShadow({mode: "open"}));
+    const quadro = document.createElement("iframe");
+    quadro.title = "frame";
+    el.append(quadro);
+    setAlvo(quadro.contentDocument!.body);
+  };
+  return <main style={{padding: 32}}>
+    <div ref={montar} data-teste="fora" />
+    {alvo && createPortal(<DateField aria-label="Date" locale={LINGUA} value={data} onChange={setData} />, alvo)}
+    <output data-teste="app">{texto(data)}</output>
+  </main>;
+}
+const FORA = new URLSearchParams(location.search).get("fora");
+
 createRoot(document.getElementById("root")!).render(
   <StrictMode>
     <AureaProvider spriteUrl={SPRITE} defaultTheme="light">
-      {VOLTA ? <main style={{padding: 32, maxWidth: 480}}><VOLTA /></main> : VARREDURA ? <Varredura /> : <main style={{display: "grid", gap: 32, padding: 32, maxWidth: 480}}>
+      {FORA ? <Fora onde={FORA} /> : VOLTA ? <main style={{padding: 32, maxWidth: 480}}><VOLTA /></main> : VARREDURA ? <Varredura /> : <main style={{display: "grid", gap: 32, padding: 32, maxWidth: 480}}>
         <Campo controlado />
         <Campo controlado={false} />
         <Uma nome="data-vazia" inicio={null} />
