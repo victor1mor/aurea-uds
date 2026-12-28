@@ -450,7 +450,10 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
   const parouNaTecla=React.useRef(-Infinity);
   const peloPonteiro=React.useRef(false);
   const enterNoCampo=React.useRef(false);
-  const comecar=(tecla:boolean)=>{const hora=performance.now();return aperto.current={parando:visto.current.parando,cedo:hora-visto.current.desde<500,hora,tecla}};
+  // A hora em que o dedo ou a tecla DESCEU: com a página ocupada, o toque só é tratado depois. A idade do evento sai do relógio da
+  // janela onde o botão está; idade impossível (o relógio de mentira de um teste, a máquina que dormiu) não conta.
+  const horaDe=(e?:{timeStamp:number})=>{const idade=e?(envio.current?.ownerDocument.defaultView?.performance.now()??0)-e.timeStamp:0;return performance.now()-(idade>0&&idade<5000?idade:0)};
+  const comecar=(tecla:boolean,e?:{timeStamp:number})=>{const hora=horaDe(e);return aperto.current={parando:visto.current.parando,cedo:hora-visto.current.desde<500,hora,tecla}};
   React.useLayoutEffect(()=>{
     const b=envio.current,janela=b?.ownerDocument.defaultView;
     if(!janela||visto.current.parando===parando)return;
@@ -462,15 +465,15 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
   const apagado=!parando&&(!!disabled||vazio);
   React.useLayoutEffect(()=>{
     const b=envio.current;
-    if(apagado&&b&&!peloPonteiro.current&&(b.getRootNode() as Document|ShadowRoot).activeElement===b)campo.current?.focus();
+    if(apagado&&b&&!peloPonteiro.current&&(b.getRootNode() as Document|ShadowRoot).activeElement===b)campo.current?.focus({preventScroll:true});
   },[apagado]);
   const apertar=(e:React.MouseEvent<HTMLButtonElement>)=>{
     const comecou=aperto.current;aperto.current=null;
     // O Enter no CAMPO: o navegador o entrega a este botão como um clique. Ele é um envio, e passa.
     const doCampo=enterNoCampo.current&&e.detail===0&&!comecou;enterNoCampo.current=false;
     if(doCampo&&!parando)return;
-    const a=comecou&&comecou.tecla===(e.detail===0)?comecou:comecar(false);aperto.current=null;
-    if(a.parando!==parando||(!parando&&a.cedo)){e.preventDefault();return}
+    const valido=!!comecou&&comecou.tecla===(e.detail===0);const a=valido?comecou:comecar(false);aperto.current=null;
+    if((a.parando!==parando&&(valido||!parando))||(!parando&&a.cedo)){e.preventDefault();return}
     if(!parando){valeu.current=a.hora;return}
     // O app pode desligar o `generating` dentro do próprio clique, e o botão já seria `type="submit"` quando o navegador
     // terminasse o clique. Vem antes do `onStop`, para valer mesmo se ele lançar um erro.
@@ -487,18 +490,18 @@ export function MessageComposer({onSend,placeholder,label,icon,sendLabel,disable
     if(e.repeat){if(e.key==="Enter")e.preventDefault();return}
     // Outra tecla no meio: já não é a segunda batida.
     if(e.key!=="Enter"&&e.key!==" "){parouNaTecla.current=-Infinity;return}
-    if(noBotao(e)){peloPonteiro.current=false;comecar(true)}
+    if(noBotao(e)){peloPonteiro.current=false;comecar(true,e)}
     else if(e.target===campo.current){
       // Um aperto no botão que não virou clique (arrastado para fora, ou o foco saiu com o Espaço apertado) não vale mais.
       aperto.current=null;
       // A segunda batida em Parar que cai no campo (o foco foi para ele) não envia nem escreve.
-      if(performance.now()-parouNaTecla.current<500&&(e.key==="Enter"||!text))e.preventDefault();
+      if(horaDe(e)-parouNaTecla.current<500&&(e.key==="Enter"||!text))e.preventDefault();
       else enterNoCampo.current=e.key==="Enter";
     }
   };
   const temFaixa=!!citacao||(podeAnexar&&(anexos.length>0||recusados.length>0));
   return <form className={cx("message-composer",className)} onSubmit={submit} onKeyDown={teclar} onKeyUp={()=>{enterNoCampo.current=false}}
-    onPointerDown={e=>{if(noBotao(e)){peloPonteiro.current=true;comecar(false)}}} onBlur={e=>{if(noBotao(e))peloPonteiro.current=false}}>
+    onPointerDown={e=>{if(noBotao(e)){peloPonteiro.current=true;comecar(false,e)}}} onBlur={e=>{if(noBotao(e))peloPonteiro.current=false}}>
     {/* No `.input-wrap` o vão de 40px antes do texto era INCONDICIONAL, e o ícone aqui é
         opcional — então um composer sem ícone abria um buraco. Com o grupo não existe vão sem
         adorno, porque o adorno é um item de flex e não um glifo posicionado por cima. */}

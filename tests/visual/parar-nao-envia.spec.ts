@@ -415,6 +415,127 @@ test("parar pergunta antes: cancelar devolve o foco ao botão de parar", async (
   await esperado(1, []);
 });
 
+// ── A PÁGINA OCUPADA, o relógio adiantado e o clique sem dedo nem tecla. ───────────────────────────────────────────────────
+// O toque é tratado tarde: vale a hora em que o dedo desceu. Tempo de verdade.
+test("dois cliques em Parar, 180 ms, e a página ocupada logo depois da troca: não envia", async ({page}) => {
+  const {campo, botao, esperado} = await abrir(page, "parar-no-clique", {relogio: false});
+  const [x, y] = await centro(botao);
+  await botao.evaluate((el) => {
+    const m = new MutationObserver(() => {
+      if (el.getAttribute("aria-label") !== "Send") return;
+      m.disconnect();
+      // depois do quadro em que o Enviar aparece, 700 ms sem responder
+      requestAnimationFrame(() => window.setTimeout(() => { const ate = performance.now() + 700; while (performance.now() < ate); }, 20));
+    });
+    m.observe(el, {attributes: true});
+  });
+  const um = page.mouse.click(x, y);
+  await new Promise((r) => setTimeout(r, 180));
+  const dois = page.mouse.click(x, y);
+  await um; await dois;
+  await page.waitForTimeout(200);
+  await esperado(1, []);
+  await expect(campo).toHaveValue(RASCUNHO);
+});
+
+// O relógio da página uma hora à frente do dos eventos (a máquina que dormiu): a idade impossível não conta.
+test("com o relógio da página 1 h adiantado, o Enviar envia", async ({page}) => {
+  await page.addInitScript(() => { const real = performance.now.bind(performance); performance.now = () => real() + 3_600_000; });
+  const {botao, porFora, esperado} = await abrir(page, "parar-no-clique", {relogio: false});
+  await porFora("fim");
+  await page.waitForTimeout(700);
+  await botao.click();
+  await esperado(0, [RASCUNHO]);
+});
+
+// Por código, por um leitor de tela ou por um teste: sem dedo nem tecla, Parar para mesmo antes do primeiro quadro.
+test("button.click() em Parar no instante em que a resposta começa: para", async ({page}) => {
+  const {botao, porFora, esperado} = await abrir(page, "parar-no-clique");
+  await porFora("fim");
+  await passa(page, 600); // o Enviar foi pintado
+  await botao.evaluate((b) => new Promise<void>((pronto) => {
+    const m = new MutationObserver(() => {
+      if (b.getAttribute("aria-label") !== "Stop") return;
+      m.disconnect();
+      (b as HTMLElement).click(); // na mesma volta em que o botão virou Parar, antes de qualquer quadro
+      pronto();
+    });
+    m.observe(b, {attributes: true});
+    window.dispatchEvent(new CustomEvent("parar:parar-no-clique", {detail: "gerar"}));
+  }));
+  await esperado(1, []);
+});
+
+// A página não pula até o compositor quando o foco vai para o campo.
+test("a resposta acaba com o foco em Parar e a página rolada para longe: a página não anda", async ({page}) => {
+  const {botao, campo, porFora} = await abrir(page, "parar-no-clique", {rascunho: "", relogio: false});
+  await botao.focus();
+  await page.evaluate(() => window.scrollTo(0, document.documentElement.scrollHeight));
+  await page.waitForTimeout(100);
+  const antes = await page.evaluate(() => window.scrollY);
+  await expect(campo).not.toBeInViewport();
+  await porFora("fim");
+  await expect(campo).toBeFocused();
+  await page.waitForTimeout(150);
+  expect(await page.evaluate(() => window.scrollY)).toBe(antes);
+});
+
+// ── O QUE PODERIA SER DESFEITO SEM NINGUÉM VER: cada caso guarda um pedaço da regra. ───────────────────────────────────────
+test("dentro de um shadow root, campo vazio, Enter em Parar: o foco vai para o campo", async ({page}) => {
+  const {botao, campo} = await abrir(page, "parar-na-sombra", {rascunho: ""});
+  await botao.focus();
+  await page.keyboard.press("Enter");
+  await expect(botao).toBeDisabled();
+  await expect(campo).toBeFocused();
+});
+
+test("campo vazio, Espaço duas vezes em Parar: o campo continua vazio", async ({page}) => {
+  const {botao, campo} = await abrir(page, "parar-no-clique", {rascunho: ""});
+  await botao.focus();
+  await page.keyboard.press("Space");
+  await expect(campo).toBeFocused();
+  await passa(page, 100);
+  await page.keyboard.press("Space");
+  await expect(campo).toHaveValue("");
+});
+
+test("clicou no botão, saiu com Tab e voltou: a resposta acaba e o foco vai para o campo", async ({page}) => {
+  const {botao, campo, porFora} = await abrir(page, "parar-pergunta", {rascunho: "", relogio: false});
+  await botao.click();
+  const janela = page.getByRole("alertdialog");
+  await janela.getByRole("button", {name: "Cancel"}).click();
+  await expect(janela).toBeHidden();
+  await botao.focus();
+  await page.keyboard.press("Shift+Tab");
+  await page.keyboard.press("Tab");
+  await expect(botao).toBeFocused();
+  await porFora("fim");
+  await expect(campo).toBeFocused();
+});
+
+test("Enter no campo durante a geração, e depois um clique por código: não envia de novo", async ({page}) => {
+  const {botao, campo, porFora, esperado} = await abrir(page, "parar-no-clique");
+  await campo.press("Enter");
+  await campo.fill("another one");
+  await porFora("fim");
+  await passa(page, 60);
+  await botao.evaluate((b) => (b as HTMLElement).click());
+  await passa(page, 100);
+  await esperado(0, [RASCUNHO]);
+  await expect(campo).toHaveValue("another one");
+});
+
+test("aperto em Parar arrastado para fora, e bem depois um clique por código em Enviar: envia", async ({page}) => {
+  const {botao, porFora, esperado} = await abrir(page, "parar-no-clique");
+  await porCima(page, botao);
+  await page.mouse.down(); await page.mouse.move(2, 2); await page.mouse.up();
+  await passa(page, 50);
+  await porFora("fim");
+  await passa(page, 700);
+  await botao.evaluate((b) => (b as HTMLElement).click());
+  await esperado(0, [RASCUNHO]);
+});
+
 // O `onStop` do app pode falhar: o corte do envio vem antes dele, e o rascunho fica mesmo assim.
 test("o onStop do app lança um erro: o rascunho fica", async ({page}) => {
   const erros: string[] = [];
