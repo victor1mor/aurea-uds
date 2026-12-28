@@ -4172,6 +4172,8 @@ button.tag-main { cursor:pointer; }
 .image-theme-dark { display:none; }
 [data-theme="dark"] .image-theme-dark:where(:not([data-theme="light"],[data-theme="light"] *),[data-theme="light"] [data-theme="dark"] :not([data-theme="light"],[data-theme="light"] [data-theme="dark"] [data-theme="light"] *),[data-theme="light"] [data-theme="dark"] [data-theme="light"] [data-theme="dark"] :not([data-theme="light"])) { display:block; }
 [data-theme="dark"] .image-theme-light:where(:not([data-theme="light"],[data-theme="light"] *),[data-theme="light"] [data-theme="dark"] :not([data-theme="light"],[data-theme="light"] [data-theme="dark"] [data-theme="light"] *),[data-theme="light"] [data-theme="dark"] [data-theme="light"] [data-theme="dark"] :not([data-theme="light"])) { display:none; }
+/* O substituto da captura do escuro continua em grade, com o desenho no meio: o `display:block` de cima ganhava do `.image-broken`. */
+[data-theme="dark"] .image-broken.image-theme-dark:where(:not([data-theme="light"],[data-theme="light"] *),[data-theme="light"] [data-theme="dark"] :not([data-theme="light"],[data-theme="light"] [data-theme="dark"] [data-theme="light"] *),[data-theme="light"] [data-theme="dark"] [data-theme="light"] [data-theme="dark"] :not([data-theme="light"])) { display:grid; }
 
 /* VÍDEO INCORPORADO (achado N-10, 24/09/2026). A caixa é a mesma superfície do `.media-player` —
    raio de cartão, borda e o fundo `--media-canvas` —, então um trailer do YouTube e um vídeo

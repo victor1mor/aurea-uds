@@ -32,6 +32,7 @@ function Foto() {
   const [n, setN] = useState(0);
   return <div data-teste="foto" style={{display: "grid", gap: 8, width: 200}}>
     <div data-teste="caixa"><Image src={`/teste-midia/${src}.svg`} srcDark={escuro && `/teste-midia/${escuro}.svg`} alt="Front" ratio="1/1" /></div>
+    <div data-teste="moldura"><Image frame="phone" src={`/teste-midia/${src}.svg`} srcDark={escuro && `/teste-midia/${escuro}.svg`} alt="Front in a phone" /></div>
     <B id="boa" t="Good photo" f={() => setSrc("boa-1")} />
     <B id="ruim" t="Bad photo" f={() => setSrc("ruim-2")} />
     <B id="escuro-ruim" t="Bad dark" f={() => setEscuro("ruim-escuro")} />

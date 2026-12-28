@@ -40,6 +40,7 @@ import {
   Image as ImageRN, Platform, Pressable, View,
   type ImageSourcePropType, type ImageStyle, type StyleProp, type ViewStyle,
 } from "react-native";
+import {enderecoDaFoto, useFalhaDaFoto} from "./display.js";
 import {canto, criarFolha, estadoAcessivel, dentroDaBorda} from "./estilos.js";
 import {Icon, type AureaIcon} from "./icon.js";
 import {Grid} from "./layout.js";
@@ -161,12 +162,9 @@ export function Image({
   const source = t.theme === "dark" && sourceDark ? sourceDark : fonteClara;
 
   // A `source` nova merece uma tentativa nova, e sem ela uma URL quebrada deixa um buraco permanente mesmo depois de o app
-  // trocar a foto. A marca segue o ENDEREÇO, e não a identidade do objeto (27/12/2026): com `source={{uri}}` escrito na tela,
-  // cada redesenho tentava a foto quebrada outra vez, e o substituto piscava. E recomeça no mesmo render, como na web.
-  const endereco = JSON.stringify(source);
-  const [falha, setFalha] = React.useState({endereco, quebrou: false});
-  if (falha.endereco !== endereco) setFalha({endereco, quebrou: false});
-  const quebrou = falha.endereco === endereco && falha.quebrou;
+  // trocar a foto. A marca segue o ENDEREÇO, a mesma do `Avatar`: com `source={{uri}}` escrito na tela, cada redesenho
+  // tentava a foto quebrada outra vez, e o substituto piscava.
+  const [quebrou, falhar] = useFalhaDaFoto(enderecoDaFoto(source));
 
   const proporcao = razao(ratio);
   const caixa = [
@@ -194,7 +192,7 @@ export function Image({
   const comuns = {
     source: fonteDaImagem(source),
     style: caixa,
-    onError: () => { setFalha({endereco, quebrou: true}); onError?.(); },
+    onError: () => { falhar(); onError?.(); },
     // `alt=""` é decorativo explícito: some da árvore em vez de entrar com nome vazio.
     accessible: alt !== "",
     accessibilityRole: alt !== "" ? ("image" as const) : undefined,

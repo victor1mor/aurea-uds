@@ -4,10 +4,10 @@
 // pela IDENTIDADE da `source`, e não pelo endereço. Com `source={{uri}}` escrito na tela, cada redesenho tentava a foto
 // quebrada outra vez, e o substituto piscava.
 import {render, act} from "@testing-library/react";
-import {describe, expect, it} from "vitest";
+import {afterEach, describe, expect, it, vi} from "vitest";
 import * as React from "react";
-import {__instancias} from "./native-stubs/react-native";
-import {AureaProvider, Gallery, Image, criarRegistroDeIcones} from "../../packages/native/src/index.js";
+import {StyleSheet, __configsDeAnimacao, __instancias} from "./native-stubs/react-native";
+import {AureaProvider, Avatar, Gallery, Image, criarRegistroDeIcones, resolverTokens} from "../../packages/native/src/index.js";
 
 const Glifo = () => null;
 const ICONES = criarRegistroDeIcones({image: Glifo});
@@ -65,5 +65,67 @@ describe("Image nativa: a marca de quebrada segue o endereço", () => {
     falhar();
     r.rerender(tela("http://x/b.jpg"));
     expect(pedidos().at(-1)).toBe("http://x/b.jpg");
+  });
+});
+
+// O `Avatar` (a auditoria do item 13): os dois efeitos dele seguiam a identidade da `source`. Com `source={{uri}}` escrito na
+// tela, cada redesenho punha a opacidade da foto em 0, e só o `onLoad` a devolvia — no aparelho o endereço não mudou, a foto
+// não carrega de novo, e ela sumia. O dublê responde "pode mover" (o padrão dele).
+describe("Avatar nativo: a foto e a marca de quebrada seguem o endereço", () => {
+  const t = resolverTokens("light", "comfortable");
+  const tela = (uri: string, chave = "c") =>
+    <Envolve><Avatar source={{uri, headers: {Authorization: chave}}} alt="Ana" fallback="AN" /></Envolve>;
+  const foto = () => __instancias("Image").at(-1)!;
+  const opacidade = () => ((StyleSheet.flatten(foto().style as never) as {opacity: {valor: number}}).opacity).valor;
+  const assentar = async () => { await act(async () => { await Promise.resolve(); }); };
+  const montar = async () => {
+    const agora = vi.spyOn(Date, "now").mockReturnValue(1000);
+    const r = render(tela("http://x/a.jpg"));
+    await assentar();
+    return {r, agora};
+  };
+  const chegar = () => act(() => { (foto().onLoad as () => void)(); });
+  afterEach(() => { vi.restoreAllMocks(); });
+
+  it("redesenhar com o mesmo endereço não esconde a foto que já chegou", async () => {
+    const {r} = await montar();
+    expect(opacidade()).toBe(0);      // enquanto não chega, escondida: o movimento está ligado
+    chegar();
+    expect(opacidade()).toBe(1);
+    r.rerender(tela("http://x/a.jpg"));
+    await assentar();
+    expect(opacidade()).toBe(1);
+  });
+
+  it("um endereço novo esconde de novo, e a foto que demora surge no tempo lento", async () => {
+    const {r, agora} = await montar();
+    chegar();
+    r.rerender(tela("http://x/b.jpg"));
+    await assentar();
+    expect((foto().source as {uri: string}).uri).toBe("http://x/b.jpg");
+    expect(opacidade()).toBe(0);
+    agora.mockReturnValue(1000 + t.size.durationFast + 200);
+    chegar();
+    expect(__configsDeAnimacao()).toContainEqual(expect.objectContaining({toValue: 1, duration: t.size.durationSlow}));
+  });
+
+  it("a foto que falhou não é tentada a cada redesenho, e o endereço novo tenta", async () => {
+    const {r} = await montar();
+    falhar();
+    const antes = __instancias("Image").length;
+    r.rerender(tela("http://x/a.jpg"));
+    r.rerender(tela("http://x/a.jpg"));
+    await assentar();
+    expect(__instancias("Image")).toHaveLength(antes);
+    r.rerender(tela("http://x/b.jpg"));
+    expect(__instancias("Image").length).toBeGreaterThan(antes);
+  });
+
+  it("a chave renovada (outro cabeçalho) tenta a foto que falhou", async () => {
+    const {r} = await montar();
+    falhar();
+    const antes = __instancias("Image").length;
+    r.rerender(tela("http://x/a.jpg", "nova"));
+    expect(__instancias("Image").length).toBeGreaterThan(antes);
   });
 });

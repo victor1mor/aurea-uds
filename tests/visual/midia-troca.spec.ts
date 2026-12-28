@@ -150,6 +150,44 @@ test.describe("Image e Gallery: o endereço novo", () => {
     await expect.poll(() => visto(page)).toBe("222");
   });
 
+  // O DESENHO DO SUBSTITUTO NO MEIO (a auditoria do item 13): com a classe do tema, a regra `display:block` do tema escuro
+  // ganhava do `display:grid` do substituto, e o desenho subia para o alto da caixa. Medido em toda combinação de tema da
+  // página e de faixa, e com o tema vindo do sistema; na caixa solta e dentro da moldura.
+  const TEMAS = [
+    {nome: "claro", pagina: "light", faixa: null, vale: "light"},
+    {nome: "escuro", pagina: "dark", faixa: null, vale: "dark"},
+    {nome: "faixa clara na página escura", pagina: "dark", faixa: "light", vale: "light"},
+    {nome: "faixa escura na página clara", pagina: "light", faixa: "dark", vale: "dark"},
+    {nome: "escuro do sistema, sem data-theme", pagina: null, faixa: null, vale: "dark"},
+  ] as const;
+  const FALHAS = [
+    {nome: "só a escura falha", passos: ["boa", "escuro-ruim"], quebradas: ["dark"]},
+    {nome: "só a clara falha", passos: ["escuro-bom"], quebradas: ["light"]},
+    {nome: "as duas falham", passos: ["escuro-ruim"], quebradas: ["light", "dark"]},
+  ] as const;
+  /** Para cada substituto À VISTA, quanto o desenho dele está fora do centro da caixa, em [x, y]. */
+  const desvios = (page: Page, teste: string) => page.locator(`[data-teste="${teste}"]`).evaluate((c) =>
+    [...c.querySelectorAll<HTMLElement>(".image-broken")].filter((e) => getComputedStyle(e).display !== "none").map((e) => {
+      const a = e.getBoundingClientRect(), i = e.firstElementChild!.getBoundingClientRect();
+      return [Math.round(i.left + i.width / 2 - a.left - a.width / 2), Math.round(i.top + i.height / 2 - a.top - a.height / 2)];
+    }));
+  for (const falha of FALHAS) {
+    test(`srcDark, ${falha.nome}: o desenho do substituto fica no meio da caixa, em todo tema`, async ({page}) => {
+      await abrir(page);
+      await page.emulateMedia({colorScheme: "dark"});
+      for (const passo of falha.passos) await aperta(page, passo);
+      for (const t of TEMAS) {
+        await page.evaluate((t) => {
+          const por = (e: Element, v: string | null) => v ? e.setAttribute("data-theme", v) : e.removeAttribute("data-theme");
+          por(document.documentElement, t.pagina);
+          for (const c of document.querySelectorAll('[data-teste="caixa"], [data-teste="moldura"]')) por(c, t.faixa);
+        }, t);
+        const esperado = (falha.quebradas as readonly string[]).includes(t.vale) ? [[0, 0]] : [];
+        for (const caixaDe of ["caixa", "moldura"]) await expect.poll(() => desvios(page, caixaDe), `${t.nome}, ${caixaDe}`).toEqual(esperado);
+      }
+    });
+  }
+
   test("redesenhar sem mudar o endereço não troca nenhum elemento (nada pisca)", async ({page}) => {
     await abrir(page);
     for (const passo of ["substituto", "111"]) {
