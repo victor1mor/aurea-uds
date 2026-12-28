@@ -68,7 +68,7 @@
       "name": "value",
       "type": "string | null",
       "default": "—",
-      "description": "The time as hh:mm in 24 hours, the same value as Input type=\"time\" (controlled). null is empty."
+      "description": "The time as hh:mm in 24 hours, the same value as Input type=\"time\" (controlled). null is empty. undefined clears it too once your app has sent a value; if your app never sent one, the field keeps what was typed in it."
     },
     {
       "name": "defaultValue",
@@ -110,7 +110,7 @@
       "name": "name",
       "type": "string",
       "default": "—",
-      "description": "Sends the value with the form, in a hidden input. Empty while a part is missing."
+      "description": "Sends the value with the form, in a hidden input. Empty while a part is missing. A disabled field is not sent."
     },
     {
       "name": "aria-invalid",

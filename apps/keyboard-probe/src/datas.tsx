@@ -4,7 +4,8 @@
 //   • `DatePicker` (data e intervalo), começando vazio e começando com data, com o botão "Limpar" do app;
 //   • um `DatePicker` com o ano 26, para ver o que o formulário envia;
 //   • a hora (`mode="time"`) com o mesmo "Limpar";
-//   • o "Other record": um valor NOVO do app sem o foco sair do campo (o 29 de fevereiro).
+//   • o "Other record": um valor NOVO do app sem o foco sair do campo (o 29 de fevereiro);
+//   • o "Limpar" com `undefined`, começando com valor e sem, e as peças desligadas no envio nativo do formulário.
 // `?locale=pt-BR` (ou `ja-JP`) troca a língua dos `DateField`; `?varredura` mostra só o campo da varredura, que a prova
 // remonta por cima de uma data (`window.sobre`).
 import {StrictMode, Suspense, startTransition, use, useEffect, useState, type FormEvent, type ReactNode} from "react";
@@ -62,7 +63,7 @@ function Intervalo({nome, inicio}: {nome: string; inicio: Faixa | null}) {
   </Caso>;
 }
 
-/** O `undefined` fica como era: a peça guarda o que foi escolhido nela. */
+/** Começa sem valor: o `undefined` do "Limpar" limpa o que foi escolhido na peça. */
 function ComUndefined() {
   const [data, setData] = useState<Date | undefined>(undefined);
   return <Caso nome="indefinido" app={texto(data)}>
@@ -110,6 +111,65 @@ function Soma1900() {
       else setData(d);
     }} />
   </Caso>;
+}
+
+/** `undefined` DEPOIS de um valor é o app limpando: quem começa COM valor, e o intervalo e a hora de quem começa sem. */
+function LimpaComUndefined() {
+  const [data, setData] = useState<Date | undefined>(() => new Date(2026, 11, 15));
+  const [hora, setHora] = useState<string | undefined>("09:45");
+  const [dia, setDia] = useState<Date | undefined>(() => new Date(2026, 11, 8));
+  const [trecho, setTrecho] = useState<Faixa | undefined>(() => ({from: new Date(2026, 11, 8), to: new Date(2026, 11, 11)}));
+  const [relogio, setRelogio] = useState<Date | undefined>(() => new Date(2026, 11, 27, 10, 45));
+  const [trechoVazio, setTrechoVazio] = useState<Faixa>();
+  const [relogioVazio, setRelogioVazio] = useState<Date>();
+  const horas = (d: Date | undefined) => d ? `${d.getHours()}:${d.getMinutes()}` : String(d);
+  return <>
+    <Caso nome="u-data" app={texto(data)}>
+      <DateField aria-label="Date" name="data" value={data} onChange={(d) => setData(d ?? undefined)} />
+      <Button variant="secondary" onClick={() => setData(undefined)}>Clear</Button>
+    </Caso>
+    <Caso nome="u-hora" app={String(hora)}>
+      <TimeField aria-label="Time" name="data" value={hora} onChange={(h) => setHora(h ?? undefined)} />
+      <Button variant="secondary" onClick={() => setHora(undefined)}>Clear</Button>
+    </Caso>
+    <Caso nome="u-dia" app={texto(dia)}>
+      <DatePicker aria-label="Date" name="data" value={dia} onChange={setDia} />
+      <Button variant="secondary" onClick={() => setDia(undefined)}>Clear</Button>
+    </Caso>
+    <Caso nome="u-trecho" app={faixa(trecho)}>
+      <DatePicker range aria-label="Trip" name="data" value={trecho} onChange={setTrecho} />
+      <Button variant="secondary" onClick={() => setTrecho(undefined)}>Clear</Button>
+    </Caso>
+    <Caso nome="u-relogio" app={horas(relogio)}>
+      <DatePicker mode="time" aria-label="Time" name="data" value={relogio} onChange={setRelogio} />
+      <Button variant="secondary" onClick={() => setRelogio(undefined)}>Clear</Button>
+    </Caso>
+    <Caso nome="u-trecho-vazio" app={faixa(trechoVazio)}>
+      <DatePicker range aria-label="Trip" name="data" value={trechoVazio} onChange={setTrechoVazio} />
+      <Button variant="secondary" onClick={() => setTrechoVazio(undefined)}>Clear</Button>
+    </Caso>
+    <Caso nome="u-relogio-vazio" app={horas(relogioVazio)}>
+      <DatePicker mode="time" aria-label="Time" name="data" value={relogioVazio} onChange={setRelogioVazio} />
+      <Button variant="secondary" onClick={() => setRelogioVazio(undefined)}>Clear</Button>
+    </Caso>
+  </>;
+}
+
+/** As mesmas peças, desligadas e ligadas, num formulário só: no envio do próprio navegador, só as ligadas vão. */
+function Desligados() {
+  const dia = new Date(2026, 11, 15), trecho = {from: new Date(2026, 11, 8), to: new Date(2026, 11, 11)}, relogio = new Date(2026, 11, 27, 10, 45);
+  return <form data-teste="desligado">
+    {[true, false].map((desligado) => {
+      const n = desligado ? "desligado" : "ligado";
+      return <div key={n}>
+        <DateField aria-label={`${n} 1`} name={`${n}-campo-data`} disabled={desligado} defaultValue={dia} />
+        <TimeField aria-label={`${n} 2`} name={`${n}-campo-hora`} disabled={desligado} defaultValue="09:45" />
+        <DatePicker aria-label={`${n} 3`} name={`${n}-data`} disabled={desligado} defaultValue={dia} />
+        <DatePicker range aria-label={`${n} 4`} name={`${n}-intervalo`} disabled={desligado} defaultValue={trecho} />
+        <DatePicker mode="time" aria-label={`${n} 5`} name={`${n}-hora`} disabled={desligado} defaultValue={relogio} />
+      </div>;
+    })}
+  </form>;
 }
 
 // Outro registro, com um vizinho que carrega por Suspense: o React desenha, joga o desenho fora e desenha de novo.
@@ -182,6 +242,8 @@ createRoot(document.getElementById("root")!).render(
         <Soma1900 />
         <Registro />
         <ErroDoServidor />
+        <LimpaComUndefined />
+        <Desligados />
       </main>}
     </AureaProvider>
   </StrictMode>,

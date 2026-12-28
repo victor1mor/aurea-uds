@@ -219,7 +219,8 @@ function CampoPorPartes({hora, hora12, valores, algarismos, aoMudar, aoSairDoCam
             if (completa) andar(segmentos()[partes.indexOf(p.parte)] ?? null, 1);
           }}
           aoAndar={d => andar(segmentos()[partes.indexOf(p.parte)] ?? null, d)} />)}
-    {name && <input type="hidden" name={name} value={campo} />}
+    {/* desligado, o campo não vai no envio do formulário, como o `<input disabled>` */}
+    {name && <input type="hidden" name={name} value={campo} disabled={disabled} />}
   </div>;
 }
 
@@ -239,16 +240,18 @@ const daData = (d: Date | null | undefined): Valores => d ? {day: d.getDate(), m
  */
 export function DateField(props: DateFieldProps) {
   const doApp = props.value === undefined ? undefined : props.value === null ? null : chaveDe(daData(props.value));
-  // UMA memória só, controlado ou não: o que está na tela. Com `value={undefined}` a peça guarda o que está nela.
+  // UMA memória só, controlado ou não: o que está na tela.
   const [valores, setValores] = React.useState<Valores>(() => daData(props.value !== undefined ? props.value : props.defaultValue));
   // O valor anterior do app mora em ESTADO: um desenho que o React joga fora (Suspense, `startTransition`) não o anota.
   const [anterior, setAnterior] = React.useState(doApp);
   if (doApp !== anterior) {
     setAnterior(doApp);
     // O app que devolve a data que acabou de receber não apaga o que está escrito (o 31/04 que ainda se digita); uma data
-    // DIFERENTE da que está na tela manda em tudo, e o `null` limpa a data que estava completa.
+    // DIFERENTE da que está na tela manda em tudo, e o `null` limpa a data que estava completa. `undefined` DEPOIS de uma
+    // data é o app limpando, como o `null`; sem nunca ter mandado data, a peça guarda a dela.
     const eco = !!props.value && chaveDe(queExiste(valores)) === doApp;
-    if (doApp !== undefined && !eco && (props.value || Object.values(valores).every(v => v != null))) setValores(daData(props.value));
+    const manda = doApp !== undefined || !!anterior;
+    if (manda && !eco && (props.value || Object.values(valores).every(v => v != null))) setValores(daData(props.value));
   }
   const {algarismos, mandar, esquecer} = useDigitacao(doApp);
   const mudar = (v: Valores, digitando: boolean) => {
@@ -301,9 +304,11 @@ export function TimeField(props: TimeFieldProps) {
   if (props.value !== anterior) {
     setAnterior(props.value);
     // O `DatePicker mode="time"` manda `limparSempre` (de dentro, fora do tipo): lá a hora apagada não chega ao app, e
-    // todo `null` dele é um "limpar" — também o da hora que ficou pela metade.
+    // todo `null` dele é um "limpar" — também o da hora que ficou pela metade. `undefined` DEPOIS de uma hora limpa como
+    // o `null`.
     const {limparSempre} = props as {limparSempre?: boolean};
-    if (props.value !== undefined && (props.value || limparSempre || (valores.hour != null && valores.minute != null))) setValores(daHora(props.value, em12));
+    const manda = props.value !== undefined || !!anterior;
+    if (manda && (props.value || limparSempre || (valores.hour != null && valores.minute != null))) setValores(daHora(props.value, em12));
   }
   const {algarismos, mandar, esquecer} = useDigitacao(props.value);
   const texto = (v: Valores) => {

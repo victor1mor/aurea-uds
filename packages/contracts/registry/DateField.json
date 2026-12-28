@@ -68,7 +68,7 @@
       "name": "value",
       "type": "Date | null",
       "default": "—",
-      "description": "The date (controlled). null is empty."
+      "description": "The date (controlled). null is empty. undefined clears it too once your app has sent a value; if your app never sent one, the field keeps what was typed in it."
     },
     {
       "name": "defaultValue",
@@ -104,7 +104,7 @@
       "name": "name",
       "type": "string",
       "default": "—",
-      "description": "Sends the value with the form, in a hidden input. Empty while a part is missing."
+      "description": "Sends the value with the form, in a hidden input. Empty while a part is missing. A disabled field is not sent."
     },
     {
       "name": "aria-invalid",

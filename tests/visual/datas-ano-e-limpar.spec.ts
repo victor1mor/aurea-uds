@@ -2,8 +2,8 @@
 // banco `apps/keyboard-probe/datas.html`: a tela, o que o app recebe e o que o formulário envia.
 // Provado contra o defeito: com o pacote de antes, "26" virava 1926 (no controlado, na tela também), a tela pulava por 1902 e
 // 1920 enquanto se digitava 2026, a seta no ano vazio dava 0001 ou 9999 e o formulário do `DatePicker` escrevia o ano 26 sem
-// os zeros. Os casos do `null` e do `undefined` passam antes e depois: o que faltava no `null` era o TIPO (a sonda
-// `tests/unit/tipos-web/datepicker-vazio.tsx`), e o `undefined` fica como era.
+// os zeros. Os casos do `null` passam antes e depois: o que faltava nele era o TIPO (a sonda
+// `tests/unit/tipos-web/datepicker-vazio.tsx`). O `undefined` DEPOIS de um valor limpa, como o `null`.
 import {expect, test, type Locator, type Page} from "@playwright/test";
 
 const BANCO = "/apps/keyboard-probe/out/datas.html";
@@ -82,9 +82,9 @@ async function escolher(page: Page, b: Locator, ...dias: number[]) {
   for (const n of dias) await dia(page, n).click();
   await expect(page.getByRole("dialog")).toBeHidden();
 }
-async function vazio(b: Locator, frase: string) {
+async function vazio(b: Locator, frase: string, doApp = "null") {
   await expect(gatilho(b)).toHaveText(frase);
-  await expect(app(b)).toHaveText("null");
+  await expect(app(b)).toHaveText(doApp);
   expect(await enviado(b)).toBe("");
 }
 
@@ -133,12 +133,17 @@ test.describe("DatePicker: o app limpa com null", () => {
     await vazio(b, "Pick a date range");
   });
 
-  test("undefined continua como era: a peça guarda a escolha feita nela", async ({page}) => {
+  test("sem valor no começo: escolhe 14, depois 21, e o undefined limpa", async ({page}) => {
     const b = bloco(page, "indefinido");
     await escolher(page, b, 14);
+    await escolher(page, b, 21);
     await limpar(b);
     await expect(app(b)).toHaveText("undefined");
-    await expect(gatilho(b)).toHaveText(/ 14, /);
+    await vazio(b, "Pick a date", "undefined");
+    await escolher(page, b, 9);
+    await expect(gatilho(b)).toHaveText(/ 9, /);
+    await limpar(b);
+    await vazio(b, "Pick a date", "undefined");
   });
 });
 
@@ -388,18 +393,18 @@ test.describe("enquanto se digita, a tela guarda o que foi escrito", () => {
 test.describe("o app começa sem valor: uma memória só", () => {
   test.beforeEach(async ({page}) => { await page.goto(`${BANCO}?locale=pt-BR`, {waitUntil: "networkidle"}); });
 
-  test("DateField: 29/02/2024 fica 29, e o limpar com undefined guarda o que está na tela", async ({page}) => {
+  test("DateField: 29/02/2024 fica 29, e o limpar com undefined limpa", async ({page}) => {
     const b = bloco(page, "sem-valor");
     await parte(b, "day").focus();
     await page.keyboard.type("29022024");
     await expect(b.locator(".date-field-value")).toHaveText(["29", "02", "2024"]);
     await limpar(b);
     await expect(app(b)).toHaveText("undefined");
-    await expect(b.locator(".date-field-value")).toHaveText(["29", "02", "2024"]);
-    expect(await enviado(b)).toBe("2024-02-29");
+    await expect(b.locator(".date-field-value")).toHaveText(["––", "––", "––––"]);
+    expect(await enviado(b)).toBe("");
   });
 
-  test("TimeField: o limpar com undefined guarda o que está na tela", async ({page}) => {
+  test("TimeField: o limpar com undefined limpa", async ({page}) => {
     const b = bloco(page, "hora-sem-valor");
     await b.locator('[data-type="hour"]').focus();
     await page.keyboard.type("0945a");
@@ -407,8 +412,8 @@ test.describe("o app começa sem valor: uma memória só", () => {
     await page.keyboard.press("ArrowUp");
     await limpar(b);
     await expect(app(b)).toHaveText("undefined");
-    await expect(b.locator(".date-field-value")).toHaveText(["09", "46", "AM"]);
-    expect(await enviado(b)).toBe("09:46");
+    await expect(b.locator(".date-field-value")).toHaveText(["––", "––", "––"]);
+    expect(await enviado(b)).toBe("");
   });
 });
 
@@ -465,4 +470,91 @@ test("DatePicker de hora: com uma parte apagada, o null do app limpa tudo", asyn
   await limpar(b);
   await expect(app(b)).toHaveText("null");
   await expect(b.locator(".date-field-segment[data-placeholder]")).toHaveCount(3);
+});
+
+// ── `undefined` DEPOIS DE UM VALOR é o app limpando, como o `null` ──────────────────────────────────────────────────────
+const semHora = async (b: Locator) => {
+  await expect(b.locator(".date-field-value")).toHaveText(["––", "––", "––"]);
+  expect(await enviado(b)).toBe("");
+};
+
+test.describe("undefined depois de um valor limpa", () => {
+  test("DateField que começa com data", async ({page}) => {
+    const b = bloco(page, "u-data");
+    await limpar(b);
+    await expect(app(b)).toHaveText("undefined");
+    await expect(b.locator(".date-field-value")).toHaveText(["––", "––", "––––"]);
+    expect(await enviado(b)).toBe("");
+  });
+
+  test("TimeField que começa com hora", async ({page}) => {
+    const b = bloco(page, "u-hora");
+    await limpar(b);
+    await expect(app(b)).toHaveText("undefined");
+    await semHora(b);
+  });
+
+  test("DatePicker de data que começa com data", async ({page}) => {
+    const b = bloco(page, "u-dia");
+    await limpar(b);
+    await vazio(b, "Pick a date", "undefined");
+    await escolher(page, b, 14);
+    await expect(gatilho(b)).toHaveText(/ 14, /);
+    await limpar(b);
+    await vazio(b, "Pick a date", "undefined");
+  });
+
+  test("DatePicker de intervalo que começa com datas", async ({page}) => {
+    const b = bloco(page, "u-trecho");
+    await limpar(b);
+    await vazio(b, "Pick a date range", "undefined");
+    await escolher(page, b, 15, 18);
+    await limpar(b);
+    await vazio(b, "Pick a date range", "undefined");
+  });
+
+  test("DatePicker de hora que começa com hora", async ({page}) => {
+    const b = bloco(page, "u-relogio");
+    await limpar(b);
+    await expect(app(b)).toHaveText("undefined");
+    await semHora(b);
+  });
+
+  test("DatePicker de intervalo que começa sem valor", async ({page}) => {
+    const b = bloco(page, "u-trecho-vazio");
+    await escolher(page, b, 14, 18);
+    await escolher(page, b, 21, 23);
+    await limpar(b);
+    await vazio(b, "Pick a date range", "undefined");
+  });
+
+  test("DatePicker de hora que começa sem valor", async ({page}) => {
+    const b = bloco(page, "u-relogio-vazio");
+    await b.locator('[data-type="hour"]').focus();
+    await page.keyboard.type("0945a");
+    await expect(app(b)).toHaveText("9:45");
+    await limpar(b);
+    await semHora(b);
+  });
+
+  // o `onChange={(d) => setData(d ?? undefined)}`: apagar uma parte manda `undefined`, e o resto fica na tela
+  test("apagar uma parte não limpa as outras, mesmo com o app devolvendo undefined", async ({page}) => {
+    const data = bloco(page, "u-data");
+    await data.locator('[data-type="day"]').focus();
+    await page.keyboard.press("Backspace");
+    await expect(app(data)).toHaveText("undefined");
+    await expect(data.locator(".date-field-value")).toHaveText(["12", "––", "2026"]);
+    await page.keyboard.type("21");
+    await expect(app(data)).toHaveText("2026-12-21");
+    const hora = bloco(page, "u-hora");
+    await hora.locator('[data-type="minute"]').focus();
+    await page.keyboard.press("Backspace");
+    await expect(app(hora)).toHaveText("undefined");
+    await expect(hora.locator(".date-field-value")).toHaveText(["09", "––", "AM"]);
+  });
+});
+
+test("desligada, a data não vai no envio nativo do formulário", async ({page}) => {
+  const nomes = await page.locator('form[data-teste="desligado"]').evaluate((f) => [...new FormData(f as HTMLFormElement).keys()]);
+  expect(nomes).toEqual(["ligado-campo-data", "ligado-campo-hora", "ligado-data", "ligado-intervalo", "ligado-hora"]);
 });

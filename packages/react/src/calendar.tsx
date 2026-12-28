@@ -208,7 +208,8 @@ export interface DatePickerBase {
   "aria-invalid"?: boolean | "true" | "false";
 }
 export type DatePickerProps = DatePickerBase & (
-  // `null` é o VAZIO que o app controla (é com ele que se limpa); `undefined` deixa a peça guardar a escolha.
+  // `null` é o VAZIO que o app controla (é com ele que se limpa). `undefined` limpa igual DEPOIS de o app ter mandado um
+  // valor; sem nunca ter mandado, a peça guarda a escolha.
   {range?: false; mode?: "date"; value?: Date | null; defaultValue?: Date | null; onChange?: (d: Date) => void} |
   {range: true; mode?: "date"; value?: DateRange | null; defaultValue?: DateRange | null; onChange?: (r: DateRange) => void} |
   /** `mode="time"` (o lote 139 — o nome do nativo): a HORA, digitada por partes (o `TimeField`), sem calendário. O valor
@@ -225,6 +226,16 @@ const formatoPadrao = (d: Date, locale?: DayPickerLocale) =>
   d.toLocaleDateString(locale?.code ?? "en-US", {day: "numeric", month: "short", year: "numeric"});
 
 const horaDe = (d: Date | null | undefined) => d ? `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` : undefined;
+/** `undefined` DEPOIS de um valor é o app limpando, como o `null`: o que a peça guardou enquanto estava solta sai junto.
+ *  A comparação é só "o app manda ou não", para um objeto novo a cada desenho não contar como mudança. */
+function useLimpaComUndefined(doApp: unknown, limpar: () => void) {
+  const manda = doApp !== undefined;
+  const [mandava, setMandava] = React.useState(manda);
+  if (manda !== mandava) {
+    setMandava(manda);
+    if (!manda) limpar();
+  }
+}
 /** O `DatePicker mode="time"`: o `TimeField`, com o valor em `Date` como no nativo. O nome do `Field` chega pelo `<label for>`. */
 function HoraDoDatePicker(props: DatePickerProps & {mode: "time"}) {
   const {value, defaultValue, onChange, locale, disabled, size, name, id, className} = props;
@@ -235,6 +246,7 @@ function HoraDoDatePicker(props: DatePickerProps & {mode: "time"}) {
     setRotulo(l?.id || undefined);
   }, [meuId]);
   const [interno, setInterno] = React.useState<Date | undefined>(defaultValue ?? undefined);
+  useLimpaComUndefined(value, () => setInterno(undefined));
   const base = value !== undefined ? value : interno;
   return <TimeField {...{limparSempre: true}} id={meuId} locale={locale?.code} disabled={disabled} size={size} name={name} className={className}
     value={value !== undefined ? horaDe(value) ?? null : undefined} defaultValue={horaDe(defaultValue) ?? null}
@@ -262,6 +274,7 @@ function DataDoDatePicker(props: DatePickerProps) {
   const gatilho = React.useRef<HTMLButtonElement>(null);
   const [idDoRotulo, setIdDoRotulo] = React.useState<string>();
   const [interno, setInterno] = React.useState<Date | DateRange | undefined>(props.defaultValue ?? undefined);
+  useLimpaComUndefined(props.value, () => setInterno(undefined));
   // O `null` do app vence o que a peça guardou (limpa); daqui para baixo, o vazio é um só.
   const valor = (props.value !== undefined ? props.value : interno) ?? undefined;
   const formatar = format ?? ((d: Date) => formatoPadrao(d, locale));
@@ -349,7 +362,7 @@ function DataDoDatePicker(props: DatePickerProps) {
       </span>
       {icon !== false && <Icon name={icon} />}
     </BasePopover.Trigger>
-    {name && <input type="hidden" name={name} value={campo ?? ""} />}
+    {name && <input type="hidden" name={name} value={campo ?? ""} disabled={disabled} />}
     <BasePopover.Portal container={portal}>
       <BasePopover.Positioner className="positioner" side="bottom" align="start" sideOffset={6}>
         {/* A janela é um diálogo e precisa de NOME (o axe pegou): o rótulo do campo, por `aria-labelledby`, como
