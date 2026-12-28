@@ -1,8 +1,13 @@
 /* O MASCOTE que passeia (o Victor, 28/12/2026): a estrela da barra do topo, solta na página. Quem move é o
    `site-b/js/mascote.js`. Fica ATRÁS da barra do topo, dos menus e das janelas, e não recebe clique. */
 .mascote { position:fixed; inset-block-start:0; inset-inline-start:0; z-index:calc(var(--z-sticky) - 1); width:var(--space-16); pointer-events:none; direction:ltr; }
-.mascote-corpo { display:block; transform-origin:50% 90%; }
+.mascote-corpo { display:block; transform-origin:50% 65%; }
 .mascote-corpo > svg { display:block; width:100%; height:auto; overflow:visible; }
+/* O rastro da estrela cadente: a cauda aponta para trás a partir do meio dele, e as estrelinhas ficam no caminho. */
+.mascote-cauda, .mascote-faisca { position:fixed; inset-block-start:0; inset-inline-start:0; z-index:calc(var(--z-sticky) - 1); pointer-events:none; direction:ltr; }
+.mascote-cauda { width:var(--space-16); height:var(--space-6); transform-origin:100% 50%; background:linear-gradient(90deg, transparent, var(--brand-yellow)); clip-path:polygon(0 50%, 100% 0, 100% 100%); }
+.mascote-faisca { width:var(--space-4); }
+.mascote-faisca > svg { display:block; width:100%; height:auto; }
 .mascote-fora { visibility:hidden; }
 .mascote-botao { position:fixed; inset-block-end:var(--space-3); inset-inline-end:var(--space-3); z-index:calc(var(--z-sticky) - 1); }
 @media print { .mascote, .mascote-botao { display:none; } }

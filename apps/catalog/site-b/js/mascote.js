@@ -5,11 +5,11 @@
    esconde e guarda a escolha. */
 (function () {
   var logo = document.querySelector(".site-brand .site-logo svg");
-  if (!logo || !window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
+  if (!document.querySelector(".inicio-palco") || !logo || !window.matchMedia || !matchMedia("(hover: hover) and (pointer: fine)").matches) return;
 
   var LARGO = 64, ALTO = 60;
-  var ALERTA = 170;   // daqui para dentro ele foge
-  var JAMAIS = 80;    // o ponteiro nunca fica mais perto que isto do meio dele
+  var ALERTA = 108;   // daqui para dentro ele foge
+  var JAMAIS = 62;    // o ponteiro nunca fica mais perto que isto do meio dele
   var quieto = matchMedia("(prefers-reduced-motion: reduce)");
   var CHAVE = "aurea-mascot";
   var lembrar = function (v) { try { localStorage.setItem(CHAVE, v); } catch (e) {} };
@@ -37,22 +37,38 @@
     return {g: g, cx: cx};
   });
 
+  // O rastro de estrela cadente: uma cauda e umas estrelinhas, que são a mesma ponta a ponta do desenho, sem o rosto.
+  var cauda = document.createElement("div");
+  cauda.className = "mascote-cauda mascote-fora";
+  cauda.setAttribute("aria-hidden", "true");
+  var faiscas = [0, 1, 2, 3, 4].map(function () {
+    var el = document.createElement("div");
+    el.className = "mascote-faisca mascote-fora";
+    el.setAttribute("aria-hidden", "true");
+    var s = svg.cloneNode(false);
+    s.appendChild(svg.querySelector("path").cloneNode(true));
+    el.appendChild(s);
+    return {el: el, t: -1e9, x: 0, y: 0, giro: 0};
+  });
   var botao = document.createElement("button");
   botao.type = "button";
   botao.className = "btn btn-secondary btn-sm mascote-botao";
   var rotular = function () { botao.textContent = escondido ? "Show mascot" : "Hide mascot"; };
   rotular();
 
+  document.body.appendChild(cauda);
+  faiscas.forEach(function (f) { document.body.appendChild(f.el); });
   document.body.appendChild(caixa);
   document.body.appendChild(botao);
 
   // ── o estado ──────────────────────────────────────────────────────────────────────────────────────
   var x = 0, y = 0;            // o meio dele, na janela
   var mouse = null;            // {x, y, t}
-  var modo = "fora";           // fora | parado | andando | fugindo | pulando
+  var modo = "fora";           // fora | parado | andando | fugindo | voando
   var ate = 0;                 // quando o "parado" acaba
   var alvo = null;             // para onde anda
-  var pulo = null;             // {de, para, inicio, dura}
+  var voo = null;              // {de, meio, para, inicio, dura, fim}
+  var rasto = [], faisca = 0, ultimaFaisca = 0;
   var susto = -1e9, pouso = -1e9, piscada = 0, passo = 0, lado = 1;
   var olhar = {x: 0, y: 0, ax: 0, ay: 0};
   var quadro = 0, antes = 0;
@@ -71,7 +87,7 @@
   var preso = function (v, a, b) { return Math.min(b, Math.max(a, v)); };
 
   // Livre = sem texto, botão, campo ou imagem debaixo dele. Pergunta à página em 16 pontos da caixa.
-  var OCUPA = "a,button,input,select,textarea,label,summary,img,svg,video,canvas,iframe,pre,table,[role=button],[tabindex]:not([tabindex='-1'])";
+  var OCUPA = ".card,a,button,input,select,textarea,label,summary,img,svg,video,canvas,iframe,pre,table,[role=button],[tabindex]:not([tabindex='-1'])";
   function livre(px, py) {
     var e = px - LARGO / 2 - 8, t = py - ALTO / 2 - 8, l = LARGO + 16, a = ALTO + 16;
     var vistos = [];
@@ -111,20 +127,34 @@
   function aparecer(agora) {
     var p = procurar(false);
     if (!p) { modo = "fora"; mostrar(false); ate = agora + 800; return; }
-    x = p.x; y = p.y; pouso = agora; mostrar(true); parar(agora);
+    x = preso(p.x + sorte(-300, 300), 0, innerWidth); y = -ALTO; rasto = [];
+    voar(agora, p);
   }
 
-  // O salto: em arco quando o caminho passa longe do mouse; senão some de um lugar e surge no outro.
+  // Nada de sumir num lugar e surgir noutro: toda mudança grande é um VOO de estrela cadente, em curva, com rastro.
+  // A curva escolhida é a que passa mais longe do mouse.
+  function voar(agora, para, sair) {
+    var dx = para.x - x, dy = para.y - y, l = Math.hypot(dx, dy) || 1, b = limites(), meio = null;
+    [70, -70, 170, -170].forEach(function (desvio) {
+      var m = {x: preso((x + para.x) / 2 - dy / l * desvio, b.x0, b.x1), y: preso((y + para.y) / 2 + dx / l * desvio, b.y0, b.y1), folga: 1e9};
+      for (var i = 2; i <= 10; i++) {
+        var p = curva({x: x, y: y}, m, para, i / 10);
+        m.folga = Math.min(m.folga, doMouse(p.x, p.y));
+      }
+      m.folga = Math.min(m.folga, 260) - Math.abs(desvio) / 20;
+      if (!meio || m.folga > meio.folga) meio = m;
+    });
+    modo = "voando"; alvo = null; mostrar(true);
+    voo = {de: {x: x, y: y}, meio: meio, para: para, inicio: agora, dura: preso(300 + l * 0.35, 360, 650), sair: sair};
+  }
+  function curva(a, m, b, k) {
+    var j = 1 - k;
+    return {x: j * j * a.x + 2 * j * k * m.x + k * k * b.x, y: j * j * a.y + 2 * j * k * m.y + k * k * b.y};
+  }
   function saltar(agora) {
-    var p = procurar(false) || cantoLonge();
-    if (!p) { modo = "fora"; mostrar(false); ate = agora + 800; return; }
-    var limpo = true;
-    for (var i = 0; i <= 12; i++) {
-      var k = i / 12;
-      if (doMouse(x + (p.x - x) * k, y + (p.y - y) * k - Math.sin(Math.PI * k) * 90) < JAMAIS + 10) { limpo = false; break; }
-    }
-    if (limpo) { modo = "pulando"; pulo = {de: {x: x, y: y}, para: p, inicio: agora, dura: 520}; return; }
-    x = p.x; y = p.y; pouso = agora; parar(agora, 700);
+    var p = procurar(false);
+    if (p) voar(agora, p);
+    else voar(agora, {x: x, y: -ALTO * 2}, true);   // sem lugar livre: sai voando por cima
   }
   // Sem lugar livre nenhum: o canto mais longe do mouse.
   function cantoLonge() {
@@ -134,12 +164,25 @@
     return {x: cs[0][0], y: cs[0][1]};
   }
 
+  // Encostou no limite: desliza por fora do círculo proibido em volta do ponteiro.
+  function afastar() {
+    var d = doMouse(x, y);
+    if (d >= JAMAIS) return false;
+    var a = d > 6 ? Math.atan2(y - mouse.y, x - mouse.x)
+      : Math.atan2(innerHeight / 2 - mouse.y, innerWidth / 2 - mouse.x);
+    var px = mouse.x + Math.cos(a) * JAMAIS, py = mouse.y + Math.sin(a) * JAMAIS;
+    var b = limites();
+    if (px < b.x0 || px > b.x1) px = mouse.x - Math.cos(a) * JAMAIS;   // sem espaço: passa para o outro lado
+    if (py < b.y0 || py > b.y1) py = mouse.y - Math.sin(a) * JAMAIS;
+    x = px; y = py;
+    return true;
+  }
   // A garantia: roda em todo movimento do mouse e no fim de todo quadro.
   function garantir(agora) {
     if (modo === "fora" || !mouse || doMouse(x, y) >= JAMAIS) return;
-    susto = agora;
-    var p = procurar(false) || cantoLonge();
-    x = p.x; y = p.y; pouso = agora; pulo = null; parar(agora, 600);
+    rasto.push({x: x, y: y, t: agora});
+    afastar();
+    if (modo !== "voando") { susto = agora; voar(agora, procurar(false) || cantoLonge()); }
     pintar(agora);
   }
 
@@ -156,7 +199,7 @@
       var nota = doMouse(px, py) - Math.abs(a);
       if (!melhor || nota > melhor.nota) melhor = {x: px, y: py, nota: nota};
     });
-    if (d < 130 && doMouse(melhor.x, melhor.y) <= d + v * dt * 0.25) { saltar(agora); return; }
+    if (d < 80 && doMouse(melhor.x, melhor.y) <= d + v * dt * 0.25) { saltar(agora); return; }
     passo += dist(x, y, melhor.x, melhor.y);
     lado = melhor.x >= x ? 1 : -1;
     x = melhor.x; y = melhor.y;
@@ -173,8 +216,8 @@
 
   function decidir(agora) {
     // Curioso: o mouse parado há um tempo, ele chega um pouco mais perto para ver — e só até ali.
-    if (mouse && agora - mouse.t > 3500 && doMouse(x, y) > ALERTA + 140 && Math.random() < 0.5) {
-      var k = (ALERTA + 40) / doMouse(x, y);
+    if (mouse && agora - mouse.t > 3500 && doMouse(x, y) > ALERTA + 100 && Math.random() < 0.5) {
+      var k = (ALERTA + 15) / doMouse(x, y);
       var px = mouse.x + (x - mouse.x) * k, py = mouse.y + (y - mouse.y) * k;
       var b = limites();
       px = preso(px, b.x0, b.x1); py = preso(py, b.y0, b.y1);
@@ -191,19 +234,20 @@
     if (andando) {
       // O passo da estrela: ela se apoia numa ponta de baixo e depois na outra.
       var fase = passo / (modo === "fugindo" ? 24 : 13);
-      giro = Math.sin(fase) * (modo === "fugindo" ? 6 : 9) + (modo === "fugindo" ? lado * 12 : 0);
+      giro = Math.sin(fase) * (modo === "fugindo" ? 6 : 9) + (modo === "fugindo" ? lado * 7 : 0);
       alto = -Math.abs(Math.cos(fase)) * 4;
     }
     var p = (agora - pouso) / 280;                 // o amassado de quando pousa
     if (p >= 0 && p < 1) { var q = Math.sin(p * Math.PI) * (1 - p); ex += q * 0.3; ey -= q * 0.3; }
     var s = (agora - susto) / 360;                 // o pulinho do susto
-    if (s >= 0 && s < 1) alto -= Math.sin(s * Math.PI) * 10;
-    if (modo === "pulando") {
-      var k = Math.min(1, (agora - pulo.inicio) / pulo.dura);
-      giro = 360 * k * lado; ex = 0.95; ey = 1.08;
+    if (s >= 0 && s < 1) alto -= Math.sin(s * Math.PI) * 6;
+    if (modo === "voando") {
+      var k = Math.min(1, (agora - voo.inicio) / voo.dura);
+      giro = 360 * (1 - Math.pow(1 - k, 2)) * (voo.para.x >= voo.de.x ? 1 : -1); ex = ey = 1.06;
     }
+    riscar(agora);
     caixa.style.transform = "translate3d(" + (x - LARGO / 2).toFixed(1) + "px," + (y - ALTO / 2).toFixed(1) + "px,0)";
-    corpo.style.transformOrigin = modo === "pulando" ? "50% 50%" : "";
+    corpo.style.transformOrigin = modo === "voando" ? "50% 50%" : "";
     corpo.style.transform = "translateY(" + alto.toFixed(1) + "px) rotate(" + giro.toFixed(1) + "deg) scale(" + ex.toFixed(3) + "," + ey.toFixed(3) + ")";
 
     var assustado = agora - susto < 500;
@@ -214,6 +258,34 @@
     });
   }
 
+  // A cauda liga o lugar de agora ao de um instante atrás; as estrelinhas ficam no caminho e apagam.
+  function riscar(agora) {
+    rasto.push({x: x, y: y, t: agora});
+    while (rasto.length > 1 && agora - rasto[0].t > 130) rasto.shift();
+    var dx = x - rasto[0].x, dy = y - rasto[0].y, l = Math.hypot(dx, dy);
+    var risca = l > 26;
+    cauda.classList.toggle("mascote-fora", !risca);
+    if (risca) cauda.style.transform = "translate3d(" + (x - LARGO).toFixed(1) + "px," + (y - 12).toFixed(1) + "px,0) rotate("
+      + Math.atan2(dy, dx).toFixed(3) + "rad) scaleX(" + Math.min(3, l / LARGO * 1.3).toFixed(2) + ")";
+    if (modo === "voando" && agora - ultimaFaisca > 70) {
+      var f = faiscas[faisca++ % faiscas.length];
+      f.t = ultimaFaisca = agora; f.x = x + sorte(-14, 14); f.y = y + sorte(-14, 14); f.giro = sorte(0, 70);
+    }
+    faiscas.forEach(function (f) {
+      var k = (agora - f.t) / 480;
+      f.el.classList.toggle("mascote-fora", k >= 1);
+      if (k >= 1) return;
+      f.el.style.opacity = (1 - k).toFixed(2);
+      f.el.style.transform = "translate3d(" + (f.x - 8).toFixed(1) + "px," + (f.y - 8 + k * 14).toFixed(1) + "px,0) rotate("
+        + (f.giro + k * 160).toFixed(0) + "deg) scale(" + (1 - k * 0.6).toFixed(2) + ")";
+    });
+  }
+  function apagar() {
+    rasto = [];
+    cauda.classList.add("mascote-fora");
+    faiscas.forEach(function (f) { f.t = -1e9; f.el.classList.add("mascote-fora"); });
+  }
+
   function tique(agora) {
     quadro = requestAnimationFrame(tique);
     var dt = Math.min(0.05, Math.max(0, (agora - antes) / 1000));
@@ -221,7 +293,7 @@
     if (modo === "fora") { if (agora > ate) aparecer(agora); if (modo === "fora") return; }
 
     var d = doMouse(x, y);
-    if (modo !== "pulando" && d < ALERTA) {
+    if (modo !== "voando" && d < ALERTA) {
       if (modo !== "fugindo") { susto = agora; modo = "fugindo"; alvo = null; }
       fugir(agora, dt);
     } else if (modo === "fugindo") {
@@ -230,11 +302,15 @@
       andar(agora, dt);
     } else if (modo === "parado" && agora > ate) {
       decidir(agora);
-    } else if (modo === "pulando") {
-      var k = Math.min(1, (agora - pulo.inicio) / pulo.dura);
-      x = pulo.de.x + (pulo.para.x - pulo.de.x) * k;
-      y = pulo.de.y + (pulo.para.y - pulo.de.y) * k - Math.sin(Math.PI * k) * 90;
-      if (k >= 1) { pouso = agora; pulo = null; parar(agora); }
+    } else if (modo === "voando") {
+      var k = Math.min(1, (agora - voo.inicio) / voo.dura);
+      var p = curva(voo.de, voo.meio, voo.para, 1 - Math.pow(1 - k, 2.4));
+      x = p.x; y = p.y;
+      if (mouse) afastar();
+      if (k >= 1) {
+        if (voo.sair) { modo = "fora"; mostrar(false); apagar(); ate = agora + 900; return; }
+        pouso = agora; parar(agora, 700);
+      }
     }
 
     // Os olhos: no mouse; sem mouse, ele olha em volta.
@@ -271,7 +347,7 @@
     mostrar(false);
   }
 
-  function parado() { cancelAnimationFrame(quadro); quadro = 0; }
+  function parado() { cancelAnimationFrame(quadro); quadro = 0; apagar(); }
   function ligar() {
     parado();
     if (escondido) { mostrar(false); modo = "fora"; return; }
@@ -279,6 +355,7 @@
     if (document.hidden) return;
     antes = performance.now();
     if (modo === "fora") { mostrar(false); ate = antes; }
+    else if (modo === "voando") { x = voo.para.x; y = Math.max(voo.para.y, ALTO); parar(antes, 300); }
     quadro = requestAnimationFrame(tique);
   }
 
