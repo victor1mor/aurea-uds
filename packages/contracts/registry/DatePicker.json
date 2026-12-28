@@ -70,13 +70,13 @@
   "props": [
     {
       "name": "value",
-      "type": "Date | DateRange",
+      "type": "Date | DateRange | null",
       "default": "—",
-      "description": "The chosen date (controlled). With range, {from, to}. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one."
+      "description": "The chosen date (controlled). With range, {from, to}. null is empty, and it is how you clear the field from outside (a Clear button sets null). undefined clears it too once your app has sent a value; on the web, if your app never sent one, the component keeps what was picked in it. With range and a value your app controls, keep every change you receive, including the one that only has the start: if you store null or undefined instead, the second end never arrives, and if you keep the previous range, the second day comes paired with the previous start. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one."
     },
     {
       "name": "defaultValue",
-      "type": "Date | DateRange",
+      "type": "Date | DateRange | null",
       "default": "—",
       "description": "The starting date when you do not control it."
     },
@@ -138,7 +138,7 @@
       "name": "name",
       "type": "string",
       "default": "—",
-      "description": "Sends the value with a form: yyyy-mm-dd, from the LOCAL date; a range goes as yyyy-mm-dd/yyyy-mm-dd, the ISO 8601 interval."
+      "description": "Sends the value with a form: yyyy-mm-dd, from the LOCAL date; a range goes as yyyy-mm-dd/yyyy-mm-dd, the ISO 8601 interval. A disabled picker is not sent."
     },
     {
       "name": "size",
