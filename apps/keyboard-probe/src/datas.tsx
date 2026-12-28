@@ -193,7 +193,8 @@ function Registro() {
 }
 
 // ── A VOLTA DO APP: uma peça só, e o app que guarda o que ela manda de um jeito (`?app=`) ─────────────────────────────
-const APP = new URLSearchParams(location.search).get("app") ?? "na-hora";
+const PEDIDO = new URLSearchParams(location.search);
+const APP = PEDIDO.get("app") ?? "na-hora";
 const MINIMO = new Date(2027, 0, 10);
 
 /** O `onChange` do app, do jeito de `?app=`. */
@@ -203,10 +204,15 @@ function guardador<T extends Date | string>(set: (v: T | null | undefined) => vo
     switch (APP) {
       case "transicao": return startTransition(() => set(d));
       case "await": case "salvando": return depois(60, d);
+      // grava na hora e CONFIRMA com a resposta do servidor, 200 ms depois (num objeto novo)
+      case "confirma": set(d); return depois(200, d && (d instanceof Date ? new Date(+d) as T : d));
+      // o mesmo, guardando `""` no lugar do vazio
+      case "confirma-vazio": { const v = (d ?? "") as T; set(v); return depois(200, v); }
+      case "involucro": case "salvando-lento": return depois(200, d);
       case "lento": return depois(200, d);
       case "ignora": return;
       case "ignora-nulo": if (d !== null) set(d); return;
-      case "minimo": return set(d && new Date(Math.max(+d, +MINIMO)) as T);
+      case "minimo": case "limite-relogio": return set(d && new Date(Math.max(+d, +MINIMO)) as T);
       case "minimo-mesmo-objeto": return set(d && +d < +MINIMO ? MINIMO as T : d);
       case "hoje": return set(d ?? new Date(base) as T);
       case "filtro-null": return set(d instanceof Date && d.getFullYear() < 1900 ? null : d);
@@ -226,8 +232,16 @@ function DataEspelhada({value, onChange, ...resto}: DateFieldProps) {
   return <DateField {...resto} value={local} onChange={onChange} />;
 }
 
+/** O invólucro com estado próprio: guarda na hora, avisa o pai e copia o valor do pai quando ele muda. */
+function DataComEstado({value, onChange, ...resto}: DateFieldProps) {
+  const [local, setLocal] = useState(value);
+  useEffect(() => setLocal(value), [value]);
+  return <DateField {...resto} value={local} onChange={(d) => { setLocal(d); onChange?.(d); }} />;
+}
+
 function Botoes<T>({set, igual}: {set: (v: T | null | undefined) => void; igual: () => T}) {
   return <>
+    <Button variant="secondary" onMouseDown={(e) => e.preventDefault()} onClick={() => set(null)}>Empty, focus stays</Button>
     <Button variant="secondary" onClick={() => set(null)}>Empty with null</Button>
     <Button variant="secondary" onClick={() => set(undefined)}>Empty with undefined</Button>
     <Button variant="secondary" onClick={() => set(igual())}>Undo</Button>
@@ -236,13 +250,20 @@ function Botoes<T>({set, igual}: {set: (v: T | null | undefined) => void; igual:
 
 function VoltaData() {
   const [base] = useState(() => APP.startsWith("minimo") ? new Date(MINIMO) : new Date(2026, 3, 15));
-  const [data, setData] = useState<Date | null | undefined>(base);
-  const Peca = APP === "espelho" ? DataEspelhada : DateField;
+  const [data, setData] = useState<Date | null | undefined>(() => PEDIDO.has("vazio") ? null : base);
+  const Peca = APP === "espelho" ? DataEspelhada : APP === "involucro" ? DataComEstado : DateField;
   // "salvando": o app redesenha na hora (com o valor velho, num objeto novo a cada desenho) e guarda depois.
   const [, setSalvando] = useState(0);
   const guarda = guardador<Date>(setData, base);
+  // "relogio": o app redesenha a cada 30 ms (um relógio na tela) e cria a data a cada desenho.
+  const [, setTique] = useState(0);
+  useEffect(() => {
+    if (!APP.endsWith("relogio")) return;
+    const t = setInterval(() => setTique((n) => n + 1), 30);
+    return () => clearInterval(t);
+  }, []);
   return <Caso nome="volta" app={texto(data)}>
-    <Peca aria-label="Date" name="data" locale={LINGUA} value={APP === "salvando" ? data && new Date(+data) : data}
+    <Peca aria-label="Date" name="data" locale={LINGUA} value={APP.startsWith("salvando") || APP.endsWith("relogio") ? data && new Date(+data) : data}
       onChange={(d) => { setSalvando((n) => n + 1); guarda(d); }} />
     <Botoes set={setData} igual={() => new Date(base)} />
   </Caso>;
@@ -251,9 +272,15 @@ function VoltaData() {
 function VoltaHora() {
   const base = APP.startsWith("segundos") ? "14:00:00" : "14:00";
   const [hora, setHora] = useState<string | null | undefined>(base);
+  // o relógio (12 ou 24 horas) e a língua trocam com a peça na tela
+  const [ciclo, setCiclo] = useState(PEDIDO.has("ciclo") ? Number(PEDIDO.get("ciclo")) as 12 | 24 : undefined);
+  const [lingua, setLingua] = useState(LINGUA);
   return <Caso nome="volta" app={String(hora)}>
-    <TimeField aria-label="Time" name="data" locale={LINGUA} value={hora} onChange={guardador<string>(setHora, base)} />
+    <TimeField aria-label="Time" name="data" locale={lingua} hourCycle={ciclo} {...(PEDIDO.has("solto") ? {defaultValue: base} : {value: hora})}
+      onChange={guardador<string>(setHora, base)} />
     <Botoes set={setHora} igual={() => base} />
+    <Button variant="secondary" onClick={() => setCiclo(ciclo === 24 ? 12 : 24)}>Clock</Button>
+    <Button variant="secondary" onClick={() => setLingua(lingua === "pt-BR" ? "en-US" : "pt-BR")}>Language</Button>
   </Caso>;
 }
 
@@ -266,7 +293,26 @@ function Contas() {
     <Button variant="secondary" onClick={() => setN(1 - n)}>Next account</Button>
   </Caso>;
 }
-const VOLTA = {data: VoltaData, hora: VoltaHora, contas: Contas}[new URLSearchParams(location.search).get("volta") ?? ""];
+/** Começo e fim: o app acerta o fim num EFEITO, para ele nunca ficar antes do começo. */
+function Par() {
+  const [{de, ate}, setPar] = useState<{de: string | null; ate: string | null}>({de: "08:00", ate: "17:00"});
+  useEffect(() => { if (de && ate && ate < de) setPar({de, ate: de}); }, [de, ate]);
+  return <Caso nome="volta" app={`${de} ${ate}`}>
+    <TimeField aria-label="From" locale={LINGUA} value={de} onChange={(h) => setPar((x) => ({...x, de: h}))} />
+    <TimeField aria-label="To" name="data" locale={LINGUA} value={ate} onChange={(h) => setPar((x) => ({...x, ate: h}))} />
+  </Caso>;
+}
+
+/** A hora do `DatePicker`, que leva o dia junto: o dia de partida é 05/01/2020. */
+function VoltaRelogio() {
+  const [base] = useState(() => new Date(2020, 0, 5, 10, 45));
+  const [data, setData] = useState<Date | null | undefined>(base);
+  return <Caso nome="volta" app={data ? `${texto(data)} ${data.getHours()}:${data.getMinutes()}` : String(data)}>
+    <DatePicker mode="time" aria-label="Time" name="data" value={data} defaultValue={base} onChange={setData} />
+    <Botoes set={setData} igual={() => base} />
+  </Caso>;
+}
+const VOLTA = {data: VoltaData, hora: VoltaHora, contas: Contas, par: Par, picker: VoltaRelogio}[PEDIDO.get("volta") ?? ""];
 
 // A VARREDURA: o campo remontado por cima de uma data, para a prova digitar outra em cima.
 type Alvo = {vez: number; base: Date; controlado: boolean};

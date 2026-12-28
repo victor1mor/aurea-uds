@@ -73,44 +73,65 @@ function useRolar(ref: React.RefObject<HTMLElement | null>, chave: unknown, sent
   }, [chave]);
 }
 
-/** QUEM MANDA NA TELA: a pessoa enquanto digita, o app quando troca o valor por conta própria. O campo anota o que mandou
- *  e o app ainda não devolveu (`esperando`, com o `null` também). Quando o valor do app muda:
- *  1. é um dos que esperam → é a resposta, na hora ou atrasada: a tela e os algarismos ficam como estão;
- *  2. há algo esperando e veio OUTRA coisa → o app recusou ou acertou: digitando, a tela fica como a pessoa escreveu e se
- *     acerta com o app ao sair do campo (o formulário leva desde já o do app, até ele devolver o que se escreveu); com
- *     seta, Home ou End, aparece na hora. Se o valor do app é o MESMO de antes (só o objeto é novo: o app que redesenha
- *     ao marcar "salvando"), a resposta ainda pode vir, e o que espera continua esperando;
- *  3. a mesma data num objeto novo, sem nada esperando → com o foco dentro, nada; com o foco fora, vale a do app;
- *  4. o resto → o app trocou por conta própria: a tela é a dele, e os algarismos recomeçam.
+/** QUEM MANDA NA TELA: a pessoa enquanto digita, o app quando troca o valor por conta própria. O campo anota tudo o que mandou
+ *  desde que o foco entrou (`mandados`, com o `null` também) e quantos o app já devolveu (`voltaram`). Quando o valor do app muda:
+ *  1. é um dos que ainda não voltaram → é a resposta, na hora ou atrasada: a tela e os algarismos ficam como estão;
+ *  2. falta uma resposta e veio OUTRA coisa, ou ela veio no rastro da tecla ou da resposta (o app que acerta num efeito) → o app
+ *     recusou ou acertou: digitando, a tela fica como a pessoa escreveu e se acerta com o app ao sair do campo (o formulário
+ *     leva desde já o do app, até ele devolver o que se escreveu); com seta, Home ou End, a data aparece na hora. Se o valor
+ *     do app é o MESMO de antes (só o objeto é novo: o app que redesenha ao marcar "salvando"), a resposta ainda pode vir;
+ *  3. não falta nada, e ele volta de novo um que já tinha voltado → é a segunda resposta (o app que grava na hora e confirma com
+ *     o servidor): a tela fica, e se acerta ao sair se ele parar aí;
+ *  4. a mesma data num objeto novo → com o foco dentro, nada; com o foco fora, vale a do app;
+ *  5. o resto → o app trocou por conta própria: a tela é a dele, e os algarismos recomeçam.
  *  Tudo em ESTADO: um desenho que o React joga fora (Suspense, `startTransition`) não deixa rastro. */
-type Memoria = {tela: Valores; objeto: unknown; chave: string | null | undefined; esperando: (string | null)[];
-  digitando: boolean; difere: boolean; emUso: boolean; trocas: number};
+type Memoria = {tela: Valores; objeto: unknown; chave: string | null | undefined; mandados: (string | null)[]; voltaram: number;
+  rastro: number; digitando: boolean; difere: boolean; emUso: boolean; trocas: number};
+/** Quanto dura o rastro de uma tecla ou de uma resposta, em ms: o tempo de o efeito do app rodar. */
+const RASTRO = 50;
 function useMemoria({objeto, chave: bruta, daProp, comeco, texto}: {objeto: unknown; chave: string | null | undefined;
   daProp: () => Valores; comeco: () => Valores; texto: (v: Valores) => string | null}) {
-  const [m, setM] = React.useState<Memoria>(() => ({tela: comeco(), objeto, chave: bruta, esperando: [], digitando: false,
-    difere: false, emUso: false, trocas: 0}));
+  const [m, setM] = React.useState<Memoria>(() => ({tela: comeco(), objeto, chave: bruta, mandados: [], voltaram: 0, rastro: 0,
+    digitando: false, difere: false, emUso: false, trocas: 0}));
   const algarismos = React.useRef("");
   // `undefined` DEPOIS de um valor é o app limpando, como o `null`; sem nunca ter mandado valor, a peça guarda o dela.
   const chave = bruta === undefined && m.chave !== undefined ? null : bruta;
   if (objeto !== m.objeto) {
-    const i = m.esperando.indexOf(chave ?? null);
-    const doApp: Memoria = {...m, objeto, chave, tela: daProp(), esperando: [], difere: false};
-    setM(i >= 0 ? {...m, objeto, chave, esperando: m.esperando.slice(i + 1), difere: false}
-      : m.esperando.length ? (chave && !m.digitando ? doApp
-        : {...m, objeto, chave, esperando: chave === m.chave ? m.esperando : [], difere: true})
+    const veio = chave ?? null, i = m.mandados.indexOf(veio, m.voltaram), falta = m.voltaram < m.mandados.length;
+    const doApp: Memoria = {...m, objeto, chave, tela: daProp(), voltaram: m.mandados.length, difere: false};
+    setM(i >= 0 ? {...m, objeto, chave, voltaram: i + 1, rastro: m.rastro + 1, difere: false}
+      : falta ? (chave && !m.digitando ? doApp
+        : {...m, objeto, chave, voltaram: chave === m.chave ? m.voltaram : m.mandados.length, difere: true})
+      : m.mandados.includes(veio) ? {...m, objeto, chave, difere: veio !== texto(m.tela)}
+      : m.rastro ? (chave && !m.digitando ? doApp : {...m, objeto, chave, difere: true})
       : chave && chave === m.chave && m.emUso ? {...m, objeto}
-      : {...doApp, trocas: m.trocas + 1});
+      : {...doApp, mandados: [], voltaram: 0, trocas: m.trocas + 1});
   }
   React.useLayoutEffect(() => { algarismos.current = ""; }, [m.trocas]);
+  React.useEffect(() => {
+    if (!m.rastro) return;
+    const fim = setTimeout(() => setM(x => ({...x, rastro: 0})), RASTRO);
+    return () => clearTimeout(fim);
+  }, [m.rastro]);
   return {tela: m.tela, algarismos,
     campo: (m.difere ? m.chave : texto(m.tela)) ?? "",
     /** A tecla: o que fica na tela e o que se manda ao app (`undefined`: nada). O `difere` não muda aqui: o app que recusa
      *  de novo devolve o mesmo valor, sem desenho nenhum, e o formulário continua levando o dele. */
     escrever: (tela: Valores, digitando: boolean, mandou: string | null | undefined) => setM(x =>
-      ({...x, tela, digitando, esperando: mandou === undefined ? x.esperando : [...x.esperando, mandou]})),
+      ({...x, tela, digitando, rastro: x.rastro + 1, mandados: mandou === undefined ? x.mandados : [...x.mandados, mandou]})),
     entrar: () => setM(x => x.emUso ? x : {...x, emUso: true}),
-    sair: () => setM(x => ({...x, emUso: false, esperando: [], difere: false,
+    /** Refaz as partes que estão na tela, sem tecla nem valor novo (o relógio que troca). */
+    refazer: (f: (v: Valores) => Valores) => setM(x => ({...x, tela: f(x.tela)})),
+    sair: () => setM(x => ({...x, emUso: false, mandados: [], voltaram: 0, rastro: 0, difere: false,
       tela: x.difere && (x.chave || texto(x.tela)) ? daProp() : queExiste(x.tela)}))};
+}
+
+/** A tecla do AM/PM: a primeira letra do nome na língua, quando as duas diferem (em albanês a manhã é `p.d.`). No resto, A é a
+ *  manhã e P a tarde: em coreano, japonês e chinês o nome não começa por elas. */
+function periodoDaTecla(tecla: string, [manha, tarde]: [string, string]): number | undefined {
+  const k = tecla.toLowerCase(), m = manha.charAt(0).toLowerCase(), t = tarde.charAt(0).toLowerCase();
+  if (m !== t && (k === m || k === t)) return k === m ? 0 : 1;
+  return k === "a" ? 0 : k === "p" ? 1 : undefined;
 }
 
 function Segmento({parte, limite = parte.max, valor, locale, periodos, desativado, invalido, algarismos, aoMudar, aoAndar, rtl, primeiro}: {
@@ -150,10 +171,9 @@ function Segmento({parte, limite = parte.max, valor, locale, periodos, desativad
       // O zero que sobra é vazio, como ao digitar: não há dia 0, mês 0 nem ano 0.
       aoMudar(resto && (Number(resto) >= min) ? Number(resto) : null, false, 0, true);
       if (!resto && valor == null && e.key === "Backspace") aoAndar(-1);
-    } else if (tipo === "dayPeriod" && /^[ap]$/i.test(e.key)) {
+    } else if (tipo === "dayPeriod" && periodoDaTecla(e.key, periodos) !== undefined) {
       e.preventDefault();
-      const alvo = e.key.toLowerCase() === periodos[0].charAt(0).toLowerCase() ? 0 : 1;
-      aoMudar(alvo, true, 0);
+      aoMudar(periodoDaTecla(e.key, periodos)!, true, 0);
     } else if (tipo !== "dayPeriod" && /^\d$/.test(e.key)) {
       e.preventDefault();
       let s = algarismos.current + e.key;
@@ -300,6 +320,14 @@ function daHora(h: string | null | undefined, doze: boolean): Valores {
   const hh = Number(m[1]), mm = Number(m[2]);
   return doze ? {hour: hh % 12 || 12, minute: mm, dayPeriod: hh >= 12 ? 1 : 0} : {hour: hh, minute: mm};
 }
+/** As mesmas partes no outro relógio (12 ↔ 24 horas): a hora muda de número, e o AM/PM entra ou sai. Sem o AM/PM não se
+ *  sabe qual é a hora de 24, e ela fica vazia. */
+function noRelogio(v: Valores, doze: boolean): Valores {
+  if (("dayPeriod" in v) === doze) return v;
+  const {hour, minute, dayPeriod} = v;
+  if (doze) return hour == null ? {minute, dayPeriod: null} : {hour: hour % 12 || 12, minute, dayPeriod: hour >= 12 ? 1 : 0};
+  return {hour: hour != null && dayPeriod != null ? (hour % 12) + (dayPeriod ? 12 : 0) : null, minute};
+}
 const doze = (locale: string, ciclo?: 12 | 24) => ciclo ? ciclo === 12
   : new Intl.DateTimeFormat(locale, {hour: "numeric"}).formatToParts(new Date(2000, 0, 1, 13)).some(p => p.type === "dayPeriod");
 /**
@@ -318,9 +346,13 @@ export function TimeField(props: TimeFieldProps) {
   // campo não espera resposta dela — todo `null` dele é um "limpar".
   const {limparSempre} = props as {limparSempre?: boolean};
   // Uma memória só, como no `DateField`.
-  const {tela, algarismos, campo, escrever, entrar, sair} = useMemoria({objeto: props.value, texto,
-    chave: props.value ? texto(daHora(props.value, em12)) : props.value, daProp: () => daHora(props.value, em12),
+  // `""` é vazio como o `null`: o app que o guarda e o devolve de novo (depois de confirmar) não pode apagar o que se digita.
+  const {tela, algarismos, campo, escrever, entrar, sair, refazer} = useMemoria({objeto: props.value, texto,
+    chave: props.value ? texto(daHora(props.value, em12)) : props.value === undefined ? undefined : null,
+    daProp: () => daHora(props.value, em12),
     comeco: () => daHora(props.value !== undefined ? props.value : props.defaultValue, em12)});
+  // O relógio mudou com a peça na tela (o `hourCycle` ou a língua): as partes se refazem a partir das que estão lá.
+  if (("dayPeriod" in tela) !== em12) refazer(v => noRelogio(v, em12));
   const mudar = (v: Valores, digitando: boolean) => {
     const agora = texto(v), avisa = agora !== null || texto(tela) !== null;
     escrever(v, digitando, avisa && props.onChange && (agora || !limparSempre) ? agora : undefined);

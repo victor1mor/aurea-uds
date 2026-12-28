@@ -265,6 +265,7 @@ test.describe("29 de fevereiro · o valor que vem do app", () => {
     const b = bloco(page, "controlado");
     await diaEMes(page, b, "pt-BR", "29", "02");
     await digitar(page, b, "year", "20");
+    await page.waitForTimeout(100); // troca colada na tecla parece resposta dela (50 ms)
     await b.getByRole("button", {name: "Other record"}).click();
     await expect(b.locator(".date-field-value")).toHaveText(["15", "03", "2010"]);
     await expect(parte(b, "year")).toBeFocused();
@@ -434,6 +435,7 @@ test("o app troca o valor com o foco no ano: o que se digitava recomeça", async
   const b = bloco(page, "controlado");
   await mesEDia(page, b);
   await page.keyboard.type("20");
+  await page.waitForTimeout(100); // troca colada na tecla parece resposta dela (50 ms)
   await b.getByRole("button", {name: "Other record"}).click();
   await expect(ano(b)).toHaveText("2010");
   expect(await digitarAno(page, b, "2025")).toEqual(["0002", "0020", "0202", "2025"]);
