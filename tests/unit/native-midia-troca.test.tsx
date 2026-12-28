@@ -151,24 +151,20 @@ describe("endereço vazio e foto em base64", () => {
     expect(pedidos().at(-1)).toBe("http://x/b.jpg");
   });
 
+  // Juntar, somar ou serializar o endereço copia a foto inteira. A sonda faz as vezes do texto e conta toda conversão.
   for (const [nome, peca] of [
     ["Image", (source: {uri: string}, n: number) => <Image source={source} alt={`a${n}`} />],
     ["Avatar", (source: {uri: string}, n: number) => <Avatar source={source} alt={`a${n}`} fallback="AN" />],
   ] as const) {
-    it(`${nome}: redesenhar com uma foto em base64 não a copia`, () => {
-      const foto = "data:image/png;base64," + "A".repeat(100_000);
-      const r = render(<Envolve>{peca({uri: foto}, 0)}</Envolve>);
-      let maior = 0;
-      const juntar = Array.prototype.join, escrever = JSON.stringify;
-      vi.spyOn(Array.prototype, "join").mockImplementation(function (this: unknown[], s?: string) {
-        const x = juntar.call(this, s); maior = Math.max(maior, x.length); return x;
-      });
-      vi.spyOn(JSON, "stringify").mockImplementation((...a: Parameters<typeof JSON.stringify>) => {
-        const x = escrever(...a); maior = Math.max(maior, x?.length ?? 0); return x;
-      });
-      r.rerender(<Envolve>{peca({uri: foto}, 1)}</Envolve>);
-      vi.restoreAllMocks();
-      expect(maior).toBeLessThan(foto.length);
+    it(`${nome}: redesenhar não converte o endereço em texto`, () => {
+      let conversoes = 0;
+      const contar = () => { conversoes++; return "data:image/png;base64,AAAA"; };
+      const sonda = {toString: contar, valueOf: contar, toJSON: contar} as unknown as string;
+      const r = render(<Envolve>{peca({uri: sonda}, 0)}</Envolve>);
+      conversoes = 0;
+      r.rerender(<Envolve>{peca({uri: sonda}, 1)}</Envolve>);
+      r.rerender(<Envolve>{peca({uri: sonda}, 2)}</Envolve>);
+      expect(conversoes).toBe(0);
     });
   }
 

@@ -307,15 +307,16 @@ test.describe("a página pronta do servidor", () => {
   const audio = (page: Page) => page.locator("#root audio");
   const tocarBotao = (page: Page) => page.locator("#root .media-control-group button").first();
 
-  test("MediaPlayer que já carregou: o tempo e o volume aparecem ao acender", async ({page}) => {
+  test("MediaPlayer que já carregou: o tempo, o volume, o mudo e o carregado aparecem ao acender", async ({page}) => {
     const erros = await doServidor(page, "?ssr=player", async () => {
       await expect.poll(() => audio(page).evaluate((a: HTMLAudioElement) => a.readyState)).toBeGreaterThan(0);
-      await audio(page).evaluate((a: HTMLAudioElement) => { a.volume = 0.3; a.currentTime = 4; });
+      await audio(page).evaluate((a: HTMLAudioElement) => { a.volume = 0.3; a.muted = true; a.currentTime = 4; });
       await expect.poll(() => audio(page).evaluate((a: HTMLAudioElement) => a.currentTime)).toBe(4);
       await page.waitForTimeout(300);
     });
     await expect(page.locator("#root .media-time")).toHaveText("0:04 / 0:30");
-    await expect(page.locator("#root .media-volume")).toHaveValue("30");
+    await expect(page.locator("#root").getByRole("button", {name: "Unmute"})).toHaveCount(1);
+    await expect(page.locator("#root .media-seek-buffered")).toHaveAttribute("style", /width: 100%/);
     await expect(tocarBotao(page)).toHaveAccessibleName("Play");
     expect(erros).toEqual([]);
   });

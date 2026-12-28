@@ -290,7 +290,7 @@ export interface ImageProps extends Omit<React.ImgHTMLAttributes<HTMLImageElemen
 // um endereço novo e bom. Com outro endereço ela recomeça, no mesmo render — o substituto velho não aparece nem por um quadro.
 // Ficar SEM endereço não é endereço novo: o app tirou a foto que falhou, e o substituto continua. O endereço se compara parte
 // a parte: juntar num texto só copiaria a foto inteira (em base64) a cada desenho.
-function useFalhou(partes:string[]):[boolean,()=>void]{
+function useFalhou(partes:unknown[]):[boolean,()=>void]{
   const [estado,setEstado]=React.useState({partes,falhou:false});
   const outro=partes.some(p=>p!=="")&&partes.some((p,i)=>p!==estado.partes[i]);
   if(outro)setEstado({partes,falhou:false});
@@ -298,7 +298,7 @@ function useFalhou(partes:string[]):[boolean,()=>void]{
   return [!outro&&estado.falhou,()=>setEstado(e=>partes.every((p,i)=>p===e.partes[i])?{partes,falhou:true}:e)];
 }
 // O `src` da `Image` de um framework pode ser um objeto (o arquivo importado): o endereço é o `src` de dentro dele.
-const enderecoDe=(...fontes:unknown[])=>fontes.map(f=>String((typeof f==="object"&&f?(f as {src?:unknown}).src:f)??""));
+const enderecoDe=(...fontes:unknown[])=>fontes.map(f=>(typeof f==="object"&&f?(f as {src?:unknown}).src:f)??"");
 export function Image({ratio,fit,alt,className,style,render,onError,frame,srcDark,fallback,fallbackIcon,...props}:ImageProps){
   // Cada captura falha sozinha: a escura que não veio não derruba a clara, e a troca de tema mostra a que existe.
   const doRender=(render?.props as {src?:unknown}|undefined)?.src;
