@@ -52,7 +52,7 @@ export default function quickStart(site, doc) {
       h(A.RadioGroup.Item, {value: "web", label: alvo("Web", "React, Next.js, Vite or plain HTML", "browser", "blue")}),
       h(A.RadioGroup.Item, {value: "native", label: alvo("React Native", "A different package, its own components", "device-mobile", "orange")})),
     h("div", {className: "qs-gerenciador"}, g.rotuloK("Package manager"),
-      g.chave("qs-pm", "Package manager", ["pnpm", "npm", "yarn", "bun"], "pnpm")));
+      g.chave("qs-pm", "Package manager", ["pnpm", "npm", "yarn", "bun"], "pnpm", {quebra: true})));
 
   // "YOUR SETUP": a barra em partes, uma para cada alvo (a do outro fica escondida).
   const barra = (lista, plataforma) => h("div", {className: "qs-setup", "data-qs-setup": plataforma, hidden: plataforma === "native" ? true : undefined},

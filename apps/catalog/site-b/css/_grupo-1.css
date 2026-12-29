@@ -121,10 +121,11 @@
 @media (min-width:80em) { .site-shell:has(.g1-largo) > .content.content { grid-column:3 / 5; } }
 .app-shell-docs > .content > .g1-largo { max-inline-size:none; }
 
-/* O nome no cartão relacionado: a letra só diminui quando a maior palavra não cabe (o recheio dele é o do `componente.css`). */
-.comp-rel { container-type:inline-size; }
+/* O nome no cartão relacionado: a letra só diminui quando a maior palavra não cabe (o recheio dele é o do `componente.css`).
+   A medida é a da caixa do site em volta do cartão: dela saem o recheio do cartão, a borda transparente e o do nome. */
+.comp-rel-lugar { display:grid; min-inline-size:0; container-type:inline-size; }
 .comp-rel .comp-rel-nome { overflow-wrap:break-word;
-  font-size:min(var(--text-lg), (100cqi - 2 * (var(--space-2) + var(--space-05))) / var(--g1-palavra, 1)); }
+  font-size:min(var(--text-lg), (100cqi - 4 * var(--space-2) - 2 * var(--space-05) - 2 * var(--border-width)) / var(--g1-palavra, 1)); }
 
 /* Os cartões de "Related Components" (a página de componente, de padrão e de bloco; o arranjo está no `componente.css`):
    o foco no cartão inteiro. */

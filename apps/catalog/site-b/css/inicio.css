@@ -62,7 +62,7 @@
 /* O cartão que flutua: a cor da peça levantada e a sombra média (o mesmo da Introduction). */
 .inicio-flutua { background:var(--segment); box-shadow:var(--shadow-md); }
 /* No escuro, a letra apagada sobre o --segment lia 4,07:1 (o axe): nas peças erguidas, o texto a 80% sobre ele. */
-[data-theme="dark"] :is(.inicio-flutua, .inicio-barra, .inicio-teste, .inicio-baralho-lista :is(.active, [data-checked])):where(:not([data-theme="light"] *),[data-theme="light"] [data-theme="dark"] *) { --muted-foreground:color-mix(in oklab, var(--foreground) 80%, var(--segment)); }
+[data-theme="dark"] :is(.inicio-flutua, .inicio-peca-barra, .inicio-teste,.inicio-baralho-lista :is(.active, [data-checked])):where(:not([data-theme="light"] *),[data-theme="light"] [data-theme="dark"] *) { --muted-foreground:color-mix(in oklab, var(--foreground) 80%, var(--segment)); }
 .inicio-capsula { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-2) var(--space-3) var(--space-2) var(--space-4); border-radius:var(--radius-full); }
 .inicio-aviso { padding-inline:var(--space-2) var(--space-4); font-size:var(--text-sm); font-weight:var(--weight-semibold); white-space:nowrap; }
 .inicio-chave { flex:1; font-size:var(--text-sm); font-weight:var(--weight-semibold); }
@@ -70,8 +70,10 @@
 .inicio-quem { flex:1; min-inline-size:0; }
 .inicio-selo { display:inline-block; inline-size:var(--icon-sm); block-size:var(--icon-sm); margin-inline-start:var(--space-1); vertical-align:-0.15em; color:var(--primary-emphasis); }
 .inicio-bio { margin:var(--space-3) 0 0; font-size:var(--text-sm); }
-/* O `BottomNav` no palco: o lugar é do palco (a peça traz a margem e o "preso embaixo" de quando mora no pé da tela). */
-.inicio-peca .inicio-barra { position:static; margin:0; background:var(--segment); --bottomnav-surface:var(--segment); }
+/* O `BottomNav` no palco: o lugar é do palco (a peça traz a margem e o "preso embaixo" de quando mora no pé da tela); a
+   cor é a das peças erguidas, pela variável que a barra lê, posta no lugar dela. */
+.inicio-peca-barra { --card:var(--segment); }
+.inicio-peca .inicio-barra { position:static; margin:0; }
 .inicio-kpi { inline-size:100%; }
 
 /* ── AS SEÇÕES ───────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -86,19 +88,21 @@
 
 /* AS CINCO FAMÍLIAS: o acordeão de lado tem NO MÍNIMO 600 de altura (`--space-24` × 6 + `--space-6`) e cresce com o
    conteúdo: com o texto espaçado (WCAG 1.4.12), a altura fixa cortava o campo do código. Quando vira o de pé (o contêiner
-   até 47.5rem, a regra da peça), a altura é a do conteúdo. */
+   até 47.5rem, a regra da peça), a altura é a do conteúdo. A altura mínima é da caixa do site: a peça toma a do pai. */
 .inicio-familias-lugar { container-type:inline-size; }
-.inicio-familias { display:flex; flex-direction:column; min-block-size:calc(var(--space-24) * 6 + var(--space-6)); block-size:auto; }
-.inicio-familias > .accordion-horizontal { flex:1 0 auto; block-size:auto; }
+.inicio-familias { display:grid; grid-template-columns:minmax(0, 1fr); min-block-size:calc(var(--space-24) * 6 + var(--space-6)); }
 @container (width <= 47.5rem) { .inicio-familias { min-block-size:0; } }
 /* A família aberta enche a faixa: as caixas dividem a sobra, sem vazio embaixo (o `::details-content` é a caixa que o
    navegador põe em volta do que o `details` abre). */
 .inicio-familias .accordion-item[open]::details-content { display:flex; flex:1; flex-direction:column; min-block-size:0; }
 .inicio-familias .accordion-item[open] .accordion-content { display:flex; flex:1; flex-direction:column; }
-/* Fechada: o número em cima, o ícone no MEIO (na mesma altura nas cinco, seja qual for o tamanho do nome) e o nome embaixo. */
+/* Fechada: o número em cima, o ícone no MEIO (na mesma altura nas cinco, seja qual for o tamanho do nome) e o nome embaixo.
+   O número e o pé (a caixa do nome) dividem a sobra em partes iguais; o nome encosta embaixo, sem esticar (esticado, o
+   giro mudava de centro). Aberta, a caixa do pé não existe. */
+.inicio-fam-pe { display:contents; }
 @container (width > 47.5rem) {
-  .inicio-familias .accordion-item:not([open]) > summary { display:grid; grid-template-rows:1fr auto 1fr; justify-items:start; align-items:start; }
-  .inicio-familias .accordion-item:not([open]) .inicio-fam-nome { align-self:end; }
+  .inicio-familias .accordion-item:not([open]) :is(.inicio-fam-n, .inicio-fam-pe) { flex:1 1 0; }
+  .inicio-familias .accordion-item:not([open]) .inicio-fam-pe { display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-start; }
 }
 /* O nome de cada família (o `title` do item): o número, o ladrilho e o nome em pé; aberta, deitado e com a lista ao lado. */
 .inicio-familias .accordion-title { display:contents; }
@@ -146,11 +150,13 @@
 .inicio-baralho-n { font-family:var(--font-code); font-size:var(--text-xs); color:var(--muted-foreground); }
 /* As cartas ficam uma sobre a outra na MESMA célula: a altura é um mínimo (520) e cresce com a carta de cima (o texto
    espaçado cortava o formulário na altura fixa). */
-.inicio-cartas { container-type:inline-size; display:grid; min-block-size:calc(var(--space-24) * 6 + var(--space-6)); }
-.inicio-carta { position:relative; grid-area:1 / 1; display:flex; flex-direction:column; margin-block:var(--space-16) var(--space-10);
+/* A sombra média da carta vai pela variável que o cartão lê; o miolo devolve a pequena ao que mora dentro. */
+.inicio-cartas { container-type:inline-size; display:grid; min-block-size:calc(var(--space-24) * 6 + var(--space-6)); --inicio-sombra-pequena:var(--shadow-sm); }
+.inicio-carta { position:relative; grid-area:1 / 1; display:grid; grid-template-columns:minmax(0, 1fr); margin-block:var(--space-16) var(--space-10);
   margin-inline-end:calc(var(--space-16) + var(--space-2));
-  min-block-size:calc(var(--space-24) * 5 + var(--space-10)); overflow:hidden; padding:var(--space-7); box-shadow:var(--shadow-md);
+  min-block-size:calc(var(--space-24) * 5 + var(--space-10)); --shadow-sm:var(--shadow-md);
   transform-origin:50% 100%; transition:transform calc(2 * var(--duration-slow)) var(--ease-emphasized), opacity var(--duration-slow); }
+.inicio-carta-miolo { display:flex; flex-direction:column; block-size:100%; padding:var(--space-7); --shadow-sm:var(--inicio-sombra-pequena); }
 .inicio-carta[data-pos="0"] { z-index:4; transform:none; }
 .inicio-carta[data-pos="1"] { z-index:3; transform:translate(calc(var(--space-6) + var(--space-05)), calc(-1 * (var(--space-5) + var(--space-05)))) rotate(3deg) scale(.96); }
 .inicio-carta[data-pos="2"] { z-index:2; transform:translate(calc(var(--space-12) + var(--space-05)), calc(-1 * (var(--space-10) + var(--space-05)))) rotate(6deg) scale(.92); }
@@ -165,8 +171,8 @@
 .inicio-fantasma span:last-child { block-size:calc(var(--space-16) * 2 + var(--space-3)); border-radius:var(--radius-card); }
 .inicio-pilha { display:grid; gap:var(--space-3); }
 /* A carta enche a altura: os números esticam e os formulários ficam no meio, sem o vazio embaixo. */
-.inicio-carta > .inicio-carta-cabeca + * { flex:1; }
-.inicio-carta > .inicio-carta-cabeca + .inicio-pilha:not(.inicio-membros) { align-content:center; }
+.inicio-carta-miolo > .inicio-carta-cabeca + * { flex:1; }
+.inicio-carta-miolo > .inicio-carta-cabeca + .inicio-pilha:not(.inicio-membros) { align-content:center; }
 .inicio-kpis { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--space-3); }
 .inicio-quem-linha { display:inline-flex; align-items:center; gap:var(--space-3); }
 /* A legenda da tabela dá o nome à região que rola; à vista, ela repetiria o "Workspace members" da linha de cima. */
@@ -197,17 +203,21 @@
 [aria-pressed="true"] .inicio-visto { visibility:visible; }
 
 /* ── O ESCURO: o que tinha a mesma cor do fundo ganha fundo (ADR-0072: sem linha) ──────────────────────────────── */
-/* A marca escolhida sobre o cartão do "Try it here" (os dois eram o --segment). O seletor repete `.btn.toggle` para
-   passar a regra do estilo "neutral" da peça, que está na mesma camada. */
-[data-theme="dark"] .inicio-teste .btn.toggle.inicio-marca[aria-pressed="true"] { --pressed-bg:color-mix(in oklab, var(--foreground) 20%, var(--segment));
-  --pressed-bg-hover:color-mix(in oklab, var(--foreground) 26%, var(--segment)); }
+/* Cada cor vai pela variável que a peça lê, posta numa caixa do site em volta dela.
+   A marca escolhida sobre o cartão do "Try it here" (os dois eram o --segment): o ligado "neutral" da peça lê o --input.
+   Com o mouse em cima, a peça soma 9% do texto a ele: 18,68% + 9% sobre o resto dá os 26% do desenho. */
+.inicio-marcas-lugar { display:contents; }
+[data-theme="dark"] .inicio-marcas-lugar { --input:color-mix(in oklab, var(--foreground) 20%, var(--segment)); }
+@media (hover:hover) { [data-theme="dark"] .inicio-marcas-lugar:has([aria-pressed="true"]:hover) { --input:color-mix(in oklab, var(--foreground) 18.68%, var(--segment)); } }
 /* O aviso e os números sobre a carta do baralho. */
-[data-theme="dark"] .inicio-carta :is(.alert, .kpi) { background:var(--fill-2); }
+[data-theme="dark"] :is(.inicio-alerta, .inicio-kpis) { --card:var(--fill-2); }
 /* Nas caixas das famílias o cinza do botão (e o do "+2") era o da própria caixa: sobe para o --segment; a barra de
-   segmentos vai ao cartão. Só neles: nas teclas da lista, o --segment lia 4,07:1. */
-[data-theme="dark"] .inicio-dm :is(.btn, .avatar-count) { --secondary:var(--segment); --secondary-hover:color-mix(in oklab, var(--foreground) 8%, var(--segment)); }
-[data-theme="dark"] .inicio-dm .segmented { background:var(--card); }
-[data-theme="dark"] .inicio-dm .avatar-count { color:var(--foreground); }
+   segmentos vai ao cartão. Só nas caixas com botão: a trilha do controle deslizante e as teclas da lista leem a mesma
+   variável (nas teclas, o --segment lia 4,07:1). */
+[data-theme="dark"] .inicio-dm-botoes { --secondary:var(--segment); --secondary-hover:color-mix(in oklab, var(--foreground) 8%, var(--segment)); }
+[data-theme="dark"] .inicio-dm-seg { --muted:var(--card); }
+.inicio-avatares { display:flex; flex-direction:column; }
+[data-theme="dark"] .inicio-avatares { --secondary:var(--segment); --muted-foreground:var(--foreground); }
 
 /* ── ABAIXO DE 1024 (o desenho: 1100): as peças descem para baixo do texto, em fluxo; o baralho e o fecho em coluna ── */
 @media (width < 64em) {
@@ -222,5 +232,6 @@
 @media (width < 48em) {
   .inicio-palco { padding:var(--space-7) var(--space-4); }
   .inicio-fim { padding:var(--space-7) var(--space-5); }
-  .inicio-carta { margin-inline-end:var(--space-6); padding:var(--space-4); }
+  .inicio-carta { margin-inline-end:var(--space-6); }
+  .inicio-carta-miolo { padding:var(--space-4); }
 }

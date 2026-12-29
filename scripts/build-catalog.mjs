@@ -2264,7 +2264,7 @@ const chrome = `
 .pn-next { text-align:end; }
 .pn-nome { display:flex; align-items:center; gap:calc(var(--space-1) + var(--space-05)); min-inline-size:0; font-weight:var(--weight-medium); }
 .pn-next .pn-nome { justify-content:flex-end; }
-.pn-nome strong { font-weight:inherit; font-size:min(1em, (100cqi - var(--space-6)) / var(--g1-palavra, 1)); overflow-wrap:break-word; }
+.pn-nome strong { font-weight:inherit; font-size:min(var(--text-sm), (100cqi - var(--space-6)) / var(--g1-palavra, 1)); overflow-wrap:break-word; }
 /* ── O MOLDE NOVO (ADR-0067) ─────────────────────────────────────────────────────────────────
    O topo em duas linhas: em cima, a logo, o nome e a versão, a BUSCA no meio (como a da referência, 400 de
    largura) e as ações; embaixo, as áreas do site. */
