@@ -3757,9 +3757,19 @@ button.tag-main { cursor:pointer; }
    12 dos lados e 14 embaixo. Mais de 5 linhas: recolhido em 150 (96 + 48 + 4 + 2), sumindo num DEGRADÊ, com o "Expand code" (32, letra 12) a 8 do fundo; aberto, o código
    inteiro e o "Collapse code" embaixo dele. Sem linha: a peça e o código se separam pelo fundo. */
 .demo.demo-stacked { display:flex; flex-direction:column; min-block-size:0; padding:0; overflow:hidden; }
+/* O CANTO DA CAIXA DE EXEMPLO mora na peça, com duas classes (o item 39, 29/12/2026): uma regra de uma classe só, de quem
+   usa a caixa, repunha o raio do token SEM o raio do canto contínuo — a caixa ficava com a curva menor que a da prévia, e
+   aparecia uma cunha nos cantos. A prévia é concêntrica: o raio de fora menos a borda que a separa. */
+.demo:is(.demo-stacked,.code-preview) { border-radius:var(--radius-card); }
 .demo.demo-stacked > .demo-panel { flex:none; }
 .demo.demo-stacked > .demo-panel[data-panel="preview"] { min-block-size:calc(3 * var(--space-24) + var(--space-12) + var(--space-3) + var(--space-05));
-  padding:var(--space-10); border-radius:var(--radius-card) var(--radius-card) 0 0; background:var(--background); }
+  padding:var(--space-10); border-radius:calc(var(--radius-card) - var(--border-width)) calc(var(--radius-card) - var(--border-width)) 0 0; background:var(--background); }
+/* Um botão posto no canto da caixa (filho direto, antes da prévia): a prévia guarda o lugar dele em cima E embaixo — o
+   que está no meio não sai do lugar, e o que é alto começa abaixo do botão. A moldura (`iframe`) é arrumada por quem a
+   põe. */
+.demo.demo-stacked > button ~ .demo-panel[data-panel="preview"]:not(:has(> iframe)) { padding-block:calc(var(--space-3) + var(--control-h-sm) + var(--space-3)); }
+@media (pointer:coarse) {
+  .demo.demo-stacked > button ~ .demo-panel[data-panel="preview"]:not(:has(> iframe)) { padding-block:calc(var(--space-3) + max(var(--control-h-sm), var(--target-min)) + var(--space-3)); } }
 .demo.demo-stacked > .demo-code { position:relative; display:block; overflow:visible; background:var(--card); }
 .demo.demo-stacked > .demo-code .code-block-wrap { position:relative; }
 .demo.demo-stacked > .demo-code .code-block { padding:var(--space-4) var(--space-3) calc(var(--space-3) + var(--space-05)); background:transparent; }
