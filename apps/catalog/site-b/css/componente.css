@@ -24,8 +24,8 @@
    de `paginas/componente.mjs` decide. Sem isto a caixa abraçava o conteúdo, e a barra, a linha e o gráfico encolhiam a zero. */
 .page-head.comp-palco.comp-palco-larga { grid-template-columns:minmax(0, 1fr); }
 .comp-palco-larga .comp-teste-peca { grid-template-columns:minmax(0, 1fr); }
-/* No celular, o recheio dos lados é a metade: a peça larga precisa da largura (o `Stepper` cortava o último nome). */
-@container comp (width < 30rem) { .comp-palco-larga .comp-teste-peca { padding-inline:var(--space-2); } }
+/* No celular, o recheio dos lados é a metade: a peça precisa da largura (o `Stepper` e o `TraceTimeline` cortavam nomes). */
+@container comp (width < 30rem) { .comp-teste-peca { padding-inline:var(--space-2); } }
 .comp-palco-larga .comp-teste-boia { flex-direction:column; flex-wrap:nowrap; inline-size:100%; }
 /* A peça pequena cuja largura é uma fração da caixa (o `ColorArea`, `min(100%, …)`): sem a largura da coluna, ia a zero. */
 .comp-teste-boia.comp-teste-cheia { inline-size:100%; }
