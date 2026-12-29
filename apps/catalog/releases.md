@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.118.0
+
+December 29, 2026
+
+DataGrid keeps your page and never gets stuck on select all, option groups work inside any layout, and Field names its control on server pages.
+
+[Read full release notes →](https://aureauds.dev/release-v0-118-0.md)
+
 ## v0.117.0
 
 December 28, 2026

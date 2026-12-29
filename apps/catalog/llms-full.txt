@@ -214,9 +214,9 @@ Restart the dev server (`vite`, `next dev`) after upgrading Aurea. A server that
 <page url="https://aureauds.dev/docs-design-principles.html">
 # Design Principles
 
-The ten rules behind every Aurea component, and how each one is checked.
+The rules behind every Aurea component, and how each one is checked.
 
-Aurea is a design system for React on the web and React Native. It follows ten principles. Each one comes from a recorded decision, and most of them are enforced by a test or a build check, not by convention.
+Aurea is a design system for React on the web and React Native. It follows the principles below. Each one comes from a recorded decision, and most of them are enforced by a test or a build check, not by convention.
 
 ## Core principles
 
@@ -2411,7 +2411,7 @@ Write your additions the same way, and they mirror with the rest:
 
 ## Known limit
 
-Eight rules in the stylesheet still use the `:dir(rtl)` selector: the corner position of an anchored `Badge`, the rounded ends of `Table` rows, the arrow of `Select`, and the thumb of `Switch`. Some build tools rewrite `:dir()`, and after the rewrite these rules can stop matching. New rules in the core resolve direction with logical properties instead, and these eight are on the list to move.
+A few rules in the stylesheet use the `:dir(rtl)` selector: the corner position of an anchored `Badge`, the rounded ends of `Table` rows, the overlap of `AvatarGroup`, the arrow of `Select`, and the thumb of `Switch`. Some build tools rewrite `:dir()`, so each of these rules also matches `[dir="rtl"]`. That second selector looks at any ancestor: a left-to-right block inside a right-to-left page gets these rules mirrored too. New rules in the core resolve direction with logical properties instead.
 
 ## React Native
 
@@ -10052,13 +10052,13 @@ export function Example() {
 | `hint` | `ReactNode` | — | Help text beside the label. Announced as DESCRIPTION via aria-describedby — it is deliberately outside the name, so a screen reader says "E-mail" and not "E-mail we use it to sign you in". |
 | `error` | `ReactNode` | — | Shown below the control when the value is rejected, and joined to hint in the description. Also sets aria-invalid on the control: a red border alone says nothing to a colour-blind or blind user. When it appears or goes away, its line opens or closes its height with a spring (an error already there on load does not move); when the message changes, only the new words rise in. With reduced motion, nothing moves. A word with a number in it ("8 characters" → "12 characters") rolls digit by digit instead of rising. |
 | `id` | `string` | auto | The id of the CONTROL, not of the wrapper — it is what htmlFor points at. Omit it and Field generates one. An id already declared on the child wins over this. |
-| `children` | `ReactNode` | — | The control. Field owns the name for a single child that does not name itself; a child that carries its own label, aria-label or aria-labelledby (including Switch, Checkbox and Radio), or several children, turns Field into a named group instead — see a11y.apg. The Field controls, whose value and server error work with name: Input, Textarea, PasswordField, SearchField, NumberField, OTPField, Range, Slider, ColorField, ColorPicker, Combobox, MultiCombobox, Select, InputGroup, Checkbox, Switch, Radio, RadioGroup, CheckboxGroup, DateField, TimeField, DatePicker, or a native input, textarea or select. FileInput shows the server error too but delivers no value: read its files from onFilesChange. Combobox and MultiCombobox also receive the label's id, so their name stays while the list is open. Your own component may wrap one of them if it passes the props it receives on to it, except Select and the date and time controls, which must be the direct child. SegmentedControl, Toggle, ListBox, TagGroup and ColorArea are not Field controls. |
-| `name` | `string` | — | The field's key in the Form: its value arrives in onSubmit under this name (what each control delivers is listed on Form's onSubmit), and errors under this name show here. The control receives aria-invalid plus the message id (the ColorPicker's button gets the message only); in a date or time field each segment is marked invalid and the group of segments carries the message, and in a RadioGroup or CheckboxGroup the group is marked invalid and each option also reads the message. Changing the value clears that error. It takes exactly one control as the child (see children): with several children, none, or a piece that is not a Field control, name wraps nothing; on a layout box (Stack, Cluster, Grid, Container or Card) it wires nothing, and the message stays until you change errors. Without name, Field behaves exactly as before — the addition is deliberately additive, because this component's semantics were paid for with an audit (AUD-0001) and are not touched to add a feature. |
+| `children` | `ReactNode` | — | The control. Field owns the name for a single child that does not name itself; a child that carries its own label, aria-label or aria-labelledby (including Switch, Checkbox and Radio), or several children, turns Field into a named group instead — see a11y.apg. The Field controls, whose value and server error work with name: Input, Textarea, PasswordField, SearchField, NumberField, OTPField, Range, Slider, ColorField, ColorPicker, Combobox, MultiCombobox, Select, InputGroup, Checkbox, Switch, Radio, RadioGroup, CheckboxGroup, DateField, TimeField, DatePicker, or a native input, textarea or select. FileInput shows the server error too but delivers no value: read its files from onFilesChange. Combobox and MultiCombobox also receive the label's id, so their name stays while the list is open. Your own component may wrap one of them if it passes the props it receives on to it; a client component of yours is wired once the page loads. One control inside plain layout boxes (a <div> with no role, Stack, Cluster, Grid, Container or Card) is wired too. All of this also works when the page is a server component. SegmentedControl, Toggle, ListBox, TagGroup and ColorArea are not Field controls. |
+| `name` | `string` | — | The field's key in the Form: its value arrives in onSubmit under this name (what each control delivers is listed on Form's onSubmit), and errors under this name show here. The control receives aria-invalid plus the message id (the ColorPicker's button gets the message only); in a date or time field each segment is marked invalid and the group of segments carries the message, and in a RadioGroup or CheckboxGroup the group is marked invalid and each option also reads the message. Changing the value clears that error. It takes exactly one control as the child (see children): with several controls, none, or a piece that is not a Field control, name wraps nothing, and the message stays until you change errors. One control inside a plain layout box is wired the same way. Without name, Field behaves exactly as before — the addition is deliberately additive, because this component's semantics were paid for with an audit (AUD-0001) and are not touched to add a feature. |
 | `orientation` | `Responsive<FieldOrientation>` | vertical | Label to the left of the control instead of above it — the settings-form row. It is a GRID and not a flex row on purpose: in a row the error message would become a third column beside the control, and it talks about the VALUE, so it has to fall under the control. |
 | `labelWidth` | `"auto" \| string` | — | Width of the label column when orientation is horizontal. "auto" sizes it to the label; any CSS length fixes it. Without it the column is the --field-label-width token (12rem), which on a 375px phone leaves a Combobox no room for its value. |
 | `description` | `ReactNode` | — | Help text that needs a sentence: it sits under the control and does not share the label's line. `hint` stays a short note beside the label. It is the reference library's Description and the `description` Checkbox already has. Joins aria-describedby in screen order: hint, description, error. It opens, closes and changes like error. |
 | `required` | `boolean` | false | The red asterisk after the label (hidden from screen readers) and required on the control — which is what announces it. On native the asterisk is drawn only: React Native has no required state for the screen reader. |
-| `disabled` | `boolean` | false | Disables the control inside, as on native: it reaches the Field's single child, not controls nested in a layout box, and your own component has to pass it on. The control's own disabled wins. |
+| `disabled` | `boolean` | false | Disables the control inside, as on native: it reaches the one control the Field names, also inside plain layout boxes, and your own component has to pass it on. With several controls it reaches none of them. The control's own disabled wins. |
 | `size` | `Responsive<FieldSize>` | — | The size step of the control inside, as on native: it reaches the one control the Field names (not Range). The control's own size wins. |
 </page>
 
@@ -10263,8 +10263,8 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `errors` | `Record<string, string \| string[]>` | — | Errors you already decided, keyed by the Field's name. AUREA VALIDATES NOTHING: no schema, no rules, no resolver, no field state. Validate wherever it suits you — a schema on the client, a server action, the API's answer — and hand the result over. That is why no form library is a dependency here: marrying one would force every project using Aurea to adopt it, including those that already validate another way. Aurea never compares texts to hide a message: what shows follows this object, and changing a field clears its message until you pass a new one. A message that answered a submit does not block the next one: onSubmit is called and the message, if still on screen, stays until you change errors. One that was already there when the form appeared, or that you show as the person types or picks, from your own check, blocks the submit as usual. A check that answers late, after a debounce or a server call, counts as such an answer: repeat it in onSubmit when it must block. |
-| `onSubmit` | `(values) => void` | — | Fires with the values, keyed by each Field's name. The native submit is prevented for you. What each control inside a named Field delivers: Input, Textarea, PasswordField, SearchField, OTPField, ColorField, InputGroup (the text of its input) and ColorPicker (the color as hex) — text; NumberField, Slider and Range — always a number, touched or not (null for an empty NumberField; a two-thumb Slider gives a list of both); Select and Combobox — the chosen item's value, "" with nothing chosen; MultiCombobox — a list; Checkbox and Switch, also a native checkbox — true or false, never the value attribute; a lone Radio and RadioGroup — the chosen value, or null; CheckboxGroup — a list of the checked values, in the order they were chosen (screen order when your own component wraps the group); DateField and DatePicker — "yyyy-mm-dd" (a range: "yyyy-mm-dd/yyyy-mm-dd"); TimeField and DatePicker mode="time" — "hh:mm"; an empty date or time — "". As in HTML, a disabled control is left out, whether by its disabled prop or by a disabled fieldset around it: use readOnly, or keep the value yourself, when you still need it. FileInput delivers nothing here: read its files from onFilesChange. |
+| `errors` | `Record<string, string \| string[]>` | — | Errors you already decided, keyed by the Field's name. AUREA VALIDATES NOTHING: no schema, no rules, no resolver, no field state. Validate wherever it suits you — a schema on the client, a server action, the API's answer — and hand the result over. That is why no form library is a dependency here: marrying one would force every project using Aurea to adopt it, including those that already validate another way. Aurea never compares texts to hide a message: what shows follows this object, and changing a field clears its message until you pass a new one. A message that answered a submit does not block the next one: onSubmit is called and the message, if still on screen, stays until you change errors. One that was already there when the form appeared, or that you show as the person types or picks, from your own check, blocks the submit as usual. A check that answers late, after a debounce or a server call, counts as such an answer: repeat it in onSubmit when it must block. When messages answer a submit, focus goes to the first field on screen that has one, groups, date, time, file and prefixed fields included. |
+| `onSubmit` | `(values) => void` | — | Fires with the values, keyed by each Field's name. The native submit is prevented for you. What each control inside a named Field delivers: Input, Textarea, PasswordField, SearchField, OTPField, ColorField, InputGroup (the text of its input) and ColorPicker (the color as hex) — text; NumberField, Slider and Range — always a number, touched or not (null for an empty NumberField; a two-thumb Slider gives a list of both); Select and Combobox — the chosen item's value, "" with nothing chosen; MultiCombobox — a list; Checkbox and Switch, also a native checkbox — true or false, never the value attribute; a lone Radio and RadioGroup — the chosen value, or null; CheckboxGroup — a list of the checked values, in the order they were chosen (screen order when your own component wraps the group); DateField and DatePicker — "yyyy-mm-dd" (a range: "yyyy-mm-dd/yyyy-mm-dd"); TimeField and DatePicker mode="time" — "hh:mm"; an empty date or time — "". As in HTML, a disabled control is left out, whether by its disabled prop or by a disabled fieldset around it: use readOnly, or keep the value yourself, when you still need it. FileInput delivers nothing here: read its files from onFilesChange. You may call form.requestSubmit(), with no argument, from a change handler (a filter that submits on choice): the submit waits for the change, so the new value goes. |
 | `children` | `ReactNode` | — | Fields and the submit button. The form only stacks them with breathing room — arranging beyond that is Stack and Grid's job, not a third way of doing layout. |
 | `className` | `string` | — | Added to the <form>. Every other form attribute passes through. |
 </page>
@@ -28799,6 +28799,53 @@ export function OnCall({incident, services, latency, events: initialEvents, tail
     </Card>
   );
 }
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-118-0.html">
+# v0.118.0
+
+DataGrid keeps your page and never gets stuck on select all, option groups work inside any layout, and Field names its control on server pages.
+
+## Added
+
+- `@aurea-uds/react`: `isRowSelectable` on `DataGrid` says which rows a person can select. The others show a disabled checkbox and are left out of the count of the header checkbox.
+
+## Fixed
+
+- `@aurea-uds/react`: `DataGrid` stays on the current page when you select a row or redraw. The header checkbox no longer gets stuck on the dash when your app refuses a row, a header with `stickyHeader="page"` stays in place while a `Select` or `Dialog` is open, text typed in the detail panel of one row no longer shows in another, and the focus ring of a header cell is drawn in full.
+- `@aurea-uds/react`: `RadioGroup` and `CheckboxGroup` work with options inside a `Stack`, a fragment or a component of your own. Nothing was selected and your app was not told about changes.
+- `@aurea-uds/react`: `ListBox` stays reachable with Tab when the focused item leaves the list, and an option keeps its description when its id has a space.
+- `@aurea-uds/react`: inside a dialog, the first Escape in a `SearchField` only clears the text. It used to close the dialog too.
+- `@aurea-uds/react`: `Field` connects its label, hint and error to the control on a server page, inside a layout box, and through a component of your own. A screen reader used to hear a field with no name.
+- `@aurea-uds/react`: in a `Form`, focus goes to the first refused field also when it is a group, a date or a file, and `requestSubmit` called while choosing sends the new choice.
+- `@aurea-uds/core`: a `DataGrid`, `Table` or `Calendar` inside `Prose` keeps its own size. It used to shrink to its text and leave an empty strip on the right.
+- `@aurea-uds/core`: the example box of `CodeBlock` with `previewLayout="stacked"` has matching corners inside and out.
+
+## Changed
+
+- `DataGrid`: a row that cannot be selected has no `aria-selected`. With a controlled `page`, `onPageChange` is also called when a search, a filter, a sort or a shorter list changes the page.
+- A read-only `SearchField` keeps its text on Escape.
+
+## Site
+
+- The home page, the page titles, the example at the top of each component page, the Quick Start cards and the example boxes are easier to read, and each example uses the real colors of the component.
+- Components, hooks and releases are counted once, with the same number on every page.
+- The Health page lists each check by subject and includes the weekly run.
+- On the Tokens page every color can be seen in both themes, and corners are shown larger.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.118.0 @aurea-uds/core@0.118.0 @aurea-uds/fonts@0.118.0 @aurea-uds/icons@0.118.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.118.0
 ```
 </page>
 

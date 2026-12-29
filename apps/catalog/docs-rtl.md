@@ -84,7 +84,7 @@ Write your additions the same way, and they mirror with the rest:
 
 ## Known limit
 
-Eight rules in the stylesheet still use the `:dir(rtl)` selector: the corner position of an anchored `Badge`, the rounded ends of `Table` rows, the arrow of `Select`, and the thumb of `Switch`. Some build tools rewrite `:dir()`, and after the rewrite these rules can stop matching. New rules in the core resolve direction with logical properties instead, and these eight are on the list to move.
+A few rules in the stylesheet use the `:dir(rtl)` selector: the corner position of an anchored `Badge`, the rounded ends of `Table` rows, the overlap of `AvatarGroup`, the arrow of `Select`, and the thumb of `Switch`. Some build tools rewrite `:dir()`, so each of these rules also matches `[dir="rtl"]`. That second selector looks at any ancestor: a left-to-right block inside a right-to-left page gets these rules mirrored too. New rules in the core resolve direction with logical properties instead.
 
 ## React Native
 

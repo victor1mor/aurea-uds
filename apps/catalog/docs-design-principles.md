@@ -1,8 +1,8 @@
 # Design Principles
 
-The ten rules behind every Aurea component, and how each one is checked.
+The rules behind every Aurea component, and how each one is checked.
 
-Aurea is a design system for React on the web and React Native. It follows ten principles. Each one comes from a recorded decision, and most of them are enforced by a test or a build check, not by convention.
+Aurea is a design system for React on the web and React Native. It follows the principles below. Each one comes from a recorded decision, and most of them are enforced by a test or a build check, not by convention.
 
 ## Core principles
 

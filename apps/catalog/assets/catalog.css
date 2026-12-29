@@ -6318,9 +6318,19 @@ button.tag-main { cursor:pointer; }
    12 dos lados e 14 embaixo. Mais de 5 linhas: recolhido em 150 (96 + 48 + 4 + 2), sumindo num DEGRADÊ, com o "Expand code" (32, letra 12) a 8 do fundo; aberto, o código
    inteiro e o "Collapse code" embaixo dele. Sem linha: a peça e o código se separam pelo fundo. */
 .demo.demo-stacked { display:flex; flex-direction:column; min-block-size:0; padding:0; overflow:hidden; }
+/* O CANTO DA CAIXA DE EXEMPLO mora na peça, com duas classes (o item 39, 29/12/2026): uma regra de uma classe só, de quem
+   usa a caixa, repunha o raio do token SEM o raio do canto contínuo — a caixa ficava com a curva menor que a da prévia, e
+   aparecia uma cunha nos cantos. A prévia é concêntrica: o raio de fora menos a borda que a separa. */
+.demo:is(.demo-stacked,.code-preview) { border-radius:var(--radius-card); }@supports (corner-shape: superellipse(2)){.demo:is(.demo-stacked,.code-preview){corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
 .demo.demo-stacked > .demo-panel { flex:none; }
 .demo.demo-stacked > .demo-panel[data-panel="preview"] { min-block-size:calc(3 * var(--space-24) + var(--space-12) + var(--space-3) + var(--space-05));
-  padding:var(--space-10); border-radius:var(--radius-card) var(--radius-card) 0 0; background:var(--background); }@supports (corner-shape: superellipse(2)){.demo.demo-stacked > .demo-panel[data-panel="preview"]{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5) calc(var(--radius-card) * 1.5) 0 0}}
+  padding:var(--space-10); border-radius:calc(var(--radius-card) - var(--border-width)) calc(var(--radius-card) - var(--border-width)) 0 0; background:var(--background); }@supports (corner-shape: superellipse(2)){.demo.demo-stacked > .demo-panel[data-panel="preview"]{corner-shape:superellipse(1.65);border-radius:calc(calc(var(--radius-card) - var(--border-width)) * 1.5) calc(calc(var(--radius-card) - var(--border-width)) * 1.5) 0 0}}
+/* Um botão posto no canto da caixa (filho direto, antes da prévia): a prévia guarda o lugar dele em cima E embaixo — o
+   que está no meio não sai do lugar, e o que é alto começa abaixo do botão. A moldura (`iframe`) é arrumada por quem a
+   põe. */
+.demo.demo-stacked > button ~ .demo-panel[data-panel="preview"]:not(:has(> iframe)) { padding-block:calc(var(--space-3) + var(--control-h-sm) + var(--space-3)); }
+@media (pointer:coarse) {
+  .demo.demo-stacked > button ~ .demo-panel[data-panel="preview"]:not(:has(> iframe)) { padding-block:calc(var(--space-3) + max(var(--control-h-sm), var(--target-min)) + var(--space-3)); } }
 .demo.demo-stacked > .demo-code { position:relative; display:block; overflow:visible; background:var(--card); }
 .demo.demo-stacked > .demo-code .code-block-wrap { position:relative; }
 .demo.demo-stacked > .demo-code .code-block { padding:var(--space-4) var(--space-3) calc(var(--space-3) + var(--space-05)); background:transparent; }
@@ -6940,11 +6950,13 @@ button.tag-main { cursor:pointer; }
    largura da coluna, e rola de lado por dentro. É o jeito de mercado para tabela de Markdown; a referência faz a tabela
    dela rolar dentro de uma caixa própria. O preço, mostrado na imagem aprovada: a tabela estreita não estica mais até a
    borda (fica do tamanho do texto). */
-.prose table { display:block; inline-size:max-content; max-inline-size:100%; overflow-x:auto; border-collapse:collapse; font-size:var(--text-sm); }
-.prose th,.prose td { padding:var(--space-2) var(--space-3); text-align:start; border-block-end:var(--border-width) solid transparent; }
+/* Só a tabela PURA, a do Markdown: a `Table`, a `DataGrid` e o calendário dentro de um texto são peças prontas, com a caixa e as
+   medidas delas. Sem isto, a grade encolhia ao texto e sobrava um vazio à direita (o Victor, 29/12/2026). */
+.prose table:where(:not(.table,.table-wrap *,.calendar *)) { display:block; inline-size:max-content; max-inline-size:100%; overflow-x:auto; border-collapse:collapse; font-size:var(--text-sm); }
+.prose :is(th,td):where(:not(.table *,.table-wrap *,.calendar *)) { padding:var(--space-2) var(--space-3); text-align:start; border-block-end:var(--border-width) solid transparent; }
 /* A divisão de dentro volta (ADR-0072, o Victor, 19/11/2026, *"Aprovo as três"*): a linha clara, o texto a 10%. */
-.prose th,.prose td { border-block-end-color:color-mix(in oklab,var(--foreground) 10%,transparent); }
-.prose th { color:var(--subtle-foreground); font-weight:var(--weight-semibold); }
+.prose :is(th,td):where(:not(.table *,.table-wrap *,.calendar *)) { border-block-end-color:color-mix(in oklab,var(--foreground) 10%,transparent); }
+.prose th:where(:not(.table *,.table-wrap *,.calendar *)) { color:var(--subtle-foreground); font-weight:var(--weight-semibold); }
 
 /* LISTA ORDENÁVEL (PLANO-1.0, item L3). Duas regras aqui não são decoração e quebram
    comportamento se saírem:
@@ -9368,7 +9380,7 @@ button.graph-node-body { cursor:pointer; }
 .pn-next { text-align:end; }
 .pn-nome { display:flex; align-items:center; gap:calc(var(--space-1) + var(--space-05)); min-inline-size:0; font-weight:var(--weight-medium); }
 .pn-next .pn-nome { justify-content:flex-end; }
-.pn-nome strong { font-weight:inherit; font-size:min(1em, (100cqi - var(--space-6)) / var(--g1-palavra, 1)); overflow-wrap:break-word; }
+.pn-nome strong { font-weight:inherit; font-size:min(var(--text-sm), (100cqi - var(--space-6)) / var(--g1-palavra, 1)); overflow-wrap:break-word; }
 /* ── O MOLDE NOVO (ADR-0067) ─────────────────────────────────────────────────────────────────
    O topo em duas linhas: em cima, a logo, o nome e a versão, a BUSCA no meio (como a da referência, 400 de
    largura) e as ações; embaixo, as áreas do site. */
@@ -10025,7 +10037,13 @@ button.graph-node-body { cursor:pointer; }
    larga o arranjo de hoje (a grade e a margem). Dentro dele os botões levam o fundo da peça que flutua, com a sombra
    pequena, como os da Introduction. */
 .page-head.g1-palco { position:relative; display:block; margin:0; padding:var(--space-8); overflow:hidden; border-radius:var(--radius-card);
-  background:var(--site-palco); color:var(--card-foreground); --secondary:var(--segment); }
+  background:var(--site-palco); color:var(--card-foreground); }
+/* A troca é dos botões e selos DO SITE, não da peça (item 38, 29/12/2026): o Playground (`.comp-teste`) fica fora e lê o
+   `--secondary` do tema e da marca, igual ao Usage — senão, no claro, o botão e o selo saíam brancos sobre branco. */
+.page-head.g1-palco > :not(.comp-teste) { --secondary:var(--segment); }
+/* E o campo: a área da peça é página, como a prévia do Usage (a regra das superfícies, ADR-0078). Sem isto, na Ember clara
+   o campo saía cinza no alto e branco embaixo, porque o Playground é um cartão. */
+.comp-teste-peca { --field-fill:var(--field-fill-page); --field-lift:var(--field-lift-page); }
 .g1-palco-texto { position:relative; z-index:1; min-inline-size:0; }
 .page-head.g1-palco h1 { margin:calc(var(--space-4) + var(--space-05)) 0 0; font-family:var(--font-heading); font-weight:var(--weight-extrabold);
   line-height:var(--leading-none); letter-spacing:calc(var(--tracking-tight) * 3); overflow-wrap:break-word;
@@ -10132,10 +10150,11 @@ button.graph-node-body { cursor:pointer; }
 @media (min-width:80em) { .site-shell:has(.g1-largo) > .content.content { grid-column:3 / 5; } }
 .app-shell-docs > .content > .g1-largo { max-inline-size:none; }
 
-/* O nome no cartão relacionado: a letra só diminui quando a maior palavra não cabe (o recheio dele é o do `componente.css`). */
-.comp-rel { container-type:inline-size; }
+/* O nome no cartão relacionado: a letra só diminui quando a maior palavra não cabe (o recheio dele é o do `componente.css`).
+   A medida é a da caixa do site em volta do cartão: dela saem o recheio do cartão, a borda transparente e o do nome. */
+.comp-rel-lugar { display:grid; min-inline-size:0; container-type:inline-size; }
 .comp-rel .comp-rel-nome { overflow-wrap:break-word;
-  font-size:min(var(--text-lg), (100cqi - 2 * (var(--space-2) + var(--space-05))) / var(--g1-palavra, 1)); }
+  font-size:min(var(--text-lg), (100cqi - 4 * var(--space-2) - 2 * var(--space-05) - 2 * var(--border-width)) / var(--g1-palavra, 1)); }
 
 /* Os cartões de "Related Components" (a página de componente, de padrão e de bloco; o arranjo está no `componente.css`):
    o foco no cartão inteiro. */
@@ -10815,6 +10834,20 @@ button.graph-node-body { cursor:pointer; }
 .comp-ex-frase { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-sm); font-weight:var(--weight-regular);
   color:var(--muted-foreground); }
 .comp-exemplo details[open] .comp-ex-frase { white-space:normal; }
+/* ABERTO, o título tem o recheio dele em cima e embaixo (o item 39, 29/12/2026): o acordeão grande zera o recheio de
+   cima e de baixo e centra pelo mínimo, e a frase que abre inteira passava do mínimo — o título encostava no teto. */
+.comp-exemplo details[open] .comp-ex-cabeca { padding-block:var(--space-4); }
+
+/* O "FULL WIDTH" NÃO FICA POR CIMA DO EXEMPLO (o item 39). A prévia comum guarda o lugar dele na própria caixa de exemplo
+   (`aurea.css`). A moldura que é PÁGINA inteira (AppShell, Sidebar, a abertura) começa abaixo do botão; a moldura de peça
+   centrada já tem o espaço dela, e não desce. A caixa de exemplo que está DENTRO de outra é a peça mostrada, e não ganha
+   o botão (ele tapava as abas dela). Quem cobra: `tests/visual/caixa-de-exemplo.spec.ts`. */
+.demo .demo > .tela-cheia-abrir { display:none; }
+.tela-cheia-abrir ~ .demo-panel > .demo-frame:is([src*="/appshell"], [src*="/sidebar"], [src*="/pattern-appshell"], [src*="/pattern-section"]) {
+  margin-block-start:calc(var(--space-3) + var(--control-h-sm) + var(--space-3)); }
+@media (pointer:coarse) {
+  .tela-cheia-abrir ~ .demo-panel > .demo-frame:is([src*="/appshell"], [src*="/sidebar"], [src*="/pattern-appshell"], [src*="/pattern-section"]) {
+    margin-block-start:calc(var(--space-3) + max(var(--control-h-sm), var(--target-min)) + var(--space-3)); } }
 
 /* 03 · Styling Reference: os nomes em chips que copiam, numa grade de rótulo (140) e chips. */
 .comp-chips { display:grid; grid-template-columns:calc(var(--space-12) * 3 - var(--space-1)) minmax(0, 1fr); gap:var(--space-3) var(--space-4);
@@ -11456,7 +11489,7 @@ button.graph-node-body { cursor:pointer; }
 /* O cartão que flutua: a cor da peça levantada e a sombra média (o mesmo da Introduction). */
 .inicio-flutua { background:var(--segment); box-shadow:var(--shadow-md); }
 /* No escuro, a letra apagada sobre o --segment lia 4,07:1 (o axe): nas peças erguidas, o texto a 80% sobre ele. */
-[data-theme="dark"] :is(.inicio-flutua, .inicio-barra, .inicio-teste, .inicio-baralho-lista :is(.active, [data-checked])):where(:not([data-theme="light"] *),[data-theme="light"] [data-theme="dark"] *) { --muted-foreground:color-mix(in oklab, var(--foreground) 80%, var(--segment)); }
+[data-theme="dark"] :is(.inicio-flutua, .inicio-peca-barra, .inicio-teste,.inicio-baralho-lista :is(.active, [data-checked])):where(:not([data-theme="light"] *),[data-theme="light"] [data-theme="dark"] *) { --muted-foreground:color-mix(in oklab, var(--foreground) 80%, var(--segment)); }
 .inicio-capsula { display:flex; align-items:center; gap:var(--space-3); padding:var(--space-2) var(--space-3) var(--space-2) var(--space-4); border-radius:var(--radius-full); }
 .inicio-aviso { padding-inline:var(--space-2) var(--space-4); font-size:var(--text-sm); font-weight:var(--weight-semibold); white-space:nowrap; }
 .inicio-chave { flex:1; font-size:var(--text-sm); font-weight:var(--weight-semibold); }
@@ -11464,8 +11497,10 @@ button.graph-node-body { cursor:pointer; }
 .inicio-quem { flex:1; min-inline-size:0; }
 .inicio-selo { display:inline-block; inline-size:var(--icon-sm); block-size:var(--icon-sm); margin-inline-start:var(--space-1); vertical-align:-0.15em; color:var(--primary-emphasis); }
 .inicio-bio { margin:var(--space-3) 0 0; font-size:var(--text-sm); }
-/* O `BottomNav` no palco: o lugar é do palco (a peça traz a margem e o "preso embaixo" de quando mora no pé da tela). */
-.inicio-peca .inicio-barra { position:static; margin:0; background:var(--segment); --bottomnav-surface:var(--segment); }
+/* O `BottomNav` no palco: o lugar é do palco (a peça traz a margem e o "preso embaixo" de quando mora no pé da tela); a
+   cor é a das peças erguidas, pela variável que a barra lê, posta no lugar dela. */
+.inicio-peca-barra { --card:var(--segment); }
+.inicio-peca .inicio-barra { position:static; margin:0; }
 .inicio-kpi { inline-size:100%; }
 
 /* ── AS SEÇÕES ───────────────────────────────────────────────────────────────────────────────────────────────────── */
@@ -11480,19 +11515,21 @@ button.graph-node-body { cursor:pointer; }
 
 /* AS CINCO FAMÍLIAS: o acordeão de lado tem NO MÍNIMO 600 de altura (`--space-24` × 6 + `--space-6`) e cresce com o
    conteúdo: com o texto espaçado (WCAG 1.4.12), a altura fixa cortava o campo do código. Quando vira o de pé (o contêiner
-   até 47.5rem, a regra da peça), a altura é a do conteúdo. */
+   até 47.5rem, a regra da peça), a altura é a do conteúdo. A altura mínima é da caixa do site: a peça toma a do pai. */
 .inicio-familias-lugar { container-type:inline-size; }
-.inicio-familias { display:flex; flex-direction:column; min-block-size:calc(var(--space-24) * 6 + var(--space-6)); block-size:auto; }
-.inicio-familias > .accordion-horizontal { flex:1 0 auto; block-size:auto; }
+.inicio-familias { display:grid; grid-template-columns:minmax(0, 1fr); min-block-size:calc(var(--space-24) * 6 + var(--space-6)); }
 @container (width <= 47.5rem) { .inicio-familias { min-block-size:0; } }
 /* A família aberta enche a faixa: as caixas dividem a sobra, sem vazio embaixo (o `::details-content` é a caixa que o
    navegador põe em volta do que o `details` abre). */
 .inicio-familias .accordion-item[open]::details-content { display:flex; flex:1; flex-direction:column; min-block-size:0; }
 .inicio-familias .accordion-item[open] .accordion-content { display:flex; flex:1; flex-direction:column; }
-/* Fechada: o número em cima, o ícone no MEIO (na mesma altura nas cinco, seja qual for o tamanho do nome) e o nome embaixo. */
+/* Fechada: o número em cima, o ícone no MEIO (na mesma altura nas cinco, seja qual for o tamanho do nome) e o nome embaixo.
+   O número e o pé (a caixa do nome) dividem a sobra em partes iguais; o nome encosta embaixo, sem esticar (esticado, o
+   giro mudava de centro). Aberta, a caixa do pé não existe. */
+.inicio-fam-pe { display:contents; }
 @container (width > 47.5rem) {
-  .inicio-familias .accordion-item:not([open]) > summary { display:grid; grid-template-rows:1fr auto 1fr; justify-items:start; align-items:start; }
-  .inicio-familias .accordion-item:not([open]) .inicio-fam-nome { align-self:end; }
+  .inicio-familias .accordion-item:not([open]) :is(.inicio-fam-n, .inicio-fam-pe) { flex:1 1 0; }
+  .inicio-familias .accordion-item:not([open]) .inicio-fam-pe { display:flex; flex-direction:column; justify-content:flex-end; align-items:flex-start; }
 }
 /* O nome de cada família (o `title` do item): o número, o ladrilho e o nome em pé; aberta, deitado e com a lista ao lado. */
 .inicio-familias .accordion-title { display:contents; }
@@ -11540,11 +11577,13 @@ button.graph-node-body { cursor:pointer; }
 .inicio-baralho-n { font-family:var(--font-code); font-size:var(--text-xs); color:var(--muted-foreground); }
 /* As cartas ficam uma sobre a outra na MESMA célula: a altura é um mínimo (520) e cresce com a carta de cima (o texto
    espaçado cortava o formulário na altura fixa). */
-.inicio-cartas { container-type:inline-size; display:grid; min-block-size:calc(var(--space-24) * 6 + var(--space-6)); }
-.inicio-carta { position:relative; grid-area:1 / 1; display:flex; flex-direction:column; margin-block:var(--space-16) var(--space-10);
+/* A sombra média da carta vai pela variável que o cartão lê; o miolo devolve a pequena ao que mora dentro. */
+.inicio-cartas { container-type:inline-size; display:grid; min-block-size:calc(var(--space-24) * 6 + var(--space-6)); --inicio-sombra-pequena:var(--shadow-sm); }
+.inicio-carta { position:relative; grid-area:1 / 1; display:grid; grid-template-columns:minmax(0, 1fr); margin-block:var(--space-16) var(--space-10);
   margin-inline-end:calc(var(--space-16) + var(--space-2));
-  min-block-size:calc(var(--space-24) * 5 + var(--space-10)); overflow:hidden; padding:var(--space-7); box-shadow:var(--shadow-md);
+  min-block-size:calc(var(--space-24) * 5 + var(--space-10)); --shadow-sm:var(--shadow-md);
   transform-origin:50% 100%; transition:transform calc(2 * var(--duration-slow)) var(--ease-emphasized), opacity var(--duration-slow); }
+.inicio-carta-miolo { display:flex; flex-direction:column; block-size:100%; padding:var(--space-7); --shadow-sm:var(--inicio-sombra-pequena); }
 .inicio-carta[data-pos="0"] { z-index:4; transform:none; }
 .inicio-carta[data-pos="1"] { z-index:3; transform:translate(calc(var(--space-6) + var(--space-05)), calc(-1 * (var(--space-5) + var(--space-05)))) rotate(3deg) scale(.96); }
 .inicio-carta[data-pos="2"] { z-index:2; transform:translate(calc(var(--space-12) + var(--space-05)), calc(-1 * (var(--space-10) + var(--space-05)))) rotate(6deg) scale(.92); }
@@ -11559,8 +11598,8 @@ button.graph-node-body { cursor:pointer; }
 .inicio-fantasma span:last-child { block-size:calc(var(--space-16) * 2 + var(--space-3)); border-radius:var(--radius-card); }
 .inicio-pilha { display:grid; gap:var(--space-3); }
 /* A carta enche a altura: os números esticam e os formulários ficam no meio, sem o vazio embaixo. */
-.inicio-carta > .inicio-carta-cabeca + * { flex:1; }
-.inicio-carta > .inicio-carta-cabeca + .inicio-pilha:not(.inicio-membros) { align-content:center; }
+.inicio-carta-miolo > .inicio-carta-cabeca + * { flex:1; }
+.inicio-carta-miolo > .inicio-carta-cabeca + .inicio-pilha:not(.inicio-membros) { align-content:center; }
 .inicio-kpis { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:var(--space-3); }
 .inicio-quem-linha { display:inline-flex; align-items:center; gap:var(--space-3); }
 /* A legenda da tabela dá o nome à região que rola; à vista, ela repetiria o "Workspace members" da linha de cima. */
@@ -11591,17 +11630,21 @@ button.graph-node-body { cursor:pointer; }
 [aria-pressed="true"] .inicio-visto { visibility:visible; }
 
 /* ── O ESCURO: o que tinha a mesma cor do fundo ganha fundo (ADR-0072: sem linha) ──────────────────────────────── */
-/* A marca escolhida sobre o cartão do "Try it here" (os dois eram o --segment). O seletor repete `.btn.toggle` para
-   passar a regra do estilo "neutral" da peça, que está na mesma camada. */
-[data-theme="dark"] .inicio-teste .btn.toggle.inicio-marca[aria-pressed="true"] { --pressed-bg:color-mix(in oklab, var(--foreground) 20%, var(--segment));
-  --pressed-bg-hover:color-mix(in oklab, var(--foreground) 26%, var(--segment)); }
+/* Cada cor vai pela variável que a peça lê, posta numa caixa do site em volta dela.
+   A marca escolhida sobre o cartão do "Try it here" (os dois eram o --segment): o ligado "neutral" da peça lê o --input.
+   Com o mouse em cima, a peça soma 9% do texto a ele: 18,68% + 9% sobre o resto dá os 26% do desenho. */
+.inicio-marcas-lugar { display:contents; }
+[data-theme="dark"] .inicio-marcas-lugar { --input:color-mix(in oklab, var(--foreground) 20%, var(--segment)); }
+@media (hover:hover) { [data-theme="dark"] .inicio-marcas-lugar:has([aria-pressed="true"]:hover) { --input:color-mix(in oklab, var(--foreground) 18.68%, var(--segment)); } }
 /* O aviso e os números sobre a carta do baralho. */
-[data-theme="dark"] .inicio-carta :is(.alert, .kpi) { background:var(--fill-2); }
+[data-theme="dark"] :is(.inicio-alerta, .inicio-kpis) { --card:var(--fill-2); }
 /* Nas caixas das famílias o cinza do botão (e o do "+2") era o da própria caixa: sobe para o --segment; a barra de
-   segmentos vai ao cartão. Só neles: nas teclas da lista, o --segment lia 4,07:1. */
-[data-theme="dark"] .inicio-dm :is(.btn, .avatar-count) { --secondary:var(--segment); --secondary-hover:color-mix(in oklab, var(--foreground) 8%, var(--segment)); }
-[data-theme="dark"] .inicio-dm .segmented { background:var(--card); }
-[data-theme="dark"] .inicio-dm .avatar-count { color:var(--foreground); }
+   segmentos vai ao cartão. Só nas caixas com botão: a trilha do controle deslizante e as teclas da lista leem a mesma
+   variável (nas teclas, o --segment lia 4,07:1). */
+[data-theme="dark"] .inicio-dm-botoes { --secondary:var(--segment); --secondary-hover:color-mix(in oklab, var(--foreground) 8%, var(--segment)); }
+[data-theme="dark"] .inicio-dm-seg { --muted:var(--card); }
+.inicio-avatares { display:flex; flex-direction:column; }
+[data-theme="dark"] .inicio-avatares { --secondary:var(--segment); --muted-foreground:var(--foreground); }
 
 /* ── ABAIXO DE 1024 (o desenho: 1100): as peças descem para baixo do texto, em fluxo; o baralho e o fecho em coluna ── */
 @media (width < 64em) {
@@ -11616,7 +11659,8 @@ button.graph-node-body { cursor:pointer; }
 @media (width < 48em) {
   .inicio-palco { padding:var(--space-7) var(--space-4); }
   .inicio-fim { padding:var(--space-7) var(--space-5); }
-  .inicio-carta { margin-inline-end:var(--space-6); padding:var(--space-4); }
+  .inicio-carta { margin-inline-end:var(--space-6); }
+  .inicio-carta-miolo { padding:var(--space-4); }
 }
 
 /* site-b/css/llms-txt.css */
@@ -11841,8 +11885,8 @@ button.graph-node-body { cursor:pointer; }
 /* Sem linha (ADR-0072): o que sumia na faixa ganha o fundo da cor do texto, nos dois temas e nas duas marcas. A barra dos
    gerenciadores era a cor da própria faixa no claro; no escuro, o cartão não escolhido é a cor do cartão, a mesma da
    faixa. O cartão escolhido continua o `--segment` da peça, que sobe. */
-.qs-gerenciador .segmented { background:var(--fill-1); }
-[data-theme="dark"] .qs-alvos .radio:not(:has(input:checked)) { background:var(--fill-1); }
+.qs-gerenciador { --muted:var(--fill-1); }
+[data-theme="dark"] .qs-trilho { --card:var(--fill-1); }
 
 /* site-b/css/recipe.css */
 /* A PÁGINA DE UMA RECEITA NO SITE B (05/11/2026, o S-11): o palco, a caixa e os cartões de "Built with." são os da página
@@ -12344,12 +12388,17 @@ button.graph-node-body { cursor:pointer; }
 .tk-sec[hidden], .tk-amostras [hidden] { display:none !important; }
 .tk-cabeca { margin:0; }
 .tk-texto { margin:0; color:var(--muted-foreground); font-size:var(--text-sm); }
+.tk-texto code { font-family:var(--font-code); white-space:nowrap; }
 .tk-grade-4 { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:var(--space-3); }
 .tk.card { display:flex; flex-direction:column; align-items:stretch; gap:var(--space-1); text-align:start; }
 .tk-nome { font-family:var(--font-code); font-size:var(--text-xs); font-weight:var(--weight-semibold); overflow-wrap:anywhere; }
 .tk-valor { font-family:var(--font-code); font-size:var(--text-xs); color:var(--muted-foreground); overflow-wrap:anywhere; }
-/* A amostra de cor: 84 de alto (--space-20 + --space-1), canto 16 (--radius-lg). Sem contorno (ADR-0072), como o desenho. */
-.tk-amostra { display:block; block-size:calc(var(--space-20) + var(--space-1)); margin-block-end:var(--space-2); border-radius:var(--radius-lg); }
+/* A amostra de cor: 84 de alto (--space-20 + --space-1). Sem contorno (ADR-0072): a cor fica dentro de uma moldura LISA, o
+   --fill-3 (o Victor, 29/12/2026: o xadrez da primeira versão chamava mais atenção que a cor). Toda cor das doze se
+   distingue dela, nos dois temas e em toda marca. */
+.tk-amostra { display:block; block-size:calc(var(--space-20) + var(--space-1)); margin-block-end:var(--space-2); border-radius:var(--radius-card);
+  padding:var(--space-2);
+  background:linear-gradient(var(--tk-cor), var(--tk-cor)) content-box, var(--fill-3); }
 
 .tk-escala.card { display:grid; gap:var(--space-3); }
 .tk-escala-topo { display:flex; justify-content:space-between; gap:var(--space-2); font-size:var(--text-sm); }
@@ -12364,13 +12413,15 @@ button.graph-node-body { cursor:pointer; }
 .tk-marca.card { align-items:center; text-align:center; gap:var(--space-2); }
 .tk-marca b { font-size:var(--text-sm); }
 
-.tk-raios { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:var(--space-3); }
+/* A amostra de canto é grande: 96 de alto (--space-24) e a largura do cartão. Menor que isso, 22, 32 e a cápsula
+   saíam iguais (o canto não passa da metade da altura). */
+.tk-raios { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:var(--space-3); }
 .tk-raio-cartao.card { align-items:center; text-align:center; }
-.tk-raio { display:block; inline-size:var(--space-16); block-size:var(--space-12); margin-block-end:var(--space-2); background:var(--primary); }
+.tk-raio { display:block; inline-size:100%; block-size:var(--space-24); margin-block-end:var(--space-2); background:var(--primary); }
 
 /* As linhas que copiam: o nome, a barra (ou a letra) e o valor; 40 de alto (--control-h-lg). */
 .tk-linhas.card { display:grid; gap:var(--space-05); }
-.tk-linha { display:grid; grid-template-columns:calc(var(--space-12) * 3) minmax(0,1fr) calc(var(--space-20) + var(--space-2)); align-items:center; gap:var(--space-3);
+.tk-linha { display:grid; grid-template-columns:minmax(0,calc(var(--space-12) * 3)) minmax(0,1fr) calc(var(--space-20) + var(--space-2)); align-items:center; gap:var(--space-3);
   min-block-size:var(--control-h-lg); padding:var(--space-1) var(--space-3); border:0; border-radius:var(--radius-full); background:transparent;
   color:inherit; font:inherit; text-align:start; cursor:pointer; }
 @media (hover:hover) { .tk-linha:hover { background:var(--fill-1); } }
@@ -12382,7 +12433,8 @@ button.graph-node-body { cursor:pointer; }
 .tk-aa { font-size:var(--text-4xl); line-height:1; }
 .tk-dois { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--space-3); align-items:start; }
 
-.tk-mov { display:grid; grid-template-columns:calc(var(--space-12) * 3) minmax(0,1fr) auto; align-items:center; gap:var(--space-3); padding:var(--space-1) 0; }
+/* A coluna do nome tem 240 (--space-12 × 5): o valor da curva ("cubic-bezier(0.2,0.8,0.2,1)") não tem onde quebrar. */
+.tk-mov { display:grid; grid-template-columns:minmax(0,calc(var(--space-12) * 5)) minmax(0,1fr) auto; align-items:center; gap:var(--space-3); padding:var(--space-1) 0; }
 .tk-mov-nome { display:grid; gap:var(--space-05); padding:var(--space-1) var(--space-3); border:0; border-radius:var(--radius-lg); background:none; color:inherit; font:inherit;
   text-align:start; cursor:pointer; }
 @media (hover:hover) { .tk-mov-nome:hover { background:var(--fill-1); } }
@@ -12409,16 +12461,22 @@ button.graph-node-body { cursor:pointer; }
 .tk-vazio[hidden] { display:none; }
 .tk-vazio .empty-title { font-family:var(--font-heading); font-size:var(--text-2xl); font-weight:var(--weight-bold); }
 
-@container (width <= 860px) { .tk-marcas, .tk-raios { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+/* As escalas em duas colunas: em quatro, "success-400" não cabia embaixo do tom e quebrava no meio. */
+.tk-escalas { grid-template-columns:repeat(2, minmax(0,1fr)); }
+@container (width <= 860px) { .tk-marcas { grid-template-columns:repeat(4, minmax(0,1fr)); } }
 @container (width <= 760px) {
   .tk-grade-4 { grid-template-columns:repeat(2, minmax(0,1fr)); }
   .tk-dois, .tk-sombras.card { grid-template-columns:minmax(0,1fr); }
   .tk-marcas, .tk-raios { grid-template-columns:repeat(3, minmax(0,1fr)); }
   .tk-pesos { grid-template-columns:repeat(3, minmax(0,1fr)); }
 }
+@container (width <= 640px) { .tk-escalas { grid-template-columns:minmax(0,1fr); } }
 @container (width <= 480px) {
-  .tk-linha { grid-template-columns:calc(var(--space-12) * 2 + var(--space-6)) minmax(0,1fr); }
-  .tk-linha .tk-valor { display:none; }
+  .tk-raios { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  /* No celular a linha vira duas: o nome e o valor em cima, a barra (ou a letra) embaixo. O valor não some. */
+  .tk-linha { grid-template-columns:minmax(0,1fr) auto; row-gap:var(--space-1); border-radius:var(--radius-lg); }
+  .tk-linha .tk-valor { grid-column:2; grid-row:1; }
+  .tk-linha > .tk-barra-trilho, .tk-linha > .tk-letra { grid-column:1 / -1; grid-row:2; }
   .tk-mov { grid-template-columns:minmax(0,1fr) auto; }
   .tk-mov .tk-trilho { grid-column:1 / -1; grid-row:2; }
 }

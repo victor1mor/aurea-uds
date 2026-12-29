@@ -7,7 +7,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 ## Getting Started
 - [Introduction](https://aureauds.dev/getting-started.md): An open-source design system with one look for the web and for React Native, with contrast measured in every theme and brand.
 - [Quick Start](https://aureauds.dev/docs-quick-start.md): Install the packages, load the fonts before the core, and wrap the app in the provider.
-- [Design Principles](https://aureauds.dev/docs-design-principles.md): The ten rules behind every Aurea component, and how each one is checked.
+- [Design Principles](https://aureauds.dev/docs-design-principles.md): The rules behind every Aurea component, and how each one is checked.
 - [Frameworks](https://aureauds.dev/docs-frameworks.md): Use Aurea with Next.js, Vite, plain HTML or React Native.
 - [Showcase](https://aureauds.dev/docs-showcase.md): What is built with Aurea today, and how to get your project listed here.
 - [Roadmap](https://aureauds.dev/docs-roadmap.md): Where Aurea stands, and what has to be true before version 1.0.
@@ -473,6 +473,7 @@ Every page below is Markdown. The whole documentation in one file: https://aurea
 - [Observability · ops](https://aureauds.dev/recipe-observability-ops.md)
 
 ## Releases
+- [v0.118.0](https://aureauds.dev/release-v0-118-0.md): DataGrid keeps your page and never gets stuck on select all, option groups work inside any layout, and Field names its control on server pages.
 - [v0.117.0](https://aureauds.dev/release-v0-117-0.md): Forms send what was chosen, dates can be typed on a phone, comboboxes match by value, and a loading button keeps its focus.
 - [v0.116.1](https://aureauds.dev/release-v0-116-1.md): The native DatePicker and hold-to-confirm button are named correctly in the browser, the web calendar fits narrow spaces, and chart labels keep their colour with Recharts 3.11.
 - [v0.116.0](https://aureauds.dev/release-v0-116-0.md): The native DatePicker opens Aurea's own calendar and time picker in the browser, and the elastic Slider stretches in Firefox.
