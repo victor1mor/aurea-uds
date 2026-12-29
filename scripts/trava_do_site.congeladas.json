@@ -729,6 +729,15 @@
     "scripts/build-catalog.mjs · .cat-vazio .empty-title {font-family, font-size, font-weight}",
     "scripts/build-catalog.mjs · .cat-vazio .empty-state p {font-size}"
    ]
+  },
+  "leva 3 da 1.0 (29/12/2026)": {
+   "motivo": "Decisão do Victor, 29/12/2026 (\"Aceito\"), à pergunta com as quatro linhas: no Início, a família aberta enche a faixa, sem vazio embaixo; no Quick Start, no celular com a letra muito grande, nenhuma palavra parte. O visual foi aprovado por ele olhando no mesmo dia. Sai daqui quando o acordeão de lado, o cartão de escolha e o SegmentedControl tiverem a opção.",
+   "regras": [
+    "apps/catalog/site-b/css/inicio.css · .inicio-familias .accordion-item[open] .accordion-content {display, flex, flex-direction}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-familias .accordion-item[open]::details-content {display, flex, flex-direction, min-block-size}",
+    "apps/catalog/site-b/css/quick-start.css · .qs-alvos .radio {flex-wrap, gap, padding}",
+    "apps/catalog/site-b/css/quick-start.css · .qs-gerenciador .segmented {border-radius, corner-shape, flex-wrap}"
+   ]
   }
  }
 }

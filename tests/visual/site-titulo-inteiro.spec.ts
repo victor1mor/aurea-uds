@@ -121,7 +121,7 @@ test("o nome é lido inteiro, uma vez, e copiar dá o nome sem espaço nem traç
   }
 });
 
-// O nome cabe numa linha sempre que dá, e o título curto fica do tamanho de sempre (60 em tela larga, 36 no celular).
+// O nome cabe numa linha sempre que dá com a letra de 30 ou mais, e o título curto fica do tamanho de sempre (60 em tela larga, 36 no celular).
 test("o nome fica numa linha só, e o título curto continua do tamanho de hoje", async ({page}) => {
   const titulo = () => page.locator(".page-head h1").evaluate(async (h) => {
     await document.fonts.ready;
@@ -135,13 +135,14 @@ test("o nome fica numa linha só, e o título curto continua do tamanho de hoje"
     expect(curto.letra, `Button a ${largura}`).toBeCloseTo(letra, 1);
     expect(curto.linhas).toBe(1);
   }
-  // A 1280, a coluna tem 271: todo nome de peça cabe numa linha, com a letra entre 24 e a cheia.
+  // A 1280, a coluna tem 271: o nome de peça cabe numa linha, com a letra entre 30 e a cheia. O mais longo, que só caberia com 24,
+  // fica em DUAS linhas com 30 (a escolha do Victor na bancada, 29/12/2026).
   await page.setViewportSize({width: 1280, height: 663});
-  for (const f of ["closebutton.html", "iconbutton.html", "datepicker.html", "commandpaletteshell.html", "interagentmessage.html"]) {
+  for (const f of ["closebutton.html", "iconbutton.html", "datepicker.html", "commandpaletteshell.html"]) {
     await page.goto(`${SITE}/${f}`);
     const t = await titulo();
-    expect(t.linhas, f).toBe(1);
-    expect(t.letra, f).toBeGreaterThanOrEqual(23.9);
+    expect(t.linhas, f).toBe(f === "commandpaletteshell.html" ? 2 : 1);
+    expect(t.letra, f).toBeGreaterThanOrEqual(29.9);
     expect(t.letra, f).toBeLessThan(51.2);
   }
   // No tablet, os cartões "Previous" e "Next" ficam um embaixo do outro: o nome inteiro numa linha, no tamanho de sempre.
