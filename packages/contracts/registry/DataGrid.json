@@ -99,19 +99,25 @@
       "name": "columns",
       "type": "Array<ColumnDef<T, any>>",
       "default": "—",
-      "description": "TanStack Table column definitions, re-exported from this subpath so you do not add the dependency yourself. Where the grid needs the name of a column as text — the column picker and the resize handle — it takes `header` when that is a string, otherwise `meta.label`, otherwise the column `id`. So give `meta: { label }` to a column whose `header` is a function. A `cell` function written inline is a new component on every render: what it draws is mounted again, and a button or field inside loses focus. Keep `columns` outside your component, or memoize it."
+      "description": "TanStack Table column definitions, re-exported from this subpath so you do not add the dependency yourself. Where the grid needs the name of a column as text — the column picker and the resize handle — it takes `header` when that is a string, otherwise `meta.label`, otherwise the column `id`. So give `meta: { label }` to a column whose `header` is a function. A `cell` function written inline is a new component on every render: what it draws is mounted again, and a button or field inside loses focus. Keep `columns` outside your component, or memoize it, and put on the row whatever a cell needs that changes."
     },
     {
       "name": "getRowId",
       "type": "(row: T, index: number) => string",
       "default": "—",
-      "description": "Pass it whenever `selectable` is on. Without a stable id TanStack keys selection by INDEX, so replacing or reordering `data` makes a checkbox follow the position and tick a different record. The grid covers the safe half on its own — it clears the selection when `data` changes — but only an id makes selection survive the change."
+      "description": "Pass it whenever `selectable` is on. Without a stable id TanStack keys selection by INDEX, so replacing or reordering `data` makes a checkbox follow the position and tick a different record. The grid covers the safe half on its own — it clears the selection when the rows in `data` change (a new array with the same rows in the same order is not a change) — but only an id makes selection survive the change."
     },
     {
       "name": "selectable",
       "type": "boolean",
       "default": "false",
-      "description": "Adds the checkbox column, header included. The header box selects every row; with some rows selected it shows the indeterminate dash."
+      "description": "Adds the checkbox column, header included. The header box selects every row the search and the filters leave, on every page; with some rows selected it shows the indeterminate dash. Pressing it always does something: it selects what is missing and, when there is nothing left to select, it clears — including after your app refused or ignored part of the last request."
+    },
+    {
+      "name": "isRowSelectable",
+      "type": "(row: T) => boolean",
+      "default": "every row",
+      "description": "With `selectable`, says which rows the person can select. The others show a disabled checkbox, are left out of the header box's count and are not changed by it; one you already put in `rowSelection` stays selected."
     },
     {
       "name": "onSelectionChange",
@@ -147,13 +153,13 @@
       "name": "page",
       "type": "number",
       "default": "—",
-      "description": "Controlled page, 1-based — the same counting the visible Pagination uses, not the engine's 0-based index. A position in a list, not a dimension."
+      "description": "Controlled page, 1-based — the same counting the visible Pagination uses, not the engine's 0-based index. A position in a list, not a dimension. You still hear from the grid when the search, a filter or the sort changes, or when the list shrinks and this page stops existing: `onPageChange` gets the page to show."
     },
     {
       "name": "onPageChange",
       "type": "(page: number) => void",
       "default": "—",
-      "description": "Receives the 1-based page the reader asked for."
+      "description": "Receives the 1-based page the reader asked for, or the page the grid needs to show after the search, a filter, the sort or the size of the list changed."
     },
     {
       "name": "rowSelection",
@@ -285,7 +291,7 @@
       "name": "renderDetail",
       "type": "(row: T) => ReactNode",
       "default": "—",
-      "description": "Adds a trailing column with a Details button per row, and opens what you return in a panel BESIDE the list — the list stays on screen, which is the point. The trigger is a button and not a clickable row: a row is not a focus target, and turning it into one means inventing a role, a tabindex and a key that a button already is. The button is out of the Tab order, like the checkboxes: Enter on its cell reaches it. Closed, nothing changes on screen. After the panel is closed by its X, the focus goes back to the Details cell of that row, once the panel is gone and without scrolling; if your app put the focus somewhere else (a search field, a `ConfirmDialog` still open), it stays there."
+      "description": "Adds a trailing column with a Details button per row, and opens what you return in a panel BESIDE the list — the list stays on screen, which is the point. The trigger is a button and not a clickable row: a row is not a focus target, and turning it into one means inventing a role, a tabindex and a key that a button already is. The button is out of the Tab order, like the checkboxes: Enter on its cell reaches it. Closed, nothing changes on screen. Each row gets its own panel content, so what was typed for one row does not appear on the next; if the focus was in the panel when the row changed, it goes to the control in the same place. Pass `getRowId` with it. After the panel is closed by its X, the focus goes back to the Details cell of that row, once the panel is gone and without scrolling; if your app put the focus somewhere else (a search field, a `ConfirmDialog` still open), it stays there."
     },
     {
       "name": "detailRowId",
@@ -315,7 +321,7 @@
       "name": "pageSize",
       "type": "number",
       "default": "—",
-      "description": "Rows per page; passing it is what turns pagination on. A count of rows, not a dimension — there is nothing to measure here."
+      "description": "Rows per page; passing it is what turns pagination on. A count of rows, not a dimension — there is nothing to measure here. Redrawing, or replacing `data`, keeps the reader on the same page. It goes back to the first when the search, a filter or the sort changes, and to the last one that exists when the list shrinks under it. Under `manualPagination` the page is yours."
     },
     {
       "name": "label",

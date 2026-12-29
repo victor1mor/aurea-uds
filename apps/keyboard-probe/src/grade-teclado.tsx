@@ -16,6 +16,7 @@ import {Checkbox} from "@base-ui/react/checkbox";
 import {AureaProvider, Button, Combobox, ConfirmDialog, ContextMenu, Dialog, Drawer, MultiCombobox, Select, Tooltip} from "@aurea-uds/react";
 import {DataGrid} from "@aurea-uds/react/data-grid";
 import "@aurea-uds/core/css";
+import {Uso} from "./grade-uso";
 
 const q = new URLSearchParams(location.search);
 const forma = q.get("forma") ?? "simples";
@@ -146,7 +147,7 @@ function App() {
 const dentro = q.get("dentro");
 function Pagina() {
   const [aberta, setAberta] = useState(true);
-  const miolo = q.get("app") ? <App /> : <Grade />;
+  const miolo = q.get("caso") ? <Uso /> : q.get("app") ? <App /> : <Grade />;
   if (dentro === "dialog") return <Dialog open={aberta} title="Agents" size="lg" onClose={() => setAberta(false)}>{miolo}</Dialog>;
   if (dentro === "drawer") return <Drawer open={aberta} title="Agents" onClose={() => setAberta(false)}>{miolo}</Drawer>;
   return <main style={{padding: "var(--space-6)", display: "grid", gap: "var(--space-4)"}}>
