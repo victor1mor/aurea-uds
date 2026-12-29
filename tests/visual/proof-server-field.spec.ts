@@ -16,6 +16,7 @@ async function abrir(page: Page, url: string) {
   await page.goto(url, {waitUntil: "networkidle"});
   // hidratou: o embrulho do app só se liga depois do primeiro desenho no navegador
   await expect(page.locator('[data-campo="embrulhoInput"] label[for]')).toHaveCount(1);
+  await expect(page.locator('[data-campo="suspenseLento"] label[for]')).toHaveCount(1); // e a peça que vem depois
   return erros;
 }
 
@@ -61,7 +62,7 @@ for (const [url, onde] of [[SERVIDOR, "servidor"], [CLIENTE, "cliente"]] as cons
       ["nativoInput", "input"], ["nativoSelect", "select"], ["nativoTexto", "textarea"],
       ["caixaDiv", "input"], ["caixaStack", "button.select-trigger"], ["caixaGrupo", "input"], ["embrulhoInput", "input"],
       ["embrulhoSelect", "button.select-trigger"], ["embrulhoNumero", "input.number-field-input"], ["embrulhoServidor", "button.select-trigger"],
-      ["embrulhoNaCaixa", "button.select-trigger"], ["embrulhoCalendario", "button.select-trigger"],
+      ["embrulhoNaCaixa", "button.select-trigger"], ["embrulhoCalendario", "button.select-trigger"], ["suspense", "input"], ["suspenseLento", "input"],
     ];
     // a data e a hora: o grupo das partes é quem leva o nome e a frase
     for (const campo of ["embrulhoData", "embrulhoHora"]) {
@@ -165,3 +166,34 @@ test("o HTML do servidor é o mesmo nas duas páginas, campo a campo", async ({p
   expect(servidor.embrulhoServidor).toContain("<label for=");
   expect(semEsses(servidor)).toEqual(semEsses(cliente));
 });
+
+// A peça atrás de um `Suspense` que ainda não chegou ao navegador: só o lugar dela espera (ou, no servidor, fica o HTML que
+// já veio), o resto da página está de pé, não há aviso de hidratação, e ao chegar o campo se liga.
+for (const [url, onde] of [[SERVIDOR, "servidor"], [CLIENTE, "cliente"]] as const) {
+  test(`${onde}: a peça que demora não derruba a página nem avisa`, async ({page}) => {
+    let soltar!: () => void, atrasados = 0;
+    const solta = new Promise<void>((ok) => { soltar = ok; });
+    await page.route("**/_next/static/chunks/*.js", async (rota) => {
+      const resposta = await rota.fetch();
+      if ((await resposta.text()).includes("data-lenta")) { atrasados++; await solta; }
+      await rota.fulfill({response: resposta});
+    });
+    const erros: string[] = [];
+    page.on("pageerror", (e) => erros.push(e.message));
+    page.on("console", (m) => ["error", "warning"].includes(m.type()) && !m.text().includes("404") && erros.push(m.text()));
+    await page.goto(url);
+    // o resto hidratou e se ligou com o pedaço ainda na estrada
+    await expect(page.locator('[data-campo="embrulhoInput"] label[for]')).toHaveCount(1);
+    await expect.poll(() => atrasados).toBe(1);
+    await page.waitForTimeout(300);
+    await expect(page.locator('[data-campo="input"] input')).toBeVisible();
+    // o HTML que veio do servidor fica na tela: o campo não vira "carregando" para depois voltar
+    await expect(page.locator('[data-campo="suspenseLento"] input')).toBeVisible();
+    await expect(page.locator('[data-campo="suspenseLento"]')).not.toContainText("so o campo");
+    soltar();
+    const campo = page.locator('[data-campo="suspenseLento"] input');
+    await expect(campo).toHaveAccessibleName(/^Rotulo suspenseLento/);
+    await expect(campo).toHaveAccessibleDescription("Dica suspenseLento Erro suspenseLento");
+    expect(erros).toEqual([]);
+  });
+}

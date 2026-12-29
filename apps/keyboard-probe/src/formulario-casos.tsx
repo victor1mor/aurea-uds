@@ -531,7 +531,22 @@ function AoEscolher() {
   return <Form ref={f} onSubmit={guardar}><T id="x"><Field label="X" name="x">{pecas[peca]}</Field></T></Form>;
 }
 
+/** O envio adiado (item 8b): o Enter sem botão, o `requestSubmit` duas vezes e o formulário que sai no meio. */
+function EnvioAdiado() {
+  const peca = q.get("peca") ?? "enter";
+  const f = useRef<HTMLFormElement>(null);
+  const [aberto, setAberto] = useState(true);
+  const envia = () => f.current!.requestSubmit();
+  if (!aberto) return <p>closed</p>;
+  return <Form ref={f} onSubmit={guardar}>
+    <T id="x"><Field label="X" name="x">{peca === "enter" ? <Input />
+      : <Select items={CIDADES} defaultValue="sp" onValueChange={() => { envia(); if (peca === "duas") envia(); else setAberto(false); }} />}</Field></T>
+    {peca === "duas" && <Button onClick={() => { envia(); envia(); }}>Twice</Button>}
+  </Form>;
+}
+
 export const CASOS: Record<string, () => ReactNode> = {
+  "envio-adiado": () => <EnvioAdiado />,
   "recusa-em": () => <RecusaEm />,
   "pelo-app": () => <PeloApp />,
   "ao-escolher": () => <AoEscolher />,

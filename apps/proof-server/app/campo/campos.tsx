@@ -5,6 +5,8 @@ import {Card, Checkbox, CheckboxGroup, ColorField, ColorPicker, Combobox, Field,
   Textarea} from "@aurea-uds/react";
 import {DatePicker} from "@aurea-uds/react/calendar";
 import {DateField, TimeField} from "@aurea-uds/react/inputs";
+import {Suspense} from "react";
+import {Preguicosa} from "./preguicosa";
 import {MeuCalendario, MeuCheckbox, MeuDia, MeuInput, MeuNumero, MeuPar, MeuSelect, MinhaHora} from "./embrulhos";
 
 export const cidades = [{value: "sp", label: "São Paulo"}, {value: "rj", label: "Rio"}];
@@ -31,7 +33,9 @@ const EM_VOLTA: [string, React.ReactElement][] = [
   ["caixaCard", <Card><Checkbox label="Aceito"/></Card>], ["caixaDupla", <div><span><Switch label="Ligado"/></span></div>],
   ["caixaGrupo", <div><InputGroup><InputGroupAddon>@</InputGroupAddon><Input/></InputGroup></div>],
   ["embrulhoInput", <MeuInput/>], ["embrulhoSelect", <MeuSelect/>], ["embrulhoCaixa", <MeuCheckbox label="Aceito"/>],
-  ["embrulhoNumero", <MeuNumero/>], ["embrulhoData", <MeuDia/>], ["embrulhoHora", <MinhaHora/>], ["embrulhoCalendario", <MeuCalendario/>], ["embrulhoServidor", <CidadeSemDiretiva/>], ["embrulhoNaCaixa", <div><MeuSelect/></div>],
+  ["embrulhoNumero", <MeuNumero/>], ["suspense", <Suspense fallback={<i>so o campo</i>}><Input/></Suspense>],
+  ["suspenseLento", <Suspense fallback={<i>so o campo</i>}><Preguicosa/></Suspense>],
+  ["embrulhoData", <MeuDia/>], ["embrulhoHora", <MinhaHora/>], ["embrulhoCalendario", <MeuCalendario/>], ["embrulhoServidor", <CidadeSemDiretiva/>], ["embrulhoNaCaixa", <div><MeuSelect/></div>],
 ];
 
 export function Campos() {

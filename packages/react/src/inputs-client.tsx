@@ -627,14 +627,14 @@ function abrirTipo(el:Elemento):Elemento{
   const tipo=abrir(el.type) as Elemento["type"];
   return tipo===el.type?el:React.createElement(tipo as React.ElementType,{...el.props,key:el.key??undefined}) as Elemento;
 }
-/** O único elemento de uma lista de filhos (sem contar o vazio), como ele está escrito e já aberto. */
-function unicoNoLugar(filhos:unknown):{escrito:unknown;elemento:Elemento}|null{
+/** O único elemento de uma lista de filhos (sem contar o vazio), como ele está escrito e já aberto; `fechado`, sem abrir. */
+function unicoNoLugar(filhos:unknown,fechado:boolean):{escrito:unknown;elemento:Elemento}|null{
   const achados:{escrito:unknown;no:unknown}[]=[];
   const ver=(f:unknown)=>{if(Array.isArray(f))return f.forEach(ver);
-    if(f===null||f===undefined||typeof f==="boolean"||f==="")return;achados.push({escrito:f,no:abrir(f)})};
+    if(f===null||f===undefined||typeof f==="boolean"||f==="")return;achados.push({escrito:f,no:fechado?f:abrir(f)})};
   ver(filhos);
   const [a,...resto]=achados;
-  return a&&!resto.length&&React.isValidElement(a.no)?{escrito:a.escrito,elemento:abrirTipo(a.no as Elemento)}:null;
+  return a&&!resto.length&&React.isValidElement(a.no)?{escrito:a.escrito,elemento:fechado?a.no as Elemento:abrirTipo(a.no as Elemento)}:null;
 }
 const trocarNoLugar=(filhos:unknown,de:unknown,para:unknown):unknown=>
   filhos===de?para:Array.isArray(filhos)?filhos.map(f=>trocarNoLugar(f,de,para)):filhos;
@@ -661,28 +661,36 @@ function ehCaixa(el:Elemento):boolean{
 }
 type Achado={alvo:Elemento;refazer:(novo:ReactNode)=>ReactNode;
   /** A caixa, o rádio e a chave já desenhados: o rótulo deles os nomeia. */
-  comRotulo?:boolean;naCaixa?:boolean};
+  comRotulo?:boolean;naCaixa?:boolean;
+  /** Atrás de um limite do app: só se liga depois de desenhado. */
+  depois?:boolean};
 const comoVeio=(n:ReactNode)=>n;
-function acharDentro(el:Elemento):Achado|null{
+// As caixas sem marcação que não seguram o que carrega. As outras (`Suspense`, `Activity`) são LIMITES do app.
+const TRANSPARENTES:unknown[]=[React.Fragment,React.StrictMode,React.Profiler];
+function acharDentro(el:Elemento,atras=false):Achado|null{
+  // Através de um limite o `Field` não abre nada: quem carrega e falha é a peça, ali dentro (se o `Field` a abrisse, quem
+  // suspendia era ele, e o `fallback` de fora tomava a tela), e o servidor e o navegador desenham o mesmo. O controle se
+  // liga depois, pelo DOM, como o embrulho do app.
+  const depois=atras||(typeof el.type==="symbol"&&!TRANSPARENTES.includes(el.type));
   // Marcação pura numa página de servidor: chega o `<label>` pronto da caixa, do rádio ou da chave.
   if(el.type==="label"&&["checkbox","switch","radio"].some(c=>temClasse(el,c))){
     const filhos=React.Children.toArray(el.props.children as ReactNode);
     const campo=filhos.find(f=>React.isValidElement(f)&&f.type==="input") as Elemento|undefined;
-    return campo?{alvo:campo,comRotulo:true,refazer:novo=>React.cloneElement(el,undefined,...filhos.map(f=>f===campo?novo:f))}:null;
+    return campo?{alvo:campo,comRotulo:true,depois,refazer:novo=>React.cloneElement(el,undefined,...filhos.map(f=>f===campo?novo:f))}:null;
   }
   // E o `InputGroup`, que também é marcação pura: o grupo pronto volta a ser a peça, para receber o que a da página de
   // cliente recebe.
   if(el.type==="div"&&temClasse(el,"input-group")){
     const {className,...props}=el.props;
     const resto=String(className).split(" ").filter(c=>c!=="input-group").join(" ")||undefined;
-    return {alvo:React.createElement(InputGroup,{...props,className:resto,key:el.key??undefined}) as unknown as Elemento,refazer:comoVeio};
+    return {alvo:React.createElement(InputGroup,{...props,className:resto,key:el.key??undefined}) as unknown as Elemento,depois,refazer:comoVeio};
   }
   if(!ehCaixa(el))return (typeof el.type==="string"?["input","textarea","select"].includes(el.type)&&el.props.type!=="hidden"
-    :ehCampoDaCasa(el.type)||ehDoApp(el.type))?{alvo:el,refazer:comoVeio}:null;
-  const filho=unicoNoLugar(el.props.children);
-  const dentro=filho&&acharDentro(filho.elemento);
+    :ehCampoDaCasa(el.type)||ehDoApp(el.type))?{alvo:el,depois,refazer:comoVeio}:null;
+  const filho=unicoNoLugar(el.props.children,depois);
+  const dentro=filho&&acharDentro(filho.elemento,depois);
   if(!filho||!dentro)return null;
-  return {...dentro,naCaixa:true,refazer:novo=>{
+  return {...dentro,naCaixa:dentro.naCaixa||typeof el.type!=="symbol",refazer:novo=>{
     const filhos=trocarNoLugar(el.props.children,filho.escrito,dentro.refazer(novo));
     return React.cloneElement(el,undefined,...(Array.isArray(filhos)?filhos:[filhos]) as ReactNode[]);
   }};
@@ -721,18 +729,21 @@ function olharDentro(raiz:HTMLElement,id:string,idRotulo:string,antes:Visto|null
   return {tipo,chegou:!!comId||area.some(c=>[c,...c.querySelectorAll("[aria-labelledby]")].some(e=>e.getAttribute("aria-labelledby")?.split(" ").includes(idRotulo))),
     rotulavel:!!comId?.matches('input:not([type="hidden"]),select,textarea,button')};
 }
-function useControleEmbrulhado(raiz:React.RefObject<HTMLDivElement|null>,ligado:boolean,id:string,idRotulo:string):Visto|null{
+function useControleEmbrulhado(raiz:React.RefObject<HTMLDivElement|null>,ligado:boolean,id:string,idRotulo:string,atrasDeLimite:boolean):Visto|null{
   const [visto,setVisto]=React.useState<Visto|null>(null);
   React.useLayoutEffect(()=>{
     const no=raiz.current;if(!ligado||!no)return;
-    const olhar=()=>setVisto(antes=>{const agora=olharDentro(no,id,idRotulo,antes);
+    const guardar=()=>setVisto(antes=>{const agora=olharDentro(no,id,idRotulo,antes);
       return agora&&antes&&agora.tipo===antes.tipo&&agora.chegou===antes.chegou&&agora.rotulavel===antes.rotulavel?antes:agora});
+    // Atrás de um limite, em transição: o `Suspense` que o servidor mandou pronto ainda pode estar por hidratar, e uma
+    // atualização comum nele faz o React jogar fora o HTML e avisar. Só ali: as transições esperam umas pelas outras.
+    const olhar=atrasDeLimite?()=>React.startTransition(guardar):guardar;
     olhar();
     const Vigia=no.ownerDocument.defaultView?.MutationObserver??MutationObserver;
     const vigia=new Vigia(olhar); // o controle que aparece depois (a lista que ainda carregava)
     vigia.observe(no,{subtree:true,childList:true,attributes:true,attributeFilter:["id","aria-labelledby"]});
     return ()=>vigia.disconnect();
-  },[raiz,ligado,id,idRotulo]);
+  },[raiz,ligado,id,idRotulo,atrasDeLimite]);
   return ligado?visto:null;
 }
 
@@ -905,18 +916,19 @@ export function Field({label,hint,description,error,children,className,id,name,o
   // A leitura é do TIPO do elemento JSX, que é API estável do React. Para tag nativa vale a lista
   // do HTML; para componente vale a lista explícita dos controles Aurea que repassam a ligação ao
   // nó focal. Componente arbitrário vira grupo — presumir forwarding recria o id sem alvo.
-  const porTipo=!!unico&&(!!achado!.comRotulo||elementoRotulavel(unico.type));
+  const depois=!!achado?.depois;
+  const porTipo=!depois&&!!unico&&(!!achado!.comRotulo||elementoRotulavel(unico.type));
   // o id que o filho já declara VENCE: sobrescrevê-lo quebraria uma ligação que o consumidor fez.
   const idControle=(unico?.props.id as string|undefined)??id??`${auto}-control`;
   const idRotulo=`${auto}-label`;
   // As quatro peças sem `<label for>` (ver `ligacao`, mais abaixo).
-  const ligavel=!porTipo&&!!unico&&
+  const ligavel=!depois&&!porTipo&&!!unico&&
     (([NumberField,OTPField,InputGroup] as unknown[]).includes(unico.type)||(typeof unico.type==="function"&&controlesQueRecebemOErro.has(unico.type)));
   // O embrulho do app: o que há dentro só se sabe depois de desenhado.
-  const doApp=!porTipo&&!ligavel&&!!unico&&ehDoApp(unico.type);
+  const doApp=!!unico&&(depois||(!porTipo&&!ligavel&&ehDoApp(unico.type)));
   const minhaRaiz=React.useRef<HTMLDivElement|null>(null);
   const comMinhaRaiz=React.useMemo(()=>comRef<HTMLDivElement>(n=>{minhaRaiz.current=n},ref),[ref]);
-  const visto=useControleEmbrulhado(minhaRaiz,doApp,idControle,idRotulo);
+  const visto=useControleEmbrulhado(minhaRaiz,doApp,idControle,idRotulo,depois);
   const dentro=visto&&visto.tipo!=="grupo"?visto:null;
   const rotulavel=porTipo||!!dentro;
   // `label` é a API dos controles compostos; aria-label/labelledby são a API universal. Se uma
@@ -1028,6 +1040,7 @@ function focarRecusa(form:HTMLFormElement){
     return;
   }
 }
+type Pedido={valores?:Record<string,unknown>};
 export function Form({errors,onSubmit,children,className,...props}:Omit<React.FormHTMLAttributes<HTMLFormElement>,"onSubmit">&RefAttributes<HTMLFormElement>&{errors?:Record<string,string|string[]>;onSubmit?:(values:Record<string,unknown>)=>void}){
   // Os valores que o motor não sabe ler: ver `valorNoNo`, antes do `Field`. Dois `Field` com o mesmo nome: o desligado
   // nunca apaga o valor do ligado.
@@ -1039,6 +1052,8 @@ export function Form({errors,onSubmit,children,className,...props}:Omit<React.Fo
     lidos.forEach((lido,nome)=>{
       if(lido===FORA_DO_ENVIO)delete valores[nome];else if(lido!==SEM_CORRECAO)valores[nome]=lido;
     });
+    // o envio que se adiou (no `onSubmitCapture`): o app é chamado na segunda passagem
+    if(conta.pedido){conta.pedido.valores=valores;return}
     onSubmit(valores);
   }:undefined;
   // O ERRO QUE VEIO DE UM ENVIO NÃO SEGURA O PRÓXIMO. O motor segura o envio enquanto houver erro de fora, e com `errors={{…}}`
@@ -1047,7 +1062,7 @@ export function Form({errors,onSubmit,children,className,...props}:Omit<React.Fo
   // o foco no campo, até ele dizer outra coisa. O erro que o app mostra enquanto a pessoa MEXE (a conferência dele) segura,
   // como sempre. E a frase segue sempre o app: aqui não se compara texto para escondê-la, só para saber de onde ela veio.
   const conta=React.useRef({textos:{} as Record<string,string>,respostas:new Set<string>(),passou:false,mexendo:false,quadro:0,espera:0,
-    enviado:false,reenviando:false,aguarda:undefined as HTMLFormElement|undefined,focar:undefined as HTMLFormElement|undefined,voltam:undefined as typeof errors}).current;
+    enviado:false,reenviando:false,pedido:undefined as Pedido|undefined,aguarda:undefined as HTMLFormElement|undefined,focar:undefined as HTMLFormElement|undefined,voltam:undefined as typeof errors}).current;
   const [soltos,setSoltos]=React.useState<{de:typeof errors;ficam:typeof errors}>();
   React.useLayoutEffect(()=>{
     const textos:Record<string,string>={};
@@ -1103,14 +1118,19 @@ export function Form({errors,onSubmit,children,className,...props}:Omit<React.Fo
       {...mexendo("onDropCapture")}
       onSubmitCapture={(e:React.FormEvent<HTMLFormElement>)=>{
         // O FILTRO QUE ENVIA AO ESCOLHER (`requestSubmit` dentro do `onValueChange`): a peça avisa ANTES de guardar a escolha, e o
-        // envio levava a anterior. O envio sem botão que chega no meio de uma mudança espera o desenho dela e sai de novo.
+        // envio levava a anterior. O envio sem botão que chega no meio de uma mudança sai de novo depois do desenho dela. Esta
+        // passagem não chega ao app; os valores dela só valem se, até lá, o app tirar o formulário da tela.
+        conta.pedido=undefined;
         if(!conta.reenviando&&conta.mexendo&&(e.nativeEvent as SubmitEvent).submitter===null){
-          const form=e.currentTarget;
-          e.preventDefault();e.stopPropagation();
-          setTimeout(()=>{conta.reenviando=true;try{if(form.isConnected)form.requestSubmit()}finally{conta.reenviando=false}});
-          return;
+          const form=e.currentTarget,pedido:Pedido={};
+          conta.pedido=pedido;
+          if(!onSubmit)e.preventDefault(); // `action` do app: o navegador não envia o valor velho
+          setTimeout(()=>{
+            if(!form.isConnected){if(pedido.valores)onSubmit?.(pedido.valores);return}
+            conta.reenviando=true;try{form.requestSubmit()}finally{conta.reenviando=false}
+          });
         }
-        conta.mexendo=false;conta.voltam=undefined;conta.enviado=false;conta.focar=undefined;conta.aguarda=undefined;clearTimeout(conta.espera);
+        conta.mexendo=!!conta.pedido;conta.voltam=undefined;conta.enviado=false;conta.focar=undefined;conta.aguarda=undefined;clearTimeout(conta.espera);
         if(conta.respostas.size){
           // o que a pessoa já apagou mexendo no campo não volta
           const nomes=[...leitores];
@@ -1124,7 +1144,7 @@ export function Form({errors,onSubmit,children,className,...props}:Omit<React.Fo
             if(!conta.enviado)setSoltos({de:errors,ficam:voltam});
           },{once:true});
         }
-        props.onSubmitCapture?.(e as never)}}
+        if(!conta.pedido)props.onSubmitCapture?.(e as never)}}
       onSubmit={(e:React.FormEvent<HTMLFormElement>)=>{
         conta.passou=true;conta.enviado=true;
         conta.aguarda=e.currentTarget;
