@@ -51,7 +51,7 @@
       "Space",
       "Enter"
     ],
-    "keyboardNote": "One tab stop (the active option). Arrows, Home and End move; Space and Enter choose (toggle in multiple); a letter jumps to the next option starting with it. Disabled options are skipped. Sections are role=group named by their title."
+    "keyboardNote": "One tab stop (the active option). Arrows, Home and End move; Space and Enter choose (toggle in multiple); a letter jumps to the next option starting with it. Disabled options are skipped. Sections are role=group named by their title. If the focused option leaves the list (removed or filtered out), the tab stop moves to the chosen option, or to the first one that can be chosen, and focus stays in the list if it was there."
   },
   "dependencies": {
     "engine": null,

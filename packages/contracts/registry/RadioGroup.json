@@ -3,7 +3,7 @@
   "category": "Forms",
   "layer": "Component",
   "maturity": "Stable",
-  "summary": "A group of radio options with a label, a description and an error, that keeps the chosen value — vertical or horizontal. RadioGroup.Item is the Radio.",
+  "summary": "A group of radio options with a label, a description and an error, that keeps the chosen value — vertical or horizontal. RadioGroup.Item is the Radio. The options can be wrapped in any box or in a component of the app: the group still names them, marks the chosen one and reports the change. The group's own spacing, card look and sliding highlight apply to its direct children only, so lay out wrapped options yourself.",
   "icon": "check-circle",
   "platforms": {
     "web": "stable",
