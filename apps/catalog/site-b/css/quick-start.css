@@ -5,17 +5,18 @@
 .qs-peca-comando { max-inline-size:calc(var(--space-24) * 2 + var(--space-10)); padding-inline-end:var(--space-4); }
 .qs-peca-comando .gs-mono { white-space:normal; overflow-wrap:anywhere; }
 
-/* A faixa do alvo e do gerenciador, no fundo do palco (canto 22, recheio 12). */
-.qs-trilho { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-3); margin-block-start:var(--space-2); padding:var(--space-3);
-  border-radius:var(--radius-card); background:var(--site-palco); }
-/* Os alvos e o gerenciador na MESMA linha, como o desenho a 1280 (o texto dos cartões desce a linha). */
+/* A faixa do alvo e do gerenciador, no fundo do palco (canto 22, recheio 12). Ela é o contêiner: o arranjo se decide
+   pela largura DELA, e não pela da janela (com a lateral e o índice abertos, a faixa a 1280 tem só 680). */
+.qs-trilho { container-type:inline-size; display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-3); margin-block-start:var(--space-2);
+  padding:var(--space-3); border-radius:var(--radius-card); background:var(--site-palco); }
+/* Os alvos e o gerenciador na MESMA linha só quando os dois cartões cabem com folga (abaixo). */
 .qs-alvos { flex:1 1 0; min-inline-size:0; }
-.qs-trilho { flex-wrap:nowrap; }
-.qs-gerenciador { flex:none; }
+.qs-gerenciador { flex:0 1 auto; min-inline-size:0; max-inline-size:100%; }
 .qs-alvos .radio { align-items:center; }
-.qs-alvo { display:flex; align-items:center; gap:calc(var(--space-3) + var(--space-05)); font-weight:var(--weight-regular); }
+/* Com a letra grande num cartão estreito, o texto desce para baixo do ladrilho em vez de sair da borda. */
+.qs-alvo { display:flex; flex-wrap:wrap; align-items:center; gap:calc(var(--space-3) + var(--space-05)); min-inline-size:0; font-weight:var(--weight-regular); }
 .qs-alvo-tile { inline-size:var(--space-12); block-size:var(--space-12); }
-.qs-alvo-texto { display:flex; flex-direction:column; min-inline-size:0; }
+.qs-alvo-texto { display:flex; flex:1 1 calc(var(--space-12) * 2 + var(--space-4)); flex-direction:column; min-inline-size:0; overflow-wrap:anywhere; }
 .qs-alvo-texto b { font-family:var(--font-heading); font-size:var(--text-lg); font-weight:var(--weight-bold); color:var(--foreground); }
 .qs-alvo-texto span { color:var(--muted-foreground); font-size:var(--text-sm); line-height:var(--leading-normal); }
 .qs-gerenciador { display:flex; flex-direction:column; gap:calc(var(--space-1) + var(--space-05)); padding-inline:calc(var(--space-1) + var(--space-05)); }
@@ -46,8 +47,22 @@
   .qs-setup { border-radius:var(--radius-card); }
 }
 
-@media (width < 56.25em) {
-  .qs-trilho { flex-direction:column; align-items:stretch; }
-  .qs-alvos { flex-basis:auto; }
+/* Abaixo de 50rem de faixa (800), os dois cartões ao lado do gerenciador ficam com menos de 240: o gerenciador desce para
+   uma linha só dele. Abaixo de 32rem (512), os dois cartões um embaixo do outro. */
+@container (width < 50rem) {
+  .qs-alvos { flex-basis:100%; }
+}
+@container (width < 32rem) {
   .qs-alvos > .radio-group-cards { grid-auto-flow:row; }
 }
+/* Os quatro gerenciadores só quebram a linha quando não cabem numa (letra grande em tela estreita): aí a cápsula vira o
+   canto do cartão. */
+@container (width < 16rem) {
+  .qs-gerenciador .segmented { flex-wrap:wrap; border-radius:var(--radius-card); corner-shape:round; }
+}
+
+/* Sem linha (ADR-0072): o que sumia na faixa ganha o fundo da cor do texto, nos dois temas e nas duas marcas. A barra dos
+   gerenciadores era a cor da própria faixa no claro; no escuro, o cartão não escolhido é a cor do cartão, a mesma da
+   faixa. O cartão escolhido continua o `--segment` da peça, que sobe. */
+.qs-gerenciador .segmented { background:var(--fill-1); }
+[data-theme="dark"] .qs-alvos .radio:not(:has(input:checked)) { background:var(--fill-1); }
