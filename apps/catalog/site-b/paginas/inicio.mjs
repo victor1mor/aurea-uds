@@ -6,14 +6,15 @@
 // arquivo que o `home.js` usa: aqui elas saem prontas (sem JavaScript, a página já está inteira), e o `home.js` troca cada
 // lugar marcado com `data-inicio` pela peça viva.
 import {readFileSync} from "node:fs";
-import {Baralho, Familias, PecasDoPalco, Teste} from "../../live/inicio-b.mjs";
+import {Baralho, FAMILIAS, Familias, PecasDoPalco, Teste} from "../../live/inicio-b.mjs";
+import {porExtenso} from "./_grupo-1.mjs";
 
 const pacote = JSON.parse(readFileSync(new URL("../../../../package.json", import.meta.url), "utf8"));
 // O logo do GitHub, o oficial (o mesmo arquivo que o gerador lê para o topo).
 const DESENHO_GITHUB = readFileSync(new URL("../../marcas/github/GitHub_Invertocat_Black.svg", import.meta.url), "utf8").match(/ d="([^"]+)"/)[1];
 
 export default function inicio(site) {
-  const {h, Fragment, A, REPO, tokensDoc, hexDoToken, fichas, blocks} = site;
+  const {h, Fragment, A, REPO, tokensDoc, hexDoToken, componentes, familiasDeComponentes, blocks} = site;
   const GitHub = props => h("svg", {...props, viewBox: "0 0 98 96", fill: "none"}, h("path", {d: DESENHO_GITHUB, className: "site-github-ink"}));
 
   // AS MARCAS do "Try it here": a cor e a tinta de cada uma, nos dois temas, tiradas dos TOKENS — fora de qualquer marca
@@ -31,9 +32,6 @@ export default function inicio(site) {
         ink: valor(b[tema]?.["primary-foreground"] ?? b.dark["primary-foreground"]) ?? tintaPadrao});
       return {id, label: id.charAt(0).toUpperCase() + id.slice(1), light: doTema("light"), dark: doTema("dark")};
     })];
-  // O número de peças é o da All Components (as fichas da web, sem os hooks), e não o 138 escrito no desenho.
-  const pecas = fichas.filter(f => f.kind !== "hook").length;
-
   // ── O PALCO ────────────────────────────────────────────────────────────────────────────────────────────────────
   const palco = h("section", {className: "inicio-palco", "aria-labelledby": "inicio-h1", "data-palco": ""},
     h("div", {className: "inicio-palco-texto"},
@@ -53,7 +51,7 @@ export default function inicio(site) {
   const familias = h("section", {className: "inicio-sec", "aria-labelledby": "inicio-fam-h"},
     h("div", {className: "inicio-sec-cabeca"},
       h("div", null, h("p", {className: "intro-olho"}, "Components"),
-        h("h2", {className: "inicio-h2", id: "inicio-fam-h"}, `${pecas} pieces in five families.`, h("br"), "Open one.")),
+        h("h2", {className: "inicio-h2", id: "inicio-fam-h"}, `${componentes.length} components in ${familiasDeComponentes.length} families.`, h("br"), `${porExtenso(FAMILIAS.length)} to open here.`)),
       h("div", {className: "inicio-sec-lado"},
         h("p", {className: "inicio-sec-p"}, "Everything inside is live: type, slide, toggle. Each piece has its own page with the code."),
         h(A.Link, {href: "./components.html", className: "inicio-mais"}, "View all components →"))),

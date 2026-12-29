@@ -4,6 +4,7 @@
 // a linha (`SegmentedControl wrap`, o ITEM 3, com a escolhida no `emphasis`, a "C" de 02/11/2026). O comportamento dos painéis está em
 // `site-b/js/design-principles.js`.
 import {ferramentas} from "./_getting-started/comum.mjs";
+import {porExtenso} from "./_grupo-1.mjs";
 
 const APARENCIAS = ["solid", "outline", "ghost", "link", "nav", "soft"];
 const TONS = ["neutral", "brand", "danger", "success", "warning", "info"];
@@ -22,7 +23,7 @@ export default function designPrinciples(site, doc) {
   const nucleo = sec.por("Core principles"), mantidos = sec.por("How the principles are kept");
 
   const abertura = g.abertura(doc, [
-    g.numerao("9", "rules", "most of them tested"),
+    g.numerao(String(regras.length), "rules", "most of them tested"),
     g.cartao([h("span", {key: "c", className: "dp-forma-cartao"}), h("span", {key: "k", className: "dp-forma-capsula"}, "capsule"),
       h("span", {key: "o", className: "dp-forma-circulo"})]),
     g.cartao([h("span", {key: "a", className: "dp-amarelo"}), h("span", {key: "t", className: "gs-mono dp-pequeno"}, "oklch(0.795 0.184 86.047)")]),
@@ -113,7 +114,7 @@ export default function designPrinciples(site, doc) {
   const [pMantidos, ...restoMantidos] = mantidos.blocos;
   const node = g.pagina(doc, abertura,
     ...g.corpo(sec.antes, {chave: "a"}),
-    g.secao(nucleo.id, "Core principles", "The nine rules.",
+    g.secao(nucleo.id, "Core principles", `The ${porExtenso(regras.length).toLowerCase()} rules.`,
       h("div", {className: "dp-mapa"}, ...regras.map((s, n) => h(A.Card, {key: s.id, variant: "interactive", lift: true, className: "dp-mapa-item",
         render: h("a", {href: `#${s.id}`})},
         h("span", {className: "dp-mapa-n"}, String(n + 1).padStart(2, "0")), h("b", null, MAPA[n][0]),
@@ -123,6 +124,6 @@ export default function designPrinciples(site, doc) {
       ...g.corpo([pMantidos], {chave: "m"}),
       ...restoMantidos.filter(b => b.tipo === "tabela").map((b, k) => g.tabelaB(b, `mt${k}`, "How the principles are kept")),
       ...restoMantidos.filter(b => b.tipo === "p").map((b, k) => h(A.Alert, {appearance: "soft", key: `ma${k}`, variant: "success", className: "gs-aviso"}, ...site.pedacos(b.texto, `ma${k}`)))));
-  const toc = [{id: nucleo.id, label: "The nine rules"}, ...regras.map((s, n) => ({id: s.id, label: NO_INDICE[n]})), {id: mantidos.id, label: "How they are kept"}];
+  const toc = [{id: nucleo.id, label: `The ${porExtenso(regras.length).toLowerCase()} rules`}, ...regras.map((s, n) => ({id: s.id, label: NO_INDICE[n]})), {id: mantidos.id, label: "How they are kept"}];
   return {node, toc};
 }

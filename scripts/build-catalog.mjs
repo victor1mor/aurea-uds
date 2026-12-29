@@ -137,6 +137,14 @@ if (foraDaOrdem.length) {
     + "sem ninguém reclamar. Acrescente a categoria à CAT_ORDER, na posição da taxonomia.");
 }
 const cats = CAT_ORDER.filter(c => byCat[c]);
+// OS NÚMEROS DO SITE, num lugar só (o item 42 da prontidão da 1.0; o Victor, 30/12/2026): componente é a ficha da web que
+// não é hook, e é o mesmo número no Início, em Components, na lateral e na busca. Os hooks moram na área Hooks, que diz o
+// total deles. As regras com `:dir(rtl)` (a página RTL) saem do CSS do core, sem os comentários.
+const componentes = fichas.filter(f => f.kind !== "hook");
+const fichasDeHook = fichas.filter(f => f.kind === "hook");
+const familiasDeComponentes = cats.filter(c => byCat[c].some(f => f.kind !== "hook"));
+const regrasDirRtl = readFileSync(join(root, "packages/core/src/aurea.css"), "utf8")
+  .replace(/\/\*[\s\S]*?\*\//g, "").match(/:dir\(rtl\)/g).length;
 // ordem linear (prev/next) = categoria na ordem da taxonomia, alfabético dentro
 const ordered = cats.flatMap(c => byCat[c]);
 
@@ -910,7 +918,7 @@ const familiaB = (cat, n, itens) => ({cat, n, num: String(n + 1).padStart(2, "0"
   icone: ICONE_DA_FAMILIA[cat] || "cube", itens});
 // O item de cada lado: o nome, o endereço, a prévia (a peça de verdade, parada — só a web tem) e o ícone da ficha.
 const itemWeb = f => ({name: f.name, kind: f.kind, href: `./${slug(f.name)}.html`, icon: f.icon, previa: () => previaDoCartao(f)});
-const familiasB = () => cats.map((cat, n) => familiaB(cat, n, byCat[cat].map(itemWeb)));
+const familiasB = () => familiasDeComponentes.map((cat, n) => familiaB(cat, n, byCat[cat].filter(f => f.kind !== "hook").map(itemWeb)));
 // O NATIVO (o Victor, 01/11/2026: "e o nativo?"): as peças do pacote nativo nas famílias da ficha de cada uma, na ordem
 // da web; peça sem ficha cai em "Utilities".
 const familiasNativasB = () => {
@@ -1404,6 +1412,13 @@ for (const c of versoesDoChangelog) {
   if (propria && propria.date !== c.date) throw new Error(`content/releases/${propria.nome}.md: date ${propria.date}, e o CHANGELOG diz ${c.date}`);
 }
 for (const r of releases) if (!versoesDoChangelog.some(c => c.versao === r.versao)) throw new Error(`content/releases/${r.nome}.md: a versão ${r.versao} não está no CHANGELOG`);
+// UMA LINHA POR VERSÃO (item 42): a nota que sai junto de outra repete o "Includes" das anteriores (a 0.101.0 aparecia sete
+// vezes). Quem tem nota própria fica com a dela; quem não tem, com uma linha só, dentro da nota mais nova que a cita. É a
+// lista da página "All Releases", da busca dela e da contagem da lateral.
+const comNota = new Set(releases.map(r => r.versao));
+const linhasDeVersao = releases.flatMap(r => [{versao: r.versao, date: r.date, resumo: r.description, href: `./${r.arquivo}`, nota: r},
+  ...r.incluidas.filter(i => !comNota.has(i.versao) && comNota.add(i.versao))
+    .map(i => ({versao: i.versao, date: r.date, resumo: `Released inside v${r.versao}.`, href: `./${r.arquivo}#${i.id}`}))]);
 const dataLonga = d => new Date(`${d}T12:00:00Z`).toLocaleDateString("en-US", {year: "numeric", month: "long", day: "numeric", timeZone: "UTC"});
 // O comando de atualizar: os quatro pacotes da web e, desde a 0.7.0, o do React Native.
 const comandos = r => [
@@ -1896,14 +1911,14 @@ const menuRecipes = () => [item("All Recipes", "recipes.html"),
 const MESES_EN = ["January", "February", "March", "April", "May", "June", "July", "August", "September", "October", "November", "December"];
 const menuReleases = (aqui = "releases.html") => {
   const porMes = new Map();
-  for (const r of releases) { const k = String(r.date).slice(0, 7); porMes.set(k, (porMes.get(k) ?? 0) + 1); }
+  for (const r of linhasDeVersao) { const k = String(r.date).slice(0, 7); porMes.set(k, (porMes.get(k) ?? 0) + 1); }
   // Como o desenho: o número do mês em mono e um ponto de cor antes do nome (as cores de categoria, em ciclo); "··" e o
   // amarelo no "Every release".
   const PONTOS = ["blue", "orange", "green", "pink"];
   const mes = (num, cor, nome) => h(Fragment, null, h("span", {className: "site-mes-n", "aria-hidden": "true"}, num),
     h("span", {className: "site-mes-d", "data-cor": cor, "aria-hidden": "true"}), nome);
   return [{id: "overview", label: "Overview", items: [item("All Releases", "releases.html"), item("Health", "saude.html")]},
-    {id: "by-month", label: "By month", items: [filtro(mes("··", "primary", "Every release"), "all", releases.length, "releases.html", aqui),
+    {id: "by-month", label: "By month", items: [filtro(mes("··", "primary", "Every release"), "all", linhasDeVersao.length, "releases.html", aqui),
       ...[...porMes].sort((a, b) => b[0].localeCompare(a[0])).map(([k, n], i) =>
         filtro(mes(k.slice(5, 7), PONTOS[i % PONTOS.length], `${MESES_EN[Number(k.slice(5, 7)) - 1]} ${k.slice(0, 4)}`), k, n, "releases.html", aqui))]}];
 };
@@ -3098,7 +3113,7 @@ write(join(outDir, "assets/catalog.js"), catalogJs + siteBJs);
 // quando a página tem, o `icon` dela — o da ficha, para os componentes e os hooks.
 const resumo = (texto) => (texto ? String(texto).replace(/\s+/g, " ").trim() : undefined);
 const indiceDaBusca = [
-  ...[["All Components", "components.html", `Explore the full list of ${fichas.length} components, rendered with the Aurea components themselves.`],
+  ...[["All Components", "components.html", `Explore the full list of ${componentes.length} components, rendered with the Aurea components themselves.`],
     ["Patterns", "patterns.html", `${patterns.length} compositions. A pattern is a component already assembled.`],
     ["Blocks", "blocks.html", `${blocks.length} ready sections. A block is bigger than a pattern and smaller than a page.`],
     ["Recipes", "recipes.html", `${archetypeIds.length} product archetypes: how to assemble a whole kind of application by combining blocks.`],
@@ -3184,7 +3199,7 @@ for (const f of existsSync(join(siteBDir, "paginas")) ? readdirSync(join(siteBDi
 // As ferramentas que uma página do site B usa — as mesmas das páginas de hoje.
 const site = {importLine, importDe, importsDe, nomeDoComponente, arquivoInteiro, h, Fragment, A, REPO, SITE, NOVA_ABA, slug, alfabetico, pedacos, lerLinha, linhaMd, paraTexto, paraMarkdown, acoesDaPagina,
   cabecaDaPagina, anteriorProximo, textoParaCopiar, vizinhos, demoBlock, blocoDeTile, secaoB, identidade, razaoDoTexto,
-  contrasteEntre, hexDoToken, tokensDoc, fichas, docs, DOCS, releases, patterns, blocks, archetypeIds, recipeTitle, contract,
+  contrasteEntre, hexDoToken, tokensDoc, fichas, componentes, fichasDeHook, familiasDeComponentes, linhasDeVersao, regrasDirRtl, docs, DOCS, releases, patterns, blocks, archetypeIds, recipeTitle, contract,
   nativos, paginaNativa, componentsIndex, docPage, componentPage, releasesPage, releasePage, patternsIndex,
   patternPage, blocksIndex, blockPage, recipesIndex, recipePage, hooksPage, tokensPage, introducaoB};
 const pagina = (chave, padrao, ...args) => siteBPaginas[chave] ? siteBPaginas[chave](site, ...args) : padrao(...args);
