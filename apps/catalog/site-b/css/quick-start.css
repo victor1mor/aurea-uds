@@ -62,11 +62,7 @@
   .qs-alvos .radio { flex-wrap:wrap; gap:var(--space-2); padding:var(--space-3) var(--space-2); }
   .qs-alvo { display:contents; }
   .qs-alvo-texto { flex-basis:100%; }
-}
-/* Os quatro gerenciadores quebram a linha quando não cabem (`wrap` da peça, que traz o canto do cartão); com a faixa
-   folgada, o canto continua o da cápsula. */
-@container (width >= 16rem) {
-  .qs-gerenciador { --radius-card:var(--radius-control); }
+  .qs-gerenciador .segmented { flex-wrap:wrap; border-radius:var(--radius-card); corner-shape:round; }
 }
 
 /* Sem linha (ADR-0072): o que sumia na faixa ganha o fundo da cor do texto, nos dois temas e nas duas marcas. A barra dos
