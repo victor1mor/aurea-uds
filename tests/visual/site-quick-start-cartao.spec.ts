@@ -34,8 +34,19 @@ const medir = (page: Page) => page.evaluate(() => {
     const sobra = Math.max(caixa(peca).right - caixa(trilho).right, caixa(trilho).left - caixa(peca).left);
     if (sobra > 0.5) fora.push(`${peca.className} passa ${sobra.toFixed(1)} da faixa`);
   }
+  // Palavra partida ao meio no cartão: a mesma palavra em duas linhas.
+  const partidas: string[] = [];
+  for (const el of trilho.querySelectorAll(".qs-alvo-texto > *")) {
+    const texto = el.firstChild!;
+    for (const palavra of texto.textContent!.matchAll(/\S+/g)) {
+      const trecho = document.createRange();
+      trecho.setStart(texto, palavra.index);
+      trecho.setEnd(texto, palavra.index + palavra[0].length);
+      if (new Set([...trecho.getClientRects()].map((r) => Math.round(r.top))).size > 1) partidas.push(palavra[0]);
+    }
+  }
   const alvos = caixa(trilho.querySelector(".qs-alvos")!), gerenciador = caixa(trilho.querySelector(".qs-gerenciador")!);
-  return {fora, faixa: Math.round(caixa(trilho).width), cartoes: cartoes.map((c) => Math.round(caixa(c).width)),
+  return {fora, partidas, faixa: Math.round(caixa(trilho).width), cartoes: cartoes.map((c) => Math.round(caixa(c).width)),
     mesmaLinha: gerenciador.top < alvos.bottom - 1, ladoALado: Math.abs(caixa(cartoes[0]).top - caixa(cartoes[1]).top) < 8,
     rola: document.documentElement.scrollWidth - document.documentElement.clientWidth};
 });
@@ -48,6 +59,7 @@ test("nenhum texto sai do cartão, e o gerenciador só divide a linha quando os 
     const m = await medir(page);
     expect.soft(m.fora, `${largura}: texto fora da borda`).toEqual([]);
     expect.soft(m.rola, `${largura}: a página rola de lado`).toBeLessThanOrEqual(0);
+    expect.soft(m.partidas, `${largura}: palavra partida ao meio`).toEqual([]);
     if (m.mesmaLinha) expect.soft(Math.min(...m.cartoes), `${largura}: faixa ${m.faixa}, gerenciador na linha dos cartões`).toBeGreaterThanOrEqual(240);
     if (m.ladoALado) expect.soft(Math.min(...m.cartoes), `${largura}: faixa ${m.faixa}, cartões lado a lado`).toBeGreaterThanOrEqual(230);
   }
@@ -59,17 +71,18 @@ test("nenhum texto sai do cartão, e o gerenciador só divide a linha quando os 
 });
 
 // A rolagem de lado da página a 200% no celular não se mede aqui: ela vem do topo, da abertura e do rodapé, fora do cartão.
-test("com a letra do navegador a 200%, nenhum texto sai do cartão", async ({page, context, browserName}) => {
+test("com a letra do navegador a 200%, nenhum texto sai do cartão nem se parte", async ({page, context, browserName}) => {
   test.skip(browserName !== "chromium", "a fonte padrão do navegador só se muda pelo CDP do Chromium");
   const cdp = await context.newCDPSession(page);
   await cdp.send("Page.enable");
   await cdp.send("Page.setFontSizes", {fontSizes: {standard: 32, fixed: 26}});
   await page.goto(PAGINA);
   await page.evaluate(() => document.fonts.ready);
-  for (const largura of [320, 390, 768, 1280, 1440, 1920]) {
+  for (const largura of [320, 360, 390, 768, 1280, 1440, 1920]) {
     await page.setViewportSize({width: largura, height: 800});
     const m = await medir(page);
     expect.soft(m.fora, `${largura} a 200%: texto fora da borda`).toEqual([]);
+    expect.soft(m.partidas, `${largura} a 200%: palavra partida ao meio`).toEqual([]);
   }
 });
 
