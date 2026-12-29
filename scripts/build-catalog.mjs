@@ -1352,13 +1352,16 @@ function saudePage() {
       gradeDoSite({label: "The catalogue is complete", cabecalho: ["What", "Count", "Result"],
         linhas: linhas.map(([o, n, r]) => [o, h(A.Text, {numeric: true}, n), r ? h("strong", null, r) : null])}),
       h("h2", {id: "checks"}, "The last 30 checks"),
-      h("p", null, "Every run of the checks on the main branch: the build, the unit tests, the screenshots and the sweep of every "
-        + "page in three browsers. Times in Brasília (UTC−3)."),
+      h("p", null, "Every run of the checks on the main branch: the build, the unit tests, the browser tests, the visual checks "
+        + "and the accessibility sweep of every page in three browsers. Once a week, a longer run repeats all the browser tests "
+        + "in the three browsers: it is marked weekly. Times in Brasília (UTC−3)."),
+      h("p", null, h("strong", null, MODELO_DA_RODADA.semanal)),
       // A `DataGrid` (S-02, 05/11/2026), com UMA fileira-modelo: a publicação (`saude-rodadas.mjs`) a copia para cada
       // rodada, no desenho pronto e nos dados que a parte viva lê. A caixa leva `saude-rodadas` para ser achada.
-      gradeDoSite({label: "The last 30 checks", className: "saude-rodadas", cabecalho: ["When", "Commit", "Result", "Checks"],
-        linhas: [[MODELO_DA_RODADA.data, h("code", null, MODELO_DA_RODADA.commit), h("strong", null, MODELO_DA_RODADA.resultado),
-          MODELO_DA_RODADA.trabalhos]]}),
+      // Duas colunas, para a rodada caber em poucas linhas no celular (item 43): quando, resultado e commit numa só.
+      gradeDoSite({label: "The last 30 checks", className: "saude-rodadas", cabecalho: ["Run", "Checks passed"],
+        linhas: [[[MODELO_DA_RODADA.data, " ", h("br"), h("strong", null, MODELO_DA_RODADA.resultado), " ", h("br"),
+          h("code", null, MODELO_DA_RODADA.commit)], MODELO_DA_RODADA.trabalhos]]}),
       h("p", {"data-saude-vazia": ""}, "The list is filled in when the site is published.")),
     anteriorProximo(vizinhos("releases", "saude.html").prev, vizinhos("releases", "saude.html").next),
     // O texto do "Copy Markdown" (S-03, 05/11/2026: o botão não copiava nada aqui). As rodadas entram na publicação, só no

@@ -19,7 +19,8 @@ import {doPacote} from "./aurea-instalada.mjs";
 
 // A linha-modelo da tabela das rodadas da `saude.html`: o gerador a escreve, e a publicação (`saude-rodadas.mjs`) a copia
 // para cada rodada da CI trocando estes textos.
-export const MODELO_DA_RODADA = {data: "__DATA__", commit: "__COMMIT__", resultado: "__RESULTADO__", trabalhos: "__TRABALHOS__"};
+export const MODELO_DA_RODADA = {data: "__DATA__", commit: "__COMMIT__", resultado: "__RESULTADO__", trabalhos: "__TRABALHOS__",
+  semanal: "__SEMANAL__"};
 
 // Um componente com dois nomes mostra os exemplos UMA vez, na página do nome principal (as fichas dizem isso no
 // `summary`; a trava confere que continuam dizendo, e não aceita o apelido sem a frase).
