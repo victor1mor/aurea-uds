@@ -1085,7 +1085,10 @@ export const Input = forwardRef(function Input({ className, formatOnBlur, size, 
 // e devolve o foco ao campo.
 // A ESPERA E O ENTER (o lote 144, a paridade com o nativo): `onSearchChange` depois de `searchDelay` (o relógio é limpo à
 // letra seguinte e ao desmontar, como no `Combobox`), `clearable` e `onSubmit`. Sem as props, nada muda.
-export function SearchField({ icon = "magnifying-glass", className, size, width, onChange, onKeyDown, onSearchChange, searchDelay = 250, clearable = true, onSubmit, ref, ...props }) {
+// O ESC NUMA JANELA (29/12/2026, o item 15a): o aperto que limpa fica no campo — a janela em volta não fecha junto —, e a
+// tecla segurada também. O aperto seguinte é da janela, mesmo que o app não tenha deixado limpar (ou ainda não tenha
+// respondido), para ninguém ficar preso. Digitar, ou sair do campo, faz o Esc voltar a limpar.
+export function SearchField({ icon = "magnifying-glass", className, size, width, onChange, onKeyDown, onBlur, onSearchChange, searchDelay = 250, clearable = true, onSubmit, ref, ...props }) {
     const s = useAureaStrings();
     const relogio = React.useRef(null);
     const busca = React.useRef(onSearchChange);
@@ -1104,6 +1107,7 @@ export function SearchField({ icon = "magnifying-glass", className, size, width,
         relogio.current = setTimeout(() => { relogio.current = null; busca.current?.(v); }, searchDelay);
     };
     const campo = React.useRef(null);
+    const escLimpou = React.useRef(null); // o texto que o último Esc mandou limpar
     const [temTexto, setTemTexto] = React.useState(() => String(props.defaultValue ?? "") !== "");
     const cheio = props.value !== undefined ? String(props.value ?? "") !== "" : temTexto;
     const ligarRef = comRef(el => { campo.current = el; }, ref);
@@ -1157,13 +1161,21 @@ export function SearchField({ icon = "magnifying-glass", className, size, width,
             setXSaindo(false); }, () => { });
         return () => { vivo = false; a.cancel(); };
     }, [xSaindo]);
-    return _jsxs(InputGroup, { className: cx("search-field", className), width: width, children: [_jsx(InputGroupAddon, { children: _jsx(Icon, { name: icon, size: valorBase(size) === "sm" ? "sm" : undefined }) }), _jsx(Input, { type: "search", size: size, ref: ligarRef, ...props, onChange: e => { setTemTexto(e.currentTarget.value !== ""); onChange?.(e); esperar(e.currentTarget.value); }, onKeyDown: e => {
+    return _jsxs(InputGroup, { className: cx("search-field", className), width: width, children: [_jsx(InputGroupAddon, { children: _jsx(Icon, { name: icon, size: valorBase(size) === "sm" ? "sm" : undefined }) }), _jsx(Input, { type: "search", size: size, ref: ligarRef, ...props, onChange: e => { escLimpou.current = null; setTemTexto(e.currentTarget.value !== ""); onChange?.(e); esperar(e.currentTarget.value); }, onBlur: e => { escLimpou.current = null; onBlur?.(e); }, onKeyDown: e => {
                     onKeyDown?.(e);
                     if (e.defaultPrevented)
                         return;
-                    if (e.key === "Escape" && e.currentTarget.value !== "") {
-                        e.preventDefault();
-                        limpar();
+                    // só leitura não se limpa (também não tem o "x"): o Esc segue para quem está em volta
+                    if (e.key === "Escape" && !e.currentTarget.readOnly) {
+                        const texto = e.currentTarget.value, limpa = texto !== "" && texto !== escLimpou.current;
+                        if (limpa || e.repeat) {
+                            e.preventDefault();
+                            e.stopPropagation();
+                        }
+                        if (limpa) {
+                            limpar();
+                            escLimpou.current = texto;
+                        }
                     }
                     else if (e.key === "Enter" && onSubmit && !e.nativeEvent.isComposing) {
                         e.preventDefault();
@@ -1214,7 +1226,93 @@ export function NumberField({ value, defaultValue, onValueChange, min, max, step
                             forcar(lado);
                     } }), _jsx(BaseNumberField.Increment, { className: "number-field-button number-field-increment", "aria-label": s.increment, onPointerDown: apertar(1), children: _jsx(Icon, { name: "plus" }) }), rolo.camada] }) });
 }
-export function CheckboxGroup({ label, description, error, value, defaultValue, onValueChange, name, disabled, required, children, className, "aria-describedby": descritoDeFora, ...props }) {
+// AS OPÇÕES QUE AS PROPS NÃO ALCANÇAM (29/12/2026, o item 15a). Os dois grupos passam `checked`, `name` e o resto aos
+// filhos DIRETOS. Com um `Fragment`, um `Stack` ou um componente do app em volta, a opção ficava de fora: nada marcado, o
+// app sem aviso, e os dois rádios marcados. O `Radio` e o `Checkbox` são marcação de servidor, sem hook (o contexto não
+// serve): o grupo acha o `<input>` no DOM e põe nele a mesma coisa, e ouve o `change` que sobe até ele. Os filhos diretos
+// continuam recebendo as props, e o HTML do servidor é o de sempre.
+const DA_OPCAO = ["name", "disabled", "required", "aria-invalid", "aria-describedby"];
+function useOpcoesDoGrupo(raiz, tipo, como, aoEscolher) {
+    const [guarda] = React.useState(() => ({ proprios: new WeakMap(), tratados: new WeakSet(),
+        vigia: null, como: null,
+        daqui(el) {
+            return el.matches(`.${tipo}>input[type="${tipo}"][value]`)
+                && el.closest(tipo === "radio" ? '.radio-group,[role="radiogroup"]' : ".checkbox-group") === raiz.current;
+        },
+        vestir(mexeu, registros = []) {
+            const no = raiz.current, como = guarda.como;
+            if (!no || !como)
+                return;
+            // o que mudou sem ser por aqui é o que o input tem por conta própria (o app redesenhou a opção)
+            for (const r of [...registros, ...(guarda.vigia?.takeRecords() ?? [])]) {
+                const p = guarda.proprios.get(r.target), a = r.attributeName;
+                if (p && DA_OPCAO.includes(a))
+                    p[a] = r.target.getAttribute(a);
+            }
+            const opcoes = [...no.querySelectorAll("input")].filter(el => guarda.daqui(el)).map(el => {
+                let p = guarda.proprios.get(el);
+                if (!p) {
+                    p = Object.fromEntries(DA_OPCAO.map(a => [a, el.getAttribute(a)]));
+                    if (el.checked !== el.defaultChecked)
+                        p.antes = como.marcado(el.value);
+                    p.nova = true;
+                    guarda.proprios.set(el, p);
+                }
+                const quer = { name: como.name ?? p.name,
+                    disabled: como.desligado && !como.livres.has(el.value) ? "" : p.disabled, required: como.exigido ? "" : p.required,
+                    "aria-invalid": como.invalido ? "true" : p["aria-invalid"], "aria-describedby": como.descrito ? juntarIds(p["aria-describedby"], como.descrito) ?? null : p["aria-describedby"] };
+                for (const a of DA_OPCAO) {
+                    const v = quer[a];
+                    if (v === null)
+                        el.removeAttribute(a);
+                    else if (el.getAttribute(a) !== v)
+                        el.setAttribute(a, v);
+                }
+                return [el, p];
+            });
+            // só depois de todos os nomes: dar nome a um rádio marcado desmarca os outros do mesmo nome. E escreve mesmo quando já
+            // está assim: é pela escrita que o React fica sabendo (o navegador desmarca o rádio vizinho sem passar por ele, e o
+            // clique seguinte nele não avisava ninguém)
+            for (const [el, p] of opcoes) {
+                const quer = como.marcado(el.value);
+                // o `reset` do formulário volta ao que a opção mostrava quando apareceu, como o React faz numa opção direta
+                if (p.nova) {
+                    delete p.nova;
+                    el.defaultChecked = quer;
+                }
+                if (!mexeu && p.antes === quer)
+                    continue;
+                delete p.antes;
+                el.checked = quer;
+            }
+            guarda.vigia?.takeRecords();
+        },
+        depois(e) { guarda.tratados.add(e.nativeEvent); queueMicrotask(() => guarda.vestir(true)); },
+    }));
+    React.useLayoutEffect(() => {
+        const no = raiz.current;
+        if (!no)
+            return;
+        const Vigia = no.ownerDocument.defaultView?.MutationObserver ?? MutationObserver;
+        const vigia = guarda.vigia = new Vigia(r => guarda.vestir(false, r));
+        vigia.observe(no, { subtree: true, childList: true, attributes: true, attributeFilter: [...DA_OPCAO, "value"] });
+        return () => { vigia.disconnect(); guarda.vigia = null; };
+    }, [guarda, raiz]);
+    React.useLayoutEffect(() => { guarda.como = como; guarda.vestir(); });
+    return {
+        /** A opção direta já avisou o grupo pela prop injetada. */
+        jaAvisou: guarda.depois,
+        /** O `change` que sobe até o grupo: é daqui o das opções que as props não alcançam. */
+        aoMudar(e) {
+            const el = e.target;
+            if (guarda.tratados.has(e.nativeEvent) || !guarda.daqui(el))
+                return;
+            aoEscolher(el.value, el.checked);
+            guarda.depois(e);
+        },
+    };
+}
+export function CheckboxGroup({ label, description, error, value, defaultValue, onValueChange, name, disabled, required, children, className, ref, "aria-describedby": descritoDeFora, ...props }) {
     const auto = React.useId();
     const [proprio, setProprio] = React.useState(defaultValue ?? []);
     const marcados = value ?? proprio;
@@ -1225,6 +1323,11 @@ export function CheckboxGroup({ label, description, error, value, defaultValue, 
         onValueChange?.(novo);
     };
     const idRotulo = `${auto}-label`, idDescricao = description ? `${auto}-description` : undefined, idErro = error ? `${auto}-error` : undefined;
+    const grupo = React.useRef(null);
+    const juntar = React.useMemo(() => comRef(n => { grupo.current = n; }, ref), [ref]);
+    const livres = new Set();
+    const opcoes = useOpcoesDoGrupo(grupo, "checkbox", { marcado: v => marcados.includes(v), name, desligado: disabled, livres, invalido: !!error,
+        descrito: props["aria-invalid"] ? descritoDeFora : undefined }, trocar);
     const caixas = React.Children.map(children, filho => {
         if (!React.isValidElement(filho))
             return filho;
@@ -1232,21 +1335,30 @@ export function CheckboxGroup({ label, description, error, value, defaultValue, 
         if (typeof p.value !== "string")
             return filho;
         const v = p.value;
+        if (p.disabled === false)
+            livres.add(v);
         return React.cloneElement(filho, { checked: marcados.includes(v), name: name ?? filho.props.name,
             disabled: p.disabled ?? disabled, ...(error ? { "aria-invalid": true } : null),
             // o erro que veio do `Form` (o inválido de fora): a frase também é lida na opção que recebe o foco
             ...(props["aria-invalid"] && descritoDeFora ? { "aria-describedby": juntarIds(p["aria-describedby"], descritoDeFora) } : null),
-            onChange: (e) => { p.onChange?.(e); trocar(v, e.currentTarget.checked); } });
+            onChange: (e) => { opcoes.jaAvisou(e); p.onChange?.(e); trocar(v, e.currentTarget.checked); } });
     });
-    return _jsxs("div", { role: "group", "aria-labelledby": idRotulo, "aria-describedby": juntarIds(idDescricao, idErro, descritoDeFora), className: cx("checkbox-group", className), ...props, children: [_jsx("span", { className: "label", id: idRotulo, children: _jsxs("span", { children: [label, required ? _jsx("span", { className: "label-required", "aria-hidden": "true", children: "*" }) : null] }) }), description && _jsx("span", { className: "field-description", id: idDescricao, children: description }), caixas, error && _jsx("span", { className: "field-error", id: idErro, children: error })] });
+    return _jsxs("div", { ref: juntar, role: "group", "aria-labelledby": idRotulo, "aria-describedby": juntarIds(idDescricao, idErro, descritoDeFora), className: cx("checkbox-group", className), ...props, onChange: e => { opcoes.aoMudar(e); props.onChange?.(e); }, children: [_jsx("span", { className: "label", id: idRotulo, children: _jsxs("span", { children: [label, required ? _jsx("span", { className: "label-required", "aria-hidden": "true", children: "*" }) : null] }) }), description && _jsx("span", { className: "field-description", id: idDescricao, children: description }), caixas, error && _jsx("span", { className: "field-error", id: idErro, children: error })] });
 }
 export function RadioGroup({ label, labelHidden, description, error, value, defaultValue, onValueChange, name, disabled, invalid, orientation = "vertical", required, variant = "list", indicatorPlacement = "start", children, className, ref, "aria-describedby": descritoDeFora, ...props }) {
     const auto = React.useId();
     const [proprio, setProprio] = React.useState(defaultValue);
     const escolhido = value ?? proprio;
+    const escolher = (v, ligado) => { if (!ligado)
+        return; if (value === undefined)
+        setProprio(v); onValueChange?.(v); };
     // O lote 148: na lista, a linha escolhida tem o destaque (o fundo suave, do CSS), e ele DESLIZA até a nova com a mola
     // firme. O cartão de escolha não usa: ele sobe (o lote 139).
     const grupo = React.useRef(null);
+    // antes do destaque: ele procura o rádio marcado, também o que só o grupo marca no DOM
+    const livres = new Set();
+    const doDom = useOpcoesDoGrupo(grupo, "radio", { marcado: v => escolhido === v, name: name ?? auto, desligado: disabled, livres, exigido: required,
+        invalido: !!(error || invalid), descrito: props["aria-invalid"] ? descritoDeFora : undefined }, escolher);
     useDestaqueDoRadio(grupo, escolhido, variant !== "card");
     const juntar = React.useMemo(() => comRef(n => { grupo.current = n; }, ref), [ref]);
     const idRotulo = `${auto}-label`, idDescricao = description ? `${auto}-description` : undefined, idErro = error ? `${auto}-error` : undefined;
@@ -1257,25 +1369,24 @@ export function RadioGroup({ label, labelHidden, description, error, value, defa
         if (typeof p.value !== "string")
             return filho;
         const v = p.value;
+        if (p.disabled === false)
+            livres.add(v);
         return React.cloneElement(filho, { checked: escolhido === v, name: name ?? auto, required,
             disabled: p.disabled ?? disabled, ...(error || invalid ? { "aria-invalid": true } : null),
             // o erro que veio do `Form`: a frase também é lida na opção que recebe o foco
             ...(props["aria-invalid"] && descritoDeFora ? { "aria-describedby": juntarIds(p["aria-describedby"], descritoDeFora) } : null),
-            onChange: (e) => {
-                p.onChange?.(e);
-                if (!e.currentTarget.checked)
-                    return;
-                if (value === undefined)
-                    setProprio(v);
-                onValueChange?.(v);
-            } });
+            onChange: (e) => { doDom.jaAvisou(e); p.onChange?.(e); escolher(v, e.currentTarget.checked); } });
     });
-    return _jsxs("div", { ref: juntar, role: "radiogroup", "aria-labelledby": idRotulo, "aria-describedby": juntarIds(idDescricao, idErro, descritoDeFora), "aria-orientation": orientation, "aria-required": required || undefined, "aria-invalid": error || invalid ? true : undefined, className: cx("radio-group", orientation === "horizontal" && "radio-group-horizontal", labelHidden && "radio-group-bare", variant === "card" && indicatorPlacement === "none" && "radio-group-indicator-none", indicatorPlacement === "end" && "radio-group-indicator-end", className), ...props, children: [_jsx("span", { className: cx("label", labelHidden && "sr-only"), id: idRotulo, children: _jsxs("span", { children: [label, required ? _jsx("span", { className: "label-required", "aria-hidden": "true", children: "*" }) : null] }) }), description && _jsx("span", { className: "field-description", id: idDescricao, children: description }), variant === "card" ? _jsx("div", { className: "radio-group-cards", children: opcoes }) : orientation === "horizontal" ? _jsx("div", { className: "radio-group-items", children: opcoes }) : opcoes, error && _jsx("span", { className: "field-error", id: idErro, children: error })] });
+    return _jsx(ValorDoGrupoDeRadio.Provider, { value: escolhido, children: _jsxs("div", { ref: juntar, role: "radiogroup", "aria-labelledby": idRotulo, "aria-describedby": juntarIds(idDescricao, idErro, descritoDeFora), "aria-orientation": orientation, "aria-required": required || undefined, "aria-invalid": error || invalid ? true : undefined, className: cx("radio-group", orientation === "horizontal" && "radio-group-horizontal", labelHidden && "radio-group-bare", variant === "card" && indicatorPlacement === "none" && "radio-group-indicator-none", indicatorPlacement === "end" && "radio-group-indicator-end", className), ...props, onChange: e => { doDom.aoMudar(e); props.onChange?.(e); }, children: [_jsx("span", { className: cx("label", labelHidden && "sr-only"), id: idRotulo, children: _jsxs("span", { children: [label, required ? _jsx("span", { className: "label-required", "aria-hidden": "true", children: "*" }) : null] }) }), description && _jsx("span", { className: "field-description", id: idDescricao, children: description }), variant === "card" ? _jsx("div", { className: "radio-group-cards", children: opcoes }) : orientation === "horizontal" ? _jsx("div", { className: "radio-group-items", children: opcoes }) : opcoes, error && _jsx("span", { className: "field-error", id: idErro, children: error })] }) });
 }
+/** O escolhido, para o `RadioGroup.Item` embrulhado: sem ele, o ícone não enchia. */
+const ValorDoGrupoDeRadio = React.createContext(undefined);
 function ItemDoGrupoDeRadio({ icon, label, ...props }) {
+    const escolhido = React.useContext(ValorDoGrupoDeRadio);
     if (icon == null)
         return _jsx(Radio, { label: label, ...props });
-    return _jsx(Radio, { label: _jsxs("span", { className: "radio-icon-label", children: [_jsx(Icon, { name: icon, size: "lg", weight: props.checked ? "fill" : "regular" }), label] }), ...props });
+    const marcado = props.checked ?? (escolhido !== undefined && props.value === escolhido);
+    return _jsx(Radio, { label: _jsxs("span", { className: "radio-icon-label", children: [_jsx(Icon, { name: icon, size: "lg", weight: marcado ? "fill" : "regular" }), label] }), ...props });
 }
 RadioGroup.Item = ItemDoGrupoDeRadio;
 const ehSecao = (x) => "items" in x;
@@ -1287,12 +1398,26 @@ export function ListBox({ label, items, selectionMode = "single", value, default
     const todos = React.useMemo(() => items.flatMap(x => ehSecao(x) ? x.items : [x]), [items]);
     const habilitados = todos.filter(it => !it.disabled);
     const [ativo, setAtivo] = React.useState(undefined);
-    // O item que recebe o Tab: o ativo; senão o primeiro escolhido; senão o primeiro habilitado.
-    const alvo = ativo ?? habilitados.find(it => escolhidos.includes(it.id))?.id ?? habilitados[0]?.id;
+    // O item que recebe o Tab: o ativo, se AINDA está na lista e ligado (o app tira itens, a busca filtra); senão o primeiro
+    // escolhido; senão o primeiro habilitado.
+    const alvo = (habilitados.some(it => it.id === ativo) ? ativo : undefined) ?? habilitados.find(it => escolhidos.includes(it.id))?.id ?? habilitados[0]?.id;
     const refs = React.useRef(new Map());
     // O lote 140: o visto da opção que PASSA a escolhida se desenha (não ao carregar).
     const raiz = React.useRef(null);
     useVistoQueSeDesenha(raiz, ".list-box-item-indicator");
+    // O item COM o foco que some da lista (excluído, ou movido pelo app) deixaria o foco no corpo da página, e o Tab
+    // seguinte pularia a lista: o foco volta a ele, ou vai ao item do Tab, sem rolar a página. Só se ninguém mais o tem.
+    const comFocoAqui = React.useRef(null);
+    React.useLayoutEffect(() => {
+        const id = comFocoAqui.current, lista = raiz.current;
+        if (id === null || !lista)
+            return;
+        const dono = lista.getRootNode().activeElement;
+        if (dono && dono !== lista.ownerDocument.body)
+            return;
+        comFocoAqui.current = null;
+        (refs.current.get(id) ?? (alvo === undefined ? undefined : refs.current.get(alvo)))?.focus({ preventScroll: true });
+    });
     const focar = (id) => { if (!id)
         return; setAtivo(id); refs.current.get(id)?.focus(); };
     const escolher = (it) => {
@@ -1342,16 +1467,19 @@ export function ListBox({ label, items, selectionMode = "single", value, default
             }
         }
     };
+    // O `id` do HTML é pela POSIÇÃO, e não pelo `id` do app: com um espaço ("Plano anual"), o `aria-describedby` virava dois
+    // nomes que não existem, e a opção perdia a explicação.
+    let posicao = 0;
     const item = (it) => {
         const escolhido = selectionMode !== "none" && escolhidos.includes(it.id);
-        const idDesc = it.description ? `${auto}-${it.id}-d` : undefined;
+        const idDesc = it.description ? `${auto}-d${posicao++}` : undefined;
         return _jsxs("div", { ref: n => { if (n)
                 refs.current.set(it.id, n);
             else
                 refs.current.delete(it.id); }, role: "option", "aria-selected": selectionMode === "none" ? undefined : escolhido, "aria-disabled": it.disabled || undefined, "aria-describedby": idDesc, tabIndex: it.id === alvo ? 0 : -1, className: cx("list-box-item", it.danger && "list-box-item-danger"), onClick: () => { if (!it.disabled) {
                 setAtivo(it.id);
                 escolher(it);
-            } }, onKeyDown: e => aoTeclar(e, it), onFocus: () => setAtivo(it.id), children: [it.icon && _jsx(Icon, { name: it.icon }), _jsxs("span", { className: "list-box-item-text", children: [_jsx("span", { className: "list-box-item-label", children: it.label }), it.description && _jsx("span", { className: "list-box-item-description", id: idDesc, children: it.description })] }), it.kbd && _jsx(Kbd, { className: "list-box-item-kbd", children: it.kbd }), escolhido && _jsx(Icon, { name: "check", className: "list-box-item-indicator" })] }, it.id);
+            } }, onKeyDown: e => aoTeclar(e, it), onFocus: () => { comFocoAqui.current = it.id; setAtivo(it.id); }, onBlur: () => { comFocoAqui.current = null; }, children: [it.icon && _jsx(Icon, { name: it.icon }), _jsxs("span", { className: "list-box-item-text", children: [_jsx("span", { className: "list-box-item-label", children: it.label }), it.description && _jsx("span", { className: "list-box-item-description", id: idDesc, children: it.description })] }), it.kbd && _jsx(Kbd, { className: "list-box-item-kbd", children: it.kbd }), escolhido && _jsx(Icon, { name: "check", className: "list-box-item-indicator" })] }, it.id);
     };
     return _jsx("div", { ref: raiz, role: "listbox", "aria-label": label, "aria-multiselectable": selectionMode === "multiple" || undefined, className: cx("list-box", className), ...props, children: items.map((x, i) => ehSecao(x)
             ? _jsxs("div", { role: "group", "aria-labelledby": `${auto}-s${i}`, className: "list-box-section", children: [_jsx("span", { className: "list-box-section-title", id: `${auto}-s${i}`, role: "presentation", children: x.title }), x.items.map(item)] }, `s${i}`)

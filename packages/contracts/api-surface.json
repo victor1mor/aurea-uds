@@ -7,7 +7,7 @@
     "componentes": 163,
     "hooks": 53,
     "aliasesLiterais": 132,
-    "propsDistintas": 480,
+    "propsDistintas": 481,
     "componentesPublicos": 142,
     "componentesInternos": 21,
     "hooksInternos": 42
@@ -5896,6 +5896,12 @@
               "name": "selectable",
               "optional": true,
               "type": "boolean",
+              "values": null
+            },
+            {
+              "name": "isRowSelectable",
+              "optional": true,
+              "type": "(row: T) => boolean",
               "values": null
             },
             {

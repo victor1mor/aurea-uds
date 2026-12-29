@@ -12,7 +12,7 @@
 .g1-palco-texto { position:relative; z-index:1; min-inline-size:0; }
 .page-head.g1-palco h1 { margin:calc(var(--space-4) + var(--space-05)) 0 0; font-family:var(--font-heading); font-weight:var(--weight-extrabold);
   line-height:var(--leading-none); letter-spacing:calc(var(--tracking-tight) * 3); overflow-wrap:break-word;
-  --g1-cheia:clamp(var(--text-4xl), 4vw, var(--text-6xl)); --g1-minima:var(--text-2xl); }
+  --g1-cheia:clamp(var(--text-4xl), 4vw, var(--text-6xl)); --g1-minima:var(--text-3xl); }
 /* O NOME INTEIRO (item 34, 29/12/2026): "CloseButt / on" saía em 64 páginas. A letra diminui pela largura da COLUNA
    (`cqi` da caixa do título) até o nome caber numa linha; o título curto continua do tamanho de sempre. Quando nem na
    mínima cabe, ele quebra entre as palavras (o `<wbr>` do `comum/titulo.mjs`), e só abaixo disso — tela estreita com a

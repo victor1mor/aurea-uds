@@ -7338,6 +7338,13 @@ button.notification-item { cursor:pointer; }
    para o cabeçalho ordenável ficar idêntico ao th estático. */
 .datagrid-sort { display:inline-flex; align-items:center; gap:var(--space-1); padding:0; border:0; background:none; color:inherit; font:inherit; text-transform:inherit; letter-spacing:inherit; cursor:pointer; }
 .datagrid-sort:focus-visible { outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); border-radius:var(--radius-sm); }@supports (corner-shape: superellipse(2)){.datagrid-sort:focus-visible{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-sm) * 1.5)}}
+/* O anel da célula do cabeçalho vai POR DENTRO: a célula encosta na borda da caixa que rola e as vizinhas são pintadas
+   por cima, e do anel de fora sobrava só um risco. O fio entre as colunas sai da célula com o foco, que ele cortaria. */
+.datagrid thead th:focus-visible { outline-offset:calc(-1 * var(--focus-width)); }
+.datagrid thead th:focus-visible::after { content:none; }
+/* Nas duas quinas de cima, a caixa é redonda: o anel faz a curva com ela, senão a ponta some. */
+.datagrid thead tr:first-child > th:first-child:focus-visible { border-start-start-radius:var(--table-cell-r); }@supports (corner-shape: superellipse(2)){.datagrid thead tr:first-child > th:first-child:focus-visible{corner-shape:superellipse(1.65);border-start-start-radius:calc(var(--table-cell-r) * 1.5)}}
+.datagrid thead tr:first-child > th:last-child:focus-visible { border-start-end-radius:var(--table-cell-r); }@supports (corner-shape: superellipse(2)){.datagrid thead tr:first-child > th:last-child:focus-visible{corner-shape:superellipse(1.65);border-start-end-radius:calc(var(--table-cell-r) * 1.5)}}
 .datagrid-sort-icon { flex:none; color:var(--subtle-foreground); }
 th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .datagrid-selcol { width:1%; white-space:nowrap; }
