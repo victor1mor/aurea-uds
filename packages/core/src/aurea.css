@@ -4385,11 +4385,13 @@ button.tag-main { cursor:pointer; }
    largura da coluna, e rola de lado por dentro. É o jeito de mercado para tabela de Markdown; a referência faz a tabela
    dela rolar dentro de uma caixa própria. O preço, mostrado na imagem aprovada: a tabela estreita não estica mais até a
    borda (fica do tamanho do texto). */
-.prose table { display:block; inline-size:max-content; max-inline-size:100%; overflow-x:auto; border-collapse:collapse; font-size:var(--text-sm); }
-.prose th,.prose td { padding:var(--space-2) var(--space-3); text-align:start; border-block-end:var(--border-width) solid transparent; }
+/* Só a tabela PURA, a do Markdown: a `Table`, a `DataGrid` e o calendário dentro de um texto são peças prontas, com a caixa e as
+   medidas delas. Sem isto, a grade encolhia ao texto e sobrava um vazio à direita (o Victor, 29/12/2026). */
+.prose table:where(:not(.table,.table-wrap *,.calendar *)) { display:block; inline-size:max-content; max-inline-size:100%; overflow-x:auto; border-collapse:collapse; font-size:var(--text-sm); }
+.prose :is(th,td):where(:not(.table *,.table-wrap *,.calendar *)) { padding:var(--space-2) var(--space-3); text-align:start; border-block-end:var(--border-width) solid transparent; }
 /* A divisão de dentro volta (ADR-0072, o Victor, 19/11/2026, *"Aprovo as três"*): a linha clara, o texto a 10%. */
-.prose th,.prose td { border-block-end-color:color-mix(in oklab,var(--foreground) 10%,transparent); }
-.prose th { color:var(--subtle-foreground); font-weight:var(--weight-semibold); }
+.prose :is(th,td):where(:not(.table *,.table-wrap *,.calendar *)) { border-block-end-color:color-mix(in oklab,var(--foreground) 10%,transparent); }
+.prose th:where(:not(.table *,.table-wrap *,.calendar *)) { color:var(--subtle-foreground); font-weight:var(--weight-semibold); }
 
 /* LISTA ORDENÁVEL (PLANO-1.0, item L3). Duas regras aqui não são decoração e quebram
    comportamento se saírem:

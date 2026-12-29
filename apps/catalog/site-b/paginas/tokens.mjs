@@ -90,7 +90,7 @@ export default function tokens(site) {
     h("p", {className: "tk-estado", role: "status", "data-tk-estado": ""}, "Press any token to copy it."),
     h("div", {className: "tk-amostras", "data-tk-escopo": ""},
       secao("color-roles", "01", "Color roles", `${COR.length} roles`, "The roles every component reads. Press a card to copy the variable.",
-        // A cor vai por `--tk-cor`: o CSS a pinta por dentro de um xadrez, para ela se ver mesmo sendo a cor do cartão (item 46).
+        // A cor vai por `--tk-cor`: o CSS a pinta por dentro de uma moldura lisa, para ela se ver mesmo sendo a cor do cartão (item 46).
         h("div", {className: "tk-grade-4"}, ...COR.map(n => tk(n, h("span", {className: "tk-amostra", style: {"--tk-cor": `var(--${n})`}}))))),
       // Os nomes em `code`: não partem no hífen quando a frase quebra.
       secao("status-scales", "02", "Status scales", `${ESCALAS.length} scales`, h(Fragment, null, "Components paint text and icons with the -400 step, which changes between dark and light. Fills use ",

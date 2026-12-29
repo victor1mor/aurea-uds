@@ -101,7 +101,7 @@ const LINHA_PERMITIDA_CSS: {seletor: string; prop: string; valor?: string; media
   // da citação do `Prose`, embaixo do cabeçalho da central de avisos, acima da parte legal do rodapé e acima das ações
   // do menu do celular. Cada uma só no seletor dela, só a cor da borda que já existia, só a linha clara.
   ...([
-    ['.prose hr', "border-block-start-color"], ['.prose th,.prose td', "border-block-end-color"],
+    ['.prose hr', "border-block-start-color"], ['.prose :is(th,td):where(:not(.table *,.table-wrap *,.calendar *))', "border-block-end-color"],
     ['.prose blockquote', "border-inline-start-color"], ['.notification-head', "border-block-end-color"],
     ['.section-footer-legal', "border-block-start-color"], ['.topbar-menu-actions', "border-block-start-color"],
   ] as const).map(([seletor, prop]) => ({seletor, prop, valor: "color-mix(in oklab,var(--foreground) 10%,transparent)"})),
