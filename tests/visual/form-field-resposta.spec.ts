@@ -62,3 +62,40 @@ for (const [peca, escolher, valor] of [
     expect((await envios(page)).map((e) => e.x).filter((x) => x !== valor && !(peca === "cor" && x === "#ff0000"))).toEqual([]);
   });
 }
+
+// O ENVIO ADIADO (a auditoria do item 8b): adiar não pode inventar envio, perder envio nem deixar a página navegar.
+const valoresX = async (page: Page) => (await envios(page)).map((e) => e.x);
+const escolheRio = async (page: Page) => {
+  await page.locator('[data-teste="x"] button').click();
+  await page.getByRole("option", {name: "Rio"}).click();
+};
+
+test("Enter num campo, sem botão no formulário: um envio só, com o valor novo, e a página fica", async ({page}) => {
+  await page.goto(`${BANCO}?caso=envio-adiado&peca=enter`);
+  await page.locator('[data-teste="x"] input').pressSequentially("abc");
+  let navegou = 0;
+  page.on("framenavigated", () => navegou++);
+  await page.keyboard.press("Enter");
+  await page.waitForTimeout(300);
+  expect(await valoresX(page)).toEqual(["abc"]);
+  expect(navegou).toBe(0);
+});
+
+test("dois `requestSubmit` seguidos continuam sendo dois envios, os dois com o valor novo", async ({page}) => {
+  await page.goto(`${BANCO}?caso=envio-adiado&peca=duas`);
+  await escolheRio(page);
+  await page.waitForTimeout(300);
+  expect(await valoresX(page)).toEqual(["rj", "rj"]);
+  await page.getByRole("button", {name: "Twice"}).click();
+  await page.waitForTimeout(300);
+  expect(await valoresX(page)).toEqual(["rj", "rj", "rj", "rj"]);
+});
+
+// A escolha nova nunca chegou à tela (o app tirou o formulário no mesmo desenho): vai o que havia, como antes.
+test("o formulário que o app tira no meio ainda é enviado, uma vez", async ({page}) => {
+  await page.goto(`${BANCO}?caso=envio-adiado&peca=desmonta`);
+  await escolheRio(page);
+  await expect(page.getByText("closed")).toBeVisible();
+  await page.waitForTimeout(300);
+  expect(await valoresX(page)).toEqual(["sp"]);
+});
