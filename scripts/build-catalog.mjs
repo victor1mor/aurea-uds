@@ -137,7 +137,7 @@ if (foraDaOrdem.length) {
     + "sem ninguém reclamar. Acrescente a categoria à CAT_ORDER, na posição da taxonomia.");
 }
 const cats = CAT_ORDER.filter(c => byCat[c]);
-// OS NÚMEROS DO SITE, num lugar só (o item 42 da prontidão da 1.0; o Victor, 30/12/2026): componente é a ficha da web que
+// OS NÚMEROS DO SITE, num lugar só (o item 42 da prontidão da 1.0; o Victor, 30/10/2026): componente é a ficha da web que
 // não é hook, e é o mesmo número no Início, em Components, na lateral e na busca. Os hooks moram na área Hooks, que diz o
 // total deles. As regras com `:dir(rtl)` (a página RTL) saem do CSS do core, sem os comentários.
 const componentes = fichas.filter(f => f.kind !== "hook");
