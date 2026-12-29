@@ -65,7 +65,7 @@
 
 /* As linhas que copiam: o nome, a barra (ou a letra) e o valor; 40 de alto (--control-h-lg). */
 .tk-linhas.card { display:grid; gap:var(--space-05); }
-.tk-linha { display:grid; grid-template-columns:calc(var(--space-12) * 3) minmax(0,1fr) calc(var(--space-20) + var(--space-2)); align-items:center; gap:var(--space-3);
+.tk-linha { display:grid; grid-template-columns:minmax(0,calc(var(--space-12) * 3)) minmax(0,1fr) calc(var(--space-20) + var(--space-2)); align-items:center; gap:var(--space-3);
   min-block-size:var(--control-h-lg); padding:var(--space-1) var(--space-3); border:0; border-radius:var(--radius-full); background:transparent;
   color:inherit; font:inherit; text-align:start; cursor:pointer; }
 @media (hover:hover) { .tk-linha:hover { background:var(--fill-1); } }
@@ -78,7 +78,7 @@
 .tk-dois { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--space-3); align-items:start; }
 
 /* A coluna do nome tem 240 (--space-12 × 5): o valor da curva ("cubic-bezier(0.2,0.8,0.2,1)") não tem onde quebrar. */
-.tk-mov { display:grid; grid-template-columns:calc(var(--space-12) * 5) minmax(0,1fr) auto; align-items:center; gap:var(--space-3); padding:var(--space-1) 0; }
+.tk-mov { display:grid; grid-template-columns:minmax(0,calc(var(--space-12) * 5)) minmax(0,1fr) auto; align-items:center; gap:var(--space-3); padding:var(--space-1) 0; }
 .tk-mov-nome { display:grid; gap:var(--space-05); padding:var(--space-1) var(--space-3); border:0; border-radius:var(--radius-lg); background:none; color:inherit; font:inherit;
   text-align:start; cursor:pointer; }
 @media (hover:hover) { .tk-mov-nome:hover { background:var(--fill-1); } }
