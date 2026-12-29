@@ -10,12 +10,15 @@ import {DataGrid} from "@aurea-uds/react/data-grid";
 ```
 
 ```tsx
-import {useState} from "react";
+import {useMemo, useState} from "react";
 import {Badge, Button, Card, Heading, MessageComposer, MessageList, SegmentedControl, Separator, Status, Text,
   type BadgeVariant} from "@aurea-uds/react";
 import {DataGrid} from "@aurea-uds/react/data-grid";
 
-type Case = {id: string; subject: string; customer: string; sla: string; tone: BadgeVariant; state: string};
+type Case = {id: string; subject: string; customer: string; sla: string; tone: BadgeVariant; state: "open" | "waiting" | "escalated" | "resolved"};
+
+const variant = {open: "busy", waiting: "away", escalated: "danger", resolved: "success"} as const;
+const label = {open: "With support", waiting: "Waiting on customer", escalated: "Escalated", resolved: "Resolved"};
 
 export function Inbox({initialCases, initialThreads}) {
   const [cases, setCases] = useState<Case[]>(initialCases);
@@ -29,20 +32,24 @@ export function Inbox({initialCases, initialThreads}) {
     setState(id, "waiting");
   };
 
+  // Columns are built once: a cell is mounted as a component, so a new function would drop the focused button.
+  // What changes between renders goes on the row.
+  const columns = useMemo(() => [
+    {accessorKey: "subject", header: "Case", cell: ({row}) => (
+      <Button variant="link" aria-pressed={row.original.open} onClick={() => setOpenId(row.original.id)}>{row.original.subject}</Button>
+    )},
+    {accessorKey: "sla", header: "SLA", cell: ({row}) => <Badge tone={row.original.tone}>{row.original.sla}</Badge>},
+    {accessorKey: "state", header: "State", cell: ({row}) => <Status variant={variant[row.original.state]}>{label[row.original.state]}</Status>},
+  ], []);
+
   return (
     <Card>
       <header><Heading level={3}>Inbox</Heading> <Status variant="warning">3 open</Status></header>
       <Separator />
       <SegmentedControl label="Queue" value={queue} onChange={setQueue} items={[{value: "All", label: "All"}, {value: "Open", label: "Open"}]} />
       <DataGrid
-        label="Cases" data={cases} getRowId={c => c.id} filterable
-        columns={[
-          {accessorKey: "subject", header: "Case", cell: ({row}) => (
-            <Button variant="link" onClick={() => setOpenId(row.original.id)}>{row.original.subject}</Button>
-          )},
-          {accessorKey: "sla", header: "SLA", cell: ({row}) => <Badge tone={row.original.tone}>{row.original.sla}</Badge>},
-          {accessorKey: "state", header: "State", cell: ({getValue}) => <Status variant={variant[getValue()]}>{label[getValue()]}</Status>},
-        ]}
+        label="Cases" data={cases.map(c => ({...c, open: c.id === openId}))} getRowId={c => c.id} filterable
+        columns={columns}
       />
       <Card variant="outline">
         <MessageList label={`Case ${current.id}`} messages={threads[current.id]} />

@@ -1,6 +1,6 @@
 # A list you act on in bulk
 
-Selection turns a table into a work surface: pick the rows, then act once. The header checkbox selects the page, never the whole dataset — a promise a static table cannot keep.
+Selection turns a table into a work surface: pick the rows, then act once. The header checkbox selects every row the search and the filters leave, on every page.
 
 ## Usage
 

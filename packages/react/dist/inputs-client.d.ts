@@ -58,7 +58,7 @@ export interface SearchFieldProps extends Omit<InputHTMLAttributes<HTMLInputElem
      *  em volta: quem envia é o app. */
     onSubmit?: (query: string) => void;
 }
-export declare function SearchField({ icon, className, size, width, onChange, onKeyDown, onSearchChange, searchDelay, clearable, onSubmit, ref, ...props }: SearchFieldProps): React.JSX.Element;
+export declare function SearchField({ icon, className, size, width, onChange, onKeyDown, onBlur, onSearchChange, searchDelay, clearable, onSubmit, ref, ...props }: SearchFieldProps): React.JSX.Element;
 export declare function NumberField({ value, defaultValue, onValueChange, min, max, step, disabled, readOnly, required, label, id, name, format, locale, className, scrubbable, scrubDirection, size, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }: {
     value?: number | null;
     defaultValue?: number;
@@ -100,7 +100,7 @@ export interface CheckboxGroupProps extends Omit<HTMLAttributes<HTMLDivElement>,
     /** O asterisco no rótulo, como o `Field`. */
     required?: boolean;
 }
-export declare function CheckboxGroup({ label, description, error, value, defaultValue, onValueChange, name, disabled, required, children, className, "aria-describedby": descritoDeFora, ...props }: CheckboxGroupProps): React.JSX.Element;
+export declare function CheckboxGroup({ label, description, error, value, defaultValue, onValueChange, name, disabled, required, children, className, ref, "aria-describedby": descritoDeFora, ...props }: CheckboxGroupProps): React.JSX.Element;
 export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange">, RefAttributes<HTMLDivElement> {
     label: ReactNode;
     /** O nome sai da tela e fica para o leitor de tela, como no `Checkbox` (a fileira de controles da vitrine da referência). */

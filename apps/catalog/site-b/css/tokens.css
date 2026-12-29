@@ -31,12 +31,17 @@
 .tk-sec[hidden], .tk-amostras [hidden] { display:none !important; }
 .tk-cabeca { margin:0; }
 .tk-texto { margin:0; color:var(--muted-foreground); font-size:var(--text-sm); }
+.tk-texto code { font-family:var(--font-code); white-space:nowrap; }
 .tk-grade-4 { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:var(--space-3); }
 .tk.card { display:flex; flex-direction:column; align-items:stretch; gap:var(--space-1); text-align:start; }
 .tk-nome { font-family:var(--font-code); font-size:var(--text-xs); font-weight:var(--weight-semibold); overflow-wrap:anywhere; }
 .tk-valor { font-family:var(--font-code); font-size:var(--text-xs); color:var(--muted-foreground); overflow-wrap:anywhere; }
-/* A amostra de cor: 84 de alto (--space-20 + --space-1), canto 16 (--radius-lg). Sem contorno (ADR-0072), como o desenho. */
-.tk-amostra { display:block; block-size:calc(var(--space-20) + var(--space-1)); margin-block-end:var(--space-2); border-radius:var(--radius-lg); }
+/* A amostra de cor: 84 de alto (--space-20 + --space-1). Sem contorno (ADR-0072): a cor fica dentro de uma moldura LISA, o
+   --fill-3 (o Victor, 29/12/2026: o xadrez da primeira versão chamava mais atenção que a cor). Toda cor das doze se
+   distingue dela, nos dois temas e em toda marca. */
+.tk-amostra { display:block; block-size:calc(var(--space-20) + var(--space-1)); margin-block-end:var(--space-2); border-radius:var(--radius-card);
+  padding:var(--space-2);
+  background:linear-gradient(var(--tk-cor), var(--tk-cor)) content-box, var(--fill-3); }
 
 .tk-escala.card { display:grid; gap:var(--space-3); }
 .tk-escala-topo { display:flex; justify-content:space-between; gap:var(--space-2); font-size:var(--text-sm); }
@@ -51,13 +56,15 @@
 .tk-marca.card { align-items:center; text-align:center; gap:var(--space-2); }
 .tk-marca b { font-size:var(--text-sm); }
 
-.tk-raios { display:grid; grid-template-columns:repeat(7, minmax(0,1fr)); gap:var(--space-3); }
+/* A amostra de canto é grande: 96 de alto (--space-24) e a largura do cartão. Menor que isso, 22, 32 e a cápsula
+   saíam iguais (o canto não passa da metade da altura). */
+.tk-raios { display:grid; grid-template-columns:repeat(4, minmax(0,1fr)); gap:var(--space-3); }
 .tk-raio-cartao.card { align-items:center; text-align:center; }
-.tk-raio { display:block; inline-size:var(--space-16); block-size:var(--space-12); margin-block-end:var(--space-2); background:var(--primary); }
+.tk-raio { display:block; inline-size:100%; block-size:var(--space-24); margin-block-end:var(--space-2); background:var(--primary); }
 
 /* As linhas que copiam: o nome, a barra (ou a letra) e o valor; 40 de alto (--control-h-lg). */
 .tk-linhas.card { display:grid; gap:var(--space-05); }
-.tk-linha { display:grid; grid-template-columns:calc(var(--space-12) * 3) minmax(0,1fr) calc(var(--space-20) + var(--space-2)); align-items:center; gap:var(--space-3);
+.tk-linha { display:grid; grid-template-columns:minmax(0,calc(var(--space-12) * 3)) minmax(0,1fr) calc(var(--space-20) + var(--space-2)); align-items:center; gap:var(--space-3);
   min-block-size:var(--control-h-lg); padding:var(--space-1) var(--space-3); border:0; border-radius:var(--radius-full); background:transparent;
   color:inherit; font:inherit; text-align:start; cursor:pointer; }
 @media (hover:hover) { .tk-linha:hover { background:var(--fill-1); } }
@@ -69,7 +76,8 @@
 .tk-aa { font-size:var(--text-4xl); line-height:1; }
 .tk-dois { display:grid; grid-template-columns:repeat(2, minmax(0,1fr)); gap:var(--space-3); align-items:start; }
 
-.tk-mov { display:grid; grid-template-columns:calc(var(--space-12) * 3) minmax(0,1fr) auto; align-items:center; gap:var(--space-3); padding:var(--space-1) 0; }
+/* A coluna do nome tem 240 (--space-12 × 5): o valor da curva ("cubic-bezier(0.2,0.8,0.2,1)") não tem onde quebrar. */
+.tk-mov { display:grid; grid-template-columns:minmax(0,calc(var(--space-12) * 5)) minmax(0,1fr) auto; align-items:center; gap:var(--space-3); padding:var(--space-1) 0; }
 .tk-mov-nome { display:grid; gap:var(--space-05); padding:var(--space-1) var(--space-3); border:0; border-radius:var(--radius-lg); background:none; color:inherit; font:inherit;
   text-align:start; cursor:pointer; }
 @media (hover:hover) { .tk-mov-nome:hover { background:var(--fill-1); } }
@@ -96,16 +104,22 @@
 .tk-vazio[hidden] { display:none; }
 .tk-vazio .empty-title { font-family:var(--font-heading); font-size:var(--text-2xl); font-weight:var(--weight-bold); }
 
-@container (width <= 860px) { .tk-marcas, .tk-raios { grid-template-columns:repeat(4, minmax(0,1fr)); } }
+/* As escalas em duas colunas: em quatro, "success-400" não cabia embaixo do tom e quebrava no meio. */
+.tk-escalas { grid-template-columns:repeat(2, minmax(0,1fr)); }
+@container (width <= 860px) { .tk-marcas { grid-template-columns:repeat(4, minmax(0,1fr)); } }
 @container (width <= 760px) {
   .tk-grade-4 { grid-template-columns:repeat(2, minmax(0,1fr)); }
   .tk-dois, .tk-sombras.card { grid-template-columns:minmax(0,1fr); }
   .tk-marcas, .tk-raios { grid-template-columns:repeat(3, minmax(0,1fr)); }
   .tk-pesos { grid-template-columns:repeat(3, minmax(0,1fr)); }
 }
+@container (width <= 640px) { .tk-escalas { grid-template-columns:minmax(0,1fr); } }
 @container (width <= 480px) {
-  .tk-linha { grid-template-columns:calc(var(--space-12) * 2 + var(--space-6)) minmax(0,1fr); }
-  .tk-linha .tk-valor { display:none; }
+  .tk-raios { grid-template-columns:repeat(2, minmax(0,1fr)); }
+  /* No celular a linha vira duas: o nome e o valor em cima, a barra (ou a letra) embaixo. O valor não some. */
+  .tk-linha { grid-template-columns:minmax(0,1fr) auto; row-gap:var(--space-1); border-radius:var(--radius-lg); }
+  .tk-linha .tk-valor { grid-column:2; grid-row:1; }
+  .tk-linha > .tk-barra-trilho, .tk-linha > .tk-letra { grid-column:1 / -1; grid-row:2; }
   .tk-mov { grid-template-columns:minmax(0,1fr) auto; }
   .tk-mov .tk-trilho { grid-column:1 / -1; grid-row:2; }
 }

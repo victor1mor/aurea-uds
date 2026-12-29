@@ -2,7 +2,7 @@
 // blocos v2 (a `Tela`): a fila escolhida, a grade dos casos (`DataGrid`, a decisão S-02) com o prazo e o estado, e o caso
 // aberto numa caixa abaixo, com a conversa e as ações da fase. Interação de verdade: abrir um caso mostra a
 // conversa dele; responder entra na conversa e o caso passa a "waiting on customer"; "Escalate" e "Resolve" mudam o estado.
-import {createElement as h, useState} from "react";
+import {createElement as h, useMemo, useState} from "react";
 import * as A from "../../../../packages/react/dist/index.js";
 import {DataGrid} from "../../../../packages/react/dist/data-grid.js";
 import {Tela, Grupo} from "./_tela.mjs";
@@ -32,13 +32,15 @@ function Inbox() {
     setConversas(cv => ({...cv, [id]: [...cv[id], {id: String(cv[id].length + 1), author: "You", time: "09:15", direction: "outgoing", body: texto}]}));
     mudar(id, "waiting");
   };
-  const colunas = [
+  // As colunas nascem uma vez: a grade monta cada `cell` como componente, e função nova derruba o foco do botão. Por isso
+  // o que muda (qual caso está aberto) vai na linha.
+  const colunas = useMemo(() => [
     {accessorKey: "subject", header: "Case", cell: ({row}) => h("span", {style: {display: "grid", justifyItems: "start"}},
-      h(A.Button, {variant: "link", onClick: () => setAberto(row.original.id), "aria-pressed": aberto === row.original.id ? "true" : "false"},
+      h(A.Button, {variant: "link", onClick: () => setAberto(row.original.id), "aria-pressed": row.original.aberto ? "true" : "false"},
         `#${row.original.id} · ${row.original.subject}`), h(A.Text, {type: "body-xs", tone: "muted"}, row.original.customer))},
     {accessorKey: "sla", header: "SLA", cell: ({row}) => h(A.Badge, {tone: row.original.state === "resolved" ? "success" : row.original.tone}, row.original.state === "resolved" ? "met" : row.original.sla)},
     {accessorKey: "state", header: "State", cell: ({getValue}) => h(A.Status, {variant: ESTADO[getValue()][0]}, ESTADO[getValue()][1])},
-  ];
+  ], []);
   const detalhe = c => h("div", {style: {display: "grid", gap: "var(--space-3)"}},
     h(A.MessageList, {label: `Case ${c.id}`, messages: conversas[c.id]}),
     c.state === "resolved" ? h(A.Text, {type: "body-sm", tone: "muted"}, "This case is resolved. A new message reopens it.")
@@ -54,7 +56,7 @@ function Inbox() {
     propriedades: [["timer", "First reply under 1 h"], ["users", "3 agents online"], ["tray", `${casos.length} cases`]],
     rodape: "The SLA clock is always visible, and a resolved case keeps its whole conversation."},
     h(A.SegmentedControl, {label: "Queue", value: fila, onChange: setFila, items: ["All", "Open", "Resolved"].map(v => ({value: v, label: v}))}),
-    h(DataGrid, {label: "Cases", data: visiveis, columns: colunas, getRowId: c => c.id, filterable: true}),
+    h(DataGrid, {label: "Cases", data: visiveis.map(c => ({...c, aberto: c.id === aberto})), columns: colunas, getRowId: c => c.id, filterable: true}),
     // O caso aberto numa caixa ABAIXO da grade, e não ao lado da linha (o detalhe lado a lado da grade passava 16 da coluna a
     // 768 — achado pela medição de 05/11/2026).
     caso ? h(Grupo, {titulo: `Case #${caso.id} · ${caso.subject}`, contorno: true}, detalhe(caso)) : null);
@@ -62,12 +64,15 @@ function Inbox() {
 
 export default {
   uses: ["Card", "Separator", "Avatar", "Icon", "Text", "Code", "Heading", "Status", "SegmentedControl", "DataGrid", "Badge", "MessageList", "MessageComposer", "Button"],
-  code: `import {useState} from "react";
+  code: `import {useMemo, useState} from "react";
 import {Badge, Button, Card, Heading, MessageComposer, MessageList, SegmentedControl, Separator, Status, Text,
   type BadgeVariant} from "@aurea-uds/react";
 import {DataGrid} from "@aurea-uds/react/data-grid";
 
-type Case = {id: string; subject: string; customer: string; sla: string; tone: BadgeVariant; state: string};
+type Case = {id: string; subject: string; customer: string; sla: string; tone: BadgeVariant; state: "open" | "waiting" | "escalated" | "resolved"};
+
+const variant = {open: "busy", waiting: "away", escalated: "danger", resolved: "success"} as const;
+const label = {open: "With support", waiting: "Waiting on customer", escalated: "Escalated", resolved: "Resolved"};
 
 export function Inbox({initialCases, initialThreads}) {
   const [cases, setCases] = useState<Case[]>(initialCases);
@@ -81,20 +86,24 @@ export function Inbox({initialCases, initialThreads}) {
     setState(id, "waiting");
   };
 
+  // Columns are built once: a cell is mounted as a component, so a new function would drop the focused button.
+  // What changes between renders goes on the row.
+  const columns = useMemo(() => [
+    {accessorKey: "subject", header: "Case", cell: ({row}) => (
+      <Button variant="link" aria-pressed={row.original.open} onClick={() => setOpenId(row.original.id)}>{row.original.subject}</Button>
+    )},
+    {accessorKey: "sla", header: "SLA", cell: ({row}) => <Badge tone={row.original.tone}>{row.original.sla}</Badge>},
+    {accessorKey: "state", header: "State", cell: ({row}) => <Status variant={variant[row.original.state]}>{label[row.original.state]}</Status>},
+  ], []);
+
   return (
     <Card>
       <header><Heading level={3}>Inbox</Heading> <Status variant="warning">3 open</Status></header>
       <Separator />
       <SegmentedControl label="Queue" value={queue} onChange={setQueue} items={[{value: "All", label: "All"}, {value: "Open", label: "Open"}]} />
       <DataGrid
-        label="Cases" data={cases} getRowId={c => c.id} filterable
-        columns={[
-          {accessorKey: "subject", header: "Case", cell: ({row}) => (
-            <Button variant="link" onClick={() => setOpenId(row.original.id)}>{row.original.subject}</Button>
-          )},
-          {accessorKey: "sla", header: "SLA", cell: ({row}) => <Badge tone={row.original.tone}>{row.original.sla}</Badge>},
-          {accessorKey: "state", header: "State", cell: ({getValue}) => <Status variant={variant[getValue()]}>{label[getValue()]}</Status>},
-        ]}
+        label="Cases" data={cases.map(c => ({...c, open: c.id === openId}))} getRowId={c => c.id} filterable
+        columns={columns}
       />
       <Card variant="outline">
         <MessageList label={\`Case \${current.id}\`} messages={threads[current.id]} />

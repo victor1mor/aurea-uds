@@ -14,9 +14,9 @@ import {Stepper} from "@aurea-uds/react";
 export function Example() {
   return (
     <Stepper label="Publishing" items={[
-      {label: "Configure", state: "done"},
-      {label: "Permissions", state: "done"},
-      {label: "Validation", state: "error"},
+      {label: "Setup", state: "done"},
+      {label: "Access", state: "done"},
+      {label: "Checks", state: "error"},
       {label: "Publish", optional: "Optional"},
     ]} />
   );

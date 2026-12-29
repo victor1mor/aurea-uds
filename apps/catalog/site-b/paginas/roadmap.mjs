@@ -3,6 +3,7 @@
 // «1.0» não clicam; cada etapa escolhe o que o quadro de baixo explica); o que não se vai construir; e o pedido. O texto
 // é o do `roadmap.md`, seção por seção. O comportamento (a etapa escolhida, Previous e Next) está em `site-b/js/roadmap.js`.
 import {ferramentas} from "./_getting-started/comum.mjs";
+import {porExtenso} from "./_grupo-1.mjs";
 
 export default function roadmap(site, doc) {
   const {h, A} = site;
@@ -18,9 +19,12 @@ export default function roadmap(site, doc) {
     return {titulo: forte ? forte.strong.replace(/\.$/, "") : "", resto};
   };
 
+  // As etapas do "Before 1.0": o número da abertura e o nome do caminho saem delas.
+  const etapas = primeiro("Before 1.0", "ol").itens.map(partes);
+
   const abertura = g.abertura(doc, [
     g.capsula(g.amarela("0.x"), "rm-peca-zero"),
-    g.numerao("6", "steps", "before 1.0"),
+    g.numerao(String(etapas.length), "steps", "before 1.0"),
     g.cartao([h("span", {key: "k", className: "intro-mini"}, "No dates"),
       h("span", {key: "t", className: "intro-mini intro-forte"}, "Each step ships when it is done and checked.")], "gs-coluna rm-peca-datas"),
     g.capsula(h("span", {className: "gs-mono"}, "1.0 · SemVer"), "rm-peca-semver")]);
@@ -39,10 +43,9 @@ export default function roadmap(site, doc) {
       site.blocoDeTile("check", "green", "rm-feito-tile"), h("span", null, ...site.pedacos(it, `f${n}`))))));
 
   // «BEFORE 1.0»: o caminho, e o quadro da etapa escolhida (as seis estão nele; só a escolhida aparece).
-  const etapas = primeiro("Before 1.0", "ol").itens.map(partes);
   const caminho = g.secao(s("Before 1.0").id, "The road", "Before 1.0",
     h("div", {className: "rm-caminho"},
-      h(A.Stepper, {variant: "path", label: "The six steps before 1.0", startContent: "0.x", endContent: "1.0",
+      h(A.Stepper, {variant: "path", label: `The ${porExtenso(etapas.length).toLowerCase()} steps before 1.0`, startContent: "0.x", endContent: "1.0",
         items: etapas.map((e, n) => ({label: `Step ${n + 1}: ${e.titulo}`, state: n === 0 ? "active" : "default", onClick: () => {}}))})),
     h(A.Card, {className: "rm-etapa", "data-rm-etapa": ""},
       h("span", {className: "rm-etapa-n", "aria-hidden": "true", "data-rm-numero": ""}, "01"),

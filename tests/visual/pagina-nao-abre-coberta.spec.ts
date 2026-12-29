@@ -104,6 +104,12 @@ for (const {pagina, botao, busca, linhas} of TRES) {
 
     await abre.click();
     await expect(janela).toHaveCount(1);
+    // A que abre com texto na busca: o primeiro Esc só limpa o texto (o SearchField, desde a 0.118.0); o seguinte fecha.
+    if (busca) {
+      await page.keyboard.press("Escape");
+      await expect(janela.getByRole("searchbox")).toHaveValue("");
+      await expect(janela).toHaveCount(1);
+    }
     await page.keyboard.press("Escape");
     await expect(janela).toHaveCount(0);
     await expect(abre).toBeFocused();

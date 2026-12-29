@@ -86,8 +86,36 @@ const recursosDaGrade = tableFeatures({
 function GridCheck({ label, indeterminate, ...props }) {
     // `tabIndex={-1}`: numa grade APG a parada de Tab é UMA, a grade inteira. O checkbox continua
     // focável por programa — é o que o `Enter`/`F2` da célula faz —, e o `Space` marca dali.
-    return _jsxs("label", { className: "checkbox", children: [_jsx("input", { type: "checkbox", tabIndex: -1, ref: el => { if (el)
-                    el.indeterminate = !!indeterminate; }, ...props }), _jsx("span", { className: "control-mark" }), _jsx("span", { className: "sr-only", children: label })] });
+    const caixa = React.useRef(null);
+    const traco = React.useRef(!!indeterminate);
+    React.useLayoutEffect(() => {
+        const el = caixa.current;
+        el.indeterminate = traco.current = !!indeterminate;
+        // A caixa que se desliga com o foco devolve o foco à célula, e não ao corpo da página.
+        if (el.disabled && el.getRootNode().activeElement === el)
+            el.closest("th,td")?.focus({ preventScroll: true });
+    });
+    // O clique apaga o `indeterminate` no próprio navegador. Se o app recusa ou ignora o aviso, nada se redesenha, e o
+    // tracinho sumia com as linhas ainda marcadas: ele volta logo depois do toque.
+    const { onChange } = props;
+    return _jsxs("label", { className: "checkbox", children: [_jsx("input", { type: "checkbox", tabIndex: -1, ...props, ref: caixa, onChange: e => {
+                    const el = e.currentTarget;
+                    onChange?.(e);
+                    queueMicrotask(() => { el.indeterminate = traco.current; });
+                } }), _jsx("span", { className: "control-mark" }), _jsx("span", { className: "sr-only", children: label })] });
+}
+// O que recebe o foco dentro de uma célula ou do painel. `[tabindex="0"]`: a caixinha, a chave e o rádio do motor, usados
+// direto pelo app, não são `button` nem `input`.
+const FOCAVEIS = 'button:not([disabled]),a[href],input:not([disabled]):not([type=hidden]):not([aria-hidden=true]),select:not([disabled]):not([aria-hidden=true]),textarea:not([disabled]),[tabindex="0"]:not([data-disabled])';
+// A ordem, a busca e os filtros em texto, para saber se MUDARAM: o app que escreve a lista na própria linha entrega outro
+// objeto a cada desenho, com o mesmo conteúdo.
+function comoTexto(valor) {
+    try {
+        return JSON.stringify(valor, (_, v) => v instanceof Set || v instanceof Map ? [...v] : typeof v === "bigint" || typeof v === "function" ? String(v) : v);
+    }
+    catch {
+        return String(valor);
+    }
 }
 // A faceta guarda um ARRAY de valores e a célula é ESCALAR — e nenhum filterFn de
 // fábrica faz "valor da célula ∈ selecionados": `arrIncludes`/`arrIncludesSome`
@@ -137,7 +165,9 @@ function useMaybe(outer, onChange, initial) {
             setInner(next); onChange?.(next); }];
 }
 /** O que fica parado no topo da página na coluna da grade: o fundo da pilha de elementos no alto da tela, subindo até o
- *  primeiro ancestral `fixed` ou `sticky` que não é da própria grade. Devolve onde ele termina (0 se não houver). */
+ *  primeiro ancestral `fixed` ou `sticky` que não é da própria grade. Devolve onde ele termina (0 se não houver).
+ *  Barra do topo é baixa e fica ao lado da grade: o que contém a grade (a janela em que ela está) e o que ocupa meia tela
+ *  ou mais (a camada atrás de uma janela ou de uma lista aberta) não contam. */
 function topoParado(caixa) {
     const r = caixa.getBoundingClientRect();
     const x = Math.min(Math.max(r.left + r.width / 2, 0), innerWidth - 1);
@@ -149,7 +179,9 @@ function topoParado(caixa) {
         for (let a = el; a && a !== document.documentElement; a = a.parentElement) {
             const pos = getComputedStyle(a).position;
             if (pos === "fixed" || pos === "sticky") {
-                fundo = Math.max(fundo, a.getBoundingClientRect().bottom);
+                const barra = a.getBoundingClientRect();
+                if (!a.contains(caixa) && barra.height < innerHeight / 2)
+                    fundo = Math.max(fundo, barra.bottom);
                 break;
             }
         }
@@ -198,18 +230,23 @@ function usePresoNaPagina(ligado, grade, montagem) {
         addEventListener("resize", pedir);
         const vigia = typeof ResizeObserver === "undefined" ? null : new ResizeObserver(pedir);
         vigia?.observe(tabela);
+        // O título que chega ou muda de lugar (coluna mostrada, trocada, a das caixinhas) vai para o topo no mesmo quadro.
+        const titulos = typeof MutationObserver === "undefined" ? null : new MutationObserver(pedir);
+        if (tabela.tHead)
+            titulos?.observe(tabela.tHead, { childList: true, subtree: true });
         return () => {
             cancelAnimationFrame(quadro);
             removeEventListener("scroll", pedir, { capture: true });
             removeEventListener("resize", pedir);
             vigia?.disconnect();
+            titulos?.disconnect();
             for (const th of tabela.querySelectorAll("thead th"))
                 th.style.translate = "";
         };
         // `montagem`: o que muda o desenho da tabela de uma vez (o painel de detalhe que abre) e pede uma medida nova.
     }, [ligado, grade, montagem]);
 }
-export function DataGrid({ data, columns, label, filterable, pageSize, selectable, onSelectionChange, getRowId, className, sorting: sortingProp, onSortingChange, globalFilter: globalFilterProp, onGlobalFilterChange, page, onPageChange, rowSelection: rowSelectionProp, onRowSelectionChange, manualSorting, manualFiltering, manualPagination, rowCount, filters, columnFilters: columnFiltersProp, onColumnFiltersChange, bulkActions, stickyHeader, dividers, fit, hideableColumns, columnVisibility: columnVisibilityProp, onColumnVisibilityChange, resizableColumns, columnSizing: columnSizingProp, onColumnSizingChange, state, stateMessage, renderDetail, detailRowId: detailRowIdProp, onDetailRowIdChange, onExport }) {
+export function DataGrid({ data, columns, label, filterable, pageSize, selectable, isRowSelectable, onSelectionChange, getRowId, className, sorting: sortingProp, onSortingChange, globalFilter: globalFilterProp, onGlobalFilterChange, page, onPageChange, rowSelection: rowSelectionProp, onRowSelectionChange, manualSorting, manualFiltering, manualPagination, rowCount, filters, columnFilters: columnFiltersProp, onColumnFiltersChange, bulkActions, stickyHeader, dividers, fit, hideableColumns, columnVisibility: columnVisibilityProp, onColumnVisibilityChange, resizableColumns, columnSizing: columnSizingProp, onColumnSizingChange, state, stateMessage, renderDetail, detailRowId: detailRowIdProp, onDetailRowIdChange, onExport }) {
     const s = useAureaStrings();
     // O botão do detalhe aponta para o lado onde o detalhe abre, que na escrita da direita para a esquerda é a esquerda
     // (a direção do provedor, como o `Breadcrumb` — 13/11/2026). Pela mesma direção andam as setas entre as células e a
@@ -241,24 +278,49 @@ export function DataGrid({ data, columns, label, filterable, pageSize, selectabl
     // Com getRowId ela persiste corretamente; prefira passá-lo quando selectable.
     const prevData = React.useRef(data);
     React.useEffect(() => {
-        if (prevData.current === data)
+        const antes = prevData.current;
+        if (antes === data)
             return;
         prevData.current = data;
+        // A lista escrita na própria linha (`data={itens.filter(…)}`) é outro array com as mesmas linhas: nada mudou.
+        if (antes.length === data.length && data.every((linha, i) => linha === antes[i]))
+            return;
         if (!getRowId && Object.keys(rowSelection).length) {
             setRowSelection({});
             onSelectionChange?.([]);
         }
     }, [data]);
+    // O que o último toque no "selecionar todos" mandou marcar. Se no toque seguinte só falta isso (o app recusou, ignorou
+    // ou gravou e depois desfez), não há mais o que marcar: ele desmarca. Mexer numa linha apaga a lembrança.
+    const pedido = React.useRef(null);
     const facetIds = React.useMemo(() => new Set((filters ?? []).filter(f => f.facet).map(f => f.column)), [filters]);
     // AS DUAS COLUNAS QUE A GRADE CRIA SÃO AS MESMAS ENTRE UM DESENHO E OUTRO (item 14, 27/12/2026). O `header` e o `cell`
     // em função são montados como componentes: função nova é peça nova, e a caixinha ou o botão com o foco morriam. Era o
     // que acontecia com o app que escreve `columns={[…]}` na própria linha. Por isso elas dependem só das frases (texto).
     const colunaDeSelecao = React.useMemo(() => ({
         id: "select", enableSorting: false, meta: { label: s.dataGridSelectRow },
-        // O tracinho é "alguma, mas não todas". Na 9, `getIsSomeRowsSelected` quer dizer "pelo menos uma" (com todas
-        // marcadas também), e sozinho ele punha o tracinho por cima do visto — o `&&!getIsAllRowsSelected()` volta à 8.
-        header: ({ table }) => _jsx(GridCheck, { label: s.dataGridSelectAll, checked: table.getIsAllRowsSelected(), indeterminate: table.getIsSomeRowsSelected() && !table.getIsAllRowsSelected(), onChange: table.getToggleAllRowsSelectedHandler() }),
-        cell: ({ row }) => _jsx(GridCheck, { label: s.dataGridSelectRow, checked: row.getIsSelected(), disabled: !row.getCanSelect(), onChange: row.getToggleSelectedHandler() }),
+        // A conta do alto é só das linhas que a pessoa pode marcar, entre as que o filtro deixa. A do motor não serve: com
+        // todas travadas e uma já marcada, ela dizia "todas".
+        header: ({ table }) => {
+            const alvo = table.getFilteredRowModel().flatRows.filter(r => r.getCanSelect());
+            const linhas = table.getPreFilteredRowModel().flatRows;
+            const todas = alvo.length > 0 && alvo.every(r => r.getIsSelected());
+            const nadaAFazer = linhas.length > 0 && !alvo.length && !linhas.some(r => r.getCanSelect() && r.getIsSelected());
+            return _jsx(GridCheck, { label: s.dataGridSelectAll, checked: todas, disabled: nadaAFazer, 
+                // O tracinho é "alguma, mas não todas". Na 9, `getIsSomeRowsSelected` quer dizer "pelo menos uma".
+                indeterminate: !todas && table.getIsSomeRowsSelected(), onChange: () => {
+                    // Nenhuma à vista para marcar: desmarca o que houver, menos o que está travado.
+                    if (!alvo.length) {
+                        table.setRowSelection(Object.fromEntries(linhas.filter(r => !r.getCanSelect() && r.getIsSelected()).map(r => [r.id, true])));
+                        return;
+                    }
+                    const faltam = alvo.filter(r => !r.getIsSelected()).map(r => r.id);
+                    const desmarca = !faltam.length || (table.getIsSomeRowsSelected() && !!pedido.current && faltam.every(id => pedido.current.has(id)));
+                    pedido.current = desmarca ? null : new Set(faltam);
+                    table.toggleAllRowsSelected(!desmarca);
+                } });
+        },
+        cell: ({ row }) => _jsx(GridCheck, { label: s.dataGridSelectRow, checked: row.getIsSelected(), disabled: !row.getCanSelect(), onChange: e => { pedido.current = null; row.getToggleSelectedHandler()(e); } }),
     }), [s.dataGridSelectRow, s.dataGridSelectAll]);
     // A regra da faceta vai a TODA coluna com faceta, também dentro de um grupo: sem ela o motor filtrava por "contém". O
     // `filterFn` que o app escreveu na coluna vale; no primeiro nível, com o id escrito (`id` ou `accessorKey`), a grade
@@ -355,7 +417,9 @@ export function DataGrid({ data, columns, label, filterable, pageSize, selectabl
             }
             return false;
         },
-        enableRowSelection: !!selectable,
+        enableRowSelection: selectable && isRowSelectable ? linha => isRowSelectable(linha.original) : !!selectable,
+        // A página não volta à primeira só porque a lista foi redesenhada: quem decide quando ela muda é o efeito abaixo.
+        autoResetPageIndex: false,
         // O Shift+clique na caixa de uma linha: na 9 o motor passou a marcar a FAIXA desde a última linha clicada (na 8,
         // marcava só a linha). Fica como na 8 — decisão do Victor na bancada do lote 111 (26/11/2026, "como hoje"), o mesmo
         // que faz a referência nº 1 (a caixa marca só a linha dela).
@@ -363,6 +427,25 @@ export function DataGrid({ data, columns, label, filterable, pageSize, selectabl
     });
     tabelaRef.current = table;
     const rows = table.getRowModel().rows;
+    // A PÁGINA (com `pageSize` e sem o servidor paginando). Volta à primeira quando a ordem, a busca ou um filtro mudam; se a
+    // lista encolhe e a página deixa de existir, vai à última. A `page` que o app manda continua mandando: ele é avisado.
+    const paginaAqui = paginated && !manualPagination;
+    const criterio = paginaAqui ? comoTexto([sortingDoMotor, globalFilter, filtrosDoMotor]) : "";
+    const paginas = paginaAqui ? table.getPageCount() : 0;
+    const antesDaPagina = React.useRef({ criterio, page, paginas });
+    React.useLayoutEffect(() => {
+        // Carregando, a lista ainda não é a de verdade: a conta fica para quando ela chegar.
+        if (!paginaAqui || state === "loading")
+            return;
+        const antes = antesDaPagina.current;
+        antesDaPagina.current = { criterio, page, paginas };
+        if (antes.criterio !== criterio && antes.page === page) {
+            if (pageIndex !== 0)
+                setPagination({ ...pagination, pageIndex: 0 });
+        }
+        else if (antes.paginas !== paginas && paginas > 0 && pageIndex >= paginas)
+            setPagination({ ...pagination, pageIndex: paginas - 1 });
+    }, [criterio, page, paginas, state]);
     // O TAB STOP ROVING, e o `clamp` não é zelo: filtrar, ordenar ou paginar troca as linhas sob
     // o foco. Sem ele a grade inteira ficaria `tabIndex=-1` e sumiria da ordem do Tab — é o mesmo
     // defeito que o `TreeView` pagou (MÉDIO 1 da auditoria) e resolve com `effectiveActive`.
@@ -485,6 +568,25 @@ export function DataGrid({ data, columns, label, filterable, pageSize, selectabl
     // perguntar antes, ou responder tarde) e só se ficou SEM LUGAR: no corpo da página, ou na caixa em volta da grade (a
     // janela que a contém). Se o app o pôs noutro lugar, é lá que ele fica.
     const voltarA = React.useRef(null);
+    const semLugar = () => {
+        const tabela = grade.current;
+        let ativo = tabela.ownerDocument.activeElement;
+        while (ativo?.shadowRoot?.activeElement)
+            ativo = ativo.shadowRoot.activeElement;
+        return !ativo || ativo === tabela.ownerDocument.body || ativo.contains(tabela);
+    };
+    // OUTRA LINHA, OUTRO PAINEL: o conteúdo nasce de novo (abaixo), e o foco que estava dentro dele ia para o corpo da
+    // página. Ele volta ao controle que está no mesmo lugar no painel novo; se não houver, ao botão de fechar. A posição é
+    // lida agora, no desenho, com o painel anterior ainda na tela.
+    const painel = React.useRef(null);
+    const noPainel = painel.current ? Array.from(painel.current.querySelectorAll(FOCAVEIS)).indexOf(comFoco()) : -1;
+    React.useLayoutEffect(() => {
+        const el = painel.current;
+        if (!el || noPainel < 0 || !semLugar())
+            return;
+        const controles = el.querySelectorAll(FOCAVEIS);
+        (controles[noPainel] ?? controles[0])?.focus({ preventScroll: true });
+    }, [linhaAberta?.id]);
     React.useEffect(() => {
         const id = voltarA.current, tabela = grade.current;
         if (id == null || !tabela)
@@ -495,12 +597,6 @@ export function DataGrid({ data, columns, label, filterable, pageSize, selectabl
             return;
         }
         voltarA.current = null;
-        const semLugar = () => {
-            let ativo = tabela.ownerDocument.activeElement;
-            while (ativo?.shadowRoot?.activeElement)
-                ativo = ativo.shadowRoot.activeElement;
-            return !ativo || ativo === tabela.ownerDocument.body || ativo.contains(tabela);
-        };
         const voltar = () => {
             const ri = rows.findIndex(x => x.id === id), linha = tabela.tBodies[0]?.rows[ri];
             if (linha)
@@ -604,8 +700,7 @@ export function DataGrid({ data, columns, label, filterable, pageSize, selectabl
                 // o `Enter` segurado não entra: ele abria e fechava o painel sem parar
                 if (e.repeat)
                     break;
-                // `[tabindex="0"]`: a caixinha, a chave e o rádio do motor, usados direto pelo app, não são `button` nem `input`
-                const todos = Array.from(celula.querySelectorAll('button:not([disabled]),a[href],input:not([disabled]):not([type=hidden]):not([aria-hidden=true]),select:not([disabled]):not([aria-hidden=true]),textarea:not([disabled]),[tabindex="0"]:not([data-disabled])'));
+                const todos = Array.from(celula.querySelectorAll(FOCAVEIS));
                 // Um valor escolhido no filtro de lista tem o botão de tirar ANTES do campo: o `Enter` vai para o campo, e não
                 // para o botão, onde o `Enter` seguinte apagava o filtro. E os controles de verdade vêm antes: a caixa focável em
                 // volta de um botão (o menu de contexto, a dica de um botão desativado) não toma o lugar dele.
@@ -728,6 +823,6 @@ export function DataGrid({ data, columns, label, filterable, pageSize, selectabl
                                                 return _jsx("th", { tabIndex: rove(grupos.length, ci), className: col.id === "select" ? "datagrid-selcol" : undefined, children: spec ? _jsx(GridFilter, { col: col, spec: spec, name: `${s.dataGridFilter} ${spec.label}` }) : null }, col.id);
                                             }) })] }), _jsx("tbody", { children: carregando && !rows.length
                                         ? Array.from({ length: pageSize ?? 3 }, (_, i) => _jsx("tr", { children: table.getVisibleLeafColumns().map(c => _jsx("td", { children: _jsx(Skeleton, { className: "datagrid-skeleton" }) }, c.id)) }, `sk${i}`))
-                                        : rows.length ? rows.map((row, ri) => _jsx("tr", { "aria-selected": selectable ? row.getIsSelected() : undefined, "data-selected": row.getIsSelected() || undefined, children: row.getVisibleCells().map((cell, ci) => _jsx("td", { tabIndex: rove(nCab + ri, ci), className: cell.column.id === "select" ? "datagrid-selcol" : undefined, children: flexRender(cell.column.columnDef.cell, cell.getContext()) }, cell.id)) }, row.id))
-                                            : _jsx("tr", { children: _jsx("td", { colSpan: nColunas, tabIndex: rove(nCab, 0), className: "datagrid-empty", children: s.dataGridEmpty }) }) })] }) }), linhaAberta && renderDetail && _jsxs("aside", { className: "datagrid-detail", "aria-label": s.dataGridDetailPanel, children: [_jsx("div", { className: "datagrid-detail-head", children: _jsx(IconButton, { icon: "x", label: s.close, size: "sm", variant: "ghost", onKeyDown: semRepetir, onClick: () => { voltarA.current = linhaAberta.id; setDetailRowId(null); } }) }), renderDetail(linhaAberta.original)] })] }), paginated && table.getPageCount() > 1 && _jsx(Pagination, { page: pageIndex + 1, total: table.getPageCount(), onPageChange: p => table.setPageIndex(p - 1) })] });
+                                        : rows.length ? rows.map((row, ri) => _jsx("tr", { "aria-selected": selectable && (row.getCanSelect() || row.getIsSelected()) ? row.getIsSelected() : undefined, "data-selected": row.getIsSelected() || undefined, children: row.getVisibleCells().map((cell, ci) => _jsx("td", { tabIndex: rove(nCab + ri, ci), className: cell.column.id === "select" ? "datagrid-selcol" : undefined, children: flexRender(cell.column.columnDef.cell, cell.getContext()) }, cell.id)) }, row.id))
+                                            : _jsx("tr", { children: _jsx("td", { colSpan: nColunas, tabIndex: rove(nCab, 0), className: "datagrid-empty", children: s.dataGridEmpty }) }) })] }) }), linhaAberta && renderDetail && _jsxs("aside", { ref: painel, className: "datagrid-detail", "aria-label": s.dataGridDetailPanel, children: [_jsx("div", { className: "datagrid-detail-head", children: _jsx(IconButton, { icon: "x", label: s.close, size: "sm", variant: "ghost", onKeyDown: semRepetir, onClick: () => { voltarA.current = linhaAberta.id; setDetailRowId(null); } }) }), _jsx(React.Fragment, { children: renderDetail(linhaAberta.original) }, linhaAberta.id)] })] }), paginated && table.getPageCount() > 1 && _jsx(Pagination, { page: pageIndex + 1, total: table.getPageCount(), onPageChange: p => table.setPageIndex(p - 1) })] });
 }

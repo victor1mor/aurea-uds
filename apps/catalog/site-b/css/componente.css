@@ -18,6 +18,26 @@
 .comp-teste-boia { display:flex; flex-wrap:wrap; align-items:center; justify-content:center; gap:var(--space-2); max-inline-size:100%;
   animation:intro-boia 6s ease-in-out infinite; }
 @media (prefers-reduced-motion:reduce) { .comp-teste-boia { animation:none; } }
+/* A peça acesa não flutua: o gráfico e o grafo se medem parados, e a caixa que nunca para não se deixa rolar até ela. */
+.comp-teste-boia[data-vivo] { animation:none; }
+/* A PEÇA LARGA (item 37): uma linha só dela, embaixo do texto, e a peça com a largura toda. Quem é larga, a lista `LARGAS`
+   de `paginas/componente.mjs` decide. Sem isto a caixa abraçava o conteúdo, e a barra, a linha e o gráfico encolhiam a zero. */
+.page-head.comp-palco.comp-palco-larga { grid-template-columns:minmax(0, 1fr); }
+.comp-palco-larga .comp-teste-peca { grid-template-columns:minmax(0, 1fr); }
+/* No celular, o recheio dos lados é a metade: a peça precisa da largura (o `Stepper` e o `TraceTimeline` cortavam nomes). */
+@container comp (width < 30rem) { .comp-teste-peca { padding-inline:var(--space-2); } }
+.comp-palco-larga .comp-teste-boia { flex-direction:column; flex-wrap:nowrap; inline-size:100%; }
+/* A peça pequena cuja largura é uma fração da caixa (o `ColorArea`, `min(100%, …)`): sem a largura da coluna, ia a zero. */
+.comp-teste-boia.comp-teste-cheia { inline-size:100%; }
+.comp-palco-larga .comp-teste-boia > * { inline-size:100%; }
+/* A TELA EM MINIATURA (AppShell, Sidebar): o documento tem o tamanho de computador (passos de `--space-4`) e encolhe até
+   caber; na coluna estreita, o tamanho de celular. */
+.comp-teste-janela { container-type:inline-size; }
+.comp-teste-quadro { --largura:var(--janela-largura); --altura:var(--janela-altura); position:relative; overflow:hidden;
+  aspect-ratio:var(--largura) / var(--altura); border-radius:var(--radius-lg); }
+@container (width < 30rem) { .comp-teste-quadro { --largura:24; --altura:24; } }
+.comp-teste-moldura { position:absolute; inset-block-start:0; left:0; border:0; inline-size:calc(var(--space-4) * var(--largura));
+  block-size:calc(var(--space-4) * var(--altura)); transform-origin:0 0; scale:tan(atan2(100cqi, calc(var(--space-4) * var(--largura)))); }
 .comp-escolha { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2) calc(var(--space-2) + var(--space-05)); }
 .comp-escolha > .comp-rotulo { flex:none; inline-size:var(--space-24); }
 .comp-escolha .segmented { max-inline-size:100%; }
@@ -51,6 +71,20 @@
 .comp-ex-frase { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-sm); font-weight:var(--weight-regular);
   color:var(--muted-foreground); }
 .comp-exemplo details[open] .comp-ex-frase { white-space:normal; }
+/* ABERTO, o título tem o recheio dele em cima e embaixo (o item 39, 29/12/2026): o acordeão grande zera o recheio de
+   cima e de baixo e centra pelo mínimo, e a frase que abre inteira passava do mínimo — o título encostava no teto. */
+.comp-exemplo details[open] .comp-ex-cabeca { padding-block:var(--space-4); }
+
+/* O "FULL WIDTH" NÃO FICA POR CIMA DO EXEMPLO (o item 39). A prévia comum guarda o lugar dele na própria caixa de exemplo
+   (`aurea.css`). A moldura que é PÁGINA inteira (AppShell, Sidebar, a abertura) começa abaixo do botão; a moldura de peça
+   centrada já tem o espaço dela, e não desce. A caixa de exemplo que está DENTRO de outra é a peça mostrada, e não ganha
+   o botão (ele tapava as abas dela). Quem cobra: `tests/visual/caixa-de-exemplo.spec.ts`. */
+.demo .demo > .tela-cheia-abrir { display:none; }
+.tela-cheia-abrir ~ .demo-panel > .demo-frame:is([src*="/appshell"], [src*="/sidebar"], [src*="/pattern-appshell"], [src*="/pattern-section"]) {
+  margin-block-start:calc(var(--space-3) + var(--control-h-sm) + var(--space-3)); }
+@media (pointer:coarse) {
+  .tela-cheia-abrir ~ .demo-panel > .demo-frame:is([src*="/appshell"], [src*="/sidebar"], [src*="/pattern-appshell"], [src*="/pattern-section"]) {
+    margin-block-start:calc(var(--space-3) + max(var(--control-h-sm), var(--target-min)) + var(--space-3)); } }
 
 /* 03 · Styling Reference: os nomes em chips que copiam, numa grade de rótulo (140) e chips. */
 .comp-chips { display:grid; grid-template-columns:calc(var(--space-12) * 3 - var(--space-1)) minmax(0, 1fr); gap:var(--space-3) var(--space-4);

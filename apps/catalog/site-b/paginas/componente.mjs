@@ -8,7 +8,7 @@
 // anterior e o próximo.
 //
 // Os hooks (a área Hooks) passam por aqui também (a chave "componente"); eles não têm desenho B e continuam como eram.
-import {abertura, secao, anteriorProximo, achar, todos, filhos, texto, desenharCopia, porExtenso, dois, exemploPrincipal, cartaoRelacionado} from "./_grupo-1.mjs";
+import {abertura, secao, anteriorProximo, achar, todos, filhos, texto, desenharCopia, isolarIds, porExtenso, dois, exemploPrincipal, cartaoRelacionado} from "./_grupo-1.mjs";
 
 const MATURIDADE = {Stable: "success", Universal: "primary", Ready: "info", Draft: "warning", Deprecated: "danger"};
 // Os estados que o palco liga e desliga, quando a ficha tem a prop (na ordem do desenho: loading, disabled, leadingIcon).
@@ -35,6 +35,29 @@ export const GUIAS = [
 ];
 const PENDENTE = "planned for after version 1.0";
 
+// QUEM É LARGA NO ALTO DA PÁGINA (o item 37 da verificação de 27/12/2026: a caixa do alto saía vazia, só com um ícone ou
+// cortada). A peça que ocupa a largura toda — a barra, o gráfico, a tabela, o campo com os botões dele, a tela — ganha uma
+// linha só dela, EMBAIXO do texto; a pequena (botão, selo, chave, campo de data) continua ao lado. A regra é esta lista, e
+// só ela. Quem cobra: `tests/visual/site-exemplo-do-alto.spec.ts`.
+export const LARGAS = new Set([
+  "AppShell", "AspectRatio", "BottomNav", "Chart", "ChartLegend", "ChartTooltip", "CodeBlock", "CodeEditor", "DataGrid",
+  "DataState", "DependencyGraph", "Grid", "Header", "LogStream", "MediaPlayer", "MediaPlayerShell", "ModelUsage",
+  "MultiCombobox", "NumberField", "Progress", "Section", "Separator", "Sidebar", "Skeleton", "Slider", "Stepper", "Table",
+]);
+// A peça que é uma TELA (o exemplo monta o próprio documento, `layoutProprio`): o alto mostra a miniatura da moldura do
+// Usage, no tamanho de computador dela (largura × altura, em passos de `--space-4`); na coluna estreita, no de celular.
+const TELAS = {AppShell: [80, 45], Sidebar: [40, 25]};
+// Pequena, mas com a largura em fração da caixa: ganha a largura da coluna e continua ao lado do texto.
+const CHEIAS = new Set(["ColorArea"]);
+// As que o navegador tem de desenhar: o editor de código e o mapa saem vazios do servidor, e o gráfico pré-desenhado tem a
+// legenda na largura fixa da foto (passava da caixa). O alto acende a peça de verdade, pela mesma parte viva do Usage (o
+// `live-motores.js`, que a página já carrega: nenhum arquivo a mais). Continua `inert`.
+const ACESAS = new Set(["Chart", "ChartLegend", "ChartTooltip", "CodeEditor", "DependencyGraph"]);
+// No alto a coluna é mais estreita que os 720 da tabela e da grade: elas encaixam (`fit`, a prop da própria peça), e o
+// código ao lado diz o mesmo. Sem isto, a última coluna saía cortada. O `CodeBlock` quebra a linha longa (`wrap`), que no
+// celular saía cortada.
+const NO_ALTO = {CodeBlock: {wrap: true}, DataGrid: {fit: true}, Table: {fit: true}};
+
 export default function componente(site, f, i) {
   const base = site.componentPage(f, i);
   if (f.kind === "hook") return base;
@@ -57,7 +80,8 @@ export default function componente(site, f, i) {
   });
 
   // ── O PALCO DE TESTES ──
-  const palco = palcoDeTestes(site, f, linhaDoImport);
+  const previa = achar(caixa, e => e.props?.["data-panel"] === "preview")?.props.dangerouslySetInnerHTML?.__html;
+  const palco = palcoDeTestes(site, f, linhaDoImport, previa);
 
   // ── a abertura ──
   const fonte = f.source?.react ? f.source.react.split("#")[0] : null;
@@ -65,7 +89,7 @@ export default function componente(site, f, i) {
     .map(([p, s]) => h(A.Badge, {key: p, size: "lg", className: "g1-selo-mono"}, `${p === "web" ? "Web" : p === "native" ? "Native" : p}${s === "planned" ? " · planned" : ""}`));
   const cabeca = abertura(site, {
     trilha: ["Components", f.category],
-    titulo: f.name, lede, classe: "comp-palco",
+    titulo: f.name, lede, classe: LARGAS.has(f.name) ? "comp-palco comp-palco-larga" : "comp-palco",
     acoes: h(Fragment, null,
       fonte ? h(A.Button, {variant: "tertiary", leadingIcon: "code", href: `${REPO}/blob/main/${fonte}`, ...site.NOVA_ABA}, "Source") : null,
       h(A.Button, {variant: "tertiary", leadingIcon: "paint-brush", href: `${REPO}/blob/main/packages/core/src/aurea.css`, ...site.NOVA_ABA}, "Styles source"),
@@ -138,7 +162,7 @@ export default function componente(site, f, i) {
 // `<template>` pronto, com o código dela; o script da página (`componente.js`) troca a peça e o código quando a escolha
 // muda. Sem script, fica a primeira forma. A peça que não tem o que escolher (ou que o exemplo não desenha sozinho)
 // aparece parada, como ela é.
-function palcoDeTestes(site, f, linhaDoImport) {
+function palcoDeTestes(site, f, linhaDoImport, previa) {
   const {h, A, Fragment, slug, nativos, paginaNativa} = site;
   const Peca = A[f.name];
   const ex = exemploPrincipal(f.name);
@@ -194,7 +218,7 @@ function palcoDeTestes(site, f, linhaDoImport) {
         if (v != null) props[pV] = v;
         if (t != null) props[pT] = t;
         // O ramo do tipo que pede uma prop (o cartão `interactive` só existe com `render`, o `brand` com `action`).
-        Object.assign(props, RAMOS[f.name]?.[v]?.(site) || {});
+        Object.assign(props, RAMOS[f.name]?.[v]?.(site) || {}, NO_ALTO[f.name]);
         estados.forEach(([n, valor], k) => { if (bits & (1 << k)) props[n] = valor === "boolean" ? true : valor; });
         const elemento = site.h(el.type, {...el.props, ...props, key: undefined});
         const chave = [v ?? "", t ?? "", ...estados.map((_, k) => (bits & (1 << k)) ? 1 : 0)].join("|");
@@ -214,7 +238,8 @@ function palcoDeTestes(site, f, linhaDoImport) {
     }
   }
   // Sem formas: a peça do exemplo principal, parada (o vivo dela está no Usage).
-  const parada = !formas.length && arvore ? (() => { try { return desenharCopia(site, arvore, `palco-${slug(f.name)}-`); } catch { return null; } })() : null;
+  const parada = !formas.length ? pecaParada(site, f, ex, arvore, previa) : null;
+  const acesa = ACESAS.has(f.name) && !formas.length;
   // A peça do palco é uma CÓPIA da do Usage, e fica parada (`inert`): sem isso o leitor de tela ouviria duas vezes a mesma
   // região, o mesmo nome (o axe pegou na `Table`). A viva, com o código inteiro, está no Usage, logo abaixo. Sem formas, o
   // código é só o import (um gatilho de janela parado aqui, com o código da janela, pareceria quebrado).
@@ -227,7 +252,10 @@ function palcoDeTestes(site, f, linhaDoImport) {
   return h(A.Card, {className: "comp-teste", role: "region", "aria-label": "Playground", "data-comp-palco": formas.length ? "" : undefined},
     h("div", {className: "comp-teste-topo"}, h("h2", {className: "comp-rotulo"}, "Playground"), chave),
     h("div", {className: "comp-teste-peca"},
-      h("div", {className: "comp-teste-boia", "data-comp-peca": "", inert: true,
+      h("div", {className: CHEIAS.has(f.name) ? "comp-teste-boia comp-teste-cheia" : "comp-teste-boia", "data-comp-peca": "", inert: true,
+        // O `:alto` separa o nome do da caixa do Usage (o mesmo exemplo): a parte viva usa o nome como chave da lista
+        // dela, e duas chaves iguais o React não garante.
+        ...(acesa ? {"data-vivo": `${f.name}:0:alto`, "data-vivo-motor": ""} : {}),
         ...(formas[0] ? {dangerouslySetInnerHTML: {__html: formas[0].html}} : parada ? {dangerouslySetInnerHTML: {__html: parada}} : {})},
         formas[0] || parada ? undefined : h(A.Icon, {name: f.icon || "cube", size: "xl"}))),
     formas.length ? null : h(A.Link, {href: "#usage", className: "comp-teste-ir"}, "Try it live in Usage", h(A.Icon, {name: "arrow-down", size: "sm"})),
@@ -244,6 +272,38 @@ function palcoDeTestes(site, f, linhaDoImport) {
       dangerouslySetInnerHTML: {__html: fm.html}}))) : null,
     formas.length ? h("script", {type: "application/json", "data-comp-ordem": "",
       dangerouslySetInnerHTML: {__html: JSON.stringify(ordem).replace(/</g, "\\u003c")}}) : null);
+}
+
+// A PEÇA PARADA de quem não tem o que escolher, por onde o exemplo principal nasce (item 37: antes, o exemplo vivo e o
+// pré-desenhado caíam no ícone). A tela inteira (AppShell, Sidebar): a moldura do Usage em miniatura. O pré-desenhado (os
+// gráficos): o desenho que o Usage mostra, com os `id` próprios. O resto: o exemplo desenhado aqui.
+function pecaParada(site, f, ex, arvore, previa) {
+  const prefixo = `palco-${site.slug(f.name)}-`;
+  try {
+    if (ex?.embed && ex.layoutProprio) {
+      const src = previa?.match(/\ssrc="([^"]+)"/)?.[1];
+      const [largura, altura] = TELAS[f.name] ?? [40, 25];
+      return src ? `<div class="comp-teste-janela" style="--janela-largura:${largura};--janela-altura:${altura}">`
+        + `<div class="comp-teste-quadro"><iframe class="comp-teste-moldura" src="${src}" title="${f.name} miniature" tabindex="-1"></iframe></div></div>` : null;
+    }
+    if (ex?.prerender) return previa ? copiaDoDesenho(previa, prefixo) : null;
+    const elemento = arvore ?? (ex?.render ? ex.render() : null);
+    return elemento ? desenharCopia(site, comProps(site, elemento, f.name, NO_ALTO[f.name]), prefixo) : null;
+  } catch { return null; }
+}
+// A árvore do exemplo com as props a mais na peça, onde quer que ela esteja dentro. Pela função com o nome da peça, e não
+// por `site.A`: a `DataGrid` sai por uma porta própria do pacote.
+function comProps(site, el, nome, props) {
+  if (!props || el == null || typeof el !== "object") return el;
+  if (Array.isArray(el)) return el.map(x => comProps(site, x, nome, props));
+  const c = el.props?.children;
+  const dentro = c === undefined ? [] : [comProps(site, c, nome, props)];
+  return site.h(el.type, {...el.props, ...(el.type?.name === nome ? props : {}), key: el.key ?? undefined}, ...dentro);
+}
+// Os `id` do desenho do gráfico com o prefixo do alto, também onde o SVG os chama por `url(#…)` (o recorte e o degradê).
+function copiaDoDesenho(html, prefixo) {
+  const ids = [...html.matchAll(/\sid="([^"]+)"/g)].map(m => m[1]);
+  return isolarIds(ids.reduce((s, id) => s.split(`url(#${id})`).join(`url(#${prefixo}${id})`), html), prefixo);
 }
 
 // O código de uma forma, como o consumidor escreveria: TODAS as props do exemplo e as escolhidas; o padrão da ficha não se

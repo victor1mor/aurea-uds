@@ -1825,6 +1825,13 @@ document.addEventListener("site-filtro", (e) => {
   const pagina = document.querySelector(".comp-b");
   const rotuloDe = (botao) => botao.querySelector("span:not([class])") || botao;
   if (pagina) {
+    // A MINIATURA DE TELA no alto (item 37: AppShell, Sidebar) é um documento próprio. Ela pede o tema ao carregar (o
+    // `catalog.js` responde); a troca de tema depois vem daqui, porque o espelho dele só alcança as molduras `demo-frame`.
+    const miniatura = pagina.querySelector(".comp-teste-moldura");
+    if (miniatura) new MutationObserver(() => miniatura.contentWindow && miniatura.contentWindow.postMessage({
+      aureaTheme: document.documentElement.dataset.theme, aureaBrand: document.documentElement.dataset.brand || ""}, "*"))
+      .observe(document.documentElement, {attributes: true, attributeFilter: ["data-theme", "data-brand"]});
+
     // O PALCO DE TESTES: cada forma é um <template> pronto, com o código dela; a escolha monta a chave.
     const palco = pagina.querySelector("[data-comp-palco]");
     const ordemJson = palco && palco.querySelector("[data-comp-ordem]");

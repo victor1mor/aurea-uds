@@ -3,7 +3,7 @@
 // o estado de cada um, o envio com progresso de verdade (`FileInput` com `upload`), e o inspetor do arquivo escolhido com
 // as ações que a fase dele permite. Interação de verdade: trocar de pasta; escolher um arquivo; enviar um arquivo do seu
 // computador (o progresso anda e ele entra na grade); pausar e retomar a transferência; conferir a soma.
-import {createElement as h, useState} from "react";
+import {createElement as h, useMemo, useState} from "react";
 import * as A from "../../../../packages/react/dist/index.js";
 import {DataGrid} from "../../../../packages/react/dist/data-grid.js";
 import {Tela, Propriedades, Grupo} from "./_tela.mjs";
@@ -35,12 +35,14 @@ function Files() {
     setArquivos(as => [...as, {id, folder: pasta, name: file.name, size: tamanho(file.size), state: "uploaded", progress: 100, sum: "not computed yet"}]);
     setEscolhido(id);
   };
-  const colunas = [
+  // As colunas nascem uma vez: a grade monta cada `cell` como componente, e função nova derruba o foco do botão. Por isso
+  // o que muda (qual arquivo está escolhido) vai na linha.
+  const colunas = useMemo(() => [
     {accessorKey: "name", header: "Name", cell: ({row}) => h(A.Button, {variant: "link", leadingIcon: "file-text", onClick: () => setEscolhido(row.original.id),
-      "aria-pressed": escolhido === row.original.id ? "true" : "false"}, row.original.name)},
+      "aria-pressed": row.original.escolhido ? "true" : "false"}, row.original.name)},
     {accessorKey: "size", header: "Size"},
     {accessorKey: "state", header: "State", cell: ({getValue}) => h(A.Status, {variant: ESTADO[getValue()][0]}, ESTADO[getValue()][1])},
-  ];
+  ], []);
   const nomeDaPasta = id => [...PASTAS, ...PASTAS.flatMap(p => p.children || [])].find(p => p.id === id)?.label ?? id;
   return h(Tela, {icone: "folder-open", trilha: ["Shared workspace", "Brand"], titulo: nomeDaPasta(pasta),
     estado: h(A.Status, {variant: arquivos.some(a => a.state === "transferring") ? "info" : "success"},
@@ -58,17 +60,20 @@ function Files() {
       f && f.state === "uploaded" ? h(A.Button, {key: "v", variant: "secondary", leadingIcon: "shield-check",
         onClick: () => muda(f.id, {state: "verified", sum: f.sum === "not computed yet" ? "sha256 7d1e…aa04" : f.sum})}, "Verify checksum") : null].filter(Boolean),
     rodape: "Only the actions the file's phase allows are shown: a transfer can be paused, a finished file can be verified."},
-    h(DataGrid, {label: `Files in ${nomeDaPasta(pasta)}`, data: daPasta, columns: colunas, getRowId: a => a.id}),
+    h(DataGrid, {label: `Files in ${nomeDaPasta(pasta)}`, data: daPasta.map(a => ({...a, escolhido: a.id === escolhido})), columns: colunas, getRowId: a => a.id}),
     h(Grupo, {titulo: "Upload", contorno: true}, h(A.FileInput, {label: `Add to ${nomeDaPasta(pasta)}`, hint: "Any file, up to 10 MB", maxSize: 10000000, multiple: true, upload: enviar})));
 }
 
 export default {
   uses: ["Card", "Separator", "Avatar", "Icon", "Text", "Code", "Heading", "Status", "TreeView", "DataList", "Progress", "Button", "DataGrid", "FileInput"],
-  code: `import {useState} from "react";
+  code: `import {useMemo, useState} from "react";
 import {Button, Card, Code, DataList, FileInput, Heading, Progress, Separator, Status, TreeView} from "@aurea-uds/react";
 import {DataGrid} from "@aurea-uds/react/data-grid";
 
-type FileRow = {id: string; folder: string; name: string; size?: string; state: string; sum?: string; progress?: number};
+type FileRow = {id: string; folder: string; name: string; size?: string; state: "verified" | "transferring" | "paused" | "uploaded"; sum?: string; progress?: number};
+
+const variant = {verified: "success", transferring: "info", paused: "warning", uploaded: "neutral"} as const;
+const label = {verified: "Verified", transferring: "Transferring", paused: "Paused", uploaded: "Not verified"};
 
 export function Files({folders, initialFiles, put}) {
   const [folder, setFolder] = useState(folders[0].id);
@@ -77,17 +82,23 @@ export function Files({folders, initialFiles, put}) {
   const inFolder = files.filter(f => f.folder === folder);
   const file = files.find(f => f.id === selected);
 
+  // Columns are built once: a cell is mounted as a component, so a new function would drop the focused button.
+  // What changes between renders goes on the row.
+  const columns = useMemo(() => [
+    {accessorKey: "name", header: "Name", cell: ({row}) => (
+      <Button variant="link" aria-pressed={row.original.selected} onClick={() => setSelected(row.original.id)}>{row.original.name}</Button>
+    )},
+    {accessorKey: "size", header: "Size"},
+    {accessorKey: "state", header: "State", cell: ({row}) => <Status variant={variant[row.original.state]}>{label[row.original.state]}</Status>},
+  ], []);
+
   return (
     <Card>
       <header><Heading level={3}>{folder}</Heading> <Status variant="success">All synced</Status></header>
       <Separator />
 
-      <DataGrid label="Files" data={inFolder} getRowId={f => f.id}
-        columns={[
-          {accessorKey: "name", header: "Name", cell: ({row}) => <Button variant="link" onClick={() => setSelected(row.original.id)}>{row.original.name}</Button>},
-          {accessorKey: "size", header: "Size"},
-          {accessorKey: "state", header: "State", cell: ({getValue}) => <Status variant={variant[getValue()]}>{label[getValue()]}</Status>},
-        ]} />
+      <DataGrid label="Files" data={inFolder.map(f => ({...f, selected: f.id === selected}))} getRowId={f => f.id}
+        columns={columns} />
       <Card variant="outline">
         <FileInput label="Add files" multiple maxSize={10_000_000}
           upload={async (f, {onProgress, signal}) => {

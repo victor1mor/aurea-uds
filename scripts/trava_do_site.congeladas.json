@@ -424,21 +424,13 @@
     "apps/catalog/site-b/css/inicio.css · .inicio-capsula {align-items, border-radius, display, gap, padding}",
     "apps/catalog/site-b/css/inicio.css · .inicio-aviso {font-size, font-weight, padding-inline, white-space}",
     "apps/catalog/site-b/css/inicio.css · .inicio-chave {flex, font-size, font-weight}",
-    "apps/catalog/site-b/css/inicio.css · .inicio-selo {block-size, color, inline-size, margin-inline-start, vertical-align}",
     "apps/catalog/site-b/css/inicio.css · .inicio-sec-lado .inicio-mais {align-items, display, font-weight, min-block-size}",
     "apps/catalog/site-b/css/inicio.css · .inicio-familias .accordion-title {display}",
-    "apps/catalog/site-b/css/inicio.css · .inicio-carta {block-size, box-shadow, inset-block-start, inset-inline, overflow, padding, position, transform-origin, transition}",
-    "apps/catalog/site-b/css/inicio.css · .inicio-carta[data-pos=\"0\"] {transform, z-index}",
-    "apps/catalog/site-b/css/inicio.css · .inicio-carta[data-pos=\"1\"] {transform, z-index}",
-    "apps/catalog/site-b/css/inicio.css · .inicio-carta[data-pos=\"2\"] {transform, z-index}",
-    "apps/catalog/site-b/css/inicio.css · .inicio-carta[data-pos=\"3\"] {opacity, transform, z-index}",
-    "apps/catalog/site-b/css/inicio.css · .inicio-carta {transition}",
     "apps/catalog/site-b/css/inicio.css · .inicio-teste {background, box-shadow, display, flex-direction, gap, padding}",
     "apps/catalog/site-b/css/inicio.css · .inicio-marcas {flex-wrap, gap}",
     "apps/catalog/site-b/css/inicio.css · .inicio-marca {gap, padding-inline}",
     "apps/catalog/site-b/css/inicio.css · .inicio-visto {color, visibility}",
-    "apps/catalog/site-b/css/inicio.css · [aria-pressed=\"true\"] .inicio-visto {visibility}",
-    "apps/catalog/site-b/css/inicio.css · .inicio-carta {inset-inline, padding}"
+    "apps/catalog/site-b/css/inicio.css · [aria-pressed=\"true\"] .inicio-visto {visibility}"
    ],
    "medidas": [
     "apps/catalog/site-b/css/inicio.css · .inicio-lede · 31em",
@@ -736,6 +728,15 @@
    "regras": [
     "scripts/build-catalog.mjs · .cat-vazio .empty-title {font-family, font-size, font-weight}",
     "scripts/build-catalog.mjs · .cat-vazio .empty-state p {font-size}"
+   ]
+  },
+  "leva 3 da 1.0 (29/12/2026)": {
+   "motivo": "Decisão do Victor, 29/12/2026 (\"Aceito\"), à pergunta com as quatro linhas: no Início, a família aberta enche a faixa, sem vazio embaixo; no Quick Start, no celular com a letra muito grande, nenhuma palavra parte. O visual foi aprovado por ele olhando no mesmo dia. Sai daqui quando o acordeão de lado, o cartão de escolha e o SegmentedControl tiverem a opção.",
+   "regras": [
+    "apps/catalog/site-b/css/inicio.css · .inicio-familias .accordion-item[open] .accordion-content {display, flex, flex-direction}",
+    "apps/catalog/site-b/css/inicio.css · .inicio-familias .accordion-item[open]::details-content {display, flex, flex-direction, min-block-size}",
+    "apps/catalog/site-b/css/quick-start.css · .qs-alvos .radio {flex-wrap, gap, padding}",
+    "apps/catalog/site-b/css/quick-start.css · .qs-gerenciador .segmented {border-radius, corner-shape, flex-wrap}"
    ]
   }
  }

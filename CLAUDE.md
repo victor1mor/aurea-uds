@@ -279,6 +279,7 @@ Victor a versão mais nova no começo da sessão**: ela é atualizada pela sess�
 | `0.115.1` | As correções da revalidação independente da Codex da 0.115.0 — pedido #209. **Publicada em 14/12/2026** (às 08:24, Brasília, medido no npm), pela publicação em etapa. |
 | `0.116.0` | As correções da reauditoria independente da Codex da 0.115.1; entre elas, o `DatePicker` do nativo no navegador com o calendário e o seletor de hora da Aurea — pedido #210. **Publicada em 16/12/2026** (entre 12:00 e 12:02, Brasília, medido no npm), pela publicação em etapa. |
 | `0.116.1` | As seis correções da reauditoria independente da Codex de 21/12/2026 (AUR-024, 025, 026, 028, 029 e 036), revalidadas por ela antes de publicar, e a cor dos rótulos do gráfico com o Recharts 3.11 — pedido #216. **Publicada em 22/12/2026** (entre 11:38 e 11:39, Brasília, medido no npm), pela publicação em etapa. |
+| `0.117.0` | Os doze primeiros consertos da verificação de prontidão da 1.0 (27/12/2026): o formulário, as listas de escolha pelo `value`, as datas no celular e o ano certo, o Parar da conversa, a mídia que troca de endereço, o teclado da `DataGrid`, o botão ocupado no foco, a fila de arquivos, os nomes no leitor de tela, a gaveta com letra aumentada e as três páginas do site que abriam cobertas — pedido #222. **Publicada em 29/12/2026** (entre 08:11 e 08:12, Brasília, medido no npm), pela publicação em etapa. |
 O detalhe de cada versão está no [`CHANGELOG.md`](CHANGELOG.md).
 
 **A fila inteira, com a pesquisa de como as referências fazem cada item, está fora do
@@ -1307,6 +1308,15 @@ referências). Peça ao Victor o documento de achados mais novo para conferir se
    por dentro de uma peça (o check 52): a causa do calendário cortado estava no core; (3) um alerta de segurança novo reprovou a
    CI entre o preparo e o pedido (o `plist`): corrigido por override, com os sete tarballs byte a byte iguais. **Publicada em
    22/12/2026** (entre 11:38 e 11:39, Brasília, medido no npm), pela publicação em etapa, da junção do pedido #216.
+107. **`0.117.0`, feita de 27 a 28/12/2026** em doze sessões, uma por conserto, auditadas por uma sessão-mãe e juntadas numa branch só
+   (*"Sim, uma versão"*; a mostra, *"Aprovo, pode enviar"*). ⚠ **A regra nova:** na bancada entra só o que muda a olho nu (*"se nada mudo
+   visualmente, não quero ver"*): antes dela, compara-se o site inteiro por foto, o de hoje contra o novo. ⚠ **As lições:** (1) o foco que vai
+   ao campo depois da resposta do servidor não se espera com um passo fixo: a CI achou o que a auditoria não viu (o foco no campo antigo, 5 em
+   12), e a prova passou a alternar o campo dez vezes; (2) a página de teste montada com código velho dá reprovação falsa — montar antes de medir;
+   (3) com dois navegadores, o servidor simples de teste recusa ligações, e o que falha roda de novo sozinho antes de virar defeito; (4) a rolagem
+   suave no meio do clique da ferramenta de teste parecia defeito do `DatePicker` no Firefox; (5) o validador leva de 10 a 14 minutos, e
+   `--write-manifest`, `--write-state` e ele puro são três rodadas. **Publicada em 29/12/2026** (entre 08:11 e 08:12, Brasília, medido no npm),
+   pela publicação em etapa, da junção do pedido #222.
 
 **Juntar (06/10/2026):** o Victor autorizou a sessão a juntar os pedidos #45, #43 e #44 quando a CI
 de cada um ficasse verde, nessa ordem. Autorização daquela noite, para aqueles pedidos; publicar

@@ -1,6 +1,6 @@
 // Os casos da auditoria do item 8 (27/12/2026), um por `?caso=`: o que o `Form` entrega com o controle embrulhado pelo
 // app, repetido, desligado, trocado, carregando ou com o erro escrito na própria linha.
-import {useEffect, useMemo, useState, type ComponentProps, type ReactNode, type Ref} from "react";
+import {useEffect, useMemo, useRef, useState, type ComponentProps, type ReactNode, type Ref} from "react";
 import {
   Button, Checkbox, CheckboxGroup, ColorArea, ColorField, ColorPicker, Combobox, DateField, Field, FileInput, Form, Input,
   InputGroup, InputGroupAddon, ListBox, NumberField, OTPField, PasswordField, Radio, RadioGroup, Range, SearchField, SegmentedControl, Select, Slider,
@@ -469,7 +469,87 @@ function Gesto() {
   </Form>;
 }
 
+/** O que o item 8 deixou para o 8b. `?peca=` é o controle; o servidor responde 120 ms depois, recusando. */
+function RecusaEm() {
+  const peca = q.get("peca") ?? "radio";
+  const [erros, setErros] = useState<Record<string, string>>();
+  const pecas: Record<string, ReactNode> = {
+    radio: <RadioGroup label="r"><Radio value="a" label="ra" /><Radio value="b" label="rb" /></RadioGroup>,
+    grupo: <CheckboxGroup label="g"><Checkbox value="x" label="gx" /><Checkbox value="y" label="gy" /></CheckboxGroup>,
+    data: <DateField />, hora: <TimeField />, escolheData: <DatePicker />, arquivo: <FileInput />,
+    entrada: <InputGroup><InputGroupAddon>@</InputGroupAddon><Input /></InputGroup>,
+  };
+  return <Form errors={erros} onSubmit={(v) => {
+    guardar(v);
+    setTimeout(() => setErros({x: "server: x", depois: "server: depois"}), Number(q.get("atraso") ?? 120));
+  }}>
+    <T id="x"><Field label="X" name="x">{pecas[peca]}</Field></T>
+    <T id="depois"><Field label="Later" name="depois"><Input defaultValue="1" /></Field></T>
+    <Button type="submit">Send</Button>
+  </Form>;
+}
+
+/** O app muda o valor por um botão dele ("Select all", "Today") com o erro do servidor aceso. */
+function PeloApp() {
+  const peca = q.get("peca") ?? "caixa";
+  const [v, setV] = useState<any>({caixa: false, chave: false, radio: "a", grupo: [], data: null, hora: null, escolheData: null}[peca]);
+  const [erros, setErros] = useState<Record<string, string>>();
+  const novo = ({caixa: true, chave: true, radio: "b", grupo: ["x", "y"], data: DIA, hora: "10:30", escolheData: DIA} as Record<string, unknown>)[peca];
+  const pecas: Record<string, ReactNode> = {
+    caixa: <Checkbox label="c" checked={v} onChange={(e) => setV(e.target.checked)} />,
+    chave: <Switch label="s" checked={v} onCheckedChange={setV} />,
+    radio: <RadioGroup label="r" value={v} onValueChange={setV}><Radio value="a" label="ra" /><Radio value="b" label="rb" /></RadioGroup>,
+    grupo: <CheckboxGroup label="g" value={v} onValueChange={setV}><Checkbox value="x" label="gx" /><Checkbox value="y" label="gy" /></CheckboxGroup>,
+    data: <DateField value={v} onChange={setV} />, hora: <TimeField value={v} onChange={setV} />,
+    escolheData: <DatePicker value={v} onChange={setV} />,
+  };
+  return <Form errors={erros} onSubmit={(x) => {
+    guardar(x);
+    if (!erros) setErros({x: "server: x"}); else setErros(undefined);
+  }}>
+    <T id="x"><Field label="X" name="x">{pecas[peca]}</Field></T>
+    <Button onClick={() => setV(novo)}>All</Button>
+    <Button type="submit">Send</Button>
+  </Form>;
+}
+
+/** O filtro que envia ao escolher. */
+function AoEscolher() {
+  const peca = q.get("peca") ?? "select";
+  const f = useRef<HTMLFormElement>(null);
+  const envia = () => f.current!.requestSubmit();
+  const pecas: Record<string, ReactNode> = {
+    select: <Select items={CIDADES} defaultValue="sp" onValueChange={envia} />,
+    combo: <Combobox label="c" items={FRUTAS} onValueChange={envia} />,
+    data: <DateField defaultValue={DIA} onChange={envia} />,
+    escolheData: <DatePicker defaultValue={DIA} onChange={envia} />,
+    hora: <TimeField defaultValue="10:30" onChange={envia} />,
+    numero: <NumberField defaultValue={2} onValueChange={envia} />,
+    desliza: <Slider label="s" defaultValue={40} onValueChange={envia} />,
+    cor: <ColorField defaultValue="#ff0000" onValueChange={envia} />,
+  };
+  return <Form ref={f} onSubmit={guardar}><T id="x"><Field label="X" name="x">{pecas[peca]}</Field></T></Form>;
+}
+
+/** O envio adiado (item 8b): o Enter sem botão, o `requestSubmit` duas vezes e o formulário que sai no meio. */
+function EnvioAdiado() {
+  const peca = q.get("peca") ?? "enter";
+  const f = useRef<HTMLFormElement>(null);
+  const [aberto, setAberto] = useState(true);
+  const envia = () => f.current!.requestSubmit();
+  if (!aberto) return <p>closed</p>;
+  return <Form ref={f} onSubmit={guardar}>
+    <T id="x"><Field label="X" name="x">{peca === "enter" ? <Input />
+      : <Select items={CIDADES} defaultValue="sp" onValueChange={() => { envia(); if (peca === "duas") envia(); else setAberto(false); }} />}</Field></T>
+    {peca === "duas" && <Button onClick={() => { envia(); envia(); }}>Twice</Button>}
+  </Form>;
+}
+
 export const CASOS: Record<string, () => ReactNode> = {
+  "envio-adiado": () => <EnvioAdiado />,
+  "recusa-em": () => <RecusaEm />,
+  "pelo-app": () => <PeloApp />,
+  "ao-escolher": () => <AoEscolher />,
   recusa: () => <Recusa />,
   gesto: () => <Gesto />,
   "desde-a-abertura": () => <ConfereDesdeAAbertura />,
