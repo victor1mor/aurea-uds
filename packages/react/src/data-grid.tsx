@@ -805,7 +805,7 @@ export function DataGrid<T extends RowData>({data,columns,label,filterable,pageS
           }
           {carregando&&!rows.length
             ? Array.from({length:pageSize??3},(_,i)=><tr key={`sk${i}`}>{table.getVisibleLeafColumns().map(c=><td key={c.id}><Skeleton className="datagrid-skeleton"/></td>)}</tr>)
-            : rows.length?rows.map((row,ri)=><tr key={row.id} aria-selected={selectable&&(row.getCanSelect()||row.getIsSelected())?row.getIsSelected():undefined}data-selected={row.getIsSelected()||undefined}>{row.getVisibleCells().map((cell,ci)=><td key={cell.id} tabIndex={rove(nCab+ri,ci)} className={cell.column.id==="select"?"datagrid-selcol":undefined}>{flexRender(cell.column.columnDef.cell,cell.getContext())}</td>)}</tr>)
+            : rows.length?rows.map((row,ri)=><tr key={row.id} aria-selected={selectable&&(row.getCanSelect()||row.getIsSelected())?row.getIsSelected():undefined} data-selected={row.getIsSelected()||undefined}>{row.getVisibleCells().map((cell,ci)=><td key={cell.id} tabIndex={rove(nCab+ri,ci)} className={cell.column.id==="select"?"datagrid-selcol":undefined}>{flexRender(cell.column.columnDef.cell,cell.getContext())}</td>)}</tr>)
             :<tr><td colSpan={nColunas} tabIndex={rove(nCab,0)} className="datagrid-empty">{s.dataGridEmpty}</td></tr>}
         </tbody>
       </table>
