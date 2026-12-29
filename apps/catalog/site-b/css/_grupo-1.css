@@ -11,8 +11,17 @@
   background:var(--site-palco); color:var(--card-foreground); --secondary:var(--segment); }
 .g1-palco-texto { position:relative; z-index:1; min-inline-size:0; }
 .page-head.g1-palco h1 { margin:calc(var(--space-4) + var(--space-05)) 0 0; font-family:var(--font-heading); font-weight:var(--weight-extrabold);
-  font-size:clamp(var(--text-4xl), 4vw, var(--text-6xl)); line-height:var(--leading-none); letter-spacing:calc(var(--tracking-tight) * 3);
-  overflow-wrap:anywhere; }
+  line-height:var(--leading-none); letter-spacing:calc(var(--tracking-tight) * 3); overflow-wrap:break-word;
+  --g1-cheia:clamp(var(--text-4xl), 4vw, var(--text-6xl)); --g1-minima:var(--text-2xl); }
+/* O NOME INTEIRO (item 34, 29/12/2026): "CloseButt / on" saía em 64 páginas. A letra diminui pela largura da COLUNA
+   (`cqi` da caixa do título) até o nome caber numa linha; o título curto continua do tamanho de sempre. Quando nem na
+   mínima cabe, ele quebra entre as palavras (o `<wbr>` do `comum/titulo.mjs`), e só abaixo disso — tela estreita com a
+   letra a 200% — a letra desce mais, até a maior palavra caber. As medidas (`--g1-linha`, `--g1-palavra`, em `em`) vêm
+   do gerador. `.page-head-row` é o título das páginas de hook e do celular, do modelo de página. */
+.g1-titulo, .page-head-row { container:g1titulo / inline-size; }
+.page-head .page-head-row h1 { overflow-wrap:break-word; --g1-cheia:var(--text-3xl); --g1-minima:var(--text-2xl); }
+.page-head.g1-palco h1, .page-head .page-head-row h1 {
+  font-size:min(var(--g1-cheia), max(min(var(--g1-minima), 100cqi / var(--g1-palavra, 1)), 100cqi / var(--g1-linha, var(--g1-palavra, 1)))); }
 .g1-palco .intro-lede { margin-block-start:calc(var(--space-3) + var(--space-05)); }
 .g1-acoes { display:flex; flex-wrap:wrap; gap:var(--space-2); margin-block-start:var(--space-6); }
 .g1-acoes > .btn, .g1-acoes .btn-group { box-shadow:var(--shadow-sm); }
@@ -68,13 +77,19 @@
 
 /* O ANTERIOR E O PRÓXIMO do desenho: dois cartões do palco, o círculo de 48 com a seta; o próximo no amarelo. */
 .g1-b .prevnext { display:grid; grid-template-columns:repeat(2, minmax(0, 1fr)); gap:calc(var(--space-3) + var(--space-05)); margin:var(--space-12) 0 0; }
-.g1-pn { display:flex; align-items:center; gap:calc(var(--space-3) + var(--space-05)); min-inline-size:0; padding:calc(var(--space-4) + var(--space-05)) var(--space-5);
+.g1-pn { display:flex; flex-wrap:wrap; align-items:center; gap:calc(var(--space-3) + var(--space-05)); min-inline-size:0; padding:calc(var(--space-4) + var(--space-05)) var(--space-5);
   border-radius:var(--radius-card); background:var(--site-palco); color:var(--card-foreground); text-decoration:none; transition:translate var(--duration-base); }
 @media (hover:hover) { .g1-pn:hover { translate:0 calc(-1 * var(--space-1)); } }
 .g1-pn-prox { justify-content:flex-end; text-align:end; }
-.g1-pn-texto { display:grid; min-inline-size:0; }
+/* O texto ocupa o que sobra do círculo; quando sobraria menos que 8rem (tela estreita com letra grande), desce para
+   debaixo dele. */
+.g1-pn-texto { display:grid; flex:1 1 calc(var(--space-16) * 2); min-inline-size:0; container-type:inline-size; }
 .g1-pn-k { font-family:var(--font-code); font-size:var(--text-xs); letter-spacing:var(--tracking-wider); text-transform:uppercase; color:var(--muted-foreground); }
-.g1-pn strong { font-family:var(--font-heading); font-size:var(--text-xl); font-weight:var(--weight-bold); overflow-wrap:anywhere; }
+.g1-pn strong { font-family:var(--font-heading); font-size:min(var(--text-xl), 100cqi / var(--g1-palavra, 1)); font-weight:var(--weight-bold);
+  overflow-wrap:break-word; }
+/* O NOME INTEIRO TAMBÉM NOS CARTÕES (item 34): "MediaPlay / erShell" no tablet e no celular. Na coluna estreita os dois
+   ficam um embaixo do outro, como no celular; e o nome quebra entre as palavras. */
+@container g1 (width < 36rem) { .g1-b .prevnext { grid-template-columns:minmax(0, 1fr); } }
 .g1-pn-seta { flex:none; display:grid; place-items:center; inline-size:var(--space-12); block-size:var(--space-12); border-radius:var(--radius-full); background:var(--fill-2); }
 .g1-pn-prox .g1-pn-seta { background:var(--primary); color:var(--primary-foreground); }
 @media (prefers-reduced-motion:reduce) { .g1-pn { transition:none; } }
@@ -99,6 +114,11 @@
 /* As LISTAS sem o índice da direita (o desenho não tem): a página ocupa também a coluna dele, como a All Components. */
 @media (min-width:80em) { .site-shell:has(.g1-largo) > .content.content { grid-column:3 / 5; } }
 .app-shell-docs > .content > .g1-largo { max-inline-size:none; }
+
+/* O nome no cartão relacionado: a letra só diminui quando a maior palavra não cabe (o recheio dele é o do `componente.css`). */
+.comp-rel { container-type:inline-size; }
+.comp-rel .comp-rel-nome { overflow-wrap:break-word;
+  font-size:min(var(--text-lg), (100cqi - 2 * (var(--space-2) + var(--space-05))) / var(--g1-palavra, 1)); }
 
 /* Os cartões de "Related Components" (a página de componente, de padrão e de bloco; o arranjo está no `componente.css`):
    o foco no cartão inteiro. */

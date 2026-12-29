@@ -20,6 +20,7 @@ import * as A from "../packages/react/dist/index.js";
 import {highlightCode} from "../packages/react/dist/code-highlight.js";
 // As tabelas do site são `DataGrid` (S-02, 05/11/2026: "tudo que existe no site de table vira datagrid").
 import {gradeDoSite} from "../apps/catalog/site-b/comum/grade-montagem.mjs";
+import {tituloInteiro} from "../apps/catalog/site-b/comum/titulo.mjs";
 import {MARKER, required, pageType} from "./page-model.mjs";
 import {serialize} from "./token-value.mjs";
 import {medirCatalogo, medirNativo, MODELO_DA_RODADA} from "./catalogo-fiel.mjs";
@@ -603,22 +604,28 @@ const acoesDaPagina = (prompt = false, tamanho = "sm") => h(A.Cluster, {gap: "ti
   h(A.ButtonGroup, {variant: "tertiary", size: tamanho, label: "Page as Markdown"},
     h(A.Button, {variant: "tertiary", size: tamanho, leadingIcon: "copy", "data-copy-page": "", type: "button"}, "Copy Markdown"),
     h(A.IconButton, {variant: "tertiary", size: tamanho, icon: "caret-down", label: "More page actions", "data-page-menu": ""})));
-const cabecaDaPagina = (title, lede, pills = [], prompt = false) => h("header", {className: "page-head"},
-  h("div", {className: "page-head-row"}, h("h1", null, title), acoesDaPagina(prompt)),
-  h("p", {className: "page-lede"}, lede),
-  pills.length ? h("div", {className: "page-pills"}, ...pills.map(([rotulo, icone, href]) =>
-    h(A.Button, {key: rotulo, variant: "tertiary", size: "sm", leadingIcon: icone, href, ...NOVA_ABA}, rotulo))) : null);
+const cabecaDaPagina = (title, lede, pills = [], prompt = false) => {
+  // O nome inteiro no título (item 34): as medidas vão para a linha do título, e o `<h1>` continua sem atributo.
+  const nome = tituloInteiro(h, title);
+  return h("header", {className: "page-head"},
+    h("div", {className: "page-head-row", style: nome.medidas}, h("h1", null, ...nome.filhos), acoesDaPagina(prompt)),
+    h("p", {className: "page-lede"}, lede),
+    pills.length ? h("div", {className: "page-pills"}, ...pills.map(([rotulo, icone, href]) =>
+      h(A.Button, {key: rotulo, variant: "tertiary", size: "sm", leadingIcon: icone, href, ...NOVA_ABA}, rotulo))) : null);
+};
 // rótulo distinto do <nav> do componente Pagination: dois landmarks de navegação com
 // o MESMO nome é violação (axe landmark-unique) e o leitor de tela não distingue.
 // O ANTERIOR E O PRÓXIMO como os da referência (lote T, SITE-09 — o Victor: "nossos botões estão quebrando por conta
 // de texto longo; faça como eles, se o texto for longo coloque …"): lado a lado, a seta junto do nome, e a descrição
 // numa linha só, cortada com "…" (o `Text truncate`). Sem descrição, "Previous page" / "Next page", como lá.
+// O nome do cartão com o ponto de quebra entre as palavras (item 34), o mesmo do título.
+const nomeDoCartao = x => { const n = tituloInteiro(h, x.name); return h("strong", {style: n.medidas}, ...n.filhos); };
 const anteriorProximo = (prev, next) => h("nav", {className: "prevnext", "aria-label": "Previous and next"},
   prev ? h("a", {className: "pn", href: prev.href},
-    h("span", {className: "pn-nome"}, h(A.Icon, {name: "caret-left"}), h("strong", null, prev.name)),
+    h("span", {className: "pn-nome"}, h(A.Icon, {name: "caret-left"}), nomeDoCartao(prev)),
     h(A.Text, {type: "body-sm", tone: "muted", truncate: true}, prev.summary || "Previous page")) : null,
   next ? h("a", {className: "pn pn-next", href: next.href},
-    h("span", {className: "pn-nome"}, h("strong", null, next.name), h(A.Icon, {name: "caret-right"})),
+    h("span", {className: "pn-nome"}, nomeDoCartao(next), h(A.Icon, {name: "caret-right"})),
     h(A.Text, {type: "body-sm", tone: "muted", truncate: true}, next.summary || "Next page")) : null);
 // O texto do "Copy Markdown": vai na própria página, sem rede, e o catalog.js copia. Vai como JSON, com
 // todo "<" escrito "<": cru, o código dos exemplos ("<Link href=…>") aparecia como TAG no HTML — o
@@ -2234,12 +2241,12 @@ const chrome = `
 /* Lado a lado enquanto a linha tem 512 ou mais, e um embaixo do outro abaixo disso, como o da referência (cada coluna,
    (512 - 16) / 2 = 248). Quando só existe um, ele ocupa a linha (o "próximo" à direita), como lá. */
 .prevnext { display:grid; grid-template-columns:repeat(auto-fit, minmax(min(100%, calc((var(--space-16) * 8 - var(--space-4)) / 2)), 1fr)); gap:var(--space-4); margin-block:var(--space-8); }
-.pn { display:grid; gap:var(--space-2); min-inline-size:0; padding:var(--space-4); border-radius:var(--radius-card); color:inherit; font-size:var(--text-sm); text-decoration:none; }
+.pn { display:grid; container-type:inline-size; gap:var(--space-2); min-inline-size:0; padding:var(--space-4); border-radius:var(--radius-card); color:inherit; font-size:var(--text-sm); text-decoration:none; }
 @media (hover:hover) { .pn:hover { background:var(--secondary); } }
 .pn-next { text-align:end; }
 .pn-nome { display:flex; align-items:center; gap:calc(var(--space-1) + var(--space-05)); min-inline-size:0; font-weight:var(--weight-medium); }
 .pn-next .pn-nome { justify-content:flex-end; }
-.pn-nome strong { font-weight:inherit; overflow-wrap:anywhere; }
+.pn-nome strong { font-weight:inherit; font-size:min(1em, (100cqi - var(--space-6)) / var(--g1-palavra, 1)); overflow-wrap:break-word; }
 /* ── O MOLDE NOVO (ADR-0067) ─────────────────────────────────────────────────────────────────
    O topo em duas linhas: em cima, a logo, o nome e a versão, a BUSCA no meio (como a da referência, 400 de
    largura) e as ações; embaixo, as áreas do site. */

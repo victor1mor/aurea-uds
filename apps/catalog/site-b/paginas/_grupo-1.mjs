@@ -5,6 +5,7 @@ import {readdirSync} from "node:fs";
 import {fileURLToPath, pathToFileURL} from "node:url";
 import {join} from "node:path";
 import {renderToStaticMarkup} from "react-dom/server";
+import {tituloInteiro} from "../comum/titulo.mjs";
 
 // O CONTEÚDO DO CATÁLOGO (os exemplos de cada peça), lido uma vez: o palco de testes e as prévias dos cartões desenham a
 // peça de verdade a partir do mesmo exemplo que a página mostra. Os módulos são os MESMOS que o gerador já carregou (o
@@ -79,10 +80,12 @@ export const dois = n => String(n).padStart(2, "0");
 // página (o `h1` sem atributo é o que o gerador cobra: o marcador "<h1>").
 export function abertura(site, {trilha, titulo, lede, acoes = null, selos = null, extra = null, lado = null, classe = "", ponteiro = false}) {
   const {h} = site;
+  // O título com as medidas dele (o `-0.03` é o aperto entre letras da folha, `calc(var(--tracking-tight) * 3)`).
+  const nome = tituloInteiro(h, titulo, -0.03);
   return h("header", {className: `page-head g1-palco ${classe}`.trim(), "data-palco": ponteiro ? "" : undefined},
     h("div", {className: "g1-palco-texto"},
       h("span", {className: "intro-trilha"}, trilha[0], " ", h("span", {"aria-hidden": "true"}, "/"), " ", h("b", null, trilha[1])),
-      h("h1", null, titulo),
+      h("div", {className: "g1-titulo", style: nome.medidas}, h("h1", null, ...nome.filhos)),
       lede ? h("p", {className: "intro-lede"}, lede) : null,
       acoes ? h("div", {className: "g1-acoes"}, acoes) : null,
       selos ? h("div", {className: "g1-selos"}, selos) : null,
@@ -96,9 +99,11 @@ export const secao = (site, id, num, olho, titulo, ...resto) => site.secaoB(id, 
 // `strong` (é o que o teste da lateral lê), e a classe `prevnext` sozinha, que o modelo de página procura.
 export function anteriorProximo(site, prev, next) {
   const {h, A} = site;
+  // O nome com o ponto de quebra entre as palavras (item 34): o mesmo do título.
+  const nomeDo = x => { const n = tituloInteiro(h, x.name); return h("strong", {style: n.medidas}, ...n.filhos); };
   const um = (x, lado) => x ? h("a", {className: `g1-pn g1-pn-${lado}`, href: x.href},
     lado === "ant" ? h("span", {className: "g1-pn-seta"}, h(A.Icon, {name: "arrow-left"})) : null,
-    h("span", {className: "g1-pn-texto"}, h("span", {className: "g1-pn-k"}, lado === "ant" ? "Previous" : "Next"), h("strong", null, x.name)),
+    h("span", {className: "g1-pn-texto"}, h("span", {className: "g1-pn-k"}, lado === "ant" ? "Previous" : "Next"), nomeDo(x)),
     lado === "prox" ? h("span", {className: "g1-pn-seta"}, h(A.Icon, {name: "arrow-right"})) : null) : h("span", {"aria-hidden": "true"});
   return prev || next ? h("nav", {className: "prevnext", "aria-label": "Previous and next"}, um(prev, "ant"), um(next, "prox")) : null;
 }
@@ -144,13 +149,14 @@ export function cartaoRelacionado(site, r) {
   const ex = exemploPrincipal(r.name);
   let previa = null;
   try { previa = ex?.render && !ex.embed && !ex.prerender ? desenharCopia(site, ex.render(), `rel-${slug(r.name)}-`) : null; } catch { previa = null; }
+  const nome = tituloInteiro(h, r.name);
   // O link cobre o cartão por um pseudo-elemento (como o da All Components): a peça de verdade, com botões, não pode
   // morar DENTRO de um <a>.
   return h(A.Card, {key: r.name, variant: "interactive", lift: true, className: "comp-rel", render: h("div")},
     h("span", {className: "comp-rel-previa", "aria-hidden": "true"},
       previa ? h("span", {className: "comp-rel-peca", inert: true, dangerouslySetInnerHTML: {__html: previa}})
         : h(A.Icon, {name: r.icon || "cube", size: "xl"})),
-    h("a", {className: "comp-rel-nome", href: `./${slug(r.name)}.html`}, r.name),
+    h("a", {className: "comp-rel-nome", href: `./${slug(r.name)}.html`, style: nome.medidas}, ...nome.filhos),
     r.summary ? h("span", {className: "comp-rel-resumo"}, r.summary) : null);
 }
 
