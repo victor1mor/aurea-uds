@@ -3,7 +3,7 @@
   "category": "Forms",
   "layer": "Component",
   "maturity": "Stable",
-  "summary": "A group of checkboxes with a label, a description and an error, that keeps the list of what is checked.",
+  "summary": "A group of checkboxes with a label, a description and an error, that keeps the list of what is checked. The checkboxes can be wrapped in any box or in a component of the app: the group still names them, marks the checked ones and reports the change. The group's own spacing applies to its direct children only, so lay out wrapped checkboxes yourself.",
   "icon": "list-checks",
   "platforms": {
     "web": "stable",
