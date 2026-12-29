@@ -428,6 +428,9 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Build
         run: pnpm build
+      # o app de prova de servidor não entra no `pnpm build`; `proof-server-field.spec.ts` precisa do `out/` dele
+      - name: Build do app de prova de servidor
+        run: pnpm build:proof-server
       - name: As provas fora dos outros jobs (Chromium, parte ${{ matrix.parte }} de 4)
         env:
           AUREA_PROVAS: "1"
