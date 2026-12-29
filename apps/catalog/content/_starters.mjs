@@ -2783,15 +2783,15 @@ const [first, last] = range;
   },
   Stepper: {
     code: `<Stepper label="Publishing" items={[
-  {label: "Configure", state: "done"},
-  {label: "Permissions", state: "done"},
-  {label: "Validation", state: "error"},
+  {label: "Setup", state: "done"},
+  {label: "Access", state: "done"},
+  {label: "Checks", state: "error"},
   {label: "Publish", optional: "Optional"},
 ]} />`,
     render: () => h("div", {style: wide}, h(A.Stepper, {label: "Publishing", items: [
-      {label: "Configure", state: "done"},
-      {label: "Permissions", state: "done"},
-      {label: "Validation", state: "error"},
+      {label: "Setup", state: "done"},
+      {label: "Access", state: "done"},
+      {label: "Checks", state: "error"},
       {label: "Publish", optional: "Optional"},
     ]})),
     examples: [

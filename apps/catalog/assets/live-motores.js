@@ -1861,11 +1861,11 @@ const [first, last] = range;
   <Avatar fallback="CT" />
   <Avatar fallback="RS" />
 `,elemento:[`AM`,`CT`,`RS`].map(e=>(0,p.createElement)(Vv,{key:e,fallback:e}))})})]},Stepper:{code:`<Stepper label="Publishing" items={[
-  {label: "Configure", state: "done"},
-  {label: "Permissions", state: "done"},
-  {label: "Validation", state: "error"},
+  {label: "Setup", state: "done"},
+  {label: "Access", state: "done"},
+  {label: "Checks", state: "error"},
   {label: "Publish", optional: "Optional"},
-]} />`,render:()=>(0,p.createElement)(`div`,{style:cZ},(0,p.createElement)(Uv,{label:`Publishing`,items:[{label:`Configure`,state:`done`},{label:`Permissions`,state:`done`},{label:`Validation`,state:`error`},{label:`Publish`,optional:`Optional`}]})),examples:[{title:`The content of each step`,description:`children is the content of the current step, under the steps — a form in several steps. Going forward, the new content comes in from the end of the line; going back, from the start; and the frame springs to the new height. A step note (optional) that changes rises in.`,code:`const [step, setStep] = useState(0);
+]} />`,render:()=>(0,p.createElement)(`div`,{style:cZ},(0,p.createElement)(Uv,{label:`Publishing`,items:[{label:`Setup`,state:`done`},{label:`Access`,state:`done`},{label:`Checks`,state:`error`},{label:`Publish`,optional:`Optional`}]})),examples:[{title:`The content of each step`,description:`children is the content of the current step, under the steps — a form in several steps. Going forward, the new content comes in from the end of the line; going back, from the start; and the frame springs to the new height. A step note (optional) that changes rises in.`,code:`const [step, setStep] = useState(0);
 
 <Stepper label="Sign-up" items={steps.map((label, n) => ({label,
   state: n < step ? "done" : n === step ? "active" : "default"}))}>
