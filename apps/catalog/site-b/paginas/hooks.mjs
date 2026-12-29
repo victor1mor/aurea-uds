@@ -5,6 +5,7 @@
 // ponte do site (`site-hook`, no `live/site.tsx`), que chama o `useToast` e o `useAureaTheme` de verdade, sob o provedor do site.
 import {pathToFileURL} from "node:url";
 import {fileURLToPath} from "node:url";
+import {porExtenso} from "./_grupo-1.mjs";
 import {join, dirname} from "node:path";
 
 const AQUI = dirname(fileURLToPath(import.meta.url));
@@ -12,25 +13,27 @@ const {default: HOOKS} = await import(pathToFileURL(join(AQUI, "../../content/_h
 const COR = ["blue", "orange", "green", "pink", "teal"];
 
 export default function hooks(site) {
-  const {h, Fragment, A, slug, fichas, alfabetico, textoParaCopiar} = site;
+  const {h, Fragment, A, slug, fichasDeHook, alfabetico, textoParaCopiar} = site;
   const nomes = HOOKS.map(g => g.name);
-  const outros = alfabetico(fichas.filter(f => f.kind === "hook" && !nomes.includes(f.name)));
+  const outros = alfabetico(fichasDeHook.filter(f => !nomes.includes(f.name)));
+  // O total da área (as fichas de hook): os mostrados inteiros aqui (`_hooks.mjs`) mais os de página própria.
+  const total = fichasDeHook.length;
   const num = n => String(n + 1).padStart(2, "0");
 
   const palco = h("section", {className: "intro-palco cat-palco hk-palco", "aria-labelledby": "hk-h1", "data-palco": ""},
     h("div", {className: "intro-palco-texto cat-palco-texto"},
       h("span", {className: "intro-trilha"}, "Hooks ", h("span", {"aria-hidden": "true"}, "/"), " ", h("b", null, "Overview")),
       h("h1", {className: "intro-h1", id: "hk-h1"}, "Hooks"),
-      h("p", {className: "intro-lede"}, `${HOOKS.length} public hooks. They are API like any component — they just have no registry card, because a card describes a component. Everything below was read from the source file named on each one.`),
+      h("p", {className: "intro-lede"}, `${total} public hooks. They are API like any component. ${porExtenso(HOOKS.length)} are shown here in full, read from the source file named on each one; the other ${porExtenso(outros.length).toLowerCase()} have a page each.`),
       // Os atalhos (o desenho): o `Button` secundário xl com o número num ladrilho redondo da cor do hook.
       h("nav", {className: "hk-atalhos", "aria-label": "Jump to a hook"}, ...HOOKS.map((g, n) =>
         h(A.Button, {key: g.name, variant: "tertiary", size: "xl", href: `#${g.name}`, className: "hk-atalho"},
           h("span", {className: "intro-tile hk-atalho-n", "data-cor": COR[n % COR.length], "aria-hidden": "true"}, n + 1), g.name)))),
     h("div", {className: "intro-pecas cat-pecas", "aria-hidden": "true"},
       h("div", {className: "intro-peca cat-peca-1", "data-fundo": "1"}, h("div", {className: "intro-boia"},
-        h("span", {className: "cat-numerao"}, h("b", null, HOOKS.length), "hooks"))),
+        h("span", {className: "cat-numerao"}, h("b", null, total), "hooks"))),
       h("div", {className: "intro-peca cat-peca-2", "data-fundo": "1.6"}, h("div", {className: "intro-boia"},
-        h(A.Card, {className: "intro-cartao intro-cartao-capsula cat-capsula"}, "every one runs below"))),
+        h(A.Card, {className: "intro-cartao intro-cartao-capsula cat-capsula"}, `${porExtenso(HOOKS.length).toLowerCase()} run on this page`))),
       h("div", {className: "intro-peca cat-peca-3", "data-fundo": "2"}, h("div", {className: "intro-boia"},
         h(A.Card, {className: "intro-cartao hk-aviso"}, h("span", {className: "cat-visto"}, h(A.Icon, {name: "check"})),
           h("span", null, h("b", null, "Saved"), h("br"), h("span", {className: "hk-apagado"}, "Two files uploaded.")))))));
@@ -115,14 +118,14 @@ export default function hooks(site) {
 
   const mais = h("section", {className: "hk-sec", id: "more", "aria-labelledby": "more-h"},
     h("div", {className: "hk-cabeca"}, h("span", {className: "cat-familia-num"}, num(HOOKS.length)),
-      h("h2", {id: "more-h", className: "hk-titulo"}, `${outros.length === 5 ? "Five" : outros.length} more hooks`),
+      h("h2", {id: "more-h", className: "hk-titulo"}, `${porExtenso(outros.length)} more hooks`),
       h(A.Badge, {size: "lg"}, "each on its own page")),
     h("div", {className: "hk-notas"}, ...outros.map(f => h(A.Card, {key: f.name, variant: "interactive", lift: true, className: "hk-nota hk-mais",
       render: h("a", {href: `./${slug(f.name)}.html`})},
       h("h3", {className: "hk-nome-pequeno"}, f.name), h("p", null, f.summary || ""),
       h("span", {className: "hk-abrir"}, "Open the hook page ", h(A.Icon, {name: "arrow-right", size: "sm"}))))));
 
-  const markdown = ["# Hooks", "", `${HOOKS.length} public hooks.`, "",
+  const markdown = ["# Hooks", "", `${total} public hooks.`, "",
     ...HOOKS.flatMap(g => [`## ${g.name}`, "", `Source: \`${g.source}\``, "", g.lede, "", "```text", g.signature, "```", "", "```tsx", site.arquivoInteiro(g.example, "@aurea-uds/react"), "```", "",
       ...g.notes.map(([t, v]) => `- **${t}** — ${v}`), ""]),
     "## More hooks", "", ...outros.map(f => `- [${f.name}](${slug(f.name)}.md): ${f.summary || ""}`)].join("\n");

@@ -3,6 +3,7 @@
 // "direction", o que fica no lugar, a tabela e os links. O clique da chave ltr | rtl é o `site-b/js/rtl.js`.
 import {ferramentas} from "../comum/grupo-5.mjs";
 import {gradeDoSite} from "../comum/grade-montagem.mjs";
+import {porExtenso} from "./_grupo-1.mjs";
 
 export default function rtl(site, doc) {
   const {h, A, blocosDe, bloco, codigo, secao, palco, peca, aviso, links, proxima, segmentos, pagina} = ferramentas(site, doc);
@@ -93,7 +94,7 @@ export default function rtl(site, doc) {
         linhas: tabela.linhas.map((l, k) => l.map((c, j) => site.pedacos(c, `td${k}${j}`)))}),
       codigo(css.find(b => b.tipo === "codigo").codigo, {arquivo: "order.css", lingua: "css"})),
     secao("known-limit", "Honest", "Known limit",
-      aviso("warning", "warning", "Six rules still use :dir(rtl).", ...site.pedacos(resto(limite, "selector:"), "k"))),
+      aviso("warning", "warning", `${porExtenso(site.regrasDirRtl)} rules use :dir(rtl).`, ...site.pedacos(resto(limite, "selector:"), "k"))),
     secao("react-native", "Native", "React Native", bloco(nativo, "n")),
     secao("next-steps", "Keep going", "Next steps",
       links([["Styling", "The rest of the CSS rules.", "paint-brush", "teal", "./docs-styling.html"],

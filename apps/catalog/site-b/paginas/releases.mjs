@@ -7,12 +7,9 @@ import {seloDaNota, dataLonga, dataCurta, caixaDeAtualizar} from "./release.mjs"
 const PRIMEIRAS = 8;
 
 export default function releases(site) {
-  const {h, Fragment, A, REPO, releases: todas} = site;
+  const {h, Fragment, A, REPO, releases: todas, linhasDeVersao: linhas} = site;
   const markdown = achar(site.releasesPage().node, e => e.props?.id === "page-markdown");
   const ultima = todas[0];
-  // As linhas: cada versão, e a que saiu dentro de outra no lugar dela, levando à seção da nota de quem a publicou.
-  const linhas = todas.flatMap(r => [{versao: r.versao, date: r.date, resumo: r.description, href: `./${r.arquivo}`, busca: r},
-    ...r.incluidas.map(i => ({versao: i.versao, date: r.date, resumo: `Released inside v${r.versao}.`, href: `./${r.arquivo}#${i.id}`, dentro: r.versao}))]);
   const meses = [];
   for (const l of linhas) {
     const chave = l.date.slice(0, 7);
@@ -29,7 +26,7 @@ export default function releases(site) {
       h(A.Button, {size: "lg", variant: "tertiary", leadingIcon: "arrow-up-right", href: `${REPO}/blob/main/CHANGELOG.md`, ...site.NOVA_ABA}, "Changelog on GitHub")),
     lado: pecasQueFlutuam(site, [
       h("span", {className: "g1-numerao rel-numerao"}, h("b", null, ultima ? `v${ultima.versao}` : "—"), "latest"),
-      h("span", {className: "g1-capsula"}, h("span", {className: "g1-capsula-num"}, todas.length),
+      h("span", {className: "g1-capsula"}, h("span", {className: "g1-capsula-num"}, linhas.length),
         primeiraData ? `releases since ${new Date(`${primeiraData}T12:00:00Z`).toLocaleDateString("en-US", {month: "long", day: "numeric", timeZone: "UTC"})}` : "releases"),
       h("span", {className: "g1-capsula"}, "7 packages · one version")]),
   });
@@ -58,7 +55,7 @@ export default function releases(site) {
           h("span", {className: "g1-grupo-conta"}, `${m.linhas.length} release${m.linhas.length > 1 ? "s" : ""}`)),
         h("div", {className: "rel-linhas"}, ...m.linhas.map((l, k) => h(A.Card, {key: l.versao, variant: "interactive", lift: true, className: "rel-linha",
           render: h("a", {href: l.href}), "data-g1-item": "", "data-mais": k >= PRIMEIRAS ? "" : undefined,
-          "data-busca": `v${l.versao} ${l.resumo} ${l.busca ? l.busca.texto : ""}`.toLowerCase()},
+          "data-busca": `v${l.versao} ${l.resumo} ${l.nota ? l.nota.texto : ""}`.toLowerCase()},
           h("span", {className: "rel-pilula", "data-ultima": l.versao === ultima?.versao ? "" : undefined}, `v${l.versao}`),
           h("time", {className: "rel-curta", dateTime: l.date}, dataCurta(l.date)),
           h("span", {className: "rel-resumo"}, l.resumo),
