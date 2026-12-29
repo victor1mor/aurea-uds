@@ -1,4 +1,4 @@
-// OS NÚMEROS DO SITE BATEM ENTRE AS PÁGINAS (item 42 da prontidão da 1.0, decisão do Victor, 30/12/2026: *"Aceito tudo"*):
+// OS NÚMEROS DO SITE BATEM ENTRE AS PÁGINAS (item 42 da prontidão da 1.0, decisão do Victor, 30/10/2026: *"Aceito tudo"*):
 // um número só de componentes, saído do gerador; os hooks só na área Hooks, que diz o total; cada versão contada uma vez;
 // e as frases de Princípios, RTL e Roadmap dizendo o que a página mostra. Lido nas páginas montadas, contra as fichas, o
 // CHANGELOG, o CSS e os textos de `content/docs/`.
