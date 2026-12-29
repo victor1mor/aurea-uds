@@ -153,13 +153,25 @@ export function Calendar({ label, className, classNames, ...props }) {
     // motor não deixa a raiz dele ser um `group`, e nenhum dos dois papéis dele serve aqui.
     return label ? _jsx("div", { role: "group", "aria-label": label, children: grade }) : grade;
 }
-// A data do formulário pela data LOCAL: `toISOString` passa por UTC e, à noite no Brasil, daria o dia seguinte.
-const dataIso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
+// A data do formulário pela data LOCAL: `toISOString` passa por UTC e, à noite no Brasil, daria o dia seguinte. O ano vai
+// com quatro algarismos, como no `DateField`: o ano 26 é "0026".
+const dataIso = (d) => `${String(d.getFullYear()).padStart(4, "0")}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
 // A língua vem do `locale`, a MESMA que o calendário usa, e nunca do ambiente: com a língua do ambiente, o
 // servidor escrevia "12 de ago. de 2026" e o navegador "Aug 12, 2026" — medido em 13/10/2026, erro de
 // hidratação 418 no catálogo. Sem `locale`, inglês, como o motor (a regra da casa do `agents.tsx`: padrão fixo).
 const formatoPadrao = (d, locale) => d.toLocaleDateString(locale?.code ?? "en-US", { day: "numeric", month: "short", year: "numeric" });
 const horaDe = (d) => d ? `${String(d.getHours()).padStart(2, "0")}:${String(d.getMinutes()).padStart(2, "0")}` : undefined;
+/** `undefined` DEPOIS de um valor é o app limpando, como o `null`: o que a peça guardou enquanto estava solta sai junto.
+ *  A comparação é só "o app manda ou não", para um objeto novo a cada desenho não contar como mudança. */
+function useLimpaComUndefined(doApp, limpar) {
+    const manda = doApp !== undefined;
+    const [mandava, setMandava] = React.useState(manda);
+    if (manda !== mandava) {
+        setMandava(manda);
+        if (!manda)
+            limpar();
+    }
+}
 /** O `DatePicker mode="time"`: o `TimeField`, com o valor em `Date` como no nativo. O nome do `Field` chega pelo `<label for>`. */
 function HoraDoDatePicker(props) {
     const { value, defaultValue, onChange, locale, disabled, size, name, id, className } = props;
@@ -169,9 +181,10 @@ function HoraDoDatePicker(props) {
         const l = typeof document === "undefined" ? null : document.querySelector(`label[for="${CSS.escape(meuId)}"]`);
         setRotulo(l?.id || undefined);
     }, [meuId]);
-    const [interno, setInterno] = React.useState(defaultValue);
+    const [interno, setInterno] = React.useState(defaultValue ?? undefined);
+    useLimpaComUndefined(value, () => setInterno(undefined));
     const base = value !== undefined ? value : interno;
-    return _jsx(TimeField, { id: meuId, locale: locale?.code, disabled: disabled, size: size, name: name, className: className, value: value !== undefined ? horaDe(value) ?? null : undefined, defaultValue: horaDe(defaultValue) ?? null, "aria-label": props["aria-label"], "aria-labelledby": props["aria-labelledby"] ?? rotulo, "aria-describedby": props["aria-describedby"], "aria-invalid": props["aria-invalid"], onChange: h => {
+    return _jsx(TimeField, { limparSempre: true, id: meuId, locale: locale?.code, disabled: disabled, size: size, name: name, className: className, value: value !== undefined ? horaDe(value) ?? null : undefined, defaultValue: horaDe(defaultValue) ?? null, "aria-label": props["aria-label"], "aria-labelledby": props["aria-labelledby"] ?? rotulo, "aria-describedby": props["aria-describedby"], "aria-invalid": props["aria-invalid"], onChange: h => {
             if (!h)
                 return;
             const [hh, mm] = h.split(":").map(Number);
@@ -193,8 +206,10 @@ function DataDoDatePicker(props) {
     const cliques = React.useRef(0);
     const gatilho = React.useRef(null);
     const [idDoRotulo, setIdDoRotulo] = React.useState();
-    const [interno, setInterno] = React.useState(props.defaultValue);
-    const valor = props.value !== undefined ? props.value : interno;
+    const [interno, setInterno] = React.useState(props.defaultValue ?? undefined);
+    useLimpaComUndefined(props.value, () => setInterno(undefined));
+    // O `null` do app vence o que a peça guardou (limpa); daqui para baixo, o vazio é um só.
+    const valor = (props.value !== undefined ? props.value : interno) ?? undefined;
     const formatar = format ?? ((d) => formatoPadrao(d, locale));
     // FECHA UM INSTANTE DEPOIS DE ESCOLHER (o lote 139): o tempo base da folha, para a escolha que desliza assentar à vista
     // antes de a janela sair. Com menos movimento (ou sem a folha), fecha na hora, como antes.
@@ -286,7 +301,7 @@ function DataDoDatePicker(props) {
                 setIdDoRotulo(gatilho.current?.labels?.[0]?.id || undefined);
             }
             setAberta(o);
-        }, children: [_jsxs(BasePopover.Trigger, { ref: gatilho, disabled: disabled, id: id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, "aria-describedby": ariaDescribedby, "aria-invalid": ariaInvalid === true || ariaInvalid === "true" ? true : undefined, className: cx("select", "select-trigger", "date-picker-trigger", peleDoEixo("select", size), className), children: [_jsx("span", { className: "select-value", "data-placeholder": vazio ? "" : undefined, lang: vazio ? undefined : locale?.code, children: texto !== undefined ? _jsx(TextoQueTroca, { sentido: direcao.current.s, children: texto }) : placeholder ?? (props.range ? s.dateRangePlaceholder : s.datePlaceholder) }), icon !== false && _jsx(Icon, { name: icon })] }), name && _jsx("input", { type: "hidden", name: name, value: campo ?? "" }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: "bottom", align: "start", sideOffset: 6, children: _jsxs(BasePopover.Popup, { ref: janela, className: "popover date-picker-popover", "aria-labelledby": ariaLabelledby ?? idDoRotulo, "aria-label": (ariaLabelledby ?? idDoRotulo) ? undefined
+        }, children: [_jsxs(BasePopover.Trigger, { ref: gatilho, disabled: disabled, id: id, "aria-label": ariaLabel, "aria-labelledby": ariaLabelledby, "aria-describedby": ariaDescribedby, "aria-invalid": ariaInvalid === true || ariaInvalid === "true" ? true : undefined, className: cx("select", "select-trigger", "date-picker-trigger", peleDoEixo("select", size), className), children: [_jsx("span", { className: "select-value", "data-placeholder": vazio ? "" : undefined, lang: vazio ? undefined : locale?.code, children: texto !== undefined ? _jsx(TextoQueTroca, { sentido: direcao.current.s, children: texto }) : placeholder ?? (props.range ? s.dateRangePlaceholder : s.datePlaceholder) }), icon !== false && _jsx(Icon, { name: icon })] }), name && _jsx("input", { type: "hidden", name: name, value: campo ?? "", disabled: disabled }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: "bottom", align: "start", sideOffset: 6, children: _jsxs(BasePopover.Popup, { ref: janela, className: "popover date-picker-popover", "aria-labelledby": ariaLabelledby ?? idDoRotulo, "aria-label": (ariaLabelledby ?? idDoRotulo) ? undefined
                             : ariaLabel ?? (props.range ? s.dateRangePlaceholder : s.datePlaceholder), children: [calendario, _jsx(BasePopover.Close, { className: "sr-only", tabIndex: -1, children: s.close })] }) }) })] });
 }
 // O `Field` nomeia o gatilho com `<label for>`: o `id` que ele injeta vai para o botão (ver `internal.tsx`).

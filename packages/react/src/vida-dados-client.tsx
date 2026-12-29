@@ -42,11 +42,15 @@ const ANIMACAO="aurea-linha";
  * firme; a que volta a aparecer esmaece. É a conta "primeiro, último, inverte, toca": o lugar de cada linha (`offsetTop`,
  * que não sente a animação) é guardado no fim de cada desenho e comparado com o do desenho seguinte.
  * Só depois de a pessoa mexer, só com até 200 linhas, e só quando alguma linha continua (trocar de página não desliza).
+ * `quadro`: o que muda a LARGURA da peça (o painel de detalhe da `DataGrid`). No desenho em que ele muda, as linhas só
+ * mudam de altura, e nada desliza.
  */
-export function useLinhasQueDeslizam(ref:React.RefObject<HTMLElement|null>,seletor:string){
+export function useLinhasQueDeslizam(ref:React.RefObject<HTMLElement|null>,seletor:string,quadro?:unknown){
   const antes=useRef<WeakMap<Element,number>|null>(null);
+  const quadroAntes=useRef(quadro);
   useLayoutEffect(()=>{
     const raiz=ref.current;if(!raiz)return;
+    const mudouDeQuadro=quadroAntes.current!==quadro;quadroAntes.current=quadro;
     const todas=raiz.querySelectorAll<HTMLElement>(seletor);
     // tabela grande não mede: ler o lugar de mil linhas a cada desenho custaria mais que o movimento vale
     if(todas.length>200){antes.current=null;return}
@@ -54,7 +58,7 @@ export function useLinhasQueDeslizam(ref:React.RefObject<HTMLElement|null>,selet
     const mapa=antes.current;const novo=new WeakMap<Element,number>();
     for(const l of linhas)novo.set(l,l.offsetTop);
     antes.current=novo;
-    if(!mapa||!jaMexeu()||!podeAnimar(raiz))return;
+    if(!mapa||mudouDeQuadro||!jaMexeu()||!podeAnimar(raiz))return;
     const continuam=linhas.filter(l=>mapa.has(l));if(!continuam.length)return;
     const mola=molaDoToken(raiz,"firm"),entra=tempoDaFolha(raiz,"base","standard");if(!mola)return;
     for(const l of linhas){

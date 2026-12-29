@@ -186,7 +186,7 @@ function useGavetaFechaNoDesktop(docs = false) {
 // A faixa (`width <`) e não `max-width` com "um a menos" (o D2, 0.88.0): numa largura quebrada (767,5, com zoom ou
 // tela de alta densidade) o "um a menos" deixava uma fresta em que nem a pergunta de baixo nem a de cima respondia sim.
 const MEDIA_MEDIA = `(min-width: ${ESCALA.lg / 16}em) and (width < ${ESCALA.xl / 16}em)`;
-const MEDIA_ESTREITA = `(width < ${ESCALA.lg}px)`;
+const MEDIA_ESTREITA = `(width < ${ESCALA.lg / 16}em)`;
 // A largura pela API do navegador, e não por `resize`: o `useSyncExternalStore` dá a resposta certa
 // já no primeiro desenho do lado do cliente, e no servidor (sem janela) diz "não" — a folha cuida da
 // tela estreita sozinha, então o HTML do servidor não mostra nada errado.

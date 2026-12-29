@@ -12,8 +12,10 @@ export declare function curvaDaMola(nome: NomeDaMola): (t: number) => number;
  * firme; a que volta a aparecer esmaece. É a conta "primeiro, último, inverte, toca": o lugar de cada linha (`offsetTop`,
  * que não sente a animação) é guardado no fim de cada desenho e comparado com o do desenho seguinte.
  * Só depois de a pessoa mexer, só com até 200 linhas, e só quando alguma linha continua (trocar de página não desliza).
+ * `quadro`: o que muda a LARGURA da peça (o painel de detalhe da `DataGrid`). No desenho em que ele muda, as linhas só
+ * mudam de altura, e nada desliza.
  */
-export declare function useLinhasQueDeslizam(ref: React.RefObject<HTMLElement | null>, seletor: string): void;
+export declare function useLinhasQueDeslizam(ref: React.RefObject<HTMLElement | null>, seletor: string, quadro?: unknown): void;
 /**
  * A PASTA QUE ABRE (a `TreeView`). Quando um nó abre depois de a pessoa mexer, o grupo dos filhos abre a altura com a mola
  * suave e os filhos chegam em cascata curta, do primeiro ao sexto (o mesmo passo da cascata do menu). Fechar é na hora.

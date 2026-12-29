@@ -167,7 +167,7 @@
       "name": "loading",
       "type": "boolean",
       "default": "false",
-      "description": "Spinner in place of the glyph, aria-busy set, interaction blocked."
+      "description": "Spinner in place of the glyph, aria-busy set, interaction blocked. On the web the button KEEPS FOCUS: it is aria-disabled, not disabled, and nothing that would activate it passes (click, Enter, Space, form submission, a menu or dialog trigger). In tests, expect aria-disabled=\"true\", not toBeDisabled()."
     },
     {
       "name": "href",

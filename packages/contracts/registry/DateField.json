@@ -35,7 +35,7 @@
   ],
   "a11y": {
     "role": "group",
-    "apg": "Each part is a spinbutton inside a group that takes the field's name, the pattern of the segmented date field in the references. The part names come from the language itself (Intl.DisplayNames), so there is no new string to translate.",
+    "apg": "Each part is a spinbutton inside a group that takes the field's name, the pattern of the segmented date field in the references. The part names come from the language itself (Intl.DisplayNames), so there is no new string to translate. Each part is editable, so tapping it on a phone opens the screen keyboard (digits for the numbers). On iPhone and iPad, where VoiceOver cannot reach a spinbutton, each part is a text field instead, with the same name and its text as the value.",
     "keyboard": [
       "ArrowUp",
       "ArrowDown",
@@ -46,7 +46,7 @@
       "Backspace",
       "Tab"
     ],
-    "keyboardNote": "Measured in a browser on 03/12/2026 (Chromium, real key presses on the field, lote 139 bench): ArrowUp and ArrowDown step the focused part and wrap (month 1 -> 12 -> 11); Home and End go to its minimum and maximum; typing a number fills the part and, once it is full, focus moves to the next part; Backspace erases, and on an empty part goes back to the previous one; ArrowLeft and ArrowRight move between the parts (reversed in right-to-left writing); each part is a Tab stop. The same rules are covered in tests/unit/lote139-escolha.test.tsx."
+    "keyboardNote": "Measured in a browser on 03/12/2026 (Chromium, real key presses on the field, lote 139 bench): ArrowUp and ArrowDown step the focused part and wrap (month 1 -> 12 -> 11), and on an empty year either arrow starts at the current year (tests/visual/datas-ano-e-limpar.spec.ts); Home and End go to its minimum and maximum; typing a number fills the part and, once it is full, focus moves to the next part; Backspace erases, and on an empty part goes back to the previous one; ArrowLeft and ArrowRight move between the parts (reversed in right-to-left writing); each part is a Tab stop. The same rules are covered in tests/unit/lote139-escolha.test.tsx."
   },
   "dependencies": {
     "engine": "none",
@@ -68,7 +68,7 @@
       "name": "value",
       "type": "Date | null",
       "default": "—",
-      "description": "The date (controlled). null is empty."
+      "description": "The date (controlled). null is empty. undefined clears it too once your app has sent a value; if your app never sent one, the field keeps what was typed in it. While the person types, the field keeps what they write. If your app answers with a different date (a limit, a refusal), the form sends your value and the field shows it when focus leaves; after the arrow keys, Home or End it shows at once, unless your answer is empty: then it shows when focus leaves. A change your app makes on its own while the person is still in the field may also show only then. To refuse or correct a change, set a value that differs from the one you have, or a new Date object: if you leave it exactly as it was, the field cannot tell and keeps what is typed. When you switch to another record, give the field a key for that record, so nothing typed in the previous one stays."
     },
     {
       "name": "defaultValue",
@@ -80,7 +80,7 @@
       "name": "onChange",
       "type": "(date: Date | null) => void",
       "default": "—",
-      "description": "Called with the date once day, month and year are all filled, and with null when one of them is erased."
+      "description": "Called with the date once day, month and year are all filled, and with null when one of them is erased. Like the browser's date input, it is called on each digit of the year, so it receives the years 2, 20 and 202 before 2026; the year is the one on screen, and two digits are not expanded (26 is the year 0026). While any part is being typed, the screen keeps what was typed (a day up to 31 in any month) and the app and the form get a date that exists (31 April arrives as the 30th); the day settles when the year gets its four digits, when focus leaves the field, or on the first up or down arrow, so 29 February 2024 stays 29 and 29 February 2023 ends at 28. When your app changes the value on its own to a date the field did not send, what was being typed starts over."
     },
     {
       "name": "locale",
@@ -104,7 +104,7 @@
       "name": "name",
       "type": "string",
       "default": "—",
-      "description": "Sends the value with the form, in a hidden input. Empty while a part is missing."
+      "description": "Sends the value with the form, in a hidden input. Empty while a part is missing, except when your app answers with a date: the form then carries yours. A disabled field is not sent."
     },
     {
       "name": "aria-invalid",

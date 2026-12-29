@@ -28,7 +28,7 @@ export interface FieldProps extends HTMLAttributes<HTMLDivElement>, RefAttribute
     /** O lote 135 (a paridade com o nativo): o degrau do campo de dentro (`sm`, `md`, `lg`). O `size` do controle vence. */
     size?: Responsive<FieldSize>;
 }
-export declare function Field({ label, hint, description, error, children, className, id, name, orientation, labelWidth, style, required, disabled, size, ...props }: FieldProps): React.JSX.Element;
+export declare function Field({ label, hint, description, error, children, className, id, name, orientation, labelWidth, style, required, disabled, size, ref, ...props }: FieldProps): React.JSX.Element;
 export declare function Form({ errors, onSubmit, children, className, ...props }: Omit<React.FormHTMLAttributes<HTMLFormElement>, "onSubmit"> & RefAttributes<HTMLFormElement> & {
     errors?: Record<string, string | string[]>;
     onSubmit?: (values: Record<string, unknown>) => void;
@@ -100,7 +100,7 @@ export interface CheckboxGroupProps extends Omit<HTMLAttributes<HTMLDivElement>,
     /** O asterisco no rótulo, como o `Field`. */
     required?: boolean;
 }
-export declare function CheckboxGroup({ label, description, error, value, defaultValue, onValueChange, name, disabled, required, children, className, ...props }: CheckboxGroupProps): React.JSX.Element;
+export declare function CheckboxGroup({ label, description, error, value, defaultValue, onValueChange, name, disabled, required, children, className, "aria-describedby": descritoDeFora, ...props }: CheckboxGroupProps): React.JSX.Element;
 export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "defaultValue" | "onChange">, RefAttributes<HTMLDivElement> {
     label: ReactNode;
     /** O nome sai da tela e fica para o leitor de tela, como no `Checkbox` (a fileira de controles da vitrine da referência). */
@@ -126,7 +126,7 @@ export interface RadioGroupProps extends Omit<HTMLAttributes<HTMLDivElement>, "d
      *  tira a bolinha — só no `card`, em que o cartão inteiro já mostra a escolha. */
     indicatorPlacement?: "start" | "end" | "none";
 }
-export declare function RadioGroup({ label, labelHidden, description, error, value, defaultValue, onValueChange, name, disabled, invalid, orientation, required, variant, indicatorPlacement, children, className, ref, ...props }: RadioGroupProps): React.JSX.Element;
+export declare function RadioGroup({ label, labelHidden, description, error, value, defaultValue, onValueChange, name, disabled, invalid, orientation, required, variant, indicatorPlacement, children, className, ref, "aria-describedby": descritoDeFora, ...props }: RadioGroupProps): React.JSX.Element;
 export declare namespace RadioGroup {
     export { ItemDoGrupoDeRadio as Item };
 }
@@ -336,7 +336,7 @@ export interface ColorPickerProps {
     id?: string;
     className?: string;
 }
-export declare function ColorPicker({ label, value, defaultValue, onValueChange, onValueCommitted, swatches, variant, children, disabled, name, id, className }: ColorPickerProps): React.JSX.Element;
+export declare function ColorPicker({ label, value, defaultValue, onValueChange, onValueCommitted, swatches, variant, children, disabled, name, id, className, ...resto }: ColorPickerProps): React.JSX.Element;
 export declare function OTPField({ length, value, defaultValue, onValueChange, mask, disabled, required, label, id, className, groupSize, variant, "aria-invalid": invalido, "aria-labelledby": rotuladoPor, "aria-describedby": descritoPor }: {
     length: number;
     value?: string;
@@ -406,7 +406,7 @@ export interface ComboboxOptGroup {
     label: string;
     items: ComboboxOption[];
 }
-export declare function Combobox({ items, value, defaultValue, onValueChange, name, required, placeholder, label, empty, disabled, size, id, className, "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo, onSearchChange, searchDelay, loading, onEndReached, searchPlaceholder, clearable }: {
+export declare function Combobox({ items, value, defaultValue, onValueChange, name, required, placeholder, label, empty, disabled, size, id, className, "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo, "aria-labelledby": rotuladoPor, onSearchChange, searchDelay, loading, onEndReached, searchPlaceholder, clearable }: {
     items: ComboboxOption[] | ComboboxOptGroup[];
     empty?: ReactNode;
     value?: ComboboxOption | null;
@@ -441,8 +441,10 @@ export declare function Combobox({ items, value, defaultValue, onValueChange, na
     /** C-01 (24/09/2026): nome para o leitor de tela quando não há `label` visível — um filtro numa
      *  grade sem rótulos. Vai direto para o campo. Com `label`, prefira o `label`. */
     "aria-label"?: string;
+    /** O nome que já está escrito na tela, pelo `id` dele; ganha do `label` e do `aria-label`. */
+    "aria-labelledby"?: string;
 }): React.JSX.Element;
-export declare function MultiCombobox({ items, value, defaultValue, onValueChange, name, required, onInputChange, loading, placeholder, label, empty, disabled, id, className, "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo }: {
+export declare function MultiCombobox({ items, value, defaultValue, onValueChange, name, required, onInputChange, loading, placeholder, label, empty, disabled, id, className, "aria-describedby": descrito, "aria-invalid": invalido, "aria-label": rotulo, "aria-labelledby": rotuladoPor }: {
     items: ComboboxOption[] | ComboboxOptGroup[];
     empty?: ReactNode;
     value?: ComboboxOption[];
@@ -465,6 +467,8 @@ export declare function MultiCombobox({ items, value, defaultValue, onValueChang
     /** C-01 (24/09/2026): nome para o leitor de tela quando não há `label` visível — um filtro numa
      *  grade sem rótulos. Vai direto para o campo. Com `label`, prefira o `label`. */
     "aria-label"?: string;
+    /** O nome que já está escrito na tela, pelo `id` dele; ganha do `label` e do `aria-label`. */
+    "aria-labelledby"?: string;
 }): React.JSX.Element;
 export interface SelectOption {
     value: string;

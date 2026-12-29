@@ -735,7 +735,7 @@
     },
     "DatePickerProps": {
       "module": "calendar",
-      "raw": "DatePickerBase & ({ range?: false; mode?: \"date\"; value?: Date; defaultValue?: Date; onChange?: (d: Date) => void; } | { range: true; mode?: \"date\"; value?: DateRange; defaultValue?: DateRange; onChange?: (r: DateRange) => void; } | { range?: false; mode: \"time\"; value?: Date; defaultValue?: Date; onChange?: (d: Date) => void; })",
+      "raw": "DatePickerBase & ({ range?: false; mode?: \"date\"; value?: Date | null; defaultValue?: Date | null; onChange?: (d: Date) => void; } | { range: true; mode?: \"date\"; value?: DateRange | null; defaultValue?: DateRange | null; onChange?: (r: DateRange) => void; } | { range?: false; mode: \"time\"; value?: Date | null; defaultValue?: Date | null; onChange?: (d: Date) => void; })",
       "union": null
     },
     "CodeLine": {
@@ -5297,13 +5297,13 @@
             {
               "name": "value",
               "optional": true,
-              "type": "Date | DateRange | Date",
+              "type": "Date | null | DateRange | null | Date | null",
               "values": null
             },
             {
               "name": "defaultValue",
               "optional": true,
-              "type": "Date | DateRange | Date",
+              "type": "Date | null | DateRange | null | Date | null",
               "values": null
             },
             {
@@ -8113,6 +8113,12 @@
               "optional": true,
               "type": "string",
               "values": null
+            },
+            {
+              "name": "\"aria-labelledby\"",
+              "optional": true,
+              "type": "string",
+              "values": null
             }
           ],
           "entryPoints": [
@@ -8417,6 +8423,12 @@
             },
             {
               "name": "\"aria-label\"",
+              "optional": true,
+              "type": "string",
+              "values": null
+            },
+            {
+              "name": "\"aria-labelledby\"",
               "optional": true,
               "type": "string",
               "values": null

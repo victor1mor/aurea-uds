@@ -98,7 +98,8 @@ const foraDoX = (t: AureaTokens) =>
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 
 export interface DatePickerProps {
-  value?: Date;
+  /** `null` e `undefined` são o campo vazio (o `null` é o nome da web para "o app limpou"). */
+  value?: Date | null;
   onChange?: (d: Date) => void;
   /** Padrão: a data de hoje, quando o diálogo abre sem valor. */
   mode?: "date" | "time";
@@ -132,9 +133,11 @@ export interface DatePickerProps {
  * Um app que não soubesse disso escreveria o caminho do Android e veria nada acontecer no iPhone.
  */
 export function DatePicker({
-  value, onChange, mode = "date", minimumDate, maximumDate, disabled, size,
+  value: doApp, onChange, mode = "date", minimumDate, maximumDate, disabled, size,
   format, placeholder, icon = "calendar", style, testID,
 }: DatePickerProps) {
+  // O calendário, o relógio e o seletor do aparelho não recebem `null`: daqui para baixo, o vazio é um só.
+  const value = doApp ?? undefined;
   const t = useAureaTokens();
   // ADR-0078: dentro de uma superfície branca o campo volta ao cinza.
   const naSuperficie = useNaSuperficie();

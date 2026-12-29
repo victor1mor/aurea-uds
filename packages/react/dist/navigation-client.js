@@ -603,17 +603,19 @@ function sidebarList(entradas, ctx, sub, labelledBy) {
     for (const e of entradas)
         e === "separator" ? trechos.push([]) : trechos[trechos.length - 1].push(e);
     const listas = trechos.filter(t => t.length > 0);
-    const ul = (itens, k) => _jsx("ul", { className: cx("sidebar-list", sub && "sidebar-sub"), "aria-labelledby": labelledBy, children: itens.map(it => sidebarEntry(it, ctx)) }, k);
+    const ul = (itens, k) => _jsx("ul", { className: cx("sidebar-list", sub && "sidebar-sub"), "aria-labelledby": labelledBy, children: itens.map(it => _jsx(SidebarRow, { it: it, ctx: ctx }, it.id)) }, k);
     return listas.length < 2 ? ul(listas[0] ?? [], 0) : _jsx(_Fragment, { children: listas.map((t, k) => _jsxs(React.Fragment, { children: [k > 0 && _jsx("div", { className: "sidebar-separator", "aria-hidden": "true" }), ul(t, k)] }, k)) });
 }
-function sidebarEntry(it, ctx) {
-    const lid = ctx.baseId + it.id;
+// Uma linha da lateral. O `id` do HTML (o que dá nome à sublista e ao grupo) é gerado aqui, e não sai do `id` do app: um `id`
+// com espaço virava duas referências quebradas, e a lista ficava sem nome.
+function SidebarRow({ it, ctx }) {
+    const lid = React.useId();
     const filhos = it.items?.length ? it.items : undefined;
     // Rótulo escondido vira `.sr-only` em vez de sumir do DOM: na lateral recolhida o item
     // continua tendo nome para quem usa leitor de tela. Ícone sozinho não nomeia nada.
     const oculto = (no) => ctx.collapsed ? _jsx("span", { className: "sr-only", children: no }) : no;
     if (filhos && !it.href && !juntarToque(it.onPress, it.onClick) && !it.render)
-        return _jsx(SidebarGroup, { item: it, filhos: filhos, lid: lid, ctx: ctx }, it.id);
+        return _jsx(SidebarGroup, { item: it, filhos: filhos, lid: lid, ctx: ctx });
     const ativo = it.id === ctx.current;
     // O item escolhido desenha o ícone CHEIO (ADR-0053). Com `avatar`, a foto toma o lugar do ícone (4-E).
     // A CONTAGEM QUE ROLA (o lote 149): o `badge` que é só um número ("4", 12) é a contagem do item — os não lidos —, e ela rola
@@ -635,7 +637,7 @@ function sidebarEntry(it, ctx) {
     // A SUBLISTA SOME NA TRILHA (2-A, o achado 13 do item 106): recolhido, o subitem sem ícone virava um botão vazio. A
     // referência esconde a sublista quando a lateral recolhe; o item pai continua, com o nome na dica.
     const acao = it.action != null && !ctx.collapsed;
-    return _jsxs("li", { className: cx(acao && "sidebar-item-with-action"), children: [ctx.collapsed ? _jsx(Tooltip, { content: it.label, side: "right", children: alvo }) : alvo, acao && _jsx("span", { className: "sidebar-item-action", children: it.action }), filhos && !ctx.collapsed && sidebarList(filhos, ctx, true, lid)] }, it.id);
+    return _jsxs("li", { className: cx(acao && "sidebar-item-with-action"), children: [ctx.collapsed ? _jsx(Tooltip, { content: it.label, side: "right", children: alvo }) : alvo, acao && _jsx("span", { className: "sidebar-item-action", children: it.action }), filhos && !ctx.collapsed && sidebarList(filhos, ctx, true, lid)] });
 }
 // O GRUPO QUE DOBRA (4-D, 25/10/2026). O nome do grupo vira o botão de abrir e fechar — o padrão de divulgação (o mesmo
 // do `Collapsible`): `aria-expanded` no botão e `aria-controls` na lista, que fica no DOM com `hidden` quando fechada. A
@@ -776,7 +778,7 @@ function SidebarSectionButton({ sec, ctx, aberta, painelId, onEscolher, recolhid
 function SidebarSectionFlyout({ sec, ctx }) {
     const portal = usePortalContainer();
     const atual = contem(sec, ctx.current);
-    const tituloId = ctx.baseId + sec.id + "-titulo";
+    const tituloId = React.useId();
     return _jsxs(BasePopover.Root, { children: [_jsx(Tooltip, { content: sec.label, side: "right", children: _jsxs(BasePopover.Trigger, { render: _jsx("button", { type: "button", className: "sidebar-item", "aria-current": atual ? "true" : undefined }), children: [sec.avatar ? _jsx(Avatar, { src: sec.avatar.src, fallback: sec.avatar.fallback, className: "sidebar-avatar" }) : sec.icon && _jsx(Icon, { name: sec.icon, weight: atual ? "fill" : undefined }), _jsx("span", { className: "sidebar-label sr-only", children: sec.label })] }) }), _jsx(BasePopover.Portal, { container: portal, children: _jsx(BasePopover.Positioner, { className: "positioner", side: "right", align: "start", sideOffset: 8, children: _jsxs(BasePopover.Popup, { className: "popover sidebar-flyout", "aria-labelledby": tituloId, children: [_jsx("p", { id: tituloId, className: "sidebar-panel-title", children: sec.label }), _jsx("nav", { className: "sidebar-nav", "aria-labelledby": tituloId, children: sidebarList(sec.items ?? [], { ...ctx, collapsed: false }) })] }) }) })] });
 }
 // A LATERAL DOBRA COM MOLA (o lote 136, o 1.0-G): recolher e abrir não pulam — a largura anda da de antes à nova com a mola
@@ -862,7 +864,7 @@ export function Sidebar({ items, current, collapsed, collapsible, indicator = "b
         refDele(n);
     else if (refDele)
         refDele.current = n; };
-    const lista = items && items.length > 0 && _jsx("nav", { className: "sidebar-nav", "aria-label": label ?? s.sidebarLabel, children: sidebarList(items, { baseId, current, collapsed: recolhida }) });
+    const lista = items && items.length > 0 && _jsx("nav", { className: "sidebar-nav", "aria-label": label ?? s.sidebarLabel, children: sidebarList(items, { current, collapsed: recolhida }) });
     const partes = header != null || footer != null;
     const contexto = React.useMemo(() => ({ collapsed: recolhida, current }), [recolhida, current]);
     const secoes = panel ? (items ?? []).filter((it) => it !== "separator") : [];
@@ -879,12 +881,12 @@ export function Sidebar({ items, current, collapsed, collapsible, indicator = "b
     if (panel) {
         const secao = secoes.find(x => x.id === escolhida) ?? secoes[0];
         const painelId = baseId.replace(/:/g, "") + "-painel";
-        const ctxTrilha = { baseId, current, collapsed: true };
+        const ctxTrilha = { current, collapsed: true };
         const trilha = _jsx("nav", { className: "sidebar-nav", "aria-label": label ?? s.sidebarLabel, children: _jsx("ul", { className: "sidebar-list", children: secoes.map(sec => _jsx("li", { children: panel === "overlay"
                         ? _jsx(SidebarSectionFlyout, { sec: sec, ctx: ctxTrilha })
                         : _jsx(SidebarSectionButton, { sec: sec, ctx: ctxTrilha, aberta: sec.id === secao?.id, painelId: painelId, recolhida: recolhida, onEscolher: () => { setEscolhida(sec.id); if (recolhida)
                                 estado?.setCollapsed(false); } }) }, sec.id)) }) });
-        return _jsxs("aside", { id: id ?? estado?.id, className: cx("sidebar", variant !== "floating" && `sidebar-${variant}`, `sidebar-panel-${panel}`, contrast && "sidebar-contrast", recolhida && "sidebar-collapsed", indicator !== "brand" && `sidebar-indicator-${indicator}`, placement === "right" && "sidebar-right", scrollbar === "visible" && "sidebar-scrollbar-visible", className), "data-placement": placement, ...(contrast ? { "data-theme": "dark" } : null), onClick: e => { onClick?.(e); fecharGavetaAoEscolher(e); }, ...props, ref: juntarRef, children: [_jsx("div", { className: "sidebar-rail-box", children: _jsx(DentroDeUmaLateral.Provider, { value: true, children: _jsxs(SidebarContext.Provider, { value: naTrilha, children: [header != null && _jsx("div", { className: "sidebar-header", children: header }), _jsxs("div", { className: "sidebar-body", children: [trilha, children] }), footer != null && _jsx("div", { className: "sidebar-footer", children: footer })] }) }) }), panel === "docked" && secao && _jsxs("div", { className: "sidebar-panel", id: painelId, hidden: recolhida, children: [_jsx("p", { ref: tituloDoPainel, className: "sidebar-panel-title", id: painelId + "-titulo", children: secao.label }), _jsx("nav", { className: "sidebar-nav", "aria-labelledby": painelId + "-titulo", children: sidebarList(secao.items ?? [], { baseId, current, collapsed: false }) })] })] });
+        return _jsxs("aside", { id: id ?? estado?.id, className: cx("sidebar", variant !== "floating" && `sidebar-${variant}`, `sidebar-panel-${panel}`, contrast && "sidebar-contrast", recolhida && "sidebar-collapsed", indicator !== "brand" && `sidebar-indicator-${indicator}`, placement === "right" && "sidebar-right", scrollbar === "visible" && "sidebar-scrollbar-visible", className), "data-placement": placement, ...(contrast ? { "data-theme": "dark" } : null), onClick: e => { onClick?.(e); fecharGavetaAoEscolher(e); }, ...props, ref: juntarRef, children: [_jsx("div", { className: "sidebar-rail-box", children: _jsx(DentroDeUmaLateral.Provider, { value: true, children: _jsxs(SidebarContext.Provider, { value: naTrilha, children: [header != null && _jsx("div", { className: "sidebar-header", children: header }), _jsxs("div", { className: "sidebar-body", children: [trilha, children] }), footer != null && _jsx("div", { className: "sidebar-footer", children: footer })] }) }) }), panel === "docked" && secao && _jsxs("div", { className: "sidebar-panel", id: painelId, hidden: recolhida, children: [_jsx("p", { ref: tituloDoPainel, className: "sidebar-panel-title", id: painelId + "-titulo", children: secao.label }), _jsx("nav", { className: "sidebar-nav", "aria-labelledby": painelId + "-titulo", children: sidebarList(secao.items ?? [], { current, collapsed: false }) })] })] });
     }
     return _jsx("aside", { id: id ?? estado?.id, className: cx("sidebar", variant !== "floating" && `sidebar-${variant}`, contrast && "sidebar-contrast", recolhida && "sidebar-collapsed", forma !== "icon" && `sidebar-collapse-${forma}`, indicator !== "brand" && `sidebar-indicator-${indicator}`, placement === "right" && "sidebar-right", scrollbar === "visible" && "sidebar-scrollbar-visible", partes && "sidebar-with-parts", className), "data-placement": placement, ...(contrast ? { "data-theme": "dark" } : null), onClick: e => { onClick?.(e); fecharGavetaAoEscolher(e); }, ...props, ref: juntarRef, children: _jsx(DentroDeUmaLateral.Provider, { value: true, children: _jsx(SidebarContext.Provider, { value: contexto, children: partes
                     ? _jsxs(_Fragment, { children: [header != null && _jsx("div", { className: "sidebar-header", children: header }), _jsxs("div", { className: "sidebar-body", children: [lista, children] }), footer != null && _jsx("div", { className: "sidebar-footer", children: footer })] })
@@ -915,8 +917,7 @@ function SidebarUser({ avatar, name, description, action, className, ...props })
 /** Uma segunda lista com a pele da lateral (a do pé: Suporte, Ajustes). `label` é obrigatório: duas listas com o mesmo nome confundem o leitor de tela. */
 function SidebarNav({ items, current, label, className, ...props }) {
     const ctx = React.useContext(SidebarContext);
-    const baseId = React.useId();
-    return _jsx("nav", { className: cx("sidebar-nav", className), "aria-label": label, ...props, children: sidebarList(items, { baseId, current: current ?? ctx.current, collapsed: ctx.collapsed }) });
+    return _jsx("nav", { className: cx("sidebar-nav", className), "aria-label": label, ...props, children: sidebarList(items, { current: current ?? ctx.current, collapsed: ctx.collapsed }) });
 }
 /** O que só aparece com a lateral aberta (`when="expanded"`: a busca, o cartão de destaque) ou só recolhida (`when="collapsed"`: o botão da lupa). */
 function SidebarShow({ when, children }) {

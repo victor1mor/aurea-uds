@@ -166,7 +166,20 @@ export function FileInput({accept,maxSize,max,value,onChange,multiple,onFilesCha
   // Desmontar aborta tudo em voo — sem isso requisições e closures sobrevivem à
   // tela (auditoria 18/07/2026, MÉDIO 5). Concorrência/agenda é do consumidor: o
   // transporte é dele (UploadFn); o componente dispara um upload() por arquivo aceito.
-  React.useEffect(()=>{const map=controllers.current;return ()=>map.forEach(c=>c.abort())},[]);
+  //
+  // DEPOIS DE SAIR, SILÊNCIO (item 15c): o aborto daqui volta como "cancelado", e um app que o guardasse restauraria a fila
+  // errada. A lista continua sendo atualizada, porque a peça pode só estar escondida (`Activity`): aí ela volta, e o app
+  // ouve uma vez o que mudou nesse tempo.
+  const fora=React.useRef(false),devendo=React.useRef(false);
+  // O aviso é sempre o do último desenho: o envio e a remoção rodam com funções de desenhos antigos.
+  const avisoDaFila=React.useRef(onQueueChange);
+  React.useLayoutEffect(()=>{avisoDaFila.current=onQueueChange});
+  React.useEffect(()=>{
+    fora.current=false;
+    if(devendo.current){devendo.current=false;avisoDaFila.current?.(paraFila(filesRef.current))}
+    const map=controllers.current;
+    return ()=>{fora.current=true;map.forEach(c=>c.abort())};
+  },[]);
   // As URLs de objeto vivas moram numa ref para poderem ser revogadas no desmonte —
   // ler `files` de dentro do cleanup pegaria a lista do primeiro render.
   const previas=React.useRef<Set<string>>(new Set());
@@ -186,7 +199,7 @@ export function FileInput({accept,maxSize,max,value,onChange,multiple,onFilesCha
     const idsNovos=new Set(next.map(e=>e.id));
     for(const e of filesRef.current)if(e.preview&&!idsNovos.has(e.id)){URL.revokeObjectURL(e.preview);previas.current.delete(e.preview)}
     const arquivos=next.flatMap(f=>f.file?[f.file]:[]);
-    filesRef.current=next;setFiles(next);onFilesChange?.(arquivos);onChange?.(arquivos);onQueueChange?.(paraFila(next));
+    filesRef.current=next;setFiles(next);onFilesChange?.(arquivos);onChange?.(arquivos);avisoDaFila.current?.(paraFila(next));
   };
   // CONTROLADO (o lote 139): depois de cada mudança, a lista segue o `value` do app — sai o arquivo que ele não tem, entra
   // o que ele pôs. A escolha pela área já passou pelo `onChange`; se o app não a guardar, ela sai aqui.
@@ -200,12 +213,22 @@ export function FileInput({accept,maxSize,max,value,onChange,multiple,onFilesCha
     for(const e of atuais)if(!ficam.includes(e)){abortId(e.id);if(e.preview){URL.revokeObjectURL(e.preview);previas.current.delete(e.preview)}}
     const next=[...ficam,...entram];filesRef.current=next;setFiles(next);onQueueChange?.(paraFila(next));
   });
-  const patch=(fid:string,p:Partial<FileEntry>)=>setFiles(prev=>{const next=prev.map(e=>e.id===fid?{...e,...p}:e);filesRef.current=next;onQueueChange?.(paraFila(next));return next});
+  // A lista nova sai da que está na memória e o app é avisado FORA da atualização de estado (item 15c): de dentro dela, um
+  // `setState` do app era atualizar um componente durante o desenho de outro, e o modo estrito avisava em dobro. Sem
+  // mudança na fila (item já tirado, o mesmo progresso outra vez, só a miniatura) não há aviso.
+  const patch=(fid:string,p:Partial<FileEntry>)=>{
+    const antes=filesRef.current.find(e=>e.id===fid);
+    if(!antes)return;
+    const depois={...antes,...p},next=filesRef.current.map(e=>e===antes?depois:e);
+    filesRef.current=next;setFiles(next);
+    if(JSON.stringify(paraFila([antes]))===JSON.stringify(paraFila([depois])))return;
+    if(fora.current)devendo.current=true;else avisoDaFila.current?.(paraFila(next));
+  };
   const abortId=(fid:string)=>controllers.current.get(fid)?.abort();
   // Cada arquivo envia por conta própria (promessa independente + catch por arquivo):
   // erro ou cancelamento de um não derruba a fila. Cancelar = abort() no controller;
   // no catch, signal.aborted distingue "cancelado" de "falhou" seja qual for o erro
-  // que o consumidor lançou. patch é setState funcional → seguro sob closures velhas.
+  // que o consumidor lançou. patch lê a lista de `filesRef` → seguro sob closures velhas.
   // G2: pausar HTTP não é pausar — é abortar. Então `pausando` marca a INTENÇÃO antes
   // do abort, e o catch a lê para separar "pausei" de "cancelei": os dois chegam como
   // `signal.aborted`, e tratá-los igual perderia o progresso e o direito de retomar.

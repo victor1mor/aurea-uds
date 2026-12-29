@@ -74,3 +74,4 @@ export interface ReorderOptions {
 }
 /** The accessible reordering protocol of `SortableList` and `BlockEditor`, for a list of your own: keyboard, pointer and announcements. */
 export declare function useReorder<E extends HTMLElement>({ count, order, onReorder, rowSelector, handleSelector }: ReorderOptions): ReorderState<E>;
+export declare function avisarSeJaQuebrou(img: HTMLImageElement | null): void;

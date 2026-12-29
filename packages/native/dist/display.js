@@ -427,19 +427,47 @@ const peleDoAvatar = (t, tone, soft) => {
     const fundo = soft ? fundoDoTom(t, tom) ?? comOpacidade(t.color.primary, 0.14) : t.color.surface3;
     return { fundo, letra: acentoDoTom(t, tom) };
 };
+// O ENDEREÇO DE UMA FOTO (27/12/2026): o conteúdo da `source`, e não o objeto — `source={{uri}}` escrito na tela é um objeto
+// novo a cada desenho, e quem seguia o objeto recomeçava sem nada ter mudado. Entra tudo o que muda o pedido (o endereço, os
+// cabeçalhos), comparado valor a valor: juntar num texto só copiaria a foto inteira (em base64) a cada desenho.
+// Do `Avatar` e da `Image`; nada disto sai pelo barril.
+const mesmaFoto = (a, b) => {
+    if (Object.is(a, b))
+        return true;
+    if (typeof a !== "object" || typeof b !== "object" || !a || !b)
+        return false;
+    const chaves = Object.keys(a);
+    return chaves.length === Object.keys(b).length
+        && chaves.every((k) => mesmaFoto(a[k], b[k]));
+};
+/** `""`, `{uri: ""}` e `{uri: undefined}` são não ter foto. O `require()` (um número) e a lista de fontes contam. */
+export const temFoto = (source) => typeof source === "string" ? source !== ""
+    : typeof source === "number" || Array.isArray(source) || !!source?.uri;
+/**
+ * A marca de foto que falhou vale para o ENDEREÇO que falhou; com outro, recomeça no mesmo desenho. Ficar sem endereço não é
+ * endereço novo: o substituto continua. O terceiro valor conta os endereços, e serve de `key` sem copiar a foto.
+ */
+export function useFalhaDaFoto(source) {
+    const [falha, setFalha] = React.useState({ source, falhou: false, vez: 0 });
+    const outra = temFoto(source) && !mesmaFoto(source, falha.source);
+    const vez = outra ? falha.vez + 1 : falha.vez;
+    if (outra)
+        setFalha({ source, falhou: false, vez });
+    return [!outra && falha.falhou, () => setFalha({ source, falhou: true, vez }), vez];
+}
 /**
  * O retrato redondo.
  *
  * ⚠ **A queda para o `fallback` é a parte que importa, e ela é a mesma da web:** se a imagem
- * falhar em carregar, o componente troca para o conteúdo alternativo — e volta a tentar quando a
- * `source` muda. Sem isso, uma URL quebrada deixa um buraco cinza permanente na lista.
+ * falhar em carregar, o componente troca para o conteúdo alternativo — e volta a tentar quando o
+ * endereço da `source` muda. Sem isso, uma URL quebrada deixa um buraco cinza permanente na lista.
  */
 export function Avatar({ source, alt, fallback, size = "md", tone = "neutral", emphasis = "default", style, testID }) {
     const t = useAureaTokens();
     const s = folha(t);
-    const [falhou, setFalhou] = React.useState(false);
-    // A `source` nova merece uma tentativa nova — é o `useEffect([src])` do `identity-client.tsx`.
-    React.useEffect(() => { setFalhou(false); }, [source]);
+    // O endereço novo merece uma tentativa nova — é o `useEffect([src])` do `identity-client.tsx`.
+    const [falhou, falhar, vez] = useFalhaDaFoto(source);
+    const tem = temFoto(source);
     // A FOTO QUE SURGE (o lote 138a, ADR-0096): a foto que demora a chegar aparece de transparente para inteira, no tempo e
     // na curva de quem abre (`durationSlow`, `easeEmphasized`). A que chega na hora (a do cache, antes do tempo curto)
     // aparece de uma vez, como antes. Sem o borrão da web: o iPhone não tem desfoque (ver o `vida.tsx`). Com menos
@@ -451,10 +479,10 @@ export function Avatar({ source, alt, fallback, size = "md", tone = "neutral", e
     React.useLayoutEffect(() => {
         pedida.current = Date.now();
         carregou.current = false;
-        surge.setValue(reduzir === false && source ? 0 : 1);
-    }, [source]);
+        surge.setValue(reduzir === false && tem ? 0 : 1);
+    }, [vez, tem]);
     // Na montagem o sistema ainda não respondeu: a foto que ainda não chegou se esconde quando ele responde "pode mover".
-    React.useLayoutEffect(() => { if (reduzir === false && source && !carregou.current)
+    React.useLayoutEffect(() => { if (reduzir === false && tem && !carregou.current)
         surge.setValue(0); }, [reduzir]);
     const chegou = () => {
         carregou.current = true;
@@ -466,10 +494,11 @@ export function Avatar({ source, alt, fallback, size = "md", tone = "neutral", e
             useNativeDriver: driverNativo() }).start();
     };
     const lado = LADO_DO_AVATAR(t, size);
-    const fonte = typeof source === "string" ? { uri: source } : source;
+    const fonte = !tem ? undefined : typeof source === "string" ? { uri: source } : source;
     const pele = peleDoAvatar(t, tone, emphasis === "soft");
     return (_jsx(View, { testID: testID, accessible: !!alt, accessibilityRole: alt ? "image" : undefined, accessibilityLabel: alt || undefined, style: [s.avatar, { width: lado, height: lado }, pele.fundo ? { backgroundColor: pele.fundo } : null, style], children: fonte && !falhou
-            ? _jsx(Animated.Image, { source: fonte, style: [s.imagem, { opacity: surge }], fadeDuration: 0, onLoad: chegou, onError: () => { surge.setValue(1); setFalhou(true); } })
+            // Um elemento por endereço: a foto escondida só volta pelo `onLoad`, e um elemento novo sempre o manda.
+            ? _jsx(Animated.Image, { source: fonte, style: [s.imagem, { opacity: surge }], fadeDuration: 0, onLoad: chegou, onError: () => { surge.setValue(1); falhar(); } }, vez)
             : typeof fallback === "string"
                 // As iniciais da referência: 12 · 14 · 16 em peso médio (eram 14 ou 16, em negrito), com
                 // as linhas de 16 · 20 · 24 — a mesma escada da letra do selo, e pela mesma razão: o token

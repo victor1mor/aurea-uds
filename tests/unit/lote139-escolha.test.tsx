@@ -150,6 +150,17 @@ describe("5 · DateField e TimeField", () => {
     for (const k of ["2", "0", "2", "6"]) fireEvent.keyDown(ano, {key: k});
     expect((container.querySelector("input[name=data]") as HTMLInputElement).value).toBe("2026-03-15");
   });
+  it("onde a manhã é \"p.d.\" (albanês no Node), a letra da língua vale mais que A e P", () => {
+    const mudou = vi.fn();
+    render(<TimeField aria-label="Ora" locale="sq-AL" defaultValue="14:00" hourCycle={12} onChange={mudou} />);
+    const periodo = screen.getAllByRole("spinbutton").find((p) => p.getAttribute("data-type") === "dayPeriod")!;
+    expect(periodo.textContent).toBe("m.d.");
+    for (const [tecla, hora] of [["p", "02:00"], ["m", "14:00"], ["a", "02:00"]]) {
+      fireEvent.keyDown(periodo, {key: tecla});
+      expect(mudou).toHaveBeenLastCalledWith(hora);
+    }
+  });
+
   it("o TimeField de 12 horas tem a parte do período, e o a e o p a trocam", () => {
     const mudou = vi.fn();
     render(<TimeField aria-label="Hora" defaultValue="21:05" hourCycle={12} onChange={mudou} />);

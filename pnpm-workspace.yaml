@@ -35,7 +35,10 @@ overrides:
   # GHSA-w73w-hhm4-q25p, `low`; GHSA-w4xr-hqv8-ch44, GHSA-j8rw-jp99-435v e GHSA-6cv4-p8m7-4r25, moderados),
   # lidos em `gh api advisories/<id>`. A 1.4.4 corrige todos; a ultima e' a 1.4.5 (medido com `npm view`),
   # e cabe no `^1.4.0` que o @expo/code-signing-certificates 0.0.6 pede. Continua so' FERRAMENTA.
-  node-forge: '^1.4.5'
+  # 28/12/2026: dois `high` novos (GHSA-9qhm-wq3j-j774, corrigido na 1.5.0; GHSA-q5xr-2c22-5qfr, na 1.4.6) reprovaram a CI do
+  # pedido #222 sem nenhuma dependencia nossa mudar. Lidos em `gh api advisories/<id>`. A 1.5.0 esta' na mesma linha 1.x, e
+  # continua so' FERRAMENTA (o @expo/cli, pelas devDependencies do nativo): nenhum tarball a contem.
+  node-forge: '^1.5.0'
   # QUATRO ALERTAS NOVOS em 06/10/2026, que reprovaram a CI do pedido #43 sem nenhuma dependencia
   # nossa mudar (o `main` reprova junto). Todos de FERRAMENTA, nenhum em pacote publicado, e todos
   # com correcao publicada — por isso override, e nao aceite com registro. Cada seletor pega SO a
@@ -130,5 +133,4 @@ auditConfig:
   # 23/12/2026: os tres moderados do css-what, que sobravam desde 14/12, sairam com o override do css-select (acima), e com
   # eles os dois `high` do domutils aceitos por algumas horas no pedido #218. Aceite: nenhum.
 
-minimumReleaseAgeExclude:
-  - node-forge@1.4.5
+minimumReleaseAgeExclude: []

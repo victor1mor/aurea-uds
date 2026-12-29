@@ -546,6 +546,56 @@ como deveria funcionar"*.
 
 ---
 
+## [0.117.0] — 2026-12-28
+
+**Os doze primeiros consertos da verificação de prontidão da 1.0** (27/12/2026): o que falhava no uso. Cada defeito foi reproduzido
+na 0.116.1, e a prova de cada um reprova nela. Quase nada muda na tela: o que se vê está em "Site" e no `Card.Media`.
+
+### ⚠ Pode quebrar a compilação
+
+- **`DatePicker`** (web e nativo) aceita `null` em `value` e `defaultValue`. Quem lê o tipo dessas duas props pode ver TS18047,
+  TS2322 ou TS2345.
+
+### Corrigido
+
+- **O formulário manda o que a pessoa escolheu** (`Form`, `Field`, web). Um `Field` com `name` em volta de uma caixa de marcar, um
+  número, uma data, uma lista ou uma cor entrega o valor do controle; o controle desligado fica fora do envio; o foco vai ao
+  primeiro campo com erro em toda recusa, e a frase que veio do servidor não segura o envio seguinte.
+- **O `Combobox` e o `MultiCombobox` reconhecem a escolha pelo `value`** (web), e não pelo objeto: com a lista recriada ou vinda
+  de uma busca nada aparecia marcado, e a mesma opção virava duas etiquetas. O campo mantém o nome com a lista aberta; o texto
+  da etiqueta abre a lista dentro de `Tabs`, `Table` e `DataGrid`; o Esc com a lista fechada não apaga as escolhas.
+- **A data e a hora se digitam no celular** (`DateField`, `TimeField` e `DatePicker mode="time"`, web): cada parte abre o teclado da
+  tela. No iPhone e no iPad a parte é um campo de texto, para o VoiceOver alcançar.
+- **O ano da data é o que está na tela** (web): "26" virava 1926, e a tela pulava enquanto se digitava. O `DatePicker` se limpa
+  com `null`.
+- **O botão de Parar da conversa não envia o rascunho** (`MessageComposer`, web): no toque duplo, o segundo caía no botão de
+  enviar.
+- **O tocador e as fotos seguem o endereço novo** (`MediaPlayer`, `Image`, `Card.Media`, `Avatar`, web e nativo): trocar o arquivo
+  deixava o tocador travado, e a foto que falhou uma vez não voltava. No `Card.Media` com `srcDark`, o tema claro mostrava as
+  duas fotos, uma embaixo da outra; agora só a do tema. E o desenho da foto que falhou volta ao meio do cartão.
+- **O teclado na `DataGrid`** (web): o que se digita num campo dentro da célula fica no campo, o Enter vai ao controle da célula e
+  as setas seguem a ordem que se vê.
+- **O botão ocupado continua no foco** (`Button` e `IconButton` com `loading`, web): perdia o foco para a página. Ele não age
+  enquanto está ocupado.
+- **A fila do `FileInput` se guarda no estado do app** sem aviso do React, com um aviso por mudança (web).
+- **O nome certo no leitor de tela** (`EventStream` e `Sidebar`, web): duas listas com o mesmo `id` de item trocavam os nomes.
+- **O cabeçalho preso da `DataGrid` com colunas que se alargam** (web) fica inteiro: um pedaço dele subia com as linhas.
+- **A gaveta com a letra do navegador aumentada** (`AppShell` e o `aurea.js`): abria só com ícones, e o Ctrl+B recolhia a lateral por
+  trás. E as frases do `aurea.js` ("Dismiss notification", "More") saem na língua da página.
+
+### Muda para quem usa
+
+- `Button` e `IconButton` com `loading` usam `aria-disabled`, e não `disabled`: `toBeDisabled()` e `.btn:disabled` não os pegam mais,
+  e o `onKeyDown` do app não recebe a tecla que acionaria o botão.
+- `MessageComposer`: o `onStop` não recebe mais o evento. Depois de um aperto no botão, o seguinte só vale passado meio segundo.
+- `Checkbox` com `value` dentro de um `Field` com `name` entrega `true` ou `false`.
+- `EventStream` e `Sidebar`: o `id` do HTML é gerado; o do app continua em `data-event-id`.
+- `aria-labelledby` no `Combobox` e no `MultiCombobox`.
+
+### Site
+
+- **Três páginas de padrão não abrem mais cobertas pela busca de comandos:** a busca abre por um botão, ou pelo Ctrl J.
+
 ## [0.116.1] — 2026-12-22
 
 ✅ **Publicada em 22/12/2026, entre 11:38 e 11:39 (Brasília, medido no npm: `native` às 11:38, depois `react`, `contracts`, `core`,

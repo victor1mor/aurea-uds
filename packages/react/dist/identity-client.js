@@ -5,7 +5,7 @@ import { jsx as _jsx } from "react/jsx-runtime";
 import { peleDoEixo } from "./pure.js";
 // internal → system → actions → feedback → inputs → navigation → layout → data-display → resto.
 import React from "react";
-import { cx } from "./internal.js";
+import { avisarSeJaQuebrou, cx } from "./internal.js";
 import { podeAnimar, tempoDaFolha } from "./vida-client.js";
 export function Avatar({ src, alt = "", fallback, size, tone, emphasis, className }) {
     const [falhou, setFalhou] = React.useState(false);
@@ -15,6 +15,8 @@ export function Avatar({ src, alt = "", fallback, size, tone, emphasis, classNam
     const foto = React.useRef(null);
     const carregando = React.useRef(false);
     React.useLayoutEffect(() => { carregando.current = !!foto.current && !foto.current.complete; }, [src, falhou]);
+    // a foto que falhou antes de a página pronta do servidor acender: as iniciais vêm
+    React.useEffect(() => { avisarSeJaQuebrou(foto.current); }, []);
     const chegou = () => {
         const img = foto.current;
         if (!carregando.current || !podeAnimar(img))

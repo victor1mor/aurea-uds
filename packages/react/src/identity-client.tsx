@@ -4,7 +4,7 @@
 import {peleDoEixo, type Responsive} from "./pure.js";
 // internal → system → actions → feedback → inputs → navigation → layout → data-display → resto.
 import React, {type ReactNode} from "react";
-import {cx} from "./internal.js";
+import {avisarSeJaQuebrou, cx} from "./internal.js";
 import {podeAnimar, tempoDaFolha} from "./vida-client.js";
 
 // Lote 2 do BUILDING.md. Medido em 31/07/2026, com só o core, e eram TRÊS defeitos — nenhum
@@ -49,6 +49,8 @@ React.useEffect(()=>{setFalhou(false)},[src]);
 const foto=React.useRef<HTMLImageElement|null>(null);
 const carregando=React.useRef(false);
 React.useLayoutEffect(()=>{carregando.current=!!foto.current&&!foto.current.complete},[src,falhou]);
+// a foto que falhou antes de a página pronta do servidor acender: as iniciais vêm
+React.useEffect(()=>{avisarSeJaQuebrou(foto.current)},[]);
 const chegou=()=>{
   const img=foto.current;
   if(!carregando.current||!podeAnimar(img))return;

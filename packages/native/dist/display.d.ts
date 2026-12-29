@@ -140,12 +140,19 @@ export interface AvatarProps {
 }
 /** O tom do avatar — os mesmos nomes da web (`identity-client.tsx`). */
 export type AureaAvatarTone = "neutral" | "brand" | "danger" | "success" | "warning" | "info";
+/** `""`, `{uri: ""}` e `{uri: undefined}` são não ter foto. O `require()` (um número) e a lista de fontes contam. */
+export declare const temFoto: (source: unknown) => boolean;
+/**
+ * A marca de foto que falhou vale para o ENDEREÇO que falhou; com outro, recomeça no mesmo desenho. Ficar sem endereço não é
+ * endereço novo: o substituto continua. O terceiro valor conta os endereços, e serve de `key` sem copiar a foto.
+ */
+export declare function useFalhaDaFoto(source: unknown): [boolean, () => void, number];
 /**
  * O retrato redondo.
  *
  * ⚠ **A queda para o `fallback` é a parte que importa, e ela é a mesma da web:** se a imagem
- * falhar em carregar, o componente troca para o conteúdo alternativo — e volta a tentar quando a
- * `source` muda. Sem isso, uma URL quebrada deixa um buraco cinza permanente na lista.
+ * falhar em carregar, o componente troca para o conteúdo alternativo — e volta a tentar quando o
+ * endereço da `source` muda. Sem isso, uma URL quebrada deixa um buraco cinza permanente na lista.
  */
 export declare function Avatar({ source, alt, fallback, size, tone, emphasis, style, testID }: AvatarProps): React.JSX.Element;
 /** GAR-09 (ADR-0060, 09/10/2026): para onde a métrica foi. Os mesmos nomes da web. */

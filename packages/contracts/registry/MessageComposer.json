@@ -128,13 +128,13 @@
       "name": "generating",
       "type": "boolean",
       "default": "false",
-      "description": "The reply is being generated. With onStop, the send button becomes the stop button — the same button, so focus is kept; the icon morphs from the arrow to the square."
+      "description": "The reply is being generated. With onStop, the send button becomes the stop button — the same button; the icon morphs from the arrow to the square. A press counts for what the button showed when it began, so a press aimed at Stop does not send: if the button changed in the meantime, nothing happens, and for half a second after Stop turns back into Send, presses on it are ignored. Enter in the field still sends, except for a second press within half a second of stopping from the keyboard. When the button turns disabled while it holds keyboard focus, focus moves to the field."
     },
     {
       "name": "onStop",
       "type": "() => void",
       "default": "—",
-      "description": "Stop the reply. Only shown while generating."
+      "description": "Stop the reply. Only shown while generating. A second press within half a second of one that counted is ignored, so a double click does not stop twice, nor stop the reply it has just asked for."
     },
     {
       "name": "className",

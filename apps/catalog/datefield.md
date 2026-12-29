@@ -108,13 +108,13 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` | `Date \| null` | — | The date (controlled). null is empty. |
+| `value` | `Date \| null` | — | The date (controlled). null is empty. undefined clears it too once your app has sent a value; if your app never sent one, the field keeps what was typed in it. While the person types, the field keeps what they write. If your app answers with a different date (a limit, a refusal), the form sends your value and the field shows it when focus leaves; after the arrow keys, Home or End it shows at once, unless your answer is empty: then it shows when focus leaves. A change your app makes on its own while the person is still in the field may also show only then. To refuse or correct a change, set a value that differs from the one you have, or a new Date object: if you leave it exactly as it was, the field cannot tell and keeps what is typed. When you switch to another record, give the field a key for that record, so nothing typed in the previous one stays. |
 | `defaultValue` | `Date \| null` | — | The starting date when you do not control it. |
-| `onChange` | `(date: Date \| null) => void` | — | Called with the date once day, month and year are all filled, and with null when one of them is erased. |
+| `onChange` | `(date: Date \| null) => void` | — | Called with the date once day, month and year are all filled, and with null when one of them is erased. Like the browser's date input, it is called on each digit of the year, so it receives the years 2, 20 and 202 before 2026; the year is the one on screen, and two digits are not expanded (26 is the year 0026). While any part is being typed, the screen keeps what was typed (a day up to 31 in any month) and the app and the form get a date that exists (31 April arrives as the 30th); the day settles when the year gets its four digits, when focus leaves the field, or on the first up or down arrow, so 29 February 2024 stays 29 and 29 February 2023 ends at 28. When your app changes the value on its own to a date the field did not send, what was being typed starts over. |
 | `locale` | `string` | "en-US" | The language: the order of the parts, the separators and the name of each part. |
 | `size` | `"sm" \| "md" \| "lg"` | "md" | The field height, the same scale as Input. Accepts a responsive object. |
 | `disabled` | `boolean` | false | No part takes focus or changes. |
-| `name` | `string` | — | Sends the value with the form, in a hidden input. Empty while a part is missing. |
+| `name` | `string` | — | Sends the value with the form, in a hidden input. Empty while a part is missing, except when your app answers with a date: the form then carries yours. A disabled field is not sent. |
 | `aria-invalid` | `boolean` | false | The invalid look, the same as the other fields. Inside a Field with error it arrives on its own. |
 | `aria-label` | `string` | — | The name of the group when there is no Field around it. |
 | `id` | `string` | — | Id of the group of parts. |

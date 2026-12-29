@@ -14,8 +14,8 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 // SUBSTITUTO quando eles nunca chegam"*. O `Image` cru do RN não faz nenhuma das duas.
 //
 // E o custo de não fazê-las já está pago e registrado nesta casa: o `Avatar` foi medido em
-// 31/07/2026 com `src` quebrado e **não caía no substituto**. O conserto virou o `useEffect` por
-// `source` do `display.tsx:283-284`. Mandar cada tela do app reescrever isso é devolver ao
+// 31/07/2026 com `src` quebrado e **não caía no substituto**. O conserto é a marca de foto que falhou, que segue o
+// ENDEREÇO (`useFalhaDaFoto`, no `display.tsx`). Mandar cada tela do app reescrever isso é devolver ao
 // consumidor o problema que o design system existe para resolver — e é a terceira vez que esta
 // casa corrigiria a mesma coisa em três lugares (a regra do `CLAUDE.md` sobre correção local).
 //
@@ -38,6 +38,7 @@ import { Fragment as _Fragment, jsx as _jsx, jsxs as _jsxs } from "react/jsx-run
 //                     e serve ao mesmo caso real: o consumidor que já usa `expo-image`.
 import * as React from "react";
 import { Image as ImageRN, Platform, Pressable, View, } from "react-native";
+import { useFalhaDaFoto } from "./display.js";
 import { canto, criarFolha, estadoAcessivel, dentroDaBorda } from "./estilos.js";
 import { Icon } from "./icon.js";
 import { Grid } from "./layout.js";
@@ -106,12 +107,12 @@ const fonteDaImagem = (s) => typeof s === "string" ? { uri: s } : s;
 export function Image({ source: fonteClara, alt, ratio, fit = "cover", fallback, fallbackIcon = "image", render, onError, frame, sourceDark, style, testID, }) {
     const t = useAureaTokens();
     const s = folha(t);
-    const [quebrou, setQuebrou] = React.useState(false);
     // O tema é do provider, então aqui basta escolher a fonte — não há duas imagens como na web.
     const source = t.theme === "dark" && sourceDark ? sourceDark : fonteClara;
-    // A `source` nova merece uma tentativa nova — é a mesma linha do `Avatar` (`display.tsx:283`),
-    // e sem ela uma URL quebrada deixa um buraco permanente mesmo depois de o app trocar a foto.
-    React.useEffect(() => { setQuebrou(false); }, [source]);
+    // O endereço novo merece uma tentativa nova, e sem ela uma URL quebrada deixa um buraco permanente mesmo depois de o app
+    // trocar a foto. A marca segue o ENDEREÇO, a mesma do `Avatar`: com `source={{uri}}` escrito na tela, cada redesenho
+    // tentava a foto quebrada outra vez, e o substituto piscava.
+    const [quebrou, falhar] = useFalhaDaFoto(source);
     const proporcao = razao(ratio);
     const caixa = [
         s.imagem,
@@ -123,14 +124,14 @@ export function Image({ source: fonteClara, alt, ratio, fit = "cover", fallback,
     // Com moldura, a imagem vai dentro de uma caixa que leva o `style` e o `testID` do consumidor.
     const moldar = (filho) => frame ? _jsx(View, { testID: testID, style: [s.moldura, style], children: filho }) : filho;
     if (quebrou) {
-        return moldar(_jsx(View, { testID: frame ? undefined : testID, style: [caixa, s.quebrada], accessible: true, accessibilityRole: "image", accessibilityLabel: alt || undefined, children: fallback ?? (fallbackIcon
+        return moldar(_jsx(View, { testID: frame ? undefined : testID, style: [caixa, s.quebrada], accessible: !!alt, accessibilityRole: alt ? "image" : undefined, accessibilityLabel: alt || undefined, children: fallback ?? (fallbackIcon
                 ? _jsx(Icon, { name: fallbackIcon, size: "lg", color: t.color.mutedForeground })
                 : null) }));
     }
     const comuns = {
         source: fonteDaImagem(source),
         style: caixa,
-        onError: () => { setQuebrou(true); onError?.(); },
+        onError: () => { falhar(); onError?.(); },
         // `alt=""` é decorativo explícito: some da árvore em vez de entrar com nome vazio.
         accessible: alt !== "",
         accessibilityRole: alt !== "" ? "image" : undefined,

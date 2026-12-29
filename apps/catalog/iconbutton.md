@@ -325,7 +325,7 @@ export function Example() {
 | `tone` | `neutral \| brand \| danger \| success \| warning \| info` | neutral | Inherited from Button. What the colour means; every combination exists. |
 | `onPress` | `(e: MouseEvent) => void` | — | Inherited from Button. The press — the same name on the web and on native; onClick still works, as an alias, and with both, both run, onPress first. |
 | `size` | `xs \| sm \| md \| lg \| xl` | md | Square target: the width follows the same density token as the height. |
-| `loading` | `boolean` | false | Spinner in place of the glyph, aria-busy set, interaction blocked. |
+| `loading` | `boolean` | false | Spinner in place of the glyph, aria-busy set, interaction blocked. On the web the button KEEPS FOCUS: it is aria-disabled, not disabled, and nothing that would activate it passes (click, Enter, Space, form submission, a menu or dialog trigger). In tests, expect aria-disabled="true", not toBeDisabled(). |
 | `href` | `string` | — | Renders an anchor with the same skin, like Button. |
 | `leadingIcon` | `AureaIcon` | — | A second glyph before the main one. Rare on an icon button, and it is here because the type is shared with Button. |
 | `trailingIcon` | `AureaIcon` | — | A glyph after the main one — a chevron on a button that opens a menu, for instance. |

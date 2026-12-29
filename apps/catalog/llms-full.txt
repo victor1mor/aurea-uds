@@ -5084,10 +5084,10 @@ export function Example() {
 | `tone` | `neutral \| brand \| danger \| success \| warning \| info` | neutral | What the colour means. Every tone works with every appearance, filled included — each has its own colour and text pair per theme. |
 | `size` | `xs \| sm \| md \| lg \| xl` | md | Height comes from the density tokens; the pill radius never changes. |
 | `href` | `string` | — | Renders an <a> with the same skin. A button that navigates is a link. |
-| `loading` | `boolean` | false | Shows the spinner in place of the leading icon, sets aria-busy and blocks interaction. The label stays. On native the same: the spinner takes the icon colour and size, the press is blocked and the screen reader hears busy. |
+| `loading` | `boolean` | false | Shows the spinner in place of the leading icon, sets aria-busy and blocks interaction. The label stays. On the web a busy button KEEPS FOCUS: it is aria-disabled, not disabled, and the component blocks every activation (click, Enter, Space, form submission, onPress, onHoldConfirm and whatever a menu or dialog trigger puts on it); hover and focus still reach a Tooltip. In tests, expect aria-disabled="true", not toBeDisabled(). Only the server-rendered HTML, before React hydrates, uses disabled. On native the same: the spinner takes the icon colour and size, the press is blocked and the screen reader hears busy. |
 | `loadingText` | `string \| false` | — | The label while busy. Without it, the label stays, as always. With a string, it takes the place of the children while loading ("Saving…"): only the letters that change rise in, and the width follows on a spring. false: the label leaves and the button folds into a circle with only the spinner (the width springs to the height); the screen reader still hears the button's name. No effect with fullWidth or grow. Web and native. |
 | `disabled` | `boolean` | false | Native disabled: the control leaves the tab order entirely. With href it becomes aria-disabled, since a link has no disabled state. USE IT WHEN THERE IS NOTHING TO EXPLAIN — measured on 2026-08-13, a disabled button cannot be focused, so a Tooltip hung on it is never read by anyone navigating with a keyboard, and wrapping it in a span (what other libraries document) fixes the pointer and not the keyboard, because the span comes in at tabIndex -1. |
-| `aria-disabled` | `boolean` | — | Inert but REACHABLE: the control keeps its place in the tab order and announces itself as disabled, and this component blocks activation — the attribute is semantics only, so leaving it to the browser would announce "disabled" on a button that still acts. Use it when there IS a why to tell, and put the why in a Tooltip, which now reaches. There is no permission component in Aurea and there will not be one: hiding an action is {can ? … : …} in your own code, and hiding a button is not security. |
+| `aria-disabled` | `boolean` | — | Inert but REACHABLE: the control keeps its place in the tab order and announces itself as disabled, and this component blocks activation — click, Enter, Space, pointer and mouse handlers, and the arrow keys and typing a menu or select trigger listens to; Tab, Escape and the side arrows still pass. The attribute is semantics only, so leaving it to the browser would announce "disabled" on a button that still acts. Use it when there IS a why to tell, and put the why in a Tooltip, which now reaches. There is no permission component in Aurea and there will not be one: hiding an action is {can ? … : …} in your own code, and hiding a button is not security. |
 | `leadingIcon` | `AureaIcon` | — | Glyph before the label — a name from the allowlist, or the app’s own drawing (a component that returns its <svg>), as Icon and IconButton take. |
 | `trailingIcon` | `AureaIcon` | — | Glyph after the label — a name, or the app’s own drawing, as leadingIcon. |
 | `leading` | `ReactNode` | — | A free slot before the label, ahead of `leadingIcon`: the logo of a service (“Sign in with …”), an image from the app. Aurea does not tint what goes in, so a third-party mark keeps its own colour. The same name as on native. |
@@ -7880,7 +7880,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `items` | `ComboboxOption[] \| ComboboxOptGroup[]` | — | The options, as data: {value, label, description?, disabled?} (description is a second, quieter line under the label, read as the option's description; disabled shows an option that cannot be picked) — or groups of them, {label, items}. Grouping is the engine's own shape: the same `items` prop takes either, and the kind is read from the first element. Do not mix flat with grouped. On native, the sheet follows the filtered list's height with the smooth spring instead of jumping. |
-| `value` | `ComboboxOption \| null` | — | The selected option, or null. |
+| `value` | `ComboboxOption \| null` | — | The selected option, or null. It is recognised by its value: an equal option built again (a reloaded list, a server answer, saved data, an object written inline) counts as the same one, and the field shows the label you pass here. Give each option its own value. |
 | `onValueChange` | `(v) => void` | — | Fires with the chosen option. |
 | `defaultValue` | `ComboboxOption \| null` | — | The option chosen at the start, without state in the app (uncontrolled). Use value + onValueChange to control it instead. |
 | `name` | `string` | — | Identifies the field when a form is submitted: the chosen option goes out as its value, under this name. |
@@ -7900,6 +7900,7 @@ export function Example() {
 | `className` | `string` | — | Merged onto the field wrapper, not onto the input. |
 | `aria-describedby` | `string` | — | Goes to the input, which is the focusable node. It is spelled out because this component unpacks a fixed list of props and silently drops anything else — that is what kept Field from reaching the input (AUD-0001). |
 | `aria-invalid` | `boolean \| "true" \| "false"` | — | Same route and same reason as aria-describedby: the input carries it, the wrapper would not announce it. |
+| `aria-labelledby` | `string` | — | Id of a name already written on screen. It wins over label and aria-label, and the field keeps that name while the list is open. Inside a Field it arrives on its own. |
 | `aria-label` | `string` | — | Accessible name when there is no visible label — a filter in a grid without labels. With `label`, prefer `label`. |
 </page>
 
@@ -8516,7 +8517,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `data` | `T[]` | — | The rows. Sorted, filtered and paged in memory by default; pass the `manual*` flags when the server already did that work and `data` is a single page. |
-| `columns` | `Array<ColumnDef<T, any>>` | — | TanStack Table column definitions, re-exported from this subpath so you do not add the dependency yourself. |
+| `columns` | `Array<ColumnDef<T, any>>` | — | TanStack Table column definitions, re-exported from this subpath so you do not add the dependency yourself. Where the grid needs the name of a column as text — the column picker and the resize handle — it takes `header` when that is a string, otherwise `meta.label`, otherwise the column `id`. So give `meta: { label }` to a column whose `header` is a function. A `cell` function written inline is a new component on every render: what it draws is mounted again, and a button or field inside loses focus. Keep `columns` outside your component, or memoize it. |
 | `getRowId` | `(row: T, index: number) => string` | — | Pass it whenever `selectable` is on. Without a stable id TanStack keys selection by INDEX, so replacing or reordering `data` makes a checkbox follow the position and tick a different record. The grid covers the safe half on its own — it clears the selection when `data` changes — but only an id makes selection survive the change. |
 | `selectable` | `boolean` | false | Adds the checkbox column, header included. The header box selects every row; with some rows selected it shows the indeterminate dash. |
 | `onSelectionChange` | `(rows: T[]) => void` | — | Receives the ORIGINAL rows, taken before filtering and paging — so a selection does not vanish because you typed in the filter. Under `manualPagination` it can only hand you rows from the page in memory; use `onRowSelectionChange` there, which gives ids. |
@@ -8542,18 +8543,18 @@ export function Example() {
 | `hideableColumns` | `boolean` | false | Adds a picker that turns columns on and off — the same multi-select the facet filter uses, because choosing several from a list is that component. When it is the only control, the search field keeps the full width it always had; the two only share a row when both are there. |
 | `columnVisibility` | `VisibilityState` | — | Controlled map of column id to visible. It is a plain serialisable object, which is what makes the choice persistable — where it is persisted (local storage, user profile, the URL) is yours to decide, exactly as in F4. |
 | `onColumnVisibilityChange` | `(visibility: VisibilityState) => void` | — | Fires whenever a column is shown or hidden. |
-| `resizableColumns` | `boolean` | false | Adds a drag handle at the trailing edge of each header cell. The handle is a real button and answers the ARROW KEYS as well — 16px a press — because the engine only gives dragging, and a column you can only resize with a mouse is a feature that excludes people. |
+| `resizableColumns` | `boolean` | false | Adds a drag handle at the trailing edge of each header cell. The handle is a real button and answers the ARROW KEYS as well — 16px a press — because the engine only gives dragging, and a column you can only resize with a mouse is a feature that excludes people. In right-to-left the handle sits on the left edge, and both dragging and the arrow keys follow it: left makes the column wider. On a column group the arrows share the step among its columns, as dragging does, and each column stops at its own minimum size. |
 | `columnSizing` | `ColumnSizingState` | — | Controlled map of column id to width in pixels. Serialisable, same rule as `columnVisibility`. |
 | `onColumnSizingChange` | `(sizing: ColumnSizingState) => void` | — | Fires while dragging and on each arrow key. |
 | `state` | `"loading" \| "error" \| "waiting_user" \| "waiting_approval" \| "waiting_dependency" \| "offline" \| "stale" \| "partial" \| "degraded"` | — | Says out loud what is going on with the data. `stale` and `partial` keep the rows on screen and label them, because a table showing old data without saying so is worse than an empty one. `error` uses `role="alert"` so it interrupts a screen reader; the other two use `role="status"` and wait for the next pause. `loading` never blanks rows that are already there — reloading is no reason to take away what someone was reading — and only draws skeleton rows when there is nothing to show. Since Part J the seven universal states are accepted here too, under the names the contract gives them — `stale` and `partial` already had them, which is why nothing was renamed. `loading` and `error` stay specific to this grid on purpose: in all seven universal states the screen still works, and with no rows at all it does not. The grid keeps its own three sentences because they talk about rows, and more specific wins over more general; the shared wording covers the four it did not have. |
 | `stateMessage` | `string` | — | Replaces the built-in sentence. Only you know what actually failed: "the billing service is down" beats "the rows could not be loaded". |
-| `renderDetail` | `(row: T) => ReactNode` | — | Adds a trailing column with a Details button per row, and opens what you return in a panel BESIDE the list — the list stays on screen, which is the point. The trigger is a button and not a clickable row: a row is not a focus target, and turning it into one means inventing a role, a tabindex and a key that a button already is. Closed, the markup is exactly what it was without this prop. |
+| `renderDetail` | `(row: T) => ReactNode` | — | Adds a trailing column with a Details button per row, and opens what you return in a panel BESIDE the list — the list stays on screen, which is the point. The trigger is a button and not a clickable row: a row is not a focus target, and turning it into one means inventing a role, a tabindex and a key that a button already is. The button is out of the Tab order, like the checkboxes: Enter on its cell reaches it. Closed, nothing changes on screen. After the panel is closed by its X, the focus goes back to the Details cell of that row, once the panel is gone and without scrolling; if your app put the focus somewhere else (a search field, a `ConfirmDialog` still open), it stays there. |
 | `detailRowId` | `string \| null` | — | Controlled id of the row whose panel is open. Same rule as every other axis here. |
 | `onDetailRowIdChange` | `(id: string \| null) => void` | — | Fires when a panel opens or closes. |
 | `onExport` | `(rows: T[], scope: { count: number; filtered: boolean; selected: boolean }) => void` | — | Draws a button whose LABEL states the scope — "Export 47 filtered rows", never a bare "Export", because the bare word hides the question that matters. Precedence follows what the person just did: a selection wins over a filter, a filter wins over everything. The grid produces no file: format, encoding and transport are yours, the same boundary the upload queue draws. |
 | `filterable` | `boolean` | false | Draws the search field that filters across every column. |
 | `pageSize` | `number` | — | Rows per page; passing it is what turns pagination on. A count of rows, not a dimension — there is nothing to measure here. |
-| `label` | `string` | "Table" | Accessible name of the scrollable region around the table. That region is focusable on purpose, so a table wider than the screen can be scrolled with the arrow keys — the same wrapper the plain Table uses. Cell-by-cell arrow navigation is the APG grid pattern and this component does NOT implement it: it is a table with interactive controls in it, which is what the header buttons and the checkboxes are. |
+| `label` | `string` | "Table" | Accessible name of the grid and of the scrollable region around it. The arrow keys move the focus cell by cell (the APG grid pattern), and a table wider than the screen scrolls along with the focus. |
 | `className` | `string` | — | On the grid wrapper. |
 </page>
 
@@ -8813,13 +8814,13 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` | `Date \| null` | — | The date (controlled). null is empty. |
+| `value` | `Date \| null` | — | The date (controlled). null is empty. undefined clears it too once your app has sent a value; if your app never sent one, the field keeps what was typed in it. While the person types, the field keeps what they write. If your app answers with a different date (a limit, a refusal), the form sends your value and the field shows it when focus leaves; after the arrow keys, Home or End it shows at once, unless your answer is empty: then it shows when focus leaves. A change your app makes on its own while the person is still in the field may also show only then. To refuse or correct a change, set a value that differs from the one you have, or a new Date object: if you leave it exactly as it was, the field cannot tell and keeps what is typed. When you switch to another record, give the field a key for that record, so nothing typed in the previous one stays. |
 | `defaultValue` | `Date \| null` | — | The starting date when you do not control it. |
-| `onChange` | `(date: Date \| null) => void` | — | Called with the date once day, month and year are all filled, and with null when one of them is erased. |
+| `onChange` | `(date: Date \| null) => void` | — | Called with the date once day, month and year are all filled, and with null when one of them is erased. Like the browser's date input, it is called on each digit of the year, so it receives the years 2, 20 and 202 before 2026; the year is the one on screen, and two digits are not expanded (26 is the year 0026). While any part is being typed, the screen keeps what was typed (a day up to 31 in any month) and the app and the form get a date that exists (31 April arrives as the 30th); the day settles when the year gets its four digits, when focus leaves the field, or on the first up or down arrow, so 29 February 2024 stays 29 and 29 February 2023 ends at 28. When your app changes the value on its own to a date the field did not send, what was being typed starts over. |
 | `locale` | `string` | "en-US" | The language: the order of the parts, the separators and the name of each part. |
 | `size` | `"sm" \| "md" \| "lg"` | "md" | The field height, the same scale as Input. Accepts a responsive object. |
 | `disabled` | `boolean` | false | No part takes focus or changes. |
-| `name` | `string` | — | Sends the value with the form, in a hidden input. Empty while a part is missing. |
+| `name` | `string` | — | Sends the value with the form, in a hidden input. Empty while a part is missing, except when your app answers with a date: the form then carries yours. A disabled field is not sent. |
 | `aria-invalid` | `boolean` | false | The invalid look, the same as the other fields. Inside a Field with error it arrives on its own. |
 | `aria-label` | `string` | — | The name of the group when there is no Field around it. |
 | `id` | `string` | — | Id of the group of parts. |
@@ -8976,8 +8977,8 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` | `Date \| DateRange` | — | The chosen date (controlled). With range, {from, to}. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one. |
-| `defaultValue` | `Date \| DateRange` | — | The starting date when you do not control it. |
+| `value` | `Date \| DateRange \| null` | — | The chosen date (controlled). With range, {from, to}. null is empty, and it is how you clear the field from outside (a Clear button sets null). undefined clears it too once your app has sent a value; on the web, if your app never sent one, the component keeps what was picked in it. With range and a value your app controls, keep every change you receive, including the one that only has the start: if you store null or undefined instead, the second end never arrives, and if you keep the previous range, the second day comes paired with the previous start. When it changes, only the parts of the text that differ move: up for a later date or time, down for an earlier one. |
+| `defaultValue` | `Date \| DateRange \| null` | — | The starting date when you do not control it. |
 | `onChange` | `(value) => void` | — | Called on every pick. A single date closes the calendar; a range closes on the second pick. |
 | `range` | `boolean` | false | Pick a range instead of one date. Every time the calendar opens, the first pick is one end and the second is the other, in any order — it does not stretch the range that was there. The panel grows out of the trigger; before the second click the band follows the pointer, and the ends glide between days. |
 | `mode` | `"date" \| "time"` | "date" | time asks for the time instead of the date: the hour and minute typed in parts (the TimeField), with no calendar, and the value a Date as in the native package. |
@@ -8987,7 +8988,7 @@ export function Example() {
 | `locale` | `DayPickerLocale` | English | The language of the trigger AND the calendar, together: the object from react-day-picker/locale (import {ptBR} from "react-day-picker/locale"), the same one Calendar takes. It never comes from the environment, so the server and the browser write the same text. |
 | `placeholder` | `string` | strings.datePlaceholder | The text of the empty trigger. With range, strings.dateRangePlaceholder. |
 | `icon` | `IconName \| false` | "calendar" | The icon at the end of the trigger; false removes it. |
-| `name` | `string` | — | Sends the value with a form: yyyy-mm-dd, from the LOCAL date; a range goes as yyyy-mm-dd/yyyy-mm-dd, the ISO 8601 interval. |
+| `name` | `string` | — | Sends the value with a form: yyyy-mm-dd, from the LOCAL date; a range goes as yyyy-mm-dd/yyyy-mm-dd, the ISO 8601 interval. A disabled picker is not sent. |
 | `size` | `Responsive<sm \| md \| lg>` | md | The field height, the same scale as Select and Input. |
 | `disabled` | `boolean` | false | The trigger does not open. |
 | `id` | `string` | — | Id of the TRIGGER, which is the focusable node — it is what a <label htmlFor> points at. Inside a Field, the Field gives it one. |
@@ -10050,13 +10051,13 @@ export function Example() {
 | `hint` | `ReactNode` | — | Help text beside the label. Announced as DESCRIPTION via aria-describedby — it is deliberately outside the name, so a screen reader says "E-mail" and not "E-mail we use it to sign you in". |
 | `error` | `ReactNode` | — | Shown below the control when the value is rejected, and joined to hint in the description. Also sets aria-invalid on the control: a red border alone says nothing to a colour-blind or blind user. When it appears or goes away, its line opens or closes its height with a spring (an error already there on load does not move); when the message changes, only the new words rise in. With reduced motion, nothing moves. A word with a number in it ("8 characters" → "12 characters") rolls digit by digit instead of rising. |
 | `id` | `string` | auto | The id of the CONTROL, not of the wrapper — it is what htmlFor points at. Omit it and Field generates one. An id already declared on the child wins over this. |
-| `children` | `ReactNode` | — | The control. Field owns the name for a single child that does not name itself: Input, Select, Textarea, Range, Combobox, MultiCombobox. Pass a control that carries its own label, aria-label or aria-labelledby (including Switch, Checkbox and Radio), or several children, and Field becomes a named group instead — see a11y.apg. Controls with a label of their own and their own layout (NumberField, OTPField, SegmentedControl, Toggle) are not Field children. |
-| `name` | `string` | — | Ties this field to a key in the Form's errors. With it, the child becomes the form's control and receives aria-invalid plus the message id; without it, Field behaves exactly as it did before — the addition is deliberately additive, because this component's semantics were paid for with an audit (AUD-0001) and are not touched to add a feature. |
+| `children` | `ReactNode` | — | The control. Field owns the name for a single child that does not name itself; a child that carries its own label, aria-label or aria-labelledby (including Switch, Checkbox and Radio), or several children, turns Field into a named group instead — see a11y.apg. The Field controls, whose value and server error work with name: Input, Textarea, PasswordField, SearchField, NumberField, OTPField, Range, Slider, ColorField, ColorPicker, Combobox, MultiCombobox, Select, InputGroup, Checkbox, Switch, Radio, RadioGroup, CheckboxGroup, DateField, TimeField, DatePicker, or a native input, textarea or select. FileInput shows the server error too but delivers no value: read its files from onFilesChange. Combobox and MultiCombobox also receive the label's id, so their name stays while the list is open. Your own component may wrap one of them if it passes the props it receives on to it, except Select and the date and time controls, which must be the direct child. SegmentedControl, Toggle, ListBox, TagGroup and ColorArea are not Field controls. |
+| `name` | `string` | — | The field's key in the Form: its value arrives in onSubmit under this name (what each control delivers is listed on Form's onSubmit), and errors under this name show here. The control receives aria-invalid plus the message id (the ColorPicker's button gets the message only); in a date or time field each segment is marked invalid and the group of segments carries the message, and in a RadioGroup or CheckboxGroup the group is marked invalid and each option also reads the message. Changing the value clears that error. It takes exactly one control as the child (see children): with several children, none, or a piece that is not a Field control, name wraps nothing; on a layout box (Stack, Cluster, Grid, Container or Card) it wires nothing, and the message stays until you change errors. Without name, Field behaves exactly as before — the addition is deliberately additive, because this component's semantics were paid for with an audit (AUD-0001) and are not touched to add a feature. |
 | `orientation` | `Responsive<FieldOrientation>` | vertical | Label to the left of the control instead of above it — the settings-form row. It is a GRID and not a flex row on purpose: in a row the error message would become a third column beside the control, and it talks about the VALUE, so it has to fall under the control. |
 | `labelWidth` | `"auto" \| string` | — | Width of the label column when orientation is horizontal. "auto" sizes it to the label; any CSS length fixes it. Without it the column is the --field-label-width token (12rem), which on a 375px phone leaves a Combobox no room for its value. |
 | `description` | `ReactNode` | — | Help text that needs a sentence: it sits under the control and does not share the label's line. `hint` stays a short note beside the label. It is the reference library's Description and the `description` Checkbox already has. Joins aria-describedby in screen order: hint, description, error. It opens, closes and changes like error. |
 | `required` | `boolean` | false | The red asterisk after the label (hidden from screen readers) and required on the control — which is what announces it. On native the asterisk is drawn only: React Native has no required state for the screen reader. |
-| `disabled` | `boolean` | false | Disables the control inside, as on native: it reaches the one control the Field names. The control's own disabled wins. |
+| `disabled` | `boolean` | false | Disables the control inside, as on native: it reaches the Field's single child, not controls nested in a layout box, and your own component has to pass it on. The control's own disabled wins. |
 | `size` | `Responsive<FieldSize>` | — | The size step of the control inside, as on native: it reaches the one control the Field names (not Range). The control's own size wins. |
 </page>
 
@@ -10221,7 +10222,7 @@ export function Example() {
 | `label` | `string` | — | Names the drop zone. |
 | `hint` | `ReactNode` | — | What is accepted, in words, beside the zone. |
 | `initialQueue` | `FileQueueItem[]` | — | Restores a queue you persisted earlier — id, name, bytes, status and progress, all plain data. It is INITIAL and not controlled, and the word is literal: a `File` does not come back from storage, so a restored item has the record and not the bytes. It can be shown and removed, never re-sent, and the Retry button is hidden on it rather than offered and broken. An item restored with an ACTIVE status (pending, uploading, paused) is normalised to `canceled`, because without the bytes it is neither uploading nor able to: before 2026-08-12 it showed inert Pause/Resume/Cancel buttons and counted as in-flight, which held the receipt back forever (AUD-0006). Ids you pass are respected and new ids skip them, so `f0` from a restored queue no longer collides with the first file added (AUD-0002). |
-| `onQueueChange` | `(queue: FileQueueItem[]) => void` | — | Fires on every change to the queue, in serialisable form. Where you persist it — local storage, a server, nowhere — is yours, the same boundary the grid draws for its URL state. |
+| `onQueueChange` | `(queue: FileQueueItem[]) => void` | — | Fires once per change to the queue, in serialisable form, and it is safe to store the queue in your component state from it. It is not called for the uploads the component cancels when it leaves the page, so what you stored is the queue as it was; if the component was only hidden (React Activity), it reports once when it shows again. Where you persist it — local storage, a server, nowhere — is yours, the same boundary the grid draws for its URL state. |
 | `preview` | `boolean` | false | Shows a thumbnail for image files, in the same slot the document icon occupies — the row does not change height because of it. Only images: generating an object URL for a 40 MB PDF shows nothing. The URL is revoked whenever the item LEAVES the queue — removed, replaced in single mode, or replaced by a name conflict — and any survivor is revoked on unmount. The browser holds the bytes until someone says otherwise, and until 2026-08-12 only the remove path revoked (AUD-0009). |
 | `checksum` | `boolean` | false | Computes SHA-256 of each file with the Web Crypto API — no dependency — shows the first eight digits and puts the whole value in the queue. Opt-in and not the default for two measured reasons: `crypto.subtle` only exists in a secure context (https or localhost), and the digest needs the WHOLE file in memory, because Web Crypto has no streaming hash. If your `upload` resolves with `{checksum}`, the two are compared and a mismatch fails the item: bytes that differ are not a detail. |
 | `disabled` | `boolean` | false | The drop area is half faded, does not open the file picker and refuses a dropped file. The file input carries the HTML disabled, so a screen reader hears it as unavailable. On native, the add button and the remove buttons turn off as well. |
@@ -10261,8 +10262,8 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `errors` | `Record<string, string \| string[]>` | — | Errors you already decided, keyed by the Field's name. AUREA VALIDATES NOTHING: no schema, no rules, no resolver, no field state. Validate wherever it suits you — a schema on the client, a server action, the API's answer — and hand the result over. That is why no form library is a dependency here: marrying one would force every project using Aurea to adopt it, including those that already validate another way. |
-| `onSubmit` | `(values) => void` | — | Fires with the collected values, already gathered from the named controls. The native submit is prevented for you. |
+| `errors` | `Record<string, string \| string[]>` | — | Errors you already decided, keyed by the Field's name. AUREA VALIDATES NOTHING: no schema, no rules, no resolver, no field state. Validate wherever it suits you — a schema on the client, a server action, the API's answer — and hand the result over. That is why no form library is a dependency here: marrying one would force every project using Aurea to adopt it, including those that already validate another way. Aurea never compares texts to hide a message: what shows follows this object, and changing a field clears its message until you pass a new one. A message that answered a submit does not block the next one: onSubmit is called and the message, if still on screen, stays until you change errors. One that was already there when the form appeared, or that you show as the person types or picks, from your own check, blocks the submit as usual. A check that answers late, after a debounce or a server call, counts as such an answer: repeat it in onSubmit when it must block. |
+| `onSubmit` | `(values) => void` | — | Fires with the values, keyed by each Field's name. The native submit is prevented for you. What each control inside a named Field delivers: Input, Textarea, PasswordField, SearchField, OTPField, ColorField, InputGroup (the text of its input) and ColorPicker (the color as hex) — text; NumberField, Slider and Range — always a number, touched or not (null for an empty NumberField; a two-thumb Slider gives a list of both); Select and Combobox — the chosen item's value, "" with nothing chosen; MultiCombobox — a list; Checkbox and Switch, also a native checkbox — true or false, never the value attribute; a lone Radio and RadioGroup — the chosen value, or null; CheckboxGroup — a list of the checked values, in the order they were chosen (screen order when your own component wraps the group); DateField and DatePicker — "yyyy-mm-dd" (a range: "yyyy-mm-dd/yyyy-mm-dd"); TimeField and DatePicker mode="time" — "hh:mm"; an empty date or time — "". As in HTML, a disabled control is left out, whether by its disabled prop or by a disabled fieldset around it: use readOnly, or keep the value yourself, when you still need it. FileInput delivers nothing here: read its files from onFilesChange. |
 | `children` | `ReactNode` | — | Fields and the submit button. The form only stacks them with breathing room — arranging beyond that is Stack and Grid's job, not a third way of doing layout. |
 | `className` | `string` | — | Added to the <form>. Every other form attribute passes through. |
 </page>
@@ -11507,7 +11508,7 @@ export function Example() {
 | `tone` | `neutral \| brand \| danger \| success \| warning \| info` | neutral | Inherited from Button. What the colour means; every combination exists. |
 | `onPress` | `(e: MouseEvent) => void` | — | Inherited from Button. The press — the same name on the web and on native; onClick still works, as an alias, and with both, both run, onPress first. |
 | `size` | `xs \| sm \| md \| lg \| xl` | md | Square target: the width follows the same density token as the height. |
-| `loading` | `boolean` | false | Spinner in place of the glyph, aria-busy set, interaction blocked. |
+| `loading` | `boolean` | false | Spinner in place of the glyph, aria-busy set, interaction blocked. On the web the button KEEPS FOCUS: it is aria-disabled, not disabled, and nothing that would activate it passes (click, Enter, Space, form submission, a menu or dialog trigger). In tests, expect aria-disabled="true", not toBeDisabled(). |
 | `href` | `string` | — | Renders an anchor with the same skin, like Button. |
 | `leadingIcon` | `AureaIcon` | — | A second glyph before the main one. Rare on an icon button, and it is here because the type is shared with Button. |
 | `trailingIcon` | `AureaIcon` | — | A glyph after the main one — a chevron on a button that opens a menu, for instance. |
@@ -11573,14 +11574,14 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `src` | `string` | — | The image. Every <img> attribute is forwarded, srcset and sizes included — the point of this component is not to wrap them, it is to reserve the box around them. |
-| `alt` | `string` | — | Accessible name. It survives the broken state: the fallback box keeps role="img" with this text, which is what the browser's broken-image glyph throws away. |
+| `src` | `string` | — | The image. Every <img> attribute is forwarded, srcset and sizes included — the point of this component is not to wrap them, it is to reserve the box around them. After a failure the stand-in stays while the address is the same, and also if you take the address away; a different address is loaded. To try the same address once more, give the image a new key. If your onError sets another address, stop after a few: each address that fails calls it again. |
+| `alt` | `string` | — | Accessible name. It survives the broken state: the fallback box keeps role="img" with this text, which is what the browser's broken-image glyph throws away. With alt="" the picture is decoration: the stand-in is not announced as an image, and what you put in fallback is still read. |
 | `ratio` | `string` | auto | CSS aspect-ratio, as text: "16/9", "1/1", "4/5". This is the layout-shift fix — without a reserved box the image measures zero until it loads and the page jumps. Leave it off when you pass width and height, because then the browser already knows the intrinsic ratio. |
 | `fit` | `cover \| contain` | cover | cover fills the reserved box and crops; contain shows the whole picture inside it and drops the background, which is what an enlarged photo wants. |
 | `render` | `ReactElement` | — | Swap the <img> for someone else's — typically the framework's own optimised Image. Ours keeps the skin and the reserved box; theirs keeps the CDN, the srcset generation and the loader. Same render prop the engine uses elsewhere in this library. |
 | `loading` | `lazy \| eager` | lazy | Defaulted, not forced. An image above the fold should be eager — a lazy hero delays the largest paint. |
 | `frame` | `"phone"` | — | The capture inside a phone frame — GENERIC on purpose, with no island, notch or buttons: a manufacturer's marketing rules forbid simulating its device, and the Aurea carries no third-party marks. The frame follows the theme (card surface, border, medium shadow) and has the sheet's corner (--radius-sheet); the inner corner follows it. With a frame, className and style go to the FRAME (size and placement); ratio (default 9/19.5) goes to the capture. |
-| `srcDark` | `string` | — | The capture for the dark theme. A page under data-theme="dark" shows this one; otherwise, src. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. On native the same prop is sourceDark (the native Image takes source). |
+| `srcDark` | `string` | — | The capture for the dark theme. Under data-theme="dark" this one shows, and under data-theme="light" src does; with no data-theme on the page, the system theme decides. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. Each capture fails on its own: the stand-in shows only in the theme whose capture did not load, and when both fail there is a single stand-in. The dark capture does not take the srcSet of src. On native the same prop is sourceDark (the native Image takes source). |
 | `fallback` | `ReactNode` | — | What shows in place of an image that did not load. Without it, the image drawing over the reserved box. The box keeps the alt as its name for the screen reader. The same prop as the native package. |
 | `fallbackIcon` | `AureaIcon \| false` | "image" | The drawing of the stand-in: a sprite name, the app's own drawing, or false for an empty box. The same prop as the native package. |
 </page>
@@ -12478,13 +12479,13 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `src` | `string` | — | The media. Any <video> attribute is accepted and forwarded. |
+| `src` | `string` | — | The media. Any <video> attribute is accepted and forwarded. Changing it sets the time back to zero and the button back to "Play"; with autoPlay the new one starts on its own. Changing kind while it plays does the same, and the volume stays, as does mute unless muted changes along with it. |
 | `kind` | `video \| audio` | video | Audio swaps the picture for a placeholder with the title, and drops the full-screen button — there is nothing to enlarge. |
 | `title` | `ReactNode` | — | Shown over the video and used as the accessible name of the control group when it is a string. It deliberately shadows the HTML title attribute: a tooltip on a player is not what you want. |
 | `subtitle` | `ReactNode` | — | Second line under the title. |
 | `poster` | `string` | — | Still frame before playback. Video only. |
 | `children` | `ReactNode` | — | Where <track> elements go. Captions are read from the element's textTracks, so the CC button appears only when a track actually exists. |
-| `onPlay` | `(e: SyntheticEvent) => void` | — | Your media handlers are COMPOSED with the internal ones, never replacing them — the same holds for onPause, onEnded, onTimeUpdate, onLoadedMetadata, onDurationChange, onProgress and onVolumeChange. An external onPlay that replaced ours would leave the button reading "Play" during playback. |
+| `onPlay` | `(e: SyntheticEvent) => void` | — | Your media handlers are COMPOSED with the internal ones, never replacing them — the same holds for onPause, onEnded, onTimeUpdate, onLoadedMetadata, onDurationChange, onProgress, onVolumeChange, onEmptied and onError. An external onPlay that replaced ours would leave the button reading "Play" during playback. |
 </page>
 
 <page url="https://aureauds.dev/mediaplayershell.html">
@@ -12691,7 +12692,7 @@ export function Example() {
 
 ### Send becomes stop
 
-While generating is true and onStop is given, the send button becomes the stop button. It is the same button, so focus is kept; the arrow morphs into the square. Send something to see it.
+While generating is true and onStop is given, the send button becomes the stop button. It is the same button; the arrow morphs into the square. Send something to see it.
 
 ```tsx
 import {MessageComposer} from "@aurea-uds/react";
@@ -12722,8 +12723,8 @@ export function Example() {
 | `onCancelReply` | `() => void` | — | The X on the quote, and Escape in the field. The app clears replyTo. |
 | `editing` | `{id: string; body: string} \| null` | — | Edit mode: the old text fills the field, Send becomes Save, and the id goes out in onSend as editingId. When editing ends, the field is cleared — the old text does not stay as a draft. |
 | `onCancelEdit` | `() => void` | — | The X on the quote, and Escape in the field. The app clears editing. |
-| `generating` | `boolean` | false | The reply is being generated. With onStop, the send button becomes the stop button — the same button, so focus is kept; the icon morphs from the arrow to the square. |
-| `onStop` | `() => void` | — | Stop the reply. Only shown while generating. |
+| `generating` | `boolean` | false | The reply is being generated. With onStop, the send button becomes the stop button — the same button; the icon morphs from the arrow to the square. A press counts for what the button showed when it began, so a press aimed at Stop does not send: if the button changed in the meantime, nothing happens, and for half a second after Stop turns back into Send, presses on it are ignored. Enter in the field still sends, except for a second press within half a second of stopping from the keyboard. When the button turns disabled while it holds keyboard focus, focus moves to the field. |
+| `onStop` | `() => void` | — | Stop the reply. Only shown while generating. A second press within half a second of one that counted is ignored, so a double click does not stop twice, nor stop the reply it has just asked for. |
 | `className` | `string` | — | On the <form>. |
 </page>
 
@@ -13058,8 +13059,8 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `items` | `ComboboxOption[] \| ComboboxOptGroup[]` | — | Flat options or groups with headings. |
-| `value` | `ComboboxOption[]` | — | The selected options, as chips inside the field. |
-| `onValueChange` | `(v) => void` | — | Fires with the new selection. |
+| `value` | `ComboboxOption[]` | — | The selected options, as chips inside the field. They are recognised by their value: an equal option built again (a reloaded list, a server answer, saved data) shows as selected, picking it again removes it, and it is not added a second time. Give each option its own value. Pressing the text of a chip opens the list. |
+| `onValueChange` | `(v) => void` | — | Fires with the new selection. Escape with the list closed does not clear it: the key passes on, so it can close the dialog around the field. |
 | `defaultValue` | `ComboboxOption[]` | — | The options chosen at the start, without state in the app (uncontrolled). Use value + onValueChange to control it instead. |
 | `name` | `string` | — | Identifies the field when a form is submitted: each chosen option goes out as its own value, under this name. |
 | `required` | `boolean` | false | The form cannot be submitted with no option chosen, and the field is announced as required. Inside a Field with required, it arrives on its own. |
@@ -13073,6 +13074,7 @@ export function Example() {
 | `className` | `string` | — | Merged onto the field wrapper, not onto the input. |
 | `aria-describedby` | `string` | — | Goes to the input, which is the focusable node. It is spelled out because this component unpacks a fixed list of props and silently drops anything else — that is what kept Field from reaching the input (AUD-0001). |
 | `aria-invalid` | `boolean \| "true" \| "false"` | — | Same route and same reason as aria-describedby: the input carries it, the wrapper would not announce it. |
+| `aria-labelledby` | `string` | — | Id of a name already written on screen. It wins over label and aria-label, and the field keeps that name while the list is open. Inside a Field it arrives on its own. |
 | `aria-label` | `string` | — | Accessible name when there is no visible label — a filter in a grid without labels. With `label`, prefer `label`. |
 </page>
 
@@ -18328,14 +18330,14 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` | `string \| null` | — | The time as hh:mm in 24 hours, the same value as Input type="time" (controlled). null is empty. |
+| `value` | `string \| null` | — | The time as hh:mm in 24 hours, the same value as Input type="time" (controlled). null (or an empty string) is empty. undefined clears it too once your app has sent a value; if your app never sent one, the field keeps what was typed in it. While the person types, the field keeps what they write. If your app answers with a different time (a limit, a refusal), the form sends your value and the field shows it when focus leaves; after the arrow keys, Home or End it shows at once, unless your answer is empty: then it shows when focus leaves. A change your app makes on its own while the person is still in the field may also show only then. If you leave the value exactly as it was, the field cannot tell and keeps what is typed. When you switch to another record, give the field a key for that record, so nothing typed in the previous one stays. |
 | `defaultValue` | `string \| null` | — | The starting time when you do not control it. |
-| `onChange` | `(time: string \| null) => void` | — | Called with hh:mm once hour and minute are filled, and with null when one of them is erased. |
+| `onChange` | `(time: string \| null) => void` | — | Called with hh:mm once hour and minute are filled, and with null when one of them is erased. It is called on each digit: on a 24-hour clock, typing 10 over 14:30 sends 01:30 before 10:30. |
 | `hourCycle` | `12 \| 24` | the language's | Forces the 12-hour clock (with AM/PM) or the 24-hour one. |
 | `locale` | `string` | "en-US" | The language: the order of the parts, the separators and the name of each part. |
 | `size` | `"sm" \| "md" \| "lg"` | "md" | The field height, the same scale as Input. Accepts a responsive object. |
 | `disabled` | `boolean` | false | No part takes focus or changes. |
-| `name` | `string` | — | Sends the value with the form, in a hidden input. Empty while a part is missing. |
+| `name` | `string` | — | Sends the value with the form, in a hidden input. Empty while a part is missing, except when your app answers with a time: the form then carries yours. A disabled field is not sent. |
 | `aria-invalid` | `boolean` | false | The invalid look, the same as the other fields. Inside a Field with error it arrives on its own. |
 | `aria-label` | `string` | — | The name of the group when there is no Field around it. |
 | `id` | `string` | — | Id of the group of parts. |
@@ -22699,29 +22701,65 @@ export function Example() {
 <page url="https://aureauds.dev/pattern-commandpaletteshell-every-command-on-one-keystroke.html">
 # Every command on one keystroke
 
-The palette is the keyboard route to anything the application can do. The field takes focus on open and the list narrows as you type, so the whole interaction is one gesture — never a menu you have to find first.
+The palette is the keyboard route to anything the application can do. A keyboard shortcut opens it, the field takes focus and the list narrows as you type, so the whole interaction is one gesture — never a menu you have to find first.
 
 ## Usage
 
 ```tsx
-import {CommandPaletteShell, Kbd} from "@aurea-uds/react";
+import {Button, CommandPaletteShell, EmptyState, Kbd, Stack} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {useState} from "react";
-import {Button, CommandPaletteShell, Kbd, Toggle} from "@aurea-uds/react";
+import {useEffect, useState} from "react";
+import {Button, CommandPaletteShell, EmptyState, Kbd, Stack} from "@aurea-uds/react";
 
 export function Example() {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
+  const [page, setPage] = useState("Home");
+  const [theme, setTheme] = useState("light");
+  // What each command does. Swap these for your router, your theme and your settings screen.
+  const commands = [
+    {label: "Go to Button", keys: "G B", run: () => setPage("Button")},
+    {label: "Toggle theme", keys: "T", run: () => setTheme(t => t === "dark" ? "light" : "dark")},
+    {label: "Theme: system", run: () => setTheme("system")},
+    {label: "Open settings", keys: ",", run: () => setPage("Settings")},
+  ];
+  const term = query.trim().toLowerCase();
+  const shown = commands.filter(c => c.label.toLowerCase().includes(term));
+  const openPalette = () => { setQuery(""); setOpen(true); };
+  const close = () => setOpen(false);
+  useEffect(() => {
+    const onKeyDown = (event: KeyboardEvent) => {
+      if (!(event.ctrlKey || event.metaKey) || event.shiftKey || event.altKey || event.key.toLowerCase() !== "j") return;
+      event.preventDefault();
+      if (event.repeat) return;
+      if (open) close();
+      else openPalette();
+    };
+    document.addEventListener("keydown", onKeyDown);
+    return () => document.removeEventListener("keydown", onKeyDown);
+  }, [open]);
 
   return (
-    <CommandPaletteShell open={open} query={query} onQueryChange={setQuery}>
-      <div className="menu">
-        <button className="menu-item" type="button">Go to Button<Kbd>G B</Kbd></button>
-        <button className="menu-item" type="button">Toggle theme<Kbd>T</Kbd></button>
-        <button className="menu-item" type="button">Open settings<Kbd>,</Kbd></button>
-      </div>
-    </CommandPaletteShell>
+    <>
+      <Stack align="center">
+        <Button kbd={["Ctrl", "J"]} onClick={openPalette}>Open palette</Button>
+        <p role="status">Page: {page}, theme: {theme}</p>
+      </Stack>
+      
+      <CommandPaletteShell open={open} query={query} onQueryChange={setQuery} onClose={close}>
+        {shown.length
+          ? <div className="menu">
+              {shown.map(c => (
+                <button key={c.label} className="menu-item" type="button" onClick={() => { close(); c.run(); }}>
+                  <span>{c.label}</span>{c.keys && <Kbd>{c.keys}</Kbd>}
+                </button>
+              ))}
+            </div>
+          : <EmptyState titleAs="p" icon="magnifying-glass" title="No command matches" description="Try a shorter word." />}
+      </CommandPaletteShell>
+    </>
   );
 }
 ```
@@ -22735,25 +22773,49 @@ Filtering is the consumer's job, not the shell's: it holds `query` and decides w
 ## Usage
 
 ```tsx
-import {CommandPaletteShell, Kbd} from "@aurea-uds/react";
+import {Button, CommandPaletteShell, EmptyState, Kbd, Stack} from "@aurea-uds/react";
 ```
 
 ```tsx
 import {useState} from "react";
-import {CommandPaletteShell} from "@aurea-uds/react";
+import {Button, CommandPaletteShell, EmptyState, Kbd, Stack} from "@aurea-uds/react";
 
 export function Example() {
   const [open, setOpen] = useState(false);
-  const shown = commands.filter(c => c.label.toLowerCase().includes(query.toLowerCase()));
+  const [query, setQuery] = useState("theme");
+  const [page, setPage] = useState("Home");
+  const [theme, setTheme] = useState("light");
+  // What each command does. Swap these for your router, your theme and your settings screen.
+  const commands = [
+    {label: "Go to Button", keys: "G B", run: () => setPage("Button")},
+    {label: "Toggle theme", keys: "T", run: () => setTheme(t => t === "dark" ? "light" : "dark")},
+    {label: "Theme: system", run: () => setTheme("system")},
+    {label: "Open settings", keys: ",", run: () => setPage("Settings")},
+  ];
+  const term = query.trim().toLowerCase();
+  const shown = commands.filter(c => c.label.toLowerCase().includes(term));
+  const openPalette = () => { setQuery("theme"); setOpen(true); };
+  const close = () => setOpen(false);
 
   return (
-    <CommandPaletteShell open={open} query={query} onQueryChange={setQuery}>
-      <div className="menu">
-        {shown.map(c => (
-          <button key={c.id} className="menu-item" type="button" onClick={c.run}>{c.label}</button>
-        ))}
-      </div>
-    </CommandPaletteShell>
+    <>
+      <Stack align="center">
+        <Button onClick={openPalette}>Search for “theme”</Button>
+        <p role="status">Page: {page}, theme: {theme}</p>
+      </Stack>
+      
+      <CommandPaletteShell open={open} query={query} onQueryChange={setQuery} onClose={close}>
+        {shown.length
+          ? <div className="menu">
+              {shown.map(c => (
+                <button key={c.label} className="menu-item" type="button" onClick={() => { close(); c.run(); }}>
+                  <span>{c.label}</span>{c.keys && <Kbd>{c.keys}</Kbd>}
+                </button>
+              ))}
+            </div>
+          : <EmptyState titleAs="p" icon="magnifying-glass" title="No command matches" description="Try a shorter word." />}
+      </CommandPaletteShell>
+    </>
   );
 }
 ```
@@ -22767,22 +22829,49 @@ The one state a palette must not skip. A list that simply vanishes reads as a br
 ## Usage
 
 ```tsx
-import {CommandPaletteShell, EmptyState} from "@aurea-uds/react";
+import {Button, CommandPaletteShell, EmptyState, Kbd, Stack} from "@aurea-uds/react";
 ```
 
 ```tsx
 import {useState} from "react";
-import {CommandPaletteShell, EmptyState} from "@aurea-uds/react";
+import {Button, CommandPaletteShell, EmptyState, Kbd, Stack} from "@aurea-uds/react";
 
 export function Example() {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("invoice");
+  const [page, setPage] = useState("Home");
+  const [theme, setTheme] = useState("light");
+  // What each command does. Swap these for your router, your theme and your settings screen.
+  const commands = [
+    {label: "Go to Button", keys: "G B", run: () => setPage("Button")},
+    {label: "Toggle theme", keys: "T", run: () => setTheme(t => t === "dark" ? "light" : "dark")},
+    {label: "Theme: system", run: () => setTheme("system")},
+    {label: "Open settings", keys: ",", run: () => setPage("Settings")},
+  ];
+  const term = query.trim().toLowerCase();
+  const shown = commands.filter(c => c.label.toLowerCase().includes(term));
+  const openPalette = () => { setQuery("invoice"); setOpen(true); };
+  const close = () => setOpen(false);
 
   return (
-    <CommandPaletteShell open={open} query={query} onQueryChange={setQuery}>
-      {shown.length
-        ? <div className="menu">{shown.map(renderCommand)}</div>
-        : <EmptyState icon="magnifying-glass" title="No command matches" description="Try a shorter word." />}
-    </CommandPaletteShell>
+    <>
+      <Stack align="center">
+        <Button onClick={openPalette}>Search for “invoice”</Button>
+        <p role="status">Page: {page}, theme: {theme}</p>
+      </Stack>
+      
+      <CommandPaletteShell open={open} query={query} onQueryChange={setQuery} onClose={close}>
+        {shown.length
+          ? <div className="menu">
+              {shown.map(c => (
+                <button key={c.label} className="menu-item" type="button" onClick={() => { close(); c.run(); }}>
+                  <span>{c.label}</span>{c.keys && <Kbd>{c.keys}</Kbd>}
+                </button>
+              ))}
+            </div>
+          : <EmptyState titleAs="p" icon="magnifying-glass" title="No command matches" description="Try a shorter word." />}
+      </CommandPaletteShell>
+    </>
   );
 }
 ```
@@ -28693,6 +28782,57 @@ export function OnCall({incident, services, latency, events: initialEvents, tail
     </Card>
   );
 }
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-117-0.html">
+# v0.117.0
+
+Forms send what was chosen, dates can be typed on a phone, comboboxes match by value, and a loading button keeps its focus.
+
+## Fixed
+
+- `@aurea-uds/react`: a `Field` with a `name` now sends the value of the control inside it to the `Form`, whether that is a checkbox, number, date, list or color. Disabled controls are left out, focus goes to the first field with an error every time a submit is refused, and a message that came from the server no longer blocks the next submit.
+- `@aurea-uds/react`: `Combobox` and `MultiCombobox` recognise the chosen option by its `value`, not by the object. With a list rebuilt on each render or returned by a search, nothing was shown as selected and the same option could become two chips. The field keeps its accessible name while the list is open, the text of a chip opens the list inside `Tabs`, `Table` and `DataGrid`, and Escape no longer clears the choices when the list is closed.
+- `@aurea-uds/react`: on a phone, each part of `DateField`, `TimeField` and the time mode of `DatePicker` opens the screen keyboard, so dates and times can be typed. On iPhone and iPad each part is a text field that VoiceOver can reach.
+- `@aurea-uds/react`: the year in `DateField` is the one on screen. Typing "26" used to become 1926, and the field jumped while a year was being typed.
+- `@aurea-uds/react`: a double tap on the stop button of `MessageComposer` no longer sends the draft.
+- `@aurea-uds/react` and `@aurea-uds/native`: `MediaPlayer`, `Image`, `Card.Media` and `Avatar` follow a new address. A player used to get stuck when its file changed, and an image that failed once never came back. `Card.Media` with `srcDark` used to show both images on the light theme; it now shows only the one for the theme, and the placeholder of a failed image is centered again.
+- `@aurea-uds/react`: in `DataGrid`, what you type in a field inside a cell stays in the field, Enter goes to the control in the cell, and the arrow keys follow the order you see.
+- `@aurea-uds/core`: the sticky header of a `DataGrid` with resizable columns stays whole; part of it used to scroll away with the rows.
+- `@aurea-uds/react`: a `Button` or `IconButton` with `loading` keeps keyboard focus. It does nothing while it is busy.
+- `@aurea-uds/react`: the queue of `FileInput` can be kept in your state without a React warning, with one call per change.
+- `@aurea-uds/react`: two `EventStream` or `Sidebar` instances with the same item ids no longer swap names in a screen reader.
+- `@aurea-uds/react` and `@aurea-uds/core/js`: with a larger browser font, the `AppShell` drawer opens in full and Ctrl+B opens it. The plain-HTML script now labels its dismiss and "More" buttons in the language of the page.
+
+## Changed
+
+- `DatePicker` accepts `null` in `value` and `defaultValue`, on web and native. If your code reads the type of these props, TypeScript may report TS18047, TS2322 or TS2345.
+- `Button` and `IconButton` with `loading` use `aria-disabled` instead of `disabled`. Tests with `toBeDisabled()` and styles on `.btn:disabled` no longer match them, and your `onKeyDown` does not receive the keys that would activate the button.
+- `MessageComposer`: `onStop` no longer receives the event, and a second press on the button counts only after half a second.
+- A `Checkbox` with a `value` inside a `Field` with a `name` gives `true` or `false`.
+- `EventStream` and `Sidebar` generate their HTML ids. Your own event id stays in `data-event-id`.
+
+## Added
+
+- `aria-labelledby` on `Combobox` and `MultiCombobox`.
+
+## Site
+
+- Three pattern pages no longer open covered by the command palette. It opens from a button or with Ctrl J.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.117.0 @aurea-uds/core@0.117.0 @aurea-uds/fonts@0.117.0 @aurea-uds/icons@0.117.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.117.0
 ```
 </page>
 
