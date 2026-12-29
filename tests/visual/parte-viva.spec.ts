@@ -91,7 +91,8 @@ test("toda caixa de toda página do nativo acende, sem erro", async ({page}) => 
 test("as três que o Victor achou vazias aparecem, e a caixa responde ao clique", async ({page}) => {
   await page.goto("/apps/catalog/codeeditor.html");
   await acenderTudo(page);
-  await expect(page.locator("[data-vivo='CodeEditor:0'] .cm-editor"), "o editor monta").toBeVisible();
+  // A caixa do alto também acende este exemplo: a pergunta é sobre a do Usage.
+  await expect(page.locator(".demo-panel[data-vivo='CodeEditor:0'] .cm-editor"), "o editor monta").toBeVisible();
 
   await page.goto("/apps/catalog/commandpaletteshell.html");
   await acenderTudo(page);
