@@ -8,7 +8,13 @@
    larga o arranjo de hoje (a grade e a margem). Dentro dele os botões levam o fundo da peça que flutua, com a sombra
    pequena, como os da Introduction. */
 .page-head.g1-palco { position:relative; display:block; margin:0; padding:var(--space-8); overflow:hidden; border-radius:var(--radius-card);
-  background:var(--site-palco); color:var(--card-foreground); --secondary:var(--segment); }
+  background:var(--site-palco); color:var(--card-foreground); }
+/* A troca é dos botões e selos DO SITE, não da peça (item 38, 29/12/2026): o Playground (`.comp-teste`) fica fora e lê o
+   `--secondary` do tema e da marca, igual ao Usage — senão, no claro, o botão e o selo saíam brancos sobre branco. */
+.page-head.g1-palco > :not(.comp-teste) { --secondary:var(--segment); }
+/* E o campo: a área da peça é página, como a prévia do Usage (a regra das superfícies, ADR-0078). Sem isto, na Ember clara
+   o campo saía cinza no alto e branco embaixo, porque o Playground é um cartão. */
+.comp-teste-peca { --field-fill:var(--field-fill-page); --field-lift:var(--field-lift-page); }
 .g1-palco-texto { position:relative; z-index:1; min-inline-size:0; }
 .page-head.g1-palco h1 { margin:calc(var(--space-4) + var(--space-05)) 0 0; font-family:var(--font-heading); font-weight:var(--weight-extrabold);
   line-height:var(--leading-none); letter-spacing:calc(var(--tracking-tight) * 3); overflow-wrap:break-word;
