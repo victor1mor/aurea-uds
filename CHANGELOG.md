@@ -554,6 +554,45 @@ como deveria funcionar"*.
 
 ---
 
+## [0.118.0] — 2026-12-29
+
+**A segunda parte dos consertos da verificação de prontidão da 1.0** (27/12/2026): seis nas peças e nove no site. As mudanças do site
+foram aprovadas pelo Victor na bancada, em 29/12/2026. Cada conserto tem a prova que reprova na 0.117.0.
+
+### Adicionado
+
+- **`isRowSelectable` na `DataGrid`** (web): diz quais linhas a pessoa pode marcar. As outras aparecem desligadas e ficam fora da conta do
+  "selecionar todos".
+
+### Corrigido
+
+- **A `DataGrid` no uso de um app** (web): marcar uma linha ou redesenhar não volta mais à página 1; o "selecionar todos" não fica preso no
+  tracinho quando o app recusa uma linha; o cabeçalho preso à página não desce com um `Select` ou um `Dialog` aberto; o texto digitado no
+  painel de uma linha não aparece no da outra; o anel de foco do cabeçalho sai inteiro.
+- **`RadioGroup` e `CheckboxGroup` com a opção dentro de uma caixa** (web): num `Stack`, num `Fragment` ou num componente do app, nada vinha
+  marcado e o app não era avisado.
+- **A `ListBox` continua no Tab** (web) quando o item em foco sai da lista, e a explicação da opção não se perde quando o `id` do app tem espaço.
+- **O Esc no `SearchField` dentro de uma janela** (web): o primeiro só limpa o texto; antes, fechava a janela junto.
+- **O `Field` reconhece o controle em qualquer lugar** (web): numa página de servidor, embrulhado por um componente do app ou dentro de uma
+  caixa de arranjo, o campo saía sem nome, sem dica e sem erro para o leitor de tela.
+- **O `Form`** (web): o foco vai ao primeiro campo recusado também quando ele é grupo, data ou arquivo; o `requestSubmit` chamado ao
+  escolher leva a escolha nova.
+- **Peça de tabela dentro de um `Prose`** (`@aurea-uds/core`): a `DataGrid`, a `Table` e o `Calendar` encolhiam ao texto e deixavam um vazio à
+  direita. A tabela pura do texto não muda.
+- **O canto da caixa de exemplo do `CodeBlock`** (`@aurea-uds/core`, `previewLayout="stacked"`): a curva de fora e a de dentro são a mesma.
+
+### Muda para quem usa
+
+- `DataGrid`: a linha que não se marca não leva `aria-selected`; com a `page` controlada, o `onPageChange` avisa quando a busca, o filtro, a
+  ordem ou o tamanho da lista mudam a página.
+- `SearchField` só de leitura: o Esc não apaga mais o texto; segue para quem está em volta.
+
+### Site
+
+- O Início alinhado; o nome da peça inteiro no título; o exemplo do alto mostra a peça, na cor certa; os cartões do Quick Start; a caixa de
+  exemplo com o título e o "Full width" no lugar; um número só de componentes, hooks e versões; a página de saúde em inglês, por assunto e com
+  a rodada semanal; e, em Tokens, toda cor se vê e as frases dizem a verdade.
+
 ## [0.117.0] — 2026-12-28
 
 ✅ **Publicada em 29/12/2026, entre 08:11 e 08:12 (Brasília, medido no npm: `native`, `react`, `contracts` e `core` às 08:11, depois
