@@ -1062,8 +1062,11 @@ export type AddonLayout="inline"|"block";
 
 function ladoDoAdorno(no:ReactNode):"start"|"end"|null{
   if(!React.isValidElement(no))return null;
-  const p=no.props as {side?:AddonSide};
-  return no.type===InputGroupAddon?(p.side??"start"):null;
+  const p=no.props as {side?:AddonSide;className?:string};
+  if(no.type===InputGroupAddon)return p.side??"start";
+  // o adorno já desenhado: numa página de servidor o `Field` refaz o grupo a partir da marcação pronta (item 8b)
+  const feito=no.type==="span"?/(?:^| )input-group-addon-(start|end)(?: |$)/.exec(p.className??""):null;
+  return feito?feito[1] as AddonSide:null;
 }
 
 // A-08 (24/09/2026): `width` tira o grupo dos 100% — `"20rem"` para uma medida, `"auto"` para o
