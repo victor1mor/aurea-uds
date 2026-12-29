@@ -253,7 +253,9 @@ function palcoDeTestes(site, f, linhaDoImport, previa) {
     h("div", {className: "comp-teste-topo"}, h("h2", {className: "comp-rotulo"}, "Playground"), chave),
     h("div", {className: "comp-teste-peca"},
       h("div", {className: CHEIAS.has(f.name) ? "comp-teste-boia comp-teste-cheia" : "comp-teste-boia", "data-comp-peca": "", inert: true,
-        ...(acesa ? {"data-vivo": `${f.name}:0`, "data-vivo-motor": ""} : {}),
+        // O `:alto` separa o nome do da caixa do Usage (o mesmo exemplo): a parte viva usa o nome como chave da lista
+        // dela, e duas chaves iguais o React não garante.
+        ...(acesa ? {"data-vivo": `${f.name}:0:alto`, "data-vivo-motor": ""} : {}),
         ...(formas[0] ? {dangerouslySetInnerHTML: {__html: formas[0].html}} : parada ? {dangerouslySetInnerHTML: {__html: parada}} : {})},
         formas[0] || parada ? undefined : h(A.Icon, {name: f.icon || "cube", size: "xl"}))),
     formas.length ? null : h(A.Link, {href: "#usage", className: "comp-teste-ir"}, "Try it live in Usage", h(A.Icon, {name: "arrow-down", size: "sm"})),
