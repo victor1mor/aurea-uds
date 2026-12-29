@@ -68,5 +68,5 @@
 /* Sem linha (ADR-0072): o que sumia na faixa ganha o fundo da cor do texto, nos dois temas e nas duas marcas. A barra dos
    gerenciadores era a cor da própria faixa no claro; no escuro, o cartão não escolhido é a cor do cartão, a mesma da
    faixa. O cartão escolhido continua o `--segment` da peça, que sobe. */
-.qs-gerenciador .segmented { background:var(--fill-1); }
-[data-theme="dark"] .qs-alvos .radio:not(:has(input:checked)) { background:var(--fill-1); }
+.qs-gerenciador { --muted:var(--fill-1); }
+[data-theme="dark"] .qs-trilho { --card:var(--fill-1); }

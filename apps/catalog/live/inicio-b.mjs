@@ -41,7 +41,7 @@ export function PecaDoPalco({nome, preco = 250, setPreco = nada, avisos = true, 
       h("div", {className: "inicio-linha"},
         h(Avatar, {fallback: "C", tone: "brand", emphasis: "soft"}),
         h("div", {className: "inicio-quem"},
-          h("p", {className: "inicio-forte"}, "Curator", h(Icon, {name: "seal-check", weight: "fill", className: "inicio-selo"}),
+          h("p", {className: "inicio-forte"}, "Curator", h("span", {className: "inicio-selo"}, h(Icon, {name: "seal-check", weight: "fill", size: "sm"})),
             h("span", {className: "sr-only"}, ", verified")),
           h("p", {className: "inicio-nota"}, "@curator")),
         h(IconButton, {icon: "pencil-simple", label: "Edit profile", variant: "tertiary", size: "sm"})),
@@ -75,24 +75,26 @@ export function PecasDoPalco() {
 // ── AS CINCO FAMÍLIAS: o acordeão de lado (D-7.1), cheio e vivo ──────────────────────────────────────────────────────
 // As demonstrações são as da bancada aprovada (01/11/2026, "Pode"): todos os exemplos do desenho, com as peças reais.
 const demo = (rot, ...corpo) => h("div", {className: "inicio-dm"}, h("p", {className: "inicio-dm-rot"}, rot), ...corpo);
-const largo = (rot, ...corpo) => h("div", {className: "inicio-dm inicio-dm-largo"}, h("p", {className: "inicio-dm-rot"}, rot), ...corpo);
+// As caixas que pedem outra cor no escuro levam uma classe a mais (a cor vai por variável, em `inicio.css`).
+const demoCom = (classe, rot, ...corpo) => h("div", {className: `inicio-dm ${classe}`}, h("p", {className: "inicio-dm-rot"}, rot), ...corpo);
+const largo =(rot, ...corpo) => h("div", {className: "inicio-dm inicio-dm-largo"}, h("p", {className: "inicio-dm-rot"}, rot), ...corpo);
 const fila = (...filhos) => h("div", {className: "inicio-fila"}, ...filhos);
 const filaEntre = (...filhos) => h("div", {className: "inicio-fila inicio-fila-entre"}, ...filhos);
 
 function Acoes() {
   const [gostei, setGostei] = useState(false);
   return h(Fragment, null,
-    largo("Button", fila(...["primary", "secondary", "tertiary", "danger", "danger-soft", "ghost"].map((v) => h(Button, {key: v, variant: v}, "Click me")))),
-    demo("IconButton", fila(
+    demoCom("inicio-dm-largo inicio-dm-botoes", "Button", fila(...["primary", "secondary", "tertiary", "danger", "danger-soft", "ghost"].map((v) => h(Button, {key: v, variant: v}, "Click me")))),
+    demoCom("inicio-dm-botoes", "IconButton", fila(
       h(Toggle, {icon: "heart", label: "Like", pressed: gostei, onPressedChange: setGostei}),
       h(IconButton, {icon: "export", label: "Share", variant: "secondary"}),
       h(IconButton, {icon: "plus", label: "Add", variant: "primary"}),
       h(IconButton, {icon: "trash", label: "Delete", variant: "ghost"})),
       h("p", {className: "inicio-nota"}, "The round button is for icons only.")),
-    demo("CloseButton · Link",
+    demoCom("inicio-dm-botoes", "CloseButton · Link",
       filaEntre(h("span", {className: "inicio-forte"}, "Dismiss this"), h(CloseButton, {label: "Dismiss"})),
       h("p", {className: "inicio-forte"}, h(Link, {href: "./link.html"}, "Read the docs →"))),
-    largo("Card · Button",
+    demoCom("inicio-dm-largo inicio-dm-botoes", "Card · Button",
       filaEntre(h("div", null, h("p", {className: "inicio-forte"}, "Create an account"),
         h("p", {className: "inicio-nota"}, "Start your free 7-day trial. No credit card required.")),
       fila(h(Button, {variant: "primary"}, "Get Started"), h(Button, {variant: "tertiary", leadingIcon: "key"}, "Continue with a passkey")))));
@@ -122,8 +124,8 @@ function Navegacao() {
   const [c, setC] = useState("chats");
   const [pg, setPg] = useState(1);
   return h(Fragment, null,
-    demo("SegmentedControl", h(SegmentedControl, {label: "Period", fullWidth: true, value: p, onChange: setP, items: PERIODOS})),
-    demo("SegmentedControl, with icons", h(SegmentedControl, {label: "Inbox", fullWidth: true, value: c, onChange: setC,
+    demoCom("inicio-dm-seg", "SegmentedControl", h(SegmentedControl, {label: "Period", fullWidth: true, value: p, onChange: setP, items: PERIODOS})),
+    demoCom("inicio-dm-seg", "SegmentedControl, with icons",h(SegmentedControl, {label: "Inbox", fullWidth: true, value: c, onChange: setC,
       items: [{value: "chats", label: "Chats", icon: "chat-circle"}, {value: "emails", label: "Emails", icon: "envelope"}]})),
     largo("Breadcrumb", h(Breadcrumb, {items: [{label: "Docs", href: "./getting-started.html"}, {label: "Components", href: "./components.html"}, {label: "Button"}]})),
     largo("Pagination", h(Pagination, {page: pg, total: 4, onPageChange: setPg})));
@@ -132,20 +134,20 @@ function Navegacao() {
 function Janelas() {
   const [dialogo, setDialogo] = useState("");
   return h(Fragment, null,
-    demo("ListBox", h(Card, {padding: "none"}, h(ListBox, {label: "File actions", selectionMode: "none", items: [
+    demo("ListBox", h(Card,{padding: "none"}, h(ListBox, {label: "File actions", selectionMode: "none", items: [
       {title: "Actions", items: [
         {id: "new", label: "New file", description: "Create a new file", icon: "plus-square", kbd: "⌘N"},
         {id: "edit", label: "Edit file", description: "Make changes", icon: "pencil-simple", kbd: "⌘E"}]},
       {title: "Danger zone", items: [
         {id: "delete", label: "Delete file", description: "Move to trash", icon: "trash", kbd: "⌘⇧D", danger: true}]}]}))),
-    demo("Dialog", h(Card, null,
+    demoCom("inicio-dm-botoes", "Dialog", h(Card, null,
       h(Card.Header, null, h(Avatar, {tone: "danger", emphasis: "soft", fallback: h(Icon, {name: "floppy-disk"})}),
         h(Card.Title, null, "Unsaved changes"),
         h(Card.Description, {role: "status"}, dialogo === "saved" ? "Saved. Nothing was lost."
           : dialogo === "discarded" ? "Discarded. Back to the last save." : "Do you want to save or discard changes?")),
       h(Card.Footer, null, h(Button, {variant: "tertiary", grow: true, onClick: () => setDialogo("discarded")}, "Discard"),
         h(Button, {variant: "primary", grow: true, onClick: () => setDialogo("saved")}, "Save changes")))),
-    largo("Tooltip", fila(h(Tooltip, {content: "Copied to clipboard"}, h(Button, {variant: "tertiary"}, "Hover or focus me")))));
+    demoCom("inicio-dm-largo inicio-dm-botoes", "Tooltip", fila(h(Tooltip, {content: "Copied to clipboard"}, h(Button, {variant: "tertiary"}, "Hover or focus me")))));
 }
 
 const PESSOAS = [["Alice", "info"], ["Ben", "success"], ["Cleo", "brand"], ["Dan", "warning"], ["Eve", "danger"], ["Finn", "info"], ["Gus", "neutral"]];
@@ -155,17 +157,18 @@ const grupo = (titulo, membros, icone, tom) => h(Card, {className: "inicio-grupo
 function Dados() {
   const [segue, setSegue] = useState(false);
   return h(Fragment, null,
-    demo("Card · Avatar", h(Card, null,
+    demoCom("inicio-dm-botoes", "Card · Avatar", h(Card, null,
       filaEntre(fila(h(Avatar, {fallback: "C", tone: "brand", emphasis: "soft"}),
         h("div", null, h("p", {className: "inicio-forte"}, "Curator"), h("p", {className: "inicio-nota"}, "@curator"))),
       h(Toggle, {size: "sm", pressed: segue, onPressedChange: setSegue}, segue ? "Following" : "Follow")),
       h("p", {className: "inicio-nota inicio-bio"}, "Collecting the best of UI for web & mobile. Picks every Friday."),
       h("div", {className: "inicio-fila inicio-nota"}, h("span", null, h("strong", null, "12"), " Following"),
         h("span", null, h("strong", null, "3.4K"), " Followers")))),
-    demo("Alert", h(Alert, {title: "You have 2 credits left", action: h(Button, {variant: "tertiary"}, "Upgrade")},
+    demoCom("inicio-dm-botoes", "Alert", h(Alert, {title: "You have 2 credits left", action: h(Button, {variant: "tertiary"}, "Upgrade")},
       "Get a paid plan for more credits")),
     largo("AvatarGroup · Card",
-      h(AvatarGroup, {max: 5, label: "Team"}, ...PESSOAS.map(([n, t]) => h(Avatar, {key: n, fallback: n[0], alt: n, tone: t, emphasis: "soft"}))),
+      h("div", {className: "inicio-avatares"},
+        h(AvatarGroup, {max: 5, label: "Team"}, ...PESSOAS.map(([n, t]) => h(Avatar, {key: n, fallback: n[0], alt: n, tone: t, emphasis: "soft"})))),
       h("div", {className: "inicio-grupos"}, grupo("Design Club", "148 members · By John", "palette", "info"),
         grupo("AI Builders", "362 members · By Martha", "robot", "success"))));
 }
@@ -180,19 +183,20 @@ export const FAMILIAS = [
 
 export function Familias(estado) {
   const props = {preco: 250, setPreco: nada, avisos: true, setAvisos: nada, ...estado};
-  return h(Accordion, {orientation: "horizontal", defaultValue: ["fields"], className: "inicio-familias",
+  // A altura mínima é da caixa do site; o acordeão de lado toma a altura do pai, como a peça faz.
+  return h("div", {className: "inicio-familias"}, h(Accordion, {orientation: "horizontal", defaultValue: ["fields"],
     items: FAMILIAS.map(([n, nome, icone, cor, lista, Corpo]) => ({
       id: nome.toLowerCase().replace(/[^a-z]+/g, "-").replace(/-$/, ""),
       title: h(Fragment, null, h("span", {className: "inicio-fam-n"}, n), ladrilho(icone, cor, "inicio-fam-tile"),
-        h("span", {className: "inicio-fam-nome"}, nome), h("span", {className: "inicio-fam-lista"}, lista)),
+        h("span", {className: "inicio-fam-pe"}, h("span", {className: "inicio-fam-nome"}, nome)), h("span", {className: "inicio-fam-lista"}, lista)),
       content: h("div", {className: "inicio-fam-corpo"}, h(Corpo, props)),
-    }))});
+    }))}));
 }
 
 // ── O BARALHO (D-7.2): o embaralhar é EFEITO DO SITE; cada carta é o `Card` com as peças reais ───────────────────────
 function Entrar() {
   return h("div", {className: "inicio-pilha"},
-    h(Alert, {variant: "danger", title: "Wrong credentials"}, "Check both fields."),
+    h("div", {className: "inicio-alerta"}, h(Alert, {variant: "danger", title: "Wrong credentials"}, "Check both fields.")),
     h(Field, {label: "Email"}, h(Input, {type: "email", placeholder: "you@company.com", autoComplete: "off"})),
     h(Field, {label: "Password"}, h(Input, {type: "password", placeholder: "Your password", autoComplete: "off"})),
     h(Checkbox, {label: "Keep me signed in", defaultChecked: true}),
@@ -261,10 +265,12 @@ export function Baralho({total = 15}) {
         h(Link, {href: "./blocks.html"}, `See all ${total} blocks →`))),
     h("div", {className: "inicio-cartas"}, ...CARTAS.map(([nome, Corpo], i) => {
       const pos = (i - topo + CARTAS.length) % CARTAS.length;
-      return h(Card, {key: nome, className: "inicio-carta", "data-pos": pos, "aria-hidden": pos !== 0 ? "true" : undefined, inert: pos !== 0 ? true : undefined},
-        h("div", {className: "inicio-carta-cabeca"}, h("h3", {className: "inicio-carta-t"}, nome),
-          h("span", {className: "inicio-carta-n"}, `0${i + 1} / 0${CARTAS.length}`)),
-        pos === 0 ? h(Corpo) : h("div", {className: "inicio-fantasma"}, h("span"), h("span"), h("span")));
+      // A caixa do site faz o baralho (o lugar, a torção, o embaralhar); a carta é o `Card` sem recheio, e o miolo dá o dele.
+      return h("div", {key: nome, className: "inicio-carta", "data-pos": pos, "aria-hidden": pos !== 0 ? "true" : undefined, inert: pos !== 0 ? true : undefined},
+        h(Card, {padding: "none"}, h("div", {className: "inicio-carta-miolo"},
+          h("div", {className: "inicio-carta-cabeca"}, h("h3", {className: "inicio-carta-t"}, nome),
+            h("span", {className: "inicio-carta-n"}, `0${i + 1} / 0${CARTAS.length}`)),
+          pos === 0 ? h(Corpo) : h("div", {className: "inicio-fantasma"}, h("span"), h("span"), h("span")))));
     })));
 }
 
@@ -288,12 +294,12 @@ export function Teste({marcas = [], temaInicial = "dark", marcaInicial = ""}) {
     h("p", {className: "inicio-dm-rot inicio-teste-rot"}, "Try it here"),
     h("div", {className: "inicio-temas", role: "group", "aria-label": "Color theme"},
       ladrilhoDeTema("light", "Light", "sun"), ladrilhoDeTema("dark", "Dark", "moon")),
-    h(ToggleGroup, {label: "Brand", detached: true, pressedStyle: "neutral", className: "inicio-marcas",
+    h("div", {className: "inicio-marcas-lugar"}, h(ToggleGroup, {label: "Brand", detached: true, pressedStyle: "neutral", className: "inicio-marcas",
       value: [marca || "aurea"], onValueChange: (v) => { if (v[0] != null) escolheMarca(v[0] === "aurea" ? "" : v[0]); }},
       ...marcas.map((m) => h(Toggle, {key: m.id || "aurea", value: m.id || "aurea", size: "lg", className: "inicio-marca"},
         // A bolinha é desenho: o nome da marca já está escrito no botão.
         h("span", {className: "inicio-cor", "aria-hidden": "true", style: {"--inicio-tinta": m[tema].ink}},
           h(ColorSwatch, {color: m[tema].color, size: "sm", label: m.label}),
           h(Icon, {name: "check", size: "sm", className: "inicio-visto"})),
-        m.label))));
+        m.label)))));
 }

@@ -152,12 +152,14 @@ export function cartaoRelacionado(site, r) {
   const nome = tituloInteiro(h, r.name);
   // O link cobre o cartão por um pseudo-elemento (como o da All Components): a peça de verdade, com botões, não pode
   // morar DENTRO de um <a>.
-  return h(A.Card, {key: r.name, variant: "interactive", lift: true, className: "comp-rel", render: h("div")},
-    h("span", {className: "comp-rel-previa", "aria-hidden": "true"},
-      previa ? h("span", {className: "comp-rel-peca", inert: true, dangerouslySetInnerHTML: {__html: previa}})
-        : h(A.Icon, {name: r.icon || "cube", size: "xl"})),
-    h("a", {className: "comp-rel-nome", href: `./${slug(r.name)}.html`, style: nome.medidas}, ...nome.filhos),
-    r.summary ? h("span", {className: "comp-rel-resumo"}, r.summary) : null);
+  // A caixa em volta é do site: é por ela que o nome mede a largura (o CSS do site não muda o cartão).
+  return h("div", {key: r.name, className: "comp-rel-lugar"},
+    h(A.Card, {variant: "interactive", lift: true, className: "comp-rel", render: h("div")},
+      h("span", {className: "comp-rel-previa", "aria-hidden": "true"},
+        previa ? h("span", {className: "comp-rel-peca", inert: true, dangerouslySetInnerHTML: {__html: previa}})
+          : h(A.Icon, {name: r.icon || "cube", size: "xl"})),
+      h("a", {className: "comp-rel-nome", href: `./${slug(r.name)}.html`, style: nome.medidas}, ...nome.filhos),
+      r.summary ? h("span", {className: "comp-rel-resumo"}, r.summary) : null));
 }
 
 // ── A PÁGINA DE UM ITEM (um padrão, um bloco): sem desenho próprio, segue a lista e a página de componente. Parte da
