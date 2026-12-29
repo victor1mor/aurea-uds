@@ -55,9 +55,13 @@
 @container (width < 32rem) {
   .qs-alvos > .radio-group-cards { grid-auto-flow:row; }
 }
-/* Os quatro gerenciadores só quebram a linha quando não cabem numa (letra grande em tela estreita): aí a cápsula vira o
-   canto do cartão. */
+/* Letra grande em tela estreita (a faixa com menos de 16rem). No cartão, a bolinha e o ladrilho ficam em cima e o texto
+   usa a largura inteira, para nenhuma palavra se partir. Os quatro gerenciadores quebram a linha, e a cápsula vira o canto
+   do cartão. */
 @container (width < 16rem) {
+  .qs-alvos .radio { flex-wrap:wrap; gap:var(--space-2); padding:var(--space-3) var(--space-2); }
+  .qs-alvo { display:contents; }
+  .qs-alvo-texto { flex-basis:100%; }
   .qs-gerenciador .segmented { flex-wrap:wrap; border-radius:var(--radius-card); corner-shape:round; }
 }
 
