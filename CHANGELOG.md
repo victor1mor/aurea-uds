@@ -17,6 +17,14 @@ em inglês e ficam como estão: são registro.
 
 ## [Unreleased]
 
+### O registro da 0.117.0 (29/12/2026)
+
+- **A 0.117.0 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #222: nenhum componente e
+  nenhuma frase novos.
+- **O `node-forge` na 1.5.0, pelo override** (GHSA-9qhm-wq3j-j774 e GHSA-q5xr-2c22-5qfr, altos): saíram no meio do pedido #222 e
+  reprovaram a CI. Só ferramenta (o Expo, pelas `devDependencies` do nativo).
+- Não muda nenhum pacote publicado.
+
 ### O registro da 0.116.1 e o `plist` corrigido (22/12/2026)
 
 - **A 0.116.1 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #216: nenhum
@@ -547,6 +555,9 @@ como deveria funcionar"*.
 ---
 
 ## [0.117.0] — 2026-12-28
+
+✅ **Publicada em 29/12/2026, entre 08:11 e 08:12 (Brasília, medido no npm: `native`, `react`, `contracts` e `core` às 08:11, depois
+`fonts`, `icons` e `tokens` às 08:12), pela publicação em etapa, da junção do pedido #222** (`7fc561440`).
 
 **Os doze primeiros consertos da verificação de prontidão da 1.0** (27/12/2026): o que falhava no uso. Cada defeito foi reproduzido
 na 0.116.1, e a prova de cada um reprova nela. Quase nada muda na tela: o que se vê está em "Site" e no `Card.Media`.
