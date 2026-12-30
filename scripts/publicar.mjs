@@ -27,6 +27,7 @@ import {execSync} from "node:child_process";
 import {readFileSync, readdirSync, mkdirSync, rmSync, existsSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {dirname, join} from "node:path";
+import {conferirPublicacao} from "./conferir-publicacao.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const seco = process.argv.includes("--dry-run");
@@ -54,6 +55,20 @@ if (faltando.length || sobrando.length) {
   if (faltando.length) console.error(`  publicáveis fora da ORDEM: ${faltando.join(", ")} — não seriam publicados`);
   if (sobrando.length) console.error(`  na ORDEM e não no disco: ${sobrando.join(", ")}`);
   process.exit(1);
+}
+
+// 🔴 ANTES DE TUDO — SÓ SAI O `main`, COM A CI DAQUELE COMMIT VERDE (item 96 da prontidão da 1.0, 30/12/2026). A mesma
+// conferência do `release.yml` (`scripts/conferir-publicacao.mjs`): este caminho de reserva não é um atalho por fora dela.
+// No `--dry-run` ela só AVISA: o ensaio roda nas branches de trabalho e não envia nada.
+{
+  const {sha, motivos} = await conferirPublicacao({raiz});
+  if (!motivos.length) console.log(`publicar: main, commit ${sha.slice(0, 9)}, CI verde`);
+  else if (seco) {
+    console.log(`publicar: DRY RUN — a publicação de verdade PARARIA aqui:\n${motivos.map((m) => `  • ${m}`).join("\n")}\n`);
+  } else {
+    console.error(`\npublicar: PAROU ANTES DE TUDO — nada foi publicado.\n${motivos.map((m) => `  • ${m}`).join("\n")}`);
+    process.exit(1);
+  }
 }
 
 // 🔴 PASSO 0 — A SESSÃO DO npm, CONFERIDA ANTES DE EMPACOTAR. Nasceu em 13/09/2026, publicando
