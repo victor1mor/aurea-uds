@@ -50,8 +50,8 @@ function Controles() {
     <Field label="Role"><Select defaultValue="a"><option value="a">Analyst</option></Select></Field>
     <InputGroup aria-label="Site"><InputGroupAddon>https://</InputGroupAddon><Input aria-label="Domain" defaultValue="acme.dev"/></InputGroup>
     <NumberField label="Count" defaultValue={3}/>
-    <Combobox items={OPCOES} label="Agent" defaultValue="a"/>
-    <MultiCombobox items={OPCOES} label="Agents" defaultValue={["a"]}/>
+    <Combobox items={OPCOES} label="Agent" defaultValue={OPCOES[0]}/>
+    <MultiCombobox items={OPCOES} label="Agents" defaultValue={[OPCOES[0]!]}/>
     <DateField label="Date" defaultValue={new Date(2026, 7, 12)}/>
     <Tabs label="Sections" value="a" onChange={() => {}} tabs={[{id: "a", label: "Overview", content: "x"}, {id: "b", label: "Activity", content: "y"}]}/>
     <SegmentedControl label="Period" value="d" onChange={() => {}} items={[{value: "d", label: "Day"}, {value: "w", label: "Week"}]}/>

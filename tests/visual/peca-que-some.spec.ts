@@ -48,7 +48,7 @@ for (const tema of ["light", "dark"]) {
       const aviso = await par(page, '[data-caso="some-cartao"] .alert');
       expect(contraste(aviso.fundo, aviso.baixo), JSON.stringify(aviso)).toBeGreaterThanOrEqual(1.08);
       // O título colorido e o texto de cada aviso se leem sobre o fundo novo (a 10% o azul media 4,32 no claro).
-      const letras = page.locator('[data-caso="some-cartao"] .alert :is(strong,p)');
+      const letras = page.locator('[data-caso="some-cartao"] .alert :is(strong,div)');
       expect(await letras.count()).toBeGreaterThanOrEqual(8);
       for (const l of await letras.all()) { const c = await cores(l); expect(contraste(c.letra, c.fundo), await l.innerText()).toBeGreaterThanOrEqual(4.5); }
       const selo = await par(page, '[data-caso="some-perigo"] .badge');
