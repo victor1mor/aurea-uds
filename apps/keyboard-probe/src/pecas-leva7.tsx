@@ -115,6 +115,9 @@ const CASOS: Array<[string, () => ReactNode]> = [
     {id: "db", name: "Database", state: "degraded", detail: "210 ms"},
     {id: "s", name: "Search", state: "down"},
   ]}/>],
+  ["saude-escolhe", () => <HealthMatrix label="Services" selectedId="db" onSelect={() => {}} entries={[
+    {id: "api", name: "API", state: "operational", detail: "34 ms"}, {id: "db", name: "Database", state: "degraded"},
+  ]}/>],
   ["conversa", () => <MessageList label="Thread" messages={[
     {id: "1", author: "Curator", body: "The report is ready.", time: "10:18", avatar: {fallback: "C"}},
     {id: "2", author: "You", body: "Send it to the team.", time: "10:19"},

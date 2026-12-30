@@ -1832,7 +1832,7 @@ img,svg { display:block; }
    descrição 12 com entrelinha 16, esmaecidas e SEM negrito (a dica mora na linha do rótulo e herdava
    o 600 dele). O obrigatório ganha o asterisco vermelho depois do rótulo, escondido do leitor de
    tela — quem anuncia "obrigatório" é o `required` do controle, e não o desenho. */
-.label { display:flex; justify-content:space-between; gap:var(--space-3); color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); }
+.label { display:flex; align-items:baseline; justify-content:space-between; gap:var(--space-3); color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); }
 .hint { color:var(--muted-foreground); font-size:var(--text-xs); font-weight:var(--weight-regular); line-height:var(--space-4); }
 .label-required { margin-inline-start:var(--space-05); color:var(--danger-400); }
 /* A BORDA NÃO EMPURRA (lote 126, 30/11/2026): a borda transparente do "sem linha" (ADR-0072) fica — o foco e o erro
@@ -2937,6 +2937,9 @@ img,svg { display:block; }
 /* A cor do glifo é a da variante, senão o ícone vira enfeite cinza e não repete o sinal.
    Só o ícone DIRETO do alerta: um ícone dentro do corpo (num botão, num link) é do corpo. */
 .alert>.icon { --step-icon:var(--icon-sm); margin:var(--space-1); color:var(--alert-tone); }
+/* Sem título, a primeira linha (20) fica no meio da caixa do ícone (24). O `soft` já tem a linha de 24 (na marca que o
+   desenha como cartão, não). */
+.alert:where(:not(.alert-soft),[data-brand="ember"],[data-brand="ember"] *) > div:not(.alert-action,:has(> strong,> h4)) { padding-block:var(--space-05); }
 /* `appearance="soft"` (o site B, 02/11/2026 — o Victor escolheu a "B" na imagem): o fundo é a cor do estado a 14%, sem a
    sombra do cartão; o corpo vai na cor do texto, a 16 com a linha de 1,5 (a do desenho, 1,6, no degrau mais perto — ADR-0088), e o título em negrito na cor do estado. O
    padrão continua o de cartão. O título é o tom com 25% da cor do texto: puro, o azul (info) no claro media 4,07:1 no
@@ -3277,7 +3280,10 @@ img,svg { display:block; }
 .table.table-rows thead th::after { content:none; }
 .table.table-rows tbody :is(td,th) { block-size:calc(var(--target-min) + var(--space-2) + var(--space-05)); padding-block:0; border-bottom:0; background:transparent;
   transition:background-color var(--duration-fast); }
-.table.table-rows tbody tr > :first-child { border-radius:var(--radius-full) 0 0 var(--radius-full); padding-inline-start:var(--space-1); }
+.table.table-rows tbody tr > :first-child { border-radius:var(--radius-full) 0 0 var(--radius-full); }
+/* Os 4 são só para a primeira célula que começa com foto ou caixa de marcar (o desenho redondo encosta na curva); o
+   texto fica nos 16 do cabeçalho. O cabeçalho da coluna de marcar acompanha. */
+.table.table-rows tr > :first-child:has(> :is(input[type="checkbox"],input[type="radio"],.check,.avatar,.avatar-group,img):first-child) { padding-inline-start:var(--space-1); }
 .table.table-rows tbody tr > :last-child { border-radius:0 var(--radius-full) var(--radius-full) 0; padding-inline-end:var(--space-3); }
 .table.table-rows tbody tr > :only-child { border-radius:var(--radius-full); }
 :dir(rtl) .table.table-rows tbody tr > :first-child,[dir="rtl"] .table.table-rows tbody tr > :first-child { border-radius:0 var(--radius-full) var(--radius-full) 0; }
@@ -3688,7 +3694,7 @@ button.tag-main { cursor:pointer; }
   .accordion.accordion-horizontal { flex-direction:column; block-size:auto; }
   .accordion-horizontal > .accordion-item,.accordion-horizontal > .accordion-item[open] { flex:none; }
   .accordion-horizontal > .accordion-item > summary { flex-direction:row; align-items:center; justify-content:flex-start; }
-  .accordion-horizontal > .accordion-item > .accordion-content { padding:var(--space-3); }
+  .accordion-horizontal > .accordion-item > .accordion-content { padding:var(--space-3) var(--space-5) var(--space-5); }
 }
 @media (prefers-reduced-motion:reduce) { .accordion-horizontal > .accordion-item { transition:none; } }
 @media (hover:hover) { .accordion-surface > .accordion-item:not([open]) > summary:hover:not([aria-disabled="true"]) { background:var(--secondary); } }
@@ -3806,7 +3812,7 @@ button.tag-main { cursor:pointer; }
 @media (forced-colors:active) { .demo.demo-stacked[data-collapsed] > .demo-code .code-block-wrap { -webkit-mask-image:none; mask-image:none; } }
 .demo-stacked-toggle { --step-fs:var(--text-xs); position:absolute; inset-block-end:var(--space-2); inset-inline-start:50%; translate:-50% 0; z-index:3;
   font-weight:var(--weight-medium); box-shadow:var(--shadow-sm); }
-.copy-code { position:absolute; top:var(--space-3); inset-inline-end:var(--space-3); z-index:1; }
+.copy-code { position:absolute; top:var(--space-2); inset-inline-end:var(--space-3); z-index:1; }
 /* O fim da linha fica fora do botão de copiar (achado no 3-A, 23/10/2026): no Quick Start, o `pnpm add` de uma linha
    terminava a 915 e o botão começava a 901 — o fim do comando ficava embaixo dele. O código reserva no fim o lugar do
    botão (a distância da borda, o botão e um vão), e a linha mais longa ROLA antes de chegar nele. Vale para todo bloco
@@ -4069,13 +4075,13 @@ button.tag-main { cursor:pointer; }
 .calendar nav button:active:not(:disabled):not([aria-disabled="true"]) { transform:scale(.95); }
 .calendar nav button:disabled { opacity:var(--opacity-disabled); cursor:not-allowed; }
 .calendar nav svg { width:var(--icon-sm); height:var(--icon-sm); fill:currentColor; }
-.calendar-caption { display:flex; align-items:center; justify-content:flex-start; height:var(--space-6); padding-inline-start:var(--space-05); color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); }
+.calendar-caption { display:flex; align-items:center; justify-content:flex-start; height:var(--control-h-md); padding-inline-start:var(--space-05); color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); }
 /* Estas três já foram um DESFAZIMENTO: `width:auto`, `min-width:0`, `height:auto` e
    `border-bottom:0` existiam só para anular a regra de elemento da seção de dados. A regra foi
    escopada em 02/08/2026 e o antídoto saiu junto — corrigir onde nasce, não onde dói.
    O `padding:0` FICA, e não é antídoto: é o 1px que o NAVEGADOR dá a `<td>`/`<th>`. Tirá-lo
    junto com o resto engordou a célula para 38px e a grade para 266px — medido, e voltado. */
-.calendar table { border-collapse:collapse; margin-block-start:var(--space-4); }
+.calendar table { border-collapse:collapse; margin-block-start:var(--space-1); }
 .calendar th { padding:0 0 var(--space-2); text-align:center; color:var(--muted-foreground); font-size:var(--text-xs); font-weight:var(--weight-medium); }
 .calendar td { padding:0; text-align:center; }
 .calendar td button { display:flex; align-items:center; justify-content:center; width:var(--control-h-md); height:var(--control-h-md); border:0; border-radius:var(--radius-full); background:transparent; color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); font-variant-numeric:tabular-nums; cursor:pointer; }
@@ -4119,6 +4125,7 @@ button.tag-main { cursor:pointer; }
 .calendar td.calendar-preview-middle:last-child { border-start-end-radius:var(--radius-full); border-end-end-radius:var(--radius-full); }
 .calendar td[data-outside]:is(.calendar-preview-middle,.calendar-preview-start,.calendar-preview-end) { background:transparent; }
 .message { display:grid; grid-template-columns:auto minmax(0,1fr); gap:var(--space-3); } .message-bubble { padding:var(--space-3) 14px; border-radius:var(--radius-xs) var(--radius-lg) var(--radius-lg) var(--radius-lg); background:var(--secondary); } .message-bubble p { margin:0; }
+.message:has(> span:empty:first-child) { column-gap:0; }
 /* Chat React (Fase 5.4): estrutura fixa em classe, não inline (auditoria 18/07, M14). */
 .message-status { display:flex; align-items:center; flex-wrap:wrap; gap:var(--space-3); margin-block-start:var(--space-2); }
 .message-composer { display:flex; align-items:center; gap:var(--space-3); flex-wrap:nowrap; } .message-composer .input-group { flex:1; min-width:0; }
@@ -5535,8 +5542,9 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .trace-span[data-error] .trace-bar { background:var(--danger-400); }
 
 .health-matrix { display:grid; grid-template-columns:repeat(auto-fill,minmax(12rem,1fr)); gap:var(--space-3); margin:0; padding:0; list-style:none; }
-.health-cell { display:grid; gap:var(--space-1); padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }
-.health-name { font-weight:var(--weight-medium); }
+.health-cell { display:grid; align-content:start; gap:var(--space-1); padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }
+/* O nome tem a mesma letra quando se escolhe (é um botão) e quando não. */
+.health-name { font-size:var(--text-sm); font-weight:var(--weight-medium); }
 
 /* H.e — custo e memória.
    O número total é a métrica total da referência, e ele é UMA linha de arranjo: a escala
@@ -5676,7 +5684,7 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .health-matrix[data-gliding] .health-cell[data-selected] { background:var(--card); }
 .health-highlight { position:absolute; top:0; left:0; border-radius:var(--radius-card); background:color-mix(in oklab,var(--primary) 14%,transparent); pointer-events:none; }
 .health-cell:has(> .health-select) { position:relative; }
-.health-select { appearance:none; margin:0; padding:0; border:0; background:none; color:inherit; font:inherit; text-align:start; cursor:pointer; }
+.health-select { appearance:none; margin:0; padding:0; border:0; background:none; color:inherit; font-family:inherit; line-height:inherit; text-align:start; cursor:pointer; }
 .health-select::after { content:""; position:absolute; inset:0; border-radius:inherit; }
 .health-select:focus-visible { outline:none; }
 .health-cell:has(> .health-select:focus-visible) { outline:var(--focus-width) solid var(--focus-strong); outline-offset:var(--focus-offset); }
