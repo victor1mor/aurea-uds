@@ -158,7 +158,7 @@ export function mapaDoSite(arquivos, data) {
 
 /** A data da versão no `CHANGELOG.md`; sem a seção datada dela (versão em construção), a da versão datada mais nova. */
 export function dataDaVersao(changelog, versao) {
-  const datas = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\] — (\d{4}-\d{2}-\d{2})/gm)];
+  const datas = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+(?:-rc\.\d+)?)\] — (\d{4}-\d{2}-\d{2})/gm)];
   const data = (datas.find((m) => m[1] === versao) ?? datas[0])?.[2];
   if (!data) throw new Error("o CHANGELOG.md não tem nenhuma versão com data");
   return data;

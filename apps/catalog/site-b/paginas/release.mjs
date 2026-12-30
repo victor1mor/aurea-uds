@@ -43,7 +43,8 @@ export default function release(site, r) {
   const doc = site.docPage(r, {area: "releases"});
   const prosa = achar(doc.node, e => e.type === A.Prose);
   const {prev, next} = site.vizinhos("releases", r.arquivo);
-  const ultima = site.releases[0]?.versao === r.versao;
+  const ultima = site.ultimaEstavel?.versao === r.versao;
+  const candidata = r.versao.includes("-rc.");
   const node = h("div", {className: "g1-b rel-b"},
     abertura(site, {
       trilha: ["Releases", `v${r.versao}`], titulo: r.title, lede: r.description, classe: "rel-palco rel-palco-nota",
@@ -51,6 +52,7 @@ export default function release(site, r) {
         h(A.Button, {size: "lg", variant: "tertiary", leadingIcon: "arrow-up-right", href: `${REPO}/blob/main/CHANGELOG.md`, ...site.NOVA_ABA}, "Changelog on GitHub")),
       selos: h(Fragment, null,
         ultima ? h(A.Badge, {variant: "primary", emphasis: "solid", size: "lg"}, "Latest") : null,
+        candidata ? h(A.Badge, {tone: "info", size: "lg"}, "Release candidate") : null,
         h(A.Badge, {size: "lg", className: "g1-selo-mono"}, h("time", {dateTime: r.date}, dataLonga(r.date)))),
       extra: seloDaNota(site, r),
       lado: caixaDeAtualizar(site, r),

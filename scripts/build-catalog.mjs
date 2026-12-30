@@ -178,7 +178,7 @@ const publicados = new Set(JSON.parse(readFileSync(join(root, "scripts/released-
 // nota já é cobrada pelo check 31, então o selo não se escreve à mão e não envelhece sozinho.
 const changelog = readFileSync(join(root, "CHANGELOG.md"), "utf8");
 const secaoAtual = (() => {
-  const ini = changelog.search(/^## \[\d+\.\d+\.\d+\] — em construção/m);
+  const ini = changelog.search(/^## \[\d+\.\d+\.\d+(?:-rc\.\d+)?\] — em construção/m);
   if (ini < 0) return "";
   const fim = changelog.slice(ini + 1).search(/^## \[/m);
   return fim < 0 ? changelog.slice(ini) : changelog.slice(ini, ini + 1 + fim);
@@ -1435,22 +1435,27 @@ function saudePage() {
 // sozinha no npm entra DENTRO da nota de quem a publicou ("## Includes v0.12.0"), como a referência faz com uma beta dela.
 // O comando de atualizar e os links o gerador põe: escritos à mão em 51 notas, um errava.
 const relDir = join(contentDir, "releases");
-const comparar = (a, b) => { const x = a.split(".").map(Number), y = b.split(".").map(Number);
-  for (let i = 0; i < 3; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
+// Uma versão é X.Y.Z ou a candidata X.Y.Z-rc.N, que vem antes da final (1.0.0-rc.1 < 1.0.0-rc.2 < 1.0.0).
+const chaveDaVersao = v => { const [base, rc] = v.split("-rc.");
+  return [...base.split(".").map(Number), rc === undefined ? 1 : 0, Number(rc ?? 0)]; };
+const comparar = (a, b) => { const x = chaveDaVersao(a), y = chaveDaVersao(b);
+  for (let i = 0; i < 5; i++) if (x[i] !== y[i]) return x[i] - y[i]; return 0; };
 const slugVersao = v => `v${v.replaceAll(".", "-")}`;
 const releases = (existsSync(relDir) ? readdirSync(relDir).filter(f => f.endsWith(".md")) : []).map(f => {
   const texto = readFileSync(join(relDir, f), "utf8");
   const doc = lerDoc(texto, `content/releases/${f}`);
   const versao = doc.title.replace(/^v/, "");
-  if (!/^\d+\.\d+\.\d+$/.test(versao) || `${slugVersao(versao)}.md` !== f) throw new Error(`content/releases/${f}: o título "${doc.title}" não é a versão do nome do arquivo`);
+  if (!/^\d+\.\d+\.\d+(?:-rc\.\d+)?$/.test(versao) || `${slugVersao(versao)}.md` !== f) throw new Error(`content/releases/${f}: o título "${doc.title}" não é a versão do nome do arquivo`);
   if (!doc.date) throw new Error(`content/releases/${f}: falta a "date"`);
   const incluidas = doc.blocos.filter(b => b.tipo === "h2" && /^Includes v/.test(b.rotulo))
     .map(b => ({versao: b.rotulo.replace(/^Includes v/, ""), id: b.id}));
   return {...doc, nome: f.replace(/\.md$/, ""), arquivo: `release-${slugVersao(versao)}.html`, versao, texto, incluidas};
 }).sort((a, b) => comparar(b.versao, a.versao));
+// A "Latest" é a versão final mais nova: a candidata aparece na lista, e nunca como a última.
+const ultimaEstavel = releases.find(r => !r.versao.includes("-rc.")) ?? releases[0];
 // A TRAVA: toda versão com data no CHANGELOG tem nota (a própria, ou dentro da de quem a publicou), com a MESMA data; e
 // nota sem versão no CHANGELOG não existe. A "em construção" não tem data, e fica fora até sair.
-const versoesDoChangelog = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+)\] — (\d{4}-\d{2}-\d{2})/gm)].map(m => ({versao: m[1], date: m[2]}));
+const versoesDoChangelog = [...changelog.matchAll(/^## \[(\d+\.\d+\.\d+(?:-rc\.\d+)?)\] — (\d{4}-\d{2}-\d{2})/gm)].map(m => ({versao: m[1], date: m[2]}));
 for (const c of versoesDoChangelog) {
   const propria = releases.find(r => r.versao === c.versao);
   if (!propria && !releases.some(r => r.incluidas.some(i => i.versao === c.versao))) {
@@ -1496,10 +1501,10 @@ function releasesPage() {
   const dentro = (i, pai) => [{tipo: "h3", id: slugVersao(i.versao), rotulo: `v${i.versao}`, texto: [{t: `v${i.versao}`}]},
     {tipo: "p", texto: [{t: `Released inside v${pai.versao}.`}]},
     {tipo: "p", texto: [{link: `Read the notes in v${pai.versao}`, href: `./${pai.arquivo}#${i.id}`}]}];
-  blocos.push(titulo("latest-release", "Latest Release"), ...(releases[0] ? entrada(releases[0]) : []));
+  blocos.push(titulo("latest-release", "Latest Release"), ...(ultimaEstavel ? entrada(ultimaEstavel) : []));
   blocos.push(titulo("all-releases", "All Releases"));
-  for (const [k, r] of releases.entries()) {
-    if (k > 0) blocos.push(...entrada(r));
+  for (const r of releases) {
+    if (r !== ultimaEstavel) blocos.push(...entrada(r));
     for (const i of r.incluidas) blocos.push(...dentro(i, r));
   }
   const doc = {title: "All Releases", description: "Every update to Aurea: what is new, what changed, what was fixed and what may break.",
@@ -3296,7 +3301,7 @@ for (const f of existsSync(join(siteBDir, "paginas")) ? readdirSync(join(siteBDi
 // As ferramentas que uma página do site B usa — as mesmas das páginas de hoje.
 const site = {importLine, importDe, importsDe, nomeDoComponente, arquivoInteiro, h, Fragment, A, REPO, SITE, NOVA_ABA, slug, alfabetico, pedacos, lerLinha, linhaMd, paraTexto, paraMarkdown, acoesDaPagina,
   cabecaDaPagina, anteriorProximo, textoParaCopiar, vizinhos, demoBlock, blocoDeTile, secaoB, identidade, razaoDoTexto,
-  contrasteEntre, hexDoToken, tokensDoc, tokensCss, medidas, fichas, componentes, fichasDeHook, familiasDeComponentes, linhasDeVersao, regrasDirRtl, docs, DOCS, releases, patterns, blocks, archetypeIds, recipeTitle, contract,
+  contrasteEntre, hexDoToken, tokensDoc, tokensCss, medidas, fichas, componentes, fichasDeHook, familiasDeComponentes, linhasDeVersao, regrasDirRtl, docs, DOCS, releases, ultimaEstavel, patterns, blocks, archetypeIds, recipeTitle, contract,
   nativos, paginaNativa, componentsIndex, docPage, componentPage, releasesPage, releasePage, patternsIndex,
   patternPage, telaDeApp, blocksIndex, blockPage, recipesIndex, recipePage, hooksPage, tokensPage, introducaoB};
 const pagina = (chave, padrao, ...args) => siteBPaginas[chave] ? siteBPaginas[chave](site, ...args) : padrao(...args);
