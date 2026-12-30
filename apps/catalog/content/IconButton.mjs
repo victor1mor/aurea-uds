@@ -112,7 +112,7 @@ export default {
         valores: ["solid", "soft", "outline", "ghost", "link", "nav"], estilo: row,
         codigo: v => `<IconButton icon="star" label="Appearance ${v}" appearance="${v}" />`,
         peca: v => h(IconButton, {icon: "star", label: `Appearance ${v}`, appearance: v})}),
-      cada({titulo: "Tones", descricao: "What the colour means; every tone works with every appearance. Here, solid.",
+      cada({titulo: "Tones", descricao: "What the color means; every tone works with every appearance. Here, solid.",
         valores: ["neutral", "brand", "info", "success", "warning", "danger"], estilo: row,
         codigo: v => `<IconButton icon="star" label="Tone ${v}" appearance="solid" tone="${v}" />`,
         peca: v => h(IconButton, {icon: "star", label: `Tone ${v}`, appearance: "solid", tone: v})}),
@@ -122,15 +122,15 @@ export default {
         peca: v => h(IconButton, {icon: "star", label: `Variant ${v}`, variant: v})}),
       cada({titulo: "Every size", descricao: "The control scale; on a touch screen every size keeps a 44 target.",
         valores: ["xs", "sm", "md", "lg", "xl"], estilo: row,
-        codigo: v => `<IconButton icon="star" label="Size ${v}" size="${v}" />`,
-        peca: v => h(IconButton, {icon: "star", label: `Size ${v}`, size: v})}),
+        codigo: v => `<IconButton icon="star" label="Size ${v}" size="${v}" variant="secondary" />`,
+        peca: v => h(IconButton, {icon: "star", label: `Size ${v}`, size: v, variant: "secondary"})}),
       {
         title: "Finishes",
         description: "The Button's finishes, chosen by the app: glow under the primary one, ring around a soft-filled one.",
-        code: '<IconButton icon="plus" label="Add" variant="primary" glow />\n<IconButton icon="star" label="Favourite" appearance="soft" tone="brand" ring />',
+        code: '<IconButton icon="plus" label="Add" variant="primary" glow />\n<IconButton icon="star" label="Favorite" appearance="soft" tone="brand" ring />',
         render: () => h("div", {style: row},
           h(IconButton, {icon: "plus", label: "Add", variant: "primary", glow: true}),
-          h(IconButton, {icon: "star", label: "Favourite", appearance: "soft", tone: "brand", ring: true})),
+          h(IconButton, {icon: "star", label: "Favorite", appearance: "soft", tone: "brand", ring: true})),
       },
       {
         title: "Finishes for a whole area",
@@ -142,7 +142,7 @@ const [ring, setRing] = useState(true);
 
 <Cluster data-glow={String(glow)} data-ring={String(ring)}>
   <IconButton variant="primary" icon="plus" label="Add" onPress={add} />
-  <IconButton appearance="soft" tone="brand" icon="star" label="Favourite" onPress={favourite} />
+  <IconButton appearance="soft" tone="brand" icon="star" label="Favorite" onPress={favorite} />
   <IconButton appearance="soft" tone="brand" ring={false} icon="bell" label="Alerts" onPress={alerts} />
   <IconButton variant="primary" glow={false} icon="check" label="Done" onPress={done} />
   <IconButton quiet icon="gear" label="Settings" onPress={openSettings} />

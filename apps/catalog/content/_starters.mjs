@@ -34,7 +34,7 @@ import {cada, eixo} from "./_eixos.mjs";
 // Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
 import {Pedido, CodigoDeVerificacao, SenhaNova} from "./_campos-vivos.mjs";
 // Auditoria Codex, lote C, grupos W4 e W5 (11/12/2026): o leiaute e o texto que funcionam como num app.
-import {VitrineDeProdutos, DozeColunas, FotoAteABorda, ListaDeArtigos, PagamentoRecusado, PlanosQueSobem, BuscaVazia, AlinhamentoDoTexto, PerfilCarregando, ColunaEstreita, ColunaDeValores} from "./_leiaute-vivo.mjs";
+import {VitrineDeProdutos, DozeColunas, FotoAteABorda, ListaDeArtigos, PagamentoRecusado, PlanosQueSobem, BuscaVazia, AlinhamentoDoTexto, PerfilCarregando, ColunaEstreita, ColunaDeValores, ListaQueReordena, CamadaDoApp} from "./_leiaute-vivo.mjs";
 // Auditoria Codex, lote C2, grupos W7 e W8 (11/12/2026): as listas que carregam, os avisos e a navegação, funcionando.
 import {ConversaLonga, GaleriaQueCarrega, PainelQueAguenta, EventosAoVivo} from "./_listas-vivas.mjs";
 import {FaixaSemControles, CarrosselSozinho, PaletaSemDica, JanelaQueSegura, VideoParado, BarraDeMenus, BuscaQueEspera, PedidosComChip} from "./_avisos-vivos.mjs";
@@ -72,6 +72,10 @@ const CHIP_GRUPOS = [
 // O LIMITE DA PEÇA NA CAIXA (06/11/2026): `--demo-limite`, 30rem na largura normal; no modo "Full width" o site o põe
 // em 100% (`_tela-cheia.js`), e a peça ocupa a caixa — antes a caixa crescia e a peça ficava nos 480 (o desenho do
 // FigCraft aprovado pelo Victor). O número continua aqui como reserva: fora do site, nada muda.
+// A régua a um terço (item 47): a caixa do exemplo tem menos de 640, e os tamanhos de largura saíam todos iguais. Os
+// tokens de largura ficam três vezes menores só dentro do exemplo; o texto continua do tamanho normal.
+const REGUA_A_UM_TERCO = {"--breakpoint-sm": "213px", "--breakpoint-md": "256px", "--breakpoint-lg": "341px",
+  "--breakpoint-xl": "427px", "--breakpoint-2xl": "512px", "--docs-width": "277px"};
 export const wide = {width: "min(var(--demo-limite, 30rem),100%)"};
 // O mesmo limite, para peça que tem a largura do conteúdo (21/10/2026): a caixa encolhe até ela e o painel a
 // centraliza. Com `wide`, a lista curta ficava encostada à esquerda de uma caixa de 30rem (o Victor apontou).
@@ -178,7 +182,11 @@ const cascaDeApp = (titulo, descricao, props) => ({
 });
 const janelas = ({titulo, descricao, Comp, prop, valores, props, codigo}) => ({
   title: titulo, description: descricao,
-  code: valores.map(codigo).join("\n"),
+  // Cada valor com o botão que abre a janela dele (item 36): copiado, o exemplo abre e fecha como o desenho ao lado.
+  code: (valores.every(v => typeof v === "boolean") ? 'const lines = Array.from({length: 40}, (_, n) => <p key={n}>Event {n + 1}: a line of the log.</p>);\n' : "")
+    + "const [open, setOpen] = useState<string | null>(null);\n\n"
+    + valores.map(v => `<Button variant="secondary" onPress={() => setOpen("${v}")}>${typeof v === "boolean" ? `scroll={"{${v}}"}` : v}</Button>\n`
+      + codigo(v).replace("open={open}", `open={open === "${v}"}`).replaceAll("{close}", "{() => setOpen(null)}").replaceAll("{confirm}", "{() => setOpen(null)}")).join("\n"),
   render: () => h(CadaJanela, {Comp, prop, valores, props}),
 });
 // O lote 130 (01/12/2026): o `isLoading` do `Skeleton` — a caixa e o conteúdo se revezam no mesmo lugar.
@@ -263,6 +271,17 @@ function AbrePaletaDesativada() {
       {id: "delete", label: "Delete", icon: "trash", kbd: "Del", disabled: true, run: fecha},
       {id: "duplicate", label: "Duplicate", icon: "copy", kbd: "D", run: fecha}]}));
 }
+// As palavras escondidas (item 53): o nome do comando é um, a pessoa digita outro.
+function AbrePaletaComPalavras() {
+  const [open, setOpen] = useState(false);
+  const fecha = () => setOpen(false);
+  return h(Fragment, null,
+    h(A.Button, {leadingIcon: "magnifying-glass", onClick: () => setOpen(true)}, "Search by another word"),
+    h(A.CommandPalette, {open, onClose: fecha, placeholder: "Try “logout” or “dark”", items: [
+      {id: "invite", label: "Invite a teammate", icon: "user-plus", keywords: ["add user", "member"], run: fecha},
+      {id: "look", label: "Appearance", icon: "palette", keywords: ["dark mode", "theme"], run: fecha},
+      {id: "out", label: "Sign out", icon: "sign-out", keywords: ["logout", "exit"], run: fecha}]}));
+}
 // A busca grande (o site B, 0.54.0): os mesmos itens com descrição e a cor do círculo, a prévia do ativo e o pé.
 function AbrePaletaGrande() {
   const [open, setOpen] = useState(false);
@@ -275,6 +294,12 @@ function AbrePaletaGrande() {
       {id: "theme", label: "Theming", description: "Brands, themes and densities.", icon: "palette", tone: "green", group: "Getting Started", run: fecha}],
       preview: (item) => h("div", {style: {display: "grid", gap: "var(--space-2)"}}, h("strong", null, item.label), h("span", null, item.description)),
       footer: h("span", {className: "muted"}, "Footer content from the app")}));
+}
+function AvisosLidos() {
+  const [items, setItems] = useState([
+    {id: "1", title: "Build passed", time: "2m", group: "Today", read: false},
+    {id: "2", title: "New member", time: "1h", group: "Today", read: true}]);
+  return h(A.NotificationCenter, {items, onMarkAllRead: () => setItems(items.map((item) => ({...item, read: true})))});
 }
 function AbreCasca() {
   const [open, setOpen] = useState(false);
@@ -316,7 +341,13 @@ function MostraGlifo() {
 }
 function UsaAviso() {
   const toast = A.useToast();
-  return h(A.Button, {onClick: () => toast.add({title: "Saved", type: "success"})}, "Save");
+  const send = () => new Promise((done) => setTimeout(done, 1500));
+  return h(A.Cluster, null,
+    h(A.Button, {onPress: () => toast.add({title: "Saved", type: "success"})}, "Save"),
+    h(A.Button, {variant: "secondary", onPress: () => toast.add({title: "Conversation deleted",
+      actionProps: {children: "Undo", onClick: () => toast.add({title: "Restored"})}})}, "Delete"),
+    h(A.Button, {variant: "secondary", onPress: () => toast.promise(send(),
+      {loading: "Sending…", success: "Sent", error: "Could not send"})}, "Send"));
 }
 
 // A "foto" das páginas de imagem e de galeria (e da abertura, `patterns/Section.mjs`): SVG em data URI, porque o catálogo é gerado e
@@ -375,7 +406,7 @@ export default {
       eixo({titulo: "Variants", descricao: "How serious it is. danger interrupts the screen reader (role=alert); the others wait for a pause (role=status).",
         Comp: A.Alert, nome: "Alert", prop: "variant", valores: ["info", "success", "warning", "danger", "accent"],
         estilo: {display: "grid", gap: "var(--space-3)", ...wide}, filho: (v) => `A ${v} alert.`}),
-      eixo({titulo: "Appearance", descricao: "card is the card surface, the default. soft fills the alert with the state colour at 14%, with no shadow and the body at 16 in the text colour.",
+      eixo({titulo: "Appearance", descricao: "card is the card surface, the default. soft fills the alert with the state color at 14%, with no shadow and the body at 16 in the text color.",
         Comp: A.Alert, nome: "Alert", prop: "appearance", valores: ["card", "soft"],
         estilo: {display: "grid", gap: "var(--space-3)", ...wide}, filho: (v) => `A ${v} alert.`}),
       eixo({titulo: "Every state", descricao: "What is happening, apart from how serious it is. Without children, the alert says the state in words of its own.",
@@ -419,7 +450,7 @@ export default {
         + "of its own; sidebarScrollbar=\"visible\" keeps the sidebar's scrollbar showing, instead of only under the pointer.",
         {layout: "app", asideVariant: "floating", sidebarScrollbar: "visible"}),
       cascaDeApp("The top bar that turns solid when scrolled", "topbarScrollEffect=\"solid\": once the page scrolls a "
-        + "little, the top bar takes the solid card colour, on a spring; with topbarBlurred, it stops blurring. Back at the top, it undoes. Scroll inside the frame.",
+        + "little, the top bar takes the solid card color, on a spring; with topbarBlurred, it stops blurring. Back at the top, it undoes. Scroll inside the frame.",
         {layout: "app", topbarVariant: "flush", topbarScrollEffect: "solid"}),
       cascaDeApp("The top bar that folds when scrolled", "topbarScrollEffect=\"compact\": once the page scrolls a little, "
         + "the top bar folds to the smaller height, on a spring; back at the top, it unfolds. Scroll inside the frame.",
@@ -466,8 +497,9 @@ export default {
   AureaProvider: {
     description: "Configuration for the whole app, once: where the icon sprite lives, the "
       + "text direction and the UI strings. It renders no box of its own.",
-    code: `<AureaProvider spriteUrl="/assets/aurea-icons.svg" direction="ltr" strings={{close: "Fechar"}}>
-  <App />
+    code: `<AureaProvider spriteUrl="/aurea-icons.svg" direction="ltr" strings={{close: "Fechar"}}>
+  <Icon name="check" />
+  <span>Icons resolve through the provider.</span>
 </AureaProvider>`,
     // Sem um SEGUNDO provedor (21/10/2026): a caixa já mora sob o do site, e cada provedor monta a sua região de avisos
     // — com a parte viva, a página ganhava duas com o mesmo nome (o `landmark-unique` do axe). O ícone que resolve é o
@@ -540,7 +572,7 @@ export default {
       h(A.Avatar, {fallback: "B", tone: "info", emphasis: "soft"}),
       h(A.Avatar, {fallback: h(A.Icon, {name: "floppy-disk"}), tone: "warning", emphasis: "soft"})),
     examples: [
-      eixo({titulo: "Tones", descricao: "The colour of the fallback, with soft emphasis: the tone tints the circle and the letters stay readable.",
+      eixo({titulo: "Tones", descricao: "The color of the fallback, with soft emphasis: the tone tints the circle and the letters stay readable.",
         Comp: A.Avatar, nome: "Avatar", prop: "tone", valores: ["neutral", "brand", "info", "success", "warning", "danger"],
         base: {fallback: "AU", emphasis: "soft"}}),
       eixo({titulo: "Sizes", descricao: "Three sizes from the control scale.", Comp: A.Avatar, nome: "Avatar", prop: "size",
@@ -548,9 +580,11 @@ export default {
     ],
   },
   Banner: {
-    code: `<Banner variant="success" title="Saved" icon="check" onDismiss={() => setShown(false)}>
+    code: `const [shown, setShown] = useState(true);
+
+{shown && <Banner variant="success" title="Saved" icon="check" onDismiss={() => setShown(false)}>
   Your changes are live.
-</Banner>`,
+</Banner>}`,
     render: () => h("div", {style: wide}, h(A.Banner, {variant: "success", title: "Saved",
       icon: "check", onDismiss: () => {}}, "Your changes are live.")),
 
@@ -599,7 +633,7 @@ export default {
   </Card.Content>
   <Card.Footer>
     <Button variant="primary">Save</Button>
-    <Button>Cancel</Button>
+    <Button variant="tertiary">Cancel</Button>
   </Card.Footer>
 </Card>`,
     render: () => h("div", {style: wide}, h(A.Card, null,
@@ -607,9 +641,9 @@ export default {
         h(A.Card.Title, null, "A floating surface"),
         h(A.Card.Description, null, "Radius 22px, no line, no shadow stack.")),
       h(A.Card.Content, null, h("p", {style: {margin: 0}}, "The parts are optional: a card can hold anything.")),
-      h(A.Card.Footer, null, h(A.Button, {variant: "primary"}, "Save"), h(A.Button, null, "Cancel")))),
+      h(A.Card.Footer, null, h(A.Button, {variant: "primary"}, "Save"), h(A.Button, {variant: "tertiary"}, "Cancel")))),
     examples: [
-      cada({titulo: "Variants", descricao: "base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand colour, always with its button (action), the same as fill=\"brand\" (the native name).",
+      cada({titulo: "Variants", descricao: "base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand color, always with its button (action), the same as fill=\"brand\" (the native name).",
         valores: ["base", "raised", "interactive", "inset", "outline", "selected", "danger", "contrast", "brand"],
         estilo: {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(10rem, 1fr))", gap: "var(--space-3)", width: "100%"},
         // O cartão amarelo leva sempre o botão (`action`, a regra do celular — o lote 145; a ficha do Card).
@@ -618,7 +652,7 @@ export default {
           : `<Card variant="${v}">variant ${v}</Card>`,
         peca: (v) => h(A.Card, v === "interactive" ? {variant: v, render: h("a", {href: "#"})}
           : v === "brand" ? {variant: v, action: h(A.Button, {tone: "neutral"}, "Upgrade")} : {variant: v}, `variant ${v}`)}),
-      cada({titulo: "Brand fill", descricao: "fill=\"brand\" paints the whole card in the brand colour, with the ink on top — for the one card that leads a row.",
+      cada({titulo: "Brand fill", descricao: "fill=\"brand\" paints the whole card in the brand color, with the ink on top — for the one card that leads a row.",
         valores: ["brand"],
         estilo: {display: "grid", inlineSize: "min(100%, 16rem)"},
         codigo: (v) => `<Card fill="${v}">\n  <Card.Title>Props</Card.Title>\n  <Card.Description>appearance, tone, variant, size</Card.Description>\n</Card>`,
@@ -664,8 +698,9 @@ export default {
       },
       {
         title: "A danger stroke on top",
-        description: "accent=\"danger\" draws the red stroke over a declined payment; the title still says what happened, so the colour adds nothing a reader needs. Try again: the stroke turns to success.",
+        description: "accent=\"danger\" draws the red stroke over a declined payment; the title still says what happened, so the color adds nothing a reader needs. Try again: the stroke turns to success.",
         code: `const [state, setState] = useState("failed");
+const retry = () => { setState("busy"); setTimeout(() => setState("paid"), 1500); };   // your own request
 
 {state === "paid" ? (
   <Card accent="success">
@@ -685,9 +720,14 @@ export default {
         code: `const [plan, setPlan] = useState("");
 
 <Grid min="xs">
-  <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Starter")} />}>Starter · $0</Card>
-  <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Team")} />}>Team · $12</Card>
-  <Card variant="interactive" lift render={<button type="button" onClick={() => setPlan("Business")} />}>Business · $29</Card>
+  {[["Starter", "$0"], ["Team", "$12"], ["Business", "$29"]].map(([name, price]) => (
+    <Card key={name} variant="interactive" lift render={<button type="button" onClick={() => setPlan(name)} />}>
+      <Stack gap="tight">
+        <Text weight="semibold">{name}</Text>
+        <Text color="muted">{price} a month</Text>
+      </Stack>
+    </Card>
+  ))}
 </Grid>`,
         render: () => h(PlanosQueSobem),
       },
@@ -704,26 +744,42 @@ export default {
     description: "An <img> that reserves its box before the bytes arrive — that is the "
       + "layout-shift fix — and falls back to a named box, keeping the alt text, when they never do.",
     code: `<Image src="/photo.jpg" alt="The product, from the front" ratio="16/9" />
-<Image src="/photo.jpg" alt="The same photo, uncropped" ratio="1/1" fit="contain" />
+<div style={{background: "var(--surface-2)", borderRadius: "var(--radius-card)"}}>
+  <Image src="/photo.jpg" alt="The same photo, uncropped" ratio="1/1" fit="contain" />
+</div>
 <Image src="/home.png" srcDark="/home-dark.png" alt="The app's home screen" frame="phone" />`,
     // GAR-15 (0.28.0): a moldura de celular, genérica, com a captura de cada tema.
     render: () => h("div", {style: {display: "grid", gridTemplateColumns: "1fr 1fr 8rem",
       alignItems: "start", gap: "var(--space-3)", width: "min(36rem,100%)"}},
       h(A.Image, {src: FOTO, alt: "The product, from the front", ratio: "16/9"}),
-      h(A.Image, {src: FOTO, alt: "The same photo, uncropped", ratio: "1/1", fit: "contain"}),
+      // O contain não corta: sobra espaço em cima e embaixo, e a caixa com fundo mostra que é de propósito (item 47).
+      h("div", {style: {background: "var(--surface-2)", borderRadius: "var(--radius-card)"}},
+        h(A.Image, {src: FOTO, alt: "The same photo, uncropped", ratio: "1/1", fit: "contain"})),
       h(A.Image, {src: TELA_CLARA, srcDark: TELA_ESCURA, alt: "The app's home screen", frame: "phone"})),
     examples: [
       {
         title: "When the picture does not load",
         description: "fallback is what shows in place of an image that did not load; fallbackIcon changes the drawing of the "
           + "usual stand-in, or false leaves the box empty. The box keeps the alt as its name. The same prop as the native package.",
-        code: `<Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon="users-three" />
-<Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallback={<span>No photo yet</span>} />
-<Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon={false} />`,
+        code: `<figure>
+  <Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon="users-three" />
+  <figcaption>Own icon</figcaption>
+</figure>
+<figure>
+  <Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallback={<span>No photo yet</span>} />
+  <figcaption>Own text</figcaption>
+</figure>
+<figure>
+  <Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon={false} />
+  <figcaption>Empty box</figcaption>
+</figure>`,
         render: () => h("div", {style: {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(10rem, 1fr))", gap: "var(--space-4)", ...wide}},
-          h(ImagemQuebrada, {src: "data:image/png;base64,AA1=", alt: "Team photo, own drawing", ratio: "4/3", fallbackIcon: "users-three"}),
-          h(ImagemQuebrada, {src: "data:image/png;base64,AA2=", alt: "Team photo, own text", ratio: "4/3", fallback: h("span", null, "No photo yet")}),
-          h(ImagemQuebrada, {src: "data:image/png;base64,AA3=", alt: "Team photo, empty box", ratio: "4/3", fallbackIcon: false})),
+          ...[["Own icon", "AA1=", {alt: "Team photo, own drawing", fallbackIcon: "users-three"}],
+            ["Own text", "AA2=", {alt: "Team photo, own text", fallback: h("span", null, "No photo yet")}],
+            ["Empty box", "AA3=", {alt: "Team photo, empty box", fallbackIcon: false}]].map(([legenda, b, props]) =>
+            h("figure", {key: legenda, style: {margin: 0, display: "grid", gap: "var(--space-2)"}},
+              h(ImagemQuebrada, {src: `data:image/png;base64,${b}`, ratio: "4/3", ...props}),
+              h("figcaption", {className: "muted"}, legenda)))),
       },
     ],
   },
@@ -733,7 +789,15 @@ export default {
   Gallery: {
     description: "A grid of pictures you can pick from. Enlarging opens the Dialog this library "
       + "already has — no second floating surface is born for it.",
-    code: `<Gallery
+    code: `const photos = [
+  {id: "front", src: "/photos/front.jpg", alt: "Front", caption: "Front"},
+  {id: "back", src: "/photos/back.jpg", alt: "Back", caption: "Back"},
+  {id: "inuse", src: "/photos/in-use.jpg", alt: "In use", caption: "In use"},
+  {id: "packaging", src: "/photos/packaging.jpg", alt: "Packaging", caption: "Packaging"},
+];
+const [chosen, setChosen] = useState("back");
+
+<Gallery
   label="Product photos"
   items={photos}
   selected={chosen}
@@ -833,10 +897,10 @@ const [loading, setLoading] = useState(false);
       + "your own editor goes. Aurea does not own the rich text: no bold, no bubble menu, no "
       + "paste handling. That engine stays with you, along with the sanitizing it requires.",
     code: `const [blocks, setBlocks] = useState([
-  {id: "t", kind: "Heading", children: <h2>The joke tax</h2>},
-  {id: "p", kind: "Text", children: <Textarea aria-label="Paragraph" defaultValue="…" />},
+  {id: "t", kind: "Heading", children: <h2>The star that runs away</h2>},
+  {id: "p", kind: "Text", children: <Textarea aria-label="Paragraph" defaultValue="The star leaves when you get close." />},
   {id: "i", kind: "Image", children: (
-    <figure><Image src={photo} alt="The king" ratio="16/9" /><figcaption>The king</figcaption></figure>
+    <figure><Image src="/star.jpg" alt="The star" ratio="16/9" /><figcaption>The star, at rest</figcaption></figure>
   )},
 ]);
 
@@ -858,10 +922,10 @@ const [loading, setLoading] = useState(false);
     render: () => h("div", {style: {width: "min(22rem,100%)"}},
       h(ComOrdem, {componente: A.BlockEditor, lista: "blocks", label: "Article", onRemove: () => {}, blocks: [
         {id: "p", kind: "Text", children: h(A.Textarea, {"aria-label": "Paragraph", rows: 2,
-          defaultValue: "The king came up with a plan."})},
+          defaultValue: "The star leaves when you get close."})},
         {id: "i", kind: "Image", children: h("figure", {style: {margin: 0}},
-          h(A.Image, {src: FOTO, alt: "The king", ratio: "3/1"}),
-          h("figcaption", null, "The king"))}]})),
+          h(A.Image, {src: FOTO, alt: "The star", ratio: "3/1"}),
+          h("figcaption", null, "The star, at rest"))}]})),
   },
   // Prose (L5). O exemplo é JSX à mão, e não Markdown, de propósito: o componente NÃO é o parser,
   // e mostrar um `react-markdown` aqui ensinaria o contrário. O que a prévia prova é que elementos
@@ -870,22 +934,22 @@ const [loading, setLoading] = useState(false);
     description: "The skin for long-form text. Bring your own Markdown renderer; Prose styles the "
       + "elements it produces, and every rule is scoped so it never leaks into the rest of the page.",
     code: `<Prose>
-  <h2>The joke tax</h2>
-  <p>The king thought long and hard, and finally came up with <a href="#">a plan</a>.</p>
-  <blockquote>Everyone enjoys a good joke, so it is only fair that they pay.</blockquote>
-  <ul><li>Puns: 5 coins</li><li>One-liners: 20 coins</li></ul>
+  <h2>The star that runs away</h2>
+  <p>The star on the home page keeps its distance from <a href="#">the pointer</a>. Get close, and it is gone before you can click it.</p>
+  <blockquote>You can chase it. Nobody has caught it yet.</blockquote>
+  <ul><li>Slow pointer: it walks</li><li>Fast pointer: it flies</li></ul>
 </Prose>`,
     render: () => h(A.Prose, null,
-      h("h2", null, "The joke tax"),
-      h("p", null, "The king thought long and hard, and finally came up with ",
-        h("a", {href: "#"}, "a plan"), " — he would tax the jokes in the kingdom."),
-      h("blockquote", null, "Everyone enjoys a good joke, so it is only fair that they pay."),
-      h("ul", null, h("li", null, "Puns: 5 coins"), h("li", null, "One-liners: 20 coins"))),
+      h("h2", null, "The star that runs away"),
+      h("p", null, "The star on the home page keeps its distance from ",
+        h("a", {href: "#"}, "the pointer"), ". Get close, and it is gone before you can click it."),
+      h("blockquote", null, "You can chase it. Nobody has caught it yet."),
+      h("ul", null, h("li", null, "Slow pointer: it walks"), h("li", null, "Fast pointer: it flies"))),
   },
   // ThemeToggle (25/09/2026): a prévia troca o tema do catálogo DE VERDADE — é a prova de que o
   // botão manda no `<html>`, e de que o ícone muda de cor junto (lua escura, sol amarelo).
   ThemeToggle: {
-    description: "The light/dark switch, with colour in the glyph: a dark moon in the light theme, "
+    description: "The light/dark switch, with color in the glyph: a dark moon in the light theme, "
       + "the brand yellow sun in the dark one. It shows where it goes, and its name says so.",
     code: `<ThemeToggle />`,
     render: () => h(A.ThemeToggle, null),
@@ -937,7 +1001,7 @@ const [loading, setLoading] = useState(false);
     examples: [
       {
         title: "Working shimmer",
-        description: "shimmer sweeps a band of light across the words while something works, and marks the text busy. Outside the band the letters are the muted text colour, so the line stays readable. Keep it to one short line; turn it off when the work ends. It stops with reduced motion.",
+        description: "shimmer sweeps a band of light across the words while something works, and marks the text busy. Outside the band the letters are the muted text color, so the line stays readable. Keep it to one short line; turn it off when the work ends. It stops with reduced motion.",
         code: `<Text type="h4" shimmer={working}>
   {working ? "Generating summary" : "Summary ready"}
 </Text>`,
@@ -948,10 +1012,10 @@ const [loading, setLoading] = useState(false);
         filho: (v) => `Role ${v}`, coluna: true}),
       eixo({titulo: "Weights", descricao: "The role keeps its size; weight only changes how heavy it reads. extrabold (800) is for a cover title.",
         Comp: A.Text, nome: "Text", prop: "weight", valores: ["normal", "medium", "semibold", "bold", "extrabold"], filho: (v) => `Weight ${v}`, coluna: true}),
-      eixo({titulo: "Tones", descricao: "The text colour, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",
+      eixo({titulo: "Tones", descricao: "The text color, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",
         Comp: A.Text, nome: "Text", prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `Tone ${v}`, coluna: true}),
       eixo({titulo: "Alignment", descricao: "auto, the default, follows the container. start and end follow the writing direction, so the same value mirrors in a right-to-left page; left and right are the side of the screen, as on native.",
-        Comp: A.Text, nome: "Text", prop: "align", valores: ["auto", "start", "center", "end", "justify", "left", "right"], filho: (v) => `Aligned to ${v}`, coluna: true}),
+        Comp: A.Text, nome: "Text", prop: "align", valores: ["auto", "start", "center", "end", "justify", "left", "right"], filho: (v) => `Aligned to ${v}` + (v === "justify" ? " — every line but the last reaches both edges of the box, so it takes a second line, and here it has one, to show what justify does" : ""), estilo: {display: "grid", gap: "var(--space-3)", width: "100%"}}),
       // O lote 138c deu ao Text da web as opções do nativo (font, leading, tracking, italic); a leva 0.103–0.108 as
       // declara na ficha, e cada valor aparece aqui (a trava do catálogo fiel).
       eixo({titulo: "Fonts", descricao: "The font family, with the native names: ui is Inter, heading is Sora, code is IBM Plex Mono. It wins over the role's font.",
@@ -984,7 +1048,7 @@ const [loading, setLoading] = useState(false);
   Heading: {
     // Do 2 ao 6, e não do 1: uma página tem UM h1, e aqui ele é o título da própria página do
     // catálogo (a varredura cobra). É também a lição da peça — o h1 é o título da tela, uma vez só.
-    description: "A heading, h1 to h6. The level picks both the element and the size, as in the reference library — "
+    description: "A heading, h1 to h6. The level picks both the element and the size — "
       + "keep levels in order, and use level 1 once per page, for its title.",
     code: `<Heading level={2}>This month</Heading>
 <Heading level={3}>By team</Heading>
@@ -998,10 +1062,10 @@ const [loading, setLoading] = useState(false);
     examples: [
       eixo({titulo: "Weights", descricao: "The role keeps its size; weight only changes how heavy it reads. extrabold (800) is for a cover title.",
         Comp: A.Heading, nome: "Heading", base: {level: 3}, prop: "weight", valores: ["normal", "medium", "semibold", "bold", "extrabold"], filho: (v) => `Heading, ${v}`, coluna: true}),
-      eixo({titulo: "Tones", descricao: "The text colour, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",
+      eixo({titulo: "Tones", descricao: "The text color, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",
         Comp: A.Heading, nome: "Heading", base: {level: 3}, prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `Heading, ${v}`, coluna: true}),
       eixo({titulo: "Alignment", descricao: "start and end follow the writing direction, so the same value mirrors in a right-to-left page.",
-        Comp: A.Heading, nome: "Heading", base: {level: 3}, prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `Heading, ${v}`, coluna: true}),
+        Comp: A.Heading, nome: "Heading", base: {level: 3}, prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `Heading, ${v}` + (v === "justify" ? " — every line but the last reaches both edges of the box, so it takes a second line, and here it has one, to show what justify does" : ""), estilo: {display: "grid", gap: "var(--space-3)", width: "100%"}}),
       {
         title: "Cut with an ellipsis",
         description: "truncate keeps the text on one line and cuts it with an ellipsis when the column is too narrow. Turn the narrow column on and off.",
@@ -1030,7 +1094,7 @@ const [loading, setLoading] = useState(false);
     examples: [
       eixo({titulo: "Weights", descricao: "The role keeps its size; weight only changes how heavy it reads. extrabold (800) is for a cover title.",
         Comp: A.Paragraph, nome: "Paragraph", prop: "weight", valores: ["normal", "medium", "semibold", "bold", "extrabold"], filho: (v) => `A paragraph in ${v}.`, coluna: true}),
-      eixo({titulo: "Tones", descricao: "The text colour, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",
+      eixo({titulo: "Tones", descricao: "The text color, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",
         Comp: A.Paragraph, nome: "Paragraph", prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `A paragraph in ${v}.`, coluna: true}),
       eixo({titulo: "Alignment", descricao: "start and end follow the writing direction, so the same value mirrors in a right-to-left page.",
         Comp: A.Paragraph, nome: "Paragraph", prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `A paragraph aligned to ${v}: the weekly report is ready for review, with the figures rounded to the nearest unit and the notes at the end.`, coluna: true}),
@@ -1057,10 +1121,10 @@ const [loading, setLoading] = useState(false);
     examples: [
       eixo({titulo: "Weights", descricao: "The role keeps its size; weight only changes how heavy it reads. extrabold (800) is for a cover title.",
         Comp: A.Code, nome: "Code", prop: "weight", valores: ["normal", "medium", "semibold", "bold", "extrabold"], filho: (v) => `weight-${v}`, coluna: true}),
-      eixo({titulo: "Tones", descricao: "The text colour, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",
+      eixo({titulo: "Tones", descricao: "The text color, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.",
         Comp: A.Code, nome: "Code", prop: "tone", valores: ["default", "muted", "subtle", "primary", "link", "info", "success", "warning", "danger"], filho: (v) => `tone-${v}`, coluna: true}),
       eixo({titulo: "Alignment", descricao: "start and end follow the writing direction, so the same value mirrors in a right-to-left page.",
-        Comp: A.Code, nome: "Code", prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `align-${v}`, coluna: true}),
+        Comp: A.Code, nome: "Code", prop: "align", valores: ["start", "center", "end", "justify"], filho: (v) => `align-${v}` + (v === "justify" ? " — every line but the last reaches both edges of the box, so it takes a second line, and here it has one, to show what justify does" : ""), estilo: {display: "grid", gap: "var(--space-3)", width: "100%"}}),
       // O `numeric` e o `truncate` do `Code` (a auditoria da Codex, 10/12/2026: nenhum exemplo os mostrava, e o `numeric`
       // nem funcionava — ia para o HTML).
       {
@@ -1188,7 +1252,7 @@ const [rotating, setRotating] = useState(false);
       {
         title: "Every tone, in three groups",
         description: "Six tones say how things are, four say what a process is doing, and eight are categories with no "
-          + "meaning of their own. The word inside carries the meaning, never the colour alone.",
+          + "meaning of their own. The word inside carries the meaning, never the color alone.",
         code: `<Stack gap="normal">
   <Cluster>
     ${CHIP_GRUPOS[0].tons.map(([t, n]) => `<Chip tone="${t}">${n}</Chip>`).join("\n    ")}
@@ -1256,11 +1320,13 @@ const [hidden, setHidden] = useState(false);
       + "runs, so one that navigates does not leave the palette over the new screen. For a "
       + "palette whose chrome you compose yourself, the Shell is next door.",
     install: 'import {CommandPalette} from "@aurea-uds/react";',
-    code: `<Button leadingIcon="magnifying-glass" kbd="⌘K" onClick={() => setOpen(true)}>Search</Button>
+    code: `const {toggleTheme} = useAureaTheme();
+
+<Button leadingIcon="magnifying-glass" kbd="⌘K" onClick={() => setOpen(true)}>Search</Button>
 
 <CommandPalette open={open} onClose={() => setOpen(false)} items={[
-  {id: "button", label: "Button", icon: "squares-four", group: "Components", run: () => go("/button")},
-  {id: "close", label: "CloseButton", icon: "squares-four", group: "Components", run: () => go("/close-button")},
+  {id: "button", label: "Button", icon: "squares-four", group: "Components", run: () => location.assign("/button")},
+  {id: "close", label: "CloseButton", icon: "squares-four", group: "Components", run: () => location.assign("/closebutton")},
   {id: "theme", label: "Toggle theme", icon: "moon", kbd: "⌘T", group: "Actions", run: toggleTheme},
 ]} />
 // Items with a group come together under its title; the line under the list teaches the keys.`,
@@ -1271,17 +1337,39 @@ const [hidden, setHidden] = useState(false);
         description: "size=\"lg\" is the site search: a 1024 window, a 52 field with Esc inside, the filters you pass, "
           + "group titles with their count, items with a tinted icon circle and a description, the preview of the active "
           + "item beside the list (it goes below 1240), and your footer next to the keys.",
-        code: `<CommandPalette size="lg" open={open} onClose={close} items={[
+        code: `const run = () => setOpen(false);   // what the command does
+
+<Button leadingIcon="magnifying-glass" onPress={() => setOpen(true)}>Search, large</Button>
+<CommandPalette size="lg" open={open} onClose={() => setOpen(false)} items={[
   {id: "button", label: "Button", description: "The action a person takes.", icon: "cursor-click", tone: "blue", group: "Components", run},
   {id: "theme", label: "Theming", description: "Brands, themes and densities.", icon: "palette", tone: "green", group: "Getting Started", run},
 ]} preview={(item) => <p>{item.description}</p>} footer={<Badge>Web</Badge>} />`,
         render: () => h(AbrePaletaGrande),
       },
       {
+        title: "Hidden search words",
+        description: "keywords are words the search reads and never shows: what people type when they don't know your "
+          + "name for a command. An item that has them is searched by its label, its description and these words, and "
+          + "a match in the label comes first, then one in the description. Without keywords, only the label counts; "
+          + "pass [] to add just the description.",
+        code: `const run = () => setOpen(false);   // what the command does
+
+<Button leadingIcon="magnifying-glass" onPress={() => setOpen(true)}>Search by another word</Button>
+<CommandPalette open={open} onClose={() => setOpen(false)} placeholder="Try “logout” or “dark”" items={[
+  {id: "invite", label: "Invite a teammate", icon: "user-plus", keywords: ["add user", "member"], run},
+  {id: "look", label: "Appearance", icon: "palette", keywords: ["dark mode", "theme"], run},
+  {id: "out", label: "Sign out", icon: "sign-out", keywords: ["logout", "exit"], run},
+]} />`,
+        render: () => h(AbrePaletaComPalavras),
+      },
+      {
         title: "Disabled item",
         description: "disabled on an item keeps it in the list, dimmed, with the not-allowed cursor: neither a click nor "
           + "Enter runs it. Use it for a command that exists but does not apply right now.",
-        code: `<CommandPalette open={open} onClose={close} items={[
+        code: `const run = () => setOpen(false);   // what the command does
+
+<Button leadingIcon="magnifying-glass" onPress={() => setOpen(true)}>Search, with a disabled item</Button>
+<CommandPalette open={open} onClose={() => setOpen(false)} items={[
   {id: "new", label: "New document", icon: "file-text", kbd: "N", run},
   {id: "delete", label: "Delete", icon: "trash", kbd: "Del", disabled: true, run},
   {id: "duplicate", label: "Duplicate", icon: "copy", kbd: "D", run},
@@ -1313,7 +1401,9 @@ const [hints, setHints] = useState(false);
     description: "The window of the palette, with the search field on top: you compose the list, and you own open and "
       + "query. It is a modal dialog — Esc and a click outside call onClose. For the palette with the commands wired "
       + "up, use CommandPalette.",
-    code: `<Button leadingIcon="magnifying-glass" onClick={() => setOpen(true)}>Open palette</Button>
+    code: `const [query, setQuery] = useState("");
+
+<Button leadingIcon="magnifying-glass" onClick={() => setOpen(true)}>Open palette</Button>
 
 <CommandPaletteShell open={open} query={query} onQueryChange={setQuery} onClose={() => setOpen(false)}>
   <div className="menu">
@@ -1359,10 +1449,11 @@ const [hints, setHints] = useState(false);
       + "the reader already had, because it went stale, loses information they were using — the "
       + "same decision DataGrid took.",
     install: 'import {DataState} from "@aurea-uds/react";',
-    code: `<DataState state={query.state} message={query.error} skeleton={<InvoiceSkeleton />}
-  emptyTitle="No invoices" action={<Button variant="primary">New invoice</Button>}>
-  {() => <InvoiceTable rows={query.data} />}
-</DataState>`,
+    code: `<Stack>
+  <DataState state="loading"><p>120 rows</p></DataState>
+  <DataState state="empty" emptyTitle="No invoices"><p>120 rows</p></DataState>
+  <DataState state="stale"><p>120 rows</p></DataState>
+</Stack>`,
     render: () => h("div", {style: {...stack, ...wide}},
       // TRÊS faces e não as quatro: com a de erro junto, a prévia media 374px numa caixa de 354
       // e passava a rolar — a ADR-0002 diz que quem cede é o conteúdo. A face de erro é um Alert,
@@ -1406,14 +1497,14 @@ const [protect, setProtect] = useState(true);
   icon="trash"
   iconTone="danger"
   footer={<><Button variant="tertiary" onClick={() => setOpen(false)}>Cancel</Button>
-    <Button variant="danger" onClick={remove}>Delete</Button></>}
+    <Button variant="danger" onClick={() => setOpen(false)}>Delete</Button></>}
 >
   This removes every component and token in it. It cannot be undone.
 </Dialog>`,
     render: () => h(AbreDialog),
     examples: [
       janelas({titulo: "Placement", descricao: "auto, the default, sits at the bottom on a phone (where the thumb is) and in the "
-        + "centre from 640 up. bottom, center and top fix it in one place on every screen.",
+        + "center from 640 up. bottom, center and top fix it in one place on every screen.",
         Comp: A.Dialog, prop: "placement", valores: ["auto", "bottom", "center", "top"],
         props: (v, fecha) => ({onClose: fecha, title: `Placement ${v}`, children: `This dialog uses placement="${v}".`}),
         codigo: v => `<Dialog open={open} onClose={close} title="Placement ${v}" placement="${v}">…</Dialog>`}),
@@ -1421,7 +1512,7 @@ const [protect, setProtect] = useState(true);
         + "screen.", Comp: A.Dialog, prop: "size", valores: ["xs", "sm", "md", "lg", "xl", "full"],
         props: (v, fecha) => ({onClose: fecha, title: `Size ${v}`, children: `This dialog uses size="${v}".`}),
         codigo: v => `<Dialog open={open} onClose={close} title="Size ${v}" size="${v}">…</Dialog>`}),
-      janelas({titulo: "Icon tones", descricao: "The colour of the circle behind the icon: the state colours, or brand.",
+      janelas({titulo: "Icon tones", descricao: "The color of the circle behind the icon: the state colors, or brand.",
         Comp: A.Dialog, prop: "iconTone", valores: ["neutral", "brand", "info", "success", "warning", "danger"],
         props: (v, fecha) => ({onClose: fecha, title: `Icon tone ${v}`, icon: "info", children: `This dialog uses iconTone="${v}".`}),
         codigo: v => `<Dialog open={open} onClose={close} title="Icon tone ${v}" icon="info" iconTone="${v}">…</Dialog>`}),
@@ -1449,6 +1540,12 @@ const [protect, setProtect] = useState(true);
         title: "It cannot close mid-operation",
         description: "Start the export: while it runs, dismissible={false} holds the window — Escape and a click outside do nothing, and the X is disabled instead of hidden, so the header does not move. When it ends, the window closes as usual.",
         code: `const [running, setRunning] = useState(false);
+const [done, setDone] = useState(0);
+// Stands for your own export: 10% at a time.
+const startExport = () => {
+  setRunning(true);
+  for (let n = 1; n <= 10; n++) setTimeout(() => { setDone(n * 10); if (n === 10) setRunning(false); }, n * 300);
+};
 
 <Button onPress={() => setOpen(true)}>Export the report</Button>
 <Dialog
@@ -1471,11 +1568,14 @@ const [protect, setProtect] = useState(true);
       + "person, disable when they should know it exists and why it is closed. It is not "
       + "security — hiding a button stops nobody from calling the API.",
     install: 'import {AccessGate} from "@aurea-uds/react";',
-    code: `<AccessGate allowed={can("publish")}>
+    code: `const editor = {canPublish: true};   // the person, from your own session
+const reader = {canPublish: false};
+
+<AccessGate allowed={editor.canPublish}>
   <Button variant="primary">Publish</Button>
 </AccessGate>
 
-<AccessGate allowed={can("publish")} mode="disable" reason="Only an editor can publish">
+<AccessGate allowed={reader.canPublish} mode="disable" reason="Only an editor can publish">
   <Button variant="primary">Publish</Button>
 </AccessGate>`,
     render: () => h("div", {style: row},
@@ -1497,17 +1597,17 @@ const [protect, setProtect] = useState(true);
   confirmLabel="Delete"
   destructive
   icon="trash"
-  onConfirm={() => { remove(); setOpen(false); }}
+  onConfirm={() => { /* delete it here */ setOpen(false); }}
   onCancel={() => setOpen(false)}
 />`,
     render: () => h(AbreConfirmDialog),
     examples: [
-      janelas({titulo: "Placement", descricao: "The same four places as Dialog: auto (bottom on a phone, centre from 640 up), "
+      janelas({titulo: "Placement", descricao: "The same four places as Dialog: auto (bottom on a phone, center from 640 up), "
         + "bottom, center and top.", Comp: A.ConfirmDialog, prop: "placement", valores: ["auto", "bottom", "center", "top"],
         props: (v, fecha) => ({title: `Placement ${v}`, description: `This confirmation opens at ${v}.`,
           confirmLabel: "Confirm", onConfirm: fecha, onCancel: fecha}),
         codigo: v => `<ConfirmDialog open={open} title="Placement ${v}" description="This confirmation opens at ${v}." placement="${v}" onConfirm={confirm} onCancel={close} />`}),
-      janelas({titulo: "Icon tones", descricao: "The colour of the circle behind the icon. destructive picks danger on its own.",
+      janelas({titulo: "Icon tones", descricao: "The color of the circle behind the icon. destructive picks danger on its own.",
         Comp: A.ConfirmDialog, prop: "iconTone", valores: ["neutral", "brand", "info", "success", "warning", "danger"],
         props: (v, fecha) => ({title: `Icon tone ${v}`, description: `The circle behind the icon is ${v}.`, icon: "info",
           confirmLabel: "Confirm", onConfirm: fecha, onCancel: fecha}),
@@ -1614,7 +1714,7 @@ const [protect, setProtect] = useState(true);
         code: `<DropdownMenu
   label="Page actions"
   align="end"
-  trigger={<IconButton icon="caret-down" label="More page actions" />}
+  trigger={<Button variant="tertiary" trailingIcon="caret-down">Page actions</Button>}
   items={[
     {kind: "link", label: "View as Markdown", description: "View page as Markdown format", leadingIcon: "file-text", href: "/page.md"},
     {kind: "link", label: "Open in a chat", description: "Ask questions about this page", leadingIcon: "chat-circle",
@@ -1622,7 +1722,7 @@ const [protect, setProtect] = useState(true);
   ]}
 />`,
         render: () => h(A.DropdownMenu, {label: "Page actions", align: "end",
-          trigger: h(A.IconButton, {icon: "caret-down", label: "More page actions"}),
+          trigger: h(A.Button, {variant: "tertiary", trailingIcon: "caret-down"}, "Page actions"),
           items: [{kind: "link", label: "View as Markdown", description: "View page as Markdown format", leadingIcon: "file-text", href: "#"},
             {kind: "link", label: "Open in a chat", description: "Ask questions about this page", leadingIcon: "chat-circle",
               trailingIcon: "arrow-square-out", href: "https://example.com", target: "_blank", rel: "noreferrer"}]}),
@@ -1670,9 +1770,12 @@ const [protect, setProtect] = useState(true);
       + "form library is a dependency here, because marrying one would force every project using "
       + "Aurea to adopt it.",
     install: 'import {Form, Field, Input, Button} from "@aurea-uds/react";',
-    code: `<Form errors={errors} onSubmit={values => save(values)}>
-  <Field label="E-mail" name="email"><Input name="email" type="email" /></Field>
-  <Field label="Display name" name="nickname"><Input name="nickname" /></Field>
+    code: `// What your schema or your API answered, by the name of the field.
+const errors = {email: "An account with this e-mail already exists"};
+
+<Form errors={errors} onSubmit={(values) => console.log(values)}>
+  <Field label="E-mail" name="email"><Input name="email" type="email" defaultValue="team@acme.dev" /></Field>
+  <Field label="Display name" name="nickname"><Input name="nickname" defaultValue="Analyst" /></Field>
   <Button type="submit" variant="primary">Save</Button>
 </Form>`,
     render: () => h("div", {style: wide},
@@ -1700,7 +1803,7 @@ const [protect, setProtect] = useState(true);
       eixo({titulo: "Gap from the spacing scale", descricao: "gap also takes any step of the spacing scale that already exists, " +
           "from \"05\" (2) to \"24\" (96) — the name of the step is the name of the token.",
         Comp: A.Grid, nome: "Grid", prop: "gap", valores: ["05", "1", "2", "3", "4", "5", "6", "7", "8", "10", "12", "16", "20", "24"],
-        base: {min: "xs"}, estilo: {display: "grid", gap: "var(--space-6)", width: "100%"},
+        base: {columns: 3}, estilo: {display: "grid", gap: "var(--space-6)", width: "100%"},
         filho: () => ({codigo: `
   <Card>One</Card>
   <Card>Two</Card>
@@ -1729,7 +1832,7 @@ const [protect, setProtect] = useState(true);
     <Card key={p.name}>
       <Text weight="semibold">{p.name}</Text>
       <Text color="muted">\${p.price}</Text>
-      <Button size="sm" onPress={() => setCart(cart + 1)}>Add to cart</Button>
+      <Button size="sm" variant="tertiary" onPress={() => setCart(cart + 1)}>Add to cart</Button>
     </Card>
   ))}
 </Grid>
@@ -1766,17 +1869,17 @@ const [protect, setProtect] = useState(true);
   // GAR-02 a GAR-05 (06/10/2026): a página de site. A prévia mostra as três peças juntas, porque é
   // assim que elas trabalham: a faixa de ponta a ponta, o container de leitura, e a grade de 12.
   Container: {
-    description: "The reading width of a website page: centred, capped at 1280 by default, with a "
+    description: "The reading width of a website page: centered, capped at 1280 by default, with a "
       + "side gutter of 16 that grows to 32 from the md breakpoint. It goes inside a Section.",
     code: `<Container size="sm">
-  <Card>Content, centred and capped</Card>
+  <Card>Content, centered and capped</Card>
 </Container>`,
     render: () => h("div", {style: {width: "100%"}}, h(A.Container, {size: "sm"},
-      h(A.Card, null, "Content, centred and capped"))),
+      h(A.Card, null, "Content, centered and capped"))),
     examples: [
-      eixo({titulo: "Sizes", descricao: "The cap, on the width scale: sm 640, md 768, lg 1024, xl 1280 (the default), 2xl 1536, docs (the text column of a documentation page) and full, no cap. In this box the larger ones fill the width.",
+      eixo({titulo: "Sizes", descricao: "The cap, on the width scale: sm 640, md 768, lg 1024, xl 1280 (the default), 2xl 1536, docs (the text column of a documentation page) and full, no cap. The widths are drawn at a third here, so the seven fit in the box.",
         Comp: A.Container, nome: "Container", prop: "size", valores: ["sm", "md", "lg", "xl", "2xl", "docs", "full"],
-        estilo: {display: "grid", gap: "var(--space-3)", width: "100%"},
+        estilo: {display: "grid", gap: "var(--space-3)", width: "100%", ...REGUA_A_UM_TERCO},
         filho: (v) => ({codigo: `<Card>size ${v}</Card>`, elemento: h(A.Card, null, `size ${v}`)})}),
     ],
   },
@@ -1785,7 +1888,7 @@ const [protect, setProtect] = useState(true);
       + "theme=\"dark\" makes a dark band inside a light page; nothing of the page's light theme leaks in.",
     code: `<Section theme="dark" aria-labelledby="t-app">
   <Container>
-    <Grid columns={12}>
+    <Grid columns={12} style={{alignItems: "center"}}>
       <Grid.Item span={{base: "12", viewport: {md: "7"}}}>
         <Heading id="t-app" level={2}>A dark band</Heading>
       </Grid.Item>
@@ -1796,7 +1899,7 @@ const [protect, setProtect] = useState(true);
   </Container>
 </Section>`,
     render: () => h("div", {style: {width: "100%"}}, h(A.Section, {theme: "dark", spacing: "sm"},
-      h(A.Container, null, h(A.Grid, {columns: 12},
+      h(A.Container, null, h(A.Grid, {columns: 12, style: {alignItems: "center"}},
         h(A.Grid.Item, {span: {base: "12", viewport: {md: "7"}}}, h("strong", null, "A dark band")),
         h(A.Grid.Item, {span: {base: "12", viewport: {md: "5"}}}, h(A.Button, {variant: "primary-outline"}, "Its own theme")))))),
     examples: [
@@ -1808,9 +1911,11 @@ const [protect, setProtect] = useState(true);
         Comp: A.Section, nome: "Section", prop: "theme", valores: ["light", "dark"], base: {spacing: "sm"},
         estilo: {display: "grid", width: "100%"},
         filho: (v) => ({codigo: `<Container>theme ${v}</Container>`, elemento: h(A.Container, null, `theme ${v}`)})}),
-      eixo({titulo: "Footer widths", descricao: "On the footer, how far the content grows, on the Container's scale. inline is the one-line footer.",
-        Comp: A.Section, nome: "Section", prop: "maxWidth", valores: ["sm", "md", "lg", "xl", "2xl", "docs", "full"],
-        base: {variant: "footer", layout: "inline", legal: "© 2026 Acme"}, estilo: {display: "grid", width: "100%"}}),
+      cada({titulo: "Footer widths", descricao: "On the footer, how far the content grows, on the Container's scale. The widths are drawn at a third here, so the seven fit in the box.",
+        valores: ["sm", "md", "lg", "xl", "2xl", "docs", "full"],
+        estilo: {display: "grid", width: "100%", ...REGUA_A_UM_TERCO},
+        codigo: (v) => `<Section variant="footer" maxWidth="${v}" legal="© 2026 Acme · ${v}" />`,
+        peca: (v) => h(A.Section, {variant: "footer", maxWidth: v, legal: `© 2026 Acme · ${v}`})}),
       {
         title: "An opening that rises",
         description: "With reveal, on load the eyebrow, title, description and actions rise in reading order, and the media after them. "
@@ -1841,8 +1946,8 @@ const [protect, setProtect] = useState(true);
       eixo({titulo: "Sizes", descricao: "From the icon scale; the icon follows the text size when no size is given.",
         Comp: A.Icon, nome: "Icon", prop: "size", valores: ["sm", "md", "lg", "xl"], base: {name: "star"}}),
       {
-        title: "Colour and a name",
-        description: "color paints the drawing; without it, it takes the colour of the text around. label gives the icon a "
+        title: "Color and a name",
+        description: "color paints the drawing; without it, it takes the color of the text around. label gives the icon a "
           + "name for the screen reader — without it the icon is decorative and hidden, which is right when text beside it "
           + "says the same thing. The same prop as the native package.",
         code: `<Icon name="check-circle" color="var(--success-400)" label="Passed" />
@@ -2040,7 +2145,7 @@ const [protect, setProtect] = useState(true);
     code: `<MessageComposer
   icon="chat"
   placeholder="Message the team…"
-  onSend={text => send(text)}
+  onSend={(text) => console.log(text)}
 />`,
     render: () => h("div", {style: wide}, h(A.MessageComposer,
       {placeholder: "Message the team…", onSend: () => {}})),
@@ -2144,22 +2249,24 @@ const [first, last] = range;
     ],
   },
   NotificationCenter: {
-    code: `<NotificationCenter
-  onMarkAllRead={markAll}
-  items={[
-    {id: "1", title: "Build passed", time: "2m", group: "Today"},
-    {id: "2", title: "New member", time: "1h", group: "Today", read: true},
-  ]}
+    code: `const [items, setItems] = useState([
+  {id: "1", title: "Build passed", time: "2m", group: "Today", read: false},
+  {id: "2", title: "New member", time: "1h", group: "Today", read: true},
+]);
+
+<NotificationCenter
+  items={items}
+  onMarkAllRead={() => setItems(items.map((item) => ({...item, read: true})))}
 />`,
-    render: () => h(A.NotificationCenter, {items: [
-      {id: "1", title: "Build passed", time: "2m", group: "Today"},
-      {id: "2", title: "New member", time: "1h", group: "Today", read: true},
-    ]}),
+    render: () => h(AvisosLidos),
     examples: [
       cada({titulo: "Sides", descricao: "Which side of the trigger it opens on. When there is no room on that side, it flips to the opposite one.", valores: ["top", "right", "bottom", "left"],
-        codigo: v => `<NotificationCenter label="Notifications, side ${v}" side="${v}" items={items} />`,
-        peca: v => h(A.NotificationCenter, {label: `Notifications, side ${v}`, side: v,
-          items: [{id: "1", title: "Build passed", time: "2m", group: "Today"}]})}),
+        codigo: v => `<NotificationCenter label="Notifications, side ${v}" side="${v}" items={items} />
+<Text color="muted">${v}</Text>`,
+        peca: v => h("div", {style: {display: "grid", justifyItems: "center", gap: "var(--space-2)"}},
+          h(A.NotificationCenter, {label: `Notifications, side ${v}`, side: v,
+            items: [{id: "1", title: "Build passed", time: "2m", group: "Today"}]}),
+          h(A.Text, {color: "muted"}, v))}),
     ],
   },
   Popover: {
@@ -2206,15 +2313,15 @@ const [first, last] = range;
   name="Curator"
   model="opus-5"
   state="running"
-  description="Keeps the reference library tidy."
+  description="Keeps the archive tidy."
   capabilities={[{name: "search", icon: "magnifying-glass"}, {name: "summarise"}]}
 />`,
     render: () => h(A.AgentCard, {name: "Curator", model: "opus-5", state: "running",
-      description: "Keeps the reference library tidy.",
+      description: "Keeps the archive tidy.",
       capabilities: [{name: "search", icon: "magnifying-glass"}, {name: "summarise"}]}),
 
     examples: [
-      eixo({titulo: "Every state", descricao: "The state is a word on the card, not only a colour: idle, running, thinking, paused, error, completed.",
+      eixo({titulo: "Every state", descricao: "The state is a word on the card, not only a color: idle, running, thinking, paused, error, completed.",
         Comp: A.AgentCard, nome: "AgentCard", prop: "state", valores: ["idle", "running", "thinking", "paused", "error", "completed"], base: {name: "Curator", model: "opus-5"},
         estilo: {display: "grid", gap: "var(--space-3)", ...wide}}),
     ],
@@ -2291,7 +2398,7 @@ const [first, last] = range;
       reasoning: "They no longer appear in any report.", deadline: "in 2 hours"}),
 
     examples: [
-      eixo({titulo: "Risk", descricao: "How much the action can break. The word goes on the card; the colour only repeats it.",
+      eixo({titulo: "Risk", descricao: "How much the action can break. The word goes on the card; the color only repeats it.",
         Comp: A.HumanApproval, nome: "HumanApproval", prop: "risk", valores: ["low", "medium", "high"],
         base: (v) => ({title: `Send the weekly report (${v} risk)`}), estilo: {display: "grid", gap: "var(--space-3)", ...wide}}),
       eixo({titulo: "Decided", descricao: "Once decided, the pair of buttons becomes the result instead of disappearing, so the trace of the choice stays.",
@@ -2442,12 +2549,15 @@ const [first, last] = range;
   },
   AutomationCard: {
     install: 'import {AutomationCard} from "@aurea-uds/react";',
-    code: `<AutomationCard
+    code: `const [reindex, setReindex] = useState(true);
+const [purge, setPurge] = useState(false);
+
+<AutomationCard
   name="Nightly reindex"
   trigger="Every day at 02:00 UTC"
   action="Run the indexer on changed documents"
-  enabled
-  onToggle={setEnabled}
+  enabled={reindex}
+  onToggle={setReindex}
   lastRun="yesterday, 02:00"
   lastResult="success"
 />
@@ -2455,7 +2565,8 @@ const [first, last] = range;
   name="Purge stale drafts"
   trigger="On draft older than 30 days"
   action="Move it to the archive"
-  onToggle={setEnabled}
+  enabled={purge}
+  onToggle={setPurge}
   lastRun="6 days ago"
   lastResult="failure"
 />`,
@@ -2581,6 +2692,7 @@ const [first, last] = range;
         title: "Loading, with the small corner",
         description: "radius=\"sm\" is the usual corner of a line of text; isLoading swaps the box for the real content when it arrives. Press Reload.",
         code: `const [loading, setLoading] = useState(false);
+const reload = () => { setLoading(true); setTimeout(() => setLoading(false), 1500); };   // your own request
 
 <Skeleton isLoading={loading} radius="sm" width="60%">
   <Text weight="semibold">Kate Moore</Text>
@@ -2625,16 +2737,17 @@ const [first, last] = range;
           ...["start", "center", "end", "between"].map(v => h(A.Card, {key: v, variant: "inset"},
             h(A.Stack, {justify: v, style: {blockSize: "12rem"}}, h("strong", null, "Invite people"), h(A.Button, null, "Send"))))),
       },
-      eixo({titulo: "Gap from the spacing scale", descricao: "Besides tight, normal and loose, gap takes any step of the spacing " +
+      cada({titulo: "Gap from the spacing scale", descricao: "Besides tight, normal and loose, gap takes any step of the spacing " +
           "scale that already exists — \"05\" is --space-05 (2), \"1\" is --space-1 (4), up to \"24\" (96). No new measure: the " +
           "name of the step is the name of the token. The same on Cluster and Grid.",
-        Comp: A.Stack, nome: "Stack", prop: "gap", valores: ["05", "1", "2", "3", "4", "5", "6", "7", "8", "10", "12", "16", "20", "24"],
+        valores: ["05", "1", "2", "3", "4", "5", "6", "7", "8", "10", "12", "16", "20", "24"],
         estilo: {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(9rem, 1fr))", gap: "var(--space-6)", ...wide},
-        filho: () => DOIS_CARTOES}),
+        codigo: (v) => `<Stack gap="${v}">\n  <Card>gap ${v}</Card>\n  <Card>Second</Card>\n</Stack>`,
+        peca: (v) => h(A.Stack, {gap: v}, h(A.Card, null, `gap ${v}`), h(A.Card, null, "Second"))}),
     ],
   },
   Table: {
-    code: `<Table caption="Team">
+    code: `<Table fit caption="Team">
   <thead><tr><th>Name</th><th>Role</th></tr></thead>
   <tbody>
     <tr><td>Messenger</td><td>Owner</td></tr>
@@ -2643,7 +2756,7 @@ const [first, last] = range;
 </Table>`,
     // A largura do painel (21/10/2026): na caixa de 30rem a tabela de 720 rolava de lado, cortada na coluna "Role", com
     // 814 de painel sobrando — o Victor apontou.
-    render: () => h("div", {style: {width: "100%"}}, h(A.Table, {caption: "Team"},
+    render: () => h("div", {style: {width: "100%"}}, h(A.Table, {fit: true, caption: "Team"},
       h("thead", null, h("tr", null, h("th", null, "Name"), h("th", null, "Role"))),
       h("tbody", null,
         h("tr", null, h("td", null, "Messenger"), h("td", null, "Owner")),
@@ -2665,7 +2778,7 @@ const [first, last] = range;
       },
       {
         title: "Rows",
-        description: "variant=\"rows\" drops the frame: each row is a capsule, 4 apart, grey on hover; the row the app " +
+        description: "variant=\"rows\" drops the frame: each row is a capsule, 4 apart, gray on hover; the row the app " +
           "marked with data-selected is yellow. It fits the width.",
         code: `<Table variant="rows" caption="Members">
   <thead><tr><th>Name</th><th>Role</th></tr></thead>
@@ -2705,7 +2818,7 @@ const [first, last] = range;
         title: "Dividers",
         description: "dividers draws a light line between the body rows, none after the last — the frame stays and nothing " +
           "moves. Without it, the rows are told apart by the white of the cells alone.",
-        code: `<Table dividers caption="Team, with dividers">
+        code: `<Table fit dividers caption="Team, with dividers">
   <thead><tr><th>Name</th><th>Role</th></tr></thead>
   <tbody>
     <tr><td>Messenger</td><td>Owner</td></tr>
@@ -2713,7 +2826,7 @@ const [first, last] = range;
     <tr><td>Curator</td><td>Viewer</td></tr>
   </tbody>
 </Table>`,
-        render: () => h("div", {style: {width: "100%"}}, h(A.Table, {dividers: true, caption: "Team, with dividers"},
+        render: () => h("div", {style: {width: "100%"}}, h(A.Table, {fit: true, dividers: true, caption: "Team, with dividers"},
           h("thead", null, h("tr", null, h("th", null, "Name"), h("th", null, "Role"))),
           h("tbody", null,
             h("tr", null, h("td", null, "Messenger"), h("td", null, "Owner")),
@@ -2800,12 +2913,15 @@ const [first, last] = range;
         description: "children is the content of the current step, under the steps — a form in several steps. Going forward, "
           + "the new content comes in from the end of the line; going back, from the start; and the frame springs to the new "
           + "height. A step note (optional) that changes rises in.",
-        code: `const [step, setStep] = useState(0);
+        code: `const steps = ["Account", "Address", "Review"];
+const [step, setStep] = useState(0);
 
 <Stepper label="Sign-up" items={steps.map((label, n) => ({label,
   state: n < step ? "done" : n === step ? "active" : "default"}))}>
   {step === 0 ? <p>Your account</p> : step === 1 ? <p>Your address</p> : <p>Review and send</p>}
-</Stepper>`,
+</Stepper>
+<Button variant="outline" size="sm" disabled={step === 0} onPress={() => setStep(step - 1)}>Back</Button>
+<Button size="sm" disabled={step === 2} onPress={() => setStep(step + 1)}>Next</Button>`,
         render: () => h(EtapasComQuadro),
       },
       {
@@ -2836,7 +2952,7 @@ const [first, last] = range;
   {label: "Run on iOS devices", onClick: () => {}},
   {label: "An independent audit", onClick: () => {}},
 ]} />`,
-        render: () => h("div", {style: wide}, h(A.Stepper, {variant: "path", label: "Before 1.0", startContent: "0.x", endContent: "1.0", items: [
+        render: () => h("div", {style: {width: "100%"}}, h(A.Stepper, {variant: "path", label: "Before 1.0", startContent: "0.x", endContent: "1.0", items: [
           {label: "Finish the open requests", onClick: () => {}},
           {label: "Review every component", state: "active", onClick: () => {}},
           {label: "Run on iOS devices", onClick: () => {}},
@@ -2928,56 +3044,73 @@ const [first, last] = range;
 
   ContainerScope: {
     code: `<ContainerScope>
-  <Toolbar orientation={{base: "vertical", container: {sm: "horizontal"}}}>
+  <Toolbar orientation={{base: "vertical", container: {xs: "horizontal"}}}>
     <ToolbarButton variant="primary">Save</ToolbarButton>
-    <ToolbarButton variant="primary">Discard</ToolbarButton>
+    <ToolbarButton variant="tertiary">Discard</ToolbarButton>
   </Toolbar>
 </ContainerScope>`,
     // Dois contêineres lado a lado, MESMA viewport: é o que a primitive existe para permitir, e
     // ver os dois juntos é o que explica a diferença para uma media query.
     render: () => h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-4)", alignItems: "flex-start", justifyContent: "center"}},
-      ...[220, 480].map((w) => h(A.ContainerScope, {key: w, style: {inlineSize: w, padding: "var(--space-3)",
+      // 520 e o degrau xs (480): com 480 e o degrau sm (640), as duas caixas saíam iguais, uma embaixo da outra.
+      ...[220, 520].map((w) => h(A.ContainerScope, {key: w, style: {inlineSize: w, maxInlineSize: "100%", padding: "var(--space-3)",
         background: "var(--surface-2)", borderRadius: "var(--radius-lg)"}},
-        h(A.Toolbar, {label: `Actions, ${w}`, orientation: {base: "vertical", container: {sm: "horizontal"}}},
+        h(A.Toolbar, {label: `Actions, ${w}`, orientation: {base: "vertical", container: {xs: "horizontal"}}},
           // Pelo `ToolbarButton` (a mesma causa do AUR-019, a reauditoria da 0.115.1): soltos, eram duas paradas de Tab.
-          h(A.ToolbarButton, {variant: "primary"}, "Save"), h(A.ToolbarButton, {variant: "primary"}, "Discard"))))),
+          h(A.ToolbarButton, {variant: "primary"}, "Save"), h(A.ToolbarButton, {variant: "tertiary"}, "Discard"))))),
   },
 
   useResponsiveValue: {
-    code: `const orientation = useResponsiveValue(
-  {base: "vertical", container: {sm: "horizontal"}},
+    code: `const anchor = useRef<HTMLDivElement>(null);
+const orientation = useResponsiveValue<"vertical" | "horizontal">(
+  {base: "vertical", container: {xs: "horizontal"}},
   "horizontal",
-  anchorRef,
-);`,
+  anchor,
+);
+
+<div ref={anchor} className="container-scope">
+  <ToggleGroup label="Align" orientation={orientation}>
+    <Toggle value="left">Left</Toggle>
+    <Toggle value="center">Center</Toggle>
+  </ToggleGroup>
+</div>`,
     // O hook resolve; quem mostra o resultado é o componente que o consome. O preview mostra o
     // efeito, que é o que se pode ver — o valor em si é um string.
     render: () => h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-4)", alignItems: "flex-start", justifyContent: "center"}},
-      ...[220, 480].map((w) => h(A.ContainerScope, {key: w, style: {inlineSize: w, padding: "var(--space-3)",
+      ...[220, 520].map((w) => h(A.ContainerScope, {key: w, style: {inlineSize: w, maxInlineSize: "100%", padding: "var(--space-3)",
         background: "var(--surface-2)", borderRadius: "var(--radius-lg)"}},
-        h(A.ToggleGroup, {label: `Align, ${w}`, orientation: {base: "vertical", container: {sm: "horizontal"}}},
+        h(A.ToggleGroup, {label: `Align, ${w}`, orientation: {base: "vertical", container: {xs: "horizontal"}}},
           h(A.Toggle, {value: "e"}, "Left"), h(A.Toggle, {value: "c"}, "Center"))))),
   },
 
   useValorResponsivo: {
     description: "The old name of useResponsiveValue (renamed in 0.81.0, like the other public hooks). Same hook, "
       + "still works the same; use useResponsiveValue.",
-    code: `const orientation = useValorResponsivo(
-  {base: "vertical", container: {sm: "horizontal"}},
+    code: `const anchor = useRef<HTMLDivElement>(null);
+const orientation = useValorResponsivo<"vertical" | "horizontal">(
+  {base: "vertical", container: {xs: "horizontal"}},
   "horizontal",
-  anchorRef,
-);`,
+  anchor,
+);
+
+<div ref={anchor} className="container-scope">
+  <ToggleGroup label="Align" orientation={orientation}>
+    <Toggle value="left">Left</Toggle>
+    <Toggle value="center">Center</Toggle>
+  </ToggleGroup>
+</div>`,
     // O hook resolve; quem mostra o resultado é o componente que o consome. O preview mostra o
     // efeito, que é o que se pode ver — o valor em si é um string.
     render: () => h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-4)", alignItems: "flex-start", justifyContent: "center"}},
-      ...[220, 480].map((w) => h(A.ContainerScope, {key: w, style: {inlineSize: w, padding: "var(--space-3)",
+      ...[220, 520].map((w) => h(A.ContainerScope, {key: w, style: {inlineSize: w, maxInlineSize: "100%", padding: "var(--space-3)",
         background: "var(--surface-2)", borderRadius: "var(--radius-lg)"}},
-        h(A.ToggleGroup, {label: `Align, ${w}`, orientation: {base: "vertical", container: {sm: "horizontal"}}},
+        h(A.ToggleGroup, {label: `Align, ${w}`, orientation: {base: "vertical", container: {xs: "horizontal"}}},
           h(A.Toggle, {value: "e"}, "Left"), h(A.Toggle, {value: "c"}, "Center"))))),
   },
 
   // ── Os três hooks que o merge de 28/08/2026 trouxe da outra linhagem ────────────────────────
   useAureaTheme: {
-    code: `const {theme, density, setTheme, setDensity, toggleTheme} = useAureaTheme();
+    code: `const {theme, toggleTheme} = useAureaTheme();   // and density, setTheme, setDensity
 
 // Lê direto do <html> e acompanha quem mudar o atributo por fora.
 // Use este quando a APLICAÇÃO é dona do data-theme; use useTheme quando
@@ -2992,28 +3125,31 @@ const [first, last] = range;
   // O código é um arquivo inteiro, com os imports (AUR-001, a auditoria da Codex, 10/12/2026): o gancho nunca tinha saído
   // pela porta do pacote, e o exemplo antigo nem importava.
   usePortalContainer: {
-    code: `import {useRef, type ReactNode} from "react";
+    code: `import {useState, type ReactNode} from "react";
 import {createPortal} from "react-dom";
-import {AureaProvider, usePortalContainer} from "@aurea-uds/react";
+import {AureaProvider, Button, Card, usePortalContainer} from "@aurea-uds/react";
 
 // Your own popup lands in the same node as every Aurea popup.
 function MyPopup({children}: {children: ReactNode}) {
   const container = usePortalContainer();
-  return createPortal(children, container ?? document.body);
+  return createPortal(<Card>{children}</Card>, container ?? document.body);
 }
 
 export function App() {
-  const layer = useRef<HTMLDivElement>(null);
+  const [layer, setLayer] = useState<HTMLDivElement | null>(null);
+  const [open, setOpen] = useState(false);
   return (
     <>
-      <AureaProvider portalContainer={layer.current}>
-        <MyPopup>Hello</MyPopup>
+      <AureaProvider portalContainer={layer}>
+        <Button variant="tertiary" onPress={() => setOpen(!open)}>{open ? "Close my popup" : "Open my popup"}</Button>
+        {open ? <MyPopup>Hello from the layer.</MyPopup> : null}
       </AureaProvider>
-      <div ref={layer} />
+      <p>The layer:</p>
+      <div ref={setLayer} />
     </>
   );
 }`,
-    render: () => h("p", {className: "muted"}, "Without portalContainer, every popup mounts into document.body."),
+    render: () => h(CamadaDoApp),
   },
   // O ESTADO DA LATERAL (o bloco 2, 0.44.0): o gancho dentro de um `Sidebar.Provider`. A prévia mostra o estado e o muda.
   useSidebar: {
@@ -3035,7 +3171,7 @@ export function App() {
   },
   useReorder: {
     code: `import {useState} from "react";
-import {Icon, useReorder} from "@aurea-uds/react";
+import {IconButton, useReorder} from "@aurea-uds/react";
 
 export function Playlist() {
   const [songs, setSongs] = useState(["Intro", "Verse", "Chorus"]);
@@ -3057,11 +3193,9 @@ export function Playlist() {
       <ul ref={list.ref}>
         {songs.map((song, i) => (
           <li key={song}>
-            <button type="button" aria-label={\`Move \${song}\`} aria-pressed={list.grabbed === i}
+            <IconButton icon="dots-six-vertical" label={\`Move \${song}\`} variant="tertiary" aria-pressed={list.grabbed === i}
               onKeyDown={(e) => list.onHandleKeyDown(e, i)} onPointerDown={(e) => list.onHandlePointerDown(e, i)}
-              onPointerMove={list.onPointerMove} onPointerUp={list.onPointerUp} onPointerCancel={list.onPointerUp}>
-              <Icon name="dots-six-vertical" />
-            </button>
+              onPointerMove={list.onPointerMove} onPointerUp={list.onPointerUp} onPointerCancel={list.onPointerUp} />
             {song}
           </li>
         ))}
@@ -3070,7 +3204,7 @@ export function Playlist() {
     </>
   );
 }`,
-    render: () => h("p", {className: "muted"}, "The reordering protocol that SortableList and BlockEditor share, for a list of your own."),
+    render: () => h(ListaQueReordena),
   },
   useTheme: {
     code: `const {theme, toggleTheme} = useTheme();
@@ -3104,20 +3238,22 @@ export function Playlist() {
 
   useToast: {
     code: `const toast = useToast();
+// Stands for your own request.
+const send = () => new Promise<void>((done) => setTimeout(done, 1500));
 
-<Button onClick={() => toast.add({title: "Saved", type: "success"})}>
-  Save
-</Button>
-
-// with a line under the title and an action
-toast.add({title: "Conversation deleted", actionProps: {children: "Undo", onClick: restore}});
-
-// a promise: spins while it runs, then success or error
-toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not send"});
-
-// where the stack lives (the default is the bottom middle)
-<AureaProvider toastPlacement="top-end">…</AureaProvider>`,
-    note: "The toast list is mounted by AureaProvider. The button shows a toast at the bottom of this page.",
+<Cluster>
+  <Button onPress={() => toast.add({title: "Saved", type: "success"})}>Save</Button>
+  <Button variant="secondary" onPress={() => toast.add({title: "Conversation deleted",
+    actionProps: {children: "Undo", onClick: () => toast.add({title: "Restored"})}})}>
+    Delete
+  </Button>
+  <Button variant="secondary" onPress={() => toast.promise(send(),
+    {loading: "Sending…", success: "Sent", error: "Could not send"})}>
+    Send
+  </Button>
+</Cluster>`,
+    note: "Call it from an event, as here, never while the component draws. The toast list is mounted by AureaProvider, and "
+      + "its toastPlacement says where the list lives (the default is the bottom middle).",
     render: () => h(UsaAviso),
   },
 
@@ -3208,11 +3344,11 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
         description: 'layout="block" puts the addon on its own line above the control instead of beside it.',
         code: `<InputGroup>
   <InputGroupAddon side="start" layout="block">Search the reports</InputGroupAddon>
-  <Input placeholder="Search" aria-label="Search the reports" />
+  <Input defaultValue="quarterly revenue" aria-label="Search the reports" />
 </InputGroup>`,
         render: () => h("div", {style: {width: "min(360px, 100%)"}}, h(A.InputGroup, null,
           h(A.InputGroupAddon, {side: "start", layout: "block"}, "Search the reports"),
-          h(A.Input, {placeholder: "Search", "aria-label": "Search the reports"}))),
+          h(A.Input, {defaultValue: "quarterly revenue", "aria-label": "Search the reports"}))),
       },
     ],
   },
@@ -3318,7 +3454,7 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
 
 <ToggleGroup label="Alignment" fullWidth value={align} onValueChange={(v) => setAlign(v as typeof align)}>
   <Toggle value="start">Left</Toggle>
-  <Toggle value="center">Centre</Toggle>
+  <Toggle value="center">Center</Toggle>
   <Toggle value="end">Right</Toggle>
 </ToggleGroup>
 <Text align={align[0]} style={{display: "block"}}>The quarterly report is ready.</Text>`,
@@ -3342,7 +3478,11 @@ toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not
       {
         title: "Decorative, beside words that already say it",
         description: "When a text next to it already says what is being waited for, decorative hides the spinner from screen readers, so the wait is not announced twice. Type a city.",
-        code: `const [busy, setBusy] = useState(false);
+        code: `const cities = ["Lisbon", "London", "Lima", "Lyon", "Porto"];
+const [query, setQuery] = useState("");
+const [busy, setBusy] = useState(false);
+const found = cities.filter((city) => city.toLowerCase().includes(query.toLowerCase()));
+const search = (text: string) => { setQuery(text); setBusy(true); setTimeout(() => setBusy(false), 800); };   // your own request
 
 <Input aria-label="City" placeholder="Search a city…" value={query} onChange={(e) => search(e.target.value)} />
 <Cluster gap="tight" aria-live="polite">
@@ -3442,6 +3582,11 @@ const [coupon, setCoupon] = useState(false);
         code: `const [code, setCode] = useState("");
 const [hidden, setHidden] = useState(true);
 const [checking, setChecking] = useState(false);
+const verify = (event: FormEvent) => {
+  event.preventDefault();
+  setChecking(true);
+  setTimeout(() => setChecking(false), 1500);   // your own request
+};
 
 <form onSubmit={verify}>
   <OTPField length={6} label="Verification code" required mask={hidden} disabled={checking}
@@ -3495,7 +3640,7 @@ const [checking, setChecking] = useState(false);
       },
       {
         title: "Tones",
-        description: "The colour of the icon's frame, with the Badge's words. Without an icon, tone does nothing.",
+        description: "The color of the icon's frame, with the Badge's words. Without an icon, tone does nothing.",
         code: `<Timeline items={[
 ${["neutral", "primary", "info", "success", "warning", "danger"].map((v) => `  {title: "tone ${v}", icon: <Icon name="info" />, tone: "${v}"},`).join("\n")}
 ]} />`,
@@ -3544,14 +3689,15 @@ ${["neutral", "primary", "info", "success", "warning", "danger"].map((v) => `  {
       items: [{id: "home", label: "Home", href: "#"}, {id: "pricing", label: "Pricing", href: "#"}, {id: "docs", label: "Docs", href: "#"}],
       current: "pricing", actions: h(A.Button, {variant: "primary", size: "sm"}, "Sign up")})),
     examples: [
-      eixo({titulo: "Variants", descricao: "floating is a detached card; flush merges into the page and frames the window; pill is a capsule floating over the content.",
-        Comp: A.Header, nome: "Header", prop: "variant", valores: ["floating", "flush", "pill"],
-        baseCodigo: "brand={<strong>Acme</strong>}", base: {brand: h("strong", null, "Acme")},
-        estilo: {display: "grid", gap: "var(--space-4)", width: "100%"}}),
-      eixo({titulo: "Content widths", descricao: "How far the bar's content grows, on the Container's scale, so the bar lines up with the page below it.",
-        Comp: A.Header, nome: "Header", prop: "maxWidth", valores: ["sm", "md", "lg", "xl", "2xl", "docs", "full"],
-        baseCodigo: "variant=\"flush\" brand={<strong>Acme</strong>}", base: {variant: "flush", brand: h("strong", null, "Acme")},
-        estilo: {display: "grid", gap: "var(--space-2)", width: "100%"}}),
+      cada({titulo: "Variants", descricao: "floating is a detached card; flush merges into the page and frames the window; pill is a capsule floating over the content.",
+        valores: ["floating", "flush", "pill"], estilo: {display: "grid", gap: "var(--space-4)", width: "100%"},
+        codigo: (v) => `<Header variant="${v}" brand={<strong>Acme</strong>} actions={<Button size="sm" variant="tertiary">Sign in</Button>} />`,
+        peca: (v) => h(A.Header, {variant: v, brand: h("strong", null, "Acme"), actions: h(A.Button, {size: "sm", variant: "tertiary"}, "Sign in")})}),
+      cada({titulo: "Content widths", descricao: "How far the bar's content grows, on the Container's scale, so the bar lines up with the page below it. The widths are drawn at a third here, so the seven fit in the box.",
+        valores: ["sm", "md", "lg", "xl", "2xl", "docs", "full"],
+        estilo: {display: "grid", gap: "var(--space-2)", width: "100%", ...REGUA_A_UM_TERCO},
+        codigo: (v) => `<Header variant="flush" maxWidth="${v}" brand={<strong>${v}</strong>} actions={<Button size="sm" variant="tertiary">Sign in</Button>} />`,
+        peca: (v) => h(A.Header, {variant: "flush", maxWidth: v, brand: h("strong", null, v), actions: h(A.Button, {size: "sm", variant: "tertiary"}, "Sign in")})}),
       {
         title: "A wide pill that blurs",
         description: "On the pill, maxWidth makes the capsule itself as wide as the Container, and blurred lets what scrolls "
@@ -3620,7 +3766,7 @@ ${["neutral", "primary", "info", "success", "warning", "danger"].map((v) => `  {
     examples: [
       {
         title: "Disabled item",
-        description: "disabled on a node dims it, shows the not-allowed cursor and leaves it grey under the mouse; it cannot " +
+        description: "disabled on a node dims it, shows the not-allowed cursor and leaves it gray under the mouse; it cannot " +
           "be selected, opened or closed. The arrows still reach it (aria-disabled), like the unavailable row of NavList and " +
           "the disabled tab, so keyboard users know it is there.",
         code: `<TreeView

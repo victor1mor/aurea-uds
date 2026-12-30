@@ -21,12 +21,10 @@ import {doPacote} from "./aurea-instalada.mjs";
 // reprova na trava (a lista não envelhece calada).
 export const PECAS_DO_APP = {
   App: "o app de quem usa", Home: "uma tela do app",
-  Screen: "uma tela do app, no Quick Start e no README (o navegador tem um `Screen` global: sem a declaração, ele não falta)",
   Reports: "uma tela do app", Space: "o conteúdo do app", Balance: "um pedaço do app que pode quebrar",
   Profile: "o conteúdo de uma aba", Notifications: "o conteúdo de uma aba", Billing: "o conteúdo de uma aba",
   Summary: "o conteúdo de uma aba", Runs: "o conteúdo de uma aba", AuditLog: "o conteúdo de uma aba", Preview: "o conteúdo de uma aba",
   RetryForm: "o formulário do app, dentro do acordeão", NetworkForm: "o formulário do app, dentro do acordeão",
-  InvoiceSkeleton: "o esqueleto que o app desenha", InvoiceTable: "a tabela que o app desenha",
   RouterLink: "o link do roteador do app",
   Controls: "a peça que o exemplo de cima da página define (AureaProvider do nativo)",
 };
@@ -66,9 +64,18 @@ export function nomesDoDts(dts, vistos = new Set()) {
 
 // O mapa nome → porta de um pacote, pelo `exports` dele. Os VALORES vêm do módulo montado (o que existe de verdade em
 // tempo de execução); os TIPOS, do `.d.ts` da mesma porta. A porta raiz ganha quando o nome sai por mais de uma.
+// Os nomes que o `.d.ts` exporta SÓ como tipo. O nativo não se importa no Node (o mapa dele sai do `.d.ts`), e por isso é o texto que diz.
+function tiposDoDts(dts) {
+  const t = existsSync(dts) ? readFileSync(dts, "utf8") : "";
+  return [...t.matchAll(/^export (?:declare )?(?:type|interface) (\w+)/gm)].map((m) => m[1])
+    .concat([...t.matchAll(/^export type \{([^}]*)\}/gm)].flatMap((m) => m[1].split(",").map((p) => p.trim().split(/\s+as\s+/).pop())))
+    .concat([...t.matchAll(/^export \{([^}]*)\}/gm)].flatMap((m) => m[1].split(",").map((p) => p.trim()).filter((p) => /^type\s/.test(p)).map((p) => p.replace(/^type\s+/, "").split(/\s+as\s+/).pop())))
+    .concat([...t.matchAll(/^export \* from ["'](\.[^"']+)["']/gm)].flatMap((m) => tiposDoDts(join(dirname(dts), m[1].replace(/\.js$/, ".d.ts")))));
+}
 export async function portasDoPacote(raiz, pacote) {
   const pj = JSON.parse(readFileSync(doPacote(raiz, pacote, "package.json"), "utf8"));
   const out = new Map();
+  out.tipos = new Set();
   for (const [sub, alvo] of Object.entries(pj.exports)) {
     const js = typeof alvo === "string" ? alvo : alvo.import;
     if (!js?.endsWith(".js") || sub.includes("*") || /worker/.test(sub)) continue;
@@ -77,7 +84,8 @@ export async function portasDoPacote(raiz, pacote) {
     try { nomes = Object.keys(await import(pathToFileURL(doPacote(raiz, pacote, js)).href)); }
     catch { nomes = [...readFileSync(doPacote(raiz, pacote, js.replace(/\.js$/, ".d.ts")), "utf8").matchAll(/export (?:declare )?(?:const|function|class) (\w+)/g)].map((m) => m[1]); }
     for (const n of nomes) if (!out.has(n) || sub === ".") out.set(n, espec);
-    for (const n of nomesDoDts(doPacote(raiz, pacote, js.replace(/\.js$/, ".d.ts")))) if (!out.has(n)) out.set(n, espec);
+    // O que só o `.d.ts` tem é TIPO (item 36): no modelo do Vite, importá-lo sem `type` não compila.
+    for (const n of nomesDoDts(doPacote(raiz, pacote, js.replace(/\.js$/, ".d.ts")))) if (!out.has(n)) { out.set(n, espec); out.tipos.add(n); }
   }
   return out;
 }
@@ -95,9 +103,11 @@ export async function portasDaWeb(raiz) {
 // depois o React Native e a área segura.
 export function portasDoNativo(raiz) {
   const mapa = new Map();
+  mapa.tipos = new Set();
   const dist = doPacote(raiz, "native", "dist");
   for (const [porta, dts] of [["@aurea-uds/native", "index.d.ts"], ["@aurea-uds/native/system", "sistema.d.ts"], ["@aurea-uds/native/system/file", "arquivo.d.ts"]]) {
     for (const n of nomesDoDts(join(dist, dts))) if (!mapa.has(n)) mapa.set(n, porta);
+    for (const n of tiposDoDts(join(dist, dts))) mapa.tipos.add(n);
   }
   for (const n of DO_REACT_NATIVE) if (!mapa.has(n)) mapa.set(n, "react-native");
   for (const n of DA_AREA_SEGURA) if (!mapa.has(n)) mapa.set(n, "react-native-safe-area-context");
@@ -117,7 +127,7 @@ export function linhasDeImport(nomes, mapa) {
   }
   const ordem = (p) => (p.startsWith("@aurea-uds/") ? (p.split("/").length === 2 ? 0 : 1) : 2);
   const linhas = [...porPorta].sort(([a], [b]) => ordem(a) - ordem(b) || a.localeCompare(b))
-    .map(([p, ns]) => `import {${ns.join(", ")}} from "${p}";`);
+    .map(([p, ns]) => `import {${ns.map((n) => (mapa.tipos?.has(n) ? `type ${n}` : n)).join(", ")}} from "${p}";`);
   if (doApp.length) linhas.push(LINHA_DO_APP, `import {${doApp.join(", ")}} from "${PORTA_DO_APP}";`);
   return {linhas, doApp, faltam};
 }

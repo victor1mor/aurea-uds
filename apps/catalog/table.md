@@ -13,7 +13,7 @@ import {Table} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Table caption="Team">
+    <Table fit caption="Team">
       <thead><tr><th>Name</th><th>Role</th></tr></thead>
       <tbody>
         <tr><td>Messenger</td><td>Owner</td></tr>
@@ -48,7 +48,7 @@ export function Example() {
 
 ### Rows
 
-variant="rows" drops the frame: each row is a capsule, 4 apart, grey on hover; the row the app marked with data-selected is yellow. It fits the width.
+variant="rows" drops the frame: each row is a capsule, 4 apart, gray on hover; the row the app marked with data-selected is yellow. It fits the width.
 
 ```tsx
 import {Table} from "@aurea-uds/react";
@@ -97,7 +97,7 @@ import {Table} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Table dividers caption="Team, with dividers">
+    <Table fit dividers caption="Team, with dividers">
       <thead><tr><th>Name</th><th>Role</th></tr></thead>
       <tbody>
         <tr><td>Messenger</td><td>Owner</td></tr>

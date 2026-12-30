@@ -10,7 +10,6 @@ import {DependencyGraph} from "@aurea-uds/react/graph";
 
 ```tsx
 import {DependencyGraph} from "@aurea-uds/react/graph";
-import {Legend} from "recharts";
 
 export function Example() {
   return (

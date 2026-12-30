@@ -9,7 +9,7 @@ import {useDensity} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {AureaDensity, SegmentedControl, useDensity} from "@aurea-uds/react";
+import {type AureaDensity, SegmentedControl, useDensity} from "@aurea-uds/react";
 
 export function Example() {
   const {density, setDensity} = useDensity();

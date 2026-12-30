@@ -37,7 +37,9 @@ export default function colors(site, doc) {
   const padrao = s("Default theme").blocos.find(b => b.tipo === "tabela");
   const papeis = padrao.linhas.map(l => ({nome: texto(l[0]), claro: texto(l[1]), escuro: texto(l[2])}));
   const escolhido = papeis[0]; // o primeiro papel da lista, como no desenho (o `--background`)
+  // O nome do tema vai em cada amostra: no celular o cabeçalho da tabela sai, e as duas bolinhas ficavam sem nome (item 49).
   const amostra = (tema, nome, valor) => h("span", {className: "co-amostra"},
+    h("span", {className: "co-amostra-tema"}, tema === "light" ? "Light" : "Dark"),
     h("i", {"data-theme": tema, style: {background: `var(${nome})`}}), valor);
   const explorador = h("div", {className: "co-explorar"},
     h("div", {className: "co-papeis", role: "group", "aria-label": "Main roles"},

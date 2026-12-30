@@ -1,6 +1,6 @@
 # v0.88.0
 
-A tap on a phone no longer leaves a piece lit with the hover colour, and the breakpoints have no gap at fractional widths. On the site, the phone search button is a 44 circle with the icon centred.
+A tap on a phone no longer leaves a piece lit with the hover color, and the breakpoints have no gap at fractional widths. On the site, the phone search button is a 44 circle with the icon centered.
 
 ## Fixed
 
@@ -9,7 +9,7 @@ A tap on a phone no longer leaves a piece lit with the hover colour, and the bre
 
 ## Site
 
-- **The phone search button is a 44 circle**, the same size as the theme and menu buttons beside it, with the icon centred. It was a 38-wide capsule with the icon 3 off centre, also on touch.
+- **The phone search button is a 44 circle**, the same size as the theme and menu buttons beside it, with the icon centered. It was a 38-wide capsule with the icon 3 off center, also on touch.
 
 ## Update
 

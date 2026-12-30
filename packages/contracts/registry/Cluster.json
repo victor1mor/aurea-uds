@@ -52,7 +52,7 @@
       "name": "children",
       "type": "ReactNode",
       "default": "—",
-      "description": "Horizontal flow that wraps: centred on the cross axis, --space-3 between items. It is the row of chips, buttons or tags — the one layout that must never cause sideways scrolling, which is why wrapping is not optional."
+      "description": "Horizontal flow that wraps: centered on the cross axis, --space-3 between items. It is the row of chips, buttons or tags — the one layout that must never cause sideways scrolling, which is why wrapping is not optional."
     },
     {
       "name": "gap",

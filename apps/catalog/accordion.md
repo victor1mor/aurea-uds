@@ -1,6 +1,6 @@
 # Accordion
 
-Accordion stacks questions that open to show their answer. One opens at a time, like the reference's: opening one closes the other. It is built on the browser's own <details>, so it opens without JavaScript.
+Accordion stacks questions that open to show their answer. One opens at a time: opening one closes the other. It is built on the browser's own <details>, so it opens without JavaScript.
 
 ## Usage
 
@@ -15,7 +15,7 @@ export function Example() {
   return (
     <Accordion items={[
       {id: "ship", title: "How do I install it?", content: "Install the packages…"},
-      {id: "theme", title: "Can I change the colours?", content: "Every visual value is a token…"},
+      {id: "theme", title: "Can I change the colors?", content: "Every visual value is a token…"},
     ]} />
   );
 }
@@ -25,7 +25,7 @@ export function Example() {
 
 - The question has 16 on every side; the arrow at the end turns when it opens.
 
-- The hover highlight is a capsule — Aurea's corner on the reference's measures.
+- The hover highlight is a capsule.
 
 - multiple lets several stay open; defaultValue opens items from the start.
 
@@ -90,7 +90,7 @@ export function Example() {
 
 ### On its side
 
-orientation="horizontal" stands the items side by side, each a card; a closed one is 104 wide and the open one takes the rest. One is always open. The height is the parent's; under a 47.5rem container it becomes the upright accordion.
+orientation="horizontal" stands the items side by side, each a card; a closed one is 104 wide and the open one takes the rest. One is always open. The height is the parent's; under a 47.5rem container it becomes the upright accordion. Press Full width to see it lying down.
 
 ```tsx
 import {Accordion} from "@aurea-uds/react";
@@ -110,7 +110,7 @@ export function Example() {
 |---|---|---|---|
 | `items` | `Array<{id: string; title: ReactNode; content: ReactNode}>` | — | The sections. Built on native <details>/<summary>, so opening, closing, keyboard and find-in-page come from the browser and the component ships no JavaScript at all. Several can be open at once: exclusivity would need the `name` attribute, and hiding what someone just opened is rarely what they wanted. |
 | `variant` | `default \| surface` | default | surface puts the items in a card, with the line at 94% and the neutral hover. |
-| `multiple` | `boolean` | false | Lets several items stay open. Without it, opening one closes the other, as in the reference. |
+| `multiple` | `boolean` | false | Lets several items stay open. Without it, opening one closes the other. |
 | `defaultValue` | `string[]` | — | The ids of the items that start open. Without it, the vertical accordion starts all closed; the horizontal one opens its first enabled item, so there is always one in view. |
 | `value` | `string[]` | — | The open items, owned by you (the id of each). With it, a click does not open or close by itself: it calls onValueChange with the new list, and the accordion follows value. The same prop as the native package. |
 | `onValueChange` | `(value: string[]) => void` | — | Called with the new list of open ids on every click — with or without value. |

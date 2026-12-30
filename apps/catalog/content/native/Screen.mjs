@@ -13,7 +13,7 @@ const grade = {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(1
 const telefone = (filho, altura = "18rem") => h("div", {style: {display: "flex", flexDirection: "column", height: altura,
   width: "min(20rem, 100%)", borderRadius: "var(--radius-card)", overflow: "hidden", boxShadow: "var(--shadow-sm)"}}, filho);
 
-const ITENS = ["Fuel", "Tolls", "Parking", "Lunch", "Hotel", "Taxi", "Train", "Coffee"];
+const ITENS = ["Rent", "Internet", "Software", "Lunch", "Hotel", "Taxi", "Train", "Coffee"];
 const lista = (titulo) => h(Stack, null, titulo, ...ITENS.map((n) => h(Card, {key: n}, h(Text, null, n))));
 
 // O puxar para atualizar: `refreshing` é do app, e some quando a "busca" volta.
@@ -58,12 +58,12 @@ ${ITENS.map((n) => `    <Card><Text>${n}</Text></Card>`).join("\n")}
       description: "padded={false} drops the 16 around the content, for a list that runs from edge to edge; edges picks which sides keep the system inset.",
       code: `<Screen padded={false} edges={["top", "bottom"]}>
   <Stack>
-    <Card><Text>Fuel</Text></Card>
-    <Card><Text>Tolls</Text></Card>
+    <Card><Text>Rent</Text></Card>
+    <Card><Text>Internet</Text></Card>
   </Stack>
 </Screen>`,
       render: () => telefone(h(Screen, {padded: false, edges: ["top", "bottom"]},
-        h(Stack, null, h(Card, null, h(Text, null, "Fuel")), h(Card, null, h(Text, null, "Tolls")))), "12rem"),
+        h(Stack, null, h(Card, null, h(Text, null, "Rent")), h(Card, null, h(Text, null, "Internet")))), "12rem"),
     },
     {
       title: "Pull to refresh",

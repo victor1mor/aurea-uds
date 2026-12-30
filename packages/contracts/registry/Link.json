@@ -3,7 +3,7 @@
   "category": "Navigation",
   "layer": "Primitive",
   "maturity": "Stable",
-  "summary": "A text link: medium weight in the link colour, no underline until hovered; external opens in a new tab with the arrow.",
+  "summary": "A text link: medium weight in the link color, no underline until hovered; external opens in a new tab with the arrow.",
   "icon": "link",
   "platforms": {
     "web": "stable",
@@ -59,7 +59,7 @@
       "name": "external",
       "type": "boolean",
       "default": "false",
-      "description": "Opens in a new tab (target=\"_blank\", rel=\"noopener noreferrer\") and shows the reference library's arrow, drawn by CSS mask. A screen reader hears that it opens in a new tab, in visually hidden text."
+      "description": "Opens in a new tab (target=\"_blank\", rel=\"noopener noreferrer\") and shows an arrow, drawn by CSS mask. A screen reader hears that it opens in a new tab, in visually hidden text."
     },
     {
       "name": "externalLabel",

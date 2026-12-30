@@ -13,12 +13,18 @@ import {Chart, ChartTooltip} from "@aurea-uds/react/chart";
 import {Area, AreaChart, XAxis} from "recharts";
 
 export function Example() {
+  const data = [
+    {month: "Jan", runs: 128}, {month: "Feb", runs: 194},
+    {month: "Mar", runs: 173}, {month: "Apr", runs: 241},
+    {month: "May", runs: 287}, {month: "Jun", runs: 264},
+  ];
+
   return (
     <Chart label="Runs per month">
       <AreaChart data={data}>
         <XAxis dataKey="month" tickLine={false} axisLine={false} />
         <Area dataKey="runs" name="Runs" stroke="var(--chart-2)" fill="var(--chart-2)" fillOpacity={0.15} />
-        <ChartTooltip />
+        <ChartTooltip defaultIndex={3} />
       </AreaChart>
     </Chart>
   );

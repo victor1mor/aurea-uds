@@ -259,6 +259,14 @@ img,svg { display:block; }
    pílula não cabem busca + densidade + tema + comando).~~ Desde o site B (30/10/2026) a pill
    entra no AppShell: com `maxWidth`, a cápsula é o miolo, da largura do bloco, e cabe tudo. */
 .topbar { grid-column:1/-1; position:sticky; z-index:var(--z-sticky); display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); min-height:var(--topbar-height); }
+/* O FOCO NÃO SOME ATRÁS DO TOPO NEM DA BARRA DE BAIXO (item 54 da prontidão da 1.0, 30/12/2026; WCAG 2.4.11). O topo e a
+   `BottomNav` ficam presos à janela, e quem anda pelo teclado via a peça em foco parar atrás deles. A página ganha essa folga
+   ao rolar, só com o foco do teclado à vista: o link para uma seção continua parando onde parava. Quem cobra:
+   `tests/visual/foco-atras-do-topo.spec.ts`. */
+:root:has(.topbar):has(:focus-visible) { scroll-padding-block-start:calc(var(--topbar-height) + var(--space-8)); }
+:root:has(.bottom-nav):has(:focus-visible) { scroll-padding-block-end:var(--space-24); }
+/* Na documentação em tela estreita, o índice também fica preso, logo abaixo do topo. */
+@media (width < 80em) { :root:has(.app-shell-docs > .docs-toc-bar):has(:focus-visible) { scroll-padding-block-start:calc(var(--topbar-height) + var(--space-24)); } }
 .topbar-floating { top:var(--space-4); margin:var(--space-4) var(--space-4) 0; padding:calc(var(--space-2) - var(--border-width)) calc(var(--space-4) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:var(--card-foreground); }
 /* flush: encostada nas bordas. SEM fio embaixo (pedido do Victor — a referência não tem)
    e sem superfície própria: ela se funde ao fundo e cola no conteúdo, que começa logo
@@ -1173,7 +1181,7 @@ img,svg { display:block; }
    O RÓTULO NUNCA SOME em nenhum indicador. Era o defeito 6/7 da auditoria: a `dock` escondia
    todos e a `pill` escondia os inativos, e as sete telas que o Victor desenhou mostram o rótulo
    em todos os itens, nas sete. Ícone sozinho só funciona quando o símbolo é inequívoco, e
-   `Garage`/`Fuel`/`Service` não são.
+   `Tasks`/`Reports`/`Team` não são.
 
    `--bottomnav-ring` é a moldura do ícone quando o indicador é redondo. Válvula no idioma do
    `--chart-h` e do `--datagrid-max-h`: quem hospeda decide, o componente não vira prop nova. */
@@ -2745,8 +2753,8 @@ img,svg { display:block; }
    categoria, e offline o apagado — como o `Status offline`. Antes paused, offline e review saíam iguais ao neutral. O
    cheio do offline é o par do texto apagado invertido: a letra que passa sobre o fundo vira o fundo. */
 .badge-offline { --badge-accent:var(--subtle-foreground); --badge-fill:var(--muted-foreground); --badge-on:var(--background); color:var(--subtle-foreground); background:var(--fill-1); border-color:transparent; }
-/* AS OITO CORES DE CATEGORIA (GAR-07, ADR-0060, 09/10/2026): marcam GRUPO, não estado — "Motos" e
-   "Carros" num site de notícias. Mesma receita dos quatro propósitos acima (acento, fundo suave e
+/* AS OITO CORES DE CATEGORIA (GAR-07, ADR-0060, 09/10/2026): marcam GRUPO, não estado — "Planos" e
+   "Equipes" num site de notícias. Mesma receita dos quatro propósitos acima (acento, fundo suave e
    o fio misturado com a borda), e por isso as três ênfases valem para elas sem regra nova. O
    amarelo fica de fora: é da marca. Quem cobra o AA nos dois temas é o `badge-categoria.spec.ts`. */
 .badge-red { --badge-accent:var(--category-red); color:var(--category-red); background:var(--category-red-bg); border-color:transparent; }
@@ -3795,6 +3803,20 @@ button.tag-main { cursor:pointer; }
    CLAUDE.md). Quem cobra: `tests/visual/rtl-codigo.spec.ts`. */
 .code-block { direction:ltr; unicode-bidi:isolate; text-align:left; }
 [dir="rtl"] .code-block-wrap > .code-block { padding-inline-start:calc(var(--space-3) + var(--control-h-md) + var(--space-2)); }
+/* O CÓDIGO NÃO APARECE ATRAVÉS DO BOTÃO (item 40, 29/12/2026): o botão tem fundo opaco, da cor da caixa onde está. A linha
+   comprida passa por trás; rolada até o fim, a reserva acima a tira de lá. Quem cobra: `tests/visual/copiar-nao-cobre.spec.ts`. */
+.copy-code { --btn-bg:var(--fill-2-solid); }
+/* No toque o botão tem 44: o centro dele vai à primeira linha, e o círculo não passa da caixa de uma linha só. */
+@media (pointer:coarse) { .copy-code { top:var(--space-1); } }
+/* Nas abas, a caixa está sobre o --surface-1. */
+.code-tabs .copy-code { --btn-bg:color-mix(in oklab, var(--foreground) 10%, var(--surface-1)); }
+.prose .copy-code { --btn-bg:var(--surface-2); }
+.demo.demo-stacked > .demo-code .copy-code { --btn-bg:var(--card); }
+/* A caixa empilhada tem recheio próprio, que apagava a reserva: ela volta só nas duas primeiras linhas (as da altura do
+   botão), para uma linha comprida lá embaixo não passar a rolar. */
+.demo.demo-stacked > .demo-code .code-block-wrap .code-line:nth-child(-n+2) { padding-inline-end:var(--control-h-md); }
+.demo.demo-stacked > .demo-code .code-block-wrap > .code-block:not(:has(.code-line)) { padding-inline-end:calc(var(--space-3) + var(--control-h-md)); }
+[dir="rtl"] .demo.demo-stacked > .demo-code .code-block-wrap > .code-block { padding-inline-start:calc(var(--space-3) + var(--control-h-md)); }
 .copy-code .c-done { display:none; }
 .copy-code.is-done .c-copy { display:none; } .copy-code.is-done .c-done { display:block; color:var(--primary); }
 /* A CABEÇA DO ARQUIVO (`CodeBlock filename`, o site B — aprovada pela bancada em 01/11/2026, o item 6, "Ícone + nome"): o

@@ -10,7 +10,7 @@ const APARENCIAS = ["solid", "outline", "ghost", "link", "nav", "soft"];
 const TONS = ["neutral", "brand", "danger", "success", "warning", "info"];
 // O mapa: o nome curto de cada regra e se um teste a cobre (o desenho).
 const MAPA = [["Accessible by measure", true], ["Tokens are the single source", true], ["A shape you can recognise", true], ["No lines", true],
-  ["The yellow does not change", false], ["Meaning before appearance", false], ["Behaviour from a proven engine", false],
+  ["The yellow does not change", false], ["Meaning before appearance", false], ["Behavior from a proven engine", false],
   ["One API across web and native", false], ["Grow by variation", false]];
 const NO_INDICE = ["1 · Measured access", "2 · Tokens", "3 · A shape", "4 · No lines", "5 · The yellow", "6 · Meaning first",
   "7 · Engine and skin", "8 · One API", "9 · Grow by variation"];
@@ -44,7 +44,7 @@ export default function designPrinciples(site, doc) {
       h("span", {key: "r", className: "dp-regua", "aria-hidden": "true"}, h("i"), "44 px")]),
       h(A.Toggle, {className: "dp-ligar"}, "Show the focus ring")),
     // 02: três tokens.
-    painel("Three tokens", quadro([["--radius-card", "22px"], ["--space-4", "space"], ["--card", "colour"]].map(([n, v]) =>
+    painel("Three tokens", quadro([["--radius-card", "22px"], ["--space-4", "space"], ["--card", "color"]].map(([n, v]) =>
       h("span", {key: n, className: "dp-token"}, n, h("b", null, v))), "dp-coluna")),
     // 03: as quatro formas.
     painel("The four shapes", quadro([["dp-forma-22", "22"], ["dp-forma-32", "32"], ["capsula", "999"], ["circulo", "circle"]].map(([forma, rotulo]) =>
@@ -75,7 +75,7 @@ export default function designPrinciples(site, doc) {
           h("span", {"data-dp-web": ""}, "Every pixel of the look. No engine style reaches the core stylesheet."),
           h("span", {"data-dp-native": "", hidden: true}, "A plain StyleSheet and Aurea’s own theme provider.")),
         h("div", {className: "dp-camada dp-camada-motor"},
-          h("b", {"data-dp-web": ""}, "Behaviour · Base UI"), h("b", {"data-dp-native": "", hidden: true}, "Behaviour · React Native primitives"),
+          h("b", {"data-dp-web": ""}, "Behavior · Base UI"), h("b", {"data-dp-native": "", hidden: true}, "Behavior · React Native primitives"),
           h("span", {"data-dp-web": ""}, "Focus, keyboard and ARIA, from a proven engine."),
           h("span", {"data-dp-native": "", hidden: true}, "The components are built on React Native primitives.")))),
     // 08: as alturas dos controles, lidas dos tokens de cada alvo.

@@ -15,10 +15,13 @@ function FaixaDeDatas() {
   const [anyDate, setAnyDate] = useState(false);
   const wrong = !anyDate && !!from && !!to && to < from;
   return h(Stack, {gap: "normal", style: {width: "min(100%, 26rem)"}},
-    h(Cluster, null,
-      h(DatePicker, {"aria-label": "From", icon: false, disabled: anyDate, value: from, onChange: setFrom}),
-      h(DatePicker, {"aria-label": "To", icon: false, disabled: anyDate, value: to, onChange: setTo,
-        "aria-invalid": wrong, "aria-describedby": wrong ? "dates-error" : undefined})),
+    // Cada data com a sua largura: lado a lado quando cabem, uma embaixo da outra no telefone, sempre inteiras.
+    h(Cluster, {gap: "tight"},
+      h("div", {style: {width: "10rem"}},
+        h(DatePicker, {"aria-label": "From", icon: false, disabled: anyDate, value: from, onChange: setFrom})),
+      h("div", {style: {width: "10rem"}},
+        h(DatePicker, {"aria-label": "To", icon: false, disabled: anyDate, value: to, onChange: setTo,
+          "aria-invalid": wrong, "aria-describedby": wrong ? "dates-error" : undefined}))),
     wrong ? h(Text, {id: "dates-error", tone: "danger"}, "The end comes before the start.") : null,
     h(Switch, {label: "Any date", checked: anyDate, onCheckedChange: setAnyDate}));
 }
@@ -108,10 +111,14 @@ const [to, setTo] = useState<Date | undefined>(new Date(2026, 7, 9));
 const [anyDate, setAnyDate] = useState(false);
 const wrong = !anyDate && !!from && !!to && to < from;
 
-<Cluster>
-  <DatePicker aria-label="From" icon={false} disabled={anyDate} value={from} onChange={setFrom} />
-  <DatePicker aria-label="To" icon={false} disabled={anyDate} value={to} onChange={setTo}
-    aria-invalid={wrong} aria-describedby={wrong ? "dates-error" : undefined} />
+<Cluster gap="tight">
+  <div style={{width: "10rem"}}>
+    <DatePicker aria-label="From" icon={false} disabled={anyDate} value={from} onChange={setFrom} />
+  </div>
+  <div style={{width: "10rem"}}>
+    <DatePicker aria-label="To" icon={false} disabled={anyDate} value={to} onChange={setTo}
+      aria-invalid={wrong} aria-describedby={wrong ? "dates-error" : undefined} />
+  </div>
 </Cluster>
 {wrong && <Text id="dates-error" tone="danger">The end comes before the start.</Text>}
 <Switch label="Any date" checked={anyDate} onCheckedChange={setAnyDate} />`,

@@ -10,7 +10,7 @@ import {AppShell, Button} from "@aurea-uds/react";
 
 ```tsx
 import {useState} from "react";
-import {AppShell, Button, Toggle} from "@aurea-uds/react";
+import {AppShell, Button} from "@aurea-uds/react";
 
 export function Example() {
   const [collapsed, setCollapsed] = useState(true);
@@ -19,9 +19,14 @@ export function Example() {
     <AppShell
       layout="app"
       brand={<strong>Acme</strong>}
-      navigation={<nav aria-label="Sections">…</nav>}
+      navItems={[
+        {id: "editor", label: "Editor", icon: "pencil-simple", href: "/editor"},
+        {id: "preview", label: "Preview", icon: "eye", href: "/preview"},
+        {id: "publish", label: "Publish", icon: "upload-simple", href: "/publish"},
+      ]}
+      currentNavId="editor"
       sidebarCollapsed={collapsed}
-      topbar={<Button size="sm" variant="ghost" onClick={() => setCollapsed(c => !c)}>Toggle</Button>}
+      topbar={<Button size="sm" variant="ghost" onPress={() => setCollapsed(c => !c)}>Toggle</Button>}
     >
       <h1>Editor</h1>
     </AppShell>

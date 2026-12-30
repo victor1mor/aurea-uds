@@ -37,7 +37,8 @@ export const CABOS = [
   {from: "floor1", to: "cam", legend: "Copper", status: {label: "Down", tone: "danger", mark: "cross"}},
   {from: "floor2", to: "ap", legend: "Copper"},
 ];
-const mapa = {orientation: "vertical", rootId: "internet", edgeShape: "step", height: "22rem", nodes: REDE};
+// 34rem: com 22, o mapa de quatro camadas parava no zoom mínimo e duas das sete caixas ficavam cortadas.
+const mapa = {orientation: "vertical", rootId: "internet", edgeShape: "step", height: "34rem", nodes: REDE};
 
 // O mapa de leitura: a legenda, os cabos repetidos juntos, os vizinhos acesos e o alto contraste, cada um por uma chave.
 export function MapaDeLeitura() {
@@ -126,7 +127,7 @@ export function GradeNoServidor() {
   }, [sorting, filter, page]);
   const ordem = sorting[0] ? `, sorted by ${sorting[0].id}${sorting[0].desc ? ", descending" : ""}` : "";
   return h(Stack, {gap: "normal", style: largo},
-    h(DataGrid, {label: "Invoices", data: answer.rows, columns: COLUNAS_FATURA, rowCount: answer.total, pageSize: POR_PAGINA,
+    h(DataGrid, {label: "Invoices", fit: true, data: answer.rows, columns: COLUNAS_FATURA, rowCount: answer.total, pageSize: POR_PAGINA,
       filterable: true, manualSorting: true, manualFiltering: true, manualPagination: true,
       sorting, onSortingChange: setSorting, globalFilter: filter, onGlobalFilterChange: (f) => { setFilter(f); setPage(1); },
       page, onPageChange: setPage}),
@@ -149,7 +150,7 @@ export function GradeDeColunas() {
   const [resize, setResize] = useState(true);
   const [hidden, setHidden] = useState([]);
   return h(Stack, {gap: "normal", style: largo},
-    h(DataGrid, {label: "Devices", data: APARELHOS, columns: COLUNAS_APARELHO, hideableColumns: choose, resizableColumns: resize,
+    h(DataGrid, {label: "Devices", fit: true, data: APARELHOS, columns: COLUNAS_APARELHO, hideableColumns: choose, resizableColumns: resize,
       onColumnVisibilityChange: (v) => setHidden(Object.keys(v).filter((k) => v[k] === false))}),
     h(Text, {color: "muted", "aria-live": "polite"}, hidden.length ? `Hidden: ${hidden.join(", ")}.` : "Every column is shown."),
     chaves(["Choose columns", choose, setChoose], ["Resize columns", resize, setResize]));

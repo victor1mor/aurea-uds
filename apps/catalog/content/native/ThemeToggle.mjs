@@ -27,7 +27,7 @@ function Anunciado() {
 export default {
   install: 'import {ThemeToggle} from "@aurea-uds/native";',
   api: {
-    size: "The IconButton size, on the touch scale. The button is round, like every icon-only button (ADR-0052).",
+    size: "The IconButton size, on the touch scale. The button is round, like every icon-only button.",
     pressed: "Inherited from IconButton: announces a toggle state to the screen reader. The toggle's state is the provider's theme, not this prop.",
     icons: "A local icon registry, for when there is none in context. The glyphs are moon and sun, in the filled form (moon-fill, sun-fill).",
   },

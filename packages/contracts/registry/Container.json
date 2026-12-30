@@ -3,7 +3,7 @@
   "category": "Layout",
   "layer": "Primitive",
   "maturity": "Ready",
-  "summary": "The reading width of a website page: centred, capped, with side gutters that grow with the screen.",
+  "summary": "The reading width of a website page: centered, capped, with side gutters that grow with the screen.",
   "icon": "ruler",
   "platforms": {
     "web": "stable",

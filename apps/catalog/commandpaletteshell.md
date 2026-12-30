@@ -10,10 +10,11 @@ import {CommandPaletteShell} from "@aurea-uds/react";
 
 ```tsx
 import {useState} from "react";
-import {Button, CommandPaletteShell, Toggle} from "@aurea-uds/react";
+import {Button, CommandPaletteShell} from "@aurea-uds/react";
 
 export function Example() {
   const [open, setOpen] = useState(false);
+  const [query, setQuery] = useState("");
 
   return (
     <>

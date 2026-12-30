@@ -17,7 +17,7 @@
 `cyan`, `blue`, `violet`, `pink`. Na web, `variant`; no nativo, `tone` (o vocabulário de cada
 alvo, como já era).
 
-- Elas marcam **grupo**, não estado: dizem "Motos" e "Carros", não "deu certo" ou "deu erro".
+- Elas marcam **grupo**, não estado: dizem "Planos" e "Equipes", não "deu certo" ou "deu erro".
 - **O amarelo fica de fora**: é da marca (seção 5 do `CLAUDE.md`).
 - **Não mudam com a marca.** O nome diz a cor; uma marca que trocasse o azul faria o nome mentir.
 - As três ênfases (`soft`, `solid`, `outline`) valem sem regra nova: a categoria declara só o
@@ -98,7 +98,7 @@ seta é o `Icon` (o app registra `trend-up`, `trend-down` e `minus`, como todo �
 
 ## Consequências
 
-- O consumidor escolhe a cor de cada categoria dele. A Aurea não diz que "Motos" é azul.
+- O consumidor escolhe a cor de cada categoria dele. A Aurea não diz que "Planos" é azul.
 - Token novo muda a contagem da barra de cima do catálogo: as fotos `topo` e `tokens` da CI vencem.
 - Quem formata dinheiro com espaço comum vê "R$ 12.400" quebrar entre o símbolo e o número numa
   coluna estreita (a web já fazia desde a `0.24.1`). O formatador de moeda do JavaScript usa espaço

@@ -15,10 +15,10 @@ export function Example() {
   return (
     <Card variant="contrast">
       <div className="cluster" style={{justifyContent:"space-between"}}>
-        <strong>Main vehicle</strong>
-        <Badge size="xs" variant="success">UP TO DATE</Badge>
+        <strong>Storage</strong>
+        <Badge size="xs" variant="success">HEALTHY</Badge>
       </div>
-      <p>18,420 km</p>
+      <p>412 GB</p>
     </Card>
   );
 }

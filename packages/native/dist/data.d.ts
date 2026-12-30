@@ -82,7 +82,7 @@ export interface DataListProps {
  * papel de lista de definição.** A ligação, então, tem de ser dita: cada par é UM nó acessível
  * cujo nome é `"termo: valor"` — o leitor lê os dois juntos, que é o que o `<dl>` garante lá.
  *
- * Ler cada metade separada seria o defeito: quem varre com o dedo ouviria "Quilometragem", daria
+ * Ler cada metade separada seria o defeito: quem varre com o dedo ouviria "Consumo", daria
  * um passo, ouviria "12,4" — e num formulário de oito pares perderia qual valor era de qual
  * termo.
  *

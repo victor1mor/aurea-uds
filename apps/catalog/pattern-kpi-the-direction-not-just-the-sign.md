@@ -1,6 +1,6 @@
 # The direction, not just the sign
 
-`trend` takes a node, so the comparison can carry a status of its own. Colour alone would fail WCAG 1.4.1 — the arrow and the words are what make the direction readable without it.
+`trend` takes a node, so the comparison can carry a status of its own. Color alone would fail WCAG 1.4.1 — the arrow and the words are what make the direction readable without it.
 
 ## Usage
 

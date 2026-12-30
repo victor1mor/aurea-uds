@@ -60,7 +60,7 @@ function Files() {
       f && f.state === "uploaded" ? h(A.Button, {key: "v", variant: "secondary", leadingIcon: "shield-check",
         onClick: () => muda(f.id, {state: "verified", sum: f.sum === "not computed yet" ? "sha256 7d1e…aa04" : f.sum})}, "Verify checksum") : null].filter(Boolean),
     rodape: "Only the actions the file's phase allows are shown: a transfer can be paused, a finished file can be verified."},
-    h(DataGrid, {label: `Files in ${nomeDaPasta(pasta)}`, data: daPasta.map(a => ({...a, escolhido: a.id === escolhido})), columns: colunas, getRowId: a => a.id}),
+    h(DataGrid, {label: `Files in ${nomeDaPasta(pasta)}`, fit: true, data: daPasta.map(a => ({...a, escolhido: a.id === escolhido})), columns: colunas, getRowId: a => a.id}),
     h(Grupo, {titulo: "Upload", contorno: true}, h(A.FileInput, {label: `Add to ${nomeDaPasta(pasta)}`, hint: "Any file, up to 10 MB", maxSize: 10000000, multiple: true, upload: enviar})));
 }
 
@@ -97,7 +97,7 @@ export function Files({folders, initialFiles, put}) {
       <header><Heading level={3}>{folder}</Heading> <Status variant="success">All synced</Status></header>
       <Separator />
 
-      <DataGrid label="Files" data={inFolder.map(f => ({...f, selected: f.id === selected}))} getRowId={f => f.id}
+      <DataGrid label="Files" fit data={inFolder.map(f => ({...f, selected: f.id === selected}))} getRowId={f => f.id}
         columns={columns} />
       <Card variant="outline">
         <FileInput label="Add files" multiple maxSize={10_000_000}

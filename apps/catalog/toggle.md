@@ -24,7 +24,7 @@ export function Example() {
 
 - It OWNS the state. Uncontrolled with defaultPressed, controlled with pressed plus onPressedChange — the Base UI engine handles keyboard, focus and aria-pressed.
 
-- THE LABEL MUST NOT CHANGE between the two states. If the text turns from "Mute" into "Unmute", or "Play" into "Pause", this is the wrong component: use a Button. A screen reader reads the new label and the state at the same time, and the listener cannot tell whether the button describes what it IS or what it WILL DO. The rule is the APG's and one of the references', and it is the one rule that decides between the two components.
+- THE LABEL MUST NOT CHANGE between the two states. If the text turns from "Mute" into "Unmute", or "Play" into "Pause", this is the wrong component: use a Button. A screen reader reads the new label and the state at the same time, and the listener cannot tell whether the button describes what it IS or what it WILL DO. The rule is the APG's, and it is the one rule that decides between the two components.
 
 - Icon only needs a name: pass label. Without visible children and without label the component writes to the console, because an anonymous button is a dead end for a screen reader.
 
@@ -82,9 +82,9 @@ export function Example() {
 }
 ```
 
-### The colour of the on state
+### The color of the on state
 
-pressedStyle (ADR-0084): brand — the yellow of the primary button, the default — neutral (grey) or contrast (graphite, inverted). Each button below is pressed.
+pressedStyle: brand — the yellow of the primary button, the default — neutral (gray) or contrast (graphite, inverted). Each button below is pressed.
 
 ```tsx
 import {Toggle} from "@aurea-uds/react";
@@ -102,10 +102,10 @@ export function Example() {
 
 ### Area
 
-area makes the toggle an area around a block — a thumbnail, an icon with its name. With variant="ghost" it has no fill (the yellow at 18% on hover, 42% when on); with the default, the grey fill and, when on, the solid yellow. area="pill" keeps it as wide as its content.
+area makes the toggle an area around a block — a thumbnail, an icon with its name. With variant="ghost" it has no fill (the yellow at 18% on hover, 42% when on); with the default, the gray fill and, when on, the solid yellow. area="pill" keeps it as wide as its content.
 
 ```tsx
-import {Icon, Sidebar, Toggle} from "@aurea-uds/react";
+import {Icon, Toggle} from "@aurea-uds/react";
 
 export function Example() {
   return (
@@ -159,5 +159,5 @@ export function Example() {
 | `className` | `string` | — | Merged onto the outermost element, after the Aurea skin — your class wins on a tie. |
 | `value` | `string` | — | What identifies this toggle inside a ToggleGroup — without it the group cannot tell which button changed. Standalone, it makes no difference. |
 | `variant` | `default \| ghost` | default | default has the neutral fill; ghost has none. Pressed uses Aurea's selected language on both. |
-| `pressedStyle` | `"brand" \| "neutral" \| "contrast"` | "brand" | The colour of the ON state: brand — the yellow of the primary button, the default — neutral (grey) or contrast (graphite, inverted). Written as data-pressed-style; the same attribute on a container, or on <html>, sets it for every pressed button inside, and a button's own value wins. With the system's "increase contrast", neutral gets a 3:1 outline. |
+| `pressedStyle` | `"brand" \| "neutral" \| "contrast"` | "brand" | The color of the ON state: brand — the yellow of the primary button, the default — neutral (gray) or contrast (graphite, inverted). Written as data-pressed-style; the same attribute on a container, or on <html>, sets it for every pressed button inside, and a button's own value wins. With the system's "increase contrast", neutral gets a 3:1 outline. |
 | `area` | `boolean \| "pill"` | — | The toggle as an AREA around a block (a page thumbnail, an icon with its name): 4 padding, the card's concentric radius, the content as it is. With variant="ghost", no fill: the yellow at 18% on hover, 42% when on. With the default variant, --fill-2 (--fill-3 on hover) and, when on, the solid yellow with the primary button's letter. pill keeps it as wide as its content, as a capsule. |

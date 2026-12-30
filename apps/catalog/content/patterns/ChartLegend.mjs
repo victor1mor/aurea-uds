@@ -16,7 +16,7 @@ const SERIE = [{month: "Jan", runs: 128, errors: 9}, {month: "Feb", runs: 194, e
 export default [
   {
     variant: "Bottom",
-    name: "Naming the colours of a stacked series",
+    name: "Naming the colors of a stacked series", endereco: "naming-the-colours-of-a-stacked-series",
     description: "Stacking hides which band is which, so the legend stops being optional: it is the only place the reader learns that the darker band is the failures. It sits under the drawing by default, where it does not compete with the axis for the first read.",
     uses: ["Chart", "ChartLegend"],
     prerender: true,

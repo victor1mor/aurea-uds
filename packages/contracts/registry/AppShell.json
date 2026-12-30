@@ -63,7 +63,7 @@
       "name": "topbarScrollEffect",
       "type": "solid | compact",
       "default": "—",
-      "description": "The top bar reacts to scrolling: once the page (the window or the shell's main) has scrolled past --space-4, solid makes the bar's background solid (the card colour; topbarBlurred stops blurring) and compact folds the bar to the smaller height of Header size=\"sm\". The change springs; back at the top, it undoes. Without it, the bar does not change. Only in the AppShell: a standalone Header is plain markup and runs no code."
+      "description": "The top bar reacts to scrolling: once the page (the window or the shell's main) has scrolled past --space-4, solid makes the bar's background solid (the card color; topbarBlurred stops blurring) and compact folds the bar to the smaller height of Header size=\"sm\". The change springs; back at the top, it undoes. Without it, the bar does not change. Only in the AppShell: a standalone Header is plain markup and runs no code."
     },
     {
       "name": "sidebarVariant",
@@ -111,7 +111,7 @@
       "name": "sidebarShortcut",
       "type": "boolean",
       "default": "true",
-      "description": "Ctrl+B (Cmd+B on a Mac) collapses and expands the sidebar; below 1024 it opens and closes the drawer. On with sidebarCollapsible, as in the reference. It does not act while the person is typing in a field."
+      "description": "Ctrl+B (Cmd+B on a Mac) collapses and expands the sidebar; below 1024 it opens and closes the drawer. On with sidebarCollapsible. It does not act while the person is typing in a field."
     },
     {
       "name": "sidebarIndicator",
@@ -170,7 +170,7 @@
       "name": "layout",
       "type": "\"app\" | \"docs\" | \"sidebar\"",
       "default": "\"sidebar\" (\"app\" when there is nothing for the sidebar)",
-      "description": "The arrangement. sidebar (the default): the sidebar runs from the top to the bottom of the window with the brand at its top; the top bar sits over the content alone, at the same height as the brand, with the collapse button first and the light/dark switch last, its ends lined up with the edges of the content card. With nothing for the sidebar (no navItems, navigation or sidebarFooter) the default is app. app (the default of earlier versions): the bar spans the window with the brand, and the sidebar starts below it. docs is the one of the reference documentation: one block of 1400 in the middle of the screen with the sidebar (220), the text and, from 1280 up, the table of contents (240 at the start of a 268 column); the bar on top is the small one, on the same block. Both columns start 16 below the bar and stop 32 above the bottom of the screen; inside the sidebar, 16 on both sides and 8 inside each item; the table of contents shows no scrollbar. From 768 up the sidebar is a column; below, it is a drawer that opens from the end of the bar, where its button goes (after the bar's actions). Below 1280 the table of contents is a sticky bar under the top bar, 40 high, with the name of the section in view; it opens the list as a drawer. On a phone the text keeps 24 from the edge and 32 below that bar. \"sidebar\": the sidebar runs from the top of the window to the bottom, with the brand at its top (the sidebar header); the topbar exists only when you pass `topbar` or `topbarActions`, and then it sits over the content column alone. With sidebarVariant, floating or flush. The collapse button is AppShell.SidebarToggle, beside the page title."
+      "description": "The arrangement. sidebar (the default): the sidebar runs from the top to the bottom of the window with the brand at its top; the top bar sits over the content alone, at the same height as the brand, with the collapse button first and the light/dark switch last, its ends lined up with the edges of the content card. With nothing for the sidebar (no navItems, navigation or sidebarFooter) the default is app. app (the default of earlier versions): the bar spans the window with the brand, and the sidebar starts below it. docs is the one of a documentation site: one block of 1400 in the middle of the screen with the sidebar (220), the text and, from 1280 up, the table of contents (240 at the start of a 268 column); the bar on top is the small one, on the same block. Both columns start 16 below the bar and stop 32 above the bottom of the screen; inside the sidebar, 16 on both sides and 8 inside each item; the table of contents shows no scrollbar. From 768 up the sidebar is a column; below, it is a drawer that opens from the end of the bar, where its button goes (after the bar's actions). Below 1280 the table of contents is a sticky bar under the top bar, 40 high, with the name of the section in view; it opens the list as a drawer. On a phone the text keeps 24 from the edge and 32 below that bar. \"sidebar\": the sidebar runs from the top of the window to the bottom, with the brand at its top (the sidebar header); the topbar exists only when you pass `topbar` or `topbarActions`, and then it sits over the content column alone. With sidebarVariant, floating or flush. The collapse button is AppShell.SidebarToggle, beside the page title."
     },
     {
       "name": "topbarTabs",

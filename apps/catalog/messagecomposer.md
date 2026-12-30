@@ -16,7 +16,7 @@ export function Example() {
     <MessageComposer
       icon="chat"
       placeholder="Message the team…"
-      onSend={text => send(text)}
+      onSend={(text) => console.log(text)}
     />
   );
 }

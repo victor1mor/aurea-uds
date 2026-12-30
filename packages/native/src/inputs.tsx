@@ -368,8 +368,8 @@ function LinhaDoCampo({children, tone}: {children: React.ReactNode; tone: "muted
  * Rótulo, controle, dica e erro — na ordem, com o respiro do CSS.
  *
  * ```tsx
- * <Field label="Quilometragem" hint="Só números" error={erro}>
- *   <Input keyboardType="numeric" value={km} onChangeText={setKm} />
+ * <Field label="Consumo" hint="Só números" error={erro}>
+ *   <Input keyboardType="numeric" value={valor} onChangeText={setValor} />
  * </Field>
  * ```
  *
@@ -1626,7 +1626,7 @@ export function SegmentedControl({
   const trilho = (
     // 🔴 ELE NÃO ROLAVA, E ISSO NÃO ERA ESCOLHA — ERA TRADUÇÃO QUE FALTOU.
     // O consumidor mediu em 17/09/2026: seis tipos de manutenção não cabem numa tela de 360dp, e
-    // o filtro por veículo cresce sem limite. **A web já resolvia isso**, e a linha está lá:
+    // o filtro por projeto cresce sem limite. **A web já resolvia isso**, e a linha está lá:
     //     aurea.css:2127, em tela de até 640px:
     //     .tabs,.pagination,.segmented { max-width:100%; overflow-x:auto; }
     // ⚠ **A primeira resposta que eu ia dar era criar um componente de "chips"** — e abrir a

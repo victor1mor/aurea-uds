@@ -19,3 +19,17 @@
    modo que a pessoa ligou: a página que já nasce larga e a largura normal ficam como estão. Quem cobra:
    `tests/visual/site-full-width.spec.ts`. */
 [data-pagina-larga-ligada] .demo-panel { --demo-limite:100%; }
+
+/* A TELA DE UM APP (item 55 da prontidão da 1.0, 30/12/2026). Os padrões do `AppShell` falam da lateral, que aparece a partir de
+   1024 de largura e só abre inteira a partir de 1280 — e a moldura do exemplo tinha no máximo 1022. A página deles nasce larga (a
+   forma A, acima), a moldura tem 1280 por 760, como a janela de um computador, e encolhe até caber na caixa. Quem quer a letra do
+   tamanho de sempre abre a tela numa aba, pelo botão do canto. Numa caixa menor que 832 a redução deixaria de ser legível: a moldura
+   volta a ter a largura da caixa, e o app mostra a versão estreita dele. */
+.tela-de-app { display:grid; grid-template-columns:minmax(0, 1fr); inline-size:100%; container-type:inline-size; overflow:hidden; border-radius:var(--radius-lg);
+  margin-block-start:calc(var(--control-h-sm) + var(--space-3)); }
+.tela-de-app > .demo-frame { min-block-size:var(--demo-height); }
+@container (width >= 52rem) {
+  .tela-de-app > .demo-frame { --tela:min(1, tan(atan2(100cqi, calc(var(--space-4) * 80))));
+    inline-size:max(100%, calc(var(--space-4) * 80)); block-size:calc(var(--space-4) * 47.5); transform-origin:0 0; scale:var(--tela);
+    min-block-size:0; margin-block-end:calc(var(--space-4) * 47.5 * (var(--tela) - 1)); }
+}

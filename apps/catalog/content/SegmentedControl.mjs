@@ -28,6 +28,8 @@ export default {
       title: "View switch",
       description: "Two ways to look at one list. The label names the set, not the options.",
       code: [
+        'const [view, setView] = useState("board");',
+        '',
         '<SegmentedControl label="View" value={view} onChange={setView}',
         '  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />',
       ].join("\n"),
@@ -37,7 +39,7 @@ export default {
     },
     {
       title: "A segment you cannot choose",
-      description: "disabled on an item dims that segment and it does not take the choice; the arrows skip it. With the pointer over a segment that is not chosen, its label takes the text colour.",
+      description: "disabled on an item dims that segment and it does not take the choice; the arrows skip it. With the pointer over a segment that is not chosen, its label takes the text color.",
       code: [
         '<SegmentedControl label="View" value={view} onChange={setView}',
         '  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}, {value: "map", label: "Map", disabled: true}]} />',
@@ -122,7 +124,7 @@ export default {
         h(ComValor, {componente: SegmentedControl, valor: "value", aviso: "onChange", orientation: "vertical", label: "Reader, vertical", value: "full",
           items: [{value: "index", label: "Reads the index"}, {value: "full", label: "Reads everything"}, {value: "page", label: "Reads one page"}]})),
     },
-    cada({titulo: "The colour of the selected segment", descricao: "selectedStyle (ADR-0084): current — the raised capsule with "
+    cada({titulo: "The color of the selected segment", descricao: "selectedStyle: current — the raised capsule with "
       + "the yellow line, the default — neutral, contrast (graphite), brand (yellow), ring (a yellow ring) and dot (a yellow dot "
       + "before the label; its place is kept in every segment, so the width does not jump) and emphasis (the raised capsule with "
       + "the emphasis letter, no line).",

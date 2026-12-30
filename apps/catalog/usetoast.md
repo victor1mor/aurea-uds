@@ -9,23 +9,25 @@ import {useToast} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {AureaProvider, Button, useToast} from "@aurea-uds/react";
+import {Button, Cluster, useToast} from "@aurea-uds/react";
 
 export function Example() {
   const toast = useToast();
-  // with a line under the title and an action
-  toast.add({title: "Conversation deleted", actionProps: {children: "Undo", onClick: restore}});
-  // a promise: spins while it runs, then success or error
-  toast.promise(send(), {loading: "Sending…", success: "Sent", error: "Could not send"});
+  // Stands for your own request.
+  const send = () => new Promise<void>((done) => setTimeout(done, 1500));
 
   return (
-    <>
-      <Button onClick={() => toast.add({title: "Saved", type: "success"})}>
-        Save
+    <Cluster>
+      <Button onPress={() => toast.add({title: "Saved", type: "success"})}>Save</Button>
+      <Button variant="secondary" onPress={() => toast.add({title: "Conversation deleted",
+        actionProps: {children: "Undo", onClick: () => toast.add({title: "Restored"})}})}>
+        Delete
       </Button>
-      {/* where the stack lives (the default is the bottom middle) */}
-      <AureaProvider toastPlacement="top-end">…</AureaProvider>
-    </>
+      <Button variant="secondary" onPress={() => toast.promise(send(),
+        {loading: "Sending…", success: "Sent", error: "Could not send"})}>
+        Send
+      </Button>
+    </Cluster>
   );
 }
 ```

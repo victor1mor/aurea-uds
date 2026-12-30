@@ -15,7 +15,7 @@ export default {
 
   features: [
     "role=\"progressbar\" with aria-valuenow, min and max; indeterminate leaves the values out.",
-    "Three sizes from the reference library: 20, 28 and 36.",
+    "Three sizes: 20, 28 and 36.",
     "The same tones as Progress, with the brand yellow by default.",
     "With reduced motion, the indeterminate ring turns slower.",
   ],

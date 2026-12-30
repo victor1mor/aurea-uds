@@ -71,7 +71,7 @@
       "name": "steps",
       "type": "InvocationStep[]",
       "default": "—",
-      "description": "What happened in between. A step with `content` becomes a native <details>: folding is platform behaviour, with keyboard and ARIA already in it, where the reference spends a library Collapsible to arrive at the same place. A step's state is pending, running, done (the default) or error; pending is a step that has not started, with its text dimmed (--muted-foreground)."
+      "description": "What happened in between. A step with `content` becomes a native <details>: folding is platform behavior, with keyboard and ARIA already in it, so no extra component is needed. A step's state is pending, running, done (the default) or error; pending is a step that has not started, with its text dimmed (--muted-foreground)."
     },
     {
       "name": "output",
@@ -83,7 +83,7 @@
       "name": "running",
       "type": "boolean",
       "default": "false",
-      "description": "Marks `aria-busy` on the whole region. The reference animates the label with a shimmer instead — decoration a screen reader cannot reach and that reduced-motion would have to undo."
+      "description": "Marks `aria-busy` on the whole region. Animating the label with a shimmer instead would be decoration a screen reader cannot reach and that reduced-motion would have to undo."
     },
     {
       "name": "className",

@@ -1,4 +1,5 @@
 import {createElement as h} from "react";
+import {AvisoQueSai} from "../_padroes-vivos.mjs";
 import {Alert, Banner, Button, EmptyState, Progress, Skeleton} from "../../../../packages/react/dist/index.js";
 
 const stack = {display: "grid", gap: "var(--space-3)", width: "min(560px, 100%)"};
@@ -28,9 +29,13 @@ export default [
     name: "Degraded service",
     description: "Page-width notice for something that affects the whole surface, dismissible by the reader.",
     uses: ["Banner"],
-    code: '<Banner variant="warning" title="Degraded performance" onDismiss={close}>\n  Search is slower than usual while we reindex.\n</Banner>',
+    code: `const [shown, setShown] = useState(true);
+
+{shown && <Banner variant="warning" title="Degraded performance" onDismiss={() => setShown(false)}>
+  Search is slower than usual while we reindex.
+</Banner>}`,
     render: () => h("div", {style: stack},
-      h(Banner, {variant: "warning", title: "Degraded performance"},
+      h(AvisoQueSai, {variant: "warning", title: "Degraded performance"},
         "Search is slower than usual while we reindex.")),
   },
   {
@@ -48,8 +53,8 @@ export default [
     name: "Determinate upload",
     description: "Known progress with a label. Unknown progress is a Skeleton or a spinner, never a fake bar.",
     uses: ["Progress"],
-    code: '<Progress value={64} label="Uploading" />',
-    render: () => h("div", {style: stack}, h(Progress, {value: 64, label: "Uploading"})),
+    code: '<Progress value={64} label="Uploading" showLabel />',
+    render: () => h("div", {style: stack}, h(Progress, {value: 64, label: "Uploading", showLabel: true})),
   },
   {
     variant: "Progress",

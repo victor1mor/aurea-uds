@@ -17,7 +17,7 @@ export default {
   features: [
     "One unnamed native control or documented Aurea control gets a real <label for> and a matching id; arbitrary wrappers become groups.",
     "hint and error are descriptions via aria-describedby; they never become the accessible name.",
-    "error also marks the focal control invalid — a red field alone tells a colour-blind user nothing.",
+    "error also marks the focal control invalid — a red field alone tells a color-blind user nothing.",
     "A child with its own accessible name (label or ARIA), or several children, makes Field a named group instead of adding a second label.",
     "The label is required by the type. A field with no label is not a field, it is a box.",
   ],
@@ -43,7 +43,7 @@ export default {
     },
     {
       title: "With error",
-      description: "The error joins the hint in the accessible description and marks the control invalid. Never colour alone.",
+      description: "The error joins the hint in the accessible description and marks the control invalid. Never color alone.",
       code: [
         '<Field label="Workspace slug" error="Already taken.">',
         '  <Input defaultValue="aurea" />',

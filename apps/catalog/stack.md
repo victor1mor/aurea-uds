@@ -131,59 +131,59 @@ export function Example() {
   return (
     <>
       <Stack gap="05">
-        <Card>First</Card>
+        <Card>gap 05</Card>
         <Card>Second</Card>
       </Stack>
       <Stack gap="1">
-        <Card>First</Card>
+        <Card>gap 1</Card>
         <Card>Second</Card>
       </Stack>
       <Stack gap="2">
-        <Card>First</Card>
+        <Card>gap 2</Card>
         <Card>Second</Card>
       </Stack>
       <Stack gap="3">
-        <Card>First</Card>
+        <Card>gap 3</Card>
         <Card>Second</Card>
       </Stack>
       <Stack gap="4">
-        <Card>First</Card>
+        <Card>gap 4</Card>
         <Card>Second</Card>
       </Stack>
       <Stack gap="5">
-        <Card>First</Card>
+        <Card>gap 5</Card>
         <Card>Second</Card>
       </Stack>
       <Stack gap="6">
-        <Card>First</Card>
+        <Card>gap 6</Card>
         <Card>Second</Card>
       </Stack>
       <Stack gap="7">
-        <Card>First</Card>
+        <Card>gap 7</Card>
         <Card>Second</Card>
       </Stack>
       <Stack gap="8">
-        <Card>First</Card>
+        <Card>gap 8</Card>
         <Card>Second</Card>
       </Stack>
       <Stack gap="10">
-        <Card>First</Card>
+        <Card>gap 10</Card>
         <Card>Second</Card>
       </Stack>
       <Stack gap="12">
-        <Card>First</Card>
+        <Card>gap 12</Card>
         <Card>Second</Card>
       </Stack>
       <Stack gap="16">
-        <Card>First</Card>
+        <Card>gap 16</Card>
         <Card>Second</Card>
       </Stack>
       <Stack gap="20">
-        <Card>First</Card>
+        <Card>gap 20</Card>
         <Card>Second</Card>
       </Stack>
       <Stack gap="24">
-        <Card>First</Card>
+        <Card>gap 24</Card>
         <Card>Second</Card>
       </Stack>
     </>

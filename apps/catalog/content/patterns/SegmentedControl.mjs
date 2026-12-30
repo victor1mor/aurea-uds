@@ -3,6 +3,7 @@
 // Parte da cobertura do `G-COMP-01`: 77 dos 90 componentes tinham ZERO composição resolvida,
 // contra cobertura total em duas das referências. O alvo é nenhum componente em zero.
 import {createElement as h} from "react";
+import {ComValor} from "../_estado.mjs";
 import * as A from "../../../../packages/react/dist/index.js";
 export default [
   {
@@ -18,7 +19,7 @@ export default [
   onChange={setRange}
   items={[{value: "24h", label: "24h"}, {value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}]}
 />`,
-    render: () => h(A.SegmentedControl, {label: "Range", value: "7d", onChange: () => {},
+    render: () => h(ComValor, {componente: A.SegmentedControl, label: "Range", value: "7d",
       items: [{value: "24h", label: "24h"}, {value: "7d", label: "7 days"}, {value: "30d", label: "30 days"}]}),
   },
 ];

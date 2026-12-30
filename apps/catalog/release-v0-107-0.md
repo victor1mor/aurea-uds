@@ -36,7 +36,7 @@ The agent pieces receive their data live, so they move without waiting for the p
 
 ### Added
 
-- **`shimmer` on `Text`, web and native**: the "working" shimmer. Outside the band the letters are the muted text colour (`--muted-foreground`; on native, `mutedForeground`, fully opaque), so the line stays readable at 4.5:1 or more in every brand and theme, and a band in the text colour passes over them. The text announces itself as busy (`aria-busy`; on native, `accessibilityState.busy`). With reduced motion, and in Windows high contrast, the text stays still, whole, in its own colour.
+- **`shimmer` on `Text`, web and native**: the "working" shimmer. Outside the band the letters are the muted text color (`--muted-foreground`; on native, `mutedForeground`, fully opaque), so the line stays readable at 4.5:1 or more in every brand and theme, and a band in the text color passes over them. The text announces itself as busy (`aria-busy`; on native, `accessibilityState.busy`). With reduced motion, and in Windows high contrast, the text stays still, whole, in its own color.
 
 ## Includes v0.104.0
 
@@ -76,7 +76,7 @@ On the web, only the change moves: at rest the HTML is the same as before, and w
 - `Calendar`: the new month comes in from the side you moved to, the month name changes only in the letters that differ, the mark of the chosen day slides to the new day, and a pressed day sinks to 0.9 and springs back.
 - `Calendar mode="range"` and `DatePicker range`: the days between the ends sit on one soft band, and the two ends close it. Before, the middle days looked the same as the ends.
 - `DatePicker`: when another day is picked, the field text changes only in the parts that differ.
-- `ColorArea` and `ColorPicker`: a click on a point takes the knob there with the firm spring, while dragging stays under the pointer. The colour window is 248 wide (it was 240).
+- `ColorArea` and `ColorPicker`: a click on a point takes the knob there with the firm spring, while dragging stays under the pointer. The color window is 248 wide (it was 240).
 - `FileInput`: with a file over the drop area, its icon rises; the rows of the queue open and close their height with the spring.
 
 On native, the same pieces move with the `t.spring` springs, and with reduced motion nothing moves.
@@ -85,7 +85,7 @@ On native, the same pieces move with the `t.spring` springs, and with reduced mo
 - `Switch`: the knob travels with the firm spring.
 - `TagGroup` and `PhotoInput`: a new tag or a new thumbnail grows in. What is there when the screen opens does not move.
 - `FileInput`: a new row opens its height.
-- **Native `Checkbox`, `Radio` and `Switch` sit at the top by default**: without `align`, the mark is centred on the first line of the label, as on the web (it was centred on the whole block). `align="center"` keeps the old look. This changes labels or descriptions of more than one line that did not pass `align`.
+- **Native `Checkbox`, `Radio` and `Switch` sit at the top by default**: without `align`, the mark is centered on the first line of the label, as on the web (it was centered on the whole block). `align="center"` keeps the old look. This changes labels or descriptions of more than one line that did not pass `align`.
 
 ### Added
 

@@ -16,7 +16,7 @@ export function Example() {
     <>
       <Switch label="Differences only" checked={only} onChange={e => setOnly(e.target.checked)} />
       <Table caption="Compare models" differencesOnly={only}>
-        …<tr data-same><th scope="row">Fuel</th><td>Flex</td><td>Flex</td><td>Flex</td></tr>…
+        …<tr data-same><th scope="row">Plug</th><td>USB-C</td><td>USB-C</td><td>USB-C</td></tr>…
       </Table>
     </>
   );

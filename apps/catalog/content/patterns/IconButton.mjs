@@ -78,7 +78,8 @@ export default [
     name: "Dismiss a banner",
     description: "The close of a notice: destructive ghost, so removing is available without being the point.",
     uses: ["IconButton"],
-    code: '<IconButton icon="x" label="Dismiss" variant="ghost" size="sm" />',
-    render: () => h(IconButton, {icon: "x", label: "Dismiss", variant: "ghost", size: "sm"}),
+    code: '<Card>\n  <span>A new version is available.</span>\n  <IconButton icon="x" label="Dismiss" variant="ghost" size="sm" />\n</Card>',
+    render: () => h(Card, {style: between}, h("span", null, "A new version is available."),
+      h(IconButton, {icon: "x", label: "Dismiss", variant: "ghost", size: "sm"})),
   },
 ];

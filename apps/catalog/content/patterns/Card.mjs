@@ -115,28 +115,28 @@ export default [
           h(Cluster, {key: t, role: "listitem", align: "start", wrap: false, gap: "tight"}, h(Icon, {name: "check"}), t)))))),
   },
   // ADR-0063 (10/10/2026): o cartão que se destaca nos dois temas e o traço no topo. Os dois exemplos
-  // são a tela de um app de veículo: o cartão principal e as caixas de resumo.
+  // são a tela de resumo de um app: o cartão principal e as caixas de resumo.
   {
     variant: "Contrast",
     name: "The card that stands out",
     description: "The main card of a screen. In the light theme it is the dark theme's card; in the dark theme, the regular card (the yellow outline went with the lines in 0.34.0). Inside it the whole dark theme applies, so text, badges and buttons adjust by themselves. Not for a list of choices: in the dark theme its outline is close to `selected`.",
     uses: ["Card", "Badge"],
-    code: '<Card variant="contrast">\n  <div className="cluster" style={{justifyContent:"space-between"}}>\n    <strong>Main vehicle</strong>\n    <Badge size="xs" variant="success">UP TO DATE</Badge>\n  </div>\n  <p>18,420 km</p>\n</Card>',
+    code: '<Card variant="contrast">\n  <div className="cluster" style={{justifyContent:"space-between"}}>\n    <strong>Storage</strong>\n    <Badge size="xs" variant="success">HEALTHY</Badge>\n  </div>\n  <p>412 GB</p>\n</Card>',
     render: () => h("div", {style: {width: "min(420px,100%)"}},
       h(Card, {variant: "contrast"},
-        h("div", {style: between}, h("strong", null, "Main vehicle"), h(Badge, {size: "xs", variant: "success"}, "UP TO DATE")),
-        h("p", {style: {margin: "var(--space-2) 0 0", fontSize: "var(--text-3xl)", fontWeight: "var(--weight-bold)", fontVariantNumeric: "tabular-nums"}}, "18,420 km"),
-        h("p", {className: "muted", style: {margin: 0}}, "Last service on 12 Aug 2026"))),
+        h("div", {style: between}, h("strong", null, "Storage"), h(Badge, {size: "xs", variant: "success"}, "HEALTHY")),
+        h("p", {style: {margin: "var(--space-2) 0 0", fontSize: "var(--text-3xl)", fontWeight: "var(--weight-bold)", fontVariantNumeric: "tabular-nums"}}, "412 GB"),
+        h("p", {className: "muted", style: {margin: 0}}, "of 500 GB, last backup today"))),
   },
   {
     variant: "Accent",
-    name: "A colour stroke on top",
-    description: "A stroke on the top edge in the tone's fill colour, the same in both themes. It is decoration: the title already says the subject.",
+    name: "A color stroke on top", endereco: "a-colour-stroke-on-top",
+    description: "A stroke on the top edge in the tone's fill color, the same in both themes. It is decoration: the title already says the subject.",
     uses: ["Card"],
-    code: '<Card accent="success">\n  <span className="muted">Fuel</span>\n  <strong>3 days ago</strong>\n</Card>',
+    code: '<Card accent="success">\n  <span className="muted">Last backup</span>\n  <strong>3 days ago</strong>\n</Card>',
     render: () => h("div", {style: grid3},
-      ...[["brand", "Next service", "1,240 km"], ["success", "Fuel", "3 days ago"], ["info", "Odometer", "today"],
-        ["warning", "Consumption", "27.8 km/L"]].map(([tom, nome, valor]) =>
+      ...[["brand", "Next invoice", "12 Jan"], ["success", "Last backup", "3 days ago"], ["info", "New members", "4"],
+        ["warning", "Storage left", "88 GB"]].map(([tom, nome, valor]) =>
         h(Card, {key: tom, accent: tom}, h("span", {className: "muted"}, nome), h("br"), h("strong", null, valor)))),
   },
 ];

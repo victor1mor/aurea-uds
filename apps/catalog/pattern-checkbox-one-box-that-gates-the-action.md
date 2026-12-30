@@ -5,18 +5,26 @@ The label is the whole sentence and it is clickable — a checkbox whose label i
 ## Usage
 
 ```tsx
-import {Checkbox} from "@aurea-uds/react";
+import {Button, Checkbox} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {Checkbox} from "@aurea-uds/react";
+import {useState} from "react";
+import {Button, Checkbox} from "@aurea-uds/react";
 
 export function Example() {
+  const [accepted, setAccepted] = useState(false);
+
   return (
-    <Checkbox
-      label="Send me release notes"
-      description="About once a month. You can turn this off any time."
-    />
+    <>
+      <Checkbox
+        label="I have read the terms of use"
+        description="You need to accept them to create the account."
+        checked={accepted}
+        onChange={(e) => setAccepted(e.target.checked)}
+      />
+      <Button variant="primary" disabled={!accepted}>Create account</Button>
+    </>
   );
 }
 ```

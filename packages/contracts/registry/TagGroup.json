@@ -130,13 +130,13 @@
       "name": "size",
       "type": "\"sm\" | \"md\" | \"lg\"",
       "default": "\"md\"",
-      "description": "20, 24, 32 high — the reference library's tag."
+      "description": "20, 24, 32 high."
     },
     {
       "name": "variant",
       "type": "\"default\" | \"surface\"",
       "default": "\"default\"",
-      "description": "The neutral fill, or the card fill (for a tag on a grey surface)."
+      "description": "The neutral fill, or the card fill (for a tag on a gray surface)."
     },
     {
       "name": "className",

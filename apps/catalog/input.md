@@ -28,7 +28,7 @@ export function Example() {
 
 - No internal state: controlled or uncontrolled is your call, as in plain React.
 
-- The focus ring is the system's, and it never relies on colour alone.
+- The focus ring is the system's, and it never relies on color alone.
 
 - Pair with Field for the label; alone it is a control with no name, which is a bug.
 
@@ -102,7 +102,7 @@ export function Example() {
 
 ### Formatting a plate or a document
 
-formatOnBlur normalises the value after focus leaves — it never masks while you type. A live mask makes the screen reader announce what was typed while the field shows something else; the US federal design system ships its input mask with a recorded WCAG 2.1 AA failure, and one of the references dropped masked date fields for the same reason. Type and paste freely; the formatted text becomes the field's own value, so there is nothing painted over it and nothing hidden from a form.
+formatOnBlur normalises the value after focus leaves — it never masks while you type. A live mask makes the screen reader announce what was typed while the field shows something else; the US federal design system ships its input mask with a recorded WCAG 2.1 AA failure, and a well-known one dropped masked date fields for the same reason. Type and paste freely; the formatted text becomes the field's own value, so there is nothing painted over it and nothing hidden from a form.
 
 ```tsx
 import {Field, Input} from "@aurea-uds/react";
@@ -146,8 +146,8 @@ export function Example() {
 | `value / defaultValue` | `string \| number` | — | Controlled or uncontrolled, as in plain React. The component adds no state of its own. |
 | `placeholder` | `string` | — | An example of the value, never a substitute for the label. |
 | `disabled` | `boolean` | false | Native disabled: skipped by the keyboard and not submitted. |
-| `formatOnBlur` | `(value: string) => string` | — | Normalises the value AFTER focus leaves the field — a licence plate, a document number, a phone. It deliberately does not mask while you type: another design system ships its input mask with a recorded WCAG 2.1 AA failure, one of the references dropped masked date fields because the text leaks between sections, and a live mask makes the screen reader announce what was typed while the field shows something else. Aurea supplies the moment; the format stays yours, because plates and documents are country rules. The formatted text becomes the element's own value — nothing is painted over it — and your onChange is called with it, so controlled fields work. |
+| `formatOnBlur` | `(value: string) => string` | — | Normalises the value AFTER focus leaves the field — a licence plate, a document number, a phone. It deliberately does not mask while you type: another design system ships its input mask with a recorded WCAG 2.1 AA failure, a well-known library dropped masked date fields because the text leaks between sections, and a live mask makes the screen reader announce what was typed while the field shows something else. Aurea supplies the moment; the format stays yours, because plates and documents are country rules. The formatted text becomes the element's own value — nothing is painted over it — and your onChange is called with it, so controlled fields work. |
 | `className` | `string` | — | Extra classes on the field. Every native attribute of the element passes through: name, required, autoComplete, pattern, min/max, and the rest. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step (sm/md/lg), NOT the HTML size attribute — that one is a width in characters and it is deliberately shadowed here, because two meanings for one prop name is worse than losing the native one. |
-| `variant` | `primary \| secondary` | primary | secondary is the neutral fill with no visible border, for a field inside a card. On native too, with the same values: secondary is the grey field without the shadow. |
+| `variant` | `primary \| secondary` | primary | secondary is the neutral fill with no visible border, for a field inside a card. On native too, with the same values: secondary is the gray field without the shadow. |
 | `invalid` | `boolean` | the Field's | Native only. Invalid on the field itself: false clears the error of the Field around it (the one field that is right in a group), true marks it without a Field. On the web, pass aria-invalid. |

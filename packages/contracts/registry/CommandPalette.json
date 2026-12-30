@@ -114,6 +114,12 @@
       "description": "With lg: the second line of the item (muted, cut), and the category color of its icon circle (the Badge colors); without tone, the circle is neutral."
     },
     {
+      "name": "items[].keywords",
+      "type": "string[]",
+      "default": "—",
+      "description": "Extra words the search reads and never shows (\"modal\" for a dialog). An item that has them is searched by label, description and these words; matches in the label come first, then in the description, then in the words, and with groups the group with the best match goes up. [] searches label and description. Without it, only the label counts, as in every palette."
+    },
+    {
       "name": "filters",
       "type": "ReactNode",
       "default": "—",

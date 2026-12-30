@@ -12,7 +12,7 @@ import {CloseButton} from "@aurea-uds/react";
 import {CloseButton} from "@aurea-uds/react";
 
 export function Example() {
-  return <CloseButton onClick={close} />;
+  return <CloseButton onPress={() => console.log("closed")} />;
 }
 ```
 
@@ -33,17 +33,22 @@ export function Example() {
 At the end of a card's title row. The `label` says what closes.
 
 ```tsx
+import {useState} from "react";
 import {Card, CloseButton, Text} from "@aurea-uds/react";
 
 export function Example() {
+  const [shown, setShown] = useState(true);
+
   return (
-    <Card>
-      <div style={{display: "flex", alignItems: "center", justifyContent: "space-between"}}>
-        <strong>Backup finished</strong>
-        <CloseButton label="Close notice" onClick={close} />
-      </div>
-      <Text color="muted">Photos were saved at 22:40.</Text>
-    </Card>
+    <>
+      {shown && <Card>
+        <div style={{display: "flex", alignItems: "center", justifyContent: "space-between"}}>
+          <strong>Backup finished</strong>
+          <CloseButton label="Close notice" onPress={() => setShown(false)} />
+        </div>
+        <Text color="muted">Photos were saved at 22:40.</Text>
+      </Card>}
+    </>
   );
 }
 ```
@@ -65,7 +70,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `string` | strings.close | The accessible name. Defaults to "Close" ("Fechar" in ptBR); pass what closes when there is more than one on the screen, e.g. "Close notice". |
-| `children` | `ReactNode` | the X (Bold) | Replaces the X, as in the reference. Keep it a 16 glyph. |
+| `children` | `ReactNode` | the X (Bold) | Replaces the X. Keep it a 16 glyph. |
 | `onPress` | `(e: MouseEvent) => void` | — | What closing does — the same name on the web and on native. onClick still works, as an alias; with both, both run, onPress first. |
 | `onClick` | `MouseEventHandler` | — | An alias of onPress, kept for compatibility. |
 | `disabled` | `boolean` | false | Disables the button; it leaves the focus order. |

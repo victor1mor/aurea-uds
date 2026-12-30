@@ -51,7 +51,7 @@
       "name": "entries",
       "type": "HealthEntry[]",
       "default": "—",
-      "description": "Five states, the standard status-page vocabulary measured from the reference: operational, degraded, down, maintenance, unknown. Each cell carries a Status, so the state is a word and not only a colour. An entry may carry latency, the recent response times, oldest first."
+      "description": "Five states, the standard status-page vocabulary: operational, degraded, down, maintenance, unknown. Each cell carries a Status, so the state is a word and not only a color. An entry may carry latency, the recent response times, oldest first."
     },
     {
       "name": "selectedId",

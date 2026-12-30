@@ -1,6 +1,6 @@
 # ChartLegend
 
-Which colour is which series, as a plain list under the chart.
+Which color is which series, as a plain list under the chart.
 
 ## Usage
 
@@ -13,6 +13,12 @@ import {Chart, ChartLegend} from "@aurea-uds/react/chart";
 import {Bar, BarChart, XAxis} from "recharts";
 
 export function Example() {
+  const data = [
+    {month: "Jan", runs: 128, errors: 9}, {month: "Feb", runs: 194, errors: 14},
+    {month: "Mar", runs: 173, errors: 6}, {month: "Apr", runs: 241, errors: 11},
+    {month: "May", runs: 287, errors: 8}, {month: "Jun", runs: 264, errors: 17},
+  ];
+
   return (
     <Chart label="Runs and errors">
       <BarChart data={data}>

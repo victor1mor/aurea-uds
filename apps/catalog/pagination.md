@@ -9,9 +9,12 @@ import {Pagination} from "@aurea-uds/react";
 ```
 
 ```tsx
+import {useState} from "react";
 import {Pagination} from "@aurea-uds/react";
 
 export function Example() {
+  const [page, setPage] = useState(5);
+
   return <Pagination label="Search results" page={page} total={12} onPageChange={setPage} />;
 }
 ```

@@ -1,5 +1,7 @@
 import {createElement as h} from "react";
+import {ComValor} from "../_estado.mjs";
 import {ButtonGroup, Button, IconButton, SegmentedControl, Toggle, ToggleGroup} from "../../../../packages/react/dist/index.js";
+import {PeriodoEscolhido, CODIGO_DO_PERIODO} from "../_botoes-vivos.mjs";
 
 export default [
   {
@@ -7,15 +9,8 @@ export default [
     name: "Time range",
     description: "Day, week, month over the same chart — the label names the set, the buttons the spans.",
     uses: ["ButtonGroup", "Button"],
-    code: [
-      '<ButtonGroup label="Range">',
-      '  <Button>Day</Button>',
-      '  <Button>Week</Button>',
-      '  <Button>Month</Button>',
-      '</ButtonGroup>',
-    ].join("\n"),
-    render: () => h(ButtonGroup, {label: "Range"},
-      h(Button, null, "Day"), h(Button, null, "Week"), h(Button, null, "Month")),
+    code: CODIGO_DO_PERIODO,
+    render: () => h(PeriodoEscolhido),
   },
   {
     variant: "Multiple selection",
@@ -43,10 +38,12 @@ export default [
     description: "One-of-many is not this component: SegmentedControl carries one value and one tab stop.",
     uses: ["SegmentedControl"],
     code: [
-      '<SegmentedControl label="View" value="board" onChange={setView}',
+      'const [view, setView] = useState("board");',
+      '',
+      '<SegmentedControl label="View" value={view} onChange={setView}',
       '  items={[{value: "list", label: "List"}, {value: "board", label: "Board"}]} />',
     ].join("\n"),
-    render: () => h(SegmentedControl, {label: "View", value: "board", onChange: () => {},
+    render: () => h(ComValor, {componente: SegmentedControl, label: "View", value: "board",
       items: [{value: "list", label: "List"}, {value: "board", label: "Board"}]}),
   },
   {

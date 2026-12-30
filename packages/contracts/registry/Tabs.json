@@ -40,7 +40,7 @@
       "Home",
       "End"
     ],
-    "keyboardNote": "Re-measured in a browser on 29/08/2026 (apps/keyboard-probe + tests/visual/teclado-motor.spec.ts). Confirmed: ArrowLeft, ArrowRight, Home, End — the four the ficha declares. What the arrows DO is a choice since G-API-02: with `activateOnFocus` (the default, and what Aurea always did) the arrow moves focus and switches the panel; with `activateOnFocus={false}` it only moves focus and Enter/Space activates, which is the APG's manual pattern and the right one when switching a tab costs a network round trip. That behaviour is measured in tests/unit/components.test.tsx, and the test was proven against the defect: with the literal `activateOnFocus` back in the JSX, the manual case fails."
+    "keyboardNote": "Re-measured in a browser on 29/08/2026 (apps/keyboard-probe + tests/visual/teclado-motor.spec.ts). Confirmed: ArrowLeft, ArrowRight, Home, End — the four the ficha declares. What the arrows DO is a choice since G-API-02: with `activateOnFocus` (the default, and what Aurea always did) the arrow moves focus and switches the panel; with `activateOnFocus={false}` it only moves focus and Enter/Space activates, which is the APG's manual pattern and the right one when switching a tab costs a network round trip. That behavior is measured in tests/unit/components.test.tsx, and the test was proven against the defect: with the literal `activateOnFocus` back in the JSX, the manual case fails."
   },
   "dependencies": {
     "engine": "@base-ui/react",
@@ -102,13 +102,13 @@
       "name": "panel",
       "type": "'card' | 'plain'",
       "default": "card",
-      "description": "The panel. `card` is an inset card. `plain` drops the box, like the reference library's panel: the content starts on the same line as what is outside the Tabs, with only the space-2 gap above it. Both panels sit space-2 below the tabs, as in the reference. Use it when the content already has a frame (Table, DataGrid, a list of cards), which would otherwise be a box inside a box. The same prop on native."
+      "description": "The panel. `card` is an inset card. `plain` drops the box: the content starts on the same line as what is outside the Tabs, with only the space-2 gap above it. Both panels sit space-2 below the tabs. Use it when the content already has a frame (Table, DataGrid, a list of cards), which would otherwise be a box inside a box. The same prop on native."
     },
     {
       "name": "variant",
       "type": "primary | secondary",
       "default": "primary",
-      "description": "secondary is the reference's secondary tabs: no track, a hairline under the list, the chosen tab marked by the Aurea selected line. Laid flat, the tabs fill the row and share it equally (never narrower than their label; when they do not fit, the row scrolls), as in the reference library."
+      "description": "secondary has no track, a hairline under the list, the chosen tab marked by the Aurea selected line. Laid flat, the tabs fill the row and share it equally (never narrower than their label; when they do not fit, the row scrolls)."
     },
     {
       "name": "justify",

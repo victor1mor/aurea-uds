@@ -67,7 +67,7 @@
       "name": "enabled",
       "type": "boolean",
       "default": "—",
-      "description": "Whether the rule is live. A disabled rule does not disappear and does not change colour: it recedes. Hiding it would hide the very rule someone is looking for in order to switch it back on."
+      "description": "Whether the rule is live. A disabled rule does not disappear and does not change color: it recedes. Hiding it would hide the very rule someone is looking for in order to switch it back on."
     },
     {
       "name": "onToggle",
@@ -85,7 +85,7 @@
       "name": "lastResult",
       "type": "\"success\" | \"failure\"",
       "default": "—",
-      "description": "How it went, as a Status — so the outcome is a word and not only a colour."
+      "description": "How it went, as a Status — so the outcome is a word and not only a color."
     },
     {
       "name": "details",
@@ -97,7 +97,7 @@
       "name": "actions",
       "type": "ReactNode",
       "default": "—",
-      "description": "Buttons for the footer. They enter as nodes, so whoever builds the button knows what it does — the reference dispatches by string, which trades the compiler for a verbal agreement."
+      "description": "Buttons for the footer. They enter as nodes, so whoever builds the button knows what it does: dispatching by string would trade the compiler for a verbal agreement."
     },
     {
       "name": "className",
@@ -113,7 +113,7 @@
     }
   ],
   "notes": [
-    "The execution history did NOT come in. In the reference it is a tab with a table inside the same component; here DataGrid and EventStream already exist for that, and absorbing it would make the card answer for two contracts — the mistake TaskQueue refused in H.b."
+    "The execution history did NOT come in. Elsewhere it is often a tab with a table inside the same component; here DataGrid and EventStream already exist for that, and absorbing it would make the card answer for two contracts — the mistake TaskQueue refused in H.b."
   ],
   "axes": {
     "lastResult": [

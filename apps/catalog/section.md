@@ -15,7 +15,7 @@ export function Example() {
   return (
     <Section theme="dark" aria-labelledby="t-app">
       <Container>
-        <Grid columns={12}>
+        <Grid columns={12} style={{alignItems: "center"}}>
           <Grid.Item span={{base: "12", viewport: {md: "7"}}}>
             <Heading id="t-app" level={2}>A dark band</Heading>
           </Grid.Item>
@@ -68,7 +68,7 @@ export function Example() {
 
 ### Footer widths
 
-On the footer, how far the content grows, on the Container's scale. inline is the one-line footer.
+On the footer, how far the content grows, on the Container's scale. The widths are drawn at a third here, so the seven fit in the box.
 
 ```tsx
 import {Section} from "@aurea-uds/react";
@@ -76,13 +76,13 @@ import {Section} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="sm" />
-      <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="md" />
-      <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="lg" />
-      <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="xl" />
-      <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="2xl" />
-      <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="docs" />
-      <Section variant="footer" layout="inline" legal="© 2026 Acme" maxWidth="full" />
+      <Section variant="footer" maxWidth="sm" legal="© 2026 Acme · sm" />
+      <Section variant="footer" maxWidth="md" legal="© 2026 Acme · md" />
+      <Section variant="footer" maxWidth="lg" legal="© 2026 Acme · lg" />
+      <Section variant="footer" maxWidth="xl" legal="© 2026 Acme · xl" />
+      <Section variant="footer" maxWidth="2xl" legal="© 2026 Acme · 2xl" />
+      <Section variant="footer" maxWidth="docs" legal="© 2026 Acme · docs" />
+      <Section variant="footer" maxWidth="full" legal="© 2026 Acme · full" />
     </>
   );
 }
@@ -122,13 +122,13 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `surface` | `"background" \| "card" \| "inset"` | "background" | The band's background: the page's (the default), a card surface, or the recessed inset surface. |
-| `spacing` | `"sm" \| "md"` | "md" | The space above and below: md is --space-16 (64) and --space-24 (96) from the md breakpoint up; sm is half of that. Aurea's choice from existing tokens: none of the references had a section to read. |
+| `spacing` | `"sm" \| "md"` | "md" | The space above and below: md is --space-16 (64) and --space-24 (96) from the md breakpoint up; sm is half of that. The values come from existing tokens. |
 | `theme` | `"light" \| "dark"` | — | A theme for this band only: theme="dark" makes a dark band inside a light page, and the other way round. The background, the text and every piece inside follow the band's theme, and the page's light-theme rules do not leak into it. |
 | `variant` | `"base" \| "footer" \| "hero"` | "base" | footer makes the band the website's footer: a <footer> with the brand, the link columns and the legal line, its content already in a Container. Surface, spacing and theme keep working — a dark footer on a light page is theme="dark". On a phone everything stacks in one column. `hero` is the opening of a page: eyebrow, title, text, buttons or an e-mail field, and an image beside them; on a phone, everything stacks. |
 | `brand` | `ReactNode` | — | Footer only: the brand and a short line, top left. |
 | `links` | `SectionFooterGroup[]` | — | Footer only: the link columns, each { title, items }. The items are SidebarItem (id, label, href, render), the same shape as the menus. From 768px the columns share the width, each at least 8rem. |
 | `legal` | `ReactNode` | — | Footer only: the bottom line — rights, terms, privacy — under a hairline. |
-| `layout` | `"columns" \| "inline"` | "columns" | Only on footer: columns is the large site footer; inline is ONE centred line, as the reference's home page footer — the legal sentence, the links (without the column titles) and the children (social icons). The brand does not go in. |
+| `layout` | `"columns" \| "inline"` | "columns" | Only on footer: columns is the large site footer; inline is ONE centered line — the legal sentence, the links (without the column titles) and the children (social icons). The brand does not go in. |
 | `maxWidth` | `"sm" \| "md" \| "lg" \| "xl" \| "2xl" \| "docs" \| "full"` | "xl" | Footer only: how far the content grows, on the Container's scale. |
 | `navLabel` | `string` | "Footer" | Footer only: the footer navigation's name for screen readers. Pass it in the page's language. |
 | `title` | `ReactNode` | — | Only on hero: the title of the opening, the page's h1. It grows with the width of the BAND, not of the window: --text-4xl (36), --text-6xl (60) from 768 and --text-7xl (72) from 1024. On the other variants a string here is still the HTML title attribute. |

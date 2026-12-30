@@ -10,7 +10,7 @@ export default {
   install: 'import {Timeline} from "@aurea-uds/native";',
   api: {
     items: "The events, in order: {title, description?, time?, icon?, tone?, trailing?, between?}. On native it is a list for the screen reader, with no \"1 of 40\" on each event: the time of each one is what tells the order.",
-    variant: "The style (ADR-0084), the same five as on the web: default (the solid yellow dot), ring (a hollow dot with a yellow ring), latest (only the last one yellow, with a halo), time (the time in a column on the left) and contrast (dots in the text colour). An item with an icon keeps its frame.",
+    variant: "The style, the same five as on the web: default (the solid yellow dot), ring (a hollow dot with a yellow ring), latest (only the last one yellow, with a halo), time (the time in a column on the left) and contrast (dots in the text color). An item with an icon keeps its frame.",
     style: "Added to the list's box.",
     testID: "The id for tests.",
   },
@@ -42,7 +42,7 @@ export default {
     },
     {
       title: "Tones",
-      description: "The colour of the icon's frame, with the Badge's words. Without an icon, tone does nothing.",
+      description: "The color of the icon's frame, with the Badge's words. Without an icon, tone does nothing.",
       code: `<Timeline items={[
 ${TONS.map((v) => `  {title: "tone ${v}", icon: "info", tone: "${v}"},`).join("\n")}
 ]} />`,

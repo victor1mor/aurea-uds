@@ -21,8 +21,8 @@ export default {
       render: () => h(Text, null, "Run ", h(Code, null, "pnpm add @aurea-uds/native"), " in the app folder."),
     },
     {
-      title: "Colours",
-      description: "Two only: the text colour or the muted one.",
+      title: "Colors",
+      description: "Two only: the text color or the muted one.",
       code: ["default", "muted"].map(v => `<Code color="${v}">color ${v}</Code>`).join("\n"),
       render: () => coluna(["default", "muted"].map(v => h(Code, {key: v, color: v}, `color ${v}`))),
     },

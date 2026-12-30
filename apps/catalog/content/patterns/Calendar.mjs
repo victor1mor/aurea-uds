@@ -20,11 +20,11 @@ export default [
     description: "In a form, DatePicker is this already. Underneath it is a trigger plus a popover plus "
       + "this calendar: compose them yourself when the trigger is not a field, like this button.",
     uses: ["Button", "Popover", "Calendar"],
-    code: `<Popover trigger={<Button leadingIcon="calendar">12 August 2026</Button>}>
+    code: `<Popover trigger={<Button variant="tertiary" leadingIcon="calendar">12 August 2026</Button>}>
   <Calendar mode="single" selected={date} onSelect={setDate} />
 </Popover>`,
     render: () => h("div", {style: row},
-      h(Popover, {trigger: h(Button, {leadingIcon: "calendar"}, "12 August 2026")},
+      h(Popover, {trigger: h(Button, {variant: "tertiary", leadingIcon: "calendar"}, "12 August 2026")},
         h(Calendar, {mode: "single", defaultMonth: MES, today: MES, selected: new Date(2026, 7, 12)}))),
   },
   {

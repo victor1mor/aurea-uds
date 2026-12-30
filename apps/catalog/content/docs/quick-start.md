@@ -36,10 +36,14 @@ Put these two lines once, in the entry file of your app (for example `src/main.t
 Wrap the app in `AureaProvider`. It hands out the default sentences, tells the components where the icon sprite is, and mounts what tooltips and toasts use.
 
 ```tsx
-import {AureaProvider} from "@aurea-uds/react";
+import {AureaProvider, Button} from "@aurea-uds/react";
 
 export default function App() {
-  return <AureaProvider><Screen /></AureaProvider>;
+  return (
+    <AureaProvider>
+      <Button variant="primary">Save</Button>
+    </AureaProvider>
+  );
 }
 ```
 

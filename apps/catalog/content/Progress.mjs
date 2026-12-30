@@ -12,7 +12,7 @@ export default {
   description:
     "Progress shows how far a task has gone. With a value it is determinate; without one it is " +
     "indeterminate — the total is not known yet, and a piece runs across the track instead of a " +
-    "0% that reads as stalled. The anatomy is the reference library's ProgressBar: the detail above, on the end " +
+    "0% that reads as stalled. The detail sits above, on the end " +
     "side, and the track below.",
   install: 'import {Progress} from "@aurea-uds/react";',
   features: [
@@ -44,7 +44,7 @@ export default {
     },
     {
       title: "Tone",
-      description: "What the colour means. Paused is neutral; failed is danger.",
+      description: "What the color means. Paused is neutral; failed is danger.",
       code:
         '<Progress value={40} label="Paused" tone="neutral" detail="Paused" />\n' +
         '<Progress value={100} label="Done" tone="success" detail="Done" />\n' +
@@ -65,7 +65,7 @@ export default {
     },
     {
       title: "Track sizes",
-      description: "The track is 4, 8 or 12 thick — the reference library's. md is the default.",
+      description: "The track is 4, 8 or 12 thick. md is the default.",
       code: SIZES.map(([size, label]) =>
         `<Progress value={60} label="${label}" showLabel${size === "md" ? "" : ` size="${size}"`} />`).join("\n"),
       render: () => h("div", {style: col}, ...SIZES.map(([size, label]) =>
@@ -76,6 +76,8 @@ export default {
         title: "The percentage on show",
         description: "showValue writes the value above the end of the bar (\"48%\") when there is no detail. Press Upload.",
         code: `const [value, setValue] = useState(0);
+// Stands for your own upload: 10% at a time.
+const startUpload = () => { for (let n = 1; n <= 10; n++) setTimeout(() => setValue(n * 10), n * 300); };
 
 <Progress value={value} label="Uploading photos.zip" showValue />
 <Button variant="primary" loading={value > 0 && value < 100} onPress={startUpload}>Upload</Button>`,

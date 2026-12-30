@@ -94,17 +94,17 @@ describe("Timeline — o trilho DERIVA do ponto, e não some no virtualizado por
 
 describe("DataList — o par é UM nó, e o ponto de quebra é o mesmo da web", () => {
   const PARES = [
-    {term: "Quilometragem", value: "12,4 km/l"},
+    {term: "Consumo", value: "12,4 GB"},
     {term: "Combustível", value: "Gasolina"},
   ];
 
   // O DEFEITO QUE ISTO IMPEDE: ler cada metade separada. Quem varre com o dedo ouviria
-  // "Quilometragem", daria um passo, ouviria "12,4 km/l" — e num painel de oito pares perderia
+  // "Consumo", daria um passo, ouviria "12,4 GB" — e num painel de oito pares perderia
   // qual valor era de qual termo. Na web o `<dl>` garante o par de graça; aqui, não.
   it("cada par é um nó acessível com «termo: valor»", () => {
     render(<Envolve><DataList items={PARES} /></Envolve>);
     const nomes = todos("View").map((p) => p.accessibilityLabel).filter(Boolean);
-    expect(nomes).toContain("Quilometragem: 12,4 km/l");
+    expect(nomes).toContain("Consumo: 12,4 GB");
     expect(nomes).toContain("Combustível: Gasolina");
   });
 
@@ -142,7 +142,7 @@ describe("Table — ela NÃO é uma tabela, e é isso que a torna legível E anu
   type Linha = {data: string; km: string; custo: string};
   const COLUNAS = [
     {key: "data", header: "Data", primary: true},
-    {key: "km", header: "Quilometragem"},
+    {key: "km", header: "Consumo"},
     {key: "custo", header: "Custo"},
   ];
   const LINHAS: Linha[] = [
@@ -168,10 +168,10 @@ describe("Table — ela NÃO é uma tabela, e é isso que a torna legível E anu
   it("cada célula leva o NOME da coluna junto", () => {
     render(<Envolve><Table caption="Lançamentos" columns={COLUNAS} rows={LINHAS} /></Envolve>);
     const nomes = todos("View").map((p) => p.accessibilityLabel).filter(Boolean);
-    expect(nomes).toContain("Quilometragem: 12,4");
+    expect(nomes).toContain("Consumo: 12,4");
     expect(nomes).toContain("Custo: R$ 210");
     // E o `header` aparece na tela também, não só para o leitor.
-    expect(textos()).toContain("Quilometragem");
+    expect(textos()).toContain("Consumo");
   });
 
   // A coluna `primary` identifica a linha e NÃO repete o próprio nome — seria "Data: 08/09"

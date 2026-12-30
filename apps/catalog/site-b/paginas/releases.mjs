@@ -47,7 +47,7 @@ export default function releases(site) {
     h("section", {className: "rel-todas", "aria-labelledby": "all-releases", "data-g1-lista": "", "data-g1-frase": "No release mentions"},
       h("p", {className: "intro-olho"}, "All releases"),
       h("h2", {className: "intro-h2", id: "all-releases"}, "Newest first."),
-      buscaDaLista(site, {rotulo: "Find a release", dica: "Find a release — try “BottomNav”, “native” or “0.3”", total: linhas.length, chave: "g1"}),
+      buscaDaLista(site, {rotulo: "Find a release", dica: "Find a release, like “native”", total: linhas.length, chave: "g1"}),
       ...meses.map(m => h("section", {key: m.chave, className: "g1-grupo rel-mes", id: `m-${m.chave}`, "data-g1-grupo": "", "data-g1-filtro": m.chave, "aria-labelledby": `m-${m.chave}-h`},
         h("div", {className: "g1-grupo-topo"},
           h("span", {className: "g1-grupo-num", "aria-hidden": "true"}, m.chave.slice(5)),

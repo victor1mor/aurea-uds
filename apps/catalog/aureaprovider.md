@@ -9,14 +9,13 @@ import {AureaProvider} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {AureaProvider} from "@aurea-uds/react";
-// Your app's own components (not part of Aurea): replace with yours.
-import {App} from "./your-app";
+import {AureaProvider, Icon} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <AureaProvider spriteUrl="/assets/aurea-icons.svg" direction="ltr" strings={{close: "Fechar"}}>
-      <App />
+    <AureaProvider spriteUrl="/aurea-icons.svg" direction="ltr" strings={{close: "Fechar"}}>
+      <Icon name="check" />
+      <span>Icons resolve through the provider.</span>
     </AureaProvider>
   );
 }
@@ -148,5 +147,5 @@ export function Example() {
 | `density` | `AureaDensity` | — | Controlled density. Same convention as theme. |
 | `defaultDensity` | `AureaDensity` | — | Seeds the density without controlling it. |
 | `onDensityChange` | `(density: AureaDensity) => void` | — | Fires with the new density. |
-| `toastPlacement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end"` | "bottom" | Where the toasts of useToast() appear. bottom (the middle of the bottom edge) is the reference library's default. 460 wide from 640 up; the screen minus 16 on each side on a phone. A provider inside another one has no toast region of its own: its toasts go to the outer provider's stack, at the outer placement. |
+| `toastPlacement` | `"top" \| "top-start" \| "top-end" \| "bottom" \| "bottom-start" \| "bottom-end"` | "bottom" | Where the toasts of useToast() appear. bottom (the middle of the bottom edge) is the default. 460 wide from 640 up; the screen minus 16 on each side on a phone. A provider inside another one has no toast region of its own: its toasts go to the outer provider's stack, at the outer placement. |
 | `brand` | `"ember" \| "sun" \| "honey" \| "orange" \| "magenta" \| "violet" \| "indigo" \| "cobalt" \| "cyan" \| "turquoise" \| "emerald" \| "lime"` | — | The brand palette — the same names as the native provider's brand and as data-brand. The provider writes data-brand on <html>, and puts back what was there when it leaves; without brand it leaves the document alone, so a data-brand written by hand still works. A brand changes color only. |

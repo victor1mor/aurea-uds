@@ -22,7 +22,7 @@ Some components come in parts that you arrange yourself. The parts hang from the
   <Card.Content>12 people receive it.</Card.Content>
   <Card.Footer>
     <Button variant="primary">Edit</Button>
-    <Button>Pause</Button>
+    <Button variant="tertiary">Pause</Button>
   </Card.Footer>
 </Card>
 ```

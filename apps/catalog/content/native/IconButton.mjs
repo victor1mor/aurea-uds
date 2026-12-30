@@ -8,7 +8,7 @@ const linha = {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "va
 // O `pressed` só ANUNCIA o estado; quem guarda e pinta é o app.
 function Favorito() {
   const [on, setOn] = useState(false);
-  return h(IconButton, {name: "star", label: "Favourite", pressed: on,
+  return h(IconButton, {name: "star", label: "Favorite", pressed: on,
     appearance: on ? "solid" : "ghost", tone: on ? "brand" : "neutral", onPress: () => setOn(v => !v)});
 }
 
@@ -26,9 +26,9 @@ function Acabamentos() {
     h("div", {style: linha},
       h(IconButton, {name: "upload-simple", label: "Send", appearance: "solid", tone: "brand", glow: brilho,
         onPress: () => setEnviados((n) => n + 1)}),
-      h(IconButton, {name: "star", label: "Favourite", appearance: "outline", tone: "brand", ring: fio,
+      h(IconButton, {name: "star", label: "Favorite", appearance: "outline", tone: "brand", ring: fio,
         pressed: fav, onPress: () => setFav((v) => !v)})),
-    h(Text, {size: "sm", tone: "muted"}, `Sent ${enviados} ${enviados === 1 ? "time" : "times"} · ${fav ? "In favourites" : "Not in favourites"}`));
+    h(Text, {size: "sm", tone: "muted"}, `Sent ${enviados} ${enviados === 1 ? "time" : "times"} · ${fav ? "In favorites" : "Not in favorites"}`));
 }
 
 export default {
@@ -41,7 +41,7 @@ export default {
     pressed: "Toggle state, announced to the screen reader as checked. It paints nothing by itself: change the appearance or the tone with it.",
     share: "The button shares {url, title, text}. On a phone it opens the system share sheet; in the browser it follows the web rule — share where the browser can, otherwise copy the link and say \"Link copied\" through the ToastHost.",
     label: "REQUIRED. The name the screen reader announces: an icon alone says nothing to whoever does not see it.",
-    glow: "A finish the app chooses: under the solid brand button, a soft glow in its own colour at 40%. On any other, nothing.",
+    glow: "A finish the app chooses: under the solid brand button, a soft glow in its own color at 40%. On any other, nothing.",
     ring: "A finish the app chooses: around the outline button (the tone at 16%), the tone at 30%, inside the edge — the size never changes. On any other, nothing.",
   },
   examples: [
@@ -58,9 +58,9 @@ export default {
     },
     cada({titulo: "Appearances", descricao: "ghost is the default: the bare glyph. outline adds the soft fill, solid the full one.",
       valores: ["solid", "outline", "ghost"],
-      codigo: v => `<IconButton appearance="${v}" name="star" label="Favourite (${v})" />`,
-      peca: v => h(IconButton, {appearance: v, name: "star", label: `Favourite (${v})`})}),
-    cada({titulo: "Tones", descricao: "What the colour means; every tone works with every appearance.",
+      codigo: v => `<IconButton appearance="${v}" name="star" label="Favorite (${v})" />`,
+      peca: v => h(IconButton, {appearance: v, name: "star", label: `Favorite (${v})`})}),
+    cada({titulo: "Tones", descricao: "What the color means; every tone works with every appearance.",
       valores: ["neutral", "brand", "info", "success", "warning", "danger"],
       codigo: v => `<IconButton tone="${v}" appearance="solid" name="bell" label="Alerts (${v})" />`,
       peca: v => h(IconButton, {tone: v, appearance: "solid", name: "bell", label: `Alerts (${v})`})}),
@@ -75,7 +75,7 @@ export default {
 
 <IconButton
   name="star"
-  label="Favourite"
+  label="Favorite"
   pressed={on}
   appearance={on ? "solid" : "ghost"}
   tone={on ? "brand" : "neutral"}
@@ -89,7 +89,7 @@ export default {
       code: `<Switch label="Glow" checked={glow} onCheckedChange={setGlow} />
 <Switch label="Ring" checked={ring} onCheckedChange={setRing} />
 <IconButton name="upload-simple" label="Send" appearance="solid" tone="brand" glow={glow} onPress={send} />
-<IconButton name="star" label="Favourite" appearance="outline" tone="brand"
+<IconButton name="star" label="Favorite" appearance="outline" tone="brand"
   ring={ring} pressed={fav} onPress={() => setFav((v) => !v)} />`,
       render: () => h(Acabamentos),
     },

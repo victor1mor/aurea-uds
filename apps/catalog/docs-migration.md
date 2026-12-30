@@ -28,7 +28,6 @@ Version 0.76.0 removes a short list of old names, ahead of 1.0. Each one had bee
 With `pressed`, the button only paints the on state and you keep the state yourself. `Toggle` keeps the state, reports each change and requires an accessible name when it shows only an icon.
 
 ```tsx
-import {Button} from "@aurea-uds/react";
 
 // Before — removed in 0.76.0, no longer compiles:
 // <Button pressed={on} onPress={() => setOn(!on)}>Bold</Button>

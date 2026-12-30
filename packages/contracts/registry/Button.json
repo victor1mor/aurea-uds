@@ -142,19 +142,19 @@
       "name": "variant",
       "type": "primary | secondary | tertiary | outline | ghost | primary-outline | primary-ghost | danger | danger-outline | danger-ghost | link | link-primary | link-danger | nav | danger-soft",
       "default": "primary",
-      "description": "A shortcut for the (appearance, tone) pair; the two-axis API is appearance + tone. `secondary` is the neutral fill with the emphasis label (the brand colour in the dark theme, the text colour in the light one); `tertiary` the neutral fill with the plain label. With no variant, appearance or tone, the button is `primary`, as in the reference library; passing only `appearance` or only `tone` keeps the other axis at the neutral fill."
+      "description": "A shortcut for the (appearance, tone) pair; the two-axis API is appearance + tone. `secondary` is the neutral fill with the emphasis label (the brand color in the dark theme, the text color in the light one); `tertiary` the neutral fill with the plain label. With no variant, appearance or tone, the button is `primary`; passing only `appearance` or only `tone` keeps the other axis at the neutral fill."
     },
     {
       "name": "appearance",
       "type": "solid | outline | ghost | link | nav | soft",
       "default": "solid",
-      "description": "How much weight the box carries. nav is an appearance of its own (a navigation item), not a tone. soft is the tone's light background with the tone's text (the reference's danger-soft)."
+      "description": "How much weight the box carries. nav is an appearance of its own (a navigation item), not a tone. soft is the tone's light background with the tone's text."
     },
     {
       "name": "tone",
       "type": "neutral | brand | danger | success | warning | info",
       "default": "neutral",
-      "description": "What the colour means. Every tone works with every appearance, filled included — each has its own colour and text pair per theme."
+      "description": "What the color means. Every tone works with every appearance, filled included — each has its own color and text pair per theme."
     },
     {
       "name": "size",
@@ -172,7 +172,7 @@
       "name": "loading",
       "type": "boolean",
       "default": "false",
-      "description": "Shows the spinner in place of the leading icon, sets aria-busy and blocks interaction. The label stays. On the web a busy button KEEPS FOCUS: it is aria-disabled, not disabled, and the component blocks every activation (click, Enter, Space, form submission, onPress, onHoldConfirm and whatever a menu or dialog trigger puts on it); hover and focus still reach a Tooltip. In tests, expect aria-disabled=\"true\", not toBeDisabled(). Only the server-rendered HTML, before React hydrates, uses disabled. On native the same: the spinner takes the icon colour and size, the press is blocked and the screen reader hears busy."
+      "description": "Shows the spinner in place of the leading icon, sets aria-busy and blocks interaction. The label stays. On the web a busy button KEEPS FOCUS: it is aria-disabled, not disabled, and the component blocks every activation (click, Enter, Space, form submission, onPress, onHoldConfirm and whatever a menu or dialog trigger puts on it); hover and focus still reach a Tooltip. In tests, expect aria-disabled=\"true\", not toBeDisabled(). Only the server-rendered HTML, before React hydrates, uses disabled. On native the same: the spinner takes the icon color and size, the press is blocked and the screen reader hears busy."
     },
     {
       "name": "loadingText",
@@ -208,7 +208,7 @@
       "name": "leading",
       "type": "ReactNode",
       "default": "—",
-      "description": "A free slot before the label, ahead of `leadingIcon`: the logo of a service (“Sign in with …”), an image from the app. Aurea does not tint what goes in, so a third-party mark keeps its own colour. The same name as on native."
+      "description": "A free slot before the label, ahead of `leadingIcon`: the logo of a service (“Sign in with …”), an image from the app. Aurea does not tint what goes in, so a third-party mark keeps its own color. The same name as on native."
     },
     {
       "name": "trailing",
@@ -232,7 +232,7 @@
       "name": "quiet",
       "type": "boolean",
       "default": "false",
-      "description": "Less weight: muted text one step smaller (12 on sm) — a site header's tool button, as the reference's \"Theme\". The box and the background stay the appearance's."
+      "description": "Less weight: muted text one step smaller (12 on sm) — a site header's tool button. The box and the background stay the appearance's."
     },
     {
       "name": "kbd",
@@ -292,7 +292,7 @@
       "name": "glow",
       "type": "boolean",
       "default": "—",
-      "description": "A finish the app chooses: under the primary button, a soft glow in its own colour at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web and native."
+      "description": "A finish the app chooses: under the primary button, a soft glow in its own color at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web and native."
     },
     {
       "name": "ring",

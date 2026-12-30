@@ -15,7 +15,7 @@ export default {
     error: "Shown under the control when the value is rejected. Present means invalid: the control knows it by context, and the screen reader reads the error first, then the hint.",
     disabled: "Disables the control inside.",
     size: "The size step the control inside takes, when it does not set its own.",
-    required: "The asterisk after the label, in the error colour, as on the web. It is drawn only: React Native has no required state for the screen reader.",
+    required: "The asterisk after the label, in the error color, as on the web. It is drawn only: React Native has no required state for the screen reader.",
     children: "The control. Input, Textarea, Select, OTPField, FileInput and the rest read the label, the hint, the error and the size from the Field.",
   },
   examples: [

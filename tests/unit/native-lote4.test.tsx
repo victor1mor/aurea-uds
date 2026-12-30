@@ -35,13 +35,13 @@ describe("Field — a ligação que a web faz e o RN não tem", () => {
   // DEFEITO SILENCIOSO, e é o mais caro deste lote: o campo desenha o rótulo ao lado e NÃO o
   // entrega ao controle. Visualmente perfeito; para o leitor de tela, um campo sem nome.
   it("empurra o nome para o controle lá dentro", () => {
-    render(<Envolve><Field label="Quilometragem"><Input /></Field></Envolve>);
-    expect(props("TextInput").accessibilityLabel).toBe("Quilometragem");
+    render(<Envolve><Field label="Consumo"><Input /></Field></Envolve>);
+    expect(props("TextInput").accessibilityLabel).toBe("Consumo");
   });
 
   // DEFEITO: o erro como texto vermelho e nada mais. Quem não enxerga a cor não sabe que errou.
   it("o erro marca o controle como inválido E vira a dica que o leitor anuncia", () => {
-    render(<Envolve><Field label="Litros" error="Só números"><Input /></Field></Envolve>);
+    render(<Envolve><Field label="Horas" error="Só números"><Input /></Field></Envolve>);
     expect(props("TextInput")["aria-invalid"]).toBe(true);
     expect(props("TextInput").accessibilityHint).toBe("Só números");
     // ADR-0094 (0.66.0): o erro é o da referência — o fundo não muda, a borda fica vermelha (a cor da frase de erro).

@@ -6,7 +6,7 @@ Fourteen measurements of fields, menus and small popups now follow what most des
 
 - **Label to control: 8** (was 7) in `Field`, on web and native.
 - **Field to field: 16** (was 20) in `Form`, on web and native.
-- **`NumberField` fills the available width**, like every other field, with the number still centred (it was a fixed 64). 64 is now the minimum. On native the field stretches by default; `fullWidth` is still accepted and changes nothing. If you placed a `NumberField` in a row expecting it to hug its content, give it a container with the width you want.
+- **`NumberField` fills the available width**, like every other field, with the number still centered (it was a fixed 64). 64 is now the minimum. On native the field stretches by default; `fullWidth` is still accepted and changes nothing. If you placed a `NumberField` in a row expecting it to hug its content, give it a container with the width you want.
 - **`Textarea` starts 64 tall** (was 104). It still shows the browser's two rows.
 - **Menus**: the item icon sits 8 from the label (was 10); the menu is as wide as its content, at least 128 and never wider than the screen (it went from 200 to 320); section titles are 14 in medium weight (were 12 in semibold).
 - **The "nothing found" message** in the `Combobox` list has 6 above and below and 8 on the sides (was 12 and 10).

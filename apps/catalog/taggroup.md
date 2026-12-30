@@ -28,7 +28,7 @@ export function Example() {
 
 - description and errorMessage under the tags, read with the group.
 
-- Three sizes — 20, 24 and 32 high — and a variant for grey surfaces.
+- Three sizes — 20, 24 and 32 high — and a variant for gray surfaces.
 
 ## Examples
 
@@ -66,7 +66,7 @@ export function Example() {
 
 ### Sizes
 
-20, 24 and 32 high — the reference library's tag. md is the default.
+20, 24 and 32 high. md is the default.
 
 ```tsx
 import {TagGroup} from "@aurea-uds/react";
@@ -87,9 +87,9 @@ export function Example() {
 }
 ```
 
-### On a grey surface
+### On a gray surface
 
-On a grey surface the neutral tag disappears into it. variant="surface" fills the tags with the card colour instead.
+On a gray surface the neutral tag disappears into it. variant="surface" fills the tags with the card color instead.
 
 ```tsx
 import {Card, TagGroup} from "@aurea-uds/react";
@@ -121,7 +121,7 @@ export function Example() {
 | `onRemove` | `(ids: string[]) => void` | — | With it each tag gets the X, and Delete/Backspace remove the active one; the focus goes to the neighbour. The removed tag shrinks away where it was and the others glide to their new places; a new tag arrives from a blur. |
 | `description` | `ReactNode` | — | Help under the tags, in aria-describedby. |
 | `errorMessage` | `ReactNode` | — | The error under the tags, in aria-describedby. |
-| `size` | `"sm" \| "md" \| "lg"` | "md" | 20, 24, 32 high — the reference library's tag. |
-| `variant` | `"default" \| "surface"` | "default" | The neutral fill, or the card fill (for a tag on a grey surface). |
+| `size` | `"sm" \| "md" \| "lg"` | "md" | 20, 24, 32 high. |
+| `variant` | `"default" \| "surface"` | "default" | The neutral fill, or the card fill (for a tag on a gray surface). |
 | `className` | `string` | — | Added to the group. |
 | `id` | `string` | — | The group's id. |

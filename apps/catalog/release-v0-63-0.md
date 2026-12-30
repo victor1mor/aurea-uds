@@ -16,7 +16,7 @@ Nothing changes on screen.
 
 ## Documentation
 
-- `Button`, `IconButton` and `ToolbarButton`: `secondary` has the emphasis label — the brand colour in the dark theme, the text colour in the light one.
+- `Button`, `IconButton` and `ToolbarButton`: `secondary` has the emphasis label — the brand color in the dark theme, the text color in the light one.
 - `ColorField`: what `colorSpace` does, and that `"rgb"` falls back to hsb for hue and saturation.
 
 ## Update

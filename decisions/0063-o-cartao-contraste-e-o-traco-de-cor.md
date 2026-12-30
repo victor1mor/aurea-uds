@@ -101,7 +101,7 @@ dentro da marca (`[data-brand="lory"] [data-theme="dark"]`). O defeito existia d
 
 ## Consequências
 
-- O app troca o círculo do ícone (montado à mão) pelo `accent`, e o cartão da moto pelo `contrast`.
+- O app troca o círculo do ícone (montado à mão) pelo `accent`, e o cartão principal pelo `contrast`.
 - Token novo muda a contagem da barra de cima do catálogo: as fotos `topo` e `tokens` da CI vencem.
 - Toda janela nova do nativo que sai do fluxo pinta o fundo com `useTokensDoApp`, como as seis de hoje.
 - O traço no nativo depende de a camada se recortar no canto: precisa do aceite no aparelho Android

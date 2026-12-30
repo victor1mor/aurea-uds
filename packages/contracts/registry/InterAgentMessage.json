@@ -48,7 +48,7 @@
       "Enter",
       "Space"
     ],
-    "keyboardNote": "Measured in a browser on 29/08/2026 (apps/keyboard-probe + tests/visual/teclado-motor.spec.ts). This ficha comes from the lineage that did not have check 30, so it declared keys with no measurement behind them — the merge of the two lineages on 29/08/2026 is what surfaced it. Confirmed: Enter, which opens the message's detail. The detail is a native <details>/<summary>, the same idiom as the Accordion, so the keyboard is the platform's. Space is DECLARED and did NOT toggle it: measured directly on 29/08/2026 by reading the open attribute before and after the key, in Chromium build 1194. It stays declared because activating a summary with Space is the documented HTML behaviour and other engines do deliver it — what is recorded here is that this build did not."
+    "keyboardNote": "Measured in a browser on 29/08/2026 (apps/keyboard-probe + tests/visual/teclado-motor.spec.ts). This ficha comes from the lineage that did not have check 30, so it declared keys with no measurement behind them — the merge of the two lineages on 29/08/2026 is what surfaced it. Confirmed: Enter, which opens the message's detail. The detail is a native <details>/<summary>, the same idiom as the Accordion, so the keyboard is the platform's. Space is DECLARED and did NOT toggle it: measured directly on 29/08/2026 by reading the open attribute before and after the key, in Chromium build 1194. It stays declared because activating a summary with Space is the documented HTML behavior and other engines do deliver it — what is recorded here is that this build did not."
   },
   "related": {
     "components": [
@@ -83,6 +83,6 @@
   ],
   "notes": [
     "`to` is optional: a broadcast has no single target, and the component says so in words rather than leaving the field blank.",
-    "The six colours by intent from the reference (technical cyan, billing amber, sales slate…) did NOT come in. It is the third time Part H refuses the same thing — after the eleven span colours in H.d and the six state colours in H.a. Colour by category inside a locked palette is unreadable for anyone who does not separate colours; kind enters as a word, in a badge."
+    "Six colors by intent (technical cyan, billing amber, sales slate…) did NOT come in. It is the third time Part H refuses the same thing — after the eleven span colors in H.d and the six state colors in H.a. Color by category inside a locked palette is unreadable for anyone who does not separate colors; kind enters as a word, in a badge."
   ]
 }

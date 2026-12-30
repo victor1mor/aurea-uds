@@ -70,6 +70,12 @@ export default {
         "The two buttons on the right grow with the field — at lg they step up, and the room " +
         "reserved for them steps up with them. Otherwise they float in the middle of the height.",
       code: [
+        "const items = [",
+        '  {value: "button", label: "Button"},',
+        '  {value: "badge", label: "Badge"},',
+        '  {value: "combobox", label: "Combobox"},',
+        "];",
+        "",
         '<Combobox size="sm" aria-label="Small" placeholder="Small" items={items} />',
         '<Combobox aria-label="Medium" placeholder="Medium (default)" items={items} />',
         '<Combobox size="lg" aria-label="Large" placeholder="Large" items={items} />',
@@ -147,8 +153,20 @@ export default {
         + "empty message, searchPlaceholder is the hint while the list is open, and onEndReached says the end of the list "
         + "was reached — where a remote catalogue pages.",
       code: [
+        `const fruits = [
+  {value: "apple", label: "Apple"}, {value: "banana", label: "Banana"}, {value: "cherry", label: "Cherry"},
+  {value: "grape", label: "Grape"}, {value: "lemon", label: "Lemon"}, {value: "mango", label: "Mango"},
+];`,
         "const [items, setItems] = useState(fruits);",
         "const [searching, setSearching] = useState(false);",
+        "// Stands for your own request.",
+        "const search = (text: string) => {",
+        "  setSearching(true);",
+        "  setTimeout(() => {",
+        "    setItems(fruits.filter((f) => f.label.toLowerCase().includes(text.trim().toLowerCase())));",
+        "    setSearching(false);",
+        "  }, 400);",
+        "};",
         "",
         '<Combobox label="Fruit (remote)" items={items}',
         "  onSearchChange={search} loading={searching}",

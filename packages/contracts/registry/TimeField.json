@@ -35,7 +35,7 @@
   ],
   "a11y": {
     "role": "group",
-    "apg": "Each part is a spinbutton inside a group that takes the field's name, the pattern of the segmented date field in the references. The part names come from the language itself (Intl.DisplayNames), so there is no new string to translate. Each part is editable, so tapping it on a phone opens the screen keyboard (digits for hour and minute, letters for AM/PM). On iPhone and iPad, where VoiceOver cannot reach a spinbutton, each part is a text field instead, with the same name and its text as the value.",
+    "apg": "Each part is a spinbutton inside a group that takes the field's name, the usual pattern of a segmented date field. The part names come from the language itself (Intl.DisplayNames), so there is no new string to translate. Each part is editable, so tapping it on a phone opens the screen keyboard (digits for hour and minute, letters for AM/PM). On iPhone and iPad, where VoiceOver cannot reach a spinbutton, each part is a text field instead, with the same name and its text as the value.",
     "keyboard": [
       "ArrowUp",
       "ArrowDown",

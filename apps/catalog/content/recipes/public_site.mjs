@@ -8,8 +8,13 @@ import {Tela, Propriedades, Grupo} from "./_tela.mjs";
 
 const tres = {display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, calc(var(--space-24) * 2)), 1fr))", gap: "var(--space-3)"};
 const PLANOS = [["Starter", 0, 0, "For one person", false], ["Team", 24, 240, "For a small team", true], ["Business", 49, 490, "For the whole company", false]];
+// Os preços: três lado a lado ou um embaixo do outro, nunca dois e um. Cada cartão ocupa as mesmas quatro linhas da grade
+// (subgrid): nome, preço, frase e botão na mesma altura, com ou sem o selo, que tem a altura --space-6. O selo é curto ("Popular")
+// para caber ao lado do nome no cartão estreito, sem abrir buraco nos vizinhos.
+const planos = {display: "grid", gap: "var(--space-3)", gridTemplateColumns: "repeat(auto-fit, minmax(clamp(100% / 3 - var(--space-3), (var(--space-24) * 5 - 100%) * 999, 100%), 1fr))"};
+const linhasDoPlano = {display: "grid", gridTemplateRows: "subgrid", gridRow: "span 4", rowGap: "var(--space-2)", justifyItems: "start"};
 const MOTIVOS = [["eye", "Readable first", "Contrast measured in both themes."], ["devices", "One look, two platforms", "Web and native share the tokens."],
-  ["hexagon", "Every value a token", "Colour, radius, type and space."]];
+  ["hexagon", "Every value a token", "Color, radius, type and space."]];
 
 function Site() {
   const [periodo, setPeriodo] = useState("monthly");
@@ -39,12 +44,13 @@ function Site() {
       h("div", {style: {display: "grid", gap: "var(--space-2)"}}, h(A.Icon, {name: ic}), h("strong", null, t), h(A.Text, {type: "body-sm", tone: "muted"}, d)))))),
     h(Grupo, {titulo: "Pricing"},
       h(A.SegmentedControl, {label: "Billing", value: periodo, onChange: setPeriodo, items: [{value: "monthly", label: "Monthly"}, {value: "yearly", label: "Yearly · 2 months free"}]}),
-      h("div", {style: tres}, ...PLANOS.map(([nome, mes, ano, para, destaque]) => h(A.Card, {key: nome},
-        h("div", {style: {display: "grid", gap: "var(--space-2)", justifyItems: "start"}},
-          h("div", {style: {display: "flex", gap: "var(--space-2)", alignItems: "center"}}, h("strong", null, nome), destaque ? h(A.Badge, {tone: "primary"}, "Recommended") : null),
-          h(A.Text, {type: "h3", numeric: true}, periodo === "monthly" ? `$${mes}` : `$${ano}`),
-          h(A.Text, {type: "body-sm", tone: "muted"}, `${para} · per ${periodo === "monthly" ? "month" : "year"}`),
-          h(A.Button, {variant: destaque ? "primary" : "secondary", size: "sm", href: "#start"}, mes ? "Start trial" : "Start free")))))),
+      h("div", {style: planos}, ...PLANOS.map(([nome, mes, ano, para, destaque]) => h(A.Card, {key: nome, style: linhasDoPlano},
+        h("div", {style: {display: "flex", flexWrap: "wrap", alignContent: "flex-start", alignItems: "center", gap: "var(--space-2)"}},
+          h("strong", {style: {display: "flex", alignItems: "center", minBlockSize: "var(--space-6)"}}, nome),
+          destaque ? h(A.Badge, {tone: "primary"}, "Popular") : null),
+        h(A.Text, {type: "h3", numeric: true}, periodo === "monthly" ? `$${mes}` : `$${ano}`),
+        h(A.Text, {type: "body-sm", tone: "muted"}, `${para} · per ${periodo === "monthly" ? "month" : "year"}`),
+        h(A.Button, {variant: destaque ? "primary" : "secondary", size: "sm", href: "#start"}, mes ? "Start trial" : "Start free"))))),
     h(Grupo, {titulo: "Newsletter"}, inscrito
       ? h(A.Alert, {variant: "success", title: "You are on the list"}, `We will write to ${email} once a month. Unsubscribing is one click.`)
       : h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-2)", alignItems: "flex-end"}},
@@ -79,7 +85,7 @@ export function HomePage({plans, subscribe}) {
           items={[{value: "monthly", label: "Monthly"}, {value: "yearly", label: "Yearly · 2 months free"}]} />
         {plans.map(p => (
           <Card key={p.name}>
-            <strong>{p.name}</strong> {p.recommended && <Badge tone="primary">Recommended</Badge>}
+            <strong>{p.name}</strong> {p.recommended && <Badge tone="primary">Popular</Badge>}
             <Text type="h3" numeric>{period === "monthly" ? p.monthly : p.yearly}</Text>
             <Button variant={p.recommended ? "primary" : "secondary"} href="/start">Start trial</Button>
           </Card>

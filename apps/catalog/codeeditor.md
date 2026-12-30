@@ -17,7 +17,7 @@ export function Example() {
     <CodeEditor
       defaultValue={'const total = items.reduce((n, i) => n + i.price, 0);'}
       extensions={[javascript()]}
-      onChange={setSource}
+      onChange={(text) => console.log(text)}
     />
   );
 }

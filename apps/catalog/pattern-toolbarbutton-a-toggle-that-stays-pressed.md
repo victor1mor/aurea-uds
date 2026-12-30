@@ -9,13 +9,17 @@ import {Toolbar, ToolbarButton} from "@aurea-uds/react";
 ```
 
 ```tsx
+import {useState} from "react";
 import {Toolbar, ToolbarButton} from "@aurea-uds/react";
 
 export function Example() {
+  const [bold, setBold] = useState(true);
+  const [italic, setItalic] = useState(false);
+
   return (
     <Toolbar label="Formatting">
-      <ToolbarButton pressed leadingIcon="text-b">Bold</ToolbarButton>
-      <ToolbarButton leadingIcon="text-italic">Italic</ToolbarButton>
+      <ToolbarButton pressed={bold} onPress={() => setBold(!bold)} leadingIcon="text-b">Bold</ToolbarButton>
+      <ToolbarButton pressed={italic} onPress={() => setItalic(!italic)} leadingIcon="text-italic">Italic</ToolbarButton>
     </Toolbar>
   );
 }

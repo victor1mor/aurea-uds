@@ -51,7 +51,7 @@
       "name": "className",
       "type": "string",
       "default": "—",
-      "description": "Extra classes. Inside a Button it inherits the button's colour automatically."
+      "description": "Extra classes. Inside a Button it inherits the button's color automatically."
     }
   ]
 }

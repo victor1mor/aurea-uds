@@ -22,6 +22,9 @@ const largura = (texto, aperto) => Math.ceil(1000 * FOLGA *
 // navegador não quebra ali sozinho.
 const PALAVRAS = /(?<=[a-z0-9])(?=[A-Z])|(?<=[A-Z])(?=[A-Z][a-z])|(?<=\/)(?=.)/;
 
+// O nome de uma peça com o ponto onde ele pode quebrar, para quem não é título (o cartão da lista de peças, item 49).
+export const partido = (h, nome) => String(nome).split(PALAVRAS).flatMap((palavra, n) => n ? [h("wbr", {key: n}), palavra] : [palavra]);
+
 // Os filhos do `<h1>` (o texto, com o `<wbr>` entre as palavras de um nome) e as duas medidas que a folha usa:
 // `--g1-palavra`, o maior pedaço que não quebra, e `--g1-linha`, o título inteiro quando ele é UM nome (o título de várias
 // palavras, "Questions on a marketing page", continua do tamanho de sempre e quebra nos espaços).

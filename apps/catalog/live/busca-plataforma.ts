@@ -6,6 +6,8 @@
 // do nativo leva `only: "native"`.
 
 export type EntradaDaBusca = {label: string; href: string; group: string; description?: string; icon?: string;
+  /** os apelidos da página: a busca os lê e não os mostra */
+  keywords?: string[];
   /** a página do nativo da mesma peça, quando existe */
   native?: string;
   /** a peça existe só nesta plataforma (hoje, só o nativo) */

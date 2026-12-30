@@ -14,20 +14,20 @@ export default [
     code: `<MediaPlayer
   kind="video"
   title="Aurea in ninety seconds"
-  subtitle="Product tour · 1:30"
+  subtitle="Product tour"
   poster="/poster.jpg"
   src="/tour.mp4"
 />`,
     render: () => h("div", {style: {width: "min(520px,100%)", "--media-h": "280px"}}, h(MediaPlayer, {
-      kind: "video", title: "Aurea in ninety seconds", subtitle: "Product tour · 1:30"})),
+      kind: "video", title: "Aurea in ninety seconds", subtitle: "Product tour"})),
   },
   {
     variant: "Audio",
     name: "An episode, without the video frame",
     description: "The same player with kind=\"audio\": no picture area, the controls carry the whole component. Reaching for a second component here would double the keyboard surface for no gain.",
     uses: ["MediaPlayer"],
-    code: `<MediaPlayer kind="audio" title="Episode 12 · Design tokens" subtitle="42:10" src="/ep12.mp3" />`,
+    code: `<MediaPlayer kind="audio" title="Episode 12 · Design tokens" subtitle="With the design team" src="/ep12.mp3" />`,
     render: () => h("div", {style: {width: "min(520px,100%)", "--media-h": "280px"}}, h(MediaPlayer, {
-      kind: "audio", title: "Episode 12 · Design tokens", subtitle: "42:10"})),
+      kind: "audio", title: "Episode 12 · Design tokens", subtitle: "With the design team"})),
   },
 ];

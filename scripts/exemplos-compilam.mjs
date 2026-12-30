@@ -83,7 +83,7 @@ export {nomesDoDts};
 
 // ── 3. o trecho vira arquivo ─────────────────────────────────────────────────────────────────────────────────────────
 export const GANCHOS_DO_REACT = ["useState", "useEffect", "useRef", "useMemo", "useCallback", "useId", "useReducer", "useTransition", "useDeferredValue", "useContext", "useLayoutEffect"];
-export const TIPOS_DO_REACT = ["CSSProperties", "ReactNode", "ReactElement"];
+export const TIPOS_DO_REACT = ["CSSProperties", "FormEvent", "ReactNode", "ReactElement"];
 const DECLARACAO = /^(?:async\s+)?(?:function|const|let|var|type|interface|class|enum|declare)\b/;
 // Globais do navegador que um exemplo usa como VARIÁVEL dele (`open={open}`, `items={history}`): sem a declaração o nome
 // existe (é o `window.open`), e o tipo do navegador vira erro falso. Usado e não declarado no trecho, vira `any`.

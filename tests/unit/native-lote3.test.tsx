@@ -182,7 +182,7 @@ describe("NavList — a lista de destinos DENTRO da página", () => {
 describe("Stepper — a trilha de passos", () => {
   const PASSOS = [
     {label: "Conta", state: "done" as const},
-    {label: "Veículo", state: "active" as const},
+    {label: "Projeto", state: "active" as const},
     {label: "Pronto", optional: "opcional"},
   ];
 

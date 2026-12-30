@@ -14,9 +14,9 @@ import {ContainerScope, Toolbar, ToolbarButton} from "@aurea-uds/react";
 export function Example() {
   return (
     <ContainerScope>
-      <Toolbar orientation={{base: "vertical", container: {sm: "horizontal"}}}>
+      <Toolbar orientation={{base: "vertical", container: {xs: "horizontal"}}}>
         <ToolbarButton variant="primary">Save</ToolbarButton>
-        <ToolbarButton variant="primary">Discard</ToolbarButton>
+        <ToolbarButton variant="tertiary">Discard</ToolbarButton>
       </Toolbar>
     </ContainerScope>
   );

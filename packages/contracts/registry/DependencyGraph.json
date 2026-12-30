@@ -86,7 +86,7 @@
   ],
   "a11y": {
     "role": "group",
-    "apg": "none — a labelled group holding the canvas. Each node is a real <button> when selectable, with aria-pressed: the reference calls real-HTML nodes the win over a canvas renderer, because a node painted on canvas exists for neither the keyboard nor the screen reader.",
+    "apg": "none — a labelled group holding the canvas. Each node is a real <button> when selectable, with aria-pressed: real HTML nodes are the win over a canvas renderer, because a node painted on canvas exists for neither the keyboard nor the screen reader.",
     "keyboard": [
       "Tab",
       "Enter",
@@ -121,7 +121,7 @@
       "name": "edges",
       "type": "GraphEdgeItem[]",
       "default": "—",
-      "description": "{from, to} — not {source, target}. Keeping our own words is what lets the engine be replaced without breaking anyone, the same reason Chart does not expose Recharts types. An edge can attach to ports (`fromPort`, `toPort`), write port names at its ends (`sourceLabel`, `targetLabel`), and say what it is without relying on colour: `pattern` (solid, dashed, dotted, double), `weight` (regular, thick, heavy), `mark` in the middle (cross, dot, lock), a `count` (for example the members of a link aggregation) and a `legend` name — the KIND of link (copper, fibre). Its STATE is separate: `status` (`label`, `tone`, and an optional `mark` such as the cross of a down link), the same shape as a node's status badge. The tone colours the line and doubles its thickness (all three weights double together, so speed still reads between coloured lines) — a hairline loses its colour when the map is zoomed out. The word goes into the legend, so colour is never the only signal. Round 2: `priority` decides which label stays when two labels touch (higher wins; on a tie, the earlier edge)."
+      "description": "{from, to} — not {source, target}. Keeping our own words is what lets the engine be replaced without breaking anyone, the same reason Chart does not expose Recharts types. An edge can attach to ports (`fromPort`, `toPort`), write port names at its ends (`sourceLabel`, `targetLabel`), and say what it is without relying on color: `pattern` (solid, dashed, dotted, double), `weight` (regular, thick, heavy), `mark` in the middle (cross, dot, lock), a `count` (for example the members of a link aggregation) and a `legend` name — the KIND of link (copper, fibre). Its STATE is separate: `status` (`label`, `tone`, and an optional `mark` such as the cross of a down link), the same shape as a node's status badge. The tone colors the line and doubles its thickness (all three weights double together, so speed still reads between colored lines) — a hairline loses its color when the map is zoomed out. The word goes into the legend, so color is never the only signal. Round 2: `priority` decides which label stays when two labels touch (higher wins; on a tie, the earlier edge)."
     },
     {
       "name": "selectedId",
@@ -175,13 +175,13 @@
       "name": "orientation",
       "type": "\"horizontal\" | \"vertical\"",
       "default": "\"horizontal\"",
-      "description": "`vertical` draws top to bottom: edges enter a node from the top and leave from the bottom, and each layer is centred on the widest one, so the root sits in the middle."
+      "description": "`vertical` draws top to bottom: edges enter a node from the top and leave from the bottom, and each layer is centered on the widest one, so the root sits in the middle."
     },
     {
       "name": "layout",
       "type": "\"simple\" | \"layered\" | \"tree\" | \"radial\"",
       "default": "\"simple\"",
-      "description": "`layered` arranges the graph with elkjs (an optional peer): fewer crossings, balanced children, ports where the node draws them, children INSIDE their container, and right-angle routes with parallel lines kept apart. `tree` is a compact tree and `radial` puts the root in the centre with straight lines. They arrive after the first paint; the simple layout stands until then."
+      "description": "`layered` arranges the graph with elkjs (an optional peer): fewer crossings, balanced children, ports where the node draws them, children INSIDE their container, and right-angle routes with parallel lines kept apart. `tree` is a compact tree and `radial` puts the root in the center with straight lines. They arrive after the first paint; the simple layout stands until then."
     },
     {
       "name": "rootId",
@@ -217,7 +217,7 @@
       "name": "legend",
       "type": "boolean",
       "default": "false",
-      "description": "A legend built from what is on the canvas, in two parts: the KIND of link (one row per distinct `legend` name, drawn without colour) and its STATE (one row per distinct `status.label`, drawn in its tone). Each sample shows what all the lines in its row share — a fibre row stays double even when only some fibre lines are thick. With only one part, it is a single list without titles."
+      "description": "A legend built from what is on the canvas, in two parts: the KIND of link (one row per distinct `legend` name, drawn without color) and its STATE (one row per distinct `status.label`, drawn in its tone). Each sample shows what all the lines in its row share — a fibre row stays double even when only some fibre lines are thick. With only one part, it is a single list without titles."
     },
     {
       "name": "legendCollapsible",
@@ -295,7 +295,7 @@
       "name": "highContrast",
       "type": "boolean",
       "default": "false",
-      "description": "Edges, labels and node borders in the text colour, and the base line thickness doubles. Every weight and pattern is a multiple of the base, so they all follow."
+      "description": "Edges, labels and node borders in the text color, and the base line thickness doubles. Every weight and pattern is a multiple of the base, so they all follow."
     },
     {
       "name": "apiRef",
@@ -354,8 +354,8 @@
   ],
   "notes": [
     "Ships from its own subpath: import {DependencyGraph} from \"@aurea-uds/react/graph\". @xyflow/react is an OPTIONAL peer, so nobody who installed the library for the Button pays for it.",
-    "The consumer must also import the engine's structural stylesheet once, and it must sit in a cascade layer BELOW ours: `@layer motor, aurea;` then `@import \"@xyflow/react/dist/base.css\" layer(motor);`. Unlayered CSS beats layered CSS regardless of specificity, and the Aurea core lives in `@layer aurea` — imported loose, the engine overrides our skin. Measured 09/08/2026: the attribution link kept the engine's hardcoded #999 and failed colour contrast even though our rule was more specific. Only `base.css`: `dist/style.css` is the engine's own identity — 3px radius, #1a192b, shadows, white nodes — and it never enters.",
-    "Scope is smaller than the engine's: no free-floating engine panels, no resizable nodes, no rectangle selection outside the arrange mode (`editable`), and not the engine's <Controls/>. The control buttons only get colour from style.css, and writing .react-flow__* rules into our core would plant a class no component here produces — exactly what check 15 exists to stop. The overview (`minimap`) and the zoom buttons (`controls`) are opt-in: the overview is dressed through the engine's own CSS variables, and the buttons are Aurea IconButtons inside an engine Panel, which only positions them. A network map of a hundred devices is not readable without the overview.",
+    "The consumer must also import the engine's structural stylesheet once, and it must sit in a cascade layer BELOW ours: `@layer motor, aurea;` then `@import \"@xyflow/react/dist/base.css\" layer(motor);`. Unlayered CSS beats layered CSS regardless of specificity, and the Aurea core lives in `@layer aurea` — imported loose, the engine overrides our skin. Measured 09/08/2026: the attribution link kept the engine's hardcoded #999 and failed color contrast even though our rule was more specific. Only `base.css`: `dist/style.css` is the engine's own identity — 3px radius, #1a192b, shadows, white nodes — and it never enters.",
+    "Scope is smaller than the engine's: no free-floating engine panels, no resizable nodes, no rectangle selection outside the arrange mode (`editable`), and not the engine's <Controls/>. The control buttons only get color from style.css, and writing .react-flow__* rules into our core would plant a class no component here produces — exactly what check 15 exists to stop. The overview (`minimap`) and the zoom buttons (`controls`) are opt-in: the overview is dressed through the engine's own CSS variables, and the buttons are Aurea IconButtons inside an engine Panel, which only positions them. A network map of a hundred devices is not readable without the overview.",
     "The default layout is a layered longest-path pass written here, because the engine takes x/y ready-made. It does NOT minimise edge crossings. `layout=\"layered\"` hands the job to elkjs (an OPTIONAL peer, EPL-2.0, loaded with import() only when asked): fewer crossings, the root on top (`rootId`), the layer the app suggests (`layer`) and ports kept on their side, in the declared order. It runs after the first paint; until it answers — and on the server — the simple layout stands. Without the package installed, the map warns once in the console and keeps the simple layout.",
     "The preview on the catalogue page is REAL, server-rendered. That needs three things on every node — initialWidth, initialHeight and an explicit handles array — plus the initial viewport on the provider. Without them the engine has nothing to measure and draws nothing. An earlier version of this ficha claimed a graph could not exist in static HTML; that was a conclusion, not a measurement, and it was wrong.",
     "Handles exist on every node, also on a read-only graph, but hidden and deaf to the pointer: the engine needs them to MEASURE where the border is. The declared `handles` array (what lets the graph render on the server) is dropped after the first measurement, because the engine always prefers a declared array — and a node taller than the default made edges start inside it.",

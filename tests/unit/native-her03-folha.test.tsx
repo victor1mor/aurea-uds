@@ -25,7 +25,7 @@ describe("HER-03 · a folha de baixo com 32", () => {
   });
 
   it("a `BottomSheet` aberta tem os dois cantos de cima com 32, contínuos", () => {
-    render(<AureaProvider><BottomSheet open title="Opções do veículo" onClose={() => {}}><Text>a</Text></BottomSheet></AureaProvider>);
+    render(<AureaProvider><BottomSheet open title="Opções do projeto" onClose={() => {}}><Text>a</Text></BottomSheet></AureaProvider>);
     const folha = __instancias("View").concat(__instancias("Animated.View"))
       .map((p) => (StyleSheet.flatten(p.style) ?? {}) as Record<string, unknown>)
       .find((e) => e.borderTopLeftRadius != null);

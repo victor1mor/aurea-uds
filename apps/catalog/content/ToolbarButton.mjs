@@ -82,7 +82,7 @@ export default {
       },
       {
         title: "Tones",
-        description: "What the colour means, with the solid appearance.",
+        description: "What the color means, with the solid appearance.",
         code: [
           '<Toolbar label="Tones">',
           ...["neutral", "brand", "info", "success", "warning", "danger"].map(v => `  <ToolbarButton tone="${v}" appearance="solid">${v}</ToolbarButton>`),
@@ -120,7 +120,7 @@ export default {
         render: () => h(Toolbar, {label: "Every size"},
           ...["xs", "sm", "md", "lg", "xl"].map(v => h(ToolbarButton, {key: v, size: v}, v))),
       },
-    cada({titulo: "The colour of the on state", descricao: "pressedStyle (ADR-0084), when the button is pressed: brand — the "
+    cada({titulo: "The color of the on state", descricao: "pressedStyle, when the button is pressed: brand — the "
       + "default — neutral or contrast.",
       valores: ["brand", "neutral", "contrast"],
       codigo: v => `<ToolbarButton pressed pressedStyle="${v}">Bold</ToolbarButton>`,
@@ -148,8 +148,11 @@ const [italic, setItalic] = useState(false);
       title: "A bar in a narrow panel",
       description: "grow shares the bar equally between the buttons that grow, and fullWidth takes the whole line. "
         + "Add and remove fruit, then save.",
-      code: `const [items, setItems] = useState(["Apples"]);
+      code: `const fruit = ["Apples", "Pears", "Plums", "Figs"];
+const [items, setItems] = useState(["Apples"]);
 const [saved, setSaved] = useState(false);
+const add = () => { setItems(fruit.slice(0, items.length + 1)); setSaved(false); };
+const removeLast = () => { setItems(items.slice(0, -1)); setSaved(false); };
 
 <Card>
   <Stack gap="normal">

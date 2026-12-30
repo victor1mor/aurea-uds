@@ -5,7 +5,7 @@ The button does the common thing; the chevron opens the rest. The label of the b
 ## Usage
 
 ```tsx
-import {Button, DropdownMenu, IconButton} from "@aurea-uds/react";
+import {Button, ButtonGroup, DropdownMenu, IconButton} from "@aurea-uds/react";
 ```
 
 ```tsx

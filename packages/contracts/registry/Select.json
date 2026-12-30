@@ -136,7 +136,7 @@
       "name": "chevron",
       "type": "AureaIcon | false",
       "default": "—",
-      "description": "The arrow of the trigger: a sprite name or the app's own drawing in place of the usual arrow, in the muted colour, or false for no arrow. Without it, the usual arrow. The same prop as the native package."
+      "description": "The arrow of the trigger: a sprite name or the app's own drawing in place of the usual arrow, in the muted color, or false for no arrow. Without it, the usual arrow. The same prop as the native package."
     }
   ]
 }

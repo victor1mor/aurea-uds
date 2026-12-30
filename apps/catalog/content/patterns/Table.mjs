@@ -1,4 +1,5 @@
 import {createElement as h} from "react";
+import {TabelaOuCartoes} from "../_padroes-vivos.mjs";
 import {Table, Badge, Status, Pagination, SearchField, SegmentedControl, Button, Checkbox, Field, Select, Switch} from "../../../../packages/react/dist/index.js";
 
 const wide = {width: "min(660px, 100%)", display: "grid", gap: "var(--space-3)"};
@@ -26,7 +27,7 @@ export default [
   {
     variant: "Status column",
     name: "Operational state",
-    description: "A Status per row instead of a coloured cell: the condition is spelled out, not encoded in a fill.",
+    description: "A Status per row instead of a colored cell: the condition is spelled out, not encoded in a fill.",
     uses: ["Table", "Status"],
     code: '<td><Status variant="online">online</Status></td>',
     render: () => h("div", {style: wide},
@@ -56,15 +57,17 @@ export default [
     variant: "Selectable",
     name: "View switch",
     description: "Table or cards for the same data — SegmentedControl switches the view, never the meaning.",
-    uses: ["SegmentedControl", "Table"],
-    code: '<SegmentedControl label="View" value="table"\n  items={[{value:"table",label:"Table"},{value:"cards",label:"Cards"}]} onChange={setView} />',
-    render: () => h("div", {style: wide},
-      h(SegmentedControl, {label: "View", value: "table", onChange: () => {},
-        items: [{value: "table", label: "Table"}, {value: "cards", label: "Cards"}]}),
-      h(Table, {caption: "Members"},
-        h("thead", null, h("tr", null, h("th", null, "Name"), h("th", null, "Plan"))),
-        h("tbody", null, ...rows.slice(0, 2).map(r => h("tr", {key: r.name},
-          h("td", null, r.name), h("td", null, r.plan)))))),
+    uses: ["SegmentedControl", "Table", "Card"],
+    code: `const [view, setView] = useState("table");
+
+<SegmentedControl label="View" value={view} onChange={setView}
+  items={[{value: "table", label: "Table"}, {value: "cards", label: "Cards"}]} />
+{view === "table" ? (
+  <Table caption="Members">…</Table>
+) : (
+  members.map((m) => <Card key={m.name}><strong>{m.name}</strong><p>{m.plan}</p></Card>)
+)}`,
+    render: () => h("div", {style: wide}, h(TabelaOuCartoes, {pessoas: rows.slice(0, 2)})),
   },
   {
     variant: "Selectable",
@@ -86,17 +89,17 @@ export default [
   {
     variant: "Comparison",
     name: "A comparison with groups and the best value",
-    description: "Items are columns, specs are rows. Each group of rows is a <tbody> that opens with a band; each row is named by a <th scope=\"row\">. The name column stays put when the table scrolls sideways, and the header stays at the top of the box when it scrolls down. The best value is bold and also says so in text — a Badge, because colour alone tells nothing to someone who cannot see it.",
+    description: "Items are columns, specs are rows. Each group of rows is a <tbody> that opens with a band; each row is named by a <th scope=\"row\">. The name column stays put when the table scrolls sideways, and the header stays at the top of the box when it scrolls down. The best value is bold and also says so in text — a Badge, because color alone tells nothing to someone who cannot see it.",
     uses: ["Table", "Badge"],
     code: `<Table caption="Compare models" stickyHeader stickyFirstColumn>
   <thead><tr><th scope="col">Spec</th><th scope="col">Model A</th>…</tr></thead>
   <tbody>
-    <tr><th scope="rowgroup" colSpan={4}>Engine</th></tr>
+    <tr><th scope="rowgroup" colSpan={4}>Battery</th></tr>
     <tr>
-      <th scope="row">Power</th>
-      <td>120 hp</td>
-      <td data-best>150 hp <Badge>Best</Badge></td>
-      <td>110 hp</td>
+      <th scope="row">Life</th>
+      <td>10 hours</td>
+      <td data-best>14 hours <Badge>Best</Badge></td>
+      <td>9 hours</td>
     </tr>
   </tbody>
 </Table>`,
@@ -114,7 +117,7 @@ export default [
       h("div", {style: {display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-2)"}},
         h(Field, {label: "Compare"}, h(Select, {defaultValue: "a"}, ...MODELS.map((m, i) => h("option", {key: m, value: "abc"[i]}, m)))),
         h(Field, {label: "With"}, h(Select, {defaultValue: "b"}, ...MODELS.map((m, i) => h("option", {key: m, value: "abc"[i]}, m))))),
-      // Só o grupo Engine: o ponto deste exemplo é caber na LARGURA de um celular; com os dois
+      // Só o grupo Battery: o ponto deste exemplo é caber na LARGURA de um celular; com os dois
       // grupos, a prévia passava 129px da altura da caixa (ADR-0002, medido na varredura).
       comparison({fit: true}, 2, SPECS.slice(0, 1))),
   },
@@ -125,7 +128,7 @@ export default [
     uses: ["Table", "Switch", "Badge"],
     code: `<Switch label="Differences only" checked={only} onChange={e => setOnly(e.target.checked)} />
 <Table caption="Compare models" differencesOnly={only}>
-  …<tr data-same><th scope="row">Fuel</th><td>Flex</td><td>Flex</td><td>Flex</td></tr>…
+  …<tr data-same><th scope="row">Plug</th><td>USB-C</td><td>USB-C</td><td>USB-C</td></tr>…
 </Table>`,
     render: () => h("div", {style: wide},
       h(Switch, {label: "Differences only", defaultChecked: true}),
@@ -137,8 +140,8 @@ export default [
 // o melhor valor em <td data-best> com o selo em texto, a linha igual em <tr data-same>.
 const MODELS = ["Model A", "Model B", "Model C"];
 const SPECS = [
-  {group: "Engine", rows: [["Power", ["120 hp", "150 hp", "110 hp"], 1], ["Torque", ["16 kgfm", "19 kgfm", "15 kgfm"], 1], ["Fuel", ["Flex", "Flex", "Flex"], -1]]},
-  {group: "Brakes", rows: [["Front", ["Disc", "Disc", "Disc"], -1], ["Rear", ["Drum", "Disc", "Drum"], null]]},
+  {group: "Battery", rows: [["Life", ["10 hours", "14 hours", "9 hours"], 1], ["Charger", ["45 W", "65 W", "45 W"], 1], ["Plug", ["USB-C", "USB-C", "USB-C"], -1]]},
+  {group: "Display", rows: [["Size", ["14 in", "14 in", "14 in"], -1], ["Finish", ["Glossy", "Matte", "Glossy"], null]]},
 ];
 function comparison(props, n, specs = SPECS) {
   const cols = MODELS.slice(0, n);

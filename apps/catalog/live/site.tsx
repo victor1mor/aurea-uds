@@ -99,7 +99,10 @@ function Busca() {
   // O `id` vem da posição na lista INTEIRA, para o mesmo item ter o mesmo `id` nas sugestões e nos resultados.
   const itens = useMemo(() => visiveis.map((e) => { const i = todas.indexOf(e);
     const destino = destinoNaPlataforma(e, plataforma) ?? e.href;
-    return {id: `${e.group}-${i}`, label: e.label, group: e.group, description: e.description,
+    // `keywords`, mesmo vazio, faz a paleta ler também a descrição. As notas de versão falam de tudo e ficam só no nome
+    // (sem apelido, sem `keywords`): a descrição delas passaria na frente da página procurada.
+    const keywords = e.keywords ?? (e.group === "Releases" ? undefined : []);
+    return {id: `${e.group}-${i}`, label: e.label, group: e.group, description: e.description, keywords,
       icon: (e.icon ?? ICONE_DO_GRUPO[e.group] ?? "file") as never, tone: COR_DO_GRUPO[e.group] as never, href: destino,
       run: () => { location.href = `./${destino}`; }};
   }), [todas, visiveis, plataforma]);

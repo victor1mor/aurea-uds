@@ -43,7 +43,7 @@ export default [
   {
     variant: "Metric",
     name: "The direction, not just the sign",
-    description: "`trend` takes a node, so the comparison can carry a status of its own. Colour alone would fail WCAG 1.4.1 — the arrow and the words are what make the direction readable without it.",
+    description: "`trend` takes a node, so the comparison can carry a status of its own. Color alone would fail WCAG 1.4.1 — the arrow and the words are what make the direction readable without it.",
     uses: ["KPI", "Status"],
     code: `<KPI
   label="Failed runs"
@@ -75,7 +75,7 @@ export default [
   {
     variant: "Metric",
     name: "A trend with a direction",
-    description: "`direction` draws the arrow, colours the trend and gives screen readers a word before it — up is success and down is danger by default. When going up is bad news, `tone` turns it around. The trend text stays the domain's own words.",
+    description: "`direction` draws the arrow, colors the trend and gives screen readers a word before it — up is success and down is danger by default. When going up is bad news, `tone` turns it around. The trend text stays the domain's own words.",
     uses: ["KPI"],
     code: `<KPI label="Revenue" value="$12,400" trend="+8% this month" direction="up" />
 <KPI label="Churn" value="2.1%" trend="−0.3pt" direction="down" tone="success" />

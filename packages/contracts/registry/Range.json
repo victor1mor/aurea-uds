@@ -61,7 +61,7 @@
       "name": "min / max / step",
       "type": "number",
       "default": "0 / 100 / 1",
-      "description": "Native bounds. The thumb is themed by tokens; the behaviour is the browser's."
+      "description": "Native bounds. The thumb is themed by tokens; the behavior is the browser's."
     },
     {
       "name": "value / defaultValue",

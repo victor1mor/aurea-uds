@@ -17,8 +17,8 @@ New options on web components — nothing changes unless you use them. One addit
 - **`SegmentedControl`** — **`items[].icon`** (the selected one switches to the filled glyph), **`size="2xl"`**, **`wrap`**, **`orientation="vertical"`**, and a seventh **`selectedStyle`**, **`"emphasis"`**: the raised capsule with the emphasis letter and no line (web and React Native).
 - **`RadioGroup variant="card"`** — each option is a whole card; the chosen one rises with a large shadow. **`indicatorPlacement="none"`** drops the dot.
 - **`Checkbox variant="pill"`** — a capsule around the whole target; **`tone="success"`** paints the checked one as done.
-- **`Alert appearance="soft"`** — the state colour at 14% behind the alert, no shadow, the body at 16 in the text colour. Under Aurea Ember it keeps the card skin.
-- **`Card fill="brand"`** — the whole card in the brand colour with the ink on top. Under Aurea Ember it stays a regular card.
+- **`Alert appearance="soft"`** — the state color at 14% behind the alert, no shadow, the body at 16 in the text color. Under Aurea Ember it keeps the card skin.
+- **`Card fill="brand"`** — the whole card in the brand color with the ink on top. Under Aurea Ember it stays a regular card.
 - **`Table striped`** — every other body row gets a fill, in both variants. **`Table variant="rows"`** — rows as capsules; a row with `data-selected` is highlighted.
 - **`NavList size="lg"`** — 56-tall rows with a tinted icon (**`items[].tone`**); **`items[].current`** and **`currentLabel`** mark the current row.
 - **`Toggle` and `ToggleGroup` `size="xl"`** (50), and **`Toggle area`** (`true` or `"pill"`) — a toggle that wraps a whole block.

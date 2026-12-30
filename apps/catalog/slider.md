@@ -1,6 +1,6 @@
 # Slider
 
-Slider picks a number by dragging a thumb along a track: label and value on top, the track with its fill, a capsule thumb in the brand colour. One value or a range of two, horizontal or vertical, with the number written by the platform's Intl. It speaks numbers — onValueChange(value) — where Range speaks the browser's change event.
+Slider picks a number by dragging a thumb along a track: label and value on top, the track with its fill, a capsule thumb in the brand color. One value or a range of two, horizontal or vertical, with the number written by the platform's Intl. It speaks numbers — onValueChange(value) — where Range speaks the browser's change event.
 
 ## Usage
 
@@ -26,9 +26,9 @@ export function Example() {
 
 - Range stays for the browser's own slider, with its change event.
 
-- channel makes it a colour track — hue, saturation, brightness, lightness, red, green, blue or alpha: painted with the channel, the thumb in the colour.
+- channel makes it a color track — hue, saturation, brightness, lightness, red, green, blue or alpha: painted with the channel, the thumb in the color.
 
-- On a colour track the value is the colour (hex, rgb(), hsl(), hsb()), so several tracks share one colour; onValueChange gives the hex.
+- On a color track the value is the color (hex, rgb(), hsl(), hsb()), so several tracks share one color; onValueChange gives the hex.
 
 ## Examples
 
@@ -71,9 +71,9 @@ export function Example() {
 }
 ```
 
-### Colour track
+### Color track
 
-The hue, from 0 to 360 degrees. The screen reader hears the colour's name with the number.
+The hue, from 0 to 360 degrees. The screen reader hears the color's name with the number.
 
 ```tsx
 import {Slider} from "@aurea-uds/react";
@@ -83,7 +83,7 @@ export function Example() {
 }
 ```
 
-### Colour track, disabled
+### Color track, disabled
 
 Unavailable, not hidden.
 
@@ -95,7 +95,7 @@ export function Example() {
 }
 ```
 
-### Colour track, vertical
+### Color track, vertical
 
 Standing up, like the number slider.
 
@@ -112,21 +112,21 @@ export function Example() {
 }
 ```
 
-### Colour track with the value
+### Color track with the value
 
-Controlled: the value is the colour, and onValueChange gives the hex.
+Controlled: the value is the color, and onValueChange gives the hex.
 
 ```tsx
 import {useState} from "react";
 import {ColorSwatch, Slider} from "@aurea-uds/react";
 
 export function Example() {
-  const [colour, setColour] = useState("hsl(30, 100%, 50%)");
+  const [color, setColor] = useState("hsl(30, 100%, 50%)");
 
   return (
     <>
-      <Slider label="Hue" channel="hue" value={colour} onValueChange={setColour} />
-      <ColorSwatch color={colour} label="The colour" />
+      <Slider label="Hue" channel="hue" value={color} onValueChange={setColor} />
+      <ColorSwatch color={color} label="The color" />
     </>
   );
 }
@@ -134,20 +134,20 @@ export function Example() {
 
 ### HSL channels
 
-Three tracks share one colour: each one is painted with the other two.
+Three tracks share one color: each one is painted with the other two.
 
 ```tsx
 import {useState} from "react";
 import {Slider} from "@aurea-uds/react";
 
 export function Example() {
-  const [colour, setColour] = useState("hsl(200, 80%, 50%)");
+  const [color, setColor] = useState("hsl(200, 80%, 50%)");
 
   return (
     <>
-      <Slider label="Hue" channel="hue" colorSpace="hsl" value={colour} onValueChange={setColour} />
-      <Slider label="Saturation" channel="saturation" colorSpace="hsl" value={colour} onValueChange={setColour} />
-      <Slider label="Lightness" channel="lightness" value={colour} onValueChange={setColour} />
+      <Slider label="Hue" channel="hue" colorSpace="hsl" value={color} onValueChange={setColor} />
+      <Slider label="Saturation" channel="saturation" colorSpace="hsl" value={color} onValueChange={setColor} />
+      <Slider label="Lightness" channel="lightness" value={color} onValueChange={setColor} />
     </>
   );
 }
@@ -162,9 +162,9 @@ import {useState} from "react";
 import {Slider} from "@aurea-uds/react";
 
 export function Example() {
-  const [colour, setColour] = useState("rgba(4, 133, 247, 0.6)");
+  const [color, setColor] = useState("rgba(4, 133, 247, 0.6)");
 
-  return <Slider label="Alpha" channel="alpha" value={colour} onValueChange={setColour} />;
+  return <Slider label="Alpha" channel="alpha" value={color} onValueChange={setColor} />;
 }
 ```
 
@@ -177,13 +177,13 @@ import {useState} from "react";
 import {Slider} from "@aurea-uds/react";
 
 export function Example() {
-  const [colour, setColour] = useState("rgb(240, 194, 0)");
+  const [color, setColor] = useState("rgb(240, 194, 0)");
 
   return (
     <>
-      <Slider label="Red" channel="red" value={colour} onValueChange={setColour} />
-      <Slider label="Green" channel="green" value={colour} onValueChange={setColour} />
-      <Slider label="Blue" channel="blue" value={colour} onValueChange={setColour} />
+      <Slider label="Red" channel="red" value={color} onValueChange={setColor} />
+      <Slider label="Green" channel="green" value={color} onValueChange={setColor} />
+      <Slider label="Blue" channel="blue" value={color} onValueChange={setColor} />
     </>
   );
 }
@@ -213,7 +213,7 @@ export function Example() {
 }
 ```
 
-### One colour space for a whole picker
+### One color space for a whole picker
 
 colorSpace="rgb" on every track of a picker: red, green and blue are RGB channels already, and beside them a hue track reads rgb as hsb. So one value serves every track, and the picker passes it once.
 
@@ -222,15 +222,15 @@ import {useState} from "react";
 import {ColorSwatch, Slider} from "@aurea-uds/react";
 
 export function Example() {
-  const [colour, setColour] = useState("rgb(4, 133, 247)");
+  const [color, setColor] = useState("rgb(4, 133, 247)");
 
   return (
     <>
-      <Slider label="Hue" channel="hue" colorSpace="rgb" value={colour} onValueChange={setColour} />
-      <Slider label="Red" channel="red" colorSpace="rgb" value={colour} onValueChange={setColour} />
-      <Slider label="Green" channel="green" colorSpace="rgb" value={colour} onValueChange={setColour} />
-      <Slider label="Blue" channel="blue" colorSpace="rgb" value={colour} onValueChange={setColour} />
-      <ColorSwatch color={colour} label="The colour" />
+      <Slider label="Hue" channel="hue" colorSpace="rgb" value={color} onValueChange={setColor} />
+      <Slider label="Red" channel="red" colorSpace="rgb" value={color} onValueChange={setColor} />
+      <Slider label="Green" channel="green" colorSpace="rgb" value={color} onValueChange={setColor} />
+      <Slider label="Blue" channel="blue" colorSpace="rgb" value={color} onValueChange={setColor} />
+      <ColorSwatch color={color} label="The color" />
     </>
   );
 }
@@ -242,7 +242,7 @@ export function Example() {
 |---|---|---|---|
 | `label` | `ReactNode` | — | REQUIRED. Names the thumbs. labelHidden keeps it for screen readers only. |
 | `labelHidden` | `boolean` | false | Hides the label from the screen, keeps it as the accessible name. |
-| `value / defaultValue` | `number \| number[]` | — | A number, or a list of two for a range (two thumbs). With channel, the colour (hex or rgb()/hsl()/hsb()). |
+| `value / defaultValue` | `number \| number[]` | — | A number, or a list of two for a range (two thumbs). With channel, the color (hex or rgb()/hsl()/hsb()). |
 | `onValueChange` | `(value) => void` | — | Called on every step with the number (or the list). |
 | `onValueCommitted` | `(value) => void` | — | Called when the thumb is released — the moment to save. After a quick release (a flick, not an adjustment) the thumb carries on a little with the smooth spring to the nearest step, and this is called once, at the end, with that value. |
 | `min / max / step` | `number` | 0 / 100 / 1 | The scale. |
@@ -253,7 +253,7 @@ export function Example() {
 | `thumbLabels` | `string[]` | — | With two values, each thumb's name, in order ("Minimum", "Maximum"). |
 | `disabled` | `boolean` | false | Disables the slider. |
 | `name` | `string` | — | For the form: the engine renders the hidden input with the raw value. |
-| `channel` | `ColorChannel` | — | The colour track, a variation of this Slider: hue, saturation, brightness, lightness, red, green, blue or alpha. The value becomes the COLOUR (hex), as in the reference, so several tracks share one colour; the track is painted with the channel, the thumb shows the colour, alpha has the checkerboard, and the screen reader hears the channel and the colour's name. |
+| `channel` | `ColorChannel` | — | The color track, a variation of this Slider: hue, saturation, brightness, lightness, red, green, blue or alpha. The value becomes the COLOR (hex), so several tracks share one color; the track is painted with the channel, the thumb shows the color, alpha has the checkerboard, and the screen reader hears the channel and the color's name. |
 | `colorSpace` | `"hsb" \| "hsl" \| "rgb"` | "hsb" | With channel: the space of hue and saturation. The other channels already say theirs (red, green and blue are rgb), so one colorSpace serves every track of a picker; with hue or saturation, rgb reads as hsb. |
 | `className` | `string` | — | Merged onto the outermost element, after the Aurea skin. |
 | `id` | `string` | — | The id of the slider root. |

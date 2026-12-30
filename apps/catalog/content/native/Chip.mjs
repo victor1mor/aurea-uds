@@ -37,7 +37,7 @@ function NoCarrinho() {
 export default {
   install: 'import {Chip} from "@aurea-uds/native";',
   api: {
-    tone: "The colour: the six state tones and the eight category colours. Yellow stays the brand's.",
+    tone: "The color: the six state tones and the eight category colors. Yellow stays the brand's.",
     dot: "A dot before the text. Alone, with nothing to show, the chip becomes the dot.",
     leading: "Content before the text — a glyph, in practice (<Icon name=\"check\" size=\"sm\" />). It is a node, not an icon name, and the slot does not tint what it gets.",
     trailing: "The same, after the text.",
@@ -57,7 +57,7 @@ export default {
         h(Chip, {tone: "success"}, "Paid"), h(Chip, {tone: "warning"}, "Pending"),
         h(Chip, {tone: "danger", emphasis: "solid"}, "Overdue")),
     },
-    cada({titulo: "Tones", descricao: "The state tones and the eight category colours.",
+    cada({titulo: "Tones", descricao: "The state tones and the eight category colors.",
       valores: TONS, codigo: v => `<Chip tone="${v}">${v}</Chip>`, peca: v => h(Chip, {tone: v}, v)}),
     cada({titulo: "Emphasis", descricao: "How loud the tone is: the tinted pill, the contour, or the fill.",
       valores: ["soft", "outline", "solid"], codigo: v => `<Chip tone="info" emphasis="${v}">${v}</Chip>`,
@@ -66,7 +66,7 @@ export default {
       valores: ["xs", "sm", "md", "lg"], codigo: v => `<Chip size="${v}">${v}</Chip>`, peca: v => h(Chip, {size: v}, v)}),
     {
       title: "Dot and glyphs",
-      description: "dot draws the state dot; leading and trailing take a node, and the colour of the glyph is yours.",
+      description: "dot draws the state dot; leading and trailing take a node, and the color of the glyph is yours.",
       code: `<Chip tone="success" dot>Online</Chip>
 <Chip tone="info" leading={<Icon name="check" size="sm" />}>Verified</Chip>
 <Chip trailing={<Icon name="caret-down" size="sm" />}>Filter</Chip>

@@ -1,15 +1,14 @@
 // O Radio do nativo no site (bloco 1, o 5-A — 23/10/2026). Todo valor das props do tipo em exemplo. Não há prop `name`: quem
 // agrupa os rádios é o estado da tela, e cada exemplo guarda o seu.
 import {createElement as h, useState} from "react";
-import {View} from "react-native";
-import {Radio} from "../../../../packages/native/dist/index.js";
+import {Radio, Stack} from "../../../../packages/native/dist/index.js";
 
 const LONGO = "Deliver to the address on file, and leave the parcel at the front desk if nobody answers";
 
 // Um grupo de rádios: a tela guarda a escolha; cada rádio diz se é o escolhido. Cada opção leva as próprias props.
 function Grupo({nome, opcoes, inicial = opcoes[0].id}) {
   const [escolhido, setEscolhido] = useState(inicial);
-  return h(View, {accessibilityRole: "radiogroup", accessibilityLabel: nome},
+  return h(Stack, {accessibilityRole: "radiogroup", accessibilityLabel: nome},
     ...opcoes.map(({id, ...props}) => h(Radio, {key: id, ...props,
       checked: escolhido === id, onChange: () => setEscolhido(id)})));
 }
@@ -33,20 +32,22 @@ export default {
       description: "One choice of several. The view around carries the question; RadioGroup does this wiring for you.",
       code: `const [plan, setPlan] = useState("yearly");
 
-<View accessibilityRole="radiogroup" accessibilityLabel="Plan">
+<Stack accessibilityRole="radiogroup" accessibilityLabel="Plan">
   <Radio label="Monthly" checked={plan === "monthly"} onChange={() => setPlan("monthly")} />
   <Radio label="Yearly" checked={plan === "yearly"} onChange={() => setPlan("yearly")} />
   <Radio label="Lifetime" checked={plan === "lifetime"} onChange={() => setPlan("lifetime")} />
-</View>`,
+</Stack>`,
       render: () => largo(h(Grupo, {nome: "Plan", inicial: "yearly", opcoes: [
         {id: "monthly", label: "Monthly"}, {id: "yearly", label: "Yearly"}, {id: "lifetime", label: "Lifetime"}]})),
     },
     {
       title: "Sizes",
       description: "The field step: the circle is half the control's height.",
-      code: `<Radio size="sm" label="size sm" checked={size === "sm"} onChange={() => setSize("sm")} />
-<Radio size="md" label="size md" checked={size === "md"} onChange={() => setSize("md")} />
-<Radio size="lg" label="size lg" checked={size === "lg"} onChange={() => setSize("lg")} />`,
+      code: `<Stack accessibilityRole="radiogroup" accessibilityLabel="Size">
+  <Radio size="sm" label="size sm" checked={size === "sm"} onChange={() => setSize("sm")} />
+  <Radio size="md" label="size md" checked={size === "md"} onChange={() => setSize("md")} />
+  <Radio size="lg" label="size lg" checked={size === "lg"} onChange={() => setSize("lg")} />
+</Stack>`,
       render: () => largo(h(Grupo, {nome: "Size", inicial: "md",
         opcoes: ["sm", "md", "lg"].map((v) => ({id: v, size: v, label: `size ${v}`}))})),
     },
@@ -55,8 +56,10 @@ export default {
       description: "A muted line under the label; the screen reader reads it as the hint.",
       code: `const [plan, setPlan] = useState("yearly");
 
-<Radio label="Monthly" description="$ 12 a month" checked={plan === "monthly"} onChange={() => setPlan("monthly")} />
-<Radio label="Yearly" description="$ 120 a year — two months free" checked={plan === "yearly"} onChange={() => setPlan("yearly")} />`,
+<Stack accessibilityRole="radiogroup" accessibilityLabel="Billing">
+  <Radio label="Monthly" description="$ 12 a month" checked={plan === "monthly"} onChange={() => setPlan("monthly")} />
+  <Radio label="Yearly" description="$ 120 a year — two months free" checked={plan === "yearly"} onChange={() => setPlan("yearly")} />
+</Stack>`,
       render: () => largo(h(Grupo, {nome: "Billing", inicial: "yearly", opcoes: [
         {id: "monthly", label: "Monthly", description: "$ 12 a month"},
         {id: "yearly", label: "Yearly", description: "$ 120 a year — two months free"}]})),
@@ -66,8 +69,10 @@ export default {
       description: "With a long label, align=\"start\" puts the circle by the first line; center keeps it in the middle of the block.",
       code: `const [choice, setChoice] = useState("center");
 
-<Radio align="center" label="${LONGO}" checked={choice === "center"} onChange={() => setChoice("center")} />
-<Radio align="start" label="${LONGO}" checked={choice === "start"} onChange={() => setChoice("start")} />`,
+<Stack accessibilityRole="radiogroup" accessibilityLabel="Delivery">
+  <Radio align="center" label="${LONGO}" checked={choice === "center"} onChange={() => setChoice("center")} />
+  <Radio align="start" label="${LONGO}" checked={choice === "start"} onChange={() => setChoice("start")} />
+</Stack>`,
       render: () => largo(h(Grupo, {nome: "Delivery", opcoes: [
         {id: "center", align: "center", label: LONGO}, {id: "start", align: "start", label: LONGO}]})),
     },

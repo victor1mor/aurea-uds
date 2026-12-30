@@ -15,16 +15,16 @@ export function Example() {
   return (
     <Grid min="sm">
       <Card>
-        <h3>Engine</h3>
-        <DataList items={engine} />
+        <h3>Display</h3>
+        <DataList items={display} />
       </Card>
       <Card>
-        <h3>Transmission</h3>
-        <DataList items={transmission} />
+        <h3>Battery</h3>
+        <DataList items={battery} />
       </Card>
       <Card>
-        <h3>Brakes</h3>
-        <DataList items={brakes} />
+        <h3>Ports</h3>
+        <DataList items={ports} />
       </Card>
     </Grid>
   );

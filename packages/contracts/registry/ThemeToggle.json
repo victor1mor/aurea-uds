@@ -3,7 +3,7 @@
   "category": "Buttons",
   "layer": "Component",
   "maturity": "Stable",
-  "summary": "The light/dark switch, with colour in the glyph: a dark moon in the light theme, the brand yellow sun in the dark one.",
+  "summary": "The light/dark switch, with color in the glyph: a dark moon in the light theme, the brand yellow sun in the dark one.",
   "icon": "arrows-out",
   "platforms": {
     "web": "stable",
@@ -95,7 +95,7 @@
       "name": "mode",
       "type": "\"light-dark\" | \"light-dark-system\"",
       "default": "\"light-dark\"",
-      "description": "light-dark is the button that flips the theme. light-dark-system is the reference's three-way switch — light, dark and system (follow the computer, and change with it): a radio group of three icon options, the chosen one filled."
+      "description": "light-dark is the button that flips the theme. light-dark-system is the three-way switch — light, dark and system (follow the computer, and change with it): a radio group of three icon options, the chosen one filled."
     },
     {
       "name": "size",

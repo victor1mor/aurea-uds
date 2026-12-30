@@ -9,13 +9,18 @@ import {Banner} from "@aurea-uds/react";
 ```
 
 ```tsx
+import {useState} from "react";
 import {Banner} from "@aurea-uds/react";
 
 export function Example() {
+  const [shown, setShown] = useState(true);
+
   return (
-    <Banner variant="success" title="Saved" icon="check" onDismiss={() => setShown(false)}>
-      Your changes are live.
-    </Banner>
+    <>
+      {shown && <Banner variant="success" title="Saved" icon="check" onDismiss={() => setShown(false)}>
+        Your changes are live.
+      </Banner>}
+    </>
   );
 }
 ```

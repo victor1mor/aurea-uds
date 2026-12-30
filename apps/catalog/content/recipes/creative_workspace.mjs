@@ -33,7 +33,7 @@ function Review() {
     lado: [
       h(Grupo, {key: "v", titulo: "Versions"}, h(A.RadioGroup, {label: "Version", labelHidden: true, value: versao, onValueChange: setVersao},
         ...VERSOES.map(x => h(A.Radio, {key: x.id, value: x.id, label: x.label, description: x.time + (aprovada === x.id ? " · approved" : "")})))),
-      h(Propriedades, {key: "p", titulo: "Export", itens: [{term: "Size", value: "2400 × 1600"}, {term: "Format", value: "PNG, 2×"}, {term: "Colour", value: h(A.Code, null, cor)}]})],
+      h(Propriedades, {key: "p", titulo: "Export", itens: [{term: "Size", value: "2400 × 1600"}, {term: "Format", value: "PNG, 2×"}, {term: "Color", value: h(A.Code, null, cor)}]})],
     rodape: "Every comment belongs to one version, and every canvas action has a version you can go back to."},
     h(Grupo, {titulo: `${v.label} · ${v.time}`}, h(A.Image, {src: arte(v.cor, v.forma), alt: `Cover artwork, ${v.label}`, ratio: "16/9"})),
     h(Grupo, {titulo: "Palette"}, h(A.ColorSwatch, {label: "Palette", name: "palette", options: PALETA, value: cor, onChange: e => setCor(e.target.value), showLabels: true})),

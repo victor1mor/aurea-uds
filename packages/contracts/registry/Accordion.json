@@ -77,7 +77,7 @@
       "name": "multiple",
       "type": "boolean",
       "default": "false",
-      "description": "Lets several items stay open. Without it, opening one closes the other, as in the reference."
+      "description": "Lets several items stay open. Without it, opening one closes the other."
     },
     {
       "name": "defaultValue",

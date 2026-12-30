@@ -1,3 +1,3 @@
 # Status
 
-Operational condition of a thing: a coloured dot plus a readable label.
+Operational condition of a thing: a colored dot plus a readable label.

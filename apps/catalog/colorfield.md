@@ -1,6 +1,6 @@
 # ColorField
 
-ColorField is the field for a colour: the swatch in front and the code — hex, rgb(), hsl() or hsb(). The code applies on Enter or when the field loses focus; text that is not a colour goes back. With channel, it edits one channel as a number. It is the same Input, with the same sizes and variants, and Field gives it the label.
+ColorField is the field for a color: the swatch in front and the code — hex, rgb(), hsl() or hsb(). The code applies on Enter or when the field loses focus; text that is not a color goes back. With channel, it edits one channel as a number. It is the same Input, with the same sizes and variants, and Field gives it the label.
 
 ## Usage
 
@@ -13,7 +13,7 @@ import {ColorField, Field} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Field label="Colour">
+    <Field label="Color">
       <ColorField defaultValue="#0485f7" />
     </Field>
   );
@@ -24,19 +24,19 @@ export function Example() {
 
 - Without defaultValue the field starts empty; clearing it calls onValueChange with "".
 
-- channel edits one channel — hue, saturation, brightness, lightness, red, green, blue or alpha — announced as a number with the colour's name.
+- channel edits one channel — hue, saturation, brightness, lightness, red, green, blue or alpha — announced as a number with the color's name.
 
 - Inside a Field, the label, the description and the error are the Field's, as in every Aurea field.
 
-- Inside a ColorPicker, without a value of its own, it edits the picker's colour.
+- Inside a ColorPicker, without a value of its own, it edits the picker's color.
 
-- name sends the colour with a form, as hex.
+- name sends the color with a form, as hex.
 
 ## Examples
 
 ### Variants
 
-Since 0.34.0 neither has a line: both are a translucent fill of the text colour — the same two as Input.
+Since 0.34.0 neither has a line: both are a translucent fill of the text color — the same two as Input.
 
 ```tsx
 import {ColorField, Field} from "@aurea-uds/react";
@@ -94,7 +94,7 @@ import {ColorField, Field} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Field label="Link colour" hint="Hex, rgb() or hsl(). Enter applies it.">
+    <Field label="Link color" hint="Hex, rgb() or hsl(). Enter applies it.">
       <ColorField defaultValue="#0485f7" />
     </Field>
   );
@@ -110,7 +110,7 @@ import {ColorField, Field} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Field label="Brand colour" required>
+    <Field label="Brand color" required>
       <ColorField placeholder="#0485f7" />
     </Field>
   );
@@ -127,8 +127,8 @@ import {ColorField, Field} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Field label="Theme colour"><ColorField defaultValue="#f0c200" disabled /></Field>
-      <Field label="Inherited colour"><ColorField defaultValue="#f0c200" readOnly /></Field>
+      <Field label="Theme color"><ColorField defaultValue="#f0c200" disabled /></Field>
+      <Field label="Inherited color"><ColorField defaultValue="#f0c200" readOnly /></Field>
     </>
   );
 }
@@ -160,11 +160,11 @@ import {useState} from "react";
 import {ColorField, Field} from "@aurea-uds/react";
 
 export function Example() {
-  const [colour, setColour] = useState("");
+  const [color, setColor] = useState("");
 
   return (
-    <Field label="Brand colour" required error={colour === "" ? "Pick a colour — hex, rgb() or hsl()." : undefined}>
-      <ColorField value={colour} onValueChange={setColour} placeholder="#0485f7" />
+    <Field label="Brand color" required error={color === "" ? "Pick a color — hex, rgb() or hsl()." : undefined}>
+      <ColorField value={color} onValueChange={setColor} placeholder="#0485f7" />
     </Field>
   );
 }
@@ -172,20 +172,20 @@ export function Example() {
 
 ### One channel
 
-channel edits one channel as a number: arrows, Page Up/Down, Home and End. Three fields share one colour.
+channel edits one channel as a number: arrows, Page Up/Down, Home and End. Three fields share one color.
 
 ```tsx
 import {useState} from "react";
 import {ColorField, Field} from "@aurea-uds/react";
 
 export function Example() {
-  const [colour, setColour] = useState("#0485f7");
+  const [color, setColor] = useState("#0485f7");
 
   return (
     <>
-      <Field label="Hue"><ColorField channel="hue" value={colour} onValueChange={setColour} /></Field>
-      <Field label="Saturation"><ColorField channel="saturation" value={colour} onValueChange={setColour} /></Field>
-      <Field label="Brightness"><ColorField channel="brightness" value={colour} onValueChange={setColour} /></Field>
+      <Field label="Hue"><ColorField channel="hue" value={color} onValueChange={setColor} /></Field>
+      <Field label="Saturation"><ColorField channel="saturation" value={color} onValueChange={setColor} /></Field>
+      <Field label="Brightness"><ColorField channel="brightness" value={color} onValueChange={setColor} /></Field>
     </>
   );
 }
@@ -200,12 +200,12 @@ import {useState} from "react";
 import {Button, ColorField, Field} from "@aurea-uds/react";
 
 export function Example() {
-  const [colour, setColour] = useState("#16a34a");
+  const [color, setColor] = useState("#16a34a");
 
   return (
     <>
-      <Field label="Accent"><ColorField value={colour} onValueChange={setColour} /></Field>
-      <Button onClick={() => setColour("#0485f7")}>Reset</Button>
+      <Field label="Accent"><ColorField value={color} onValueChange={setColor} /></Field>
+      <Button onClick={() => setColor("#0485f7")}>Reset</Button>
     </>
   );
 }
@@ -213,7 +213,7 @@ export function Example() {
 
 ### In a form
 
-name sends the colour as hex.
+name sends the color as hex.
 
 ```tsx
 import {Button, ColorField, Field} from "@aurea-uds/react";
@@ -221,7 +221,7 @@ import {Button, ColorField, Field} from "@aurea-uds/react";
 export function Example() {
   return (
     <form onSubmit={save}>
-      <Field label="Brand colour" required>
+      <Field label="Brand color" required>
         <ColorField name="brand" defaultValue="#f0c200" />
       </Field>
       <Button type="submit">Save</Button>
@@ -232,21 +232,21 @@ export function Example() {
 
 ### HSL channels
 
-colorSpace="hsl" makes hue and saturation the HSL ones, beside lightness. Three fields share one colour.
+colorSpace="hsl" makes hue and saturation the HSL ones, beside lightness. Three fields share one color.
 
 ```tsx
 import {useState} from "react";
 import {ColorField, ColorSwatch, Field} from "@aurea-uds/react";
 
 export function Example() {
-  const [colour, setColour] = useState("hsl(200, 80%, 50%)");
+  const [color, setColor] = useState("hsl(200, 80%, 50%)");
 
   return (
     <>
-      <Field label="Hue"><ColorField channel="hue" colorSpace="hsl" value={colour} onValueChange={setColour} width="6rem" /></Field>
-      <Field label="Saturation"><ColorField channel="saturation" colorSpace="hsl" value={colour} onValueChange={setColour} width="6rem" /></Field>
-      <Field label="Lightness"><ColorField channel="lightness" colorSpace="hsl" value={colour} onValueChange={setColour} width="6rem" /></Field>
-      <ColorSwatch color={colour} label="The HSL colour" />
+      <Field label="Hue"><ColorField channel="hue" colorSpace="hsl" value={color} onValueChange={setColor} width="6rem" /></Field>
+      <Field label="Saturation"><ColorField channel="saturation" colorSpace="hsl" value={color} onValueChange={setColor} width="6rem" /></Field>
+      <Field label="Lightness"><ColorField channel="lightness" colorSpace="hsl" value={color} onValueChange={setColor} width="6rem" /></Field>
+      <ColorSwatch color={color} label="The HSL color" />
     </>
   );
 }
@@ -261,15 +261,15 @@ import {useState} from "react";
 import {ColorField, ColorSwatch, Field} from "@aurea-uds/react";
 
 export function Example() {
-  const [colour, setColour] = useState("rgba(240, 194, 0, 0.8)");
+  const [color, setColor] = useState("rgba(240, 194, 0, 0.8)");
 
   return (
     <>
-      <Field label="Red"><ColorField channel="red" colorSpace="rgb" value={colour} onValueChange={setColour} width="6rem" /></Field>
-      <Field label="Green"><ColorField channel="green" colorSpace="rgb" value={colour} onValueChange={setColour} width="6rem" /></Field>
-      <Field label="Blue"><ColorField channel="blue" colorSpace="rgb" value={colour} onValueChange={setColour} width="6rem" /></Field>
-      <Field label="Alpha"><ColorField channel="alpha" colorSpace="rgb" value={colour} onValueChange={setColour} width="6rem" /></Field>
-      <ColorSwatch color={colour} label="The RGB colour" />
+      <Field label="Red"><ColorField channel="red" colorSpace="rgb" value={color} onValueChange={setColor} width="6rem" /></Field>
+      <Field label="Green"><ColorField channel="green" colorSpace="rgb" value={color} onValueChange={setColor} width="6rem" /></Field>
+      <Field label="Blue"><ColorField channel="blue" colorSpace="rgb" value={color} onValueChange={setColor} width="6rem" /></Field>
+      <Field label="Alpha"><ColorField channel="alpha" colorSpace="rgb" value={color} onValueChange={setColor} width="6rem" /></Field>
+      <ColorSwatch color={color} label="The RGB color" />
     </>
   );
 }
@@ -279,8 +279,8 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` | `string` | — | The colour, in hex or rgb()/hsl()/hsb(); "" is the empty field. Controlled. |
-| `defaultValue` | `string` | — | The starting colour when you do not control it. Without it, the field starts empty. |
+| `value` | `string` | — | The color, in hex or rgb()/hsl()/hsb(); "" is the empty field. Controlled. |
+| `defaultValue` | `string` | — | The starting color when you do not control it. Without it, the field starts empty. |
 | `onValueChange` | `(value: string) => void` | — | Called when the code is applied (Enter or leaving the field) and on every key in a channel, with the hex — or "" when it is cleared. |
 | `onValueCommitted` | `(value: string) => void` | — | Called with onValueChange — the moment to save. |
 | `channel` | `ColorChannel` | — | One channel, as a number, in place of the code: hue, saturation, brightness, lightness, red, green, blue or alpha. |
@@ -292,7 +292,7 @@ export function Example() {
 | `disabled` | `boolean` | false | The field does not take input. |
 | `readOnly` | `boolean` | false | Shown and focusable, not editable. |
 | `required` | `boolean` | false | Inside a Field, Field's required does it. |
-| `name` | `string` | — | Sends the colour with a form, as hex. |
+| `name` | `string` | — | Sends the color with a form, as hex. |
 | `placeholder` | `string` | — | Shown while the field is empty. |
 | `id` | `string` | — | Id of the input — what a label points at. Inside a Field, the Field gives it one. |
 | `aria-label` | `string` | — | Names the field when there is no visible label. |

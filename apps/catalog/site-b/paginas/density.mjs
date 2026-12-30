@@ -39,7 +39,7 @@ export default function density(site, doc) {
           // ~~Como o desenho: a lista em linhas (`Table variant="rows"`), sem cabeçalho~~ → a `DataGrid` (S-02, 05/11/2026),
           // que tem sempre cabeçalho; o estado continua na ponta.
           gradeDoSite({label: "Members", className: "density-tabela", cabecalho: ["Member", "Status"], linhas: membros.map(([n, s]) => [n, s])}),
-          h(A.Card.Footer, null, h(A.Button, {variant: "primary"}, "Invite"), h(A.Button, null, "Cancel"), h(A.Button, {size: "sm"}, "Small")))),
+          h(A.Card.Footer, null, h(A.Button, {variant: "primary"}, "Invite"), h(A.Button, {variant: "tertiary"}, "Cancel"), h(A.Button, {variant: "tertiary", size: "sm"}, "Small")))),
       h("div", {className: "docb-caixa density-medidas", "aria-live": "polite"},
         h("p", {className: "docb-rotulo"}, "Measured now"),
         h("dl", null, ...medidas.map(m => h("div", {key: m}, h("dt", null, m), h("dd", {"data-token": m}, "—")))))),

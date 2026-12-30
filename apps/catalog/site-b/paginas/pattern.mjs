@@ -18,6 +18,6 @@ export default function pattern(site, p, i) {
       h(A.Badge, {key: "c", size: "lg", className: "g1-selo-mono"}, p.component)],
     caminho: [p.component, p.variant, p.name],
     usa: [p.component, ...(p.uses || [])],
-    tituloDoUso: "Copy it whole.",
+    tituloDoUso: "Copy it whole.", larga: site.telaDeApp(p),
   });
 }

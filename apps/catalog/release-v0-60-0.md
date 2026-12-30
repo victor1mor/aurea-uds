@@ -4,7 +4,7 @@ Selected segments and tabs stay visible in Windows high contrast; code stays lef
 
 ## Changed
 
-- **Windows high contrast:** the selected segment of `SegmentedControl` and the selected tab of `Tabs` are painted with the system highlight colour (`Highlight` and `HighlightText`). Before, the system replaced their background and they looked like the others. The status dot of `Badge` keeps the system text colour instead of disappearing. Web only.
+- **Windows high contrast:** the selected segment of `SegmentedControl` and the selected tab of `Tabs` are painted with the system highlight color (`Highlight` and `HighlightText`). Before, the system replaced their background and they looked like the others. The status dot of `Badge` keeps the system text color instead of disappearing. Web only.
 - **Right-to-left pages:** `CodeBlock` keeps the code left-to-right, with the line numbers before it, like every code editor. The frame around it still follows the page direction, and the code leaves room for the copy button on that side. Web only.
 
 ## Update

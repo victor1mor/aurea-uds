@@ -117,14 +117,14 @@ export function Example() {
 description puts a line under the label, in the small muted text; trailingIcon sits at the end — arrow-square-out says a link opens another site.
 
 ```tsx
-import {DropdownMenu, IconButton} from "@aurea-uds/react";
+import {Button, DropdownMenu} from "@aurea-uds/react";
 
 export function Example() {
   return (
     <DropdownMenu
       label="Page actions"
       align="end"
-      trigger={<IconButton icon="caret-down" label="More page actions" />}
+      trigger={<Button variant="tertiary" trailingIcon="caret-down">Page actions</Button>}
       items={[
         {kind: "link", label: "View as Markdown", description: "View page as Markdown format", leadingIcon: "file-text", href: "/page.md"},
         {kind: "link", label: "Open in a chat", description: "Ask questions about this page", leadingIcon: "chat-circle",

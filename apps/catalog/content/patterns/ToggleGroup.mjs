@@ -22,8 +22,8 @@ export default [
   },
   {
     variant: "Formatting",
-    name: "The colour of the on state",
-    description: "pressedStyle on the group colours every pressed toggle inside (ADR-0084): brand — the yellow of the primary button, the default — neutral (grey) or contrast (graphite, inverted).",
+    name: "The color of the on state", endereco: "the-colour-of-the-on-state",
+    description: "pressedStyle on the group colors every pressed toggle inside: brand — the yellow of the primary button, the default — neutral (gray) or contrast (graphite, inverted).",
     uses: ["ToggleGroup", "Toggle"],
     code: ["brand", "neutral", "contrast"].map(v => `<ToggleGroup label="Alignment" defaultValue={["left"]} pressedStyle="${v}">
   <Toggle value="left" icon="text-align-left" label="Align left" />

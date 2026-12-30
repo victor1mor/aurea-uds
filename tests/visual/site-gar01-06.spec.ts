@@ -20,8 +20,8 @@ import * as A from "../../packages/react/dist/index.js";
 // sem o `popovertarget` o Esc e o toque fora não fecham, e o teste do Esc reprova.
 const ITENS = [
   {id: "inicio", label: "Início", href: "#inicio"},
-  {id: "motos", label: "Motos", href: "#motos"},
-  {id: "carros", label: "Carros", href: "#carros"},
+  {id: "planos", label: "Planos", href: "#planos"},
+  {id: "equipes", label: "Equipes", href: "#equipes"},
 ];
 const COLUNAS = [
   {title: "Produto", items: [{id: "precos", label: "Preços", href: "#precos"}, {id: "novidades", label: "Novidades", href: "#novidades"}]},
@@ -30,7 +30,7 @@ const COLUNAS = [
 ];
 const PAGINA = renderToStaticMarkup(h("div", null,
   h(A.Header, {variant: "flush", divider: true, maxWidth: "xl", brand: h("strong", null, "Aurea"), items: ITENS,
-    current: "motos", actions: h("button", {type: "button", className: "btn btn-primary"}, "Entrar")}),
+    current: "planos", actions: h("button", {type: "button", className: "btn btn-primary"}, "Entrar")}),
   h(A.Container, {id: "conteudo"}, h("p", null, "Conteúdo da página")),
   h(A.Section, {variant: "footer", brand: h("strong", null, "Aurea"), links: COLUNAS, legal: "© 2026 Aurea"}),
   h("span", {id: "sonda-destaque", style: {color: "var(--primary-emphasis)"}}, "x"),
@@ -39,7 +39,7 @@ const PAGINA = renderToStaticMarkup(h("div", null,
 // A barra SOLTA (`floating`, sem `maxWidth`): uma caixa com margem, e o `nav` como filho direto do
 // `<header>` — o caso que a regra da barra do `AppShell` pegava entre 768 e 1023.
 const PAGINA_SOLTA = renderToStaticMarkup(h("div", null,
-  h(A.Header, {variant: "floating", brand: h("strong", null, "Aurea"), items: ITENS, current: "motos",
+  h(A.Header, {variant: "floating", brand: h("strong", null, "Aurea"), items: ITENS, current: "planos",
     actions: h("button", {type: "button", className: "btn btn-primary"}, "Entrar")}),
   h("main", {style: {height: "1600px"}}, h("button", {type: "button", id: "fora"}, "Fora"))));
 

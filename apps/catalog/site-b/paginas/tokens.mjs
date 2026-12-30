@@ -77,7 +77,7 @@ export default function tokens(site) {
 
   // A BARRA DAS FERRAMENTAS: presa no alto, translúcida (a receita do `Header blurred`).
   const ferramentas = h("div", {className: "tk-ferramentas"},
-    h(A.SearchField, {size: "lg", className: "tk-busca", "aria-label": "Find a token", placeholder: "Find a token — try “radius”, “danger” or “control”",
+    h(A.SearchField, {size: "lg", className: "tk-busca", "aria-label": "Find a token", placeholder: "Find a token, like “radius”",
       autoComplete: "off", "data-tk-busca": ""}),
     h("span", {className: "tk-tema"}, h("span", {className: "tk-tema-rotulo", id: "tk-tema-rotulo"}, "Values for"),
       h("span", {className: "segmented segmented-lg", "data-segment-style": "emphasis", role: "group", "aria-labelledby": "tk-tema-rotulo"},
@@ -111,7 +111,7 @@ export default function tokens(site) {
       secao("space", "05", "Space", `${ESPACO.length} steps`, "",
         h(A.Card, {className: "tk-linhas"}, ...ESPACO.map(s => linha(`space-${s}`, barra(`space-${s}`))))),
       secao("type", "06", "Type", `${LETRAS.length} sizes · ${FONTES.length} families`, "",
-        h(A.Card, {className: "tk-linhas"}, ...LETRAS.map(t => linha(`text-${t}`, h("span", {className: "tk-letra", style: {fontSize: `var(--text-${t})`}}, "One look"), "tk-linha-letra"))),
+        h(A.Card, {className: "tk-linhas"}, ...LETRAS.map(t => linha(`text-${t}`, h("span", {className: "tk-letra", style: {fontSize: `var(--text-${t})`}}, "One", h("span", {className: "tk-letra-resto"}, " look")), "tk-linha-letra"))),
         h("div", {className: "tk-grade-4"}, ...FONTES.map(f => tk(`font-${f}`, h("span", {className: "tk-aa", style: {fontFamily: `var(--font-${f})`}}, "Aa"), "tk-fonte")))),
       secao("density", "07", "Controls and density", "3 densities", "Heights come from the density. On a touch screen every control floors at the touch height.",
         h("span", {className: "segmented segmented-lg tk-densidade-seg", "data-segment-style": "emphasis", role: "group", "aria-label": "Density"},

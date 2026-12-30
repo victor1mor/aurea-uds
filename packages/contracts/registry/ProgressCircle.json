@@ -77,13 +77,13 @@
       "name": "size",
       "type": "\"sm\" | \"md\" | \"lg\"",
       "default": "\"md\"",
-      "description": "20, 28, 36 — the reference library's ring: a 4 stroke on a 36 frame, round cap."
+      "description": "20, 28, 36: a 4 stroke on a 36 frame, round cap."
     },
     {
       "name": "tone",
       "type": "\"brand\" | \"neutral\" | \"success\" | \"warning\" | \"danger\" | \"info\"",
       "default": "\"brand\"",
-      "description": "The fill colour, the same tones as Progress."
+      "description": "The fill color, the same tones as Progress."
     },
     {
       "name": "className",

@@ -64,72 +64,72 @@ import {Card, Grid} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Grid min="xs" gap="05">
+      <Grid columns={3} gap="05">
         <Card>One</Card>
         <Card>Two</Card>
         <Card>Three</Card>
       </Grid>
-      <Grid min="xs" gap="1">
+      <Grid columns={3} gap="1">
         <Card>One</Card>
         <Card>Two</Card>
         <Card>Three</Card>
       </Grid>
-      <Grid min="xs" gap="2">
+      <Grid columns={3} gap="2">
         <Card>One</Card>
         <Card>Two</Card>
         <Card>Three</Card>
       </Grid>
-      <Grid min="xs" gap="3">
+      <Grid columns={3} gap="3">
         <Card>One</Card>
         <Card>Two</Card>
         <Card>Three</Card>
       </Grid>
-      <Grid min="xs" gap="4">
+      <Grid columns={3} gap="4">
         <Card>One</Card>
         <Card>Two</Card>
         <Card>Three</Card>
       </Grid>
-      <Grid min="xs" gap="5">
+      <Grid columns={3} gap="5">
         <Card>One</Card>
         <Card>Two</Card>
         <Card>Three</Card>
       </Grid>
-      <Grid min="xs" gap="6">
+      <Grid columns={3} gap="6">
         <Card>One</Card>
         <Card>Two</Card>
         <Card>Three</Card>
       </Grid>
-      <Grid min="xs" gap="7">
+      <Grid columns={3} gap="7">
         <Card>One</Card>
         <Card>Two</Card>
         <Card>Three</Card>
       </Grid>
-      <Grid min="xs" gap="8">
+      <Grid columns={3} gap="8">
         <Card>One</Card>
         <Card>Two</Card>
         <Card>Three</Card>
       </Grid>
-      <Grid min="xs" gap="10">
+      <Grid columns={3} gap="10">
         <Card>One</Card>
         <Card>Two</Card>
         <Card>Three</Card>
       </Grid>
-      <Grid min="xs" gap="12">
+      <Grid columns={3} gap="12">
         <Card>One</Card>
         <Card>Two</Card>
         <Card>Three</Card>
       </Grid>
-      <Grid min="xs" gap="16">
+      <Grid columns={3} gap="16">
         <Card>One</Card>
         <Card>Two</Card>
         <Card>Three</Card>
       </Grid>
-      <Grid min="xs" gap="20">
+      <Grid columns={3} gap="20">
         <Card>One</Card>
         <Card>Two</Card>
         <Card>Three</Card>
       </Grid>
-      <Grid min="xs" gap="24">
+      <Grid columns={3} gap="24">
         <Card>One</Card>
         <Card>Two</Card>
         <Card>Three</Card>
@@ -175,7 +175,7 @@ export function Example() {
           <Card key={p.name}>
             <Text weight="semibold">{p.name}</Text>
             <Text color="muted">${p.price}</Text>
-            <Button size="sm" onPress={() => setCart(cart + 1)}>Add to cart</Button>
+            <Button size="sm" variant="tertiary" onPress={() => setCart(cart + 1)}>Add to cart</Button>
           </Card>
         ))}
       </Grid>
@@ -191,7 +191,7 @@ With columns={12}, each Grid.Item takes span columns of the twelve. Choose a lay
 
 ```tsx
 import {useState} from "react";
-import {Grid, GridSpan, SegmentedControl} from "@aurea-uds/react";
+import {Grid, type GridSpan, SegmentedControl} from "@aurea-uds/react";
 
 export function Example() {
   const [split, setSplit] = useState<GridSpan>("8");

@@ -4,8 +4,8 @@ import { type TomDeCor } from "./estilos.js";
 import { type AureaUniversalState } from "./strings.js";
 import type { AureaTokens } from "./tokens.js";
 /**
- * GAR-07 (ADR-0060, 09/10/2026): as oito cores de CATEGORIA — marcam grupo, não estado ("Motos",
- * "Carros"). As mesmas da web, com os mesmos nomes; o amarelo fica de fora porque é da marca.
+ * GAR-07 (ADR-0060, 09/10/2026): as oito cores de CATEGORIA — marcam grupo, não estado ("Planos",
+ * "Equipes"). As mesmas da web, com os mesmos nomes; o amarelo fica de fora porque é da marca.
  */
 export type AureaBadgeCategory = "red" | "orange" | "green" | "teal" | "cyan" | "blue" | "violet" | "pink";
 export type AureaBadgeTone = TomDeCor | AureaBadgeCategory;

@@ -1,4 +1,4 @@
-# Naming the colours of a stacked series
+# Naming the colors of a stacked series
 
 Stacking hides which band is which, so the legend stops being optional: it is the only place the reader learns that the darker band is the failures. It sits under the drawing by default, where it does not compete with the axis for the first read.
 

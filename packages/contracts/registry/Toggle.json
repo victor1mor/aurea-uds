@@ -134,7 +134,7 @@
       "name": "pressedStyle",
       "type": "\"brand\" | \"neutral\" | \"contrast\"",
       "default": "\"brand\"",
-      "description": "The colour of the ON state: brand — the yellow of the primary button, the default — neutral (grey) or contrast (graphite, inverted). Written as data-pressed-style; the same attribute on a container, or on <html>, sets it for every pressed button inside, and a button's own value wins. With the system's \"increase contrast\", neutral gets a 3:1 outline."
+      "description": "The color of the ON state: brand — the yellow of the primary button, the default — neutral (gray) or contrast (graphite, inverted). Written as data-pressed-style; the same attribute on a container, or on <html>, sets it for every pressed button inside, and a button's own value wins. With the system's \"increase contrast\", neutral gets a 3:1 outline."
     },
     {
       "name": "area",
@@ -144,7 +144,7 @@
     }
   ],
   "notes": [
-    "THE LABEL MUST NOT CHANGE between the two states. If the text turns from \"Mute\" into \"Unmute\", or \"Play\" into \"Pause\", this is the wrong component — use a Button. A screen reader reads the new label and the pressed state at the same time, and the listener cannot tell whether the button describes what it IS or what it WILL DO. The rule is the W3C APG's and one of the references', and it is the one rule that decides between Toggle and Button.",
+    "THE LABEL MUST NOT CHANGE between the two states. If the text turns from \"Mute\" into \"Unmute\", or \"Play\" into \"Pause\", this is the wrong component — use a Button. A screen reader reads the new label and the pressed state at the same time, and the listener cannot tell whether the button describes what it IS or what it WILL DO. The rule is the W3C APG's, and it is the one rule that decides between Toggle and Button.",
     "Button and IconButton have no `pressed`: a button that stays on is this component. Two ways to make the same control is the \"which one do I use?\" that marks a duplicated feature."
   ],
   "axes": {

@@ -1,6 +1,6 @@
 # Progress
 
-Progress shows how far a task has gone. With a value it is determinate; without one it is indeterminate — the total is not known yet, and a piece runs across the track instead of a 0% that reads as stalled. The anatomy is the reference library's ProgressBar: the detail above, on the end side, and the track below.
+Progress shows how far a task has gone. With a value it is determinate; without one it is indeterminate — the total is not known yet, and a piece runs across the track instead of a 0% that reads as stalled. The detail sits above, on the end side, and the track below.
 
 ## Usage
 
@@ -50,7 +50,7 @@ export function Example() {
 
 ### Tone
 
-What the colour means. Paused is neutral; failed is danger.
+What the color means. Paused is neutral; failed is danger.
 
 ```tsx
 import {Progress} from "@aurea-uds/react";
@@ -81,7 +81,7 @@ export function Example() {
 
 ### Track sizes
 
-The track is 4, 8 or 12 thick — the reference library's. md is the default.
+The track is 4, 8 or 12 thick. md is the default.
 
 ```tsx
 import {Progress} from "@aurea-uds/react";
@@ -107,6 +107,8 @@ import {Button, Progress} from "@aurea-uds/react";
 
 export function Example() {
   const [value, setValue] = useState(0);
+  // Stands for your own upload: 10% at a time.
+  const startUpload = () => { for (let n = 1; n <= 10; n++) setTimeout(() => setValue(n * 10), n * 300); };
 
   return (
     <>
@@ -121,11 +123,11 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` | `number` | — | Percentage, 0 to 100. Clamped once and used for both the fill and aria-valuenow, so what is drawn and what is announced cannot drift apart. Without a value the bar is indeterminate: a piece two fifths wide runs across the track — the reference library's numbers, 1.5 s — instead of a 0% that reads as stalled. With reduced motion it does not run: the whole bar, dimmed, never a still piece that would read as 40% done. |
+| `value` | `number` | — | Percentage, 0 to 100. Clamped once and used for both the fill and aria-valuenow, so what is drawn and what is announced cannot drift apart. Without a value the bar is indeterminate: a piece two fifths wide runs across the track in 1.5 s, instead of a 0% that reads as stalled. With reduced motion it does not run: the whole bar, dimmed, never a still piece that would read as 40% done. |
 | `label` | `string` | — | Accessible name of the bar. Not drawn. Without it the screen reader announces a bare number with no subject. |
-| `detail` | `ReactNode` | — | Supporting text above the track, on the end side — the reference library's ProgressBar.Output: speed, time left, bytes. Small, muted, tabular figures. As text it also becomes aria-valuetext; anything else (a link) stays where it is for the screen reader to reach. |
-| `tone` | `brand \| neutral \| success \| warning \| danger \| info` | brand | What the fill colour means — the same closed list as Button's tone. Paused is neutral; failed is danger. Every tone keeps 3:1 against the track in both themes, except brand in the light theme (the brand gold is a fill). |
-| `showLabel` | `boolean` | false | shows the label above the bar, at the start (the reference library's progress bar). Without it, label only names the bar for screen readers. |
+| `detail` | `ReactNode` | — | Supporting text above the track, on the end side: speed, time left, bytes. Small, muted, tabular figures. As text it also becomes aria-valuetext; anything else (a link) stays where it is for the screen reader to reach. |
+| `tone` | `brand \| neutral \| success \| warning \| danger \| info` | brand | What the fill color means — the same closed list as Button's tone. Paused is neutral; failed is danger. Every tone keeps 3:1 against the track in both themes, except brand in the light theme (the brand gold is a fill). |
+| `showLabel` | `boolean` | false | shows the label above the bar, at the start. Without it, label only names the bar for screen readers. |
 | `showValue` | `boolean` | false | shows the value ("60%") above the bar, at the end, when there is no detail. |
-| `size` | `"sm" \| "md" \| "lg"` | "md" | The track: 4, 8 or 12 thick — the reference library's. |
+| `size` | `"sm" \| "md" \| "lg"` | "md" | The track: 4, 8 or 12 thick. |
 | `className` | `string` | — | Goes on the outer box, the one that holds the detail and the track. |

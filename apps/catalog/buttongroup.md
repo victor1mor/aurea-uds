@@ -1,6 +1,6 @@
 # ButtonGroup
 
-ButtonGroup binds buttons of the same kind into one coordinated set. It groups visually and semantically — every button stays tabbable, which is exactly what separates it from a Toolbar. Pick by the keyboard behaviour you want, never by how it looks.
+ButtonGroup binds buttons of the same kind into one coordinated set. It groups visually and semantically — every button stays tabbable, which is exactly what separates it from a Toolbar. Pick by the keyboard behavior you want, never by how it looks.
 
 ## Usage
 
@@ -13,7 +13,7 @@ import {Button, ButtonGroup} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <ButtonGroup label="Range">
+    <ButtonGroup label="Range" variant="tertiary">
       <Button>Day</Button>
       <Button>Week</Button>
       <Button>Month</Button>
@@ -47,7 +47,7 @@ import {Button, ButtonGroup} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <ButtonGroup label="Export">
+    <ButtonGroup label="Export" variant="tertiary">
       <Button leadingIcon="download">Download</Button>
       <Button leadingIcon="share">Share</Button>
       <Button leadingIcon="link-simple">Copy link</Button>
@@ -83,7 +83,7 @@ import {Button, ButtonGroup} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <ButtonGroup label="Actions" detached>
+    <ButtonGroup label="Actions" variant="tertiary" detached>
       <Button>Duplicate</Button>
       <Button>Move</Button>
       <Button>Archive</Button>
@@ -116,7 +116,7 @@ import {Button, ButtonGroup} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <ButtonGroup label="Plan">
+    <ButtonGroup label="Plan" variant="tertiary">
       <Button>Monthly</Button>
       <Button>Yearly</Button>
       <Button disabled>Lifetime</Button>
@@ -146,7 +146,7 @@ export function Example() {
       <ButtonGroup label="Danger outline" variant="danger-outline"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
       <ButtonGroup label="Danger ghost" variant="danger-ghost"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
       <ButtonGroup label="Danger soft" variant="danger-soft"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-      <ButtonGroup label="Link" variant="link"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Link" variant="link" detached><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
       <ButtonGroup label="Link primary" variant="link-primary"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
       <ButtonGroup label="Link danger" variant="link-danger"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
       <ButtonGroup label="Nav" variant="nav"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
@@ -165,11 +165,11 @@ import {Button, ButtonGroup} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <ButtonGroup label="Extra small" size="xs"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-      <ButtonGroup label="Small" size="sm"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-      <ButtonGroup label="Medium" size="md"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-      <ButtonGroup label="Large" size="lg"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
-      <ButtonGroup label="Extra large" size="xl"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Extra small" size="xs" variant="tertiary"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Small" size="sm" variant="tertiary"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Medium" size="md" variant="tertiary"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Large" size="lg" variant="tertiary"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
+      <ButtonGroup label="Extra large" size="xl" variant="tertiary"><Button>Day</Button><Button>Week</Button><Button>Month</Button></ButtonGroup>
     </>
   );
 }
@@ -184,7 +184,7 @@ import {Button, ButtonGroup} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <ButtonGroup label="Align" orientation="vertical">
+    <ButtonGroup label="Align" variant="tertiary" orientation="vertical">
       <Button>Top</Button>
       <Button>Middle</Button>
       <Button>Bottom</Button>
@@ -209,7 +209,7 @@ export function Example() {
     <Card>
       <Stack gap="normal">
         <Text type="h6">{day === 0 ? "Today" : day > 0 ? `Today + ${day}` : `Today − ${-day}`}</Text>
-        <ButtonGroup label="Day" fullWidth={wide}>
+        <ButtonGroup label="Day" variant="tertiary" fullWidth={wide}>
           <Button leadingIcon="caret-left" onPress={() => setDay(day - 1)}>Previous</Button>
           <Button onPress={() => setDay(0)}>Today</Button>
           <Button trailingIcon="caret-right" onPress={() => setDay(day + 1)}>Next</Button>

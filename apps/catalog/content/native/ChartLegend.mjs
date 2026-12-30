@@ -22,8 +22,8 @@ function CorNaSerie() {
 export default {
   install: 'import {ChartLegend} from "@aurea-uds/native";',
   api: {
-    series: "The series, in the shape the Chart takes: {name, data, color?, mark?}. The legend reads the name and the colour; the name is always written, so colour is never the only thing that tells two series apart.",
-    colors: "Colours already resolved, one per series, in order. The Chart passes its own; a legend drawn apart passes yours. A series' own color wins over this list, and without either the legend follows the chart ramp.",
+    series: "The series, in the shape the Chart takes: {name, data, color?, mark?}. The legend reads the name and the color; the name is always written, so color is never the only thing that tells two series apart.",
+    colors: "Colors already resolved, one per series, in order. The Chart passes its own; a legend drawn apart passes yours. A series' own color wins over this list, and without either the legend follows the chart ramp.",
     style: "Style of the list.",
     testID: "Test id of the list.",
   },
@@ -39,8 +39,8 @@ export default {
       render: () => h(ChartLegend, {series: SERIES}),
     },
     {
-      title: "Colours from the app",
-      description: "colors gives one colour per series, in order — resolved values, read from the theme with useAureaTokens().",
+      title: "Colors from the app",
+      description: "colors gives one color per series, in order — resolved values, read from the theme with useAureaTokens().",
       code: `const t = useAureaTokens();
 
 <ChartLegend
@@ -50,7 +50,7 @@ export default {
       render: () => h(ComCores),
     },
     {
-      title: "A series' own colour",
+      title: "A series' own color",
       description: "A color on the series wins over the colors list; the others keep the ramp.",
       code: `<ChartLegend series={[
   {name: "Target", data: [20, 20, 20, 20], color: t.color.info},

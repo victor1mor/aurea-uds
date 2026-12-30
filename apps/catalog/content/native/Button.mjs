@@ -67,7 +67,7 @@ export default {
     },
     {
       title: "Tones",
-      description: "What the colour means; every tone works with every appearance.",
+      description: "What the color means; every tone works with every appearance.",
       code: ["neutral", "brand", "info", "success", "warning", "danger"].map(v => `<Button tone="${v}">${v}</Button>`).join("\n"),
       render: () => emLinha(["neutral", "brand", "info", "success", "warning", "danger"].map(v => h(Button, {key: v, tone: v}, v))),
     },
@@ -91,7 +91,7 @@ export default {
     },
     {
       title: "Loading",
-      description: "Busy, the same as the web: the spinner takes the place of the leading icon, in the button's colour and the "
+      description: "Busy, the same as the web: the spinner takes the place of the leading icon, in the button's color and the "
         + "icon's size; the label stays, the press is blocked and the screen reader hears busy.",
       code: `<Button tone="brand" leadingIcon="floppy-disk" loading onPress={save}>Saving</Button>
 <Button appearance="outline" loading onPress={sync}>Syncing</Button>`,

@@ -984,6 +984,41 @@ export function NavList({ items, size = "md", currentLabel, chevron, className, 
                         : _jsx("button", { type: "button", className: "nav-list-row", "aria-current": atual, "aria-disabled": it.disabled || undefined, onClick: it.disabled ? undefined : juntarToque(it.onPress, it.onClick), children: miolo }) }, it.id);
         }) });
 }
+// A BUSCA NAS PALAVRAS (item 53). Onde a consulta acha o item: 0 no nome, 1 na descrição, 2 nas palavras a mais, -1 em
+// lugar nenhum. O item sem `keywords` só se procura pelo nome, como sempre.
+function ondeAcha(item, consulta, contem) {
+    if (contem(item.label, consulta))
+        return 0;
+    if (!item.keywords)
+        return -1;
+    if (item.description && contem(item.description, consulta))
+        return 1;
+    return item.keywords.some(k => contem(k, consulta)) ? 2 : -1;
+}
+// Os itens que a consulta acha, o do nome primeiro, depois o da descrição, depois o das palavras; empate fica como estava.
+// Com grupos, a mesma ordem vale dentro de cada um e entre eles (o grupo do melhor achado sobe).
+function buscaAmpliada(itens, consulta, contem) {
+    const ordena = (lista) => lista.map(item => ({ item, onde: ondeAcha(item, consulta, contem) }))
+        .filter(x => x.onde >= 0).sort((a, b) => a.onde - b.onde);
+    if (!(itens[0] && "items" in itens[0]))
+        return ordena(itens).map(x => x.item);
+    return itens.map(g => ({ value: g.value, achados: ordena(g.items) })).filter(g => g.achados.length > 0)
+        .sort((a, b) => a.achados[0].onde - b.achados[0].onde).map(g => ({ value: g.value, items: g.achados.map(x => x.item) }));
+}
+// A RAIZ DO MOTOR, COM A CONSULTA DELA. A consulta mora aqui, e não na paleta, porque esta peça nasce e morre junto com o
+// campo: reabrindo a janela no meio da saída, o texto que ficou no campo e a lista continuam de acordo. Sem `keywords` em
+// item nenhum, `filteredItems` não vai e o motor filtra pelo nome, como sempre.
+function RaizDaBusca({ itens, onConsulta, onItemHighlighted, children }) {
+    const [consulta, setConsulta] = React.useState("");
+    const { contains } = BaseAutocomplete.useFilter();
+    const temPalavras = (i) => i.keywords !== undefined;
+    const amplia = itens.some(x => "items" in x ? x.items.some(temPalavras) : temPalavras(x));
+    const achados = React.useMemo(() => amplia ? buscaAmpliada(itens, consulta.trim(), contains) : undefined, [amplia, itens, consulta, contains]);
+    // O `as` é sobre TIPO: o motor aceita os grupos em execução (é o exemplo de paleta dele), mas o genérico do `Root` fica
+    // preso em `CommandItem` pelo `itemToStringValue`. O teste de grupo (`lote-q-navegacao.test.tsx`) prova que filtra
+    // DENTRO dos grupos.
+    return _jsx(BaseAutocomplete.Root, { items: itens, filteredItems: achados, itemToStringValue: (i) => i.label, mode: "list", open: true, inline: true, autoHighlight: "always", keepHighlight: true, onItemHighlighted: onItemHighlighted, onValueChange: v => { setConsulta(v); onConsulta(v); }, children: children });
+}
 // O destaque que anda (o lote 149) liga quando a lista EXISTE — ela só nasce com a janela aberta, depois da paleta. Por isso
 // ele mora numa peça que nasce junto com ela (não desenha nada).
 function DestaqueDaBusca({ lista }) { useDestaqueQueDesliza(lista); return null; }
@@ -1046,8 +1081,8 @@ export function CommandPalette({ open, onClose, items, placeholder, label, short
     // (`onOpenChange`), e quem fecha é o `onClose` — mesma regra do Dialog e do Drawer daqui. Os nomes de classe
     // ficaram: a moldura (`Viewport`) é a `.command-overlay`, a caixa (`Popup`) é a `.command-palette`.
     return _jsx(BaseDialog.Root, { open: open, onOpenChange: o => { if (!o)
-            onClose(); }, children: _jsx(BaseDialog.Portal, { container: portal, children: _jsx(BaseDialog.Viewport, { className: "command-overlay", children: _jsxs(BaseDialog.Popup, { className: cx("command-palette", grande && "command-palette-lg"), "aria-label": label ?? s.commandLabel, initialFocus: campo, children: [_jsxs(BaseAutocomplete.Root, { items: (grupos ?? items), itemToStringValue: (i) => i.label, mode: "list", open: true, inline: true, autoHighlight: "always", keepHighlight: true, onItemHighlighted: grande && preview ? (v) => { if (v)
-                                setAtivo(v); } : undefined, onValueChange: setConsulta, children: [grande
+            onClose(); }, children: _jsx(BaseDialog.Portal, { container: portal, children: _jsx(BaseDialog.Viewport, { className: "command-overlay", children: _jsxs(BaseDialog.Popup, { className: cx("command-palette", grande && "command-palette-lg"), "aria-label": label ?? s.commandLabel, initialFocus: campo, children: [_jsxs(RaizDaBusca, { itens: grupos ?? items, onConsulta: setConsulta, onItemHighlighted: grande && preview ? v => { if (v)
+                                setAtivo(v); } : undefined, children: [grande
                                     ? _jsxs("div", { className: "command-field", children: [_jsx(Icon, { name: "magnifying-glass" }), _jsx(BaseAutocomplete.Input, { ref: campo, className: "command-input", "aria-label": placeholder ?? s.commandPlaceholder, placeholder: placeholder ?? s.commandPlaceholder, "aria-expanded": true, "aria-describedby": shortcuts ? idAtalhos : undefined }), _jsx(Kbd, { children: "Esc" })] })
                                     : _jsx(BaseAutocomplete.Input, { ref: campo, className: "input", "aria-label": placeholder ?? s.commandPlaceholder, placeholder: placeholder ?? s.commandPlaceholder, "aria-expanded": true, "aria-describedby": shortcuts ? idAtalhos : undefined }), grande && filters != null && _jsx("div", { className: "command-filters", children: filters }), _jsxs("div", { className: grande && preview ? "command-body" : "command-body-plain", children: [_jsxs("div", { ref: caixaDaLista, className: "menu command-list", children: [_jsx(BaseAutocomplete.Empty, { className: "combobox-empty", children: s.comboboxEmpty }), _jsx(BaseAutocomplete.List, { children: grupos
                                                         ? (g) => _jsxs(BaseAutocomplete.Group, { items: g.items, className: "command-group", children: [g.value && _jsxs(BaseAutocomplete.GroupLabel, { className: "command-group-label", children: [g.value, grande && _jsx("span", { className: "command-group-count", children: g.items.length })] }), _jsx(BaseAutocomplete.Collection, { children: linha })] }, g.value)

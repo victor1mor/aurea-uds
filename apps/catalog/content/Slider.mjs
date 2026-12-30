@@ -10,7 +10,7 @@ function CorComOValor() {
   return h("div", {style: col},
     h(Slider, {label: "Hue", channel: "hue", value: cor, onValueChange: setCor}),
     h("div", {style: {display: "flex", alignItems: "center", gap: "var(--space-2)"}},
-      h(ColorSwatch, {color: cor, label: "The colour"}), h("code", null, cor)));
+      h(ColorSwatch, {color: cor, label: "The color"}), h("code", null, cor)));
 }
 
 function Canais({canais, inicio, espaco}) {
@@ -18,7 +18,7 @@ function Canais({canais, inicio, espaco}) {
   return h("div", {style: col},
     ...canais.map(([canal, nome]) => h(Slider, {key: canal, label: nome, channel: canal, colorSpace: espaco, value: cor, onValueChange: setCor})),
     h("div", {style: {display: "flex", alignItems: "center", gap: "var(--space-2)"}},
-      h(ColorSwatch, {color: cor, label: "The colour"}), h("code", null, cor)));
+      h(ColorSwatch, {color: cor, label: "The color"}), h("code", null, cor)));
 }
 
 // Um `colorSpace` só para todas as trilhas (o catálogo fiel, 23/10/2026): as três do RGB e o matiz, que lê `rgb` como
@@ -28,7 +28,7 @@ const RGB_E_MATIZ = [["hue", "Hue"], ["red", "Red"], ["green", "Green"], ["blue"
 export default {
   description:
     "Slider picks a number by dragging a thumb along a track: label and value on top, the track with " +
-    "its fill, a capsule thumb in the brand colour. One value or a range of two, horizontal or vertical, with the number " +
+    "its fill, a capsule thumb in the brand color. One value or a range of two, horizontal or vertical, with the number " +
     "written by the platform's Intl. It speaks numbers — onValueChange(value) — where Range speaks the " +
     "browser's change event.",
 
@@ -40,8 +40,8 @@ export default {
     "onValueChange on every step; onValueCommitted when the thumb is released — the moment to save.",
     "format and locale write the value (percent, currency…) with Intl, as NumberField does.",
     "Range stays for the browser's own slider, with its change event.",
-    "channel makes it a colour track — hue, saturation, brightness, lightness, red, green, blue or alpha: painted with the channel, the thumb in the colour.",
-    "On a colour track the value is the colour (hex, rgb(), hsl(), hsb()), so several tracks share one colour; onValueChange gives the hex.",
+    "channel makes it a color track — hue, saturation, brightness, lightness, red, green, blue or alpha: painted with the channel, the thumb in the color.",
+    "On a color track the value is the color (hex, rgb(), hsl(), hsb()), so several tracks share one color; onValueChange gives the hex.",
   ],
 
   examples: [
@@ -73,20 +73,20 @@ export default {
         h(Slider, {label: "Bass", orientation: "vertical", defaultValue: 30})),
     },
     {
-      title: "Colour track",
-      description: "The hue, from 0 to 360 degrees. The screen reader hears the colour's name with the number.",
+      title: "Color track",
+      description: "The hue, from 0 to 360 degrees. The screen reader hears the color's name with the number.",
       code: '<Slider label="Hue" channel="hue" defaultValue="hsl(210, 100%, 50%)" />',
       embed: true,
       render: () => h("div", {style: col}, h(Slider, {label: "Hue", channel: "hue", defaultValue: "hsl(210, 100%, 50%)"})),
     },
     {
-      title: "Colour track, disabled",
+      title: "Color track, disabled",
       description: "Unavailable, not hidden.",
       code: '<Slider label="Hue" channel="hue" defaultValue="hsl(120, 100%, 40%)" disabled />',
       render: () => h("div", {style: col}, h(Slider, {label: "Hue", channel: "hue", defaultValue: "hsl(120, 100%, 40%)", disabled: true})),
     },
     {
-      title: "Colour track, vertical",
+      title: "Color track, vertical",
       description: "Standing up, like the number slider.",
       code: `<Slider label="Hue" channel="hue" orientation="vertical" defaultValue="hsl(280, 90%, 55%)" />
 <Slider label="Brightness" channel="brightness" orientation="vertical" defaultValue="hsl(280, 90%, 55%)" />`,
@@ -96,23 +96,23 @@ export default {
         h(Slider, {label: "Brightness", channel: "brightness", orientation: "vertical", defaultValue: "hsl(280, 90%, 55%)"})),
     },
     {
-      title: "Colour track with the value",
-      description: "Controlled: the value is the colour, and onValueChange gives the hex.",
-      code: `const [colour, setColour] = useState("hsl(30, 100%, 50%)");
+      title: "Color track with the value",
+      description: "Controlled: the value is the color, and onValueChange gives the hex.",
+      code: `const [color, setColor] = useState("hsl(30, 100%, 50%)");
 
-<Slider label="Hue" channel="hue" value={colour} onValueChange={setColour} />
-<ColorSwatch color={colour} label="The colour" />`,
+<Slider label="Hue" channel="hue" value={color} onValueChange={setColor} />
+<ColorSwatch color={color} label="The color" />`,
       embed: true,
       render: () => h(CorComOValor),
     },
     {
       title: "HSL channels",
-      description: "Three tracks share one colour: each one is painted with the other two.",
-      code: `const [colour, setColour] = useState("hsl(200, 80%, 50%)");
+      description: "Three tracks share one color: each one is painted with the other two.",
+      code: `const [color, setColor] = useState("hsl(200, 80%, 50%)");
 
-<Slider label="Hue" channel="hue" colorSpace="hsl" value={colour} onValueChange={setColour} />
-<Slider label="Saturation" channel="saturation" colorSpace="hsl" value={colour} onValueChange={setColour} />
-<Slider label="Lightness" channel="lightness" value={colour} onValueChange={setColour} />`,
+<Slider label="Hue" channel="hue" colorSpace="hsl" value={color} onValueChange={setColor} />
+<Slider label="Saturation" channel="saturation" colorSpace="hsl" value={color} onValueChange={setColor} />
+<Slider label="Lightness" channel="lightness" value={color} onValueChange={setColor} />`,
       embed: true,
       render: () => h(Canais, {inicio: "hsl(200, 80%, 50%)", espaco: "hsl",
         canais: [["hue", "Hue"], ["saturation", "Saturation"], ["lightness", "Lightness"]]}),
@@ -120,20 +120,20 @@ export default {
     {
       title: "Transparency",
       description: "The alpha track, from transparent to solid, over a checkerboard. With transparency, the hex has eight digits.",
-      code: `const [colour, setColour] = useState("rgba(4, 133, 247, 0.6)");
+      code: `const [color, setColor] = useState("rgba(4, 133, 247, 0.6)");
 
-<Slider label="Alpha" channel="alpha" value={colour} onValueChange={setColour} />`,
+<Slider label="Alpha" channel="alpha" value={color} onValueChange={setColor} />`,
       embed: true,
       render: () => h(Canais, {inicio: "rgba(4, 133, 247, 0.6)", canais: [["alpha", "Alpha"]]}),
     },
     {
       title: "RGB channels",
       description: "Red, green and blue, from 0 to 255.",
-      code: `const [colour, setColour] = useState("rgb(240, 194, 0)");
+      code: `const [color, setColor] = useState("rgb(240, 194, 0)");
 
-<Slider label="Red" channel="red" value={colour} onValueChange={setColour} />
-<Slider label="Green" channel="green" value={colour} onValueChange={setColour} />
-<Slider label="Blue" channel="blue" value={colour} onValueChange={setColour} />`,
+<Slider label="Red" channel="red" value={color} onValueChange={setColor} />
+<Slider label="Green" channel="green" value={color} onValueChange={setColor} />
+<Slider label="Blue" channel="blue" value={color} onValueChange={setColor} />`,
       embed: true,
       render: () => h(Canais, {inicio: "rgb(240, 194, 0)", canais: [["red", "Red"], ["green", "Green"], ["blue", "Blue"]]}),
     },
@@ -150,14 +150,14 @@ export default {
       render: () => h("div", {style: col}, h(Slider, {label: "Brightness", defaultValue: 70, disabled: true})),
     },
     {
-      title: "One colour space for a whole picker",
+      title: "One color space for a whole picker",
       description: "colorSpace=\"rgb\" on every track of a picker: red, green and blue are RGB channels already, and "
         + "beside them a hue track reads rgb as hsb. So one value serves every track, and the picker passes it once.",
-      code: `const [colour, setColour] = useState("rgb(4, 133, 247)");
+      code: `const [color, setColor] = useState("rgb(4, 133, 247)");
 
 ${RGB_E_MATIZ.map(([canal, nome]) =>
-  `<Slider label="${nome}" channel="${canal}" colorSpace="rgb" value={colour} onValueChange={setColour} />`).join("\n")}
-<ColorSwatch color={colour} label="The colour" />`,
+  `<Slider label="${nome}" channel="${canal}" colorSpace="rgb" value={color} onValueChange={setColor} />`).join("\n")}
+<ColorSwatch color={color} label="The color" />`,
       embed: true,
       render: () => h(Canais, {inicio: "rgb(4, 133, 247)", espaco: "rgb", canais: RGB_E_MATIZ}),
     },

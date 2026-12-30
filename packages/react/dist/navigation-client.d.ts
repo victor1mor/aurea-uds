@@ -320,6 +320,9 @@ export interface CommandItem {
      *  opção desativada do `Combobox` (é o motor que decide). A aparência é a do item desativado de todo menu
      *  (`.menu-item[data-disabled]`). */
     disabled?: boolean;
+    /** Palavras a mais que a busca lê e que não aparecem na tela ("modal" para uma janela). O item que as traz é procurado
+     *  no nome, na descrição e nelas, nesta ordem; sem elas, só no nome. `[]` liga a descrição sem palavra nenhuma. */
+    keywords?: string[];
 }
 export declare function CommandPalette({ open, onClose, items, placeholder, label, shortcuts, size, filters, preview, footer }: {
     open: boolean;

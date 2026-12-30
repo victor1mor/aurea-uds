@@ -1170,7 +1170,7 @@ Medições independentes da auditoria que seguem válidas: contraste com 0 viola
 >
 > ## A fila que importa agora não está no PLANO-1.0
 >
-> Ela está no **[`CONSUMIDOR-1.md`](../../docs/CONSUMIDOR-1.md)**, escrito em 16/08 lendo o
+> Ela está no **`CONSUMIDOR-1.md` (fora do repositório)**, escrito em 16/08 lendo o
 > projeto do Victor (15 telas, sem tocar em um arquivo). O resultado: a demanda de um produto
 > inteiro cai **quase toda** dentro das fichas — eram três peças faltando, e sobra **UMA**: a
 > **linha de lista tocável** (§4.3). O registro das outras duas fica abaixo, não apagado:

@@ -14,7 +14,7 @@ import {Button} from "@aurea-uds/react";
 export function Example() {
   return (
     <div className="container-scope">
-      <Button size={{base: "xs", container: {xs: "sm", sm: "md", md: "lg"}}}>
+      <Button variant="secondary" size={{base: "xs", container: {"2xs": "sm", xs: "md"}}}>
         Publish
       </Button>
     </div>

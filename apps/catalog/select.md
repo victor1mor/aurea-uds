@@ -90,7 +90,7 @@ export function Example() {
 
 ### Your own arrow, or none
 
-chevron puts a sprite name or the app's own drawing in place of the usual arrow, in the muted colour; false leaves the trigger with no arrow. The same prop as the native package.
+chevron puts a sprite name or the app's own drawing in place of the usual arrow, in the muted color; false leaves the trigger with no arrow. The same prop as the native package.
 
 ```tsx
 import {Field, Select} from "@aurea-uds/react";
@@ -143,4 +143,4 @@ export function Example() {
 | `disabled` | `boolean` | false | Native disabled. |
 | `className` | `string` | — | Extra classes. Choosing a VALUE is Select; executing an ACTION is a Menu. |
 | `size` | `Responsive<FieldSize>` | md | The system's size step, NOT the HTML size attribute — that one is how many options show at once, and it is deliberately shadowed here. |
-| `chevron` | `AureaIcon \| false` | — | The arrow of the trigger: a sprite name or the app's own drawing in place of the usual arrow, in the muted colour, or false for no arrow. Without it, the usual arrow. The same prop as the native package. |
+| `chevron` | `AureaIcon \| false` | — | The arrow of the trigger: a sprite name or the app's own drawing in place of the usual arrow, in the muted color, or false for no arrow. Without it, the usual arrow. The same prop as the native package. |

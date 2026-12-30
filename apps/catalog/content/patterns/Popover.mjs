@@ -11,15 +11,18 @@ export default [
     name: "The definition behind a number",
     description: "A popover, not a tooltip: the content is rich, it stays open, and the pointer can travel into it to select text. A tooltip that needs a second sentence should have been this.",
     uses: ["Popover", "IconButton"],
-    code: `<Popover
+    code: `<span>P95 latency: <strong>840 ms</strong></span>
+<Popover
   title="How P95 is measured"
   trigger={<IconButton variant="ghost" size="sm" icon="info" label="About P95" />}
 >
   The slowest 5% of runs are excluded. The window is the last 30 minutes,
   recalculated every minute.
 </Popover>`,
-    render: () => h(Popover, {title: "How P95 is measured",
-      trigger: h(IconButton, {variant: "ghost", size: "sm", icon: "info", label: "About P95"})},
-      "The slowest 5% of runs are excluded. The window is the last 30 minutes, recalculated every minute."),
+    render: () => h("div", {style: {display: "flex", alignItems: "center", gap: "var(--space-2)"}},
+      h("span", null, "P95 latency: ", h("strong", null, "840 ms")),
+      h(Popover, {title: "How P95 is measured",
+        trigger: h(IconButton, {variant: "ghost", size: "sm", icon: "info", label: "About P95"})},
+        "The slowest 5% of runs are excluded. The window is the last 30 minutes, recalculated every minute.")),
   },
 ];

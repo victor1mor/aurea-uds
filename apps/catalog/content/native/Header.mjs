@@ -23,7 +23,7 @@ const ACOES = `  <Cluster>
   </Cluster>`;
 
 export const apiDaBarra = {
-  variant: "The skin. floating is a detached card with its own margin; flush merges into the background and frames the screen; pill is a centred capsule, as wide as what it holds.",
+  variant: "The skin. floating is a detached card with its own margin; flush merges into the background and frames the screen; pill is a centered capsule, as wide as what it holds.",
   inset: "Only on flush: the side padding. bar is 20, the default; page is 16, the Screen's, so the title lines up with the content below; none is for a bar that already sits inside padded content. floating and pill ignore it.",
   brand: "What goes first — the app's name or mark. When the bar is short of room it shrinks (a one-line title ends in an ellipsis); the actions beside it keep their size.",
   children: "Everything beside the brand: actions, a search, the account. The bar does not stick by itself (React Native has no sticky): put it outside the ScrollView, and it stays.",
@@ -38,7 +38,7 @@ ${ACOES}
 </${nome}>`,
     render: () => h("div", {style: largo}, h(Comp, {brand: h(Text, {weight: 700}, "Aurea")}, acoes())),
   },
-  cada({titulo: "Variants", descricao: "floating is the detached card, flush merges into the background, pill is the centred capsule.",
+  cada({titulo: "Variants", descricao: "floating is the detached card, flush merges into the background, pill is the centered capsule.",
     valores: ["floating", "flush", "pill"], estilo: coluna,
     codigo: v => `<${nome} variant="${v}" brand={<Text weight={700}>Aurea</Text>}>\n${ACOES}\n</${nome}>`,
     // Numa coluna do nativo, como numa tela: é nela que a `pill` se centraliza.

@@ -10,7 +10,7 @@ import {Combobox} from "@aurea-uds/react";
 
 ```tsx
 import {useState} from "react";
-import {Combobox, ComboboxOption} from "@aurea-uds/react";
+import {Combobox, type ComboboxOption} from "@aurea-uds/react";
 
 export function Example() {
   const [zone, setZone] = useState<ComboboxOption | null>(null);

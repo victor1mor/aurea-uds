@@ -10,7 +10,7 @@ import {useReorder} from "@aurea-uds/react";
 
 ```tsx
 import {useState} from "react";
-import {Icon, useReorder} from "@aurea-uds/react";
+import {IconButton, useReorder} from "@aurea-uds/react";
 
 export function Playlist() {
   const [songs, setSongs] = useState(["Intro", "Verse", "Chorus"]);
@@ -32,11 +32,9 @@ export function Playlist() {
       <ul ref={list.ref}>
         {songs.map((song, i) => (
           <li key={song}>
-            <button type="button" aria-label={`Move ${song}`} aria-pressed={list.grabbed === i}
+            <IconButton icon="dots-six-vertical" label={`Move ${song}`} variant="tertiary" aria-pressed={list.grabbed === i}
               onKeyDown={(e) => list.onHandleKeyDown(e, i)} onPointerDown={(e) => list.onHandlePointerDown(e, i)}
-              onPointerMove={list.onPointerMove} onPointerUp={list.onPointerUp} onPointerCancel={list.onPointerUp}>
-              <Icon name="dots-six-vertical" />
-            </button>
+              onPointerMove={list.onPointerMove} onPointerUp={list.onPointerUp} onPointerCancel={list.onPointerUp} />
             {song}
           </li>
         ))}

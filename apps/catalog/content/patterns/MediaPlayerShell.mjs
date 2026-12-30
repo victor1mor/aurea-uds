@@ -17,8 +17,6 @@ import * as A from "../../../../packages/react/dist/index.js";
 // válvula já existe no core e é essa variável; o que a prévia faz é usá-la, sem tocar no
 // componente. Medido em 29/08/2026, quando a varredura do catálogo pegou as cinco páginas.
 const cheio = {width: "min(500px,100%)", "--media-h": "260px"};
-const centro = {display: "grid", placeItems: "center", gap: "var(--space-3)",
-  height: "100%", textAlign: "center", padding: "var(--space-6)"};
 
 export default [
   {
@@ -59,14 +57,16 @@ export default [
     description: "The state a player spends more time in than anyone plans for. Saying nothing reads as broken; the frame with a placeholder says the surface is ready and the source is not, which is the fact the reader needs while they wait.",
     uses: ["MediaPlayerShell", "Spinner"],
     code: `<MediaPlayerShell>
-  <div className="media-placeholder">
-    <Spinner />
-    <strong>Connecting…</strong>
+  <div className="media-viewport">
+    <div className="media-placeholder">
+      <Spinner />
+      <strong>Connecting…</strong>
+    </div>
   </div>
 </MediaPlayerShell>`,
     render: () => h("div", {style: cheio}, h(A.MediaPlayerShell, null,
-      h("div", {style: centro},
-        h(A.Spinner, null), h("strong", null, "Connecting…")))),
+      h("div", {className: "media-viewport"}, h("div", {className: "media-placeholder"},
+        h(A.Spinner, null), h("strong", null, "Connecting…"))))),
   },
   {
     variant: "Frame",
@@ -74,16 +74,17 @@ export default [
     description: "A dead stream is not an empty one: it needs the reason and a way out. Keeping the failure inside the frame instead of replacing the frame with an alert holds the layout still — the page does not jump when a tile drops.",
     uses: ["MediaPlayerShell", "Icon", "Button"],
     code: `<MediaPlayerShell>
-  <div className="media-placeholder">
-    <Icon name="warning" />
-    <strong>Stream unavailable</strong>
-    <Button size="sm" variant="secondary" onClick={retry}>Try again</Button>
+  <div className="media-viewport">
+    <div className="media-placeholder">
+      <Icon name="warning" />
+      <strong>Stream unavailable</strong>
+      <Button size="sm" variant="secondary" onPress={retry}>Try again</Button>
+    </div>
   </div>
 </MediaPlayerShell>`,
     render: () => h("div", {style: cheio}, h(A.MediaPlayerShell, null,
-      h("div", {style: centro},
-        h("span", {className: "media-placeholder"}, h(A.Icon, {name: "warning"})),
-        h("strong", null, "Stream unavailable"),
-        h(A.Button, {size: "sm", variant: "secondary"}, "Try again")))),
+      h("div", {className: "media-viewport"}, h("div", {className: "media-placeholder"},
+        h(A.Icon, {name: "warning"}), h("strong", null, "Stream unavailable"),
+        h(A.Button, {size: "sm", variant: "secondary"}, "Try again"))))),
   },
 ];

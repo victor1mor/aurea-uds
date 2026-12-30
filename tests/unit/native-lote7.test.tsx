@@ -495,7 +495,7 @@ describe("NumberField — o foco, achado pela REFERÊNCIA", () => {
   it("com foco, o campo com erro mostra o foco — a borda grossa do foco, na cor do erro", async () => {
     render(
       <Envolve>
-        <Field label="Litros" error="Só números"><NumberField value={1} testID="nf" /></Field>
+        <Field label="Horas" error="Só números"><NumberField value={1} testID="nf" /></Field>
       </Envolve>);
     const perigo = tokens.color.danger400 ?? tokens.color.destructive;
     const antes = StyleSheet.flatten(porID("TextInput", "nf-campo").style);

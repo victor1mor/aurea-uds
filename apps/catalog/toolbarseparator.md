@@ -37,7 +37,7 @@ export function Example() {
 The same component in a vertical toolbar: it becomes a horizontal rule, without a prop.
 
 ```tsx
-import {Select, Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
+import {Toolbar, ToolbarButton, ToolbarSeparator} from "@aurea-uds/react";
 
 export function Example() {
   return (

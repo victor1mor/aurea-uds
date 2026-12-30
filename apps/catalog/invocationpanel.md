@@ -54,7 +54,7 @@ export function Example() {
 |---|---|---|---|
 | `title` | `ReactNode` | — | Names the panel, and names the region for a screen reader when it is a string. |
 | `input` | `ReactNode` | — | What was asked. Yours to format — a prompt, a form, a payload. |
-| `steps` | `InvocationStep[]` | — | What happened in between. A step with `content` becomes a native <details>: folding is platform behaviour, with keyboard and ARIA already in it, where the reference spends a library Collapsible to arrive at the same place. A step's state is pending, running, done (the default) or error; pending is a step that has not started, with its text dimmed (--muted-foreground). |
+| `steps` | `InvocationStep[]` | — | What happened in between. A step with `content` becomes a native <details>: folding is platform behavior, with keyboard and ARIA already in it, so no extra component is needed. A step's state is pending, running, done (the default) or error; pending is a step that has not started, with its text dimmed (--muted-foreground). |
 | `output` | `ReactNode` | — | What came out. |
-| `running` | `boolean` | false | Marks `aria-busy` on the whole region. The reference animates the label with a shimmer instead — decoration a screen reader cannot reach and that reduced-motion would have to undo. |
+| `running` | `boolean` | false | Marks `aria-busy` on the whole region. Animating the label with a shimmer instead would be decoration a screen reader cannot reach and that reduced-motion would have to undo. |
 | `className` | `string` | — | On the panel. |

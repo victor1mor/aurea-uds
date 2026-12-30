@@ -42,16 +42,18 @@ export default [
     name: "Short form in a dialog",
     description: "A dialog is the right home for a form only when it is short enough to fit without scrolling. The primary action repeats the verb of the title, so the user never has to re-read what they are confirming.",
     uses: ["Dialog", "Field", "Input", "Button"],
-    code: `<Dialog
+    code: `<Button variant="primary" onPress={() => setOpen(true)}>Invite a teammate</Button>
+
+<Dialog
   open={open}
-  onClose={close}
+  onClose={() => setOpen(false)}
   title="Invite a teammate"
   footer={<>
-    <Button variant="ghost" onClick={close}>Cancel</Button>
+    <Button variant="ghost" onPress={() => setOpen(false)}>Cancel</Button>
     <Button variant="primary" type="submit" form="invite">Send invite</Button>
   </>}
 >
-  <form id="invite" onSubmit={send}>
+  <form id="invite" onSubmit={(event) => { event.preventDefault(); setOpen(false); }}>
     <Field label="Email" hint="They get access to this workspace only">
       <Input type="email" name="email" required />
     </Field>

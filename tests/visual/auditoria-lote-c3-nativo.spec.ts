@@ -147,8 +147,8 @@ for (const {marca, tema} of COMBINACOES) {
       await expect(ex.locator('[data-glow="true"]')).toHaveCount(1);
       await expect(ex.locator('[data-ring="true"]')).toHaveCount(1);
       await ex.getByRole("button", {name: "Send"}).click();
-      await ex.getByRole("button", {name: "Favourite"}).click();
-      await ve(ex, "Sent 1 time · In favourites");
+      await ex.getByRole("button", {name: "Favorite"}).click();
+      await ve(ex, "Sent 1 time · In favorites");
       await ex.getByRole("switch", {name: "Glow"}).click();
       await ex.getByRole("switch", {name: "Ring"}).click();
       await expect(ex.locator('[data-glow="false"]')).toHaveCount(1);
@@ -182,7 +182,7 @@ for (const {marca, tema} of COMBINACOES) {
     });
 
     test(`N3 · NavList: as cinco cores, e o toque muda a linha atual · ${nome}`, async ({page: p}) => {
-      const {ex, erros} = await abrir(p, "native-navlist", "every-category-colour", marca, tema);
+      const {ex, erros} = await abrir(p, "native-navlist", "every-category-color", marca, tema);
       for (const n of ["Messages", "Photos", "Calendar", "Contacts", "Security"]) await ve(ex, n);
       await ex.getByText("Photos", {exact: true}).click();
       await ve(ex, "Open");

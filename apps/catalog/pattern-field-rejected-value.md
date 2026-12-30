@@ -1,6 +1,6 @@
 # Rejected value
 
-The error joins the accessible description and marks the control invalid. A red field alone tells a colour-blind user nothing.
+The error joins the accessible description and marks the control invalid. A red field alone tells a color-blind user nothing.
 
 ## Usage
 

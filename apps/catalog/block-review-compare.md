@@ -1,6 +1,6 @@
 # Review compare
 
-Nothing changes until someone sees what would change: the difference, the checks that ran on it, the one decision the change can take right now, and the receipt that apply writes and rollback points back to. Additions and deletions are text, so the diff reads the same without colour.
+Nothing changes until someone sees what would change: the difference, the checks that ran on it, the one decision the change can take right now, and the receipt that apply writes and rollback points back to. Additions and deletions are text, so the diff reads the same without color.
 
 ## Usage
 
@@ -24,7 +24,7 @@ export function Example() {
         <Status variant={tone[change.state]}>{label[change.state]}</Status>
       </div>
     
-      {/* additions and deletions are TEXT — the +/- of a unified diff — never colour alone */}
+      {/* additions and deletions are TEXT — the +/- of a unified diff — never color alone */}
       <div role="group" aria-label="Comparison">
         <CodeBlock language="diff">{change.diff}</CodeBlock>
         <div className="hint">{added} added, {removed} removed</div>

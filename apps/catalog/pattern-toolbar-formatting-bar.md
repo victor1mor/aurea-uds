@@ -9,19 +9,24 @@ import {Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator} from "@aurea-uds
 ```
 
 ```tsx
+import {useState} from "react";
 import {Toolbar, ToolbarButton, ToolbarGroup, ToolbarSeparator} from "@aurea-uds/react";
 
 export function Example() {
+  const [bold, setBold] = useState(true);
+  const [italic, setItalic] = useState(false);
+  const [align, setAlign] = useState("left");
+
   return (
     <Toolbar label="Formatting">
       <ToolbarGroup label="Style">
-        <ToolbarButton pressed>Bold</ToolbarButton>
-        <ToolbarButton>Italic</ToolbarButton>
+        <ToolbarButton pressed={bold} onPress={() => setBold(!bold)}>Bold</ToolbarButton>
+        <ToolbarButton pressed={italic} onPress={() => setItalic(!italic)}>Italic</ToolbarButton>
       </ToolbarGroup>
       <ToolbarSeparator />
       <ToolbarGroup label="Align">
-        <ToolbarButton>Left</ToolbarButton>
-        <ToolbarButton>Center</ToolbarButton>
+        <ToolbarButton pressed={align === "left"} onPress={() => setAlign("left")}>Left</ToolbarButton>
+        <ToolbarButton pressed={align === "center"} onPress={() => setAlign("center")}>Center</ToolbarButton>
       </ToolbarGroup>
     </Toolbar>
   );

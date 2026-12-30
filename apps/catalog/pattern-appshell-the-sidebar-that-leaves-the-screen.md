@@ -1,6 +1,6 @@
 # The sidebar that leaves the screen
 
-`sidebarCollapsible="offcanvas"`: collapsed, the sidebar leaves the screen and the content takes the whole width. The button beside the title brings it back. It is the reference's off-canvas mode.
+`sidebarCollapsible="offcanvas"`: collapsed, the sidebar leaves the screen and the content takes the whole width. The button beside the title brings it back. This is the off-canvas mode.
 
 ## Usage
 

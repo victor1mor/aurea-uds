@@ -122,7 +122,7 @@
       "name": "orientation",
       "type": "\"vertical\" | \"horizontal\"",
       "default": "\"vertical\"",
-      "description": "vertical stacks the options with 16 before each; horizontal puts them in a row with 16 between them, as the reference."
+      "description": "vertical stacks the options with 16 before each; horizontal puts them in a row with 16 between them."
     },
     {
       "name": "disabled",

@@ -94,7 +94,7 @@
       "name": "indeterminate",
       "type": "boolean",
       "default": "false",
-      "description": "Some, not all — the \"select all\" of a list with part of it selected. The box shows a dash in the checked colour, and a screen reader hears \"mixed\" (the input's indeterminate property, set by the component). The app controls it: a click checks or clears the box, and the app says whether it stays indeterminate. Web only."
+      "description": "Some, not all — the \"select all\" of a list with part of it selected. The box shows a dash in the checked color, and a screen reader hears \"mixed\" (the input's indeterminate property, set by the component). The app controls it: a click checks or clears the box, and the app says whether it stays indeterminate. Web only."
     },
     {
       "name": "size",

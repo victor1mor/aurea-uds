@@ -27,7 +27,9 @@ export default {
     {
       title: "Numbers",
       description: "The current page in the light highlight; the gap becomes an ellipsis.",
-      code: '<Pagination label="Search results" page={page} total={12} onPageChange={setPage} />',
+      code: `const [page, setPage] = useState(5);
+
+<Pagination label="Search results" page={page} total={12} onPageChange={setPage} />`,
       render: () => h(PaginacaoViva, {label: "Search results", page: 5, total: 12, onPageChange: () => {}}),
     },
     {

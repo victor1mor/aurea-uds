@@ -10,7 +10,7 @@ The working shimmer returns on Text with readable muted letters, Radio and Switc
 
 ## Added
 
-- **`shimmer` on `Text`, web and native**: the "working" shimmer. Outside the band the letters are the muted text colour (`--muted-foreground`; on native, `mutedForeground`, fully opaque), so the line stays readable at 4.5:1 or more in every brand and theme, and a band in the text colour passes over them. The text announces itself as busy (`aria-busy`; on native, `accessibilityState.busy`). With reduced motion, and in Windows high contrast, the text stays still, whole, in its own colour.
+- **`shimmer` on `Text`, web and native**: the "working" shimmer. Outside the band the letters are the muted text color (`--muted-foreground`; on native, `mutedForeground`, fully opaque), so the line stays readable at 4.5:1 or more in every brand and theme, and a band in the text color passes over them. The text announces itself as busy (`aria-busy`; on native, `accessibilityState.busy`). With reduced motion, and in Windows high contrast, the text stays still, whole, in its own color.
 
 ## Includes v0.102.0
 

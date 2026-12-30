@@ -5,7 +5,7 @@ const row = {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(
 
 export default {
   description:
-    "Link is a text link: medium weight in the link colour, with no underline until the pointer rests " +
+    "Link is a text link: medium weight in the link color, with no underline until the pointer rests " +
     "on it. external opens in a new tab and shows the arrow; disabled does not navigate.",
 
   install: 'import {Link} from "@aurea-uds/react";',

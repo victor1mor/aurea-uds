@@ -14,10 +14,10 @@ import {BlockEditor, Image, Textarea} from "@aurea-uds/react";
 
 export function Example() {
   const [blocks, setBlocks] = useState([
-    {id: "t", kind: "Heading", children: <h2>The joke tax</h2>},
-    {id: "p", kind: "Text", children: <Textarea aria-label="Paragraph" defaultValue="…" />},
+    {id: "t", kind: "Heading", children: <h2>The star that runs away</h2>},
+    {id: "p", kind: "Text", children: <Textarea aria-label="Paragraph" defaultValue="The star leaves when you get close." />},
     {id: "i", kind: "Image", children: (
-      <figure><Image src={photo} alt="The king" ratio="16/9" /><figcaption>The king</figcaption></figure>
+      <figure><Image src="/star.jpg" alt="The star" ratio="16/9" /><figcaption>The star, at rest</figcaption></figure>
     )},
   ]);
 

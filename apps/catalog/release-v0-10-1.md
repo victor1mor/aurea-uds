@@ -7,7 +7,7 @@ A small, additive React Native release: `criarGlifo` now draws with strokes as w
 ## New
 
 - **Stroked shapes in `criarGlifo`**: each shape accepts `stroke`, `strokeWidth`, `strokeLinecap` and `strokeLinejoin`, with their SVG names.
-- **`"currentColor"`** in `stroke` or `fill` uses the `Icon` colour, so the stroke follows the theme.
+- **`"currentColor"`** in `stroke` or `fill` uses the `Icon` color, so the stroke follows the theme.
 - **Paint on the whole drawing**: set the paint once for the glyph, like attributes on a root `<svg>`; a value on a single shape wins.
 - Without `stroke`, nothing changes. Stroke width is in `viewBox` units, so it scales with the glyph.
 

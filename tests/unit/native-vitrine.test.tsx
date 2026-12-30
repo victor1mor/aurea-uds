@@ -163,7 +163,7 @@ describe("vitrine do alvo nativo", () => {
           <Field label="Placa"><Input value="ABC1D23" testID="in" /></Field>
           <AureaText size="sm" tone="muted">busca</AureaText>
           <SearchField value="arroz" testID="sf" />
-          <Field label="Litros">
+          <Field label="Horas">
             <NumberField value={12.4} format={{maximumFractionDigits: 1}} locale="pt-BR"
                          min={0} testID="nf-c" />
           </Field>

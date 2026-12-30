@@ -10,10 +10,11 @@ import {CommandPalette} from "@aurea-uds/react";
 
 ```tsx
 import {useState} from "react";
-import {Button, CommandPalette} from "@aurea-uds/react";
+import {Button, CommandPalette, useAureaTheme} from "@aurea-uds/react";
 
 export function Example() {
   const [open, setOpen] = useState(false);
+  const {toggleTheme} = useAureaTheme();
   // Items with a group come together under its title; the line under the list teaches the keys.
 
   return (
@@ -21,8 +22,8 @@ export function Example() {
       <Button leadingIcon="magnifying-glass" kbd="⌘K" onClick={() => setOpen(true)}>Search</Button>
       
       <CommandPalette open={open} onClose={() => setOpen(false)} items={[
-        {id: "button", label: "Button", icon: "squares-four", group: "Components", run: () => go("/button")},
-        {id: "close", label: "CloseButton", icon: "squares-four", group: "Components", run: () => go("/close-button")},
+        {id: "button", label: "Button", icon: "squares-four", group: "Components", run: () => location.assign("/button")},
+        {id: "close", label: "CloseButton", icon: "squares-four", group: "Components", run: () => location.assign("/closebutton")},
         {id: "theme", label: "Toggle theme", icon: "moon", kbd: "⌘T", group: "Actions", run: toggleTheme},
       ]} />
     </>
@@ -38,16 +39,45 @@ size="lg" is the site search: a 1024 window, a 52 field with Esc inside, the fil
 
 ```tsx
 import {useState} from "react";
-import {Badge, CommandPalette} from "@aurea-uds/react";
+import {Badge, Button, CommandPalette} from "@aurea-uds/react";
 
 export function Example() {
   const [open, setOpen] = useState(false);
+  const run = () => setOpen(false);   // what the command does
 
   return (
-    <CommandPalette size="lg" open={open} onClose={close} items={[
-      {id: "button", label: "Button", description: "The action a person takes.", icon: "cursor-click", tone: "blue", group: "Components", run},
-      {id: "theme", label: "Theming", description: "Brands, themes and densities.", icon: "palette", tone: "green", group: "Getting Started", run},
-    ]} preview={(item) => <p>{item.description}</p>} footer={<Badge>Web</Badge>} />
+    <>
+      <Button leadingIcon="magnifying-glass" onPress={() => setOpen(true)}>Search, large</Button>
+      <CommandPalette size="lg" open={open} onClose={() => setOpen(false)} items={[
+        {id: "button", label: "Button", description: "The action a person takes.", icon: "cursor-click", tone: "blue", group: "Components", run},
+        {id: "theme", label: "Theming", description: "Brands, themes and densities.", icon: "palette", tone: "green", group: "Getting Started", run},
+      ]} preview={(item) => <p>{item.description}</p>} footer={<Badge>Web</Badge>} />
+    </>
+  );
+}
+```
+
+### Hidden search words
+
+keywords are words the search reads and never shows: what people type when they don't know your name for a command. An item that has them is searched by its label, its description and these words, and a match in the label comes first, then one in the description. Without keywords, only the label counts; pass [] to add just the description.
+
+```tsx
+import {useState} from "react";
+import {Button, CommandPalette} from "@aurea-uds/react";
+
+export function Example() {
+  const [open, setOpen] = useState(false);
+  const run = () => setOpen(false);   // what the command does
+
+  return (
+    <>
+      <Button leadingIcon="magnifying-glass" onPress={() => setOpen(true)}>Search by another word</Button>
+      <CommandPalette open={open} onClose={() => setOpen(false)} placeholder="Try “logout” or “dark”" items={[
+        {id: "invite", label: "Invite a teammate", icon: "user-plus", keywords: ["add user", "member"], run},
+        {id: "look", label: "Appearance", icon: "palette", keywords: ["dark mode", "theme"], run},
+        {id: "out", label: "Sign out", icon: "sign-out", keywords: ["logout", "exit"], run},
+      ]} />
+    </>
   );
 }
 ```
@@ -58,17 +88,21 @@ disabled on an item keeps it in the list, dimmed, with the not-allowed cursor: n
 
 ```tsx
 import {useState} from "react";
-import {CommandPalette} from "@aurea-uds/react";
+import {Button, CommandPalette} from "@aurea-uds/react";
 
 export function Example() {
   const [open, setOpen] = useState(false);
+  const run = () => setOpen(false);   // what the command does
 
   return (
-    <CommandPalette open={open} onClose={close} items={[
-      {id: "new", label: "New document", icon: "file-text", kbd: "N", run},
-      {id: "delete", label: "Delete", icon: "trash", kbd: "Del", disabled: true, run},
-      {id: "duplicate", label: "Duplicate", icon: "copy", kbd: "D", run},
-    ]} />
+    <>
+      <Button leadingIcon="magnifying-glass" onPress={() => setOpen(true)}>Search, with a disabled item</Button>
+      <CommandPalette open={open} onClose={() => setOpen(false)} items={[
+        {id: "new", label: "New document", icon: "file-text", kbd: "N", run},
+        {id: "delete", label: "Delete", icon: "trash", kbd: "Del", disabled: true, run},
+        {id: "duplicate", label: "Duplicate", icon: "copy", kbd: "D", run},
+      ]} />
+    </>
   );
 }
 ```
@@ -111,6 +145,7 @@ export function Example() {
 | `shortcuts` | `boolean` | true | The line under the list that teaches the keys: ↑ ↓ move, Enter open, Esc close. Each item may also say its group (item.group): items of the same group come together under its title. |
 | `size` | `"md" \| "lg"` | "md" | lg is the large search: a window as wide as --breakpoint-lg (1024), a 52 field (the magnifier, 18 letters and Esc inside), group titles in uppercase code font with their count, 50 items with the icon in a 40 circle, the title and a cut description, and ↵ on the active row. |
 | `items[].description / items[].tone` | `string / BadgeCategory` | — | With lg: the second line of the item (muted, cut), and the category color of its icon circle (the Badge colors); without tone, the circle is neutral. |
+| `items[].keywords` | `string[]` | — | Extra words the search reads and never shows ("modal" for a dialog). An item that has them is searched by label, description and these words; matches in the label come first, then in the description, then in the words, and with groups the group with the best match goes up. [] searches label and description. Without it, only the label counts, as in every palette. |
 | `filters` | `ReactNode` | — | With lg: what goes under the field — the filters the app draws (a ToggleGroup, for example). |
 | `preview` | `(item: CommandItem) => ReactNode` | — | With lg: the preview of the active item, beside the list, on --fill-1 with radius 22. It goes when the window is under 1240 wide. |
 | `footer` | `ReactNode` | — | With lg: what goes in the foot, next to the key hints. |

@@ -8,7 +8,7 @@ import {Tela, Propriedades, Grupo} from "./_tela.mjs";
 
 const AULAS = ["Tokens", "Density", "Themes", "Focus", "Contrast"];
 const CONTEUDO = [
-  {id: "a", title: "What a token is", content: "A named value — a colour, a radius, a space — that every component reads instead of writing its own number."},
+  {id: "a", title: "What a token is", content: "A named value — a color, a radius, a space — that every component reads instead of writing its own number."},
   {id: "b", title: "Why names, not numbers", content: "When the brand changes, one value changes, and every screen follows. A raw number is a place that will not."},
   {id: "c", title: "Where they live", content: "In one file, in a standard format, built for the web and for native from the same source."},
 ];
@@ -33,7 +33,7 @@ function Lesson() {
       h(A.Stepper, {label: "Lessons", items: AULAS.map((a, i) => ({label: a, state: i < feitas ? "done" : i === atual ? "active" : "default"}))}))),
     h(A.Accordion, {variant: "surface", defaultValue: ["a"], items: CONTEUDO}),
     h(Grupo, {titulo: "Check your understanding"},
-      h(A.RadioGroup, {label: "When the brand colour changes, how many values change?", value: resposta, onValueChange: v => { setResposta(v); setConferida(false); }},
+      h(A.RadioGroup, {label: "When the brand color changes, how many values change?", value: resposta, onValueChange: v => { setResposta(v); setConferida(false); }},
         h(A.Radio, {value: "one", label: "One — the token"}),
         h(A.Radio, {value: "all", label: "One per component that uses it"}),
         h(A.Radio, {value: "none", label: "None — it is set in each screen"})),

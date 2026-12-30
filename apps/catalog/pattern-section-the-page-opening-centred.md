@@ -1,4 +1,4 @@
-# The page opening, centred
+# The page opening, centered
 
 align="center" puts everything on the middle line, with the image (if any) under the text. What comes inside the Section goes after the buttons: a short note, a link.
 

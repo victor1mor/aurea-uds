@@ -9,13 +9,18 @@ import {Banner} from "@aurea-uds/react";
 ```
 
 ```tsx
+import {useState} from "react";
 import {Banner} from "@aurea-uds/react";
 
 export function Example() {
+  const [shown, setShown] = useState(true);
+
   return (
-    <Banner variant="warning" title="Degraded performance" onDismiss={close}>
-      Search is slower than usual while we reindex.
-    </Banner>
+    <>
+      {shown && <Banner variant="warning" title="Degraded performance" onDismiss={() => setShown(false)}>
+        Search is slower than usual while we reindex.
+      </Banner>}
+    </>
   );
 }
 ```

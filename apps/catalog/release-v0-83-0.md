@@ -23,7 +23,7 @@ The [Migration](./docs-migration.html) page has the table of old and new names.
 
 ## Fixed
 
-- **`Sidebar` with `panel`** (docked open or overlay): `Sidebar.Brand` and `Sidebar.User` are centred on the icon rail, as on the collapsed sidebar. The logo was 8px right of the icons; the user's sign-out button fell outside the rail.
+- **`Sidebar` with `panel`** (docked open or overlay): `Sidebar.Brand` and `Sidebar.User` are centered on the icon rail, as on the collapsed sidebar. The logo was 8px right of the icons; the user's sign-out button fell outside the rail.
 - **Shift-click on `Checkbox`, `CheckboxGroup`, `Radio`, `RadioGroup`, `Switch` and the `DataGrid` selection column now works** in Chrome, Edge and Firefox, as it already did in Safari. Before, holding Shift and clicking the box selected text instead of checking it. The hidden input now covers the whole label and takes the click. Nothing changes on screen. The same applies to plain HTML with the `.checkbox`, `.radio` and `.switch` classes.
 - **A link or button inside the label** ("I accept the terms") still works as a link and does not check the box.
 - **Shift-click on a `KPI` bar now picks it** in Chrome, Edge and Safari. In Firefox, Shift-click on a bar still does nothing; a plain click works everywhere.

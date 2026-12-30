@@ -11,7 +11,9 @@ export default [
     name: "A snippet the reader can change",
     description: "An editor, not a code block: the reader types. Use it where the change is the point — a query, a config, a rule — and use CodeBlock everywhere else, because a read-only editor costs a bundle it does not earn.",
     uses: ["CodeEditor"],
-    code: `<CodeEditor defaultValue={\`select count(*)\nfrom runs\nwhere status = 'failed'\`} />`,
-    render: () => h("div", {style: {width: "min(520px,100%)"}}, h(CodeEditor, null)),
+    code: `const query = "select count(*)\\nfrom runs\\nwhere status = 'failed'";
+
+<CodeEditor ariaLabel="Query" defaultValue={query} />`,
+    render: () => h("div", {style: {width: "min(520px,100%)"}}, h(CodeEditor, {ariaLabel: "Query", defaultValue: "select count(*)\nfrom runs\nwhere status = 'failed'"})),
   },
 ];

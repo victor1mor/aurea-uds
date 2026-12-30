@@ -9,13 +9,13 @@ import {Button, Card, Checkbox, Pagination, SearchField, Status, Table} from "@a
 ```
 
 ```tsx
-import {Button, Card, Checkbox, Pagination, SearchField, Select, Status, Table} from "@aurea-uds/react";
+import {Button, Card, Checkbox, Pagination, SearchField, Status, Table} from "@aurea-uds/react";
 
 export function Example() {
   return (
     <Card>
       <div className="cluster"><SearchField placeholder="Filter members…" /><Button variant="outline">Invite</Button></div>
-      <Table caption="Workspace members">
+      <Table fit caption="Workspace members">
         <thead><tr><th><span className="sr-only">Select</span></th><th>Member</th><th>State</th><th>Actions</th></tr></thead>
         <tbody>{rows.map(r => (
           <tr key={r.name}>

@@ -13,7 +13,7 @@ const formulario = () => h(Stack, null,
 
 export default {
   install: 'import {KeyboardAvoiding} from "@aurea-uds/native";',
-  description: "The shell that lifts a form when the on-screen keyboard rises, so the save button stays above it. The right behaviour differs by platform — padding on iOS, height on Android — and it picks it for you. In the browser there is no on-screen keyboard to measure, so here it stays still.",
+  description: "The shell that lifts a form when the on-screen keyboard rises, so the save button stays above it. The right behavior differs by platform — padding on iOS, height on Android — and it picks it for you. In the browser there is no on-screen keyboard to measure, so here it stays still.",
   api: {
     children: "The screen's content — usually the form. It fills the height (flex: 1).",
     offset: "Extra space at the top, in dp, when something above the shell is not part of it — the height of a Header, for example.",

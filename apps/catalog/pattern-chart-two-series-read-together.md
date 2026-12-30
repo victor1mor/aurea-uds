@@ -1,6 +1,6 @@
 # Two series, read together
 
-Two bars side by side answer a question one bar cannot: not how many runs, but how many of them failed. The legend is required here — with two series the colours stop being decoration and start carrying meaning.
+Two bars side by side answer a question one bar cannot: not how many runs, but how many of them failed. The legend is required here — with two series the colors stop being decoration and start carrying meaning.
 
 ## Usage
 

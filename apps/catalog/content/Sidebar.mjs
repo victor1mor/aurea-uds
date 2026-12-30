@@ -168,7 +168,8 @@ function CadaJeito() {
   const [ring, setRing] = useState(false);
   const [quiet, setQuiet] = useState(false);
   const lateral = h(SidebarVivo, {label: "Components looks", current: "button", items: ITENS});
-  const conteudo = h("main", {style: {flex: "1 1 0", minWidth: 0, overflow: "hidden"}}, barraDoApp(),
+  // `auto`, e não `hidden`: as fileiras são mais altas que a moldura, e é pela rolagem que a moldura sabe que tem de crescer.
+  const conteudo = h("main", {style: {flex: "1 1 0", minWidth: 0, overflow: "auto"}}, barraDoApp(),
     h("div", {style: {padding: "var(--space-4)"}}, h(Stack, {gap: "normal"},
       fileira("Appearance", APARENCIAS.map((v) => h(Sidebar.Toggle, {key: v, appearance: v}))),
       fileira("Tone", TONS.map((v) => h(Sidebar.Toggle, {key: v, appearance: "soft", tone: v}))),
@@ -195,7 +196,7 @@ const isPhone = useResponsiveValue({base: "phone", viewport: {md: "wide"}}, "pho
 <Sidebar.Provider defaultCollapsed={isPhone}>
   <div style={{display: "flex", height: "100vh"}}>
     <Sidebar label="Components" current="button" items={items} />
-    <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
+    <main style={{flex: 1, minWidth: 0, overflow: "auto"}}>
       <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
       <Stack gap="normal">
         <Cluster>
@@ -335,7 +336,7 @@ export default {
     },
     {
       title: "Slim · flush — the rail against the edge",
-      description: "The fourth combination: collapsed AND flush. The reference does the opposite "
+      description: "The fourth combination: collapsed AND flush. Other systems do the opposite "
         + "of this one — their narrow column floats as a card while the wide one sits flush, "
         + "measured on their own docs: 68px floating against 280px flush. Both pairings exist "
         + "because the two props are separate axes.",
@@ -347,7 +348,7 @@ export default {
     {
       title: "A fixed top and bottom",
       description: "The brand at the top and the person at the bottom stay put; only the list scrolls. Sidebar.Brand "
-        + "puts the logo in a square of the primary colour; Sidebar.User puts the person in a box, with the action "
+        + "puts the logo in a square of the primary color; Sidebar.User puts the person in a box, with the action "
         + "beside the name.",
       code: codigoDoApp(`<Sidebar
   variant="flush"
@@ -459,8 +460,8 @@ export default {
     {
       title: "The current item, five ways",
       description: "indicator sets how the item you are on is drawn. brand is the default. segment is the capsule of the "
-        + "selected tab, with the text colour and no line; segment-dot and segment-line add a yellow dot or the yellow line; "
-        + "subtle is the grey alone.",
+        + "selected tab, with the text color and no line; segment-dot and segment-line add a yellow dot or the yellow line; "
+        + "subtle is the gray alone.",
       code: `<Sidebar.Provider>
   <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
   <Sidebar indicator="brand" label="Brand" current="button" items={items} />

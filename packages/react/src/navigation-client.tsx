@@ -1050,7 +1050,7 @@ return (when==="collapsed")===collapsed?<>{children}</>:null}
 //
 // O RÓTULO NÃO SOME MAIS EM NENHUM DOS SETE. Era o achado 6/7 da auditoria e é o que as sete
 // telas mostram: rótulo em todo item, sempre. `dock` escondia todos e `pill` escondia os
-// inativos — ícone sozinho só serve quando o símbolo é inequívoco, e `Garage`/`Fuel`/`Service`
+// inativos — ícone sozinho só serve quando o símbolo é inequívoco, e `Tasks`/`Reports`/`Team`
 // não são. Quem quiser barra só de ícone hoje passa `label` com `.sr-only` no próprio conteúdo;
 // não é o componente que decide apagar o nome do destino.
 //
@@ -1231,8 +1231,45 @@ export interface CommandItem{id:string;label:string;icon?:IconName;kbd?:string;r
    *  de proibido; nem o clique nem o Enter o executam. As setas param nele, como no item indisponível da `NavList` e na
    *  opção desativada do `Combobox` (é o motor que decide). A aparência é a do item desativado de todo menu
    *  (`.menu-item[data-disabled]`). */
-  disabled?:boolean}
+  disabled?:boolean;
+  /** Palavras a mais que a busca lê e que não aparecem na tela ("modal" para uma janela). O item que as traz é procurado
+   *  no nome, na descrição e nelas, nesta ordem; sem elas, só no nome. `[]` liga a descrição sem palavra nenhuma. */
+  keywords?:string[]}
 interface GrupoDeComandos{value:string;items:CommandItem[]}
+// A BUSCA NAS PALAVRAS (item 53). Onde a consulta acha o item: 0 no nome, 1 na descrição, 2 nas palavras a mais, -1 em
+// lugar nenhum. O item sem `keywords` só se procura pelo nome, como sempre.
+function ondeAcha(item:CommandItem,consulta:string,contem:(texto:string,consulta:string)=>boolean){
+  if(contem(item.label,consulta))return 0;
+  if(!item.keywords)return -1;
+  if(item.description&&contem(item.description,consulta))return 1;
+  return item.keywords.some(k=>contem(k,consulta))?2:-1;
+}
+// Os itens que a consulta acha, o do nome primeiro, depois o da descrição, depois o das palavras; empate fica como estava.
+// Com grupos, a mesma ordem vale dentro de cada um e entre eles (o grupo do melhor achado sobe).
+function buscaAmpliada(itens:CommandItem[]|GrupoDeComandos[],consulta:string,contem:(texto:string,consulta:string)=>boolean){
+  const ordena=(lista:CommandItem[])=>lista.map(item=>({item,onde:ondeAcha(item,consulta,contem)}))
+    .filter(x=>x.onde>=0).sort((a,b)=>a.onde-b.onde);
+  if(!(itens[0]&&"items" in itens[0]))return ordena(itens as CommandItem[]).map(x=>x.item);
+  return (itens as GrupoDeComandos[]).map(g=>({value:g.value,achados:ordena(g.items)})).filter(g=>g.achados.length>0)
+    .sort((a,b)=>a.achados[0]!.onde-b.achados[0]!.onde).map(g=>({value:g.value,items:g.achados.map(x=>x.item)}));
+}
+// A RAIZ DO MOTOR, COM A CONSULTA DELA. A consulta mora aqui, e não na paleta, porque esta peça nasce e morre junto com o
+// campo: reabrindo a janela no meio da saída, o texto que ficou no campo e a lista continuam de acordo. Sem `keywords` em
+// item nenhum, `filteredItems` não vai e o motor filtra pelo nome, como sempre.
+function RaizDaBusca({itens,onConsulta,onItemHighlighted,children}:{itens:CommandItem[]|GrupoDeComandos[];
+  onConsulta:(consulta:string)=>void;onItemHighlighted?:(item:CommandItem|undefined)=>void;children:ReactNode}){
+  const [consulta,setConsulta]=React.useState("");
+  const {contains}=BaseAutocomplete.useFilter();
+  const temPalavras=(i:CommandItem)=>i.keywords!==undefined;
+  const amplia=itens.some(x=>"items" in x?x.items.some(temPalavras):temPalavras(x));
+  const achados=React.useMemo(()=>amplia?buscaAmpliada(itens,consulta.trim(),contains):undefined,[amplia,itens,consulta,contains]);
+  // O `as` é sobre TIPO: o motor aceita os grupos em execução (é o exemplo de paleta dele), mas o genérico do `Root` fica
+  // preso em `CommandItem` pelo `itemToStringValue`. O teste de grupo (`lote-q-navegacao.test.tsx`) prova que filtra
+  // DENTRO dos grupos.
+  return <BaseAutocomplete.Root items={itens as unknown as CommandItem[]} filteredItems={achados as unknown as CommandItem[]|undefined}
+    itemToStringValue={(i:CommandItem)=>i.label} mode="list" open inline autoHighlight="always" keepHighlight
+    onItemHighlighted={onItemHighlighted} onValueChange={v=>{setConsulta(v);onConsulta(v)}}>{children}</BaseAutocomplete.Root>;
+}
 // O destaque que anda (o lote 149) liga quando a lista EXISTE — ela só nasce com a janela aberta, depois da paleta. Por isso
 // ele mora numa peça que nasce junto com ela (não desenha nada).
 function DestaqueDaBusca({lista}:{lista:React.RefObject<HTMLDivElement|null>}){useDestaqueQueDesliza(lista);return null}
@@ -1311,20 +1348,13 @@ export function CommandPalette({open,onClose,items,placeholder,label,shortcuts=t
     {/* O campo recebe o foco pelo `initialFocus` da janela, e não por `autoFocus`: o `autoFocus` focava o campo
         ANTES de o motor anotar quem tinha o foco, e ao fechar o foco não voltava ao botão que abriu (medido). */}
     <BaseDialog.Popup className={cx("command-palette",grande&&"command-palette-lg")} aria-label={label??s.commandLabel} initialFocus={campo}>
-      {/* O `as` é sobre TIPO, não sobre comportamento: o motor aceita a estrutura agrupada em
-          tempo de execução — é o mesmo caminho que o `MultiCombobox` daqui já usa, e o teste de
-          grupo prova —, mas o genérico do `Root` fica preso em `CommandItem` por causa do
-          `itemToStringValue`. Sem isto, ou se mente no tipo do item, ou se perde o agrupamento. */}
       {/* 0.32.0: a lista mora DENTRO da caixa da paleta (`inline`), como a paleta de exemplo do motor
           e como a prancha aprovada — e a linha de atalhos vem embaixo dela. Até a 0.31.0 a lista
           era um popup posicionado abaixo do campo (Portal > Positioner > Popup): em 14/08/2026, sem
           essas peças, o axe acusava o `combobox` sem `aria-controls`; no modo `inline` do 1.6.0 é o
           próprio motor que liga o campo à lista. */}
-      {/* O `as` é sobre TIPO: o motor aceita os grupos em execução (é o exemplo de paleta dele), mas o
-          genérico do `Root` fica preso em `CommandItem` pelo `itemToStringValue`. O teste de grupo
-          (`lote-q-navegacao.test.tsx`) prova que filtra DENTRO dos grupos. */}
-      <BaseAutocomplete.Root items={(grupos??items) as unknown as CommandItem[]} itemToStringValue={(i:CommandItem)=>i.label} mode="list" open inline autoHighlight="always" keepHighlight
-        onItemHighlighted={grande&&preview?(v:CommandItem|undefined)=>{if(v)setAtivo(v)}:undefined} onValueChange={setConsulta}>
+      <RaizDaBusca itens={grupos??items} onConsulta={setConsulta}
+        onItemHighlighted={grande&&preview?v=>{if(v)setAtivo(v)}:undefined}>
         {/* `aria-expanded` à mão (0.32.0): no `inline` o motor 1.6.0 publica o papel `combobox` SEM ele, e o
             atributo é obrigatório (o axe acusou `aria-required-attr`). A lista está sempre à vista. O Esc não
             se trata mais aqui: é a janela que fecha, de onde quer que o foco esteja dentro dela. */}
@@ -1350,7 +1380,7 @@ export function CommandPalette({open,onClose,items,placeholder,label,shortcuts=t
         <DestaqueDaBusca lista={caixaDaLista}/>
         {grande&&preview&&ativo&&<div className="command-preview">{preview(ativo)}</div>}
         </div>
-      </BaseAutocomplete.Root>
+      </RaizDaBusca>
       {(shortcuts||(grande&&footer!=null))&&<div className={grande?"command-foot":"command-foot-plain"}>
       {shortcuts&&<p className="command-shortcuts" id={idAtalhos}>
         <span><Kbd>↑</Kbd><Kbd>↓</Kbd> {s.commandHintMove}</span>

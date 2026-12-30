@@ -2806,6 +2806,14 @@ img,svg { display:block; }
    pílula não cabem busca + densidade + tema + comando).~~ Desde o site B (30/10/2026) a pill
    entra no AppShell: com `maxWidth`, a cápsula é o miolo, da largura do bloco, e cabe tudo. */
 .topbar { grid-column:1/-1; position:sticky; z-index:var(--z-sticky); display:flex; align-items:center; justify-content:space-between; gap:var(--space-4); min-height:var(--topbar-height); }
+/* O FOCO NÃO SOME ATRÁS DO TOPO NEM DA BARRA DE BAIXO (item 54 da prontidão da 1.0, 30/12/2026; WCAG 2.4.11). O topo e a
+   `BottomNav` ficam presos à janela, e quem anda pelo teclado via a peça em foco parar atrás deles. A página ganha essa folga
+   ao rolar, só com o foco do teclado à vista: o link para uma seção continua parando onde parava. Quem cobra:
+   `tests/visual/foco-atras-do-topo.spec.ts`. */
+:root:has(.topbar):has(:focus-visible) { scroll-padding-block-start:calc(var(--topbar-height) + var(--space-8)); }
+:root:has(.bottom-nav):has(:focus-visible) { scroll-padding-block-end:var(--space-24); }
+/* Na documentação em tela estreita, o índice também fica preso, logo abaixo do topo. */
+@media (width < 80em) { :root:has(.app-shell-docs > .docs-toc-bar):has(:focus-visible) { scroll-padding-block-start:calc(var(--topbar-height) + var(--space-24)); } }
 .topbar-floating { top:var(--space-4); margin:var(--space-4) var(--space-4) 0; padding:calc(var(--space-2) - var(--border-width)) calc(var(--space-4) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); color:var(--card-foreground); }@supports (corner-shape: superellipse(2)){.topbar-floating{corner-shape:superellipse(1.65);border-radius:calc(var(--radius-card) * 1.5)}}
 /* flush: encostada nas bordas. SEM fio embaixo (pedido do Victor — a referência não tem)
    e sem superfície própria: ela se funde ao fundo e cola no conteúdo, que começa logo
@@ -3721,7 +3729,7 @@ img,svg { display:block; }
    O RÓTULO NUNCA SOME em nenhum indicador. Era o defeito 6/7 da auditoria: a `dock` escondia
    todos e a `pill` escondia os inativos, e as sete telas que o Victor desenhou mostram o rótulo
    em todos os itens, nas sete. Ícone sozinho só funciona quando o símbolo é inequívoco, e
-   `Garage`/`Fuel`/`Service` não são.
+   `Tasks`/`Reports`/`Team` não são.
 
    `--bottomnav-ring` é a moldura do ícone quando o indicador é redondo. Válvula no idioma do
    `--chart-h` e do `--datagrid-max-h`: quem hospeda decide, o componente não vira prop nova. */
@@ -5305,8 +5313,8 @@ img,svg { display:block; }
    categoria, e offline o apagado — como o `Status offline`. Antes paused, offline e review saíam iguais ao neutral. O
    cheio do offline é o par do texto apagado invertido: a letra que passa sobre o fundo vira o fundo. */
 .badge-offline { --badge-accent:var(--subtle-foreground); --badge-fill:var(--muted-foreground); --badge-on:var(--background); color:var(--subtle-foreground); background:var(--fill-1); border-color:transparent; }
-/* AS OITO CORES DE CATEGORIA (GAR-07, ADR-0060, 09/10/2026): marcam GRUPO, não estado — "Motos" e
-   "Carros" num site de notícias. Mesma receita dos quatro propósitos acima (acento, fundo suave e
+/* AS OITO CORES DE CATEGORIA (GAR-07, ADR-0060, 09/10/2026): marcam GRUPO, não estado — "Planos" e
+   "Equipes" num site de notícias. Mesma receita dos quatro propósitos acima (acento, fundo suave e
    o fio misturado com a borda), e por isso as três ênfases valem para elas sem regra nova. O
    amarelo fica de fora: é da marca. Quem cobra o AA nos dois temas é o `badge-categoria.spec.ts`. */
 .badge-red { --badge-accent:var(--category-red); color:var(--category-red); background:var(--category-red-bg); border-color:transparent; }
@@ -6356,6 +6364,20 @@ button.tag-main { cursor:pointer; }
    CLAUDE.md). Quem cobra: `tests/visual/rtl-codigo.spec.ts`. */
 .code-block { direction:ltr; unicode-bidi:isolate; text-align:left; }
 [dir="rtl"] .code-block-wrap > .code-block { padding-inline-start:calc(var(--space-3) + var(--control-h-md) + var(--space-2)); }
+/* O CÓDIGO NÃO APARECE ATRAVÉS DO BOTÃO (item 40, 29/12/2026): o botão tem fundo opaco, da cor da caixa onde está. A linha
+   comprida passa por trás; rolada até o fim, a reserva acima a tira de lá. Quem cobra: `tests/visual/copiar-nao-cobre.spec.ts`. */
+.copy-code { --btn-bg:var(--fill-2-solid); }
+/* No toque o botão tem 44: o centro dele vai à primeira linha, e o círculo não passa da caixa de uma linha só. */
+@media (pointer:coarse) { .copy-code { top:var(--space-1); } }
+/* Nas abas, a caixa está sobre o --surface-1. */
+.code-tabs .copy-code { --btn-bg:color-mix(in oklab, var(--foreground) 10%, var(--surface-1)); }
+.prose .copy-code { --btn-bg:var(--surface-2); }
+.demo.demo-stacked > .demo-code .copy-code { --btn-bg:var(--card); }
+/* A caixa empilhada tem recheio próprio, que apagava a reserva: ela volta só nas duas primeiras linhas (as da altura do
+   botão), para uma linha comprida lá embaixo não passar a rolar. */
+.demo.demo-stacked > .demo-code .code-block-wrap .code-line:nth-child(-n+2) { padding-inline-end:var(--control-h-md); }
+.demo.demo-stacked > .demo-code .code-block-wrap > .code-block:not(:has(.code-line)) { padding-inline-end:calc(var(--space-3) + var(--control-h-md)); }
+[dir="rtl"] .demo.demo-stacked > .demo-code .code-block-wrap > .code-block { padding-inline-start:calc(var(--space-3) + var(--control-h-md)); }
 .copy-code .c-done { display:none; }
 .copy-code.is-done .c-copy { display:none; } .copy-code.is-done .c-done { display:block; color:var(--primary); }
 /* A CABEÇA DO ARQUIVO (`CodeBlock filename`, o site B — aprovada pela bancada em 01/11/2026, o item 6, "Ícone + nome"): o
@@ -9477,6 +9499,8 @@ button.graph-node-body { cursor:pointer; }
 @media (prefers-reduced-motion:reduce) { .cat-previa-torta { transition:none; } }
 .cat-previa-icone { color:var(--muted-foreground); }
 .cat-ini, .cat-da-familia { display:none; }
+/* O código no meio da frase (item 41): a letra de código da Aurea, quebrando antes de passar da borda. */
+.crase { font-family:var(--font-code); overflow-wrap:anywhere; }
 .cat-nome { grid-column:1 / 3; min-inline-size:0; overflow-wrap:anywhere; padding-inline:var(--space-2); color:var(--foreground); font-weight:var(--weight-semibold); text-decoration:none; }
 .cat-nome::after { content:""; position:absolute; inset:0; border-radius:var(--radius-card); }
 .cat-nome:focus-visible { outline:none; }
@@ -9495,6 +9519,12 @@ button.graph-node-body { cursor:pointer; }
 [data-vista="list"] .cat-ini { display:grid; place-items:center; inline-size:var(--space-10); block-size:var(--space-10); border-radius:var(--radius-full); font-weight:var(--weight-semibold); }
 [data-vista="list"] .cat-nome { grid-column:auto; padding:0; }
 [data-vista="list"] .cat-nome::after { border-radius:var(--radius-full); }
+/* NO CELULAR (item 49): a seta, que só aparece com o mouse, guardava 24 da linha, e o nome partia no meio da palavra
+   ("DropdownMe / nu"). Sem ela o nome tem a largura toda, e o que ainda não cabe quebra entre as palavras (o ponto de quebra do nome). */
+@media (width < 40em) {
+  [data-vista="grid"] .cat-seta { display:none; }
+  [data-vista="grid"] .cat-cartao:not(:has(> .badge)) > .cat-nome { grid-column:1 / -1; }
+}
 [data-vista="list"] .cat-da-familia { display:block; color:var(--muted-foreground); font-size:var(--text-sm); }
 [data-vista="list"] .cat-seta { opacity:1; }
 .cat-ini[data-cor="blue"] { background:var(--category-blue-bg); color:var(--category-blue); }
@@ -9662,7 +9692,7 @@ button.graph-node-body { cursor:pointer; }
 .intro-pacote-topo { display:flex; align-items:center; gap:var(--space-3); }
 .intro-pacote-nome { font-family:var(--font-code); font-size:var(--text-sm); font-weight:var(--weight-semibold); }
 .intro-pacote p { flex:1; }
-.intro-instalar { display:flex; align-items:center; gap:var(--space-2); padding:var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+.intro-instalar { display:flex; align-items:center; gap:var(--space-1); padding:var(--space-1) var(--space-1) var(--space-1) var(--space-3);
   border-radius:var(--radius-full); background:var(--background); }
 .intro-instalar code { flex:1; min-inline-size:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:var(--font-code);
   font-size:var(--text-xs); font-weight:var(--weight-medium); }
@@ -10184,6 +10214,20 @@ button.graph-node-body { cursor:pointer; }
    `tests/visual/site-full-width.spec.ts`. */
 [data-pagina-larga-ligada] .demo-panel { --demo-limite:100%; }
 
+/* A TELA DE UM APP (item 55 da prontidão da 1.0, 30/12/2026). Os padrões do `AppShell` falam da lateral, que aparece a partir de
+   1024 de largura e só abre inteira a partir de 1280 — e a moldura do exemplo tinha no máximo 1022. A página deles nasce larga (a
+   forma A, acima), a moldura tem 1280 por 760, como a janela de um computador, e encolhe até caber na caixa. Quem quer a letra do
+   tamanho de sempre abre a tela numa aba, pelo botão do canto. Numa caixa menor que 832 a redução deixaria de ser legível: a moldura
+   volta a ter a largura da caixa, e o app mostra a versão estreita dele. */
+.tela-de-app { display:grid; grid-template-columns:minmax(0, 1fr); inline-size:100%; container-type:inline-size; overflow:hidden; border-radius:var(--radius-lg);
+  margin-block-start:calc(var(--control-h-sm) + var(--space-3)); }
+.tela-de-app > .demo-frame { min-block-size:var(--demo-height); }
+@container (width >= 52rem) {
+  .tela-de-app > .demo-frame { --tela:min(1, tan(atan2(100cqi, calc(var(--space-4) * 80))));
+    inline-size:max(100%, calc(var(--space-4) * 80)); block-size:calc(var(--space-4) * 47.5); transform-origin:0 0; scale:var(--tela);
+    min-block-size:0; margin-block-end:calc(var(--space-4) * 47.5 * (var(--tela) - 1)); }
+}
+
 /* site-b/css/_moldura.css */
 /* A MOLDURA DAS ÁREAS NO DESENHO B (02/11/2026): Hooks, Tokens, Patterns, Blocks, Recipes e Releases. Os rótulos dos grupos
    da lateral em mono maiúsculo, 12, apagados (o `side-lbl` do desenho); o item de filtro com a contagem numa bolinha na
@@ -10699,6 +10743,7 @@ button.graph-node-body { cursor:pointer; }
 @media (hover:hover) { .co-papel-cabeca:hover { background:transparent; } }
 .co-amostra { display:flex; align-items:center; gap:var(--space-2); min-inline-size:0; font-family:var(--font-code); font-size:var(--text-xs);
   font-weight:var(--weight-medium); color:var(--muted-foreground); overflow-wrap:anywhere; }
+.co-amostra-tema { display:none; }
 .co-amostra i { flex:none; inline-size:var(--space-6); block-size:var(--space-6); border-radius:var(--radius-full); box-shadow:var(--shadow-sm); }
 .co-grande { position:sticky; inset-block-start:calc(var(--topbar-height) + var(--space-8)); display:flex; flex-direction:column; gap:calc(var(--space-2) + var(--space-05));
   padding:calc(var(--space-3) + var(--space-05)); border-radius:var(--radius-card); background:var(--site-palco); }
@@ -10751,6 +10796,7 @@ button.graph-node-body { cursor:pointer; }
 @media (width < 30em) {
   .co-papel { grid-template-columns:minmax(0, 1fr); gap:var(--space-1); border-radius:var(--radius-card); padding-block:var(--space-2); }
   .co-papel-cabeca { display:none; }
+  .co-amostra-tema { display:inline; inline-size:var(--space-10); color:var(--foreground); }
   .co-fundos span { block-size:var(--space-12); }
 }
 
@@ -11658,6 +11704,11 @@ button.graph-node-body { cursor:pointer; }
 /* ABAIXO DE 768 (o desenho: 760): menos recheio. */
 @media (width < 48em) {
   .inicio-palco { padding:var(--space-7) var(--space-4); }
+  /* As sete peças soltas somavam 877 de altura, todas à esquerda, e o primeiro conteúdo começava na segunda tela (item 49 da
+     prontidão da 1.0, 30/12/2026: PROPOSTA, à espera do Victor). Ficam quatro, no meio: o faturamento, a chave com o aviso
+     dela, que se conversam, e a barra de baixo, que é do celular. */
+  .inicio-pecas { justify-content:center; gap:var(--space-4); }
+  .inicio-peca:is(.inicio-peca-perfil, .inicio-peca-preco, .inicio-peca-clube) { display:none; }
   .inicio-fim { padding:var(--space-7) var(--space-5); }
   .inicio-carta { margin-inline-end:var(--space-6); }
   .inicio-carta-miolo { padding:var(--space-4); }
@@ -12477,6 +12528,8 @@ button.graph-node-body { cursor:pointer; }
   .tk-linha { grid-template-columns:minmax(0,1fr) auto; row-gap:var(--space-1); border-radius:var(--radius-lg); }
   .tk-linha .tk-valor { grid-column:2; grid-row:1; }
   .tk-linha > .tk-barra-trilho, .tk-linha > .tk-letra { grid-column:1 / -1; grid-row:2; }
+  /* Os dois tamanhos maiores não cabem com as duas palavras: fica uma, inteira, em vez de "One l…". */
+  .tk-linha:nth-last-child(-n+2) .tk-letra-resto { display:none; }
   .tk-mov { grid-template-columns:minmax(0,1fr) auto; }
   .tk-mov .tk-trilho { grid-column:1 / -1; grid-row:2; }
 }

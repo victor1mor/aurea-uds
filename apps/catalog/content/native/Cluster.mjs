@@ -11,7 +11,7 @@ const caixa = (filho, largura = "100%") => h("div", {style: {width: largura, max
 export default {
   install: 'import {Cluster} from "@aurea-uds/native";',
   api: {
-    children: "A row that wraps, centred on the cross axis, with 12 between items: the row of chips and buttons. The gap has no prop, on purpose, as in Stack.",
+    children: "A row that wraps, centered on the cross axis, with 12 between items: the row of chips and buttons. The gap has no prop, on purpose, as in Stack.",
   },
   examples: [
     {

@@ -146,7 +146,7 @@ export function Example() {
 
 ### Tones
 
-What the colour means; every tone works with every appearance. Here, solid.
+What the color means; every tone works with every appearance. Here, solid.
 
 ```tsx
 import {IconButton} from "@aurea-uds/react";
@@ -205,11 +205,11 @@ import {IconButton} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <IconButton icon="star" label="Size xs" size="xs" />
-      <IconButton icon="star" label="Size sm" size="sm" />
-      <IconButton icon="star" label="Size md" size="md" />
-      <IconButton icon="star" label="Size lg" size="lg" />
-      <IconButton icon="star" label="Size xl" size="xl" />
+      <IconButton icon="star" label="Size xs" size="xs" variant="secondary" />
+      <IconButton icon="star" label="Size sm" size="sm" variant="secondary" />
+      <IconButton icon="star" label="Size md" size="md" variant="secondary" />
+      <IconButton icon="star" label="Size lg" size="lg" variant="secondary" />
+      <IconButton icon="star" label="Size xl" size="xl" variant="secondary" />
     </>
   );
 }
@@ -226,7 +226,7 @@ export function Example() {
   return (
     <>
       <IconButton icon="plus" label="Add" variant="primary" glow />
-      <IconButton icon="star" label="Favourite" appearance="soft" tone="brand" ring />
+      <IconButton icon="star" label="Favorite" appearance="soft" tone="brand" ring />
     </>
   );
 }
@@ -248,7 +248,7 @@ export function Example() {
     <>
       <Cluster data-glow={String(glow)} data-ring={String(ring)}>
         <IconButton variant="primary" icon="plus" label="Add" onPress={add} />
-        <IconButton appearance="soft" tone="brand" icon="star" label="Favourite" onPress={favourite} />
+        <IconButton appearance="soft" tone="brand" icon="star" label="Favorite" onPress={favorite} />
         <IconButton appearance="soft" tone="brand" ring={false} icon="bell" label="Alerts" onPress={alerts} />
         <IconButton variant="primary" glow={false} icon="check" label="Done" onPress={done} />
         <IconButton quiet icon="gear" label="Settings" onPress={openSettings} />
@@ -320,9 +320,9 @@ export function Example() {
 |---|---|---|---|
 | `label` | `string` | — | REQUIRED. Becomes aria-label: an icon with no text has no accessible name without it. |
 | `icon` | `AureaIcon` | — | Glyph, from the contract's allowlist — or the app's own drawing (a component that returns its <svg>), as Icon takes. Same name on native, where `name` is also accepted (the older name). |
-| `variant` | `ButtonVariant \| danger-soft` | ghost | Same variants as Button. Ghost by default, so a row of them stays quiet. `secondary` is the neutral fill with the emphasis label (the brand colour in the dark theme, the text colour in the light one); `tertiary` the neutral fill with the plain label. |
+| `variant` | `ButtonVariant \| danger-soft` | ghost | Same variants as Button. Ghost by default, so a row of them stays quiet. `secondary` is the neutral fill with the emphasis label (the brand color in the dark theme, the text color in the light one); `tertiary` the neutral fill with the plain label. |
 | `appearance` | `solid \| outline \| ghost \| link \| nav \| soft` | ghost | Inherited from Button. How much weight the box carries; the default here is ghost. |
-| `tone` | `neutral \| brand \| danger \| success \| warning \| info` | neutral | Inherited from Button. What the colour means; every combination exists. |
+| `tone` | `neutral \| brand \| danger \| success \| warning \| info` | neutral | Inherited from Button. What the color means; every combination exists. |
 | `onPress` | `(e: MouseEvent) => void` | — | Inherited from Button. The press — the same name on the web and on native; onClick still works, as an alias, and with both, both run, onPress first. |
 | `size` | `xs \| sm \| md \| lg \| xl` | md | Square target: the width follows the same density token as the height. |
 | `loading` | `boolean` | false | Spinner in place of the glyph, aria-busy set, interaction blocked. On the web the button KEEPS FOCUS: it is aria-disabled, not disabled, and nothing that would activate it passes (click, Enter, Space, form submission, a menu or dialog trigger). In tests, expect aria-disabled="true", not toBeDisabled(). |
@@ -338,5 +338,5 @@ export function Example() {
 | `render` | `ReactElement` | — | The element drawn instead of the <button>/<a> — your router's link, e.g. render={<Link href="/reports" />}. It receives the button's skin, content (icons, label, shortcut) and attributes; the destination is its own. Disabled or loading, its click is blocked too, like the disabled link. |
 | `share` | `{ url?: string; title?: string; text?: string }` | — | The button shares. It asks the browser whether it can share this link (navigator.canShare) — detecting the capability, not guessing the device. If it can (phones; Chrome, Edge and Safari on desktop), the device's share sheet opens, and cancelling is not an error. If it cannot, it copies the link and shows "Link copied" anchored to the button, at the button's size. If the copy fails, it says so and shows the link selected. The notice speaks to the screen reader. Without url, it is the page's address. Needs the AureaProvider (or aurea.js on the page) to give the notice; it emits [data-aurea-share], which aurea.js also reads. Only on a <button> (ignored with href or render). On native, the same name opens the system share sheet. |
 | `quiet` | `boolean` | false | Less weight: muted text one step smaller — the Button's quiet. |
-| `glow` | `boolean` | — | A finish the app chooses: under the primary button, a soft glow in its own colour at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web and native. |
+| `glow` | `boolean` | — | A finish the app chooses: under the primary button, a soft glow in its own color at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web and native. |
 | `ring` | `boolean` | — | A finish the app chooses: around a soft-filled button (soft and outline appearances), its tone at 30%, inside the edge. It is a line — the named exception to "no line", only when chosen. Writes data-ring, with the same container rule as glow. On native, the outline appearance (the tone at 16%). On any other button it draws nothing. |

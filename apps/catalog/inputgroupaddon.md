@@ -34,7 +34,7 @@ export function Example() {
   return (
     <InputGroup>
       <InputGroupAddon side="start" layout="block">Search the reports</InputGroupAddon>
-      <Input placeholder="Search" aria-label="Search the reports" />
+      <Input defaultValue="quarterly revenue" aria-label="Search the reports" />
     </InputGroup>
   );
 }

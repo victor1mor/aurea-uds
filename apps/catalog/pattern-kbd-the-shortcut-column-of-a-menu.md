@@ -14,8 +14,8 @@ import {Kbd} from "@aurea-uds/react";
 export function Example() {
   return (
     <div className="menu">
-      <button className="menu-item" type="button">New run<Kbd>N</Kbd></button>
-      <button className="menu-item" type="button">Search<Kbd>/</Kbd></button>
+      <button className="menu-item" type="button">New run<span className="menu-item-trailing"><Kbd>N</Kbd></span></button>
+      <button className="menu-item" type="button">Search<span className="menu-item-trailing"><Kbd>/</Kbd></span></button>
     </div>
   );
 }

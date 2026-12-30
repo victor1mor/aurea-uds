@@ -16,8 +16,11 @@ export default [
     name: "A sheet that stops at two heights",
     description: "snapPoints makes the bottom drawer rest at a peek and at a taller height: drag the handle and release — it picks the height by distance and by the speed of the hand, and below the smallest it closes. Past the tallest it resists.",
     uses: ["Drawer", "Button"],
-    code: `<Drawer open={open} onClose={close} title="Filters" snapPoints={[0.4, 0.85]}>
-  …
+    code: `<Button variant="outline" onPress={() => setOpen(true)}>Open sheet</Button>
+
+<Drawer open={open} onClose={() => setOpen(false)} title="Filters" snapPoints={[0.4, 0.85]}>
+  <Field label="Status"><Input readOnly value="Open" /></Field>
+  <Field label="Owner"><Input readOnly value="Anyone" /></Field>
 </Drawer>`,
     render: () => h(ComJanela, {
       gatilho: (abrir) => h(Button, {variant: "outline", onClick: abrir}, "Open sheet"),
@@ -30,7 +33,9 @@ export default [
     name: "Detail panel beside the list",
     description: "The row stays on screen and the detail slides in beside it — the reason to pick a drawer over a dialog is exactly this: the context does not disappear.",
     uses: ["Drawer", "Button", "Field"],
-    code: `<Drawer open={open} onClose={close} side="right" title="Run #4821">
+    code: `<Button variant="outline" onPress={() => setOpen(true)}>Open run</Button>
+
+<Drawer open={open} onClose={() => setOpen(false)} side="right" title="Run #4821">
   <Field label="Status"><Input readOnly value="waiting_approval" /></Field>
   <Field label="Started"><Input readOnly value="14:31" /></Field>
 </Drawer>`,
@@ -45,10 +50,17 @@ export default [
     name: "Filters that stay open while you read",
     description: "Filters on the left, results on the right. A dialog would cover the results the filters are changing, which is the one thing a filter panel must not do.",
     uses: ["Drawer", "Select", "Button"],
-    code: `<Drawer open={open} onClose={close} side="left" title="Filters">
-  <Field label="Status"><Select>…</Select></Field>
-  <Field label="Owner"><Select>…</Select></Field>
-  <Button variant="primary" fullWidth onClick={apply}>Apply</Button>
+    code: `<Button variant="outline" leadingIcon="funnel" onPress={() => setOpen(true)}>Filters</Button>
+
+<Drawer open={open} onClose={() => setOpen(false)} side="left" title="Filters">
+  <Field label="Status">
+    <Select defaultValue="any" items={[{value: "any", label: "Any status"},
+      {value: "running", label: "Running"}, {value: "failed", label: "Failed"}]} />
+  </Field>
+  <Field label="Owner">
+    <Select defaultValue="anyone" items={[{value: "anyone", label: "Anyone"}, {value: "me", label: "Me"}]} />
+  </Field>
+  <Button variant="primary" fullWidth onPress={() => setOpen(false)}>Apply</Button>
 </Drawer>`,
     render: () => h(ComJanela, {
       gatilho: (abrir) => h(Button, {variant: "outline", leadingIcon: "funnel", onClick: abrir}, "Filters"),

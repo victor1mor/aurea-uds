@@ -137,7 +137,7 @@
       "name": "variant",
       "type": "ButtonVariant | danger-soft",
       "default": "ghost",
-      "description": "Same variants as Button. Ghost by default, so a row of them stays quiet. `secondary` is the neutral fill with the emphasis label (the brand colour in the dark theme, the text colour in the light one); `tertiary` the neutral fill with the plain label."
+      "description": "Same variants as Button. Ghost by default, so a row of them stays quiet. `secondary` is the neutral fill with the emphasis label (the brand color in the dark theme, the text color in the light one); `tertiary` the neutral fill with the plain label."
     },
     {
       "name": "appearance",
@@ -149,7 +149,7 @@
       "name": "tone",
       "type": "neutral | brand | danger | success | warning | info",
       "default": "neutral",
-      "description": "Inherited from Button. What the colour means; every combination exists."
+      "description": "Inherited from Button. What the color means; every combination exists."
     },
     {
       "name": "onPress",
@@ -245,7 +245,7 @@
       "name": "glow",
       "type": "boolean",
       "default": "—",
-      "description": "A finish the app chooses: under the primary button, a soft glow in its own colour at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web and native."
+      "description": "A finish the app chooses: under the primary button, a soft glow in its own color at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web and native."
     },
     {
       "name": "ring",

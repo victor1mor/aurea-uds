@@ -17,6 +17,12 @@ em inglês e ficam como estão: são registro.
 
 ## [Unreleased]
 
+### O registro da 0.118.0 (29/12/2026)
+
+- **A 0.118.0 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #223: nenhum componente e
+  nenhuma frase novos.
+- Não muda nenhum pacote publicado.
+
 ### O registro da 0.117.0 (29/12/2026)
 
 - **A 0.117.0 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #222: nenhum componente e
@@ -554,7 +560,50 @@ como deveria funcionar"*.
 
 ---
 
+## [0.119.0] — 2026-12-30
+
+**A terceira e última parte dos consertos da verificação de prontidão da 1.0** (27/12/2026): cinco nas peças e o resto no site. O que
+muda na tela foi aprovado pelo Victor na mostra, em 30/12/2026.
+
+### Adicionado
+
+- **`keywords` nos itens da `CommandPalette`** (web): palavras a mais que a busca lê e não mostra ("modal" para uma janela). O item que as
+  traz é procurado também pela descrição; sem elas, a busca continua só no nome.
+
+### Corrigido
+
+- **O código não aparece mais através do botão de copiar** (`@aurea-uds/core`, `CodeBlock`): o botão tem fundo opaco, da cor da caixa, e a
+  linha comprida sai de trás dele quando se rola até o fim. No toque, ele não passa da caixa de uma linha só.
+- **O foco do teclado não some atrás do topo preso nem da `BottomNav`** (`@aurea-uds/core`): a página deixa uma folga ao rolar, só com o foco
+  do teclado à vista (WCAG 2.4.11).
+- **O corpo que rola do `Dialog`, do `Drawer` e do `ConfirmDialog` entra no Tab** (web) quando não tem nada focável dentro. No Safari, quem só
+  usa o teclado não alcançava o texto.
+- **O `onToggle` do `AutomationCard` aceita o `set` do estado** (web, só o tipo): `onToggle={setEnabled}` não compilava.
+
+### Muda para quem usa
+
+- `@aurea-uds/contracts`: as descrições das fichas foram reescritas. Nenhum nome muda.
+
+### Site
+
+- **O código copiado funciona colado**: os 151 exemplos principais compilam e rodam num projeto novo do Vite, e o tipo importado sai com
+  `type`.
+- Exemplos: dez que estavam parados funcionam; em cinco o desenho voltou a ser o do código; um botão principal por exemplo; tabelas inteiras;
+  os três planos de preço alinhados; os padrões do `AppShell` com a lateral, numa tela reduzida e com o botão de tamanho real; assunto neutro.
+- A busca acha "modal", "login" e outras palavras que não estão no nome da peça.
+- Cada página com descrição, endereço oficial e imagem de compartilhamento; mapa do site, ícone de celular e manifesto.
+- Páginas menores e comprimidas; no celular, nomes, dicas e cores inteiros, e o Início com quatro peças soltas em vez de sete.
+- O texto público sem crase crua, sem número de decisão e com uma grafia só.
+
+### Travas novas na CI
+
+- `scripts/copia-cola.mjs`: o exemplo que não compila colado, ou que fica parado, reprova.
+- `scripts/texto-publico.mjs`: a página com cara de rascunho reprova.
+
 ## [0.118.0] — 2026-12-29
+
+✅ **Publicada em 29/12/2026, entre 19:31 e 19:32 (Brasília, medido no npm: `native` às 19:31, depois `react`, `contracts`, `core`, `fonts`, `icons` e
+`tokens` às 19:32), pela publicação em etapa, da junção do pedido #223** (`c2982f604`).
 
 **A segunda parte dos consertos da verificação de prontidão da 1.0** (27/12/2026): seis nas peças e nove no site. As mudanças do site
 foram aprovadas pelo Victor na bancada, em 29/12/2026. Cada conserto tem a prova que reprova na 0.117.0.
@@ -9176,7 +9225,7 @@ here because the next release must not go out without the privacy fix below bein
 
 ### Changed
 
-- **The consumer inventory was renamed to [`CONSUMIDOR-1.md`](docs/CONSUMIDOR-1.md)** and generalized,
+- **The consumer inventory was renamed to `CONSUMIDOR-1.md` (fora do repositório)** and generalized,
   with the product, repository and domain vocabulary removed — the old filename carried the product
   name, so it could not stay. What a design system needs from that inventory — how many screens,
   which UI pieces, how many uses, which gaps — survives without the name.
@@ -9489,7 +9538,7 @@ which side each piece came from where that matters.
 
 - **`BottomNav`** — the bar an application's top-level navigation lives in on a phone. Aurea had
   `Topbar` and `Sidebar`, and both are desktop vocabulary; this was the structural gap measured in
-  [`CONSUMIDOR-1.md`](docs/CONSUMIDOR-1.md) §4.1 against a real consumer.
+  `CONSUMIDOR-1.md` (fora do repositório) §4.1 against a real consumer.
 
   It takes the **same `SidebarItem` type** as `Sidebar` — one list feeds the sidebar on a desktop
   and the bar on a phone, because two lists of one menu drift apart. A nested `items` is ignored:

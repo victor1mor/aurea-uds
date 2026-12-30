@@ -1,6 +1,6 @@
 # Link
 
-Link is a text link: medium weight in the link colour, with no underline until the pointer rests on it. external opens in a new tab and shows the arrow; disabled does not navigate.
+Link is a text link: medium weight in the link color, with no underline until the pointer rests on it. external opens in a new tab and shows the arrow; disabled does not navigate.
 
 ## Usage
 
@@ -57,7 +57,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `href` | `string` | — | Where it goes. |
-| `external` | `boolean` | false | Opens in a new tab (target="_blank", rel="noopener noreferrer") and shows the reference library's arrow, drawn by CSS mask. A screen reader hears that it opens in a new tab, in visually hidden text. |
+| `external` | `boolean` | false | Opens in a new tab (target="_blank", rel="noopener noreferrer") and shows an arrow, drawn by CSS mask. A screen reader hears that it opens in a new tab, in visually hidden text. |
 | `externalLabel` | `string` | "(opens in a new tab)" | What a screen reader hears after the text of an external link. Pass it in the app's language. |
 | `disabled` | `boolean` | false | Does not navigate: rendered without href and with aria-disabled. |
 | `children` | `ReactNode` | — | The link text. |

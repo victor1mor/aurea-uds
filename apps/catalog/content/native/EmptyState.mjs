@@ -30,7 +30,7 @@ export default {
   install: 'import {EmptyState} from "@aurea-uds/native";',
   api: {
     icon: "The glyph, in a round 64 frame. Defaults to `file`. Your app's own drawing goes here too.",
-    state: "Universal state. It paints no colour — an empty view is already neutral. Without a description, the state's sentence from the strings table is the description.",
+    state: "Universal state. It paints no color — an empty view is already neutral. Without a description, the state's sentence from the strings table is the description.",
     style: "Style for the outer View.",
     testID: "Test id of the root.",
   },

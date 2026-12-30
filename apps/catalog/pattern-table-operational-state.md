@@ -1,6 +1,6 @@
 # Operational state
 
-A Status per row instead of a coloured cell: the condition is spelled out, not encoded in a fill.
+A Status per row instead of a colored cell: the condition is spelled out, not encoded in a fill.
 
 ## Usage
 

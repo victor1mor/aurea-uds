@@ -13,6 +13,9 @@ import {createHash} from "node:crypto";
 import {cpSync, mkdirSync, readdirSync, readFileSync, rmSync, statSync, writeFileSync} from "node:fs";
 import {dirname, join, relative, resolve} from "node:path";
 import {fileURLToPath} from "node:url";
+// O que o site diz de si (item 48): o cabeçalho de cada página, o mapa, os ícones, o manifesto e os links sem `.html`.
+import {apresentar, dataDaVersao} from "./apresentacao.mjs";
+import {enxugar} from "./enxugar-site.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const origem = join(raiz, "apps", "catalog");
@@ -27,6 +30,9 @@ const argProva = process.argv.indexOf("--prova");
 /** Recurso de outro endereço numa página ou folha (o mesmo do check 45): o que a trava recusa. Link (<a href>) não conta. */
 export function recursosExternos(texto) {
   const achados = [];
+  // O endereço oficial (`canonical`) do PRÓPRIO domínio não é recurso: o navegador não o baixa (item 48). O de outro
+  // domínio continua reprovando.
+  texto = texto.replace(/<link rel="canonical" href="https:\/\/aureauds\.dev\/[^"]*">/g, "");
   const tag = /<(script|link|img|iframe|source|video|audio|embed|object)\b[^>]*?\b(src|href|data)\s*=\s*["']\s*(https?:)?\/\/[^"']+/gi;
   const css = /url\(\s*["']?\s*(https?:)?\/\/[^)"']+/gi;
   const imp = /@import\s+(url\()?\s*["']?\s*(https?:)?\/\//gi;
@@ -35,10 +41,10 @@ export function recursosExternos(texto) {
   return achados;
 }
 
-/** O `_headers` do site (Workers, arquivos estáticos): o padrão da Cloudflare mais `no-transform`. */
+/** O `_headers` do site (Workers, arquivos estáticos): o padrão da Cloudflare, escrito. */
 // E os textos para assistentes de IA (lote U, SITE-06) com o tipo e o `charset` escritos: a documentação da Cloudflare
 // diz só que o tipo sai da extensão, sem falar de `charset` — e sem ele um "—" pode chegar quebrado.
-export const CABECALHOS = "/*\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n"
+export const CABECALHOS = "/*\n  Cache-Control: public, max-age=0, must-revalidate\n"
   + "/*.md\n  Content-Type: text/markdown; charset=utf-8\n"
   + "/*.txt\n  Content-Type: text/plain; charset=utf-8\n";
 
@@ -69,26 +75,21 @@ export function cabecalhos(resumos) {
     "style-src 'self' 'unsafe-inline'", "img-src 'self' data: blob:", "font-src 'self' data:", "media-src 'self' data: blob:",
     "connect-src 'self' data: blob:", "worker-src 'self' blob: data:", "frame-src 'self'", "frame-ancestors 'self'",
     "object-src 'none'", "base-uri 'self'", "form-action 'self'", "upgrade-insecure-requests"].join("; ");
-  return "/*\n  Cache-Control: public, max-age=0, must-revalidate, no-transform\n"
+  return "/*\n  Cache-Control: public, max-age=0, must-revalidate\n"
     + `  Content-Security-Policy: ${csp}\n`
     + "  Strict-Transport-Security: max-age=31536000; includeSubDomains\n"
     + "  X-Content-Type-Options: nosniff\n"
     + "  X-Frame-Options: SAMEORIGIN\n"
     + "  Referrer-Policy: strict-origin-when-cross-origin\n"
     + "  Permissions-Policy: camera=(), microphone=(), geolocation=(), payment=(), usb=(), serial=(), hid=(), fullscreen=(self), web-share=(self), clipboard-write=(self)\n"
-    + CABECALHOS.split("\n").slice(2).join("\n")
-    + ASSETS_COMPRIMIDOS;
+    + CABECALHOS.split("\n").slice(2).join("\n");
 }
 
-/** O SITE COMPRIMIDO (lote 112, 27/11/2026; decisão do Victor de 24/11, "a distribuição"). O `no-transform` da regra geral
- *  impede a Cloudflare de comprimir — a documentação dela diz isso com essas palavras ("prevents Cloudflare from altering
- *  compression"), e o site saía inteiro sem compressão: medido em aureauds.dev, a folha com 1,44 MB e o script das caixas
- *  vivas com 1,86 MB, com `Accept-Encoding: br, gzip`. A injeção que o `no-transform` barra só acontece em PÁGINA (HTML);
- *  os arquivos de apoio (`/assets/*`: CSS, JS, desenhos) perdem o `no-transform` e ganham a compressão da Cloudflare. A
- *  regra vem DEPOIS da geral e solta o cabeçalho (`! Cache-Control`) antes de escrevê-lo de novo: na ordem inversa, os
- *  dois valores se juntariam com vírgula (a documentação de `_headers` dos Workers, "Detach a header"). */
-export const ASSETS_COMPRIMIDOS = "/assets/*\n  ! Cache-Control\n  Cache-Control: public, max-age=0, must-revalidate\n";
-
+/** O SITE COMPRIMIDO. O `no-transform` impede a Cloudflare de comprimir (a documentação dela: "prevents Cloudflare from altering
+ *  compression"). O lote 112 (27/11/2026) o tirou dos arquivos de apoio e o deixou nas páginas, para barrar o script de
+ *  estatística que ela injetava em HTML — e a página do `Button` saía com 467 KB onde cabem 70. Desde 06/11/2026 a política de
+ *  segurança acima só deixa rodar script do próprio domínio, a estatística está desligada no painel, e o `--conferir` reprova o
+ *  site publicado que puxar recurso de fora. Por isso ele saiu das páginas também (item 52, 30/12/2026). */
 function arquivos(dir) {
   return readdirSync(dir).flatMap((n) => {
     const p = join(dir, n);
@@ -131,13 +132,16 @@ if (isMain && conferir > 0) {
   for (const d of ["assets", "embeds"]) cpSync(join(origem, d), join(destino, d), {recursive: true});
   // A Cloudflare INJETA um script dela (Web Analytics, `static.cloudflareinsights.com`) nas páginas
   // que um navegador pede — medido em aureauds.dev em 01/10/2026: o `curl` comum não via, o de
-  // navegador via. É recurso de fora, e a trava proíbe. O `no-transform` impede a injeção pelo lado
-  // do site, mesmo que alguém religue a estatística no painel. O resto é o padrão da Cloudflare.
+  // navegador via. É recurso de fora, e a trava proíbe. Quem a barra é a
+  // política de segurança (`cabecalhos`), mesmo que alguém religue a estatística no painel; e o `--conferir` acusa.
+  const prova = argProva > 0 ? JSON.parse(readFileSync(resolve(process.argv[argProva + 1]), "utf8"))
+    : {origem: "checkout", versao: JSON.parse(readFileSync(join(raiz, "packages/react/package.json"), "utf8")).version};
+  // O que o site diz de si (item 48), ANTES dos cabeçalhos de segurança: ele reescreve as páginas.
+  apresentar(destino, {logos: join(origem, "assets/logo"), data: dataDaVersao(readFileSync(join(raiz, "CHANGELOG.md"), "utf8"), prova.versao)});
+  await enxugar(destino);
   // E os cabeçalhos de segurança, com o resumo de cada script embutido das páginas que vão sair (`cabecalhos`, acima).
   const htmls = arquivos(destino).filter((f) => f.endsWith(".html")).map((f) => readFileSync(f, "utf8"));
   writeFileSync(join(destino, "_headers"), cabecalhos(resumosDosScripts(htmls)));
-  const prova = argProva > 0 ? JSON.parse(readFileSync(resolve(process.argv[argProva + 1]), "utf8"))
-    : {origem: "checkout", versao: JSON.parse(readFileSync(join(raiz, "packages/react/package.json"), "utf8")).version};
   writeFileSync(join(destino, "aurea-pacotes.json"), JSON.stringify(prova, null, 2) + "\n");
 
   const todos = arquivos(destino);

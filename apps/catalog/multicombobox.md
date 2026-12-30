@@ -10,7 +10,7 @@ import {MultiCombobox} from "@aurea-uds/react";
 
 ```tsx
 import {useState} from "react";
-import {ComboboxOption, MultiCombobox} from "@aurea-uds/react";
+import {type ComboboxOption, MultiCombobox} from "@aurea-uds/react";
 
 export function Example() {
   const [tags, setTags] = useState<ComboboxOption[]>([]);
@@ -104,7 +104,7 @@ The same route as Combobox: aria-invalid and aria-describedby go to the input, w
 
 ```tsx
 import {useState} from "react";
-import {Button, ComboboxOption, MultiCombobox, Text} from "@aurea-uds/react";
+import {Button, type ComboboxOption, MultiCombobox, Text} from "@aurea-uds/react";
 
 export function Example() {
   const [topics, setTopics] = useState<ComboboxOption[]>([]);

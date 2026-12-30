@@ -46,7 +46,7 @@
     "role": "table",
     "apg": "table",
     "keyboard": [],
-    "notes": "A comparison is plain HTML with Aurea's skin, so a screen reader gets real table semantics: each item is a <th scope=\"col\">, each row is named by a <th scope=\"row\"> (body text, not a column label), and a group of rows is a <tbody> that opens with a <th scope=\"rowgroup\" colSpan> band. The best value is <td data-best> (bold) and must also say so in TEXT — put a Badge reading 'Best' in the cell: colour alone says nothing to someone who cannot see it (WCAG 1.4.1). differencesOnly hides the rows the page marked <tr data-same> with display:none, so they leave the accessibility tree too; the switch that turns it on belongs to the page. The pinned parts do not move focus or add keys: the scroll box is still the one focusable region it always was."
+    "notes": "A comparison is plain HTML with Aurea's skin, so a screen reader gets real table semantics: each item is a <th scope=\"col\">, each row is named by a <th scope=\"row\"> (body text, not a column label), and a group of rows is a <tbody> that opens with a <th scope=\"rowgroup\" colSpan> band. The best value is <td data-best> (bold) and must also say so in TEXT — put a Badge reading 'Best' in the cell: color alone says nothing to someone who cannot see it (WCAG 1.4.1). differencesOnly hides the rows the page marked <tr data-same> with display:none, so they leave the accessibility tree too; the switch that turns it on belongs to the page. The pinned parts do not move focus or add keys: the scroll box is still the one focusable region it always was."
   },
   "dependencies": {
     "engine": null,

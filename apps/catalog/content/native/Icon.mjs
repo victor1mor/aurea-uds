@@ -24,8 +24,8 @@ export default {
   api: {
     name: "A glyph name from the icon registry (the one AureaProvider receives), or the drawing itself (an AureaIcon component). A name not in the registry draws nothing and warns in development.",
     size: "sm (16), md (20, the default), lg (24), xl (32), or a number in dp.",
-    weight: "fill draws the filled form — the key <name>-fill in the registry, the one the chosen item uses (ADR-0053). bold is the key <name>-bold; today only x has it. Without the key in the registry, the regular glyph draws.",
-    color: "The colour, as a value. The default is the theme's text colour: React Native has no currentColor and no cascade.",
+    weight: "fill draws the filled form — the key <name>-fill in the registry, the one the chosen item uses. bold is the key <name>-bold; today only x has it. Without the key in the registry, the regular glyph draws.",
+    color: "The color, as a value. The default is the theme's text color: React Native has no currentColor and no cascade.",
     icons: "A local registry, for when there is none in context — or to replace the provider's for this icon.",
     label: "What the screen reader says. Without it the icon is decorative and leaves the accessibility tree — right when a text beside it says the same.",
   },
@@ -45,8 +45,8 @@ export default {
       codigo: v => v === "bold" ? `<Icon name="x" weight="bold" />` : `<Icon name="star" weight="${v}" />`,
       peca: v => h(Icon, {name: v === "bold" ? "x" : "star", weight: v})}),
     {
-      title: "Colour",
-      description: "The colour is a value. Read it from the theme with useAureaTokens, so it follows light and dark.",
+      title: "Color",
+      description: "The color is a value. Read it from the theme with useAureaTokens, so it follows light and dark.",
       code: `const t = useAureaTokens();
 <Icon name="heart" weight="fill" color={t.color.danger400} label="Liked" />
 <Icon name="star" weight="fill" color={t.color.primary} label="Starred" />

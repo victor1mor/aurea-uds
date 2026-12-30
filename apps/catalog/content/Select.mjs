@@ -89,7 +89,7 @@ export default {
     },
     {
       title: "Your own arrow, or none",
-      description: "chevron puts a sprite name or the app's own drawing in place of the usual arrow, in the muted colour; "
+      description: "chevron puts a sprite name or the app's own drawing in place of the usual arrow, in the muted color; "
         + "false leaves the trigger with no arrow. The same prop as the native package.",
       code: `<Field label="Sort by"><Select chevron="sort-ascending">…</Select></Field>
 <Field label="Sort by"><Select chevron={false}>…</Select></Field>`,

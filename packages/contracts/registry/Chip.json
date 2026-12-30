@@ -3,7 +3,7 @@
   "category": "Data Display",
   "layer": "Component",
   "maturity": "Stable",
-  "summary": "Another name for Badge, for those who know this piece as a chip. Identical in everything: the same props, the same look, the same behaviour.",
+  "summary": "Another name for Badge, for those who know this piece as a chip. Identical in everything: the same props, the same look, the same behavior.",
   "icon": "tag",
   "platforms": {
     "web": "stable",
@@ -97,7 +97,7 @@
   "a11y": {
     "role": null,
     "keyboard": [],
-    "apg": "No APG pattern and no role: a badge is a <span> of text, and native semantics are the right answer. Colour is never the only signal — the word inside carries the meaning, so a badge read aloud says the same thing it shows. It is not focusable and has no keyboard interaction; a badge you can click is a Button."
+    "apg": "No APG pattern and no role: a badge is a <span> of text, and native semantics are the right answer. Color is never the only signal — the word inside carries the meaning, so a badge read aloud says the same thing it shows. It is not focusable and has no keyboard interaction; a badge you can click is a Button."
   },
   "dependencies": {
     "engine": null,
@@ -118,31 +118,31 @@
       "name": "variant",
       "type": "neutral | primary | info | success | warning | danger | running | paused | offline | review | red | orange | green | teal | cyan | blue | violet | pink",
       "default": "neutral",
-      "description": "Tone of the label. The four operational ones exist because the state of a job is metadata as often as it is a condition; when it is a condition standing on its own, use Status. The eight colour names (red, orange, green, teal, cyan, blue, violet, pink) are CATEGORIES, not states — they mark a group (a section, a type of item) and say nothing about health. They skip yellow, which belongs to the brand, and pass AA in both themes in all three emphases. Pair the colour with a word or a leading icon: colour alone is never the label."
+      "description": "Tone of the label. The four operational ones exist because the state of a job is metadata as often as it is a condition; when it is a condition standing on its own, use Status. The eight color names (red, orange, green, teal, cyan, blue, violet, pink) are CATEGORIES, not states — they mark a group (a section, a type of item) and say nothing about health. They skip yellow, which belongs to the brand, and pass AA in both themes in all three emphases. Pair the color with a word or a leading icon: color alone is never the label."
     },
     {
       "name": "tone",
       "type": "BadgeVariant",
       "default": "—",
-      "description": "The colour, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given."
+      "description": "The color, with the native package's name — the same names on web and native. The same axis as variant; it wins when both are given."
     },
     {
       "name": "emphasis",
       "type": "soft | outline | solid | flat",
       "default": "soft",
-      "description": "How loud the tone is. `soft` is the tinted pill you already know; `outline` is contour only; `solid` fills with the accent and is what a notification counter wants. All 36 combinations of variant × emphasis × theme were measured for contrast — the lowest is 5.6:1, and the skin spec keeps it that way. flat is the soft tone without the line around it, as the reference's chip."
+      "description": "How loud the tone is. `soft` is the tinted pill you already know; `outline` is contour only; `solid` fills with the accent and is what a notification counter wants. All 36 combinations of variant × emphasis × theme were measured for contrast — the lowest is 5.6:1, and the skin spec keeps it that way. flat is the soft tone without the line around it."
     },
     {
       "name": "size",
       "type": "xs | sm | md | lg",
       "default": "md",
-      "description": "`md` is the historical size and did not move, so nothing that already uses Badge changed. `xs` (16px, borderless) is the counter that rides on an icon — it is what BottomNav asks for; `sm` sits between them; `lg` is for a standalone label. Every size is its OWN class, never a contextual override: `geometry.spec` holds `.badge` to one height per page, and a rule that shrank it by context reproved — correctly. ANCHORED (with `anchor`), the badge is the 16px counter until you choose a size: then `sm` is 16, `md` 28 and `lg` 32, as in the native package and the reference library, with a single digit drawn as a circle."
+      "description": "`md` is the historical size and did not move, so nothing that already uses Badge changed. `xs` (16px, borderless) is the counter that rides on an icon — it is what BottomNav asks for; `sm` sits between them; `lg` is for a standalone label. Every size is its OWN class, never a contextual override: `geometry.spec` holds `.badge` to one height per page, and a rule that shrank it by context reproved — correctly. ANCHORED (with `anchor`), the badge is the 16px counter until you choose a size: then `sm` is 16, `md` 28 and `lg` 32, as in the native package, with a single digit drawn as a circle."
     },
     {
       "name": "dot",
       "type": "boolean",
       "default": "false",
-      "description": "A status dot before the text, inheriting the current colour. With `anchor` and nothing to show, the dot IS the badge — the plain 8px mark that means \"something new\"."
+      "description": "A status dot before the text, inheriting the current color. With `anchor` and nothing to show, the dot IS the badge — the plain 8px mark that means \"something new\"."
     },
     {
       "name": "leading / trailing",
@@ -178,7 +178,7 @@
       "name": "anchorShape",
       "type": "square | circle",
       "default": "square",
-      "description": "`circle` pulls the badge 14% back into the corner — the `overlap` of one of the references, and the number is theirs, measured in their source. Without it a counter on a round avatar floats off the edge."
+      "description": "`circle` pulls the badge 14% back into the corner. Without it a counter on a round avatar floats off the edge."
     },
     {
       "name": "invisible",

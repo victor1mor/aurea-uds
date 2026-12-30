@@ -4,7 +4,8 @@ import {createElement as h, useState} from "react";
 import {Avatar, Button, Card, Cluster, SkeletonGroup, Stack, Text, useAureaTokens} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
-const largura = {display: "grid", gap: "var(--space-4)", width: "min(24rem, 100%)", justifyItems: "start"};
+const largura = {display: "grid", gap: "var(--space-4)", width: "min(24rem, 100%)", justifyItems: "stretch"};
+const noComeco = (filho) => h("div", {style: {justifySelf: "start"}}, filho);
 const grade = {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(14rem, 1fr))", gap: "var(--space-4)", width: "100%"};
 
 // O cartão de uma pessoa: cada pedaço tem o seu esqueleto, do tamanho do que ele esconde.
@@ -23,7 +24,7 @@ function Alternavel() {
   const [carregando, setCarregando] = useState(true);
   return h("div", {style: largura},
     h(Pessoa, {carregando}),
-    h(Button, {appearance: "outline", onPress: () => setCarregando((c) => !c)}, carregando ? "Show the content" : "Load again"));
+    noComeco(h(Button, {appearance: "outline", onPress: () => setCarregando((c) => !c)}, carregando ? "Show the content" : "Load again")));
 }
 
 // O grupo feito só de esqueletos: com `isSkeletonOnly`, ele some inteiro quando acaba de carregar.
@@ -34,7 +35,7 @@ function SoEsqueletos() {
     h(Text, {weight: 600}, "Recent activity"),
     h(SkeletonGroup, {isLoading: carregando, isSkeletonOnly: true, style: {alignSelf: "stretch", gap: t.size.space3}},
       h(SkeletonGroup.Item, null), h(SkeletonGroup.Item, {width: "80%"}), h(SkeletonGroup.Item, {width: "60%"})),
-    h(Button, {appearance: "outline", onPress: () => setCarregando((c) => !c)}, carregando ? "Finish loading" : "Load again"));
+    noComeco(h(Button, {appearance: "outline", onPress: () => setCarregando((c) => !c)}, carregando ? "Finish loading" : "Load again")));
 }
 
 const CODIGO_PESSOA = (props) => `<SkeletonGroup${props}>

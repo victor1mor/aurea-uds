@@ -1,6 +1,6 @@
 # Heading
 
-A heading, h1 to h6. The level picks both the element and the size, as in the reference library.
+A heading, h1 to h6. The level picks both the element and the size.
 
 ## Usage
 
@@ -48,7 +48,7 @@ export function Example() {
 
 ### Tones
 
-The text colour, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.
+The text color, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.
 
 ```tsx
 import {Heading} from "@aurea-uds/react";
@@ -83,7 +83,7 @@ export function Example() {
       <Heading level={3} align="start">Heading, start</Heading>
       <Heading level={3} align="center">Heading, center</Heading>
       <Heading level={3} align="end">Heading, end</Heading>
-      <Heading level={3} align="justify">Heading, justify</Heading>
+      <Heading level={3} align="justify">Heading, justify — every line but the last reaches both edges of the box, so it takes a second line, and here it has one, to show what justify does</Heading>
     </>
   );
 }
@@ -117,9 +117,9 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | 1 | The heading level: it renders h1…h6 and takes that role's size (4xl down to base, semibold, tight leading). There is no separate size prop, as in the reference library — the level is the design. |
-| `color` | `"default" \| "muted"` | "default" | Two colours only, like the reference library: the text colour or the muted one. A closed list protects contrast — both pass AA on every Aurea surface. |
-| `tone` | `"default" \| "muted" \| "subtle" \| "primary" \| "link" \| "danger" \| "success" \| "warning" \| "info"` | — | The text colour, with the names of the native Text. The native Heading takes color instead (default or muted). link is for a real link only: the text colour with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text colour on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colours are the -400 pair. It wins over color when both are given. |
+| `level` | `1 \| 2 \| 3 \| 4 \| 5 \| 6` | 1 | The heading level: it renders h1…h6 and takes that role's size (4xl down to base, semibold, tight leading). There is no separate size prop — the level is the design. |
+| `color` | `"default" \| "muted"` | "default" | Two colors only: the text color or the muted one. A closed list protects contrast — both pass AA on every Aurea surface. |
+| `tone` | `"default" \| "muted" \| "subtle" \| "primary" \| "link" \| "danger" \| "success" \| "warning" \| "info"` | — | The text color, with the names of the native Text. The native Heading takes color instead (default or muted). link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. |
 | `weight` | `"normal" \| "medium" \| "semibold" \| "bold" \| "extrabold"` | — (the role's own) | Overrides the weight of the role. Headings are semibold and body text is regular by default. "extrabold" (800, --weight-extrabold) is for a cover title; the default title weight is still semibold. |
 | `align` | `"start" \| "center" \| "end" \| "justify"` | — (inherited) | Text alignment. start and end follow the writing direction, so the same value mirrors in RTL. |
 | `truncate` | `boolean` | false | One line, cut with an ellipsis. Turns the element into a block so the cut has a width to measure against. |

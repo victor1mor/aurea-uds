@@ -26,7 +26,7 @@ const radios = () => __instancias("Pressable").filter((p) => p.accessibilityRole
 const Planos = ({value, variant = "card" as const, onValueChange = () => {}}: {value: string; variant?: "card" | "list"; onValueChange?: (v: string) => void}) => (
   <Envolve>
     <RadioGroup label="Plano" variant={variant} value={value} onValueChange={onValueChange}>
-      <RadioGroup.Item value="gratis" label="Grátis" description="1 veículo" accessibilityLabel="Grátis, R$ 0" />
+      <RadioGroup.Item value="gratis" label="Grátis" description="1 projeto" accessibilityLabel="Grátis, R$ 0" />
       <RadioGroup.Item value="pro" label="Pro" description="Até 5 veículos" accessibilityLabel="Pro, R$ 9,90 por mês">
         <Text>R$ 9,90 por mês</Text>
       </RadioGroup.Item>

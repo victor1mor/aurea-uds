@@ -165,7 +165,7 @@ export function cartaoRelacionado(site, r) {
 // ── A PÁGINA DE UM ITEM (um padrão, um bloco): sem desenho próprio, segue a lista e a página de componente. Parte da
 // página de hoje (`base`, a do `itemPage`): o import, a caixa principal (`#preview`, viva, com o Code), a frase dela e o
 // texto do "Copy Markdown" são os mesmos; o resto é o arranjo do site B.
-export function itemDoGrupo(site, {base, area, arquivo, trilha, titulo, lede, selos, caminho: passos, usa, tituloDoUso}) {
+export function itemDoGrupo(site, {base, area, arquivo, trilha, titulo, lede, selos, caminho: passos, usa, tituloDoUso, larga = false}) {
   const {h, Fragment} = site;
   const raiz = base.node;
   const uso = achar(raiz, e => e.type === "section" && e.props?.id === "usage");
@@ -180,7 +180,8 @@ export function itemDoGrupo(site, {base, area, arquivo, trilha, titulo, lede, se
   if (rel.length) secoes.push({id: "related", label: "Related Components", node: secao(site, "related", "02", "Related Components", "Built with.",
     h("div", {className: "comp-relacionados"}, ...rel.map(r => cartaoRelacionado(site, r))))});
   const {prev, next} = site.vizinhos(area, arquivo);
-  const node = h("div", {className: "g1-b item-b"},
+  // `larga` (item 55): o exemplo é a tela de um app e precisa da página inteira, como as receitas (`_larga.css`, a forma A).
+  const node = h("div", {className: larga ? "g1-b g1-largo item-b" : "g1-b item-b", ...(larga ? {"data-pagina-larga": ""} : {})},
     abertura(site, {trilha, titulo, lede, acoes: site.acoesDaPagina(false, "md"), selos: h(Fragment, null, ...selos),
       extra: passos ? caminho(site, passos) : null}),
     ...secoes.map(s => h(Fragment, {key: s.id}, s.node)),

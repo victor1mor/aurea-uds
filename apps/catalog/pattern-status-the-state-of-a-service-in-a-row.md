@@ -1,6 +1,6 @@
 # The state of a service, in a row
 
-A coloured dot plus a word. The word is mandatory: colour alone fails for a third of readers, and green and amber are the pair people confuse most.
+A colored dot plus a word. The word is mandatory: color alone fails for a third of readers, and green and amber are the pair people confuse most.
 
 ## Usage
 

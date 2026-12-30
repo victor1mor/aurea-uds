@@ -80,7 +80,7 @@
       "name": "destructive",
       "type": "boolean",
       "default": "false",
-      "description": "Turns the confirm button danger. Use it when the action destroys data — not for merely important ones, or the colour stops meaning anything."
+      "description": "Turns the confirm button danger. Use it when the action destroys data — not for merely important ones, or the color stops meaning anything."
     },
     {
       "name": "onConfirm",
@@ -92,19 +92,19 @@
       "name": "onCancel",
       "type": "() => void",
       "default": "—",
-      "description": "REQUIRED. Fires on the cancel button. Neither Escape nor a click outside closes this dialog (as in the reference library) — that is the difference from Dialog, and it is why an accidental click cannot answer for the user."
+      "description": "REQUIRED. Fires on the cancel button. Neither Escape nor a click outside closes this dialog — that is the difference from Dialog, and it is why an accidental click cannot answer for the user."
     },
     {
       "name": "icon",
       "type": "IconName",
       "default": "—",
-      "description": "An icon in a 40 circle above the title, as in the reference library's alert dialog."
+      "description": "An icon in a 40 circle above the title."
     },
     {
       "name": "iconTone",
       "type": "\"neutral\" | \"brand\" | \"info\" | \"success\" | \"warning\" | \"danger\"",
       "default": "destructive ? \"danger\" : \"neutral\"",
-      "description": "The circle's colour. Left out, it follows destructive."
+      "description": "The circle's color. Left out, it follows destructive."
     },
     {
       "name": "placement",

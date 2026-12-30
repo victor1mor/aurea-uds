@@ -12,6 +12,6 @@ import {Progress} from "@aurea-uds/react";
 import {Progress} from "@aurea-uds/react";
 
 export function Example() {
-  return <Progress value={64} label="Uploading" />;
+  return <Progress value={64} label="Uploading" showLabel />;
 }
 ```

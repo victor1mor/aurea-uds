@@ -7,7 +7,7 @@ const row = {display: "flex", alignItems: "center", gap: "var(--space-3)"};
 export default {
   description:
     "Range is a value picked along a line: volume, opacity, a threshold. It is the native input, " +
-    "themed by tokens — the drag, the arrow keys and the touch behaviour are the platform's. Use it " +
+    "themed by tokens — the drag, the arrow keys and the touch behavior are the platform's. Use it " +
     "when the approximate value is the point; when the exact number matters, pair it with a field.",
 
   install: 'import {Range, Field} from "@aurea-uds/react";',
@@ -15,7 +15,7 @@ export default {
   features: [
     "For the drawn slider — label and value on top, the fill, a range of two thumbs, formatted values — use Slider. Range is the browser's own control, with the change event.",
     "Native input: dragging, arrow keys, Home and End all work without a line of our JS.",
-    "The thumb and the track wear the tokens — the accent colour is the brand's, in both themes.",
+    "The thumb and the track wear the tokens — the accent color is the brand's, in both themes.",
     "min, max and step pass through; the browser enforces them.",
     "Show the number next to it when the value is meant to be read, not only felt.",
     "Two thumbs (a min–max band) is not this component: use two fields until a real demand appears.",

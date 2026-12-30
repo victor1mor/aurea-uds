@@ -67,11 +67,11 @@ describe("AUR-009/010 · cada nome sai pela porta que o pacote exporta", () => {
   });
 
   it("a peça do app sai de ./your-app, com a linha que diz que é do app; o nome desconhecido volta em `faltam`", () => {
-    expect("InvoiceTable" in PECAS_DO_APP).toBe(true);
-    const {linhas, doApp, faltam} = linhasDeImport(["Button", "InvoiceTable", "PecaQueNaoExiste"], mapa);
-    expect(doApp).toEqual(["InvoiceTable"]);
+    expect("RouterLink" in PECAS_DO_APP).toBe(true);
+    const {linhas, doApp, faltam} = linhasDeImport(["Button", "RouterLink", "PecaQueNaoExiste"], mapa);
+    expect(doApp).toEqual(["RouterLink"]);
     expect(faltam).toEqual(["PecaQueNaoExiste"]);
-    expect(linhas.at(-1)).toBe(`import {InvoiceTable} from "${PORTA_DO_APP}";`);
-    expect(linhas.join("\n")).not.toMatch(/InvoiceTable[^\n]*@aurea-uds/);
+    expect(linhas.at(-1)).toBe(`import {RouterLink} from "${PORTA_DO_APP}";`);
+    expect(linhas.join("\n")).not.toMatch(/RouterLink[^\n]*@aurea-uds/);
   });
 });

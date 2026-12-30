@@ -51,7 +51,7 @@ function Paleta({rotulo, inicial = "", atalho = false}) {
       mostrados.length
         ? h("div", {className: "menu"}, ...mostrados.map((c) =>
           h("button", {key: c.label, className: "menu-item", type: "button", onClick: () => { fecha(); c.run(); }},
-            h("span", null, c.label), c.keys ? h(A.Kbd, null, c.keys) : null)))
+            h("span", null, c.label), c.keys ? h("span", {className: "menu-item-trailing"}, h(A.Kbd, null, c.keys)) : null)))
         : h(A.EmptyState, {titleAs: "p", icon: "magnifying-glass", title: "No command matches",
           description: "Try a shorter word."})));
 }
@@ -83,7 +83,7 @@ ${antes}
     ? <div className="menu">
         {shown.map(c => (
           <button key={c.label} className="menu-item" type="button" onClick={() => { close(); c.run(); }}>
-            <span>{c.label}</span>{c.keys && <Kbd>{c.keys}</Kbd>}
+            <span>{c.label}</span>{c.keys && <span className="menu-item-trailing"><Kbd>{c.keys}</Kbd></span>}
           </button>
         ))}
       </div>

@@ -16,7 +16,7 @@ export function Example() {
     <MediaPlayer
       kind="video"
       title="Aurea in ninety seconds"
-      subtitle="Product tour · 1:30"
+      subtitle="Product tour"
       poster="/poster.jpg"
       src="/tour.mp4"
     />

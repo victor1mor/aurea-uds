@@ -33,7 +33,7 @@
   "a11y": {
     "role": null,
     "keyboard": [],
-    "apg": "No APG pattern: it is a <form> with a text input and a submit button, and native semantics deliver the behaviour — Enter submits because the form does, not because we listened for a key. The input always has an aria-label, since a placeholder disappears the moment you type and so cannot be a name."
+    "apg": "No APG pattern: it is a <form> with a text input and a submit button, and native semantics deliver the behavior — Enter submits because the form does, not because we listened for a key. The input always has an aria-label, since a placeholder disappears the moment you type and so cannot be a name."
   },
   "dependencies": {
     "engine": null,

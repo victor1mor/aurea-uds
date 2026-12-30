@@ -51,6 +51,6 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `state` | `"idle" \| "thinking" \| "running" \| "paused" \| "error" \| "completed"` | "idle" | The six states come measured from the reference, not invented here. Each maps to a Status variant instead of a loose colour: the reference writes `text-yellow-500` inside the component, and colour inside a component is what this design system forbids. |
+| `state` | `"idle" \| "thinking" \| "running" \| "paused" \| "error" \| "completed"` | "idle" | Six states. Each maps to a Status variant instead of a loose color: writing `text-yellow-500` inside the component would fix the color there, and color inside a component is what this design system forbids. |
 | `label` | `ReactNode` | — | Overrides the built-in wording. The default is translated; replace it when your domain calls the state something else. |
 | `className` | `string` | — | On the status element. |

@@ -19,11 +19,11 @@ const opcoes = (fechar) => h(Stack, null,
 
 export default {
   install: 'import {BottomSheet} from "@aurea-uds/native";',
-  description: "The sheet that rises from the bottom, where the thumb is. It has no web counterpart: on a phone held in one hand, a centred dialog puts the choices where they are hardest to reach.",
+  description: "The sheet that rises from the bottom, where the thumb is. It has no web counterpart: on a phone held in one hand, a centered dialog puts the choices where they are hardest to reach.",
   api: {
     open: "Required. You own the state.",
     title: "The sheet's name, as a header. Optional here, and only here: a short sheet of options sometimes has none on screen.",
-    children: "The content. Inside, fields take the grey of a white surface.",
+    children: "The content. Inside, fields take the gray of a white surface.",
     onClose: "Required. Called on a tap on the backdrop, on Android's Back button and when the sheet is dragged down past a third of its height (at least 80) or flicked down.",
     grabber: "Shows the handle on top. On by default; turn it off with draggable, or it promises a gesture that does not exist.",
     draggable: "Dragging down closes. On by default; letting go before a third of the height brings the sheet back. Turn it off when the content scrolls sideways.",

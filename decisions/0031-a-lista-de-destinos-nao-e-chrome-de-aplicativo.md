@@ -2,7 +2,7 @@
 
 - **Data:** 18/08/2026
 - **Estado:** aceita
-- **Fecha:** o §4.3 do [`CONSUMIDOR-1.md`](../docs/CONSUMIDOR-1.md) — a **última** lacuna
+- **Fecha:** o §4.3 do `CONSUMIDOR-1.md` (fora do repositório) — a **última** lacuna
 - **Autoria:** medição do Opus, sob autorização explícita do Victor em 18/08/2026
 
 ## Contexto

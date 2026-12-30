@@ -32,8 +32,8 @@ export default {
       render: () => coluna(TIPOS.map(v => h(Heading, {"aria-level": 3, key: v, type: v}, `Heading ${v}`))),
     },
     {
-      title: "Colours",
-      description: "Two only: the text colour or the muted one.",
+      title: "Colors",
+      description: "Two only: the text color or the muted one.",
       code: ["default", "muted"].map(v => `<Heading type="h4" color="${v}">color ${v}</Heading>`).join("\n"),
       render: () => coluna(["default", "muted"].map(v => h(Heading, {"aria-level": 3, key: v, type: "h4", color: v}, `color ${v}`))),
     },

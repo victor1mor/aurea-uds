@@ -45,6 +45,18 @@ export type DialogPlacement="auto"|"center"|"top"|"bottom";
 export type DialogIconTone="neutral"|"brand"|"info"|"success"|"warning"|"danger";
 function IconeDaJanela({icon,tone}:{icon:IconName;tone:DialogIconTone}){
   return <span className={cx("dialog-icon",`dialog-icon-${tone}`)} aria-hidden="true"><Icon name={icon}/></span>}
+// O CORPO QUE ROLA ENTRA NO TAB (item 54 da prontidão da 1.0, 30/12/2026). Texto comprido sem nada focável dentro: quem só tem
+// teclado não alcançava a rolagem no Safari (o Chrome e o Firefox já põem no Tab, sozinhos, a caixa que rola assim). Vale só
+// enquanto rola e não tem focável; o foco de quem abre continua no X, que vem antes no documento.
+const FOCAVEL='a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,iframe,[contenteditable="true"],[tabindex]:not([tabindex="-1"])';
+function corpoQueRola(el:HTMLElement|null){
+  if(!el||typeof ResizeObserver==="undefined")return;
+  const medir=()=>{if(el.scrollHeight-el.clientHeight>1&&!el.querySelector(FOCAVEL))el.tabIndex=0;else if(el.ownerDocument.activeElement!==el)el.removeAttribute("tabindex")};
+  const tamanho=new ResizeObserver(medir);
+  const vigiar=()=>{tamanho.observe(el);for(const filho of el.children)tamanho.observe(filho);medir()};
+  const conteudo=new MutationObserver(vigiar);conteudo.observe(el,{childList:true,subtree:true});vigiar();
+  return()=>{tamanho.disconnect();conteudo.disconnect()};
+}
 // `scroll` (o lote 130, 01/12/2026 — o mesmo nome do nativo, no `Dialog` e no `Drawer`): o corpo rola (`true`, o padrão, como
 // sempre). `false` é para o conteúdo que já rola por conta própria (uma lista longa, uma conversa): o corpo não rola e dá a
 // altura que sobra ao conteúdo, que rola dentro dela — sem duas barras de rolagem, uma dentro da outra.
@@ -67,7 +79,7 @@ export function Dialog({open,title,children,footer,onClose,size="md",dismissible
       <BaseDialog.Popup ref={origin?nasce:undefined} className={cx("dialog",size!=="md"&&`dialog-${size}`)} data-placement={placement}>
         <BaseDialog.Close render={<CloseButton className="dialog-close" disabled={!dismissible}/>}/>
         <header className="dialog-header">{icon&&<IconeDaJanela icon={icon} tone={iconTone}/>}<BaseDialog.Title ref={titulo} render={<h2/>} className="dialog-heading">{title}</BaseDialog.Title></header>
-        <div className={cx("dialog-body",!scroll&&"dialog-body-static")}>{children}</div>{footer&&<footer className="dialog-footer">{footer}</footer>}
+        <div ref={scroll?corpoQueRola:undefined} className={cx("dialog-body",!scroll&&"dialog-body-static")}>{children}</div>{footer&&<footer className="dialog-footer">{footer}</footer>}
       </BaseDialog.Popup>
     </BaseDialog.Portal>
   </BaseDialog.Root>}
@@ -114,7 +126,7 @@ export function ConfirmDialog({open,title,description,confirmLabel,cancelLabel,d
       <BaseAlertDialog.Backdrop className="dialog-backdrop"/>
       <BaseAlertDialog.Popup className="dialog dialog-confirm" initialFocus={seguro} data-placement={placement}>
         <header className="dialog-header">{icon&&<IconeDaJanela icon={icon} tone={iconTone??(destructive?"danger":"neutral")}/>}<BaseAlertDialog.Title ref={titulo} render={<h2/>} className="dialog-heading">{title}</BaseAlertDialog.Title></header>
-        <BaseAlertDialog.Description className="dialog-body">{description}</BaseAlertDialog.Description>
+        <BaseAlertDialog.Description ref={corpoQueRola} className="dialog-body">{description}</BaseAlertDialog.Description>
         <footer className="dialog-footer">
           <Button ref={seguro} variant="tertiary" onClick={onCancel}>{cancelLabel??s.confirmCancel}</Button>
           <Button variant={destructive?"danger":"primary"} onClick={onConfirm}>{confirmLabel??s.confirmProceed}</Button>
@@ -157,7 +169,7 @@ export function Drawer({open,title,children,footer,onClose,side="bottom",scroll=
           <BaseDrawer.Close render={<CloseButton className="dialog-close"/>}/>
           {side==="bottom"&&alca}
           <header className="dialog-header"><BaseDrawer.Title render={<h2/>} className="dialog-heading">{title}</BaseDrawer.Title></header>
-          <BaseDrawer.Content className={cx("dialog-body",!scroll&&"dialog-body-static")}>{children}</BaseDrawer.Content>
+          <BaseDrawer.Content ref={scroll?corpoQueRola:undefined} className={cx("dialog-body",!scroll&&"dialog-body-static")}>{children}</BaseDrawer.Content>
           {footer&&<footer className="dialog-footer">{footer}</footer>}
           {side==="top"&&alca}
         </BaseDrawer.Popup>

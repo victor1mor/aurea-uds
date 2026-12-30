@@ -28,7 +28,7 @@ export function Example() {
 
 ### Risk
 
-How much the action can break. The word goes on the card; the colour only repeats it.
+How much the action can break. The word goes on the card; the color only repeats it.
 
 ```tsx
 import {HumanApproval} from "@aurea-uds/react";
@@ -68,7 +68,7 @@ export function Example() {
 | `title` | `ReactNode` | — | What is being asked for. Names the region for a screen reader when it is a string. |
 | `description` | `ReactNode` | — | What will happen if this is approved, in plain words. |
 | `details` | `Array<{ term: string; value: ReactNode }>` | — | The exact parameters, as a DataList and not as prose: whoever approves needs to read what will actually run, and a paragraph hides a file path in the middle of a sentence. |
-| `risk` | `"low" \| "medium" \| "high"` | — | Three steps, measured from the reference. |
+| `risk` | `"low" \| "medium" \| "high"` | — | Three steps. |
 | `reasoning` | `ReactNode` | — | Why the agent wants this. |
 | `deadline` | `ReactNode` | — | When the decision is due. Shown as text — expiry is yours to enforce, because only you know what happens when it lapses. |
 | `decision` | `"approved" \| "denied"` | — | Once decided, the pair of buttons becomes the RESULT instead of disappearing. Disappearing erases the trace of what the person chose, and that is the difference between a record and a tidy screen. |

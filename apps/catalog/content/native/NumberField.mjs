@@ -1,10 +1,10 @@
 // O NumberField do nativo no site (bloco 1, o grupo 1 — 23/10/2026). Todo valor das props do tipo em exemplo.
 // Cada exemplo guarda o próprio número: o − e o + andam um passo, e o texto digitado vira número quando o foco sai.
 import {createElement as h, useState} from "react";
-import {NumberField} from "../../../../packages/native/dist/index.js";
+import {Field, NumberField} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
-const coluna = {display: "grid", gap: "var(--space-4)", justifyItems: "start", width: "min(24rem, 100%)"};
+const coluna = {display: "grid", gap: "var(--space-4)", justifyItems: "stretch", width: "min(24rem, 100%)"};
 
 // O campo com o número guardado aqui: `props` vão para o NumberField.
 function Campo({inicio = 1, props}) {
@@ -51,8 +51,8 @@ export default {
     },
     cada({titulo: "Keyboards", descricao: "The keyboard a phone opens. In the browser numeric and number-pad ask for the numeric keypad and decimal-pad for the decimal one; numbers-and-punctuation has no browser equivalent and opens the text keyboard.",
       valores: ["numeric", "decimal-pad", "number-pad", "numbers-and-punctuation"], estilo: coluna,
-      codigo: v => `<NumberField keyboardType="${v}" label="keyboardType ${v}" value={value} onValueChange={setValue} />`,
-      peca: v => h(Campo, {props: {keyboardType: v, label: `keyboardType ${v}`}})}),
+      codigo: v => `<Field label="${v}">\n  <NumberField keyboardType="${v}" label="${v}" value={value} onValueChange={setValue} />\n</Field>`,
+      peca: v => h(Field, {label: v}, h(Campo, {props: {keyboardType: v, label: v}}))}),
     {
       title: "Limits and step",
       description: "min and max bound the value and turn off the button that would cross them; step is how much each press moves.",
@@ -62,13 +62,13 @@ export default {
     {
       title: "States",
       description: "readOnly shows the value without the buttons; disabled turns everything off; icons={false} removes the buttons and leaves the typing.",
-      code: `<NumberField label="Stock" value={12} readOnly />
-<NumberField label="Seats" value={3} disabled />
-<NumberField label="Year" value={year} onValueChange={setYear} icons={false} />`,
+      code: `<Field label="Stock"><NumberField label="Stock" value={12} readOnly /></Field>
+<Field label="Seats"><NumberField label="Seats" value={3} disabled /></Field>
+<Field label="Year"><NumberField label="Year" value={year} onValueChange={setYear} format={{useGrouping: false}} icons={false} /></Field>`,
       render: () => h("div", {style: coluna},
-        h(NumberField, {label: "Stock", value: 12, readOnly: true}),
-        h(NumberField, {label: "Seats", value: 3, disabled: true}),
-        h(Campo, {inicio: 2026, props: {label: "Year", icons: false}})),
+        h(Field, {label: "Stock"}, h(NumberField, {label: "Stock", value: 12, readOnly: true})),
+        h(Field, {label: "Seats"}, h(NumberField, {label: "Seats", value: 3, disabled: true})),
+        h(Field, {label: "Year"}, h(Campo, {inicio: 2026, props: {label: "Year", format: {useGrouping: false}, icons: false}}))),
     },
   ],
 };

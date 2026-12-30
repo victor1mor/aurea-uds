@@ -15,14 +15,15 @@
 //   render      — o elemento de verdade (Preview dogfooded)
 import {createElement as h} from "react";
 import {Avatar, Button, ButtonGroup, Checkbox, IconButton, Badge, Kbd, Switch, Toggle} from "../../../../packages/react/dist/index.js";
+import {PeriodoEscolhido, CODIGO_DO_PERIODO} from "../_botoes-vivos.mjs";
 
 // A moldura das provas de eixo responsivo: contêineres de largura FIXA, lado a lado, na mesma
 // viewport. É o que separa os dois mecanismos aos olhos — se as três colunas medissem igual,
 // o que existiria seria uma media query com outro nome.
-const caixa = (w) => ({inlineSize: w, background: "var(--surface-2)", borderRadius: "var(--radius-lg)",
+const caixa = (w) => ({inlineSize: w, maxInlineSize: "100%", background: "var(--surface-2)", borderRadius: "var(--radius-lg)",
   padding: "var(--space-3)", display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-2)"});
 const trio = (conteudo) => h("div", {style: {display: "flex", flexWrap: "wrap", alignItems: "flex-start", gap: "var(--space-4)"}},
-  ...[260, 520, 820].map((w) => h("div", {key: w, className: "container-scope", style: caixa(w)}, conteudo(w))));
+  ...[260, 420, 560].map((w) => h("div", {key: w, className: "container-scope", style: caixa(w)}, conteudo(w))));
 
 const row = {display: "flex", flexWrap: "wrap", alignItems: "center", gap: "var(--space-2)"};
 
@@ -97,8 +98,8 @@ export default [
     name: "Segmented range",
     description: "Coordinated set of the same control. Each button stays tabbable — that is what separates it from a Toolbar.",
     uses: ["ButtonGroup", "Button"],
-    code: '<ButtonGroup label="Range">\n  <Button>Day</Button>\n  <Button>Week</Button>\n  <Button>Month</Button>\n</ButtonGroup>',
-    render: () => h(ButtonGroup, {label: "Range"}, h(Button, null, "Day"), h(Button, null, "Week"), h(Button, null, "Month")),
+    code: CODIGO_DO_PERIODO,
+    render: () => h(PeriodoEscolhido),
   },
   {
     variant: "Primary",
@@ -165,7 +166,7 @@ export default [
   {
     variant: "Tone",
     name: "The two axes",
-    description: "Appearance is how much weight the box has; tone is what the colour means. The old names are shortcuts for pairs — variant=\"danger-outline\" and appearance/tone below render the same button.",
+    description: "Appearance is how much weight the box has; tone is what the color means. The old names are shortcuts for pairs — variant=\"danger-outline\" and appearance/tone below render the same button.",
     uses: ["Button"],
     code: '<Button appearance="outline" tone="danger">Delete</Button>\n<Button variant="danger-outline">Delete</Button>  {/* o mesmo */}',
     render: () => h("div", {style: row},
@@ -183,7 +184,7 @@ export default [
   {
     variant: "Tone",
     name: "Warning is not the brand",
-    description: "Amber, not the Aurea yellow. Until August 2026 the warning token resolved to the brand colour in dark theme — same pixels, two different meanings — so warning was not a tone at all. It has its own identity now, picked by measuring perceptual distance from both neighbours: the brand on one side, the destructive red on the other.",
+    description: "Amber, not the Aurea yellow. Until August 2026 the warning token resolved to the brand color in dark theme — same pixels, two different meanings — so warning was not a tone at all. It has its own identity now, picked by measuring perceptual distance from both neighbours: the brand on one side, the destructive red on the other.",
     uses: ["Button"],
     code: '<Button appearance="solid" tone="warning" leadingIcon="warning">Revoke access</Button>\n<Button variant="primary">Publish</Button>  {/* a marca, ao lado */}',
     render: () => h("div", {style: row},
@@ -195,13 +196,13 @@ export default [
     name: "Informational action in running text",
     description: "Info tone on the link appearance: a pointer to context that is neither a warning nor a commitment.",
     uses: ["Button"],
-    code: '<Button appearance="link" tone="info">Why is this blocked?</Button>',
-    render: () => h(Button, {appearance: "link", tone: "info"}, "Why is this blocked?"),
+    code: '<p>\n  The deploy is on hold. <Button appearance="link" tone="info">Why is this blocked?</Button>\n</p>',
+    render: () => h("p", null, "The deploy is on hold. ", h(Button, {appearance: "link", tone: "info"}, "Why is this blocked?")),
   },
   {
     variant: "Tone",
     name: "The same tone across appearances",
-    description: "One tone, four weights — and every cell exists. A tone never loses its filled form: each one owns a colour and the text colour that goes on top of it, chosen per theme and verified for AA contrast, exactly as the destructive tone always had.",
+    description: "One tone, four weights — and every cell exists. A tone never loses its filled form: each one owns a color and the text color that goes on top of it, chosen per theme and verified for AA contrast, exactly as the destructive tone always had.",
     uses: ["Button"],
     code: '<Button appearance="solid" tone="success">Approve</Button>\n<Button appearance="outline" tone="success">Approve</Button>\n<Button appearance="ghost" tone="success">Approve</Button>\n<Button appearance="link" tone="success">Approve</Button>',
     render: () => h("div", {style: row},
@@ -226,8 +227,8 @@ export default [
     name: "The same button in three container widths",
     description: "One button, one value, one viewport \u2014 three container widths. The step comes from the space the component was placed in, not from the size of the window, so a sidebar and a main column can show the same component at different steps at the same time. This is the proof that separates the two mechanisms: if the three measured the same, what existed would be a media query under another name. The parent needs `container-scope`, which names the container \u2014 an unnamed one matches the nearest ancestor that happens to be a container, including one somebody else declared for another reason.",
     uses: ["Button"],
-    code: '<div className="container-scope">\n  <Button size={{base: "xs", container: {xs: "sm", sm: "md", md: "lg"}}}>\n    Publish\n  </Button>\n</div>',
-    render: () => trio((w) => h(Button, {size: {base: "xs", container: {xs: "sm", sm: "md", md: "lg"}}}, `${w}px`)),
+    code: '<div className="container-scope">\n  <Button variant="secondary" size={{base: "xs", container: {"2xs": "sm", xs: "md"}}}>\n    Publish\n  </Button>\n</div>',
+    render: () => trio((w) => h(Button, {variant: "secondary", size: {base: "xs", container: {"2xs": "sm", xs: "md"}}}, `${w}px`)),
   },
   {
     variant: "Responsive",
@@ -240,13 +241,13 @@ export default [
   {
     variant: "Responsive",
     name: "Every family follows its own scale",
-    description: "The same three containers, now with one piece from each family. Control, mark and avatar come from the control height and step together; the icon inside the button comes from the glyph scale and does NOT follow the button \u2014 a large button with a huge glyph is not a larger button, it is a different drawing. The two behaviours in one picture are the point: sharing a step is measured, never assumed.",
+    description: "The same three containers, now with one piece from each family. Control, mark and avatar come from the control height and step together; the icon inside the button comes from the glyph scale and does NOT follow the button \u2014 a large button with a huge glyph is not a larger button, it is a different drawing. The two behaviors in one picture are the point: sharing a step is measured, never assumed.",
     uses: ["Button", "Checkbox", "Switch", "Avatar"],
-    code: '<div className="container-scope">\n  <Button leadingIcon="plus" size={{base: "xs", container: {xs: "sm", sm: "md", md: "lg"}}}>Add</Button>\n  <Checkbox label="Include drafts" size={{base: "sm", container: {sm: "md", md: "lg"}}} />\n  <Switch label="Live" size={{base: "sm", container: {sm: "md", md: "lg"}}} />\n  <Avatar fallback="AB" size={{base: "sm", container: {sm: "md", md: "lg"}}} />\n</div>',
+    code: '<div className="container-scope">\n  <Button variant="secondary" leadingIcon="plus" size={{base: "xs", container: {"2xs": "sm", xs: "md"}}}>Add</Button>\n  <Checkbox label="Include drafts" size={{base: "sm", container: {"2xs": "md", xs: "lg"}}} />\n  <Switch label="Live" size={{base: "sm", container: {"2xs": "md", xs: "lg"}}} />\n  <Avatar fallback="AB" size={{base: "sm", container: {"2xs": "md", xs: "lg"}}} />\n</div>',
     render: () => trio(() => h("div", {style: row},
-      h(Button, {leadingIcon: "plus", size: {base: "xs", container: {xs: "sm", sm: "md", md: "lg"}}}, "Add"),
-      h(Checkbox, {label: "Include drafts", size: {base: "sm", container: {sm: "md", md: "lg"}}}),
-      h(Switch, {label: "Live", size: {base: "sm", container: {sm: "md", md: "lg"}}}),
-      h(Avatar, {fallback: "AB", size: {base: "sm", container: {sm: "md", md: "lg"}}}))),
+      h(Button, {variant: "secondary", leadingIcon: "plus", size: {base: "xs", container: {"2xs": "sm", xs: "md"}}}, "Add"),
+      h(Checkbox, {label: "Include drafts", size: {base: "sm", container: {"2xs": "md", xs: "lg"}}}),
+      h(Switch, {label: "Live", size: {base: "sm", container: {"2xs": "md", xs: "lg"}}}),
+      h(Avatar, {fallback: "AB", size: {base: "sm", container: {"2xs": "md", xs: "lg"}}}))),
   },
 ];

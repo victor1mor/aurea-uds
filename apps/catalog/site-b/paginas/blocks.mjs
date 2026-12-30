@@ -85,7 +85,7 @@ export default function blocks(site) {
   };
   const node = h("div", {className: "g1-b g1-largo blk-b", "data-g1-lista": "", "data-g1-frase": "No block mentions"},
     cabeca,
-    buscaDaLista(site, {rotulo: "Find a block", dica: "Find a block — try “table”, “receipt” or a component, like “KPI”", total: todos.length, chave: "g1"}),
+    buscaDaLista(site, {rotulo: "Find a block", dica: "Find a block, like “table”", total: todos.length, chave: "g1"}),
     ...grupos.map((g, n) => h("section", {key: g.titulo, className: "g1-grupo blk-grupo", id: `blk-${slug(g.titulo)}`, "data-g1-grupo": "",
       "aria-labelledby": `blk-${slug(g.titulo)}-h`},
       h("div", {className: "g1-grupo-topo"},

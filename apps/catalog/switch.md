@@ -52,7 +52,7 @@ export function Example() {
 
 ### With a description, and the switch at the end
 
-The muted line under the name, and indicatorPlacement="end" to put the switch after the text — the reference's notification setting.
+The muted line under the name, and indicatorPlacement="end" to put the switch after the text — a notification setting.
 
 ```tsx
 import {Switch} from "@aurea-uds/react";
@@ -153,7 +153,7 @@ export function Example() {
 |---|---|---|---|
 | `label` | `ReactNode` | — | REQUIRED. A switch with no label is a mystery toggle. |
 | `labelHidden` | `boolean` | false | Keeps the label in the DOM but out of sight, as the Checkbox does — for a switch whose name is already on screen beside it. |
-| `description` | `ReactNode` | — | A muted line under the label, as the Checkbox and the reference — then the label is set in bold. |
+| `description` | `ReactNode` | — | A muted line under the label, as on the Checkbox — then the label is set in bold. |
 | `indicatorPlacement` | `"start" \| "end"` | "start" | Where the switch sits: before the label (the default) or after it, with the label and description on the left — the same name as the native RadioGroup. |
 | `checked / defaultChecked` | `boolean` | — | Controlled or uncontrolled. role="switch" is set for you. |
 | `onCheckedChange` | `(checked: boolean) => void` | — | Called with the new value, true or false — the same name as in React Native. onChange still works and still receives the input event; with both, both run, onCheckedChange first. |

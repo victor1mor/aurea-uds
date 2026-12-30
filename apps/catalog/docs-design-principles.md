@@ -14,7 +14,7 @@ Where the identity and legibility pull in different directions, the trade-off is
 
 ### 2. Tokens are the single source
 
-Every colour, radius, font, weight, line height and space comes from a token. The tokens live in one file in the DTCG format (`$value` and `$type`), with Aurea's reference profile. The CSS is one output of that file. The object the native package reads is another.
+Every color, radius, font, weight, line height and space comes from a token. The tokens live in one file in the DTCG format (`$value` and `$type`), with Aurea's reference profile. The CSS is one output of that file. The object the native package reads is another.
 
 A raw number in a component is treated as a defect. The build ratchets raw pixel, radius, font and weight values, so a new one fails.
 
@@ -41,9 +41,9 @@ Nothing is square.
 
 ### 4. No lines
 
-Aurea components do not draw borders. Every border colour is transparent. The border width stays, so no measurement changes.
+Aurea components do not draw borders. Every border color is transparent. The border width stays, so no measurement changes.
 
-What a line used to separate is separated by a fill instead. The fills are the text colour, made translucent: `--fill-1` at 6%, `--fill-2` at 10%, `--fill-3` at 20%. Because they are translucent, they stay visible on any surface. Where something passes behind a piece, the opaque version is used (`--fill-2-solid`, `--fill-3-solid`).
+What a line used to separate is separated by a fill instead. The fills are the text color, made translucent: `--fill-1` at 6%, `--fill-2` at 10%, `--fill-3` at 20%. Because they are translucent, they stay visible on any surface. Where something passes behind a piece, the opaque version is used (`--fill-2-solid`, `--fill-3-solid`).
 
 Fields are the one exception in the light theme: a field is white, with a soft shadow (`--shadow-sm`), on the page and inside white surfaces too (the Aurea Ember brand keeps the translucent fill inside them). In the dark theme a field keeps the translucent fill, with no shadow.
 
@@ -58,7 +58,7 @@ The focus ring is not a border. It stays.
 
 The brand yellow is `oklch(0.795 0.184 86.047)`. It is the same in the dark and the light theme.
 
-A brand (`data-brand`) is a separate axis from the theme. A brand redefines colour and nothing else: type, radius, density, spacing and icons stay Aurea's. Without `data-brand`, nothing changes.
+A brand (`data-brand`) is a separate axis from the theme. A brand redefines color and nothing else: type, radius, density, spacing and icons stay Aurea's. Without `data-brand`, nothing changes.
 
 See [Colors](./docs-colors.html) and [Theming](./docs-theming.html).
 
@@ -87,11 +87,11 @@ export function Example() {
 
 If two different intentions end up looking the same, the meaning wins and gets its own token. The API does not degrade in silence: a value you ask for is the value you get.
 
-### 7. Behaviour from a proven engine, skin from Aurea
+### 7. Behavior from a proven engine, skin from Aurea
 
-Aurea does not reimplement focus, keyboard or ARIA. On the web, behaviour comes from Base UI and the skin is entirely Aurea's: no engine style reaches the core stylesheet. On native, components are built on React Native primitives, with a plain `StyleSheet` and Aurea's own theme provider.
+Aurea does not reimplement focus, keyboard or ARIA. On the web, behavior comes from Base UI and the skin is entirely Aurea's: no engine style reaches the core stylesheet. On native, components are built on React Native primitives, with a plain `StyleSheet` and Aurea's own theme provider.
 
-Presentation is CSS first. When a prop changes semantics, keyboard or ARIA (for example, the orientation of `Tabs`), JavaScript resolves it, so the drawing and the behaviour never disagree.
+Presentation is CSS first. When a prop changes semantics, keyboard or ARIA (for example, the orientation of `Tabs`), JavaScript resolves it, so the drawing and the behavior never disagree.
 
 ### 8. One API across web and native
 

@@ -11,7 +11,7 @@ export default {
     orientation: "horizontal is a full-width hairline; vertical is a 1-wide column that stretches to the tallest sibling, at least 20 high.",
     label: "A text in the middle of the line — \"or continue with\" on a sign-in screen. With a label the line is always horizontal. The web Separator has the same prop.",
   },
-  description: "A rule between things, in the border colour. It has no accessibility role: React Native has no separator role, and a decorative line stays silent.",
+  description: "A rule between things, in the border color. It has no accessibility role: React Native has no separator role, and a decorative line stays silent.",
   examples: [
     {
       title: "Usage",

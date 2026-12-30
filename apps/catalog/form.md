@@ -12,10 +12,13 @@ import {Form, Field, Input, Button} from "@aurea-uds/react";
 import {Button, Field, Form, Input} from "@aurea-uds/react";
 
 export function Example() {
+  // What your schema or your API answered, by the name of the field.
+  const errors = {email: "An account with this e-mail already exists"};
+
   return (
-    <Form errors={errors} onSubmit={values => save(values)}>
-      <Field label="E-mail" name="email"><Input name="email" type="email" /></Field>
-      <Field label="Display name" name="nickname"><Input name="nickname" /></Field>
+    <Form errors={errors} onSubmit={(values) => console.log(values)}>
+      <Field label="E-mail" name="email"><Input name="email" type="email" defaultValue="team@acme.dev" /></Field>
+      <Field label="Display name" name="nickname"><Input name="nickname" defaultValue="Analyst" /></Field>
       <Button type="submit" variant="primary">Save</Button>
     </Form>
   );

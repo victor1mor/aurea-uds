@@ -43,7 +43,7 @@ export default {
       code: [
         '<FileInput label="Attachments" hint="PDF or PNG, up to 5 MB"',
         '  accept=".pdf,.png" maxSize={5 * 1024 * 1024} multiple',
-        "  onFilesChange={setFiles} />",
+        "  onFilesChange={(files) => console.log(files)} />",
       ].join("\n"),
       render: () => h("div", {style: stack},
         h(FileInput, {label: "Attachments", hint: "PDF or PNG, up to 5 MB",

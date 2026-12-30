@@ -88,7 +88,7 @@ export default [
     uses: ["Field", "Select"],
     code: '<Field label="Time zone" hint="used in reports" orientation="horizontal" error="Unknown zone">\n  <Select aria-label="Time zone">…</Select>\n</Field>',
     render: () => h(Field, {label: "Time zone", hint: "used in reports", orientation: "horizontal",
-      error: "Unknown zone"}, h(Select, {"aria-label": "Time zone"}, h("option", null, "America/Sao_Paulo"))),
+      error: "Unknown zone"}, h(Select, {"aria-label": "Time zone"}, h("option", null, "Mars/Olympus"))),
   },
   {
     variant: "Layout",

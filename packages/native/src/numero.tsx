@@ -301,8 +301,8 @@ export interface NumberFieldProps {
  *                format={{style: "currency", currency: "BRL"}} locale="pt-BR" />
  * </Field>
  *
- * <Field label="Litros">
- *   <NumberField value={litros} onValueChange={setLitros}
+ * <Field label="Horas">
+ *   <NumberField value={horas} onValueChange={setHoras}
  *                format={{maximumFractionDigits: 1}} locale="pt-BR" min={0} />
  * </Field>
  *
