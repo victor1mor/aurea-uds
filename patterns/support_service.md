@@ -20,8 +20,9 @@ The header pins the case (id, customer, channel) outside what scrolls.
 state, owner. `SearchField` + faceted `MultiCombobox` (queue,
 severity, channel). `SegmentedControl` for "my cases" ⟷ team queue.
 
-**SchedulePlanner** — SLA windows and scheduled follow-ups in `.agenda-list`;
-native `Input type="date"`; `.time-display` for the SLA clock.
+**SchedulePlanner** — SLA windows and scheduled follow-ups in a `Timeline`;
+`DatePicker` or a native `Input type="date"`; `Text` with `numeric` for the
+SLA clock.
 
 **RunSession** — service automations (macros, bots) as a run:
 `Timeline`/`.invocation`; escalation is an event with `.approval` and a receipt.
@@ -30,7 +31,8 @@ native `Input type="date"`; `.time-display` for the SLA clock.
 
 - **inbox** — a `DataGrid` of the queue; sort by SLA/priority; assign.
 - **case history** — an append-only `Timeline` of the case: messages, changes, escalations.
-- **SLA** — `Badge`/`.time-display` of the time remaining; an alert as it expires.
+- **SLA** — `Badge` or `Text` with `numeric` for the time remaining; an
+  alert as it expires.
 - **escalation** — a `Dialog` that requires a reason + a new owner; becomes an event.
 
 ## Invariants

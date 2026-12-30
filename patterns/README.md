@@ -42,8 +42,8 @@ The 17 patterns (12 application + 5 operational) and the blocks that
 realize them. React = `@aurea-uds/react`; classes = `@aurea-uds/core`.
 
 **AppShell**
-`AppShell`, `CommandPaletteShell`, `Breadcrumb`, `Banner`;
-`.app-shell`, `.skip-link`, `.brand`, `.status-dot`.
+`AppShell`, `CommandPaletteShell`, `Breadcrumb`, `Banner`, `Header`, `Sidebar`;
+`.skip-link`, `.status-dot`.
 
 **CollectionWorkbench**
 `DataGrid`, `Table`, `DataList`, `TreeView`, `SearchField`, `Pagination`,
@@ -51,42 +51,43 @@ realize them. React = `@aurea-uds/react`; classes = `@aurea-uds/core`.
 `EmptyState`, `Skeleton`.
 
 **FormFlow**
-`Field`, `Input` (includes `type="date"` — Phase 4 step 5 decision),
-`Select`, `Textarea`, `Checkbox`, `Radio`, `Switch`, `Range`,
-`FileInput`, `MultiCombobox`; `.stepper`/`.step`, `.field-error`.
+`Field`, `Input` (includes `type="date"`), `DatePicker`, `Select`, `Textarea`,
+`Checkbox`, `Radio`, `Switch`, `Range`, `FileInput`, `MultiCombobox`,
+`Stepper`.
 
 **ContentWorkbench**
-`Tabs`, `CodeBlock`, `TreeView` (outline);
-`.doc-main`, `.doc-nav`, `.doc-section`.
+`Tabs`, `CodeBlock`, `CodeEditor`, `Prose`, `TreeView` (outline),
+`TableOfContents`.
 
 **VisualBuilder**
-`.builder-canvas`, `.builder-node`, `.builder-edge`, `.builder-outline`
-(the keyboard/reader alternative required by the contract).
+`DependencyGraph` (`editable`, `connectable`; web only) plus the same content
+as a `TreeView`, `SortableList` or `DataList` you can edit by keyboard (the
+alternative required by the contract).
 
 **AnalyticsWorkbench**
-`KPI`, `DataGrid` (tabular alternative), `SegmentedControl` (time range);
-`.chart`, `.chart-line`, `.chart-area`, `.legend`, `.pattern-kpis`.
+`KPI`, `Chart` + `ChartLegend`, `DataGrid` (tabular alternative),
+`SegmentedControl` (time range).
 
 **MediaLibrary**
-`MediaPlayerShell`; `.media-library*`, `.media-compact`, `.queue-list`.
+`MediaPlayerShell`, `Gallery`, `SortableList` (queue); `.media-library-row`.
 
 **IdentityAccess**
-`Avatar`, `Badge`, `Dialog` (scoped confirmation);
-`.permission-row`, `.approval`.
+`Avatar`, `Badge`, `DataList`/`Table` of roles, `Dialog` (scoped confirmation);
+`.approval`.
 
 **TransactionFlow**
-`.flow-panel`, `.flow-summary`, `.flow-total`, `.stepper`;
+`Stepper`, `Card` + `DataList` (summary and total);
 `Banner`/`Alert` (result), `Badge` (status).
 
 **SchedulePlanner**
-`.schedule-grid`, `.agenda-list`; native `Input type="date"`.
+`.schedule-grid`, `Timeline`; `DatePicker` or a native `Input type="date"`.
 
 **SpatialWorkbench**
-`.map-panel`, `.map-marker`, `.map-route` — always mirrored by a
-list (`DataList`/`DataGrid`), a recurring invariant across the archetypes.
+Your map library (Aurea has no map component), always mirrored by a list
+(`DataList`/`DataGrid`), a recurring invariant across the archetypes.
 
 **DeviceControl**
-`.device-grid`, `.health-matrix`, `.usage-bars`, `.cost-meter`;
+`.device-grid`, `HealthMatrix`, `Progress`, `CostMeter`;
 `Alert` (sensitive command).
 
 **RunSession** (operational)
@@ -95,7 +96,7 @@ list (`DataList`/`DataGrid`), a recurring invariant across the archetypes.
 
 **ResourceWorkbench** (operational)
 `TreeView`, `Tabs`, `CodeBlock`; `.file-list`, `.file-item`,
-`.usage-bars`, `.health-matrix`.
+`Progress`, `HealthMatrix`.
 
 **ConversationChannel** (operational)
 `Avatar`, `Badge`, `NotificationCenter`; `.message`, `.status-dot`.

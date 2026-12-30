@@ -12,18 +12,19 @@ idempotent and a terminal result becomes an immutable receipt.
 
 ## Composition
 
-**TransactionFlow** — the checkout is a `.stepper`/`.step`: cart → details →
-payment → confirmation. `.flow-panel` with `.flow-summary` and `.flow-total`
+**TransactionFlow** — the checkout is a `Stepper`: cart → details → payment
+→ confirmation. A `Card` with a `DataList` keeps the summary and the total
 always visible; `Banner`/`Alert` for the result; a `Badge` for the order
 status. The confirm button shows `loading` and locks resubmission.
 
-**AnalyticsWorkbench** — revenue, MRR, refunds in `KPI`/`.pattern-kpis`;
-series in `.chart-line`/`.chart-area` with `.legend`; `DataGrid` as the
+**AnalyticsWorkbench** — revenue, MRR, refunds in a `Grid` of `KPI`; series
+in a `Chart` (line or area) with its `ChartLegend`; `DataGrid` as the
 tabular alternative (always — a number must be read, not just seen).
 `SegmentedControl` for the time range.
 
-**IdentityAccess** — who pays/approves: `Avatar` + `.permission-row` of
-roles; sensitive actions (refund) confirm in a `Dialog` with scope.
+**IdentityAccess** — who pays/approves: `Avatar` + a `DataList` of roles
+with a `Badge` each; sensitive actions (refund) confirm in a `Dialog` with
+scope.
 
 **ReviewCompare** — reconciliation compares expected ⟷ received in `Tabs` +
 `DataGrid`/`CodeBlock`; a discrepancy is approved/adjusted in a `Dialog`; `Timeline`
@@ -31,8 +32,8 @@ of the transaction history.
 
 ## Capabilities
 
-- **cart** — `DataList` of items + `.flow-summary`; edit quantity inline.
-- **order** — `.stepper`; a state `Badge`; a receipt at the end.
+- **cart** — `DataList` of items and the total; edit quantity inline.
+- **order** — `Stepper`; a state `Badge`; a receipt at the end.
 - **payment** — method by REFERENCE (saved card as a label). Card/PIX data
   goes to the payment provider — the Aurea UI doesn't collect financial
   secrets in clear text; the field is the provider's (iframe/redirect), not ours.

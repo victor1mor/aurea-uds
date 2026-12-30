@@ -11,17 +11,18 @@ Conversations, threads and feed: presence and read are signals, not permissions.
 
 ## Composition
 
-**ConversationChannel** — `.message` alternating author, `Avatar` + `.status-dot`
-of presence. `NotificationCenter` (step 4) announces off-screen arrival:
-the ARRIVAL is a live region (`role="log"`/`aria-live`), the history is not. Mentions
-become a `Badge`/link in the message body.
+**ConversationChannel** — `.message` alternating author, `Avatar` +
+`.status-dot` of presence. `NotificationCenter` announces off-screen
+arrival: the ARRIVAL is a live region (`role="log"`/`aria-live`), the
+history is not. Mentions highlighted with a label, not color alone.
 
 **CollectionWorkbench** — the list of conversations/threads is a `DataList`;
 `SearchField` over messages, `MultiCombobox` to facet (channel, person,
 unread). `Pagination`/scroll with `Skeleton` on load.
 
-**MediaLibrary** — media attachments use `.media-compact`; opening enlarges in a
-`Dialog` (lightbox, focus trapped). `MediaPlayerShell` for inline audio/video.
+**MediaLibrary** — media attachments as a `Gallery`; with `zoom`, a click
+enlarges an image in a `Dialog` (focus trapped). `MediaPlayerShell` for
+inline audio/video.
 
 ## Capabilities
 
@@ -39,7 +40,8 @@ unread). `Pagination`/scroll with `Skeleton` on load.
 > "presence never grants permission"
 
 Being online/visible does NOT grant access to anything. Presence (`.status-dot`) is a social
-signal; permission comes from a role (`.permission-row`), verified separately.
+signal; permission comes from a role
+(a `Badge` in a `DataList`), verified separately.
 No one enters a channel by being "present" — the gate is explicit.
 
 > "delivery and read state remain distinct"

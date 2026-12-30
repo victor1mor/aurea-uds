@@ -20,15 +20,16 @@ toggles table ⟷ pipeline kanban (`DataList` in columns per stage).
 `Input`/`Select`/`MultiCombobox`; per-field validation (`.field-error`).
 Bulk actions confirm scope before applying.
 
-**SchedulePlanner** — deadlines and activities in `.schedule-grid`/`.agenda-list`;
-native `Input type="date"`. An assignment shows the owner (`Avatar`).
+**SchedulePlanner** — deadlines and activities in `.schedule-grid` or a
+`Timeline`; `DatePicker` or a native `Input type="date"`. An assignment
+shows the owner (`Avatar`).
 
 **ConversationChannel** — notes and comments per record in `.message` +
 `Avatar`; `NotificationCenter` notifies the owner on a mention/assignment.
 
-**VisualBuilder** — automations (rules "when X → do Y") in
-`.builder-canvas`/`-node`/`-edge`, with `.builder-outline` as the editable keyboard
-parity — not decoration.
+**VisualBuilder** — automations (rules "when X → do Y") in a
+`DependencyGraph` with `editable` and `connectable`, plus the same rules as
+an editable list: the keyboard parity, not decoration.
 
 ## Capabilities
 

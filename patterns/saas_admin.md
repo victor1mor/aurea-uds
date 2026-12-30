@@ -25,8 +25,8 @@ toggles table ⟷ cards (`DataList`).
 (large record). `Field` + `Input`/`Select`/`Textarea`/`Switch`;
 per-field error via `Field` (`.field-error`), result via `useToast`.
 
-**IdentityAccess** — `Avatar` + organization name ALWAYS at the top of the shell.
-Roles in `.permission-row`; switching role/organization confirms in a
+**IdentityAccess** — `Avatar` + organization name ALWAYS at the top of the
+shell. Roles in a `Table`; switching role/organization confirms in a
 `Dialog` with explicit scope.
 
 ## Capabilities
@@ -35,7 +35,8 @@ Roles in `.permission-row`; switching role/organization confirms in a
 - **CRUD** — `DataGrid` (R) + `Drawer`/route with FormFlow (C/U) +
   confirmation `Dialog` (D — never delete without confirming).
 - **settings** — dedicated route with FormFlow; sections in `Tabs`.
-- **roles** — `.permission-row` per role; `Badge` of the active role in the shell.
+- **roles** — a `Table` of permissions per role; `Badge` of the active role
+  in the shell.
 
 ## Invariants
 
