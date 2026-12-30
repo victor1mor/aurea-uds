@@ -1518,7 +1518,9 @@ img,svg { display:block; }
 .btn-ghost { --btn-bg:transparent; --btn-fg:var(--foreground); --btn-border:transparent; }
 @media (hover:hover) { .btn-ghost:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--accent); --btn-fg:var(--accent-foreground); } }
 .btn-danger { --btn-bg:var(--destructive); --btn-fg:var(--destructive-foreground); --btn-border:transparent; }
-@media (hover:hover) { .btn-danger:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:var(--danger-400); } }
+/* O vermelho cheio ESCURECE com o mouse em cima. Ia para o `--danger-400`, que no escuro é o rosa claro da LETRA de
+   perigo: a letra branca ficava a 1,88:1. */
+@media (hover:hover) { .btn-danger:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:color-mix(in oklab, var(--destructive) 90%, var(--black)); } }
 /* Destrutivo em OUTRAS hierarquias: apagar não é sempre a ação principal da tela. O tom é o
    mesmo (--destructive); o que muda é o peso. No claro o vermelho puro como texto não chega
    a 4.5:1, então aprofunda com --foreground — mesmo tratamento do amarelo. */
@@ -2109,7 +2111,9 @@ img,svg { display:block; }
    de virar a seta seriam dois idiomas para "isto está aberto". */
 .collapsible { display:grid; }
 .collapsible-trigger { display:flex; align-items:center; gap:var(--space-2); inline-size:100%; min-block-size:var(--control-h-sm); padding:0; border:0; background:transparent; color:var(--foreground); font:inherit; font-weight:var(--weight-medium); text-align:start; cursor:pointer; }
-@media (hover:hover) { .collapsible-trigger:hover:not([data-disabled]) { color:var(--primary); } }
+/* Com o mouse em cima, a letra vai ao DESTAQUE, que no claro é a cor do texto (ADR-0083) e no escuro o amarelo. Ia ao
+   `--primary` nos dois: amarelo sobre branco, 1,75:1. */
+@media (hover:hover) { .collapsible-trigger:hover:not([data-disabled]) { color:var(--primary-emphasis); } }
 /* Desativado (lote 1, 20/10/2026): o motor marca o gatilho com `data-disabled`; ele recua e não acende no hover. */
 .collapsible-trigger[data-disabled] { opacity:var(--opacity-disabled); cursor:not-allowed; }
 .collapsible-chevron { flex:none; transition:transform var(--duration-fast) var(--ease-standard); }
@@ -4066,6 +4070,9 @@ button.tag-main { cursor:pointer; }
 .calendar td { padding:0; text-align:center; }
 .calendar td button { display:flex; align-items:center; justify-content:center; width:var(--control-h-md); height:var(--control-h-md); border:0; border-radius:var(--radius-full); background:transparent; color:var(--foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); font-variant-numeric:tabular-nums; cursor:pointer; }
 @media (hover:hover) { .calendar td button:hover:not(:disabled):not([aria-disabled="true"]) { background:var(--secondary); } }
+/* O dia escolhido continua escolhido com o mouse em cima, um tom mais escuro: a regra de cima o pintava de cinza e o
+   número sumia (branco no branco, na marca de letra branca). O do meio do período e o de fora do mês seguem a de cima. */
+@media (hover:hover) { .calendar td[data-selected]:not([data-outside],.calendar-range-middle) button:hover:not(:disabled):not([aria-disabled="true"]) { background:color-mix(in oklab, var(--primary) 90%, var(--black)); } }
 /* O lote 139: o dia apertado afunda a 0,9 (era 0,95 — a medida de 24/11/2026, a da referência) e volta com a mola firme. */
 .calendar td button:active:not(:disabled):not([aria-disabled="true"]) { transform:scale(.9); }
 .calendar td button { transition:transform var(--spring-firm),background-color var(--duration-fast) var(--ease-standard),color var(--duration-fast) var(--ease-standard); }
