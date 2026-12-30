@@ -73,4 +73,19 @@ describe("os guias dizem o que o código faz", () => {
     const fora = ler("tests/visual/fora-da-ci.ts");
     expect(fora).toMatch(/FORA_DA_CI[^=]*=\s*\[\]/);
   });
+  // ITEM 67: o toque de 44 vale para botões e navegação; caixa, rádio e chave têm menos (decisão de 24/10) e os campos da
+  // web ficam na altura da densidade. O site não promete 44 para tudo.
+  test("o toque de 44: o site diz o que cresce e o que fica menor", () => {
+    expect(doc("accessibility")).toContain("**Smaller than 44.** Checkboxes, radios and switches");
+    expect(doc("accessibility")).not.toContain("44px targets on touch screens and on native");
+    expect(doc("density")).not.toContain("never makes a target smaller than a finger");
+    expect(doc("design-principles")).not.toContain("Touch targets are at least 44px.");
+    expect(doc("introduction")).not.toContain("touch targets are at least 44px");
+    for (const f of ["apps/catalog/site-b/paginas/inicio.mjs", "apps/catalog/site-b/paginas/tokens.mjs", "scripts/build-catalog.mjs"]) {
+      expect(ler(f), f).not.toMatch(/Controls you can hit at 44|every control floors at the touch height|touch targets are at least 44px/);
+    }
+    // o motivo: a regra de toque da folha não alcança os campos nem as caixas
+    const regra = /@media \(pointer:coarse\) \{ \.btn:not[^\n]*/.exec(ler("packages/core/src/aurea.css"))![0];
+    expect(regra).not.toMatch(/\.input|\.checkbox|\.switch|\.radio/);
+  });
 });

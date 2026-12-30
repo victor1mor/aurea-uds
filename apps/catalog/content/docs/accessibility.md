@@ -14,7 +14,7 @@ Aurea measures its accessibility instead of promising it. This page lists what t
 | Type | Inter for text, Sora for titles, IBM Plex Mono for code and values | the fonts package |
 | Contrast | measured in the browser, in both themes | axe on every page, a contrast matrix for buttons |
 | Focus | one visible ring, 2px, on every focusable piece | a sweep that tabs through every preview |
-| Touch | 44px targets on touch screens and on native | geometry tests, native unit tests |
+| Touch | 44px targets for buttons and navigation rows; fields, boxes and switches are smaller | geometry tests, native unit tests |
 | Keyboard | behavior from Base UI, focus order follows the document | engine and focus-order tests |
 | Screen readers | names, states and descriptions wired by the components | axe, native state tests |
 | Motion | animations stop when the system asks for less motion | a global CSS rule, a native hook |
@@ -73,8 +73,9 @@ A sweep tabs through every component preview on this site and fails if a focused
 
 The minimum target is `--target-min`: 2.75rem, which is 44px at a 16px root.
 
-- **Web.** On a touch screen (`pointer: coarse`), buttons, tabs, segmented controls, pagination, media controls and navigation rows grow to at least 44px. Small close and remove buttons keep their drawing and get an invisible 44px hit area around it.
+- **Web.** On a touch screen (`pointer: coarse`), buttons, pagination, the number field, media controls and navigation rows grow to at least 44px; tabs and segmented controls get a 44px track, with 36px options inside it. Small close and remove buttons keep their drawing and get an invisible 44px hit area around it.
 - **Native.** `Button` and `IconButton` always keep a 44-point target, even when the drawing is smaller. The target is real layout, not an extended hit zone, so the screen reader sees it too. Native buttons, fields and selects are 48 tall by default (`--touch-control-h-md`, comfortable density).
+- **Smaller than 44.** Checkboxes, radios and switches follow their own drawing: on the web the row is about 22 to 24px with one line of text, on native a checkbox or radio on its own has a 36-point target and a switch is 24 points tall. On the web, form fields, list box and menu items and calendar days are 36px by default, and color swatches, carousel dots, slider thumbs and text links keep their own size.
 
 ## Keyboard
 

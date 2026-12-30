@@ -1231,7 +1231,7 @@ function introducaoB(doc) {
   const toc = [{id: "why", label: "Why Aurea?"}, {id: "identity", label: "The identity"}, {id: "packages", label: "The packages"},
     {id: "faq", label: "FAQ"}, {id: "involved", label: "Get involved"}];
   const motivos = [
-    ["Readable first.", "eye", "blue", "Contrast is measured by tests in both themes, focus is always visible, and touch targets are at least 44px on touch screens. Text uses Inter, titles use Sora, and code uses IBM Plex Mono."],
+    ["Readable first.", "eye", "blue", "Contrast is measured by tests in both themes, focus is always visible, and buttons are at least 44px tall on touch screens. Text uses Inter, titles use Sora, and code uses IBM Plex Mono."],
     ["One look, two platforms.", "devices", "orange", "The web and the native packages share the same tokens. A button on a phone and a button in a browser have the same color, shape and spacing."],
     ["Every value is a token.", "hexagon", "green", "Color, radius, type and space come from tokens in the DTCG format, and the components read their values from them."],
     ["Two themes, three densities.", "moon", "pink", "Light and dark are equal citizens. Each one comes in compact, comfortable and spacious."],
