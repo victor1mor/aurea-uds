@@ -1294,7 +1294,7 @@ export function Stepper({
         const perigo = t.color.danger400 ?? t.color.destructive;
         const acesa = st === "done" || st === "active";
         const cor = st === "error" ? perigo : st === "done" ? t.color.primaryForeground
-          : st === "active" ? t.color.foreground : t.color.subtleForeground;
+          : t.color.foreground;  // o número que falta vai na cor do texto, como na web: apagado ele media 3,8:1
         const corDoNome = st === "error" ? perigo : acesa ? t.color.foreground : t.color.subtleForeground;
         // Desativada: a bolinha continua OPACA (a mistura com a página), senão a linha da etapa anterior aparece por baixo;
         // quem se apaga é o que está dentro dela e o nome.

@@ -23,7 +23,7 @@ beforeEach(() => {
 });
 
 describe("`Stepper` com as cores da web", () => {
-  it("a feita na marca, a atual na cor do cartão com o halo, a que falta apagada", () => {
+  it("a feita na marca, a atual na cor do cartão com o halo, o nome que falta apagado e o número na cor do texto", () => {
     desenhar(<Stepper items={[{label: "A", state: "done"}, {label: "B", state: "active"}, {label: "C"}]} />);
     const bolinhas = __instancias("Animated.View").map(plano).filter((e) => e.width === 32 && e.height === 32);
     const [feita, atual] = bolinhas.slice(-3);
@@ -34,7 +34,7 @@ describe("`Stepper` com as cores da web", () => {
     expect(plano(texto("A")).color).toBe(t.color.foreground);
     expect(plano(texto("C")).color).toBe(t.color.subtleForeground);
     expect(plano(texto("2")).color).toBe(t.color.foreground);
-    expect(plano(texto("3")).color).toBe(t.color.subtleForeground);
+    expect(plano(texto("3")).color).toBe(t.color.foreground);
   });
 });
 
