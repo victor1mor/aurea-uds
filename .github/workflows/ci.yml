@@ -159,11 +159,39 @@ jobs:
           console.log('A3 OK —', h.length, 'bytes de HTML renderizado no build');
           "
 
+  # O APP DO CELULAR (item 97, 30/12/2026). O `apps/native-smoke` ficou 5 semanas quebrado sem ninguém ver. Aqui a CI
+  # empacota os três pacotes do celular, instala o app fora do workspace e gera o pacote Android de verdade (o Metro),
+  # conferindo os papéis de acessibilidade e a tabela em português. O `test` espera este job, como espera o `provas`.
+  celular:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+      - uses: pnpm/action-setup@73e46992e05b19abd31f2f3c20e0e7370d762115 # v6
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          cache: pnpm
+      - name: Install
+        run: pnpm install --frozen-lockfile
+      - name: Montar os pacotes do celular
+        run: pnpm build:tokens && pnpm build:fonts && pnpm build:native
+      - name: Empacotar e instalar no app de prova
+        run: |
+          node apps/native-smoke/preparar.mjs
+          cd apps/native-smoke
+          npm install --no-audit --no-fund
+      # O `conferir-bundle.mjs` (papéis de acessibilidade e tabela pt-BR no pacote) entra aqui quando ele achar o `.d.ts`
+      # do React Native novo (`types_generated/`); hoje ele procura no caminho antigo (achado do item 97).
+      - name: Gerar o pacote Android
+        run: npx expo export --platform android --output-dir .bundle-ci
+        working-directory: apps/native-smoke
+
   test:
     runs-on: ubuntu-latest
     # Espera o job `provas` e reprova se ele reprovou (o último passo). O `!cancelled()` faz este job rodar MESMO com
     # o `provas` vermelho: um job pulado conta como aprovado na regra do `main`, e a trava sumiria calada.
-    needs: provas
+    needs: [provas, celular]
     if: ${{ !cancelled() }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
@@ -187,6 +215,16 @@ jobs:
             exit 1
           fi
           echo "provas: $RESULTADO"
+
+      - name: O app do celular (job celular) montou
+        env:
+          RESULTADO: ${{ needs.celular.result }}
+        run: |
+          if [ "$RESULTADO" != "success" ]; then
+            echo "::error::O job celular terminou com '$RESULTADO': o app de prova do celular não montou."
+            exit 1
+          fi
+          echo "celular: $RESULTADO"
 
   # Gate visual em push/PR: SÓ compara, nunca regenera. A regeneração é o job
   # separado abaixo, exclusivo do workflow_dispatch (auditoria 18/07/2026, ALTO 4:

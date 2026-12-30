@@ -2863,25 +2863,16 @@ for _cap in sorted(_publicas):
 # A lista é o controle: acrescentar um nome aqui é um diff visível e revisado, e o TETO abaixo
 # impede que ela cresça em silêncio. O número só desce. Cartão: G-A11Y-09.
 TECLADO_SEM_MEDICAO = {
-    "Dialog":              "sobreposição: precisa de banco que a abra e prenda o foco",
-    "Drawer":              "idem, e a gaveta ainda tem gesto de arraste a medir",
-    "Popover":             "idem — o teclado só existe com o popup aberto",
-    "Tooltip":             "idem, e ela abre por foco, o que confunde a foto do probe",
-    "HoverCard":           "idem, e abre por ponteiro: precisa de caminho de teclado explícito",
-    "Menubar":             "8 teclas declaradas, e o submenu exige um banco com dois níveis",
-    "MultiCombobox":       "seleção múltipla muda o teclado; precisa de banco com fichas já escolhidas",
-    "AppShell":            "casca de aplicação inteira: o teclado é o do link de pular e o das regiões",
-    "CommandPaletteShell": "paleta que abre por atalho global — o banco precisa disparar o atalho",
-    "NotificationCenter":  "painel que abre e tem lista dentro; dois níveis de foco",
-    "MediaPlayer":         "teclado do player sobre o <video> nativo, com estado de reprodução",
-    "TableOfContents":     "o teclado é o dos links; medir exige âncoras de verdade na página",
-    "ToolbarButton":       "mora dentro do Toolbar, e o banco mede o grupo, não a peça isolada",
-    "useToast":            "não é componente: é gancho, e o aviso vive num portal com tempo próprio",
-    # As DUAS de 29/08/2026, e o motivo de o teto SUBIR está logo abaixo. As duas são
-    # sobreposição, a mesma categoria das cinco primeiras desta lista.
-    "CommandPalette":      "paleta: o teclado só existe com ela ABERTA, e o banco precisa abri-la primeiro",
-    "ConfirmDialog":       "sobreposição com foco preso — mesmo caso do Dialog, que já está aqui",
+    # CommandPaletteShell: a casca só tem o campo; o `ArrowDown` e o `Enter` da ficha são da lista que o APP põe dentro
+    # (medido em 30/12/2026, item 97: não fazem nada no exemplo). Sai quando a ficha declarar só o `Escape`.
+    "CommandPaletteShell": "a ficha promete setas e Enter que são da lista do app, não da casca",
 }
+# AS MEDIDAS NUMA PROVA DE NAVEGADOR (item 97, 30/12/2026): cada tecla declarada é apertada no exemplo vivo do site, e a
+# prova roda na CI (job `provas`). A nota escrita na ficha pode vir depois; a medida já existe e é refeita a cada pedido.
+TECLADO_PROVA = "tests/visual/teclado-fichas.spec.ts"
+TECLADO_MEDIDO_EM_PROVA = {"AppShell", "CommandPalette", "ConfirmDialog", "Dialog", "Drawer", "HoverCard", "MediaPlayer",
+                           "Menubar", "MultiCombobox", "NotificationCenter", "Popover", "TableOfContents", "ToolbarButton",
+                           "Tooltip", "useToast"}
 # O TETO SUBIU UMA VEZ, de 14 para 16, em 29/08/2026, e a regra "só desce" não foi afrouxada:
 # ela vale para uma POPULAÇÃO. O merge das duas linhagens juntou um repositório onde este check
 # existia com outro onde ele nunca existiu, e trouxe 24 fichas que declaravam teclado sem uma
@@ -2896,9 +2887,14 @@ TECLADO_SEM_MEDICAO = {
 #
 # As duas que sobraram são sobreposição, que é a categoria que este banco não alcança hoje — as
 # mesmas cinco linhas do topo desta lista. Daí 14 + 2 = 16, e daí em diante só desce outra vez.
-_TETO_SEM_MEDICAO = 16      # subiu de 14 em 29/08/2026 (ver acima); daqui em diante só desce
+_TETO_SEM_MEDICAO = 1       # 16 até 30/12/2026 (item 97), quando 15 foram medidas em prova; daqui em diante só desce
 
 _sem_medicao = []
+# as fichas ditas medidas em prova têm de ter o teste lá (a linha `// ficha: Nome`)
+_prova = (root / TECLADO_PROVA).read_text(encoding="utf-8") if (root / TECLADO_PROVA).is_file() else ""
+for _n in sorted(TECLADO_MEDIDO_EM_PROVA):
+    if not re.search(rf"^// ficha: {_n}\r?$", _prova, re.M):
+        errors.append(f"check 30: `{_n}` está em TECLADO_MEDIDO_EM_PROVA e {TECLADO_PROVA} não tem a linha `// ficha: {_n}`")
 for fp in sorted((root / "packages/contracts/registry").glob("*.json")):
     try:
         _f = json.loads(fp.read_text(encoding="utf-8"))
@@ -2906,6 +2902,8 @@ for fp in sorted((root / "packages/contracts/registry").glob("*.json")):
         continue
     _teclas = (_f.get("a11y") or {}).get("keyboard") or []
     if not _teclas or (_f.get("a11y") or {}).get("keyboardNote"):
+        continue
+    if _f.get("name", fp.stem) in TECLADO_MEDIDO_EM_PROVA:
         continue
     _sem_medicao.append(_f.get("name", fp.stem))
     if _f.get("name", fp.stem) not in TECLADO_SEM_MEDICAO:

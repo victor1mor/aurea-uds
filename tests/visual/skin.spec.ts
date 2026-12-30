@@ -3,6 +3,7 @@ import {escalaDoCanto} from "./canto";
 import {createElement as h, type CSSProperties} from "react";
 import {renderToStaticMarkup} from "react-dom/server";
 import * as A from "../../packages/react/dist/index.js";
+import {conferirConhecidos} from "./defeitos-conhecidos";
 // Subpath próprio: o Calendar não está no barril principal porque carrega peer opcional.
 import * as A2 from "../../packages/react/dist/calendar.js";
 // Os demais de motor opcional, pelo mesmo motivo (check 19). Dizia "os outros três" e havia
@@ -1653,6 +1654,8 @@ for (const theme of ["dark", "light"] as const) {
                      topbarH: emPx("--topbar-height")},
             // Código, comunicação e mídia
             codeBlock: {fonte: est(".code-block").fontFamily,
+                        // O TEXTO mora no `<code>` (item 97): o `<pre>` diz Plex Mono e o navegador pinta o filho em `monospace`.
+                        fonteDoTexto: est(".code-block code").fontFamily,
                         fontCode: getComputedStyle(document.documentElement).getPropertyValue("--font-code").trim().replace(/,\s*/g, ","),
                         raio: parseFloat(est(".code-block").borderTopLeftRadius),
                         over: est(".code-block").overflowX,
@@ -2886,6 +2889,9 @@ for (const theme of ["dark", "light"] as const) {
 
     // 31. Código, comunicação e mídia.
     expect(e.codeBlock.fonte, "o CodeBlock usa a fonte de código — a PRIMEIRA da lista").toMatch(/^"?IBM Plex Mono"?,/);
+    const doTexto = e.codeBlock.fonteDoTexto.split(",")[0].replace(/["']/g, "").trim();
+    conferirConhecidos("fonte-skin", doTexto === "IBM Plex Mono" ? [] : [{chave: `.code-block code → ${doTexto}`,
+      texto: `o texto do CodeBlock sai em ${doTexto}, e não em IBM Plex Mono`}], ["skin"]);
     expect(e.codeBlock.over, "código longo rola dentro do bloco em vez de esticar a página")
       .toBe("auto");
     expect(e.codeBlock.botaoPos, "o botão de copiar flutua sobre o código").toBe("absolute");

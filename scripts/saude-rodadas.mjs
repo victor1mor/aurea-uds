@@ -105,6 +105,7 @@ const ASSUNTOS = ["Build", "Unit tests", "Browser tests", "Visual checks", "Acce
 const MOTORES = {chromium: "Chromium", firefox: "Firefox", webkit: "WebKit"};
 const REGRAS = [
   [/^build$/, "Build"],
+  [/^celular$/, "Build"],
   [/^test$/, "Unit tests"],
   [/^visual$/, "Visual checks"],
   [/^provas\b/, "Browser tests"],
@@ -123,13 +124,13 @@ export function classificar(nome) {
   return {assunto: "Other checks", motor: "", parte: 0, juncao: false};
 }
 
-// O job `test` roda os testes de unidade e, no fim, cobra o resultado do job `provas`. Se SÓ esse último passo falhou,
-// os testes de unidade passaram: quem falhou foi o navegador, e ele já aparece em "Browser tests".
+// O job `test` roda os testes de unidade e, no fim, cobra o resultado dos jobs `provas` e `celular`. Se SÓ esses passos
+// falharam, os testes de unidade passaram: quem falhou já aparece no seu próprio assunto.
 function estado(j) {
   const p = palavra(j);
   if (j.name !== "test" || p === "OK") return p;
   const caidos = (j.steps ?? []).filter((x) => x.conclusion && x.conclusion !== "success" && x.conclusion !== "skipped");
-  return caidos.length && caidos.every((x) => /provas/.test(x.name)) ? "OK" : p;
+  return caidos.length && caidos.every((x) => /provas|celular/.test(x.name)) ? "OK" : p;
 }
 
 const PESO = {OK: 0, RUNNING: 1, CANCELLED: 3, FAILED: 4};
