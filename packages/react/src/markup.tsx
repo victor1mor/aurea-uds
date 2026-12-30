@@ -955,7 +955,7 @@ export function Kbd({children,className,...props}:HTMLAttributes<HTMLElement>&Re
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>,RefAttributes<HTMLTextAreaElement>{size?:Responsive<FieldSize>;
   /** 0.32.0, a da referência: `secondary` é o fundo neutro, para o campo dentro de um cartão. */
   variant?:FieldVariant}
-export const Textarea=forwardRef<HTMLTextAreaElement,TextareaProps>(function Textarea({className,size,variant,...props},ref){return <textarea ref={ref} className={cx("textarea",peleDoEixo("textarea",size),variant==="secondary"&&"textarea-secondary",className)} {...props}/>});
+export const Textarea=/*@__PURE__*/forwardRef<HTMLTextAreaElement,TextareaProps>(function Textarea({className,size,variant,...props},ref){return <textarea ref={ref} className={cx("textarea",peleDoEixo("textarea",size),variant==="secondary"&&"textarea-secondary",className)} {...props}/>});
 // `size` nos três marcáveis pela mesma razão do campo: uma linha de formulário com um campo `sm`
 // e um checkbox de tamanho fixo ao lado desalinha. O degrau vai na MARCA, não no rótulo.
 // `variant="pill"` (o site B, o "Mark as done" — aprovado pela bancada em 01/11/2026, o item 4): a cápsula em volta, o alvo

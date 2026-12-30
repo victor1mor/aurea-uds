@@ -30,23 +30,28 @@
   "exports": {
     ".": {
       "types": "./dist/index.d.ts",
-      "import": "./dist/index.js"
+      "import": "./dist/index.js",
+      "default": "./dist/index.js"
     },
     "./system": {
       "types": "./dist/sistema.d.ts",
-      "import": "./dist/sistema.js"
+      "import": "./dist/sistema.js",
+      "default": "./dist/sistema.js"
     },
     "./system/file": {
       "types": "./dist/arquivo.d.ts",
-      "import": "./dist/arquivo.js"
+      "import": "./dist/arquivo.js",
+      "default": "./dist/arquivo.js"
     },
     "./icons": {
       "types": "./icons/index.d.ts",
-      "import": "./icons/index.js"
+      "import": "./icons/index.js",
+      "default": "./icons/index.js"
     },
     "./icons/*": {
       "types": "./icons/*.d.ts",
-      "import": "./icons/*.js"
+      "import": "./icons/*.js",
+      "default": "./icons/*.js"
     }
   },
   "files": [
