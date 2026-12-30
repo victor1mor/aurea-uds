@@ -3706,6 +3706,8 @@ button.tag-main { cursor:pointer; }
    é inalcançável por teclado (axe scrollable-region-focusable). Quem escreve esta marcação à
    mão precisa de `tabindex="0"` no <pre> — o componente React já o emite. */
 .code-block { overflow:auto; padding:calc(var(--space-4) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-lg); background:var(--surface-inset); color:var(--muted-foreground); font:var(--text-xs)/1.7 var(--font-code); }
+/* O `<code>` de dentro tem a fonte do navegador (`monospace`, a Consolas no Windows), que vence a da caixa: ele herda. */
+.code-block code { font-family:inherit; }
 /* O CÓDIGO EM ABAS (`CodeBlock tabs`, bloco 1 — o 3-A): a caixa é UMA — a fileira em cima e o código embaixo —, como a
    documentação da referência, medida na página dela (1280 × 663, 23/10/2026): a fileira de 37 (o texto 14, peso médio, a
    entrelinha 20 → a `--leading-normal`, 21, com 8 em cima e embaixo), as abas a 14 uma da outra e a 16 da borda; o
