@@ -2528,7 +2528,7 @@ const chrome = `
 .site-rodape { display:flex; flex-wrap:wrap; align-items:center; justify-content:space-between; gap:var(--space-4); max-inline-size:var(--docs-width);
   margin-inline:auto; padding:calc(var(--space-12) + var(--space-2)) var(--space-4) var(--space-10); color:var(--muted-foreground); font-size:var(--text-sm); }
 .site-rodape p { margin:0; }
-.site-rodape-links { display:flex; gap:var(--space-1); }
+.site-rodape-links { display:flex; flex-wrap:wrap; gap:var(--space-1); }
 /* A INTRODUCTION DO SITE B: a abertura num palco (a cor do cartão, canto 22), com quatro peças que flutuam. */
 .intro-palco { position:relative; overflow:hidden; min-block-size:calc(var(--space-12) * 8); padding:var(--space-10) calc(var(--space-10) + var(--space-1));
   border-radius:var(--radius-card); background:var(--site-palco); color:var(--card-foreground); }

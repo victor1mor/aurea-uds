@@ -57,6 +57,6 @@ describe("os arquivos para assistentes de IA", () => {
     expect(CABECALHOS).toContain("/*.md\n  Content-Type: text/markdown; charset=utf-8\n");
     expect(CABECALHOS).toContain("/*.txt\n  Content-Type: text/plain; charset=utf-8\n");
     expect(readFileSync(join(raiz, "scripts/montar-site.mjs"), "utf8")).toContain("/\\.(html|md|txt)$/");
-    expect(readdirSync(catalogo).filter((f) => f.endsWith(".txt")).sort()).toEqual(["llms-full.txt", "llms.txt"]);
+    expect(readdirSync(catalogo).filter((f) => f.endsWith(".txt")).sort()).toEqual(["llms-full.txt", "llms.txt", "third-party-licenses.txt"]);
   });
 });
