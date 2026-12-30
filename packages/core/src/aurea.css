@@ -1770,6 +1770,8 @@ img,svg { display:block; }
 .toolbar-brand .btn { --btn-bg:var(--white); --btn-fg:var(--brand-yellow-ink); background:var(--btn-bg); color:var(--btn-fg); }
 @media (hover:hover) { .toolbar-brand .btn:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:color-mix(in oklab,var(--white) 88%,var(--brand-yellow-ink)); --btn-fg:var(--brand-yellow-ink); } }
 .toolbar-group { display:flex; align-items:center; gap:var(--space-1); }
+/* Em pé, os botões do grupo também vão um embaixo do outro. */
+.toolbar[data-orientation="vertical"] .toolbar-group { flex-direction:column; align-items:stretch; }
 /* A BARRA QUE NÃO CABE (a auditoria da Codex, lote C, 11/12/2026 — o Victor: *"O menu Mais"*): a barra que o script mede
    (`data-overflow="menu"`, posto pelo componente React e pelo `aurea.js`) fica numa linha só, sem espremer nada; quem não
    cabe sai (`data-overflowing`) e vai ao menu do botão de três pontinhos (`.toolbar-more`). Sem script, a barra quebra a
@@ -3040,6 +3042,9 @@ img,svg { display:block; }
    cartão encostava na fila (0), e o painel sem caixa tinha 12; em pé, 16. */
 .tabs-root[data-orientation="vertical"] { display:grid; grid-template-columns:auto minmax(0,1fr); align-items:start; gap:var(--space-2); }
 .tabs[data-orientation="vertical"] { flex-direction:column; align-items:stretch; gap:var(--space-1); min-height:0; }
+/* Em pé, o canto é de PAINEL: a cápsula, numa caixa alta, virava um ovo, e a aba escolhida saía para fora. A `secondary`
+   não tem caixa e fica reta. */
+.tabs:not(.tabs-secondary)[data-orientation="vertical"] { border-radius:var(--radius-lg); }
 /* o rótulo alinha ao INÍCIO da linha: centrado, uma coluna de abas de larguras diferentes
    sai serrilhada, que é o mesmo defeito que o `.btn-group-vertical` resolve com `stretch`. */
 .tabs[data-orientation="vertical"] .tab { text-align:start; }
@@ -6332,6 +6337,8 @@ button.graph-node-body { cursor:pointer; }
    DESENHO CHEIO, não aro; e a sombra o solta da trilha. */
 .slider-color .slider-thumb,.color-area-thumb { background:var(--white); box-shadow:var(--shadow-md); }
 .slider-color .slider-thumb::after,.color-area-thumb::after { content:""; position:absolute; inset:calc(3 * var(--border-width)); inline-size:auto; block-size:auto; border-radius:var(--radius-full); background:var(--color-checker) center/var(--space-2) var(--space-2); box-shadow:inset 0 0 0 var(--space-4) var(--slider-thumb-color,var(--color-area-thumb,var(--primary))); }
+/* Em pé, o miolo do botão de cor é o mesmo de deitado (a medida da alça comum em pé o esticava). */
+.slider-color[data-orientation="vertical"] .slider-thumb::after { inline-size:auto; block-size:auto; }
 
 /* ═══ A PALETA DA 1.0 — passo A (ADR-0083, 26/10/2026) ═══════════════════════════════════════════════════════════
    A proposta de cores que o Victor aprovou família por família em 25 e 26/10/2026: a base Zinco profundo, o destaque
