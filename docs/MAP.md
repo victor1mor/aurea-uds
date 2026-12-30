@@ -18,14 +18,14 @@ documento, quase certamente está editando a **saída** — e o gate vai reprova
 | mudar o texto de um rótulo padrão | `pure.tsx`, nas **três** pontas (`AureaStrings`, `defaultStrings`, `ptBR`) | inglês no default ([ADR-0012](../decisions/0012-idioma-do-produto-e-ingles.md)) |
 | escrever o exemplo de um componente | `apps/catalog/content/<Nome>.mjs` (rico) ou `_starters.mjs` (mínimo) | `pnpm build:catalog` |
 | escrever o preview de uma receita | `apps/catalog/content/_recipes.mjs` | idem |
-| mudar a estrutura de TODA página do catálogo | `scripts/page-model.mjs` (o modelo é dado) + `scripts/build-catalog.mjs` | o gate do modelo cobra nas 170 |
+| mudar a estrutura de TODA página do catálogo | `scripts/page-model.mjs` (o modelo é dado) + `scripts/build-catalog.mjs` | o gate do modelo cobra em todas as páginas |
 | mudar o texto de uma receita | `patterns/<arquétipo>.md` | check 9 valida contra o contrato |
 | adicionar um gate | `scripts/validate.py` (sem navegador) ou `tests/visual/*.spec.ts` (com) | **prove contra o defeito** (QUALITY.md #29) |
 | mexer no alvo NATIVO (componentes, tema, tokens resolvidos) | `packages/native/src/` — o como está no [`NATIVE.md`](NATIVE.md) | `pnpm build:native`; checks 37/38/39/41/43 |
 | regerar os ícones do nativo | `packages/native/build-icons-native.mjs` (a fonte é o `@phosphor-icons/core`, a mesma do sprite web — ADR-0053) | `pnpm build:icons-native`; o check 38 compara os dois alvos |
 | trocar/acrescentar uma fonte | `packages/fonts/build-fonts.mjs` + os binários em `files/` (web) **e** `files-native/` (nativo) | `pnpm build:fonts`; o check 37 reprova se um lado ficar para trás |
 | registrar uma decisão | `decisions/` | tabela no `decisions/README.md` |
-| mexer no site (aureauds.dev) | o site **é o catálogo**: mexe-se em `apps/catalog/content/` e nos geradores; `scripts/montar-site.mjs` só copia para `site-dist/`; `wrangler.jsonc` e `.github/workflows/site.yml` publicam | o check 45 reprova o que não vem da Aurea; publica sozinho depois da CI verde no `main` |
+| mexer no site (aureauds.dev) | o site **é o catálogo**: mexe-se em `apps/catalog/content/` e nos geradores; `scripts/montar-site.mjs` só copia para `site-dist/`; `wrangler.jsonc` e `.github/workflows/site.yml` publicam | o check 45 reprova o que não vem da Aurea; publica sozinho a última versão publicada no npm (`CLAUDE.md`, seção 4) |
 
 ## Os pacotes, e o que cada um deve
 
@@ -38,7 +38,7 @@ packages/
   icons/      sprite Phosphor (Regular e Fill).                  [NOTICE obrigatório]
   fonts/      Inter, Sora e IBM Plex Mono (WOFF2 na web, TTF no nativo). [ADR-0006, ADR-0077]
   react/      os componentes, separados por categoria/fronteira. [ADR-0004, Fase 9]
-              markup.tsx = os 22 de marcação pura, SEM diretiva.  [ADR-0026]
+              markup.tsx = os de marcação pura, SEM diretiva.    [ADR-0026]
               <categoria>.tsx = VITRINE, só reexporta, sem
               diretiva; o código de cliente mora no irmão
               <categoria>-client.tsx.                            [ADR-0026]
@@ -104,7 +104,7 @@ marcação (`["$","strong",…]`). O **check 26b** reprova a diretiva em cima de
 `markup.js` — foi provado contra o defeito nos oito módulos antes da correção.
 
 **O `markup.tsx` entrou em 15/08/2026 (item O1, [ADR-0026](../decisions/0026-marcacao-pura-e-de-servidor.md))
-e muda onde um componente novo nasce.** Ele guarda os 22 que não fazem NADA que exija o navegador
+e muda onde um componente novo nasce.** Ele guarda os que não fazem NADA que exija o navegador
 — sem hook, sem manipulador preso em JSX, sem motor. A razão é medida: `Card` é uma `<div>` e
 importá-lo embarcava 9 módulos e **118,5 KB**, porque a diretiva contamina o módulo inteiro; o
 `Accordion`, da mesma natureza e num arquivo sem diretiva, custava **0,3 KB**.
@@ -121,8 +121,8 @@ ele chegar como componente de servidor. O **check 35** cobra essa linha, e o `so
 ficha aponta para o `markup.tsx` (check 28). Por isso `cx` e os dicionários moram no `pure.tsx`
 e não no `internal.tsx`: se morassem lá, um componente de servidor não poderia **chamar** `cx`.
 
-Seis módulos de motor opcional moram fora dessa ordem, cada um em subpath próprio:
-`code-editor.tsx`, `data-grid.tsx`, `qrcode.tsx`, `calendar.tsx`, `chart.tsx` e `graph.tsx`.
+Os módulos de motor opcional moram fora dessa ordem, cada um em subpath próprio (a lista está no README de
+`packages/react`).
 **Nenhum módulo leve pode importar essas dependências** — check 19.
 
 ## Receita: componente novo
@@ -135,8 +135,8 @@ Seis módulos de motor opcional moram fora dessa ordem, cada um em subpath próp
    categoria o reexporta — [ADR-0026](../decisions/0026-marcacao-pura-e-de-servidor.md). Se precisa,
    segue o passo 3.
 1. **Nome, categoria e camada** pela `DIRECTION.md`. Categoria fora da taxonomia reprova.
-2. **As quatro referências** consultadas para ESTE componente e registradas em `REFERENCES.md`
-   (QUALITY.md #2; check 21). Construir de memória é o defeito que `BUILDING.md` existe para impedir.
+2. **Como a referência faz**, lido no documento de referências, fora do repositório (`CLAUDE.md`, seção 2). O nome dela
+   não entra em arquivo nenhum (check 1b).
 3. **Implementação** em `packages/react/src/<categoria>-client.tsx`, respeitando o DAG. O
    `<categoria>.tsx` é a vitrine e não recebe código — se o componente for público por lá e não
    pelo `export *`, acrescente o nome à linha de reexport.
@@ -174,9 +174,6 @@ vezes uma andou sem a outra. Ao acrescentar capacidade em `window.Aurea`:
 |---|---|
 | Quantos componentes/páginas/tokens? | [`STATE.md`](../STATE.md) — **gerado**, nunca escrito à mão |
 | O que ficou decidido? | [`decisions/`](../decisions/README.md) |
-| O que está quebrado e conhecido? | `audit/2026-07-26-integral/02-ACHADOS.md` §0 |
-| O que fazer agora? | `audit/2026-07-26-integral/04-PROTOCOLO-IA.md` §3 |
-| **Onde a ATIVIDADE-2 parou?** | [`audit/activity-2/00-STATUS.md`](../audit/activity-2/00-STATUS.md) — a seção **ONDE PAREI** |
-| **O que as nove referências têm e a Aurea não?** | [`audit/activity-2/03-GAPS.md`](../audit/activity-2/03-GAPS.md), e os inventários `05`–`13` ao lado |
+| O que está quebrado, e o que fazer agora? | o documento de achados e o `STATUS-1.0.md`, fora do repositório (`CLAUDE.md`, seção 3) |
 | Quando algo está pronto? | [`QUALITY.md`](QUALITY.md) |
 | O que é a Aurea e por quê? | [`AUREA.md`](AUREA.md) |

@@ -1,7 +1,7 @@
 # ADR-0058 — A folha que sobe de baixo tem 32 de canto
 
 - **Data:** 06/10/2026
-- **Estado:** aceita · executada na `0.20.0` (ainda não publicada).
+- **Estado:** aceita · executada na `0.20.0` (publicada).
 - **Origem:** HER-03, da auditoria referência × Aurea de 06/10/2026 (documento de achados do Victor,
   fora do repositório). Decisão do Victor olhando as duas versões na bancada do Lote I, com o
   código real rodando: *"folha com 32"*.

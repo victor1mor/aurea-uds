@@ -1,7 +1,7 @@
 # ADR-0061 — As cores dos dois temas seguem a paleta de referência
 
 - **Data:** 09/10/2026
-- **Estado:** aceita · executada na `0.27.0` (ainda não publicada) · aprovada pela bancada em
+- **Estado:** aceita · executada na `0.27.0` (publicada) · aprovada pela bancada em
   09/10/2026 (*"aprovado, pode enviar"*).
 - **Os NEUTROS foram substituídos pela [ADR-0083](0083-a-paleta-da-1-0.md) (26/10/2026)** — a base Zinco profundo; as cores de estado continuam.
 - **Origem:** o pedido "cores e tons" do app consumidor (no escuro, ele queria os botões com a cor

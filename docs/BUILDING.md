@@ -120,9 +120,10 @@ Quando a referência não tem a peça, crie **pensando como ela criaria** (nomes
 - **A Ember sempre recebe** o que o lote faz, e a bancada mostra a Ember para ele aprovar.
 - **O outro alvo:** mudou na web, procure a peça no nativo (`packages/native/src`), e vice-versa. Leve a mudança ou diga
   ao Victor por que não.
-- **Movimento novo:** tempo e curva só dos tokens (`--duration-*`, `--ease-*`); só `transform`, `opacity` e cor; sai
-  mais rápido do que entra; "reduzir movimento" desliga; o que abre pelo teclado aparece na hora. A tabela de qual token
-  usar está em [`animation.md`](../apps/catalog/content/docs/animation.md).
+- **Movimento novo:** tempo e curva só dos tokens (`--duration-*`, `--ease-*` e as molas `--spring-*`); `transform`,
+  `opacity`, cor e os sete da [ADR-0096](../decisions/0096-as-molas-e-a-regra-de-movimento-nova.md); nunca `top` nem
+  `left`; sai mais rápido do que entra; "reduzir movimento" desliga; o que abre pelo teclado aparece na hora. A tabela
+  de qual token usar está em [`animation.md`](../apps/catalog/content/docs/animation.md).
 - **Peça independente:** nenhuma depende, escondido, de outra para ter tamanho ou posição.
 - ⚠ Texto com barra invertida (`\n`, `\b`) gravado por heredoc do terminal vira caractere de verdade e quebra a
   montagem. Grave pelo editor.
@@ -142,6 +143,10 @@ Quando a referência não tem a peça, crie **pensando como ela criaria** (nomes
 
 ## 6. A versão
 
+**Uma versão e um pedido por leva** (04/12/2026): o lote não sobe versão, não mexe no `CHANGELOG.md`, nas notas, no
+manifest nem no `STATE.md`, e não abre pedido. Quem junta os lotes aprovados numa branch `claude/leva-...` faz os passos
+abaixo, uma vez.
+
 1. Levante a versão nos **nove** arquivos: o `package.json` da raiz, os sete pacotes e
    `packages/contracts/aurea.contract.json`.
 2. Escreva a seção no `CHANGELOG.md` (em português): o que mudou, a decisão do Victor com as palavras dele e a data,
@@ -154,7 +159,10 @@ Quando a referência não tem a peça, crie **pensando como ela criaria** (nomes
 
 ## 7. A conferência
 
-Nesta ordem. Os longos rodam em segundo plano.
+**No notebook, só a bancada e os testes do que mudou** (01/12/2026): o resto é da CI do pedido, que roda o validador, a
+montagem inteira, o `vitest`, o `check-pack`, os exemplos e todas as provas de navegador no Chromium. Antes do pedido
+da leva, uma vez, o `vitest` inteiro, o `exemplos-compilam` e as fotos `-linux`. A lista abaixo é a conferência
+completa, para quando ela roda fora da CI. Os longos rodam em segundo plano.
 
 ```
 pnpm build
@@ -169,9 +177,8 @@ pnpm exec playwright test <os testes do lote> --project=chromium
 
 - `--write-manifest` e `--write-state` regravam e **encerram** sem conferir: cada um sozinho, e depois o `validate.py`
   puro. Só a linha `Aurea validation: OK` prova a conferência.
-- Durante o trabalho, só os testes do que mudou. A **suíte inteira do Chromium roda uma vez, no fim**, com o código
-  final; o que reprovar, conserta e roda de novo só ele. Reprovação suspeita de ser antiga se mede na versão anterior
-  antes de culpar o lote.
+- O que reprovar, conserta e roda de novo só ele. Reprovação suspeita de ser antiga se mede na versão anterior antes de
+  culpar o lote.
 - Exemplo do site mudou: a montagem do catálogo e das caixas vivas vem antes do `exemplos-compilam`.
 
 ---
@@ -180,8 +187,8 @@ pnpm exec playwright test <os testes do lote> --project=chromium
 
 - Commit em português; termina com a linha de coautoria. Pedido de junção em **inglês**, sem nome de referência.
 - O envio e o `gh` usam a conta do projeto **só no comando**, sem trocar a conta ativa da máquina.
-- Abra o pedido para o `main`, ligue o conserto automático da CI (Auto-fix) e a junção automática (`merge`). O GitHub
-  junta quando as seis verificações passam.
+- Um pedido por leva, para o `main`: ligue o conserto automático da CI (Auto-fix) e a junção automática (`merge`). O
+  GitHub junta quando as seis verificações passam.
 - ⚠ **Juntar não publica o site**: ele sai da última versão do npm (`CLAUDE.md`, seção 4). Mas o que entra no `main` sai na
   próxima versão — por isso a aparência é aprovada pelo Victor **antes** do pedido.
 - Mudou o número da versão ou uma peça na foto do catálogo: as fotos `-linux` vencem. Gere pela CI

@@ -1,7 +1,7 @@
 # ADR-0059 — Uma borda só no foco, e a aba escolhida se vê
 
 - **Data:** 08/10/2026
-- **Estado:** aceita · executada na `0.25.0` (ainda não publicada).
+- **Estado:** aceita · executada na `0.25.0` (publicada).
 - **Origem:** pedido do Victor com seis imagens, comparando a Aurea com a referência principal:
   *"ela tem mais de uma borda e no componente que tem uma amarela fica com um dentro e a amarela
   fora, eu quero todos como [a referência] apenas uma borda. entende? TODOS OS COMPONENTES"* — e a

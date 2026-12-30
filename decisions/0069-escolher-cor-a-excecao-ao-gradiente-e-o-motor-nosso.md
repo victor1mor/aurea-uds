@@ -1,7 +1,8 @@
 # ADR-0069 — Escolher cor: a única exceção ao gradiente, e o motor é nosso
 
 - **Data:** 13/10/2026
-- **Estado:** aceita · em construção na `0.32.0` (passo 12, a família de cor).
+- **Trocada em parte:** a exceção ao degradê deixou de ser exceção: o degradê é permitido ([ADR-0091](0091-o-degrade-e-permitido.md)).
+- **Estado:** aceita · publicada na `0.32.0` (passo 12, a família de cor).
 - **Origem:** as escolhas do Victor, de 13/10/2026: *"cor A com C como variação, data B, pode construir"*;
   *"área de cor como peça nova, ColorPicker componente"*; e, sobre o motor, *"Opção 1 — como o calendário"*.
 - **Troca:** abre UMA exceção na [ADR-0007](0007-sem-gradientes.md) ("sem gradientes, nem os funcionais"), do

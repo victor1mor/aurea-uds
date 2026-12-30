@@ -1,7 +1,7 @@
 # ADR-0063 — O cartão `contrast` e o traço de cor no topo
 
 - **Data:** 10/10/2026
-- **Estado:** aceita · executada na `0.29.0` (ainda não publicada).
+- **Estado:** aceita · executada na `0.29.0` (publicada).
 - **Origem:** o Lote N, dois pedidos de um consumidor do nativo (um app): MT-01, um cartão que se
   destaca da tela nos dois temas (o "mostrador"), e MT-02, um traço de cor no topo das caixas, na
   cor do assunto. Escolhas do Victor, depois de ver a referência principal, o mercado e a bancada

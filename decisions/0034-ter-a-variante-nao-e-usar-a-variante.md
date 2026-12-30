@@ -1,6 +1,7 @@
 # ADR-0034 — Ter a variante não é usar a variante: a Aurea flutua, e `flush` é oferta
 
 - **Data:** 20/08/2026
+- **Trocada em parte:** o `AppShell` sem prop passou a ter a lateral de canto ([ADR-0097](0097-o-padrao-novo-do-appshell.md)); a flutuante continua em `sidebarVariant="floating"`.
 - **Estado:** aceita
 - **Autoria:** correção do Victor; medição e execução do Opus, com autorização escrita dele em 20/08/2026
 - **Toca a identidade:** sim — devolve o flutuante às páginas da Aurea e reduz a exceção da [ADR-0033](0033-o-raio-da-linha-sai-de-uma-conta.md) ao tamanho que ela sempre teve

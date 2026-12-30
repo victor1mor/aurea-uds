@@ -49,10 +49,10 @@ errado nos dois casos.
 | [0007](0007-sem-gradientes.md) | ~~Sem gradientes, nem os funcionais~~ | **substituída pela [0091](0091-o-degrade-e-permitido.md)** (05/11/2026) | Fase 0 (07/2026) |
 | [0008](0008-licenca-e-gestor-de-pacotes.md) | Apache-2.0 e pnpm workspaces | aceita · gateada | 16/07/2026 |
 | [0009](0009-modelo-push-e-travar-depois.md) | Construir tudo na Aurea e travar depois | aceita · condição pendente | 26/07/2026 |
-| [0010](0010-distribuicao-npm-publico.md) | Distribuição: npm público, escopo `@aurea-uds` | aceita · **não executada** | 30/07/2026 |
+| [0010](0010-distribuicao-npm-publico.md) | Distribuição: npm público, escopo `@aurea-uds` | aceita · **executada** (os pacotes estão no npm) | 30/07/2026 |
 | [0011](0011-registry-como-fonte-do-componente.md) | O registry é a fonte do que um componente é | aceita · gateada | 23/07/2026 |
 | [0012](0012-idioma-do-produto-e-ingles.md) | O produto fala inglês; a conversa é em português | aceita | 23/07/2026 |
-| [0013](0013-mecanica-de-publicacao-npm.md) | Como se publica: publish local com 2FA (o resto **emendado pela 0021**) | aceita · publish manual **feito 2×** (`0.1.0`, `0.2.0`); trusted publisher **adiado** | 31/07/2026 |
+| [0013](0013-mecanica-de-publicacao-npm.md) | Como se publica: publish local com 2FA (o resto **emendado pela 0021**) | aceita · publish manual **feito 2×** (`0.1.0`, `0.2.0`); o publicador confiável está em uso desde 22/11/2026 (publicação em etapa) | 31/07/2026 |
 | [0014](0014-primeira-versao-publica-0-1-0.md) | A primeira versão pública é `0.1.0` (fecha a condição 3 da 0010) | aceita · **publicada** | 31/07/2026 |
 | [0015](0015-cobertura-antes-da-demanda-ate-a-1-0.md) | Até a `1.0`, a fila é COBERTURA do contrato, não demanda puxada (suspende `BUILDING.md` §5) | aceita · vigente | 02/08/2026 |
 | [0016](0016-segmented-control-e-radiogroup.md) | O `SegmentedControl` é `radiogroup`, não botões alternáveis (fecha o achado M20) | aceita · aplicada | 07/08/2026 |
@@ -60,8 +60,8 @@ errado nos dois casos.
 | [0018](0018-estados-universais-sao-um-eixo-a-parte.md) | Os estados universais são um eixo à parte de `variant`, e são **sete** (Parte J) | aceita · aplicada | 09/08/2026 |
 | [0019](0019-tres-motores-pixel-em-um-e-o-foco-da-gaveta.md) | Suíte em três motores, pixel num só; a gaveta do `AppShell` gere o próprio foco; e ela continua NÃO-MODAL (K1) | aceita · aplicada | 09/08/2026 · Decisão 3 em 10/08/2026 |
 | [0020](0020-a-proxima-versao-e-0-2-0-nao-1-0.md) | A próxima versão é a `0.2.0`, não a `1.0`: a condição de saída de `0.x` era **circular** — o que está no npm não instala em RSC (K5) | aceita · **executada** | 11/08/2026 |
-| [0021](0021-o-publicador-confiavel-fica-adiado.md) | O publicador confiável (K2) fica **adiado sem data**: publicar segue manual com 2FA, porque **não automatizar** é a saída que a 0013 não listou (emenda a 0013) | aceita · vigente | 12/08/2026 |
-| [0022](0022-consumidor-real-e-projeto-do-victor.md) | "Consumidor real" (K4) é projeto do Victor, desde que instale **do npm** e exista por si — a Aurea foi feita para os projetos dele (emenda a 0014) | aceita · aguardando o primeiro consumo | 13/08/2026 |
+| [0021](0021-o-publicador-confiavel-fica-adiado.md) | O publicador confiável (K2) fica **adiado sem data**: publicar segue manual com 2FA, porque **não automatizar** é a saída que a 0013 não listou (emenda a 0013) | ~~aceita · vigente~~ → **superada**: o publicador confiável está em uso desde 22/11/2026 | 12/08/2026 |
+| [0022](0022-consumidor-real-e-projeto-do-victor.md) | "Consumidor real" (K4) é projeto do Victor, desde que instale **do npm** e exista por si — a Aurea foi feita para os projetos dele (emenda a 0014) | aceita · **cumprida**: há apps consumindo do npm | 13/08/2026 |
 | [0023](0023-o-portao-de-permissao-e-componente.md) | O portão de permissão **é** componente (`AccessGate`), e `aria-disabled` passa a significar inerte-mas-alcançável no `Button` — a ADR nasceu dizendo o contrário e foi corrigida pelo Victor no mesmo dia | aceita · corrigida no dia | 13/08/2026 |
 | [0024](0024-mascara-de-campo-e-o-momento-nao-o-formato.md) | **Não existe componente de máscara**, e é decisão: a Aurea entrega o MOMENTO (`Input.formatOnBlur`, `NumberField.format`) e o formato fica com o consumidor | aceita · vigente | 15/08/2026 |
 | [0025](0025-editor-por-blocos-sem-motor.md) | **O `BlockEditor` entrega a MOLDURA dos blocos, não o motor de texto rico** — sem dependência nova; a colagem, e o XSS que vem com ela, fica com quem tem contexto para sanitizar | aceita · vigente | 15/08/2026 |
@@ -88,25 +88,10 @@ errado nos dois casos.
 > e o índice não sabia — que é o mesmo modo de falha do achado I1: a verdade em dois lugares, e um
 > deles vencido. Quem escreve ADR nova acrescenta a linha aqui **no mesmo commit**.
 
-## As decisões que NÃO ganharam ADR própria, e por quê
+## Decisões com ADR, da 0044 em diante
 
-A tarefa T10.1 pedia ADR para toda decisão do `AUREA.md` §4. Escrevi ADR onde havia
-**alternativa real com custo real** — é o que o formato serve para preservar. As de baixo já
-estão decididas, em vigor e **cobradas por gate**: o registro delas é o gate, e um documento
-cerimonial em cima disso seria mais um artefato para envelhecer (a lição do achado M6, o JSON
-de 86 KB que ninguém consumia). Ficam aqui contabilizadas, com onde vivem e quem as obriga:
-
-| Decisão | Data | Onde vive | Quem obriga |
+| Decisão | Data | ADR (ou onde vive) | Quem obriga |
 |---|---|---|---|
-| Taxonomia oficial em inglês, sem `Other` | 23/07/2026 | `DIRECTION.md` §4 | check 11 (`CATEGORY`) |
-| Modelo de maturidade (Draft/Ready/Stable/Universal/Deprecated) | 23/07/2026 | `AUREA.md` §2.8 | checks 11 e 16 |
-| Matriz de plataformas por componente | 23/07/2026 | ficha de cada componente | check 11 (`PLAT_STATUS`) |
-| Escala de breakpoints (padrão de mercado) | 24/07/2026 | `packages/tokens` | check 4b, com legado congelado |
-| Contrato de densidade e assimetria de tema | Fase 6 | `packages/tokens/README.md` | prosa + achados M17/M18 fechados |
-| Camada `@layer aurea` no core | Fase 6 | `packages/core/src/aurea.css` | check 6 (`dist == build`) |
-| Vocabulário do catálogo (Components/Patterns/Blocks/Recipes) | 22/07/2026 | `AUREA.md` §4 | o gerador e o check 13 |
-| QRCode com módulos redondos | Fase 5 | comentário no componente | teste unitário do QRCode |
-| O `Accordion` usa o marcador NATIVO do `<summary>`, não um chevron de ícone | Fase 11 | comentário na regra `.accordion` do core + `REFERENCES.md` | `tests/visual/skin.spec.ts` (a linha do cabeçalho) |
 | Semântica tem precedência sobre coincidência de token; API não degrada em silêncio | 21/08/2026 | [ADR-0044](0044-semantica-tem-precedencia-sobre-coincidencia-de-token.md) | `button-tone.test.tsx` (distância ≥ 0,08 e matriz completa) + `tone-contrast.spec.ts` (AA nas 30 células) |
 | Não trocar de motor para obter uma prop antes de provar que o motor atual é incapaz | 22/08/2026 | [ADR-0045](0045-nao-trocar-motor-para-obter-uma-prop.md) | `range-vertical.multi-motor.spec.ts` (6 casos × 3 motores) + a triagem de todo gap `missing-axis` |
 | Família é medida antes de compartilhar valores, e passo de escala **não herda** | 22/08/2026 | [ADR-0046](0046-uma-familia-e-medida-antes-de-compartilhar-valores.md) | `responsivo.test.tsx` (5 casos) + `responsivo.multi-motor.spec.ts` (2 × 3 motores) |
@@ -116,7 +101,7 @@ de 86 KB que ninguém consumia). Ficam aqui contabilizadas, com onde vivem e que
 | **A escala de letras vem da referência, nos dois alvos** (substitui a 0049) | 24/09/2026 | [ADR-0050](0050-a-escala-de-letras-vem-da-referencia.md) | os dez `text-*` do `aurea.tokens.json` + o mapa `TAMANHO` do `packages/native/src/text.tsx` + `tests/unit/escala-de-letras.test.tsx` |
 | **O espaçamento dos primitivos de layout tem três degraus** (afrouxa a regra da ficha do `Stack`) | 24/09/2026 | [ADR-0051](0051-o-espacamento-dos-primitivos-tem-tres-degraus.md) | `Stack`, `Cluster` e `Grid` no `markup.tsx` + as classes `*-gap-*` do `aurea.css` + as três fichas |
 | **O botão só de ícone é redondo** (muda a aparência publicada) | 25/09/2026 | [ADR-0052](0052-o-botao-so-de-icone-e-redondo.md) | `.btn-icon` e `.media-control` do `aurea.css` + o `IconButton` do `packages/native/src/actions.tsx` + `geometry.spec.ts` + `native-lote1.test.tsx` |
-| ~~**A fonte é a Atkinson Hyperlegible Next**~~ (substituída pela 0077), **e os ícones são o Phosphor Regular** (muda a identidade; a troca ainda não foi feita) | 01/10/2026 | [ADR-0053](0053-a-fonte-e-a-atkinson-e-os-icones-sao-o-phosphor.md) | a seção 5 do `CLAUDE.md`; os controles entram com o lote da troca |
+| ~~**A fonte é a Atkinson Hyperlegible Next**~~ (substituída pela 0077), **e os ícones são o Phosphor Regular** (muda a identidade) | 01/10/2026 | [ADR-0053](0053-a-fonte-e-a-atkinson-e-os-icones-sao-o-phosphor.md) | a seção 5 do `CLAUDE.md`; os controles entram com o lote da troca |
 | ~~**No tema claro, a letra de destaque é o amarelo escurecido (`#826202`), e não o marrom**~~ — **substituída pela 0073** | 02/10/2026 | [ADR-0054](0054-no-tema-claro-a-letra-de-destaque-e-ouro-escuro.md) | — |
 | **A barra de baixo fica parada e mais baixa** (muda a aparência publicada; `capsule` e `expand` novos) | 03/10/2026 | [ADR-0055](0055-a-barra-de-baixo-fica-parada-e-mais-baixa.md) | `geometry.spec.ts` (a barra não se mexe; a altura de referência) + `native-bottomnav-parada.test.tsx` + o bloco `0.17` do `apps/native-smoke` |
 | **A lateral recolhe por um botão na junção, e sozinha em tela média** (`sidebarCollapsible`, `defaultSidebarCollapsed`, `onSidebarCollapsedChange`) | 03/10/2026 | [ADR-0056](0056-a-lateral-recolhe-pelo-botao-na-juncao.md) | `appshell-an01.spec.ts` (banco `apps/keyboard-probe/shell.html`) + `appshell-an01.test.tsx` |
@@ -161,6 +146,26 @@ de 86 KB que ninguém consumia). Ficam aqui contabilizadas, com onde vivem e que
 | **A regra de estabilidade da 1.0** (o que é público — componentes, props, caminhos de importação, tokens, classes e `data-*` documentados, as frases do `AureaStrings`, o teclado documentado; o selo `Draft` fica de fora; quebra só em versão maior; o nome velho continua até a maior seguinte E pelo menos 6 meses; consertos só na versão mais nova) | 26/11/2026 | [ADR-0095](0095-a-regra-de-estabilidade-da-1-0.md) | a página `apps/catalog/content/docs/versioning.md`; os checks 31, 31b e 50 do `validate.py` |
 | **As molas e a regra de movimento nova** (quatro molas como tokens — `spring-smooth`, `spring-roll`, `spring-firm`, `spring-elastic`, a física no `$extensions` e a curva `linear()` no CSS; a regra de movimento aceita a largura, o desfoque, o traço, o recorte, o canto que muda, o desenho a cada quadro e o 3D, sempre com menos movimento respeitado e o HTML parado igual) | 29/11/2026 | [ADR-0096](0096-as-molas-e-a-regra-de-movimento-nova.md) | `scripts/mola.mjs` e o `build-tokens.mjs`; as provas `tests/unit/vida.test.tsx` e `tests/visual/vida.spec.ts` |
 | **O padrão novo do `AppShell`** (sem prop do arranjo: a lateral de canto do alto até embaixo, a marca no topo dela, o botão de recolher no começo da barra de cima e a chave de tema no fim, sem linha — a B aprovada pelo Victor, *"B aprovado"*; sem nada para a lateral, o `app`; a moldura alinhada no `.app-shell-lateral`; `themeToggle` novo) | 09/12/2026 | [ADR-0097](0097-o-padrao-novo-do-appshell.md) | `appshell-padrao-156.test.tsx`; `appshell-ponta-da-barra.spec.ts` |
+
+## As decisões que NÃO ganharam ADR própria, e por quê
+
+A tarefa T10.1 pedia ADR para toda decisão do `AUREA.md` §4. Escrevi ADR onde havia
+**alternativa real com custo real** — é o que o formato serve para preservar. As de baixo já
+estão decididas, em vigor e **cobradas por gate**: o registro delas é o gate, e um documento
+cerimonial em cima disso seria mais um artefato para envelhecer (a lição do achado M6, o JSON
+de 86 KB que ninguém consumia). Ficam aqui contabilizadas, com onde vivem e quem as obriga:
+
+| Decisão | Data | Onde vive | Quem obriga |
+|---|---|---|---|
+| Taxonomia oficial em inglês, sem `Other` | 23/07/2026 | `DIRECTION.md` §4 | check 11 (`CATEGORY`) |
+| Modelo de maturidade (Draft/Ready/Stable/Universal/Deprecated) | 23/07/2026 | `AUREA.md` §2.8 | checks 11 e 16 |
+| Matriz de plataformas por componente | 23/07/2026 | ficha de cada componente | check 11 (`PLAT_STATUS`) |
+| Escala de breakpoints (padrão de mercado) | 24/07/2026 | `packages/tokens` | check 4b, com legado congelado |
+| Contrato de densidade e assimetria de tema | Fase 6 | `packages/tokens/README.md` | prosa + achados M17/M18 fechados |
+| Camada `@layer aurea` no core | Fase 6 | `packages/core/src/aurea.css` | check 6 (`dist == build`) |
+| Vocabulário do catálogo (Components/Patterns/Blocks/Recipes) | 22/07/2026 | `AUREA.md` §4 | o gerador e o check 13 |
+| QRCode com módulos redondos | Fase 5 | comentário no componente | teste unitário do QRCode |
+| O `Accordion` usa o marcador NATIVO do `<summary>`, não um chevron de ícone | Fase 11 | comentário na regra `.accordion` do core + `REFERENCES.md` | `tests/visual/skin.spec.ts` (a linha do cabeçalho) |
 | `.empty-state` é centralizado, ao contrário de uma das referências | Fase 11 | `REFERENCES.md` (a razão: coerência com `.notification-empty` e `.datagrid-empty`, que já estão em produção) | `tests/visual/skin.spec.ts` |
 
 **Ainda abertas, e portanto sem ADR:** a **D2** (índice reverso "Used here" — metade já entrou
