@@ -26,7 +26,7 @@ import {canto, comOpacidade, criarFolha, estadoAcessivel, letraDoToken, misturaN
 import {Icon, type IconName, type AureaIcon} from "./icon.js";
 import {IconeEmMoldura} from "./moldura.js";
 import {AnelQueGira} from "./giro.js";
-import {useReduceMotion, driverNativo} from "./movimento.js";
+import {useReduceMotion, driverNativo, jaNaTela, textoDeNo, useAnuncioNoIPhone} from "./movimento.js";
 import {animarMola, useAlturaQueSegue, useCaixaQueAbre, useCaixaQueFecha, useSobeQuandoMuda} from "./vida.js";
 import {gravidadeDoEstado, type AureaUniversalState} from "./strings.js";
 import {Text} from "./text.js";
@@ -499,6 +499,12 @@ export function Alert({
   // azul no claro media 4,07:1 no fundo do tom); o corpo na cor do texto, a 16. Fora da Ember.
   const suave = appearance === "soft" && t.brand !== "ember";
   const corDoTituloSuave = suave && v !== "neutral" ? misturaNoOklab(corDoIcone, t.color.foreground, 0.75) : undefined;
+  // No iPhone a região viva não fala (item 65): o VoiceOver ouve o erro que aparece e todo aviso que CHEGA depois da
+  // primeira tela ou muda de texto; o que já estava lá quando a tela abriu (e não é erro) espera a leitura da pessoa.
+  const [chegouDepois] = React.useState(jaNaTela);
+  useAnuncioNoIPhone(accessibilityLabel
+    ?? [textoDeNo(title), textoDeNo(children ?? (state ? strings.universalState[state] : null))].filter(Boolean).join(". "),
+    {urgente: v === "danger", aoNascer: v === "danger" || chegouDepois});
   // O AVISO QUE SE MOVE (o lote 132, o par do da web): dispensado, a altura fecha com a mola firme e só então o
   // `onDismiss` avisa o app; trocando de tom, o ícone novo cresce e aparece, e o texto sobe. Sem desfoque (o aparelho não
   // tem). Com menos movimento, nada se move e o `onDismiss` é na hora.

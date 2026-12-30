@@ -1842,7 +1842,8 @@ export function Select({
               `apps/native-smoke` (50 itens, rolar até o último).
               E10: a borda de baixo é o `RecuoDaFolha` (`screen.tsx`), igual nas três folhas. O
               `SafeAreaView` da 0.11.0 não recuava dentro do `Modal` — a razão está lá. */}
-          <View style={sf.lista}>
+          {/* Item 65: o gesto de sair do VoiceOver (o Z de dois dedos) — o iPhone não tem botão voltar. */}
+          <View style={sf.lista} onAccessibilityEscape={() => setAberto(false)}>
             <ScrollView>
               {items.map((it, i) => (
                 <Animated.View key={it.value} style={cascataDaOpcao(entrada, i, tf.size.space1)}>

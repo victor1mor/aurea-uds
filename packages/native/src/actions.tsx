@@ -363,6 +363,7 @@ function CorpoDoBotao({
   // ligado e desligado seriam iguais.
   const tone: AureaButtonTone = tomPedido ?? (aparenciaPedida === undefined && pressed === undefined ? "brand" : "neutral");
   const t = useAureaTokens();
+  const strings = useAureaStrings();
   const aoTocar = useToqueComShare(share, onPress);
   const s = folha(t);
   const marca = useSobreAMarca();
@@ -478,7 +479,9 @@ function CorpoDoBotao({
         s.alvo, fullWidth && s.alvoLargura,
         tocando && s.pressionado, disabled && s.inerte,
       ]}
-      {...rest}>
+      {...rest}
+      // Item 65: sem a dica, o leitor de tela dizia só "Delete, botão", e o toque não fazia nada. A frase do app fica na frente.
+      {...(segurar ? {accessibilityHint: [rest.accessibilityHint?.replace(/\.$/, ""), strings.holdToConfirm].filter(Boolean).join(". ")} : null)}>
       {/* A caixa é a `View` de sempre; só o botão de segurar, que balança, usa a caixa animada. */}
       <CaixaDoBotao
         onLayout={(e: LayoutChangeEvent) => { largura.aoMedir(e); setLarguraDaCaixa(e.nativeEvent.layout.width); }}

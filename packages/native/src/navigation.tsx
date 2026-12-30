@@ -42,7 +42,7 @@ import {Icon, type AureaIcon} from "./icon.js";
 import {Card} from "./layout.js";
 import {FilaRolante, type AureaFilaJustify} from "./rolagem.js";
 import {IndicadorQueDesliza, useFilaQueDesliza} from "./deslize.js";
-import {driverNativo, useReduceMotion} from "./movimento.js";
+import {driverNativo, useReduceMotion, textoDeNo, useAnuncioNoIPhone} from "./movimento.js";
 import {useAlturaQueSegue, useEntradaDeLado, useSobeQuandoMuda} from "./vida.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens, useDirecaoRtl} from "./theme.js";
@@ -1119,6 +1119,8 @@ export function Stepper({
   const vidas = useEtapasVivas(items.map((it) => it.state ?? "default"));
   const [largura, setLargura] = React.useState(0);
   const janela = useWindowDimensions().width;
+  // No iPhone a região viva da conta (`bar`) não fala (item 65): o número que muda é dito ao VoiceOver.
+  useAnuncioNoIPhone(variant === "bar" ? textoDeNo(endContent) : "");
   if (variant === "path") {
     const comPontas = (startContent != null ? 1 : 0) + (endContent != null ? 1 : 0);
     const colunas = items.length + comPontas;

@@ -31,7 +31,8 @@
 //                                  |  do motor, não de uma prop
 //   `Escape` fecha                 |  `onRequestClose` — o BOTÃO VOLTAR do Android. É a mesma
 //                                  |  ideia (a saída que a plataforma já oferece), e sem ele a
-//                                  |  caixa fica PRESA: o RN documenta a prop como obrigatória
+//                                  |  caixa fica PRESA: o RN documenta a prop como obrigatória.
+//                                  |  No iPhone, `onAccessibilityEscape` (o gesto do VoiceOver)
 //   `aria-labelledby` no título    |  o título é um `Text` com `accessibilityRole="header"`, que
 //                                  |  é o único papel desta família que o Android mapeia
 //   `aria-describedby`             |  não há. A frase é lida por estar na ordem de leitura, e é
@@ -259,7 +260,7 @@ export function Dialog({
         {nasce.ativa ? <Animated.View style={[s.fundoDeToque, s.veu, nasce.estiloDoVeu]} pointerEvents="none" /> : null}
         <Pressable style={s.fundoDeToque} onPress={onClose} accessible={false}
                    testID={testID ? `${testID}-fundo` : undefined} />
-        <Animated.View ref={nasce.superficie} onLayout={nasce.aoMedir}
+        <Animated.View ref={nasce.superficie} onLayout={nasce.aoMedir} onAccessibilityEscape={onClose}
           style={[s.superficie, nasce.estiloDaJanela ?? estiloQueAssenta(entrada, {sobe: t.size.space2, escala: 0.96}), style]}>
           {/* 0.32.0: o título 18 em peso médio (era 600), e o X no canto, fora do fluxo — o
               `CloseButton` (era um `IconButton` fantasma em linha com o título). Na árvore ele vem
@@ -339,7 +340,8 @@ export function ConfirmDialog({
       {/* Um `View`, não um `Pressable`: é aqui, e em uma palavra, que mora a diferença de
           comportamento em relação ao `Dialog`. */}
       <View style={[s.fundo, s.centro]}>
-        <Animated.View {...naoAtravessa}
+        {/* Item 65: o gesto de sair do VoiceOver cancela, como o VOLTAR do Android. */}
+        <Animated.View {...naoAtravessa} onAccessibilityEscape={onCancel}
                        style={[s.superficie, s.confirmar, estiloQueAssenta(entrada, {sobe: t.size.space2, escala: 0.96})]}>
           {/* O título do `Dialog` (0.32.0: 18 em peso médio, 8 até a frase), sem o X: a saída
               daqui é o Cancelar. A frase continua 16 (o `md` do telefone), a descrição da referência. */}
@@ -462,6 +464,7 @@ export function Drawer({
                    testID={testID ? `${testID}-fundo` : undefined} />
         <Animated.View
           {...gestos.panHandlers}
+          onAccessibilityEscape={onClose}
           onLayout={(e) => { largura.current = e.nativeEvent.layout.width; }}
           style={[
             s.gaveta, side === "right" ? s.gavetaDireita : s.gavetaEsquerda,
@@ -621,6 +624,7 @@ export function BottomSheet({
         <Animated.View
           {...naoAtravessa}
           {...gestos.panHandlers}
+          onAccessibilityEscape={onClose}
           onLayout={(e) => { altura.current = e.nativeEvent.layout.height; setAlturaDaFolha(altura.current); }}
           style={[s.folhaBaixo, !grabber && s.folhaSemPuxador, paradas && {height: paradas.maior, maxHeight: paradas.maior},
             {transform: [{translateY: arrasto}]}, style]}>

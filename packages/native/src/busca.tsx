@@ -499,7 +499,9 @@ export function Combobox({
                      testID={testID ? `${testID}-fundo` : undefined} />
           {/* E4: a folha NÃO reivindica mais o toque — ver o `Select` (`inputs.tsx`), mesma causa
               suspeita e mesma razão de ser seguro: o fundo é irmão. */}
+          {/* Item 65: o gesto de sair do VoiceOver (o Z de dois dedos) — o iPhone não tem botão voltar. */}
           <Animated.View style={[sf.lista, {transform: [{translateY: Animated.add(arrasto, ajuste)}]}]}
+                         onAccessibilityEscape={fechar}
                          onLayout={(e) => aoMedirFolha(e.nativeEvent.layout.height)}>
             {/* O avental (o lote 148): só desenho, embaixo da folha, para a folha que encolhe não deixar o vão à mostra. */}
             <View pointerEvents="none" accessibilityElementsHidden importantForAccessibility="no-hide-descendants"

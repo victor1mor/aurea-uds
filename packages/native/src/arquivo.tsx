@@ -38,7 +38,7 @@ import {alturaDoTamanho, respiroDoTamanho, useCampo} from "./inputs.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
 import {useAlturaQueAbre, useCaixaQueFecha} from "./vida.js";
-import {useReduceMotion} from "./movimento.js";
+import {useReduceMotion, anunciarNoIPhone} from "./movimento.js";
 import type {AureaTokens} from "./tokens.js";
 
 const folha = criarFolha((t: AureaTokens) => ({
@@ -184,9 +184,11 @@ export function FileInput({
       aceitos.push({uri: a.uri, name: a.name, size: a.size, mimeType: a.mimeType});
     }
     setRecusados(fora);
+    // No iPhone a região viva não fala (item 65): o arquivo recusado é dito ao VoiceOver.
+    anunciarNoIPhone(fora.map((r) => `${r.motivo === "tamanho" ? strings.fileTooLarge : strings.fileWrongType}: ${r.nome}`).join(". "));
     const cabem = aceitos.slice(0, max - value.length);
     if (cabem.length) onChange?.([...value, ...cabem]);
-  }, [accept, max, maxSize, value, onChange]);
+  }, [accept, max, maxSize, value, onChange, strings]);
 
   return (
     <View testID={testID} style={[s.pilha, style]}>
