@@ -323,6 +323,8 @@ img,svg { display:block; }
    outra ponta. Da marca ao primeiro link, 32 (medido nela, 15/10/2026): o vão da barra (--space-4) e mais --space-4.
    No celular os links saem e nada muda. */
 .topbar-items-start .topbar-nav { margin-inline-start:var(--space-4); }
+/* Sem ações, é a margem da direita dos links que segura o resto: sem ela, o `space-between` os levava para o fim. */
+.topbar-items-start .topbar-nav:not(:has(~ .topbar-actions)) { margin-inline-end:auto; }
 .topbar-items-start .topbar-actions { margin-inline-start:auto; }
 /* size="sm" (15/10/2026): a barra de 56 do topo da página inicial da referência (medida nela; o guia de barra dela tem
    64, o nosso padrão), com 6 entre as ações (o gap-1.5 dela). O painel do celular segue a altura, pela mesma variável. */
@@ -1680,11 +1682,11 @@ img,svg { display:block; }
 .close-button:active:not(:disabled,[aria-disabled="true"]) { transform:scale(.93); }
 @media (pointer:coarse) { .close-button::before { content:""; position:absolute; inset:calc((var(--space-6) - var(--target-min)) / 2); border-radius:var(--radius-full); } }
 /* ThemeToggle (25/09/2026): a cor no ícone mostra o tema para onde se vai. No claro a LUA, na tinta
-   do texto; no escuro o SOL, no amarelo da marca — as duas combinações se enxergam, e é por isso
+   do texto; no escuro o SOL, no amarelo puro (o mesmo da chave de três posições, em toda marca) — as duas combinações se enxergam, e é por isso
    que o botão nunca mostra a lua no escuro nem o sol no claro. Mais específico que o `.btn:hover`,
    então a cor fica também com o mouse em cima. */
 .theme-toggle-moon .icon { color:var(--foreground); }
-.theme-toggle-sun .icon { color:var(--primary); }
+.theme-toggle-sun .icon { color:var(--brand-yellow); }
 /* ThemeToggle mode="light-dark-system" (15/10/2026): a chave de três posições do topo da referência, medida nela — a
    cápsula de 34 (4 de recheio) com as três opções de 26 e o glifo de 16. A cápsula e a escolhida têm a pele da escolha de
    abas da Aurea (`.segmented`, ADR-0059): o fundo --muted, e a escolhida no --segment com a sombra, a letra cheia. São
@@ -1984,6 +1986,8 @@ img,svg { display:block; }
 @media (hover:hover) { .input-group:has(>.input-secondary):hover { background:var(--secondary-hover); } }
 .input-group:focus-within { outline:var(--focus-width) solid var(--focus-strong); outline-offset:0; border-color:transparent; }
 .input-group:has(.input-sm) { min-block-size:var(--control-h-sm); }
+/* No grupo pequeno, o desenho do prefixo tem a medida do de dentro (o olho da senha). */
+.input-group:has(.input-sm) .input-group-addon .icon { --step-icon:var(--icon-sm); }
 .input-group:has(.input-lg) { min-block-size:var(--control-h-lg); }
 /* O controle dentro do grupo abre mão da própria moldura: quem desenha a caixa é o grupo. */
 /* `flex:1 1 0` e não `1 1 auto`: com o grupo podendo quebrar linha, uma base `auto` resolve
@@ -2110,7 +2114,9 @@ img,svg { display:block; }
 /* O textarea não tem altura: o corpo dele é o conteúdo. O que escala é a caixa mínima. */
 /* Deriva do passo, então vale para qualquer degrau — inclusive um vindo da camada responsiva,
    que as duas regras por nome de classe não alcançariam. */
-.textarea-sm,.textarea-lg { min-block-size:calc(var(--step-h) * 3); }
+/* A pequena é uma vez e meia a altura do campo: três alturas davam 96, mais que a média (64). */
+.textarea-sm { min-block-size:calc(var(--step-h) * 1.5); }
+.textarea-lg { min-block-size:calc(var(--step-h) * 3); }
 /* A seta do select ocupa a borda final, e o espaço reservado para ela acompanha o tamanho —
    senão o texto passa por baixo do glifo no lg. Vem DEPOIS do padding-inline acima de propósito. */
 /* COLLAPSIBLE. Não desenha caixa: quem desenha é o Card ou a lateral em volta. O que ele tem é
@@ -3399,7 +3405,7 @@ img,svg { display:block; }
 /* COLORSWATCH (0.32.0): a amostra de cor da referência — xs 16, sm 24, md 32, lg 36, xl 40 —, só redonda
    e sem o xadrez (decisão do Victor). O anel de 1 por dentro, a 10% da cor do texto, segura a amostra da
    cor do fundo no fundo. */
-.color-swatch { --color-swatch-size:var(--space-8); display:inline-block; flex:none; inline-size:var(--color-swatch-size); block-size:var(--color-swatch-size); border-radius:var(--radius-full); background:var(--color-swatch-current,transparent); box-shadow:var(--shadow-sm); }
+.color-swatch { --color-swatch-size:var(--space-8); display:inline-block; flex:none; inline-size:var(--color-swatch-size); block-size:var(--color-swatch-size); border-radius:var(--radius-full); background:var(--color-swatch-current,transparent); box-shadow:0 var(--space-05) var(--space-2) color-mix(in oklab,var(--black) 22%,transparent),var(--shadow-sm); }
 .color-swatch-xs { --color-swatch-size:var(--space-4); }
 .color-swatch-sm { --color-swatch-size:var(--space-6); }
 .color-swatch-lg { --color-swatch-size:calc(var(--space-8) + var(--space-1)); }
@@ -3562,8 +3568,12 @@ button.tag-main { cursor:pointer; }
 @media (hover:hover) { .kpi-bar:hover .kpi-bar-reading { visibility:visible; } }
 @media (hover:hover) { .kpi-bars:has(.kpi-bar:hover) .kpi-bar:has(> input:checked):not(:hover) .kpi-bar-reading { visibility:hidden; } }
 @media (hover:hover) { .kpi-bars:has(.kpi-bar:hover) .kpi-bar:has(> input:checked):not(:hover) .kpi-bar-fill { background:var(--fill-3); } }
-.kpi-brand .kpi-bar-fill { background:var(--primary-foreground); }
-@media (hover:hover) { .kpi-brand .kpi-bars:has(.kpi-bar:hover) .kpi-bar:has(> input:checked):not(:hover) .kpi-bar-fill { background:var(--primary-foreground); } }
+/* A barra do mês atual se separa das outras em toda marca: onde a letra sobre a marca é escura, as outras são ela, cheia; onde
+   é branca (igual à escolhida), ficam pela metade. A conta sai da luz da própria letra, sem lista de marcas. */
+.kpi-brand { --kpi-bar-rest:var(--primary-foreground); }
+@supports (color:oklch(from white l c h)) { .kpi-brand { --kpi-bar-rest:oklch(from var(--primary-foreground) l c h / calc(1.5 - l)); } }
+.kpi-brand .kpi-bar-fill { background:var(--kpi-bar-rest); }
+@media (hover:hover) { .kpi-brand .kpi-bars:has(.kpi-bar:hover) .kpi-bar:has(> input:checked):not(:hover) .kpi-bar-fill { background:var(--kpi-bar-rest); } }
 .kpi-brand .kpi-bar:has(> input:checked) .kpi-bar-fill { background:var(--control-thumb); }
 @media (hover:hover) { .kpi-brand .kpi-bar:hover .kpi-bar-fill { background:var(--control-thumb); } }
 .kpi-brand { --focus-strong:var(--primary-foreground); }
@@ -5350,7 +5360,7 @@ button.notification-item { cursor:pointer; }
    mesma do `EmptyState` do nativo (R-15, `IconeEmMoldura`): o fundo e a cor do ícone são os dele (`muted`). */
 .empty-state-frame { display:grid; place-items:center; flex:none; inline-size:var(--space-16); block-size:var(--space-16); border-radius:var(--radius-full); background:var(--muted); color:var(--muted-foreground); }
 .empty-state p { max-width:46ch; margin:0; }
-.empty-title { margin:0; color:var(--foreground); font-size:var(--text-base); font-weight:var(--weight-semibold); line-height:var(--leading-tight); }
+.empty-title { margin:0; font-family:var(--font-heading); color:var(--foreground); font-size:var(--text-base); font-weight:var(--weight-semibold); line-height:var(--leading-tight); }
 
 /* DataGrid (Fase 4) — TanStack Table v8 headless; aqui só a pele, que reusa
    .table-wrap/table/th/td. aria-sort fica só no th ordenado; a linha

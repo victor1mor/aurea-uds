@@ -5,9 +5,9 @@ import {StrictMode, type ReactNode} from "react";
 import {createRoot} from "react-dom/client";
 import {
   Accordion, Alert, AureaProvider, Badge, Banner, Button, Card, CodeBlock, Code, Collapsible, ColorSwatch, Combobox,
-  DataList, DateField, EmptyState, Field, Grid, Header, HealthMatrix, Input, InputGroup, InputGroupAddon,
+  DataList, DateField, EmptyState, Field, Grid, Header, HealthMatrix, Icon, Input, InputGroup, InputGroupAddon,
   InterAgentMessage, KPI, LogStream, MediaPlayer, MemoryLedger, MessageList, ModelUsage, MultiCombobox,
-  NumberField, Progress, ProgressCircle, Radio, SegmentedControl, Select, Slider, Stack, Stepper, Switch, Table,
+  NumberField, PasswordField, Progress, ProgressCircle, Radio, SegmentedControl, Select, Slider, Stack, Stepper, Switch, Table,
   Tabs, Textarea, ThemeToggle, Toolbar, ToolbarButton, ToolbarGroup, TraceTimeline, TreeView,
 } from "@aurea-uds/react";
 import {Calendar} from "@aurea-uds/react/calendar";
@@ -214,6 +214,7 @@ const CASOS: Array<[string, () => ReactNode]> = [
     <InputGroup size="sm"><InputGroupAddon>https://</InputGroupAddon><Input aria-label="small" defaultValue="acme.dev"/></InputGroup>
     <InputGroup><InputGroupAddon>https://</InputGroupAddon><Input aria-label="medium" defaultValue="acme.dev"/></InputGroup>
     <InputGroup size="lg"><InputGroupAddon>https://</InputGroupAddon><Input aria-label="large" defaultValue="acme.dev"/></InputGroup>
+    <PasswordField size="sm" aria-label="secret" leading={<Icon name="lock"/>} defaultValue="aurea"/>
   </Stack>],
   ["vazio", () => <div style={{display: "flex", gap: 16}}>
     <EmptyState title="No results" titleAs="h3"/><EmptyState title="No results" titleAs="p"/>
