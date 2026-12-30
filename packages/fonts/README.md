@@ -31,13 +31,15 @@ three families as static `.ttf`, one file per weight (`@aurea-uds/fonts/native`)
 pass `FONT_FAMILIES` to `AureaProvider`:
 
 ```tsx
-import {AureaProvider} from "@aurea-uds/native";
+import {AureaProvider, Text} from "@aurea-uds/native";
 import {AUREA_FONTS, FONT_FAMILIES} from "@aurea-uds/fonts/native";
 import {useFonts} from "expo-font";
 
-const [pronto] = useFonts(AUREA_FONTS);
-// ...
-<AureaProvider fontFamilies={FONT_FAMILIES}>{/* your app */}</AureaProvider>
+export default function App() {
+  const [loaded] = useFonts(AUREA_FONTS);
+  if (!loaded) return null;
+  return <AureaProvider fontFamilies={FONT_FAMILIES}><Text>Hello</Text></AureaProvider>;
+}
 ```
 
 On the device, each weight is a family of its own, named after the file's PostScript name:

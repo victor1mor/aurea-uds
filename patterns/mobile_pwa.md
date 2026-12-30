@@ -37,8 +37,7 @@ scrolls horizontally within its own container without overflowing the page.
 
 No feature requires more than 320px of width. Everything reflows: no horizontal
 scroll on the page (only inside a table/code, in its own container),
-no clipped content, no unreachable control. 320px is a tested floor (a rule
-already applied to the toast in Phase 0), not an aspiration.
+no clipped content, no unreachable control. 320px is a tested floor, not an aspiration.
 
 > "touch and keyboard keep parity"
 

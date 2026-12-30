@@ -139,7 +139,8 @@ for (const largura of [1280, 390]) {
       }
       expect(soma.titulos, "mediu títulos").toBeGreaterThan(30);
       expect(soma.caixas, "mediu caixas").toBeGreaterThan(80);
-      expect(soma.botoes, "mediu botões").toBeGreaterThan(80);
+      // No celular o "Full width" não aparece (30/12/2026): só o link "Open full size", e nem toda parte tem um.
+      if (largura >= 768) expect(soma.botoes, "mediu botões").toBeGreaterThan(80);
       expect(falhas.length, `${falhas.length} falhas:\n${falhas.slice(0, 25).join("\n")}`).toBe(0);
     });
   }
@@ -153,15 +154,28 @@ test("a caixa de exemplo dentro de outra não ganha o \"Full width\"", async ({p
   await expect(page.locator(".demo .demo > .tela-cheia-abrir:visible")).toHaveCount(0);
 });
 
-// NO DEDO o botão tem 44, e o lugar dele cresce junto.
-test("no celular de toque, o \"Full width\" continua sem cobrir o exemplo", async ({browser, baseURL}) => {
+// NO CELULAR o "Full width" não tem para onde crescer (30/12/2026): a caixa já é da largura da tela, e ele ficava por cima
+// do exemplo. Some ele e o lugar que a caixa guardava; o link "Open full size" continua. Deitado (844), o botão volta, com
+// 44 no dedo e sem cobrir o exemplo.
+test("no celular de toque, o \"Full width\" não aparece; deitado, volta sem cobrir o exemplo", async ({browser, baseURL}) => {
   const contexto = await browser.newContext({baseURL, viewport: {width: 390, height: 844}, hasTouch: true, isMobile: true, reducedMotion: "reduce"});
   const page = await contexto.newPage();
   for (const pagina of ["button.html", "accordion.html", "appshell.html", "sidebar.html"]) {
+    await page.setViewportSize({width: 390, height: 844});
     await abrirTudo(page, pagina);
-    const altura = await page.locator(".tela-cheia-abrir").first().evaluate((b) => b.getBoundingClientRect().height);
-    expect(altura, "o botão no dedo").toBeGreaterThanOrEqual(44);
+    await expect(page.locator("button.tela-cheia-abrir:visible"), pagina).toHaveCount(0);
+    const recheio = await page.evaluate(() => {
+      const painel = document.querySelector<HTMLElement>('.demo.demo-stacked > .demo-panel[data-panel="preview"]:not(:has(> iframe))');
+      return painel ? getComputedStyle(painel).paddingTop : "40px";
+    });
+    expect(recheio, `${pagina}: a caixa não guarda o lugar do botão`).toBe("40px");
     expect((await page.evaluate(conferir)).falhas, pagina).toEqual([]);
+
+    await page.setViewportSize({width: 844, height: 390});
+    const botao = page.locator("button.tela-cheia-abrir:visible").first();
+    await expect(botao, pagina).toBeVisible();
+    expect((await botao.boundingBox())!.height, "o botão no dedo").toBeGreaterThanOrEqual(44);
+    expect((await page.evaluate(conferir)).falhas, `${pagina} deitado`).toEqual([]);
   }
   await contexto.close();
 });

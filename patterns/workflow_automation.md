@@ -12,11 +12,11 @@ version comparison. A credential is referenced, never displayed.
 
 ## Composition
 
-**VisualBuilder** — the canvas is `.builder-canvas` with `.builder-node` (steps)
-and `.builder-edge` (connections). `.builder-outline` is the keyboard/reader
-alternative required by the contract: the SAME topology as a navigable and
-editable list, not a decorative extra. Editing a node opens a `Drawer`
-with `Field`/`Input`/`Select`.
+**VisualBuilder** — the canvas is a `DependencyGraph` with `editable` and
+`connectable` (web only). The alternative required by the contract is the
+SAME topology as a list you can edit by keyboard (a `SortableList` or a
+`DataList` with actions), not a decorative extra. Editing a node opens a
+`Drawer` with `Field`/`Input`/`Select`.
 
 **RunSession** — each run is a `Timeline` of traversed nodes; a node in a
 `Badge` (accepted → running → done/failed). `LogStream` for output;
@@ -29,7 +29,7 @@ scope (which nodes changed). `Timeline` keeps the version history.
 
 ## Capabilities
 
-- **node graph** — `.builder-canvas`/`-node`/`-edge` + `.builder-outline`.
+- **node graph** — `DependencyGraph` + the editable list.
 - **variables** — `Field`/`Input` on the node; referenced by name, resolved at run.
 - **credentials** — a named reference (`Select` of a registered credential);
   the value NEVER appears in the UI, only the label.
@@ -49,10 +49,10 @@ is not a UI action.
 
 > "canvas actions have keyboard alternatives"
 
-Every canvas action (add node, connect, move, delete) has a keyboard path
-via `.builder-outline` — the list is editable, not read-only. Nothing
-depends exclusively on dragging with the mouse; `.builder-canvas` is the
-view, the outline is the accessible parity.
+Every canvas action (add node, connect, move, delete) has a keyboard path through
+the list — the list is editable, not read-only. Nothing
+depends exclusively on dragging with the mouse; the canvas is the
+view, the list is the accessible parity.
 
 ## States
 

@@ -67,7 +67,7 @@ export default function inicio(site) {
       h("div", null,
         h("p", {className: "intro-olho"}, "Free and open source"),
         h("h2", {className: "inicio-h2", id: "inicio-fim-h"}, "Accessibility", h("br"), "you can measure."),
-        h("p", {className: "inicio-sec-p inicio-fim-p"}, "Text at 4.5:1 or more in both themes. Controls you can hit at 44 px. A focus ring you can always see."),
+        h("p", {className: "inicio-sec-p inicio-fim-p"}, "Text at 4.5:1 or more in both themes. Buttons you can hit at 44 px. A focus ring you can always see."),
         h("div", {className: "inicio-acoes"},
           h(A.Button, {variant: "primary", size: "xl", href: "./getting-started.html"}, "Get started"),
           h(A.Button, {variant: "tertiary", size: "xl", href: REPO, ...site.NOVA_ABA}, "Open on GitHub"))),

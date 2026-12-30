@@ -5,7 +5,7 @@ icon: paint-brush
 sources: css:--fill-*, css:--field-*, pkg:core
 ---
 
-Aurea ships one stylesheet, `@aurea-uds/core/css` (the minified `dist/aurea.min.css`; a readable copy with comments, `dist/aurea.css`, ships next to it). Every component draws itself with class names from it. You change the look in four ways, from the most to the least preferred: props, a class name, your own CSS, and the tokens.
+Aurea ships one stylesheet, `@aurea-uds/core/css` (the minified `dist/aurea.min.css`; a readable copy, `dist/aurea.css`, ships next to it). Every component draws itself with class names from it. You change the look in four ways, from the most to the least preferred: props, a class name, your own CSS, and the tokens.
 
 ## Start with props
 
@@ -70,7 +70,7 @@ In Aurea every color, radius, font size and space comes from a token. The tokens
 
 One rule of the system applies to your CSS as well:
 
-- **No lines.** Components draw no visible border; the `outline` card and the `Header` divider are the only lines — and the 3:1 outline of fields, which appears only when the system asks for more contrast (`prefers-contrast: more`). A piece that needs to stand out from the page gets a translucent fill (`--fill-1`, `--fill-2`, `--fill-3`) instead of an outline; in the light theme, a field is white with a soft shadow instead, everywhere (`--field-fill`, `--field-lift`). The focus ring stays.
+- **No lines.** Components draw no visible border. The few lines that stay are listed in [Design Principles](./docs-design-principles.html). A piece that needs to stand out from the page gets a translucent fill (`--fill-1`, `--fill-2`, `--fill-3`) instead of an outline; in the light theme, a field is white with a soft shadow instead, everywhere (`--field-fill`, `--field-lift`). The focus ring stays.
 
 All tokens, with their values in each theme, are on the [Tokens](./tokens.html) page. To change the tokens themselves, see [Theming](./docs-theming.html).
 

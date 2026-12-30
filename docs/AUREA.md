@@ -1,8 +1,7 @@
 # Aurea — Fonte de verdade
 
-> Documento canônico do projeto. Centraliza **visão, arquitetura, estado real,
-> backlog e ordem de execução**. Se algo aqui conflitar com outro doc, este vence
-> (exceto decisão mais recente do Victor, que sempre vence e depois é registrada aqui).
+> Documento de **visão e arquitetura** do projeto. As regras que valem hoje estão no [`CLAUDE.md`](../CLAUDE.md), que
+> vence este documento onde os dois divergirem. O estado, o backlog e a ordem abaixo são o retrato de agosto de 2026.
 >
 > **Regra-mãe:** estamos construindo **uma UI universal**, não colando peças.
 > A fundação é acertada **uma vez, com excelência**, para não refazer. Ideia que o
@@ -80,7 +79,9 @@ O keystone: **os itens 3 e 4.** Acertar o registry e a geração do catálogo É
 fundação excelente. Com eles certos, todo componente e toda plataforma futura
 encaixam sem redesign.
 
-**Referências externas (duas bibliotecas de referência) = SÓ organização.** Espelhos
+~~**Referências externas (duas bibliotecas de referência) = SÓ organização.**~~ → **Desde 11/10/2026, a peça se constrói
+quase idêntica à referência principal, com a identidade da Aurea por cima; o site tem identidade própria
+([`CLAUDE.md`](../CLAUDE.md) §2).** O que segue é o registro de antes. Espelhos
 locais para consulta: o caminho está no documento de referências, fora do repositório.
 Servem de inspiração para: taxonomia, estrutura de catálogo, **page model**
 (Overview → Installation → exemplos rotulados, cada um com Preview/Code),
@@ -96,6 +97,8 @@ idêntica em estrutura. A pele é sempre Aurea.
 ---
 
 ## §3 — Estado real hoje (sem ilusão)
+
+> ⚠ Retrato de agosto de 2026. O estado de hoje está no [`STATE.md`](../STATE.md), que é gerado.
 
 > **Os números vivem em `STATE.md`, não aqui.** Ele é gerado do repositório por
 > `python scripts/validate.py --write-state` e o check 13 do validador falha se
@@ -233,6 +236,8 @@ clique, e caixa vazia com legenda é o defeito que a ADR-0001 já pagou.
 
 ## §5 — Ordem de execução (fundação → produto → alcance)
 
+> ⚠ Plano de agosto de 2026, cumprido. O caminho de hoje está no [`PLANO-1.0.md`](PLANO-1.0.md).
+
 Uma etapa fechada por sessão, risco crescente, `PODE IMPLEMENTAR` a cada uma. O
 detalhamento (o quê pesquisa/decide/entrega + gates) mora no `ROADMAP.md`; aqui
 fica só a **ordem macro**, que é o que garante "base excelente antes de subir".
@@ -265,7 +270,7 @@ biblioteca web estável.
 
 | Documento | Papel | Não faz |
 |---|---|---|
-| **`AUREA.md`** (este) | fonte de verdade: visão, arquitetura, backlog, ordem macro | **não carrega número de estado** — isso é do `STATE.md`; não detalha etapa nem substitui runtime |
+| **`AUREA.md`** (este) | visão e arquitetura; o backlog e a ordem de agosto, como registro | **não carrega número de estado** — isso é do `STATE.md`; não detalha etapa nem substitui runtime |
 | `STATE.md` | **gerado e gateado**: os números do estado do projeto | não explica nem prioriza; não se edita à mão |
 | `audit/2026-07-26-integral/` | auditoria integral de 26/07/2026: mapa factual, 34 achados, plano | as fases do plano só valem com `PODE IMPLEMENTAR`, uma por vez |
 | `CLAUDE.md` | regras e identidade inegociável (aplicadas) | não sequencia trabalho |

@@ -27,7 +27,7 @@ export default [
     code: `<MediaPlayerShell>
   <div className="media-overlay-title">
     <div><strong>Studio A</strong><span>1080p · 30 fps</span></div>
-    <Badge variant="danger">on air</Badge>
+    <Badge tone="danger">on air</Badge>
   </div>
   <div className="media-controls">
     <div className="media-control-row">
@@ -39,7 +39,7 @@ export default [
     render: () => h("div", {style: cheio}, h(A.MediaPlayerShell, null,
       h("div", {className: "media-overlay-title"},
         h("div", null, h("strong", null, "Studio A"), h("span", null, "1080p · 30 fps")),
-        h(A.Badge, {variant: "danger"}, "on air")),
+        h(A.Badge, {tone: "danger"}, "on air")),
       // `aria-label` em cada controle: o <svg> é `aria-hidden` (ele é desenho), então sem o
       // rótulo o botão não tem NOME acessível nenhum — o axe reprovou os dois em 22/08/2026.
       // O `.media-control` é a pele do próprio player e não é componente da Aurea; quem escreve

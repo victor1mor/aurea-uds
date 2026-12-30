@@ -12,9 +12,10 @@ is visible and a consequential submission includes review and a receipt.
 
 ## Composition
 
-**IdentityAccess** — who can do what is explicit: `Avatar` +
-`.permission-row` per role, with the ACTIVE privilege visible. An action beyond the
-role doesn't appear enabled; elevating access confirms in a `Dialog` with scope.
+**IdentityAccess** — who can do what is explicit: `Avatar` + a `DataList` of
+roles with a `Badge` each, the ACTIVE privilege visible. An action beyond
+the role doesn't appear enabled; elevating access confirms in a `Dialog`
+with scope.
 
 **CollectionWorkbench** — records in a `DataGrid` with an audit trail;
 `SearchField` + faceted `MultiCombobox`. Each row links to its history
@@ -34,14 +35,14 @@ show what changes; confirming generates an immutable receipt (`.memory-entry`).
 - **audit** — an append-only `Timeline` per record; immutable, exportable.
 - **error prevention** — per-field validation + a review step + scope
   confirmation; nothing consequential in one click.
-- **retention** — `Badge`/`.time-display` of the retention deadline; purging is
-  an action with scope and a receipt, never silent.
+- **retention** — `Badge` or `Text` of the retention deadline; purging is an
+  action with scope and a receipt, never silent.
 
 ## Invariants
 
 > "least privilege is visible"
 
-What the current role CAN do is explicit (`.permission-row`); what it cannot do
+What the current role CAN do is explicit (the role list); what it cannot do
 doesn't appear enabled waiting for an error. Elevated privilege is temporary,
 visible and recorded. The user sees their own scope — no hidden power.
 

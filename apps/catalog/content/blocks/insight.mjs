@@ -1227,7 +1227,7 @@ const columns = \`repeat(auto-fit, minmax(clamp(\${third}, (\${narrow} - 100%) *
     <Card key={p.name} style={{display: "grid", gridTemplateRows: "subgrid", gridRow: "span 4", rowGap: "var(--space-4)"}}>
       <div style={{display: "flex", flexWrap: "wrap", alignContent: "flex-start", alignItems: "center", justifyContent: "space-between", gap: "var(--space-2)"}}>
         <strong style={{display: "flex", alignItems: "center", minBlockSize: "var(--space-6)"}}>{p.name}</strong>
-        {p.recommended && <Badge variant="primary">Recommended</Badge>}
+        {p.recommended && <Badge tone="primary">Recommended</Badge>}
       </div>
       <p style={{margin: 0}}><strong style={{fontSize: "var(--text-xl)"}}>{p.price}</strong><span className="muted"> / seat / month</span></p>
       <DataList items={[{term: "Seats", value: p.seats}, {term: "Support", value: p.support}]} />
@@ -1245,7 +1245,7 @@ const columns = \`repeat(auto-fit, minmax(clamp(\${third}, (\${narrow} - 100%) *
       const plan = (name, price, badge, seats, support, cta) => h(Card, {key: name, style: rows},
         h("div", {style: {...between, alignContent: "flex-start"}},
           h("strong", {style: {display: "flex", alignItems: "center", minBlockSize: "var(--space-6)"}}, name),
-          badge ? h(Badge, {variant: "primary"}, badge) : null),
+          badge ? h(Badge, {tone: "primary"}, badge) : null),
         h("p", {style: {margin: 0}}, h("strong", {style: {fontSize: "var(--text-xl)"}}, price),
           h("span", {className: "muted"}, " / seat / month")),
         h(DataList, {items: [{term: "Seats", value: seats}, {term: "Support", value: support}]}),
@@ -1311,7 +1311,7 @@ const actions = allowedFrom(run.state);   // e.g. running -> ["interrupt", "canc
   {actions.length > 0 &&
     <div role="group" aria-label="Actions">
       <Toolbar label="Run actions">
-        {actions.map(a => <ToolbarButton key={a} onClick={() => send(a)}>{label[a]}</ToolbarButton>)}
+        {actions.map(a => <ToolbarButton key={a} onPress={() => send(a)}>{label[a]}</ToolbarButton>)}
       </Toolbar>
     </div>}
 </div>`,
@@ -1348,7 +1348,7 @@ const actions = allowedFrom(change.state);   // applied -> ["rollback"]
   {actions.length > 0 &&
     <div role="group" aria-label="Decision">
       <Toolbar label="Review decision">
-        {actions.map(a => <ToolbarButton key={a} onClick={() => send(a)}>{label[a]}</ToolbarButton>)}
+        {actions.map(a => <ToolbarButton key={a} onPress={() => send(a)}>{label[a]}</ToolbarButton>)}
       </Toolbar>
     </div>}
 
@@ -1404,7 +1404,7 @@ const actions = allowedFrom(job.state);   // transferring -> ["pause", "verify"]
   {actions.length > 0 &&
     <div role="group" aria-label="Actions">
       <Toolbar label="Workbench actions">
-        {actions.map(a => <ToolbarButton key={a} onClick={() => send(a)}>{label[a]}</ToolbarButton>)}
+        {actions.map(a => <ToolbarButton key={a} onPress={() => send(a)}>{label[a]}</ToolbarButton>)}
       </Toolbar>
     </div>}
 </div>`,
@@ -1442,7 +1442,7 @@ const actions = allowedFrom(view.state);   // ready -> ["refresh"]
       {isUniversal(view.state)
         ? <Status state={view.state} />
         : <Status variant={tone[view.state]}>{label[view.state]}</Status>}
-      {actions.map(a => <Button key={a} size="sm" onClick={() => send(a)}>{label[a]}</Button>)}
+      {actions.map(a => <Button key={a} size="sm" onPress={() => send(a)}>{label[a]}</Button>)}
     </div>
     <div role="group" aria-label="Filters"><Select value={view.filter} /* … */ /></div>
     <div role="group" aria-label="Segments"><Select value={view.segment} /* … */ /></div>
@@ -1583,7 +1583,7 @@ const actions = allowedFrom(device.state);   // online -> ["update", "calibrate"
       <DataList items={readings.map(r => ({
         term: r.name, value: \`\${r.value} · \${r.at} · \${r.quality}\`}))} />
       {/* "live telemetry can be paused" — and the control says which way it is */}
-      <Button onClick={toggleLive}>{paused ? "Resume live" : "Pause live"}</Button>
+      <Button onPress={toggleLive}>{paused ? "Resume live" : "Pause live"}</Button>
     </div>
   </div>
 
@@ -1714,7 +1714,7 @@ const actions = allowedFrom(flow.state);   // idle -> ["run"]
 <div className="stack">
   {/* the palette adds by BUTTON: in a drag-only palette, whoever cannot drag builds nothing */}
   <div role="group" aria-label="Palette" className="cluster">
-    {kinds.map(k => <Button key={k} leadingIcon="plus" onClick={() => add(k)}>{k}</Button>)}
+    {kinds.map(k => <Button key={k} leadingIcon="plus" onPress={() => add(k)}>{k}</Button>)}
     <Status variant={tone[flow.state]}>{label[flow.state]}</Status>
   </div>
 
@@ -1760,7 +1760,7 @@ const actions = allowedFrom(flow.state);   // idle -> ["run"]
     <div role="group" aria-label="Actions">
       <Toolbar label="Builder actions">
         <ToolbarButton>Undo</ToolbarButton><ToolbarButton>Redo</ToolbarButton>
-        {actions.map(a => <ToolbarButton key={a} onClick={() => send(a)}>{label[a]}</ToolbarButton>)}
+        {actions.map(a => <ToolbarButton key={a} onPress={() => send(a)}>{label[a]}</ToolbarButton>)}
       </Toolbar>
     </div>
   </div>

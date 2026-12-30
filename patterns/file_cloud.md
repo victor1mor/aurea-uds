@@ -12,16 +12,14 @@ Browse, transfer and restore files with verifiable integrity.
 ## Composition
 
 **CollectionWorkbench** — `TreeView` for the folder hierarchy (full
-keyboard: arrows, Home/End, `aria-expanded` — step 3) + `DataGrid` for the
-active folder's contents (name, size, modified; sort and multi-select
-native to the grid). `SearchField` searches within the folder scope;
-`Breadcrumb` marks the path.
+keyboard: arrows, Home/End, `aria-expanded`) + `DataGrid` for the active
+folder's contents (name, size, modified; sort and multi-select for bulk
+actions). `SearchField` to filter.
 
-**ResourceWorkbench** — upload via `FileInput` (dropzone with real
-type/size validation on the client — step 2); transfer queue with
-`.file-list`/`.file-item` + `Progress` per item; `.usage-bars` for
-storage quota. File preview in a `Drawer` with `Tabs`
-(preview / versions / activity).
+**ResourceWorkbench** — upload via `FileInput` (dropzone with real type/size
+validation on the client); transfer queue with `.file-list`/`.file-item` +
+`Progress` per item; a `Progress` with `detail` for the storage quota. File
+preview in a `Drawer` with `Tabs` (preview / versions / activity).
 
 ## Capabilities
 

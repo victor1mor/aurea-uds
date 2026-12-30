@@ -1,6 +1,7 @@
 # ADR-0072 — Sem linha: nenhuma peça da Aurea desenha borda (menos a caixa de contorno), e o que sumia ganha fundo
 
 - **Data:** 16/10/2026
+- **Trocada em parte:** no campo inválido, o item 4 pela [ADR-0094](0094-o-invalido-e-o-da-referencia.md).
 - **Estado:** aceita · feita na branch `claude/lote-s`, na `0.34.0`. A primeira versão (só tirar a linha) foi
   REPROVADA na bancada — peças sumiram junto com o fundo —; os fundos novos (item 7) e a linha clara da caixa da
   vitrine (item 8) foram escolhidos pelo Victor, peça a peça, olhando a bancada: *"caixa B, o resto tudo B"*.

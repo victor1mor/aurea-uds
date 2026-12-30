@@ -26,7 +26,7 @@ function Record() {
   return h(Tela, {icone: "identification-card", trilha: ["Records", "Customers"], id: "rec_2207", titulo: "Messenger Ltd.",
     estado: apagado ? h(A.Status, {variant: "danger"}, "Deleted") : h(A.Status, {variant: "success"}, "Retention active"),
     propriedades: [["shield-check", "Consent given Mar 12"], ["hourglass", "Kept 7 years"], ["lock-key", "Restricted"]],
-    acoes: h(A.Button, {variant: "danger-ghost", leadingIcon: "trash", disabled: apagado, onClick: () => { setEntendi(false); setAberta(true); }}, "Delete record"),
+    acoes: h(A.Button, {variant: "danger-ghost", leadingIcon: "trash", disabled: apagado, onPress: () => { setEntendi(false); setAberta(true); }}, "Delete record"),
     lado: h(Propriedades, {titulo: "Retention", itens: [{term: "Policy", value: "Contracts, 7 years"}, {term: "Ends", value: "Jan 2033"},
       {term: "Last access", value: "Curator · 09:14"}]}),
     rodape: "Every read and every change is logged with a name and a reason. The log outlives the record."},
@@ -40,8 +40,8 @@ function Record() {
         {term: "Curator", value: "Read, with a reason"}, {term: "Everyone else", value: "No access"}]}))}]}),
     h(A.Dialog, {open: aberta, onClose: () => setAberta(false), title: "Delete this record?", size: "sm", icon: "warning", iconTone: "danger",
       footer: h("div", {style: {display: "flex", justifyContent: "flex-end", gap: "var(--space-2)"}},
-        h(A.Button, {variant: "ghost", onClick: () => setAberta(false)}, "Keep it"),
-        h(A.Button, {variant: "danger", disabled: !entendi, onClick: apagar}, "Delete record"))},
+        h(A.Button, {variant: "ghost", onPress: () => setAberta(false)}, "Keep it"),
+        h(A.Button, {variant: "danger", disabled: !entendi, onPress: apagar}, "Delete record"))},
       h("div", {style: pilha},
         h(A.Text, null, "Deleting breaks the retention chain before its end. It cannot be undone, and it is logged with your name."),
         h(A.Checkbox, {label: "I understand the consequence", checked: entendi, onChange: e => setEntendi(e.target.checked)}))));
@@ -68,7 +68,7 @@ export function Record({record}) {
       <header>
         <Heading level={3}>{record.name}</Heading>
         <Status variant={deleted ? "danger" : "success"}>{deleted ? "Deleted" : "Retention active"}</Status>
-        <Button variant="danger-ghost" leadingIcon="trash" disabled={deleted} onClick={() => setOpen(true)}>Delete record</Button>
+        <Button variant="danger-ghost" leadingIcon="trash" disabled={deleted} onPress={() => setOpen(true)}>Delete record</Button>
       </header>
       <Separator />
       {deleted && <Banner variant="danger" title="This record was deleted">The audit log keeps the fact.</Banner>}
@@ -77,7 +77,7 @@ export function Record({record}) {
         {id: "audit", label: "Audit log", content: <Timeline items={log} />},
       ]} />
       <Dialog open={open} onClose={() => setOpen(false)} title="Delete this record?" icon="warning" iconTone="danger"
-        footer={<Button variant="danger" disabled={!understood} onClick={remove}>Delete record</Button>}>
+        footer={<Button variant="danger" disabled={!understood} onPress={remove}>Delete record</Button>}>
         <Text>It cannot be undone, and it is logged with your name.</Text>
         <Checkbox label="I understand the consequence" checked={understood} onChange={e => setUnderstood(e.target.checked)} />
       </Dialog>

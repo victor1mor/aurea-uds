@@ -19,7 +19,7 @@ export default function animation(site, doc) {
   const pecas = [
     g.numero("120", "ms", "--duration-fast"),
     g.mono("cubic-bezier(0.2, 0, 0, 1)"),
-    g.frase("No library", "plain CSS in the core"),
+    g.frase("No library", "mostly plain CSS"),
     g.amarela("reduce motion"),
   ];
 

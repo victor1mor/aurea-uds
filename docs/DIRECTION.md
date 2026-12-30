@@ -24,8 +24,9 @@ Estas são as partes da direção que **já estão em vigor** — o gate as cobr
 1. **Eixo de camada (`layer`).** Todo componente declara sua camada de abstração.
    Não se mistura nível: uma Foundation não fica lado a lado com um Composite.
    Enum travado: `Foundation · Primitive · Component · Composite · Shell`.
-2. **Categoria por objetivo do usuário**, nunca por aparência. **Nunca `Other`,
-   `Miscellaneous` ou `Utilities`** (§2.7). Uma regra vale para todos ou não é regra.
+2. **Categoria por objetivo do usuário**, nunca por aparência. **Nunca `Other`
+   nem `Miscellaneous`** (§2.7). `Utilities` é categoria de verdade, e o validador a aceita. Uma regra vale para todos
+   ou não é regra.
 3. **Disciplina de nomenclatura** (as 15 regras da §3 abaixo) — ao adicionar
    qualquer componente, o nome segue a distinção semântica já definida.
 4. **Core pequeno; o resto é instalável por pull** (§4 Balde C, já decidido).
@@ -117,7 +118,7 @@ Nomes não são sinônimos. Cada um tem uma função semântica única:
 8. `Group` = coleção coordenada do mesmo controle.
 9. Componente composto **reutiliza** os menores (não reimplementa).
 10. Classifique pelo **objetivo do usuário**, não pela aparência.
-11. Nunca categoria `Other`/`Miscellaneous`/`Utilities`.
+11. Nunca categoria `Other`/`Miscellaneous`.
 12. Componente especializado **não** entra no Core.
 13. Pattern não mora na mesma pasta de Component.
 14. Template não é importado como primitive.

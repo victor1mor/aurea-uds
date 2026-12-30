@@ -9,18 +9,18 @@ export default [
     name: "Version tag",
     description: "Short metadata next to a title — the release the page documents.",
     uses: ["Badge"],
-    code: '<Badge variant="primary">v1.7.0</Badge>',
-    render: () => h(Badge, {variant: "primary"}, "v1.7.0"),
+    code: '<Badge tone="primary">v1.7.0</Badge>',
+    render: () => h(Badge, {tone: "primary"}, "v1.7.0"),
   },
   {
     variant: "Success",
     name: "Maturity scale",
     description: "The whole maturity ladder in one row, so a reader places an item at a glance.",
     uses: ["Badge"],
-    code: '<Badge variant="success">Stable</Badge>\n<Badge variant="info">Ready</Badge>\n<Badge variant="warning">Draft</Badge>\n<Badge variant="danger">Deprecated</Badge>',
-    render: () => h("div", {style: row}, h(Badge, {variant: "success"}, "Stable"),
-      h(Badge, {variant: "info"}, "Ready"), h(Badge, {variant: "warning"}, "Draft"),
-      h(Badge, {variant: "danger"}, "Deprecated")),
+    code: '<Badge tone="success">Stable</Badge>\n<Badge tone="info">Ready</Badge>\n<Badge tone="warning">Draft</Badge>\n<Badge tone="danger">Deprecated</Badge>',
+    render: () => h("div", {style: row}, h(Badge, {tone: "success"}, "Stable"),
+      h(Badge, {tone: "info"}, "Ready"), h(Badge, {tone: "warning"}, "Draft"),
+      h(Badge, {tone: "danger"}, "Deprecated")),
   },
   {
     variant: "Neutral",
@@ -45,26 +45,26 @@ export default [
     name: "Categories, not statuses",
     description: "Eight color names mark a group — a section, a kind of item — and say nothing about health, so they never compete with success or danger. Yellow is left out: it belongs to the brand. The word and the icon carry the meaning; the color only helps the eye find the group again.",
     uses: ["Badge", "Icon"],
-    code: `<Badge variant="blue" leading={<Icon name="code" />}>Engineering</Badge>
-<Badge variant="violet" leading={<Icon name="palette" />}>Design</Badge>
-<Badge variant="orange" leading={<Icon name="megaphone" />}>Marketing</Badge>
-<Badge variant="green" leading={<Icon name="coins" />}>Finance</Badge>`,
+    code: `<Badge tone="blue" leading={<Icon name="code" />}>Engineering</Badge>
+<Badge tone="violet" leading={<Icon name="palette" />}>Design</Badge>
+<Badge tone="orange" leading={<Icon name="megaphone" />}>Marketing</Badge>
+<Badge tone="green" leading={<Icon name="coins" />}>Finance</Badge>`,
     render: () => h("div", {style: row},
       ...[["blue", "code", "Engineering"], ["violet", "palette", "Design"], ["orange", "megaphone", "Marketing"],
         ["green", "coins", "Finance"], ["teal", "flask", "Research"], ["pink", "users-three", "People"],
         ["cyan", "headset", "Support"], ["red", "book-open", "Editorial"]].map(([v, i, t]) =>
-        h(Badge, {key: v, variant: v, leading: h(Icon, {name: i})}, t))),
+        h(Badge, {key: v, tone: v, leading: h(Icon, {name: i})}, t))),
   },
   {
     variant: "Category",
     name: "One category in three emphases",
     description: "The categories take the same three emphases as every other badge: soft for a list, solid for the one that must stand out, outline (since 0.34.0 a light tint, no line) when the surface is already busy.",
     uses: ["Badge"],
-    code: `<Badge variant="teal">Research</Badge>
-<Badge variant="teal" emphasis="solid">Research</Badge>
-<Badge variant="teal" emphasis="outline">Research</Badge>`,
+    code: `<Badge tone="teal">Research</Badge>
+<Badge tone="teal" emphasis="solid">Research</Badge>
+<Badge tone="teal" emphasis="outline">Research</Badge>`,
     render: () => h("div", {style: row},
-      h(Badge, {variant: "teal"}, "Research"), h(Badge, {variant: "teal", emphasis: "solid"}, "Research"),
-      h(Badge, {variant: "teal", emphasis: "outline"}, "Research")),
+      h(Badge, {tone: "teal"}, "Research"), h(Badge, {tone: "teal", emphasis: "solid"}, "Research"),
+      h(Badge, {tone: "teal", emphasis: "outline"}, "Research")),
   },
 ];

@@ -35,7 +35,7 @@ function Automation() {
     propriedades: [["lightning", "On new invoice webhook"], ["clock", "Last run 08:14"], ["check", "183 runs, 2 failed"]],
     acoes: [
       h(A.Switch, {key: "s", label: "Enabled", checked: ligada, onChange: e => setLigada(e.target.checked)}),
-      h(A.Button, {key: "r", variant: "primary", leadingIcon: "play", disabled: !ligada || rodando, onClick: rodar}, "Run now")],
+      h(A.Button, {key: "r", variant: "primary", leadingIcon: "play", disabled: !ligada || rodando, onPress: rodar}, "Run now")],
     lado: [
       h(Propriedades, {key: "p", titulo: "Selected step", itens: [{term: "Step", value: passo.label}, {term: "Kind", value: passo.kind},
         {term: "Does", value: passo.detail}, {term: "Last result", value: passo.saida}]})],
@@ -67,7 +67,7 @@ export function Automation({flow, steps, edges, runLog, run}) {
         <Heading level={3}>{flow.name}</Heading> <Status variant={enabled ? "success" : "neutral"}>{enabled ? "On" : "Off"}</Status>
         <Switch label="Enabled" checked={enabled} onChange={e => setEnabled(e.target.checked)} />
         <Button variant="primary" leadingIcon="play" disabled={!enabled}
-          onClick={async () => { const next = await run(); setLines(l => [...l, ...next]); }}>Run now</Button>
+          onPress={async () => { const next = await run(); setLines(l => [...l, ...next]); }}>Run now</Button>
       </header>
       <Separator />
 

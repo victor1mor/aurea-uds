@@ -12,17 +12,17 @@ remediation links to the alert and the receipt.
 
 ## Composition
 
-**AnalyticsWorkbench** — metrics in `.chart-line`/`.chart-area` with `.legend`
-(unit always); `KPI`/`.pattern-kpis` for golden signals; `DataGrid` as a
-tabular reading. `SegmentedControl` for the time window.
+**AnalyticsWorkbench** — metrics in a `Chart` with `ChartLegend` (unit
+always); `KPI` for golden signals; `DataGrid` as a tabular reading.
+`SegmentedControl` for the time window.
 
 **RunSession** — live logs and runs in `LogStream`/`.event-stream`,
 pausable; `.invocation`/`.trace` correlate event → cause → result;
 a state `Badge`. Remediation (running a runbook) is a run with a receipt.
 
-**ResourceWorkbench** — resources/services in a `TreeView` (`.file-list`);
-`.health-matrix` of the overall state; `.usage-bars` for saturation; `Tabs` +
-`CodeBlock` for config/manifest.
+**ResourceWorkbench** — resources/services in a `TreeView`; `HealthMatrix`
+of the overall state; `Progress` for saturation; `Tabs` + `CodeBlock` for
+config/manifest.
 
 **DeviceControl** — a fleet of hosts/services in a `.device-grid`; `.cost-meter`
 when there's a cost; a sensitive mitigation command goes through `Alert`/`.approval`.
@@ -40,7 +40,7 @@ when there's a cost; a sensitive mitigation command goes through `Alert`/`.appro
 
 A live stream (`LogStream`/`.event-stream`/chart) has a pause: pausing
 freezes the VIEW without losing the buffer or the underlying state. Investigating doesn't
-fight the flow — resuming continues where it was. (Same decision as
+fight the flow — resuming continues where it was. (Same rule as in
 `agent_ai`: the stream pauses, the state isn't lost.)
 
 > "remediation links to alert and receipt"

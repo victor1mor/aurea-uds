@@ -18,7 +18,7 @@ const fichas = readdirSync(join(raiz, "packages/contracts/registry")).filter((f)
 const componentes = fichas.filter((f) => f.kind !== "hook");
 const hooks = fichas.filter((f) => f.kind === "hook");
 const familias = new Set(componentes.map((f) => f.category)).size;
-const versoes = [...ler("CHANGELOG.md").matchAll(/^## \[(\d+\.\d+\.\d+)\] — \d{4}-\d{2}-\d{2}/gm)].map((m) => m[1]);
+const versoes = [...ler("CHANGELOG.md").matchAll(/^## \[(\d+\.\d+\.\d+(?:-rc\.\d+)?)\] — \d{4}-\d{2}-\d{2}/gm)].map((m) => m[1]);
 const POR_EXTENSO = ["zero", "one", "two", "three", "four", "five", "six", "seven", "eight", "nine", "ten", "eleven", "twelve"];
 
 describe("os componentes: um número só", () => {

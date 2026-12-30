@@ -27,7 +27,7 @@ function Route() {
   return h(Tela, {icone: "truck", trilha: ["Routes", "Today"], id: "rt_0611", titulo: "Harbour loop",
     estado: h(A.Status, {variant: feitas >= PARADAS.length ? "success" : "running"}, feitas >= PARADAS.length ? "Completed" : "On the road"),
     propriedades: [["user", "Driver: Planner"], ["package", `${PARADAS.reduce((t, x) => t + x.parcels, 0)} parcels`], ["map-pin", "Position 3 min old"]],
-    acoes: proxima ? h(A.Button, {variant: "primary", leadingIcon: "check", onClick: () => { setFeitas(f => f + 1); setEscolhida(PARADAS[Math.min(feitas + 1, PARADAS.length - 1)].id); }},
+    acoes: proxima ? h(A.Button, {variant: "primary", leadingIcon: "check", onPress: () => { setFeitas(f => f + 1); setEscolhida(PARADAS[Math.min(feitas + 1, PARADAS.length - 1)].id); }},
       `Mark ${proxima.stop} as delivered`) : null,
     lado: [
       h(Propriedades, {key: "p", titulo: "Selected stop", itens: [{term: "Stop", value: p.stop}, {term: "Address", value: p.address},
@@ -38,10 +38,10 @@ function Route() {
       h(Numero, {label: "Next stop ETA", value: proxima ? proxima.eta : "—", trend: proxima ? "on time" : "route done", direction: "flat", tone: "success"}),
       h(Numero, {label: "Delivered", value: `${feitas} of ${PARADAS.length}`, trend: "stops", direction: "flat", tone: "neutral"})),
     h(Grupo, {titulo: "Route"}, h(A.Stepper, {label: "Route stops",
-      items: PARADAS.map((x, i) => ({label: x.stop, state: estadoDe(i), optional: x.eta, onClick: () => setEscolhida(x.id)}))})),
+      items: PARADAS.map((x, i) => ({label: x.stop, state: estadoDe(i), optional: x.eta, onPress: () => setEscolhida(x.id)}))})),
     h(DataGrid, {label: "Stops", fit: true, data: PARADAS.map((x, i) => ({...x, i})), getRowId: x => x.id,
       columns: [
-        {accessorKey: "stop", header: "Stop", cell: ({row}) => h(A.Button, {variant: "link", onClick: () => setEscolhida(row.original.id),
+        {accessorKey: "stop", header: "Stop", cell: ({row}) => h(A.Button, {variant: "link", onPress: () => setEscolhida(row.original.id),
           "aria-pressed": escolhida === row.original.id ? "true" : "false"}, row.original.stop)},
         {accessorKey: "address", header: "Address"},
         {accessorKey: "eta", header: "ETA"},
@@ -67,14 +67,14 @@ export function Route({stops}: {stops: Stop[]}) {
       <header>
         <Heading level={3}>Harbour loop</Heading> <Status variant="running">On the road</Status>
         {done < stops.length && (
-          <Button variant="primary" onClick={() => setDone(d => d + 1)}>Mark {stops[done].stop} as delivered</Button>
+          <Button variant="primary" onPress={() => setDone(d => d + 1)}>Mark {stops[done].stop} as delivered</Button>
         )}
       </header>
       <Separator />
 
       <Card variant="inset"><KPI variant="plain" label="Next stop ETA" value={stops[done]?.eta ?? "—"} /></Card>
       <Stepper label="Route stops"
-        items={stops.map((s, i) => ({label: s.stop, optional: s.eta, onClick: () => setSelected(s.id),
+        items={stops.map((s, i) => ({label: s.stop, optional: s.eta, onPress: () => setSelected(s.id),
           state: i < done ? "done" : i === done ? "active" : "default"}))} />
       <DataGrid label="Stops" fit data={stops} getRowId={s => s.id}
         columns={[{accessorKey: "stop", header: "Stop"}, {accessorKey: "address", header: "Address"}, {accessorKey: "eta", header: "ETA"}]} />

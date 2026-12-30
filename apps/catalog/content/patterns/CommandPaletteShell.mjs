@@ -45,7 +45,7 @@ function Paleta({rotulo, inicial = "", atalho = false}) {
   }, [atalho, open]);
   return h(Fragment, null,
     h(A.Stack, {align: "center"},
-      h(A.Button, {kbd: atalho ? ["Ctrl", "J"] : undefined, onClick: abre}, rotulo),
+      h(A.Button, {kbd: atalho ? ["Ctrl", "J"] : undefined, onPress: abre}, rotulo),
       h("p", {role: "status"}, `Page: ${pagina}, theme: ${tema}`)),
     h(A.CommandPaletteShell, {open, query, onQueryChange: setQuery, onClose: fecha},
       mostrados.length
@@ -112,7 +112,7 @@ export default [
     name: "Every command on one keystroke",
     description: "The palette is the keyboard route to anything the application can do. A keyboard shortcut opens it, the field takes focus and the list narrows as you type, so the whole interaction is one gesture — never a menu you have to find first.",
     uses: usa,
-    code: codigo({inicial: "", antes: ATALHO, botao: `<Button kbd={["Ctrl", "J"]} onClick={openPalette}>Open palette</Button>`}),
+    code: codigo({inicial: "", antes: ATALHO, botao: `<Button kbd={["Ctrl", "J"]} onPress={openPalette}>Open palette</Button>`}),
     render: () => h(Paleta, {rotulo: "Open palette", atalho: true}),
   },
   {
@@ -120,7 +120,7 @@ export default [
     name: "Results narrowed by what was typed",
     description: "Filtering is the consumer's job, not the shell's: it holds `query` and decides what matches. Keeping it outside is what lets the same palette search components, files or an API — the shell never assumes the shape of what it is searching.",
     uses: usa,
-    code: codigo({inicial: "theme", botao: `<Button onClick={openPalette}>Search for “theme”</Button>`}),
+    code: codigo({inicial: "theme", botao: `<Button onPress={openPalette}>Search for “theme”</Button>`}),
     render: () => h(Paleta, {rotulo: "Search for “theme”", inicial: "theme"}),
   },
   {
@@ -128,7 +128,7 @@ export default [
     name: "Nothing matched",
     description: "The one state a palette must not skip. A list that simply vanishes reads as a broken palette; EmptyState says the search ran and found nothing, which is a different fact and the one the reader needs.",
     uses: usa,
-    code: codigo({inicial: "invoice", botao: `<Button onClick={openPalette}>Search for “invoice”</Button>`}),
+    code: codigo({inicial: "invoice", botao: `<Button onPress={openPalette}>Search for “invoice”</Button>`}),
     render: () => h(Paleta, {rotulo: "Search for “invoice”", inicial: "invoice"}),
   },
 ];

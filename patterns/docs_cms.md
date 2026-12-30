@@ -12,14 +12,14 @@ are distinct, visible states.
 
 ## Composition
 
-**AppShell** — `AppShell` with `.doc-sidebar` (content tree) and
-a `.doc-topbar` of actions; `Breadcrumb` of the position in the hierarchy.
-`CommandPaletteShell` to jump to any page. Author `Avatar` in the
-shell (there IS a session here — it's an authoring tool, not a public site).
+**AppShell** — `AppShell` with a `Sidebar` (content tree) and a `Header` of
+actions; `Breadcrumb` of the position in the hierarchy.
+`CommandPaletteShell` to jump to any page. Author `Avatar` in the shell
+(there IS a session here — it's an authoring tool, not a public site).
 
-**ContentWorkbench** — the editor occupies `.doc-main`; `.doc-nav` shows the
-outline (`TreeView`) that updates with the headings. `Tabs` separate
-Edit ⟷ Preview; `CodeBlock` for the content's code blocks.
+**ContentWorkbench** — the editor takes the main column; a `TreeView` shows
+the outline that updates with the headings. `Tabs` separate Edit ⟷ Preview
+(`Prose` for the rendered text); `CodeBlock` for the content's code blocks.
 `.doc-actions` pins Save and Publish as SEPARATE actions.
 
 **CollectionWorkbench** — the library of pages/articles is a `DataGrid`:
@@ -30,7 +30,7 @@ by state via faceted `MultiCombobox`; `SearchField` over content.
 ## Capabilities
 
 - **search** — `SearchField` over content and metadata; results in a `DataGrid`.
-- **outline** — `TreeView` in `.doc-nav`, derived from the headings.
+- **outline** — a `TreeView` derived from the headings.
 - **assets** — `FileInput` to upload; `.file-list`/`.file-item` to manage;
   each asset shows where it's used before allowing removal.
 - **versioning** — `Timeline` of versions per page; each point is a version

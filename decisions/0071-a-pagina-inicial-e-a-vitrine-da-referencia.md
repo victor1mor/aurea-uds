@@ -1,6 +1,7 @@
 # ADR-0071 — A página inicial e a vitrine são as da referência, e o ícone do campo guarda a medida dela
 
 - **Data:** 15/10/2026
+- **Trocada em parte:** a página inicial copiada da referência pela [ADR-0088](0088-o-site-b.md).
 - **Estado:** aceita · feita na branch `claude/lote-r`, na `0.33.0`, em passos mostrados na bancada antes do git.
 - **Origem:** o Victor, 15/10/2026, comparando a página inicial da Aurea com a da referência no monitor de 24" e no
   notebook: *"analise cada milímetro tudo, não quero mais ter que apontar nada"*; depois *"A, B, C, pode"* (A = as

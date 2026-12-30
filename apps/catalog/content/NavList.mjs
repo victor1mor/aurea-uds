@@ -100,9 +100,9 @@ export default {
         + "keyboard user still hears that it is unavailable.",
       code: `<Card>
   <NavList items={[
-    {id: "export", label: "Export data", description: "Sends a copy by email", icon: "download", onClick: startExport},
+    {id: "export", label: "Export data", description: "Sends a copy by email", icon: "download", onPress: startExport},
     {id: "beta", label: "Beta features", description: "Not on your plan", icon: "lightning", disabled: true},
-    {id: "out", label: "Sign out", icon: "sign-out", onClick: signOut},
+    {id: "out", label: "Sign out", icon: "sign-out", onPress: signOut},
   ]} />
 </Card>`,
       render: () => demo({items: [

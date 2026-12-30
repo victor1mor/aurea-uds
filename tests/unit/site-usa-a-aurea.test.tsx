@@ -12,11 +12,16 @@ const pagina = (f: string) => readFileSync(join(process.cwd(), "apps/catalog", f
 const rodape = (html: string) => html.slice(html.indexOf('class="site-rodape-links"'), html.indexOf("</nav>", html.indexOf('class="site-rodape-links"')));
 
 describe("o site usa as peças da Aurea fora dos exemplos", () => {
-  test("P1 · os três links do rodapé são o Button terciário, abrindo noutra aba", () => {
+  // Itens 92 e 94: o Changelog passou a ser a página de versões e entrou o aviso de licenças; os dois são do site, e ficam
+  // na mesma aba. Os que saem do site (License e GitHub) abrem noutra.
+  test("P1 · os links do rodapé são o Button terciário, e só os que saem do site abrem noutra aba", () => {
     const r = rodape(pagina("button.html"));
     const links = [...r.matchAll(/<a [^>]*>/g)].map((m) => m[0]);
-    expect(links).toHaveLength(3);
-    for (const a of links) { expect(a).toMatch(/class="btn btn-tertiary btn-lg"/); expect(a).toMatch(/target="_blank"/); }
+    expect(links).toHaveLength(4);
+    for (const a of links) {
+      expect(a).toMatch(/class="btn btn-tertiary btn-lg"/);
+      expect(/target="_blank"/.test(a), a).toBe(/href="https:/.test(a));
+    }
   });
 
   test("P2 · o Back to top é o Button terciário com o ícone da seta", () => {

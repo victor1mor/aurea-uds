@@ -13,9 +13,9 @@ A library action doesn't interrupt what's playing.
 ## Composition
 
 **MediaLibrary** — `MediaPlayerShell` is the player; `.media-library-row`
-lists the items, `.media-compact` in the dense view and `.queue-list` for the
-queue (`.queue-index` numbers it). Playing a library item ENQUEUES or
-replaces by an explicit choice — it doesn't hijack the current playback.
+lists the items and a `SortableList` holds the queue. Playing a library item
+ENQUEUES or replaces by an explicit choice — it doesn't hijack the current
+playback.
 
 **CaptureTranscript** — a synchronized caption/transcript: a `Timeline` of
 chapters (jump by point), `LogStream`/`.memory-entry` for the running
@@ -24,13 +24,14 @@ Capturing (recording) requires explicit consent before it starts.
 
 **ResourceWorkbench** — the item's tracks and resources: `TreeView`
 (audio/caption/chapters) + `Tabs` + `CodeBlock` for technical metadata.
-`.usage-bars` for bitrate/usage when relevant.
+`Progress` for bitrate/usage when relevant.
 
 ## Capabilities
 
-- **library** — `.media-library-row`/`.media-compact`; search and facets
-  as in the catalog (`SearchField` + `MultiCombobox`).
-- **queue** — a reorderable `.queue-list`; removing from the queue doesn't skip the current one.
+- **library** — `.media-library-row` or a `Gallery`; search and facets as in
+  the catalog (`SearchField` + `MultiCombobox`).
+- **queue** — a `SortableList` (reorder by drag or keyboard); removing from
+  the queue doesn't skip the current one.
 - **playlist** — a named collection of items; saves and reloads the order.
 - **tracks** — `TreeView`/`Select` of tracks (audio language, caption).
 - **chapters** — a `Timeline` of chapters; clicking jumps the `.media-seek`.
@@ -55,7 +56,8 @@ with the artifact.
 ## States
 
 - `loading` — `Skeleton` in the list; `.media-placeholder` in the player.
-- `playing`/`paused` — `.media-state` reflects it; `Badge` on the active queue item.
+- `playing`/`paused` — the player's controls reflect it; `Badge` on the
+  active queue item.
 - `buffering` — `.media-seek-buffered` shows what's loaded; controls alive.
 - `empty` — an empty library: `EmptyState` with import.
 - `capturing` — a persistent recording indicator (never hidden).

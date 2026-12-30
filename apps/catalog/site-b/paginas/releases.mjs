@@ -9,7 +9,7 @@ const PRIMEIRAS = 8;
 export default function releases(site) {
   const {h, Fragment, A, REPO, releases: todas, linhasDeVersao: linhas} = site;
   const markdown = achar(site.releasesPage().node, e => e.props?.id === "page-markdown");
-  const ultima = todas[0];
+  const ultima = site.ultimaEstavel;
   const meses = [];
   for (const l of linhas) {
     const chave = l.date.slice(0, 7);

@@ -12,22 +12,22 @@ media always has captions or a transcript.
 
 ## Composition
 
-**ContentWorkbench** — the lesson in `.doc-main`/`.doc-section`; `.doc-nav`/
-`TreeView` as the course outline (modules → lessons). `Tabs` for material ⟷
-exercises; `CodeBlock` in technical content.
+**ContentWorkbench** — the lesson in `Prose`; a `TreeView` as the course
+outline (modules → lessons). `Tabs` for material ⟷ exercises; `CodeBlock` in
+technical content.
 
 **MediaLibrary** — lesson video/audio in `MediaPlayerShell`; caption and
 synchronized transcript (a `Timeline` of chapters + text). A library of
-lessons in `.media-library-row`/`.media-compact`.
+lessons in a `Gallery` or a `DataList`.
 
 **FormFlow** — assessment in `Field` + `Input`/`Radio`/`Checkbox`/`Textarea`;
 `.stepper` for a multi-step test; per-field validation and result.
 
-**SchedulePlanner** — classes and deadlines in `.schedule-grid`/`.agenda-list`;
-native `Input type="date"` for submissions.
+**SchedulePlanner** — classes and deadlines in `.schedule-grid` or a
+`Timeline`; `DatePicker` or a native `Input type="date"` for submissions.
 
-**AnalyticsWorkbench** — student progress in `Progress`/`.pattern-kpis`;
-grades in a `DataGrid`; `.chart-*` for the trend (with a text label, not color alone).
+**AnalyticsWorkbench** — student progress in `Progress` and `KPI`; grades in
+a `DataGrid`; a `Chart` for the trend (with a text label, not color alone).
 
 ## Capabilities
 

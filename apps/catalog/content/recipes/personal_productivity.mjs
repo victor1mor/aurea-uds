@@ -46,7 +46,7 @@ function Today() {
     h(Grupo, {titulo: "Add a task"}, h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-2)", alignItems: "flex-end"}},
       h("div", {style: {flex: "1 1 calc(var(--space-24) * 2)"}}, h(A.Field, {label: "Task"}, h(A.Input, {value: nova, placeholder: "What needs doing?",
         onChange: e => setNova(e.target.value), onKeyDown: e => { if (e.key === "Enter") por(); }}))),
-      h(A.Button, {variant: "primary", leadingIcon: "plus", disabled: !nova.trim(), onClick: por}, "Add"))),
+      h(A.Button, {variant: "primary", leadingIcon: "plus", disabled: !nova.trim(), onPress: por}, "Add"))),
     h(Grupo, {titulo: "Checklist"}, ...tarefas.map(t => h(A.Checkbox, {key: t.id, label: t.label, checked: t.done, onChange: e => marcar(t.id, e.target.checked)}))),
     abertas.length ? h(Grupo, {titulo: "Priority · drag or use Space and the arrows"}, h(A.SortableList, {label: "Open tasks by priority", items: abertas, onReorder: mover})) : null);
 }
@@ -78,7 +78,7 @@ export function Today({initial}) {
       <Field label="Task">
         <Input value={draft} onChange={e => setDraft(e.target.value)} onKeyDown={e => e.key === "Enter" && add()} />
       </Field>
-      <Button variant="primary" leadingIcon="plus" onClick={add}>Add</Button>
+      <Button variant="primary" leadingIcon="plus" onPress={add}>Add</Button>
       {tasks.map(t => (
         <Checkbox key={t.id} label={t.label} checked={t.done}
           onChange={e => setTasks(ts => ts.map(x => x.id === t.id ? {...x, done: e.target.checked} : x))} />

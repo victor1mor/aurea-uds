@@ -18,9 +18,10 @@ grid is `.pattern-gallery`, table is `DataGrid`. `Pagination` below;
 `EmptyState`/`Skeleton` for empty and loading. Bulk selection via the
 `DataGrid` checkboxes (which already emit the original rows in the callback).
 
-**MediaLibrary** — each item is a visual piece: `.media-library-art`
-(thumb) + `.media-library-copy`. Opening enlarges it in a `Dialog` as a lightbox
-(focus trapped, Escape closes, arrows navigate). `.media-compact` in the dense list.
+**MediaLibrary** — a `Gallery` holds the visual pieces, each with its
+thumbnail and caption; with `zoom`, a click enlarges one in a `Dialog`
+(focus trapped, Escape closes). The dense list is a `DataList` or a
+`DataGrid`.
 
 **FormFlow** — edit an item's metadata in a `Drawer`: `Field` +
 `Input`/`Select`/`MultiCombobox` (tags). Bulk actions confirm scope

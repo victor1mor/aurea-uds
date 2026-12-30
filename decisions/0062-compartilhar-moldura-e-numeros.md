@@ -1,7 +1,7 @@
 # ADR-0062 — O botão compartilha, a moldura de celular é genérica, e os números alinham
 
 - **Data:** 09/10/2026
-- **Estado:** aceita · executada na `0.28.0` (ainda não publicada) · as escolhas foram do Victor
+- **Estado:** aceita · executada na `0.28.0` (publicada) · as escolhas foram do Victor
   depois de ver a pesquisa e a bancada; os ajustes da bancada também (*"link copiado quero mesma
   largura dos outros botões"*, o botão só de ícone com o círculo sempre à vista, a tabela com o
   canto da Aurea).

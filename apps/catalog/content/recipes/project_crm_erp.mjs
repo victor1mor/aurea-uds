@@ -52,7 +52,7 @@ function Pipeline() {
   return h(Tela, {icone: "kanban", trilha: ["Sales", "Pipelines"], id: "pl_q4", titulo: "Q4 pipeline",
     estado: h(A.Status, {variant: "info"}, "On track"),
     propriedades: [["briefcase", `${negociosDe(abertos.length)} open`], ["users", "4 owners"], ["calendar", "Closes Dec 31"]],
-    acoes: h(A.Button, {variant: "primary", leadingIcon: "plus", onClick: () => setAberta(true)}, "New deal"),
+    acoes: h(A.Button, {variant: "primary", leadingIcon: "plus", onPress: () => setAberta(true)}, "New deal"),
     rodape: "A deal moves forward one stage at a time; won and lost deals leave the open total."},
     h("div", {style: numeros},
       h(Numero, {label: "Open pipeline", value: dinheiro(soma(abertos)), trend: negociosDe(abertos.length), direction: "flat", tone: "neutral"}),
@@ -62,8 +62,8 @@ function Pipeline() {
       bulkActions: [{id: "won", label: "Mark as won", icon: "check", onAction: ganhar}]}),
     h(A.Dialog, {open: aberta, onClose: () => setAberta(false), title: "New deal", size: "sm",
       footer: h("div", {style: {display: "flex", justifyContent: "flex-end", gap: "var(--space-2)"}},
-        h(A.Button, {variant: "ghost", onClick: () => setAberta(false)}, "Cancel"),
-        h(A.Button, {variant: "primary", onClick: criar}, "Add deal"))},
+        h(A.Button, {variant: "ghost", onPress: () => setAberta(false)}, "Cancel"),
+        h(A.Button, {variant: "primary", onPress: criar}, "Add deal"))},
       h("div", {style: pilha},
         h(A.Field, {label: "Deal"}, h(A.Input, {value: nome, onChange: e => setNome(e.target.value), placeholder: "Company · what"})),
         h(A.NumberField, {label: "Amount", value: valor, onValueChange: setValor, min: 0, step: 500, format: {style: "currency", currency: "USD", maximumFractionDigits: 0}}),
@@ -102,7 +102,7 @@ export function Pipeline({initial}) {
     <Card>
       <header>
         <Heading level={3}>Q4 pipeline</Heading> <Status variant="info">On track</Status>
-        <Button variant="primary" leadingIcon="plus" onClick={() => setOpen(true)}>New deal</Button>
+        <Button variant="primary" leadingIcon="plus" onPress={() => setOpen(true)}>New deal</Button>
       </header>
       <Separator />
       <Card variant="inset">
@@ -111,7 +111,7 @@ export function Pipeline({initial}) {
       <DataGrid label="Deals" data={deals} columns={columns} getRowId={d => d.id} filterable selectable
         bulkActions={[{id: "won", label: "Mark as won", icon: "check", onAction: markWon}]} />
       <Dialog open={open} onClose={() => setOpen(false)} title="New deal" size="sm"
-        footer={<Button variant="primary" onClick={() => { setDeals(d => [...d, {...draft, id: crypto.randomUUID()}]); setOpen(false); }}>Add deal</Button>}>
+        footer={<Button variant="primary" onPress={() => { setDeals(d => [...d, {...draft, id: crypto.randomUUID()}]); setOpen(false); }}>Add deal</Button>}>
         <Field label="Deal"><Input value={draft.deal} onChange={e => setDraft({...draft, deal: e.target.value})} /></Field>
         <NumberField label="Amount" value={draft.amount} onValueChange={amount => setDraft({...draft, amount: amount ?? 0})}
           format={{style: "currency", currency: "USD", maximumFractionDigits: 0}} />

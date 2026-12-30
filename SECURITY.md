@@ -2,8 +2,8 @@
 
 ## Supported versions
 
-Only the latest version published on npm receives security fixes. The current version is in the
-[`CHANGELOG.md`](CHANGELOG.md).
+Only the latest version published on npm receives security fixes. The current version is on the
+[release notes](https://aureauds.dev/releases.html).
 
 ## How to report a vulnerability
 

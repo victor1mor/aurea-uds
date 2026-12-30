@@ -1,5 +1,9 @@
 # Aurea no nativo — o documento irmão
 
+> ⚠ **30/12/2026: os estados, os números e o plano deste documento são de agosto e setembro de 2026.** O que vale hoje
+> sobre o nativo está no [`CLAUDE.md`](../CLAUDE.md), seção 8; os números, no [`STATE.md`](../STATE.md); as versões, no
+> [`CHANGELOG.md`](../CHANGELOG.md). O pacote já rodou no Android e num simulador de iOS; nunca num iPhone de verdade.
+
 - **Escrito em:** 15/08/2026, fechando o item **O2** do [`PLANO-1.0.md`](PLANO-1.0.md) §19.
 - **Estado:** nasceu como **proposta**; em 15/08/2026 o Victor autorizou e fechou as **Etapas 1,
   2 e 3** ([ADR-0027](../decisions/0027-a-cor-no-alvo-nativo.md) ·
@@ -71,7 +75,7 @@ deste arquivo nomeia, cometido no lugar mais lido dele: o cabeçalho.** Corrigid
 - ✅ **"Provado em aparelho" vale para os 51 — no ANDROID.** O modo `lote7` do
   `apps/native-smoke/` rodou em 12/09/2026 e **sete das oito** perguntas passaram. ⚠ **A oitava é
   do iOS**, e está nomeada na §8.6.
-- 🔴 **NENHUM APARELHO DESTE PROJETO RODOU iOS — em lote nenhum, desde 15/08/2026.** É a lacuna
+- 🔴 ~~**NENHUM APARELHO DESTE PROJETO RODOU iOS — em lote nenhum, desde 15/08/2026.**~~ → rodou depois, num simulador. É a lacuna
   mais velha e mais larga do alvo, ela **não é do Lote 7** (é do projeto), e desde 13/09 há um
   obstáculo a mais: o Expo Go 57 do iOS **exige login nos dois lados**. §8.7.
 - **A história de como se chegou aqui** está nas §5.1 a §5.6 (o plano) e na §7 (o diário). **Se
@@ -350,7 +354,7 @@ pesquisa nova — que deu à Etapa 4 tudo o que ela precisou para decidir o cont
 
 ### Etapa 4 — Os primeiros componentes, guiados pelo consumidor
 
-**NÃO AUTORIZADA.** O que está escrito abaixo é o **plano** dela, levantado em 31/08/2026 a pedido
+~~**NÃO AUTORIZADA.**~~ → **Feita em setembro de 2026.** O que está escrito abaixo era o **plano** dela, levantado em 31/08/2026 a pedido
 do Victor, com o consumidor real na frente. Nenhuma linha de componente foi escrita.
 
 Não os 103. Os que o app que já existe usa — e essa lista se **mede** no app, do jeito que a Parte
@@ -1211,7 +1215,7 @@ O que continua valendo:
   20/10/2026 a ficha diz o que o pacote exporta, e o check 48 do `validate.py` reprova a diferença.)
 - **Não mexe em nada da web.** Nenhuma linha deste documento pede mudança no que já está
   publicado.
-- **Não começa a Etapa 4.** Nenhum componente foi escrito, nenhum pacote foi criado, nenhuma
+- ~~**Não começa a Etapa 4.**~~ (15/08/2026; ela começou e terminou depois) Nenhum componente tinha sido escrito, nenhum pacote foi criado, nenhuma
   dependência foi instalada. Fase nova exige autorização explícita.
 
 ---

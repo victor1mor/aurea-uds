@@ -23,7 +23,7 @@ export default [
   <Field label="Owner"><Input readOnly value="Anyone" /></Field>
 </Drawer>`,
     render: () => h(ComJanela, {
-      gatilho: (abrir) => h(Button, {variant: "outline", onClick: abrir}, "Open sheet"),
+      gatilho: (abrir) => h(Button, {variant: "outline", onPress: abrir}, "Open sheet"),
       janela: (open, fechar) => h(Drawer, {open, onClose: fechar, title: "Filters", snapPoints: [0.4, 0.85]},
         h(Field, {label: "Status"}, h(Input, {readOnly: true, value: "Open"})),
         h(Field, {label: "Owner"}, h(Input, {readOnly: true, value: "Anyone"})))}),
@@ -40,7 +40,7 @@ export default [
   <Field label="Started"><Input readOnly value="14:31" /></Field>
 </Drawer>`,
     render: () => h(ComJanela, {
-      gatilho: (abrir) => h(Button, {variant: "outline", onClick: abrir}, "Open run"),
+      gatilho: (abrir) => h(Button, {variant: "outline", onPress: abrir}, "Open run"),
       janela: (open, fechar) => h(Drawer, {open, onClose: fechar, side: "right", title: "Run #4821"},
         h(Field, {label: "Status"}, h(Input, {readOnly: true, value: "waiting_approval"})),
         h(Field, {label: "Started"}, h(Input, {readOnly: true, value: "14:31"})))}),
@@ -63,12 +63,12 @@ export default [
   <Button variant="primary" fullWidth onPress={() => setOpen(false)}>Apply</Button>
 </Drawer>`,
     render: () => h(ComJanela, {
-      gatilho: (abrir) => h(Button, {variant: "outline", leadingIcon: "funnel", onClick: abrir}, "Filters"),
+      gatilho: (abrir) => h(Button, {variant: "outline", leadingIcon: "funnel", onPress: abrir}, "Filters"),
       janela: (open, fechar) => h(Drawer, {open, onClose: fechar, side: "left", title: "Filters"},
         h(Field, {label: "Status"}, h(Select, {defaultValue: "any", items: [{value: "any", label: "Any status"},
           {value: "running", label: "Running"}, {value: "failed", label: "Failed"}]})),
         h(Field, {label: "Owner"}, h(Select, {defaultValue: "anyone", items: [{value: "anyone", label: "Anyone"},
           {value: "me", label: "Me"}]})),
-        h(Button, {variant: "primary", fullWidth: true, onClick: fechar}, "Apply"))}),
+        h(Button, {variant: "primary", fullWidth: true, onPress: fechar}, "Apply"))}),
   },
 ];

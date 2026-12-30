@@ -16,9 +16,8 @@ The JavaScript does nothing without a DOM, so it is safe to import during server
 
 ## What is here
 
-Every rule the system needs, and nothing else. Documentation decoration and product mock-ups used to
-live here; they were moved out, and a check keeps them out — a class in this stylesheet must be one that
-some component actually produces.
+The rules of the components, plus a few layout classes for plain HTML. The readable copy is `dist/aurea.css`, and
+`@aurea-uds/core/css` serves the minified one.
 
 The values come from `@aurea-uds/tokens`. A raw pixel of spacing, radius, font size, weight or line
 height fails in CI, not in a review.
@@ -30,7 +29,8 @@ height fails in CI, not in a review.
 ```
 
 `data-theme` is `dark` or `light`; `data-density` is `compact`, `comfortable` or `spacious`. Both are
-read from the root element, and a control of a given size measures the same in every combination.
+optional: without `data-theme`, the page follows the system. They work on the root element or on any element, so one
+part of a page can have its own.
 
 ## License
 

@@ -34,9 +34,9 @@ export default {
     {
       title: "Status vs Badge",
       description: "A Badge is a pill of metadata; a Status is a state on the line.",
-      code: '<Status variant="online">Deployed</Status>\n<Badge variant="success">v1.7.0</Badge>',
+      code: '<Status variant="online">Deployed</Status>\n<Badge tone="success">v1.7.0</Badge>',
       render: () => h("div", {style: row},
-        h(Status, {variant: "online"}, "Deployed"), h(Badge, {variant: "success"}, "v1.7.0")),
+        h(Status, {variant: "online"}, "Deployed"), h(Badge, {tone: "success"}, "v1.7.0")),
     },
     eixo({
       titulo: "Semantic names",

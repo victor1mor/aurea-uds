@@ -51,14 +51,14 @@ export default [
     code: [
       '<div className="cluster" style={{justifyContent: "space-between"}}>',
       '  <Switch label="Audit log" disabled />',
-      '  <Badge variant="primary">Scale</Badge>',
+      '  <Badge tone="primary">Scale</Badge>',
       "</div>",
     ].join("\n"),
     render: () => h("div", {style: stack},
       h("div", {style: between}, h(Switch, {label: "Audit log", disabled: true}),
-        h(Badge, {variant: "primary"}, "Scale")),
+        h(Badge, {tone: "primary"}, "Scale")),
       h("div", {style: between}, h(Switch, {label: "SSO", defaultChecked: true, disabled: true}),
-        h(Badge, {variant: "primary"}, "Scale"))),
+        h(Badge, {tone: "primary"}, "Scale"))),
   },
   {
     variant: "Not a Switch",

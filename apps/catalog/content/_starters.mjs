@@ -98,11 +98,11 @@ const TRES_ESTILOS = {codigo: `
 function AbreDialog() {
   const [open, setOpen] = useState(false);
   return h(Fragment, null,
-    h(A.Button, {variant: "danger", onClick: () => setOpen(true)}, "Delete project"),
+    h(A.Button, {variant: "danger", onPress: () => setOpen(true)}, "Delete project"),
     h(A.Dialog, {open, onClose: () => setOpen(false), title: "Delete project", icon: "trash", iconTone: "danger",
       footer: h(Fragment, null,
-        h(A.Button, {variant: "tertiary", onClick: () => setOpen(false)}, "Cancel"),
-        h(A.Button, {variant: "danger", onClick: () => setOpen(false)}, "Delete"))},
+        h(A.Button, {variant: "tertiary", onPress: () => setOpen(false)}, "Cancel"),
+        h(A.Button, {variant: "danger", onPress: () => setOpen(false)}, "Delete"))},
       "This removes every component and token in it. It cannot be undone."));
 }
 // O lote 151: a olhada rápida — a janela nasce do cartão (`origin`) e volta para ele.
@@ -114,7 +114,7 @@ function OlhadaRapida() {
       h(A.Card, {ref: card, variant: "interactive", render: h("button", {type: "button"}), onPress: () => setOpen(true)},
         h(A.Card.Header, null, h(A.Card.Title, null, "Arc chair"), h(A.Card.Description, null, "Oak and linen · $129")))),
     h(A.Dialog, {open, onClose: () => setOpen(false), title: "Arc chair", origin: card,
-      footer: h(A.Button, {onClick: () => setOpen(false)}, "Close")},
+      footer: h(A.Button, {onPress: () => setOpen(false)}, "Close")},
       "Solid oak frame and a washable linen seat. Ships in five working days."));
 }
 // O lote 151: a coluna em destaque da tabela de planos anda quando o plano muda.
@@ -138,7 +138,7 @@ function ColunaDoPlano() {
 function AbreConfirmDialog() {
   const [open, setOpen] = useState(false);
   return h(Fragment, null,
-    h(A.Button, {variant: "danger", onClick: () => setOpen(true)}, "Delete article"),
+    h(A.Button, {variant: "danger", onPress: () => setOpen(true)}, "Delete article"),
     h(A.ConfirmDialog, {open, title: "Delete this article?",
       description: "It leaves the site immediately, and this cannot be undone.",
       confirmLabel: "Delete", destructive: true, icon: "trash",
@@ -151,7 +151,7 @@ function CadaJanela({Comp, prop, valores, props}) {
   const [aberto, setAberto] = useState(null);
   const fecha = () => setAberto(null);
   return h("div", {style: row},
-    ...valores.map(v => h(A.Button, {key: `b-${v}`, variant: "secondary", onClick: () => setAberto(v)}, `${prop}: ${v}`)),
+    ...valores.map(v => h(A.Button, {key: `b-${v}`, variant: "secondary", onPress: () => setAberto(v)}, `${prop}: ${v}`)),
     ...valores.map(v => h(Comp, {key: `j-${v}`, ...props(v, fecha), [prop]: v, open: aberto === v})));
 }
 // O AppShell é página inteira (dono do <main> e do h1): cada exemplo dele mora numa moldura própria, como o principal.
@@ -200,7 +200,7 @@ function ImagemQuebrada(props) {
 function EsqueletoQueCarrega() {
   const [carregando, setCarregando] = useState(true);
   return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "center", ...wide}},
-    h(A.Button, {variant: "secondary", size: "sm", onClick: () => setCarregando(c => !c)}, carregando ? "Load the content" : "Back to the box"),
+    h(A.Button, {variant: "secondary", size: "sm", onPress: () => setCarregando(c => !c)}, carregando ? "Load the content" : "Back to the box"),
     h(A.Skeleton, {isLoading: carregando, width: "60%", height: "0.875rem"}, h("p", {style: {margin: 0}}, "Twelve new messages since yesterday.")));
 }
 function GaleriaDeVarias() {
@@ -229,22 +229,22 @@ function MarcaDoSite() {
 }
 function MostraUmAviso() {
   const toast = A.useToast();
-  return h(A.Button, {variant: "secondary", onClick: () => toast.add({title: "Saved", description: "A toast, where this site puts them."})},
+  return h(A.Button, {variant: "secondary", onPress: () => toast.add({title: "Saved", description: "A toast, where this site puts them."})},
     "Show a toast");
 }
 function AbreDrawer() {
   const [open, setOpen] = useState(false);
   return h(Fragment, null,
-    h(A.Button, {onClick: () => setOpen(true)}, "Edit member"),
+    h(A.Button, {onPress: () => setOpen(true)}, "Edit member"),
     h(A.Drawer, {open, onClose: () => setOpen(false), title: "Edit member", side: "right",
-      footer: h(A.Button, {variant: "primary", onClick: () => setOpen(false)}, "Save")},
+      footer: h(A.Button, {variant: "primary", onPress: () => setOpen(false)}, "Save")},
       h(A.Field, {label: "Name"}, h(A.Input, {defaultValue: "Analyst"}))));
 }
 function AbrePaleta() {
   const [open, setOpen] = useState(false);
   const fecha = () => setOpen(false);
   return h(Fragment, null,
-    h(A.Button, {leadingIcon: "magnifying-glass", kbd: "⌘K", onClick: () => setOpen(true)}, "Search"),
+    h(A.Button, {leadingIcon: "magnifying-glass", kbd: "⌘K", onPress: () => setOpen(true)}, "Search"),
     h(A.CommandPalette, {open, onClose: fecha, items: [
       {id: "button", label: "Button", icon: "squares-four", group: "Components", run: fecha},
       {id: "close", label: "CloseButton", icon: "squares-four", group: "Components", run: fecha},
@@ -265,7 +265,7 @@ function AbrePaletaDesativada() {
   const [open, setOpen] = useState(false);
   const fecha = () => setOpen(false);
   return h(Fragment, null,
-    h(A.Button, {leadingIcon: "magnifying-glass", onClick: () => setOpen(true)}, "Search, with a disabled item"),
+    h(A.Button, {leadingIcon: "magnifying-glass", onPress: () => setOpen(true)}, "Search, with a disabled item"),
     h(A.CommandPalette, {open, onClose: fecha, items: [
       {id: "new", label: "New document", icon: "file-text", kbd: "N", run: fecha},
       {id: "delete", label: "Delete", icon: "trash", kbd: "Del", disabled: true, run: fecha},
@@ -276,7 +276,7 @@ function AbrePaletaComPalavras() {
   const [open, setOpen] = useState(false);
   const fecha = () => setOpen(false);
   return h(Fragment, null,
-    h(A.Button, {leadingIcon: "magnifying-glass", onClick: () => setOpen(true)}, "Search by another word"),
+    h(A.Button, {leadingIcon: "magnifying-glass", onPress: () => setOpen(true)}, "Search by another word"),
     h(A.CommandPalette, {open, onClose: fecha, placeholder: "Try “logout” or “dark”", items: [
       {id: "invite", label: "Invite a teammate", icon: "user-plus", keywords: ["add user", "member"], run: fecha},
       {id: "look", label: "Appearance", icon: "palette", keywords: ["dark mode", "theme"], run: fecha},
@@ -287,7 +287,7 @@ function AbrePaletaGrande() {
   const [open, setOpen] = useState(false);
   const fecha = () => setOpen(false);
   return h(Fragment, null,
-    h(A.Button, {leadingIcon: "magnifying-glass", onClick: () => setOpen(true)}, "Search, large"),
+    h(A.Button, {leadingIcon: "magnifying-glass", onPress: () => setOpen(true)}, "Search, large"),
     h(A.CommandPalette, {open, onClose: fecha, size: "lg", items: [
       {id: "button", label: "Button", description: "The action a person takes.", icon: "cursor-click", tone: "blue", group: "Components", run: fecha},
       {id: "card", label: "Card", description: "A floating surface for related content.", icon: "cards", tone: "blue", group: "Components", run: fecha},
@@ -306,7 +306,7 @@ function AbreCasca() {
   const [query, setQuery] = useState("");
   const fecha = () => setOpen(false);
   return h(Fragment, null,
-    h(A.Button, {leadingIcon: "magnifying-glass", onClick: () => setOpen(true)}, "Open palette"),
+    h(A.Button, {leadingIcon: "magnifying-glass", onPress: () => setOpen(true)}, "Open palette"),
     h(A.CommandPaletteShell, {open, query, onQueryChange: setQuery, onClose: fecha},
       h("div", {className: "menu"},
         h("button", {className: "menu-item", type: "button", onClick: fecha}, "Go to Button"),
@@ -316,12 +316,12 @@ function AbreCasca() {
 function UsaLateral() {
   const lateral = A.useSidebar();
   if (!lateral) return null;
-  return h(A.Button, {onClick: lateral.toggle}, lateral.collapsed ? "Show the sidebar" : "Hide the sidebar");
+  return h(A.Button, {onPress: lateral.toggle}, lateral.collapsed ? "Show the sidebar" : "Hide the sidebar");
 }
 function UsaTema() {
   const {theme, toggleTheme} = A.useTheme();
   return h(A.IconButton, {icon: theme === "light" ? "moon" : "sun",
-    label: theme === "light" ? "Switch to dark" : "Switch to light", onClick: toggleTheme});
+    label: theme === "light" ? "Switch to dark" : "Switch to light", onPress: toggleTheme});
 }
 function UsaDensidade() {
   const {density, setDensity} = A.useDensity();
@@ -643,7 +643,7 @@ export default {
       h(A.Card.Content, null, h("p", {style: {margin: 0}}, "The parts are optional: a card can hold anything.")),
       h(A.Card.Footer, null, h(A.Button, {variant: "primary"}, "Save"), h(A.Button, {variant: "tertiary"}, "Cancel")))),
     examples: [
-      cada({titulo: "Variants", descricao: "base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand color, always with its button (action), the same as fill=\"brand\" (the native name).",
+      cada({titulo: "Variants", descricao: "base is the floating surface, with the small surface shadow (every card has it, except inset, outline and brand); interactive answers the pointer; inset sinks into the page; outline is the one card with a line; selected and danger mark a state; contrast is the dark theme inside the card; brand is the card in the brand color, always with its button (action), the same card as fill=\"brand\"; variant is the React Native name.",
         valores: ["base", "raised", "interactive", "inset", "outline", "selected", "danger", "contrast", "brand"],
         estilo: {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(10rem, 1fr))", gap: "var(--space-3)", width: "100%"},
         // O cartão amarelo leva sempre o botão (`action`, a regra do celular — o lote 145; a ficha do Card).
@@ -719,7 +719,7 @@ const retry = () => { setState("busy"); setTimeout(() => setState("paid"), 1500)
         description: "lift, with variant=\"interactive\": the card rises on hover instead of changing its fill. Point at a plan and choose it.",
         code: `const [plan, setPlan] = useState("");
 
-<Grid min="xs">
+<Grid minColumnWidth="xs">
   {[["Starter", "$0"], ["Team", "$12"], ["Business", "$29"]].map(([name, price]) => (
     <Card key={name} variant="interactive" lift render={<button type="button" onClick={() => setPlan(name)} />}>
       <Stack gap="tight">
@@ -1322,7 +1322,7 @@ const [hidden, setHidden] = useState(false);
     install: 'import {CommandPalette} from "@aurea-uds/react";',
     code: `const {toggleTheme} = useAureaTheme();
 
-<Button leadingIcon="magnifying-glass" kbd="⌘K" onClick={() => setOpen(true)}>Search</Button>
+<Button leadingIcon="magnifying-glass" kbd="⌘K" onPress={() => setOpen(true)}>Search</Button>
 
 <CommandPalette open={open} onClose={() => setOpen(false)} items={[
   {id: "button", label: "Button", icon: "squares-four", group: "Components", run: () => location.assign("/button")},
@@ -1403,7 +1403,7 @@ const [hints, setHints] = useState(false);
       + "up, use CommandPalette.",
     code: `const [query, setQuery] = useState("");
 
-<Button leadingIcon="magnifying-glass" onClick={() => setOpen(true)}>Open palette</Button>
+<Button leadingIcon="magnifying-glass" onPress={() => setOpen(true)}>Open palette</Button>
 
 <CommandPaletteShell open={open} query={query} onQueryChange={setQuery} onClose={() => setOpen(false)}>
   <div className="menu">
@@ -1488,7 +1488,7 @@ const [protect, setProtect] = useState(true);
     ],
   },
   Dialog: {
-    code: `<Button variant="danger" onClick={() => setOpen(true)}>Delete project</Button>
+    code: `<Button variant="danger" onPress={() => setOpen(true)}>Delete project</Button>
 
 <Dialog
   open={open}
@@ -1496,8 +1496,8 @@ const [protect, setProtect] = useState(true);
   title="Delete project"
   icon="trash"
   iconTone="danger"
-  footer={<><Button variant="tertiary" onClick={() => setOpen(false)}>Cancel</Button>
-    <Button variant="danger" onClick={() => setOpen(false)}>Delete</Button></>}
+  footer={<><Button variant="tertiary" onPress={() => setOpen(false)}>Cancel</Button>
+    <Button variant="danger" onPress={() => setOpen(false)}>Delete</Button></>}
 >
   This removes every component and token in it. It cannot be undone.
 </Dialog>`,
@@ -1588,7 +1588,7 @@ const reader = {canPublish: false};
   ConfirmDialog: {
     description: "The difference from Dialog is not how it looks — it is that a click outside cannot answer for the "
       + "user, and the focus opens on the safe button.",
-    code: `<Button variant="danger" onClick={() => setOpen(true)}>Delete article</Button>
+    code: `<Button variant="danger" onPress={() => setOpen(true)}>Delete article</Button>
 
 <ConfirmDialog
   open={open}
@@ -1615,7 +1615,7 @@ const reader = {canPublish: false};
     ],
   },
   Drawer: {
-    code: `<Button onClick={() => setOpen(true)}>Edit member</Button>
+    code: `<Button onPress={() => setOpen(true)}>Edit member</Button>
 
 <Drawer open={open} onClose={() => setOpen(false)} title="Edit member" side="right"
   footer={<Button variant="primary">Save</Button>}>
@@ -1827,7 +1827,7 @@ const errors = {email: "An account with this e-mail already exists"};
         description: "min=\"lg\" makes every column at least 20rem: four products sit in a row on a wide screen and stack on a phone, without a breakpoint. Add a few to the cart; widen and narrow the window.",
         code: `const [cart, setCart] = useState(0);
 
-<Grid min="lg">
+<Grid minColumnWidth="lg">
   {products.map((p) => (
     <Card key={p.name}>
       <Text weight="semibold">{p.name}</Text>
@@ -1967,7 +1967,7 @@ const errors = {email: "An account with this e-mail already exists"};
         title: "Count up (a stats band)",
         description: "countUp rolls the number up from zero the first time it is on screen; side by side, each starts a "
           + "moment after the one before. The screen reader always hears the value.",
-        code: `<Grid min="sm">
+        code: `<Grid minColumnWidth="sm">
   <KPI countUp label="Customers" value="12,480" />
   <KPI countUp label="Revenue" value="$98.3k" />
   <KPI countUp label="Satisfaction" value="97%" />
@@ -2101,7 +2101,7 @@ const errors = {email: "An account with this e-mail already exists"};
   </div>
   <div className="media-overlay-title">
     <div><strong>Camera 3</strong><span>Loading dock</span></div>
-    <Badge variant="danger">on air</Badge>
+    <Badge tone="danger">on air</Badge>
   </div>
   <div className="media-controls">
     <div className="media-control-row">
@@ -2128,7 +2128,7 @@ const errors = {email: "An account with this e-mail already exists"};
             h(A.Icon, {name: "video-camera"}), h("strong", null, "Standing by"))),
         h("div", {className: "media-overlay-title"},
           h("div", null, h("strong", null, "Camera 3"), h("span", null, "Loading dock")),
-          h(A.Badge, {variant: "danger"}, "on air")),
+          h(A.Badge, {tone: "danger"}, "on air")),
         h("div", {className: "media-controls"},
           h("div", {className: "media-control-row"},
             h("div", {className: "media-control-group"},
@@ -2947,16 +2947,16 @@ const [step, setStep] = useState(0);
         description: "variant=\"path\" is a path you choose on: big numbered dots on one thick rail, the chosen one " +
           "inverted and larger, and two ends that do not click. On a narrow container, four per row and no rail.",
         code: `<Stepper variant="path" label="Before 1.0" startContent="0.x" endContent="1.0" items={[
-  {label: "Finish the open requests", onClick: () => {}},
-  {label: "Review every component", state: "active", onClick: () => {}},
-  {label: "Run on iOS devices", onClick: () => {}},
-  {label: "An independent audit", onClick: () => {}},
+  {label: "Finish the open requests", onPress: () => {}},
+  {label: "Review every component", state: "active", onPress: () => {}},
+  {label: "Run on iOS devices", onPress: () => {}},
+  {label: "An independent audit", onPress: () => {}},
 ]} />`,
         render: () => h("div", {style: {width: "100%"}}, h(A.Stepper, {variant: "path", label: "Before 1.0", startContent: "0.x", endContent: "1.0", items: [
-          {label: "Finish the open requests", onClick: () => {}},
-          {label: "Review every component", state: "active", onClick: () => {}},
-          {label: "Run on iOS devices", onClick: () => {}},
-          {label: "An independent audit", onClick: () => {}},
+          {label: "Finish the open requests", onPress: () => {}},
+          {label: "Review every component", state: "active", onPress: () => {}},
+          {label: "Run on iOS devices", onPress: () => {}},
+          {label: "An independent audit", onPress: () => {}},
         ]})),
       },
       {
@@ -3118,7 +3118,7 @@ const orientation = useValorResponsivo<"vertical" | "horizontal">(
 <IconButton
   icon={theme === "light" ? "moon" : "sun"}
   label={theme === "light" ? "Switch to dark" : "Switch to light"}
-  onClick={toggleTheme}
+  onPress={toggleTheme}
 />`,
     render: () => h(A.IconButton, {icon: "sun", label: "Switch to dark"}),
   },
@@ -3157,7 +3157,7 @@ export function App() {
   const sidebar = useSidebar();
   if (!sidebar) return null;
   return (
-    <Button onClick={sidebar.toggle}>
+    <Button onPress={sidebar.toggle}>
       {sidebar.collapsed ? "Show the sidebar" : "Hide the sidebar"}
     </Button>
   );
@@ -3212,7 +3212,7 @@ export function Playlist() {
 <IconButton
   icon={theme === "light" ? "moon" : "sun"}
   label={theme === "light" ? "Switch to dark" : "Switch to light"}
-  onClick={toggleTheme}
+  onPress={toggleTheme}
 />`,
     // O rótulo diz a AÇÃO, não o estado: um botão rotulado "Dark" não diz se liga ou desliga,
     // e um leitor de tela anuncia exatamente o rótulo. É a mesma regra do `passwordShow`.
@@ -3318,14 +3318,14 @@ const send = () => new Promise<void>((done) => setTimeout(done, 1500));
 </InputGroup>
 <InputGroup disabled>
   <Input defaultValue="you@acme.dev" aria-label="E-mail" />
-  <InputGroupAddon side="end" layout="inline"><Button variant="ghost" size="sm" onClick={copy}>Copy</Button></InputGroupAddon>
+  <InputGroupAddon side="end" layout="inline"><Button variant="ghost" size="sm" onPress={copy}>Copy</Button></InputGroupAddon>
 </InputGroup>`,
         render: () => h("div", {style: {display: "grid", gap: "var(--space-3)", width: "min(360px, 100%)"}},
           h(A.InputGroup, {size: "sm"}, h(A.InputGroupAddon, null, "https://"), h(A.Input, {placeholder: "acme.dev", "aria-label": "Domain, small"})),
           h(A.InputGroup, {size: "md"}, h(A.InputGroupAddon, null, "https://"), h(A.Input, {placeholder: "acme.dev", "aria-label": "Domain, medium"})),
           h(A.InputGroup, {size: "lg"}, h(A.InputGroupAddon, null, "https://"), h(A.Input, {placeholder: "acme.dev", "aria-label": "Domain"})),
           h(A.InputGroup, {disabled: true}, h(A.Input, {defaultValue: "you@acme.dev", "aria-label": "E-mail"}),
-            h(A.InputGroupAddon, {side: "end", layout: "inline"}, h(A.Button, {variant: "ghost", size: "sm", onClick: () => {}}, "Copy")))),
+            h(A.InputGroupAddon, {side: "end", layout: "inline"}, h(A.Button, {variant: "ghost", size: "sm", onPress: () => {}}, "Copy")))),
       },
     ],
   },

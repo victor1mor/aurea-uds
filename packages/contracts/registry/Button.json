@@ -190,13 +190,13 @@
       "name": "aria-disabled",
       "type": "boolean",
       "default": "—",
-      "description": "Inert but REACHABLE: the control keeps its place in the tab order and announces itself as disabled, and this component blocks activation — click, Enter, Space, pointer and mouse handlers, and the arrow keys and typing a menu or select trigger listens to; Tab, Escape and the side arrows still pass. The attribute is semantics only, so leaving it to the browser would announce \"disabled\" on a button that still acts. Use it when there IS a why to tell, and put the why in a Tooltip, which now reaches. There is no permission component in Aurea and there will not be one: hiding an action is {can ? … : …} in your own code, and hiding a button is not security."
+      "description": "Inert but REACHABLE: the control keeps its place in the tab order and announces itself as disabled, and this component blocks activation — click, Enter, Space, pointer and mouse handlers, and the arrow keys and typing a menu or select trigger listens to; Tab, Escape and the side arrows still pass. The attribute is semantics only, so leaving it to the browser would announce \"disabled\" on a button that still acts. Use it when there IS a why to tell, and put the why in a Tooltip, which now reaches. To hide an action the user cannot take, or show it inert with the reason, use AccessGate (web). Hiding a button is not security."
     },
     {
       "name": "leadingIcon",
       "type": "AureaIcon",
       "default": "—",
-      "description": "Glyph before the label — a name from the allowlist, or the app’s own drawing (a component that returns its <svg>), as Icon and IconButton take."
+      "description": "Glyph before the label — an icon name, as on the Icons page, or the app’s own drawing (a component that returns its <svg>), as Icon and IconButton take."
     },
     {
       "name": "trailingIcon",

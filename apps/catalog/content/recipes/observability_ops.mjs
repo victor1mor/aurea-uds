@@ -34,8 +34,8 @@ function OnCall() {
   return h(Tela, {icone: "pulse", trilha: ["Services", "checkout-api"], id: "inc_7731", titulo: "Checkout",
     estado: h(A.Status, {variant: fase === "ok" ? "success" : "danger"}, fase === "ok" ? "Operational" : "Incident"),
     propriedades: [["bell-ringing", fase === "open" ? "Paging on-call" : "Acknowledged"], ["git-branch", "4.18.2"], ["clock", "Started 09:12"]],
-    acoes: fase === "open" ? h(A.Button, {variant: "primary", leadingIcon: "check", onClick: assumir}, "Acknowledge")
-      : fase === "ack" ? h(A.Button, {variant: "primary", leadingIcon: "arrow-counter-clockwise", onClick: mitigar}, "Mitigate: roll back") : null,
+    acoes: fase === "open" ? h(A.Button, {variant: "primary", leadingIcon: "check", onPress: assumir}, "Acknowledge")
+      : fase === "ack" ? h(A.Button, {variant: "primary", leadingIcon: "arrow-counter-clockwise", onPress: mitigar}, "Mitigate: roll back") : null,
     lado: [
       h(Propriedades, {key: "p", titulo: "Incident", itens: [{term: "Severity", value: "SEV-2"}, {term: "Owner", value: fase === "open" ? "unassigned" : "You"},
         {term: "Runbook", value: h(A.Link, {href: "#runbook"}, "checkout / timeouts")}]}),
@@ -56,7 +56,7 @@ function OnCall() {
       {id: "b", name: "payments", state: fase === "ok" ? "operational" : "down", detail: fase === "ok" ? "180 ms" : "timeouts"},
       {id: "c", name: "catalog", state: "operational", detail: "90 ms"}, {id: "d", name: "search", state: "maintenance", detail: "until 10:00"}]})),
     h(Grupo, {titulo: "Live tail", contorno: true},
-      h("div", null, h(A.Button, {appearance: "soft", tone: "brand", size: "sm", leadingIcon: pausado ? "play" : "pause", onClick: () => setPausado(p => !p)}, pausado ? "Resume live tail" : "Pause live tail")),
+      h("div", null, h(A.Button, {appearance: "soft", tone: "brand", size: "sm", leadingIcon: pausado ? "play" : "pause", onPress: () => setPausado(p => !p)}, pausado ? "Resume live tail" : "Pause live tail")),
       h(A.LogStream, {lines: registro})));
 }
 
@@ -76,8 +76,8 @@ export function OnCall({incident, services, latency, events, tail}) {
     <Card>
       <header>
         <Heading level={3}>{incident.service}</Heading> <Status variant="danger">Incident</Status>
-        {phase === "open" && <Button variant="primary" onClick={() => setPhase("ack")}>Acknowledge</Button>}
-        {phase === "ack" && <Button variant="primary" onClick={() => setPhase("ok")}>Mitigate: roll back</Button>}
+        {phase === "open" && <Button variant="primary" onPress={() => setPhase("ack")}>Acknowledge</Button>}
+        {phase === "ack" && <Button variant="primary" onPress={() => setPhase("ok")}>Mitigate: roll back</Button>}
       </header>
       <Separator />
 
@@ -94,7 +94,7 @@ export function OnCall({incident, services, latency, events, tail}) {
       </Card>
       <Card variant="inset"><HealthMatrix label="Services" entries={services} /></Card>
       <Card variant="outline">
-        <Button appearance="soft" tone="brand" size="sm" onClick={() => setPaused(p => !p)}>{paused ? "Resume live tail" : "Pause live tail"}</Button>
+        <Button appearance="soft" tone="brand" size="sm" onPress={() => setPaused(p => !p)}>{paused ? "Resume live tail" : "Pause live tail"}</Button>
         <LogStream lines={tail} />
       </Card>
 

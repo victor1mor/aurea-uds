@@ -29,7 +29,7 @@ toast.promise(promise, {loading, success, error})`,
 function SaveButton() {
   const toast = useToast();
   return (
-    <Button onClick={() => toast.add({
+    <Button onPress={() => toast.add({
       title: "Saved",
       description: "Two files uploaded.",
       type: "success",
@@ -64,7 +64,7 @@ sidebar.id                   // the sidebar's id, for aria-controls`,
 function FocusMode() {
   const sidebar = useSidebar();
   if (!sidebar) return null;
-  return <Button onClick={() => sidebar.setCollapsed(true)}>Focus mode</Button>;
+  return <Button onPress={() => sidebar.setCollapsed(true)}>Focus mode</Button>;
 }
 
 export default () => (
@@ -95,7 +95,7 @@ function ThemeToggle() {
   // or the server and the client disagree and React complains about hydration.
   if (!theme) return null;
   return <IconButton icon={theme === "dark" ? "sun" : "moon"}
-                     label="Toggle theme" onClick={toggleTheme}/>;
+                     label="Toggle theme" onPress={toggleTheme}/>;
 }`,
     notes: [
       ["null is an answer, not a bug", "On the server the theme is unknown, and pretending otherwise produces a hydration mismatch. That is why there is no default value."],

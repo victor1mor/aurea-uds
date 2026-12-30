@@ -16,7 +16,7 @@ const PRODUTOS = [["Desk lamp", 49], ["Notebook", 12], ["Pen set", 18], ["Mug", 
 export function VitrineDeProdutos() {
   const [cart, setCart] = useState(0);
   return h(Stack, {gap: "normal", style: {width: "100%"}},
-    h(Grid, {min: "lg"}, ...PRODUTOS.map(([name, price]) => h(Card, {key: name},
+    h(Grid, {minColumnWidth: "lg"}, ...PRODUTOS.map(([name, price]) => h(Card, {key: name},
       h(Stack, {gap: "tight"}, h(Text, {weight: "semibold"}, name), h(Text, {color: "muted"}, `$${price}`),
         h(Button, {size: "sm", variant: "tertiary", onPress: () => setCart(cart + 1)}, "Add to cart"))))),
     h(Text, {"aria-live": "polite"}, `Cart: ${cart} item${cart === 1 ? "" : "s"}.`));
@@ -83,7 +83,7 @@ export function PlanosQueSobem() {
   // Três colunas que enchem a linha (3 × 8rem do `min="xs"` e os vãos cabem em 28rem): numa caixa mais larga, a grade abria
   // uma quarta coluna vazia e os planos saíam encostados à esquerda (a prova da peça no centro, 12/12/2026).
   return h(Stack, {gap: "normal", style: {width: "min(28rem, 100%)"}},
-    h(Grid, {min: "xs"}, ...PLANOS.map(([name, price]) => h(Card, {key: name, variant: "interactive", lift: true, render: h("button", {type: "button", onClick: () => setPlan(name)})},
+    h(Grid, {minColumnWidth: "xs"}, ...PLANOS.map(([name, price]) => h(Card, {key: name, variant: "interactive", lift: true, render: h("button", {type: "button", onClick: () => setPlan(name)})},
       h(Stack, {gap: "tight"}, h(Text, {weight: "semibold"}, name), h(Text, {color: "muted"}, `${price} a month`))))),
     h(Text, {"aria-live": "polite"}, plan ? `${plan} chosen.` : "Point at a plan, then choose it."));
 }

@@ -19,7 +19,7 @@ the raw output; `.approval` for the approval gate; `.trace` links
 turn → tool call → result.
 
 **ConversationChannel** — `.message` alternating user/agent, `Avatar`
-on both. `NotificationCenter` (step 4) announces arrival off-screen:
+on both. `NotificationCenter` announces arrival off-screen:
 the ARRIVAL is a live region, the panel is not.
 
 **ResourceWorkbench** — the context the agent sees: `TreeView` of

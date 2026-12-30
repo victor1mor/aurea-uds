@@ -53,7 +53,7 @@ function ComOValor() {
     h(Field, {label: "Accent"}, h(ColorField, {value: cor, onValueChange: setCor})),
     h("div", {style: linha},
       h("code", null, cor === "" ? "(empty)" : cor),
-      h(Button, {size: "sm", appearance: "outline", onClick: () => setCor("#0485f7")}, "Reset")));
+      h(Button, {size: "sm", appearance: "outline", onPress: () => setCor("#0485f7")}, "Reset")));
 }
 
 function NoFormulario() {
@@ -188,7 +188,7 @@ export default {
       code: `const [color, setColor] = useState("#16a34a");
 
 <Field label="Accent"><ColorField value={color} onValueChange={setColor} /></Field>
-<Button onClick={() => setColor("#0485f7")}>Reset</Button>`,
+<Button onPress={() => setColor("#0485f7")}>Reset</Button>`,
       embed: true,
       render: () => h(ComOValor),
     },

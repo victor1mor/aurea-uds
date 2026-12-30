@@ -52,9 +52,9 @@ export function DensityButtons() {
   const {setDensity} = useAureaTheme();
   return (
     <>
-      <Button onClick={() => setDensity("compact")}>Compact</Button>
-      <Button onClick={() => setDensity("comfortable")}>Comfortable</Button>
-      <Button onClick={() => setDensity("spacious")}>Spacious</Button>
+      <Button onPress={() => setDensity("compact")}>Compact</Button>
+      <Button onPress={() => setDensity("comfortable")}>Comfortable</Button>
+      <Button onPress={() => setDensity("spacious")}>Spacious</Button>
     </>
   );
 }
@@ -103,7 +103,7 @@ To size something of your own with the density, read the same tokens:
 
 ## Touch screens
 
-On a touch screen, buttons, tabs, segmented controls, pagination and navigation list rows are at least 44px tall, whatever the density. The compact density never makes a target smaller than a finger.
+On a touch screen, buttons, pagination and navigation list rows are at least 44px tall, whatever the density, and tabs and segmented controls get a 44px track. The compact density does not change that. Form fields, checkboxes, radios and switches do not grow: see [what stays smaller than 44](./docs-accessibility.html#touch-targets).
 
 This minimum is the token `--target-min` (`2.75rem`).
 
