@@ -66,7 +66,7 @@ import {
 } from "react-native";
 import {Button} from "./actions.js";
 import {canto, cantosDeCima, criarFolha, dentroDaBorda} from "./estilos.js";
-import {NaSuperficie} from "./superficie.js";
+import {FundoEmVolta, NaSuperficie} from "./superficie.js";
 import {CloseButton, IconButton} from "./actions.js";
 import {RecuoDaFolha} from "./screen.js";
 import {KeyboardAvoiding} from "./inputs.js";
@@ -257,7 +257,7 @@ export function Dialog({
       // Sem rolagem, o corpo também encolhe com a janela: é o que deixa uma `FlatList` de dentro rolar.
       : {style: [s.corpo, s.corpoQueAparece]})}>
       {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
-      <NaSuperficie.Provider value>{children}</NaSuperficie.Provider>
+      <NaSuperficie.Provider value><FundoEmVolta.Provider value="cartao">{children}</FundoEmVolta.Provider></NaSuperficie.Provider>
     </Corpo>
   );
   // O lote 137: a janela sobe 8 e cresce de 0,96 com a mola suave, enquanto o véu aparece (o `fade` do `Modal`).
@@ -495,7 +495,7 @@ export function Drawer({
           <View style={[s.fechar, s.fecharDaGaveta]}><CloseButton label={strings.close} onPress={onClose} /></View>
           <Corpo {...(scroll ? {style: s.rolagemComAnel, contentContainerStyle: [s.corpo, s.anelDaRolagem], keyboardShouldPersistTaps: "handled" as const} : {style: s.corpo})}>
             {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
-            <NaSuperficie.Provider value>{children}</NaSuperficie.Provider>
+            <NaSuperficie.Provider value><FundoEmVolta.Provider value="cartao">{children}</FundoEmVolta.Provider></NaSuperficie.Provider>
           </Corpo>
         </Animated.View>
         </View>
@@ -663,7 +663,7 @@ export function BottomSheet({
           ) : null}
           <Corpo {...(scroll ? {style: s.rolagemComAnel, contentContainerStyle: [s.corpo, s.anelDaRolagem], keyboardShouldPersistTaps: "handled" as const} : {style: s.corpo})}>
             {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
-            <NaSuperficie.Provider value>{children}</NaSuperficie.Provider>
+            <NaSuperficie.Provider value><FundoEmVolta.Provider value="cartao">{children}</FundoEmVolta.Provider></NaSuperficie.Provider>
           </Corpo>
           {/* E10: o recuo da barra do sistema — o mesmo `RecuoDaFolha` do `Select` e do
               `Combobox` (`screen.tsx`, onde está por que o `SafeAreaView` não servia aqui). */}

@@ -18,7 +18,7 @@ import {driverNativo, useReduceMotion} from "./movimento.js";
 // envelope). O `ViewProps`/`TextProps` do RN 0.87 ja' declaram `ref`, entao ele viaja no
 // `...rest` sem nada a mais.
 import {canto, comOpacidade, criarFolha, peleDoCartao, peleDoCartaoEscolhido, REACAO_AO_TOQUE, estadoAcessivel} from "./estilos.js";
-import {NaSuperficie} from "./superficie.js";
+import {FundoEmVolta, NaSuperficie} from "./superficie.js";
 import {Text} from "./text.js";
 import {useAltoContraste, useAureaTheme, useAureaTokens, SobreAMarca, TemaDentro} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
@@ -413,14 +413,22 @@ export function Card(props: CardProps) {
   if (props.variant === "contrast") {
     return (
       <NaSuperficie.Provider value>
-        <TemaDentro tema="dark">
-          <SobreAMarca.Provider value={null}><CorpoDoCartao {...props}/></SobreAMarca.Provider>
-        </TemaDentro>
+        <FundoEmVolta.Provider value="cartao">
+          <TemaDentro tema="dark">
+            <SobreAMarca.Provider value={null}><CorpoDoCartao {...props}/></SobreAMarca.Provider>
+          </TemaDentro>
+        </FundoEmVolta.Provider>
       </NaSuperficie.Provider>
     );
   }
-  if (props.variant === "outline" || props.variant === "inset") return <CorpoDoCartao {...props}/>;
-  return <NaSuperficie.Provider value><CorpoDoCartao {...props}/></NaSuperficie.Provider>;
+  if (props.variant === "outline") return <CorpoDoCartao {...props}/>;
+  if (props.variant === "inset") return <FundoEmVolta.Provider value="inset"><CorpoDoCartao {...props}/></FundoEmVolta.Provider>;
+  const fundo = props.variant === "danger" ? "erro" : props.variant === "selected" || props.variant === "brand" ? "outro" : "cartao";
+  return (
+    <NaSuperficie.Provider value>
+      <FundoEmVolta.Provider value={fundo}><CorpoDoCartao {...props}/></FundoEmVolta.Provider>
+    </NaSuperficie.Provider>
+  );
 }
 
 // O pressionável ANIMADO do cartão que levanta, criado no primeiro desenho (como o do `PressableFeedback`): importar o

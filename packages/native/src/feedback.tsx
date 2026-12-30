@@ -22,7 +22,8 @@
 import * as React from "react";
 import {Animated, Easing, View, type StyleProp, type ViewProps, type ViewStyle} from "react-native";
 import {Button, CloseButton} from "./actions.js";
-import {canto, comOpacidade, criarFolha, estadoAcessivel, letraDoToken, misturaNoOklab} from "./estilos.js";
+import {canto, comOpacidade, criarFolha, estadoAcessivel, letraDoToken, misturaNoOklab, preenchimento as textoNoFundo} from "./estilos.js";
+import {useFundoEmVolta} from "./superficie.js";
 import {Icon, type IconName, type AureaIcon} from "./icon.js";
 import {IconeEmMoldura} from "./moldura.js";
 import {AnelQueGira} from "./giro.js";
@@ -367,6 +368,8 @@ export function Progress({value, label, detail, tone = "brand", style, testID}: 
   // ADR-0061: a barra é desenho sobre a trilha, como a letra — usa o par `-400`, como a web
   // (`.progress-tone-*`). Na 0.27.0 ela ficou com a cor de fundo cheio; achado na 0.28.0.
   const cor = letraDoToken(t, COR_DO_TOM[tone]);
+  // No cartão `inset` o trilho era da cor dele (item 28, o par da web).
+  const noInset = useFundoEmVolta() === "inset" && {backgroundColor: textoNoFundo(t, 2)};
   // O lote 137: quando o valor muda, a barra ANDA até ele com a mola firme (era um salto). A largura é desenhada quadro a
   // quadro (o motor do aparelho não move largura — a ADR-0096 permite a largura que é a informação). Parada, é o
   // `${pct}%` de sempre. Na primeira vez e com menos movimento, o valor aparece direto.
@@ -417,14 +420,14 @@ export function Progress({value, label, detail, tone = "brand", style, testID}: 
   const medir = semTotal ? (e: {nativeEvent: {layout: {width: number}}}) => setLargura(e.nativeEvent.layout.width) : undefined;
 
   if (!temApoio) {
-    return <View {...papel} onLayout={medir} style={[s.trilho, style]}>{preenchimento}</View>;
+    return <View {...papel} onLayout={medir} style={[s.trilho, noInset, style]}>{preenchimento}</View>;
   }
   return (
     <View {...papel} style={[s.campoProgresso, style]}>
       {emTexto != null
         ? <Text type="body-sm" weight={500} tone="muted" style={[s.apoioProgresso, s.algarismos]}>{emTexto}</Text>
         : <View style={s.apoioProgresso}>{detail}</View>}
-      <View onLayout={medir} style={s.trilho}>{preenchimento}</View>
+      <View onLayout={medir} style={[s.trilho, noInset]}>{preenchimento}</View>
     </View>
   );
 }
@@ -499,6 +502,9 @@ export function Alert({
   // azul no claro media 4,07:1 no fundo do tom); o corpo na cor do texto, a 16. Fora da Ember.
   const suave = appearance === "soft" && t.brand !== "ember";
   const corDoTituloSuave = suave && v !== "neutral" ? misturaNoOklab(corDoIcone, t.color.foreground, 0.75) : undefined;
+  // Dentro do cartão, da janela e da folha o aviso era da cor deles: ganha o texto
+  // a 6% (item 28, o par da web; a 10% o título colorido ficava abaixo de 4,5:1 no claro).
+  const fundoEmVolta = useFundoEmVolta();
   // No iPhone a região viva não fala (item 65): o VoiceOver ouve o erro que aparece e todo aviso que CHEGA depois da
   // primeira tela ou muda de texto; o que já estava lá quando a tela abriu (e não é erro) espera a leitura da pessoa.
   const [chegouDepois] = React.useState(jaNaTela);
@@ -545,7 +551,7 @@ export function Alert({
       // Android: a região viva é o que faz o leitor falar sem foco, e ela cobre a moldura
       // inteira de propósito — o que muda é o conteúdo, e o "X" some junto quando o aviso fecha.
       accessibilityLiveRegion={v === "danger" ? "assertive" : "polite"}
-      style={[s.alerta, suave && [s.alertaSuave, {backgroundColor: comOpacidade(corDoIcone, 0.14)}],
+      style={[s.alerta, !suave && fundoEmVolta === "cartao" && {backgroundColor: textoNoFundo(t, 1)}, suave && [s.alertaSuave, {backgroundColor: comOpacidade(corDoIcone, 0.14)}],
         action != null && s.alertaComAcao, style, abre.estilo, caixa.estilo,
         fracao != null && {paddingVertical: t.size.space3 * fracao}]}
       {...rest}

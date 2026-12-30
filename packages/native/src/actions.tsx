@@ -683,7 +683,7 @@ export function ThemeToggle(props: ThemeToggleProps) {
   return (
     <BotaoDeIcone {...props} name={escuro ? "sun" : "moon"}
       label={escuro ? s.themeToLight : s.themeToDark}
-      corDoIcone={escuro ? t.color.primary : t.color.foreground} pesoDoIcone="fill" giroDoIcone empurraoDoIcone={escuro ? 1 : -1}
+      corDoIcone={escuro ? t.color.brandYellow : t.color.foreground} pesoDoIcone="fill" giroDoIcone empurraoDoIcone={escuro ? 1 : -1}
       onPress={toggleTheme} />
   );
 }

@@ -50,7 +50,7 @@ import {
 } from "react-native";
 import Svg, {Path} from "react-native-svg";
 import {canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom} from "./estilos.js";
-import {useNaSuperficie} from "./superficie.js";
+import {useFundoEmVolta, useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
 import {FilaRolante, type AureaFilaJustify} from "./rolagem.js";
@@ -1617,6 +1617,8 @@ export function SegmentedControl({
   const t = useAureaTokens();
   const s = folha(t);
   const pele = peleDoSegmento(t, selectedStyle);
+  // No cartão `inset` o trilho era da cor dele; com a letra apagada em cima, 6% (item 28, o par da web).
+  const noInset = useFundoEmVolta() === "inset" && {backgroundColor: preenchimento(t, 1)};
   const campo = useCampo();
   const inativo = disabled ?? campo?.disabled;
   // S-04 (05/11/2026): o escolhido DESLIZA de um segmento ao outro (`deslize.tsx`). A pintura do indicador é a mesma do
@@ -1661,7 +1663,7 @@ export function SegmentedControl({
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={label ?? campo?.label}
-        style={[s.segmentada, deitada ? s.segmentadaDeToque : {minHeight: altura}, fullWidth && s.segmentadaCheia,
+        style={[s.segmentada, noInset, deitada ? s.segmentadaDeToque : {minHeight: altura}, fullWidth && s.segmentadaCheia,
           quebra && {flexWrap: "wrap", ...canto(t.size.radiusCard)},
           emPe && {flexDirection: "column", alignSelf: "stretch", ...canto(t.size.radiusCard)},
           inativo && s.desabilitado, style]}
@@ -1720,7 +1722,9 @@ export function SegmentedControl({
                   {it.label}
                 </Text>
               : it.label}
-            {it.badge != null && <Badge size="sm" tone={ativo ? "success" : "neutral"}>
+            {it.badge != null && <Badge size="sm" tone={ativo ? "success" : "neutral"}
+                // O selo neutro era da cor do trilho (item 28, o par da web).
+                style={ativo ? undefined : {backgroundColor: preenchimento(t, 2)}}>
               {it.rollingBadge
                 ? <NumeroQueRola linha={LETRA_DO_SELO(t, "sm").lineHeight}
                     render={(x) => <Text weight={500} style={[LETRA_DO_SELO(t, "sm"), {color: ativo ? acentoDoTom(t, "success") : t.color.secondaryForeground}]}>{x}</Text>}>

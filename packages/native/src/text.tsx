@@ -20,7 +20,8 @@
 //   que os tokens já publicam seria uma segunda verdade sobre tipografia.
 import * as React from "react";
 import {Text as TextRN, type TextProps as TextPropsRN} from "react-native";
-import {canto, criarFolha, letraDoAmarelo, letraDoToken} from "./estilos.js";
+import {canto, criarFolha, letraDoAmarelo, letraDoToken, preenchimento} from "./estilos.js";
+import {useFundoEmVolta} from "./superficie.js";
 import {useAltoContraste, useAureaTokens, useSobreAMarca} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
 import {TextoBrilhando} from "./vida.js";
@@ -187,6 +188,7 @@ export function Text({
   const sobreAMarca = useSobreAMarca();
   // O alto contraste do app (0-D): o link sublinhado na cor da letra (abaixo).
   const alto = useAltoContraste();
+  const fundoEmVolta = useFundoEmVolta();
   const sublinhadoDoAlto = alto ? {textDecorationLine: "underline" as const} : null;
   // Sem `type`, os padrões de sempre (`md`, 400, `ui`, `normal`) — nada muda para quem já usa.
   const papel = type ? PAPEL[type] : undefined;
@@ -220,12 +222,14 @@ export function Text({
       ...(numeric ? {fontVariant: ["tabular-nums" as const]} : null),
       // O código leva a pele do `code` da web: fundo, canto e um recheio pequeno (a referência).
       ...(type === "code" ? {
-        alignSelf: "flex-start" as const, backgroundColor: t.color.surface2, ...canto(t.size.radiusXs),
+        alignSelf: "flex-start" as const,
+        // No cartão `inset` o código era da cor dele (item 28, o par da web).
+        backgroundColor: fundoEmVolta === "inset" ? preenchimento(t, 2) : t.color.surface2, ...canto(t.size.radiusXs),
         // o recheio de lado é 6 (o lote 138c, a medida da referência: era 4), a soma dos dois passos, como na web
         paddingHorizontal: t.size.space1 + t.size.space05, paddingVertical: t.size.space05,
       } : null),
     };
-  }, [t, type, papel, size, weight, font, leading, italic, align, tracking, numeric]);
+  }, [t, type, papel, size, weight, font, leading, italic, align, tracking, numeric, fundoEmVolta]);
 
   // 🔴 SOBRE UMA SUPERFÍCIE DA MARCA A COR É FORÇADA, e ela vence até o tom explícito.
   // Medido contra o `primary` nos dois temas: texto comum dá **1,83 no escuro**, esmaecido
