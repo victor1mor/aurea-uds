@@ -4,19 +4,13 @@
 // busca pulava de altura e a lateral pulava de largura. E a do primeiro quadro reprova com o defeito que a bancada achou:
 // o motor das abas mostra o painel velho junto do novo por um instante, e a altura ia a 364 e voltava a 266.
 import {expect, test, type Page} from "@playwright/test";
-import {QUADROS_DO_WEBKIT_27} from "./webkit-27";
+import {porQuadro, TELA_1X, gravarAnimacoes, anda} from "./movimento";
+
+test.use(TELA_1X);
 
 const BANCO = "/apps/keyboard-probe/out/navegacao.html";
 const abrir = async (page: Page, q = "") => { await page.goto(`${BANCO}${q}`, {waitUntil: "networkidle"}); await page.waitForTimeout(200); };
 
-/** Amostra uma leitura a cada quadro, por `ms`, a partir de agora. */
-function porQuadro<T>(page: Page, ms: number, ler: string): Promise<T[]> {
-  return page.evaluate(([ms, ler]) => new Promise<T[]>((ok) => {
-    const f = new Function(`return (${ler})`) as () => T; const v: T[] = []; const t0 = performance.now();
-    const passo = () => { v.push(f()); performance.now() - t0 < Number(ms) ? requestAnimationFrame(passo) : ok(v); };
-    requestAnimationFrame(passo);
-  }), [String(ms), ler] as const);
-}
 const distintos = (v: unknown[]) => new Set(v.map((x) => JSON.stringify(x))).size;
 const ALTURA_DAS_ABAS = `Math.round(document.querySelector('[data-teste="abas"] .tabs-root').getBoundingClientRect().height)`;
 
@@ -37,15 +31,16 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       expect(distintos(alturas)).toBeGreaterThan(4);
       expect(Math.max(...alturas)).toBeLessThanOrEqual(depois + 1);       // o painel velho não entra na conta
       expect(q2.some((x) => Math.abs(x.x) > 0.5)).toBe(true);              // entrou de lado
-      expect(await page.locator('[data-teste="abas"] .tabs-root').getAttribute("style")).toBeNull();   // parado, o de antes
+      await expect.poll(async () => await page.locator('[data-teste="abas"] .tabs-root').getAttribute("style")).toBeNull()   // parado, o de antes
     });
 
     test("páginas: a marca da atual anda até a nova", async ({page}) => {
+      await gravarAnimacoes(page);
       await abrir(page, q);
       const gravando = porQuadro<number>(page, 700, `Math.round(document.querySelector('[data-teste="paginas"] .selection-indicator')?.getBoundingClientRect().left ?? -1)`);
       await page.getByRole("button", {name: "Page 4"}).click();
       const xs = await gravando;
-      expect(distintos(xs.filter((x) => x >= 0)), JSON.stringify(xs)).toBeGreaterThan(3);
+      await anda(page, xs.filter((x) => x >= 0), 3, '[data-teste="paginas"] .selection-indicator', /translate/, "a marca");
     });
 
     test("etapas: a linha que chega à nova atual enche, e para no fim", async ({page}) => {
@@ -78,8 +73,7 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       expect(distintos(hs)).toBeGreaterThan(4);
     });
 
-    test("lateral: a largura anda até a trilha de ícones", async ({page, browserName}) => {
-      test.fixme(browserName === "webkit", QUADROS_DO_WEBKIT_27);
+    test("lateral: a largura anda até a trilha de ícones", async ({page}) => {
       await abrir(page, q);
       const gravando = porQuadro<number>(page, 900, `Math.round(document.querySelector('[data-teste="lateral"] aside, [data-teste="lateral"] .sidebar').getBoundingClientRect().width)`);
       await page.locator('[data-teste="recolher"]').click();

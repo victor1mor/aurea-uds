@@ -4,19 +4,14 @@
 // intervalo não tinha prévia nem ponta que anda, a janela não crescia do gatilho, o slider não tinha bolha, força nem impulso,
 // e o segmento não tinha selo. E com menos movimento nada se move.
 import {expect, test, type Page} from "@playwright/test";
+import {porQuadro, TELA_1X, gravarAnimacoes, declaradas} from "./movimento";
+
+test.use(TELA_1X);
 
 const BANCO = "/apps/keyboard-probe/out/escolha.html";
 const abrir = async (page: Page, q = "") => { await page.goto(`${BANCO}${q}`, {waitUntil: "networkidle"}); await page.waitForTimeout(200); };
 const bloco = (page: Page, nome: string) => page.locator(`[data-teste="${nome}"]`);
 
-/** Amostra uma leitura a cada quadro, por `ms`, a partir de agora. */
-function porQuadro<T>(page: Page, ms: number, ler: string): Promise<T[]> {
-  return page.evaluate(([ms, ler]) => new Promise<T[]>((ok) => {
-    const f = new Function(`return (${ler})`) as () => T; const v: T[] = []; const t0 = performance.now();
-    const passo = () => { v.push(f()); performance.now() - t0 < Number(ms) ? requestAnimationFrame(passo) : ok(v); };
-    requestAnimationFrame(passo);
-  }), [String(ms), ler] as const);
-}
 const distintos = (v: unknown[]) => new Set(v.map((x) => JSON.stringify(x))).size;
 /** O primeiro quadro de cada animação das letras que trocam no campo de data. */
 const comecoDasLetras = (page: Page) => page.evaluate(() => [...document.querySelectorAll(".date-picker-trigger .text-swap-letter")]
@@ -60,12 +55,13 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
     });
 
     test("DatePicker range: a janela cresce do gatilho, a faixa estica com o mouse e a ponta desliza", async ({page}) => {
+      await gravarAnimacoes(page);
       await abrir(page, q);
       await bloco(page, "intervalo").getByRole("button", {name: "Trip"}).click();
       const janela = page.locator(".date-picker-popover");
       await expect(janela).toBeVisible();
-      const recorte = await janela.evaluate((e) => e.getAnimations().map((a) => Object.keys((a.effect as KeyframeEffect).getKeyframes()[0]).join(",")).join("|"));
-      expect(recorte).toContain("clipPath");
+      // o recorte DECLARADO: a peça espera um quadro para animar, e com poucos quadros a animação já pode ter acabado
+      await expect.poll(async () => (await declaradas(page, ".date-picker-popover")).join("|")).toContain("clipPath");
       await page.waitForTimeout(800);
       const dias = janela.locator("td:not([data-outside]) button");
       await dias.nth(9).click();
@@ -77,13 +73,14 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
     });
 
     test("ColorPicker: a janela cresce da amostra", async ({page}) => {
+      await gravarAnimacoes(page);
       await abrir(page, q);
       await bloco(page, "cor").getByRole("button", {name: /Brand colour/}).click();
       const janela = page.locator(".color-picker-popover");
       await expect(janela).toBeVisible();
-      expect(await janela.evaluate((e) => e.hasAttribute("data-grow") && e.getAnimations().some((a) => "clipPath" in (a.effect as KeyframeEffect).getKeyframes()[0]))).toBe(true);
+      await expect.poll(async () => (await declaradas(page, ".color-picker-popover")).join("|")).toContain("clipPath");
       await page.waitForTimeout(800);
-      expect(await janela.evaluate((e) => e.hasAttribute("data-grow") || !!e.style.clipPath)).toBe(false);
+      await expect.poll(async () => await janela.evaluate((e) => e.hasAttribute("data-grow") || !!e.style.clipPath)).toBe(false);
     });
 
     test("Slider: a bolha na mão, a força na ponta e o impulso ao soltar jogando", async ({page}) => {

@@ -4,18 +4,13 @@
 // aparecia pronto, a barra andava no tempo fixo, o esqueleto pulsava junto, a altura do estado vazio pulava, o sino ficava
 // parado e o botão não tinha o encaixe livre. E com menos movimento nada se move.
 import {expect, test, type Page} from "@playwright/test";
+import {porQuadro, TELA_1X, gravarAnimacoes, anda} from "./movimento";
+
+test.use(TELA_1X);
 
 const BANCO = "/apps/keyboard-probe/out/abre-por-cima.html";
 const abrir = async (page: Page, q = "") => { await page.goto(`${BANCO}${q}`, {waitUntil: "networkidle"}); await page.waitForTimeout(200); };
 
-/** Amostra uma leitura a cada quadro, por `ms`, a partir de agora. */
-function porQuadro<T>(page: Page, ms: number, ler: string): Promise<T[]> {
-  return page.evaluate(([ms, ler]) => new Promise<T[]>((ok) => {
-    const f = new Function(`return (${ler})`) as () => T; const v: T[] = []; const t0 = performance.now();
-    const passo = () => { v.push(f()); performance.now() - t0 < Number(ms) ? requestAnimationFrame(passo) : ok(v); };
-    requestAnimationFrame(passo);
-  }), [String(ms), ler] as const);
-}
 const distintos = (v: unknown[]) => new Set(v.map((x) => JSON.stringify(x))).size;
 
 for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tema=dark&marca=ember"]] as const) {
@@ -96,10 +91,11 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
     });
 
     test("barra: anda até o valor novo, e o número rola junto", async ({page}) => {
+      await gravarAnimacoes(page);
       await abrir(page, q);
       const gravando = porQuadro<number>(page, 700, `Math.round(document.querySelector('[data-teste="barra"] .progress > span').getBoundingClientRect().width)`);
       await page.locator('[data-teste="avancar"]').click();
-      expect(distintos(await gravando)).toBeGreaterThan(4);
+      await anda(page, await gravando, 4, '[data-teste="barra"] .progress > span', /transition:width/, "a barra");
     });
 
     test("esqueleto: pulsa em 2 s, em onda (cada caixa um pouco depois)", async ({page}) => {
@@ -115,7 +111,7 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       await page.locator('[data-teste="filtrar"]').click();
       expect(distintos(await gravando)).toBeGreaterThan(4);
       await page.waitForTimeout(400);
-      expect(await page.locator('[data-teste="vazio"] .empty-state').getAttribute("style")).toBeNull();   // parado, o de antes
+      await expect.poll(async () => await page.locator('[data-teste="vazio"] .empty-state').getAttribute("style")).toBeNull()   // parado, o de antes
     });
 
     test("sino: inclina ao abrir", async ({page}) => {

@@ -4,19 +4,13 @@
 // 29/11/2026: a classe do ícone que sai (`btn-ghost`) era a do botão fantasma, e todo botão fantasma ficava solto e sem
 // clique — o `click()` por código não via; o clique do mouse no meio do botão vê.
 import {expect, test, type Page} from "@playwright/test";
-import {QUADROS_DO_WEBKIT_27} from "./webkit-27";
+import {porQuadro, TELA_1X} from "./movimento";
+
+test.use(TELA_1X);
 
 const BANCO = "/apps/keyboard-probe/out/vida.html";
 const abrir = async (page: Page, q = "") => { await page.goto(`${BANCO}${q}`, {waitUntil: "networkidle"}); await page.waitForTimeout(200); };
 
-/** Amostra uma leitura a cada quadro, por `ms`, depois de `acao`. */
-async function porQuadro<T>(page: Page, ms: number, ler: string): Promise<T[]> {
-  return page.evaluate(([ms, ler]) => new Promise<T[]>((ok) => {
-    const f = new Function(`return (${ler})`) as () => T; const v: T[] = []; const t0 = performance.now();
-    const passo = () => { v.push(f()); performance.now() - t0 < Number(ms) ? requestAnimationFrame(passo) : ok(v); };
-    requestAnimationFrame(passo);
-  }), [String(ms), ler] as const);
-}
 
 for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tema=dark&marca=ember"]] as const) {
   test.describe(nome, () => {
@@ -30,8 +24,7 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
         expect(await page.locator(sel).evaluate((b) => getComputedStyle(b).position)).not.toBe("absolute");
     });
 
-    test("o botão que se transforma: a largura anda com a mola, só as letras que mudam sobem, o ícone sai", async ({page, browserName}) => {
-      test.fixme(browserName === "webkit", QUADROS_DO_WEBKIT_27);
+    test("o botão que se transforma: a largura anda com a mola, só as letras que mudam sobem, o ícone sai", async ({page}) => {
       await abrir(page, q);
       const b = page.locator('[data-teste="publicar"]');
       expect(await b.evaluate((el) => el.querySelector(".text-swap-letter"))).toBeNull();   // parado: o texto inteiro
@@ -112,7 +105,7 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       expect(await page.locator(".slider-elastic input[type=range]").evaluate((i: HTMLInputElement) => [i.value, i.max])).toEqual(["100", "100"]);
       // soltar FORA da peça (a 80 da ponta) também solta o elástico: o trilho volta ao repouso e a peça deixa de arrastar
       await page.mouse.up(); await page.waitForTimeout(1400);
-      expect(await page.locator(".slider-elastic .slider-track").evaluate((t) => t.style.scale)).toBe("");
+      await expect.poll(async () => await page.locator(".slider-elastic .slider-track").evaluate((t) => t.style.scale)).toBe("");
       expect(await page.locator(".slider-elastic").evaluate((s) => s.hasAttribute("data-elastic-dragging"))).toBe(false);
       expect(await page.locator(".slider-elastic input[type=range]").evaluate((i: HTMLInputElement) => i.value)).toBe("100");
     });
@@ -165,6 +158,7 @@ test.describe("com menos movimento", () => {
     await page.mouse.move(alca.x + alca.width / 2, alca.y + alca.height / 2); await page.mouse.down();
     await page.mouse.move(trilho.x + trilho.width + 80, alca.y + alca.height / 2, {steps: 12}); await page.waitForTimeout(150);
     expect(await page.locator(".slider-elastic").evaluate((s) => s.hasAttribute("data-elastic-dragging"))).toBe(true);
+    // leitura direta, e não espera: com menos movimento o trilho não pode se mexer em momento nenhum
     expect(await page.locator(".slider-elastic .slider-track").evaluate((t) => t.style.scale)).toBe("");
     await page.mouse.up();
     expect(await page.locator(".slider-elastic").evaluate((s) => s.hasAttribute("data-elastic-dragging"))).toBe(false);

@@ -4,6 +4,9 @@
 // conteúdo do esqueleto aparecia pronto, a pilha espiava 12, o balão da dica pulava de tamanho, a faixa não tinha o anel, as
 // mensagens nem a contagem, o aviso de cookies abria uma janela e o círculo aparecia cheio. E com menos movimento nada se move.
 import {expect, test, type Page} from "@playwright/test";
+import {porQuadro, TELA_1X} from "./movimento";
+
+test.use(TELA_1X);
 
 const BANCO = "/apps/keyboard-probe/out/avisos-janelas.html";
 const abrir = async (page: Page, q = "") => {
@@ -13,14 +16,6 @@ const abrir = async (page: Page, q = "") => {
   await page.mouse.move(2, 2); await page.mouse.down(); await page.mouse.up();
 };
 
-/** Amostra uma leitura a cada quadro, por `ms`, a partir de agora. */
-function porQuadro<T>(page: Page, ms: number, ler: string): Promise<T[]> {
-  return page.evaluate(([ms, ler]) => new Promise<T[]>((ok) => {
-    const f = new Function(`return (${ler})`) as () => T; const v: T[] = []; const t0 = performance.now();
-    const passo = () => { v.push(f()); performance.now() - t0 < Number(ms) ? requestAnimationFrame(passo) : ok(v); };
-    requestAnimationFrame(passo);
-  }), [String(ms), ler] as const);
-}
 const distintos = (v: unknown[]) => new Set(v.map((x) => JSON.stringify(x))).size;
 const sec = (id: string) => `document.querySelector('[data-teste="${id}"]')`;
 

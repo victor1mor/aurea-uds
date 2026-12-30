@@ -4,6 +4,9 @@
 // barras pulavam para a largura nova, o número do uso e do gasto trocava seco, o filtro da memória fechava os vãos de uma
 // vez e a seta do botão não inclinava. E com "menos movimento", nada disso anda.
 import {expect, test, type Page} from "@playwright/test";
+import {porQuadro, TELA_1X, gravarAnimacoes, anda} from "./movimento";
+
+test.use(TELA_1X);
 
 const BANCO = "/apps/keyboard-probe/out/agentes.html";
 const abrir = async (page: Page, reduzir = false) => {
@@ -11,14 +14,6 @@ const abrir = async (page: Page, reduzir = false) => {
   await page.goto(BANCO, {waitUntil: "networkidle"});
   await page.waitForTimeout(200);
 };
-/** Amostra uma leitura a cada quadro, por `ms`, a partir de agora. */
-function porQuadro<T>(page: Page, ms: number, ler: string): Promise<T[]> {
-  return page.evaluate(([ms, ler]) => new Promise<T[]>((ok) => {
-    const f = new Function(`return (${ler})`) as () => T; const v: T[] = []; const t0 = performance.now();
-    const passo = () => { v.push(f()); performance.now() - t0 < Number(ms) ? requestAnimationFrame(passo) : ok(v); };
-    requestAnimationFrame(passo);
-  }), [String(ms), ler] as const);
-}
 const distintos = (v: unknown[]) => new Set(v.map((x) => JSON.stringify(x))).size;
 const em = (teste: string, sel: string) => `document.querySelector('[data-teste="${teste}"] ${sel}')`;
 const OPACIDADE = (teste: string, sel: string) =>
@@ -91,13 +86,14 @@ test.describe("lote 138c · os agentes com vida", () => {
   });
 
   test("as barras: a do rastro, a do uso e a do gasto andam até a largura nova", async ({page}) => {
+    await gravarAnimacoes(page);
     await abrir(page);
     for (const [botao, teste, sel] of [["rastro-tempo", "rastro", ".trace-span:nth-child(2) .trace-bar"],
       ["uso-mais", "uso", ".model-usage-row:last-child .model-usage-bar"], ["gasto-mais", "gasto", ".cost-meter-bar"]] as const) {
       const w = porQuadro<number>(page, 1000, LARGURA(teste, sel));
       await clicar(page, botao);
       const v = await w;
-      expect(distintos(v), `${teste}: anda quadro a quadro`).toBeGreaterThan(5);
+      await anda(page, v, 5, `[data-teste="${teste}"] ${sel}`, /transition:(inline-size|width)/, teste);
     }
   });
 

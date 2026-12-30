@@ -39,6 +39,7 @@ import collections
 import fnmatch
 import sys
 import cobertura_por_especie  # AUR-005: a contagem por espécie (mora em scripts/, ao lado deste arquivo)
+import versao_aurea  # X.Y.Z ou a candidata X.Y.Z-rc.N (item 02 da prontidão da 1.0)
 
 root = Path(__file__).resolve().parents[1]
 errors = []
@@ -2082,7 +2083,7 @@ else:
         # A versão EM CONSTRUÇÃO (19/10/2026, lote U): o lote escreve a seção dela — `## [0.36.0] — em construção` —
         # antes de os pacotes subirem de número, e ela também é "o que ainda não saiu". Sem isto, o nome tinha de ir
         # para o [Unreleased] e depois mudar de seção à mão.
-        _emc = re.search(r"^## \[[0-9.]+\] — em construção$", _ch, re.M)
+        _emc = versao_aurea.em_construcao(_ch)
         if _emc:
             _corpo += _ch[_emc.end():].split("\n## [", 1)[0]
         # E a versão já DATADA, com os pacotes subidos, que ainda não foi registrada como publicada (20/10/2026, ao
@@ -2090,9 +2091,8 @@ else:
         # com a em construção: o lote seguinte pode começar antes de o registro da anterior chegar ao `main`.
         # E TODAS as datadas acima da registrada, não só a dos pacotes (05/11/2026, a 0.59.0): a 0.57.0 e a 0.58.0
         # ficaram sem publicar quando a 0.59.0 começou, e o `useDeslize`, citado na seção da 0.58.0, saiu do recorte.
-        _num = lambda v: tuple(int(p) for p in v.split("."))
-        for _m in re.finditer(r"^## \[([0-9]+\.[0-9]+\.[0-9]+)\] — \d{4}-\d{2}-\d{2}", _ch, re.M):
-            if _num(_m.group(1)) > _num(_rel["version"]):
+        for _m in versao_aurea.datadas(_ch):
+            if versao_aurea.chave(_m.group(1)) > versao_aurea.chave(_rel["version"]):
                 _corpo += _ch[_m.end():].split("\n## [", 1)[0]
         # `\b` não serve: `Chart` casaria dentro de `ChartLegend` e daria por documentado o
         # que não está. A borda é o que NÃO pode ser parte de um nome de componente.
@@ -2138,11 +2138,10 @@ if CHANGELOG.is_file() and SURFACE.is_file():
             _vs31b.append(_vpac31b)
         # E toda datada acima da registrada (05/11/2026, como no check 31): com duas versões esperando a publicação, a
         # frase nova da mais antiga sumia do recorte.
-        _num31b = lambda v: tuple(int(p) for p in v.split("."))
-        for _m31 in re.finditer(r"^## \[([0-9]+\.[0-9]+\.[0-9]+)\] — \d{4}-\d{2}-\d{2}", _ch31b, re.M):
-            if _num31b(_m31.group(1)) > _num31b(_rel31b["version"]) and _m31.group(1) not in _vs31b:
+        for _m31 in versao_aurea.datadas(_ch31b):
+            if versao_aurea.chave(_m31.group(1)) > versao_aurea.chave(_rel31b["version"]) and _m31.group(1) not in _vs31b:
                 _vs31b.append(_m31.group(1))
-        _emc31b = re.search(r"^## \[([0-9.]+)\] — em construção$", _ch31b, re.M)
+        _emc31b = versao_aurea.em_construcao(_ch31b)
         if _emc31b and _emc31b.group(1) not in _vs31b:
             _vs31b.append(_emc31b.group(1))
         _v31b = " + ".join(_vs31b) or _vpac31b
@@ -2187,6 +2186,9 @@ for _fp in VERSION_FILES:
     if not _ver:
         errors.append(f"{_rel_path}: sem campo 'version' — é um dos arquivos onde a versão mora")
         continue
+    if not versao_aurea.valida(_ver):
+        errors.append(f"{_rel_path}: a versão '{_ver}' não é X.Y.Z nem a candidata X.Y.Z-rc.N — a publicação "
+                      f"e a página de versões só conhecem essas duas formas")
     _por_versao.setdefault(_ver, []).append(_rel_path)
 if len(_por_versao) > 1:
     _detalhe = " · ".join(f"{v} em {', '.join(fs)}" for v, fs in sorted(_por_versao.items()))
@@ -2225,7 +2227,12 @@ DOCS_VIVOS = ["README.md", "docs/AUREA.md", "docs/BUILDING.md", "docs/QUALITY.md
 # intenção reprova o que está certo. Ele continua sob a regra de VERSÃO, que não tem essa ambiguidade.
 SEM_REGRA_DE_CAMINHO = {"docs/BUILDING.md"}
 CAMINHO_RE = re.compile(r"`((?:apps|packages|scripts|tests)/[A-Za-z0-9._/-]+)`")
-VERSAO_RE = re.compile(r"\b0\.\d+\.\d+\b")
+# Desde o item 02 da prontidão da 1.0, também a 1.x e a candidata: qualquer 0.x.y, ou versão que o CHANGELOG conhece.
+_ch33 = CHANGELOG.read_text(encoding="utf-8") if CHANGELOG.is_file() else ""
+_versoes33 = {m.group(1) for m in versao_aurea.datadas(_ch33)}
+_emc33 = versao_aurea.em_construcao(_ch33)
+if _emc33:
+    _versoes33.add(_emc33.group(1))
 for _doc in DOCS_VIVOS:
     _fp = root / _doc
     if not _fp.is_file():
@@ -2241,7 +2248,7 @@ for _doc in DOCS_VIVOS:
             if not (root / _alvo).exists():
                 errors.append(f"check 33: {_doc} cita `{_alvo}`, que não existe no repositório "
                               f"(risque a linha com ~~ se a menção é deliberadamente histórica)")
-        for _v in VERSAO_RE.findall(_linha):
+        for _v in versao_aurea.escritas_a_mao(_linha, _versoes33):
             errors.append(f"check 33: {_doc} escreve a versão {_v} à mão — a versão publicada vive "
                           f"no CHANGELOG.md e nos package.json, e escrita aqui ela vence sozinha")
 
@@ -2856,25 +2863,16 @@ for _cap in sorted(_publicas):
 # A lista é o controle: acrescentar um nome aqui é um diff visível e revisado, e o TETO abaixo
 # impede que ela cresça em silêncio. O número só desce. Cartão: G-A11Y-09.
 TECLADO_SEM_MEDICAO = {
-    "Dialog":              "sobreposição: precisa de banco que a abra e prenda o foco",
-    "Drawer":              "idem, e a gaveta ainda tem gesto de arraste a medir",
-    "Popover":             "idem — o teclado só existe com o popup aberto",
-    "Tooltip":             "idem, e ela abre por foco, o que confunde a foto do probe",
-    "HoverCard":           "idem, e abre por ponteiro: precisa de caminho de teclado explícito",
-    "Menubar":             "8 teclas declaradas, e o submenu exige um banco com dois níveis",
-    "MultiCombobox":       "seleção múltipla muda o teclado; precisa de banco com fichas já escolhidas",
-    "AppShell":            "casca de aplicação inteira: o teclado é o do link de pular e o das regiões",
-    "CommandPaletteShell": "paleta que abre por atalho global — o banco precisa disparar o atalho",
-    "NotificationCenter":  "painel que abre e tem lista dentro; dois níveis de foco",
-    "MediaPlayer":         "teclado do player sobre o <video> nativo, com estado de reprodução",
-    "TableOfContents":     "o teclado é o dos links; medir exige âncoras de verdade na página",
-    "ToolbarButton":       "mora dentro do Toolbar, e o banco mede o grupo, não a peça isolada",
-    "useToast":            "não é componente: é gancho, e o aviso vive num portal com tempo próprio",
-    # As DUAS de 29/08/2026, e o motivo de o teto SUBIR está logo abaixo. As duas são
-    # sobreposição, a mesma categoria das cinco primeiras desta lista.
-    "CommandPalette":      "paleta: o teclado só existe com ela ABERTA, e o banco precisa abri-la primeiro",
-    "ConfirmDialog":       "sobreposição com foco preso — mesmo caso do Dialog, que já está aqui",
+    # CommandPaletteShell: a casca só tem o campo; o `ArrowDown` e o `Enter` da ficha são da lista que o APP põe dentro
+    # (medido em 30/12/2026, item 97: não fazem nada no exemplo). Sai quando a ficha declarar só o `Escape`.
+    "CommandPaletteShell": "a ficha promete setas e Enter que são da lista do app, não da casca",
 }
+# AS MEDIDAS NUMA PROVA DE NAVEGADOR (item 97, 30/12/2026): cada tecla declarada é apertada no exemplo vivo do site, e a
+# prova roda na CI (job `provas`). A nota escrita na ficha pode vir depois; a medida já existe e é refeita a cada pedido.
+TECLADO_PROVA = "tests/visual/teclado-fichas.spec.ts"
+TECLADO_MEDIDO_EM_PROVA = {"AppShell", "CommandPalette", "ConfirmDialog", "Dialog", "Drawer", "HoverCard", "MediaPlayer",
+                           "Menubar", "MultiCombobox", "NotificationCenter", "Popover", "TableOfContents", "ToolbarButton",
+                           "Tooltip", "useToast"}
 # O TETO SUBIU UMA VEZ, de 14 para 16, em 29/08/2026, e a regra "só desce" não foi afrouxada:
 # ela vale para uma POPULAÇÃO. O merge das duas linhagens juntou um repositório onde este check
 # existia com outro onde ele nunca existiu, e trouxe 24 fichas que declaravam teclado sem uma
@@ -2889,9 +2887,14 @@ TECLADO_SEM_MEDICAO = {
 #
 # As duas que sobraram são sobreposição, que é a categoria que este banco não alcança hoje — as
 # mesmas cinco linhas do topo desta lista. Daí 14 + 2 = 16, e daí em diante só desce outra vez.
-_TETO_SEM_MEDICAO = 16      # subiu de 14 em 29/08/2026 (ver acima); daqui em diante só desce
+_TETO_SEM_MEDICAO = 1       # 16 até 30/12/2026 (item 97), quando 15 foram medidas em prova; daqui em diante só desce
 
 _sem_medicao = []
+# as fichas ditas medidas em prova têm de ter o teste lá (a linha `// ficha: Nome`)
+_prova = (root / TECLADO_PROVA).read_text(encoding="utf-8") if (root / TECLADO_PROVA).is_file() else ""
+for _n in sorted(TECLADO_MEDIDO_EM_PROVA):
+    if not re.search(rf"^// ficha: {_n}\r?$", _prova, re.M):
+        errors.append(f"check 30: `{_n}` está em TECLADO_MEDIDO_EM_PROVA e {TECLADO_PROVA} não tem a linha `// ficha: {_n}`")
 for fp in sorted((root / "packages/contracts/registry").glob("*.json")):
     try:
         _f = json.loads(fp.read_text(encoding="utf-8"))
@@ -2899,6 +2902,8 @@ for fp in sorted((root / "packages/contracts/registry").glob("*.json")):
         continue
     _teclas = (_f.get("a11y") or {}).get("keyboard") or []
     if not _teclas or (_f.get("a11y") or {}).get("keyboardNote"):
+        continue
+    if _f.get("name", fp.stem) in TECLADO_MEDIDO_EM_PROVA:
         continue
     _sem_medicao.append(_f.get("name", fp.stem))
     if _f.get("name", fp.stem) not in TECLADO_SEM_MEDICAO:
