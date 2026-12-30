@@ -24,5 +24,6 @@ describe("o assunto dos exemplos é neutro", () => {
       return m ? [`${f.slice(RAIZ.length + 1)}:${i + 1} «${m[0]}»`] : [];
     }));
     expect(achados).toEqual([]);
-  });
+    // Lê centenas de arquivos: com a máquina cheia, os 5 s de sempre não bastam.
+  }, 30_000);
 });

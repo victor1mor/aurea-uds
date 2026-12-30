@@ -71,7 +71,7 @@ export default {
   examples: [
     {
       title: "Variants",
-      description: "One primary action; the rest step back so hierarchy reads at a glance. Save is primary, edit is secondary, cancel is tertiary — the tertiary is also what a Button with no variant draws.",
+      description: "One primary action; the rest step back so hierarchy reads at a glance. Save is primary, edit is secondary, cancel is tertiary. A Button with no variant is the primary one.",
       code: [
         '<Button variant="primary">Publish</Button>',
         '<Button variant="secondary">Edit</Button>',
