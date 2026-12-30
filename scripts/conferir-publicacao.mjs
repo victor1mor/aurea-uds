@@ -15,6 +15,15 @@ import {dirname, join, resolve} from "node:path";
 
 const curto = (sha) => sha.slice(0, 9);
 
+/** O canal do npm de uma versão (item 02 da prontidão da 1.0): a candidata `X.Y.Z-rc.N` vai para `next`, e nunca para o
+ * `latest`, que é o que os apps e o site instalam; a versão final vai no canal de sempre (null: sem `--tag`). Outro formato
+ * não se publica — o `scripts/versao_aurea.py` cobra o mesmo no validador. */
+export function canalDoNpm(versao) {
+  const m = /^\d+\.\d+\.\d+(-rc\.\d+)?$/.exec(versao);
+  if (!m) throw new Error(`versão "${versao}": a Aurea publica X.Y.Z ou a candidata X.Y.Z-rc.N`);
+  return m[1] ? "next" : null;
+}
+
 /** A decisão, sem rede nem git (as provas a chamam com dados de mentira). Lista vazia = pode publicar. */
 export function decidir({ramo, sha, sujo, rodadas, erroDaApi}) {
   const motivos = [];
@@ -80,7 +89,10 @@ export async function conferirPublicacao({raiz, env = process.env, buscar, esper
   return {ramo, sha, motivos: decidir({ramo, sha, sujo, rodadas, erroDaApi})};
 }
 
-if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
+// `--canal <versão>`: o `release.yml` pergunta o canal; escreve "next" ou nada.
+if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1]) && process.argv[2] === "--canal") {
+  console.log(canalDoNpm(process.argv[3] ?? "") ?? "");
+} else if (process.argv[1] && fileURLToPath(import.meta.url) === resolve(process.argv[1])) {
   const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
   const {sha, motivos} = await conferirPublicacao({raiz});
   if (motivos.length) {

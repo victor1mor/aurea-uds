@@ -121,8 +121,12 @@ jobs:
         id: versao
         run: |
           V=$(node -p "require('./packages/react/package.json').version")
+          # A candidata (X.Y.Z-rc.N) vai no canal `next`, nunca no `latest` (item 02 da prontidão da 1.0). Outro formato
+          # para aqui.
+          CANAL=$(node scripts/conferir-publicacao.mjs --canal "$V")
           echo "v=$V" >> "$GITHUB_OUTPUT"
-          echo "Versão medida na árvore: $V"
+          echo "canal=$CANAL" >> "$GITHUB_OUTPUT"
+          echo "Versão medida na árvore: $V (canal: ${CANAL:-latest})"
 
       # A ORDEM É A DA ADR-0013 — o `react` por último na versão original, porque é o único que a
       # documentação de instalação faz depender dos outros. O `native` entrou DEPOIS dele, e por
@@ -163,6 +167,7 @@ jobs:
         run: |
           set -euo pipefail
           V="${{ steps.versao.outputs.v }}"
+          CANAL="${{ steps.versao.outputs.canal }}"
           mkdir -p .tarballs
           for p in tokens icons fonts core contracts react native; do
             nome="@aurea-uds/$p"
@@ -185,7 +190,7 @@ jobs:
             # Se ESTA versão já estiver na área de espera (uma rodada anterior parou no meio), o npm recusa: aprove ou
             # rejeite a que está lá em npmjs.com → Staged Packages, e rode de novo — os já públicos são pulados acima.
             echo "--- mandando $tgz para a área de espera"
-            npm stage publish "$tgz"
+            npm stage publish "$tgz" ${CANAL:+--tag "$CANAL"}
             echo "$nome@$V" >> .tarballs/em-espera.txt
           done
 
@@ -198,6 +203,8 @@ jobs:
           V="${{ steps.versao.outputs.v }}"
           {
             echo "## Aurea $V — na área de espera do npm"
+            echo
+            echo "Canal depois de aprovar: ${{ steps.versao.outputs.canal || 'latest' }}."
             echo
             if [ -f .tarballs/em-espera.txt ]; then
               echo "Esperando a aprovação (npmjs.com → Staged Packages, com 2FA):"

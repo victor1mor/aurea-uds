@@ -39,6 +39,7 @@ import collections
 import fnmatch
 import sys
 import cobertura_por_especie  # AUR-005: a contagem por espécie (mora em scripts/, ao lado deste arquivo)
+import versao_aurea  # X.Y.Z ou a candidata X.Y.Z-rc.N (item 02 da prontidão da 1.0)
 
 root = Path(__file__).resolve().parents[1]
 errors = []
@@ -2082,7 +2083,7 @@ else:
         # A versão EM CONSTRUÇÃO (19/10/2026, lote U): o lote escreve a seção dela — `## [0.36.0] — em construção` —
         # antes de os pacotes subirem de número, e ela também é "o que ainda não saiu". Sem isto, o nome tinha de ir
         # para o [Unreleased] e depois mudar de seção à mão.
-        _emc = re.search(r"^## \[[0-9.]+\] — em construção$", _ch, re.M)
+        _emc = versao_aurea.em_construcao(_ch)
         if _emc:
             _corpo += _ch[_emc.end():].split("\n## [", 1)[0]
         # E a versão já DATADA, com os pacotes subidos, que ainda não foi registrada como publicada (20/10/2026, ao
@@ -2090,9 +2091,8 @@ else:
         # com a em construção: o lote seguinte pode começar antes de o registro da anterior chegar ao `main`.
         # E TODAS as datadas acima da registrada, não só a dos pacotes (05/11/2026, a 0.59.0): a 0.57.0 e a 0.58.0
         # ficaram sem publicar quando a 0.59.0 começou, e o `useDeslize`, citado na seção da 0.58.0, saiu do recorte.
-        _num = lambda v: tuple(int(p) for p in v.split("."))
-        for _m in re.finditer(r"^## \[([0-9]+\.[0-9]+\.[0-9]+)\] — \d{4}-\d{2}-\d{2}", _ch, re.M):
-            if _num(_m.group(1)) > _num(_rel["version"]):
+        for _m in versao_aurea.datadas(_ch):
+            if versao_aurea.chave(_m.group(1)) > versao_aurea.chave(_rel["version"]):
                 _corpo += _ch[_m.end():].split("\n## [", 1)[0]
         # `\b` não serve: `Chart` casaria dentro de `ChartLegend` e daria por documentado o
         # que não está. A borda é o que NÃO pode ser parte de um nome de componente.
@@ -2138,11 +2138,10 @@ if CHANGELOG.is_file() and SURFACE.is_file():
             _vs31b.append(_vpac31b)
         # E toda datada acima da registrada (05/11/2026, como no check 31): com duas versões esperando a publicação, a
         # frase nova da mais antiga sumia do recorte.
-        _num31b = lambda v: tuple(int(p) for p in v.split("."))
-        for _m31 in re.finditer(r"^## \[([0-9]+\.[0-9]+\.[0-9]+)\] — \d{4}-\d{2}-\d{2}", _ch31b, re.M):
-            if _num31b(_m31.group(1)) > _num31b(_rel31b["version"]) and _m31.group(1) not in _vs31b:
+        for _m31 in versao_aurea.datadas(_ch31b):
+            if versao_aurea.chave(_m31.group(1)) > versao_aurea.chave(_rel31b["version"]) and _m31.group(1) not in _vs31b:
                 _vs31b.append(_m31.group(1))
-        _emc31b = re.search(r"^## \[([0-9.]+)\] — em construção$", _ch31b, re.M)
+        _emc31b = versao_aurea.em_construcao(_ch31b)
         if _emc31b and _emc31b.group(1) not in _vs31b:
             _vs31b.append(_emc31b.group(1))
         _v31b = " + ".join(_vs31b) or _vpac31b
@@ -2187,6 +2186,9 @@ for _fp in VERSION_FILES:
     if not _ver:
         errors.append(f"{_rel_path}: sem campo 'version' — é um dos arquivos onde a versão mora")
         continue
+    if not versao_aurea.valida(_ver):
+        errors.append(f"{_rel_path}: a versão '{_ver}' não é X.Y.Z nem a candidata X.Y.Z-rc.N — a publicação "
+                      f"e a página de versões só conhecem essas duas formas")
     _por_versao.setdefault(_ver, []).append(_rel_path)
 if len(_por_versao) > 1:
     _detalhe = " · ".join(f"{v} em {', '.join(fs)}" for v, fs in sorted(_por_versao.items()))
@@ -2225,7 +2227,12 @@ DOCS_VIVOS = ["README.md", "docs/AUREA.md", "docs/BUILDING.md", "docs/QUALITY.md
 # intenção reprova o que está certo. Ele continua sob a regra de VERSÃO, que não tem essa ambiguidade.
 SEM_REGRA_DE_CAMINHO = {"docs/BUILDING.md"}
 CAMINHO_RE = re.compile(r"`((?:apps|packages|scripts|tests)/[A-Za-z0-9._/-]+)`")
-VERSAO_RE = re.compile(r"\b0\.\d+\.\d+\b")
+# Desde o item 02 da prontidão da 1.0, também a 1.x e a candidata: qualquer 0.x.y, ou versão que o CHANGELOG conhece.
+_ch33 = CHANGELOG.read_text(encoding="utf-8") if CHANGELOG.is_file() else ""
+_versoes33 = {m.group(1) for m in versao_aurea.datadas(_ch33)}
+_emc33 = versao_aurea.em_construcao(_ch33)
+if _emc33:
+    _versoes33.add(_emc33.group(1))
 for _doc in DOCS_VIVOS:
     _fp = root / _doc
     if not _fp.is_file():
@@ -2241,7 +2248,7 @@ for _doc in DOCS_VIVOS:
             if not (root / _alvo).exists():
                 errors.append(f"check 33: {_doc} cita `{_alvo}`, que não existe no repositório "
                               f"(risque a linha com ~~ se a menção é deliberadamente histórica)")
-        for _v in VERSAO_RE.findall(_linha):
+        for _v in versao_aurea.escritas_a_mao(_linha, _versoes33):
             errors.append(f"check 33: {_doc} escreve a versão {_v} à mão — a versão publicada vive "
                           f"no CHANGELOG.md e nos package.json, e escrita aqui ela vence sozinha")
 

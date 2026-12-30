@@ -19,8 +19,15 @@ const REGISTRO = "https://registry.npmjs.org";
 
 /** A decisão, sem rede (as provas a chamam com dados de mentira). Devolve {sha, versao, pular, motivo} ou {erro}. */
 export function decidir({evento, ultimoVerde, versaoDoMain, publicadas, latest, commitDaAtestacao, noAr}) {
+  // A CANDIDATA NÃO VAI PARA O SITE (item 02 da prontidão da 1.0): o site é o da versão final. O automático segue o
+  // `latest`, que a candidata não muda (ela sai no canal `next`); o manual leva a versão do `main`, e aqui para.
+  const candidata = (v) => /-/.test(v || "");
   if (evento === "workflow_dispatch") {
     if (!ultimoVerde) return {erro: "Nenhum commit verde no main: nada é publicado."};
+    if (candidata(versaoDoMain)) {
+      return {erro: `O main (${ultimoVerde.slice(0, 9)}) declara a candidata ${versaoDoMain}: o site fica na versão final `
+        + "(a latest do npm) e não é publicado dela. Nada foi publicado."};
+    }
     const faltam = PACOTES.filter((p) => !publicadas?.[p]);
     if (faltam.length) {
       return {erro: `O main (${ultimoVerde.slice(0, 9)}) declara a versão ${versaoDoMain}, e ela ainda não está no npm `
@@ -31,6 +38,7 @@ export function decidir({evento, ultimoVerde, versaoDoMain, publicadas, latest, 
       motivo: `À mão: o último verde do main (${ultimoVerde.slice(0, 9)}), com a Aurea ${versaoDoMain} do npm.`};
   }
   if (!latest) return {erro: "Não consegui ler a versão latest da Aurea no npm: nada é publicado."};
+  if (candidata(latest)) return {erro: `O latest do npm é uma candidata (${latest}), e ela devia estar no canal next: nada é publicado.`};
   if (!commitDaAtestacao) return {erro: `A atestação do npm da ${latest} não diz um commit único do main: nada é publicado.`};
   const mesmaVersaoNoAr = noAr?.origem === "npm" && noAr?.versao === latest && /^[0-9a-f]{40}$/.test(noAr?.commitDoSite || "");
   const sha = mesmaVersaoNoAr ? noAr.commitDoSite : commitDaAtestacao;

@@ -27,7 +27,7 @@ import {execSync} from "node:child_process";
 import {readFileSync, readdirSync, mkdirSync, rmSync, existsSync} from "node:fs";
 import {fileURLToPath} from "node:url";
 import {dirname, join} from "node:path";
-import {conferirPublicacao} from "./conferir-publicacao.mjs";
+import {canalDoNpm, conferirPublicacao} from "./conferir-publicacao.mjs";
 
 const raiz = join(dirname(fileURLToPath(import.meta.url)), "..");
 const seco = process.argv.includes("--dry-run");
@@ -116,6 +116,9 @@ publicar: PAROU ANTES DE EMPACOTAR — o npm não está autenticado nesta sessã
 
 const versao = JSON.parse(readFileSync(join(raiz, "packages/react/package.json"), "utf8")).version;
 console.log(`publicar: versão medida na árvore = ${versao}${seco ? "  (DRY RUN — nada será publicado)" : ""}`);
+// A candidata (X.Y.Z-rc.N) vai no canal `next`, nunca no `latest`; outro formato para aqui.
+const canal = canalDoNpm(versao);
+if (canal) console.log(`publicar: CANDIDATA — vai no canal \`${canal}\`, e o \`latest\` não muda`);
 console.log(`publicar: ${ORDEM.length} pacotes, nesta ordem — ${ORDEM.join(" ")}\n`);
 
 rmSync(saida, {recursive: true, force: true});
@@ -206,7 +209,7 @@ for (const p of ORDEM) {
   // aplicar.
   // ⚠ O comando é montado de valores do próprio repositório (nome do pacote e versão), não de
   // entrada de fora — não há texto de terceiro para o shell interpretar.
-  const cmd = `npm publish "${tgz}"${seco ? " --dry-run" : ""}`;
+  const cmd = `npm publish "${tgz}"${canal ? ` --tag ${canal}` : ""}${seco ? " --dry-run" : ""}`;
   console.log(`--- ${nome}: ${cmd}`);
   try {
     execSync(cmd, {stdio: "inherit"});

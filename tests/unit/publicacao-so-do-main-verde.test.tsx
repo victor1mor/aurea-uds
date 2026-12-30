@@ -89,7 +89,7 @@ describe("o publicar.mjs, rodando num repositório de mentira", () => {
     writeFileSync(join(repo, ".gitignore"), ".tarballs/\n");
     for (const p of PACOTES) {
       mkdirSync(join(repo, "packages", p), {recursive: true});
-      writeFileSync(join(repo, "packages", p, "package.json"), JSON.stringify({name: `@aurea-uds/${p}`, version: "0.0.0-ensaio"}));
+      writeFileSync(join(repo, "packages", p, "package.json"), JSON.stringify({name: `@aurea-uds/${p}`, version: "0.0.1"}));
     }
     // o `npm` de mentira anota o que pediram. `view` sai sem erro ("já está publicado"): nada é empacotado nem enviado.
     writeFileSync(join(binario, "npm.cmd"), `@echo off\r\necho %*>>"${anotado}"\r\necho ensaio\r\n`);
@@ -123,7 +123,7 @@ describe("o publicar.mjs, rodando num repositório de mentira", () => {
   it("main limpo com a CI verde: segue", () => {
     const r = rodar("success");
     expect(r.saida).toMatch(/main, commit [0-9a-f]{9}, CI verde/);
-    expect(r.saida).toMatch(/os 7 em 0\.0\.0-ensaio/);
+    expect(r.saida).toMatch(/os 7 em 0\.0\.1/);
     expect(r.codigo).toBe(0);
   });
   it("CI vermelha, ou sem rodada: para antes de falar com o npm", () => {
