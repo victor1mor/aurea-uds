@@ -200,6 +200,10 @@ test("toda caixa do meio da página de componente tem a peça no centro, já viv
       medidas.push(await caixa.evaluate((c) => {
         const t = (window as unknown as {tintaDe: (r: Element) => Record<string, number>}).tintaDe(c);
         const p = c.getBoundingClientRect();
+        // O texto corrido é alinhado à esquerda: onde a linha mais comprida termina depende da palavra que desce (no Linux da
+        // CI, outra). O que tem de estar no centro, na largura, é a coluna dele.
+        const coluna = c.querySelector(".prose")?.getBoundingClientRect();
+        if (coluna) { t.x0 = coluna.left; t.x1 = coluna.right; }
         // A caixa empilhada do site B (0.54.0, ADR-0089) cresce até o conteúdo: passando da altura mínima, o que sobra em
         // cima e embaixo é o recheio, e o centro de altura já não é medida da caixa (o DataState de todos os estados, o
         // Accordion de lado dentro dos 20rem dele).

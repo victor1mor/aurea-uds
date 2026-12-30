@@ -108,8 +108,18 @@ for (const m of MODOS) {
 // rolar (a caixa não ganha barra de rolagem, e não cresce).
 test("empilhada: a linha comprida lá embaixo, que cabia, continua sem rolar", async ({page, baseURL}) => {
   await page.setViewportSize({width: 900, height: 800});
-  const codigo = [CURTA, "", "const a = 1;", "const b = 2;", "// " + "y".repeat(122)].join("\n");
-  await pagina(page, baseURL!, "cabe", bloco({preview: "x", previewLayout: "stacked", highlight: highlightCode}, codigo));
+  const monta = (n: number) => pagina(page, baseURL!, "cabe", bloco({preview: "x", previewLayout: "stacked", highlight: highlightCode},
+    [CURTA, "", "const a = 1;", "const b = 2;", "// " + "y".repeat(n)].join("\n")));
+  // Quantas letras levam a linha até o meio do botão: medido, porque o Linux da CI arredonda a largura de cada letra (7 onde
+  // aqui são 7,8), e com um número fixo a linha parava antes do botão e a prova não exercitava nada.
+  await monta(100);
+  const letras = await page.evaluate(() => {
+    const linha = document.querySelectorAll("pre .code-line")[4]; const rg = document.createRange(); rg.selectNodeContents(linha);
+    const l = rg.getBoundingClientRect(), bt = document.querySelector(".copy-code")!.getBoundingClientRect();
+    return Math.floor((bt.left + bt.width / 2 - l.left) / (l.width / 103)) - 3;
+  });
+  await page.unroute(`${baseURL}/__cabe`);
+  await monta(letras);
   const m = await page.evaluate(() => {
     const pre = document.querySelector("pre")!; const bt = document.querySelector(".copy-code")!.getBoundingClientRect();
     const linha = pre.querySelectorAll(".code-line")[4]; const rg = document.createRange(); rg.selectNodeContents(linha);

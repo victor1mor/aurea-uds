@@ -57,7 +57,8 @@ test("dá para mexer na tela reduzida, e o botão a abre do tamanho de verdade, 
   const link = page.getByRole("link", {name: "Open full size (opens in a new tab)"});
   const [aba] = await Promise.all([context.waitForEvent("page"), link.click()]);
   await expect(aba.locator(".sidebar")).toBeVisible();
-  expect(await aba.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.dataset.brand])).toEqual(["light", "ember"]);
+  // O tema entra com o código da página, um instante depois do desenho que já vem pronto no HTML: espera, não lê uma vez só.
+  await expect.poll(() => aba.evaluate(() => [document.documentElement.dataset.theme, document.documentElement.dataset.brand])).toEqual(["light", "ember"]);
 });
 
 test("no celular, a tela é a do celular, sem redução", async ({page}) => {
