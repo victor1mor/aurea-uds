@@ -312,6 +312,7 @@ writeFileSync(P3_OUT.replace(/\.js$/, ".d.ts"),
   `// Gerado por scripts/build-tokens.mjs.
 export type AureaColor = {hex: string; p3: string; oklch: string | null};
 export type AureaShadow = {offsetX: number; offsetY: number; blurRadius: number; spreadDistance: number; color: string};
+/** 1rem in dp (16): the number that turns the rem tokens into dp. The values here are already converted. */
 export declare const REM_EM_DP: number;
 export declare const base: Record<string, number | string | number[] | AureaColor | AureaShadow>;
 export declare const tracking: Record<string, number>;

@@ -193,6 +193,8 @@ writeFileSync(join(dir, "dist", "fonts.native.d.ts"),
   + "export declare const FONT_FAMILIES: {\n"
   + Object.keys(porPapel).map((r) => `  ${r}: Record<${pesos(r)}, string>;`).join("\n") + "\n"
   + "};\n"
+  + "/** Every .ttf file of the package, with its names, family, role and weight, for build tools that need more than the\n"
+  + " *  PostScript name. */\n"
   + "export declare const AUREA_FONT_FILES: readonly AureaFontFile[];\n");
 
 console.log("build-fonts: wrote packages/fonts/dist/fonts.css (+fonts.css.d.ts)");

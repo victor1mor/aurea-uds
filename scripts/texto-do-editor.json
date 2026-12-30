@@ -1,0 +1,22 @@
+{
+  "react": {
+    "ESCALA": "The breakpoint widths in pixels, the same values as the --breakpoint-* tokens. Responsive props read this scale.",
+    "ESCALA_CONTAINER": "The breakpoints that container queries use (2xs to lg): the subset of ESCALA that a container can ask about.",
+    "buttonSkin": "The CSS classes that paint a button for a variant, or for an appearance and a tone. Use it to dress your own button element like Button. With no arguments it is the primary button.",
+    "spokenTime": "A time in seconds as words, such as \"4 minutes and 3 seconds\" (English only). MediaPlayer reads the position to screen readers with it.",
+    "aureaEditorTheme": "The CodeMirror theme of CodeEditor, built on Aurea tokens. Add it to your own CodeMirror editor to make it look the same.",
+    "aureaHighlightStyle": "The CodeMirror syntax colors of CodeEditor, built on Aurea tokens. Use it with syntaxHighlighting() in your own editor.",
+    "highlightLanguages": "The languages highlightCode colors. With any other one, it returns null and CodeBlock shows plain text."
+  },
+  "native": {
+    "AUREA_UNIVERSAL_STATES": "The universal states anything can be in (waiting, offline, stale, partial, degraded), besides loading and error.",
+    "ICONE_DA_VARIANTE": "The icon Alert shows for each variant when you do not pass one.",
+    "useCampo": "Reads the Field around a control: its label, hint, error and disabled state. Returns null outside a Field. Use it to build your own control.",
+    "useGrupoDeCampo": "Reads the InputGroup around a control: its size and disabled state, and the function that tells the group about focus. Returns null outside an InputGroup.",
+    "formatarContagem": "The number a badge shows: the count, or \"max+\" above max (99 by default).",
+    "gravidadeDoEstado": "How serious a universal state is: \"info\" for the waiting states, \"warning\" for the others.",
+    "aceitaTipo": "Whether a file type matches an accept value such as \"image/*\". Without accept, or without a type, the answer is true.",
+    "formatarTamanho": "The readable form of a file size in bytes, with a unit of B, KB, MB or GB, such as \"1.5 KB\".",
+    "Toast": "The card one toast is drawn on. ToastHost renders it for you: in an app, show toasts with useToast instead of mounting this."
+  }
+}
