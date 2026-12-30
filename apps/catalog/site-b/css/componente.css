@@ -48,6 +48,8 @@
 /* As seções: o corpo de cada uma. */
 .comp-uso { display:grid; grid-template-columns:minmax(0, 1fr); gap:var(--space-4); margin-block-start:calc(var(--space-4) + var(--space-05)); }
 .comp-frase { margin:0; font-size:var(--text-lg); line-height:var(--leading-relaxed); }
+/* O comando do que a peça pede a mais (item 80). */
+.usage-instalar { display:grid; grid-template-columns:minmax(0, 1fr); gap:var(--space-2); }
 .comp-nota { margin:var(--space-3) 0 0; font-size:var(--text-base); color:var(--muted-foreground); }
 .comp-pontos { margin:0; padding-inline-start:var(--space-6); display:grid; gap:var(--space-2); color:var(--muted-foreground); line-height:var(--leading-relaxed); }
 /* A caixa de exemplo do site, sem a altura de tela: a caixa tem o tamanho do exemplo, com o mínimo do desenho (180). A

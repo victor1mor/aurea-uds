@@ -647,7 +647,7 @@ const anteriorProximo = (prev, next) => h("nav", {className: "prevnext", "aria-l
 const textoParaCopiar = markdown => h("script", {type: "application/json", id: "page-markdown",
   dangerouslySetInnerHTML: {__html: JSON.stringify(markdown).replace(/</g, "\\u003c")}});
 
-function itemPage({title, lede, pills = [], demo, imports, points = [], related = [], extras = [], prev, next, markdown}) {
+function itemPage({title, lede, pills = [], demo, imports, instalar = [], points = [], related = [], extras = [], prev, next, markdown}) {
   const secoes = extras.filter(Boolean);
   // O índice sai das seções que a página REALMENTE tem — nunca de uma lista escrita à mão.
   const toc = [{id: "usage", label: "Usage"},
@@ -656,6 +656,8 @@ function itemPage({title, lede, pills = [], demo, imports, points = [], related 
   const node = h(Fragment, null,
     cabecaDaPagina(title, lede, pills),
     h("section", {className: "block", id: "usage"}, h("h2", null, "Usage"),
+      instalar.length ? h("div", {className: "usage-instalar"}, ...instalar.map(([texto, comando]) => h(Fragment, {key: comando},
+        h("p", {className: "comp-frase"}, texto), h(A.CodeBlock, {language: "bash", copyable: true}, comando)))) : null,
       h(A.CodeBlock, {language: "tsx", copyable: true, highlight: highlightCode, className: "usage-import"}, imports),
       demo.description ? h("p", {className: "demo-lede"}, demo.description) : null,
       demoBlock(demo.render, demo.code, "preview", demo.vivo, (String(imports).match(/from "([^"]+)"/) || [])[1]),
@@ -672,14 +674,14 @@ function itemPage({title, lede, pills = [], demo, imports, points = [], related 
 }
 
 // O markdown de uma página de item: o mesmo conteúdo, em texto que se cola num editor ou num agente.
-function paraMarkdown({title, lede, imports, demo, points = [], exemplos = [], props = []}) {
+function paraMarkdown({title, lede, imports, instalar = [], demo, points = [], exemplos = [], props = []}) {
   const bloco = (codigo, lang = "tsx") => `\`\`\`${lang}\n${codigo}\n\`\`\``;
   // O "Copy Markdown" entrega o MESMO código que a caixa (AUR-010, a auditoria da Codex, 10/12/2026): o exemplo que é só
   // JSX vira o arquivo inteiro, com os imports de cada peça pela porta dela — antes ia só o JSX, e o único import da página
   // era o da linha de cima.
   const pacote = (String(imports || "").match(/from "([^"]+)"/) || [])[1];
   const arquivo = codigo => arquivoInteiro(codigo, pacote);
-  return [`# ${title}`, lede, "## Usage", bloco(imports), demo?.code ? bloco(arquivo(demo.code)) : null,
+  return [`# ${title}`, lede, "## Usage", ...instalar.flatMap(([texto, comando]) => [texto, bloco(comando, "bash")]), bloco(imports), demo?.code ? bloco(arquivo(demo.code)) : null,
     ...points.map(p => `- ${p}`),
     exemplos.length ? "## Examples" : null,
     ...exemplos.flatMap(e => [`### ${e.title}`, e.description || null, e.code ? bloco(arquivo(e.code)) : null]),
@@ -805,6 +807,30 @@ parent.postMessage({aureaThemeRequest: 1}, "*");
 }
 
 // ── página de UM componente ───────────────────────────────────────────────────
+// O QUE A PEÇA PEDE A MAIS (item 80). O motor é do app e fica fora dos pacotes: a página diz o comando no alto, com a versão
+// que o `package.json` do pacote montado aceita (copiada à mão, envelhecia; sem ela, o pnpm trazia o motor do mapa numa
+// versão que a Aurea não monta).
+const PEERS = JSON.parse(readFileSync(daAurea("react", "package.json"), "utf8")).peerDependencies;
+const comandoDeInstalar = pacotes => `pnpm add ${pacotes.map(n => {
+  if (!PEERS[n]) throw new Error(`A página pede "${n}", que não está nos peerDependencies do @aurea-uds/react`);
+  return `"${n}@${PEERS[n].split("||").pop().trim()}"`;
+}).join(" ")}`;
+const GRAFICO = [["This component needs one more package:", ["recharts"]]];
+const DATA = [["This component needs one more package:", ["react-day-picker"]]];
+const A_MAIS = {
+  Calendar: DATA, DatePicker: DATA, Chart: GRAFICO, ChartLegend: GRAFICO, ChartTooltip: GRAFICO,
+  DataGrid: [["This component needs one more package:", ["@tanstack/react-table"]]],
+  QRCode: [["This component needs one more package:", ["qr"]]],
+  CodeEditor: [["This component needs these packages:", ["codemirror", "@codemirror/state", "@codemirror/view", "@codemirror/language", "@lezer/highlight"]]],
+  CodeBlock: [["Code colors, with highlight={highlightCode}, need these packages (plain code needs none):",
+    ["@codemirror/language", "@codemirror/legacy-modes", "@lezer/css", "@lezer/highlight", "@lezer/html", "@lezer/javascript", "@lezer/json"]]],
+  DependencyGraph: [
+    ["The map needs React Flow 12 (version 13 is not supported yet):", ["@xyflow/react"]],
+    ["Optional: elkjs for the layered, tree and radial layouts, modern-screenshot for PNG and SVG export, smart-edge for edges that go around nodes:",
+      ["elkjs", "modern-screenshot", "@tisoap/react-flow-smart-edge"]],
+  ],
+};
+
 function componentPage(f, i) {
   const c = content[f.name];
   // starter e conteúdo rico entram pela MESMA porta: um exemplo com render e código. O
@@ -859,6 +885,7 @@ function componentPage(f, i) {
     // desde a Fase 9, e a página tem de ensinar o import que funciona, não o do barril — que para
     // eles não existe.
     imports: c?.install || bruto.install || importDe(f.name),
+    instalar: (A_MAIS[f.name] || []).map(([texto, pacotes]) => [texto, comandoDeInstalar(pacotes)]),
     points: c?.features || [],
     related: usa.map(rc => [rc, fichas.some(x => x.name === rc) ? `./${slug(rc)}.html` : null, resumoDe(rc)]),
     extras: [
@@ -900,6 +927,7 @@ function componentPage(f, i) {
     ...vizinhos(f.kind === "hook" ? "hooks" : "components", `${slug(f.name)}.html`),
     markdown: paraMarkdown({title: f.name, lede: c?.description || f.summary,
       imports: c?.install || bruto.install || importDe(f.name),
+      instalar: (A_MAIS[f.name] || []).map(([texto, pacotes]) => [texto, comandoDeInstalar(pacotes)]),
       demo: main, points: c?.features || [], exemplos, props: f.props || []}),
   });
 }
