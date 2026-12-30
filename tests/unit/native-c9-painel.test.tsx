@@ -29,7 +29,8 @@ describe("C9 · o painel do `Tabs`", () => {
     render(<Envolve><Tabs tabs={ABAS} value="r" /></Envolve>);
     // Lote 145: a borda transparente conta — o que vale é a distância da beirada (recheio + borda).
     expect(painel().padding + painel().borderWidth).toBe(t.size.cardPad);
-    expect(painel().backgroundColor).toBe(t.color.surfaceInset);
+    // Item 63 (30/12/2026): o fundo do `inset` é o `secondary`, o da web.
+    expect(painel().backgroundColor).toBe(t.color.secondary);
   });
 
   it.each(["primary", "secondary"] as const)(

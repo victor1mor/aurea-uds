@@ -110,6 +110,7 @@ export interface DatePickerProps {
   /** Como a data vira texto no gatilho. Padrão: o formato do aparelho — a data, ou a hora e os minutos no `mode="time"`. */
   format?: (d: Date) => string;
   placeholder?: string;
+  /** O desenho no fim do gatilho. Padrão: o calendário na data e nenhum na hora; `false` tira. */
   icon?: AureaIcon | false;
   /**
    * O nome para o leitor de tela quando o campo não tem rótulo à vista (GAR-23, item 69), como no `NumberField`. Não
@@ -139,8 +140,10 @@ export interface DatePickerProps {
  */
 export function DatePicker({
   value: doApp, onChange, mode = "date", minimumDate, maximumDate, disabled, size,
-  format, placeholder, icon = "calendar", label, style, testID,
+  format, placeholder, icon: iconeDado, label, style, testID,
 }: DatePickerProps) {
+  // Item 63: no `mode="time"` sem `icon`, nenhum desenho (como o campo de hora da web); era o de calendário.
+  const icon = iconeDado ?? (mode === "time" ? undefined : "calendar");
   // O calendário, o relógio e o seletor do aparelho não recebem `null`: daqui para baixo, o vazio é um só.
   const value = doApp ?? undefined;
   const t = useAureaTokens();

@@ -89,6 +89,8 @@ const folha = criarFolha((t: AureaTokens) => ({
   // Lote 131 (01/12/2026): do rótulo ao campo, 8 — era 7, sem token; o mesmo da web.
   campo: {gap: t.size.space2},
   rotulo: {flexDirection: "row", justifyContent: "space-between", gap: t.size.space3},
+  nomeObrigatorio: {flexDirection: "row", alignItems: "flex-start", flexShrink: 1, columnGap: t.size.space05},
+  nomeQueQuebra: {flexShrink: 1},
   caixa: {
     width: "100%", minWidth: 0,
     borderWidth: t.size.borderWidth, borderColor: "transparent",
@@ -110,7 +112,8 @@ const folha = criarFolha((t: AureaTokens) => ({
     flexDirection: "row", alignItems: "center", width: "100%", minWidth: 0,
     borderWidth: t.size.borderWidth, borderColor: "transparent",
     ...canto(t.size.radiusControl),
-    gap: t.size.space1,
+    // Item 63: do ícone (ou do texto do adorno) ao que se escreve, 12, como na web.
+    gap: t.size.space3,
   },
   // Dentro do grupo o campo perde a caixa e vira só o texto — a borda passou a ser do grupo.
   // ⚠ As DUAS últimas linhas continuam obrigatórias: são o conserto de Android de 09/09/2026
@@ -190,8 +193,9 @@ const folha = criarFolha((t: AureaTokens) => ({
   },
   // 0.32.0: a opção da lista da referência — 12 em cima e embaixo, 8 dos lados, 8 entre o rótulo e
   // o indicador. Com a linha de 24 do rótulo dá 48, a altura de toque (era `controlHLg`, 40).
+  // Item 63: o texto a 16 da borda, como na lista da web (a borda transparente da folha conta 1).
   opcao: {minHeight: t.size.touchControlHMd, flexDirection: "row", alignItems: "center",
-          gap: t.size.space2, paddingVertical: t.size.space3, paddingHorizontal: t.size.space2},
+          gap: t.size.space2, paddingVertical: t.size.space3, paddingHorizontal: dentroDaBorda(t, t.size.space4)},
   // O indicador da escolhida: a caixa de 20 (`iconMd`) com o `check` de 16 no meio, como o da
   // referência e a coluna `.combobox-check` da web.
   indicador: {width: t.size.iconMd, height: t.size.iconMd, alignItems: "center", justifyContent: "center"},
@@ -402,12 +406,22 @@ export function Field({
       <View style={[s.campo, style]} {...rest}>
         {/* ADR-0094: com erro, o rótulo do campo fica vermelho (o `danger400` da frase de erro), como na web. */}
         {/* Com a CHAVE dentro, não: ela não tem inválido, e o rótulo dela também não muda (o desenho B aprovado). */}
-        {label != null && <Label trailing={required ? (
-          // o asterisco da web (`.label-required`): na cor da frase de erro, a `space05` do nome, fora da leitura
-          <Text size="sm" weight={500} tone="danger" style={{marginStart: t.size.space05}}
-                accessibilityElementsHidden importantForAccessibility="no-hide-descendants">*</Text>
-        ) : undefined}>{invalido && typeof label === "string" && !(React.isValidElement(children) && children.type === Switch)
-          ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label}</Label>}
+        {label != null && (() => {
+          const nome = invalido && typeof label === "string" && !(React.isValidElement(children) && children.type === Switch)
+            ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label;
+          if (!required) return <Label>{nome}</Label>;
+          // o asterisco da web (`.label-required`): na cor da frase de erro, a `space05` do NOME (item 63: estava na outra
+          // ponta da linha), fora da leitura
+          return (
+            <Label>
+              <View style={s.nomeObrigatorio}>
+                {typeof nome === "string" ? <Text size="sm" weight={500} style={s.nomeQueQuebra}>{nome}</Text> : nome}
+                <Text size="sm" weight={500} tone="danger"
+                      accessibilityElementsHidden importantForAccessibility="no-hide-descendants">*</Text>
+              </View>
+            </Label>
+          );
+        })()}
         {children}
         {/* Lote 131 (01/12/2026): com erro, a dica CONTINUA (era escondida) — como na web e em 6 de 10 referências,
             e na referência do celular. */}
@@ -1255,7 +1269,9 @@ function RaizDoGrupoDeRadio({
   }, []);
   const [, setPronto] = React.useState(false);
   const caixa = lista && value != null ? caixas[value] : undefined;
-  const alvo = caixa ? {x: caixa.x - t.size.space3, y: caixa.y, width: caixa.width + 2 * t.size.space3, height: caixa.height} : null;
+  // Item 63: o destaque sai 8 em cima e embaixo, como o da web (`inset: -space2 -space3`); o texto não encosta na borda.
+  const alvo = caixa ? {x: caixa.x - t.size.space3, y: caixa.y - t.size.space2, width: caixa.width + 2 * t.size.space3,
+    height: caixa.height + 2 * t.size.space2} : null;
   const contexto = React.useMemo(() => ({value, onValueChange, disabled, invalid, indicatorPlacement, variant, medir: lista ? medir : undefined, grupo}),
     [value, onValueChange, disabled, invalid, indicatorPlacement, variant, lista, medir]);
   return (
@@ -1265,7 +1281,8 @@ function RaizDoGrupoDeRadio({
         accessibilityRole="radiogroup"
         accessibilityLabel={label}
         {...estadoAcessivel({disabled: !!disabled})}
-        style={[{gap: t.size.space3, flexDirection: orientation === "horizontal" ? "row" : "column"}, style]}
+        // o vão da web entre os itens (16); no cartão de escolha, 12, como os cartões dela
+        style={[{gap: lista ? t.size.space4 : t.size.space3, flexDirection: orientation === "horizontal" ? "row" : "column"}, style]}
         {...rest}>
         {lista && <IndicadorQueDesliza alvo={alvo} aoFicarPronto={setPronto}
           style={{backgroundColor: preenchimento(t, 1), ...canto(t.size.radiusCard)}} />}

@@ -1285,10 +1285,16 @@ export function Stepper({
       )}
       {items.map((it, n) => {
         const st = it.state ?? "default";
-        const cor = st === "error" ? (t.color.danger400 ?? t.color.destructive)
-          // o passo atual na cor do TEXTO, como na web (`.step-active`) — era o destaque, azul no claro (23/10/2026)
-          : st === "active" ? t.color.foreground
-          : t.color.foreground;
+        // Item 63: as cores da web (`.step`): a feita na marca, a atual na cor do cartão com o halo, o resto apagado.
+        const perigo = t.color.danger400 ?? t.color.destructive;
+        const acesa = st === "done" || st === "active";
+        const cor = st === "error" ? perigo : st === "done" ? t.color.primaryForeground
+          : st === "active" ? t.color.foreground : t.color.subtleForeground;
+        const corDoNome = st === "error" ? perigo : acesa ? t.color.foreground : t.color.subtleForeground;
+        // Desativada: a bolinha continua OPACA (a mistura com a página), senão a linha da etapa anterior aparece por baixo;
+        // quem se apaga é o que está dentro dela e o nome.
+        const apagada = it.disabled ? {opacity: t.size.opacityDisabled} : null;
+        const peso = it.disabled ? t.size.opacityDisabled : 1;
         const ultimo = n === items.length - 1;
         // a linha que desce até o próximo: amarela quando o próximo já foi feito ou é o atual, como a deitada da web
         const proximo = items[n + 1]?.state;
@@ -1316,28 +1322,33 @@ export function Stepper({
             </Animated.View>
           </View>
         );
+        const dentroDaBolinha = st === "done" && doneIcon
+          ? visto(doneIcon)
+          : st === "error" && errorIcon
+            ? <Icon name={errorIcon} size="sm" color={cor} />
+            : <Text size="sm" weight={600} style={{color: cor}}>{n + 1}</Text>;
         const bolinha = (
             <Animated.View style={[
               s.bolinha, emPe && s.bolinhaEmPe,
+              it.disabled && {backgroundColor: misturaOpaca(t.color.foreground, t.color.background, 0.2 * peso)},
               st === "error" && {borderColor: "transparent", backgroundColor: t.color.dangerBg},
-              // OPACA (o lote 136; o Victor achou na bancada a linha aparecendo embaixo do "2"): a mesma cor do amarelo a 14%
-              // sobre a página, sem deixar ver a linha que passa por trás (a regra do `misturaOpaca`).
-              st === "active" && {borderColor: "transparent", backgroundColor: misturaOpaca(t.color.primary, t.color.background, 0.14)},
+              st === "done" && {backgroundColor: misturaOpaca(t.color.primary, t.color.background, peso)},
+              // A atual: a cor do cartão (opaca, a linha não passa por dentro) e o halo de 4 da marca a 14%, como a web.
+              st === "active" && {borderColor: "transparent", backgroundColor: t.color.surface1,
+                boxShadow: [{offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: t.size.space1,
+                  color: comOpacidade(t.color.primary, 0.14 * peso)}]},
               {transform: [{scale: vidas[n].bolinha}]},
             ]}>
-              {st === "done" && doneIcon
-                ? visto(doneIcon)
-                : st === "error" && errorIcon
-                  ? <Icon name={errorIcon} size="sm" color={cor} />
-                  : <Text size="sm" weight={600} style={{color: cor}}>{n + 1}</Text>}
+              {apagada ? <View style={apagada}>{dentroDaBolinha}</View> : dentroDaBolinha}
             </Animated.View>
         );
         const nome = typeof it.label === "string"
-          ? <Text size="sm" weight={600} align={alinhar} style={{color: cor}}>{it.label}</Text>
-          : it.label;
-        const nota = it.optional != null && (typeof it.optional === "string"
+          ? <Text size="sm" weight={600} align={alinhar} style={[{color: corDoNome}, apagada]}>{it.label}</Text>
+          : apagada ? <View style={apagada}>{it.label}</View> : it.label;
+        const notaCrua = it.optional != null && (typeof it.optional === "string"
           ? <NotaQueSobe texto={it.optional}><Text size="xs" tone="muted" align={alinhar}>{it.optional}</Text></NotaQueSobe>
           : it.optional);
+        const nota = apagada && notaCrua ? <View style={apagada}>{notaCrua}</View> : notaCrua;
         const miolo = emPe ? (
           <>
             {linha}
@@ -1372,11 +1383,10 @@ export function Stepper({
             backgroundColor: proximo === "done" || proximo === "active" ? t.color.primary : t.color.border,
           }, items[n + 1]?.disabled ? {opacity: t.size.opacityDisabled} : null, encher("x")]}/>
         ) : null;
-        const apagada = it.disabled ? {opacity: t.size.opacityDisabled} : null;
         // O item da lista é o passo; o tocável fica DENTRO dele (o papel de item não pode ir no botão). Na web, o passo
         // atual é `aria-current="step"` (bloco 1, 24/10/2026).
         return it.onPress ? (
-          <View key={n} role="listitem" style={[emPe ? null : s.passoItem, parteDoPasso, apagada]}>
+          <View key={n} role="listitem" style={[emPe ? null : s.passoItem, parteDoPasso]}>
             {linhaDeitada}
             <Pressable
               onPress={it.disabled ? undefined : it.onPress}
@@ -1391,7 +1401,7 @@ export function Stepper({
         ) : (
           // Sem toque, nada a desativar: só apagada, como na web (o `aria-disabled` num item de lista o axe recusa).
           <View key={n} role="listitem" accessible accessibilityLabel={nomeFalado}
-                {...estadoAcessivel({selected: st === "active"}, "step")} style={[emPe ? passoEmPe : s.passo, parteDoPasso, apagada]}>
+                {...estadoAcessivel({selected: st === "active"}, "step")} style={[emPe ? passoEmPe : s.passo, parteDoPasso]}>
             {linhaDeitada}
             {miolo}
           </View>
@@ -1402,7 +1412,8 @@ export function Stepper({
         // Desenhado uma vez só para quem vê (quem ouve já o tem no passo): embaixo da bolinha, sem sair da peça.
         const larguraDoNome = Math.min(largura, Math.max(medidas[`in${atualDaLinha}`] ?? 0, medidas[`io${atualDaLinha}`] ?? 0) + 1);
         const comeco = Math.max(0, Math.min(largura - larguraDoNome, colunaLargura * (atualDaLinha + 0.5) - larguraDoNome / 2));
-        const cor = it.state === "error" ? (t.color.danger400 ?? t.color.destructive) : t.color.foreground;
+        const cor = it.state === "error" ? (t.color.danger400 ?? t.color.destructive)
+          : it.state === "done" || it.state === "active" ? t.color.foreground : t.color.subtleForeground;
         return (
           <View {...escondidoDeTodos} style={s.linhaDoNomeAtual}>
             <View style={[s.nomeAtual, {width: larguraDoNome, marginStart: comeco}, it.disabled ? {opacity: t.size.opacityDisabled} : null]}>

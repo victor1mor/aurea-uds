@@ -12,7 +12,6 @@ import * as React from "react";
 import {act} from "react";
 import {StyleSheet, __configsDeAnimacao, __definirLargura, __definirReduceMotion, __instancias} from "./native-stubs/react-native";
 import {AureaProvider, NavList, Stepper, Tabs, Text, resolverTokens} from "../../packages/native/src/index.js";
-import {misturaOpaca} from "../../packages/native/src/estilos.js";
 
 const t = resolverTokens("dark", "comfortable");
 const plano = (p: Record<string, unknown>) => (StyleSheet.flatten(p.style as never) ?? {}) as Record<string, unknown>;
@@ -69,9 +68,9 @@ describe("Stepper · as etapas com vida", () => {
     render(<AureaProvider><Stepper items={passos(1)} /></AureaProvider>);
     const cores = [...__instancias("View"), ...__instancias("Animated.View")].map(plano)
       .filter((e) => e.width === 32 && e.height === 32).map((e) => e.backgroundColor);
-    const esperada = misturaOpaca(t.color.primary, t.color.background, 0.14);
-    expect(esperada).toMatch(/^#[0-9a-f]{6}$/i);
-    expect(cores).toContain(esperada);
+    // Item 63 (30/12/2026): a atual é a cor do cartão, como na web (o halo da marca é sombra) — opaca do mesmo jeito.
+    expect(t.color.surface1).toMatch(/^#[0-9a-f]{6}$/i);
+    expect(cores).toContain(t.color.surface1);
   });
 });
 

@@ -253,7 +253,8 @@ export function Badge({
   const folga = anchor && React.isValidElement(children) && children.type === IconButton
     ? folgaDoToque(t, (children.props as {size?: AureaButtonSize}).size) : 0;
   // O ponto tem 8 de cor (a medida da Aurea, nos dois alvos) mais o fio de 1 do anel de cada lado.
-  const ladoDoPonto = t.size.space2 + 2 * t.size.borderWidth;
+  // Item 63: solto, o ponto tem 8 (como o da web); preso, ganha o fio de 1 de cada lado.
+  const ladoDoPonto = anchor ? t.size.space2 + 2 * t.size.borderWidth : t.size.space2;
   const minimo = soPonto ? ladoDoPonto : MINIMO_PRESO(t, size);
   // O deslocamento de 25% é do TAMANHO DO SELO, que só se sabe depois de desenhar. Até a primeira
   // medida vale o mínimo — o tamanho exato do selo de um dígito, o caso comum —, então o primeiro
@@ -331,8 +332,11 @@ export function Badge({
         anchor && s.sobreposto,
         anchor && {minWidth: minimo, minHeight: minimo},
         posicao && {...posicao, transform: [...(posicao.transform as object[]), {scale: entrada}]} as ViewStyle,
-        soPonto && {width: ladoDoPonto, height: ladoDoPonto, paddingHorizontal: 0, paddingVertical: 0,
-                    backgroundColor: acento, borderWidth: anchor ? t.size.borderWidth : 0},
+        // Item 63: sem o mínimo de altura do selo (saía oval, 10 × 16), e o cheio na mesma cor do contador (no escuro
+        // saía rosa).
+        soPonto && {width: ladoDoPonto, height: ladoDoPonto, minHeight: 0, minWidth: 0, paddingHorizontal: 0, paddingVertical: 0,
+                    backgroundColor: emphasis === "solid" && cheio ? cheio[0] : acento,
+                    borderWidth: anchor ? t.size.borderWidth : 0},
         fio,
         style,
         largura.estilo,

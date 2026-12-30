@@ -990,7 +990,9 @@ export function TagGroup({
 
   return (
     <View testID={testID} style={[s.grupo, style]}>
-      {!labelHidden && <Label>{label}</Label>}
+      {/* Item 63 (ADR-0094): com erro, o nome do grupo fica vermelho, como o rótulo do `Field`. */}
+      {!labelHidden && <Label>{errorMessage != null && errorMessage !== false && typeof label === "string"
+        ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label}</Label>}
       <View
         ref={fila as never}
         accessibilityRole="list"

@@ -56,3 +56,40 @@ test("o campo de número cabe no telefone em todos os tamanhos", async ({page: p
   });
   expect(sobra).toBe(0);
 });
+
+// Item 63 (30/12/2026): as medidas que só a tela diz.
+test("o destaque do rádio sai 8 em cima e embaixo do item escolhido, e os valores formam uma coluna", async ({page: p, baseURL}) => {
+  await abrir(p, baseURL, "native-radiogroup");
+  const radios = await acender(p, "RadioGroup:0");
+  const medida = () => radios.evaluate((el) => {
+    const item = el.querySelector('[role="radio"]')!.getBoundingClientRect();
+    const fundos = [...el.querySelectorAll<HTMLElement>('[role="radiogroup"] > div')]
+      .filter((d) => getComputedStyle(d).position === "absolute" && d.getBoundingClientRect().width > 100);
+    const f = fundos[0]?.getBoundingClientRect();
+    return f ? {cima: Math.round(item.top - f.top), baixo: Math.round(f.bottom - item.bottom)} : null;
+  });
+  await expect.poll(medida).toEqual({cima: 8, baixo: 8});
+
+  await abrir(p, baseURL, "native-datalist");
+  const lista = await acender(p, "DataList:1");
+  const inicios = () => lista.evaluate((el) => {
+    // O terceiro do exemplo é o `layout="inline"`, lado a lado.
+    const pares = [...[...el.querySelectorAll('[role="list"]')].at(-1)!.querySelectorAll('[role="listitem"]')];
+    return new Set(pares.map((par) => Math.round(par.children[1]!.getBoundingClientRect().left))).size;
+  });
+  await expect.poll(inicios).toBe(1);
+});
+
+test("a linha do tempo para no centro do último ponto", async ({page: p, baseURL}) => {
+  await abrir(p, baseURL, "native-timeline");
+  const tempo = await acender(p, "Timeline:0");
+  const sobra = () => tempo.evaluate((el) => {
+    const pecas = [...el.querySelectorAll<HTMLElement>("div")].map((d) => d.getBoundingClientRect())
+      .filter((r) => r.width > 0 && r.height > 0);
+    const trilho = pecas.filter((r) => Math.round(r.width) === 1 && r.height > 40).at(-1)!;
+    const pontos = pecas.filter((r) => Math.round(r.width) === 12 && Math.round(r.height) === 12);
+    const ultimo = pontos.at(-1)!;
+    return Math.abs(Math.round(trilho.bottom - (ultimo.top + ultimo.height / 2)));
+  });
+  await expect.poll(sobra).toBeLessThanOrEqual(1);
+});

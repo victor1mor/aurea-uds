@@ -641,7 +641,7 @@ export function EmptyState({
   const textos = (
     <>
       {typeof title === "string"
-        ? <Text size="base" weight={600} leading="tight" align="center">{title}</Text>
+        ? <Text size="base" weight={600} font="heading" leading="tight" align="center">{title}</Text>
         : title}
       {desc != null && (typeof desc === "string"
         ? <Text size="sm" tone="muted" align="center">{desc}</Text>

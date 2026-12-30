@@ -51,7 +51,8 @@ const folha = criarFolha((t: AureaTokens) => ({
   card_raised: {boxShadow: [...t.shadowLayers.shadowLg]},
   card_interactive: {borderColor: "transparent", boxShadow: [...t.shadowLayers.shadowSm]},
   // `inset` recessa em vez de flutuar — é o painel DENTRO de um card, e a ficha da web diz isso.
-  card_inset: {backgroundColor: t.color.surfaceInset, borderColor: "transparent"},
+  // Item 63: a cor da web (`.card-inset`, `--secondary`); no escuro, o `surfaceInset` sumia.
+  card_inset: {backgroundColor: t.color.secondary, borderColor: "transparent"},
   // 0.32.0: `outline` é o cartão da cor de onde ele está, só com a linha em volta — o mesmo nome da
   // web. Sem fundo; a borda, o raio e o recheio continuam os do `cardBase`.
   // Sem linha (ADR-0072): a ÚNICA linha que fica — clara, o texto a 10% (a "B" da caixa da vitrine, o Victor, 16/10).

@@ -83,10 +83,11 @@ describe("RadioGroup · as medidas da referência", () => {
       .find((e) => e.width === t.size.space2 + t.size.space05)!;
     expect(ponto.backgroundColor).toBe(t.color.controlSelectedDot);
   });
-  it("o grupo põe 12 entre as linhas, em coluna", () => {
+  // Item 63 (30/12/2026): 16, o vão da web — com 12, o destaque (8 para fora) quase encostava na linha de baixo.
+  it("o grupo põe 16 entre as linhas, em coluna", () => {
     render(<Envolve><Entrega /></Envolve>);
     const g = StyleSheet.flatten(__instancias("View").find((p) => p.accessibilityRole === "radiogroup")!.style);
-    expect(g.gap).toBe(t.size.space3);
+    expect(g.gap).toBe(t.size.space4);
     expect(g.flexDirection).toBe("column");
   });
   // ADR-0094 (0.66.0): era o fundo de perigo (sem linha, ADR-0072); agora o desenho da referência — o contorno vermelho,

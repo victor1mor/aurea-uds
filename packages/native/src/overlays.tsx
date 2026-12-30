@@ -128,6 +128,10 @@ const folha = criarFolha((t: AureaTokens) => ({
   // Na gaveta não há borda em cima nem do lado da tela (só a de dentro): o X fica a 16 cheios.
   fecharDaGaveta: {top: t.size.space4, right: t.size.space4},
   corpo: {gap: 14},
+  // Item 63: o corpo que rola recorta o que passa da borda; como na web (`--dialog-ring`), ele avança o anel para fora e o
+  // conteúdo recua o mesmo, e a sombra do campo e o foco não saem cortados.
+  rolagemComAnel: {margin: -(t.size.focusWidth + t.size.focusOffset)},
+  anelDaRolagem: {padding: t.size.focusWidth + t.size.focusOffset},
   rodape: {
     flexDirection: "row", justifyContent: "flex-end", gap: t.size.space2,
     marginTop: t.size.space5,
@@ -249,7 +253,7 @@ export function Dialog({
   // de fora, e o véu aparece junto com ela (o `Modal` sem o `fade` dele, que seria um segundo relógio).
   const nasce = useJanelaQueNasce(origin, open);
   const corpo = (
-    <Corpo {...(scroll ? {contentContainerStyle: s.corpo, keyboardShouldPersistTaps: "handled" as const}
+    <Corpo {...(scroll ? {style: s.rolagemComAnel, contentContainerStyle: [s.corpo, s.anelDaRolagem], keyboardShouldPersistTaps: "handled" as const}
       // Sem rolagem, o corpo também encolhe com a janela: é o que deixa uma `FlatList` de dentro rolar.
       : {style: [s.corpo, s.corpoQueAparece]})}>
       {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
@@ -276,7 +280,7 @@ export function Dialog({
               `CloseButton` (era um `IconButton` fantasma em linha com o título). Na árvore ele vem
               logo depois do título, como antes: o leitor de tela lê o nome da janela e a saída. */}
           <Animated.View style={[sobe, nasce.estiloDoConteudo]}>
-            <Text size="lg" weight={500} accessibilityRole="header"
+            <Text size="lg" weight={500} font="heading" accessibilityRole="header"
                   style={[s.tituloDaJanela, s.tituloComFechar]}>{title}</Text>
           </Animated.View>
           {origin ? <Animated.View style={[s.fechar, nasce.estiloDoConteudo]}><CloseButton onPress={onClose} /></Animated.View>
@@ -358,7 +362,7 @@ export function ConfirmDialog({
           {/* O título do `Dialog` (0.32.0: 18 em peso médio, 8 até a frase), sem o X: a saída
               daqui é o Cancelar. A frase continua 16 (o `md` do telefone), a descrição da referência. */}
           <Animated.View style={sobe}>
-            <Text size="lg" weight={500} accessibilityRole="header" style={s.tituloDaJanela}>{title}</Text>
+            <Text size="lg" weight={500} font="heading" accessibilityRole="header" style={s.tituloDaJanela}>{title}</Text>
           </Animated.View>
           <View style={s.corpo}>
             {typeof description === "string"
@@ -486,10 +490,10 @@ export function Drawer({
           ]}>
           {/* 0.32.0: a anatomia do `Dialog` (a da referência, como a gaveta da web desta versão): o
               título 18 em peso médio, 8 até o corpo, e o X no canto, solto do fluxo — o `CloseButton`. */}
-          <Text size="lg" weight={500} accessibilityRole="header"
+          <Text size="lg" weight={500} font="heading" accessibilityRole="header"
                 style={[s.tituloDaJanela, s.tituloComFechar]}>{title}</Text>
           <View style={[s.fechar, s.fecharDaGaveta]}><CloseButton label={strings.close} onPress={onClose} /></View>
-          <Corpo {...(scroll ? {contentContainerStyle: s.corpo, keyboardShouldPersistTaps: "handled" as const} : {style: s.corpo})}>
+          <Corpo {...(scroll ? {style: s.rolagemComAnel, contentContainerStyle: [s.corpo, s.anelDaRolagem], keyboardShouldPersistTaps: "handled" as const} : {style: s.corpo})}>
             {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
             <NaSuperficie.Provider value>{children}</NaSuperficie.Provider>
           </Corpo>
@@ -654,10 +658,10 @@ export function BottomSheet({
           {/* 0.32.0: o título da folha da referência, 18 em peso médio (era 600). */}
           {title ? (
             <View style={s.cabecalho}>
-              <Text size="lg" weight={500} accessibilityRole="header" style={s.titulo}>{title}</Text>
+              <Text size="lg" weight={500} font="heading" accessibilityRole="header" style={s.titulo}>{title}</Text>
             </View>
           ) : null}
-          <Corpo {...(scroll ? {contentContainerStyle: s.corpo, keyboardShouldPersistTaps: "handled" as const} : {style: s.corpo})}>
+          <Corpo {...(scroll ? {style: s.rolagemComAnel, contentContainerStyle: [s.corpo, s.anelDaRolagem], keyboardShouldPersistTaps: "handled" as const} : {style: s.corpo})}>
             {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
             <NaSuperficie.Provider value>{children}</NaSuperficie.Provider>
           </Corpo>

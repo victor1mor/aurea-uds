@@ -79,9 +79,10 @@ describe("Stepper · a etapa indisponível", () => {
     expect((botoes[1].accessibilityState as {disabled?: boolean}).disabled).toBe(true);
     const itens = __instancias("View").filter((p) => p.role === "listitem");
     expect(itens).toHaveLength(3);
-    expect(plano(itens[0]).opacity).toBeUndefined();
-    expect(plano(itens[1]).opacity).toBe(t.size.opacityDisabled);
-    expect(plano(itens[2]).opacity).toBe(t.size.opacityDisabled);
+    // Item 63: a bolinha fica opaca (a linha não passa por dentro); quem se apaga é o nome e o que está dentro dela.
+    for (const item of itens) expect(plano(item).opacity).toBeUndefined();
+    const nomes = __instancias("Text").filter((p) => ["Configurar", "Revisar", "Publicar"].includes(p.children as string));
+    expect(nomes.slice(-3).map((p) => plano(p).opacity)).toEqual([undefined, t.size.opacityDisabled, t.size.opacityDisabled]);
   });
 });
 

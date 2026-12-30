@@ -56,7 +56,7 @@
 import * as React from "react";
 import {
   Animated, FlatList, Pressable, View, useWindowDimensions,
-  type StyleProp, type ViewStyle,
+  type LayoutChangeEvent, type StyleProp, type ViewStyle,
 } from "react-native";
 import type {AureaBadgeCategory, AureaBadgeTone} from "./display.js";
 import {aroDoEstilo, canto, criarFolha, marcaDoEstilo, misturaOpaca, peleDoPonto, preenchimento, dentroDaBorda} from "./estilos.js";
@@ -105,7 +105,9 @@ const folha = criarFolha((t: AureaTokens) => ({
   pares: {gap: t.size.space2},
   parEmpilhado: {gap: t.size.space05},
   parLadoALado: {flexDirection: "row", gap: t.size.space6, alignItems: "flex-start"},
-  termoLadoALado: {flexShrink: 0, maxWidth: "40%"},
+  // Item 63 (GAR-25): os nomes ganham a mesma largura (a do mais comprido), e os valores formam uma coluna, como na grade
+  // da web. Até 60% da linha; o nome que passa disso quebra.
+  termoLadoALado: {flexShrink: 0, maxWidth: "60%", alignItems: "flex-start"},
   valor: {flex: 1, minWidth: 0},
 
   // ── Table ──
@@ -117,7 +119,8 @@ const folha = criarFolha((t: AureaTokens) => ({
   },
   linhaTocavel: {minHeight: t.size.targetMin ?? 44},
   celula: {flexDirection: "row", gap: t.size.space3, alignItems: "flex-start"},
-  nomeDaColuna: {flexShrink: 0, maxWidth: "45%"},
+  // Item 63: o nome da coluna com a largura do mais comprido, e os valores numa coluna só entre os cartões.
+  nomeDaColuna: {flexShrink: 0, maxWidth: "45%", alignItems: "flex-start"},
   // `dividers` (MNT-38, 05/11/2026, *"Pode, um cartão só"*): as fileiras juntas num cartão só, e entre elas a linha clara —
   // o texto a 10%, a mesma da web. Uma faixa de 1, e não borda: a borda colorida é o que a trava do sem linha recusa.
   grupo: {...canto(t.size.radiusLg), backgroundColor: t.color.card, overflow: "hidden"},
@@ -129,6 +132,19 @@ const folha = criarFolha((t: AureaTokens) => ({
   listraSolta: {backgroundColor: preenchimento(t, 1), ...canto(t.size.radiusLg)},
   vazio: {paddingVertical: t.size.space6, alignItems: "center"},
 }));
+
+/**
+ * A largura comum de uma coluna de nomes (item 63): cada nome é medido no tamanho natural dele, e todos ficam com o maior.
+ * `chave` muda quando os nomes mudam, e a medida recomeça.
+ */
+function useColunaDosNomes(chave: string): [number | undefined, (e: LayoutChangeEvent) => void] {
+  const [medida, setMedida] = React.useState<{chave: string; largura: number}>({chave, largura: 0});
+  const medir = React.useCallback((e: LayoutChangeEvent) => {
+    const w = Math.ceil(e.nativeEvent.layout.width);
+    setMedida((m) => (m.chave !== chave ? {chave, largura: w} : w > m.largura ? {chave, largura: w} : m));
+  }, [chave]);
+  return [medida.chave === chave && medida.largura > 0 ? medida.largura : undefined, medir];
+}
 
 /**
  * A largura em que a web empilha o `.data-list` (aurea.css:1231). O mesmo número, e de propósito:
@@ -241,6 +257,10 @@ export function Timeline({items, variant, virtualized = false, style, testID}: T
       pp.halo ? {boxShadow: [{offsetX: 0, offsetY: 0, blurRadius: 0, spreadDistance: t.size.space1, color: pp.halo}]} : null];
   };
 
+  // O TRILHO PARA NO ÚLTIMO PONTO (item 63), como o da web: a altura do último item diz quanto sobra embaixo dele.
+  const [alturaDoUltimo, setAlturaDoUltimo] = React.useState(0);
+  const centroDoPonto = comMoldura ? t.size.space10 / 2 : t.size.space1 + t.size.space3 / 2;
+
   const desenhar = React.useCallback((item: AureaTimelineItem, n: number) => {
     const titulo = typeof item.title === "string"
       ? <Text size="md" weight={600} style={s.tituloQueEncolhe}>{item.title}</Text> : item.title;
@@ -261,7 +281,8 @@ export function Timeline({items, variant, virtualized = false, style, testID}: T
     ) : null;
     // O evento e o texto "entre" ele e o próximo são UM item da lista; o vão entre os dois é o mesmo da trilha.
     return (
-      <View role="listitem" style={s.itemDaTrilha}>
+      <View role="listitem" style={s.itemDaTrilha}
+            onLayout={n === items.length - 1 ? (e) => setAlturaDoUltimo(e.nativeEvent.layout.height) : undefined}>
         <View style={s.evento}>
           {colunaDaHora ? (
             <View style={{width: colunaDaHora, flexGrow: 0, flexShrink: 0}}>
@@ -322,7 +343,8 @@ export function Timeline({items, variant, virtualized = false, style, testID}: T
       {items.length > 0 ? (
         <Animated.View pointerEvents="none" style={{position: "absolute", top: 0, right: 0, bottom: 0, left: 0,
           transformOrigin: "top", transform: [{scaleY: desenho.trilho}]}}>
-          <View style={[s.trilho, {left: recuo + marcador / 2}]} />
+          <View style={[s.trilho, {left: recuo + marcador / 2},
+            alturaDoUltimo ? {bottom: alturaDoUltimo - centroDoPonto} : null]} />
         </Animated.View>
       ) : null}
       {items.map((item, n) => {
@@ -374,6 +396,8 @@ export function DataList({items, layout = "auto", style, testID}: DataListProps)
   const s = folha(t);
   const {width} = useWindowDimensions();
   const ladoALado = layout === "inline" || (layout === "auto" && width >= EMPILHA_ABAIXO_DE);
+  const [colunaDosNomes, medirNome] = useColunaDosNomes(items.map((i) => (typeof i.term === "string" ? i.term : "")).join("\n"));
+  const larguraDoNome: ViewStyle | undefined = colunaDosNomes ? {minWidth: colunaDosNomes} : undefined;
 
   return (
     <View accessibilityRole="list" style={[s.pares, style]} testID={testID}>
@@ -388,10 +412,14 @@ export function DataList({items, layout = "auto", style, testID}: DataListProps)
             accessible
             accessibilityLabel={nome}
             style={ladoALado ? s.parLadoALado : s.parEmpilhado}>
-            {typeof item.term === "string"
-              ? <Text size="sm" tone="muted" style={ladoALado ? s.termoLadoALado : undefined}>
-                  {item.term}
-                </Text>
+            {ladoALado ? (
+              <View style={[s.termoLadoALado, larguraDoNome]}>
+                <View onLayout={medirNome}>
+                  {typeof item.term === "string" ? <Text size="sm" tone="muted">{item.term}</Text> : item.term}
+                </View>
+              </View>
+            ) : typeof item.term === "string"
+              ? <Text size="sm" tone="muted">{item.term}</Text>
               : item.term}
             {typeof item.value === "string"
               ? <Text size="sm" style={s.valor}>{item.value}</Text>
@@ -498,6 +526,8 @@ export function Table<T>({
     return bruto == null ? "" : String(bruto);
   }, []);
 
+  const [colunaDosNomes, medirNome] = useColunaDosNomes(
+    secundarias.map((c) => (typeof c.header === "string" ? c.header : "")).join("\n"));
   const desenharLinha = React.useCallback((linha: T, n: number) => {
     const corpo = (
       <>
@@ -517,9 +547,11 @@ export function Table<T>({
             ? `${coluna.header}: ${v}` : undefined;
           return (
             <View key={coluna.key} accessible accessibilityLabel={nome} style={s.celula}>
-              {typeof coluna.header === "string"
-                ? <Text size="sm" tone="muted" style={s.nomeDaColuna}>{coluna.header}</Text>
-                : coluna.header}
+              <View style={[s.nomeDaColuna, colunaDosNomes ? {minWidth: colunaDosNomes} : null]}>
+                <View onLayout={medirNome}>
+                  {typeof coluna.header === "string" ? <Text size="sm" tone="muted">{coluna.header}</Text> : coluna.header}
+                </View>
+              </View>
               {typeof v === "string" ? <Text size="sm" numeric font="ui" style={s.valor}>{v}</Text> : v}
             </View>
           );
