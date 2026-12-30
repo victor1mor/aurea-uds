@@ -6,7 +6,9 @@
 // escolhido nem latência, o gasto não tinha linha, a memória não saía do campo, o retrato não dizia o nome, a seta do código
 // não existia, a abertura e o botão que guarda a largura não existiam. E com "menos movimento", nada disso anda.
 import {expect, test, type Page} from "@playwright/test";
-import {QUADROS_DO_WEBKIT_27} from "./webkit-27";
+import {porQuadro, TELA_1X, gravarAnimacoes, declaradas} from "./movimento";
+
+test.use(TELA_1X);
 
 const BANCO = "/apps/keyboard-probe/out/agentes.html";
 const abrir = async (page: Page, reduzir = false) => {
@@ -14,14 +16,6 @@ const abrir = async (page: Page, reduzir = false) => {
   await page.goto(BANCO, {waitUntil: "networkidle"});
   await page.waitForTimeout(200);
 };
-/** Amostra uma leitura a cada quadro, por `ms`, a partir de agora. */
-function porQuadro<T>(page: Page, ms: number, ler: string): Promise<T[]> {
-  return page.evaluate(([ms, ler]) => new Promise<T[]>((ok) => {
-    const f = new Function(`return (${ler})`) as () => T; const v: T[] = []; const t0 = performance.now();
-    const passo = () => { v.push(f()); performance.now() - t0 < Number(ms) ? requestAnimationFrame(passo) : ok(v); };
-    requestAnimationFrame(passo);
-  }), [String(ms), ler] as const);
-}
 const distintos = (v: unknown[]) => new Set(v.map((x) => JSON.stringify(x))).size;
 const em = (teste: string, sel: string) => `document.querySelector('[data-teste="${teste}"] ${sel}')`;
 const estilo = (teste: string, sel: string, prop: string, pseudo = "") =>
@@ -148,16 +142,17 @@ test.describe("lote 152 · os agentes, a conversa e os blocos com vida", () => {
   });
 
   test("o KPI: o rótulo novo entra do lado em que o número andou", async ({page}) => {
+    await gravarAnimacoes(page);   // o começo apagado se lê no que a peça declara, e não num quadro que pode não vir
     await abrir(page);
     const op = porQuadro<string>(page, 900, `Number(getComputedStyle(${em("c152-kpi", ".kpi .muted")}).opacity).toFixed(2)`);
     await clicar(page, "c152-periodo");
     const v = await op;
-    expect(v.some((o) => Number(o) < 0.9), "começa apagado").toBe(true);
+    const quadros = await declaradas(page, '[data-teste="c152-kpi"] .kpi .muted');
+    expect(quadros.some((k) => /"opacity":"?0[,}."]/.test(k)) || v.some((o) => Number(o) < 0.9), `começa apagado ${quadros}`).toBe(true);
     expect(v.at(-1)).toBe("1.00");
   });
 
-  test("a saúde: o destaque desliza até o escolhido, e a linha de latência muda de forma", async ({page, browserName}) => {
-    test.fixme(browserName === "webkit", QUADROS_DO_WEBKIT_27);
+  test("a saúde: o destaque desliza até o escolhido, e a linha de latência muda de forma", async ({page}) => {
     await abrir(page);
     const sel = page.locator('[data-teste="c152-saude"] .health-cell[data-selected]');
     await expect(sel).toContainText("API");
@@ -177,8 +172,7 @@ test.describe("lote 152 · os agentes, a conversa e os blocos com vida", () => {
     expect(distintos(await tr), "o traço anda").toBeGreaterThan(3);
   });
 
-  test("a memória nova sai do campo e desliza até o lugar", async ({page, browserName}) => {
-    test.fixme(browserName === "webkit", QUADROS_DO_WEBKIT_27);
+  test("a memória nova sai do campo e desliza até o lugar", async ({page}) => {
     await abrir(page);
     await page.locator('[data-teste="c152-lembra"]').scrollIntoViewIfNeeded();
     const ys = porQuadro<[number, number]>(page, 900, `(() => { const c = ${em("c152-memoria", "[data-copia]")}; const i = ${em("c152-memoria", "input")};
