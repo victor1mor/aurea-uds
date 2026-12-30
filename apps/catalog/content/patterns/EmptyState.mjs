@@ -29,7 +29,7 @@ export default [
   icon="magnifying-glass"
   title="No members match “curator”"
   description="Check the spelling, or clear the filter to see all 9 members."
-  action={<Button variant="outline" onClick={clear}>Clear filter</Button>}
+  action={<Button variant="outline" onPress={clear}>Clear filter</Button>}
 />`,
     render: () => h(A.EmptyState, {titleAs: "p", icon: "magnifying-glass", title: "No members match \u201Ccurator\u201D",
       description: "Check the spelling, or clear the filter to see all 9 members.",

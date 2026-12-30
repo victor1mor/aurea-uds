@@ -36,7 +36,7 @@ function Inbox() {
   // o que muda (qual caso está aberto) vai na linha.
   const colunas = useMemo(() => [
     {accessorKey: "subject", header: "Case", cell: ({row}) => h("span", {style: {display: "grid", justifyItems: "start"}},
-      h(A.Button, {variant: "link", onClick: () => setAberto(row.original.id), "aria-pressed": row.original.aberto ? "true" : "false"},
+      h(A.Button, {variant: "link", onPress: () => setAberto(row.original.id), "aria-pressed": row.original.aberto ? "true" : "false"},
         `#${row.original.id} · ${row.original.subject}`), h(A.Text, {type: "body-xs", tone: "muted"}, row.original.customer))},
     {accessorKey: "sla", header: "SLA", cell: ({row}) => h(A.Badge, {tone: row.original.state === "resolved" ? "success" : row.original.tone}, row.original.state === "resolved" ? "met" : row.original.sla)},
     {accessorKey: "state", header: "State", cell: ({getValue}) => h(A.Status, {variant: ESTADO[getValue()][0]}, ESTADO[getValue()][1])},
@@ -46,8 +46,8 @@ function Inbox() {
     c.state === "resolved" ? h(A.Text, {type: "body-sm", tone: "muted"}, "This case is resolved. A new message reopens it.")
       : h(A.MessageComposer, {label: `Reply to ${c.customer}`, placeholder: "Write a reply…", onSend: t => responder(c.id, t)}),
     h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-2)", justifyContent: "flex-end"}},
-      h(A.Button, {variant: "danger-ghost", disabled: c.state === "escalated" || c.state === "resolved", onClick: () => mudar(c.id, "escalated")}, "Escalate"),
-      h(A.Button, {appearance: "soft", tone: "brand", leadingIcon: "check", disabled: c.state === "resolved", onClick: () => mudar(c.id, "resolved")}, "Resolve")));
+      h(A.Button, {variant: "danger-ghost", disabled: c.state === "escalated" || c.state === "resolved", onPress: () => mudar(c.id, "escalated")}, "Escalate"),
+      h(A.Button, {appearance: "soft", tone: "brand", leadingIcon: "check", disabled: c.state === "resolved", onPress: () => mudar(c.id, "resolved")}, "Resolve")));
   const visiveis = fila === "All" ? casos : casos.filter(c => (fila === "Open" ? c.state !== "resolved" : c.state === "resolved"));
   const abertos = casos.filter(c => c.state !== "resolved").length;
   const caso = casos.find(c => c.id === aberto);
@@ -90,7 +90,7 @@ export function Inbox({initialCases, initialThreads}) {
   // What changes between renders goes on the row.
   const columns = useMemo(() => [
     {accessorKey: "subject", header: "Case", cell: ({row}) => (
-      <Button variant="link" aria-pressed={row.original.open} onClick={() => setOpenId(row.original.id)}>{row.original.subject}</Button>
+      <Button variant="link" aria-pressed={row.original.open} onPress={() => setOpenId(row.original.id)}>{row.original.subject}</Button>
     )},
     {accessorKey: "sla", header: "SLA", cell: ({row}) => <Badge tone={row.original.tone}>{row.original.sla}</Badge>},
     {accessorKey: "state", header: "State", cell: ({row}) => <Status variant={variant[row.original.state]}>{label[row.original.state]}</Status>},
@@ -108,8 +108,8 @@ export function Inbox({initialCases, initialThreads}) {
       <Card variant="outline">
         <MessageList label={\`Case \${current.id}\`} messages={threads[current.id]} />
         <MessageComposer label={\`Reply to \${current.customer}\`} onSend={text => reply(current.id, text)} />
-        <Button variant="danger-ghost" onClick={() => setState(current.id, "escalated")}>Escalate</Button>
-        <Button appearance="soft" tone="brand" leadingIcon="check" onClick={() => setState(current.id, "resolved")}>Resolve</Button>
+        <Button variant="danger-ghost" onPress={() => setState(current.id, "escalated")}>Escalate</Button>
+        <Button appearance="soft" tone="brand" leadingIcon="check" onPress={() => setState(current.id, "resolved")}>Resolve</Button>
       </Card>
     </Card>
   );

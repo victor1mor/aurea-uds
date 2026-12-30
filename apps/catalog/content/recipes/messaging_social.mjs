@@ -46,7 +46,7 @@ function Chat() {
     rodape: "A new message is announced once, off-screen; the conversation stays readable when the connection drops."},
     h(Grupo, {titulo: `Conversation in ${atual.nome}`, contorno: true},
       h(A.MessageList, {label: `Conversation in ${atual.nome}`, messages: conversas[canal]}),
-      ultima ? h("div", null, h(A.Button, {appearance: "soft", tone: "brand", size: "sm", leadingIcon: "arrow-bend-up-left", onClick: () => setCitada(ultima)}, `Reply to ${ultima.author}`)) : null,
+      ultima ? h("div", null, h(A.Button, {appearance: "soft", tone: "brand", size: "sm", leadingIcon: "arrow-bend-up-left", onPress: () => setCitada(ultima)}, `Reply to ${ultima.author}`)) : null,
       h(A.MessageComposer, {label: `Message ${atual.nome}`, placeholder: `Message ${atual.nome}…`, attach: true, onSend: mandar,
         replyTo: citada ? {id: citada.id, author: citada.author, body: citada.body} : null, onCancelReply: () => setCitada(null)})));
 }
@@ -74,7 +74,7 @@ export function Chat({channels, threads: initialThreads, mentions}) {
       <Separator />
 
       <MessageList label={\`Conversation in \${channel}\`} messages={threads[channel]} />
-      <Button appearance="soft" tone="brand" size="sm" onClick={() => setReplyTo(threads[channel].at(-1))}>Reply</Button>
+      <Button appearance="soft" tone="brand" size="sm" onPress={() => setReplyTo(threads[channel].at(-1))}>Reply</Button>
       <MessageComposer label={\`Message \${channel}\`} attach onSend={send} replyTo={replyTo} onCancelReply={() => setReplyTo(null)} />
 
       <div>

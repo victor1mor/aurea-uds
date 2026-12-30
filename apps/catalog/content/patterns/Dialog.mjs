@@ -17,24 +17,24 @@ export default [
     uses: ["Dialog", "Button"],
     code: `const [open, setOpen] = useState(false);
 
-<Button appearance="outline" tone="danger" onClick={() => setOpen(true)}>Delete project</Button>
+<Button appearance="outline" tone="danger" onPress={() => setOpen(true)}>Delete project</Button>
 
 <Dialog
   open={open}
   onClose={() => setOpen(false)}
   title="Delete this project?"
   footer={<>
-    <Button variant="ghost" onClick={() => setOpen(false)}>Cancel</Button>
-    <Button appearance="solid" tone="danger" onClick={remove}>Delete</Button>
+    <Button variant="ghost" onPress={() => setOpen(false)}>Cancel</Button>
+    <Button appearance="solid" tone="danger" onPress={remove}>Delete</Button>
   </>}
 >
   Every run, dataset and share link goes with it. This cannot be undone.
 </Dialog>`,
     render: () => h(ComJanela, {
-      gatilho: (abrir) => h(Button, {appearance: "outline", tone: "danger", onClick: abrir}, "Delete project"),
+      gatilho: (abrir) => h(Button, {appearance: "outline", tone: "danger", onPress: abrir}, "Delete project"),
       janela: (open, fechar) => h(Dialog, {open, onClose: fechar, title: "Delete this project?",
-        footer: h(Fragment, null, h(Button, {variant: "ghost", onClick: fechar}, "Cancel"),
-          h(Button, {appearance: "solid", tone: "danger", onClick: fechar}, "Delete"))},
+        footer: h(Fragment, null, h(Button, {variant: "ghost", onPress: fechar}, "Cancel"),
+          h(Button, {appearance: "solid", tone: "danger", onPress: fechar}, "Delete"))},
         "Every run, dataset and share link goes with it. This cannot be undone.")}),
   },
   {
@@ -60,9 +60,9 @@ export default [
   </form>
 </Dialog>`,
     render: () => h(ComJanela, {
-      gatilho: (abrir) => h(Button, {variant: "primary", onClick: abrir}, "Invite a teammate"),
+      gatilho: (abrir) => h(Button, {variant: "primary", onPress: abrir}, "Invite a teammate"),
       janela: (open, fechar) => h(Dialog, {open, onClose: fechar, title: "Invite a teammate",
-        footer: h(Fragment, null, h(Button, {variant: "ghost", onClick: fechar}, "Cancel"),
+        footer: h(Fragment, null, h(Button, {variant: "ghost", onPress: fechar}, "Cancel"),
           h(Button, {variant: "primary", type: "submit", form: "invite"}, "Send invite"))},
         h("form", {id: "invite", onSubmit: (e) => { e.preventDefault(); fechar(); }},
           h(Field, {label: "Email", hint: "They get access to this workspace only"}, h(Input, {type: "email", name: "email", required: true}))))}),

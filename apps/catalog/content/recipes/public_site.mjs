@@ -29,7 +29,7 @@ function Site() {
   return h(Tela, {icone: "globe", trilha: ["Website", "Pages"], id: "/", titulo: "Home page",
     estado: h(A.Status, {variant: publicada ? "success" : "warning"}, publicada ? "Published" : "Draft"),
     propriedades: [["clock", publicada ? "Published 09:30" : "Edited 09:24"], ["eye", "1.2k visits / day"], ["globe", "example.com"]],
-    acoes: h(A.Button, {variant: "primary", leadingIcon: "cloud-arrow-up", disabled: publicada, onClick: () => setPublicada(true)}, publicada ? "Published" : "Publish"),
+    acoes: h(A.Button, {variant: "primary", leadingIcon: "cloud-arrow-up", disabled: publicada, onPress: () => setPublicada(true)}, publicada ? "Published" : "Publish"),
     lado: h(Propriedades, {titulo: "Page", itens: [{term: "Title", value: "Ship the interface"}, {term: "Language", value: "English"},
       {term: "Sections", value: "4"}, {term: "Sign-ups", value: inscrito ? "1 new" : "—"}]}),
     rodape: "One primary action per section. The page reads without JavaScript; the toggle and the form are the only parts that need it."},
@@ -56,7 +56,7 @@ function Site() {
       : h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-2)", alignItems: "flex-end"}},
         h("div", {style: {flex: "1 1 calc(var(--space-24) * 2)"}}, h(A.Field, {label: "Email", error: erro},
           h(A.Input, {type: "email", value: email, onChange: e => setEmail(e.target.value), placeholder: "name@example.com", "aria-invalid": erro ? "true" : undefined}))),
-        h(A.Button, {variant: "primary", onClick: inscrever}, "Subscribe"))));
+        h(A.Button, {variant: "primary", onPress: inscrever}, "Subscribe"))));
 }
 
 export default {
@@ -98,7 +98,7 @@ export function HomePage({plans, subscribe}) {
             <Field label="Email" error={error}>
               <Input type="email" value={email} onChange={e => setEmail(e.target.value)} aria-invalid={error ? "true" : undefined} />
             </Field>
-            <Button variant="primary" onClick={async () => {
+            <Button variant="primary" onPress={async () => {
               if (!email.includes("@")) return setError("Type an email like name@example.com.");
               await subscribe(email); setDone(true);
             }}>Subscribe</Button>

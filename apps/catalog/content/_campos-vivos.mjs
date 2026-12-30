@@ -70,7 +70,7 @@ export function FotosComConferencia() {
   const [files, setFiles] = useState([]);
   return cartao("28rem",
     h(FileInput, {label: "Photos", hint: "Images, up to 5 MB each", accept: "image/*", multiple: true,
-      maxSize: 5 * 1024 * 1024, preview: true, checksum: true, onFilesChange: setFiles}),
+      maxSize: 5 * 1024 * 1024, preview: true, checksum: true, onChange: setFiles}),
     h(Text, {color: "muted", "aria-live": "polite"}, files.length ? `${files.length} ready to send.` : "Nothing chosen yet."));
 }
 

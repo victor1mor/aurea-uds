@@ -97,7 +97,13 @@ These names are older than the current ones but are not deprecated for removal. 
 - `MenuItemDef`, the old type of a menu item, now `MenuEntry`;
 - the `BottomNav` variants `flat`, `surface`, `pill` and `dock`, now `variant` with `indicator`;
 - `onClick` on the web, which works the same as `onPress`;
-- `onChange` on the web `Switch`, which still receives the input event; `onCheckedChange` receives true or false, on the web and in React Native.
+- `onChange` on the web `Switch`, which still receives the input event; `onCheckedChange` receives true or false, on the web and in React Native;
+- `variant` on the web `Badge` and `Chip`, which works the same as `tone`, the React Native name; with both, `tone` wins;
+- `min` on `Grid`, the old name of `minColumnWidth`;
+- `fill="brand"` on `Card`, the same card as `variant="brand"`. The new name asks for an `action` and is not clickable as a whole, so a yellow card that is a link or only decoration keeps `fill`;
+- `onFilesChange` on `FileInput`, which works the same as `onChange`;
+- `name` on the React Native `IconButton`, the same as `icon`, the web name;
+- `fullWidth` on the React Native `NumberField`, which changes nothing: the field already fills the line.
 
 ## After 1.0
 

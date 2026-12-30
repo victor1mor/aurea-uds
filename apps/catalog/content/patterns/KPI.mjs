@@ -92,13 +92,13 @@ export default [
     description: "A KPI is a card, so three of them inside a panel would be boxes inside a box. `variant=\"plain\"` drops the card and keeps the column: the panel is the surface, and the numbers sit on it.",
     uses: ["Card", "KPI", "Grid"],
     code: `<Card>
-  <Grid min="xs">
+  <Grid minColumnWidth="xs">
     <KPI variant="plain" label="Runs" value="1,284" trend="+12%" direction="up" />
     <KPI variant="plain" label="Success rate" value="98.7%" trend="+0.4pt" direction="up" />
     <KPI variant="plain" label="P95 latency" value="1.8s" trend="−4%" direction="down" tone="success" />
   </Grid>
 </Card>`,
-    render: () => h("div", {style: {width: "min(680px,100%)"}}, h(A.Card, null, h(A.Grid, {min: "xs"},
+    render: () => h("div", {style: {width: "min(680px,100%)"}}, h(A.Card, null, h(A.Grid, {minColumnWidth: "xs"},
       h(A.KPI, {variant: "plain", label: "Runs", value: "1,284", trend: "+12%", direction: "up"}),
       h(A.KPI, {variant: "plain", label: "Success rate", value: "98.7%", trend: "+0.4pt", direction: "up"}),
       h(A.KPI, {variant: "plain", label: "P95 latency", value: "1.8s", trend: "−4%", direction: "down", tone: "success"})))),

@@ -155,8 +155,8 @@ export default [
     name: "With counter",
     description: "Action carrying a live number: the Badge rides inside the label, not beside it.",
     uses: ["Button", "Badge"],
-    code: '<Button variant="secondary">Inbox <Badge variant="primary">12</Badge></Button>',
-    render: () => h(Button, {variant: "secondary"}, "Inbox ", h(Badge, {variant: "primary"}, "12")),
+    code: '<Button variant="secondary">Inbox <Badge tone="primary">12</Badge></Button>',
+    render: () => h(Button, {variant: "secondary"}, "Inbox ", h(Badge, {tone: "primary"}, "12")),
   },
   // ── TOM: o segundo eixo (G-API-01) ─────────────────────────────────────
   // Até 21/08/2026 a `variant` era APARÊNCIA e TOM achatados num nome só, e o achatamento

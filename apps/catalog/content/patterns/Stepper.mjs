@@ -67,17 +67,17 @@ export default [
   {
     variant: "Navigable",
     name: "Going back to a finished step",
-    description: "`onClick` turns a step into a real button — but only where going back is allowed. Leaving the unreached steps inert is the point: a stepper whose every step is clickable is a tab list wearing the wrong clothes.",
+    description: "`onPress` turns a step into a real button — but only where going back is allowed. Leaving the unreached steps inert is the point: a stepper whose every step is clickable is a tab list wearing the wrong clothes.",
     uses: ["Stepper"],
     code: `<Stepper label="Checkout" items={[
-  {label: "Cart", state: "done", onClick: () => goTo(0)},
-  {label: "Address", state: "done", onClick: () => goTo(1)},
+  {label: "Cart", state: "done", onPress: () => goTo(0)},
+  {label: "Address", state: "done", onPress: () => goTo(1)},
   {label: "Payment", state: "active"},
   {label: "Review"},
 ]} />`,
     render: () => h("div", {style: cheio}, h(ComPassos, {componente: A.Stepper, label: "Checkout", items: [
-      {label: "Cart", state: "done", onClick: () => {}},
-      {label: "Address", state: "done", onClick: () => {}},
+      {label: "Cart", state: "done", onPress: () => {}},
+      {label: "Address", state: "done", onPress: () => {}},
       {label: "Payment", state: "active"},
       {label: "Review"}]})),
   },

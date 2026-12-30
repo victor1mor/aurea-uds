@@ -30,7 +30,7 @@ function Booking() {
       {term: "In your time", value: `${hora} UTC+0`}, {term: "Name", value: nome || "—"}]}),
     rodape: "Times are shown in the host's time zone, with yours next to them. A booked slot disappears for everyone else.",
     rodapeAcoes: h(A.Button, {variant: "primary", leadingIcon: "check", disabled: !nome.trim() || !!marcado,
-      onClick: () => setMarcado(`${dia(data)} at ${hora}`)}, marcado ? "Booked" : "Confirm booking")},
+      onPress: () => setMarcado(`${dia(data)} at ${hora}`)}, marcado ? "Booked" : "Confirm booking")},
     marcado ? h(A.Alert, {variant: "success", title: "You are booked"}, `${marcado}, Lisbon time. The invitation went to your email.`) : null,
     h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-5)", alignItems: "flex-start"}},
       // O calendário já tem fundo próprio (sem a caixa cinza, que o empurrava para fora no celular); numa tela mais estreita
@@ -77,7 +77,7 @@ export function Booking({slotsFor, timeZone, today}) {
       </div>
       <Separator />
       <footer>
-        <Button variant="primary" disabled={!name || booked} onClick={() => setBooked(true)}>Confirm booking</Button>
+        <Button variant="primary" disabled={!name || booked} onPress={() => setBooked(true)}>Confirm booking</Button>
       </footer>
     </Card>
   );

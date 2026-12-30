@@ -52,9 +52,9 @@ export function DensityButtons() {
   const {setDensity} = useAureaTheme();
   return (
     <>
-      <Button onClick={() => setDensity("compact")}>Compact</Button>
-      <Button onClick={() => setDensity("comfortable")}>Comfortable</Button>
-      <Button onClick={() => setDensity("spacious")}>Spacious</Button>
+      <Button onPress={() => setDensity("compact")}>Compact</Button>
+      <Button onPress={() => setDensity("comfortable")}>Comfortable</Button>
+      <Button onPress={() => setDensity("spacious")}>Spacious</Button>
     </>
   );
 }
