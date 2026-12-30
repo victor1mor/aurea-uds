@@ -23,9 +23,12 @@
   },
   "type": "module",
   "files": [
-    "dist"
+    "dist",
+    "src"
   ],
   "scripts": {
+    "prepack": "node ../../scripts/limpar-no-pacote.mjs src",
+    "postpack": "node ../../scripts/limpar-no-pacote.mjs src --voltar",
     "typecheck": "tsc --noEmit --module ESNext --moduleResolution bundler --target ES2022 css-import.type-test.ts"
   },
   "exports": {
@@ -33,7 +36,7 @@
       "types": "./dist/aurea.tokens.css.d.ts",
       "default": "./dist/aurea.tokens.css"
     },
-    "./json": "./dist/aurea.tokens.json",
+    "./json": "./src/aurea.tokens.json",
     "./native": {
       "types": "./dist/aurea.tokens.native.d.ts",
       "default": "./dist/aurea.tokens.native.js"

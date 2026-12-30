@@ -45,17 +45,25 @@ describe("o que vai ao npm", () => {
     expect(ler("packages/react/dist/graph.js")).toContain("DependencyGraph: the graph is not on screen yet.");
   });
 
-  test("tokens: o `./json` é uma cópia sem as anotações internas", () => {
+  test("tokens: o empacotador tira as anotações internas do `./json`, e devolve a fonte como era", () => {
     const manifesto = JSON.parse(ler("packages/tokens/package.json"));
-    expect(manifesto.exports["./json"]).toBe("./dist/aurea.tokens.json");
-    expect(manifesto.files).toEqual(["dist"]);
-    const publicado = ler("packages/tokens/dist/aurea.tokens.json");
-    const fonte = JSON.parse(ler("packages/tokens/src/aurea.tokens.json"));
+    expect(manifesto.scripts.prepack).toContain("limpar-no-pacote.mjs src");
+    expect(manifesto.scripts.postpack).toContain("--voltar");
+
+    const pasta = mkdtempSync(join(tmpdir(), "aurea-tokens-"));
+    copyFileSync("packages/tokens/src/aurea.tokens.json", join(pasta, "aurea.tokens.json"));
+    const antes = ler(join(pasta, "aurea.tokens.json"));
+    expect(antes).toMatch(PROCESSO);
+    limpar(pasta);
+    const publicado = ler(join(pasta, "aurea.tokens.json"));
     expect(publicado).not.toMatch(PROCESSO);
     expect(publicado.match(/"\$description"/g)).toHaveLength(1);
     // os valores são os mesmos da fonte
-    expect(JSON.parse(publicado).base["brand-yellow"].$value).toEqual(fonte.base["brand-yellow"].$value);
-    expect(Object.keys(JSON.parse(publicado).base)).toEqual(Object.keys(fonte.base));
+    const fonte = JSON.parse(antes), copia = JSON.parse(publicado);
+    expect(copia.base["brand-yellow"].$value).toEqual(fonte.base["brand-yellow"].$value);
+    expect(Object.keys(copia.base)).toEqual(Object.keys(fonte.base));
+    voltar(pasta);
+    expect(ler(join(pasta, "aurea.tokens.json"))).toBe(antes);
   });
 
   test("core: o empacotador tira os comentários da folha e do script, e devolve os arquivos como eram", () => {

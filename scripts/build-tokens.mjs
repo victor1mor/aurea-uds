@@ -84,13 +84,6 @@ writeFileSync(join(root, "packages/tokens/dist/aurea.tokens.css.d.ts"),
   + "export {};\n");
 console.log("build-tokens: wrote", OUT.replace(root + "\\", "").replace(root + "/", ""));
 
-// A FONTE QUE VAI AO NPM (item 77, 30/12/2026): o `./json` é uma cópia do DTCG sem as anotações internas (o
-// `$description` de cada token, que conta como ele foi decidido). O `src` fica no repositório, inteiro.
-const semNotas = (o, fundo = 0) => Array.isArray(o) || !o || typeof o !== "object" ? o
-  : Object.fromEntries(Object.entries(o).filter(([k]) => fundo === 0 || (k !== "$description" && k !== "source"))
-    .map(([k, v]) => [k, semNotas(v, fundo + 1)]));
-writeFileSync(join(root, "packages/tokens/dist/aurea.tokens.json"), JSON.stringify(semNotas(dtcg), null, 2) + "\n");
-
 // ═══════════════════════════════════════════════════════════════════════════════════════════
 // ALVO NATIVO — Etapa 2 do NATIVE.md, autorizada pelo Victor em 15/08/2026.
 //
