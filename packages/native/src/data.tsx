@@ -299,6 +299,7 @@ export function Timeline({items, variant, virtualized = false, style, testID}: T
   if (virtualized) {
     return (
       <FlatList
+        keyboardShouldPersistTaps="handled"
         accessibilityRole="list"
         data={items as AureaTimelineItem[]}
         keyExtractor={(_, n) => String(n)}
@@ -560,6 +561,7 @@ export function Table<T>({
   if (virtualized) {
     return (
       <FlatList
+        keyboardShouldPersistTaps="handled"
         accessibilityRole="list"
         accessibilityLabel={nomeDaLista}
         data={rows as T[]}

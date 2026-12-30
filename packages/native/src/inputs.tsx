@@ -1018,7 +1018,8 @@ function ControleMarcado({
   return (
     <Pressable
       testID={testID}
-      onPress={inativo ? undefined : () => onChange?.(!checked)}
+      // Item 66: tocar no rádio JÁ escolhido não o desmarca, como o `<input type="radio">` da web.
+      onPress={inativo ? undefined : () => { if (papel === "radio" && checked) return; onChange?.(!checked); }}
       disabled={inativo}
       accessibilityRole={papel}
       {...estadoAcessivel({checked: !!checked, disabled: !!inativo})}
@@ -1844,7 +1845,7 @@ export function Select({
               `SafeAreaView` da 0.11.0 não recuava dentro do `Modal` — a razão está lá. */}
           {/* Item 65: o gesto de sair do VoiceOver (o Z de dois dedos) — o iPhone não tem botão voltar. */}
           <View style={sf.lista} onAccessibilityEscape={() => setAberto(false)}>
-            <ScrollView>
+            <ScrollView keyboardShouldPersistTaps="handled">
               {items.map((it, i) => (
                 <Animated.View key={it.value} style={cascataDaOpcao(entrada, i, tf.size.space1)}>
                 <Pressable

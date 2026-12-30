@@ -88,12 +88,18 @@ const folha = criarFolha((t: AureaTokens) => ({
   // O lote 153: a caixa do corpo da janela que nasce de um elemento — encolhe como o corpo, para ele continuar rolando.
   corpoQueAparece: {flexShrink: 1, minHeight: 0},
   centro: {flex: 1, alignItems: "center", justifyContent: "center", padding: t.size.space5},
+  // Item 66 (30/12/2026): a caixa de dentro do `KeyboardAvoiding`, onde o painel mora. No iOS o teclado vira recheio de
+  // baixo no `KeyboardAvoiding`, e um filho absoluto NÃO anda com o recheio do pai (o Yoga posiciona pela borda, como o
+  // CSS): sem esta caixa, a gaveta e a folha ficavam atrás do teclado. Ela também deixa o toque passar para o fundo.
+  acimaDoTeclado: {flex: 1},
   // 0.32.0 (ADR-0066): a janela do pacote NATIVO da referência — recheio de 20 (era 24, o da web),
   // título 18 em peso médio e descrição 16 (no componente).
   superficie: {
     width: "100%", maxWidth: 560, padding: dentroDaBorda(t, t.size.space5),
     borderWidth: t.size.borderWidth, borderColor: "transparent",
     ...canto(t.size.radiusCard),
+    // Item 66: com o teclado aberto sobra menos tela, e a janela encolhe (o miolo rola) em vez de passar das bordas.
+    flexShrink: 1,
     backgroundColor: t.color.popover,
     ...(t.shadowLayers.shadowLg ? {boxShadow: [...t.shadowLayers.shadowLg]} : null),
   },
@@ -243,7 +249,9 @@ export function Dialog({
   // de fora, e o véu aparece junto com ela (o `Modal` sem o `fade` dele, que seria um segundo relógio).
   const nasce = useJanelaQueNasce(origin, open);
   const corpo = (
-    <Corpo {...(scroll ? {contentContainerStyle: s.corpo} : {style: s.corpo})}>
+    <Corpo {...(scroll ? {contentContainerStyle: s.corpo, keyboardShouldPersistTaps: "handled" as const}
+      // Sem rolagem, o corpo também encolhe com a janela: é o que deixa uma `FlatList` de dentro rolar.
+      : {style: [s.corpo, s.corpoQueAparece]})}>
       {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
       <NaSuperficie.Provider value>{children}</NaSuperficie.Provider>
     </Corpo>
@@ -256,10 +264,12 @@ export function Dialog({
     <ForaDaMarca>
     <Modal visible={nasce.visivel} transparent animationType={nasce.ativa ? "none" : "fade"} statusBarTranslucent
            navigationBarTranslucent onRequestClose={onClose} testID={testID}>
-      <View style={[nasce.ativa ? null : s.fundo, s.centro]} pointerEvents={nasce.saindo ? "none" : "auto"}>
+      {/* A janela sobe com o teclado (item 66), como a folha: o fundo cobre tudo, e o painel fica acima dele. */}
+      <KeyboardAvoiding style={nasce.ativa ? undefined : s.fundo} pointerEvents={nasce.saindo ? "none" : "auto"}>
         {nasce.ativa ? <Animated.View style={[s.fundoDeToque, s.veu, nasce.estiloDoVeu]} pointerEvents="none" /> : null}
         <Pressable style={s.fundoDeToque} onPress={onClose} accessible={false}
                    testID={testID ? `${testID}-fundo` : undefined} />
+        <View style={s.centro} pointerEvents="box-none">
         <Animated.View ref={nasce.superficie} onLayout={nasce.aoMedir} onAccessibilityEscape={onClose}
           style={[s.superficie, nasce.estiloDaJanela ?? estiloQueAssenta(entrada, {sobe: t.size.space2, escala: 0.96}), style]}>
           {/* 0.32.0: o título 18 em peso médio (era 600), e o X no canto, fora do fluxo — o
@@ -277,7 +287,8 @@ export function Dialog({
           {footer ? (origin ? <Animated.View style={[s.rodape, nasce.estiloDoConteudo]}>{footer}</Animated.View>
             : <View style={s.rodape}>{footer}</View>) : null}
         </Animated.View>
-      </View>
+        </View>
+      </KeyboardAvoiding>
     </Modal>
     </ForaDaMarca>
   );
@@ -339,7 +350,8 @@ export function ConfirmDialog({
            navigationBarTranslucent onRequestClose={onCancel} testID={testID}>
       {/* Um `View`, não um `Pressable`: é aqui, e em uma palavra, que mora a diferença de
           comportamento em relação ao `Dialog`. */}
-      <View style={[s.fundo, s.centro]}>
+      <KeyboardAvoiding style={s.fundo}>
+        <View style={s.centro}>
         {/* Item 65: o gesto de sair do VoiceOver cancela, como o VOLTAR do Android. */}
         <Animated.View {...naoAtravessa} onAccessibilityEscape={onCancel}
                        style={[s.superficie, s.confirmar, estiloQueAssenta(entrada, {sobe: t.size.space2, escala: 0.96})]}>
@@ -364,7 +376,8 @@ export function ConfirmDialog({
             </Button>
           </View>
         </Animated.View>
-      </View>
+        </View>
+      </KeyboardAvoiding>
     </Modal>
     </ForaDaMarca>
   );
@@ -459,9 +472,10 @@ export function Drawer({
     <ForaDaMarca>
     <Modal visible={open} transparent animationType="none" statusBarTranslucent
            navigationBarTranslucent onRequestClose={onClose} testID={testID}>
-      <View style={s.fundo}>
+      <KeyboardAvoiding style={s.fundo}>
         <Pressable style={s.fundoDeToque} onPress={onClose} accessible={false}
                    testID={testID ? `${testID}-fundo` : undefined} />
+        <View style={s.acimaDoTeclado} pointerEvents="box-none">
         <Animated.View
           {...gestos.panHandlers}
           onAccessibilityEscape={onClose}
@@ -475,12 +489,13 @@ export function Drawer({
           <Text size="lg" weight={500} accessibilityRole="header"
                 style={[s.tituloDaJanela, s.tituloComFechar]}>{title}</Text>
           <View style={[s.fechar, s.fecharDaGaveta]}><CloseButton label={strings.close} onPress={onClose} /></View>
-          <Corpo {...(scroll ? {contentContainerStyle: s.corpo} : {style: s.corpo})}>
+          <Corpo {...(scroll ? {contentContainerStyle: s.corpo, keyboardShouldPersistTaps: "handled" as const} : {style: s.corpo})}>
             {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
             <NaSuperficie.Provider value>{children}</NaSuperficie.Provider>
           </Corpo>
         </Animated.View>
-      </View>
+        </View>
+      </KeyboardAvoiding>
     </Modal>
     </ForaDaMarca>
   );
@@ -621,6 +636,7 @@ export function BottomSheet({
         <Animated.View pointerEvents="none" style={[s.fundoDeToque, s.veu, {opacity: veu}]} />
         <Pressable style={s.fundoDeToque} onPress={onClose} accessible={false}
                    testID={testID ? `${testID}-fundo` : undefined} />
+        <View style={s.acimaDoTeclado} pointerEvents="box-none">
         <Animated.View
           {...naoAtravessa}
           {...gestos.panHandlers}
@@ -641,7 +657,7 @@ export function BottomSheet({
               <Text size="lg" weight={500} accessibilityRole="header" style={s.titulo}>{title}</Text>
             </View>
           ) : null}
-          <Corpo {...(scroll ? {contentContainerStyle: s.corpo} : {style: s.corpo})}>
+          <Corpo {...(scroll ? {contentContainerStyle: s.corpo, keyboardShouldPersistTaps: "handled" as const} : {style: s.corpo})}>
             {/* ADR-0078: a janela é superfície branca; o campo de dentro fica cinza. */}
             <NaSuperficie.Provider value>{children}</NaSuperficie.Provider>
           </Corpo>
@@ -649,6 +665,7 @@ export function BottomSheet({
               `Combobox` (`screen.tsx`, onde está por que o `SafeAreaView` não servia aqui). */}
           <RecuoDaFolha />
         </Animated.View>
+        </View>
       </KeyboardAvoiding>
     </Modal>
     </ForaDaMarca>

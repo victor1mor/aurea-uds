@@ -620,7 +620,7 @@ export function DropdownMenu({trigger, items, side = "bottom", label, mobileShee
     <>
       {c.gatilho}
       <CamadaPresa c={c} side={side} menu label={label} testID={testID}>
-        <ScrollView style={s.rolagem}>{renderizar(items, "", null, ctx)}</ScrollView>
+        <ScrollView keyboardShouldPersistTaps="handled" style={s.rolagem}>{renderizar(items, "", null, ctx)}</ScrollView>
       </CamadaPresa>
     </>
   );

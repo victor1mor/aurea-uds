@@ -132,7 +132,7 @@ function Coluna({nome, opcoes, atual, escolher, primeira, testID}: {
       <View style={s.nome}><Text size="xs" weight={500} tone="muted" aria-hidden>{nome}</Text></View>
       {/* `tabIndex={-1}`: o Firefox põe no Tab toda caixa que rola, e a coluna virava uma parada a mais antes da opção da vez
           (a rodada semanal da 0.116.0). A parada da coluna é a opção da vez; a caixa só rola. */}
-      <ScrollView ref={rolagem as never} style={s.lista} showsVerticalScrollIndicator={false} {...({tabIndex: -1} as object)}>
+      <ScrollView keyboardShouldPersistTaps="handled" ref={rolagem as never} style={s.lista} showsVerticalScrollIndicator={false} {...({tabIndex: -1} as object)}>
         <View {...({role: "listbox"} as object)} aria-label={nome} {...aoTeclar}>
           {opcoes.map((o, i) => {
             const escolhida = o.valor === atual;

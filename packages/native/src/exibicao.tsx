@@ -426,7 +426,7 @@ function ItemDeLado({item, aberto, emPilha, onAbrir, testID}: {
       {aberto ? (
         emPilha
           ? <View testID={testID ? `${testID}-content` : undefined} style={s.recheioEmPilha}>{resposta}</View>
-          : <ScrollView testID={testID ? `${testID}-content` : undefined} style={s.respostaDeLado}
+          : <ScrollView keyboardShouldPersistTaps="handled" testID={testID ? `${testID}-content` : undefined} style={s.respostaDeLado}
               contentContainerStyle={s.recheioDeLado}>{resposta}</ScrollView>
       ) : null}
     </Animated.View>
