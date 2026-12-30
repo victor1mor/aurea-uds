@@ -112,6 +112,8 @@ export function lerDoc(texto, arquivo) {
     }
     if ((m = l.match(/^(- |\d+\. )/))) {
       const ordenada = m[1] !== "- ";
+      // O número do primeiro item: a lista que continua depois de uma tabela começa em 4, e não de novo em 1.
+      const inicio = ordenada ? parseInt(m[1], 10) : 1;
       const itens = [];
       while (i < linhas.length && (ordenada ? /^\d+\. /.test(linhas[i]) : /^- /.test(linhas[i]))) {
         let item = linhas[i].replace(/^(- |\d+\. )/, "");
@@ -121,7 +123,7 @@ export function lerDoc(texto, arquivo) {
         if (i < linhas.length && /^ +(- |\d+\. )/.test(linhas[i])) throw new Error(`${arquivo}:${i + 1}: lista dentro de lista — o leitor não desenha`);
         itens.push(lerLinha(item, onde()));
       }
-      blocos.push({tipo: ordenada ? "ol" : "ul", itens});
+      blocos.push({tipo: ordenada ? "ol" : "ul", itens, ...(inicio > 1 ? {inicio} : {})});
       continue;
     }
     if (/^ *>/.test(l)) throw new Error(`${onde()}: citação (>) — o leitor não desenha`);

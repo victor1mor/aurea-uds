@@ -12,12 +12,12 @@ export default function rtl(site, doc) {
   const lista = ligar.find(b => b.tipo === "ol");
   const [codigoApp, depois] = [ligar.find(b => b.tipo === "codigo"), ligar.filter(b => b.tipo === "p")];
   const timeline = ligar.filter(b => b.tipo === "codigo")[1];
-  const [ajusteDir, ajusteDirection] = blocosDe("what-each-setting-does");
+  const [ajusteDir, ajusteDirection, ...maisDoAjuste] = blocosDe("what-each-setting-does");
   const ficam = blocosDe("what-stays-in-place").find(b => b.tipo === "ul");
   const css = blocosDe("your-own-css");
   const tabela = css.find(b => b.tipo === "tabela");
   const [limite] = blocosDe("known-limit");
-  const [nativo] = blocosDe("react-native");
+  const nativo = blocosDe("react-native");
   // O começo do texto sem o espaço da frente, com a primeira letra maiúscula (o resto de uma frase do `.md` que virou título).
   const aparar = pecas => {
     const [p0, ...demais] = pecas;
@@ -76,7 +76,9 @@ export default function rtl(site, doc) {
         h(A.Card, {className: "g5-cartao"}, h("code", {className: "rtl-ajuste"}, "dir"), h("b", null, "Drives the CSS"),
           h("p", null, ...site.pedacos(resto(ajusteDir, "drives the CSS."), "x"))),
         h(A.Card, {className: "g5-cartao"}, h("code", {className: "rtl-ajuste"}, "direction"), h("b", null, "Drives behavior"),
-          h("p", null, ...site.pedacos(resto(ajusteDirection, "drives behavior."), "y"))))),
+          h("p", null, ...site.pedacos(resto(ajusteDirection, "drives behavior."), "y")))),
+      // O que vem depois dos dois cartões (as setas que as peças desenham) também é do guia (item 86).
+      ...maisDoAjuste.map((b, k) => bloco(b, `m${k}`))),
     secao("what-stays-in-place", "On purpose", "What stays in place",
       h("div", {className: "g5-grade-4"}, ...[
         ["The check mark", h(A.Checkbox, {label: "Checked", labelHidden: true, defaultChecked: true, tabIndex: -1})],
@@ -95,7 +97,7 @@ export default function rtl(site, doc) {
       codigo(css.find(b => b.tipo === "codigo").codigo, {arquivo: "order.css", lingua: "css"})),
     secao("known-limit", "Honest", "Known limit",
       aviso("warning", "warning", `${porExtenso(site.regrasDirRtl)} rules use :dir(rtl).`, ...site.pedacos(resto(limite, "selector:"), "k"))),
-    secao("react-native", "Native", "React Native", bloco(nativo, "n")),
+    secao("react-native", "Native", "React Native", ...nativo.map((b, k) => bloco(b, `n${k}`))),
     secao("next-steps", "Keep going", "Next steps",
       links([["Styling", "The rest of the CSS rules.", "paint-brush", "teal", "./docs-styling.html"],
         ["Icons", "Choose the right arrow glyphs.", "shapes", "orange", "./docs-icons.html"],

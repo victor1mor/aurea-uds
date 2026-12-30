@@ -1147,7 +1147,7 @@ function docPage(doc, {area = "start", sobTitulo = null, markdown = null} = {}) 
     if (b.tipo === "h2" || b.tipo === "h3") secao = b.rotulo;
     if (b.tipo === "h2" || b.tipo === "h3") filhos.push(h(b.tipo, {key: n, id: b.id}, ...pedacos(b.texto, "t")));
     else if (b.tipo === "p") filhos.push(h("p", {key: n}, ...pedacos(b.texto, "t")));
-    else if (b.tipo === "ul" || b.tipo === "ol") filhos.push(h(b.tipo, {key: n}, ...b.itens.map((it, k) => h("li", {key: k}, ...pedacos(it, "t")))));
+    else if (b.tipo === "ul" || b.tipo === "ol") filhos.push(h(b.tipo, {key: n, ...(b.inicio ? {start: b.inicio} : {})}, ...b.itens.map((it, k) => h("li", {key: k}, ...pedacos(it, "t")))));
     // O `pnpm add …` sozinho vira as quatro abas (npm primeiro, como a referência — o 3-A): o texto escreve um comando, e
     // a página mostra o dos quatro gerenciadores.
     else if (b.tipo === "codigo" && comandosDePacote(b.codigo)) filhos.push(h(A.CodeBlock, {key: n, language: "bash", copyable: true,
