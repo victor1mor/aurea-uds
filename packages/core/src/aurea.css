@@ -2673,7 +2673,7 @@ img,svg { display:block; }
    24 de altura, 10 até o texto (8 da caixa + 2 do rótulo — aqui, com a borda de 1 que é nossa, 9), 4
    entre o glifo e o texto (era 6); `sm` 20 com 6 até o texto, `lg` 28 com 14 e letra de 14. A cápsula e a
    borda continuam da Aurea, como no nativo (0.11.0). */
-.badge { --badge-accent:var(--secondary-foreground); display:inline-flex; align-items:center; justify-content:center; gap:var(--space-1); min-height:var(--space-6); padding:0 calc(var(--space-2) + var(--space-05) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--secondary); color:var(--secondary-foreground); font-size:var(--text-xs); font-weight:var(--weight-medium); line-height:var(--space-4); white-space:nowrap; }
+.badge { --badge-accent:var(--secondary-foreground); display:inline-flex; align-items:center; justify-content:center; gap:var(--space-1); min-height:var(--space-6); padding:0 calc(var(--space-2) + var(--space-05) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-control); background:var(--badge-bg,var(--secondary)); color:var(--secondary-foreground); font-size:var(--text-xs); font-weight:var(--weight-medium); line-height:var(--space-4); white-space:nowrap; }
 /* O glifo do badge tem tamanho PRÓPRIO, senão o `.icon` padrão (20px) estoura os 24px e o
    badge com ícone fica mais alto que o badge de texto na mesma fila. 16px + 3+3 de padding
    + 1+1 de borda = 24px exatos: com ícone ou sem, mede o mesmo. */
@@ -6341,7 +6341,11 @@ button.graph-node-body { cursor:pointer; }
 /* O número do passo que falta vai na cor do texto: na letra apagada, sobre este fundo, media 3,50:1. */
 .step:not(.step-done,.step-active,.step-error,.done,.active) .step-dot { background-color:var(--fill-3-solid); color:var(--foreground); }
 .avatar:not([class*="avatar-tone"],.avatar-count) { background-color:var(--fill-3-solid); }
-.graph-node-body { background-color:var(--fill-2-solid); }
+/* No escuro o mapa é o cartão, e a mistura sobre a página ficava a 1,04 dele: a base dali é o cartão. No claro, a de
+   antes. */
+:root,[data-theme] { --graph-node-base:var(--background); }
+[data-theme="dark"] { --graph-node-base:var(--card); }
+.graph-node-body { background-color:color-mix(in oklab,var(--foreground) 10%,var(--graph-node-base)); }
 .card-outline { border-color:color-mix(in oklab,var(--foreground) 10%,transparent); }
 /* O pino que se arrasta sobre a cor: branco por baixo e a cor numa bolinha por cima, 3 para dentro — o branco é
    DESENHO CHEIO, não aro; e a sombra o solta da trilha. */
@@ -6349,6 +6353,18 @@ button.graph-node-body { cursor:pointer; }
 .slider-color .slider-thumb::after,.color-area-thumb::after { content:""; position:absolute; inset:calc(3 * var(--border-width)); inline-size:auto; block-size:auto; border-radius:var(--radius-full); background:var(--color-checker) center/var(--space-2) var(--space-2); box-shadow:inset 0 0 0 var(--space-4) var(--slider-thumb-color,var(--color-area-thumb,var(--primary))); }
 /* Em pé, o miolo do botão de cor é o mesmo de deitado (a medida da alça comum em pé o esticava). */
 .slider-color[data-orientation="vertical"] .slider-thumb::after { inline-size:auto; block-size:auto; }
+/* A PEÇA QUE SOME NO FUNDO DA MESMA COR (item 28 da leva 7): só ali, o fundo da ADR-0072, o texto a 10%. No cartão
+   cinza (`inset`): o trilho do `Progress`, do `ProgressCircle` e do `Slider`, a etiqueta, a chave, o selo, o código e a
+   tecla. Dentro do cartão, da janela e da gaveta: o aviso, que é da cor deles. O selo de erro no cartão de erro ganha o
+   mesmo texto a 10% e a letra puxada para a do texto: com o vermelho puro ela ficava a 3,5 na Ember. */
+.card-inset { --badge-bg:var(--fill-2); }
+.segmented { --badge-bg:var(--fill-2); }
+.card-inset :is(.progress,.slider:not(.slider-color) .slider-track,.tag:not(.tag-surface,[data-selected]),.typography-code) { background-color:var(--fill-2); }
+.card-inset :is(.segmented,.kbd) { background-color:var(--fill-1); } /* com letra cinza em cima: a 10% ela ficava a 4,3 */
+.card-inset .progress-circle-track { stroke:var(--fill-2); }
+/* só nos cartões da cor do cartão: no de contorno, no de erro e no escolhido o aviso já aparecia; o amarelo fica como era */
+:is(.card:not(.card-inset,.card-outline,.card-fill-brand,.card-danger,.card-selected),.dialog,.drawer,.popover) .alert:not(.alert-soft) { background-color:var(--fill-2); }
+.card-danger .badge-danger { background-color:var(--fill-2); color:color-mix(in oklab,var(--danger-400) 60%,var(--foreground)); }
 
 /* ═══ A PALETA DA 1.0 — passo A (ADR-0083, 26/10/2026) ═══════════════════════════════════════════════════════════
    A proposta de cores que o Victor aprovou família por família em 25 e 26/10/2026: a base Zinco profundo, o destaque

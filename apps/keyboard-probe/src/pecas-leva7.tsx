@@ -6,9 +6,9 @@ import {createRoot} from "react-dom/client";
 import {
   Accordion, Alert, AureaProvider, Badge, Banner, Button, Card, CodeBlock, Code, Collapsible, ColorSwatch, Combobox,
   DataList, DateField, EmptyState, Field, Grid, Header, HealthMatrix, Icon, Input, InputGroup, InputGroupAddon,
-  InterAgentMessage, KPI, LogStream, MediaPlayer, MemoryLedger, MessageList, ModelUsage, MultiCombobox,
+  InterAgentMessage, Kbd, KPI, LogStream, MediaPlayer, MemoryLedger, MessageList, ModelUsage, MultiCombobox,
   NumberField, PasswordField, Progress, ProgressCircle, Radio, SegmentedControl, Select, Slider, Stack, Stepper, Switch, Table,
-  Tabs, Textarea, ThemeToggle, Toolbar, ToolbarButton, ToolbarGroup, TraceTimeline, TreeView,
+  Tabs, Textarea, TagGroup, Cluster, ThemeToggle, Toolbar, ToolbarButton, ToolbarGroup, TraceTimeline, TreeView,
 } from "@aurea-uds/react";
 import {Calendar} from "@aurea-uds/react/calendar";
 import {highlightCode} from "@aurea-uds/react/code-highlight";
@@ -228,8 +228,15 @@ const CASOS: Array<[string, () => ReactNode]> = [
     <Alert variant="warning">Spending is near the limit.</Alert>
     <Badge variant="danger">Failed</Badge>
     <p>Run <Code>pnpm build</Code> first.</p>
-    <SegmentedControl label="Billing" value="m" onChange={() => {}} items={[{value: "m", label: "Monthly"}, {value: "y", label: "Yearly"}]}/>
+    <SegmentedControl label="Billing" value="m" onChange={() => {}} items={[{value: "m", label: "Monthly"}, {value: "y", label: "Yearly", badge: "Save 20%"}]}/>
+    <Cluster gap={2}><Badge>Draft</Badge><Kbd>K</Kbd></Cluster>
+    <TagGroup label="Tags" items={[{id: "a", label: "Design"}, {id: "b", label: "News"}]}/>
   </Stack></Card>],
+  ["aviso-fica", () => <Stack gap={4}>
+    <Card variant="outline"><Alert variant="warning">Outline</Alert></Card>
+    <Card variant="danger"><Alert variant="warning">Danger</Alert></Card>
+  </Stack>],
+  ["some-perigo", () => <Card variant="danger"><Badge variant="danger">Error</Badge></Card>],
   ["some-cartao", () => <Card><Stack gap={4}>
     <Slider label="Volume" defaultValue={30}/>
     <Progress label="Upload" value={40} showValue/>
