@@ -2048,7 +2048,7 @@ const lugarDoMenu = section => {
   const areas = AREAS.map(([label, href, id]) => ({id, label, icon: AREA_NO_MENU[id][0], tone: AREA_NO_MENU[id][1],
     href: `./${section === "native" && id === "components" ? "native.html" : href}`, ...(id === atual ? {current: true} : {})}));
   return h("span", {id: "site-menu-root", className: "site-menu-lugar", "data-areas": JSON.stringify(areas),
-    "data-repo": REPO, "data-changelog": `${REPO}/blob/main/CHANGELOG.md`});
+    "data-repo": REPO, "data-changelog": "./releases.html"});
 };
 
 function topoDoSite(section) {
@@ -2186,7 +2186,8 @@ function rodapeDoSite() {
     h("nav", {className: "site-rodape-links", "aria-label": "Site footer"},
       // AUR-016 (P1, bancada de 14/12/2026): cada link é o `Button` terciário da Aurea (o mesmo de pílula com fundo ao passar
       // o mouse que o rodapé desenhava à mão), abrindo noutra aba como antes.
-      h(A.Button, {variant: "tertiary", size: "lg", href: `${REPO}/blob/main/CHANGELOG.md`, ...NOVA_ABA}, "Changelog"),
+      // Item 92: a página de versões, em inglês. O CHANGELOG do repositório é em português e grande demais para o GitHub mostrar.
+      h(A.Button, {variant: "tertiary", size: "lg", href: "./releases.html"}, "Changelog"),
       h(A.Button, {variant: "tertiary", size: "lg", href: `${REPO}/blob/main/LICENSE`, ...NOVA_ABA}, "License"),
       // Item 94: o que o site leva de outros, com a licença de cada um (gerado pelo `licencas-do-site.mjs` no `build:live`).
       h(A.Button, {variant: "tertiary", size: "lg", href: "./third-party-licenses.txt"}, "Third-party licenses"),

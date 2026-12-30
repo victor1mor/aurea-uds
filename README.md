@@ -25,7 +25,7 @@ Documentation, live examples and release notes: **[aureauds.dev](https://aureaud
 ## Install
 
 The packages are on the public npm registry under the `@aurea-uds` scope. The current version and what
-changed in each one are in the [CHANGELOG](CHANGELOG.md) and on the
+changed in each one are on the
 [release notes](https://aureauds.dev/releases.html). Before `1.0`, a minor version can include breaking
 changes; they are listed under "Breaking changes" in the release notes.
 

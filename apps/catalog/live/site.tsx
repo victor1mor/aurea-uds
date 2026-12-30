@@ -239,7 +239,7 @@ function MenuDoCelular() {
         h("div", {className: "site-menu-links"},
           // Para fora do site, em página nova, com o aviso escondido que o gerador põe na página (S-08, 05/11/2026).
           h(Button, {variant: "secondary", size: "lg", href: lugarDoMenu.dataset.repo, ...NOVA_ABA}, "GitHub"),
-          h(Button, {variant: "secondary", size: "lg", href: lugarDoMenu.dataset.changelog, ...NOVA_ABA}, "Changelog")),
+          h(Button, {variant: "secondary", size: "lg", href: lugarDoMenu.dataset.changelog}, "Changelog")),
         atual && !lugarDoMenu.closest(".site-home") && !matchMedia(COM_LATERAL).matches && h(ConteudoDaArea, {nomeDaArea: atual.label})))), lugarDoMenu);
 }
 // As marcas vêm do lugar do botão "Theme" (o gerador escreve as 13, com a cor dos tokens).
