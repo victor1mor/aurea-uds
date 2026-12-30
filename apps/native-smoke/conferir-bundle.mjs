@@ -31,7 +31,9 @@ const raiz = join(aqui, "..", "..");
 const saida = join(aqui, ".bundle-conferencia");
 
 const rn = join(raiz, "packages/native/node_modules/react-native");
-const dts = join(rn, "Libraries/Components/View/ViewAccessibility.d.ts");
+// Os tipos mudaram de lugar no React Native novo (`types_generated/`); o caminho antigo fica para versões anteriores.
+const dtsNovo = join(rn, "types_generated/Libraries/Components/View/ViewAccessibility.d.ts");
+const dts = [dtsNovo, join(rn, "Libraries/Components/View/ViewAccessibility.d.ts")].find((f) => existsSync(f)) ?? dtsNovo;
 const kt = join(rn, "ReactAndroid/src/main/java/com/facebook/react/uimanager/ReactAccessibilityDelegate.kt");
 for (const f of [dts, kt]) {
   if (!existsSync(f)) {
@@ -41,7 +43,7 @@ for (const f of [dts, kt]) {
 }
 const ts = new Set(
   [...readFileSync(dts, "utf8").match(/export type AccessibilityRole =\s*([\s\S]*?);/)[1]
-    .matchAll(/'([^']+)'/g)].map((m) => m[1]));
+    .matchAll(/["']([^"']+)["']/g)].map((m) => m[1]));  // o gerado usa aspas duplas; o antigo, simples
 const android = new Set(
   readFileSync(kt, "utf8").match(/public enum class AccessibilityRole \{([\s\S]*?);/)[1]
     .replace(/\n/g, "").split(",").map((w) => w.trim().toLowerCase()).filter(Boolean));
