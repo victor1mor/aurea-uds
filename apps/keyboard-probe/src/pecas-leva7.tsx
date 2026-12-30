@@ -146,22 +146,28 @@ const CASOS: Array<[string, () => ReactNode]> = [
   ]}/>],
   // ── 23 ──
   ["memoria", () => <MemoryLedger records={[
-    {id: "1", operation: "written", scope: "user", content: "Deploys happen on Fridays.", time: "10:18"},
+    {id: "1", operation: "recalled", scope: "procedural", content: "Deploys on Fridays are blocked", time: "10:18"},
   ]}/>],
   ["recado", () => <InterAgentMessage messages={[
-    {id: "1", from: "Curator", body: "Sharing the outline.", kind: "broadcast", time: "10:18"},
+    {id: "1", from: "Orchestrator", body: "Sharing the outline.", kind: "broadcast", time: "10:04"},
   ]}/>],
   ["dados", () => <Card><DataList items={[
     {term: "Amount due today", value: "USD 48.00"}, {term: "Charged every month after the trial", value: "USD 150.00"},
   ]}/></Card>],
   ["audio", () => <MediaPlayer kind="audio" title="Measuring instead of counting" subtitle="Episode 14 · Season 2"/>],
+  ["audio-receita", () => <div style={{["--media-h" as string]: "192px", ["--media-ar" as string]: "auto"}}><MediaPlayer kind="audio" title="Measuring instead of counting" subtitle="Episode 14 · Season 2"/></div>],
   ["audio-baixo", () => <div style={{["--media-h" as string]: "96px", ["--media-ar" as string]: "auto"}}><MediaPlayer kind="audio" title="Measuring instead of counting" subtitle="Episode 14 · Season 2"/></div>],
-  ["multi", () => <MultiCombobox items={[{value: "a", label: "Research and analysis"}, {value: "b", label: "Writing"}]} label="Teams" placeholder="Add a team" defaultValue={["a"]}/>],
+  ["multi", () => <div style={{display: "grid", gap: "var(--space-4)"}}>
+    <MultiCombobox items={[{value: "a", label: "Research and analysis"}, {value: "b", label: "Writing"}]} label="People" placeholder="Search…" onInputChange={() => {}}/>
+  </div>],
   ["kpi-moeda", () => <div style={{display: "flex", gap: "var(--space-4)"}}>
-    <div style={{inlineSize: 150}}><KPI label="Revenue" value={"R$ 12,400"} trend="+8% vs last month"/></div>
-    <div style={{inlineSize: 150}}><KPI label="Revenue" value={"R$ 12,400"} trend="+8% vs last month"/></div>
+    <div style={{inlineSize: 150}}><KPI label="Revenue" value={"R$\u00a012,400"} trend="+8% vs last month"/></div>
+    <div style={{inlineSize: 150}}><KPI label="Revenue" value={"R$\u00a012,400"} trend="+8% vs last month"/></div>
   </div>],
   ["kpi-grade", () => <Grid min="xs"><KPI label="Runs" value="1,284,120"/><KPI label="Rate" value="98.7%"/></Grid>],
+  ["kpi-fila", () => <div style={{display: "flex", gap: "var(--space-4)"}}>
+    <KPI label="Rate" value="98.7%"/><KPI label="Cost" value={"USD\u00a012.40"}/>
+  </div>],
   // ── 24 ──
   ["abas-em-pe", () => <Tabs label="Settings" orientation="vertical" value="p" onChange={() => {}} tabs={[
     {id: "p", label: "Profile", content: "Profile content"}, {id: "b", label: "Billing and invoices", content: "B"}, {id: "t", label: "Team", content: "T"},
@@ -192,7 +198,7 @@ const CASOS: Array<[string, () => ReactNode]> = [
     <Area dataKey="runs" name="Runs" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.2}/>
   </AreaChart></Chart>],
   // ── 27 ──
-  ["kpi-barras", () => <KPI label="Runs" value="1,284" bars={[
+  ["kpi-barras", () => <KPI variant="brand" label="Runs" value="1,284" bars={[
     {label: "Apr", amount: 920}, {label: "May", amount: 1100}, {label: "Jun", amount: 990}, {label: "Jul", amount: 1284},
   ]}/>],
   ["areas-de-texto", () => <Stack gap={3}>
@@ -240,7 +246,7 @@ const CASOS: Array<[string, () => ReactNode]> = [
 ];
 
 const LARGURAS: Record<string, number> = {
-  "memoria": 260, "recado": 260, "dados": 220, "audio": 557, "audio-baixo": 320, "multi": 261, "sanfona-lado": 340,
+  "memoria": 260, "recado": 260, "dados": 220, "audio": 557, "audio-receita": 557, "audio-baixo": 320, "multi": 245, "sanfona-lado": 340,
   "cabecalho": 900, "kpi-grade": 300, "grafico": 560, "grafico-area": 560, "amostras": 320, "mapa": 700,
 };
 

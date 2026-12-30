@@ -195,7 +195,8 @@ describe("7 · DataList com `layout`", () => {
     expect(estreito).toBeGreaterThan(0);
     expect(core.indexOf(".data-list.data-list-stacked {")).toBeGreaterThan(estreito);
     expect(regra(".data-list.data-list-stacked")).toContain("grid-template-columns:minmax(0,1fr)");
-    expect(regra(".data-list.data-list-inline")).toContain("grid-template-columns:minmax(0,max-content) minmax(0,1fr)");
+    // O termo leva no máximo a metade, para o valor (um número) não se partir — item 23 da leva 7.
+    expect(regra(".data-list.data-list-inline")).toContain("grid-template-columns:fit-content(50%) minmax(0,1fr)");
   });
 });
 

@@ -56,11 +56,11 @@ describe("as molas são tokens", () => {
 });
 
 describe("parado, o HTML é o de antes", () => {
-  it("o botão com texto é o <span> de sempre, e o KPI o <strong> de sempre", () => {
+  it("o botão com texto é o <span> de sempre, e o KPI o texto inteiro no <strong>", () => {
     const b = renderToStaticMarkup(<Button>Publish</Button>);
     expect(b).toContain("<span>Publish</span>");
     expect(b).not.toContain("text-swap-letter");
-    expect(renderToStaticMarkup(<KPI label="Revenue" value="$9,999" />)).toContain("<strong>$9,999</strong>");
+    expect(renderToStaticMarkup(<KPI label="Revenue" value="$9,999" />)).toMatch(/<strong class="kpi-value"[^>]*><span>\$9,999<\/span><\/strong>/);
   });
 });
 

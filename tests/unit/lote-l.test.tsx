@@ -31,9 +31,9 @@ describe("GAR-09 · o KPI sem as props novas continua igual", () => {
   // A marcação da 0.25.0, escrita aqui de propósito: quem já usa não pode ver diferença nenhuma.
   test("a marcação é a de antes, caractere por caractere", () => {
     expect(renderToStaticMarkup(<KPI label="Receita" value="R$ 1" trend="+8%" />))
-      .toBe('<div class="card kpi"><span class="muted">Receita</span><strong>R$ 1</strong><small>+8%</small></div>');
+      .toBe('<div class="card kpi"><span class="muted">Receita</span><strong class="kpi-value" style="--kpi-len:4;--kpi-word:2"><span>R$ 1</span></strong><small>+8%</small></div>');
     expect(renderToStaticMarkup(<KPI label="Receita" value="R$ 1" />))
-      .toBe('<div class="card kpi"><span class="muted">Receita</span><strong>R$ 1</strong></div>');
+      .toBe('<div class="card kpi"><span class="muted">Receita</span><strong class="kpi-value" style="--kpi-len:4;--kpi-word:2"><span>R$ 1</span></strong></div>');
   });
 });
 

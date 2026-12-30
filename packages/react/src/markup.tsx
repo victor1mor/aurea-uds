@@ -454,11 +454,17 @@ export interface KPIProps extends HTMLAttributes<HTMLDivElement>,RefAttributes<H
   countUp?:boolean;
 }
 // O NÚMERO QUE CONTA DO ZERO (o lote 151): o mesmo número que rola, dentro da contagem
-const contarAte=(texto:string)=><NumeroQueRola as="strong">{texto}</NumeroQueRola>;
 export function KPI({label,value,trend,direction,tone,directionLabel,variant="card",bars,defaultBar,countUp,className,...props}:KPIProps){
   const tom=direction?(tone??TOM_DA_DIRECAO[direction]):undefined;
   // OS NÚMEROS QUE ROLAM (o lote 124): o valor de texto ou número rola quando muda. Em repouso é o `<strong>` de sempre.
-  const miolo=<><RotuloQueEntra chave={label} valor={value}>{label}</RotuloQueEntra>{typeof value==="string"||typeof value==="number"?(countUp?<ContagemQueComeca valor={String(value)} render={contarAte}/>:<NumeroQueRola as="strong">{String(value)}</NumeroQueRola>):<strong>{value}</strong>}
+  // O NÚMERO NÃO SE PARTE NEM SAI DO CARTÃO (item 23 da leva 7): o `<strong>` é a caixa que se mede e o de dentro leva a letra,
+  // que encolhe quando o número não cabe (o `.kpi-value` da folha, só CSS). Ele precisa saber quantas letras tem o número e a
+  // maior palavra — o número só quebra no espaço comum, como antes.
+  const numero=(texto:string)=>{
+    const letras=[...texto].length,palavra=Math.max(...texto.split(" ").map(parte=>[...parte].length),1);
+    return <strong className="kpi-value" style={{"--kpi-len":letras,"--kpi-word":palavra} as React.CSSProperties}><NumeroQueRola as="span">{texto}</NumeroQueRola></strong>;
+  };
+  const miolo=<><RotuloQueEntra chave={label} valor={value}>{label}</RotuloQueEntra>{typeof value==="string"||typeof value==="number"?(countUp?<ContagemQueComeca valor={String(value)} render={numero}/>:numero(String(value))):<strong>{value}</strong>}
     {/* A VARIAÇÃO QUE ENTRA DO LADO DO NÚMERO (o lote 138b): quando ela muda, chega de baixo se subiu, de cima se desceu, e a
         largura acompanha com a mola. Em repouso é o `<small>` de sempre. */}
     {(trend||trend===0||direction)&&<TendenciaQueEntra chave={`${direction??""}|${typeof trend==="string"||typeof trend==="number"?trend:""}`} direcao={direction} className={direction?cx("kpi-trend",`kpi-trend-${direction}`,`kpi-tone-${tom}`):undefined}>

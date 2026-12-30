@@ -3508,6 +3508,11 @@ button.tag-main { cursor:pointer; }
 /* ADR-0077 (22/10/2026, decisão do Victor): o número do indicador na fonte de código, a IBM Plex Mono — como os
    valores no sistema que serviu de modelo. Os pesos publicados dela são 400, 500 e 600: o `strong` (700) usa o 600. */
 .kpi > strong { font-family:var(--font-code); font-size:var(--text-3xl); line-height:var(--leading-tight); font-variant-numeric:tabular-nums; }
+/* O número não se parte nem sai do cartão: não cabendo, a letra encolhe até a do texto. O `<strong>` é a caixa medida
+   (a largura dela, quando o cartão se ajusta ao conteúdo, é a do número inteiro na letra grande) e o de dentro leva a
+   letra — cada algarismo da Plex Mono ocupa 0,6 da letra. Só CSS: o KPI roda no servidor. */
+.kpi .kpi-value { display:block; container-type:inline-size; contain-intrinsic-inline-size:calc(var(--kpi-len) * .62em); }
+.kpi .kpi-value > * { display:block; font-size:clamp(var(--text-base), calc(100cqi / (var(--kpi-word) * .61)), 1em); }
 .kpi > small { font-size:var(--text-sm); }
 /* A TENDÊNCIA COM DIREÇÃO (GAR-09, ADR-0060, 09/10/2026): seta, palavra para o leitor de tela e cor,
    nunca a cor sozinha. A seta é o `trend-up`/`trend-down`/`minus` do Phosphor (o mesmo desenho do
@@ -3571,7 +3576,7 @@ button.tag-main { cursor:pointer; }
    max-content como máximo e não encolhe abaixo dele quando o contêiner aperta, e a sobra caiu de
    179px para 90px em vez de zerar. `minmax(0,max-content)` é o que encolhe: com espaço mede
    igual ao que media antes (nenhuma baseline mudou), sem espaço o termo quebra. */
-.data-list { display:grid; grid-template-columns:minmax(0,max-content) minmax(0,1fr); gap:var(--space-2) var(--space-6); margin:0; }
+.data-list { display:grid; grid-template-columns:fit-content(50%) minmax(0,1fr); gap:var(--space-2) var(--space-6); margin:0; }
 /* A palavra que não cabe QUEBRA dentro da célula (0.52.1, aprovado pela imagem em 01/11/2026): um nome de código longo
    (`window.Aurea.setTheme`) saía da célula, e numa coluna estreita a página rolava de lado. */
 .data-list dt { min-width:0; color:var(--muted-foreground); overflow-wrap:anywhere; }
@@ -3587,7 +3592,7 @@ button.tag-main { cursor:pointer; }
 /* `layout` (o AUD-1, grupo 4 — 27/11/2026): `stacked` empilha em toda largura; `inline` fica lado a lado em toda largura. Os
    dois moram DEPOIS da regra do estreito e com duas classes, para ganhar dela (a mídia não soma força). */
 .data-list.data-list-stacked { grid-template-columns:minmax(0,1fr); }
-.data-list.data-list-inline { grid-template-columns:minmax(0,max-content) minmax(0,1fr); }
+.data-list.data-list-inline { grid-template-columns:fit-content(50%) minmax(0,1fr); }
 /* Timeline: o trilho existia e o PONTO não — `.timeline-dot` media 0×0 (achado A13), então a
    linha do tempo saía com a régua e sem as marcas, e o <ol> ainda mostrava a numeração do
    navegador. Agora os dois derivam do MESMO token: o trilho fica a meio diâmetro do ponto, e
@@ -4197,6 +4202,11 @@ button.tag-main { cursor:pointer; }
 .media-overlay-title>div>span { display:block; color:var(--media-muted); font-size:var(--text-xs); }
 .media-player .badge { border-color:transparent; background:var(--media-track); color:var(--media-foreground); }
 .media-controls { position:absolute; inset:auto 0 0; z-index:3; display:grid; gap:var(--space-2); padding:var(--space-3); background:var(--media-scrim); color:var(--media-foreground); }
+/* Só no áudio: o nome e o episódio ficavam ATRÁS dos controles. Os controles descem para a linha de baixo, e o nome fica
+   na de cima; num tocador mais baixo que os dois, ele cresce (`--media-h` é o mínimo). No vídeo, nada muda. */
+.media-player:has(> .media-viewport > audio) { display:grid; grid-template-columns:minmax(0,1fr); grid-template-rows:1fr auto; }
+.media-player:has(> .media-viewport > audio) > .media-viewport { position:relative; padding-block:var(--space-3); }
+.media-player:has(> .media-viewport > audio) > .media-controls { position:static; }
 .media-seek { --media-played:34%; position:relative; height:20px; display:flex; align-items:center; }
 .media-seek-track { position:absolute; inset-inline:0; height:4px; overflow:hidden; border-radius:var(--radius-full); background:var(--media-track); pointer-events:none; }
 .media-seek-buffered,.media-seek-played { position:absolute; inset-block:0; inset-inline:0 auto; border-radius:inherit; }
@@ -5121,7 +5131,7 @@ button.tag-main { cursor:pointer; }
 .combobox-chip { display:inline-flex; align-items:center; gap:var(--space-1); padding-block:var(--space-1); padding-inline:var(--space-3) var(--space-1); background:var(--secondary); color:var(--foreground); border-radius:var(--radius-control); font-size:var(--text-sm); }
 .combobox-chip-remove { display:inline-flex; padding:0; border:0; background:transparent; color:var(--muted-foreground); border-radius:var(--radius-full); cursor:pointer; }
 @media (hover:hover) { .combobox-chip-remove:hover { color:var(--foreground); } }
-.combobox-chip-input { flex:1; min-width:6ch; height:var(--control-h-sm); border:0; background:transparent; padding:0 var(--space-1); color:var(--foreground); }
+.combobox-chip-input { flex:1; inline-size:6ch; min-width:6ch; height:var(--control-h-sm); border:0; background:transparent; padding:0 var(--space-1); color:var(--foreground); }
 .combobox-chip-input { font-size:var(--text-sm); }
 @media (width < 40em) { .combobox-chip-input { font-size:var(--text-base); } }
 .combobox-chip-input::placeholder { color:var(--subtle-foreground); }
@@ -5587,7 +5597,8 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .memory-ledger { display:grid; gap:var(--space-2); margin:0; padding:0; list-style:none; }
 .memory-entry { display:grid; gap:var(--space-1); padding:calc(var(--space-3) - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--card); }
 .memory-line { display:flex; flex-wrap:wrap; align-items:baseline; gap:var(--space-2); }
-.memory-content { flex:1; min-inline-size:0; }
+/* Uma largura de partida: não cabendo ao lado dos selos, o texto desce, em vez de encolher até ficar por cima da hora. */
+.memory-content { flex:1 1 calc(var(--space-16) * 2); min-inline-size:0; }
 .memory-time { flex:none; color:var(--muted-foreground); font-family:var(--font-code); font-size:var(--text-xs); }
 /* Esquecida continua NA LISTA, riscada: o livro-razão registra o lançamento, não o estado
    final. Sumir com a linha apaga exatamente o que se procura quando o agente para de
@@ -5604,7 +5615,8 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
    `InvocationPanel`, e pelo mesmo motivo — fundo colorido disputa leitura com o texto. */
 .agent-message[data-kind="error"] { border-color:transparent; background:var(--danger-bg); }
 .agent-message-line { display:flex; flex-wrap:wrap; align-items:center; gap:var(--space-2); }
-.agent-message-route { display:inline-flex; align-items:center; gap:var(--space-1); flex:1; min-inline-size:0; }
+/* O mesmo no recado: o caminho parte do tamanho dele, e o que não cabe desce. */
+.agent-message-route { display:inline-flex; flex-wrap:wrap; align-items:center; gap:var(--space-1); flex:1 1 auto; min-inline-size:0; }
 .agent-message-arrow { flex:none; color:var(--muted-foreground); }
 .agent-message-time { flex:none; color:var(--muted-foreground); font-family:var(--font-code); font-size:var(--text-xs); }
 .agent-message-body { margin:0; }
@@ -6138,6 +6150,8 @@ button.graph-node-body { cursor:pointer; }
 .media-player { container-type:inline-size; }
 @container (width <= 400px) {
   .media-controls { flex-wrap:wrap; overflow:visible!important; gap:var(--space-2); }
+  /* Os botões que não cabem numa linha (o volume saía cortado) descem. */
+  .media-control-row { flex-wrap:wrap; }
   .media-control { min-width:var(--target-min); min-height:var(--target-min); }
 }
 @media(pointer:coarse){
