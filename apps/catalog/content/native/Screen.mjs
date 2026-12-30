@@ -59,7 +59,7 @@ ${ITENS.map((n) => `    <Card><Text>${n}</Text></Card>`).join("\n")}
       code: `<Screen padded={false} edges={["top", "bottom"]}>
   <Stack>
     <Card><Text>Rent</Text></Card>
-    <Card><Text>Tolls</Text></Card>
+    <Card><Text>Internet</Text></Card>
   </Stack>
 </Screen>`,
       render: () => telefone(h(Screen, {padded: false, edges: ["top", "bottom"]},

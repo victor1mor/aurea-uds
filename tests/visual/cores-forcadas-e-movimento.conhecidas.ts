@@ -9,7 +9,7 @@ export const CONHECIDAS_CORES_FORCADAS: readonly string[] = [
   // calendário da Aurea, e o gatilho é a parada de Tab, com o foco à vista.
   "native-otpfield.html · foco · input.css-11aywtz.r-6taxm2 \"Card PIN\"",
   "native-otpfield.html · foco · input.css-11aywtz.r-6taxm2 \"Code sent by SMS\"",
-  "native-screen.html · foco · div.css-g5y9jx.r-150rngu \"FuelTollsParkingLunchHot\"",
+  "native-screen.html · foco · div.css-g5y9jx.r-150rngu \"RentInternetSoftwareLunc\"",
   // O lote 110 (26/11/2026) consertou as outras 56: o foco da web (7, com o do `RadioGroup` em cartão, que era da foto) e
   // os 49 estados (a regra do destaque do sistema, no `aurea.css` e no `altocontraste.tsx` do nativo).
 ];

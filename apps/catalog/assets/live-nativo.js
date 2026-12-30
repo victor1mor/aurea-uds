@@ -900,7 +900,7 @@ ${K5.map(e=>`    <Card><Text>${e}</Text></Card>`).join(`
 </Screen>`,peca:e=>G5((0,K.createElement)(A_,{background:e},(0,K.createElement)(Z,{weight:600},`background ${e}`)),`9rem`)}),{title:`Edge to edge`,description:`padded={false} drops the 16 around the content, for a list that runs from edge to edge; edges picks which sides keep the system inset.`,code:`<Screen padded={false} edges={["top", "bottom"]}>
   <Stack>
     <Card><Text>Rent</Text></Card>
-    <Card><Text>Tolls</Text></Card>
+    <Card><Text>Internet</Text></Card>
   </Stack>
 </Screen>`,render:()=>G5((0,K.createElement)(A_,{padded:!1,edges:[`top`,`bottom`]},(0,K.createElement)(H_,null,(0,K.createElement)(X_,null,(0,K.createElement)(Z,null,`Rent`)),(0,K.createElement)(X_,null,(0,K.createElement)(Z,null,`Internet`)))),`12rem`)},{title:`Pull to refresh`,description:`onRefresh with scroll: on a phone, dragging the top down calls it, and refreshing shows the indicator until the app says it is done. The browser has no pull gesture, so here the list only scrolls.`,code:`const [refreshing, setRefreshing] = useState(false);
 <Screen scroll onRefresh={reload} refreshing={refreshing}>
