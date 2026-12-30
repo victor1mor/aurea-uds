@@ -356,6 +356,24 @@ function CorpoDoBotao({
 }: ButtonProps & {semRecuo?: boolean}) {
   // Ocupado trava o toque como desativado, igual à web (`off = disabled || loading`), e o leitor ouve os dois.
   const disabled = !!desativadoPedido || loading;
+  // No navegador, o `disabled` do `react-native-web` põe `disabled` no `<button>`, e o foco do teclado cai no corpo da
+  // página. Ocupado, o botão fica no foco e não age, como na web: `aria-disabled` escrito no elemento (as props do
+  // `react-native-web` não deixam um sem o outro) e os toques sem efeito. No aparelho, nada muda.
+  const ocupadoNoNavegador = Platform.OS === "web" && loading && !desativadoPedido;
+  const botao = React.useRef<React.ComponentRef<typeof View> | null>(null);
+  // O `ref` do app, se ele passar um, continua chegando ao botão.
+  const refDoApp = (rest as {ref?: React.Ref<React.ComponentRef<typeof View>>}).ref;
+  const guardar = React.useCallback((no: React.ComponentRef<typeof View> | null) => {
+    botao.current = no;
+    if (typeof refDoApp === "function") refDoApp(no);
+    else if (refDoApp) (refDoApp as React.RefObject<unknown>).current = no;
+  }, [refDoApp]);
+  React.useLayoutEffect(() => {
+    if (!ocupadoNoNavegador) return;
+    const elemento = botao.current as unknown as {setAttribute: (nome: string, valor: string) => void; removeAttribute: (nome: string) => void} | null;
+    elemento?.setAttribute("aria-disabled", "true");
+    return () => elemento?.removeAttribute("aria-disabled");
+  }, [ocupadoNoNavegador]);
   // 0.71.0 (o D3, como a web e a referência): sem `appearance` nem `tone`, o botão é o principal (cheio, na marca). Quem
   // pede um dos eixos continua com o outro no de antes (cheio, neutro) — `appearance="ghost"` sozinho não vira amarelo.
   const appearance: AureaButtonAppearance = aparenciaPedida ?? "solid";
@@ -467,19 +485,21 @@ function CorpoDoBotao({
 
   return (
     <Pressable
-      disabled={disabled}
+      disabled={disabled && !ocupadoNoNavegador}
       onPress={segurar ? undefined : aoTocar}
       onPressIn={segurar?.onPressIn}
       onPressOut={segurar?.onPressOut}
       delayLongPress={segurar ? holdDuration * 4 : undefined}
       accessibilityRole="button"
       accessibilityLabel={nomeDoCirculo}
-      {...estadoAcessivel({disabled: !!disabled, pressed, ...(loading ? {busy: true} : null)})}
+      {...estadoAcessivel({disabled: ocupadoNoNavegador ? undefined : !!disabled, pressed, ...(loading ? {busy: true} : null)})}
       style={({pressed: tocando}) => [
         s.alvo, fullWidth && s.alvoLargura,
-        tocando && s.pressionado, disabled && s.inerte,
+        tocando && !disabled && s.pressionado, disabled && s.inerte,
       ]}
       {...rest}
+      {...(ocupadoNoNavegador ? {onPress: undefined, onPressIn: undefined, onPressOut: undefined, onLongPress: undefined} : null)}
+      ref={guardar}
       // Item 65: sem a dica, o leitor de tela dizia só "Delete, botão", e o toque não fazia nada. A frase do app fica na frente.
       {...(segurar ? {accessibilityHint: [rest.accessibilityHint?.replace(/\.$/, ""), strings.holdToConfirm].filter(Boolean).join(". ")} : null)}>
       {/* A caixa é a `View` de sempre; só o botão de segurar, que balança, usa a caixa animada. */}

@@ -2,6 +2,10 @@
 // `react-native-web`. Todo valor das props do tipo em exemplo (`api-surface-native.json`).
 import {createElement as h, useRef, useState} from "react";
 import {LinkButton, Stack, Text} from "../../../../packages/native/dist/index.js";
+import Bell from "../../../../packages/native/icons/bell.js";
+import BellFill from "../../../../packages/native/icons/bell-fill.js";
+import Star from "../../../../packages/native/icons/star.js";
+import StarFill from "../../../../packages/native/icons/star-fill.js";
 import {cada} from "../_eixos.mjs";
 
 const TONS = ["neutral", "brand", "info", "success", "warning", "danger"];
@@ -24,8 +28,8 @@ function Ligar() {
   const [notify, setNotify] = useState(false);
   const [starred, setStarred] = useState(true);
   return h(Stack, {align: "start"},
-    h(LinkButton, {pressed: notify, leadingIcon: notify ? "bell-fill" : "bell", onPress: () => setNotify(!notify)}, "Notify me"),
-    h(LinkButton, {pressed: starred, leadingIcon: starred ? "star-fill" : "star", onPress: () => setStarred(!starred)}, "Star"),
+    h(LinkButton, {pressed: notify, leadingIcon: notify ? BellFill : Bell, onPress: () => setNotify(!notify)}, "Notify me"),
+    h(LinkButton, {pressed: starred, leadingIcon: starred ? StarFill : Star, onPress: () => setStarred(!starred)}, "Star"),
     h(Text, {tone: "muted"}, `Notify me is ${notify ? "on" : "off"}. Star is ${starred ? "on" : "off"}.`));
 }
 
@@ -73,12 +77,17 @@ export default {
     {
       title: "On and off",
       description: "pressed makes the text button a toggle: true is on, false is off, and the screen reader says which. pressed paints nothing by itself, so the app fills the glyph when it is on. Notify me starts off, Star on; a tap flips each one.",
-      code: `const [notify, setNotify] = useState(false);
+      code: `import Bell from "@aurea-uds/native/icons/bell";
+import BellFill from "@aurea-uds/native/icons/bell-fill";
+import Star from "@aurea-uds/native/icons/star";
+import StarFill from "@aurea-uds/native/icons/star-fill";
+
+const [notify, setNotify] = useState(false);
 const [starred, setStarred] = useState(true);
 
 <Stack align="start">
-  <LinkButton pressed={notify} leadingIcon={notify ? "bell-fill" : "bell"} onPress={() => setNotify(!notify)}>Notify me</LinkButton>
-  <LinkButton pressed={starred} leadingIcon={starred ? "star-fill" : "star"} onPress={() => setStarred(!starred)}>Star</LinkButton>
+  <LinkButton pressed={notify} leadingIcon={notify ? BellFill : Bell} onPress={() => setNotify(!notify)}>Notify me</LinkButton>
+  <LinkButton pressed={starred} leadingIcon={starred ? StarFill : Star} onPress={() => setStarred(!starred)}>Star</LinkButton>
 </Stack>`,
       render: () => h(Ligar),
     },
