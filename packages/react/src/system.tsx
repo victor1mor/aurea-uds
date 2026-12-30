@@ -129,7 +129,26 @@ function useEixoDoDocumento<T extends string>(attr:"theme"|"density",controlado:
 }
 // Toast: use useToast() dentro do AureaProvider e chame add({title,description,type}).
 export type AureaToastType="info"|"success"|"warning"|"danger";
-export const useToast=()=>BaseToast.useToastManager();
+// O gerente é o do motor, com o `type` fechado (item 79, 30/12/2026): no motor ele é `string`, e um tipo escrito errado
+// compilava. `loading` e `error` são os nomes do `promise()`, que a pele também desenha.
+type TipoDoAviso=AureaToastType|"loading"|"error";
+type ComTipo<O>=Omit<O,"type">&{type?:TipoDoAviso};
+type Motor=ReturnType<typeof BaseToast.useToastManager>;
+type Aviso=ComTipo<Motor["toasts"][number]>;
+type Novo=ComTipo<Parameters<Motor["add"]>[0]>;
+type Mudanca=ComTipo<Exclude<Parameters<Motor["update"]>[1],Function>>;
+interface Gerente{
+  toasts:Aviso[];
+  add:(options:Novo)=>string;
+  close:(toastId?:string)=>void;
+  update:(toastId:string,options:Mudanca|((prevToast:Aviso)=>Mudanca))=>void;
+  promise:<Value>(promise:Promise<Value>,options:{
+    loading:string|Mudanca;
+    success:string|Mudanca|((result:Value)=>string|Mudanca);
+    error:string|Mudanca|((error:any)=>string|Mudanca);
+  })=>Promise<Value>;
+}
+export const useToast=():Gerente=>BaseToast.useToastManager() as Gerente;
 
 // useAureaTheme (M7): ler e trocar os DOIS eixos que a Aurea põe no <html> — `data-theme` e
 // `data-density`. Até aqui só existia `window.Aurea.setTheme` no `aurea.js`, que é vanilla: em
