@@ -93,8 +93,11 @@ writeFileSync(join(saidaDir, "props.js"), CABECALHO + "export {};\n");
 
 writeFileSync(join(saidaDir, "index.js"),
   CABECALHO
-  + `//\n// This barrel is NOT the documented way: it brings all ${barril.length} icons into the bundle unless Metro tree\n`
-  + "// shaking (experimental, production only) is on. The way that needs no configuration is the deep path:\n"
+  // o aviso fica em português aqui (o check 38 do validador e o `native-lote0` o cobram) e sai em inglês no pacote
+  // (`scripts/limpar-no-pacote.mjs`, no `prepack`)
+  + `//\n// ⚠ ESTE BARRIL NÃO É A FORMA DOCUMENTADA. Ele traz os ${barril.length} ícones ao grafo do bundler\n`
+  + "// a menos que o tree-shaking do Metro (experimental, três flags, só em produção) esteja\n"
+  + "// ligado. A forma que não depende de configuração alheia é o caminho profundo:\n"
   + "//\n//     import Plus from \"@aurea-uds/native/icons/plus\";\n//\n"
   + barril.map(({nome, comp}) => `export {default as ${comp}} from "./${nome}.js";`).join("\n") + "\n");
 writeFileSync(join(saidaDir, "index.d.ts"),

@@ -60,6 +60,8 @@
     "NOTICE"
   ],
   "scripts": {
+    "prepack": "node ../../scripts/limpar-no-pacote.mjs icons",
+    "postpack": "node ../../scripts/limpar-no-pacote.mjs icons --voltar",
     "build": "node build-icons-native.mjs && tsc",
     "build:icons": "node build-icons-native.mjs"
   },

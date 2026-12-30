@@ -1,7 +1,7 @@
 // O que vai ao npm (item 77): o editor de quem instala mostra o texto em inglês das fichas, e nada do processo de quem
 // escreve a biblioteca (comentários internos, nomes, lotes, decisões) viaja no pacote. Lê os pacotes já montados.
 import {describe, expect, test} from "vitest";
-import {copyFileSync, mkdtempSync, readFileSync, readdirSync} from "node:fs";
+import {copyFileSync, mkdtempSync, readFileSync, readdirSync, writeFileSync} from "node:fs";
 import {tmpdir} from "node:os";
 import {join} from "node:path";
 import {limpar, voltar} from "../../scripts/limpar-no-pacote.mjs";
@@ -66,6 +66,22 @@ describe("o que vai ao npm", () => {
     expect(ler(join(pasta, "aurea.tokens.json"))).toBe(antes);
   });
 
+  test("os ícones do nativo: o aviso do barril sai em inglês no pacote, e o arquivo volta", () => {
+    expect(JSON.parse(ler("packages/native/package.json")).scripts.prepack).toContain("limpar-no-pacote.mjs icons");
+    const pasta = mkdtempSync(join(tmpdir(), "aurea-icones-"));
+    copyFileSync("packages/native/icons/index.js", join(pasta, "index.js"));
+    const antes = ler(join(pasta, "index.js"));
+    limpar(pasta);
+    const publicado = ler(join(pasta, "index.js"));
+    const icones = antes.match(/^export \{default as /gm)!.length;
+    expect(publicado).toContain(`This barrel is NOT the documented way: it brings all ${icones} icons`);
+    expect(trechosDeComentario(publicado).filter((t) => PORTUGUES.test(t) || PROCESSO.test(t))).toEqual([]);
+    // as exportações são as mesmas
+    expect(publicado.slice(publicado.indexOf("export "))).toBe(antes.slice(antes.indexOf("export ")));
+    voltar(pasta);
+    expect(ler(join(pasta, "index.js"))).toBe(antes);
+  });
+
   test("core: o empacotador tira os comentários da folha e do script, e devolve os arquivos como eram", () => {
     const manifesto = JSON.parse(ler("packages/core/package.json"));
     expect(manifesto.scripts.prepack).toContain("limpar-no-pacote.mjs dist");
@@ -87,5 +103,26 @@ describe("o que vai ao npm", () => {
     expect(regras(css)).toBe(regras(antes[0]));
     voltar(pasta);
     expect(["aurea.css", "aurea.js"].map((f) => ler(join(pasta, f)))).toEqual(antes);
+  });
+
+  test("uma limpeza interrompida: o original guardado volta, e não o arquivo limpo", () => {
+    const pasta = mkdtempSync(join(tmpdir(), "aurea-meio-")), arquivo = join(pasta, "aurea.js");
+    writeFileSync(arquivo, "// nota\nvar a = 1;\n");
+    limpar(pasta); // parou aqui, sem o `--voltar`
+    limpar(pasta);
+    voltar(pasta);
+    expect(ler(arquivo)).toBe("// nota\nvar a = 1;\n");
+  });
+
+  test("uma limpeza interrompida e uma montagem nova: o arquivo velho nunca volta", () => {
+    for (const comLimpeza of [true, false]) {
+      const pasta = mkdtempSync(join(tmpdir(), "aurea-velho-")), arquivo = join(pasta, "aurea.js");
+      writeFileSync(arquivo, "// antiga\nvar a = 1;\n");
+      limpar(pasta); // parou aqui
+      writeFileSync(arquivo, "// nova\nvar a = 2;\n");
+      if (comLimpeza) limpar(pasta);
+      voltar(pasta);
+      expect(ler(arquivo), comLimpeza ? "limpar e voltar" : "só voltar").toBe("// nova\nvar a = 2;\n");
+    }
   });
 });

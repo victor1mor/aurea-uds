@@ -1,8 +1,9 @@
-// O QUE O EMPACOTADOR LIMPA (item 77, 30/12/2026). No repositório, três arquivos publicados guardam os comentários de quem
+// O QUE O EMPACOTADOR LIMPA (item 77, 30/12/2026). No repositório, alguns arquivos publicados guardam o texto de quem
 // escreve a biblioteca, e têm de guardar: `core/dist/aurea.css` é a folha legível que o validador confere byte a byte,
 // `core/dist/aurea.js` é a cópia do `src`, e `tokens/src/aurea.tokens.json` é a fonte dos tokens, com o `$description`
-// contando como cada um foi decidido. Quem limpa é o empacotador: o `prepack` do pacote tira, e o `postpack` devolve os
-// arquivos como eram. Os caminhos e os nomes no pacote são os mesmos.
+// contando como cada um foi decidido; e
+// `native/icons/index.js` leva o aviso que o validador cobra em português. Quem limpa é o empacotador: o `prepack` do
+// pacote tira, e o `postpack` devolve os arquivos como eram. Os caminhos e os nomes no pacote são os mesmos.
 //
 // Uso: node scripts/limpar-no-pacote.mjs <pasta> [--voltar]   (limpa, na pasta, os arquivos destes nomes que ela tiver)
 import {createHash} from "node:crypto";
@@ -28,25 +29,45 @@ export function tokensSemNotas(json) {
   return JSON.stringify(limpo(JSON.parse(json), 0), null, 2) + "\n";
 }
 
-const LIMPEZAS = [["aurea.css", folhaSemComentarios], ["aurea.js", semComentarios], ["aurea.tokens.json", tokensSemNotas]];
+/** O aviso do barril dos ícones do nativo, em inglês. */
+export function barrilEmIngles(js) {
+  const quantos = (js.match(/^export \{default as /gm) ?? []).length;
+  return js.replace(/\/\/ ⚠ ESTE BARRIL[\s\S]*?(?=^export )/m,
+    `// This barrel is NOT the documented way: it brings all ${quantos} icons into the bundle unless Metro tree shaking\n`
+    + "// (experimental, production only) is on. The way that needs no configuration is the deep path:\n"
+    + "//\n//     import Plus from \"@aurea-uds/native/icons/plus\";\n//\n");
+}
+
+const LIMPEZAS = [["aurea.css", folhaSemComentarios], ["aurea.js", semComentarios], ["aurea.tokens.json", tokensSemNotas],
+  ["index.js", barrilEmIngles]];
 const guardado = (arquivo) => join(tmpdir(), `aurea-antes-do-pacote-${createHash("sha1").update(arquivo).digest("hex")}`);
+
+// A cópia guardada só vale enquanto o arquivo do repositório é a versão LIMPA dela (um empacotamento interrompido). Se o
+// arquivo mudou (uma montagem nova, uma edição), a cópia é velha: devolvê-la apagaria o trabalho, calado.
+function original(arquivo, limpeza, atual) {
+  if (!existsSync(guardado(arquivo))) return null;
+  const copia = readFileSync(guardado(arquivo), "utf8");
+  return limpeza(copia) === atual ? copia : null;
+}
 
 export function limpar(dist) {
   for (const [nome, limpeza] of LIMPEZAS) {
     const arquivo = resolve(dist, nome);
     if (!existsSync(arquivo)) continue;
-    const antes = readFileSync(arquivo, "utf8");
-    // uma limpeza interrompida já deixou o original guardado: não o troque pelo arquivo limpo
-    if (!existsSync(guardado(arquivo))) writeFileSync(guardado(arquivo), antes);
+    const atual = readFileSync(arquivo, "utf8");
+    const antes = original(arquivo, limpeza, atual) ?? atual;
+    writeFileSync(guardado(arquivo), antes);
     writeFileSync(arquivo, limpeza(antes));
   }
 }
 
 export function voltar(dist) {
-  for (const [nome] of LIMPEZAS) {
+  for (const [nome, limpeza] of LIMPEZAS) {
     const arquivo = resolve(dist, nome);
     if (!existsSync(guardado(arquivo))) continue;
-    writeFileSync(arquivo, readFileSync(guardado(arquivo), "utf8"));
+    const antes = existsSync(arquivo) ? original(arquivo, limpeza, readFileSync(arquivo, "utf8")) : null;
+    if (antes === null) console.warn(`limpar-no-pacote: ${arquivo} mudou depois da limpeza; fica como está`);
+    else writeFileSync(arquivo, antes);
     unlinkSync(guardado(arquivo));
   }
 }
