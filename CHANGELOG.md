@@ -17,6 +17,12 @@ em inglês e ficam como estão: são registro.
 
 ## [Unreleased]
 
+### O registro da 0.119.0 (30/12/2026)
+
+- **A 0.119.0 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #224: nenhum componente e
+  nenhuma frase novos.
+- Não muda nenhum pacote publicado.
+
 ### O registro da 0.118.0 (29/12/2026)
 
 - **A 0.118.0 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #223: nenhum componente e
@@ -561,6 +567,9 @@ como deveria funcionar"*.
 ---
 
 ## [0.119.0] — 2026-12-30
+
+✅ **Publicada em 30/12/2026, entre 10:21 e 10:22 (Brasília, medido no npm: `native`, `react` e `contracts` às 10:21, depois `core`, `fonts`,
+`icons` e `tokens` às 10:22), pela publicação em etapa, da junção do pedido #224** (`d9ceed2a9`).
 
 **A terceira e última parte dos consertos da verificação de prontidão da 1.0** (27/12/2026): cinco nas peças e o resto no site. O que
 muda na tela foi aprovado pelo Victor na mostra, em 30/12/2026.
