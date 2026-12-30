@@ -75,6 +75,17 @@ describe("as etapas num telefone", () => {
     expect(__instancias("View").map((v) => plano(v.style)).some((e) => e.flexWrap === "wrap")).toBe(false);
   });
 
+  it("nomes que cabem cada um na sua coluna, mas encostam no do lado, também dão lugar ao da etapa atual", () => {
+    const quatro = [{label: "Cart", state: "done" as const}, {label: "Payment", state: "active" as const},
+      {label: "Shipping"}, {label: "Confirm"}];
+    const tela = desenhar(quatro as never);
+    medir(256);  // colunas de 64: "Shipping" (61) cabe na dele, mas fica a 6,5 de "Payment" (54) — menos que o vão de 8
+    __limpar();
+    tela.rerender(peca(quatro as never));
+    const nomes = __instancias("Text").filter((t) => !t.onLayout).map((t) => String(t.children));
+    expect(nomes.filter((n) => quatro.some((p) => p.label === n))).toEqual(["Payment"]);
+  });
+
   it("controle: em pé nada muda", () => {
     render(<AureaProvider><Stepper items={passos} label="Passos" orientation="vertical" /></AureaProvider>);
     medir(200);

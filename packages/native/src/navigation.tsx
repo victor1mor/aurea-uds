@@ -1252,8 +1252,13 @@ export function Stepper({
     typeof it.optional === "string" ? {chave: `o${n}`, texto: it.optional, nota: true} : null,
   ].filter((r) => r != null));
   const palavra = (texto: string) => texto.split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), "");
+  // E entre um nome e o do lado sobra pelo menos `space2`: cabendo cada um na sua coluna, dois compridos vizinhos ainda se
+  // encostavam ("PaymentShipping"). O nome ocupa a largura dele, até a da coluna (o que quebra em duas linhas).
+  const ocupa = (n: number) => Math.min(colunaLargura, Math.max(medidas[`in${n}`] ?? 0, medidas[`io${n}`] ?? 0));
   const nomesNaoCabem = !emPe && colunaLargura > 0
-    && rotulos.some((r) => (medidas[`p${r.chave}`] ?? 0) > colunaLargura + 0.5);
+    && (rotulos.some((r) => (medidas[`p${r.chave}`] ?? 0) > colunaLargura + 0.5)
+      || items.some((_, n) => n + 1 < items.length && ocupa(n) && ocupa(n + 1)
+        && colunaLargura - (ocupa(n) + ocupa(n + 1)) / 2 < t.size.space2));
   const atualDaLinha = [
     items.findIndex((it) => it.state === "active"), items.findIndex((it) => it.state === "error"),
     items.findIndex((it) => (it.state ?? "default") !== "done"), items.length - 1,

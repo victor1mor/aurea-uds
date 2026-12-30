@@ -45,6 +45,62 @@ test("as etapas que não cabem mostram só o nome da atual, dentro da peça, e a
   for (const w of m.larguras) expect(w).toBeGreaterThan(40);
 });
 
+// A AUDITORIA DA LEVA 7 (30/12/2026): a prova de cima media nome POR CIMA de nome, e "PaymentShipping" passava com 1,3
+// ponto entre um e outro. Aqui o vão entre nomes vizinhos é exigido (8, o `space2`), medido no TEXTO, em toda trilha
+// deitada da página.
+for (const tela of [360, 390, 430]) {
+  test(`a ${tela}, nenhum nome de etapa encosta no do lado, e os três curtos continuam à vista`, async ({page: p, baseURL}) => {
+    await p.setViewportSize({width: tela, height: 900});
+    await p.goto(`${baseURL}/apps/catalog/native-stepper.html`, {waitUntil: "networkidle"});
+    await p.evaluate(() => document.querySelectorAll("details").forEach((d) => ((d as HTMLDetailsElement).open = true)));
+    const exemplos = await p.locator('[data-vivo-nativo^="Stepper:"]').evaluateAll((els) => els.map((e) => e.getAttribute("data-vivo-nativo")!));
+    expect(exemplos.length).toBeGreaterThan(5);
+    const colados: string[] = [];
+    const porTrilha: string[][] = [];
+    for (const exemplo of exemplos) {
+      const previa = await acender(p, exemplo);
+      await p.waitForTimeout(500);
+      const trilhas = await previa.evaluate((el) => {
+        const seVe = (d: Element | null): boolean => !d || d === el || (getComputedStyle(d).opacity !== "0" && seVe(d.parentElement));
+        return [...el.querySelectorAll('[role="list"]')].map((lista) => {
+          const passos = [...lista.querySelectorAll('[role="listitem"]')].map((i) => i.getBoundingClientRect());
+          // Só a trilha deitada: em pé, os passos ficam um embaixo do outro.
+          if (passos.length < 2 || Math.abs(passos[1].top - passos[0].top) > 1) return null;
+          const textos: {t: string; left: number; right: number; top: number; bottom: number}[] = [];
+          const nos = document.createTreeWalker(lista, NodeFilter.SHOW_TEXT);
+          for (let no = nos.nextNode(); no; no = nos.nextNode()) {
+            const t = (no.textContent ?? "").trim();
+            if (!t || /^\d+$/.test(t) || !seVe(no.parentElement)) continue;
+            const faixa = document.createRange();
+            faixa.selectNodeContents(no);
+            // Os pedaços de uma mesma linha do mesmo texto (a palavra e o espaço) viram uma caixa só; a cópia que a nota
+            // que sobe põe por cima dela mesma conta uma vez.
+            const linhas = new Map<number, {left: number; right: number; top: number; bottom: number}>();
+            for (const r of faixa.getClientRects()) {
+              if (r.width <= 0) continue;
+              const l = linhas.get(Math.round(r.top));
+              if (l) { l.left = Math.min(l.left, r.left); l.right = Math.max(l.right, r.right); }
+              else linhas.set(Math.round(r.top), {left: r.left, right: r.right, top: r.top, bottom: r.bottom});
+            }
+            for (const l of linhas.values()) if (!textos.some((x) => x.t === t && Math.abs(x.left - l.left) < 1 && Math.abs(x.top - l.top) < 1))
+              textos.push({t, ...l});
+          }
+          return textos;
+        }).filter((x) => x !== null);
+      });
+      for (const textos of trilhas) {
+        porTrilha.push(textos.map((x) => x.t));
+        for (const a of textos) for (const b of textos) {
+          const mesmaLinha = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top) > 2;
+          if (a !== b && mesmaLinha && a.left <= b.left && b.left - a.right < 7.5) colados.push(`${exemplo} ${a.t}|${b.t} ${(b.left - a.right).toFixed(1)}`);
+        }
+      }
+    }
+    expect(colados).toEqual([]);
+    expect(porTrilha.some((n) => ["Account", "Profile", "Review"].every((x) => n.includes(x)))).toBe(true);
+  });
+}
+
 // O `NumberField` já cabe desde a 0.119.0 (o exemplo passou a esticar a coluna): esta prova só guarda, e passa nela também.
 test("o campo de número cabe no telefone em todos os tamanhos", async ({page: p, baseURL}) => {
   await abrir(p, baseURL, "native-numberfield");
