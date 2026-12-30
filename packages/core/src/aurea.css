@@ -4020,6 +4020,10 @@ button.tag-main { cursor:pointer; }
    elementos: `.chart .chart-cursor` (0,2,0) vence `.chart svg line` (0,1,2). Em gráfico de linha
    o cursor é <line> e em barra é <rect>, então a regra dá stroke E fill — cada um usa o seu. */
 .chart .chart-cursor { stroke:var(--border-strong); fill:var(--secondary); }
+/* A coluna sob o mouse é só o fundo (sem linha, ADR-0072); o traço fica no cursor de linha. */
+.chart .recharts-rectangle.chart-cursor { stroke:none; }
+/* O nome da ponta do eixo não é cortado: o motor mede a letra sem esta folha, e ele passa um fio da borda do desenho. */
+.chart .recharts-surface { overflow:visible; }
 /* ── O LOTE 151: OS GRÁFICOS E AS TABELAS COM VIDA (a leva 147 a 152; ADR-0096) ──────────────────────────────────────
    O DESTAQUE QUE VIAJA (`viajarDestaque`, no `vida-graficos-client.tsx`): um fundo só, por cima, na cor do destaque
    translúcida, sai da caixa de antes e chega à nova com a mola firme (o JavaScript escreve o caminho); quem chega esconde o

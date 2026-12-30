@@ -46,7 +46,7 @@
       "name": "payload",
       "type": "Array<{value, color}>",
       "default": "the series, in the engine's order",
-      "description": "The entries to list. Worth passing: as of recharts 3.10.1 the engine sorts its own payload alphabetically by dataKey, so the legend does not follow the order the series were declared in. This prop is the way to fix that from the outside."
+      "description": "The entries to list. Without it, the legend lists the series of the chart in the order they are declared. Pass it to choose the entries or their order yourself."
     },
     {
       "name": "verticalAlign",

@@ -14,7 +14,7 @@ import {Calendar} from "@aurea-uds/react/calendar";
 import {highlightCode} from "@aurea-uds/react/code-highlight";
 import {Chart, ChartLegend, ChartTooltip} from "@aurea-uds/react/chart";
 import {DependencyGraph} from "@aurea-uds/react/graph";
-import {AreaChart, Area, BarChart, Bar, CartesianGrid, XAxis, YAxis, Tooltip, Legend} from "recharts";
+import {AreaChart, Area, BarChart, Bar, CartesianGrid, XAxis, YAxis} from "recharts";
 import "@aurea-uds/core/css";
 import "../../../packages/fonts/dist/fonts.css";
 import "../../../node_modules/@xyflow/react/dist/base.css";
@@ -190,11 +190,11 @@ const CASOS: Array<[string, () => ReactNode]> = [
   ["quieto", () => <Stack gap={2} align="start"><Button variant="tertiary" quiet leading="sun">Theme</Button></Stack>],
   // ── 26 ──
   ["grafico", () => <Chart label="Runs per month"><BarChart data={MESES}>
-    <CartesianGrid vertical={false}/><XAxis dataKey="m"/><YAxis/><Tooltip content={<ChartTooltip/>}/><Legend content={<ChartLegend/>}/>
+    <CartesianGrid vertical={false}/><XAxis dataKey="m"/><YAxis/><ChartTooltip/><ChartLegend/>
     <Bar dataKey="runs" name="Runs" fill="var(--chart-1)"/><Bar dataKey="errors" name="Errors" fill="var(--chart-2)"/>
   </BarChart></Chart>],
   ["grafico-area", () => <Chart label="Runs over time"><AreaChart data={MESES}>
-    <CartesianGrid vertical={false}/><XAxis dataKey="m"/><YAxis/><Tooltip content={<ChartTooltip/>}/>
+    <CartesianGrid vertical={false}/><XAxis dataKey="m" tickLine={false} axisLine={false}/><ChartTooltip/>
     <Area dataKey="runs" name="Runs" stroke="var(--chart-1)" fill="var(--chart-1)" fillOpacity={0.2}/>
   </AreaChart></Chart>],
   // ── 27 ──
