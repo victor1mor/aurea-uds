@@ -3952,7 +3952,7 @@ button.tag-main { cursor:pointer; }
    log e a cor primária da Aurea são duas intenções, e ficavam indistinguíveis. `text-transform`
    porque o React passa o valor em minúsculas (é ele que casa a regra) e o nível tem de LER como
    nível. */
-.log-line { display:grid; grid-template-columns:86px 72px minmax(0,1fr); gap:var(--space-3); padding:3px 0; } .log-time { color:var(--subtle-foreground); } .log-level { color:var(--primary); text-transform:uppercase; } .log-level.info { color:var(--info-400); } .log-level.warn { color:var(--warning-400); } .log-level.error { color:var(--danger-400); }
+.log-line { display:grid; grid-template-columns:86px 72px minmax(0,1fr); gap:var(--space-3); padding:3px 0; } .log-time { color:var(--subtle-foreground); } .log-level { color:var(--muted-foreground); text-transform:uppercase; } .log-level.info { color:var(--info-400); } .log-level.warn { color:var(--warning-400); } .log-level.error { color:var(--danger-400); }
 
 /* ========================================================================== */
 /* 05. GRÁFICOS E VISUALIZAÇÃO                                                 */
@@ -6282,7 +6282,12 @@ button.graph-node-body { cursor:pointer; }
 .badge-primary.badge-outline:not(:where([data-brand="ember"],[data-brand="ember"] *)) { color:var(--badge-accent); }
 /* O registro ganhou o fundo dos campos; o nível `info` (o azul) caía a 4,08:1 sobre ele no claro. A mesma letra 20% para o texto. */
 .log-stream .log-level.info { color:color-mix(in oklab,var(--info-400) 80%,var(--foreground)); }
-.step:not(.step-done,.step-active,.step-error,.done,.active) .step-dot { background-color:var(--fill-3-solid); }
+/* O mesmo para o atenção e o erro, que no claro da marca de fundo quente ficavam em 4,15 e 4,36. Um nível sem cor própria
+   (debug, trace) usa a letra apagada da regra `.log-level`: era o amarelo, a 1,41:1. */
+.log-stream .log-level.warn { color:color-mix(in oklab,var(--warning-400) 80%,var(--foreground)); }
+.log-stream .log-level.error { color:color-mix(in oklab,var(--danger-400) 80%,var(--foreground)); }
+/* O número do passo que falta vai na cor do texto: na letra apagada, sobre este fundo, media 3,50:1. */
+.step:not(.step-done,.step-active,.step-error,.done,.active) .step-dot { background-color:var(--fill-3-solid); color:var(--foreground); }
 .avatar:not([class*="avatar-tone"],.avatar-count) { background-color:var(--fill-3-solid); }
 .graph-node-body { background-color:var(--fill-2-solid); }
 .card-outline { border-color:color-mix(in oklab,var(--foreground) 10%,transparent); }

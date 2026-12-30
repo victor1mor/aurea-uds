@@ -136,8 +136,8 @@ export default {
       title: "Quiet",
       description: "The muted letter, one step smaller: a secondary control that sits beside the main ones without "
         + "competing, like the Theme button at the top of this site.",
-      code: '<Button size="sm" variant="ghost" quiet leadingIcon="paint-bucket">Theme</Button>',
-      render: () => h("div", {style: row}, h(Button, {size: "sm", variant: "ghost", quiet: true, leadingIcon: "paint-bucket"}, "Theme")),
+      code: '<Button size="sm" variant="tertiary" quiet leadingIcon="paint-bucket">Theme</Button>',
+      render: () => h("div", {style: row}, h(Button, {size: "sm", variant: "tertiary", quiet: true, leadingIcon: "paint-bucket"}, "Theme")),
     },
     {
       title: "Finishes",

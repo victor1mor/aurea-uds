@@ -55,7 +55,7 @@ function Controles() {
     <DateField label="Date" defaultValue={new Date(2026, 7, 12)}/>
     <Tabs label="Sections" value="a" onChange={() => {}} tabs={[{id: "a", label: "Overview", content: "x"}, {id: "b", label: "Activity", content: "y"}]}/>
     <SegmentedControl label="Period" value="d" onChange={() => {}} items={[{value: "d", label: "Day"}, {value: "w", label: "Week"}]}/>
-    <Stepper items={[{label: "Account", state: "complete"}, {label: "Profile", state: "current"}, {label: "Done"}]}/>
+    <Stepper items={[{label: "Account", state: "done"}, {label: "Profile", state: "active"}, {label: "Done"}]}/>
     <TreeView label="Files" defaultExpandedIds={["s"]} items={[{id: "s", label: "src", children: [{id: "i", label: "index.ts"}]}]}/>
     <Radio name="r" label="Radio option"/>
     <Switch label="Switch option"/>
@@ -172,7 +172,7 @@ const CASOS: Array<[string, () => ReactNode]> = [
     <ToolbarGroup label="View"><ToolbarButton>Zoom</ToolbarButton><ToolbarButton>Fit</ToolbarButton></ToolbarGroup>
   </Toolbar>],
   // ── 25 ──
-  ["etapas", () => <Stepper items={[{label: "Account", state: "complete"}, {label: "Profile", state: "current"}, {label: "Billing"}, {label: "Done"}]}/>],
+  ["etapas", () => <Stepper items={[{label: "Account", state: "done"}, {label: "Profile", state: "active"}, {label: "Billing"}, {label: "Done"}]}/>],
   ["registro", () => <LogStream lines={[
     {time: "10:18:00", level: "info", text: "Started"}, {time: "10:18:01", level: "warn", text: "Slow answer"},
     {time: "10:18:02", level: "error", text: "Timeout"}, {time: "10:18:03", level: "debug", text: "Retry 1"},
