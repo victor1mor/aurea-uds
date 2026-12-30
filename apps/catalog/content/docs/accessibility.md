@@ -38,24 +38,24 @@ Contrast is checked on the color the browser actually paints, after every token 
 - **axe** runs on every page of this site, in the dark and the light theme, with the WCAG 2.0, 2.1 and 2.2 A and AA rules plus best practices. It runs in Chromium, Firefox and WebKit. Five of the six criteria that WCAG 2.2 adds at A and AA have no automated rule in axe: focus not obscured, dragging movements, consistent help, redundant entry and accessible authentication. The first one has a test of its own: it walks four pages backwards with the keyboard, at three screen sizes, and fails if the focused piece is hidden behind the fixed header or the bottom bar. The sweep does not check them; only target size (2.5.8) is checked automatically.
 - A **contrast matrix** checks every `appearance` and `tone` of the button, in both themes.
 - A unit test fails if text is ever painted with the background color of a state. Filled state backgrounds (`--success`, `--info`, `--warning`, `--destructive`) are for fills; text, icons and bars on the page use their `-400` pair.
-- Text on the brand yellow is the ink (`brand-yellow-ink`, `#18181B`), at 9.28:1, in both themes.
+- Text on the brand yellow is the ink (`brand-yellow-ink`, `#18181B`), at {{medida:tinta-no-amarelo}}:1, in both themes.
 - Every brand (`data-brand`) is checked the same way: axe runs on the pieces the palette touches, in each of the thirteen brands and both themes.
 
 ### Known trade-offs
 
 Aurea has a few documented gaps against WCAG and one documented loss for readers with low vision. All are deliberate project decisions, made with the numbers in front of them.
 
-**1. Field boundaries.** Aurea draws no lines (see [Design Principles](./docs-design-principles.html)). Fields and controls are separated from the page by a fill instead of a border. In the light theme, a field on the page is white with a soft shadow: its fill measures 1.09:1 against the page, and the shadow draws the edge. Inside a white surface, and in the dark theme, fields keep a translucent fill. That boundary measures 1.34:1 for fields and 1.92:1 for controls in the dark theme, and 1.21:1 and 1.49:1 in the light theme. WCAG 1.4.11 asks for 3:1, so fields do not meet it.
+**1. Field boundaries.** Aurea draws no lines (see [Design Principles](./docs-design-principles.html)). Fields and controls are told apart from what is behind them by a fill, not by a border. In the light theme a field is white with a soft shadow: its fill measures {{medida:campo-pagina-claro}}:1 against the page and {{medida:campo-cartao-claro}}:1 inside a white card, where only the shadow draws the edge. Aurea Ember keeps a translucent fill there, at {{medida:ember-campo-cartao}}:1. In the dark theme a field has a translucent fill: {{medida:campo-pagina-escuro}}:1 on the page and {{medida:campo-cartao-escuro}}:1 inside a card. A checkbox, a radio or a switch that is off measures {{medida:controle-pagina-claro}}:1 in the light theme, and {{medida:controle-pagina-escuro}}:1 to {{medida:controle-cartao-escuro}}:1 in the dark one. WCAG 1.4.11 asks for 3:1, so they do not meet it.
 
 **2. Letters that look alike.** The text font is Inter, set without its disambiguation alternates (`ss02`). The capital `I` and the lowercase `l` are the same straight stroke, and the zero differs from the letter `O` only by its width. Titles, in Sora, behave the same way. WCAG does not ask for a particular typeface, but readers with low vision lose a help the previous typeface gave them. What still protects them is the rest of this page: contrast measured in both themes, a visible focus, 44px targets, and pages that do not scroll sideways with text at 200%.
 
-**3. White and yellow marks on the yellow.** In Aurea Gold, the marks inside a chosen control (the switch thumb, the checkbox mark, the radio dot) are white on the yellow: 1.91:1. Fields show their focus in the yellow, 1.75:1 on the page in the light theme; with the system's "increase contrast" on, it turns graphite. And `currentStyle="brand-white"` on the bottom bar draws white on the yellow, 1.91:1 — it is a style you choose, never the default.
+**3. White and yellow marks on the yellow.** In Aurea Gold, the marks inside a chosen control (the switch thumb, the checkbox mark, the radio dot) are white on the yellow: {{medida:branco-no-amarelo}}:1. Fields show their focus in the yellow, {{medida:amarelo-na-pagina}}:1 on the page in the light theme; with the system's "increase contrast" on, it turns graphite. And `currentStyle="brand-white"` on the bottom bar draws white on the yellow, {{medida:branco-no-amarelo}}:1 — it is a style you choose, never the default.
 
-**4. The Aurea Ember primary button in the light theme.** Its label is white on the brand's orange (`#f76500`): 3.08:1, below the 4.5:1 that WCAG asks of text. Aurea Ember keeps the colors of the system it was made for, where the button is drawn this way; the brand's own dark text would measure 5.35:1 and black 6.82:1, and neither is used. The other brands are not affected.
+**4. Aurea Ember in the light theme.** The label of its primary button is white on the brand's orange (`#f76500`): {{medida:ember-botao}}:1, below the 4.5:1 that WCAG asks of text. Aurea Ember keeps the colors of the system it was made for, where the button is drawn this way; the brand's own dark text would measure {{medida:ember-escuro}}:1 and black {{medida:ember-preto}}:1, and neither is used. Its links are the same orange: {{medida:ember-link-cartao}}:1 on a card and {{medida:ember-link-pagina}}:1 on the page. Its filled danger color, with white text, measures {{medida:ember-perigo}}:1. The other brands are not affected.
 
-Accent text in the light theme passes: since v0.45.0 the yellow is never text there. Accent text and links are the text color.
+Accent text in the light theme passes: since v0.45.0 the yellow is never text there. Accent text and links are the text color, except for the links of Aurea Ember (4 above).
 
-If your product must meet WCAG AA in full, account for the field boundaries — and, with Aurea Ember, for its primary button.
+If your product must meet WCAG AA in full, account for the field boundaries — and, with Aurea Ember, for its primary button, its links and its danger fill.
 
 ## Focus
 
@@ -63,7 +63,7 @@ Every focusable piece shows one focus line. It is never a border plus a separate
 
 - Width: `--focus-width`, 2px. Gap from the piece: `--focus-offset`, 2px.
 - Inside a clipped container (a table row, a tree item), the ring is drawn inward so it is not cut off.
-- In the light theme, the ring of most pieces is the text color (`--focus-strong`): 18.25:1 on the page and 10.42:1 around the yellow button. Fields use the yellow (trade-off 3 above). In the dark theme, the ring is the brand color: the yellow in Aurea Gold, and the primary color of each of the other brands. Aurea Ember keeps the colors of the system it was made for: its links are the primary orange, and in the light theme its focus ring is that system's `#ff6600` — a deliberate exception that measures below 3:1 on white.
+- In the light theme, the ring of most pieces is the text color (`--focus-strong`): {{medida:anel-na-pagina}}:1 on the page and {{medida:anel-no-amarelo}}:1 around the yellow button. Fields use the yellow (trade-off 3 above). In the dark theme, the ring is the brand color: the yellow in Aurea Gold, and the primary color of each of the other brands. Aurea Ember keeps the colors of the system it was made for: its links are the primary orange, and in the light theme its focus ring is that system's `#ff6600` — a deliberate exception that measures below 3:1 on white.
 - On an invalid field, the ring takes the danger color, so the error stays visible while it is being fixed.
 - React Native has no outline. There, focus is shown as a border in the focus color.
 

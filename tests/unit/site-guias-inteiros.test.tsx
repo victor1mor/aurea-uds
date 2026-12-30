@@ -13,9 +13,15 @@ import {readdirSync, readFileSync} from "node:fs";
 import {join} from "node:path";
 // @ts-expect-error: o leitor é JavaScript puro, sem tipos
 import {lerDoc} from "../../scripts/docs-markdown.mjs";
+// @ts-expect-error: idem
+import {medidasDeContraste} from "../../scripts/medidas-de-contraste.mjs";
 
 const SITE = join(__dirname, "../../apps/catalog");
 const DOCS = join(SITE, "content/docs");
+const PACOTES = join(__dirname, "../../packages");
+// O `.md` como a montagem o lê: com os números de contraste no lugar do `{{medida:…}}`.
+const MEDIDAS = medidasDeContraste(JSON.parse(readFileSync(join(PACOTES, "tokens/src/aurea.tokens.json"), "utf8")),
+  readFileSync(join(PACOTES, "core/dist/aurea.css"), "utf8"));
 
 type Pedaco = {t?: string, code?: string, link?: string, href?: string, strong?: string};
 type Bloco = {tipo: string, id?: string, rotulo?: string, texto?: Pedaco[], itens?: Pedaco[][], linhas?: Pedaco[][][]};
@@ -58,7 +64,7 @@ export function faltando(md: string, html: string, arquivo = "doc.md"): string[]
 // O QUE A PÁGINA REESCREVE DE PROPÓSITO: a frase vira um cartão, um título ou um desenho com outras palavras, e a
 // informação continua na tela. Nada entra aqui sem conferir a página.
 const REESCRITO: Record<string, string[]> = {
-  // PENDENTE do item 87: a página perde e troca parágrafos.
+  // viraram os cartões das três fontes e o cartão de razão do amarelo.
   accessibility: [
     "Text uses Inter, a typeface drawn for screens",
     "Titles, from h1 to h6, use Sora",
@@ -66,9 +72,6 @@ const REESCRITO: Record<string, string[]> = {
     "Values, such as the figure of a KPI or a number marked numeric, use IBM Plex Mono, where every digit has the same width",
     "Inter also adjusts its shapes to the size of the text on its own (its optical size covers 14 to 32 pixels)",
     "Text on the brand yellow is the ink (brand-yellow-ink, #18181B), at 9.28:1, in both themes",
-    "If your product must meet WCAG AA in full, account for the field boundaries — and, with Aurea Ember, for its primary button",
-    "For large text across the app, use <AppShell textSize=\"lg\">, or data-text=\"lg\" on any container",
-    "Every text step grows by 2px (14px body text becomes 16px), and the medium control grows to the 44px touch target",
   ],
   // viraram os cartões de instalação, de uso e de conteúdo.
   "agent-skills": [
@@ -176,7 +179,7 @@ describe("os guias inteiros na página", () => {
   test("são os guias do site", () => expect(guias.length).toBeGreaterThan(20));
 
   test.each(guias)("%s: nada do guia some da página", nome => {
-    const md = readFileSync(join(DOCS, `${nome}.md`), "utf8");
+    const md = MEDIDAS.noTexto(readFileSync(join(DOCS, `${nome}.md`), "utf8"));
     const falta = faltando(md, readFileSync(join(SITE, paginaDe(nome)), "utf8"), `${nome}.md`);
     const aceito = REESCRITO[nome] || [];
     expect(falta.filter(f => !aceito.includes(f))).toEqual([]);

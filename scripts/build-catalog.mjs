@@ -31,6 +31,7 @@ import {linearSrgbParaHex, oklchParaLinearSrgb} from "./cor-oklch.mjs";
 import {portasDaWeb, portasDoNativo, linhasDeImport} from "./portas-dos-exemplos.mjs";
 // AUR-016: com `AUREA_SITE_PACOTES`, a Aurea vem do pacote instalado (o `scripts/aurea-instalada.mjs`), e não do checkout.
 import {daAurea} from "./aurea-instalada.mjs";
+import {medidasDeContraste} from "./medidas-de-contraste.mjs";
 import {pedacos as pedacosDoTrecho, GANCHOS_DO_REACT, TIPOS_DO_REACT} from "./exemplos-compilam.mjs";
 // A aba "Components" da vitrine do Início (15/10/2026): o MESMO arquivo que o `home.js` deixa vivo.
 
@@ -1044,13 +1045,16 @@ Fetch {base}llms.txt. It lists every page of the documentation, each one as Mark
 Ask whether the app is for the web or for React Native. The two have different packages and different component lists.
 `;
 const docsDir = join(contentDir, "docs");
+// As razões de contraste que os guias declaram: o `{{medida:nome}}` sai dos tokens e do core de hoje (item 87).
+const medidas = medidasDeContraste(JSON.parse(readFileSync(daAurea("tokens", "src", "aurea.tokens.json"), "utf8")),
+  readFileSync(daAurea("core", "dist", "aurea.css"), "utf8"));
 const arquivoDoDoc = nome => nome === "introduction" ? "getting-started.html" : `docs-${nome}.html`;
 const docs = DOCS.flatMap(g => g.paginas).map(nome => {
   const caminho = join(docsDir, `${nome}.md`);
   if (!existsSync(caminho)) throw new Error(`a área Getting Started lista "${nome}", e não existe content/docs/${nome}.md`);
   // O código das páginas de guia é o mesmo arquivo inteiro dos exemplos (AUR-010, a auditoria da Codex, 10/12/2026): o
   // bloco `tsx` que é só JSX ganha o import de cada peça pela porta dela e a função — na caixa e no "Copy Markdown".
-  const texto = readFileSync(caminho, "utf8").replace(/^```(tsx|ts)\n([\s\S]*?)^```/gm,
+  const texto = medidas.noTexto(readFileSync(caminho, "utf8")).replace(/^```(tsx|ts)\n([\s\S]*?)^```/gm,
     (todo, lingua, corpo) => `\`\`\`${lingua}\n${arquivoInteiro(corpo.replace(/\n$/, ""), /@aurea-uds\/native|from "react-native"/.test(corpo) ? "@aurea-uds/native" : "@aurea-uds/react")}\n\`\`\``);
   return {nome, arquivo: arquivoDoDoc(nome), texto, ...lerDoc(texto, `content/docs/${nome}.md`)};
 });
@@ -3261,7 +3265,7 @@ for (const f of existsSync(join(siteBDir, "paginas")) ? readdirSync(join(siteBDi
 // As ferramentas que uma página do site B usa — as mesmas das páginas de hoje.
 const site = {importLine, importDe, importsDe, nomeDoComponente, arquivoInteiro, h, Fragment, A, REPO, SITE, NOVA_ABA, slug, alfabetico, pedacos, lerLinha, linhaMd, paraTexto, paraMarkdown, acoesDaPagina,
   cabecaDaPagina, anteriorProximo, textoParaCopiar, vizinhos, demoBlock, blocoDeTile, secaoB, identidade, razaoDoTexto,
-  contrasteEntre, hexDoToken, tokensDoc, fichas, componentes, fichasDeHook, familiasDeComponentes, linhasDeVersao, regrasDirRtl, docs, DOCS, releases, patterns, blocks, archetypeIds, recipeTitle, contract,
+  contrasteEntre, hexDoToken, tokensDoc, medidas, fichas, componentes, fichasDeHook, familiasDeComponentes, linhasDeVersao, regrasDirRtl, docs, DOCS, releases, patterns, blocks, archetypeIds, recipeTitle, contract,
   nativos, paginaNativa, componentsIndex, docPage, componentPage, releasesPage, releasePage, patternsIndex,
   patternPage, telaDeApp, blocksIndex, blockPage, recipesIndex, recipePage, hooksPage, tokensPage, introducaoB};
 const pagina = (chave, padrao, ...args) => siteBPaginas[chave] ? siteBPaginas[chave](site, ...args) : padrao(...args);

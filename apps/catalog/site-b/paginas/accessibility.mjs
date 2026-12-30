@@ -9,7 +9,7 @@ import {ferramentas} from "../comum/grupo-5.mjs";
 
 export default function accessibility(site, doc) {
   const {h, A, blocosDe, bloco, codigo, secao, palco, peca, aviso, proxima, pagina} = ferramentas(site, doc);
-  const {tokensDoc, hexDoToken, contrasteEntre} = site;
+  const {tokensDoc, hexDoToken, contrasteEntre, medidas} = site;
   const [intro] = blocosDe("_abertura");
   const relance = blocosDe("at-a-glance").find(b => b.tipo === "tabela");
   const tipo = blocosDe("readable-type");
@@ -31,7 +31,18 @@ export default function accessibility(site, doc) {
   const listaMedida = medido.find(b => b.tipo === "ul");
   // O item do amarelo vira o primeiro cartão de razão; a lista mostra os outros.
   const semAmarelo = {...listaMedida, itens: listaMedida.itens.filter(it => !it.some(p => p.code === "brand-yellow-ink"))};
-  const [abreConcessoes, c1, c2, c3, passa, aaInteiro] = concessoes;
+  // Cada parágrafo pelo que ELE é, e não pela ordem (item 87): a quarta concessão entrou no `.md` e a falha da Ember
+  // passou a sair no aviso verde, com a frase sobre a norma caindo fora da página.
+  const [abreConcessoes] = concessoes;
+  const numeradas = concessoes.filter(b => b.tipo === "p" && /^\d+\./.test(b.texto[0].strong ?? ""));
+  if (numeradas.length !== 4) throw new Error("content/docs/accessibility.md: o site B desenha quatro concessões numeradas");
+  const [c1, c2, c3, c4] = numeradas;
+  const comeca = frase => {
+    const b = concessoes.find(x => x.tipo === "p" && (x.texto[0].t ?? "").startsWith(frase));
+    if (!b) throw new Error(`content/docs/accessibility.md: o site B procura "${frase}" e não acha`);
+    return b;
+  };
+  const passa = comeca("Accent text"), aaInteiro = comeca("If your product must meet WCAG AA");
   // O parágrafo de uma concessão sem o título em negrito ("**1. Field boundaries.**"), que vai para o h3.
   const semTitulo = b => { const [, ...resto] = b.texto; const [p0, ...demais] = resto; return [{t: p0.t.replace(/^\s+/, "")}, ...demais]; };
   const titulo = b => b.texto[0].strong.replace(/^\d+\.\s*/, "").replace(/\.$/, "");
@@ -46,8 +57,16 @@ export default function accessibility(site, doc) {
 
   const IDS = ["readable-type", "contrast", "focus", "touch-targets", "keyboard", "screen-readers", "motion", "forced-colors", "text-size-and-reflow"];
   if (relance.linhas.length !== IDS.length) throw new Error("content/docs/accessibility.md: a tabela \"At a glance\" mudou de tamanho");
-  const LIMITES = [["WCAG 1.4.11 asks for", 3, true], ["Fields, dark theme", 1.34], ["Controls, dark theme", 1.92],
-    ["Fields in a white surface, light", 1.21], ["Controls in a white surface, light", 1.49], ["A field on the page, light (with a shadow)", 1.09]];
+  // As medidas de cada concessão contra o que a norma pede: os mesmos números do texto (`medidas-de-contraste.mjs`).
+  const medida = nome => Number(medidas.texto(nome));
+  const LIMITES = [["WCAG 1.4.11 asks for", 3, true], ["A field on the page, light (with a shadow)", medida("campo-pagina-claro")],
+    ["A field in a white card, light (the shadow only)", medida("campo-cartao-claro")], ["A field on the page, dark", medida("campo-pagina-escuro")],
+    ["Checkbox, radio and switch off, light", medida("controle-pagina-claro")], ["Checkbox, radio and switch off, dark", medida("controle-pagina-escuro")]];
+  const LETRA = [["WCAG 1.4.3 asks for", 4.5, true], ["White on the orange, the label today", medida("ember-botao")],
+    ["The brand's dark text, not used", medida("ember-escuro"), true],
+    ["Links on a card", medida("ember-link-cartao")], ["Links on the page", medida("ember-link-pagina")], ["White on the danger fill", medida("ember-perigo")]];
+  const barras = (itens, pede) => itens.map(([rotulo, valor, passaNaRegua]) => h(A.Progress, {key: rotulo, label: rotulo, detail: `${valor.toFixed(2)} : 1`,
+    value: Math.min(100, Math.round(valor / pede * 100)), tone: passaNaRegua ? "success" : "warning", size: "lg", showLabel: true}));
   const sr = leitores.filter(b => b.tipo === "codigo");
   const kLingua = leitores.findIndex(b => b.tipo === "h3");
 
@@ -100,8 +119,7 @@ export default function accessibility(site, doc) {
       h(A.Card, {className: "acc-concessao"},
         h("h3", null, h("span", {className: "acc-concessao-n"}, "1"), titulo(c1)), h("p", null, ...site.pedacos(semTitulo(c1), "c1")),
         h("div", {className: "acc-limites", role: "group", "aria-label": "Measured boundaries against 3 to 1"},
-          ...LIMITES.map(([rotulo, valor, regua]) => h(A.Progress, {key: rotulo, label: rotulo, detail: `${valor.toFixed(2)} : 1`,
-            value: Math.round(valor / 3 * 100), tone: regua ? "success" : "warning", size: "lg", showLabel: true})))),
+          ...barras(LIMITES, 3))),
       h(A.Card, {className: "acc-concessao"},
         h("h3", null, h("span", {className: "acc-concessao-n"}, "2"), titulo(c2)), h("p", null, ...site.pedacos(c2a, "c2a")),
         h("div", {className: "acc-parecidas", "aria-hidden": "true"}, h("span", null, "Il", h("small", null, "I · l")), h("span", null, "0O", h("small", null, "0 · O"))),
@@ -111,6 +129,10 @@ export default function accessibility(site, doc) {
         h("div", {className: "acc-marcas", inert: true, "data-theme": "light"},
           h("span", null, h(A.Switch, {label: "On", labelHidden: true, defaultChecked: true, size: "lg"}), `white on yellow · ${razao("#ffffff", AMARELO)}`),
           h("span", null, h(A.Input, {"aria-label": "Field", defaultValue: "", readOnly: true, className: "acc-campo-anel"}), `field focus · ${razao(AMARELO, PAGINA)}`))),
+      h(A.Card, {className: "acc-concessao"},
+        h("h3", null, h("span", {className: "acc-concessao-n"}, "4"), titulo(c4)), h("p", null, ...site.pedacos(semTitulo(c4), "c4")),
+        h("div", {className: "acc-limites", role: "group", "aria-label": "Aurea Ember text against 4.5 to 1"},
+          ...barras(LETRA, 4.5))),
       aviso("success", "check-circle", null, ...site.pedacos(passa.texto, "ok")),
       aviso("warning", "warning", null, ...site.pedacos(aaInteiro.texto, "aa"))),
     secao("focus", "One line, always", "Focus",
@@ -143,7 +165,8 @@ export default function accessibility(site, doc) {
           h("span", null, "The card wraps; it never scrolls sideways.")),
         h(A.Slider, {label: "Text size", labelHidden: true, min: 100, max: 200, step: 10, defaultValue: 100, className: "acc-reflow-regua"}),
         // A janela própria: o script a cria com este cartão dentro e a folha do site; sem o script, o cartão fica aqui.
-        h("div", {className: "acc-reflow-janela", "data-acc-janela": ""}, cartaoReflow))),
+        h("div", {className: "acc-reflow-janela", "data-acc-janela": ""}, cartaoReflow)),
+      ...reflow.slice(1).map((b, n) => bloco(b, `z${n}`))),
     secao("right-to-left", "Mirrored", "Right-to-left", ...rtl.map((b, n) => bloco(b, `rt${n}`))),
     secao("what-stays-with-your-app", "Your part", "What stays with your app", ...app.map((b, n) => bloco(b, `y${n}`))),
     proxima());
