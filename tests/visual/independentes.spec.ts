@@ -50,3 +50,20 @@ for (const largura of [900, 600, 320]) {
     expect(falhas).toEqual([]);
   });
 }
+
+// A LETRA também (item 20 da leva 7, 30/12/2026): os campos, as `Tabs`, o `SegmentedControl`, o `Stepper` e a `TreeView`
+// pegavam o tamanho da letra da caixa em volta — a mesma peça saía com 14 num lugar e 16 no outro. O banco da leva 7 põe
+// as peças dentro de caixas de 12, 16 e 20; a letra de cada uma é a mesma nas três. O conteúdo da aba é do app, e herda.
+test("a letra de cada peça não muda com a caixa em volta", async ({page: p}) => {
+  const letras = async (caixa: number) => {
+    await p.goto(`/apps/keyboard-probe/out/pecas-leva7.html?caso=letra-${caixa}`, {waitUntil: "networkidle"});
+    return p.locator(`[data-caso="letra-${caixa}"]`).evaluate((caso) => [...caso.querySelectorAll<HTMLElement>("*")]
+      .filter((el) => !el.closest('svg,[aria-hidden="true"],.sr-only,[role="tabpanel"]') && el.getBoundingClientRect().width > 1
+        && (el.matches('input:not([type="hidden"]),select,textarea') || [...el.childNodes].some((t) => t.nodeType === 3 && t.textContent!.trim())))
+      .map((el) => `${el.className || el.tagName} "${(el.textContent || "").trim().slice(0, 16)}": ${getComputedStyle(el).fontSize}`));
+  };
+  const em16 = await letras(16);
+  expect(em16.length).toBeGreaterThan(25);
+  expect(await letras(12)).toEqual(em16);
+  expect(await letras(20)).toEqual(em16);
+});

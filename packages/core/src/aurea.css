@@ -1860,7 +1860,9 @@ img,svg { display:block; }
 .select { appearance:none; padding-inline-end:var(--step-select-pe,38px); background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23a1a1a1' stroke-width='1.6'/%3E%3C/svg%3E"); background-position:calc(100% - var(--space-3)) 50%; background-size:12px 8px; background-repeat:no-repeat; }
 [data-theme="light"] .select:where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) { background-image:url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1.5l5 5 5-5' fill='none' stroke='%23505050' stroke-width='1.6'/%3E%3C/svg%3E"); }
 /* Widgets nativos dos campos (calendário do type=date, dropdown do select, scrollbar do textarea) seguem o tema */
-.input,.textarea,.select { color-scheme:dark; font-size:var(--step-fs,inherit); }
+/* A LETRA É DA PEÇA (item 20 da leva 7): sem tamanho escolhido, os campos, as abas, o segmentado, as etapas e a árvore
+   têm a letra de 14, a do botão. Herdavam a da caixa em volta, e a mesma peça saía com 14 num lugar e 16 no outro. */
+.input,.textarea,.select { color-scheme:dark; font-size:var(--step-fs,var(--text-sm)); }
 /* A HORA SÓ SE DIGITA (o lote 109, aprovado pelo Victor em 26/11/2026): como a referência, o campo de hora não mostra o
    botão do relógio do navegador, e nada do navegador abre; a hora se digita (as setas sobem e descem cada parte). A peça de
    hora da Aurea fica para depois da 1.0 (decisão de 24/11/2026). */
@@ -2005,6 +2007,9 @@ img,svg { display:block; }
 /* O adorno não estica nem encolhe, e nunca rouba o clique do campo — a menos que ele PRÓPRIO
    seja clicável, e aí quem devolve o ponteiro é o botão de dentro. */
 .input-group-addon { display:inline-flex; flex:none; align-items:center; gap:var(--space-1); color:var(--subtle-foreground); }
+.input-group-addon { font-size:var(--text-sm); }
+.input-group:has(.input-lg,.select-lg) .input-group-addon { font-size:var(--text-base); }
+@media (width < 40em) { .input-group-addon { font-size:var(--text-base); } }
 /* ~~A distância que o texto guarda do glifo é a mesma de antes, e por construção: 12px de um lado,
    o glifo, 12px do outro~~ — não era: o campo somava os 12 DELE depois dos 12 do adorno, e o texto
    ficava a 24 do glifo (28 no `lg`), com 13 do outro lado. Medido em 15/10/2026, depois que o Victor
@@ -2513,6 +2518,7 @@ img,svg { display:block; }
    trilho mede 40 como o das abas — sem o desconto, 42 (a geometria pegou). */
 .segmented { display:inline-flex; gap:0; padding:calc(var(--space-1) - var(--border-width)); border-radius:var(--radius-control); background:var(--muted); border:var(--border-width) solid transparent; box-shadow:none; }
 .segmented :is(button,a) { min-block-size:var(--control-h-sm); padding:0 var(--space-4); border:0; border-radius:var(--radius-control); color:var(--muted-foreground); background:transparent; font-weight:var(--weight-medium); cursor:pointer; }
+.segmented :is(button,a) { font-size:var(--text-sm); }
 /* O AUD-1, parte 4 (aprovado na bancada em 22/11/2026, *"Aprovo as duas"*): com o mouse em cima, a letra apagada do segmento vai à
    cor do texto (o jeito da referência nº 1 — e o da lateral da Aurea); e o segmento indisponível, com a aparência de desativado
    dos outros controles. */
@@ -3035,6 +3041,7 @@ img,svg { display:block; }
    sai serrilhada, que é o mesmo defeito que o `.btn-group-vertical` resolve com `stretch`. */
 .tabs[data-orientation="vertical"] .tab { text-align:start; }
 .tab { position:relative; min-block-size:var(--control-h-sm); padding:0 var(--space-4); border:0; border-radius:var(--radius-control); background:transparent; color:var(--muted-foreground); font-weight:var(--weight-medium); cursor:pointer; }
+.tab { font-size:var(--text-sm); }
 .tab.active,.tab[data-active] { color:var(--foreground); background:var(--segment); box-shadow:var(--shadow-sm); } .tab.active:after,.tab[data-active]:after { display:none; }
 /* O AUD-1, parte 4 (aprovado na bancada em 22/11/2026, *"Aprovo as duas"*): com o mouse em cima, a letra apagada da aba vai à cor
    do texto (o jeito da referência nº 1); e a aba indisponível (`disabled` no item: o motor põe `data-disabled`), com a aparência
@@ -3107,6 +3114,7 @@ img,svg { display:block; }
    iguais sem saber quanto é N, e colunas iguais são o que faz a linha conectora (`.step:before`,
    ancorada em -50%) cair no lugar certo. */
 .stepper { display:grid; grid-auto-flow:column; grid-auto-columns:1fr; }
+.stepper { font-size:var(--text-sm); }
 .step { position:relative; text-align:center; color:var(--subtle-foreground); }
 /* O ponto também morava só no docs.css, como o container. Os estados dele (`.step.done`,
    `.step.active`) estavam no core e miravam uma regra que não existia aqui — meia peça. */
@@ -5107,6 +5115,8 @@ button.tag-main { cursor:pointer; }
 .combobox-chip-remove { display:inline-flex; padding:0; border:0; background:transparent; color:var(--muted-foreground); border-radius:var(--radius-full); cursor:pointer; }
 @media (hover:hover) { .combobox-chip-remove:hover { color:var(--foreground); } }
 .combobox-chip-input { flex:1; min-width:6ch; height:var(--control-h-sm); border:0; background:transparent; padding:0 var(--space-1); color:var(--foreground); }
+.combobox-chip-input { font-size:var(--text-sm); }
+@media (width < 40em) { .combobox-chip-input { font-size:var(--text-base); } }
 .combobox-chip-input::placeholder { color:var(--subtle-foreground); }
 .combobox-chip-input:focus-visible { outline:none; }
 /* ── AS LISTAS COM VIDA (o lote 140, o 1.0-G, a onda 3; ADR-0096) ─────────────────────────────────────────────────────
@@ -5253,6 +5263,7 @@ button.tag-main { cursor:pointer; }
 .tree, .tree-group { margin:0; padding:0; list-style:none; }
 .tree-item { outline:none; }
 .tree-node { display:grid; grid-template-columns:auto auto minmax(0,1fr); align-items:center; column-gap:0; min-height:var(--control-h-md); padding-block:var(--space-1); padding-inline-end:var(--space-3); border-radius:var(--radius-control); color:var(--foreground); cursor:pointer; user-select:none; }
+.tree-node { font-size:var(--text-sm); }
 @media (hover:hover) { .tree-node:hover { background:var(--surface-3); } }
 /* O item indisponível (o AUD-1, grupo 4 — 27/11/2026, *"Aprovo as duas"*): apagado, com o cursor de proibido, e o mouse não
    o acende. Continua no caminho das setas (`aria-disabled` no `treeitem`), como a linha do `NavList`. */
