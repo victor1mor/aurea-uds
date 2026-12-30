@@ -94,7 +94,13 @@
       "name": "srcDark",
       "type": "string",
       "default": "—",
-      "description": "The capture for the dark theme. Under data-theme=\"dark\" this one shows, and under data-theme=\"light\" src does; with no data-theme on the page, the system theme decides. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. Each capture fails on its own: the stand-in shows only in the theme whose capture did not load, and when both fail there is a single stand-in. The dark capture does not take the srcSet of src. On native the same prop is sourceDark (the native Image takes source)."
+      "description": "The capture for the dark theme. Under data-theme=\"dark\" this one shows, and under data-theme=\"light\" src does; with no data-theme on the page, the system theme decides. The hidden one is display:none, out of the accessibility tree, and lazy, so the browser does not fetch it. Each capture fails on its own: the stand-in shows only in the theme whose capture did not load, and when both fail there is a single stand-in. The dark capture does not take the srcSet of src."
+    },
+    {
+      "name": "source, sourceDark",
+      "type": "string",
+      "default": "—",
+      "description": "src and srcDark with the React Native names. They win when both are given."
     },
     {
       "name": "fallback",

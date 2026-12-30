@@ -60,6 +60,12 @@
       "description": "The picture. A broken URL falls back instead of showing the browser's broken-image glyph — measured, it did not before."
     },
     {
+      "name": "source",
+      "type": "string",
+      "default": "—",
+      "description": "The picture with the React Native name: the same as src, and it wins when both are given."
+    },
+    {
       "name": "alt",
       "type": "string",
       "default": "\"\"",
