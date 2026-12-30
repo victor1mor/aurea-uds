@@ -9,11 +9,11 @@
 
   // O valor: o que o CSS resolve para a variável, no elemento (o tema e a densidade do escopo valem).
   function valores() {
-    todos("[data-tk-valor]").forEach(function (v) {
-      var nome = v.dataset.tkValor;
-      var css = getComputedStyle(v).getPropertyValue("--" + nome).trim();
-      v.textContent = css.replace(/\s+/g, " ");
+    // Lê tudo e só depois escreve: escrever no meio faz o navegador recalcular a página inteira a cada leitura.
+    var lidos = todos("[data-tk-valor]").map(function (v) {
+      return [v, getComputedStyle(v).getPropertyValue("--" + v.dataset.tkValor).trim().replace(/\s+/g, " ")];
     });
+    lidos.forEach(function (par) { par[0].textContent = par[1]; });
   }
 
   // "Values for": o tema das amostras, sem trocar o da página. Abre no tema da página.
@@ -70,17 +70,19 @@
   var filtro = "all";
   function busca() { var c = raiz.querySelector("[data-tk-busca]"); return c && (c.matches("input") ? c : c.querySelector("input")); }
   function achar() {
-    var t = (busca().value || "").trim().toLowerCase(), achados = 0;
+    var t = (busca().value || "").trim().toLowerCase(), nomes = {};
     var itens = todos("[data-tk], [data-tk-copia]").filter(function (el) { return !el.closest(".tk-ferramentas"); });
     itens.forEach(function (el) {
       var nome = (el.dataset.tk || el.dataset.tkCopia || "") + " " + el.textContent;
       var mostra = (!t || nome.toLowerCase().indexOf(t) >= 0) && (filtro === "all" || el.dataset.tkTipo === filtro);
-      var alvo = el.closest(".tk-mov") || el;
+      var alvo = el.closest(".tk-mov, tr") || el;
       alvo.hidden = !mostra;
-      if (mostra) achados++;
+      // O mesmo nome aparece na sua parte e na lista completa: conta uma vez.
+      if (mostra) nomes[el.dataset.tk || el.dataset.tkCopia] = true;
     });
+    var achados = Object.keys(nomes).length;
     todos("[data-tk-sec]").forEach(function (s) {
-      s.hidden = (!!t || filtro !== "all") && !todos("[data-tk], [data-tk-copia]", s).some(function (el) { return !(el.closest(".tk-mov") || el).hidden; });
+      s.hidden = (!!t || filtro !== "all") && !todos("[data-tk], [data-tk-copia]", s).some(function (el) { return !(el.closest(".tk-mov, tr") || el).hidden; });
     });
     var vazio = raiz.querySelector("[data-tk-vazio]");
     vazio.hidden = achados > 0;

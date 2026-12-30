@@ -1301,7 +1301,7 @@ function introducaoB(doc) {
           identidade("One yellow", "The primary color is a yellow that stays the same in light and dark.",
             h(Fragment, null, h("span", {className: "intro-metade", "data-theme": "dark"}, h("span", {className: "intro-amarelo"})),
               h("span", {className: "intro-metade", "data-theme": "light"}, h("span", {className: "intro-amarelo"}))), "metades"),
-          identidade("No borders", "Pieces are set apart by fill. The one exception is the outline card, on the right.",
+          identidade("No borders", "Pieces are set apart by fill. The outline card, on the right, is one of the few lines that stay.",
             h(Fragment, null, h("span", {className: "intro-mini-fundo"}), h(A.Card, {variant: "outline", className: "intro-mini-contorno"}))),
           identidade("Phosphor icons", "Regular everywhere; the filled form on the selected item.",
             h(Fragment, null, h(A.Icon, {name: "house", size: "xl"}), h(A.Icon, {name: "house", weight: "fill", size: "xl", className: "intro-icone-cheio"}))))),
@@ -1616,6 +1616,7 @@ function patternsIndex() {
 // compõem. Um nome, um sentido.
 const contract = JSON.parse(readFileSync(daAurea("contracts", "aurea.contract.json"), "utf8"));
 const tokensDoc = JSON.parse(readFileSync(daAurea("tokens", "src", "aurea.tokens.json"), "utf8"));
+const tokensCss = readFileSync(daAurea("tokens", "dist", "aurea.tokens.css"), "utf8");
 
 function patternCards(group) {
   return h("div", {className: "grid"}, ...Object.entries(group).map(([name, p]) =>
@@ -1928,9 +1929,9 @@ const TIPOS_DE_TOKEN = (() => {
 })();
 const menuTokens = (aqui = "tokens.html") => [{id: "overview", label: "Overview", items: [item("All Tokens", "tokens.html")]},
   {id: "by-type", label: "By $type", items: TIPOS_DE_TOKEN.map(([tipo, n]) => filtro(tipo, tipo, n, "tokens.html", aqui))},
-  {id: "on-this-page", label: "On this page", items: [["Color roles", "color-roles"], ["Status scales", "status-scales"], ["Brands", "brands"],
+  {id: "on-this-page", label: "On this page", items: [["Color roles", "color-roles"], ["Status colors", "status-scales"], ["Brands", "brands"],
     ["Radius", "radius"], ["Space", "space"], ["Type", "type"], ["Controls and density", "density"], ["Motion", "motion"], ["Shadow", "shadow"],
-    ["Numbers", "numbers"]].map(([l, id]) => ancora(l, id))}];
+    ["Numbers", "numbers"], ["All tokens", "all-tokens"]].map(([l, id]) => ancora(l, id))}];
 // A LATERAL QUE ACOMPANHA (o Victor, 27/11/2026, o lote 118, "ok" à proposta): um "All" só no alto ("All patterns", que
 // era o "All Patterns" do Overview e o "All components" do filtro); e, na página de um padrão, o componente dele marcado,
 // com os padrões dele abertos embaixo e o atual marcado, como a lateral de Components.
@@ -3293,7 +3294,7 @@ for (const f of existsSync(join(siteBDir, "paginas")) ? readdirSync(join(siteBDi
 // As ferramentas que uma página do site B usa — as mesmas das páginas de hoje.
 const site = {importLine, importDe, importsDe, nomeDoComponente, arquivoInteiro, h, Fragment, A, REPO, SITE, NOVA_ABA, slug, alfabetico, pedacos, lerLinha, linhaMd, paraTexto, paraMarkdown, acoesDaPagina,
   cabecaDaPagina, anteriorProximo, textoParaCopiar, vizinhos, demoBlock, blocoDeTile, secaoB, identidade, razaoDoTexto,
-  contrasteEntre, hexDoToken, tokensDoc, medidas, fichas, componentes, fichasDeHook, familiasDeComponentes, linhasDeVersao, regrasDirRtl, docs, DOCS, releases, patterns, blocks, archetypeIds, recipeTitle, contract,
+  contrasteEntre, hexDoToken, tokensDoc, tokensCss, medidas, fichas, componentes, fichasDeHook, familiasDeComponentes, linhasDeVersao, regrasDirRtl, docs, DOCS, releases, patterns, blocks, archetypeIds, recipeTitle, contract,
   nativos, paginaNativa, componentsIndex, docPage, componentPage, releasesPage, releasePage, patternsIndex,
   patternPage, telaDeApp, blocksIndex, blockPage, recipesIndex, recipePage, hooksPage, tokensPage, introducaoB};
 const pagina = (chave, padrao, ...args) => siteBPaginas[chave] ? siteBPaginas[chave](site, ...args) : padrao(...args);

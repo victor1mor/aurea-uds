@@ -56,14 +56,14 @@ test("toda amostra de cor se vê, nos dois temas e nas 13 marcas", async ({page}
   let vistas = 0;
   for (const marca of MARCAS) for (const tema of TEMAS) {
     await vestir(page, marca, tema);
-    for (const [secao, amostra] of [["#color-roles", ".tk-amostra"], ["#status-scales", ".tk-passo-cor"], ["#brands", ".color-swatch"]]) {
+    for (const [secao, amostra] of [["#color-roles", ".tk-amostra"], ["#status-scales", ".tk-amostra"], ["#brands", ".color-swatch"]]) {
       for (const r of await contraste(page, secao, amostra)) {
         vistas++;
         if (r.maior < 12) somem.push(`${marca || "gold"} ${tema} ${r.nome} (${r.maior})`);
       }
     }
   }
-  expect(vistas).toBe(26 * (12 + 12 + 13));
+  expect(vistas).toBe(26 * (12 + 8 + 13));
   expect(somem).toEqual([]);
 });
 
@@ -108,7 +108,7 @@ for (const largura of [1280, 390]) {
 
     // Quebra de linha só depois de espaço, hífen, vírgula, parêntese ou barra, ou antes do hífen ("warning" / "-800").
     // O valor das fontes fica fora: a lista de reserva ("…,monospace") não tem onde quebrar.
-    const partidos = await page.locator(".tk-nome, .tk-passo code, .tk-camada code, .tk-valor:not([data-tk-valor^='font-'])").evaluateAll((els) => els.flatMap((e) => {
+    const partidos = await page.locator(".tk-nome, .tk-camada code, .tk-valor:not([data-tk-valor^='font-'])").evaluateAll((els) => els.flatMap((e) => {
       const andar = document.createTreeWalker(e, NodeFilter.SHOW_TEXT);
       const r = document.createRange();
       let texto = "", topo: number | null = null;
@@ -141,5 +141,8 @@ test("copiar, buscar e trocar o tema das amostras continuam valendo", async ({pa
   await expect(page.locator('.tk[data-tk="card"] .tk-valor')).toHaveText("#ffffff");
   await page.getByRole("searchbox", {name: "Find a token"}).fill("warning-800");
   await expect(page.locator('[data-tk="warning-800"]')).toBeVisible();
-  await expect(page.locator('[data-tk="space-4"]')).toBeHidden();
+  await expect(page.locator('.tk-linha[data-tk="space-4"]')).toBeHidden();
+  // A lista completa acha o que as partes não mostram, e a mensagem conta cada nome uma vez.
+  await page.getByRole("searchbox", {name: "Find a token"}).fill("space-4");
+  await expect(page.locator("[data-tk-estado]")).toHaveText("1 token match “space-4”.");
 });

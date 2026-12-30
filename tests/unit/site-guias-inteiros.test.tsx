@@ -113,7 +113,6 @@ const REESCRITO: Record<string, string[]> = {
   introduction: [
     "Color, radius, type and space come from tokens in the DTCG format (with Aurea's reference profile), and the components read their values from them",
     "Floating, independent surfaces",
-    "No borders around components",
     "Icons from Phosphor, with the filled form on the selected item",
     "What changed in each release is in the release notes",
     "A minor release can break the API, and every break is written in the release notes",
@@ -162,7 +161,7 @@ const REESCRITO: Record<string, string[]> = {
     "Aurea ships thirteen palettes",
     "The default needs no attribute",
     "the other twelve are set with data-brand",
-    "Every token, with its value in each theme, brand and density, is on the Tokens page",
+    "Every token, with its value in the dark and light themes and in each density, is on the Tokens page",
   ],
 };
 

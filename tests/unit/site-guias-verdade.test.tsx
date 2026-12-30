@@ -1,0 +1,63 @@
+// OS GUIAS DIZEM O QUE O CÓDIGO FAZ (item 90 da prontidão da 1.0): o campo com erro, a lista das linhas, o `Button`, o
+// `Toggle`, a página Tokens, o tema e o movimento. Cada frase aqui era falsa em 30/12/2026.
+import {readFileSync} from "node:fs";
+import {describe, expect, test} from "vitest";
+
+const ler = (p: string) => readFileSync(p, "utf8").replace(/\r\n/g, "\n");
+const doc = (n: string) => ler(`apps/catalog/content/docs/${n}.md`);
+
+describe("os guias dizem o que o código faz", () => {
+  test("o campo com erro: o fundo fica, a borda é vermelha", () => {
+    const css = ler("packages/core/src/aurea.css");
+    expect(css).toMatch(/\.input\[aria-invalid="true"\][^{]*\{[^}]*border-color:var\(--danger-400\)/);
+    expect(doc("colors")).toContain("keeps its fill and gets a red border, `--danger-400`");
+    expect(doc("colors")).not.toMatch(/--danger-bg`, and its focus|No red line is drawn/);
+  });
+
+  test("a dica é invertida: não é o `--popover`", () => {
+    expect(ler("packages/core/src/aurea.css")).toContain(".tooltip:not(.chart-tooltip) { border-radius:var(--tooltip-radius); background:var(--foreground)");
+    expect(doc("colors")).not.toContain("Menus, popovers and tooltips");
+  });
+
+  test("a lista das linhas mora numa página, e as outras apontam para ela", () => {
+    const principios = doc("design-principles");
+    for (const nome of ["outline", "`Header` with `tabs` and `divider`", "`Tabs variant=\"secondary\"`", "`ListBox`", "`Prose`",
+      "`NotificationCenter`", "`Section variant=\"footer\"`", "mobile menu", "`dividers`", "invalid field", "data-contrast"]) {
+      expect(principios, nome).toContain(nome);
+    }
+    for (const n of ["introduction", "colors", "styling"]) expect(doc(n), n).toContain("(./docs-design-principles.html)");
+    for (const n of ["introduction", "colors", "styling", "design-principles"]) {
+      expect(doc(n), n).not.toMatch(/only component with a border|one exception is the outline|Two lines remain|are the only lines/);
+    }
+  });
+
+  test("o `Button` e o `Toggle`: nem peça que existe dita que não existe, nem opção que saiu", () => {
+    const botao = ler("packages/contracts/registry/Button.json");
+    expect(botao).not.toContain("no permission component");
+    expect(botao).toContain("use AccessGate");
+    expect(JSON.parse(ler("packages/contracts/registry/AccessGate.json")).platforms.web).toBe("stable");
+    for (const f of ["Button", "IconButton"]) expect(ler(`packages/contracts/registry/${f}.json`), f).not.toContain("allowlist");
+    expect(ler("apps/catalog/content/Toggle.mjs")).not.toMatch(/also accepts a `pressed` prop/);
+  });
+
+  test("a página Tokens lista todos os nomes do CSS dos tokens", () => {
+    const css = ler("packages/tokens/dist/aurea.tokens.css").replace(/\/\*[\s\S]*?\*\//g, "");
+    const nomes = [...new Set([...css.matchAll(/--([\w-]+)\s*:/g)].map((m) => m[1]!))].sort();
+    const pagina = new DOMParser().parseFromString(ler("apps/catalog/tokens.html"), "text/html");
+    const listados = [...pagina.querySelectorAll("#all-tokens [data-tk]")].map((e) => e.getAttribute("data-tk")!).sort();
+    expect(listados).toEqual(nomes);
+    // As cores de estado: o fundo cheio e o -400, e não a escala que nenhuma regra lê.
+    const estados = [...pagina.querySelectorAll("#status-scales [data-tk]")].map((e) => e.getAttribute("data-tk"));
+    expect(estados).toEqual(["success", "success-400", "warning", "warning-400", "destructive", "danger-400", "info", "info-400"]);
+  });
+
+  test("o tema e o movimento sem promessa a mais", () => {
+    const css = ler("packages/tokens/dist/aurea.tokens.css");
+    const sombras = [...css.matchAll(/--shadow-sm:\s*([^;]+);/g)].map((m) => m[1]);
+    expect(new Set(sombras).size).toBeGreaterThan(1);
+    expect(doc("theming")).not.toContain("motion, shadows) is set once");
+    expect(doc("theming")).toContain("data-contrast=\"high\"");
+    expect(doc("design-principles")).not.toContain("the same name and the same values");
+    expect(doc("animation")).not.toContain("All of it is plain CSS");
+  });
+});

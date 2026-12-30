@@ -127,7 +127,7 @@ export default function theming(site, doc) {
     g.secao(s("In React Native").id, "No cascade", "In React Native",
       ...g.corpo(s("In React Native").blocos, {chave: "rn", arquivos: ["App.tsx"]})),
     g.secao(s("Variables reference").id, "Every value", "Variables reference",
-      g.links([["Tokens", "./tokens.html", "hexagon", "orange", "Every token, with its value in each theme, brand and density."]])));
+      g.links([["Tokens", "./tokens.html", "hexagon", "orange", "Every token, with its value in each theme and density."]])));
   const toc = ["How it works", "Quick start", "Naming pattern", "Brands", "A theme for one part of the page", "Overriding a token", "Token formats",
     "In React Native", "Variables reference"].map(r => ({id: s(r).id, label: r}));
   return {node, toc};
