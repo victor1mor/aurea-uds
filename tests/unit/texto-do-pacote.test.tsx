@@ -1,0 +1,83 @@
+// O que vai ao npm (item 77): o editor de quem instala mostra o texto em inglês das fichas, e nada do processo de quem
+// escreve a biblioteca (comentários internos, nomes, lotes, decisões) viaja no pacote. Lê os pacotes já montados.
+import {describe, expect, test} from "vitest";
+import {copyFileSync, mkdtempSync, readFileSync, readdirSync} from "node:fs";
+import {tmpdir} from "node:os";
+import {join} from "node:path";
+import {limpar, voltar} from "../../scripts/limpar-no-pacote.mjs";
+import {comentarios} from "../../scripts/sem-comentarios.mjs";
+
+const ler = (caminho: string) => readFileSync(caminho, "utf8");
+const PROCESSO = /\bVictor\b|\b[Ll]ote [0-9A-Z]\b|\bADR-\d/;
+const PORTUGUES = /[ãõáéíóúâêôç]\p{L}|\p{L}[ãõáéíóúâêôç]|\b(não|que|uma|pelo|pela|você|nenhum|precisa|está|então|Gerado|NÃO)\b/u;
+
+const trechosDeComentario = (codigo: string): string[] => comentarios(codigo).map(([de, ate]: number[]) => codigo.slice(de, ate));
+const montados = (pacote: string) => readdirSync(`packages/${pacote}/dist`)
+  .filter((f) => /\.(js|d\.ts|css)$/.test(f)).map((f) => `packages/${pacote}/dist/${f}`);
+
+describe("o que vai ao npm", () => {
+  test.each(["react", "native", "tokens", "fonts"])("%s: nenhum comentário em português nem do processo interno", (pacote) => {
+    const achados = montados(pacote).flatMap((arquivo) => {
+      const texto = ler(arquivo);
+      const trechos = arquivo.endsWith(".css") ? texto.match(/\/\*[\s\S]*?\*\//g) ?? [] : trechosDeComentario(texto);
+      return trechos.filter((t: string) => PORTUGUES.test(t) || PROCESSO.test(t)).map((t: string) => `${arquivo}: ${t.slice(0, 90)}`);
+    });
+    expect(achados).toEqual([]);
+    expect(montados(pacote).some((f) => trechosDeComentario(ler(f)).length > 0)).toBe(true);
+  });
+
+  test("o editor mostra o resumo da ficha e a descrição das props, em inglês", () => {
+    for (const arquivo of ["packages/react/dist/actions.d.ts", "packages/native/dist/actions.d.ts"]) {
+      const tipos = ler(arquivo);
+      expect(tipos, arquivo).toMatch(/\/\*\* Trigger for an action or navigation\.[^\n]*\*\/\r?\nexport declare (const|function) Button\b/);
+      expect(tipos, arquivo).toMatch(/\/\*\* [^\n]*(leadingIcon|Glyph before the label)[^\n]*\*\/\r?\n {4}leadingIcon\?/);
+    }
+  });
+
+  test("os nomes antigos continuam marcados, em inglês", () => {
+    expect(ler("packages/react/dist/markup.d.ts")).toMatch(/\/\*\* @deprecated Old name of `Header`\.[^\n]*\*\/\r?\nexport declare function Topbar\b/);
+    expect(ler("packages/native/dist/navigation.d.ts")).toMatch(/\/\*\* @deprecated Old name of `HeaderProps`\.[^\n]*\*\//);
+  });
+
+  test("os avisos de erro saem em inglês", () => {
+    expect(ler("packages/native/dist/theme.js")).toContain("no <AureaProvider> above this component");
+    expect(ler("packages/native/dist/toast.js")).toContain("useToast() needs a <ToastHost> above it in the tree.");
+    expect(ler("packages/react/dist/graph.js")).toContain("DependencyGraph: the graph is not on screen yet.");
+  });
+
+  test("tokens: o `./json` é uma cópia sem as anotações internas", () => {
+    const manifesto = JSON.parse(ler("packages/tokens/package.json"));
+    expect(manifesto.exports["./json"]).toBe("./dist/aurea.tokens.json");
+    expect(manifesto.files).toEqual(["dist"]);
+    const publicado = ler("packages/tokens/dist/aurea.tokens.json");
+    const fonte = JSON.parse(ler("packages/tokens/src/aurea.tokens.json"));
+    expect(publicado).not.toMatch(PROCESSO);
+    expect(publicado.match(/"\$description"/g)).toHaveLength(1);
+    // os valores são os mesmos da fonte
+    expect(JSON.parse(publicado).base["brand-yellow"].$value).toEqual(fonte.base["brand-yellow"].$value);
+    expect(Object.keys(JSON.parse(publicado).base)).toEqual(Object.keys(fonte.base));
+  });
+
+  test("core: o empacotador tira os comentários da folha e do script, e devolve os arquivos como eram", () => {
+    const manifesto = JSON.parse(ler("packages/core/package.json"));
+    expect(manifesto.scripts.prepack).toContain("limpar-no-pacote.mjs dist");
+    expect(manifesto.scripts.postpack).toContain("--voltar");
+
+    const pasta = mkdtempSync(join(tmpdir(), "aurea-core-"));
+    for (const f of ["aurea.css", "aurea.js"]) copyFileSync(`packages/core/dist/${f}`, join(pasta, f));
+    const antes = ["aurea.css", "aurea.js"].map((f) => ler(join(pasta, f)));
+    limpar(pasta);
+    const css = ler(join(pasta, "aurea.css")), js = ler(join(pasta, "aurea.js"));
+    expect(css.match(/\/\*(?!!)/g)).toBeNull();
+    expect(trechosDeComentario(js).filter((t) => PROCESSO.test(t) || PORTUGUES.test(t))).toEqual([]);
+    expect(trechosDeComentario(antes[1]).length).toBeGreaterThan(trechosDeComentario(js).length);
+    expect(css).not.toMatch(PROCESSO);
+    expect(js).not.toMatch(PROCESSO);
+    expect(() => new Function(js)).not.toThrow();
+    // só comentário e linha vazia saíram: as regras são as mesmas
+    const regras = (folha: string) => folha.replace(/\/\*[\s\S]*?\*\//g, "").replace(/\s+/g, "");
+    expect(regras(css)).toBe(regras(antes[0]));
+    voltar(pasta);
+    expect(["aurea.css", "aurea.js"].map((f) => ler(join(pasta, f)))).toEqual(antes);
+  });
+});

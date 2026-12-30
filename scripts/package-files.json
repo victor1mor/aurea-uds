@@ -251,10 +251,10 @@
       "README.md",
       "dist/aurea.tokens.css",
       "dist/aurea.tokens.css.d.ts",
+      "dist/aurea.tokens.json",
       "dist/aurea.tokens.native.d.ts",
       "dist/aurea.tokens.native.js",
-      "package.json",
-      "src/aurea.tokens.json"
+      "package.json"
     ]
   }
 }

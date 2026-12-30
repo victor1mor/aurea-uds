@@ -23,8 +23,7 @@
   },
   "type": "module",
   "files": [
-    "dist",
-    "src"
+    "dist"
   ],
   "scripts": {
     "typecheck": "tsc --noEmit --module ESNext --moduleResolution bundler --target ES2022 css-import.type-test.ts"
@@ -34,7 +33,7 @@
       "types": "./dist/aurea.tokens.css.d.ts",
       "default": "./dist/aurea.tokens.css"
     },
-    "./json": "./src/aurea.tokens.json",
+    "./json": "./dist/aurea.tokens.json",
     "./native": {
       "types": "./dist/aurea.tokens.native.d.ts",
       "default": "./dist/aurea.tokens.native.js"
