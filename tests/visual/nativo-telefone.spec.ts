@@ -45,6 +45,7 @@ test("as etapas que não cabem mostram só o nome da atual, dentro da peça, e a
   for (const w of m.larguras) expect(w).toBeGreaterThan(40);
 });
 
+// O `NumberField` já cabe desde a 0.119.0 (o exemplo passou a esticar a coluna): esta prova só guarda, e passa nela também.
 test("o campo de número cabe no telefone em todos os tamanhos", async ({page: p, baseURL}) => {
   await abrir(p, baseURL, "native-numberfield");
   const previa = await acender(p, "NumberField:1");
