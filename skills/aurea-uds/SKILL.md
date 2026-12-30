@@ -25,12 +25,12 @@ pnpm add @aurea-uds/react @aurea-uds/core @aurea-uds/fonts @aurea-uds/icons
 ```
 
 1. Import the fonts **before** the core, once, in the entry file: `import "@aurea-uds/fonts/css";` then `import "@aurea-uds/core/css";`.
-2. Put `data-theme="light"` or `data-theme="dark"` on `<html>`. Without it the color roles are not defined. `data-density` (`compact`, `comfortable`, `spacious`) is optional; the default is comfortable.
+2. `data-theme="light"` or `data-theme="dark"` on `<html>` is optional: without it the page follows the system. `data-density` (`compact`, `comfortable`, `spacious`) is optional; the default is comfortable. `data-brand` picks another palette.
 3. Wrap the app in `AureaProvider` from `@aurea-uds/react`.
 4. Copy `node_modules/@aurea-uds/icons/dist/aurea-icons.svg` to the folder the app serves as static files. If the app is not served at the root of the domain, set `spriteUrl` on the provider, or every icon fails silently.
 5. React 19 or newer is required.
 
-The main entry point works in Server Components; the interactive modules carry `"use client"` themselves. Six heavy modules live on their own entry points with optional peer dependencies: `@aurea-uds/react/chart`, `/data-grid`, `/calendar`, `/code-editor`, `/qrcode` and `/graph`. Install their peer only when you use them.
+The main entry point works in Server Components; the interactive modules carry `"use client"` themselves. Buttons and other pressable pieces take `onPress`, the same name as on React Native. Heavy modules live on their own entry points with optional peer dependencies: `@aurea-uds/react/chart`, `/data-grid`, `/calendar` (also `DatePicker`), `/code-editor`, `/code-highlight`, `/qrcode`, `/graph` and `/graph-worker`. Install their peer only when you use them.
 
 After upgrading Aurea, restart the dev server.
 
@@ -57,7 +57,7 @@ Wrap the app in `AureaProvider` from `@aurea-uds/native`. Load the fonts with `A
 
 - `IconButton` needs `label`: a button with only an icon has nothing else to announce.
 - Wrap form controls in `Field` with `label` (and `hint` or `error` when there is one).
-- Do not shrink touch targets below 44px, and keep the focus ring visible.
+- Do not shrink Aurea's touch targets, and keep the focus ring visible.
 - Do not put a pressable element inside a React Native piece that is one accessible element.
 
 ## When something is missing

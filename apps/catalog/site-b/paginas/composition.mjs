@@ -92,7 +92,7 @@ export default function composition(site, doc) {
   // ENTRY POINTS: as categorias para escolher (o `ToggleGroup` de um só); o código mostra a linha de importar dela.
   const ep = g.secao("entry-points");
   const codigoEp = ep.blocos.find(b => b.tipo === "codigo");
-  const pesados = g.achar(ep, "p", "Six heavier");
+  const pesados = g.achar(ep, "p", "Heavier");
   const categorias = h("div", {key: "categorias", className: "composition-categorias"},
     h(A.ToggleGroup, {detached: true, size: "md", label: "Category", defaultValue: ["actions"]},
       ...CATEGORIAS.map(c => h(A.Toggle, {key: c, value: c}, c))));

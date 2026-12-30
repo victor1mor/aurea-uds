@@ -135,7 +135,7 @@ import {Input, Select} from "@aurea-uds/react/inputs";
 
 The categories are `actions`, `inputs`, `navigation`, `overlays`, `disclosure`, `feedback`, `data-display`, `identity`, `media`, `code`, `communication`, `layout`, `system` and `agents`. The package is tree-shaken either way. The categories help you read and adopt Aurea one area at a time.
 
-Six heavier modules live only on their own entry point, so you install their engine only if you use them: `code-editor`, `data-grid`, `qrcode`, `calendar`, `chart` and `graph`.
+Heavier modules live only on their own entry point, so you install their engine only if you use them: `code-editor`, `code-highlight`, `data-grid`, `qrcode`, `calendar`, `chart`, `graph` and `graph-worker`.
 
 ## Next steps
 

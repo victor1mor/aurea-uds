@@ -25,12 +25,12 @@ The symbol id is `i-` followed by the Phosphor name exactly as Phosphor writes i
 `<Icon name="caret-down" weight="fill" />`; Aurea uses the filled shape on the selected item (the active
 tab, the current menu item) and in alerts.
 
-Phosphor's brand logos (`apple-logo` and the other 78 with `-logo` in the name) **are not included**: a
+Phosphor's brand logos (`apple-logo` and every other name with `-logo`) **are not included**: a
 third party's trademark does not belong in an Apache-2.0 library.
 
 ## Coming from Carbon
 
-Every name changed. The `carbon-para-phosphor.json` table maps the 260 Carbon names that Aurea and the
+Every name changed. The `carbon-para-phosphor.json` table maps the Carbon names that Aurea and the
 known apps used to the Phosphor name that replaces each one:
 
 ```js

@@ -35,17 +35,19 @@ part of the system without the rest:
 import {Button} from "@aurea-uds/react/actions";
 ```
 
-Six modules bring an optional engine and therefore stay **out of the main entry point** — importing a
+Some modules bring an optional engine and therefore stay **out of the main entry point** — importing a
 `Button` must never pull in a dependency you did not install:
 
-| Import | Requires you to install |
-|---|---|
-| `@aurea-uds/react/code-editor` | `codemirror` and the `@codemirror/*` packages |
-| `@aurea-uds/react/data-grid` | `@tanstack/react-table` |
-| `@aurea-uds/react/qrcode` | `qr` |
-| `@aurea-uds/react/calendar` | `react-day-picker` |
-| `@aurea-uds/react/chart` | `recharts` |
-| `@aurea-uds/react/graph` | `@xyflow/react` |
+| Component | Import | Requires you to install |
+|---|---|---|
+| `CodeEditor` | `@aurea-uds/react/code-editor` | `codemirror`, `@codemirror/*`, `@lezer/highlight` |
+| `highlightCode` (colors for `CodeBlock`) | `@aurea-uds/react/code-highlight` | `@lezer/*`, `@codemirror/language`, `@codemirror/legacy-modes` |
+| `DataGrid` | `@aurea-uds/react/data-grid` | `@tanstack/react-table` |
+| `QRCode` | `@aurea-uds/react/qrcode` | `qr` |
+| `Calendar`, `DatePicker` | `@aurea-uds/react/calendar` | `react-day-picker` |
+| `Chart`, `ChartLegend`, `ChartTooltip` | `@aurea-uds/react/chart` | `recharts` |
+| `DependencyGraph` | `@aurea-uds/react/graph` | `@xyflow/react` |
+| the layout worker of the graph | `@aurea-uds/react/graph-worker` | `elkjs` |
 
 ### The graph (`DependencyGraph`) and its three optional pieces
 
@@ -75,32 +77,24 @@ app's public folder and pass `layoutWorker={() => new Worker("/elk-worker.min.js
 
 ## Hooks
 
-Four are public, and they are the part of the API that **has no page in the catalog** — the catalog
-documents components, and a hook is not a component. Until that changes, this is where they are written
-down.
+Each hook has a page at [aureauds.dev/hooks.html](https://aureauds.dev/hooks.html). The one most apps reach for
+first is the toast:
 
-```js
-import {AureaProvider, useToast} from "@aurea-uds/react";
+```tsx
+import {Button, useToast} from "@aurea-uds/react";
 
-function BotaoSalvar() {
+function SaveButton() {
   const toast = useToast();                                  // inside AureaProvider
-  return <Button onClick={() => toast.add({
+  return <Button onPress={() => toast.add({
     title: "Saved",
     description: "Two files uploaded.",
-    type: "success",                                         // info | success | warning | danger
+    type: "success",                                         // info, success, warning, danger, loading or error
   })}>Save</Button>;
 }
 ```
 
 The stack draws itself: `AureaProvider` already mounts the toast viewport, so there is no `<Toaster/>` to
 place and no second provider to install.
-
-| Hook | What it returns |
-|---|---|
-| `useToast()` | `add({title, description, type})`, plus `close(id)` and the live list. The queue is Base UI's |
-| `useAureaTheme()` | reads and changes **both** axes on `<html>`: `theme` (`dark`/`light`) and `density`. `theme` is `null` on the server — do not render what depends on the theme until it stops being `null` |
-| `useAureaStrings()` | the string dictionary, merged with what you passed to the provider |
-| `useSpriteUrl()` | where the icon sprite is being loaded from |
 
 ## Requirements
 
