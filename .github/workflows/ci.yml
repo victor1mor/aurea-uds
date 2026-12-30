@@ -181,11 +181,9 @@ jobs:
           node apps/native-smoke/preparar.mjs
           cd apps/native-smoke
           npm install --no-audit --no-fund
-      # O `conferir-bundle.mjs` (papéis de acessibilidade e tabela pt-BR no pacote) entra aqui quando ele achar o `.d.ts`
-      # do React Native novo (`types_generated/`); hoje ele procura no caminho antigo (achado do item 97).
-      - name: Gerar o pacote Android
-        run: npx expo export --platform android --output-dir .bundle-ci
-        working-directory: apps/native-smoke
+      # Gera o pacote Android de verdade e lê o que saiu: nenhum papel de acessibilidade inválido, e as frases em português.
+      - name: Gerar e conferir o pacote Android
+        run: node apps/native-smoke/conferir-bundle.mjs
 
   test:
     runs-on: ubuntu-latest

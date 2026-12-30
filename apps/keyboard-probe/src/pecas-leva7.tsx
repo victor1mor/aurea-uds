@@ -243,6 +243,7 @@ const CASOS: Array<[string, () => ReactNode]> = [
     <Alert variant="warning">Spending is near the limit.</Alert>
     <Badge variant="danger">Failed</Badge>
     <p>Run <Code>pnpm build</Code> first.</p>
+    {(["info", "success", "warning", "danger"] as const).map((v) => <Alert key={v} variant={v} title="Title">Body text.</Alert>)}
   </Stack></Card>],
   ["some-pagina", () => <Stack gap={4}>
     <Slider label="Volume" defaultValue={30}/>

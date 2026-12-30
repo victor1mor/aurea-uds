@@ -1,5 +1,5 @@
 import {expect, test, type Page} from "@playwright/test";
-import {contraste} from "./cor-desenhada.js";
+import {contraste, cores} from "./cor-desenhada.js";
 
 // Item 28 da leva 7: a peça que some quando cai sobre outra da mesma cor (1,00 a 1,04). Só ali ela ganha o fundo da
 // ADR-0072, o texto a 10%; no resto da página, fica como era.
@@ -47,6 +47,10 @@ for (const tema of ["light", "dark"]) {
       await abrir(page, "some-cartao,some-perigo", tema, marca);
       const aviso = await par(page, '[data-caso="some-cartao"] .alert');
       expect(contraste(aviso.fundo, aviso.baixo), JSON.stringify(aviso)).toBeGreaterThanOrEqual(1.08);
+      // O título colorido e o texto de cada aviso se leem sobre o fundo novo (a 10% o azul media 4,32 no claro).
+      const letras = page.locator('[data-caso="some-cartao"] .alert :is(strong,p)');
+      expect(await letras.count()).toBeGreaterThanOrEqual(8);
+      for (const l of await letras.all()) { const c = await cores(l); expect(contraste(c.letra, c.fundo), await l.innerText()).toBeGreaterThanOrEqual(4.5); }
       const selo = await par(page, '[data-caso="some-perigo"] .badge');
       expect(contraste(selo.fundo, selo.baixo), JSON.stringify(selo)).toBeGreaterThanOrEqual(1.08);
       expect(contraste(selo.letra, selo.fundo), JSON.stringify(selo)).toBeGreaterThanOrEqual(4.5);

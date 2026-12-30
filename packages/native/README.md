@@ -130,7 +130,8 @@ declare module "@aurea-uds/native" {
 ## Forms
 
 `Field` gives the control its name, hint and error. React Native has no `id` and no `htmlFor`, so a field outside a
-`Field` needs its own `accessibilityLabel`.
+`Field` needs its own name: the `label` prop of `Input`, `NumberField`, `OTPField`,
+`Slider` and `DatePicker`. The page of each component lists its props.
 
 ```tsx
 <Field label="Seats" hint="Numbers only" error={errors.seats}>

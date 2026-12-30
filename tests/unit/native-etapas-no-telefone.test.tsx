@@ -52,6 +52,17 @@ describe("as etapas num telefone", () => {
     expect((ultima.marginStart as number) + (ultima.width as number)).toBeLessThanOrEqual(328);
   });
 
+  it("com uma etapa em erro, o nome que aparece é o dela, com a frase do erro", () => {
+    const comErro = [{label: "Cart", state: "done" as const}, {label: "Payment", state: "error" as const, optional: "Card declined"},
+      {label: "Shipping", state: "active" as const}, {label: "Confirm"}];
+    const tela = desenhar(comErro as typeof passos);
+    medir(200);
+    __limpar();
+    tela.rerender(peca(comErro as typeof passos));
+    const nomes = __instancias("Text").filter((t) => !t.onLayout).map((t) => String(t.children));
+    expect(nomes.filter((n) => /[a-z]{3}/.test(n))).toEqual(["Payment", "Card declined"]);
+  });
+
   it("quem ouve o passo continua sabendo o nome de cada um", () => {
     desenhar();
     medir(328);

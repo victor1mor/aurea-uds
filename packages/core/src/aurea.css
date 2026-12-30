@@ -6359,7 +6359,8 @@ button.graph-node-body { cursor:pointer; }
 .slider-color[data-orientation="vertical"] .slider-thumb::after { inline-size:auto; block-size:auto; }
 /* A PEÇA QUE SOME NO FUNDO DA MESMA COR (item 28 da leva 7): só ali, o fundo da ADR-0072, o texto a 10%. No cartão
    cinza (`inset`): o trilho do `Progress`, do `ProgressCircle` e do `Slider`, a etiqueta, a chave, o selo, o código e a
-   tecla. Dentro do cartão, da janela e da gaveta: o aviso, que é da cor deles. O selo de erro no cartão de erro ganha o
+   tecla. Dentro do cartão, da janela e da gaveta: o aviso, que é da cor deles, com o texto a 6% (a 10%
+   o título colorido ficava a 4,32 no claro; é a mesma força do celular). O selo de erro no cartão de erro ganha o
    mesmo texto a 10% e a letra puxada para a do texto: com o vermelho puro ela ficava a 3,5 na Ember. */
 .card-inset { --badge-bg:var(--fill-2); }
 .segmented { --badge-bg:var(--fill-2); }
@@ -6367,7 +6368,7 @@ button.graph-node-body { cursor:pointer; }
 .card-inset :is(.segmented,.kbd) { background-color:var(--fill-1); } /* com letra cinza em cima: a 10% ela ficava a 4,3 */
 .card-inset .progress-circle-track { stroke:var(--fill-2); }
 /* só nos cartões da cor do cartão: no de contorno, no de erro e no escolhido o aviso já aparecia; o amarelo fica como era */
-:is(.card:not(.card-inset,.card-outline,.card-fill-brand,.card-danger,.card-selected),.dialog,.drawer,.popover) .alert:not(.alert-soft) { background-color:var(--fill-2); }
+:is(.card:not(.card-inset,.card-outline,.card-fill-brand,.card-danger,.card-selected),.dialog,.drawer,.popover) .alert:not(.alert-soft) { background-color:var(--fill-1); }
 .card-danger .badge-danger { background-color:var(--fill-2); color:color-mix(in oklab,var(--danger-400) 60%,var(--foreground)); }
 
 /* ═══ A PALETA DA 1.0 — passo A (ADR-0083, 26/10/2026) ═══════════════════════════════════════════════════════════

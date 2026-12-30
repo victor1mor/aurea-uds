@@ -1244,7 +1244,7 @@ export function Stepper({
   const emPe = orientation === "vertical";
   const comQuadro = children != null;
   // OS NOMES QUE NÃO CABEM (item 64, 30/12/2026): deitada, num telefone, um nome mais largo que a coluna passava por cima do
-  // vizinho (e no aparelho quebrava no meio da palavra). Aí só o da etapa atual aparece, numa linha própria embaixo, preso
+  // vizinho (e no aparelho quebrava no meio da palavra). Aí só o da etapa com erro (e a frase dela) ou o da atual aparece, numa linha própria embaixo, preso
   // dentro da peça; os outros ficam no nome do passo, para o leitor de tela. Palavra que quebra num espaço continua valendo.
   const colunaLargura = items.length ? largura / items.length : 0;
   const rotulos = emPe ? [] : items.flatMap((it, n) => [
@@ -1260,7 +1260,7 @@ export function Stepper({
       || items.some((_, n) => n + 1 < items.length && ocupa(n) && ocupa(n + 1)
         && colunaLargura - (ocupa(n) + ocupa(n + 1)) / 2 < t.size.space2));
   const atualDaLinha = [
-    items.findIndex((it) => it.state === "active"), items.findIndex((it) => it.state === "error"),
+    items.findIndex((it) => it.state === "error"), items.findIndex((it) => it.state === "active"),
     items.findIndex((it) => (it.state ?? "default") !== "done"), items.length - 1,
   ].find((n) => n >= 0) ?? 0;
   // Com o nome na linha de baixo, a fila quebra: cada passo leva a sua parte certa da largura (com base 0, a linha de
