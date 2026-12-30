@@ -298,12 +298,13 @@ describe("BottomNav · congelado: nenhuma medida muda", () => {
     "View|position=absolute,opacity=0",
     "View|position=absolute,top=-2,right=-2",
     "View|position=absolute,top=-2,right=12",
-    "View|width=10,height=10,minHeight=16,flexDirection=row,paddingHorizontal=0,paddingVertical=0,gap=4,alignItems=center,justifyContent=center,borderRadius=999,borderWidth=0",
     "View|width=24,height=24,position=relative,alignItems=center,justifyContent=center,borderRadius=999",
     "View|width=28,height=28,marginVertical=-2,position=relative,alignItems=center,justifyContent=center,borderRadius=999",
     "View|width=28,height=28,marginVertical=-2,position=relative,alignItems=center,justifyContent=center,borderRadius=999,borderWidth=1",
     "View|width=32,height=24,position=relative,alignItems=center,justifyContent=center,borderRadius=999",
     "View|width=56,height=28,marginVertical=-2,position=relative,alignItems=center,justifyContent=center,borderRadius=999",
+    // Item 63 (30/12/2026): o ponto de aviso redondo, 8 (era 10 × 16, por causa da altura mínima do selo).
+    "View|width=8,minWidth=0,height=8,minHeight=0,flexDirection=row,paddingHorizontal=0,paddingVertical=0,gap=4,alignItems=center,justifyContent=center,borderRadius=999,borderWidth=0",
   ];
   const INDICADORES = ["none", "subtle", "pill", "circle", "circle-raised", "circle-outline", "circle-bold", "capsule", "expand"];
 

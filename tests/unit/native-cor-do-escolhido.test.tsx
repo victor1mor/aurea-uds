@@ -46,6 +46,7 @@ describe("as cinco peças que discordavam da web, pelo código", () => {
     expect(fonte("menu.tsx")).toMatch(/color=\{ctx\.tf\.color\.mutedForeground\}/);
   });
   it("o passo atual do Stepper é a cor do texto, como o `.step-active` da web", () => {
-    expect(fonte("navigation.tsx")).toMatch(/st === "active" \? t\.color\.foreground/);
+    // o atual e o que falta caem no mesmo ramo: a cor do texto (a auditoria da leva 7)
+    expect(fonte("navigation.tsx")).toMatch(/st === "done" \? t\.color\.primaryForeground\s*: t\.color\.foreground;/);
   });
 });

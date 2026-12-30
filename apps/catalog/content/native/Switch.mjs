@@ -4,7 +4,7 @@ import {createElement as h, useState} from "react";
 import {Card, Stack, Switch, Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
-const coluna = {display: "grid", gap: "var(--space-3)", width: "min(26rem, 100%)"};
+const coluna = {display: "grid", gap: "var(--space-3)", width: "fit-content", maxWidth: "min(26rem, 100%)"};
 
 function Interruptor({inicial = false, ...props}) {
   const [ligado, setLigado] = useState(inicial);

@@ -5,7 +5,7 @@ import {Accordion, Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 const largura = {width: "min(28rem, 100%)"};
-const coluna = {display: "grid", gap: "var(--space-4)", width: "100%"};
+const coluna = {display: "grid", gap: "var(--space-4)", width: "100%", justifyItems: "center"};
 
 const ITENS = [
   {id: "shipping", title: "Shipping", content: "Orders leave the warehouse within two working days."},

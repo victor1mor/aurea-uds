@@ -28,6 +28,7 @@ export default {
   api: {
     ref: "The TextInput inside — to focus it from code (ref.current?.focus()), which is how the keyboard's \"next\" jumps from field to field.",
     value: "The text, controlled.",
+    label: "The name for the screen reader when the field has no visible label, as in NumberField. It is not drawn; without it, the label of the Field around.",
     defaultValue: "The starting text, uncontrolled.",
     onChangeText: "Called with the text on every keystroke.",
     placeholder: "Example text shown while the field is empty.",

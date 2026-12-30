@@ -10,8 +10,8 @@ const ASSUNTOS = [
   {id: "research", label: "Research"},
   {id: "writing", label: "Writing"},
 ];
-const largo = {width: "min(28rem, 100%)"};
-const coluna = {display: "grid", gap: "var(--space-5)", width: "min(28rem, 100%)"};
+const largo = {width: "fit-content", maxWidth: "min(28rem, 100%)"};
+const coluna = {display: "grid", gap: "var(--space-5)", width: "fit-content", maxWidth: "min(28rem, 100%)"};
 
 function Tirar() {
   const [items, setItems] = useState(ASSUNTOS);

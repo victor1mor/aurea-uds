@@ -8,7 +8,7 @@ const ITENS = [
   {term: "Seats", value: "12 of 20"},
   {term: "Renews", value: "1 March 2027"},
 ];
-const largo = {width: "min(28rem, 100%)"};
+const largo = {width: "fit-content", maxWidth: "min(28rem, 100%)"};
 
 export default {
   install: 'import {DataList} from "@aurea-uds/native";',
@@ -29,7 +29,7 @@ export default {
       render: () => h("div", {style: largo}, h(DataList, {items: ITENS})),
     },
     cada({titulo: "Layout", descricao: "auto follows the window, stacked is the phone's shape, inline puts term and value on one line.",
-      valores: ["auto", "stacked", "inline"], estilo: {display: "grid", gap: "var(--space-6)", width: "min(28rem, 100%)"},
+      valores: ["auto", "stacked", "inline"], estilo: {display: "grid", gap: "var(--space-6)", width: "fit-content", maxWidth: "min(28rem, 100%)"},
       codigo: v => `<DataList layout="${v}" items={items} />`,
       peca: v => h(DataList, {layout: v, items: ITENS})}),
     {

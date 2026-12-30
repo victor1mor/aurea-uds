@@ -64,6 +64,9 @@ export function FilaRolante({children, style, testID, justify = "start", fill, m
 
   return (
     <ScrollView
+      // Item 66: sem isto, com o teclado aberto o primeiro toque só fecha o teclado. Vale para toda área que rola do pacote
+      // (o `native-toque-com-teclado.test.tsx` reprova a próxima que esquecer).
+      keyboardShouldPersistTaps="handled"
       horizontal
       testID={testID}
       onLayout={(e: LayoutChangeEvent) => setVisivel(e.nativeEvent.layout.width)}

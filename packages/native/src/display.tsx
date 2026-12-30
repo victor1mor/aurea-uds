@@ -24,7 +24,8 @@
 import * as React from "react";
 import {Animated, Easing, Image, Pressable, View, type ImageSourcePropType, type LayoutChangeEvent, type StyleProp, type ViewProps, type ViewStyle} from "react-native";
 import {IconButton, folgaDoToque, type AureaButtonSize} from "./actions.js";
-import {canto, cantosDaBarra, acentoDoTom, comOpacidade, criarFolha, estadoAcessivel, fioDoAcabamento, fundoDoTom, misturaOpaca, preenchimento, preenchimentoDoTom, dentroDaBorda, type TomDeCor} from "./estilos.js";
+import {canto, cantosDaBarra, acentoDoTom, comOpacidade, criarFolha, estadoAcessivel, fioDoAcabamento, fundoDoTom, misturaNoOklab, misturaOpaca, preenchimento, preenchimentoDoTom, dentroDaBorda, type TomDeCor} from "./estilos.js";
+import {useFundoEmVolta} from "./superficie.js";
 import {Card} from "./layout.js";
 import {gravidadeDoEstado, type AureaUniversalState} from "./strings.js";
 import {Icon} from "./icon.js";
@@ -219,6 +220,10 @@ export function Badge({
   const acento = categoria ? categoria[0] : acentoDoTom(t, tone as TomDeCor);
   const fundo = categoria ? categoria[1] : fundoDoTom(t, tone as TomDeCor);
 
+  // O selo da cor do fundo sumia (item 28, o par da web): o neutro no cartão `inset`, o de erro no cartão de erro.
+  const fundoEmVolta = useFundoEmVolta();
+  const erroNoErro = fundoEmVolta === "erro" && tone === "danger" && emphasis === "soft";
+  const semFundo = (fundoEmVolta === "inset" && tone === "neutral" && emphasis === "soft") || erroNoErro;
   // O selo cheio de ESTADO é o botão cheio do mesmo tom (a cor funda e a letra dele); categoria,
   // marca e neutro enchem com o acento, como antes.
   const cheio = categoria ? undefined : preenchimentoDoTom(t, tone as TomDeCor);
@@ -229,10 +234,12 @@ export function Badge({
       : tone === "neutral"
         ? {}
         : {backgroundColor: fundo, borderColor: "transparent"};
+  const peleNoFundo = semFundo ? {backgroundColor: preenchimento(t, 2), borderColor: "transparent"} : pele;
   // Sem linha (16/10/2026): a letra do selo de CONTORNO vai 20% para a cor do texto, nos dois temas — sobre o acento a 16%,
   // a de sempre caía abaixo de 4,5:1 (o verde do claro, o `success` do escuro). O par da web é o `.badge-outline`.
   const letra = tone === "neutral" ? t.color.secondaryForeground : acento;
-  const corDoTexto = emphasis === "solid" ? (cheio ? cheio[1] : t.color.background)
+  const corDoTexto = erroNoErro ? misturaNoOklab(acento, t.color.foreground, 0.6)
+    : emphasis === "solid" ? (cheio ? cheio[1] : t.color.background)
     // Menos o primário (ADR-0073, "A", 18/10/2026): a letra é o próprio acento, a mesma do suave (o amarelo no escuro; o
     // azul no claro, desde a ADR-0076) — misturado ao texto, o amarelo virava mostarda só nesta peça. O nativo não tem
     // marca (`data-brand`), então vale sempre.
@@ -253,7 +260,8 @@ export function Badge({
   const folga = anchor && React.isValidElement(children) && children.type === IconButton
     ? folgaDoToque(t, (children.props as {size?: AureaButtonSize}).size) : 0;
   // O ponto tem 8 de cor (a medida da Aurea, nos dois alvos) mais o fio de 1 do anel de cada lado.
-  const ladoDoPonto = t.size.space2 + 2 * t.size.borderWidth;
+  // Item 63: solto, o ponto tem 8 (como o da web); preso, ganha o fio de 1 de cada lado.
+  const ladoDoPonto = anchor ? t.size.space2 + 2 * t.size.borderWidth : t.size.space2;
   const minimo = soPonto ? ladoDoPonto : MINIMO_PRESO(t, size);
   // O deslocamento de 25% é do TAMANHO DO SELO, que só se sabe depois de desenhar. Até a primeira
   // medida vale o mínimo — o tamanho exato do selo de um dígito, o caso comum —, então o primeiro
@@ -326,13 +334,16 @@ export function Badge({
     <Caixa
       onLayout={(e: LayoutChangeEvent) => { aoMedir?.(e); largura.aoMedir(e); }}
       style={[
-        s.selo, s[`selo_${size}`], pele,
+        s.selo, s[`selo_${size}`], peleNoFundo,
         fit === "content" && !anchor && s.justo,
         anchor && s.sobreposto,
         anchor && {minWidth: minimo, minHeight: minimo},
         posicao && {...posicao, transform: [...(posicao.transform as object[]), {scale: entrada}]} as ViewStyle,
-        soPonto && {width: ladoDoPonto, height: ladoDoPonto, paddingHorizontal: 0, paddingVertical: 0,
-                    backgroundColor: acento, borderWidth: anchor ? t.size.borderWidth : 0},
+        // Item 63: sem o mínimo de altura do selo (saía oval, 10 × 16), e o cheio na mesma cor do contador (no escuro
+        // saía rosa).
+        soPonto && {width: ladoDoPonto, height: ladoDoPonto, minHeight: 0, minWidth: 0, paddingHorizontal: 0, paddingVertical: 0,
+                    backgroundColor: emphasis === "solid" && cheio ? cheio[0] : acento,
+                    borderWidth: anchor ? t.size.borderWidth : 0},
         fio,
         style,
         largura.estilo,
@@ -812,7 +823,10 @@ function BarrasDoKPI({bars, defaultBar, marca, label}: {bars: readonly AureaKPIB
   const maior = Math.max(...bars.map((b) => b.amount), 1);
   const alto = 2 * t.size.space16;
   const corDaEscolhida = marca ? t.color.controlThumb : t.color.foreground;
-  const corDasOutras = marca ? t.color.primaryForeground : preenchimento(t, 3);
+  // Nas marcas de letra branca a escolhida (branca) ficava igual às outras: ali as outras vão pela metade, como na web.
+  const letraBranca = t.color.primaryForeground.toLowerCase() === t.color.controlThumb.toLowerCase();
+  const corDasOutras = !marca ? preenchimento(t, 3)
+    : letraBranca ? comOpacidade(t.color.primaryForeground, 0.5) : t.color.primaryForeground;
   const leituraDe = (b: AureaKPIBar) => `${b.label} · ${comoTexto(b.value) ?? ""}`;
   const atual = bars[escolhida];
   return (

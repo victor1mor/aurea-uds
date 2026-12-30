@@ -178,10 +178,10 @@ describe("Select: o gatilho e a opção da referência", () => {
     expect([e.height, ate(e, "Horizontal"), e.gap]).toEqual([48, t.size.space4, t.size.space3]);
     expect(texto("Alfa").fontSize).toBe(16);
   });
-  it("opção: 12 em cima e embaixo, 8 dos lados, 8 de vão, 48 de toque (era controlHLg 40 e 16 dos lados)", () => {
+  it("opção: 12 em cima e embaixo, o texto a 16 da borda, 8 de vão, 48 de toque (era controlHLg 40 e 16 dos lados)", () => {
     montar(<Select items={ITENS} value="a" />);
     const e = plano(opcoes()[0].style);
-    expect([e.paddingVertical, e.paddingHorizontal, e.gap]).toEqual([t.size.space3, t.size.space2, t.size.space2]);
+    expect([e.paddingVertical, e.paddingHorizontal, e.gap]).toEqual([t.size.space3, t.size.space4 - t.size.borderWidth, t.size.space2]);
     expect(e.minHeight).toBe(t.size.touchControlHMd);
     expect(e.flexDirection).toBe("row");
   });
@@ -215,7 +215,7 @@ describe("Combobox: o gatilho e a folha iguais aos do Select", () => {
   it("opção: a mesma do Select, com o rótulo em peso médio e o indicador só na escolhida", () => {
     montar(<Combobox items={ITENS} value={ITENS[1]} />);
     const e = plano(opcoes()[0].style);
-    expect([e.paddingVertical, e.paddingHorizontal, e.gap]).toEqual([t.size.space3, t.size.space2, t.size.space2]);
+    expect([e.paddingVertical, e.paddingHorizontal, e.gap]).toEqual([t.size.space3, t.size.space4 - t.size.borderWidth, t.size.space2]);
     expect(e.minHeight).toBe(t.size.touchControlHMd);
     expect(texto("Alfa").fontFamily).toBe("Ui500");
     expect(indicadores()).toHaveLength(1);

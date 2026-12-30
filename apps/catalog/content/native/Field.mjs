@@ -53,7 +53,7 @@ export default {
       code: `<Field label="Code sent by SMS" hint="Six digits.">
   <OTPField length={6} />
 </Field>`,
-      render: () => h("div", {style: largura}, h(Field, {label: "Code sent by SMS", hint: "Six digits."}, h(OTPField, {length: 6}))),
+      render: () => h("div", {style: {width: "fit-content", maxWidth: "min(24rem, 100%)"}}, h(Field, {label: "Code sent by SMS", hint: "Six digits."}, h(OTPField, {length: 6}))),
     },
     {
       title: "Required",

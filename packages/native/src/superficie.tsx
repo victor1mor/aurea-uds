@@ -13,3 +13,13 @@ export const NaSuperficie = React.createContext(false);
 
 /** `true` dentro de uma superfície branca da Aurea (ou do app que ligou o contexto). */
 export const useNaSuperficie = (): boolean => React.useContext(NaSuperficie);
+
+/**
+ * Que fundo está por baixo (o item 28 da leva 7, o par da web): onde a peça é da mesma cor dele, ela ganha o texto a
+ * 10% (ADR-0072; o aviso e o controle segmentado, com letra em cima, a 6%). `cartao` (o cartão, a janela, a folha e o popover: o aviso é da cor deles), `inset` (o cartão cinza:
+ * trilho, etiqueta, selo, código e controle segmentado são da cor dele), `erro` (o cartão de erro: o selo de erro é da
+ * cor dele), `outro` o resto. O de contorno herda de quem está em volta. Interno ao pacote.
+ */
+type Fundo = "tela" | "cartao" | "inset" | "erro" | "outro";
+export const FundoEmVolta = React.createContext<Fundo>("tela");
+export const useFundoEmVolta = (): Fundo => React.useContext(FundoEmVolta);

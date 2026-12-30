@@ -13,7 +13,7 @@ function Andando() {
     state: n < atual ? "done" : n === atual ? "active" : "default", onPress: () => setAtual(n)}));
   return h(Stack, null,
     h(Stepper, {label: "Sign-up steps", items}),
-    h(Cluster, null,
+    h(Cluster, {justify: "center"},
       h(Button, {appearance: "outline", disabled: atual === 0, onPress: () => setAtual(n => n - 1)}, "Back"),
       h(Button, {tone: "brand", disabled: atual === PASSOS.length - 1, onPress: () => setAtual(n => n + 1)}, "Next")));
 }
@@ -21,11 +21,11 @@ function Andando() {
 // O conteúdo da etapa (o lote 149): o quadro entra de lado e muda de altura com a mola.
 function ComQuadro() {
   const [atual, setAtual] = useState(0);
-  const conteudo = [h(Text, {key: 0}, "Name and e-mail."), h(Text, {key: 1}, "Street, number, city and state. The postcode fills in the rest."),
-    h(Text, {key: 2}, "All set.")];
+  const conteudo = [h(Text, {key: 0, align: "center"}, "Name and e-mail."), h(Text, {key: 1, align: "center"}, "Street, number, city and state. The postcode fills in the rest."),
+    h(Text, {key: 2, align: "center"}, "All set.")];
   return h(Stack, null,
     h(Stepper, {label: "Sign-up steps", items: PASSOS.map((label, n) => ({label, state: n < atual ? "done" : n === atual ? "active" : "default"}))}, conteudo[atual]),
-    h(Cluster, null,
+    h(Cluster, {justify: "center"},
       h(Button, {appearance: "outline", disabled: atual === 0, onPress: () => setAtual(n => n - 1)}, "Back"),
       h(Button, {tone: "brand", disabled: atual === PASSOS.length - 1, onPress: () => setAtual(n => n + 1)}, "Next")));
 }
@@ -142,7 +142,7 @@ export default {
       render: () => h("div", {style: {...largo, display: "grid", gap: "var(--space-6)"}},
         h(Stepper, {label: "Publish", orientation: "horizontal", items: [
           {label: "Account", state: "done"}, {label: "Content", state: "active"}, {label: "Review"}]}),
-        h("div", {style: {width: "150px"}}, h(Stepper, {label: "Publish", orientation: "vertical", items: [
+        h("div", {style: {width: "150px", justifySelf: "center"}}, h(Stepper, {label: "Publish", orientation: "vertical", items: [
           {label: "Account", state: "done"}, {label: "Profile", state: "done"}, {label: "Content", state: "active"},
           {label: "Schedule"}, {label: "Review", optional: "Optional"}]}))),
     },

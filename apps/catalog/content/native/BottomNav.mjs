@@ -12,7 +12,7 @@ import {cada} from "../_eixos.mjs";
 // contra a janela e dá folga de baixo a toda caixa que nasce abaixo da dobra — medido aqui: 209 a mais na terceira
 // barra da página, que subia para cima das outras.
 const SEM_FOLGA = {top: 0, right: 0, bottom: 0, left: 0};
-const coluna = {display: "grid", gap: "var(--space-4)", width: "100%"};
+const coluna = {display: "grid", gap: "var(--space-4)", width: "100%", justifyItems: "center"};
 
 const ITENS = [
   {id: "home", label: "Home", icon: "house"},
@@ -27,12 +27,16 @@ const ITENS_CODIGO = `const items: AureaNavItem[] = [
   {id: "profile", label: "Profile", icon: "user", onPress: () => go("profile")},
 ];`;
 
-// Uma tela de 120 com a barra no pé; o toque troca a aba, como o navegador do app faria.
+// A barra tem a camada 20, a mesma do topo do site, e passava por cima dele na rolagem (item 68 da prontidão): a tela
+// isola a camada dentro dela.
+const TELA = {display: "flex", flexDirection: "column", position: "relative", isolation: "isolate", height: 84, justifyContent: "flex-end"};
+
+// Uma tela baixa com a barra no pé; o toque troca a aba, como o navegador do app faria.
 function Tela({nome = "Main menu", desativado, ...props}) {
   const [aba, setAba] = useState("home");
   const items = ITENS.map((it) => ({...it, onPress: () => setAba(it.id), disabled: it.id === desativado || undefined}));
   return h("div", {style: {width: "min(26rem, 100%)"}},
-    h(SafeAreaInsetsContext.Provider, {value: SEM_FOLGA}, h("div", {style: {display: "flex", flexDirection: "column", position: "relative", height: 120, justifyContent: "flex-end"}},
+    h(SafeAreaInsetsContext.Provider, {value: SEM_FOLGA}, h("div", {style: TELA},
       h(BottomNav, {label: nome, current: aba, items, ...props}))));
 }
 
@@ -47,7 +51,7 @@ function ComPonto() {
     h(Button, {size: "sm", appearance: "outline", leadingIcon: "heart", disabled: novo,
       onPress: () => { setNovo(true); if (aba === "saved") setAba("home"); }}, "Save something new"),
     h("div", {style: {width: "100%"}}, h(SafeAreaInsetsContext.Provider, {value: SEM_FOLGA},
-      h("div", {style: {display: "flex", flexDirection: "column", position: "relative", height: 120, justifyContent: "flex-end"}},
+      h("div", {style: TELA},
         h(BottomNav, {label: "Main menu, new in Saved", current: aba, items})))));
 }
 

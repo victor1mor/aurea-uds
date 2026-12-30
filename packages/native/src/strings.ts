@@ -96,6 +96,8 @@ export interface AureaStrings {
   linkCopied: string;
   /** GAR-14 (0.28.0): o aviso quando nem compartilhar nem copiar deu certo. Mesmo nome da web. */
   linkCopyFailed: string;
+  /** Item 65 (30/12/2026): a dica que o leitor de tela lê no botão de segurar (`onHoldConfirm`). Mesmo nome da web. */
+  holdToConfirm: string;
   /** O nome da `Table` sem `caption`. Mesmo nome — e mesmo recuo — da web. */
   tableLabel: string;
   /** O nome do `Chart` sem `label`. Mesmo nome da web. */
@@ -172,6 +174,7 @@ export const defaultStrings: AureaStrings = {
   confirmProceed: "Continue",
   dismissNotification: "Dismiss notification",
   linkCopied: "Link copied",
+  holdToConfirm: "Press and hold to confirm.",
   linkCopyFailed: "Could not copy. Copy the link below.",
   tableLabel: "Table",
   chartLabel: "Chart",
@@ -227,6 +230,7 @@ export const ptBR: AureaStrings = {
   confirmProceed: "Continuar",
   dismissNotification: "Dispensar notificação",
   linkCopied: "Link copiado",
+  holdToConfirm: "Pressione e segure para confirmar.",
   linkCopyFailed: "Não deu para copiar. Copie o link abaixo.",
   tableLabel: "Tabela",
   chartLabel: "Gráfico",

@@ -50,7 +50,7 @@ import {
 } from "react-native";
 import Svg, {Path} from "react-native-svg";
 import {canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom} from "./estilos.js";
-import {useNaSuperficie} from "./superficie.js";
+import {useFundoEmVolta, useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
 import {FilaRolante, type AureaFilaJustify} from "./rolagem.js";
@@ -89,6 +89,8 @@ const folha = criarFolha((t: AureaTokens) => ({
   // Lote 131 (01/12/2026): do rótulo ao campo, 8 — era 7, sem token; o mesmo da web.
   campo: {gap: t.size.space2},
   rotulo: {flexDirection: "row", justifyContent: "space-between", gap: t.size.space3},
+  nomeObrigatorio: {flexDirection: "row", alignItems: "flex-start", flexShrink: 1, columnGap: t.size.space05},
+  nomeQueQuebra: {flexShrink: 1},
   caixa: {
     width: "100%", minWidth: 0,
     borderWidth: t.size.borderWidth, borderColor: "transparent",
@@ -110,7 +112,8 @@ const folha = criarFolha((t: AureaTokens) => ({
     flexDirection: "row", alignItems: "center", width: "100%", minWidth: 0,
     borderWidth: t.size.borderWidth, borderColor: "transparent",
     ...canto(t.size.radiusControl),
-    gap: t.size.space1,
+    // Item 63: do ícone (ou do texto do adorno) ao que se escreve, 12, como na web.
+    gap: t.size.space3,
   },
   // Dentro do grupo o campo perde a caixa e vira só o texto — a borda passou a ser do grupo.
   // ⚠ As DUAS últimas linhas continuam obrigatórias: são o conserto de Android de 09/09/2026
@@ -190,8 +193,9 @@ const folha = criarFolha((t: AureaTokens) => ({
   },
   // 0.32.0: a opção da lista da referência — 12 em cima e embaixo, 8 dos lados, 8 entre o rótulo e
   // o indicador. Com a linha de 24 do rótulo dá 48, a altura de toque (era `controlHLg`, 40).
+  // Item 63: o texto a 16 da borda, como na lista da web (a borda transparente da folha conta 1).
   opcao: {minHeight: t.size.touchControlHMd, flexDirection: "row", alignItems: "center",
-          gap: t.size.space2, paddingVertical: t.size.space3, paddingHorizontal: t.size.space2},
+          gap: t.size.space2, paddingVertical: t.size.space3, paddingHorizontal: dentroDaBorda(t, t.size.space4)},
   // O indicador da escolhida: a caixa de 20 (`iconMd`) com o `check` de 16 no meio, como o da
   // referência e a coluna `.combobox-check` da web.
   indicador: {width: t.size.iconMd, height: t.size.iconMd, alignItems: "center", justifyContent: "center"},
@@ -402,12 +406,22 @@ export function Field({
       <View style={[s.campo, style]} {...rest}>
         {/* ADR-0094: com erro, o rótulo do campo fica vermelho (o `danger400` da frase de erro), como na web. */}
         {/* Com a CHAVE dentro, não: ela não tem inválido, e o rótulo dela também não muda (o desenho B aprovado). */}
-        {label != null && <Label trailing={required ? (
-          // o asterisco da web (`.label-required`): na cor da frase de erro, a `space05` do nome, fora da leitura
-          <Text size="sm" weight={500} tone="danger" style={{marginStart: t.size.space05}}
-                accessibilityElementsHidden importantForAccessibility="no-hide-descendants">*</Text>
-        ) : undefined}>{invalido && typeof label === "string" && !(React.isValidElement(children) && children.type === Switch)
-          ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label}</Label>}
+        {label != null && (() => {
+          const nome = invalido && typeof label === "string" && !(React.isValidElement(children) && children.type === Switch)
+            ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label;
+          if (!required) return <Label>{nome}</Label>;
+          // o asterisco da web (`.label-required`): na cor da frase de erro, a `space05` do NOME (item 63: estava na outra
+          // ponta da linha), fora da leitura
+          return (
+            <Label>
+              <View style={s.nomeObrigatorio}>
+                {typeof nome === "string" ? <Text size="sm" weight={500} style={s.nomeQueQuebra}>{nome}</Text> : nome}
+                <Text size="sm" weight={500} tone="danger"
+                      accessibilityElementsHidden importantForAccessibility="no-hide-descendants">*</Text>
+              </View>
+            </Label>
+          );
+        })()}
         {children}
         {/* Lote 131 (01/12/2026): com erro, a dica CONTINUA (era escondida) — como na web e em 6 de 10 referências,
             e na referência do celular. */}
@@ -522,6 +536,11 @@ export interface InputProps extends Omit<TextInputProps,
   formatOnBlur?: (value: string) => string;
   onBlur?: () => void;
   onFocus?: () => void;
+  /**
+   * O nome para o leitor de tela quando o campo não tem rótulo à vista (GAR-23, item 69), como no `NumberField`. Não
+   * aparece na tela. Sem a prop, vale o rótulo do `Field` em volta.
+   */
+  label?: string;
   /** Várias linhas. É o que o `Textarea` liga — raramente se põe à mão. */
   multiline?: boolean;
   /**
@@ -549,7 +568,7 @@ export interface InputProps extends Omit<TextInputProps,
 export function Input({
   value, defaultValue, onChangeText, placeholder, disabled, size,
   keyboardType, secureTextEntry, autoCapitalize, formatOnBlur, onBlur, onFocus, multiline, variant, invalid,
-  style, testID,
+  style, testID, label,
   // ⚠ O `...rest` NÃO é enfeite: sem ele, toda prop do `TextInput` que a lista acima não nomeia
   // era descartada em silêncio — `autoComplete`, `textContentType`, `autoCorrect`,
   // `returnKeyType`, `onSubmitEditing`, `maxLength`. Defeito publicado na `0.8.2`.
@@ -600,7 +619,7 @@ export function Input({
       }}
       // O nome e a dica vêm do `Field` — ver o bloco acima sobre por que a ligação da web não
       // atravessa. Sem isto, o campo é um nó anônimo para o leitor de tela.
-      accessibilityLabel={campo?.label}
+      accessibilityLabel={label ?? campo?.label}
       accessibilityHint={campo?.hint}
       {...estadoAcessivel({disabled: !!inativo})}
       aria-invalid={invalido}
@@ -1018,7 +1037,8 @@ function ControleMarcado({
   return (
     <Pressable
       testID={testID}
-      onPress={inativo ? undefined : () => onChange?.(!checked)}
+      // Item 66: tocar no rádio JÁ escolhido não o desmarca, como o `<input type="radio">` da web.
+      onPress={inativo ? undefined : () => { if (papel === "radio" && checked) return; onChange?.(!checked); }}
       disabled={inativo}
       accessibilityRole={papel}
       {...estadoAcessivel({checked: !!checked, disabled: !!inativo})}
@@ -1249,7 +1269,9 @@ function RaizDoGrupoDeRadio({
   }, []);
   const [, setPronto] = React.useState(false);
   const caixa = lista && value != null ? caixas[value] : undefined;
-  const alvo = caixa ? {x: caixa.x - t.size.space3, y: caixa.y, width: caixa.width + 2 * t.size.space3, height: caixa.height} : null;
+  // Item 63: o destaque sai 8 em cima e embaixo, como o da web (`inset: -space2 -space3`); o texto não encosta na borda.
+  const alvo = caixa ? {x: caixa.x - t.size.space3, y: caixa.y - t.size.space2, width: caixa.width + 2 * t.size.space3,
+    height: caixa.height + 2 * t.size.space2} : null;
   const contexto = React.useMemo(() => ({value, onValueChange, disabled, invalid, indicatorPlacement, variant, medir: lista ? medir : undefined, grupo}),
     [value, onValueChange, disabled, invalid, indicatorPlacement, variant, lista, medir]);
   return (
@@ -1259,7 +1281,8 @@ function RaizDoGrupoDeRadio({
         accessibilityRole="radiogroup"
         accessibilityLabel={label}
         {...estadoAcessivel({disabled: !!disabled})}
-        style={[{gap: t.size.space3, flexDirection: orientation === "horizontal" ? "row" : "column"}, style]}
+        // o vão da web entre os itens (16); no cartão de escolha, 12, como os cartões dela
+        style={[{gap: lista ? t.size.space4 : t.size.space3, flexDirection: orientation === "horizontal" ? "row" : "column"}, style]}
         {...rest}>
         {lista && <IndicadorQueDesliza alvo={alvo} aoFicarPronto={setPronto}
           style={{backgroundColor: preenchimento(t, 1), ...canto(t.size.radiusCard)}} />}
@@ -1594,6 +1617,8 @@ export function SegmentedControl({
   const t = useAureaTokens();
   const s = folha(t);
   const pele = peleDoSegmento(t, selectedStyle);
+  // No cartão `inset` o trilho era da cor dele; com a letra apagada em cima, 6% (item 28, o par da web).
+  const noInset = useFundoEmVolta() === "inset" && {backgroundColor: preenchimento(t, 1)};
   const campo = useCampo();
   const inativo = disabled ?? campo?.disabled;
   // S-04 (05/11/2026): o escolhido DESLIZA de um segmento ao outro (`deslize.tsx`). A pintura do indicador é a mesma do
@@ -1638,7 +1663,7 @@ export function SegmentedControl({
       <View
         accessibilityRole="radiogroup"
         accessibilityLabel={label ?? campo?.label}
-        style={[s.segmentada, deitada ? s.segmentadaDeToque : {minHeight: altura}, fullWidth && s.segmentadaCheia,
+        style={[s.segmentada, noInset, deitada ? s.segmentadaDeToque : {minHeight: altura}, fullWidth && s.segmentadaCheia,
           quebra && {flexWrap: "wrap", ...canto(t.size.radiusCard)},
           emPe && {flexDirection: "column", alignSelf: "stretch", ...canto(t.size.radiusCard)},
           inativo && s.desabilitado, style]}
@@ -1697,7 +1722,9 @@ export function SegmentedControl({
                   {it.label}
                 </Text>
               : it.label}
-            {it.badge != null && <Badge size="sm" tone={ativo ? "success" : "neutral"}>
+            {it.badge != null && <Badge size="sm" tone={ativo ? "success" : "neutral"}
+                // O selo neutro era da cor do trilho (item 28, o par da web).
+                style={ativo ? undefined : {backgroundColor: preenchimento(t, 2)}}>
               {it.rollingBadge
                 ? <NumeroQueRola linha={LETRA_DO_SELO(t, "sm").lineHeight}
                     render={(x) => <Text weight={500} style={[LETRA_DO_SELO(t, "sm"), {color: ativo ? acentoDoTom(t, "success") : t.color.secondaryForeground}]}>{x}</Text>}>
@@ -1842,8 +1869,9 @@ export function Select({
               `apps/native-smoke` (50 itens, rolar até o último).
               E10: a borda de baixo é o `RecuoDaFolha` (`screen.tsx`), igual nas três folhas. O
               `SafeAreaView` da 0.11.0 não recuava dentro do `Modal` — a razão está lá. */}
-          <View style={sf.lista}>
-            <ScrollView>
+          {/* Item 65: o gesto de sair do VoiceOver (o Z de dois dedos) — o iPhone não tem botão voltar. */}
+          <View style={sf.lista} onAccessibilityEscape={() => setAberto(false)}>
+            <ScrollView keyboardShouldPersistTaps="handled">
               {items.map((it, i) => (
                 <Animated.View key={it.value} style={cascataDaOpcao(entrada, i, tf.size.space1)}>
                 <Pressable
