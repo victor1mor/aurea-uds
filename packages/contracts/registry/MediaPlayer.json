@@ -90,7 +90,7 @@
       "name": "kind",
       "type": "video | audio",
       "default": "video",
-      "description": "Audio swaps the picture for a placeholder with the title, and drops the full-screen button — there is nothing to enlarge."
+      "description": "Audio swaps the picture for a placeholder with the title, and drops the full-screen button — there is nothing to enlarge. The title sits above the controls, and a player too short for both grows (`--media-h` is a minimum)."
     },
     {
       "name": "title",

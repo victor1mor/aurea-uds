@@ -232,7 +232,7 @@
       "name": "quiet",
       "type": "boolean",
       "default": "false",
-      "description": "Less weight: muted text one step smaller (12 on sm) — a site header's tool button. The box and the background stay the appearance's."
+      "description": "Less weight: muted text one step smaller (12 on sm) — a site header's tool button. The box and the background stay the appearance's: use it with tertiary, ghost or outline, not with the primary button, where muted letters cannot be read on the brand color."
     },
     {
       "name": "kbd",

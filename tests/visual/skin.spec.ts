@@ -1795,8 +1795,8 @@ for (const theme of ["dark", "light"] as const) {
                       eventoGrave: est('.event-item[data-severity="danger"] .event-dot').backgroundColor,
                       eventoInfo: est('.event-item[data-severity="info"] .event-dot').backgroundColor,
                       // a cascata: barra mais funda recua, e a que erra muda de cor.
-                      spanRecuo0: parseFloat(est(".trace-span").paddingInlineStart),
-                      spanRecuo2: parseFloat(getComputedStyle(document.querySelectorAll(".trace-span")[2]).paddingInlineStart),
+                      spanRecuo0: parseFloat(est(".trace-label").paddingInlineStart),
+                      spanRecuo2: parseFloat(getComputedStyle(document.querySelectorAll(".trace-label")[2]).paddingInlineStart),
                       barraErro: est('.trace-span[data-error] .trace-bar').backgroundColor,
                       barraOk: est(".trace-span .trace-bar").backgroundColor,
                       saudeColunas: est(".health-matrix").gridTemplateColumns.split(" ").length,

@@ -30,7 +30,7 @@
     "--text-xs"
   ],
   "a11y": {
-    "role": "region",
+    "role": "group",
     "apg": "radiogroup — the three-way choice is a SegmentedControl, which is Base UI's radio group",
     "keyboard": [
       "ArrowLeft",

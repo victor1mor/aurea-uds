@@ -60,7 +60,8 @@ for (const [nome, q] of [["Gold, claro", "?tema=light"], ["Ember, escuro", "?tem
       const rolos = await porQuadro<number>(page, 300, `document.querySelectorAll('[data-teste="kpi"] .roll-number-reel').length`);
       expect(Math.max(...rolos)).toBeGreaterThanOrEqual(4);
       await page.waitForTimeout(1500);
-      expect(await page.locator('[data-teste="kpi"] strong').evaluate((s) => s.outerHTML)).toBe("<strong>$10,000</strong>");
+      // Parado, o número é o texto inteiro (o `<span>` de dentro é o que encolhe num cartão estreito — item 23 da leva 7).
+      expect(await page.locator('[data-teste="kpi"] strong').evaluate((s) => s.innerHTML)).toBe("<span>$10,000</span>");
     });
 
     // O lote 142 (03/12/2026): a coluna que NASCE e a que não muda mostravam o "0" (a primeira célula da fita) durante o
