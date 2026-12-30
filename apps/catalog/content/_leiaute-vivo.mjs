@@ -6,7 +6,8 @@
 // `Skeleton` com o canto pequeno, do texto cortado com reticências e dos algarismos de mesma largura do `Code`. O código de
 // cada exemplo mora na página dele.
 import {createElement as h, useState} from "react";
-import {Button, Card, Cluster, Code, EmptyState, Grid, Heading, IconButton, Paragraph, SegmentedControl, Skeleton, Stack,
+import {createPortal} from "react-dom";
+import {AureaProvider, useReorder, usePortalContainer, Button, Card, Cluster, Code, EmptyState, Grid, Heading, IconButton, Paragraph, SegmentedControl, Skeleton, Stack,
   Switch, Text, Toggle, ToggleGroup} from "../../../packages/react/dist/index.js";
 import {FOTO} from "./_starters.mjs";
 
@@ -17,7 +18,7 @@ export function VitrineDeProdutos() {
   return h(Stack, {gap: "normal", style: {width: "100%"}},
     h(Grid, {min: "lg"}, ...PRODUTOS.map(([name, price]) => h(Card, {key: name},
       h(Stack, {gap: "tight"}, h(Text, {weight: "semibold"}, name), h(Text, {color: "muted"}, `$${price}`),
-        h(Button, {size: "sm", onPress: () => setCart(cart + 1)}, "Add to cart"))))),
+        h(Button, {size: "sm", variant: "tertiary", onPress: () => setCart(cart + 1)}, "Add to cart"))))),
     h(Text, {"aria-live": "polite"}, `Cart: ${cart} item${cart === 1 ? "" : "s"}.`));
 }
 
@@ -83,7 +84,7 @@ export function PlanosQueSobem() {
   // uma quarta coluna vazia e os planos saíam encostados à esquerda (a prova da peça no centro, 12/12/2026).
   return h(Stack, {gap: "normal", style: {width: "min(28rem, 100%)"}},
     h(Grid, {min: "xs"}, ...PLANOS.map(([name, price]) => h(Card, {key: name, variant: "interactive", lift: true, render: h("button", {type: "button", onClick: () => setPlan(name)})},
-      h(Text, {weight: "semibold"}, name), h(Text, {color: "muted"}, `${price} a month`)))),
+      h(Stack, {gap: "tight"}, h(Text, {weight: "semibold"}, name), h(Text, {color: "muted"}, `${price} a month`))))),
     h(Text, {"aria-live": "polite"}, plan ? `${plan} chosen.` : "Point at a plan, then choose it."));
 }
 
@@ -115,7 +116,7 @@ export function AlinhamentoDoTexto() {
   // O `align` do `Text` (start, center, end), e não o `textAlign` do estilo: o mesmo nome do nativo.
   return h(Card, {style: {width: "100%", maxWidth: "26rem"}}, h(Stack, {gap: "normal"},
     h(ToggleGroup, {label: "Alignment", fullWidth: true, value: align, onValueChange: (v) => v.length && setAlign(v)},
-      h(Toggle, {value: "start"}, "Left"), h(Toggle, {value: "center"}, "Centre"), h(Toggle, {value: "end"}, "Right")),
+      h(Toggle, {value: "start"}, "Left"), h(Toggle, {value: "center"}, "Center"), h(Toggle, {value: "end"}, "Right")),
     h(Text, {align: align[0], style: {display: "block"}}, "The quarterly report is ready.")));
 }
 
@@ -148,4 +149,36 @@ export function ColunaDeValores() {
   return h(Stack, {gap: "normal"},
     h(Stack, {gap: "tight"}, ...PEDIDOS.map((p) => h(Code, {key: p, numeric: aligned}, p))),
     h(Switch, {label: "Same-width figures", checked: aligned, onCheckedChange: setAligned}));
+}
+
+// ── useReorder: a lista que se arrasta, a mesma do código (item 47) ────────────────────────────────────────────────────
+export function ListaQueReordena() {
+  const [songs, setSongs] = useState(["Intro", "Verse", "Chorus"]);
+  const list = useReorder({count: songs.length, order: songs, rowSelector: "li", handleSelector: "button",
+    onReorder: (from, to) => setSongs((s) => { const next = [...s]; next.splice(to, 0, ...next.splice(from, 1)); return next; })});
+  return h("div", {style: {width: "fit-content"}},
+    h("ul", {ref: list.ref, style: {listStyle: "none", margin: 0, padding: 0, display: "grid", gap: "var(--space-2)"}},
+      ...songs.map((song, i) => h("li", {key: song, style: {display: "flex", alignItems: "center", gap: "var(--space-3)"}},
+        h(IconButton, {icon: "dots-six-vertical", label: `Move ${song}`, variant: "tertiary", "aria-pressed": list.grabbed === i,
+          onKeyDown: (e) => list.onHandleKeyDown(e, i), onPointerDown: (e) => list.onHandlePointerDown(e, i),
+          onPointerMove: list.onPointerMove, onPointerUp: list.onPointerUp, onPointerCancel: list.onPointerUp}),
+        song))),
+    h("div", {role: "status", "aria-live": "polite", className: "sr-only"}, list.announcement));
+}
+
+// ── usePortalContainer: o popup do app cai na camada que o provedor indica (item 47) ───────────────────────────────────
+function MeuPopup() {
+  const container = usePortalContainer();
+  return createPortal(h(Card, null, "Hello from the layer."), container ?? document.body);
+}
+export function CamadaDoApp() {
+  const [layer, setLayer] = useState(null);
+  const [open, setOpen] = useState(false);
+  return h(Stack, {gap: "normal", style: {width: "min(100%, 20rem)"}},
+    h(AureaProvider, {portalContainer: layer},
+      h(Button, {variant: "tertiary", onPress: () => setOpen((o) => !o)}, open ? "Close my popup" : "Open my popup"),
+      open ? h(MeuPopup) : null),
+    h(Text, {color: "muted"}, "The layer:"),
+    h("div", {ref: setLayer, style: {minBlockSize: "var(--space-16)", padding: "var(--space-2)", borderRadius: "var(--radius-lg)",
+      background: "var(--surface-2)"}}));
 }

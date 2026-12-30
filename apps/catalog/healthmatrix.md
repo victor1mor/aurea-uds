@@ -48,7 +48,7 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `entries` | `HealthEntry[]` | — | Five states, the standard status-page vocabulary measured from the reference: operational, degraded, down, maintenance, unknown. Each cell carries a Status, so the state is a word and not only a colour. An entry may carry latency, the recent response times, oldest first. |
+| `entries` | `HealthEntry[]` | — | Five states, the standard status-page vocabulary: operational, degraded, down, maintenance, unknown. Each cell carries a Status, so the state is a word and not only a color. An entry may carry latency, the recent response times, oldest first. |
 | `selectedId` | `string` | — | The selected component: its cell is tinted with the brand, and the highlight glides to the next one selected. If the entry has latency, its latency line shows under the grid and morphs between components. |
 | `onSelect` | `(id: string) => void` | — | Each cell becomes a toggle button (aria-pressed) that selects the component. |
 | `label` | `string` | "Health" | Accessible name of the grid. |

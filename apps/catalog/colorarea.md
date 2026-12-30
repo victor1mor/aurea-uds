@@ -1,6 +1,6 @@
 # ColorArea
 
-ColorArea is the square where you pick two channels of a colour for the third one fixed — saturation (across) and brightness (up) by default, or any pair of HSB, HSL or RGB. It works by pointer, touch and keyboard, and the screen reader hears the channels and the colour's name.
+ColorArea is the square where you pick two channels of a color for the third one fixed — saturation (across) and brightness (up) by default, or any pair of HSB, HSL or RGB. It works by pointer, touch and keyboard, and the screen reader hears the channels and the color's name.
 
 ## Usage
 
@@ -16,17 +16,17 @@ export function Example() {
 }
 ```
 
-- The value is hex (#rrggbb), like the browser's colour input: value, defaultValue, onValueChange, onValueCommitted.
+- The value is hex (#rrggbb), like the browser's color input: value, defaultValue, onValueChange, onValueCommitted.
 
 - Arrows move one step (Shift: ten); Page Up/Down change the brightness, Home/End the saturation.
 
-- Two hidden range inputs, one per axis, announced as a 2D slider, with the colour's name in the app's language.
+- Two hidden range inputs, one per axis, announced as a 2D slider, with the color's name in the app's language.
 
 - colorSpace, xChannel and yChannel choose the pair: hue and saturation in HSL, red and blue in RGB…
 
 - showDots draws a grid of dots over the area, to see the position.
 
-- Dragging to grey keeps the hue: the area does not jump to red.
+- Dragging to gray keeps the hue: the area does not jump to red.
 
 ## Examples
 
@@ -42,7 +42,7 @@ export function Example() {
 }
 ```
 
-### Colour spaces and channels
+### Color spaces and channels
 
 Any pair of channels, and the third one stays fixed: hue and saturation in HSL, red and blue in RGB, hue and brightness in HSB.
 
@@ -81,12 +81,12 @@ import {useState} from "react";
 import {ColorArea, ColorSwatch} from "@aurea-uds/react";
 
 export function Example() {
-  const [colour, setColour] = useState("#0485f7");
+  const [color, setColor] = useState("#0485f7");
 
   return (
     <>
-      <ColorArea value={colour} onValueChange={setColour} aria-label="Accent" />
-      <ColorSwatch color={colour} label="Accent" />
+      <ColorArea value={color} onValueChange={setColor} aria-label="Accent" />
+      <ColorSwatch color={color} label="Accent" />
     </>
   );
 }
@@ -94,7 +94,7 @@ export function Example() {
 
 ### Every channel on each axis
 
-Two areas per colour space, so each channel shows up across and up. In each area the channel left out is the one that stays fixed.
+Two areas per color space, so each channel shows up across and up. In each area the channel left out is the one that stays fixed.
 
 ```tsx
 import {ColorArea} from "@aurea-uds/react";
@@ -117,18 +117,18 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `value` | `string` | — | The colour, in hex or rgb()/hsl()/hsb(), controlled. |
-| `defaultValue` | `string` | "#ffffff" | The starting colour when you do not control it. |
+| `value` | `string` | — | The color, in hex or rgb()/hsl()/hsb(), controlled. |
+| `defaultValue` | `string` | "#ffffff" | The starting color when you do not control it. |
 | `onValueChange` | `(value: string) => void` | — | Called on every step with #rrggbb. |
 | `onValueCommitted` | `(value: string) => void` | — | Called when the pointer is released and on every key — the moment to save. |
-| `colorSpace` | `"hsb" \| "hsl" \| "rgb"` | "hsb" | The colour space of the area. Without it, the one the channels ask for. |
+| `colorSpace` | `"hsb" \| "hsl" \| "rgb"` | "hsb" | The color space of the area. Without it, the one the channels ask for. |
 | `xChannel` | `Exclude<ColorChannel, "alpha">` | saturation (HSB, HSL) · red (RGB) | The channel across. |
 | `yChannel` | `Exclude<ColorChannel, "alpha">` | brightness (HSB) · lightness (HSL) · green (RGB) | The channel up. |
-| `showDots` | `boolean` | false | A grid of dots over the area, as in the reference — it helps to see the position. |
+| `showDots` | `boolean` | false | A grid of dots over the area — it helps to see the position. |
 | `disabled` | `boolean` | false | The area does not move. |
-| `name` | `string` | — | Sends the colour with a form, as #rrggbb. |
+| `name` | `string` | — | Sends the color with a form, as #rrggbb. |
 | `id` | `string` | — | Id of the group. |
-| `aria-label` | `string` | strings.colorPicker | What the colour is for ("Background"). The inputs are named "Background, Color picker"; without it, "Color picker". |
+| `aria-label` | `string` | strings.colorPicker | What the color is for ("Background"). The inputs are named "Background, Color picker"; without it, "Color picker". |
 | `aria-labelledby` | `string` | — | Names the group and the inputs by another element's id. |
 | `aria-describedby` | `string` | — | Goes to the inputs. |
 | `className` | `string` | — | Merged onto the area, after the Aurea skin. |

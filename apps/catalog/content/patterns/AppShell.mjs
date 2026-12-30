@@ -203,9 +203,14 @@ export default [
 <AppShell
   layout="app"
   brand={<strong>Acme</strong>}
-  navigation={<nav aria-label="Sections">…</nav>}
+  navItems={[
+    {id: "editor", label: "Editor", icon: "pencil-simple", href: "/editor"},
+    {id: "preview", label: "Preview", icon: "eye", href: "/preview"},
+    {id: "publish", label: "Publish", icon: "upload-simple", href: "/publish"},
+  ]}
+  currentNavId="editor"
   sidebarCollapsed={collapsed}
-  topbar={<Button size="sm" variant="ghost" onClick={() => setCollapsed(c => !c)}>Toggle</Button>}
+  topbar={<Button size="sm" variant="ghost" onPress={() => setCollapsed(c => !c)}>Toggle</Button>}
 >
   <h1>Editor</h1>
 </AppShell>`,
@@ -213,7 +218,9 @@ export default [
       layout: "app",
       brand: h("strong", null, "Acme"),
       sidebarCollapsed: true,
-      navigation: nav(["Editor", true], ["Preview"], ["Publish"]),
+      navItems: [{id: "editor", label: "Editor", icon: "pencil-simple", href: "#"}, {id: "preview", label: "Preview", icon: "eye", href: "#"},
+        {id: "publish", label: "Publish", icon: "upload-simple", href: "#"}],
+      currentNavId: "editor",
       topbar: h(A.Button, {size: "sm", variant: "ghost"}, "Toggle"),
     }, h("h1", null, "Editor"), h("p", {className: "muted"},
       "The full width goes to the work; the sections are one click away.")),
@@ -359,7 +366,7 @@ ${linhaDeBotoes(TAMANHOS, (v) => `appearance="soft" size="${v}"`)}
   {
     variant: "Off-canvas",
     name: "The sidebar that leaves the screen",
-    description: "`sidebarCollapsible=\"offcanvas\"`: collapsed, the sidebar leaves the screen and the content takes the whole width. The button beside the title brings it back. It is the reference's off-canvas mode.",
+    description: "`sidebarCollapsible=\"offcanvas\"`: collapsed, the sidebar leaves the screen and the content takes the whole width. The button beside the title brings it back. This is the off-canvas mode.",
     uses: ["AppShell", "Sidebar"],
     embed: true,
     layoutProprio: true,

@@ -14,7 +14,7 @@ const ABAS = [
 export default {
   description:
     "Tabs switch between views of the same thing. The arrows move between tabs, and the panel " +
-    "follows. Two looks, like the reference's: the capsule track, and the secondary tabs with a " +
+    "follows. Two looks: the capsule track, and the secondary tabs with a " +
     "line under them.",
 
   install: 'import {Tabs} from "@aurea-uds/react";',
@@ -30,7 +30,14 @@ export default {
     {
       title: "Default",
       description: "The capsule track.",
-      code: '<Tabs label="Report" value={tab} onChange={setTab} tabs={tabs} />',
+      code: `const [tab, setTab] = useState("overview");
+const tabs = [
+  {id: "overview", label: "Overview", content: "One number per row."},
+  {id: "detail", label: "Detail", content: "Every row, unaggregated."},
+  {id: "history", label: "History", content: "What changed, and when."},
+];
+
+<Tabs label="Report" value={tab} onChange={setTab} tabs={tabs} />`,
       render: () => h("div", {style: wide}, h(ComValor, {componente: Tabs, label: "Report", value: "overview", tabs: ABAS})),
     },
     {
@@ -41,7 +48,7 @@ export default {
     },
     {
       title: "A tab you cannot choose",
-      description: "disabled on a tab dims it and it does not open; the arrows still reach it, so it can be found. With the pointer over a tab that is not chosen, its label takes the text colour.",
+      description: "disabled on a tab dims it and it does not open; the arrows still reach it, so it can be found. With the pointer over a tab that is not chosen, its label takes the text color.",
       code: '<Tabs label="Report" value={tab} onChange={setTab} tabs={[...tabs, {id: "archive", label: "Archive", content: "…", disabled: true}]} />',
       render: () => h("div", {style: wide}, h(ComValor, {componente: Tabs, label: "Report with an unavailable tab", value: "overview",
         tabs: [...ABAS, {id: "archive", label: "Archive", content: "Not available yet.", disabled: true}]})),

@@ -3,6 +3,7 @@
 // Parte da cobertura do `G-COMP-01`: 77 dos 90 componentes tinham ZERO composição resolvida,
 // contra cobertura total em duas das referências. O alvo é nenhum componente em zero.
 import {createElement as h} from "react";
+import {ComValor} from "../_estado.mjs";
 import {Tabs} from "../../../../packages/react/dist/index.js";
 
 export default [
@@ -22,8 +23,8 @@ export default [
     {id: "code", label: "Code", content: <Code />},
   ]}
 />`,
-    render: () => h("div", {style: {width: "min(520px,100%)"}}, h(Tabs, {
-      label: "Component view", value: "preview", onChange: () => {},
+    render: () => h("div", {style: {width: "min(520px,100%)"}}, h(ComValor, {componente: Tabs,
+      label: "Component view", value: "preview",
       tabs: [
         {id: "preview", label: "Preview", content: "The rendered component, on the page background."},
         {id: "code", label: "Code", content: "The exact source a consumer copies."},
@@ -45,8 +46,8 @@ export default [
     {id: "billing", label: "Billing and invoices", content: <Billing />},
   ]}
 />`,
-    render: () => h("div", {style: {width: "min(620px,100%)"}}, h(Tabs, {
-      orientation: "vertical", label: "Settings", value: "profile", onChange: () => {},
+    render: () => h("div", {style: {width: "min(620px,100%)"}}, h(ComValor, {componente: Tabs,
+      orientation: "vertical", label: "Settings", value: "profile",
       tabs: [
         {id: "profile", label: "Profile", content: "Name, avatar and the handle other people see."},
         {id: "notifications", label: "Notifications", content: "What reaches you, and where."},
@@ -69,8 +70,8 @@ export default [
     {id: "audit", label: "Audit log", content: <AuditLog />},
   ]}
 />`,
-    render: () => h("div", {style: {width: "min(620px,100%)"}}, h(Tabs, {
-      label: "Report", activateOnFocus: false, value: "summary", onChange: () => {},
+    render: () => h("div", {style: {width: "min(620px,100%)"}}, h(ComValor, {componente: Tabs,
+      label: "Report", activateOnFocus: false, value: "summary",
       tabs: [
         {id: "summary", label: "Summary", content: "Cheap: already on the page."},
         {id: "runs", label: "Runs", content: "One request per visit — worth not firing by accident."},

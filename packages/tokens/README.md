@@ -11,7 +11,7 @@ checked. This file holds the rules.
 
 | Axis | Tokens | Unit | Notes |
 |---|---|---|---|
-| Colour | `--<semantic>`, `--<family>-<step>` | oklch / hex | the semantic token comes first; a ramp step is for building a semantic token, not for direct use |
+| Color | `--<semantic>`, `--<family>-<step>` | oklch / hex | the semantic token comes first; a ramp step is for building a semantic token, not for direct use |
 | Space | `--space-0` … `--space-24` | rem | the scale skips values on purpose — not every integer exists |
 | Type size | `--text-xs` … `--text-7xl` | rem | |
 | Type family | `--font-ui`, `--font-heading`, `--font-code` | — | Inter / Sora (every h1 to h6) / IBM Plex Mono |
@@ -55,7 +55,7 @@ Every control must take its height from `--control-h-*`. `tests/visual/geometry.
 
 `data-theme="dark | light"`. Dark is the base; light overrides it.
 
-The two themes are **not** fully symmetric, and this is the exception: light overrides three colours that
+The two themes are **not** fully symmetric, and this is the exception: light overrides three colors that
 dark leaves at the base value — `warning-500`, `oracle-300` and `oracle-400`. Nothing is undefined in dark:
 those tokens inherit the base value, so no value is missing.
 

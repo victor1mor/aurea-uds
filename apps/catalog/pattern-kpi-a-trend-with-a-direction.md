@@ -1,6 +1,6 @@
 # A trend with a direction
 
-`direction` draws the arrow, colours the trend and gives screen readers a word before it — up is success and down is danger by default. When going up is bad news, `tone` turns it around. The trend text stays the domain's own words.
+`direction` draws the arrow, colors the trend and gives screen readers a word before it — up is success and down is danger by default. When going up is bad news, `tone` turns it around. The trend text stays the domain's own words.
 
 ## Usage
 

@@ -84,6 +84,7 @@ import {Button, Skeleton, Text} from "@aurea-uds/react";
 
 export function Example() {
   const [loading, setLoading] = useState(false);
+  const reload = () => { setLoading(true); setTimeout(() => setLoading(false), 1500); };   // your own request
 
   return (
     <>
@@ -103,7 +104,7 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `animation` | `"pulse" \| "none"` | "pulse" | the reference library's pulse, or none. Its shimmer is a gradient, which Aurea does not have. With reduced motion requested by the system, it never pulses. |
+| `animation` | `"pulse" \| "none"` | "pulse" | pulse or none. With reduced motion requested by the system, it never pulses. |
 | `className` | `string` | — | Where the shape comes from. There is no size prop on purpose: a skeleton stands in for one specific piece of content, and only the page knows how big that is. |
 | `style` | `CSSProperties` | — | The usual way to give it width and height for a one-off. Every other div attribute passes through as well. |
 | `width` | `string` | — | The width of the box, as a CSS length — a token, rem or a percentage ("60%"). Without it, the available width. The native package takes a number of points. |

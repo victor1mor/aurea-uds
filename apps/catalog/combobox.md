@@ -12,6 +12,12 @@ import {Combobox} from "@aurea-uds/react";
 import {Combobox} from "@aurea-uds/react";
 
 export function Example() {
+  const items = [
+    {value: "button", label: "Button"},
+    {value: "badge", label: "Badge"},
+    {value: "combobox", label: "Combobox"},
+  ];
+
   return (
     <>
       <Combobox size="sm" aria-label="Small" placeholder="Small" items={items} />
@@ -44,7 +50,7 @@ One option out of many, with the list filtering as you type.
 
 ```tsx
 import {useState} from "react";
-import {Combobox, ComboboxOption} from "@aurea-uds/react";
+import {Combobox, type ComboboxOption} from "@aurea-uds/react";
 
 export function Example() {
   const [value, setValue] = useState<ComboboxOption | null>(null);
@@ -118,8 +124,20 @@ import {useState} from "react";
 import {Combobox} from "@aurea-uds/react";
 
 export function Example() {
+  const fruits = [
+    {value: "apple", label: "Apple"}, {value: "banana", label: "Banana"}, {value: "cherry", label: "Cherry"},
+    {value: "grape", label: "Grape"}, {value: "lemon", label: "Lemon"}, {value: "mango", label: "Mango"},
+  ];
   const [items, setItems] = useState(fruits);
   const [searching, setSearching] = useState(false);
+  // Stands for your own request.
+  const search = (text: string) => {
+    setSearching(true);
+    setTimeout(() => {
+      setItems(fruits.filter((f) => f.label.toLowerCase().includes(text.trim().toLowerCase())));
+      setSearching(false);
+    }, 400);
+  };
 
   return (
     <Combobox label="Fruit (remote)" items={items}
@@ -159,7 +177,7 @@ The form will not continue without a country. Outside a Field the app passes ari
 
 ```tsx
 import {useState} from "react";
-import {Button, Combobox, ComboboxOption, Text} from "@aurea-uds/react";
+import {Button, Combobox, type ComboboxOption, Text} from "@aurea-uds/react";
 
 export function Example() {
   const [country, setCountry] = useState<ComboboxOption | null>(null);

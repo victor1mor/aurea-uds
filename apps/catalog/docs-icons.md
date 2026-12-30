@@ -28,7 +28,7 @@ export function Example() {
 }
 ```
 
-The default is `/aurea-icons.svg`, which only works when the app is served from the root of the domain. Under any other path, set `spriteUrl`, or every icon of every component fails without an error. If your bundler emits the file, pass the URL it gives you. A page that inlines the symbols itself passes `spriteUrl=""`, so the reference stays local.
+The default is `/aurea-icons.svg`, which only works when the app is served from the root of the domain. Under any other path, set `spriteUrl`, or every icon of every component fails without an error. If your bundler emits the file, pass the URL it gives you. A page that inlines the symbols itself passes `spriteUrl=""`, so the link stays local.
 
 ## The Icon component
 

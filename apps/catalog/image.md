@@ -15,7 +15,9 @@ export function Example() {
   return (
     <>
       <Image src="/photo.jpg" alt="The product, from the front" ratio="16/9" />
-      <Image src="/photo.jpg" alt="The same photo, uncropped" ratio="1/1" fit="contain" />
+      <div style={{background: "var(--surface-2)", borderRadius: "var(--radius-card)"}}>
+        <Image src="/photo.jpg" alt="The same photo, uncropped" ratio="1/1" fit="contain" />
+      </div>
       <Image src="/home.png" srcDark="/home-dark.png" alt="The app's home screen" frame="phone" />
     </>
   );
@@ -34,9 +36,18 @@ import {Image} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon="users-three" />
-      <Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallback={<span>No photo yet</span>} />
-      <Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon={false} />
+      <figure>
+        <Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon="users-three" />
+        <figcaption>Own icon</figcaption>
+      </figure>
+      <figure>
+        <Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallback={<span>No photo yet</span>} />
+        <figcaption>Own text</figcaption>
+      </figure>
+      <figure>
+        <Image src="/missing.jpg" alt="Team photo" ratio="4/3" fallbackIcon={false} />
+        <figcaption>Empty box</figcaption>
+      </figure>
     </>
   );
 }

@@ -15,9 +15,8 @@ import {Alert, Button, Card, DataList, EventStream, HealthMatrix, Heading, KPI, 
 import {Chart} from "@aurea-uds/react/chart";
 import {Area, AreaChart, CartesianGrid, XAxis} from "recharts";
 
-export function OnCall({incident, services, latency, events: initialEvents, tail}) {
+export function OnCall({incident, services, latency, events, tail}) {
   const [phase, setPhase] = useState("open");
-  const [events, setEvents] = useState(initialEvents);
   const [paused, setPaused] = useState(false);
 
   return (

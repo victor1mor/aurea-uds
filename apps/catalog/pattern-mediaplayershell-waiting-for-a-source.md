@@ -14,9 +14,11 @@ import {MediaPlayerShell, Spinner} from "@aurea-uds/react";
 export function Example() {
   return (
     <MediaPlayerShell>
-      <div className="media-placeholder">
-        <Spinner />
-        <strong>Connecting…</strong>
+      <div className="media-viewport">
+        <div className="media-placeholder">
+          <Spinner />
+          <strong>Connecting…</strong>
+        </div>
       </div>
     </MediaPlayerShell>
   );

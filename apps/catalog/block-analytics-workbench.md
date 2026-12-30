@@ -10,9 +10,10 @@ import {Chart} from "@aurea-uds/react/chart";
 ```
 
 ```tsx
-import {CSSProperties} from "react";
-import {Alert, Button, KPI, SegmentedControl, Select, Status, Table} from "@aurea-uds/react";
+import {type CSSProperties} from "react";
+import {Alert, Button, KPI, SegmentedControl, Select, Status} from "@aurea-uds/react";
 import {Chart} from "@aurea-uds/react/chart";
+import {DataGrid} from "@aurea-uds/react/data-grid";
 import {AreaChart} from "recharts";
 
 export function Example() {
@@ -27,7 +28,7 @@ export function Example() {
       <div className="cluster">
         <div role="group" aria-label="Time range">
           <SegmentedControl label="Time range" items={RANGES} value={view.range} onChange={setRange} />
-          {/* two of the seven states are UNIVERSAL (ADR-0018): pass the state and the
+          {/* two of the seven states are UNIVERSAL: pass the state and the
               sentence comes from the vocabulary, so the tela never invents a second wording */}
           {isUniversal(view.state)
             ? <Status state={view.state} />
@@ -57,7 +58,7 @@ export function Example() {
     
       {/* "visualization always has a tabular alternative" — a sibling region, not a tab.
           A tab panel that is not rendered is an alternative that does not exist. */}
-      <Table caption="Runs per day, as numbers">…</Table>
+      <DataGrid label="Runs per day, as numbers" fit stickyHeader data={series} columns={columns} />
     
       <div role="group" aria-label="Annotations"><div className="hint">{view.annotations}</div></div>
     </div>

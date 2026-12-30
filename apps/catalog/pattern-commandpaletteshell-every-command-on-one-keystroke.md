@@ -52,7 +52,7 @@ export function Example() {
           ? <div className="menu">
               {shown.map(c => (
                 <button key={c.label} className="menu-item" type="button" onClick={() => { close(); c.run(); }}>
-                  <span>{c.label}</span>{c.keys && <Kbd>{c.keys}</Kbd>}
+                  <span>{c.label}</span>{c.keys && <span className="menu-item-trailing"><Kbd>{c.keys}</Kbd></span>}
                 </button>
               ))}
             </div>

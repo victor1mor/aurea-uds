@@ -17,7 +17,7 @@ function Segmentos({inicial = "week", items = PERIODOS, label = "Period", ...pro
   return h(SegmentedControl, {items, value: valor, onChange: setValor, label, ...props});
 }
 
-const TIPOS = ["Oil", "Tyres", "Brakes", "Battery", "Filters", "Inspection"].map((n) => ({value: n.toLowerCase(), label: n}));
+const TIPOS = ["Design", "Research", "Writing", "Sales", "Support", "Finance"].map((n) => ({value: n.toLowerCase(), label: n}));
 
 export default {
   install: 'import {SegmentedControl} from "@aurea-uds/native";',
@@ -28,7 +28,7 @@ export default {
     orientation: "horizontal (the default) or vertical, which stands the control up, every segment the width of the widest.",
     wrap: "The track breaks onto more lines when the options do not fit, and takes the card radius.",
     items: "The segments: value, label, disabled and icon — a picture before the label that switches to the filled form when chosen.",
-    selectedStyle: "The colour of the selected segment (ADR-0084): current — the yellow capsule, the default — neutral (the white capsule with a shadow), contrast (graphite), brand (yellow), ring (a yellow ring), dot (a yellow dot before the label) and emphasis (the white capsule with the emphasis letter).",
+    selectedStyle: "The color of the selected segment: current — the yellow capsule, the default — neutral (the white capsule with a shadow), contrast (graphite), brand (yellow), ring (a yellow ring), dot (a yellow dot before the label) and emphasis (the white capsule with the emphasis letter).",
   },
   examples: [
     {
@@ -58,7 +58,7 @@ export default {
       title: "Wrapping",
       description: "wrap breaks the track onto more lines instead of scrolling.",
       code: `<SegmentedControl wrap label="Service" items={services} value={service} onChange={setService} />`,
-      render: () => h("div", {style: {width: "min(18rem, 100%)"}}, h(Segmentos, {wrap: true, items: TIPOS, inicial: "oil", label: "Service, wrapping"})),
+      render: () => h("div", {style: {width: "min(18rem, 100%)"}}, h(Segmentos, {wrap: true, items: TIPOS, inicial: "design", label: "Team, wrapping"})),
     },
     {
       title: "Full width",
@@ -70,7 +70,7 @@ export default {
       title: "More than fits",
       description: "When the options do not fit, the row scrolls sideways and the cut option is the sign that there is more; no label is squeezed.",
       code: `<SegmentedControl label="Service" items={services} value={service} onChange={setService} />`,
-      render: () => h("div", {style: {width: "min(18rem, 100%)"}}, h(Segmentos, {items: TIPOS, inicial: "oil", label: "Service"})),
+      render: () => h("div", {style: {width: "min(18rem, 100%)"}}, h(Segmentos, {items: TIPOS, inicial: "design", label: "Team"})),
     },
     {
       title: "A badge, and a price that rolls",
@@ -88,7 +88,7 @@ export default {
       code: `<SegmentedControl disabled label="Period" items={periods} value="week" />`,
       render: () => h(SegmentedControl, {disabled: true, label: "Period", items: PERIODOS, value: "week"}),
     },
-    cada({titulo: "The colour of the selected segment", descricao: "selectedStyle (ADR-0084), the same seven as on the web.",
+    cada({titulo: "The color of the selected segment", descricao: "selectedStyle, the same seven as on the web.",
       valores: ["current", "neutral", "contrast", "brand", "ring", "dot", "emphasis"], estilo: larga,
       codigo: v => `<SegmentedControl selectedStyle="${v}" label="Period" items={periods} value={period} onChange={setPeriod} />`,
       peca: v => h(Segmentos, {selectedStyle: v, label: `Period, ${v}`})}),

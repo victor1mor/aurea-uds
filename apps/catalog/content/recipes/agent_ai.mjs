@@ -49,7 +49,7 @@ function AgentConsole() {
       h(A.MessageComposer, {label: "Message the agent", placeholder: "Ask for a change…", onSend: texto => fala("You", texto, {direction: "outgoing"})}))),
     // O portão numa caixa cinza própria: ele é um cartão, e no cartão de contorno da conversa a caixa dele sumia.
     h(Grupo, {titulo: "Approval"}, h(A.HumanApproval, {title: "Write 4 values to 2 files", risk: "medium", decision: decisao,
-      description: "The agent will change the muted text colour in both themes.",
+      description: "The agent will change the muted text color in both themes.",
       details: [{term: "Files", value: "aurea.css, tokens.json"}, {term: "Values", value: "4"}, {term: "Scope", value: "light and dark"}],
       reasoning: "The muted text measured 4.1:1 on the page; the change brings it to 4.7:1.",
       onApprove: aprovar, onDeny: negar})),

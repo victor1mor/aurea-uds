@@ -97,7 +97,7 @@ export default [
     uses: ["Card", "SearchField", "Table", "Checkbox", "Status", "Button", "Pagination"],
     code: `<Card>
   <div className="cluster"><SearchField placeholder="Filter members…" /><Button variant="outline">Invite</Button></div>
-  <Table caption="Workspace members">
+  <Table fit caption="Workspace members">
     <thead><tr><th><span className="sr-only">Select</span></th><th>Member</th><th>State</th><th>Actions</th></tr></thead>
     <tbody>{rows.map(r => (
       <tr key={r.name}>
@@ -120,7 +120,7 @@ export default [
           h("div", {style: between},
             h("div", {style: {flex: 1, minWidth: "180px"}}, h(SearchField, {placeholder: "Filter members…"})),
             h(Button, {variant: "outline"}, "Invite")),
-          h(Table, {caption: "Workspace members"},
+          h(Table, {fit: true, caption: "Workspace members"},
             h("thead", null, h("tr", null, h("th", null, h("span", {className: "sr-only"}, "Select")), h("th", null, "Member"), h("th", null, "State"), h("th", null, "Actions"))),
             h("tbody", null, ...rows.map((r, i) => h("tr", {key: r.name},
               h("td", null, h(Checkbox, {label: `Select ${r.name}`, labelHidden: true, defaultChecked: i === 0})),

@@ -231,6 +231,11 @@
 /* ABAIXO DE 768 (o desenho: 760): menos recheio. */
 @media (width < 48em) {
   .inicio-palco { padding:var(--space-7) var(--space-4); }
+  /* As sete peças soltas somavam 877 de altura, todas à esquerda, e o primeiro conteúdo começava na segunda tela (item 49 da
+     prontidão da 1.0, 30/12/2026: PROPOSTA, à espera do Victor). Ficam quatro, no meio: o faturamento, a chave com o aviso
+     dela, que se conversam, e a barra de baixo, que é do celular. */
+  .inicio-pecas { justify-content:center; gap:var(--space-4); }
+  .inicio-peca:is(.inicio-peca-perfil, .inicio-peca-preco, .inicio-peca-clube) { display:none; }
   .inicio-fim { padding:var(--space-7) var(--space-5); }
   .inicio-carta { margin-inline-end:var(--space-6); }
   .inicio-carta-miolo { padding:var(--space-4); }

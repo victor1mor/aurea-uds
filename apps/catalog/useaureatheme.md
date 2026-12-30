@@ -9,10 +9,10 @@ import {useAureaTheme} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {AureaProvider, IconButton, useAureaTheme, useTheme} from "@aurea-uds/react";
+import {IconButton, useAureaTheme} from "@aurea-uds/react";
 
 export function Example() {
-  const {theme, density, setTheme, setDensity, toggleTheme} = useAureaTheme();
+  const {theme, toggleTheme} = useAureaTheme();   // and density, setTheme, setDensity
 
   return (
     <>

@@ -765,7 +765,7 @@ export function InterAgentMessage({messages,label,className,...props}:OlHTMLAttr
 // O que NÃO entrou: o histórico de execuções. Na referência ele é uma aba com tabela dentro do
 // mesmo componente; aqui já existem `DataGrid` e `EventStream` para isso, e absorvê-lo faria o
 // cartão responder por dois contratos — o erro que o `TaskQueue` recusou no H.b.
-export function AutomationCard({name,description,trigger,action,enabled,onToggle,lastRun,lastResult,details,actions,className,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{name:ReactNode;description?:ReactNode;trigger:ReactNode;action:ReactNode;enabled?:boolean;onToggle?:(enabled:boolean)=>void;lastRun?:ReactNode;lastResult?:"success"|"failure";details?:Array<{term:string;value:ReactNode}>;actions?:ReactNode}){
+export function AutomationCard({name,description,trigger,action,enabled,onToggle,lastRun,lastResult,details,actions,className,...props}:Omit<HTMLAttributes<HTMLElement>,"onToggle">&RefAttributes<HTMLElement>&{name:ReactNode;description?:ReactNode;trigger:ReactNode;action:ReactNode;enabled?:boolean;onToggle?:(enabled:boolean)=>void;lastRun?:ReactNode;lastResult?:"success"|"failure";details?:Array<{term:string;value:ReactNode}>;actions?:ReactNode}){
   const s=useAureaStrings();
   // `data-enabled` só quando LIGADA: o `false` saía como `data-enabled="false"` e escapava da regra que faz a regra
   // desligada recuar (`:not([data-enabled])`) — achado do check 49, lote 1, 20/10/2026.

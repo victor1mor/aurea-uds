@@ -13,6 +13,12 @@ import {Chart} from "@aurea-uds/react/chart";
 import {Area, AreaChart, CartesianGrid, XAxis} from "recharts";
 
 export function Example() {
+  const data = [
+    {month: "Jan", runs: 128}, {month: "Feb", runs: 194},
+    {month: "Mar", runs: 173}, {month: "Apr", runs: 241},
+    {month: "May", runs: 287}, {month: "Jun", runs: 264},
+  ];
+
   return (
     <Chart label="Runs per month">
       <AreaChart data={data}>

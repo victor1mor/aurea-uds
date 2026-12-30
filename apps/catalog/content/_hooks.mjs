@@ -74,7 +74,7 @@ export default () => (
   </Sidebar.Provider>
 );`,
     notes: [
-      ["null outside a provider, not an error", "The reference throws when its hook is called outside its provider. Here a piece that reads the state can live outside one and simply draw nothing — the same rule as Sidebar.Toggle."],
+      ["null outside a provider, not an error", "Many libraries throw when a hook is called outside its provider. Here a piece that reads the state can live outside one and simply draw nothing — the same rule as Sidebar.Toggle."],
       ["The shortcut reads the same state", "Ctrl+B (Cmd+B on a Mac) toggles the sidebar from anywhere on the page, except while the person types in a field. Turn it off with shortcut={false} on the provider, or sidebarShortcut={false} on the AppShell."],
     ],
   },

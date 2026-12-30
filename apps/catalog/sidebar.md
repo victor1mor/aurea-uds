@@ -137,7 +137,7 @@ export function Example() {
 
 ### Slim · flush — the rail against the edge
 
-The fourth combination: collapsed AND flush. The reference does the opposite of this one — their narrow column floats as a card while the wide one sits flush, measured on their own docs: 68px floating against 280px flush. Both pairings exist because the two props are separate axes.
+The fourth combination: collapsed AND flush. Other systems do the opposite of this one — their narrow column floats as a card while the wide one sits flush, measured on their own docs: 68px floating against 280px flush. Both pairings exist because the two props are separate axes.
 
 ```tsx
 import {Header, Sidebar, Text} from "@aurea-uds/react";
@@ -158,7 +158,7 @@ export function Example() {
 
 ### A fixed top and bottom
 
-The brand at the top and the person at the bottom stay put; only the list scrolls. Sidebar.Brand puts the logo in a square of the primary colour; Sidebar.User puts the person in a box, with the action beside the name.
+The brand at the top and the person at the bottom stay put; only the list scrolls. Sidebar.Brand puts the logo in a square of the primary color; Sidebar.User puts the person in a box, with the action beside the name.
 
 ```tsx
 import {Avatar, Header, IconButton, Sidebar, Text} from "@aurea-uds/react";
@@ -225,7 +225,7 @@ export function Example() {
 children still works and is not legacy: when the list comes from a router or a CMS, the <nav> and its label are yours.
 
 ```tsx
-import {Button, Header, Icon, Sidebar, Text, useSidebar} from "@aurea-uds/react";
+import {Header, Icon, Sidebar, Text, useSidebar} from "@aurea-uds/react";
 
 function ProjectNav() {
   const collapsed = useSidebar()?.collapsed;
@@ -346,7 +346,7 @@ export function Example() {
 
 ### The current item, five ways
 
-indicator sets how the item you are on is drawn. brand is the default. segment is the capsule of the selected tab, with the text colour and no line; segment-dot and segment-line add a yellow dot or the yellow line; subtle is the grey alone.
+indicator sets how the item you are on is drawn. brand is the default. segment is the capsule of the selected tab, with the text color and no line; segment-dot and segment-line add a yellow dot or the yellow line; subtle is the gray alone.
 
 ```tsx
 import {Header, Sidebar, Text} from "@aurea-uds/react";
@@ -583,7 +583,7 @@ export function Example() {
     <Sidebar.Provider defaultCollapsed={isPhone}>
       <div style={{display: "flex", height: "100vh"}}>
         <Sidebar label="Components" current="button" items={items} />
-        <main style={{flex: 1, minWidth: 0, overflow: "hidden"}}>
+        <main style={{flex: 1, minWidth: 0, overflow: "auto"}}>
           <Header variant="flush" size="sm" brand={<><Sidebar.Toggle /><Text type="h6">Components</Text></>} />
           <Stack gap="normal">
             <Cluster>
@@ -625,23 +625,23 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` | `SidebarEntry[]` | — | The navigation, as data. One shape covers grouping and nesting: an item with `items` and no href is a group heading; with an href it is a parent that also has a sublist. Each item is {id, label, href?, icon?, badge?, onPress?, onClick?, items?}. onClick is an alias of onPress. An item may carry render (a ReactElement, your router's link) instead of href — it receives the item's skin, the current-page state and the item's content. An item also takes avatar ({src?, fallback?}, a photo or a team logo in place of the icon — it stays on the rail), action (a small IconButton such as "⋯" or "+", rendered NEXT TO the link, never inside it; hidden on the rail, as in the reference) and, on a group heading, collapsible and defaultOpen (the heading becomes a disclosure button with aria-expanded). The string "separator" between items splits the list in two with a gap — no line. On the rail, sublists are hidden, as the reference does: a sub-item without an icon used to become an empty button there. |
-| `variant` | `"floating" \| "flush" \| "plain"` | floating | floating is the default and it is what this design system looks like: the panel detaches from the edges, takes the card radius and a border all the way around. flush is the ONE exception this system makes to that rule, and it is opt-in: the sidebar sits against the edges, takes the full height and is separated from the content by a single rule instead of a gap. That is what four shipping admin panels do — the reference library's own dashboard among the ones measured. Aurea's own pages stay floating; flush is there for the applications that want it. plain is the sidebar with NO box — no fill, no line, no shadow — in the floating one's place and height: the items sit loose on the page, like a documentation page's "On this page" column. The 1px border stays, transparent, so switching variants moves nothing. |
+| `items` | `SidebarEntry[]` | — | The navigation, as data. One shape covers grouping and nesting: an item with `items` and no href is a group heading; with an href it is a parent that also has a sublist. Each item is {id, label, href?, icon?, badge?, onPress?, onClick?, items?}. onClick is an alias of onPress. An item may carry render (a ReactElement, your router's link) instead of href — it receives the item's skin, the current-page state and the item's content. An item also takes avatar ({src?, fallback?}, a photo or a team logo in place of the icon — it stays on the rail), action (a small IconButton such as "⋯" or "+", rendered NEXT TO the link, never inside it; hidden on the rail) and, on a group heading, collapsible and defaultOpen (the heading becomes a disclosure button with aria-expanded). The string "separator" between items splits the list in two with a gap — no line. On the rail, sublists are hidden: a sub-item without an icon used to become an empty button there. |
+| `variant` | `"floating" \| "flush" \| "plain"` | floating | floating is the default and it is what this design system looks like: the panel detaches from the edges, takes the card radius and a border all the way around. flush is the ONE exception this system makes to that rule, and it is opt-in: the sidebar sits against the edges, takes the full height and is separated from the content by a single rule instead of a gap. That is what most admin panels do. Aurea's own pages stay floating; flush is there for the applications that want it. plain is the sidebar with NO box — no fill, no line, no shadow — in the floating one's place and height: the items sit loose on the page, like a documentation page's "On this page" column. The 1px border stays, transparent, so switching variants moves nothing. |
 | `current` | `string` | — | The id of the item you are on. It gets aria-current="page", which is also what the skin paints — one source for both, so they cannot drift apart. |
 | `collapsed` | `boolean` | false | Icon rail. Labels stay in the DOM as screen-reader-only text, and the panel narrows to --sidebar-rail. In AppShell, a floating rail keeps its outer margins in the grid track; flush uses the token as the raw track width. Controlled by you: the sidebar never decides on its own when to collapse. |
-| `collapsible` | `"icon" \| "capsule" \| "offcanvas"` | icon | How the sidebar looks when collapsed. icon is the rail of icons (the default, as before). capsule is the same rail with the control radius (a capsule) instead of the card radius. offcanvas takes the sidebar off the screen on the desktop — the name the reference uses. Inside Sidebar.Provider it comes from the provider. |
-| `indicator` | `"brand" \| "segment" \| "segment-dot" \| "segment-line" \| "subtle"` | brand | How the current item is drawn. brand is today's: in the light theme, the primary button; in the dark one, the grey capsule with the yellow text and the line. segment is the capsule of the selected tab (--segment + --shadow-sm), the text in the text colour and regular weight, with no line — the current item of the reference's documentation. segment-dot adds a yellow dot before the name; segment-line adds the yellow line underneath. subtle is the grey alone (the same grey as hover: only the text weight and the filled icon set the current item apart). |
+| `collapsible` | `"icon" \| "capsule" \| "offcanvas"` | icon | How the sidebar looks when collapsed. icon is the rail of icons (the default, as before). capsule is the same rail with the control radius (a capsule) instead of the card radius. offcanvas takes the sidebar off the screen on the desktop. Inside Sidebar.Provider it comes from the provider. |
+| `indicator` | `"brand" \| "segment" \| "segment-dot" \| "segment-line" \| "subtle"` | brand | How the current item is drawn. brand is today's: in the light theme, the primary button; in the dark one, the gray capsule with the yellow text and the line. segment is the capsule of the selected tab (--segment + --shadow-sm), the text in the text color and regular weight, with no line. segment-dot adds a yellow dot before the name; segment-line adds the yellow line underneath. subtle is the gray alone (the same gray as hover: only the text weight and the filled icon set the current item apart). |
 | `panel` | `"docked" \| "overlay"` | — | Sections with a panel. The first level of items becomes sections: the rail shows one icon per section, and the list of the chosen section lives in a panel. docked puts the panel beside the rail (collapsing hides only the panel); overlay opens it over the page, next to the icon, in a popover that takes focus and closes with Escape or a click outside. The section that contains the current page gets aria-current="true". |
-| `contrast` | `boolean` | false | A dark sidebar on any page. It carries the dark theme inside, like the contrast card: the text, the icons and the current item come from the brand's dark theme. Only the surface follows the page: on a light page it is the dark card; on a dark page it goes darker than the page, so the two still stand apart. The Ember brand keeps its own measured colours (the sidebar-contrast tokens, which only Ember defines). |
+| `contrast` | `boolean` | false | A dark sidebar on any page. It carries the dark theme inside, like the contrast card: the text, the icons and the current item come from the brand's dark theme. Only the surface follows the page: on a light page it is the dark card; on a dark page it goes darker than the page, so the two still stand apart. The Ember brand keeps its own measured colors (the sidebar-contrast tokens, which only Ember defines). |
 | `label` | `string` | "Sidebar" | Accessible name of the <nav> that `items` renders. Two navigation landmarks with the same name fail axe, so name it when a page has more than one. |
 | `children` | `ReactNode` | — | Escape hatch, not legacy: when the list comes from a router or a CMS, pass your own markup and the <nav> and its label are yours. Rendered after `items` when both are given. |
 | `header` | `ReactNode` | — | The fixed top of the sidebar: the app brand (Sidebar.Brand), a search. It does not scroll with the list. With header or footer, only the middle (the list and children) scrolls. |
 | `footer` | `ReactNode` | — | The fixed bottom of the sidebar: the person and the sign-out (Sidebar.User), a short list (Sidebar.Nav), a highlight card. It does not scroll with the list. |
-| `Sidebar.Brand` | `component` | — | The app brand at the top: logo, name and description. variant="tile" (default) puts the logo in a 36 square in the primary colour; plain is the bare logo and a title-size name. Collapsed, only the logo shows; the name stays for screen readers. |
-| `Sidebar.User` | `component` | — | The person at the bottom, in a box of the text colour at 6%: avatar, name, description and an action (sign out). Collapsed, the avatar and the action stack in the centre of the rail, without the box; the name stays for screen readers. |
+| `Sidebar.Brand` | `component` | — | The app brand at the top: logo, name and description. variant="tile" (default) puts the logo in a 36 square in the primary color; plain is the bare logo and a title-size name. Collapsed, only the logo shows; the name stays for screen readers. |
+| `Sidebar.User` | `component` | — | The person at the bottom, in a box of the text color at 6%: avatar, name, description and an action (sign out). Collapsed, the avatar and the action stack in the center of the rail, without the box; the name stays for screen readers. |
 | `Sidebar.Nav` | `component` | — | A second list with the sidebar skin (Support, Settings). label is required: two navigation landmarks with the same name fail axe. It follows the sidebar's collapsed state and current item. |
 | `Sidebar.Show` | `component` | — | Content shown only while the sidebar is expanded (when="expanded": the search field, a highlight card) or only while it is collapsed (when="collapsed": the search button). |
-| `Sidebar.Provider` | `component` | — | The sidebar state outside AppShell (collapsed or not, controlled with collapsed and onCollapsedChange, or not with defaultCollapsed), the collapse style (collapsible) and the Ctrl+B shortcut (Cmd+B on a Mac; shortcut, on by default, as in the reference). The shortcut does not act while the person is typing in a field — the one divergence from the reference, which steals the bold of an editor. Every Sidebar inside follows it, and Sidebar.Toggle and useSidebar read it. AppShell uses the same provider inside, when sidebarCollapsible is set. |
+| `Sidebar.Provider` | `component` | — | The sidebar state outside AppShell (collapsed or not, controlled with collapsed and onCollapsedChange, or not with defaultCollapsed), the collapse style (collapsible) and the Ctrl+B shortcut (Cmd+B on a Mac; shortcut, on by default). The shortcut does not act while the person is typing in a field, so the bold of an editor keeps working. Every Sidebar inside follows it, and Sidebar.Toggle and useSidebar read it. AppShell uses the same provider inside, when sidebarCollapsible is set. |
 | `Sidebar.Toggle` | `component` | — | The collapse button, anywhere under a provider: next to the page title, inside the sidebar next to the brand, or as a row at the bottom (variant="item", "Collapse sidebar"). It carries aria-expanded and aria-controls pointing to the sidebar. Outside a provider it renders nothing. |
 | `placement` | `left \| right` | left | Which side the sidebar lives on. On the right, the flush variant's line moves to the inner side. It is the AppShell's aside column. |
 | `scrollbar` | `hover \| visible` | hover | hover is a light scrollbar that is invisible at rest and comes back with the pointer over the sidebar, with keyboard focus inside it, and always on a screen without hover (touch). It stays native and keeps its width, so nothing jumps when it shows. visible keeps the bar on screen all the time, for whoever needs it. |

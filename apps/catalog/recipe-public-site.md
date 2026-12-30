@@ -33,7 +33,7 @@ export function HomePage({plans, subscribe}) {
           items={[{value: "monthly", label: "Monthly"}, {value: "yearly", label: "Yearly · 2 months free"}]} />
         {plans.map(p => (
           <Card key={p.name}>
-            <strong>{p.name}</strong> {p.recommended && <Badge tone="primary">Recommended</Badge>}
+            <strong>{p.name}</strong> {p.recommended && <Badge tone="primary">Popular</Badge>}
             <Text type="h3" numeric>{period === "monthly" ? p.monthly : p.yearly}</Text>
             <Button variant={p.recommended ? "primary" : "secondary"} href="/start">Start trial</Button>
           </Card>

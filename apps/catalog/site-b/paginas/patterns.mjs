@@ -34,7 +34,7 @@ export default function patterns(site) {
   const node = h("div", {className: "g1-b g1-largo pat-b", "data-g1-lista": "", "data-g1-frase": "No pattern mentions"},
     cabeca,
     // A busca ÚNICA de Patterns (o lote 118): procura no nome do componente também — a da lateral saiu.
-    buscaDaLista(site, {rotulo: "Find a pattern or a component", dica: "Find a pattern or a component — try “alert”, “sidebar” or “confirm”", total: todos.length, chave: "g1"}),
+    buscaDaLista(site, {rotulo: "Find a pattern or a component", dica: "Find a pattern, like “alert”", total: todos.length, chave: "g1"}),
     ...porComponente.map((g, n) => h("section", {key: g.nome, className: "g1-grupo pat-grupo", id: `pat-${slug(g.nome)}`, "data-g1-grupo": "", "data-g1-filtro": slug(g.nome),
       "data-g1-grupo-mais": n >= GRUPOS_DE_INICIO ? "" : undefined, "aria-labelledby": `pat-${slug(g.nome)}-h`},
       h("div", {className: "g1-grupo-topo"},

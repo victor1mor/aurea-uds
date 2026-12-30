@@ -2,21 +2,33 @@
 //
 // Parte da cobertura do `G-COMP-01`: 77 dos 90 componentes tinham ZERO composição resolvida,
 // contra cobertura total em duas das referências. O alvo é nenhum componente em zero.
-import {createElement as h} from "react";
+import {createElement as h, useState} from "react";
 import * as A from "../../../../packages/react/dist/index.js";
+
+// A caixa libera o botão: sem a ação ao lado, o exemplo não mostrava o que o título promete.
+function CaixaQueLibera() {
+  const [aceito, setAceito] = useState(false);
+  return h("div", {style: {display: "grid", gap: "var(--space-4)", justifyItems: "start", width: "min(420px,100%)"}},
+    h(A.Checkbox, {label: "I have read the terms of use", description: "You need to accept them to create the account.",
+      checked: aceito, onChange: (e) => setAceito(e.target.checked)}),
+    h(A.Button, {variant: "primary", disabled: !aceito}, "Create account"));
+}
 export default [
   {
     variant: "Consent",
     name: "One box that gates the action",
     description: "The label is the whole sentence and it is clickable — a checkbox whose label is not part of the target is a 16px hit area, which fails on touch. Never pre-checked when it grants permission.",
-    uses: ["Checkbox"],
-    code: `<Checkbox
-  label="Send me release notes"
-  description="About once a month. You can turn this off any time."
-/>`,
-    render: () => h("div", {style: {width: "min(420px,100%)"}}, h(A.Checkbox, {
-      label: "Send me release notes",
-      description: "About once a month. You can turn this off any time."})),
+    uses: ["Checkbox", "Button"],
+    code: `const [accepted, setAccepted] = useState(false);
+
+<Checkbox
+  label="I have read the terms of use"
+  description="You need to accept them to create the account."
+  checked={accepted}
+  onChange={(e) => setAccepted(e.target.checked)}
+/>
+<Button variant="primary" disabled={!accepted}>Create account</Button>`,
+    render: () => h(CaixaQueLibera),
   },
   {
     variant: "List",

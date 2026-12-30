@@ -92,7 +92,7 @@ export function Example() {
 
 ### Tones
 
-What the colour means, with the solid appearance.
+What the color means, with the solid appearance.
 
 ```tsx
 import {Toolbar, ToolbarButton} from "@aurea-uds/react";
@@ -171,9 +171,9 @@ export function Example() {
 }
 ```
 
-### The colour of the on state
+### The color of the on state
 
-pressedStyle (ADR-0084), when the button is pressed: brand — the default — neutral or contrast.
+pressedStyle, when the button is pressed: brand — the default — neutral or contrast.
 
 ```tsx
 import {ToolbarButton} from "@aurea-uds/react";
@@ -226,8 +226,11 @@ import {useState} from "react";
 import {Card, Stack, Text, Toolbar, ToolbarButton} from "@aurea-uds/react";
 
 export function Example() {
+  const fruit = ["Apples", "Pears", "Plums", "Figs"];
   const [items, setItems] = useState(["Apples"]);
   const [saved, setSaved] = useState(false);
+  const add = () => { setItems(fruit.slice(0, items.length + 1)); setSaved(false); };
+  const removeLast = () => { setItems(items.slice(0, -1)); setSaved(false); };
 
   return (
     <Card>
@@ -306,9 +309,9 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `ButtonVariant \| danger-soft` | ghost | Ghost by default: inside a toolbar the surface already frames the action. `secondary` is the neutral fill with the emphasis label (the brand colour in the dark theme, the text colour in the light one); `tertiary` the neutral fill with the plain label. |
+| `variant` | `ButtonVariant \| danger-soft` | ghost | Ghost by default: inside a toolbar the surface already frames the action. `secondary` is the neutral fill with the emphasis label (the brand color in the dark theme, the text color in the light one); `tertiary` the neutral fill with the plain label. |
 | `appearance` | `solid \| outline \| ghost \| link \| nav \| soft` | ghost | Inherited from Button. How much weight the box carries; the default here is ghost. |
-| `tone` | `neutral \| brand \| danger \| success \| warning \| info` | neutral | Inherited from Button. What the colour means; every combination exists. |
+| `tone` | `neutral \| brand \| danger \| success \| warning \| info` | neutral | Inherited from Button. What the color means; every combination exists. |
 | `pressed` | `boolean` | — | Toggle inside the toolbar (bold, italic), announced as aria-pressed, not a variant. Button and IconButton have no pressed; a button that stays on outside a toolbar is a Toggle. |
 | `onPress` | `(e: MouseEvent) => void` | — | Inherited from Button. The press — the same name on the web and on native; onClick still works, as an alias, and with both, both run, onPress first. |
 | `leadingIcon` | `AureaIcon` | — | Same icon API as Button; every Button prop is accepted. |
@@ -325,8 +328,8 @@ export function Example() {
 | `download` | `boolean \| string` | — | Link attribute, only with `href`. |
 | `render` | `ReactElement` | — | Inherited from Button: the element that renders the button — the router's link, for example — receiving the Aurea skin and the content. |
 | `quiet` | `boolean` | false | Less weight: muted text one step smaller — the Button's quiet. |
-| `pressedStyle` | `"brand" \| "neutral" \| "contrast"` | "brand" | The colour of the ON state: brand — the yellow of the primary button, the default — neutral (grey) or contrast (graphite, inverted). Written as data-pressed-style; the same attribute on a container, or on <html>, sets it for every pressed button inside, and a button's own value wins. With the system's "increase contrast", neutral gets a 3:1 outline. |
-| `glow` | `boolean` | — | A finish the app chooses: under the primary button, a soft glow in its own colour at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web only: ToolbarButton is planned on native. |
+| `pressedStyle` | `"brand" \| "neutral" \| "contrast"` | "brand" | The color of the ON state: brand — the yellow of the primary button, the default — neutral (gray) or contrast (graphite, inverted). Written as data-pressed-style; the same attribute on a container, or on <html>, sets it for every pressed button inside, and a button's own value wins. With the system's "increase contrast", neutral gets a 3:1 outline. |
+| `glow` | `boolean` | — | A finish the app chooses: under the primary button, a soft glow in its own color at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web only: ToolbarButton is planned on native. |
 | `ring` | `boolean` | — | A finish the app chooses: around a soft-filled button (soft and outline appearances), its tone at 30%, inside the edge. It is a line — the named exception to "no line", only when chosen. Writes data-ring, with the same container rule as glow. On native, the outline appearance (the tone at 16%). On any other button it draws nothing. |
 | `loadingText` | `string \| false` | none | From Button: the label while busy, or false to fold the button into a circle with only the spinner; the screen reader still hears its name. |
 | `keepWidth` | `boolean` | false | From Button: when the label changes, the width never shrinks (the widest it has been stays as its minimum). |

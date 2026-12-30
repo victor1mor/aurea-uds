@@ -43,8 +43,8 @@ export interface FieldProps extends ViewProps {
  * Rótulo, controle, dica e erro — na ordem, com o respiro do CSS.
  *
  * ```tsx
- * <Field label="Quilometragem" hint="Só números" error={erro}>
- *   <Input keyboardType="numeric" value={km} onChangeText={setKm} />
+ * <Field label="Consumo" hint="Só números" error={erro}>
+ *   <Input keyboardType="numeric" value={valor} onChangeText={setValor} />
  * </Field>
  * ```
  *

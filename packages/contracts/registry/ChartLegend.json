@@ -3,7 +3,7 @@
   "category": "Data Display",
   "layer": "Component",
   "maturity": "Ready",
-  "summary": "Which colour is which series, as a plain list under the chart.",
+  "summary": "Which color is which series, as a plain list under the chart.",
   "icon": "chart-bar",
   "platforms": {
     "web": "supported",
@@ -24,7 +24,7 @@
   ],
   "a11y": {
     "role": "list",
-    "apg": "none: a legend is a list of names and colours, not a widget. It is a real <ul> so the reader hears how many series there are, and each name is text — the colour is never the only thing that identifies a series.",
+    "apg": "none: a legend is a list of names and colors, not a widget. It is a real <ul> so the reader hears how many series there are, and each name is text — the color is never the only thing that identifies a series.",
     "keyboard": []
   },
   "dependencies": {

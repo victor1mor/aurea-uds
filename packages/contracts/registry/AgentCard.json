@@ -86,7 +86,7 @@
       "name": "actions",
       "type": "ReactNode",
       "default": "—",
-      "description": "Your buttons, in the footer. The reference dispatches actions by STRING (`onAction(action: string)`), which trades the compiler for a verbal agreement — here whoever builds the button already knows what it does."
+      "description": "Your buttons, in the footer. Dispatching actions by STRING (`onAction(action: string)`) would trade the compiler for a verbal agreement — here whoever builds the button already knows what it does."
     },
     {
       "name": "className",

@@ -15,7 +15,7 @@ export default {
     "One tab stop. Arrows, Home and End move; Space and Enter choose; a letter jumps to the next option starting with it.",
     "selectionMode: single (the default), multiple (Space toggles) or none (onAction).",
     "Sections are groups named by their title. Disabled options are skipped by the arrows.",
-    "The chosen option shows a check at the end; a danger option is written in the danger colour.",
+    "The chosen option shows a check at the end; a danger option is written in the danger color.",
   ],
 
   examples: [
@@ -49,7 +49,7 @@ export default {
     },
     {
       title: "Actions",
-      description: "With no selection, an option is an action. The dangerous one says so in colour and in words.",
+      description: "With no selection, an option is an action. The dangerous one says so in color and in words.",
       code: [
         '<ListBox label="File" selectionMode="none" onAction={run} items={[',
         '  {id: "rename", label: "Rename", icon: "pencil-simple"},',
@@ -65,7 +65,7 @@ export default {
     {
       title: "Sections, descriptions and shortcuts",
       description: "Each item with a line under its name and the key that fires it at the end, and a line between the "
-        + "sections, as in every sectioned list of the reference.",
+        + "sections, as in every sectioned list.",
       code: [
         '<ListBox label="File actions" selectionMode="none" items={[',
         '  {title: "Actions", items: [',

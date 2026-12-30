@@ -32,7 +32,7 @@ export function Example() {
       <div role="group" aria-label="Status">
         <div className="cluster" style={{justifyContent:"space-between"}}>
           <strong>{tx.id} · {tx.reference}</strong>
-          {/* requires_action IS the universal waiting_user (ADR-0018): pass the state and
+          {/* requires_action IS the universal waiting_user: pass the state and
               the sentence comes from the vocabulary, so there is no second wording */}
           {tx.state === "requires_action"
             ? <Status state="waiting_user" />

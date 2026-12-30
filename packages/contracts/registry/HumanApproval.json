@@ -69,7 +69,7 @@
       "name": "risk",
       "type": "\"low\" | \"medium\" | \"high\"",
       "default": "—",
-      "description": "Three steps, measured from the reference."
+      "description": "Three steps."
     },
     {
       "name": "reasoning",

@@ -14,10 +14,10 @@ import {Prose} from "@aurea-uds/react";
 export function Example() {
   return (
     <Prose>
-      <h2>The joke tax</h2>
-      <p>The king thought long and hard, and finally came up with <a href="#">a plan</a>.</p>
-      <blockquote>Everyone enjoys a good joke, so it is only fair that they pay.</blockquote>
-      <ul><li>Puns: 5 coins</li><li>One-liners: 20 coins</li></ul>
+      <h2>The star that runs away</h2>
+      <p>The star on the home page keeps its distance from <a href="#">the pointer</a>. Get close, and it is gone before you can click it.</p>
+      <blockquote>You can chase it. Nobody has caught it yet.</blockquote>
+      <ul><li>Slow pointer: it walks</li><li>Fast pointer: it flies</li></ul>
     </Prose>
   );
 }

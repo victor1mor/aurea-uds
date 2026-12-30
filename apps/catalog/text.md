@@ -1,6 +1,6 @@
 # Text
 
-Text in one of a closed list of roles — a heading level, body text or code — never a loose size. The reference library's Typography model.
+Text in one of a closed list of roles — a heading level, body text or code — never a loose size.
 
 ## Usage
 
@@ -29,7 +29,7 @@ export function Example() {
 
 ### Working shimmer
 
-shimmer sweeps a band of light across the words while something works, and marks the text busy. Outside the band the letters are the muted text colour, so the line stays readable. Keep it to one short line; turn it off when the work ends. It stops with reduced motion.
+shimmer sweeps a band of light across the words while something works, and marks the text busy. Outside the band the letters are the muted text color, so the line stays readable. Keep it to one short line; turn it off when the work ends. It stops with reduced motion.
 
 ```tsx
 import {Text} from "@aurea-uds/react";
@@ -90,7 +90,7 @@ export function Example() {
 
 ### Tones
 
-The text colour, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.
+The text color, with the same names as the native package. Every tone passes 4.5:1 on the page in both themes.
 
 ```tsx
 import {Text} from "@aurea-uds/react";
@@ -126,7 +126,7 @@ export function Example() {
       <Text align="start">Aligned to start</Text>
       <Text align="center">Aligned to center</Text>
       <Text align="end">Aligned to end</Text>
-      <Text align="justify">Aligned to justify</Text>
+      <Text align="justify">Aligned to justify — every line but the last reaches both edges of the box, so it takes a second line, and here it has one, to show what justify does</Text>
       <Text align="left">Aligned to left</Text>
       <Text align="right">Aligned to right</Text>
     </>
@@ -231,9 +231,9 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `type` | `"body" \| "body-sm" \| "body-xs" \| "code" \| "h1" … "h6"` | "body" | The role. The list is closed on purpose, like the reference library's: pick "h2" or "body-sm", never a pixel size. Only the look changes — the element stays a span, so a visual h2 is not a heading for a screen reader (use Heading for that). |
-| `color` | `"default" \| "muted"` | "default" | Two colours only, like the reference library: the text colour or the muted one. A closed list protects contrast — both pass AA on every Aurea surface. |
-| `tone` | `"default" \| "muted" \| "subtle" \| "primary" \| "link" \| "danger" \| "success" \| "warning" \| "info"` | — | The text colour with the native package's name — the same names on web and native. link is for a real link only: the text colour with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text colour on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colours are the -400 pair. It wins over color when both are given. |
+| `type` | `"body" \| "body-sm" \| "body-xs" \| "code" \| "h1" … "h6"` | "body" | The role. The list is closed on purpose: pick "h2" or "body-sm", never a pixel size. Only the look changes — the element stays a span, so a visual h2 is not a heading for a screen reader (use Heading for that). |
+| `color` | `"default" \| "muted"` | "default" | Two colors only: the text color or the muted one. A closed list protects contrast — both pass AA on every Aurea surface. |
+| `tone` | `"default" \| "muted" \| "subtle" \| "primary" \| "link" \| "danger" \| "success" \| "warning" \| "info"` | — | The text color with the native package's name — the same names on web and native. link is for a real link only: the text color with the yellow highlighter behind it on the light theme, the yellow underlined on the dark one — both say "tap here". For emphasis that is not a link, use primary: the text color on the light theme, where the yellow is never text, and the yellow on the dark one, with nothing under it. The state colors are the -400 pair. It wins over color when both are given. |
 | `weight` | `"normal" \| "medium" \| "semibold" \| "bold" \| "extrabold"` | — (the role's own) | Overrides the weight of the role. Headings are semibold and body text is regular by default. "extrabold" (800, --weight-extrabold) is for a cover title; the default title weight is still semibold. |
 | `align` | `"auto" \| "start" \| "center" \| "end" \| "justify" \| "left" \| "right"` | "auto" | Text alignment. auto (the default) adds nothing and the text follows its container. start and end follow the writing direction, so the same value mirrors in RTL; left and right are the side of the screen, as on native. |
 | `font` | `"ui" \| "heading" \| "code"` | — (the role's own) | The font family, with the native name: ui is Inter, heading is Sora, code is IBM Plex Mono. It wins over the role's font. |
@@ -243,4 +243,4 @@ export function Example() {
 | `truncate` | `boolean` | false | One line, cut with an ellipsis. Turns the element into a block so the cut has a width to measure against. |
 | `children` | `ReactNode` | — | The text. |
 | `numeric` | `boolean` | false | Value figures: on the web, the code font (IBM Plex Mono) with tabular figures (font-variant-numeric: tabular-nums) — for values and identifiers that line up in a column (price, year, contract number) or change on screen. Off by default: in running text the narrow "1" is right. Native: the same prop sets fontVariant ["tabular-nums"]; the native font change comes with the native typeface files. |
-| `shimmer` | `boolean` | false | The working shimmer: a band of light sweeps across the words while something is working ("Generating summary"), and the text is marked busy (`aria-busy`). For one short line. It stops with reduced motion and in forced colors. Outside the band the letters are the muted text colour (`--muted-foreground`), which keeps 4.5:1. On native, the same text is drawn twice: in the muted text colour underneath and full inside the moving band. |
+| `shimmer` | `boolean` | false | The working shimmer: a band of light sweeps across the words while something is working ("Generating summary"), and the text is marked busy (`aria-busy`). For one short line. It stops with reduced motion and in forced colors. Outside the band the letters are the muted text color (`--muted-foreground`), which keeps 4.5:1. On native, the same text is drawn twice: in the muted text color underneath and full inside the moving band. |

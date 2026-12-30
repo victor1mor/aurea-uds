@@ -525,11 +525,11 @@ describe("a tinta PARA nas superfícies que saem do cartão", () => {
               valor escolhido os dois textos são iguais e o teste não separa um do outro — foi
               como a primeira versão deste teste reprovou código certo. */}
           <Select items={[{value: "a", label: "Gasolina"}]} placeholder="Escolha" onChange={() => {}}
-                  testID="combustivel" />
+                  testID="plano" />
         </Card>
       </AureaProvider>);
     act(() => {
-      const gatilho = __instancias("Pressable").find((p) => p.testID === "combustivel");
+      const gatilho = __instancias("Pressable").find((p) => p.testID === "plano");
       (gatilho?.onPress as (() => void) | undefined)?.();
     });
     const dentroDaFolha = __instancias("Text")

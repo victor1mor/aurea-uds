@@ -9,12 +9,14 @@ export default [
     variant: "Floating",
     name: "The bar that carries the brand and the global actions",
     description: "Brand on the left, actions on the right, and nothing in between that belongs to a single page. The floating variant sits on the content; flush joins the page — pick one per application, not per screen.",
-    uses: ["Topbar", "IconButton"],
+    uses: ["Topbar", "Cluster", "ThemeToggle", "Avatar"],
     code: `<Topbar brand={<strong>Aurea UDS</strong>}>
-  <SearchField aria-label="Search" placeholder="Search…" />
-  <IconButton icon="sun" label="Switch to light" onClick={toggleTheme} />
+  <Cluster gap="3">
+    <ThemeToggle />
+    <Avatar alt="Ana Costa" fallback="AC" size="sm" />
+  </Cluster>
 </Topbar>`,
     render: () => h("div", {style: {width: "100%"}}, h(A.Topbar, {brand: h("strong", null, "Aurea UDS")},
-      h(A.IconButton, {icon: "sun", label: "Switch to light"}))),
+      h(A.Cluster, {gap: "3"}, h(A.ThemeToggle), h(A.Avatar, {alt: "Ana Costa", fallback: "AC", size: "sm"})))),
   },
 ];

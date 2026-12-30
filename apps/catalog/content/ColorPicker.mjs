@@ -13,7 +13,7 @@ const PALETA = [
 function ComOValor() {
   const [cor, setCor] = useState("#0485f7");
   return h("div", {style: {display: "grid", gap: "var(--space-2)", justifyItems: "start"}},
-    h(ColorPicker, {label: "Brand colour", value: cor, onValueChange: setCor, swatches: PALETA}),
+    h(ColorPicker, {label: "Brand color", value: cor, onValueChange: setCor, swatches: PALETA}),
     h("code", null, cor));
 }
 
@@ -28,10 +28,10 @@ const ESPACOS = [{value: "hsl", label: "HSL"}, {value: "hsb", label: "HSB"}, {va
 
 function ComCampos() {
   const [espaco, setEspaco] = useState("hsl");
-  return h(ColorPicker, {label: "Pick a colour", defaultValue: "hsla(220, 90%, 50%, 0.8)"},
+  return h(ColorPicker, {label: "Pick a color", defaultValue: "hsla(220, 90%, 50%, 0.8)"},
     h(ColorArea, null),
     h(Slider, {label: "Hue", channel: "hue"}),
-    h(Select, {"aria-label": "Colour space", value: espaco, onValueChange: setEspaco, items: ESPACOS}),
+    h(Select, {"aria-label": "Color space", value: espaco, onValueChange: setEspaco, items: ESPACOS}),
     h("div", {style: {display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "var(--space-2)"}},
       ...CANAIS[espaco].map(([canal, nome]) =>
         h(ColorField, {key: canal, channel: canal, colorSpace: espaco, variant: "secondary", "aria-label": nome}))));
@@ -39,42 +39,42 @@ function ComCampos() {
 
 function ComTrilhas() {
   const [espaco, setEspaco] = useState("hsl");
-  return h(ColorPicker, {label: "Pick a colour", defaultValue: "hsl(219, 58%, 93%)"},
-    h(Select, {"aria-label": "Colour space", value: espaco, onValueChange: setEspaco, items: ESPACOS}),
+  return h(ColorPicker, {label: "Pick a color", defaultValue: "hsl(219, 58%, 93%)"},
+    h(Select, {"aria-label": "Color space", value: espaco, onValueChange: setEspaco, items: ESPACOS}),
     ...[...CANAIS[espaco], ["alpha", "Alpha"]].map(([canal, nome]) =>
       h(Slider, {key: canal, label: nome, channel: canal, colorSpace: espaco})));
 }
 
 export default {
   description:
-    "ColorPicker is a swatch with a name that opens a window to pick a colour: the area, the hue track and the " +
-    "hex field, which is always there. With swatches, ready colours too; as the swatches variation, a closed palette.",
+    "ColorPicker is a swatch with a name that opens a window to pick a color: the area, the hue track and the " +
+    "hex field, which is always there. With swatches, ready colors too; as the swatches variation, a closed palette.",
 
   install: 'import {ColorPicker} from "@aurea-uds/react";',
 
   features: [
     "The value is hex (#rrggbb): value, defaultValue, onValueChange, onValueCommitted — like ColorArea and Slider.",
-    "The hex field applies on Enter or when it loses focus; text that is not a colour goes back.",
-    "Swatches without a label are named by the colour's name, in the app's language.",
+    "The hex field applies on Enter or when it loses focus; text that is not a color goes back.",
+    "Swatches without a label are named by the color's name, in the app's language.",
     "variant=\"swatches\" is the closed palette: only the swatches and the hex field.",
-    "Dragging to grey keeps the hue, and the hue track still moves the area.",
-    "The window can be assembled: children replaces the default content, and the colour pieces inside — ColorArea, Slider with channel, ColorField — share the picker's colour.",
+    "Dragging to gray keeps the hue, and the hue track still moves the area.",
+    "The window can be assembled: children replaces the default content, and the color pieces inside — ColorArea, Slider with channel, ColorField — share the picker's color.",
   ],
 
   examples: [
     {
-      title: "Pick a colour",
-      description: "The trigger shows the colour and the name; the window has the area, the hue and the code.",
-      code: `<ColorPicker label="Brand colour" defaultValue="#0485f7" />`,
+      title: "Pick a color",
+      description: "The trigger shows the color and the name; the window has the area, the hue and the code.",
+      code: `<ColorPicker label="Brand color" defaultValue="#0485f7" />`,
       embed: true,
-      render: () => h(ColorPicker, {label: "Brand colour", defaultValue: "#0485f7"}),
+      render: () => h(ColorPicker, {label: "Brand color", defaultValue: "#0485f7"}),
     },
     {
       title: "With swatches",
-      description: "Ready colours under the hue track. Controlled: the code follows.",
-      code: `const [colour, setColour] = useState("#0485f7");
+      description: "Ready colors under the hue track. Controlled: the code follows.",
+      code: `const [color, setColor] = useState("#0485f7");
 
-<ColorPicker label="Brand colour" value={colour} onValueChange={setColour}
+<ColorPicker label="Brand color" value={color} onValueChange={setColor}
   swatches={[{color: "#0485f7", label: "Ocean"}, {color: "#16a34a", label: "Forest"}]} />`,
       embed: true,
       render: () => h(ComOValor),
@@ -82,21 +82,21 @@ export default {
     {
       title: "A closed palette",
       description: "variant=\"swatches\": only the swatches and the hex field.",
-      code: `<ColorPicker label="Tag colour" variant="swatches" defaultValue="#16a34a"
+      code: `<ColorPicker label="Tag color" variant="swatches" defaultValue="#16a34a"
   swatches={[{color: "#0485f7", label: "Ocean"}, {color: "#16a34a", label: "Forest"}]} />`,
       embed: true,
-      render: () => h(ColorPicker, {label: "Tag colour", variant: "swatches", defaultValue: "#16a34a", swatches: PALETA}),
+      render: () => h(ColorPicker, {label: "Tag color", variant: "swatches", defaultValue: "#16a34a", swatches: PALETA}),
     },
     {
       title: "With fields",
-      description: "The window assembled with children: the area, the hue, and one field per channel — the colour space chosen in a Select.",
+      description: "The window assembled with children: the area, the hue, and one field per channel — the color space chosen in a Select.",
       code: `const [space, setSpace] = useState<ColorSpace>("hsl");
 const channels: Record<ColorSpace, ColorChannel[]> = {hsb: ["hue", "saturation", "brightness"], hsl: ["hue", "saturation", "lightness"], rgb: ["red", "green", "blue"]};
 
-<ColorPicker label="Pick a colour" defaultValue="hsla(220, 90%, 50%, 0.8)">
+<ColorPicker label="Pick a color" defaultValue="hsla(220, 90%, 50%, 0.8)">
   <ColorArea />
   <Slider label="Hue" channel="hue" />
-  <Select aria-label="Colour space" value={space} onValueChange={(v) => setSpace(v as ColorSpace)}
+  <Select aria-label="Color space" value={space} onValueChange={(v) => setSpace(v as ColorSpace)}
     items={[{value: "hsl", label: "HSL"}, {value: "hsb", label: "HSB"}, {value: "rgb", label: "RGB"}]} />
   <div style={{display: "grid", gridTemplateColumns: "repeat(3, minmax(0, 1fr))", gap: "var(--space-2)"}}>
     {channels[space].map((channel) => (
@@ -109,12 +109,12 @@ const channels: Record<ColorSpace, ColorChannel[]> = {hsb: ["hue", "saturation",
     },
     {
       title: "With sliders",
-      description: "One track per channel, transparency included — the colour space chosen in a Select.",
+      description: "One track per channel, transparency included — the color space chosen in a Select.",
       code: `const [space, setSpace] = useState<ColorSpace>("hsl");
 const channels: Record<ColorSpace, ColorChannel[]> = {hsb: ["hue", "saturation", "brightness"], hsl: ["hue", "saturation", "lightness"], rgb: ["red", "green", "blue"]};
 
-<ColorPicker label="Pick a colour" defaultValue="hsl(219, 58%, 93%)">
-  <Select aria-label="Colour space" value={space} onValueChange={(v) => setSpace(v as ColorSpace)}
+<ColorPicker label="Pick a color" defaultValue="hsl(219, 58%, 93%)">
+  <Select aria-label="Color space" value={space} onValueChange={(v) => setSpace(v as ColorSpace)}
     items={[{value: "hsl", label: "HSL"}, {value: "hsb", label: "HSB"}, {value: "rgb", label: "RGB"}]} />
   {[...channels[space], "alpha" as const].map((channel) => (
     <Slider key={channel} label={channel} channel={channel} colorSpace={space} />
@@ -125,12 +125,12 @@ const channels: Record<ColorSpace, ColorChannel[]> = {hsb: ["hue", "saturation",
     },
     {
       title: "Locked",
-      description: "disabled: the trigger does not open. Unlock the brand colour, pick another, and lock it again.",
-      code: `const [colour, setColour] = useState("#0485f7");
+      description: "disabled: the trigger does not open. Unlock the brand color, pick another, and lock it again.",
+      code: `const [color, setColor] = useState("#0485f7");
 const [locked, setLocked] = useState(true);
 
-<ColorPicker label="Brand colour" value={colour} onValueChange={setColour} disabled={locked} />
-<Switch label="Lock the brand colour" checked={locked} onCheckedChange={setLocked} />`,
+<ColorPicker label="Brand color" value={color} onValueChange={setColor} disabled={locked} />
+<Switch label="Lock the brand color" checked={locked} onCheckedChange={setLocked} />`,
       embed: true,
       render: () => h(CorTravada),
     },

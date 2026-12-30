@@ -40,7 +40,7 @@ export default [
   {
     variant: "Frame",
     name: "Two series, read together",
-    description: "Two bars side by side answer a question one bar cannot: not how many runs, but how many of them failed. The legend is required here — with two series the colours stop being decoration and start carrying meaning.",
+    description: "Two bars side by side answer a question one bar cannot: not how many runs, but how many of them failed. The legend is required here — with two series the colors stop being decoration and start carrying meaning.",
     uses: ["Chart", "ChartLegend"],
     prerender: true,
     code: `<Chart label="Runs and errors">

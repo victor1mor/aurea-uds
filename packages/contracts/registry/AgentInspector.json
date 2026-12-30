@@ -54,7 +54,7 @@
       "name": "sections",
       "type": "Array<{ label: string; items: Array<{ term: string; value: ReactNode }> }>",
       "default": "—",
-      "description": "Labelled groups of term and value, each one a DataList — the anatomy of the reference's DetailsView, using the component that already exists here."
+      "description": "Labelled groups of term and value, each one a DataList, using the component that already exists here."
     },
     {
       "name": "children",

@@ -11,17 +11,17 @@ export default {
   description:
     "Status shows the operational condition of a thing — online, busy, offline. It is not a " +
     "Badge: a Badge is a short metadata pill, Status says what state something is in, as a " +
-    "coloured dot plus a readable label.",
+    "colored dot plus a readable label.",
   install: 'import {Status} from "@aurea-uds/react";',
   features: [
-    "The colour is never the only signal — the label states the condition (WCAG 1.4.1); the dot is decorative.",
+    "The color is never the only signal — the label states the condition (WCAG 1.4.1); the dot is decorative.",
     "offline is a hollow dot, so it never collapses onto neutral in the light theme.",
     "Operational names (online/busy/away) and semantic names (success/warning/danger) map to the same theme-aware tokens.",
   ],
   examples: [
     {
       title: "Operational states",
-      description: "Coloured dot, readable label. The word carries the meaning.",
+      description: "Colored dot, readable label. The word carries the meaning.",
       code:
         '<Status variant="online">Online</Status>\n' +
         '<Status variant="busy">Busy</Status>\n' +
@@ -41,12 +41,12 @@ export default {
     eixo({
       titulo: "Semantic names",
       descricao: "The same dots in the vocabulary of a job or a service: running, success, warning, danger and info. "
-        + "Neutral is the default. The label still says what the colour means.",
+        + "Neutral is the default. The label still says what the color means.",
       Comp: Status, nome: "Status", prop: "variant", valores: Object.keys(SENTIDO), filho: (v) => SENTIDO[v],
     }),
     eixo({
       titulo: "Universal states",
-      descricao: "state is the condition, an axis apart from the colour. With no children the label comes from the "
+      descricao: "state is the condition, an axis apart from the color. With no children the label comes from the "
         + "shared string table, so the same condition reads the same on every screen; with no variant the dot follows "
         + "the severity — waiting is info, the rest is warning, and offline keeps its hollow dot.",
       Comp: Status, nome: "Status", prop: "state",

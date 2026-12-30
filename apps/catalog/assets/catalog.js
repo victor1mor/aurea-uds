@@ -772,6 +772,8 @@ const alturaDaJanela = doc => {
 };
 const ajustaMoldura = f => {
   if (f.dataset.altura === "fixa") return;
+  // A moldura-tela (`data-tela`) na largura de computador tem a altura de uma tela, como no app: quem rola é o que está dentro.
+  if (f.hasAttribute("data-tela") && f.offsetWidth >= 1280) { f.style.blockSize = ""; return; }
   let doc;
   try { doc = f.contentDocument; } catch (err) { return; }
   const alto = f.clientHeight;
@@ -1460,7 +1462,21 @@ if (catalogo) {
     if (caixa) caixa.scrollIntoView({block: "nearest"});
     botao.focus();
   }
+  // A TELA DE UM APP (item 55, 30/12/2026): a moldura mostra uma janela de computador reduzida. O botão do canto abre a mesma tela
+  // numa aba, do tamanho de verdade. É um link: abre com o teclado, e o leitor de tela diz que é outra aba.
+  function abrirATela() {
+    Array.prototype.forEach.call(document.querySelectorAll(".demo > .demo-panel .demo-frame[data-tela]"), function (moldura) {
+      var link = document.createElement("a");
+      link.className = "btn btn-tertiary btn-sm tela-cheia-abrir";
+      link.href = moldura.getAttribute("src");
+      link.target = "_blank";
+      link.rel = "noopener";
+      link.innerHTML = icone("arrow-square-out") + 'Open full size<span class="sr-only"> (opens in a new tab)</span>';
+      moldura.closest(".demo-panel").before(link);
+    });
+  }
   function ligar() {
+    abrirATela();
     var r = raiz();
     // A página que já nasce larga (as receitas, as listas) não precisa do botão.
     if (!r || r.hasAttribute("data-pagina-larga") || r.classList.contains("g1-largo")) return;

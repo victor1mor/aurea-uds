@@ -28,7 +28,7 @@ export default {
     formatOnBlur: "Normalises the text when focus leaves — a plate, a document, a phone. Aurea gives the moment, not the format. It needs the field controlled: the formatted text arrives through onChangeText.",
     onBlur: "Called when focus leaves.",
     onFocus: "Called when focus arrives.",
-    variant: "primary (the default) or secondary: the field on the secondary grey, without the shadow, for a field placed on a card. The same name and values as the web.",
+    variant: "primary (the default) or secondary: the field on the secondary gray, without the shadow, for a field placed on a card. The same name and values as the web.",
     invalid: "Invalid on the field itself. false clears it inside a Field that has an error (the one field that is right in a group); true marks it without a Field. Without it, the Field decides.",
     multiline: "Several lines. It is what Textarea turns on; rarely set by hand.",
     style: "Added after the Aurea skin: height, padding and font come from the size and the theme.",
@@ -46,7 +46,7 @@ export default {
     {
       // O mesmo caso da página da web ("In a card", lote 114 — 27/11/2026).
       title: "In a card",
-      description: "Inside a Card the field takes the grey fill, so it stays visible on the white of the card.",
+      description: "Inside a Card the field takes the gray fill, so it stays visible on the white of the card.",
       code: `<Card>
   <Field label="Project name"><Input variant="secondary" placeholder="Aurea" /></Field>
 </Card>`,
@@ -73,14 +73,14 @@ export default {
     {
       title: "Keyboards and secrets",
       description: "keyboardType picks the keyboard (in the browser, the input type or inputmode); secureTextEntry hides the text.",
-      code: `<Field label="Mileage">
-  <Input keyboardType="numeric" placeholder="12400" />
+      code: `<Field label="Seats">
+  <Input keyboardType="numeric" placeholder="25" />
 </Field>
 <Field label="Password">
   <Input secureTextEntry />
 </Field>`,
       render: () => h("div", {style: largura},
-        h(Field, {label: "Mileage"}, h(Input, {keyboardType: "numeric", placeholder: "12400"})),
+        h(Field, {label: "Seats"}, h(Input, {keyboardType: "numeric", placeholder: "25"})),
         h(Field, {label: "Password"}, h(Input, {secureTextEntry: true}))),
     },
     {
@@ -98,7 +98,7 @@ export default {
     },
     {
       title: "Variants",
-      description: "primary chooses its fill from the surface it sits on; secondary is the grey field, for a field placed on a card.",
+      description: "primary chooses its fill from the surface it sits on; secondary is the gray field, for a field placed on a card.",
       code: `<Field label="Name"><Input variant="primary" placeholder="Ana Souza" /></Field>
 <Field label="Name"><Input variant="secondary" placeholder="Ana Souza" /></Field>`,
       render: () => h("div", {style: largura},

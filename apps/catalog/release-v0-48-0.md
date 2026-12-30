@@ -6,11 +6,11 @@ Two new finishes, off unless you ask for them, and a fix to the blurred header. 
 
 ## Look and feel
 
-- **`Header` with `blurred`** is no longer transparent: it is the card colour at 72%, with the colours behind it a little more vivid. Transparent, the header text sat straight on whatever scrolled underneath and could drop to 1.83:1 over a yellow block in dark mode; now it never goes below 9:1. When the browser cannot blur, or the system asks for reduced transparency, the header is the solid card colour (it was the page colour).
+- **`Header` with `blurred`** is no longer transparent: it is the card color at 72%, with the colors behind it a little more vivid. Transparent, the header text sat straight on whatever scrolled underneath and could drop to 1.83:1 over a yellow block in dark mode; now it never goes below 9:1. When the browser cannot blur, or the system asks for reduced transparency, the header is the solid card color (it was the page color).
 
 ## New
 
-- **`glow`** on `Button` and `IconButton` (web and React Native) and `ToolbarButton` (web): a soft glow in the primary button's own colour at 40%, under it. Focus is still the ring. On any other button it draws nothing.
+- **`glow`** on `Button` and `IconButton` (web and React Native) and `ToolbarButton` (web): a soft glow in the primary button's own color at 40%, under it. Focus is still the ring. On any other button it draws nothing.
 - **`ring`** on `Button`, `IconButton`, `Badge` and `Chip` (web and React Native) and `ToolbarButton` (web): around a tinted piece — a badge that is not solid, a `soft` or outline button (on React Native, `outline`) — its tone at 30%, inside the edge, so the size never changes.
 - **`data-glow="true"` and `data-ring="true"` on a container** (or on `<html>`) turn a finish on for everything inside. A piece with its own prop wins, so `glow={false}` or `ring={false}` takes one out.
 

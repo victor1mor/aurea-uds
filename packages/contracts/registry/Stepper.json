@@ -85,7 +85,7 @@
       "name": "items[].state",
       "type": "\"default\" | \"active\" | \"done\" | \"error\"",
       "default": "\"default\"",
-      "description": "`done` shows a check, `error` shows the error glyph in the danger colour, `active` is the one announced as current."
+      "description": "`done` shows a check, `error` shows the error glyph in the danger color, `active` is the one announced as current."
     },
     {
       "name": "items[].optional",

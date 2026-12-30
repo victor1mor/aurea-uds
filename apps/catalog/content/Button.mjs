@@ -58,7 +58,7 @@ export default {
   install: 'import {Button} from "@aurea-uds/react";',
 
   features: [
-    "Variants over two axes — appearance (solid, outline, ghost, link) and tone (neutral, brand, destructive) — plus secondary, the neutral fill with the emphasis label (the brand colour in the dark theme, the text colour in the light one).",
+    "Variants over two axes — appearance (solid, outline, ghost, link) and tone (neutral, brand, destructive) — plus secondary, the neutral fill with the emphasis label (the brand color in the dark theme, the text color in the light one).",
     "Five sizes (xs / sm / md / lg / xl) from density tokens; the pill shape is invariant.",
     "type=\"button\" by default: a Cancel button inside a <form> never fires submit by accident.",
     "Loading shows a spinner and sets aria-busy; the label stays for context.",
@@ -120,7 +120,7 @@ export default {
     },
     {
       title: "Soft",
-      description: "The pale fill of the tone with the tone's letter — the reference's soft button. danger-soft is the "
+      description: "The pale fill of the tone with the tone's letter. danger-soft is the "
         + "shortcut for the destructive one that should not shout.",
       code: [
         '<Button appearance="soft" tone="brand">Upgrade</Button>',
@@ -136,13 +136,13 @@ export default {
       title: "Quiet",
       description: "The muted letter, one step smaller: a secondary control that sits beside the main ones without "
         + "competing, like the Theme button at the top of this site.",
-      code: '<Button size="sm" quiet leadingIcon="paint-bucket">Theme</Button>',
-      render: () => h("div", {style: row}, h(Button, {size: "sm", quiet: true, leadingIcon: "paint-bucket"}, "Theme")),
+      code: '<Button size="sm" variant="ghost" quiet leadingIcon="paint-bucket">Theme</Button>',
+      render: () => h("div", {style: row}, h(Button, {size: "sm", variant: "ghost", quiet: true, leadingIcon: "paint-bucket"}, "Theme")),
     },
     {
       title: "Finishes",
       description: "Two finishes the app chooses — nothing changes unless asked. glow puts a soft glow in the button's own "
-        + "colour under the primary button; ring draws the tone at 30% around a soft-filled button (soft and outline). "
+        + "color under the primary button; ring draws the tone at 30% around a soft-filled button (soft and outline). "
         + "Focus is still the ring of every button.",
       code: [
         '<Button variant="primary" glow>Get started</Button>',
@@ -200,23 +200,23 @@ export default {
         + "and the screen reader still hears its name. Press them.",
       code: [
         '<Button loading={saving} loadingText="Saving…">Save</Button>',
-        '<Button loading={sending} loadingText={false} trailingIcon="arrow-right">Send the order</Button>',
+        '<Button variant="tertiary" loading={sending} loadingText={false} trailingIcon="arrow-right">Send the order</Button>',
       ].join("\n"),
       render: () => h("div", {style: row},
         h(Ocupado, {texto: "Saving…"}, "Save"),
-        h(Ocupado, {texto: false, trailingIcon: "arrow-right"}, "Send the order")),
+        h(Ocupado, {texto: false, variant: "tertiary", trailingIcon: "arrow-right"}, "Send the order")),
     },
     {
       title: "Disabled",
       description: "Unavailable, not hidden — the reason has to be reachable somewhere on the screen.",
       code: [
         '<Button variant="primary" disabled>Publish</Button>',
-        '<Button disabled>Save draft</Button>',
+        '<Button variant="tertiary" disabled>Save draft</Button>',
         '<Button variant="outline" disabled>Preview</Button>',
       ].join("\n"),
       render: () => h("div", {style: row},
         h(Button, {variant: "primary", disabled: true}, "Publish"),
-        h(Button, {disabled: true}, "Save draft"),
+        h(Button, {variant: "tertiary", disabled: true}, "Save draft"),
         h(Button, {variant: "outline", disabled: true}, "Preview")),
     },
     {
@@ -239,12 +239,12 @@ export default {
       code: [
         '<Button variant="primary" kbd="⌘K">Command</Button>',
         '<Button variant="outline" kbd="/">Search</Button>',
-        '<Button leadingIcon="magnifying-glass" kbd={["Ctrl", "K"]}>Search</Button>',
+        '<Button variant="tertiary" leadingIcon="magnifying-glass" kbd={["Ctrl", "K"]}>Search</Button>',
       ].join("\n"),
       render: () => h("div", {style: row},
         h(Button, {variant: "primary", kbd: "⌘K"}, "Command"),
         h(Button, {variant: "outline", kbd: "/"}, "Search"),
-        h(Button, {leadingIcon: "magnifying-glass", kbd: ["Ctrl", "K"]}, "Search")),
+        h(Button, {variant: "tertiary", leadingIcon: "magnifying-glass", kbd: ["Ctrl", "K"]}, "Search")),
     },
     {
       title: "As a link",
@@ -303,6 +303,7 @@ export default {
       title: "A label that changes",
       description: "When the label changes, only the letters that change rise in from a blur, the width follows on a spring, the arrow leaves forward, the spinner grows in and the check draws itself. Nothing to switch on: change the children and the icons. With reduced motion, it all changes at once.",
       code: `const [state, setState] = useState("idle");
+const publish = () => { setState("busy"); setTimeout(() => setState("done"), 1700); };   // your own request
 
 <Button
   loading={state === "busy"}
@@ -347,10 +348,10 @@ const next = "?page=2";
 
 <Cluster>
   <Button href={next} target="_self" trailingIcon="caret-right">Next page</Button>
-  <Button href={next} target="_blank" trailingIcon="arrow-square-out">In a new tab</Button>
-  <Button href={next} target="_parent">On the page around</Button>
-  <Button href={next} target="_top">In the whole window</Button>
-  <Button href="../llms.txt" target="_blank" download={save} leadingIcon="download-simple">The docs as text</Button>
+  <Button variant="tertiary" href={next} target="_blank" trailingIcon="arrow-square-out">In a new tab</Button>
+  <Button variant="tertiary" href={next} target="_parent">On the page around</Button>
+  <Button variant="tertiary" href={next} target="_top">In the whole window</Button>
+  <Button variant="tertiary" href="../llms.txt" target="_blank" download={save} leadingIcon="download-simple">The docs as text</Button>
 </Cluster>
 <Switch label="Save the file instead of opening it" checked={save} onCheckedChange={setSave} />`,
       embed: true,

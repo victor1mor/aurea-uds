@@ -38,7 +38,7 @@ export default {
     + "empty inbox does not deserve a mark. `formatBadgeCount` is exported so your accessible name "
     + "can say the same string the eye sees.",
     "`anchor` hangs it on a corner of any child, with `anchorShape=\"circle\"` pulling it 14% back "
-    + "for round parents. A cutout ring in the surface colour keeps it from melting into the icon; "
+    + "for round parents. A cutout ring in the surface color keeps it from melting into the icon; "
     + "override `--badge-ring` when the surface is not the page background.",
     "An anchored badge is aria-hidden ON PURPOSE: the count belongs in the accessible name of the "
     + "thing it decorates. A bell announced as \"bell 8\" tells nobody what the 8 is.",
@@ -59,7 +59,7 @@ export default {
     },
     {
       title: "Flat",
-      description: "The soft tone without the line around it — the reference's release badge at the top of this site.",
+      description: "The soft tone without the line around it — the release badge at the top of this site.",
       code: `<Badge tone="primary" emphasis="flat" leading={<Icon name="rocket" />}>What's new</Badge>
 <Badge tone="success" emphasis="flat">Ready</Badge>`,
       render: () => h("div", {style: row},
@@ -83,7 +83,7 @@ export default {
       title: "Counting, and the ceiling",
       description:
         "Over `max` it reads `99+`. Zero hides itself unless you ask for it — that is the same "
-        + "rule the reference implementations settled on.",
+        + "rule most implementations settled on.",
       code: `<Badge count={5} emphasis="solid" variant="danger" />
 <Badge count={100} emphasis="solid" variant="danger" />
 <Badge count={1000} max={999} emphasis="solid" variant="danger" />`,
@@ -129,8 +129,8 @@ export default {
     },
     eixo({
       titulo: "Every tone",
-      descricao: "Six tones that carry meaning, four for the state of a job, and eight category colours that mark a "
-        + "group and say nothing about health. There is no yellow: it belongs to the brand. Pair the colour with a word.",
+      descricao: "Six tones that carry meaning, four for the state of a job, and eight category colors that mark a "
+        + "group and say nothing about health. There is no yellow: it belongs to the brand. Pair the color with a word.",
       Comp: Badge, nome: "Badge", prop: "tone", valores: Object.keys(TONS), filho: (v) => TONS[v],
     }),
     eixo({

@@ -39,7 +39,7 @@ function Route() {
       h(Numero, {label: "Delivered", value: `${feitas} of ${PARADAS.length}`, trend: "stops", direction: "flat", tone: "neutral"})),
     h(Grupo, {titulo: "Route"}, h(A.Stepper, {label: "Route stops",
       items: PARADAS.map((x, i) => ({label: x.stop, state: estadoDe(i), optional: x.eta, onClick: () => setEscolhida(x.id)}))})),
-    h(DataGrid, {label: "Stops", data: PARADAS.map((x, i) => ({...x, i})), getRowId: x => x.id,
+    h(DataGrid, {label: "Stops", fit: true, data: PARADAS.map((x, i) => ({...x, i})), getRowId: x => x.id,
       columns: [
         {accessorKey: "stop", header: "Stop", cell: ({row}) => h(A.Button, {variant: "link", onClick: () => setEscolhida(row.original.id),
           "aria-pressed": escolhida === row.original.id ? "true" : "false"}, row.original.stop)},
@@ -76,7 +76,7 @@ export function Route({stops}: {stops: Stop[]}) {
       <Stepper label="Route stops"
         items={stops.map((s, i) => ({label: s.stop, optional: s.eta, onClick: () => setSelected(s.id),
           state: i < done ? "done" : i === done ? "active" : "default"}))} />
-      <DataGrid label="Stops" data={stops} getRowId={s => s.id}
+      <DataGrid label="Stops" fit data={stops} getRowId={s => s.id}
         columns={[{accessorKey: "stop", header: "Stop"}, {accessorKey: "address", header: "Address"}, {accessorKey: "eta", header: "ETA"}]} />
 
       <div>

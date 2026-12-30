@@ -6,7 +6,7 @@ import {ScrollView} from "react-native";
 import {Badge, ScrollShadow, Text, useAureaTokens} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
-const grade = {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(13rem, 1fr))", gap: "var(--space-4)", width: "100%"};
+const grade = {display: "grid", gridTemplateColumns: "repeat(auto-fill, minmax(13rem, 1fr))", gap: "var(--space-4)", width: "100%", alignItems: "start"};
 const DIAS = ["Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday", "Sunday", "Next Monday", "Next Tuesday"];
 // A lista e a fila medem pelos tokens: a altura da janela é a do `space24` (96), e mostra três linhas de nove.
 // ⚠ O ScrollShadow entrega ao filho os avisos de rolagem (`onScroll`, `onLayout`, `onContentSizeChange`): os dois
@@ -18,7 +18,7 @@ function Lista({nome, ...avisos}) {
 }
 function Fila({nome, ...avisos}) {
   const t = useAureaTokens();
-  return h(ScrollView, {...avisos, horizontal: true, focusable: true, contentContainerStyle: {gap: t.size.space3, paddingVertical: t.size.space1}},
+  return h(ScrollView, {...avisos, horizontal: true, focusable: true, contentContainerStyle: {gap: t.size.space3, paddingVertical: t.size.space1, alignItems: "center"}},
     ...DIAS.map((d) => h(Badge, {key: d}, `${nome} · ${d}`)));
 }
 const vertical = (nome) => h(Lista, {nome});
@@ -26,13 +26,13 @@ const horizontal = (nome) => h(Fila, {nome, horizontal: true});
 const LISTA = `  <ScrollView style={{height: t.size.space24}}>
     {days.map((d) => <Text key={d} style={{paddingVertical: t.size.space1}}>{d}</Text>)}
   </ScrollView>`;
-const FILA = `  <ScrollView horizontal contentContainerStyle={{gap: t.size.space3, paddingVertical: t.size.space1}}>
+const FILA = `  <ScrollView horizontal contentContainerStyle={{gap: t.size.space3, paddingVertical: t.size.space1, alignItems: "center"}}>
     {days.map((d) => <Badge key={d}>{d}</Badge>)}
   </ScrollView>`;
 
 export default {
   install: 'import {ScrollShadow} from "@aurea-uds/native";',
-  description: "Tells that there is more to scroll: a line at the end where content is hidden, and only there — at the top of the list no line above, at the bottom none below. Here the fade of the reference is a 1-wide line. By default the list sits on an Aurea surface, with the card's 22 corner.",
+  description: "Tells that there is more to scroll: a line at the end where content is hidden, and only there — at the top of the list no line above, at the bottom none below. The fade is a 1-wide line. By default the list sits on an Aurea surface, with the card's 22 corner.",
   api: {
     children: "Required. The scroller — a ScrollView, a FlatList — as one element. It keeps the scroll, layout and size handlers the app already gave it.",
     orientation: "Which axis it watches. Without it, it follows the scroller's horizontal.",

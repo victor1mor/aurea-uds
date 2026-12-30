@@ -9,15 +9,24 @@ import {useValorResponsivo} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {useValorResponsivo} from "@aurea-uds/react";
+import {useRef} from "react";
+import {Toggle, ToggleGroup, useValorResponsivo} from "@aurea-uds/react";
 
 export function Example() {
-  const orientation = useValorResponsivo(
-    {base: "vertical", container: {sm: "horizontal"}},
+  const anchor = useRef<HTMLDivElement>(null);
+  const orientation = useValorResponsivo<"vertical" | "horizontal">(
+    {base: "vertical", container: {xs: "horizontal"}},
     "horizontal",
-    anchorRef,
+    anchor,
   );
 
-  return null;
+  return (
+    <div ref={anchor} className="container-scope">
+      <ToggleGroup label="Align" orientation={orientation}>
+        <Toggle value="left">Left</Toggle>
+        <Toggle value="center">Center</Toggle>
+      </ToggleGroup>
+    </div>
+  );
 }
 ```

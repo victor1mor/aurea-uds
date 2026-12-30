@@ -52,7 +52,11 @@ import {useState} from "react";
 import {Cluster, Input, Spinner, Text} from "@aurea-uds/react";
 
 export function Example() {
+  const cities = ["Lisbon", "London", "Lima", "Lyon", "Porto"];
+  const [query, setQuery] = useState("");
   const [busy, setBusy] = useState(false);
+  const found = cities.filter((city) => city.toLowerCase().includes(query.toLowerCase()));
+  const search = (text: string) => { setQuery(text); setBusy(true); setTimeout(() => setBusy(false), 800); };   // your own request
 
   return (
     <>
@@ -70,6 +74,6 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `size` | `"sm" \| "md" \| "lg" \| "xl"` | "md" | 16, 24, 32, 40 — the reference library's scale. The component default is md, 24; the bare glyph inside a button stays 16. |
+| `size` | `"sm" \| "md" \| "lg" \| "xl"` | "md" | 16, 24, 32, 40. The component default is md, 24; the bare glyph inside a button stays 16. |
 | `label` | `string` | the provider's "Loading" | What is being waited for. Announced by screen readers. |
 | `decorative` | `boolean` | false | Hides it from assistive tech. Use only inside a control that already announces the wait — a Button with `loading` does. |

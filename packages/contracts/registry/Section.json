@@ -87,7 +87,7 @@
       "name": "spacing",
       "type": "\"sm\" | \"md\"",
       "default": "\"md\"",
-      "description": "The space above and below: md is --space-16 (64) and --space-24 (96) from the md breakpoint up; sm is half of that. Aurea's choice from existing tokens: none of the references had a section to read."
+      "description": "The space above and below: md is --space-16 (64) and --space-24 (96) from the md breakpoint up; sm is half of that. The values come from existing tokens."
     },
     {
       "name": "theme",
@@ -123,7 +123,7 @@
       "name": "layout",
       "type": "\"columns\" | \"inline\"",
       "default": "\"columns\"",
-      "description": "Only on footer: columns is the large site footer; inline is ONE centred line, as the reference's home page footer — the legal sentence, the links (without the column titles) and the children (social icons). The brand does not go in."
+      "description": "Only on footer: columns is the large site footer; inline is ONE centered line — the legal sentence, the links (without the column titles) and the children (social icons). The brand does not go in."
     },
     {
       "name": "maxWidth",

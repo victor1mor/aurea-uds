@@ -221,7 +221,7 @@ export declare function InterAgentMessage({ messages, label, className, ...props
     messages: AgentMessage[];
     label?: string;
 }): React.JSX.Element;
-export declare function AutomationCard({ name, description, trigger, action, enabled, onToggle, lastRun, lastResult, details, actions, className, ...props }: HTMLAttributes<HTMLElement> & RefAttributes<HTMLElement> & {
+export declare function AutomationCard({ name, description, trigger, action, enabled, onToggle, lastRun, lastResult, details, actions, className, ...props }: Omit<HTMLAttributes<HTMLElement>, "onToggle"> & RefAttributes<HTMLElement> & {
     name: ReactNode;
     description?: ReactNode;
     trigger: ReactNode;

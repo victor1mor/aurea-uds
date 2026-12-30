@@ -65,7 +65,7 @@ export default {
     },
     {
       title: "Variants",
-      description: "primary chooses its fill from the surface it sits on; secondary is the grey field, for a field placed on a card.",
+      description: "primary chooses its fill from the surface it sits on; secondary is the gray field, for a field placed on a card.",
       code: `<Field label="Notes"><Textarea variant="primary" rows={2} /></Field>
 <Field label="Notes"><Textarea variant="secondary" rows={2} /></Field>`,
       render: () => h("div", {style: largura},

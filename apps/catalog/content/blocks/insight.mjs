@@ -323,7 +323,7 @@ export function resourceWorkbench(state) {
         {id: "brand", label: "Brand", children: [
           {id: "mark", label: "Marks"},
           {id: "type", label: "Type"}]}]}),
-      h(Table, {caption: "Resources"},
+      h(Table, {fit: true, caption: "Resources"},
         h("thead", null, h("tr", null, h("th", null, "Name"), h("th", null, "Size"), h("th", null, "State"))),
         h("tbody", null,
           h("tr", null, h("td", null, "brand-mark.svg"), h("td", null, "12 KB"),
@@ -506,7 +506,7 @@ export function analyticsWorkbench(state) {
     // 48 de cabeçalho + 2 linhas inteiras = 144 = 9rem. Com 7.5rem a caixa cortava a segunda
     // linha ao meio, e meia linha lê como defeito, não como "há mais abaixo".
     h("div", {style: {"--datagrid-max-h": "9rem"}},
-      h(DataGrid, {label: "Runs per day, as numbers", stickyHeader: true,
+      h(DataGrid, {label: "Runs per day, as numbers", fit: true, stickyHeader: true,
         data: SERIE.map(d => ({day: d.day, runs: String(d.runs)})),
         columns: [{accessorKey: "day", header: "Day"}, {accessorKey: "runs", header: SERIE_NOME}]})),
     regiao("Annotations", h("div", {className: "hint"},
@@ -1208,27 +1208,52 @@ export default [
     category: "Marketing",
     description: "Three plans side by side, the recommended one marked by a Badge — not by a bigger box.",
     uses: ["Card", "Badge", "Button", "DataList"],
-    code: `<Card>
-  <div className="cluster" style={{justifyContent:"space-between"}}>
-    <strong>Pro</strong><Badge variant="primary">Recommended</Badge>
-  </div>
-  <p><strong>$24</strong> / seat / month</p>
-  <DataList items={[{term:"Seats",value:"Up to 50"},{term:"Support",value:"Priority"}]} />
-  <Button variant="primary">Choose Pro</Button>
-</Card>`,
+    code: `const plans = [
+  {name: "Free", price: "$0", seats: "Up to 3", support: "Standard", cta: "Start free"},
+  {name: "Pro", price: "$24", seats: "Up to 50", support: "Priority", cta: "Choose Pro", recommended: true},
+  {name: "Scale", price: "$60", seats: "Unlimited", support: "Priority", cta: "Talk to us"},
+];
+
+// Three side by side, or one under the other. Never two and one.
+const third = "100% / 3 - var(--space-3)";   // each column, when the row is wide
+const whole = "max(100%, 200px)";            // each column, when it is not: the whole row, never under 200px
+const narrow = "var(--space-24) * 6";        // "not wide" means a row under 576px (it grows with the letter size)
+// The huge number is the switch: it turns negative above \`narrow\` (clamp keeps a third) and huge below it (the whole row).
+const columns = \`repeat(auto-fit, minmax(clamp(\${third}, (\${narrow} - 100%) * 999, \${whole}), 1fr))\`;
+
+// subgrid, on the Card: name, price, list and button sit on the same four rows in every card.
+<div style={{display: "grid", gap: "var(--space-3)", gridTemplateColumns: columns}}>
+  {plans.map(p => (
+    <Card key={p.name} style={{display: "grid", gridTemplateRows: "subgrid", gridRow: "span 4", rowGap: "var(--space-4)"}}>
+      <div style={{display: "flex", flexWrap: "wrap", alignContent: "flex-start", alignItems: "center", justifyContent: "space-between", gap: "var(--space-2)"}}>
+        <strong style={{display: "flex", alignItems: "center", minBlockSize: "var(--space-6)"}}>{p.name}</strong>
+        {p.recommended && <Badge variant="primary">Recommended</Badge>}
+      </div>
+      <p style={{margin: 0}}><strong style={{fontSize: "var(--text-xl)"}}>{p.price}</strong><span className="muted"> / seat / month</span></p>
+      <DataList items={[{term: "Seats", value: p.seats}, {term: "Support", value: p.support}]} />
+      <Button variant={p.recommended ? "primary" : "outline"}>{p.cta}</Button>
+    </Card>
+  ))}
+</div>`,
     render: () => {
-      const plan = (name, price, badge, seats, cta) => h(Card, {key: name},
-        h("div", {style: stack},
-          h("div", {style: between}, h("strong", null, name),
-            badge ? h(Badge, {variant: "primary"}, badge) : null),
-          h("p", {style: {margin: 0}}, h("strong", {style: {fontSize: "var(--text-xl)"}}, price),
-            h("span", {className: "muted"}, " / seat / month")),
-          h(DataList, {items: [{term: "Seats", value: seats}, {term: "Support", value: badge ? "Priority" : "Standard"}]}),
-          h(Button, {variant: badge ? "primary" : "outline"}, cta)));
-      return h("div", {style: {...cols(200), width: "min(760px,100%)"}},
-        plan("Free", "$0", null, "Up to 3", "Start free"),
-        plan("Pro", "$24", "Recommended", "Up to 50", "Choose Pro"),
-        plan("Scale", "$60", null, "Unlimited", "Talk to us"));
+      // Três lado a lado ou um embaixo do outro, nunca dois e um. Cada cartão ocupa as mesmas quatro linhas da grade
+      // (subgrid): nome, preço, lista e botão na mesma altura, com ou sem o selo, que tem a altura --space-6.
+      // A conta: um terço da fila; com a fila abaixo de 6 × --space-24, a fila inteira, nunca menos de 200 (o piso de antes:
+      // num painel muito estreito, com a letra dobrada, o cartão não encolhe até sumir; o painel rola).
+      const columns = "repeat(auto-fit, minmax(clamp(100% / 3 - var(--space-3), (var(--space-24) * 6 - 100%) * 999, max(100%, 200px)), 1fr))";
+      const rows = {display: "grid", gridTemplateRows: "subgrid", gridRow: "span 4", rowGap: "var(--space-4)"};
+      const plan = (name, price, badge, seats, support, cta) => h(Card, {key: name, style: rows},
+        h("div", {style: {...between, alignContent: "flex-start"}},
+          h("strong", {style: {display: "flex", alignItems: "center", minBlockSize: "var(--space-6)"}}, name),
+          badge ? h(Badge, {variant: "primary"}, badge) : null),
+        h("p", {style: {margin: 0}}, h("strong", {style: {fontSize: "var(--text-xl)"}}, price),
+          h("span", {className: "muted"}, " / seat / month")),
+        h(DataList, {items: [{term: "Seats", value: seats}, {term: "Support", value: support}]}),
+        h(Button, {variant: badge ? "primary" : "outline"}, cta));
+      return h("div", {style: {display: "grid", gap: "var(--space-3)", gridTemplateColumns: columns, width: "min(760px,100%)"}},
+        plan("Free", "$0", null, "Up to 3", "Standard", "Start free"),
+        plan("Pro", "$24", "Recommended", "Up to 50", "Priority", "Choose Pro"),
+        plan("Scale", "$60", null, "Unlimited", "Priority", "Talk to us"));
     },
   },
   {
@@ -1264,7 +1289,7 @@ const actions = allowedFrom(run.state);   // e.g. running -> ["interrupt", "canc
 <div className="stack">
   <div role="group" aria-label="Run" className="cluster" style={{justifyContent:"space-between"}}>
     <strong>{run.id}</strong>
-    {/* the three "waiting" states are universal (ADR-0018): pass the state and the
+    {/* the three "waiting" states are universal: pass the state and the
         sentence comes from the vocabulary. The other six carry their own label. */}
     {run.state.startsWith("waiting_")
       ? <Status state={run.state} />
@@ -1295,7 +1320,7 @@ const actions = allowedFrom(run.state);   // e.g. running -> ["interrupt", "canc
   {
     name: "Review compare",
     category: "Operations",
-    description: "Nothing changes until someone sees what would change: the difference, the checks that ran on it, the one decision the change can take right now, and the receipt that apply writes and rollback points back to. Additions and deletions are text, so the diff reads the same without colour.",
+    description: "Nothing changes until someone sees what would change: the difference, the checks that ran on it, the one decision the change can take right now, and the receipt that apply writes and rollback points back to. Additions and deletions are text, so the diff reads the same without color.",
     uses: ["Status", "CodeBlock", "Alert", "Toolbar", "ToolbarButton", "DataList"],
     code: `// Which actions exist is a fact about the CHANGE, so it comes from its own state
 // machine. ReviewCompare has no separate "actions" region — \`decision\` is where every
@@ -1308,7 +1333,7 @@ const actions = allowedFrom(change.state);   // applied -> ["rollback"]
     <Status variant={tone[change.state]}>{label[change.state]}</Status>
   </div>
 
-  {/* additions and deletions are TEXT — the +/- of a unified diff — never colour alone */}
+  {/* additions and deletions are TEXT — the +/- of a unified diff — never color alone */}
   <div role="group" aria-label="Comparison">
     <CodeBlock language="diff">{change.diff}</CodeBlock>
     <div className="hint">{added} added, {removed} removed</div>
@@ -1350,7 +1375,7 @@ const actions = allowedFrom(job.state);   // transferring -> ["pause", "verify"]
       costs the height the other four regions need */}
   <div className="grid" style={{gridTemplateColumns:"minmax(140px,1fr) 2fr"}}>
     <TreeView label="Workspace" items={job.tree} defaultExpandedIds={["brand"]} />
-    <Table caption="Resources">{/* … */}</Table>
+    <Table fit caption="Resources">{/* … */}</Table>
   </div>
 
   {/* "conflict requires preview": the conflict is explained HERE, next to what arrived,
@@ -1412,7 +1437,7 @@ const actions = allowedFrom(view.state);   // ready -> ["refresh"]
   <div className="cluster">
     <div role="group" aria-label="Time range">
       <SegmentedControl label="Time range" items={RANGES} value={view.range} onChange={setRange} />
-      {/* two of the seven states are UNIVERSAL (ADR-0018): pass the state and the
+      {/* two of the seven states are UNIVERSAL: pass the state and the
           sentence comes from the vocabulary, so the tela never invents a second wording */}
       {isUniversal(view.state)
         ? <Status state={view.state} />
@@ -1442,7 +1467,7 @@ const actions = allowedFrom(view.state);   // ready -> ["refresh"]
 
   {/* "visualization always has a tabular alternative" — a sibling region, not a tab.
       A tab panel that is not rendered is an alternative that does not exist. */}
-  <Table caption="Runs per day, as numbers">…</Table>
+  <DataGrid label="Runs per day, as numbers" fit stickyHeader data={series} columns={columns} />
 
   <div role="group" aria-label="Annotations"><div className="hint">{view.annotations}</div></div>
 </div>`,
@@ -1473,7 +1498,7 @@ const show = cents => money.format(cents / 100);
   <div role="group" aria-label="Status">
     <div className="cluster" style={{justifyContent:"space-between"}}>
       <strong>{tx.id} · {tx.reference}</strong>
-      {/* requires_action IS the universal waiting_user (ADR-0018): pass the state and
+      {/* requires_action IS the universal waiting_user: pass the state and
           the sentence comes from the vocabulary, so there is no second wording */}
       {tx.state === "requires_action"
         ? <Status state="waiting_user" />
@@ -1618,7 +1643,7 @@ const actions = allowedFrom(view.state);   // ready -> ["play"]
 <div className="stack" style={{"--media-h":"6rem", "--media-ar":"auto"} as CSSProperties}>
   <div className="cluster" style={{justifyContent:"space-between"}}>
     <strong>{item.title} · {item.meta}</strong>
-    {/* offline here IS the universal state (ADR-0018): it is OUR connection that dropped,
+    {/* offline here IS the universal state: it is OUR connection that dropped,
         which is the opposite of what the same word means in DeviceControl */}
     {isUniversal(view.state)
       ? <Status state={view.state} />

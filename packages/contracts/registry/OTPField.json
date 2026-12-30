@@ -87,7 +87,7 @@
       "name": "groupSize",
       "type": "number",
       "default": "—",
-      "description": "The dash between groups: one every groupSize boxes (3 for a 6-digit code), as the reference's showcase. Drawing only — the screen reader goes box by box."
+      "description": "The dash between groups: one every groupSize boxes (3 for a 6-digit code). Drawing only — the screen reader goes box by box."
     },
     {
       "name": "variant",

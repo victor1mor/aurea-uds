@@ -15,10 +15,10 @@ Aurea measures its accessibility instead of promising it. This page lists what t
 | Contrast | measured in the browser, in both themes | axe on every page, a contrast matrix for buttons |
 | Focus | one visible ring, 2px, on every focusable piece | a sweep that tabs through every preview |
 | Touch | 44px targets on touch screens and on native | geometry tests, native unit tests |
-| Keyboard | behaviour from Base UI, focus order follows the document | engine and focus-order tests |
+| Keyboard | behavior from Base UI, focus order follows the document | engine and focus-order tests |
 | Screen readers | names, states and descriptions wired by the components | axe, native state tests |
 | Motion | animations stop when the system asks for less motion | a global CSS rule, a native hook |
-| Forced colours | focus and icons repaint in system colours | a forced-colours test |
+| Forced colors | focus and icons repaint in system colors | a forced-colors test |
 | Text size | no page scrolls sideways with text at 200% | the site sweep |
 
 ## Readable type
@@ -27,17 +27,17 @@ Text uses **Inter**, a typeface drawn for screens. Titles, from `h1` to `h6`, us
 
 Values, such as the figure of a KPI or a number marked `numeric`, use IBM Plex Mono, where every digit has the same width. Other numbers that are read in columns, in tables, also use digits of the same width, in Inter, so the columns line up. Inter also adjusts its shapes to the size of the text on its own (its optical size covers 14 to 32 pixels): more open in small text, a little tighter in large text.
 
-The selected item of a navigation (a tab, the current menu item, the bottom bar) switches its icon to the filled weight. The state changes shape, not only colour.
+The selected item of a navigation (a tab, the current menu item, the bottom bar) switches its icon to the filled weight. The state changes shape, not only color.
 
 ## Contrast
 
 ### Measured, not assumed
 
-Contrast is checked on the colour the browser actually paints, after every token and colour mix is resolved.
+Contrast is checked on the color the browser actually paints, after every token and color mix is resolved.
 
-- **axe** runs on every page of this site, in the dark and the light theme, with the WCAG 2.0, 2.1 and 2.2 A and AA rules plus best practices. It runs in Chromium, Firefox and WebKit. Five of the six criteria that WCAG 2.2 adds at A and AA have no automated rule in axe: focus not obscured, dragging movements, consistent help, redundant entry and accessible authentication. The sweep does not check them; only target size (2.5.8) is checked automatically.
+- **axe** runs on every page of this site, in the dark and the light theme, with the WCAG 2.0, 2.1 and 2.2 A and AA rules plus best practices. It runs in Chromium, Firefox and WebKit. Five of the six criteria that WCAG 2.2 adds at A and AA have no automated rule in axe: focus not obscured, dragging movements, consistent help, redundant entry and accessible authentication. The first one has a test of its own: it walks four pages backwards with the keyboard, at three screen sizes, and fails if the focused piece is hidden behind the fixed header or the bottom bar. The sweep does not check them; only target size (2.5.8) is checked automatically.
 - A **contrast matrix** checks every `appearance` and `tone` of the button, in both themes.
-- A unit test fails if text is ever painted with the background colour of a state. Filled state backgrounds (`--success`, `--info`, `--warning`, `--destructive`) are for fills; text, icons and bars on the page use their `-400` pair.
+- A unit test fails if text is ever painted with the background color of a state. Filled state backgrounds (`--success`, `--info`, `--warning`, `--destructive`) are for fills; text, icons and bars on the page use their `-400` pair.
 - Text on the brand yellow is the ink (`brand-yellow-ink`, `#18181B`), at 9.28:1, in both themes.
 - Every brand (`data-brand`) is checked the same way: axe runs on the pieces the palette touches, in each of the thirteen brands and both themes.
 
@@ -51,9 +51,9 @@ Aurea has a few documented gaps against WCAG and one documented loss for readers
 
 **3. White and yellow marks on the yellow.** In Aurea Gold, the marks inside a chosen control (the switch thumb, the checkbox mark, the radio dot) are white on the yellow: 1.91:1. Fields show their focus in the yellow, 1.75:1 on the page in the light theme; with the system's "increase contrast" on, it turns graphite. And `currentStyle="brand-white"` on the bottom bar draws white on the yellow, 1.91:1 — it is a style you choose, never the default.
 
-**4. The Aurea Ember primary button in the light theme.** Its label is white on the brand's orange (`#f76500`): 3.08:1, below the 4.5:1 that WCAG asks of text. Aurea Ember keeps the colours of the system it was made for, where the button is drawn this way; the brand's own dark text would measure 5.35:1 and black 6.82:1, and neither is used. The other brands are not affected.
+**4. The Aurea Ember primary button in the light theme.** Its label is white on the brand's orange (`#f76500`): 3.08:1, below the 4.5:1 that WCAG asks of text. Aurea Ember keeps the colors of the system it was made for, where the button is drawn this way; the brand's own dark text would measure 5.35:1 and black 6.82:1, and neither is used. The other brands are not affected.
 
-Accent text in the light theme passes: since v0.45.0 the yellow is never text there. Accent text and links are the text colour.
+Accent text in the light theme passes: since v0.45.0 the yellow is never text there. Accent text and links are the text color.
 
 If your product must meet WCAG AA in full, account for the field boundaries — and, with Aurea Ember, for its primary button.
 
@@ -63,9 +63,9 @@ Every focusable piece shows one focus line. It is never a border plus a separate
 
 - Width: `--focus-width`, 2px. Gap from the piece: `--focus-offset`, 2px.
 - Inside a clipped container (a table row, a tree item), the ring is drawn inward so it is not cut off.
-- In the light theme, the ring of most pieces is the text colour (`--focus-strong`): 18.25:1 on the page and 10.42:1 around the yellow button. Fields use the yellow (trade-off 3 above). In the dark theme, the ring is the brand colour: the yellow in Aurea Gold, and the primary colour of each of the other brands. Aurea Ember keeps the colours of the system it was made for: its links are the primary orange, and in the light theme its focus ring is that system's `#ff6600` — a deliberate exception that measures below 3:1 on white.
-- On an invalid field, the ring takes the danger colour, so the error stays visible while it is being fixed.
-- React Native has no outline. There, focus is shown as a border in the focus colour.
+- In the light theme, the ring of most pieces is the text color (`--focus-strong`): 18.25:1 on the page and 10.42:1 around the yellow button. Fields use the yellow (trade-off 3 above). In the dark theme, the ring is the brand color: the yellow in Aurea Gold, and the primary color of each of the other brands. Aurea Ember keeps the colors of the system it was made for: its links are the primary orange, and in the light theme its focus ring is that system's `#ff6600` — a deliberate exception that measures below 3:1 on white.
+- On an invalid field, the ring takes the danger color, so the error stays visible while it is being fixed.
+- React Native has no outline. There, focus is shown as a border in the focus color.
 
 A sweep tabs through every component preview on this site and fails if a focused piece draws two lines.
 
@@ -78,10 +78,10 @@ The minimum target is `--target-min`: 2.75rem, which is 44px at a 16px root.
 
 ## Keyboard
 
-On the web, keyboard behaviour comes from Base UI. Aurea does not reimplement it. A test checks that each component's documentation declares every key the engine handles.
+On the web, keyboard behavior comes from Base UI. Aurea does not reimplement it. A test checks that each component's documentation declares every key the engine handles.
 
 - Focus order follows the document. Nothing is reordered visually without being reordered in the markup, and a sweep checks that visual order equals focus order on every page.
-- The date picker and the colour picker open with focus inside and return focus to the trigger on `Esc`. The colour picker keeps `Tab` inside while it is open.
+- The date picker and the color picker open with focus inside and return focus to the trigger on `Esc`. The color picker keeps `Tab` inside while it is open.
 - `AppShell` renders a "Skip to content" link at the start of the shell.
 
 ## Screen readers
@@ -99,7 +99,7 @@ Components wire names, descriptions and states themselves.
 - `Field` connects the label, the hint and the error to the control, and marks it invalid when there is an error.
 - `IconButton` requires `label`. On both targets the type does not compile without it, because a button with only an icon has no text to announce.
 - On native, every state a component reports to assistive technology (checked, selected, disabled) is also written as the matching `aria-*` attribute, so it reaches screen readers in the browser too.
-- axe also runs on overlays while they are open.
+- A second test opens the menus, dialogs, drawers, lists and pickers on this site in Chromium, in both themes, and runs the same WCAG rules on what opened. Best-practice rules are left out there.
 
 ### Language
 
@@ -125,9 +125,9 @@ if (reduce !== false) return; // skip the animation until we know it is allowed
 
 See [Animation](./docs-animation.html).
 
-## Forced colours
+## Forced colors
 
-When the system forces its own colours (`forced-colors: active`), the focus ring uses the system text colour. The selected item — a segment, a tab, a pressed button, a tag, a list item, a calendar day, a table row — takes the system highlight colour, so it never looks like the others; the carousel dots and the badge dot use the system text colour. Icons drawn as masks would vanish, so they repaint in the system colour of the text next to them. Colour swatches keep their colour, because the colour is their content. A dedicated test checks each of these.
+When the system forces its own colors (`forced-colors: active`), the focus ring uses the system text color. The selected item — a segment, a tab, a pressed button, a tag, a list item, a calendar day, a table row — takes the system highlight color, so it never looks like the others; the carousel dots and the badge dot use the system text color. Icons drawn as masks would vanish, so they repaint in the system color of the text next to them. Color swatches keep their color, because the color is their content. A dedicated test checks each of these.
 
 When the system asks for more contrast (`prefers-contrast: more`), fields get an outline that measures at least 3:1, the marks inside a chosen control (the switch thumb, the checkbox mark, the radio dot) turn to the ink, the focus of a field turns graphite in the light theme, and a pressed button in the neutral style gets an outline. Outside that preference, none of this is drawn. The Aurea Ember brand keeps its fields and marks as they are.
 
@@ -148,5 +148,5 @@ Set `dir="rtl"` on the `html` element and `direction="rtl"` on `AureaProvider`. 
 Aurea cannot check content it does not own.
 
 - Write meaningful labels, alt text (`imageAlt` on `Badge`, for example) and headings in order.
-- Check the contrast of your own colours and images.
+- Check the contrast of your own colors and images.
 - Content you place inside a component is your responsibility. On native, do not put a pressable element inside a piece that is marked as one accessible element: on iOS, VoiceOver hides what is inside.

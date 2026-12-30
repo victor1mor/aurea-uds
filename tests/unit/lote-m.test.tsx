@@ -44,15 +44,15 @@ beforeEach(() => {
 });
 afterEach(() => { delete (window as unknown as {Aurea?: unknown}).Aurea; });
 
-const LINK = "https://exemplo.com.br/noticias/moto-do-ano";
+const LINK = "https://exemplo.com.br/noticias/produto-do-ano";
 
 describe("GAR-14 · o Button compartilha (React)", () => {
   test("a marcação que o aurea.js lê sai com o link e os textos do app", () => {
-    const {container} = render(<AureaProvider strings={ptBR}><Button share={{url: LINK, title: "Moto do ano"}}>Compartilhar</Button></AureaProvider>);
+    const {container} = render(<AureaProvider strings={ptBR}><Button share={{url: LINK, title: "Produto do ano"}}>Compartilhar</Button></AureaProvider>);
     const b = container.querySelector("button")!;
     expect(b).toHaveAttribute("data-aurea-share", "");
     expect(b).toHaveAttribute("data-aurea-share-url", LINK);
-    expect(b).toHaveAttribute("data-aurea-share-title", "Moto do ano");
+    expect(b).toHaveAttribute("data-aurea-share-title", "Produto do ano");
     expect(b).toHaveAttribute("data-aurea-share-copied", "Link copiado");
     expect(b).toHaveAttribute("data-aurea-share-failed", "Não deu para copiar. Copie o link abaixo.");
   });
@@ -69,9 +69,9 @@ describe("GAR-14 · o Button compartilha (React)", () => {
 
   test("o navegador sabe compartilhar: abre a janela do aparelho com o link, e não copia", async () => {
     comCompartilhar(() => Promise.resolve());
-    const {container} = render(<AureaProvider><Button share={{url: LINK, title: "Moto do ano", text: "Veja"}}>Compartilhar</Button></AureaProvider>);
+    const {container} = render(<AureaProvider><Button share={{url: LINK, title: "Produto do ano", text: "Veja"}}>Compartilhar</Button></AureaProvider>);
     await act(async () => { fireEvent.click(container.querySelector("button")!); });
-    expect(nav.share).toHaveBeenCalledWith({url: LINK, title: "Moto do ano", text: "Veja"});
+    expect(nav.share).toHaveBeenCalledWith({url: LINK, title: "Produto do ano", text: "Veja"});
     expect(escrever).not.toHaveBeenCalled();
     expect(document.querySelector(".toast-anchored")).toBeNull();
   });
@@ -174,9 +174,9 @@ describe("GAR-14 · o aurea.js compartilha (HTML puro), e o copiar fala", () => 
 
   test("sabe compartilhar: abre a janela; cancelar não diz nada", async () => {
     comCompartilhar(() => Promise.reject(Object.assign(new Error("cancelou"), {name: "AbortError"})));
-    const b = montar('data-aurea-share-title="Moto do ano"');
+    const b = montar('data-aurea-share-title="Produto do ano"');
     await act(async () => { fireEvent.click(b); });
-    expect(nav.share).toHaveBeenCalledWith({url: LINK, title: "Moto do ano"});
+    expect(nav.share).toHaveBeenCalledWith({url: LINK, title: "Produto do ano"});
     expect(escrever).not.toHaveBeenCalled();
   });
 

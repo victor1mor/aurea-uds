@@ -9,7 +9,7 @@ import {DataList, EmptyState, MediaPlayer, Status, Toolbar, ToolbarButton} from 
 ```
 
 ```tsx
-import {CSSProperties} from "react";
+import {type CSSProperties} from "react";
 import {DataList, MediaPlayer, Status, Toolbar} from "@aurea-uds/react";
 
 export function Example() {
@@ -22,7 +22,7 @@ export function Example() {
     <div className="stack" style={{"--media-h":"6rem", "--media-ar":"auto"} as CSSProperties}>
       <div className="cluster" style={{justifyContent:"space-between"}}>
         <strong>{item.title} · {item.meta}</strong>
-        {/* offline here IS the universal state (ADR-0018): it is OUR connection that dropped,
+        {/* offline here IS the universal state: it is OUR connection that dropped,
             which is the opposite of what the same word means in DeviceControl */}
         {isUniversal(view.state)
           ? <Status state={view.state} />

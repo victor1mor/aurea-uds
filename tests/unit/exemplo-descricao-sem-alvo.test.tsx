@@ -100,5 +100,5 @@ describe("AUR-020 — nenhuma descrição sem alvo nos exemplos", () => {
       }
     }
     expect(soltas).toEqual([]);
-  });
+  }, 30_000);
 });

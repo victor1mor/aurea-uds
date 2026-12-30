@@ -44,7 +44,7 @@ scope (which nodes changed). `Timeline` keeps the version history.
 
 A secret enters by reference to a registered credential and is shown
 as a label (`Badge`/`Select`), never in clear text — not in a field, log,
-`.invocation` or diff. Editing replaces the reference; revealing the value
+`.invocation` or diff. Editing replaces the credential; revealing the value
 is not a UI action.
 
 > "canvas actions have keyboard alternatives"

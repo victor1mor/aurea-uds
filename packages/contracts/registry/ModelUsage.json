@@ -53,7 +53,7 @@
       "name": "metric",
       "type": "\"tokens\" | \"cost\" | \"requests\"",
       "default": "\"tokens\"",
-      "description": "Which measure the bars compare. The reference exposes the same choice as four tabs because each one is a separate query in its product; here the data arrives ready and the dimension is a prop."
+      "description": "Which measure the bars compare. It is one prop and not four tabs: here the data arrives ready and the dimension is a prop."
     },
     {
       "name": "currency",

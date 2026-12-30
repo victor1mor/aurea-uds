@@ -8,7 +8,7 @@ import {cada} from "../_eixos.mjs";
 export default {
   install: 'import {Spinner} from "@aurea-uds/native";',
   api: {
-    size: "16, 24 or 32 — the reference's native scale. md, 24, is the default.",
+    size: "16, 24 or 32. md, 24, is the default.",
     label: "What is being waited for, announced by the screen reader. Without it, the provider's loading sentence.",
     decorative: "Hides it from the screen reader. Use it only when text beside it already says the same.",
     style: "Style of the spinner's box.",

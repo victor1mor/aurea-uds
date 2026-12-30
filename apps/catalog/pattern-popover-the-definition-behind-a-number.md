@@ -13,13 +13,16 @@ import {IconButton, Popover} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <Popover
-      title="How P95 is measured"
-      trigger={<IconButton variant="ghost" size="sm" icon="info" label="About P95" />}
-    >
-      The slowest 5% of runs are excluded. The window is the last 30 minutes,
-      recalculated every minute.
-    </Popover>
+    <>
+      <span>P95 latency: <strong>840 ms</strong></span>
+      <Popover
+        title="How P95 is measured"
+        trigger={<IconButton variant="ghost" size="sm" icon="info" label="About P95" />}
+      >
+        The slowest 5% of runs are excluded. The window is the last 30 minutes,
+        recalculated every minute.
+      </Popover>
+    </>
   );
 }
 ```

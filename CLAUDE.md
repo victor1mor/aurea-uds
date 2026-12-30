@@ -280,6 +280,7 @@ Victor a versão mais nova no começo da sessão**: ela é atualizada pela sess�
 | `0.116.0` | As correções da reauditoria independente da Codex da 0.115.1; entre elas, o `DatePicker` do nativo no navegador com o calendário e o seletor de hora da Aurea — pedido #210. **Publicada em 16/12/2026** (entre 12:00 e 12:02, Brasília, medido no npm), pela publicação em etapa. |
 | `0.116.1` | As seis correções da reauditoria independente da Codex de 21/12/2026 (AUR-024, 025, 026, 028, 029 e 036), revalidadas por ela antes de publicar, e a cor dos rótulos do gráfico com o Recharts 3.11 — pedido #216. **Publicada em 22/12/2026** (entre 11:38 e 11:39, Brasília, medido no npm), pela publicação em etapa. |
 | `0.117.0` | Os doze primeiros consertos da verificação de prontidão da 1.0 (27/12/2026): o formulário, as listas de escolha pelo `value`, as datas no celular e o ano certo, o Parar da conversa, a mídia que troca de endereço, o teclado da `DataGrid`, o botão ocupado no foco, a fila de arquivos, os nomes no leitor de tela, a gaveta com letra aumentada e as três páginas do site que abriam cobertas — pedido #222. **Publicada em 29/12/2026** (entre 08:11 e 08:12, Brasília, medido no npm), pela publicação em etapa. |
+| `0.118.0` | A segunda parte dos consertos da verificação de prontidão da 1.0: na web, a `DataGrid` que fica na página e a caixa do cabeçalho que não trava (`isRowSelectable`), as opções do `RadioGroup` e do `CheckboxGroup` dentro de qualquer caixa, o `Field` na página de servidor, o foco do `Form` e o Esc da busca; no site, o Início, o Quick Start, os títulos, as caixas de exemplo, os Tokens e a Saúde — pedido #223. **Publicada em 29/12/2026** (entre 19:31 e 19:32, Brasília, medido no npm), pela publicação em etapa. |
 O detalhe de cada versão está no [`CHANGELOG.md`](CHANGELOG.md).
 
 **A fila inteira, com a pesquisa de como as referências fazem cada item, está fora do
@@ -1317,6 +1318,15 @@ referências). Peça ao Victor o documento de achados mais novo para conferir se
    suave no meio do clique da ferramenta de teste parecia defeito do `DatePicker` no Firefox; (5) o validador leva de 10 a 14 minutos, e
    `--write-manifest`, `--write-state` e ele puro são três rodadas. **Publicada em 29/12/2026** (entre 08:11 e 08:12, Brasília, medido no npm),
    pela publicação em etapa, da junção do pedido #222.
+108. **`0.118.0`, feita em 28 e 29/12/2026** em treze sessões, uma por conserto, auditadas pela sessão-mãe (as mostras, *"Aprovo todas"*, duas
+   vezes, a segunda depois de dois defeitos que o Victor achou olhando: o espaço vazio na tabela da Saúde, da regra `.prose table`, e o xadrez
+   em volta das cores). A lista congelada da trava do site ganhou quatro linhas, no Início e no Quick Start, com a decisão dele (*"Aceito"*).
+   ⚠ **A regra nova:** mexeu no site, roda `python scripts/trava_do_site.py` na própria sessão — a trava reprovou 27 pontos só na junção.
+   ⚠ **As lições:** (1) a trava lê o site MONTADO: com os montados velhos ela acusava 13 onde eram 4; (2) mudança de comportamento de uma peça
+   procura quem a guarda em TODAS as provas (o Esc da busca reprovou uma prova da paleta de comandos, só na CI); (3) o nome que cabe justo no
+   Windows não cabe no Linux: o exemplo do `Stepper` a 390 cortava, e os nomes ficaram curtos; (4) a prova do `DatePicker` de intervalo
+   (`datas-ano-e-limpar`) falhou uma vez em quatro na CI, com o calendário aberto depois do segundo dia — a causa não é sabida. **Publicada em
+   29/12/2026** (entre 19:31 e 19:32, Brasília, medido no npm), pela publicação em etapa, da junção do pedido #223.
 
 **Juntar (06/10/2026):** o Victor autorizou a sessão a juntar os pedidos #45, #43 e #44 quando a CI
 de cada um ficasse verde, nessa ordem. Autorização daquela noite, para aqueles pedidos; publicar

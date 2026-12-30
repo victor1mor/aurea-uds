@@ -13,6 +13,8 @@ import {CodeBlock} from "@aurea-uds/react";
 import {highlightCode} from "@aurea-uds/react/code-highlight";
 
 export function Example() {
+  const code = 'import {Button} from "@aurea-uds/react";\n\nexport function Actions() {\n  return <Button variant="primary" size="sm">Save</Button>;\n}';
+
   return (
     <CodeBlock language="tsx" copyable lineNumbers highlight={highlightCode}>
       {code}

@@ -55,7 +55,13 @@ export default {
   // O código continua sendo o componente, sem nada de prerender: é assim que o consumidor usa.
   Chart: {
     install: 'import {Chart} from "@aurea-uds/react/chart";',
-    code: `<Chart label="Runs per month">
+    code: `const data = [
+  {month: "Jan", runs: 128}, {month: "Feb", runs: 194},
+  {month: "Mar", runs: 173}, {month: "Apr", runs: 241},
+  {month: "May", runs: 287}, {month: "Jun", runs: 264},
+];
+
+<Chart label="Runs per month">
   <AreaChart data={data}>
     <CartesianGrid vertical={false} />
     <XAxis dataKey="month" tickLine={false} axisLine={false} />
@@ -90,7 +96,13 @@ const [moving, setMoving] = useState(true);
   },
   ChartLegend: {
     install: 'import {Chart, ChartLegend} from "@aurea-uds/react/chart";',
-    code: `<Chart label="Runs and errors">
+    code: `const data = [
+  {month: "Jan", runs: 128, errors: 9}, {month: "Feb", runs: 194, errors: 14},
+  {month: "Mar", runs: 173, errors: 6}, {month: "Apr", runs: 241, errors: 11},
+  {month: "May", runs: 287, errors: 8}, {month: "Jun", runs: 264, errors: 17},
+];
+
+<Chart label="Runs and errors">
   <BarChart data={data}>
     <XAxis dataKey="month" tickLine={false} axisLine={false} />
     <Bar dataKey="runs" name="Runs" fill="var(--chart-2)" />
@@ -112,11 +124,17 @@ const [moving, setMoving] = useState(true);
     // tooltip nunca apareceria no preview; num app real ele é opcional.
     description: "The tooltip follows the pointer. Here it starts pinned to one point, so it shows before you move; "
       + "point at the chart and it follows.",
-    code: `<Chart label="Runs per month">
+    code: `const data = [
+  {month: "Jan", runs: 128}, {month: "Feb", runs: 194},
+  {month: "Mar", runs: 173}, {month: "Apr", runs: 241},
+  {month: "May", runs: 287}, {month: "Jun", runs: 264},
+];
+
+<Chart label="Runs per month">
   <AreaChart data={data}>
     <XAxis dataKey="month" tickLine={false} axisLine={false} />
     <Area dataKey="runs" name="Runs" stroke="var(--chart-2)" fill="var(--chart-2)" fillOpacity={0.15} />
-    <ChartTooltip />
+    <ChartTooltip defaultIndex={3} />
   </AreaChart>
 </Chart>`,
     prerender: true,
@@ -136,7 +154,7 @@ const [moving, setMoving] = useState(true);
 <CodeEditor
   defaultValue={'const total = items.reduce((n, i) => n + i.price, 0);'}
   extensions={[javascript()]}
-  onChange={setSource}
+  onChange={(text) => console.log(text)}
 />`,
     render: () => h("div", {style: wide}, h(CodeEditor,
       {defaultValue: "const total = items.reduce((n, i) => n + i.price, 0);"})),
@@ -160,6 +178,7 @@ const [locked, setLocked] = useState(true);
     code: `<DataGrid
   label="Members"
   filterable
+  fit
   data={[{name: "Messenger", role: "Owner"}, {name: "Analyst", role: "Editor"}]}
   columns={[
     {accessorKey: "name", header: "Name"},
@@ -167,7 +186,7 @@ const [locked, setLocked] = useState(true);
   ]}
 />`,
     render: () => h("div", {style: wide}, h(DataGrid, {
-      label: "Members", filterable: true,
+      label: "Members", filterable: true, fit: true,
       data: [{name: "Messenger", role: "Owner"}, {name: "Analyst", role: "Editor"},
         {name: "Curator", role: "Viewer"}],
       columns: [{accessorKey: "name", header: "Name"}, {accessorKey: "role", header: "Role"}],
@@ -176,15 +195,15 @@ const [locked, setLocked] = useState(true);
       eixo({titulo: "Every state", descricao: "loading and error replace the rows; the other states keep the rows you already had and put the notice above them.",
         Comp: DataGrid, nome: "DataGrid", prop: "state",
         valores: ["loading", "error", "stale", "partial", "degraded", "offline", "waiting_user", "waiting_approval", "waiting_dependency"],
-        baseCodigo: (v) => `label="Members, ${v}" data={members} columns={columns}`,
-        base: (v) => ({label: `Members, ${v}`, data: [{name: "Messenger", role: "Owner"}, {name: "Analyst", role: "Editor"}],
+        baseCodigo: (v) => `label="Members, ${v}" fit data={members} columns={columns}`,
+        base: (v) => ({label: `Members, ${v}`, fit: true, data: [{name: "Messenger", role: "Owner"}, {name: "Analyst", role: "Editor"}],
           columns: [{accessorKey: "name", header: "Name"}, {accessorKey: "role", header: "Role"}]}),
         estilo: {display: "grid", gap: "var(--space-4)", ...wide}}),
       {
         title: "Dividers",
         description: "dividers draws a light line between the body rows, none after the last — the frame stays.",
-        code: `<DataGrid label="Members, with dividers" dividers data={members} columns={columns} />`,
-        render: () => h("div", {style: wide}, h(DataGrid, {label: "Members, with dividers", dividers: true,
+        code: `<DataGrid label="Members, with dividers" fit dividers data={members} columns={columns} />`,
+        render: () => h("div", {style: wide}, h(DataGrid, {label: "Members, with dividers", fit: true, dividers: true,
           data: [{name: "Messenger", role: "Owner"}, {name: "Analyst", role: "Editor"}, {name: "Curator", role: "Viewer"}],
           columns: [{accessorKey: "name", header: "Name"}, {accessorKey: "role", header: "Role"}]})),
       },
@@ -201,8 +220,8 @@ const [locked, setLocked] = useState(true);
         title: "Header pinned to the page",
         description: "stickyHeader=\"page\" keeps the header under whatever stays fixed at the top of the page while the page " +
           "scrolls — no box with its own scroll. stickyHeader alone pins it inside a box with a ceiling instead.",
-        code: `<DataGrid label="Devices, header pinned to the page" stickyHeader="page" data={devices} columns={columns} />`,
-        render: () => h("div", {style: wide}, h(DataGrid, {label: "Devices, header pinned to the page", stickyHeader: "page",
+        code: `<DataGrid label="Devices, header pinned to the page" fit stickyHeader="page" data={devices} columns={columns} />`,
+        render: () => h("div", {style: wide}, h(DataGrid, {label: "Devices, header pinned to the page", fit: true, stickyHeader: "page",
           data: ["core-sw-01", "core-sw-02", "edge-rt-01", "edge-rt-02", "ap-floor-1", "ap-floor-2"].map((name, i) => ({name, uptime: `${i * 7 + 1} d`})),
           columns: [{accessorKey: "name", header: "Device"}, {accessorKey: "uptime", header: "Uptime"}]})),
       },
@@ -218,7 +237,7 @@ const [page, setPage] = useState(1);
 const {rows, total} = useInvoices({sorting, filter, page, pageSize: 8}); // your request
 
 <DataGrid
-  label="Invoices" data={rows} columns={columns}
+  label="Invoices" fit data={rows} columns={columns}
   rowCount={total} pageSize={8} filterable
   manualSorting manualFiltering manualPagination
   sorting={sorting} onSortingChange={setSorting}
@@ -235,7 +254,7 @@ const {rows, total} = useInvoices({sorting, filter, page, pageSize: 8}); // your
 const [resize, setResize] = useState(true);
 
 <DataGrid
-  label="Devices" data={devices} columns={columns}
+  label="Devices" fit data={devices} columns={columns}
   hideableColumns={choose}
   resizableColumns={resize}
   onColumnVisibilityChange={(visibility) => save(visibility)}
@@ -256,7 +275,10 @@ const [resize, setResize] = useState(true);
     // de SSR documentado, e são três coisas no componente (`initialWidth`, `initialHeight` e
     // `handles` por nó, mais o viewport inicial no provider). Sem elas o motor não tem o que
     // medir e não desenha; com elas, `renderToStaticMarkup` devolve o grafo inteiro.
-    code: `<DependencyGraph
+    code: `const [selected, setSelected] = useState<string | null>("embed");
+
+<DependencyGraph
+  height="20rem"
   nodes={[
     {id: "ingest", label: "Ingest", kind: "source"},
     {id: "embed", label: "Embed", kind: "model"},
@@ -266,7 +288,7 @@ const [resize, setResize] = useState(true);
   edges={[
     {from: "ingest", to: "embed"},
     {from: "embed", to: "index"},
-    {from: "index", to: "answer"},
+    {from: "embed", to: "answer", animated: true},
   ]}
   onSelect={setSelected}
   selectedId={selected}
@@ -289,8 +311,8 @@ const [resize, setResize] = useState(true);
     examples: [
       cada({titulo: "Tree and circle", descricao: "Besides the layers, two arrangements of its own: tree, from the root down, and radial, the root in the middle with the rest around it.",
         valores: ["tree", "radial"], estilo: {display: "grid", gap: "var(--space-4)", width: "100%"},
-        codigo: v => `<DependencyGraph layout="${v}" nodes={nodes} edges={edges} height="18rem" />`,
-        peca: v => h(DependencyGraph, {layout: v, height: "18rem", nodes: NOS, edges: LINHAS})}),
+        codigo: v => `<DependencyGraph layout="${v}" nodes={nodes} edges={edges} height="30rem" />`,
+        peca: v => h(DependencyGraph, {layout: v, height: "30rem", nodes: NOS, edges: LINHAS})}),
       cada({titulo: "Large text", descricao: "textSize=\"lg\" makes the names on the nodes and lines larger, for people who see little.",
         valores: ["lg"], estilo: {display: "grid", width: "100%"},
         codigo: v => `<DependencyGraph textSize="${v}" nodes={nodes} edges={edges} height="18rem" />`,
@@ -301,7 +323,7 @@ const [resize, setResize] = useState(true);
         description: "An office network with each reading aid on a switch. legend explains the drawing of the lines; "
           + "groupParallel joins the two cables between the internet and the firewall into one line with its count; "
           + "highlightNeighbors lights the chosen device and what touches it — pick another device; highContrast draws every "
-          + "line and border in the text colour, twice as thick.",
+          + "line and border in the text color, twice as thick.",
         code: `const [selected, setSelected] = useState<string | null>("core");
 const [legend, setLegend] = useState(true);
 const [grouped, setGrouped] = useState(true);
@@ -415,8 +437,7 @@ const [linking, setLinking] = useState(false);
   CodeBlock: {
     description: "Code to read and copy. With lineNumbers, the number of each line; with highlight, the colors — pass "
       + "highlightCode from @aurea-uds/react/code-highlight (its grammars are optional peers). Without them, plain text.",
-    code: `import {CodeBlock} from "@aurea-uds/react";
-import {highlightCode} from "@aurea-uds/react/code-highlight";
+    code: `const code = 'import {Button} from "@aurea-uds/react";\\n\\nexport function Actions() {\\n  return <Button variant="primary" size="sm">Save</Button>;\\n}';
 
 <CodeBlock language="tsx" copyable lineNumbers highlight={highlightCode}>
   {code}

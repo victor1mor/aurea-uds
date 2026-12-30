@@ -73,7 +73,7 @@
       "name": "description",
       "type": "ReactNode",
       "default": "—",
-      "description": "A muted line under the label, as the Checkbox and the reference — then the label is set in bold."
+      "description": "A muted line under the label, as on the Checkbox — then the label is set in bold."
     },
     {
       "name": "name",

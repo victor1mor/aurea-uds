@@ -31,16 +31,21 @@ children is the content of the current step, under the steps — a form in sever
 
 ```tsx
 import {useState} from "react";
-import {Stepper} from "@aurea-uds/react";
+import {Button, Stepper} from "@aurea-uds/react";
 
 export function Example() {
+  const steps = ["Account", "Address", "Review"];
   const [step, setStep] = useState(0);
 
   return (
-    <Stepper label="Sign-up" items={steps.map((label, n) => ({label,
-      state: n < step ? "done" : n === step ? "active" : "default"}))}>
-      {step === 0 ? <p>Your account</p> : step === 1 ? <p>Your address</p> : <p>Review and send</p>}
-    </Stepper>
+    <>
+      <Stepper label="Sign-up" items={steps.map((label, n) => ({label,
+        state: n < step ? "done" : n === step ? "active" : "default"}))}>
+        {step === 0 ? <p>Your account</p> : step === 1 ? <p>Your address</p> : <p>Review and send</p>}
+      </Stepper>
+      <Button variant="outline" size="sm" disabled={step === 0} onPress={() => setStep(step - 1)}>Back</Button>
+      <Button size="sm" disabled={step === 2} onPress={() => setStep(step + 1)}>Next</Button>
+    </>
   );
 }
 ```
@@ -132,7 +137,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `items` | `StepItem[]` | none | REQUIRED. One entry per step: label, state, optional note, and an optional handler. The number comes from the position, so it can never drift. |
-| `items[].state` | `"default" \| "active" \| "done" \| "error"` | "default" | `done` shows a check, `error` shows the error glyph in the danger colour, `active` is the one announced as current. |
+| `items[].state` | `"default" \| "active" \| "done" \| "error"` | "default" | `done` shows a check, `error` shows the error glyph in the danger color, `active` is the one announced as current. |
 | `items[].optional` | `ReactNode` | none | A note under the label, for a step that may be skipped. |
 | `items[].onPress` | `() => void` | none | Makes the step a real button, for a flow the user may enter at any point. Without it (or onClick) the step is not interactive. The same name as on native. |
 | `items[].onClick` | `() => void` | none | An alias of items[].onPress, kept for compatibility; with both, both run, onPress first. |

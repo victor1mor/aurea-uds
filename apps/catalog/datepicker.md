@@ -129,10 +129,14 @@ export function Example() {
 
   return (
     <>
-      <Cluster>
-        <DatePicker aria-label="From" icon={false} disabled={anyDate} value={from} onChange={setFrom} />
-        <DatePicker aria-label="To" icon={false} disabled={anyDate} value={to} onChange={setTo}
-          aria-invalid={wrong} aria-describedby={wrong ? "dates-error" : undefined} />
+      <Cluster gap="tight">
+        <div style={{width: "10rem"}}>
+          <DatePicker aria-label="From" icon={false} disabled={anyDate} value={from} onChange={setFrom} />
+        </div>
+        <div style={{width: "10rem"}}>
+          <DatePicker aria-label="To" icon={false} disabled={anyDate} value={to} onChange={setTo}
+            aria-invalid={wrong} aria-describedby={wrong ? "dates-error" : undefined} />
+        </div>
       </Cluster>
       {wrong && <Text id="dates-error" tone="danger">The end comes before the start.</Text>}
       <Switch label="Any date" checked={anyDate} onCheckedChange={setAnyDate} />

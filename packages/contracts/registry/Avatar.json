@@ -81,13 +81,13 @@
       "name": "tone",
       "type": "\"neutral\" | \"brand\" | \"danger\" | \"success\" | \"warning\" | \"info\"",
       "default": "\"neutral\"",
-      "description": "The colour of the fallback letter or icon — what it means (the reference's color)."
+      "description": "The color of the fallback letter or icon — what it means."
     },
     {
       "name": "emphasis",
       "type": "\"default\" | \"soft\"",
       "default": "\"default\"",
-      "description": "soft drops the ring and gives the tone's light background, as the reference's soft avatar (the yellow floppy disk of its showcase)."
+      "description": "soft drops the ring and gives the tone's light background."
     },
     {
       "name": "className",

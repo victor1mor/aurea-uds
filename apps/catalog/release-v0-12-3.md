@@ -7,7 +7,7 @@ React Native gets a [`RadioGroup`](./radiogroup.html). Only the React Native pac
 ## New
 
 - **`RadioGroup` (React Native)**: the group holds the selection, and each `RadioGroup.Item` is a full, tappable row with the text and the indicator.
-- **Sizes**: 12-point gap, 24-point indicator, 10-point dot, a medium `base` label and a muted `sm` description. The selected indicator uses the selection colour.
+- **Sizes**: 12-point gap, 24-point indicator, 10-point dot, a medium `base` label and a muted `sm` description. The selected indicator uses the selection color.
 - **Props**: `disabled` and `invalid` on the group and on each item, `orientation`, an accessible name (`label`) and `indicatorPlacement`: `end` (default) or `start`, set on the group or on a single item.
 - **Free children**: you can place a `Separator` between items, or the whole group inside a `Card`.
 - The standalone `Radio` indicator is unchanged.

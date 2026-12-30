@@ -2824,7 +2824,7 @@ describe("Prose — a pele do texto, e nada além (L5)", () => {
   test("embrulha sem reescrever: os elementos do parser chegam intactos", () => {
     const {container} = wrap(
       <Prose>
-        <h2>The joke tax</h2>
+        <h2>The star that runs away</h2>
         <p>A paragraph with <a href="#">a link</a>.</p>
         <table><tbody><tr><td>cell</td></tr></tbody></table>
       </Prose>);
@@ -2832,7 +2832,7 @@ describe("Prose — a pele do texto, e nada além (L5)", () => {
     // Nenhuma classe nossa nos filhos: quem estiliza é o seletor descendente, não o componente.
     expect(caixa.querySelector("h2")).not.toHaveAttribute("class");
     expect(caixa.querySelector("table")).not.toHaveAttribute("class");
-    expect(screen.getByRole("heading", {level: 2, name: "The joke tax"})).toBeInTheDocument();
+    expect(screen.getByRole("heading", {level: 2, name: "The star that runs away"})).toBeInTheDocument();
     expect(screen.getByRole("link", {name: "a link"})).toBeInTheDocument();
   });
 
@@ -4219,13 +4219,13 @@ describe("screenState — o formato de uma TELA na URL", () => {
 // SortableList. Formatação (negrito, itálico) não é testada aqui porque não é nossa.
 describe("BlockEditor — a moldura dos blocos, e o teclado que a torna usável (N1)", () => {
   const INICIAL = [
-    {id: "a", kind: "Heading", children: <h2>The joke tax</h2>},
+    {id: "a", kind: "Heading", children: <h2>The star that runs away</h2>},
     // O rótulo é do CONSUMIDOR e não da moldura: o conteúdo do bloco é dele, e o axe abaixo
     // reprovaria um textarea anônimo — corretamente. Num portal de verdade isto é um `Field`.
-    {id: "b", kind: "Text", children: <textarea aria-label="Paragraph" defaultValue="The king came up with a plan." />},
+    {id: "b", kind: "Text", children: <textarea aria-label="Paragraph" defaultValue="The star leaves when you get close." />},
     // A figura é a razão medida de este componente existir: conteúdo de FLUXO não cabe no
     // <span> da SortableList.
-    {id: "c", kind: "Image", children: <figure><img src="/k.png" alt="The king" /><figcaption>The king</figcaption></figure>},
+    {id: "c", kind: "Image", children: <figure><img src="/k.png" alt="The star" /><figcaption>The star, at rest</figcaption></figure>},
   ];
   function Palco({onReorder, onRemove}: {onReorder?: (f: number, t: number) => void; onRemove?: boolean} = {}) {
     const [blocks, setBlocks] = useState(INICIAL);
@@ -4306,7 +4306,7 @@ describe("BlockEditor — a moldura dos blocos, e o teclado que a torna usável 
     const figura = screen.getByRole("figure");
     expect(figura.closest("li")).toBeInTheDocument();
     expect(figura.parentElement).toHaveClass("block-body");
-    expect(figura.querySelector("figcaption")).toHaveTextContent("The king");
+    expect(figura.querySelector("figcaption")).toHaveTextContent("The star, at rest");
   });
 
   test("axe não acha violação nos blocos, nos controles nem na região viva", async () => {

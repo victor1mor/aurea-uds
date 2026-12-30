@@ -61,13 +61,18 @@ export function Example() {
 required keeps the form from going without the code; mask hides the digits like a password; disabled holds the boxes while the code is checked. Type six digits and verify.
 
 ```tsx
-import {useState} from "react";
+import {type FormEvent, useState} from "react";
 import {Button, OTPField, Switch} from "@aurea-uds/react";
 
 export function Example() {
   const [code, setCode] = useState("");
   const [hidden, setHidden] = useState(true);
   const [checking, setChecking] = useState(false);
+  const verify = (event: FormEvent) => {
+    event.preventDefault();
+    setChecking(true);
+    setTimeout(() => setChecking(false), 1500);   // your own request
+  };
 
   return (
     <form onSubmit={verify}>
@@ -88,7 +93,7 @@ export function Example() {
 | `value / defaultValue` | `string` | — | Controlled or uncontrolled. The whole code as one string, not one value per box. |
 | `onValueChange` | `(value: string) => void` | — | Fires on every character, including when a full code is pasted at once. The typed character rises into its box; a pasted code rises in a wave, left to right. With mask, nothing rises. With reduced motion, nothing moves. When focus moves from one box to another, the focus ring glides from the old box to the new one with a spring. |
 | `mask` | `boolean` | false | Hides the characters, the way a password does. |
-| `groupSize` | `number` | — | The dash between groups: one every groupSize boxes (3 for a 6-digit code), as the reference's showcase. Drawing only — the screen reader goes box by box. |
+| `groupSize` | `number` | — | The dash between groups: one every groupSize boxes (3 for a 6-digit code). Drawing only — the screen reader goes box by box. |
 | `variant` | `"primary" \| "secondary"` | "primary" | secondary gives the boxes the neutral background of the secondary Input, for a field inside a card. |
 | `label` | `string` | — | Accessible name of the group — what the code is for. |
 | `disabled / required` | `boolean` | false | Standard form states, forwarded to every box. |

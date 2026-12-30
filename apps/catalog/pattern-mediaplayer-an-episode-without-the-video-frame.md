@@ -12,6 +12,6 @@ import {MediaPlayer} from "@aurea-uds/react";
 import {MediaPlayer} from "@aurea-uds/react";
 
 export function Example() {
-  return <MediaPlayer kind="audio" title="Episode 12 · Design tokens" subtitle="42:10" src="/ep12.mp3" />;
+  return <MediaPlayer kind="audio" title="Episode 12 · Design tokens" subtitle="With the design team" src="/ep12.mp3" />;
 }
 ```

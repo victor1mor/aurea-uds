@@ -1,6 +1,6 @@
 # Container
 
-The reading width of a website page: centred, capped, with side gutters that grow with the screen.
+The reading width of a website page: centered, capped, with side gutters that grow with the screen.
 
 ## Usage
 
@@ -14,7 +14,7 @@ import {Card, Container} from "@aurea-uds/react";
 export function Example() {
   return (
     <Container size="sm">
-      <Card>Content, centred and capped</Card>
+      <Card>Content, centered and capped</Card>
     </Container>
   );
 }
@@ -24,7 +24,7 @@ export function Example() {
 
 ### Sizes
 
-The cap, on the width scale: sm 640, md 768, lg 1024, xl 1280 (the default), 2xl 1536, docs (the text column of a documentation page) and full, no cap. In this box the larger ones fill the width.
+The cap, on the width scale: sm 640, md 768, lg 1024, xl 1280 (the default), 2xl 1536, docs (the text column of a documentation page) and full, no cap. The widths are drawn at a third here, so the seven fit in the box.
 
 ```tsx
 import {Card, Container} from "@aurea-uds/react";

@@ -60,12 +60,12 @@ describe("MT-01 · Card contrast: o tema escuro dentro do cartão", () => {
 
   it("com onPress é UM botão com nome, e a pele é a mesma", () => {
     render(<AureaProvider theme="light">
-      <Card variant="contrast" onPress={() => {}} accessibilityLabel="Abrir o painel"><Text>Moto</Text></Card>
+      <Card variant="contrast" onPress={() => {}} accessibilityLabel="Abrir o painel"><Text>Resumo</Text></Card>
     </AureaProvider>);
     const p = __instancias("Pressable").findLast((x) => x.accessibilityLabel === "Abrir o painel");
     expect(p?.accessibilityRole).toBe("button");
     expect(plano(p?.style).backgroundColor).toBe(ESCURO.color.card);
-    expect(textoDe("Moto")?.s.color).toBe(ESCURO.color.foreground);
+    expect(textoDe("Resumo")?.s.color).toBe(ESCURO.color.foreground);
   });
 
   it("o useAureaTheme continua o do app: só os tokens mudam", () => {
@@ -166,7 +166,7 @@ describe("MT-02 · Card accent: o traço no topo", () => {
       <Card accent="danger" onPress={() => {}} accessibilityLabel="Perigo"><Text>Alvo</Text></Card>
     </AureaProvider>);
     expect(traco()?.borderColor).toBe(ESCURO.color.destructive);
-    render(<AureaProvider theme="light"><Card variant="contrast" accent="brand"><Text>Moto</Text></Card></AureaProvider>);
+    render(<AureaProvider theme="light"><Card variant="contrast" accent="brand"><Text>Resumo</Text></Card></AureaProvider>);
     expect(traco()?.borderColor).toBe(ESCURO.color.primary);
   });
 

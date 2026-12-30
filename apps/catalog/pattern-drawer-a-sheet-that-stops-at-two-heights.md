@@ -10,15 +10,20 @@ import {Button, Drawer} from "@aurea-uds/react";
 
 ```tsx
 import {useState} from "react";
-import {Drawer} from "@aurea-uds/react";
+import {Button, Drawer, Field, Input} from "@aurea-uds/react";
 
 export function Example() {
   const [open, setOpen] = useState(false);
 
   return (
-    <Drawer open={open} onClose={close} title="Filters" snapPoints={[0.4, 0.85]}>
-      …
-    </Drawer>
+    <>
+      <Button variant="outline" onPress={() => setOpen(true)}>Open sheet</Button>
+      
+      <Drawer open={open} onClose={() => setOpen(false)} title="Filters" snapPoints={[0.4, 0.85]}>
+        <Field label="Status"><Input readOnly value="Open" /></Field>
+        <Field label="Owner"><Input readOnly value="Anyone" /></Field>
+      </Drawer>
+    </>
   );
 }
 ```

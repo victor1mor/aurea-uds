@@ -1,6 +1,6 @@
 # Tabs
 
-Tabs switch between views of the same thing. The arrows move between tabs, and the panel follows. Two looks, like the reference's: the capsule track, and the secondary tabs with a line under them.
+Tabs switch between views of the same thing. The arrows move between tabs, and the panel follows. Two looks: the capsule track, and the secondary tabs with a line under them.
 
 ## Usage
 
@@ -9,9 +9,17 @@ import {Tabs} from "@aurea-uds/react";
 ```
 
 ```tsx
+import {useState} from "react";
 import {Tabs} from "@aurea-uds/react";
 
 export function Example() {
+  const [tab, setTab] = useState("overview");
+  const tabs = [
+    {id: "overview", label: "Overview", content: "One number per row."},
+    {id: "detail", label: "Detail", content: "Every row, unaggregated."},
+    {id: "history", label: "History", content: "What changed, and when."},
+  ];
+
   return <Tabs label="Report" value={tab} onChange={setTab} tabs={tabs} />;
 }
 ```
@@ -40,7 +48,7 @@ export function Example() {
 
 ### A tab you cannot choose
 
-disabled on a tab dims it and it does not open; the arrows still reach it, so it can be found. With the pointer over a tab that is not chosen, its label takes the text colour.
+disabled on a tab dims it and it does not open; the arrows still reach it, so it can be found. With the pointer over a tab that is not chosen, its label takes the text color.
 
 ```tsx
 import {Tabs} from "@aurea-uds/react";
@@ -100,6 +108,6 @@ export function Example() {
 | `orientation` | `Responsive<'horizontal' \| 'vertical'>` | horizontal | Resolved at runtime and handed to the engine, which publishes data-orientation/aria-orientation and adapts the arrow keys. |
 | `activateOnFocus` | `boolean` | true | Automatic activation: the arrow switches the panel along with focus. Set false for the APG's manual pattern — the arrow moves focus and Enter/Space activates. Use false when switching a tab is expensive. |
 | `loopFocus` | `boolean` | true | Whether the arrow wraps from the last tab back to the first. |
-| `panel` | `'card' \| 'plain'` | card | The panel. `card` is an inset card. `plain` drops the box, like the reference library's panel: the content starts on the same line as what is outside the Tabs, with only the space-2 gap above it. Both panels sit space-2 below the tabs, as in the reference. Use it when the content already has a frame (Table, DataGrid, a list of cards), which would otherwise be a box inside a box. The same prop on native. |
-| `variant` | `primary \| secondary` | primary | secondary is the reference's secondary tabs: no track, a hairline under the list, the chosen tab marked by the Aurea selected line. Laid flat, the tabs fill the row and share it equally (never narrower than their label; when they do not fit, the row scrolls), as in the reference library. |
+| `panel` | `'card' \| 'plain'` | card | The panel. `card` is an inset card. `plain` drops the box: the content starts on the same line as what is outside the Tabs, with only the space-2 gap above it. Both panels sit space-2 below the tabs. Use it when the content already has a frame (Table, DataGrid, a list of cards), which would otherwise be a box inside a box. The same prop on native. |
+| `variant` | `primary \| secondary` | primary | secondary has no track, a hairline under the list, the chosen tab marked by the Aurea selected line. Laid flat, the tabs fill the row and share it equally (never narrower than their label; when they do not fit, the row scrolls). |
 | `justify` | `"start" \| "center" \| "end"` | "start" | Where the row of tabs sits when it fits on the line. Only on the horizontal primary row: the secondary row fills the line, so it has nowhere to move. The same prop as the native package. |

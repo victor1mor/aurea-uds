@@ -16,7 +16,7 @@ export default {
   features: [
     "role=\"radiogroup\" named by the label; the description and the error are read with it.",
     "value / defaultValue / onValueChange, the same names as the native RadioGroup.",
-    "orientation: vertical (16 before each option) or horizontal (16 between them), as the reference.",
+    "orientation: vertical (16 before each option) or horizontal (16 between them).",
     "Each option can carry a description; with an error, every option is marked invalid.",
   ],
 
@@ -116,16 +116,19 @@ export default {
     },
     {
       title: "A scale of bare options",
-      description: "labelHidden on each RadioGroup.Item keeps the number for the screen reader; the ends of the scale are written once, under the row. Choose a number.",
+      description: "labelHidden on each RadioGroup.Item keeps the number for the screen reader; the ends of the scale are written once, one at each end of the row.",
       code: `const [score, setScore] = useState("");
 
-<RadioGroup label="How easy was the setup?" orientation="horizontal" value={score} onValueChange={setScore}>
-  {["1", "2", "3", "4", "5"].map((n) => <RadioGroup.Item key={n} value={n} label={n} labelHidden />)}
-</RadioGroup>
-<Cluster style={{justifyContent: "space-between"}}>
-  <Text color="muted">Very hard</Text>
-  <Text color="muted">Very easy</Text>
-</Cluster>`,
+<Text weight="semibold">How easy was the setup?</Text>
+<div style={{display: "grid", gap: "var(--space-2)", width: "fit-content"}}>
+  <RadioGroup label="How easy was the setup?" labelHidden orientation="horizontal" value={score} onValueChange={setScore}>
+    {["1", "2", "3", "4", "5"].map((n) => <RadioGroup.Item key={n} value={n} label={n} labelHidden />)}
+  </RadioGroup>
+  <Cluster style={{justifyContent: "space-between"}}>
+    <Text color="muted">Very hard</Text>
+    <Text color="muted">Very easy</Text>
+  </Cluster>
+</div>`,
       render: () => h(EscalaDeNota),
     },
   ],

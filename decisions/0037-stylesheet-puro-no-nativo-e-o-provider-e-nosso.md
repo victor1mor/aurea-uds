@@ -21,7 +21,7 @@ A ADR-0028 escolheu o Unistyles em 15/08/2026 e **fechou a própria porta de sa�
 > do que a camada de tema vale, o `StyleSheet` puro volta à mesa — e aí é ADR nova.
 
 Esta é a ADR nova. A evidência que a reabriu apareceu em 31/08/2026, ao levantar o plano do
-**primeiro consumidor nativo** (o do [`CONSUMIDOR-1.md`](../docs/CONSUMIDOR-1.md), agora em React
+**primeiro consumidor nativo** (o do `CONSUMIDOR-1.md` (fora do repositório), agora em React
 Native) para montar a Etapa 4.
 
 ## A evidência nova, separada entre o que foi medido e o que foi argumentado

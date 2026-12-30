@@ -25,7 +25,7 @@ export default {
     "onRemove adds the X; Delete or Backspace remove the active tag, and the focus moves to the next.",
     "One Tab stop for the group; arrows, Home and End move between the tags.",
     "description and errorMessage under the tags, read with the group.",
-    "Three sizes — 20, 24 and 32 high — and a variant for grey surfaces.",
+    "Three sizes — 20, 24 and 32 high — and a variant for gray surfaces.",
   ],
 
   examples: [
@@ -59,7 +59,7 @@ export default {
     },
     {
       title: "Sizes",
-      description: "20, 24 and 32 high — the reference library's tag. md is the default.",
+      description: "20, 24 and 32 high. md is the default.",
       code: `${CODIGO_TEMAS}
 
 ${TAMANHOS.map(([size, label]) => `<TagGroup label="${label}" size="${size}" items={topics} />`).join("\n")}`,
@@ -67,9 +67,9 @@ ${TAMANHOS.map(([size, label]) => `<TagGroup label="${label}" size="${size}" ite
         ...TAMANHOS.map(([size, label]) => h(TagGroup, {key: size, label, size, items: TEMAS}))),
     },
     {
-      title: "On a grey surface",
-      description: "On a grey surface the neutral tag disappears into it. variant=\"surface\" fills the tags with "
-        + "the card colour instead.",
+      title: "On a gray surface",
+      description: "On a gray surface the neutral tag disappears into it. variant=\"surface\" fills the tags with "
+        + "the card color instead.",
       code: `${CODIGO_TEMAS}
 
 <Card variant="inset">

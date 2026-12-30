@@ -61,7 +61,7 @@ export default {
     {
       title: "With a description, and the switch at the end",
       description: "The muted line under the name, and indicatorPlacement=\"end\" to put the switch after the text — "
-        + "the reference's notification setting.",
+        + "a notification setting.",
       code: [
         '<Switch label="Allow notifications" description="Receive push notifications" defaultChecked />',
         '<Switch label="Allow notifications" description="Receive push notifications" defaultChecked',

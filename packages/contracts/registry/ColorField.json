@@ -3,7 +3,7 @@
   "category": "Colors",
   "layer": "Component",
   "maturity": "Ready",
-  "summary": "A field for a colour: the swatch in front and the code — hex, rgb(), hsl() or hsb() — applied on Enter or when it loses focus; or one channel as a number. Inside a Field, the label, description and error are the Field's.",
+  "summary": "A field for a color: the swatch in front and the code — hex, rgb(), hsl() or hsb() — applied on Enter or when it loses focus; or one channel as a number. Inside a Field, the label, description and error are the Field's.",
   "axes": {
     "channel": [
       "hue",
@@ -60,7 +60,7 @@
       "Home",
       "End"
     ],
-    "keyboardNote": "Enter applies the code (so does leaving the field); text that is not a colour goes back. With channel, the arrows move one step, Page Up/Down the large step, Home/End the ends."
+    "keyboardNote": "Enter applies the code (so does leaving the field); text that is not a color goes back. With channel, the arrows move one step, Page Up/Down the large step, Home/End the ends."
   },
   "dependencies": {
     "engine": null,
@@ -83,13 +83,13 @@
       "name": "value",
       "type": "string",
       "default": "—",
-      "description": "The colour, in hex or rgb()/hsl()/hsb(); \"\" is the empty field. Controlled."
+      "description": "The color, in hex or rgb()/hsl()/hsb(); \"\" is the empty field. Controlled."
     },
     {
       "name": "defaultValue",
       "type": "string",
       "default": "—",
-      "description": "The starting colour when you do not control it. Without it, the field starts empty."
+      "description": "The starting color when you do not control it. Without it, the field starts empty."
     },
     {
       "name": "onValueChange",
@@ -161,7 +161,7 @@
       "name": "name",
       "type": "string",
       "default": "—",
-      "description": "Sends the colour with a form, as hex."
+      "description": "Sends the color with a form, as hex."
     },
     {
       "name": "placeholder",

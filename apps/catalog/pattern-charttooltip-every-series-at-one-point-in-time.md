@@ -1,6 +1,6 @@
 # Every series at one point in time
 
-With more than one series the tooltip becomes a small table: the label is the point on the axis, and each row is a series with its colour swatch. This is the comparison the drawing cannot make, because two bars of different heights do not tell you their difference.
+With more than one series the tooltip becomes a small table: the label is the point on the axis, and each row is a series with its color swatch. This is the comparison the drawing cannot make, because two bars of different heights do not tell you their difference.
 
 ## Usage
 

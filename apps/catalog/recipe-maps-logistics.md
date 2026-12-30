@@ -36,7 +36,7 @@ export function Route({stops}: {stops: Stop[]}) {
       <Stepper label="Route stops"
         items={stops.map((s, i) => ({label: s.stop, optional: s.eta, onClick: () => setSelected(s.id),
           state: i < done ? "done" : i === done ? "active" : "default"}))} />
-      <DataGrid label="Stops" data={stops} getRowId={s => s.id}
+      <DataGrid label="Stops" fit data={stops} getRowId={s => s.id}
         columns={[{accessorKey: "stop", header: "Stop"}, {accessorKey: "address", header: "Address"}, {accessorKey: "eta", header: "ETA"}]} />
 
       <div>

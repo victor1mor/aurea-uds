@@ -25,7 +25,7 @@ export default {
   description:
     "ButtonGroup binds buttons of the same kind into one coordinated set. It groups visually " +
     "and semantically — every button stays tabbable, which is exactly what separates it from a " +
-    "Toolbar. Pick by the keyboard behaviour you want, never by how it looks.",
+    "Toolbar. Pick by the keyboard behavior you want, never by how it looks.",
 
   install: 'import {ButtonGroup, Button} from "@aurea-uds/react";',
 
@@ -44,26 +44,26 @@ export default {
       title: "Range",
       description: "Three views of the same data. The label names the set, not each button.",
       code: [
-        '<ButtonGroup label="Range">',
+        '<ButtonGroup label="Range" variant="tertiary">',
         '  <Button>Day</Button>',
         '  <Button>Week</Button>',
         '  <Button>Month</Button>',
         '</ButtonGroup>',
       ].join("\n"),
-      render: () => h(ButtonGroup, {label: "Range"},
+      render: () => h(ButtonGroup, {label: "Range", variant: "tertiary"},
         h(Button, null, "Day"), h(Button, null, "Week"), h(Button, null, "Month")),
     },
     {
       title: "With leading icons",
       description: "The glyph repeats the verb of each button; the group still reads as one unit.",
       code: [
-        '<ButtonGroup label="Export">',
+        '<ButtonGroup label="Export" variant="tertiary">',
         '  <Button leadingIcon="download">Download</Button>',
         '  <Button leadingIcon="share">Share</Button>',
         '  <Button leadingIcon="link-simple">Copy link</Button>',
         '</ButtonGroup>',
       ].join("\n"),
-      render: () => h(ButtonGroup, {label: "Export"},
+      render: () => h(ButtonGroup, {label: "Export", variant: "tertiary"},
         h(Button, {leadingIcon: "download"}, "Download"),
         h(Button, {leadingIcon: "share"}, "Share"),
         h(Button, {leadingIcon: "link-simple"}, "Copy link")),
@@ -85,13 +85,13 @@ export default {
       title: "Detached",
       description: "Loose pills with a small gap, for buttons that belong together but are not one control.",
       code: [
-        '<ButtonGroup label="Actions" detached>',
+        '<ButtonGroup label="Actions" variant="tertiary" detached>',
         '  <Button>Duplicate</Button>',
         '  <Button>Move</Button>',
         '  <Button>Archive</Button>',
         '</ButtonGroup>',
       ].join("\n"),
-      render: () => h(ButtonGroup, {label: "Actions", detached: true},
+      render: () => h(ButtonGroup, {label: "Actions", variant: "tertiary", detached: true},
         h(Button, null, "Duplicate"), h(Button, null, "Move"), h(Button, null, "Archive")),
     },
     {
@@ -108,38 +108,38 @@ export default {
       title: "Disabled item",
       description: "One unavailable option does not disable the set, and it keeps its place so the row never shifts.",
       code: [
-        '<ButtonGroup label="Plan">',
+        '<ButtonGroup label="Plan" variant="tertiary">',
         '  <Button>Monthly</Button>',
         '  <Button>Yearly</Button>',
         '  <Button disabled>Lifetime</Button>',
         '</ButtonGroup>',
       ].join("\n"),
-      render: () => h(ButtonGroup, {label: "Plan"},
+      render: () => h(ButtonGroup, {label: "Plan", variant: "tertiary"},
         h(Button, null, "Monthly"), h(Button, null, "Yearly"), h(Button, {disabled: true}, "Lifetime")),
     },
     {
       title: "Every variant",
       description: "Any Button variant, set once on the group. The joined capsule and the hairline between the "
         + "buttons stay the same; only the weight and the tone change.",
-      ...grupos(VARIANTES.map((v) => ({label: nomeDe(v), variant: v}))),
+      ...grupos(VARIANTES.map((v) => ({label: nomeDe(v), variant: v, ...(v === "link" ? {detached: true} : {})}))),
     },
     {
       title: "Every size",
       description: "The five button heights, from the density tokens. The group passes the size to every button inside.",
       ...grupos([["xs", "Extra small"], ["sm", "Small"], ["md", "Medium"], ["lg", "Large"], ["xl", "Extra large"]]
-        .map(([size, label]) => ({label, size}))),
+        .map(([size, label]) => ({label, size, variant: "tertiary"}))),
     },
     {
       title: "Vertical",
       description: "The same buttons stacked. Visual only: the order, the semantics and the Tab stops do not change.",
       code: [
-        '<ButtonGroup label="Align" orientation="vertical">',
+        '<ButtonGroup label="Align" variant="tertiary" orientation="vertical">',
         '  <Button>Top</Button>',
         '  <Button>Middle</Button>',
         '  <Button>Bottom</Button>',
         '</ButtonGroup>',
       ].join("\n"),
-      render: () => h(ButtonGroup, {label: "Align", orientation: "vertical"},
+      render: () => h(ButtonGroup, {label: "Align", variant: "tertiary", orientation: "vertical"},
         h(Button, null, "Top"), h(Button, null, "Middle"), h(Button, null, "Bottom")),
     },
     {
@@ -152,7 +152,7 @@ const [wide, setWide] = useState(true);
 <Card>
   <Stack gap="normal">
     <Text type="h6">{day === 0 ? "Today" : day > 0 ? \`Today + \${day}\` : \`Today − \${-day}\`}</Text>
-    <ButtonGroup label="Day" fullWidth={wide}>
+    <ButtonGroup label="Day" variant="tertiary" fullWidth={wide}>
       <Button leadingIcon="caret-left" onPress={() => setDay(day - 1)}>Previous</Button>
       <Button onPress={() => setDay(0)}>Today</Button>
       <Button trailingIcon="caret-right" onPress={() => setDay(day + 1)}>Next</Button>

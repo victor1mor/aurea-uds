@@ -9,16 +9,15 @@ import {DataState} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {Button, DataState} from "@aurea-uds/react";
-// Your app's own components (not part of Aurea): replace with yours.
-import {InvoiceSkeleton, InvoiceTable} from "./your-app";
+import {DataState, Stack} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <DataState state={query.state} message={query.error} skeleton={<InvoiceSkeleton />}
-      emptyTitle="No invoices" action={<Button variant="primary">New invoice</Button>}>
-      {() => <InvoiceTable rows={query.data} />}
-    </DataState>
+    <Stack>
+      <DataState state="loading"><p>120 rows</p></DataState>
+      <DataState state="empty" emptyTitle="No invoices"><p>120 rows</p></DataState>
+      <DataState state="stale"><p>120 rows</p></DataState>
+    </Stack>
   );
 }
 ```

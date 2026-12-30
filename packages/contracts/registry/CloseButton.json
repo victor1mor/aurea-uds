@@ -67,7 +67,7 @@
       "name": "children",
       "type": "ReactNode",
       "default": "the X (Bold)",
-      "description": "Replaces the X, as in the reference. Keep it a 16 glyph."
+      "description": "Replaces the X. Keep it a 16 glyph."
     },
     {
       "name": "onPress",

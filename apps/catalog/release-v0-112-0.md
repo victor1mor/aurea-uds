@@ -11,7 +11,7 @@ The last motion effects — cost segments as bars, a native quick look from a ca
 ## Changed
 
 - `Section variant="hero"` with `reveal`: the media now settles from a slight 3D tilt as it rises (web).
-- `AvatarGroup`: the avatar under the pointer also gets a ring in the brand colour (web).
+- `AvatarGroup`: the avatar under the pointer also gets a ring in the brand color (web).
 
 ## Update
 

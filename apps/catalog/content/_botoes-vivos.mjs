@@ -41,10 +41,10 @@ function Leitor({links}) {
 
 export const LeitorDeBotoes = () => h(Leitor, {links: ({next, save}) => h(Cluster, null,
   h(Button, {href: next, target: "_self", trailingIcon: "caret-right"}, "Next page"),
-  h(Button, {href: next, target: "_blank", trailingIcon: "arrow-square-out"}, "In a new tab"),
-  h(Button, {href: next, target: "_parent"}, "On the page around"),
-  h(Button, {href: next, target: "_top"}, "In the whole window"),
-  h(Button, {href: ARQUIVO, target: "_blank", download: save, leadingIcon: "download-simple"}, "The docs as text"))});
+  h(Button, {variant: "tertiary", href: next, target: "_blank", trailingIcon: "arrow-square-out"}, "In a new tab"),
+  h(Button, {variant: "tertiary", href: next, target: "_parent"}, "On the page around"),
+  h(Button, {variant: "tertiary", href: next, target: "_top"}, "In the whole window"),
+  h(Button, {variant: "tertiary", href: ARQUIVO, target: "_blank", download: save, leadingIcon: "download-simple"}, "The docs as text"))});
 
 const comDica = (texto, botao) => h(Tooltip, {key: texto, content: texto}, botao);
 export const LeitorDeIcones = () => h(Leitor, {links: ({next, save}) => h(Cluster, null,
@@ -75,6 +75,22 @@ export function DescartarRascunho() {
         h(Button, {grow: true, variant: "danger", onPress: () => setAnswer("Discarded.")}, "Discard"))));
 }
 
+// ── Os padrões de período: o escolhido é o principal, os outros ficam neutros (item 47) ─────────────────────────────────
+export function PeriodoEscolhido() {
+  const [range, setRange] = useState("Day");
+  return h(ButtonGroup, {label: "Range", variant: "tertiary"}, ...["Day", "Week", "Month"].map((p) =>
+    h(Button, {key: p, variant: range === p ? "primary" : "tertiary", "aria-pressed": range === p, onPress: () => setRange(p)}, p)));
+}
+export const CODIGO_DO_PERIODO = `const [range, setRange] = useState("Day");
+
+<ButtonGroup label="Range" variant="tertiary">
+  {["Day", "Week", "Month"].map((p) => (
+    <Button key={p} variant={range === p ? "primary" : "tertiary"} aria-pressed={range === p} onPress={() => setRange(p)}>
+      {p}
+    </Button>
+  ))}
+</ButtonGroup>`;
+
 // ── O ButtonGroup que enche o cartão: anterior, hoje, seguinte ─────────────────────────────────────────────────────────
 const nomeDoDia = (d) => d === 0 ? "Today" : d > 0 ? `Today + ${d}` : `Today − ${-d}`;
 export function PaginadorDeDias() {
@@ -83,7 +99,7 @@ export function PaginadorDeDias() {
   return h(Card, {style: {width: "100%", maxWidth: "26rem"}},
     h(Stack, {gap: "normal"},
       h(Text, {type: "h6", "aria-live": "polite"}, nomeDoDia(day)),
-      h(ButtonGroup, {label: "Day", fullWidth: wide},
+      h(ButtonGroup, {label: "Day", variant: "tertiary", fullWidth: wide},
         h(Button, {leadingIcon: "caret-left", onPress: () => setDay(day - 1)}, "Previous"),
         h(Button, {onPress: () => setDay(0)}, "Today"),
         h(Button, {trailingIcon: "caret-right", onPress: () => setDay(day + 1)}, "Next")),
@@ -112,7 +128,7 @@ export function AcabamentosDosIcones() {
   return h(Stack, {gap: "normal", style: {alignItems: "center"}},
     h(Cluster, {"data-glow": String(glow), "data-ring": String(ring)},
       h(IconButton, {variant: "primary", icon: "plus", label: "Add", onPress: apertar("Add")}),
-      h(IconButton, {appearance: "soft", tone: "brand", icon: "star", label: "Favourite", onPress: apertar("Favourite")}),
+      h(IconButton, {appearance: "soft", tone: "brand", icon: "star", label: "Favorite", onPress: apertar("Favorite")}),
       h(IconButton, {appearance: "soft", tone: "brand", ring: false, icon: "bell", label: "Alerts", onPress: apertar("Alerts")}),
       h(IconButton, {variant: "primary", glow: false, icon: "check", label: "Done", onPress: apertar("Done")}),
       h(IconButton, {quiet: true, icon: "gear", label: "Settings", onPress: apertar("Settings")})),

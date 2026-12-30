@@ -92,8 +92,8 @@ export default {
       render: () => h(Toolbar, {label: "History"},
         h(ToolbarButton, {disabled: true}, "Undo"), h(ToolbarButton, null, "Redo")),
     },
-    cada({titulo: "The colour of the on state", descricao: "pressedStyle on the toolbar colours every pressed button "
-      + "inside (ADR-0084): brand — the default — neutral or contrast. A button's own pressedStyle wins.",
+    cada({titulo: "The color of the on state", descricao: "pressedStyle on the toolbar colors every pressed button "
+      + "inside: brand — the default — neutral or contrast. A button's own pressedStyle wins.",
       valores: ["brand", "neutral", "contrast"], coluna: true,
       codigo: v => `<Toolbar label="Format" pressedStyle="${v}">\n  <ToolbarButton pressed>Bold</ToolbarButton>\n  <ToolbarButton>Italic</ToolbarButton>\n</Toolbar>`,
       peca: v => h(Toolbar, {label: `Format, ${v}`, pressedStyle: v},

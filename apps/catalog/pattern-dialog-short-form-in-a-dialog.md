@@ -16,21 +16,25 @@ export function Example() {
   const [open, setOpen] = useState(false);
 
   return (
-    <Dialog
-      open={open}
-      onClose={close}
-      title="Invite a teammate"
-      footer={<>
-        <Button variant="ghost" onClick={close}>Cancel</Button>
-        <Button variant="primary" type="submit" form="invite">Send invite</Button>
-      </>}
-    >
-      <form id="invite" onSubmit={send}>
-        <Field label="Email" hint="They get access to this workspace only">
-          <Input type="email" name="email" required />
-        </Field>
-      </form>
-    </Dialog>
+    <>
+      <Button variant="primary" onPress={() => setOpen(true)}>Invite a teammate</Button>
+      
+      <Dialog
+        open={open}
+        onClose={() => setOpen(false)}
+        title="Invite a teammate"
+        footer={<>
+          <Button variant="ghost" onPress={() => setOpen(false)}>Cancel</Button>
+          <Button variant="primary" type="submit" form="invite">Send invite</Button>
+        </>}
+      >
+        <form id="invite" onSubmit={(event) => { event.preventDefault(); setOpen(false); }}>
+          <Field label="Email" hint="They get access to this workspace only">
+            <Input type="email" name="email" required />
+          </Field>
+        </form>
+      </Dialog>
+    </>
   );
 }
 ```

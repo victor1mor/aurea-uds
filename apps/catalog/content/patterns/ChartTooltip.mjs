@@ -37,7 +37,7 @@ export default [
   {
     variant: "Multi series",
     name: "Every series at one point in time",
-    description: "With more than one series the tooltip becomes a small table: the label is the point on the axis, and each row is a series with its colour swatch. This is the comparison the drawing cannot make, because two bars of different heights do not tell you their difference.",
+    description: "With more than one series the tooltip becomes a small table: the label is the point on the axis, and each row is a series with its color swatch. This is the comparison the drawing cannot make, because two bars of different heights do not tell you their difference.",
     uses: ["Chart", "ChartTooltip"],
     prerender: true,
     code: `<Chart label="Runs and errors">

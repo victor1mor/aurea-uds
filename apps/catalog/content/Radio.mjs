@@ -19,7 +19,7 @@ export default {
   features: [
     "The shared name is what makes a group. Same name, one choice; different names, no group at all.",
     "The label is inside the <label>, so the words are part of the target.",
-    "Native keyboard: the arrows move within the set and Tab leaves it — the browser's own behaviour.",
+    "Native keyboard: the arrows move within the set and Tab leaves it — the browser's own behavior.",
     "One of the options should start selected; a group with nothing chosen has no default to submit.",
     "For two options that apply immediately, consider SegmentedControl or Switch instead.",
   ],

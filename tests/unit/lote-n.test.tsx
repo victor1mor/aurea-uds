@@ -26,7 +26,7 @@ const TONS = {brand: "--primary", success: "--success", info: "--info", warning:
 
 describe("MT-01 · Card contrast", () => {
   test("o cartão traz o tema escuro no próprio elemento", () => {
-    const {container} = render(<Card variant="contrast">Moto</Card>);
+    const {container} = render(<Card variant="contrast">Resumo</Card>);
     const el = container.firstElementChild as HTMLElement;
     expect(el.classList.contains("card")).toBe(true);
     expect(el.classList.contains("card-contrast")).toBe(true);
@@ -39,7 +39,7 @@ describe("MT-01 · Card contrast", () => {
   });
 
   test("com render, o elemento de quem chama recebe a pele e o tema", () => {
-    const {container} = render(<Card variant="contrast" render={<button type="button"/>}>Moto</Card>);
+    const {container} = render(<Card variant="contrast" render={<button type="button"/>}>Resumo</Card>);
     const el = container.firstElementChild as HTMLElement;
     expect(el.tagName).toBe("BUTTON");
     expect(el.getAttribute("data-theme")).toBe("dark");

@@ -362,7 +362,7 @@ menor que o da referência, travas 21 a 24.
 ## 5.1 O consumidor, lido em 31/08/2026
 
 O Victor mandou ler o plano de construção do **app nativo do primeiro consumidor** — o mesmo projeto
-do [`CONSUMIDOR-1.md`](CONSUMIDOR-1.md), agora na versão React Native — e disse: *"veja se através
+do `CONSUMIDOR-1.md` (fora do repositório), agora na versão React Native — e disse: *"veja se através
 dele você analisa e descobre se não vai precisar de mais componentes, tenho certeza que sim."*
 
 > ⚠ **O plano do consumidor NÃO entra neste repositório, e nem o nome dele.** Ordem do Victor em
@@ -911,7 +911,7 @@ reprovava código certo — **a forma mais cara de um teste falhar, porque parec
 **O que resta do lote original:**
 
 Os dois formulários de 1 tela: `Field` · `Label` · `Input`
-(com `keyboardType` numérico — o plano pede explicitamente para km/litros/valor) · `Textarea` ·
+(com `keyboardType` numérico — o plano pede explicitamente para os campos de número) · `Textarea` ·
 `Select` · `Switch` · `Checkbox` · `Radio` · `SegmentedControl` · `Form`, mais:
 
 | | |

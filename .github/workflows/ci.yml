@@ -66,6 +66,16 @@ jobs:
       - name: Os exemplos compilam (a trava 1)
         run: node scripts/exemplos-compilam.mjs
 
+      # Copia e cola (item 36 da prontidão da 1.0, 30/12/2026): o exemplo principal de cada página roda num projeto novo do Vite
+      # sem completar nada, tipo se importa com `type`, e nenhuma janela fica sem quem a abra.
+      - name: O exemplo principal roda colado
+        run: node scripts/copia-cola.mjs
+
+      # O texto que o público lê (item 41 da prontidão da 1.0, 30/12/2026): sem crase crua, sem "the reference", sem número de decisão,
+      # uma grafia só.
+      - name: O texto público sem rascunho
+        run: node scripts/texto-publico.mjs
+
       # A trava do Copy (a auditoria da Codex, 10/12/2026 — AUR-001, AUR-009, AUR-010, AUR-013): o texto EXATO que cada
       # botão Copy, cada forma do Playground e cada "Copy Markdown" do site entrega compila contra os sete tarballs
       # empacotados agora, instalados num projeto fora do repositório; e cada peça importada existe pelo Node ESM.

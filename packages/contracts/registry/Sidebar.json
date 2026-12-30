@@ -108,13 +108,13 @@
       "name": "items",
       "type": "SidebarEntry[]",
       "default": "—",
-      "description": "The navigation, as data. One shape covers grouping and nesting: an item with `items` and no href is a group heading; with an href it is a parent that also has a sublist. Each item is {id, label, href?, icon?, badge?, onPress?, onClick?, items?}. onClick is an alias of onPress. An item may carry render (a ReactElement, your router's link) instead of href — it receives the item's skin, the current-page state and the item's content. An item also takes avatar ({src?, fallback?}, a photo or a team logo in place of the icon — it stays on the rail), action (a small IconButton such as \"⋯\" or \"+\", rendered NEXT TO the link, never inside it; hidden on the rail, as in the reference) and, on a group heading, collapsible and defaultOpen (the heading becomes a disclosure button with aria-expanded). The string \"separator\" between items splits the list in two with a gap — no line. On the rail, sublists are hidden, as the reference does: a sub-item without an icon used to become an empty button there."
+      "description": "The navigation, as data. One shape covers grouping and nesting: an item with `items` and no href is a group heading; with an href it is a parent that also has a sublist. Each item is {id, label, href?, icon?, badge?, onPress?, onClick?, items?}. onClick is an alias of onPress. An item may carry render (a ReactElement, your router's link) instead of href — it receives the item's skin, the current-page state and the item's content. An item also takes avatar ({src?, fallback?}, a photo or a team logo in place of the icon — it stays on the rail), action (a small IconButton such as \"⋯\" or \"+\", rendered NEXT TO the link, never inside it; hidden on the rail) and, on a group heading, collapsible and defaultOpen (the heading becomes a disclosure button with aria-expanded). The string \"separator\" between items splits the list in two with a gap — no line. On the rail, sublists are hidden: a sub-item without an icon used to become an empty button there."
     },
     {
       "name": "variant",
       "type": "\"floating\" | \"flush\" | \"plain\"",
       "default": "floating",
-      "description": "floating is the default and it is what this design system looks like: the panel detaches from the edges, takes the card radius and a border all the way around. flush is the ONE exception this system makes to that rule, and it is opt-in: the sidebar sits against the edges, takes the full height and is separated from the content by a single rule instead of a gap. That is what four shipping admin panels do — the reference library's own dashboard among the ones measured. Aurea's own pages stay floating; flush is there for the applications that want it. plain is the sidebar with NO box — no fill, no line, no shadow — in the floating one's place and height: the items sit loose on the page, like a documentation page's \"On this page\" column. The 1px border stays, transparent, so switching variants moves nothing."
+      "description": "floating is the default and it is what this design system looks like: the panel detaches from the edges, takes the card radius and a border all the way around. flush is the ONE exception this system makes to that rule, and it is opt-in: the sidebar sits against the edges, takes the full height and is separated from the content by a single rule instead of a gap. That is what most admin panels do. Aurea's own pages stay floating; flush is there for the applications that want it. plain is the sidebar with NO box — no fill, no line, no shadow — in the floating one's place and height: the items sit loose on the page, like a documentation page's \"On this page\" column. The 1px border stays, transparent, so switching variants moves nothing."
     },
     {
       "name": "current",
@@ -132,13 +132,13 @@
       "name": "collapsible",
       "type": "\"icon\" | \"capsule\" | \"offcanvas\"",
       "default": "icon",
-      "description": "How the sidebar looks when collapsed. icon is the rail of icons (the default, as before). capsule is the same rail with the control radius (a capsule) instead of the card radius. offcanvas takes the sidebar off the screen on the desktop — the name the reference uses. Inside Sidebar.Provider it comes from the provider."
+      "description": "How the sidebar looks when collapsed. icon is the rail of icons (the default, as before). capsule is the same rail with the control radius (a capsule) instead of the card radius. offcanvas takes the sidebar off the screen on the desktop. Inside Sidebar.Provider it comes from the provider."
     },
     {
       "name": "indicator",
       "type": "\"brand\" | \"segment\" | \"segment-dot\" | \"segment-line\" | \"subtle\"",
       "default": "brand",
-      "description": "How the current item is drawn. brand is today's: in the light theme, the primary button; in the dark one, the grey capsule with the yellow text and the line. segment is the capsule of the selected tab (--segment + --shadow-sm), the text in the text colour and regular weight, with no line — the current item of the reference's documentation. segment-dot adds a yellow dot before the name; segment-line adds the yellow line underneath. subtle is the grey alone (the same grey as hover: only the text weight and the filled icon set the current item apart)."
+      "description": "How the current item is drawn. brand is today's: in the light theme, the primary button; in the dark one, the gray capsule with the yellow text and the line. segment is the capsule of the selected tab (--segment + --shadow-sm), the text in the text color and regular weight, with no line. segment-dot adds a yellow dot before the name; segment-line adds the yellow line underneath. subtle is the gray alone (the same gray as hover: only the text weight and the filled icon set the current item apart)."
     },
     {
       "name": "panel",
@@ -150,7 +150,7 @@
       "name": "contrast",
       "type": "boolean",
       "default": "false",
-      "description": "A dark sidebar on any page. It carries the dark theme inside, like the contrast card: the text, the icons and the current item come from the brand's dark theme. Only the surface follows the page: on a light page it is the dark card; on a dark page it goes darker than the page, so the two still stand apart. The Ember brand keeps its own measured colours (the sidebar-contrast tokens, which only Ember defines)."
+      "description": "A dark sidebar on any page. It carries the dark theme inside, like the contrast card: the text, the icons and the current item come from the brand's dark theme. Only the surface follows the page: on a light page it is the dark card; on a dark page it goes darker than the page, so the two still stand apart. The Ember brand keeps its own measured colors (the sidebar-contrast tokens, which only Ember defines)."
     },
     {
       "name": "label",
@@ -180,13 +180,13 @@
       "name": "Sidebar.Brand",
       "type": "component",
       "default": "—",
-      "description": "The app brand at the top: logo, name and description. variant=\"tile\" (default) puts the logo in a 36 square in the primary colour; plain is the bare logo and a title-size name. Collapsed, only the logo shows; the name stays for screen readers."
+      "description": "The app brand at the top: logo, name and description. variant=\"tile\" (default) puts the logo in a 36 square in the primary color; plain is the bare logo and a title-size name. Collapsed, only the logo shows; the name stays for screen readers."
     },
     {
       "name": "Sidebar.User",
       "type": "component",
       "default": "—",
-      "description": "The person at the bottom, in a box of the text colour at 6%: avatar, name, description and an action (sign out). Collapsed, the avatar and the action stack in the centre of the rail, without the box; the name stays for screen readers."
+      "description": "The person at the bottom, in a box of the text color at 6%: avatar, name, description and an action (sign out). Collapsed, the avatar and the action stack in the center of the rail, without the box; the name stays for screen readers."
     },
     {
       "name": "Sidebar.Nav",
@@ -204,7 +204,7 @@
       "name": "Sidebar.Provider",
       "type": "component",
       "default": "—",
-      "description": "The sidebar state outside AppShell (collapsed or not, controlled with collapsed and onCollapsedChange, or not with defaultCollapsed), the collapse style (collapsible) and the Ctrl+B shortcut (Cmd+B on a Mac; shortcut, on by default, as in the reference). The shortcut does not act while the person is typing in a field — the one divergence from the reference, which steals the bold of an editor. Every Sidebar inside follows it, and Sidebar.Toggle and useSidebar read it. AppShell uses the same provider inside, when sidebarCollapsible is set."
+      "description": "The sidebar state outside AppShell (collapsed or not, controlled with collapsed and onCollapsedChange, or not with defaultCollapsed), the collapse style (collapsible) and the Ctrl+B shortcut (Cmd+B on a Mac; shortcut, on by default). The shortcut does not act while the person is typing in a field, so the bold of an editor keeps working. Every Sidebar inside follows it, and Sidebar.Toggle and useSidebar read it. AppShell uses the same provider inside, when sidebarCollapsible is set."
     },
     {
       "name": "Sidebar.Toggle",

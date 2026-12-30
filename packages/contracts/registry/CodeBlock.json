@@ -49,7 +49,7 @@
   "a11y": {
     "role": null,
     "keyboard": [],
-    "apg": "No APG pattern: it is <pre><code>, and native semantics are what a screen reader needs — the <pre> preserves the line structure that the code depends on. Without `copyable` there is nothing to focus. With it, the copy button is a real <button> with an accessible name, reachable by Tab like any other. With `lineNumbers`, the numbers are CSS generated content with an empty alternative text: screen readers skip them, and selecting or copying the code brings only the code."
+    "apg": "No APG pattern: it is <pre><code>, and native semantics are what a screen reader needs — the <pre> preserves the line structure that the code depends on. Without `copyable` there is nothing to focus. With it, the copy button is a real <button> with an accessible name, reachable by Tab like any other. The button has a solid background, so a long line never shows through it; scrolled to its end, the line comes out from behind the button. With `lineNumbers`, the numbers are CSS generated content with an empty alternative text: screen readers skip them, and selecting or copying the code brings only the code."
   },
   "dependencies": {
     "engine": null,

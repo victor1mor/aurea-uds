@@ -57,7 +57,7 @@
       "name": "tasks",
       "type": "QueueTask[]",
       "default": "—",
-      "description": "The queue. Six states and three priority steps, measured from the reference. The reference's task carries 15 fields and five of them belong to OTHER components in this same family — token and cost are ModelUsage and CostMeter, checkpoints are TraceTimeline, assignee is AgentCard. Absorbing them here would make the queue answer for four contracts and none of them properly."
+      "description": "The queue. Six states and three priority steps. A task elsewhere often carries 15 fields, and five of them belong to OTHER components in this same family — token and cost are ModelUsage and CostMeter, checkpoints are TraceTimeline, assignee is AgentCard. Absorbing them here would make the queue answer for four contracts and none of them properly."
     },
     {
       "name": "label",

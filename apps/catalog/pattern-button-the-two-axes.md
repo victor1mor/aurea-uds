@@ -1,6 +1,6 @@
 # The two axes
 
-Appearance is how much weight the box has; tone is what the colour means. The old names are shortcuts for pairs — variant="danger-outline" and appearance/tone below render the same button.
+Appearance is how much weight the box has; tone is what the color means. The old names are shortcuts for pairs — variant="danger-outline" and appearance/tone below render the same button.
 
 ## Usage
 

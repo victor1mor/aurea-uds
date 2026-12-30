@@ -28,24 +28,24 @@ function ComOValor() {
 
 export default {
   description:
-    "ColorArea is the square where you pick two channels of a colour for the third one fixed — saturation (across) " +
+    "ColorArea is the square where you pick two channels of a color for the third one fixed — saturation (across) " +
     "and brightness (up) by default, or any pair of HSB, HSL or RGB. It works by pointer, touch and keyboard, and " +
-    "the screen reader hears the channels and the colour's name.",
+    "the screen reader hears the channels and the color's name.",
 
   install: 'import {ColorArea} from "@aurea-uds/react";',
 
   features: [
-    "The value is hex (#rrggbb), like the browser's colour input: value, defaultValue, onValueChange, onValueCommitted.",
+    "The value is hex (#rrggbb), like the browser's color input: value, defaultValue, onValueChange, onValueCommitted.",
     "Arrows move one step (Shift: ten); Page Up/Down change the brightness, Home/End the saturation.",
-    "Two hidden range inputs, one per axis, announced as a 2D slider, with the colour's name in the app's language.",
+    "Two hidden range inputs, one per axis, announced as a 2D slider, with the color's name in the app's language.",
     "colorSpace, xChannel and yChannel choose the pair: hue and saturation in HSL, red and blue in RGB…",
     "showDots draws a grid of dots over the area, to see the position.",
-    "Dragging to grey keeps the hue: the area does not jump to red.",
+    "Dragging to gray keeps the hue: the area does not jump to red.",
   ],
 
   examples: [
     {
-      title: "Pick a colour",
+      title: "Pick a color",
       description: "Drag, tap or use the arrows.",
       code: `<ColorArea defaultValue="#0485f7" aria-label="Fill" />`,
       embed: true,
@@ -59,13 +59,14 @@ export default {
       render: () => h("div", {style: coluna}, h(ColorArea, {defaultValue: "#7c3aed", showDots: true, "aria-label": "Fill"})),
     },
     {
-      title: "Colour spaces and channels",
+      title: "Color spaces and channels",
       description: "Any pair of channels, and the third one stays fixed: hue and saturation in HSL, red and blue in RGB, hue and brightness in HSB.",
       code: `<ColorArea colorSpace="hsl" xChannel="hue" yChannel="saturation" defaultValue="hsl(200, 80%, 50%)" aria-label="HSL" />
 <ColorArea colorSpace="rgb" xChannel="red" yChannel="blue" defaultValue="rgb(120, 40, 220)" aria-label="RGB" />
 <ColorArea xChannel="hue" yChannel="brightness" defaultValue="#16a34a" aria-label="HSB" />`,
       embed: true,
-      render: () => h("div", {style: {display: "flex", flexWrap: "wrap", gap: "var(--space-6)"}},
+      // A área pede 100% da largura: sem largura na grade em volta, ela saía com 48, e a de seis, com zero.
+      render: () => h("div", {style: {display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(9rem, 1fr))", gap: "var(--space-6)", width: "min(100%, 32rem)"}},
         h(ColorArea, {colorSpace: "hsl", xChannel: "hue", yChannel: "saturation", defaultValue: "hsl(200, 80%, 50%)", "aria-label": "HSL"}),
         h(ColorArea, {colorSpace: "rgb", xChannel: "red", yChannel: "blue", defaultValue: "rgb(120, 40, 220)", "aria-label": "RGB"}),
         h(ColorArea, {xChannel: "hue", yChannel: "brightness", defaultValue: "#16a34a", "aria-label": "HSB"})),
@@ -79,22 +80,22 @@ export default {
     {
       title: "With the value",
       description: "Controlled: the swatch and the code follow the area.",
-      code: `const [colour, setColour] = useState("#0485f7");
+      code: `const [color, setColor] = useState("#0485f7");
 
-<ColorArea value={colour} onValueChange={setColour} aria-label="Accent" />
-<ColorSwatch color={colour} label="Accent" />`,
+<ColorArea value={color} onValueChange={setColor} aria-label="Accent" />
+<ColorSwatch color={color} label="Accent" />`,
       embed: true,
       render: () => h(ComOValor),
     },
     {
       title: "Every channel on each axis",
-      description: "Two areas per colour space, so each channel shows up across and up. In each area the channel "
+      description: "Two areas per color space, so each channel shows up across and up. In each area the channel "
         + "left out is the one that stays fixed.",
       code: PARES.map((p) => `<ColorArea ${Object.entries(p).map(([k, v]) => jsxProp(k, v)).join(" ")} />`).join("\n"),
       embed: true,
       // Grade de três: numa fileira que quebra, a caixa encolhia até uma área (120) e as seis empilhavam (840 de altura,
       // mais que a moldura — bloco 1, 23/10/2026).
-      render: () => h("div", {style: {display: "grid", gridTemplateColumns: "repeat(3, auto)", justifyContent: "center", gap: "var(--space-6)"}},
+      render: () => h("div", {style: {display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(max(5.5rem, 28%), 1fr))", gap: "var(--space-6)", width: "min(100%, 32rem)"}},
         ...PARES.map((p) => h(ColorArea, {key: p["aria-label"], ...p}))),
     },
   ],

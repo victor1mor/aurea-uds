@@ -16,6 +16,7 @@ export function Example() {
     <DataGrid
       label="Members"
       filterable
+      fit
       data={[{name: "Messenger", role: "Owner"}, {name: "Analyst", role: "Editor"}]}
       columns={[
         {accessorKey: "name", header: "Name"},
@@ -38,15 +39,15 @@ import {DataGrid} from "@aurea-uds/react/data-grid";
 export function Example() {
   return (
     <>
-      <DataGrid label="Members, loading" data={members} columns={columns} state="loading" />
-      <DataGrid label="Members, error" data={members} columns={columns} state="error" />
-      <DataGrid label="Members, stale" data={members} columns={columns} state="stale" />
-      <DataGrid label="Members, partial" data={members} columns={columns} state="partial" />
-      <DataGrid label="Members, degraded" data={members} columns={columns} state="degraded" />
-      <DataGrid label="Members, offline" data={members} columns={columns} state="offline" />
-      <DataGrid label="Members, waiting_user" data={members} columns={columns} state="waiting_user" />
-      <DataGrid label="Members, waiting_approval" data={members} columns={columns} state="waiting_approval" />
-      <DataGrid label="Members, waiting_dependency" data={members} columns={columns} state="waiting_dependency" />
+      <DataGrid label="Members, loading" fit data={members} columns={columns} state="loading" />
+      <DataGrid label="Members, error" fit data={members} columns={columns} state="error" />
+      <DataGrid label="Members, stale" fit data={members} columns={columns} state="stale" />
+      <DataGrid label="Members, partial" fit data={members} columns={columns} state="partial" />
+      <DataGrid label="Members, degraded" fit data={members} columns={columns} state="degraded" />
+      <DataGrid label="Members, offline" fit data={members} columns={columns} state="offline" />
+      <DataGrid label="Members, waiting_user" fit data={members} columns={columns} state="waiting_user" />
+      <DataGrid label="Members, waiting_approval" fit data={members} columns={columns} state="waiting_approval" />
+      <DataGrid label="Members, waiting_dependency" fit data={members} columns={columns} state="waiting_dependency" />
     </>
   );
 }
@@ -60,7 +61,7 @@ dividers draws a light line between the body rows, none after the last — the f
 import {DataGrid} from "@aurea-uds/react/data-grid";
 
 export function Example() {
-  return <DataGrid label="Members, with dividers" dividers data={members} columns={columns} />;
+  return <DataGrid label="Members, with dividers" fit dividers data={members} columns={columns} />;
 }
 ```
 
@@ -84,7 +85,7 @@ stickyHeader="page" keeps the header under whatever stays fixed at the top of th
 import {DataGrid} from "@aurea-uds/react/data-grid";
 
 export function Example() {
-  return <DataGrid label="Devices, header pinned to the page" stickyHeader="page" data={devices} columns={columns} />;
+  return <DataGrid label="Devices, header pinned to the page" fit stickyHeader="page" data={devices} columns={columns} />;
 }
 ```
 
@@ -104,7 +105,7 @@ export function Example() {
 
   return (
     <DataGrid
-      label="Invoices" data={rows} columns={columns}
+      label="Invoices" fit data={rows} columns={columns}
       rowCount={total} pageSize={8} filterable
       manualSorting manualFiltering manualPagination
       sorting={sorting} onSortingChange={setSorting}
@@ -131,7 +132,7 @@ export function Example() {
   return (
     <>
       <DataGrid
-        label="Devices" data={devices} columns={columns}
+        label="Devices" fit data={devices} columns={columns}
         hideableColumns={choose}
         resizableColumns={resize}
         onColumnVisibilityChange={(visibility) => save(visibility)}

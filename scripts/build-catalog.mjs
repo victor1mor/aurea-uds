@@ -20,11 +20,13 @@ import * as A from "../packages/react/dist/index.js";
 import {highlightCode} from "../packages/react/dist/code-highlight.js";
 // As tabelas do site são `DataGrid` (S-02, 05/11/2026: "tudo que existe no site de table vira datagrid").
 import {gradeDoSite} from "../apps/catalog/site-b/comum/grade-montagem.mjs";
-import {tituloInteiro} from "../apps/catalog/site-b/comum/titulo.mjs";
+import {partido, tituloInteiro} from "../apps/catalog/site-b/comum/titulo.mjs";
 import {MARKER, required, pageType} from "./page-model.mjs";
 import {serialize} from "./token-value.mjs";
 import {medirCatalogo, medirNativo, MODELO_DA_RODADA} from "./catalogo-fiel.mjs";
 import {lerDoc, lerLinha, paraTexto} from "./docs-markdown.mjs";
+// A descrição de cada página, no `<head>` (item 48): sai da abertura que a página já tem.
+import {descricaoDaPagina} from "./apresentacao.mjs";
 import {linearSrgbParaHex, oklchParaLinearSrgb} from "./cor-oklch.mjs";
 import {portasDaWeb, portasDoNativo, linhasDeImport} from "./portas-dos-exemplos.mjs";
 // AUR-016: com `AUREA_SITE_PACOTES`, a Aurea vem do pacote instalado (o `scripts/aurea-instalada.mjs`), e não do checkout.
@@ -310,7 +312,7 @@ for (const file of existsSync(patternsDir) ? readdirSync(patternsDir).filter(f =
   const component = file.replace(".mjs", "");
   if (!fichas.some(x => x.name === component))
     throw new Error(`content/patterns/${file}: "${component}" não é o name de nenhuma ficha do registry`);
-  mod.default.forEach((p, idx) => patterns.push({...p, component, idx, slug: `pattern-${slug(component)}-${slug(p.name)}`}));
+  mod.default.forEach((p, idx) => patterns.push({...p, component, idx, slug: `pattern-${slug(component)}-${p.endereco ?? slug(p.name)}`}));
 }
 // OS ARQUIVOS COM MOTOR (bloco 1, o 3-C/3-D): o padrão ou o bloco que importa um motor pesado (o gráfico, a grade, o
 // editor, o mapa, o QR) acende com o `live-motores.js`, e a entrada leve (`live/main.tsx`) o deixa de fora — senão o
@@ -486,13 +488,16 @@ function arquivoInteiro(code, pacote) {
   if (corpo.filter(l => /^\S/.test(l) && !/^(?:[)\]}>]|\/>|<\/)/.test(l)).length > 1 || !/^\s*</.test(corpo[0])) corpo = ["<>", ...corpo.map(l => `  ${l}`), "</>"];
   const volta = corpo.length === 1 ? [`  return ${corpo[0]};`] : ["  return (", ...corpo.map(l => `    ${l}`), "  );"];
   const texto = code;
+  // Onde os nomes se procuram: sem o comentário, sem o texto escrito entre tags ("Toggle theme") e sem o valor em texto de uma
+  // constante — palavra igual ao nome de uma peça não é uso dela, e o import sobrava (item 36).
+  const lido = code.replace(/(^|\s)\/\/.*$/gm, "$1").replace(/=\s*(["'])(?:(?!\1)[^\\\n]|\\.)*\1/g, "= \"\"").replace(/(?<!=)>([^<>{}();=]*)</g, "><");
   // Os nomes: as peças (tags) e todo nome solto que uma porta exporta ou que é gancho do React — menos o que o próprio
   // trecho declara (`function FocusMode`, `const toast`).
   const declarados = new Set([...texto.matchAll(/(?:function|class|const|let|var|type|interface)\s+([A-Za-z_$][\w$]*)/g)].map(m => m[1]));
   for (const m of texto.matchAll(/(?:const|let|var)\s*[\[{]([^\]}=]*)[\]}]\s*=/g)) for (const n of m[1].split(",")) { const x = n.split(":").pop().trim(); if (x) declarados.add(x); }
   // A tag, e não o argumento de tipo (`useRef<HTMLDivElement>`): antes do `<` de uma tag não vem nome.
-  const tags = [...texto.matchAll(/(?<![\w$])<([A-Z][A-Za-z0-9]*)/g)].map(m => m[1]);
-  const soltos = [...texto.matchAll(/(?<![.\w$"'`])([A-Za-z_$][\w$]*)\b(?!\s*:(?!:))/g)].map(m => m[1])
+  const tags = [...lido.matchAll(/(?<![\w$])<([A-Z][A-Za-z0-9]*)/g)].map(m => m[1]);
+  const soltos = [...lido.matchAll(/(?<![.\w$"'`])([A-Za-z_$][\w$]*)\b(?!\s*:(?!:))/g)].map(m => m[1])
     .filter(n => PORTAS[alvo].has(n) || GANCHOS_DO_REACT.includes(n) || TIPOS_DO_REACT.includes(n));
   // O estado `open` que o exemplo de janela usa e não declara (`open={open}`, `setOpen(true)`): no navegador `open` é a
   // função `window.open`, e o código copiado não compilava (AUR-013). O arquivo declara o estado, como o app faria.
@@ -505,7 +510,7 @@ function arquivoInteiro(code, pacote) {
   const doReact = [...new Set(soltos.filter(n => GANCHOS_DO_REACT.includes(n) || TIPOS_DO_REACT.includes(n)))].filter(n => !declarados.has(n) && !importadosPeloAutor.has(n)).sort();
   const pecas = [...new Set([...tags, ...soltos.filter(n => !doReact.includes(n) && !GANCHOS_DO_REACT.includes(n) && !TIPOS_DO_REACT.includes(n))])]
     .filter(n => !declarados.has(n)).sort();
-  const imports = [...doAutor, doReact.length ? `import {${doReact.join(", ")}} from "react";` : null,
+  const imports = [...doAutor, doReact.length ? `import {${doReact.map(n => TIPOS_DO_REACT.includes(n) ? `type ${n}` : n).join(", ")}} from "react";` : null,
     importsDe(pecas.filter(n => !importadosPeloAutor.has(n)), alvo, `o exemplo\n${code}`)].filter(Boolean);
   // O trecho que já é um módulo (`export function`, `export default`): fica como o autor escreveu, com os imports completos.
   if (/^export\s/m.test(code)) return [...imports, "", code.trim()].join("\n");
@@ -719,7 +724,9 @@ const embeds = [];
 // componente escreviam o mesmo arquivo e um sobrescrevia o outro, calado.
 // `alturaFixa` (06/11/2026, ADR-0093): a moldura cresce até o conteúdo dela caber; a que mostra a ROLAGEM de propósito
 // (a barra sempre à vista) fica na altura de sempre.
-function embedPreview(chave, render, rotulo = chave, alvo = null, layoutProprio = false, tituloProprio = false, alturaFixa = false) {
+// `tela` (item 55 da prontidão da 1.0, 30/12/2026): o exemplo que é a TELA de um app de computador. A moldura tem 1280 de largura, a
+// partir de onde a lateral abre inteira, e encolhe para caber na caixa (`site-b/css/_larga.css`).
+function embedPreview(chave, render, rotulo = chave, alvo = null, layoutProprio = false, tituloProprio = false, alturaFixa = false, tela = false) {
   const arquivo = `embeds/${slug(chave)}.html`;
   embeds.push([arquivo, `<!doctype html>
 <html lang="en" data-theme="dark">
@@ -753,6 +760,12 @@ ${tituloProprio ? "" : `<header><h1 class="sr-only">${rotulo} preview</h1></head
 // O tema não atravessa documento, e em file:// este iframe é de outra origem — ler o pai seria
 // proibido. Então ele PEDE o tema por mensagem, e o catalog.js responde (e reenvia ao trocar).
 addEventListener("message", e => { if (!e.data) return; if (e.data.aureaTheme) document.documentElement.dataset.theme = e.data.aureaTheme; if (e.data.aureaBrand !== undefined) { if (e.data.aureaBrand) document.documentElement.dataset.brand = e.data.aureaBrand; else delete document.documentElement.dataset.brand; } });
+// Aberta sozinha, numa aba (o "Open full size", item 55), não há página em volta para responder: lê a escolha guardada pelo site.
+if (parent === window) try {
+  const guardado = localStorage.getItem("aurea-theme"), marca = localStorage.getItem("aurea-brand");
+  if (guardado) document.documentElement.dataset.theme = guardado === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : guardado;
+  if (marca) document.documentElement.dataset.brand = marca;
+} catch (err) {}
 parent.postMessage({aureaThemeRequest: 1}, "*");
 // A ALTURA DO CONTEÚDO (06/11/2026, ADR-0093). A moldura tinha a altura da caixa, e o que passava dela era cortado: o
 // AppShell (366 numa de 270), o BottomNav (405), a abertura de página (668), a lista da Sidebar que rola por dentro. Quem
@@ -784,8 +797,10 @@ parent.postMessage({aureaThemeRequest: 1}, "*");
 </script></body>
 </html>
 `]);
-  return () => h("iframe", {className: "demo-frame", src: `./${arquivo}`, title: `${rotulo} preview`, loading: "lazy",
-    ...(alturaFixa ? {"data-altura": "fixa"} : {})});
+  const moldura = () => h("iframe", {className: "demo-frame", src: `./${arquivo}`, title: `${rotulo} preview`, loading: "lazy",
+    ...(alturaFixa ? {"data-altura": "fixa"} : {}), ...(tela ? {"data-tela": "", "data-altura": "conteudo"} : {})});
+  // A caixa em volta é do site: é nela que a largura se mede e a sobra se apara.
+  return tela ? () => h("div", {className: "tela-de-app"}, moldura()) : moldura;
 }
 
 // ── página de UM componente ───────────────────────────────────────────────────
@@ -940,7 +955,7 @@ function componentsIndex(lado = "web") {
         ? `Every one of the ${total} pieces of @aurea-uds/native, the React Native package — each page runs it through react-native-web.`
         : `Explore the full list of ${total} components, rendered with the Aurea components themselves.`),
       h("div", {className: "cat-busca"},
-        h(A.SearchField, {size: "lg", className: "cat-campo", "aria-label": "Find a component", placeholder: "Find a component — try “tab”, “date” or “agent”",
+        h(A.SearchField, {size: "lg", className: "cat-campo", "aria-label": "Find a component", placeholder: "Find a component, like “tab”",
           "data-cat-busca": "", autoComplete: "off"}),
         // A chave Grade | Lista: a pele da "SegmentedControl" (lg, sem o fio) com botões de ligar — a página não hidrata a
         // peça (ela carrega só o "search.js"), e o grupo de dois botões com "aria-pressed" funciona sem React.
@@ -965,7 +980,7 @@ function componentsIndex(lado = "web") {
         previa ? h("div", {className: "cat-previa-torta", inert: true, dangerouslySetInnerHTML: {__html: previa}})
           : h("div", {className: "cat-previa-torta cat-previa-icone"}, h(A.Icon, {name: f.icon || "cube", size: "xl"}))),
       h("span", {className: "cat-ini", "data-cor": fam.cor, "aria-hidden": "true"}, f.name.slice(0, 1)),
-      h("a", {className: "cat-nome", href: f.href}, f.name),
+      h("a", {className: "cat-nome", href: f.href}, ...partido(h, f.name)),
       h("span", {className: "cat-da-familia"}, fam.cat),
       selo ? h(A.Badge, {size: "xs", tone: selo === "New" ? "primary" : "neutral"}, selo) : null,
       h(A.Icon, {name: "arrow-right", size: "sm", className: "cat-seta"}));
@@ -1473,6 +1488,9 @@ const relacionados = list => [...new Set(list || [])].map(u => {
 // As peças que um padrão, um bloco ou uma receita usa, cada uma pela porta dela (AUR-009: o `Chart` saía da raiz).
 const importLine = list => importsDe([...new Set(list || [])].filter(u => fichas.some(x => x.name === u)), "web", `importLine(${(list || []).join(", ")})`);
 
+// O padrão que é a tela de um app: a página dele nasce larga, e a moldura tem a largura de um computador (item 55).
+const telaDeApp = p => p.embed === true && (p.component === "AppShell" || p.tela === true);
+
 function patternPage(p, i) {
   return itemPage({
     title: p.name, lede: p.description,
@@ -1498,7 +1516,7 @@ function patternPage(p, i) {
       // padrão eram HTML morto — o botão de recolher a lateral não respondia (bloco 1, 25/10/2026).
       : p.embed ? embedPreview(p.slug, p.render, p.name,
           {componente: `padrao/${p.component}.${p.idx}`, indice: 0, motor: ARQUIVOS_COM_MOTOR.has(`patterns/${p.component}`)},
-          p.layoutProprio === true, p.tituloProprio === true, p.alturaFixa === true)
+          p.layoutProprio === true, p.tituloProprio === true, p.alturaFixa === true, telaDeApp(p))
       : p.render, code: p.code, description: p.note,
       // A PARTE VIVA (bloco 1, o 3-C): a caixa do padrão acende como a do componente, pela chave `padrao/<Arquivo>.<n>`.
       vivo: p.embed ? null : {componente: `padrao/${p.component}.${p.idx}`, indice: 0, motor: ARQUIVOS_COM_MOTOR.has(`patterns/${p.component}`)}},
@@ -2361,6 +2379,8 @@ const chrome = `
 @media (prefers-reduced-motion:reduce) { .cat-previa-torta { transition:none; } }
 .cat-previa-icone { color:var(--muted-foreground); }
 .cat-ini, .cat-da-familia { display:none; }
+/* O código no meio da frase (item 41): a letra de código da Aurea, quebrando antes de passar da borda. */
+.crase { font-family:var(--font-code); overflow-wrap:anywhere; }
 .cat-nome { grid-column:1 / 3; min-inline-size:0; overflow-wrap:anywhere; padding-inline:var(--space-2); color:var(--foreground); font-weight:var(--weight-semibold); text-decoration:none; }
 .cat-nome::after { content:""; position:absolute; inset:0; border-radius:var(--radius-card); }
 .cat-nome:focus-visible { outline:none; }
@@ -2379,6 +2399,12 @@ const chrome = `
 [data-vista="list"] .cat-ini { display:grid; place-items:center; inline-size:var(--space-10); block-size:var(--space-10); border-radius:var(--radius-full); font-weight:var(--weight-semibold); }
 [data-vista="list"] .cat-nome { grid-column:auto; padding:0; }
 [data-vista="list"] .cat-nome::after { border-radius:var(--radius-full); }
+/* NO CELULAR (item 49): a seta, que só aparece com o mouse, guardava 24 da linha, e o nome partia no meio da palavra
+   ("DropdownMe / nu"). Sem ela o nome tem a largura toda, e o que ainda não cabe quebra entre as palavras (o ponto de quebra do nome). */
+@media (width < 40em) {
+  [data-vista="grid"] .cat-seta { display:none; }
+  [data-vista="grid"] .cat-cartao:not(:has(> .badge)) > .cat-nome { grid-column:1 / -1; }
+}
 [data-vista="list"] .cat-da-familia { display:block; color:var(--muted-foreground); font-size:var(--text-sm); }
 [data-vista="list"] .cat-seta { opacity:1; }
 .cat-ini[data-cor="blue"] { background:var(--category-blue-bg); color:var(--category-blue); }
@@ -2546,7 +2572,7 @@ const chrome = `
 .intro-pacote-topo { display:flex; align-items:center; gap:var(--space-3); }
 .intro-pacote-nome { font-family:var(--font-code); font-size:var(--text-sm); font-weight:var(--weight-semibold); }
 .intro-pacote p { flex:1; }
-.intro-instalar { display:flex; align-items:center; gap:var(--space-2); padding:var(--space-1) var(--space-1) var(--space-1) var(--space-3);
+.intro-instalar { display:flex; align-items:center; gap:var(--space-1); padding:var(--space-1) var(--space-1) var(--space-1) var(--space-3);
   border-radius:var(--radius-full); background:var(--background); }
 .intro-instalar code { flex:1; min-inline-size:0; overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-family:var(--font-code);
   font-size:var(--text-xs); font-weight:var(--weight-medium); }
@@ -2794,6 +2820,8 @@ const alturaDaJanela = doc => {
 };
 const ajustaMoldura = f => {
   if (f.dataset.altura === "fixa") return;
+  // A moldura-tela (\`data-tela\`) na largura de computador tem a altura de uma tela, como no app: quem rola é o que está dentro.
+  if (f.hasAttribute("data-tela") && f.offsetWidth >= 1280) { f.style.blockSize = ""; return; }
   let doc;
   try { doc = f.contentDocument; } catch (err) { return; }
   const alto = f.clientHeight;
@@ -3137,6 +3165,40 @@ const indiceDaBusca = [
   ...blocks.map(b => ({label: b.name, href: `${b.slug}.html`, group: "Blocks", description: resumo(b.description)})),
   ...archetypeIds.map(id => ({label: recipeTitle(id), href: `recipe-${slug(id)}.html`, group: "Recipes"})),
 ];
+// OS APELIDOS (item 53, 29/12/2026): as palavras que quem vem de outro lugar digita e que não estão no nome da página.
+// A busca as lê e não as mostra (`keywords` da `CommandPalette`). Curta e escrita à mão, pelo NOME da entrada; o nome que
+// não existe mais, ou que passou a existir duas vezes, para a montagem. "figma" e "rating" não têm página
+// própria: levam à mais perto (os tokens no formato DTCG, o guia de estilo e o `RadioGroup`, o jeito de fazer uma nota).
+const APELIDOS_DA_BUSCA = {
+  "Accessibility": ["a11y", "screen reader"],
+  "All Releases": ["changelog", "release notes"],
+  "Breadcrumb": ["breadcrumbs"],
+  "Button": ["buton"],
+  "Calendar": ["calender"],
+  "Combobox": ["typeahead", "autocomplete"],
+  "ConfirmDialog": ["modal"],
+  "DatePicker": ["date picker"],
+  "Dialog": ["modal", "popup"],
+  "FileInput": ["file upload", "drag and drop", "dropzone"],
+  "Frameworks": ["nextjs"],
+  "Introduction": ["github", "license"],
+  "MultiCombobox": ["multiselect", "multi-select"],
+  "RadioGroup": ["rating"],
+  "Sign-in panel": ["login", "log in"],
+  "Skeleton": ["loader"],
+  "SortableList": ["drag and drop"],
+  "Spinner": ["loader", "loading"],
+  "Stepper": ["wizard"],
+  "Theming": ["css variables"],
+  "Toast": ["snackbar"],
+  "Tokens": ["css variables", "figma"],
+  "useToast": ["snackbar"],
+};
+for (const [nome, palavras] of Object.entries(APELIDOS_DA_BUSCA)) {
+  const achadas = indiceDaBusca.filter(e => e.label === nome);
+  if (achadas.length !== 1) throw new Error(`build-catalog: o apelido da busca "${nome}" casa com ${achadas.length} entradas`);
+  achadas[0].keywords = palavras;
+}
 write(join(outDir, "assets/search-index.js"), `window.AUREA_SEARCH = ${JSON.stringify(indiceDaBusca)};\n`);
 
 // O tema escolhido tem de valer na PRÓXIMA página, e o catálogo são 206 documentos: cada link é
@@ -3201,8 +3263,13 @@ const site = {importLine, importDe, importsDe, nomeDoComponente, arquivoInteiro,
   cabecaDaPagina, anteriorProximo, textoParaCopiar, vizinhos, demoBlock, blocoDeTile, secaoB, identidade, razaoDoTexto,
   contrasteEntre, hexDoToken, tokensDoc, fichas, componentes, fichasDeHook, familiasDeComponentes, linhasDeVersao, regrasDirRtl, docs, DOCS, releases, patterns, blocks, archetypeIds, recipeTitle, contract,
   nativos, paginaNativa, componentsIndex, docPage, componentPage, releasesPage, releasePage, patternsIndex,
-  patternPage, blocksIndex, blockPage, recipesIndex, recipePage, hooksPage, tokensPage, introducaoB};
+  patternPage, telaDeApp, blocksIndex, blockPage, recipesIndex, recipePage, hooksPage, tokensPage, introducaoB};
 const pagina = (chave, padrao, ...args) => siteBPaginas[chave] ? siteBPaginas[chave](site, ...args) : padrao(...args);
+
+// CADA PÁGINA COM UM TÍTULO SÓ DELA (item 48): cinco pares tinham o mesmo (o índice da web e o do nativo, e quatro
+// padrões com o mesmo nome em peças diferentes). O padrão que repete o nome leva a peça entre parênteses.
+const nomesRepetidos = new Set(patterns.map(p => p.name).filter((n, i, todos) => todos.indexOf(n) !== i));
+const tituloDoPadrao = p => nomesRepetidos.has(p.name) ? `${p.name} (${p.component})` : p.name;
 
 // As páginas são montadas ANTES de escrever, porque o sprite é medido no HTML de todas elas.
 // ADR-0067: o `index.html` é o Início; o catálogo de componentes mora em `components.html`; a
@@ -3212,7 +3279,7 @@ const paginas = [
   ...docs.map(d => [d.arquivo, pageHtml(d.title, d.arquivo, pagina(d.nome, d.nome === "introduction" ? introducaoB : docPage, d), "start")]),
   ["releases.html", pageHtml("All Releases", "releases.html", pagina("releases", releasesPage), "releases")],
   ["saude.html", pageHtml("Health", "saude.html", saudePage(), "releases")],
-  ["native.html", pageHtml("All Components", "native.html", nativeIndex(), "native")],
+  ["native.html", pageHtml("All Components (React Native)", "native.html", nativeIndex(), "native")],
   ...nativos.map(n => [paginaNativa(n), pageHtml(`${n} (React Native)`, paginaNativa(n), nativePage(n), "native")]),
   ...releases.map(r => [r.arquivo, pageHtml(`${r.title} release notes`, r.arquivo, pagina("release", releasePage, r), "releases")]),
   ["components.html", pageHtml("All Components", "components.html", componentsIndex())],
@@ -3221,7 +3288,7 @@ const paginas = [
   ["recipes.html", pageHtml("Recipes", "recipes.html", pagina("recipes", recipesIndex), "recipes")],
   ["hooks.html", pageHtml("Hooks", "hooks.html", pagina("hooks", hooksPage), "hooks")],
   ["tokens.html", pageHtml("Tokens", "tokens.html", pagina("tokens", tokensPage), "tokens")],
-  ...patterns.map((p, i) => [`${p.slug}.html`, pageHtml(p.name, `${p.slug}.html`, pagina("pattern", patternPage, p, i), "patterns")]),
+  ...patterns.map((p, i) => [`${p.slug}.html`, pageHtml(tituloDoPadrao(p), `${p.slug}.html`, pagina("pattern", patternPage, p, i), "patterns")]),
   ...blocks.map((b, i) => [`${b.slug}.html`, pageHtml(b.name, `${b.slug}.html`, pagina("block", blockPage, b, i), "blocks")]),
   ...archetypeIds.map((id, i) => [`recipe-${slug(id)}.html`,
     pageHtml(recipeTitle(id), `recipe-${slug(id)}.html`, pagina("recipe", recipePage, id, contract.applicationPatterns.archetypes[id], i, archetypeIds), "recipes")]),
@@ -3368,7 +3435,37 @@ const estadosVivos = ["light", "dark", "system"].map(tema =>
       {value: "dark", label: "Dark", icon: "moon"}, {value: "system", label: "System", icon: "monitor"}]}),
     h(A.IconButton, {icon: "list", label: "Menu"}), h(A.Button, {leadingIcon: "magnifying-glass"}, "Search"))));
 const spriteInline = spriteFor([...paginas, ...embeds].map(([, html]) => html).concat(estadosVivos));
-for (const [file, html] of [...paginas, ...embeds]) write(join(outDir, file), html.replace(SPRITE_SLOT, spriteInline));
+// A DESCRIÇÃO NO `<head>` (item 48): a abertura de cada página. A mesma peça no nativo, e o mesmo padrão em duas peças,
+// ganham um fim que os distingue — sem isso duas páginas diriam a mesma frase. A página sem abertura PARA a montagem.
+const fimDaDescricao = new Map([...nativos.map(n => [paginaNativa(n), "For React Native."]),
+  ...patterns.map(p => [`${p.slug}.html`, `A ${p.component} pattern.`])]);
+for (const [i, [file, html]] of paginas.entries()) {
+  const descricao = file === "404.html" ? "The address may be mistyped, or the page moved."
+    : descricaoDaPagina(html, fimDaDescricao.get(file));
+  if (!descricao) throw new Error(`${file}: a página não tem a frase de abertura de onde sai a descrição dela`);
+  paginas[i] = [file, html.replace("</title>\n", () => `</title>\n<meta name="description" content="${descricao}">\n`)];
+}
+// A CRASE NO MEIO DA FRASE VIRA CÓDIGO (item 41 da prontidão da 1.0, 30/12/2026): as descrições das fichas, dos padrões e das versões
+// escrevem o código entre crases, e a crase saía crua na tela em 127 páginas. Aqui, num lugar só, o trecho vira `<code>`. Fica de fora o que
+// já é código, o script, o desenho e a caixa viva (o React a refaz, e ela é da peça).
+const SEM_CRASE = new Set(["code", "pre", "kbd", "script", "style", "title", "svg", "textarea", "option"]);
+const VAZIAS = new Set(["area", "base", "br", "col", "hr", "img", "input", "link", "meta", "source", "track", "wbr"]);
+function crasesEmCodigo(html) {
+  const fora = [];
+  return html.replace(/<!--[\s\S]*?-->|<(script|style)\b[\s\S]*?<\/\1>|<(\/?)([a-zA-Z][\w-]*)((?:"[^"]*"|'[^']*'|[^'">])*)>|[^<]+/g, (m, cru, fecha, nome, resto) => {
+    if (cru || m.startsWith("<!--")) return m;
+    if (nome) {
+      const n = nome.toLowerCase();
+      if (fecha) { if (fora.length && fora.at(-1).n === n && --fora.at(-1).nivel === 0) fora.pop(); return m; }
+      if (VAZIAS.has(n) || resto.endsWith("/")) return m;
+      if (fora.length) { if (fora.at(-1).n === n) fora.at(-1).nivel++; }
+      else if (SEM_CRASE.has(n) || /\sdata-vivo=/.test(resto)) fora.push({n, nivel: 1});
+      return m;
+    }
+    return fora.length ? m : m.replace(/`([^`\n]+)`/g, "<code class=\"crase\">$1</code>");
+  });
+}
+for (const [file, html] of [...paginas, ...embeds]) write(join(outDir, file), crasesEmCodigo(html).replace(SPRITE_SLOT, spriteInline));
 // Os arquivos para assistentes de IA (SITE-06), ao lado das páginas.
 // O "VIEW AS MARKDOWN" EM TODA PÁGINA QUE TEM O MENU (S-03, 05/11/2026): as páginas que não entram no `llms.txt` (as do
 // nativo, Releases, Tokens, Health) também ganham o `.md` ao lado, com o texto do "Copy Markdown" — o item do menu abria

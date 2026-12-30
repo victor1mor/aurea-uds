@@ -2,7 +2,7 @@
 
 - **Data:** 17/08/2026
 - **Estado:** aceita
-- **Fecha:** o §4.1 do [`CONSUMIDOR-1.md`](../docs/CONSUMIDOR-1.md) — a lacuna estrutural
+- **Fecha:** o §4.1 do `CONSUMIDOR-1.md` (fora do repositório) — a lacuna estrutural
 - **Autoria:** medição do Opus, sob autorização explícita do Victor em 17/08/2026
 
 ## Contexto

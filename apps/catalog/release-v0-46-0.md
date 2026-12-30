@@ -7,14 +7,14 @@ Four components gain a style prop, and every default stays as it was: nothing ch
 ## Look and feel
 
 - **The bottom bar has one height in every shape.** With `circle`, `circle-raised`, `circle-outline` and `capsule`, the circle and the capsule are 28 high instead of 32 and reach 2 past the item, above and below; with `circle-bold`, the disc no longer has a minimum height. Every bar is now as high as the `none` one.
-- **On React Native, the timeline rail** uses the `input` colour, as on the web since 0.45.0.
+- **On React Native, the timeline rail** uses the `input` color, as on the web since 0.45.0.
 
 ## New
 
 - **`pressedStyle`** on `Toggle`, `ToggleGroup`, `Toolbar` and `ToolbarButton`: `brand` (the default), `neutral` or `contrast`. Web only.
 - **`selectedStyle`** on `SegmentedControl`: `current` (the default), `neutral`, `contrast`, `brand`, `ring` or `dot`. Web and React Native.
 - **`variant`** on `Timeline`: `default`, `ring`, `latest`, `time` or `contrast`. Web and React Native.
-- **`currentStyle`** on `BottomNav`, the colour of the current item (the `indicator` is its shape): `current` (the default), `neutral`, `contrast`, `brand`, `ring`, `plain`, `brand-white`, `white-ring`, `brand-gradient`, `bar-ink`, `bar-ring`, `bar-plain` or `bar-light`. Floating and edge bars alike. Web and React Native. `brand-white` fails WCAG (white on the yellow measures 1.91:1).
+- **`currentStyle`** on `BottomNav`, the color of the current item (the `indicator` is its shape): `current` (the default), `neutral`, `contrast`, `brand`, `ring`, `plain`, `brand-white`, `white-ring`, `brand-gradient`, `bar-ink`, `bar-ring`, `bar-plain` or `bar-light`. Floating and edge bars alike. Web and React Native. `brand-white` fails WCAG (white on the yellow measures 1.91:1).
 - **The same choice for a whole area:** `data-pressed-style`, `data-segment-style`, `data-timeline-style` or `data-current-style` on a container, or on `<html>`, sets the style for every component inside; a component's own prop wins.
 
 ## Changed
@@ -23,7 +23,7 @@ Four components gain a style prop, and every default stays as it was: nothing ch
 
 ## The `lory` brand
 
-- **The new styles do not apply to it**; it keeps its colours. The bottom bar has the same height there too.
+- **The new styles do not apply to it**; it keeps its colors. The bottom bar has the same height there too.
 
 ## Update
 

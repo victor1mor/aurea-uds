@@ -19,7 +19,7 @@ Documentation, live examples and release notes: **[aureauds.dev](https://aureaud
 - Inter for text, Sora for headings and IBM Plex Mono for code;
 - Phosphor icons, with the filled shape on the selected item;
 - three densities: compact, comfortable and spacious;
-- every colour, radius, type and space value comes from a token;
+- every color, radius, type and space value comes from a token;
 - contrast is measured by the test suite, in both themes and every brand.
 
 ## Install
@@ -39,7 +39,7 @@ bun add @aurea-uds/react @aurea-uds/core @aurea-uds/fonts @aurea-uds/icons
 ```
 
 No React? `@aurea-uds/core` and `@aurea-uds/fonts` are enough: the core brings the stylesheet and a little
-behaviour in plain JavaScript.
+behavior in plain JavaScript.
 
 The icon set in `@aurea-uds/icons` is a static file: copy `dist/aurea-icons.svg` to where your app serves
 files and point the `AureaProvider` to it.
@@ -71,7 +71,7 @@ With a bundler, prefer the entry points: `import "@aurea-uds/fonts/css"` and `"@
 
 ## Use in React
 
-Requires React 19 or newer: components take `ref` as a regular prop, which is React 19 behaviour.
+Requires React 19 or newer: components take `ref` as a regular prop, which is React 19 behavior.
 
 Wrap the application in `AureaProvider`. It provides the default strings, tells the components where the
 icon sprite is, and mounts what tooltips and toasts use.
@@ -82,7 +82,7 @@ import "@aurea-uds/fonts/css"; // before the core
 import "@aurea-uds/core/css";
 
 export default function App() {
-  return <AureaProvider><Screen /></AureaProvider>;
+  return <AureaProvider><Button variant="primary">Save</Button></AureaProvider>;
 }
 ```
 
@@ -216,7 +216,7 @@ The numbers below are generated from the repository; the full figures are in [ST
 - `packages/tokens`: the tokens in the DTCG 2025.10 format, with Aurea's reference profile (see its README), and the generated CSS;
 - `packages/fonts`: Inter, Sora and IBM Plex Mono (WOFF2) and `fonts.css`; and, for React Native, the same three as static TTF, one file per weight;
 - `packages/contracts`: the project contract and the registry (one record per component);
-- `packages/core`: the generated CSS (tokens and components) and the plain JavaScript behaviour;
+- `packages/core`: the generated CSS (tokens and components) and the plain JavaScript behavior;
 - `packages/icons`: the Phosphor icon sprite;
 - `packages/react`: the React components, typed;
 - `packages/native`: the React Native components;

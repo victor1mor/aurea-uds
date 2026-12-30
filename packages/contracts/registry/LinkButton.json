@@ -47,7 +47,7 @@
       "name": "tone",
       "type": "AureaButtonTone",
       "default": "—",
-      "description": "What the colour means."
+      "description": "What the color means."
     },
     {
       "name": "size",

@@ -5,17 +5,19 @@ Brand on the left, actions on the right, and nothing in between that belongs to 
 ## Usage
 
 ```tsx
-import {Header, IconButton} from "@aurea-uds/react";
+import {Avatar, Cluster, Header, ThemeToggle} from "@aurea-uds/react";
 ```
 
 ```tsx
-import {Header, IconButton, SearchField} from "@aurea-uds/react";
+import {Avatar, Cluster, Header, ThemeToggle} from "@aurea-uds/react";
 
 export function Example() {
   return (
     <Header brand={<strong>Aurea UDS</strong>}>
-      <SearchField aria-label="Search" placeholder="Search…" />
-      <IconButton icon="sun" label="Switch to light" onClick={toggleTheme} />
+      <Cluster gap="3">
+        <ThemeToggle />
+        <Avatar alt="Ana Costa" fallback="AC" size="sm" />
+      </Cluster>
     </Header>
   );
 }

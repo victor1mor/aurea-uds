@@ -34,7 +34,7 @@ describe("E15 · o disco do `circle-bold` alarga com o nome", () => {
 
 describe("a folha de baixo sobe com o teclado", () => {
   it("a `BottomSheet` aberta fica dentro do `KeyboardAvoiding`", () => {
-    render(<AureaProvider><BottomSheet open title="Novo veículo" onClose={() => {}}><Text>campo</Text></BottomSheet></AureaProvider>);
+    render(<AureaProvider><BottomSheet open title="Novo projeto" onClose={() => {}}><Text>campo</Text></BottomSheet></AureaProvider>);
     const casca = __instancias("KeyboardAvoidingView");
     expect(casca).toHaveLength(1);
     // A casca ocupa a tela: a folha encosta embaixo dela e sobe quando ela encolhe. ~~O fundo escuro É a casca~~ → desde o

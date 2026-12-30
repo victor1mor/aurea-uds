@@ -138,10 +138,14 @@ export function TabelaDeFrete() {
 export function EscalaDeNota() {
   const [score, setScore] = useState("");
   return cartao("26rem",
-    h(RadioGroup, {label: "How easy was the setup?", orientation: "horizontal", value: score, onValueChange: setScore},
-      ...["1", "2", "3", "4", "5"].map((n) => h(RadioGroup.Item, {key: n, value: n, label: n, labelHidden: true}))),
-    h(Cluster, {style: {justifyContent: "space-between"}}, h(Text, {color: "muted"}, "Very hard"), h(Text, {color: "muted"}, "Very easy")),
-    h(Text, {"aria-live": "polite"}, score ? `You chose ${score} of 5.` : "Choose a number."));
+    h(Text, {weight: "semibold"}, "How easy was the setup?"),
+    // A legenda na largura das bolinhas: numa fileira do cartão inteiro, "Very easy" ficava longe da última.
+    h("div", {style: {display: "grid", gap: "var(--space-2)", width: "fit-content"}},
+      h(RadioGroup, {label: "How easy was the setup?", labelHidden: true, orientation: "horizontal", value: score, onValueChange: setScore},
+        ...["1", "2", "3", "4", "5"].map((n) => h(RadioGroup.Item, {key: n, value: n, label: n, labelHidden: true}))),
+      h(Cluster, {style: {justifyContent: "space-between"}},
+        h(Text, {color: "muted"}, "Very hard"), h(Text, {color: "muted"}, "Very easy"))),
+    h(Text, {"aria-live": "polite"}, score ? `You chose ${score} of 5.` : "Nothing chosen yet."));
 }
 
 // ── Select: o plano, que o envio exige ─────────────────────────────────────────────────────────────────────────────────
@@ -181,10 +185,10 @@ export function FormatacaoTravada() {
 
 // ── ColorPicker: a cor da marca travada ────────────────────────────────────────────────────────────────────────────────
 export function CorTravada() {
-  const [colour, setColour] = useState("#0485f7");
+  const [color, setColor] = useState("#0485f7");
   const [locked, setLocked] = useState(true);
   return cartao("24rem",
-    h(ColorPicker, {label: "Brand colour", value: colour, onValueChange: setColour, disabled: locked}),
-    h(Switch, {label: "Lock the brand colour", checked: locked, onCheckedChange: setLocked}),
-    h(Text, {color: "muted"}, `The buttons use ${colour}.`));
+    h(ColorPicker, {label: "Brand color", value: color, onValueChange: setColor, disabled: locked}),
+    h(Switch, {label: "Lock the brand color", checked: locked, onCheckedChange: setLocked}),
+    h(Text, {color: "muted"}, `The buttons use ${color}.`));
 }

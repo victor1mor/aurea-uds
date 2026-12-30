@@ -37,11 +37,11 @@ export default {
     height: "Height of the drawing in dp. The default, 220, is the web's chart height.",
     yTicks: "How many marks the y axis gets. The range is split into equal parts, from zero when every value is positive.",
     formatValue: "Turns a value into text: on the axis, in the selection and in the list of values.",
-    showLegend: "Shows the legend with one series. With two or more it is always on and does not turn off: the chart colours are one blue ramp, and the names separate them.",
+    showLegend: "Shows the legend with one series. With two or more it is always on and does not turn off: the chart colors are one blue ramp, and the names separate them.",
     showValues: "Writes the selected point's values in text under the drawing. On by default.",
     onSelect: "Called with the label's index when a point is touched.",
     selectedIndex: "A point lit without a touch — for a preview or a screen with no finger.",
-    endDot: "A dot on the last value of each line, ringed in the surface colour. It appears when the line finishes drawing, and moves with it when the data change.",
+    endDot: "A dot on the last value of each line, ringed in the surface color. It appears when the line finishes drawing, and moves with it when the data change.",
     style: "Style for the outer View.",
     testID: "Test id of the root; the drawing gets `<testID>-svg`.",
   },
@@ -58,7 +58,7 @@ export default {
       peca: v => grafico({mark: v, label: `Visits this week, ${v}`})}),
     {
       title: "Two series",
-      description: "With two or more series the legend is always there: colour is never the only thing that tells them apart.",
+      description: "With two or more series the legend is always there: color is never the only thing that tells them apart.",
       code: `<Chart mark="bar" label="Visits, this week and last" labels={labels} series={[
   {name: "This week", data: [12, 19, 15, 24, 21]},
   {name: "Last week", data: [9, 14, 17, 18, 16]},

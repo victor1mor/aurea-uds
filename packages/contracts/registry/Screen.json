@@ -59,7 +59,7 @@
       "name": "background",
       "type": "AureaScreenBackground",
       "default": "—",
-      "description": "The colour behind the screen: the page, or one of the two surface steps."
+      "description": "The color behind the screen: the page, or one of the two surface steps."
     },
     {
       "name": "onRefresh",

@@ -15,7 +15,7 @@ import {Calendar} from "@aurea-uds/react/calendar";
 
 export function Example() {
   return (
-    <Popover trigger={<Button leadingIcon="calendar">12 August 2026</Button>}>
+    <Popover trigger={<Button variant="tertiary" leadingIcon="calendar">12 August 2026</Button>}>
       <Calendar mode="single" selected={date} onSelect={setDate} />
     </Popover>
   );

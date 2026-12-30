@@ -34,7 +34,7 @@ export default {
   description: "A text button with no box and no inset, lined up with the text around it. The drawing loses the padding; the touch target keeps its 44 height.",
   api: {
     children: "The label.",
-    tone: "What the colour means, as on the Button. There is no appearance: it is always the bare label — for a box, use the Button.",
+    tone: "What the color means, as on the Button. There is no appearance: it is always the bare label — for a box, use the Button.",
     size: "The touch scale, as on the Button; the target stays at least 44 tall.",
     leadingIcon: "A glyph before the label, by name or as your own drawing.",
     trailingIcon: "A glyph after the label.",
@@ -58,7 +58,7 @@ export default {
         h(Text, {tone: "muted"}, "Did not find your car?"),
         h(LinkButton, {tone: "brand", onPress: () => {}}, "Add it by hand")),
     },
-    cada({titulo: "Tones", descricao: "What the colour means.",
+    cada({titulo: "Tones", descricao: "What the color means.",
       valores: TONS, codigo: v => `<LinkButton tone="${v}">${v}</LinkButton>`, peca: v => h(LinkButton, {tone: v}, v)}),
     cada({titulo: "Sizes", descricao: "The letter follows the step; the touch target stays at least 44 tall.",
       valores: TAMANHOS, codigo: v => `<LinkButton size="${v}">${v}</LinkButton>`, peca: v => h(LinkButton, {size: v}, v)}),

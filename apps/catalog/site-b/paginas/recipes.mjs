@@ -78,7 +78,7 @@ export default function recipes(site) {
 
   const node = h("div", {className: "g1-b g1-largo rcs-b", "data-g1-lista": "", "data-g1-frase": "No recipe mentions"},
     cabeca,
-    buscaDaLista(site, {rotulo: "Find a recipe", dica: "Find a recipe — try “approval”, “members” or a component, like “DataGrid”", total: receitas.length, chave: "g1"}),
+    buscaDaLista(site, {rotulo: "Find a recipe", dica: "Find a recipe, like “approval”", total: receitas.length, chave: "g1"}),
     ...grupos.map((g, k) => h("section", {key: g.titulo, className: "g1-grupo rcs-grupo", id: `rcs-${slug(g.titulo)}`, "data-g1-grupo": "",
       "aria-labelledby": `rcs-${slug(g.titulo)}-h`},
       h("div", {className: "g1-grupo-topo"},

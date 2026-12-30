@@ -11,8 +11,8 @@ const COLUNAS = [
   {key: "amount", header: "Amount"},
 ];
 const LINHAS = [
-  {id: "p1", date: "Oct 2", description: "Fuel", amount: "$62.40"},
-  {id: "p2", date: "Oct 9", description: "Tyre change", amount: "$310.00"},
+  {id: "p1", date: "Oct 2", description: "Internet", amount: "$62.40"},
+  {id: "p2", date: "Oct 9", description: "Office chair", amount: "$310.00"},
   {id: "p3", date: "Oct 17", description: "Parking", amount: "$18.00"},
 ];
 const DADOS_CODIGO = `const columns = [
@@ -21,8 +21,8 @@ const DADOS_CODIGO = `const columns = [
   {key: "amount", header: "Amount"},
 ];
 const rows = [
-  {id: "p1", date: "Oct 2", description: "Fuel", amount: "$62.40"},
-  {id: "p2", date: "Oct 9", description: "Tyre change", amount: "$310.00"},
+  {id: "p1", date: "Oct 2", description: "Internet", amount: "$62.40"},
+  {id: "p2", date: "Oct 9", description: "Office chair", amount: "$310.00"},
   {id: "p3", date: "Oct 17", description: "Parking", amount: "$18.00"},
 ];`;
 

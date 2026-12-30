@@ -119,7 +119,7 @@
       "name": "variant",
       "type": "ButtonVariant | danger-soft",
       "default": "ghost",
-      "description": "Ghost by default: inside a toolbar the surface already frames the action. `secondary` is the neutral fill with the emphasis label (the brand colour in the dark theme, the text colour in the light one); `tertiary` the neutral fill with the plain label."
+      "description": "Ghost by default: inside a toolbar the surface already frames the action. `secondary` is the neutral fill with the emphasis label (the brand color in the dark theme, the text color in the light one); `tertiary` the neutral fill with the plain label."
     },
     {
       "name": "appearance",
@@ -131,7 +131,7 @@
       "name": "tone",
       "type": "neutral | brand | danger | success | warning | info",
       "default": "neutral",
-      "description": "Inherited from Button. What the colour means; every combination exists."
+      "description": "Inherited from Button. What the color means; every combination exists."
     },
     {
       "name": "pressed",
@@ -233,13 +233,13 @@
       "name": "pressedStyle",
       "type": "\"brand\" | \"neutral\" | \"contrast\"",
       "default": "\"brand\"",
-      "description": "The colour of the ON state: brand — the yellow of the primary button, the default — neutral (grey) or contrast (graphite, inverted). Written as data-pressed-style; the same attribute on a container, or on <html>, sets it for every pressed button inside, and a button's own value wins. With the system's \"increase contrast\", neutral gets a 3:1 outline."
+      "description": "The color of the ON state: brand — the yellow of the primary button, the default — neutral (gray) or contrast (graphite, inverted). Written as data-pressed-style; the same attribute on a container, or on <html>, sets it for every pressed button inside, and a button's own value wins. With the system's \"increase contrast\", neutral gets a 3:1 outline."
     },
     {
       "name": "glow",
       "type": "boolean",
       "default": "—",
-      "description": "A finish the app chooses: under the primary button, a soft glow in its own colour at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web only: ToolbarButton is planned on native."
+      "description": "A finish the app chooses: under the primary button, a soft glow in its own color at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web only: ToolbarButton is planned on native."
     },
     {
       "name": "ring",

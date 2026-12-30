@@ -14,7 +14,7 @@ Fields with an error keep their fill and get a thin red border and a red label.
 
 ## Fixed
 
-- **Native `Checkbox` corner.** The box keeps its 24 size and now has an 8 corner, like the checkbox on the phone in the reference. It had the 6 corner of the web box, which made the larger native box look square.
+- **Native `Checkbox` corner.** The box keeps its 24 size and now has an 8 corner. It had the 6 corner of the web box, which made the larger native box look square.
 
 ## Update
 

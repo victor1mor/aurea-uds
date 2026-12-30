@@ -20,7 +20,7 @@ export function Example() {
     <div className="stack">
       <div role="group" aria-label="Run" className="cluster" style={{justifyContent:"space-between"}}>
         <strong>{run.id}</strong>
-        {/* the three "waiting" states are universal (ADR-0018): pass the state and the
+        {/* the three "waiting" states are universal: pass the state and the
             sentence comes from the vocabulary. The other six carry their own label. */}
         {run.state.startsWith("waiting_")
           ? <Status state={run.state} />

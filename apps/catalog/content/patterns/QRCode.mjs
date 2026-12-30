@@ -2,6 +2,7 @@ import {createElement as h} from "react";
 import {Button, Card, Badge} from "../../../../packages/react/dist/index.js";
 // QRCode vem pelo subpath: ele é o único que depende do pacote `qr` (Fase 9, achado A5).
 import {QRCode} from "../../../../packages/react/dist/qrcode.js";
+import {QrQueBaixa, CODIGO_DO_QR} from "../_padroes-motores.mjs";
 
 const col = {display: "grid", gap: "var(--space-3)", justifyItems: "center"};
 
@@ -19,10 +20,8 @@ export default [
     name: "Downloadable",
     description: "The code plus the action that takes it away — the pattern from the target image.",
     uses: ["QRCode", "Button"],
-    code: '<QRCode value="https://aureauds.dev" />\n<Button variant="outline" leadingIcon="download">Download</Button>',
-    render: () => h("div", {style: col},
-      h(QRCode, {value: "https://aureauds.dev", label: "Aurea UDS site"}),
-      h(Button, {variant: "outline", leadingIcon: "plus"}, "Download")),
+    code: CODIGO_DO_QR,
+    render: () => h(QrQueBaixa),
   },
   {
     variant: "Rounded",

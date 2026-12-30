@@ -120,6 +120,8 @@
   .tk-linha { grid-template-columns:minmax(0,1fr) auto; row-gap:var(--space-1); border-radius:var(--radius-lg); }
   .tk-linha .tk-valor { grid-column:2; grid-row:1; }
   .tk-linha > .tk-barra-trilho, .tk-linha > .tk-letra { grid-column:1 / -1; grid-row:2; }
+  /* Os dois tamanhos maiores não cabem com as duas palavras: fica uma, inteira, em vez de "One l…". */
+  .tk-linha:nth-last-child(-n+2) .tk-letra-resto { display:none; }
   .tk-mov { grid-template-columns:minmax(0,1fr) auto; }
   .tk-mov .tk-trilho { grid-column:1 / -1; grid-row:2; }
 }

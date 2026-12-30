@@ -59,7 +59,7 @@ const toast = useToast();
         h(SafeAreaProvider, {initialMetrics: SEM_BORDA},
           h(ToastHost, null, h(Botoes)))),
     },
-    cada({titulo: "Types", descricao: "The colour of the type goes in the glyph and the title; the surface stays the popover's.",
+    cada({titulo: "Types", descricao: "The color of the type goes in the glyph and the title; the surface stays the popover's.",
       valores: ["info", "success", "warning", "danger"], estilo: coluna,
       codigo: v => `toast.add({type: "${v}", title: "type ${v}", description: "What happened, in a line."})`,
       peca: v => h(Toast, {toast: {id: v, type: v, title: `type ${v}`, description: "What happened, in a line."}, onClose: nada})}),

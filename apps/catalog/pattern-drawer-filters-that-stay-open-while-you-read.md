@@ -16,11 +16,20 @@ export function Example() {
   const [open, setOpen] = useState(false);
 
   return (
-    <Drawer open={open} onClose={close} side="left" title="Filters">
-      <Field label="Status"><Select>…</Select></Field>
-      <Field label="Owner"><Select>…</Select></Field>
-      <Button variant="primary" fullWidth onClick={apply}>Apply</Button>
-    </Drawer>
+    <>
+      <Button variant="outline" leadingIcon="funnel" onPress={() => setOpen(true)}>Filters</Button>
+      
+      <Drawer open={open} onClose={() => setOpen(false)} side="left" title="Filters">
+        <Field label="Status">
+          <Select defaultValue="any" items={[{value: "any", label: "Any status"},
+            {value: "running", label: "Running"}, {value: "failed", label: "Failed"}]} />
+        </Field>
+        <Field label="Owner">
+          <Select defaultValue="anyone" items={[{value: "anyone", label: "Anyone"}, {value: "me", label: "Me"}]} />
+        </Field>
+        <Button variant="primary" fullWidth onPress={() => setOpen(false)}>Apply</Button>
+      </Drawer>
+    </>
   );
 }
 ```

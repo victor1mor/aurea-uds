@@ -1,6 +1,6 @@
 # ColorSwatch
 
-ColorSwatch shows a colour as a round sample. A thin ring inside keeps a colour that matches the background visible. It is an image for screen readers, named by label.
+ColorSwatch shows a color as a round sample. A thin ring inside keeps a color that matches the background visible. It is an image for screen readers, named by label.
 
 ## Usage
 
@@ -24,13 +24,13 @@ export function Example() {
 }
 ```
 
-- Any CSS colour: hex, oklch(), or a token such as var(--primary).
+- Any CSS color: hex, oklch(), or a token such as var(--primary).
 
-- Five sizes from the reference library: 16, 24, 32, 36 and 40.
+- Five sizes: 16, 24, 32, 36 and 40.
 
-- Round only. A transparent colour shows a checkerboard underneath.
+- Round only. A transparent color shows a checkerboard underneath.
 
-- role="img" named by label; without it, the colour value is read.
+- role="img" named by label; without it, the color value is read.
 
 - With options, a group of swatches to pick one from: native radio buttons, so the choice and the arrows work without JavaScript.
 
@@ -38,7 +38,7 @@ export function Example() {
 
 ### A palette
 
-Tokens work too; the ring keeps the background colour visible.
+Tokens work too; the ring keeps the background color visible.
 
 ```tsx
 import {ColorSwatch} from "@aurea-uds/react";
@@ -56,7 +56,7 @@ export function Example() {
 
 ### Pick from a palette
 
-options turns the swatch into a group to pick one colour. The chosen one gets the ring in its own colour and a check in the ink that contrasts most.
+options turns the swatch into a group to pick one color. The chosen one gets the ring in its own color and a check in the ink that contrasts most.
 
 ```tsx
 import {ColorSwatch} from "@aurea-uds/react";
@@ -65,7 +65,7 @@ export function Example() {
   return (
     <ColorSwatch
       name="accent"
-      label="Accent colour"
+      label="Accent color"
       defaultValue="#0485f7"
       options={[
         {color: "#0485f7", label: "Ocean"},
@@ -81,7 +81,7 @@ export function Example() {
 
 ### Transparency
 
-A colour with alpha below 1 — hex of eight digits, rgba(), hsla() — shows the checkerboard underneath.
+A color with alpha below 1 — hex of eight digits, rgba(), hsla() — shows the checkerboard underneath.
 
 ```tsx
 import {ColorSwatch} from "@aurea-uds/react";
@@ -100,7 +100,7 @@ export function Example() {
 
 ### A name for the screen reader
 
-The swatch is an image. label names it; without it, the screen reader reads the colour's code.
+The swatch is an image. label names it; without it, the screen reader reads the color's code.
 
 ```tsx
 import {ColorSwatch} from "@aurea-uds/react";
@@ -133,7 +133,7 @@ export function Example() {
 }
 ```
 
-### A colour you cannot pick
+### A color you cannot pick
 
 disabled on one option: the others stay available. disabled on the group turns off all of them.
 
@@ -142,7 +142,7 @@ import {ColorSwatch} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <ColorSwatch name="plan" label="Plan colour" defaultValue="#0485f7" options={[
+    <ColorSwatch name="plan" label="Plan color" defaultValue="#0485f7" options={[
         {color: "#0485f7", label: "Ocean"},
         {color: "#16a34a", label: "Forest"},
         {color: "#f0c200", label: "Aurea yellow", disabled: true},
@@ -161,7 +161,7 @@ import {ColorSwatch} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <ColorSwatch layout="stack" name="stack" label="Status colour" defaultValue="#16a34a"
+    <ColorSwatch layout="stack" name="stack" label="Status color" defaultValue="#16a34a"
       options={[
         {color: "#0485f7", label: "Ocean"},
         {color: "#16a34a", label: "Forest"},
@@ -183,8 +183,8 @@ import {ColorSwatch} from "@aurea-uds/react";
 export function Example() {
   return (
     <>
-      <ColorSwatch name="start" label="Theme colour" defaultValue="#7c3aed" options={options} />
-      <ColorSwatch name="none" label="No colour yet" options={options} />
+      <ColorSwatch name="start" label="Theme color" defaultValue="#7c3aed" options={options} />
+      <ColorSwatch name="none" label="No color yet" options={options} />
     </>
   );
 }
@@ -192,18 +192,18 @@ export function Example() {
 
 ### Options with the value
 
-Controlled: onChange is the browser's event, as in Radio — event.target.value is the colour.
+Controlled: onChange is the browser's event, as in Radio — event.target.value is the color.
 
 ```tsx
 import {useState} from "react";
 import {ColorSwatch} from "@aurea-uds/react";
 
 export function Example() {
-  const [colour, setColour] = useState("#e11d48");
+  const [color, setColor] = useState("#e11d48");
 
   return (
-    <ColorSwatch name="label-colour" label="Label colour" value={colour}
-      onChange={(e) => setColour(e.target.value)} options={[
+    <ColorSwatch name="label-colour" label="Label color" value={color}
+      onChange={(e) => setColor(e.target.value)} options={[
         {color: "#0485f7", label: "Ocean"},
         {color: "#16a34a", label: "Forest"},
         {color: "#f0c200", label: "Aurea yellow"},
@@ -216,14 +216,14 @@ export function Example() {
 
 ### Another mark
 
-indicator replaces the check on the chosen colour; it gets the ink that contrasts most.
+indicator replaces the check on the chosen color; it gets the ink that contrasts most.
 
 ```tsx
 import {ColorSwatch, Icon} from "@aurea-uds/react";
 
 export function Example() {
   return (
-    <ColorSwatch name="favourite" label="Favourite colour" defaultValue="#e11d48"
+    <ColorSwatch name="favourite" label="Favorite color" defaultValue="#e11d48"
       indicator={<Icon name="heart" />} options={options} />
   );
 }
@@ -233,17 +233,17 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `color` | `string` | — | REQUIRED without options. Any CSS colour: hex (#f0c200), a name, the CSS colour functions (rgb(), hsl(), oklch(), color()…) or var(--primary). Anything else (with ;, braces, quotes, a comment or url()) is not written into the style. |
-| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl"` | "md" | 16, 24, 32, 36, 40 — the reference library's scale. Round only (Victor's decision); the checkerboard shows only under a transparent colour. |
-| `label` | `string` | color | The name a screen reader announces ("Aurea yellow"); without it, the colour value. With options, the name of the group ("Accent colour"), and REQUIRED. |
-| `options` | `(string \| {color, label?})[]` | — | The picker variation: the colours to pick from, as a colour string or {color, label?, disabled?}. Turns the swatch into a radio group; a disabled option cannot be chosen. |
+| `color` | `string` | — | REQUIRED without options. Any CSS color: hex (#f0c200), a name, the CSS color functions (rgb(), hsl(), oklch(), color()…) or var(--primary). Anything else (with ;, braces, quotes, a comment or url()) is not written into the style. |
+| `size` | `"xs" \| "sm" \| "md" \| "lg" \| "xl"` | "md" | 16, 24, 32, 36 and 40. Always round; the checkerboard shows only under a transparent color. |
+| `label` | `string` | color | The name a screen reader announces ("Aurea yellow"); without it, the color value. With options, the name of the group ("Accent color"), and REQUIRED. |
+| `options` | `(string \| {color, label?})[]` | — | The picker variation: the colors to pick from, as a color string or {color, label?, disabled?}. Turns the swatch into a radio group; a disabled option cannot be chosen. |
 | `name` | `string` | — | With options, REQUIRED: the group's name in a form, and what makes the swatches one group (the arrows move between them). |
-| `value` | `string` | — | With options: the chosen colour, controlled. |
-| `defaultValue` | `string` | — | With options: the colour chosen at the start. |
-| `onChange` | `ChangeEventHandler<HTMLInputElement>` | — | With options: the browser's event, as in Radio — event.target.value is the chosen colour. |
-| `layout` | `"grid" \| "stack"` | "grid" | With options: in a wrapping row (grid) or in a column (stack), as in the reference. |
-| `indicator` | `ReactNode` | the check | With options: the mark of the chosen colour, in place of the check (an Icon, for example). It takes the ink that contrasts most. |
-| `showLabels` | `boolean` | false | With options: each colour's name under it (its label, or the colour value), like the reference's theme picker. The whole item picks; the name is only for the eyes — the radio already has it. |
-| `disabled` | `boolean` | false | With options: no colour can be chosen. |
+| `value` | `string` | — | With options: the chosen color, controlled. |
+| `defaultValue` | `string` | — | With options: the color chosen at the start. |
+| `onChange` | `ChangeEventHandler<HTMLInputElement>` | — | With options: the browser's event, as in Radio — event.target.value is the chosen color. |
+| `layout` | `"grid" \| "stack"` | "grid" | With options: in a wrapping row (grid) or in a column (stack). |
+| `indicator` | `ReactNode` | the check | With options: the mark of the chosen color, in place of the check (an Icon, for example). It takes the ink that contrasts most. |
+| `showLabels` | `boolean` | false | With options: each color's name under it (its label, or the color value). The whole item picks; the name is only for the eyes — the radio already has it. |
+| `disabled` | `boolean` | false | With options: no color can be chosen. |
 | `id` | `string` | — | With options: the id of the group. |
 | `className` | `string` | — | Added to the swatch. |

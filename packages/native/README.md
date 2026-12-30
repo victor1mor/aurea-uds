@@ -159,14 +159,14 @@ would draw the whole app in the wrong theme without anything reporting it.
 
 ```tsx
 <Form>
-  <Field label="Mileage" hint="Numbers only" error={erros.km}>
-    <Input keyboardType="numeric" value={km} onChangeText={setKm} />
+  <Field label="Seats" hint="Numbers only" error={errors.seats}>
+    <Input keyboardType="numeric" value={seats} onChangeText={setSeats} />
   </Field>
-  <Field label="Fuel">
-    <Select items={[{value: "g", label: "Gasoline"}, {value: "e", label: "Ethanol"}]}
-            value={comb} onChange={setComb} />
+  <Field label="Plan">
+    <Select items={[{value: "team", label: "Team"}, {value: "business", label: "Business"}]}
+            value={plan} onChange={setPlan} />
   </Field>
-  <Switch label="Remember this vehicle" checked={lembrar} onChange={setLembrar} />
+  <Switch label="Renew every month" checked={renew} onChange={setRenew} />
 </Form>
 ```
 
@@ -257,8 +257,8 @@ returns text.
                format={{style: "currency", currency: "BRL"}} locale="pt-BR" />
 </Field>
 
-<Field label="Liters">
-  <NumberField value={litros} onValueChange={setLitros}
+<Field label="Hours">
+  <NumberField value={hours} onValueChange={setHours}
                format={{maximumFractionDigits: 1}} locale="pt-BR" min={0} />
 </Field>
 
@@ -352,7 +352,7 @@ tree-shaking.
 
 Aurea draws the **trigger** (same height, same border and same radius as `Input`); what opens is
 the **system dialog**. Date is a control that Android and iOS do better and that people already
-know how to use — reimplementing it would give a calendar in our colour with the wrong behaviour in nine
+know how to use — reimplementing it would give a calendar in our color with the wrong behavior in nine
 edge cases (time zone, non-Gregorian calendar, keyboard input, TalkBack).
 
 ⚠ **The two platforms have different APIs, and that is what the component hides:**
@@ -468,12 +468,12 @@ This is not advice — it is measurement. The `--chart-1..5` palette is **the sa
 a magnitude ramp, not an identity set. Measured:
 
 ```
-all five, neighbouring pairs   ΔE 5.9 (normal vision)  ·  5.2 (colour blindness)   FAIL
---chart-2 + --chart-4          ΔE 13.7                 ·  10.6                     passes for colour blindness
+all five, neighbouring pairs   ΔE 5.9 (normal vision)  ·  5.2 (color blindness)   FAIL
+--chart-2 + --chart-4          ΔE 13.7                 ·  10.6                     passes for color blindness
 ```
 
-That is why the default colour order **skips a step** and starts with the measured pair. And that is why the
-legend is required: on a phone the mark is thinner than on the web, and colour alone does not separate the
+That is why the default color order **skips a step** and starts with the measured pair. And that is why the
+legend is required: on a phone the mark is thinner than on the web, and color alone does not separate the
 series of this ramp.
 
 ### ⚠ There is no tooltip — touch selects
@@ -536,7 +536,7 @@ tablet screen.
   caption="Entries"
   columns={[
     {key: "data", header: "Date", primary: true},
-    {key: "km", header: "Mileage"},
+    {key: "storage", header: "Storage"},
     {key: "custo", header: "Cost", cell: (l) => moeda(l.custo)},
   ]}
   rows={lancamentos}
@@ -564,7 +564,7 @@ button and do nothing.
 ```tsx
 <Timeline items={[{title: "Created", description: "by the app", time: "08/09 14:20"}]} />
 
-// Since 0.15.0: icon in a frame, colour by tone, value on the right and what happened between two items.
+// Since 0.15.0: icon in a frame, color by tone, value on the right and what happened between two items.
 <Timeline items={[
   {title: "Order shipped", description: "28/09", icon: "truck", tone: "success",
    trailing: "R$ 216,00", between: "6 days later"},
@@ -572,12 +572,12 @@ button and do nothing.
    trailing: "R$ 460,00"},
 ]} />
 
-<DataList items={[{term: "Mileage", value: "12,4 km/l"}]} />
+<DataList items={[{term: "Storage", value: "12,4 GB"}]} />
 ```
 
 ⚠ **In `DataList`, each pair is ONE accessible node** named `"term: value"`. On the web, `<dl>`
 guarantees the pair for free; here there is no `<dl>` and no definition-list role, so the link has to be
-stated. Without it, someone swiping with a finger hears "Mileage", takes a step, hears "12,4 km/l" — and
+stated. Without it, someone swiping with a finger hears "Storage", takes a step, hears "12,4 GB" — and
 on a panel of eight pairs loses which value belonged to which term.
 
 ⚠ **It stacks below 640dp, at the same breakpoint as the web.** A comment in the CSS records the defect
@@ -585,7 +585,7 @@ the rule avoids: at 320px the value column resolved to **0px** and pushed the te
 page. `layout="inline"` / `"stacked"` forces one, regardless of width.
 
 ⚠ **One item with `icon` is enough for the whole column to take the frame's width** (40): items without
-an icon keep the dot, centred in it, and the line goes through the centre of the frames. `between` does not
+an icon keep the dot, centered in it, and the line goes through the center of the frames. `between` does not
 appear after the last item, because there is no next one.
 
 ⚠ **In `Timeline`, count and position are NOT announced**, and that is a choice. On the web it is an
@@ -651,16 +651,16 @@ There is a test in this repository whose only job is to reject those two words.
 <Dialog open={aberto} title="Edit entry" onClose={fechar}
         footer={<><Button appearance="outline" onPress={fechar}>Cancel</Button>
                   <Button onPress={salvar}>Save</Button></>}>
-  <Field label="Mileage"><Input value={km} onChangeText={setKm} /></Field>
+  <Field label="Storage"><Input value={storage} onChangeText={setStorage} /></Field>
 </Dialog>
 
 <ConfirmDialog open={perguntando} destructive
                title="Delete this entry?"
-               description="It leaves the history and the cost per km. This cannot be undone."
+               description="It leaves the history and the cost per month. This cannot be undone."
                confirmLabel="Delete" onConfirm={apagar} onCancel={desistir} />
 ```
 
-⚠ **`ConfirmDialog` is NOT a `Dialog` with two buttons.** The difference is behaviour, and it
+⚠ **`ConfirmDialog` is NOT a `Dialog` with two buttons.** The difference is behavior, and it
 carried over whole from the web: **tapping outside does not close it.** A tap outside turning into "I
 cancelled" is the accident the component exists to prevent.
 
@@ -692,9 +692,9 @@ the **bottom**, always. Leaving it on would make the side panel enter through th
 <BottomSheet open={aberto} title="New entry" onClose={fechar}>…</BottomSheet>
 ```
 
-⚠ **It answers the same problem as the centred dialog, and answers differently because the hand is
+⚠ **It answers the same problem as the centered dialog, and answers differently because the hand is
 different:** on a phone held in one hand, the top of the screen is the hardest place to reach.
-The centred dialog puts the choices exactly there; the sheet puts them where the thumb is.
+The centered dialog puts the choices exactly there; the sheet puts them where the thumb is.
 
 ⚠ **Dragging is `PanResponder`, which is part of React Native itself — not a new dependency.** This was
 a deliberate choice over a bottom-sheet library that would bring **two** new pieces
@@ -817,7 +817,7 @@ at `false` would play an animation frame in the face of someone who asked for no
 <DataState state={carregando ? "loading" : erro ? "error" : vazio ? "empty" : undefined}>
   {() => (
     <Stack>
-      <KPI label="Cost per km" value="R$ 1,20" trend="+3% this month" />
+      <KPI label="Cost per seat" value="R$ 1,20" trend="+3% this month" />
       <Progress value={score} label="Health" />
       <Status variant="online">Synced</Status>
     </Stack>
@@ -866,7 +866,7 @@ form:** it brings every icon into the bundler graph unless Metro's tree-shaking
 tree-shaking: a module that is not imported does not enter the graph.
 
 `color` **is not inherited**: `currentColor` does not exist in React Native, and the Phosphor drawing paints
-with `currentColor`. The default is explicit black — pass the theme colour.
+with `currentColor`. The default is explicit black — pass the theme color.
 
 **The filled shape goes into the registry with the `-fill` suffix**, like the file:
 `criarRegistroDeIcones({house: House, "house-fill": HouseFill})`. Components ask for the filled one on the
@@ -880,7 +880,7 @@ The names are **the same as in the web sprite**: what `<Icon name>` draws there,
 
 **A custom glyph** (the app logo) comes from `criarGlifo`, without the app importing
 `react-native-svg`: rectangles, circles and paths, filled or stroked. The paint uses the SVG names,
-and `"currentColor"` is the `Icon` colour:
+and `"currentColor"` is the `Icon` color:
 
 ```tsx
 const Logo = criarGlifo({fill: "none", stroke: "currentColor", strokeWidth: 2,
@@ -905,12 +905,12 @@ declare module "@aurea-uds/native" {
 - **It does not provide routing.** `expo-router`/`react-navigation` is the app's choice.
 - **It does not force a framework.** Expo is not a peer: the package is a library.
 
-## Colour: a platform limit, stated
+## Color: a platform limit, stated
 
-Colours come out in **hex**, and not by our choice. React Native's colour parser
+Colors come out in **hex**, and not by our choice. React Native's color parser
 **rejects** `oklch()`, `lab()`, `color(display-p3 …)` and even `color(srgb …)` — measured on versions
 0.81.5 and 0.87.0, and it is JavaScript shared between iOS and Android. Passing a wide gamut to a
-`style` makes the colour **silently discarded**.
+`style` makes the color **silently discarded**.
 
 Consequence: on a wide-gamut screen the brand yellow loses **ΔEok 0.0225**, which sits right on the
 threshold of what is perceptible. It cannot be avoided today — it is a platform ceiling.

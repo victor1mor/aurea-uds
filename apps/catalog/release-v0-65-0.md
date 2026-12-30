@@ -4,7 +4,7 @@ DatePicker turns red on error and keeps the focus inside the open calendar.
 
 ## Added
 
-- **`DatePicker` `aria-invalid`**: the trigger turns red like the other fields, and a screen reader hears "invalid". Inside a `Field` with `error`, it arrives on its own. Before, the message showed and the box stayed grey. Web only.
+- **`DatePicker` `aria-invalid`**: the trigger turns red like the other fields, and a screen reader hears "invalid". Inside a `Field` with `error`, it arrives on its own. Before, the message showed and the box stayed gray. Web only.
 
 ## Fixed
 

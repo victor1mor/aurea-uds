@@ -18,7 +18,7 @@ export default [
   {
     variant: "With error",
     name: "Rejected value",
-    description: "The error joins the accessible description and marks the control invalid. A red field alone tells a colour-blind user nothing.",
+    description: "The error joins the accessible description and marks the control invalid. A red field alone tells a color-blind user nothing.",
     uses: ["Field", "Input"],
     code: '<Field label="Slug" error="Already taken.">\n  <Input defaultValue="button" />\n</Field>',
     render: () => h("div", {style: stack},
@@ -60,6 +60,7 @@ export default [
       '</Select>'].join("\n"),
     render: () => h("div", {style: {...row, width: "min(520px,100%)"}},
       h("div", {style: {flex: 1, minWidth: "200px"}}, h(SearchField, {placeholder: "Search components…"})),
-      h(Select, {defaultValue: "all", "aria-label": "Category"}, h("option", {value: "all"}, "All categories"))),
+      h("div", {style: {width: "12rem"}},
+        h(Select, {defaultValue: "all", "aria-label": "Category"}, h("option", {value: "all"}, "All categories")))),
   },
 ];

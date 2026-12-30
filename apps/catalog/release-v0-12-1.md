@@ -18,9 +18,9 @@ This release fixes bottom sheets that slid behind the Android navigation buttons
 
 ### New
 
-- **[`ThemeToggle`](./themetoggle.html)**, on the web and in React Native: a round icon-only button to switch between light and dark. In the light theme it shows a filled moon in the text colour; in the dark theme, a filled sun in the brand yellow. Its accessible name says where it goes ("Switch to dark theme"). In React Native, register `asleep--filled` (moon) and `light--filled` (sun) in your app's icon registry.
+- **[`ThemeToggle`](./themetoggle.html)**, on the web and in React Native: a round icon-only button to switch between light and dark. In the light theme it shows a filled moon in the text color; in the dark theme, a filled sun in the brand yellow. Its accessible name says where it goes ("Switch to dark theme"). In React Native, register `asleep--filled` (moon) and `light--filled` (sun) in your app's icon registry.
 - **`render` on `Button`, `IconButton` and navigation items** (`Sidebar`, `BottomNav`, `NavList`, `Breadcrumb`): `render={<Link href="/reports" />}` renders your router's link with the component's skin and content. When the button is disabled or loading, clicks are blocked on the element too.
-- **[`Text`](./text.html), [`Heading`](./heading.html), [`Paragraph`](./paragraph.html) and [`Code`](./code.html)**, on the web and in React Native: a closed list of roles instead of loose sizes (heading 1 to 6, body, small, extra small and code). Colour is normal or `color="muted"`, with four weights, alignment and `truncate`.
+- **[`Text`](./text.html), [`Heading`](./heading.html), [`Paragraph`](./paragraph.html) and [`Code`](./code.html)**, on the web and in React Native: a closed list of roles instead of loose sizes (heading 1 to 6, body, small, extra small and code). Color is normal or `color="muted"`, with four weights, alignment and `truncate`.
 - `Heading level={2}` renders an `h2` styled as heading 2. `Paragraph size="sm"` is a 14-pixel `p`. `Code` is a `code` with the `Prose` code skin. `Text` is a `span` with the role you choose.
 - In React Native, the existing `Text` keeps its loose options and gains `type`, the same role as on the web. `Heading`, `Paragraph` and `Code` are new there too.
 - **`Stack` (React Native) gets `align`**: `start`, `center`, `end`, `stretch`. New type: `AureaStackAlign`.
@@ -30,7 +30,7 @@ This release fixes bottom sheets that slid behind the Android navigation buttons
 - **One focus outline, from two new tokens**: `--focus-width` and `--focus-offset` (2px and 2px). Every focus rule in the core uses them, so changing focus system-wide is a one-line change.
 - **Scrollable tables (`.table-region`) and [`DataGrid`](./datagrid.html)**: focus was a faint halo; it is now the focus outline, drawn inside.
 - **[`MediaPlayer`](./mediaplayer.html), light theme**: control focus was dark brown on the near-black player and disappeared. It is now yellow in both themes.
-- **Menus, keyboard focus**: the focused item now gets the focus outline inside, not just the grey hover background. With the mouse it is still only the background. In `Combobox` and `CommandPalette`, where focus stays in the field, the highlight remains the background.
+- **Menus, keyboard focus**: the focused item now gets the focus outline inside, not just the gray hover background. With the mouse it is still only the background. In `Combobox` and `CommandPalette`, where focus stays in the field, the highlight remains the background.
 - Minor: the player's position control is 2px from its outline instead of 3, and the `DataGrid` column resize handle draws its line inside.
 
 ### Breaking changes

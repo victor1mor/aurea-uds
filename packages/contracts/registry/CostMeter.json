@@ -52,7 +52,7 @@
       "name": "spent",
       "type": "number",
       "default": "—",
-      "description": "Amount spent in the period. Costs below one cent are printed with up to six decimals: two fixed decimals, which is what the reference formatter uses, would print \"$0.00\" for a real spend of $0.004 and blank out the number in the very component built to watch it."
+      "description": "Amount spent in the period. Costs below one cent are printed with up to six decimals: two fixed decimals, the usual formatter, would print \"$0.00\" for a real spend of $0.004 and blank out the number in the very component built to watch it."
     },
     {
       "name": "limit",
@@ -64,7 +64,7 @@
       "name": "softLimit",
       "type": "number",
       "default": "—",
-      "description": "The threshold that only warns. Absent, there is no warning state: deriving one at 80% of the limit would be an invented number, and an alert firing at a threshold nobody configured is noise wearing the clothes of a policy. Crossing it does NOT repaint the bar — measured: in the dark theme --warning-400 IS the brand yellow, the same value as --primary, so a warning bar would be indistinguishable from a normal one. The soft limit speaks in words, through the Alert; colour is kept for the hard limit, where red separates in both themes."
+      "description": "The threshold that only warns. Absent, there is no warning state: deriving one at 80% of the limit would be an invented number, and an alert firing at a threshold nobody configured is noise wearing the clothes of a policy. Crossing it does NOT repaint the bar — measured: in the dark theme --warning-400 IS the brand yellow, the same value as --primary, so a warning bar would be indistinguishable from a normal one. The soft limit speaks in words, through the Alert; color is kept for the hard limit, where red separates in both themes."
     },
     {
       "name": "segments",

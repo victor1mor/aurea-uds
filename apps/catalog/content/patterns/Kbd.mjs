@@ -38,15 +38,15 @@ export default [
     description: "A menu that lists its shortcuts teaches the keyboard without a separate page. The keys sit at the end of the row so the labels stay left-aligned and scannable — the shortcut is the second read, never the first.",
     uses: ["Card", "Kbd"],
     code: `<div className="menu">
-  <button className="menu-item" type="button">New run<Kbd>N</Kbd></button>
-  <button className="menu-item" type="button">Search<Kbd>/</Kbd></button>
+  <button className="menu-item" type="button">New run<span className="menu-item-trailing"><Kbd>N</Kbd></span></button>
+  <button className="menu-item" type="button">Search<span className="menu-item-trailing"><Kbd>/</Kbd></span></button>
 </div>`,
     render: () => h("div", {style: {width: "min(320px,100%)"}},
       h("div", {className: "menu"},
         h("button", {className: "menu-item", type: "button"},
-          h("span", null, "New run"), h(A.Kbd, null, "N")),
+          h("span", null, "New run"), h("span", {className: "menu-item-trailing"}, h(A.Kbd, null, "N"))),
         h("button", {className: "menu-item", type: "button"},
-          h("span", null, "Search"), h(A.Kbd, null, "/")))),
+          h("span", null, "Search"), h("span", {className: "menu-item-trailing"}, h(A.Kbd, null, "/"))))),
   },
   {
     variant: "Default",

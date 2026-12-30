@@ -57,7 +57,7 @@ export default function composition(site, doc) {
         h(A.Card.Media, {hidden: true}, h("div", {className: "composition-midia"}, "Card.Media")),
         h(A.Card.Header, null, h(A.Card.Title, null, "Weekly report"), h(A.Card.Description, null, "Sent every Monday at 9:00.")),
         h(A.Card.Content, null, "12 people receive it."),
-        h(A.Card.Footer, null, h(A.Button, {variant: "primary", size: "md"}, "Edit"), h(A.Button, {size: "md"}, "Pause")),
+        h(A.Card.Footer, null, h(A.Button, {variant: "primary", size: "md"}, "Edit"), h(A.Button, {variant: "tertiary", size: "md"}, "Pause")),
         h("p", {className: "composition-vazio", hidden: true}, "An empty card. Turn a part on."))));
 
   // SLOTS: o desenho do `AppShell`, cada área um `Toggle area` com fundo (o D-5); a escolhida explica-se no painel ao lado.

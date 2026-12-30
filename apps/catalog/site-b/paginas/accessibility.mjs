@@ -15,7 +15,7 @@ export default function accessibility(site, doc) {
   const tipo = blocosDe("readable-type");
   const contraste = blocosDe("contrast");
   const foco = blocosDe("focus"), toque = blocosDe("touch-targets"), teclado = blocosDe("keyboard");
-  const leitores = blocosDe("screen-readers"), movimento = blocosDe("motion"), forcadas = blocosDe("forced-colours");
+  const leitores = blocosDe("screen-readers"), movimento = blocosDe("motion"), forcadas = blocosDe("forced-colors");
   const reflow = blocosDe("text-size-and-reflow"), rtl = blocosDe("right-to-left"), app = blocosDe("what-stays-with-your-app");
 
   // AS RAZÕES, calculadas dos tokens de hoje (a fórmula da WCAG), e não escritas à mão.
@@ -44,7 +44,7 @@ export default function accessibility(site, doc) {
   };
   const [c2a, c2b] = cortar(semTitulo(c2), "What still protects them");
 
-  const IDS = ["readable-type", "contrast", "focus", "touch-targets", "keyboard", "screen-readers", "motion", "forced-colours", "text-size-and-reflow"];
+  const IDS = ["readable-type", "contrast", "focus", "touch-targets", "keyboard", "screen-readers", "motion", "forced-colors", "text-size-and-reflow"];
   if (relance.linhas.length !== IDS.length) throw new Error("content/docs/accessibility.md: a tabela \"At a glance\" mudou de tamanho");
   const LIMITES = [["WCAG 1.4.11 asks for", 3, true], ["Fields, dark theme", 1.34], ["Controls, dark theme", 1.92],
     ["Fields in a white surface, light", 1.21], ["Controls in a white surface, light", 1.49], ["A field on the page, light (with a shadow)", 1.09]];
@@ -135,7 +135,7 @@ export default function accessibility(site, doc) {
       ...leitores.slice(kLingua).map((b, n) => b.tipo === "codigo" ? codigo(b.codigo, {arquivo: "App.tsx", lingua: b.lingua, chave: `l${n}`}) : bloco(b, `l${n}`))),
     secao("motion", "Less movement", "Motion",
       ...movimento.map((b, n) => b.tipo === "codigo" ? codigo(b.codigo, {arquivo: "FadeIn.tsx", lingua: b.lingua, chave: `m${n}`}) : bloco(b, `m${n}`))),
-    secao("forced-colours", "forced-colors: active", "Forced colours", ...forcadas.map((b, n) => bloco(b, `fc${n}`))),
+    secao("forced-colors", "forced-colors: active", "Forced colors", ...forcadas.map((b, n) => bloco(b, `fc${n}`))),
     secao("text-size-and-reflow", "200%", "Text size and reflow",
       h("p", {className: "intro-p g5-p"}, ...site.pedacos(reflow[0].texto, "r"), " Try the size:"),
       h("div", {className: "acc-reflow", "data-acc-reflow": ""},
@@ -149,7 +149,7 @@ export default function accessibility(site, doc) {
     proxima());
   const toc = [["at-a-glance", "At a glance"], ["readable-type", "Readable type"], ["contrast", "Contrast"], ["known-trade-offs", "Known trade-offs"],
     ["focus", "Focus"], ["touch-targets", "Touch targets"], ["keyboard", "Keyboard"], ["screen-readers", "Screen readers"], ["motion", "Motion"],
-    ["forced-colours", "Forced colours"], ["text-size-and-reflow", "Text size and reflow"], ["right-to-left", "Right-to-left"],
+    ["forced-colors", "Forced colors"], ["text-size-and-reflow", "Text size and reflow"], ["right-to-left", "Right-to-left"],
     ["what-stays-with-your-app", "What stays with your app"]].map(([id, label]) => ({id, label}));
   return {node, toc};
 }

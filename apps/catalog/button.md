@@ -25,7 +25,7 @@ export function Example() {
 }
 ```
 
-- Variants over two axes — appearance (solid, outline, ghost, link) and tone (neutral, brand, destructive) — plus secondary, the neutral fill with the emphasis label (the brand colour in the dark theme, the text colour in the light one).
+- Variants over two axes — appearance (solid, outline, ghost, link) and tone (neutral, brand, destructive) — plus secondary, the neutral fill with the emphasis label (the brand color in the dark theme, the text color in the light one).
 
 - Five sizes (xs / sm / md / lg / xl) from density tokens; the pill shape is invariant.
 
@@ -83,7 +83,7 @@ export function Example() {
 
 ### Soft
 
-The pale fill of the tone with the tone's letter — the reference's soft button. danger-soft is the shortcut for the destructive one that should not shout.
+The pale fill of the tone with the tone's letter. danger-soft is the shortcut for the destructive one that should not shout.
 
 ```tsx
 import {Button} from "@aurea-uds/react";
@@ -107,13 +107,13 @@ The muted letter, one step smaller: a secondary control that sits beside the mai
 import {Button} from "@aurea-uds/react";
 
 export function Example() {
-  return <Button size="sm" quiet leadingIcon="paint-bucket">Theme</Button>;
+  return <Button size="sm" variant="ghost" quiet leadingIcon="paint-bucket">Theme</Button>;
 }
 ```
 
 ### Finishes
 
-Two finishes the app chooses — nothing changes unless asked. glow puts a soft glow in the button's own colour under the primary button; ring draws the tone at 30% around a soft-filled button (soft and outline). Focus is still the ring of every button.
+Two finishes the app chooses — nothing changes unless asked. glow puts a soft glow in the button's own color under the primary button; ring draws the tone at 30% around a soft-filled button (soft and outline). Focus is still the ring of every button.
 
 ```tsx
 import {Button} from "@aurea-uds/react";
@@ -190,7 +190,7 @@ export function Example() {
   return (
     <>
       <Button loading={saving} loadingText="Saving…">Save</Button>
-      <Button loading={sending} loadingText={false} trailingIcon="arrow-right">Send the order</Button>
+      <Button variant="tertiary" loading={sending} loadingText={false} trailingIcon="arrow-right">Send the order</Button>
     </>
   );
 }
@@ -207,7 +207,7 @@ export function Example() {
   return (
     <>
       <Button variant="primary" disabled>Publish</Button>
-      <Button disabled>Save draft</Button>
+      <Button variant="tertiary" disabled>Save draft</Button>
       <Button variant="outline" disabled>Preview</Button>
     </>
   );
@@ -244,7 +244,7 @@ export function Example() {
     <>
       <Button variant="primary" kbd="⌘K">Command</Button>
       <Button variant="outline" kbd="/">Search</Button>
-      <Button leadingIcon="magnifying-glass" kbd={["Ctrl", "K"]}>Search</Button>
+      <Button variant="tertiary" leadingIcon="magnifying-glass" kbd={["Ctrl", "K"]}>Search</Button>
     </>
   );
 }
@@ -336,6 +336,7 @@ import {Button} from "@aurea-uds/react";
 
 export function Example() {
   const [state, setState] = useState("idle");
+  const publish = () => { setState("busy"); setTimeout(() => setState("done"), 1700); };   // your own request
 
   return (
     <Button
@@ -409,10 +410,10 @@ export function Example() {
     <>
       <Cluster>
         <Button href={next} target="_self" trailingIcon="caret-right">Next page</Button>
-        <Button href={next} target="_blank" trailingIcon="arrow-square-out">In a new tab</Button>
-        <Button href={next} target="_parent">On the page around</Button>
-        <Button href={next} target="_top">In the whole window</Button>
-        <Button href="../llms.txt" target="_blank" download={save} leadingIcon="download-simple">The docs as text</Button>
+        <Button variant="tertiary" href={next} target="_blank" trailingIcon="arrow-square-out">In a new tab</Button>
+        <Button variant="tertiary" href={next} target="_parent">On the page around</Button>
+        <Button variant="tertiary" href={next} target="_top">In the whole window</Button>
+        <Button variant="tertiary" href="../llms.txt" target="_blank" download={save} leadingIcon="download-simple">The docs as text</Button>
       </Cluster>
       <Switch label="Save the file instead of opening it" checked={save} onCheckedChange={setSave} />
     </>
@@ -450,22 +451,22 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `variant` | `primary \| secondary \| tertiary \| outline \| ghost \| primary-outline \| primary-ghost \| danger \| danger-outline \| danger-ghost \| link \| link-primary \| link-danger \| nav \| danger-soft` | primary | A shortcut for the (appearance, tone) pair; the two-axis API is appearance + tone. `secondary` is the neutral fill with the emphasis label (the brand colour in the dark theme, the text colour in the light one); `tertiary` the neutral fill with the plain label. With no variant, appearance or tone, the button is `primary`, as in the reference library; passing only `appearance` or only `tone` keeps the other axis at the neutral fill. |
-| `appearance` | `solid \| outline \| ghost \| link \| nav \| soft` | solid | How much weight the box carries. nav is an appearance of its own (a navigation item), not a tone. soft is the tone's light background with the tone's text (the reference's danger-soft). |
-| `tone` | `neutral \| brand \| danger \| success \| warning \| info` | neutral | What the colour means. Every tone works with every appearance, filled included — each has its own colour and text pair per theme. |
+| `variant` | `primary \| secondary \| tertiary \| outline \| ghost \| primary-outline \| primary-ghost \| danger \| danger-outline \| danger-ghost \| link \| link-primary \| link-danger \| nav \| danger-soft` | primary | A shortcut for the (appearance, tone) pair; the two-axis API is appearance + tone. `secondary` is the neutral fill with the emphasis label (the brand color in the dark theme, the text color in the light one); `tertiary` the neutral fill with the plain label. With no variant, appearance or tone, the button is `primary`; passing only `appearance` or only `tone` keeps the other axis at the neutral fill. |
+| `appearance` | `solid \| outline \| ghost \| link \| nav \| soft` | solid | How much weight the box carries. nav is an appearance of its own (a navigation item), not a tone. soft is the tone's light background with the tone's text. |
+| `tone` | `neutral \| brand \| danger \| success \| warning \| info` | neutral | What the color means. Every tone works with every appearance, filled included — each has its own color and text pair per theme. |
 | `size` | `xs \| sm \| md \| lg \| xl` | md | Height comes from the density tokens; the pill radius never changes. |
 | `href` | `string` | — | Renders an <a> with the same skin. A button that navigates is a link. |
-| `loading` | `boolean` | false | Shows the spinner in place of the leading icon, sets aria-busy and blocks interaction. The label stays. On the web a busy button KEEPS FOCUS: it is aria-disabled, not disabled, and the component blocks every activation (click, Enter, Space, form submission, onPress, onHoldConfirm and whatever a menu or dialog trigger puts on it); hover and focus still reach a Tooltip. In tests, expect aria-disabled="true", not toBeDisabled(). Only the server-rendered HTML, before React hydrates, uses disabled. On native the same: the spinner takes the icon colour and size, the press is blocked and the screen reader hears busy. |
+| `loading` | `boolean` | false | Shows the spinner in place of the leading icon, sets aria-busy and blocks interaction. The label stays. On the web a busy button KEEPS FOCUS: it is aria-disabled, not disabled, and the component blocks every activation (click, Enter, Space, form submission, onPress, onHoldConfirm and whatever a menu or dialog trigger puts on it); hover and focus still reach a Tooltip. In tests, expect aria-disabled="true", not toBeDisabled(). Only the server-rendered HTML, before React hydrates, uses disabled. On native the same: the spinner takes the icon color and size, the press is blocked and the screen reader hears busy. |
 | `loadingText` | `string \| false` | — | The label while busy. Without it, the label stays, as always. With a string, it takes the place of the children while loading ("Saving…"): only the letters that change rise in, and the width follows on a spring. false: the label leaves and the button folds into a circle with only the spinner (the width springs to the height); the screen reader still hears the button's name. No effect with fullWidth or grow. Web and native. |
 | `disabled` | `boolean` | false | Native disabled: the control leaves the tab order entirely. With href it becomes aria-disabled, since a link has no disabled state. USE IT WHEN THERE IS NOTHING TO EXPLAIN — measured on 2026-08-13, a disabled button cannot be focused, so a Tooltip hung on it is never read by anyone navigating with a keyboard, and wrapping it in a span (what other libraries document) fixes the pointer and not the keyboard, because the span comes in at tabIndex -1. |
 | `aria-disabled` | `boolean` | — | Inert but REACHABLE: the control keeps its place in the tab order and announces itself as disabled, and this component blocks activation — click, Enter, Space, pointer and mouse handlers, and the arrow keys and typing a menu or select trigger listens to; Tab, Escape and the side arrows still pass. The attribute is semantics only, so leaving it to the browser would announce "disabled" on a button that still acts. Use it when there IS a why to tell, and put the why in a Tooltip, which now reaches. There is no permission component in Aurea and there will not be one: hiding an action is {can ? … : …} in your own code, and hiding a button is not security. |
 | `leadingIcon` | `AureaIcon` | — | Glyph before the label — a name from the allowlist, or the app’s own drawing (a component that returns its <svg>), as Icon and IconButton take. |
 | `trailingIcon` | `AureaIcon` | — | Glyph after the label — a name, or the app’s own drawing, as leadingIcon. |
-| `leading` | `ReactNode` | — | A free slot before the label, ahead of `leadingIcon`: the logo of a service (“Sign in with …”), an image from the app. Aurea does not tint what goes in, so a third-party mark keeps its own colour. The same name as on native. |
+| `leading` | `ReactNode` | — | A free slot before the label, ahead of `leadingIcon`: the logo of a service (“Sign in with …”), an image from the app. Aurea does not tint what goes in, so a third-party mark keeps its own color. The same name as on native. |
 | `trailing` | `ReactNode` | — | The same free slot after the label, after `trailingIcon`: a count, a badge. |
 | `type` | `button \| submit \| reset` | button | Deliberately not submit: a Cancel inside a form must not fire the main action. |
 | `fullWidth` | `boolean` | false | Stretches to the container. Only the width changes — the pill radius is invariant. |
-| `quiet` | `boolean` | false | Less weight: muted text one step smaller (12 on sm) — a site header's tool button, as the reference's "Theme". The box and the background stay the appearance's. |
+| `quiet` | `boolean` | false | Less weight: muted text one step smaller (12 on sm) — a site header's tool button. The box and the background stay the appearance's. |
 | `kbd` | `string \| string[]` | — | Shortcut shown as a Kbd inside the button and announced with aria-keyshortcuts. A list (["Ctrl", "K"]) shows one key cap per key and announces the combination (Control+K). |
 | `onPress` | `(e: MouseEvent) => void` | — | The press — the same name on the web and on native. It runs on a click and on Enter and Space. onClick still works, as an alias; with both, both run, onPress first. A disabled or loading button runs neither. |
 | `grow` | `boolean` | false | In a row (Cluster), takes an equal share with the other buttons that also grow. `fullWidth` asks for the whole line instead. |
@@ -475,7 +476,7 @@ export function Example() {
 | `render` | `ReactElement` | — | The element drawn instead of the <button>/<a> — your router's link, e.g. render={<Link href="/reports" />}. It receives the button's skin, content (icons, label, shortcut) and attributes; the destination is its own. Disabled or loading, its click is blocked too, like the disabled link. |
 | `keepWidth` | `boolean` | false | The button never gets narrower than it has been: the label changes (Subscribe → Subscribed) and the width stays, so the form around it does not move. A wider label grows on the spring. |
 | `share` | `{ url?: string; title?: string; text?: string }` | — | The button shares. It asks the browser whether it can share this link (navigator.canShare) — detecting the capability, not guessing the device. If it can (phones; Chrome, Edge and Safari on desktop), the device's share sheet opens, and cancelling is not an error. If it cannot, it copies the link and shows "Link copied" anchored to the button, at the button's size. If the copy fails, it says so and shows the link selected. The notice speaks to the screen reader. Without url, it is the page's address. Needs the AureaProvider (or aurea.js on the page) to give the notice; it emits [data-aurea-share], which aurea.js also reads. Only on a <button> (ignored with href or render). On native, the same name opens the system share sheet. |
-| `glow` | `boolean` | — | A finish the app chooses: under the primary button, a soft glow in its own colour at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web and native. |
+| `glow` | `boolean` | — | A finish the app chooses: under the primary button, a soft glow in its own color at 40%. Focus is still the ring. Writes data-glow; the same attribute on a container (or <html>) covers the buttons inside, and glow={false} takes one out. On any other button it draws nothing. Web and native. |
 | `ring` | `boolean` | — | A finish the app chooses: around a soft-filled button (soft and outline appearances), its tone at 30%, inside the edge. It is a line — the named exception to "no line", only when chosen. Writes data-ring, with the same container rule as glow. On native, the outline appearance (the tone at 16%). On any other button it draws nothing. |
 | `onHoldConfirm` | `() => void` | — | Hold to confirm: the button acts only after it is held — mouse, finger, Space or Enter. It fills while held; releasing early springs back and shakes. When the hold completes, this is called (a plain click does nothing). The label after confirming is the app's: change the children, and the leadingIcon to `check`, which draws itself. On native, it vibrates. |
 | `holdDuration` | `number` | 1200 | How long to hold, in milliseconds. |

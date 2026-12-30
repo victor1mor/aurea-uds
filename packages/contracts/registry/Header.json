@@ -49,7 +49,7 @@
   ],
   "a11y": {
     "role": "banner",
-    "apg": "No APG pattern: a banner is a landmark, not a widget. The role comes from the <header> element, so it is a banner only while it is not nested inside another sectioning element — which is how the AppShell places it. Keyboard behaviour belongs to what you put inside. The drawer toggle the shell injects is a button with popovertarget, and the browser is what supplies its aria-expanded. With `items`, the links sit in a <nav> named by `navLabel`, and the current one carries aria-current=\"page\". Below 768px the menu button is a <button popovertarget> and the panel a <nav popover=\"auto\"> — the same native mechanism as the AppShell drawer, with no script. The browser supplies the expanded state, and Escape and click-outside close the panel, in all three engines (measured 07/10/2026; see keyboardNote).",
+    "apg": "No APG pattern: a banner is a landmark, not a widget. The role comes from the <header> element, so it is a banner only while it is not nested inside another sectioning element — which is how the AppShell places it. Keyboard behavior belongs to what you put inside. The drawer toggle the shell injects is a button with popovertarget, and the browser is what supplies its aria-expanded. With `items`, the links sit in a <nav> named by `navLabel`, and the current one carries aria-current=\"page\". Below 768px the menu button is a <button popovertarget> and the panel a <nav popover=\"auto\"> — the same native mechanism as the AppShell drawer, with no script. The browser supplies the expanded state, and Escape and click-outside close the panel, in all three engines (measured 07/10/2026; see keyboardNote).",
     "keyboard": [
       "Enter",
       "Escape",
@@ -79,7 +79,7 @@
       "name": "variant",
       "type": "floating | flush | pill",
       "default": "floating",
-      "description": "The skin. floating is a detached card; flush merges into the background so the bar frames the window; pill is a centred capsule for a site header — not for a shell, because search plus density plus theme plus command do not fit in a capsule."
+      "description": "The skin. floating is a detached card; flush merges into the background so the bar frames the window; pill is a centered capsule for a site header — not for a shell, because search plus density plus theme plus command do not fit in a capsule."
     },
     {
       "name": "brand",
@@ -109,7 +109,7 @@
       "name": "current",
       "type": "string",
       "default": "—",
-      "description": "The id of the current page's item: it gets aria-current=\"page\", the highlight colour and the medium weight, in the bar and in the menu panel."
+      "description": "The id of the current page's item: it gets aria-current=\"page\", the highlight color and the medium weight, in the bar and in the menu panel."
     },
     {
       "name": "actions",
@@ -127,19 +127,19 @@
       "name": "itemsJustify",
       "type": "\"start\" | \"end\"",
       "default": "\"end\"",
-      "description": "Where the links sit: end (just before the actions, at the other end from the brand) or start (right after the brand, with the actions at the other end — the reference's home page)."
+      "description": "Where the links sit: end (just before the actions, at the other end from the brand) or start (right after the brand, with the actions at the other end, as on a home page)."
     },
     {
       "name": "size",
       "type": "\"md\" | \"sm\"",
       "default": "\"md\"",
-      "description": "The bar's height: md is 64 (the reference's bar guide), sm is 56 (the reference's home page), with 6 between the actions instead of 8."
+      "description": "The bar's height: md is 64, sm is 56, with 6 between the actions instead of 8."
     },
     {
       "name": "blurred",
       "type": "boolean",
       "default": "false",
-      "description": "On flush and pill: a transparent background that blurs what scrolls under it, as the reference's home page. With reduced transparency asked by the system, or a browser without backdrop blur, the background is solid."
+      "description": "On flush and pill: a transparent background that blurs what scrolls under it. With reduced transparency asked by the system, or a browser without backdrop blur, the background is solid."
     },
     {
       "name": "menuActions",
@@ -169,7 +169,7 @@
       "name": "tabs",
       "type": "HeaderTab[]",
       "default": "—",
-      "description": "A second row: the site's areas, each with an optional icon, like the area row of the reference documentation. The row is 40 tall, the areas sit at its bottom, 12 apart (4 on a phone), and it scrolls sideways when they do not fit. The current one gets aria-current=\"page\" and a 2px bar in the accent color. It comes last in the Tab order, after the actions. With tabs the bar is exactly its height and the divider line hangs just below it."
+      "description": "A second row: the site's areas, each with an optional icon. The row is 40 tall, the areas sit at its bottom, 12 apart (4 on a phone), and it scrolls sideways when they do not fit. The current one gets aria-current=\"page\" and a 2px bar in the accent color. It comes last in the Tab order, after the actions. With tabs the bar is exactly its height and the divider line hangs just below it."
     },
     {
       "name": "currentTab",
@@ -187,7 +187,7 @@
       "name": "tabsEnd",
       "type": "ReactNode",
       "default": "—",
-      "description": "What sits at the END of the second row, opposite the areas: the Web | Native switch of the reference's documentation. Hidden below 768, as there. Shown only with tabs."
+      "description": "What sits at the END of the second row, opposite the areas: the Web | Native switch of a documentation site, for example. Hidden below 768. Shown only with tabs."
     },
     {
       "name": "inset",

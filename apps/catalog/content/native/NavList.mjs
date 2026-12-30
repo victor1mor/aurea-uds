@@ -129,8 +129,8 @@ export default {
       ]})),
     },
     {
-      title: "Every category colour",
-      description: "On the large list each row can tint its icon circle with one of the Badge's category colours — the meaning stays in the label. Tap a row: it becomes the current one.",
+      title: "Every category color",
+      description: "On the large list each row can tint its icon circle with one of the Badge's category colors — the meaning stays in the label. Tap a row: it becomes the current one.",
       code: `const [screen, setScreen] = useState("messages");
 <NavList size="lg" currentLabel="Open" items={([
   {id: "messages", label: "Messages", icon: "chat-circle", tone: "teal"},

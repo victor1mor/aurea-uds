@@ -3,7 +3,7 @@
   "category": "Colors",
   "layer": "Primitive",
   "maturity": "Stable",
-  "summary": "A round sample of a colour, with a thin inner ring so a colour the same as the background still shows, and a checkerboard under a transparent colour. With options, a group of swatches to pick one from (a closed palette).",
+  "summary": "A round sample of a color, with a thin inner ring so a color the same as the background still shows, and a checkerboard under a transparent color. With options, a group of swatches to pick one from (a closed palette).",
   "icon": "palette",
   "platforms": {
     "web": "stable",
@@ -43,7 +43,7 @@
   ],
   "a11y": {
     "role": "img",
-    "apg": "Alone, an image (role=img) named by label or the colour value. With options (the picker variation), a radio group: one native radio button per colour, named by the option's label or the code; the browser gives single choice and the arrow keys.",
+    "apg": "Alone, an image (role=img) named by label or the color value. With options (the picker variation), a radio group: one native radio button per color, named by the option's label or the code; the browser gives single choice and the arrow keys.",
     "keyboard": [
       "ArrowLeft",
       "ArrowRight",
@@ -51,7 +51,7 @@
       "ArrowDown",
       "Space"
     ],
-    "keyboardNote": "Alone, not interactive. With options, Tab enters the group at the chosen colour, the arrows move and choose, Space chooses — all from the browser's radio buttons."
+    "keyboardNote": "Alone, not interactive. With options, Tab enters the group at the chosen color, the arrows move and choose, Space chooses — all from the browser's radio buttons."
   },
   "dependencies": {
     "engine": null,
@@ -73,25 +73,25 @@
       "name": "color",
       "type": "string",
       "default": "—",
-      "description": "REQUIRED without options. Any CSS colour: hex (#f0c200), a name, the CSS colour functions (rgb(), hsl(), oklch(), color()…) or var(--primary). Anything else (with ;, braces, quotes, a comment or url()) is not written into the style."
+      "description": "REQUIRED without options. Any CSS color: hex (#f0c200), a name, the CSS color functions (rgb(), hsl(), oklch(), color()…) or var(--primary). Anything else (with ;, braces, quotes, a comment or url()) is not written into the style."
     },
     {
       "name": "size",
       "type": "\"xs\" | \"sm\" | \"md\" | \"lg\" | \"xl\"",
       "default": "\"md\"",
-      "description": "16, 24, 32, 36, 40 — the reference library's scale. Round only (Victor's decision); the checkerboard shows only under a transparent colour."
+      "description": "16, 24, 32, 36 and 40. Always round; the checkerboard shows only under a transparent color."
     },
     {
       "name": "label",
       "type": "string",
       "default": "color",
-      "description": "The name a screen reader announces (\"Aurea yellow\"); without it, the colour value. With options, the name of the group (\"Accent colour\"), and REQUIRED."
+      "description": "The name a screen reader announces (\"Aurea yellow\"); without it, the color value. With options, the name of the group (\"Accent color\"), and REQUIRED."
     },
     {
       "name": "options",
       "type": "(string | {color, label?})[]",
       "default": "—",
-      "description": "The picker variation: the colours to pick from, as a colour string or {color, label?, disabled?}. Turns the swatch into a radio group; a disabled option cannot be chosen."
+      "description": "The picker variation: the colors to pick from, as a color string or {color, label?, disabled?}. Turns the swatch into a radio group; a disabled option cannot be chosen."
     },
     {
       "name": "name",
@@ -103,43 +103,43 @@
       "name": "value",
       "type": "string",
       "default": "—",
-      "description": "With options: the chosen colour, controlled."
+      "description": "With options: the chosen color, controlled."
     },
     {
       "name": "defaultValue",
       "type": "string",
       "default": "—",
-      "description": "With options: the colour chosen at the start."
+      "description": "With options: the color chosen at the start."
     },
     {
       "name": "onChange",
       "type": "ChangeEventHandler<HTMLInputElement>",
       "default": "—",
-      "description": "With options: the browser's event, as in Radio — event.target.value is the chosen colour."
+      "description": "With options: the browser's event, as in Radio — event.target.value is the chosen color."
     },
     {
       "name": "layout",
       "type": "\"grid\" | \"stack\"",
       "default": "\"grid\"",
-      "description": "With options: in a wrapping row (grid) or in a column (stack), as in the reference."
+      "description": "With options: in a wrapping row (grid) or in a column (stack)."
     },
     {
       "name": "indicator",
       "type": "ReactNode",
       "default": "the check",
-      "description": "With options: the mark of the chosen colour, in place of the check (an Icon, for example). It takes the ink that contrasts most."
+      "description": "With options: the mark of the chosen color, in place of the check (an Icon, for example). It takes the ink that contrasts most."
     },
     {
       "name": "showLabels",
       "type": "boolean",
       "default": "false",
-      "description": "With options: each colour's name under it (its label, or the colour value), like the reference's theme picker. The whole item picks; the name is only for the eyes — the radio already has it."
+      "description": "With options: each color's name under it (its label, or the color value). The whole item picks; the name is only for the eyes — the radio already has it."
     },
     {
       "name": "disabled",
       "type": "boolean",
       "default": "false",
-      "description": "With options: no colour can be chosen."
+      "description": "With options: no color can be chosen."
     },
     {
       "name": "id",

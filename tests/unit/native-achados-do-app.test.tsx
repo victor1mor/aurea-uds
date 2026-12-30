@@ -1,5 +1,5 @@
 // Os SEIS achados que o app trouxe da tela de entrar, 16/09/2026 — mais o OITAVO, que veio
-// depois, da tela de adicionar veículo (o §8 no fim deste arquivo) — conferidos por ele no `dist`
+// depois, da tela de adicionar item (o §8 no fim deste arquivo) — conferidos por ele no `dist`
 // publicado da `0.8.2`, e os seis eram verdade.
 //
 // ⚠ **O tema deste arquivo é DEFEITO QUE NÃO APARECE NA TELA.** Cinco dos seis passaram por 1430
@@ -205,7 +205,7 @@ describe("6 · o Separator", () => {
 });
 
 // ═════════════════════════════════════════════════════════════════════════════════════════════
-// 8 · O X DO `Combobox` MORAVA DENTRO DO GATILHO — achado na tela de adicionar veículo
+// 8 · O X DO `Combobox` MORAVA DENTRO DO GATILHO — achado na tela de adicionar item
 // ═════════════════════════════════════════════════════════════════════════════════════════════
 //
 // O `IconButton` de limpar ficava DENTRO do `Pressable` do gatilho, que declara

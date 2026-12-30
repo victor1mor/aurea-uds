@@ -10,7 +10,7 @@ const linha = {display: "flex", flexWrap: "wrap", alignItems: "end", gap: "var(-
 function ComOErro() {
   const [cor, setCor] = useState("");
   return h("div", {style: coluna},
-    h(Field, {label: "Brand colour", required: true, error: cor === "" ? "Pick a colour — hex, rgb() or hsl()." : undefined},
+    h(Field, {label: "Brand color", required: true, error: cor === "" ? "Pick a color — hex, rgb() or hsl()." : undefined},
       h(ColorField, {value: cor, onValueChange: setCor, placeholder: "#0485f7"})));
 }
 
@@ -22,14 +22,14 @@ function UmCanal() {
       h(Field, {label: "Saturation"}, h(ColorField, {channel: "saturation", value: cor, onValueChange: setCor, width: "6rem"})),
       h(Field, {label: "Brightness"}, h(ColorField, {channel: "brightness", value: cor, onValueChange: setCor, width: "6rem"}))),
     h("div", {style: {display: "flex", alignItems: "center", gap: "var(--space-2)"}},
-      h(ColorSwatch, {color: cor, label: "The colour"}), h("code", null, cor)));
+      h(ColorSwatch, {color: cor, label: "The color"}), h("code", null, cor)));
 }
 
 // Os canais de um espaço, repartindo uma cor só. O código e o desenho saem da MESMA lista (`CANAIS_HSL`,
 // `CANAIS_RGB`), com a largura que o desenho usa.
-const CANAIS_HSL = {inicio: "hsl(200, 80%, 50%)", espaco: "hsl", amostra: "The HSL colour",
+const CANAIS_HSL = {inicio: "hsl(200, 80%, 50%)", espaco: "hsl", amostra: "The HSL color",
   canais: [["hue", "Hue"], ["saturation", "Saturation"], ["lightness", "Lightness"]]};
-const CANAIS_RGB = {inicio: "rgba(240, 194, 0, 0.8)", espaco: "rgb", amostra: "The RGB colour",
+const CANAIS_RGB = {inicio: "rgba(240, 194, 0, 0.8)", espaco: "rgb", amostra: "The RGB color",
   canais: [["red", "Red"], ["green", "Green"], ["blue", "Blue"], ["alpha", "Alpha"]]};
 
 function Canais({inicio, espaco, amostra, canais}) {
@@ -41,11 +41,11 @@ function Canais({inicio, espaco, amostra, canais}) {
       h(ColorSwatch, {color: cor, label: amostra}), h("code", null, cor)));
 }
 
-const codigoDosCanais = ({inicio, espaco, amostra, canais}) => `const [colour, setColour] = useState("${inicio}");
+const codigoDosCanais = ({inicio, espaco, amostra, canais}) => `const [color, setColor] = useState("${inicio}");
 
 ${canais.map(([canal, nome]) => `<Field label="${nome}"><ColorField channel="${canal}" colorSpace="${espaco}" `
-  + `value={colour} onValueChange={setColour} width="6rem" /></Field>`).join("\n")}
-<ColorSwatch color={colour} label="${amostra}" />`;
+  + `value={color} onValueChange={setColor} width="6rem" /></Field>`).join("\n")}
+<ColorSwatch color={color} label="${amostra}" />`;
 
 function ComOValor() {
   const [cor, setCor] = useState("#16a34a");
@@ -62,7 +62,7 @@ function NoFormulario() {
     e.preventDefault();
     setEnviado(String(new FormData(e.currentTarget).get("brand")));
   }},
-    h(Field, {label: "Brand colour", required: true}, h(ColorField, {name: "brand", defaultValue: "#f0c200"})),
+    h(Field, {label: "Brand color", required: true}, h(ColorField, {name: "brand", defaultValue: "#f0c200"})),
     h("div", {style: linha},
       h(Button, {type: "submit", size: "sm"}, "Save"),
       h("output", {"aria-live": "polite"}, enviado === null ? "" : `brand = ${enviado}`)));
@@ -70,8 +70,8 @@ function NoFormulario() {
 
 export default {
   description:
-    "ColorField is the field for a colour: the swatch in front and the code — hex, rgb(), hsl() or hsb(). The code " +
-    "applies on Enter or when the field loses focus; text that is not a colour goes back. With channel, it edits one " +
+    "ColorField is the field for a color: the swatch in front and the code — hex, rgb(), hsl() or hsb(). The code " +
+    "applies on Enter or when the field loses focus; text that is not a color goes back. With channel, it edits one " +
     "channel as a number. It is the same Input, with the same sizes and variants, and Field gives it the label.",
 
   install: 'import {ColorField} from "@aurea-uds/react";',
@@ -79,25 +79,25 @@ export default {
   features: [
     "The value is hex (#rrggbb, or #rrggbbaa with transparency): value, defaultValue, onValueChange, onValueCommitted — like ColorArea and ColorPicker.",
     "Without defaultValue the field starts empty; clearing it calls onValueChange with \"\".",
-    "channel edits one channel — hue, saturation, brightness, lightness, red, green, blue or alpha — announced as a number with the colour's name.",
+    "channel edits one channel — hue, saturation, brightness, lightness, red, green, blue or alpha — announced as a number with the color's name.",
     "Inside a Field, the label, the description and the error are the Field's, as in every Aurea field.",
-    "Inside a ColorPicker, without a value of its own, it edits the picker's colour.",
-    "name sends the colour with a form, as hex.",
+    "Inside a ColorPicker, without a value of its own, it edits the picker's color.",
+    "name sends the color with a form, as hex.",
   ],
 
   examples: [
     {
-      title: "Type a colour",
-      description: "Type hex, rgb(), hsl() or hsb(), then Enter. Text that is not a colour goes back.",
-      code: `<Field label="Colour">
+      title: "Type a color",
+      description: "Type hex, rgb(), hsl() or hsb(), then Enter. Text that is not a color goes back.",
+      code: `<Field label="Color">
   <ColorField defaultValue="#0485f7" />
 </Field>`,
       embed: true,
-      render: () => h("div", {style: coluna}, h(Field, {label: "Colour"}, h(ColorField, {defaultValue: "#0485f7"}))),
+      render: () => h("div", {style: coluna}, h(Field, {label: "Color"}, h(ColorField, {defaultValue: "#0485f7"}))),
     },
     {
       title: "Variants",
-      description: "Since 0.34.0 neither has a line: both are a translucent fill of the text colour — the same two as Input.",
+      description: "Since 0.34.0 neither has a line: both are a translucent fill of the text color — the same two as Input.",
       code: `<Field label="Primary"><ColorField defaultValue="#0485f7" /></Field>
 <Field label="Secondary"><ColorField variant="secondary" defaultValue="#0485f7" /></Field>`,
       render: () => h("div", {style: coluna},
@@ -127,29 +127,29 @@ export default {
     {
       title: "With a description",
       description: "The Field's hint describes the field.",
-      code: `<Field label="Link colour" hint="Hex, rgb() or hsl(). Enter applies it.">
+      code: `<Field label="Link color" hint="Hex, rgb() or hsl(). Enter applies it.">
   <ColorField defaultValue="#0485f7" />
 </Field>`,
       render: () => h("div", {style: coluna},
-        h(Field, {label: "Link colour", hint: "Hex, rgb() or hsl(). Enter applies it."}, h(ColorField, {defaultValue: "#0485f7"}))),
+        h(Field, {label: "Link color", hint: "Hex, rgb() or hsl(). Enter applies it."}, h(ColorField, {defaultValue: "#0485f7"}))),
     },
     {
       title: "Required",
       description: "The Field's required marks the field.",
-      code: `<Field label="Brand colour" required>
+      code: `<Field label="Brand color" required>
   <ColorField placeholder="#0485f7" />
 </Field>`,
       render: () => h("div", {style: coluna},
-        h(Field, {label: "Brand colour", required: true}, h(ColorField, {placeholder: "#0485f7"}))),
+        h(Field, {label: "Brand color", required: true}, h(ColorField, {placeholder: "#0485f7"}))),
     },
     {
       title: "Disabled and read-only",
       description: "Disabled does not take input and is skipped by the keyboard; read-only is shown and focusable.",
-      code: `<Field label="Theme colour"><ColorField defaultValue="#f0c200" disabled /></Field>
-<Field label="Inherited colour"><ColorField defaultValue="#f0c200" readOnly /></Field>`,
+      code: `<Field label="Theme color"><ColorField defaultValue="#f0c200" disabled /></Field>
+<Field label="Inherited color"><ColorField defaultValue="#f0c200" readOnly /></Field>`,
       render: () => h("div", {style: coluna},
-        h(Field, {label: "Theme colour"}, h(ColorField, {defaultValue: "#f0c200", disabled: true})),
-        h(Field, {label: "Inherited colour"}, h(ColorField, {defaultValue: "#f0c200", readOnly: true}))),
+        h(Field, {label: "Theme color"}, h(ColorField, {defaultValue: "#f0c200", disabled: true})),
+        h(Field, {label: "Inherited color"}, h(ColorField, {defaultValue: "#f0c200", readOnly: true}))),
     },
     {
       title: "Width",
@@ -163,40 +163,40 @@ export default {
     {
       title: "Validation",
       description: "The Field's error marks the field invalid and is read with it. Here, while the field is empty.",
-      code: `const [colour, setColour] = useState("");
+      code: `const [color, setColor] = useState("");
 
-<Field label="Brand colour" required error={colour === "" ? "Pick a colour — hex, rgb() or hsl()." : undefined}>
-  <ColorField value={colour} onValueChange={setColour} placeholder="#0485f7" />
+<Field label="Brand color" required error={color === "" ? "Pick a color — hex, rgb() or hsl()." : undefined}>
+  <ColorField value={color} onValueChange={setColor} placeholder="#0485f7" />
 </Field>`,
       embed: true,
       render: () => h(ComOErro),
     },
     {
       title: "One channel",
-      description: "channel edits one channel as a number: arrows, Page Up/Down, Home and End. Three fields share one colour.",
-      code: `const [colour, setColour] = useState("#0485f7");
+      description: "channel edits one channel as a number: arrows, Page Up/Down, Home and End. Three fields share one color.",
+      code: `const [color, setColor] = useState("#0485f7");
 
-<Field label="Hue"><ColorField channel="hue" value={colour} onValueChange={setColour} /></Field>
-<Field label="Saturation"><ColorField channel="saturation" value={colour} onValueChange={setColour} /></Field>
-<Field label="Brightness"><ColorField channel="brightness" value={colour} onValueChange={setColour} /></Field>`,
+<Field label="Hue"><ColorField channel="hue" value={color} onValueChange={setColor} /></Field>
+<Field label="Saturation"><ColorField channel="saturation" value={color} onValueChange={setColor} /></Field>
+<Field label="Brightness"><ColorField channel="brightness" value={color} onValueChange={setColor} /></Field>`,
       embed: true,
       render: () => h(UmCanal),
     },
     {
       title: "With the value",
       description: "Controlled: the code follows the field, and the button sets it from outside.",
-      code: `const [colour, setColour] = useState("#16a34a");
+      code: `const [color, setColor] = useState("#16a34a");
 
-<Field label="Accent"><ColorField value={colour} onValueChange={setColour} /></Field>
-<Button onClick={() => setColour("#0485f7")}>Reset</Button>`,
+<Field label="Accent"><ColorField value={color} onValueChange={setColor} /></Field>
+<Button onClick={() => setColor("#0485f7")}>Reset</Button>`,
       embed: true,
       render: () => h(ComOValor),
     },
     {
       title: "In a form",
-      description: "name sends the colour as hex.",
+      description: "name sends the color as hex.",
       code: `<form onSubmit={save}>
-  <Field label="Brand colour" required>
+  <Field label="Brand color" required>
     <ColorField name="brand" defaultValue="#f0c200" />
   </Field>
   <Button type="submit">Save</Button>
@@ -206,7 +206,7 @@ export default {
     },
     {
       title: "HSL channels",
-      description: "colorSpace=\"hsl\" makes hue and saturation the HSL ones, beside lightness. Three fields share one colour.",
+      description: "colorSpace=\"hsl\" makes hue and saturation the HSL ones, beside lightness. Three fields share one color.",
       code: codigoDosCanais(CANAIS_HSL),
       embed: true,
       render: () => h(Canais, CANAIS_HSL),

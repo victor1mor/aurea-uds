@@ -75,7 +75,7 @@ export default {
 </Button>`,
       render: () => h(Relatorios),
     },
-    cada({titulo: "Accent", descricao: "A 4 stroke on top, in the full colour of the tone.",
+    cada({titulo: "Accent", descricao: "A 4 stroke on top, in the full color of the tone.",
       valores: ["brand", "info", "success", "warning", "danger"], estilo: grade,
       codigo: v => `<Card accent="${v}"><Text>accent ${v}</Text></Card>`,
       peca: v => h(Card, {accent: v}, h(Text, null, `accent ${v}`))}),

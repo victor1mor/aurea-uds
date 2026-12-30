@@ -197,8 +197,8 @@ describe("7 · o Checkbox e o Radio têm o toque a mais da referência; o Switch
 describe("8 · o SearchField sem `value`: o X apaga o texto", () => {
   it("o texto interno comanda o campo, e o X o zera", () => {
     render(<Envolve><SearchField testID="b" placeholder="Search" /></Envolve>);
-    act(() => { (porID("TextInput", "b-campo").onChangeText as (v: string) => void)("fuel"); });
-    expect(porID("TextInput", "b-campo").value).toBe("fuel");
+    act(() => { (porID("TextInput", "b-campo").onChangeText as (v: string) => void)("plan"); });
+    expect(porID("TextInput", "b-campo").value).toBe("plan");
     act(() => { (porID("Pressable", "b-limpar").onPress as () => void)(); });
     expect(porID("TextInput", "b-campo").value).toBe("");
   });

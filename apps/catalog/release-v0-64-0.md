@@ -8,7 +8,7 @@ Checkbox draws the indeterminate state — the "select all" of a table with some
 
 ## Fixed
 
-- **The indeterminate state is drawn.** Before, it looked exactly like an unchecked box, so the "select all" of a `DataGrid` with some rows selected looked empty. Now it has the checked fill, with a dash where the check mark goes. The dash is drawn the same way as the check mark, at the same thickness, so the row does not move when the state changes. It also shows in Windows high contrast (forced colours).
+- **The indeterminate state is drawn.** Before, it looked exactly like an unchecked box, so the "select all" of a `DataGrid` with some rows selected looked empty. Now it has the checked fill, with a dash where the check mark goes. The dash is drawn the same way as the check mark, at the same thickness, so the row does not move when the state changes. It also shows in Windows high contrast (forced colors).
 
 ## Documentation
 

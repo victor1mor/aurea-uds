@@ -18,7 +18,7 @@ type Estilo = Record<string, unknown>;
 const plano = (e: unknown) => (StyleSheet.flatten(e as never) ?? {}) as Estilo;
 // A ÚLTIMA instância com o texto: o dublê guarda as de antes de um `unmount` no mesmo teste.
 const textoDe = (c: string) => __instancias("Text").map((p) => ({...p, s: plano(p.style)})).findLast((p) => p.children === c);
-const LINK = "https://exemplo.com.br/noticias/moto-do-ano";
+const LINK = "https://exemplo.com.br/noticias/produto-do-ano";
 
 afterEach(() => {
   __definirPlataforma("android");
@@ -30,9 +30,9 @@ describe("GAR-14 · o Button compartilha", () => {
   const tocar = async () => { await act(async () => { (__instancias("Pressable")[0].onPress as (e: unknown) => void)({}); }); };
 
   it("no Android, o link vai dentro da mensagem (o sistema descarta o `url`)", async () => {
-    render(<AureaProvider><Button share={{url: LINK, title: "Moto do ano", text: "Veja"}}>Compartilhar</Button></AureaProvider>);
+    render(<AureaProvider><Button share={{url: LINK, title: "Produto do ano", text: "Veja"}}>Compartilhar</Button></AureaProvider>);
     await tocar();
-    expect(__compartilhados).toEqual([{message: `Veja ${LINK}`, title: "Moto do ano"}]);
+    expect(__compartilhados).toEqual([{message: `Veja ${LINK}`, title: "Produto do ano"}]);
   });
 
   it("no iPhone, o link vai como link e o texto como mensagem", async () => {

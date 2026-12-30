@@ -3,7 +3,7 @@
 // Parte da cobertura do `G-COMP-01`: a medição mostrou 77 dos 90 componentes com ZERO composição
 // resolvida, contra cobertura total em duas das referências. O alvo é nenhum componente em zero.
 import {createElement as h} from "react";
-import {DropdownMenu, IconButton, Button} from "../../../../packages/react/dist/index.js";
+import {DropdownMenu, IconButton, Button, ButtonGroup} from "../../../../packages/react/dist/index.js";
 
 export default [
   {
@@ -29,7 +29,7 @@ export default [
     variant: "Split action",
     name: "A primary action with variants behind it",
     description: "The button does the common thing; the chevron opens the rest. The label of the button is the action itself, never the word More.",
-    uses: ["DropdownMenu", "Button", "IconButton"],
+    uses: ["ButtonGroup", "DropdownMenu", "Button", "IconButton"],
     code: `<ButtonGroup label="Export">
   <Button variant="primary">Export CSV</Button>
   <DropdownMenu
@@ -38,9 +38,10 @@ export default [
     items={[{label: "Export JSON"}, {label: "Export Parquet"}]}
   />
 </ButtonGroup>`,
-    render: () => h("div", {style: {display: "flex", gap: "var(--space-1)"}},
+    render: () => h(ButtonGroup, {label: "Export"},
       h(Button, {variant: "primary"}, "Export CSV"),
-      h(IconButton, {variant: "primary", icon: "caret-down", label: "Other formats"})),
+      h(DropdownMenu, {label: "Other formats", trigger: h(IconButton, {variant: "primary", icon: "caret-down", label: "Other formats"}),
+        items: [{label: "Export JSON"}, {label: "Export Parquet"}]})),
   },
   {
     variant: "View menu",

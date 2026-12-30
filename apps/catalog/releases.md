@@ -2,6 +2,14 @@
 
 Every update to Aurea: what is new, what changed, what was fixed and what may break.
 
+## v0.119.0
+
+December 30, 2026
+
+Search commands by words that are not on screen, code no longer shows through the copy button, and every main example works when pasted into a new project.
+
+[Read full release notes →](https://aureauds.dev/release-v0-119-0.md)
+
 ## v0.118.0
 
 December 29, 2026
@@ -22,7 +30,7 @@ Forms send what was chosen, dates can be typed on a phone, comboboxes match by v
 
 December 22, 2026
 
-The native DatePicker and hold-to-confirm button are named correctly in the browser, the web calendar fits narrow spaces, and chart labels keep their colour with Recharts 3.11.
+The native DatePicker and hold-to-confirm button are named correctly in the browser, the web calendar fits narrow spaces, and chart labels keep their color with Recharts 3.11.
 
 [Read full release notes →](https://aureauds.dev/release-v0-116-1.md)
 
@@ -230,7 +238,7 @@ Web and native match a little more. Native Avatar gets tone and soft emphasis; w
 
 December 1, 2026
 
-A theme inside a theme now picks the right colours, overlapping avatars stay apart, and hand-written measurements become tokens.
+A theme inside a theme now picks the right colors, overlapping avatars stay apart, and hand-written measurements become tokens.
 
 [Read full release notes →](https://aureauds.dev/release-v0-92-0.md)
 
@@ -262,7 +270,7 @@ Motion with life. Springs become tokens; buttons morph their label and width, ho
 
 November 29, 2026
 
-A tap on a phone no longer leaves a piece lit with the hover colour, and the breakpoints have no gap at fractional widths. On the site, the phone search button is a 44 circle with the icon centred.
+A tap on a phone no longer leaves a piece lit with the hover color, and the breakpoints have no gap at fractional widths. On the site, the phone search button is a 44 circle with the icon centered.
 
 [Read full release notes →](https://aureauds.dev/release-v0-88-0.md)
 
@@ -414,7 +422,7 @@ The system theme — a page without data-theme follows the computer's light or d
 
 November 15, 2026
 
-The reference defaults — a primary Button, a neutral Alert, a Drawer from the bottom, a ConfirmDialog that ignores Escape, and secondary Tabs that fill the row.
+New defaults — a primary Button, a neutral Alert, a Drawer from the bottom, a ConfirmDialog that ignores Escape, and secondary Tabs that fill the row.
 
 [Read full release notes →](https://aureauds.dev/release-v0-71-0.md)
 
@@ -910,7 +918,7 @@ React Native gets custom icon components in every icon prop, a richer Timeline, 
 
 October 1, 2026
 
-A busy IconButton now shows only a centred spinner. Also ships v0.14.0, with new React Native props for Tabs, Combobox, NumberField and RadioGroup.
+A busy IconButton now shows only a centered spinner. Also ships v0.14.0, with new React Native props for Tabs, Combobox, NumberField and RadioGroup.
 
 [Read full release notes →](https://aureauds.dev/release-v0-14-1.md)
 
@@ -958,7 +966,7 @@ React Native fixes for bottom sheets and Grid, plus LinkButton. Also ships v0.12
 
 September 25, 2026
 
-React Native fixes for Android (clipped button text, lists that did not scroll, sheets behind system buttons), new Badge sizes and centred Radio and Checkbox marks.
+React Native fixes for Android (clipped button text, lists that did not scroll, sheets behind system buttons), new Badge sizes and centered Radio and Checkbox marks.
 
 [Read full release notes →](https://aureauds.dev/release-v0-11-0.md)
 

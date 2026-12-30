@@ -33,7 +33,7 @@ export function Example() {
 
 ### Disabled item
 
-disabled on a node dims it, shows the not-allowed cursor and leaves it grey under the mouse; it cannot be selected, opened or closed. The arrows still reach it (aria-disabled), like the unavailable row of NavList and the disabled tab, so keyboard users know it is there.
+disabled on a node dims it, shows the not-allowed cursor and leaves it gray under the mouse; it cannot be selected, opened or closed. The arrows still reach it (aria-disabled), like the unavailable row of NavList and the disabled tab, so keyboard users know it is there.
 
 ```tsx
 import {TreeView} from "@aurea-uds/react";
@@ -60,7 +60,7 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `items` | `TreeNode[]` | — | The tree: {id, label, icon?, children?, hasChildren?}. Nesting is by containment — the group lives inside its treeitem, with no aria-owns to keep in sync. `hasChildren: true` makes a node openable before its children exist (one of the references calls it hasChildItems); the children arrive later through `items`. A node with disabled is dimmed, shows the not-allowed cursor and stays grey under the mouse; it cannot be selected, opened or closed. The arrows still reach it (aria-disabled on the treeitem). |
+| `items` | `TreeNode[]` | — | The tree: {id, label, icon?, children?, hasChildren?}. Nesting is by containment — the group lives inside its treeitem, with no aria-owns to keep in sync. `hasChildren: true` makes a node openable before its children exist; the children arrive later through `items`. A node with disabled is dimmed, shows the not-allowed cursor and stays gray under the mouse; it cannot be selected, opened or closed. The arrows still reach it (aria-disabled on the treeitem). |
 | `defaultExpandedIds` | `string[]` | — | Which nodes start open. Only the initial value: after that the tree owns its own expansion. |
 | `onSelect` | `(node: TreeNode) => void` | — | The whole node, not just the id — you rarely want only the id. |
 | `onExpand` | `(node: TreeNode) => void \| Promise<unknown>` | — | Called every time a node opens (never when it closes). If it returns a promise and the node has no children yet, the node shows the spinner where the caret was and is aria-busy until the promise settles. A rejected promise closes the node again, so opening it retries. |

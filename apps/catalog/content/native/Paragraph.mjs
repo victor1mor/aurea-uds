@@ -27,7 +27,7 @@ export default {
       valores: ["body", "body-sm", "body-xs"], estilo: coluna,
       codigo: v => `<Paragraph type="${v}">type ${v}: ${TEXTO}</Paragraph>`,
       peca: v => h(Paragraph, {type: v}, `type ${v}: ${TEXTO}`)}),
-    cada({titulo: "Colours", descricao: "Two colours only, a closed list: the text's, or the muted one.",
+    cada({titulo: "Colors", descricao: "Two colors only, a closed list: the text's, or the muted one.",
       valores: ["default", "muted"], estilo: coluna,
       codigo: v => `<Paragraph color="${v}">color ${v}</Paragraph>`,
       peca: v => h(Paragraph, {color: v}, `color ${v}`)}),

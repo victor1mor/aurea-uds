@@ -1,6 +1,6 @@
 # Range
 
-Range is a value picked along a line: volume, opacity, a threshold. It is the native input, themed by tokens — the drag, the arrow keys and the touch behaviour are the platform's. Use it when the approximate value is the point; when the exact number matters, pair it with a field.
+Range is a value picked along a line: volume, opacity, a threshold. It is the native input, themed by tokens — the drag, the arrow keys and the touch behavior are the platform's. Use it when the approximate value is the point; when the exact number matters, pair it with a field.
 
 ## Usage
 
@@ -20,7 +20,7 @@ export function Example() {
 
 - Native input: dragging, arrow keys, Home and End all work without a line of our JS.
 
-- The thumb and the track wear the tokens — the accent colour is the brand's, in both themes.
+- The thumb and the track wear the tokens — the accent color is the brand's, in both themes.
 
 - min, max and step pass through; the browser enforces them.
 
@@ -87,7 +87,7 @@ export function Example() {
 
 | Prop | Type | Default | Description |
 |---|---|---|---|
-| `min / max / step` | `number` | 0 / 100 / 1 | Native bounds. The thumb is themed by tokens; the behaviour is the browser's. |
+| `min / max / step` | `number` | 0 / 100 / 1 | Native bounds. The thumb is themed by tokens; the behavior is the browser's. |
 | `value / defaultValue` | `number` | — | Controlled or uncontrolled. |
 | `disabled` | `boolean` | false | Native disabled. |
 | `className` | `string` | — | Extra classes. Pair it with a text field when the exact number matters. |

@@ -49,15 +49,17 @@ for (const [largura, altura] of DO_TITULO) {
       let perto = Infinity;
       for (const peca of document.querySelectorAll(".inicio-peca-miolo > *")) {
         const p = peca.getBoundingClientRect();
+        if (!p.width) continue;   // no celular ficam quatro das sete (item 49): a que some não está perto de nada
         for (const l of linhas) perto = Math.min(perto, Math.hypot(Math.max(0, p.left - l.right, l.left - p.right), Math.max(0, p.top - l.bottom, l.top - p.bottom)));
       }
       const nome = document.querySelector(".inicio-peca-perfil .inicio-forte")!;
       faixa.selectNodeContents(nome.firstChild!);
       const texto = faixa.getBoundingClientRect(), selo = nome.querySelector(".inicio-selo")!.getBoundingClientRect();
-      return {palavras: linhas.map((l) => l.palavras), perto, selo: selo.top + selo.height / 2, topo: texto.top, base: texto.bottom};
+      return {palavras: linhas.map((l) => l.palavras), perto, some: !selo.width, selo: selo.top + selo.height / 2, topo: texto.top, base: texto.bottom};
     });
     expect(Math.min(...r.palavras), `palavras por linha: ${r.palavras}`).toBeGreaterThan(1);
     expect(r.perto, "distância do título à peça mais perto").toBeGreaterThanOrEqual(24);
+    if (r.some) { expect(largura, "o perfil só some no celular").toBeLessThan(768); return; }
     expect(r.selo).toBeGreaterThan(r.topo);
     expect(r.selo).toBeLessThan(r.base);
   });

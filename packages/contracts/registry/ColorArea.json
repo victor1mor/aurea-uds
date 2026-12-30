@@ -3,7 +3,7 @@
   "category": "Colors",
   "layer": "Component",
   "maturity": "Ready",
-  "summary": "The square where you pick two channels of a colour for the third one fixed — saturation and brightness by default, or any pair of HSB, HSL or RGB — by pointer, touch or keyboard. The screen reader hears the channels and the colour's name.",
+  "summary": "The square where you pick two channels of a color for the third one fixed — saturation and brightness by default, or any pair of HSB, HSL or RGB — by pointer, touch or keyboard. The screen reader hears the channels and the color's name.",
   "icon": "palette",
   "platforms": {
     "web": "supported",
@@ -34,7 +34,7 @@
   ],
   "a11y": {
     "role": "group",
-    "apg": "A group with two hidden range inputs, one per axis (saturation and brightness), announced as a 2D slider. Only one is in the Tab order. Before you move it, each input's value names the three channels and the colour; after a keyboard change, only the channel that changed and the colour.",
+    "apg": "A group with two hidden range inputs, one per axis (saturation and brightness), announced as a 2D slider. Only one is in the Tab order. Before you move it, each input's value names the three channels and the color; after a keyboard change, only the channel that changed and the color.",
     "keyboard": [
       "ArrowLeft",
       "ArrowRight",
@@ -67,13 +67,13 @@
       "name": "value",
       "type": "string",
       "default": "—",
-      "description": "The colour, in hex or rgb()/hsl()/hsb(), controlled."
+      "description": "The color, in hex or rgb()/hsl()/hsb(), controlled."
     },
     {
       "name": "defaultValue",
       "type": "string",
       "default": "\"#ffffff\"",
-      "description": "The starting colour when you do not control it."
+      "description": "The starting color when you do not control it."
     },
     {
       "name": "onValueChange",
@@ -91,7 +91,7 @@
       "name": "colorSpace",
       "type": "\"hsb\" | \"hsl\" | \"rgb\"",
       "default": "\"hsb\"",
-      "description": "The colour space of the area. Without it, the one the channels ask for."
+      "description": "The color space of the area. Without it, the one the channels ask for."
     },
     {
       "name": "xChannel",
@@ -109,7 +109,7 @@
       "name": "showDots",
       "type": "boolean",
       "default": "false",
-      "description": "A grid of dots over the area, as in the reference — it helps to see the position."
+      "description": "A grid of dots over the area — it helps to see the position."
     },
     {
       "name": "disabled",
@@ -121,7 +121,7 @@
       "name": "name",
       "type": "string",
       "default": "—",
-      "description": "Sends the colour with a form, as #rrggbb."
+      "description": "Sends the color with a form, as #rrggbb."
     },
     {
       "name": "id",
@@ -133,7 +133,7 @@
       "name": "aria-label",
       "type": "string",
       "default": "strings.colorPicker",
-      "description": "What the colour is for (\"Background\"). The inputs are named \"Background, Color picker\"; without it, \"Color picker\"."
+      "description": "What the color is for (\"Background\"). The inputs are named \"Background, Color picker\"; without it, \"Color picker\"."
     },
     {
       "name": "aria-labelledby",

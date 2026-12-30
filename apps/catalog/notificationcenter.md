@@ -9,16 +9,19 @@ import {NotificationCenter} from "@aurea-uds/react";
 ```
 
 ```tsx
+import {useState} from "react";
 import {NotificationCenter} from "@aurea-uds/react";
 
 export function Example() {
+  const [items, setItems] = useState([
+    {id: "1", title: "Build passed", time: "2m", group: "Today", read: false},
+    {id: "2", title: "New member", time: "1h", group: "Today", read: true},
+  ]);
+
   return (
     <NotificationCenter
-      onMarkAllRead={markAll}
-      items={[
-        {id: "1", title: "Build passed", time: "2m", group: "Today"},
-        {id: "2", title: "New member", time: "1h", group: "Today", read: true},
-      ]}
+      items={items}
+      onMarkAllRead={() => setItems(items.map((item) => ({...item, read: true})))}
     />
   );
 }
@@ -31,15 +34,19 @@ export function Example() {
 Which side of the trigger it opens on. When there is no room on that side, it flips to the opposite one.
 
 ```tsx
-import {NotificationCenter} from "@aurea-uds/react";
+import {NotificationCenter, Text} from "@aurea-uds/react";
 
 export function Example() {
   return (
     <>
       <NotificationCenter label="Notifications, side top" side="top" items={items} />
+      <Text color="muted">top</Text>
       <NotificationCenter label="Notifications, side right" side="right" items={items} />
+      <Text color="muted">right</Text>
       <NotificationCenter label="Notifications, side bottom" side="bottom" items={items} />
+      <Text color="muted">bottom</Text>
       <NotificationCenter label="Notifications, side left" side="left" items={items} />
+      <Text color="muted">left</Text>
     </>
   );
 }

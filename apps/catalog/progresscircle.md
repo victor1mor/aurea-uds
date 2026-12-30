@@ -24,7 +24,7 @@ export function Example() {
 
 - role="progressbar" with aria-valuenow, min and max; indeterminate leaves the values out.
 
-- Three sizes from the reference library: 20, 28 and 36.
+- Three sizes: 20, 28 and 36.
 
 - The same tones as Progress, with the brand yellow by default.
 
@@ -79,6 +79,6 @@ export function Example() {
 | `value` | `number` | — | From min to max. Left out, the ring spins: nobody knows how much is left. |
 | `min` | `number` | 0 | The start. |
 | `max` | `number` | 100 | The end. |
-| `size` | `"sm" \| "md" \| "lg"` | "md" | 20, 28, 36 — the reference library's ring: a 4 stroke on a 36 frame, round cap. |
-| `tone` | `"brand" \| "neutral" \| "success" \| "warning" \| "danger" \| "info"` | "brand" | The fill colour, the same tones as Progress. |
+| `size` | `"sm" \| "md" \| "lg"` | "md" | 20, 28, 36: a 4 stroke on a 36 frame, round cap. |
+| `tone` | `"brand" \| "neutral" \| "success" \| "warning" \| "danger" \| "info"` | "brand" | The fill color, the same tones as Progress. |
 | `className` | `string` | — | Added to the ring. |

@@ -29,7 +29,7 @@ The page always has a theme: `data-theme="light"` or `data-theme="dark"` on `<ht
 
 The accent is the brand yellow, `oklch(0.795 0.184 86.047)`. It is the same in both themes. It marks the main action, the current item and the chosen control.
 
-With `data-brand`, the accent is the brand's own colour, and every role below follows it. The thirteen brands are on [Theming](./docs-theming.html).
+With `data-brand`, the accent is the brand's own color, and every role below follows it. The thirteen brands are on [Theming](./docs-theming.html).
 
 | Token | Use |
 |---|---|
@@ -103,7 +103,7 @@ There are four status colors: success, warning, danger and info. Each one has th
 |---|---|
 | `--foreground` | Body text |
 | `--foreground-strong` | Text that must stand out a little more |
-| `--muted-foreground` | Secondary text: hints, descriptions, metadata. With high contrast on (`data-contrast="high"`), it is the text colour at 80% |
+| `--muted-foreground` | Secondary text: hints, descriptions, metadata. With high contrast on (`data-contrast="high"`), it is the text color at 80% |
 | `--subtle-foreground` | Quiet text |
 | `--text-muted` | Another name for `--muted-foreground` |
 
@@ -131,7 +131,7 @@ Surfaces float over the page: cards, dialogs, menus, panels.
 | `--sidebar-primary` | The current item in the sidebar |
 | `--sidebar-accent` | A sidebar item under the pointer |
 
-The dark sidebar (`Sidebar contrast`) carries the dark theme inside and paints `--sidebar` and `--sidebar-accent` from the page's theme: the dark card on a light page, darker than the page on a dark one. On the Ember brand it uses Ember's own measured colours instead, `--sidebar-contrast`, `--sidebar-contrast-accent`, `--sidebar-contrast-foreground` and `--sidebar-contrast-muted`; no other brand defines them.
+The dark sidebar (`Sidebar contrast`) carries the dark theme inside and paints `--sidebar` and `--sidebar-accent` from the page's theme: the dark card on a light page, darker than the page on a dark one. On the Ember brand it uses Ember's own measured colors instead, `--sidebar-contrast`, `--sidebar-contrast-accent`, `--sidebar-contrast-foreground` and `--sidebar-contrast-muted`; no other brand defines them.
 
 ## Form field
 

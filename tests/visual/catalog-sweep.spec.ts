@@ -724,8 +724,8 @@ test.describe("catálogo · contratos do modelo de página", () => {
   test("o ColorPicker: abre com o foco na área, o Tab dá a volta dentro da janela, e o Esc devolve o foco", async ({page}) => {
     await page.goto("/apps/catalog/embeds/colorpicker-with-swatches.html");
     const gatilho = page.locator(".color-picker-trigger");
-    await expect(gatilho).toHaveAccessibleName("Brand colour, vivid blue");
-    const janela = page.getByRole("dialog", {name: "Brand colour"});
+    await expect(gatilho).toHaveAccessibleName("Brand color, vivid blue");
+    const janela = page.getByRole("dialog", {name: "Brand color"});
     const focado = () => page.evaluate(() => {
       const a = document.activeElement!, j = document.querySelector(".color-picker-popover");
       if (!j || !j.contains(a)) return "fora";

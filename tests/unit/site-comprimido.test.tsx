@@ -1,11 +1,10 @@
-// O SITE COMPRIMIDO (lote 112, 27/11/2026). O `no-transform` impede a Cloudflare de comprimir, e o site inteiro saía sem
-// compressão (medido em aureauds.dev: a folha com 1,44 MB, o script das caixas vivas com 1,86 MB). As páginas continuam
-// com ele (barra a injeção do script de estatística da Cloudflare, que só acontece em HTML); os arquivos de apoio não.
+// O SITE COMPRIMIDO (lote 112, 27/11/2026; as páginas, item 52, 30/12/2026). O `no-transform` impede a Cloudflare de comprimir, e
+// o site inteiro saía sem compressão (medido em aureauds.dev: a folha com 1,44 MB, a página do `Button` com 467 KB). Ele ficou um
+// tempo só nas páginas, para barrar o script de estatística que ela injetava; quem o barra agora é a política de segurança.
 //
 // O servidor dos testes não lê o `_headers`. Aqui ele é aplicado como a documentação dos Workers descreve: as regras na
 // ordem do arquivo, toda regra cujo caminho casa soma os cabeçalhos dela (o mesmo nome se junta com vírgula), e
-// `! Nome` solta o que as regras de CIMA já puseram. Provado contra o defeito: sem o bloco `/assets/*`, a folha sai com
-// `no-transform`; com o bloco ACIMA da regra geral, os dois valores se juntam — o teste reprova nos dois casos.
+// `! Nome` solta o que as regras de CIMA já puseram.
 import {describe, expect, it} from "vitest";
 // @ts-expect-error — módulo .mjs sem tipos
 import {cabecalhos} from "../../scripts/montar-site.mjs";
@@ -33,16 +32,15 @@ function aplicar(arquivo: string, caminho: string): Record<string, string> {
 describe("o _headers do site", () => {
   const arquivo: string = cabecalhos(["x"]);
 
-  it("as páginas continuam com no-transform (nada se injeta nelas)", () => {
-    for (const p of ["/", "/button", "/button.html", "/embeds/sidebar.html", "/llms.txt"]) {
-      expect(aplicar(arquivo, p)["cache-control"]).toBe("public, max-age=0, must-revalidate, no-transform");
+  it("nada no site impede a compressão, e há um Cache-Control só", () => {
+    for (const p of ["/", "/button", "/embeds/sidebar.html", "/llms.txt", "/assets/catalog.css", "/assets/live.js", "/assets/logo/aurea.svg"]) {
+      expect(aplicar(arquivo, p)["cache-control"]).toBe("public, max-age=0, must-revalidate");
     }
   });
 
-  it("os arquivos de apoio perdem o no-transform, com um Cache-Control só", () => {
-    for (const p of ["/assets/catalog.css", "/assets/live.js", "/assets/live-motores.js", "/assets/logo/aurea.svg"]) {
-      expect(aplicar(arquivo, p)["cache-control"]).toBe("public, max-age=0, must-revalidate");
-    }
+  it("script de fora não roda em página nenhuma (era o que o no-transform barrava)", () => {
+    const script = aplicar(arquivo, "/button")["content-security-policy"].split("; ").find((x) => x.startsWith("script-src"));
+    expect(script).toBe("script-src 'self' 'sha256-x'");
   });
 
   it("os cabeçalhos de segurança continuam em todo arquivo", () => {

@@ -57,7 +57,7 @@ export default {
     },
     {
       title: "States",
-      description: "default, active, done and error — the colour and the glyph change, and the label is always written.",
+      description: "default, active, done and error — the color and the glyph change, and the label is always written.",
       code: `<Stepper items={[
   {label: "Cart", state: "done"},
   {label: "Payment", state: "error", optional: "Card declined"},

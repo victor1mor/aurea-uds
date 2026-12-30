@@ -41,7 +41,7 @@ export function Files({folders, initialFiles, put}) {
       <header><Heading level={3}>{folder}</Heading> <Status variant="success">All synced</Status></header>
       <Separator />
 
-      <DataGrid label="Files" data={inFolder.map(f => ({...f, selected: f.id === selected}))} getRowId={f => f.id}
+      <DataGrid label="Files" fit data={inFolder.map(f => ({...f, selected: f.id === selected}))} getRowId={f => f.id}
         columns={columns} />
       <Card variant="outline">
         <FileInput label="Add files" multiple maxSize={10_000_000}

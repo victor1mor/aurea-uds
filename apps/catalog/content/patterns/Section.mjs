@@ -22,6 +22,7 @@ export default [
   {
     variant: "Hero",
     embed: true,
+    tela: true,
     tituloProprio: true,
     name: "The page opening, text beside the proof",
     description: "variant=\"hero\" is the opening of a page: an eyebrow, the title (the page's h1), a line of text, the buttons, and the image beside it. The title grows with the width of the band, not of the window — 36, then 60 from 768 and 72 from 1024 — and the image sits beside the text from 1024; below that, it goes under. The image takes the width of its column: size it in the app.",
@@ -49,7 +50,7 @@ export default [
     variant: "Hero",
     embed: true,
     tituloProprio: true,
-    name: "The page opening, centred",
+    name: "The page opening, centered", endereco: "the-page-opening-centred",
     description: "align=\"center\" puts everything on the middle line, with the image (if any) under the text. What comes inside the Section goes after the buttons: a short note, a link.",
     uses: ["Section", "Badge", "Button"],
     code: `<Section

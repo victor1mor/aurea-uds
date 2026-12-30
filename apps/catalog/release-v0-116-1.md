@@ -1,13 +1,13 @@
 # v0.116.1
 
-The native DatePicker and hold-to-confirm button are named correctly in the browser, the web calendar fits narrow spaces, and chart labels keep their colour with Recharts 3.11.
+The native DatePicker and hold-to-confirm button are named correctly in the browser, the web calendar fits narrow spaces, and chart labels keep their color with Recharts 3.11.
 
 ## Fixed
 
 - `@aurea-uds/native/system`: in the browser, the calendar and time panels of the `DatePicker` now carry the name of their field, so a screen reader announces "Due date" instead of an unnamed dialog. Android and iPhone are unchanged.
 - `@aurea-uds/native`: in the browser, a `Button` or `LinkButton` with `onHoldConfirm` has its text once in its accessible name. It used to be repeated, and spelled out letter by letter while the text changed. Android and iPhone are unchanged.
 - `@aurea-uds/core`: the calendar of the `DatePicker` can use all the room available around it. In a narrow area it was held to the width of the screen minus 32, and the last column of days ended up outside. On ordinary screens nothing changes.
-- `@aurea-uds/core`: the axis labels of the `Chart` keep Aurea's colour with Recharts 3.11, which now writes its own colour inline. On the dark theme, contrast goes from 3.47:1 back to 7.76:1. To change the colour, set `--muted-foreground` on the element around the chart; a rule of your own aimed at the label text, even with `!important`, no longer wins.
+- `@aurea-uds/core`: the axis labels of the `Chart` keep Aurea's color with Recharts 3.11, which now writes its own color inline. On the dark theme, contrast goes from 3.47:1 back to 7.76:1. To change the color, set `--muted-foreground` on the element around the chart; a rule of your own aimed at the label text, even with `!important`, no longer wins.
 
 ## Site
 

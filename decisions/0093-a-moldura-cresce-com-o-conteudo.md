@@ -28,8 +28,11 @@
 
 ## O que fica de fora (outra pergunta ao Victor)
 
-- O `AppShell` só mostra a lateral a partir de 1024 de largura; numa tela de 1280, a moldura no "Full width" tem 823, e ele
-  continua como gaveta.
+- ~~O `AppShell` só mostra a lateral a partir de 1024 de largura; numa tela de 1280, a moldura no "Full width" tem 823, e ele
+  continua como gaveta.~~ → **Proposta em 30/12/2026 (item 55 da prontidão da 1.0; falta o Victor olhar):** nos padrões do `AppShell` a página
+  nasce larga, a moldura tem 1280 × 760 e encolhe até caber na caixa (`.tela-de-app`, `_larga.css`), e o botão "Open full size" abre a mesma
+  tela numa aba, do tamanho de verdade. Numa caixa menor que 832, a moldura fica do tamanho da caixa. Quem cobra:
+  `tests/visual/tela-de-app.spec.ts`.
 - ~~O exemplo "The current item, five ways" da `Sidebar` corta o terceiro item de cada lateral: o exemplo tira a margem e a
   lateral flutuante continua descontando os 32 dela da altura. É do exemplo, não da moldura.~~ → Consertado no exemplo
   (`maxHeight: "none"`), com o "Pode" do Victor depois de ver o antes e a proposta (06/11/2026). A peça não mudou.

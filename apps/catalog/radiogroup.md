@@ -26,7 +26,7 @@ export function Example() {
 
 - value / defaultValue / onValueChange, the same names as the native RadioGroup.
 
-- orientation: vertical (16 before each option) or horizontal (16 between them), as the reference.
+- orientation: vertical (16 before each option) or horizontal (16 between them).
 
 - Each option can carry a description; with an error, every option is marked invalid.
 
@@ -127,7 +127,7 @@ export function Example() {
 
 ### A scale of bare options
 
-labelHidden on each RadioGroup.Item keeps the number for the screen reader; the ends of the scale are written once, under the row. Choose a number.
+labelHidden on each RadioGroup.Item keeps the number for the screen reader; the ends of the scale are written once, one at each end of the row.
 
 ```tsx
 import {useState} from "react";
@@ -138,13 +138,16 @@ export function Example() {
 
   return (
     <>
-      <RadioGroup label="How easy was the setup?" orientation="horizontal" value={score} onValueChange={setScore}>
-        {["1", "2", "3", "4", "5"].map((n) => <RadioGroup.Item key={n} value={n} label={n} labelHidden />)}
-      </RadioGroup>
-      <Cluster style={{justifyContent: "space-between"}}>
-        <Text color="muted">Very hard</Text>
-        <Text color="muted">Very easy</Text>
-      </Cluster>
+      <Text weight="semibold">How easy was the setup?</Text>
+      <div style={{display: "grid", gap: "var(--space-2)", width: "fit-content"}}>
+        <RadioGroup label="How easy was the setup?" labelHidden orientation="horizontal" value={score} onValueChange={setScore}>
+          {["1", "2", "3", "4", "5"].map((n) => <RadioGroup.Item key={n} value={n} label={n} labelHidden />)}
+        </RadioGroup>
+        <Cluster style={{justifyContent: "space-between"}}>
+          <Text color="muted">Very hard</Text>
+          <Text color="muted">Very easy</Text>
+        </Cluster>
+      </div>
     </>
   );
 }
@@ -161,7 +164,7 @@ export function Example() {
 | `value / defaultValue` | `string` | — | The chosen option's value: controlled, or where it starts. In the list, the selected option sits on a soft highlight (the text at 6%, reaching 8 above and below and 12 to the sides, with the card corner) that glides to the newly selected one with the firm spring; the old dot shrinks away. With reduced motion, it moves at once. |
 | `onValueChange` | `(value: string) => void` | — | Called with the value of the option chosen. |
 | `name` | `string` | the group's own | The name of every option, for a form. |
-| `orientation` | `"vertical" \| "horizontal"` | "vertical" | vertical stacks the options with 16 before each; horizontal puts them in a row with 16 between them, as the reference. |
+| `orientation` | `"vertical" \| "horizontal"` | "vertical" | vertical stacks the options with 16 before each; horizontal puts them in a row with 16 between them. |
 | `disabled` | `boolean` | false | No option can be chosen. |
 | `invalid` | `boolean` | false | Paints every option invalid, as the native invalid; error already does it. |
 | `required` | `boolean` | false | The asterisk on the label, and required on the options. |

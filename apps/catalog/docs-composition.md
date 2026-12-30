@@ -21,7 +21,7 @@ export function Example() {
       <Card.Content>12 people receive it.</Card.Content>
       <Card.Footer>
         <Button variant="primary">Edit</Button>
-        <Button>Pause</Button>
+        <Button variant="tertiary">Pause</Button>
       </Card.Footer>
     </Card>
   );

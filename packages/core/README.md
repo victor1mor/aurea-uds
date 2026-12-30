@@ -1,6 +1,6 @@
 # @aurea-uds/core
 
-The **Aurea UDS** stylesheet, plus the little behaviour in plain JavaScript that does not need React.
+The **Aurea UDS** stylesheet, plus the little behavior in plain JavaScript that does not need React.
 
 ```bash
 pnpm add @aurea-uds/core @aurea-uds/fonts

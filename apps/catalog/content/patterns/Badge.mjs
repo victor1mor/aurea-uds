@@ -43,7 +43,7 @@ export default [
   {
     variant: "Category",
     name: "Categories, not statuses",
-    description: "Eight colour names mark a group — a section, a kind of item — and say nothing about health, so they never compete with success or danger. Yellow is left out: it belongs to the brand. The word and the icon carry the meaning; the colour only helps the eye find the group again.",
+    description: "Eight color names mark a group — a section, a kind of item — and say nothing about health, so they never compete with success or danger. Yellow is left out: it belongs to the brand. The word and the icon carry the meaning; the color only helps the eye find the group again.",
     uses: ["Badge", "Icon"],
     code: `<Badge variant="blue" leading={<Icon name="code" />}>Engineering</Badge>
 <Badge variant="violet" leading={<Icon name="palette" />}>Design</Badge>

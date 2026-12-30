@@ -24,6 +24,25 @@ import { useJanelaQueNasce } from "./vida-graficos-client.js";
 function IconeDaJanela({ icon, tone }) {
     return _jsx("span", { className: cx("dialog-icon", `dialog-icon-${tone}`), "aria-hidden": "true", children: _jsx(Icon, { name: icon }) });
 }
+// O CORPO QUE ROLA ENTRA NO TAB (item 54 da prontidão da 1.0, 30/12/2026). Texto comprido sem nada focável dentro: quem só tem
+// teclado não alcançava a rolagem no Safari (o Chrome e o Firefox já põem no Tab, sozinhos, a caixa que rola assim). Vale só
+// enquanto rola e não tem focável; o foco de quem abre continua no X, que vem antes no documento.
+const FOCAVEL = 'a[href],button:not([disabled]),input:not([disabled]):not([type="hidden"]),select:not([disabled]),textarea:not([disabled]),summary,iframe,[contenteditable="true"],[tabindex]:not([tabindex="-1"])';
+function corpoQueRola(el) {
+    if (!el || typeof ResizeObserver === "undefined")
+        return;
+    const medir = () => { if (el.scrollHeight - el.clientHeight > 1 && !el.querySelector(FOCAVEL))
+        el.tabIndex = 0;
+    else if (el.ownerDocument.activeElement !== el)
+        el.removeAttribute("tabindex"); };
+    const tamanho = new ResizeObserver(medir);
+    const vigiar = () => { tamanho.observe(el); for (const filho of el.children)
+        tamanho.observe(filho); medir(); };
+    const conteudo = new MutationObserver(vigiar);
+    conteudo.observe(el, { childList: true, subtree: true });
+    vigiar();
+    return () => { tamanho.disconnect(); conteudo.disconnect(); };
+}
 // `scroll` (o lote 130, 01/12/2026 — o mesmo nome do nativo, no `Dialog` e no `Drawer`): o corpo rola (`true`, o padrão, como
 // sempre). `false` é para o conteúdo que já rola por conta própria (uma lista longa, uma conversa): o corpo não rola e dá a
 // altura que sobra ao conteúdo, que rola dentro dela — sem duas barras de rolagem, uma dentro da outra.
@@ -38,7 +57,7 @@ export function Dialog({ open, title, children, footer, onClose, size = "md", di
     // primeiro focável ao abrir, e era o X também quando ele morava no fim do cabeçalho (o título não é
     // focável) — a ordem do Tab não muda.
     return _jsx(BaseDialog.Root, { open: open, disablePointerDismissal: !dismissible, onOpenChange: o => { if (!o && dismissible)
-            onClose(); }, children: _jsxs(BaseDialog.Portal, { container: portal, children: [_jsx(BaseDialog.Backdrop, { className: "dialog-backdrop" }), _jsxs(BaseDialog.Popup, { ref: origin ? nasce : undefined, className: cx("dialog", size !== "md" && `dialog-${size}`), "data-placement": placement, children: [_jsx(BaseDialog.Close, { render: _jsx(CloseButton, { className: "dialog-close", disabled: !dismissible }) }), _jsxs("header", { className: "dialog-header", children: [icon && _jsx(IconeDaJanela, { icon: icon, tone: iconTone }), _jsx(BaseDialog.Title, { ref: titulo, render: _jsx("h2", {}), className: "dialog-heading", children: title })] }), _jsx("div", { className: cx("dialog-body", !scroll && "dialog-body-static"), children: children }), footer && _jsx("footer", { className: "dialog-footer", children: footer })] })] }) });
+            onClose(); }, children: _jsxs(BaseDialog.Portal, { container: portal, children: [_jsx(BaseDialog.Backdrop, { className: "dialog-backdrop" }), _jsxs(BaseDialog.Popup, { ref: origin ? nasce : undefined, className: cx("dialog", size !== "md" && `dialog-${size}`), "data-placement": placement, children: [_jsx(BaseDialog.Close, { render: _jsx(CloseButton, { className: "dialog-close", disabled: !dismissible }) }), _jsxs("header", { className: "dialog-header", children: [icon && _jsx(IconeDaJanela, { icon: icon, tone: iconTone }), _jsx(BaseDialog.Title, { ref: titulo, render: _jsx("h2", {}), className: "dialog-heading", children: title })] }), _jsx("div", { ref: scroll ? corpoQueRola : undefined, className: cx("dialog-body", !scroll && "dialog-body-static"), children: children }), footer && _jsx("footer", { className: "dialog-footer", children: footer })] })] }) });
 }
 // ConfirmDialog (M5): a decisão que não se fecha por engano. NÃO é um Dialog com dois botões —
 // é `role="alertdialog"`, e a diferença é de comportamento, não de aparência: o Base UI tira do
@@ -83,7 +102,7 @@ export function ConfirmDialog({ open, title, description, confirmLabel, cancelLa
             return; if (d.reason === "escape-key") {
             d.cancel();
             return;
-        } onCancel(); }, children: _jsxs(BaseAlertDialog.Portal, { container: portal, children: [_jsx(BaseAlertDialog.Backdrop, { className: "dialog-backdrop" }), _jsxs(BaseAlertDialog.Popup, { className: "dialog dialog-confirm", initialFocus: seguro, "data-placement": placement, children: [_jsxs("header", { className: "dialog-header", children: [icon && _jsx(IconeDaJanela, { icon: icon, tone: iconTone ?? (destructive ? "danger" : "neutral") }), _jsx(BaseAlertDialog.Title, { ref: titulo, render: _jsx("h2", {}), className: "dialog-heading", children: title })] }), _jsx(BaseAlertDialog.Description, { className: "dialog-body", children: description }), _jsxs("footer", { className: "dialog-footer", children: [_jsx(Button, { ref: seguro, variant: "tertiary", onClick: onCancel, children: cancelLabel ?? s.confirmCancel }), _jsx(Button, { variant: destructive ? "danger" : "primary", onClick: onConfirm, children: confirmLabel ?? s.confirmProceed })] })] })] }) });
+        } onCancel(); }, children: _jsxs(BaseAlertDialog.Portal, { container: portal, children: [_jsx(BaseAlertDialog.Backdrop, { className: "dialog-backdrop" }), _jsxs(BaseAlertDialog.Popup, { className: "dialog dialog-confirm", initialFocus: seguro, "data-placement": placement, children: [_jsxs("header", { className: "dialog-header", children: [icon && _jsx(IconeDaJanela, { icon: icon, tone: iconTone ?? (destructive ? "danger" : "neutral") }), _jsx(BaseAlertDialog.Title, { ref: titulo, render: _jsx("h2", {}), className: "dialog-heading", children: title })] }), _jsx(BaseAlertDialog.Description, { ref: corpoQueRola, className: "dialog-body", children: description }), _jsxs("footer", { className: "dialog-footer", children: [_jsx(Button, { ref: seguro, variant: "tertiary", onClick: onCancel, children: cancelLabel ?? s.confirmCancel }), _jsx(Button, { variant: destructive ? "danger" : "primary", onClick: onConfirm, children: confirmLabel ?? s.confirmProceed })] })] })] }) });
 }
 const ARRASTO_DO_LADO = { left: "left", right: "right", top: "up", bottom: "down" };
 export function Drawer({ open, title, children, footer, onClose, side = "bottom", scroll = true, snapPoints, defaultSnapPoint }) {
@@ -91,7 +110,7 @@ export function Drawer({ open, title, children, footer, onClose, side = "bottom"
     const alca = _jsx("div", { className: "drawer-handle", "aria-hidden": "true" });
     const alturas = snapPoints?.length && (side === "bottom" || side === "top") ? { snapPoints, defaultSnapPoint: defaultSnapPoint ?? snapPoints[0] } : null;
     return _jsx(BaseDrawer.Root, { open: open, onOpenChange: o => { if (!o)
-            onClose(); }, swipeDirection: ARRASTO_DO_LADO[side], ...alturas, children: _jsxs(BaseDrawer.Portal, { container: portal, children: [_jsx(BaseDrawer.Backdrop, { className: "drawer-backdrop" }), _jsx(BaseDrawer.Viewport, { className: "drawer-viewport", children: _jsxs(BaseDrawer.Popup, { className: cx("drawer", `drawer-${side}`), children: [_jsx(BaseDrawer.Close, { render: _jsx(CloseButton, { className: "dialog-close" }) }), side === "bottom" && alca, _jsx("header", { className: "dialog-header", children: _jsx(BaseDrawer.Title, { render: _jsx("h2", {}), className: "dialog-heading", children: title }) }), _jsx(BaseDrawer.Content, { className: cx("dialog-body", !scroll && "dialog-body-static"), children: children }), footer && _jsx("footer", { className: "dialog-footer", children: footer }), side === "top" && alca] }) })] }) });
+            onClose(); }, swipeDirection: ARRASTO_DO_LADO[side], ...alturas, children: _jsxs(BaseDrawer.Portal, { container: portal, children: [_jsx(BaseDrawer.Backdrop, { className: "drawer-backdrop" }), _jsx(BaseDrawer.Viewport, { className: "drawer-viewport", children: _jsxs(BaseDrawer.Popup, { className: cx("drawer", `drawer-${side}`), children: [_jsx(BaseDrawer.Close, { render: _jsx(CloseButton, { className: "dialog-close" }) }), side === "bottom" && alca, _jsx("header", { className: "dialog-header", children: _jsx(BaseDrawer.Title, { render: _jsx("h2", {}), className: "dialog-heading", children: title }) }), _jsx(BaseDrawer.Content, { ref: scroll ? corpoQueRola : undefined, className: cx("dialog-body", !scroll && "dialog-body-static"), children: children }), footer && _jsx("footer", { className: "dialog-footer", children: footer }), side === "top" && alca] }) })] }) });
 }
 export function AccessGate({ allowed, children, ...resto }) {
     if (allowed)

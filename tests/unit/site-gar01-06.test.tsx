@@ -17,8 +17,8 @@ import {AureaProvider, Header, Section, Topbar} from "../../packages/react/src/i
 const wrap = (ui: React.ReactNode) => render(<AureaProvider>{ui}</AureaProvider>);
 const ITENS = [
   {id: "inicio", label: "Início", href: "/"},
-  {id: "motos", label: "Motos", href: "/motos"},
-  {id: "carros", label: "Carros", href: "/carros"},
+  {id: "planos", label: "Planos", href: "/planos"},
+  {id: "equipes", label: "Equipes", href: "/equipes"},
 ];
 
 describe("GAR-01 · o nome: Header, e o Topbar continua", () => {
@@ -30,8 +30,8 @@ describe("GAR-01 · o nome: Header, e o Topbar continua", () => {
     expect(renderToStaticMarkup(<Header brand="X">filho</Header>)).toBe(antes);
   });
   test("o Topbar aceita as props novas do Header", () => {
-    const um = renderToStaticMarkup(<Topbar items={ITENS} current="motos" />);
-    expect(um).toBe(renderToStaticMarkup(<Header items={ITENS} current="motos" />));
+    const um = renderToStaticMarkup(<Topbar items={ITENS} current="planos" />);
+    expect(um).toBe(renderToStaticMarkup(<Header items={ITENS} current="planos" />));
   });
 });
 
@@ -43,19 +43,19 @@ describe("GAR-01 · o cabeçalho de site", () => {
     expect(container.querySelector("header")).not.toHaveClass("topbar-site");
   });
   test("os links saem num <nav> com nome, e só o atual leva aria-current", () => {
-    const {container} = wrap(<Header items={ITENS} current="motos" navLabel="Principal" />);
+    const {container} = wrap(<Header items={ITENS} current="planos" navLabel="Principal" />);
     const nav = container.querySelector(".topbar-nav")!;
     expect(nav.tagName).toBe("NAV");
     expect(nav.getAttribute("aria-label")).toBe("Principal");
     const links = [...nav.querySelectorAll("a")];
-    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/", "/motos", "/carros"]);
+    expect(links.map((a) => a.getAttribute("href"))).toEqual(["/", "/planos", "/equipes"]);
     expect(links.map((a) => a.getAttribute("aria-current"))).toEqual([null, "page", null]);
   });
   // O painel do celular é um POPOVER (opção "B" do Victor, 07/10/2026), e não mais o `<details>` da
   // primeira versão: com o `<details>` nem o Esc nem o toque fora fechavam. Provado contra a
   // primeira versão: lá não há `button[popovertarget]` nem `nav[popover]`, e estes testes reprovam.
   test("o menu do celular é um botão que abre um popover nomeado, com os mesmos links", () => {
-    const {container} = wrap(<Header items={ITENS} current="carros" menuLabel="Abrir menu" />);
+    const {container} = wrap(<Header items={ITENS} current="equipes" menuLabel="Abrir menu" />);
     expect(container.querySelector("details")).toBeNull();
     const botao = container.querySelector("button.topbar-menu-toggle")!;
     expect(botao.getAttribute("type")).toBe("button");
@@ -63,8 +63,8 @@ describe("GAR-01 · o cabeçalho de site", () => {
     const painel = container.querySelector("nav.topbar-menu-panel")!;
     expect(painel.getAttribute("popover")).toBe("auto");
     expect(botao.getAttribute("popovertarget")).toBe(painel.id);
-    expect([...painel.querySelectorAll("a")].map((a) => a.textContent)).toEqual(["Início", "Motos", "Carros"]);
-    expect(painel.querySelector('[aria-current="page"]')!.textContent).toBe("Carros");
+    expect([...painel.querySelectorAll("a")].map((a) => a.textContent)).toEqual(["Início", "Planos", "Equipes"]);
+    expect(painel.querySelector('[aria-current="page"]')!.textContent).toBe("Equipes");
   });
   test("os nomes padrão são Main e Menu, e o id do painel é aurea-header-menu", () => {
     const {container} = wrap(<Header items={ITENS} />);

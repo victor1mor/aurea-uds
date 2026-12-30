@@ -28,7 +28,7 @@ export function Example() {
 
 - Sections are groups named by their title. Disabled options are skipped by the arrows.
 
-- The chosen option shows a check at the end; a danger option is written in the danger colour.
+- The chosen option shows a check at the end; a danger option is written in the danger color.
 
 ## Examples
 
@@ -51,7 +51,7 @@ export function Example() {
 
 ### Actions
 
-With no selection, an option is an action. The dangerous one says so in colour and in words.
+With no selection, an option is an action. The dangerous one says so in color and in words.
 
 ```tsx
 import {ListBox} from "@aurea-uds/react";
@@ -69,7 +69,7 @@ export function Example() {
 
 ### Sections, descriptions and shortcuts
 
-Each item with a line under its name and the key that fires it at the end, and a line between the sections, as in every sectioned list of the reference.
+Each item with a line under its name and the key that fires it at the end, and a line between the sections, as in every sectioned list.
 
 ```tsx
 import {ListBox} from "@aurea-uds/react";
@@ -92,7 +92,7 @@ export function Example() {
 | Prop | Type | Default | Description |
 |---|---|---|---|
 | `label` | `string` | — | REQUIRED. The list's name for screen readers. |
-| `items` | `(ListBoxItem \| ListBoxSection)[]` | — | Options ({id, label, description?, icon?, disabled?, danger?, textValue?, kbd?}) and sections ({title, items}). kbd shows the item's shortcut at the end of the row, as the reference — display only; the app binds the key. |
+| `items` | `(ListBoxItem \| ListBoxSection)[]` | — | Options ({id, label, description?, icon?, disabled?, danger?, textValue?, kbd?}) and sections ({title, items}). kbd shows the item's shortcut at the end of the row — display only; the app binds the key. |
 | `selectionMode` | `none \| single \| multiple` | single | none turns it into a list of actions (onAction). |
 | `value / defaultValue` | `string[]` | — | The ids of the chosen options. |
 | `onValueChange` | `(value: string[]) => void` | — | Called with the new list of ids. |

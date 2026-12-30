@@ -14,10 +14,12 @@ import {Button, Icon, MediaPlayerShell} from "@aurea-uds/react";
 export function Example() {
   return (
     <MediaPlayerShell>
-      <div className="media-placeholder">
-        <Icon name="warning" />
-        <strong>Stream unavailable</strong>
-        <Button size="sm" variant="secondary" onClick={retry}>Try again</Button>
+      <div className="media-viewport">
+        <div className="media-placeholder">
+          <Icon name="warning" />
+          <strong>Stream unavailable</strong>
+          <Button size="sm" variant="secondary" onPress={retry}>Try again</Button>
+        </div>
       </div>
     </MediaPlayerShell>
   );

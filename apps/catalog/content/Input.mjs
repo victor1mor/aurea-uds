@@ -19,14 +19,14 @@ export default {
     "`size` is ours, not the HTML attribute: sm, md, lg — the same steps as Button.",
     "For a date, use DatePicker: the field that opens the Aurea calendar. type=\"time\" is typed, with no browser picker; \"color\" and \"file\" use the browser's own widget, themed by tokens.",
     "No internal state: controlled or uncontrolled is your call, as in plain React.",
-    "The focus ring is the system's, and it never relies on colour alone.",
+    "The focus ring is the system's, and it never relies on color alone.",
     "Pair with Field for the label; alone it is a control with no name, which is a bug.",
   ],
 
   examples: [
     {
       title: "In a card",
-      description: "The field is a translucent fill of the text colour, so it stays visible on the page, on a card and on a grey surface. Since 0.34.0 variant=\"secondary\" looks the same.",
+      description: "The field is a translucent fill of the text color, so it stays visible on the page, on a card and on a gray surface. Since 0.34.0 variant=\"secondary\" looks the same.",
       code: [
         "<Card>",
         '  <Field label="Project name"><Input variant="secondary" placeholder="Aurea" /></Field>',
@@ -88,7 +88,7 @@ export default {
         "formatOnBlur normalises the value after focus leaves — it never masks while you type. " +
         "A live mask makes the screen reader announce what was typed while the field shows " +
         "something else; the US federal design system ships its input mask with a recorded WCAG " +
-        "2.1 AA failure, and one of the references dropped masked date fields for the same reason. Type and paste " +
+        "2.1 AA failure, and a well-known one dropped masked date fields for the same reason. Type and paste " +
         "freely; the formatted text becomes the field's own value, so there is nothing painted " +
         "over it and nothing hidden from a form.",
       code: [

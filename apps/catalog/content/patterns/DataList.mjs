@@ -80,23 +80,23 @@ export default [
     uses: ["Grid", "Card", "DataList"],
     code: `<Grid min="sm">
   <Card>
-    <h3>Engine</h3>
-    <DataList items={engine} />
+    <h3>Display</h3>
+    <DataList items={display} />
   </Card>
   <Card>
-    <h3>Transmission</h3>
-    <DataList items={transmission} />
+    <h3>Battery</h3>
+    <DataList items={battery} />
   </Card>
   <Card>
-    <h3>Brakes</h3>
-    <DataList items={brakes} />
+    <h3>Ports</h3>
+    <DataList items={ports} />
   </Card>
 </Grid>`,
     render: () => h("div", {style: {width: "min(760px,100%)"}}, h(A.Grid, {min: "sm"},
       ...[
-        {title: "Engine", items: [{term: "Power", value: "150 hp"}, {term: "Torque", value: "19 kgfm"}, {term: "Fuel", value: "Flex"}]},
-        {title: "Transmission", items: [{term: "Type", value: "Automatic"}, {term: "Gears", value: "6"}]},
-        {title: "Brakes", items: [{term: "Front", value: "Disc"}, {term: "Rear", value: "Drum"}]},
+        {title: "Display", items: [{term: "Size", value: "14 in"}, {term: "Pixels", value: "2560 × 1600"}, {term: "Touch", value: "Yes"}]},
+        {title: "Battery", items: [{term: "Life", value: "12 hours"}, {term: "Charger", value: "65 W"}]},
+        {title: "Ports", items: [{term: "Left", value: "2 USB-C"}, {term: "Right", value: "HDMI"}]},
       ].map(g => h(A.Card, {key: g.title},
         // <strong> e não <h3> no PREVIEW, pelo mesmo motivo do padrão acima (salto de nível na
         // página do catálogo); o `code` mostra o <h3> que o consumidor escreve.

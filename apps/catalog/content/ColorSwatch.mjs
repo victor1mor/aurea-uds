@@ -20,22 +20,22 @@ const PALETA_CODIGO = `[
 function EscolhaComOValor() {
   const [cor, setCor] = useState("#e11d48");
   return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start"}},
-    h(ColorSwatch, {name: "label-colour", label: "Label colour", options: PALETA, value: cor, onChange: (e) => setCor(e.target.value)}),
+    h(ColorSwatch, {name: "label-colour", label: "Label color", options: PALETA, value: cor, onChange: (e) => setCor(e.target.value)}),
     h("code", null, cor));
 }
 
 export default {
   description:
-    "ColorSwatch shows a colour as a round sample. A thin ring inside keeps a colour that matches " +
+    "ColorSwatch shows a color as a round sample. A thin ring inside keeps a color that matches " +
     "the background visible. It is an image for screen readers, named by label.",
 
   install: 'import {ColorSwatch} from "@aurea-uds/react";',
 
   features: [
-    "Any CSS colour: hex, oklch(), or a token such as var(--primary).",
-    "Five sizes from the reference library: 16, 24, 32, 36 and 40.",
-    "Round only. A transparent colour shows a checkerboard underneath.",
-    "role=\"img\" named by label; without it, the colour value is read.",
+    "Any CSS color: hex, oklch(), or a token such as var(--primary).",
+    "Five sizes: 16, 24, 32, 36 and 40.",
+    "Round only. A transparent color shows a checkerboard underneath.",
+    "role=\"img\" named by label; without it, the color value is read.",
     "With options, a group of swatches to pick one from: native radio buttons, so the choice and the arrows work without JavaScript.",
   ],
 
@@ -56,7 +56,7 @@ export default {
     },
     {
       title: "A palette",
-      description: "Tokens work too; the ring keeps the background colour visible.",
+      description: "Tokens work too; the ring keeps the background color visible.",
       code: [
         '<ColorSwatch color="var(--primary)" label="Primary" />',
         '<ColorSwatch color="var(--success)" label="Success" />',
@@ -71,10 +71,10 @@ export default {
     },
     {
       title: "Pick from a palette",
-      description: "options turns the swatch into a group to pick one colour. The chosen one gets the ring in its own colour and a check in the ink that contrasts most.",
+      description: "options turns the swatch into a group to pick one color. The chosen one gets the ring in its own color and a check in the ink that contrasts most.",
       code: `<ColorSwatch
   name="accent"
-  label="Accent colour"
+  label="Accent color"
   defaultValue="#0485f7"
   options={[
     {color: "#0485f7", label: "Ocean"},
@@ -84,13 +84,13 @@ export default {
     {color: "#7c3aed", label: "Violet"},
   ]}
 />`,
-      render: () => h(ColorSwatch, {name: "accent", label: "Accent colour", defaultValue: "#0485f7", options: [
+      render: () => h(ColorSwatch, {name: "accent", label: "Accent color", defaultValue: "#0485f7", options: [
         {color: "#0485f7", label: "Ocean"}, {color: "#16a34a", label: "Forest"}, {color: "#f0c200", label: "Aurea yellow"},
         {color: "#e11d48", label: "Ruby"}, {color: "#7c3aed", label: "Violet"}]}),
     },
     {
       title: "Transparency",
-      description: "A colour with alpha below 1 — hex of eight digits, rgba(), hsla() — shows the checkerboard underneath.",
+      description: "A color with alpha below 1 — hex of eight digits, rgba(), hsla() — shows the checkerboard underneath.",
       code: [
         '<ColorSwatch color="#0485f7" label="Solid" />',
         '<ColorSwatch color="#0485f7aa" label="Two thirds" />',
@@ -105,7 +105,7 @@ export default {
     },
     {
       title: "A name for the screen reader",
-      description: "The swatch is an image. label names it; without it, the screen reader reads the colour's code.",
+      description: "The swatch is an image. label names it; without it, the screen reader reads the color's code.",
       code: [
         '<ColorSwatch color="#16a34a" label="Forest green" />',
         '<ColorSwatch color="#16a34a" />',
@@ -126,50 +126,50 @@ export default {
         h(ColorSwatch, {size: "xl", name: "large", label: "Large", defaultValue: "#0485f7", options: PALETA})),
     },
     {
-      title: "A colour you cannot pick",
+      title: "A color you cannot pick",
       description: "disabled on one option: the others stay available. disabled on the group turns off all of them.",
-      code: `<ColorSwatch name="plan" label="Plan colour" defaultValue="#0485f7" options={[
+      code: `<ColorSwatch name="plan" label="Plan color" defaultValue="#0485f7" options={[
     {color: "#0485f7", label: "Ocean"},
     {color: "#16a34a", label: "Forest"},
     {color: "#f0c200", label: "Aurea yellow", disabled: true},
     {color: "#e11d48", label: "Ruby"},
   ]} />`,
-      render: () => h(ColorSwatch, {name: "plan", label: "Plan colour", defaultValue: "#0485f7", options: [
+      render: () => h(ColorSwatch, {name: "plan", label: "Plan color", defaultValue: "#0485f7", options: [
         {color: "#0485f7", label: "Ocean"}, {color: "#16a34a", label: "Forest"},
         {color: "#f0c200", label: "Aurea yellow", disabled: true}, {color: "#e11d48", label: "Ruby"}]}),
     },
     {
       title: "In a column",
       description: "layout=\"stack\": one under the other.",
-      code: `<ColorSwatch layout="stack" name="stack" label="Status colour" defaultValue="#16a34a"
+      code: `<ColorSwatch layout="stack" name="stack" label="Status color" defaultValue="#16a34a"
   options={${PALETA_CODIGO}} />`,
-      render: () => h(ColorSwatch, {layout: "stack", name: "stack", label: "Status colour", defaultValue: "#16a34a", options: PALETA}),
+      render: () => h(ColorSwatch, {layout: "stack", name: "stack", label: "Status color", defaultValue: "#16a34a", options: PALETA}),
     },
     {
       title: "Starting value",
       description: "defaultValue picks one when the page opens; without it, none is picked.",
-      code: `<ColorSwatch name="start" label="Theme colour" defaultValue="#7c3aed" options={options} />
-<ColorSwatch name="none" label="No colour yet" options={options} />`,
+      code: `<ColorSwatch name="start" label="Theme color" defaultValue="#7c3aed" options={options} />
+<ColorSwatch name="none" label="No color yet" options={options} />`,
       render: () => h("div", {style: {display: "grid", gap: "var(--space-4)"}},
-        h(ColorSwatch, {name: "start", label: "Theme colour", defaultValue: "#7c3aed", options: PALETA}),
-        h(ColorSwatch, {name: "none", label: "No colour yet", options: PALETA})),
+        h(ColorSwatch, {name: "start", label: "Theme color", defaultValue: "#7c3aed", options: PALETA}),
+        h(ColorSwatch, {name: "none", label: "No color yet", options: PALETA})),
     },
     {
       title: "Options with the value",
-      description: "Controlled: onChange is the browser's event, as in Radio — event.target.value is the colour.",
-      code: `const [colour, setColour] = useState("#e11d48");
+      description: "Controlled: onChange is the browser's event, as in Radio — event.target.value is the color.",
+      code: `const [color, setColor] = useState("#e11d48");
 
-<ColorSwatch name="label-colour" label="Label colour" value={colour}
-  onChange={(e) => setColour(e.target.value)} options={${PALETA_CODIGO}} />`,
+<ColorSwatch name="label-colour" label="Label color" value={color}
+  onChange={(e) => setColor(e.target.value)} options={${PALETA_CODIGO}} />`,
       embed: true,
       render: () => h(EscolhaComOValor),
     },
     {
       title: "Another mark",
-      description: "indicator replaces the check on the chosen colour; it gets the ink that contrasts most.",
-      code: `<ColorSwatch name="favourite" label="Favourite colour" defaultValue="#e11d48"
+      description: "indicator replaces the check on the chosen color; it gets the ink that contrasts most.",
+      code: `<ColorSwatch name="favourite" label="Favorite color" defaultValue="#e11d48"
   indicator={<Icon name="heart" />} options={options} />`,
-      render: () => h(ColorSwatch, {name: "favourite", label: "Favourite colour", defaultValue: "#e11d48",
+      render: () => h(ColorSwatch, {name: "favourite", label: "Favorite color", defaultValue: "#e11d48",
         indicator: h(Icon, {name: "heart"}), options: PALETA}),
     },
   ],
