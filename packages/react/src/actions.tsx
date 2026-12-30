@@ -212,7 +212,7 @@ const NOME_DA_TECLA:Record<string,string>={ctrl:"Control",control:"Control","⌃
   shift:"Shift","⇧":"Shift",alt:"Alt",option:"Alt","⌥":"Alt",enter:"Enter","↵":"Enter",esc:"Escape",escape:"Escape"};
 const atalhoAnunciado=(kbd:string|readonly string[]|undefined)=>typeof kbd==="string"?(kbd||undefined)
   :kbd&&kbd.length>0?kbd.map(k=>NOME_DA_TECLA[k.toLowerCase()]??k).join("+"):undefined;
-export const Button=forwardRef<HTMLButtonElement,ButtonProps>(function Button({variant:variantPedida,appearance,tone,size:sizePedido,quiet,loading,leadingIcon,trailingIcon,leading,trailing,className,children,disabled:disabledPedido,type="button",href,fullWidth,grow,target,rel,download,kbd,onPress,onClick:onClickPedido,onClickCapture,"aria-disabled":ariaDisabled,render,share,glow,ring,onHoldConfirm,holdDuration=1200,holdConfirmed,loadingText,keepWidth,...props},ref){
+export const Button=/*@__PURE__*/forwardRef<HTMLButtonElement,ButtonProps>(function Button({variant:variantPedida,appearance,tone,size:sizePedido,quiet,loading,leadingIcon,trailingIcon,leading,trailing,className,children,disabled:disabledPedido,type="button",href,fullWidth,grow,target,rel,download,kbd,onPress,onClick:onClickPedido,onClickCapture,"aria-disabled":ariaDisabled,render,share,glow,ring,onHoldConfirm,holdDuration=1200,holdConfirmed,loadingText,keepWidth,...props},ref){
 const grupo=React.useContext(GrupoDeBotoesContext);
 const onClick=juntarToque(onPress,onClickPedido);
 // O `pressed` saiu do Button no 1.0-A (0.76.0): o botão que fica ligado é o `Toggle`, que guarda o estado.
@@ -417,7 +417,7 @@ export interface IconButtonProps extends Omit<ButtonProps,"children"|"onHoldConf
 // variant. Alinha o React ao HTML dos docs, onde .btn-icon já é transparente.
 // Ocupado, o glifo SAI e a rodinha fica sozinha no centro — ver o `inner` do `Button`.
 // Dentro de um grupo com `variant`, o do grupo vale (0.32.0); solto, o padrão continua o fantasma.
-export const IconButton=forwardRef<HTMLButtonElement,IconButtonProps>(function IconButton({label,icon,variant,className,loading,...props},ref){const grupo=React.useContext(GrupoDeBotoesContext);return <Button ref={ref} variant={variant??(grupo?.variant?undefined:"ghost")} className={cx("btn-icon",className)} aria-label={label} loading={loading} {...props}>{loading?null:<Icon name={icon}/>}</Button>});
+export const IconButton=/*@__PURE__*/forwardRef<HTMLButtonElement,IconButtonProps>(function IconButton({label,icon,variant,className,loading,...props},ref){const grupo=React.useContext(GrupoDeBotoesContext);return <Button ref={ref} variant={variant??(grupo?.variant?undefined:"ghost")} className={cx("btn-icon",className)} aria-label={label} loading={loading} {...props}>{loading?null:<Icon name={icon}/>}</Button>});
 // CloseButton (HER-12, 0.32.0) — o botão de fechar da referência, quase idêntico: um círculo de 24
 // no cinza neutro, o X de 16 esmaecido no traço Bold (decisão do Victor, *"1 bold"*), que escurece
 // com o mouse e encolhe ao apertar. O canto é o nosso (círculo cheio, e não o quadrado arredondado
@@ -427,7 +427,7 @@ export const IconButton=forwardRef<HTMLButtonElement,IconButtonProps>(function I
 export interface CloseButtonProps extends Omit<ButtonProps,"onHoldConfirm"|"holdDuration"|"holdConfirmed"|"loadingText"|"quiet"|"variant"|"appearance"|"tone"|"size"|"loading"|"leadingIcon"|"trailingIcon"|"leading"|"trailing"|"href"|"target"|"rel"|"download"|"render"|"kbd"|"fullWidth"|"grow"|"share"|"glow"|"ring"|"keepWidth">{
   /** O nome que o leitor de tela anuncia. Padrão: a frase `close` ("Close"/"Fechar"). */
   label?:string}
-export const CloseButton=forwardRef<HTMLButtonElement,CloseButtonProps>(function CloseButton({label,className,children,...props},ref){
+export const CloseButton=/*@__PURE__*/forwardRef<HTMLButtonElement,CloseButtonProps>(function CloseButton({label,className,children,...props},ref){
   const s=useAureaStrings();
   return <Button ref={ref} variant="tertiary" className={cx("close-button",className)} aria-label={label??s.close} {...props}>{children??<Icon name="x" weight="bold"/>}</Button>});
 // ThemeToggle (25/09/2026, pedido do Victor): o botão de claro e escuro, com cor no ícone. É peça
@@ -480,7 +480,7 @@ function trocarTemaAtravessando(botao:HTMLElement,modo:"reveal"|"eclipse",trocar
 }
 const SEM_CHAVE:React.RefObject<HTMLElement|null>={current:null};
 const reduzMovimentoDaPagina=()=>typeof matchMedia==="function"&&matchMedia("(prefers-reduced-motion: reduce)").matches;
-export const ThemeToggle=forwardRef<HTMLButtonElement,ThemeToggleProps>(function ThemeToggle({className,mode="light-dark",transition="reveal",...props},ref){
+export const ThemeToggle=/*@__PURE__*/forwardRef<HTMLButtonElement,ThemeToggleProps>(function ThemeToggle({className,mode="light-dark",transition="reveal",...props},ref){
   const {theme,preference,toggleTheme,setTheme}=useAureaTheme();const s=useAureaStrings();const escuro=theme==="dark";
   // O SOL E A LUA TROCAM GIRANDO (o lote 124): o ícone novo entra de um quarto de volta, pequeno e borrado, com a mola
   // firme. A primeira pintura não gira (o tema que chega ao abrir a página não é uma troca).
@@ -666,7 +666,7 @@ function PopupDoMais({label,children}:{label:string;children:React.ReactNode}){
   const ref=useRef<HTMLDivElement>(null);useDestaqueQueDesliza(ref);
   return <BaseMenu.Popup ref={ref} className="menu" aria-label={label} data-menu-vida="">{children}</BaseMenu.Popup>;
 }
-const BotaoMais=forwardRef<HTMLButtonElement,{barra:React.RefObject<HTMLDivElement|null>;label:string}>(function BotaoMais({barra,label},ref){
+const BotaoMais=/*@__PURE__*/forwardRef<HTMLButtonElement,{barra:React.RefObject<HTMLDivElement|null>;label:string}>(function BotaoMais({barra,label},ref){
   const portal=usePortalContainer();
   const [itens,setItens]=React.useState<ItemFora[]>([]);
   const reler=()=>{if(barra.current)setItens(lerFora(barra.current))};
@@ -736,7 +736,7 @@ export interface ToolbarButtonProps extends Omit<ButtonProps,"share"|"onHoldConf
   pressed?:boolean;
   /** A cor do ligado (ADR-0084): `brand` (o padrão), `neutral` ou `contrast`. Vale quando o botão está ligado (`aria-pressed`). */
   pressedStyle?:TogglePressedStyle}
-export const ToolbarButton=forwardRef<HTMLButtonElement,ToolbarButtonProps>(function ToolbarButton({variant="ghost",pressedStyle,pressed,...props},ref){return <BaseToolbar.Button ref={ref} disabled={props.disabled} render={<Button variant={variant} data-pressed-style={pressedStyle} aria-pressed={pressed} {...props}/>}/>});
+export const ToolbarButton=/*@__PURE__*/forwardRef<HTMLButtonElement,ToolbarButtonProps>(function ToolbarButton({variant="ghost",pressedStyle,pressed,...props},ref){return <BaseToolbar.Button ref={ref} disabled={props.disabled} render={<Button variant={variant} data-pressed-style={pressedStyle} aria-pressed={pressed} {...props}/>}/>});
 
 // TOGGLE GROUP — vários Toggle com estado compartilhado e navegação por seta entre eles.
 //

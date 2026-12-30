@@ -27,6 +27,8 @@
     "src"
   ],
   "scripts": {
+    "prepack": "node ../../scripts/limpar-no-pacote.mjs src",
+    "postpack": "node ../../scripts/limpar-no-pacote.mjs src --voltar",
     "typecheck": "tsc --noEmit --module ESNext --moduleResolution bundler --target ES2022 css-import.type-test.ts"
   },
   "exports": {

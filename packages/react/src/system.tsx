@@ -129,7 +129,46 @@ function useEixoDoDocumento<T extends string>(attr:"theme"|"density",controlado:
 }
 // Toast: use useToast() dentro do AureaProvider e chame add({title,description,type}).
 export type AureaToastType="info"|"success"|"warning"|"danger";
-export const useToast=()=>BaseToast.useToastManager();
+// O gerente é o do motor, com o `type` fechado (item 79, 30/12/2026): no motor ele é `string`, e um tipo escrito errado
+// compilava. `loading` e `error` são os nomes do `promise()`, que a pele também desenha.
+type TipoDoAviso=AureaToastType|"loading"|"error";
+type ComTipo<O>=Omit<O,"type">&{type?:TipoDoAviso};
+type Motor=ReturnType<typeof BaseToast.useToastManager>;
+type Aviso=ComTipo<Motor["toasts"][number]>;
+// `duration` é o nome do nativo para o `timeout` do motor (item 74): os dois em milissegundos, e 0 não fecha sozinho. O
+// nome do nativo vence quando os dois vêm.
+type ComDuracao<O>=O&{duration?:number};
+const comTempo=<O extends object>({duration,...aviso}:ComDuracao<O>)=>(duration===undefined?aviso:{...aviso,timeout:duration}) as O;
+type Novo=ComDuracao<ComTipo<Parameters<Motor["add"]>[0]>>;
+type Mudanca=ComTipo<Exclude<Parameters<Motor["update"]>[1],Function>>;
+interface Gerente{
+  toasts:Aviso[];
+  add:(options:Novo)=>string;
+  close:(toastId?:string)=>void;
+  update:(toastId:string,options:ComDuracao<Mudanca>|((prevToast:Aviso)=>ComDuracao<Mudanca>))=>void;
+  promise:<Value>(promise:Promise<Value>,options:{
+    loading:string|ComDuracao<Mudanca>;
+    success:string|ComDuracao<Mudanca>|((result:Value)=>string|ComDuracao<Mudanca>);
+    error:string|ComDuracao<Mudanca>|((error:any)=>string|ComDuracao<Mudanca>);
+  })=>Promise<Value>;
+}
+// Uma opção do `promise()`: texto, objeto ou função do resultado. Só o objeto tem tempo para trocar de nome.
+const comTempoNaOpcao=(opcao:unknown):any=>typeof opcao==="function"?(valor:unknown)=>comTempoNaOpcao(opcao(valor)):typeof opcao==="object"&&opcao?comTempo(opcao as ComDuracao<object>):opcao;
+// CADA FUNÇÃO PRESA À DO MOTOR: as do motor não mudam, só o objeto, que leva os `toasts`. Presas a ele, `add` e `update`
+// nasciam de novo a cada aviso, e um `useEffect(…, [add])` que avisa entrava em laço.
+export const useToast=():Gerente=>{
+  const motor=BaseToast.useToastManager();
+  const {add:adicionar,update:atualizar,promise:prometer}=motor;
+  const add=React.useCallback((aviso:Novo)=>adicionar(comTempo<Parameters<Motor["add"]>[0]>(aviso as ComDuracao<Parameters<Motor["add"]>[0]>)),[adicionar]);
+  const update=React.useCallback((id:string,mudanca:Parameters<Gerente["update"]>[1])=>{
+    type M=Exclude<Parameters<Motor["update"]>[1],Function>;
+    atualizar(id,typeof mudanca==="function"?((antes:Motor["toasts"][number])=>comTempo<M>(mudanca(antes as Aviso) as ComDuracao<M>)):comTempo<M>(mudanca as ComDuracao<M>));
+  },[atualizar]);
+  const promise=React.useCallback(<Value,>(valor:Promise<Value>,opcoes:Parameters<Gerente["promise"]>[1])=>prometer(valor,{
+    loading:comTempoNaOpcao(opcoes.loading),success:comTempoNaOpcao(opcoes.success),error:comTempoNaOpcao(opcoes.error),
+  }),[prometer]);
+  return React.useMemo(()=>({...motor,add,update,promise}),[motor,add,update,promise]) as Gerente;
+};
 
 // useAureaTheme (M7): ler e trocar os DOIS eixos que a Aurea põe no <html> — `data-theme` e
 // `data-density`. Até aqui só existia `window.Aurea.setTheme` no `aurea.js`, que é vanilla: em

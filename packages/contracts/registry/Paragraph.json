@@ -87,6 +87,12 @@
       "description": "Body text at 16, 14 or 12px, all with a 1.5 line height."
     },
     {
+      "name": "type",
+      "type": "\"body\" | \"body-sm\" | \"body-xs\"",
+      "default": "—",
+      "description": "The size with the React Native name: body, body-sm and body-xs are base, sm and xs. It wins when both are given."
+    },
+    {
       "name": "color",
       "type": "\"default\" | \"muted\"",
       "default": "\"default\"",

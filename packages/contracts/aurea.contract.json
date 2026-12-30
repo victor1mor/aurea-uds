@@ -193,10 +193,12 @@
       "icons": "embed the @aurea-uds/icons/sprite sprite once and reference its symbols by id",
       "css": "import @aurea-uds/core/css",
       "react": "import components from @aurea-uds/react",
-      "native": "React Native target: import AureaProvider/useAureaTokens from @aurea-uds/native, the .ttf fonts from @aurea-uds/fonts/native, and each icon by its deep path @aurea-uds/native/icons/<name> — the barrel is not the documented form (ADR-0038)"
+      "native": "React Native target: import AureaProvider/useAureaTokens from @aurea-uds/native, the .ttf fonts from @aurea-uds/fonts/native, and each icon by its deep path @aurea-uds/native/icons/<name> — the barrel is not the documented form"
     }
   },
   "breakpoints": {
+    "2xs": 360,
+    "xs": 480,
     "sm": 640,
     "md": 768,
     "lg": 1024,
@@ -204,13 +206,146 @@
     "2xl": 1536
   },
   "componentRules": {
-    "Button": {
+    "AccessGate": {
+      "category": "Utilities",
+      "platforms": [
+        "web"
+      ],
       "variants": [
-        "primary",
-        "secondary",
-        "outline",
-        "ghost",
-        "danger"
+        "hide",
+        "disable"
+      ],
+      "variantProp": "mode",
+      "states": [
+        "allowed",
+        "denied"
+      ]
+    },
+    "Accordion": {
+      "category": "Navigation",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "default",
+        "surface"
+      ],
+      "sizes": [
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default",
+        "expanded",
+        "collapsed",
+        "disabled",
+        "opening"
+      ]
+    },
+    "AgentCard": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "with-state",
+        "with-capabilities"
+      ]
+    },
+    "AgentInspector": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "with-sections"
+      ]
+    },
+    "AgentStatus": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "idle",
+        "thinking",
+        "running",
+        "paused",
+        "error",
+        "completed"
+      ]
+    },
+    "Alert": {
+      "category": "Feedback",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "neutral",
+        "info",
+        "success",
+        "warning",
+        "danger",
+        "accent"
+      ],
+      "states": [
+        "waiting_user",
+        "waiting_approval",
+        "waiting_dependency",
+        "offline",
+        "stale",
+        "partial",
+        "degraded"
+      ]
+    },
+    "AppShell": {
+      "category": "Layout",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "nav-expanded",
+        "nav-collapsed",
+        "scrolled"
+      ]
+    },
+    "AspectRatio": {
+      "category": "Layout",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    "AureaProvider": {
+      "category": "Utilities",
+      "platforms": [
+        "web",
+        "native"
+      ]
+    },
+    "AutomationCard": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "enabled",
+        "disabled",
+        "succeeded",
+        "failed"
+      ]
+    },
+    "Avatar": {
+      "category": "Media",
+      "platforms": [
+        "web",
+        "native"
       ],
       "sizes": [
         "sm",
@@ -219,26 +354,30 @@
       ],
       "states": [
         "default",
-        "hover",
-        "focus",
-        "disabled",
-        "loading"
+        "fallback"
       ]
     },
-    "IconButton": {
-      "variants": [
-        "secondary",
-        "outline",
-        "ghost",
-        "danger"
+    "AvatarGroup": {
+      "category": "Media",
+      "platforms": [
+        "web"
       ],
       "sizes": [
         "sm",
         "md",
         "lg"
+      ],
+      "states": [
+        "default",
+        "overflowing"
       ]
     },
     "Badge": {
+      "category": "Data Display",
+      "platforms": [
+        "web",
+        "native"
+      ],
       "variants": [
         "neutral",
         "primary",
@@ -249,10 +388,983 @@
         "running",
         "paused",
         "offline",
-        "review"
+        "review",
+        "red",
+        "orange",
+        "green",
+        "teal",
+        "cyan",
+        "blue",
+        "violet",
+        "pink"
+      ],
+      "sizes": [
+        "xs",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default",
+        "dot",
+        "count",
+        "count-over-max",
+        "count-zero-hidden",
+        "anchored",
+        "anchored-on-circle",
+        "invisible"
+      ]
+    },
+    "Banner": {
+      "category": "Feedback",
+      "platforms": [
+        "web"
+      ],
+      "variants": [
+        "info",
+        "success",
+        "warning",
+        "danger",
+        "consent"
+      ],
+      "states": [
+        "waiting_user",
+        "waiting_approval",
+        "waiting_dependency",
+        "offline",
+        "stale",
+        "partial",
+        "degraded"
+      ]
+    },
+    "BlockEditor": {
+      "category": "Collections",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "grabbed"
+      ]
+    },
+    "BottomNav": {
+      "category": "Navigation",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "floating",
+        "edge",
+        "flat",
+        "surface",
+        "pill",
+        "dock"
+      ],
+      "variantProp": "variant",
+      "states": [
+        "default",
+        "item-focus",
+        "item-current",
+        "item-badge",
+        "item-disabled"
+      ]
+    },
+    "BottomNavProvider": {
+      "category": "Navigation",
+      "platforms": [
+        "native"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    "BottomSheet": {
+      "category": "Overlays",
+      "platforms": [
+        "native"
+      ],
+      "states": [
+        "closed",
+        "open",
+        "dragging"
+      ]
+    },
+    "Breadcrumb": {
+      "category": "Navigation",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "current"
+      ]
+    },
+    "Button": {
+      "category": "Buttons",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "danger",
+        "danger-ghost",
+        "danger-outline",
+        "ghost",
+        "link",
+        "link-danger",
+        "link-primary",
+        "nav",
+        "outline",
+        "primary",
+        "primary-ghost",
+        "primary-outline",
+        "secondary",
+        "tertiary",
+        "danger-soft"
+      ],
+      "sizes": [
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "pressed",
+        "disabled",
+        "loading"
+      ]
+    },
+    "ButtonGroup": {
+      "category": "Buttons",
+      "platforms": [
+        "web"
+      ],
+      "variants": [
+        "danger",
+        "danger-ghost",
+        "danger-outline",
+        "ghost",
+        "link",
+        "link-danger",
+        "link-primary",
+        "nav",
+        "outline",
+        "primary",
+        "primary-ghost",
+        "primary-outline",
+        "secondary",
+        "tertiary",
+        "danger-soft"
+      ],
+      "sizes": [
+        "lg",
+        "md",
+        "sm",
+        "xl",
+        "xs"
+      ],
+      "states": [
+        "default",
+        "disabled",
+        "hover-follow"
+      ]
+    },
+    "Calendar": {
+      "category": "Date and Time",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "selected",
+        "today",
+        "outside",
+        "disabled",
+        "hidden"
+      ]
+    },
+    "Card": {
+      "category": "Layout",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "base",
+        "raised",
+        "interactive",
+        "inset",
+        "outline",
+        "selected",
+        "danger",
+        "contrast",
+        "brand"
+      ],
+      "states": [
+        "default",
+        "hover"
+      ]
+    },
+    "Carousel": {
+      "category": "Media",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "current",
+        "disabled"
+      ]
+    },
+    "Chart": {
+      "category": "Data Display",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    "ChartLegend": {
+      "category": "Data Display",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    "ChartTooltip": {
+      "category": "Data Display",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "active",
+        "inactive"
+      ]
+    },
+    "Checkbox": {
+      "category": "Forms",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "default",
+        "pill"
+      ],
+      "sizes": [
+        "lg",
+        "md",
+        "sm"
+      ],
+      "states": [
+        "default",
+        "checked",
+        "indeterminate",
+        "focus",
+        "disabled",
+        "invalid"
+      ]
+    },
+    "CheckboxGroup": {
+      "category": "Forms",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "invalid",
+        "disabled"
+      ]
+    },
+    "Chip": {
+      "category": "Data Display",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "neutral",
+        "primary",
+        "info",
+        "success",
+        "warning",
+        "danger",
+        "running",
+        "paused",
+        "offline",
+        "review",
+        "red",
+        "orange",
+        "green",
+        "teal",
+        "cyan",
+        "blue",
+        "violet",
+        "pink"
+      ],
+      "sizes": [
+        "xs",
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default",
+        "dot",
+        "count",
+        "count-over-max",
+        "count-zero-hidden",
+        "anchored",
+        "anchored-on-circle",
+        "invisible"
+      ]
+    },
+    "CloseButton": {
+      "category": "Buttons",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "pressed",
+        "focus",
+        "disabled"
+      ]
+    },
+    "Cluster": {
+      "category": "Layout",
+      "platforms": [
+        "web",
+        "native"
+      ]
+    },
+    "Code": {
+      "category": "Typography",
+      "platforms": [
+        "web",
+        "native"
+      ]
+    },
+    "CodeBlock": {
+      "category": "Code",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "copied",
+        "collapsed",
+        "expanded"
+      ]
+    },
+    "CodeEditor": {
+      "category": "Code",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "focused",
+        "read-only"
+      ]
+    },
+    "Collapsible": {
+      "category": "Navigation",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "open",
+        "closed",
+        "disabled",
+        "hover",
+        "focus-visible"
+      ]
+    },
+    "ColorArea": {
+      "category": "Colors",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "focus",
+        "dragging",
+        "disabled"
+      ]
+    },
+    "ColorField": {
+      "category": "Colors",
+      "platforms": [
+        "web"
+      ],
+      "variants": [
+        "primary",
+        "secondary"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default",
+        "focus",
+        "invalid",
+        "disabled",
+        "readonly"
+      ]
+    },
+    "ColorPicker": {
+      "category": "Colors",
+      "platforms": [
+        "web"
+      ],
+      "variants": [
+        "full",
+        "swatches"
+      ],
+      "states": [
+        "default",
+        "open",
+        "focus",
+        "disabled"
+      ]
+    },
+    "ColorSwatch": {
+      "category": "Colors",
+      "platforms": [
+        "web"
+      ],
+      "sizes": [
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "sizeProp": "size",
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "selected",
+        "disabled"
+      ]
+    },
+    "Combobox": {
+      "category": "Pickers",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default",
+        "focus",
+        "disabled",
+        "invalid",
+        "highlighted"
+      ]
+    },
+    "CommandPalette": {
+      "category": "Navigation",
+      "platforms": [
+        "web"
+      ],
+      "sizes": [
+        "md",
+        "lg"
+      ],
+      "states": [
+        "closed",
+        "open",
+        "empty"
+      ]
+    },
+    "CommandPaletteShell": {
+      "category": "Navigation",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "open",
+        "closed"
+      ]
+    },
+    "ConfirmDialog": {
+      "category": "Overlays",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "closed",
+        "open"
+      ]
+    },
+    "Container": {
+      "category": "Layout",
+      "platforms": [
+        "web"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "2xl",
+        "docs",
+        "full"
+      ]
+    },
+    "ContainerScope": {
+      "category": "Layout",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    "ContextMenu": {
+      "category": "Collections",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "checked",
+        "closed",
+        "highlighted",
+        "open",
+        "popup-open"
+      ]
+    },
+    "CostMeter": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "under",
+        "near",
+        "over"
+      ]
+    },
+    "DataGrid": {
+      "category": "Data Display",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "sorted",
+        "filtered",
+        "row-selected",
+        "empty",
+        "bulk-selected",
+        "sticky-header",
+        "column-hidden",
+        "column-resizing",
+        "loading",
+        "stale",
+        "partial",
+        "error",
+        "detail-open",
+        "waiting_user",
+        "waiting_approval",
+        "waiting_dependency",
+        "offline",
+        "degraded"
+      ]
+    },
+    "DataList": {
+      "category": "Data Display",
+      "platforms": [
+        "web",
+        "native"
+      ]
+    },
+    "DataState": {
+      "category": "Feedback",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "loading",
+        "error",
+        "empty",
+        "stale",
+        "partial",
+        "degraded",
+        "offline",
+        "waiting_user",
+        "waiting_approval",
+        "waiting_dependency"
+      ]
+    },
+    "DateField": {
+      "category": "Date and Time",
+      "platforms": [
+        "web"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default",
+        "focus",
+        "invalid",
+        "disabled"
+      ]
+    },
+    "DatePicker": {
+      "category": "Date and Time",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default",
+        "open",
+        "filled",
+        "invalid",
+        "disabled"
+      ]
+    },
+    "DependencyGraph": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "connectable",
+        "crowded",
+        "dimmed",
+        "draggable",
+        "far",
+        "focused",
+        "hidden",
+        "selected"
+      ]
+    },
+    "Dialog": {
+      "category": "Overlays",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "xs",
+        "sm",
+        "md",
+        "lg",
+        "xl",
+        "full"
+      ],
+      "sizeProp": "size",
+      "states": [
+        "open",
+        "closed"
+      ]
+    },
+    "Drawer": {
+      "category": "Overlays",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "bottom",
+        "left",
+        "right",
+        "top"
+      ],
+      "variantProp": "side",
+      "states": [
+        "open",
+        "closed",
+        "swiping"
+      ]
+    },
+    "DropdownMenu": {
+      "category": "Collections",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "checked",
+        "closed",
+        "highlighted",
+        "open",
+        "popup-open"
+      ]
+    },
+    "EmptyState": {
+      "category": "Feedback",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "waiting_user",
+        "waiting_approval",
+        "waiting_dependency",
+        "offline",
+        "stale",
+        "partial",
+        "degraded"
+      ]
+    },
+    "EventStream": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "info",
+        "success",
+        "warning",
+        "danger",
+        "following",
+        "pending",
+        "unread"
+      ]
+    },
+    "Field": {
+      "category": "Forms",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "lg",
+        "md",
+        "sm"
+      ],
+      "states": [
+        "default",
+        "invalid"
+      ]
+    },
+    "FileInput": {
+      "category": "Forms",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "default",
+        "uploading",
+        "error",
+        "disabled",
+        "pending",
+        "paused",
+        "conflict",
+        "receipt",
+        "dragging",
+        "invalid"
+      ]
+    },
+    "Form": {
+      "category": "Forms",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    "Gallery": {
+      "category": "Media",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "current",
+        "pressed",
+        "loading"
+      ]
+    },
+    "Grid": {
+      "category": "Layout",
+      "platforms": [
+        "web",
+        "native"
+      ]
+    },
+    "Header": {
+      "category": "Navigation",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "floating",
+        "flush",
+        "pill"
+      ],
+      "sizes": [
+        "md",
+        "sm"
+      ],
+      "states": [
+        "default",
+        "wrapped",
+        "current",
+        "open"
+      ]
+    },
+    "Heading": {
+      "category": "Typography",
+      "platforms": [
+        "web",
+        "native"
+      ]
+    },
+    "HealthMatrix": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "operational",
+        "degraded",
+        "down",
+        "maintenance",
+        "unknown",
+        "selected"
+      ]
+    },
+    "HoverCard": {
+      "category": "Overlays",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "closed",
+        "open"
+      ]
+    },
+    "HumanApproval": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "pending",
+        "approved",
+        "denied",
+        "low-risk",
+        "medium-risk",
+        "high-risk"
+      ]
+    },
+    "Icon": {
+      "category": "Utilities",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "lg",
+        "md",
+        "sm",
+        "xl"
+      ]
+    },
+    "IconButton": {
+      "category": "Buttons",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "danger",
+        "danger-ghost",
+        "danger-outline",
+        "ghost",
+        "link",
+        "link-danger",
+        "link-primary",
+        "nav",
+        "outline",
+        "primary",
+        "primary-ghost",
+        "primary-outline",
+        "secondary",
+        "tertiary",
+        "danger-soft"
+      ],
+      "sizes": [
+        "lg",
+        "md",
+        "sm",
+        "xl",
+        "xs"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "disabled"
+      ]
+    },
+    "IconRegistryProvider": {
+      "category": "Utilities",
+      "platforms": [
+        "native"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    "Image": {
+      "category": "Media",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "broken"
       ]
     },
     "Input": {
+      "category": "Forms",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "primary",
+        "secondary"
+      ],
       "sizes": [
         "sm",
         "md",
@@ -266,89 +1378,1122 @@
         "readonly"
       ]
     },
-    "Card": {
+    "InputGroup": {
+      "category": "Forms",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "lg",
+        "md",
+        "sm"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "disabled",
+        "invalid"
+      ]
+    },
+    "InputGroupAddon": {
+      "category": "Forms",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    "InterAgentMessage": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "request",
+        "response",
+        "handoff",
+        "broadcast",
+        "error"
+      ]
+    },
+    "InvocationPanel": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "idle",
+        "running",
+        "step-running",
+        "step-error",
+        "step-pending"
+      ]
+    },
+    "KPI": {
+      "category": "Data Display",
+      "platforms": [
+        "web",
+        "native"
+      ],
       "variants": [
-        "base",
-        "raised",
-        "interactive",
-        "inset",
+        "card",
+        "plain",
+        "brand"
+      ]
+    },
+    "Kbd": {
+      "category": "Typography",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    "KeyboardAvoiding": {
+      "category": "Forms",
+      "platforms": [
+        "native"
+      ],
+      "states": [
+        "default",
+        "keyboard-open"
+      ]
+    },
+    "Label": {
+      "category": "Forms",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    "Link": {
+      "category": "Navigation",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "disabled"
+      ]
+    },
+    "LinkButton": {
+      "category": "Buttons",
+      "platforms": [
+        "native"
+      ],
+      "states": [
+        "default",
+        "pressed",
+        "disabled"
+      ]
+    },
+    "ListBox": {
+      "category": "Collections",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus",
         "selected",
+        "disabled"
+      ]
+    },
+    "LogStream": {
+      "category": "Code",
+      "platforms": [
+        "web"
+      ]
+    },
+    "MediaEmbed": {
+      "category": "Media",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "facade",
+        "loaded",
+        "portrait"
+      ]
+    },
+    "MediaPlayer": {
+      "category": "Media",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "playing",
+        "paused"
+      ]
+    },
+    "MediaPlayerShell": {
+      "category": "Media",
+      "platforms": [
+        "web"
+      ]
+    },
+    "MemoryLedger": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "added",
+        "updated",
+        "recalled",
+        "forgotten"
+      ]
+    },
+    "Menubar": {
+      "category": "Collections",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "checked",
+        "default",
+        "disabled",
+        "focus-visible",
+        "hover",
+        "open",
+        "popup-open"
+      ]
+    },
+    "MessageComposer": {
+      "category": "Communication",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "empty",
+        "disabled",
+        "attachments",
+        "replying",
+        "editing",
+        "generating"
+      ]
+    },
+    "MessageList": {
+      "category": "Communication",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "incoming",
+        "outgoing",
+        "edited",
+        "forwarded",
+        "reply",
+        "loading",
+        "streaming",
+        "thinking"
+      ]
+    },
+    "ModelUsage": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ]
+    },
+    "MultiCombobox": {
+      "category": "Pickers",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "focus",
+        "disabled",
+        "invalid",
+        "highlighted"
+      ]
+    },
+    "NavList": {
+      "category": "Navigation",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default",
+        "row-hover",
+        "row-focus",
+        "row-disabled"
+      ]
+    },
+    "NotificationCenter": {
+      "category": "Overlays",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "closed",
+        "open",
+        "read",
+        "unread"
+      ]
+    },
+    "NumberField": {
+      "category": "Forms",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "lg",
+        "md",
+        "sm"
+      ],
+      "states": [
+        "default",
+        "focus",
+        "disabled",
+        "invalid",
+        "readonly",
+        "at-min",
+        "at-max",
+        "rolling"
+      ]
+    },
+    "OTPField": {
+      "category": "Forms",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "primary",
+        "secondary"
+      ],
+      "states": [
+        "default",
+        "focus",
+        "filled",
+        "complete",
+        "disabled",
+        "invalid",
+        "rising"
+      ]
+    },
+    "Pagination": {
+      "category": "Navigation",
+      "platforms": [
+        "web"
+      ],
+      "variants": [
+        "compact",
+        "numbers",
+        "simple"
+      ],
+      "states": [
+        "default",
+        "disabled"
+      ]
+    },
+    "Paragraph": {
+      "category": "Typography",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "base",
+        "sm",
+        "xs"
+      ]
+    },
+    "PasswordField": {
+      "category": "Forms",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "lg",
+        "md",
+        "sm"
+      ],
+      "states": [
+        "default",
+        "focus",
+        "disabled",
+        "invalid",
+        "readonly",
+        "visible",
+        "hidden"
+      ]
+    },
+    "PhotoInput": {
+      "category": "Forms",
+      "platforms": [
+        "native"
+      ],
+      "states": [
+        "empty",
+        "with-photos",
+        "full",
+        "denied"
+      ]
+    },
+    "Popover": {
+      "category": "Overlays",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "open",
+        "closed"
+      ]
+    },
+    "PressableFeedback": {
+      "category": "Utilities",
+      "platforms": [
+        "native"
+      ],
+      "states": [
+        "default",
+        "pressed",
+        "disabled"
+      ]
+    },
+    "Progress": {
+      "category": "Feedback",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "sizeProp": "size",
+      "states": [
+        "determinate",
+        "indeterminate"
+      ]
+    },
+    "ProgressCircle": {
+      "category": "Feedback",
+      "platforms": [
+        "web"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "sizeProp": "size",
+      "states": [
+        "determinate",
+        "indeterminate"
+      ]
+    },
+    "Prose": {
+      "category": "Typography",
+      "platforms": [
+        "web"
+      ]
+    },
+    "QRCode": {
+      "category": "Data Display",
+      "platforms": [
+        "web"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    "Radio": {
+      "category": "Forms",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "lg",
+        "md",
+        "sm"
+      ],
+      "states": [
+        "default",
+        "checked",
+        "focus",
+        "disabled",
+        "invalid"
+      ]
+    },
+    "RadioGroup": {
+      "category": "Forms",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "list",
+        "card"
+      ],
+      "states": [
+        "default",
+        "invalid",
+        "disabled"
+      ]
+    },
+    "Range": {
+      "category": "Controls",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "focus",
+        "disabled"
+      ]
+    },
+    "Screen": {
+      "category": "Layout",
+      "platforms": [
+        "native"
+      ],
+      "states": [
+        "default",
+        "scroll",
+        "refreshing"
+      ]
+    },
+    "ScrollShadow": {
+      "category": "Layout",
+      "platforms": [
+        "native"
+      ],
+      "states": [
+        "at-start",
+        "middle",
+        "at-end"
+      ]
+    },
+    "SearchField": {
+      "category": "Forms",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "disabled",
+        "invalid"
+      ]
+    },
+    "Section": {
+      "category": "Layout",
+      "platforms": [
+        "web"
+      ],
+      "variants": [
+        "background",
+        "card",
+        "inset"
+      ],
+      "variantProp": "surface",
+      "sizes": [
+        "sm",
+        "md"
+      ],
+      "sizeProp": "spacing"
+    },
+    "SegmentedControl": {
+      "category": "Controls",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "md",
+        "sm",
+        "lg",
+        "xl",
+        "2xl"
+      ],
+      "states": [
+        "default",
+        "selected",
+        "focus",
+        "hover",
+        "disabled",
+        "sliding"
+      ]
+    },
+    "Select": {
+      "category": "Pickers",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default",
+        "focus",
+        "disabled",
+        "invalid",
+        "open",
+        "placeholder",
+        "highlighted"
+      ]
+    },
+    "Separator": {
+      "category": "Layout",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "default"
+      ]
+    },
+    "Sidebar": {
+      "category": "Navigation",
+      "platforms": [
+        "web"
+      ],
+      "variants": [
+        "floating",
+        "flush",
+        "plain"
+      ],
+      "states": [
+        "default",
+        "item-hover",
+        "item-pressed",
+        "item-focus",
+        "item-current",
+        "collapsed",
+        "drawer",
+        "item-disabled"
+      ]
+    },
+    "Skeleton": {
+      "category": "Feedback",
+      "platforms": [
+        "web",
+        "native"
+      ]
+    },
+    "SkeletonGroup": {
+      "category": "Feedback",
+      "platforms": [
+        "native"
+      ],
+      "states": [
+        "loading",
+        "loaded"
+      ]
+    },
+    "Slider": {
+      "category": "Controls",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "default",
+        "focus",
+        "dragging",
+        "disabled"
+      ]
+    },
+    "SortableList": {
+      "category": "Collections",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "grabbed"
+      ]
+    },
+    "Spinner": {
+      "category": "Feedback",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "states": [
+        "spinning"
+      ]
+    },
+    "Stack": {
+      "category": "Layout",
+      "platforms": [
+        "web",
+        "native"
+      ]
+    },
+    "Status": {
+      "category": "Feedback",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "neutral",
+        "online",
+        "offline",
+        "busy",
+        "away",
+        "running",
+        "success",
+        "warning",
+        "danger",
+        "info"
+      ],
+      "states": [
+        "default",
+        "waiting_user",
+        "waiting_approval",
+        "waiting_dependency",
+        "offline",
+        "stale",
+        "partial",
+        "degraded"
+      ]
+    },
+    "Stepper": {
+      "category": "Navigation",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "default",
+        "path",
+        "bar"
+      ],
+      "states": [
+        "default",
+        "active",
+        "done",
+        "error",
+        "disabled"
+      ]
+    },
+    "Switch": {
+      "category": "Controls",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "lg",
+        "md",
+        "sm"
+      ],
+      "states": [
+        "default",
+        "checked",
+        "focus",
+        "disabled"
+      ]
+    },
+    "Table": {
+      "category": "Data Display",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "default",
+        "rows"
+      ],
+      "states": [
+        "default",
+        "sticky-header",
+        "sticky-first-column",
+        "fit",
+        "differences-only",
+        "best",
+        "same",
+        "column-highlight"
+      ]
+    },
+    "TableOfContents": {
+      "category": "Navigation",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "current"
+      ]
+    },
+    "Tabs": {
+      "category": "Navigation",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "primary",
+        "secondary"
+      ],
+      "states": [
+        "default",
+        "selected",
+        "focus",
+        "hover",
+        "disabled",
+        "sliding"
+      ]
+    },
+    "TagGroup": {
+      "category": "Collections",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "default",
+        "surface"
+      ],
+      "variantProp": "variant",
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "sizeProp": "size",
+      "states": [
+        "default",
+        "selected",
+        "disabled"
+      ]
+    },
+    "TaskQueue": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "queued",
+        "running",
+        "completed",
+        "failed",
+        "blocked",
+        "paused"
+      ]
+    },
+    "Text": {
+      "category": "Typography",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "states": [
+        "busy"
+      ]
+    },
+    "Textarea": {
+      "category": "Forms",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "primary",
+        "secondary"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default",
+        "focus",
+        "disabled",
+        "invalid",
+        "readonly"
+      ]
+    },
+    "ThemeToggle": {
+      "category": "Buttons",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "sizes": [
+        "lg",
+        "md",
+        "sm",
+        "xl",
+        "xs"
+      ],
+      "states": [
+        "light",
+        "dark",
+        "system",
+        "aurea-theme-transition"
+      ]
+    },
+    "TimeField": {
+      "category": "Date and Time",
+      "platforms": [
+        "web"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg"
+      ],
+      "states": [
+        "default",
+        "focus",
+        "invalid",
+        "disabled"
+      ]
+    },
+    "Timeline": {
+      "category": "Data Display",
+      "platforms": [
+        "web",
+        "native"
+      ],
+      "variants": [
+        "default",
+        "ring",
+        "latest",
+        "time",
+        "contrast"
+      ],
+      "variantProp": "variant"
+    },
+    "Toast": {
+      "category": "Feedback",
+      "platforms": [
+        "native"
+      ],
+      "states": [
+        "default",
         "danger"
       ]
     },
-    "Navigation": [
-      "Topbar",
-      "Sidebar",
-      "Breadcrumb",
-      "Tabs",
-      "Pagination",
-      "Stepper",
-      "CommandPalette"
-    ],
-    "Feedback": [
-      "Alert",
-      "Toast",
-      "Tooltip",
-      "Popover",
-      "Dialog",
-      "Drawer",
-      "Progress",
-      "Skeleton",
-      "EmptyState"
-    ],
-    "DataDisplay": [
-      "KPI",
-      "Table",
-      "DataList",
-      "Avatar",
-      "Timeline",
-      "Accordion",
-      "Chart",
-      "CodeBlock",
-      "LogStream"
-    ],
-    "Media": [
-      "MediaPlayer",
-      "MediaControls",
-      "SeekBar",
-      "VolumeControl",
-      "TimeDisplay",
-      "MediaMenu",
-      "CaptionTrack",
-      "MediaState",
-      "CompactPlayer",
-      "CaptureTranscript"
-    ],
-    "UniversalDomain": [
-      "AgentCard",
-      "AgentStatus",
-      "AgentInspector",
-      "InvocationPanel",
-      "TaskQueue",
-      "EventStream",
-      "MemoryLedger",
-      "ToolPermission",
-      "HumanApproval",
-      "AutomationCard",
-      "ModelUsage",
-      "HealthMatrix",
-      "DependencyGraph",
-      "TraceTimeline",
-      "InterAgentMessage",
-      "CostMeter"
-    ]
+    "ToastHost": {
+      "category": "Feedback",
+      "platforms": [
+        "native"
+      ],
+      "states": [
+        "empty",
+        "with-toasts"
+      ]
+    },
+    "Toggle": {
+      "category": "Buttons",
+      "platforms": [
+        "web"
+      ],
+      "variants": [
+        "default",
+        "ghost"
+      ],
+      "sizes": [
+        "sm",
+        "md",
+        "lg",
+        "xl"
+      ],
+      "states": [
+        "default",
+        "pressed",
+        "hover",
+        "focus",
+        "disabled"
+      ]
+    },
+    "ToggleGroup": {
+      "category": "Buttons",
+      "platforms": [
+        "web"
+      ],
+      "variants": [
+        "horizontal",
+        "vertical"
+      ],
+      "variantProp": "orientation",
+      "sizes": [
+        "lg",
+        "md",
+        "sm",
+        "xl"
+      ],
+      "states": [
+        "default",
+        "pressed",
+        "disabled",
+        "focus-visible"
+      ]
+    },
+    "ToolPermission": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "ask",
+        "always",
+        "never"
+      ]
+    },
+    "Toolbar": {
+      "category": "Layout",
+      "platforms": [
+        "web"
+      ],
+      "variants": [
+        "horizontal",
+        "vertical"
+      ],
+      "variantProp": "orientation",
+      "states": [
+        "default",
+        "overflow",
+        "overflowing"
+      ]
+    },
+    "ToolbarButton": {
+      "category": "Layout",
+      "platforms": [
+        "web"
+      ],
+      "variants": [
+        "danger",
+        "danger-ghost",
+        "danger-outline",
+        "ghost",
+        "link",
+        "link-danger",
+        "link-primary",
+        "nav",
+        "outline",
+        "primary",
+        "primary-ghost",
+        "primary-outline",
+        "secondary",
+        "tertiary",
+        "danger-soft"
+      ],
+      "sizes": [
+        "lg",
+        "md",
+        "sm",
+        "xl",
+        "xs"
+      ],
+      "states": [
+        "default",
+        "hover",
+        "focus",
+        "disabled"
+      ]
+    },
+    "ToolbarGroup": {
+      "category": "Layout",
+      "platforms": [
+        "web"
+      ]
+    },
+    "ToolbarSeparator": {
+      "category": "Layout",
+      "platforms": [
+        "web"
+      ]
+    },
+    "Tooltip": {
+      "category": "Overlays",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "open",
+        "closed"
+      ]
+    },
+    "TraceTimeline": {
+      "category": "AI & Agents",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "nested",
+        "error",
+        "active"
+      ]
+    },
+    "TreeView": {
+      "category": "Collections",
+      "platforms": [
+        "web"
+      ],
+      "states": [
+        "default",
+        "expanded",
+        "selected",
+        "focus",
+        "loading",
+        "disabled"
+      ]
+    }
   },
   "hardRules": [
     "Read this file before any interface change.",
-    "Use only the semantic tokens defined in this file.",
-    "The primary yellow oklch(0.795 0.184 86.047) does not change between the dark and light themes.",
-    "Text buttons are pill-shaped; icon-only buttons are round: the width equals the height, with the pill radius (ADR-0052).",
+    "Use only the semantic tokens of @aurea-uds/tokens (CSS variables on the web, useAureaTokens in React Native).",
+    "In the default brand (Aurea Gold), the primary yellow oklch(0.795 0.184 86.047) does not change between the dark and light themes.",
+    "Text buttons are pill-shaped; icon-only buttons are round: the width equals the height, with the pill radius.",
     "Inputs and selects are pill-shaped; textareas use a 16px radius.",
     "Cards, dialogs, toasts, demos and panels use a 22px radius and solid surfaces.",
-    "The sidebar is a single rounded panel with a subtle accent menu.",
-    "Do not use alternative palettes or hardcoded colors. The only palette besides the semantic one is the eight CATEGORY colors of the Badge (category-red to category-pink, ADR-0060): they mark a group, not a state; they do not change with the brand; and they never appear alone, without a word.",
-    "The chart-1 to chart-5 scale is the only categorical/sequential scale, in blue.",
-    "Inter (text), Sora (headings, every h1 to h6), IBM Plex Mono (code and values: numeric and the KPI number) and Phosphor Regular (icons; Fill on the selected item) are deliberate overrides (ADR-0077 for the fonts, ADR-0053 for the icons); do not swap them without updating this contract. In React Native, the same three families, as static TTF files, one per weight (@aurea-uds/fonts/native).",
+    "In AppShell, the sidebar is docked to the edge by default (flush); sidebarVariant \"floating\" makes it a rounded panel.",
+    "No hardcoded colors. Besides the semantic colors, there are the brands (data-brand on the web, the brand prop of AureaProvider in React Native), which change colors only, and the eight CATEGORY colors of the Badge (category-red to category-pink): they mark a group, not a state; they do not change with the brand; and they never appear alone, without a word.",
+    "The chart-1 to chart-5 scale is the only categorical/sequential scale. It is blue in every brand except Aurea Ember, which has its own.",
+    "Inter (text), Sora (headings, every h1 to h6), IBM Plex Mono (code and values: numeric and the KPI number) and Phosphor Regular (icons; Fill on the selected item) are deliberate overrides; do not swap them without updating this contract. In React Native, the same three families, as static TTF files, one per weight (@aurea-uds/fonts/native).",
     "Consumers use only the @aurea-uds packages from the monorepo; manual copies are not allowed.",
     "When a pattern is missing, update this file first and the application after.",
     "Media players use only the --media-* tokens; their controls stay dark and readable in both themes.",
@@ -357,12 +2502,6 @@
     "The accessibility target is WCAG 2.2 AA. The automated sweep checks the WCAG 2.0, 2.1 and 2.2 A and AA rules on every page, in both themes and three browser engines; five of the six criteria WCAG 2.2 adds have no automated rule and are not checked by the sweep. The known gaps are listed at https://aureauds.dev/docs-accessibility.html. 320 CSS pixel reflow, visible focus, reduced motion, and keyboard parity are release gates.",
     "Any drag interaction has a single-pointer and keyboard alternative."
   ],
-  "referencePreset": {
-    "code": "legacy-reference.html",
-    "role": "non-normative geometry provenance",
-    "resolvedBy": "brandOverrides",
-    "nonNormative": true
-  },
   "brandOverrides": {
     "fonts": [
       "Inter",

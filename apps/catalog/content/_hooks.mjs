@@ -42,7 +42,7 @@ function SaveButton() {
 // useToast() only works under the provider — it is where the queue lives.
 export default () => <AureaProvider><SaveButton/></AureaProvider>;`,
     notes: [
-      ["The four types are the ones the skin paints", "AureaToastType is info · success · warning · danger, and each one has a rule in the core. The manager comes from Base UI, where type is a plain string — pass something else and you get a class with nothing behind it."],
+      ["The types are a closed list", "AureaToastType is info · success · warning · danger, and each one has a rule in the core. add and update also take loading and error, the names promise() uses. Any other word does not compile."],
       ["The queue is the engine's, not ours", "Stacking, timers, pause on hover and focus, and the live region are Base UI's. Aurea contributes the skin and the four types."],
       ["It is a hook, so it is client-side", "Calling it from a server component is the same error as any other hook. The toast is a reaction to something the user did."],
     ],

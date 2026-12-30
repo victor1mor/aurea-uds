@@ -560,19 +560,26 @@ export type TextFont="ui"|"code"|"heading";
 export type TextLeading="none"|"tight"|"normal"|"relaxed";
 export type TextTracking="tight"|"normal"|"wide"|"wider"|"widest";
 export type TextAlign=TypographyAlign|"auto"|"left"|"right";
-export interface TextProps extends Omit<HTMLAttributes<HTMLSpanElement>,"color">,RefAttributes<HTMLSpanElement>,Omit<TypographyBase,"align">{type?:TypographyType;
+export interface TextProps extends Omit<HTMLAttributes<HTMLSpanElement>,"color">,RefAttributes<HTMLSpanElement>,Omit<TypographyBase,"align"|"weight">{type?:TypographyType;
+  /** O peso em palavra ou em número, como no nativo: 400 é `normal`, 500 `medium`, 600 `semibold`, 700 `bold`, 800 `extrabold`. */
+  weight?:TypographyWeight|400|500|600|700|800;
   /** `auto` é o padrão (nenhuma classe); `left` e `right` são o lado da tela, como no nativo; `start` e `end` seguem a escrita. */
   align?:TextAlign;font?:TextFont;leading?:TextLeading;italic?:boolean;tracking?:TextTracking;
   /** O BRILHO DE "TRABALHANDO" (o lote 124; de volta no lote 142): uma faixa de luz passa pelas palavras enquanto algo
    *  trabalha ("Gerando o resumo"). A letra fora da faixa é a do texto de apoio. Marca o texto como ocupado
    *  (`aria-busy`). Para um texto curto, de uma linha. Com menos movimento, para. */
   shimmer?:boolean}
-export function Text({type="body",align,color,tone,weight,truncate,numeric,font,leading,italic,tracking,shimmer,className,...props}:TextProps){const lado=align==="left"||align==="right";return <span className={tipografia(type,{align:lado||align==="auto"?undefined:align,color,tone,weight,truncate,numeric},cx(lado&&`typography-align-${align}`,font&&`typography-font-${font}`,leading&&`typography-leading-${leading}`,italic&&"typography-italic",tracking&&`typography-tracking-${tracking}`,shimmer&&"text-shimmer",className))} aria-busy={shimmer||undefined} {...props}/>}
-export interface HeadingProps extends Omit<HTMLAttributes<HTMLHeadingElement>,"color">,RefAttributes<HTMLHeadingElement>,TypographyBase{level?:HeadingLevel}
+const PESO_EM_PALAVRA={400:"normal",500:"medium",600:"semibold",700:"bold",800:"extrabold"} as const;
+export function Text({type="body",align,color,tone,weight:peso,truncate,numeric,font,leading,italic,tracking,shimmer,className,...props}:TextProps){const lado=align==="left"||align==="right",weight=typeof peso==="number"?PESO_EM_PALAVRA[peso]:peso;return <span className={tipografia(type,{align:lado||align==="auto"?undefined:align,color,tone,weight,truncate,numeric},cx(lado&&`typography-align-${align}`,font&&`typography-font-${font}`,leading&&`typography-leading-${leading}`,italic&&"typography-italic",tracking&&`typography-tracking-${tracking}`,shimmer&&"text-shimmer",className))} aria-busy={shimmer||undefined} {...props}/>}
+export interface HeadingProps extends Omit<HTMLAttributes<HTMLHeadingElement>,"color">,RefAttributes<HTMLHeadingElement>,TypographyBase{level?:HeadingLevel;
+  /** O nível com o nome do nativo (item 74): `type="h2"` é o mesmo que `level={2}`. Vence o `level` quando os dois vêm. */
+  type?:"h1"|"h2"|"h3"|"h4"|"h5"|"h6"}
 // O nível decide o elemento E o tamanho, como na referência: um `h2` tem a cara de título 2.
-export function Heading({level=1,align,color,tone,weight,truncate,numeric,className,...props}:HeadingProps){const Tag=`h${level}` as "h1";return <Tag className={tipografia(`h${level}`,{align,color,tone,weight,truncate,numeric},className)} {...props}/>}
-export interface ParagraphProps extends Omit<HTMLAttributes<HTMLParagraphElement>,"color">,RefAttributes<HTMLParagraphElement>,TypographyBase{size?:ParagraphSize}
-export function Paragraph({size="base",align,color,tone,weight,truncate,numeric,className,...props}:ParagraphProps){return <p className={tipografia(size==="base"?"body":`body-${size}`,{align,color,tone,weight,truncate,numeric},className)} {...props}/>}
+export function Heading({level=1,type,align,color,tone,weight,truncate,numeric,className,...props}:HeadingProps){const Tag=type??(`h${level}` as "h1");return <Tag className={tipografia(Tag,{align,color,tone,weight,truncate,numeric},className)} {...props}/>}
+export interface ParagraphProps extends Omit<HTMLAttributes<HTMLParagraphElement>,"color">,RefAttributes<HTMLParagraphElement>,TypographyBase{size?:ParagraphSize;
+  /** O tamanho com o nome do nativo (item 74): `body`, `body-sm` e `body-xs` são `base`, `sm` e `xs`. Vence o `size` quando os dois vêm. */
+  type?:"body"|"body-sm"|"body-xs"}
+export function Paragraph({size="base",type,align,color,tone,weight,truncate,numeric,className,...props}:ParagraphProps){return <p className={tipografia(type??(size==="base"?"body":`body-${size}`),{align,color,tone,weight,truncate,numeric},className)} {...props}/>}
 export interface CodeProps extends Omit<HTMLAttributes<HTMLElement>,"color">,RefAttributes<HTMLElement>,TypographyBase{}
 // O `numeric` do `Code` (achado do lote A da auditoria da Codex, 10/12/2026): o tipo o aceitava (`TypographyBase`) e a
 // função não o tirava das props — ele ia para o HTML como atributo e o React avisava. Agora ele faz o que faz no `Text`.
@@ -955,7 +962,7 @@ export function Kbd({children,className,...props}:HTMLAttributes<HTMLElement>&Re
 export interface TextareaProps extends TextareaHTMLAttributes<HTMLTextAreaElement>,RefAttributes<HTMLTextAreaElement>{size?:Responsive<FieldSize>;
   /** 0.32.0, a da referência: `secondary` é o fundo neutro, para o campo dentro de um cartão. */
   variant?:FieldVariant}
-export const Textarea=forwardRef<HTMLTextAreaElement,TextareaProps>(function Textarea({className,size,variant,...props},ref){return <textarea ref={ref} className={cx("textarea",peleDoEixo("textarea",size),variant==="secondary"&&"textarea-secondary",className)} {...props}/>});
+export const Textarea=/*@__PURE__*/forwardRef<HTMLTextAreaElement,TextareaProps>(function Textarea({className,size,variant,...props},ref){return <textarea ref={ref} className={cx("textarea",peleDoEixo("textarea",size),variant==="secondary"&&"textarea-secondary",className)} {...props}/>});
 // `size` nos três marcáveis pela mesma razão do campo: uma linha de formulário com um campo `sm`
 // e um checkbox de tamanho fixo ao lado desalinha. O degrau vai na MARCA, não no rótulo.
 // `variant="pill"` (o site B, o "Mark as done" — aprovado pela bancada em 01/11/2026, o item 4): a cápsula em volta, o alvo
