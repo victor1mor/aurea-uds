@@ -5535,8 +5535,10 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
    de 24, 5, 6 e **0** pixels. O `1fr` só recebe a sobra, e não havia sobra. Com o mínimo do
    lado da BARRA e o rótulo podendo encolher até zero, quem trunca é o texto, que já tem
    reticência para isso — e o dado, que é a barra, nunca desaparece. */
-.trace-span { display:grid; grid-template-columns:minmax(0,14rem) minmax(8rem,1fr); align-items:center; gap:var(--space-3); padding-inline-start:calc(var(--trace-depth,0) * var(--space-3)); }
-.trace-label { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-sm); }
+.trace-span { display:grid; grid-template-columns:minmax(0,14rem) minmax(8rem,1fr); align-items:center; gap:var(--space-3); }
+/* O recuo do passo de dentro fica no NOME: no passo inteiro, ele encolhia a trilha, e o mesmo instante caía em pontos
+   diferentes. Barras que se comparam têm a mesma coluna. */
+.trace-label { padding-inline-start:calc(var(--trace-depth,0) * var(--space-3)); overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-sm); }
 .trace-track { position:relative; block-size:var(--space-3); border-radius:var(--radius-full); background:var(--surface-2); }
 .trace-bar { position:absolute; inset-block:0; border-radius:var(--radius-full); background:var(--primary); }
 .trace-span[data-error] .trace-bar { background:var(--danger-400); }
@@ -5556,11 +5558,13 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .metric-total strong { font-size:var(--text-base); font-weight:var(--weight-bold); font-variant-numeric:tabular-nums; }
 
 .model-usage { display:grid; gap:var(--space-3); }
-.model-usage-list { display:grid; gap:var(--space-2); margin:0; padding:0; list-style:none; }
+/* Uma grade para a lista, e cada linha nas colunas dela (`subgrid`): com uma grade por linha, o número de cada uma
+   mudava o comprimento e o começo da barra. */
+.model-usage-list { display:grid; grid-template-columns:minmax(0,12rem) minmax(8rem,1fr) auto; gap:var(--space-2) var(--space-3); margin:0; padding:0; list-style:none; }
 /* Mesma regra do `.trace-span`, e pelo mesmo defeito medido no mesmo dia: o mínimo fica do
    lado da BARRA, e o nome do modelo encolhe com reticência. Barra sem piso desaparece antes
    do texto, e é ela que carrega o dado. */
-.model-usage-row { display:grid; grid-template-columns:minmax(0,12rem) minmax(8rem,1fr) auto; align-items:center; gap:var(--space-3); }
+.model-usage-row { display:grid; grid-column:1 / -1; grid-template-columns:subgrid; align-items:center; }
 .model-usage-name { overflow:hidden; text-overflow:ellipsis; white-space:nowrap; font-size:var(--text-sm); }
 /* A trilha mede o MESMO que a do rastro: são os dois um `meter`, e dois medidores de
    alturas diferentes na mesma aplicação leem como coisas diferentes — não são. */
