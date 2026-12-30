@@ -2938,6 +2938,9 @@ img,svg { display:block; }
 .alert.alert-soft:where(:not([data-brand="ember"],[data-brand="ember"] *)) strong { color:color-mix(in oklab, var(--alert-tone) 75%, var(--foreground)); font-size:var(--text-base); font-weight:var(--weight-bold); line-height:var(--leading-normal); }
 .alert.alert-soft:where(:not([data-brand="ember"],[data-brand="ember"] *)) p { color:var(--foreground); font-size:var(--text-base); }
 .banner strong { font-size:var(--text-sm); } .banner p { margin:0; color:var(--muted-foreground); font-size:var(--text-sm); }
+/* O título vai na linha dele, como no `Alert` — colado ao texto, a tela mostrava "SavedYour changes are live.". Só o título:
+   o negrito que o app põe no corpo continua no meio da frase. */
+.banner-title { display:block; }
 /* GAR-19 (lote U, 19/10/2026): o aviso de cookies, Banner variant="consent". Uma coluna: o título (h2), o texto e os
    três botões de MESMO peso numa linha que quebra — rejeitar tão fácil de ver quanto aceitar (o guia da ANPD) —; depois
    da escolha, a confirmação no lugar deles. O aviso mora no alto da página e não fica preso: com position:fixed ele

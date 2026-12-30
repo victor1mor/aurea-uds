@@ -37,5 +37,6 @@ export default defineConfig({
     formulario: "formulario.html",
     opcoes: "opcoes.html",
     ocupado: "ocupado.html",
-    combobox: "combobox.html"}}},
+    combobox: "combobox.html",
+    "pecas-leva7": "pecas-leva7.html"}}},
 });
