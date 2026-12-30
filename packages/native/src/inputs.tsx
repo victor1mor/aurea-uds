@@ -522,6 +522,11 @@ export interface InputProps extends Omit<TextInputProps,
   formatOnBlur?: (value: string) => string;
   onBlur?: () => void;
   onFocus?: () => void;
+  /**
+   * O nome para o leitor de tela quando o campo não tem rótulo à vista (GAR-23, item 69), como no `NumberField`. Não
+   * aparece na tela. Sem a prop, vale o rótulo do `Field` em volta.
+   */
+  label?: string;
   /** Várias linhas. É o que o `Textarea` liga — raramente se põe à mão. */
   multiline?: boolean;
   /**
@@ -549,7 +554,7 @@ export interface InputProps extends Omit<TextInputProps,
 export function Input({
   value, defaultValue, onChangeText, placeholder, disabled, size,
   keyboardType, secureTextEntry, autoCapitalize, formatOnBlur, onBlur, onFocus, multiline, variant, invalid,
-  style, testID,
+  style, testID, label,
   // ⚠ O `...rest` NÃO é enfeite: sem ele, toda prop do `TextInput` que a lista acima não nomeia
   // era descartada em silêncio — `autoComplete`, `textContentType`, `autoCorrect`,
   // `returnKeyType`, `onSubmitEditing`, `maxLength`. Defeito publicado na `0.8.2`.
@@ -600,7 +605,7 @@ export function Input({
       }}
       // O nome e a dica vêm do `Field` — ver o bloco acima sobre por que a ligação da web não
       // atravessa. Sem isto, o campo é um nó anônimo para o leitor de tela.
-      accessibilityLabel={campo?.label}
+      accessibilityLabel={label ?? campo?.label}
       accessibilityHint={campo?.hint}
       {...estadoAcessivel({disabled: !!inativo})}
       aria-invalid={invalido}

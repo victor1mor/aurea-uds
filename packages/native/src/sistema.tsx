@@ -111,6 +111,11 @@ export interface DatePickerProps {
   format?: (d: Date) => string;
   placeholder?: string;
   icon?: AureaIcon | false;
+  /**
+   * O nome para o leitor de tela quando o campo não tem rótulo à vista (GAR-23, item 69), como no `NumberField`. Não
+   * aparece na tela. Sem a prop, vale o rótulo do `Field` em volta.
+   */
+  label?: string;
   style?: StyleProp<ViewStyle>;
   testID?: string;
 }
@@ -134,7 +139,7 @@ export interface DatePickerProps {
  */
 export function DatePicker({
   value: doApp, onChange, mode = "date", minimumDate, maximumDate, disabled, size,
-  format, placeholder, icon = "calendar", style, testID,
+  format, placeholder, icon = "calendar", label, style, testID,
 }: DatePickerProps) {
   // O calendário, o relógio e o seletor do aparelho não recebem `null`: daqui para baixo, o vazio é um só.
   const value = doApp ?? undefined;
@@ -212,7 +217,7 @@ export function DatePicker({
   // parada de Tab, com o foco à vista, e o Enter e o Espaço abrem.
   if (Platform.OS === "web") {
     return (
-      <SeletorNoNavegador mode={mode} pele={pele} rotulo={campo?.label} texto={value ? texto : vazio} descricao={campo?.hint}
+      <SeletorNoNavegador mode={mode} pele={pele} rotulo={label ?? campo?.label} texto={value ? texto : vazio} descricao={campo?.hint}
         invalido={!!campo?.invalido} inativo={!!inativo} value={value} minimumDate={minimumDate} maximumDate={maximumDate}
         onChange={onChange} testID={testID}>
         {conteudo}
@@ -227,7 +232,7 @@ export function DatePicker({
         onPress={inativo ? undefined : abrir}
         disabled={inativo}
         accessibilityRole="button"
-        accessibilityLabel={campo?.label}
+        accessibilityLabel={label ?? campo?.label}
         accessibilityHint={campo?.hint}
         accessibilityValue={{text: value ? texto : undefined}}
         {...estadoAcessivel({disabled: !!inativo})}

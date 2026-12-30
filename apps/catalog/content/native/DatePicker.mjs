@@ -35,6 +35,7 @@ export default {
     format: "How the Date is written on the trigger. Without it, the device's format: the date, or the hour and minutes in time mode.",
     placeholder: "The text of the empty trigger. Without it, the strings phrase: \"Pick a date\", or \"Pick a time\" in time mode.",
     icon: "The icon at the end of the trigger, calendar by default; false removes it. It has to be in the app's icon registry.",
+    label: "The name for the screen reader when the field has no visible label, as in NumberField. It is not drawn; without it, the label of the Field around.",
     size: "The field height, the same steps as Select and Input: 40, 48 and 56.",
     disabled: "The trigger does not open.",
     style: "Added to the trigger, after the Aurea skin.",
