@@ -3,7 +3,7 @@ import {createElement as h} from "react";
 import {Badge, Timeline} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
-const largura = {width: "min(28rem, 100%)"};
+const largura = {width: "fit-content", maxWidth: "min(28rem, 100%)"};
 const TONS = ["neutral", "primary", "info", "success", "warning", "danger"];
 
 export default {
@@ -49,7 +49,7 @@ ${TONS.map((v) => `  {title: "tone ${v}", icon: "info", tone: "${v}"},`).join("\
       render: () => h("div", {style: largura}, h(Timeline, {items: TONS.map((v) => ({title: `tone ${v}`, icon: "info", tone: v}))})),
     },
     cada({titulo: "Variants", descricao: "The five styles of the web.",
-      valores: ["default", "ring", "latest", "time", "contrast"], estilo: {display: "grid", gap: "var(--space-6)", width: "min(28rem, 100%)"},
+      valores: ["default", "ring", "latest", "time", "contrast"], estilo: {display: "grid", gap: "var(--space-6)", width: "fit-content", maxWidth: "min(28rem, 100%)"},
       codigo: v => `<Timeline variant="${v}" items={events} />`,
       peca: v => h(Timeline, {variant: v, items: [
         {title: "Order placed", description: "Paid by card", time: "09:12"},

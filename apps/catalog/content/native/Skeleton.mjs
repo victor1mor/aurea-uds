@@ -5,7 +5,7 @@ import {Button, Card, Skeleton, Stack, Text} from "../../../../packages/native/d
 import {cada} from "../_eixos.mjs";
 
 const largura = {width: "min(22rem, 100%)"};
-const coluna = {display: "grid", gap: "var(--space-4)", width: "min(22rem, 100%)"};
+const coluna = {display: "grid", gap: "var(--space-4)", width: "min(22rem, 100%)", justifyItems: "center"};
 
 // O esqueleto de um cartão: o retrato redondo e duas linhas.
 const esqueletoDeCartao = (props = {}) => h(Card, null, h(Stack, null,

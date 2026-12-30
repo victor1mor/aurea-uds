@@ -4,7 +4,7 @@ import {createElement as h, useState} from "react";
 import {Button, Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
-const coluna = {display: "grid", gap: "var(--space-3)", justifyItems: "start", width: "100%"};
+const coluna = {display: "grid", gap: "var(--space-3)", justifyItems: "start", width: "fit-content", maxWidth: "100%"};
 const largura = {display: "grid", gap: "var(--space-4)", width: "min(28rem, 100%)"};
 function Brilho() {
   const [ativo, setAtivo] = useState(true);

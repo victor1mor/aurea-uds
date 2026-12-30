@@ -5,6 +5,8 @@ import {cada} from "../_eixos.mjs";
 
 const TEXTO = "The report collects every invoice of the week, grouped by client, with the totals at the end of each group.";
 const coluna = {display: "grid", gap: "var(--space-3)", width: "min(32rem, 100%)"};
+// Os de texto curto ficam do tamanho dele, no meio da caixa.
+const curta = {...coluna, width: "fit-content", maxWidth: "min(32rem, 100%)"};
 
 export default {
   install: 'import {Paragraph} from "@aurea-uds/native";',
@@ -19,7 +21,7 @@ export default {
       title: "Usage",
       code: `<Paragraph>${TEXTO}</Paragraph>
 <Paragraph type="body-sm" color="muted">Updated every Monday at 08:00.</Paragraph>`,
-      render: () => h("div", {style: coluna},
+      render: () => h("div", {style: curta},
         h(Paragraph, null, TEXTO),
         h(Paragraph, {type: "body-sm", color: "muted"}, "Updated every Monday at 08:00.")),
     },
@@ -28,11 +30,11 @@ export default {
       codigo: v => `<Paragraph type="${v}">type ${v}: ${TEXTO}</Paragraph>`,
       peca: v => h(Paragraph, {type: v}, `type ${v}: ${TEXTO}`)}),
     cada({titulo: "Colors", descricao: "Two colors only, a closed list: the text's, or the muted one.",
-      valores: ["default", "muted"], estilo: coluna,
+      valores: ["default", "muted"], estilo: curta,
       codigo: v => `<Paragraph color="${v}">color ${v}</Paragraph>`,
       peca: v => h(Paragraph, {color: v}, `color ${v}`)}),
     cada({titulo: "Weights", descricao: "Body text is regular by default; weight overrides it.",
-      valores: ["normal", "medium", "semibold", "bold"], estilo: coluna,
+      valores: ["normal", "medium", "semibold", "bold"], estilo: curta,
       codigo: v => `<Paragraph weight="${v}">weight ${v}</Paragraph>`,
       peca: v => h(Paragraph, {weight: v}, `weight ${v}`)}),
     cada({titulo: "Alignment", descricao: "start and end follow the writing direction; justify stretches every full line.",

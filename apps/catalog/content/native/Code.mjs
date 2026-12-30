@@ -4,7 +4,7 @@ import {createElement as h} from "react";
 import {Code, Text} from "../../../../packages/native/dist/index.js";
 
 // Uma coluna flexível, como o `View` da tela do app: o `Code` fica do tamanho do texto, como lá.
-const coluna = (filhos) => h("div", {style: {display: "flex", flexDirection: "column", gap: "var(--space-3)", width: "100%", maxWidth: "22.5rem"}}, ...filhos);
+const coluna = (filhos) => h("div", {style: {display: "flex", flexDirection: "column", gap: "var(--space-3)", width: "fit-content", maxWidth: "min(22.5rem, 100%)"}}, ...filhos);
 const LONGO = "const total = items.reduce((sum, item) => sum + item.price, 0);";
 
 export default {

@@ -5,7 +5,7 @@ import {Chart, Text} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 const largura = {width: "min(32rem, 100%)"};
-const coluna = {display: "grid", gap: "var(--space-6)", width: "100%"};
+const coluna = {display: "grid", gap: "var(--space-6)", width: "100%", justifyItems: "center"};
 
 const DIAS = ["Mon", "Tue", "Wed", "Thu", "Fri"];
 const VISITAS = [{name: "Visits", data: [12, 19, 15, 24, 21]}];

@@ -56,7 +56,7 @@ export default {
       code: `<Card lift onPress={open} accessibilityLabel="Open the report">
   <Text weight={600}>Weekly report</Text>
 </Card>`,
-      render: () => h("div", {style: {width: "min(24rem, 100%)"}}, h(Card, {lift: true, onPress: () => {}, accessibilityLabel: "Open the report"},
+      render: () => h("div", {style: {width: "fit-content", maxWidth: "min(24rem, 100%)"}}, h(Card, {lift: true, onPress: () => {}, accessibilityLabel: "Open the report"},
         h(Text, {weight: 600}, "Weekly report"), h(Text, {tone: "muted"}, "Press and hold to see it lift."))),
     },
     {

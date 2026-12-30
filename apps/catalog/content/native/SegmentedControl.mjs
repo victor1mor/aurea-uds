@@ -11,6 +11,8 @@ const ITENS_CODIGO = `const periods = [
   {value: "month", label: "Month"},
 ];`;
 const larga = {display: "grid", gap: "var(--space-4)", width: "100%"};
+// O controle do tamanho do conteúdo, no meio (o de `justify` precisa da fila inteira).
+const centro = {...larga, justifyItems: "center"};
 
 function Segmentos({inicial = "week", items = PERIODOS, label = "Period", ...props}) {
   const [valor, setValor] = useState(inicial);
@@ -34,20 +36,20 @@ export default {
     {
       title: "Usage",
       code: `${ITENS_CODIGO}\n\n<SegmentedControl label="Period" items={periods} value={period} onChange={setPeriod} />`,
-      render: () => h(Segmentos),
+      render: () => h("div", null, h(Segmentos)),
     },
     {
       title: "A segment you cannot choose",
       description: "disabled on an item dims only that segment; it takes no touch, and the screen reader hears it as unavailable. disabled on the control still dims all of them.",
       code: `<SegmentedControl label="Period" value={period} onChange={setPeriod}\n  items={[...periods, {value: "year", label: "Year", disabled: true}]} />`,
-      render: () => h(Segmentos, {label: "Period with an unavailable segment", items: [...PERIODOS, {value: "year", label: "Year", disabled: true}]}),
+      render: () => h("div", null, h(Segmentos, {label: "Period with an unavailable segment", items: [...PERIODOS, {value: "year", label: "Year", disabled: true}]})),
     },
     cada({titulo: "Justify", descricao: "Where the control sits when it fits in the row.",
       valores: ["start", "center", "end"], estilo: larga,
       codigo: v => `<SegmentedControl justify="${v}" label="Period" items={periods} value={period} onChange={setPeriod} />`,
       peca: v => h(Segmentos, {justify: v, label: `Period, ${v}`})}),
     cada({titulo: "Sizes", descricao: "The height steps, the same as on the web.",
-      valores: ["sm", "md", "lg", "xl", "2xl"], estilo: larga,
+      valores: ["sm", "md", "lg", "xl", "2xl"], estilo: centro,
       codigo: v => `<SegmentedControl size="${v}" label="Period" items={periods} value={period} onChange={setPeriod} />`,
       peca: v => h(Segmentos, {size: v, label: `Period, ${v}`})}),
     cada({titulo: "Orientation", descricao: "vertical stands the control up.",
@@ -80,16 +82,16 @@ export default {
   {value: "monthly", label: "Monthly", badge: "$59/mo"},
   {value: "yearly", label: "Yearly", badge: "$708/yr", selectedBadge: "$564/yr", rollingBadge: true},
 ]} />`,
-      render: () => h(Segmentos, {label: "Price", inicial: "monthly", items: [{value: "monthly", label: "Monthly", badge: "$59/mo"},
-        {value: "yearly", label: "Yearly", badge: "$708/yr", selectedBadge: "$564/yr", rollingBadge: true}]}),
+      render: () => h("div", null, h(Segmentos, {label: "Price", inicial: "monthly", items: [{value: "monthly", label: "Monthly", badge: "$59/mo"},
+        {value: "yearly", label: "Yearly", badge: "$708/yr", selectedBadge: "$564/yr", rollingBadge: true}]})),
     },
     {
       title: "Disabled",
       code: `<SegmentedControl disabled label="Period" items={periods} value="week" />`,
-      render: () => h(SegmentedControl, {disabled: true, label: "Period", items: PERIODOS, value: "week"}),
+      render: () => h("div", null, h(SegmentedControl, {disabled: true, label: "Period", items: PERIODOS, value: "week"})),
     },
     cada({titulo: "The color of the selected segment", descricao: "selectedStyle, the same seven as on the web.",
-      valores: ["current", "neutral", "contrast", "brand", "ring", "dot", "emphasis"], estilo: larga,
+      valores: ["current", "neutral", "contrast", "brand", "ring", "dot", "emphasis"], estilo: centro,
       codigo: v => `<SegmentedControl selectedStyle="${v}" label="Period" items={periods} value={period} onChange={setPeriod} />`,
       peca: v => h(Segmentos, {selectedStyle: v, label: `Period, ${v}`})}),
   ],

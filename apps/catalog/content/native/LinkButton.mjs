@@ -24,8 +24,8 @@ function Ligar() {
   const [notify, setNotify] = useState(false);
   const [starred, setStarred] = useState(true);
   return h(Stack, {align: "start"},
-    h(LinkButton, {pressed: notify, leadingIcon: "bell", onPress: () => setNotify(!notify)}, "Notify me"),
-    h(LinkButton, {pressed: starred, leadingIcon: "star", onPress: () => setStarred(!starred)}, "Star"),
+    h(LinkButton, {pressed: notify, leadingIcon: notify ? "bell-fill" : "bell", onPress: () => setNotify(!notify)}, "Notify me"),
+    h(LinkButton, {pressed: starred, leadingIcon: starred ? "star-fill" : "star", onPress: () => setStarred(!starred)}, "Star"),
     h(Text, {tone: "muted"}, `Notify me is ${notify ? "on" : "off"}. Star is ${starred ? "on" : "off"}.`));
 }
 
@@ -41,7 +41,7 @@ export default {
     leading: "Your own node before the label — a logo, which it does not tint.",
     trailing: "Your own node after the label.",
     icons: "A local icon registry, for when the provider's lacks a glyph.",
-    pressed: "The state of a toggle, announced to the screen reader.",
+    pressed: "The state of a toggle, announced to the screen reader. It paints nothing by itself: change the glyph or the tone with it.",
     share: "What to share on the touch: {url?, title?, text?}. On a phone it opens the system share sheet.",
     onHoldConfirm: "Hold to confirm, as on the Button: the touch alone does nothing; held for holdDuration, it runs and the phone vibrates.",
     holdConfirmed: "The confirmed state, controlled: false empties the button again. Without it, the button confirms once.",
@@ -72,13 +72,13 @@ export default {
     },
     {
       title: "On and off",
-      description: "pressed makes the text button a toggle: true is on, false is off, and the screen reader says which. Notify me starts off, Star on; a tap flips each one.",
+      description: "pressed makes the text button a toggle: true is on, false is off, and the screen reader says which. pressed paints nothing by itself, so the app fills the glyph when it is on. Notify me starts off, Star on; a tap flips each one.",
       code: `const [notify, setNotify] = useState(false);
 const [starred, setStarred] = useState(true);
 
 <Stack align="start">
-  <LinkButton pressed={notify} leadingIcon="bell" onPress={() => setNotify(!notify)}>Notify me</LinkButton>
-  <LinkButton pressed={starred} leadingIcon="star" onPress={() => setStarred(!starred)}>Star</LinkButton>
+  <LinkButton pressed={notify} leadingIcon={notify ? "bell-fill" : "bell"} onPress={() => setNotify(!notify)}>Notify me</LinkButton>
+  <LinkButton pressed={starred} leadingIcon={starred ? "star-fill" : "star"} onPress={() => setStarred(!starred)}>Star</LinkButton>
 </Stack>`,
       render: () => h(Ligar),
     },

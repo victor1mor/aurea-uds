@@ -4,7 +4,7 @@ import {createElement as h} from "react";
 import {Heading} from "../../../../packages/native/dist/index.js";
 
 // Uma coluna flexível, como o `View` da tela do app: o título ocupa a largura, e o alinhamento aparece.
-const coluna = (filhos) => h("div", {style: {display: "flex", flexDirection: "column", gap: "var(--space-3)", width: "100%", maxWidth: "30rem"}}, ...filhos);
+const coluna = (filhos) => h("div", {style: {display: "flex", flexDirection: "column", gap: "var(--space-3)", width: "fit-content", maxWidth: "min(30rem, 100%)"}}, ...filhos);
 const TIPOS = ["h1", "h2", "h3", "h4", "h5", "h6"];
 // Na página do site, cada título de exemplo leva `aria-level` 3 — o nível do título do exemplo (o primeiro fica sob um `h2`), e a página não
 // ganha um `<h1>` por caixa. O tamanho é o do `type`; o código mostrado é o que um app escreveria (bloco 1, 23/10/2026).

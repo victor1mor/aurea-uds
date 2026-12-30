@@ -94,7 +94,7 @@ export default {
   <Chip fit="${v}">fit ${v}</Chip>
 </Stack>`, peca: v => h(Stack, null, h(Chip, {fit: v}, `fit ${v}`))}),
     cada({titulo: "On a corner", descricao: "anchor hangs the chip on a corner of what it decorates; the count goes in that thing's name.",
-      valores: ["top-end", "top-start", "bottom-end", "bottom-start"],
+      valores: ["top-end", "top-start", "bottom-end", "bottom-start"], estilo: {display: "flex", gap: "var(--space-10)", flexWrap: "wrap", padding: "var(--space-3)"},
       codigo: v => `<Chip anchor="${v}" count={3} tone="danger" emphasis="solid">\n  <IconButton name="bell" label="Notifications, 3 new" />\n</Chip>`,
       peca: v => h(Chip, {anchor: v, count: 3, tone: "danger", emphasis: "solid"},
         h(IconButton, {name: "bell", label: `Notifications, 3 new (${v})`}))}),
@@ -129,7 +129,8 @@ export default {
       code: `<Chip anchor="top-end" count={3} invisible>
   <IconButton name="bell" label="Notifications" />
 </Chip>`,
-      render: () => h(Chip, {anchor: "top-end", count: 3, invisible: true}, h(IconButton, {name: "bell", label: "Notifications"})),
+      // A peça não estica (alignSelf do nativo): a `div` a deixa no meio da caixa.
+      render: () => h("div", null, h(Chip, {anchor: "top-end", count: 3, invisible: true}, h(IconButton, {name: "bell", label: "Notifications"}))),
     },
   ],
 };
