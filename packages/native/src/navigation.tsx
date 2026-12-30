@@ -30,7 +30,8 @@
 // deste módulo — a de acessibilidade, logo abaixo.
 import * as React from "react";
 import {
-  Animated, Easing, Pressable, View, useWindowDimensions, type ImageSourcePropType, type StyleProp, type ViewProps, type ViewStyle} from "react-native";
+  Animated, Easing, Pressable, View, useWindowDimensions, type ImageSourcePropType, type StyleProp, type ViewProps, type ViewStyle, type LayoutChangeEvent,
+} from "react-native";
 import {SafeAreaInsetsContext, initialWindowMetrics} from "react-native-safe-area-context";
 
 import {useAnotarBottomNav} from "./barranav.js";
@@ -340,6 +341,12 @@ const folha = criarFolha((t: AureaTokens) => ({
 
   // ── Stepper ────────────────────────────────────────────────────────────────────────────────
   trilha: {flexDirection: "row"},
+  // Item 64: a régua dos nomes mede a largura natural de cada um, fora do fluxo e sem ser vista; a linha de baixo mostra o
+  // nome da etapa atual quando os nomes não cabem.
+  trilhaComNomeEmbaixo: {flexWrap: "wrap"},
+  reguaDosNomes: {position: "absolute", top: 0, start: 0, end: 0, opacity: 0, alignItems: "flex-start"},
+  linhaDoNomeAtual: {width: "100%", alignItems: "flex-start"},
+  nomeAtual: {alignItems: "center"},
   passo: {flex: 1, alignItems: "center"},
   // O passo tocável: o item da lista leva o `flex: 1`, e o botão dentro dele, a largura toda — o alvo do toque não muda.
   passoItem: {flex: 1},
@@ -1118,6 +1125,8 @@ export function Stepper({
   const rtl = useDirecaoRtl();
   const vidas = useEtapasVivas(items.map((it) => it.state ?? "default"));
   const [largura, setLargura] = React.useState(0);
+  // Item 64: a largura natural de cada nome (e da palavra mais comprida dele), medida por uma cópia escondida.
+  const [medidas, setMedidas] = React.useState<Record<string, number>>({});
   const janela = useWindowDimensions().width;
   // No iPhone a região viva da conta (`bar`) não fala (item 65): o número que muda é dito ao VoiceOver.
   useAnuncioNoIPhone(variant === "bar" ? textoDeNo(endContent) : "");
@@ -1234,9 +1243,46 @@ export function Stepper({
   }
   const emPe = orientation === "vertical";
   const comQuadro = children != null;
+  // OS NOMES QUE NÃO CABEM (item 64, 30/12/2026): deitada, num telefone, um nome mais largo que a coluna passava por cima do
+  // vizinho (e no aparelho quebrava no meio da palavra). Aí só o da etapa atual aparece, numa linha própria embaixo, preso
+  // dentro da peça; os outros ficam no nome do passo, para o leitor de tela. Palavra que quebra num espaço continua valendo.
+  const colunaLargura = items.length ? largura / items.length : 0;
+  const rotulos = emPe ? [] : items.flatMap((it, n) => [
+    typeof it.label === "string" ? {chave: `n${n}`, texto: it.label, nota: false} : null,
+    typeof it.optional === "string" ? {chave: `o${n}`, texto: it.optional, nota: true} : null,
+  ].filter((r) => r != null));
+  const palavra = (texto: string) => texto.split(/\s+/).reduce((a, b) => (b.length > a.length ? b : a), "");
+  const nomesNaoCabem = !emPe && colunaLargura > 0
+    && rotulos.some((r) => (medidas[`p${r.chave}`] ?? 0) > colunaLargura + 0.5);
+  const atualDaLinha = [
+    items.findIndex((it) => it.state === "active"), items.findIndex((it) => it.state === "error"),
+    items.findIndex((it) => (it.state ?? "default") !== "done"), items.length - 1,
+  ].find((n) => n >= 0) ?? 0;
+  // Com o nome na linha de baixo, a fila quebra: cada passo leva a sua parte certa da largura (com base 0, a linha de
+  // 100% cabia junto na primeira fila e os passos ficavam com largura 0).
+  const parteDoPasso: ViewStyle | null = nomesNaoCabem
+    ? {flexGrow: 0, flexShrink: 0, flexBasis: `${Math.floor(1000000 / items.length) / 10000}%`} : null;
+  const medir = (chave: string) => (e: LayoutChangeEvent) => {
+    const w = Math.ceil(e.nativeEvent.layout.width);
+    setMedidas((m) => (m[chave] === w ? m : {...m, [chave]: w}));
+  };
+  const escondidoDeTodos = {pointerEvents: "none" as const, "aria-hidden": true,
+    accessibilityElementsHidden: true, importantForAccessibility: "no-hide-descendants" as const};
   const trilha = (
     <View accessibilityRole="list" accessibilityLabel={label ?? strings.stepperLabel}
-          style={[emPe ? s.trilhaEmPe : s.trilha, comQuadro ? null : style]} {...(comQuadro ? null : rest)}>
+          onLayout={emPe ? undefined : (e) => setLargura(e.nativeEvent.layout.width)}
+          style={[emPe ? s.trilhaEmPe : s.trilha, nomesNaoCabem && s.trilhaComNomeEmbaixo, comQuadro ? null : style]}
+          {...(comQuadro ? null : rest)}>
+      {!emPe && rotulos.length > 0 && (
+        <View {...escondidoDeTodos} style={s.reguaDosNomes}>
+          {rotulos.map((r) => (
+            <React.Fragment key={r.chave}>
+              <Text size={r.nota ? "xs" : "sm"} weight={r.nota ? undefined : 600} onLayout={medir(`p${r.chave}`)}>{palavra(r.texto)}</Text>
+              <Text size={r.nota ? "xs" : "sm"} weight={r.nota ? undefined : 600} onLayout={medir(`i${r.chave}`)}>{r.texto}</Text>
+            </React.Fragment>
+          ))}
+        </View>
+      )}
       {items.map((it, n) => {
         const st = it.state ?? "default";
         const cor = st === "error" ? (t.color.danger400 ?? t.color.destructive)
@@ -1301,6 +1347,12 @@ export function Stepper({
               {nota}
             </View>
           </>
+        ) : nomesNaoCabem ? (
+          // Item 64: o nome sai daqui (o da etapa atual vai para a linha de baixo) e fica no nome do passo para quem ouve.
+          <>
+            {bolinha}
+            {typeof it.label === "string" ? null : <View style={s.rotuloEscondido}>{it.label}</View>}
+          </>
         ) : (
           <>
             {bolinha}
@@ -1308,6 +1360,10 @@ export function Stepper({
             {nota}
           </>
         );
+        const nomeFalado = nomesNaoCabem && typeof it.label === "string"
+          ? [st === "done" ? it.label : `${n + 1} ${it.label}`, typeof it.optional === "string" ? it.optional : null]
+              .filter(Boolean).join(", ")
+          : undefined;
         const passoEmPe = emPe ? [s.passoEmPe, ultimo && s.passoEmPeUltimo] : null;
         // A linha deitada sai deste passo para o próximo: amarela quando o próximo já foi feito ou é o atual, como a da web; e
         // apagada quando o próximo está desativado (na web ela é do passo desativado e se apaga com ele).
@@ -1320,12 +1376,13 @@ export function Stepper({
         // O item da lista é o passo; o tocável fica DENTRO dele (o papel de item não pode ir no botão). Na web, o passo
         // atual é `aria-current="step"` (bloco 1, 24/10/2026).
         return it.onPress ? (
-          <View key={n} role="listitem" style={[emPe ? null : s.passoItem, apagada]}>
+          <View key={n} role="listitem" style={[emPe ? null : s.passoItem, parteDoPasso, apagada]}>
             {linhaDeitada}
             <Pressable
               onPress={it.disabled ? undefined : it.onPress}
               disabled={it.disabled}
               accessibilityRole="button"
+              accessibilityLabel={nomeFalado}
               {...estadoAcessivel({selected: st === "active", disabled: it.disabled || undefined}, "step")}
               style={emPe ? passoEmPe : s.passoDentro}>
               {miolo}
@@ -1333,13 +1390,29 @@ export function Stepper({
           </View>
         ) : (
           // Sem toque, nada a desativar: só apagada, como na web (o `aria-disabled` num item de lista o axe recusa).
-          <View key={n} role="listitem" accessible {...estadoAcessivel({selected: st === "active"}, "step")}
-                style={[emPe ? passoEmPe : s.passo, apagada]}>
+          <View key={n} role="listitem" accessible accessibilityLabel={nomeFalado}
+                {...estadoAcessivel({selected: st === "active"}, "step")} style={[emPe ? passoEmPe : s.passo, parteDoPasso, apagada]}>
             {linhaDeitada}
             {miolo}
           </View>
         );
       })}
+      {nomesNaoCabem && (() => {
+        const it = items[atualDaLinha];
+        // Desenhado uma vez só para quem vê (quem ouve já o tem no passo): embaixo da bolinha, sem sair da peça.
+        const larguraDoNome = Math.min(largura, Math.max(medidas[`in${atualDaLinha}`] ?? 0, medidas[`io${atualDaLinha}`] ?? 0) + 1);
+        const comeco = Math.max(0, Math.min(largura - larguraDoNome, colunaLargura * (atualDaLinha + 0.5) - larguraDoNome / 2));
+        const cor = it.state === "error" ? (t.color.danger400 ?? t.color.destructive) : t.color.foreground;
+        return (
+          <View {...escondidoDeTodos} style={s.linhaDoNomeAtual}>
+            <View style={[s.nomeAtual, {width: larguraDoNome, marginStart: comeco}, it.disabled ? {opacity: t.size.opacityDisabled} : null]}>
+              {typeof it.label === "string" ? <Text size="sm" weight={600} align="center" style={{color: cor}}>{it.label}</Text> : it.label}
+              {it.optional != null && (typeof it.optional === "string"
+                ? <Text size="xs" tone="muted" align="center">{it.optional}</Text> : it.optional)}
+            </View>
+          </View>
+        );
+      })()}
     </View>
   );
   if (!comQuadro) return trilha;

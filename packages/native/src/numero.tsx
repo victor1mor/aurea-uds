@@ -98,8 +98,10 @@ const folha = criarFolha((t: AureaTokens) => ({
   // o nosso CSS já dizia.
   // ⚠ LOTE 131 (01/12/2026) — o padrão passa a ESTICAR, como a web: nenhuma das referências fixa a largura do número
   // (8 de 9 deixam o campo ocupar a largura). Os 64 viram o MÍNIMO. O `fullWidth` continua aceito, e agora é o padrão.
+  // Item 64 (30/12/2026): `minWidth: 0` — no navegador, dentro de uma coluna de grade, o grupo pedia a largura natural do
+  // `<input>` e, nos tamanhos grandes, o botão de mais saía da tela do telefone.
   grupo: {flexDirection: "row", alignItems: "center", gap: t.size.space1,
-          alignSelf: "stretch"},
+          alignSelf: "stretch", minWidth: 0},
   grupoLargo: {alignSelf: "stretch"},
   campo: {
     flex: 1, minWidth: t.size.space16, textAlign: "center",
