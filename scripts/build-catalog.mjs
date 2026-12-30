@@ -2422,6 +2422,9 @@ const chrome = `
 .cat-ini, .cat-da-familia { display:none; }
 /* O código no meio da frase (item 41): a letra de código da Aurea, quebrando antes de passar da borda. */
 .crase { font-family:var(--font-code); overflow-wrap:anywhere; }
+/* O code do texto das páginas (as tabelas do celular, a página de hooks) usa a letra de código da Aurea, e não a
+   monospace do navegador. Só as caixas do site: o do CodeBlock é da peça. */
+.grade-celula code, .hk-botoes code, .hk-leitura code, .hk-teste-corpo code, .hk-sprite code, .hk-apagado { font-family:var(--font-code); }
 .cat-nome { grid-column:1 / 3; min-inline-size:0; overflow-wrap:anywhere; padding-inline:var(--space-2); color:var(--foreground); font-weight:var(--weight-semibold); text-decoration:none; }
 .cat-nome::after { content:""; position:absolute; inset:0; border-radius:var(--radius-card); }
 .cat-nome:focus-visible { outline:none; }
@@ -3375,6 +3378,8 @@ function paginaQueNaoExiste() {
     // site era um tom mais escura, e o texto de destaque do nativo, que passa no fundo do app, ficava abaixo da régua nela.
     `html[data-theme="light"] .demo-panel[data-panel="preview"]{background:${nativo.fundoDoApp("light")}}`,
     `html:not([data-theme="light"]) .demo-panel[data-panel="preview"]{background:${nativo.fundoDoApp("dark")}}`,
+    `html[data-brand="ember"][data-theme="light"] .demo-panel[data-panel="preview"]{background:${nativo.fundoDoApp("light", "ember")}}`,
+    `html[data-brand="ember"]:not([data-theme="light"]) .demo-panel[data-panel="preview"]{background:${nativo.fundoDoApp("dark", "ember")}}`,
     // A FOLHA PRONTA NUMA CAMADA (o lote 145, 04/12/2026 — o Victor, na bancada: "Bancada Aprovada"). O motor do celular no
     // navegador escreve a folha VIVA na hora (`#react-native-stylesheet`, no começo do `<head>`), e esta folha pronta vinha
     // DEPOIS dela: a regra de base do motor que ela repete (`.css-… { background-color: rgba(0,0,0,0) … }`) apagava toda

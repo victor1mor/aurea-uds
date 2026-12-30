@@ -18,7 +18,9 @@ export {FACES, ICONES_QUE_FALTAM};
 
 // O FUNDO DO APP em cada tema — o que a caixinha de exemplo das páginas do nativo pinta (decisão do Victor, 24/10/2026:
 // "A caixinha de exemplo das páginas do nativo usa o fundo do próprio app"). Lido do token, para seguir o app sozinho.
-export const fundoDoApp = (tema) => resolverTokens(tema, "comfortable").color.background;
+// A Ember tem neutros próprios (30/12/2026): sem a marca, a caixa dela saía com o fundo da Aurea Gold. As outras marcas
+// usam os neutros da Gold.
+export const fundoDoApp = (tema, marca) => resolverTokens(tema, "comfortable", undefined, marca).color.background;
 
 const modulos = import.meta.glob(["../content/native/*.mjs"], {import: "default", eager: true});
 export const conteudo = Object.fromEntries(Object.entries(modulos)

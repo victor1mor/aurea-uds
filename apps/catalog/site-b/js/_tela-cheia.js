@@ -45,6 +45,14 @@
       moldura.closest(".demo-panel").before(link);
     });
   }
+  // NO CELULAR NÃO HÁ PARA ONDE CRESCER (30/12/2026): abaixo de 48em a caixa já é da largura da tela, o clique não mudava
+  // nada, e o botão ficava por cima do exemplo. Lá ele nem entra na página — e a caixa não guarda o lugar dele. Ao deitar o
+  // aparelho, volta. O link "Open full size" continua sempre: abre a tela do app no tamanho de verdade.
+  var estreito = window.matchMedia("(width < 48em)");
+  var lugares = [];
+  var porOsBotoes = function () {
+    lugares.forEach(function (painel, i) { if (estreito.matches) botoes[i].remove(); else painel.before(botoes[i]); });
+  };
   function ligar() {
     abrirATela();
     var r = raiz();
@@ -55,10 +63,12 @@
       botao.type = "button";
       botao.className = "btn btn-tertiary btn-sm tela-cheia-abrir";
       botao.addEventListener("click", function () { trocar(botao); });
-      painel.before(botao);
       botoes.push(botao);
+      lugares.push(painel);
     });
     desenhar(false);
+    porOsBotoes();
+    estreito.addEventListener("change", porOsBotoes);
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", ligar);
   else ligar();

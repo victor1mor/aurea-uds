@@ -102,6 +102,10 @@ These names are older than the current ones but are not deprecated for removal. 
 - `min` on `Grid`, the old name of `minColumnWidth`;
 - `fill="brand"` on `Card`, the same card as `variant="brand"`. The new name asks for an `action` and is not clickable as a whole, so a yellow card that is a link or only decoration keeps `fill`;
 - `onFilesChange` on `FileInput`, which works the same as `onChange`;
+- `level` on the web `Heading` and `size` on the web `Paragraph`, which work the same as `type`, the React Native name (`type="h2"`, `type="body-sm"`); with both, `type` wins;
+- `weight` as a word on the web `Text`, which works the same as the number (`bold` is `700`), the React Native form;
+- `src` on `Avatar`, on `Image` and on the `NavList` avatar, and `srcDark` on `Image`, the same as `source` and `sourceDark`, the React Native names; with both, `source` wins;
+- `timeout` in the web `useToast`, the same as `duration`, the React Native name;
 - `name` on the React Native `IconButton`, the same as `icon`, the web name;
 - `fullWidth` on the React Native `NumberField`, which changes nothing: the field already fills the line.
 
