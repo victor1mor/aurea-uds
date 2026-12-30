@@ -2183,6 +2183,8 @@ function rodapeDoSite() {
       // o mouse que o rodapé desenhava à mão), abrindo noutra aba como antes.
       h(A.Button, {variant: "tertiary", size: "lg", href: `${REPO}/blob/main/CHANGELOG.md`, ...NOVA_ABA}, "Changelog"),
       h(A.Button, {variant: "tertiary", size: "lg", href: `${REPO}/blob/main/LICENSE`, ...NOVA_ABA}, "License"),
+      // Item 94: o que o site leva de outros, com a licença de cada um (gerado pelo `licencas-do-site.mjs` no `build:live`).
+      h(A.Button, {variant: "tertiary", size: "lg", href: "./third-party-licenses.txt"}, "Third-party licenses"),
       h(A.Button, {variant: "tertiary", size: "lg", href: REPO, ...NOVA_ABA}, "GitHub")));
 }
 
