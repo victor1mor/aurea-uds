@@ -60,4 +60,17 @@ describe("os guias dizem o que o código faz", () => {
     expect(doc("design-principles")).not.toContain("the same name and the same values");
     expect(doc("animation")).not.toContain("All of it is plain CSS");
   });
+
+  // ITEM 89: o Roadmap com o que foi decidido — o que já está pronto sai da fila, e nada de iPhone de verdade antes da 1.0.
+  test("o Roadmap: o pronto em \"Already in place\", e a fila sem o que mudou", () => {
+    const [antes, depois] = doc("roadmap").split("## Before 1.0") as [string, string];
+    const fila = depois.split("## Decided not to build")[0]!;
+    for (const feito of ["[Versioning](./docs-versioning.html)", "build provenance", "Every browser test runs in continuous integration", "iOS simulator"]) {
+      expect(antes, feito).toContain(feito);
+    }
+    expect(fila).not.toMatch(/iPhone|written stability rule|continuous integration|proven origin|Finish the open requests/);
+    expect(fila).toContain("Left for after `1.0`");
+    const fora = ler("tests/visual/fora-da-ci.ts");
+    expect(fora).toMatch(/FORA_DA_CI[^=]*=\s*\[\]/);
+  });
 });

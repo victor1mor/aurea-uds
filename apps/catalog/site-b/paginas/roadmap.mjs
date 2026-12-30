@@ -54,7 +54,9 @@ export default function roadmap(site, doc) {
           h("b", null, `${e.titulo}.`), h("p", null, ...site.pedacos(e.resto, `e${n}`)))),
         h("div", {className: "rm-etapa-nav"},
           h(A.Button, {variant: "tertiary", size: "md", type: "button", "data-rm-ir": "-1"}, "Previous"),
-          h(A.Button, {variant: "tertiary", size: "md", type: "button", "data-rm-ir": "1"}, "Next")))));
+          h(A.Button, {variant: "tertiary", size: "md", type: "button", "data-rm-ir": "1"}, "Next")))),
+    // O que fica para depois da 1.0 (o parágrafo embaixo da lista).
+    ...g.corpo(s("Before 1.0").blocos.filter(b => b.tipo === "p"), {chave: "dp"}));
 
   const nao = g.secao(s("Decided not to build").id, "On purpose", "Decided not to build",
     h("div", {className: "intro-grade-3 rm-naos"}, ...primeiro("Decided not to build", "ul").itens.map(partes).map((e, n) => h(A.Card, {key: n, className: "rm-nao"},
