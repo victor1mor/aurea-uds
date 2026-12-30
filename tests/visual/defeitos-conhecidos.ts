@@ -11,14 +11,6 @@ export type Conhecido = {prova: string; chave: RegExp; ancoras: string[]; motivo
 const SEMANAL = !!process.env.AUREA_SEMANAL;
 
 export const CONHECIDOS: Conhecido[] = [
-  {prova: "fonte", chave: /^\.code-block code → monospace$/, ancoras: ["button.html"],
-    motivo: "peça (core): o `<code>` dentro do CodeBlock fica na monospace do navegador, e não na IBM Plex Mono"},
-  {prova: "fonte", chave: /^code\.(hk-apagado)? → monospace$/, ancoras: ["native-accordion.html", "hooks.html"],
-    motivo: "site: o `<code>` das tabelas das páginas do nativo e da página de hooks sem a fonte de código"},
-  {prova: "fonte-skin", chave: /monospace/, ancoras: ["skin"],
-    motivo: "o mesmo defeito do CodeBlock, medido no banco do skin.spec"},
-  {prova: "axe", chave: /^costmeter\.html( @375)?: landmark-unique ·/, ancoras: ["costmeter.html"],
-    motivo: "o CostMeter é uma região com o rótulo padrão; dois exemplos abertos na página viram duas regiões iguais"},
   {prova: "axe", chave: /^dependencygraph\.html( @375)?: color-contrast · <span class="graph-node-/, ancoras: ["dependencygraph.html"],
     motivo: "nós apagados do mapa (caminho em destaque) abaixo do contraste; falta decidir se é exceção de propósito"},
   {prova: "axe", chave: /^dependencygraph\.html @375: target-size ·/, ancoras: SEMANAL ? ["dependencygraph.html"] : [],

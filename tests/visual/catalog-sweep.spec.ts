@@ -1003,7 +1003,7 @@ test.describe("catálogo · contratos do modelo de página", () => {
     // O rodapé do site B (0.54.0), o mesmo das outras páginas: a frase e os três links.
     const rodape = page.locator("footer.site-rodape");
     await expect(rodape).toContainText("Open source under Apache-2.0.");
-    await expect(rodape.getByRole("link")).toHaveText(["Changelog", "License", "GitHub"]);
+    await expect(rodape.getByRole("link")).toHaveText(["Changelog", "License", "Third-party licenses", "GitHub"]);
     await expect(rodape.getByRole("link", {name: "GitHub"})).toHaveAttribute("href", "https://github.com/victor1mor/aurea-uds");
   });
 

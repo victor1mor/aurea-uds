@@ -27,7 +27,8 @@
     "postpack": "node ../../scripts/limpar-no-pacote.mjs dist --voltar"
   },
   "files": [
-    "dist"
+    "dist",
+    "NOTICE"
   ],
   "exports": {
     "./css": {

@@ -4,7 +4,7 @@ import {CONHECIDOS} from "../visual/defeitos-conhecidos";
 
 describe("os defeitos conhecidos", () => {
   it("o teto só desce", () => {
-    expect(CONHECIDOS.length).toBeLessThanOrEqual(6);
+    expect(CONHECIDOS.length).toBeLessThanOrEqual(2);
   });
   it("cada um diz o motivo e onde é cobrado", () => {
     for (const c of CONHECIDOS) {

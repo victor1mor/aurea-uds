@@ -211,7 +211,7 @@ describe("R-21 · a porta própria", () => {
   });
   it("sai por `./system/file`, e o `expo-document-picker` é peer OPCIONAL", () => {
     const pkg = JSON.parse(readFileSync(resolve(__dirname, "../../packages/native/package.json"), "utf-8"));
-    expect(pkg.exports["./system/file"]).toEqual({types: "./dist/arquivo.d.ts", import: "./dist/arquivo.js"});
+    expect(pkg.exports["./system/file"]).toEqual({types: "./dist/arquivo.d.ts", import: "./dist/arquivo.js", default: "./dist/arquivo.js"});
     expect(pkg.peerDependencies["expo-document-picker"]).toBeDefined();
     expect(pkg.peerDependenciesMeta["expo-document-picker"]).toEqual({optional: true});
   });

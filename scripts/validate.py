@@ -2862,15 +2862,11 @@ for _cap in sorted(_publicas):
 #
 # A lista é o controle: acrescentar um nome aqui é um diff visível e revisado, e o TETO abaixo
 # impede que ela cresça em silêncio. O número só desce. Cartão: G-A11Y-09.
-TECLADO_SEM_MEDICAO = {
-    # CommandPaletteShell: a casca só tem o campo; o `ArrowDown` e o `Enter` da ficha são da lista que o APP põe dentro
-    # (medido em 30/12/2026, item 97: não fazem nada no exemplo). Sai quando a ficha declarar só o `Escape`.
-    "CommandPaletteShell": "a ficha promete setas e Enter que são da lista do app, não da casca",
-}
+TECLADO_SEM_MEDICAO = {}  # a última, a `CommandPaletteShell`, saiu em 30/12/2026: a ficha promete só o `Escape`, medido na prova
 # AS MEDIDAS NUMA PROVA DE NAVEGADOR (item 97, 30/12/2026): cada tecla declarada é apertada no exemplo vivo do site, e a
 # prova roda na CI (job `provas`). A nota escrita na ficha pode vir depois; a medida já existe e é refeita a cada pedido.
 TECLADO_PROVA = "tests/visual/teclado-fichas.spec.ts"
-TECLADO_MEDIDO_EM_PROVA = {"AppShell", "CommandPalette", "ConfirmDialog", "Dialog", "Drawer", "HoverCard", "MediaPlayer",
+TECLADO_MEDIDO_EM_PROVA = {"AppShell", "CommandPalette", "CommandPaletteShell", "ConfirmDialog", "Dialog", "Drawer", "HoverCard", "MediaPlayer",
                            "Menubar", "MultiCombobox", "NotificationCenter", "Popover", "TableOfContents", "ToolbarButton",
                            "Tooltip", "useToast"}
 # O TETO SUBIU UMA VEZ, de 14 para 16, em 29/08/2026, e a regra "só desce" não foi afrouxada:
@@ -2887,7 +2883,7 @@ TECLADO_MEDIDO_EM_PROVA = {"AppShell", "CommandPalette", "ConfirmDialog", "Dialo
 #
 # As duas que sobraram são sobreposição, que é a categoria que este banco não alcança hoje — as
 # mesmas cinco linhas do topo desta lista. Daí 14 + 2 = 16, e daí em diante só desce outra vez.
-_TETO_SEM_MEDICAO = 1       # 16 até 30/12/2026 (item 97), quando 15 foram medidas em prova; daqui em diante só desce
+_TETO_SEM_MEDICAO = 0       # 16 até 30/12/2026 (item 97), quando todas foram medidas em prova; não sobe
 
 _sem_medicao = []
 # as fichas ditas medidas em prova têm de ter o teste lá (a linha `// ficha: Nome`)

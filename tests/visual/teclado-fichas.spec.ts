@@ -138,6 +138,7 @@ const ativo = (page: Page) => page.evaluate(() => {
 });
 // A casca da paleta só tem o campo e o que o app puser dentro: as setas e o Enter são do app (defeito de ficha, no
 // relatório). Dela é o Escape.
+// ficha: CommandPaletteShell
 test("CommandPaletteShell: o foco vai ao campo e Escape fecha", async ({page}) => {
   const p = await previa(page, "commandpaletteshell");
   await focar(page, p.getByRole("button", {name: "Open palette"}));
