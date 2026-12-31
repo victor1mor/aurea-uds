@@ -1201,8 +1201,13 @@ export interface RadioGroupProps extends ViewProps {
   disabled?: boolean;
   /** Pinta o grupo de erro (marca e rótulo na cor de perigo), como o estado inválido da referência. */
   invalid?: boolean;
-  /** O nome do grupo para quem usa leitor de tela ("Forma de entrega"). */
+  /**
+   * O nome do grupo ("Forma de entrega"). Desde o item 70 (30/12/2026) ele aparece na tela em cima das opções, como na
+   * web — antes só o leitor de tela o ouvia.
+   */
   label?: string;
+  /** Esconde o nome da tela, e o leitor de tela continua a ouvi-lo — o mesmo nome do `labelHidden` da web. */
+  labelHidden?: boolean;
   /** `vertical` (padrão) ou `horizontal`, como a referência. */
   orientation?: "vertical" | "horizontal";
   /**
@@ -1251,7 +1256,7 @@ export interface RadioGroupItemProps extends Omit<PressableProps, "children" | "
 }
 
 function RaizDoGrupoDeRadio({
-  value, onValueChange, disabled, invalid, label, orientation = "vertical", indicatorPlacement,
+  value, onValueChange, disabled, invalid, label, labelHidden, orientation = "vertical", indicatorPlacement,
   variant = "list", style, children, ...rest
 }: RadioGroupProps) {
   const t = useAureaTokens();
@@ -1274,6 +1279,9 @@ function RaizDoGrupoDeRadio({
     height: caixa.height + 2 * t.size.space2} : null;
   const contexto = React.useMemo(() => ({value, onValueChange, disabled, invalid, indicatorPlacement, variant, medir: lista ? medir : undefined, grupo}),
     [value, onValueChange, disabled, invalid, indicatorPlacement, variant, lista, medir]);
+  // O nome na tela (item 70), como na web: em cima, a 16 das opções; com erro, vermelho (ADR-0094).
+  const nomeNaTela = !labelHidden && !!label;
+  const deitado = orientation === "horizontal";
   return (
     <GrupoDeRadio.Provider value={contexto}>
       <View
@@ -1282,10 +1290,17 @@ function RaizDoGrupoDeRadio({
         accessibilityLabel={label}
         {...estadoAcessivel({disabled: !!disabled})}
         // o vão da web entre os itens (16); no cartão de escolha, 12, como os cartões dela
-        style={[{gap: lista ? t.size.space4 : t.size.space3, flexDirection: orientation === "horizontal" ? "row" : "column"}, style]}
+        style={[{gap: lista ? t.size.space4 : t.size.space3, flexDirection: deitado ? "row" : "column"},
+          nomeNaTela && deitado && {flexWrap: "wrap"}, style]}
         {...rest}>
         {lista && <IndicadorQueDesliza alvo={alvo} aoFicarPronto={setPronto}
           style={{backgroundColor: preenchimento(t, 1), ...canto(t.size.radiusCard)}} />}
+        {nomeNaTela && (
+          // Deitado, o nome toma a linha inteira e as opções vão para a de baixo. No cartão, o vão do grupo é 12: mais 4.
+          <Label style={[deitado && {width: "100%"}, !lista && {marginBottom: t.size.space1}]}>
+            {invalid ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label}
+          </Label>
+        )}
         {children}
       </View>
     </GrupoDeRadio.Provider>

@@ -1,0 +1,55 @@
+<!doctype html>
+<html lang="pt-BR">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Aurea — celular e web, lado a lado</title>
+<!-- Item 70 (30/12/2026): o cartão de escolha e o estado vazio do celular ficam como o Victor escolheu. Aqui, ao lado, o
+     desenho da web, para ele comparar. São as peças de verdade, das páginas do site (montar antes: build:catalog e build:live). -->
+<style>
+  body{margin:0;padding:24px;font:18px/1.5 system-ui,sans-serif;background:#555;color:#fff}
+  h2{margin:32px 0 12px}
+  .par{display:flex;flex-wrap:wrap;gap:24px}
+  figure{margin:0}
+  figcaption{margin-bottom:8px;font-weight:700}
+  iframe{width:420px;height:520px;border:0;background:#fff}
+  button{font:inherit;padding:8px 16px;margin-right:8px;cursor:pointer}
+</style>
+</head>
+<body>
+<button data-tema="light">Claro</button><button data-tema="dark">Escuro</button><button data-marca="">Gold</button><button data-marca="ember">Ember</button>
+
+<h2>Cartão de escolha</h2>
+<div class="par">
+  <figure><figcaption>Celular (como você escolheu; fica)</figcaption><iframe src="../catalog/native-radiogroup.html" data-exemplo='[data-vivo-nativo="RadioGroup:4"]'></iframe></figure>
+  <figure><figcaption>Web</figcaption><iframe src="../catalog/radiogroup.html" data-exemplo='[data-vivo="RadioGroup:2"]'></iframe></figure>
+</div>
+
+<h2>Estado vazio</h2>
+<div class="par">
+  <figure><figcaption>Celular (a roda cinza; fica)</figcaption><iframe src="../catalog/native-emptystate.html" data-exemplo='[data-vivo-nativo="EmptyState:0"]'></iframe></figure>
+  <figure><figcaption>Web</figcaption><iframe src="../catalog/emptystate.html" data-exemplo='[data-vivo="EmptyState:0"]'></iframe></figure>
+</div>
+
+<script>
+  let tema = "light", marca = "";
+  const quadros = [...document.querySelectorAll("iframe")];
+  const vestir = (d) => { d.documentElement.dataset.theme = tema; if (marca) d.documentElement.dataset.brand = marca; else delete d.documentElement.dataset.brand; };
+  // Deixa na moldura só o exemplo: esconde os irmãos de cada nível até o corpo.
+  function isolar(f) {
+    const d = f.contentDocument, el = d && d.querySelector(f.dataset.exemplo);
+    if (!el) return;
+    d.querySelectorAll("details").forEach((x) => (x.open = true));
+    for (let n = el; n && n !== d.body; n = n.parentElement)
+      for (const irmao of n.parentElement.children) if (irmao !== n) irmao.style.display = "none";
+    d.body.style.margin = "16px";
+    vestir(d);
+  }
+  quadros.forEach((f) => f.addEventListener("load", () => isolar(f)));
+  for (const b of document.querySelectorAll("button")) b.addEventListener("click", () => {
+    if (b.dataset.tema) tema = b.dataset.tema; else marca = b.dataset.marca;
+    quadros.forEach((f) => f.contentDocument && vestir(f.contentDocument));
+  });
+</script>
+</body>
+</html>

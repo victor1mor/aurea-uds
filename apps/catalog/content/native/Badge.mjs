@@ -16,7 +16,7 @@ function Presenca() {
     h(Switch, {label: "Online", checked: online, onCheckedChange: setOnline}),
     h("div", {style: fila},
       h(Badge, {tone: tom, dot: true}, online ? "Online" : "Away"),
-      h(Badge, {anchor: "bottom-end", tone: tom, dot: true},
+      h(Badge, {anchor: "bottom-end", anchorShape: "circle", tone: tom, dot: true},
         h(Avatar, {fallback: "AL", alt: online ? "Ana Lima, online" : "Ana Lima, away"}))));
 }
 
@@ -81,7 +81,7 @@ export default {
       code: `const [online, setOnline] = useState(true);
 <Switch label="Online" checked={online} onCheckedChange={setOnline} />
 <Badge tone={online ? "success" : "neutral"} dot>{online ? "Online" : "Away"}</Badge>
-<Badge anchor="bottom-end" tone={online ? "success" : "neutral"} dot>
+<Badge anchor="bottom-end" anchorShape="circle" tone={online ? "success" : "neutral"} dot>
   <Avatar fallback="AL" alt={online ? "Ana Lima, online" : "Ana Lima, away"} />
 </Badge>`,
       render: () => h(Presenca),
@@ -121,5 +121,9 @@ export default {
         h(Badge, {tone: "primary", ring: true}, "Brand"), h(Badge, {tone: "success", ring: true}, "Paid"),
         h(Badge, {tone: "danger", emphasis: "outline", ring: true}, "Overdue")),
     },
+    cada({titulo: "Round targets", descricao: "anchorShape says what is under the badge: circle puts it on the rim of a round picture; square (the default) sits on the corner.",
+      valores: ["square", "circle"], estilo: {display: "flex", gap: "var(--space-10)", flexWrap: "wrap", padding: "var(--space-3)"},
+      codigo: v => `<Badge anchor="bottom-end" anchorShape="${v}" tone="success" dot>\n  <Avatar fallback="AL" alt="Ana Lima, online" />\n</Badge>`,
+      peca: v => h(Badge, {anchor: "bottom-end", anchorShape: v, tone: "success", dot: true}, h(Avatar, {fallback: "AL", alt: `Ana Lima, online (${v})`}))}),
   ],
 };
