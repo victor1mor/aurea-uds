@@ -56,6 +56,23 @@ async function abrirExemplos(page: import("@playwright/test").Page) {
 // A escala de pontos de quebra travada pelo gate do projeto, mais os dois extremos reais de celular.
 const WIDTHS = [320, 375, 640, 768, 1024, 1280, 1536];
 const AXE = caminhoDoAxe;
+// AS CORES DAS PÁGINAS DO CELULAR: o React Native anima a cor por código, quadro a quadro, e o `getAnimations()` não a vê. Na
+// CI (30/12/2026) o botão da Ember foi lido no fim da troca de tema: #f76601 e 3,06, em vez do #f76500 e 3,08 de parado. A
+// medida espera as cores ficarem iguais por três leituras seguidas (até 5 s).
+async function esperarCoresDoNativo(page: import("@playwright/test").Page) {
+  await page.evaluate(async () => {
+    const cores = () => [...document.querySelectorAll(".nativo-previa *")].map((e) => {
+      const s = getComputedStyle(e); return s.color + s.backgroundColor; }).join();
+    let antes = "", iguais = 0;
+    for (let k = 0; k < 50 && iguais < 3; k++) {
+      const agora = cores();
+      iguais = agora === antes ? iguais + 1 : 0;
+      antes = agora;
+      await new Promise((r) => setTimeout(r, 100));
+    }
+  });
+}
+
 // O AXE TAMBÉM NO CELULAR (item 97): a rodada semanal mede a 375 além de 1280.
 const LARGURAS_AXE = process.env.AUREA_SEMANAL ? [1280, 375] : [1280];
 
@@ -296,16 +313,12 @@ test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${B
         await abrir(page, url(f), avisar);
         await abrirExemplos(page);
         if (theme === "light") {
-          // As páginas do nativo trocam as cores por código, depois de verem o atributo mudar: dois quadros, e só então as
-          // transições (30/12/2026 — na CI, o botão do exemplo do provedor foi lido no meio da troca).
-          await page.evaluate(() => new Promise<void>((pronto) => {
-            document.documentElement.dataset.theme = "light";
-            requestAnimationFrame(() => requestAnimationFrame(() => pronto()));
-          }));
+          await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
           // a transição de cor do core interpola; medir antes de ela TERMINAR lê cor
           // intermediária e inventa violação de contraste que não existe. Tempo fixo não serve:
           // na CI do pedido #23 o WebKit passou dos 250ms (ver `esperar-transicoes.ts`).
           await esperarTransicoes(page);
+          if (f.startsWith("native-")) await esperarCoresDoNativo(page);
         }
         await page.addScriptTag({path: AXE});
         const v = await page.evaluate(async () => {
