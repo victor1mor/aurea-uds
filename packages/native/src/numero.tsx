@@ -52,7 +52,7 @@ import type {AureaIcon} from "./icon.js";
 import {canto, criarFolha, estadoAcessivel, fundoDeCampo, bordaDeFoco, semAnelDaWeb, contornoDeErro} from "./estilos.js";
 import {useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
-import {useCampo, type AureaFieldSize} from "./inputs.js";
+import {useCampo, type AureaFieldSize, recuoDoBotaoNaPonta} from "./inputs.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
 import {NumeroQueRola} from "./vida.js";
 import {useAureaStrings, useAureaTokens, usePeleSobreAMarca} from "./theme.js";
@@ -507,10 +507,10 @@ export function NumberField({
   const tocar = (lado: 1 | -1) => { if (segurar.current.repetiu) { segurar.current.repetiu = false; return; } empurrar(lado); };
 
   const mostrarBotoes = icons !== false && !readOnly;
-  // Item 70: quanto cada ponta ocupa — o botão (o lado do degrau dele) mais a folga que o centra na altura do campo (só o
-  // `display`, 8 mais alto que o botão `lg`, tem folga: 4).
-  const ladoDoBotao = alturaDoTamanho(t, tamDoBotao);
-  const folgaDaPonta = (alturaDoTamanho(t, tam) - ladoDoBotao) / 2;
+  // Item 70: quanto cada ponta ocupa — o botão (a área de toque dele, pelo menos 44) mais a folga da ponta. Item 71: a
+  // folga é a que põe o ícone do − e do + a 16 da borda, como o ícone da ponta nos outros campos.
+  const ladoDoBotao = Math.max(alturaDoTamanho(t, tamDoBotao), t.size.targetMin);
+  const folgaDaPonta = recuoDoBotaoNaPonta(t, 0);
   const ponta = ladoDoBotao + folgaDaPonta;
 
   // 🔴 ACHADO PELA REFERÊNCIA, e não por mim — 12/09/2026. O inventário da referência que já

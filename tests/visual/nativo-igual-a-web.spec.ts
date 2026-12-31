@@ -26,7 +26,7 @@ test("o − e o + moram dentro do campo de número, um em cada ponta, e o númer
     const cs = getComputedStyle(campo);
     return {
       dentro: [menos, mais].every((r) => r.left >= c.left - 0.5 && r.right <= c.right + 0.5 && r.top >= c.top - 0.5 && r.bottom <= c.bottom + 0.5),
-      pontas: menos.left - c.left < 2 && c.right - mais.right < 2,
+      pontas: menos.left - c.left <= 2.5 && c.right - mais.right <= 2.5,
       // o número não passa por baixo dos botões
       livre: parseFloat(cs.paddingLeft) >= menos.width && parseFloat(cs.paddingRight) >= mais.width,
       // e o toque no meio do botão chega no botão, não no campo
@@ -100,4 +100,66 @@ test("o nome do grupo de rádio aparece na tela, em cima das opções, a 16", as
     return Math.round(primeiro.top - nome.getBoundingClientRect().bottom);
   });
   await expect.poll(m).toBe(16);
+});
+
+// Item 71 (30/12/2026) · os campos do celular não alinhavam: o texto começava a 12 ou a 16, o ícone da ponta ficava a 12,
+// 15, 16 ou 26, e no tamanho grande a letra era 18 em uns e 16 em outros.
+const CAMPOS: [string, string][] = [["input", "Input:2"], ["select", "Select:1"], ["combobox", "Combobox:1"],
+  ["datepicker", "DatePicker:2"], ["passwordfield", "PasswordField:1"], ["searchfield", "SearchField:4"],
+  ["fileinput", "FileInput:1"], ["inputgroup", "InputGroup:2"], ["numberfield", "NumberField:1"]];
+
+test("em todo campo: o texto começa a 12 (16 no grande), o ícone da ponta fica a 16 e o grande usa a letra 18", async ({page: p, baseURL}) => {
+  test.setTimeout(90_000);
+  const errados: string[] = [];
+  let medidos = 0;
+  for (const [pagina, exemplo] of CAMPOS) {
+    await abrir(p, baseURL, `native-${pagina}`);
+    const previa = await acender(p, exemplo);
+    await p.waitForTimeout(400);
+    const caixas = await previa.evaluate((raiz) => {
+      const tem = (c: string) => c !== "rgba(0, 0, 0, 0)" && c !== "transparent";
+      const todas = [...raiz.querySelectorAll<HTMLElement>("*")].filter((d) => {
+        const r = d.getBoundingClientRect(), cs = getComputedStyle(d);
+        return r.width > 120 && r.height >= 30 && r.height <= 66 && tem(cs.backgroundColor) && parseFloat(cs.borderTopLeftRadius) >= 8;
+      });
+      return todas.filter((d) => !todas.some((o) => o !== d && o.contains(d))).map((d) => {
+        const r = d.getBoundingClientRect();
+        const svgs = [...d.querySelectorAll("svg")].map((s) => s.getBoundingClientRect()).filter((q) => q.width);
+        const comIcone = svgs.some((q) => q.left - r.left < 20);
+        const campo = d.matches("input") ? d : d.querySelector("input");
+        let texto: number | null = null, letra: number | null = null;
+        if (campo) {
+          const cs = getComputedStyle(campo);
+          texto = campo.getBoundingClientRect().left + parseFloat(cs.paddingLeft) + parseFloat(cs.borderLeftWidth) - r.left;
+          letra = parseFloat(cs.fontSize);
+        } else {
+          const w = document.createTreeWalker(d, NodeFilter.SHOW_TEXT);
+          for (let n = w.nextNode(); n; n = w.nextNode()) {
+            if (!n.textContent?.trim()) continue;
+            const f = document.createRange(); f.selectNodeContents(n);
+            const q = f.getBoundingClientRect(); if (!q.width) continue;
+            if (texto === null || q.left - r.left < texto) { texto = q.left - r.left; letra = parseFloat(getComputedStyle(n.parentElement!).fontSize); }
+          }
+        }
+        const fim = svgs.filter((q) => q.right - r.left > r.width * 2 / 3).map((q) => r.right - q.right).sort((a, b) => a - b)[0];
+        // no campo de número o texto é centrado: só o ícone interessa
+        const numero = !!campo && campo.parentElement!.querySelectorAll('[role="button"],button').length >= 2;
+        if (numero) {
+          const esquerda = svgs.map((q) => q.left - r.left).sort((a, b) => a - b)[0];
+          return {h: r.height, texto: null, letra, fim: fim ?? null, inicio: esquerda ?? null};
+        }
+        return {h: r.height, texto: comIcone ? null : texto, letra, fim: fim ?? null, inicio: null};
+      });
+    });
+    for (const c of caixas) {
+      medidos++;
+      const grande = Math.round(c.h) === 56, quem = `${exemplo} h${Math.round(c.h)}`;
+      if (c.texto !== null && Math.abs(c.texto - (grande ? 16 : 12)) > 0.6) errados.push(`${quem} texto ${c.texto}`);
+      if (c.fim !== null && Math.abs(c.fim - 16) > 0.6) errados.push(`${quem} ícone ${c.fim}`);
+      if (c.inicio !== null && Math.abs(c.inicio - 16) > 0.6) errados.push(`${quem} ícone do começo ${c.inicio}`);
+      if (grande && c.letra !== null && c.letra !== 18) errados.push(`${quem} letra ${c.letra}`);
+    }
+  }
+  expect(medidos).toBeGreaterThan(15);
+  expect(errados).toEqual([]);
 });
