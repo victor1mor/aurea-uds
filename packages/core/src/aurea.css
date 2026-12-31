@@ -6099,6 +6099,14 @@ button.graph-node-body { cursor:pointer; }
 /* D12 (lote 134): o `.btn-icon` e o `.media-control` saíram daqui — a regra de toque deles (os 44 de largura E de
    altura) mora na seção do player, mais abaixo, e vinha repetida aqui com o mesmo valor. */
 @media (pointer:coarse) { .btn:not(.btn-link):not(.close-button),.tabs,.segmented,.pagination button,.pagination-link,.schedule-grid button,.nav-list-row { min-height:var(--target-min); } .pagination-link { min-width:var(--target-min); } }
+/* O ITEM 33: no toque, o campo, a aba e a opção da lista têm 44 (`--target-min`), como o botão. Na aba, só a área do dedo
+   cresce (invisível, sobre a cápsula, que já tem 44): o desenho dela não muda. Caixa, rádio e chave ficam como estão
+   (decisão de 24/10). */
+@media (pointer:coarse) {
+  .input,.select,.input-group,.combobox-multi,.date-field,.list-box-item,.combobox-item,.command-item { min-block-size:var(--target-min); }
+  .input-group>.input,.input-group>.select { min-block-size:calc(var(--target-min) - 2 * var(--border-width)); }
+  .tab::before { content:""; position:absolute; inset-inline:0; inset-block:min(0px,calc((100% - var(--target-min)) / 2)); }
+}
 @media (forced-colors:active) {
   :focus-visible { outline:var(--focus-width) solid CanvasText; outline-offset:var(--focus-offset); box-shadow:none; }
   .badge,.pattern-gallery button[aria-pressed="true"],.device-grid button[aria-pressed="true"] { border:var(--border-width) solid transparent; }
