@@ -13,6 +13,7 @@
     ],
     "@aurea-uds/core": [
       "LICENSE",
+      "NOTICE",
       "README.md",
       "dist/aurea.css",
       "dist/aurea.css.d.ts",
