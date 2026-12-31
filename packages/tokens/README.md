@@ -51,13 +51,11 @@ Every control must take its height from `--control-h-*`. `tests/visual/geometry.
 
 ---
 
-## The theme contract — and an asymmetry, on purpose
+## The theme contract
 
 `data-theme="dark | light"`. Dark is the base; light overrides it.
 
-The two themes are **not** fully symmetric, and this is the exception: light overrides three colors that
-dark leaves at the base value — `warning-500`, `oracle-300` and `oracle-400`. Nothing is undefined in dark:
-those tokens inherit the base value, so no value is missing.
+Both themes declare the same names: every token one of them sets, the other sets too.
 
 The identity does not change between themes: the main yellow is `oklch(0.795 0.184 86.047)` in both, and
 the build fails on the canonical value, not only on the token name.
@@ -82,7 +80,6 @@ Not every token is referenced by the core. That is not automatically waste:
 | Group | Why it exists |
 |---|---|
 | `--breakpoint-*` | `@media` cannot read `var()`. The CSS repeats the number and a build check guards the scale against them |
-| `--oracle-*` | a color scale that no component uses |
 | ramp steps | intermediate steps of the semantic families, kept so a consumer can build a variant |
 
 **The rule:** a new token is born from a use, not from a scale that looks complete.

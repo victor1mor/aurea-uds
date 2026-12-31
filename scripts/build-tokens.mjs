@@ -159,8 +159,8 @@ const emDp = d => d.unit === "rem" ? arred(d.value * REM_EM_DP, 4) : d.value; //
 // Resolve `{alias}` pelo NOME DA FOLHA, olhando primeiro o próprio grupo e depois o base — que é
 // a mesma precedência que a cascata do CSS dá ao seletor do tema/densidade sobre o `:root`.
 // DEPENDE_DE_TEMA existe por um achado desta etapa, e ele é sobre o que a CASCATA ESCONDE.
-// Seis tokens do `base` apontam para folhas que só existem por TEMA (`text-muted` →
-// `{muted-foreground}`, e os cinco `chart-*`). No CSS isso funciona porque `var()` resolve no uso,
+// Há token do `base` que aponta para uma folha que só existe por TEMA (`text-muted` →
+// `{muted-foreground}`). No CSS isso funciona porque `var()` resolve no uso,
 // já com o seletor do tema aplicado — a indireção é deliberada. Em JS não existe ligação tardia:
 // um valor estático em `base` teria de escolher um tema, e escolheria errado na metade das vezes.
 // Então eles NÃO saem no `base`: saem resolvidos DENTRO de cada tema, que é onde eles de fato

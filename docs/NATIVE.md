@@ -291,8 +291,8 @@ na fonte, e o CSS saiu **byte a byte idêntico**, o que prova que a correção n
 O segundo era meu: o gerador emitia `undefined` em silêncio nesse caso, e `JSON.stringify`
 descartava a chave — agora ele **morre**.
 
-**Seis tokens do `base` saem DENTRO de cada tema**, e não no `base`: `text-muted` e os cinco
-`oracle-*` apontam para folhas que só existem por tema. Em JS não há ligação tardia; um valor
+**Um token do `base` sai DENTRO de cada tema**, e não no `base`: `text-muted` aponta para uma folha
+que só existe por tema. Em JS não há ligação tardia; um valor
 estático escolheria um tema e erraria no outro.
 
 **As matrizes de cor foram provadas contra o rasterizador**, como as da Etapa 1: o `p3` emitido e
@@ -661,7 +661,7 @@ interface**, como o lote exigia. O que existe agora, e cada número sai de coman
 |---|---|
 | `@aurea-uds/fonts/native` | ~~11 `.ttf` (1,91 MB), da IBM Plex~~ → **14 `.ttf` (3,17 MB), da Inter, da Sora e da IBM Plex Mono**, desde a 0.40.1 (ADR-0077; de 01/10 a 22/10/2026, 9 da Atkinson) + o mapa de nomes **medido** na tabela `name` — [ADR-0039](../decisions/0039-uma-familia-por-peso-no-nativo.md) |
 | `@aurea-uds/native/icons/*` | ~~**2571** ícones sobre `react-native-svg`, gerados do Carbon~~ → **1.433 ícones em duas formas (regular e `-fill`)**, gerados do Phosphor desde 01/10/2026 (ADR-0053) — ADR-0038 |
-| `@aurea-uds/native` | `AureaProvider` · `useAureaTheme` · `useAureaTokens` · `resolverTokens` — ADR-0037 |
+| `@aurea-uds/native` | `AureaProvider` · `useAureaTheme` · `useAureaTokens` · `resolveTokens` — ADR-0037 |
 | gates novos | **check 37** (fontes) · **38** (ícones) · **39** (o Lote 0 não vira Lote 1 sozinho) |
 | testes | **18** novos, cada um provado contra o defeito que ele pega |
 | tarball | o pacote entrou no `check-pack.mjs`; `native:11` linhas de baseline |
@@ -694,7 +694,7 @@ aparelho — a ordem dele de 02/09, cumprida. Cada número abaixo sai de comando
 
 **O que o Lote 1 decidiu, e cada uma nasceu de um defeito ou de uma medição:**
 
-1. **`criarFolha` existe por causa dos 182 ms.** A folha é memoizada por par (tema, densidade), e
+1. **`createStyles` existe por causa dos 182 ms.** A folha é memoizada por par (tema, densidade), e
    é **pública** — o consumidor tem o mesmo problema. É a lição do smoke test virada em API, não
    comentário no fim de uma ADR.
 2. **O alvo de toque não estica a caixa pintada.** Três das cinco alturas de controle (26, 30,
@@ -775,7 +775,7 @@ achados por essa prova e não por leitura:
 - o padrão era `\} from` com espaço único, e a lista de export do Lote 2 quebra a linha antes do
   `from` — **a linha inteira era invisível, e os dez teriam entrado sem controle nenhum**;
 - ele filtrava por convenção de nome (inicial maiúscula, `use…`, `criar…`), então
-  `formatarContagem`, `gravidadeDoEstado`, `defaultStrings` e `ptBR` saíam do pacote sem teste
+  `formatBadgeCount`, `stateSeverity`, `defaultStrings` e `ptBR` saíam do pacote sem teste
   algum os obrigar a existir. **Convenção de nome não é critério; ser público é.**
 
 | | |
