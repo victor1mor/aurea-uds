@@ -18,14 +18,15 @@ export default function inicio(site) {
   const GitHub = props => h("svg", {...props, viewBox: "0 0 98 96", fill: "none"}, h("path", {d: DESENHO_GITHUB, className: "site-github-ink"}));
 
   // AS MARCAS do "Try it here": a cor e a tinta de cada uma, nos dois temas, tiradas dos TOKENS — fora de qualquer marca
-  // ligada na página (o defeito das bolinhas da bancada, 01/11/2026). A padrão se chama "Aurea", como no desenho aprovado.
+  // ligada na página (o defeito das bolinhas da bancada, 01/11/2026). A padrão se chama "Gold", o mesmo nome do Theming
+  // e do botão "Theme" (V27-58).
   const valor = t => {
     if (!t) return null;
     if (typeof t.$value === "string") { const nome = t.$value.slice(1, -1); return valor(tokensDoc.base[nome]); }
     return hexDoToken(t);
   };
   const corPadrao = valor(tokensDoc.base["brand-yellow"]), tintaPadrao = valor(tokensDoc.base["brand-yellow-ink"]);
-  const marcas = [{id: "", label: "Aurea", light: {color: corPadrao, ink: tintaPadrao}, dark: {color: corPadrao, ink: tintaPadrao}},
+  const marcas = [{id: "", label: "Gold", light: {color: corPadrao, ink: tintaPadrao}, dark: {color: corPadrao, ink: tintaPadrao}},
     ...Object.keys(tokensDoc.brand).filter(id => !id.startsWith("$")).map(id => {
       const b = tokensDoc.brand[id];
       const doTema = tema => ({color: valor(b[tema]?.primary ?? b.dark.primary),

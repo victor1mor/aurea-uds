@@ -574,6 +574,9 @@ function demoBlock(render, code, anchor, vivo = null, pacote = "@aurea-uds/react
 // sempre; no código do meio do texto, só nos longos (os de 22 e 24 linhas tinham, o de 19 não); na linha de `import` e
 // na assinatura, nunca. As cores, em todos.
 const LINHAS_PARA_NUMERO = 20;
+// O CÓDIGO COM UMA CARA SÓ NO SITE (V27-58): a cabeça com o nome e o "Copy" (o `CodeBlock filename`), como nos guias.
+const NOMES_DE_BLOCO = {bash: "Terminal", sh: "Terminal", css: "styles.css", tsx: "App.tsx", ts: "index.ts", html: "index.html", json: "package.json", js: "index.js"};
+const nomeDoBloco = lingua => NOMES_DE_BLOCO[lingua] || "Code";
 
 // O rótulo vai num elemento PRÓPRIO: text-overflow:ellipsis não age sobre o texto anônimo
 // de um container flex. Sem isto, a 320px o chip cortava no meio da letra e perdia a borda
@@ -657,8 +660,8 @@ function itemPage({title, lede, pills = [], demo, imports, instalar = [], points
     cabecaDaPagina(title, lede, pills),
     h("section", {className: "block", id: "usage"}, h("h2", null, "Usage"),
       instalar.length ? h("div", {className: "usage-instalar"}, ...instalar.map(([texto, comando]) => h(Fragment, {key: comando},
-        h("p", {className: "comp-frase"}, texto), h(A.CodeBlock, {language: "bash", copyable: true}, comando)))) : null,
-      h(A.CodeBlock, {language: "tsx", copyable: true, highlight: highlightCode, className: "usage-import"}, imports),
+        h("p", {className: "comp-frase"}, texto), h(A.CodeBlock, {language: "bash", copyable: true, filename: nomeDoBloco("bash")}, comando)))) : null,
+      h(A.CodeBlock, {language: "tsx", copyable: true, highlight: highlightCode, filename: "Import", className: "usage-import"}, imports),
       demo.description ? h("p", {className: "demo-lede"}, demo.description) : null,
       demoBlock(demo.render, demo.code, "preview", demo.vivo, (String(imports).match(/from "([^"]+)"/) || [])[1]),
       points.length ? h("ul", {className: "usage-points"}, ...points.map((t, n) => h("li", {key: n}, t))) : null),
@@ -766,7 +769,7 @@ addEventListener("message", e => { if (!e.data) return; if (e.data.aureaTheme) d
 // Aberta sozinha, numa aba (o "Open full size", item 55), não há página em volta para responder: lê a escolha guardada pelo site.
 if (parent === window) try {
   const guardado = localStorage.getItem("aurea-theme"), marca = localStorage.getItem("aurea-brand");
-  if (guardado) document.documentElement.dataset.theme = guardado === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : guardado;
+  document.documentElement.dataset.theme = guardado === "dark" || guardado === "light" ? guardado : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   if (marca) document.documentElement.dataset.brand = marca;
 } catch (err) {}
 parent.postMessage({aureaThemeRequest: 1}, "*");
@@ -938,12 +941,31 @@ function componentPage(f, i) {
 // `inert` (nada recebe foco nem clique) e escondido do leitor de tela — quem lê ouve o nome do link.
 // O link cobre o cartão inteiro por um pseudo-elemento: botão de verdade dentro de um <a> seria HTML
 // inválido, e é por isso que a prévia não mora DENTRO do link.
+// Sem retrato parado (ficam com o ícone): o editor e o gráfico do celular só desenham depois de medir a tela.
+const SEM_RETRATO = {web: new Set(["CodeEditor"]), nativo: new Set(["Chart"])};
+const LARGURA_DO_RETRATO = {AppShell: "tela", Sidebar: "tela", Gallery: "largo"};
 function previaDoCartao(f) {
+  if (SEM_RETRATO.web.has(f.name)) return null;
   const c = content[f.name];
   const bruto = c ? c.examples[0] : starters[f.name];
   if (bruto?.prerender && preRenderizado[f.name]) return preRenderizado[f.name];
-  if (!bruto?.render || bruto.embed) return null;
-  return renderToStaticMarkup(h(A.AureaProvider, {spriteUrl: ""}, bruto.render()), {identifierPrefix: `card-${slug(f.name)}-`});
+  if (!bruto?.render) return null;
+  const html = renderToStaticMarkup(h(A.AureaProvider, {spriteUrl: ""}, bruto.render()), {identifierPrefix: `card-${slug(f.name)}-`});
+  // A PEÇA QUE PEDE DOCUMENTO PRÓPRIO também aparece no cartão (V27-59; eram dez só com o ícone). Aqui ela é um retrato
+  // parado e escondido: sai sem os `id`, e o que é marco de página (`<main>`) vira caixa, para a página não ter dois.
+  return bruto.embed ? semMarcos(html) : html;
+}
+// O retrato é parado, então o link dele não leva a lugar nenhum: os caminhos de página embutida (`../`) saem, senão a
+// lista de componentes publica links quebrados (achado pela prova dos links, leva 8).
+const semMarcos = html => html.replace(/<(\/?)main\b/g, "<$1div")
+  .replace(/\s(id|for|aria-labelledby|aria-describedby|aria-controls|aria-activedescendant|name|list|form)="[^"]*"/g, "")
+  .replace(/\shref="\.\.\/[^"]*"/g, "");
+// O retrato da peça do celular: o MESMO desenho da página dela, nos dois temas, parado. Sem nada desenhado (a folha que só
+// abre por cima), o cartão fica com o ícone.
+function previaNativaDoCartao(nome) {
+  if (!nativo.conteudo[nome] || SEM_RETRATO.nativo.has(nome)) return null;
+  const temas = ["light", "dark"].map(tema => [tema, semMarcos(nativo.desenhar(nome, 0, tema).html)]);
+  return temas.map(([tema, html]) => `<div class="nativo-tema" data-nativo-tema="${tema}">${html}</div>`).join("");
 }
 // O SITE B (aprovado pela bancada em 01/11/2026): a página no desenho B — o palco com a busca, a chave Grade | Lista e as
 // três peças que flutuam; a contagem; as famílias numeradas, cada uma com o ladrilho na cor da categoria e no máximo
@@ -960,7 +982,7 @@ const PRIMEIROS = 4;
 const corDaFamilia = cat => COR_DA_FAMILIA[Math.max(0, cats.indexOf(cat)) % COR_DA_FAMILIA.length];
 const familiaB = (cat, n, itens) => ({cat, n, num: String(n + 1).padStart(2, "0"), slug: slug(cat), cor: corDaFamilia(cat),
   icone: ICONE_DA_FAMILIA[cat] || "cube", itens});
-// O item de cada lado: o nome, o endereço, a prévia (a peça de verdade, parada — só a web tem) e o ícone da ficha.
+// O item de cada lado: o nome, o endereço, a prévia (a peça de verdade, parada) e o ícone da ficha.
 const itemWeb = f => ({name: f.name, kind: f.kind, href: `./${slug(f.name)}.html`, icon: f.icon, previa: () => previaDoCartao(f)});
 const familiasB = () => familiasDeComponentes.map((cat, n) => familiaB(cat, n, byCat[cat].filter(f => f.kind !== "hook").map(itemWeb)));
 // O NATIVO (o Victor, 01/11/2026: "e o nativo?"): as peças do pacote nativo nas famílias da ficha de cada uma, na ordem
@@ -969,7 +991,7 @@ const familiasNativasB = () => {
   const por = {};
   for (const n of nativos) {
     const ficha = todasAsFichas.find(f => f.name === n);
-    (por[ficha?.category || "Utilities"] ??= []).push({name: n, href: `./${paginaNativa(n)}`, icon: ficha?.icon, previa: () => null});
+    (por[ficha?.category || "Utilities"] ??= []).push({name: n, href: `./${paginaNativa(n)}`, icon: ficha?.icon, previa: () => previaNativaDoCartao(n)});
   }
   return CAT_ORDER.filter(c => por[c]).map((cat, n) => familiaB(cat, n, por[cat]));
 };
@@ -1006,7 +1028,9 @@ function componentsIndex(lado = "web") {
     return h(A.Card, {key: f.name, variant: "interactive", lift: true, render: h("div"), className: "cat-cartao",
       "data-cat-item": "", "data-nome": f.name.toLowerCase(), "data-mais": k >= PRIMEIROS ? "" : undefined},
       h("div", {className: "cat-previa", "aria-hidden": "true"},
-        previa ? h("div", {className: "cat-previa-torta", inert: true, dangerouslySetInnerHTML: {__html: previa}})
+        // O miolo tem largura fixa, e o `site-b/js/cartoes.js` o centra e encolhe até a peça caber inteira (V27-59).
+        previa ? h("div", {className: "cat-previa-torta", inert: true}, h("div", {className: "cat-previa-miolo",
+          "data-largo": LARGURA_DO_RETRATO[f.name], dangerouslySetInnerHTML: {__html: previa}}))
           : h("div", {className: "cat-previa-torta cat-previa-icone"}, h(A.Icon, {name: f.icon || "cube", size: "xl"}))),
       h("span", {className: "cat-ini", "data-cor": fam.cor, "aria-hidden": "true"}, f.name.slice(0, 1)),
       h("a", {className: "cat-nome", href: f.href}, ...partido(h, f.name)),
@@ -1185,7 +1209,7 @@ function docPage(doc, {area = "start", sobTitulo = null, markdown = null} = {}) 
     else if (b.tipo === "codigo" && comandosDePacote(b.codigo)) filhos.push(h(A.CodeBlock, {key: n, language: "bash", copyable: true,
       highlight: highlightCode, tabs: comandosDePacote(b.codigo)}));
     else if (b.tipo === "codigo") filhos.push(h(A.CodeBlock, {key: n, language: b.lingua, copyable: true, highlight: highlightCode,
-      lineNumbers: b.codigo.split("\n").length >= LINHAS_PARA_NUMERO}, b.codigo));
+      filename: nomeDoBloco(b.lingua), lineNumbers: b.codigo.split("\n").length >= LINHAS_PARA_NUMERO}, b.codigo));
     else if (b.tipo === "tabela") {
       const vez = (legendas.get(secao) || 0) + 1;
       legendas.set(secao, vez);
@@ -1313,7 +1337,7 @@ function introducaoB(doc) {
           h("div", {className: "intro-instalar"}, h("code", null, `pnpm add ${nome}`),
             h(A.Button, {variant: "tertiary", size: "sm", type: "button", "data-copiar": `pnpm add ${nome}`,
               "aria-label": `Copy the install command for ${nome}`}, "Copy"))))),
-        h(A.Alert, {tone: "info", className: "intro-nota"}, ...linhaMd("All seven packages are released together, with the same version number. What changed in each release is in the [changelog](./releases.html).", "nota"))),
+        h(A.Alert, {appearance: "soft", tone: "info", className: "intro-nota"}, ...linhaMd("All seven packages are released together, with the same version number. What changed in each release is in the [changelog](./releases.html).", "nota"))),
       secaoB("faq", "04", "FAQ", "Questions people ask first.",
         h("div", {className: "intro-perguntas"}, ...perguntas.map(([q, a], n) => h(A.Accordion, {key: q, variant: "surface", indicator: "plus", size: "lg", className: "intro-pergunta",
           items: [{id: `q${n}`, title: q, content: h("p", null, ...linhaMd(a, `f${n}`))}], ...(n === 0 ? {defaultValue: ["q0"]} : {})})))),
@@ -2006,9 +2030,10 @@ const mark = h("span", {className: "site-logo", "aria-hidden": "true", style: {d
 // primário do tema escuro (nas 11 é o mesmo nos dois temas); as 11 estão em hex no arquivo de tokens.
 const hexDoToken = t => t.$value.hex ?? linearSrgbParaHex(oklchParaLinearSrgb(t.$value.components));
 const NOME_DA_MARCA = id => id.charAt(0).toUpperCase() + id.slice(1);
-const MARCAS = [{id: "", label: "Gold", color: hexDoToken(tokensDoc.base["brand-yellow"])},
+// A `ink` é a tinta sobre essa cor: o visto do escolhido no menu do celular.
+const MARCAS = [{id: "", label: "Gold", color: hexDoToken(tokensDoc.base["brand-yellow"]), ink: hexDoToken(tokensDoc.base["brand-yellow-ink"])},
   ...Object.keys(tokensDoc.brand).filter(id => !id.startsWith("$"))
-    .map(id => ({id, label: NOME_DA_MARCA(id), color: hexDoToken(tokensDoc.brand[id].dark.primary)}))];
+    .map(id => ({id, label: NOME_DA_MARCA(id), color: hexDoToken(tokensDoc.brand[id].dark.primary), ink: hexDoToken(tokensDoc.brand[id].dark["primary-foreground"])}))];
 // A MESMA CAIXA DOS VIZINHOS (o Victor, 15/10/2026: "por que os ícones da direita estão tamanhos diferentes?"): o `sm`
 // (32), como os outros botões do topo — na referência são todos de 32 a 34, com fundo. A letra fica a do `sm` (14): a
 // referência põe 12 e a letra apagada nesse botão com um ajuste só dela; na Aurea é o `quiet` do `Button` (15/10/2026).
@@ -2376,7 +2401,7 @@ const chrome = `
 .cat-capsula { display:flex; align-items:center; gap:var(--space-2); font-weight:var(--weight-semibold); font-size:var(--text-sm); }
 .cat-chave { display:inline-flex; }
 .cat-visto { display:grid; place-items:center; inline-size:var(--space-6); block-size:var(--space-6); border-radius:var(--radius-full); background:var(--primary); color:var(--primary-foreground); }
-.cat-conta { margin:var(--space-4) var(--space-1) 0; font-family:var(--font-code); font-size:var(--text-sm); color:var(--muted-foreground); }
+.cat-conta { margin:var(--space-4) 0 0; font-family:var(--font-code); font-size:var(--text-sm); color:var(--muted-foreground); }
 .cat-conta b { color:var(--foreground); font-weight:var(--weight-medium); }
 /* AS FAMÍLIAS: o número, o ladrilho na cor da categoria, o nome e a contagem; a grade de quatro. */
 .cat-familia { padding-block-start:var(--space-10); scroll-margin-block-start:var(--space-24); }
@@ -2419,6 +2444,14 @@ const chrome = `
 @media (hover:hover) { .cat-cartao:hover .cat-previa-torta { transform:translateY(calc(-1 * var(--space-05))) scale(1.06); } }
 @media (prefers-reduced-motion:reduce) { .cat-previa-torta { transition:none; } }
 .cat-previa-icone { color:var(--muted-foreground); }
+/* A linha e a coluna do tamanho da caixa: a peça maior que ela sobra igual dos dois lados, e a conta de centrar vale. */
+.cat-previa { grid-template:minmax(0,1fr) / minmax(0,1fr); place-items:unsafe center; }
+.cat-previa-miolo { flex:none; display:flex; flex-direction:column; align-items:center; inline-size:calc(var(--space-16) * 4); }
+.cat-previa-miolo > .nativo-tema { align-self:stretch; }
+/* O que é maior que um cartão por natureza: a galeria precisa de largura para se arrumar em colunas; a tela inteira de um
+   app (o AppShell, a Sidebar) aparece como a parte de cima de uma tela, com a altura cortada. */
+.cat-previa-miolo[data-largo] { inline-size:calc(var(--space-16) * 10); }
+.cat-previa-miolo[data-largo="tela"] { block-size:calc(var(--space-16) * 6); overflow:hidden; align-items:stretch; }
 .cat-ini, .cat-da-familia { display:none; }
 /* O código no meio da frase (item 41): a letra de código da Aurea, quebrando antes de passar da borda. */
 .crase { font-family:var(--font-code); overflow-wrap:anywhere; }
@@ -2576,7 +2609,8 @@ const chrome = `
 .intro-capsula { display:inline-flex; align-items:center; min-block-size:calc(var(--space-8) + var(--space-1)); padding-inline:var(--space-4);
   border-radius:var(--radius-full); background:var(--primary); color:var(--primary-foreground); font-size:var(--text-sm); font-weight:var(--weight-semibold); }
 /* O corpo: cada seção com o número e a frase de título, e os cartões em grade. */
-.intro-corpo { padding:var(--space-2) var(--space-1) 0; }
+/* O texto começa na mesma linha do palco (V27-58): sem o recuo de 4 de cada lado. */
+.intro-corpo { padding:var(--space-2) 0 0; }
 .intro-p { margin:var(--space-4) 0 0; font-size:var(--text-lg); line-height:var(--leading-relaxed); }
 .intro-sec { padding-block-start:var(--space-16); scroll-margin-block-start:calc(var(--topbar-height) + var(--space-8)); }
 .intro-olho { margin:0; font-family:var(--font-code); font-size:var(--text-xs); font-weight:var(--weight-medium); letter-spacing:var(--tracking-wider);
@@ -2752,6 +2786,11 @@ const chrome = `
    a entrelinha da própria fonte (o desenho escreve a letra com "font:", que zera a entrelinha). */
 .intro-p { margin-block-start:calc(var(--space-3) + var(--space-05)); }
 .intro-p a, .intro-nota a { font-weight:var(--weight-semibold); }
+/* ABRIR A PÁGINA tem um desenho só no site (V27-58): o texto "Open …" e a seta, na cor de destaque. A seta para cima e
+   para a direita fica só no link que sai do site. O alvo do dedo é o da Aurea. */
+.site-abrir { display:inline-flex; align-items:center; gap:var(--space-1); min-block-size:var(--target-min); color:var(--primary-emphasis);
+  font-size:var(--text-sm); font-weight:var(--weight-semibold); text-decoration:none; }
+@media (hover:hover) { .site-abrir:hover { text-decoration:underline; } }
 .intro-olho, .intro-identidade b, .intro-pacote-nome, .intro-proxima b, .intro-motivo-topo { line-height:normal; }
 .intro-grade-3, .intro-grade-2 { gap:calc(var(--space-3) + var(--space-05)); }
 .intro-motivo, .intro-ajuda { gap:calc(var(--space-2) + var(--space-05)); padding:calc(var(--space-5) - var(--border-width)); }
@@ -3260,8 +3299,15 @@ write(join(outDir, "assets/search-index.js"), `window.AUREA_SEARCH = ${JSON.stri
 // `try` porque `localStorage` LANÇA em situações reais — e a principal aqui é o modo como o
 // Victor navega: `file:///C:/dev/aurea-uds/...`. Falhar em silêncio devolve o comportamento
 // antigo (tema do template); estourar deixaria a página sem estilo nenhum.
+//
+// SEM ESCOLHA GUARDADA, o tema é o do COMPUTADOR (V27-61, 30/12/2026): o site abria sempre escuro, também num computador
+// claro. A primeira linha do script aplica o do computador antes de tudo, e vale mesmo quando o `localStorage` lança; a
+// escolha guardada vem depois e ganha. O `data-theme="dark"` do template fica para quem está sem JavaScript.
+// O `<meta name="color-scheme">` diz ao navegador, antes de a folha chegar, que a página tem os dois: numa rede lenta, o
+// fundo de espera já nasce na cor do computador, e não branco.
 const TEMA_SALVO = `<script>
-try{var t=localStorage.getItem("aurea-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;else if(t==="system")document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";var b=localStorage.getItem("aurea-brand");if(b)document.documentElement.dataset.brand=b}catch(e){}
+try{document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}
+try{var t=localStorage.getItem("aurea-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;var b=localStorage.getItem("aurea-brand");if(b)document.documentElement.dataset.brand=b}catch(e){}
 </script>
 `;
 
@@ -3276,14 +3322,17 @@ function pageHtml(title, activeHref, inner, section = "components") {
   const comNativo = corpo.includes("data-vivo-nativo");
   const script = section === "home" ? "home" : comNativo ? "live-nativo"
     : !vivas.length ? "search" : vivas.some(n => COM_MOTOR.has(n)) || corpo.includes("data-vivo-motor") ? "live-motores" : "live";
+  // A folha do nativo vai também onde o desenho dele sai parado (os cartões da lista, V27-59).
+  const comFolhaNativa = comNativo || corpo.includes("data-nativo-tema");
   return `<!doctype html>
 <html lang="en" data-theme="dark">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>${title} — Aurea UDS</title>
 <link rel="icon" type="image/svg+xml" href="./assets/logo/estrela-2e-pequena-ate-24.svg">
-<link rel="stylesheet" href="./assets/catalog.css">${comNativo ? '\n<link rel="stylesheet" href="./assets/native.css">' : ""}
+<link rel="stylesheet" href="./assets/catalog.css">${comFolhaNativa ? '\n<link rel="stylesheet" href="./assets/native.css">' : ""}
 ${TEMA_SALVO}</head>
 <body>${SPRITE_SLOT}${corpo}<script src="./assets/catalog.js"></script>
 <script src="./assets/search-index.js" defer></script><script src="./assets/${script}.js" defer></script></body>
@@ -3303,7 +3352,7 @@ const siteBPaginas = {};
 for (const f of existsSync(join(siteBDir, "paginas")) ? readdirSync(join(siteBDir, "paginas")).filter(f => f.endsWith(".mjs")).sort() : [])
   siteBPaginas[f.replace(/\.mjs$/, "")] = (await import(pathToFileURL(join(siteBDir, "paginas", f)).href)).default;
 // As ferramentas que uma página do site B usa — as mesmas das páginas de hoje.
-const site = {importLine, importDe, importsDe, nomeDoComponente, arquivoInteiro, h, Fragment, A, REPO, SITE, NOVA_ABA, slug, alfabetico, pedacos, lerLinha, linhaMd, paraTexto, paraMarkdown, acoesDaPagina,
+const site = {importLine, importDe, importsDe, nomeDoComponente, arquivoInteiro, highlightCode, h, Fragment, A, REPO, SITE, NOVA_ABA, slug, alfabetico, pedacos, lerLinha, linhaMd, paraTexto, paraMarkdown, acoesDaPagina,
   cabecaDaPagina, anteriorProximo, textoParaCopiar, vizinhos, demoBlock, blocoDeTile, secaoB, identidade, razaoDoTexto,
   contrasteEntre, hexDoToken, tokensDoc, tokensCss, medidas, fichas, componentes, fichasDeHook, familiasDeComponentes, linhasDeVersao, regrasDirRtl, docs, DOCS, releases, ultimaEstavel, patterns, blocks, archetypeIds, recipeTitle, contract,
   nativos, paginaNativa, componentsIndex, docPage, componentPage, releasesPage, releasePage, patternsIndex,
