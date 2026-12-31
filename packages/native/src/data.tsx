@@ -268,7 +268,7 @@ export function Timeline({items, variant, virtualized = false, style, testID}: T
     const entra = {opacity: vp.interpolate({inputRange: [0, 0.3], outputRange: [0, 1], extrapolate: "clamp"}),
       transform: [{scale: vp.interpolate({inputRange: [0, 1], outputRange: [0.4, 1]})}]};
     const ponto = item.icon != null
-      ? <Animated.View style={entra}><IconeEmMoldura icon={item.icon} tone={item.tone} moldura={t.size.space10}
+      ? <Animated.View style={entra}><IconeEmMoldura icon={item.icon} tone={item.tone === "brand" ? "primary" : item.tone} moldura={t.size.space10}
                         glifo={t.size.iconMd} sobre={t.color.surface1} /></Animated.View>
       // o ponto é o de sempre; quem entra crescendo (o lote 151) é a camada em volta dele
       : comMoldura ? <View style={s.colunaDoPonto}><Animated.View style={entra}><View style={[s.ponto, peleDoPontoEm(n)]} /></Animated.View></View>

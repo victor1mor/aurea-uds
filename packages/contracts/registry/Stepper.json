@@ -164,6 +164,30 @@
       "type": "ReactNode",
       "default": "—",
       "description": "The content of the current step (a multi-step form), under the steps. When the current step changes, the new content comes in --space-2 from the side you are moving to (forward, from the end of the line; back, from the start) and the frame springs from the old height to the new one. A step note (optional) that changes rises in. Only with the default variant. Web and native."
+    },
+    {
+      "name": "leading",
+      "type": "ReactNode",
+      "default": "—",
+      "description": "What comes before the steps: the start end of `path`, or the name before the bar in `bar`. The same name as in `Button` and `Badge`."
+    },
+    {
+      "name": "startContent",
+      "type": "ReactNode",
+      "default": "—",
+      "description": "Deprecated: use `leading`. Still works, as an alias; with both, `leading` wins."
+    },
+    {
+      "name": "trailing",
+      "type": "ReactNode",
+      "default": "—",
+      "description": "What comes after the steps: the end of `path`, or the count after the bar in `bar`."
+    },
+    {
+      "name": "endContent",
+      "type": "ReactNode",
+      "default": "—",
+      "description": "Deprecated: use `trailing`. Still works, as an alias; with both, `trailing` wins."
     }
   ],
   "axes": {

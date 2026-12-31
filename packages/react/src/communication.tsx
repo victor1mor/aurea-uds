@@ -68,7 +68,15 @@ export interface ChatMessage{id:string;body:ReactNode;author?:ReactNode;time?:Re
   thinking?:boolean|ReactNode;
   /** O lote 152: as reações, embaixo do balão. Entram crescendo, e a contagem rola. */
   reactions?:ChatReaction[]}
-export interface MessageListProps{messages:ChatMessage[];label?:string;className?:string;hasMoreBefore?:boolean;hasMoreAfter?:boolean;loadingBefore?:boolean;loadingAfter?:boolean;onReachStart?:()=>void;onReachEnd?:()=>void;onOpenAttachment?:(message:ChatMessage,attachment:MessageAttachment)=>void;
+export interface MessageListProps{messages:ChatMessage[];label?:string;className?:string;hasMoreBefore?:boolean;hasMoreAfter?:boolean;loadingBefore?:boolean;loadingAfter?:boolean;
+  /** O começo da conversa apareceu: traga o que vem antes. */
+  onStartReached?:()=>void;
+  /** O fim apareceu: traga o que vem depois. O mesmo nome do `Combobox`. */
+  onEndReached?:()=>void;
+  /** @deprecated Use `onStartReached`. Continua valendo; com os dois, rodam os dois. */
+  onReachStart?:()=>void;
+  /** @deprecated Use `onEndReached`. Continua valendo; com os dois, rodam os dois. */
+  onReachEnd?:()=>void;onOpenAttachment?:(message:ChatMessage,attachment:MessageAttachment)=>void;
   /** O lote 152: a pessoa apertou uma reação. Sem ele, as reações só se mostram. */
   onReact?:(message:ChatMessage,reaction:ChatReaction)=>void}
 // O contêiner que rola é o ancestral com `overflow` de rolagem, ou a página.
@@ -94,9 +102,11 @@ function useVigia(alvo:React.RefObject<HTMLDivElement|null>,ligado:boolean,avisa
   // eslint-disable-next-line react-hooks/exhaustive-deps
   },[ligado,...deps]);
 }
-export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter,loadingBefore,loadingAfter,onReachStart,onReachEnd,onOpenAttachment,onReact}:MessageListProps){
+export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter,loadingBefore,loadingAfter,onStartReached,onEndReached,onReachStart,onReachEnd,onOpenAttachment,onReact}:MessageListProps){
   const s=useAureaStrings();
-  const janela=!!onReachStart||!!onReachEnd;
+  const avisoDoComeco=onStartReached||onReachStart?()=>{onStartReached?.();onReachStart?.()}:undefined;
+  const avisoDoFim=onEndReached||onReachEnd?()=>{onEndReached?.();onReachEnd?.()}:undefined;
+  const janela=!!avisoDoComeco||!!avisoDoFim;
   const raiz=React.useRef<HTMLDivElement>(null);
   const topo=React.useRef<HTMLDivElement>(null);
   const fim=React.useRef<HTMLDivElement>(null);
@@ -237,8 +247,8 @@ export function MessageList({messages,label,className,hasMoreBefore,hasMoreAfter
   // AS PARTES QUE DOBRAM (o lote 152): o `<details>` dentro de uma mensagem (o raciocínio, o detalhe de uma ferramenta)
   // abre pela altura com a mola suave, como os detalhes das peças de agente.
   useDetalhesQueAbrem(raiz);
-  useVigia(topo,janela&&!!hasMoreBefore&&!loadingBefore,onReachStart,[messages.length]);
-  useVigia(fim,janela&&!!hasMoreAfter&&!loadingAfter,onReachEnd,[messages.length]);
+  useVigia(topo,janela&&!!hasMoreBefore&&!loadingBefore,avisoDoComeco,[messages.length]);
+  useVigia(fim,janela&&!!hasMoreAfter&&!loadingAfter,avisoDoFim,[messages.length]);
   return <>
     <div ref={raiz} className={cx("stack",className)} tabIndex={-1} role="log" aria-live={janela?"off":"polite"} aria-busy={(janela&&(loadingBefore||loadingAfter))||undefined} aria-label={label??s.chatLabel}>
       {janela&&hasMoreBefore&&<div ref={topo} className="message-more">{loadingBefore&&<Spinner/>}</div>}

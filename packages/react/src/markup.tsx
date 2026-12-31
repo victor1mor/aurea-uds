@@ -58,7 +58,7 @@ import type {SidebarItem} from "./navigation-client.js";
 // GAR-07 (ADR-0060, 09/10/2026): as oito cores de CATEGORIA — marcam grupo, não estado. Nome de
 // cor, o padrão de mercado; o amarelo fica de fora porque é da marca. O nativo tem as mesmas oito.
 export type BadgeCategory="red"|"orange"|"green"|"teal"|"cyan"|"blue"|"violet"|"pink";
-export type BadgeVariant="neutral"|"primary"|"info"|"success"|"warning"|"danger"|"running"|"paused"|"offline"|"review"|BadgeCategory;
+export type BadgeVariant="neutral"|"brand"|"primary"|"info"|"success"|"warning"|"danger"|"running"|"paused"|"offline"|"review"|BadgeCategory;
 export type AvatarSize="sm"|"md"|"lg";
 export type HeaderVariant="floating"|"flush"|"pill";
 /** @deprecated `Topbar` é o nome antigo do `Header` (07/10/2026). O tipo continua valendo; use `HeaderVariant`. */
@@ -510,7 +510,7 @@ export type TimelineVariant="default"|"ring"|"latest"|"time"|"contrast";
 // os pontos ficam no centro dela, e o trilho também.
 // O `icon` é NÓ (um `<Icon name="check"/>`), não `IconName`, pela mesma razão do `leading` do `Badge`: este arquivo não
 // importa o `Icon` (ADR-0026). No nativo é o `AureaIcon`; o NOME da prop é o mesmo.
-export type TimelineTone="neutral"|"primary"|"info"|"success"|"warning"|"danger";
+export type TimelineTone="neutral"|"brand"|"primary"|"info"|"success"|"warning"|"danger";
 export interface TimelineItem{title:ReactNode;description?:ReactNode;time?:ReactNode;
   /** O glifo numa moldura redonda de 40, no lugar do ponto (um `<Icon name="check"/>`). */
   icon?:ReactNode;
@@ -524,7 +524,7 @@ export function Timeline({items,variant}:{items:TimelineItem[];variant?:Timeline
   // A NOVIDADE ENTRA NO TOPO (o lote 138b): o item que chega sobe do borrão e os de baixo descem até o lugar novo. Em
   // repouso é a mesma `<ol>` de sempre.
   return <TrilhaQueRecebe className={cx("timeline",comMoldura&&"timeline-has-icons")} estilo={variant}>{items.map((i,n)=><li key={n}>
-    {i.icon!=null?<span className="timeline-icon" data-tone={i.tone&&i.tone!=="neutral"?i.tone:undefined} aria-hidden="true">{i.icon}</span>:<span className="timeline-dot"/>}
+    {i.icon!=null?<span className="timeline-icon" data-tone={i.tone&&i.tone!=="neutral"?(i.tone==="brand"?"primary":i.tone):undefined} aria-hidden="true">{i.icon}</span>:<span className="timeline-dot"/>}
     <div>{i.trailing!=null?<span className="timeline-title-row"><strong>{i.title}</strong><span className="timeline-trailing">{i.trailing}</span></span>:<strong>{i.title}</strong>}
       {i.description&&<p>{i.description}</p>}{i.time&&<small className="muted">{i.time}</small>}
       {i.between!=null&&n<items.length-1&&<small className="timeline-between">{i.between}</small>}</div></li>)}</TrilhaQueRecebe>}
@@ -550,14 +550,15 @@ export type HeadingLevel=1|2|3|4|5|6;
 export type ParagraphSize="base"|"sm"|"xs";
 /** A cor do texto com o NOME do nativo (DOC-11, os mesmos nomes na web e no nativo). `link` é o amarelo
  *  de ESCREVER (legível nos dois temas); `primary` é o de PREENCHER, e no tema claro quase some — como no
- *  nativo. As cores de estado são o par `-400` (ADR-0061). Vence o `color` quando os dois vêm. */
-export type TypographyTone="default"|"muted"|"subtle"|"primary"|"link"|"danger"|"success"|"warning"|"info";
+ *  nativo. As cores de estado são o par `-400` (ADR-0061). Vence o `color` quando os dois vêm. `brand` é o amarelo, com o
+ *  nome do `Button`; `primary` continua valendo, como apelido. */
+export type TypographyTone="default"|"muted"|"subtle"|"brand"|"primary"|"link"|"danger"|"success"|"warning"|"info";
 interface TypographyBase{align?:TypographyAlign;color?:TypographyColor;tone?:TypographyTone;weight?:TypographyWeight;truncate?:boolean;
   /** GAR-16 (0.28.0): algarismos da mesma largura — para número que alinha em coluna (preço, ano,
    *  ficha técnica) ou que muda na tela. Desligado por padrão: no texto corrido o "1" estreito é o certo. */
   numeric?:boolean}
 const tipografia=(tipo:TypographyType,{align,color,tone,weight,truncate,numeric}:TypographyBase,className?:string)=>
-  cx("typography",`typography-${tipo}`,(tone??color)==="muted"&&"typography-muted",tone&&tone!=="default"&&tone!=="muted"&&`typography-tone-${tone}`,weight&&`typography-weight-${weight}`,align&&`typography-align-${align}`,truncate&&"typography-truncate",numeric&&"typography-numeric",className);
+  cx("typography",`typography-${tipo}`,(tone??color)==="muted"&&"typography-muted",tone&&tone!=="default"&&tone!=="muted"&&`typography-tone-${tone==="brand"?"primary":tone}`,weight&&`typography-weight-${weight}`,align&&`typography-align-${align}`,truncate&&"typography-truncate",numeric&&"typography-numeric",className);
 // O lote 138c (o P2): o `Text` da web com as opções soltas do nativo, nos mesmos nomes e valores (`font`, `leading`,
 // `italic`, `tracking`) e o alinhamento do nativo a mais (`auto`, `left`, `right`). Cada uma passada vale por cima do
 // papel, como no nativo. O itálico só existe na fonte do texto (a Inter); nas outras não tem efeito, e o navegador não
@@ -658,7 +659,8 @@ export interface BadgeProps extends HTMLAttributes<HTMLSpanElement>,RefAttribute
   ring?:boolean;
 }
 export function Badge({variant:variantProp="neutral",tone,emphasis="soft",size:sizeProp,dot,leading,trailing,image,imageAlt,count,max=99,showZero,fit="auto",anchor,anchorShape="square",invisible,badgeContent,ring,children,className,...props}:BadgeProps){
-  const variant=tone??variantProp;
+  // `brand` é o amarelo, com o nome do `Button`; `primary` continua valendo, como apelido. A classe é a mesma.
+  const pedido=tone??variantProp,variant=pedido==="brand"?"primary":pedido;
   // Preso a outra peça, o selo é o contador de 16 até o app ESCOLHER um tamanho — então o `md` escolhido também
   // vira classe (`badge-md`), e a regra do contador deixa de valer (lote 134, o selo preso no tamanho pedido).
   const size=sizeProp??"md";
@@ -757,13 +759,16 @@ export interface SkeletonProps extends HTMLAttributes<HTMLDivElement>,RefAttribu
   height?:string;
   /** O canto: `sm` (o de sempre), `control` (a cápsula) ou `card` (o canto do cartão). */
   radius?:SkeletonRadius;
-  /** `false` troca a caixa pelo conteúdo de verdade (`children`). Padrão: `true`, a caixa. */
+  /** `false` troca a caixa pelo conteúdo de verdade (`children`). Padrão: `true`, a caixa. O mesmo nome do `Button`. */
+  loading?:boolean;
+  /** @deprecated Use `loading`. Continua valendo; com os dois, vale o `loading`. */
   isLoading?:boolean}
 const CANTO_DO_ESQUELETO={sm:"var(--radius-sm)",control:"var(--radius-control)",card:"var(--radius-card)"} as const;
 // O lote 150 (o 1.0-G): com `isLoading`, quando o carregamento acaba, o conteúdo que entra no lugar da caixa sobe 4 e
 // aparece, e a altura vai da caixa ao conteúdo, com a mola suave (o `EsqueletoQueRevela`). Parado, a marcação é a de antes:
 // a caixa, ou o conteúdo sozinho. Sem `isLoading`, a caixa de sempre.
-export function Skeleton({animation="pulse",width,height,radius,isLoading,className,style,children,...props}:SkeletonProps){
+export function Skeleton({animation="pulse",width,height,radius,loading,isLoading:isLoadingAntigo,className,style,children,...props}:SkeletonProps){
+  const isLoading=loading??isLoadingAntigo;
   const medida=width!=null||height!=null||radius!=null
     ?{...(width!=null?{inlineSize:width}:null),...(height!=null?{blockSize:height}:null),
       ...(radius!=null?{borderRadius:CANTO_DO_ESQUELETO[radius]}:null),...style}

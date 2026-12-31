@@ -95,10 +95,16 @@
       "description": "The chosen files (controlled): the field shows these, and onChange gets the new list."
     },
     {
-      "name": "onChange",
+      "name": "onValueChange",
       "type": "(files: File[]) => void",
       "default": "—",
       "description": "Called with the whole list whenever a file is added or removed. A new row opens with the firm spring. On native, a removed row closes its height before it leaves, and onChange fires at the end of that close (at once with reduced motion)."
+    },
+    {
+      "name": "onChange",
+      "type": "(files: File[]) => void",
+      "default": "—",
+      "description": "Deprecated: use `onValueChange`. Still works, as an alias; with both, both run."
     },
     {
       "name": "onFilesChange",

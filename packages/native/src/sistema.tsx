@@ -34,7 +34,7 @@ import {Animated, Linking, Platform, Pressable, View, type StyleProp, type ViewS
 import RNDateTimePicker, {DateTimePickerAndroid} from "@react-native-community/datetimepicker";
 import * as ImagePicker from "expo-image-picker";
 import {IconButton} from "./actions.js";
-import {canto, criarFolha, estadoAcessivel, preenchimento, fundoDeCampo, dentroDaBorda, contornoDeErro} from "./estilos.js";
+import {juntarAvisos, canto, criarFolha, estadoAcessivel, preenchimento, fundoDeCampo, dentroDaBorda, contornoDeErro} from "./estilos.js";
 import {useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {Alert} from "./feedback.js";
@@ -100,6 +100,9 @@ const foraDoX = (t: AureaTokens) =>
 export interface DatePickerProps {
   /** `null` e `undefined` são o campo vazio (o `null` é o nome da web para "o app limpou"). */
   value?: Date | null;
+  /** Chamado com a data escolhida. O mesmo nome das outras escolhas, e o da web. */
+  onValueChange?: (d: Date) => void;
+  /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
   onChange?: (d: Date) => void;
   /** Padrão: a data de hoje, quando o diálogo abre sem valor. */
   mode?: "date" | "time";
@@ -139,9 +142,10 @@ export interface DatePickerProps {
  * Um app que não soubesse disso escreveria o caminho do Android e veria nada acontecer no iPhone.
  */
 export function DatePicker({
-  value: doApp, onChange, mode = "date", minimumDate, maximumDate, disabled, size,
+  value: doApp, onValueChange, onChange: onChangeAntigo, mode = "date", minimumDate, maximumDate, disabled, size,
   format, placeholder, icon: iconeDado, label, style, testID,
 }: DatePickerProps) {
+  const onChange = juntarAvisos(onValueChange, onChangeAntigo);
   // Item 63: no `mode="time"` sem `icon`, nenhum desenho (como o campo de hora da web); era o de calendário.
   const icon = iconeDado ?? (mode === "time" ? undefined : "calendar");
   // O calendário, o relógio e o seletor do aparelho não recebem `null`: daqui para baixo, o vazio é um só.
@@ -339,6 +343,9 @@ function dataDaFoto(exif: Record<string, unknown> | null | undefined): Date | un
 
 export interface PhotoInputProps {
   value?: AureaPhoto[];
+  /** Chamado com as fotos da lista. O mesmo nome das outras escolhas, e o da web. */
+  onValueChange?: (fotos: AureaPhoto[]) => void;
+  /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
   onChange?: (fotos: AureaPhoto[]) => void;
   /** Quantas fotos cabem. Padrão: 1 — o plano do consumidor pede um anexo por lançamento. */
   max?: number;
@@ -407,9 +414,10 @@ function MiniaturaQueChega({nova, style, children}: {nova: boolean; style: Style
 }
 
 export function PhotoInput({
-  value = [], onChange, max = 1, source = "camera", disabled, offerSettings = true,
+  value = [], onValueChange, onChange: onChangeAntigo, max = 1, source = "camera", disabled, offerSettings = true,
   onPermissionDenied, exif = false, addIcon = "camera", removeIcon = "x", style, testID,
 }: PhotoInputProps) {
+  const onChange = juntarAvisos(onValueChange, onChangeAntigo);
   const t = useAureaTokens();
   const s = folha(t);
   const strings = useAureaStrings();

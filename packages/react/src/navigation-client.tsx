@@ -88,7 +88,15 @@ function useEtapasVivas(lista:React.RefObject<HTMLElement|null>,estados:StepStat
     });
   },[chave]);
 }
-export function Stepper({items,label,variant="default",orientation="horizontal",startContent,endContent,doneIcon,errorIcon,className,children}:{items:StepItem[];label?:string;variant?:StepperVariant;orientation?:"horizontal"|"vertical";startContent?:ReactNode;endContent?:ReactNode;
+export function Stepper({items,label,variant="default",orientation="horizontal",leading,trailing,startContent:inicioAntigo,endContent:fimAntigo,doneIcon,errorIcon,className,children}:{items:StepItem[];label?:string;variant?:StepperVariant;orientation?:"horizontal"|"vertical";
+  /** O que vem antes das etapas. O mesmo nome do `Button` e do `Badge`. */
+  leading?:ReactNode;
+  /** O que vem depois das etapas. */
+  trailing?:ReactNode;
+  /** @deprecated Use `leading`. Continua valendo; com os dois, vale o `leading`. */
+  startContent?:ReactNode;
+  /** @deprecated Use `trailing`. Continua valendo; com os dois, vale o `trailing`. */
+  endContent?:ReactNode;
   /** O desenho da etapa feita. `false`: o número. O mesmo nome do nativo. */
   doneIcon?:AureaIcon|false;
   /** O desenho da etapa com erro. `false`: o número. O mesmo nome do nativo. */
@@ -98,6 +106,7 @@ export function Stepper({items,label,variant="default",orientation="horizontal",
    *  altura de antes à nova com a mola suave. Só no `default`. */
   children?:ReactNode}){
 const s=useAureaStrings();
+const startContent=leading??inicioAntigo,endContent=trailing??fimAntigo;
 const comPontas=variant==="path";
 const raizDaLista=useRef<HTMLDivElement|null>(null);
 const emPe=variant==="default"&&orientation==="vertical";
@@ -222,10 +231,14 @@ function painelAberto(raiz:HTMLElement){
   const visiveis=raiz.querySelectorAll<HTMLElement>(":scope > [role=tabpanel]:not([hidden])");
   return visiveis[visiveis.length-1]??null;
 }
-export function Tabs({tabs,value,onChange,label,orientation,activateOnFocus=true,loopFocus,panel="card",variant="primary",justify="start"}:{tabs:Array<{id:string;label:ReactNode;content:ReactNode;
+export function Tabs({tabs,value,onValueChange,onChange,label,orientation,activateOnFocus=true,loopFocus,panel="card",variant="primary",justify="start"}:{tabs:Array<{id:string;label:ReactNode;content:ReactNode;
   /** A aba indisponível (o AUD-1, parte 4 — 22/11/2026): apagada, não escolhe, e continua alcançável pelas setas (o motor a
    *  mantém focável), como no nativo. O mesmo nome do `AureaTabItem` do nativo. */
-  disabled?:boolean}>;value:string;onChange:(id:string)=>void;label?:string;orientation?:Responsive<TabsOrientation>;activateOnFocus?:boolean;loopFocus?:boolean;panel?:TabsPanel;variant?:TabsVariant;
+  disabled?:boolean}>;value:string;
+  /** Chamado com a aba escolhida. O mesmo nome das outras escolhas. */
+  onValueChange?:(id:string)=>void;
+  /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
+  onChange?:(id:string)=>void;label?:string;orientation?:Responsive<TabsOrientation>;activateOnFocus?:boolean;loopFocus?:boolean;panel?:TabsPanel;variant?:TabsVariant;
   /** Onde a fila fica quando cabe: `start` (padrão), `center` ou `end`. O mesmo nome do nativo. */
   justify?:TabsJustify}){const s=useAureaStrings();const ancora=useRef<HTMLDivElement|null>(null);const resolvida=useResponsiveValue(orientation,"horizontal",ancora);const lista=useRef<HTMLDivElement|null>(null);useDeslize(lista,".tab[data-active]",value);
   // O PAINEL QUE CHEGA E A ALTURA QUE ACOMPANHA (o lote 136, o 1.0-G): o painel novo entra 8 do lado da aba escolhida (de
@@ -248,7 +261,7 @@ export function Tabs({tabs,value,onChange,label,orientation,activateOnFocus=true
   },[value]);
   // `data-aurea-managed`: a lista é do motor, e o `aurea.js` do core não mexe nela — sem a marca, ele dava a volta na seta
   // mesmo com `loopFocus={false}` e marcava a aba desligada como escolhida no clique (a auditoria da Codex, lote C2, 11/12/2026).
-  return <BaseTabs.Root ref={ancora} value={value} onValueChange={v=>onChange(String(v))} orientation={resolvida} className="tabs-root"><BaseTabs.List ref={lista} data-aurea-managed="" className={cx("tabs",variant==="secondary"&&"tabs-secondary",variant!=="secondary"&&resolvida!=="vertical"&&justify!=="start"&&`tabs-justify-${justify}`)} aria-label={label??s.tabsLabel} activateOnFocus={activateOnFocus} loopFocus={loopFocus}>{tabs.map(t=><BaseTabs.Tab key={t.id} value={t.id} className="tab" disabled={t.disabled}>{t.label}</BaseTabs.Tab>)}</BaseTabs.List>{tabs.map(t=><BaseTabs.Panel key={t.id} value={t.id} className={panel==="plain"?"tabs-panel":"card card-inset"} tabIndex={0}>{t.content}</BaseTabs.Panel>)}</BaseTabs.Root>}
+  return <BaseTabs.Root ref={ancora} value={value} onValueChange={v=>juntarToque(onValueChange,onChange)?.(String(v))} orientation={resolvida} className="tabs-root"><BaseTabs.List ref={lista} data-aurea-managed="" className={cx("tabs",variant==="secondary"&&"tabs-secondary",variant!=="secondary"&&resolvida!=="vertical"&&justify!=="start"&&`tabs-justify-${justify}`)} aria-label={label??s.tabsLabel} activateOnFocus={activateOnFocus} loopFocus={loopFocus}>{tabs.map(t=><BaseTabs.Tab key={t.id} value={t.id} className="tab" disabled={t.disabled}>{t.label}</BaseTabs.Tab>)}</BaseTabs.List>{tabs.map(t=><BaseTabs.Panel key={t.id} value={t.id} className={panel==="plain"?"tabs-panel":"card card-inset"} tabIndex={0}>{t.content}</BaseTabs.Panel>)}</BaseTabs.Root>}
 // PAGINATION (0.32.0) — a da referência: os NÚMEROS das páginas (32, em cápsula, peso médio), as
 // reticências quando são muitas, "anterior" e "próxima" com a seta, e o resumo opcional à esquerda
 // ("1 a 5 de 50"). A página atual leva o "clarinho" da Aurea — a receita do selo suave (decisão do
@@ -915,7 +928,11 @@ function useBarraDoMeio(aside:React.RefObject<HTMLElement|null>,ligado:boolean){
 }
 /** A ordem dos itens da lateral, numa linha (os ids, os de dentro também): muda quando o app reordena, tira ou põe um item. */
 const ordemDosItens=(items:SidebarEntry[]|undefined):string=>(items??[]).map(e=>e==="separator"?"|":`${e.id}(${ordemDosItens(e.items)})`).join(",");
-export function Sidebar({items,current,collapsed,collapsible,indicator="brand",panel,contrast=false,variant="floating",placement="left",scrollbar="hover",label,header,footer,children,className,onClick,id,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{items?:SidebarEntry[];current?:string;collapsed?:boolean;variant?:SidebarVariant;placement?:SidebarPlacement;scrollbar?:SidebarScrollbar;label?:string;
+export function Sidebar({items,current,collapsed,collapsible,indicator="brand",panel,contrast=false,variant="floating",side,placement:placementAntigo,scrollbar="hover",label,header,footer,children,className,onClick,id,...props}:HTMLAttributes<HTMLElement>&RefAttributes<HTMLElement>&{items?:SidebarEntry[];current?:string;collapsed?:boolean;variant?:SidebarVariant;
+  /** De que lado da tela a lateral mora: `left` (o padrão) ou `right`. O mesmo nome do `Drawer`. */
+  side?:SidebarPlacement;
+  /** @deprecated Use `side`. Continua valendo; com os dois, vale o `side`. */
+  placement?:SidebarPlacement;scrollbar?:SidebarScrollbar;label?:string;
   /** O jeito de recolher (4-A): `icon` (a trilha, o padrão), `capsule` (a trilha em cápsula) ou `offcanvas` (sai da tela).
    *  Dentro de um `Sidebar.Provider`, vem dele. */
   collapsible?:SidebarCollapsible;
@@ -942,6 +959,7 @@ const estado=aninhada?null:doProvedor;
 const recolhida=collapsed??estado?.collapsed??false;
 const forma=collapsible??estado?.collapsible??"icon";
 const meu=useRef<HTMLElement|null>(null);
+const placement=side??placementAntigo??"left";
 useLateralQueDobra(meu,recolhida,forma!=="offcanvas",placement==="right");
 // O `ref` do app continua chegando (em React 19 ele é prop comum, e o `...props` o traria por cima do nosso): os dois são
 // atendidos aqui, como no `TableOfContents`.

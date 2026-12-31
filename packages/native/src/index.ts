@@ -30,7 +30,7 @@ export type {AureaProviderProps, AureaThemeControl} from "./theme.js";
 // rolagem. Ver `barranav.tsx` — e o `BottomNav`, que é quem mede.
 export {BottomNavProvider, useBottomNavSpace} from "./barranav.js";
 
-export {resolverTokens} from "./tokens.js";
+export {resolveTokens, resolverTokens} from "./tokens.js";
 export type {
   AureaBrand, AureaDensity, AureaFontFamilies, AureaFontInput, AureaFontScale, AureaShadow,
   AureaThemeName, AureaTokens,
@@ -38,7 +38,7 @@ export type {
 
 // A fábrica de folhas memoizada por (tema, densidade). Pública porque o consumidor tem o mesmo
 // problema que os componentes daqui — e a medição em aparelho mostrou que ele é real.
-export {criarFolha, comOpacidade} from "./estilos.js";
+export {createStyles, withOpacity, criarFolha, comOpacidade} from "./estilos.js";
 
 export {Text, Heading, Paragraph, Code} from "./text.js";
 export type {
@@ -47,10 +47,13 @@ export type {
   AureaTypographyWeight, AureaTypographyAlign,
 } from "./text.js";
 
-export {Icon, IconRegistryProvider, criarRegistroDeIcones, criarGlifo} from "./icon.js";
+export {
+  Icon, IconRegistryProvider, createIconRegistry, createGlyph, criarRegistroDeIcones, criarGlifo,
+} from "./icon.js";
 export type {
   IconProps, IconName, PhosphorIconName, AureaIconNames, IconWeight, AureaIconComponent, AureaIconRegistry, AureaIcon,
   AureaIconSize,
+  AureaGlyphDrawing, AureaGlyphPath, AureaGlyphCircle, AureaGlyphRect,
   AureaGlifoDesenho, AureaGlifoCaminho, AureaGlifoCirculo, AureaGlifoRetangulo,
 } from "./icon.js";
 
@@ -71,14 +74,14 @@ export type {
 } from "./actions.js";
 
 // ── Lote 2 — o painel, que é só leitura ────────────────────────────────────────────────────
-export {Spinner, Skeleton, Progress, Alert, EmptyState, DataState, ICONE_DA_VARIANTE}
+export {Spinner, Skeleton, Progress, Alert, EmptyState, DataState, ALERT_ICONS, ICONE_DA_VARIANTE}
   from "./feedback.js";
 export type {
   SpinnerProps, SkeletonProps, ProgressProps, AlertProps, EmptyStateProps, DataStateProps,
   AureaSpinnerSize, AureaAlertVariant, AureaDataStateValue, AureaProgressTone,
 } from "./feedback.js";
 
-export {Badge, Chip, Status, Avatar, KPI, formatarContagem} from "./display.js";
+export {Badge, Chip, Status, Avatar, KPI, formatBadgeCount, formatarContagem} from "./display.js";
 export type {
   BadgeProps, ChipProps, StatusProps, AvatarProps, KPIProps, AureaKPIDirection, AureaKPITone, AureaKPIVariant, AureaKPIBar,
   AureaBadgeAnchor, AureaBadgeCategory, AureaBadgeEmphasis, AureaBadgeFit, AureaBadgeSize, AureaBadgeTone,
@@ -88,7 +91,7 @@ export type {
 // As frases visíveis, e o hook que as lê. A tabela é do tamanho do que o alvo nativo desenha —
 // ver o cabeçalho de `strings.ts`, que escreve por que ela NÃO é a da web.
 export {useAureaStrings} from "./theme.js";
-export {defaultStrings, ptBR, gravidadeDoEstado, AUREA_UNIVERSAL_STATES} from "./strings.js";
+export {defaultStrings, ptBR, stateSeverity, gravidadeDoEstado, AUREA_UNIVERSAL_STATES} from "./strings.js";
 export type {AureaStrings, AureaUniversalState} from "./strings.js";
 
 // A pergunta "a pessoa pediu menos movimento?", pública porque o consumidor anima também — e
@@ -115,7 +118,7 @@ export type {
 // lote — o RN não tem `id` nem `htmlFor`.
 export {
   Field, Label, Input, Textarea, Select, Switch, Checkbox, Radio, RadioGroup, SegmentedControl, Form,
-  KeyboardAvoiding, useCampo,
+  KeyboardAvoiding, useField, useCampo,
 } from "./inputs.js";
 export type {
   FieldProps, LabelProps, InputProps, TextareaProps, SelectProps, SwitchProps, CheckboxProps,
@@ -126,7 +129,7 @@ export type {
 // (15/09/2026): o campo não tinha onde encaixar glifo, e `secureTextEntry` esconde a senha sem
 // dar botão para mostrá-la. **Os dois já existiam na web desde 29/08/2026** — a falta era só
 // deste lado, e o desenho daqui é o de lá traduzido, não um desenho novo.
-export {InputGroup, InputGroupAddon, PasswordField, useGrupoDeCampo} from "./inputs.js";
+export {InputGroup, InputGroupAddon, PasswordField, useInputGroup, useGrupoDeCampo} from "./inputs.js";
 export type {InputGroupProps, InputGroupAddonProps, PasswordFieldProps} from "./inputs.js";
 
 // ⚠ `DatePicker` e `PhotoInput` NÃO saem daqui, e é de propósito: eles vivem em
@@ -194,8 +197,10 @@ export type {ComboboxProps, SearchFieldProps, AureaComboboxItem} from "./busca.j
 // O que muda no nativo é quem chama o `Intl` (não há Base UI) e a VOLTA, que a web não precisou
 // escrever: `lerNumero` converte de novo o que a pessoa digitou. Os dois auxiliares são públicos
 // porque o app tem o mesmo problema em toda tela de lançamento.
-export {NumberField, formatarNumero, lerNumero, separadoresDoLocale} from "./numero.js";
-export type {NumberFieldProps, AureaSeparadores, AureaNumberFieldSize} from "./numero.js";
+export {
+  NumberField, formatNumber, parseNumber, localeSeparators, formatarNumero, lerNumero, separadoresDoLocale,
+} from "./numero.js";
+export type {NumberFieldProps, AureaSeparators, AureaSeparadores, AureaNumberFieldSize} from "./numero.js";
 
 // ⚠ O `Image` NÃO é o `Image` do React Native com outra pele: ele **reserva a caixa** antes dos
 // bytes e **cai para um substituto** quando eles não vêm — as duas coisas que a ficha da web
@@ -208,7 +213,7 @@ export type {
 
 // E3 (25/09/2026): onde o `SegmentedControl` e as `Tabs` ficam quando cabem na linha. Só o TIPO:
 // a `FilaRolante` continua fora da porta da frente.
-export type {AureaFilaJustify} from "./rolagem.js";
+export type {AureaRowJustify, AureaFilaJustify} from "./rolagem.js";
 
 // ── 0.32.0, passo 9b — as peças que faltavam no nativo, com a API da web ────────────────────
 // As nove são as do pacote nativo da referência (anatomia, medidas, comportamento), com o que é da

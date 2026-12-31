@@ -202,7 +202,21 @@ function useModoNaRaiz(atributo:string,valor:string|undefined){
     return()=>{if(antes===null)raiz.removeAttribute(atributo);else raiz.setAttribute(atributo,antes);};
   },[atributo,valor]);
 }
-export function AppShell({brand,navigation,navItems,currentNavId,navLabel,topbar,topbarVariant="floating",topbarDivider,topbarTabs,topbarCurrentTab,topbarTabsLabel,topbarTabsEnd,topbarActions,themeToggle=true,topbarBlurred,topbarScrollEffect,layout,sidebarVariant,sidebarScrollbar,sidebarFooter,sidebarCollapsed,sidebarCollapsible,sidebarToggle="edge",sidebarShortcut=true,sidebarIndicator,sidebarPanel,sidebarContrast,defaultSidebarCollapsed,onSidebarCollapsedChange,contentVariant="surface",highContrast,textSize,aside,asideLabel,asideVariant,children,className,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{brand:ReactNode;navigation?:ReactNode;navItems?:SidebarEntry[];currentNavId?:string;navLabel?:string;topbar?:ReactNode;topbarVariant?:HeaderVariant;topbarDivider?:boolean;sidebarVariant?:SidebarVariant;
+export function AppShell({brand,navigation,navItems,currentNavId,navLabel,header,headerVariant,headerDivider,headerTabs,headerCurrentTab,headerTabsLabel,headerTabsEnd,headerActions,headerBlurred,headerScrollEffect,themeToggle=true,
+  topbar:barraAntiga,topbarVariant:varianteAntiga,topbarDivider:fioAntigo,topbarTabs:areasAntigas,topbarCurrentTab:areaAntiga,topbarTabsLabel:nomeAntigo,topbarTabsEnd:pontaAntiga,topbarActions:acoesAntigas,topbarBlurred:embacarAntigo,topbarScrollEffect:rolagemAntiga,layout,sidebarVariant,sidebarScrollbar,sidebarFooter,sidebarCollapsed,sidebarCollapsible,sidebarToggle="edge",sidebarShortcut=true,sidebarIndicator,sidebarPanel,sidebarContrast,defaultSidebarCollapsed,onSidebarCollapsedChange,contentVariant="surface",highContrast,textSize,aside,asideLabel,asideVariant,children,className,...props}:HTMLAttributes<HTMLDivElement>&RefAttributes<HTMLDivElement>&{brand:ReactNode;navigation?:ReactNode;navItems?:SidebarEntry[];currentNavId?:string;navLabel?:string;
+  /** A BARRA DE CIMA com o nome da peça, o `Header` (item 85): o que vai no meio dela. */
+  header?:ReactNode;
+  headerVariant?:HeaderVariant;
+  headerDivider?:boolean;
+  headerTabs?:HeaderTab[];
+  headerCurrentTab?:string;
+  headerTabsLabel?:string;
+  headerTabsEnd?:ReactNode;
+  headerActions?:ReactNode;
+  headerBlurred?:boolean;
+  headerScrollEffect?:"solid"|"compact";
+  /** Os nomes antigos (`topbar…`) continuam valendo, como apelidos; com os dois, vale o `header…`. */
+  topbar?:ReactNode;topbarVariant?:HeaderVariant;topbarDivider?:boolean;sidebarVariant?:SidebarVariant;
   /** O arranjo. **O PADRÃO É `"sidebar"`** (o lote 156, 09/12/2026, a B aprovada pelo Victor): a lateral de canto do alto até
    *  embaixo, a marca no topo dela, o botão de recolher no começo da barra de cima e a chave de tema na ponta. Sem lateral
    *  (nem `navItems`, nem `navigation`, nem `sidebarFooter`), o padrão é `"app"`. Antes do lote 156, o padrão era `"app"` sempre.
@@ -283,7 +297,12 @@ export function AppShell({brand,navigation,navItems,currentNavId,navLabel,topbar
   highContrast?:boolean;
   /** O texto grande no app inteiro (o MNT-30, ADR-0090): cada letra 2 acima e o controle médio a 44. `data-text="lg"` no
    *  `AppShell` e na raiz da página, pela mesma razão do `highContrast`. */
-  textSize?:"md"|"lg"}){const s=useAureaStrings();useModoNaRaiz("data-contrast",highContrast?"high":undefined);useModoNaRaiz("data-text",textSize==="lg"?"lg":undefined);
+  textSize?:"md"|"lg"}){const s=useAureaStrings();
+  const topbar=header??barraAntiga,topbarVariant=headerVariant??varianteAntiga??"floating",topbarDivider=headerDivider??fioAntigo;
+  const topbarTabs=headerTabs??areasAntigas,topbarCurrentTab=headerCurrentTab??areaAntiga,topbarTabsLabel=headerTabsLabel??nomeAntigo;
+  const topbarTabsEnd=headerTabsEnd??pontaAntiga,topbarActions=headerActions??acoesAntigas;
+  const topbarBlurred=headerBlurred??embacarAntigo,topbarScrollEffect=headerScrollEffect??rolagemAntiga;
+  useModoNaRaiz("data-contrast",highContrast?"high":undefined);useModoNaRaiz("data-text",textSize==="lg"?"lg":undefined);
   // O PADRÃO NOVO (o lote 156, a B aprovada pelo Victor em 09/12/2026): a lateral até o topo. Sem nada para a lateral, a de
   // sempre (o SYL-01 de 24/11/2026: sem itens, sem lateral — e no `"sidebar"` a lateral levaria só a marca).
   const nadaNaLateral=navigation==null&&!navItems?.length&&sidebarFooter==null;

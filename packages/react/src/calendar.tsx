@@ -210,11 +210,18 @@ export interface DatePickerBase {
 export type DatePickerProps = DatePickerBase & (
   // `null` é o VAZIO que o app controla (é com ele que se limpa). `undefined` limpa igual DEPOIS de o app ter mandado um
   // valor; sem nunca ter mandado, a peça guarda a escolha.
-  {range?: false; mode?: "date"; value?: Date | null; defaultValue?: Date | null; onChange?: (d: Date) => void} |
-  {range: true; mode?: "date"; value?: DateRange | null; defaultValue?: DateRange | null; onChange?: (r: DateRange) => void} |
+  // `onValueChange` é o nome das outras escolhas; `onChange` continua valendo, como apelido. Com os dois, rodam os dois.
+  {range?: false; mode?: "date"; value?: Date | null; defaultValue?: Date | null; onValueChange?: (d: Date) => void;
+    /** @deprecated Use `onValueChange`. */
+    onChange?: (d: Date) => void} |
+  {range: true; mode?: "date"; value?: DateRange | null; defaultValue?: DateRange | null; onValueChange?: (r: DateRange) => void;
+    /** @deprecated Use `onValueChange`. */
+    onChange?: (r: DateRange) => void} |
   /** `mode="time"` (o lote 139 — o nome do nativo): a HORA, digitada por partes (o `TimeField`), sem calendário. O valor
    *  é um `Date`: a hora e o minuto mudam, o dia fica o do `value` (ou o de hoje). */
-  {range?: false; mode: "time"; value?: Date | null; defaultValue?: Date | null; onChange?: (d: Date) => void});
+  {range?: false; mode: "time"; value?: Date | null; defaultValue?: Date | null; onValueChange?: (d: Date) => void;
+    /** @deprecated Use `onValueChange`. */
+    onChange?: (d: Date) => void});
 
 // A data do formulário pela data LOCAL: `toISOString` passa por UTC e, à noite no Brasil, daria o dia seguinte. O ano vai
 // com quatro algarismos, como no `DateField`: o ano 26 é "0026".
@@ -238,7 +245,7 @@ function useLimpaComUndefined(doApp: unknown, limpar: () => void) {
 }
 /** O `DatePicker mode="time"`: o `TimeField`, com o valor em `Date` como no nativo. O nome do `Field` chega pelo `<label for>`. */
 function HoraDoDatePicker(props: DatePickerProps & {mode: "time"}) {
-  const {value, defaultValue, onChange, locale, disabled, size, name, id, className} = props;
+  const {value, defaultValue, onValueChange, onChange, locale, disabled, size, name, id, className} = props;
   const auto = React.useId(), meuId = id ?? auto;
   const [rotulo, setRotulo] = React.useState<string>();
   React.useLayoutEffect(() => {
@@ -252,11 +259,12 @@ function HoraDoDatePicker(props: DatePickerProps & {mode: "time"}) {
     value={value !== undefined ? horaDe(value) ?? null : undefined} defaultValue={horaDe(defaultValue) ?? null}
     aria-label={props["aria-label"]} aria-labelledby={props["aria-labelledby"] ?? rotulo}
     aria-describedby={props["aria-describedby"]} aria-invalid={props["aria-invalid"]}
-    onChange={h => {
+    onValueChange={h => {
       if (!h) return;
       const [hh, mm] = h.split(":").map(Number);
       const d = new Date(base ?? new Date()); d.setHours(hh, mm, 0, 0);
       if (value === undefined) setInterno(d);
+      onValueChange?.(d);
       onChange?.(d);
     }} />;
 }
@@ -333,12 +341,14 @@ function DataDoDatePicker(props: DatePickerProps) {
         const r: DateRange = cliques.current === 1 || !inicio ? {from: dia, to: undefined}
           : dia < inicio ? {from: dia, to: inicio} : {from: inicio, to: dia};
         if (props.value === undefined) setInterno(r);
+        props.onValueChange?.(r);
         props.onChange?.(r);
         if (cliques.current >= 2) fecharDepois();
       }} />
     : <Calendar {...comum} mode="single" selected={valor as Date | undefined} onSelect={(d: Date | undefined) => {
         if (!d) return;
         if (props.value === undefined) setInterno(d);
+        props.onValueChange?.(d);
         props.onChange?.(d);
         fecharDepois();
       }} />;

@@ -213,10 +213,16 @@
       "description": "The collapse button, anywhere under a provider: next to the page title, inside the sidebar next to the brand, or as a row at the bottom (variant=\"item\", \"Collapse sidebar\"). It carries aria-expanded and aria-controls pointing to the sidebar. Outside a provider it renders nothing."
     },
     {
-      "name": "placement",
+      "name": "side",
       "type": "left | right",
       "default": "left",
       "description": "Which side the sidebar lives on. On the right, the flush variant's line moves to the inner side. It is the AppShell's aside column."
+    },
+    {
+      "name": "placement",
+      "type": "left | right",
+      "default": "left",
+      "description": "Deprecated: use `side`. Still works, as an alias; with both, `side` wins."
     },
     {
       "name": "scrollbar",

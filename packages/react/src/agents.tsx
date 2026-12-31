@@ -271,7 +271,11 @@ export function ToolPermission({tools,onChange,label,className,...props}:HTMLAtt
 // barra posicionada dentro de uma janela de início mínimo e fim máximo).
 
 export type EventSeverity="info"|"success"|"warning"|"danger";
-export interface StreamEvent{id:string;title:ReactNode;time?:ReactNode;severity?:EventSeverity;detail?:ReactNode;group?:string;
+export interface StreamEvent{id:string;title:ReactNode;time?:ReactNode;
+  /** A cor do evento. O mesmo nome das outras peças. */
+  tone?:EventSeverity;
+  /** @deprecated Use `tone`. Continua valendo; com os dois, vale o `tone`. */
+  severity?:EventSeverity;detail?:ReactNode;group?:string;
   /** O lote 152: ainda não lido — o ponto da cor da marca no fim da linha. Quando vários deixam de ser não lidos de uma vez,
    *  uma linha fina desce pela lista e apaga os pontos. */
   unread?:boolean}
@@ -293,7 +297,7 @@ function rolarAteOFim(f:HTMLElement|null){
 function EventItem({e}:{e:StreamEvent}){
   const s=useAureaStrings();
   const nome=React.useId();
-  return <article className="event-item" data-severity={e.severity??"info"} data-unread={e.unread||undefined} data-event-id={e.unread!=null?e.id:undefined} aria-labelledby={nome}>
+  return <article className="event-item" data-severity={e.tone??e.severity??"info"} data-unread={e.unread||undefined} data-event-id={e.unread!=null?e.id:undefined} aria-labelledby={nome}>
     <span className="event-dot" aria-hidden="true"/>
     <div className="event-body">
       <span id={nome}>{e.unread&&<span className="sr-only">{s.notificationUnread} </span>}{e.title}</span>

@@ -49,7 +49,7 @@ import {
   type ViewProps, type ViewStyle,
 } from "react-native";
 import Svg, {Path} from "react-native-svg";
-import {canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom} from "./estilos.js";
+import {juntarAvisos, canto, cantosDeCima, criarFolha, estadoAcessivel, peleDoCartao, peleDoCartaoEscolhido, preenchimento, fundoDeCampo, bordaDeFoco, dentroDaBorda, semAnelDaWeb, marcaDoControle, aroDoEstilo, peleDoSegmento, marcaDoEstilo, contornoDeErro, acentoDoTom} from "./estilos.js";
 import {useFundoEmVolta, useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {marcaHC, useRegraDoAltoContraste} from "./altocontraste.js";
@@ -224,6 +224,8 @@ const folha = criarFolha((t: AureaTokens) => ({
 type ContextoDeCampo = {
   label?: string;
   hint?: string;
+  invalid: boolean;
+  /** @deprecated Nome antigo do `invalid` (item 82, 30/12/2026). Continua valendo. */
   invalido: boolean;
   disabled?: boolean;
   size: AureaFieldSize;
@@ -231,9 +233,12 @@ type ContextoDeCampo = {
 const CampoCtx = React.createContext<ContextoDeCampo | null>(null);
 
 /** O que os controles leem do `Field` acima deles. Público porque um controle novo vai precisar. */
-export function useCampo(): ContextoDeCampo | null {
+export function useField(): ContextoDeCampo | null {
   return React.useContext(CampoCtx);
 }
+
+/** @deprecated Nome antigo do `useField` (item 82, 30/12/2026). Continua valendo. */
+export const useCampo = useField;
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
 // O GRUPO DE CAMPO — a caixa que aceita um glifo na frente e um botão atrás.
@@ -252,14 +257,19 @@ interface ContextoDeGrupo {
   size: AureaFieldSize;
   disabled: boolean;
   /** O campo avisa o grupo quando ganha e perde o foco — no RN não existe `:focus-within`. */
+  onFocusChange: (v: boolean) => void;
+  /** @deprecated Nome antigo do `onFocusChange` (item 82, 30/12/2026). Continua valendo. */
   aoFocar: (v: boolean) => void;
 }
 const GrupoDeCampo = React.createContext<ContextoDeGrupo | null>(null);
 
 /** O grupo em volta do campo, quando existe um. `null` quando o campo está sozinho. */
-export function useGrupoDeCampo(): ContextoDeGrupo | null {
+export function useInputGroup(): ContextoDeGrupo | null {
   return React.useContext(GrupoDeCampo);
 }
+
+/** @deprecated Nome antigo do `useInputGroup` (item 82, 30/12/2026). Continua valendo. */
+export const useGrupoDeCampo = useInputGroup;
 
 export interface FieldProps extends ViewProps {
   label?: string;
@@ -401,7 +411,7 @@ export function Field({
     // Lote 131: a dica continua na tela com o erro, e o leitor ouve as duas, o erro primeiro (a web lê as duas também).
     hint: [invalido && typeof error === "string" ? error : undefined, typeof hint === "string" ? hint : undefined]
       .filter(Boolean).join(". ") || undefined,
-    invalido, disabled, size,
+    invalid: invalido, invalido, disabled, size,
   }), [label, hint, error, invalido, disabled, size]);
 
   return (
@@ -784,7 +794,7 @@ export function InputGroup({size, disabled, children, style, testID, ...rest}: I
   // O contexto muda de identidade a cada render se for objeto literal, e isso re-renderiza todo
   // campo de todo formulário a cada tecla. Mesma memoização do `Field`.
   const ctx = React.useMemo<ContextoDeGrupo>(
-    () => ({size: tam, disabled: inativo, aoFocar: setFocado}),
+    () => ({size: tam, disabled: inativo, onFocusChange: setFocado, aoFocar: setFocado}),
     [tam, inativo],
   );
 
@@ -1598,6 +1608,9 @@ export interface SegmentedControlProps extends ViewProps {
      *  muda — o rolo do número do `KPI`, em vez de as letras trocarem. Com menos movimento, de uma vez. */
     rollingBadge?: boolean}>;
   value?: string;
+  /** Chamado com o segmento escolhido. O mesmo nome das outras escolhas, e o da web. */
+  onValueChange?: (v: string) => void;
+  /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
   onChange?: (v: string) => void;
   /** Nome do grupo para o leitor de tela. */
   label?: string;
@@ -1640,9 +1653,10 @@ export type AureaSegmentedControlSelectedStyle = "current" | "neutral" | "contra
  * `radio` por segmento, e o estado `selected` em quem está escolhido.
  */
 export function SegmentedControl({
-  items, value, onChange, label, disabled, justify, fullWidth, selectedStyle, size = "md", wrap, orientation = "horizontal",
+  items, value, onValueChange, onChange: onChangeAntigo, label, disabled, justify, fullWidth, selectedStyle, size = "md", wrap, orientation = "horizontal",
   style, ...rest
 }: SegmentedControlProps) {
+  const onChange = juntarAvisos(onValueChange, onChangeAntigo);
   const t = useAureaTokens();
   const s = folha(t);
   const pele = peleDoSegmento(t, selectedStyle);
@@ -1795,6 +1809,9 @@ export const indicadorDaEscolhida = (t: AureaTokens) => (
 export interface SelectProps {
   items: Array<{value: string; label: string; disabled?: boolean}>;
   value?: string;
+  /** Chamado com o item escolhido. O mesmo nome das outras escolhas, e o da web. */
+  onValueChange?: (v: string) => void;
+  /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
   onChange?: (v: string) => void;
   placeholder?: string;
   disabled?: boolean;
@@ -1825,8 +1842,9 @@ export interface SelectProps {
  * O `Combobox` usa `FlatList` e aceita busca remota.
  */
 export function Select({
-  items, value, onChange, placeholder, disabled, size, chevron = "caret-down", style, testID,
+  items, value, onValueChange, onChange: onChangeAntigo, placeholder, disabled, size, chevron = "caret-down", style, testID,
 }: SelectProps) {
+  const onChange = juntarAvisos(onValueChange, onChangeAntigo);
   const t = useAureaTokens();
   // ADR-0078: dentro de uma superfície branca o campo volta ao cinza.
   const naSuperficie = useNaSuperficie();

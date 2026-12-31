@@ -12,7 +12,7 @@
 // quando diminui, com a mola firme. O que se digita não rola (a pessoa vê o que escreveu). Com menos movimento, troca.
 import React from "react";
 import {cx, controlesQueRecebemOErro} from "./internal.js";
-import {peleDoEixo, type Responsive} from "./pure.js";
+import {juntarToque, peleDoEixo, type Responsive} from "./pure.js";
 import {molaDoToken, podeAnimar} from "./vida-client.js";
 import type {FieldSize} from "./markup.js";
 
@@ -395,7 +395,10 @@ export interface DateFieldProps extends Comum {
   /** A data. Controlado: quem guarda é a tela. `null` = vazio. */
   value?: Date | null;
   defaultValue?: Date | null;
-  /** Chamado com a data quando as três partes estão preenchidas, e com `null` quando alguma é apagada. */
+  /** Chamado com a data quando as três partes estão preenchidas, e com `null` quando alguma é apagada. O mesmo nome
+   *  das outras escolhas. */
+  onValueChange?: (date: Date | null) => void;
+  /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
   onChange?: (date: Date | null) => void;
 }
 const daData = (d: Date | null | undefined): Valores => d ? {day: d.getDate(), month: d.getMonth() + 1, year: d.getFullYear()} : {};
@@ -419,8 +422,9 @@ export function DateField(props: DateFieldProps) {
     // ENQUANTO SE DIGITA, a tela guarda o que a pessoa escreveu: o mês e o ano que estão nela podem ser os de antes (o
     // "31" por cima de 15/04 descia para 30, e o "29/02/2024" por cima de 2026 para 28). O app e o formulário recebem
     // sempre uma data que existe; o dia se acerta com o ano inteiro, ao sair do campo ou na primeira seta.
-    escrever(digitando && !fechouOAno ? v : existe, digitando, avisa && props.onChange ? agora : undefined);
-    if (avisa) props.onChange?.(agora ? dataDe(existe.year!, existe.month!, existe.day!) : null);
+    const avisar = juntarToque(props.onValueChange, props.onChange);
+    escrever(digitando && !fechouOAno ? v : existe, digitando, avisa && avisar ? agora : undefined);
+    if (avisa) avisar?.(agora ? dataDe(existe.year!, existe.month!, existe.day!) : null);
   };
   return <CampoPorPartes hora={false} valores={tela} algarismos={algarismos} aoMudar={mudar} aoEntrar={entrar}
     aoSairDoCampo={sair} campo={campo} props={props} />;
@@ -432,6 +436,8 @@ export interface TimeFieldProps extends Comum {
   value?: string | null;
   defaultValue?: string | null;
   /** Chamado com `hh:mm` quando a hora e o minuto estão preenchidos, e com `null` quando algum é apagado. */
+  onValueChange?: (time: string | null) => void;
+  /** @deprecated Use `onValueChange`. Continua valendo; com os dois, rodam os dois. */
   onChange?: (time: string | null) => void;
   /** Força o relógio de 12 horas (com AM/PM) ou o de 24. Padrão: o da língua. */
   hourCycle?: 12 | 24;
@@ -477,8 +483,9 @@ export function TimeField(props: TimeFieldProps) {
   if (("dayPeriod" in tela) !== em12) refazer(v => noRelogio(v, em12));
   const mudar = (v: Valores, digitando: boolean) => {
     const agora = texto(v), avisa = agora !== null || texto(tela) !== null;
-    escrever(v, digitando, avisa && props.onChange && (agora || !limparSempre) ? agora : undefined);
-    if (avisa) props.onChange?.(agora);
+    const avisar = juntarToque(props.onValueChange, props.onChange);
+    escrever(v, digitando, avisa && avisar && (agora || !limparSempre) ? agora : undefined);
+    if (avisa) avisar?.(agora);
   };
   return <CampoPorPartes hora hora12={props.hourCycle ? props.hourCycle === 12 : undefined} valores={tela}
     algarismos={algarismos} aoMudar={mudar} aoEntrar={entrar} aoSairDoCampo={sair} campo={campo} props={{...props, locale}} />;

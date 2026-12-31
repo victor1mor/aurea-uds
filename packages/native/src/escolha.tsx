@@ -828,6 +828,9 @@ export interface TagGroupProps {
   label: React.ReactNode;
   labelHidden?: boolean;
   description?: React.ReactNode;
+  /** A frase de erro. O mesmo nome do `Field`, e o da web. */
+  error?: React.ReactNode;
+  /** @deprecated Use `error`. Continua valendo; com os dois, vale o `error`. */
   errorMessage?: React.ReactNode;
   items: readonly AureaTagItem[];
   selectionMode?: AureaTagGroupSelectionMode;
@@ -941,9 +944,10 @@ function VistoDaEtiqueta({ligado, cor, icons}: {ligado: boolean; cor: string; ic
 }
 
 export function TagGroup({
-  label, labelHidden, description, errorMessage, items, selectionMode = "none", selectedKeys,
+  label, labelHidden, description, error, errorMessage: errorMessageAntigo, items, selectionMode = "none", selectedKeys,
   defaultSelectedKeys, onSelectionChange, onRemove, size = "md", variant = "default", icons, style, testID,
 }: TagGroupProps) {
+  const errorMessage = error ?? errorMessageAntigo;
   const t = useAureaTokens();
   useRegraDoAltoContraste();
   const s = folha(t);

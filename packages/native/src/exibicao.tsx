@@ -457,7 +457,9 @@ export interface ScrollShadowProps {
   /** Sem isto, sai do `horizontal` do rolador, como na referência. */
   orientation?: AureaScrollShadowOrientation;
   visibility?: AureaScrollShadowVisibility;
-  /** `false` tira os fios. */
+  /** `true` tira os fios. O mesmo nome das outras peças. */
+  disabled?: boolean;
+  /** @deprecated Use `disabled` (o contrário deste). Continua valendo; com os dois, vale o `disabled`. */
   isEnabled?: boolean;
   /** Padrão: `surface`. */
   variant?: AureaScrollShadowVariant;
@@ -499,8 +501,9 @@ const AVISO_DE_ROLAGEM = 16;
  * aviso dele vive no motor, e não há como chamá-lo daqui.
  */
 export function ScrollShadow({
-  children, orientation, visibility = "auto", isEnabled = true, variant = "surface", style, testID,
+  children, orientation, visibility = "auto", disabled, isEnabled: isEnabledAntigo, variant = "surface", style, testID,
 }: ScrollShadowProps) {
+  const isEnabled = disabled === undefined ? isEnabledAntigo ?? true : !disabled;
   const t = useAureaTokens();
   const s = folha(t);
   const reduzir = useReduceMotion();
@@ -596,7 +599,9 @@ export function ScrollShadow({
 
 export interface SkeletonGroupProps {
   children?: React.ReactNode;
-  /** `false` troca todos os esqueletos de dentro pelo conteúdo deles. Padrão: `true`. */
+  /** `false` troca todos os esqueletos de dentro pelo conteúdo deles. Padrão: `true`. O mesmo nome do `Button`. */
+  loading?: boolean;
+  /** @deprecated Use `loading`. Continua valendo; com os dois, vale o `loading`. */
   isLoading?: boolean;
   /**
    * Some o grupo inteiro quando `isLoading` é `false` — para o grupo feito só de esqueletos, cujas
@@ -617,8 +622,9 @@ export interface SkeletonGroupProps {
  * vez de cada uma no tempo em que montou. `SkeletonGroup.Item` é o próprio `Skeleton` — o nome existe porque a referência o tem.
  */
 function SkeletonGroupRaiz({
-  children, isLoading = true, isSkeletonOnly = false, animation = "pulse", style, testID,
+  children, loading, isLoading: isLoadingAntigo, isSkeletonOnly = false, animation = "pulse", style, testID,
 }: SkeletonGroupProps) {
+  const isLoading = loading ?? isLoadingAntigo ?? true;
   // O lote 150: um relógio só, e cada caixa lê a sua fase — a onda (a de baixo um pouco depois da de cima, como a web).
   const fase = useFaseDoEsqueleto(isLoading && animation === "pulse");
   const contador = React.useRef(0);
@@ -670,7 +676,10 @@ let pressionavelAnimado: ReturnType<typeof criarPressionavel> | null = null;
 
 export interface PressableFeedbackProps extends Omit<PressableProps, "children" | "style" | "disabled"> {
   children?: React.ReactNode;
-  /** Desliga o toque: anunciado como desligado e apagado (a `REACAO_AO_TOQUE` inerte da Aurea). */
+  /** Desliga o toque: anunciado como desligado e apagado (a `REACAO_AO_TOQUE` inerte da Aurea). O mesmo nome das outras
+   *  peças. */
+  disabled?: boolean;
+  /** @deprecated Use `disabled`. Continua valendo; com os dois, vale o `disabled`. */
   isDisabled?: boolean;
   /**
    * `false` tira a escala da raiz — para pôr a `PressableFeedback.Scale` num filho. `"disable-all"`
@@ -697,9 +706,10 @@ export interface PressableFeedbackProps extends Omit<PressableProps, "children" 
  * o `check 43`). O que vai dentro é conteúdo.
  */
 function PressableFeedbackRaiz({
-  children, isDisabled = false, animation = true, scale = ESCALA_PRESSIONADA, style,
+  children, disabled, isDisabled: isDisabledAntigo, animation = true, scale = ESCALA_PRESSIONADA, style,
   onLayout, onPressIn, onPressOut, accessibilityRole, accessibilityState, ...resto
 }: PressableFeedbackProps) {
+  const isDisabled = disabled ?? isDisabledAntigo ?? false;
   const s = folha(useAureaTokens());
   const reduzir = useReduceMotion();
   const [pressionado, setPressionado] = React.useState(false);

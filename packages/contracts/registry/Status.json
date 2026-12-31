@@ -63,10 +63,16 @@
   },
   "props": [
     {
-      "name": "variant",
+      "name": "tone",
       "type": "neutral | online | offline | busy | away | running | success | warning | danger | info",
       "default": "neutral",
       "description": "Which condition, and therefore which dot. The operational names (online/busy/away) and the semantic ones (success/warning/danger) map to the same theme-aware tokens — pick the vocabulary of your domain."
+    },
+    {
+      "name": "variant",
+      "type": "neutral | online | offline | busy | away | running | success | warning | danger | info",
+      "default": "neutral",
+      "description": "Deprecated: use `tone`. Still works, as an alias; with both, `tone` wins."
     },
     {
       "name": "children",

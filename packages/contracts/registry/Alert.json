@@ -68,10 +68,16 @@
   },
   "props": [
     {
+      "name": "tone",
+      "type": "neutral | info | success | warning | danger | accent",
+      "default": "neutral",
+      "description": "Tone and, with it, the live region: `danger` renders role=\"alert\", which interrupts the screen reader; the others render role=\"status\", which waits for a pause. `neutral` (the default) paints the icon and the title in the text color. `accent` uses Aurea's link color. The state color paints the icon and the title, on the card surface. Color is never the only signal — what carries the meaning is the text. `brand` is the same notice as `accent`, which still works, as an alias."
+    },
+    {
       "name": "variant",
       "type": "neutral | info | success | warning | danger | accent",
       "default": "neutral",
-      "description": "Tone and, with it, the live region: `danger` renders role=\"alert\", which interrupts the screen reader; the others render role=\"status\", which waits for a pause. `neutral` (the default) paints the icon and the title in the text color. `accent` uses Aurea's link color. The state color paints the icon and the title, on the card surface. Color is never the only signal — what carries the meaning is the text."
+      "description": "Deprecated: use `tone`. Still works, as an alias; with both, `tone` wins."
     },
     {
       "name": "title",
