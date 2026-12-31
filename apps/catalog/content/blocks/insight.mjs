@@ -2,7 +2,10 @@ import {createElement as h, useState} from "react";
 import {Card, KPI, Badge, Button, IconButton, Status, Timeline, DataList, Avatar, Alert, CodeBlock,
   MessageList, InvocationPanel, HumanApproval, Toolbar, ToolbarButton,
   TreeView, Table, Progress, SegmentedControl, Select, EmptyState,
-  HealthMatrix, Field, Range, MediaPlayer} from "../../../../packages/react/dist/index.js";
+  HealthMatrix, Field, Slider, MediaPlayer, Text} from "../../../../packages/react/dist/index.js";
+// Desde o V27-60 (30/12/2026) as oito telas de operação são telas de produto no MOLDE DAS RECEITAS: o mesmo cabeçalho, corpo,
+// coluna e rodapé, na caixa que cresce (ADR-0081). As medidas de corte da caixa antiga, de altura fixa, saíram com elas.
+import {Tela, Propriedades, Grupo, Numero} from "../recipes/_tela.mjs";
 // Subpath próprio e peer OPCIONAL — o `Chart` não sai do barril de propósito (Lote 3), e o
 // `DataGrid` também tem o seu (Fase 9, motor `@tanstack/react-table`).
 import {Chart} from "../../../../packages/react/dist/chart.js";
@@ -73,29 +76,21 @@ export function runSession(state) {
   const e = ESTADO[state];
   const acoes = runActions(state);
   const encerrada = RUN.terminalStates.includes(state) || state === "interrupted";
-  // `--space-2` e não o `stack` de `--space-4` dos outros blocos: são SEIS regiões numa caixa de
-  // altura fixa, e o degrau menor é o que faz a barra de ações caber acima da dobra.
-  // A medição de 09/08 (496 com `--space-4`, 447 com `--space-3`) usava a régua ERRADA: comparava
-  // contra os 457 da caixa do demo, e a caixa gasta 53px com as abas *Preview/Code* mais 48 de
-  // `padding` do painel. O vão real é **354**, medido em 10/08 a 1440×761, e com 447 o painel
-  // ROLAVA — que é o que a ADR-0002 existe para não acontecer. Daqui saem os 4px por vão.
-  return h("div", {style: {display: "grid", gap: "var(--space-2)", width: "min(680px,100%)"}},
-    regiao("Run", h("div", {style: between},
-      h("strong", null, "run_8f21 · tokenise raw radii"),
-      h(Status, e.state ? {state: e.state} : {variant: e.variant}, e.label))),
-    // UM turno, e não dois. Medido em 10/08/2026, quando o I2 achou que a régua da conferência
-    // do I1 estava errada: a caixa do demo tem 457px, mas 53 são as abas *Preview/Code* e 48 são
-    // o `padding` do painel — o vão real é 354, não 457. Com dois turnos e dois passos a
-    // composição dava 447 e o painel ROLAVA, que é o que a ADR-0002 existe para não acontecer.
-    // O turno que ficou é o do agente: o do humano repetia o que o cabeçalho já diz
-    // ("tokenise raw radii"), e o do agente é a única frase que não está em nenhum outro lugar.
-    h(MessageList, {label: "Turns", messages: [
+  return h(Tela, {icone: "terminal-window", trilha: ["Runs"], id: "run_8f21", titulo: "Tokenise raw radii",
+    estado: regiao("Run", h(Status, e.state ? {state: e.state} : {variant: e.variant}, e.label)),
+    propriedades: [["clock", "Started 09:12"]],
+    lado: [
+      regiao("Checkpoint", Propriedades({titulo: "Checkpoint", itens: [
+        {term: "Resume from", value: "turn 2 · tool call 2 · 09:13:41"}]})),
+      regiao("Receipt", Propriedades({titulo: "Receipt", itens: [
+        {term: "Run", value: "run_8f21"},
+        ...(encerrada ? [{term: "Outcome", value: e.label}] : [])]}))],
+    rodape: "Interrupting never erases the receipt.",
+    rodapeAcoes: acoes.length ? regiao("Actions", h(Toolbar, {label: "Run actions"},
+      ...acoes.map(a => h(ToolbarButton, {key: a, variant: a === "cancel" ? "ghost" : "outline"}, ACAO[a] ?? a)))) : null},
+    h(Grupo, {titulo: "Turns", contorno: true}, h(MessageList, {label: "Turns", messages: [
       {id: "2", author: "Agent", time: "09:13", body: "Two files, four values. Writing the first now.",
-        avatar: {fallback: "AG"}}]}),
-    // Sem `input`: o primeiro passo já nomeia o arquivo, e a caixa do demo tem altura FIXA
-    // (ADR-0002). Medido em 10/08: com ele a composição dava 588px numa caixa de 457 e a
-    // barra de ações — que é a região que este item existe para mostrar — ficava abaixo da
-    // dobra, dentro do painel rolável. Cortar o repetido é mais barato que rolar para ver.
+        avatar: {fallback: "AG"}}]})),
     h(InvocationPanel, {title: "write_file", running: state === "running",
       steps: [
         {id: "1", label: "read_file", detail: "aurea.css · 86 KB", state: "done"},
@@ -105,17 +100,7 @@ export function runSession(state) {
       title: "Write to the repository", risk: "medium",
       description: "The run wants to change a tracked file.",
       details: [{term: "File", value: "packages/core/src/aurea.css"}, {term: "Replacements", value: "4"}],
-      deadline: "09:20"}) : null,
-    // Ponto de retomada e recibo LADO A LADO: são duas linhas curtas, e empilhadas elas faziam
-    // a composição passar 18px da caixa depois da escala de letra da 0.8.8.
-    h("div", {style: {display: "grid", gridTemplateColumns: "3fr 2fr", gap: "var(--space-3)", alignItems: "start"}},
-      regiao("Checkpoint", h(DataList, {items: [
-        {term: "Resume from", value: "turn 2 · tool call 2 · 09:13:41"}]})),
-      regiao("Receipt", h(DataList, {items: [
-        {term: "Run", value: "run_8f21"},
-        ...(encerrada ? [{term: "Outcome", value: e.label}] : [])]}))),
-    acoes.length ? regiao("Actions", h(Toolbar, {label: "Run actions"},
-      ...acoes.map(a => h(ToolbarButton, {key: a, variant: a === "cancel" ? "ghost" : "outline"}, ACAO[a] ?? a)))) : null);
+      deadline: "09:20"}) : null);
 }
 
 // ── I2 · ReviewCompare — a composição do PLANO-1.0 §12 ───────────────────────
@@ -218,21 +203,17 @@ export function reviewCompare(state) {
   // é lista, não sequência. O motivo é de teclado — em `testing` as duas existem juntas, e
   // quem tabula chegaria em "Approve" antes de ler o resultado dos testes. Decidir antes da
   // evidência é exatamente o que "test result is announced" existe para evitar.
-  return h("div", {style: {display: "grid", gap: "var(--space-3)", width: "min(680px,100%)"}},
-    regiao("Change", h("div", {style: between},
-      h("div", null,
-        h("strong", null, "aurea.css"),
-        // `div` e não `p`: `.hint` não zera margem, e um `p` aqui pediria estilo em linha
-        // para desfazer o que o navegador põe. Menos código é não criar o problema.
-        h("div", {className: "hint"}, "v12 → working copy · from run_8f21")),
-      h(Status, {variant: e.variant}, e.label))),
-    regiao("Comparison",
-      h(CodeBlock, {language: "diff"}, DIFF),
-      h("div", {className: "hint"}, `${conta("+")} added · ${conta("-")} removed`)),
-    t ? regiao("Test result", h(Alert, {variant: t.variant}, t.text)) : null,
-    acoes.length ? regiao("Decision", h(Toolbar, {label: "Review decision"},
-      ...acoes.map(a => h(ToolbarButton, {key: a, variant: a === "reject" ? "ghost" : "outline"}, ACAO_REVIEW[a] ?? a)))) : null,
-    r ? regiao("Receipt", h(DataList, {items: r})) : null);
+  return h(Tela, {icone: "git-diff", trilha: ["Changes", "run_8f21"], titulo: "aurea.css",
+    estado: regiao("Change", h(Status, {variant: e.variant}, e.label)),
+    propriedades: [["git-branch", "v12 → working copy"]],
+    lado: r ? regiao("Receipt", Propriedades({titulo: "Receipt", itens: r})) : null,
+    rodape: "Nothing changes before the difference has been seen.",
+    rodapeAcoes: acoes.length ? regiao("Decision", h(Toolbar, {label: "Review decision"},
+      ...acoes.map(a => h(ToolbarButton, {key: a, variant: a === "reject" ? "ghost" : "outline"}, ACAO_REVIEW[a] ?? a)))) : null},
+    regiao("Comparison", h("div", {style: {display: "grid", gap: "var(--space-2)"}},
+      h(CodeBlock, {language: "diff", filename: "aurea.css"}, DIFF),
+      h(Text, {type: "body-sm", tone: "muted"}, `${conta("+")} added · ${conta("-")} removed`))),
+    t ? regiao("Test result", h(Alert, {variant: t.variant}, t.text)) : null);
 }
 
 // ── I3 · ResourceWorkbench — a composição do PLANO-1.0 §12 ───────────────────
@@ -302,61 +283,48 @@ export function resourceWorkbench(state) {
   const e = ESTADO_WORK[state];
   const fila = FILA[state];
   const acoes = workbenchActions(state);
-  // Duas colunas na primeira faixa porque é o que um workbench É — a árvore de onde vem, e a
-  // lista do que tem lá dentro, lado a lado. Empilhá-las gastaria ~110px de altura num vão de
-  // 354 que precisa acomodar SEIS regiões; o I1 mostrou o que acontece quando não cabe.
-  // 880 e não os 680 dos outros blocos, e o número saiu de uma medição, não de gosto: o core
-  // declara `.table { min-width:720px }` (linha 460), então uma tabela numa coluna mais estreita
-  // que isso TRANSBORDA. Medido em 10/08: com o bloco a 680 e a grade `1fr 2fr`, a coluna da
-  // tabela dava 445px e a coluna `State` — que é onde o `Status` de cada recurso mora — ficava
-  // FORA da tela, cortada. O painel do demo mede 904 e sobram 856 depois do `padding`, então a
-  // coluna da árvore fica em `7rem` (112px): 856 - 112 - 12 de vão = **732**, que é o primeiro
-  // valor acima dos 720 exigidos. Com 140px a tabela ainda vazava 16px da própria coluna —
-  // invisível nesta largura, e é exatamente o tipo de coisa que quebra na próxima.
-  return h("div", {style: {display: "grid", gap: "var(--space-2)", width: "min(880px,100%)"}},
-    h("div", {style: {display: "grid", gridTemplateColumns: "7rem 1fr", gap: "var(--space-3)", alignItems: "start"}},
-      // Rótulos curtos, e é medição e não estilo: `.tree-label` corta com reticências (mesmo
-      // desenho do `.sidebar-label`), e num nó filho sobram 48px. "Typography" pede 73 e saía
-      // "Typo…". Alargar a coluna não é saída: a tabela já exige 720 dos 856 disponíveis, e os
-      // 137 que o rótulo inteiro pediria deixariam a tabela 13px curta. Quem cede é o conteúdo.
-      h(TreeView, {label: "Workspace", defaultExpandedIds: ["brand"], items: [
+  // A árvore de onde vem, a prévia e a procedência ficam na coluna; o que tem lá dentro e a fila, no corpo. O estado da
+  // tela é o do cabeçalho e o de cada arquivo está na tabela. "conflict requires preview": o conflito se explica NA PRÉVIA.
+  return h(Tela, {icone: "folder-open", trilha: ["Shared workspace"], titulo: "Brand",
+    estado: h(Status, {variant: e.variant}, e.label),
+    lado: [
+      Secao("Folders", h(TreeView, {label: "Workspace", defaultExpandedIds: ["brand"], items: [
         {id: "brand", label: "Brand", children: [
           {id: "mark", label: "Marks"},
-          {id: "type", label: "Type"}]}]}),
-      h(Table, {fit: true, caption: "Resources"},
-        h("thead", null, h("tr", null, h("th", null, "Name"), h("th", null, "Size"), h("th", null, "State"))),
-        h("tbody", null,
-          h("tr", null, h("td", null, "brand-mark.svg"), h("td", null, "12 KB"),
-            h("td", null, h(Status, {variant: e.variant}, e.label))),
-          h("tr", null, h("td", null, "wordmark.svg"), h("td", null, "9 KB"),
-            h("td", null, h(Status, {variant: "success"}, "Verified")))))),
-    // "conflict requires preview": é AQUI que o conflito se explica, e é por isso que ele não
-    // vira só um recado na fila. Quem vai escolher entre substituir e manter os dois precisa
-    // ver o que está prestes a sobrescrever, no mesmo lugar em que vê o que chegou.
-    // Prévia e procedência lado a lado, e a razão é medida: empilhadas a composição dava 365
-    // num vão de 354 e o painel ROLAVA. As duas falam do MESMO recurso selecionado — o que ele
-    // é, e de onde veio —, então a segunda coluna não é economia disfarçada de desenho.
-    // Em `conflict` a prévia cresce e passa a mandar na faixa; é o único estado em que isso
-    // acontece, e ali a barra de ações tem UM botão só, então sobra altura para ela.
-    h("div", {style: {display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)", alignItems: "start"}},
-      regiao("Preview",
-        h("strong", null, "brand-mark.svg"),
-        h("div", {className: "hint"}, "SVG · 12 KB · 512×512"),
+          {id: "type", label: "Typography"}]}]})),
+      regiao("Preview", h("div", {style: {display: "grid", gap: "var(--space-2)"}},
+        h(Text, {type: "body-sm", weight: "semibold"}, "brand-mark.svg"),
+        h(Text, {type: "body-sm", tone: "muted"}, "SVG · 12 KB · 512×512"),
         state === "conflict"
           ? h(Alert, {variant: "warning", title: "Name already taken"}, "Shared/Brand/Marks holds a 9 KB file with this name, changed 11:02.")
-          : null),
-      regiao("Provenance", h(DataList, {items: PROCEDENCIA}))),
-    regiao("Transfer queue", fila
-      ? h("div", null,
-          // A frase carrega FASE e PORCENTAGEM, e é ela que cumpre a cláusula: barra sozinha
-          // não é anúncio, é desenho — quem lê por leitor de tela precisa do texto.
+          : null)),
+      regiao("Provenance", Propriedades({titulo: "Provenance", itens: PROCEDENCIA}))],
+    rodape: "Resuming checks the checksum first.",
+    rodapeAcoes: acoes.length ? regiao("Actions", h(Toolbar, {label: "Workbench actions"},
+      ...acoes.map(a => h(ToolbarButton, {key: a, variant: a === "pause" ? "ghost" : "outline"}, ACAO_WORK[a] ?? a)))) : null},
+    h(Table, {fit: true, caption: "Resources"},
+      h("thead", null, h("tr", null, h("th", null, "Name"), h("th", null, "Size"), h("th", null, "State"))),
+      h("tbody", null,
+        h("tr", null, h("td", null, "brand-mark.svg"), h("td", null, "12 KB"),
+          h("td", null, h(Status, {variant: e.variant}, e.label))),
+        h("tr", null, h("td", null, "wordmark.svg"), h("td", null, "9 KB"),
+          h("td", null, h(Status, {variant: "success"}, "Verified"))))),
+    regiao("Transfer queue", h(Grupo, {titulo: "Transfer queue"}, fila
+      ? h("div", {style: {display: "grid", gap: "var(--space-2)"}},
+          // A frase carrega FASE e PORCENTAGEM: a barra sozinha não é anúncio, é desenho.
           h("div", {style: between}, h("span", null, "brand-mark.svg"),
-            h("span", {className: "hint"}, `${fila.fase} · ${fila.pct}%`)),
+            h(Text, {type: "body-sm", tone: "muted"}, `${fila.fase} · ${fila.pct}%`)),
           h(Progress, {value: fila.pct, label: `${fila.fase} brand-mark.svg`}))
-      : h("div", {className: "hint"}, "Nothing in flight.")),
-    acoes.length ? regiao("Actions", h(Toolbar, {label: "Workbench actions"},
-      ...acoes.map(a => h(ToolbarButton, {key: a, variant: a === "pause" ? "ghost" : "outline"}, ACAO_WORK[a] ?? a)))) : null);
+      : h(Text, {type: "body-sm", tone: "muted"}, "Nothing in flight."))));
 }
+
+// Um grupo da coluna com o título pequeno em cima, para o que não é lista de propriedades.
+// Uma barra de ações dentro de uma coluna fica do tamanho dos botões dela, e não da largura toda (a queixa da "barra larga
+// com um botão só").
+const Justa = barraDeAcoes => h("div", {style: {justifySelf: "start", maxInlineSize: "100%"}}, barraDeAcoes);
+
+const Secao = (titulo, ...filhos) => h("div", {style: {display: "grid", gap: "var(--space-2)"}},
+  h(Text, {type: "body-xs", tone: "muted", weight: "semibold"}, titulo), ...filhos);
 
 // ── I4 · AnalyticsWorkbench — a composição do PLANO-1.0 §12 ──────────────────
 // OITO regiões, o dobro do I2 (`applicationPatterns.patterns.AnalyticsWorkbench.regions`
@@ -421,31 +389,18 @@ export function analyticsWorkbench(state) {
   const r = RECADO[state];
   const acoes = analyticsActions(state);
   const vazio = state === "empty";
-  // `--chart-h` em 7rem: o gráfico do core mede 220px por default, e com ele a composição
-  // passava do vão do painel antes mesmo da tabela entrar. A válvula existe no core desde este
-  // item, no mesmo idioma de `--qr-size` e `--datagrid-max-h`. `7rem` porque é a altura do KPI
-  // ao lado — a faixa mede o maior dos dois, então passar disso é altura comprada e não usada.
-  //
-  // 0.32.0: o vão entre as faixas passou de 8 para 6. O controle segmentado ganhou a medida da
-  // referência (40, era 36), a faixa de cima cresceu 4 e a composição passou 2 da caixa (o
-  // `catalog-sweep` pegou: 352 numa caixa de 350). Medido: 40 + 128 + 144 + 16 e três vãos. A faixa
-  // do KPI mede 128 (8rem), e não os 7rem do gráfico: quem manda nela é o KPI.
-  return h("div", {style: {display: "grid", gap: "calc(var(--space-1) + var(--space-05))", width: "min(880px,100%)", "--chart-h": "7rem"}},
-    // Os quatro controles numa faixa só. Cada um é a sua região do contrato — não é um
-    // agrupamento de conveniência, é o que cabe numa caixa de altura fixa (ADR-0002).
-    // `--space-2` e sem piso de largura nos dois `Select`: com a escala de letra da 0.8.8 a
-    // faixa pedia 866 num vão de 824 e o Export caía para a segunda linha (+32px na caixa). O
-    // `Select` da 0.8.10 abraça o próprio texto, então o `9rem` de antes só somava vazio.
+  // Os controles numa faixa, cada um a sua região do contrato; o número ao lado da curva; e a mesma curva em tabela, com os
+  // sete dias inteiros. "export records scope and freshness": os dois no RÓTULO do botão, no canto do cabeçalho.
+  return h(Tela, {icone: "chart-line", trilha: ["Analytics"], titulo: "Agent runs",
+    acoes: regiao("Export", h(Button, {variant: "outline", size: "sm"}, "Export 30d · 09:41")),
+    rodape: h("span", {role: "group", "aria-label": "Annotations"},
+      "2 annotations · Thu 09:20 model swap · Sat 00:00 weekend")},
     h("div", {style: {...row, gap: "var(--space-2)"}},
       regiao("Time range",
         h("div", {style: row},
           h(SegmentedControl, {label: "Time range", value: "30d", onChange: () => {}, items: [
             {value: "7d", label: "7d"}, {value: "30d", label: "30d"}, {value: "90d", label: "90d"}]}),
           h(Status, e.state ? {state: e.state} : {variant: e.variant}, e.label),
-          // 22/10/2026, a fonte nova (ADR-0077): a Inter é mais larga que a Atkinson no tamanho do texto, e a faixa
-          // passou a pedir 761 num vão de 766 — no Windows coube por 5, no Linux da CI o Export desceu (+40 numa caixa
-          // de 350). O "Refresh" vira botão só de ícone, com o mesmo nome para o leitor de tela (o teste o acha por ele):
-          // medido, a faixa volta a ter folga de ~50.
           ...acoes.map(a => a === "refresh"
             ? h(IconButton, {key: a, icon: "arrow-clockwise", label: "Refresh", variant: "outline", size: "sm"})
             : h(Button, {key: a, variant: "outline", size: "sm"}, a)))),
@@ -454,38 +409,14 @@ export function analyticsWorkbench(state) {
           h("option", {value: "all"}, "All spaces"), h("option", {value: "brand"}, "Brand")))),
       regiao("Segments", h("div", null,
         h(Select, {defaultValue: "all", "aria-label": "Segment"},
-          h("option", {value: "all"}, "All agents"), h("option", {value: "new"}, "First run")))),
-      // "export records scope and freshness" — os dois no RÓTULO, não numa dica ao lado: quem
-      // clica precisa saber o que vai sair antes de sair, e um recibo depois chega tarde.
-      // Rótulo curto por MEDIÇÃO: com "30 days" a faixa somava 867 numa largura de 856 e o
-      // Export caía para uma segunda linha, que custava 39px de altura num vão que não tem.
-      // `30d` é o mesmo rótulo que o seletor de período usa três centímetros à esquerda.
-      //
-      // E "as of" CAIU em 20/08/2026, porque a folga de 10px acima não era folga: quando o
-      // ADR-0035 devolveu ao painel flutuante as duas margens que ele perdia, a coluna do
-      // conteúdo encolheu 32px, a faixa deixou de caber e o Export foi sozinho para a segunda
-      // linha — 43px de altura numa caixa que tinha 23 de sobra. O `catalog-sweep` pegou.
-      // Medido em 872px de painel: com "as of" a faixa PEDE 846 num vão de 824; sem, pede 789.
-      // A cláusula continua cumprida — o escopo é `30d` e a atualidade é `09:41` —, e o teste
-      // que a cobra lê os dois por padrão (`\d+d` e `\d{1,2}:\d{2}`), não pela preposição.
-      // A folga passou de 10px para 35px, que é o ponto: 10px é o tamanho de qualquer mudança
-      // de layout futura, e foi exatamente uma dessas que quebrou isto aqui.
-      //
-      // E de novo em 13/10/2026: o site novo segue a documentação da referência, e a coluna do
-      // conteúdo deu à prévia 766px. A faixa pedia 768 e o Export desceu, +44px numa caixa de 350.
-      // Saíram o ícone (24px) e o primeiro ponto do rótulo; medido, a faixa pede ~737 — folga de
-      // ~30. O rótulo continua dizendo o escopo (`30d`) e a atualidade (`09:41`).
-      regiao("Export", h(Button, {variant: "outline", size: "sm"},
-        "Export 30d · 09:41"))),
+          h("option", {value: "all"}, "All agents"), h("option", {value: "new"}, "First run"))))),
     r ? h(Alert, {variant: r.variant}, r.texto) : null,
     // Os universais falam pela frase do vocabulário: nada de texto inventado aqui.
     e.state ? h(Alert, {state: e.state}) : null,
-    h("div", {style: {display: "grid", gridTemplateColumns: "minmax(9rem,1fr) 3fr", gap: "var(--space-3)", alignItems: "start"}},
+    h("div", {style: {display: "grid", gridTemplateColumns: "minmax(9rem,1fr) 3fr", gap: "var(--space-3)", alignItems: "stretch"}},
       regiao("Indicators",
-        h(KPI, {label: "Runs", value: "849", trend: "+12%"})),
-      // A região `visualization` É o `role="group"` do próprio `Chart` — ele já se nomeia com o
-      // `label`. Embrulhar num segundo grupo com o MESMO nome criaria dois marcos homônimos, e
-      // `getByRole` acharia os dois. Mesma escolha do `TreeView` no I3.
+        h(Numero, {label: "Runs", value: "849", trend: "+12%"})),
+      // A região `visualization` É o `role="group"` do próprio `Chart` — ele já se nomeia com o `label`.
       vazio
         ? regiao("Runs per day", h(EmptyState, {icon: "chart-line", title: "Nothing to plot", titleAs: "h2"}))
         : h(Chart, {label: "Runs per day"},
@@ -494,23 +425,10 @@ export function analyticsWorkbench(state) {
               h(XAxis, {dataKey: "day", tickLine: false, axisLine: false}),
               h(Area, {dataKey: "runs", name: SERIE_NOME, stroke: "var(--chart-2)",
                 fill: "var(--chart-2)", fillOpacity: 0.15})))),
-    // `DataGrid` e não `Table`, e a razão é a cláusula, não a estética: "visualization always
-    // has a tabular alternative". Uma tabela com 2 das 7 linhas do gráfico é um RESUMO, não uma
-    // alternativa — quem não enxerga a curva ficaria com menos dado, que é o defeito inteiro.
-    // As sete linhas existem no DOM; quem limita a caixa é `--datagrid-max-h`, a válvula que o
-    // F6 criou, com o cabeçalho fixo do mesmo item. Rolar a TABELA é o que a tabela faz; o que
-    // a ADR-0002 proíbe é rolar para ver o EXEMPLO, e as oito regiões estão todas visíveis.
-    // O nome é distinto do nome do gráfico de propósito: dois marcos homônimos na mesma página
-    // são dois destinos iguais para quem navega por marco.
-    // `9rem` e não um número redondo qualquer: a célula mede `--row-h` (48px), então
-    // 48 de cabeçalho + 2 linhas inteiras = 144 = 9rem. Com 7.5rem a caixa cortava a segunda
-    // linha ao meio, e meia linha lê como defeito, não como "há mais abaixo".
-    h("div", {style: {"--datagrid-max-h": "9rem"}},
-      h(DataGrid, {label: "Runs per day, as numbers", fit: true, stickyHeader: true,
-        data: SERIE.map(d => ({day: d.day, runs: String(d.runs)})),
-        columns: [{accessorKey: "day", header: "Day"}, {accessorKey: "runs", header: SERIE_NOME}]})),
-    regiao("Annotations", h("div", {className: "hint"},
-      "2 annotations · Thu 09:20 model swap · Sat 00:00 weekend")));
+    // "visualization always has a tabular alternative": a tabela é REGIÃO IRMÃ, com o nome diferente do nome do gráfico.
+    h(DataGrid, {label: "Runs per day, as numbers", fit: true,
+      data: SERIE.map(d => ({day: d.day, runs: String(d.runs)})),
+      columns: [{accessorKey: "day", header: "Day"}, {accessorKey: "runs", header: SERIE_NOME}]}));
 }
 
 // ── I5 · TransactionFlow — a composição do PLANO-1.0 §12 ─────────────────────
@@ -688,58 +606,32 @@ export function transactionFlow(state) {
   const consequencia = state === "processing"
     ? `${CARTAO} is being charged ${valor(TOTAL)}. Retrying with the same key does not charge twice.`
     : `${CARTAO} will be charged ${valor(TOTAL)} once. Retrying with the same key does not charge twice.`;
-  // 680 e não os 880 do I3/I4: aqui não há `.table` (`min-width:720px`) nem gráfico. Duas
-  // colunas de `.data-list` porque são seis regiões num vão útil de 354px — o I1 mostrou o que
-  // acontece quando não cabe.
-  //
-  // SEM `tabular-nums`, e a ausência é MEDIDA — porque eu o tinha posto aqui antes de medir.
-  // O resumo de pedido de terceiros põe `tabular-nums` em cada valor, e eu copiei. Medido no
-  // navegador em 11/08/2026, largura dos dez dígitos por fonte:
-  //   IBM Plex Sans → 1 largura com e sem a propriedade   (no-op)
-  //   Segoe UI, o primeiro fallback → 1 e 1               (no-op)
-  //   `sans-serif` genérico → 2 sem, 1 com                (ajudaria, só no TERCEIRO fallback)
-  //   IBM Plex Serif → 2 sem, 2 com                       (a fonte não tem o recurso)
-  // Ou seja: na pilha que a Aurea carrega a propriedade não muda um pixel, e regra que existe e
-  // não faz nada é exatamente o que o `skin.spec` foi feito para reprovar. As cinco declarações
-  // que o core já tem (`.chart-tooltip b`, `.calendar td button`, `.file-size`,
-  // `.metric-total strong`, `.model-usage-value`) são no-op pelo mesmo motivo — valem como
-  // seguro se as duas primeiras fontes falharem, e não como alinhamento que alguém vá ver.
-  //
-  // E o defeito que eu achei na imagem NUNCA foi este: o degrau de 74px entre os valores era o
-  // `max-content` de duas `.data-list` independentes, resolvido pelas duas faixas acima. Levar
-  // `font-variant-numeric` da referência era TIPOGRAFIA, que é o que o `BUILDING.md` §1 lista
-  // entre as coisas que nunca se extraem. A trava existia; eu passei por cima dela.
-  return h("div", {style: {display: "grid", gap: "var(--space-2)", width: "min(680px,100%)"}},
-    regiao("Status", h("div", {style: between},
-      h("strong", null, "tx_9c4e · Invoice #1043"),
-      h(Status, e.state ? {state: e.state} : {variant: e.variant}, e.label)),
-      a ? h(Alert, {variant: a.variant}, a.texto) : null),
-    // DUAS FAIXAS de duas colunas, e não duas colunas de duas listas — a diferença saiu de OLHAR
-    // a imagem. Empilhadas, `items` e `amounts` são duas `.data-list` independentes, cada uma com
-    // a sua coluna de termo em `max-content`: os valores saíam em x diferentes (74px de degrau
-    // entre "USD 150.00" e "USD 198.00") e uma pilha de dinheiro desalinhada lê como defeito.
-    // Lado a lado o olho compara na horizontal e não há degrau no caminho da leitura. Custa +1
-    // vão de `--space-2` na altura, e a alternativa — coluna compartilhada de verdade — pediria
-    // `subgrid` no `.data-list` do core, que é mudança de infraestrutura para todos os DataList.
-    h("div", {style: {display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)", alignItems: "start"}},
-      regiao("Items", h(DataList, {items: ITENS.map(i => ({
-        term: i.qty > 1 ? `${i.label} · ${i.qty} × ${valor(i.unit)}` : i.label,
-        value: valor(i.cents)}))})),
-      // Subtotal, taxa e total na MESMA lista, porque é uma conta só: quem lê de cima para baixo
-      // precisa ver de onde o total veio sem atravessar uma divisória.
-      regiao("Amounts", h(DataList, {items: [
-        {term: "Subtotal", value: valor(SUBTOTAL)},
-        ...TAXAS.map(t => ({term: t.label, value: valor(t.cents)})),
-        {term: "Total", value: h("strong", null, valor(TOTAL))}]}))),
-    h("div", {style: {display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)", alignItems: "start"}},
-      regiao("Payment", h(DataList, {items: PAGAMENTO})),
-      recibo ? regiao("Receipt", h(DataList, {items: RECIBO_TX})) : null),
-    recibo ? null : regiao("Review",
-      h("div", {className: "hint"}, consequencia),
-      revisao.length ? barra("Review decision", revisao) : null),
-    reversao || estorno.length ? regiao("Reversal",
-      reversao ? h("div", {className: "hint"}, reversao) : null,
-      estorno.length ? barra("Reversal", estorno) : null) : null);
+  // O pedido e a conta no corpo, lado a lado (os valores se comparam na horizontal); o meio de pagamento e o recibo na
+  // coluna. O estorno fica na região DELE, embaixo, e nunca ao lado de "will be charged".
+  return h(Tela, {icone: "receipt", trilha: ["Billing"], id: "tx_9c4e", titulo: "Invoice #1043",
+    estado: regiao("Status", h(Status, e.state ? {state: e.state} : {variant: e.variant}, e.label)),
+    lado: [
+      regiao("Payment", Propriedades({titulo: "Payment", itens: PAGAMENTO})),
+      recibo ? regiao("Receipt", Propriedades({titulo: "Receipt", itens: RECIBO_TX})) : null].filter(Boolean),
+    rodape: "Card details stay with the payment provider."},
+    a ? h(Alert, {variant: a.variant}, a.texto) : null,
+    h(Grupo, {titulo: "Order", contorno: true},
+      h("div", {style: {display: "grid", gridTemplateColumns: "repeat(auto-fit, minmax(min(100%, 14rem), 1fr))",
+        gap: "var(--space-4)", alignItems: "start"}},
+        regiao("Items", h(DataList, {items: ITENS.map(i => ({
+          term: i.qty > 1 ? `${i.label} · ${i.qty} × ${valor(i.unit)}` : i.label,
+          value: valor(i.cents)}))})),
+        // Subtotal, taxa e total na MESMA lista, porque é uma conta só.
+        regiao("Amounts", h(DataList, {items: [
+          {term: "Subtotal", value: valor(SUBTOTAL)},
+          ...TAXAS.map(t => ({term: t.label, value: valor(t.cents)})),
+          {term: "Total", value: h("strong", null, valor(TOTAL))}]})))),
+    recibo ? null : regiao("Review", h("div", {style: between},
+      h(Text, {type: "body-sm", tone: "muted"}, consequencia),
+      revisao.length ? barra("Review decision", revisao) : null)),
+    reversao || estorno.length ? regiao("Reversal", h("div", {style: between},
+      reversao ? h(Text, {type: "body-sm", tone: "muted"}, reversao) : null,
+      estorno.length ? barra("Reversal", estorno) : null)) : null);
 }
 
 // ── I6 · DeviceControl — a composição do PLANO-1.0 §12 ───────────────────────
@@ -830,90 +722,58 @@ export function deviceControl(state) {
   const responde = !["unknown", "offline", "error"].includes(state);
   const parado = ["offline", "updating"].includes(state);
   const leituras = parado ? LEITURAS.parado : LEITURAS.vivo;
-  // 880 como no I3 e no I4: a frota são três células de `minmax(12rem,1fr)` e em 680 elas
-  // quebrariam em duas linhas, gastando ~76px num vão de 354 que tem sete regiões para acomodar.
-  return h("div", {style: {display: "grid", gap: "var(--space-2)", width: "min(880px,100%)"}},
-    // SEM linha de título, e o corte é medido: com ela a composição dava 429 num vão de 354 e
-    // ROLAVA. O nome do dispositivo já aparece na frota, como a célula selecionada, e o `Status`
-    // pertence à região que descreve o dispositivo. Repetir "Pump A3" duas vezes gastava 26px
-    // para dizer de novo o que já estava dito — o mesmo corte que o I1 fez no turno do humano.
-    // `fleet` é o `role=list` do próprio `HealthMatrix`, nomeado pelo `label` — não vira
-    // `role=group`, pela mesma razão que o `TreeView` do I3 e o `Chart` do I4 não viraram: marco
-    // dentro de marco homônimo só acrescenta um nível para o leitor de tela atravessar.
-    // A seleção vai no NOME e não em `detail`: com `detail` a célula selecionada ficava com três
-    // linhas e as outras com duas, e a matriz mede a mais alta — 24px por uma palavra.
-    h(HealthMatrix, {label: "Fleet", entries: [
-      {id: "a3", name: "Pump A3 · selected", state: SAUDE_DEV[state]},
-      {id: "b1", name: "Pump B1", state: "operational"},
-      {id: "c4", name: "Valve C4", state: "maintenance"}]}),
-    h("div", {style: {display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)", alignItems: "start"}},
-      regiao("Device",
-        h("div", {style: between}, h("strong", null, "Pump A3 · line 2"),
-          h(Status, {variant: e.variant}, e.label)),
-        h(DataList, {items: DISPOSITIVO})),
-      regiao("Telemetry",
-        h(DataList, {items: leituras.map(l => ({term: l.nome, value: `${l.valor} · ${l.hora} · ${l.qualidade}`}))}),
-        // "live telemetry can be paused" — o controle existe nos dois sentidos e diz em qual
-        // está. Botão que só diz "Pause" não conta que já está pausado.
-        h(Button, {variant: "outline", size: "sm"}, parado ? "Resume live" : "Pause live"))),
-    // "critical alerts do not rely on sound": o alerta é TEXTO com `role="alert"` — o `Alert`
-    // `danger` já assume o papel sozinho. E o `acknowledge` mora aqui, não numa barra de
-    // comandos: quem reconhece, reconhece o alarme.
-    // O alerta e a sua ação LADO A LADO, e a razão é medida: empilhados, a barra de uma ação só
-    // custava 52px num vão que já estourava em 24. O texto vem primeiro no DOM, então quem tabula
-    // lê o alarme antes de alcançar o botão — a mesma ordem que o I2 impôs entre resultado de
-    // teste e decisão.
+  // A frota em cima; as leituras, o alarme, o comando e a calibração no corpo; o que o aparelho é e quem mexeu por último na
+  // coluna. `fleet` é o `role=list` do próprio `HealthMatrix`; a seleção vai no NOME.
+  return h(Tela, {icone: "gauge", trilha: ["Line 2"], id: "dev_7c21", titulo: "Pump A3",
+    estado: h(Status, {variant: e.variant}, e.label),
+    lado: [
+      regiao("Device", Propriedades({titulo: "Device", itens: DISPOSITIVO})),
+      regiao("Audit", h("div", {style: {display: "grid", gap: "var(--space-2)"}},
+        h(Text, {type: "body-xs", tone: "muted", weight: "semibold"}, "Audit"),
+        h(Text, {type: "body-sm", tone: "muted"}, "09:38 Curator acknowledged an alert · 08:12 Analyst set +0.4 °C")))],
+    rodape: "An update drops the pump, so it asks first."},
+    // Num fundo cinza, como o da tabela: as células da matriz têm a cor do cartão e, soltas dentro dele, ficavam sem caixa.
+    // A célula tem largura mínima de 12rem, maior que o cartão numa tela de 320: aí ela rola por dentro, como a tabela.
+    h("div", {style: {padding: "var(--space-1)", overflow: "auto", borderRadius: "calc(var(--radius-card) + var(--space-1))", background: "var(--surface-2)"}},
+      h(HealthMatrix, {label: "Fleet", entries: [
+        {id: "a3", name: "Pump A3 · selected", state: SAUDE_DEV[state]},
+        {id: "b1", name: "Pump B1", state: "operational"},
+        {id: "c4", name: "Valve C4", state: "maintenance"}]})),
+    // "critical alerts do not rely on sound": o alerta é TEXTO com papel, e o `acknowledge` mora junto dele. O texto vem
+    // primeiro no DOM, então quem tabula lê o alarme antes de alcançar o botão.
     ["alert", "degraded", "error"].includes(state)
-      ? regiao("Alerts", h("div", {style: {display: "grid", gridTemplateColumns: "1fr auto",
-          gap: "var(--space-3)", alignItems: "center"}},
+      ? regiao("Alerts", h("div", {style: {display: "grid", gap: "var(--space-2)"}},
           h(Alert, {variant: state === "degraded" ? "warning" : "danger",
             title: state === "degraded" ? "Flow below the expected band" : "Head temperature above the safe limit"},
             "Raised 09:41 · threshold 70 °C · reading 71.8 °C."),
-          acoes.includes("acknowledge") ? h(Toolbar, {label: "Alert actions"},
-            h(ToolbarButton, {variant: "outline"}, ACAO_DEV.acknowledge)) : null))
+          acoes.includes("acknowledge") ? Justa(h(Toolbar, {label: "Alert actions"},
+            h(ToolbarButton, {variant: "outline"}, ACAO_DEV.acknowledge))) : null))
       : null,
-    h("div", {style: {display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)", alignItems: "start"}},
-      // "commands show target scope and expected effect" — os dois em TEXTO, antes de qualquer
-      // botão. Um comando cujo alcance só se descobre depois de clicar não tem escopo, tem susto.
-      h("div", {style: {display: "grid", gap: "var(--space-2)"}},
-      regiao("Commands",
-        h("div", {className: "hint"}, `Scope: ${ESCOPO}`),
-        h("div", {className: "hint"}, `Effect: ${EFEITO}`),
-        acoes.includes("update") ? h(Toolbar, {label: "Device commands"},
-          h(ToolbarButton, {variant: "outline"}, ACAO_DEV.update)) : null),
-        // `audit` numa linha, e é a mesma escolha que o I4 fez com as anotações: quem fez, o quê
-        // e quando cabem numa frase, e a caixa do demo tem altura fixa (ADR-0002). Ela mora
-        // DEBAIXO dos comandos, na coluna da esquerda, desde a 0.8.10: a da calibração é mais
-        // alta, e numa linha própria no pé a composição passava 23px da caixa com a escala de
-        // letra da 0.8.8. É a região IRMÃ dos comandos, não filha — o `role=group` é dela.
-        regiao("Audit", h("div", {className: "hint"},
-          "09:38 Curator acknowledged an alert · 08:12 Analyst set +0.4 °C"))),
-      // "calibration RETAINS defaults" — e a palavra é retém, não mostra quando dá. A primeira
-      // versão daqui trocava o painel inteiro por um recado quando o dispositivo não respondia, e
-      // com ele ia embora o valor atual e o default. Quem calibrou errado e viu o equipamento cair
-      // é exatamente quem precisa ler os dois. O que o estado tira é o CONTROLE, não a informação
-      // — e quem achou isso foi a prova contra o defeito, não a leitura.
-      regiao("Calibration",
-        responde
-          // O `--space-2` embaixo do campo (o Victor, 25/11/2026, "Pode afastar"): sem ele, o "Revert to default" ficava 2
-          // abaixo da trilha, e o alvo de toque da WCAG 2.2 (24 × 24 em volta do meio da trilha) o alcançava.
-          ? h(Field, {label: "Head temperature offset (°C)", style: {marginBlockEnd: "var(--space-2)"},
-              hint: `Now ${CALIBRACAO.atual} · default ${CALIBRACAO.padrao}`},
-              h(Range, {min: -2, max: 2, step: 0.1, defaultValue: 0.4, "aria-label": "Head temperature offset in degrees Celsius"}))
-          : h("div", null,
-              h("div", null, "Head temperature offset (°C)"),
-              h("div", {className: "hint"}, `Now ${CALIBRACAO.atual} · default ${CALIBRACAO.padrao}`),
-              h("div", {className: "hint"}, "The device has to answer before the offset can be changed.")),
-        h("div", {style: row},
-          // "calibration retains defaults and rollback" — o rollback é um botão que existe
-          // SEMPRE, inclusive quando o dispositivo não responde: quem calibrou errado precisa
-          // poder voltar sem esperar o equipamento.
-          h(Button, {variant: "ghost", size: "sm"}, "Revert to default"),
-          acoes.includes("calibrate") ? h(Toolbar, {label: "Calibration actions"},
-            h(ToolbarButton, {variant: "outline"}, ACAO_DEV.calibrate)) : null))),
-    // O portão aparece onde o comando inseguro EXISTE — e o inseguro aqui é a atualização de
-    // firmware, que derruba o equipamento. É o mesmo desenho do I1: o portão toma o lugar da
-    // ação enquanto uma pessoa tem de decidir.
+    regiao("Telemetry", h(Grupo, {titulo: "Live readings", contorno: true},
+      h(DataList, {items: leituras.map(l => ({term: l.nome, value: `${l.valor} · ${l.hora} · ${l.qualidade}`}))}),
+      // "live telemetry can be paused" — o controle existe nos dois sentidos e diz em qual está.
+      h("div", null, h(Button, {variant: "outline", size: "sm"}, parado ? "Resume live" : "Pause live")))),
+    // "commands show target scope and expected effect" — os dois em TEXTO, antes de qualquer botão.
+    regiao("Commands", h(Grupo, {titulo: "Commands", contorno: true},
+      h(Text, {type: "body-sm"}, `Scope: ${ESCOPO}`),
+      h(Text, {type: "body-sm"}, `Effect: ${EFEITO}`),
+      acoes.includes("update") ? Justa(h(Toolbar, {label: "Device commands"},
+        h(ToolbarButton, {variant: "outline"}, ACAO_DEV.update))) : null)),
+    // "calibration RETAINS defaults": o que o estado tira é o CONTROLE, não a informação.
+    regiao("Calibration", h(Grupo, {titulo: "Calibration", contorno: true},
+      responde
+        ? h(Slider, {label: "Head temperature offset (°C)", min: -2, max: 2, step: 0.1, defaultValue: 0.4,
+            format: {signDisplay: "exceptZero", minimumFractionDigits: 1},
+            thumbLabels: ["Head temperature offset in degrees Celsius"]})
+        : h(Text, {type: "body-sm"}, "Head temperature offset (°C)"),
+      h(Text, {type: "body-sm", tone: "muted"}, `Now ${CALIBRACAO.atual} · default ${CALIBRACAO.padrao}`),
+      responde ? null : h(Text, {type: "body-sm", tone: "muted"}, "The device has to answer before the offset can be changed."),
+      h("div", {style: row},
+        // o rollback é um botão que existe SEMPRE, inclusive quando o dispositivo não responde.
+        h(Button, {variant: "ghost", size: "sm"}, "Revert to default"),
+        acoes.includes("calibrate") ? h(Toolbar, {label: "Calibration actions"},
+          h(ToolbarButton, {variant: "outline"}, ACAO_DEV.calibrate)) : null))),
+    // O portão aparece onde o comando inseguro EXISTE: a atualização de firmware derruba o equipamento.
     acoes.includes("update") ? h(HumanApproval, {
       title: ACAO_DEV.update, risk: "high",
       description: EFEITO,
@@ -990,73 +850,44 @@ function BibliotecaViva({state}) {
   const e = ESTADO_MEDIA[state];
   const acoes = mediaActions(state);
   const vazio = state === "empty";
-  // `--media-h` e `--media-ar` são a válvula que o Victor autorizou em 11/08/2026 para este item:
-  // o default do core (`min-height:360px`, `aspect-ratio:16/9`) dá 464px na largura do painel, e o
-  // vão útil é 354. `6rem` é a altura do transporte de áudio mais o título — medido, não escolhido.
-  // O `MediaPlayer` não aceita `style` nesta caixa de propósito (as props sobrando vão para o
-  // `<video>`), e altura não vira prop (check 23), então a válvula é o caminho que a casa já usa.
-  return h("div", {style: {display: "grid", gap: "var(--space-2)", width: "min(880px,100%)",
-      "--media-h": "6rem", "--media-ar": "auto"}},
-    // SEM linha de título, e o corte é medido: com ela a composição dava 385 num vão de 354 e
-    // ROLAVA. O título do item já aparece em três lugares — no `title` do player, no crachá da
-    // galeria e no detalhe —, então o que a linha trazia de novo era só o `Status`. Ele foi para
-    // DENTRO da região `library`, que é de quem o estado é: `loading`, `ready` e `empty` falam da
-    // biblioteca, não do item.
-    // A GALERIA é de `<button>`, não de `Card`: "gallery selection works by keyboard", e medido em
-    // 11/08 o `.card-interactive` do core tem `cursor:pointer` e `:hover` e **nada de foco** — um
-    // `<div>` com cursor de mão não recebe Tab. A pele é a que já existe; o elemento é o que o
-    // teclado alcança. O selecionado se marca com `aria-current`, como o item ativo da `Sidebar`,
-    // e traz a palavra em texto — cor sozinha não diz qual está escolhido.
-    regiao("Library", h("div", {style: {...between, gap: "var(--space-3)"}},
-      h("div", {style: {...row, gap: "var(--space-3)"}},
-        // Título e meta na MESMA linha do crachá, e não empilhados: duas linhas por tile custavam
-        // 20px na faixa mais alta, e o meta é curto o bastante para caber ao lado.
-        ...BIBLIOTECA.map(i => h("button", {key: i.id, type: "button", onClick: () => setSelecao(i.id),
-          className: "card card-interactive",
-          "aria-current": i.id === selecao ? "true" : undefined,
-          // `inlineSize:"auto"` desfaz o `inline-size:100%` que o core dá ao `.card-interactive`.
-          // Aquela regra existe para o cartão-ALVO, que ocupa a fatia inteira dele; aqui os três
-          // ladrilhos são uma FILA, e com ela cada um virava uma linha — a faixa media 141px em
-          // vez de 39, e a composição estourava a caixa em 86px. As duas linhagens estavam certas
-          // separadas: a regra é da que fez o Card virar alvo, o bloco é da outra, e elas só se
-          // encontraram no merge. Medido em 29/08/2026.
-          style: {font: "inherit", textAlign: "start", cursor: "pointer", inlineSize: "auto",
-            padding: "var(--space-2) var(--space-3)", display: "flex", gap: "var(--space-2)", alignItems: "baseline"}},
-          h("strong", null, i.titulo),
-          h("span", {className: "hint"}, i.id === selecao ? `${i.meta} · selected` : i.meta)))),
-      h(Status, e.state ? {state: e.state} : {variant: e.variant}, e.label))),
+  // A galeria e o player no corpo, com a fila embaixo; o detalhe, os capítulos e as faixas na coluna; o histórico no rodapé,
+  // com as ações de BIBLIOTECA (nunca de transporte: esse é do player). `--media-h`: o player de áudio não precisa da altura
+  // de um vídeo.
+  return h("div", {style: {inlineSize: "100%", "--media-h": "10rem", "--media-ar": "auto"}}, h(Tela, {
+    icone: "playlist", trilha: ["Library"], titulo: "Episodes",
+    estado: h(Status, e.state ? {state: e.state} : {variant: e.variant}, e.label),
+    lado: [
+      regiao("Item detail", Propriedades({titulo: "Item detail", itens: [
+        {term: "Duration", value: item.meta},
+        // A retomada é explícita: o número aqui, porque é propriedade do item, e o quando no histórico.
+        {term: "Resume at", value: RETOMADA.em}]})),
+      regiao("Chapters", Propriedades({titulo: "Chapters", itens: CAPITULOS})),
+      regiao("Tracks", Propriedades({titulo: "Tracks", itens: FAIXAS}))],
+    rodape: h("span", {role: "group", "aria-label": "History"},
+      `Last played ${RETOMADA.quando}, stopped at ${RETOMADA.em} · autoplay is off, the next item waits`),
+    rodapeAcoes: regiao("Actions", h(Toolbar, {label: "Library actions"},
+      h(ToolbarButton, {variant: "outline"}, ACAO_MEDIA.favorite),
+      h(ToolbarButton, {variant: "outline"}, ACAO_MEDIA.playlist)))},
+    // A GALERIA é de `<button>`, não de `Card`: "gallery selection works by keyboard", e um `<div>` não recebe Tab. O
+    // selecionado se marca com `aria-current` e traz a palavra em texto. `inlineSize:"auto"`: os três ladrilhos são uma fila.
+    regiao("Library", h("div", {style: {...row, gap: "var(--space-3)"}},
+      ...BIBLIOTECA.map(i => h("button", {key: i.id, type: "button", onClick: () => setSelecao(i.id),
+        className: "card card-inset card-interactive",
+        "aria-current": i.id === selecao ? "true" : undefined,
+        style: {font: "inherit", textAlign: "start", cursor: "pointer", inlineSize: "auto",
+          padding: "var(--space-2) var(--space-3)", display: "flex", flexWrap: "wrap", gap: "var(--space-2)", alignItems: "baseline"}},
+        h("strong", null, i.titulo),
+        h("span", {className: "hint"}, i.id === selecao ? `${i.meta} · selected` : i.meta))))),
     vazio
       ? regiao("Player", h(EmptyState, {icon: "playlist", title: "Nothing to play yet", titleAs: "h2"}))
-      // O `MediaPlayer` é `role="group"` nomeado pelo próprio `title`, então ele É a região —
-      // mesma escolha do `Chart` no I4 e do `HealthMatrix` no I6.
+      // O `MediaPlayer` é `role="group"` nomeado pelo próprio `title`, então ele É a região.
       : h(MediaPlayer, {kind: "audio", title: item.titulo, subtitle: "Measuring instead of counting"}),
-    h("div", {style: {display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)", alignItems: "start"}},
-      regiao("Item detail", h(DataList, {items: [
-        {term: "Duration", value: item.meta},
-        // A retomada é explícita e mora nas DUAS regiões que o contrato separa: o número aqui,
-        // porque é propriedade do item, e o histórico abaixo, porque é quando aconteceu.
-        {term: "Resume at", value: RETOMADA.em}]})),
-      regiao("Chapters", h(DataList, {items: CAPITULOS}))),
-    h("div", {style: {display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)", alignItems: "start"}},
-      // "bulk organize never interrupts playback" — a fila tem as suas ações de organização, e
-      // NENHUMA delas é de transporte. O teste reprova um `Stop`/`Pause` escondido aqui.
-      regiao("Queue",
-        h(DataList, {items: [{term: "Next", value: "Episode 13 · 41:05"}]}),
-        h(Toolbar, {label: "Queue actions"},
-          h(ToolbarButton, {variant: "outline"}, "Move up"),
-          h(ToolbarButton, {variant: "ghost"}, "Remove"))),
-      regiao("Tracks", h(DataList, {items: FAIXAS}))),
-    h("div", {style: {display: "grid", gridTemplateColumns: "1fr auto", gap: "var(--space-3)", alignItems: "center"}},
-      // "autoplay never surprises" — dito em TEXTO, e no histórico, que é onde quem chega procura
-      // o que já aconteceu. Promessa de comportamento que não está escrita na tela é promessa que
-      // o consumidor descobre pelo susto.
-      regiao("History", h("div", {className: "hint"},
-        `Last played ${RETOMADA.quando}, stopped at ${RETOMADA.em} · autoplay is off, the next item waits`)),
-      // `actions` é de BIBLIOTECA, nunca de transporte — o transporte é do player, e repetir os
-      // dois botões seria duas verdades sobre quem controla. Há teste que reprova a duplicação.
-      regiao("Actions", h(Toolbar, {label: "Library actions"},
-        h(ToolbarButton, {variant: "outline"}, ACAO_MEDIA.favorite),
-        h(ToolbarButton, {variant: "outline"}, ACAO_MEDIA.playlist)))));
+    // "bulk organize never interrupts playback" — as ações da fila organizam, e nenhuma é de transporte.
+    regiao("Queue", h(Grupo, {titulo: "Queue", contorno: true},
+      h(DataList, {items: [{term: "Next", value: "Episode 13 · 41:05"}]}),
+      Justa(h(Toolbar, {label: "Queue actions"},
+        h(ToolbarButton, {variant: "outline"}, "Move up"),
+        h(ToolbarButton, {variant: "ghost"}, "Remove")))))));
 }
 export function mediaLibrary(state) { return h(BibliotecaViva, {state}); }
 
@@ -1127,62 +958,45 @@ export function visualBuilder(state) {
   const e = ESTADO_BUILDER[state];
   const acoes = builderActions(state);
   const rodando = ["running", "paused"].includes(state);
-  return h("div", {style: {display: "grid", gap: "var(--space-2)", width: "min(880px,100%)"}},
-    // A PALETA é de botões "Add …", e é a alternativa sem arrastar para acrescentar — "connect and
-    // move actions have non-drag alternatives" começa aqui: numa paleta de arrastar, quem não
-    // arrasta não constrói nada.
-    regiao("Palette", h("div", {style: between},
-      h("div", {style: row},
-        ...["Input", "Task", "Branch", "Output"].map(t =>
-          h(Button, {key: t, variant: "outline", size: "sm", leadingIcon: "plus"}, t))),
-      h(Status, {variant: e.variant}, e.label))),
-    // "validation errors link to nodes" — e o `Alert` `danger` é `role="alert"` sozinho.
-    state === "invalid" ? h(Alert, {variant: "danger", title: "1 problem"}, ERRO.texto) : null,
-    h("div", {style: {display: "grid", gridTemplateColumns: "1fr 15rem", gap: "var(--space-3)", alignItems: "start"}},
-      // O canvas é o `role=group` do próprio `DependencyGraph`, nomeado pelo `label`.
-      // `height` é PROP do componente (H14) — não precisou de válvula no core, ao contrário do
-      // player no I7. `7rem` é MEDIDO: o nó mede 180×56, a fileira única dos três cabe em 56, e com
-      // 9rem sobravam 88px de tela vazia num vão de 354 que tem sete regiões para acomodar.
-      h(DependencyGraph, {label: "Canvas", height: "7rem", selectedId: SELECIONADO, onSelect: () => {},
-        nodes: NOS, edges: ARESTAS}),
-      // O OUTLINE é a alternativa ordenada, e é onde MOVER acontece sem arrastar: cada linha tem
-      // subir e descer. Um `<ol>` porque a ordem É a informação — `role=list` sem ordem diria
-      // menos que o canvas, e a cláusula pede equivalência.
-      regiao("Outline", h("ol", {style: {margin: 0, paddingInlineStart: "var(--space-4)", display: "grid", gap: "var(--space-1)"}},
-        ...NOS.map((n, i) => h("li", {key: n.id, style: {...row, gap: "var(--space-2)"}},
-          h("span", {style: {fontWeight: n.id === SELECIONADO ? "var(--weight-medium)" : undefined}}, n.label),
-          i > 0 ? h(Button, {variant: "ghost", size: "sm", "aria-label": `Move ${n.label} up`}, "↑") : null,
-          i < NOS.length - 1 ? h(Button, {variant: "ghost", size: "sm", "aria-label": `Move ${n.label} down`}, "↓") : null))))),
-    h("div", {style: {display: "grid", gridTemplateColumns: "1fr 1fr", gap: "var(--space-3)", alignItems: "start"}},
-      // O INSPECTOR configura o nó selecionado, e é aqui que CONECTAR sem arrastar mora: um
-      // `Select` com os destinos possíveis faz por teclado o que a aresta arrastada faz com mouse.
-      regiao("Inspector",
-        h(DataList, {items: [
+  // A paleta em cima, o desenho e a lista em ordem no corpo; o inspetor e as variáveis na coluna; a última execução e o
+  // desfazer no rodapé.
+  return h(Tela, {icone: "flow-arrow", trilha: ["Flows"], titulo: "Order receipt",
+    estado: h(Status, {variant: e.variant}, e.label),
+    lado: [
+      // O INSPECTOR configura o nó selecionado, e é aqui que CONECTAR sem arrastar mora.
+      regiao("Inspector", h("div", {style: {display: "grid", gap: "var(--space-3)"}},
+        Propriedades({titulo: "Inspector", itens: [
           {term: "Node", value: `${NO_SELECIONADO.label} · ${NO_SELECIONADO.kind}`},
           {term: "Detail", value: NO_SELECIONADO.detail}]}),
-        // Rótulo AO LADO do controle, não acima: o `Field` empilha e custava 22px num vão que
-        // estourava em 65. O nome acessível continua completo no `aria-label`, que é o que o
-        // leitor de tela anuncia — e o texto ao lado diz a mesma coisa para quem vê.
-        h("div", {style: {...row, gap: "var(--space-2)"}},
-          h("span", {className: "hint"}, "Connect to"),
+        h(Field, {label: "Connect to"},
           h(Select, {defaultValue: "out", "aria-label": `Connect ${NO_SELECIONADO.label} to`},
-            ...NOS.filter(n => n.id !== SELECIONADO).map(n => h("option", {key: n.id, value: n.id}, n.label))))),
+            ...NOS.filter(n => n.id !== SELECIONADO).map(n => h("option", {key: n.id, value: n.id}, n.label)))))),
       // "credentials are referenced never exposed": o valor não está aqui nem mascarado.
-      regiao("Variables", h(DataList, {items: VARIAVEIS}))),
-    h("div", {style: {display: "grid", gridTemplateColumns: "1fr auto", gap: "var(--space-3)", alignItems: "center"}},
-      // Uma linha, sempre — mesmo corte que o `audit` do I6 e as anotações do I4: quando, o quê e
-      // o desfecho cabem numa frase. Em voo, a linha é a execução atual e o histórico vira o rabo
-      // dela, para o número da vez não empurrar a barra de ações abaixo da dobra.
-      regiao("Run history", h(DataList, {items: rodando
-        ? [{term: "Now", value: `${state === "paused" ? "Paused" : "Running"} · item 4 of 12 · previous 09:41 completed`}]
-        : HISTORICO})),
-      // "undo redo and versioning cover STRUCTURAL edits" — desfazer e refazer existem sempre, ao
-      // lado das ações que a tabela permite. Eles são órfãos de transição de propósito: desfazer
-      // uma edição não muda o estado da máquina, muda o desenho.
-      regiao("Actions", h(Toolbar, {label: "Builder actions"},
-        h(ToolbarButton, {variant: "ghost"}, ACAO_BUILDER.undo),
-        h(ToolbarButton, {variant: "ghost"}, ACAO_BUILDER.redo),
-        ...acoes.map(a => h(ToolbarButton, {key: a, variant: "outline"}, ACAO_BUILDER[a] ?? a))))));
+      regiao("Variables", Propriedades({titulo: "Variables", itens: VARIAVEIS}))],
+    rodape: h("span", {role: "group", "aria-label": "Run history"}, rodando
+      ? `${state === "paused" ? "Paused" : "Running"} · item 4 of 12 · previous 09:41 completed`
+      : `${HISTORICO[0].term} · ${HISTORICO[0].value}`),
+    // Desfazer e refazer existem sempre, ao lado das ações que a tabela permite.
+    rodapeAcoes: regiao("Actions", h(Toolbar, {label: "Builder actions"},
+      h(ToolbarButton, {variant: "ghost"}, ACAO_BUILDER.undo),
+      h(ToolbarButton, {variant: "ghost"}, ACAO_BUILDER.redo),
+      ...acoes.map(a => h(ToolbarButton, {key: a, variant: "outline"}, ACAO_BUILDER[a] ?? a))))},
+    // A PALETA é de botões "Add …": a alternativa sem arrastar para acrescentar.
+    regiao("Palette", h("div", {style: {...row, gap: "var(--space-2)"}},
+      ...["Input", "Task", "Branch", "Output"].map(t =>
+        h(Button, {key: t, variant: "outline", size: "sm", leadingIcon: "plus"}, t)))),
+    state === "invalid" ? h(Alert, {variant: "danger", title: "1 problem"}, ERRO.texto) : null,
+    // O canvas é o `role=group` do próprio `DependencyGraph`, nomeado pelo `label`.
+    h(DependencyGraph, {label: "Canvas", height: "9rem", selectedId: SELECIONADO, onSelect: () => {},
+      nodes: NOS, edges: ARESTAS}),
+    // O OUTLINE é a alternativa ordenada, e é onde MOVER acontece sem arrastar. Um `<ol>` porque a ordem É a informação.
+    regiao("Outline", h(Grupo, {titulo: "Outline", contorno: true},
+      h("ol", {style: {margin: 0, padding: 0, listStyle: "none", display: "grid", gap: "var(--space-2)"}},
+        ...NOS.map((n, i) => h("li", {key: n.id, style: between},
+          h("span", {style: {fontWeight: n.id === SELECIONADO ? "var(--weight-medium)" : undefined}}, n.label),
+          h("div", {style: {...row, gap: "var(--space-1)"}},
+            i > 0 ? h(IconButton, {icon: "arrow-up", label: `Move ${n.label} up`, variant: "ghost", size: "sm"}) : null,
+            i < NOS.length - 1 ? h(IconButton, {icon: "arrow-down", label: `Move ${n.label} down`, variant: "ghost", size: "sm"}) : null)))))));
 }
 
 export default [
@@ -1433,7 +1247,7 @@ const actions = allowedFrom(job.state);   // transferring -> ["pause", "verify"]
 // the controls, and \`refresh\` lives with the range, which is what owns freshness.
 const actions = allowedFrom(view.state);   // ready -> ["refresh"]
 
-<div className="stack" style={{"--chart-h":"8rem"} as CSSProperties}>
+<div className="stack">
   <div className="cluster">
     <div role="group" aria-label="Time range">
       <SegmentedControl label="Time range" items={RANGES} value={view.range} onChange={setRange} />
@@ -1467,7 +1281,7 @@ const actions = allowedFrom(view.state);   // ready -> ["refresh"]
 
   {/* "visualization always has a tabular alternative" — a sibling region, not a tab.
       A tab panel that is not rendered is an alternative that does not exist. */}
-  <DataGrid label="Runs per day, as numbers" fit stickyHeader data={series} columns={columns} />
+  <DataGrid label="Runs per day, as numbers" fit data={series} columns={columns} />
 
   <div role="group" aria-label="Annotations"><div className="hint">{view.annotations}</div></div>
 </div>`,
@@ -1556,7 +1370,7 @@ const show = cents => money.format(cents / 100);
     name: "Device control",
     category: "Operations",
     description: "One device inside its fleet: what it is, what it is reading right now — with the time and the quality of each reading — what a command would reach and what it would do, the calibration with its default and a way back, and who touched it last. Live readings can be paused, and a firmware update asks before it drops the equipment.",
-    uses: ["HealthMatrix", "Status", "DataList", "Alert", "Toolbar", "ToolbarButton", "Button", "Field", "Range", "HumanApproval"],
+    uses: ["HealthMatrix", "Status", "DataList", "Alert", "Toolbar", "ToolbarButton", "Button", "Slider", "HumanApproval"],
     code: `// Which actions exist is a fact about the DEVICE, so it comes from its own state machine.
 // Four of the seven actions have no transition — select, command, confirm, pause_live —
 // and that is not a hole in the contract: they change the SCREEN, not the equipment.
@@ -1608,11 +1422,10 @@ const actions = allowedFrom(device.state);   // online -> ["update", "calibrate"
         current value, and the way back is a button that exists even when the device does not
         answer — whoever mis-calibrated should not have to wait for the equipment */}
     <div role="group" aria-label="Calibration">
-      <Field label="Head temperature offset (°C)" style={{marginBlockEnd:"var(--space-2)"}}
-        hint={\`Now \${cal.current} · default \${cal.default}\`}>
-        <Range min={-2} max={2} step={0.1} value={cal.value} onChange={setOffset}
-          aria-label="Head temperature offset in degrees Celsius" />
-      </Field>
+      <Slider label="Head temperature offset (°C)" min={-2} max={2} step={0.1}
+        value={cal.value} onValueChange={setOffset}
+        thumbLabels={["Head temperature offset in degrees Celsius"]} />
+      <div className="hint">Now {cal.current} · default {cal.default}</div>
       <Button variant="ghost">Revert to default</Button>
     </div>
   </div>
@@ -1640,7 +1453,7 @@ const actions = allowedFrom(device.state);   // online -> ["update", "calibrate"
 // favorite — and that is not a hole: choosing a chapter does not change the library's state.
 const actions = allowedFrom(view.state);   // ready -> ["play"]
 
-<div className="stack" style={{"--media-h":"6rem", "--media-ar":"auto"} as CSSProperties}>
+<div className="stack" style={{"--media-h":"10rem", "--media-ar":"auto"} as CSSProperties}>
   <div className="cluster" style={{justifyContent:"space-between"}}>
     <strong>{item.title} · {item.meta}</strong>
     {/* offline here IS the universal state: it is OUR connection that dropped,
