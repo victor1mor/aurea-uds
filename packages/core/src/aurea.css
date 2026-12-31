@@ -3473,6 +3473,10 @@ img,svg { display:block; }
 .progress-circle-indeterminate > svg { animation:spin 1s linear infinite; }
 /* o giro sem fim com menos movimento (3 s) mora junto da regra global de `prefers-reduced-motion`, que ele precisa vencer */
 @media (prefers-reduced-motion:reduce) { .progress-circle-fill { transition:none; } }
+/* Na Ember escura o `--surface-3` é mais escuro que o cartão (1,04:1), e o "carregando" e o trilho sumiam. Vale o
+   `--secondary-hover`, um cinza que ela já tem (1,33:1 contra o fundo, como o da Gold) — o item 31. */
+[data-theme="dark"] :is(.skeleton,.progress):where([data-brand="ember"],[data-brand="ember"] *):where(:not([data-theme="light"],[data-theme="light"] *),[data-theme="light"] [data-theme="dark"] :not([data-theme="light"],[data-theme="light"] [data-theme="dark"] [data-theme="light"] *),[data-theme="light"] [data-theme="dark"] [data-theme="light"] [data-theme="dark"] :not([data-theme="light"])) { background:var(--secondary-hover); }
+[data-theme="dark"] .progress-circle-track:where([data-brand="ember"],[data-brand="ember"] *):where(:not([data-theme="light"],[data-theme="light"] *),[data-theme="light"] [data-theme="dark"] :not([data-theme="light"],[data-theme="light"] [data-theme="dark"] [data-theme="light"] *),[data-theme="light"] [data-theme="dark"] [data-theme="light"] [data-theme="dark"] :not([data-theme="light"])) { stroke:var(--secondary-hover); }
 /* TAGGROUP (0.32.0): as etiquetas da referência — 24 de altura (sm 20, lg 32), 8 dos lados (lg 10), letra
    de 12 peso médio (lg 14), ícone de 12, 4 entre as partes, 6 entre as etiquetas; o fundo neutro (ou o de
    cartão, `surface`), a escolhida no clarinho. O canto é a cápsula da Aurea. O anel de foco vai na
@@ -5735,6 +5739,9 @@ th[aria-sort] .datagrid-sort-icon { color:var(--primary); }
 .health-latency svg,.cost-meter-line { display:block; inline-size:100%; block-size:var(--space-12); overflow:visible; }
 .health-latency path,.cost-meter-line path { fill:none; stroke-width:calc(var(--border-width) * 2); stroke-linejoin:round; stroke-linecap:round; }
 .health-latency path { stroke:var(--chart-1); transition:d var(--spring-smooth); }
+/* Na Ember, o gráfico de uma série começa pelo laranja dela, que é o `--chart-2` (o item 31). */
+.health-latency path:where([data-brand="ember"] *) { stroke:var(--chart-2); }
+.chart-bar.alt:where([data-brand="ember"] *) { fill:var(--chart-2); }
 /* A LINHA DO GASTO (o `CostMeter`, `history`): na cor da barra; passou do teto, no vermelho dela. */
 .cost-meter-line path { stroke:var(--primary); }
 .cost-meter[data-state="over"] .cost-meter-line path { stroke:var(--danger-400); }

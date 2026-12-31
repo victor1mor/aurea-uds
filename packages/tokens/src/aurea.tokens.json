@@ -4289,9 +4289,9 @@
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.74,
-              0.18,
-              50
+              0.84,
+              0.14,
+              88
             ]
           }
         },
@@ -4300,9 +4300,9 @@
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.84,
-              0.14,
-              88
+              0.74,
+              0.18,
+              50
             ]
           }
         },
@@ -5067,9 +5067,9 @@
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.682,
-              0.197,
-              44.5
+              0.82,
+              0.15,
+              88
             ]
           }
         },
@@ -5078,9 +5078,9 @@
           "$value": {
             "colorSpace": "oklch",
             "components": [
-              0.82,
-              0.15,
-              88
+              0.682,
+              0.197,
+              44.5
             ]
           }
         },
