@@ -809,6 +809,9 @@ img,svg { display:block; }
    esmaecido; 16 antes do grupo. Era 12, em maiúsculas espaçadas, esmaecido. */
 .sidebar-group-label { margin:var(--space-4) var(--sidebar-item-x, var(--space-3)) var(--space-1); color:var(--sidebar-foreground); font-size:var(--text-sm); font-weight:var(--weight-medium); }
 .sidebar-sub { padding-inline-start:var(--space-5); }
+/* O item de dentro começa onde começa o NOME do item de cima (o item 32): com o pai de ícone, o recuo é o ícone mais o vão
+   dele (eram 20, e o filho começava atrás do pai). */
+.sidebar-sub:where(.sidebar-item:has(> .icon) ~ *) { padding-inline-start:calc(var(--icon-md) + var(--space-2)); }
 /* RECOLHIDA — a lateral vira trilho de ícones. O rótulo NÃO some do DOM: o React troca a
    classe dele por `.sr-only`, então quem usa leitor de tela continua ouvindo o nome. Ícone
    sozinho não nomeia nada, e essa é a falha clássica do padrão de trilho. */
@@ -1935,8 +1938,9 @@ img,svg { display:block; }
 /* OTPField (Lote 1): um quadrado por dígito. O lado é a altura de controle, então a fila mede o
    mesmo que qualquer campo ao lado dela; o padding zera porque o dígito é centralizado. */
 .otp-field { display:inline-flex; align-items:center; gap:var(--space-2); }
-/* 0.32.0: a casa da referência — 38 × 40, o número 18 em seminegrito (era 36 × 36, letra 14). */
-.otp-slot { width:calc(var(--space-10) - var(--space-05)); block-size:var(--space-10); padding:0; text-align:center; font-family:var(--font-ui); font-size:var(--text-lg); font-weight:var(--weight-semibold); }
+/* 0.32.0: o número 18 em seminegrito (era letra 14). A casa é um CÍRCULO de 40 (o item 32: 38 × 40 lia como bola torta);
+   `min-width:0` deixa a fila encolher um fio numa tela muito estreita em vez de passar da borda. */
+.otp-slot { width:var(--space-10); min-width:0; block-size:var(--space-10); padding:0; text-align:center; font-family:var(--font-ui); font-size:var(--text-lg); font-weight:var(--weight-semibold); }
 /* O tracinho entre os grupos (15/10/2026): o da referência, 6 × 2 com a ponta arredondada. Só desenho — o leitor de
    tela segue de caixa em caixa. */
 .otp-separator { flex:none; inline-size:calc(var(--space-1) + var(--space-05)); block-size:var(--space-05); border-radius:var(--radius-sm); background:var(--border-strong); }
@@ -3983,7 +3987,8 @@ button.tag-main { cursor:pointer; }
    quem não passa nada. A causa é medida em 11/08/2026: a altura era FIXA, e por isso três prévias
    do catálogo gastavam 240px para mostrar três linhas de log e rolavam dentro da caixa de
    demonstração, contra a ADR-0002. Altura é decisão da página, e não vira prop (check 23). */
-.log-stream { height:var(--log-h,240px); overflow:auto; padding:calc(14px - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-md); background:var(--surface-inset); font:var(--text-xs)/1.65 var(--font-code); }
+/* O canto de 22, o mesmo dos outros painéis de texto de máquina, como o bloco de código (o item 32). */
+.log-stream { height:var(--log-h,240px); overflow:auto; padding:calc(14px - var(--border-width)); border:var(--border-width) solid transparent; border-radius:var(--radius-card); background:var(--surface-inset); font:var(--text-xs)/1.65 var(--font-code); }
 /* UM MECANISMO SÓ para o nível, e o merge de 28/08/2026 é o que permitiu escolher.
    Havia dois: o valor como MODIFICADOR do `.log-level`, e três regras DESCENDENTES pintadas a
    partir de uma classe no container (`.log-warn .log-level`). O comentário que justificava as
@@ -5343,7 +5348,8 @@ button.tag-main { cursor:pointer; }
    (não é pill, como o .menu-item; o .tree-node virou cápsula em 04/10/2026). O painel NÃO é live region — a
    chegada é anunciada por um role=status à parte no React. */
 .notification-trigger { position:relative; display:inline-flex; }
-.notification-count { position:absolute; inset-block-start:-4px; inset-inline-end:-4px; display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 var(--space-1); border-radius:var(--radius-control); background:var(--primary); color:var(--primary-foreground); font-size:var(--text-xs); font-weight:var(--weight-semibold); line-height:var(--leading-none); pointer-events:none; }
+/* O número do sino é vermelho, como o contador da barra de baixo e o dos outros avisos (o item 32). */
+.notification-count { position:absolute; inset-block-start:-4px; inset-inline-end:-4px; display:inline-flex; align-items:center; justify-content:center; min-width:18px; height:18px; padding:0 var(--space-1); border-radius:var(--radius-control); background:var(--destructive); color:var(--destructive-foreground); font-size:var(--text-xs); font-weight:var(--weight-semibold); line-height:var(--leading-none); pointer-events:none; }
 .notification-panel { width:min(360px,calc(100vw - 32px)); max-width:none; padding:0; gap:0; display:flex; flex-direction:column; overflow:hidden; }
 .notification-head { display:flex; align-items:center; justify-content:space-between; gap:var(--space-3); padding:var(--space-3) var(--space-4); border-block-end:var(--border-width) solid transparent; }
 /* A divisão de dentro volta (ADR-0072, o Victor, 19/11/2026, *"Aprovo as três"*): a linha clara, o texto a 10%. */
@@ -6054,6 +6060,11 @@ button.graph-node-body { cursor:pointer; }
 /* 0.32.0: as células têm o fundo de cartão (o corpo da tabela da referência), então o escolhido pinta
    a CÉLULA — na linha, ele ficava por baixo delas. É o clarinho da Aurea. */
 .datagrid tbody tr[data-selected] > :is(td,th) { background:color-mix(in oklab,var(--primary) 10%,var(--card)); }
+/* O ITEM ESCOLHIDO NUMA LISTA ACENDE A LINHA INTEIRA (o item 32): o botão-link ligado dentro de uma tabela não vira uma
+   tarja colada na letra — a linha dele ganha o mesmo fundo da linha selecionada, e o link fica na cor do texto. */
+:is(.table,.datagrid,.table-wrap) tbody tr:has(.btn-link[aria-pressed="true"]) > :is(td,th) { background:color-mix(in oklab,var(--primary) 10%,var(--card)); }
+:is(.table,.datagrid,.table-wrap) tbody tr .btn-link[aria-pressed="true"] { --btn-bg:transparent; --btn-fg:var(--foreground); background:transparent; color:var(--foreground); }
+@media (hover:hover) { :is(.table,.datagrid,.table-wrap) tbody tr .btn-link[aria-pressed="true"]:hover:not(:disabled):not([aria-disabled="true"]) { --btn-bg:transparent; --btn-fg:var(--foreground); background:transparent; color:var(--foreground); } }
 .datagrid-empty { padding:var(--space-6); color:var(--muted-foreground); text-align:center; }
 
 /* ========================================================================== */
