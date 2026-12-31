@@ -167,7 +167,7 @@ test("nenhum exemplo, guia, README ou skill usa um nome antigo", () => {
       /[\\/](native|native-smoke)[\\/]/.test(f))
       .map(a => `${relative(RAIZ, f).replace(/\\/g, "/")}:${a}`));
   expect(achados).toEqual([]);
-});
+}, 30_000);  // lê centenas de arquivos: com a máquina cheia, os 5 s do padrão estouram
 
 test("controle: os nomes novos da leva 8", () => {
   expect(nomesVelhos(`<Skeleton isLoading={x}/>
