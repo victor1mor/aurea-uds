@@ -525,10 +525,10 @@ export function ModelUsage({entries,metric="tokens",label,currency="USD",locale=
   const lista=React.useRef<HTMLUListElement|null>(null);
   useListaQueRecebe(lista,".model-usage-row","sobe");
   return <div role="group" className={cx("card","model-usage",className)} aria-label={label??s.modelUsageLabel} {...(props as React.ComponentProps<"div">)}>
-    <header className="metric-total">
+    <div className="metric-total">
       <NumeroQueRola as="strong">{fmt(total)}</NumeroQueRola>
       <span className="hint">{s.usageMetric[metric]}</span>
-    </header>
+    </div>
     <ul ref={lista} className="model-usage-list">
       {linhas.map(e=>{
         const v=valor(e),pct=total>0?(v/total)*100:0;
@@ -577,13 +577,13 @@ export function CostMeter({spent,limit,softLimit,currency="USD",locale="en-US",p
   // `role="group"` (nos quatro de nome fixo deste arquivo): o nome continua, e dois na mesma página não viram duas regiões
   // iguais na lista de regiões do leitor de tela.
   // Num `<div>`: o axe conta todo `<section>` com nome como região, mesmo com o papel trocado. O tipo da `ref` do app fica o de
-  // antes (`HTMLElement`).
+  // antes (`HTMLElement`). E o alto é um `<div>`: fora de um `<section>`, um `<header>` vira o cabeçalho da página.
   return <div role="group" className={cx("card","cost-meter",className)} data-state={estado} aria-label={label??s.costMeterLabel} {...(props as React.ComponentProps<"div">)}>
-    <header className="metric-total">
+    <div className="metric-total">
       {/* o lote 138c: o gasto rola até o valor novo, e a barra anda com a mola (no CSS) */}
       <NumeroQueRola as="strong">{fmt(spent)}</NumeroQueRola>
       <span className="hint">{period??s.costMeterSpent}</span>
-    </header>
+    </div>
     {temTeto&&<>
       {/* `aria-valuenow` fica GRAMPEADO no teto porque valor fora da faixa é inválido em
           ARIA; o gasto verdadeiro — que pode ter estourado — vai no `aria-valuetext`, que
