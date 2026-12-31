@@ -15,7 +15,7 @@ export declare function AppShell({ brand, navigation, navItems, currentNavId, na
     currentNavId?: string;
     /** Accessible name of the <nav> built from navItems. Falls back to the sidebarLabel string. */
     navLabel?: string;
-    /** What sits in the topbar next to the brand: the page title, sections, search. What belongs at the far end goes in topbarActions. */
+    /** What sits in the topbar next to the brand: the page title, sections, search. What belongs at the far end goes in headerActions. */
     header?: ReactNode;
     /** Skin of the topbar. flush removes the outer gap, and the sidebar rises to meet it; pill is a capsule that floats over the page, as wide as the block, and with layout="docs" the columns sit 28 apart. */
     headerVariant?: HeaderVariant;
@@ -29,11 +29,11 @@ export declare function AppShell({ brand, navigation, navItems, currentNavId, na
     headerTabsLabel?: string;
     /** The end of the areas row (the Header's tabsEnd): the Web | Native switch of a documentation site. */
     headerTabsEnd?: ReactNode;
-    /** The far end of the topbar, away from the brand and from topbar: the account, notifications. It is the Header's actions; the light/dark switch comes after it (themeToggle). With layout="sidebar" the content bar appears when this, topbar or themeToggle is there; with layout="docs" the drawer button stays last, after them. */
+    /** The far end of the topbar, away from the brand and from header: the account, notifications. It is the Header's actions; the light/dark switch comes after it (themeToggle). With layout="sidebar" the content bar appears when this, header or themeToggle is there; with layout="docs" the drawer button stays last, after them. */
     headerActions?: ReactNode;
     /** The top bar's background blurs what scrolls under it — the Header's blurred, on flush and pill. */
     headerBlurred?: boolean;
-    /** The top bar reacts to scrolling: once the page (the window or the shell's main) has scrolled past --space-4, solid makes the bar's background solid (the card color; topbarBlurred stops blurring) and compact folds the bar to the smaller height of Header size="sm". The change springs; back at the top, it undoes. Without it, the bar does not change. Only in the AppShell: a standalone Header is plain markup and runs no code. */
+    /** The top bar reacts to scrolling: once the page (the window or the shell's main) has scrolled past --space-4, solid makes the bar's background solid (the card color; headerBlurred stops blurring) and compact folds the bar to the smaller height of Header size="sm". The change springs; back at the top, it undoes. Without it, the bar does not change. Only in the AppShell: a standalone Header is plain markup and runs no code. */
     headerScrollEffect?: "solid" | "compact";
     /** @deprecated use `header`. Still works, as an alias; with both, `header` wins. */
     topbar?: ReactNode;
@@ -57,7 +57,7 @@ export declare function AppShell({ brand, navigation, navItems, currentNavId, na
     topbarTabsEnd?: ReactNode;
     /** @deprecated use `headerActions`. Still works, as an alias; with both, `headerActions` wins. */
     topbarActions?: ReactNode;
-    /** The light/dark switch at the far end of the top bar (a ThemeToggle, after topbarActions). On by default. Pass false when the app already puts its own switch in the bar (otherwise there are two) or places it elsewhere, such as the person's menu. */
+    /** The light/dark switch at the far end of the top bar (a ThemeToggle, after headerActions). On by default. Pass false when the app already puts its own switch in the bar (otherwise there are two) or places it elsewhere, such as the person's menu. */
     themeToggle?: boolean;
     /** @deprecated use `headerBlurred`. Still works, as an alias; with both, `headerBlurred` wins. */
     topbarBlurred?: boolean;

@@ -45,7 +45,7 @@
     {
       "name": "header",
       "type": "ReactNode",
-      "description": "What sits in the topbar next to the brand: the page title, sections, search. What belongs at the far end goes in topbarActions."
+      "description": "What sits in the topbar next to the brand: the page title, sections, search. What belongs at the far end goes in headerActions."
     },
     {
       "name": "topbar",
@@ -80,7 +80,7 @@
       "name": "headerScrollEffect",
       "type": "solid | compact",
       "default": "—",
-      "description": "The top bar reacts to scrolling: once the page (the window or the shell's main) has scrolled past --space-4, solid makes the bar's background solid (the card color; topbarBlurred stops blurring) and compact folds the bar to the smaller height of Header size=\"sm\". The change springs; back at the top, it undoes. Without it, the bar does not change. Only in the AppShell: a standalone Header is plain markup and runs no code."
+      "description": "The top bar reacts to scrolling: once the page (the window or the shell's main) has scrolled past --space-4, solid makes the bar's background solid (the card color; headerBlurred stops blurring) and compact folds the bar to the smaller height of Header size=\"sm\". The change springs; back at the top, it undoes. Without it, the bar does not change. Only in the AppShell: a standalone Header is plain markup and runs no code."
     },
     {
       "name": "topbarScrollEffect",
@@ -277,7 +277,7 @@
       "name": "headerActions",
       "type": "ReactNode",
       "default": "—",
-      "description": "The far end of the topbar, away from the brand and from topbar: the account, notifications. It is the Header's actions; the light/dark switch comes after it (themeToggle). With layout=\"sidebar\" the content bar appears when this, topbar or themeToggle is there; with layout=\"docs\" the drawer button stays last, after them."
+      "description": "The far end of the topbar, away from the brand and from header: the account, notifications. It is the Header's actions; the light/dark switch comes after it (themeToggle). With layout=\"sidebar\" the content bar appears when this, header or themeToggle is there; with layout=\"docs\" the drawer button stays last, after them."
     },
     {
       "name": "topbarActions",
@@ -289,7 +289,7 @@
       "name": "themeToggle",
       "type": "boolean",
       "default": "true",
-      "description": "The light/dark switch at the far end of the top bar (a ThemeToggle, after topbarActions). On by default. Pass false when the app already puts its own switch in the bar (otherwise there are two) or places it elsewhere, such as the person's menu."
+      "description": "The light/dark switch at the far end of the top bar (a ThemeToggle, after headerActions). On by default. Pass false when the app already puts its own switch in the bar (otherwise there are two) or places it elsewhere, such as the person's menu."
     }
   ],
   "tokens": [

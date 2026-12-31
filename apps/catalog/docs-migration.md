@@ -98,7 +98,7 @@ If you already used `layout="sidebar"` with the floating sidebar, add `sidebarVa
 
 ## New names ahead of 1.0
 
-Aurea 1.0 keeps one name for each idea. None of these renames breaks your code: every old name still works. Most are marked as deprecated in the types, so your editor shows them struck through. Move when it suits you. With both names on the same element, the new one wins; for a callback such as `onValueChange`, both run.
+Aurea 1.0 keeps one name for each idea, and the new names arrive in 0.121.0. None of these renames breaks your code: every old name still works. Most are marked as deprecated in the types, so your editor shows them struck through. Move when it suits you. With both names on the same element, the new one wins; for a callback such as `onValueChange`, both run.
 
 ### Props and values
 
@@ -159,7 +159,7 @@ const Sparkle = createGlyph({viewBox: "0 0 32 32", paths});
 
 ## Colors that leave ahead of 1.0
 
-Nineteen color tokens that no Aurea component used are gone. This is the one change on this page that can break your app: a CSS variable that no longer exists paints nothing, without an error. Search your stylesheets and your React Native code (`success500`, `oracle300` and so on) before you upgrade.
+Nineteen color tokens that no Aurea component used are gone in 0.121.0. This is the one change on this page that can break your app: a CSS variable that no longer exists paints nothing, without an error. Search your stylesheets and your React Native code (`success500`, `oracle300` and so on) before you upgrade.
 
 | Removed | Use instead |
 |---|---|

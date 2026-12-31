@@ -572,6 +572,71 @@ como deveria funcionar"*.
 
 ---
 
+## [0.121.0] — 2026-12-31
+
+**As decisões de aparência e de nomes que a verificação de prontidão da 1.0 deixou para o Victor** (27/12/2026), em cinco sessões: os selos, a
+tabela, a Ember, o toque, o desenho do celular, o site e os nomes que a 1.0 congela ([ADR-0098](decisions/0098-os-nomes-que-a-1-0-congela.md)).
+O que muda na tela e a lista dos nomes foram aprovados pelo Victor na mostra, em 31/12/2026 (*"Aprovo tudo"*). Falta ver num celular de verdade.
+
+### ⚠ Pode quebrar a compilação
+
+- **`AureaStrings` da web ganha `sortableMoveUp` e `sortableMoveDown`** (o menu da alça de arrastar). Quem monta o objeto inteiro com esse tipo
+  precisa das duas.
+- **`"brand"` entra em seis listas de cor:** `TypographyTone`, `BadgeVariant`, `TimelineTone` e `AlertVariant` na web, `AureaTextTone` e
+  `AureaBadgeTone` no nativo. Só quem lista todos os valores (um `Record` com cada um) precisa dele.
+
+### Removido
+
+- **19 cores que nenhuma peça usava:** `--oracle-50` a `--oracle-950` (onze), `--success-500` e `--success-700`, `--warning-500` e `--warning-800`,
+  `--info-500` e `--info-800`, `--danger-500` e `--danger-800`, e as mesmas no nativo. A página Migration diz o que pôr no lugar.
+
+### Adicionado
+
+- **Um nome para cada ideia; o antigo continua, marcado como em desuso:** `loading`, `disabled`, `error`, `onValueChange`, `onEndReached`,
+  `onStartReached`, `selectedId`, `destructive`, `side`, `leading` e `trailing`, `aria-label`, `onItemPress`, `tone` e `"brand"`; no `AppShell`,
+  `header…` no lugar de `topbar…`.
+- **Os nomes públicos que estavam em português ganham o nome em inglês** (`createStyles`, `withOpacity`, `createGlyph`, `useField`,
+  `BREAKPOINTS`…). O `createGlyph` nasce na medida dos ícones da Aurea, 256; o `criarGlifo` continua em 32.
+- **Tocar na alça abre "Move up" e "Move down"** na `SortableList` e no `BlockEditor`, para quem não consegue arrastar.
+- **`gap` na `Stack`, no `Cluster` e no `Grid` do nativo**, com os nomes da web.
+- **`anchorShape` no `Badge` e no `Chip` do nativo:** o ponto de presença encosta no retrato redondo.
+- **`labelHidden` no `RadioGroup` do nativo.**
+
+### Muda na web
+
+- **A tabela cabe na caixa:** a `Table` e a `DataGrid` deixam de exigir 720 de largura. Em espaço estreito, o texto quebra em duas linhas antes de
+  a tabela rolar de lado. O `fit` fica por compatibilidade.
+- **Os selos de estado no claro têm fundo que se vê** (também os de categoria). A Ember já se via.
+- **Na Ember, os gráficos começam pelo laranja:** o `--chart-1` e o `--chart-2` trocam de lugar. Quem escreveu `--chart-1` à mão na Ember passa a
+  ver o amarelo.
+- **Na Ember escura, o carregando se vê:** o `Skeleton`, o trilho do `Progress` e o `ProgressCircle`.
+- **No toque, 44:** os campos, a opção das listas e a área da aba. Com o mouse, nada muda.
+- **Seis detalhes:** a casa do `OTPField` é um círculo; o número da `NotificationCenter`, vermelho; o item de dentro da `Sidebar` alinhado com o
+  nome do pai; o `LogStream` com o canto de 22; o escolhido numa tabela acende a linha inteira; as barras do `Chart` com o topo arredondado.
+- **Um `AureaProvider` dentro de outro guarda o que o de fora disse:** frases, direção, ícones e o lugar das janelas.
+
+### Muda no nativo
+
+- **`NumberField`:** o menos e o mais ficam dentro do campo, um em cada ponta.
+- **`RadioGroup`:** o nome do grupo aparece em cima das opções. ⚠ Quem já escreve o nome por fora usa `labelHidden`, ou o vê duas vezes.
+- **Os campos se alinham:** o texto a 12 (16 no grande) e o ícone da ponta a 16, em todos eles; no grande, a mesma letra.
+- **`Gallery`:** a foto escolhida ganha o fio embaixo, como na web.
+- **`OTPField` em círculo, a barra do `Chart` com a base reta e o carregando da Ember escura**, como na web.
+- **Um `AureaProvider` dentro de outro guarda a marca**, as fontes, as frases, a densidade e o tema do app.
+
+### Site
+
+- **Abre no tema do computador** na primeira visita; quem já escolheu continua com a escolha.
+- **A vitrine mostra a peça de verdade** em cada cartão, na web e no nativo.
+- **Oito telas de operação refeitas** no molde das receitas, com o código que desenha o que se vê.
+- **Uma ideia, um desenho:** o código, o escolhido, o "abrir a página" e o aviso são iguais no site inteiro.
+- Os exemplos mostram tudo o que a página promete, os 17 nomes exportados sem explicação ganharam a deles, e os textos ensinam os nomes novos.
+
+### Provas
+
+- **Provas que acusavam a peça à toa no Firefox e no Safari:** a medida no meio da rolagem suave, a foto preguiçosa fora da tela, o painel que sai da
+  aba e o que se faz pelo protocolo do Chromium.
+
 ## [0.120.0] — 2026-12-30
 
 ✅ **Publicada em 31/12/2026, entre 08:00 e 08:01 (Brasília, medido no npm: `native` e `react` às 08:00, depois `contracts`, `core`, `fonts`,

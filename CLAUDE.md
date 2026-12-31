@@ -1879,6 +1879,9 @@ sessão não chega à outra; este arquivo chega. O que já estava nas seções a
   suporte, leve e acolhedor.
 - **Mesmo nome de prop na web e no nativo** (06/10/2026, mantido em 11/10/2026): vale o do nativo
   (`tone`, `appearance`); a web aceita o antigo como apelido. E `onPress` nos dois.
+- **Uma ideia, um nome** (31/12/2026, [ADR-0098](decisions/0098-os-nomes-que-a-1-0-congela.md)): peça nova usa `loading`, `disabled`, `error`,
+  `onValueChange`, `selectedId`, `destructive`, `side`, `leading`/`trailing`, `tone` e `"brand"`; nome público, em inglês. O antigo continua como
+  apelido, em desuso.
 - **Todo projeto deve lembrar a Apple** (06/10/2026); a referência principal é a nº 1.
 
 **Travas, pasta e autonomia**

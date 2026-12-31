@@ -799,7 +799,7 @@ If you already used `layout="sidebar"` with the floating sidebar, add `sidebarVa
 
 ## New names ahead of 1.0
 
-Aurea 1.0 keeps one name for each idea. None of these renames breaks your code: every old name still works. Most are marked as deprecated in the types, so your editor shows them struck through. Move when it suits you. With both names on the same element, the new one wins; for a callback such as `onValueChange`, both run.
+Aurea 1.0 keeps one name for each idea, and the new names arrive in 0.121.0. None of these renames breaks your code: every old name still works. Most are marked as deprecated in the types, so your editor shows them struck through. Move when it suits you. With both names on the same element, the new one wins; for a callback such as `onValueChange`, both run.
 
 ### Props and values
 
@@ -860,7 +860,7 @@ const Sparkle = createGlyph({viewBox: "0 0 32 32", paths});
 
 ## Colors that leave ahead of 1.0
 
-Nineteen color tokens that no Aurea component used are gone. This is the one change on this page that can break your app: a CSS variable that no longer exists paints nothing, without an error. Search your stylesheets and your React Native code (`success500`, `oracle300` and so on) before you upgrade.
+Nineteen color tokens that no Aurea component used are gone in 0.121.0. This is the one change on this page that can break your app: a CSS variable that no longer exists paints nothing, without an error. Search your stylesheets and your React Native code (`success500`, `oracle300` and so on) before you upgrade.
 
 | Removed | Use instead |
 |---|---|
@@ -3544,13 +3544,13 @@ export function Example() {
 | `navItems` | `SidebarEntry[]` | — | The sidebar list, handed to the Sidebar the shell already creates — same shape as Sidebar items. Use this instead of passing a second <Sidebar> as navigation: that nests two panels, two borders and two 22px radii, and the inner one clips its text. When navigation is also given, the list comes first. |
 | `currentNavId` | `string` | — | The id of the current item in navItems. Marked with aria-current="page" and the selected skin. |
 | `navLabel` | `string` | — | Accessible name of the <nav> built from navItems. Falls back to the sidebarLabel string. |
-| `header` | `ReactNode` | — | What sits in the topbar next to the brand: the page title, sections, search. What belongs at the far end goes in topbarActions. |
+| `header` | `ReactNode` | — | What sits in the topbar next to the brand: the page title, sections, search. What belongs at the far end goes in headerActions. |
 | `topbar` | `ReactNode` | — | Deprecated: use `header`. Still works, as an alias; with both, `header` wins. |
 | `headerVariant` | `"floating" \| "flush" \| "pill"` | "floating" | Skin of the topbar. flush removes the outer gap, and the sidebar rises to meet it; pill is a capsule that floats over the page, as wide as the block, and with layout="docs" the columns sit 28 apart. |
 | `topbarVariant` | `"floating" \| "flush" \| "pill"` | "floating" | Deprecated: use `headerVariant`. Still works, as an alias; with both, `headerVariant` wins. |
 | `headerBlurred` | `boolean` | false | The top bar's background blurs what scrolls under it — the Header's blurred, on flush and pill. |
 | `topbarBlurred` | `boolean` | false | Deprecated: use `headerBlurred`. Still works, as an alias; with both, `headerBlurred` wins. |
-| `headerScrollEffect` | `solid \| compact` | — | The top bar reacts to scrolling: once the page (the window or the shell's main) has scrolled past --space-4, solid makes the bar's background solid (the card color; topbarBlurred stops blurring) and compact folds the bar to the smaller height of Header size="sm". The change springs; back at the top, it undoes. Without it, the bar does not change. Only in the AppShell: a standalone Header is plain markup and runs no code. |
+| `headerScrollEffect` | `solid \| compact` | — | The top bar reacts to scrolling: once the page (the window or the shell's main) has scrolled past --space-4, solid makes the bar's background solid (the card color; headerBlurred stops blurring) and compact folds the bar to the smaller height of Header size="sm". The change springs; back at the top, it undoes. Without it, the bar does not change. Only in the AppShell: a standalone Header is plain markup and runs no code. |
 | `topbarScrollEffect` | `solid \| compact` | — | Deprecated: use `headerScrollEffect`. Still works, as an alias; with both, `headerScrollEffect` wins. |
 | `sidebarVariant` | `"floating" \| "flush" \| "plain"` | "flush" with layout="sidebar"; "floating" otherwise | Skin of the sidebar, forwarded to it. flush is the one exception this design system makes to its floating surfaces: the panel sits against the edges and takes the full height; it is the default of the default arrangement (layout="sidebar"). floating keeps the card radius and the margin around it. Without this prop the variant would be unreachable for anyone composing through the shell, which is the normal path. |
 | `sidebarScrollbar` | `hover \| visible` | hover | The left sidebar's scrollbar, forwarded to it: hover (light, shown with the pointer over it, with focus inside and on touch screens) or visible (always on screen). |
@@ -3583,9 +3583,9 @@ export function Example() {
 | `asideVariant` | `"floating" \| "flush" \| "plain"` | sidebarVariant | Skin of the right-hand column. Without it, the same as the left sidebar. plain removes the box — the items sit loose on the page, like a documentation page's "On this page". |
 | `headerTabsEnd` | `ReactNode` | — | The end of the areas row (the Header's tabsEnd): the Web \| Native switch of a documentation site. |
 | `topbarTabsEnd` | `ReactNode` | — | Deprecated: use `headerTabsEnd`. Still works, as an alias; with both, `headerTabsEnd` wins. |
-| `headerActions` | `ReactNode` | — | The far end of the topbar, away from the brand and from topbar: the account, notifications. It is the Header's actions; the light/dark switch comes after it (themeToggle). With layout="sidebar" the content bar appears when this, topbar or themeToggle is there; with layout="docs" the drawer button stays last, after them. |
+| `headerActions` | `ReactNode` | — | The far end of the topbar, away from the brand and from header: the account, notifications. It is the Header's actions; the light/dark switch comes after it (themeToggle). With layout="sidebar" the content bar appears when this, header or themeToggle is there; with layout="docs" the drawer button stays last, after them. |
 | `topbarActions` | `ReactNode` | — | Deprecated: use `headerActions`. Still works, as an alias; with both, `headerActions` wins. |
-| `themeToggle` | `boolean` | true | The light/dark switch at the far end of the top bar (a ThemeToggle, after topbarActions). On by default. Pass false when the app already puts its own switch in the bar (otherwise there are two) or places it elsewhere, such as the person's menu. |
+| `themeToggle` | `boolean` | true | The light/dark switch at the far end of the top bar (a ThemeToggle, after headerActions). On by default. Pass false when the app already puts its own switch in the bar (otherwise there are two) or places it elsewhere, such as the person's menu. |
 </page>
 
 <page url="https://aureauds.dev/aspectratio.html">
@@ -30540,6 +30540,65 @@ export function OnCall({incident, services, latency, events, tail}) {
     </Card>
   );
 }
+```
+</page>
+
+<page url="https://aureauds.dev/release-v0-121-0.html">
+# v0.121.0
+
+One name for each idea ahead of 1.0, tables that fit their box, status badges you can see on light, 44-pixel touch targets, and a site that opens in your system theme.
+
+## ⚠ May break compilation
+
+- `@aurea-uds/react`: `AureaStrings` gains `sortableMoveUp` and `sortableMoveDown`. If you build the whole object with this type, add them.
+- `"brand"` joins six tone types: `TypographyTone`, `BadgeVariant`, `TimelineTone` and `AlertVariant` in `@aurea-uds/react`, `AureaTextTone` and `AureaBadgeTone` in `@aurea-uds/native`. Only code that lists every value needs it.
+
+## Removed
+
+- `@aurea-uds/tokens`: 19 colors that no component used: the eleven `--oracle-*`, and eight old status colors, such as `--success-500` and `--danger-800`. The [Migration](./docs-migration.html) page lists each one and what to use instead.
+
+## Added
+
+- One name for each idea, on both platforms. Every old name still works. Examples: `loading`, `disabled`, `error`, `onValueChange`, `selectedId`, `tone`, and `header…` instead of `topbar…` on `AppShell`. The full list is on the [Migration](./docs-migration.html) page.
+- Public names that were in Portuguese have an English name, such as `createStyles`, `withOpacity` and `createGlyph`.
+- `@aurea-uds/react`: tapping the handle of `SortableList` and `BlockEditor` opens "Move up" and "Move down", for people who cannot drag.
+- `@aurea-uds/native`: `gap` on `Stack`, `Cluster` and `Grid`, `anchorShape` on `Badge` and `Chip`, and `labelHidden` on `RadioGroup`.
+
+## Changed
+
+- `@aurea-uds/core`: `Table` and `DataGrid` fit their box. In a narrow space the text wraps first, and the table scrolls sideways only when it still does not fit.
+- `@aurea-uds/core`: status and category badges have a background you can see in the light theme.
+- `@aurea-uds/tokens`: in Aurea Ember, charts start with its orange. `--chart-1` and `--chart-2` trade places, so a chart that sets `--chart-1` by hand in Ember turns yellow.
+- `@aurea-uds/core`: on touch screens, fields, list options and the touch area of tabs are 44 tall. With a mouse, nothing changes.
+- `@aurea-uds/core`: `OTPField` boxes are circles, the count of `NotificationCenter` is red, nested `Sidebar` items line up with the name above them, and the bars of `Chart` have a rounded top.
+- `@aurea-uds/native`: `NumberField` has its buttons inside the field, and the text and icons of all fields line up.
+- `@aurea-uds/native`: `RadioGroup` shows its `label` above the options. If your app already writes the name, pass `labelHidden`.
+- `@aurea-uds/native`: the selected photo of `Gallery`, `OTPField` and the bars of `Chart` match the web drawing.
+
+## Fixed
+
+- An `AureaProvider` inside another keeps what the outer one set: strings, direction and icons on the web; brand, fonts, strings, density and theme in React Native.
+- `Skeleton`, `Progress` and `ProgressCircle` are visible in the dark theme of Aurea Ember.
+
+## Site
+
+- The site opens in the theme of your system on the first visit.
+- The component gallery shows the real component on every card.
+- Eight operations screens were redrawn, and the code below each one draws what you see.
+- Code, notices, selected items and page links look the same everywhere.
+
+## Update
+
+On the web:
+
+```bash
+pnpm add @aurea-uds/react@0.121.0 @aurea-uds/core@0.121.0 @aurea-uds/fonts@0.121.0 @aurea-uds/icons@0.121.0
+```
+
+On React Native:
+
+```bash
+pnpm add @aurea-uds/native@0.121.0
 ```
 </page>
 
