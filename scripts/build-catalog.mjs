@@ -769,7 +769,7 @@ addEventListener("message", e => { if (!e.data) return; if (e.data.aureaTheme) d
 // Aberta sozinha, numa aba (o "Open full size", item 55), não há página em volta para responder: lê a escolha guardada pelo site.
 if (parent === window) try {
   const guardado = localStorage.getItem("aurea-theme"), marca = localStorage.getItem("aurea-brand");
-  if (guardado) document.documentElement.dataset.theme = guardado === "system" ? (matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light") : guardado;
+  document.documentElement.dataset.theme = guardado === "dark" || guardado === "light" ? guardado : matchMedia("(prefers-color-scheme: dark)").matches ? "dark" : "light";
   if (marca) document.documentElement.dataset.brand = marca;
 } catch (err) {}
 parent.postMessage({aureaThemeRequest: 1}, "*");
@@ -3296,8 +3296,15 @@ write(join(outDir, "assets/search-index.js"), `window.AUREA_SEARCH = ${JSON.stri
 // `try` porque `localStorage` LANÇA em situações reais — e a principal aqui é o modo como o
 // Victor navega: `file:///C:/dev/aurea-uds/...`. Falhar em silêncio devolve o comportamento
 // antigo (tema do template); estourar deixaria a página sem estilo nenhum.
+//
+// SEM ESCOLHA GUARDADA, o tema é o do COMPUTADOR (V27-61, 30/12/2026): o site abria sempre escuro, também num computador
+// claro. A primeira linha do script aplica o do computador antes de tudo, e vale mesmo quando o `localStorage` lança; a
+// escolha guardada vem depois e ganha. O `data-theme="dark"` do template fica para quem está sem JavaScript.
+// O `<meta name="color-scheme">` diz ao navegador, antes de a folha chegar, que a página tem os dois: numa rede lenta, o
+// fundo de espera já nasce na cor do computador, e não branco.
 const TEMA_SALVO = `<script>
-try{var t=localStorage.getItem("aurea-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;else if(t==="system")document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light";var b=localStorage.getItem("aurea-brand");if(b)document.documentElement.dataset.brand=b}catch(e){}
+try{document.documentElement.dataset.theme=matchMedia("(prefers-color-scheme: dark)").matches?"dark":"light"}catch(e){}
+try{var t=localStorage.getItem("aurea-theme");if(t==="dark"||t==="light")document.documentElement.dataset.theme=t;var b=localStorage.getItem("aurea-brand");if(b)document.documentElement.dataset.brand=b}catch(e){}
 </script>
 `;
 
@@ -3319,6 +3326,7 @@ function pageHtml(title, activeHref, inner, section = "components") {
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="color-scheme" content="light dark">
 <title>${title} — Aurea UDS</title>
 <link rel="icon" type="image/svg+xml" href="./assets/logo/estrela-2e-pequena-ate-24.svg">
 <link rel="stylesheet" href="./assets/catalog.css">${comFolhaNativa ? '\n<link rel="stylesheet" href="./assets/native.css">' : ""}

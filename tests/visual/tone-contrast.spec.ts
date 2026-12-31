@@ -62,10 +62,8 @@ for (const tema of ["dark", "light"] as const) {
     // Uma página real do catálogo: assim o CSS medido é o mesmo que o consumidor recebe, com a
     // camada `@layer aurea` e a ordem de origem de verdade.
     await page.goto("/apps/catalog/button.html");
-    if (tema === "light") {
-      await page.evaluate(() => { document.documentElement.dataset.theme = "light"; });
-      await esperarTransicoes(page);
-    }
+    await page.evaluate((t) => { document.documentElement.dataset.theme = t; }, tema);
+    await esperarTransicoes(page);
     const medidas = await page.evaluate(({APARENCIAS, TONS, fonte}) => {
       const skin = new Function("a", "t", `return (${fonte})(a,t)`) as (a: string, t: string) => string;
       const caixa = document.createElement("div");

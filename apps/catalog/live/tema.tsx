@@ -91,12 +91,13 @@ export function ChavesDeTema() {
   return h(Fragment, null, ...lugaresDaChave.map((l, i) => createPortal(h(ThemeToggle, {mode: "light-dark-system"}), l, `chave-${i}`)));
 }
 
-// O PROVEDOR DO SITE: o tema é a escolha guardada ("dark", "light" ou "system"); sem escolha, o provedor adota o que o
-// documento trouxe (o script do <head> já aplicou). Escolher grava; o `catalog.js` espelha o tema nas molduras de prévia.
+// O PROVEDOR DO SITE: o tema é a escolha guardada ("dark", "light" ou "system"); sem escolha, "system": o site segue o
+// computador, e a chave mostra isso (V27-61). Nada é gravado enquanto a pessoa não escolhe. Escolher grava; o `catalog.js`
+// espelha o tema nas molduras de prévia.
 const TEMAS: AureaThemePreference[] = ["dark", "light", "system"];
-const lePreferencia = (): AureaThemePreference | undefined => {
-  try { const t = localStorage.getItem("aurea-theme"); return TEMAS.includes(t as AureaThemePreference) ? t as AureaThemePreference : undefined; }
-  catch { return undefined; }
+const lePreferencia = (): AureaThemePreference => {
+  try { const t = localStorage.getItem("aurea-theme"); return TEMAS.includes(t as AureaThemePreference) ? t as AureaThemePreference : "system"; }
+  catch { return "system"; }
 };
 export function ProvedorDoSite({children}: {children: ReactNode}) {
   const [preferencia, setPreferencia] = useState(lePreferencia);
