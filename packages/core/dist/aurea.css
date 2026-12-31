@@ -7310,7 +7310,7 @@ button.tag-main { cursor:pointer; }
 .dropzone:has([aria-invalid="true"]),
 .dropzone:has(:user-invalid),
 .checkbox-pill[data-tone] input[aria-invalid="true"] + .control-mark,
-.checkbox-pill[data-tone] input:user-invalid + .control-mark { border-color:var(--danger-400); border-style:solid; --focus-strong:var(--danger-400); }
+.checkbox-pill[data-tone] input:user-invalid + .control-mark { border-color:var(--danger-400); border-style:solid; --focus-strong:var(--danger-400); --field-focus:var(--danger-400); }
 /* O cartão de escolha (`RadioGroup variant="card"`) não tem borda: o contorno vai por dentro, sem mudar a medida. */
 .radio-group-cards > .radio:has(input[aria-invalid="true"]),
 .radio-group-cards > .radio:has(input:user-invalid) { box-shadow:inset 0 0 0 var(--border-width) var(--danger-400); --focus-strong:var(--danger-400); }
@@ -8527,13 +8527,15 @@ button.graph-node-body { cursor:pointer; }
 @media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) :is(.card:not(.card-outline):not(.card-inset),.content:not(.content-plain),.section-card,.demo,.dialog,.drawer,.popover,.menu,.command-palette,.alert,.banner-consent,.toast,.accordion-surface,.datagrid-detail,:is(.table,.table-wrap) tbody :is(td,th),.topbar-floating,.topbar-pill,.sortable-item,.toolbar:not(.toolbar-brand),.app-shell-docs > .sidebar[popover]:popover-open):where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)){
   --field-fill:var(--card); --field-lift:var(--field-lift-page); }}
 
+/* O campo com ERRO fica de fora: o anel dele é o vermelho da borda (ADR-0094), pela `--field-focus` (31/12/2026: aqui
+   ele saía amarelo em volta da borda vermelha). */
 /* O FOCO DOS CAMPOS no claro é o amarelo, uma linha só, como no escuro (decisão do Victor, 26/10/2026; a medida — 1,75:1
    na página, 1,91:1 no cartão, abaixo dos 3:1 — vai à bancada do passo A). Os botões e o resto continuam com o grafite. */
 [data-theme="light"] :is(.input,.textarea,.select):focus-visible:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])),
 [data-theme="light"] :is(.input-group,.combobox-multi,.command-field,.date-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme="dark"],[data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] :not([data-theme="dark"],[data-theme="dark"] [data-theme="light"] [data-theme="dark"] *),[data-theme="dark"] [data-theme="light"] [data-theme="dark"] [data-theme="light"] :not([data-theme="dark"])) {
-  outline-color:var(--primary); }
+  outline-color:var(--field-focus,var(--primary)); }
 @media not all and (prefers-color-scheme: dark){:where(:root):not([data-theme]) :is(.input,.textarea,.select):focus-visible:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)),:where(:root):not([data-theme]) :is(.input-group,.combobox-multi,.command-field,.date-field):focus-within:where(:not([data-brand="ember"],[data-brand="ember"] *)):where(:not([data-theme],[data-theme] *)){
-  outline-color:var(--primary); }}
+  outline-color:var(--field-focus,var(--primary)); }}
 
 /* "AUMENTAR CONTRASTE" do sistema (`prefers-contrast: more`: o "Aumentar contraste" do macOS, do iOS e do Android, o
    alto contraste do Windows). Sem linha nenhuma, um campo branco nunca chega aos 3:1 da WCAG 1.4.11 — a página ou o

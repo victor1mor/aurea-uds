@@ -102,3 +102,25 @@ for (const tema of ["light", "dark"] as const) {
     expect(r.borda).toBe(vermelho);
   });
 }
+
+// O ANEL DO CAMPO COM ERRO NO CLARO (31/12/2026): a regra "o foco dos campos no claro é o amarelo" vencia o vermelho da ADR-0094,
+// e o campo com erro em foco mostrava duas linhas, a borda vermelha e o anel amarelo. O escuro sempre esteve certo.
+for (const marca of ["", "ember"]) for (const tema of ["light", "dark"])
+  test(`em foco, o campo com erro tem uma cor só: borda e anel vermelhos (${marca || "gold"}, ${tema})`, async ({page}) => {
+    await page.goto("/apps/catalog/inputgroup.html");
+    const r = await page.evaluate(async ([m, t]) => {
+      const raiz = document.documentElement; raiz.dataset.theme = t; if (m) raiz.dataset.brand = m; else delete raiz.dataset.brand;
+      const caixa = document.createElement("div");
+      caixa.innerHTML = '<input class="input" aria-invalid="true"><textarea class="textarea" aria-invalid="true"></textarea>'
+        + '<div class="input-group"><input class="input" aria-invalid="true"></div><i style="color:var(--danger-400)"></i>';
+      document.body.append(caixa);
+      const st = document.createElement("style"); st.textContent = "*{transition:none!important}"; document.head.append(st);
+      const vermelho = getComputedStyle(caixa.querySelector("i")!).color, o: string[][] = [];
+      for (const c of caixa.querySelectorAll<HTMLElement>("input,textarea")) {
+        c.focus({preventScroll: true}); const s = getComputedStyle(c.closest(".input-group") ?? c);
+        o.push([s.borderTopColor === vermelho ? "vermelha" : s.borderTopColor, s.outlineStyle, s.outlineColor === vermelho ? "vermelho" : s.outlineColor]);
+      }
+      return o;
+    }, [marca, tema] as const);
+    expect(r).toEqual([["vermelha", "solid", "vermelho"], ["vermelha", "solid", "vermelho"], ["vermelha", "solid", "vermelho"]]);
+  });

@@ -68,9 +68,18 @@ export function docsB(site, doc, {arquivos = [], grupo = "Handbook"} = {}) {
     : b.tipo === "h3" ? h("h3", {key: k(), id: b.id, className: "docb-h3"}, ...pedacos(b.texto, k()))
     : null;
   // Todos os blocos de uma lista; `troca(b)` devolve o que entra no lugar de um bloco (undefined = o de sempre).
-  const blocos = (lista_, {troca, legenda} = {}) => lista_.map(b => {
+  // O nome da tabela para o leitor de tela: a legenda da seção e o subtítulo de cima; com uma frase curta de abertura logo
+  // antes ("On the web:"), ela entra no nome, para duas tabelas da mesma seção não se chamarem igual. Sem nome, a montagem para.
+  const nomeDaTabela = (lista_, i, legenda) => {
+    const h3 = lista_.slice(0, i).findLast(b => b.tipo === "h3"), antes = lista_[i - 1];
+    const abre = antes?.tipo === "p" ? textoDe(antes.texto) : "";
+    const nome = [legenda, h3 && textoDe(h3.texto), /:$/.test(abre) && abre.length < 40 && abre.slice(0, -1)].filter(Boolean).join(": ");
+    if (!nome) throw new Error(`docs-b: tabela sem nome (passe a legenda): ${lista_[i].cabecalho.map(textoDe).join(" · ")}`);
+    return nome;
+  };
+  const blocos = (lista_, {troca, legenda} = {}) => lista_.map((b, i) => {
     const t = troca?.(b);
-    return t === undefined ? bloco(b, legenda) : t;
+    return t === undefined ? bloco(b, b.tipo === "tabela" ? nomeDaTabela(lista_, i, legenda) : legenda) : t;
   });
 
   // ── As partes da página ──────────────────────────────────────────────────────────────────────────────────────────

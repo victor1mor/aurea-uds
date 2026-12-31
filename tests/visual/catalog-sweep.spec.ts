@@ -264,7 +264,8 @@ test.describe(`catálogo · varredura de todas as páginas · bloco ${k + 1}/${B
     for (const f of PAGES) {
       await abrir(page, url(f), avisar);
       const problema = await page.evaluate(() => {
-        const hs = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].map(h => +h.tagName[1]);
+        // Só o que o leitor de tela lê: as miniaturas da vitrine mostram a peça de verdade, `inert` e fora da árvore (31/12/2026).
+        const hs = [...document.querySelectorAll("h1,h2,h3,h4,h5,h6")].filter(h => !h.closest('[aria-hidden="true"]')).map(h => +h.tagName[1]);
         const h1 = hs.filter(n => n === 1).length;
         if (h1 !== 1) return `${h1} h1 na página`;
         for (let i = 1; i < hs.length; i++) {
