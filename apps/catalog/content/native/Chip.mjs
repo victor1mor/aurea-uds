@@ -1,7 +1,7 @@
 // O Chip do nativo no site (bloco 1, o 5-A — 23/10/2026): outro nome do `Badge`, igual em tudo. Todo valor das props do
 // tipo em exemplo, com o nome `Chip` no código.
 import {createElement as h, useState} from "react";
-import {Button, Chip, Icon, IconButton, Stack, Switch} from "../../../../packages/native/dist/index.js";
+import {Avatar, Button, Chip, Icon, IconButton, Stack, Switch} from "../../../../packages/native/dist/index.js";
 import {cada} from "../_eixos.mjs";
 
 const TONS = ["neutral", "brand", "info", "success", "warning", "danger", "red", "orange", "green", "teal", "cyan", "blue", "violet", "pink"];
@@ -98,6 +98,10 @@ export default {
       codigo: v => `<Chip anchor="${v}" count={3} tone="danger" emphasis="solid">\n  <IconButton name="bell" label="Notifications, 3 new" />\n</Chip>`,
       peca: v => h(Chip, {anchor: v, count: 3, tone: "danger", emphasis: "solid"},
         h(IconButton, {name: "bell", label: `Notifications, 3 new (${v})`}))}),
+    cada({titulo: "Round targets", descricao: "anchorShape says what is under the chip: circle puts it on the rim of a round picture; square (the default) sits on the corner.",
+      valores: ["square", "circle"], estilo: {display: "flex", gap: "var(--space-10)", flexWrap: "wrap", padding: "var(--space-3)"},
+      codigo: v => `<Chip anchor="bottom-end" anchorShape="${v}" tone="success" dot>\n  <Avatar fallback="AL" alt="Ana Lima, online" />\n</Chip>`,
+      peca: v => h(Chip, {anchor: "bottom-end", anchorShape: v, tone: "success", dot: true}, h(Avatar, {fallback: "AL", alt: `Ana Lima, online (${v})`}))}),
     {
       title: "Counting down to zero",
       description: "On a corner, a count of 0 hides the chip — showZero={false} is the default. With showZero it says 0. Remove until it reaches zero.",
