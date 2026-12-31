@@ -117,7 +117,9 @@ test.describe("MediaPlayer: apertar Pause com a faixa do autoPlay ainda carregan
 
 const caixa = (page: Page) => page.locator('[data-teste="caixa"]');
 /** O que se vê na caixa da foto: a largura natural da que aparece, ou "substituto". */
+// A foto é preguiçosa (`loading="lazy"`): fora da tela, o Firefox e o WebKit só a buscam bem perto dela.
 const visto = (page: Page, sel = '[data-teste="caixa"]') => page.locator(sel).evaluate((c) => {
+  c.scrollIntoView({block: "center", behavior: "instant"});
   const vistos = [...c.querySelectorAll<HTMLElement>(".image")].filter((e) => getComputedStyle(e).display !== "none");
   return vistos.map((e) => e.classList.contains("image-broken") ? "substituto" : String((e as HTMLImageElement).naturalWidth)).join("+");
 });

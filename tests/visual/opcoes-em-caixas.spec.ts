@@ -63,11 +63,15 @@ test.describe("ListBox: o item em foco que sai da lista", () => {
     await abrir(page, "caso=lista");
     await page.evaluate(() => { document.body.style.paddingBottom = "900px"; });
     await page.getByRole("option", {name: "Delta"}).focus();
-    await page.evaluate(() => window.scrollTo(0, 500));
+    // A página rola suave até o item focado: sem a rolagem suave, os 500 ficam nos 500, e o que se mede é só o Enter.
+    await page.evaluate(() => { document.documentElement.style.scrollBehavior = "auto"; window.scrollTo(0, 500); });
+    await expect.poll(() => page.evaluate(() => new Promise((r) => { const y = window.scrollY; setTimeout(() => r(window.scrollY - y), 150); }))).toBe(0);
+    const antes = await page.evaluate(() => window.scrollY);
+    expect(antes, "Delta está fora da tela").toBeGreaterThan(400);
     await page.keyboard.press("Enter"); // tira Delta, que está fora da tela
     await expect(page.getByRole("option")).toHaveCount(3);
     await page.waitForTimeout(50);
-    expect(await page.evaluate(() => window.scrollY)).toBe(500);
+    expect(await page.evaluate(() => window.scrollY)).toBe(antes);
   });
 
   test("só com o teclado: seta até um item, volta à busca, filtra, e o Tab entra na lista", async ({page}) => {

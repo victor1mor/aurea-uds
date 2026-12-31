@@ -101,7 +101,7 @@ const titulos = (p: Page) => p.locator(".datagrid thead th").evaluateAll((ths) =
 async function rolar(p: Page) {
   await p.evaluate(() => {
     const r = document.querySelector(".datagrid .table-wrap")!.getBoundingClientRect();
-    scrollTo(0, scrollY + r.top + 300);
+    scrollTo({top: scrollY + r.top + 300, behavior: "instant"});
   });
   await expect.poll(async () => (await titulos(p))[0]).toBe(0);
 }

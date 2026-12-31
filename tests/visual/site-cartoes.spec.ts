@@ -14,7 +14,7 @@ for (const [pagina, total, soIcone] of [["components.html", 140, "codeeditor"], 
     for (const botao of await page.locator("[data-cat-mais]").all()) await botao.click();
     const altura = await page.evaluate(() => document.body.scrollHeight);
     for (let y = 0; y < altura; y += 500) {
-      await page.evaluate(y => scrollTo(0, y), y);
+      await page.evaluate(y => scrollTo({top: y, behavior: "instant"}), y);
       await page.waitForTimeout(50);
     }
     await page.waitForTimeout(800);

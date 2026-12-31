@@ -168,7 +168,8 @@ test("a página do servidor continua com o botão desligado até o React ligar",
 
 // A APARÊNCIA: o ocupado não reage ao mouse nem ao aperto, em nenhuma pele, nas duas marcas e nos dois temas.
 for (const [nome, q] of [["Gold, claro", "tema=light"], ["Gold, escuro", "tema=dark"], ["Ember, claro", "tema=light&marca=ember"], ["Ember, escuro", "tema=dark&marca=ember"]] as const) {
-  test(`${nome}: o ocupado parado, com o mouse em cima e apertado tem a mesma pintura`, async ({page}) => {
+  test(`${nome}: o ocupado parado, com o mouse em cima e apertado tem a mesma pintura`, async ({page, browserName}) => {
+    test.skip(browserName !== "chromium", "os estados se forçam pelo CDP, que só o Chromium tem");
     await page.goto(`${BANCO}?fotos&${q}`);
     await page.locator('[data-f="primary"]').waitFor();
     const cdp = await page.context().newCDPSession(page);

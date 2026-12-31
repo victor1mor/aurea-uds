@@ -467,7 +467,7 @@ test("ligar ou desligar o detalhe depois não monta a tabela de novo", async ({p
 for (const botao of [0, 1]) test(`com o cabeçalho preso à página, ligar o detalhe não o solta · botão por linha: ${botao}`, async ({page: p}) => {
   await abrir(p, `app=1&preso=pagina${botao ? "&botao=1" : ""}`);
   await p.locator("[data-teste=detalhe]").click();
-  await p.evaluate(() => scrollTo(0, 600));
+  await p.evaluate(() => scrollTo({top: 600, behavior: "instant"}));
   const presos = () => p.locator("thead th").evaluateAll((ths) => ths.map((th) => (th as HTMLElement).style.translate !== ""));
   const colunas = 4 + botao; // seleção, três colunas e a do botão
   await expect.poll(presos).toEqual(Array(colunas).fill(true));
@@ -539,7 +539,7 @@ for (const toque of [false, true]) test.describe(toque ? "X no toque" : "X no mo
     await abrir(p, `detalhe=1${app}`);
     await detalhes(p).nth(13).click();
     await expect(painel(p)).toBeVisible();
-    await p.evaluate(() => scrollTo(0, 0));
+    await p.evaluate(() => scrollTo({top: 0, behavior: "instant"}));
     await (toque ? fechar(p).tap() : fechar(p).click());
     await expect(painel(p)).toHaveCount(0);
     await expect.poll(async () => (await foco(p)).r).toBe(14);
