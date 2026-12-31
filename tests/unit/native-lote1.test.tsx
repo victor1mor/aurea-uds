@@ -96,9 +96,9 @@ describe("Text — a primitiva que a web não precisou ter", () => {
 });
 
 describe("layout", () => {
-  // DEFEITO: acrescentar prop de espaçamento. A ficha do Stack na web diz por quê — "um primitivo
-  // de layout que aceita qualquer espaçamento é como um sistema deixa de ter espaçamento".
-  it("Stack e Cluster usam o gap do token, e não expõem prop para mudá-lo", () => {
+  // DEFEITO: o vão padrão sair do token. (O `gap` que muda o vão é o item 73; a prova dele está em
+  // `native-gap-leiaute.test.tsx`.)
+  it("sem gap, Stack e Cluster usam o vão do token", () => {
     const {unmount} = render(<Envolve><Stack><Text>a</Text></Stack></Envolve>);
     expect(estilo("View").gap).toBe(tokens.size.space4);
     unmount();

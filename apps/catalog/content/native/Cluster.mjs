@@ -11,7 +11,8 @@ const caixa = (filho, largura = "100%") => h("div", {style: {width: largura, max
 export default {
   install: 'import {Cluster} from "@aurea-uds/native";',
   api: {
-    children: "A row that wraps, centered on the cross axis, with 12 between items: the row of chips and buttons. The gap has no prop, on purpose, as in Stack.",
+    children: "A row that wraps, centered on the cross axis, with 12 between items: the row of chips and buttons. gap changes the space.",
+    gap: "The space between the items and between the lines, with the same names as the web: tight (8), normal (12, the default), loose (24), or a step of the spacing scale from 05 (2) to 24 (96): \"4\" is --space-4.",
   },
   examples: [
     {
@@ -24,6 +25,10 @@ export default {
       render: () => caixa(h(Cluster, null,
         h(Badge, {tone: "success"}, "Paid"), h(Badge, {tone: "warning"}, "Pending"), h(Badge, {tone: "info"}, "Shipped"))),
     },
+    cada({titulo: "Gap", descricao: "The names are the web's: tight (8), normal (12, the default), loose (24), or a step of the spacing scale.",
+      valores: ["tight", "normal", "loose", "05", "1", "2", "3", "4", "5", "6", "7", "8", "10", "12", "16", "20", "24"], estilo: coluna,
+      codigo: v => `<Cluster gap="${v}">…</Cluster>`,
+      peca: v => caixa(h(Cluster, {gap: v}, h(Badge, null, `gap ${v}`), h(Badge, null, "Draft"), h(Badge, null, "Sent")))}),
     cada({titulo: "Align", descricao: "The cross axis, with pieces of different heights: start, center (the default), end, or the text baseline.",
       valores: ["start", "center", "end", "baseline"], estilo: coluna,
       codigo: v => `<Cluster align="${v}">\n  <Button size="lg">Large</Button>\n  <Button size="sm">Small</Button>\n  <Text>align ${v}</Text>\n</Cluster>`,
