@@ -41,7 +41,7 @@ import {
   type ImageSourcePropType, type ImageStyle, type StyleProp, type ViewStyle,
 } from "react-native";
 import {useFalhaDaFoto} from "./display.js";
-import {canto, criarFolha, estadoAcessivel, dentroDaBorda} from "./estilos.js";
+import {canto, comOpacidade, criarFolha, estadoAcessivel, dentroDaBorda, misturaNoOklab} from "./estilos.js";
 import {Icon, type AureaIcon} from "./icon.js";
 import {Grid} from "./layout.js";
 import {Dialog} from "./overlays.js";
@@ -74,7 +74,15 @@ const folha = criarFolha((t: AureaTokens) => ({
 
   ladrilho: {gap: t.size.space1, padding: t.size.space1, ...canto(t.size.radiusLg)},
   ladrilhoEscolhido: {backgroundColor: t.color.secondary},
+  // Item 70 (30/12/2026): o escolhido da web (`.is-selected::after`) — o fio de 2 embaixo, a 16 das bordas, no amarelo a 75%.
+  fioDoEscolhido: {position: "absolute", left: t.size.space4, right: t.size.space4, bottom: 0, height: t.size.space05,
+    ...canto(t.size.radiusFull), backgroundColor: comOpacidade(t.color.primary, 0.75)},
 }));
+
+/** A cor da legenda escolhida, a mesma da web (`.is-selected`): no escuro, o amarelo da marca; no claro, o texto — e, na
+ *  `ember`, o laranja dela a 45% sobre o texto. */
+const corDaLegendaEscolhida = (t: AureaTokens) => t.theme !== "light" ? t.color.primary
+  : t.brand === "ember" ? misturaNoOklab(t.color.primary, t.color.foreground, 0.45) : t.color.foreground;
 
 /** `"16/9"`, `"4:3"` ou o número que o RN quer. Devolve `undefined` quando não dá para ler. */
 function razao(v: number | string | undefined): number | undefined {
@@ -270,7 +278,8 @@ export interface GalleryProps {
 export function Gallery({
   items, label, selected, onSelect, zoom, ratio = 1, minTileWidth = 128, style, testID,
 }: GalleryProps) {
-  const s = folha(useAureaTokens());
+  const t = useAureaTokens();
+  const s = folha(t);
   const strings = useAureaStrings();
   const [ampliado, setAmpliado] = React.useState<string | null>(null);
   const interativo = !!onSelect || !!zoom;
@@ -286,11 +295,15 @@ export function Gallery({
         style={style}>
         {items.map((item) => {
           const temLegenda = item.caption != null;
+          const escolhido = item.id === selected;
+          // Item 70: no ladrilho tocável a legenda segue a web — apagada, e a do escolhido na cor do destaque. No
+          // ladrilho só de olhar, o texto de sempre.
+          const corDaLegenda = !interativo ? undefined : escolhido ? corDaLegendaEscolhida(t) : t.color.mutedForeground;
           const miolo = (
             <>
               <Image source={item.source} alt={temLegenda ? "" : item.alt} ratio={ratio} />
               {temLegenda && (typeof item.caption === "string"
-                ? <Text size="sm" numberOfLines={2}>{item.caption}</Text>
+                ? <Text size="sm" numberOfLines={2} style={corDaLegenda != null && {color: corDaLegenda}}>{item.caption}</Text>
                 : item.caption)}
             </>
           );
@@ -310,9 +323,10 @@ export function Gallery({
               // `alt=""` acima). Sem legenda, o nome é o `alt`.
               accessibilityLabel={temLegenda && typeof item.caption === "string"
                 ? item.caption : item.alt}
-              {...estadoAcessivel({selected: item.id === selected}, "button")}
-              style={[s.ladrilho, item.id === selected && s.ladrilhoEscolhido]}>
+              {...estadoAcessivel({selected: escolhido}, "button")}
+              style={[s.ladrilho, escolhido && s.ladrilhoEscolhido]}>
               {miolo}
+              {escolhido && <View pointerEvents="none" style={s.fioDoEscolhido} />}
             </Pressable>
             </View>
           );

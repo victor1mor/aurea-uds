@@ -77,7 +77,7 @@ import {useMaisContraste} from "./contraste.js";
 import {Spinner} from "./feedback.js";
 import {Icon, type AureaIcon} from "./icon.js";
 import {
-  KeyboardAvoiding, alturaDoTamanho, indicadorDaEscolhida, respiroDoGatilho, respiroDoTamanho, useCampo,
+  KeyboardAvoiding, alturaDoTamanho, indicadorDaEscolhida, respiroDoTamanho, PONTA_DO_ICONE, recuoDoBotaoNaPonta, useCampo,
   type AureaFieldSize,
 } from "./inputs.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
@@ -424,9 +424,10 @@ export function Combobox({
         style={[
           s.caixa,
           fundoDeCampo(t, naSuperficie, maisContraste),
-          // 0.32.0: o gatilho do `Select` — altura de toque, 16 dos lados no `md` e 12 entre o
-          // texto e as ações (era 13 e nada).
-          {height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoGatilho(t, tam)), gap: t.size.space3},
+          // 0.32.0: o gatilho do `Select` — altura de toque e 12 entre o texto e as ações (era 13 e nada). Item 71: o texto
+          // começa onde começa no `Input`, e a seta fica a 16.
+          {height: alturaDoTamanho(t, tam), gap: t.size.space3,
+           paddingStart: dentroDaBorda(t, respiroDoTamanho(t, tam)), paddingEnd: dentroDaBorda(t, PONTA_DO_ICONE(t))},
           campo?.invalido && s.invalido,
           // Sobre a marca a tinta vence inválido — ver `usePeleSobreAMarca`.
           peleDaMarca,
@@ -444,7 +445,7 @@ export function Combobox({
           {...estadoAcessivel({disabled: !!inativo, expanded: aberto})}
           style={s.gatilho}>
           <Animated.View style={[{flex: 1, minWidth: 0}, sobe]}>
-            <Text size={tam === "sm" ? "xs" : tam === "lg" ? "base" : "md"}
+            <Text size={tam === "sm" ? "xs" : tam === "lg" ? "lg" : "md"}
                   tone={value ? "default" : "subtle"} numberOfLines={1}>
               {value?.label ?? placeholder ?? ""}
             </Text>
@@ -739,6 +740,10 @@ export function SearchField({
         // Sobre a marca a tinta vence inválido e foco; o foco vira ESPESSURA — `usePeleSobreAMarca`.
         peleDaMarca,
         peleDaMarca && focado && {borderWidth: t.size.borderWidth * 2},
+        // Item 71: com o X na ponta, o ícone dele fica a 16, como a seta das listas.
+        comX && {paddingHorizontal: undefined,
+          paddingStart: respiroDoTamanho(t, tam) - (focado ? t.size.focusWidth : t.size.borderWidth),
+          paddingEnd: recuoDoBotaoNaPonta(t, focado ? t.size.focusWidth : t.size.borderWidth)},
         inativo && s.desabilitado,
         style,
       ]}>

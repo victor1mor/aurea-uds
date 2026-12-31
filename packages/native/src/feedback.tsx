@@ -34,6 +34,10 @@ import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
 import type {AureaTokens} from "./tokens.js";
 
+// O item 31: na Ember escura o `surface3` é mais escuro que o cartão, e o "carregando" e o trilho sumiam. Vale o
+// `secondaryHover`, um cinza que ela já tem (como na web). Nas outras marcas e no claro, o `surface3` de sempre.
+const cinzaDeCarga = (t: AureaTokens) => (t.brand === "ember" && t.theme === "dark" ? t.color.secondaryHover : t.color.surface3);
+
 const folha = criarFolha((t: AureaTokens) => ({
   // ── Spinner ────────────────────────────────────────────────────────────────────────────────
   // Um ANEL, e não o `ActivityIndicator` do React Native: o `ActivityIndicator` desenha a rosquinha do sistema no Android e
@@ -41,10 +45,10 @@ const folha = criarFolha((t: AureaTokens) => ({
   // ── Skeleton ───────────────────────────────────────────────────────────────────────────────
   // O raio 7 é cru no CSS (`aurea.css:1111`) e entra aqui **como está**: inventar um token para
   // ele faria o nativo e a web desenharem cantos diferentes para a mesma peça.
-  esqueleto: {...canto(7), backgroundColor: t.color.surface3},
+  esqueleto: {...canto(7), backgroundColor: cinzaDeCarga(t)},
 
   // ── Progress ───────────────────────────────────────────────────────────────────────────────
-  trilho: {height: t.size.space2, ...canto(t.size.radiusFull), backgroundColor: t.color.surface3, overflow: "hidden"},
+  trilho: {height: t.size.space2, ...canto(t.size.radiusFull), backgroundColor: cinzaDeCarga(t), overflow: "hidden"},
   preenchimento: {height: "100%", ...canto(t.size.radiusFull), backgroundColor: t.color.primary},
   // AN-07: a caixa com o texto de apoio em cima — a grade da referência, o vão `space1` até o trilho, a saída
   // à direita em algarismos de largura igual.

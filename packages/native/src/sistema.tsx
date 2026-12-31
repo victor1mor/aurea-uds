@@ -39,7 +39,7 @@ import {useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
 import {Alert} from "./feedback.js";
 import {Icon, type AureaIcon} from "./icon.js";
-import {alturaDoTamanho, respiroDoTamanho, useCampo, type AureaFieldSize} from "./inputs.js";
+import {alturaDoTamanho, respiroDoTamanho, PONTA_DO_ICONE, useCampo, type AureaFieldSize} from "./inputs.js";
 import {FotoAmpliada, Image} from "./midia.js";
 import {Text} from "./text.js";
 import {useAureaStrings, useAureaTokens} from "./theme.js";
@@ -194,7 +194,7 @@ export function DatePicker({
     if (direcao.current.t !== undefined && momento !== undefined) direcao.current.s = momento < direcao.current.t ? -1 : 1;
     direcao.current.t = momento;
   }
-  const tamDaLetra = tam === "sm" ? "xs" : tam === "lg" ? "base" : "md";
+  const tamDaLetra = tam === "sm" ? "xs" : tam === "lg" ? "lg" : "md";
   const conteudo = (
     <>
       {value
@@ -209,7 +209,8 @@ export function DatePicker({
   const pele = [
     s.gatilho,
     fundoDeCampo(t, naSuperficie, maisContraste),
-    {height: alturaDoTamanho(t, tam), paddingHorizontal: dentroDaBorda(t, respiroDoTamanho(t, tam))},
+    {height: alturaDoTamanho(t, tam),
+     paddingStart: dentroDaBorda(t, respiroDoTamanho(t, tam)), paddingEnd: dentroDaBorda(t, PONTA_DO_ICONE(t))},
     campo?.invalido && s.invalido,
     inativo && s.desabilitado,
     style,

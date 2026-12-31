@@ -80,10 +80,13 @@ const fonteDoTamanho = (t: AureaTokens, s: AureaFieldSize) =>
 // `.input` da web, que não tinha token.
 export const respiroDoTamanho = (t: AureaTokens, s: AureaFieldSize) =>
   s === "lg" ? t.size.space4 : t.size.space3;
-// O gatilho de LISTA (`Select`, e o `Combobox`, que é igual a ele) tem 16 dos lados no `md`, o da
-// referência; o `sm` e o `lg` ficam com o do campo.
-export const respiroDoGatilho = (t: AureaTokens, s: AureaFieldSize) =>
-  s === "sm" ? respiroDoTamanho(t, s) : t.size.space4;
+// Item 71 (30/12/2026): o texto começa no mesmo lugar em TODO campo (o `respiroDoTamanho`: 12, e 16 no `lg`, como na web;
+// o `Select` e o `Combobox` começavam a 16 no `md`), e o ícone da ponta fica a 16 em todos — onde o botão redondo de toque
+// (44, com o ícone 14 para dentro dele) fica quase por igual em cima, embaixo e na ponta.
+export const PONTA_DO_ICONE = (t: AureaTokens) => t.size.space4;
+/** O recheio do lado em que o campo termina num botão redondo (olho, limpar, remover): o ícone dele cai nos 16. */
+export const recuoDoBotaoNaPonta = (t: AureaTokens, borda: number) =>
+  PONTA_DO_ICONE(t) - (t.size.targetMin - t.size.iconSm) / 2 - borda;
 
 const folha = criarFolha((t: AureaTokens) => ({
   // Lote 131 (01/12/2026): do rótulo ao campo, 8 — era 7, sem token; o mesmo da web.
@@ -768,6 +771,15 @@ export function InputGroup({size, disabled, children, style, testID, ...rest}: I
   const tam = size ?? campo?.size ?? "md";
   const inativo = disabled ?? campo?.disabled ?? false;
   const [focado, setFocado] = React.useState(false);
+  // Item 71: a ponta que termina num botão redondo (um `InputGroupAddon` com `IconButton`) troca o recheio do campo pelo
+  // do botão. O embrulho é procurado porque o olho da senha mora dentro de um provedor.
+  const temBotaoRedondo = (no: React.ReactNode): boolean =>
+    React.isValidElement<{children?: React.ReactNode}>(no) && (no.type === IconButton || temBotaoRedondo(no.props.children));
+  const pecas = React.Children.toArray(children);
+  const botaoNoInicio = temBotaoRedondo(pecas[0]);
+  const botaoNoFim = pecas.length > 1 && temBotaoRedondo(pecas[pecas.length - 1]);
+  const borda = focado ? t.size.focusWidth : t.size.borderWidth;
+  const recheio = (botao: boolean) => botao ? recuoDoBotaoNaPonta(t, borda) : respiroDoTamanho(t, tam) - borda;
 
   // O contexto muda de identidade a cada render se for objeto literal, e isso re-renderiza todo
   // campo de todo formulário a cada tecla. Mesma memoização do `Field`.
@@ -791,6 +803,8 @@ export function InputGroup({size, disabled, children, style, testID, ...rest}: I
         // Sobre a marca a tinta vence inválido e foco — ver `usePeleSobreAMarca`.
         peleDaMarca,
         peleDaMarca && focado && {borderWidth: t.size.borderWidth * 2},
+        (botaoNoInicio || botaoNoFim)
+          && {paddingHorizontal: undefined, paddingStart: recheio(botaoNoInicio), paddingEnd: recheio(botaoNoFim)},
         inativo && s.desabilitado,
         style,
       ]}
@@ -1201,8 +1215,13 @@ export interface RadioGroupProps extends ViewProps {
   disabled?: boolean;
   /** Pinta o grupo de erro (marca e rótulo na cor de perigo), como o estado inválido da referência. */
   invalid?: boolean;
-  /** O nome do grupo para quem usa leitor de tela ("Forma de entrega"). */
+  /**
+   * O nome do grupo ("Forma de entrega"). Desde o item 70 (30/12/2026) ele aparece na tela em cima das opções, como na
+   * web — antes só o leitor de tela o ouvia.
+   */
   label?: string;
+  /** Esconde o nome da tela, e o leitor de tela continua a ouvi-lo — o mesmo nome do `labelHidden` da web. */
+  labelHidden?: boolean;
   /** `vertical` (padrão) ou `horizontal`, como a referência. */
   orientation?: "vertical" | "horizontal";
   /**
@@ -1251,7 +1270,7 @@ export interface RadioGroupItemProps extends Omit<PressableProps, "children" | "
 }
 
 function RaizDoGrupoDeRadio({
-  value, onValueChange, disabled, invalid, label, orientation = "vertical", indicatorPlacement,
+  value, onValueChange, disabled, invalid, label, labelHidden, orientation = "vertical", indicatorPlacement,
   variant = "list", style, children, ...rest
 }: RadioGroupProps) {
   const t = useAureaTokens();
@@ -1274,6 +1293,9 @@ function RaizDoGrupoDeRadio({
     height: caixa.height + 2 * t.size.space2} : null;
   const contexto = React.useMemo(() => ({value, onValueChange, disabled, invalid, indicatorPlacement, variant, medir: lista ? medir : undefined, grupo}),
     [value, onValueChange, disabled, invalid, indicatorPlacement, variant, lista, medir]);
+  // O nome na tela (item 70), como na web: em cima, a 16 das opções; com erro, vermelho (ADR-0094).
+  const nomeNaTela = !labelHidden && !!label;
+  const deitado = orientation === "horizontal";
   return (
     <GrupoDeRadio.Provider value={contexto}>
       <View
@@ -1282,10 +1304,17 @@ function RaizDoGrupoDeRadio({
         accessibilityLabel={label}
         {...estadoAcessivel({disabled: !!disabled})}
         // o vão da web entre os itens (16); no cartão de escolha, 12, como os cartões dela
-        style={[{gap: lista ? t.size.space4 : t.size.space3, flexDirection: orientation === "horizontal" ? "row" : "column"}, style]}
+        style={[{gap: lista ? t.size.space4 : t.size.space3, flexDirection: deitado ? "row" : "column"},
+          nomeNaTela && deitado && {flexWrap: "wrap"}, style]}
         {...rest}>
         {lista && <IndicadorQueDesliza alvo={alvo} aoFicarPronto={setPronto}
           style={{backgroundColor: preenchimento(t, 1), ...canto(t.size.radiusCard)}} />}
+        {nomeNaTela && (
+          // Deitado, o nome toma a linha inteira e as opções vão para a de baixo. No cartão, o vão do grupo é 12: mais 4.
+          <Label style={[deitado && {width: "100%"}, !lista && {marginBottom: t.size.space1}]}>
+            {invalid ? <Text size="sm" weight={500} tone="danger">{label}</Text> : label}
+          </Label>
+        )}
         {children}
       </View>
     </GrupoDeRadio.Provider>
@@ -1835,7 +1864,7 @@ export function Select({
           // Os 12 de cima e de baixo dela são a altura de toque: 48 menos a linha de 24 do valor.
           {flexDirection: "row", alignItems: "center", justifyContent: "space-between",
            gap: t.size.space3, height: alturaDoTamanho(t, tam),
-           paddingHorizontal: dentroDaBorda(t, respiroDoGatilho(t, tam))},
+           paddingStart: dentroDaBorda(t, respiroDoTamanho(t, tam)), paddingEnd: dentroDaBorda(t, PONTA_DO_ICONE(t))},
           campo?.invalido && s.invalido,
           // Sobre a marca a tinta vence inválido — ver `usePeleSobreAMarca`.
           peleDaMarca,
@@ -1843,7 +1872,7 @@ export function Select({
           style,
         ]}>
         <Animated.View style={[{flexShrink: 1, minWidth: 0}, chega]}>
-          <Text size={tam === "sm" ? "xs" : tam === "lg" ? "base" : "md"}
+          <Text size={tam === "sm" ? "xs" : tam === "lg" ? "lg" : "md"}
                 tone={escolhido ? "default" : "subtle"} numberOfLines={1}>
             {escolhido?.label ?? placeholder ?? ""}
           </Text>

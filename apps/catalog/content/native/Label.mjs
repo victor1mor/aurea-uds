@@ -5,12 +5,12 @@ import {Label, RadioGroup, Text} from "../../../../packages/native/dist/index.js
 
 const largura = {display: "grid", gap: "var(--space-2)", width: "min(24rem, 100%)"};
 
-// O grupo de rádio tem nome para o leitor de tela (`label`), e não desenha rótulo: o Label é o que se vê.
+// O grupo de rádio já desenha o nome dele; com um Label em cima (para pôr algo ao lado), o do grupo sai da tela.
 function Entrega() {
   const [entrega, setEntrega] = useState("standard");
   return h("div", {style: largura},
-    h(Label, null, "Delivery"),
-    h(RadioGroup, {label: "Delivery", value: entrega, onValueChange: setEntrega},
+    h(Label, {trailing: h(Text, {size: "xs", tone: "muted"}, "Optional")}, "Delivery"),
+    h(RadioGroup, {label: "Delivery", labelHidden: true, value: entrega, onValueChange: setEntrega},
       h(RadioGroup.Item, {value: "standard", label: "Standard", description: "5 to 7 working days"}),
       h(RadioGroup.Item, {value: "express", label: "Express", description: "2 to 3 working days"})));
 }
@@ -31,9 +31,9 @@ export default {
     },
     {
       title: "Over a group",
-      description: "A RadioGroup's label is its name for the screen reader and draws nothing; a Label above it is the name people see.",
-      code: `<Label>Delivery</Label>
-<RadioGroup label="Delivery" value={delivery} onValueChange={setDelivery}>
+      description: "A RadioGroup draws its own name. To put something beside it, hide the group's (labelHidden) and draw a Label with trailing.",
+      code: `<Label trailing={<Text size="xs" tone="muted">Optional</Text>}>Delivery</Label>
+<RadioGroup label="Delivery" labelHidden value={delivery} onValueChange={setDelivery}>
   <RadioGroup.Item value="standard" label="Standard" description="5 to 7 working days" />
   <RadioGroup.Item value="express" label="Express" description="2 to 3 working days" />
 </RadioGroup>`,

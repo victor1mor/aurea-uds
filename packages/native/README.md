@@ -76,6 +76,9 @@ export default function App() {
 | `icons` | the icon registry |
 | `fontFamilies` | `FONT_FAMILIES` from `@aurea-uds/fonts/native`, or your own |
 
+A provider inside another keeps everything it does not say: `<AureaProvider theme="dark">` around one part of a
+screen keeps the brand, the fonts, the sentences and the density of the app.
+
 `useAureaTheme()` reads and changes the theme and density; `useAureaTokens()` returns the resolved values. Both
 throw without a provider, so that the app is never drawn in the wrong theme without a word.
 

@@ -183,19 +183,24 @@ export function AureaProvider({
   children, theme, density, brand, defaultTheme, defaultDensity,
   fontFamilies, icons, strings, direction, highContrast, textSize, onThemeChange, onDensityChange,
 }: AureaProviderProps) {
-  // Os modos de leitura herdam do provedor de fora quando este não diz (o tema num pedaço continua com eles).
-  const deFora = React.useContext(Contexto)?.modos ?? SEM_MODOS;
-  const alto = highContrast ?? deFora.alto, texto = textSize ?? deFora.texto;
+  // UM PROVEDOR DENTRO DE OUTRO guarda o que não diz (item 72, 30/12/2026): a marca, as fontes, as frases, a densidade,
+  // o tema pintado em volta e os modos de leitura são os do provedor de fora — como na web, onde a marca, a fonte e o
+  // tema descem pela cascata. Antes, `<AureaProvider theme="dark">` num app na Ember voltava à Gold, à fonte do sistema e
+  // ao inglês. O registro de ícones e a direção já herdavam, cada um no seu contexto.
+  const deFora = React.useContext(Contexto);
+  const alto = highContrast ?? deFora?.modos?.alto ?? false, texto = textSize ?? deFora?.modos?.texto ?? "md";
   const modos = React.useMemo<Modos>(() => ({alto, texto}), [alto, texto]);
   const doAparelho = useColorScheme();
   const [temaInterno, setTemaInterno] = React.useState<AureaThemeName | null>(defaultTheme ?? null);
-  const [densidadeInterna, setDensidadeInterna] = React.useState<AureaDensity>(
-    defaultDensity ?? DENSIDADE_PADRAO);
+  const [densidadeInterna, setDensidadeInterna] = React.useState<AureaDensity | null>(defaultDensity ?? null);
 
-  // Enquanto ninguém escolheu (`temaInterno` nulo) o aparelho manda; depois, a escolha manda.
+  // Enquanto ninguém escolheu (`temaInterno` nulo) vale o tema em volta e, na raiz, o aparelho; depois, a escolha manda.
   // `useColorScheme` devolve `null` quando o sistema não diz — daí o padrão da casa.
-  const temaEfetivo = theme ?? temaInterno ?? doAparelho ?? TEMA_PADRAO;
-  const densidadeEfetiva = density ?? densidadeInterna;
+  const temaProprio = theme ?? temaInterno;
+  const temaEfetivo = temaProprio ?? deFora?.tokens.theme ?? doAparelho ?? TEMA_PADRAO;
+  const densidadeEfetiva = density ?? densidadeInterna ?? deFora?.controle.density ?? DENSIDADE_PADRAO;
+  const fontes = fontFamilies ?? deFora?.fontes;
+  const marca = brand ?? deFora?.marca ?? null;
 
   const controlado = theme !== undefined;
   const densidadeControlada = density !== undefined;
@@ -210,25 +215,32 @@ export function AureaProvider({
     onDensityChange?.(d);
   }, [densidadeControlada, onDensityChange]);
 
-  const valor = React.useMemo<Valor>(() => ({
-    controle: {
-      theme: temaEfetivo,
-      density: densidadeEfetiva,
-      setTheme,
-      setDensity,
-      // Alternar é sobre o que está NA TELA — a mesma regra que o hook da web escreveu.
-      toggleTheme: () => setTheme(temaEfetivo === "dark" ? "light" : "dark"),
-    },
-    tokens: aplicarModos(resolverTokens(temaEfetivo, densidadeEfetiva, fontFamilies, brand), modos),
-    modos,
-    // As frases NÃO dependem do par (tema, densidade), mas moram no mesmo `useMemo` de propósito:
-    // um contexto a mais só se paga quando ele muda em outra hora, e este muda junto — é a mesma
-    // conta que o cabeçalho deste arquivo já fez para os dois contextos que viraram um.
-    strings: strings ? {...defaultStrings, ...strings} : defaultStrings,
-    fontes: fontFamilies,
-    marca: brand ?? null,
-    raiz: null,
-  }), [temaEfetivo, densidadeEfetiva, setTheme, setDensity, fontFamilies, strings, brand, modos]);
+  const valor = React.useMemo<Valor>(() => {
+    const comTema = (tema: AureaThemeName) => aplicarModos(resolverTokens(tema, densidadeEfetiva, fontes, marca), modos);
+    const proprio: Valor = {
+      controle: {
+        theme: temaEfetivo,
+        density: densidadeEfetiva,
+        setTheme,
+        setDensity,
+        // Alternar é sobre o que está NA TELA — a mesma regra que o hook da web escreveu.
+        toggleTheme: () => setTheme(temaEfetivo === "dark" ? "light" : "dark"),
+      },
+      tokens: comTema(temaEfetivo),
+      modos,
+      // As frases NÃO dependem do par (tema, densidade), mas moram no mesmo `useMemo` de propósito:
+      // um contexto a mais só se paga quando ele muda em outra hora, e este muda junto — é a mesma
+      // conta que o cabeçalho deste arquivo já fez para os dois contextos que viraram um.
+      strings: strings ? {...(deFora?.strings ?? defaultStrings), ...strings} : deFora?.strings ?? defaultStrings,
+      fontes,
+      marca,
+      raiz: null,
+    };
+    // Dentro de um pedaço com tema próprio (o `Card variant="contrast"`) e sem tema seu, o que sai do fluxo (folha,
+    // diálogo) continua voltando ao tema do app, como no `TemaDentro`.
+    const app = temaProprio == null ? deFora?.raiz : null;
+    return app ? {...proprio, raiz: {...proprio, tokens: comTema(app.tokens.theme)}} : proprio;
+  }, [temaEfetivo, temaProprio, densidadeEfetiva, setTheme, setDensity, fontes, strings, marca, modos, deFora]);
 
   // O registro de ícones fica num contexto PRÓPRIO: ele não muda quando o tema muda, e juntá-lo
   // ao valor do tema faria toda árvore que só desenha ícone re-renderizar na troca de tema.

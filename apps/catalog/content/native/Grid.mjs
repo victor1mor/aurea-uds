@@ -13,6 +13,7 @@ export default {
   install: 'import {Grid} from "@aurea-uds/native";',
   api: {
     minColumnWidth: "The narrowest a column gets, in dp or by name: xs 8rem, sm 12rem, md 15rem, lg 20rem. Defaults to 240, the web's 15rem. As many columns as fit, and the spare width is shared.",
+    gap: "The space between columns and between rows, with the same names as on Stack: tight (8), normal (16, the default), loose (24), or a step of the spacing scale from 05 to 24.",
     children: "The cells. Each one stretches to the tallest in its row; in the last row a cell keeps the width of one column.",
   },
   examples: [
@@ -26,6 +27,10 @@ export default {
 </Grid>`,
       render: () => h("div", {style: largura}, h(Grid, null, ...cartoes())),
     },
+    cada({titulo: "Gap", descricao: "The space between the cells: the same names as on Stack.",
+      valores: ["tight", "normal", "loose", "05", "1", "2", "3", "4", "5", "6", "7", "8", "10", "12", "16", "20", "24"], estilo: coluna,
+      codigo: v => `<Grid gap="${v}" minColumnWidth="xs">…</Grid>`,
+      peca: v => h(Grid, {gap: v, minColumnWidth: "xs"}, ...cartoes(`${v} · `).slice(0, 3))}),
     cada({titulo: "Column width by name", descricao: "The same four names as the web. The grid fits as many columns as the width allows.",
       valores: ["xs", "sm", "md", "lg"], estilo: coluna,
       codigo: v => `<Grid minColumnWidth="${v}">…</Grid>`,

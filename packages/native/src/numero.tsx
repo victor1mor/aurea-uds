@@ -52,7 +52,7 @@ import type {AureaIcon} from "./icon.js";
 import {canto, criarFolha, estadoAcessivel, fundoDeCampo, bordaDeFoco, semAnelDaWeb, contornoDeErro} from "./estilos.js";
 import {useNaSuperficie} from "./superficie.js";
 import {useMaisContraste} from "./contraste.js";
-import {useCampo, type AureaFieldSize} from "./inputs.js";
+import {useCampo, type AureaFieldSize, recuoDoBotaoNaPonta} from "./inputs.js";
 import {useReduceMotion, driverNativo} from "./movimento.js";
 import {NumeroQueRola} from "./vida.js";
 import {useAureaStrings, useAureaTokens, usePeleSobreAMarca} from "./theme.js";
@@ -112,6 +112,10 @@ const folha = criarFolha((t: AureaTokens) => ({
   campoDisplay: {minWidth: t.size.space24},
   invalido: contornoDeErro(t),
   desabilitado: {opacity: t.size.opacityDisabled},
+  // Item 70 (30/12/2026): o − e o + moram DENTRO da cápsula do campo, um em cada ponta, como na web
+  // (`.number-field-group`). A ordem na árvore continua − , número, + (é a do leitor de tela); o `zIndex` os põe por cima
+  // do campo para o toque chegar neles.
+  noCampo: {position: "absolute", top: 0, bottom: 0, justifyContent: "center", zIndex: 1},
 }));
 
 // ─────────────────────────────────────────────────────────────────────────────────────────────
@@ -503,6 +507,11 @@ export function NumberField({
   const tocar = (lado: 1 | -1) => { if (segurar.current.repetiu) { segurar.current.repetiu = false; return; } empurrar(lado); };
 
   const mostrarBotoes = icons !== false && !readOnly;
+  // Item 70: quanto cada ponta ocupa — o botão (a área de toque dele, pelo menos 44) mais a folga da ponta. Item 71: a
+  // folga é a que põe o ícone do − e do + a 16 da borda, como o ícone da ponta nos outros campos.
+  const ladoDoBotao = Math.max(alturaDoTamanho(t, tamDoBotao), t.size.targetMin);
+  const folgaDaPonta = recuoDoBotaoNaPonta(t, 0);
+  const ponta = ladoDoBotao + folgaDaPonta;
 
   // 🔴 ACHADO PELA REFERÊNCIA, e não por mim — 12/09/2026. O inventário da referência que já
   // morava no repositório (medido em 22/08 sobre o pacote dela) lista os estados
@@ -515,23 +524,22 @@ export function NumberField({
   // marca (`busca.tsx:520`). Inconsistência dentro da própria biblioteca, e invisível em teste
   // até alguém comparar com uma referência.
   //
-  // ⚠ **A BORDA vai no CAMPO, e não no grupo — e aqui a Aurea diverge da referência de propósito.**
-  // Lá o grupo carrega a caixa e o campo fica nu dentro dela. Aqui não: o `.number-field-group`
-  // do nosso CSS (`aurea.css:705`) é só `inline-flex` + `gap`, e quem tem borda é o `.input`
-  // (`aurea.css:685`), com os dois botões FORA dela. O estado que faltava é o dela; a geometria
-  // continua sendo a nossa.
+  // ⚠ A borda (foco, erro) vai no CAMPO, e é ele a cápsula inteira: desde o item 70 (30/12/2026) os dois botões moram
+  // dentro dele, por cima, como na web (`.number-field-group`, que hoje é a cápsula) — ~~com os dois botões FORA dela~~.
   const [focado, setFocado] = React.useState(false);
 
   return (
     <View testID={testID}
           style={[s.grupo, fullWidth && s.grupoLargo, inativo && s.desabilitado, style]}>
       {mostrarBotoes && (
-        <IconButton
-          name={icons.decrement} label={strings.decrement} appearance="ghost" size={tamDoBotao}
-          disabled={inativo || noLimite(-1)}
-          onPressIn={() => comecarASegurar(-1)} onPressOut={pararDeSegurar}
-          onPress={() => tocar(-1)}
-          testID={testID ? `${testID}-menos` : undefined} />
+        <View style={[s.noCampo, {start: folgaDaPonta}]}>
+          <IconButton
+            name={icons.decrement} label={strings.decrement} appearance="ghost" size={tamDoBotao}
+            disabled={inativo || noLimite(-1)}
+            onPressIn={() => comecarASegurar(-1)} onPressOut={pararDeSegurar}
+            onPress={() => tocar(-1)}
+            testID={testID ? `${testID}-menos` : undefined} />
+        </View>
       )}
       <TextInput
         testID={testID ? `${testID}-campo` : undefined}
@@ -555,6 +563,9 @@ export function NumberField({
           fundoDeCampo(t, naSuperficie, maisContraste),
           tam === "display" && s.campoDisplay,
           fullWidth && s.campoLargo,
+          // Item 70: o número fica entre os dois botões; o mínimo de sempre continua valendo para o NÚMERO.
+          mostrarBotoes && {paddingHorizontal: ponta,
+            minWidth: (tam === "display" ? t.size.space24 : t.size.space16) + 2 * ponta},
           {height: alturaDoTamanho(t, tam), fontSize: fonteDoTamanho(t, tam),
            fontFamily: t.font.ui[tam === "display" ? 600 : 400], color: t.color.foreground},
           campo?.invalido && s.invalido,
@@ -589,12 +600,14 @@ export function NumberField({
         );
       })()}
       {mostrarBotoes && (
-        <IconButton
-          name={icons.increment} label={strings.increment} appearance="ghost" size={tamDoBotao}
-          disabled={inativo || noLimite(1)}
-          onPressIn={() => comecarASegurar(1)} onPressOut={pararDeSegurar}
-          onPress={() => tocar(1)}
-          testID={testID ? `${testID}-mais` : undefined} />
+        <View style={[s.noCampo, {end: folgaDaPonta}]}>
+          <IconButton
+            name={icons.increment} label={strings.increment} appearance="ghost" size={tamDoBotao}
+            disabled={inativo || noLimite(1)}
+            onPressIn={() => comecarASegurar(1)} onPressOut={pararDeSegurar}
+            onPress={() => tocar(1)}
+            testID={testID ? `${testID}-mais` : undefined} />
+        </View>
       )}
     </View>
   );

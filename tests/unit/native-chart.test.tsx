@@ -21,6 +21,12 @@ const Envolve = ({children}: {children: React.ReactNode}) =>
 
 const todos = (p: string) => __instancias(p);
 const textos = () => todos("Text").map((p) => p.children);
+// Cada barra é um `Path` cheio (a linha e a área têm traço ou transparência), e começa em `M{x} {base}V`.
+const barras = () => todos("Path").filter((p) => p.stroke === undefined && p.fillOpacity === undefined);
+const largura = (p: Record<string, unknown>) => {
+  const xs = [...String(p.d).matchAll(/A[-\d.]+ [-\d.]+ 0 0 [01] ([-\d.]+) /g)].map((m) => Number(m[1]));
+  return xs[1]! - Number(String(p.d).slice(1).split(" ")[0]);
+};
 
 const LABELS = ["jan", "fev", "mar", "abr"];
 const UMA = [{name: "Custo", data: [10, 20, 30, 40]}];
@@ -102,22 +108,22 @@ describe("As marcas", () => {
     expect(comArea.some((p) => p.fillOpacity === 0.15)).toBe(true);
   });
 
-  it("`bar` desenha um retângulo por ponto, com a ponta arredondada", () => {
+  it("`bar` desenha uma barra por ponto, com a ponta arredondada", () => {
     desenhar(<Chart labels={LABELS} series={UMA} mark="bar" />);
-    const barras = todos("Rect");
-    expect(barras).toHaveLength(4);
-    expect(barras[0].rx).toBe(4);
+    expect(barras()).toHaveLength(4);
+    // Quais cantos são redondos: `native-barra-ponta.test.tsx`.
+    expect(barras()[0]!.d).toContain("A4 4 ");
   });
 
   // O VÃO ENTRE BARRAS não é enfeite: sem ele duas cores vizinhas viram um bloco só — e esta
   // paleta é uma rampa de um azul, onde vizinhas já são parecidas.
   it("duas séries de barra dividem a faixa e ficam mais estreitas", () => {
     desenhar(<Chart labels={LABELS} series={UMA} mark="bar" />);
-    const sozinha = todos("Rect")[0].width as number;
+    const sozinha = largura(barras()[0]!);
 
     __limpar();
     desenhar(<Chart labels={LABELS} series={DUAS} mark="bar" />);
-    const dividida = todos("Rect")[0].width as number;
+    const dividida = largura(barras()[0]!);
     expect(dividida).toBeLessThan(sozinha);
   });
 
@@ -127,8 +133,8 @@ describe("As marcas", () => {
              series={[{name: "Custo", data: [10, 20, 30, 40]},
                       {name: "Meta", data: [15, 15, 15, 15], mark: "line"}]} />,
     );
-    expect(todos("Rect").length).toBeGreaterThan(0);
-    expect(todos("Path").length).toBeGreaterThan(0);
+    expect(barras().length).toBeGreaterThan(0);
+    expect(todos("Path").length).toBeGreaterThan(barras().length);
   });
 });
 
@@ -138,7 +144,7 @@ describe("A cor — e a medição que decide uma prop", () => {
   // vizinhos medem 5.9 e são indistinguíveis.
   it("a rampa padrão PULA um degrau, e começa pelo par medido", () => {
     desenhar(<Chart labels={LABELS} series={DUAS} mark="bar" />);
-    const cores = todos("Rect").map((p) => p.fill);
+    const cores = barras().map((p) => p.fill);
     expect(cores).toContain(tokens.color.chart2);
     expect(cores).toContain(tokens.color.chart4);
     // E NÃO usa o degrau vizinho do primeiro.
@@ -148,7 +154,7 @@ describe("A cor — e a medição que decide uma prop", () => {
   it("`color` na série vence a rampa", () => {
     desenhar(<Chart labels={LABELS} mark="bar"
                     series={[{name: "s", data: [1, 2, 3, 4], color: "#ff0000"}]} />);
-    expect(todos("Rect")[0].fill).toBe("#ff0000");
+    expect(barras()[0]!.fill).toBe("#ff0000");
   });
 });
 

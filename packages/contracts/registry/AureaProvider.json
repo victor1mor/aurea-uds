@@ -99,7 +99,7 @@
       "name": "children",
       "type": "ReactNode",
       "default": "—",
-      "description": "Your application. Put the provider once, at the root — everything below it reads the context."
+      "description": "Your application. Put the provider once, at the root — everything below it reads the context. On native, a second provider inside it keeps whatever it does not say from the one above: theme, density, brand, fonts, sentences, icons, direction and the reading modes."
     },
     {
       "name": "strings",
