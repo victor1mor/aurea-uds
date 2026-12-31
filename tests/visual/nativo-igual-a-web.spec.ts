@@ -163,3 +163,25 @@ test("em todo campo: o texto começa a 12 (16 no grande), o ícone da ponta fica
   expect(medidos).toBeGreaterThan(15);
   expect(errados).toEqual([]);
 });
+
+test("a casa do código é um círculo, e a fila não passa de uma tela de 320", async ({page}) => {
+  for (const largura of [1280, 320]) {
+    await page.setViewportSize({width: largura, height: 800});
+    await page.goto("/apps/catalog/native-otpfield.html");
+    const exemplo = page.locator('[data-vivo-nativo="OTPField:0"]');
+    await exemplo.scrollIntoViewIfNeeded();
+    await expect(exemplo.locator("input")).toBeAttached();
+    // As casas ficam na fila que só desenha, logo antes do campo escondido.
+    const medidas = await exemplo.evaluate((raiz) => {
+      const fila = raiz.querySelector("input")!.previousElementSibling!.firstElementChild!;
+      const casas = [...fila.children].map((c) => c.getBoundingClientRect());
+      return {casas: casas.map((r) => ({w: r.width, h: r.height, fim: r.right})), tela: document.documentElement.clientWidth};
+    });
+    expect(medidas.casas.length).toBeGreaterThanOrEqual(4);
+    for (const casa of medidas.casas) {
+      expect(Math.abs(casa.w - casa.h), `${largura}: ${casa.w} × ${casa.h}`).toBeLessThan(0.6);
+      expect(casa.fim).toBeLessThanOrEqual(medidas.tela);
+      if (largura === 1280) expect(casa.w).toBeCloseTo(48, 0);
+    }
+  }
+});
