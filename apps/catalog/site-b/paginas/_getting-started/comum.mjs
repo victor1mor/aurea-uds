@@ -31,9 +31,10 @@ export function ferramentas(site) {
   // O nome do arquivo na cabeça do bloco de código, quando a página não diz outro.
   const ARQUIVO = {bash: "Terminal", sh: "Terminal", css: "styles.css", tsx: "App.tsx", ts: "index.ts", html: "index.html", json: "package.json", js: "index.js"};
   // O bloco de código do desenho (ITEM 6, aprovado com "ícone + nome"): a cabeça com o nome do arquivo e o "Copy" escrito.
-  // Sem cores e sem número de linha, como o desenho.
+  // Com as cores e sem número de linha, o mesmo em todo o site (V27-58); o comando de terminal fica sem cor (o script
+  // da página o reescreve quando se troca o gerenciador).
   const codigo = (texto, arquivo, lingua = "tsx", extra = {}) => h(A.CodeBlock, {filename: arquivo || ARQUIVO[lingua] || "Code", copyable: true,
-    language: lingua, className: "gs-codigo", ...extra}, texto);
+    language: lingua, highlight: lingua === "bash" ? undefined : site.highlightCode, className: "gs-codigo", ...extra}, texto);
 
   const p = (texto, chave, extra = {}) => h("p", {key: chave, className: "intro-p gs-p", ...extra}, ...site.pedacos(texto, `${chave}-`));
   // Os blocos de uma seção, com a pele do desenho. `arquivos`: o nome de cada bloco de código, na ordem; `pular`: os tipos

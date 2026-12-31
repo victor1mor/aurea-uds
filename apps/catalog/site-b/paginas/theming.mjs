@@ -47,11 +47,14 @@ export default function theming(site, doc) {
     h("div", null, h("p", {className: "th-k"}, h("b", null, "data-density"), " · control heights, table rows, card padding"),
       g.chave("th-densidade", "data-density", ["compact", "comfortable", "spacious"], "comfortable")),
     h("div", null, h("p", {className: "th-k"}, h("b", null, "data-brand"), " · the color palette, in both themes"),
-      // O `ToggleGroup detached` com o ligado em contraste: a pele dele com botões de ligar (a página não hidrata a peça).
-      h("div", {className: "toggle-group toggle-group-detached th-marcas-botoes", role: "group", "aria-label": "data-brand", "data-pressed-style": "contrast"},
-        ...marcas.map(m => h("button", {key: m.id, type: "button", className: "btn btn-tertiary toggle th-cor", "data-pressed-style": "contrast",
+      // A MARCA ESCOLHIDA É UMA SÓ NO SITE (V27-58): cinza, com o visto dentro da bolinha, como no Início. A pele é a do
+      // `ToggleGroup detached` (a página não hidrata a peça).
+      h("div", {className: "toggle-group toggle-group-detached th-marcas-botoes", role: "group", "aria-label": "data-brand", "data-pressed-style": "neutral"},
+        ...marcas.map(m => h("button", {key: m.id, type: "button", className: "btn btn-tertiary toggle th-cor", "data-pressed-style": "neutral",
           "data-th-marca": m.id, "aria-pressed": m.id === "gold" ? "true" : "false", "data-pressed": m.id === "gold" ? "" : undefined, style: cores(m)},
-          h(A.ColorSwatch, {color: "var(--th-cor)", size: "sm", "aria-hidden": "true"}), m.curto)))),
+          h("span", {className: "inicio-cor", "aria-hidden": "true", style: {"--inicio-tinta": "var(--th-tinta)"}},
+            h(A.ColorSwatch, {color: "var(--th-cor)", size: "sm"}), h(A.Icon, {name: "check", size: "sm", className: "inicio-visto"})),
+          m.curto)))),
     h("div", {className: "intro-instalar th-linha"}, h("code", {"data-th-linha": ""}, linhaHtml),
       h(A.Button, {variant: "tertiary", size: "md", type: "button", "data-copiar": linhaHtml, "data-th-copiar": "", "aria-label": "Copy the html line"}, "Copy")));
   const previa = h("div", {className: "th-previa", "data-theme": "light", "data-density": "comfortable", "data-th-previa": "", role: "region", "aria-label": "Preview"},

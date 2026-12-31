@@ -113,7 +113,8 @@ export default function tokens(site) {
         h("button", {type: "button", "data-tk-tema": "dark", className: "active", "aria-pressed": "true"}, "Dark"),
         h("button", {type: "button", "data-tk-tema": "light", "aria-pressed": "false"}, "Light"))));
 
-  const node = h("div", {className: "tk-b", "data-tokens": ""},
+  // `g1-largo` (V27-58): as páginas de lista acabam todas no mesmo lugar (antes esta parava 52 antes).
+  const node = h("div", {className: "tk-b g1-largo", "data-tokens": ""},
     palco,
     ferramentas,
     h("p", {className: "tk-estado", role: "status", "data-tk-estado": ""}, "Press any token to copy it."),

@@ -45,9 +45,11 @@ export function docsB(site, doc, {arquivos = [], grupo = "Handbook"} = {}) {
   const p = (b, extra = "") => h("p", {key: k(), className: `intro-p docb-p ${extra}`.trim()}, ...pedacos(b.texto, k()));
   const lista = b => h(b.tipo, {key: k(), className: b.tipo === "ol" ? "docb-lista docb-lista-n" : "docb-lista"},
     ...b.itens.map(it => h("li", {key: k()}, h("span", null, ...pedacos(it, k())))));
-  // O código: o bloco com a cabeça do arquivo (a variação aprovada no item 6), sem cor e sem número de linha, como o desenho.
+  // O código: o bloco com a cabeça do arquivo (a variação aprovada no item 6), com as cores e sem número de linha — o mesmo
+  // em todo o site (V27-58). Sem cor: o comando de terminal e o bloco que o script da página reescreve (`composition-*`).
+  const cores = (lingua, extra) => lingua === "bash" || extra.startsWith("composition-") ? undefined : site.highlightCode;
   const codigo = (b, extra = "") => h(A.CodeBlock, {key: k(), className: `docb-codigo ${extra}`.trim(), filename: nomeDoArquivo.get(b) ?? "Code",
-    copyable: true, language: b.lingua}, b.codigo);
+    copyable: true, language: b.lingua, highlight: cores(b.lingua, extra)}, b.codigo);
   // A tabela: ~~a de linhas em cápsula (a variação aprovada no D-7.6), dentro do cartão do desenho~~ → a `DataGrid` (S-02,
   // o Victor, 05/11/2026: "tudo que existe no site de table vira datagrid"). O nome da tabela é o `label` da grade (o
   // leitor de tela ouve; não aparece, como a legenda escondida de antes).

@@ -574,6 +574,9 @@ function demoBlock(render, code, anchor, vivo = null, pacote = "@aurea-uds/react
 // sempre; no código do meio do texto, só nos longos (os de 22 e 24 linhas tinham, o de 19 não); na linha de `import` e
 // na assinatura, nunca. As cores, em todos.
 const LINHAS_PARA_NUMERO = 20;
+// O CÓDIGO COM UMA CARA SÓ NO SITE (V27-58): a cabeça com o nome e o "Copy" (o `CodeBlock filename`), como nos guias.
+const NOMES_DE_BLOCO = {bash: "Terminal", sh: "Terminal", css: "styles.css", tsx: "App.tsx", ts: "index.ts", html: "index.html", json: "package.json", js: "index.js"};
+const nomeDoBloco = lingua => NOMES_DE_BLOCO[lingua] || "Code";
 
 // O rótulo vai num elemento PRÓPRIO: text-overflow:ellipsis não age sobre o texto anônimo
 // de um container flex. Sem isto, a 320px o chip cortava no meio da letra e perdia a borda
@@ -657,8 +660,8 @@ function itemPage({title, lede, pills = [], demo, imports, instalar = [], points
     cabecaDaPagina(title, lede, pills),
     h("section", {className: "block", id: "usage"}, h("h2", null, "Usage"),
       instalar.length ? h("div", {className: "usage-instalar"}, ...instalar.map(([texto, comando]) => h(Fragment, {key: comando},
-        h("p", {className: "comp-frase"}, texto), h(A.CodeBlock, {language: "bash", copyable: true}, comando)))) : null,
-      h(A.CodeBlock, {language: "tsx", copyable: true, highlight: highlightCode, className: "usage-import"}, imports),
+        h("p", {className: "comp-frase"}, texto), h(A.CodeBlock, {language: "bash", copyable: true, filename: nomeDoBloco("bash")}, comando)))) : null,
+      h(A.CodeBlock, {language: "tsx", copyable: true, highlight: highlightCode, filename: "Import", className: "usage-import"}, imports),
       demo.description ? h("p", {className: "demo-lede"}, demo.description) : null,
       demoBlock(demo.render, demo.code, "preview", demo.vivo, (String(imports).match(/from "([^"]+)"/) || [])[1]),
       points.length ? h("ul", {className: "usage-points"}, ...points.map((t, n) => h("li", {key: n}, t))) : null),
@@ -1185,7 +1188,7 @@ function docPage(doc, {area = "start", sobTitulo = null, markdown = null} = {}) 
     else if (b.tipo === "codigo" && comandosDePacote(b.codigo)) filhos.push(h(A.CodeBlock, {key: n, language: "bash", copyable: true,
       highlight: highlightCode, tabs: comandosDePacote(b.codigo)}));
     else if (b.tipo === "codigo") filhos.push(h(A.CodeBlock, {key: n, language: b.lingua, copyable: true, highlight: highlightCode,
-      lineNumbers: b.codigo.split("\n").length >= LINHAS_PARA_NUMERO}, b.codigo));
+      filename: nomeDoBloco(b.lingua), lineNumbers: b.codigo.split("\n").length >= LINHAS_PARA_NUMERO}, b.codigo));
     else if (b.tipo === "tabela") {
       const vez = (legendas.get(secao) || 0) + 1;
       legendas.set(secao, vez);
@@ -1313,7 +1316,7 @@ function introducaoB(doc) {
           h("div", {className: "intro-instalar"}, h("code", null, `pnpm add ${nome}`),
             h(A.Button, {variant: "tertiary", size: "sm", type: "button", "data-copiar": `pnpm add ${nome}`,
               "aria-label": `Copy the install command for ${nome}`}, "Copy"))))),
-        h(A.Alert, {variant: "info", className: "intro-nota"}, ...linhaMd("All seven packages are released together, with the same version number. What changed in each release is in the [changelog](./releases.html).", "nota"))),
+        h(A.Alert, {appearance: "soft", variant: "info", className: "intro-nota"}, ...linhaMd("All seven packages are released together, with the same version number. What changed in each release is in the [changelog](./releases.html).", "nota"))),
       secaoB("faq", "04", "FAQ", "Questions people ask first.",
         h("div", {className: "intro-perguntas"}, ...perguntas.map(([q, a], n) => h(A.Accordion, {key: q, variant: "surface", indicator: "plus", size: "lg", className: "intro-pergunta",
           items: [{id: `q${n}`, title: q, content: h("p", null, ...linhaMd(a, `f${n}`))}], ...(n === 0 ? {defaultValue: ["q0"]} : {})})))),
@@ -2376,7 +2379,7 @@ const chrome = `
 .cat-capsula { display:flex; align-items:center; gap:var(--space-2); font-weight:var(--weight-semibold); font-size:var(--text-sm); }
 .cat-chave { display:inline-flex; }
 .cat-visto { display:grid; place-items:center; inline-size:var(--space-6); block-size:var(--space-6); border-radius:var(--radius-full); background:var(--primary); color:var(--primary-foreground); }
-.cat-conta { margin:var(--space-4) var(--space-1) 0; font-family:var(--font-code); font-size:var(--text-sm); color:var(--muted-foreground); }
+.cat-conta { margin:var(--space-4) 0 0; font-family:var(--font-code); font-size:var(--text-sm); color:var(--muted-foreground); }
 .cat-conta b { color:var(--foreground); font-weight:var(--weight-medium); }
 /* AS FAMÍLIAS: o número, o ladrilho na cor da categoria, o nome e a contagem; a grade de quatro. */
 .cat-familia { padding-block-start:var(--space-10); scroll-margin-block-start:var(--space-24); }
@@ -2576,7 +2579,8 @@ const chrome = `
 .intro-capsula { display:inline-flex; align-items:center; min-block-size:calc(var(--space-8) + var(--space-1)); padding-inline:var(--space-4);
   border-radius:var(--radius-full); background:var(--primary); color:var(--primary-foreground); font-size:var(--text-sm); font-weight:var(--weight-semibold); }
 /* O corpo: cada seção com o número e a frase de título, e os cartões em grade. */
-.intro-corpo { padding:var(--space-2) var(--space-1) 0; }
+/* O texto começa na mesma linha do palco (V27-58): sem o recuo de 4 de cada lado. */
+.intro-corpo { padding:var(--space-2) 0 0; }
 .intro-p { margin:var(--space-4) 0 0; font-size:var(--text-lg); line-height:var(--leading-relaxed); }
 .intro-sec { padding-block-start:var(--space-16); scroll-margin-block-start:calc(var(--topbar-height) + var(--space-8)); }
 .intro-olho { margin:0; font-family:var(--font-code); font-size:var(--text-xs); font-weight:var(--weight-medium); letter-spacing:var(--tracking-wider);
@@ -2752,6 +2756,11 @@ const chrome = `
    a entrelinha da própria fonte (o desenho escreve a letra com "font:", que zera a entrelinha). */
 .intro-p { margin-block-start:calc(var(--space-3) + var(--space-05)); }
 .intro-p a, .intro-nota a { font-weight:var(--weight-semibold); }
+/* ABRIR A PÁGINA tem um desenho só no site (V27-58): o texto "Open …" e a seta, na cor de destaque. A seta para cima e
+   para a direita fica só no link que sai do site. O alvo do dedo é o da Aurea. */
+.site-abrir { display:inline-flex; align-items:center; gap:var(--space-1); min-block-size:var(--target-min); color:var(--primary-emphasis);
+  font-size:var(--text-sm); font-weight:var(--weight-semibold); text-decoration:none; }
+@media (hover:hover) { .site-abrir:hover { text-decoration:underline; } }
 .intro-olho, .intro-identidade b, .intro-pacote-nome, .intro-proxima b, .intro-motivo-topo { line-height:normal; }
 .intro-grade-3, .intro-grade-2 { gap:calc(var(--space-3) + var(--space-05)); }
 .intro-motivo, .intro-ajuda { gap:calc(var(--space-2) + var(--space-05)); padding:calc(var(--space-5) - var(--border-width)); }
@@ -3303,7 +3312,7 @@ const siteBPaginas = {};
 for (const f of existsSync(join(siteBDir, "paginas")) ? readdirSync(join(siteBDir, "paginas")).filter(f => f.endsWith(".mjs")).sort() : [])
   siteBPaginas[f.replace(/\.mjs$/, "")] = (await import(pathToFileURL(join(siteBDir, "paginas", f)).href)).default;
 // As ferramentas que uma página do site B usa — as mesmas das páginas de hoje.
-const site = {importLine, importDe, importsDe, nomeDoComponente, arquivoInteiro, h, Fragment, A, REPO, SITE, NOVA_ABA, slug, alfabetico, pedacos, lerLinha, linhaMd, paraTexto, paraMarkdown, acoesDaPagina,
+const site = {importLine, importDe, importsDe, nomeDoComponente, arquivoInteiro, highlightCode, h, Fragment, A, REPO, SITE, NOVA_ABA, slug, alfabetico, pedacos, lerLinha, linhaMd, paraTexto, paraMarkdown, acoesDaPagina,
   cabecaDaPagina, anteriorProximo, textoParaCopiar, vizinhos, demoBlock, blocoDeTile, secaoB, identidade, razaoDoTexto,
   contrasteEntre, hexDoToken, tokensDoc, tokensCss, medidas, fichas, componentes, fichasDeHook, familiasDeComponentes, linhasDeVersao, regrasDirRtl, docs, DOCS, releases, ultimaEstavel, patterns, blocks, archetypeIds, recipeTitle, contract,
   nativos, paginaNativa, componentsIndex, docPage, componentPage, releasesPage, releasePage, patternsIndex,

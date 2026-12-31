@@ -37,8 +37,9 @@ describe("o site usa as peças da Aurea fora dos exemplos", () => {
     expect(html).not.toMatch(/class="hk-caixa"/);
     const blocos = html.match(/class="hk-bloco"[^>]*>/g)?.length ?? 0;
     expect(blocos).toBeGreaterThan(0);
-    // cada bloco: o rótulo e, logo depois, o CodeBlock
-    expect(html.match(/class="hk-bloco"[^>]*><p class="hk-cap">[^<]*<\/p><div class="code-block-wrap"/g)?.length ?? 0).toBe(blocos);
+    // cada bloco é um CodeBlock
+    // O bloco com a cabeça do arquivo, o mesmo dos guias (V27-58): o rótulo passou para a cabeça.
+    expect(html.match(/class="hk-bloco"[^>]*><div class="code-block-wrap code-block-file/g)?.length ?? 0).toBe(blocos);
   });
 
   test("P8 · a página 404 existe, sai da raiz e a Cloudflare a serve", () => {

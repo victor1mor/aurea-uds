@@ -63,7 +63,9 @@ export default function blocks(site) {
         h("p", {className: "blk-texto"}, b.description),
         h("div", {className: "blk-botoes"},
           h(A.Button, {variant: "tertiary", size: "md", type: "button", "aria-expanded": "false", "aria-controls": painelId, "data-blk-abrir": ""}, "Preview"),
-          h(A.Button, {variant: "ghost", size: "md", href: `./${b.slug}.html`, trailingIcon: "arrow-up-right", "aria-label": `${b.name} — block page`}, "Block page"))),
+          // Abrir a página é um link só em todo o site: o texto e a seta, na cor de destaque (V27-58).
+          h("a", {className: "site-abrir", href: `./${b.slug}.html`, "aria-label": `${b.name} — open the block page`}, "Open the block page",
+            h(A.Icon, {name: "arrow-right", size: "sm"})))),
       // O BLOCO ABERTO NO LUGAR: a linha inteira, o palco à esquerda (7/12) e as informações à direita (5/12).
       h("section", {key: `${b.slug}-aberto`, className: "blk-aberto", id: painelId, hidden: true, "data-blk-painel": b.slug, "aria-label": `${b.name} preview`},
         h("div", {className: "blk-palco"},
@@ -77,8 +79,7 @@ export default function blocks(site) {
           usa.length ? h("div", {className: "blk-usa"}, h("p", {className: "comp-rotulo"}, "Built with"),
             h("div", {className: "blk-usa-lista"}, ...usa.map(u => fichas.some(f => f.name === u)
               ? h("a", {key: u, className: "blk-chip", href: `./${slug(u)}.html`}, u) : h("span", {key: u, className: "blk-chip"}, u)))) : null,
-          h("div", {className: "blk-usa"}, h("p", {className: "comp-rotulo"}, "Import"),
-            h(A.CodeBlock, {language: "tsx", copyable: true}, site.importLine(usa))),
+          h("div", {className: "blk-usa"}, h(A.CodeBlock, {language: "tsx", copyable: true, filename: "Import", highlight: site.highlightCode}, site.importLine(usa))),
           h("div", {className: "blk-botoes"},
             h(A.Button, {variant: "primary", href: `./${b.slug}.html`, trailingIcon: "arrow-right"}, "Open the block page"),
             h(A.Button, {variant: "tertiary", type: "button", "data-blk-proximo": proximo.slug}, "Next block"))))];

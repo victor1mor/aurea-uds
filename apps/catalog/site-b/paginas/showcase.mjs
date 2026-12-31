@@ -49,7 +49,7 @@ export default function showcase(site, doc) {
     h("p", {className: "gs-k", "data-sc-campo": "nome"}, nome0),
     h("h3", {className: "sc-painel-peca", "data-sc-campo": "peca"}, peca0),
     h("p", {className: "sc-painel-frase", "data-sc-campo": "frase"}, frase0),
-    h(A.Button, {size: "md", variant: "tertiary", href: href0, trailingIcon: "arrow-up-right", className: "sc-painel-abrir", "data-sc-campo": "href"}, "Open its page"));
+    h(A.Button, {size: "md", variant: "tertiary", href: href0, trailingIcon: "arrow-right", className: "sc-painel-abrir", "data-sc-campo": "href"}, "Open its page"));
   // O dado de cada parte, para o script.
   const dados = h("script", {type: "application/json", id: "sc-partes", dangerouslySetInnerHTML: {__html: JSON.stringify(PARTES).replace(/</g, "\\u003c")}});
 

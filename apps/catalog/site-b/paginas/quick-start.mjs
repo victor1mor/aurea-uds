@@ -116,7 +116,7 @@ export default function quickStart(site, doc) {
       g.p(pRn2.texto, "rn2"), g.codigo(codigoRn.codigo, "App.tsx", "tsx")),
     secaoPasso("pickers", "The pickers", 3, "native", g.p(pRn3.texto, "rn3")),
     g.secao(s("After you upgrade").id, "Later", "After you upgrade",
-      h(A.Alert, {appearance: "soft", variant: "warning", className: "gs-aviso", icon: "arrow-clockwise"},
+      h(A.Alert, {appearance: "soft", variant: "warning", className: "gs-aviso"},
         ...site.pedacos(s("After you upgrade").blocos[0].texto, "up"))),
     g.secao(s("What's next").id, "Keep going", "What's next",
       g.linksDaLista(s("What's next").blocos.find(b => b.tipo === "ul"),
