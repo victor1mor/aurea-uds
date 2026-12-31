@@ -7,7 +7,7 @@
   "icon": "list",
   "platforms": {
     "web": "stable",
-    "native": "planned"
+    "native": "n-a"
   },
   "variants": [],
   "axes": {
