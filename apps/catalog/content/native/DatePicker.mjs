@@ -16,6 +16,15 @@ function Campo({rotulo, inicio, props}) {
   return h(Field, {label: rotulo}, h(DatePicker, {value: data, onChange: setData, ...props}));
 }
 
+// O seletor de hora do navegador (AUR-032): o valor e quantas vezes o `onChange` rodou, à vista.
+const hora = (d) => d.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"});
+function HoraDaReuniao() {
+  const [inicio, setInicio] = useState(new Date(2026, 9, 23, 9, 31));
+  const [chamadas, setChamadas] = useState(0);
+  return h(Field, {label: "Meeting time", hint: `onChange calls: ${chamadas}. Value: ${hora(inicio)}.`},
+    h(DatePicker, {mode: "time", value: inicio, onChange: (d) => { setInicio(d); setChamadas((n) => n + 1); }}));
+}
+
 // Sem o ícone (lote C3, 11/12/2026): o gatilho continua abrindo o calendário; a frase embaixo acompanha a data.
 function Lembrete() {
   const [data, setData] = useState(new Date(2026, 9, 23));
@@ -28,8 +37,8 @@ export default {
   description: "A field that opens the platform's own date or time picker: Aurea draws the trigger, the calendar is the system's — and in the browser, Aurea's own calendar or time picker. One date, no range. It lives in @aurea-uds/native/system, with @react-native-community/datetimepicker as an optional peer.",
   api: {
     value: "The chosen date (controlled). There is no range on native: one Date.",
-    onChange: "Called with the picked Date. The system dialog closes on its own; cancelling it calls nothing.",
-    mode: "date (the default) or time: which system dialog opens. In time mode the trigger writes the hour and minutes, and the empty one asks for a time.",
+    onChange: "Called with the picked Date. On a phone the system dialog closes on its own, and cancelling it calls nothing. In the browser's time picker, the hour (and AM or PM) also calls it, before you choose the minute.",
+    mode: "date (the default) or time: which picker opens (in the browser, see The time picker in the browser). In time mode the trigger writes the hour and minutes, and the empty one asks for a time.",
     minimumDate: "The system dialog does not offer days before it (in the browser, Aurea's calendar disables them).",
     maximumDate: "The system dialog does not offer days after it (in the browser, Aurea's calendar disables them).",
     format: "How the Date is written on the trigger. Without it, the device's format: the date, or the hour and minutes in time mode.",
@@ -50,11 +59,25 @@ export default {
 </Field>`,
       render: () => h("div", {style: largura}, h(Campo, {rotulo: "Due date", inicio: new Date(2026, 9, 23)})),
     },
-    cada({titulo: "Modes", descricao: "Which system dialog opens: the calendar or the clock. In time mode the trigger writes the time in the device's format.",
+    cada({titulo: "Modes", descricao: "Which picker opens: the system's on a phone, Aurea's in the browser. In time mode the trigger writes the time in the device's format.",
       valores: ["date", "time"], estilo: largura,
       codigo: v => `<Field label="Start ${v}">\n  <DatePicker mode="${v}" value={start} onChange={setStart} />\n</Field>`,
       peca: v => h(Campo, {rotulo: v === "time" ? "Start time" : "Start date", inicio: new Date(2026, 9, 23, 9, 30),
         props: {mode: v}})}),
+    {
+      title: "The time picker in the browser",
+      description: "In the browser, mode=\"time\" opens Aurea's picker: an hour column, a minute column, and AM/PM when the language uses a 12-hour clock. "
+        + "Minutes go in steps of 5, plus the minute of the value: this one starts at 9:31, so 31 is in the list. "
+        + "Arrows only move the focus; Enter or Space chooses. Choosing the hour calls onChange at once and keeps the picker open; choosing the minute calls it and closes. "
+        + "Escape or a click outside closes it and keeps what you already chose: there is no cancel. With no value, it opens at the current time and calls nothing until you choose.",
+      code: `const [start, setStart] = useState(new Date(2026, 9, 23, 9, 31));
+const [calls, setCalls] = useState(0);
+const time = (d: Date) => d.toLocaleTimeString("en-GB", {hour: "2-digit", minute: "2-digit"});
+<Field label="Meeting time" hint={\`onChange calls: \${calls}. Value: \${time(start)}.\`}>
+  <DatePicker mode="time" value={start} onChange={(d) => { setStart(d); setCalls((n) => n + 1); }} />
+</Field>`,
+      render: () => h("div", {style: largura}, h(HoraDaReuniao)),
+    },
     cada({titulo: "Sizes", descricao: "The touch scale: 40, 48 and 56, the same as the other fields.",
       valores: ["sm", "md", "lg"], estilo: largura,
       codigo: v => `<Field label="Date (${v})">\n  <DatePicker size="${v}" value={date} onChange={setDate} />\n</Field>`,

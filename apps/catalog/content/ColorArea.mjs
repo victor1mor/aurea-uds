@@ -6,15 +6,19 @@ import {jsxProp} from "./_eixos.mjs";
 
 const coluna = {display: "grid", gap: "var(--space-3)", justifyItems: "start", width: "min(100%, 14rem)"};
 
-// Os pares de canais, dois por espaço de cor: cada canal da ficha aparece ATRAVESSADO (x) e EM PÉ (y). O código e o
-// desenho saem desta lista.
+// Os pares de canais, três por espaço de cor (uma fileira por espaço): cada canal aparece ATRAVESSADO (x) e EM PÉ (y).
+// Com dois pares, o título "Every channel on each axis" prometia mais do que mostrava (a família do AUR-030): a saturação
+// e a matiz, o vermelho e o azul só iam num eixo. O código e o desenho saem desta lista.
 const PARES = [
   {colorSpace: "hsb", xChannel: "saturation", yChannel: "brightness", defaultValue: "#0485f7", "aria-label": "HSB, saturation and brightness"},
   {colorSpace: "hsb", xChannel: "brightness", yChannel: "hue", defaultValue: "#0485f7", "aria-label": "HSB, brightness and hue"},
+  {colorSpace: "hsb", xChannel: "hue", yChannel: "saturation", defaultValue: "#0485f7", "aria-label": "HSB, hue and saturation"},
   {colorSpace: "hsl", xChannel: "saturation", yChannel: "lightness", defaultValue: "#16a34a", "aria-label": "HSL, saturation and lightness"},
   {colorSpace: "hsl", xChannel: "lightness", yChannel: "hue", defaultValue: "#16a34a", "aria-label": "HSL, lightness and hue"},
+  {colorSpace: "hsl", xChannel: "hue", yChannel: "saturation", defaultValue: "#16a34a", "aria-label": "HSL, hue and saturation"},
   {colorSpace: "rgb", xChannel: "green", yChannel: "red", defaultValue: "#e11d48", "aria-label": "RGB, green and red"},
   {colorSpace: "rgb", xChannel: "blue", yChannel: "green", defaultValue: "#e11d48", "aria-label": "RGB, blue and green"},
+  {colorSpace: "rgb", xChannel: "red", yChannel: "blue", defaultValue: "#e11d48", "aria-label": "RGB, red and blue"},
 ];
 
 function ComOValor() {
@@ -89,8 +93,8 @@ export default {
     },
     {
       title: "Every channel on each axis",
-      description: "Two areas per color space, so each channel shows up across and up. In each area the channel "
-        + "left out is the one that stays fixed.",
+      description: "Three areas per color space, so each channel goes across once and up once. In each area the "
+        + "channel left out is the one that stays fixed.",
       code: PARES.map((p) => `<ColorArea ${Object.entries(p).map(([k, v]) => jsxProp(k, v)).join(" ")} />`).join("\n"),
       embed: true,
       // Grade de três: numa fileira que quebra, a caixa encolhia até uma área (120) e as seis empilhavam (840 de altura,

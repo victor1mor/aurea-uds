@@ -1274,6 +1274,38 @@ const [rotating, setRotating] = useState(false);
           h(A.Text, {color: "muted", size: "sm"}, g.nome),
           h(A.Cluster, null, ...g.tons.map(([t, n]) => h(A.Chip, {key: t, tone: t}, n)))))),
       },
+      // AUR-035: dez valores das props só apareciam na página do Badge. Aqui, com o nome Chip.
+      {
+        title: "Emphasis, dot, fit and ring",
+        description: "Chip takes every prop of Badge, and the Badge page explains each one. flat is the soft tone without "
+          + "the line around it; outline is the contour; dot adds a status dot. In a column a chip follows the column's "
+          + "width, and fit=\"content\" keeps it as wide as its text. ring is a finish: ring={false} takes it out of one "
+          + "chip inside a container with data-ring.",
+        code: `<Cluster>
+  <Chip tone="success" emphasis="flat">Flat</Chip>
+  <Chip tone="success" emphasis="outline">Outline</Chip>
+  <Chip tone="success" dot>Online</Chip>
+</Cluster>
+<Stack>
+  <Chip tone="info">Follows the column</Chip>
+  <Chip tone="info" fit="content">As wide as its text</Chip>
+</Stack>
+<Cluster>
+  <Chip tone="primary" ring>With ring</Chip>
+</Cluster>
+<Cluster data-ring="true">
+  <Chip tone="warning">Review</Chip>
+  <Chip tone="warning" ring={false}>Without ring</Chip>
+</Cluster>`,
+        render: () => h(A.Stack, {gap: "normal", style: {width: "min(18rem, 100%)"}},
+          h(A.Cluster, {justify: "center"}, h(A.Chip, {tone: "success", emphasis: "flat"}, "Flat"),
+            h(A.Chip, {tone: "success", emphasis: "outline"}, "Outline"), h(A.Chip, {tone: "success", dot: true}, "Online")),
+          h(A.Stack, {gap: "tight"}, h(A.Chip, {tone: "info"}, "Follows the column"),
+            h(A.Chip, {tone: "info", fit: "content"}, "As wide as its text")),
+          h(A.Cluster, {justify: "center"}, h(A.Chip, {tone: "primary", ring: true}, "With ring")),
+          h(A.Cluster, {justify: "center", "data-ring": "true"}, h(A.Chip, {tone: "warning"}, "Review"),
+            h(A.Chip, {tone: "warning", ring: false}, "Without ring"))),
+      },
       {
         title: "A count on the corner: zero, and hidden",
         description: "With anchor, the chip is the count on the corner of something else. It disappears at zero; "
@@ -1291,6 +1323,29 @@ const [hidden, setHidden] = useState(false);
 <Switch label="Show zero" checked={zero} onCheckedChange={setZero} />
 <Switch label="Hide the count" checked={hidden} onCheckedChange={setHidden} />`,
         render: () => h(PedidosComChip),
+      },
+      {
+        title: "Any corner, and a round parent",
+        description: "anchor hangs the chip on any of the four corners. On a round parent, anchorShape=\"circle\" pulls it "
+          + "back onto the circle, so it does not float off the edge. The count goes in the button's name.",
+        code: `<Chip anchor="top-start" count={3} emphasis="solid" tone="danger">
+  <IconButton icon="bell" variant="secondary" label="Alerts, 3 unread" />
+</Chip>
+<Chip anchor="bottom-end" count={5} emphasis="solid" tone="danger">
+  <IconButton icon="bell" variant="secondary" label="Messages, 5 unread" />
+</Chip>
+<Chip anchor="bottom-start" count={2} emphasis="solid" tone="danger">
+  <IconButton icon="bell" variant="secondary" label="Tasks, 2 open" />
+</Chip>
+<Chip anchor="top-end" anchorShape="circle" dot emphasis="solid" tone="success">
+  <Avatar alt="Ana Prado" fallback="AP" />
+</Chip>`,
+        render: () => h(A.Cluster, {justify: "center", gap: "loose"},
+          ...[["top-start", 3, "Alerts, 3 unread"], ["bottom-end", 5, "Messages, 5 unread"], ["bottom-start", 2, "Tasks, 2 open"]]
+            .map(([anchor, count, rotulo]) => h(A.Chip, {key: anchor, anchor, count, emphasis: "solid", tone: "danger"},
+              h(A.IconButton, {icon: "bell", variant: "secondary", label: rotulo}))),
+          h(A.Chip, {anchor: "top-end", anchorShape: "circle", dot: true, emphasis: "solid", tone: "success"},
+            h(A.Avatar, {alt: "Ana Prado", fallback: "AP"}))),
       },
     ],
   },
@@ -1574,22 +1629,30 @@ const startExport = () => {
       + "person, disable when they should know it exists and why it is closed. It is not "
       + "security — hiding a button stops nobody from calling the API.",
     install: 'import {AccessGate} from "@aurea-uds/react";',
-    code: `const editor = {canPublish: true};   // the person, from your own session
-const reader = {canPublish: false};
+    // AUR-037: os dois modos com o acesso NEGADO, e um com o acesso permitido ao lado. Antes o exemplo principal era o
+    // permitido, o Playground clonava ele, e a escolha entre esconder e desabilitar não mudava nada. O `fallback` mostra
+    // ONDE o botão foi escondido.
+    code: `const reader = {canPublish: false};  // the person, from your own session
+const editor = {canPublish: true};
 
-<AccessGate allowed={editor.canPublish}>
+<AccessGate allowed={reader.canPublish} mode="disable" reason="Only editors can publish.">
   <Button variant="primary">Publish</Button>
 </AccessGate>
 
-<AccessGate allowed={reader.canPublish} mode="disable" reason="Only an editor can publish">
+<AccessGate allowed={reader.canPublish} mode="hide" fallback={<Text color="muted">Publish is hidden</Text>}>
+  <Button variant="primary">Publish</Button>
+</AccessGate>
+
+<AccessGate allowed={editor.canPublish}>
   <Button variant="primary">Publish</Button>
 </AccessGate>`,
     render: () => h("div", {style: row},
-      h(A.AccessGate, {allowed: true}, h(A.Button, {variant: "primary"}, "Publish")),
-      // negado + desabilitar: o preview mostra o controle inerte. O balão do motivo vive num
-      // portal e só aparece no hover, como em toda dica — a lede explica.
-      h(A.AccessGate, {allowed: false, mode: "disable", reason: "Only an editor can publish"},
-        h(A.Button, {variant: "primary"}, "Publish"))),
+      // O balão do motivo vive num portal e só aparece no hover, como em toda dica — a lede explica.
+      h(A.AccessGate, {allowed: false, mode: "disable", reason: "Only editors can publish."},
+        h(A.Button, {variant: "primary"}, "Publish")),
+      h(A.AccessGate, {allowed: false, mode: "hide", fallback: h(A.Text, {color: "muted"}, "Publish is hidden")},
+        h(A.Button, {variant: "primary"}, "Publish")),
+      h(A.AccessGate, {allowed: true}, h(A.Button, {variant: "primary"}, "Publish"))),
   },
   ConfirmDialog: {
     description: "The difference from Dialog is not how it looks — it is that a click outside cannot answer for the "
@@ -1857,6 +1920,8 @@ const errors = {email: "An account with this e-mail already exists"};
 </Grid>
 
 <Grid columns={12}>
+  <Grid.Item span="7">7</Grid.Item>
+  <Grid.Item span="5">5</Grid.Item>
   <Grid.Item span="8">8</Grid.Item>
   <Grid.Item span="4">4</Grid.Item>
   <Grid.Item span="9">9</Grid.Item>

@@ -1,5 +1,5 @@
 import {createElement as h, useRef, useState} from "react";
-import {Combobox, Field} from "../../../packages/react/dist/index.js";
+import {Combobox, Field, Switch} from "../../../packages/react/dist/index.js";
 // Auditoria Codex, lote C, grupo W3 (11/12/2026): o exemplo que funciona como num app.
 import {PaisObrigatorio} from "./_campos-vivos.mjs";
 
@@ -30,6 +30,7 @@ const fruits = [
 function Remote() {
   const [items, setItems] = useState(fruits);
   const [searching, setSearching] = useState(false);
+  const [keep, setKeep] = useState(false);
   const clock = useRef(null);
   const search = (text) => {
     setSearching(true);
@@ -39,8 +40,11 @@ function Remote() {
       setSearching(false);
     }, 400);
   };
-  return h(Combobox, {label: "Fruit (remote)", items, onSearchChange: search, loading: searching,
-    placeholder: "Pick a fruit", searchPlaceholder: "Search the catalogue"});
+  // AUR-038: 400 ms passam antes de dar para ver. A chave segura a espera para abrir a lista com ela na tela.
+  return h("div", {style: {display: "grid", gap: "var(--space-3)", justifyItems: "start", width: "100%"}},
+    h("div", {style: {width: "100%"}}, h(Combobox, {label: "Fruit (remote)", items, onSearchChange: search,
+      loading: searching || keep, placeholder: "Pick a fruit", searchPlaceholder: "Search the catalogue"})),
+    h(Switch, {label: "Keep loading", checked: keep, onCheckedChange: setKeep}));
 }
 
 export default {
@@ -151,7 +155,7 @@ export default {
       description: "With onSearchChange the app searches and Aurea draws what arrives, without filtering it again; it is "
         + "called after searchDelay (250 ms by default; 0 calls on every letter). loading shows the wait in place of the "
         + "empty message, searchPlaceholder is the hint while the list is open, and onEndReached says the end of the list "
-        + "was reached — where a remote catalogue pages.",
+        + "was reached — where a remote catalogue pages. Turn Keep loading on and open the list to see the wait.",
       code: [
         `const fruits = [
   {value: "apple", label: "Apple"}, {value: "banana", label: "Banana"}, {value: "cherry", label: "Cherry"},
@@ -159,6 +163,7 @@ export default {
 ];`,
         "const [items, setItems] = useState(fruits);",
         "const [searching, setSearching] = useState(false);",
+        "const [keep, setKeep] = useState(false);  // holds the wait, to see it",
         "// Stands for your own request.",
         "const search = (text: string) => {",
         "  setSearching(true);",
@@ -169,8 +174,9 @@ export default {
         "};",
         "",
         '<Combobox label="Fruit (remote)" items={items}',
-        "  onSearchChange={search} loading={searching}",
+        "  onSearchChange={search} loading={searching || keep}",
         '  placeholder="Pick a fruit" searchPlaceholder="Search the catalogue" />',
+        '<Switch label="Keep loading" checked={keep} onCheckedChange={setKeep} />',
       ].join("\n"),
       render: () => h("div", {style: stack}, h(Remote)),
     },
