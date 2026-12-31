@@ -1869,6 +1869,11 @@ document.addEventListener("site-filtro", (e) => {
     var dy = (c.top + c.height / 2 - my) + (my - (u.t + u.b) / 2) * escala;
     miolo.style.scale = String(escala);
     miolo.style.translate = dx + "px " + dy + "px";
+    /* Confere no tamanho final: encolhido, o texto pode quebrar noutro ponto (no Linux quebra), e o meio muda. A sobra se
+       corrige aqui; o `translate` anda já com o zoom do cartão, por isso a divisão. */
+    var f = desenho(miolo, null), zoom = parseFloat(getComputedStyle(torta).zoom) || 1;
+    if (f) miolo.style.translate = (dx + (c.left + c.width / 2 - (f.l + f.r) / 2) / zoom) + "px "
+      + (dy + (c.top + c.height / 2 - (f.t + f.b) / 2) / zoom) + "px";
     torta.offsetWidth; torta.style.transition = "";
     caixa.setAttribute("data-ajustada", String(caixa.clientWidth));
   }
