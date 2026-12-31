@@ -283,6 +283,7 @@ Victor a versão mais nova no começo da sessão**: ela é atualizada pela sess�
 | `0.118.0` | A segunda parte dos consertos da verificação de prontidão da 1.0: na web, a `DataGrid` que fica na página e a caixa do cabeçalho que não trava (`isRowSelectable`), as opções do `RadioGroup` e do `CheckboxGroup` dentro de qualquer caixa, o `Field` na página de servidor, o foco do `Form` e o Esc da busca; no site, o Início, o Quick Start, os títulos, as caixas de exemplo, os Tokens e a Saúde — pedido #223. **Publicada em 29/12/2026** (entre 19:31 e 19:32, Brasília, medido no npm), pela publicação em etapa. |
 | `0.119.0` | A terceira parte dos consertos da verificação de prontidão da 1.0: `keywords` na `CommandPalette`, o botão de copiar opaco no `CodeBlock`, o foco que não some atrás do topo nem da `BottomNav`, o corpo das janelas que rola no Tab e o tipo do `onToggle` da `AutomationCard`; no site, o código que funciona colado, os exemplos parados, a busca por outras palavras, o celular, o texto público e as páginas menores — pedido #224. **Publicada em 30/12/2026** (entre 10:21 e 10:22, Brasília, medido no npm), pela publicação em etapa. |
 | `0.120.0` | A quarta parte dos consertos da verificação de prontidão da 1.0: na web, a letra de cada peça é dela, nada some no fundo, o espaço estreito, as peças em pé, o `Chart`, os nomes do nativo aceitos e o app que leva só o `Button` com 17 KB; no nativo, o `Stepper` deitado, o teclado, o VoiceOver e os detalhes que a web já tinha; os pacotes em inglês; no site, o que instalar, os guias, a página de Tokens e a de licenças — pedido #225. **Publicada em 31/12/2026** (entre 08:00 e 08:01, Brasília, medido no npm), pela publicação em etapa. |
+| `0.121.0` | As decisões de aparência e de nomes antes da 1.0: um nome para cada ideia, nos dois alvos, com o antigo valendo ([ADR-0098](decisions/0098-os-nomes-que-a-1-0-congela.md)); a tabela que cabe na caixa, os selos que se veem no claro, o gráfico da Ember no laranja dela, os 44 no toque, a alça de arrastar que abre "subir" e "descer", o desenho do celular igual à web; 19 cores sem uso saem; e o site no tema do computador — pedido #226. **Publicada em 31/12/2026** (entre 15:13 e 15:15, Brasília, medido no npm), pela publicação em etapa. |
 O detalhe de cada versão está no [`CHANGELOG.md`](CHANGELOG.md).
 
 **A fila inteira, com a pesquisa de como as referências fazem cada item, está fora do
@@ -1346,6 +1347,14 @@ referências). Peça ao Victor o documento de achados mais novo para conferir se
    "completed": a saída do comando se confere sempre; (3) a sessão disse que a licença mandava manter um nome de fora, e não mandava: ler a
    licença antes de pedir exceção; (4) dois alertas de segurança novos (`ws` e `js-yaml`) reprovaram a CI no meio do pedido, corrigidos por
    override. **Publicada em 31/12/2026** (entre 08:00 e 08:01, Brasília, medido no npm), pela publicação em etapa, da junção do pedido #225.
+111. **`0.121.0`, feita em 30 e 31/12/2026** em cinco sessões, auditadas pela sessão-mãe, e uma mostra única de 26 assuntos com a lista dos nomes
+   (*"Aprovo tudo"*); as páginas Tokens e Hooks mais largas foram perguntadas à parte (*"Podem"*). ⚠ **As lições:** (1) o que muda na tela e não
+   estava na mostra se pergunta antes de juntar — Tokens e Hooks foram perguntadas; a faixa de aviso no claro foi mostrada em imagem, sem
+   resposta à parte; (2) as fotos do Linux moram em DUAS pastas (`catalog.spec.ts-snapshots` e `matrix.spec.ts-snapshots`): comparar as duas;
+   (3) a varredura passou a abrir o site no claro e achou o anel de foco amarelo em volta do campo com erro, que o escuro escondia; (4) o texto
+   da página Introduction tem uma cópia em `scripts/build-catalog.mjs`: muda-se nos dois; (5) o `vitest` em três partes ao mesmo tempo estoura o
+   tempo de vários testes nesta máquina, e o que esgotou o tempo roda de novo sozinho. **Publicada em 31/12/2026** (entre 15:13 e 15:15,
+   Brasília, medido no npm), pela publicação em etapa, da junção do pedido #226.
 
 **Juntar (06/10/2026):** o Victor autorizou a sessão a juntar os pedidos #45, #43 e #44 quando a CI
 de cada um ficasse verde, nessa ordem. Autorização daquela noite, para aqueles pedidos; publicar

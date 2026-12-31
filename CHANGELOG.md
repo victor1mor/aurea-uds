@@ -17,6 +17,12 @@ em inglês e ficam como estão: são registro.
 
 ## [Unreleased]
 
+### O registro da 0.121.0 (31/12/2026)
+
+- **A 0.121.0 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #226: nenhum componente novo e
+  duas frases novas na web, `sortableMoveUp` e `sortableMoveDown`.
+- Não muda nenhum pacote publicado.
+
 ### O registro da 0.120.0 (31/12/2026)
 
 - **A 0.120.0 publicada** (a seção dela, abaixo); o `released-surface.json` regravado da junção do pedido #225: nenhum componente novo e
@@ -573,6 +579,9 @@ como deveria funcionar"*.
 ---
 
 ## [0.121.0] — 2026-12-31
+
+✅ **Publicada em 31/12/2026, entre 15:13 e 15:15 (Brasília, medido no npm: `native`, `react` e `contracts` às 15:13, `core`, `fonts` e
+`icons` às 15:14, `tokens` às 15:15), pela publicação em etapa, da junção do pedido #226** (`3eb9464c8`).
 
 **As decisões de aparência e de nomes que a verificação de prontidão da 1.0 deixou para o Victor** (27/12/2026), em cinco sessões: os selos, a
 tabela, a Ember, o toque, o desenho do celular, o site e os nomes que a 1.0 congela ([ADR-0098](decisions/0098-os-nomes-que-a-1-0-congela.md)).
