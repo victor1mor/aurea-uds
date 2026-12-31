@@ -139,8 +139,8 @@ test("copiar, buscar e trocar o tema das amostras continuam valendo", async ({pa
   await expect(page.locator("[data-tk-estado]")).toHaveText(/var\(--space-4\)/);
   await page.locator('[data-tk-tema="light"]').click();
   await expect(page.locator('.tk[data-tk="card"] .tk-valor')).toHaveText("#ffffff");
-  await page.getByRole("searchbox", {name: "Find a token"}).fill("warning-800");
-  await expect(page.locator('[data-tk="warning-800"]')).toBeVisible();
+  await page.getByRole("searchbox", {name: "Find a token"}).fill("warning-foreground");
+  await expect(page.locator('[data-tk="warning-foreground"]')).toBeVisible();
   await expect(page.locator('.tk-linha[data-tk="space-4"]')).toBeHidden();
   // A lista completa acha o que as partes não mostram, e a mensagem conta cada nome uma vez.
   await page.getByRole("searchbox", {name: "Find a token"}).fill("space-4");
