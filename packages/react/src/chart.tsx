@@ -34,19 +34,37 @@ import {LinhaQueAnda, FitaQueCresce, NoQueCresce, ParticulasDoFluxo} from "./vid
 const MARCAS:ReadonlySet<unknown>=new Set([Bar,Line,Area,Pie,Radar,RadialBar,Scatter,Funnel,Treemap]);
 const CURVA=curvaDaMola("smooth");
 type TempoDaMarca={animationDuration?:number;animationEasing?:unknown;children?:React.ReactNode};
-function comOsTempos(no:React.ReactNode):React.ReactNode{
+function comOsTempos(no:React.ReactNode,deitado=false,topo=topoDasPilhas(no)):React.ReactNode{
   return React.Children.map(no,(f)=>{
     if(!React.isValidElement<TempoDaMarca>(f))return f;
-    if(f.type===React.Fragment)return React.cloneElement(f,undefined,comOsTempos(f.props.children));
+    if(f.type===React.Fragment)return React.cloneElement(f,undefined,comOsTempos(f.props.children,deitado,topo));
     // A LINHA DA MÉDIA QUE ANDA (o lote 151): a linha de referência que o app não desenhou à mão anda com a mola suave
     // quando os dados a mudam de lugar (o motor a redesenha no lugar novo, de uma vez).
     if(f.type===ReferenceLine&&(f.props as {shape?:unknown}).shape==null)return React.cloneElement(f as React.ReactElement<{shape?:unknown}>,{shape:linhaQueAnda});
     // AS DUAS PONTAS DO EIXO APARECEM (item 26 da leva 7): sem o eixo de valores, o primeiro nome saía meio para fora e o
     // motor o escondia ("Jan" sumia). Com `preserveStartEnd`, ele puxa o primeiro e o último para dentro. O do app vence.
     if(f.type===XAxis&&(f.props as {interval?:unknown}).interval==null)return React.cloneElement(f as React.ReactElement<{interval?:string}>,{interval:"preserveStartEnd"});
-    const extra=temposQueFaltam(f);
-    return extra?React.cloneElement(f,extra):f;
+    const extra={...temposQueFaltam(f),...pontaQueFalta(f,deitado,topo)};
+    return Object.keys(extra).length?React.cloneElement(f,extra):f;
   });
+}
+// A PONTA DA BARRA É ARREDONDADA, como no celular (o item 32): a ponta do dado, e a base reta. Os mesmos 4 do celular.
+// Numa pilha, só a barra de cima (a última da pilha); a do app (`radius`) vence.
+const PONTA=4;
+type DaBarra={radius?:unknown;stackId?:string|number};
+function topoDasPilhas(no:React.ReactNode,mapa:Map<string|number,unknown>=new Map()):Map<string|number,unknown>{
+  React.Children.forEach(no,(f)=>{
+    if(!React.isValidElement<DaBarra&{children?:React.ReactNode}>(f))return;
+    if(f.type===React.Fragment)topoDasPilhas(f.props.children,mapa);
+    else if(f.type===Bar&&f.props.stackId!=null)mapa.set(f.props.stackId,f.props);
+  });
+  return mapa;
+}
+function pontaQueFalta(f:React.ReactElement<TempoDaMarca>,deitado:boolean,topo:Map<string|number,unknown>):{radius?:number[]}{
+  if(f.type!==Bar)return {};
+  const p=f.props as DaBarra;
+  if(p.radius!=null||(p.stackId!=null&&topo.get(p.stackId)!==p))return {};
+  return {radius:deitado?[0,PONTA,PONTA,0]:[PONTA,PONTA,0,0]};
 }
 // O que falta a uma marca: o tempo e a curva que o app não passou (nada, se não é marca ou se ele passou os dois).
 function temposQueFaltam(f:React.ReactElement<TempoDaMarca>):TempoDaMarca|null{
@@ -89,7 +107,7 @@ export function Chart({children, label, className, particles}: ChartProps) {
     ...((children.props as {node?: unknown}).node == null ? {node: noQueCresce} : {}),
   } : {};
   const desenho = React.isValidElement<{title?: string; children?: React.ReactNode} & TempoDaMarca>(children)
-    ? React.cloneElement(children, {...(children.props.title == null ? {title: nome} : {}), ...temposQueFaltam(children), ...doFluxo}, comOsTempos(children.props.children))
+    ? React.cloneElement(children, {...(children.props.title == null ? {title: nome} : {}), ...temposQueFaltam(children), ...doFluxo}, comOsTempos(children.props.children, (children.props as {layout?: string}).layout === "vertical"))
     : children;
   return <div className={cx("chart", className)} role="group" aria-label={nome} data-particles={fluxo && particles ? "" : undefined}>
     <ResponsiveContainer width="100%" height="100%">{desenho}</ResponsiveContainer>
